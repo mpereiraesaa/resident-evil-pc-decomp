@@ -23,7 +23,7 @@
     "after": 14
   },
   {
-    "command": "aim -1.5707963 0"
+    "command": "turn 3072"
   },
   {
     "keys": [
@@ -43,7 +43,7 @@
     "command": "capture"
   },
   {
-    "command": "aim 0 0"
+    "command": "turn 0"
   },
   {
     "keys": [

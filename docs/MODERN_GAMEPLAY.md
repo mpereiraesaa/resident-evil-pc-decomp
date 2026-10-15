@@ -143,6 +143,20 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   `(11077,-4540,3724)`, and loaded `2:01`. Movement continued on the destination
   floor without immediately bouncing back. This verifies one ascent; switchback
   descent, Jill and return-stage variants remain unverified.
+- `runtime-aim-projectile-explosive`: Jill's explosive grenade swept into enemy
+  2 shoulder joint 6 at `(3438,-2597,16690)`; health 71 -> -130, hit state 60,
+  ammo 50 -> 48. A second round passed the dead actor and hit room geometry.
+- `runtime-aim-projectile-flame-round`: Jill's flame grenade swept into enemy 2
+  shoulder joint 6 at `(3431,-2594,16619)`; health 64 -> -31, hit state 75,
+  ammo 50 -> 48. Impact/fire visuals and moving targets remain unverified.
+- `runtime-stairs-west-down-turn`: normal tank turning completed both changes
+  of direction, traversed the landing at Y=3000 and descended the second flight
+  to Y=5925. Small heading drift reached a corridor side before the exit portal,
+  where full-position rollback stopped forward movement. A corridor-clipping
+  correction is being tested; this descent is not yet passed.
+- Linux configuration could not run the build gate: the host lacks 32-bit SDL2
+  in `/usr/lib/i386-linux-gnu`. Windows cross builds, host geometry checks and
+  the platform-boundary verifier pass. No Linux runtime claim is made.
 - All these fixtures drive firing/walking through the normal input hook.
   `control` explicitly stops introductory scripts, and aiming isolation uses
   `freeze 1` to suspend enemy updates. These tests do not establish moving-target

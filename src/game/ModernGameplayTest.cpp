@@ -14,7 +14,8 @@ extern DWORD g_animObjectBuffer[0x680];
 extern bool ModernCamera_GetView(float from[3],float to[3]);
 extern int door_try_enter(unsigned char* entry); // 0x0041b400
 namespace { bool s_freezeEnemies=false; bool s_turnOnLaunch=false;
-bool s_releaseAim=false;float s_launchYaw=0,s_launchPitch=0; }
+bool s_releaseAim=false;float s_launchYaw=0,s_launchPitch=0;
+int s_turnSequence=0,s_turnHeading=0; }
 void ModernGameplayTest_OnProjectileLaunch(void) {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE") || !s_turnOnLaunch) return;
     s_turnOnLaunch=false;s_releaseAim=true;
@@ -29,12 +30,30 @@ void ModernGameplayTest_Update(void) {
     static int last=0;
     if (path && s_releaseAim) {g_PlayerDpadHeld&=~0x100;g_PlayerDpadPressed&=~0x100;}
     if (!path || g_debugMenuOpen || g_roomTransitionBusy) return;
+    if (s_turnSequence) {
+        // Drive normal tank-turn input until the requested fixture heading.
+        // Never assign directionAngle: the production control/animation path
+        // must perform the turn, independent of Wine's variable frame rate.
+        int delta=((s_turnHeading-g_playerEntity.directionAngle+2048)&4095)-2048;
+        g_PlayerDpadHeld&=~0xf;g_PlayerDpadPressed&=~0xf;
+        if (std::abs(delta)>32) {
+            g_PlayerDpadHeld|=delta>0?2:8;
+        } else {
+            dbg_printf("[gameplay-test] seq=%d op=turn stage=%u room=%02X yaw=%d\n",s_turnSequence,g_stageId+1,g_roomId,g_playerEntity.directionAngle&4095);
+            s_turnSequence=0;
+        }
+        return;
+    }
     FILE* f=fopen(path,"r");if (!f) return;
     int sequence,stage,room;char op[32];float a=0,b=0,c=0,d=0;
     int fields=fscanf(f,"%d %d %x %31s %f %f %f %f",&sequence,&stage,&room,op,&a,&b,&c,&d);fclose(f);
     if (fields<4 || sequence<=last || (stage!=-1 && (stage!=g_stageId+1 || room!=g_roomId))) return;
     if (g_playerEntity.animationId==8 && strcmp(op,"control") && strcmp(op,"inspect") && strcmp(op,"capture")) return;
     last=sequence;
+    if (!strcmp(op,"turn") && fields>=5) {
+        s_turnHeading=((int)a)&4095;s_turnSequence=sequence;
+        return; // acknowledge after normal input has completed the turn
+    }
     if (!strcmp(op,"control")) {
         // Explicit fixture teardown: remove the opening cinematic before
         // testing free movement. Normal room transitions still run scripts.

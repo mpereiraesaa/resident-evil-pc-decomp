@@ -43,7 +43,10 @@ Explicit test commands are gated by `RE1_GAMEPLAY_TEST_FILE`:
 - `enemy index x y z`: reposition an existing loaded actor.
 - `equip id`: load an original weapon animation and give 50 rounds; accepts
   normal ids 1..10 and bonus weapons 111 (Ingram)/112 (Minimi).
-- `aim yaw pitch`: set camera angles in radians.
+- `aim yaw pitch`: set camera angles in radians; this does not turn the actor.
+- `turn heading`: drive normal tank-turn input toward a 12-bit heading and
+  acknowledge completion. The animation controller performs the turn; the hook
+  does not assign the character angle.
 - `launch-turn yaw pitch`: on the next projectile launch, change camera angles
   and force aim release for the remainder of the run. This fixture checks that
   an already launched effect does not read a new camera direction for damage.

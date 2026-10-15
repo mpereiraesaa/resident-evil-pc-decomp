@@ -11,6 +11,7 @@
 #include "SpriteRenderer.h"
 #include "TmdRenderer.h"
 #include "TranslationBank.h"
+#include "Profile.h"
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
@@ -559,11 +560,11 @@ void FrameRateGovernor(void)
             auto renderQueuedScene = [&](float poseAlpha) {
                 // A valid opt-in room mesh shares the depth buffer with TMDs,
                 // so draw it first in each interpolated scene replay.
-                Room3D_Render();
+                { ProfileScope scope(PROFILE_ROOM3D); Room3D_Render(); }
                 // Collision boundaries belong between the background and
                 // geometry in both passes so actors occlude them consistently.
                 CollisionDebug_Draw();
-                FlushTmdObjects(poseAlpha);
+                { ProfileScope scope(PROFILE_TMD); FlushTmdObjects(poseAlpha); }
 
                 // An overlay inside the command-sprite range must be
                 // interleaved at its ordering-table depth. The pending list is

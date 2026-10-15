@@ -14,6 +14,7 @@
 // Called by: game_start (0x00480710)
 // ============================================================================
 #include "../Globals.h"
+#include "Profile.h"
 #include "../marni/MarniInput.h"
 #include <cstdio>
 #include <cstdlib>
@@ -220,9 +221,12 @@ LAB_00480d7c:
                 }
                 // Port addition: the modern follow camera replaces the fixed
                 // camera for this tick when the room has a Room3D mesh.
-                ModernCamera_Update();
-                // Port addition: the RE1_QA play-test autopilot.
-                QaMode_Update();
+                {
+                    ProfileScope scope(PROFILE_CAMERA);
+                    ModernCamera_Update();
+                    // Port addition: the RE1_QA play-test autopilot.
+                    QaMode_Update();
+                }
 
                 // 0x00480de8-0x00480e89: Menu button detection
                 WORD savedMsgFlags = g_message_flags;

@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include "../game/Profile.h"
 #include <cmath>
 #include <string>
 #include "../game/Types.h"
@@ -1456,6 +1457,8 @@ static void SaveTestShot(MarniDX* dx)
 
 void MarniDX::Present()
 {
+    ProfileScope profile(PROFILE_PRESENT);
+    Profile_Frame();
     Impl* p = m_pImpl;
     if (!p || !p->swapChain) return;
 

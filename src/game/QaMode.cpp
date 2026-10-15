@@ -2,26 +2,36 @@
 //
 // RE1_QA=1 empties the rooms and quiets them: cmd_enemy_set spawns nothing
 // and cmd_scd_event_create starts no room events (cutscenes, scripted
-// sequences), so a play-test session walks every room undisturbed and in
-// control.
+// sequences; the camera locks their init scripts set are released), so a
+// play-test session walks every room undisturbed and in control.
 //
-// RE1_QA_PLAN=<file> adds an autopilot. The plan names one room and a list of
-// waypoints:
+// RE1_QA_PLAN=<file> adds an autopilot. The plan lists rooms, each with the
+// waypoints to visit:
 //
 //     room 1 06
 //     wp 14600 5000
+//     via 13100 7000
 //     wp 12000 9000
+//     room 1 05
+//     wp ...
 //
-// Once the player is in control in that room, the autopilot turns him toward
-// each waypoint in turn and holds forward - the game's own movement and RDT
-// collision decide where he can actually go, so the walk follows the same
-// paths as the original game. A waypoint reached within kReach is
-// photographed; one the player stops making progress toward is logged as
-// blocked and skipped. Photographs: under the modern camera, four views
-// (behind, right, front, left of the player); under a fixed camera, the shot
-// the room's own camera gives. Frames are named
-// qa-s<stage>-r<room>-w<NN>-v<view>.ppm (view f for the fixed camera) and the
-// log carries "[qa] ..." lines, ending with "[qa] done".
+// "wp" lines are the stops that are photographed (numbered from 0 in plan
+// order); "via" lines are route corners walked through on the way, so legs
+// stay clear of the room's obstacles (tools/qa_plan.py routes them; the
+// route closes into a loop).
+//
+// For each room in turn the autopilot changes to it (as the debug menu's
+// ROOM CHANGE does, if the player is not already there), then walks its
+// waypoints twice: first under the fixed cameras, then under the modern
+// follow camera. It turns the player toward each waypoint and holds forward -
+// the game's own movement and RDT collision decide where he can go, so the
+// walk follows the paths of the original game. A waypoint reached within
+// kReach is photographed (the fixed camera's shot; four modern views: behind,
+// right, front and left of the player); one the player stops making progress
+// toward is logged as blocked. A walk starts at the waypoint nearest the
+// player and follows the plan's order from there. Frames are named
+// qa-s<stage>-r<room>-w<NN>-v<view>.ppm (view f = fixed camera); the log
+// carries "[qa] ..." lines and ends with "[qa] done".
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include <cmath>
@@ -33,32 +43,38 @@
 extern char g_testShotName[64];                               // ModernCamera.cpp / MarniDX.cpp
 bool ModernCamera_Active(void);                               // ModernCamera.cpp
 void ModernCamera_SetQaView(bool on, float yawOffset);        // ModernCamera.cpp
+bool DebugRoomChange_Request(int stage, int room);            // DebugMenu.cpp
 
 namespace {
 
 const float kPi = 3.14159265358979f;
-const int kStartTicks = 45;      // let the door/debug placement settle first
-const int kReach = 300;          // close enough to a waypoint
-const int kStallTicks = 60;      // no progress for this long: blocked
-const int kRunDistance = 2500;   // run when farther than this
+const int kStartTicks = 45;        // let the placement and camera settle first
+const int kReach = 300;            // close enough to a waypoint
+const int kViaReach = 150;         // route corners: tight, or the next leg clips the corner
+const int kStallTicks = 60;        // no progress for this long: blocked
+const int kRunDistance = 2500;     // run when farther than this
 const int kSettleTicks = 10;
-const int kViewTicks = 14;       // camera ease time per modern view
+const int kViewTicks = 14;         // camera ease time per modern view
+const int kRoomChangeTicks = 900;  // give up on a room that never loads
 const float kViews[4] = { 0.0f, kPi * 0.5f, kPi, -kPi * 0.5f };
 
-struct Waypoint { int x, z; };
+struct Waypoint { int x, z, stop; };   // stop: photographed stop index, -1 via
+struct Room { int stage, room; std::vector<Waypoint> points; };
 
-enum Phase { kWaiting, kWalking, kSettling, kShooting, kDone };
+enum Phase { kChangeRoom, kWaiting, kWalking, kSettling, kShooting, kDone };
 
 bool s_loaded = false;
-int s_stage = -1, s_room = -1;
-std::vector<Waypoint> s_points;
-size_t s_next = 0;
-Phase s_phase = kWaiting;
-int s_ticks = 0;          // ticks in the current phase
-int s_inRoom = 0;         // ticks in control in the plan's room
+std::vector<Room> s_rooms;
+size_t s_roomIndex = 0;
+int s_pass = 0;                    // 0 fixed cameras, 1 modern camera
+std::vector<size_t> s_order;       // waypoint indices for this walk
+size_t s_step = 0;                 // position in s_order
+Phase s_phase = kChangeRoom;
+int s_ticks = 0;
 int s_bestDistance = 0;
 int s_stall = 0;
 int s_view = 0;
+bool s_requested = false;
 
 bool QaEnabled(void)
 {
@@ -77,28 +93,36 @@ void LoadPlan(void)
         return;
     }
     char line[128];
+    int stops = 0;
     while (std::fgets(line, sizeof(line), file) != NULL) {
         int a = 0, b = 0;
         unsigned int room = 0;
         if (std::sscanf(line, "room %d %x", &a, &room) == 2) {
-            s_stage = a;
-            s_room = (int)room;
-        } else if (std::sscanf(line, "wp %d %d", &a, &b) == 2) {
-            s_points.push_back(Waypoint{ a, b });
+            s_rooms.push_back(Room{ a, (int)room, std::vector<Waypoint>() });
+            stops = 0;
+        } else if (std::sscanf(line, "wp %d %d", &a, &b) == 2 && !s_rooms.empty()) {
+            s_rooms.back().points.push_back(Waypoint{ a, b, stops++ });
+        } else if (std::sscanf(line, "via %d %d", &a, &b) == 2 && !s_rooms.empty()) {
+            s_rooms.back().points.push_back(Waypoint{ a, b, -1 });
         }
     }
     std::fclose(file);
-    dbg_printf("[qa] plan: stage %d room %02X, %u waypoints\n", s_stage, s_room,
-               (unsigned int)s_points.size());
+    dbg_printf("[qa] plan: %u rooms\n", (unsigned int)s_rooms.size());
+}
+
+const Room& CurrentRoom(void) { return s_rooms[s_roomIndex]; }
+
+bool InRoom(void)
+{
+    return (int)g_stageId + 1 == CurrentRoom().stage && (int)g_roomId == CurrentRoom().room;
 }
 
 bool InControl(void)
 {
-    if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_CAMERA_LOCK |
-                               MSF_MENU_ACTIVE | MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) != 0)
+    if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_MENU_ACTIVE |
+                               MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) != 0)
         return false;
-    if (g_playerEntity.animationId == 8) return false;   // script-driven player
-    return (int)g_stageId + 1 == s_stage && (int)g_roomId == s_room;
+    return g_playerEntity.animationId != 8;   // not script-driven
 }
 
 int DistanceTo(const Waypoint& w)
@@ -108,22 +132,58 @@ int DistanceTo(const Waypoint& w)
     return (int)std::sqrt(dx * dx + dz * dz);
 }
 
+size_t CurrentIndex(void) { return s_order[s_step]; }
+const Waypoint& Target(void) { return CurrentRoom().points[CurrentIndex()]; }
+
 void RequestShot(const char* view)
 {
-    std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02u-v%s.ppm",
-                  s_stage, s_room, (unsigned int)s_next, view);
+    std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-v%s.ppm",
+                  CurrentRoom().stage, CurrentRoom().room, Target().stop, view);
+}
+
+void NextRoom(void)
+{
+    ModernCamera_SetQaView(false, 0.0f);
+    ++s_roomIndex;
+    s_pass = 0;
+    s_phase = s_roomIndex < s_rooms.size() ? kChangeRoom : kDone;
+    s_ticks = 0;
+    s_requested = false;
+    if (s_phase == kDone) dbg_printf("[qa] done\n");
+}
+
+// A walk starts at the waypoint nearest the player and follows the plan's
+// order from there.
+void BeginPass(void)
+{
+    const std::vector<Waypoint>& points = CurrentRoom().points;
+    g_bModernCamera = s_pass == 1;
+    size_t nearest = 0;
+    for (size_t i = 1; i < points.size(); ++i)
+        if (DistanceTo(points[i]) < DistanceTo(points[nearest])) nearest = i;
+    s_order.clear();
+    for (size_t i = 0; i < points.size(); ++i) s_order.push_back((nearest + i) % points.size());
+    s_step = 0;
+    dbg_printf("[qa] room %d %02X pass %s from x=%d z=%d\n", CurrentRoom().stage,
+               CurrentRoom().room, s_pass == 0 ? "fixed" : "modern",
+               (int)g_playerEntity.position.x, (int)g_playerEntity.position.z);
 }
 
 void StartWalking(void)
 {
-    s_phase = s_next < s_points.size() ? kWalking : kDone;
     s_ticks = 0;
     s_stall = 0;
-    s_bestDistance = s_next < s_points.size() ? DistanceTo(s_points[s_next]) : 0;
-    if (s_phase == kDone) {
-        ModernCamera_SetQaView(false, 0.0f);
-        dbg_printf("[qa] done\n");
+    if (s_step >= s_order.size()) {
+        if (++s_pass < 2) {
+            s_phase = kWaiting;     // settle the new camera mode, then walk again
+            g_bModernCamera = true;
+        } else {
+            NextRoom();
+        }
+        return;
     }
+    s_phase = kWalking;
+    s_bestDistance = DistanceTo(Target());
 }
 
 } // namespace
@@ -139,32 +199,59 @@ void QaMode_Update(void)
     // hall's opening); with events off nothing would release it.
     g_main_state_flags &= ~MSF_CAMERA_LOCK;
     if (!s_loaded) LoadPlan();
-    if (s_points.empty() || s_phase == kDone) return;
-    if (!InControl()) {
-        static int quiet = 0;
-        if (++quiet % 90 == 1)
-            dbg_printf("[qa] waiting: stage %u room %02X flags %08X anim %u\n",
-                       (unsigned int)g_stageId + 1, (unsigned int)g_roomId,
-                       (unsigned int)g_main_state_flags, (unsigned int)g_playerEntity.animationId);
-        s_inRoom = 0;
+    if (s_rooms.empty() || s_phase == kDone) return;
+    ++s_ticks;
+
+    if (s_phase == kChangeRoom) {
+        if (InRoom() && InControl()) {
+            s_phase = kWaiting;
+            s_ticks = 0;
+            return;
+        }
+        if (!s_requested && InControl() && s_ticks > 30) {
+            s_requested = true;
+            g_bModernCamera = false;
+            if (!DebugRoomChange_Request(CurrentRoom().stage - 1, CurrentRoom().room)) {
+                dbg_printf("[qa] room %d %02X skipped: not selectable\n", CurrentRoom().stage,
+                           CurrentRoom().room);
+                NextRoom();
+            }
+            return;
+        }
+        if (s_ticks > kRoomChangeTicks) {
+            dbg_printf("[qa] room %d %02X skipped: never reached\n", CurrentRoom().stage,
+                       CurrentRoom().room);
+            NextRoom();
+        }
         return;
     }
-    ++s_ticks;
+    if (!InRoom() || !InControl()) {
+        if (!InRoom() && s_ticks > kRoomChangeTicks) {
+            dbg_printf("[qa] room %d %02X left unexpectedly\n", CurrentRoom().stage, CurrentRoom().room);
+            NextRoom();
+        }
+        return;
+    }
+
     switch (s_phase) {
     case kWaiting:
-        if (++s_inRoom >= kStartTicks) {
-            dbg_printf("[qa] start at x=%d z=%d\n", (int)g_playerEntity.position.x,
-                       (int)g_playerEntity.position.z);
+        if (s_ticks >= kStartTicks) {
+            if (CurrentRoom().points.empty()) { NextRoom(); break; }
+            BeginPass();
             StartWalking();
         }
         break;
     case kWalking: {
-        const int distance = DistanceTo(s_points[s_next]);
-        if (distance <= kReach) {
-            dbg_printf("[qa] wp %u reached x=%d z=%d (target %d %d) ticks=%d\n",
-                       (unsigned int)s_next, (int)g_playerEntity.position.x,
-                       (int)g_playerEntity.position.z, s_points[s_next].x,
-                       s_points[s_next].z, s_ticks);
+        const int distance = DistanceTo(Target());
+        if (Target().stop < 0 && distance <= kViaReach) {
+            ++s_step;               // route corner: walk on
+            StartWalking();
+            break;
+        }
+        if (Target().stop >= 0 && distance <= kReach) {
+            dbg_printf("[qa] room %d %02X pass %d wp %d reached x=%d z=%d ticks=%d\n",
+                       CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
+                       (int)g_playerEntity.position.x, (int)g_playerEntity.position.z, s_ticks);
             s_phase = kSettling;
             s_ticks = 0;
             s_view = 0;
@@ -174,11 +261,18 @@ void QaMode_Update(void)
             s_bestDistance = distance;
             s_stall = 0;
         } else if (++s_stall > kStallTicks) {
-            dbg_printf("[qa] wp %u blocked at x=%d z=%d (target %d %d, %d away)\n",
-                       (unsigned int)s_next, (int)g_playerEntity.position.x,
-                       (int)g_playerEntity.position.z, s_points[s_next].x,
-                       s_points[s_next].z, distance);
-            ++s_next;
+            if (Target().stop < 0) {
+                dbg_printf("[qa] room %d %02X pass %d via blocked at x=%d z=%d (target %d %d)\n",
+                           CurrentRoom().stage, CurrentRoom().room, s_pass,
+                           (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
+                           Target().x, Target().z);
+            } else {
+                dbg_printf("[qa] room %d %02X pass %d wp %d blocked at x=%d z=%d (target %d %d, %d away)\n",
+                           CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
+                           (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
+                           Target().x, Target().z, distance);
+            }
+            ++s_step;
             StartWalking();
         }
         break;
@@ -188,13 +282,13 @@ void QaMode_Update(void)
             s_phase = kShooting;
             s_ticks = 0;
             s_view = 0;
-            if (ModernCamera_Active()) ModernCamera_SetQaView(true, kViews[0]);
+            if (s_pass == 1) ModernCamera_SetQaView(true, kViews[0]);
         }
         break;
     case kShooting:
-        if (!ModernCamera_Active()) {
-            RequestShot("f");
-            ++s_next;
+        if (s_pass == 0 || !ModernCamera_Active()) {
+            RequestShot(s_pass == 0 ? "f" : "x");   // x: no modern camera here
+            ++s_step;
             StartWalking();
             break;
         }
@@ -207,7 +301,7 @@ void QaMode_Update(void)
                 ModernCamera_SetQaView(true, kViews[s_view]);
             } else {
                 ModernCamera_SetQaView(false, 0.0f);
-                ++s_next;
+                ++s_step;
                 StartWalking();
             }
         }
@@ -221,13 +315,13 @@ void QaMode_Update(void)
 // forward (running when far); otherwise stand still.
 void QaMode_PlayerInput(void)
 {
-    if (!QaEnabled() || s_points.empty() || s_phase == kWaiting || s_phase == kDone ||
-        !InControl())
+    if (!QaEnabled() || s_rooms.empty() || s_phase == kDone || s_phase == kChangeRoom ||
+        s_phase == kWaiting || !InRoom() || !InControl())
         return;
     g_PlayerDpadHeld = (WORD)(g_PlayerDpadHeld & ~0x20f);
     g_PlayerDpadPressed = (WORD)(g_PlayerDpadPressed & ~0xf);
     if (s_phase != kWalking) return;
-    const Waypoint& w = s_points[s_next];
+    const Waypoint& w = Target();
     const float dx = (float)(w.x - g_playerEntity.position.x);
     const float dz = (float)(w.z - g_playerEntity.position.z);
     // Heading t moves the player along (cos t, -sin t).

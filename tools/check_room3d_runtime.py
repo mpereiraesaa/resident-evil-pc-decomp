@@ -242,6 +242,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     rooms = re.findall(r"\[room3d-test\] stage=(\d+) room=([0-9A-F]+) camera=\d+ "
                                        r"menu=(\d) door=(\d) standalone=(\d)", log)
                     if (phase == "interaction" and rooms and rearmed < 3 and
+                            "[qa] room" not in log and
                             (int(rooms[-1][0]), int(rooms[-1][1], 16)) != (stage, target_room) and
                             rooms[-1][2:] == ("0", "0", "0")):
                         rearmed += 1

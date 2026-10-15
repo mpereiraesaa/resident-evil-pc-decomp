@@ -130,12 +130,19 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   selected enemy 2 shoulder joint 6; health 61 -> 52, hit state 19, ammo stayed
   50 (original infinite-ammo behavior). Muzzle selection now uses firing table
   entries 12/13 for Ingram/Minimi instead of falling back to the hand origin.
-  The mapping is checked by the host geometry harness; Minimi runtime testing
-  remains pending.
+  The mapping is checked by the host geometry harness.
+- `runtime-aim-minimi`: original bonus weapon 0x70 hit enemy 2 shoulder joint 6;
+  health 54 -> 45, hit state 19, ammo remained 50. Both bonus-weapon tests use
+  frozen targets, so moving-target and reaction timing coverage is still pending.
 - For gameplay scenarios, `RE1_GAMEPLAY_TEST_ROOM` selects an exact stage/room
   when entering the debug picker. It requires `RE1_GAMEPLAY_TEST_FILE`; normal
   gameplay is unaffected. This avoids timed room-arrow batches racing boot
   dialogue input. Confirmation and the normal debug room loader still run.
+- `runtime-stairs-west-up`: Chris walked the authored west 1F corridor from
+  `(4500,0,3724)` through intermediate heights -2390..-4428, crossed slot 3 at
+  `(11077,-4540,3724)`, and loaded `2:01`. Movement continued on the destination
+  floor without immediately bouncing back. This verifies one ascent; switchback
+  descent, Jill and return-stage variants remain unverified.
 - All these fixtures drive firing/walking through the normal input hook.
   `control` explicitly stops introductory scripts, and aiming isolation uses
   `freeze 1` to suspend enemy updates. These tests do not establish moving-target

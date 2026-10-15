@@ -1,0 +1,67 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "player 14000 0 10240 2048"
+  },
+  {
+    "command": "aim 3.14159265 0"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        13000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "after": 14
+  },
+  {
+    "command": "aim -1.5707963 0"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        5000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "after": 6
+  },
+  {
+    "command": "capture"
+  },
+  {
+    "command": "aim 0 0"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        15000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "current": true,
+    "after": 16
+  },
+  {
+    "command": "capture",
+    "current": true
+  }
+]

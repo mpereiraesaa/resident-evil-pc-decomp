@@ -48,7 +48,7 @@ void Load() {
         if (sscanf(line,"ramp %f %f %f %f %f %f %f",&r.a.x,&r.a.y,&r.a.z,&r.b.x,&r.b.y,&r.b.z,&r.width)==7) {
             float length=Length(Vec3{r.b.x-r.a.x,0,r.b.z-r.a.z});
             if (s_ramps.size()<64 && std::isfinite(length) && length>=100 && length<60000 &&
-                std::isfinite(r.a.y) && std::isfinite(r.b.y) && r.width>=300 && r.width<12000)
+                std::isfinite(r.a.y) && std::isfinite(r.b.y) && r.width>=100 && r.width<12000)
                 s_ramps.push_back(r);
         } else if (sscanf(line,"portal %d %f %f %f %f",&p.slot,&p.position.x,&p.position.y,&p.position.z,&p.radius)==5) {
             if (s_portals.size()<16 && p.slot>=0 && p.slot<32 && p.radius>=100 && p.radius<2000 &&

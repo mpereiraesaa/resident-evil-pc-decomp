@@ -52,9 +52,9 @@ namespace {
 const float kPi = 3.14159265358979f;
 const int kStartTicks = 45;        // let the placement and camera settle first
 const int kReach = 300;            // close enough to a waypoint
-const int kViaReach = 150;         // route corners: tight, or the next leg clips the corner
+const int kViaReach = 250;         // route corners (legs keep 600 from obstacles; running overshoots less)
 const int kStallTicks = 60;        // no progress for this long: blocked
-const int kRunDistance = 2500;     // run when farther than this
+const int kRunDistance = 900;      // run until this close to a stop
 const int kSettleTicks = 10;
 const int kViewTicks = 14;         // camera ease time per modern view
 const int kRoomChangeTicks = 900;  // give up on a room that never loads
@@ -361,6 +361,8 @@ void QaMode_PlayerInput(void)
     const float angle = std::atan2(-dz, dx) * (4096.0f / (2.0f * kPi));
     g_playerEntity.directionAngle = (short)((int)std::lround(angle) & 0xfff);
     WORD held = 1;
-    if (DistanceTo(w) > kRunDistance) held |= 0x200;
+    // Run, slowing to a walk only on the final approach to a stop (route
+    // corners are run through).
+    if (w.stop < 0 || DistanceTo(w) > kRunDistance) held |= 0x200;
     g_PlayerDpadHeld = (WORD)(g_PlayerDpadHeld | held);
 }

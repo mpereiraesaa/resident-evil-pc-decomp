@@ -2,8 +2,9 @@
 
 These are incomplete navigation/test fixtures, not a complete mod pack.
 The `.stairs` files match frozen main-hall and west-stair OBJ meshes used for
-development. West 1F ascent has runtime evidence; the upper switchback profile
-is still being tested. They are not validated against future room rebuilds.
+development. Chris has main-hall and west traversal evidence, plus laboratory
+ascent. East routes, laboratory descent, Jill and return-stage variants still
+need coverage. They are not validated against future room rebuilds.
 Their coordinates are engine world coordinates: negative Y is upstairs in the
 lower room, positive Y downstairs in the upper room. They do not change meshes.
 

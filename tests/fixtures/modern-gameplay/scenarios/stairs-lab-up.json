@@ -1,0 +1,36 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "player 3666 0 23000 3072"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        14000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "current": true,
+    "after": 6
+  },
+  {
+    "command": "capture",
+    "current": true
+  },
+  {
+    "command": "inspect",
+    "current": true,
+    "after": 8
+  },
+  {
+    "command": "capture",
+    "current": true
+  }
+]

@@ -17,9 +17,13 @@ namespace {
 using namespace ModernGeometry;
 struct Ramp { Vec3 a,b; float width; };
 struct Portal { int slot; Vec3 position; float radius; };
+struct Arrival { int slot; Vec3 position; int heading; };
 // Port-only runtime state; reset on room/character changes, never serialized.
 std::vector<Ramp> s_ramps;
 std::vector<Portal> s_portals;
+std::vector<Arrival> s_arrivals;
+Arrival s_pendingArrival={};
+bool s_hasPendingArrival=false;
 int s_roomKey=-1;
 int s_cooldown=0;
 bool s_entering=false;
@@ -35,7 +39,7 @@ void Load() {
     int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;
     int key=(g_stageId<<16)|(g_roomId<<8)|variant;
     if (key==s_roomKey) return;
-    s_roomKey=key;s_ramps.clear();s_portals.clear();s_cooldown=30;s_previousValid=false;
+    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_cooldown=30;s_previousValid=false;
     char relative[128],resolved[520],normalized[520];
     snprintf(relative,sizeof(relative),GAME_DATA_ROOT "Stage%X/room%X%02X%d.stairs",stage+1,stage+1,g_roomId,variant);
     const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
@@ -44,7 +48,7 @@ void Load() {
     char line[512];
     if (!fgets(line,sizeof(line),f) || strncmp(line,"RE1STAIRS 1",11)) {fclose(f);return;}
     while (fgets(line,sizeof(line),f)) {
-        Ramp r;Portal p;
+        Ramp r;Portal p;Arrival a;
         if (sscanf(line,"ramp %f %f %f %f %f %f %f",&r.a.x,&r.a.y,&r.a.z,&r.b.x,&r.b.y,&r.b.z,&r.width)==7) {
             float length=Length(Vec3{r.b.x-r.a.x,0,r.b.z-r.a.z});
             if (s_ramps.size()<64 && std::isfinite(length) && length>=100 && length<60000 &&
@@ -54,6 +58,12 @@ void Load() {
             if (s_portals.size()<16 && p.slot>=0 && p.slot<32 && p.radius>=100 && p.radius<2000 &&
                 std::isfinite(p.position.x) && std::isfinite(p.position.y) && std::isfinite(p.position.z))
                 s_portals.push_back(p);
+        } else if (sscanf(line,"arrival %d %f %f %f %d",&a.slot,&a.position.x,&a.position.y,&a.position.z,&a.heading)==5) {
+            if (s_arrivals.size()<16 && a.slot>=0 && a.slot<32 && a.heading>=0 && a.heading<4096 &&
+                std::isfinite(a.position.x) && a.position.x>=0 && a.position.x<=65535 &&
+                std::isfinite(a.position.y) && a.position.y>=-32768 && a.position.y<=32767 &&
+                std::isfinite(a.position.z) && a.position.z>=0 && a.position.z<=65535)
+                s_arrivals.push_back(a);
         }
     }
     fclose(f);
@@ -94,7 +104,25 @@ bool ModernStairs_ResolveMove(void) {
         // RDT floor merely because a sideways step left the authored ramp.
         // Connected ramps/landings were already accepted by Height above.
         if (!Height(previousX,previousZ,(float)t[1],&previousY) || std::fabs(previousY)<300) return false;
-        t[0]=(int)previousX;t[2]=(int)previousZ;y=previousY;dx=dz=0;
+        // Clip to the corridor edge while preserving motion along it. A
+        // full rollback also cancels forward travel for a tiny sideways drift
+        // and can trap normal tank turns beside a stair rail.
+        float best=dx*dx+dz*dz+1;Vec3 clipped={previousX,previousY,previousZ};
+        for (const Ramp& r:s_ramps) {
+            Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};float length=Length(along);
+            Vec3 axis=along*(1/length),side={-axis.z,0,axis.x};
+            Vec3 prev={previousX-r.a.x,0,previousZ-r.a.z};
+            float oldAlong=Dot(prev,axis),oldSide=Dot(prev,side);
+            if (oldAlong<0 || oldAlong>length || std::fabs(oldSide)>r.width) continue;
+            Vec3 desired={(float)t[0]-r.a.x,0,(float)t[2]-r.a.z};
+            float a=std::fmax(0.0f,std::fmin(length,Dot(desired,axis)));
+            float b=std::fmax(-r.width,std::fmin(r.width,Dot(desired,side)));
+            Vec3 q=r.a+axis*a+side*b;q.y=r.a.y+(r.b.y-r.a.y)*(a/length);
+            float x=q.x-t[0],z=q.z-t[2],distance=x*x+z*z;
+            if (distance<best && std::fabs(q.y-t[1])<650) {best=distance;clipped=q;}
+        }
+        t[0]=(int)clipped.x;t[2]=(int)clipped.z;y=clipped.y;
+        dx=t[0]-previousX;dz=t[2]-previousZ;
     }
     t[1]=(int)y;
     g_playerEntity.posY=(unsigned short)(short)t[1];
@@ -116,6 +144,17 @@ bool ModernStairs_SkipTransitionAnimation(const unsigned char* record) {
     s_transitionRecord=NULL;
     return skip;
 }
+void ModernStairs_ApplyArrival(void) {
+    if (!s_hasPendingArrival) return;
+    s_hasPendingArrival=false;
+    const Vec3& p=s_pendingArrival.position;
+    int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+    t[0]=(int)p.x;t[1]=(int)p.y;t[2]=(int)p.z;
+    g_playerEntity.position.x=(short)t[0];g_playerEntity.position.y=(short)t[1];g_playerEntity.position.z=(short)t[2];
+    g_playerEntity.posY=(unsigned short)(short)t[1];
+    g_playerEntity.directionAngle=(short)s_pendingArrival.heading;
+    dbg_printf("[modern-stairs] arrival override position=(%d,%d,%d) heading=%d\n",t[0],t[1],t[2],s_pendingArrival.heading);
+}
 void ModernStairs_Update(void) {
     if (!Enabled() || g_debugMenuOpen || g_openMenuFlag || g_playerEntity.animationId==8) return;
     Load();
@@ -133,11 +172,13 @@ void ModernStairs_Update(void) {
         if (entry>(unsigned char*)g_RoomActionTail || entry[0]!=1 || !(entry[1]&1)) continue;
         unsigned char* record=*(unsigned char**)(entry+8);
         if (!record || record[10]<22 || record[10]>25) continue;
+        s_hasPendingArrival=false;
+        for (const Arrival& a:s_arrivals) if (a.slot==p.slot) {s_pendingArrival=a;s_hasPendingArrival=true;break;}
         s_entering=true;s_transitionRecord=record;s_cooldown=30;
         dbg_printf("[modern-stairs] crossing stage=%u room=%02X slot=%d position=(%.0f,%.0f,%.0f)\n",g_stageId+1,g_roomId,p.slot,pos.x,pos.y,pos.z);
         door_try_enter(entry); // original lock checks and room lifecycle
         s_entering=false;
-        if (!g_openMenuFlag) s_transitionRecord=NULL;
+        if (!g_openMenuFlag) {s_transitionRecord=NULL;s_hasPendingArrival=false;}
         return;
     }
 }

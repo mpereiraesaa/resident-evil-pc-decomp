@@ -41,7 +41,8 @@ files; never edit or terminate the parallel room agent's work/processes.
   and invokes original room transitions at portals approached by movement.
   Its own transition record bypasses the stair movie. Ladders and elevators
   continue through the original paths.
-- Only main-hall navigation profiles are authored so far. These are private
+- Main-hall, west, east and laboratory navigation profiles are authored. East
+  routes and laboratory descent are still being tested. These are private
   fixtures, also saved in `tests/fixtures/modern-gameplay`, not installed game
   data or a complete/default staircase rollout.
 - No completion claim; both features remain in development.
@@ -154,6 +155,30 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   to Y=5925. Small heading drift reached a corridor side before the exit portal,
   where full-position rollback stopped forward movement. A corridor-clipping
   correction is being tested; this descent is not yet passed.
+- `runtime-stairs-west-down-slide`: rail clipping preserved forward movement
+  along the corridor edge. Chris crossed upper west slot 3 at
+  `(13932,5911,11904)`, loaded `1:01`, and continued on the lower room floor.
+  Both west directions now have Chris runtime evidence.
+- `runtime-stairs-mainhall-slide`: stopped on the original main-hall ramp at
+  `(17046,-2965,19517)`, turned through normal input, and moved to its side.
+  X clipped at 18364 while movement along Z continued to 18761 with Y=-2330.
+  This checks grounded rail sliding, not every stair corridor/character.
+- `runtime-stairs-lab-up`: walked `5:05`, crossed slot 0 at
+  `(3666,-4646,28080)`, applied the authored arrival `(19251,0,6600)` heading
+  1024, and loaded `5:03`. Subsequent movement retained Y=0. Laboratory descent
+  and both Jill directions remain unverified.
+
+### Navigation sidecar format
+
+`RE1STAIRS 1` starts the file; coordinates use the engine's Y-down convention.
+`ramp ax ay az bx by bz halfWidth` defines a sloping corridor/flat landing;
+`portal slot x y z radius` invokes an original stair action slot. Optional
+`arrival slot x y z heading` replaces that portal's original destination
+placement with an authored landing and a 12-bit heading. It is consumed only
+for the matching walkable-stair transition, before destination-room loading.
+The original lock checks and room/script lifecycle remain in use. This metadata
+is needed where regenerated stairs differ from original 2D arrival geometry.
+
 - Linux configuration could not run the build gate: the host lacks 32-bit SDL2
   in `/usr/lib/i386-linux-gnu`. Windows cross builds, host geometry checks and
   the platform-boundary verifier pass. No Linux runtime claim is made.

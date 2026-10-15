@@ -1490,6 +1490,8 @@ void room_transition_load(void)
     g_playerEntity.position.x = (short)ux;
     g_playerEntity.position.y = sy;
     g_playerEntity.position.z = (short)uz;
+    // Port addition: regenerated stair meshes can have different landings.
+    if (walkableStair) ModernStairs_ApplyArrival();
 
     // 0x004814f9: load the destination room.
     //

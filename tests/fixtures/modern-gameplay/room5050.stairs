@@ -1,0 +1,8 @@
+RE1STAIRS 1
+# Laboratory ascending stairs, frozen room5050 treads.
+ramp 3666 0 22800 3666 0 23184 838
+ramp 3666 0 23184 3666 -4800 28242 838
+ramp 3666 -4800 28242 3666 -4800 28800 838
+portal 0 3666 -4800 28400 400
+# Destination upper landing differs from the original 2D arrival point.
+arrival 0 19251 0 6600 1024

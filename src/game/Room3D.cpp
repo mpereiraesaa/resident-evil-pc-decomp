@@ -1381,6 +1381,8 @@ bool LoadRoomMesh()
 
     s_triangles.swap(triangles);
     s_materials.swap(materials);
+    for (size_t i = 0; i < s_materials.size(); ++i)
+        dbg_printf("[room3d] material %u %s\n", (unsigned int)i, s_materials[i].name);
     s_loaded = true;
     dbg_printf("[room3d] loaded %s (%u triangles)\n", path,
                (unsigned int)s_triangles.size());
@@ -1960,7 +1962,15 @@ void Room3D_Render(void)
         if (s_sourceView) {
             Vertex flat[3];
             float c[3] = { 0.25f, 0.25f, 0.25f };
-            if (projection >= 0) {
+            // RE1_QA_SOURCE=2: colour by material instead (index logged at
+            // load): red holds index % 32 as (i * 8 + 4) / 255, green which
+            // 32 (0.25, 0.75), so a QA frame names the object under a pixel.
+            static const char* sourceMode = std::getenv("RE1_QA_SOURCE");
+            if (sourceMode != NULL && sourceMode[0] == '2') {
+                c[0] = ((tri.material % 32) * 8 + 4) / 255.0f;   // index mod 32 in red
+                c[1] = (tri.material / 32) * 0.5f + 0.25f;        // which 32
+                c[2] = 0.5f;
+            } else if (projection >= 0) {
                 for (int k = 0; k < 3; ++k) c[k] = kSourceColours[projection % 8][k] * (projection >= 8 ? 0.6f : 1.0f);
             } else if (tri.patch >= 0) {
                 c[0] = c[1] = c[2] = 0.65f;

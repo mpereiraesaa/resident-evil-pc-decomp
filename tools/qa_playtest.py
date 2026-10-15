@@ -139,6 +139,9 @@ def main():
                              "per prefix)")
     parser.add_argument("--source", action="store_true",
                         help="also save each stop's behind view as the source view (view s0)")
+    parser.add_argument("--materials", action="store_true",
+                        help="source views coloured by material (red: index %% 32 as (i * 8 + 4) / 255, green: index // 32) "
+                             "instead of by what paints each face")
     parser.add_argument("--analyze-only", action="store_true",
                         help="rebuild sheets and reports from an existing session")
     args = parser.parse_args()
@@ -160,8 +163,8 @@ def main():
     # the four modern views, plus walking and the room change.
     budget = 300 + sum(90 + len(p["order"]) * 25 for p in plans)
     extra_env = {"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)}
-    if args.source:
-        extra_env["RE1_QA_SOURCE"] = "1"
+    if args.source or args.materials:
+        extra_env["RE1_QA_SOURCE"] = "2" if args.materials else "1"
     if args.prefix is not None:
         prefix = BUILD / "qa" / f"wineprefix-{args.prefix}"
         if not prefix.exists():

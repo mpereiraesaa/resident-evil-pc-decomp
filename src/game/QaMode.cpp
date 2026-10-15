@@ -85,7 +85,7 @@ int s_sourceView = -1;              // view whose source frame is being taken   
 bool SourceShots(void)
 {
     static const char* value = std::getenv("RE1_QA_SOURCE");
-    return value != NULL && value[0] == '1';
+    return value != NULL && (value[0] == '1' || value[0] == '2');
 }
 
 bool QaEnabled(void)

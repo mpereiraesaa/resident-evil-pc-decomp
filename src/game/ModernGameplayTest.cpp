@@ -16,7 +16,12 @@ extern int door_try_enter(unsigned char* entry); // 0x0041b400
 extern void Flg_on(int baseAddr,unsigned int bitIndex); // 0x00473ef0
 namespace { bool s_freezeEnemies=false; bool s_turnOnLaunch=false;
 bool s_releaseAim=false;float s_launchYaw=0,s_launchPitch=0;
-int s_turnSequence=0,s_turnHeading=0; }
+int s_turnSequence=0,s_turnHeading=0;
+int s_impactTick=-1;unsigned int s_impactWeapon=0;bool s_capturedImpact=false; }
+void ModernGameplayTest_OnProjectileImpact(unsigned int weaponId) {
+    if (!std::getenv("RE1_GAMEPLAY_TEST_FILE") || s_capturedImpact) return;
+    s_capturedImpact=true;s_impactTick=0;s_impactWeapon=weaponId;
+}
 void ModernGameplayTest_OnShotLaunch(void) {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE") || !s_turnOnLaunch) return;
     s_turnOnLaunch=false;s_releaseAim=true;
@@ -29,6 +34,12 @@ bool ModernGameplayTest_FreezeEnemies(void) {
 void ModernGameplayTest_Update(void) {
     static const char* path=std::getenv("RE1_GAMEPLAY_TEST_FILE");
     static int last=-1;
+    if (path && s_impactTick>=0) {
+        ++s_impactTick;
+        if (s_impactTick==1 || s_impactTick==3 || s_impactTick==9 || s_impactTick==21)
+            snprintf(g_testShotName,sizeof(g_testShotName),"impact-w%02u-t%03d.ppm",s_impactWeapon,s_impactTick);
+        if (s_impactTick>=21) s_impactTick=-1;
+    }
     if (path && s_releaseAim) {g_PlayerDpadHeld&=~0x100;g_PlayerDpadPressed&=~0x100;}
     if (!path || g_debugMenuOpen || g_roomTransitionBusy) return;
     if (s_turnSequence) {
@@ -144,6 +155,14 @@ void ModernGameplayTest_Update(void) {
         dbg_printf("[gameplay-test] view=%d pitch=%.3f freeze=%d flags=%02X aimflags=%02X menu=%d lock=%d\n",
                    view?1:0,pitch,s_freezeEnemies?1:0,g_playerEntity.flags,g_playerEntity.weaponAimFlags,
                    g_openMenuFlag?1:0,(g_main_state_flags&MSF_CAMERA_LOCK)?1:0);
+        int effects=0,projectiles=0;
+        for (int i=0;i<64;++i) {
+            Effect& effect=g_effectPool[i];if (!effect.animId) continue;
+            ++effects;
+            if (effect.animId==37 || effect.updateId==37 || effect.animId==43 ||
+                effect.updateId==43 || effect.animId==45 || effect.updateId==45) ++projectiles;
+        }
+        dbg_printf("[gameplay-test] effects active=%d projectile_phases=%d\n",effects,projectiles);
     }
     for (int i=0;i<30;++i) {
         Entity& e=g_EnemiesList[i];if (!(e.status_flags&1)) continue;

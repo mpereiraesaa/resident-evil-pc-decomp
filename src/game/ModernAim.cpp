@@ -325,6 +325,7 @@ int ModernAim_StepEffect(int slot,unsigned int weaponId) {
         s_damageOverride=false;g_playerEntity.flags=flags;
     }
     dbg_printf("[modern-aim] projectile impact slot=%d weapon=%u enemy=%d joint=%d position=(%.0f,%.0f,%.0f)\n",slot,weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,position.x,position.y,position.z);
+    ModernGameplayTest_OnProjectileImpact(weaponId);
     return hit.enemy?2:1;
 }
 void ModernAim_DrawReticle(void) {

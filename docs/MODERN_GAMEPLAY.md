@@ -384,3 +384,46 @@ Backup: `backup/modern-gameplay-before-main-rebase-20261015`.
   this is directional evidence, not a fixed-rate angular-speed measurement.
   The real inventory menu opened (`menu=1`) and closed (`menu=0`), then returned
   to a valid modern view with the same pitch and unchanged ammunition 50.
+
+## Projectile integration and changing room geometry
+
+Post-rebase projectile runs use the same copied executable and private NVIDIA
+Wine sessions. The test hook captures frames 1/3/9/21 after the first impact,
+then logs active projectile phases at later inspections. The review montage is
+`build/projectile-impact-review.png`; these are actual game-rendered effects.
+
+- `runtime-projectile-acid-turn-rebase`: Jill's acid round hit joint 6 after
+  the launch hook turned the camera and released aim. One round consumed;
+  target health fell below zero and the original death state ran after AI
+  resumed. No active projectile phases remained at later inspections.
+- `runtime-projectile-rocket-turn-rebase`: same independence check for Chris's
+  rocket; one round consumed, joint 6 impact and original death state. The
+  target took the original 900 damage. Projectile phases expired.
+- `runtime-projectile-explosive-rebase` and `runtime-projectile-flame-round-rebase`:
+  first rounds hit joint 6; later rounds continued past the dead target into
+  the far wall. Original smoke/debris/flame effects are visible in the impact
+  captures. Projectile phases expired; impact effects later finished too.
+- `runtime-projectile-rocket-world-rebase`: the target was moved away before
+  firing. The rocket hit room geometry at `(3677,-2688,21672)`, with the original
+  explosion visible at the far wall. No actor was selected. One round consumed,
+  no active projectile phases at later inspections.
+- `runtime-projectile-flame-close-rebase`: short-range flame sweeps hit shoulder
+  joint 6, health 54 -> 34 and ammo 50 -> 12. The impact sequence visibly shows
+  flame and smoke. Projectile phases expired; four attached/body fire effects
+  remained while normal AI attacked. Those effects are not surviving projectiles.
+
+The room agent continues improving geometry. Our eight frozen stair meshes
+still match `build/room3d-readings-final/built`, but the live hall QA snapshot
+`build/qa/hall-exp3/session` differs: its stair top is Y=-6800 rather than -6000.
+The hall's old walk profile therefore cannot be installed for that revision
+without adaptation. No other agent's asset or source file was changed.
+
+`tools/check_stair_mesh_surfaces.py` compares authored corridors against upward
+walkable OBJ triangles, sampling centre and sides every <=200 units. It reports
+floor-support errors separately from portal/runtime evidence, and excludes
+ceilings/undersides in Y-down space. Preliminary checks also exposed unsupported
+extensions at the west stair ends and upper landing edge, plus discrepancies
+smaller than one tread in other profiles. These are integration work still to
+resolve; transport/crossing passes do not override this geometry evidence.
+The navigation/room interface must accommodate new room revisions instead of
+silently installing a fixed height profile over a changed stair flight.

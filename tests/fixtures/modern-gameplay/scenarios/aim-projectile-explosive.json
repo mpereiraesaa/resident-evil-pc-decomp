@@ -6,6 +6,12 @@
     "command": "freeze 1"
   },
   {
+    "command": "enemy 0 20000 0 20000"
+  },
+  {
+    "command": "enemy 1 20000 0 24000"
+  },
+  {
     "command": "player 3000 0 14000 3072"
   },
   {
@@ -37,7 +43,7 @@
       [
         88,
         100,
-        18000
+        8000
       ],
       [
         67,
@@ -49,10 +55,16 @@
   },
   {
     "command": "inspect",
-    "after": 7
+    "after": 3
   },
   {
-    "command": "capture",
-    "after": 0.5
+    "command": "freeze 0"
+  },
+  {
+    "command": "inspect",
+    "after": 4
+  },
+  {
+    "command": "capture"
   }
 ]

@@ -1,6 +1,7 @@
 # Modern aiming and walkable stairs — implementation in progress
 
-Work branch: `feature/modern-gameplay`, based on camera commit `6b2b1ff`.
+Work branch: `feature/modern-gameplay`, rebased onto local main `b3701e4`
+(GPU renderer/raycast-grid commit `ff7b9cc`).
 Worktree: `build/modern-gameplay`. Separate builds, Wine prefix, saves and input
 files; never edit or terminate the parallel room agent's work/processes.
 
@@ -260,3 +261,27 @@ using the current local decompilation's command implementations.
 - Integration target is local main's GPU-buffer rendering and raycast grid
   (`ff7b9cc`, merged at `b3701e4`). Rebuild and runtime verification are required
   after rebase; no frame-rate or completion claim follows from ancestry alone.
+
+## Performance rebase verification
+
+Rebased all nine gameplay commits onto local main `b3701e4`. The source lists
+retain QA/profiler sources and all three gameplay sources. Camera profiling and
+QA hooks coexist with the gameplay hooks. The shared harness retains QA's
+`hold_until`/`extra_env` support, matches picker/placement acknowledgements to
+the latest menu opening, and retains the gameplay driver and process limits.
+`Room3D.cpp`, `MarniDX.h` and `MarniDX_GL.cpp` are unchanged from main.
+Backup: `backup/modern-gameplay-before-main-rebase-20261015`.
+
+- Windows cross build, host geometry executable, Python syntax checks and
+  platform-boundary verifier passed after rebase.
+- `runtime-rebase-mainhall-up`: Chris crossed lower main-hall slot 4 at
+  `(17046,-6000,23153)` and loaded the upper hall. GPU views logged 156298 and
+  165879 triangles. Steady gameplay samples were approximately 60 fps, Room3D
+  0.10..0.15 ms/frame, camera 0.03..0.11 ms/frame. A room-load window dipped to
+  25.8 fps; this is not a claim of constant 60 fps during loading or all rooms.
+- The pre-rebase fixed-camera repeat `runtime-aim-classic-safe-setup` froze AI
+  only during fixture placement/weapon loading, then resumed live AI. Zombie
+  health 54 -> 36, ammo 50 -> 48, followed by a normal zombie attack. No modern
+  aiming shot logs were emitted. Post-rebase repetition remains pending.
+- Post-rebase shotgun aim-release and fixed-camera live-actor scenarios are
+  being run with NVIDIA offload and profiling; no result is assumed yet.

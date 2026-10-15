@@ -77,6 +77,7 @@ int s_bestDistance = 0;
 int s_stall = 0;
 int s_view = 0;
 bool s_requested = false;
+bool s_turbo = false;              // set once the first plan room is reached
 
 // RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
 // source view (view s0: faces coloured by the camera or tile that paints them).
@@ -201,6 +202,15 @@ void StartWalking(void)
 bool QaMode_NoEnemies(void) { return QaEnabled(); }
 bool QaMode_NoEvents(void) { return QaEnabled(); }
 
+// The walk counts game ticks, never wall time, so once the test driver's
+// key presses have brought the player into the first plan room the session
+// runs uncapped: no 30 Hz limiter, no vsync (RE1_QA_TURBO=0 keeps real time).
+bool QaMode_Turbo(void)
+{
+    static const char* value = std::getenv("RE1_QA_TURBO");
+    return QaEnabled() && s_turbo && s_phase != kDone && (value == NULL || value[0] != '0');
+}
+
 // Once per game tick, after the camera update.
 void QaMode_Update(void)
 {
@@ -221,6 +231,7 @@ void QaMode_Update(void)
 
     if (s_phase == kChangeRoom) {
         if (InRoom() && InControl()) {
+            s_turbo = true;
             s_phase = kWaiting;
             s_ticks = 0;
             return;

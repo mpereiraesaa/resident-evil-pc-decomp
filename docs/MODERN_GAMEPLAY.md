@@ -42,7 +42,8 @@ files; never edit or terminate the parallel room agent's work/processes.
   Its own transition record bypasses the stair movie. Ladders and elevators
   continue through the original paths.
 - Main-hall, west, east and laboratory navigation profiles are authored. East
-  routes and laboratory descent are still being tested. These are private
+  routes and laboratory descent have Chris runtime evidence. Jill and return
+  stages still need verification. These are private
   fixtures, also saved in `tests/fixtures/modern-gameplay`, not installed game
   data or a complete/default staircase rollout.
 - No completion claim; both features remain in development.
@@ -167,6 +168,23 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   `(3666,-4646,28080)`, applied the authored arrival `(19251,0,6600)` heading
   1024, and loaded `5:03`. Subsequent movement retained Y=0. Laboratory descent
   and both Jill directions remain unverified.
+
+- `runtime-stairs-lab-down`: walked `5:03`, crossed slot 2 at
+  `(19251,2980,15840)`, loaded `5:05`, and continued on its Y=0 floor.
+- `runtime-stairs-east-down`: reached the lower landing along a corridor edge
+  but missed a centre-only spherical portal. The exit now spans the authored
+  corridor width while retaining the longitudinal/height approach test.
+- `runtime-stairs-east-down-wide-portal`: Chris crossed `2:07` slot 3 from the
+  side of the corridor at `(3144,3594,18388)`, loaded `1:0B`, then moved away on
+  its Y=0 floor. This verifies the width correction in the affected route.
+- `runtime-stairs-east-up`: Chris walked the east switchback and gallery,
+  crossed `1:0B` slot 1 at `(3305,-5940,19496)`, applied the authored arrival
+  `(9486,0,12400)` heading 1024, and continued in `2:07` on its Y=0 upper floor.
+- `tools/export_stair_navigation.py` exported 28 profiles to
+  `build/stair-navigation-export`, validating every original stair slot for both
+  character variants and mansion return stages. Its manifest records profile
+  and RDT hashes. This is binding coverage, not 28 runtime passes or a default
+  installed rollout.
 
 ### Navigation sidecar format
 

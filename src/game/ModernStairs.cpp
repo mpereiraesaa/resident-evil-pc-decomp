@@ -69,6 +69,25 @@ void Load() {
     fclose(f);
     dbg_printf("[modern-stairs] loaded stage=%d room=%02X ramps=%u portals=%u\n",stage+1,g_roomId,(unsigned)s_ramps.size(),(unsigned)s_portals.size());
 }
+// The exit spans its whole authored corridor. A spherical trigger misses
+// players walking along a wide stair's rail, even after reaching the landing.
+float PortalDistance(const Portal& p,Vec3 position) {
+    bool anchored=false;float best=1000000;
+    for (const Ramp& r:s_ramps) {
+        Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};float length=Length(along);
+        Vec3 axis=along*(1/length),side={-axis.z,0,axis.x};
+        Vec3 anchor=p.position-r.a;float t=Dot(anchor,axis);
+        if (t<0 || t>length || std::fabs(Dot(anchor,side))>r.width ||
+            std::fabs(p.position.y-r.a.y-(r.b.y-r.a.y)*(t/length))>650) continue;
+        anchored=true;
+        Vec3 delta=position-p.position;
+        if (std::fabs(Dot(delta,side))>r.width+1) continue;
+        float a=Dot(delta,axis),y=delta.y;
+        float distance=std::sqrt(a*a+y*y);
+        if (distance<best) best=distance;
+    }
+    return anchored?best:Length(position-p.position);
+}
 bool Height(float x,float z,float oldY,float* y) {
     bool found=false;float best=100000;
     for (const Ramp& r:s_ramps) {
@@ -165,9 +184,10 @@ void ModernStairs_Update(void) {
     // Do not transition merely by standing at an arrival; require movement.
     if (!(g_PlayerDpadHeld&0xf)) return;
     for (const Portal& p:s_portals) {
-        if (Length(pos-p.position)>p.radius) continue;
+        float distance=PortalDistance(p,pos);
+        if (distance>p.radius) continue;
         // Turning or walking away inside the trigger must not change rooms.
-        if (!hadPrevious || Length(pos-p.position)>=Length(previous-p.position)-0.1f) continue;
+        if (!hadPrevious || distance>=PortalDistance(p,previous)-0.1f) continue;
         unsigned char* entry=g_RoomActionTable+p.slot*12;
         if (entry>(unsigned char*)g_RoomActionTail || entry[0]!=1 || !(entry[1]&1)) continue;
         unsigned char* record=*(unsigned char**)(entry+8);

@@ -3,7 +3,7 @@
 These are incomplete navigation/test fixtures, not a complete mod pack.
 The `.stairs` files match frozen main-hall and west-stair OBJ meshes used for
 development. Chris has main-hall and west traversal evidence, plus laboratory
-ascent. East routes, laboratory descent, Jill and return-stage variants still
+ascent/descent, and both east directions. Jill and return-stage variants still
 need coverage. They are not validated against future room rebuilds.
 Their coordinates are engine world coordinates: negative Y is upstairs in the
 lower room, positive Y downstairs in the upper room. They do not change meshes.
@@ -63,3 +63,14 @@ normal production gameplay paths. A successful harness exit only proves the
 scenario commands completed and the mesh loaded. Health/ammo/shot/transition
 logs and captured frames provide the separate gameplay evidence. Frozen targets
 do not verify chase, animation reactions or enemy attack behavior.
+
+Export all 28 original bindings into a **fresh** mod tree:
+
+```sh
+python3 tools/export_stair_navigation.py --assets /path/to/assets/USA \
+  --out build/stair-navigation-export
+```
+
+This checks original RDT portal slots and records hashes. It does not validate
+new room mesh revisions or replace the outstanding runtime tests. The exported
+sidecars need matching visual room meshes and modern camera mode.

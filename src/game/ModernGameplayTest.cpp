@@ -46,12 +46,21 @@ void ModernGameplayTest_Update(void) {
         // Drive normal tank-turn input until the requested fixture heading.
         // Never assign directionAngle: the production control/animation path
         // must perform the turn, independent of Wine's variable frame rate.
-        int delta=((s_turnHeading-g_playerEntity.directionAngle+2048)&4095)-2048;
+        int heading=g_playerEntity.directionAngle&4095;
+        int delta=((s_turnHeading-heading+2048)&4095)-2048;
         g_PlayerDpadHeld&=~0xf;g_PlayerDpadPressed&=~0xf;
-        if (std::abs(delta)>32) {
+        // Turning behaviors 4/5 rotate before checking released input in
+        // player_ctrl_frame2. Predict that final 0x60 step, then wait for
+        // the behavior to release before acknowledging a stable heading.
+        int behavior=g_playerEntity.action_behavior;
+        int finalStep=behavior==4?0x60:behavior==5?-0x60:0;
+        int settledDelta=((s_turnHeading-heading-finalStep+2048)&4095)-2048;
+        if (finalStep && std::abs(settledDelta)<=32) {
+            // Neutral input lets the original controller finish the turn.
+        } else if (std::abs(delta)>32) {
             g_PlayerDpadHeld|=delta>0?2:8;
-        } else {
-            dbg_printf("[gameplay-test] seq=%d op=turn stage=%u room=%02X yaw=%d\n",s_turnSequence,g_stageId+1,g_roomId,g_playerEntity.directionAngle&4095);
+        } else if (!finalStep) {
+            dbg_printf("[gameplay-test] seq=%d op=turn stage=%u room=%02X yaw=%d\n",s_turnSequence,g_stageId+1,g_roomId,heading);
             s_turnSequence=0;
         }
         return;
@@ -89,7 +98,7 @@ void ModernGameplayTest_Update(void) {
         g_playerEntity.lookAtFlags=0;
     } else if (!strcmp(op,"door") && fields>=5) {
         int slot=(int)a;
-        if (slot>=0 && slot<32) {
+        if (slot>=0 && slot<(int)(sizeof(g_RoomActionTable)/12)) {
             unsigned char* entry=g_RoomActionTable+slot*12;
             if (entry<=(unsigned char*)g_RoomActionTail && entry[0]==1) door_try_enter(entry);
         }

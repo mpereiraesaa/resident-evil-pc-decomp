@@ -42,11 +42,12 @@ files; never edit or terminate the parallel room agent's work/processes.
   and invokes original room transitions at portals approached by movement.
   Its own transition record bypasses the stair movie. Ladders and elevators
   continue through the original paths.
-- Main-hall, west, east and laboratory navigation profiles are authored. East
-  routes and laboratory descent have Chris runtime evidence. Jill and return
-  stages still need verification. These are private
-  fixtures, also saved in `tests/fixtures/modern-gameplay`, not installed game
-  data or a complete/default staircase rollout.
+- Navigation generation covers all 28 original USA stair bindings: main hall,
+  west, east and laboratory routes, both characters and return-stage aliases.
+  Matching source/destination mesh revisions are required. Runtime traversal
+  coverage is complete across the frozen meshes; latest checks and remaining
+  camera presentation work are recorded below. Navigation is a separate mod,
+  generated with `tools/build_stair_navigation_mod.py` for each room export.
 - No completion claim; both features remain in development.
 
 ## Runtime evidence so far
@@ -218,8 +219,8 @@ using the current local decompilation's command implementations.
 
 ## Remaining verification and delivery
 
-- Repeat the interrupted Jill return-west encounter with normal enemy behavior;
-  inspect captures against the final room exports. The isolated route passes.
+- Resolve stair-camera obstruction seen under/alongside gallery slabs, keeping
+  accurate aim and the other agent’s geometry unchanged.
 - Regenerate and verify navigation when the other agent publishes new geometry.
 - Deliver the separate navigation mod and regeneration instructions; classic
   camera remains the default, with both new features active in modern mode.
@@ -542,3 +543,72 @@ These checks use frozen room snapshots. No geometry, live room exports,
 other-agent worktree, Wine prefix, or running game was modified. The separate
 navigation output is `build/adapted-navigation-linked-v3`; regenerate for newer
 room exports instead of copying old heights into them.
+
+
+## Stable turns, actor occlusion and original story handoff
+
+Checkpoint executable SHA256: `30b4a176d4aa47065866adbdfd6df8145b0e310485d1c14e4eff06de56fcc321`.
+The only source change since the previous V3 binary is in the env-gated test
+hook: turn acknowledgements now wait for the final original 0x60 rotation step
+and behavior release. The original production turn functions are unchanged.
+The hook's `door` slot bounds also use the actual 24-entry table size.
+
+- `runtime-v3-jill-return-west-live` reproduced the old harness failure.
+  `runtime-v3-jill-stable-turn-live/jill-return-west-down` then passed with no
+  enemy freeze or enemy repositioning. The first turn acknowledged yaw 3104 and
+  subsequent walking retained 3104; the next turn settled at 4064. Exactly one
+  stage-7/room-01 crossing occurred; destination stage 6 room 01 was stable at
+  `(3840,0,3100)` with floor support. The active source zombie chased normally.
+  This supersedes the outstanding live traversal failure: the earlier attribution
+  to zombie interruption was incomplete; premature turn acknowledgement caused
+  a repeatable steering error. Captures reviewed; gallery occlusion persists.
+- `runtime-v3-aim-nearest`: two posed zombies aligned on the sight ray. Four
+  normal handgun calls selected actors `[2,2,1,1]`. Initially near health 55 ->
+  46 while far health stayed 54, including the reacting-actor shot. After
+  explicitly moving the near actor aside, far health 54 -> 45. Ammo 50 -> 48 ->
+  46. AI resumed afterward, both actors moved, and projectile phases were zero.
+  Captures reviewed; the reticle is over the nearer head, then the farther head.
+  This is geometric occlusion evidence with frozen placement, separately from
+  the existing live moving-target evidence.
+- `runtime-v3-ingram`: Jill equipped 111; fourteen original interval damage
+  calls selected actor 2, torso joint 1; health 48 -> 36. `runtime-v3-minimi`:
+  Chris equipped 112; thirteen calls selected actor 2, joint 1; health 61 -> 52.
+  Both retained ammo 50, matching the original bonus infinite-ammo path, and AI
+  resumed afterward. Logs label their original damage class as weapon 2; the
+  actual equipped IDs are 111/112. FireRay uses those equipped IDs for muzzle
+  table entries 12/13. Captures reviewed; these verify the bonus firing paths,
+  not a custom new animation style for the waist-held original guns.
+- `runtime-v3-original-story-handoff-dining`: original new-game opening, normal
+  title/dialogue input only. No debug jump, `control`, actor warp, flag edit or
+  freeze. Script animation 8/camera lock used fixed authored hall shots and
+  `view=0`; the original scene moved Chris into the dining room (1:05), then
+  animation 1/lock 0 resumed `view=1`. Captures 0039 and 0079/0080 reviewed:
+  fixed overhead hall NPC scene, then modern over-the-shoulder dining-room view.
+  `tools/check_modern_story_handoff.py` reproduces this with frozen 1060/1050
+  meshes; its extra-room option must include 1050, not the later zombie scene.
+- `build/core-weapon-effect-phase-audit.json` decodes CORE00.ESP using the
+  existing loader format. Zero depth offsets are unsupported entries. Clone
+  behavior 18 appears only in sprite 0/depth 3 (blood using enemy-joint frames),
+  not the core projectile or launch-matrix trail blocks. No speculative clone
+  lifecycle change was made to the original effect system.
+
+### Current completion audit
+
+| Requirement | Evidence / state |
+|---|---|
+| Separate repository, build, Wine state; preserve room agent work | `build/modern-gameplay`, two private prefixes, bounded ownership cleanup; room geometry read/copy only |
+| Continuous camera-directed aim and pose, both actors | Live Chris/Jill aim captures, pitch/menu check, current ModernAim/ModernCamera integration |
+| Animated joint hits, nearest target and reacting actor occlusion | Live/body/head/leg evidence plus `runtime-v3-aim-nearest` |
+| Room and muzzle obstruction | `runtime-rebase-wall-cover`, earlier sight-visible/muzzle-blocked shotgun evidence |
+| Original firearm families and bonus paths | Handgun, shotgun, Python variants, three GL rounds, flamethrower, rocket, Ingram/Minimi runtime records |
+| Original ammunition, recoil/callbacks, travelling-shot independence | Weapon records, shotgun frame 5/7/9 release-turn test, projectile turn/world impact records |
+| Classic aiming and menu/script camera handoff | `runtime-rebase-classic-live`, pitch/menu test, original story handoff above |
+| Original stair connections up/down for both characters | 27 prior adapted cases plus the corrected live Jill return-west descent |
+| Fitted height, stable stop, turn, rail limits and landing support | V3 generator surface checks; `runtime-v3-midflight-rail`, west landing checks |
+| Automatic original room lifecycle, no stair action/movie, no return loop | Crossing logs, one-transition assertions, stable destination inspections, original record/loader integrations |
+| Stale source or destination retains original interaction | Source mismatch and V3 destination mismatch/original door check |
+| Ladders/elevators distinct, enemies do not follow rooms | Original non-stair type paths retained; no enemy navigation/room transport changes |
+| Reproducible standalone navigation output | 28-profile `build/adapted-navigation-linked-v3`, manifest, generation/install instructions |
+| Remaining incomplete presentation | Gallery slabs can obstruct the stair camera. The source boom clamps to 800 even when shell collision is closer; investigate without changing geometry |
+
+The audit does not yet justify marking the overall feature goal complete.

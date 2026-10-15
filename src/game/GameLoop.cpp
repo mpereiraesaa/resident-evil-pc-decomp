@@ -24,6 +24,7 @@
 
 extern bool Room3D_SuppressRoomMasks(void);  // Room3D.cpp
 extern void ModernCamera_Update(void);        // ModernCamera.cpp
+extern void QaMode_Update(void);              // QaMode.cpp
 
 // Forward declarations for functions only used within game_loop
 extern void FUN_00473f10(int* baseAddr, unsigned int bitIndex);
@@ -220,6 +221,8 @@ LAB_00480d7c:
                 // Port addition: the modern follow camera replaces the fixed
                 // camera for this tick when the room has a Room3D mesh.
                 ModernCamera_Update();
+                // Port addition: the RE1_QA play-test autopilot.
+                QaMode_Update();
 
                 // 0x00480de8-0x00480e89: Menu button detection
                 WORD savedMsgFlags = g_message_flags;

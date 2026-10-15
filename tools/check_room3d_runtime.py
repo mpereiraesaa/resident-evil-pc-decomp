@@ -55,7 +55,9 @@ def menu_rooms(stage):
 
 
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
-        extra_mods=()):
+        extra_mods=(), hold_until=None, extra_env=None):
+    """... `hold_until` (QA sessions): send no scripted walk after the room
+    change and keep the game running until this text appears in its log."""
     """Load `mesh` for (stage, target_room) through the debug menu.
 
     The three original scenarios (stage 1 rooms 0x18, 0x0B, 0x06) also require
@@ -142,8 +144,12 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
         RE1_TEST_KEYS_FILE="test-keys.txt",
     )
     env.pop("RE1_TEST_KEYS", None)
+    env.update(extra_env or {})
     valid_rooms = menu_rooms(stage)
     phase = "boot"
+    menus_seen = 0
+    placements_seen = 0
+    rearmed = 0
     jill_chosen = False
 
     result = {}
@@ -180,9 +186,14 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         ]
                     )
                     phase = "await_debug_menu"
-                opened = re.search(r"\[debugmenu-test\] opened room=([0-9A-F]+)", log)
+                # Count debug-menu openings and placements, so a repeated
+                # room change waits for its own.
+                openings = re.findall(r"\[debugmenu-test\] opened room=([0-9A-F]+)", log)
+                opened = openings[-1] if len(openings) > menus_seen else None
                 if phase == "await_debug_menu" and opened:
-                    current = int(opened.group(1), 16)
+                    menus_seen = len(openings)
+                    placements_seen = log.count("[debugmenu] room change: placed at")
+                    current = int(opened, 16)
                     # RIGHT moves to the next stage; the room cursor keeps its
                     # index, clamped and stepped up past unavailable rooms.
                     stage_presses = stage - 1
@@ -209,9 +220,11 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     observed["mesh_loaded"]
                     and observed["room_events"]
                     and not any(observed["room_events"][-1][3:])
-                    and "[debugmenu] room change: placed at" in log
+                    and log.count("[debugmenu] room change: placed at") > placements_seen
                 )
-                if phase == "await_mesh" and ready:
+                if phase == "await_mesh" and ready and hold_until:
+                    phase = "interaction"
+                elif phase == "await_mesh" and ready:
                     send_keys(
                         [(38, 1500, 3000), (67, 5500, 150), (86, 8000, 150)]
                         if (stage == 1 and target_room == 0x18)
@@ -219,7 +232,23 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     )
                     phase = "interaction"
                 result = observations(log, target_room, stage, variant)
-                if all(result[k] for k in required) and (scripted or phase == "interaction" and time.monotonic() - start > 40):
+                if hold_until:
+                    if hold_until in log:
+                        break
+                    # A room script can take the player elsewhere after the
+                    # placement (the main hall's opening walks Chris to the
+                    # dining room): once he is in control in another room,
+                    # change rooms again.
+                    rooms = re.findall(r"\[room3d-test\] stage=(\d+) room=([0-9A-F]+) camera=\d+ "
+                                       r"menu=(\d) door=(\d) standalone=(\d)", log)
+                    if (phase == "interaction" and rooms and rearmed < 3 and
+                            (int(rooms[-1][0]), int(rooms[-1][1], 16)) != (stage, target_room) and
+                            rooms[-1][2:] == ("0", "0", "0")):
+                        rearmed += 1
+                        send_keys([(key, 1500 + i * 1000 + offset, 150)
+                                   for i in range(30) for key, offset in [(112, 0), (67, 500)]])
+                        phase = "await_debug_menu"
+                elif all(result[k] for k in required) and (scripted or phase == "interaction" and time.monotonic() - start > 40):
                     break
                 time.sleep(0.5)
             result["mesh_sha256"] = hashlib.sha256(

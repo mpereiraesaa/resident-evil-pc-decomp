@@ -3192,9 +3192,12 @@ static void player_apply_alternate_controls(void)
     s_alternateMoving = true;
 }
 
+void QaMode_PlayerInput(void);   // QaMode.cpp
+
 static void player_input_to_behavior(void)
 {
     player_apply_alternate_controls();
+    QaMode_PlayerInput();
     unsigned int held = (unsigned int)g_PlayerDpadHeld;
 
     // 0x004956a0: action button newly pressed

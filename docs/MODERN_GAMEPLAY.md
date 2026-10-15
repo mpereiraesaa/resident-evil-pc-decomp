@@ -87,7 +87,11 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   release immediately after launch, before the effect travelled. The acid round
   still hit enemy 2, joint 6, at `(3433,-2590,16615)`; health 95 -> 0, ammo
   50 -> 49, actor returned to idle. This verifies launch independence for that
-  projectile path; rocket, flame and other round families remain unverified.
+  projectile path.
+- `runtime-aim-projectile-rocket`: Chris fired one rocket, then the fixture
+  turned the camera and forced aim release. The swept impact still reached
+  enemy 2, shoulder joint 6, at `(3693,-2699,16676)`; health 50 -> -850, ammo
+  50 -> 49. Impact visuals and other projectile families remain unverified.
 - `runtime-stairs-jill-down` failed during debug-menu setup and completed no
   scenario steps. Longer menu key holds improved setup, but an intermittent
   second issue remained: boot's confirm key could already enter the room picker,
@@ -104,6 +108,21 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   filename failure/crash. This rules out the stair-movie bypass as a necessary
   cause in this setup. The setup's NPC/scenario state and held-model loading
   remain under investigation; diagnostic NPC load logging is test-gated.
+- `runtime-stairs-jill-scan-exact`: the test-only exact room selector loaded
+  Jill's `2:03` through the existing debug-menu confirmation/load path. The
+  classic stair comparison reproduced the crash. Diagnostic scan logs show
+  `g_enemy_count=2` while only NPC slot 0 is active; slot 1 (Barry) has status
+  zero. The loader scans inactive slots 1..30 and then attempts an invalid EMD
+  at slot 31. The IDs in actual NPC slots remain 36/34. The count/active-state
+  disagreement is proven; its cause and a fix remain unverified.
+- `runtime-aim-projectile-flame` and `runtime-aim-projectile-flame-near-v2`:
+  launches and ammo consumption occurred, with no recorded impact or health
+  change. These are not passed collision tests. An intervening attempt crashed
+  in Wine's `FAudio_PlatformInit` before firing and supplies no aiming evidence.
+- For gameplay scenarios, `RE1_GAMEPLAY_TEST_ROOM` selects an exact stage/room
+  when entering the debug picker. It requires `RE1_GAMEPLAY_TEST_FILE`; normal
+  gameplay is unaffected. This avoids timed room-arrow batches racing boot
+  dialogue input. Confirmation and the normal debug room loader still run.
 - All these fixtures drive firing/walking through the normal input hook.
   `control` explicitly stops introductory scripts, and aiming isolation uses
   `freeze 1` to suspend enemy updates. These tests do not establish moving-target

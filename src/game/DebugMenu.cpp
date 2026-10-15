@@ -1483,6 +1483,16 @@ int debug_menu_overlay(void)
             if (s_dbgItemImplemented[s_dbgCursor]) {
                 if (s_dbgCursor == 0) {
                     s_dbgContext = 1;       // room change
+                    // Test fixture only: choose an exact room before the
+                    // ordinary confirmation/load path. Timed arrow batches
+                    // can race boot dialogue input under Wine.
+                    const char* fixture = getenv("RE1_GAMEPLAY_TEST_ROOM");
+                    int fixtureStage, fixtureRoom;
+                    if (getenv("RE1_GAMEPLAY_TEST_FILE") && fixture &&
+                        sscanf(fixture,"%d:%x",&fixtureStage,&fixtureRoom)==2 &&
+                        fixtureStage>=1 && fixtureStage<=7 && fixtureRoom>=0 && fixtureRoom<=0x30) {
+                        s_dbgStage=fixtureStage-1;s_dbgRoom=fixtureRoom;
+                    }
                     dbg_printf("[debugmenu-test] room picker stage=%d room=%02X\n",s_dbgStage+1,s_dbgRoom);
                 } else if (s_dbgCursor == 5) {
                     s_dbgContext = 2;       // inventory editor

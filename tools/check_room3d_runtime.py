@@ -155,6 +155,8 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
         env.setdefault("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
         env.setdefault("__VK_LAYER_NV_optimus", "NVIDIA_only")
     env.update(extra_env or {})
+    if env.get("RE1_GAMEPLAY_TEST_FILE"):
+        env["RE1_GAMEPLAY_TEST_ROOM"] = f"{stage}:{target_room:02X}"
     valid_rooms = menu_rooms(stage)
     phase = "boot"
     menus_seen = 0

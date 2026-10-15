@@ -82,6 +82,20 @@ def parse_log(log):
     return events, skipped
 
 
+def frame_flags(plan, frames, void_limit=0.002):
+    """Frames where more than `void_limit` of the pixels are the QA clear
+    colour (magenta): nothing of the mesh covers them - a hole, or a camera
+    outside the room."""
+    import numpy as np
+    flagged = []
+    for path in sorted(frames.glob(f"qa-s{plan['stage']}-r{plan['room']:02X}-w*-v[0-3f].ppm")):
+        pixels = np.asarray(Image.open(path).convert("RGB"))
+        void = float(((pixels[..., 0] > 240) & (pixels[..., 1] < 16) & (pixels[..., 2] > 240)).mean())
+        if void > void_limit:
+            flagged.append({"frame": path.name, "void": round(void, 3)})
+    return flagged
+
+
 def room_sheets(plan, frames, events):
     out = plan["out"] / "sheets"
     out.mkdir(parents=True, exist_ok=True)
@@ -119,6 +133,8 @@ def main():
                         help="installed meshes for every room")
     parser.add_argument("--extra-mod", type=Path, action="append", default=[],
                         help="further mod roots, e.g. an HD background pack")
+    parser.add_argument("--analyze-only", action="store_true",
+                        help="rebuild sheets and reports from an existing session")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -133,15 +149,16 @@ def main():
     plan_path.write_text("\n".join(lines) + "\n")
 
     session = args.out / "session"
-    if session.exists():
-        shutil.rmtree(session)
     first = plans[0]
     budget = 240 + sum(60 + len(p["order"]) * 12 for p in plans)
-    check_room3d_runtime.run(
-        args.exe, args.assets, first["mesh"], session, timeout=budget,
-        target_room=first["room"], stage=first["stage"],
-        extra_mods=[args.mods] + args.extra_mod, hold_until="[qa] done",
-        extra_env={"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)})
+    if not args.analyze_only:
+        if session.exists():
+            shutil.rmtree(session)
+        check_room3d_runtime.run(
+            args.exe, args.assets, first["mesh"], session, timeout=budget,
+            target_room=first["room"], stage=first["stage"],
+            extra_mods=[args.mods] + args.extra_mod, hold_until="[qa] done",
+            extra_env={"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)})
     log_path = session / "re1_debug.log"
     log = log_path.read_text(errors="replace") if log_path.exists() else ""
     events, skipped = parse_log(log)
@@ -155,7 +172,8 @@ def main():
         diverged = [w for w in range(len(plan["order"]))
                     if room_events.get(0, {}).get(w, ("missing",))[0] !=
                     room_events.get(1, {}).get(w, ("missing",))[0]]
-        report = {"room": plan["name"],
+        flags = frame_flags(plan, session)
+        report = {"room": plan["name"], "void_frames": flags,
                   "waypoints": [[round(x), round(z)] for x, z in plan["order"]],
                   "findings": plan["findings"],
                   "fixed": {str(k): v for k, v in sorted(room_events.get(0, {}).items())},
@@ -164,9 +182,10 @@ def main():
         (plan["out"] / "report.json").write_text(json.dumps(report, indent=1))
         summary.append({"room": plan["name"], "waypoints": len(plan["order"]),
                         "fixed": counts[0], "modern": counts[1], "diverged": len(diverged),
-                        "findings": len(plan["findings"])})
+                        "findings": len(plan["findings"]), "void_frames": len(flags)})
         print(f"{plan['name']}: {len(plan['order'])} wps; fixed {counts[0]}; modern {counts[1]}; "
-              f"diverged {len(diverged)}; findings {len(plan['findings'])}", flush=True)
+              f"diverged {len(diverged)}; findings {len(plan['findings'])}; "
+              f"void frames {len(flags)}", flush=True)
     (args.out / "summary.json").write_text(json.dumps({"rooms": summary, "skipped": skipped,
                                                        "done": "[qa] done" in log}, indent=1))
     print(f"session done={'[qa] done' in log} skipped={skipped}")

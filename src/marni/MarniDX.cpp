@@ -1383,6 +1383,13 @@ void MarniDX::Clear(float r, float g, float b, float a)
         r = g = b = 0.0f;
         a = 1.0f;
     }
+    // RE1_QA play-test sessions clear to magenta: wherever it shows in a
+    // room, the mesh failed to cover the view (a hole, or a camera outside
+    // the room) - unambiguous where black is also the art's shadows.
+    static const char* qa = std::getenv("RE1_QA");
+    if (qa != NULL && qa[0] == '1') {
+        r = 1.0f; g = 0.0f; b = 1.0f;
+    }
     float c[4] = { r, g, b, a };
     p->context->ClearRenderTargetView(p->smaaEnabled ? p->smaaSceneRTV : p->rtv, c);
     if (p->depthStencilView)

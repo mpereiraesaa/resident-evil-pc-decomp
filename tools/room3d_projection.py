@@ -44,6 +44,15 @@ def read_vertices(obj_path):
                      if line.startswith("v ")], dtype=float)
 
 
+def read_untiled(obj_path):
+    """Materials the reading keeps procedural where unseen ("notile" lines)."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    if not sidecar.exists():
+        return set()
+    return {words[1] for words in (line.split("#", 1)[0].split() for line in sidecar.read_text().splitlines())
+            if len(words) == 2 and words[0] == "notile"}
+
+
 def read_camera_rules(obj_path):
     """Cameras to leave out (backdrop and shade views do not show the lit
     room) and the groups each camera hides because they stand in front of it."""
@@ -693,8 +702,9 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             patches.append(exemplar)
         return keys[key]
 
+    untiled = read_untiled(split["obj"])
     for name, indices in by_material.items():
-        if unseen.get(name, 0.0) < min_unseen * total[name]:
+        if name in untiled or unseen.get(name, 0.0) < min_unseen * total[name]:
             continue
         piece_colours = np.array([_mean_colour(pieces[i], split["views"][assignment[i]],
                                                images[assignment[i]]) for i in indices])
@@ -925,6 +935,38 @@ def tint_mtl(path, tints):
     path.write_text("\n".join(out) + "\n")
 
 
+def drop_foreign_art(split, assignment, floor=1.2, spread=3.0):
+    """Unassign projected pieces whose art is far brighter or darker than
+    their material usually looks: something the reading lacks or misplaces
+    stands in front of that surface in the camera's view (a pale column over
+    dark panelling) and would be painted onto it. "Far" is beyond `spread`
+    robust deviations of the material's own log-brightness (so lamplit
+    plaster or a patterned carpet keep their range) and never less than
+    `floor` (a factor of e^1.2 = 3.3). The pieces fall back to the
+    material's tile. Returns how many were dropped."""
+    pieces, materials, areas = split["pieces"], split["materials"], split["areas"]
+    by_material = {}
+    for i, (name, camera) in enumerate(zip(materials, assignment)):
+        view = split["views"].get(int(camera))
+        if name is not None and view is not None and view.image is not None:
+            by_material.setdefault(name, []).append(i)
+    dropped = 0
+    for name, indices in by_material.items():
+        if len(indices) < 8:
+            continue
+        light = np.log(np.array([split["views"][int(assignment[i])].colour(pieces[i][:, :3]).mean()
+                                 for i in indices]) + 0.02)
+        weights = np.array([areas[i] for i in indices])
+        centre = _weighted_median(light, weights)
+        deviation = 1.4826 * _weighted_median(np.abs(light - centre), weights)
+        limit = max(floor, spread * deviation)
+        for i, value in zip(indices, light):
+            if abs(value - centre) > limit:
+                assignment[i] = -1
+                dropped += 1
+    return dropped
+
+
 def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     """Split the builder's mesh (kept as roomSRRV.base.obj, so a rerun starts
     from it again) and assign cameras. Returns (OBJ lines, assignment, tints, (patches, tiles, fades, corners))."""
@@ -939,6 +981,10 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     try:
         records, assignment, coverage, split = assign(work, rdt, skip, min_density,
                                                       originals=originals)
+        if originals:
+            dropped = drop_foreign_art(split, assignment)
+            if dropped:
+                print(f"{obj.name}: {dropped} pieces kept off foreign art", flush=True)
         tints = material_tints(work, split, assignment, originals) if originals else {}
         patches, tiles, colours, fades = (material_patches(split, assignment, originals)
                                           if originals else ([], None, {}, {}))

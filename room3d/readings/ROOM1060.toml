@@ -11,6 +11,9 @@ seed = 1060
 # from far above, a few pixels of art spread over whole walls. Both keep
 # their original backgrounds and paint nothing on the mesh.
 backdrop = [0, 7]
+# The stair runner's art is too close in colour to the panelling beside it
+# to judge a tile from it: unseen treads keep the procedural runner.
+untiled = ["runner", "panel.under"]   # and the shadowed panelling under the stair
 
 [shell]
 floor = 0
@@ -29,6 +32,7 @@ plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
 stone = [0.80, 0.80, 0.78]
 panel = [0.26, 0.17, 0.10]
+"panel.under" = [0.16, 0.10, 0.06]
 wood = [0.30, 0.20, 0.13]
 carpet = [0.50, 0.12, 0.10]
 runner = [0.48, 0.11, 0.09]
@@ -39,7 +43,7 @@ door = [0.28, 0.19, 0.11]
 "door.blue" = [0.20, 0.28, 0.46]
 
 [lighting]
-ambient = [0.15, 0.125, 0.10]
+ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals under the galleries
 
 [[zone]]
 box = [2092, 2087, 32105, 26827]
@@ -148,17 +152,35 @@ top = -5200
 frieze = -6400
 bays = [[4014, 8777], [9817, 14166], [19924, 24380], [25420, 30183]]   # the stair well breaks the middle bay
 pilasters = [4014, 30183]
-# Rear arcade in the aisle behind the stair
-[[arcade]]
-axis = "x"
+# Rear aisle behind the stair: square piers carrying a low flat ceiling
+# (cameras 3 and 4 look along it), fitted to those cameras by edge agreement.
+[[slab]]
+box = [2092, 23130, 32105, 26827]
+top = -4300
+thickness = 400
+top_material = "coffer"
+bottom_material = "coffer"
+[[column]]
+at = [8793, 24400]
+top = -3900
 radius = 420
-line = 24400
 square = "pier"
-columns = [8193, 13598, 20484, 26100]
-spring = -3100
-top = -5200
-frieze = -6400
-bays = [[4378, 7673], [8713, 13078], [21004, 25580], [26620, 30384]]   # closed behind the stair
+[[column]]
+at = [13298, 24400]
+top = -3900
+radius = 420
+square = "pier"
+[[column]]
+at = [20784, 24400]
+top = -3900
+radius = 420
+square = "pier"
+[[column]]
+at = [26100, 24400]
+top = -3900
+radius = 420
+square = "pier"
+
 
 # Galleries: west, east, north with the stair well
 [[slab]]
@@ -216,6 +238,7 @@ steps = 16
 parapet = 1060
 parapet_material = "wood"
 tread_material = "runner"   # carpeted wall to wall, like the art
+under_material = "panel.under"
 
 [[stair]]
 x = [14346, 19764]

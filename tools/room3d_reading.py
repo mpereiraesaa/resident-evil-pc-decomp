@@ -1187,19 +1187,27 @@ class Builder:
             # Solid stone between the arch tops and the gallery above them.
             frieze = arc.get("frieze")
             if frieze is not None and frieze < top:
-                spans = [s for b in bays for s in b] + [c - r for c in cols] + [c + r for c in cols]
-                a, b = min(spans), max(spans)
-                for face in (-1, 1):
-                    off = line + face * arc.get("thickness", 300) / 2
-                    pts = ([(off, top, a), (off, top, b), (off, frieze, b), (off, frieze, a)] if axis == "z"
-                           else [(a, top, off), (b, top, off), (b, frieze, off), (a, frieze, off)])
-                    mesh.poly(pts if (face > 0) == (axis == "z") else list(reversed(pts)), stone)
+                # Over each run of arches and columns only: a gap in the
+                # arcade (a stair well) stays open.
+                runs = []
+                for a, b in sorted(list(bays) + [(c - r, c + r) for c in cols]):
+                    if runs and a <= runs[-1][1] + 50:
+                        runs[-1][1] = max(runs[-1][1], b)
+                    else:
+                        runs.append([a, b])
+                for a, b in runs:
+                    for face in (-1, 1):
+                        off = line + face * arc.get("thickness", 300) / 2
+                        pts = ([(off, top, a), (off, top, b), (off, frieze, b), (off, frieze, a)] if axis == "z"
+                               else [(a, top, off), (b, top, off), (b, frieze, off), (a, frieze, off)])
+                        mesh.poly(pts if (face > 0) == (axis == "z") else list(reversed(pts)), stone)
+            # Pilasters: square piers from the floor to the arcade top where
+            # an arcade ends against a wall or a gallery edge.
             for pil in arc.get("pilasters", []):
-                for face in (-1, 1):
-                    off = line + face * 150
-                    pts = ([(off, spring, pil - 300), (off, spring, pil + 300), (off, top, pil + 300), (off, top, pil - 300)] if axis == "z"
-                           else [(pil - 300, spring, off), (pil + 300, spring, off), (pil + 300, top, off), (pil - 300, top, off)])
-                    mesh.poly(pts if (face > 0) == (axis == "z") else list(reversed(pts)), stone)
+                lo, hi = (line - 150, line + 150)
+                corner_a, corner_b = ((lo, top, pil - 300), (hi, self.floor, pil + 300)) if axis == "z" \
+                    else ((pil - 300, top, lo), (pil + 300, self.floor, hi))
+                mesh.box(corner_a, corner_b, stone, omit=("bottom",))
             mesh.set_group(None)
         for col in self.reading.get("column", []):
             mesh.set_group(col.get("group"))
@@ -1291,7 +1299,9 @@ class Builder:
                     balustrade(mesh, (rail_x, base - rise - 350, foot), (rail_x, top - 350, head), height=800, material=self.use("wood"))
                 if st.get("under", True):
                     panel = self.use(st.get("under_material", "panel"))
-                    for px, flip in ((x0 - parapet, True), (x1 + parapet, False)):
+                    # 6 units outside the parapet boxes' faces, which share the
+                    # plane: coplanar faces z-fight into a blotchy pattern.
+                    for px, flip in ((x0 - parapet - 6, True), (x1 + parapet + 6, False)):
                         pts = [(px, floor, z0), (px, floor, z1), (px, top + 400, z1), (px, floor, z0)]
                         mesh.poly(list(reversed(pts)) if flip else pts, panel)
                     back = z1 if direction == "north" else z0
@@ -1790,6 +1800,9 @@ class Builder:
                 lines.append(f"hide {h['camera']} {g}")
         # Cameras that keep the original background (cutscene/aerial views).
         lines += [f"backdrop {c}" for c in self.reading.get("backdrop", [])]
+        # Materials that keep their procedural texture where no camera paints
+        # them (the projection tool cuts no tile from the art for them).
+        lines += [f"notile {m}" for m in self.reading.get("untiled", [])]
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")

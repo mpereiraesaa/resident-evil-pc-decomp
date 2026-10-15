@@ -53,6 +53,48 @@ typedef enum MarniBlend : DWORD32 {
 } MarniBlend;
 
 // ============================================================================
+// Static world-space meshes (Room3D). The room's triangles live on the GPU
+// for the whole visit; each frame only the camera changes, and the vertex
+// shader projects with the same pinhole model (screen = center + view.xy *
+// focal / view.z * scale) the CPU path used, clipping at nearZ in hardware.
+// ============================================================================
+struct MarniMeshVertex {
+    float x, y, z;      // room space
+    float u, v;         // art UVs (set 0)
+    float tu, tv;       // tile UVs under a fading projected face (set 1)
+    float du, dv;       // detail grain UVs (set 2)
+    float r, g, b, a;
+    float density;      // art texels per room unit (detail strength)
+};
+
+struct MarniMeshView {
+    float from[3], right[3], down[3], forward[3];   // camera basis
+    float focal, scaleX, scaleY, centerX, centerY;  // projection to screen px
+    float nearZ;                                    // view-Z clip plane
+    float depthScale, depthOffset;                  // depth = view Z * scale + offset
+    float shade;                                    // per-camera brightness
+};
+
+typedef enum MarniMeshShading : DWORD32 {
+    MARNI_MESH_TINTED = 0,         // texture * vertex colour * shade, vertex alpha
+    MARNI_MESH_SHADED,             // texture * shade, vertex alpha
+    MARNI_MESH_SCREEN,             // texture at the 320x240 frame position, vertex alpha
+    MARNI_MESH_SCREEN_FEATHER,     // the same, alpha fading over the frame's outer 12 px
+    MARNI_MESH_DETAIL,             // detail grain, strength from magnification
+} MarniMeshShading;
+
+struct MarniMeshDraw {
+    unsigned int first, count;     // index range
+    MarniHandle tex;
+    MarniSampler sampler;
+    MarniBlend blend;
+    MarniMeshShading shading;
+    int uvSet;                     // 0 art, 1 tile, 2 detail
+    bool depthWrite;
+    bool cullBack;                 // drop faces turned away from the camera
+};
+
+// ============================================================================
 // MarniDX - Singleton D3D11 backend owner.
 //
 // Lifetime: created by InitializeMarniSystem (the CMarniDirect3D constructor
@@ -225,6 +267,18 @@ public:
                          MarniSampler sampler = MARNI_SAMPLER_POINT,
                          MarniBlend  blend   = MARNI_BLEND_ALPHA,
                          bool depthWrite = true);
+
+    // Static mesh buffers (immutable): MarniMeshVertex data, or 32-bit
+    // triangle-list indices. Return an id > 0, or 0 when unsupported (the
+    // caller keeps its CPU path).
+    int  CreateMeshBuffer(const void* data, unsigned int bytes, bool indices);
+    void DestroyMeshBuffer(int buffer);
+
+    // Draw index ranges of a static mesh through one camera. Depth-tested
+    // (LESS_EQUAL) against the shared buffer; leaves the 2D state behind.
+    // Returns false when nothing could be drawn.
+    bool DrawMesh(int vertices, int indices, const MarniMeshView& view,
+                  const MarniMeshDraw* draws, int drawCount);
 
     // ----------------------------------------------------------------------
     // Backbuffer readback (used by CMarniBits::SaveBitmapToFile, the original

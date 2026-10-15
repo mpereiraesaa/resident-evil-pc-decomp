@@ -303,3 +303,84 @@ Backup: `backup/modern-gameplay-before-main-rebase-20261015`.
   overlaps the target head; both handgun traces hit joint 2. Health 61 -> 52,
   ammunition 50 -> 48. AI was frozen; this is controlled sight alignment and
   head intersection evidence, not moving-target or death-animation coverage.
+
+## Live targets and expanded stair verification after rebase
+
+- `runtime-aim-live-body`: normal AI resumed before firing; zombie 2 moved
+  `(3614,0,19747)` -> `(3116,0,18318)` before the input-triggered shots. Two
+  handgun rays hit torso joint 1, health 61 -> 43, ammunition 50 -> 48. The
+  actor resumed walking afterward. The reusable scenario is `aim-live-body.json`.
+- `runtime-aim-jill-live-adjusted`: a single camera adjustment aims at the
+  approaching torso. The pre-fire capture places the reticle over the lower
+  torso. Rays hit joints 1/8, health 61 -> 37, ammunition 50 -> 48; normal AI
+  resumed walking. Reusable scenario: `aim-jill-live-body.json`. The earlier
+  fixed camera-direction/pitch test missed and is not presented as a hit.
+- `runtime-aim-python-dumdum-live` and `runtime-aim-python-magnum-live`: weapons
+  4/5 hit joint 6 on the approaching actor. Initial health 55/54 -> -300,
+  ammunition 50 -> 48. The subsequent rays missed the dead target. This verifies
+  their firing paths; it is not a proof of every death-animation frame.
+- Jill's `runtime-stairs-jill-lab-up`, `runtime-stairs-jill-lab-down-rebase`,
+  `runtime-stairs-jill-east-up-rebase`, `runtime-stairs-jill-east-down-rebase`
+  and `runtime-stairs-jill-west-up-rebase` each crossed the intended room
+  record and reached a grounded destination. Earlier Jill west-down evidence
+  remains listed above. Long held-input scenarios sometimes continue to a wall
+  after arrival: those final screenshots do not establish a useful arrival view.
+- `tools/check_stair_navigation_runtime.py` runs the 14 original directional
+  routes for both characters. It independently checks exactly one automatic
+  crossing, expected final room, grounded landing, completed transport and
+  captured screenshots. Visual review is explicitly pending. Its movement
+  steps release keys when the destination stair profile loads; a final idle
+  inspection catches unintended return/other-room transitions.
+- Initial return-mainhall descent checks exposed skipped-story fixture state:
+  Chris reached `6:06`, then an original scripted event moved him to `6:05`;
+  Jill reproduced an NPC-loading fault. These failed the new destination checks.
+  The optional `--hall-free-roam` fixture sets bank-1 bits 0/2/3/5/0a explicitly,
+  using the original flag accessors through the test-only `scenario-bit` command.
+  Those gates are read by ROOM1061/6061 init at 0x2fc44..0x2fdf0 and ROOM6060 at
+  0x2fcbe..0x2fd68. This acknowledges those hall scene gates for traversal tests;
+  it is not a complete story save, an NPC engine fix, or a production script edit.
+- The two remaining height actions are ROOM40D0/1 slot 4, zone X17700..24700,
+  Z2000..5800, handler 0x11. The existing `stairs_height_update` (0x0041bf90)
+  changes height from the player's position automatically, without a door movie
+  or action press. Its 175-unit run/36-unit rise already supplies normal in-room
+  stair movement; it is distinct from the 28 cross-room stair door records.
+
+## Hall fixture results and anatomical reaction correction
+
+- `runtime-return-{chris,jill}-rebase` passed five of six logged directional
+  return routes per character: hall ascent, west ascent/descent, east
+  ascent/descent. Hall descent failed for the story reasons above, not silently
+  accepted as a transport pass. All ten final captures were reviewed together
+  in `build/return-stair-review.png`; characters reached the room floor, though
+  several frozen room/camera views remain close to walls or partially occluded.
+- `runtime-hall-free-{chris,jill}` passed base hall ascent, base hall descent,
+  and return-hall descent for both characters. The explicit story fixture
+  prevented the earlier duplicate/unfinished NPC scenes; no original NPC loader
+  fix was made. The source of that skipped-story fault still needs original-code
+  investigation if it occurs from a legitimate played save.
+- The original aim-height code uses **0x80 above the muzzle, 0x20 below,
+  0x40 level** in Y-down world coordinates. Several old source comments reverse
+  those names. ModernAim previously assigned 0x20 to zombie head joint 2, which
+  selected the leg-drop hit-state. The zombie rig's actual arms are 3..8 and
+  legs 9..14; the original leg effect directly addresses joints 10/11.
+- ModernAim now maps head 2 -> 0x80, legs 9..14 -> 0x20, torso/arms -> 0x40.
+  In the same close-head fixture, `runtime-sg-head-reaction-before-close`
+  selected joint 2 but produced hit state 26 and a positive-health damage/drop
+  state. `runtime-sg-head-reaction-after` selected joint 2 with flags 0x81 and
+  produced hit state 30, health -300 and death state 3. Both consumed one shell.
+  Normal AI resumed after firing. These are actual callback/reaction results;
+  the horizontal follow-up screenshots do not clearly expose the prone corpse.
+- Modern keyboard/D-pad pitch now follows the right-stick convention: Up
+  reduces Y-down pitch and Down increases it. Previously those keys were
+  inverted. Runtime checks are recorded below.
+
+- `runtime-sg-leg-reaction`: pitch 0.55, real intersections at lower-leg joints
+  10/13 with flags 0x21. One shell consumed; the original leg-drop state 26 ran
+  after normal AI resumed. It later marked this cramped-floor corpse health -1;
+  this run does not prove crawling recovery, which the original handler gates
+  on room collision and behavior state.
+- `runtime-aim-pitch-menu`: Up changed pitch 0.000 -> -0.132; Down increased it
+  to +0.066. Different numbers of sampled frames explain unequal magnitudes;
+  this is directional evidence, not a fixed-rate angular-speed measurement.
+  The real inventory menu opened (`menu=1`) and closed (`menu=0`), then returned
+  to a valid modern view with the same pitch and unchanged ammunition 50.

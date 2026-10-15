@@ -5,6 +5,8 @@ Completion of a scenario is a transport check, not a gameplay correctness
 assertion. Inspect logged health/ammo/transitions and captured frames as well.
 Each step has `after` seconds since the previous step, optional `command`
 (runtime fixture command), optional `keys` [[virtual key,start ms,hold ms]].
+Movement steps may specify `stop_on_room`: [stage, hex-room] to release input
+when walkable navigation first loads that destination, before walking into a wall.
 """
 import argparse,json,os,time,shutil
 from pathlib import Path
@@ -13,8 +15,13 @@ from check_room3d_runtime import run
 class Driver:
     def __init__(self,steps,stage,room):
         self.steps=steps;self.stage=stage;self.room=room;self.index=0;self.start=None;self.pending=None
+        self.stop_on_room=None
     def __call__(self,out,log,send_keys):
         now=time.monotonic()
+        if self.stop_on_room is not None:
+            stage,room,offset=self.stop_on_room
+            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:
+                send_keys([]);self.stop_on_room=None
         if self.start is None:
             self.start=now
             # Install frozen connected-room fixtures in this run's own mod tree.
@@ -26,12 +33,19 @@ class Driver:
                         for source in directory.iterdir():
                             if source.is_file():shutil.copy2(source,dest/source.name)
         if self.pending is not None:
+            if f'[gameplay-test] rejected seq={self.pending} ' in log:
+                raise RuntimeError(f'Game rejected fixture command {self.pending}')
             if f'[gameplay-test] seq={self.pending} ' not in log:return False
             self.pending=None;self.start=now
         if self.index==len(self.steps):return now-self.start>2
         step=self.steps[self.index]
         if now-self.start<step.get('after',0):return False
-        if 'keys' in step:send_keys(step['keys'])
+        if 'keys' in step:
+            send_keys(step['keys'])
+            if 'stop_on_room' in step:
+                stage,room=step['stop_on_room']
+                if isinstance(room,str):room=int(room,16)
+                self.stop_on_room=(stage,room,len(log))
         if 'command' in step:
             self.pending=self.index+1
             p=out/'gameplay-command.txt';tmp=p.with_suffix('.tmp')
@@ -53,6 +67,7 @@ if __name__=='__main__':
     driver=Driver(json.loads(a.scenario.read_text()),a.stage,a.room)
     result=run(a.exe,a.assets,a.mesh,a.out,timeout=220,target_room=a.room,stage=a.stage,character=a.character,gameplay_driver=driver)
     result['camera_mode']=a.camera
+    result['character']=a.character
     result['scenario_steps_completed']=driver.index;result['scenario_steps']=len(driver.steps)
     result['scope']='Scenario transport and mesh load only; gameplay requires inspecting shot, health, ammo, transition and screenshot evidence.'
     (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n')

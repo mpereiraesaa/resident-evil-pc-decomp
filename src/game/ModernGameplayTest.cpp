@@ -59,6 +59,14 @@ void ModernGameplayTest_Update(void) {
         // Debug jumps do not play the scenario that normally sets this bit.
         // Explicit return-mansion fixtures must reproduce that game state.
         Flg_on((int)g_ScenarioFlags,SCENARIO_FLAG_STAGE_VARIANT);
+    } else if (!strcmp(op,"scenario-bit") && fields>=7 &&
+               (a==0 || a==1) && b>=0 && b<(a==0?128:256) &&
+               (c==0 || c==1)) {
+        // Port-only fixture state. Bank 0/1 and MSB-numbered bits use the
+        // same accessors as the original room scripts, never raw LSB masks.
+        int* bank=a==0?(int*)g_ScenarioFlags:(int*)g_ScenarioFlags2;
+        if (c!=0) Flg_on((int)bank,(unsigned int)b);
+        else FUN_00473f10(bank,(unsigned int)b);
     } else if (!strcmp(op,"control")) {
         // Explicit fixture teardown: remove the opening cinematic before
         // testing free movement. Normal room transitions still run scripts.
@@ -120,12 +128,23 @@ void ModernGameplayTest_Update(void) {
         }
     } else if (!strcmp(op,"capture")) {
         snprintf(g_testShotName,sizeof(g_testShotName),"gameplay-%04d.ppm",sequence);
+    } else if (strcmp(op,"inspect")) {
+        dbg_printf("[gameplay-test] rejected seq=%d op=%s fields=%d\n",sequence,op,fields);
+        return;
     }
     dbg_printf("[gameplay-test] seq=%d op=%s stage=%u room=%02X player=(%d,%d,%d) yaw=%d weapon=%d behavior=%d ammo=%d\n",
         sequence,op,g_stageId+1,g_roomId,g_playerEntity.scaMatrixData.localMatrix.t[0],
         g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2],
         g_playerEntity.directionAngle,g_playerEntity.equippedWeaponId,g_playerEntity.action_behavior,
         g_EquippedItemId?((unsigned char*)g_ItemSlotsPointer)[g_EquippedItemId*2-1]:0);
+    if (!strcmp(op,"inspect") || !strcmp(op,"capture")) {
+        float from[3],to[3];bool view=ModernCamera_GetView(from,to);
+        float pitch=0;
+        if (view) pitch=std::atan2(to[1]-from[1],std::sqrt((to[0]-from[0])*(to[0]-from[0])+(to[2]-from[2])*(to[2]-from[2])));
+        dbg_printf("[gameplay-test] view=%d pitch=%.3f freeze=%d flags=%02X aimflags=%02X menu=%d lock=%d\n",
+                   view?1:0,pitch,s_freezeEnemies?1:0,g_playerEntity.flags,g_playerEntity.weaponAimFlags,
+                   g_openMenuFlag?1:0,(g_main_state_flags&MSF_CAMERA_LOCK)?1:0);
+    }
     for (int i=0;i<30;++i) {
         Entity& e=g_EnemiesList[i];if (!(e.status_flags&1)) continue;
         dbg_printf("[gameplay-test] enemy=%d type=%u health=%d state=%u hit=%u position=(%d,%d,%d) joints=%u\n",

@@ -349,8 +349,8 @@ void ModernCamera_Update(void)
     if (aiming && !stick) {
         if (g_PlayerDpadHeld & 2) s_yaw = WrapAngle(s_yaw + kYawSpeed * 0.55f);
         if (g_PlayerDpadHeld & 8) s_yaw = WrapAngle(s_yaw - kYawSpeed * 0.55f);
-        if (g_PlayerDpadHeld & (4 | 0x20)) s_pitch -= kPitchSpeed * 0.55f;
-        if (g_PlayerDpadHeld & (1 | 0x10)) s_pitch += kPitchSpeed * 0.55f;
+        if (g_PlayerDpadHeld & (1 | 0x10)) s_pitch -= kPitchSpeed * 0.55f;
+        if (g_PlayerDpadHeld & (4 | 0x20)) s_pitch += kPitchSpeed * 0.55f;
         if (s_pitch < kMinPitch) s_pitch = kMinPitch;
         if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
     }

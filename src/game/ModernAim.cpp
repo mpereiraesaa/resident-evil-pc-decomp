@@ -188,7 +188,15 @@ bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NUL
 }
 void HitFlags(const Hit& hit) {
     bool zombie=hit.enemy && (hit.enemy->id==ENEMY_ZOMBIE || hit.enemy->id==ENEMY_ZOMBIE_NAKED || hit.enemy->id==ENEMY_ZOMBIE_VARIANT);
-    g_playerEntity.flags=(g_playerEntity.flags&0x1f)|((zombie && hit.part==2)?0x20:0x40);
+    // Match the actual original height test, not its old up/down comments:
+    // auto_aim_pitch_update (0x0045a370) assigns 0x80 to smaller world Y
+    // (above the muzzle), 0x20 to larger Y (below it), and 0x40 to level.
+    // The zombie rig has head 2, arms 3..8, legs 9..14. Its leg-explosion
+    // handler (0x00437050) also addresses joints 10/11 at +0x4d8/+0x554.
+    unsigned char direction=0x40;
+    if (zombie && hit.part==2) direction=0x80;
+    else if (zombie && hit.part>=9 && hit.part<=14) direction=0x20;
+    g_playerEntity.flags=(g_playerEntity.flags&0x1f)|direction;
     g_playerDisplacement=(int)hit.distance;
 }
 }
@@ -236,8 +244,8 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
         dbg_printf("[modern-aim] shotgun frame=%u strip=%.2f rays=3\n",g_playerEntity.animation_frame_id,spread);
     }
     HitFlags(hit);
-    dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f\n",
-        weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance);
+    dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f flags=%02X\n",
+        weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance,g_playerEntity.flags);
     return hit.enemy;
 }
 void ModernAim_RegisterEffect(int slot,const unsigned char* phases,unsigned int count) {

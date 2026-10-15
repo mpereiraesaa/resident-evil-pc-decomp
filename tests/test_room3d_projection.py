@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               polygon_area, write_proj)
+                               polygon_area, silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
                 min_piece=150.0 ** 2)
@@ -92,6 +92,31 @@ class AssignTests(unittest.TestCase):
         panel = wall(-500, 500, -1000, -2000)
         pieces = assign_polygon(panel, frozenset(['wall_0']), [view(camera()), view(near)], SETTINGS)
         self.assertEqual([c for _, c in pieces], [1])
+
+
+class SilhouetteTests(unittest.TestCase):
+    def test_grazing_floor_has_no_band_and_a_step_has_one_of_the_given_radius(self):
+        rows = np.arange(240, dtype=float)[:, None]
+        floor = np.repeat(1.0e6 / (rows + 10.0), 320, axis=1)   # 1/z linear in screen y
+        self.assertFalse(silhouette_band(floor, 3).any())
+        step = np.full((240, 320), 4000.0)
+        step[:, 160:] = 9000.0                                    # a column's edge
+        band = silhouette_band(step, 3)
+        self.assertEqual(sorted(set(np.where(band[120])[0])), list(range(156, 164)))
+        self.assertIsNone(silhouette_band(step, 0))
+
+    def test_piece_touching_a_silhouette_is_not_seen_cleanly(self):
+        depth = np.full((240, 320), 6000.0)
+        depth[:, 200:] = 3000.0                                   # something nearer on the right
+        cam = camera()
+        v = View(cam, depth, set(), 1.0, edge_band=3)
+        left = wall(-1800, -600)[:, :3]
+        across = wall(-600, 600)[:, :3]
+        self.assertFalse(v.near_silhouette(left))
+        # depth jumps at screen x=200, i.e. x = (200 - 160) * 6000 / 300 = 800 room units: a
+        # face reaching x=900 crosses it.
+        self.assertTrue(v.near_silhouette(wall(0, 900)[:, :3]))
+        self.assertFalse(v.near_silhouette(across))
 
 
 class PatchTests(unittest.TestCase):

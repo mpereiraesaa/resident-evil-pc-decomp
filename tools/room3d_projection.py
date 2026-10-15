@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_preview import camera_basis, render  # noqa: E402
@@ -113,7 +113,9 @@ class View:
     """One original camera prepared for the assignment: basis, frame planes
     in room space, depth map of the mesh as that camera saw it."""
 
-    def __init__(self, camera, depth, hides, margin):
+    def __init__(self, camera, depth, hides, margin, image=None, edge_band=3):
+        self.image = image
+        self.edges = silhouette_band(depth, edge_band)
         self.index = camera["index"]
         self.camera = camera
         self.origin = np.array(camera["origin"], dtype=float)
@@ -161,10 +163,65 @@ class View:
         if (sx < 0).any() or (sx >= 320).any() or (sy < 0).any() or (sy >= 240).any():
             return False
         d = self.depth[sy, sx]
-        return not (np.isfinite(d) & (v[:, 2] > d * (1.0 + slack) + 20.0)).any()
+        if (np.isfinite(d) & (v[:, 2] > d * (1.0 + slack) + 20.0)).any():
+            return False
+        return not self.near_silhouette(xyz)
+
+    def near_silhouette(self, xyz):
+        """The piece's screen footprint touches a silhouette band: where the
+        reading's geometry and the art disagree by a few pixels, a piece there
+        would carry what stands beside or behind it in the art (wall on a
+        column, a column on the floor)."""
+        if self.edges is None:
+            return False
+        s = self.screen(self.view(xyz))
+        lo = np.floor(s.min(axis=0)).astype(int)
+        hi = np.ceil(s.max(axis=0)).astype(int)
+        lo, hi = np.maximum(lo, 0), np.minimum(hi, [319, 239])
+        if (lo > hi).any():
+            return False
+        mask = Image.new("1", (int(hi[0] - lo[0] + 1), int(hi[1] - lo[1] + 1)))
+        ImageDraw.Draw(mask).polygon([tuple(p) for p in (s - lo)], fill=1)
+        footprint = np.asarray(mask, dtype=bool)
+        return bool((footprint & self.edges[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1]).any())
+
+    def colour(self, xyz):
+        """Mean colour of the art at the piece (centre and corners 30% in)."""
+        centre = xyz.mean(axis=0)
+        samples = np.vstack([centre[None], centre + (xyz - centre) * 0.7])
+        screen = self.screen(self.view(samples))
+        sx = np.clip((screen[:, 0] * self.image.shape[1] / 320).astype(int), 0, self.image.shape[1] - 1)
+        sy = np.clip((screen[:, 1] * self.image.shape[0] / 240).astype(int), 0, self.image.shape[0] - 1)
+        return self.image[sy, sx].mean(axis=0)
 
     def density(self, xyz, area):
         return polygon_area(self.screen(self.view(xyz))) / max(area, 1.0)
+
+
+def silhouette_band(depth, radius, threshold=0.02):
+    """Pixels within `radius` of a depth discontinuity in a camera's depth
+    map. Inverse depth is linear across a plane in screen space, so its
+    second difference is ~0 on every flat surface however grazing, small at
+    creases, and large only where one surface passes in front of another."""
+    if radius <= 0:
+        return None
+    inverse = np.where(np.isfinite(depth), 1.0 / np.maximum(depth, 1.0), 0.0)
+    scale = np.maximum(inverse, 1e-9)
+    edges = np.zeros(depth.shape, dtype=bool)
+    for axis in (0, 1):
+        second = np.abs(np.roll(inverse, 1, axis) - 2.0 * inverse + np.roll(inverse, -1, axis))
+        edges |= second > threshold * scale
+    edges[0, :] = edges[-1, :] = False
+    edges[:, 0] = edges[:, -1] = False
+    band = edges.copy()
+    for _ in range(radius):
+        grown = band.copy()
+        grown[1:] |= band[:-1]
+        grown[:-1] |= band[1:]
+        grown[:, 1:] |= band[:, :-1]
+        grown[:, :-1] |= band[:, 1:]
+        band = grown
+    return band
 
 
 def split_longest_edge(poly):
@@ -177,6 +234,30 @@ def split_longest_edge(poly):
             clip_polygon(poly, -normal, normal @ mid)]
 
 
+def colour_difference(a, b):
+    """Brightness ratio (log) plus 4x the chromaticity distance."""
+    la, lb = a.mean() + 0.02, b.mean() + 0.02
+    return abs(np.log(la / lb)) + 4.0 * np.abs(a / max(a.sum(), 1e-6) - b / max(b.sum(), 1e-6)).sum()
+
+
+def consistent_camera(xyz, candidates, best, threshold=0.45):
+    """Among the cameras that see a piece whole, the one whose art agrees
+    with the most others (ties: the sharpest). Where the reading's geometry
+    misses something the art shows - a railing, a pillar's shadow, a rug -
+    the camera that paints it onto this piece disagrees with the cameras
+    that see the bare surface, and loses to them."""
+    if len(candidates) < 2 or any(view.image is None for view, _ in candidates):
+        return best
+    colours = [view.colour(xyz) for view, _ in candidates]
+    agree = [sum(1 for j in range(len(colours))
+                 if j != i and colour_difference(colours[i], colours[j]) < threshold)
+             for i in range(len(colours))]
+    if max(agree) == 0:
+        return best
+    i = max(range(len(candidates)), key=lambda k: (agree[k], candidates[k][1]))
+    return candidates[i][0].index
+
+
 def assign_polygon(poly, groups, views, settings, depth=0):
     """[(piece, camera)] covering `poly`: whole when one camera sees all of
     it, else clipped at the best partial camera's frame edges or halved where
@@ -187,6 +268,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
     centre = xyz.mean(axis=0)
     best, best_density = -1, settings["min_density"]
     partial, partial_score, occluded = None, 0.0, False
+    candidates = []
     for view in views:
         if groups & view.hides:
             continue
@@ -199,6 +281,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
             if density < settings["min_density"]:
                 continue
             if view.visible(xyz, settings["depth_slack"]):
+                candidates.append((view, density))
                 if density > best_density:
                     best, best_density = view.index, density
             else:
@@ -216,7 +299,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
                 if score > partial_score:
                     partial, partial_score = view, score
     if best >= 0:
-        return [(poly, best)]
+        return [(poly, consistent_camera(xyz, candidates, best))]
     if depth >= settings["max_depth"] or area < settings["min_piece"]:
         return [(poly, -1)]
     if occluded and area >= 4 * settings["min_piece"]:
@@ -239,7 +322,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
 
 
 def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, margin=1.0,
-           min_facing=0.2, max_depth=6, min_piece=150.0 ** 2):
+           min_facing=0.2, max_depth=6, min_piece=150.0 ** 2, originals=None):
     """Split the mesh's faces along camera frames and occluders and pick the
     camera that paints each piece. Returns (records, assignment) where
     records are the OBJ lines with every face replaced by its pieces."""
@@ -254,7 +337,12 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             _, _, depth = render(obj_path, camera, return_depth=True)
         except ValueError:
             continue
-        views.append(View(camera, depth, hidden.get(camera["index"], set()), margin))
+        image = None
+        if originals is not None:
+            path = Path(originals) / f"camera{camera['index']}-original.png"
+            if path.exists():
+                image = np.asarray(Image.open(path).convert("RGB"), dtype=float) / 255.0
+        views.append(View(camera, depth, hidden.get(camera["index"], set()), margin, image))
     settings = dict(min_density=min_density, depth_slack=depth_slack, min_facing=min_facing,
                     max_depth=max_depth, min_piece=min_piece)
 
@@ -431,6 +519,11 @@ def fit_square(xyz, normal, view=None, sizes=(1600, 1200, 900, 700, 500, 350), s
         own = material_depth[sy, sx]
         if not (np.isfinite(depth).all() and np.isfinite(own).all()):
             return False
+        # Clear of silhouettes, where the reading and the art can disagree
+        # by a few pixels: a square there takes in what stands beside the
+        # surface, and the mirrored tile repeats it as an X across the room.
+        if view.edges is not None and view.edges[sy, sx].any():
+            return False
         return bool(((np.abs(local[:, 2] - depth) <= depth * slack + 20.0) &
                      (np.abs(own - depth) <= depth * slack + 20.0)).all())
 
@@ -463,7 +556,8 @@ def _weighted_median(values, weights):
 
 def material_patches(split, assignment, originals, min_unseen=0.05, candidates=40,
                      max_hue=0.08, max_brightness=2.0, spread=600.0, reach=4000.0,
-                     min_wall=1.0e6, max_patches=62, fade=450.0):
+                     min_wall=1.0e6, max_patches=62, fade=450.0, max_variation=0.25,
+                     max_edges=0.2, max_spot=0.06, min_texels=8.0):
     """Tiles of the room's own art for the pieces no camera saw.
 
     Every unseen piece of a material that the cameras also show gets a
@@ -522,6 +616,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         side, origin, corner_a, corner_b = fit
         screen = view.screen(view.view(np.array([origin, corner_a, corner_b])))
         texels = min(np.linalg.norm(screen[1] - screen[0]), np.linalg.norm(screen[2] - screen[0]))
+        if texels < min_texels:
+            return None   # a few blurred pixels of art: nothing to judge, nothing to tile
         # Sample the square: its mean colour, and how much its 4x4 block means
         # vary (a lamp, a painting or a hard shadow inside it would repeat
         # across every tile). Reject a square whose art is not the material:
@@ -539,6 +635,23 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         brightness = mean.sum() / max(art.sum(), 1e-6)
         if hue > max_hue or not (1 / max_brightness < brightness < max_brightness):
             return None
+        # A tile repeats mirrored across a whole surface: it must be texture,
+        # not a scene. Reject squares holding a shape (a panel, a stripe of
+        # carpet, a column's edge) - uneven blocks or strong luminance edges.
+        luminance = colours.mean(axis=2)
+        edges = (np.abs(np.diff(luminance, axis=0)).mean() +
+                 np.abs(np.diff(luminance, axis=1)).mean()) / max(luminance.mean(), 1e-3)
+        if variation > max_variation or edges > max_edges:
+            return None
+        # Nor a spot of another colour (a carpet's edge, a lamp's glow): any
+        # lit 4x4 block whose chromaticity strays from the square's. Mirrored,
+        # one spot becomes a row of diamonds across every column.
+        cells = colours.reshape(4, 4, 4, 4, 3).mean(axis=(1, 3)).reshape(-1, 3)
+        lit = cells[cells.mean(axis=1) > 0.2]
+        if len(lit):
+            chroma = lit / lit.sum(axis=1, keepdims=True)
+            if np.abs(chroma - chroma.mean(axis=0)).sum(axis=1).max() > max_spot:
+                return None
         score = texels * np.sqrt(side / 1000.0) / (1.0 + 4.0 * variation) / (1.0 + 10.0 * hue)
         return score, dict(material=name, camera=int(assignment[i]), side=float(side),
                            origin=origin, a=corner_a, b=corner_b, exemplar=mean)
@@ -786,7 +899,8 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     if obj.with_suffix(".cameras").exists():
         work.with_suffix(".cameras").write_bytes(obj.with_suffix(".cameras").read_bytes())
     try:
-        records, assignment, coverage, split = assign(work, rdt, skip, min_density)
+        records, assignment, coverage, split = assign(work, rdt, skip, min_density,
+                                                      originals=originals)
         tints = material_tints(work, split, assignment, originals) if originals else {}
         patches, tiles, colours, fades = (material_patches(split, assignment, originals)
                                           if originals else ([], None, {}, {}))

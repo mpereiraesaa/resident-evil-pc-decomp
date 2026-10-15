@@ -144,6 +144,14 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
         RE1_TEST_KEYS_FILE="test-keys.txt",
     )
     env.pop("RE1_TEST_KEYS", None)
+    # Hybrid-graphics machines (PRIME "on-demand") render on the integrated
+    # GPU unless a program is offloaded: send the game's OpenGL (wined3d's
+    # D3D11 backend) and any Vulkan to the NVIDIA GPU when its 32-bit driver
+    # is installed. Several sessions on the shared iGPU also starve the desktop.
+    if Path("/usr/lib/i386-linux-gnu/libGLX_nvidia.so.0").exists():
+        env.setdefault("__NV_PRIME_RENDER_OFFLOAD", "1")
+        env.setdefault("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+        env.setdefault("__VK_LAYER_NV_optimus", "NVIDIA_only")
     env.update(extra_env or {})
     valid_rooms = menu_rooms(stage)
     phase = "boot"

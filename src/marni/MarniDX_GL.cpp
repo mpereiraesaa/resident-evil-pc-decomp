@@ -686,6 +686,15 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
     }
 }
 
+// Static room meshes are not on the GL backend yet; Room3D projects on the
+// CPU through DrawTriangles3D instead.
+int MarniDX::CreateMeshBuffer(const void*, unsigned int, bool) { return 0; }
+void MarniDX::DestroyMeshBuffer(int) {}
+bool MarniDX::DrawMesh(int, int, const MarniMeshView&, const MarniMeshDraw*, int)
+{
+    return false;
+}
+
 void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
                               MarniSampler sampler, MarniBlend blend,
                               bool depthWrite)

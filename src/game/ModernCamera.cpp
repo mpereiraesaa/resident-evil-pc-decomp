@@ -232,6 +232,20 @@ bool Allowed(void)
 
 bool ModernCamera_Active(void) { return s_active; }
 
+// RE1_QA play-test views: hold the camera at `yawOffset` around the player's
+// heading (0 behind, pi in front) while `on`.
+static bool s_qaView = false;
+static float s_qaYaw = 0.0f;
+void ModernCamera_SetQaView(bool on, float yawOffset)
+{
+    if (on && (!s_qaView || yawOffset != s_qaYaw)) {
+        s_justEntered = true;   // snap the boom rather than ease it
+        s_snapSide = true;
+    }
+    s_qaView = on;
+    s_qaYaw = yawOffset;
+}
+
 float ModernCamera_WallClipDepth(void) { return s_active ? s_wallClip : 0.0f; }
 
 bool ModernCamera_GetView(float from[3], float to[3])
@@ -310,6 +324,11 @@ void ModernCamera_Update(void)
             s_yaw = yaw;
             s_pitch = pitch;
         }
+    }
+
+    if (s_qaView) {
+        s_yaw = WrapAngle(PlayerHeading() + s_qaYaw);
+        s_pitch = kDefaultPitch;
     }
 
     // Boom along (yaw, pitch).

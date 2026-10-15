@@ -446,6 +446,18 @@ static void DebugRoomChange_Trigger(void)
     StMask(0, 0);
 }
 
+// Port addition for the RE1_QA autopilot (QaMode.cpp): change to (stage
+// index, room) exactly as the menu's ROOM CHANGE does. False when the room has
+// no valid RDT.
+bool DebugRoomChange_Request(int stage, int room)
+{
+    if (stage < 0 || stage >= DBG_STAGE_COUNT || !DebugRoomSelectable(stage, room)) return false;
+    s_dbgStage = stage;
+    s_dbgRoom = room;
+    DebugRoomChange_Trigger();
+    return true;
+}
+
 static void DebugRoomChange_Draw(void)
 {
     DebugMenu_DrawBox();

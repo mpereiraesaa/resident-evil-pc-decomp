@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -120,6 +121,39 @@ enum { kDetailGeneric, kDetailWood, kDetailFabric, kDetailMetal, kDetailClasses 
 MarniHandle s_detailTextures[kDetailClasses];
 const float kDetailRepeat = 1200.0f;
 float s_featherCenterX = 0.0f, s_featherScaleX = 1.0f;   // frame-edge blend (Room3D_Render)
+// QA source view: every face in a flat colour naming what paints it -
+// projected faces by camera (kSourceColours), tiles light grey, procedural
+// materials dark grey.
+bool s_sourceView = false;
+const float kSourceColours[8][3] = {
+    { 1.0f, 0.2f, 0.2f }, { 0.2f, 1.0f, 0.2f }, { 0.2f, 0.4f, 1.0f }, { 1.0f, 1.0f, 0.2f },
+    { 1.0f, 0.2f, 1.0f }, { 0.2f, 1.0f, 1.0f }, { 1.0f, 0.6f, 0.1f }, { 0.6f, 0.3f, 1.0f },
+};
+// GPU copy of the room (MarniDX::DrawMesh): the triangles uploaded once per
+// visit, and per view - fixed camera 0..31, kModernView for the free camera,
+// kFixedNoSlot for a fixed camera past the 32 hide bits - an index buffer
+// holding the passes Room3D_Render draws, built on first use.
+// RE1_ROOM3D_CPU=1 keeps the CPU projection for comparison.
+const int kModernView = 32, kFixedNoSlot = 33, kMeshViews = 34;
+struct MeshView {
+    bool built;
+    int indices;
+    std::vector<MarniMeshDraw> draws;
+};
+int s_meshVertices = 0;
+bool s_meshFailed = false;
+MeshView s_meshViews[kMeshViews];
+// Room3D_Raycast's grid over the floor plan: per cell, the triangles whose
+// XZ bounds touch it (start[c]..start[c + 1] in items); stamp marks the
+// triangles one ray has already tested.
+struct RayGrid {
+    bool built;
+    float minX, minZ, cell;
+    int nx, nz;
+    std::vector<unsigned int> start, items, stamp;
+    unsigned int ray;
+};
+RayGrid s_rayGrid;
 
 void MaterialColor(const char* name, float* r, float* g, float* b)
 {
@@ -968,6 +1002,18 @@ bool LoadRoomMesh()
                 previousDx->DestroyTexture(s_detailTextures[k]);
             s_detailTextures[k] = MARNI_NULL_HANDLE;
         }
+        if (previousDx != NULL) {
+            previousDx->DestroyMeshBuffer(s_meshVertices);
+            for (int k = 0; k < kMeshViews; ++k) previousDx->DestroyMeshBuffer(s_meshViews[k].indices);
+        }
+        s_meshVertices = 0;
+        s_meshFailed = false;
+        s_rayGrid.built = false;
+        for (int k = 0; k < kMeshViews; ++k) {
+            s_meshViews[k].built = false;
+            s_meshViews[k].indices = 0;
+            s_meshViews[k].draws.clear();
+        }
         s_hasProjection = false;
         s_triangles.clear();
         s_materials.clear();
@@ -1507,6 +1553,231 @@ int ClipTriangleToNearPlane(const Vertex input[3], const RoomCameraBasis& camera
     return outputCount;
 }
 
+// Two-sided Moller-Trumbore: distance along `dir` to triangle `v`, or -1.
+float RayTriangle(const float origin[3], const float dir[3], const Vertex* v)
+{
+    const float e1[3] = { v[1].x - v[0].x, v[1].y - v[0].y, v[1].z - v[0].z };
+    const float e2[3] = { v[2].x - v[0].x, v[2].y - v[0].y, v[2].z - v[0].z };
+    const float p[3] = { dir[1] * e2[2] - dir[2] * e2[1],
+                         dir[2] * e2[0] - dir[0] * e2[2],
+                         dir[0] * e2[1] - dir[1] * e2[0] };
+    const float det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+    if (fabsf(det) < 1e-6f) return -1.0f;
+    const float inv = 1.0f / det;
+    const float t0[3] = { origin[0] - v[0].x, origin[1] - v[0].y, origin[2] - v[0].z };
+    const float u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) * inv;
+    if (u < 0.0f || u > 1.0f) return -1.0f;
+    const float q[3] = { t0[1] * e1[2] - t0[2] * e1[1],
+                         t0[2] * e1[0] - t0[0] * e1[2],
+                         t0[0] * e1[1] - t0[1] * e1[0] };
+    const float w = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) * inv;
+    if (w < 0.0f || u + w > 1.0f) return -1.0f;
+    return (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
+}
+
+void BuildRayGrid()
+{
+    RayGrid& grid = s_rayGrid;
+    grid.built = true;
+    grid.start.clear();
+    grid.items.clear();
+    grid.stamp.assign(s_triangles.size(), 0u);
+    grid.ray = 0;
+    if (s_triangles.empty()) return;
+    float lo[2] = { 1e30f, 1e30f }, hi[2] = { -1e30f, -1e30f };
+    for (const Triangle& tri : s_triangles) {
+        for (int k = 0; k < 3; ++k) {
+            const float xz[2] = { tri.v[k].x, tri.v[k].z };
+            for (int axis = 0; axis < 2; ++axis) {
+                if (xz[axis] < lo[axis]) lo[axis] = xz[axis];
+                if (xz[axis] > hi[axis]) hi[axis] = xz[axis];
+            }
+        }
+    }
+    grid.cell = 512.0f;
+    const float extent = (hi[0] - lo[0] > hi[1] - lo[1]) ? hi[0] - lo[0] : hi[1] - lo[1];
+    if (extent / grid.cell > 256.0f) grid.cell = extent / 256.0f;
+    grid.minX = lo[0] - 1.0f;
+    grid.minZ = lo[1] - 1.0f;
+    grid.nx = (int)((hi[0] - grid.minX) / grid.cell) + 1;
+    grid.nz = (int)((hi[1] - grid.minZ) / grid.cell) + 1;
+    // Counting sort of triangle indices into the cells their bounds touch.
+    std::vector<int> range(s_triangles.size() * 4);
+    std::vector<unsigned int> counts((size_t)grid.nx * grid.nz + 1, 0u);
+    for (int pass = 0; pass < 2; ++pass) {
+        for (size_t i = 0; i < s_triangles.size(); ++i) {
+            int* r = &range[i * 4];
+            if (pass == 0) {
+                const Vertex* v = s_triangles[i].v;
+                const float x0 = fminf(v[0].x, fminf(v[1].x, v[2].x));
+                const float x1 = fmaxf(v[0].x, fmaxf(v[1].x, v[2].x));
+                const float z0 = fminf(v[0].z, fminf(v[1].z, v[2].z));
+                const float z1 = fmaxf(v[0].z, fmaxf(v[1].z, v[2].z));
+                r[0] = (int)((x0 - grid.minX) / grid.cell);
+                r[1] = (int)((x1 - grid.minX) / grid.cell);
+                r[2] = (int)((z0 - grid.minZ) / grid.cell);
+                r[3] = (int)((z1 - grid.minZ) / grid.cell);
+            }
+            for (int z = r[2]; z <= r[3]; ++z) {
+                for (int x = r[0]; x <= r[1]; ++x) {
+                    const size_t c = (size_t)z * grid.nx + x;
+                    if (pass == 0) ++counts[c + 1];
+                    else grid.items[grid.start[c] + counts[c]++] = (unsigned int)i;
+                }
+            }
+        }
+        if (pass == 0) {
+            for (size_t c = 1; c < counts.size(); ++c) counts[c] += counts[c - 1];
+            grid.start = counts;
+            grid.items.resize(counts.back());
+            counts.assign(counts.size(), 0u);
+        }
+    }
+}
+
+bool DetailEnabled()
+{
+    static const char* detailEnv = std::getenv("RE1_ROOM3D_DETAIL");   // 0 = no grain
+    static const bool on = detailEnv == NULL || detailEnv[0] != '0';
+    return on;
+}
+
+bool UploadMeshVertices()
+{
+    std::vector<MarniMeshVertex> vertices(s_triangles.size() * 3);
+    for (size_t i = 0; i < s_triangles.size(); ++i) {
+        for (int k = 0; k < 3; ++k) {
+            const Vertex& v = s_triangles[i].v[k];
+            const MarniMeshVertex out = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
+                                          v.r, v.g, v.b, v.a, v.density };
+            vertices[i * 3 + k] = out;
+        }
+    }
+    s_meshVertices = vertices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
+        vertices.data(), (unsigned int)(vertices.size() * sizeof(MarniMeshVertex)), false);
+    return s_meshVertices != 0;
+}
+
+// The draws Room3D_Render's CPU passes make for one view, as index ranges
+// grouped by state: the opaque reconstruction, the art fading over its tiles,
+// the fixed camera's own background inside its frame, the detail grain.
+bool BuildMeshView(int key, MeshView* view)
+{
+    const bool modern = key == kModernView;
+    const int camera = key < 32 ? key : -1;
+    const MarniHandle fixedBackground = (!modern && camera >= 0 && s_hasProjection)
+        ? s_projectionTextures[camera] : MARNI_NULL_HANDLE;
+    const bool reconstructed = modern || fixedBackground != MARNI_NULL_HANDLE;
+
+    struct Group { MarniMeshDraw draw; std::vector<unsigned int> indices; };
+    std::map<unsigned long long, Group> groups;   // ordered by pass, then state
+    const auto add = [&](unsigned int pass, size_t tri, MarniHandle tex, MarniSampler sampler,
+                         MarniBlend blend, MarniMeshShading shading, int uvSet, bool cull) {
+        const unsigned long long id = ((unsigned long long)pass << 40) |
+            ((unsigned long long)tex << 8) | ((unsigned long long)sampler << 6) |
+            ((unsigned long long)shading << 3) | ((unsigned long long)uvSet << 1) | (cull ? 1u : 0u);
+        Group& group = groups[id];
+        if (group.indices.empty()) {
+            const MarniMeshDraw draw = { 0, 0, tex, sampler, blend, shading, uvSet,
+                                         blend == MARNI_BLEND_DISABLE, cull };
+            group.draw = draw;
+        }
+        for (unsigned int k = 0; k < 3; ++k) group.indices.push_back((unsigned int)tri * 3 + k);
+    };
+    for (size_t i = 0; i < s_triangles.size(); ++i) {
+        const Triangle& tri = s_triangles[i];
+        if (camera >= 0 && (tri.hiddenCameras & (1u << camera)) != 0) continue;
+        // The free camera drops shell faces turned away from it (rasterizer
+        // culling); props stay two-sided.
+        const bool cull = modern && tri.shell;
+        const int projection = tri.projection;
+        if (reconstructed && projection >= 0 &&
+                s_projectionTextures[projection] != MARNI_NULL_HANDLE) {
+            const MarniHandle art = s_projectionTextures[projection];
+            const MarniMeshShading artShading =
+                art == fixedBackground ? MARNI_MESH_SCREEN : MARNI_MESH_TINTED;
+            if (tri.patch >= 0) {
+                add(0, i, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
+                    MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 1, cull);
+                add(1, i, art, MARNI_SAMPLER_LINEAR, MARNI_BLEND_ALPHA,
+                    art == fixedBackground ? MARNI_MESH_SCREEN : MARNI_MESH_SHADED, 0, cull);
+            } else {
+                add(0, i, art, MARNI_SAMPLER_LINEAR, MARNI_BLEND_DISABLE, artShading, 0, cull);
+            }
+        } else if (tri.patch >= 0) {
+            add(0, i, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
+                MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 0, cull);
+        } else {
+            add(0, i, s_materials[tri.material].texture, MARNI_SAMPLER_POINT,
+                MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 0, cull);
+        }
+        if (fixedBackground != MARNI_NULL_HANDLE)
+            add(2, i, fixedBackground, MARNI_SAMPLER_POINT, MARNI_BLEND_ALPHA,
+                MARNI_MESH_SCREEN_FEATHER, 0, false);
+        if (modern && DetailEnabled() && tri.detail >= 0 &&
+                s_detailTextures[tri.detail] != MARNI_NULL_HANDLE)
+            add(3, i, s_detailTextures[tri.detail], MARNI_SAMPLER_LINEAR_WRAP,
+                MARNI_BLEND_DETAIL, MARNI_MESH_DETAIL, 2, cull);
+    }
+
+    std::vector<unsigned int> indices;
+    view->draws.clear();
+    for (auto& entry : groups) {
+        MarniMeshDraw draw = entry.second.draw;
+        draw.first = (unsigned int)indices.size();
+        draw.count = (unsigned int)entry.second.indices.size();
+        indices.insert(indices.end(), entry.second.indices.begin(), entry.second.indices.end());
+        view->draws.push_back(draw);
+    }
+    view->built = true;
+    view->indices = indices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
+        indices.data(), (unsigned int)(indices.size() * sizeof(unsigned int)), true);
+    dbg_printf("[room3d] gpu view %d: %u triangles in %u draws\n", key,
+               (unsigned int)(indices.size() / 3), (unsigned int)view->draws.size());
+    return indices.empty() || view->indices != 0;
+}
+
+// Draws the room from the GPU copy; false leaves the frame to the CPU path.
+bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float scaleY,
+                float centerX, float centerY, float focal, float nearZ)
+{
+    static const bool cpu = std::getenv("RE1_ROOM3D_CPU") != NULL;
+    if (cpu || s_sourceView || s_meshFailed) return false;
+    if (s_meshVertices == 0 && !UploadMeshVertices()) {
+        s_meshFailed = true;
+        dbg_printf("[room3d] gpu mesh unavailable, projecting on the CPU\n");
+        return false;
+    }
+    const int key = modern ? kModernView
+        : (unsigned int)g_roomCameraId < 32 ? (int)g_roomCameraId : kFixedNoSlot;
+    MeshView& view = s_meshViews[key];
+    if (!view.built && !BuildMeshView(key, &view)) {
+        s_meshFailed = true;
+        return false;
+    }
+    if (view.draws.empty()) return true;
+
+    MarniMeshView params;
+    for (int i = 0; i < 3; ++i) {
+        params.from[i] = camera.from[i];
+        params.right[i] = camera.right[i];
+        params.down[i] = camera.down[i];
+        params.forward[i] = camera.forward[i];
+    }
+    params.focal = focal;
+    params.scaleX = scaleX;
+    params.scaleY = scaleY;
+    params.centerX = centerX;
+    params.centerY = centerY;
+    params.nearZ = nearZ;
+    // The depth ramp is linear in view Z (TmdViewZToNdc); sample its slope.
+    params.depthScale = (DepthNdc(2000.0f) - DepthNdc(1000.0f)) / 1000.0f;
+    params.depthOffset = DepthNdc(1000.0f) - 1000.0f * params.depthScale;
+    params.shade = s_activeShade;
+    return Marni_DX()->DrawMesh(s_meshVertices, view.indices, params,
+                                view.draws.data(), (int)view.draws.size());
+}
+
 } // namespace
 
 bool Room3D_IsActive(void)
@@ -1596,6 +1867,7 @@ void Room3D_Render(void)
     // than that wall is cut away so the shot always reaches the player.
     const float wallClip = ModernCamera_WallClipDepth();
     if (wallClip > nearZ) nearZ = wallClip;
+    if (RenderMesh(camera, modern, scaleX, scaleY, centerX, centerY, focal, nearZ)) return;
 
     // A fixed camera with its background loaded draws every face with that
     // background, mapped by the face's own screen position: the original
@@ -1662,8 +1934,7 @@ void Room3D_Render(void)
     };
 
     std::vector<size_t> fading, detailed, framed;
-    static const char* detailEnv = std::getenv("RE1_ROOM3D_DETAIL");   // 0 = no grain
-    static const bool detailOn = detailEnv == NULL || detailEnv[0] != '0';
+    const bool detailOn = DetailEnabled();
     for (size_t i = 0; i < s_triangles.size(); ++i) {
         // Per-camera hides were authored for the fixed cameras; a free
         // camera sees the whole room.
@@ -1686,6 +1957,21 @@ void Room3D_Render(void)
         }
         const Triangle& tri = s_triangles[i];
         const int projection = tri.projection;
+        if (s_sourceView) {
+            Vertex flat[3];
+            float c[3] = { 0.25f, 0.25f, 0.25f };
+            if (projection >= 0) {
+                for (int k = 0; k < 3; ++k) c[k] = kSourceColours[projection % 8][k] * (projection >= 8 ? 0.6f : 1.0f);
+            } else if (tri.patch >= 0) {
+                c[0] = c[1] = c[2] = 0.65f;
+            }
+            for (int v = 0; v < 3; ++v) {
+                flat[v] = tri.v[v];
+                flat[v].r = c[0]; flat[v].g = c[1]; flat[v].b = c[2];
+            }
+            emit(flat, MARNI_NULL_HANDLE, MARNI_SAMPLER_POINT, MARNI_BLEND_DISABLE);
+            continue;
+        }
         if (modern && detailOn && tri.detail >= 0) detailed.push_back(i);
         // A fixed camera's own background covers its original frame (pass
         // below); the sides of a wide display show the room as the free
@@ -1825,6 +2111,8 @@ void Room3D_Render(void)
 
 // True when this room has a usable mesh and the frame is not owned by a door,
 // menu or standalone screen.
+void Room3D_SetSourceView(bool on) { s_sourceView = on; }
+
 bool Room3D_MeshAvailable(void)
 {
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
@@ -1835,32 +2123,74 @@ bool Room3D_MeshAvailable(void)
 // Distance along `dir` (unit) from `origin` to the nearest mesh triangle, or
 // `maxDistance` when nothing is hit first (two-sided Moller-Trumbore).
 // `which`: 0 = every triangle, 1 = the room shell only, 2 = props only.
+// The follow camera casts a few dozen rays a tick; a uniform grid over the
+// floor plan (s_rayGrid) walks only the cells the ray crosses, nearest first.
 float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistance,
                      int which)
 {
+    RayGrid& grid = s_rayGrid;
+    if (!grid.built) BuildRayGrid();
     float best = maxDistance;
-    for (size_t i = 0; i < s_triangles.size(); ++i) {
-        if (which == 1 && !s_triangles[i].shell) continue;
-        if (which == 2 && s_triangles[i].shell) continue;
-        const Vertex* v = s_triangles[i].v;
-        const float e1[3] = { v[1].x - v[0].x, v[1].y - v[0].y, v[1].z - v[0].z };
-        const float e2[3] = { v[2].x - v[0].x, v[2].y - v[0].y, v[2].z - v[0].z };
-        const float p[3] = { dir[1] * e2[2] - dir[2] * e2[1],
-                             dir[2] * e2[0] - dir[0] * e2[2],
-                             dir[0] * e2[1] - dir[1] * e2[0] };
-        const float det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
-        if (fabsf(det) < 1e-6f) continue;
-        const float inv = 1.0f / det;
-        const float t0[3] = { origin[0] - v[0].x, origin[1] - v[0].y, origin[2] - v[0].z };
-        const float u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) * inv;
-        if (u < 0.0f || u > 1.0f) continue;
-        const float q[3] = { t0[1] * e1[2] - t0[2] * e1[1],
-                             t0[2] * e1[0] - t0[0] * e1[2],
-                             t0[0] * e1[1] - t0[1] * e1[0] };
-        const float w = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) * inv;
-        if (w < 0.0f || u + w > 1.0f) continue;
-        const float t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
-        if (t > 1.0f && t < best) best = t;
+    if (grid.items.empty()) return best;
+
+    // The part of the ray inside the grid's XZ bounds.
+    const float bounds[2][2] = {
+        { grid.minX, grid.minX + grid.cell * grid.nx },
+        { grid.minZ, grid.minZ + grid.cell * grid.nz },
+    };
+    const float o[2] = { origin[0], origin[2] }, d[2] = { dir[0], dir[2] };
+    float enter = 0.0f, leave = maxDistance;
+    for (int axis = 0; axis < 2; ++axis) {
+        if (fabsf(d[axis]) < 1e-9f) {
+            if (o[axis] < bounds[axis][0] || o[axis] > bounds[axis][1]) return best;
+            continue;
+        }
+        float a = (bounds[axis][0] - o[axis]) / d[axis];
+        float b = (bounds[axis][1] - o[axis]) / d[axis];
+        if (a > b) { const float t = a; a = b; b = t; }
+        if (a > enter) enter = a;
+        if (b < leave) leave = b;
+    }
+    if (enter > leave) return best;
+
+    int cell[2], step[2];
+    float next[2], delta[2];
+    const int counts[2] = { grid.nx, grid.nz };
+    for (int axis = 0; axis < 2; ++axis) {
+        const float at = o[axis] + d[axis] * enter - bounds[axis][0];
+        cell[axis] = (int)floorf(at / grid.cell);
+        if (cell[axis] < 0) cell[axis] = 0;
+        if (cell[axis] >= counts[axis]) cell[axis] = counts[axis] - 1;
+        if (fabsf(d[axis]) < 1e-9f) {
+            step[axis] = 0;
+            next[axis] = delta[axis] = 1e30f;
+        } else {
+            step[axis] = d[axis] > 0.0f ? 1 : -1;
+            const float edge = bounds[axis][0] + (cell[axis] + (step[axis] > 0 ? 1 : 0)) * grid.cell;
+            next[axis] = (edge - o[axis]) / d[axis];
+            delta[axis] = grid.cell / fabsf(d[axis]);
+        }
+    }
+
+    ++grid.ray;
+    for (;;) {
+        const int c = cell[1] * grid.nx + cell[0];
+        for (unsigned int k = grid.start[c]; k < grid.start[c + 1]; ++k) {
+            const unsigned int i = grid.items[k];
+            if (grid.stamp[i] == grid.ray) continue;
+            grid.stamp[i] = grid.ray;
+            if (which == 1 && !s_triangles[i].shell) continue;
+            if (which == 2 && s_triangles[i].shell) continue;
+            const float t = RayTriangle(origin, dir, s_triangles[i].v);
+            if (t > 1.0f && t < best) best = t;
+        }
+        // Every hit nearer than this cell's far edge lies in a cell already
+        // walked: a triangle is listed in each cell its bounds touch.
+        const int axis = next[0] < next[1] ? 0 : 1;
+        if (best <= next[axis] || next[axis] > leave) break;
+        cell[axis] += step[axis];
+        if (cell[axis] < 0 || cell[axis] >= counts[axis]) break;
+        next[axis] += delta[axis];
     }
     return best;
 }

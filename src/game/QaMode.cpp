@@ -77,7 +77,8 @@ int s_bestDistance = 0;
 int s_stall = 0;
 int s_view = 0;
 bool s_requested = false;
-bool s_turbo = false;              // set once the first plan room is reached
+bool s_turbo = false;
+int s_sourceView = -1;              // view whose source frame is being taken              // set once the first plan room is reached
 
 // RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
 // source view (view s0: faces coloured by the camera or tile that paints them).
@@ -195,6 +196,19 @@ void StartWalking(void)
     }
     s_phase = kWalking;
     s_bestDistance = DistanceTo(Target());
+}
+
+// After a modern view's photo (and its source frame): turn to the next
+// view, or hand the walk back after the last.
+void NextView(void)
+{
+    if (++s_view < 4) {
+        ModernCamera_SetQaView(true, kViews[s_view]);
+    } else {
+        ModernCamera_SetQaView(false, 0.0f);
+        ++s_step;
+        StartWalking();
+    }
 }
 
 } // namespace
@@ -320,18 +334,21 @@ void QaMode_Update(void)
             StartWalking();
             break;
         }
-        if (s_view == 1 && s_ticks == 1 && SourceShots()) {
-            Room3D_SetSourceView(true);      // renders next frame...
-            break;
-        }
-        if (s_view == 1 && s_ticks == 3 && SourceShots()) {
-            std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-vs0.ppm",
-                          CurrentRoom().stage, CurrentRoom().room, Target().stop);
-            break;
-        }
-        if (s_view == 1 && s_ticks == 5 && SourceShots()) {
-            Room3D_SetSourceView(false);
-            ModernCamera_SetQaView(true, kViews[1]);
+        // With source shots each view is held after its photo for its
+        // source frame (view sN: faces coloured by what paints them) before
+        // the camera turns: on at tick 1, photographed on 3, off on 5.
+        if (s_sourceView >= 0) {
+            if (s_ticks == 1) {
+                Room3D_SetSourceView(true);      // renders next frame...
+            } else if (s_ticks == 3) {
+                std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-vs%d.ppm",
+                              CurrentRoom().stage, CurrentRoom().room, Target().stop, s_sourceView);
+            } else if (s_ticks >= 5) {
+                Room3D_SetSourceView(false);
+                s_sourceView = -1;
+                s_ticks = 0;
+                NextView();
+            }
             break;
         }
         if (s_ticks >= kViewTicks) {
@@ -339,15 +356,8 @@ void QaMode_Update(void)
             std::snprintf(view, sizeof(view), "%d", s_view);
             RequestShot(view);
             s_ticks = 0;
-            if (++s_view < 4) {
-                // With source shots the behind view is held for the source
-                // frame first (ticks 1-5 above) before turning.
-                if (!(s_view == 1 && SourceShots())) ModernCamera_SetQaView(true, kViews[s_view]);
-            } else {
-                ModernCamera_SetQaView(false, 0.0f);
-                ++s_step;
-                StartWalking();
-            }
+            if (SourceShots()) s_sourceView = s_view;
+            else NextView();
         }
         break;
     default:

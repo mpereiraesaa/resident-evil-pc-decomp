@@ -282,6 +282,24 @@ Backup: `backup/modern-gameplay-before-main-rebase-20261015`.
 - The pre-rebase fixed-camera repeat `runtime-aim-classic-safe-setup` froze AI
   only during fixture placement/weapon loading, then resumed live AI. Zombie
   health 54 -> 36, ammo 50 -> 48, followed by a normal zombie attack. No modern
-  aiming shot logs were emitted. Post-rebase repetition remains pending.
-- Post-rebase shotgun aim-release and fixed-camera live-actor scenarios are
-  being run with NVIDIA offload and profiling; no result is assumed yet.
+  aiming shot logs were emitted.
+- Post-rebase `runtime-rebase-classic-live` resumed normal AI before firing:
+  zombie health 54 -> 45, ammunition 50 -> 48, with no modern aiming shot logs.
+- `runtime-rebase-shotgun-turn` hit head joint 2 on frames 5/7 after turning
+  the camera and releasing aim at launch. Health 53 -> 0, ammunition 50 -> 49.
+  AI was frozen, so this verifies damage and captured blast direction, not a
+  completed death animation. Steady profiler samples were approximately 60 fps.
+- `runtime-rebase-wall-cover` stopped both handgun shots at room geometry
+  (distances 499/536). Target health stayed 61; ammunition 50 -> 48. This
+  exercises the integrated accelerated room raycast through the aiming path.
+- `runtime-modern-live-target` missed the approaching zombie: health stayed
+  54, ammunition 50 -> 49, followed by a zombie attack. Scenario transport
+  passed, but moving-target aiming is not verified by this run. A clean aimed
+  screenshot and isolated single-ray test are needed to distinguish fixture
+  alignment/timing from an aiming defect.
+
+- `runtime-rebase-clean-head` moves unrelated actors away before weapon
+  loading and captures the aimed view before firing. The reticle visually
+  overlaps the target head; both handgun traces hit joint 2. Health 61 -> 52,
+  ammunition 50 -> 48. AI was frozen; this is controlled sight alignment and
+  head intersection evidence, not moving-target or death-animation coverage.

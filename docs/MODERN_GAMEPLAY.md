@@ -1,4 +1,4 @@
-# Modern aiming and walkable stairs — implementation in progress
+# Modern aiming and walkable stairs — implementation and verification
 
 Work branch: `feature/modern-gameplay`, rebased onto local main `b3701e4`
 (GPU renderer/raycast-grid commit `ff7b9cc`).
@@ -48,7 +48,9 @@ files; never edit or terminate the parallel room agent's work/processes.
   coverage is complete across the frozen meshes; latest checks and remaining
   camera presentation work are recorded below. Navigation is a separate mod,
   generated with `tools/build_stair_navigation_mod.py` for each room export.
-- No completion claim; both features remain in development.
+- Both feature implementations are verified below. Room artwork and future
+  geometry exports remain the parallel room work; navigation must be regenerated
+  for changed exports. Classic camera is still the default.
 
 ## Runtime evidence so far
 
@@ -217,16 +219,25 @@ It does not interpret event bytecode or per-frame commands. The inventory tool
 accounts for variable player/enemy property widths and full light instructions,
 using the current local decompilation's command implementations.
 
-## Remaining verification and delivery
+## Delivery and integration
 
-- Resolve stair-camera obstruction seen under/alongside gallery slabs, keeping
-  accurate aim and the other agent’s geometry unchanged.
-- Regenerate and verify navigation when the other agent publishes new geometry.
-- Deliver the separate navigation mod and regeneration instructions; classic
-  camera remains the default, with both new features active in modern mode.
-- Original skipped-story NPC loading is not fixed by navigation. Compare any
-  occurrence from a legitimate played save through the original path and
-  consult Ghidra before changing original behavior.
+- Feature branch `feature/modern-gameplay`, isolated Windows executable
+  `build/windows-cross/residentevil.exe` and navigation mod
+  `build/adapted-navigation-linked-v3` are ready for integration.
+- Enable `[Game] ModernCamera=1` and load the navigation mod alongside its
+  matching room mesh mod. Both new gameplay features activate in that mode.
+- Regenerate navigation with `tools/build_stair_navigation_mod.py` when the room
+  agent publishes a new export. Do not install old navigation heights against
+  changed geometry. The loader checks source and destination mesh revisions.
+- Frozen upper-west room artwork includes a dark wall that initially looked
+  like camera obstruction. The final diagnostic section below disproves that
+  collision hypothesis. It is room appearance work, not an unresolved aiming
+  or stair traversal failure.
+- Original skipped-story NPC loading can fail after debug jumps. The same
+  invalid fixture also fails with the original stair path. Hall traversal tests
+  use explicit story gate flags; the original opening was separately verified
+  without any flag edit, debug jump or script teardown. Any occurrence from a
+  legitimate save needs original-path investigation through Ghidra.
 
 ## Latest checkpoint before performance rebase
 
@@ -609,6 +620,64 @@ The hook's `door` slot bounds also use the actual 24-entry table size.
 | Stale source or destination retains original interaction | Source mismatch and V3 destination mismatch/original door check |
 | Ladders/elevators distinct, enemies do not follow rooms | Original non-stair type paths retained; no enemy navigation/room transport changes |
 | Reproducible standalone navigation output | 28-profile `build/adapted-navigation-linked-v3`, manifest, generation/install instructions |
-| Remaining incomplete presentation | Gallery slabs can obstruct the stair camera. The source boom clamps to 800 even when shell collision is closer; investigate without changing geometry |
+| Stair-camera appearance investigation | Completed below: clear camera-to-player rays; dark wall is reproduced by textured CPU/GPU and becomes visible geometry in flat view |
 
-The audit does not yet justify marking the overall feature goal complete.
+The remaining camera hypothesis at this checkpoint was investigated below before
+completing the audit.
+
+
+## Final stair-camera diagnosis and completion audit
+
+The earlier claim that the minimum 800-unit boom caused the observed gallery
+view was a hypothesis, not an established fault. It is **not supported** by the
+fixed-position probes. No camera collision, geometry or renderer production
+change was made in response.
+
+- `runtime-camera-idle-hall`: idle Chris at `(18364,-2991,19161)`, three view
+  pitches 0.12/0.35/-0.2. Camera-to-eye/chest rays are clear through both shell
+  and full mesh queries. The camera retains its full boom, so the minimum boom
+  clamp is not involved. The slab at the top of the frame is the actual gallery
+  above the staircase, not a camera crossing it.
+- `runtime-camera-idle-west`: idle Jill at `(7340,3000,11980)`, the same three
+  pitches; again, all camera-to-player rays are clear. Offline triangle rays
+  locate the forward wall at Z12740, material `plaster.dark`; floor support
+  under the camera is the turn platform at Y3000.
+- `runtime-camera-west-source`: the exact same camera and navigation with
+  textured GPU, diagnostic flat geometry, then textured GPU restored. The dark
+  wall becomes a visible grey surface in flat view. `runtime-camera-west-cpu-art`
+  repeats it with the textured CPU renderer. All captures reviewed: both
+  textured backends produce the same appearance. A wall-only image region has
+  mean RGB `(3.99,2.00,0.45)` with artwork and `(64,64,64)` in flat view on both
+  backends. This distinguishes appearance from a missing/occluded wall or
+  GPU-only failure. The room agent can improve that artwork independently.
+- The final source adds only env-gated `inspect` camera diagnostics and the
+  `room-source` fixture command for the existing flat geometry view. The same
+  diagnostic executable was built and exercised above. No gameplay production
+  code changed after the verified V3 implementation.
+
+`build/modern-gameplay-completion-evidence.json` consolidates 28 successful
+character/route cases. Each was re-assessed for exactly one original crossing,
+expected destination, stable final floor support and completed input transport.
+For every source room, its runtime OBJ SHA256 matches the delivered manifest,
+and its ramp/portal/arrival records exactly match the delivered V3 profile.
+The differing V2/V3 headers add revision validation; they do not change those
+verified movement records. V3 matching and deliberately mismatched linked-room
+checks were separately exercised on the final implementation.
+
+The same evidence file indexes the verified live hits, head/leg reactions,
+cover misses, classic path, menu, projectile families, bonus weapons and original
+story handoff. These checks are described individually above; transport success
+alone is not treated as gameplay proof. `runtime-v3-aim-nearest` independently
+checks near/far actor damage and reacting-actor occlusion.
+
+Final gates: Windows Release cross build passed; CMake and vcxproj both include
+ModernAim/ModernStairs/ModernGameplayTest; WholeProgramOptimization remains false;
+platform boundary and diff checks pass. Final runtime checks use the isolated worktree,
+private output/prefixes and NVIDIA offload, bounded to two owned sessions/four
+host games. The other agent's room exports, working tree and games were preserved.
+
+The two requested features are implemented and self-tested for the shipped USA
+stair connections and firearm families, with opt-in modern mode and reproducible
+navigation generation for evolving room exports. This completes the gameplay
+feature objective. It does not claim finished room artwork, zombie floor/room
+following, or a complete story playthrough of every modified room.

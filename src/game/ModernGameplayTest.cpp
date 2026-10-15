@@ -9,9 +9,11 @@
 #include <cstring>
 #include <cmath>
 extern void ModernCamera_TestAim(float yaw,float pitch);
+extern void Room3D_SetSourceView(bool on);
 extern char g_testShotName[64];
 extern DWORD g_animObjectBuffer[0x680];
 extern bool ModernCamera_GetView(float from[3],float to[3]);
+extern float Room3D_Raycast(const float origin[3],const float dir[3],float limit,int which);
 extern int door_try_enter(unsigned char* entry); // 0x0041b400
 extern void Flg_on(int baseAddr,unsigned int bitIndex); // 0x00473ef0
 namespace { bool s_freezeEnemies=false; bool s_turnOnLaunch=false;
@@ -146,6 +148,8 @@ void ModernGameplayTest_Update(void) {
             LoadEquippedWeaponAnimation((unsigned char)id,14,(unsigned int)g_animationBuffer,(unsigned int)g_animObjectBuffer);
             ENTITY=saved;
         }
+    } else if (!strcmp(op,"room-source") && fields>=5) {
+        Room3D_SetSourceView(a!=0);
     } else if (!strcmp(op,"capture")) {
         snprintf(g_testShotName,sizeof(g_testShotName),"gameplay-%04d.ppm",sequence);
     } else if (strcmp(op,"inspect")) {
@@ -164,6 +168,22 @@ void ModernGameplayTest_Update(void) {
         dbg_printf("[gameplay-test] view=%d pitch=%.3f freeze=%d flags=%02X aimflags=%02X menu=%d lock=%d\n",
                    view?1:0,pitch,s_freezeEnemies?1:0,g_playerEntity.flags,g_playerEntity.weaponAimFlags,
                    g_openMenuFlag?1:0,(g_main_state_flags&MSF_CAMERA_LOCK)?1:0);
+        if (view) {
+            dbg_printf("[gameplay-test] camera from=(%.1f,%.1f,%.1f) to=(%.1f,%.1f,%.1f)\n",
+                from[0],from[1],from[2],to[0],to[1],to[2]);
+            for (int target=0;target<2;++target) {
+                float head[3]={(float)g_playerEntity.position.x,
+                    (float)g_playerEntity.position.y-(target==0?2700.0f:1500.0f),
+                    (float)g_playerEntity.position.z};
+                float dir[3]={from[0]-head[0],from[1]-head[1],from[2]-head[2]};
+                float length=std::sqrt(dir[0]*dir[0]+dir[1]*dir[1]+dir[2]*dir[2]);
+                if (length>1) {
+                    for (int k=0;k<3;++k) dir[k]/=length;
+                    dbg_printf("[gameplay-test] camera-sight target=%d length=%.1f shell=%.1f all=%.1f\n",
+                        target,length,Room3D_Raycast(head,dir,length,1),Room3D_Raycast(head,dir,length,0));
+                }
+            }
+        }
         int effects=0,projectiles=0;
         for (int i=0;i<64;++i) {
             Effect& effect=g_effectPool[i];if (!effect.animId) continue;

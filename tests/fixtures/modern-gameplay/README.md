@@ -67,16 +67,26 @@ scenario commands completed and the mesh loaded. Health/ammo/shot/transition
 logs and captured frames provide the separate gameplay evidence. Frozen targets
 do not verify chase, animation reactions or enemy attack behavior.
 
-Export all 28 original bindings into a **fresh** mod tree:
+Generate all 28 original bindings against the current **frozen** room exports
+into a fresh standalone navigation mod:
 
 ```sh
-python3 tools/export_stair_navigation.py --assets /path/to/assets/USA \
-  --out build/stair-navigation-export
+python3 tools/build_stair_navigation_mod.py --assets /path/to/assets/USA \
+  --meshes /path/to/room-mod --out /path/to/fresh-navigation-mod
 ```
 
-This checks original RDT portal slots and records hashes. It does not validate
-new room mesh revisions or replace the outstanding runtime tests. The exported
-sidecars need matching visual room meshes and modern camera mode.
+Enable that navigation directory alongside its matching room mod in `[Assets]
+Mods`, then set `[Game] ModernCamera=1`. Restart after changing installed room
+exports. The manifest records source/destination mesh identities; an outdated
+profile retains the original stair interaction. Significant layout changes
+can require updated route hints. `export_stair_navigation.py` is the legacy
+binding/hint exporter, not the mesh-adapted delivery path.
+
+`room-source 1` / `room-source 0` switches the existing flat geometry diagnostic
+view on/off. `inspect` also logs actual camera coordinates and shell/all-mesh
+visibility rays toward the player's eye/chest. `stairs-camera-artwork.json`
+compares the same west-stair view with and without projected artwork; use
+stage 2 room 01, Jill, and the connected frozen fixture set.
 
 `--camera fixed` exercises the original aiming path; the default is modern.
 `stage-variant` explicitly sets the original return-mansion flag for debug-jump

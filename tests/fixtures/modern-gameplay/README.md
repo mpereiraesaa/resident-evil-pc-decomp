@@ -1,17 +1,20 @@
 # Modern gameplay development fixtures
 
-These are incomplete navigation/test fixtures, not a complete mod pack.
-The `.stairs` files match frozen main-hall and west-stair OBJ meshes used for
-development. Chris has main-hall and west traversal evidence, plus laboratory
-ascent/descent, and both east directions. Jill and return-stage variants still
-need coverage. They are not validated against future room rebuilds.
+These files are route hints and input scenarios, not an installable room mod.
+Generate mesh-bound profiles for the current room exports with
+`tools/build_stair_navigation_mod.py --assets /path/assets/USA --meshes /path/rooms
+--out /path/fresh-navigation-mod`. This fits floor heights, checks all 28 original
+bindings, validates destination landings and emits V3 source/destination revision
+checks. Significant layout changes can still require updated route hints.
+See `docs/MODERN_GAMEPLAY.md` for runtime evidence and remaining verification.
 Their coordinates are engine world coordinates: negative Y is upstairs in the
 lower room, positive Y downstairs in the upper room. They do not change meshes.
 
-Copy the sidecar beside its matching OBJ before starting a fresh run. For a
+Copy the generated sidecar beside its matching OBJ before starting a fresh run. For a
 connected-room scenario, put both room asset directories under a private
 fixture root and set `RE1_TEST_CONNECTED_FIXTURES` to that root. The harness
-copies those assets into its own output mod tree. Never use a live installation
+copies those assets before launch into its own output mod tree, with distinct
+material texture filenames to preserve each room’s art. Never use a live installation
 as the output directory or share a prefix with another game/agent.
 
 Example from the gameplay worktree (supply your own frozen mesh and asset paths):

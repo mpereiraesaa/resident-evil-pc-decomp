@@ -119,6 +119,36 @@ def stop_owned_test_processes(output, environment):
             continue
 
 
+def install_room_fixture(mesh, mod, mesh_name):
+    """Copy one frozen room without shared texture filenames clobbering others.
+
+    OBJ bytes remain unchanged for navigation revision checks. Only copied
+    material references gain a material-specific texture filename.
+    """
+    mod.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(mesh,mod/(mesh_name+'.obj'))
+    for suffix in ('.proj','.cameras','.stairs'):
+        source=mesh.with_suffix(suffix)
+        if source.exists():shutil.copy2(source,mod/(mesh_name+suffix))
+    for line in mesh.read_text().splitlines():
+        if not line.startswith('mtllib '):continue
+        name=line.split(maxsplit=1)[1]
+        if Path(name).name!=name or "\\" in name:raise ValueError('Unsafe material path')
+        material=mesh.parent/name;lines=[]
+        for entry in material.read_text().splitlines():
+            if entry.startswith('map_Kd '):
+                texture=entry.split(maxsplit=1)[1]
+                if Path(texture).name!=texture or "\\" in texture:raise ValueError('Unsafe texture path')
+                target=material.stem+'-'+texture
+                shutil.copy2(mesh.parent/texture,mod/target)
+                entry='map_Kd '+target
+            lines.append(entry)
+        text='\n'.join(lines)+'\n';destination=mod/name
+        if destination.exists() and destination.read_text()!=text:
+            raise ValueError(f'Conflicting material dependency: {name}')
+        destination.write_text(text)
+
+
 @bounded_game_sessions
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
         extra_mods=(), hold_until=None, extra_env=None, gameplay_driver=None):
@@ -144,33 +174,9 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     output.mkdir(parents=True)
     shutil.copy2(executable, output / "residentevil.exe")
     mod = output / "mods" / f"Stage{stage}"
-    mod.mkdir(parents=True)
-    shutil.copy2(mesh, mod / (mesh_name + ".obj"))
-    projection = mesh.with_suffix(".proj")
-    if projection.exists():
-        shutil.copy2(projection, mod / (mesh_name + ".proj"))
-    sidecar = mesh.with_suffix(".cameras")
-    if sidecar.exists():
-        shutil.copy2(sidecar, mod / (mesh_name + ".cameras"))
-    # Copy only the declared local material/texture dependencies. Never copy
-    # unrelated game data or follow absolute / parent-traversal references.
-    for line in mesh.read_text().splitlines():
-        if not line.startswith("mtllib "):
-            continue
-        name = line.split(maxsplit=1)[1]
-        if Path(name).name != name or "\\" in name:
-            raise ValueError("Unsafe material path")
-        material = mesh.parent / name
-        shutil.copy2(material, mod / name)
-        for entry in material.read_text().splitlines():
-            if not entry.startswith("map_Kd "):
-                continue
-            texture = entry.split(maxsplit=1)[1]
-            if Path(texture).name != texture or "\\" in texture:
-                raise ValueError("Unsafe texture path")
-            shutil.copy2(mesh.parent / texture, mod / texture)
-    if mesh.with_suffix(".stairs").exists():
-        shutil.copy2(mesh.with_suffix(".stairs"), mod / (mesh_name + ".stairs"))
+    install_room_fixture(mesh,mod,mesh_name)
+    if gameplay_driver is not None and hasattr(gameplay_driver,"prepare"):
+        gameplay_driver.prepare(output)
     asset_win = "Z:" + str(assets.resolve()).replace("/", "\\")
     # Further mod roots (an HD background pack, ...) rank after the mesh mod.
     mods = ";".join(["mods"] + ["Z:" + str(Path(m).resolve()).replace("/", "\\") for m in extra_mods])

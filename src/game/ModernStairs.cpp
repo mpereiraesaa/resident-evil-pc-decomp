@@ -10,13 +10,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cstdint>
 #include <vector>
 extern bool ModernCamera_Active(void);
+extern unsigned int Room3D_MeshFingerprint(void);
+extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
 extern int door_try_enter(unsigned char* entry);
 namespace {
 using namespace ModernGeometry;
 struct Ramp { Vec3 a,b; float width; };
 struct Portal { int slot; Vec3 position; float radius; };
+struct Destination { int slot; unsigned int stage,room,variant,fingerprint; };
 struct Arrival { int slot; Vec3 position; int heading; };
 // Port-only runtime state; reset on room/character changes, never serialized.
 std::vector<Ramp> s_ramps;
@@ -46,20 +50,28 @@ void Load() {
     path=plat_normalize_path(path,normalized,sizeof(normalized));
     FILE* f=fopen(path,"r");if (!f) return;
     char line[512];
-    if (!fgets(line,sizeof(line),f) || strncmp(line,"RE1STAIRS 1",11)) {fclose(f);return;}
+    std::vector<Destination> destinations;
+    unsigned int version=0,fingerprint=0;bool hasFingerprint=false,overflow=false;
+    if (!fgets(line,sizeof(line),f) || sscanf(line,"RE1STAIRS %u",&version)!=1 ||
+        (version!=1 && version!=2 && version!=3)) {fclose(f);return;}
     while (fgets(line,sizeof(line),f)) {
-        Ramp r;Portal p;Arrival a;
-        if (sscanf(line,"ramp %f %f %f %f %f %f %f",&r.a.x,&r.a.y,&r.a.z,&r.b.x,&r.b.y,&r.b.z,&r.width)==7) {
+        Ramp r;Portal p;Arrival a;Destination d;
+        if (sscanf(line,"mesh_fnv1a32 %x",&fingerprint)==1) {
+            hasFingerprint=true;
+        } else if (sscanf(line,"destination %d %u %x %u %x",&d.slot,&d.stage,&d.room,&d.variant,&d.fingerprint)==5) {
+            if (destinations.size()<16) destinations.push_back(d);
+        } else if (sscanf(line,"ramp %f %f %f %f %f %f %f",&r.a.x,&r.a.y,&r.a.z,&r.b.x,&r.b.y,&r.b.z,&r.width)==7) {
+            if (s_ramps.size()>=256) overflow=true;
             float length=Length(Vec3{r.b.x-r.a.x,0,r.b.z-r.a.z});
-            if (s_ramps.size()<64 && std::isfinite(length) && length>=100 && length<60000 &&
+            if (s_ramps.size()<256 && std::isfinite(length) && length>=100 && length<60000 &&
                 std::isfinite(r.a.y) && std::isfinite(r.b.y) && r.width>=100 && r.width<12000)
                 s_ramps.push_back(r);
         } else if (sscanf(line,"portal %d %f %f %f %f",&p.slot,&p.position.x,&p.position.y,&p.position.z,&p.radius)==5) {
-            if (s_portals.size()<16 && p.slot>=0 && p.slot<32 && p.radius>=100 && p.radius<2000 &&
+            if (s_portals.size()<16 && p.slot>=0 && p.slot<(int)(sizeof(g_RoomActionTable)/12) && p.radius>=100 && p.radius<2000 &&
                 std::isfinite(p.position.x) && std::isfinite(p.position.y) && std::isfinite(p.position.z))
                 s_portals.push_back(p);
         } else if (sscanf(line,"arrival %d %f %f %f %d",&a.slot,&a.position.x,&a.position.y,&a.position.z,&a.heading)==5) {
-            if (s_arrivals.size()<16 && a.slot>=0 && a.slot<32 && a.heading>=0 && a.heading<4096 &&
+            if (s_arrivals.size()<16 && a.slot>=0 && a.slot<(int)(sizeof(g_RoomActionTable)/12) && a.heading>=0 && a.heading<4096 &&
                 std::isfinite(a.position.x) && a.position.x>=0 && a.position.x<=65535 &&
                 std::isfinite(a.position.y) && a.position.y>=-32768 && a.position.y<=32767 &&
                 std::isfinite(a.position.z) && a.position.z>=0 && a.position.z<=65535)
@@ -67,6 +79,35 @@ void Load() {
         }
     }
     fclose(f);
+    if (overflow) {
+        s_ramps.clear();s_portals.clear();s_arrivals.clear();
+        dbg_printf("[modern-stairs] profile exceeds 256 segments; original stairs retained\n");
+        return;
+    }
+    if (version>=2 && (!hasFingerprint || fingerprint!=Room3D_MeshFingerprint())) {
+        s_ramps.clear();s_portals.clear();s_arrivals.clear();
+        dbg_printf("[modern-stairs] mesh revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
+        return;
+    }
+    if (version==3) {
+        bool valid=destinations.size()==s_portals.size();
+        for (const Portal& portal:s_portals) {
+            unsigned int matches=0;
+            for (const Destination& d:destinations) if (d.slot==portal.slot) {
+                unsigned int hash=0;
+                if (d.variant!=(unsigned int)variant ||
+                    !Room3D_AssetMeshFingerprint(d.stage,d.room,d.variant,&hash) ||
+                    hash!=d.fingerprint) valid=false;
+                ++matches;
+            }
+            if (matches!=1) valid=false;
+        }
+        if (!valid) {
+            s_ramps.clear();s_portals.clear();s_arrivals.clear();
+            dbg_printf("[modern-stairs] destination revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
+            return;
+        }
+    }
     dbg_printf("[modern-stairs] loaded stage=%d room=%02X ramps=%u portals=%u\n",stage+1,g_roomId,(unsigned)s_ramps.size(),(unsigned)s_portals.size());
 }
 // The exit spans its whole authored corridor. A spherical trigger misses
@@ -77,7 +118,7 @@ float PortalDistance(const Portal& p,Vec3 position) {
         Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};float length=Length(along);
         Vec3 axis=along*(1/length),side={-axis.z,0,axis.x};
         Vec3 anchor=p.position-r.a;float t=Dot(anchor,axis);
-        if (t<0 || t>length || std::fabs(Dot(anchor,side))>r.width ||
+        if (t<-1 || t>length+1 || std::fabs(Dot(anchor,side))>r.width+1 ||
             std::fabs(p.position.y-r.a.y-(r.b.y-r.a.y)*(t/length))>650) continue;
         anchored=true;
         Vec3 delta=position-p.position;
@@ -151,10 +192,16 @@ bool ModernStairs_ResolveMove(void) {
 }
 bool ModernStairs_SuppressDoor(unsigned char* entry) {
     if (!Enabled() || s_entering) return false;
+    // The debug room picker uses a separate synthetic entry. Pointer
+    // subtraction is only defined within one array; range-check addresses
+    // before deriving a slot from the real 24-entry action table.
+    std::uintptr_t address=(std::uintptr_t)entry,base=(std::uintptr_t)g_RoomActionTable;
+    if (address<base || address-base>sizeof(g_RoomActionTable)-12 ||
+        (address-base)%12 || address>(std::uintptr_t)g_RoomActionTail) return false;
     Load();
     unsigned char* record=*(unsigned char**)(entry+8);
     if (!record || record[10]<22 || record[10]>25) return false;
-    int slot=(int)(entry-g_RoomActionTable)/12;
+    int slot=(int)((address-base)/12);
     for (const Portal& p:s_portals) if (p.slot==slot) return true;
     return false;
 }

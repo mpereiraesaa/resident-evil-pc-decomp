@@ -15,6 +15,7 @@ from pathlib import Path
 def walk_surfaces(path):
     vertices, grid = [], {}
     cell = 512
+    walk_group = True # bare OBJ files have no group labels
     with path.open() as stream:
         for line in stream:
             fields = line.split()
@@ -22,7 +23,9 @@ def walk_surfaces(path):
                 continue
             if fields[0] == 'v':
                 vertices.append(tuple(float(v) for v in fields[1:4]))
-            elif fields[0] == 'f':
+            elif fields[0] == 'g':
+                walk_group = any(v.startswith(('floor','stair','gallery','landing')) for v in fields[1:])
+            elif fields[0] == 'f' and walk_group:
                 ids = [int(v.split('/')[0]) for v in fields[1:]]
                 points = [vertices[v-1 if v > 0 else v] for v in ids]
                 for i in range(1, len(points)-1):

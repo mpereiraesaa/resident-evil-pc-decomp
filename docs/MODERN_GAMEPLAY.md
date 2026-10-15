@@ -216,21 +216,16 @@ It does not interpret event bytecode or per-frame commands. The inventory tool
 accounts for variable player/enemy property widths and full light instructions,
 using the current local decompilation's command implementations.
 
-## Next audits
+## Remaining verification and delivery
 
-- Verify model-space units/index layout, posed mesh intersection, actual muzzle
-  offset and continuous pose alignment in the running game.
-- Audit flame/grenade/rocket damage paths (some spawn effects rather than call
-  apply_weapon_damage directly), shotgun spread and correct head/leg reactions.
-- Verify captured projectile trajectories for explosive/flame rounds, rocket
-  and flamethrower, including room impact visuals, lifetime and arc/pitch.
-- Diagnose Jill's destination-room load failure, using the original transition
-  from the same setup as a comparison, then rerun both directions successfully.
-- Derive and deliver all remaining walk surfaces/transition profiles against
-  frozen Room3D meshes, including return-mansion stage variants and laboratory
-  stairs. Test both characters, both directions and landing behavior.
-- Verify precise misses/head hits, continuous pitch alignment, moving targets,
-  all firearm families, menus/scripted camera handoff and classic-mode fallback.
+- Repeat the interrupted Jill return-west encounter with normal enemy behavior;
+  inspect captures against the final room exports. The isolated route passes.
+- Regenerate and verify navigation when the other agent publishes new geometry.
+- Deliver the separate navigation mod and regeneration instructions; classic
+  camera remains the default, with both new features active in modern mode.
+- Original skipped-story NPC loading is not fixed by navigation. Compare any
+  occurrence from a legitimate played save through the original path and
+  consult Ghidra before changing original behavior.
 
 ## Latest checkpoint before performance rebase
 
@@ -427,3 +422,123 @@ smaller than one tread in other profiles. These are integration work still to
 resolve; transport/crossing passes do not override this geometry evidence.
 The navigation/room interface must accommodate new room revisions instead of
 silently installing a fixed height profile over a changed stair flight.
+
+## Navigation generated for each geometry revision
+
+The `.stairs` files under tests are route hints. Installable navigation now comes
+from `tools/build_stair_navigation_mod.py`, which fits heights against upward
+structural floor/stair/gallery surfaces from the current OBJ. It smooths tread
+heights, trims unsupported end extensions, relocates flat landings where needed,
+adds connecting walk surfaces, and derives safe destination arrival overrides.
+It preserves original portal slots and checks all 28 USA RDT bindings.
+
+The exporter writes a separate mod tree, never edits room meshes, and publishes
+it only after the full set passes surface checks. Version-2 profiles contain an
+FNV-1a fingerprint of the exact OBJ bytes. The engine computes that fingerprint
+once when loading the room; stale navigation retains original stairs. Version-1
+manual development profiles remain accepted. Adapted profiles support up to 256
+segments; the tested west upper profile uses 76.
+
+```sh
+python3 tools/build_stair_navigation_mod.py \
+  --assets /path/to/assets/USA \
+  --meshes /path/to/current-room-mod \
+  --out /path/to/new-navigation-mod
+```
+
+The room mod must provide all 28 actual runtime mesh names, including both
+characters and return-stage aliases. The tool also accepts the isolated
+`roomNNNC/roomNNNC.obj` fixture layout. Re-run it after room exports change;
+footprint/layout changes that cannot be fitted require updated route hints.
+
+Enable the resulting mod alongside the matching room mod:
+
+```ini
+[Assets]
+Mods=/path/to/new-navigation-mod;/path/to/current-room-mod
+[Game]
+ModernCamera=1
+```
+
+Modern aim and walkable stairs activate with modern camera mode. Holding aim
+lets the right stick or keyboard/D-pad steer continuous yaw/pitch. The existing
+fire, ammo, recoil and original weapon effects remain in use. Ladders/elevators
+retain their original behavior; enemy stair following remains excluded.
+
+`build/adapted-navigation-mod-v1` contains 28 profiles for the older frozen
+meshes. `build/adapted-navigation-new-hall` contains 28 profiles including the
+newer 6800-unit hall. Both were generated without manual height substitutions.
+The west upper landing moved from X14100 to X14900, with matching arrival data;
+its stairwell opening is excluded. All generated corridors passed centre/side
+floor-support sampling with <=200 units of error (smooth ramp vs discrete tread).
+
+- `runtime-adapted-west`: both characters traversed west stairs in both
+  directions, using all 76 upper-room segments and the relocated landing.
+- `runtime-adapted-new-hall`: Chris traversed the newer hall in both directions,
+  using the fitted 6800-unit ascent rather than the old 6000-unit height.
+- `runtime-stair-mismatch`: a deliberately wrong OBJ fingerprint disabled the
+  profile. Normal movement stopped at the original stair blocker, with no
+  automatic crossing. Original stair interaction remained available in code.
+- The remaining adapted routes completed in two private prefixes. Their
+  checker now verifies final floor support against the actual destination OBJ,
+  instead of assuming every new room's ground is Y=0. Results also record the
+  copied navigation hashes independently of executable and mesh hashes. Across
+  the reused six cases and remaining 22, 27/28 routes passed. Jill return-west-down
+  was interrupted by an active zombie during a timed turn: requested heading
+  3072 drifted to 3200 and no crossing occurred. This remains failed evidence,
+  not a successful traversal. A separate enemy-frozen navigation check isolates
+  corridor behavior; it does not validate that enemy encounter.
+
+
+### Linked geometry revisions and texture isolation
+
+Installable exports now use `RE1STAIRS 3`: source OBJ FNV-1a plus one
+`destination slot stage roomHex variant fingerprintHex` binding per portal.
+Both rooms are checked on source-room entry. A changed or missing destination
+rejects the complete source profile before ascent; original stairs remain.
+V1 development hints and V2 single-room adaptation previews remain supported.
+The revision check is file identity, not a promise that future topology can be
+adapted without updating route hints. Restart after changing installed room mods.
+
+Connected-room runtime fixtures now install before game launch. Copied MTL
+texture names gain a material-specific prefix, avoiding different room-local
+`wood.png`, `panel.png`, etc. overwriting one another. OBJ bytes and geometry
+stay unchanged. Earlier multiroom captures with the old copier are useful for
+positions/transitions but are not reliable evidence of the room's texture art.
+
+
+Final-source V3 checks (`95bbf09a…` executable):
+
+- `runtime-v3-destination-mismatch`: source hall OBJ matched, destination binding
+  deliberately did not. Runtime refused automatic navigation, normal walking
+  stopped at `(17046,0,15886)`, and original `door 4` reached stage 2 room 03.
+  This also exercises the synthetic debug room entry with the final bounds fix.
+- `runtime-v3-jill-return-west`: one automatic crossing from stage 7 room 01 to
+  stage 6 room 01; final placement `(4300,0,3100)` had mesh floor support.
+  Enemies were explicitly frozen to isolate navigation after the live encounter
+  interrupted the earlier test. Visual review: the intermediate over-shoulder
+  view is largely black/occluded; destination room art is visible. This is not
+  evidence that all camera clearance/room rendering issues are solved.
+- All 28 generated V3 profiles contain their original portal bindings and linked
+  destination dependencies. Maximum sampled floor error is 171.5 world units.
+- All 290 copied material texture references matched their own frozen source
+  image bytes after material-specific naming; no room geometry was rewritten.
+- Windows cross build, Python compilation, platform boundary and diff checks pass.
+
+- `runtime-v3-stop-rail`: the old six-second rail fixture completed ascent
+  before turning. It verifies a matching V3 hall crossing and a stable upper
+  landing, not stopping midway on a flight. The shorter mid-flight fixture
+  therefore remains the appropriate rail check.
+
+- `runtime-v3-midflight-rail`: stable stop at `(17046,-4382,20580)` across
+  two inspections; normal turning/walking then clipped at the corridor edge
+  `(18364,-2991,19161)`, stable across another two inspections. Both positions
+  had floor support within 200 units; no unintended crossing or drop to Y=0.
+  Captures reviewed: actor remains on the stair flight, then beside the rail.
+  The gallery slab still partly obstructs the side-facing camera view. The
+  reproducible scenario is `stairs-midflight-rail.json` (explicit enemy freeze).
+
+These checks use frozen room snapshots. No geometry, live room exports,
+other-agent worktree, Wine prefix, or running game was modified. The separate
+navigation output is `build/adapted-navigation-linked-v3`; regenerate for newer
+room exports instead of copying old heights into them.

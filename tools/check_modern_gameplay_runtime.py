@@ -8,14 +8,24 @@ Each step has `after` seconds since the previous step, optional `command`
 Movement steps may specify `stop_on_room`: [stage, hex-room] to release input
 when walkable navigation first loads that destination, before walking into a wall.
 """
-import argparse,json,os,time,shutil
+import argparse,json,os,time,shutil,hashlib
 from pathlib import Path
-from check_room3d_runtime import run
+from check_room3d_runtime import run, install_room_fixture
 
 class Driver:
     def __init__(self,steps,stage,room):
         self.steps=steps;self.stage=stage;self.room=room;self.index=0;self.start=None;self.pending=None
         self.stop_on_room=None
+    def prepare(self,out):
+        # Install the complete frozen connected set before the source room
+        # validates destination revisions. Production mods are also complete
+        # before launch. Never reference the other agent's live build output.
+        if not os.environ.get('RE1_TEST_CONNECTED_FIXTURES'):return
+        fixture_root=Path(os.environ['RE1_TEST_CONNECTED_FIXTURES'])
+        for directory in sorted(fixture_root.glob('room*')):
+            mesh=directory/(directory.name+'.obj')
+            if mesh.is_file():
+                install_room_fixture(mesh,out/'mods'/('Stage'+directory.name[4]),directory.name)
     def __call__(self,out,log,send_keys):
         now=time.monotonic()
         if self.stop_on_room is not None:
@@ -24,14 +34,6 @@ class Driver:
                 send_keys([]);self.stop_on_room=None
         if self.start is None:
             self.start=now
-            # Install frozen connected-room fixtures in this run's own mod tree.
-            fixture_root=Path(os.environ.get('RE1_TEST_CONNECTED_FIXTURES',''))
-            if os.environ.get('RE1_TEST_CONNECTED_FIXTURES'):
-                for directory in fixture_root.glob('room*'):
-                    if directory.is_dir():
-                        dest=out/'mods'/('Stage'+directory.name[4]);dest.mkdir(parents=True,exist_ok=True)
-                        for source in directory.iterdir():
-                            if source.is_file():shutil.copy2(source,dest/source.name)
         if self.pending is not None:
             if f'[gameplay-test] rejected seq={self.pending} ' in log:
                 raise RuntimeError(f'Game rejected fixture command {self.pending}')
@@ -68,6 +70,8 @@ if __name__=='__main__':
     result=run(a.exe,a.assets,a.mesh,a.out,timeout=220,target_room=a.room,stage=a.stage,character=a.character,gameplay_driver=driver)
     result['camera_mode']=a.camera
     result['character']=a.character
+    result['navigation_profiles']={p.relative_to(a.out/'mods').as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
+                                   for p in (a.out/'mods').rglob('*.stairs')}
     result['scenario_steps_completed']=driver.index;result['scenario_steps']=len(driver.steps)
     result['scope']='Scenario transport and mesh load only; gameplay requires inspecting shot, health, ammo, transition and screenshot evidence.'
     (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n')

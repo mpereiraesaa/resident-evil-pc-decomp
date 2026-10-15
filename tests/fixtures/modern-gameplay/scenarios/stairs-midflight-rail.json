@@ -1,0 +1,77 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "freeze 1"
+  },
+  {
+    "command": "scenario-bit 1 0 1"
+  },
+  {
+    "command": "scenario-bit 1 2 1"
+  },
+  {
+    "command": "scenario-bit 1 3 1"
+  },
+  {
+    "command": "scenario-bit 1 5 1"
+  },
+  {
+    "command": "scenario-bit 1 10 1"
+  },
+  {
+    "command": "player 17046 0 15500 3072"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        2000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "keys": [],
+    "after": 3
+  },
+  {
+    "command": "inspect"
+  },
+  {
+    "command": "inspect",
+    "after": 2
+  },
+  {
+    "command": "capture"
+  },
+  {
+    "command": "turn 0"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        3000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "keys": [],
+    "after": 4
+  },
+  {
+    "command": "inspect"
+  },
+  {
+    "command": "inspect",
+    "after": 2
+  },
+  {
+    "command": "capture"
+  }
+]

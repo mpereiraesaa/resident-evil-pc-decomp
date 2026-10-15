@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from check_stair_mesh_surfaces import walk_surfaces, floor_heights
 
 # Source stage/room, destination stage/room, normal-input scenario.
 ROUTES = {
@@ -33,7 +34,7 @@ ROUTES = {
 }
 
 
-def assess(output, source, destination):
+def assess(output, source, destination, character=None):
     """Gameplay assertions independent of the transport harness's passed flag."""
     logpath = output / 're1_debug.log'
     log = logpath.read_text(errors='replace') if logpath.exists() else ''
@@ -51,15 +52,24 @@ def assess(output, source, destination):
         errors.append('Expected exactly one automatic crossing from source room')
     if not inspections or inspections[-1][:2] != destination:
         errors.append('Final inspection did not reach expected destination')
-    elif abs(inspections[-1][2][1]) > 100:
-        errors.append('Final inspection is not on the destination ground landing')
+    else:
+        character=character or result.get('character','chris')
+        stem=f'room{destination[0]:x}{destination[1]:02x}{int(character=="jill")}'
+        mesh=output/'mods'/f'Stage{destination[0]}'/(stem+'.obj')
+        if not mesh.is_file():errors.append('Destination mesh is missing from runtime evidence')
+        else:
+            x,y,z=inspections[-1][2]
+            floors=floor_heights(walk_surfaces(mesh),x,z)
+            if not any(abs(h-y)<=200 for h in floors):
+                errors.append('Final inspection lacks nearby walkable floor support')
     frames = sorted(p.name for p in output.glob('gameplay-*.ppm'))
     if not frames:
         errors.append('No gameplay screenshots captured')
     return dict(logged_navigation_passed=not errors, errors=errors,
                 crossings=crossings, inspections=inspections, frames=frames,
                 executable_sha256=result.get('executable_sha256'),
-                mesh_sha256=result.get('mesh_sha256'), visual_review='pending')
+                mesh_sha256=result.get('mesh_sha256'),
+                navigation_profiles=result.get('navigation_profiles',{}),visual_review='pending')
 
 
 def main():
@@ -131,7 +141,7 @@ def main():
                    '--character', character]
         with (output / f'{character}-{name}.log').open('w') as stream:
             process = subprocess.run(command, cwd=root, env=env, stdout=stream, stderr=subprocess.STDOUT)
-        evidence = assess(run_dir, (stage, room), (ds, dr))
+        evidence = assess(run_dir, (stage, room), (ds, dr), character)
         evidence.update(character=character, route=name, process_exit=process.returncode)
         if process.returncode:
             evidence['logged_navigation_passed'] = False

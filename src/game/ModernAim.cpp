@@ -2,6 +2,7 @@
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "ModernAim.h"
+#include "ModernGameplayTest.h"
 #include "entities/EntityCommon.h"
 #include "ModernGameplayMath.h"
 #include "TmdRenderer.h"
@@ -12,6 +13,7 @@
 extern bool ModernCamera_Active(void);
 extern bool ModernCamera_GetView(float from[3], float to[3]);
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
+extern unsigned char apply_weapon_damage(unsigned int weaponId); // 0x0043c020
 namespace {
 using namespace ModernGeometry;
 const float kPi=3.14159265358979f;
@@ -79,6 +81,10 @@ float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part
     return limit;
 }
 struct Hit { Entity* enemy; float distance; int part; };
+struct Flight { bool active; int stage,room; MATRIX launch; Vec3 previous; };
+Flight s_flights[64]={};
+bool s_damageOverride=false;
+Hit s_damageHit={NULL,0,-1};
 Hit Trace(Vec3 origin, Vec3 dir, float limit) {
     Hit result={NULL,WorldHit(origin,dir,limit),-1};
     for (int i=0;i<30;++i) {
@@ -138,9 +144,10 @@ void ModernAim_ApplyPose(void) {
         }
     }
 }
-Entity* ModernAim_SelectTarget(unsigned int weaponId) {
+namespace {
+bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NULL) {
     float from[3],to[3];
-    if (!ModernCamera_GetView(from,to)) return NULL;
+    if (!ModernCamera_GetView(from,to)) return false;
     const float range=weaponId==6 ? 6000.0f : 60000.0f;
     Vec3 camera={from[0],from[1],from[2]};
     Vec3 sight=Unit(Vec3{to[0]-from[0],to[1]-from[1],to[2]-from[2]});
@@ -169,17 +176,104 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
     Hit target=Trace(sightOrigin,sight,range);
     Vec3 point=sightOrigin+sight*target.distance;
     Vec3 delta=point-muzzle;
-    float distance=Length(delta);
-    Hit hit=Trace(muzzle,Unit(delta),distance+20.0f);
+    *origin=muzzle;*direction=Unit(delta);
+    if (limit) *limit=Length(delta)+20.0f;
+    return true;
+}
+void HitFlags(const Hit& hit) {
     bool zombie=hit.enemy && (hit.enemy->id==ENEMY_ZOMBIE || hit.enemy->id==ENEMY_ZOMBIE_NAKED || hit.enemy->id==ENEMY_ZOMBIE_VARIANT);
-    // Original reactions read the up bit for headshots; derive it from the
-    // intersected animated head rather than the camera's pitch alone.
     g_playerEntity.flags=(g_playerEntity.flags&0x1f)|((zombie && hit.part==2)?0x20:0x40);
     g_playerDisplacement=(int)hit.distance;
-    dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f sightEnemy=%d\n",
-        weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance,
-        target.enemy?(int)(target.enemy-g_EnemiesList):-1);
+}
+}
+bool ModernAim_HasDamageOverride(void) {return s_damageOverride;}
+Entity* ModernAim_SelectTarget(unsigned int weaponId) {
+    if (s_damageOverride) {HitFlags(s_damageHit);return s_damageHit.enemy;}
+    Vec3 muzzle,direction;
+    float range;
+    if (!FireRay(weaponId,&muzzle,&direction,&range)) return NULL;
+    Hit hit=Trace(muzzle,direction,range);
+    HitFlags(hit);
+    dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f\n",
+        weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance);
     return hit.enemy;
+}
+void ModernAim_RegisterEffect(int slot,const unsigned char* phases,unsigned int count) {
+    if (slot<0 || slot>=64) return;
+    Flight& flight=s_flights[slot];flight.active=false;
+    Effect& effect=g_effectPool[slot];
+    // Trails/impact children must not borrow a launch matrix from a pool
+    // slot that can be recycled for the next shot before they expire.
+    for (int i=0;i<64;++i) {
+        if (effect.spriteInfo==(int)&s_flights[i].launch) {
+            flight.launch=s_flights[i].launch;effect.spriteInfo=(int)&flight.launch;
+            return;
+        }
+    }
+    if (!ModernAim_Active() || !phases || count>256) return;
+    if (!g_playerEntity.jointsStructs ||
+        (effect.spriteInfo!=(int)&g_playerEntity.jointsStructs[14].world &&
+         effect.spriteInfo!=(int)&g_playerEntity.scaMatrixData.localMatrix)) return;
+    bool projectile=false;SVECTOR velocity={0,0,0,0};
+    for (unsigned int i=0;i<count;++i) {
+        const unsigned char* p=phases+i*24;
+        bool damagePhase=p[0]==37 || p[1]==37 || p[0]==43 || p[1]==43 || p[0]==45 || p[1]==45;
+        if (damagePhase) projectile=true;
+        if (damagePhase && !velocity.x && !velocity.y && !velocity.z) {
+            velocity.x=*(const short*)(p+16);velocity.y=*(const short*)(p+18);velocity.z=*(const short*)(p+20);
+        }
+    }
+    if (!projectile) return;
+    Vec3 muzzle,direction;
+    if (!FireRay(g_playerEntity.equippedWeaponId,&muzzle,&direction)) return;
+    flight.launch=*(MATRIX*)(uintptr_t)effect.spriteInfo;
+    // The original phase velocities remain intact. Rotate their launch
+    // frame toward the camera-selected point and retain that frame in flight.
+    MATRIX yaw=g_identityMatrixData;RotMatrixY(effect.yaw,&yaw);
+    SVECTOR local;ApplyMatrixSV(&yaw,&velocity,&local);
+    VECTOR world;ApplyMatrix(&flight.launch,&local,&world);
+    Vec3 forward=Unit({(float)world.x,(float)world.y,(float)world.z});
+    float cosine=Dot(forward,direction);
+    Vec3 axis=Cross(forward,direction);float sine=Length(axis);
+    if (sine>0.00001f) {
+        axis=axis*(1/sine);
+        for (int col=0;col<3;++col) {
+            Vec3 v={(float)flight.launch.m[0][col],-(float)flight.launch.m[1][col],(float)flight.launch.m[2][col]};
+            v=v*cosine+Cross(axis,v)*sine+axis*(Dot(axis,v)*(1-cosine));
+            flight.launch.m[0][col]=(short)v.x;flight.launch.m[1][col]=(short)-v.y;flight.launch.m[2][col]=(short)v.z;
+        }
+    }
+    SVECTOR offset={effect.localOffsetX,effect.localOffsetY,effect.localOffsetZ,0};
+    VECTOR rotated;ApplyMatrix(&flight.launch,&offset,&rotated);
+    flight.launch.t[0]=(int)muzzle.x-rotated.x;flight.launch.t[1]=(int)muzzle.y-rotated.y;flight.launch.t[2]=(int)muzzle.z-rotated.z;
+    effect.spriteInfo=(int)&flight.launch;
+    effect.posX=(short)muzzle.x;effect.posY=(short)muzzle.y;effect.posZ=(short)muzzle.z;
+    flight.previous=muzzle;flight.stage=g_stageId;flight.room=g_roomId;flight.active=true;
+    dbg_printf("[modern-aim] launch slot=%d weapon=%u origin=(%.0f,%.0f,%.0f) direction=(%.3f,%.3f,%.3f)\n",slot,g_playerEntity.equippedWeaponId,muzzle.x,muzzle.y,muzzle.z,direction.x,direction.y,direction.z);
+    ModernGameplayTest_OnProjectileLaunch();
+}
+int ModernAim_StepEffect(int slot,unsigned int weaponId) {
+    if (slot<0 || slot>=64) return -1;
+    Flight& flight=s_flights[slot];
+    if (!flight.active || flight.stage!=g_stageId || flight.room!=g_roomId) return -1;
+    Effect& effect=g_effectPool[slot];
+    Vec3 position={(float)effect.posX,(float)effect.posY,(float)effect.posZ};
+    Vec3 delta=position-flight.previous;float distance=Length(delta);
+    if (distance<0.01f) return 0;
+    Vec3 direction=delta*(1/distance);
+    Hit hit=Trace(flight.previous,direction,distance+0.01f);
+    if (hit.distance>=distance+0.01f) {flight.previous=position;return 0;}
+    position=flight.previous+direction*hit.distance;
+    effect.posX=(short)position.x;effect.posY=(short)position.y;effect.posZ=(short)position.z;
+    flight.active=false;
+    if (hit.enemy) {
+        unsigned char flags=g_playerEntity.flags;
+        s_damageOverride=true;s_damageHit=hit;
+        apply_weapon_damage(weaponId);
+        s_damageOverride=false;g_playerEntity.flags=flags;
+    }
+    dbg_printf("[modern-aim] projectile impact slot=%d weapon=%u enemy=%d joint=%d position=(%.0f,%.0f,%.0f)\n",slot,weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,position.x,position.y,position.z);
+    return hit.enemy?2:1;
 }
 void ModernAim_DrawReticle(void) {
     if (!ModernAim_Active()) return;

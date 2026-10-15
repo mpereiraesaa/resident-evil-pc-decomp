@@ -2,3 +2,4 @@
 #pragma once
 void ModernGameplayTest_Update(void);
 bool ModernGameplayTest_FreezeEnemies(void);
+void ModernGameplayTest_OnProjectileLaunch(void);

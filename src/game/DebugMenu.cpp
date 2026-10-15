@@ -1483,6 +1483,7 @@ int debug_menu_overlay(void)
             if (s_dbgItemImplemented[s_dbgCursor]) {
                 if (s_dbgCursor == 0) {
                     s_dbgContext = 1;       // room change
+                    dbg_printf("[debugmenu-test] room picker stage=%d room=%02X\n",s_dbgStage+1,s_dbgRoom);
                 } else if (s_dbgCursor == 5) {
                     s_dbgContext = 2;       // inventory editor
                     s_dbgInvSlot = 0;

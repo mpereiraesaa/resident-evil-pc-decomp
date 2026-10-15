@@ -1475,6 +1475,8 @@ unsigned char Effect_CreateBillboard(
             eff->spriteInfo = (int)&g_identityMatrixData;
         }
 
+        ModernAim_RegisterEffect(slotIdx,(const unsigned char*)(pFrame+1),*pFrame);
+
         // If no more frames remain, return this slot
         if (frameCount == 0) return slotIdx;
     }
@@ -4752,7 +4754,7 @@ static void player_behavior_14_autoaim_fire(void)
 
     // ---- damage + fire sounds
     if (g_weaponFireData[weaponIdx].fireFrame == g_playerEntity.animation_frame_id) {
-        if (weaponIdx < 6) {
+        if (weaponIdx < 6 && (!ModernAim_Active() || weaponIdx < 4)) {
             apply_weapon_damage(g_weaponFireData[weaponIdx].weaponId);
         }
         Play3DSnd(1, g_weaponFireData[weaponIdx].sfx1, 0,

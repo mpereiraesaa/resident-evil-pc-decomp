@@ -197,32 +197,40 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         ]
                     )
                     phase = "await_debug_menu"
-                # Count debug-menu openings and placements, so a repeated
-                # room change waits for its own.
+                # Match the picker and placement to the latest menu opening,
+                # including QA re-entry after a room script moves the player.
                 openings = re.findall(r"\[debugmenu-test\] opened room=([0-9A-F]+)", log)
                 opened = openings[-1] if len(openings) > menus_seen else None
+                recent_menu = log[log.rfind("[debugmenu-test] opened room="):]
+                picker = re.search(r"\[debugmenu-test\] room picker stage=(\d+) room=([0-9A-F]+)", recent_menu)
                 if phase == "await_debug_menu" and opened:
                     menus_seen = len(openings)
                     placements_seen = log.count("[debugmenu] room change: placed at")
-                    current = int(opened, 16)
+                    send_keys([] if picker else [(13,500,250)])
+                    phase = "await_picker"
+                if phase == "await_picker" and picker:
+                    current = int(picker.group(2), 16)
                     # RIGHT moves to the next stage; the room cursor keeps its
                     # index, clamped and stepped up past unavailable rooms.
-                    stage_presses = stage - 1
+                    stage_delta = stage - int(picker.group(1))
+                    stage_presses = abs(stage_delta)
                     cursor = current
                     if stage_presses:
                         cursor = min(cursor, valid_rooms[-1])
                         cursor = next(r for r in valid_rooms if r >= cursor)
                     steps = valid_rooms.index(target_room) - valid_rooms.index(cursor)
                     key = 38 if steps >= 0 else 40
-                    t = 100
-                    sequence = [(13, t, 150)]
-                    t += 600
+                    # Leave enough time for Wine frame stalls when entering
+                    # the submenu. Short 90ms arrows could disappear between
+                    # samples and silently leave the run in the wrong room.
+                    t = 500
+                    sequence = []
                     for _ in range(stage_presses):
-                        sequence.append((39, t, 90))
-                        t += 250
+                        sequence.append((39 if stage_delta>0 else 37, t, 220))
+                        t += 600
                     for _ in range(abs(steps)):
-                        sequence.append((key, t, 90))
-                        t += 250
+                        sequence.append((key, t, 220))
+                        t += 600
                     sequence.append((13, t + 300, 150))
                     send_keys(sequence)
                     phase = "await_mesh"

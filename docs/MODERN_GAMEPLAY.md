@@ -30,6 +30,12 @@ files; never edit or terminate the parallel room agent's work/processes.
 - Modern-camera widescreen presentation keeps the optical centre centred;
   the original automatic vertical pan otherwise displaced the crosshair.
 - Reacting enemies still block rays, retaining their original damage gate.
+- Projectile effect slots capture an independent launch matrix, rotated toward
+  the camera-selected point. Subsequent collision sweeps the travelled world
+  segment against room triangles and current enemy poses, then enters the
+  original damage callback with that intersection explicitly selected. Releasing
+  aim or moving the camera does not retarget the projectile. Original phase
+  velocity/animation data and impact effects remain in use.
 - ModernStairs loads separate `.stairs` navigation sidecars, replaces collision
   inside their finite corridors, blocks exits from elevated corridor edges,
   and invokes original room transitions at portals approached by movement.
@@ -73,6 +79,31 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   head joint 2. Health 57 -> 48, ammo 50 -> 48, original hit state 17 (head)
   versus 19 in the body test. This uses a frozen existing actor, not a moving
   zombie or a verified shotgun head-explosion reaction.
+- `runtime-aim-projectile-acid`: Jill's acid-round effects logged two launches
+  and swept impacts against enemy 2, shoulder joint 6. Health 95 -> 0 and ammo
+  50 -> 48. The second impact retained collision while the hit-state gate
+  prevented duplicate damage to the frozen reacting actor.
+- `runtime-aim-projectile-turn`: test fixture changed the camera and forced aim
+  release immediately after launch, before the effect travelled. The acid round
+  still hit enemy 2, joint 6, at `(3433,-2590,16615)`; health 95 -> 0, ammo
+  50 -> 49, actor returned to idle. This verifies launch independence for that
+  projectile path; rocket, flame and other round families remain unverified.
+- `runtime-stairs-jill-down` failed during debug-menu setup and completed no
+  scenario steps. Longer menu key holds improved setup, but an intermittent
+  second issue remained: boot's confirm key could already enter the room picker,
+  making the harness's extra Enter confirm the starting room. The current
+  harness waits for an explicit picker acknowledgement before navigation.
+- `runtime-stairs-jill-down-v2` loaded Jill's upper-hall room, logged intermediate
+  descent heights 2652/4021, approached the landing and invoked the original
+  loader for `1:06`. That load then failed with an empty asset filename and
+  crashed in `TmdProcessingCallback`. Jill descent is **not passed**. Compare
+  the same fixture through the original stair transition before attributing the
+  load failure to the new navigation/animation bypass.
+- `runtime-stairs-jill-classic-v2`: the original stair handler with walkable
+  stairs disabled reached the same destination and reproduced the empty asset
+  filename failure/crash. This rules out the stair-movie bypass as a necessary
+  cause in this setup. The setup's NPC/scenario state and held-model loading
+  remain under investigation; diagnostic NPC load logging is test-gated.
 - All these fixtures drive firing/walking through the normal input hook.
   `control` explicitly stops introductory scripts, and aiming isolation uses
   `freeze 1` to suspend enemy updates. These tests do not establish moving-target
@@ -94,8 +125,10 @@ using the current local decompilation's command implementations.
   offset and continuous pose alignment in the running game.
 - Audit flame/grenade/rocket damage paths (some spawn effects rather than call
   apply_weapon_damage directly), shotgun spread and correct head/leg reactions.
-- Projectile trajectories must be captured at launch; reusing the camera ray
-  when their effect later calls damage would retarget an in-flight projectile.
+- Verify captured projectile trajectories for explosive/flame rounds, rocket
+  and flamethrower, including room impact visuals, lifetime and arc/pitch.
+- Diagnose Jill's destination-room load failure, using the original transition
+  from the same setup as a comparison, then rerun both directions successfully.
 - Derive and deliver all remaining walk surfaces/transition profiles against
   frozen Room3D meshes, including return-mansion stage variants and laboratory
   stairs. Test both characters, both directions and landing behavior.

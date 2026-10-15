@@ -41,6 +41,11 @@ Explicit test commands are gated by `RE1_GAMEPLAY_TEST_FILE`:
 - `enemy index x y z`: reposition an existing loaded actor.
 - `equip id`: load an original weapon animation and give 50 rounds.
 - `aim yaw pitch`: set camera angles in radians.
+- `launch-turn yaw pitch`: on the next projectile launch, change camera angles
+  and force aim release for the remainder of the run. This fixture checks that
+  an already launched effect does not read a new camera direction for damage.
+- `door slot`: invoke the existing original door handler for a comparison run;
+  use `RE1_WALKABLE_STAIRS=0` when comparing original stair transitions.
 - `target index distance height`: put an existing actor on the current camera
   ray, at the requested ray distance and hit height above its origin. This is
   artificial placement and can raise the actor above the floor.

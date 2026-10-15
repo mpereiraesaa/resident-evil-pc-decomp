@@ -12,19 +12,28 @@ extern void ModernCamera_TestAim(float yaw,float pitch);
 extern char g_testShotName[64];
 extern DWORD g_animObjectBuffer[0x680];
 extern bool ModernCamera_GetView(float from[3],float to[3]);
-namespace { bool s_freezeEnemies=false; }
+extern int door_try_enter(unsigned char* entry); // 0x0041b400
+namespace { bool s_freezeEnemies=false; bool s_turnOnLaunch=false;
+bool s_releaseAim=false;float s_launchYaw=0,s_launchPitch=0; }
+void ModernGameplayTest_OnProjectileLaunch(void) {
+    if (!std::getenv("RE1_GAMEPLAY_TEST_FILE") || !s_turnOnLaunch) return;
+    s_turnOnLaunch=false;s_releaseAim=true;
+    ModernCamera_TestAim(s_launchYaw,s_launchPitch);
+    dbg_printf("[gameplay-test] camera turned and aim released after projectile launch\n");
+}
 bool ModernGameplayTest_FreezeEnemies(void) {
     return std::getenv("RE1_GAMEPLAY_TEST_FILE") && s_freezeEnemies;
 }
 void ModernGameplayTest_Update(void) {
     static const char* path=std::getenv("RE1_GAMEPLAY_TEST_FILE");
     static int last=0;
+    if (path && s_releaseAim) {g_PlayerDpadHeld&=~0x100;g_PlayerDpadPressed&=~0x100;}
     if (!path || g_debugMenuOpen || g_roomTransitionBusy) return;
     FILE* f=fopen(path,"r");if (!f) return;
     int sequence,stage,room;char op[32];float a=0,b=0,c=0,d=0;
     int fields=fscanf(f,"%d %d %x %31s %f %f %f %f",&sequence,&stage,&room,op,&a,&b,&c,&d);fclose(f);
     if (fields<4 || sequence<=last || (stage!=-1 && (stage!=g_stageId+1 || room!=g_roomId))) return;
-    if (g_playerEntity.animationId==8 && strcmp(op,"control")) return;
+    if (g_playerEntity.animationId==8 && strcmp(op,"control") && strcmp(op,"inspect") && strcmp(op,"capture")) return;
     last=sequence;
     if (!strcmp(op,"control")) {
         // Explicit fixture teardown: remove the opening cinematic before
@@ -35,6 +44,14 @@ void ModernGameplayTest_Update(void) {
         g_playerEntity.animationId=1;g_playerEntity.animFrameId=0;
         g_playerEntity.action_behavior=0;g_playerEntity.action_state=0;
         g_playerEntity.lookAtFlags=0;
+    } else if (!strcmp(op,"door") && fields>=5) {
+        int slot=(int)a;
+        if (slot>=0 && slot<32) {
+            unsigned char* entry=g_RoomActionTable+slot*12;
+            if (entry<=(unsigned char*)g_RoomActionTail && entry[0]==1) door_try_enter(entry);
+        }
+    } else if (!strcmp(op,"launch-turn") && fields>=6) {
+        s_turnOnLaunch=true;s_releaseAim=false;s_launchYaw=a;s_launchPitch=b;
     } else if (!strcmp(op,"freeze") && fields>=5) {
         s_freezeEnemies=a!=0;
     } else if (!strcmp(op,"target") && fields>=7) {

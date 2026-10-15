@@ -120,6 +120,14 @@ enum { kDetailGeneric, kDetailWood, kDetailFabric, kDetailMetal, kDetailClasses 
 MarniHandle s_detailTextures[kDetailClasses];
 const float kDetailRepeat = 1200.0f;
 float s_featherCenterX = 0.0f, s_featherScaleX = 1.0f;   // frame-edge blend (Room3D_Render)
+// QA source view: every face in a flat colour naming what paints it -
+// projected faces by camera (kSourceColours), tiles light grey, procedural
+// materials dark grey.
+bool s_sourceView = false;
+const float kSourceColours[8][3] = {
+    { 1.0f, 0.2f, 0.2f }, { 0.2f, 1.0f, 0.2f }, { 0.2f, 0.4f, 1.0f }, { 1.0f, 1.0f, 0.2f },
+    { 1.0f, 0.2f, 1.0f }, { 0.2f, 1.0f, 1.0f }, { 1.0f, 0.6f, 0.1f }, { 0.6f, 0.3f, 1.0f },
+};
 
 void MaterialColor(const char* name, float* r, float* g, float* b)
 {
@@ -1686,6 +1694,21 @@ void Room3D_Render(void)
         }
         const Triangle& tri = s_triangles[i];
         const int projection = tri.projection;
+        if (s_sourceView) {
+            Vertex flat[3];
+            float c[3] = { 0.25f, 0.25f, 0.25f };
+            if (projection >= 0) {
+                for (int k = 0; k < 3; ++k) c[k] = kSourceColours[projection % 8][k] * (projection >= 8 ? 0.6f : 1.0f);
+            } else if (tri.patch >= 0) {
+                c[0] = c[1] = c[2] = 0.65f;
+            }
+            for (int v = 0; v < 3; ++v) {
+                flat[v] = tri.v[v];
+                flat[v].r = c[0]; flat[v].g = c[1]; flat[v].b = c[2];
+            }
+            emit(flat, MARNI_NULL_HANDLE, MARNI_SAMPLER_POINT, MARNI_BLEND_DISABLE);
+            continue;
+        }
         if (modern && detailOn && tri.detail >= 0) detailed.push_back(i);
         // A fixed camera's own background covers its original frame (pass
         // below); the sides of a wide display show the room as the free
@@ -1825,6 +1848,8 @@ void Room3D_Render(void)
 
 // True when this room has a usable mesh and the frame is not owned by a door,
 // menu or standalone screen.
+void Room3D_SetSourceView(bool on) { s_sourceView = on; }
+
 bool Room3D_MeshAvailable(void)
 {
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |

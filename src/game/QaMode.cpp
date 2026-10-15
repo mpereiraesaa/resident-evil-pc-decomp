@@ -44,6 +44,7 @@ extern char g_testShotName[64];                               // ModernCamera.cp
 bool ModernCamera_Active(void);                               // ModernCamera.cpp
 void ModernCamera_SetQaView(bool on, float yawOffset);        // ModernCamera.cpp
 bool DebugRoomChange_Request(int stage, int room);            // DebugMenu.cpp
+void Room3D_SetSourceView(bool on);                           // Room3D.cpp
 
 namespace {
 
@@ -75,6 +76,14 @@ int s_bestDistance = 0;
 int s_stall = 0;
 int s_view = 0;
 bool s_requested = false;
+
+// RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
+// source view (view s0: faces coloured by the camera or tile that paints them).
+bool SourceShots(void)
+{
+    static const char* value = std::getenv("RE1_QA_SOURCE");
+    return value != NULL && value[0] == '1';
+}
 
 bool QaEnabled(void)
 {
@@ -292,13 +301,29 @@ void QaMode_Update(void)
             StartWalking();
             break;
         }
+        if (s_view == 1 && s_ticks == 1 && SourceShots()) {
+            Room3D_SetSourceView(true);      // renders next frame...
+            break;
+        }
+        if (s_view == 1 && s_ticks == 3 && SourceShots()) {
+            std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-vs0.ppm",
+                          CurrentRoom().stage, CurrentRoom().room, Target().stop);
+            break;
+        }
+        if (s_view == 1 && s_ticks == 5 && SourceShots()) {
+            Room3D_SetSourceView(false);
+            ModernCamera_SetQaView(true, kViews[1]);
+            break;
+        }
         if (s_ticks >= kViewTicks) {
             char view[4];
             std::snprintf(view, sizeof(view), "%d", s_view);
             RequestShot(view);
             s_ticks = 0;
             if (++s_view < 4) {
-                ModernCamera_SetQaView(true, kViews[s_view]);
+                // With source shots the behind view is held for the source
+                // frame first (ticks 1-5 above) before turning.
+                if (!(s_view == 1 && SourceShots())) ModernCamera_SetQaView(true, kViews[s_view]);
             } else {
                 ModernCamera_SetQaView(false, 0.0f);
                 ++s_step;

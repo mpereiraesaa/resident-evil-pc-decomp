@@ -55,14 +55,36 @@ def load_mesh(path):
     return np.array(triangles, dtype=float), np.array(groups), np.array(materials)
 
 
-def classify(triangles):
-    """Ground floor triangles (facing up, at y ~ 0)."""
+def floor_level(triangles):
+    """The room's main floor height: the y with the most horizontal area
+    (most rooms stand at 0, some lower or higher)."""
+    if not len(triangles):
+        return 0.0
+    e1 = triangles[:, 1] - triangles[:, 0]
+    e2 = triangles[:, 2] - triangles[:, 0]
+    normal = np.cross(e1, e2)
+    area = np.linalg.norm(normal, axis=1)
+    flat = np.abs(normal[:, 1]) / np.maximum(area, 1e-9) > 0.95
+    if not flat.any():
+        return 0.0
+    heights = np.round(triangles[flat, :, 1].mean(axis=1) / 50.0) * 50.0
+    levels, inverse = np.unique(heights, return_inverse=True)
+    weight = np.bincount(inverse, weights=area[flat])
+    return float(levels[int(np.argmax(weight))])
+
+
+def classify(triangles, level=None):
+    """Ground floor triangles: facing up, at the room's floor level."""
+    if not len(triangles):
+        return np.zeros(0, dtype=bool)
+    if level is None:
+        level = floor_level(triangles)
     e1 = triangles[:, 1] - triangles[:, 0]
     e2 = triangles[:, 2] - triangles[:, 0]
     normal = np.cross(e1, e2)
     length = np.maximum(np.linalg.norm(normal, axis=1), 1e-9)
     vertical = np.abs(normal[:, 1]) / length > 0.95
-    ground = np.abs(triangles[:, :, 1]).max(axis=1) < GROUND
+    ground = np.abs(triangles[:, :, 1] - level).max(axis=1) < GROUND
     return vertical & ground
 
 
@@ -116,13 +138,16 @@ def segment_clear(a, b, collision, grow):
 
 def plan(mesh, rdt, start, spacing=1200.0):
     triangles, groups, materials = load_mesh(mesh)
-    floor = classify(triangles)
+    level = floor_level(triangles)
+    floor = classify(triangles, level)
+    if not floor.any():
+        return [], [], boxes(rdt), []
     collision = boxes(rdt)
     lo = triangles[floor][:, :, [0, 2]].reshape(-1, 2).min(axis=0)
     hi = triangles[floor][:, :, [0, 2]].reshape(-1, 2).max(axis=0)
     xs = np.arange(lo[0] + spacing / 2, hi[0], spacing)
     zs = np.arange(lo[1] + spacing / 2, hi[1], spacing)
-    grid = np.array([(x, z) for x in xs for z in zs])
+    grid = np.array([(x, z) for x in xs for z in zs]).reshape(-1, 2)
     on_floor = inside_triangles_xz(grid, triangles[floor]).any(axis=1)
     points = [tuple(p) for p in grid[on_floor]
               if not any(in_box(p[0], p[1], box, CLEARANCE) for box in collision)]
@@ -130,8 +155,8 @@ def plan(mesh, rdt, start, spacing=1200.0):
     # Mesh inside the player's body at each walkable point.
     findings = []
     solid = ~floor
-    bottom = -triangles[:, :, 1].max(axis=1)     # height above floor (-y up)
-    top = -triangles[:, :, 1].min(axis=1)
+    bottom = level - triangles[:, :, 1].max(axis=1)     # height above the floor (-y up)
+    top = level - triangles[:, :, 1].min(axis=1)
     in_body = solid & (top > BODY[0]) & (bottom < BODY[1])
     body_tris = triangles[in_body]
     body_groups, body_materials = groups[in_body], materials[in_body]

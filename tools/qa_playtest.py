@@ -133,6 +133,10 @@ def main():
                         help="installed meshes for every room")
     parser.add_argument("--extra-mod", type=Path, action="append", default=[],
                         help="further mod roots, e.g. an HD background pack")
+    parser.add_argument("--prefix", type=int,
+                        help="run in Wine prefix build/qa/wineprefix-N (copied from ~/.wine once), "
+                             "so several sessions can run side by side (the game is single-instance "
+                             "per prefix)")
     parser.add_argument("--analyze-only", action="store_true",
                         help="rebuild sheets and reports from an existing session")
     args = parser.parse_args()
@@ -150,7 +154,15 @@ def main():
 
     session = args.out / "session"
     first = plans[0]
-    budget = 240 + sum(60 + len(p["order"]) * 12 for p in plans)
+    # Both passes: about 8 s per stop under the fixed cameras and 12 s with
+    # the four modern views, plus walking and the room change.
+    budget = 300 + sum(90 + len(p["order"]) * 25 for p in plans)
+    extra_env = {"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)}
+    if args.prefix is not None:
+        prefix = BUILD / "qa" / f"wineprefix-{args.prefix}"
+        if not prefix.exists():
+            shutil.copytree(Path.home() / ".wine", prefix, symlinks=True)
+        extra_env["WINEPREFIX"] = str(prefix)
     if not args.analyze_only:
         if session.exists():
             shutil.rmtree(session)
@@ -158,7 +170,7 @@ def main():
             args.exe, args.assets, first["mesh"], session, timeout=budget,
             target_room=first["room"], stage=first["stage"],
             extra_mods=[args.mods] + args.extra_mod, hold_until="[qa] done",
-            extra_env={"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)})
+            extra_env=extra_env)
     log_path = session / "re1_debug.log"
     log = log_path.read_text(errors="replace") if log_path.exists() else ""
     events, skipped = parse_log(log)

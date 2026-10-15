@@ -1128,11 +1128,16 @@ class Builder:
 
     def column(self, x, z, top, base=None, radius=520, material="stone", square=False):
         stone = self.use(material)
+        base = self.floor if base is None else base
+        if square == "pier":
+            # Plinth, square shaft, moulded capital (the hall's rear aisle).
+            self.mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
+            self.mesh.box((x - radius, top + 450, z - radius), (x + radius, base - 300, z + radius), stone, omit=("bottom", "top"))
+            self.mesh.box((x - radius - 120, top, z - radius - 120), (x + radius + 120, top + 450, z + radius + 120), stone)
+            return
         if square:
-            base = self.floor if base is None else base
             self.mesh.box((x - radius, top, z - radius), (x + radius, base, z + radius), stone, omit=("bottom", "top"))
             return
-        base = self.floor if base is None else base
         self.mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
         self.mesh.cylinder(x, z, radius, top + 450, base - 300, stone, segments=14, caps=False)
         self.mesh.box((x - radius - 120, top, z - radius - 120), (x + radius + 120, top + 450, z + radius + 120), stone)
@@ -1161,7 +1166,8 @@ class Builder:
             spring, top, r = arc.get("spring", -3500), arc["top"], arc.get("radius", 520)
             mesh.set_group(arc.get("group", "gallery"))
             for c in cols:
-                self.column(*((line, c) if axis == "z" else (c, line)), spring, radius=r)
+                self.column(*((line, c) if axis == "z" else (c, line)), spring, radius=r,
+                            square=arc.get("square", False))
                 for face in (-1, 1):
                     off = line + face * 150
                     pts = ([(off, spring, c - r), (off, spring, c + r), (off, top, c + r), (off, top, c - r)] if axis == "z"
@@ -1178,6 +1184,16 @@ class Builder:
             for a, b in bays:
                 if b - a > 2 * r:
                     self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300))
+            # Solid stone between the arch tops and the gallery above them.
+            frieze = arc.get("frieze")
+            if frieze is not None and frieze < top:
+                spans = [s for b in bays for s in b] + [c - r for c in cols] + [c + r for c in cols]
+                a, b = min(spans), max(spans)
+                for face in (-1, 1):
+                    off = line + face * arc.get("thickness", 300) / 2
+                    pts = ([(off, top, a), (off, top, b), (off, frieze, b), (off, frieze, a)] if axis == "z"
+                           else [(a, top, off), (b, top, off), (b, frieze, off), (a, frieze, off)])
+                    mesh.poly(pts if (face > 0) == (axis == "z") else list(reversed(pts)), stone)
             for pil in arc.get("pilasters", []):
                 for face in (-1, 1):
                     off = line + face * 150
@@ -1249,7 +1265,7 @@ class Builder:
             runner = st.get("runner")
             runner_mat = self.use(st.get("runner_material", "runner")) if runner else None
             parapet = st.get("parapet", 0)
-            stone = self.use("stone")
+            stone = self.use(st.get("parapet_material", "stone"))
             mesh.set_group(st.get("group", "stairs"))
             along = (z0, z1) if direction in ("north", "south") else (x0, x1)
             run = (along[1] - along[0]) / steps

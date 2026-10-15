@@ -113,7 +113,7 @@ class View:
     """One original camera prepared for the assignment: basis, frame planes
     in room space, depth map of the mesh as that camera saw it."""
 
-    def __init__(self, camera, depth, hides, margin, image=None, edge_band=3):
+    def __init__(self, camera, depth, hides, margin, image=None, edge_band=2):
         self.image = image
         self.edges = silhouette_band(depth, edge_band)
         self.index = camera["index"]
@@ -557,7 +557,8 @@ def _weighted_median(values, weights):
 def material_patches(split, assignment, originals, min_unseen=0.05, candidates=40,
                      max_hue=0.08, max_brightness=2.0, spread=600.0, reach=4000.0,
                      min_wall=1.0e6, max_patches=62, fade=450.0, max_variation=0.25,
-                     max_edges=0.2, max_spot=0.06, min_texels=8.0):
+                     max_edges=0.2, max_spot=0.06, min_texels=8.0, floor_limits=(0.35, 0.45, 20.0),
+                     floor_hue=0.12, min_side=700.0, max_slope=0.12):
     """Tiles of the room's own art for the pieces no camera saw.
 
     Every unseen piece of a material that the cameras also show gets a
@@ -614,9 +615,16 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         if fit is None:
             return None
         side, origin, corner_a, corner_b = fit
+        if side < min_side:
+            return None   # too little texture: mirrored, it repeats as a diamond pattern
         screen = view.screen(view.view(np.array([origin, corner_a, corner_b])))
         texels = min(np.linalg.norm(screen[1] - screen[0]), np.linalg.norm(screen[2] - screen[0]))
-        if texels < min_texels:
+        # Floors and ceilings: seams and veins are their texture, so allow
+        # them, but only from a square the camera shows large and sharp.
+        level = abs(normal[1]) > 0.9
+        variation_limit, edge_limit, texel_limit = floor_limits if level else (
+            max_variation, max_edges, min_texels)
+        if texels < texel_limit:
             return None   # a few blurred pixels of art: nothing to judge, nothing to tile
         # Sample the square: its mean colour, and how much its 4x4 block means
         # vary (a lamp, a painting or a hard shadow inside it would repeat
@@ -633,7 +641,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         mean = colours.reshape(-1, 3).mean(axis=0)
         hue = np.abs(mean / max(mean.sum(), 1e-6) - art / max(art.sum(), 1e-6)).sum()
         brightness = mean.sum() / max(art.sum(), 1e-6)
-        if hue > max_hue or not (1 / max_brightness < brightness < max_brightness):
+        if hue > (floor_hue if abs(normal[1]) > 0.9 else max_hue) or \
+                not (1 / max_brightness < brightness < max_brightness):
             return None
         # A tile repeats mirrored across a whole surface: it must be texture,
         # not a scene. Reject squares holding a shape (a panel, a stripe of
@@ -641,7 +650,14 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         luminance = colours.mean(axis=2)
         edges = (np.abs(np.diff(luminance, axis=0)).mean() +
                  np.abs(np.diff(luminance, axis=1)).mean()) / max(luminance.mean(), 1e-3)
-        if variation > max_variation or edges > max_edges:
+        # A light-to-dark slope across the square (lamplight, a shadow's
+        # edge) mirrors into diamonds and hourglasses on every column.
+        uu, vv = np.meshgrid(grid - 0.5, grid - 0.5)
+        design = np.stack([np.ones(256), uu.ravel(), vv.ravel()], axis=1)
+        slope = np.linalg.lstsq(design, luminance.ravel(), rcond=None)[0][1:]
+        if np.hypot(*slope) / max(luminance.mean(), 1e-3) > (0.2 if level else max_slope):
+            return None
+        if variation > variation_limit or edges > edge_limit:
             return None
         # Nor a spot of another colour (a carpet's edge, a lamp's glow): any
         # lit 4x4 block whose chromaticity strays from the square's. Mirrored,
@@ -656,9 +672,17 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         return score, dict(material=name, camera=int(assignment[i]), side=float(side),
                            origin=origin, a=corner_a, b=corner_b, exemplar=mean)
 
-    def best_of(indices, name, art, min_facing):
+    def ranked(indices, name, art, min_facing):
         found = [r for r in (evaluate(i, name, art, min_facing) for i in indices) if r is not None]
-        return max(found, key=lambda r: r[0])[1] if found else None
+        return sorted(found, key=lambda r: -r[0])
+
+    def best_of(indices, name, art, min_facing):
+        found = ranked(indices, name, art, min_facing)
+        return found[0][1] if found else None
+
+    def chroma(colour):
+        colour = np.asarray(colour, dtype=float)
+        return colour / max(colour.sum(), 1e-6)
 
     def add(exemplar):
         key = (exemplar["camera"], tuple(np.round(exemplar["origin"], 1)), exemplar["side"])
@@ -680,7 +704,17 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         # projected pieces, so the few pieces where the reading and the art
         # disagree (a door painted where the mesh has wallpaper) do not count.
         art = np.array([_weighted_median(piece_colours[:, ch], weights) for ch in range(3)])
-        fallback = best_of(sorted(indices, key=lambda i: -areas[i])[:candidates * 2], name, art, 0.5)
+        # Candidates by how sharply their camera shows them (art pixels per
+        # unit, capped by size): the largest pieces are often the farthest,
+        # a few blurred pixels of art.
+        sharp = {i: split["views"][assignment[i]].density(pieces[i][:, :3], areas[i]) *
+                 min(areas[i], 2.5e6) for i in indices}
+        # A few good squares from different parts of the room: each wall
+        # without one of its own takes the one whose colour is closest to
+        # the art around it, so a cool-lit aisle's tile stays in the aisle.
+        pool = [r[1] for r in ranked(sorted(indices, key=lambda i: -sharp[i])[:candidates * 2],
+                                     name, art, 0.5)[:6]]
+        fallback = pool[0] if pool else None
         tiled = [i for i, (m, c) in enumerate(zip(materials, assignment)) if m == name and c < 0]
         walls = {}
         for i in tiled:
@@ -695,8 +729,12 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                 # From the wall itself, even seen at a slant (as the projection
                 # beside it is): matching that part matters more than a
                 # square-on view.
-                exemplar = best_of(sorted(same, key=lambda i: -areas[i])[:12], name, art, 0.2)
-            exemplar = exemplar or fallback
+                exemplar = best_of(sorted(same, key=lambda i: -sharp[i])[:12], name, art, 0.2)
+            if exemplar is None and pool:
+                centre = np.vstack([pieces[i][:, :3] for i in wall]).mean(axis=0)
+                nearest = np.argsort(((centres - centre) ** 2).sum(axis=1))[:8]
+                local = chroma(piece_colours[nearest].mean(axis=0))
+                exemplar = min(pool, key=lambda e: np.abs(chroma(e["exemplar"]) - local).sum())
             if exemplar is None:
                 continue
             index = add(exemplar)

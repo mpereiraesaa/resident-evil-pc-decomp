@@ -45,6 +45,7 @@ bool ModernCamera_Active(void);                               // ModernCamera.cp
 void ModernCamera_SetQaView(bool on, float yawOffset);        // ModernCamera.cpp
 bool DebugRoomChange_Request(int stage, int room);            // DebugMenu.cpp
 void Room3D_SetSourceView(bool on);                           // Room3D.cpp
+extern int g_debugMenuOpen;                                   // DebugMenu.cpp
 
 namespace {
 
@@ -209,6 +210,13 @@ void QaMode_Update(void)
     g_main_state_flags &= ~MSF_CAMERA_LOCK;
     if (!s_loaded) LoadPlan();
     if (s_rooms.empty() || s_phase == kDone) return;
+    // The test driver reaches the first room through the debug menu and may
+    // leave it open (it pauses the game and covers every frame); once the
+    // player is in a plan room the walk owns the session.
+    if (g_debugMenuOpen != 0 && InRoom()) {
+        g_debugMenuOpen = 0;
+        dbg_printf("[qa] closed the debug menu\n");
+    }
     ++s_ticks;
 
     if (s_phase == kChangeRoom) {

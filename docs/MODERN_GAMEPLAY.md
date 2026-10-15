@@ -230,3 +230,33 @@ using the current local decompilation's command implementations.
   stairs. Test both characters, both directions and landing behavior.
 - Verify precise misses/head hits, continuous pitch alignment, moving targets,
   all firearm families, menus/scripted camera handoff and classic-mode fallback.
+
+## Latest checkpoint before performance rebase
+
+- Jill's west descent crossed `2:01` to `1:01`; main-hall return still fails
+  during NPC loading, including with the first-tick opening-event bootstrap.
+- Return-west ascent crossed `6:01` to `7:01` after the fixture set the original
+  MSB-numbered scenario variant bit through `Flg_on`. Debug jumps alone do not
+  set that story flag. This is one return-stage route, not full coverage.
+- Shotgun passes now sample centre/left/right strips, three vertical rays per
+  strip. Original frames 5/7/9, damage callbacks and ammunition remain in use.
+  The blast captures its muzzle, direction and pitch at frame 5; subsequent
+  passes remain modern after aim release. Recoil retains captured pitch when
+  aim is released during the firing animation.
+- `runtime-aim-shotgun-turn-nvidia`: first shot hit zombie head joint 2; after
+  the fixture turned the camera and released aim, frames 7/9 still used modern
+  pellet tracing. Health 55 -> 2, ammo 50 -> 49; the scenario completed.
+- NVIDIA offload was verified live by `nvidia-smi` listing test PID 20246 on the
+  RTX 3060. D3D11 logged NVIDIA vendor 10DE (Wine's adapter name is GTX 470).
+  GPU residency JSON for the next two tests matches their exact private cwds.
+- The harness allows two concurrent tests per worktree and refuses a launch
+  when four games already run. GPU selection is per process, with NVIDIA on
+  NVIDIA hosts and a software option. Cleanup only signals known test/game
+  debugger processes matching the exact output directory and Wine prefix.
+  Wine's unhandled-fault line now ends a test immediately; recoverable
+  first-chance exceptions recorded in crash.log are not a fatal gate.
+- Fixed-camera live firing remains unverified: earlier setups were interrupted
+  by nearby enemies. The repeat pauses AI during setup, then resumes normal AI.
+- Integration target is local main's GPU-buffer rendering and raycast grid
+  (`ff7b9cc`, merged at `b3701e4`). Rebuild and runtime verification are required
+  after rebase; no frame-rate or completion claim follows from ancestry alone.

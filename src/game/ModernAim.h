@@ -11,5 +11,7 @@ void ModernAim_DrawReticle(void);
 // world segment, independently of aim input or the current camera.
 void ModernAim_RegisterEffect(int slot, const unsigned char* phases, unsigned int count);
 bool ModernAim_HasDamageOverride(void);
+// Delayed shotgun damage passes use the original captured blast.
+bool ModernAim_HasShotgunBlast(unsigned int weaponId);
 // -1 classic effect, 0 flying, 1 world impact, 2 actor impact.
 int ModernAim_StepEffect(int slot, unsigned int weaponId);

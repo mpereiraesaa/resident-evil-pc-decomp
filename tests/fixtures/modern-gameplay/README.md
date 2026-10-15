@@ -74,3 +74,12 @@ python3 tools/export_stair_navigation.py --assets /path/to/assets/USA \
 This checks original RDT portal slots and records hashes. It does not validate
 new room mesh revisions or replace the outstanding runtime tests. The exported
 sidecars need matching visual room meshes and modern camera mode.
+
+`--camera fixed` exercises the original aiming path; the default is modern.
+`stage-variant` explicitly sets the original return-mansion flag for debug-jump
+fixtures. It uses the engine's MSB-numbered flag accessor. `launch-turn` also
+supports the captured shotgun blast, as well as travelling projectiles.
+
+Runtime policy: at most two tests from this worktree and four games on the host.
+`RE1_TEST_GPU=nvidia` requests PRIME offload; `software` requests llvmpipe.
+The harness records the requested mode; verify actual adapter/residency too.

@@ -6,10 +6,15 @@ The reference scenario is ROOM118, Chris, starting a new game on USA assets.
 """
 
 import argparse
+from contextlib import ExitStack
+import fcntl
+import functools
+import tempfile
 import hashlib
 import json
 import os
 import re
+import signal
 import shutil
 import subprocess
 import time
@@ -54,6 +59,67 @@ def menu_rooms(stage):
     return [r for r in range(MENU_ROOM_COUNT[stage]) if r not in MENU_UNSELECTABLE.get(stage, set())]
 
 
+def active_game_processes():
+    found = []
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            name = argv[0].decode(errors='replace').replace('\\', '/').rsplit('/', 1)[-1].lower()
+            if name == 'residentevil.exe':
+                found.append(int(proc.name))
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+    return found
+
+
+def bounded_game_sessions(function):
+    @functools.wraps(function)
+    def guarded(*args, **kwargs):
+        owner = hashlib.sha256(str(Path(__file__).resolve().parent).encode()).hexdigest()[:12]
+        with ExitStack() as locks:
+            for slot in range(2):
+                path = Path(tempfile.gettempdir()) / f"re1-wine-{os.getuid()}-{owner}-{slot}.lock"
+                handle = path.open('a')
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    handle.close()
+                    continue
+                locks.callback(handle.close)
+                break
+            else:
+                raise RuntimeError('This worktree already has two runtime tests active')
+            running = active_game_processes()
+            if len(running) >= 4:
+                raise RuntimeError(f'Four RE1 sessions are already active: {running}; wait without terminating them')
+            return function(*args, **kwargs)
+    return guarded
+
+
+def stop_owned_test_processes(output, environment):
+    # Wine can leave a crash debugger after its launcher exits. Only signal
+    # known test executables in this exact output directory AND Wine prefix.
+    prefix = environment.get('WINEPREFIX', '')
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if (proc / 'cwd').resolve() != output.resolve():
+                continue
+            fields = (proc / 'environ').read_bytes().split(b'\0')
+            if ('WINEPREFIX=' + prefix).encode() not in fields:
+                continue
+            argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            name = argv[0].decode(errors='replace').replace('\\', '/').rsplit('/', 1)[-1].lower()
+            if name in ('residentevil.exe', 'winedbg', 'winedbg.exe'):
+                os.kill(int(proc.name), signal.SIGTERM)
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+
+
+@bounded_game_sessions
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
         extra_mods=(), hold_until=None, extra_env=None, gameplay_driver=None):
     """Load `mesh` for (stage, target_room) through the debug menu.
@@ -145,16 +211,27 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
         WINEDEBUG="-all",
         RE1_TEST_KEYS_FILE="test-keys.txt",
     )
-    env.pop("RE1_TEST_KEYS", None)
-    # Hybrid-graphics machines (PRIME "on-demand") render on the integrated
-    # GPU unless a program is offloaded: send the game's OpenGL (wined3d's
-    # D3D11 backend) and any Vulkan to the NVIDIA GPU when its 32-bit driver
-    # is installed. Several sessions on the shared iGPU also starve the desktop.
-    if Path("/usr/lib/i386-linux-gnu/libGLX_nvidia.so.0").exists():
-        env.setdefault("__NV_PRIME_RENDER_OFFLOAD", "1")
-        env.setdefault("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-        env.setdefault("__VK_LAYER_NV_optimus", "NVIDIA_only")
     env.update(extra_env or {})
+    # On hybrid laptops, Wine otherwise follows the Intel desktop renderer.
+    # Select PRIME offload per process; never change the system GPU mode.
+    gpu = env.get("RE1_TEST_GPU", "nvidia" if Path("/proc/driver/nvidia/version").exists() else "software")
+    if gpu == "nvidia":
+        env.update(__NV_PRIME_RENDER_OFFLOAD="1", __GLX_VENDOR_LIBRARY_NAME="nvidia",
+                   __VK_LAYER_NV_optimus="NVIDIA_only")
+        env.pop("LIBGL_ALWAYS_SOFTWARE", None)
+        env.pop("GALLIUM_DRIVER", None)
+    elif gpu == "software":
+        env.update(LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
+        env.pop("__NV_PRIME_RENDER_OFFLOAD", None)
+        env.pop("__GLX_VENDOR_LIBRARY_NAME", None)
+    else:
+        raise ValueError("RE1_TEST_GPU must be nvidia or software")
+    env.pop("RE1_TEST_KEYS", None)
+    if env.get("RE1_GAMEPLAY_TEST_FILE") == "gameplay-command.txt":
+        # Stop the opening event on its first gameplay tick. Waiting for the
+        # debug-room handshake allowed boot dialogue input to advance into
+        # another scripted room before the scenario driver could take control.
+        (output / "gameplay-command.txt").write_text("0 -1 0 control\n")
     if env.get("RE1_GAMEPLAY_TEST_FILE"):
         env["RE1_GAMEPLAY_TEST_ROOM"] = f"{stage}:{target_room:02X}"
     valid_rooms = menu_rooms(stage)
@@ -179,6 +256,13 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             while time.monotonic() - start < timeout and process.poll() is None:
                 logpath = output / "re1_debug.log"
                 log = logpath.read_text(errors="replace") if logpath.exists() else ""
+                # crash.log also records recoverable first-chance Wine
+                # exceptions. Wine's unhandled-fault report is the fatal gate.
+                wine_text = (output / "wine.log").read_text(errors="replace")
+                fatal = re.search(r"wine: Unhandled [^\n]*", wine_text)
+                if fatal:
+                    result["fatal_exception"] = fatal.group(0)
+                    break
                 if variant and not jill_chosen and "[CharSelection] Entered" in log:
                     # RIGHT swaps to Jill once, then the same F1/C loop
                     # confirms her and runs on through the opening.
@@ -292,11 +376,12 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             result["driver_phase"] = phase
             result["elapsed_seconds"] = round(time.monotonic() - start, 2)
             result["process_exit_before_cleanup"] = process.poll()
-            result["passed"] = all(result.get(k, False) for k in required) and (gameplay_driver is None or driver_done)
+            result["passed"] = not result.get("fatal_exception") and all(result.get(k, False) for k in required) and (gameplay_driver is None or driver_done)
             result["scope"] = (
                 f"{mesh_name.upper()} smoke test: {', '.join(required)}; no visual fidelity, item transfer or save assertions"
             )
             result["stage"] = stage
+            result["requested_gpu"] = gpu
             (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
         finally:
             if process.poll() is None:
@@ -306,6 +391,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
+            stop_owned_test_processes(output, env)
     return result
 
 

@@ -1093,6 +1093,22 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
         return FALSE;
     }
     OutputDebugStringA("[MarniDX] D3D11 device created OK\n");
+    // Port diagnostic: record the adapter actually selected, rather than
+    // assuming PRIME/DXGI environment settings took effect.
+    IDXGIDevice* selectedDevice = nullptr;
+    if (SUCCEEDED(p->device->QueryInterface(__uuidof(IDXGIDevice), (void**)&selectedDevice))) {
+        IDXGIAdapter* selectedAdapter = nullptr;
+        if (SUCCEEDED(selectedDevice->GetAdapter(&selectedAdapter))) {
+            DXGI_ADAPTER_DESC desc = {};
+            if (SUCCEEDED(selectedAdapter->GetDesc(&desc))) {
+                char name[256] = {};
+                WideCharToMultiByte(CP_ACP, 0, desc.Description, -1, name, sizeof(name), nullptr, nullptr);
+                dbg_printf("[MarniDX] selected adapter=%s vendor=%04X device=%04X feature=%X\n",name,desc.VendorId,desc.DeviceId,(unsigned int)got);
+            }
+            selectedAdapter->Release();
+        }
+        selectedDevice->Release();
+    }
     p->hWnd   = hWnd;
     p->width  = (DWORD)width;
     p->height = (DWORD)height;

@@ -45,12 +45,14 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for arg in ('exe','assets','mesh','out','scenario','prefix'):p.add_argument('--'+arg,type=Path,required=True)
     p.add_argument('--room',type=lambda s:int(s,16),default=1);p.add_argument('--stage',type=int,default=1)
-    p.add_argument('--character',choices=('chris','jill'),default='chris');a=p.parse_args()
+    p.add_argument('--character',choices=('chris','jill'),default='chris')
+    p.add_argument('--camera',choices=('modern','fixed'),default='modern');a=p.parse_args()
     os.environ['WINEPREFIX']=str(a.prefix.resolve())
     os.environ['RE1_GAMEPLAY_TEST_FILE']='gameplay-command.txt'
-    os.environ['RE1_MODERN_CAMERA']='1'
+    os.environ['RE1_MODERN_CAMERA']='1' if a.camera=='modern' else '0'
     driver=Driver(json.loads(a.scenario.read_text()),a.stage,a.room)
     result=run(a.exe,a.assets,a.mesh,a.out,timeout=220,target_room=a.room,stage=a.stage,character=a.character,gameplay_driver=driver)
+    result['camera_mode']=a.camera
     result['scenario_steps_completed']=driver.index;result['scenario_steps']=len(driver.steps)
     result['scope']='Scenario transport and mesh load only; gameplay requires inspecting shot, health, ammo, transition and screenshot evidence.'
     (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n')

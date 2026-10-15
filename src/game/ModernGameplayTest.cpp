@@ -13,21 +13,22 @@ extern char g_testShotName[64];
 extern DWORD g_animObjectBuffer[0x680];
 extern bool ModernCamera_GetView(float from[3],float to[3]);
 extern int door_try_enter(unsigned char* entry); // 0x0041b400
+extern void Flg_on(int baseAddr,unsigned int bitIndex); // 0x00473ef0
 namespace { bool s_freezeEnemies=false; bool s_turnOnLaunch=false;
 bool s_releaseAim=false;float s_launchYaw=0,s_launchPitch=0;
 int s_turnSequence=0,s_turnHeading=0; }
-void ModernGameplayTest_OnProjectileLaunch(void) {
+void ModernGameplayTest_OnShotLaunch(void) {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE") || !s_turnOnLaunch) return;
     s_turnOnLaunch=false;s_releaseAim=true;
     ModernCamera_TestAim(s_launchYaw,s_launchPitch);
-    dbg_printf("[gameplay-test] camera turned and aim released after projectile launch\n");
+    dbg_printf("[gameplay-test] camera turned and aim released after shot launch\n");
 }
 bool ModernGameplayTest_FreezeEnemies(void) {
     return std::getenv("RE1_GAMEPLAY_TEST_FILE") && s_freezeEnemies;
 }
 void ModernGameplayTest_Update(void) {
     static const char* path=std::getenv("RE1_GAMEPLAY_TEST_FILE");
-    static int last=0;
+    static int last=-1;
     if (path && s_releaseAim) {g_PlayerDpadHeld&=~0x100;g_PlayerDpadPressed&=~0x100;}
     if (!path || g_debugMenuOpen || g_roomTransitionBusy) return;
     if (s_turnSequence) {
@@ -54,7 +55,11 @@ void ModernGameplayTest_Update(void) {
         s_turnHeading=((int)a)&4095;s_turnSequence=sequence;
         return; // acknowledge after normal input has completed the turn
     }
-    if (!strcmp(op,"control")) {
+    if (!strcmp(op,"stage-variant")) {
+        // Debug jumps do not play the scenario that normally sets this bit.
+        // Explicit return-mansion fixtures must reproduce that game state.
+        Flg_on((int)g_ScenarioFlags,SCENARIO_FLAG_STAGE_VARIANT);
+    } else if (!strcmp(op,"control")) {
         // Explicit fixture teardown: remove the opening cinematic before
         // testing free movement. Normal room transitions still run scripts.
         for (int i=0;i<8;++i) g_ScdEventTable[i].active=0;

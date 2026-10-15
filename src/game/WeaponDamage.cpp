@@ -355,7 +355,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
 
     Entity* enemy = NULL;
 
-    const bool modern = (ModernAim_Active() || ModernAim_HasDamageOverride()) && weaponAdj != 0;
+    const bool modern = (ModernAim_Active() || ModernAim_HasDamageOverride() || ModernAim_HasShotgunBlast(weapon_id)) && weaponAdj != 0;
     if (modern) enemy = ModernAim_SelectTarget(weapon_id);
 
     // Second pass: check each active enemy for weapon hit

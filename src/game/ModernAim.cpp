@@ -83,6 +83,8 @@ float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part
 struct Hit { Entity* enemy; float distance; int part; };
 struct Flight { bool active; int stage,room; MATRIX launch; Vec3 previous; int traceSteps; };
 Flight s_flights[64]={};
+struct ShotgunBlast {bool active;int stage,room;Vec3 muzzle,direction;float range,pitch;};
+ShotgunBlast s_shotgun={};
 bool s_damageOverride=false;
 Hit s_damageHit={NULL,0,-1};
 Hit Trace(Vec3 origin, Vec3 dir, float limit) {
@@ -104,6 +106,9 @@ bool ModernAim_Active(void) {
         WeaponFireIndex(g_playerEntity.equippedWeaponId)>=0;
 }
 void ModernAim_PrepareInput(void) {
+    if (s_shotgun.active && (!ModernCamera_Active() || s_shotgun.stage!=g_stageId ||
+        s_shotgun.room!=g_roomId || g_playerEntity.equippedWeaponId!=3 ||
+        g_playerEntity.action_behavior!=0x14)) s_shotgun.active=false;
     if (!ModernAim_Active()) {s_pitch=0;return;}
     float from[3],to[3];
     if (!ModernCamera_GetView(from,to)) return;
@@ -121,7 +126,8 @@ void ModernAim_PrepareInput(void) {
     g_PlayerDpadPressed&=~0x3f;
 }
 void ModernAim_ApplyPose(void) {
-    if (!ModernAim_Active() || !g_playerEntity.jointsStructs || g_playerEntity.jointCount<15 ||
+    bool capturedPose=!ModernAim_Active() && s_shotgun.active && g_playerEntity.equippedWeaponId==3 && g_playerEntity.action_behavior==0x14;
+    if ((!ModernAim_Active() && !capturedPose) || !g_playerEntity.jointsStructs || g_playerEntity.jointCount<15 ||
         g_playerEntity.action_behavior<0x12 || g_playerEntity.action_behavior>0x1a) return;
     // Apply pitch in world space to torso/head/arms. Legs remain planted.
     // Base matrices are rebuilt every frame; never accumulate into animation data.
@@ -129,7 +135,8 @@ void ModernAim_ApplyPose(void) {
     Vec3 pivot=From(joints[0].world.t);
     float yaw=(g_playerEntity.directionAngle&4095)*(2*kPi/4096);
     Vec3 axis={std::sin(yaw),0,std::cos(yaw)};
-    float c=std::cos(s_pitch),sn=std::sin(s_pitch);
+    float pitch=capturedPose?s_shotgun.pitch:s_pitch;
+    float c=std::cos(pitch),sn=std::sin(pitch);
     const int parts[]={0,1,9,10,11,12,13,14,15};
     for (int idx:parts) {
         if (idx>=g_playerEntity.jointCount) continue;
@@ -186,12 +193,48 @@ void HitFlags(const Hit& hit) {
 }
 }
 bool ModernAim_HasDamageOverride(void) {return s_damageOverride;}
+bool ModernAim_HasShotgunBlast(unsigned int weaponId) {
+    unsigned int frame=g_playerEntity.animation_frame_id;
+    return weaponId==3 && s_shotgun.active && s_shotgun.stage==g_stageId && s_shotgun.room==g_roomId &&
+        g_playerEntity.equippedWeaponId==3 && g_playerEntity.action_behavior==0x14 && (frame==7 || frame==9);
+}
 Entity* ModernAim_SelectTarget(unsigned int weaponId) {
     if (s_damageOverride) {HitFlags(s_damageHit);return s_damageHit.enemy;}
     Vec3 muzzle,direction;
     float range;
-    if (!FireRay(weaponId,&muzzle,&direction,&range)) return NULL;
-    Hit hit=Trace(muzzle,direction,range);
+    if (ModernAim_HasShotgunBlast(weaponId)) {
+        muzzle=s_shotgun.muzzle;direction=s_shotgun.direction;range=s_shotgun.range;
+    } else {
+        if (!FireRay(weaponId,&muzzle,&direction,&range)) return NULL;
+        if (weaponId==3 && g_playerEntity.animation_frame_id==5) {
+            s_shotgun={true,g_stageId,g_roomId,muzzle,direction,range,s_pitch};
+            ModernGameplayTest_OnShotLaunch();
+        }
+    }
+    Hit hit={NULL,range,-1};
+    if (weaponId!=3) hit=Trace(muzzle,direction,range);
+    if (weaponId==3) {
+        // The original blast has three damage passes (frames 5, 7, 9).
+        // Give each pass a different strip of the shot cone: centre, left,
+        // right. Three vertical rays per strip provide nine pellet samples
+        // without adding damage callbacks or changing ammo/recoil timings.
+        float spread=g_playerEntity.animation_frame_id==7?-0.07f:
+                     g_playerEntity.animation_frame_id==9?0.07f:0.0f;
+        Vec3 side=Unit(Cross(direction,{0,1,0})),vertical=Unit(Cross(side,direction));
+        Hit selected={NULL,range,-1};bool selectedDamageable=false;
+        for (int pellet=-1;pellet<=1;++pellet) {
+            Hit sample=Trace(muzzle,Unit(direction+side*spread+vertical*(pellet*0.026f)),range);
+            bool damageable=sample.enemy && sample.enemy->hit_state==0;
+            // Every pellet stops at its nearest obstruction. Another pellet
+            // can pass beside a reacting actor and strike a different target.
+            if (sample.enemy && ((!selected.enemy) || (damageable && !selectedDamageable) ||
+                (damageable==selectedDamageable && sample.distance<selected.distance))) {
+                selected=sample;selectedDamageable=damageable;
+            }
+        }
+        hit=selected;
+        dbg_printf("[modern-aim] shotgun frame=%u strip=%.2f rays=3\n",g_playerEntity.animation_frame_id,spread);
+    }
     HitFlags(hit);
     dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f\n",
         weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance);
@@ -249,7 +292,7 @@ void ModernAim_RegisterEffect(int slot,const unsigned char* phases,unsigned int 
     effect.posX=(short)muzzle.x;effect.posY=(short)muzzle.y;effect.posZ=(short)muzzle.z;
     flight.traceSteps=0;flight.previous=muzzle;flight.stage=g_stageId;flight.room=g_roomId;flight.active=true;
     dbg_printf("[modern-aim] launch slot=%d weapon=%u origin=(%.0f,%.0f,%.0f) direction=(%.3f,%.3f,%.3f)\n",slot,g_playerEntity.equippedWeaponId,muzzle.x,muzzle.y,muzzle.z,direction.x,direction.y,direction.z);
-    ModernGameplayTest_OnProjectileLaunch();
+    ModernGameplayTest_OnShotLaunch();
 }
 int ModernAim_StepEffect(int slot,unsigned int weaponId) {
     if (slot<0 || slot>=64) return -1;

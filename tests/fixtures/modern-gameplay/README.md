@@ -39,7 +39,8 @@ Explicit test commands are gated by `RE1_GAMEPLAY_TEST_FILE`:
   their actual posed renderer geometry, health and original damage callbacks.
 - `player x y z heading`: set the actor fixture and clear its animation frame.
 - `enemy index x y z`: reposition an existing loaded actor.
-- `equip id`: load an original weapon animation and give 50 rounds.
+- `equip id`: load an original weapon animation and give 50 rounds; accepts
+  normal ids 1..10 and bonus weapons 111 (Ingram)/112 (Minimi).
 - `aim yaw pitch`: set camera angles in radians.
 - `launch-turn yaw pitch`: on the next projectile launch, change camera angles
   and force aim release for the remainder of the run. This fixture checks that

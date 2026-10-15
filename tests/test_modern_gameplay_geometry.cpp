@@ -4,6 +4,10 @@
 #include <cmath>
 using namespace ModernGeometry;
 int main() {
+    assert(WeaponFireIndex(2)==0 && WeaponFireIndex(10)==8);
+    assert(WeaponFireIndex(0x6f)==12 && WeaponFireIndex(0x70)==13);
+    assert(WeaponFireIndex(0)==-1 && WeaponFireIndex(1)==-1);
+    assert(WeaponFireIndex(11)==-1 && WeaponFireIndex(0xff)==-1);
     Vec3 a={10,-2,-2},b={10,2,-2},c={10,0,2};
     assert(std::fabs(Triangle({0,0,0},{1,0,0},a,b,c,100)-10)<0.001f);
     // Back side is hittable too; triangle winding must not grant invulnerability.

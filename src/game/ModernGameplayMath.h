@@ -2,6 +2,12 @@
 #pragma once
 #include <cmath>
 namespace ModernGeometry {
+// Match the shipped 14-entry firing/flash tables, including bonus weapons.
+inline int WeaponFireIndex(unsigned int weapon) {
+    if (weapon>=2 && weapon<=10) return (int)weapon-2;
+    if (weapon==0x6f || weapon==0x70) return (int)weapon-99;
+    return -1;
+}
 struct Vec3 { float x, y, z; };
 inline Vec3 operator+(Vec3 a, Vec3 b) { return {a.x+b.x,a.y+b.y,a.z+b.z}; }
 inline Vec3 operator-(Vec3 a, Vec3 b) { return {a.x-b.x,a.y-b.y,a.z-b.z}; }

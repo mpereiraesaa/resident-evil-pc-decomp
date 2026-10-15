@@ -81,7 +81,7 @@ float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part
     return limit;
 }
 struct Hit { Entity* enemy; float distance; int part; };
-struct Flight { bool active; int stage,room; MATRIX launch; Vec3 previous; };
+struct Flight { bool active; int stage,room; MATRIX launch; Vec3 previous; int traceSteps; };
 Flight s_flights[64]={};
 bool s_damageOverride=false;
 Hit s_damageHit={NULL,0,-1};
@@ -101,8 +101,7 @@ Hit Trace(Vec3 origin, Vec3 dir, float limit) {
 bool ModernAim_Active(void) {
     return !Disabled() && ModernCamera_Active() &&
         (g_PlayerDpadHeld&0x100) && g_playerEntity.animationId!=8 &&
-        g_playerEntity.equippedWeaponId>=2 &&
-        (g_playerEntity.equippedWeaponId<=10 || g_playerEntity.equippedWeaponId>=0x6f);
+        WeaponFireIndex(g_playerEntity.equippedWeaponId)>=0;
 }
 void ModernAim_PrepareInput(void) {
     if (!ModernAim_Active()) {s_pitch=0;return;}
@@ -159,8 +158,8 @@ bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NUL
     if (g_playerEntity.jointsStructs && g_playerEntity.jointCount>14) {
         MATRIX& hand=g_playerEntity.jointsStructs[14].world;
         muzzle=From(hand.t);
-        int index=(int)g_playerEntity.equippedWeaponId-2;
-        if (index>=0 && index<9) {
+        int index=WeaponFireIndex(g_playerEntity.equippedWeaponId);
+        if (index>=0 && index<14) {
             SVECTOR local={(short)g_weaponFireBillboard[index].x,(short)g_weaponFireBillboard[index].y,(short)g_weaponFireBillboard[index].z,0};
             VECTOR offset;ApplyMatrix(&hand,&local,&offset);
             muzzle=muzzle+Vec3{(float)offset.x,(float)offset.y,(float)offset.z};
@@ -248,7 +247,7 @@ void ModernAim_RegisterEffect(int slot,const unsigned char* phases,unsigned int 
     flight.launch.t[0]=(int)muzzle.x-rotated.x;flight.launch.t[1]=(int)muzzle.y-rotated.y;flight.launch.t[2]=(int)muzzle.z-rotated.z;
     effect.spriteInfo=(int)&flight.launch;
     effect.posX=(short)muzzle.x;effect.posY=(short)muzzle.y;effect.posZ=(short)muzzle.z;
-    flight.previous=muzzle;flight.stage=g_stageId;flight.room=g_roomId;flight.active=true;
+    flight.traceSteps=0;flight.previous=muzzle;flight.stage=g_stageId;flight.room=g_roomId;flight.active=true;
     dbg_printf("[modern-aim] launch slot=%d weapon=%u origin=(%.0f,%.0f,%.0f) direction=(%.3f,%.3f,%.3f)\n",slot,g_playerEntity.equippedWeaponId,muzzle.x,muzzle.y,muzzle.z,direction.x,direction.y,direction.z);
     ModernGameplayTest_OnProjectileLaunch();
 }
@@ -259,6 +258,8 @@ int ModernAim_StepEffect(int slot,unsigned int weaponId) {
     Effect& effect=g_effectPool[slot];
     Vec3 position={(float)effect.posX,(float)effect.posY,(float)effect.posZ};
     Vec3 delta=position-flight.previous;float distance=Length(delta);
+    if (std::getenv("RE1_GAMEPLAY_TEST_FILE") && flight.traceSteps++<4)
+        dbg_printf("[gameplay-test] projectile step slot=%d weapon=%u from=(%.0f,%.0f,%.0f) to=(%.0f,%.0f,%.0f) distance=%.0f\n",slot,weaponId,flight.previous.x,flight.previous.y,flight.previous.z,position.x,position.y,position.z,distance);
     if (distance<0.01f) return 0;
     Vec3 direction=delta*(1/distance);
     Hit hit=Trace(flight.previous,direction,distance+0.01f);

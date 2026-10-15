@@ -119,6 +119,19 @@ They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
   launches and ammo consumption occurred, with no recorded impact or health
   change. These are not passed collision tests. An intervening attempt crashed
   in Wine's `FAudio_PlatformInit` before firing and supplies no aiming evidence.
+- `runtime-aim-flame-close-body`: short-range Chris flamethrower test with
+  camera pitch 0.25 and a frozen target 3300 units along the camera ray. Swept
+  flames struck enemy 2 shoulder joint 6; health 61 -> 41, hit state 51, ammo
+  50 -> 12. The pre-fire capture places the crosshair on the target's arm.
+  Long-range misses do not establish a collision failure: flame effects retain
+  their original limited phase velocity/lifetime. Moving targets, fire visuals
+  and launch independence for this weapon still require verification.
+- `runtime-aim-ingram-v2`: original bonus weapon 0x6f loaded and repeatedly
+  selected enemy 2 shoulder joint 6; health 61 -> 52, hit state 19, ammo stayed
+  50 (original infinite-ammo behavior). Muzzle selection now uses firing table
+  entries 12/13 for Ingram/Minimi instead of falling back to the hand origin.
+  The mapping is checked by the host geometry harness; Minimi runtime testing
+  remains pending.
 - For gameplay scenarios, `RE1_GAMEPLAY_TEST_ROOM` selects an exact stage/room
   when entering the debug picker. It requires `RE1_GAMEPLAY_TEST_FILE`; normal
   gameplay is unaffected. This avoids timed room-arrow batches racing boot

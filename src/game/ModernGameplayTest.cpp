@@ -85,7 +85,7 @@ void ModernGameplayTest_Update(void) {
         ModernCamera_TestAim(a,b);
     } else if (!strcmp(op,"equip") && fields>=5) {
         int id=(int)a;
-        if (id>=1 && id<=10) {
+        if ((id>=1 && id<=10) || id==0x6f || id==0x70) {
             g_EquippedItemId=1;
             unsigned char* slots=(unsigned char*)g_ItemSlotsPointer;
             slots[0]=(unsigned char)id;slots[1]=50;

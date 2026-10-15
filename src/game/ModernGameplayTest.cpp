@@ -1,0 +1,94 @@
+// Port addition: file commands for reproducible gameplay tests without focus.
+// Dormant unless RE1_GAMEPLAY_TEST_FILE is supplied. Commands set fixtures or
+// inspect state; firing/movement remains driven by the normal input hook.
+#include "../Globals.h"
+#include "../DebugPrint.h"
+#include "ModernGameplayTest.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cmath>
+extern void ModernCamera_TestAim(float yaw,float pitch);
+extern char g_testShotName[64];
+extern DWORD g_animObjectBuffer[0x680];
+extern bool ModernCamera_GetView(float from[3],float to[3]);
+namespace { bool s_freezeEnemies=false; }
+bool ModernGameplayTest_FreezeEnemies(void) {
+    return std::getenv("RE1_GAMEPLAY_TEST_FILE") && s_freezeEnemies;
+}
+void ModernGameplayTest_Update(void) {
+    static const char* path=std::getenv("RE1_GAMEPLAY_TEST_FILE");
+    static int last=0;
+    if (!path || g_debugMenuOpen || g_roomTransitionBusy) return;
+    FILE* f=fopen(path,"r");if (!f) return;
+    int sequence,stage,room;char op[32];float a=0,b=0,c=0,d=0;
+    int fields=fscanf(f,"%d %d %x %31s %f %f %f %f",&sequence,&stage,&room,op,&a,&b,&c,&d);fclose(f);
+    if (fields<4 || sequence<=last || (stage!=-1 && (stage!=g_stageId+1 || room!=g_roomId))) return;
+    if (g_playerEntity.animationId==8 && strcmp(op,"control")) return;
+    last=sequence;
+    if (!strcmp(op,"control")) {
+        // Explicit fixture teardown: remove the opening cinematic before
+        // testing free movement. Normal room transitions still run scripts.
+        for (int i=0;i<8;++i) g_ScdEventTable[i].active=0;
+        g_main_state_flags&=~(MSF_CAMERA_LOCK|MSF_INTENSITY_RAMP);
+        g_spriteAnimIntensity=0;g_message_flags=0xffff;
+        g_playerEntity.animationId=1;g_playerEntity.animFrameId=0;
+        g_playerEntity.action_behavior=0;g_playerEntity.action_state=0;
+        g_playerEntity.lookAtFlags=0;
+    } else if (!strcmp(op,"freeze") && fields>=5) {
+        s_freezeEnemies=a!=0;
+    } else if (!strcmp(op,"target") && fields>=7) {
+        // Put an existing posed actor on the real camera ray. c is the
+        // requested hit height above the actor's origin (Y-down world).
+        int index=(int)a;float from[3],to[3];
+        if (index>=0 && index<30 && ModernCamera_GetView(from,to)) {
+            float dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+            float length=std::sqrt(dx*dx+dy*dy+dz*dz);
+            if (length>1) {
+                Entity& e=g_EnemiesList[index];
+                int* t=e.scaMatrixData.localMatrix.t;
+                t[0]=(int)(from[0]+dx*b/length);t[1]=(int)(from[1]+dy*b/length+c);t[2]=(int)(from[2]+dz*b/length);
+                e.position.x=(short)t[0];e.position.y=(short)t[1];e.position.z=(short)t[2];
+            }
+        }
+    } else if (!strcmp(op,"player") && fields>=8) {
+        int* t=g_playerEntity.scaMatrixData.localMatrix.t;t[0]=(int)a;t[1]=(int)b;t[2]=(int)c;
+        g_playerEntity.position.x=(short)a;g_playerEntity.position.y=(short)b;g_playerEntity.position.z=(short)c;
+        g_playerEntity.posY=(unsigned short)(short)b;g_playerEntity.directionAngle=(short)d;
+        g_playerEntity.animationId=1;g_playerEntity.animFrameId=0;g_playerEntity.action_behavior=0;g_playerEntity.action_state=0;
+        g_playerEntity.zoneFlags=0;g_playerEntity.isBeingAttackedFlag=0;
+    } else if (!strcmp(op,"enemy") && fields>=8) {
+        int index=(int)a;
+        if (index>=0 && index<30 && g_EnemiesList[index].status_flags) {
+            Entity& e=g_EnemiesList[index];
+            e.scaMatrixData.localMatrix.t[0]=(int)b;e.scaMatrixData.localMatrix.t[1]=(int)c;e.scaMatrixData.localMatrix.t[2]=(int)d;
+            e.position.x=(short)b;e.position.y=(short)c;e.position.z=(short)d;
+        }
+    } else if (!strcmp(op,"aim") && fields>=6) {
+        ModernCamera_TestAim(a,b);
+    } else if (!strcmp(op,"equip") && fields>=5) {
+        int id=(int)a;
+        if (id>=1 && id<=10) {
+            g_EquippedItemId=1;
+            unsigned char* slots=(unsigned char*)g_ItemSlotsPointer;
+            slots[0]=(unsigned char)id;slots[1]=50;
+            g_playerEntity.equippedWeaponId=(unsigned char)id;
+            Entity* saved=ENTITY;ENTITY=(Entity*)&g_playerEntity;
+            LoadEquippedWeaponAnimation((unsigned char)id,14,(unsigned int)g_animationBuffer,(unsigned int)g_animObjectBuffer);
+            ENTITY=saved;
+        }
+    } else if (!strcmp(op,"capture")) {
+        snprintf(g_testShotName,sizeof(g_testShotName),"gameplay-%04d.ppm",sequence);
+    }
+    dbg_printf("[gameplay-test] seq=%d op=%s stage=%u room=%02X player=(%d,%d,%d) yaw=%d weapon=%d behavior=%d ammo=%d\n",
+        sequence,op,g_stageId+1,g_roomId,g_playerEntity.scaMatrixData.localMatrix.t[0],
+        g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2],
+        g_playerEntity.directionAngle,g_playerEntity.equippedWeaponId,g_playerEntity.action_behavior,
+        g_EquippedItemId?((unsigned char*)g_ItemSlotsPointer)[g_EquippedItemId*2-1]:0);
+    for (int i=0;i<30;++i) {
+        Entity& e=g_EnemiesList[i];if (!(e.status_flags&1)) continue;
+        dbg_printf("[gameplay-test] enemy=%d type=%u health=%d state=%u hit=%u position=(%d,%d,%d) joints=%u\n",
+            i,e.id,e.health,e.state,e.hit_state,e.scaMatrixData.localMatrix.t[0],
+            e.scaMatrixData.localMatrix.t[1],e.scaMatrixData.localMatrix.t[2],e.jointCount);
+    }
+}

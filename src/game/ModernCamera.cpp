@@ -27,6 +27,7 @@
 // Enabled by [Game] ModernCamera=1 or RE1_MODERN_CAMERA=1.
 #include "../Globals.h"
 #include "../DebugPrint.h"
+#include "ModernAim.h"
 #include "../marni/MarniXInput.h"
 #include <cmath>
 #include <cstdio>
@@ -342,6 +343,17 @@ void ModernCamera_Update(void)
     // Right stick: orbit and tilt.
     float rx = 0.0f, ry = 0.0f, rmag = 0.0f;
     const bool stick = MarniXInput::GetRightStick(&rx, &ry, &rmag) && rmag > 0.0f;
+    const bool aiming = ModernAim_Active();
+    // Port addition: keyboard/D-pad aim controls the same continuous view as
+    // the right stick. Player animation input is consumed by ModernAim.
+    if (aiming && !stick) {
+        if (g_PlayerDpadHeld & 2) s_yaw = WrapAngle(s_yaw + kYawSpeed * 0.55f);
+        if (g_PlayerDpadHeld & 8) s_yaw = WrapAngle(s_yaw - kYawSpeed * 0.55f);
+        if (g_PlayerDpadHeld & (4 | 0x20)) s_pitch -= kPitchSpeed * 0.55f;
+        if (g_PlayerDpadHeld & (1 | 0x10)) s_pitch += kPitchSpeed * 0.55f;
+        if (s_pitch < kMinPitch) s_pitch = kMinPitch;
+        if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
+    }
     if (stick) {
         s_yaw = WrapAngle(s_yaw - rx * kYawSpeed);
         s_pitch -= ry * kPitchSpeed;
@@ -354,7 +366,7 @@ void ModernCamera_Update(void)
     const bool tank = !g_bAlternateControls || MarniXInput::IsDpadActive() ||
                       !MarniXInput::GetLeftStick(NULL, NULL, NULL);
     const bool moving = (g_PlayerDpadHeld & 0x0f) != 0;
-    if (!stick && tank && moving) {
+    if (!aiming && !stick && tank && moving) {
         const float behind = WrapAngle(PlayerHeading() - s_yaw);
         const float yaw = WrapAngle(s_yaw + behind * 0.08f);
         const float pitch = s_pitch + (kDefaultPitch - s_pitch) * 0.05f;
@@ -609,4 +621,12 @@ void ModernCamera_Update(void)
     set_scene_render_param(kFocal);
     MatrixToCamera((MATRIX*)cam);
     s_wasActive = true;
+}
+
+// Explicit test-only view setup; production input still drives firing.
+void ModernCamera_TestAim(float yaw, float pitch)
+{
+    if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;
+    s_yaw=WrapAngle(yaw);
+    s_pitch=pitch<kMinPitch?kMinPitch:(pitch>kMaxPitch?kMaxPitch:pitch);
 }

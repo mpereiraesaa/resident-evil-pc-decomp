@@ -1,0 +1,193 @@
+// Port addition: crosshair-directed aiming against the current animated meshes.
+#include "../Globals.h"
+#include "../DebugPrint.h"
+#include "ModernAim.h"
+#include "entities/EntityCommon.h"
+#include "ModernGameplayMath.h"
+#include "TmdRenderer.h"
+#include "../marni/Marni3DObject.h"
+#include <cstdlib>
+#include <cstdint>
+
+extern bool ModernCamera_Active(void);
+extern bool ModernCamera_GetView(float from[3], float to[3]);
+extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
+namespace {
+using namespace ModernGeometry;
+const float kPi=3.14159265358979f;
+// Port-only state, not part of the original save/game-init block.
+float s_pitch=0;
+bool Disabled() { const char* v=std::getenv("RE1_MODERN_AIM"); return v && v[0]=='0'; }
+Vec3 From(const int t[3]) { return {(float)t[0],(float)t[1],(float)t[2]}; }
+float WorldHit(Vec3 o, Vec3 d, float limit) {
+    float origin[3]={o.x,o.y,o.z}, direction[3]={d.x,d.y,d.z};
+    return Room3D_Raycast(origin,direction,limit,0);
+}
+// Raycast loaded renderer geometry in each joint's animated local space.
+// Uses the same vertex buffers as HD/refined meshes; detached/hidden parts
+// are excluded by the same flags as render_entity.
+float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part) {
+    if (!ent->jointsStructs || !ent->animHeader) return limit;
+    Entity* saved=ENTITY;
+    ENTITY=ent;
+    EntityComputeJointWorldMatrices(*(unsigned short*)&ent->pad_ca);
+    ENTITY=saved;
+    for (int j=0;j<ent->jointCount;++j) {
+        JointStruct& joint=ent->jointsStructs[j];
+        if (!joint.anim_object || (joint.flags&1)==0) continue;
+        unsigned int* object=(unsigned int*)joint.anim_object;
+        if (object[4]!=0) continue; // complex room objects are not character parts
+        BYTE* slot=(BYTE*)(uintptr_t)object[8];
+        uintptr_t base=(uintptr_t)g_tmdObjectBuffer, p=(uintptr_t)slot;
+        if (p<base || p>=base+TMD_CLEANUP_SLOT_COUNT*TMD_SLOT_STRIDE || (p-base)%TMD_SLOT_STRIDE) continue;
+        int count=*(int*)(slot+0x4c0);
+        if (count<0 || count>16) continue;
+        MATRIX& m=joint.world;
+        // Loaded viewport vertices already negate local Y. The GTE
+        // stores world translations in Y-down and its rotation output in
+        // Y-up (ApplyMatrix negates output Y). Match that convention here.
+        Vec3 columns[3]={{m.m[0][0]/4096.0f,-m.m[1][0]/4096.0f,m.m[2][0]/4096.0f},
+                         {m.m[0][1]/4096.0f,-m.m[1][1]/4096.0f,m.m[2][1]/4096.0f},
+                         {m.m[0][2]/4096.0f,-m.m[1][2]/4096.0f,m.m[2][2]/4096.0f}};
+        float determinant=Dot(columns[0],Cross(columns[1],columns[2]));
+        if (std::fabs(determinant)<0.00001f) continue;
+        Vec3 rows[3]={Cross(columns[1],columns[2])*(1/determinant),
+                       Cross(columns[2],columns[0])*(1/determinant),
+                       Cross(columns[0],columns[1])*(1/determinant)};
+        Vec3 delta=origin-From(m.t);
+        Vec3 o={Dot(rows[0],delta),Dot(rows[1],delta),Dot(rows[2],delta)};
+        Vec3 d={Dot(rows[0],direction),Dot(rows[1],direction),Dot(rows[2],direction)};
+        for (int k=0;k<count;++k) {
+            CMarniViewport2* elem=(CMarniViewport2*)(slot+k*0x4c);
+            const float* vb=(const float*)elem->m_pVertexBuffer;
+            const WORD* ib=(const WORD*)elem->m_pIndexBuffer;
+            int n=elem->m_primitiveType;
+            if (!vb || !ib || (n!=3 && n!=4)) continue;
+            // Match the renderer: packed three/four-index primitive lists.
+            int stride=n;
+            for (unsigned int f=0;f<elem->m_listCount;++f) {
+                const WORD* ids=ib+f*stride;
+                if (ids[0]>=elem->m_vertexCount || ids[1]>=elem->m_vertexCount || ids[2]>=elem->m_vertexCount || (n==4 && ids[3]>=elem->m_vertexCount)) continue;
+                Vec3 v[4];
+                for (int i=0;i<n;++i) { const float* a=vb+ids[i]*11; v[i]={a[0],a[1],a[2]}; }
+                float hit=Triangle(o,d,v[0],v[1],v[2],limit);
+                if (n==4) hit=Triangle(o,d,v[0],v[2],v[3],hit);
+                if (hit<limit) {limit=hit; *part=j;}
+            }
+        }
+    }
+    return limit;
+}
+struct Hit { Entity* enemy; float distance; int part; };
+Hit Trace(Vec3 origin, Vec3 dir, float limit) {
+    Hit result={NULL,WorldHit(origin,dir,limit),-1};
+    for (int i=0;i<30;++i) {
+        Entity* e=&g_EnemiesList[i];
+        if (!(e->status_flags&1) || e->id>=NPC_ENTITIES_IDS || e->health<0) continue;
+        int part=-1;
+        float t=EntityHit(e,origin,dir,result.distance,&part);
+        if (t<result.distance) result={e,t,part};
+    }
+    return result;
+}
+}
+
+bool ModernAim_Active(void) {
+    return !Disabled() && ModernCamera_Active() &&
+        (g_PlayerDpadHeld&0x100) && g_playerEntity.animationId!=8 &&
+        g_playerEntity.equippedWeaponId>=2 &&
+        (g_playerEntity.equippedWeaponId<=10 || g_playerEntity.equippedWeaponId>=0x6f);
+}
+void ModernAim_PrepareInput(void) {
+    if (!ModernAim_Active()) {s_pitch=0;return;}
+    float from[3],to[3];
+    if (!ModernCamera_GetView(from,to)) return;
+    Vec3 dir=Unit(Vec3{to[0]-from[0],to[1]-from[1],to[2]-from[2]});
+    float yaw=std::atan2(-dir.z,dir.x);
+    g_playerEntity.directionAngle=(short)((int)(yaw*4096/(2*kPi))&4095);
+    s_pitch=std::atan2(dir.y,std::sqrt(dir.x*dir.x+dir.z*dir.z));
+    g_playerEntity.weaponAimState=2; // preserve raise state, disable target lock
+    g_playerEntity.unk_b8=0;
+    g_playerEntity.weaponAimFlags=(g_playerEntity.weaponAimFlags&0x1f)|0x40;
+    g_playerEntity.flags=(g_playerEntity.flags&0x1f)|0x40;
+    // Camera handles directions while aiming; the original animation machine
+    // sees neutral aim, keeping recoil/reload/weapon timings intact.
+    g_PlayerDpadHeld&=~0x3f;
+    g_PlayerDpadPressed&=~0x3f;
+}
+void ModernAim_ApplyPose(void) {
+    if (!ModernAim_Active() || !g_playerEntity.jointsStructs || g_playerEntity.jointCount<15 ||
+        g_playerEntity.action_behavior<0x12 || g_playerEntity.action_behavior>0x1a) return;
+    // Apply pitch in world space to torso/head/arms. Legs remain planted.
+    // Base matrices are rebuilt every frame; never accumulate into animation data.
+    JointStruct* joints=g_playerEntity.jointsStructs;
+    Vec3 pivot=From(joints[0].world.t);
+    float yaw=(g_playerEntity.directionAngle&4095)*(2*kPi/4096);
+    Vec3 axis={std::sin(yaw),0,std::cos(yaw)};
+    float c=std::cos(s_pitch),sn=std::sin(s_pitch);
+    const int parts[]={0,1,9,10,11,12,13,14,15};
+    for (int idx:parts) {
+        if (idx>=g_playerEntity.jointCount) continue;
+        MATRIX& m=joints[idx].world;
+        auto rotate=[&](Vec3 v) {return v*c+Cross(axis,v)*sn+axis*(Dot(axis,v)*(1-c));};
+        Vec3 t=pivot+rotate(From(m.t)-pivot);
+        m.t[0]=(int)t.x; m.t[1]=(int)t.y; m.t[2]=(int)t.z;
+        for (int col=0;col<3;++col) {
+            Vec3 v=rotate({(float)m.m[0][col],-(float)m.m[1][col],(float)m.m[2][col]});
+            m.m[0][col]=(short)v.x;m.m[1][col]=(short)-v.y;m.m[2][col]=(short)v.z;
+        }
+    }
+}
+Entity* ModernAim_SelectTarget(unsigned int weaponId) {
+    float from[3],to[3];
+    if (!ModernCamera_GetView(from,to)) return NULL;
+    const float range=weaponId==6 ? 6000.0f : 60000.0f;
+    Vec3 camera={from[0],from[1],from[2]};
+    Vec3 sight=Unit(Vec3{to[0]-from[0],to[1]-from[1],to[2]-from[2]});
+    // Refresh the current weapon pose, including the continuous aim pitch.
+    Entity* saved=ENTITY;ENTITY=(Entity*)&g_playerEntity;
+    EntityComputeJointWorldMatrices(g_playerEntity.unk_ca);
+    ModernAim_ApplyPose();ENTITY=saved;
+    Vec3 muzzle=From(g_playerEntity.scaMatrixData.localMatrix.t)+Vec3{0,-2000,0};
+    if (g_playerEntity.jointsStructs && g_playerEntity.jointCount>14) {
+        MATRIX& hand=g_playerEntity.jointsStructs[14].world;
+        muzzle=From(hand.t);
+        int index=(int)g_playerEntity.equippedWeaponId-2;
+        if (index>=0 && index<9) {
+            SVECTOR local={(short)g_weaponFireBillboard[index].x,(short)g_weaponFireBillboard[index].y,(short)g_weaponFireBillboard[index].z,0};
+            VECTOR offset;ApplyMatrix(&hand,&local,&offset);
+            muzzle=muzzle+Vec3{(float)offset.x,(float)offset.y,(float)offset.z};
+        }
+    }
+    // The camera boom may sit outside a wall deliberately culled by the
+    // renderer after entry. Begin sight testing at the muzzle depth plane,
+    // keeping the same screen ray without treating walls behind the actor
+    // as targets. The second ray still checks every muzzle obstruction.
+    float sightStart=Dot(muzzle-camera,sight);
+    if (sightStart<0) sightStart=0;
+    Vec3 sightOrigin=camera+sight*sightStart;
+    Hit target=Trace(sightOrigin,sight,range);
+    Vec3 point=sightOrigin+sight*target.distance;
+    Vec3 delta=point-muzzle;
+    float distance=Length(delta);
+    Hit hit=Trace(muzzle,Unit(delta),distance+20.0f);
+    bool zombie=hit.enemy && (hit.enemy->id==ENEMY_ZOMBIE || hit.enemy->id==ENEMY_ZOMBIE_NAKED || hit.enemy->id==ENEMY_ZOMBIE_VARIANT);
+    // Original reactions read the up bit for headshots; derive it from the
+    // intersected animated head rather than the camera's pitch alone.
+    g_playerEntity.flags=(g_playerEntity.flags&0x1f)|((zombie && hit.part==2)?0x20:0x40);
+    g_playerDisplacement=(int)hit.distance;
+    dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f sightEnemy=%d\n",
+        weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance,
+        target.enemy?(int)(target.enemy-g_EnemiesList):-1);
+    return hit.enemy;
+}
+void ModernAim_DrawReticle(void) {
+    if (!ModernAim_Active()) return;
+    // Game-space centre agrees with the modern camera's centre ray in both
+    // 4:3 and native-wide presentation. Queue above the scene through draw_rect.
+    auto bar=[](int x,int y,int w,int h) {
+        auto r=g_rect;r.textureId=0;r.x=x+160-g_ScreenOffsetX;r.y=y+120-g_ScreenOffsetY;r.w=w;r.h=h;
+        r.r=240;r.g=240;r.b=240;draw_rect(&r,0,0);
+    };
+    bar(-7,-1,4,2);bar(3,-1,4,2);bar(-1,-7,2,4);bar(-1,3,2,4);
+}

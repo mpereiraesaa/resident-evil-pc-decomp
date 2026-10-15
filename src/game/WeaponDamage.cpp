@@ -1,3 +1,4 @@
+#include "ModernAim.h"
 // WeaponDamage.cpp — Real-time weapon hit detection and damage application
 // apply_weapon_damage @ 0x0043c020
 // Called each frame when the player fires a weapon. Iterates all active
@@ -354,9 +355,12 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
 
     Entity* enemy = NULL;
 
+    const bool modern = ModernAim_Active() && weaponAdj != 0;
+    if (modern) enemy = ModernAim_SelectTarget(weapon_id);
+
     // Second pass: check each active enemy for weapon hit
     unsigned char idx = enemyCount;
-    while (idx != 0) {
+    while (!modern && idx != 0) {
         idx--;
         Entity* candidate = &g_EnemiesList[activeIdx[0]];
 
@@ -372,7 +376,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         activeIdx[0] = activeIdx[idx];
     }
 
-    if (enemy == NULL || (check_weapon_line_of_sight((VECTOR*)enemy->scaMatrixData.localMatrix.t) && weaponAdj < 5)) {
+    if (enemy == NULL || (modern && enemy->hit_state != 0) || (!modern && check_weapon_line_of_sight((VECTOR*)enemy->scaMatrixData.localMatrix.t) && weaponAdj < 5)) {
         return 0;
     }
 

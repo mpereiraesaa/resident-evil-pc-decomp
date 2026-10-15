@@ -111,6 +111,15 @@ static void UpdatePresentation(void)
     if (aspect > (16.0f / 9.0f)) aspect = 16.0f / 9.0f;
     const float visibleHeight = fminf(240.0f, 320.0f / aspect);
     const float travelLimit = 240.0f - visibleHeight;
+    if (ModernCamera_Active()) {
+        // Port addition: the aiming ray passes through the optical centre.
+        // Keep that centre at screen centre; automatic fixed-camera panning
+        // would otherwise move the visible crosshair away from the ray.
+        s_widescreenPan=travelLimit*0.5f;
+        s_widescreenCameraKey=0xFFFFFFFFu;
+        dx->SetPresentation(MARNI_PRESENT_CROP_16_9,s_widescreenPan);
+        return;
+    }
     float target = ProjectPlayerScreenY() - visibleHeight * 0.5f;
 
     // The right stick temporarily moves the pan around the automatic player

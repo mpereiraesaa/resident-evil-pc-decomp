@@ -55,9 +55,7 @@ def menu_rooms(stage):
 
 
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
-        extra_mods=(), hold_until=None, extra_env=None):
-    """... `hold_until` (QA sessions): send no scripted walk after the room
-    change and keep the game running until this text appears in its log."""
+        extra_mods=(), hold_until=None, extra_env=None, gameplay_driver=None):
     """Load `mesh` for (stage, target_room) through the debug menu.
 
     The three original scenarios (stage 1 rooms 0x18, 0x0B, 0x06) also require
@@ -73,6 +71,8 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     required = ("mesh_loaded",) + (("camera_transition",) if scripted else ()) + (
         ("menu_opened", "menu_closed") if (stage == 1 and target_room == 0x18) else ()
     )
+    if gameplay_driver is not None:
+        required = ("mesh_loaded",)
     if output.exists():
         raise ValueError("Use a fresh output directory to prevent stale test evidence")
     output.mkdir(parents=True)
@@ -103,6 +103,8 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             if Path(texture).name != texture or "\\" in texture:
                 raise ValueError("Unsafe texture path")
             shutil.copy2(mesh.parent / texture, mod / texture)
+    if mesh.with_suffix(".stairs").exists():
+        shutil.copy2(mesh.with_suffix(".stairs"), mod / (mesh_name + ".stairs"))
     asset_win = "Z:" + str(assets.resolve()).replace("/", "\\")
     # Further mod roots (an HD background pack, ...) rank after the mesh mod.
     mods = ";".join(["mods"] + ["Z:" + str(Path(m).resolve()).replace("/", "\\") for m in extra_mods])
@@ -231,7 +233,8 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     and not any(observed["room_events"][-1][3:])
                     and log.count("[debugmenu] room change: placed at") > placements_seen
                 )
-                if phase == "await_mesh" and ready and hold_until:
+                if phase == "await_mesh" and ready and (hold_until or gameplay_driver is not None):
+                    send_keys([])
                     phase = "interaction"
                 elif phase == "await_mesh" and ready:
                     send_keys(
@@ -241,6 +244,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     )
                     phase = "interaction"
                 result = observations(log, target_room, stage, variant)
+                driver_done = gameplay_driver(output, log, send_keys) if gameplay_driver is not None and phase == "interaction" else False
                 if hold_until:
                     if hold_until in log:
                         break
@@ -266,7 +270,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         send_keys([(key, 1500 + i * 1000 + offset, 150)
                                    for i in range(30) for key, offset in [(112, 0), (67, 500)]])
                         phase = "await_debug_menu"
-                elif all(result[k] for k in required) and (scripted or phase == "interaction" and time.monotonic() - start > 40):
+                elif all(result[k] for k in required) and (driver_done if gameplay_driver is not None else (scripted or phase == "interaction" and time.monotonic() - start > 40)):
                     break
                 time.sleep(0.5)
             result["mesh_sha256"] = hashlib.sha256(
@@ -278,7 +282,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             result["driver_phase"] = phase
             result["elapsed_seconds"] = round(time.monotonic() - start, 2)
             result["process_exit_before_cleanup"] = process.poll()
-            result["passed"] = all(result.get(k, False) for k in required)
+            result["passed"] = all(result.get(k, False) for k in required) and (gameplay_driver is None or driver_done)
             result["scope"] = (
                 f"{mesh_name.upper()} smoke test: {', '.join(required)}; no visual fidelity, item transfer or save assertions"
             )

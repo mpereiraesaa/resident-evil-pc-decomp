@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Run JSON fixture/input scenarios in a private Wine prefix.
+
+Completion of a scenario is a transport check, not a gameplay correctness
+assertion. Inspect logged health/ammo/transitions and captured frames as well.
+Each step has `after` seconds since the previous step, optional `command`
+(runtime fixture command), optional `keys` [[virtual key,start ms,hold ms]].
+"""
+import argparse,json,os,time,shutil
+from pathlib import Path
+from check_room3d_runtime import run
+
+class Driver:
+    def __init__(self,steps,stage,room):
+        self.steps=steps;self.stage=stage;self.room=room;self.index=0;self.start=None;self.pending=None
+    def __call__(self,out,log,send_keys):
+        now=time.monotonic()
+        if self.start is None:
+            self.start=now
+            # Install frozen connected-room fixtures in this run's own mod tree.
+            fixture_root=Path(os.environ.get('RE1_TEST_CONNECTED_FIXTURES',''))
+            if os.environ.get('RE1_TEST_CONNECTED_FIXTURES'):
+                for directory in fixture_root.glob('room*'):
+                    if directory.is_dir():
+                        dest=out/'mods'/('Stage'+directory.name[4]);dest.mkdir(parents=True,exist_ok=True)
+                        for source in directory.iterdir():
+                            if source.is_file():shutil.copy2(source,dest/source.name)
+        if self.pending is not None:
+            if f'[gameplay-test] seq={self.pending} ' not in log:return False
+            self.pending=None;self.start=now
+        if self.index==len(self.steps):return now-self.start>2
+        step=self.steps[self.index]
+        if now-self.start<step.get('after',0):return False
+        if 'keys' in step:send_keys(step['keys'])
+        if 'command' in step:
+            self.pending=self.index+1
+            p=out/'gameplay-command.txt';tmp=p.with_suffix('.tmp')
+            stage=-1 if step.get('current',False) else step.get('stage',self.stage);room=step.get('room',self.room)
+            if isinstance(room,str):room=int(room,16)
+            tmp.write_text(f'{self.pending} {stage} {room:x} {step["command"]}\n');tmp.replace(p)
+        self.index+=1;self.start=now
+        return False
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    for arg in ('exe','assets','mesh','out','scenario','prefix'):p.add_argument('--'+arg,type=Path,required=True)
+    p.add_argument('--room',type=lambda s:int(s,16),default=1);p.add_argument('--stage',type=int,default=1)
+    p.add_argument('--character',choices=('chris','jill'),default='chris');a=p.parse_args()
+    os.environ['WINEPREFIX']=str(a.prefix.resolve())
+    os.environ['RE1_GAMEPLAY_TEST_FILE']='gameplay-command.txt'
+    os.environ['RE1_MODERN_CAMERA']='1'
+    driver=Driver(json.loads(a.scenario.read_text()),a.stage,a.room)
+    result=run(a.exe,a.assets,a.mesh,a.out,timeout=220,target_room=a.room,stage=a.stage,character=a.character,gameplay_driver=driver)
+    result['scenario_steps_completed']=driver.index;result['scenario_steps']=len(driver.steps)
+    result['scope']='Scenario transport and mesh load only; gameplay requires inspecting shot, health, ammo, transition and screenshot evidence.'
+    (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps(result,indent=2));raise SystemExit(0 if result['passed'] else 1)

@@ -1,3 +1,6 @@
+#include "ModernStairs.h"
+#include "ModernGameplayTest.h"
+#include "ModernAim.h"
 // GameLoop.cpp - Main gameplay loop (game_loop at 0x00480b30)
 // Decompiled from Ghidra with original addresses.
 //
@@ -221,6 +224,7 @@ LAB_00480d7c:
                 }
                 // Port addition: the modern follow camera replaces the fixed
                 // camera for this tick when the room has a Room3D mesh.
+                ModernGameplayTest_Update();
                 {
                     ProfileScope scope(PROFILE_CAMERA);
                     ModernCamera_Update();
@@ -305,7 +309,8 @@ LAB_00480e89:
                 // Debug menu open: pause entity/enemy updates while it is up.
                 // g_debugMenuOpen stays 0 while debug features are disabled.
                 if (g_debugMenuOpen == 0) {
-                    update_entities();
+                    ModernAim_PrepareInput();
+                    if (!ModernGameplayTest_FreezeEnemies()) update_entities();
                 }
 
                 if (((g_playerEntity.zoneFlags & 0x20) != 0) ||
@@ -319,6 +324,7 @@ LAB_00480e89:
                 update_player_anim();
                 g_main_state_flags2 &= ~MSF2_EFFECT_ZONE;
                 update_player_position(&g_playerEntity, 1);
+                ModernStairs_Update();
 
                 // 0x00480ecf-0x00480f70: Screen effects, room objects, entity
                 // and player rendering, 2D effects and room sprites.
@@ -358,9 +364,12 @@ LAB_00480e89:
                     ENTITY = (Entity*)&g_playerEntity;
                     EntityComputeJointWorldMatrices(g_playerEntity.unk_ca);
                     EntityApplyLookAtRotation();
+                    ModernAim_ApplyPose();
                     if (g_dwEntityRenderEnabled != 0) {
                         render_entity((Entity*)&g_playerEntity);
                     }
+
+                    ModernAim_DrawReticle();
 
                     // 0x00480f6e-0x00480f70: 2D effects and room sprites
                     update_2d_effects();

@@ -12,6 +12,53 @@ room = "ROOM50E0"
 title = "Lab save room"
 seed = 5140
 
+
+# Keep foreground furniture out of the far wall projections. Native concrete
+# grain supplies the sides hidden behind the two fixed cameras.
+unpainted = ["concrete.hidden", "concrete.ceiling", "steel.shelf", "iron.bed"]
+untiled = ["steel", "iron", "brass", "shade", "velvet", "enamel.red"]
+projection_cameras = { concrete=[1], "concrete.floor"=[1], "door.lab"=[0], "linen"=[1], "steel.desk"=[1], "paper.cork"=[1] }
+projection_sharpness = { "door.lab"=0.0, linen=0.0, "steel.desk"=0.0, "paper.cork"=0.0 }
+projection_fade = { "door.lab"=0.0, linen=0.0, "steel.desk"=0.0, "paper.cork"=0.0 }
+projection_facing = { "door.lab"=0.0, linen=0.0, "steel.desk"=0.0 }
+projection_edge_exempt = ["door.lab", "linen", "steel.desk", "paper.cork"]
+
+[[exemplar]]
+material = "concrete"
+camera = 1
+at = [5735, -5323, 10900]
+a = [7020, -5456, 10900]
+b = [5725, -4361, 10900]
+side = 900
+
+[[exemplar]]
+material="concrete.hidden"
+like="concrete"
+
+[[exemplar]]
+material="concrete.ceiling"
+like="concrete"
+
+[[exemplar]]
+material = "concrete.floor"
+camera = 1
+at = [4867, 0, 6642]
+a = [5540, 0, 6347]
+b = [4609, 0, 5615]
+side = 900
+
+[[exemplar]]
+material = "steel.shelf"
+camera = 1
+at = [9500, -3189, 5998]
+a = [9500, -3153, 5424]
+b = [9500, -2669, 5982]
+side = 900
+
+[[exemplar]]
+material="iron.bed"
+like="steel.shelf"
+
 [shell]
 floor = 0
 ceiling = -6300
@@ -23,6 +70,8 @@ trim = "steel"
 cell = 800
 
 [materials]
+"concrete.hidden" = [0.50,0.49,0.46]
+"iron.bed" = [0.55,0.55,0.52]
 concrete = { color = [0.50, 0.49, 0.46], stains = 0.7 }
 "concrete.floor" = { color = [0.46, 0.45, 0.42], stains = 0.4 }
 "concrete.ceiling" = { color = [0.30, 0.30, 0.28], stains = 0.3 }
@@ -45,6 +94,7 @@ ambient = [0.18, 0.18, 0.17]
 
 [[zone]]
 box = [1900, 2400, 9500, 10900]
+wall_materials = { west="concrete.hidden", south="concrete.hidden" }
 
 [[door]]            # south end of the west wall
 wall = "west"
@@ -105,17 +155,77 @@ top = -900
 bottom = -700
 material = "linen"
 [[object]]
-kind = "box"
-box = [5000, 9950, 5060, 10850]
-top = -1100
-bottom = 0
-material = "iron"
+kind="pipe"
+from=[5030, 0, 9980]
+to=[5030, -1100, 9980]
+radius=30
+material="iron.bed"
 [[object]]
-kind = "box"
-box = [8840, 9950, 8900, 10850]
-top = -1500
-bottom = 0
-material = "iron"
+kind="pipe"
+from=[5030, 0, 10820]
+to=[5030, -1100, 10820]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[5030, -1100, 9980]
+to=[5030, -1100, 10820]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[5030, -700, 10200]
+to=[5030, -1100, 10200]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[5030, -700, 10400]
+to=[5030, -1100, 10400]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[5030, -700, 10600]
+to=[5030, -1100, 10600]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[8870, 0, 9980]
+to=[8870, -1500, 9980]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[8870, 0, 10820]
+to=[8870, -1500, 10820]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[8870, -1500, 9980]
+to=[8870, -1500, 10820]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[8870, -700, 10200]
+to=[8870, -1500, 10200]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[8870, -700, 10400]
+to=[8870, -1500, 10400]
+radius=30
+material="iron.bed"
+[[object]]
+kind="pipe"
+from=[8870, -700, 10600]
+to=[8870, -1500, 10600]
+radius=30
+material="iron.bed"
 [[object]]
 kind = "box"
 box = [5000, 9950, 8900, 10010]

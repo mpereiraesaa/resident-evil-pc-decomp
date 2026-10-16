@@ -72,7 +72,13 @@ def floor_level(triangles):
     heights = np.round(triangles[flat, :, 1].mean(axis=1) / 50.0) * 50.0
     levels, inverse = np.unique(heights, return_inverse=True)
     weight = np.bincount(inverse, weights=area[flat])
-    return float(levels[int(np.argmax(weight))])
+    # The RDT's own floor is y = 0 in nearly every room; a reading that
+    # inherits another storey (the 2F hall over the main hall) carries a
+    # bigger floor far below. Among the levels with a real share of the
+    # flat area, take the one nearest 0.
+    substantial = weight >= 0.15 * weight.max()
+    candidates = np.nonzero(substantial)[0]
+    return float(levels[candidates[np.argmin(np.abs(levels[candidates]))]])
 
 
 def classify(triangles, level=None):

@@ -173,8 +173,19 @@ void BeginPass(void)
     size_t nearest = 0;
     for (size_t i = 1; i < points.size(); ++i)
         if (DistanceTo(points[i]) < DistanceTo(points[nearest])) nearest = i;
+    // Walk the plan's route (with its corners) from the nearest end: a pass
+    // that starts where the last one ended walks it backwards rather than
+    // wrapping from the last point straight to the first, a leg with no
+    // route that ran into walls.
     s_order.clear();
-    for (size_t i = 0; i < points.size(); ++i) s_order.push_back((nearest + i) % points.size());
+    const size_t n = points.size();
+    if (2 * nearest >= n) {
+        for (size_t i = nearest + 1; i-- > 0;) s_order.push_back(i);
+        for (size_t i = nearest + 1; i < n; ++i) s_order.push_back(i);
+    } else {
+        for (size_t i = nearest; i < n; ++i) s_order.push_back(i);
+        for (size_t i = nearest; i-- > 0;) s_order.push_back(i);
+    }
     s_step = 0;
     dbg_printf("[qa] room %d %02X pass %s from x=%d z=%d\n", CurrentRoom().stage,
                CurrentRoom().room, s_pass == 0 ? "fixed" : "modern",
@@ -313,6 +324,16 @@ void QaMode_Update(void)
                            CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
                            Target().x, Target().z, distance);
+                // The walk is the gameplay check and is logged as blocked;
+                // the stop is still photographed (a gallery reached only
+                // through another door, a planner stop past a railing), so
+                // every planned part of the room gets looked at.
+                g_playerEntity.position.x = Target().x;
+                g_playerEntity.position.z = Target().z;
+                s_phase = kSettling;
+                s_ticks = 0;
+                s_view = 0;
+                break;
             }
             ++s_step;
             StartWalking();

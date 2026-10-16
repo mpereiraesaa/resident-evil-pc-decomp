@@ -17,6 +17,54 @@ room = "ROOM50F0"
 title = "Power maze 1"
 seed = 5150
 
+
+# The native floor plates and diamond cage continue onto unseen surfaces.
+# Fit the hanging console to camera 2 rather than painting its screen on
+# the wall above a low substitute box.
+projection = { tile_fade=1500 }
+projection_cameras = { "plastic.console"=[2], "door.north"=[4], "door.south"=[7] }
+projection_sharpness = { "plastic.console"=0.0, "door.north"=0.0, "door.south"=0.0 }
+projection_facing = { "plastic.console"=0.0, "door.north"=0.0, "door.south"=0.0 }
+projection_fade = { "plastic.console"=0.0, "door.north"=0.0, "door.south"=0.0 }
+projection_edge_exempt = ["plastic.console", "door.north", "door.south"]
+untiled = ["brass","iron","tank.red","tank.yellow","steel.white","copper"]
+
+[[exemplar]]
+material="concrete.floor"
+camera=2
+at=[4218, 0, 2894]
+a=[3811, 0, 3374]
+b=[4708, 0, 3354]
+side=1000
+
+[[exemplar]]
+material="grating.cage"
+camera=5
+at=[16986, -5342, 2034]
+a=[15744, -5305, 2034]
+b=[16991, -4400, 2034]
+side=1400
+
+[[exemplar]]
+material="concrete.machine"
+camera=4
+at=[17406, -3191, 12063]
+a=[17406, -3115, 11401]
+b=[17406, -3029, 12039]
+side=1400
+
+[[exemplar]]
+material="concrete.fin"
+like="concrete.machine"
+
+[[exemplar]]
+material="concrete.dark"
+like="concrete.machine"
+
+[[exemplar]]
+material="grating.roof"
+like="grating.cage"
+
 [shell]
 floor = 0
 ceiling = -5200
@@ -28,6 +76,9 @@ trim = "iron"
 cell = 900
 
 [materials]
+"door.north"=[0.40,0.28,0.16]
+"door.south"=[0.40,0.28,0.16]
+"plastic.console"=[0.66,0.58,0.44]
 "grating.cage" = { color = [0.42, 0.26, 0.11], tile = [1100, 1100] }
 "grating.roof" = { color = [0.24, 0.15, 0.07], tile = [1400, 1400] }
 "grating.floor" = { color = [0.38, 0.27, 0.15], tile = [900, 900] }
@@ -76,16 +127,16 @@ box = [17406, 9000, 20790, 17640]
 
 [[door]]            # door in the north wall of the north corridor
 wall = "north"
-span = [11300, 12700]
-top = -3300
-material = "door.lab"
+span = [11000, 14200]
+top = -3900
+material = "door.north"
 frame = "iron"
 [[door]]            # door at the south end of the east corridor, on block 7
 wall = "south"
 line = 6876
-span = [21300, 22700]
-top = -3300
-material = "door.lab"
+span = [21200, 22750]
+top = -4100
+material = "door.south"
 frame = "iron"
 
 # Machinery. Blocks 2, 3 and 5 are zones of their own (so no cage wall
@@ -657,18 +708,25 @@ kind = "rug"
 box = [15100, 3000, 17000, 5600]
 material = "grating.floor"
 
-[[object]]          # computer console on the west wall of the south-west bay
-kind = "box"
-box = [2124, 3900, 2700, 5300]
-top = -2700
-bottom = -1300
-material = "plastic"
+# Screen/control housing measured from camera 2, with sloped keyboard lip.
 [[object]]
-kind = "box"
-box = [2700, 4000, 2720, 4700]
-top = -2600
-bottom = -2000
-material = "glass_dark"
+kind="box"
+box=[2124,4200,2500,5450]
+top=-3400
+bottom=-2420
+material="plastic.console"
+[[object]]
+kind="quad"
+at=[2500,-2420,4200]
+u=[2500,-2420,5450]
+v=[3000,-2350,4200]
+material="plastic.console"
+[[object]]
+kind="box"
+box=[2124,4200,3000,5450]
+top=-2340
+bottom=-2250
+material="plastic.console"
 
 [[object]]
 kind = "strip"

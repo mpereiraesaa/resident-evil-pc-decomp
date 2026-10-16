@@ -20,6 +20,9 @@ const float kPi=3.14159265358979f;
 // Port-only state, not part of the original save/game-init block.
 float s_pitch=0;
 bool Disabled() { const char* v=std::getenv("RE1_MODERN_AIM"); return v && v[0]=='0'; }
+bool PlayerControlsAim() {
+    return g_playerEntity.animationId==1 && g_playerEntity.isBeingAttackedFlag==0;
+}
 Vec3 From(const int t[3]) { return {(float)t[0],(float)t[1],(float)t[2]}; }
 float WorldHit(Vec3 o, Vec3 d, float limit) {
     float origin[3]={o.x,o.y,o.z}, direction[3]={d.x,d.y,d.z};
@@ -102,12 +105,15 @@ Hit Trace(Vec3 origin, Vec3 dir, float limit) {
 
 bool ModernAim_Active(void) {
     return !Disabled() && ModernCamera_Active() &&
-        (g_PlayerDpadHeld&0x100) && g_playerEntity.animationId!=8 &&
+        // Only the normal player controller owns aim. Grab/hit animations
+        // own their paired heading and must receive the original escape input.
+        (g_PlayerDpadHeld&0x100) && PlayerControlsAim() &&
         WeaponFireIndex(g_playerEntity.equippedWeaponId)>=0;
 }
 void ModernAim_PrepareInput(void) {
     if (s_shotgun.active && (!ModernCamera_Active() || s_shotgun.stage!=g_stageId ||
         s_shotgun.room!=g_roomId || g_playerEntity.equippedWeaponId!=3 ||
+        !PlayerControlsAim() ||
         g_playerEntity.action_behavior!=0x14)) s_shotgun.active=false;
     if (!ModernAim_Active()) {s_pitch=0;return;}
     float from[3],to[3];
@@ -126,6 +132,7 @@ void ModernAim_PrepareInput(void) {
     g_PlayerDpadPressed&=~0x3f;
 }
 void ModernAim_ApplyPose(void) {
+    if (!PlayerControlsAim()) return;
     bool capturedPose=!ModernAim_Active() && s_shotgun.active && g_playerEntity.equippedWeaponId==3 && g_playerEntity.action_behavior==0x14;
     if ((!ModernAim_Active() && !capturedPose) || !g_playerEntity.jointsStructs || g_playerEntity.jointCount<15 ||
         g_playerEntity.action_behavior<0x12 || g_playerEntity.action_behavior>0x1a) return;
@@ -203,7 +210,7 @@ void HitFlags(const Hit& hit) {
 bool ModernAim_HasDamageOverride(void) {return s_damageOverride;}
 bool ModernAim_HasShotgunBlast(unsigned int weaponId) {
     unsigned int frame=g_playerEntity.animation_frame_id;
-    return weaponId==3 && s_shotgun.active && s_shotgun.stage==g_stageId && s_shotgun.room==g_roomId &&
+    return PlayerControlsAim() && weaponId==3 && s_shotgun.active && s_shotgun.stage==g_stageId && s_shotgun.room==g_roomId &&
         g_playerEntity.equippedWeaponId==3 && g_playerEntity.action_behavior==0x14 && (frame==7 || frame==9);
 }
 Entity* ModernAim_SelectTarget(unsigned int weaponId) {

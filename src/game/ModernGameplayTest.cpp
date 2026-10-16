@@ -111,6 +111,9 @@ void ModernGameplayTest_Update(void) {
         TmdSetGpuModelsForTest(a!=0);
     } else if (!strcmp(op,"freeze") && fields>=5) {
         s_freezeEnemies=a!=0;
+    } else if (!strcmp(op,"health") && fields>=5 && a>=1 && a<=140) {
+        // Repeatable combat QA without changing production damage handling.
+        g_playerEntity.health=(short)a;
     } else if (!strcmp(op,"target") && fields>=7) {
         // Put an existing posed actor on the real camera ray. c is the
         // requested hit height above the actor's origin (Y-down world).
@@ -165,6 +168,10 @@ void ModernGameplayTest_Update(void) {
         g_playerEntity.directionAngle,g_playerEntity.equippedWeaponId,g_playerEntity.action_behavior,
         g_EquippedItemId?((unsigned char*)g_ItemSlotsPointer)[g_EquippedItemId*2-1]:0);
     if (!strcmp(op,"inspect") || !strcmp(op,"capture")) {
+        dbg_printf("[gameplay-test] player animation=%u frame=%u behavior=%u state=%u grabbed=%u yaw=%d\n",
+            g_playerEntity.animationId,g_playerEntity.animFrameId,
+            g_playerEntity.action_behavior,g_playerEntity.action_state,
+            g_playerEntity.isBeingAttackedFlag,g_playerEntity.directionAngle);
         float from[3],to[3];bool view=ModernCamera_GetView(from,to);
         float pitch=0;
         if (view) pitch=std::atan2(to[1]-from[1],std::sqrt((to[0]-from[0])*(to[0]-from[0])+(to[2]-from[2])*(to[2]-from[2])));

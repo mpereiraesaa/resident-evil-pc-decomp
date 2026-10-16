@@ -1815,7 +1815,8 @@ class Builder:
                         mesh.box((mid - 25, y - 40, z0 + rail), (mid + 25, y, z1 - rail), metal)
                     y -= o.get("spacing", 330)
             elif kind == "trophy":
-                # Mounted deer head: wooden plaque, head and neck, two antlers.
+                # Mounted deer head: wooden plaque, neck, head and muzzle, ears and
+                # two branching antlers.
                 side = o["wall"]
                 y, along = o["at"]
                 d = SIDES[side]
@@ -1835,11 +1836,26 @@ class Builder:
                         za, zb = sorted((wz + d[2] * out0, wz + d[2] * out1))
                         mesh.box((along + u0, v0, za), (along + u1, v1, zb), material)
                 block(-260, 260, -330, 330, 0, 60, wood)
-                block(-130, 130, -220, 160, 60, 360, fur)
-                block(-100, 100, -120, 60, 360, 620, fur)
+
+                def pt(u, v, out):
+                    # same frame as block(), as a point
+                    if side in ("west", "east"):
+                        return (wx + d[0] * out * k, y + v * k, along + u * k)
+                    return (along + u * k, y + v * k, wz + d[2] * out * k)
+                mesh.tube(pt(0, 60, 60), pt(0, -60, 340), 125 * k, fur, segments=8)                  # neck
+                mesh.tube(pt(0, -90, 330), pt(0, -20, 500), 105 * k, fur, segments=8)                # head
+                mesh.tube(pt(0, -20, 500), pt(0, 30, 660), 62 * k, fur, segments=8)                  # muzzle
                 for sgn in (-1, 1):
-                    block(sgn * 120 - 25, sgn * 120 + 25, -600, -220, 160, 210, horn)
-                    block(sgn * 120 + (0 if sgn > 0 else -160), sgn * 120 + (160 if sgn > 0 else 0), -520, -480, 160, 210, horn)
+                    mesh.tube(pt(sgn * 80, -150, 370), pt(sgn * 210, -200, 340), 32 * k, fur, segments=5)   # ear
+                    # antler: a beam sweeping out to the side and forward, rising
+                    # gently, with tines standing up from it
+                    beam = [pt(sgn * 70, -170, 400), pt(sgn * 260, -340, 470), pt(sgn * 470, -450, 560),
+                            pt(sgn * 620, -500, 700)]
+                    for p0, p1 in zip(beam, beam[1:]):
+                        mesh.tube(p0, p1, 30 * k, horn, segments=5)
+                    for root, tip in ((beam[1], pt(sgn * 230, -600, 520)), (beam[2], pt(sgn * 450, -650, 640)),
+                                      (beam[2], pt(sgn * 560, -620, 520)), (beam[0], pt(sgn * 150, -230, 580))):
+                        mesh.tube(root, tip, 22 * k, horn, segments=5)
             else:
                 raise ValueError(f"unknown object kind {kind}")
             mesh.set_group(None)

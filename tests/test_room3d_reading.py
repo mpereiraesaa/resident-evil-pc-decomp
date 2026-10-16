@@ -231,6 +231,21 @@ class BuilderKindTests(unittest.TestCase):
         halberd = bounds('facing = "south"\n')
         self.assertAlmostEqual(halberd[:, 1].min(), -5500, delta=40)  # spike tip
 
+    def test_trophy_head_and_antlers_stand_off_the_wall(self):
+        _, mesh = self.build('[[object]]\nkind = "trophy"\nwall = "west"\nat = [-3000, 5000]\n')
+        verts, material, horn = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append([float(c) for c in line.split()[1:4]])
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'paper':
+                horn += [verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]]
+        horn = np.array(horn)
+        self.assertLess(horn[:, 1].min(), -3000 - 600)               # antlers rise above the mount
+        self.assertGreater(horn[:, 0].min(), 1764)                     # all in front of the west wall
+        self.assertGreater(np.ptp(horn[:, 2]), 1100)                   # and spread wide both ways
+
     def test_zone_can_turn_the_dado_off(self):
         reading = 'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -4200\ndado = 1200\n'
         a = Builder(load_reading_text(reading + '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'), ASSETS / 'Stage4' / 'ROOM4020.RDT')

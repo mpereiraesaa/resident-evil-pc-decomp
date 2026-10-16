@@ -5,6 +5,44 @@
 room = "ROOM4020"
 title = "001 bathroom"
 seed = 4020
+# Art fades into the tiles over 1200 (the edges stepped light/dark beside
+# the tub and toilet).
+projection = { tile_fade = 1200 }
+# The round enamel pieces (a box tub, cylinder toilet) never register with
+# the art: painted, they were a patchwork of art scraps and pale procedural
+# blocks. No camera paints them; enamel (toilet, basin, the tub's inside)
+# tiles from the tub's speckled inside in cam1, the tub's outside from its
+# black side.
+unpainted = ["porcelain", "iron.tub"]
+[[exemplar]]
+material = "porcelain"
+camera = 1
+at = [2100, -700, 3700]   # clean of the towel in the HD art too
+side = 400
+a = [2100, -700, 4100]
+b = [2500, -700, 3700]
+[[exemplar]]
+material = "iron.tub"
+camera = 1
+at = [3150, -300, 4500]
+side = 500
+a = [3150, -300, 5000]
+b = [3150, -800, 4500]
+# The stained dado and the parquet floor showed procedural tiles beside
+# their art (steps of light and dark): cam1's north-wall dado and a square
+# of its floor checker.
+[[exemplar]]
+material = "plaster.stain"
+camera = 1
+at = [3200, -200, 8130]
+side = 1000
+a = [4200, -200, 8130]
+b = [3200, -1000, 8130]
+[[exemplar]]
+material = "planks.floor"
+camera = 1
+at = [4000, 0, 5000]
+side = 1000
 
 [shell]
 floor = 0
@@ -12,7 +50,7 @@ ceiling = -4200
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
-dado = 1100
+dado = 1150          # cam1: stained plaster to -1150, a board band to -1700
 dado_material = "plaster.stain"
 chair_rail = true
 skirting = 120
@@ -26,14 +64,15 @@ cell = 600
 wood = [0.32, 0.20, 0.11]
 door = [0.36, 0.24, 0.12]
 porcelain = [0.60, 0.66, 0.52]
+"iron.tub" = [0.10, 0.11, 0.10]
 linen = [0.56, 0.52, 0.44]
 carpet = { color = [0.44, 0.30, 0.20], motif = [0.56, 0.46, 0.30] }
 
 [lighting]
 ambient = [0.144, 0.132, 0.096]
 
-[[zone]]
-box = [1764, 2250, 7074, 8136]
+[[zone]]            # cam1 puts the west wall's corner at x 2080 (collision 1764)
+box = [2080, 2250, 7074, 8136]
 
 [[door]]            # east wall, south end (the door zone straddles x 7074)
 wall = "east"
@@ -43,23 +82,65 @@ material = "door"
 
 [[object]]          # roll-top tub along the west wall (collision block 4), towel over its side
 kind = "tub"
-box = [1764, 1900, 3420, 5004]
+box = [2080, 2050, 3300, 5450]   # cams 0 and 1: a rounded rim at about -900
+top = -900
+material = "iron.tub"      # a black cast-iron tub, pale enamel inside
+inside = "porcelain"
+# The roll top is white enamel over the black iron (the tub kind draws its
+# rim in the outside's material).
 [[object]]
 kind = "box"
-box = [3420, 2600, 3560, 4000]
-top = -700
+box = [2070, 2040, 3310, 2170]
+top = -915
+bottom = -895
+material = "porcelain"
+[[object]]
+kind = "box"
+box = [2070, 5330, 3310, 5460]
+top = -915
+bottom = -895
+material = "porcelain"
+[[object]]
+kind = "box"
+box = [2070, 2040, 2200, 5460]
+top = -915
+bottom = -895
+material = "porcelain"
+[[object]]
+kind = "box"
+box = [3180, 2040, 3310, 5460]
+top = -915
+bottom = -895
+material = "porcelain"
+[[object]]
+kind = "box"
+box = [3300, 2900, 3420, 4300]
+top = -850
 bottom = -150
 material = "linen"
 [[object]]          # toilet in the north-west (block 3)
 kind = "toilet"
-scale = 1.3
-at = [2600, 7700]
-back = "north"
-[[object]]          # wall basin in the north-east (block 6)
-kind = "sink"
-mirror = true
-wall = "north"
-at = 6300
+scale = 1.3         # cam1: cistern on the west wall beside the north corner
+at = [2800, 7550]
+back = "west"
+[[object]]          # square basin on a pedestal in the north-east (block 6, cam0)
+kind = "box"
+box = [5900, 7200, 6850, 7850]
+top = -1100
+bottom = -850
+material = "porcelain"
+[[object]]
+kind = "cylinder"
+at = [6350, 7600]
+radius = 180
+top = -850
+material = "porcelain"
+[[object]]          # its tray against the north wall, a cup on it
+kind = "box"
+box = [5980, 7850, 6780, 8130]
+top = -1150
+bottom = -1100
+material = "porcelain"
 [[object]]          # radiator on the south wall beside the door
 kind = "box"
 box = [5000, 2250, 6400, 2420]
@@ -68,7 +149,7 @@ bottom = -150
 material = "linen"
 [[object]]
 kind = "rug"
-box = [4600, 3000, 6200, 4600]
+box = [3700, 2550, 4880, 4760]   # cam0
 [[object]]          # shelf with a bottle on the west wall above the tub
 kind = "wall_band"
 wall = "west"

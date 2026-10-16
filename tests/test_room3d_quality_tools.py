@@ -1,0 +1,302 @@
+"""Phase 0 quality tools (docs/ROOM3D_QUALITY_PLAN.md 3): object markers,
+the runtime-faithful renderer, orbit poses, the geometry and paint audits,
+complaint poses, the ledger and the gate rules."""
+
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import room3d_audit  # noqa: E402
+import room3d_complaints  # noqa: E402
+import room3d_gate  # noqa: E402
+import room3d_paint_audit  # noqa: E402
+import room3d_render  # noqa: E402
+from room3d_reading import Builder, load_reading  # noqa: E402
+
+ASSETS = next((p / 'assets' / 'USA' for p in (ROOT, *ROOT.parents) if (p / 'assets' / 'USA' / 'Stage1').is_dir()), None)
+
+try:
+    import moderngl
+    moderngl.create_standalone_context(backend='egl').release()
+    HAVE_GL = True
+except Exception:   # noqa: BLE001 - any failure means no headless GL here
+    HAVE_GL = False
+
+
+def build(extra, top=''):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / 'ROOMTEST.toml'
+        path.write_text('room = "ROOM4020"\nseed = 1\n' + top +
+                        '[shell]\nfloor = 0\nceiling = -4200\n'
+                        '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n' + extra)
+        reading = load_reading(path)
+    builder = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT')
+    return builder, builder.build()
+
+
+def write_obj(path, text):
+    Path(path).write_text(text)
+    return Path(path)
+
+
+BOX = """# obj object.0 box
+v 0 0 0
+v 100 0 0
+v 100 0 100
+v 0 0 100
+v 0 -100 0
+v 100 -100 0
+v 100 -100 100
+v 0 -100 100
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
+# obj -
+"""
+
+
+class MarkerTests(unittest.TestCase):
+    def test_every_object_kind_is_marked_and_closed(self):
+        _, mesh = build('[[door]]\nwall = "west"\nspan = [3000, 4000]\ntop = -3000\n'
+                        '[[object]]\nkind = "box"\nbox = [3000, 3000, 3500, 3500]\ntop = -1000\n'
+                        '[[column]]\nat = [5000, 5000]\ntop = -4200\nradius = 300\n')
+        marks = [line for line in mesh.lines if line.startswith('# obj ')]
+        names = {line.split()[2] for line in marks}
+        for expected in ('door.0', 'object.0', 'column.0', 'zone.0', 'wall.0', 'enclosure'):
+            self.assertIn(expected, names)
+        self.assertIn('# obj object.0 box', marks)
+        self.assertIn('# obj -', marks)
+
+
+class RenderMathTests(unittest.TestCase):
+    def test_look_at_matches_the_rdt_camera_projection(self):
+        camera = {'index': 0, 'origin': [4000, -4000, 2000], 'target': [6000, 0, 9000], 'roll': 0, 'fov': 230}
+        points = np.array([[5000, -1000, 6000], [6500, -2500, 8000], [3000, 0, 7000]], float)
+        sx, sy, _ = room3d_render.screen_of(points, camera, 320, 240)
+        m = room3d_render.look_at(camera['origin'], camera['target'], camera['fov'], 320, 240)
+        h = np.c_[points, np.ones(3)] @ m.T
+        ndc = h[:, :2] / h[:, 3:4]
+        np.testing.assert_allclose((ndc[:, 0] + 1) * 160, sx, atol=1e-3)
+        np.testing.assert_allclose((1 - ndc[:, 1]) * 120, sy, atol=1e-3)
+
+    def test_wide_frame_keeps_the_vertical_focal(self):
+        m4 = room3d_render.look_at([0, 0, 0], [0, 0, 1000], 220, 320, 240)
+        m16 = room3d_render.look_at([0, 0, 0], [0, 0, 1000], 220, 854, 480)
+        self.assertAlmostEqual(m4[1, 1], m16[1, 1], places=6)
+        self.assertAlmostEqual(abs(m16[0, 0]), abs(m16[1, 1]) * 480 / 854, places=6)
+
+    def test_box_axes_follow_the_runtime(self):
+        a, b = room3d_render.box_axes(np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], np.float32))
+        np.testing.assert_array_equal(a, [[1, 0, 0], [0, 0, 1], [1, 0, 0]])
+        np.testing.assert_array_equal(b, [[0, 0, 1], [0, -1, 0], [0, -1, 0]])
+
+    def test_patch_tile_is_mirrored_and_flattened(self):
+        camera = {'index': 0, 'origin': [0, -1000, -2000], 'target': [0, 0, 0], 'roll': 0, 'fov': 230}
+        x = np.linspace(40, 200, 320)
+        image = np.repeat(np.repeat(x[None, :, None], 240, axis=0), 3, axis=2).astype(np.float32)
+        patch = room3d_render.Patch(0, 'marble', 0, 400.0, np.array([-200, 0, -200.0]),
+                                    np.array([200, 0, -200.0]), np.array([-200, 0, 200.0]), np.ones(3))
+        tile, density = room3d_render.build_patch_texture(patch, camera, image)
+        n = tile.shape[0] // 2
+        np.testing.assert_allclose(tile[:n, :n], tile[:n, n:][:, ::-1])
+        np.testing.assert_allclose(tile[:n, :n], tile[n:, :n][::-1])
+        self.assertLess(np.ptp(tile[:n, :n, 0]), np.ptp(image[..., 0]) * 0.5)   # the gradient is flattened
+        self.assertGreater(density, 0)
+
+    def test_projection_sidecar_is_parsed_like_the_runtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'room4020.proj'
+            path.write_text('proj1 3\n0-a\ntint wood 0.5 0.6 0.7\ngain 0 1.2 1.1 1.0\n'
+                            'patch 2 marble 0 900 1 2 3 4 5 6 7 8 9 0.9 0.8 0.7\ntiles --2\nfade 999939999\n')
+            proj = room3d_render.read_projection(path)
+        self.assertEqual(proj.faces, '0-a')
+        self.assertEqual([room3d_render.projection_camera(c) for c in proj.faces], [0, -1, 10])
+        np.testing.assert_allclose(proj.tints['wood'], [0.5, 0.6, 0.7])
+        np.testing.assert_allclose(proj.gains[0], [1.2, 1.1, 1.0])
+        self.assertEqual(proj.patches[2].camera, 0)
+        self.assertEqual(proj.patches[2].side, 900)
+        self.assertEqual(proj.tiles, '--2')
+        self.assertEqual(room3d_render.tile_index('2'), 2)
+        self.assertEqual(room3d_render.tile_index('A'), 36)
+
+    def test_obj_reader_keeps_labels_shell_and_fade_corners(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = write_obj(Path(tmp) / 'room4020.obj', 'g walls\n' + BOX.replace('# obj -\n', '') +
+                            'g\n# obj object.1 lamp\nf 1 2 3\n')
+            mesh = room3d_render.read_obj(obj)
+        self.assertEqual(len(mesh.material), 13)
+        self.assertTrue(mesh.shell[0])
+        self.assertFalse(mesh.shell[-1])
+        self.assertEqual(mesh.labels, [('object.0', 'box'), ('object.1', 'lamp')])
+        self.assertEqual(int(mesh.label[-1]), 1)
+        self.assertEqual(mesh.face_count, 7)
+
+
+@unittest.skipUnless(HAVE_GL, 'needs a headless EGL context')
+class RendererTests(unittest.TestCase):
+    def test_projected_face_reproduces_its_camera_art_from_that_camera(self):
+        camera = {'index': 0, 'origin': [0, -1000, -3000], 'target': [0, -1000, 0], 'roll': 0, 'fov': 230}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            obj = write_obj(tmp / 'room1999.obj',
+                            'mtllib room1999.mtl\ng props\nusemtl plaster\n'
+                            'v -3000 -4000 0\nv 3000 -4000 0\nv 3000 2000 0\nv -3000 2000 0\n'
+                            'vt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nf 1/1 2/2 3/3 4/4\n')
+            (tmp / 'room1999.mtl').write_text('newmtl plaster\nKd 1 1 1\n')
+            (tmp / 'room1999.proj').write_text('proj1 1\n0\n')
+            art = np.zeros((240, 320, 3), np.uint8)
+            art[:, :160] = (200, 30, 30)
+            art[:, 160:] = (30, 30, 200)
+            originals = tmp / 'orig'
+            originals.mkdir()
+            Image.fromarray(art).save(originals / 'camera0-original.png')
+            mesh = room3d_render.read_obj(obj)
+            proj = room3d_render.read_projection(obj.with_suffix('.proj'))
+            self.assertEqual(len(proj.faces), mesh.face_count)
+            # Bypass the RDT: a scene with the synthetic camera.
+            orig_art_cameras = room3d_render.art_cameras
+            room3d_render.art_cameras = lambda rdt, objp: [camera]
+            try:
+                scene = room3d_render.load_scene(obj, tmp / 'none.rdt', None, originals)
+            finally:
+                room3d_render.art_cameras = orig_art_cameras
+            renderer = room3d_render.Renderer(scene, 320, 240)
+            image, labels, sources = renderer.render(camera['origin'], camera['target'], camera['fov'], ids=True)
+            renderer.release()
+        self.assertTrue((sources[20:220, 20:300] == room3d_render.SOURCE_ART).all())
+        left, right = image[120, 60].astype(int), image[120, 260].astype(int)
+        self.assertGreater(left[0], 150)
+        self.assertGreater(right[2], 150)
+
+    def test_shell_faces_turned_away_are_culled_like_the_modern_camera(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            # One wall quad facing -z (towards an eye at z<0).
+            quad = 'v -1000 -2000 0\nv 1000 -2000 0\nv 1000 0 0\nv -1000 0 0\n'
+            obj = write_obj(tmp / 'room1998.obj', 'g walls\n' + quad + 'f 1 2 3 4\n')
+            room3d_render.art_cameras_saved = room3d_render.art_cameras
+            room3d_render.art_cameras = lambda rdt, objp: []
+            try:
+                scene = room3d_render.load_scene(obj, tmp / 'none.rdt', None, None)
+            finally:
+                room3d_render.art_cameras = room3d_render.art_cameras_saved
+            renderer = room3d_render.Renderer(scene, 64, 48)
+            n = np.cross(np.array([1000, -2000, 0.0]) - [-1000, -2000, 0], np.array([1000, 0, 0.0]) - [-1000, -2000, 0])
+            front = np.array([0, -1000, -3000.0]) if n[2] < 0 else np.array([0, -1000, 3000.0])
+            back = np.array([0, -1000, 3000.0]) if n[2] < 0 else np.array([0, -1000, -3000.0])
+            _, _, seen = renderer.render(front, [0, -1000, 0], ids=True)
+            _, _, culled = renderer.render(back, [0, -1000, 0], ids=True)
+            renderer.release()
+        self.assertTrue((seen[24, 32] != room3d_render.SOURCE_VOID))
+        self.assertEqual(int(culled[24, 32]), room3d_render.SOURCE_VOID)
+
+
+class AuditTests(unittest.TestCase):
+    def audit(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            return room3d_audit.audit(write_obj(Path(tmp) / 'room4020.obj', text))
+
+    def test_closed_box_passes_and_open_box_fails(self):
+        closed = self.audit(BOX)
+        self.assertNotIn('open-edges', closed['object.0']['failures'])
+        opened = self.audit(BOX.replace('f 5 8 7 6\n', ''))
+        self.assertIn('open-edges', opened['object.0']['failures'])
+
+    def test_floating_part_is_reported(self):
+        text = ('# obj zone.0 floor\nv -5000 0 -5000\nv 5000 0 -5000\nv 5000 0 5000\nv -5000 0 5000\nf 1 2 3 4\n'
+                + BOX.replace('v 0 0 0\nv 100 0 0\nv 100 0 100\nv 0 0 100\nv 0 -100 0\nv 100 -100 0\nv 100 -100 100\nv 0 -100 100\n',
+                              'v 0 -3000 0\nv 100 -3000 0\nv 100 -3000 100\nv 0 -3000 100\nv 0 -3100 0\nv 100 -3100 0\nv 100 -3100 100\nv 0 -3100 100\n')
+                .replace('f 1 2 3 4', 'f 5 6 7 8').replace('f 5 8 7 6', 'f 9 12 11 10')
+                .replace('f 1 5 6 2', 'f 5 9 10 6').replace('f 2 6 7 3', 'f 6 10 11 7')
+                .replace('f 3 7 8 4', 'f 7 11 12 8').replace('f 4 8 5 1', 'f 8 12 9 5'))
+        result = self.audit(text)
+        self.assertIn('floating', result['object.0']['failures'])
+
+    def test_square_column_is_primitive(self):
+        result = self.audit(BOX.replace('# obj object.0 box', '# obj column.0 column'))
+        self.assertIn('primitive', result['column.0']['failures'])
+
+    def test_stair_without_underside_fails(self):
+        stair = ('# obj stair.0 stair\nv 0 -100 0\nv 1000 -100 0\nv 1000 -100 300\nv 0 -100 300\n'
+                 'f 1 2 3 4\n# obj -\n')
+        result = self.audit(stair)
+        self.assertIn('stair', result['stair.0']['failures'])
+
+
+class PaintAuditTests(unittest.TestCase):
+    def test_seam_score_measures_the_jump_across_a_paint_boundary(self):
+        color = np.zeros((20, 20, 3), np.uint8)
+        color[:, :10] = 100
+        color[:, 10:] = 160
+        labels = np.zeros((20, 20), int)
+        paints = np.ones((20, 20), int)
+        paints[:, 10:] = 2
+        score, pairs = room3d_paint_audit.seam_score(color, labels, paints, 0)
+        self.assertAlmostEqual(score, 60.0)
+        self.assertEqual(pairs, 20)
+        same, pairs = room3d_paint_audit.seam_score(color, labels, np.ones((20, 20), int), 0)
+        self.assertEqual((same, pairs), (0.0, 0))
+
+
+class ComplaintTests(unittest.TestCase):
+    def test_recorded_eye_wins(self):
+        pose = {'room': 'ROOM1060', 'player': [0, 0], 'target': [0, -1000, 5000], 'distance': 2000,
+                'pitch': 0.2, 'eye': [1, 2, 3]}
+        np.testing.assert_array_equal(room3d_complaints.eye_of(pose), [1, 2, 3])
+
+    def test_boom_sits_behind_and_above_the_head(self):
+        pose = {'room': 'ROOM1060', 'player': [0, 0], 'target': [0, -1000, 5000], 'distance': 2000, 'pitch': 0.3}
+        eye = room3d_complaints.eye_of(pose)
+        self.assertLess(eye[2], 0)                       # behind, away from the target
+        self.assertLess(eye[1], -room3d_complaints.HEAD)  # above the head (y down)
+        self.assertAlmostEqual(math.hypot(eye[2], eye[1] + room3d_complaints.HEAD), 2000, places=3)
+
+
+class LedgerTests(unittest.TestCase):
+    def test_ledger_keeps_agent_columns_and_reopens_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'ROOM4020.md'
+            audit = {'door.0': {'kind': 'door', 'failures': {}}, 'column.0': {'kind': 'column', 'failures': {}}}
+            paint = {'door.0': {'kind': 'door', 'failures': {}}, 'column.0': {'kind': 'column', 'failures': {}}}
+            rows = room3d_gate.update_ledger(path, 'ROOM4020', audit, paint, {'door.0': 12, 'column.0': 14})
+            self.assertEqual(rows['door.0']['status'], 'open: not reviewed')
+            text = path.read_text().replace('| 0/12 | - | open: not reviewed |  |', '| 12/12 | - | fixed | qa/door.0/view-03.png |')
+            path.write_text(text)
+            audit['column.0']['failures'] = {'primitive': 'round object faceted with 4 sides'}
+            rows = room3d_gate.update_ledger(path, 'ROOM4020', audit, paint, {'door.0': 12, 'column.0': 14})
+        self.assertEqual(rows['door.0']['status'], 'fixed')
+        self.assertEqual(rows['door.0']['orbit viewed'], '12/12')
+        self.assertEqual(rows['door.0']['evidence'], 'qa/door.0/view-03.png')
+        self.assertTrue(rows['column.0']['status'].startswith('open: primitive'))
+
+    def test_view_count_resets_when_the_views_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'ROOM4020.md'
+            audit = {'door.0': {'kind': 'door', 'failures': {}}}
+            room3d_gate.update_ledger(path, 'ROOM4020', audit, {}, {'door.0': 12})
+            path.write_text(path.read_text().replace('| 0/12 |', '| 12/12 |'))
+            rows = room3d_gate.update_ledger(path, 'ROOM4020', audit, {}, {'door.0': 10})
+        self.assertEqual(rows['door.0']['orbit viewed'], '0/10')
+
+    def test_status_and_count_rules(self):
+        self.assertTrue(room3d_gate.status_ok('fixed'))
+        self.assertTrue(room3d_gate.status_ok('accepted: the art never shows its back'))
+        self.assertFalse(room3d_gate.status_ok('open: not reviewed'))
+        self.assertTrue(room3d_gate.count_complete('12/12'))
+        self.assertFalse(room3d_gate.count_complete('11/12'))
+        self.assertFalse(room3d_gate.count_complete('0/0'))
+        self.assertFalse(room3d_gate.count_complete('-'))
+
+
+if __name__ == '__main__':
+    unittest.main()

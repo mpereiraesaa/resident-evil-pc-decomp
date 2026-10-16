@@ -3,98 +3,98 @@
 
 [[fixture]]
 image = "02-dining-reference-original-art.jpg"
-room = "dining 1F (gallery of ROOM2020 seen from below)"
+room = "ROOM1050"
 defect = "dining reference original art"
-status = "open"
+status = "reference"
 pose = []
 
 [[fixture]]
 image = "03-dining-gallery-railings-missing.jpg"
-room = "dining 1F"
+room = "ROOM1050"
 defect = "dining gallery railings missing"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "04-door-split-two-cameras.jpg"
-room = "corridor (unidentified; door with sconce, red wainscot)"
+room = "ROOM1050"
 defect = "door split two cameras"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "05-door-corridor-torn-paint.jpg"
-room = "corridor (unidentified; green walls, parquet)"
+room = "ROOM1040"
 defect = "door corridor torn paint"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "06-corridor-flat-walls-floating-ceiling.jpg"
-room = "corridor (unidentified; green walls, parquet)"
+room = "ROOM1040"
 defect = "corridor flat walls floating ceiling"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "07-hall-double-door-mispainted.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall double door mispainted"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "08-hall-arch-pillar-in-front-of-door.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall arch pillar in front of door"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "09-hall-pillar-hollow-back.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall pillar hollow back"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "10-hall-pillar-flat-capital-no-back.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall pillar flat capital no back"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "11-hall-under-stairs-loose-carpet-slices.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall under stairs loose carpet slices"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "12-hall-arcade-floating-slabs.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall arcade floating slabs"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "13-hall-behind-pillar-flat-incomplete.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall behind pillar flat incomplete"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "15-hall-stairs-no-rail-end-fake-pillars.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall stairs no rail end fake pillars"
 status = "open"
 pose = []
 
 [[fixture]]
 image = "16-hall-arch-floating-no-connection.jpg"
-room = "ROOM1060 main hall"
+room = "ROOM1060"
 defect = "hall arch floating no connection"
 status = "open"
 pose = []

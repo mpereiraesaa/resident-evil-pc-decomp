@@ -893,6 +893,7 @@ class Builder:
         trim = self.use(shell.get("trim", "wood"))
         skirt_mat = self.use(shell["skirting_material"]) if shell.get("skirting_material") else trim
         for zone in self.zones:
+            self.mark(f"zone.{self.zones.index(zone)}", "floor")
             x0, z0, x1, z1 = zone["box"]
             group = zone.get("group", "floor")
             below = [cam["index"] for cam in self.cameras if cam["origin"][1] > floor]
@@ -920,6 +921,7 @@ class Builder:
         mesh.set_group("walls")
         wm_default = shell.get("wall_material", "plaster")
         for index, (side, fixed, a, b, zone) in enumerate(exposed_edges(self.zones)):
+            self.mark(f"wall.{index}", f"wall-{side}")
             if side in zone.get("open_sides", ()):  # no wall on that side (machinery, drops)
                 continue
             ceiling = zone.get("ceiling", shell.get("ceiling", -6000))
@@ -992,7 +994,7 @@ class Builder:
 
     # Kinds -----------------------------------------------------------------
     def doors(self):
-        for index, d in enumerate(self.reading.get("door", [])):
+        for index, d in enumerate(self.items("door")):
             side = d["wall"]
             a, b = d["span"]
             line = d.get("line", self._wall_line(side, (a + b) / 2))
@@ -1026,7 +1028,7 @@ class Builder:
 
     def windows(self):
         mesh = self.mesh
-        for w in self.reading.get("window", []):
+        for w in self.items("window"):
             side, kind = w["wall"], w.get("kind", "arch")
             along = w["at"]
             line = w.get("line", self._wall_line(side, along))
@@ -1096,7 +1098,7 @@ class Builder:
                         mesh.box((min(line, x) - 100, top - 120, za), (max(line, x) + 100, sill, za + 120), stone)
 
     def paintings(self):
-        for p in self.reading.get("painting", []):
+        for p in self.items("painting"):
             side = p["wall"]
             a, b = p["span"]
             top, bottom = p["y"]
@@ -1169,7 +1171,7 @@ class Builder:
     def sconces(self):
         mesh = self.mesh
         brass, glow = self.use("brass"), self.use("glow")
-        for s in self.reading.get("sconce", []):
+        for s in self.items("sconce"):
             x, y, z = self._wall_point(s["wall"], s["at"], s.get("line"))
             dx, dz = SIDES[s["wall"]][0], SIDES[s["wall"]][2]
             candles = s.get("candles", 3)
@@ -1180,7 +1182,7 @@ class Builder:
                 ax, az = x + dx * 300 - dz * side * 260, z + dz * 300 + dx * side * 260
                 mesh.box((ax - 25, y - 30 + (0 if side else -120), az - 25), (ax + 25, y + 30, az + 25), brass)
                 mesh.sphere((ax, y - 160 + (0 if side else -120), az), 95, glow, rings=3, segments=6)
-        for lamp in self.reading.get("wall_lamp", []):
+        for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
             iron = self.use("iron")
@@ -1194,7 +1196,7 @@ class Builder:
     def chandeliers(self):
         mesh = self.mesh
         iron, brass, glow = self.use("iron"), self.use("brass"), self.use("glow")
-        for ch in self.reading.get("chandelier", []):
+        for ch in self.items("chandelier"):
             cx, cz = ch["at"]
             ceiling = ch["ceiling"]
             gy = ch["y"]
@@ -1253,7 +1255,7 @@ class Builder:
 
     def arcades(self):
         mesh = self.mesh
-        for arc in self.reading.get("arcade", []):
+        for arc in self.items("arcade"):
             # `material` for the arcade's stone; `base` for columns standing on
             # a gallery or ledge rather than the floor.
             stone = self.use(arc.get("material", "stone"))
@@ -1305,7 +1307,7 @@ class Builder:
                     else ((pil - 300, top, lo), (pil + 300, self.floor, hi))
                 mesh.box(corner_a, corner_b, stone, omit=("bottom",))
             mesh.set_group(None)
-        for col in self.reading.get("column", []):
+        for col in self.items("column"):
             mesh.set_group(col.get("group"))
             self.column(col["at"][0], col["at"][1], col.get("top", -3500), col.get("base"), col.get("radius", 520),
                         col.get("material", "stone"), col.get("square", False))
@@ -1314,7 +1316,7 @@ class Builder:
     def slabs(self):
         """Galleries and landings: a floor plate at a height with edges and rails."""
         mesh = self.mesh
-        for s in self.reading.get("slab", []):
+        for s in self.items("slab"):
             x0, z0, x1, z1 = s["box"]
             top, thick = s["top"], s.get("thickness", 400)
             mesh.set_group(s.get("group", "gallery"))
@@ -1357,7 +1359,7 @@ class Builder:
 
     def stairs(self):
         mesh, floor = self.mesh, self.floor
-        for st in self.reading.get("stair", []):
+        for st in self.items("stair"):
             x0, x1 = st["x"]
             z0, z1 = st["z"]
             top = st["top"]
@@ -1466,7 +1468,7 @@ class Builder:
 
     def objects(self):
         mesh, floor = self.mesh, self.floor
-        for o in self.reading.get("object", []):
+        for o in self.items("object"):
             kind = o["kind"]
             group = o.get("group")
             if group is None and kind in ("box", "bookcase") and \
@@ -1921,7 +1923,7 @@ class Builder:
             else:
                 raise ValueError(f"unknown object kind {kind}")
             mesh.set_group(None)
-        for post in self.reading.get("lamp_post", []):
+        for post in self.items("lamp_post"):
             mesh.set_group(post.get("group"))
             self._lamp_post(post)
             mesh.set_group(None)
@@ -2038,7 +2040,7 @@ class Builder:
 
     def beams(self):
         wood = self.use("wood")
-        for b in self.reading.get("beam", []):
+        for b in self.items("beam"):
             x0, z0, x1, z1 = b["box"]
             self.mesh.set_group(b.get("group", "ceiling"))
             self.mesh.box((x0, b["top"], z0), (x1, b["top"] + b.get("depth", 170), z1), wood, omit=("top",))
@@ -2102,6 +2104,20 @@ class Builder:
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
 
+    def mark(self, label, kind):
+        """An OBJ comment naming the object whose faces follow ("# obj LABEL
+        KIND"; "# obj -" ends it). The runtime and the projection split pass
+        comments through, so the audits and orbit renders can tell objects
+        apart in the final mesh."""
+        self.mesh.lines.append(f"# obj {label} {kind}" if label else "# obj -")
+
+    def items(self, key):
+        """The reading's `key` list, marking each item's faces in the mesh."""
+        for index, item in enumerate(self.reading.get(key, [])):
+            self.mark(f"{key}.{index}", item.get("kind", key) if isinstance(item, dict) else key)
+            yield item
+        self.mark(None, None)
+
     def build(self):
         self.shell()
         self.beams()
@@ -2136,6 +2152,7 @@ class Builder:
         y0, y1 = min(ys) - margin, max(ys) + margin
         z0, z1 = min(zs) - margin, max(zs) + margin
         dark = self.use("soot")
+        self.mark("enclosure", "void")
         self.mesh.set_group("void")
         corners = {
             "west": [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)],

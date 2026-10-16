@@ -8,6 +8,21 @@
 room = "ROOM11B0"
 title = "Mansion storeroom"
 seed = 2700
+# Unseen walls showed flat dark procedural plaster: they tile from an
+# evenly lit square of cam1's south wall (its block courses), the floor
+# from cam1's flagstones.
+[[exemplar]]
+material = "plaster"
+camera = 1
+at = [4900, -1400, 2484]
+side = 1200
+a = [6100, -1400, 2484]
+b = [4900, -2600, 2484]
+[[exemplar]]
+material = "rock.flag"
+camera = 1
+at = [4300, 0, 6500]
+side = 1000
 
 [shell]
 floor = 0
@@ -336,12 +351,11 @@ box = [6500, 2484, 6560, 2560]
 top = -3500
 bottom = -1400
 material = "wood"
-[[object]]          # low crate in the north-west corner (block 4)
-kind = "box"
-box = [2178, 8946, 4410, 9486]
-top = -900
+[[object]]          # low tool crate in the north-west corner (block 4; its east face
+kind = "box"        # and top cast back from cam0; open faces showed through it)
+box = [2178, 8946, 4300, 9486]
+top = -650
 material = "wood"
-omit = ["bottom", "north", "west"]
 [[object]]
 kind = "cylinder"
 at = [9180, 9306]

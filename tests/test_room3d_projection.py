@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               art_cameras, polygon_area, read_art_offsets, read_paint_rules,
+                               art_cameras, obj_groups, polygon_area, read_art_offsets, read_paint_rules,
                                silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
@@ -93,6 +93,17 @@ class AssignTests(unittest.TestCase):
         panel = wall(-500, 500, -1000, -2000)
         pieces = assign_polygon(panel, frozenset(['wall_0']), [view(camera()), view(near)], SETTINGS)
         self.assertEqual([c for _, c in pieces], [1])
+
+
+class GroupLineTests(unittest.TestCase):
+    def test_bare_g_line_ends_the_group(self):
+        # The builder writes a bare "g" after a grouped part (an auto-hidden
+        # door): faces after it must not stay hidden with that door.
+        self.assertEqual(obj_groups('g door_0'), frozenset(['door_0']))
+        self.assertEqual(obj_groups('g'), frozenset())
+        self.assertEqual(obj_groups('g a b'), frozenset(['a', 'b']))
+        self.assertIsNone(obj_groups('usemtl g'))
+        self.assertIsNone(obj_groups('f 1 2 3'))
 
 
 class SharpnessTests(unittest.TestCase):

@@ -78,6 +78,12 @@ class EvidenceTests(unittest.TestCase):
         builder.auto_hides = []
         builder.reading = {'projection_edge_exempt': ['door']}
         self.assertEqual(builder.hides_text(), '# noedge door\n')
+    def test_material_facing_override_is_written_as_metadata(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_facing': {'door': 0.1}}
+        self.assertEqual(builder.hides_text(), '# minface door 0.1\n')
+
     def test_material_fade_override_is_written_as_metadata(self):
         builder = Builder.__new__(Builder)
         builder.auto_hides = []

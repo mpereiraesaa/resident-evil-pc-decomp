@@ -143,6 +143,21 @@ def read_material_edge_exemptions(obj_path):
         if len(words) == 2 and words[0] == "noedge":
             exempt.add(words[1])
     return exempt
+def read_material_facing(obj_path):
+    """Optional angular gates for readable but oblique door or sign art."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "minface":
+                value = float(words[2])
+                if not np.isfinite(value) or not 0 <= value <= 1:
+                    raise ValueError("material minface must be finite and in 0..1")
+                rules[words[1]] = value
+    return rules
+
+
 def read_material_fades(obj_path):
     """Optional tile fade distances; zero preserves all assigned artwork."""
     sidecar = Path(obj_path).with_suffix(".cameras")
@@ -453,6 +468,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     material_cameras = read_material_cameras(obj_path)
     material_sharpness = read_material_sharpness(obj_path)
     edge_exemptions = read_material_edge_exemptions(obj_path)
+    material_facing = read_material_facing(obj_path)
     views = []
     for camera in cameras:
         if camera["index"] in excluded or camera["roll"] != 0:
@@ -502,10 +518,11 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
         allowed = material_cameras.get(material)
         paint_views = ([] if material in unpainted else
                        [v for v in views if allowed is None or v.index in allowed])
-        local_settings = (dict(settings, min_sharpness=material_sharpness[material])
-                          if material in material_sharpness else settings)
+        local_settings = dict(settings,
+                              min_sharpness=material_sharpness.get(material, settings["min_sharpness"]),
+                              min_facing=material_facing.get(material, settings["min_facing"]))
         if material in edge_exemptions:
-            local_settings = dict(local_settings, edge_guard=False)
+            local_settings["edge_guard"] = False
         for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, paint_views, local_settings):
             refs = []
             vertex_records.append([])
@@ -1244,6 +1261,7 @@ def coherent_cameras(split, assignment, agree=0.45):
     material_cameras = read_material_cameras(split["obj"])
     material_sharpness = read_material_sharpness(split["obj"])
     edge_exemptions = read_material_edge_exemptions(split["obj"])
+    material_facing = read_material_facing(split["obj"])
     pieces, areas = split["pieces"], split["areas"]
     able = {}
     for i, camera in enumerate(assignment):
@@ -1251,6 +1269,7 @@ def coherent_cameras(split, assignment, agree=0.45):
             continue
         xyz = pieces[i][:, :3]
         sharpness = material_sharpness.get(split["materials"][i], settings["min_sharpness"])
+        facing = material_facing.get(split["materials"][i], settings["min_facing"])
         normal, centre = face_normal(xyz), xyz.mean(axis=0)
         options = []
         for view in views:
@@ -1261,7 +1280,7 @@ def coherent_cameras(split, assignment, agree=0.45):
                 continue
             ray = centre - view.origin
             ray /= max(np.linalg.norm(ray), 1e-9)
-            if abs(ray @ normal) < settings["min_facing"] or not view.inside(xyz):
+            if abs(ray @ normal) < facing or not view.inside(xyz):
                 continue
             if view.density(xyz, areas[i]) < settings["min_density"] or \
                     view.sharpness(xyz) < sharpness:

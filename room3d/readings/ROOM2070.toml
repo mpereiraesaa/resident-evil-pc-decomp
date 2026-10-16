@@ -1,5 +1,5 @@
-# 2F left stairs: tan plaster over a dark dado, planks with a runner, a long
-# corridor east with paintings and doors. North of its west end a two-storey
+# 2F left stairs: tan plaster walls (no dado: the art shows plain plaster to
+# a dark skirting), planks with a runner, a long corridor east with doors. North of its west end a two-storey
 # stair hall (blocks 8/9 are its void and the lower flight): the upper flight
 # runs north from the corridor edge (x 8640-10332) down to a half landing in
 # the north-east corner, the lower flight turns west along the north wall down
@@ -17,10 +17,7 @@ ceiling = -4800
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-dado = 1100
-dado_material = "panel"
-chair_rail = true
-skirting = 180
+skirting = 250
 cell = 800
 
 [materials]
@@ -276,18 +273,13 @@ top = 400
 bottom = 3600
 material = "door.dark"
 
+# The hall's landscape painting hangs on the corridor's south wall above
+# the gallery (ray hits from cameras 0, 1 and 4 agree on x 6650-10400).
 [[painting]]
-wall = "north"
-span = [12000, 15000]
-y = [-4000, -2000]
-[[painting]]
-wall = "west"
-span = [14000, 16500]
-y = [-4000, -2200]
-[[painting]]
-wall = "north"
-span = [20000, 22500]
-y = [-3600, -2200]
+wall = "south"
+line = 10710
+span = [6650, 10400]
+y = [-4500, -1700]
 
 [[chandelier]]       # hangs on a long rod into the hall, below the 2F floor
 at = [5200, 14800]
@@ -298,27 +290,40 @@ globe_radius = 130
 ceiling = -4800
 strength = 0.35
 reach = 5000
-[[sconce]]
+# Wall lamps where the art draws them: along the corridor's north wall every
+# 5290 at y -3625 (cameras 2 and 6), one on the east leg's west wall
+# (camera 3).
+[[wall_lamp]]
 wall = "north"
-at = [-3400, 14000]
-candles = 1
+line = 12582
+at = [-3625, 13916]
 strength = 0.4
-reach = 3400
-[[sconce]]
-wall = "south"
-at = [-3400, 24000]
-candles = 1
+reach = 3800
+[[wall_lamp]]
+wall = "north"
+line = 12582
+at = [-3625, 19202]
 strength = 0.4
-reach = 3400
-[[sconce]]
-wall = "east"
-at = [-3400, 8000]
-candles = 1
+reach = 3800
+[[wall_lamp]]
+wall = "north"
+line = 13100
+at = [-3625, 24488]
 strength = 0.4
-reach = 3400
-[[sconce]]
+reach = 3800
+[[wall_lamp]]
 wall = "west"
-at = [-3400, 6000]
-candles = 1
+line = 29574
+at = [-3345, 8760]
 strength = 0.4
-reach = 3400
+reach = 3800
+
+# Unseen plaster: an evenly lit square of the corridor's south wall in
+# camera 2 (the automatic square was mottled with shadow: muddy brown walls).
+[[exemplar]]
+material = "plaster"
+camera = 2
+at = [14200, -2400, 10710]
+a = [14900, -2400, 10710]
+b = [14200, -3100, 10710]
+side = 700

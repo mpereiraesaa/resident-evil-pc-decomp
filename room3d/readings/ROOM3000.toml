@@ -10,13 +10,33 @@
 room = "ROOM3000"
 title = "Courtyard garden"
 seed = 3000
+# The bed tops carried the art's leaves smeared flat from the low cameras,
+# and a square of camera 3's leaves tiled into a kaleidoscope: the beds and
+# tree crowns keep the plain procedural foliage.
+# The bed rims, seen edge-on from the walks, smeared the art's slats into
+# stripes: plain dark wood.
+unpainted = ["leaves", "wood.rim", "brick.stone", "double_door"]
+untiled = ["leaves", "wood.rim"]
+# The garden walls' brick, painted piecewise from seven differently exposed
+# cameras, stepped light to dark along diagonal frame edges: all of it tiles
+# camera 1's evenly lit brick (unpainted above). The house's concrete takes
+# camera 0 on its north face, 6 on its east face, 1 and 2 down the west walk
+# (camera 3's lighter base strip stood out against camera 0's), and a tile
+# where they see it only at a grazing angle. Camera 1 put its lit north face
+# onto the east face's corner, so it paints only the west part. The mansion's
+# back door stays the procedural panelled door: camera 6's art of it is near
+# black and showed as a hole close up.
+projection_sharpness = { "plaster.house" = 0.008, "plaster.house.east" = 0.008, "plaster.house.west" = 0.008 }
+projection_cameras = { "plaster.house" = [0], "plaster.house.east" = [6], "plaster.house.west" = [1, 2] }
+# Camera 0 paints the north face right up to the house corner (registered there).
+projection_edge_exempt = ["plaster.house"]
 
 [shell]
 floor = 0
 ceiling = -14000
 floor_material = "rock.cobble"
 wall_material = "forest"
-dado = 3000
+dado = 4500        # brick walls stand 4500 high in cameras 1, 3 and 4
 dado_material = "brick.stone"
 ceiling_material = "sky"
 skirting = 0
@@ -27,6 +47,8 @@ cell = 1200
 "rock.cobble" = { color = [0.26, 0.28, 0.27], tile = [1600, 1600] }
 "brick.stone" = { color = [0.40, 0.40, 0.34], rows = 6, per_row = 3, ivy = 0.35, stains = 0.4, tile = [2400, 1500] }
 "plaster.house" = [0.62, 0.64, 0.62]
+"plaster.house.west" = [0.62, 0.64, 0.62]
+"plaster.house.east" = [0.62, 0.64, 0.62]
 stone = [0.667, 0.696, 0.638]
 wood = [0.26, 0.14, 0.10]
 door = [0.34, 0.20, 0.12]
@@ -34,7 +56,9 @@ double_door = [0.30, 0.18, 0.10]
 panel = [0.22, 0.14, 0.09]
 "rust.generator" = [0.50, 0.20, 0.10]
 leaves = { color = [0.20, 0.30, 0.16] }
-"rock.dark" = { color = [0.17, 0.18, 0.17], tile = [2200, 2200] }
+"wood.rim" = [0.22, 0.14, 0.10]
+"stone.light" = [0.42, 0.42, 0.38]
+hedge = [0.05, 0.07, 0.04]         # the yard ground beyond the drop, in shadow
 
 [lighting]
 ambient = [0.14, 0.17, 0.16]
@@ -49,18 +73,64 @@ box = [20844, 9396, 30474, 28188]
 box = [18180, 21276, 20844, 28188]
 [[zone]]            # recess in the north wall for the gate
 box = [20700, 28188, 24900, 29500]
-[[zone]]            # generator yard at the west end, between trees (camera 2 hangs over x -306)
-box = [-1500, 6624, 5004, 15750]
+# The west end (camera 2 hangs over it at x -306, looking back east up the
+# walk): the paving runs on to a kerb of big slabs (x 3700-4400, as camera 2 shows it)
+# over a stone-lined drop (block 8) with the lift machinery in its south
+# half, between raised tree planters. Camera 2 sees the walk's cobbles beyond
+# the kerb, so the walk is open here (an earlier reading closed it with a
+# dark wall).
+[[zone]]            # south planter strip
+box = [-1500, 6624, 5004, 9396]
 floor_material = "hedge"
+[[zone]]            # north planter strip
+box = [-1500, 13212, 5004, 15750]
+floor_material = "hedge"
+[[zone]]            # beyond the drop
+box = [-1500, 9396, 1800, 13212]
+floor_material = "hedge"
+[[zone]]            # the drop
+box = [1800, 9396, 3700, 13212]
+open_floor = true
+depth = 6000
+shaft_material = "stone.light"
+[[zone]]            # kerb landing at the walk's end
+box = [3700, 9396, 5004, 13212]
 
 # The house: a white block standing just proud of the walk walls so the
 # brick dado does not show on it
 [[object]]
 kind = "box"
-box = [5004, 2232, 26498, 9416]
+box = [17800, 2232, 26498, 9416]
 top = -5600
 material = "plaster.house"
 omit = ["bottom"]
+[[object]]          # its west part, which camera 0 shows only as a dark strip at
+kind = "box"        # the edge of its frame (painted from the other cameras)
+box = [5004, 2232, 17800, 9416]
+top = -5600
+material = "plaster.house.west"
+omit = ["bottom"]
+# Its east face is a skin of its own, painted from camera 6 only: camera 6
+# had painted a lighter strip onto the north face beside the corner, where
+# camera 0 (which paints the north face) loses to it.
+[[object]]          # south of the back door
+kind = "panel"
+corners = [[26500, 0, 2240], [26500, 0, 3110], [26500, -4900, 3110], [26500, -4900, 2240]]
+thickness = 80
+material = "plaster.house.east"
+edge_material = "plaster.house.east"
+[[object]]          # north of the back door
+kind = "panel"
+corners = [[26500, 0, 7390], [26500, 0, 9408], [26500, -4900, 9408], [26500, -4900, 7390]]
+thickness = 80
+material = "plaster.house.east"
+edge_material = "plaster.house.east"
+[[object]]          # over the back door
+kind = "panel"
+corners = [[26500, -3910, 3110], [26500, -3910, 7390], [26500, -4900, 7390], [26500, -4900, 3110]]
+thickness = 80
+material = "plaster.house.east"
+edge_material = "plaster.house.east"
 [[object]]          # timber band under the eaves, east face
 kind = "box"
 box = [26498, 2232, 26560, 9478]
@@ -103,58 +173,102 @@ radius = 280
 square = true
 material = "stone"
 
-# Hedge beds (flags-512 blocks) as low planters
+# Hedge beds (flags-512 blocks): a slatted wooden rim with leaves above it
 [[object]]          # block 1, east of the garden paving
 kind = "box"
 box = [28044, 12546, 30474, 21546]
+top = -450
+material = "wood.rim"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [28044, 12546, 30474, 21546]
 top = -900
+bottom = -450
 material = "leaves"
 omit = ["bottom"]
 [[object]]          # block 4's east end, west of the garden paving
 kind = "box"
 box = [20844, 13212, 23310, 21546]
+top = -450
+material = "wood.rim"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [20844, 13212, 23310, 21546]
 top = -900
+bottom = -450
 material = "leaves"
 omit = ["bottom"]
 [[object]]          # block 3, in front of the gate
 kind = "box"
 box = [20844, 23724, 28602, 26478]
+top = -450
+material = "wood.rim"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [20844, 23724, 28602, 26478]
 top = -900
+bottom = -450
 material = "leaves"
 omit = ["bottom"]
 [[object]]          # along the foot of the west walk's north wall
 kind = "box"
 box = [5004, 12300, 20844, 13212]
-top = -800
+top = -450
+material = "wood.rim"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [5004, 12300, 20844, 13212]
+top = -900
+bottom = -450
 material = "leaves"
 omit = ["bottom"]
 
-# Generator yard: the red generator on the paving, trees either side on grass
+# Lift machinery: a drum standing up out of the drop against its south side,
+# its top 900 over the walk (cameras 1 and 2 put it at x 3450, z 9850).
 [[object]]
 kind = "cylinder"
-at = [2900, 10000]
-radius = 800
-top = -1500
-bottom = 0
+at = [3350, 9800]
+radius = 550
+top = -900
+bottom = 6000
 material = "rust.generator"
 segments = 14
-hoops = [-300, -700, -1100]
-[[object]]          # dark stone wall closing the yard's east side behind the generator,
-kind = "box"        # brick at its foot (camera 2); camera 1 sees it as the walk's dark far end
-box = [5004, 9396, 5400, 13212]
-top = -7000
-bottom = -1800
-material = "rock.dark"
+hoops = [-300, -600]
+[[object]]          # the kerb: a course of big pale slabs
+kind = "box"
+box = [3700, 9396, 4400, 13212]
+top = -150
+material = "stone.light"
+# Raised planters either side of the drop, brick rims round leaves
 [[object]]
 kind = "box"
-box = [5004, 9396, 5400, 13212]
-top = -1800
+box = [-1500, 13212, 3700, 15750]
+top = -500
 material = "brick.stone"
+omit = ["bottom"]
 [[object]]
 kind = "box"
-box = [1900, 8700, 3900, 11300]
-top = -250
-material = "stone"
+box = [-1300, 13412, 3500, 15750]
+top = -800
+bottom = -500
+material = "leaves"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [-1500, 6624, 3700, 9396]
+top = -500
+material = "brick.stone"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [-1300, 6624, 3500, 9196]
+top = -800
+bottom = -500
+material = "leaves"
 omit = ["bottom"]
 [[object]]
 kind = "plant"
@@ -197,3 +311,31 @@ at = [3000, -3500, 11000]
 color = [0.80, 0.90, 1.0]
 strength = 0.3
 reach = 7000
+
+# Unseen paving, brick and house wall: squares of the art where a
+# camera shows each evenly lit (their procedural looks clashed with the art).
+[[exemplar]]        # camera 3's paving down the garden path
+material = "rock.cobble"
+camera = 3
+at = [25800, 0, 19600]
+side = 1800
+[[exemplar]]        # camera 1's face-on brick: the garden's west wall above the bed
+material = "brick.stone"
+camera = 1
+at = [20844, -1200, 14200]
+a = [20844, -1200, 16200]
+b = [20844, -3200, 14200]
+side = 2000
+[[exemplar]]        # camera 3's concrete: the house's north face at the end of the path
+material = "plaster.house"
+camera = 3
+at = [23200, -900, 9416]
+a = [25200, -900, 9416]
+b = [23200, -2900, 9416]
+side = 2000
+[[exemplar]]
+material = "plaster.house.west"
+like = "plaster.house"
+[[exemplar]]
+material = "plaster.house.east"
+like = "plaster.house"

@@ -97,6 +97,37 @@ class PatchFadeTests(unittest.TestCase):
 
 
 class MaterialCameraTests(unittest.TestCase):
+    def test_material_facing_override_preserves_other_material_gate(self):
+        from room3d_projection import assign
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl door\nf 1 2 3 4\nusemtl stone\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('# minface door 0.1\n')
+            with patch('room3d_projection.survey', return_value={'cameras': [camera(origin=(6000, -1500, -1000), target=(0, -1500, 0))]}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'), min_facing=0.3)
+        self.assertEqual(choices.tolist(), [0, -1])
+
+    def test_plane_coherence_uses_material_facing_override(self):
+        from room3d_projection import coherent_cameras
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            pieces = [wall(-2000, -1600), wall(1500, 2800)]
+            near = camera(0, origin=(-1800, -1500, -3000), target=(-1800, -1500, 0))
+            split = dict(obj=obj, pieces=pieces, materials=['door', 'stone'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(near), 1: view(camera(1))},
+                         groups=[frozenset(), frozenset()], settings=dict(SETTINGS, min_facing=1.0))
+            default = np.array([0, 1])
+            coherent_cameras(split, default)
+            obj.with_suffix('.cameras').write_text('# minface door 0.1\n# minface stone 0.1\n')
+            overridden = np.array([0, 1])
+            coherent_cameras(split, overridden)
+        self.assertEqual(default.tolist(), [0, 1])
+        self.assertEqual(overridden.tolist(), [1, 1])
+
     def test_material_sharpness_override_preserves_other_material_gate(self):
         from room3d_projection import assign
         with tempfile.TemporaryDirectory() as directory:

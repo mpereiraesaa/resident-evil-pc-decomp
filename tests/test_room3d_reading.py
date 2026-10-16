@@ -210,6 +210,36 @@ class BuilderKindTests(unittest.TestCase):
         self.assertEqual(builder.palette.spec['iron.tread']['kd'], (0.5, 0.4, 0.3))
         self.assertNotEqual(builder.palette.spec['iron']['kd'], (0.5, 0.4, 0.3))
 
+    def test_north_south_flight_takes_a_string_soffit_and_side_rail(self):
+        flight = ('[[stair]]\nx = [3000, 5000]\nz = [3000, 7000]\ndirection = "south"\n'
+                  'base = -3000\ntop = -6000\nsteps = 8\ntread_material = "wood"\n')
+
+        def faces(mesh):
+            material, verts, out = None, [], []
+            for line in mesh.lines:
+                if line.startswith('v '):
+                    verts.append(tuple(float(c) for c in line.split()[1:4]))
+                elif line.startswith('usemtl '):
+                    material = line.split()[1]
+                elif line.startswith('f '):
+                    out.append((material, [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]))
+            return out
+        _, bare = self.build(flight)
+        _, strung = self.build(flight + 'string = true\nsoffit_material = "panel"\n')
+        _, railed = self.build(flight + 'string = true\nsoffit_material = "panel"\nrails = [{ side = "west" }]\n')
+        self.assertGreater(strung.triangles, bare.triangles)
+        self.assertGreater(railed.triangles, strung.triangles)
+        # The soffit spans the flight's width and climbs from the foot (z1, at
+        # the base) to the head (z0, near the top).
+        soffit = [p for m, pts in faces(strung) if m == 'panel' for p in pts]
+        self.assertEqual((min(p[0] for p in soffit), max(p[0] for p in soffit)), (3000, 5000))
+        self.assertGreater(min(p[1] for p in soffit if p[2] == 7000), max(p[1] for p in soffit if p[2] == 3000))
+        # The rail stands on the west side, 60 in from x0.
+        before = {p for _, pts in faces(strung) for p in pts}
+        rail = [p for _, pts in faces(railed) for p in pts if p not in before and p[1] > -9000]  # not the enclosure
+        self.assertTrue(rail)
+        self.assertTrue(all(3060 - 140 <= p[0] <= 3060 + 140 for p in rail))
+
     def test_door_can_start_above_the_floor(self):
         _, mesh = self.build('[[door]]\nwall = "north"\nspan = [3000, 4000]\nbottom = -1000\ntop = -3000\n')
         verts, material, door_y = [], None, []

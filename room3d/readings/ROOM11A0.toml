@@ -14,6 +14,44 @@ room = "ROOM11A0"
 title = "Roofed passage"
 seed = 110
 backdrop = [4]
+# The art was rendered from cameras 500 lower than the RDT's (or over a
+# floor 500 higher): through the RDT cameras the floor lines of both
+# passage walls, the south end wall and the ledge land 1000-7000 off the
+# collision; moved 500 down, cams 1, 2 and 3 put them on it (wall x 1882
+# and 5340, end wall z 1868, ledge -3600).
+art_offset = [0, 500, 0]
+unpainted = ["wood.ledge"]
+# The long walls are seen end-on by cams 1 and 2: their ivy smeared into streaks.
+projection = { min_sharpness = 0.010 }
+# Unseen faces tiled from clean squares of their own art: the stained
+# plaster of cam1's south end wall for the walls, ledges' backs, piers and
+# planters (mirrored ivy turned into diamonds; the cameras paint the ivy
+# where they see it), cam3's crazy paving, cam2's plank roof.
+[[exemplar]]
+material = "plaster.upper"
+camera = 1
+at = [2600, -1300, 1868]
+side = 1200
+a = [3800, -1300, 1868]
+b = [2600, -2500, 1868]
+[[exemplar]]
+material = "plaster.ivy"
+like = "plaster.upper"
+# The ledge copings and rims are thin dark red wood: their automatic tile
+# was a black-and-white scrap of the ivy; they stay procedural.
+[[exemplar]]
+material = "stone.pier"
+like = "plaster.upper"
+[[exemplar]]
+material = "rock.paving"
+camera = 3
+at = [6100, 0, 24500]
+side = 700
+[[exemplar]]
+material = "planks.ceiling"
+camera = 2
+at = [3500, -7200, 20500]
+side = 1000
 
 [shell]
 floor = 0
@@ -84,6 +122,13 @@ material = "wood.ledge"
 [[object]]
 kind = "box"
 box = [1582, 1868, 1982, 22158]
+top = -3700
+bottom = -3560
+material = "wood.ledge"
+
+[[object]]          # the coping runs across the south end wall too (cam1's dark band)
+kind = "box"
+box = [1882, 1868, 5340, 2168]
 top = -3700
 bottom = -3560
 material = "wood.ledge"
@@ -220,50 +265,51 @@ y = [-6600, -3700]
 material = "soot"
 rail = false
 
-# Bay: round ivy-covered planters with red rims
+# Bay: round ivy-covered bastions (circles 2-4) rising to the ledge, its red
+# coping on top, piers above (cam3)
 [[object]]
 kind = "cylinder"
 at = [6887, 22242]
 radius = 1550
-top = -1600
+top = -3600
 material = "plaster.ivy"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [6887, 22242]
 radius = 1600
-top = -1700
-bottom = -1600
+top = -3700
+bottom = -3560
 material = "wood.ledge"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [2045, 26367]
 radius = 1550
-top = -1600
+top = -3600
 material = "plaster.ivy"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [2045, 26367]
 radius = 1600
-top = -1700
-bottom = -1600
+top = -3700
+bottom = -3560
 material = "wood.ledge"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [3844, 27890]
 radius = 1700
-top = -1600
+top = -3600
 material = "plaster.ivy"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [3844, 27890]
 radius = 1750
-top = -1700
-bottom = -1600
+top = -3700
+bottom = -3560
 material = "wood.ledge"
 segments = 20
 

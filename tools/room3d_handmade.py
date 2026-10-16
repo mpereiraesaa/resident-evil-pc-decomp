@@ -162,16 +162,18 @@ class Mesh:
                     ring = [ring[0], ring[1], ring[3]]
                 self.poly(ring, material)
 
-    def cylinder(self, x, z, radius, top, bottom, material, segments=10, caps=True):
+    def cylinder(self, x, z, radius, top, bottom, material, segments=10, caps=True,
+                 side_materials=None, cap_material=None):
         ring = [(x + radius * math.cos(i * math.tau / segments),
                  z + radius * math.sin(i * math.tau / segments)) for i in range(segments)]
         for i, (a, b) in enumerate(ring):
             c, d = ring[(i + 1) % segments]
             # side faces: normal flipped to point outward (the winding stays)
-            self.poly([(a, bottom, b), (a, top, b), (c, top, d), (c, bottom, d)], material, flip=True)
+            side = side_materials[i] if side_materials is not None else material
+            self.poly([(a, bottom, b), (a, top, b), (c, top, d), (c, bottom, d)], side, flip=True)
         if caps:
-            self.poly([(a, top, b) for a, b in ring], material)
-            self.poly([(a, bottom, b) for a, b in reversed(ring)], material)
+            self.poly([(a, top, b) for a, b in ring], cap_material or material)
+            self.poly([(a, bottom, b) for a, b in reversed(ring)], cap_material or material)
 
 
     def tube(self, start, end, radius, material, segments=10, caps=True):

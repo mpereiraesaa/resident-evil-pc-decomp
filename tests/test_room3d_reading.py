@@ -126,6 +126,27 @@ class BuilderKindTests(unittest.TestCase):
         mesh = builder.build()
         return builder, mesh
 
+    def test_cylinder_front_art_arc_keeps_side_facets_and_caps_separate(self):
+        import math
+        _, mesh = self.build('[[object]]\nkind = "cylinder"\nat = [5000, 5000]\n'
+                             'radius = 500\ntop = -2000\nsegments = 8\n'
+                             'material = "rust.art"\nside_material = "rust.side"\nart_arc = [45, 135]\n')
+        vertices, material, front = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                vertices.append(tuple(map(float, line.split()[1:4])))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'rust.art':
+                points = [vertices[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
+                self.assertGreater(max(p[1] for p in points), min(p[1] for p in points))
+                x = sum(p[0] for p in points) / len(points) - 5000
+                z = sum(p[2] for p in points) / len(points) - 5000
+                angle = math.degrees(math.atan2(z, x)) % 360
+                self.assertTrue(45 <= angle <= 135)
+                front.append(angle)
+        self.assertTrue(front)
+
     def test_backdrop_cameras_are_listed(self):
         builder, _ = self.build('')
         self.assertIn('backdrop 1', builder.hides_text().splitlines())

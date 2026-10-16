@@ -1295,7 +1295,13 @@ bool LoadRoomMesh()
         // background through the mesh, the free camera the assigned ones.
         const int count = g_RdtPointer != NULL ? (int)g_RdtPointer->cameras_count : 0;
         for (int k = 0; k < count && k < 32; ++k) {
-            if ((s_backdropCameras & (1u << k)) != 0) continue;
+            // A backdrop camera keeps its original picture and paints no
+            // face, but its art can still give tiles (exemplar squares).
+            const bool backdrop = (s_backdropCameras & (1u << k)) != 0;
+            bool tilesFromHere = false;
+            for (size_t i = 0; i < patches.size() && !tilesFromHere; ++i)
+                tilesFromHere = patches[i].camera == k;
+            if (backdrop && !tilesFromHere) continue;
             std::vector<unsigned int> image;
             int width = 0, height = 0;
             if (!DecodeBackground(k, &image, &width, &height)) {
@@ -1303,8 +1309,9 @@ bool LoadRoomMesh()
                 continue;
             }
             s_backgroundScale[k] = width / 320.0f;
-            s_projectionTextures[k] = Marni_DX()->CreateTexture(width, height, 32, image.data(),
-                                                                NULL, NULL);
+            if (!backdrop)
+                s_projectionTextures[k] = Marni_DX()->CreateTexture(width, height, 32, image.data(),
+                                                                    NULL, NULL);
             // Tiles of this camera's art for the faces no camera saw.
             for (size_t i = 0; i < patches.size(); ++i) {
                 const int index = patches[i].index;

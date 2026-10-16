@@ -28,6 +28,7 @@ from room3d_handmade import (  # noqa: E402
     Mesh,
     balustrade,
     compare_sheet,
+    cross,
     door,
     edge_agreement,
     preview,
@@ -1819,7 +1820,46 @@ class Builder:
         self.objects()
         self.sconces()
         self.chandeliers()
+        self.enclosure()
         return self.mesh
+
+    def enclosure(self, margin=3000):
+        """A dark box around the whole room, faces inward: where a camera sees
+        past the end of a wall or over its top (the wide sides of a fixed
+        camera, a high camera, a gap), it sees unlit space instead of a hole."""
+        if self.reading.get("enclosure", True) is False:
+            return
+        xs, ys, zs = [], [], []
+        for line in self.mesh.lines:
+            if line.startswith("v "):
+                x, y, z = (float(v) for v in line.split()[1:4])
+                xs.append(x)
+                ys.append(y)
+                zs.append(z)
+        if not xs:
+            return
+        x0, x1 = min(xs) - margin, max(xs) + margin
+        y0, y1 = min(ys) - margin, max(ys) + margin
+        z0, z1 = min(zs) - margin, max(zs) + margin
+        dark = self.use("soot")
+        self.mesh.set_group("void")
+        corners = {
+            "west": [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)],
+            "east": [(x1, y0, z1), (x1, y1, z1), (x1, y1, z0), (x1, y0, z0)],
+            "south": [(x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z0)],
+            "north": [(x0, y0, z1), (x0, y1, z1), (x1, y1, z1), (x1, y0, z1)],
+            "top": [(x0, y0, z0), (x0, y0, z1), (x1, y0, z1), (x1, y0, z0)],
+            "bottom": [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
+        }
+        centre = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+        for pts in corners.values():
+            # Face inward: flip when the polygon's normal points away from the centre.
+            p0, p1, p2 = pts[0], pts[1], pts[-1]
+            n = cross(tuple(p1[k] - p0[k] for k in range(3)), tuple(p2[k] - p0[k] for k in range(3)))
+            mid = tuple(sum(p[k] for p in pts) / 4 for k in range(3))
+            inward = sum(n[k] * (centre[k] - mid[k]) for k in range(3)) > 0
+            self.mesh.poly(pts if inward else list(reversed(pts)), dark)
+        self.mesh.set_group(None)
 
 
 # ------------------------------------------------------------------ survey --

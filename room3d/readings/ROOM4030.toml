@@ -5,10 +5,22 @@
 room = "ROOM4030"
 title = "Guardhouse save room"
 seed = 4030
+# Unseen walls tile from cam1's west-wall planks (vertical, as everywhere
+# in the art); the ceiling shares them.
+[[exemplar]]
+material = "planks.wall"
+camera = 1
+at = [1494, -2600, 3800]
+side = 1000
+a = [1494, -2600, 4800]
+b = [1494, -3600, 3800]
+[[exemplar]]
+material = "planks.ceiling"
+like = "planks.wall"
 
 [shell]
 floor = 0
-ceiling = -4400
+ceiling = -5350      # cam1: the plank ceiling meets the west wall at -5250..-5400
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
@@ -23,17 +35,19 @@ wood = [0.36, 0.24, 0.12]
 door = [0.36, 0.24, 0.12]
 linen = [0.46, 0.52, 0.52]
 chest = [0.22, 0.14, 0.09]
+"steel.bed" = [0.62, 0.62, 0.58]
 
 [lighting]
 ambient = [0.156, 0.132, 0.096]
 
 [[zone]]
 box = [1494, 1836, 10512, 9648]
+fixed_ceiling = true   # (raised over cam0 it rose to -6150)
 
 [[door]]
 wall = "north"
-span = [7400, 9800]
-top = -3300
+span = [7450, 9300]   # cam0: the tall diamond-panelled door
+top = -4050
 material = "door"
 
 # Furniture placed by projecting the collision blocks into the three views.
@@ -41,42 +55,170 @@ material = "door"
 kind = "bed"
 box = [6912, 1836, 10512, 3564]
 head = "east"
+headboard = -640     # no slab: white tubular iron ends (cam2 sees the foot)
+# Foot: cam2 puts its top rail at -940.
+[[object]]
+kind = "box"
+box = [6920, 1836, 6980, 1896]
+top = -950
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6920, 3504, 6980, 3564]
+top = -950
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6920, 1836, 6980, 3564]
+top = -950
+bottom = -900
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6920, 1836, 6980, 3564]
+top = -500
+bottom = -450
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6935, 2071, 6965, 2101]
+top = -900
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6935, 2321, 6965, 2351]
+top = -900
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6935, 2571, 6965, 2601]
+top = -900
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6935, 2821, 6965, 2851]
+top = -900
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6935, 3071, 6965, 3101]
+top = -900
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [6935, 3321, 6965, 3351]
+top = -900
+bottom = -500
+material = "steel.bed"
+# Head against the east wall (no camera sees it), a little taller.
+[[object]]
+kind = "box"
+box = [10440, 1836, 10500, 1896]
+top = -1150
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10440, 3504, 10500, 3564]
+top = -1150
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10440, 1836, 10500, 3564]
+top = -1150
+bottom = -1100
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10440, 1836, 10500, 3564]
+top = -500
+bottom = -450
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10455, 2071, 10485, 2101]
+top = -1100
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10455, 2321, 10485, 2351]
+top = -1100
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10455, 2571, 10485, 2601]
+top = -1100
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10455, 2821, 10485, 2851]
+top = -1100
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10455, 3071, 10485, 3101]
+top = -1100
+bottom = -500
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [10455, 3321, 10485, 3351]
+top = -1100
+bottom = -500
+material = "steel.bed"
 [[object]]          # small table with the typewriter and lamp (block 6)
 kind = "table"
-box = [3636, 1836, 5454, 3186]
+box = [3636, 1836, 5600, 3100]   # cam2's rim
 top = -1000
 thickness = 100
 with = "typewriter"
-typewriter_at = [4200, 2400]
+typewriter_at = [4350, 2250]
+[[object]]          # cam2's lamp: a turned wooden base, a tall octagonal shade
+kind = "cylinder"   # from -1300 to -1800
+at = [5200, 2100]
+radius = 120
+top = -1300
+bottom = -1000
+segments = 8
+material = "wood"
 [[object]]
-kind = "lamp"
-at = [5050, 2500]
-base = -1000
-height = 650
+kind = "cylinder"
+at = [5200, 2100]
+radius = 260
+top = -1800
+bottom = -1300
+segments = 8
+material = "shade"
 [[object]]          # bookcase on the west wall (block 4)
 kind = "bookcase"
-box = [1494, 5382, 2718, 8208]
-top = -2600
+box = [1494, 5400, 2718, 8110]   # cam1: top -3210
+top = -3210
 front = "east"
 [[object]]          # chest at the east side (block 2)
 kind = "chest"
 box = [9054, 4932, 10512, 7218]
 top = -1000
 back = "east"
-[[object]]          # dresser in the south-west corner
-kind = "box"
-box = [1494, 1836, 2718, 4600]
-top = -1100
-material = "wood"
-omit = ["bottom", "west", "south"]
-
-[[chandelier]]
-at = [6000, 5600]
-y = -4000
-radius = 260
-globes = 3
-globe_radius = 80
-ceiling = -4400
+[[light]]           # the lamp on the table
+at = [5200, -1550, 2100]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 3500
+[[chandelier]]      # cam0 shows its four egg globes at the top of the frame
+at = [6950, 6350]
+y = -4800
+radius = 420
+globes = 4
+globe_radius = 90
+ceiling = -5350
 strength = 0.35
 reach = 5000
 [[light]]

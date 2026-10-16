@@ -131,6 +131,17 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('nopaint runner', lines)
         self.assertIn('exemplar runner 6 1000 100 -12 200 1100 -12 200 100 -12 1200', lines)
 
+    def test_wall_exemplars_stand_upright_along_their_wall(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "panel"\ncamera = 5\nat = [100, 0, 200]\nside = 1900\n'
+                                'wall = "south"\n'
+                                '[[exemplar]]\nmaterial = "panel.east"\ncamera = 2\nat = [300, 0, 400]\nside = 500\n'
+                                'wall = "east"\n')
+        lines = builder.hides_text().splitlines()
+        # Bottom corner, then along the wall (x for north/south, z for
+        # east/west), then up (negative y): the axes the runtime tiles walls by.
+        self.assertIn('exemplar panel 5 1900 100 0 200 2000 0 200 100 -1900 200', lines)
+        self.assertIn('exemplar panel.east 2 500 300 0 400 300 0 900 300 -500 400', lines)
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (

@@ -1824,7 +1824,12 @@ class Builder:
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
         # `side` across from its corner `at`, cut from `camera`'s background,
-        # or `like` another material, sharing the tile that one gets.
+        # or `like` another material, sharing the tile that one gets. With
+        # `wall` ("north"/"south" run along x, "east"/"west" along z) the
+        # square stands upright instead: `at` is its bottom corner and it
+        # rises `side` from there. The runtime tiles walls from y = 0 up,
+        # mirrored every `side`, so a bottom at an even multiple of `side`
+        # above y = 0 (the floor, say) lands the art at its own height.
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
         for e in self.reading.get("exemplar", []):
             if "like" in e:
@@ -1832,8 +1837,12 @@ class Builder:
                 continue
             x, y, z = e["at"]
             side = e["side"]
-            lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
-                         f"{x + side:g} {y:g} {z:g} {x:g} {y:g} {z + side:g}")
+            if "wall" in e:
+                ax, az = (side, 0) if e["wall"] in ("north", "south") else (0, side)
+                corners = f"{x + ax:g} {y:g} {z + az:g} {x:g} {y - side:g} {z:g}"
+            else:
+                corners = f"{x + side:g} {y:g} {z:g} {x:g} {y:g} {z + side:g}"
+            lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} {corners}")
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")

@@ -9,7 +9,11 @@
 room = "ROOM7050"
 title = "Armor room (return)"
 seed = 2050
-unpainted = ["brick.back", "stone.plinth"]
+unpainted = ["brick.back", "stone.plinth", "armor"]
+# The suits are polished steel: one square of a lit breastplate, every facet
+# shaded as metal by which way it faces (highlights on the facets toward the
+# light, dark flanks), instead of a flat tile.
+shiny = ["armor"]
 
 [shell]
 floor = 0
@@ -236,20 +240,15 @@ b = [2236, -4600, 6450]
 side = 1200
 
 
-# The suits' steel: a tiny even square of a south suit's thigh plate in
-# camera 0. Every facet of the curved suits takes the whole tile, so a
-# larger square carried highlights and shadows onto them as black and
-# white stripes; an even one leaves the facet shading to show the form.
+# The suits' steel: a square of the near south suit's breastplate in camera
+# 2, polished and evenly lit (the dark thigh plate before read as grey-green).
 [[exemplar]]
 material = "armor"
-camera = 0
-at = [15380, -1950, 4100]
-a = [15500, -1950, 4100]
-b = [15380, -2070, 4100]
-side = 120
-[[exemplar]]
-material = "brick.back"
-like = "brick.grey"
+camera = 2
+at = [3080, -3000, 4000]
+a = [3280, -3000, 4000]
+b = [3080, -3200, 4000]
+side = 200
 # Plinths: the art's suits' feet landed on their tops as dark shards; they
 # tile from a clean square of a south block's top in camera 0.
 [[exemplar]]

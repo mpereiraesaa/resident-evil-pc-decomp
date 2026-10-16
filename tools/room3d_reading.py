@@ -1773,8 +1773,8 @@ class Builder:
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
         else:
-            mesh.cylinder(x, z, 330, -110, floor, wood, segments=12)
-            mesh.cylinder(x, z, 60, top + 70, -110, wood, segments=8, caps=False)
+            mesh.cylinder(x, z, 330, floor - 110, floor, wood, segments=12)
+            mesh.cylinder(x, z, 60, top + 70, floor - 110, wood, segments=8, caps=False)
             mesh.cylinder(x, z, r, top, top + 70, wood, segments=14)
         if o.get("with") == "typewriter":
             enamel, paper, iron = self.use("enamel"), self.use("paper"), self.use("iron")
@@ -1794,8 +1794,8 @@ class Builder:
         x, z = o["at"]
         top = o.get("top", -4600)
         stone, brass, glow = self.use("stone"), self.use("brass"), self.use("glow")
-        mesh.box((x - 330, -500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
-        mesh.box((x - 220, top + 1000, z - 220), (x + 220, -500, z + 220), stone)
+        mesh.box((x - 330, floor - 500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
+        mesh.box((x - 220, top + 1000, z - 220), (x + 220, floor - 500, z + 220), stone)
         mesh.box((x - 300, top + 800, z - 300), (x + 300, top + 1000, z + 300), stone)
         mesh.cylinder(x, z, 40, top + 300, top + 800, brass, segments=6)
         mesh.sphere((x, top, z), 230, glow, rings=4, segments=8)

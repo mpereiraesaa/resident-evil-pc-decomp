@@ -171,6 +171,22 @@ class BuilderKindTests(unittest.TestCase):
         self.assertEqual({round(z) for x, y, z in canvas if round(y) == -3000}, {2620})
         self.assertEqual({round(x) for x, y, z in canvas}, {3000, 3500, 4000})
 
+    def test_arcade_columns_stand_on_their_base_in_their_material(self):
+        _, mesh = self.build('[[arcade]]\naxis = "z"\nline = 3000\ncolumns = [4000, 5200]\nspring = -4800\n'
+                             'top = -5500\nbase = -3700\nradius = 200\nsquare = "pier"\nmaterial = "stone.pier"\n'
+                             '[materials]\n"stone.pier" = [0.7, 0.7, 0.66]\n')
+        verts, material, ys = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(x) for x in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'stone.pier':
+                ys += [verts[int(ref.split('/')[0]) - 1][1] for ref in line.split()[1:]]
+        self.assertTrue(ys)
+        self.assertEqual(max(ys), -3700)   # nothing reaches down to the floor
+        self.assertEqual(min(ys), -5500)
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (

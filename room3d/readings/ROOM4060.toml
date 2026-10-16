@@ -1,17 +1,59 @@
-# Room 002: L-shaped plank bedroom (the block in the north-west is solid): a
-# metal-framed bed with a blanket in the south-east corner, a desk with a
-# chair on the south wall (camera 6 is a close-up of its drawer and keeps the
-# original background), a floor recess with a barbell in the north-east, a
-# rug, the bathroom door west and the room door on the north side of the
-# south passage; a curtained window/mirror on the east wall.
+# Room 002: L-shaped plank bedroom: a south passage from the end door (west)
+# to the east part, which holds an iron bed against the east wall, a desk
+# with a lamp and chair on the south wall (camera 6 is a close-up of its
+# drawer and keeps the original background), a bordered rug, a curtained
+# window on the east wall and a floor hatch with two ladder rails by the
+# north wall; a second door on the passage's north wall by the end door.
+# Measured from the HD art (2026-10-16): the walls stand beyond the
+# collision - south wall z 1800 (cams 2 and 4), passage north wall z 4300
+# (cam1 floor line, the north door's knob triangulated cams 1+2 at 4174),
+# the east part's west wall x 9050 (cams 2 and 4), its north wall z 10890
+# (cam0, three points within 40). The solid block in the north-east has its
+# faces at x 13350 and z 9050 (cam0's floor lines; collision 12996/9126).
+# The ceiling is -6200 (cam2 sees it meet both passage walls at -6100..-6320;
+# the reading had -4400). The end door spans z 2060-3800 to -3640 (cams 1
+# and 2 agree within 70). The bed: blanket corner from cam3 (12900, 5600,
+# top -850), tall tubular ends with knobs at about -1900 (cams 3 and 4).
+# Rug corners from cams 3 and 4 (within 100). The hatch plate and opening
+# from cams 0 and 3; its rails' tops triangulate (cams 0+3) at -900..-960.
+# In the game state the walk sees, two tall cabinets (entities, not mesh)
+# stand over the hatch.
+# The HD pack's RC4065.webp is a copy of RC4062 (camera 2's picture), so
+# camera 5 paints nothing here ("shade" 1.0 leaves it out of the projection
+# without changing its lighting); its fixed view still shows the wrong
+# picture, which only a corrected HD file can fix.
+# The east part's west wall (x 9050, facing the room) is painted by cams 0
+# and 2 only: cam4 sees it near its image edge, puts its foot 100-400
+# further east, and its pieces stepped the planks against cam2's. The
+# chair is plain wood (the art's chair has a wooden seat); the desk and
+# chair, seen too small to paint, share the dark plank tile (their
+# procedural grain read pale against the art). Unseen walls tile from a
+# named square of cam2's lit planks on the jog wall: the automatic choice
+# left the east wall's unseen parts (round the window, behind the bed)
+# procedural, as horizontal boards.
 room = "ROOM4060"
 title = "Room 002"
 seed = 4060
 backdrop = [6]
+shade = { "5" = 1.0 }
+projection_cameras = { "planks.wall.jog" = [0, 2] }
+[[exemplar]]        # cam2's planks on the jog wall
+material = "planks.wall"
+camera = 2
+at = [9050, -2000, 5000]
+side = 1000
+a = [9050, -2000, 6000]
+b = [9050, -3000, 5000]
+[[exemplar]]
+material = "planks.wall.jog"
+like = "planks.wall"
+[[exemplar]]
+material = "wood"
+like = "planks.wall"
 
 [shell]
 floor = 0
-ceiling = -4400
+ceiling = -6200
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
@@ -21,84 +63,194 @@ cell = 700
 [materials]
 "planks.floor" = { color = [0.30, 0.17, 0.09], count = 8 }
 "planks.wall" = { color = [0.28, 0.18, 0.12], count = 14 }
+"planks.wall.jog" = { color = [0.28, 0.18, 0.12], count = 14 }
 "planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
 wood = [0.38, 0.24, 0.12]
 door = [0.36, 0.24, 0.12]
-linen = [0.50, 0.42, 0.30]
+linen = [0.55, 0.42, 0.24]
+"linen.curtain" = [0.62, 0.58, 0.40]
 carpet = { color = [0.56, 0.40, 0.26], motif = [0.66, 0.52, 0.34] }
-glass = [0.62, 0.62, 0.56]
+border = [0.42, 0.30, 0.18]
+"steel.bed" = [0.62, 0.60, 0.50]
+"steel.plate" = [0.46, 0.46, 0.44]
+night = [0.10, 0.12, 0.10]
 
 [lighting]
 ambient = [0.24, 0.20, 0.14]
 
 [[zone]]            # south passage
-box = [2034, 1908, 14832, 4050]
+box = [2034, 1800, 9050, 4300]
 floor_along = "x"
-[[zone]]            # east part
-box = [9594, 4050, 14832, 10458]
+[[zone]]            # east part's west strip, holding the west wall (x 9050)
+box = [9050, 1800, 9900, 10890]
+wall_material = "planks.wall.jog"
+[[zone]]            # east part, south of the north-east block
+box = [9900, 1800, 14832, 9050]
+[[zone]]            # east part, north strip by the hatch
+box = [9900, 9050, 13350, 10890]
 
-[[door]]
+[[door]]            # end door (cams 1 and 2)
 wall = "west"
-span = [2000, 3800]
-top = -3300
+span = [2060, 3800]
+top = -3640
 material = "door"
-[[door]]
+[[door]]            # passage's north wall by the end (cam1; knob at x 3476)
 wall = "north"
-span = [2500, 4100]
-top = -3300
+line = 4300
+span = [2100, 3700]
+top = -3600
 material = "door"
 
-[[object]]          # metal-framed bed with a blanket
+[[window]]          # east wall (cam3: frame z 4970-6420, sill about -2100)
+kind = "rect"
+wall = "east"
+line = 14832
+at = 5700
+half = 700
+sill = -2100
+height = 2000
+panes = 2
+glass = "night"
+[[object]]          # curtains (cam3): left one drawn aside, right one striped
+kind = "box"
+box = [14680, 6420, 14832, 7900]
+top = -4300
+bottom = -1400
+material = "linen.curtain"
+[[object]]
+kind = "box"
+box = [14680, 4300, 14832, 4970]
+top = -4300
+bottom = -1700
+material = "linen.curtain"
+
+# Iron bed against the east wall, head to the south (cams 3 and 4)
+[[object]]
 kind = "bed"
-box = [12726, 1908, 14832, 5742]
+box = [12900, 1800, 14832, 5600]
+top = -850
 head = "south"
-[[object]]          # floor recess with a barbell
+headboard = -850
+frame = "steel.bed"
+[[object]]          # foot end: posts, top rail, lower rail
 kind = "box"
-box = [11574, 8928, 14832, 10458]
-top = -20
-material = "soot"
+box = [12900, 5560, 12960, 5620]
+top = -1880
+material = "steel.bed"
 [[object]]
 kind = "box"
-box = [12000, 9500, 14200, 9700]
-top = -260
-bottom = -180
-material = "iron"
+box = [14700, 5560, 14760, 5620]
+top = -1880
+material = "steel.bed"
 [[object]]
-kind = "cylinder"
-at = [12300, 9600]
-radius = 260
-top = -420
-bottom = -20
-material = "iron"
+kind = "box"
+box = [12930, 5570, 14730, 5610]
+top = -1450
+bottom = -1400
+material = "steel.bed"
 [[object]]
-kind = "cylinder"
-at = [13900, 9600]
-radius = 260
-top = -420
-bottom = -20
-material = "iron"
+kind = "box"
+box = [12930, 5570, 14730, 5610]
+top = -900
+bottom = -860
+material = "steel.bed"
+[[object]]          # head end
+kind = "box"
+box = [12900, 1820, 12960, 1880]
+top = -1880
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [14700, 1820, 14760, 1880]
+top = -1880
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [12930, 1830, 14730, 1870]
+top = -1350
+bottom = -1300
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [12930, 1830, 14730, 1870]
+top = -900
+bottom = -860
+material = "steel.bed"
+
+# Desk on the south wall (block 7, top from cam4) with its lamp, and chair
 [[object]]
 kind = "table"
-box = [10152, 1908, 11916, 2898]
-top = -1400
-thickness = 100
+box = [10150, 1800, 11900, 2400]
+top = -1210
+thickness = 90
+[[object]]
+kind = "lamp"
+at = [11050, 2050]
+base = -1210
+height = 450
 [[object]]
 kind = "chair"
-at = [11000, 3600]
+at = [10900, 2900]
 facing = "south"
-[[object]]
+seat = "wood"
+
+[[object]]          # rug (cams 3 and 4)
 kind = "rug"
-box = [9900, 4300, 12400, 8600]
+box = [10500, 5220, 12560, 8580]
+border = 200
+border_material = "border"
+
+# Floor hatch by the north wall: steel plate, dark opening, two ladder rails
 [[object]]
-kind = "wall_band"
-wall = "east"
-span = [6200, 8400]
-y = [-3600, -1600]
-material = "mirror"
-rail = false
+kind = "box"
+box = [11150, 8950, 13320, 10890]
+top = -25
+material = "steel.plate"
+[[object]]
+kind = "box"
+box = [11280, 9080, 12980, 10680]
+top = -30
+bottom = -25
+material = "night"
+[[object]]
+kind = "pipe"
+from = [11700, 0, 9150]
+to = [11700, -900, 9150]
+radius = 45
+material = "steel.bed"
+[[object]]
+kind = "pipe"
+from = [11700, -900, 9150]
+to = [11700, -900, 9750]
+radius = 45
+material = "steel.bed"
+[[object]]
+kind = "pipe"
+from = [11700, -900, 9750]
+to = [11700, 0, 9750]
+radius = 45
+material = "steel.bed"
+[[object]]
+kind = "pipe"
+from = [12700, 0, 9150]
+to = [12700, -900, 9150]
+radius = 45
+material = "steel.bed"
+[[object]]
+kind = "pipe"
+from = [12700, -900, 9150]
+to = [12700, -900, 9750]
+radius = 45
+material = "steel.bed"
+[[object]]
+kind = "pipe"
+from = [12700, -900, 9750]
+to = [12700, 0, 9750]
+radius = 45
+material = "steel.bed"
 
 [[light]]
-at = [8000, -3200, 6500]
+at = [8000, -4200, 5500]
 color = [1.0, 0.92, 0.72]
 strength = 0.45
-reach = 5500
+reach = 6500

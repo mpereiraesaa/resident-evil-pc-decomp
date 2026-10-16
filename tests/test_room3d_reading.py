@@ -3,6 +3,8 @@
 import sys
 import tempfile
 import unittest
+
+import numpy as np
 from pathlib import Path
 
 
@@ -198,6 +200,44 @@ class BuilderKindTests(unittest.TestCase):
             elif line.startswith('f ') and material == 'door':
                 door_y += [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
         self.assertEqual((min(door_y), max(door_y)), (-3000, -1000))
+
+    def material_points(self, mesh, name):
+        verts, material, points = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(v) for v in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == name:
+                points += [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
+        return points
+
+    def test_raked_wall_band_runs_from_one_height_to_the_other(self):
+        _, mesh = self.build('[[object]]\nkind = "wall_band"\nwall = "north"\nspan = [3000, 6000]\n'
+                             'y = [-2400, 0]\ny_to = [-3600, -1200]\nmaterial = "velvet"\n')
+        points = self.material_points(mesh, 'velvet')
+        at = {x: sorted(y for px, y, _ in points if abs(px - x) < 1) for x in (3000, 6000)}
+        self.assertEqual((at[3000][0], at[3000][-1]), (-2400, 0))
+        self.assertEqual((at[6000][0], at[6000][-1]), (-3600, -1200))
+        self.assertTrue(all(abs(z - (8136 - 20)) < 1 for _, _, z in points))   # on the wall, inset 20
+        self.assertTrue(all(3000 - 1 <= x <= 6000 + 1 for x, _, _ in points))
+        for k in range(0, len(points), 4):   # each piece faces into the room (south)
+            a, b, d = (np.array(points[k + i]) for i in (0, 1, 3))
+            self.assertLess(np.cross(b - a, d - a)[2], 0)
+
+    def test_flight_sides_close_down_to_its_foot(self):
+        flight = ('[[stair]]\nx = [3000, 6000]\nz = [4000, 6000]\ndirection = "west"\nbase = -1000\n'
+                  'top = -3000\nsteps = 4\ntread_material = "velvet"\nunder_material = "linen"\n')
+        _, open_ = self.build(flight)
+        _, closed = self.build(flight + 'under_sides = ["south"]\n')
+        self.assertEqual(self.material_points(open_, 'linen'), [])
+        points = self.material_points(closed, 'linen')
+        self.assertTrue(all(abs(z - 4000) < 1 for _, _, z in points))      # the south side only
+        self.assertEqual(max(y for _, y, _ in points), -1000)                 # down to the foot's level
+        self.assertEqual(min(y for _, y, _ in points), -3000)                 # up to the head's tread
+        # climbing west: the step at the head (x 3000-3750) is the highest
+        self.assertEqual(min(y for x, y, _ in points if x < 3749), -3000)
+        self.assertEqual(min(y for x, y, _ in points if x > 5251), -1500)
 
 
 def load_reading_text(text):

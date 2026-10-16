@@ -1503,6 +1503,15 @@ class Builder:
                         break
                 half = o.get("length", 1400) / 2
                 mesh.box((x - half, ceiling, z - 60), (x + half, ceiling + 60, z + 60), self.use("glow"), omit=("top",))
+            elif kind == "quad":
+                # Planar rectangle at any slope (a pitched ceiling, a ramp):
+                # corner `at`, then the corners at the ends of its two
+                # perpendicular edges, `u` and `v`. It faces along u x v
+                # (`flip` turns it round); lit and tiled like a wall.
+                o_, u_, v_ = (np.array(o[k], float) for k in ("at", "u", "v"))
+                eu, ev = u_ - o_, v_ - o_
+                mesh.rect(tuple(o_), tuple(eu), tuple(ev), float(np.linalg.norm(eu)), float(np.linalg.norm(ev)),
+                          self.use(o.get("material", "plaster")), flip=o.get("flip", False))
             elif kind == "rail":
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)

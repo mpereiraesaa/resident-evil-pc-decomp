@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -157,6 +159,27 @@ class BuilderKindTests(unittest.TestCase):
             with self.subTest(kind=kind.split('\n')[1]):
                 _, mesh = self.build(kind)
                 self.assertGreater(mesh.triangles, empty.triangles)
+
+    def test_quad_is_a_sloped_rectangle_facing_u_cross_v(self):
+        _, mesh = self.build('[[object]]\nkind = "quad"\nat = [2000, -3000, 3000]\nu = [6000, -3000, 3000]\n'
+                             'v = [2000, -4000, 4000]\nmaterial = "coffer"\n')
+        verts, faces, material = [], [], None
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(np.array([float(c) for c in line.split()[1:4]]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'coffer':
+                faces.append([verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]])
+        self.assertTrue(faces)
+        pts = np.array([p for f in faces for p in f])
+        self.assertEqual((pts[:, 0].min(), pts[:, 0].max()), (2000, 6000))
+        self.assertEqual((pts[:, 1].min(), pts[:, 1].max()), (-4000, -3000))
+        # every point lies on the slope y = -3000 - (z - 3000)
+        np.testing.assert_allclose(pts[:, 1], -3000 - (pts[:, 2] - 3000), atol=1)
+        for f in faces:  # faces along u x v = (0, -1, -1) direction: up and south
+            n = np.cross(f[1] - f[0], f[2] - f[0])
+            self.assertGreater(float(np.dot(n, [0, -1, -1])), 0)
 
     def test_zone_can_turn_the_dado_off(self):
         reading = 'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -4200\ndado = 1200\n'

@@ -570,7 +570,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                      max_hue=0.08, max_brightness=2.0, spread=600.0, reach=4000.0,
                      min_wall=1.0e6, max_patches=62, fade=450.0, max_variation=0.25,
                      max_edges=0.2, max_spot=0.06, min_texels=8.0, floor_limits=(0.35, 0.45, 20.0),
-                     floor_hue=0.12, min_side=700.0, max_slope=0.12):
+                     floor_hue=0.12, min_side=700.0, max_slope=0.12, shape_variation=0.2):
     """Tiles of the room's own art for the pieces no camera saw.
 
     Every unseen piece of a material that the cameras also show gets a
@@ -669,7 +669,9 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         slope = np.linalg.lstsq(design, luminance.ravel(), rcond=None)[0][1:]
         if np.hypot(*slope) / max(luminance.mean(), 1e-3) > (0.2 if level else max_slope):
             return None
-        if variation > variation_limit or edges > edge_limit:
+        # Strong edges with an even coarse level are texture (brick mortar,
+        # floor joints); strong edges over uneven blocks are a shape.
+        if variation > variation_limit or (edges > edge_limit and variation > shape_variation):
             return None
         # Nor a spot of another colour (a carpet's edge, a lamp's glow): any
         # lit 4x4 block whose chromaticity strays from the square's. Mirrored,

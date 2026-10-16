@@ -502,6 +502,8 @@ int cmd_room_action_arm(void)
 // 0x14 - cmd_scd_event_create (0x00461040)
 // Create a new SCD event from the command stream.
 // ============================================================================
+bool QaMode_NoEvents(void);   // QaMode.cpp
+
 int cmd_scd_event_create(void)
 {
     // The original reads a 16-bit operand here (g_ScdOpcodes is a ushort* in
@@ -509,7 +511,10 @@ int cmd_scd_event_create(void)
     // it a byte at a time made scriptIndex constant 0.
     g_ScdOpcodes += 2;
     unsigned short param = scd_read_u16(0);
-    ScdEventEntry_Create(param & 0xFF, param >> 8);
+    // Port addition: RE1_QA play-test sessions run without room events
+    // (cutscenes and scripted sequences), so the player is in control in
+    // every room.
+    if (!QaMode_NoEvents()) ScdEventEntry_Create(param & 0xFF, param >> 8);
     g_ScdOpcodes += 2;
     return 1;
 }
@@ -844,9 +849,17 @@ int cmd_item_search(void)
 // 0x1B - cmd_enemy_set (0x004617d0)
 // Set up an enemy entity in the room.
 // ============================================================================
+bool QaMode_NoEnemies(void);   // QaMode.cpp
+
 int cmd_enemy_set(void)
 {
     dbg_printf("ENEMY SET START %s\n", "enemy_set");
+
+    // Port addition: RE1_QA play-test sessions run with empty rooms.
+    if (QaMode_NoEnemies()) {
+        g_ScdOpcodes += 0x16;
+        return 1;
+    }
 
     if ((char)g_ScdOpcodes[3] != -1) {
         if (Flg_ck((int)g_EnemiesFlags, (unsigned char)g_ScdOpcodes[3]) != 0) {

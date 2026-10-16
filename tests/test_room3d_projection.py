@@ -11,7 +11,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               material_patches, polygon_area, read_paint_rules, silhouette_band, write_proj)
+                               art_cameras, material_patches, metal_shade, obj_groups, polygon_area,
+                               read_art_offsets, read_paint_rules, read_shiny,
+                               silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
                 min_piece=150.0 ** 2, min_sharpness=0.004)
@@ -300,6 +302,17 @@ class AssignTests(unittest.TestCase):
         self.assertEqual([c for _, c in pieces], [1])
 
 
+class GroupLineTests(unittest.TestCase):
+    def test_bare_g_line_ends_the_group(self):
+        # The builder writes a bare "g" after a grouped part (an auto-hidden
+        # door): faces after it must not stay hidden with that door.
+        self.assertEqual(obj_groups('g door_0'), frozenset(['door_0']))
+        self.assertEqual(obj_groups('g'), frozenset())
+        self.assertEqual(obj_groups('g a b'), frozenset(['a', 'b']))
+        self.assertIsNone(obj_groups('usemtl g'))
+        self.assertIsNone(obj_groups('f 1 2 3'))
+
+
 class SharpnessTests(unittest.TestCase):
     def test_square_on_wall_is_sharp_and_a_grazing_floor_is_not(self):
         # camera 6000 in front of the wall plane z = 0, focal 300: 0.05 px per unit
@@ -411,6 +424,43 @@ class SidecarTests(unittest.TestCase):
             self.assertEqual(exemplars['runner']['camera'], 6)
             self.assertEqual(exemplars['runner']['side'], 1200.0)
             np.testing.assert_array_equal(exemplars['runner']['b'], [17800, -12, 11300])
+
+    def test_art_offsets_move_the_named_cameras_only(self):
+        assets = next((q / 'assets' / 'USA' for q in Path(__file__).resolve().parents
+                       if (q / 'assets' / 'USA' / 'Stage2').is_dir()), None)
+        if assets is None:
+            self.skipTest('no assets')
+        rdt = assets / 'Stage2' / 'ROOM2030.RDT'
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room2030.obj'
+            obj.with_suffix('.cameras').write_text('hide 0 stair\nartcam 1 0 3000 0\n')
+            self.assertEqual(list(read_art_offsets(obj)), [1])
+            plain = {c['index']: c for c in art_cameras(rdt, Path(tmp) / 'none.obj')}
+            moved = {c['index']: c for c in art_cameras(rdt, obj)}
+            np.testing.assert_array_equal(moved[0]['origin'], plain[0]['origin'])
+            np.testing.assert_array_equal(np.subtract(moved[1]['origin'], plain[1]['origin']), [0, 3000, 0])
+            np.testing.assert_array_equal(np.subtract(moved[1]['target'], plain[1]['target']), [0, 3000, 0])
+            self.assertEqual(moved[1]['fov'], plain[1]['fov'])
+
+    def test_shiny_materials_are_read_from_projset_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room2050.obj'
+            obj.with_suffix('.cameras').write_text('nopaint brick\nprojset min_sharpness 0.008\n'
+                                                   'projset shine.armor 1\nprojset shine.brass 1  # knobs\n')
+            self.assertEqual(read_shiny(obj), {'armor', 'brass'})
+            self.assertEqual(read_shiny(Path(tmp) / 'none.obj'), set())
+
+    def test_metal_shade_lights_facets_toward_the_key_light(self):
+        towards = np.array([1.0, 0.0, 0.0])
+        up = metal_shade(np.array([0.0, -1.0, 0.0]), towards)
+        lit_side = metal_shade(np.array([0.8, -0.6, 0.0]), towards)   # facing the light: highlight
+        away = metal_shade(np.array([-1.0, 0.0, 0.0]), towards)
+        below = metal_shade(np.array([0.0, 1.0, 0.0]), towards)
+        self.assertAlmostEqual(away, 0.55)                              # ambient only
+        self.assertAlmostEqual(below, 0.55)
+        self.assertAlmostEqual(lit_side, 2.0)                           # full diffuse plus highlight
+        self.assertGreater(lit_side, up)
+        self.assertGreater(up, away)
 
     def test_paint_rules_without_sidecar_are_empty(self):
         with tempfile.TemporaryDirectory() as tmp:

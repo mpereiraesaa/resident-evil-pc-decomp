@@ -238,9 +238,11 @@ def tex_fanlight(rng, size, color):
     ang = np.arctan2(1.0 - yy, xx - 0.5)
     r = np.hypot(xx - 0.5, 1.0 - yy)
     hue = (np.floor((ang + math.pi) / (math.pi / 8)) + np.floor(r * 4)) % 4
-    palette = np.array([(0.55, 0.70, 1.0), (0.95, 0.80, 0.45), (0.80, 0.40, 0.45), (0.50, 0.80, 0.65)])
-    glass = palette[hue.astype(int)] * (0.75 + 0.25 * value_noise((size, size), rng, octaves=2, base_freq=16))[..., None]
-    tracery = (np.abs(np.sin(ang * 8)) < 0.08) | (np.abs((r * 4) % 1) < 0.05) | (r > 0.96)
+    # The deep cobalt, crimson, amber and green of the mansion's stained glass
+    # (the main hall's landing window), not pastel primaries.
+    palette = np.array([(0.16, 0.30, 0.66), (0.80, 0.56, 0.16), (0.62, 0.14, 0.14), (0.18, 0.44, 0.30)])
+    glass = palette[hue.astype(int)] * (0.65 + 0.35 * value_noise((size, size), rng, octaves=2, base_freq=16))[..., None]
+    tracery = (np.abs(np.sin(ang * 8)) < 0.10) | (np.abs((r * 4) % 1) < 0.07) | (r > 0.95)
     plaster = tex_plaster(rng, size, color)
     rose = np.where((r <= 1)[..., None], glass, plaster)
     return tint((tracery & (r <= 1)).astype(float), rose, (0.10, 0.08, 0.06))
@@ -617,19 +619,31 @@ class Rig:
         for light in reading.get("light", []):
             self.add(light["at"], light.get("color", (1.0, 0.9, 0.72)), light.get("strength", 0.3), light.get("reach", 5000))
 
-    def add(self, at, color, strength, reach):
-        self.lights.append((tuple(float(v) for v in at), tuple(color), float(strength), float(reach)))
+    def add(self, at, color, strength, reach, wall=None, spill=0.0):
+        """A point light. `wall` (a unit vector from the light toward the wall
+        it hangs on) makes it a wall lamp's pool: points behind the light
+        (toward its wall) take it fully, points out in front fade to nothing
+        over `spill` units, so it does not light the opposite wall of a
+        corridor as brightly as its own; its falloff is also steeper
+        (1 / (1 + (d/reach)^4)), so the pool has an edge: lit within about
+        `reach` of the lamp, dark beyond, as the art's lamp-lit corridors."""
+        self.lights.append((tuple(float(v) for v in at), tuple(color), float(strength), float(reach),
+                            tuple(float(v) for v in wall) if wall is not None else None, float(spill)))
 
     def __call__(self, point, normal):
         nx, ny, nz = normal
         up = max(0.0, -ny)
         color = [a * (0.8 + self.up_boost * up) for a in self.ambient]
-        for (lx, ly, lz), tint_, strength, reach in self.lights:
+        for (lx, ly, lz), tint_, strength, reach, wall, spill in self.lights:
             dx, dy, dz = lx - point[0], ly - point[1], lz - point[2]
             dist = math.sqrt(dx * dx + dy * dy + dz * dz) or 1.0
             lambert = (nx * dx + ny * dy + nz * dz) / dist
             wrap = max(0.0, lambert + 0.35) / 1.35
-            falloff = 1.0 / (1.0 + (dist / reach) ** 2)
+            falloff = 1.0 / (1.0 + (dist / reach) ** (4 if wall is not None else 2))
+            if wall is not None:
+                ahead = dx * wall[0] + dy * wall[1] + dz * wall[2]   # distance in front of the light
+                if ahead > 0:
+                    falloff *= max(0.0, 1.0 - ahead / spill) if spill > 0 else 0.0
             for k in range(3):
                 color[k] += tint_[k] * strength * wrap * falloff
         return tuple(min(1.0, max(0.0, c)) for c in color)
@@ -680,6 +694,30 @@ def _subtract(intervals, cut):
         if c1 < b:
             result.append((c1, b))
     return result
+
+
+def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
+    """A band on a zone edge (facing into the zone, like wall_rect) whose
+    bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
+    at `b`: the raked wainscot beside a flight. Cut into pieces at most
+    `piece` long so the projection gets small faces."""
+    n = max(1, math.ceil((b - a) / piece))
+
+    def ends(s):
+        f = (s - a) / (b - a)
+        return tuple(ea + (eb - ea) * f for ea, eb in zip(ends_a, ends_b))
+
+    def point(s, y):
+        return {"west": (fixed, y, s), "east": (fixed, y, s), "south": (s, y, fixed), "north": (s, y, fixed)}[side]
+
+    for k in range(n):
+        s0, s1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        if side in ("east", "south"):   # wall_rect runs these from b back to a
+            s0, s1 = s1, s0
+        (b0, t0), (b1, t1) = ends(s0), ends(s1)
+        if b0 - t0 <= 0 and b1 - t1 <= 0:
+            continue
+        mesh.poly([point(s0, b0), point(s1, b1), point(s1, t1), point(s0, t0)], material)
 
 
 def wall_rect(mesh, side, fixed, a, b, bottom, top, material, flip=False):
@@ -776,8 +814,10 @@ class Builder:
         for sconce in self.reading.get("sconce", []):
             x, y, z = self._wall_point(sconce["wall"], sconce["at"], sconce.get("line"))
             d = SIDES[sconce["wall"]]
+            pool = sconce.get("pool")   # spill distance: light mainly its own wall
             self.rig.add((x + d[0] * 420, y, z + d[2] * 420), sconce.get("color", (1.0, 0.90, 0.72)),
-                         sconce.get("strength", 0.28), sconce.get("reach", 5000))
+                         sconce.get("strength", 0.28), sconce.get("reach", 5000),
+                         wall=(-d[0], -d[1], -d[2]) if pool else None, spill=pool or 0.0)
         for lamp in self.reading.get("wall_lamp", []):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             d = SIDES[lamp["wall"]]
@@ -1065,7 +1105,9 @@ class Builder:
             self.mesh.set_group(p.get("group"))
             canvas = self.use(p.get("material", "painting"))
             frame = self.use(p.get("frame", "brass"))
-            if side in ("west", "east"):
+            if p.get("lean"):
+                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
+            elif side in ("west", "east"):
                 x = line + d[0] * 70
                 origin = (x, bottom, a) if d[0] > 0 else (x, bottom, b)
                 eu = (0, 0, 1) if d[0] > 0 else (0, 0, -1)
@@ -1086,6 +1128,43 @@ class Builder:
                 for ya, yb in ((top - 110, top), (bottom, bottom + 110)):
                     self.mesh.box((a - 110, ya, za), (b + 110, yb, zb), frame)
             self.mesh.set_group(None)
+
+    def _oriented_box(self, origin, eu, ev, en, lu, lv, ln, material):
+        """A box spanned by orthonormal eu, ev, en from `origin`, faces outward."""
+        corner = [origin[k] + eu[k] * lu + ev[k] * lv + en[k] * ln for k in range(3)]
+        for start, a, b, la, lb, out in (
+                (origin, eu, ev, lu, lv, [-x for x in en]), (origin, eu, en, lu, ln, [-x for x in ev]),
+                (origin, ev, en, lv, ln, [-x for x in eu])):
+            far = [corner[k] - a[k] * la - b[k] * lb for k in range(3)]
+            for o, outward in ((start, out), (far, [-x for x in out])):
+                normal = cross(a, b)
+                flip = sum(normal[k] * outward[k] for k in range(3)) < 0
+                self.mesh.rect(tuple(o), tuple(a), tuple(b), la, lb, material, flip)
+
+    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame):
+        """A painting hung forward on its cord: the bottom 70 off the wall,
+        the top `lean` further into the room (the gallery's tilted frames)."""
+        d = SIDES[side]
+        n = (d[0], 0.0, d[2])
+        if side in ("west", "east"):
+            eu = (0.0, 0.0, 1.0) if d[0] > 0 else (0.0, 0.0, -1.0)
+            start = (line + d[0] * 70, bottom, a if d[0] > 0 else b)
+        else:
+            eu = (-1.0, 0.0, 0.0) if d[2] > 0 else (1.0, 0.0, 0.0)
+            start = (b if d[2] > 0 else a, bottom, line + d[2] * 70)
+        height = bottom - top
+        length = math.hypot(height, lean)
+        ev = (n[0] * lean / length, -height / length, n[2] * lean / length)
+        en = cross(eu, ev)
+        width = b - a
+        self.mesh.rect(start, eu, ev, width, length, canvas)
+        bar, back, front = 110, 70, 40
+
+        def at(u, v, w):
+            return tuple(start[k] + eu[k] * u + ev[k] * v + en[k] * w for k in range(3))
+        for u0, v0, lu, lv in ((-bar, -bar, bar, length + 2 * bar), (width, -bar, bar, length + 2 * bar),
+                               (0, -bar, width, bar), (0, length, width, bar)):
+            self._oriented_box(at(u0, v0, -back), eu, ev, en, lu, lv, back + front, frame)
 
     def sconces(self):
         mesh = self.mesh
@@ -1149,12 +1228,16 @@ class Builder:
         if square:
             self.mesh.box((x - radius, top, z - radius), (x + radius, base, z + radius), stone, omit=("bottom", "top"))
             return
+        # Square plinth, round moulding, shaft, flared capital under a
+        # square abacus: the classical column the art draws.
         self.mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
-        self.mesh.cylinder(x, z, radius, top + 450, base - 300, stone, segments=14, caps=False)
-        self.mesh.box((x - radius - 120, top, z - radius - 120), (x + radius + 120, top + 450, z + radius + 120), stone)
+        self.mesh.cylinder(x, z, radius + 110, base - 420, base - 300, stone, segments=20)
+        self.mesh.cylinder(x, z, radius, top + 450, base - 420, stone, segments=20, caps=False)
+        self.mesh.cylinder(x, z, radius + 90, top + 150, top + 450, stone, segments=20, caps=False)
+        self.mesh.box((x - radius - 160, top, z - radius - 160), (x + radius + 160, top + 150, z + radius + 160), stone)
 
-    def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=12):
-        stone = self.use("stone")
+    def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=12, material="stone"):
+        stone = self.use(material)
         mesh = self.mesh
         radius, centre = (b - a) / 2, (a + b) / 2
         arc = [(centre - radius * math.cos(t * math.pi / segments), spring - radius * math.sin(t * math.pi / segments)) for t in range(segments + 1)]
@@ -1170,15 +1253,17 @@ class Builder:
 
     def arcades(self):
         mesh = self.mesh
-        stone = self.use("stone")
         for arc in self.reading.get("arcade", []):
+            # `material` for the arcade's stone; `base` for columns standing on
+            # a gallery or ledge rather than the floor.
+            stone = self.use(arc.get("material", "stone"))
             axis, line = arc["axis"], arc["line"]
             cols = arc["columns"]
             spring, top, r = arc.get("spring", -3500), arc["top"], arc.get("radius", 520)
             mesh.set_group(arc.get("group", "gallery"))
             for c in cols:
-                self.column(*((line, c) if axis == "z" else (c, line)), spring, radius=r,
-                            square=arc.get("square", False))
+                self.column(*((line, c) if axis == "z" else (c, line)), spring, base=arc.get("base"), radius=r,
+                            material=arc.get("material", "stone"), square=arc.get("square", False))
                 for face in (-1, 1):
                     off = line + face * 150
                     pts = ([(off, spring, c - r), (off, spring, c + r), (off, top, c + r), (off, top, c - r)] if axis == "z"
@@ -1194,7 +1279,7 @@ class Builder:
                     bays.append((cols[-1] + r, ends[1]))
             for a, b in bays:
                 if b - a > 2 * r:
-                    self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300))
+                    self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300), material=arc.get("material", "stone"))
             # Solid stone between the arch tops and the gallery above them.
             frieze = arc.get("frieze")
             if frieze is not None and frieze < top:
@@ -1318,12 +1403,32 @@ class Builder:
                         mesh.poly(list(reversed(pts)) if flip else pts, panel)
                     back = z1 if direction == "north" else z0
                     wall_rect(mesh, "south" if direction == "north" else "north", back, x0 - parapet, x1 + parapet, floor, top + 400, panel, flip=True)
-            # Open-string rail along one side of an east/west flight.
+            # The sides of an east/west flight closed down to its foot's
+            # level (a flight standing on a landing slab), stepped with the treads.
+            if direction in ("east", "west"):
+                under = self.use(st.get("under_material", "panel"))
+                for side in st.get("under_sides", []):
+                    for i in range(steps):
+                        s0 = along[0] + i * run if direction == "east" else along[1] - (i + 1) * run
+                        t = base - (i + 1) * rise
+                        if side == "south":
+                            wall_rect(mesh, "north", z0, s0, s0 + run, base, t, under)
+                        else:
+                            wall_rect(mesh, "south", z1, s0, s0 + run, base, t, under)
+            # Open-string rail along one side of a flight (south/north side of
+            # an east/west flight, west/east side of a north/south one).
             for rail in st.get("rails", []):
                 side = rail["side"]
-                zr = z0 + rail.get("inset", 60) if side == "south" else z1 - rail.get("inset", 60)
-                foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
-                balustrade(mesh, (foot_x, base, zr), (head_x, top, zr), height=rail.get("height", 950),
+                inset = rail.get("inset", 60)
+                if direction in ("east", "west"):
+                    zr = z0 + inset if side == "south" else z1 - inset
+                    foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
+                    start, end = (foot_x, base, zr), (head_x, top, zr)
+                else:
+                    xr = x0 + inset if side == "west" else x1 - inset
+                    foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
+                    start, end = (xr, base, foot_z), (xr, top, head_z)
+                balustrade(mesh, start, end, height=rail.get("height", 950),
                            newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"))
             # Sloped string boards and soffit for open east/west flights.
             if st.get("string") and direction in ("east", "west"):
@@ -1342,6 +1447,21 @@ class Builder:
                         pts = [(xa, soffit(xa), zs), (xa, nose(xa), zs), (xb, nose(xb), zs), (xb, soffit(xb), zs)]
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
+            elif st.get("string"):  # the same for open north/south flights
+                wood = self.use("wood")
+                plaster = self.use(st.get("soffit_material", "plaster"))
+
+                def climbed(z):
+                    return (z - z0) / (z1 - z0) if direction == "north" else (z1 - z) / (z1 - z0)
+                for i in range(steps):
+                    za = z0 + i * run if direction == "north" else z1 - (i + 1) * run
+                    zb = za + run
+                    nose = [base - climbed(z) * (base - top) - 250 for z in (za, zb)]
+                    soffit = [min(floor, base - climbed(z) * (base - top) + rise + 20) for z in (za, zb)]
+                    for xs, flip in ((x0, False), (x1, True)):  # outward: -x at x0, +x at x1
+                        pts = [(xs, soffit[0], za), (xs, nose[0], za), (xs, nose[1], zb), (xs, soffit[1], zb)]
+                        mesh.poly(list(reversed(pts)) if flip else pts, wood)
+                    mesh.poly([(x0, soffit[0], za), (x0, soffit[1], zb), (x1, soffit[1], zb), (x1, soffit[0], za)], plaster)
             mesh.set_group(None)
 
     def objects(self):
@@ -1422,6 +1542,11 @@ class Builder:
                 line = o.get("line", self._wall_line(side, (a + b) / 2))
                 d = SIDES[side]
                 inset = o.get("inset", 20)
+                if "y_to" in o:   # raked: (top, bottom) at the span's end, beside a flight
+                    top_b, bottom_b = o["y_to"]
+                    wall_quad(mesh, side, line + (d[0] + d[2]) * inset, a, b, (bottom, top), (bottom_b, top_b),
+                              self.use(o.get("material", "panel")))
+                    continue
                 wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, self.use(o.get("material", "panel")))
                 if o.get("rail", True):
                     skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90)
@@ -1519,18 +1644,7 @@ class Builder:
                 mesh.cylinder(x, z, 18, base - h + 180, base - 40, brass, segments=6, caps=False)
                 mesh.cylinder(x, z, o.get("shade_radius", 150), base - h, base - h + 200, shade, segments=10)
             elif kind == "armor":
-                x, z = o["at"]
-                base = o.get("base", floor)
-                steel, iron = self.use("armor"), self.use("iron")
-                for dx in (-110, 110):
-                    mesh.box((x + dx - 70, base - 900, z - 70), (x + dx + 70, base, z + 70), steel, omit=("bottom",))
-                mesh.box((x - 230, base - 1550, z - 140), (x + 230, base - 900, z + 140), steel)
-                mesh.box((x - 330, base - 1500, z - 110), (x - 230, base - 1000, z + 110), steel)
-                mesh.box((x + 230, base - 1500, z - 110), (x + 330, base - 1000, z + 110), steel)
-                mesh.sphere((x, base - 1720, z), 150, steel, rings=4, segments=8)
-                if o.get("spear", True):
-                    mesh.box((x + 360, base - 2600, z - 20), (x + 400, base, z + 20), iron)
-                    mesh.box((x + 345, base - 2850, z - 40), (x + 415, base - 2600, z + 40), steel)
+                self._armor(o)
             elif kind == "strip":
                 # Ceiling strip light: sits on the (possibly raised) ceiling of
                 # the zone that contains it.
@@ -1543,6 +1657,15 @@ class Builder:
                         break
                 half = o.get("length", 1400) / 2
                 mesh.box((x - half, ceiling, z - 60), (x + half, ceiling + 60, z + 60), self.use("glow"), omit=("top",))
+            elif kind == "quad":
+                # Planar rectangle at any slope (a pitched ceiling, a ramp):
+                # corner `at`, then the corners at the ends of its two
+                # perpendicular edges, `u` and `v`. It faces along u x v
+                # (`flip` turns it round); lit and tiled like a wall.
+                o_, u_, v_ = (np.array(o[k], float) for k in ("at", "u", "v"))
+                eu, ev = u_ - o_, v_ - o_
+                mesh.rect(tuple(o_), tuple(eu), tuple(ev), float(np.linalg.norm(eu)), float(np.linalg.norm(ev)),
+                          self.use(o.get("material", "plaster")), flip=o.get("flip", False))
             elif kind == "rail":
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)
@@ -1754,7 +1877,8 @@ class Builder:
                         mesh.box((mid - 25, y - 40, z0 + rail), (mid + 25, y, z1 - rail), metal)
                     y -= o.get("spacing", 330)
             elif kind == "trophy":
-                # Mounted deer head: wooden plaque, head and neck, two antlers.
+                # Mounted deer head: wooden plaque, neck, head and muzzle, ears and
+                # two branching antlers.
                 side = o["wall"]
                 y, along = o["at"]
                 d = SIDES[side]
@@ -1774,11 +1898,26 @@ class Builder:
                         za, zb = sorted((wz + d[2] * out0, wz + d[2] * out1))
                         mesh.box((along + u0, v0, za), (along + u1, v1, zb), material)
                 block(-260, 260, -330, 330, 0, 60, wood)
-                block(-130, 130, -220, 160, 60, 360, fur)
-                block(-100, 100, -120, 60, 360, 620, fur)
+
+                def pt(u, v, out):
+                    # same frame as block(), as a point
+                    if side in ("west", "east"):
+                        return (wx + d[0] * out * k, y + v * k, along + u * k)
+                    return (along + u * k, y + v * k, wz + d[2] * out * k)
+                mesh.tube(pt(0, 60, 60), pt(0, -60, 340), 125 * k, fur, segments=8)                  # neck
+                mesh.tube(pt(0, -90, 330), pt(0, -20, 500), 105 * k, fur, segments=8)                # head
+                mesh.tube(pt(0, -20, 500), pt(0, 30, 660), 62 * k, fur, segments=8)                  # muzzle
                 for sgn in (-1, 1):
-                    block(sgn * 120 - 25, sgn * 120 + 25, -600, -220, 160, 210, horn)
-                    block(sgn * 120 + (0 if sgn > 0 else -160), sgn * 120 + (160 if sgn > 0 else 0), -520, -480, 160, 210, horn)
+                    mesh.tube(pt(sgn * 80, -150, 370), pt(sgn * 210, -200, 340), 32 * k, fur, segments=5)   # ear
+                    # antler: a beam sweeping out to the side and forward, rising
+                    # gently, with tines standing up from it
+                    beam = [pt(sgn * 70, -170, 400), pt(sgn * 260, -340, 470), pt(sgn * 470, -450, 560),
+                            pt(sgn * 620, -500, 700)]
+                    for p0, p1 in zip(beam, beam[1:]):
+                        mesh.tube(p0, p1, 30 * k, horn, segments=5)
+                    for root, tip in ((beam[1], pt(sgn * 230, -600, 520)), (beam[2], pt(sgn * 450, -650, 640)),
+                                      (beam[2], pt(sgn * 560, -620, 520)), (beam[0], pt(sgn * 150, -230, 580))):
+                        mesh.tube(root, tip, 22 * k, horn, segments=5)
             else:
                 raise ValueError(f"unknown object kind {kind}")
             mesh.set_group(None)
@@ -1786,6 +1925,63 @@ class Builder:
             mesh.set_group(post.get("group"))
             self._lamp_post(post)
             mesh.set_group(None)
+
+    def _armor(self, o):
+        """Suit of armour standing at `at` on `base`, facing a side of the
+        room: pointed sabatons, greaves, knees, cuisses, a banded fauld, a
+        bulbous breastplate, pauldrons, arms (the right hand on the weapon),
+        gorget and a beaked helmet. `height` is the helmet top above the
+        base (2000 by default); `weapon` is "halberd" (shaft, axe blade,
+        spike), "lance" (a tall cone of a vamplate on a shaft) or "none"."""
+        mesh = self.mesh
+        x, z = o["at"]
+        base = o.get("base", self.floor)
+        k = o.get("height", 2000) / 3500.0
+        fx, fz = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[o.get("facing", "north")]
+        sx, sz = -fz, fx          # the suit's right hand side
+
+        def at(side, fwd, up):
+            return (x + (sx * side + fx * fwd) * k, base - up * k, z + (sz * side + fz * fwd) * k)
+
+        steel = self.use(o.get("material", "armor"))
+        shaft = self.use(o.get("shaft", "wood"))
+        seg = 8
+        for side in (-200, 200):
+            mesh.tube(at(side, -120, 75), at(side, 430, 72), 72 * k, steel, segments=6)          # sabaton
+            mesh.tube(at(side, 0, 60), at(side, 0, 900), 110 * k, steel, segments=seg)             # greave
+            mesh.sphere(at(side, 20, 960), 135 * k, steel, rings=4, segments=seg)                  # knee
+            mesh.tube(at(side, 0, 1000), at(side * 0.9, 0, 1700), 145 * k, steel, segments=seg)    # cuisse
+        for r, lo, hi in ((330, 1650, 1800), (355, 1800, 1930), (370, 1930, 2050)):                # fauld
+            mesh.tube(at(0, 0, lo), at(0, 0, hi), r * k, steel, segments=12)
+        mesh.sphere(at(0, 30, 2420), 370 * k, steel, rings=6, segments=12, stretch=1.25)          # breastplate
+        mesh.tube(at(0, 0, 2860), at(0, 0, 3010), 190 * k, steel, segments=seg)                     # gorget
+        for side in (-1, 1):
+            mesh.sphere(at(side * 420, 0, 2760), 240 * k, steel, rings=4, segments=seg, stretch=0.85)  # pauldron
+            elbow = at(side * 470, 90, 2080)
+            mesh.tube(at(side * 450, 0, 2700), elbow, 105 * k, steel, segments=6)
+            hand = at(side * 400, 300, 1850) if side > 0 else at(-430, 120, 1480)
+            mesh.tube(elbow, hand, 95 * k, steel, segments=6)
+            mesh.sphere(hand, 110 * k, steel, rings=4, segments=6)                                 # gauntlet
+        mesh.sphere(at(0, 0, 3200), 250 * k, steel, rings=6, segments=10, stretch=1.2)            # helmet
+        mesh.tube(at(0, 60, 3170), at(0, 330, 3140), 120 * k, steel, segments=6)                   # visor beak
+        mesh.tube(at(0, -40, 3430), at(0, -40, 3520), 60 * k, steel, segments=6)                   # crest
+        weapon = o.get("weapon", "halberd")
+        if weapon == "none":
+            return
+        foot, top = at(400, 300, 0), at(400, 300, 4600 if weapon == "halberd" else 4900)
+        mesh.tube(foot, top, 38 * k, shaft, segments=6)
+        if weapon == "halberd":
+            blade_lo, blade_hi = at(400, 300, 3650), at(400, 300, 4150)
+            tip = at(400, 300, 5000)
+            mesh.tube(top, tip, 22 * k, steel, segments=4)                                         # spike
+            # axe blade: a thin slab out to the suit's right of the shaft
+            out = at(400 + 380, 300, 0)
+            lo = (min(blade_lo[0], out[0]) - 18 * abs(fx), blade_hi[1], min(blade_lo[2], out[2]) - 18 * abs(fz))
+            hi = (max(blade_lo[0], out[0]) + 18 * abs(fx), blade_lo[1], max(blade_lo[2], out[2]) + 18 * abs(fz))
+            mesh.box(lo, hi, steel)
+        else:
+            for r, a, b in ((230, 1500, 1900), (175, 1900, 2400), (125, 2400, 3000), (75, 3000, 3700), (35, 3700, 4500)):
+                mesh.tube(at(400, 300, a), at(400, 300, b), r * k, steel, segments=8)              # vamplate cone
 
     def _chest(self, o):
         mesh, floor = self.mesh, self.floor
@@ -1808,13 +2004,13 @@ class Builder:
     def _table(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        r, top = o.get("radius", 450), o.get("top", -1550)
+        r, top = o.get("radius", 450), o.get("top", floor - 1550)   # default height above its own floor
         wood = self.use("wood")
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
         else:
-            mesh.cylinder(x, z, 330, -110, floor, wood, segments=12)
-            mesh.cylinder(x, z, 60, top + 70, -110, wood, segments=8, caps=False)
+            mesh.cylinder(x, z, 330, floor - 110, floor, wood, segments=12)
+            mesh.cylinder(x, z, 60, top + 70, floor - 110, wood, segments=8, caps=False)
             mesh.cylinder(x, z, r, top, top + 70, wood, segments=14)
         if o.get("with") == "typewriter":
             enamel, paper, iron = self.use("enamel"), self.use("paper"), self.use("iron")
@@ -1832,10 +2028,10 @@ class Builder:
     def _lamp_post(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        top = o.get("top", -4600)
+        top = o.get("top", floor - 4600)
         stone, brass, glow = self.use("stone"), self.use("brass"), self.use("glow")
-        mesh.box((x - 330, -500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
-        mesh.box((x - 220, top + 1000, z - 220), (x + 220, -500, z + 220), stone)
+        mesh.box((x - 330, floor - 500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
+        mesh.box((x - 220, top + 1000, z - 220), (x + 220, floor - 500, z + 220), stone)
         mesh.box((x - 300, top + 800, z - 300), (x + 300, top + 1000, z + 300), stone)
         mesh.cylinder(x, z, 40, top + 300, top + 800, brass, segments=6)
         mesh.sphere((x, top, z), 230, glow, rings=4, segments=8)
@@ -1873,10 +2069,12 @@ class Builder:
             lines.append(f"# tilefade {material} {float(fade):g}")
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
-        # `side` across from its corner `at`, cut from `camera`'s background.
-        # Explicit adjacent corners `a` and `b` also allow wall squares,
+        # `side` across from its corner `at` (or a wall square with both
+        # adjacent corners `a` and `b` given), cut from `camera`'s background,
         # or `like` another material, sharing the tile that one gets.
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
+        # Polished metal (armour): its tiled facets are shaded as steel.
+        lines += [f"projset shine.{m} 1" for m in self.reading.get("shiny", [])]
         for e in self.reading.get("exemplar", []):
             if "like" in e:
                 lines.append(f"tilelike {e['material']} {e['like']}")
@@ -1891,6 +2089,15 @@ class Builder:
                 raise ValueError("exemplar corners must have three coordinates")
             lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
                          + " ".join(f"{v:g}" for v in (*a, *b)))
+        # Where a room's art was rendered from a camera moved off the RDT's
+        # (ROOM2030: 3000 units lower), "artcam C dx dy dz": the projection
+        # tool and the runtime paint through the moved camera. A list moves
+        # every camera; a table names cameras.
+        offsets = self.reading.get("art_offset")
+        if isinstance(offsets, list):
+            offsets = {c["index"]: offsets for c in self.room["cameras"]}
+        for camera, (dx, dy, dz) in sorted((int(k), v) for k, v in (offsets or {}).items()):
+            lines.append(f"artcam {camera} {dx:g} {dy:g} {dz:g}")
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
@@ -2037,10 +2244,10 @@ def survey_report(rdt, originals=None):
 # shifted up or down (a 2F room looking into a two-storey 1F hall).
 _Y_KEYS = {
     "shell": ("floor", "ceiling"), "zone": ("ceiling", "depth"), "door": ("top", "bottom"),
-    "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze"),
+    "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "base", "y", "to_y", "mantel", "seat_y", "back", "back_top",
+    "object": ("top", "bottom", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top", "corners"),
     "painting": ("y",),
 }
@@ -2069,7 +2276,9 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras", "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing", "untiled", "unpainted", "exemplar"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras",
+                "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing",
+                "untiled", "unpainted", "shiny", "exemplar", "art_offset"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

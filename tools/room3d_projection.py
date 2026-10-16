@@ -85,6 +85,50 @@ def read_paint_rules(obj_path):
     return unpainted, exemplars
 
 
+def read_shiny(obj_path):
+    """Materials the reading marks as polished metal ("projset shine.m 1"
+    lines: a projection-tool rule the runtime already skips)."""
+    return {key[len("shine."):] for key, value in read_projection_settings(obj_path).items()
+            if key.startswith("shine.") and value}
+
+
+def metal_shade(normal, towards, ambient=0.55, highlight=1.0, power=6):
+    """Brightness of a polished facet: a key light from the room's middle
+    and a little above, diffuse plus a tight highlight, so a tiled suit of
+    armour reads as curved steel rather than a flat cut-out."""
+    light = np.array([towards[0] * 0.8, -0.6, towards[2] * 0.8])
+    light /= np.linalg.norm(light)
+    lit = max(0.0, float(normal @ light))
+    return ambient + (1.0 - ambient) * lit + highlight * lit ** power
+
+
+def read_art_offsets(obj_path):
+    """Per camera, the offset of the camera its art was rendered from
+    ("artcam C dx dy dz" lines; the RDT camera when absent)."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    offsets = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.split("#", 1)[0].split()
+            if len(words) == 5 and words[0] == "artcam":
+                offsets[int(words[1])] = np.array(words[2:], dtype=float)
+    return offsets
+
+
+def art_cameras(rdt_path, obj_path):
+    """The room's cameras as its art was rendered: each RDT camera moved by
+    its "artcam" offset (origin and target together, so the view direction
+    and focal length stay the RDT's)."""
+    offsets = read_art_offsets(obj_path)
+    cameras = survey(Path(rdt_path))["cameras"]
+    for camera in cameras:
+        offset = offsets.get(camera["index"])
+        if offset is not None:
+            camera["origin"] = list(np.array(camera["origin"], dtype=float) + offset)
+            camera["target"] = list(np.array(camera["target"], dtype=float) + offset)
+    return cameras
+
+
 def read_camera_rules(obj_path):
     """Cameras to leave out (backdrop and shade views do not show the lit
     room) and the groups each camera hides because they stand in front of it."""
@@ -455,6 +499,14 @@ def assign_polygon(poly, groups, views, settings, depth=0):
     return result or [(poly, -1)]
 
 
+def obj_groups(line):
+    """The groups an OBJ "g" line puts the following faces in (a bare "g",
+    as the builder writes after a grouped part, is no group at all), or
+    None for any other line."""
+    words = line.split()
+    return frozenset(words[1:]) if words[:1] == ["g"] else None
+
+
 def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, margin=1.0,
            min_facing=0.3, max_depth=6, min_piece=150.0 ** 2, originals=None, min_sharpness=0.004):
     """Split the mesh's faces along camera frames and occluders and pick the
@@ -464,7 +516,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     excluded, hidden = read_camera_rules(obj_path)
     excluded |= set(skip)
     unpainted = read_paint_rules(obj_path)[0]
-    cameras = survey(Path(rdt_path))["cameras"]
+    cameras = art_cameras(rdt_path, obj_path)
     material_cameras = read_material_cameras(obj_path)
     material_sharpness = read_material_sharpness(obj_path)
     edge_exemptions = read_material_edge_exemptions(obj_path)
@@ -502,8 +554,8 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     for line in lines:
         if line.startswith(("v ", "vt ")):
             continue
-        if line == "g" or line.startswith("g "):
-            groups = frozenset(line.split()[1:])
+        if obj_groups(line) is not None:
+            groups = obj_groups(line)
         elif line.startswith("usemtl "):
             material = line.split(None, 1)[1].strip()
         if not line.startswith("f "):
@@ -712,7 +764,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                      min_wall=1.0e6, max_patches=62, fade=450.0, max_variation=0.25,
                      max_edges=0.2, max_spot=0.06, min_texels=8.0, floor_limits=(0.35, 0.45, 20.0),
                      floor_hue=0.12, min_side=700.0, max_slope=0.12, shape_variation=0.2,
-                     named_shade=0.8):
+                     named_shade=0.8, light_hue=0.08, small_plane=1.5e6, facet_shade=0.6,
+                     tile_hue=0.06):
     """Tiles of the room's own art for the pieces no camera saw.
 
     Every unseen piece of a material that the cameras also show gets a
@@ -752,6 +805,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
     vertex_colours = {}
     grid = (np.arange(16) + 0.5) / 16
     planes = [_plane(pieces[i][:, :3]) for i in range(len(pieces))]
+    room_centre = np.vstack([p[:, :3] for p in pieces]).mean(axis=0)
 
     def evaluate(i, name, art, min_facing):
         """(score, exemplar) for the best square around projected piece i."""
@@ -876,6 +930,12 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         sx, sy = _pixels(view, points, image)
         named[name] = dict(material=name, camera=spec["camera"], side=spec["side"], origin=spec["origin"],
                            a=spec["a"], b=spec["b"], exemplar=image[sy, sx].mean(axis=0))
+    # Sharing a named square: settled before the automatic choice, which the
+    # sharing material must not make for itself.
+    for name, other in list(likes.items()):
+        if other in named:
+            named[name] = named[other]
+            del likes[name]
     material_fades = read_material_fades(split["obj"])
     for name, indices in by_material.items():
         if name not in named and (name in untiled or unseen.get(name, 0.0) < min_unseen * total[name]):
@@ -888,6 +948,10 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         # projected pieces, so the few pieces where the reading and the art
         # disagree (a door painted where the mesh has wallpaper) do not count.
         art = np.array([_weighted_median(piece_colours[:, ch], weights) for ch in range(3)])
+        # Pieces whose art is another colour (the floor under a rug, which the
+        # rug a few units above paints red) do not light the tile.
+        typical = np.abs(piece_colours / np.maximum(piece_colours.sum(axis=1, keepdims=True), 1e-6) -
+                         art / max(art.sum(), 1e-6)).sum(axis=1) < light_hue
         # Candidates by how sharply their camera shows them (art pixels per
         # unit, capped by size): the largest pieces are often the farthest,
         # a few blurred pixels of art.
@@ -943,7 +1007,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             # colour of the nearby projected pieces of this material on the
             # same wall (inverse square distance), fading to the material's
             # typical colour further away, over the exemplar's own colour.
-            near = [indices.index(i) for i in same] or list(range(len(indices)))
+            near = [k for k in (indices.index(i) for i in same) if typical[k]] or \
+                [k for k in range(len(indices)) if typical[k]] or list(range(len(indices)))
             ref_centres, ref_colours = centres[near], piece_colours[near]
             lit = wall + blend
             records = [r for i in lit for r in split["vertex_records"][i]]
@@ -955,7 +1020,18 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                 w = 1.0 / (d2 + spread ** 2)
                 w0 = 1.0 / reach ** 2
                 light[start:start + 2048] = (w @ ref_colours + w0 * art) / (w.sum(axis=1) + w0)[:, None]
-            factors = _light_factors(light, patches[index]["exemplar"])
+            # A named square's colour is the reading's choice: only its
+            # brightness follows the art around it.
+            factors = _light_factors(light, patches[index]["exemplar"], hue=0.0 if name in named else tile_hue)
+            # A small upright face (a column's facet, a post's side) takes no
+            # light of its own from the art beside it: shade it by how it
+            # faces the middle of the room, so a tiled column reads round.
+            normal = planes[wall[0]][0]
+            if abs(normal[1]) < 0.5 and sum(areas[i] for i in wall) < small_plane:
+                towards = room_centre - tiled_points.mean(axis=0)
+                towards[1] = 0.0
+                towards /= max(np.linalg.norm(towards), 1e-6)
+                factors = factors * (facet_shade + (1.0 - facet_shade) * max(0.0, float(normal @ towards)))
             for i in lit:
                 tiles[i] = index
             for record, factor in zip(records, factors):
@@ -979,6 +1055,19 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             shade = 1.0 if abs(planes[i][0][1]) > 0.9 else named_shade
             for record in split["vertex_records"][i]:
                 vertex_colours[record] = (index, np.full(3, shade))
+    # Polished materials: every tiled facet shaded as metal by which way it
+    # faces (the tile alone is one flat colour on every facet).
+    for name in read_shiny(split["obj"]):
+        for i in (i for i, m in enumerate(materials) if m == name and tiles[i] >= 0):
+            normal = face_normal(pieces[i][:, :3])
+            towards = room_centre - pieces[i][:, :3].mean(axis=0)
+            towards[1] = 0.0
+            towards /= max(np.linalg.norm(towards), 1e-6)
+            shade = metal_shade(normal, towards)
+            for record in split["vertex_records"][i]:
+                if record in vertex_colours:
+                    k, f = vertex_colours[record]
+                    vertex_colours[record] = (k, np.asarray(f) * shade)
     # Vertex colours must stay in 0..1: each patch carries the scale.
     for index, patch in enumerate(patches):
         mine = [f for (k, f) in vertex_colours.values() if k == index]
@@ -1143,7 +1232,7 @@ def preview_obj(obj_path, rdt_path, assignment, originals, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     vertices = read_vertices(obj_path)
-    cameras = {c["index"]: c for c in survey(Path(rdt_path))["cameras"]}
+    cameras = {c["index"]: c for c in art_cameras(rdt_path, obj_path)}
     screens = {k: project(vertices, cam)[1] for k, cam in cameras.items()}
     lines = Path(obj_path).read_text().splitlines()
     name = Path(obj_path).stem

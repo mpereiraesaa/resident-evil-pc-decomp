@@ -1,9 +1,13 @@
 # Front of attic: pale plaster with arched panels over a dark dado, dark
 # tiles, a short stair up to the wooden attic door on the east, a narrow leg
-# north to another door. From ROOM20E0.RDT blocks and the stair rectangle.
+# north to another door. Walls fitted to the art (camera 0's west door fills
+# the corridor's end: z 1800-4280; the leg's west wall at x 4300 where
+# cameras 2 and 3 agree); the stair from camera 1.
 room = "ROOM20E0"
 title = "Front of attic"
 seed = 2140
+# The leg's long walls are seen nearly edge-on from cameras 2 and 3.
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0
@@ -29,13 +33,11 @@ door = [0.46, 0.28, 0.14]
 [lighting]
 ambient = [0.12, 0.11, 0.09]
 
-[[zone]]            # south area (south wall set back from the collision line at 1944 so
-                    # camera 1, which stands against it, does not clip it at the near plane)
-box = [1932, 1300, 9990, 3978]
+[[zone]]            # south area (walls fitted to camera 0's west door and the art's corners)
+box = [1700, 1800, 9990, 4280]
 floor_along = "x"
-[[zone]]            # narrow leg north (east wall widened past the collision line at 5724
-                    # for the same reason: camera 3 hugs it)
-box = [4428, 3978, 6000, 14526]
+[[zone]]            # narrow leg north
+box = [4300, 4280, 6000, 14700]
 
 [[door]]
 wall = "west"
@@ -47,23 +49,35 @@ wall = "west"
 span = [11400, 13000]
 top = -3300
 material = "door.dark"
-[[door]]
+[[door]]            # attic door at the head of the stair (camera 1: bottom -1600, top -5500)
 wall = "east"
-span = [2500, 3800]
-top = -4300
-bottom = -1200
+span = [2100, 4100]
+top = -5450
+bottom = -1600
 material = "door"
 
+# The stair to the attic door, fitted to camera 1: four risers from the floor
+# at x 6990 (its foot is the one row below camera 1's eye level that places
+# reliably) to the door's threshold at -1600 (door bottom in camera 1), the
+# balustrade on its north side (its foot at z 4150 in camera 1) just in front
+# of the north wall (the handprint wall and its sloped dado).
 [[stair]]
-x = [7500, 9990]
-z = [1300, 3978]
+x = [6990, 8790]
+z = [1800, 4150]
 direction = "east"
-top = -1200
+top = -1600
 steps = 4
 tread_material = "wood"
 string = true
-rails = [{ side = "north" }, { side = "south" }]
-
+rails = [{ side = "north" }]
+[[slab]]            # landing before the door
+box = [8790, 1800, 9990, 4280]
+top = -1600
+thickness = 1600
+top_material = "wood"
+bottom_material = "panel"
+edge_material = "panel"
+edges = ["west"]
 [[sconce]]
 wall = "north"
 at = [-3300, 3000]
@@ -88,3 +102,28 @@ at = [-3300, 7000]
 candles = 1
 strength = 0.42
 reach = 3400
+
+# Unseen walls were flat procedural grey-green with saw-toothed edges round the
+# projected art: they tile a plain lit square of camera 1's north wall; the
+# dado and floor tile squares of cameras 1 and 0.
+[[exemplar]]
+material = "plaster"
+camera = 1
+at = [6000, -2750, 5012]
+a = [6000, -2750, 5912]
+b = [6000, -3650, 5012]
+side = 900
+[[exemplar]]
+material = "panel"
+camera = 1
+at = [6000, -150, 4185]
+a = [6000, -150, 5085]
+b = [6000, -1050, 4185]
+side = 900
+[[exemplar]]
+material = "marble.dark"
+camera = 0
+at = [5708, 0, 2235]
+a = [6608, 0, 2235]
+b = [5708, 0, 3135]
+side = 900

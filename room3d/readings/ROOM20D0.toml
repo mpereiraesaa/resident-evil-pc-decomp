@@ -1,4 +1,5 @@
-# Pillar passage: white marble plaster with blind arches, a carved wainscot
+# Pillar passage (walls 150-350 outside the RDT blocks, fitted to the art's
+# cross-camera agreement): white marble plaster with blind arches, a carved wainscot
 # with a chair rail, dark red tiles. A west leg (door north) and a south
 # passage (door east) meet round a free-standing square pillar (block 5)
 # with open floor east of it up to blocks 1 and 2. Along the north side of
@@ -8,6 +9,8 @@
 room = "ROOM20D0"
 title = "Pillar passage"
 seed = 2130
+# The long walls are seen almost edge-on down both legs (diagonal smears).
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0
@@ -35,14 +38,14 @@ door = [0.20, 0.12, 0.08]
 ambient = [0.11, 0.10, 0.09]
 
 [[zone]]            # west leg
-box = [1998, 1996, 3924, 13050]
+box = [1848, 1846, 4274, 13050]
 [[zone]]            # south passage
-box = [3924, 1996, 12150, 4104]
+box = [4274, 1846, 12350, 4104]
 floor_along = "x"
 [[zone]]            # open floor round the pillar, up to blocks 1 and 2
-box = [3924, 4104, 6840, 6948]
+box = [4274, 4104, 6840, 6948]
 [[zone]]            # recess behind the parapet
-box = [6840, 4104, 12150, 5000]
+box = [6840, 4104, 12350, 5000]
 floor_along = "x"
 
 [[door]]
@@ -55,27 +58,41 @@ wall = "east"
 span = [2000, 4100]
 top = -3300
 material = "door"
+group = "door_east"
 
-[[object]]          # corner pillar
-kind = "box"
-box = [3924, 4104, 5544, 5634]
+[[object]]          # free-standing pillar: its base footprint read off cameras 0 and 2
+kind = "box"         # (block 5 includes the player's radius)
+box = [4450, 4240, 5280, 5150]
 top = -5000
 material = "marble"
 omit = ["bottom", "top"]
+[[object]]          # its panelled base and marble band
+kind = "box"
+box = [4390, 4181, 5342, 5210]
+top = -1050
+material = "panel.carved"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [4410, 4200, 5322, 5190]
+top = -1500
+bottom = -1050
+material = "marble"
+omit = ["bottom"]
 [[object]]          # parapet along the recess, carved panels, wooden coping
 kind = "box"
-box = [5544, 4104, 12150, 4400]
+box = [5342, 4104, 12350, 4400]
 top = -1200
 material = "panel.carved"
 [[object]]
 kind = "box"
-box = [5544, 4054, 12150, 4450]
+box = [5342, 4054, 12350, 4450]
 top = -1290
 bottom = -1200
 material = "wood"
 [[object]]
 kind = "box"
-box = [1998, 7500, 2300, 8300]
+box = [1848, 7500, 2150, 8300]
 top = -5000
 material = "marble"
 omit = ["bottom", "top", "west"]
@@ -104,3 +121,35 @@ at = [-3400, 10500]
 candles = 1
 strength = 0.42
 reach = 3600
+
+# Unseen walls tiled a square holding a blind arch's edge, which repeated as
+# bright vertical bars, and veined squares mirrored into bow-tie glyphs: the
+# plain lit marble over the east door (camera 3) instead; the
+# wainscot and the floor tile camera 5's close squares.
+[[exemplar]]
+material = "marble"
+camera = 3
+at = [12350, -4525, 2136]
+a = [12350, -4525, 2636]
+b = [12350, -5025, 2136]
+side = 500
+[[exemplar]]
+material = "panel.carved"
+camera = 5
+at = [8025, -225, 1846]
+a = [8925, -225, 1846]
+b = [8025, -1125, 1846]
+side = 900
+[[exemplar]]
+material = "marble.red"
+camera = 5
+at = [7175, 0, 2129]
+a = [8075, 0, 2129]
+b = [7175, 0, 3029]
+side = 900
+
+# Cameras 3 and 4 both painted the east door, each with its own parallax:
+# a jigsaw of offset panels. Camera 4 (the close one) paints it alone.
+[[hide]]
+camera = 3
+groups = ["door_east"]

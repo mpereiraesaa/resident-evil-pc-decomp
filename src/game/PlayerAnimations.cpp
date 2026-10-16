@@ -3131,6 +3131,8 @@ static void player_door_open_sequence(void)      // 0x00457390
 // direction. The 0xC0 test accepts either 0x80 or 0xC0, i.e. action pressed with or
 // without the second modifier bit.
 // ============================================================================
+bool ModernCamera_Active(void);   // ModernCamera.cpp
+
 static bool s_alternateHeadingValid = false;
 static bool s_alternateMoving = false;
 static bool s_alternateRunning = false;
@@ -3160,7 +3162,9 @@ static void player_apply_alternate_controls(void)
     const float nx = x / length;
     const float ny = y / length;
 
-    if (!s_alternateHeadingValid ||
+    // With the modern follow camera the view turns continuously, so the basis
+    // follows it every tick instead of waiting for a fixed-camera cut.
+    if (!s_alternateHeadingValid || ModernCamera_Active() ||
         std::fabs(nx - s_alternateInputX) + std::fabs(ny - s_alternateInputY) > 0.2f) {
         float rightX = (float)g_RoomCameraData.m[0][0];
         float rightZ = (float)g_RoomCameraData.m[0][2];
@@ -3188,9 +3192,12 @@ static void player_apply_alternate_controls(void)
     s_alternateMoving = true;
 }
 
+void QaMode_PlayerInput(void);   // QaMode.cpp
+
 static void player_input_to_behavior(void)
 {
     player_apply_alternate_controls();
+    QaMode_PlayerInput();
     unsigned int held = (unsigned int)g_PlayerDpadHeld;
 
     // 0x004956a0: action button newly pressed
@@ -3409,6 +3416,7 @@ static void player_ctrl_frame0(void)
 static void player_behavior_0d_run(void)
 {
     player_apply_alternate_controls();
+    QaMode_PlayerInput();   // the run reads the pad itself: the QA walk must hold it here too
     // 0x00496110: the climb/vault flag wins over running.
     if ((g_main_state_flags & MSF_OBJECT_PUSH) != 0) {
         g_playerEntity.animFrameId     = 1;

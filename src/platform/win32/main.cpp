@@ -528,6 +528,7 @@ BOOL CreateGameWindow(int nCmdShow)
 // 0x004d46d8 - frame-limiter enable. Read once, at 0x00441f0e, and written
 // nowhere in the image: the limiter is unconditionally armed.
 static const BOOL kFrameLimiterEnabled = TRUE;
+bool QaMode_Turbo(void);   // game/QaMode.cpp: RE1_QA sessions run uncapped
 
 // 0x004bcb54 - gameplay frame interval in ms. Read once, at 0x00441f26, and
 // written nowhere; 0x21 in the image. 33 ms is 30 ticks/s, the rate the play
@@ -684,7 +685,7 @@ int RunMessageLoop(void)
                 // g_bFrameSkipDetected is the escape hatch, not a second enable:
                 // once the governor decides the machine cannot hold the target it
                 // stops pacing here and drops presented frames instead.
-                if (kFrameLimiterEnabled) {
+                if (kFrameLimiterEnabled && !QaMode_Turbo()) {
                     BOOL bSkipFrame = FALSE;
 
                     if (g_bUseFrameSkip == 1) {

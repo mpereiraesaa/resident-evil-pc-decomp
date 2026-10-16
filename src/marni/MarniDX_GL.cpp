@@ -88,6 +88,7 @@ static const char* kVertexSrc =
     "uniform int  uPersp;\n"
     "out vec2 vUV;\n"
     "out vec4 vCol;\n"
+    "out float vDepth;\n"
     "void main() {\n"
     // GL's NDC z is [-1,1]; the callers pass normalised [0,1] depth.
     "    float z = aZW.x * 2.0 - 1.0;\n"
@@ -103,16 +104,21 @@ static const char* kVertexSrc =
     "    gl_Position = p;\n"
     "    vUV = aUV;\n"
     "    vCol = aCol;\n"
+    "    vDepth = aZW.x;\n"
     "}\n";
 
 static const char* kFragmentSrc =
     "#version 330 core\n"
     "in vec2 vUV;\n"
     "in vec4 vCol;\n"
+    "in float vDepth;\n"
     "uniform sampler2D uTex;\n"
     "out vec4 oCol;\n"
     "void main() {\n"
+    // Same linear view-depth varying as the D3D11 pixel shader: gl_FragCoord.z
+    // alone is affine in screen space and gives incorrect planar occlusion.
     "    oCol = texture(uTex, vUV) * vCol;\n"
+    "    gl_FragDepth = vDepth;\n"
     "}\n";
 
 static GLuint CompileShader(GLenum type, const char* src)
@@ -199,6 +205,10 @@ static void ApplyBlend(MarniBlend blend)
     case MARNI_BLEND_DISABLE:
         glDisable(GL_BLEND);
         break;
+    case MARNI_BLEND_DETAIL:
+        glEnable(GL_BLEND);
+        glBlendFuncSeparate(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+        break;
     case MARNI_BLEND_ALPHA:
     default:
         glEnable(GL_BLEND);
@@ -212,6 +222,9 @@ static void ApplySampler(MarniSampler sampler)
     GLint filter = (sampler == MARNI_SAMPLER_POINT) ? GL_NEAREST : GL_LINEAR;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    const GLint wrap = (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? GL_REPEAT : GL_CLAMP_TO_EDGE;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 }
 
 static void DrawBatch(MarniDX::Impl* p, const float* verts, int vertexCount,
@@ -671,6 +684,15 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
         DrawBatch(m_pImpl, expanded, triCount * 3, tex, sampler, blend,
                   depthTest, false, true);
     }
+}
+
+// Static room meshes are not on the GL backend yet; Room3D projects on the
+// CPU through DrawTriangles3D instead.
+int MarniDX::CreateMeshBuffer(const void*, unsigned int, bool) { return 0; }
+void MarniDX::DestroyMeshBuffer(int) {}
+bool MarniDX::DrawMesh(int, int, const MarniMeshView&, const MarniMeshDraw*, int)
+{
+    return false;
 }
 
 void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,

@@ -117,6 +117,21 @@ def read_material_cameras(obj_path):
     return rules
 
 
+def read_material_sharpness(obj_path):
+    """Explicit sharpness gates for materials such as distant flat doors."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "minsharp":
+                value = float(words[2])
+                if not np.isfinite(value) or value < 0:
+                    raise ValueError("material minsharp must be finite and nonnegative")
+                rules[words[1]] = value
+    return rules
+
+
 def project(vertices, camera):
     """Camera-space xyz and screen xy (320x240 game space) of every vertex."""
     view = (vertices - np.array(camera["origin"], dtype=float)) @ camera_basis(camera).T
@@ -410,6 +425,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     unpainted = read_paint_rules(obj_path)[0]
     cameras = survey(Path(rdt_path))["cameras"]
     material_cameras = read_material_cameras(obj_path)
+    material_sharpness = read_material_sharpness(obj_path)
     views = []
     for camera in cameras:
         if camera["index"] in excluded or camera["roll"] != 0:
@@ -459,7 +475,9 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
         allowed = material_cameras.get(material)
         paint_views = ([] if material in unpainted else
                        [v for v in views if allowed is None or v.index in allowed])
-        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, paint_views, settings):
+        local_settings = (dict(settings, min_sharpness=material_sharpness[material])
+                          if material in material_sharpness else settings)
+        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, paint_views, local_settings):
             refs = []
             vertex_records.append([])
             for row in piece:
@@ -1193,12 +1211,14 @@ def coherent_cameras(split, assignment, agree=0.45):
     settings = split["settings"]
     views = list(split["views"].values())
     material_cameras = read_material_cameras(split["obj"])
+    material_sharpness = read_material_sharpness(split["obj"])
     pieces, areas = split["pieces"], split["areas"]
     able = {}
     for i, camera in enumerate(assignment):
         if camera < 0:
             continue
         xyz = pieces[i][:, :3]
+        sharpness = material_sharpness.get(split["materials"][i], settings["min_sharpness"])
         normal, centre = face_normal(xyz), xyz.mean(axis=0)
         options = []
         for view in views:
@@ -1212,7 +1232,7 @@ def coherent_cameras(split, assignment, agree=0.45):
             if abs(ray @ normal) < settings["min_facing"] or not view.inside(xyz):
                 continue
             if view.density(xyz, areas[i]) < settings["min_density"] or \
-                    view.sharpness(xyz) < settings["min_sharpness"]:
+                    view.sharpness(xyz) < sharpness:
                 continue
             if view.index == camera or view.visible(xyz, settings["depth_slack"]):
                 options.append(view.index)

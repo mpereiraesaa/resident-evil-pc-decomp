@@ -131,6 +131,26 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('nopaint runner', lines)
         self.assertIn('exemplar runner 6 1000 100 -12 200 1100 -12 200 100 -12 1200', lines)
 
+    def test_vertical_exemplar_preserves_camera_plane(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "rock"\ncamera = 2\n'
+                                'at = [24000, -3000, 17500]\nside = 900\n'
+                                'a = [24900, -3000, 17500]\nb = [24000, -3900, 17500]\n')
+        from room3d_projection import read_paint_rules
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'wall.obj'
+            obj.with_suffix('.cameras').write_text(builder.hides_text())
+            _, rules = read_paint_rules(obj)
+        self.assertEqual(rules['rock']['camera'], 2)
+        self.assertEqual(list(rules['rock']['origin']), [24000, -3000, 17500])
+        self.assertEqual(list(rules['rock']['a']), [24900, -3000, 17500])
+        self.assertEqual(list(rules['rock']['b']), [24000, -3900, 17500])
+
+    def test_exemplar_rejects_incomplete_plane(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "rock"\ncamera = 2\n'
+                                'at = [0, 0, 0]\nside = 900\na = [900, 0, 0]\n')
+        with self.assertRaisesRegex(ValueError, 'both adjacent corners'):
+            builder.hides_text()
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (

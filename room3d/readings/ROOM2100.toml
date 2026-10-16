@@ -153,7 +153,7 @@ kind = "cylinder"
 at = [3100, 14200]
 radius = 450
 top = -1300
-material = "crate"
+material = "wood"
 segments = 12
 hoops = [-1150, -400]
 [[object]]
@@ -161,7 +161,7 @@ kind = "cylinder"
 at = [4150, 14250]
 radius = 450
 top = -1300
-material = "crate"
+material = "wood"
 segments = 12
 hoops = [-1150, -400]
 [[object]]          # big crate on the east side (block 9)
@@ -175,7 +175,7 @@ kind = "cylinder"
 at = [13150, 24000]
 radius = 450
 top = -1300
-material = "crate"
+material = "wood"
 segments = 12
 hoops = [-1150, -400]
 [[object]]
@@ -183,7 +183,7 @@ kind = "cylinder"
 at = [13150, 25150]
 radius = 450
 top = -1300
-material = "crate"
+material = "wood"
 segments = 12
 hoops = [-1150, -400]
 
@@ -202,3 +202,21 @@ at = [7200, -1500, 22800]
 color = [1.0, 0.85, 0.70]
 strength = 0.35
 reach = 5000
+
+# Unseen walls were the procedural plank texture tinted pale grey (it read as
+# grey brick next to the dark art): camera 2's dark planks. The crates were
+# flat pale tan: camera 2's braced crate face. The barrels are wood, not crate.
+[[exemplar]]
+material = "planks.wall"
+camera = 2
+at = [6941, -4575, 25758]
+a = [7841, -4575, 25758]
+b = [6941, -5475, 25758]
+side = 900
+[[exemplar]]
+material = "crate"
+camera = 2
+at = [13170, -156, 16290]
+a = [13670, -156, 16290]
+b = [13170, -656, 16290]
+side = 500

@@ -94,6 +94,16 @@ struct MarniMeshDraw {
     bool cullBack;                 // drop faces turned away from the camera
 };
 
+// Port addition: rigid animated model parts keep their original local geometry
+// on the GPU. Only the interpolated joint matrix and latched lights change.
+struct MarniModelView {
+    float matrix[16];
+    float lightDirection[3][4], lightColor[3][4];
+    float ambient[4], tint[4], flatNormal[4];
+    float focal, scaleX, scaleY, centerX, centerY, nearZ;
+    int unlit, lightingMode;
+};
+
 // ============================================================================
 // MarniDX - Singleton D3D11 backend owner.
 //
@@ -110,6 +120,12 @@ struct MarniMeshDraw {
 // ============================================================================
 class MarniDX {
 public:
+    int CreateModelMesh(const float* vertices, unsigned int vertexCount,
+                        const WORD* indices, unsigned int indexCount);
+    void ReleaseModelMesh(int handle);
+    bool HasModelMesh(int handle) const;
+    bool DrawModelMesh(int handle, const MarniModelView& view, MarniHandle tex,
+                       MarniSampler sampler, float bandMin, float bandMax);
     MarniDX();
     ~MarniDX();
 

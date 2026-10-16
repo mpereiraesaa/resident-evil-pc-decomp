@@ -37,6 +37,7 @@
 #include "../marni/Marni3DObject.h"
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 // Forward declarations for dependencies defined elsewhere
 extern unsigned int AsyncCreateTmdObject(unsigned int param1, unsigned int param2, unsigned int param3);
@@ -133,6 +134,78 @@ static_assert(sizeof(TmdDrawEntry) == 20, "TmdDrawEntry must stay 20 bytes");
 static TmdDrawEntry  g_tmdQueue[TMD_MAX_QUEUE];
 static int           g_tmdQueueCount = 0;
 static TmdLightState* g_tmdLight = NULL;   // TMD_MAX_QUEUE records, heap, never freed
+
+// Port-only immutable geometry cache. CPU buffers remain available to the
+// gameplay raycasts; joint animation and lighting are uploaded separately.
+struct TmdGpuGeometry {
+    const float* vertices;
+    const WORD* indices;
+    int vertexCount, listCount, handle;
+    float lo[3], hi[3];
+};
+static std::vector<TmdGpuGeometry>* s_gpuGeometry = NULL;
+static bool s_gpuModelDrawFailed = false;
+static int s_gpuModelTestOverride = -1;
+
+void TmdSetGpuModelsForTest(bool enabled)
+{
+    if (getenv("RE1_GAMEPLAY_TEST_FILE")) s_gpuModelTestOverride = enabled ? 1 : 0;
+}
+
+void TmdForgetModelGeometry(const void* vertices)
+{
+    if (!vertices || !s_gpuGeometry) return;
+    for (size_t i = 0; i < s_gpuGeometry->size();) {
+        if ((*s_gpuGeometry)[i].vertices != vertices) { ++i; continue; }
+        if (Marni_DX()) Marni_DX()->ReleaseModelMesh((*s_gpuGeometry)[i].handle);
+        s_gpuGeometry->erase(s_gpuGeometry->begin() + i);
+    }
+}
+
+static const TmdGpuGeometry* TmdGpuMesh(const float* vertices, const WORD* indices,
+                                      int vertexCount, int listCount)
+{
+    if (!s_gpuGeometry) s_gpuGeometry = new std::vector<TmdGpuGeometry>;
+    for (size_t i = 0; i < s_gpuGeometry->size(); ++i) {
+        const TmdGpuGeometry& mesh = (*s_gpuGeometry)[i];
+        if (mesh.vertices == vertices && mesh.indices == indices &&
+            mesh.vertexCount == vertexCount && mesh.listCount == listCount) {
+            if (Marni_DX()->HasModelMesh(mesh.handle)) return &mesh;
+            s_gpuGeometry->erase(s_gpuGeometry->begin() + i);
+            break;
+        }
+    }
+    // Malformed CPU primitives are skipped individually by the old path;
+    // never hand an out-of-range index to the GPU instead.
+    for (int i = 0; i < listCount * 3; ++i)
+        if (indices[i] >= vertexCount) return NULL;
+    int handle = Marni_DX()->CreateModelMesh(vertices, (unsigned int)vertexCount,
+                                            indices, (unsigned int)listCount * 3);
+    if (!handle) return NULL;
+    TmdGpuGeometry mesh = {};
+    mesh.vertices = vertices; mesh.indices = indices;
+    mesh.vertexCount = vertexCount; mesh.listCount = listCount; mesh.handle = handle;
+    for (int axis = 0; axis < 3; ++axis) mesh.lo[axis] = mesh.hi[axis] = vertices[axis];
+    for (int v = 1; v < vertexCount; ++v)
+        for (int axis = 0; axis < 3; ++axis) {
+            float p = vertices[v * 11 + axis];
+            mesh.lo[axis] = std::min(mesh.lo[axis], p);
+            mesh.hi[axis] = std::max(mesh.hi[axis], p);
+        }
+    s_gpuGeometry->push_back(mesh);
+    return &s_gpuGeometry->back();
+}
+
+static int TmdLightingMode()
+{
+    static const int mode = []() {
+        const char* value = getenv("RE1_MODEL_LIGHTING");
+        if (value && strcmp(value, "cinematic") == 0) return 1;
+        if (value && strcmp(value, "remake-study") == 0) return 2;
+        return 0;
+    }();
+    return mode;
+}
 
 // Matrix history is keyed by the stable object-data and geometry pointers in
 // the TMD slots. It is only a render-side snapshot: gameplay animation, actor
@@ -442,12 +515,7 @@ static void TmdComputeLight(const TmdLightState* ls, const float* n, const float
     // Port-only lighting study. The original RDT lights remain the base and
     // the default path below is unchanged. These camera-space softboxes are a
     // deliberately small character fill for comparing HD skins in dark rooms.
-    static const int modelLighting = []() {
-        const char* value = getenv("RE1_MODEL_LIGHTING");
-        if (value != NULL && strcmp(value, "cinematic") == 0) return 1;
-        if (value != NULL && strcmp(value, "remake-study") == 0) return 2;
-        return 0;
-    }();
+    const int modelLighting = TmdLightingMode();
     // Normal into view space (rotation part of the objData matrix)
     float nx = rot[0] * n[0] + rot[4] * n[1] + rot[8]  * n[2];
     float ny = rot[1] * n[0] + rot[5] * n[1] + rot[9]  * n[2];
@@ -556,6 +624,20 @@ static int s_auditDraws = 0, s_auditMasks = 0, s_auditTranslucent = 0;
 
 void FlushTmdObjects(float poseAlpha)
 {
+    static const bool gpuModels = []() {
+        const char* value = getenv("RE1_GPU_MODELS");
+        return !value || value[0] != '0';
+    }();
+    struct GpuDraw {
+        int handle, triangles;
+        MarniHandle texture;
+        MarniModelView view;
+        float minZ, maxZ;
+    };
+    std::vector<GpuDraw> gpuDraws;
+    const bool useGpuModels = (s_gpuModelTestOverride < 0 ? gpuModels :
+                              s_gpuModelTestOverride != 0) && !s_gpuModelDrawFailed;
+    if (useGpuModels) gpuDraws.reserve((size_t)g_tmdQueueCount);
     // Port-only comparison switch. The original texture pages use point
     // sampling; linear filtering softens texels but cannot add model detail.
     static const bool smoothTextures = []() {
@@ -805,6 +887,53 @@ void FlushTmdObjects(float poseAlpha)
             // note on renderStateModelActive above).
             if (knockTex != MARNI_NULL_HANDLE && !renderStateModelActive)
                 unlit = false;
+
+            // Dense, opaque triangle parts need no CPU vertex work. Retain
+            // the exact interpolated pose and per-joint lighting; quads and
+            // translucent/per-texel passes keep the original CPU path.
+            bool translucentTwin = false;
+            if (useGpuModels && primType == 3 && listCount >= 200)
+                for (int q = 0; q < queued; ++q) {
+                    const TmdDrawEntry& other = g_tmdQueue[q];
+                    if (!other.elem || *(float*)(other.objData + 0x68) <= 0.001f) continue;
+                    if (((CMarniViewport2*)other.elem)->m_pVertexBuffer == vbuf) {
+                        translucentTwin = true;
+                        break;
+                    }
+                }
+            if (useGpuModels && !translucentTwin && primType == 3 && listCount >= 200 &&
+                triAlpha >= 0.999f && knockTex == MARNI_NULL_HANDLE) {
+                const TmdGpuGeometry* mesh = TmdGpuMesh(vbuf, ibuf, vtxCount, listCount);
+                if (mesh) {
+                    GpuDraw draw = {};
+                    draw.handle = mesh->handle; draw.triangles = listCount;
+                    draw.texture = (MarniHandle)tex;
+                    MarniModelView& view = draw.view;
+                    memcpy(view.matrix, M, sizeof(view.matrix));
+                    const TmdLightState& light = g_tmdLight[i];
+                    for (int l = 0; l < 3; ++l)
+                        for (int a = 0; a < 3; ++a) {
+                            view.lightDirection[l][a] = light.dir[l][a];
+                            view.lightColor[l][a] = light.col[l][a];
+                        }
+                    view.ambient[0] = ((light.ambient >> 16) & 255) / 255.0f;
+                    view.ambient[1] = ((light.ambient >> 8) & 255) / 255.0f;
+                    view.ambient[2] = (light.ambient & 255) / 255.0f;
+                    view.tint[0] = objScaleR; view.tint[1] = objScaleG; view.tint[2] = objScaleB;
+                    memcpy(view.flatNormal, vbuf + 3, sizeof(float) * 3);
+                    view.focal = fg; view.scaleX = scaleX; view.scaleY = scaleY;
+                    view.centerX = cx; view.centerY = cy; view.nearZ = nearZ;
+                    view.unlit = unlit ? 1 : 0; view.lightingMode = TmdLightingMode();
+                    draw.minZ = draw.maxZ = M[14];
+                    for (int axis = 0; axis < 3; ++axis) {
+                        float a = M[axis * 4 + 2] * mesh->lo[axis];
+                        float b = M[axis * 4 + 2] * mesh->hi[axis];
+                        draw.minZ += std::min(a, b); draw.maxZ += std::max(a, b);
+                    }
+                    if (draw.maxZ >= nearZ) gpuDraws.push_back(draw);
+                    continue;
+                }
+            }
 
             // Transform + project + light every vertex
             // (heap-allocate per object; vertex counts are small)
@@ -1091,51 +1220,68 @@ void FlushTmdObjects(float poseAlpha)
         DWORD triTex   = 0;
         bool  triWrite = true;   // depth-WRITE mode of the batch in flight
 
-        for (int k = 0; k < collected; k++) {
-            const int triIndex = order[k];
-            const TmdTri* t3 = triIndex < TMD_MAX_TRIS_COLLECT ?
-                               &g_tmdTris[triIndex] :
-                               &overflowTris[triIndex - TMD_MAX_TRIS_COLLECT];
-            const bool triWriteThis = t3->alpha >= 0.999f;
-
-            // Every scene sprite farther than this triangle has to be on
-            // screen before it. The batch in flight is behind them too, so it
-            // goes down first.
-            while (maskIdx < maskCount && (float)maskDepths[maskIdx] > t3->depth) {
-                if (triCount > 0) {
-                    ++s_auditDraws, Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                                modelSampler, MARNI_BLEND_ALPHA,
-                                                triWrite);
+        int k = 0;
+        int gpuCalls = 0, gpuTriangles = 0;
+        for (size_t i = 0; i < gpuDraws.size(); ++i) gpuTriangles += gpuDraws[i].triangles;
+        // A scene sprite paints between two mean-triangle-depth bands. Draw
+        // opaque GPU parts first WITHIN each band, then the existing CPU
+        // opaque/translucent triangles, and finally that band's sprites.
+        // The GS clips by the same mean view Z as the CPU ordering table.
+        for (int band = 0; band <= maskCount; ++band) {
+            const float lower = band < maskCount ? (float)maskDepths[band] : 0.0f;
+            const float upper = band > 0 ? (float)maskDepths[band - 1] : 1.0e30f;
+            for (size_t j = 0; j < gpuDraws.size(); ++j) {
+                const GpuDraw& draw = gpuDraws[j];
+                if (draw.maxZ < lower || draw.minZ >= upper) continue;
+                if (Marni_DX()->DrawModelMesh(draw.handle, draw.view, draw.texture,
+                                              modelSampler, lower, upper)) ++gpuCalls;
+                else if (!s_gpuModelDrawFailed) {
+                    dbg_printf("[gpu-models] draw failed; reverting to CPU models on the next frame\n");
+                    s_gpuModelDrawFailed = true;
+                }
+            }
+            while (k < collected) {
+                const int triIndex = order[k];
+                const TmdTri* t3 = triIndex < TMD_MAX_TRIS_COLLECT ?
+                                   &g_tmdTris[triIndex] :
+                                   &overflowTris[triIndex - TMD_MAX_TRIS_COLLECT];
+                if (t3->depth < lower) break;
+                ++k;
+                const bool triWriteThis = t3->alpha >= 0.999f;
+                if ((triCount > 0 && (t3->tex != triTex || triWriteThis != triWrite)) ||
+                    triCount >= TMD_MAX_TRIS_FLUSH) {
+                    ++s_auditDraws;
+                    Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
+                                                modelSampler, MARNI_BLEND_ALPHA, triWrite);
                     triCount = 0;
                 }
-                FlushSpriteCommandsRange(maskDepths[maskIdx], maskCursor, SPRITE_CLASS_SCENE);
-                maskCursor = maskDepths[maskIdx];
-                maskIdx++;
+                triTex = t3->tex;
+                triWrite = triWriteThis;
+                memcpy(triVerts + triCount * TMD_TRI_FLOATS, t3->v, sizeof(t3->v));
+                triCount++;
             }
-
-            if ((triCount > 0 && (t3->tex != triTex || triWriteThis != triWrite)) ||
-                triCount >= TMD_MAX_TRIS_FLUSH) {
-                ++s_auditDraws, Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                            modelSampler, MARNI_BLEND_ALPHA,
-                                            triWrite);
+            if (triCount > 0) {
+                ++s_auditDraws;
+                Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
+                                            modelSampler, MARNI_BLEND_ALPHA, triWrite);
                 triCount = 0;
             }
-            triTex = t3->tex;
-            triWrite = triWriteThis;
-            memcpy(triVerts + triCount * TMD_TRI_FLOATS, t3->v, sizeof(t3->v));
-            triCount++;
+            if (band < maskCount) {
+                FlushSpriteCommandsRange(maskDepths[band], maskCursor, SPRITE_CLASS_SCENE);
+                maskCursor = maskDepths[band];
+                ++maskIdx;
+            }
         }
-        if (triCount > 0) {
-            ++s_auditDraws, Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                        modelSampler, MARNI_BLEND_ALPHA,
-                                        triWrite);
-        }
-        if (triAudit && collected > 0) {
+        if (triAudit && (collected > 0 || !gpuDraws.empty())) {
             static int auditFrame = 0;
-            if ((++auditFrame % 60) == 0)
+            if ((++auditFrame % 60) == 0) {
                 dbg_printf("[tmd-audit] %d triangles, %d draw calls, %d masks, %d translucent, %d overflow, %d dropped\n",
                            collected, s_auditDraws, s_auditMasks, s_auditTranslucent,
                            overflowCount, droppedTris);
+                dbg_printf("[gpu-models] %u parts, %d source triangles, %d draw calls, %u cached meshes\n",
+                           (unsigned int)gpuDraws.size(), gpuTriangles, gpuCalls,
+                           s_gpuGeometry ? (unsigned int)s_gpuGeometry->size() : 0);
+            }
         }
         s_auditDraws = 0;
         if (order != g_tmdTriOrder) free(order);

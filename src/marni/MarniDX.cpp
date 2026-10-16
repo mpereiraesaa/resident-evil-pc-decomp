@@ -23,6 +23,8 @@
 #include "../game/Profile.h"
 #include <cmath>
 #include <string>
+#include <vector>
+#include <climits>
 #include "../game/Types.h"
 #include "../third_party/smaa/AreaTex.h"
 #include "../third_party/smaa/SearchTex.h"
@@ -277,6 +279,19 @@ struct MarniDX::Impl {
     ID3D11VertexShader*      model3DVS     = nullptr;
     ID3D11InputLayout*       model3DLayout = nullptr;
     ID3D11Buffer*            model3DVB     = nullptr;
+
+    // Dense rigid-joint models: immutable raw vertices/indices, GPU lighting.
+    struct ModelMesh {
+        int handle;
+        ID3D11Buffer* vertices;
+        ID3D11Buffer* indices;
+        unsigned int count;
+    };
+    std::vector<ModelMesh> models;
+    ID3D11VertexShader* denseVS = nullptr;
+    ID3D11InputLayout* denseLayout = nullptr;
+    ID3D11Buffer* denseCB = nullptr;
+    bool denseTried = false;
 
     // static room meshes (DrawMesh)
     ID3D11VertexShader*      meshVS        = nullptr;
@@ -1001,6 +1016,15 @@ void MarniDX::Impl::ReleaseAllState()
     if (sampLinear)    { sampLinear->Release();    sampLinear    = nullptr; }
     if (sampPoint)     { sampPoint->Release();     sampPoint     = nullptr; }
     if (sampLinearWrap) { sampLinearWrap->Release(); sampLinearWrap = nullptr; }
+    for (ModelMesh& model : models) {
+        model.vertices->Release();
+        model.indices->Release();
+    }
+    models.clear();
+    if (denseVS) { denseVS->Release(); denseVS = nullptr; }
+    if (denseLayout) { denseLayout->Release(); denseLayout = nullptr; }
+    if (denseCB) { denseCB->Release(); denseCB = nullptr; }
+    denseTried = false;
     if (model3DLayout) { model3DLayout->Release(); model3DLayout = nullptr; }
     if (model3DVS)     { model3DVS->Release();     model3DVS     = nullptr; }
     if (model3DVB)     { model3DVB->Release();     model3DVB     = nullptr; }
@@ -2038,6 +2062,323 @@ void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
     if (p->depthDisabled)
         p->context->OMSetDepthStencilState(p->depthDisabled, 0);
 }
+
+
+// Port addition: immutable dense TMD meshes. Handles never repeat across a
+// Destroy/Create cycle, so a stale viewport cannot select a recycled buffer.
+static int s_nextDenseModelHandle = 1;
+struct DenseModelConstants {
+    float presentation[16], matrix[16];
+    float direction[3][4], color[3][4], ambient[4], tint[4], flatNormal[4];
+    float projection[4], clip[4], mode[4];
+};
+static_assert(sizeof(DenseModelConstants) == 320, "Dense model shader constant layout");
+// Wine8's bundled HLSL compiler cannot parse geometry shaders or control
+// flow. Each immutable triangle supplies its three positions to every corner;
+// this VS rejects all three corners together, matching the CPU packet rule.
+static const char* kDenseModelShader = R"(
+cbuffer DenseCB : register(b0) {
+ row_major float4x4 presentation;
+ column_major float4x4 model;
+ float4 direction[3]; float4 lightColor[3];
+ float4 ambient; float4 tint; float4 flatNormal;
+ float4 projection; float4 clipping; float4 mode;
+};
+struct VIn { float3 pos:POSITION; float3 normal:NORMAL; float3 color:COLOR0; float2 uv:TEXCOORD0; float3 a:POSITION1; float3 b:POSITION2; float3 c:POSITION3; };
+struct VOut { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
+VOut vsMain(VIn i) {
+ VOut o;
+ float3 v=mul(model,float4(i.pos,1)).xyz;
+ float3 ta=mul(model,float4(i.a,1)).xyz;
+ float3 tb=mul(model,float4(i.b,1)).xyz;
+ float3 tc=mul(model,float4(i.c,1)).xyz;
+ float meanZ=(ta.z+tb.z+tc.z)*(1.0/3.0);
+ float iza=projection.x/max(ta.z,1e-4),izb=projection.x/max(tb.z,1e-4),izc=projection.x/max(tc.z,1e-4);
+ float2 a=float2(projection.w+ta.x*iza*projection.y,clipping.x-ta.y*iza*projection.z);
+ float2 b=float2(projection.w+tb.x*izb*projection.y,clipping.x-tb.y*izb*projection.z);
+ float2 c=float2(projection.w+tc.x*izc*projection.y,clipping.x-tc.y*izc*projection.z);
+ float area=(b.x-a.x)*(c.y-a.y)-(c.x-a.x)*(b.y-a.y);
+ float valid=step(clipping.y,min(ta.z,min(tb.z,tc.z)))*step(clipping.z,meanZ)*(1-step(clipping.w,meanZ))*(1-step(area,0));
+ float z=max(v.z,1e-4);
+ float iz=projection.x/z;
+ float sx=projection.w+v.x*iz*projection.y;
+ float sy=clipping.x-v.y*iz*projection.z;
+ float4 p=mul(float4(sx,sy,0,1),presentation);
+ float depth=saturate((v.z-1.0)*(1.0/131071.0));
+ o.pos=lerp(float4(0,0,-1,1),float4(p.xy*z,depth*z,z),valid);o.depth=depth;o.tex=i.uv;
+ float hasNormal=float(i.normal.x!=0 || i.normal.y!=0 || i.normal.z!=0);
+ float3 n=mul((float3x3)model,lerp(flatNormal.xyz,i.normal,hasNormal));
+ float3 rgb=ambient.xyz;
+ rgb+=max(-dot(n,direction[0].xyz),0)*lightColor[0].xyz;
+ rgb+=max(-dot(n,direction[1].xyz),0)*lightColor[1].xyz;
+ rgb+=max(-dot(n,direction[2].xyz),0)*lightColor[2].xyz;
+ float key=max(dot(n,float3(-.38,.52,-.76)),0);
+ float fill=max(dot(n,float3(.72,.18,-.67)),0);
+ float upper=max(n.y,0);
+ float edge=1-saturate(-n.z);edge=edge*edge*edge;
+ float3 cinematic=rgb*.68+key*float3(.28,.245,.210)+fill*float3(.085,.100,.135)+upper*float3(.035,.038,.045);
+ float3 remake=rgb*.57+key*float3(.40,.34,.28)+fill*float3(.14,.17,.22)+edge*float3(.075,.087,.110)+upper*float3(.025,.030,.038);
+ rgb=lerp(rgb,lerp(cinematic,remake,step(1.5,mode.y)),step(.5,mode.y));
+ rgb=min(rgb,float3(1,1,1))*i.color*tint.xyz;
+ float hasTint=float(tint.x!=0 || tint.y!=0 || tint.z!=0);
+ float3 unlitColor=lerp(i.color,tint.xyz,hasTint);
+ o.col=float4(lerp(rgb,unlitColor,step(.5,mode.x)),1);return o;
+}
+)";
+static bool EnsureDenseModelPipeline(MarniDX::Impl* p)
+{
+    if (p->denseTried)
+    {
+        return p->denseVS && p->denseLayout && p->denseCB;
+    }
+    p->denseTried = true;
+    ID3DBlob *vs = nullptr, *error = nullptr;
+    HRESULT hr = D3DCompile(kDenseModelShader, strlen(kDenseModelShader), "DenseModel", nullptr,
+                            nullptr, "vsMain", "vs_4_0", D3DCOMPILE_ENABLE_STRICTNESS, 0, &vs, &error);
+    if (error)
+    {
+        fprintf(stderr, "[gpu-models] VS compiler: %s\n", (char*)error->GetBufferPointer());
+        OutputDebugStringA((char*)error->GetBufferPointer());
+        error->Release();
+    }
+    if (FAILED(hr))
+    {
+        fprintf(stderr, "[gpu-models] VS compile failed HRESULT=0x%08lx\n", (unsigned long)hr);
+        return false;
+    }
+    D3D11_INPUT_ELEMENT_DESC layout[] =
+    {
+        {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 36, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"POSITION", 1, DXGI_FORMAT_R32G32B32_FLOAT, 0, 44, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"POSITION", 2, DXGI_FORMAT_R32G32B32_FLOAT, 0, 56, D3D11_INPUT_PER_VERTEX_DATA, 0},
+        {"POSITION", 3, DXGI_FORMAT_R32G32B32_FLOAT, 0, 68, D3D11_INPUT_PER_VERTEX_DATA, 0}
+    };
+    bool ok = true;
+    hr = p->device->CreateVertexShader(vs->GetBufferPointer(), vs->GetBufferSize(), nullptr,
+                                       &p->denseVS);
+    if (FAILED(hr))
+    {
+        fprintf(stderr, "[gpu-models] CreateVertexShader failed HRESULT=0x%08lx\n", (unsigned long)hr);
+        ok = false;
+    }
+    if (ok)
+    {
+        hr = p->device->CreateInputLayout(layout, 7, vs->GetBufferPointer(), vs->GetBufferSize(),
+                                          &p->denseLayout);
+        if (FAILED(hr))
+        {
+            fprintf(stderr, "[gpu-models] CreateInputLayout failed HRESULT=0x%08lx\n", (unsigned long)hr);
+            ok = false;
+        }
+    }
+    vs->Release();
+    D3D11_BUFFER_DESC cb = {};
+    cb.ByteWidth = sizeof(DenseModelConstants);
+    cb.Usage = D3D11_USAGE_DYNAMIC;
+    cb.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+    cb.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    if (ok)
+    {
+        hr = p->device->CreateBuffer(&cb, nullptr, &p->denseCB);
+        if (FAILED(hr))
+        {
+            fprintf(stderr, "[gpu-models] CreateBuffer(constants) failed HRESULT=0x%08lx\n", (unsigned long)hr);
+            ok = false;
+        }
+    }
+    return ok;
+}
+
+int MarniDX::CreateModelMesh(const float* vertices, unsigned int vertexCount, const WORD* indices,
+                             unsigned int indexCount)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !vertices || !indices || vertexCount < 3 || vertexCount > 65535 ||
+            indexCount < 3 || indexCount % 3 || indexCount > 1572864 || s_nextDenseModelHandle == INT_MAX ||
+            !EnsureDenseModelPipeline(p))
+    {
+        return 0;
+    }
+    for (unsigned int i = 0; i < indexCount; ++i)
+        if (indices[i] >= vertexCount)
+        {
+            return 0;
+        }
+// Expand once, preserving the indexed primitive order. All corners receive
+// the same triangle positions for bit-identical whole-triangle rejection.
+    std::vector<float> expanded;
+    std::vector<unsigned int> expandedIndices;
+    try
+    {
+        expanded.resize((size_t)indexCount * 20);
+        expandedIndices.resize(indexCount);
+    }
+    catch (const std::bad_alloc&)
+    {
+        fprintf(stderr, "[gpu-models] Immutable mesh staging allocation failed\n");
+        return 0;
+    }
+    for (unsigned int triangle = 0; triangle < indexCount; triangle += 3)
+    {
+        for (unsigned int corner = 0; corner < 3; ++corner)
+        {
+            float* out = &expanded[(size_t)(triangle + corner) * 20];
+            memcpy(out, vertices + (size_t)indices[triangle + corner] * 11, 44);
+            for (unsigned int k = 0; k < 3; ++k)
+            {
+                memcpy(out + 11 + k * 3, vertices + (size_t)indices[triangle + k] * 11, 12);
+            }
+            expandedIndices[triangle + corner] = triangle + corner;
+        }
+    }
+    Impl::ModelMesh mesh = {s_nextDenseModelHandle++, nullptr, nullptr, indexCount};
+    D3D11_BUFFER_DESC bd = {};
+    bd.Usage = D3D11_USAGE_IMMUTABLE;
+    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    bd.ByteWidth = indexCount * 80;
+    D3D11_SUBRESOURCE_DATA data = {};
+    data.pSysMem = expanded.data();
+    HRESULT hr = p->device->CreateBuffer(&bd, &data, &mesh.vertices);
+    if (FAILED(hr))
+    {
+        fprintf(stderr, "[gpu-models] CreateBuffer(vertices) failed HRESULT=0x%08lx\n", (unsigned long)hr);
+        return 0;
+    }
+    bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
+    bd.ByteWidth = indexCount * sizeof(unsigned int);
+    data.pSysMem = expandedIndices.data();
+    hr = p->device->CreateBuffer(&bd, &data, &mesh.indices);
+    if (FAILED(hr))
+    {
+        fprintf(stderr, "[gpu-models] CreateBuffer(indices) failed HRESULT=0x%08lx\n", (unsigned long)hr);
+        mesh.vertices->Release();
+        return 0;
+    }
+    try
+    {
+        p->models.push_back(mesh);
+    }
+    catch (const std::bad_alloc&)
+    {
+        mesh.vertices->Release();
+        mesh.indices->Release();
+        fprintf(stderr, "[gpu-models] Mesh handle allocation failed\n");
+        return 0;
+    }
+    return mesh.handle;
+}
+
+void MarniDX::ReleaseModelMesh(int handle)
+{
+    Impl* p = m_pImpl;
+    if (!p)
+    {
+        return;
+    }
+    for (auto i = p->models.begin(); i != p->models.end(); ++i)
+        if (i->handle == handle)
+        {
+            i->vertices->Release();
+            i->indices->Release();
+            p->models.erase(i);
+            return;
+        }
+}
+
+bool MarniDX::HasModelMesh(int handle) const
+{
+    if (!m_pImpl || !m_pImpl->ready)
+    {
+        return false;
+    }
+    for (const Impl::ModelMesh& mesh : m_pImpl->models)
+        if (mesh.handle == handle)
+        {
+            return true;
+        }
+    return false;
+}
+
+bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle tex,
+                            MarniSampler sampler, float bandMin, float bandMax)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !p->context || !p->denseVS || !p->denseLayout || !p->denseCB || !p->quadPS)
+    {
+        fprintf(stderr, "[gpu-models] Draw failed: backend/pipeline unavailable\n");
+        return false;
+    }
+    const Impl::ModelMesh* mesh = nullptr;
+    for (const Impl::ModelMesh& m : p->models)
+        if (m.handle == handle)
+        {
+            mesh = &m;
+            break;
+        }
+    if (!mesh)
+    {
+        fprintf(stderr, "[gpu-models] Draw failed: stale mesh handle %d\n", handle);
+        return false;
+    }
+    DenseModelConstants cb = {};
+    BuildPresentationMatrix(cb.presentation, p);
+    memcpy(cb.matrix, view.matrix, sizeof(cb.matrix));
+    memcpy(cb.direction, view.lightDirection, sizeof(cb.direction));
+    memcpy(cb.color, view.lightColor, sizeof(cb.color));
+    memcpy(cb.ambient, view.ambient, sizeof(cb.ambient));
+    memcpy(cb.tint, view.tint, sizeof(cb.tint));
+    memcpy(cb.flatNormal, view.flatNormal, sizeof(cb.flatNormal));
+    cb.projection[0] = view.focal;
+    cb.projection[1] = view.scaleX;
+    cb.projection[2] = view.scaleY;
+    cb.projection[3] = view.centerX;
+    cb.clip[0] = view.centerY;
+    cb.clip[1] = view.nearZ;
+    cb.clip[2] = bandMin;
+    cb.clip[3] = bandMax;
+    cb.mode[0] = (float)view.unlit;
+    cb.mode[1] = (float)view.lightingMode;
+    D3D11_MAPPED_SUBRESOURCE mapped = {};
+    HRESULT mapResult = p->context->Map(p->denseCB, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
+    if (FAILED(mapResult))
+    {
+        fprintf(stderr, "[gpu-models] Map(constants) failed HRESULT=0x%08lx\n", (unsigned long)mapResult);
+        return false;
+    }
+    memcpy(mapped.pData, &cb, sizeof(cb));
+    p->context->Unmap(p->denseCB, 0);
+    UINT stride = 80, offset = 0;
+    p->context->IASetVertexBuffers(0, 1, &mesh->vertices, &stride, &offset);
+    p->context->IASetIndexBuffer(mesh->indices, DXGI_FORMAT_R32_UINT, 0);
+    p->context->IASetInputLayout(p->denseLayout);
+    p->context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    p->context->VSSetShader(p->denseVS, nullptr, 0);
+    p->context->GSSetShader(nullptr, nullptr, 0);
+    p->context->VSSetConstantBuffers(0, 1, &p->denseCB);
+    p->context->PSSetShader(p->quadPS, nullptr, 0);
+    ID3D11ShaderResourceView* srv = (tex > 0 &&
+                                     tex < MARNI_MAX_TEXTURES) ? p->slots[tex].srv : nullptr;
+    if (!srv)
+    {
+        srv = p->whiteSRV;
+    }
+    p->context->PSSetShaderResources(0, 1, &srv);
+    ID3D11SamplerState* sampling = sampler == MARNI_SAMPLER_POINT ? p->sampPoint : sampler ==
+                                   MARNI_SAMPLER_LINEAR_WRAP ? p->sampLinearWrap : p->sampLinear;
+    p->context->PSSetSamplers(0, 1, &sampling);
+    float factors[4] = {1, 1, 1, 1};
+    p->context->OMSetBlendState(p->blendAlpha, factors, 0xffffffffu);
+    p->context->OMSetDepthStencilState(p->depthEnabled, 0);
+    p->context->RSSetState(p->rasterScissor);
+    p->context->DrawIndexed(mesh->count, 0, 0);
+    p->context->GSSetShader(nullptr, nullptr, 0);
+    p->context->OMSetDepthStencilState(p->depthDisabled, 0);
+    return true;
+}
+
 
 int MarniDX::CreateMeshBuffer(const void* data, unsigned int bytes, bool indices)
 {

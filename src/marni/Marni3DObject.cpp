@@ -1,6 +1,7 @@
 // Marni3DObject.cpp - 3D object / execute buffer / polyhedra / TMD implementations
 // All functions decompiled from Ghidra with original addresses
 #include "Marni3DObject.h"
+#include "../game/TmdRenderer.h"
 #include "DebugPrint.h"
 // Safe ODS wrapper (raw OutputDebugStringA fail-fasts on switched task stacks)
 #ifndef OutputDebugStringA
@@ -60,6 +61,7 @@ int CDirect3DObject::Release()
     if (m_bHasBuffers == 0) {
         return 0;
     }
+    TmdForgetModelGeometry(m_pVertexBuffer);
     if (m_locked != 0) {
         // Original called Unlock via vtable[7]; direct call is equivalent
         Unlock();
@@ -306,6 +308,7 @@ int CDirect3DObject::Unlock()
     if (m_locked == 0) {
         return 1;
     }
+    TmdForgetModelGeometry(m_pVertexBuffer);
     m_locked = 0;
     return 1;
 }
@@ -847,6 +850,7 @@ int CMarniViewport2::Release()
     if (p[3] == 0) {  // m_bHasBuffers
         return 0;
     }
+    TmdForgetModelGeometry(m_pVertexBuffer);
     if (p[5] != 0) {  // m_locked
         Unlock();
     }
@@ -1079,6 +1083,7 @@ int CMarniViewport2::Unlock()
     if (m_locked == 0) {
         return 1;
     }
+    TmdForgetModelGeometry(m_pVertexBuffer);
     m_locked = 0;
     return 1;
 }

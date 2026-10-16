@@ -1833,6 +1833,8 @@ class Builder:
             lines.append(f"# paintfrom {material}" + "".join(f" {int(c)}" for c in cameras))
         for material, sharpness in self.reading.get("projection_sharpness", {}).items():
             lines.append(f"# minsharp {material} {float(sharpness):g}")
+        for material in self.reading.get("projection_edge_exempt", []):
+            lines.append(f"# noedge {material}")
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
         # `side` across from its corner `at`, cut from `camera`'s background.
@@ -2029,7 +2031,7 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras", "projection_sharpness", "untiled", "unpainted", "exemplar"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras", "projection_sharpness", "projection_edge_exempt", "untiled", "unpainted", "exemplar"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

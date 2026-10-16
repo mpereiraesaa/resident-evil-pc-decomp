@@ -96,6 +96,20 @@ class PatchFadeTests(unittest.TestCase):
 
 
 class MaterialCameraTests(unittest.TestCase):
+    def test_edge_exemption_keeps_depth_occlusion_gate(self):
+        from room3d_projection import read_material_edge_exemptions
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.with_suffix('.cameras').write_text('# noedge door\n')
+            self.assertEqual(read_material_edge_exemptions(obj), {'door'})
+        surface = wall(-500, 500)[:, :3]
+        v = view(camera())
+        v.edges = np.ones((240, 320), dtype=bool)
+        self.assertFalse(v.visible(surface, .03))
+        self.assertTrue(v.visible(surface, .03, edge_guard=False))
+        v.depth[:] = 1000
+        self.assertFalse(v.visible(surface, .03, edge_guard=False))
+
     def test_material_sharpness_override_preserves_other_material_gate(self):
         from room3d_projection import assign
         with tempfile.TemporaryDirectory() as directory:

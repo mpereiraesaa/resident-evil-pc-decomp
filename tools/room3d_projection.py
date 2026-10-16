@@ -132,6 +132,19 @@ def read_material_sharpness(obj_path):
     return rules
 
 
+def read_material_edge_exemptions(obj_path):
+    """Explicit surfaces allowed to carry art up to their measured outline."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    if not sidecar.exists():
+        return set()
+    exempt = set()
+    for line in sidecar.read_text().splitlines():
+        words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+        if len(words) == 2 and words[0] == "noedge":
+            exempt.add(words[1])
+    return exempt
+
+
 def project(vertices, camera):
     """Camera-space xyz and screen xy (320x240 game space) of every vertex."""
     view = (vertices - np.array(camera["origin"], dtype=float)) @ camera_basis(camera).T
@@ -221,7 +234,7 @@ class View:
             poly = clip_polygon(poly, n, d)
         return poly
 
-    def visible(self, xyz, slack):
+    def visible(self, xyz, slack, edge_guard=True):
         """Centroid, corners and edge midpoints (pulled 10% inward) all lie
         on the surface this camera's depth map recorded."""
         centre = xyz.mean(axis=0)
@@ -238,7 +251,7 @@ class View:
         d = self.depth[sy, sx]
         if (np.isfinite(d) & (v[:, 2] > d * (1.0 + slack) + 20.0)).any():
             return False
-        return not self.near_silhouette(xyz)
+        return not edge_guard or not self.near_silhouette(xyz)
 
     def near_silhouette(self, xyz):
         """The piece's screen footprint touches a silhouette band: where the
@@ -373,7 +386,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
             density = view.density(xyz, area)
             if density < settings["min_density"] or view.sharpness(xyz) < settings["min_sharpness"]:
                 continue
-            if view.visible(xyz, settings["depth_slack"]):
+            if view.visible(xyz, settings["depth_slack"], settings.get("edge_guard", True)):
                 candidates.append((view, density))
                 if density > best_density:
                     best, best_density = view.index, density
@@ -426,6 +439,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     cameras = survey(Path(rdt_path))["cameras"]
     material_cameras = read_material_cameras(obj_path)
     material_sharpness = read_material_sharpness(obj_path)
+    edge_exemptions = read_material_edge_exemptions(obj_path)
     views = []
     for camera in cameras:
         if camera["index"] in excluded or camera["roll"] != 0:
@@ -477,6 +491,8 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
                        [v for v in views if allowed is None or v.index in allowed])
         local_settings = (dict(settings, min_sharpness=material_sharpness[material])
                           if material in material_sharpness else settings)
+        if material in edge_exemptions:
+            local_settings = dict(local_settings, edge_guard=False)
         for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, paint_views, local_settings):
             refs = []
             vertex_records.append([])
@@ -1212,6 +1228,7 @@ def coherent_cameras(split, assignment, agree=0.45):
     views = list(split["views"].values())
     material_cameras = read_material_cameras(split["obj"])
     material_sharpness = read_material_sharpness(split["obj"])
+    edge_exemptions = read_material_edge_exemptions(split["obj"])
     pieces, areas = split["pieces"], split["areas"]
     able = {}
     for i, camera in enumerate(assignment):
@@ -1234,7 +1251,8 @@ def coherent_cameras(split, assignment, agree=0.45):
             if view.density(xyz, areas[i]) < settings["min_density"] or \
                     view.sharpness(xyz) < sharpness:
                 continue
-            if view.index == camera or view.visible(xyz, settings["depth_slack"]):
+            if view.index == camera or view.visible(xyz, settings["depth_slack"],
+                                                    split["materials"][i] not in edge_exemptions):
                 options.append(view.index)
         able[i] = options
     by_plane = {}

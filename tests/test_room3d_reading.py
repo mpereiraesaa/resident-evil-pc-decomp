@@ -32,7 +32,7 @@ class LoadReadingTests(unittest.TestCase):
             '[[sconce]]\nwall = "north"\nat = [-3000, 500]\n'
             '[[light]]\nat = [500, -4000, 500]\n'
             '[[painting]]\nwall = "east"\nspan = [100, 400]\ny = [-3000, -2000]\n'
-            '[[object]]\nkind = "rail"\nfrom = [0, 0]\nto = [100, 0]\ny = -6000\n'
+            '[[object]]\nkind = "rail"\nfrom = [0, 0]\nto = [100, 0]\ny = -6000\nto_y = -5000\n'
             '[[object]]\nkind = "sofa"\nbox = [0, 0, 10, 10]\nback = "west"\n'
             '[[hide]]\ncamera = 0\ngroups = ["walls"]\n'
             '[[arcade]]\naxis = "x"\nline = 0\ncolumns = [500]\nspring = -3000\ntop = -5000\nfrieze = -6000\n'
@@ -59,6 +59,7 @@ class LoadReadingTests(unittest.TestCase):
         self.assertEqual((r['arcade'][0]['spring'], r['arcade'][0]['top'], r['arcade'][0]['frieze']),
                          (3000, 1000, 0))
         self.assertEqual(r['object'][0]['y'], 0)
+        self.assertEqual(r['object'][0]['to_y'], 1000)
         self.assertEqual(r['object'][1]['back'], 'west')     # a side name stays
         self.assertEqual(r['materials']['plaster'], [0.9, 0.9, 0.8])
         self.assertEqual(r['materials']['wood'], [0.2, 0.1, 0.1])
@@ -148,6 +149,24 @@ class BuilderKindTests(unittest.TestCase):
         builder = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT')
         mesh = builder.build()
         return builder, mesh
+
+    def test_rail_end_height_slopes_and_omitting_it_preserves_flat_default(self):
+        for end_y in (None, 0):
+            extra = ('[[object]]\nkind = "rail"\nfrom = [4000, 3000]\nto = [4000, 7000]\n'
+                     'y = 3000\nheight = 1000\nmaterial = "steel"\nnewels = [false, false]\ngroup = "test_rail"\n')
+            if end_y is not None:
+                extra += f'to_y = {end_y}\n'
+            _, mesh = self.build(extra)
+            active, vertices = False, []
+            for line in mesh.lines:
+                if line.startswith('g'):
+                    active = line == 'g test_rail'
+                if active and line.startswith('v '):
+                    vertices.append([float(v) for v in line.split()[1:4]])
+            start = [v[1] for v in vertices if v[2] < 3100]
+            end = [v[1] for v in vertices if v[2] > 6900]
+            self.assertAlmostEqual(min(start), 2000)
+            self.assertAlmostEqual(min(end), 2000 if end_y is None else -1000)
 
     def test_cylinder_front_art_arc_keeps_side_facets_and_caps_separate(self):
         import math

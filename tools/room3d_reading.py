@@ -1514,7 +1514,7 @@ class Builder:
             elif kind == "rail":
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)
-                balustrade(mesh, (ax, y, az), (bx, y, bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
+                balustrade(mesh, (ax, y, az), (bx, o.get("to_y", y), bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
                            newels=tuple(o.get("newels", (True, True))), material=self.use(o.get("material", "wood")))
             elif kind == "bed":
                 x0, z0, x1, z1 = o["box"]
@@ -2008,7 +2008,7 @@ _Y_KEYS = {
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "base", "y", "mantel", "seat_y", "back", "back_top",
+    "object": ("top", "bottom", "base", "y", "to_y", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top"),
     "painting": ("y",),
 }

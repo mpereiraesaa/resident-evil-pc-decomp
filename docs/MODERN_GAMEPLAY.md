@@ -742,11 +742,12 @@ recovery. Original raw escape input remains available.
 `tests/modern_aim_grab_test.cpp` exercises held aim through animation states
 2–8, the grab transition flag, stale shotgun capture, death and recovery.
 The 32-bit regression, camera and geometry tests, Windows cross build and
-platform boundary pass. Live `build/demo-poc-20261016/bite-fixed2` evidence
+platform boundary pass. Archived live evidence at
+`build/modern-gameplay/build/verified-model-camera-20261016/bite/re1_debug.log`
 (under the shared root) uses HD models and GPU rendering: a normal standing
 bite stays at yaw 14 while the camera is rotated, then resumes camera aim
-after the grab flag clears. The reviewed recording is
-`bite-fixed-evidence.mp4`. This verifies the observed bite fault; it is not
+after the grab flag clears. The recording was reviewed, then deleted with
+the rejected demo workspace at the user's request. This verifies the observed bite fault; it is not
 a claim that every enemy animation or mesh contact has been audited.
 
 ## Visible weapon shoulder framing (2026-10-16)
@@ -765,18 +766,23 @@ the wider aim offset inside a narrow corridor. The opt-in gameplay fixture
 also accepts `aim-frame distance shoulder eyeHeight focal` to compare actual
 weapon poses within one QA session; production does not enable that hook.
 
-Live evidence under the shared root's `build/demo-poc-20261016`:
+Archived live evidence under the shared root's
+`build/modern-gameplay/build/verified-model-camera-20261016`:
 
-- `aim-framing-combat.mp4`: HD Chris enters the revised shoulder view and
+- `aim/combat.log`: HD Chris enters the revised shoulder view and
   fires a normal magnum round at a live zombie. Ammo 50 -> 49, enemy health
-  53 -> -300. The weapon/hands remain visible. Audio is real game audio.
-- `aim-weapon-framing`: Beretta, magnum and shotgun framing comparisons;
-  `aim-framing-after.png` is the selected neutral handgun view.
-- `aim-weapon-landings`: final-default binary, six reviewed captures at both
+  53 -> -300. The weapon/hands remained visible in the reviewed recording.
+- `aim/re1_debug.log`: Beretta, magnum and shotgun framing comparisons;
+  `aim/before.png` and `aim/after.png` retain the selected neutral views.
+- `landings`: final-default binary, six reviewed captures at both
   lower pool landings using the existing private drained-room QA assets.
-  Aim captures 9 and 17 keep Chris and the weapon visible; head/chest shell
+  Retained `south-aim.png` and `north-aim.png` keep Chris and the weapon visible; head/chest shell
   sight rays are clear. This checks camera framing, not new ladder traversal.
 
 Windows cross build, 32-bit camera and grab regressions, platform boundary
 and diff checks pass. Room geometry/readings and model animations are not
 modified by this framing change.
+
+The user rejected the POC as not ready. Its videos and temporary Wine/audio,
+generated room exports and bulk QA files were deleted; `cleanup.json` records
+the removal. Only small engineering logs/reports and selected snapshots remain.

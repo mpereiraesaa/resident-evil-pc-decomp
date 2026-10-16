@@ -192,7 +192,15 @@ def main():
                     if room_events.get(0, {}).get(w, ("missing",))[0] !=
                     room_events.get(1, {}).get(w, ("missing",))[0]]
         flags = frame_flags(plan, session)
-        report = {"room": plan["name"], "void_frames": flags,
+        # Stops where the modern pass found no follow camera (the room's mesh
+        # did not load, or the camera refused the room): nothing was checked.
+        unchecked = sorted(int(m) for m in re.findall(
+            rf"qa-s{plan['stage']}-r{plan['room']:02X}-w(\d+)-vx\.ppm",
+            " ".join(p.name for p in session.glob("*.ppm"))))
+        mesh_lines = set(re.findall(rf"\[room3d\] ([^\n]*{plan['name']}[^\n]*)", log))
+        mesh_errors = sorted(line for line in mesh_lines if not line.startswith("loaded"))
+        report = {"room": plan["name"], "void_frames": flags, "no_modern_camera": unchecked,
+                  "mesh_errors": mesh_errors,
                   "waypoints": [[round(x), round(z)] for x, z in plan["order"]],
                   "findings": plan["findings"],
                   "fixed": {str(k): v for k, v in sorted(room_events.get(0, {}).items())},
@@ -201,10 +209,13 @@ def main():
         (plan["out"] / "report.json").write_text(json.dumps(report, indent=1))
         summary.append({"room": plan["name"], "waypoints": len(plan["order"]),
                         "fixed": counts[0], "modern": counts[1], "diverged": len(diverged),
-                        "findings": len(plan["findings"]), "void_frames": len(flags)})
+                        "findings": len(plan["findings"]), "void_frames": len(flags),
+                        "no_modern_camera": len(unchecked), "mesh_errors": mesh_errors})
         print(f"{plan['name']}: {len(plan['order'])} wps; fixed {counts[0]}; modern {counts[1]}; "
               f"diverged {len(diverged)}; findings {len(plan['findings'])}; "
-              f"void frames {len(flags)}", flush=True)
+              f"void frames {len(flags)}" +
+              (f"; NO MODERN CAMERA at {len(unchecked)} stops" if unchecked else "") +
+              (f"; MESH ERRORS {mesh_errors}" if mesh_errors else ""), flush=True)
     (args.out / "summary.json").write_text(json.dumps({"rooms": summary, "skipped": skipped,
                                                        "done": "[qa] done" in log}, indent=1))
     print(f"session done={'[qa] done' in log} skipped={skipped}")

@@ -28,7 +28,7 @@ float ModernCamera_WallClipDepth(void);                 // ModernCamera.cpp
 
 namespace {
 
-const size_t kMaxObjBytes = 16 * 1024 * 1024;
+const size_t kMaxObjBytes = 64 * 1024 * 1024;   // split, projected meshes of the big halls run past 16 MiB
 const size_t kMaxMtlBytes = 1024 * 1024;
 const size_t kMaxPngBytes = 16 * 1024 * 1024;
 const size_t kMaxTexturePixels = 4096 * 4096;
@@ -114,6 +114,9 @@ MarniHandle s_patchTextures[kMaxPatches];
 float s_patchSide[kMaxPatches];
 float s_patchDensity[kMaxPatches];   // tile texels per room unit
 float s_backgroundScale[32];         // loaded background width / 320
+// Per-camera colour gains ("gain C r g b" in the .proj): even out the
+// originals' exposures where a surface is painted by several cameras.
+float s_cameraGain[32][3];
 // Detail grain multiplied over art that the camera magnifies (fine
 // wood grain, fabric weave, plaster speckle, brushed metal), box-mapped at
 // kDetailRepeat units per repeat; its strength follows the magnification.
@@ -358,6 +361,7 @@ void LoadCameraVisibility(const std::string& objPath,
             *backdropCameras |= 1u << (unsigned int)index;
             continue;
         }
+        if (TokenEquals(command, "notile")) continue;   // projection-tool rule
         if (!TokenEquals(command, "hide") ||
             !NextToken(line, &tokenOffset, &indexToken) ||
             !NextToken(line, &tokenOffset, &groupToken) ||
@@ -566,6 +570,8 @@ bool LoadProjection(const std::string& objPath, std::string* faces, size_t* face
 {
     static const char* env = std::getenv("RE1_ROOM3D_PROJECTION");
     if (env != NULL && env[0] == '0') return false;
+    for (int c = 0; c < 32; ++c)
+        s_cameraGain[c][0] = s_cameraGain[c][1] = s_cameraGain[c][2] = 1.0f;
     std::string source;
     if (!ReadTextFile(objPath.substr(0, objPath.size() - 4) + ".proj",
                       16 * 1024 * 1024, &source))
@@ -598,6 +604,19 @@ bool LoadProjection(const std::string& objPath, std::string* faces, size_t* face
             tint.b >= 0.0f && tint.b <= 4.0f) {
             tint.material = TokenString(name);
             tints->push_back(tint);
+            continue;
+        }
+        tokenOffset = 0;
+        TextToken cameraToken;
+        float camera = -1.0f, gain[3];
+        if (NextToken(line, &tokenOffset, &command) && TokenEquals(command, "gain") &&
+            NextToken(line, &tokenOffset, &cameraToken) && ParseFloatToken(cameraToken, &camera) &&
+            camera >= 0.0f && camera < 32.0f &&
+            NextToken(line, &tokenOffset, &r) && ParseFloatToken(r, &gain[0]) &&
+            NextToken(line, &tokenOffset, &g) && ParseFloatToken(g, &gain[1]) &&
+            NextToken(line, &tokenOffset, &b) && ParseFloatToken(b, &gain[2])) {
+            for (int k = 0; k < 3; ++k)
+                s_cameraGain[(int)camera][k] = gain[k] < 0.25f ? 0.25f : gain[k] > 4.0f ? 4.0f : gain[k];
             continue;
         }
         tokenOffset = 0;
@@ -1293,8 +1312,11 @@ bool LoadRoomMesh()
             }
         } else {
             tri.patch = -1;
+            const float* gain = s_cameraGain[tri.projection];
             for (int v = 0; v < 3; ++v) {
-                tri.v[v].r = tri.v[v].g = tri.v[v].b = 1.0f;
+                tri.v[v].r = gain[0];
+                tri.v[v].g = gain[1];
+                tri.v[v].b = gain[2];
                 tri.v[v].a = 1.0f;
             }
         }

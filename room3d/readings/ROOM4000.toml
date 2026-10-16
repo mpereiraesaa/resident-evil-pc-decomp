@@ -1,9 +1,21 @@
 # Guardhouse entry: vertical plank walls with a chair rail, orange planks
-# underfoot, an L of corridor from the main doors (west) past the lift
-# cabinet, with the red double doors at the east end and doors north.
+# underfoot, an L of corridor from the main doors (south) past a plant
+# stand, with the red double doors at the east end and a leg south.
 room = "ROOM4000"
 title = "Guardhouse entry"
 seed = 4000
+# Each door painted whole by the camera that faces it (flat dark doors fail
+# the sharpness gate and fell back to the procedural panels).
+projection_cameras = { door = [0], "door.north" = [3], "door.cream" = [3], "door.leg" = [4], "double_door.red" = [3], "wood.shelf" = [1] }
+projection_sharpness = { "wood.shelf" = 0.0, door = 0.0, "door.north" = 0.0, "door.cream" = 0.0, "door.leg" = 0.0, "double_door.red" = 0.0 }
+projection_facing = { "door.north" = 0.1, "wood.shelf" = 0.1 }
+projection_edge_exempt = ["wood.shelf", "door", "door.north", "door.cream", "door.leg", "double_door.red"]
+
+# The art's planks run the same above and below the chair rail: the dado
+# tiles from the wall's square (it had a procedural look of its own).
+[[exemplar]]
+material = "planks.dado"
+like = "planks.wall"
 
 [shell]
 floor = 0
@@ -12,7 +24,7 @@ floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
 chair_rail = true
-dado = 1400
+dado = 2000          # the art's chair rail tops out at 1950-2000 in every camera
 dado_material = "planks.dado"
 skirting = 160
 cell = 800
@@ -23,10 +35,13 @@ cell = 800
 "planks.dado" = { color = [0.26, 0.17, 0.11], count = 14 }
 "planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
 wood = [0.50, 0.32, 0.16]
+"wood.shelf" = [0.46, 0.42, 0.36]
 door = [0.34, 0.22, 0.12]
 "double_door.red" = [0.46, 0.08, 0.08]
 
 "door.cream" = [0.60, 0.56, 0.44]
+"door.north" = [0.34, 0.22, 0.12]
+"door.leg" = [0.34, 0.22, 0.12]
 
 [lighting]
 ambient = [0.169, 0.143, 0.104]
@@ -36,67 +51,109 @@ box = [1968, 9180, 5094, 17928]
 [[zone]]            # east-west corridor
 box = [5094, 10926, 21366, 14328]
 floor_along = "x"
-[[zone]]            # leg down to the south door
-box = [14724, 2034, 17604, 10926]
+[[zone]]            # leg down to the south door: cams 4 and 5 put its walls
+box = [14450, 1750, 17850, 10926]   # ~300 beyond the collision (14724-17604, z 2034)
 
 # Doors from the RDT's door trigger zones.
 [[door]]            # entrance, south end of the north-south corridor
 wall = "south"
-span = [2300, 4800]
-top = -3400
+span = [2550, 4500]  # cam0's art
+top = -3830
 material = "door"
 [[door]]            # red double door at the east end
 wall = "east"
-span = [11100, 14300]
+span = [11250, 14000] # cams 2 and 3
 top = -3600
 material = "double_door.red"
 frame_depth = 160
 [[door]]            # north wall of the east-west corridor
 wall = "north"
 line = 14328
-span = [11500, 13500]
-top = -3400
-material = "door"
+span = [12150, 13950] # cams 2 and 3
+top = -3650
+material = "door.north"
 [[door]]            # south wall of the east-west corridor (cream door)
 wall = "south"
 line = 10926
-span = [10900, 12700]
-top = -3400
+span = [10500, 12250] # cam3: the tall diamond-panelled door
+top = -3950
 material = "door.cream"
 [[door]]            # south end of the leg
 wall = "south"
-span = [15200, 17200]
-top = -3400
-material = "door"
+span = [15350, 17050] # cam4
+top = -3950
+material = "door.leg"
 
-[[object]]          # bench in the north corridor
+# Three-tier plant stand (block 4) against the west wall, as cam1 shows:
+# shelves step down away from the wall on a white metal frame.
+[[object]]
 kind = "box"
-box = [972, 15642, 3042, 18828]
-top = -500
-material = "wood"
-omit = ["bottom", "west", "north"]
+box = [1990, 15700, 2400, 17850]
+top = -900
+bottom = -850
+material = "wood.shelf"
+[[object]]
+kind = "box"
+box = [2350, 15620, 2750, 17800]
+top = -640
+bottom = -590
+material = "wood.shelf"
+[[object]]
+kind = "box"
+box = [2700, 15540, 3100, 17700]
+top = -380
+bottom = -330
+material = "wood.shelf"
+[[object]]
+kind = "box"
+box = [1990, 15680, 2030, 15720]
+top = -850
+material = "steel"
+[[object]]
+kind = "box"
+box = [1990, 17830, 2030, 17870]
+top = -850
+material = "steel"
+[[object]]
+kind = "box"
+box = [1990, 15680, 2660, 15720]
+top = -40
+material = "steel"
+[[object]]
+kind = "box"
+box = [1990, 17830, 2660, 17870]
+top = -40
+material = "steel"
 
-[[sconce]]
+# Bare bulbs on brass plates, where the art hangs them (high, under the ceiling).
+[[sconce]]          # west wall of the entrance corridor (cams 0, 1)
 wall = "west"
-at = [-3400, 13000]
+at = [-3900, 12600]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "south"
-at = [-3400, 8000]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
+[[sconce]]          # north wall of the long corridor (cam2)
 wall = "north"
-at = [-3400, 17000]
+at = [-3650, 9000]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "east"
-at = [-3400, 6000]
+[[sconce]]          # north wall near the red doors (cams 2, 3)
+wall = "north"
+at = [-3800, 17800]
+candles = 1
+strength = 0.42
+reach = 3600
+[[sconce]]          # beside the south door of the leg (cam4)
+wall = "south"
+at = [-2950, 14700]
+candles = 1
+strength = 0.42
+reach = 3600
+[[sconce]]          # west wall of the leg near its south end (cam5)
+wall = "west"
+line = 14450
+at = [-4050, 6150]
 candles = 1
 strength = 0.42
 reach = 3600

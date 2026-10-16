@@ -255,6 +255,16 @@ void QaMode_Update(void)
     ++s_ticks;
 
     if (s_phase == kChangeRoom) {
+        // A room whose arrival is scripted (the player held in animation 8
+        // until an event releases him) never hands control back with room
+        // events off: release him after two seconds in the room.
+        if (InRoom() && !InControl() && g_playerEntity.animationId == 8 && s_ticks > 60 &&
+            (g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_MENU_ACTIVE |
+                                   MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) == 0) {
+            g_playerEntity.animationId = 0;
+            dbg_printf("[qa] room %d %02X: released the script-held player\n", CurrentRoom().stage,
+                       CurrentRoom().room);
+        }
         if (InRoom() && InControl()) {
             s_turbo = true;
             s_phase = kWaiting;
@@ -272,8 +282,9 @@ void QaMode_Update(void)
             return;
         }
         if (s_ticks > kRoomChangeTicks) {
-            dbg_printf("[qa] room %d %02X skipped: never reached\n", CurrentRoom().stage,
-                       CurrentRoom().room);
+            dbg_printf("[qa] room %d %02X skipped: never reached (in room %d, state flags 0x%08x)\n",
+                       CurrentRoom().stage, CurrentRoom().room, InRoom() ? 1 : 0,
+                       (unsigned int)g_main_state_flags);
             NextRoom();
         }
         return;

@@ -10,6 +10,7 @@
 #include <cstring>
 #include <cmath>
 extern void ModernCamera_TestAim(float yaw,float pitch);
+extern void ModernCamera_TestAimFraming(float distance,float shoulder,float eyeHeight,int focal);
 extern void Room3D_SetSourceView(bool on);
 extern char g_testShotName[64];
 extern DWORD g_animObjectBuffer[0x680];
@@ -143,6 +144,8 @@ void ModernGameplayTest_Update(void) {
         }
     } else if (!strcmp(op,"aim") && fields>=6) {
         ModernCamera_TestAim(a,b);
+    } else if (!strcmp(op,"aim-frame") && fields>=8) {
+        ModernCamera_TestAimFraming(a,b,c,(int)d);
     } else if (!strcmp(op,"equip") && fields>=5) {
         int id=(int)a;
         if ((id>=1 && id<=10) || id==0x6f || id==0x70) {

@@ -748,3 +748,35 @@ bite stays at yaw 14 while the camera is rotated, then resumes camera aim
 after the grab flag clears. The reviewed recording is
 `bite-fixed-evidence.mp4`. This verifies the observed bite fault; it is not
 a claim that every enemy animation or mesh contact has been audited.
+
+## Visible weapon shoulder framing (2026-10-16)
+
+The original focused view put Chris's HD upper arm in front of most of the
+handgun. The revised aim endpoint uses distance 1800, shoulder offset 1100,
+eye height 2750 and focal 280. It keeps the head/torso on the left and exposes
+the hands and weapon above the shoulder. Exploration framing retains its
+existing endpoint, and normal aim/release still blends between the two.
+
+The higher eye can see across a retaining wall onto an upper landing while
+the actor is below it. Body fitting first tries the desired view, then an
+eye height of 2500 at the same yaw/pitch, preserving aim direction and room
+collision. The 32-bit camera regression covers this exact obstruction and
+the wider aim offset inside a narrow corridor. The opt-in gameplay fixture
+also accepts `aim-frame distance shoulder eyeHeight focal` to compare actual
+weapon poses within one QA session; production does not enable that hook.
+
+Live evidence under the shared root's `build/demo-poc-20261016`:
+
+- `aim-framing-combat.mp4`: HD Chris enters the revised shoulder view and
+  fires a normal magnum round at a live zombie. Ammo 50 -> 49, enemy health
+  53 -> -300. The weapon/hands remain visible. Audio is real game audio.
+- `aim-weapon-framing`: Beretta, magnum and shotgun framing comparisons;
+  `aim-framing-after.png` is the selected neutral handgun view.
+- `aim-weapon-landings`: final-default binary, six reviewed captures at both
+  lower pool landings using the existing private drained-room QA assets.
+  Aim captures 9 and 17 keep Chris and the weapon visible; head/chest shell
+  sight rays are clear. This checks camera framing, not new ladder traversal.
+
+Windows cross build, 32-bit camera and grab regressions, platform boundary
+and diff checks pass. Room geometry/readings and model animations are not
+modified by this framing change.

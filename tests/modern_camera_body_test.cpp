@@ -55,6 +55,7 @@ int main()
     for (int i=0;i<30;++i) UpdateAimFraming(true);
     assert(ViewDistance() == kAimDistance && ViewFocal() == kAimFocal);
     assert(ViewShoulder() == kAimShoulder && ViewEyeHeight() == kAimEyeHeight);
+    assert(!BodyViewAtHeight(0,kDefaultPitch,ViewDistance(),ViewEyeHeight(),camera));
     assert(BodyView(0, kDefaultPitch, ViewDistance(), camera));
     assert(ShellBodyVisible(camera));
     for (int i=0;i<60;++i) UpdateAimFraming(false);
@@ -63,5 +64,10 @@ int main()
     g_playerEntity.position.y = 0;
     g_playerEntity.position.z = 0;
     assert(BodyView(-kPi/2, kDefaultPitch, kDistance, camera));
+    assert(ShellBodyVisible(camera));
+    // The wider aim shoulder must still fit inside a narrow corridor.
+    s_aimBlend = 1;
+    assert(BodyView(-kPi/2, kDefaultPitch, ViewDistance(), camera));
+    assert(fabsf(camera[0]) <= 1800-kWallMargin);
     assert(ShellBodyVisible(camera));
 }

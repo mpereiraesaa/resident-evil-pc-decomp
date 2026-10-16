@@ -46,10 +46,14 @@ const float kPi = 3.14159265358979f;
 const float kEyeHeight = 2700.0f;      // pivot at eye level (RE1 doors ~3300 tall, Chris ~2900; -Y up)
 const float kShoulder = 620.0f;        // over-the-right-shoulder offset (player sits left of centre)
 const float kDistance = 2400.0f;       // exploration boom length
-const float kAimDistance = 1700.0f;
-const float kAimShoulder = 680.0f;
-const float kAimEyeHeight = 2500.0f;
-const int kAimFocal = 260;             // ~50 degrees vertical field of view
+// Keep the hands and gun above/outside the near shoulder silhouette. The
+// former low, narrow view hid the weapon behind Chris's HD upper arm.
+const float kAimDistance = 1800.0f;
+const float kAimShoulder = 1100.0f;
+const float kAimEyeHeight = 2750.0f;
+const int kAimFocal = 280;
+struct AimFraming { float distance, shoulder, eyeHeight; int focal; };
+AimFraming s_aimFraming = {kAimDistance,kAimShoulder,kAimEyeHeight,kAimFocal};
 const float kWallMargin = 220.0f;
 const float kSideClearance = 900.0f;  // walls beside the camera fill the frame closer than this
 const float kMaxSideShift = 1200.0f;
@@ -110,10 +114,10 @@ void UpdateAimFraming(bool aiming)
     s_aimBlend += (target - s_aimBlend) * (aiming ? 0.25f : 0.18f);
     if (fabsf(target - s_aimBlend) < 0.001f) s_aimBlend = target;
 }
-float ViewDistance() { return kDistance + (kAimDistance - kDistance) * s_aimBlend; }
-float ViewShoulder() { return kShoulder + (kAimShoulder - kShoulder) * s_aimBlend; }
-float ViewEyeHeight() { return kEyeHeight + (kAimEyeHeight - kEyeHeight) * s_aimBlend; }
-int ViewFocal() { return (int)lroundf(kFocal + (kAimFocal - kFocal) * s_aimBlend); }
+float ViewDistance() { return kDistance + (s_aimFraming.distance - kDistance) * s_aimBlend; }
+float ViewShoulder() { return kShoulder + (s_aimFraming.shoulder - kShoulder) * s_aimBlend; }
+float ViewEyeHeight() { return kEyeHeight + (s_aimFraming.eyeHeight - kEyeHeight) * s_aimBlend; }
+int ViewFocal() { return (int)lroundf(kFocal + (s_aimFraming.focal - kFocal) * s_aimBlend); }
 
 // Port addition: a clear head-height boom can still sit above a landing
 // that hides the player's body. Test the shell from head, chest and hips;
@@ -135,10 +139,10 @@ bool ShellBodyVisible(const float camera[3])
 }
 
 // Fit a candidate shoulder view without moving through room geometry.
-bool BodyView(float yaw, float pitch, float distance, float camera[3])
+bool BodyViewAtHeight(float yaw, float pitch, float distance, float eyeHeight, float camera[3])
 {
     const float head[3] = { (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - ViewEyeHeight(), (float)g_playerEntity.position.z };
+        (float)g_playerEntity.position.y - eyeHeight, (float)g_playerEntity.position.z };
     const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
     const float back[3] = { -cosf(pitch)*cosf(yaw), -sinf(pitch), cosf(pitch)*sinf(yaw) };
     float shoulder = Room3D_Raycast(head, right, ViewShoulder() + kWallMargin, 1) - kWallMargin;
@@ -150,6 +154,17 @@ bool BodyView(float yaw, float pitch, float distance, float camera[3])
         return false;
     for (int i = 0; i < 3; ++i) camera[i] = pivot[i] + back[i]*distance;
     return ShellBodyVisible(camera);
+}
+
+bool BodyView(float yaw, float pitch, float distance, float camera[3])
+{
+    if (BodyViewAtHeight(yaw,pitch,distance,ViewEyeHeight(),camera)) return true;
+    // A higher weapon view can peek over a retaining wall onto an upper
+    // floor while hiding the actor below it. Fit below that lip, keeping the
+    // player's aim direction, before resorting to a shorter boom.
+    const float lowerEye = 2500.0f;
+    return s_aimBlend>0.001f && ViewEyeHeight()>lowerEye &&
+        BodyViewAtHeight(yaw,pitch,distance,lowerEye,camera);
 }
 
 // Port addition: evaluate an entry view with the same shoulder and boom
@@ -661,4 +676,14 @@ void ModernCamera_TestAim(float yaw, float pitch)
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;
     s_yaw=WrapAngle(yaw);
     s_pitch=pitch<kMinPitch?kMinPitch:(pitch>kMaxPitch?kMaxPitch:pitch);
+}
+
+// Compare framing against real weapon animations in one isolated QA session.
+void ModernCamera_TestAimFraming(float distance,float shoulder,float eyeHeight,int focal)
+{
+    if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;
+    if (distance<kMinDistance || distance>4000 || shoulder<0 || shoulder>2400 ||
+        eyeHeight<1500 || eyeHeight>3200 || focal<160 || focal>320) return;
+    s_aimFraming={distance,shoulder,eyeHeight,focal};
+    s_snapSide=true;
 }

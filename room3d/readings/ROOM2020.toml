@@ -1,34 +1,79 @@
 # Dining room gallery: the balcony ring around the dining room's void, red
-# carpet, marble walls over a red panelled dado, the arched stained window
-# on the west wall. The void shows the dining room far below; the 1F room runs
-# on under the galleries to the outer walls (cameras 0-2 see its walls and the
-# 1F east door below the gallery door), the galleries rest on wooden posts.
+# carpet, cream plaster walls over a red floral frieze, the arched stained
+# window between two pilasters on the west wall, arched windows along the
+# south wall. Over it all a trough ceiling: planked slopes rise from the long
+# walls (y -5500) to a painted panel recessed between them (-8600 to -9500); the
+# end walls run up into the slopes. A heavy dark balustrade (deep handrail
+# beam, square newels) rings the void. Fitted to the five cameras' art with
+# ray hits and triangulation (wall outline in camera 2, newels in cameras 2-4).
+# The void shows the dining room far below; the 1F room runs on under the
+# galleries to the outer walls (cameras 0-2 see its walls and the 1F east
+# door below the gallery door), the galleries rest on wooden posts.
 room = "ROOM2020"
 title = "Dining room 2F"
 seed = 2020
-# The galleries' walls run away from every camera: seen that edge-on the art
-# smears into streaks of window and wood, so only sharply seen walls are
-# painted and the rest take the marble tile.
-projection = { min_sharpness = 0.008 }
+# The stained window's foot hides behind the west newel in every camera:
+# those pieces tile from a square of the window seen face-on by camera 2.
+[[exemplar]]
+material = "glass"
+camera = 2
+at = [1772, -3000, 7600]
+a = [1772, -3000, 8500]
+b = [1772, -3900, 7600]
+side = 900
+# Camera 2 paints the west wall alone: camera 1's art of it is lit
+# differently, and the two interleaved into a patchwork of plaster.
+[[hide]]
+camera = 1
+groups = ["wall_west"]
+# The long walls hide behind the handrail beam in camera 4 and run edge-on
+# away from the others: unseen plaster, the frieze and the window panes
+# tile from camera 4's near south wall (clean, closest art of each).
+[[exemplar]]
+material = "plaster"
+camera = 4
+at = [19950, -3200, 1790]
+a = [20650, -3200, 1790]
+b = [19950, -3900, 1790]
+side = 700
+[[exemplar]]
+material = "panel.frieze"
+camera = 4
+at = [19300, -200, 1790]
+a = [20050, -200, 1790]
+b = [19300, -950, 1790]
+side = 750
+[[exemplar]]
+material = "glass.south"
+camera = 4
+at = [18700, -2600, 1840]
+a = [19600, -2600, 1840]
+b = [18700, -3500, 1840]
+side = 900
 
 [shell]
 floor = 0
-ceiling = -6200
+ceiling = -9500
 floor_material = "carpet.floor"
-wall_material = "marble"
+wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
-dado = 1200
-dado_material = "panel"
+dado = 1000
+dado_material = "panel.frieze"
 chair_rail = true
 skirting = 200
+cornice = 0
 cell = 1200
 
 [materials]
+plaster = [0.70, 0.64, 0.50]
 marble = [0.72, 0.66, 0.54]
 panel = [0.42, 0.11, 0.10]
+"panel.frieze" = [0.46, 0.12, 0.10]
+"glass.south" = [0.55, 0.58, 0.55]
 "carpet.floor" = { color = [0.50, 0.12, 0.10], motif = [0.78, 0.62, 0.30], tile = [2600, 2600] }
 coffer = [0.18, 0.13, 0.09]
 wood = [0.24, 0.15, 0.09]
+"planks.ceiling" = [0.46, 0.38, 0.28]
 stone = [0.66, 0.62, 0.54]
 checker = { color = [0.76, 0.70, 0.60], dark = [0.24, 0.18, 0.14] }
 door = [0.26, 0.17, 0.10]
@@ -38,29 +83,32 @@ door = [0.26, 0.17, 0.10]
 [lighting]
 ambient = [0.13, 0.115, 0.09]
 
-[[zone]]            # south strip: its wall stands at z 1700 in camera 3's view (the
-box = [1732, 1700, 31986, 4050]  # camera sits at z 1890, just inside it)
+[[zone]]            # south strip: the art's south wall stands at z 1790 (its
+box = [1732, 1790, 31986, 4050]  # windows triangulated from cameras 1 and 4; camera 3 sits at z 1890)
 floor_along = "x"
+wall_groups = { west = "wall_west" }
 [[zone]]            # west strip
 box = [1732, 4050, 4914, 13068]
+wall_groups = { west = "wall_west" }
 [[zone]]            # east strip
 box = [29178, 4050, 31986, 13068]
 [[zone]]            # north strip
-box = [1732, 13068, 31986, 15174]
+box = [1732, 13068, 31986, 14650]
 floor_along = "x"
+wall_groups = { west = "wall_west" }
 [[zone]]            # the void over the dining room (no shaft: the 1F room runs on
 box = [4914, 4050, 29178, 13068]  # under the galleries to the outer walls)
 open_floor = true
 
 [[slab]]            # the dining room floor, the full footprint below the galleries
-box = [1732, 1700, 31986, 15174]
+box = [1732, 1790, 31986, 14650]
 top = 6500
 thickness = 200
 top_material = "checker"
 bottom_material = "checker"
 # Undersides and pale fascia of the four gallery strips
 [[slab]]
-box = [1732, 1700, 31986, 4050]
+box = [1732, 1790, 31986, 4050]
 top = 5
 thickness = 450
 top_material = "carpet.floor"
@@ -68,7 +116,7 @@ bottom_material = "plaster.ceiling"
 edge_material = "stone"
 edges = ["north"]
 [[slab]]
-box = [1732, 13068, 31986, 15174]
+box = [1732, 13068, 31986, 14650]
 top = 5
 thickness = 450
 top_material = "carpet.floor"
@@ -97,7 +145,7 @@ edges = ["west"]
 kind = "wall_band"
 wall = "west"
 line = 1732
-span = [1700, 15174]
+span = [1790, 14650]
 y = [450, 5300]
 material = "marble"
 rail = false
@@ -105,14 +153,14 @@ rail = false
 kind = "wall_band"
 wall = "east"
 line = 31986
-span = [1700, 15174]
+span = [1790, 14650]
 y = [450, 5300]
 material = "marble"
 rail = false
 [[object]]
 kind = "wall_band"
 wall = "south"
-line = 1700
+line = 1790
 span = [1732, 31986]
 y = [450, 5300]
 material = "marble"
@@ -120,7 +168,7 @@ rail = false
 [[object]]
 kind = "wall_band"
 wall = "north"
-line = 15174
+line = 14650
 span = [1732, 31986]
 y = [450, 5300]
 material = "marble"
@@ -129,27 +177,27 @@ rail = false
 kind = "wall_band"
 wall = "west"
 line = 1732
-span = [1700, 15174]
+span = [1790, 14650]
 y = [5300, 6500]
 material = "panel"
 [[object]]
 kind = "wall_band"
 wall = "east"
 line = 31986
-span = [1700, 15174]
+span = [1790, 14650]
 y = [5300, 6500]
 material = "panel"
 [[object]]
 kind = "wall_band"
 wall = "south"
-line = 1700
+line = 1790
 span = [1732, 31986]
 y = [5300, 6500]
 material = "panel"
 [[object]]
 kind = "wall_band"
 wall = "north"
-line = 15174
+line = 14650
 span = [1732, 31986]
 y = [5300, 6500]
 material = "panel"
@@ -175,36 +223,6 @@ bottom = 6500
 material = "wood"
 omit = ["top", "bottom"]
 
-[[object]]
-kind = "rail"
-from = [5000, 4150]
-to = [29100, 4150]
-[[object]]
-kind = "rail"
-from = [5000, 12970]
-to = [29100, 12970]
-[[object]]
-kind = "rail"
-from = [5000, 4150]
-to = [5000, 12970]
-newels = [false, false]
-[[object]]
-kind = "rail"
-from = [29100, 4150]
-to = [29100, 12970]
-newels = [false, false]
-
-[[door]]
-wall = "north"
-span = [5000, 7300]
-top = -3500
-material = "door"
-[[door]]
-wall = "east"
-span = [6900, 10200]
-top = -3500
-material = "door"
-
 [[door]]            # 1F double door below the gallery door (camera 0)
 wall = "east"
 line = 31986
@@ -212,38 +230,6 @@ span = [7000, 10000]
 top = 2600
 bottom = 6500
 material = "door"
-
-[[window]]          # stained-glass arch on the west wall (cameras 1 and 2 look west at it)
-wall = "west"
-kind = "arch"
-at = 9800
-half = 1000
-sill = -1100
-height = 3400
-strength = 0.30
-reach = 8000
-
-[[sconce]]
-wall = "south"
-at = [-3300, 9000]
-[[sconce]]
-wall = "south"
-at = [-3300, 17000]
-[[sconce]]
-wall = "south"
-at = [-3300, 25000]
-[[sconce]]
-wall = "north"
-at = [-3300, 9000]
-[[sconce]]
-wall = "north"
-at = [-3300, 17000]
-[[sconce]]
-wall = "north"
-at = [-3300, 25000]
-[[sconce]]
-wall = "west"
-at = [-3300, 8500]
 
 # Wooden posts carrying the gallery along the void's west and east edges
 [[column]]
@@ -288,3 +274,382 @@ top = 300
 radius = 260
 material = "wood"
 square = true
+
+# --------------------------------------------------------------- 2F, fitted --
+# Trough ceiling: the slopes start at the long walls' wooden top beam and
+# meet the flat panel; the zones' flat ceiling (-9500) is the panel recess.
+[[object]]          # south slope (faces down and north)
+kind = "quad"
+at = [1732, -5500, 1790]
+u = [31986, -5500, 1790]
+v = [1732, -8600, 6000]
+flip = true
+material = "planks.ceiling"
+[[object]]          # north slope
+kind = "quad"
+at = [1732, -5500, 14650]
+u = [31986, -5500, 14650]
+v = [1732, -8600, 10440]
+material = "planks.ceiling"
+[[object]]          # recess sides round the painted panel
+kind = "wall_band"
+wall = "south"
+line = 6000
+span = [1732, 31986]
+y = [-9500, -8600]
+material = "wood"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 10440
+span = [1732, 31986]
+y = [-9500, -8600]
+material = "wood"
+rail = false
+[[object]]          # wooden top beams of the long walls
+kind = "box"
+box = [1732, 1790, 31986, 1940]
+top = -5500
+bottom = -5250
+material = "wood"
+[[object]]
+kind = "box"
+box = [1732, 14500, 31986, 14650]
+top = -5500
+bottom = -5250
+material = "wood"
+
+# West wall: the stained window (camera 2's wall plane, cameras 1/4 agree)
+# between two pilasters on corbels.
+[[window]]
+wall = "west"
+kind = "arch"
+at = 8250
+half = 1400
+sill = -2050
+height = 3550
+strength = 0.30
+reach = 8000
+[[object]]          # pilaster shafts (capital top -7700, corbel -3300)
+kind = "box"
+box = [1732, 5520, 2232, 6480]
+top = -7400
+bottom = -4200
+material = "stone"
+[[object]]
+kind = "box"
+box = [1732, 10020, 2232, 10980]
+top = -7400
+bottom = -4200
+material = "stone"
+[[object]]          # capitals
+kind = "box"
+box = [1732, 5400, 2392, 6600]
+top = -7700
+bottom = -7400
+material = "stone"
+[[object]]
+kind = "box"
+box = [1732, 9900, 2392, 11100]
+top = -7700
+bottom = -7400
+material = "stone"
+[[object]]          # corbels
+kind = "box"
+box = [1732, 5440, 2332, 6560]
+top = -4200
+bottom = -3300
+material = "stone"
+[[object]]
+kind = "box"
+box = [1732, 9940, 2332, 11060]
+top = -4200
+bottom = -3300
+material = "stone"
+
+# Gallery doors: the east double door (camera 0) and the north door
+# (cameras 1 and 2 agree on its wall at z 14650), both tall.
+[[door]]
+wall = "north"
+span = [4800, 7400]
+top = -4400
+material = "door"
+[[door]]
+wall = "east"
+span = [6250, 10250]
+top = -4350
+material = "door"
+
+# Hanging lamps on the end walls (cameras 0, 1, 2 and 4)
+[[wall_lamp]]
+wall = "west"
+at = [-4800, 3550]
+[[wall_lamp]]
+wall = "west"
+at = [-4800, 13100]
+[[wall_lamp]]
+wall = "east"
+at = [-4800, 3600]
+[[wall_lamp]]
+wall = "east"
+at = [-4800, 13050]
+
+# Heavy balustrade round the void: balusters under a deep handrail beam,
+# square newels at the corners and at the posts measured in cameras 2-4.
+[[object]]
+kind = "rail"
+from = [5000, 4150]
+to = [29100, 4150]
+height = 1250
+spacing = 600
+newels = [false, false]
+[[object]]
+kind = "rail"
+from = [5000, 12970]
+to = [29100, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+[[object]]
+kind = "rail"
+from = [5000, 4150]
+to = [5000, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+[[object]]
+kind = "rail"
+from = [29100, 4150]
+to = [29100, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+[[object]]          # handrail beams
+kind = "box"
+box = [5000, 4030, 29100, 4270]
+top = -1550
+bottom = -1050
+material = "wood"
+[[object]]
+kind = "box"
+box = [5000, 12850, 29100, 13090]
+top = -1550
+bottom = -1050
+material = "wood"
+[[object]]
+kind = "box"
+box = [4880, 4150, 5120, 12970]
+top = -1550
+bottom = -1050
+material = "wood"
+[[object]]
+kind = "box"
+box = [28980, 4150, 29220, 12970]
+top = -1550
+bottom = -1050
+material = "wood"
+[[object]]
+kind = "newel"
+at = [5000, 4150]
+size = 420
+top = -1950
+cap = true
+[[object]]
+kind = "newel"
+at = [29100, 4150]
+size = 420
+top = -1950
+cap = true
+[[object]]
+kind = "newel"
+at = [5000, 12970]
+size = 420
+top = -1950
+cap = true
+[[object]]
+kind = "newel"
+at = [29100, 12970]
+size = 420
+top = -1950
+cap = true
+[[object]]
+kind = "newel"
+at = [5000, 5490]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [5000, 8030]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [5000, 10820]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [29100, 5490]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [29100, 8030]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [29100, 10820]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [6690, 4150]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [11420, 4150]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [16280, 4150]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [19950, 4150]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [6690, 12970]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [11420, 12970]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [16280, 12970]
+size = 340
+top = -1850
+cap = true
+[[object]]
+kind = "newel"
+at = [19950, 12970]
+size = 340
+top = -1850
+cap = true
+
+# Arched windows along the south wall, every 5330 (cameras 0, 1 and 4)
+[[window]]
+wall = "south"
+kind = "arch"
+at = 3480
+half = 575
+sill = -2500
+height = 1470
+glass = "glass.south"
+frame = "wood"
+strength = 0.06
+[[window]]
+wall = "south"
+kind = "arch"
+at = 8540
+half = 575
+sill = -2500
+height = 1470
+glass = "glass.south"
+frame = "wood"
+strength = 0.06
+[[window]]
+wall = "south"
+kind = "arch"
+at = 13870
+half = 575
+sill = -2500
+height = 1470
+glass = "glass.south"
+frame = "wood"
+strength = 0.06
+[[window]]
+wall = "south"
+kind = "arch"
+at = 19200
+half = 575
+sill = -2500
+height = 1470
+glass = "glass.south"
+frame = "wood"
+strength = 0.06
+[[window]]
+wall = "south"
+kind = "arch"
+at = 24530
+half = 575
+sill = -2500
+height = 1470
+glass = "glass.south"
+frame = "wood"
+strength = 0.06
+[[window]]
+wall = "south"
+kind = "arch"
+at = 29700
+half = 575
+sill = -2500
+height = 1470
+glass = "glass.south"
+frame = "wood"
+strength = 0.06
+
+# Wooden rail band over the frieze (y -1000 to -1400)
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1790
+span = [1732, 31986]
+y = [-1400, -1000]
+material = "wood"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 14650
+span = [1732, 31986]
+y = [-1400, -1000]
+material = "wood"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1732
+span = [1790, 14650]
+y = [-1400, -1000]
+material = "wood"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 31986
+span = [1790, 14650]
+y = [-1400, -1000]
+material = "wood"
+rail = false

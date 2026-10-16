@@ -135,6 +135,10 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('nopaint runner', lines)
         self.assertIn('exemplar runner 6 1000 100 -12 200 1100 -12 200 100 -12 1200', lines)
 
+    def test_shiny_materials_are_listed(self):
+        builder, _ = self.build('', top='shiny = ["armor"]\n')
+        self.assertIn('projset shine.armor 1', builder.hides_text().splitlines())
+
     def test_wall_exemplars_name_their_corners(self):
         builder, _ = self.build('[[exemplar]]\nmaterial = "plaster"\ncamera = 2\nat = [7000, -3900, 3000]\n'
                                 'side = 900\na = [7000, -3900, 3900]\nb = [7000, -4800, 3000]\n')

@@ -2003,6 +2003,8 @@ class Builder:
         # `a` and `b` given too), cut from `camera`'s background,
         # or `like` another material, sharing the tile that one gets.
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
+        # Polished metal (armour): its tiled facets are shaded as steel.
+        lines += [f"projset shine.{m} 1" for m in self.reading.get("shiny", [])]
         for e in self.reading.get("exemplar", []):
             if "like" in e:
                 lines.append(f"tilelike {e['material']} {e['like']}")
@@ -2200,7 +2202,7 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar",
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "shiny", "exemplar",
                 "art_offset"):
         base.pop(key, None)
     for section, value in base.items():

@@ -85,6 +85,23 @@ def read_paint_rules(obj_path):
     return unpainted, exemplars
 
 
+def read_shiny(obj_path):
+    """Materials the reading marks as polished metal ("projset shine.m 1"
+    lines: a projection-tool rule the runtime already skips)."""
+    return {key[len("shine."):] for key, value in read_projection_settings(obj_path).items()
+            if key.startswith("shine.") and value}
+
+
+def metal_shade(normal, towards, ambient=0.55, highlight=1.0, power=6):
+    """Brightness of a polished facet: a key light from the room's middle
+    and a little above, diffuse plus a tight highlight, so a tiled suit of
+    armour reads as curved steel rather than a flat cut-out."""
+    light = np.array([towards[0] * 0.8, -0.6, towards[2] * 0.8])
+    light /= np.linalg.norm(light)
+    lit = max(0.0, float(normal @ light))
+    return ambient + (1.0 - ambient) * lit + highlight * lit ** power
+
+
 def read_art_offsets(obj_path):
     """Per camera, the offset of the camera its art was rendered from
     ("artcam C dx dy dz" lines; the RDT camera when absent)."""
@@ -942,6 +959,19 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             shade = 1.0 if abs(planes[i][0][1]) > 0.9 else named_shade
             for record in split["vertex_records"][i]:
                 vertex_colours[record] = (index, np.full(3, shade))
+    # Polished materials: every tiled facet shaded as metal by which way it
+    # faces (the tile alone is one flat colour on every facet).
+    for name in read_shiny(split["obj"]):
+        for i in (i for i, m in enumerate(materials) if m == name and tiles[i] >= 0):
+            normal = face_normal(pieces[i][:, :3])
+            towards = room_centre - pieces[i][:, :3].mean(axis=0)
+            towards[1] = 0.0
+            towards /= max(np.linalg.norm(towards), 1e-6)
+            shade = metal_shade(normal, towards)
+            for record in split["vertex_records"][i]:
+                if record in vertex_colours:
+                    k, f = vertex_colours[record]
+                    vertex_colours[record] = (k, np.asarray(f) * shade)
     # Vertex colours must stay in 0..1: each patch carries the scale.
     for index, patch in enumerate(patches):
         mine = [f for (k, f) in vertex_colours.values() if k == index]

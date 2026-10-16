@@ -139,6 +139,9 @@ def main():
                              "per prefix)")
     parser.add_argument("--source", action="store_true",
                         help="also save each stop's behind view as the source view (view s0)")
+    parser.add_argument("--materials", action="store_true",
+                        help="source views coloured by material (red: index %% 32 as (i * 8 + 4) / 255, green: index // 32) "
+                             "instead of by what paints each face")
     parser.add_argument("--analyze-only", action="store_true",
                         help="rebuild sheets and reports from an existing session")
     args = parser.parse_args()
@@ -160,8 +163,8 @@ def main():
     # the four modern views, plus walking and the room change.
     budget = 300 + sum(90 + len(p["order"]) * 25 for p in plans)
     extra_env = {"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)}
-    if args.source:
-        extra_env["RE1_QA_SOURCE"] = "1"
+    if args.source or args.materials:
+        extra_env["RE1_QA_SOURCE"] = "2" if args.materials else "1"
     if args.prefix is not None:
         prefix = BUILD / "qa" / f"wineprefix-{args.prefix}"
         if not prefix.exists():
@@ -189,7 +192,25 @@ def main():
                     if room_events.get(0, {}).get(w, ("missing",))[0] !=
                     room_events.get(1, {}).get(w, ("missing",))[0]]
         flags = frame_flags(plan, session)
-        report = {"room": plan["name"], "void_frames": flags,
+        # A stop the walk could not reach was photographed from where the
+        # player was placed, possibly inside something solid: a void there
+        # is not one a player can see.
+        def reachable(flag):
+            stop = int(re.search(r"-w(\d+)-v", flag["frame"]).group(1))
+            pass_ = 0 if flag["frame"].endswith("vf.ppm") else 1
+            return room_events.get(pass_, {}).get(stop, ("reached",))[0] == "reached"
+        unreachable_voids = [f for f in flags if not reachable(f)]
+        flags = [f for f in flags if reachable(f)]
+        # Stops where the modern pass found no follow camera (the room's mesh
+        # did not load, or the camera refused the room): nothing was checked.
+        unchecked = sorted(int(m) for m in re.findall(
+            rf"qa-s{plan['stage']}-r{plan['room']:02X}-w(\d+)-vx\.ppm",
+            " ".join(p.name for p in session.glob("*.ppm"))))
+        mesh_lines = set(re.findall(rf"\[room3d\] ([^\n]*{plan['name']}[^\n]*)", log))
+        mesh_errors = sorted(line for line in mesh_lines if not line.startswith("loaded"))
+        report = {"room": plan["name"], "void_frames": flags, "void_unreachable": unreachable_voids,
+                  "no_modern_camera": unchecked,
+                  "mesh_errors": mesh_errors,
                   "waypoints": [[round(x), round(z)] for x, z in plan["order"]],
                   "findings": plan["findings"],
                   "fixed": {str(k): v for k, v in sorted(room_events.get(0, {}).items())},
@@ -198,13 +219,26 @@ def main():
         (plan["out"] / "report.json").write_text(json.dumps(report, indent=1))
         summary.append({"room": plan["name"], "waypoints": len(plan["order"]),
                         "fixed": counts[0], "modern": counts[1], "diverged": len(diverged),
-                        "findings": len(plan["findings"]), "void_frames": len(flags)})
+                        "findings": len(plan["findings"]), "void_frames": len(flags),
+                        "no_modern_camera": len(unchecked), "mesh_errors": mesh_errors})
         print(f"{plan['name']}: {len(plan['order'])} wps; fixed {counts[0]}; modern {counts[1]}; "
               f"diverged {len(diverged)}; findings {len(plan['findings'])}; "
-              f"void frames {len(flags)}", flush=True)
+              f"void frames {len(flags)}" +
+              (f"; NO MODERN CAMERA at {len(unchecked)} stops" if unchecked else "") +
+              (f"; MESH ERRORS {mesh_errors}" if mesh_errors else ""), flush=True)
     (args.out / "summary.json").write_text(json.dumps({"rooms": summary, "skipped": skipped,
                                                        "done": "[qa] done" in log}, indent=1))
     print(f"session done={'[qa] done' in log} skipped={skipped}")
+    if "[qa] done" not in log:
+        # Where the session stopped, and any crash after the opening (the
+        # FAudio fault at start-up is harmless and always there).
+        rooms = re.findall(r"\[room3d-test\] stage=(\d+) room=([0-9A-F]+)", log)
+        crash = session / "crash.log"
+        faults = re.findall(r"UNHANDLED EXCEPTION[^\n]*\n[^\n]*\n(FAULTING FUNCTION: [^\n]*)",
+                            crash.read_text(errors="replace")) if crash.exists() else []
+        faults = [f for f in faults if "FAudio" not in f]
+        print(f"SESSION STOPPED in stage {rooms[-1][0]} room {rooms[-1][1]}" if rooms else
+              "SESSION STOPPED before any room", f"crash: {faults[-1]}" if faults else "")
 
 
 if __name__ == "__main__":

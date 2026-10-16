@@ -30,6 +30,7 @@
 // config.ini [Display] VSync (Globals.cpp). Declared locally rather than
 // pulling all of Globals.h into the Marni layer.
 extern BOOL g_bVSync;
+bool QaMode_Turbo(void);   // QaMode.cpp
 extern bool g_bSmaa;
 extern bool g_bFrameInterpolation;
 
@@ -1630,7 +1631,7 @@ void MarniDX::Present()
         // simulation tick. Each one consumes one refresh; do not blend the
         // completed images here, because that ghosts moving actors and gives
         // the same pixels to both presentation slots.
-        p->swapChain->Present(1, 0);
+        p->swapChain->Present(QaMode_Turbo() ? 0 : 1, 0);
         ID3D11RenderTargetView* gameTarget = p->smaaEnabled ? p->smaaSceneRTV : p->rtv;
         p->context->OMSetRenderTargets(1, &gameTarget, p->depthStencilView);
         return;
@@ -1648,7 +1649,7 @@ void MarniDX::Present()
     // and pacing resumes. Measured: 31.6 ms per tick instead of 33, i.e. ~4%
     // fast, oscillating. The original blitted to the window without waiting for
     // a vblank, so its limiter always won.
-    p->swapChain->Present(g_bVSync ? 1 : 0, 0);
+    p->swapChain->Present(g_bVSync && !QaMode_Turbo() ? 1 : 0, 0);
     ID3D11RenderTargetView* gameTarget = p->smaaEnabled ? p->smaaSceneRTV : p->rtv;
     if (gameTarget) p->context->OMSetRenderTargets(1, &gameTarget, p->depthStencilView);
 }

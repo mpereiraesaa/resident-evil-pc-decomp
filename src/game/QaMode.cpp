@@ -34,6 +34,7 @@
 // carries "[qa] ..." lines and ends with "[qa] done".
 #include "../Globals.h"
 #include "../DebugPrint.h"
+#include "BioCard.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -77,13 +78,16 @@ int s_bestDistance = 0;
 int s_stall = 0;
 int s_view = 0;
 bool s_requested = false;
+int s_messageTicks = 0;             // ticks a script message has held the player
+bool s_turbo = false;
+int s_sourceView = -1;              // view whose source frame is being taken              // set once the first plan room is reached
 
 // RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
 // source view (view s0: faces coloured by the camera or tile that paints them).
 bool SourceShots(void)
 {
     static const char* value = std::getenv("RE1_QA_SOURCE");
-    return value != NULL && value[0] == '1';
+    return value != NULL && (value[0] == '1' || value[0] == '2');
 }
 
 bool QaEnabled(void)
@@ -132,6 +136,7 @@ bool InControl(void)
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) != 0)
         return false;
+    if ((g_message_flags & 1) == 0) return false;   // paused by a message
     return g_playerEntity.animationId != 8;   // not script-driven
 }
 
@@ -171,8 +176,19 @@ void BeginPass(void)
     size_t nearest = 0;
     for (size_t i = 1; i < points.size(); ++i)
         if (DistanceTo(points[i]) < DistanceTo(points[nearest])) nearest = i;
+    // Walk the plan's route (with its corners) from the nearest end: a pass
+    // that starts where the last one ended walks it backwards rather than
+    // wrapping from the last point straight to the first, a leg with no
+    // route that ran into walls.
     s_order.clear();
-    for (size_t i = 0; i < points.size(); ++i) s_order.push_back((nearest + i) % points.size());
+    const size_t n = points.size();
+    if (2 * nearest >= n) {
+        for (size_t i = nearest + 1; i-- > 0;) s_order.push_back(i);
+        for (size_t i = nearest + 1; i < n; ++i) s_order.push_back(i);
+    } else {
+        for (size_t i = nearest; i < n; ++i) s_order.push_back(i);
+        for (size_t i = nearest; i-- > 0;) s_order.push_back(i);
+    }
     s_step = 0;
     dbg_printf("[qa] room %d %02X pass %s from x=%d z=%d\n", CurrentRoom().stage,
                CurrentRoom().room, s_pass == 0 ? "fixed" : "modern",
@@ -196,10 +212,32 @@ void StartWalking(void)
     s_bestDistance = DistanceTo(Target());
 }
 
+// After a modern view's photo (and its source frame): turn to the next
+// view, or hand the walk back after the last.
+void NextView(void)
+{
+    if (++s_view < 4) {
+        ModernCamera_SetQaView(true, kViews[s_view]);
+    } else {
+        ModernCamera_SetQaView(false, 0.0f);
+        ++s_step;
+        StartWalking();
+    }
+}
+
 } // namespace
 
 bool QaMode_NoEnemies(void) { return QaEnabled(); }
 bool QaMode_NoEvents(void) { return QaEnabled(); }
+
+// The walk counts game ticks, never wall time, so once the test driver's
+// key presses have brought the player into the first plan room the session
+// runs uncapped: no 30 Hz limiter, no vsync (RE1_QA_TURBO=0 keeps real time).
+bool QaMode_Turbo(void)
+{
+    static const char* value = std::getenv("RE1_QA_TURBO");
+    return QaEnabled() && s_turbo && s_phase != kDone && (value == NULL || value[0] != '0');
+}
 
 // Once per game tick, after the camera update.
 void QaMode_Update(void)
@@ -219,8 +257,34 @@ void QaMode_Update(void)
     }
     ++s_ticks;
 
+    // A room script's message pauses the player (message flag bit 0) until a
+    // button closes it, which no one presses in a QA session: close it after
+    // a second, as the player would.
+    if (InRoom() && (g_menu_choice_id & 0x80) != 0 && (g_message_flags & 1) == 0) {
+        if (++s_messageTicks > 30) {
+            g_menu_choice_id = (unsigned char)(g_menu_choice_id & 0x7f);
+            g_message_flags = g_messageFlagsBackup;
+            s_messageTicks = 0;
+            dbg_printf("[qa] room %d %02X: closed a script message\n", CurrentRoom().stage,
+                       CurrentRoom().room);
+        }
+    } else {
+        s_messageTicks = 0;
+    }
+
     if (s_phase == kChangeRoom) {
+        // A room whose arrival is scripted (the player held in animation 8
+        // until an event releases him) never hands control back with room
+        // events off: release him after two seconds in the room.
+        if (InRoom() && !InControl() && g_playerEntity.animationId == 8 && s_ticks > 60 &&
+            (g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_MENU_ACTIVE |
+                                   MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) == 0) {
+            g_playerEntity.animationId = 0;
+            dbg_printf("[qa] room %d %02X: released the script-held player\n", CurrentRoom().stage,
+                       CurrentRoom().room);
+        }
         if (InRoom() && InControl()) {
+            s_turbo = true;
             s_phase = kWaiting;
             s_ticks = 0;
             return;
@@ -236,8 +300,9 @@ void QaMode_Update(void)
             return;
         }
         if (s_ticks > kRoomChangeTicks) {
-            dbg_printf("[qa] room %d %02X skipped: never reached\n", CurrentRoom().stage,
-                       CurrentRoom().room);
+            dbg_printf("[qa] room %d %02X skipped: never reached (in room %d, state flags 0x%08x)\n",
+                       CurrentRoom().stage, CurrentRoom().room, InRoom() ? 1 : 0,
+                       (unsigned int)g_main_state_flags);
             NextRoom();
         }
         return;
@@ -284,10 +349,29 @@ void QaMode_Update(void)
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
                            Target().x, Target().z);
             } else {
-                dbg_printf("[qa] room %d %02X pass %d wp %d blocked at x=%d z=%d (target %d %d, %d away)\n",
+                dbg_printf("[qa] room %d %02X pass %d wp %d blocked at x=%d z=%d (target %d %d, %d away;"
+                           " y=%d anim=%d frame=%d behavior=%d state=%d zone=0x%02x speed=%d msg=0x%04x msf=0x%08x)\n",
                            CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
-                           Target().x, Target().z, distance);
+                           Target().x, Target().z, distance, (int)g_playerEntity.position.y,
+                           g_playerEntity.animationId, g_playerEntity.animFrameId,
+                           g_playerEntity.action_behavior, g_playerEntity.action_state,
+                           g_playerEntity.zoneFlags, (int)g_playerEntity.move_speed_current,
+                           (unsigned int)g_message_flags, (unsigned int)g_main_state_flags);
+                // The walk is the gameplay check and is logged as blocked;
+                // the stop is still photographed (a gallery reached only
+                // through another door, a planner stop past a railing), so
+                // every planned part of the room gets looked at.
+                // The local matrix translation (entity +0x34 / +0x3C) is the
+                // world position the game moves; position is derived from it.
+                *(int*)((unsigned char*)&g_playerEntity + 0x34) = Target().x;
+                *(int*)((unsigned char*)&g_playerEntity + 0x3c) = Target().z;
+                g_playerEntity.position.x = (short)Target().x;
+                g_playerEntity.position.z = (short)Target().z;
+                s_phase = kSettling;
+                s_ticks = 0;
+                s_view = 0;
+                break;
             }
             ++s_step;
             StartWalking();
@@ -309,18 +393,21 @@ void QaMode_Update(void)
             StartWalking();
             break;
         }
-        if (s_view == 1 && s_ticks == 1 && SourceShots()) {
-            Room3D_SetSourceView(true);      // renders next frame...
-            break;
-        }
-        if (s_view == 1 && s_ticks == 3 && SourceShots()) {
-            std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-vs0.ppm",
-                          CurrentRoom().stage, CurrentRoom().room, Target().stop);
-            break;
-        }
-        if (s_view == 1 && s_ticks == 5 && SourceShots()) {
-            Room3D_SetSourceView(false);
-            ModernCamera_SetQaView(true, kViews[1]);
+        // With source shots each view is held after its photo for its
+        // source frame (view sN: faces coloured by what paints them) before
+        // the camera turns: on at tick 1, photographed on 3, off on 5.
+        if (s_sourceView >= 0) {
+            if (s_ticks == 1) {
+                Room3D_SetSourceView(true);      // renders next frame...
+            } else if (s_ticks == 3) {
+                std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-vs%d.ppm",
+                              CurrentRoom().stage, CurrentRoom().room, Target().stop, s_sourceView);
+            } else if (s_ticks >= 5) {
+                Room3D_SetSourceView(false);
+                s_sourceView = -1;
+                s_ticks = 0;
+                NextView();
+            }
             break;
         }
         if (s_ticks >= kViewTicks) {
@@ -328,15 +415,8 @@ void QaMode_Update(void)
             std::snprintf(view, sizeof(view), "%d", s_view);
             RequestShot(view);
             s_ticks = 0;
-            if (++s_view < 4) {
-                // With source shots the behind view is held for the source
-                // frame first (ticks 1-5 above) before turning.
-                if (!(s_view == 1 && SourceShots())) ModernCamera_SetQaView(true, kViews[s_view]);
-            } else {
-                ModernCamera_SetQaView(false, 0.0f);
-                ++s_step;
-                StartWalking();
-            }
+            if (SourceShots()) s_sourceView = s_view;
+            else NextView();
         }
         break;
     default:

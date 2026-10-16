@@ -47,6 +47,8 @@ def load_mesh(path):
         elif line.startswith("usemtl "):
             material = line.split()[1]
         elif line.startswith("f "):
+            if group == "void":
+                continue   # the dark enclosure around the room (room3d_reading.py)
             refs = [int(r.split("/")[0]) - 1 for r in line.split()[1:]]
             for i in range(1, len(refs) - 1):
                 triangles.append([vertices[refs[0]], vertices[refs[i]], vertices[refs[i + 1]]])
@@ -70,7 +72,13 @@ def floor_level(triangles):
     heights = np.round(triangles[flat, :, 1].mean(axis=1) / 50.0) * 50.0
     levels, inverse = np.unique(heights, return_inverse=True)
     weight = np.bincount(inverse, weights=area[flat])
-    return float(levels[int(np.argmax(weight))])
+    # The RDT's own floor is y = 0 in nearly every room; a reading that
+    # inherits another storey (the 2F hall over the main hall) carries a
+    # bigger floor far below. Among the levels with a real share of the
+    # flat area, take the one nearest 0.
+    substantial = weight >= 0.15 * weight.max()
+    candidates = np.nonzero(substantial)[0]
+    return float(levels[candidates[np.argmin(np.abs(levels[candidates]))]])
 
 
 def classify(triangles, level=None):
@@ -151,6 +159,19 @@ def plan(mesh, rdt, start, spacing=1200.0):
     on_floor = inside_triangles_xz(grid, triangles[floor]).any(axis=1)
     points = [tuple(p) for p in grid[on_floor]
               if not any(in_box(p[0], p[1], box, CLEARANCE) for box in collision)]
+    if not points:
+        # A small room (a closet, a statue cell): one stop at its most open
+        # point, at whatever clearance the room allows.
+        fine = np.array([(x, z) for x in np.arange(lo[0] + 100, hi[0], 200)
+                         for z in np.arange(lo[1] + 100, hi[1], 200)]).reshape(-1, 2)
+        fine = fine[inside_triangles_xz(fine, triangles[floor]).any(axis=1)] if len(fine) else fine
+        for clearance in (500.0, 350.0, 200.0, 0.0):
+            open_points = [p for p in fine
+                           if not any(in_box(p[0], p[1], box, clearance) for box in collision)]
+            if open_points:
+                centre = np.mean(open_points, axis=0)
+                points = [tuple(min(open_points, key=lambda q: np.hypot(*(q - centre))))]
+                break
 
     # Mesh inside the player's body at each walkable point.
     findings = []

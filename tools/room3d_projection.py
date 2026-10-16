@@ -1192,6 +1192,7 @@ def coherent_cameras(split, assignment, agree=0.45):
     pieces changed camera."""
     settings = split["settings"]
     views = list(split["views"].values())
+    material_cameras = read_material_cameras(split["obj"])
     pieces, areas = split["pieces"], split["areas"]
     able = {}
     for i, camera in enumerate(assignment):
@@ -1201,6 +1202,9 @@ def coherent_cameras(split, assignment, agree=0.45):
         normal, centre = face_normal(xyz), xyz.mean(axis=0)
         options = []
         for view in views:
+            allowed = material_cameras.get(split["materials"][i])
+            if allowed is not None and view.index not in allowed:
+                continue
             if split["groups"][i] & view.hides:
                 continue
             ray = centre - view.origin

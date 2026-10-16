@@ -96,6 +96,25 @@ class PatchFadeTests(unittest.TestCase):
 
 
 class MaterialCameraTests(unittest.TestCase):
+    def test_plane_coherence_cannot_restore_a_disallowed_camera(self):
+        from room3d_projection import coherent_cameras
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.with_suffix('.cameras').write_text('# paintfrom door 0\n')
+            pieces = [wall(-2000, -1600), wall(1500, 2800)]
+            near = camera(0, origin=(-1800, -1500, -3000), target=(-1800, -1500, 0))
+            split = dict(obj=obj, pieces=pieces, materials=['door', 'stone'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(near), 1: view(camera(1))},
+                         groups=[frozenset(), frozenset()], settings=SETTINGS)
+            choices = np.array([0, 1])
+            coherent_cameras(split, choices)
+            obj.with_suffix('.cameras').unlink()
+            unrestricted = np.array([0, 1])
+            coherent_cameras(split, unrestricted)
+        self.assertEqual(choices.tolist(), [0, 1])
+        self.assertEqual(unrestricted.tolist(), [1, 1])
+
     def test_bare_group_reset_does_not_hide_later_furniture_from_a_camera(self):
         from room3d_projection import assign
         with tempfile.TemporaryDirectory() as directory:

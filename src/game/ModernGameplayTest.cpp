@@ -4,6 +4,7 @@
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "ModernGameplayTest.h"
+#include "TmdRenderer.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -106,6 +107,8 @@ void ModernGameplayTest_Update(void) {
         }
     } else if (!strcmp(op,"launch-turn") && fields>=6) {
         s_turnOnLaunch=true;s_releaseAim=false;s_launchYaw=a;s_launchPitch=b;
+    } else if (!strcmp(op,"gpu-models") && fields>=5) {
+        TmdSetGpuModelsForTest(a!=0);
     } else if (!strcmp(op,"freeze") && fields>=5) {
         s_freezeEnemies=a!=0;
     } else if (!strcmp(op,"target") && fields>=7) {

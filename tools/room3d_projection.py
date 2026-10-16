@@ -836,6 +836,90 @@ def _mean_colour(piece, view, image):
     return image[sy, sx].mean(axis=0)
 
 
+def _material_bases(obj_path):
+    """Per material, Kd times its texture's mean colour (what the runtime
+    multiplies a procedural face's vertex colour and tint by)."""
+    obj_path = Path(obj_path)
+    kd, mean, current = {}, {}, None
+    mtl = obj_path.with_suffix(".mtl")
+    with open(obj_path) as handle:
+        for line in handle:
+            if line.startswith("mtllib "):
+                mtl = obj_path.parent / line.split(None, 1)[1].strip()
+                break
+            if line.startswith("f "):
+                break
+    for line in (mtl.read_text().splitlines() if mtl.exists() else []):
+        words = line.split("#", 1)[0].split()
+        if not words:
+            continue
+        if words[0] == "newmtl":
+            current = words[1]
+        elif words[0] == "Kd" and current:
+            kd[current] = np.array(words[1:4], dtype=float)
+        elif words[0] == "map_Kd" and current:
+            image = obj_path.parent / " ".join(words[1:])
+            if image.exists():
+                mean[current] = np.asarray(Image.open(image).convert("RGB"),
+                                           dtype=float).reshape(-1, 3).mean(axis=0) / 255.0
+    return {name: kd.get(name, np.ones(3)) * mean.get(name, np.ones(3)) for name in set(kd) | set(mean)}
+
+
+def procedural_lighting(split, assignment, tiles, originals, gains=None, spread=700.0,
+                        reach=5000.0, max_tint=4.0):
+    """Light the faces no camera paints (and no tile covers) from the art.
+
+    The procedural material stands in for a surface the cameras never
+    showed; its brightness should follow the art's lighting around it - the
+    lamp-lit end of a corridor, the shadow under a gallery - not one flat
+    level. Each vertex takes the colour of the nearby projected pieces of its
+    material (inverse square distance, fading to the material's typical art
+    colour further away). Returns (vertex colours by OBJ record, tints)."""
+    bases = _material_bases(split["obj"])
+    images = {}
+    for k in split["views"]:
+        path = Path(originals) / f"camera{k}-original.png"
+        if path.exists():
+            images[k] = np.asarray(Image.open(path).convert("RGB"), dtype=float) / 255.0
+    pieces, materials, areas = split["pieces"], split["materials"], split["areas"]
+    gains = gains or {}
+    seen, unseen = {}, {}
+    for i, (name, camera) in enumerate(zip(materials, assignment)):
+        if name is None or name not in bases:
+            continue
+        if camera >= 0 and int(camera) in images:
+            seen.setdefault(name, []).append(i)
+        elif camera < 0 and (tiles is None or tiles[i] < 0):
+            unseen.setdefault(name, []).append(i)
+    colours, tints = {}, {}
+    for name, members in unseen.items():
+        refs = seen.get(name)
+        if not refs:
+            continue
+        ref_colours = np.array([_mean_colour(pieces[i], split["views"][int(assignment[i])],
+                                             images[int(assignment[i])]) *
+                                np.asarray(gains.get(int(assignment[i]), (1.0, 1.0, 1.0)))
+                                for i in refs])
+        ref_centres = np.array([pieces[i][:, :3].mean(axis=0) for i in refs])
+        weights = np.array([areas[i] for i in refs])
+        typical = np.array([_weighted_median(ref_colours[:, ch], weights) for ch in range(3)])
+        records = [r for i in members for r in split["vertex_records"][i]]
+        points = np.vstack([pieces[i][:, :3] for i in members])
+        light = np.zeros((len(points), 3))
+        for start in range(0, len(points), 2048):
+            chunk = points[start:start + 2048]
+            d2 = ((chunk[:, None, :] - ref_centres[None, :, :]) ** 2).sum(axis=2)
+            w = 1.0 / (d2 + spread ** 2)
+            w0 = 1.0 / reach ** 2
+            light[start:start + 2048] = (w @ ref_colours + w0 * typical) / (w.sum(axis=1) + w0)[:, None]
+        factors = _light_factors(light, bases[name])
+        tint = np.clip(np.max(factors, axis=0), 1e-3, max_tint)
+        tints[name] = tint
+        for record, factor in zip(records, factors):
+            colours[record] = np.clip(factor / tint, 0.0, 1.0)
+    return colours, tints
+
+
 TILE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
@@ -1103,6 +1187,10 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
         tints = material_tints(work, split, assignment, originals) if originals else {}
         patches, tiles, colours, fades = (material_patches(split, assignment, originals)
                                           if originals else ([], None, {}, {}))
+        if originals:
+            lit, lit_tints = procedural_lighting(split, assignment, tiles, originals, gains)
+            colours = {**lit, **colours}
+            tints = {**tints, **lit_tints}
         for index, colour in colours.items():
             words = records[index].split()
             records[index] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *colour)

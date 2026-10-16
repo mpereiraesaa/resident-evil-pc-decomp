@@ -34,7 +34,7 @@ wood = [0.30, 0.17, 0.09]
 "wood.dark" = [0.10, 0.07, 0.05]
 "books.display" = { color = [0.14, 0.11, 0.09], shelves = 5 }
 velvet = [0.20, 0.27, 0.46]
-statue = [0.40, 0.37, 0.33]
+statue = [0.20, 0.19, 0.18]   # dark: unseen faces take the procedural colour (squares of the art tiled into harlequins or zebra bands)
 glow = [0.62, 0.86, 0.80]
 mirror = [0.40, 0.44, 0.40]
 stone = [0.50, 0.48, 0.46]
@@ -108,31 +108,32 @@ kind = "sofa"
 box = [6100, 1899, 10100, 3300]
 back = "south"
 back_top = -1150
-[[object]]          # dresser on the east wall (block 4), arched mirror above
+[[object]]          # dresser (block 4): bowed body fitted to camera 1, the room's only view of it
 kind = "box"
-box = [11200, 3900, 12505, 6600]
-top = -1750
+box = [10950, 4250, 11700, 6700]
+top = -1200
 material = "wood"
 omit = ["bottom"]
-[[painting]]
+[[painting]]        # its arched mirror, standing on the body's back edge
 wall = "east"
-span = [4300, 6200]
-y = [-3950, -1850]
+line = 11700
+span = [4600, 6550]
+y = [-3950, -1250]
 material = "mirror"
 frame = "wood"
 [[object]]
 kind = "lamp"
-at = [11800, 4400]
-base = -1750
+at = [11550, 5250]
+base = -1200
 [[object]]
 kind = "lamp"
-at = [11800, 6100]
-base = -1750
+at = [11300, 4800]
+base = -1200
 [[object]]          # tall display cabinet (block 3), shelves open to the room and the corridor
 kind = "bookcase"
 box = [1864, 9003, 10456, 10330]
 top = -4700
-front = ["south", "north"]
+front = ["north"]    # glazed display side; cameras 0 and 1 see the south side only edge-on: dark wood
 material = "wood.dark"
 books = "books.display"
 [[object]]          # small writing table at the corridor's west end (block 6)
@@ -173,3 +174,13 @@ at = [-3130, 11300]
 candles = 1
 strength = 0.4
 reach = 3600
+
+# Unseen wood (dresser sides, mirror frame, table) was procedural orange
+# stripes: camera 1's square of the dresser's dark door.
+[[exemplar]]
+material = "wood"
+camera = 1
+at = [10950, -350, 5800]
+a = [10950, -350, 5200]
+b = [10950, -950, 5800]
+side = 600

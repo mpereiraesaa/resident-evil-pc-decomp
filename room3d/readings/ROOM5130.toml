@@ -13,6 +13,16 @@ title = "Main lab"
 seed = 5190
 backdrop = [6]
 
+# The east bank is seen obliquely in the two native aisle views.
+[projection_cameras]
+"tiles.cabinet.east" = [3, 4]
+[projection_sharpness]
+"tiles.cabinet.east" = 0.0
+[projection_facing]
+"tiles.cabinet.east" = 0.03
+[projection_fade]
+"tiles.cabinet.east" = 0.0
+
 [[hide]]            # camera 5 hangs right over the capsule top
 camera = 5
 groups = ["capsule"]
@@ -32,6 +42,7 @@ concrete = { color = [0.40, 0.42, 0.48], stains = 0.4, panels = 2, tile = [3600,
 "concrete.ceiling" = { color = [0.30, 0.31, 0.34], stains = 0.3, panels = 3 }
 "tiles.floor" = { color = [0.46, 0.48, 0.54], count = 2, grout = [0.30, 0.31, 0.34], grime = 0.3, tile = [2400, 2400] }
 "tiles.cabinet" = { color = [0.66, 0.70, 0.68], count = 3, grout = [0.20, 0.22, 0.24], grime = 0.2, tile = [1200, 1200] }
+"tiles.cabinet.east" = { color = [0.66, 0.70, 0.68], count = 3, grout = [0.20, 0.22, 0.24], grime = 0.2, tile = [1200, 1200] }
 "double_door.lab" = [0.26, 0.28, 0.36]
 grating = { color = [0.40, 0.42, 0.46], tile = [900, 900] }
 iron = [0.10, 0.10, 0.12]
@@ -52,9 +63,9 @@ floor_along = "x"
 box = [2808, 5400, 19512, 7146]
 floor_along = "x"
 [[zone]]            # main hall
-box = [2808, 7146, 19026, 26334]
+box = [2808, 7146, 19952, 26334]
 [[zone]]            # north bay
-box = [6228, 26334, 19026, 31050]
+box = [6228, 26334, 19952, 31050]
 floor_along = "x"
 
 [[door]]            # double door with its red lamp, north wall of the west bay
@@ -327,14 +338,16 @@ box = [3700, 7600, 3760, 25800]
 top = -1500
 bottom = -1300
 material = "plastic"
-[[object]]          # east wall
+[[object]]          # east cabinets: front follows original collision block 3 x19026
 kind = "box"
-box = [18100, 8000, 19026, 30500]
-top = -2300
-material = "tiles.cabinet"
+box = [19026, 8000, 19952, 30500]
+# Camera 4 native top-edge picks (270,95), (250,103), (230,112)
+# on the x19026 front plane give y -3431, -3421, -3353.
+top = -3400
+material = "tiles.cabinet.east"
 [[object]]
 kind = "box"
-box = [18040, 8000, 18100, 30500]
+box = [19026, 8000, 19086, 30500]
 top = -1500
 bottom = -1300
 material = "plastic"
@@ -444,3 +457,11 @@ from = [3400, -5150, 24500]
 to = [18400, -5150, 24500]
 radius = 200
 material = "iron"
+
+# Clean native floor between the capsule console and the tank-bed drain;
+# avoids the automatic repeated bolt/diamond motif on unseen floor faces.
+[[exemplar]]
+material = "tiles.floor"
+camera = 5
+at = [9800, 0, 8000]
+side = 600

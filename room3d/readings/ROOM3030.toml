@@ -2,11 +2,32 @@
 # walls with a railing on top and the forest beyond. The steel lift block
 # stands in the south-west corner with its WARNING gate facing east; two grey
 # bins against the south wall; an ivy-covered building with floodlights in the
-# north-west and a low base with gas tanks west. Blocks identified by
+# north-west and a low base with a gas tank west. Blocks identified by
 # projecting the collision into the eight views.
 room = "ROOM3030"
 title = "Heliport"
 seed = 3030
+unpainted = ["glow", "plaster.roof"]
+# Event24 locks camera6 while enemy and room-sprite states reveal a floor breach.
+# Retain that state-specific shot; the normal heliport has level paving here.
+backdrop = [6]
+projection_edge_exempt = ["plaster.ivy"]
+
+# Keep the landing mark continuous across its tessellated floor faces.
+# Camera 5 is the unobstructed close view of the complete marking.
+[projection_cameras]
+helipad = [5]
+"grating.lift" = [0]
+plastic = [1]
+"concrete.asphalt" = [0, 1, 2, 3, 4, 5, 7]
+
+[projection_sharpness]
+helipad = 0.0
+"plaster.ivy" = 0.0
+"concrete.asphalt" = 0.008
+
+[projection_fade]
+"plaster.ivy" = 0.0
 
 # Keep the landing mark continuous across its tessellated floor faces.
 # Camera 5 is the unobstructed close view of the complete marking.
@@ -33,6 +54,8 @@ trim = "concrete"
 cell = 1500
 
 [materials]
+"plaster.roof" = [0.42, 0.44, 0.42]
+glow = [0.95, 0.94, 0.85]
 "concrete.asphalt" = { color = [0.30, 0.31, 0.32], stains = 0.8 }
 "stone.panel" = { color = [0.841, 0.87, 0.87], tile = [3000, 3000] }
 stone = [0.754, 0.783, 0.783]
@@ -90,16 +113,10 @@ omit = ["bottom", "south"]
 [[object]]          # ivy-covered building in the north-west with floodlights (blocks 4, 5)
 kind = "box"
 box = [2722, 19674, 9810, 30834]
-top = -3400
+top = -4400
 material = "plaster.ivy"
 omit = ["bottom", "north", "west"]
-[[object]]          # low ivy planter east of the building (camera 1 hovers over it)
-kind = "box"
-box = [9810, 24138, 16632, 30834]
-top = -700
-material = "plaster.ivy"
-omit = ["bottom", "north"]
-[[object]]          # low concrete base with gas tanks (block 3)
+[[object]]          # low concrete base with one tank (native camera2; block3)
 kind = "box"
 box = [2722, 12078, 7686, 19674]
 top = -500
@@ -107,42 +124,52 @@ material = "plaster.ivy"
 omit = ["bottom", "west"]
 [[object]]
 kind = "cylinder"
-at = [4500, 14500]
-radius = 700
-top = -2300
-bottom = -500
-material = "iron"
-segments = 12
-[[object]]
-kind = "cylinder"
 at = [4500, 17000]
-radius = 700
-top = -2300
+radius = 800
+top = -1950
 bottom = -500
 material = "iron"
 segments = 12
-[[object]]          # floodlights on the building roof
+# Five floodlights: camera2 row; last lamp triangulates with camera6 near
+# [9623,-4726,22494] (330-unit ray residual). The roof supports them at -4400.
+[[object]]
 kind = "cylinder"
-at = [6000, 21000]
+at = [9600, 19800]
 radius = 160
-top = -3800
-bottom = -3400
+top = -4900
+bottom = -4400
 material = "glow"
 segments = 8
 [[object]]
 kind = "cylinder"
-at = [7600, 21000]
+at = [9600, 20400]
 radius = 160
-top = -3800
-bottom = -3400
+top = -4900
+bottom = -4400
 material = "glow"
 segments = 8
 [[object]]
 kind = "cylinder"
-at = [9200, 21000]
+at = [9600, 21050]
 radius = 160
-top = -3800
-bottom = -3400
+top = -4900
+bottom = -4400
+material = "glow"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [9600, 21650]
+radius = 160
+top = -4900
+bottom = -4400
+material = "glow"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [9600, 22300]
+radius = 160
+top = -4900
+bottom = -4400
 material = "glow"
 segments = 8
 
@@ -177,3 +204,25 @@ at = [16000, -8000, 16000]
 color = [0.90, 0.95, 1.0]
 strength = 0.4
 reach = 20000
+
+# Bare plaster between the native facade's ivy strands. A foliage-containing
+# square repeats recognizable vines; this square supplies only wall texture.
+[[exemplar]]
+material = "plaster.ivy"
+camera = 2
+at = [9810, -850, 21100]
+a = [9810, -850, 21500]
+b = [9810, -1250, 21100]
+side = 400
+
+# The flat roof is unseen in the native facade view; do not paste trees onto it.
+[[object]]
+kind = "box"
+box = [2722, 19674, 9810, 30834]
+top = -4410
+bottom = -4400
+material = "plaster.roof"
+omit = ["bottom", "north", "south", "east", "west"]
+[[exemplar]]
+material = "plaster.roof"
+like = "plaster.ivy"

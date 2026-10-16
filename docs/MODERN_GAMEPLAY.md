@@ -438,7 +438,8 @@ silently installing a fixed height profile over a changed stair flight.
 
 ## Navigation generated for each geometry revision
 
-The `.stairs` files under tests are route hints. Installable navigation now comes
+The `.stairs` files under tests are development route hints; revised production
+layouts take their hints from `room3d/stairs/` first. Installable navigation comes
 from `tools/build_stair_navigation_mod.py`, which fits heights against upward
 structural floor/stair/gallery surfaces from the current OBJ. It smooths tread
 heights, trims unsupported end extensions, relocates flat landings where needed,
@@ -459,10 +460,16 @@ python3 tools/build_stair_navigation_mod.py \
   --out /path/to/new-navigation-mod
 ```
 
-The room mod must provide all 28 actual runtime mesh names, including both
+Without `--rooms`, the room mod must provide all 28 actual runtime mesh names, including both
 characters and return-stage aliases. The tool also accepts the isolated
 `roomNNNC/roomNNNC.obj` fixture layout. Re-run it after room exports change;
 footprint/layout changes that cannot be fitted require updated route hints.
+`--rooms 106 606` selects the current main hall staircase and its return-stage
+counterpart, automatically including both connected upper halls and both actors.
+`--install` publishes the validated files directly beside a StageN mesh tree;
+the separate export remains available for review. The readings batch performs
+this refresh automatically for each exported stair connection and reports
+missing connected meshes or unsupported routes as navigation errors.
 
 Enable the resulting mod alongside the matching room mod:
 
@@ -786,3 +793,37 @@ modified by this framing change.
 The user rejected the POC as not ready. Its videos and temporary Wine/audio,
 generated room exports and bulk QA files were deleted; `cleanup.json` records
 the removal. Only small engineering logs/reports and selected snapshots remain.
+
+## Main hall stair installation repair (2026-10-17)
+
+The shared `build/room3d-playtest/mods` contained no `.stairs` files, so the
+merged traversal code retained the original stair transition. The earlier hall
+hints also described a single full-height flight, whereas the current readings
+use a central flight to -4300 and two side flights to the -6800 galleries.
+
+`room3d/stairs/room1060.stairs` and `room2030.stairs` describe the current
+central/side routes. Generated version-3 profiles bind each source and
+destination OBJ, preserve the original door slots, and override arrivals onto
+the connected landing. Eight profiles were generated and installed for Chris,
+Jill and the stage-6/7 return halls, without changing the room meshes or EXE.
+Each profile passed 774 surface samples (maximum tread error 107.5).
+
+Live evidence under this worktree's `build/installed-stairs-*-20261017` uses the
+actual play-folder EXE (SHA-256
+`36f5b6478cf46fa62f6d332324d1eaf648b95577549d81a312bee269b1e350cc`)
+and exact installed meshes. Chris walked up ROOM1060 -> ROOM2030 and down
+ROOM2030 -> ROOM1060 through normal movement, with one automatic crossing each,
+no stair animation task, and supported final positions. Both upper side flights
+also reached the middle landing at y=2500 from the galleries at y=0. Captured
+arrival/side-flight poses were reviewed for visible, grounded actor placement;
+this does not certify the room's visual polish. Jill/return variants passed
+surface and original-record checks; this repair did not repeat their live walks.
+
+The readings batch now refreshes connected navigation after visual mesh exports,
+and fails its navigation gate on missing connected meshes or unsupported hints.
+The standalone exporter can select connected room sets and install them with
+`--rooms 106 606 --install`. Four publication regressions cover both actors and
+destination hashes, missing destinations, unsupported geometry, and a concurrent
+mesh revision before publication. All four, the 43 room-reading tests, platform
+boundary and diff checks pass. Other stair layouts retain their separate live
+QA requirements; this repair verifies the main hall connection.

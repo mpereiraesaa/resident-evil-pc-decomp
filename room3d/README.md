@@ -17,6 +17,29 @@ corrections are generated locally from them.
 
 See "Portable overrides and replay" in `docs/ROOM3D_FOUNDATION.md`.
 
+## Walkable stairs
+
+`stairs/` contains route hints for revised stair layouts. The runtime needs
+generated `.stairs` sidecars beside the matching meshes; modern camera mode
+alone cannot replace the original stair transitions when those files are absent.
+`tools/room3d_readings_batch.py` regenerates navigation after installing a stair
+room, including its connected destination and both character variants. It
+reports an error if the connected meshes are missing or the route needs fitting.
+
+To repair an existing main hall installation (including return stages):
+
+```sh
+python3 tools/build_stair_navigation_mod.py \
+  --assets /path/to/assets/USA --meshes /path/to/mods \
+  --rooms 106 606 --out /path/to/new-navigation-export --install
+```
+
+This installs eight profiles for ROOM1060/1061, ROOM2030/2031 and their stage-6/7
+counterparts. Restart the game or leave and re-enter the room afterwards.
+Fingerprints bind both ends to the exact installed OBJ files; regenerate after
+geometry changes. Other stair layouts still require their own supported route
+hints and live traversal review.
+
 ## Pending room polish
 
 [QA_PENDING.md](QA_PENDING.md) records the 11 stage-3/stage-5 rooms still

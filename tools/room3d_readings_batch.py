@@ -28,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_handmade import edge_agreement  # noqa: E402
 from room3d_projection import project_room  # noqa: E402
 from room3d_reading import build_reading, survey_report  # noqa: E402
+from build_stair_navigation_mod import connected_rooms, refresh as refresh_stairs  # noqa: E402
+from export_stair_navigation import ROOMS as STAIR_ROOMS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -171,6 +173,24 @@ def main():
         entry["seconds"] = round(time.monotonic() - started, 1)
         report.append(entry)
         print(f"{stem}: {entry['status']} ({entry['seconds']}s)", flush=True)
+    # Navigation depends on the exact final OBJ bytes at both ends of a stair.
+    # Install it after every visual export (which also removes old sidecars),
+    # including the untouched connected destination and both character names.
+    navigation_done=set()
+    for entry in report:
+        code=entry['room'][4:7].lower()
+        if entry['status']!='ok' or code not in STAIR_ROOMS or code in navigation_done:continue
+        try:
+            codes=connected_rooms(usa,[code])
+            result=refresh_stairs(usa,args.out/'mods',codes)
+            navigation_done.update(codes)
+            for sibling in report:
+                if sibling['room'][4:7].lower() in codes:
+                    sibling['navigation']={'status':'generated','profiles':len(result['profiles'])}
+        except (ValueError,OSError) as error:
+            entry['navigation']={'status':'error','error':str(error)}
+            entry['status']=f'error: stair navigation: {error}'
+            print(f"{entry['room']}: {entry['status']}",flush=True)
     if args.merge and (args.out / "report.json").exists():
         rebuilt = {e["room"] for e in report}
         kept = [e for e in json.loads((args.out / "report.json").read_text()) if e["room"] not in rebuilt]
@@ -190,7 +210,8 @@ def main():
         lines.append(f"| {e['room']} | {e.get('cameras', '-')} | {edge} | {wk} | {rt} | {e['status']} |")
     (args.out / "report.md").write_text("\n".join(lines) + "\n")
     print(args.out / "report.md")
+    return 1 if any(e.get('navigation',{}).get('status')=='error' for e in report) else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

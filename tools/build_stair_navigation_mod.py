@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build navigation for the exact current room meshes, leaving geometry untouched.
 
-Requires all 28 USA stair-room/character mesh names, in StageN/roomNNNC.obj or
+Requires connected USA stair-room/character mesh names, in StageN/roomNNNC.obj or
 roomNNNC/roomNNNC.obj form. Adapted heights, original portal bindings and safe
 destination landings are exported as a separate asset mod. Re-run after a room
 export changes. The runtime checks each OBJ fingerprint before using its profile.
@@ -10,6 +10,8 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import shutil
 from pathlib import Path
 import tempfile
 from adapt_stair_navigation import adapt, point, fingerprint
@@ -46,16 +48,45 @@ def closest_landing(grid,ramps,original):
     return min(choices)[1]
 
 
-def build(assets,meshes,profiles,output):
+def connected_rooms(assets, rooms):
+    """Include both ends of every requested stair connection, for both actors."""
+    selected={room.lower() for room in (rooms or ROOMS)}
+    unknown=selected-set(ROOMS)
+    if unknown:raise ValueError(f'Unknown stair rooms: {sorted(unknown)}')
+    rdts={p.stem.lower():p for p in assets.rglob('*') if p.suffix.lower()=='.rdt'}
+    pending=list(selected)
+    while pending:
+        room=pending.pop()
+        for character in range(2):
+            name=f'room{room}{character}'
+            if name not in rdts:raise ValueError(f'Missing original RDT: {name}')
+            rdt=rdts[name]
+            for door in inventory(rdt):
+                if door['kind']!='door':continue
+                stage=door['destinationStage']
+                if int(room[0])>=6 and stage<=2:stage+=5
+                destination=f'{stage:x}{door["destinationRoom"]:02x}'
+                if destination not in ROOMS:raise ValueError(f'{room}: unknown connected stair room {destination}')
+                if destination not in selected:
+                    selected.add(destination);pending.append(destination)
+    return sorted(selected)
+
+
+def build(assets,meshes,profiles,output,rooms=None):
     if output.exists():raise ValueError('Choose a fresh output directory')
     rdts={p.stem.lower():p for p in assets.rglob('*') if p.suffix.lower()=='.rdt'}
     planned=[]
-    for room in ROOMS:
+    for room in connected_rooms(assets,rooms):
         base=('1' if room[0]=='6' else '2' if room[0]=='7' else room[0])+room[1:]
         for character in range(2):
             name=f'room{room}{character}'
             if name not in rdts:raise ValueError(f'Missing original RDT: {name}')
-            planned.append((name,mesh_path(meshes,name),profiles/f'room{base}0.stairs',rdts[name]))
+            if profiles is None:
+                root=Path(__file__).resolve().parents[1]
+                hint=root/'room3d/stairs'/f'room{base}0.stairs'
+                if not hint.is_file():hint=root/'tests/fixtures/modern-gameplay'/hint.name
+            else:hint=profiles/f'room{base}0.stairs'
+            planned.append((name,mesh_path(meshes,name),hint,rdts[name]))
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=output.name+'.staging-',dir=output.parent) as temp:
         staging=Path(temp);records={};cache={};grids={}
@@ -64,7 +95,8 @@ def build(assets,meshes,profiles,output):
             key=(mesh_hash,hashlib.sha256(hint.read_bytes()).hexdigest())
             target=staging/f'Stage{name[4]}'/(name+'.stairs')
             if key not in cache:
-                result=adapt(mesh,hint,target)
+                try:result=adapt(mesh,hint,target)
+                except ValueError as e:raise ValueError(f'{name}: {e}') from e
                 cache[key]=(target.read_text(),result)
             else:
                 target.parent.mkdir(parents=True,exist_ok=True);target.write_text(cache[key][0])
@@ -123,11 +155,43 @@ def build(assets,meshes,profiles,output):
     return report
 
 
+def publish(output, meshes, report):
+    """Check the complete mesh set again before replacing any installed profile."""
+    for profile in report['profiles']:
+        mesh=mesh_path(meshes,profile['room'])
+        if hashlib.sha256(mesh.read_bytes()).hexdigest()!=profile['mesh_sha256']:
+            raise ValueError(f'{profile["room"]}: mesh changed during navigation export; rebuild it')
+        if not (meshes/Path(profile['file']).parent).is_dir():
+            raise ValueError('Installation requires a StageN mesh layout')
+    codes=sorted({p['room'][4:7] for p in report['profiles']})
+    files={p['file']:p['file'] for p in report['profiles']}
+    files['navigation-manifest.json']='stairs-navigation-'+'-'.join(codes)+'.json'
+    with tempfile.TemporaryDirectory(prefix='.stairs-install-',dir=meshes) as temp:
+        staging=Path(temp)
+        for source,target in files.items():
+            path=staging/target;path.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(output/source,path)
+        for target in files.values():os.replace(staging/target,meshes/target)
+
+
+def refresh(assets, meshes, rooms, profiles=None):
+    """Rebuild a connected set after mesh installation; publish only on success."""
+    with tempfile.TemporaryDirectory(prefix='.stairs-',dir=meshes) as temp:
+        output=Path(temp)/'navigation'
+        report=build(assets,meshes,profiles,output,rooms)
+        publish(output,meshes,report)
+    return report
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('assets','meshes','out'):p.add_argument('--'+name,type=Path,required=True)
-    p.add_argument('--profiles',type=Path,default=Path(__file__).resolve().parents[1]/'tests/fixtures/modern-gameplay')
+    p.add_argument('--profiles',type=Path,help='Override route hints; default prefers current room3d/stairs hints, then development fixtures.')
+    p.add_argument('--rooms',nargs='+',help='Room codes, e.g. 106 606. Connected destinations and both characters are included.')
+    p.add_argument('--install',action='store_true',help='Install the validated profiles into --meshes after export (StageN layout).')
     a=p.parse_args()
-    try:r=build(a.assets.resolve(),a.meshes.resolve(),a.profiles.resolve(),a.out.resolve())
+    try:
+        r=build(a.assets.resolve(),a.meshes.resolve(),a.profiles.resolve() if a.profiles else None,a.out.resolve(),a.rooms)
+        if a.install:publish(a.out.resolve(),a.meshes.resolve(),r)
     except (ValueError,OSError) as e:p.exit(1,str(e)+'\n')
     print(f'Built {len(r["profiles"])} mesh-bound navigation profiles at {a.out}')

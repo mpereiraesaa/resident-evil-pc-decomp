@@ -12,6 +12,23 @@ room = "ROOM5140"
 title = "Main lab entry"
 seed = 5200
 
+# Each door has one complete, unobstructed native view. Avoid mixing the
+# close-up/event angles across a single flat leaf or fading its lower edge.
+[projection_cameras]
+# Cameras 5/6 are doorway close-ups; their foreground door paints false dark
+# rectangles onto the corridor walls. The five room views cover the shell.
+concrete = [0, 1, 2, 3, 4]
+"double_door.lab" = [2]
+"grating.lift" = [0]
+
+[projection_sharpness]
+"double_door.lab" = 0.0
+"grating.lift" = 0.0
+
+[projection_fade]
+"double_door.lab" = 0.0
+"grating.lift" = 0.0
+
 [shell]
 floor = 0
 ceiling = -4200

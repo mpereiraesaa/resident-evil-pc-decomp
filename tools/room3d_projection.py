@@ -132,6 +132,21 @@ def read_material_sharpness(obj_path):
     return rules
 
 
+def read_material_fades(obj_path):
+    """Optional tile fade distances; zero preserves all assigned artwork."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "tilefade":
+                value = float(words[2])
+                if not np.isfinite(value) or value < 0:
+                    raise ValueError("material tilefade must be finite and nonnegative")
+                rules[words[1]] = value
+    return rules
+
+
 def project(vertices, camera):
     """Camera-space xyz and screen xy (320x240 game space) of every vertex."""
     view = (vertices - np.array(camera["origin"], dtype=float)) @ camera_basis(camera).T
@@ -820,6 +835,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         sx, sy = _pixels(view, points, image)
         named[name] = dict(material=name, camera=spec["camera"], side=spec["side"], origin=spec["origin"],
                            a=spec["a"], b=spec["b"], exemplar=image[sy, sx].mean(axis=0))
+    material_fades = read_material_fades(split["obj"])
     for name, indices in by_material.items():
         if name not in named and (name in untiled or unseen.get(name, 0.0) < min_unseen * total[name]):
             continue
@@ -877,7 +893,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             for i in same:
                 corners = pieces[i][:, :3]
                 d2 = ((corners[:, None, :] - tiled_points[None, :, :]) ** 2).sum(axis=2).min(axis=1)
-                alpha = np.clip(np.sqrt(d2) / fade, 0.0, 1.0)
+                distance = material_fades.get(name, fade)
+                alpha = np.clip(np.sqrt(d2) / distance, 0.0, 1.0) if distance > 0 else np.ones(len(corners))
                 if alpha.min() < 0.999:
                     blend.append(i)
                     fades[i] = alpha

@@ -38,6 +38,27 @@ def covered_area(pieces, camera_index):
 
 
 class PatchFadeTests(unittest.TestCase):
+    def test_material_fade_can_preserve_art_while_tiling_unseen_slivers(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            sidecar = obj.with_suffix('.cameras')
+            donor = 'exemplar rock 0 1000 0 0 0 1000 0 0 0 -1000 0\n'
+            sidecar.write_text(donor)
+            Image.new('RGB', (320, 240), (100, 100, 100)).save(root / 'camera0-original.png')
+            pieces = [wall(0, 1000), wall(1000, 1010)]
+            split = dict(obj=obj, pieces=pieces, materials=['rock', 'rock'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(camera())}, vertex_records=[[1, 2, 3, 4], [5, 6, 7, 8]])
+            choices = np.array([0, -1])
+            default = material_patches(split, choices, root)[3]
+            sidecar.write_text(donor + '# tilefade rock 0\n')
+            _, tiles, _, fades = material_patches(split, choices, root)
+        self.assertIn(0, default)
+        self.assertNotIn(0, fades)
+        self.assertGreaterEqual(tiles[1], 0)
+
     def test_named_crop_blends_even_when_only_a_small_surface_sliver_is_unseen(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as directory:

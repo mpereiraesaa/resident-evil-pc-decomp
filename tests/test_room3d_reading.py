@@ -73,6 +73,12 @@ class LoadReadingTests(unittest.TestCase):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_material_fade_override_is_written_as_metadata(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_fade': {'chest': 0.0}}
+        self.assertEqual(builder.hides_text(), '# tilefade chest 0\n')
+
     def test_material_sharpness_override_is_written_as_metadata(self):
         builder = Builder.__new__(Builder)
         builder.auto_hides = []

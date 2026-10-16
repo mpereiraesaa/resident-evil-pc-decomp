@@ -365,6 +365,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             texcoords.append([float(x) for x in line.split()[1:3]])
     records, assignment, areas, groups = [], [], [], frozenset()
     material, piece_materials, pieces, vertex_records = None, [], [], []
+    piece_groups = []
     vertex_count = texcoord_count = 0
     for line in lines:
         if line.startswith(("v ", "vt ")):
@@ -396,11 +397,13 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             assignment.append(camera)
             areas.append(polygon_area(piece[:, :3]))
             piece_materials.append(material)
+            piece_groups.append(groups)
             pieces.append(piece)
     assignment = np.array(assignment, dtype=int)
     areas = np.array(areas)
     coverage = areas[assignment >= 0].sum() / max(areas.sum(), 1.0)
-    split = dict(pieces=pieces, materials=piece_materials, areas=areas,
+    split = dict(pieces=pieces, materials=piece_materials, areas=areas, groups=piece_groups,
+                 settings=settings,
                  views={view.index: view for view in views}, vertex_records=vertex_records,
                  obj=obj_path)
     return records, assignment, coverage, split
@@ -836,11 +839,14 @@ def _mean_colour(piece, view, image):
 TILE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
-def write_proj(path, assignment, tints=None, patches=None, tiles=None, fades=None, corners=None):
+def write_proj(path, assignment, tints=None, patches=None, tiles=None, fades=None, corners=None,
+               gains=None):
     text = "".join(DIGITS[c] if 0 <= c < len(DIGITS) else "-" for c in assignment)
     lines = [f"proj1 {len(assignment)}", text]
     for name, tint in sorted((tints or {}).items()):
         lines.append("tint %s %.3f %.3f %.3f" % (name, *tint))
+    for camera, gain in sorted((gains or {}).items()):
+        lines.append("gain %d %.3f %.3f %.3f" % (camera, *gain))
     for index, patch in enumerate(patches or []):
         lines.append("patch %d %s %d %.0f %s %s %s %.3f %.3f %.3f" % (
             index, patch["material"], patch["camera"], patch["side"],
@@ -967,6 +973,111 @@ def drop_foreign_art(split, assignment, floor=1.2, spread=3.0):
     return dropped
 
 
+def coherent_cameras(split, assignment, agree=0.45):
+    """Paint each wall, floor or ceiling plane from as few cameras as
+    possible: every original was lit for its own shot, so where a plane
+    switches camera piece by piece the art steps from light to dark in a
+    staircase. Per plane, cameras are ranked by the area they can paint
+    (whole pieces they see, unhidden, facing, sharp enough); each piece then
+    takes the best-ranked camera that can paint it. Returns how many
+    pieces changed camera."""
+    settings = split["settings"]
+    views = list(split["views"].values())
+    pieces, areas = split["pieces"], split["areas"]
+    able = {}
+    for i, camera in enumerate(assignment):
+        if camera < 0:
+            continue
+        xyz = pieces[i][:, :3]
+        normal, centre = face_normal(xyz), xyz.mean(axis=0)
+        options = []
+        for view in views:
+            if split["groups"][i] & view.hides:
+                continue
+            ray = centre - view.origin
+            ray /= max(np.linalg.norm(ray), 1e-9)
+            if abs(ray @ normal) < settings["min_facing"] or not view.inside(xyz):
+                continue
+            if view.density(xyz, areas[i]) < settings["min_density"]:
+                continue
+            if view.index == camera or view.visible(xyz, settings["depth_slack"]):
+                options.append(view.index)
+        able[i] = options
+    by_plane = {}
+    for i in able:
+        by_plane.setdefault(_plane_key(_plane(pieces[i][:, :3])), []).append(i)
+    changed = 0
+    for members in by_plane.values():
+        cover = {}
+        for i in members:
+            for camera in able[i]:
+                cover[camera] = cover.get(camera, 0.0) + areas[i]
+        for i in members:
+            xyz = pieces[i][:, :3]
+            current = split["views"][int(assignment[i])]
+            ranked = sorted(able[i], key=lambda c: (-cover[c], c != assignment[i]))
+            for camera in ranked:
+                if camera == assignment[i]:
+                    break
+                # Only where the two cameras show the same thing here: a camera
+                # whose art has something else in front (a pillar the reading
+                # misplaces) keeps its hands off this piece.
+                view = split["views"][camera]
+                if current.image is None or view.image is None or \
+                        colour_difference(view.colour(xyz), current.colour(xyz)) < agree:
+                    assignment[i] = camera
+                    changed += 1
+                    break
+    return changed
+
+
+def camera_gains(split, assignment, depth_slack=0.03, limits=(0.6, 1.7), prior=0.05):
+    """Per-camera colour gains that even out the originals' exposures.
+
+    Each pre-rendered background was exposed on its own, so a wall painted
+    by two cameras steps from lighter to darker art at the seam. Where two
+    cameras both see a projected piece whole, the ratio of their art there
+    is their exposure ratio; least squares over all such pairs (log space,
+    per channel, a weak pull toward 1) gives each camera's gain. The
+    runtime multiplies a camera's projected faces by it ("gain" lines)."""
+    views = [v for v in split["views"].values() if v.image is not None]
+    if len(views) < 2:
+        return {}
+    index = {v.index: k for k, v in enumerate(views)}
+    rows, values = [], []
+    for i, camera in enumerate(assignment):
+        if camera < 0 or int(camera) not in index:
+            continue
+        xyz = split["pieces"][i][:, :3]
+        seen = [v for v in views if v.inside(xyz) and v.visible(xyz, depth_slack)]
+        if len(seen) < 2:
+            continue
+        colours = {v.index: np.log(v.colour(xyz) + 0.02) for v in seen}
+        weight = np.sqrt(max(split["areas"][i], 1.0))
+        first = seen[0].index
+        for other in seen[1:]:
+            rows.append((index[first], index[other.index], weight))
+            values.append(colours[other.index] - colours[first])
+    if not rows:
+        return {}
+    n = len(views)
+    gains = {}
+    for channel in range(3):
+        a = np.zeros((len(rows) + n, n))
+        b = np.zeros(len(rows) + n)
+        for k, ((p, q, w), value) in enumerate(zip(rows, values)):
+            # gain_p * art_p = gain_q * art_q  ->  g_p - g_q = log art_q - log art_p
+            a[k, p], a[k, q], b[k] = w, -w, w * value[channel]
+        total = sum(w for _, _, w in rows)
+        a[len(rows):, :] = np.eye(n) * prior * total / n
+        solution = np.linalg.lstsq(a, b, rcond=None)[0]
+        solution -= np.median(solution)
+        for view, g in zip(views, solution):
+            gains.setdefault(view.index, [1.0, 1.0, 1.0])[channel] = float(
+                np.clip(np.exp(g), *limits))
+    return {k: tuple(v) for k, v in gains.items() if max(abs(x - 1.0) for x in v) > 0.02}
+
+
 def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     """Split the builder's mesh (kept as roomSRRV.base.obj, so a rerun starts
     from it again) and assign cameras. Returns (OBJ lines, assignment, tints, (patches, tiles, fades, corners))."""
@@ -981,10 +1092,14 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     try:
         records, assignment, coverage, split = assign(work, rdt, skip, min_density,
                                                       originals=originals)
+        changed = coherent_cameras(split, assignment)
+        if changed:
+            print(f"{obj.name}: {changed} pieces moved to their plane's main camera", flush=True)
         if originals:
             dropped = drop_foreign_art(split, assignment)
             if dropped:
                 print(f"{obj.name}: {dropped} pieces kept off foreign art", flush=True)
+        gains = camera_gains(split, assignment) if originals else {}
         tints = material_tints(work, split, assignment, originals) if originals else {}
         patches, tiles, colours, fades = (material_patches(split, assignment, originals)
                                           if originals else ([], None, {}, {}))
@@ -998,7 +1113,10 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     print(f"{obj.name}: {covered}/{len(assignment)} pieces projected, "
           f"{coverage:.0%} of the surface", flush=True)
     corners = [len(piece) for piece in split["pieces"]]
-    return records, assignment, tints, (patches, tiles, fades, corners)
+    if gains:
+        print(f"{obj.name}: camera gains " + ", ".join(
+            f"{k}: {g[0]:.2f}/{g[1]:.2f}/{g[2]:.2f}" for k, g in sorted(gains.items())), flush=True)
+    return records, assignment, tints, (patches, tiles, fades, corners, gains)
 
 
 def project_room(obj, rdt, originals=None, skip=(), min_density=0.000015):

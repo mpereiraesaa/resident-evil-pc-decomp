@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -72,6 +73,24 @@ class PatchFadeTests(unittest.TestCase):
             wide = material_patches(split, assignment, root, fade=1600)[3][0]
         np.testing.assert_allclose(narrow, [1, 0, 0, 1])
         np.testing.assert_allclose(wide, [0.625, 0, 0, 0.625])
+
+
+class MaterialCameraTests(unittest.TestCase):
+    def test_restricts_only_the_named_material_and_respects_backdrops(self):
+        from room3d_projection import assign
+        cams = [camera(), camera(1, origin=(0, -1500, -3000)),
+                camera(2, origin=(0, -1500, -2000))]
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl door\nf 1 2 3 4\nusemtl other\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('# paintfrom door 0 2\nbackdrop 2\n')
+            with patch('room3d_projection.survey', return_value={'cameras': cams}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'))
+        self.assertEqual([int(c) for m, c in zip(split['materials'], choices) if m == 'door'], [0])
+        self.assertEqual([int(c) for m, c in zip(split['materials'], choices) if m == 'other'], [1])
 
 
 class ClipPolygonTests(unittest.TestCase):

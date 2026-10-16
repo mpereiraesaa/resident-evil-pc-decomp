@@ -34,6 +34,7 @@ class LoadReadingTests(unittest.TestCase):
             '[[painting]]\nwall = "east"\nspan = [100, 400]\ny = [-3000, -2000]\n'
             '[[object]]\nkind = "rail"\nfrom = [0, 0]\nto = [100, 0]\ny = -6000\nto_y = -5000\n'
             '[[object]]\nkind = "sofa"\nbox = [0, 0, 10, 10]\nback = "west"\n'
+            '[[object]]\nkind = "panel"\ncorners = [[1,-20,3],[1,-10,3],[1,-10,5],[1,-20,5]]\n'
             '[[hide]]\ncamera = 0\ngroups = ["walls"]\n'
             '[[arcade]]\naxis = "x"\nline = 0\ncolumns = [500]\nspring = -3000\ntop = -5000\nfrieze = -6000\n'
         )
@@ -60,6 +61,7 @@ class LoadReadingTests(unittest.TestCase):
                          (3000, 1000, 0))
         self.assertEqual(r['object'][0]['y'], 0)
         self.assertEqual(r['object'][0]['to_y'], 1000)
+        self.assertEqual(r['object'][2]['corners'], [[1,5980,3],[1,5990,3],[1,5990,5],[1,5980,5]])
         self.assertEqual(r['object'][1]['back'], 'west')     # a side name stays
         self.assertEqual(r['materials']['plaster'], [0.9, 0.9, 0.8])
         self.assertEqual(r['materials']['wood'], [0.2, 0.1, 0.1])
@@ -149,6 +151,37 @@ class BuilderKindTests(unittest.TestCase):
         builder = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT')
         mesh = builder.build()
         return builder, mesh
+
+    def test_tilted_panel_has_front_back_and_closed_edges(self):
+        _, mesh = self.build('[[object]]\nkind = "panel"\ngroup = "test_panel"\n'
+                            'corners = [[4100,-200,3000],[4080,0,3000],[4080,0,3300],[4100,-200,3300]]\n'
+                            'thickness = 80\nmaterial = "paper"\nback_material = "wood"\nedge_material = "iron"\n')
+        active, material, vertices, faces = False, None, [], {}
+        for line in mesh.lines:
+            if line.startswith('g '):
+                active = line == 'g test_panel'
+            elif line.startswith('v '):
+                vertices.append(tuple(map(float, line.split()[1:4])))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif active and line.startswith('f '):
+                faces.setdefault(material, []).extend(vertices[int(ref.split('/')[0]) - 1] for ref in line.split()[1:])
+        self.assertEqual(set(faces), {'paper', 'wood', 'iron'})
+        for material, offset in [('paper', 4080), ('wood', 4080 - 80 * (1.01 ** 0.5))]:
+            for x, y, z in faces[material]:
+                self.assertAlmostEqual(x + 0.1 * y, offset, delta=0.6)
+                self.assertGreaterEqual(z, 3000)
+                self.assertLessEqual(z, 3300)
+        self.assertEqual(set(round(p[2]) for p in faces['iron']), {3000, 3300})
+
+    def test_panel_rejects_invalid_geometry(self):
+        for corners, thickness in [
+            ('[[0,0,0],[0,0,0],[0,0,0],[0,0,0]]', 80),
+            ('[[0,0,0],[0,1,0],[0,1,1],[1,0,1]]', 80),
+            ('[[0,0,0],[0,1,0],[0,1,1],[0,0,1]]', -1),
+        ]:
+            with self.assertRaises(ValueError):
+                self.build(f'[[object]]\nkind = "panel"\ncorners = {corners}\nthickness = {thickness}\n')
 
     def test_rail_end_height_slopes_and_omitting_it_preserves_flat_default(self):
         for end_y in (None, 0):

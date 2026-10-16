@@ -100,6 +100,23 @@ def read_camera_rules(obj_path):
     return excluded, hidden
 
 
+def read_material_cameras(obj_path):
+    """Optional camera allowlists for surfaces whose artwork disagrees between views.
+
+    These restrict painting only; the fixed view and its visibility are unchanged.
+    """
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            # Build-only metadata stays a comment for older game runtimes.
+            line = line.strip().removeprefix("# ")
+            words = line.split("#", 1)[0].split()
+            if len(words) >= 2 and words[0] == "paintfrom":
+                rules[words[1]] = {int(value) for value in words[2:]}
+    return rules
+
+
 def project(vertices, camera):
     """Camera-space xyz and screen xy (320x240 game space) of every vertex."""
     view = (vertices - np.array(camera["origin"], dtype=float)) @ camera_basis(camera).T
@@ -391,6 +408,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     excluded, hidden = read_camera_rules(obj_path)
     excluded |= set(skip)
     unpainted = read_paint_rules(obj_path)[0]
+    material_cameras = read_material_cameras(obj_path)
     views = []
     for camera in survey(Path(rdt_path))["cameras"]:
         if camera["index"] in excluded or camera["roll"] != 0:
@@ -437,8 +455,10 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             vi = int(fields[0]) - 1
             ti = int(fields[1]) - 1 if len(fields) > 1 and fields[1] else None
             poly.append(positions[vi] + (texcoords[ti] if ti is not None else [0.0, 0.0]))
-        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups,
-                                            [] if material in unpainted else views, settings):
+        allowed = material_cameras.get(material)
+        paint_views = ([] if material in unpainted else
+                       [v for v in views if allowed is None or v.index in allowed])
+        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, paint_views, settings):
             refs = []
             vertex_records.append([])
             for row in piece:

@@ -1817,6 +1817,8 @@ class Builder:
         # Projection-tool settings for this room ("projset key value"), e.g. a
         # higher min_sharpness where rough rock seen end-on should be tiled.
         lines += [f"projset {k} {v}" for k, v in self.reading.get("projection", {}).items()]
+        for material, cameras in self.reading.get("projection_cameras", {}).items():
+            lines.append(f"# paintfrom {material}" + "".join(f" {int(c)}" for c in cameras))
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
         # `side` across from its corner `at`, cut from `camera`'s background.
@@ -2013,7 +2015,7 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras", "untiled", "unpainted", "exemplar"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

@@ -73,6 +73,12 @@ class LoadReadingTests(unittest.TestCase):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_material_camera_allowlist_is_written_without_hiding_geometry(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_cameras': {'door': [2], 'grating': [1, 3]}}
+        self.assertEqual(builder.hides_text(), '# paintfrom door 2\n# paintfrom grating 1 3\n')
+
     def test_floor_point_projects_back_to_its_pixel(self):
         for point in ((5000, 0, 6000), (7000, 0, 8000), (4500, 0, 4000)):
             pixel = project(CAMERA, point)

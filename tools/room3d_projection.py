@@ -1296,7 +1296,7 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
         tints = material_tints(work, split, assignment, originals) if originals else {}
         tile_settings = {k[5:]: v for k, v in read_projection_settings(work).items()
                          if k in ("tile_max_variation", "tile_shape_variation", "tile_max_slope",
-                                  "tile_max_edges")}
+                                  "tile_max_edges", "tile_fade")}
         patches, tiles, colours, fades = (material_patches(split, assignment, originals, **tile_settings)
                                           if originals else ([], None, {}, {}))
         if originals:

@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               polygon_area, read_paint_rules, silhouette_band, write_proj)
+                               material_patches, polygon_area, read_paint_rules, silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
                 min_piece=150.0 ** 2, min_sharpness=0.004)
@@ -34,6 +34,26 @@ def wall(x0, x1, y0=0.0, y1=-3000.0, z=0.0):
 
 def covered_area(pieces, camera_index):
     return sum(polygon_area(p[:, :3]) for p, c in pieces if c == camera_index)
+
+
+class PatchFadeTests(unittest.TestCase):
+    def test_wider_fade_blends_art_before_the_tile_boundary(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'exemplar rock 0 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (100, 100, 100)).save(root / 'camera0-original.png')
+            pieces = [wall(0, 1000), wall(1000, 2000)]
+            split = dict(obj=obj, pieces=pieces, materials=['rock', 'rock'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(camera())}, vertex_records=[[1, 2, 3, 4], [5, 6, 7, 8]])
+            assignment = np.array([0, -1])
+            narrow = material_patches(split, assignment, root, fade=450)[3][0]
+            wide = material_patches(split, assignment, root, fade=1600)[3][0]
+        np.testing.assert_allclose(narrow, [1, 0, 0, 1])
+        np.testing.assert_allclose(wide, [0.625, 0, 0, 0.625])
 
 
 class ClipPolygonTests(unittest.TestCase):

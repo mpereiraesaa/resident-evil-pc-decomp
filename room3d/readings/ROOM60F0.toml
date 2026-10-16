@@ -8,6 +8,10 @@
 room = "ROOM60F0"
 title = "Mansion bar (return)"
 seed = 1500
+# The piano's black body took a x4 tint from its painted lid (the open
+# strings) and read flat grey; it and the potted plants' leaf clumps (lime
+# blobs) keep their own colour.
+unpainted = ["lacquer", "hedge"]
 
 [shell]
 floor = 0
@@ -36,6 +40,8 @@ leaves = [0.22, 0.30, 0.20]
 "stone.pale" = [0.50, 0.48, 0.42]
 "plaster.shade" = [0.10, 0.09, 0.07]
 "books.dishes" = { color = [0.42, 0.44, 0.52], shelves = 3 }
+"lacquer.top" = [0.05, 0.05, 0.06]
+hedge = [0.08, 0.15, 0.06]
 
 [lighting]
 ambient = [0.15, 0.12, 0.09]
@@ -161,9 +167,16 @@ omit = ["bottom"]
 [[object]]
 kind = "box"
 box = [10800, 6700, 14900, 9300]
-top = -1300
+top = -1250
 bottom = -950
 material = "lacquer"
+[[object]]          # its top, painted with the open lid and strings (camera 1)
+kind = "box"
+box = [10800, 6700, 14900, 9300]
+top = -1300
+bottom = -1250
+material = "lacquer.top"
+group = "piano_top"
 [[object]]
 kind = "cylinder"
 at = [8600, 3000]
@@ -273,3 +286,9 @@ at = [-3400, 16000]
 candles = 1
 strength = 0.36
 reach = 3200
+
+# Camera 6 looks over the piano through a big potted plant: its leaves
+# painted bright green strokes across the lid, which camera 1 paints instead.
+[[hide]]
+camera = 6
+groups = ["piano_top"]

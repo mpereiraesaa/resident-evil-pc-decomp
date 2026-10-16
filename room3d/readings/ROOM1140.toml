@@ -7,6 +7,12 @@
 room = "ROOM1140"
 title = "Boiler terrace"
 seed = 2000
+# The forest backdrop's unseen parts tiled a square of foliage into a mirrored
+# kaleidoscope; they keep the procedural night forest.
+untiled = ["forest"]
+# The drop below the railing: the far sides and the ground are never in the
+# art; unpainted, so the art's tint does not turn them into a flat band.
+unpainted = ["hedge.drop", "hedge"]
 
 [shell]
 floor = 0
@@ -24,6 +30,9 @@ cell = 1200
 stone = [0.62, 0.62, 0.58]
 wood = [0.26, 0.10, 0.08]
 door = [0.30, 0.20, 0.12]
+"hedge.drop" = [0.03, 0.05, 0.03]   # plain: the forest texture's sky band showed as a grey-blue lake
+hedge = [0.02, 0.03, 0.02]          # the wooded ground far below, in shadow
+"iron.rail" = [0.16, 0.09, 0.06]   # rusty dark iron in cameras 0-2
 
 [lighting]
 ambient = [0.22, 0.24, 0.22]
@@ -39,12 +48,12 @@ wall_materials = { north = "brick.ivy", east = "brick.ivy" }
 box = [1098, 8694, 22614, 12886]
 open_floor = true
 depth = 6000
-shaft_material = "brick.ivy"
+shaft_material = "hedge.drop"   # dark undergrowth down the drop (brick showed as a band under the railing)
 [[zone]]            # the drop west of the walkway parapet
 box = [1098, 12886, 7578, 24570]
 open_floor = true
 depth = 6000
-shaft_material = "brick.ivy"
+shaft_material = "hedge.drop"   # dark undergrowth down the drop (brick showed as a band under the railing)
 
 [[slab]]            # wooded ground far below
 box = [1098, 8694, 22614, 12886]
@@ -74,7 +83,7 @@ to = [19600, 12800]
 y = -700
 height = 1100
 spacing = 900
-material = "wood"
+material = "iron.rail"
 [[object]]
 kind = "box"
 box = [7400, 12700, 7600, 24570]
@@ -88,7 +97,7 @@ to = [7500, 24400]
 y = -700
 height = 1100
 spacing = 900
-material = "wood"
+material = "iron.rail"
 
 # Still and barrels
 [[object]]

@@ -56,6 +56,7 @@ kind = "table"
 box = [5500, 7900, 9400, 9600]
 top = -1300
 thickness = 120
+group = "table"
 [[object]]
 kind = "chair"
 at = [6500, 7400]
@@ -125,40 +126,8 @@ material = "panel"
 omit = ["west"]
 group = "shelf"
 
-[[painting]]        # plates and the clock on the east wall
-wall = "east"
-span = [10200, 10700]
-y = [-2900, -2400]
-material = "porcelain"
-frame = "porcelain"
-[[painting]]
-wall = "east"
-span = [9300, 9800]
-y = [-3300, -2800]
-material = "porcelain"
-frame = "porcelain"
-[[painting]]
-wall = "east"
-span = [8000, 8600]
-y = [-3200, -2600]
-material = "porcelain"
-frame = "porcelain"
-[[painting]]
-wall = "east"
-span = [7000, 7600]
-y = [-3600, -3000]
-material = "porcelain"
-frame = "porcelain"
-[[painting]]
-wall = "east"
-span = [6900, 7400]
-y = [-2800, -2300]
-material = "porcelain"
-frame = "porcelain"
-[[painting]]        # clock
-wall = "east"
-span = [6000, 6500]
-y = [-3900, -3100]
+# The plates and the clock on the east wall are painted flat by the wall
+# (as framed boxes 110 deep the round plates landed beside them as halves).
 
 [[hide]]            # cameras 1 and 4 stand behind the west wall: the shelf would block them
 camera = 1
@@ -184,3 +153,43 @@ reach = 7000
 "0" = 0.58
 "1" = 0.57
 "2" = 0.59
+
+# Cameras 3 and 4 both painted the table top, each with its picture and
+# candlestick in its own parallax (two pictures on the table): camera 4 only.
+[[hide]]
+camera = 3
+groups = ["table"]
+
+# Unseen walls tiled squares of the stained planks whose pale blotches repeated
+# as camouflage: a plain plank square of camera 3; the dado camera 4's.
+[[exemplar]]
+material = "planks.wall"
+camera = 3
+at = [3478, -2808, 7608]
+a = [3478, -2808, 8308]
+b = [3478, -3508, 7608]
+side = 700
+[[exemplar]]
+material = "panel"
+camera = 4
+at = [11736, -575, 8450]
+a = [11736, -575, 8950]
+b = [11736, -1075, 8450]
+side = 500
+# The rug's unseen parts (under the table) showed the procedural carpet's
+# pale blobs: they tile camera 3's rose field; unseen wood (table sides,
+# chairs) the table top's plain boards in camera 4.
+[[exemplar]]
+material = "carpet"
+camera = 3
+at = [6789, -12, 10300]
+a = [7139, -12, 10300]
+b = [6789, -12, 10650]
+side = 350
+[[exemplar]]
+material = "wood"
+camera = 4
+at = [8100, -1300, 8475]
+a = [9000, -1300, 8475]
+b = [8100, -1300, 9375]
+side = 900

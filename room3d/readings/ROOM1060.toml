@@ -1,10 +1,25 @@
 # Mansion main hall. Shell from ROOM1060.RDT blocks 0,1,11,20; colonnades
-# from the type-3 circles; north gallery depth, void edge and stair top from
-# ROOM2030 (2F hall) collision; lamp posts and chest-of-stair details from
-# floor-cast mask sprites. See docs/ROOM3D_FOUNDATION.md.
+# from the type-3 circles; the north gallery, its walkway over the stair
+# foot and the imperial stair's top (landing, side flights, wells) from
+# ROOM2030 (2F hall) collision blocks 3 and 5-10 through ROOM2030's art
+# cameras; lamp posts and chest-of-stair details from floor-cast mask
+# sprites. See docs/ROOM3D_FOUNDATION.md.
 room = "ROOM1060"
 title = "Main hall"
 seed = 1060
+# Cameras 0 and 7 are the aerial shots from above the galleries. Camera 0's
+# art shows the 2F walkway and its rail crossing over the stair foot (built
+# below, as ROOM2030's collision and art and cameras 2 and 5 here show it);
+# camera 7 sees the walls from far above, a few pixels of art spread over
+# whole walls. Both keep their original backgrounds and paint nothing on
+# the mesh.
+backdrop = [0, 7]
+# Every camera sees the stair through its balustrade or at its frame edge, a
+# few pixels per step striped by the balusters: no camera paints the stair
+# carpet; it tiles from the field of the big rug, which the art carpets the
+# stair with (camera 6 shows that field large and plain between medallions).
+unpainted = ["runner", "panel.stair"]   # and the stair's sides, seen through the balusters too
+untiled = ["panel.under"]   # the shadowed panelling under the stair
 
 [shell]
 floor = 0
@@ -21,8 +36,10 @@ cell = 1800
 [materials]
 plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
-stone = [0.70, 0.66, 0.58]
+stone = [0.80, 0.80, 0.78]
 panel = [0.26, 0.17, 0.10]
+"panel.under" = [0.16, 0.10, 0.06]
+"panel.stair" = [0.26, 0.17, 0.10]
 wood = [0.30, 0.20, 0.13]
 carpet = [0.50, 0.12, 0.10]
 runner = [0.48, 0.11, 0.09]
@@ -33,15 +50,17 @@ door = [0.28, 0.19, 0.11]
 "door.blue" = [0.20, 0.28, 0.46]
 
 [lighting]
-ambient = [0.15, 0.125, 0.10]
+ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals under the galleries
 
 [[zone]]
 box = [2092, 2087, 32105, 26827]
 
 # Floor coverings
+# The long rug from the entrance to the stair foot, centred on the door axis:
+# its edges voted from every camera's art (red over the marble).
 [[object]]
 kind = "rug"
-box = [10600, 2900, 23600, 16326]
+box = [14150, 2687, 20050, 16050]
 border = 600
 [[object]]
 kind = "rug"
@@ -61,10 +80,12 @@ wall = "west"
 span = [16000, 17800]
 top = -3300
 material = "door"
+# The blue double door: its extent voted from every camera's art (the door
+# zone is the narrower span the player triggers it from).
 [[door]]
 wall = "east"
-span = [10700, 12300]
-top = -3300
+span = [10000, 13700]
+top = -3550
 material = "door.blue"
 [[door]]
 wall = "east"
@@ -80,131 +101,300 @@ radius = 2800
 sill = -9000
 strength = 0.30
 reach = 11000
+# The stained glass over the stair's landing: ROOM2030 camera 0 sees it
+# close, from the landing's wainscot (sill 2250 above the landing) to the
+# arch at -11950, 3600 wide with its frame.
 [[window]]
 wall = "north"
 kind = "arch"
-at = 17098
-half = 1200
-sill = -7800
-height = 4200
+at = 17120
+half = 1650
+sill = -6550
+height = 5400
 strength = 0.30
 reach = 9000
 
-# Gallery-level wainscot on every wall
+# Gallery-level wainscot on every wall, its chair rail 2600 above the
+# gallery floor (ROOM2030 cameras 1 and 3); on the north wall it rakes down
+# beside the side flights to the landing's lower wainscot (camera 0).
 [[object]]
 kind = "wall_band"
 wall = "west"
 span = [2087, 26827]
-y = [-8400, -6000]
+y = [-9400, -6000]
 [[object]]
 kind = "wall_band"
 wall = "east"
 span = [2087, 26827]
-y = [-8400, -6000]
+y = [-9400, -6000]
 [[object]]
 kind = "wall_band"
 wall = "south"
 span = [2092, 32105]
-y = [-8400, -6000]
+y = [-9400, -6000]
 [[object]]
 kind = "wall_band"
 wall = "north"
-span = [2092, 32105]
-y = [-8400, -6000]
+span = [2092, 10170]
+y = [-9400, -6000]
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [10170, 13752]
+y = [-9400, -6800]
+y_to = [-6200, -4300]
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [13752, 20178]
+y = [-6200, -4300]
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [20178, 23814]
+y = [-6200, -4300]
+y_to = [-9400, -6800]
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [23814, 32105]
+y = [-9400, -6000]
 
 # Side colonnades carrying the galleries
 [[arcade]]
 axis = "z"
-line = 3970
-columns = [6100, 10570, 15030, 19520]
-spring = -3500
-top = -5600
-ends = [2087, 14472]
+radius = 420
+line = 3820
+columns = [5900, 10370, 14830, 19320]
+spring = -3100
+top = -5200
+frieze = -6400
+ends = [2087, 13972]
 [[arcade]]
 axis = "z"
-line = 30230
-columns = [6100, 10570, 15030, 19520]
-spring = -3500
-top = -5600
-ends = [2087, 14472]
+radius = 420
+line = 30380
+columns = [5900, 10370, 14830, 19320]
+spring = -3100
+top = -5200
+frieze = -6400
+ends = [2087, 13972]
 # Front arcade under the north gallery (free-standing columns from circles 16 and 2)
 [[arcade]]
 axis = "x"
+radius = 420
 line = 16000
 columns = [9297, 24900]
-spring = -3500
-top = -5600
+spring = -3100
+top = -5200
+frieze = -6400
 bays = [[4014, 8777], [9817, 14166], [19924, 24380], [25420, 30183]]   # the stair well breaks the middle bay
 pilasters = [4014, 30183]
-# Rear arcade in the aisle behind the stair
-[[arcade]]
-axis = "x"
-line = 23800
-columns = [8193, 13598, 20484, 26100]
-spring = -3500
-top = -5600
-bays = [[4378, 7673], [8713, 13078], [21004, 25580], [26620, 30384]]   # closed behind the stair
-
-# Galleries: west, east, north with the stair well
+# Rear aisle behind the stair: a low flat ceiling on square piers
+# (cameras 3 and 4 look along it); the piers are at the end of the file.
+# Its middle is the stair's landing, carpeted, in front of the window.
 [[slab]]
-box = [2092, 2087, 4014, 14472]
-top = -6000
+box = [2092, 23130, 13752, 26827]
+top = -4300
+thickness = 400
+top_material = "marble"   # seen from the 2F through the back of the wells: marble in the art
+bottom_material = "coffer"
+[[slab]]
+box = [13752, 23130, 20178, 26827]
+top = -4300
+thickness = 400
+top_material = "carpet"
+bottom_material = "coffer"
+[[slab]]
+box = [20178, 23130, 32105, 26827]
+top = -4300
+thickness = 400
+top_material = "marble"   # seen from the 2F through the back of the wells: marble in the art
+bottom_material = "coffer"
+
+
+# Galleries: west, east, and north around the imperial stair
+[[slab]]
+box = [2092, 2087, 4014, 13972]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["east"]
 edge_band = [{ side = "east", width = 450, material = "stone" }]
-rails = [{ side = "east" }]
+rails = [{ side = "east", height = 1850 }]
 [[slab]]
-box = [30183, 2087, 32105, 14472]
-top = -6000
+box = [30183, 2087, 32105, 13972]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["west"]
 edge_band = [{ side = "west", width = 450, material = "stone" }]
-rails = [{ side = "west" }]
+rails = [{ side = "west", height = 1850 }]
+# The north gallery: its west and east parts, joined by a walkway that
+# crosses over the stair foot (ROOM2030 collision leaves z 14472-17226
+# walkable the whole width; ROOM2030 camera 0 and cameras 2 and 5 here show
+# its rail and soffit running over the stair). Behind the walkway's M-shaped
+# rail (block 7) two wells open beside the central flight (blocks 5, 6), up
+# to the side flights (blocks 8, 9); the rails stand where ROOM2030's art
+# cameras put the art's rails: walkway edge z 17650, wells x 9990 / 24310.
 [[slab]]
-box = [2092, 14472, 14166, 26827]
-top = -6000
+box = [2092, 13972, 9990, 23130]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["south", "east"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", span = [4014, 14166] }, { side = "east", span = [14472, 23130], newels = [true, false] }]
+rails = [{ side = "south", height = 1850, span = [4014, 9990], newels = [true, false] }, { side = "east", height = 1450, span = [17650, 23130], newels = [true, false] }]
 [[slab]]
-box = [19924, 14472, 32105, 26827]
-top = -6000
+box = [2092, 23130, 10170, 26827]
+top = -6800
+thickness = 400
+top_material = "carpet"
+bottom_material = "plaster"
+edges = ["east"]
+[[slab]]
+box = [9990, 13972, 24310, 17650]
+top = -6800
+thickness = 400
+top_material = "carpet"
+bottom_material = "plaster"
+edges = ["south", "north"]
+edge_band = [{ side = "south", width = 450, material = "stone" }]
+rails = [{ side = "south", height = 1850, newels = [false, false] }, { side = "north", height = 1450 }]
+[[slab]]
+box = [24310, 13972, 32105, 23130]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["south", "west"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", span = [19924, 30183] }, { side = "west", span = [14472, 23130], newels = [true, false] }]
+rails = [{ side = "south", height = 1850, span = [24310, 30183], newels = [false, true] }, { side = "west", height = 1450, span = [17650, 23130], newels = [true, false] }]
 [[slab]]
-box = [14166, 23130, 19924, 26827]
-top = -6000
+box = [23814, 23130, 32105, 26827]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
+edges = ["west"]
+
+# The side flights: from the landing along the north wall up to the
+# galleries (blocks 8, 9), the wells' banister on their open side.
+[[stair]]
+x = [10170, 13752]
+z = [23130, 26827]
+direction = "west"
+base = -4300
+top = -6800
+steps = 12
+tread_material = "runner"
+rails = [{ side = "south", height = 1000 }]
+under_sides = ["south"]
+under_material = "panel.stair"
+[[stair]]
+x = [20178, 23814]
+z = [23130, 26827]
+direction = "east"
+base = -4300
+top = -6800
+steps = 12
+tread_material = "runner"
+rails = [{ side = "south", height = 1000 }]
+under_sides = ["south"]
+under_material = "panel.stair"
+
+# The central flight between its side walls (collision blocks 9 and 18)
+# from the wide flared foot (block 10), four steps up, to the landing at
+# -4300 (the rear aisle's ceiling; ROOM2030 camera 0's wainscot and cameras
+# 1, 2 and 5 here, where the banister turns up the north wall there): 20
+# equal risers of 215.
+[[stair]]
+x = [15228, 19264]
+z = [18126, 23130]
+direction = "north"
+base = -860
+top = -4300
+steps = 16
+parapet = 1060
+parapet_material = "panel.stair"   # the panelled dark wood of the art's stair sides
+rail_material = "panel.stair"
+tread_material = "runner"   # carpeted wall to wall, like the art
+under_material = "panel.under"
 
 [[stair]]
-x = [15228, 18864]
-z = [16326, 23130]
+x = [14346, 19764]
+z = [16326, 18126]
 direction = "north"
-top = -6000
-steps = 20
-parapet = 1060
-runner = [15850, 18250]
-tread_material = "stone"
+top = -860
+steps = 4
+tread_material = "runner"
 
-[[lamp_post]]
+[[exemplar]]
+material = "runner"
+camera = 6
+at = [17800, -12, 10100]
+side = 1200
+[[exemplar]]
+material = "panel.stair"
+like = "panel"
+# The arcades, columns, arches and gallery fronts are the floor's white marble
+# in the art: their unseen faces share its tile.
+[[exemplar]]
+material = "stone"
+like = "marble"
+# The rug's few unseen pieces (behind the newels) and the gallery carpets.
+[[exemplar]]
+material = "carpet"
+camera = 6
+at = [17800, -12, 10100]
+side = 1200
+# The marble floor where no camera sees it: a clean square of camera 2's
+# near floor (the procedural marble reads beige beside the art's grey-white).
+[[exemplar]]
+material = "marble"
+camera = 2
+at = [22500, 0, 9300]
+side = 1800
+# The plaster above the panelling: camera 2's cream east-aisle wall between
+# two sconces (camera 6's square, high under the ceiling, tiled dark olive).
+[[exemplar]]
+material = "plaster"
+camera = 2
+at = [32105, -3962, 8600]
+a = [32105, -3962, 9500]
+b = [32105, -4862, 8600]
+side = 900
+# The rug's border band under the stair foot, from the band camera 6 shows.
+[[exemplar]]
+material = "border"
+camera = 6
+at = [20050, -12, 9000]
+side = 600
+
+# The typewriter on its round table at the stair foot (collision circle 19).
+[[object]]
+kind = "table_round"
+at = [13986, 17100]
+with = "typewriter"
+
+# The newel posts at the stair foot: square dark wood with a cap and a ball.
+[[object]]
+kind = "newel"
 at = [14050, 16050]
-top = -4600
-[[lamp_post]]
+size = 420
+top = -1500
+cap = true
+material = "panel.stair"
+[[object]]
+kind = "newel"
 at = [20150, 16050]
-top = -4600
+size = 420
+top = -1500
+cap = true
+material = "panel.stair"
 
 # Three-candle sconces, aisle level and gallery level, plus the south wall pair
 [[sconce]]
@@ -231,24 +421,46 @@ at = [-3600, 17300]
 [[sconce]]
 wall = "east"
 at = [-3600, 21800]
+# Gallery level: a pair flanking each 2F door and the stained glass
+# (ROOM2030 cameras 0, 1, 3 and 4 through their art cameras).
 [[sconce]]
 wall = "west"
-at = [-8800, 8300]
+at = [-10300, 14700]
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "west"
-at = [-8800, 17300]
+at = [-10300, 19450]
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "east"
-at = [-8800, 8300]
+at = [-10400, 6970]
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "east"
-at = [-8800, 17300]
+at = [-10400, 9560]
+strength = 0.30
+reach = 8000
+[[sconce]]
+wall = "east"
+at = [-10400, 19550]
+strength = 0.30
+reach = 8000
+[[sconce]]
+wall = "east"
+at = [-10400, 22390]
+strength = 0.30
+reach = 8000
+[[sconce]]
+wall = "north"
+at = [-8150, 14450]
+strength = 0.30
+reach = 8000
+[[sconce]]
+wall = "north"
+at = [-8150, 19520]
 strength = 0.30
 reach = 8000
 [[sconce]]
@@ -281,3 +493,40 @@ wall = "north"
 at = [-3600, 29000]
 strength = 0.34
 reach = 5500
+
+# Rear aisle piers: the six collision blocks 17, 13, 14, 5, 6, 7 (z ~23750).
+[[column]]
+at = [2909, 23730]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [8193, 23738]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [13598, 23664]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [20484, 23868]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [26100, 23787]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [31842, 23850]
+top = -4300
+radius = 600
+square = "pier"

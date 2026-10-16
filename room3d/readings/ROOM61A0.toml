@@ -2,19 +2,60 @@
 # Roofed garden passage: a sunken walk between ivy-hung stone walls topped by
 # a dark red ledge, with raised galleries set back above both ledges (an
 # arcade of dark arched openings and square piers on the east, piers on the
-# west), a dark plank roof high over everything, crazy-paved green floor.
+# west, fitted on cam1), a dark plank roof high over everything, crazy-paved
+# green floor.
 # At the north end a bay with big round ivy-covered planters (circles 2, 3,
 # 4), the door in its east wall and the bronze relief on its north wall.
 # A dark doorway opens in the east wall at the south end (camera 0).
 # Shell from blocks 6, 8, 9 (passage) and 0, 1 (bay); the galleries' depth,
 # the ledge height (-3600) and the roof height are read off cameras 1 and 2
-# and are approximate; the arches are drawn square-headed (the builder only
-# arches windows on north/south walls, so they are dark wall bands). Camera 4 is the relief close-up and
+# and are approximate. Camera 4 is the relief close-up and
 # keeps the original.
 room = "ROOM61A0"
 title = "Roofed passage (return)"
 seed = 110
 backdrop = [4]
+# The art was rendered from cameras 500 lower than the RDT's (or over a
+# floor 500 higher): through the RDT cameras the floor lines of both
+# passage walls, the south end wall and the ledge land 1000-7000 off the
+# collision; moved 500 down, cams 1, 2 and 3 put them on it (wall x 1882
+# and 5340, end wall z 1868, ledge -3600).
+art_offset = [0, 500, 0]
+unpainted = ["wood.ledge", "rock.paving"]
+# The long walls are seen end-on by cams 1 and 2: their ivy smeared into streaks.
+projection = { min_sharpness = 0.010 }
+# Unseen faces tiled from clean squares of their own art: the stained
+# plaster of cam1's south end wall for the upper walls and piers, cam3's crazy paving, cam2's plank roof.
+[[exemplar]]
+material = "plaster.upper"
+camera = 1
+at = [2600, -1300, 1868]
+side = 1200
+a = [3800, -1300, 1868]
+b = [2600, -2500, 1868]
+[[exemplar]]        # the ivy-hung lower walls: one full-height square of cam1's east
+material = "plaster.ivy"   # wall under the ledge (strands over stained plaster), so
+camera = 1                 # the ivy carries on where no camera paints it
+at = [5340, -100, 9200]
+side = 3100
+a = [5340, -100, 12300]
+b = [5340, -3200, 9200]
+# The ledge copings and rims are thin dark red wood: their automatic tile
+# was a black-and-white scrap of the ivy; they stay procedural.
+[[exemplar]]
+material = "stone.pier"
+like = "plaster.upper"
+
+[[exemplar]]
+material = "rock.paving"
+camera = 3
+at = [5900, 0, 24400]
+side = 700
+[[exemplar]]
+material = "planks.ceiling"
+camera = 2
+at = [3500, -7200, 20500]
+side = 1000
 
 [shell]
 floor = 0
@@ -52,10 +93,12 @@ ceiling = -6000
 [[zone]]            # east gallery above the ledge (open: the slab below is the lower wall)
 box = [5340, 1868, 7000, 22158]
 open_floor = true
+wall_material = "soot"     # dark behind the arches (cam1)
 dado_material = "plaster.upper"
 [[zone]]            # west gallery
 box = [400, 1868, 1882, 22158]
 open_floor = true
+wall_material = "soot"
 
 # The lower walls are the fronts of the gallery slabs, ivy-covered.
 [[slab]]
@@ -89,6 +132,13 @@ top = -3700
 bottom = -3560
 material = "wood.ledge"
 
+[[object]]          # the coping runs across the south end wall too (cam1's dark band)
+kind = "box"
+box = [1882, 1868, 5340, 2168]
+top = -3700
+bottom = -3560
+material = "wood.ledge"
+
 [[door]]            # dark doorway at the south end of the east wall
 wall = "east"
 span = [2300, 4300]
@@ -101,170 +151,83 @@ span = [24600, 26700]
 top = -4100
 material = "door"
 line = 8700
-[[column]]
-at = [5900, 3000]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [1350, 3000]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [5900, 6400]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [1350, 6400]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [5900, 9800]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [1350, 9800]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [5900, 13200]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [1350, 13200]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [5900, 16600]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [1350, 16600]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [5900, 20000]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[column]]
-at = [1350, 20000]
-base = -3700
-top = -7200
-radius = 320
-square = true
-material = "stone.pier"
-[[object]]          # dark arched opening in the east arcade
-kind = "wall_band"
-wall = "east"
-span = [3700, 5700]
-y = [-6600, -3700]
-material = "soot"
-rail = false
-[[object]]          # dark arched opening in the east arcade
-kind = "wall_band"
-wall = "east"
-span = [7100, 9100]
-y = [-6600, -3700]
-material = "soot"
-rail = false
-[[object]]          # dark arched opening in the east arcade
-kind = "wall_band"
-wall = "east"
-span = [10500, 12500]
-y = [-6600, -3700]
-material = "soot"
-rail = false
-[[object]]          # dark arched opening in the east arcade
-kind = "wall_band"
-wall = "east"
-span = [13900, 15900]
-y = [-6600, -3700]
-material = "soot"
-rail = false
-[[object]]          # dark arched opening in the east arcade
-kind = "wall_band"
-wall = "east"
-span = [17300, 19300]
-y = [-6600, -3700]
-material = "soot"
-rail = false
 
-# Bay: round ivy-covered planters with red rims
+# Arcades on both galleries, fitted to cam1 (art cameras): square piers on
+# the ledge (plinth -3700, capital to -4790) every 1950 (the plinths' north
+# faces solved on cam1 at z 13400, 11470, 9515), round arches
+# springing from the capitals, wall above to the roof; dark gallery behind.
+[[arcade]]          # east gallery
+axis = "z"
+line = 5430
+columns = [3270, 5220, 7170, 9120, 11070, 13020, 14970, 16920, 18870, 20820]
+base = -3700
+spring = -4790
+top = -5500
+frieze = -7200
+radius = 170
+square = "pier"
+thickness = 300
+material = "stone.pier"
+ends = [1868, 22158]
+[[arcade]]          # west gallery
+axis = "z"
+line = 1790
+columns = [3270, 5220, 7170, 9120, 11070, 13020, 14970, 16920, 18870, 20820]
+base = -3700
+spring = -4790
+top = -5500
+frieze = -7200
+radius = 170
+square = "pier"
+thickness = 300
+material = "stone.pier"
+ends = [1868, 22158]
+
+# Bay: round ivy-covered bastions (circles 2-4) rising to the ledge, its red
+# coping on top, piers above (cam3)
 [[object]]
 kind = "cylinder"
 at = [6887, 22242]
 radius = 1550
-top = -1600
+top = -3600
 material = "plaster.ivy"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [6887, 22242]
 radius = 1600
-top = -1700
-bottom = -1600
+top = -3700
+bottom = -3560
 material = "wood.ledge"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [2045, 26367]
 radius = 1550
-top = -1600
+top = -3600
 material = "plaster.ivy"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [2045, 26367]
 radius = 1600
-top = -1700
-bottom = -1600
+top = -3700
+bottom = -3560
 material = "wood.ledge"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [3844, 27890]
 radius = 1700
-top = -1600
+top = -3600
 material = "plaster.ivy"
 segments = 20
 [[object]]
 kind = "cylinder"
 at = [3844, 27890]
 radius = 1750
-top = -1700
-bottom = -1600
+top = -3700
+bottom = -3560
 material = "wood.ledge"
 segments = 20
 

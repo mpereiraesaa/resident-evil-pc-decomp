@@ -3,11 +3,50 @@
 # up the north wall to the hatch, a pipe and a wall vent on the east wall,
 # fluorescent tubes on the side walls, and the metal door with its red lamp
 # in the south wall. Collision block 3 by the west wall is the red item chest
-# in cameras 0/1 but a wooden crate in cameras 2/3 (the original backgrounds
-# disagree), so each camera pair hides the other one.
+# in cameras 0/1. The close-ups show an open wooden interior; the original
+# game renders its animated lid separately, so only the chest base is rebuilt.
 room = "ROOM5020"
 title = "Lab ladder room"
 seed = 5020
+backdrop = [2, 3]
+unpainted = ["concrete", "concrete.floor", "concrete.ceiling", "concrete.beam", "concrete.trim", "steel", "rust", "grating", "steel.black"]
+projection = { min_sharpness = 0.012, tile_fade = 1200 }
+projection_cameras = { "door.lab" = [1], "chest" = [0, 1], "velvet" = [1] }
+projection_fade = { "chest" = 0.0, "door.lab" = 0.0, "velvet" = 0.0 }
+projection_sharpness = { "door.lab" = 0.0, "velvet" = 0.0 }
+
+[[exemplar]]
+material = "concrete"
+camera = 0
+at = [8586, -1703, 3482]
+a = [8586, -1644, 3369]
+b = [8586, -1668, 3501]
+side = 600
+[[exemplar]]
+material = "concrete.ceiling"
+like = "concrete"
+[[exemplar]]
+material = "concrete.beam"
+like = "concrete"
+[[exemplar]]
+material = "concrete.trim"
+like = "concrete"
+[[exemplar]]
+material = "concrete.floor"
+camera = 1
+at = [5979, 0, 7730]
+a = [5456, 0, 7869]
+b = [4264, 0, 3658]
+side = 2400
+
+
+[[exemplar]]
+material = "chest"
+camera = 0
+at = [2400, -1000, 6720]
+a = [2700, -1000, 6720]
+b = [2400, -1200, 6720]
+side = 600
 
 [shell]
 floor = 0
@@ -32,6 +71,7 @@ crate = [0.40, 0.24, 0.12]
 rust = [0.26, 0.21, 0.17]
 velvet = [0.90, 0.10, 0.08]
 grating = { color = [0.40, 0.40, 0.38], tile = [500, 500] }
+"steel.black" = [0.025, 0.025, 0.025]
 
 [lighting]
 ambient = [0.17, 0.17, 0.16]
@@ -41,35 +81,24 @@ box = [2436, 2340, 8586, 12438]
 
 [[door]]            # metal door with the red lamp, south wall
 wall = "south"
-span = [4700, 6100]
-top = -3300
+span = [4576, 6363]
+top = -4000
 material = "door.lab"
-frame = "steel"
+frame = "concrete.trim"
 [[object]]          # red lamp over the door
 kind = "box"
-box = [5000, 2340, 5800, 2420]
-top = -3800
-bottom = -3500
+box = [5009, 2340, 5917, 2420]
+top = -4721
+bottom = -4419
 material = "velvet"
 
-[[object]]          # red item chest against the west wall (collision block 3), cameras 0/1
-kind = "chest"
-box = [2436, 6600, 3700, 9100]
-top = -1200
-back = "west"
-group = "chest"
-[[object]]          # the wooden crate the later views show in its place, cameras 2/3
+[[object]]          # base beneath the original game's independently rendered lid
 kind = "box"
-box = [2600, 6500, 4400, 8700]
-top = -1100
-material = "crate"
-group = "crate"
-[[hide]]
-camera = 0
-groups = ["crate"]
-[[hide]]
-camera = 1
-groups = ["crate"]
+box = [2100, 6720, 3540, 8880]
+top = -1389
+material = "chest"
+omit = ["bottom", "top", "west"]
+group = "chest"
 [[hide]]
 camera = 2
 groups = ["chest", "beams"]
@@ -102,12 +131,97 @@ radius = 110
 top = -5600
 bottom = -300
 material = "steel"
-[[object]]          # wall vent, east wall
+[[object]]          # shallow inset grille measured from original camera 1
 kind = "box"
-box = [8540, 8000, 8586, 8900]
-top = -1700
-bottom = -900
-material = "grating"
+box = [8550, 8846, 8580, 9577]
+top = -1340
+bottom = -1007
+material = "steel.black"
+omit = ["east", "top", "bottom", "north", "south"]
+
+[[object]]
+kind = "box"
+box = [8540, 8840, 8550, 9590]
+top = -1360
+bottom = -1340
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 8840, 8550, 9590]
+top = -1007
+bottom = -987
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 8826, 8550, 8846]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9577, 8550, 9597]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 8910, 8550, 8928]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9000, 8550, 9018]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9090, 8550, 9108]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9180, 8550, 9198]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9270, 8550, 9288]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9360, 8550, 9378]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9450, 8550, 9468]
+top = -1340
+bottom = -1007
+material = "steel"
+
+[[object]]
+kind = "box"
+box = [8540, 9540, 8550, 9558]
+top = -1340
+bottom = -1007
+material = "steel"
 [[object]]          # fluorescent tubes on the side walls
 kind = "box"
 box = [2436, 4200, 2560, 6800]

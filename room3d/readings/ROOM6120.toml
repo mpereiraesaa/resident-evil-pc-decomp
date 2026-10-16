@@ -29,7 +29,7 @@ plaster = { color = [0.70, 0.66, 0.44], stains = 0.5 }
 "plaster.dark" = [0.26, 0.26, 0.20]
 "carpet.tile" = { color = [0.62, 0.60, 0.42], motif = [0.20, 0.27, 0.18], tile = [1400, 1400] }
 wood = [0.22, 0.10, 0.06]
-velvet = [0.46, 0.06, 0.07]
+velvet = [0.26, 0.04, 0.05]      # the drapes are deep red in both views
 linen = [0.40, 0.42, 0.16]
 hedge = [0.44, 0.46, 0.16]
 door = [0.28, 0.12, 0.08]
@@ -97,3 +97,21 @@ at = [7300, -3800, 5000]
 color = [1.0, 0.95, 0.75]
 strength = 0.35
 reach = 5000
+
+# Only two cameras: most walls are unseen. They tiled a square of the stained
+# west wall into mirrored wavy streaks; now camera 0's plain north wall, and
+# the dado its moulded lower band.
+[[exemplar]]
+material = "plaster"
+camera = 0
+at = [8800, -3000, 16420]
+a = [9700, -3000, 16420]
+b = [8800, -3900, 16420]
+side = 900
+[[exemplar]]
+material = "plaster.low"
+camera = 0
+at = [6000, -150, 16420]
+a = [7000, -150, 16420]
+b = [6000, -1150, 16420]
+side = 1000

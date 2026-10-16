@@ -1,9 +1,17 @@
-# Mansion 1F right stairs. Zones from ROOM10B0.RDT blocks; stair is a
-# switchback inferred from the 2F arrival; chandelier fitted to the camera-2
-# globe sprites. See docs/ROOM3D_FOUNDATION.md "Hand-authored ROOM10B0".
+# Mansion 1F right stairs. The walls stand ~300 outside the RDT collision
+# blocks: fitted to the art (end-wall corners and door in camera 0, frame
+# corners of the painting triangulated between cameras 0 and 1, floor corners
+# in the overhead cameras 2 and 3). The switchback: the lower flight climbs
+# east along the north wall from the newel (cameras 1 and 2), the half landing
+# fills the north-east corner and the upper flight climbs south over the
+# storeroom branch to the 2F ledge (balusters in cameras 2 and 3). Chandelier
+# fitted to the camera-2 globe sprites.
 room = "ROOM10B0"
 title = "1F right stairs"
 seed = 10
+# Camera 2 looks straight down the stairwell: its grazing view of the north
+# wall painted darker steps between the lit camera-1 paint.
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0
@@ -11,7 +19,7 @@ floor_material = "parquet"
 wall_material = "plaster"
 ceiling_material = "plaster"
 skirting = 260
-chair_rail = true
+chair_rail = false
 cell = 600
 
 [materials]
@@ -26,65 +34,59 @@ door = [0.28, 0.19, 0.11]
 ambient = [0.13, 0.105, 0.08]
 
 [[zone]]            # corridor
-box = [1926, 6102, 4410, 13644]
-ceiling = -5300
-[[zone]]            # junction under the tall hall
-box = [1926, 13644, 4410, 17100]
+box = [1800, 5750, 4650, 13300]
+ceiling = -5700
+[[zone]]            # junction under the tall stairwell
+box = [1800, 13300, 4650, 17100]
 ceiling = -11400
 ceiling_group = "hall_ceiling"
 [[zone]]            # east branch to the storeroom door
-box = [4410, 13644, 10566, 17100]
+box = [4650, 13300, 10850, 17100]
 ceiling = -11400
 ceiling_group = "hall_ceiling"
-[[zone]]            # north stub under the 2F landing
-box = [1926, 17100, 3222, 20232]
-ceiling = -5700
-[[zone]]            # stair block
-box = [3222, 17100, 10566, 20232]
+[[zone]]            # stairwell along the north wall
+box = [1800, 17100, 10850, 20232]
 ceiling = -11400
 ceiling_group = "hall_ceiling"
 
-[[door]]
+[[door]]            # white door at the corridor's south end (camera 0)
 wall = "south"
-span = [2300, 4000]
-top = -3300
+span = [2330, 4120]
+top = -3950
 material = "door.white"
-[[door]]
+[[door]]            # storeroom door (cameras 2 and 3)
 wall = "south"
-span = [8600, 10400]
-top = -3300
-material = "door"
-[[door]]            # 2F doorway off the upper landing
-wall = "west"
-span = [18100, 19500]
-bottom = -6000
-top = -9300
+span = [8700, 10500]
+top = -3400
 material = "door"
 
-[[painting]]
+[[painting]]        # fitted to cameras 0 and 1 (frame corners triangulated)
 wall = "east"
-span = [10400, 12600]
-y = [-4100, -2400]
+span = [7500, 11450]
+y = [-5050, -1950]
+lean = 180          # its top hangs ~180 further out (camera 0 corner at x 4450)
 
-[[sconce]]
+[[sconce]]          # corridor end, by the corner (camera 0)
 wall = "west"
-at = [-3900, 6600]
+at = [-5000, 6050]
 candles = 1
 strength = 0.26
 reach = 1900
-[[sconce]]
+[[sconce]]          # stairwell (cameras 1 and 2)
 wall = "west"
-at = [-3300, 14800]
+at = [-3800, 18200]
 candles = 1
 strength = 0.26
 reach = 1900
 
-[[window]]
+[[window]]          # tall arched window over the lower flight (camera 1)
 wall = "north"
-kind = "fan"
-at = 5400
-radius = 1400
-sill = -9200
+at = 5900
+half = 1250
+sill = -6000
+height = 5050
+glass = "glass"
+frame = "wood"
 strength = 0.22
 reach = 6500
 
@@ -96,55 +98,70 @@ phase = 1.249
 globes = 4
 ceiling = -11400
 
-[[stair]]           # lower flight, open to the junction
-x = [3222, 7422]
-z = [17100, 18546]
+[[object]]          # bottom platform the newel stands on (camera 2: parquet ends at x 3280)
+kind = "box"
+box = [3280, 17460, 4086, 20232]
+top = -750
+material = "wood"
+omit = ["bottom"]
+[[object]]          # newel (3655, 17520; cap triangulated at -2280) and rail to the first riser
+kind = "rail"
+from = [3655, 17520]
+to = [4086, 17520]
+y = -750
+newels = [true, false]
+[[stair]]           # lower flight climbs east along the north wall (risers in camera 1)
+x = [4086, 6636]
+z = [17460, 20232]
 direction = "east"
+base = -750
 top = -3000
-steps = 10
+steps = 6
 tread_material = "wood"
 string = true
-rails = [{ side = "south" }]
-[[stair]]           # upper flight against the north wall
-x = [3222, 7422]
-z = [18786, 20232]
-direction = "west"
-base = -3000
-top = -6000
-steps = 10
-tread_material = "wood"
-
-[[object]]          # spine wall between the flights
-kind = "box"
-box = [3222, 18546, 7422, 18786]
-top = -3600
-material = "plaster"
-omit = ["bottom"]
-[[object]]          # cupboard wall under the upper flight at the stub
-kind = "box"
-box = [3222, 18786, 3300, 20232]
-top = -3350
-material = "panel"
-omit = ["bottom"]
-
-[[slab]]            # intermediate landing on its panelled block
-box = [7422, 17100, 10566, 20232]
+rails = [{ side = "south", newels = [false, true] }]
+[[slab]]            # half landing on its panelled block
+box = [6636, 17100, 10850, 20232]
 top = -3000
 thickness = 3000
 top_material = "wood"
-bottom_material = "panel"
-edge_material = "panel"
-edges = ["south", "west"]
-[[slab]]            # 2F landing over the stub
-box = [1926, 17100, 3222, 20232]
-top = -6000
-thickness = 300
-top_material = "wood"
 bottom_material = "plaster"
-edge_material = "wood"
-edges = ["south", "east"]
-rails = [{ side = "south" }, { side = "east", span = [17100, 18546], newels = [false, true] }]
+edge_material = "plaster"   # cream plaster in camera 3
+edges = ["south", "west"]
+rails = [{ side = "west", span = [17100, 17460], newels = [true, false] }]
+[[stair]]           # upper flight: climbs south over the storeroom branch to the 2F floor
+x = [8850, 10850]   # beyond the south wall (balusters in cameras 2 and 3)
+z = [13300, 17100]
+direction = "south"
+base = -3000
+top = -6000
+steps = 8
+tread_material = "wood"
+string = true
+soffit_material = "wood"    # open dark underside in camera 3
+rails = [{ side = "west" }]
+[[object]]          # 2F balustrade on top of the branch's south wall (camera 2)
+kind = "rail"
+from = [4650, 13360]
+to = [8850, 13360]
+y = -6000
 
 [[hide]]
 camera = 2
 groups = ["hall_ceiling"]
+
+# Unseen wood (strings, balusters, the stair's hidden faces) tiles from the
+# treads under camera 2; the white door's dark foot (dropped as foreign art)
+# from camera 0's square of its upper panel.
+[[exemplar]]
+material = "wood"
+camera = 2
+at = [6243, -3000, 18450]
+side = 900
+[[exemplar]]
+material = "door.white"
+camera = 0
+at = [2404, -2900, 5820]
+a = [3004, -2900, 5820]
+b = [2404, -3500, 5820]
+side = 600

@@ -7,6 +7,19 @@ room = "ROOM1020"
 title = "Vacant room"
 seed = 1020
 backdrop = [3]
+# The black marble dado showed flat procedural black where unseen: it tiles
+# from cam1's west wall (sparse white veins; cam0's gold-lit square read
+# far brighter than the dado around it). Desk, chair and door trim are
+# small and dark: painted they took the bright wall beside them, so they
+# stay dark procedural wood.
+unpainted = ["wood"]
+[[exemplar]]
+material = "marble.black"
+camera = 1
+at = [2142, -100, 4575]
+side = 800
+a = [2142, -100, 5375]
+b = [2142, -900, 4575]
 
 [shell]
 floor = 0
@@ -27,7 +40,7 @@ plaster = [0.70, 0.70, 0.66]
 "carpet.floor" = { color = [0.24, 0.20, 0.16], motif = [0.36, 0.28, 0.18], tile = [900, 900] }
 "books.sparse" = { color = [0.22, 0.12, 0.07], shelves = 4 }
 "marble.black" = [0.18, 0.18, 0.16]
-wood = [0.26, 0.15, 0.09]
+wood = [0.13, 0.07, 0.04]   # the desk and chair are dark wood (cam1)
 door = [0.30, 0.18, 0.10]
 
 [lighting]
@@ -65,6 +78,7 @@ height = 650
 kind = "chair"
 at = [3100, 3700]
 facing = "south"
+seat = "wood"
 
 [[hide]]            # cam1 stands inside the bookshelf footprint
 camera = 1

@@ -77,37 +77,66 @@ box = [7110, 5166, 9954, 7128]
 top = -3500
 front = ["north", "south"]
 books = "books"
-[[object]]          # wicker chair beside the west dresser
-kind = "chair"
-at = [2950, 6900]
+[[object]]          # wicker chair at the dresser's south end (cameras 0 and 2:
+kind = "chair"      # seat ~-750; a wooden seat, not red velvet)
+at = [2850, 7150]
 facing = "east"
-[[object]]          # round table
-kind = "cylinder"
-at = [5130, 10026]
-radius = 810
-top = -800
-bottom = -720
+seat = "wood"
+seat_y = -750
+back = -1500
+[[object]]          # round table: top at -1270, radius 740 (triangulated from
+kind = "cylinder"   # the lace cloth in cameras 0 and 3; the old top at -800
+at = [5077, 9913]   # smeared the cloth and book onto the carpet as shards)
+radius = 740
+top = -1270
+bottom = -1190
 material = "wood"
-segments = 14
+segments = 18
 [[object]]
 kind = "cylinder"
-at = [5130, 10026]
-radius = 100
-top = -720
+at = [5077, 9913]
+radius = 90
+top = -1190
+bottom = -150
 material = "wood"
 segments = 8
+[[object]]          # its three-legged foot
+kind = "pipe"
+from = [5077, -150, 9913]
+to = [5600, -20, 9913]
+radius = 50
+material = "wood"
+[[object]]
+kind = "pipe"
+from = [5077, -150, 9913]
+to = [4815, -20, 10366]
+radius = 50
+material = "wood"
+[[object]]
+kind = "pipe"
+from = [5077, -150, 9913]
+to = [4815, -20, 9460]
+radius = 50
+material = "wood"
 [[object]]
 kind = "rug"
 box = [3000, 3200, 8800, 11500]
 
+# Three small framed pictures where camera 2 shows them: one on the west
+# wall, two on the north wall over the low cabinet (the two guessed ones
+# further east hung where the art has bare wallpaper).
+[[painting]]
+wall = "west"
+span = [8850, 9830]
+y = [-3150, -2650]
 [[painting]]
 wall = "north"
-span = [7000, 7700]
-y = [-2900, -2300]
+span = [2520, 3250]
+y = [-3600, -3000]
 [[painting]]
 wall = "north"
-span = [8200, 8900]
-y = [-2900, -2300]
+span = [3890, 4610]
+y = [-3300, -2760]
 
 [[light]]
 at = [8800, -1900, 2300]

@@ -1,21 +1,21 @@
 # Return-visit copy of ROOM1170.toml: stage 6 shares its collision and cameras exactly.
-# Large gallery: a U-shaped loop round a central wall (block 4) that runs
-# from the west wall to the east connection. Brown plaster over an ornamented
-# olive dado, red planks. The paintings all hang on the central wall's two
-# faces (north face: the big angel canvas, two more further east; south
-# face: the deep-framed canvas, its neighbour and two ovals), placed from the
-# original views by projecting their corners onto the face planes. The
-# builder's [[painting]] always picks the outer wall when zones overlap
-# along a side, so these are thin boxes (canvas + brass frame) set on the
-# central wall faces. A small dark hatch sits high on the west wall. The
-# domed painted ceiling, the spotlight rails and the corner pilasters are
-# not modelled; ovals are drawn rectangular and the canvases are mottled
-# gold/brown plaster rather than pictures. Camera 7 is all angel canvas
-# and keeps the original background.
+# Large gallery: a U-shaped loop round a central wall that runs from the
+# west wall to the east connection. Walls fitted to the art (cross-camera
+# agreement of the paintings and the dado): the central wall is z 6125-6800,
+# not block 4's 5887-7287 (which includes the player's radius); the outer
+# walls stand 200-500 outside the blocks. Brown plaster over an ornamented
+# olive dado, red planks. The paintings hang leaning on the central wall's
+# faces and are carried flat by them. A small dark hatch sits high on the
+# west wall. The domed painted ceiling, the spotlight rails and the corner
+# pilasters are not modelled. Camera 7 is all angel canvas and keeps the
+# original background.
 room = "ROOM6170"
 title = "Large gallery (return)"
 seed = 2300
 backdrop = [7]           # the angel canvas filling the frame: keep the original
+# The long walls are seen almost edge-on down the legs: their art smeared
+# into wavy vertical streaks.
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0
@@ -44,17 +44,17 @@ soot = [0.08, 0.08, 0.06]
 ambient = [0.13, 0.11, 0.08]
 
 [[zone]]            # south leg
-box = [2320, 1975, 25374, 5887]
+box = [1800, 1750, 25400, 6125]
 floor_along = "x"
 [[zone]]            # east connection
-box = [23269, 5887, 25374, 7287]
+box = [23269, 6125, 25400, 6800]
 [[zone]]            # north leg
-box = [2320, 7287, 25374, 11265]
+box = [1800, 6800, 25400, 11265]
 floor_along = "x"
 
 [[door]]
 wall = "north"
-span = [2320, 4400]
+span = [1800, 3880]
 top = -3300
 material = "door"
 
@@ -66,105 +66,9 @@ y = [-3500, -2700]
 material = "soot"
 rail = false
 
-# Paintings on the central wall (north face z 7287, south face z 5887)
-[[object]]          # big angel canvas (camera 7 close-up, camera 0)
-kind = "box"
-box = [6990, 7287, 11410, 7347]
-top = -4060
-bottom = -2240
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [7100, 7347, 11300, 7387]
-top = -3950
-bottom = -2350
-material = "plaster.canvas"
-omit = []
-[[object]]          # lit canvas seen down the north leg (camera 1)
-kind = "box"
-box = [14390, 7287, 16410, 7347]
-top = -4010
-bottom = -1990
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [14500, 7347, 16300, 7387]
-top = -3900
-bottom = -2100
-material = "plaster.canvas"
-omit = []
-[[object]]          # small dark canvas (cameras 1, 2)
-kind = "box"
-box = [17590, 7287, 19510, 7347]
-top = -3910
-bottom = -2190
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [17700, 7347, 19400, 7387]
-top = -3800
-bottom = -2300
-material = "plaster.canvasdark"
-omit = []
-[[object]]          # deep-framed canvas (cameras 4, 5)
-kind = "box"
-box = [6390, 5827, 9710, 5887]
-top = -4210
-bottom = -1790
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [6500, 5787, 9600, 5827]
-top = -4100
-bottom = -1900
-material = "plaster.canvas"
-omit = []
-[[object]]          # its neighbour (camera 4)
-kind = "box"
-box = [10190, 5827, 12710, 5887]
-top = -3910
-bottom = -1990
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [10300, 5787, 12600, 5827]
-top = -3800
-bottom = -2100
-material = "plaster.canvasdark"
-omit = []
-[[object]]          # oval (camera 3)
-kind = "box"
-box = [14890, 5827, 16310, 5887]
-top = -3910
-bottom = -1990
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [15000, 5787, 16200, 5827]
-top = -3800
-bottom = -2100
-material = "plaster.canvas"
-omit = []
-[[object]]          # small oval (camera 3)
-kind = "box"
-box = [17890, 5827, 19310, 5887]
-top = -3710
-bottom = -2190
-material = "brass"
-omit = []
-[[object]]
-kind = "box"
-box = [18000, 5787, 19200, 5827]
-top = -3600
-bottom = -2300
-material = "plaster.canvasdark"
-omit = []
+# The paintings hang on the central wall's two faces. They lean forward on
+# their cords, so as boxes flat on the wall their art never registered; the
+# walls carry them flat instead (the art's frames and canvases are painted on).
 
 [[light]]
 at = [9200, -4300, 8887]
@@ -214,3 +118,20 @@ reach = 4000
 at = [4000, -4000, 9200]
 strength = 0.25
 reach = 4000
+
+# Unseen walls and dado: camera 6's plain wall square and camera 1's square of
+# the knotwork dado (the automatic picks were brighter, lamp-lit patches).
+[[exemplar]]
+material = "plaster"
+camera = 6
+at = [1800, -2000, 2088]
+a = [1800, -2000, 2988]
+b = [1800, -2900, 2088]
+side = 900
+[[exemplar]]
+material = "panel.olive"
+camera = 1
+at = [12344, -92, 6800]
+a = [13244, -92, 6800]
+b = [12344, -992, 6800]
+side = 900

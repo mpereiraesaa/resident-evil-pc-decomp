@@ -122,3 +122,13 @@ groups = ["north_wall", "table"]
 [[hide]]
 camera = 0
 groups = ["drum"]
+
+# Two cameras only: the unseen walls were dark procedural plaster around lit
+# stair-stepped patches of art. They tile camera 1's plain east wall.
+[[exemplar]]
+material = "plaster"
+camera = 1
+at = [7344, -2000, 5500]
+a = [7344, -2000, 6400]
+b = [7344, -2900, 5500]
+side = 900

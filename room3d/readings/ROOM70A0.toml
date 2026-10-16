@@ -8,11 +8,13 @@
 # walls sit a little outside the collision blocks (north ~8500, east ~7950,
 # south ~1500, found by triangulating corners and the cabinet from cameras 0
 # and 1). Cameras 3-5 repeat 0-2; cameras 2/5 are the close look at the
-# insect case and keep the original.
+# insect case. Camera 2 keeps the original; its twin 5 paints the case and
+# the wall round it (cameras 0 and 1 see the case edge-on: projected from
+# them it came out a dark smear with a black blot).
 room = "ROOM70A0"
 title = "Study (return)"
 seed = 2100
-backdrop = [2, 5]
+backdrop = [2]
 
 [shell]
 floor = 0
@@ -32,6 +34,7 @@ wallpaper = { color = [0.13, 0.23, 0.25], motif = [0.07, 0.13, 0.15], repeats = 
 planks = [0.15, 0.07, 0.05]
 wood = [0.30, 0.20, 0.10]
 "wood.cabinet" = [0.26, 0.15, 0.09]
+"wood.desk" = [0.16, 0.08, 0.04]
 linen = [0.62, 0.62, 0.52]
 door = [0.14, 0.13, 0.16]
 
@@ -40,6 +43,19 @@ ambient = [0.08, 0.10, 0.11]
 
 [[zone]]
 box = [2056, 1500, 7950, 8500]
+wall_groups = { south = "wall_south", west = "wall_west" }
+
+# Camera 5 paints the insect case, not the walls: its close view of the wallpaper
+# round it is at another scale and brightness than cameras 0/1's.
+[[hide]]
+camera = 5
+groups = ["wall_south", "wall_west"]
+[[hide]]            # cameras 1 and 4 stand behind the west wall (x 612): a
+camera = 1          # named wall group loses the automatic hide, so it is
+groups = ["wall_west"]  # given here
+[[hide]]
+camera = 4
+groups = ["wall_west"]
 
 [[door]]
 wall = "west"
@@ -47,14 +63,14 @@ span = [4740, 6430]
 top = -3550
 material = "door"
 
-[[object]]          # desk (block 7) with its lamp, chair in front (block 5)
-kind = "table"
-box = [4914, 1500, 7704, 2592]
+[[object]]          # desk (block 7): a solid pedestal desk, top at -1306 as
+kind = "box"        # triangulated from the lamp's base in cameras 0 and 1
+box = [4914, 1500, 7704, 2700]
 top = -1300
-thickness = 100
+material = "wood.desk"
 [[object]]
 kind = "lamp"
-at = [6000, 2200]
+at = [6515, 2264]
 base = -1300
 height = 650
 [[object]]

@@ -5,6 +5,30 @@
 room = "ROOM1040"
 title = "Tea room passage"
 seed = 1040
+# The lamps' arms are black iron in the art; small, painted they only pick
+# up the wall around them.
+unpainted = ["brass"]
+[[exemplar]]        # the corridor's stained green plaster, evenly lit (cam0, north wall)
+material = "plaster"
+camera = 0
+at = [8800, -2000, 4642]
+side = 1600
+a = [10400, -2000, 4642]
+b = [8800, -3600, 4642]
+[[exemplar]]        # the tapestry panels' strip left of the painting (cam4)
+material = "wallpaper.tapestry"
+camera = 4
+at = [2550, -2000, 8624]
+side = 500
+a = [3050, -2000, 8624]
+b = [2550, -2500, 8624]
+[[exemplar]]        # the sofa's back cushion (cam4)
+material = "wallpaper.sofa"
+camera = 4
+at = [3350, -550, 8534]
+side = 400
+a = [3750, -550, 8534]
+b = [3350, -950, 8534]
 
 [shell]
 floor = 0
@@ -19,8 +43,9 @@ cell = 700
 plaster = [0.64, 0.64, 0.60]
 "plaster.dark" = [0.26, 0.24, 0.20]
 planks = [0.50, 0.22, 0.11]
-wood = [0.22, 0.14, 0.09]
-door = [0.46, 0.28, 0.14]
+wood = [0.13, 0.08, 0.05]
+door = [0.30, 0.15, 0.08]
+brass = [0.10, 0.07, 0.05]
 carpet = { color = [0.66, 0.60, 0.48], motif = [0.24, 0.12, 0.12], tile = [1625, 3000] }
 "border.rug" = { color = [0.40, 0.18, 0.12], motif = [0.66, 0.58, 0.44] }
 "wallpaper.sofa" = { color = [0.52, 0.44, 0.32], motif = [0.26, 0.16, 0.10], repeats = 6 }
@@ -64,10 +89,10 @@ wall = "south"
 span = [10600, 13400]
 top = -3500
 material = "door"
-[[door]]
+[[door]]            # edges and knob from cams 0 and 2 (knob triangulated)
 wall = "north"
-span = [14800, 17800]
-top = -3500
+span = [15050, 17000]
+top = -3700
 material = "door"
 [[door]]            # maroon plank door at the far end
 wall = "north"
@@ -149,33 +174,40 @@ color = [0.40, 0.44, 0.52]
 strength = 0.16
 reach = 4000
 
+# Lamps in facing pairs, globes cast back from cam2 onto both walls
+[[sconce]]
+wall = "north"
+at = [-3700, 14620]
+candles = 1
+strength = 0.42
+reach = 3400
 [[sconce]]
 wall = "south"
-at = [-3400, 9600]
+at = [-3700, 14620]
 candles = 1
 strength = 0.42
 reach = 3400
 [[sconce]]
 wall = "north"
-at = [-3400, 12400]
+at = [-3700, 21200]
 candles = 1
 strength = 0.42
 reach = 3400
 [[sconce]]
 wall = "south"
-at = [-3400, 20000]
+at = [-3700, 21200]
 candles = 1
 strength = 0.42
 reach = 3400
 [[sconce]]
 wall = "north"
-at = [-3400, 24000]
+at = [-3700, 27700]
 candles = 1
 strength = 0.42
 reach = 3400
 [[sconce]]
 wall = "south"
-at = [-3400, 28200]
+at = [-3700, 27700]
 candles = 1
 strength = 0.42
 reach = 3400

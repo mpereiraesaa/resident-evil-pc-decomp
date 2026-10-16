@@ -1297,7 +1297,8 @@ class Builder:
                         mesh.box((px0, base - (i + 1) * rise - 350, s0), (px1, floor, s0 + run), stone, omit=("bottom",))
                     rail_x = (px0 + px1) / 2
                     foot, head = (z0 + 150, z1 - 150) if direction == "north" else (z1 - 150, z0 + 150)
-                    balustrade(mesh, (rail_x, base - rise - 350, foot), (rail_x, top - 350, head), height=800, material=self.use("wood"))
+                    balustrade(mesh, (rail_x, base - rise - 350, foot), (rail_x, top - 350, head), height=800,
+                               material=self.use(st.get("rail_material", "wood")))
                 if st.get("under", True):
                     panel = self.use(st.get("under_material", "panel"))
                     # 6 units outside the parapet boxes' faces, which share the
@@ -1531,10 +1532,19 @@ class Builder:
                     mesh.box((px - 40, canopy, z0 - 60), (px + 160, top - 200, z0 + 260), cloth)
                     mesh.box((px - 40, canopy, z1 - 260), (px + 160, top - 200, z1 + 60), cloth)
             elif kind == "newel":
+                # Square post, a cap block a little wider than it (the larger
+                # posts at a stair foot), and a ball finial.
                 x, z = o["at"]
-                wood = self.use("wood")
-                mesh.box((x - 100, o.get("top", -1200), z - 100), (x + 100, floor, z + 100), wood, omit=("bottom",))
-                mesh.sphere((x, o.get("top", -1200) - 100, z), 110, wood, rings=4, segments=8)
+                top = o.get("top", -1200)
+                half = o.get("size", 200) / 2
+                wood = self.use(o.get("material", "wood"))
+                if o.get("cap"):
+                    mesh.box((x - half, top + 120, z - half), (x + half, floor, z + half), wood, omit=("bottom",))
+                    mesh.box((x - half - 40, top, z - half - 40), (x + half + 40, top + 120, z + half + 40), wood)
+                else:
+                    mesh.box((x - half, top, z - half), (x + half, floor, z + half), wood, omit=("bottom",))
+                ball = max(110, half * 0.8)
+                mesh.sphere((x, top - ball + 10, z), ball, wood, rings=4, segments=8)
             elif kind == "tub":
                 # Free-standing roll-top bath: hollow basin with a rounded rim
                 # on four feet, its inside the same enamel a little darker.
@@ -1807,6 +1817,19 @@ class Builder:
         # Projection-tool settings for this room ("projset key value"), e.g. a
         # higher min_sharpness where rough rock seen end-on should be tiled.
         lines += [f"projset {k} {v}" for k, v in self.reading.get("projection", {}).items()]
+        # Materials no camera paints (seen only through a balustrade, say),
+        # and the square of art each tiles from instead: a floor square
+        # `side` across from its corner `at`, cut from `camera`'s background,
+        # or `like` another material, sharing the tile that one gets.
+        lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
+        for e in self.reading.get("exemplar", []):
+            if "like" in e:
+                lines.append(f"tilelike {e['material']} {e['like']}")
+                continue
+            x, y, z = e["at"]
+            side = e["side"]
+            lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
+                         f"{x + side:g} {y:g} {z:g} {x:g} {y:g} {z + side:g}")
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
@@ -1983,7 +2006,7 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

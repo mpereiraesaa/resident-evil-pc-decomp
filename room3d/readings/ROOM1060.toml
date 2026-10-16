@@ -11,9 +11,12 @@ seed = 1060
 # from far above, a few pixels of art spread over whole walls. Both keep
 # their original backgrounds and paint nothing on the mesh.
 backdrop = [0, 7]
-# The stair runner's art is too close in colour to the panelling beside it
-# to judge a tile from it: unseen treads keep the procedural runner.
-untiled = ["runner", "panel.under"]   # and the shadowed panelling under the stair
+# Every camera sees the stair through its balustrade or at its frame edge, a
+# few pixels per step striped by the balusters: no camera paints the stair
+# carpet; it tiles from the field of the big rug, which the art carpets the
+# stair with (camera 6 shows that field large and plain between medallions).
+unpainted = ["runner", "panel.stair"]   # and the stair's sides, seen through the balusters too
+untiled = ["panel.under"]   # the shadowed panelling under the stair
 
 [shell]
 floor = 0
@@ -33,6 +36,7 @@ marble = [0.80, 0.78, 0.75]
 stone = [0.80, 0.80, 0.78]
 panel = [0.26, 0.17, 0.10]
 "panel.under" = [0.16, 0.10, 0.06]
+"panel.stair" = [0.26, 0.17, 0.10]
 wood = [0.30, 0.20, 0.13]
 carpet = [0.50, 0.12, 0.10]
 runner = [0.48, 0.11, 0.09]
@@ -49,9 +53,11 @@ ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals
 box = [2092, 2087, 32105, 26827]
 
 # Floor coverings
+# The long rug from the entrance to the stair foot, centred on the door axis:
+# its edges voted from every camera's art (red over the marble).
 [[object]]
 kind = "rug"
-box = [10600, 2900, 23600, 16326]
+box = [14150, 2687, 20050, 16050]
 border = 600
 [[object]]
 kind = "rug"
@@ -216,7 +222,8 @@ base = -1360
 top = -6800
 steps = 16
 parapet = 1060
-parapet_material = "wood"
+parapet_material = "panel.stair"   # the panelled dark wood of the art's stair sides
+rail_material = "panel.stair"
 tread_material = "runner"   # carpeted wall to wall, like the art
 under_material = "panel.under"
 
@@ -228,18 +235,55 @@ top = -1360
 steps = 4
 tread_material = "runner"
 
+[[exemplar]]
+material = "runner"
+camera = 6
+at = [17800, -12, 10100]
+side = 1200
+[[exemplar]]
+material = "panel.stair"
+like = "panel"
+# The rug's few unseen pieces (behind the newels) and the gallery carpets.
+[[exemplar]]
+material = "carpet"
+camera = 6
+at = [17800, -12, 10100]
+side = 1200
+# The marble floor where no camera sees it: a clean square of camera 2's
+# near floor (the procedural marble reads beige beside the art's grey-white).
+[[exemplar]]
+material = "marble"
+camera = 2
+at = [22500, 0, 9300]
+side = 1800
+# The rug's border band under the stair foot, from the band camera 6 shows.
+[[exemplar]]
+material = "border"
+camera = 6
+at = [20050, -12, 9000]
+side = 600
+
 # The typewriter on its round table at the stair foot (collision circle 19).
 [[object]]
 kind = "table_round"
 at = [13986, 17100]
 with = "typewriter"
 
-[[lamp_post]]
+# The newel posts at the stair foot: square dark wood with a cap and a ball.
+[[object]]
+kind = "newel"
 at = [14050, 16050]
-top = -4600
-[[lamp_post]]
+size = 420
+top = -1500
+cap = true
+material = "panel.stair"
+[[object]]
+kind = "newel"
 at = [20150, 16050]
-top = -4600
+size = 420
+top = -1500
+cap = true
+material = "panel.stair"
 
 # Three-candle sconces, aisle level and gallery level, plus the south wall pair
 [[sconce]]

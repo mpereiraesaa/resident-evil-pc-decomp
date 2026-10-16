@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               polygon_area, silhouette_band, write_proj)
+                               polygon_area, read_paint_rules, silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
                 min_piece=150.0 ** 2, min_sharpness=0.004)
@@ -191,6 +191,24 @@ class SidecarTests(unittest.TestCase):
                               '2.000 2.500 3.000',
                               'tiles -00-',
                               'fade 99999999' + '059' + '999'])
+
+
+    def test_paint_rules_name_unpainted_materials_and_their_squares(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room1060.obj'
+            obj.with_suffix('.cameras').write_text(
+                'hide 2 stair\nnopaint runner\n'
+                'exemplar runner 6 1200 17800 -12 10100 19000 -12 10100 17800 -12 11300\n')
+            unpainted, exemplars = read_paint_rules(obj)
+            self.assertEqual(unpainted, {'runner'})
+            self.assertEqual(list(exemplars), ['runner'])
+            self.assertEqual(exemplars['runner']['camera'], 6)
+            self.assertEqual(exemplars['runner']['side'], 1200.0)
+            np.testing.assert_array_equal(exemplars['runner']['b'], [17800, -12, 11300])
+
+    def test_paint_rules_without_sidecar_are_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(read_paint_rules(Path(tmp) / 'room1000.obj'), (set(), {}))
 
 
 if __name__ == '__main__':

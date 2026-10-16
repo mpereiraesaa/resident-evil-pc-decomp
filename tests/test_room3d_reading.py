@@ -111,9 +111,9 @@ class InstallTests(unittest.TestCase):
 
 @unittest.skipUnless(ASSETS, 'game assets not present')
 class BuilderKindTests(unittest.TestCase):
-    def build(self, extra):
+    def build(self, extra, top=''):
         reading = load_reading_text(
-            'room = "ROOM4020"\nseed = 1\nbackdrop = [1]\n'
+            'room = "ROOM4020"\nseed = 1\nbackdrop = [1]\n' + top +
             '[shell]\nfloor = 0\nceiling = -4200\n'
             '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n' + extra)
         builder = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT')
@@ -123,6 +123,13 @@ class BuilderKindTests(unittest.TestCase):
     def test_backdrop_cameras_are_listed(self):
         builder, _ = self.build('')
         self.assertIn('backdrop 1', builder.hides_text().splitlines())
+
+    def test_unpainted_materials_and_exemplars_are_listed(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "runner"\ncamera = 6\nat = [100, -12, 200]\nside = 1000\n',
+                                top='unpainted = ["runner"]\n')
+        lines = builder.hides_text().splitlines()
+        self.assertIn('nopaint runner', lines)
+        self.assertIn('exemplar runner 6 1000 100 -12 200 1100 -12 200 100 -12 1200', lines)
 
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')

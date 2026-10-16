@@ -65,6 +65,26 @@ def read_projection_settings(obj_path):
     return settings
 
 
+def read_paint_rules(obj_path):
+    """Materials no camera paints ("nopaint m") and the named squares of art
+    they tile from ("exemplar m camera side ox oy oz ax ay az bx by bz"), or
+    the material whose tile they share ("tilelike m other")."""
+    unpainted, exemplars = set(), {}
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.split("#", 1)[0].split()
+            if len(words) == 2 and words[0] == "nopaint":
+                unpainted.add(words[1])
+            elif len(words) == 3 and words[0] == "tilelike":
+                exemplars[words[1]] = dict(like=words[2])
+            elif len(words) == 13 and words[0] == "exemplar":
+                values = np.array(words[4:], dtype=float)
+                exemplars[words[1]] = dict(camera=int(words[2]), side=float(words[3]),
+                                           origin=values[0:3], a=values[3:6], b=values[6:9])
+    return unpainted, exemplars
+
+
 def read_camera_rules(obj_path):
     """Cameras to leave out (backdrop and shade views do not show the lit
     room) and the groups each camera hides because they stand in front of it."""
@@ -370,6 +390,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     obj_path = Path(obj_path)
     excluded, hidden = read_camera_rules(obj_path)
     excluded |= set(skip)
+    unpainted = read_paint_rules(obj_path)[0]
     views = []
     for camera in survey(Path(rdt_path))["cameras"]:
         if camera["index"] in excluded or camera["roll"] != 0:
@@ -416,7 +437,8 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             vi = int(fields[0]) - 1
             ti = int(fields[1]) - 1 if len(fields) > 1 and fields[1] else None
             poly.append(positions[vi] + (texcoords[ti] if ti is not None else [0.0, 0.0]))
-        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, views, settings):
+        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups,
+                                            [] if material in unpainted else views, settings):
             refs = []
             vertex_records.append([])
             for row in piece:
@@ -603,7 +625,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                      max_hue=0.08, max_brightness=2.0, spread=600.0, reach=4000.0,
                      min_wall=1.0e6, max_patches=62, fade=450.0, max_variation=0.25,
                      max_edges=0.2, max_spot=0.06, min_texels=8.0, floor_limits=(0.35, 0.45, 20.0),
-                     floor_hue=0.12, min_side=700.0, max_slope=0.12, shape_variation=0.2):
+                     floor_hue=0.12, min_side=700.0, max_slope=0.12, shape_variation=0.2,
+                     named_shade=0.8):
     """Tiles of the room's own art for the pieces no camera saw.
 
     Every unseen piece of a material that the cameras also show gets a
@@ -741,8 +764,26 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         return keys[key]
 
     untiled = read_untiled(split["obj"])
+    # Squares of art the reading names for a material (cut where the art
+    # shows it best, the stair carpet from the rug it matches): they replace
+    # the automatic choice, lit and faded like it.
+    named = {}
+    likes = {}
+    for name, spec in read_paint_rules(split["obj"])[1].items():
+        if "like" in spec:
+            likes[name] = spec["like"]
+            continue
+        view, image = split["views"].get(spec["camera"]), images.get(spec["camera"])
+        if view is None or image is None:
+            continue
+        uu, vv = np.meshgrid(grid, grid)
+        points = spec["origin"] + uu.reshape(-1, 1) * (spec["a"] - spec["origin"]) + \
+            vv.reshape(-1, 1) * (spec["b"] - spec["origin"])
+        sx, sy = _pixels(view, points, image)
+        named[name] = dict(material=name, camera=spec["camera"], side=spec["side"], origin=spec["origin"],
+                           a=spec["a"], b=spec["b"], exemplar=image[sy, sx].mean(axis=0))
     for name, indices in by_material.items():
-        if name in untiled or unseen.get(name, 0.0) < min_unseen * total[name]:
+        if (name in untiled and name not in named) or unseen.get(name, 0.0) < min_unseen * total[name]:
             continue
         piece_colours = np.array([_mean_colour(pieces[i], split["views"][assignment[i]],
                                                images[assignment[i]]) for i in indices])
@@ -760,8 +801,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         # A few good squares from different parts of the room: each wall
         # without one of its own takes the one whose colour is closest to
         # the art around it, so a cool-lit aisle's tile stays in the aisle.
-        pool = [r[1] for r in ranked(sorted(indices, key=lambda i: -sharp[i])[:candidates * 2],
-                                     name, art, 0.5)[:6]]
+        pool = [named[name]] if name in named else \
+            [r[1] for r in ranked(sorted(indices, key=lambda i: -sharp[i])[:candidates * 2], name, art, 0.5)[:6]]
         fallback = pool[0] if pool else None
         tiled = [i for i, (m, c) in enumerate(zip(materials, assignment)) if m == name and c < 0]
         walls = {}
@@ -773,7 +814,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             # reference, and the pieces that fade into the tile at the edge.
             same = [i for i in indices if _same_plane(planes[i], planes[wall[0]])]
             exemplar = None
-            if sum(areas[i] for i in wall) >= min_wall:
+            if name not in named and sum(areas[i] for i in wall) >= min_wall:
                 # From the wall itself, even seen at a slant (as the projection
                 # beside it is): matching that part matters more than a
                 # square-on view.
@@ -823,6 +864,25 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                 tiles[i] = index
             for record, factor in zip(records, factors):
                 vertex_colours[record] = (index, factor)
+    # A material sharing another's tile (a stair's sides in the panelling of
+    # the walls) takes the first square that material got.
+    for name, other in likes.items():
+        found = next((p for p in patches if p["material"] == other), named.get(other))
+        if found is not None:
+            named[name] = found
+    # A named material with no projected art to light it from (no camera
+    # paints it): every unseen piece takes the square as it is, the vertical
+    # faces in the shade of the level ones.
+    for name, exemplar in named.items():
+        rest = [i for i, (m, c) in enumerate(zip(materials, assignment)) if m == name and c < 0 and tiles[i] < 0]
+        index = add(exemplar) if rest else -1
+        if index < 0:
+            continue
+        for i in rest:
+            tiles[i] = index
+            shade = 1.0 if abs(planes[i][0][1]) > 0.9 else named_shade
+            for record in split["vertex_records"][i]:
+                vertex_colours[record] = (index, np.full(3, shade))
     # Vertex colours must stay in 0..1: each patch carries the scale.
     for index, patch in enumerate(patches):
         mine = [f for (k, f) in vertex_colours.values() if k == index]

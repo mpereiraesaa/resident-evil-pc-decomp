@@ -724,3 +724,27 @@ only the head ray, the normal corridor, smooth aim/release/repress bounds and
 both settled framing endpoints. Windows Release cross build, geometry tests,
 platform boundary and diff checks pass. Shared QA builds and room assets were
 preserved; the update is on the feature branch pending shared integration.
+
+## Aim ownership during enemy grabs (2026-10-16)
+
+Holding aim previously remained active in player animation state 5. The
+zombie snapped Chris into its paired bite and assigned his heading; on the
+next tick modern aim replaced that heading with the camera yaw. The actors
+then faced different directions during the same paired animation. The HD
+mesh buffers retain the original joints; the fault was in aim ownership.
+
+Modern aim now requires the normal player controller, no attack/grab flag,
+and a living actor outside death behaviors. This gates heading changes,
+upper-body pitch, shoulder framing and the reticle, and invalidates a
+captured shotgun pose on interruption. Held input can resume aiming after
+recovery. Original raw escape input remains available.
+
+`tests/modern_aim_grab_test.cpp` exercises held aim through animation states
+2–8, the grab transition flag, stale shotgun capture, death and recovery.
+The 32-bit regression, camera and geometry tests, Windows cross build and
+platform boundary pass. Live `build/demo-poc-20261016/bite-fixed2` evidence
+(under the shared root) uses HD models and GPU rendering: a normal standing
+bite stays at yaw 14 while the camera is rotated, then resumes camera aim
+after the grab flag clears. The reviewed recording is
+`bite-fixed-evidence.mp4`. This verifies the observed bite fault; it is not
+a claim that every enemy animation or mesh contact has been audited.

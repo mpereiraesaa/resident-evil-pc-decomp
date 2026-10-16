@@ -21,7 +21,8 @@ const float kPi=3.14159265358979f;
 float s_pitch=0;
 bool Disabled() { const char* v=std::getenv("RE1_MODERN_AIM"); return v && v[0]=='0'; }
 bool PlayerControlsAim() {
-    return g_playerEntity.animationId==1 && g_playerEntity.isBeingAttackedFlag==0;
+    return g_playerEntity.animationId==1 && g_playerEntity.isBeingAttackedFlag==0 &&
+        g_playerEntity.health>=0 && g_playerEntity.action_behavior<200;
 }
 Vec3 From(const int t[3]) { return {(float)t[0],(float)t[1],(float)t[2]}; }
 float WorldHit(Vec3 o, Vec3 d, float limit) {

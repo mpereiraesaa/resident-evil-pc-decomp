@@ -44,4 +44,8 @@ int main() {
     ModernAim_PrepareInput();
     assert(g_playerEntity.directionAngle==2048);
     assert(g_PlayerDpadHeld==0x100 && g_PlayerDpadPressed==0);
+    g_playerEntity.health=-1;
+    assert(!ModernAim_Active());
+    g_playerEntity.health=140;g_playerEntity.action_behavior=200;
+    assert(!ModernAim_Active());
 }

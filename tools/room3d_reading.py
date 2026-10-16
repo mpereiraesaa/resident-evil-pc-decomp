@@ -1351,7 +1351,19 @@ class Builder:
                 mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")), omit=tuple(o.get("omit", ("bottom",))))
             elif kind == "cylinder":
                 x, z = o["at"]
-                mesh.cylinder(x, z, o["radius"], o["top"], o.get("bottom", floor), self.use(o.get("material", "drum")), segments=o.get("segments", 14))
+                material = self.use(o.get("material", "drum"))
+                segments = o.get("segments", 14)
+                sides, cap = None, None
+                if "art_arc" in o:
+                    start, end = o["art_arc"]
+                    if not 0 <= start < end <= 360:
+                        raise ValueError("cylinder art_arc must ascend within 0..360 degrees")
+                    cap = self.use(o["side_material"])
+                    # Angle zero points +x, 90 points +z; use each facet's centre.
+                    sides = [material if start <= (i + 0.5) * 360 / segments <= end else cap
+                             for i in range(segments)]
+                mesh.cylinder(x, z, o["radius"], o["top"], o.get("bottom", floor), material,
+                              segments=segments, side_materials=sides, cap_material=cap)
                 for hoop in o.get("hoops", []):
                     mesh.cylinder(x, z, o["radius"] + 16, hoop, hoop + 70, self.use(o.get("hoop_material", "iron")), segments=o.get("segments", 14), caps=False)
             elif kind == "chest":

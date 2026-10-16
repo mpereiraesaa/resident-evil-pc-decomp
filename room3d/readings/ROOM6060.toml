@@ -6,6 +6,15 @@
 room = "ROOM6060"
 title = "Main hall (return)"
 seed = 1060
+# Cameras 0 and 7 are the aerial shots from above the galleries. Camera 0's
+# art shows 2F floor and rail across the stair well, which this room's
+# collision and the ground-level cameras rule out; camera 7 sees the walls
+# from far above, a few pixels of art spread over whole walls. Both keep
+# their original backgrounds and paint nothing on the mesh.
+backdrop = [0, 7]
+# The stair runner's art is too close in colour to the panelling beside it
+# to judge a tile from it: unseen treads keep the procedural runner.
+untiled = ["runner", "panel.under"]   # and the shadowed panelling under the stair
 
 [shell]
 floor = 0
@@ -22,8 +31,9 @@ cell = 1800
 [materials]
 plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
-stone = [0.70, 0.66, 0.58]
+stone = [0.80, 0.80, 0.78]
 panel = [0.26, 0.17, 0.10]
+"panel.under" = [0.16, 0.10, 0.06]
 wood = [0.30, 0.20, 0.13]
 carpet = [0.50, 0.12, 0.10]
 runner = [0.48, 0.11, 0.09]
@@ -34,7 +44,7 @@ door = [0.28, 0.19, 0.11]
 "door.blue" = [0.20, 0.28, 0.46]
 
 [lighting]
-ambient = [0.15, 0.125, 0.10]
+ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals under the galleries
 
 [[zone]]
 box = [2092, 2087, 32105, 26827]
@@ -116,89 +126,114 @@ y = [-8400, -6000]
 # Side colonnades carrying the galleries
 [[arcade]]
 axis = "z"
-line = 3970
-columns = [6100, 10570, 15030, 19520]
-spring = -3500
-top = -5600
-ends = [2087, 14472]
+radius = 420
+line = 3820
+columns = [5900, 10370, 14830, 19320]
+spring = -3100
+top = -5200
+frieze = -6400
+ends = [2087, 13972]
 [[arcade]]
 axis = "z"
-line = 30230
-columns = [6100, 10570, 15030, 19520]
-spring = -3500
-top = -5600
-ends = [2087, 14472]
+radius = 420
+line = 30380
+columns = [5900, 10370, 14830, 19320]
+spring = -3100
+top = -5200
+frieze = -6400
+ends = [2087, 13972]
 # Front arcade under the north gallery (free-standing columns from circles 16 and 2)
 [[arcade]]
 axis = "x"
+radius = 420
 line = 16000
 columns = [9297, 24900]
-spring = -3500
-top = -5600
+spring = -3100
+top = -5200
+frieze = -6400
 bays = [[4014, 8777], [9817, 14166], [19924, 24380], [25420, 30183]]   # the stair well breaks the middle bay
 pilasters = [4014, 30183]
-# Rear arcade in the aisle behind the stair
-[[arcade]]
-axis = "x"
-line = 23800
-columns = [8193, 13598, 20484, 26100]
-spring = -3500
-top = -5600
-bays = [[4378, 7673], [8713, 13078], [21004, 25580], [26620, 30384]]   # closed behind the stair
+# Rear aisle behind the stair: a low flat ceiling on square piers
+# (cameras 3 and 4 look along it); the piers are at the end of the file.
+[[slab]]
+box = [2092, 23130, 32105, 26827]
+top = -4300
+thickness = 400
+top_material = "coffer"
+bottom_material = "coffer"
+
 
 # Galleries: west, east, north with the stair well
 [[slab]]
-box = [2092, 2087, 4014, 14472]
-top = -6000
+box = [2092, 2087, 4014, 13972]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["east"]
 edge_band = [{ side = "east", width = 450, material = "stone" }]
-rails = [{ side = "east" }]
+rails = [{ side = "east", height = 1850 }]
 [[slab]]
-box = [30183, 2087, 32105, 14472]
-top = -6000
+box = [30183, 2087, 32105, 13972]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["west"]
 edge_band = [{ side = "west", width = 450, material = "stone" }]
-rails = [{ side = "west" }]
+rails = [{ side = "west", height = 1850 }]
 [[slab]]
-box = [2092, 14472, 14166, 26827]
-top = -6000
+box = [2092, 13972, 14166, 26827]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["south", "east"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", span = [4014, 14166] }, { side = "east", span = [14472, 23130], newels = [true, false] }]
+rails = [{ side = "south", height = 1850, span = [4014, 14166] }, { side = "east", height = 1850, span = [13972, 23130], newels = [true, false] }]
 [[slab]]
-box = [19924, 14472, 32105, 26827]
-top = -6000
+box = [19924, 13972, 32105, 26827]
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 edges = ["south", "west"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", span = [19924, 30183] }, { side = "west", span = [14472, 23130], newels = [true, false] }]
+rails = [{ side = "south", height = 1850, span = [19924, 30183] }, { side = "west", height = 1850, span = [13972, 23130], newels = [true, false] }]
 [[slab]]
 box = [14166, 23130, 19924, 26827]
-top = -6000
+top = -6800
 thickness = 400
 top_material = "carpet"
 bottom_material = "plaster"
 
+# The flight between its side walls (collision blocks 9 and 18) from the
+# wide flared foot (block 10), four steps up, to the landing.
 [[stair]]
-x = [15228, 18864]
-z = [16326, 23130]
+x = [15228, 19264]
+z = [18126, 23130]
 direction = "north"
-top = -6000
-steps = 20
+base = -1360
+top = -6800
+steps = 16
 parapet = 1060
-runner = [15850, 18250]
-tread_material = "stone"
+parapet_material = "wood"
+tread_material = "runner"   # carpeted wall to wall, like the art
+under_material = "panel.under"
+
+[[stair]]
+x = [14346, 19764]
+z = [16326, 18126]
+direction = "north"
+top = -1360
+steps = 4
+tread_material = "runner"
+
+# The typewriter on its round table at the stair foot (collision circle 19).
+[[object]]
+kind = "table_round"
+at = [13986, 17100]
+with = "typewriter"
 
 [[lamp_post]]
 at = [14050, 16050]
@@ -282,3 +317,40 @@ wall = "north"
 at = [-3600, 29000]
 strength = 0.34
 reach = 5500
+
+# Rear aisle piers: the six collision blocks 17, 13, 14, 5, 6, 7 (z ~23750).
+[[column]]
+at = [2909, 23730]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [8193, 23738]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [13598, 23664]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [20484, 23868]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [26100, 23787]
+top = -4300
+radius = 600
+square = "pier"
+
+[[column]]
+at = [31842, 23850]
+top = -4300
+radius = 600
+square = "pier"

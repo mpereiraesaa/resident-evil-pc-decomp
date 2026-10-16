@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from room3d_evidence import floor_points, project  # noqa: E402
 from room3d_reading import Builder, load_reading  # noqa: E402
 from room3d_readings_batch import install  # noqa: E402
+from room3d_sync_returns import regenerate, return_copies  # noqa: E402
 
 ASSETS = next((p / 'assets' / 'USA' for p in (ROOT, *ROOT.parents) if (p / 'assets' / 'USA' / 'Stage1').is_dir()), None)
 
@@ -207,6 +208,21 @@ class TubeTests(unittest.TestCase):
         for x, y, z in verts:
             self.assertIn(round(x), (0, 1000))
             self.assertAlmostEqual((y * y + z * z) ** 0.5, 100, delta=1)
+
+
+class ReturnCopyTests(unittest.TestCase):
+    def test_regenerate_keeps_own_room_and_title(self):
+        copy = '# Return-visit copy of ROOM1000.toml: stage 6.\nroom = "ROOM6000"\ntitle = "Hall (return)"\nseed = 1\n'
+        source = '# Hall.\nroom = "ROOM1000"\ntitle = "Hall"\nseed = 1\n[shell]\nfloor = -100\n'
+        self.assertEqual(regenerate(copy, source),
+                         '# Return-visit copy of ROOM1000.toml: stage 6.\n# Hall.\nroom = "ROOM6000"\n'
+                         'title = "Hall (return)"\nseed = 1\n[shell]\nfloor = -100\n')
+
+    def test_every_return_copy_matches_its_source(self):
+        pairs = return_copies()
+        self.assertGreater(len(pairs), 40)
+        stale = [c.name for c, s in pairs if regenerate(c.read_text(), s.read_text()) != c.read_text()]
+        self.assertEqual(stale, [], 'run tools/room3d_sync_returns.py')
 
 
 if __name__ == '__main__':

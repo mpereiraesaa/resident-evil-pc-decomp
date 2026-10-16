@@ -69,6 +69,8 @@ float s_wallClip = 0.0f;
 float s_lastShoulder = 0.0f;
 float s_sideShift = 0.0f;      // sideways slide away from walls beside the camera
 float s_sideRoom[2] = { 0.0f, 0.0f }, s_sideFree[2] = { 0.0f, 0.0f };   // trace only
+bool  s_bodyFit = false;
+float s_bodyYaw = 0.0f, s_bodyDistance = kDistance;
 bool  s_snapSide = true;
 int   s_entryTick = 0;
 int   s_lastLoggedRoom = -1;
@@ -91,6 +93,43 @@ float WrapAngle(float a)
     while (a > kPi) a -= 2.0f * kPi;
     while (a < -kPi) a += 2.0f * kPi;
     return a;
+}
+
+// Port addition: a clear head-height boom can still sit above a landing
+// that hides the player's body. Test the shell from head, chest and hips;
+// props retain their existing near-plane handling below.
+bool ShellBodyVisible(const float camera[3])
+{
+    const float heights[] = { 0.0f, 0.45f, 0.75f };
+    for (int k = 0; k < 3; ++k) {
+        const float body[3] = { (float)g_playerEntity.position.x,
+            (float)g_playerEntity.position.y - kEyeHeight * (1.0f - heights[k]),
+            (float)g_playerEntity.position.z };
+        float dir[3] = { camera[0] - body[0], camera[1] - body[1], camera[2] - body[2] };
+        const float length = sqrtf(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+        if (length < 1.0f) continue;
+        for (int i = 0; i < 3; ++i) dir[i] /= length;
+        if (Room3D_Raycast(body, dir, length, 1) < length - 20.0f) return false;
+    }
+    return true;
+}
+
+// Fit a candidate shoulder view without moving through room geometry.
+bool BodyView(float yaw, float pitch, float distance, float camera[3])
+{
+    const float head[3] = { (float)g_playerEntity.position.x,
+        (float)g_playerEntity.position.y - kEyeHeight, (float)g_playerEntity.position.z };
+    const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
+    const float back[3] = { -cosf(pitch)*cosf(yaw), -sinf(pitch), cosf(pitch)*sinf(yaw) };
+    float shoulder = Room3D_Raycast(head, right, kShoulder + kWallMargin, 1) - kWallMargin;
+    const float maximum = kShoulder * (0.35f + 0.65f * distance / kDistance);
+    if (shoulder < 0.0f) shoulder = 0.0f;
+    if (shoulder > maximum) shoulder = maximum;
+    const float pivot[3] = { head[0]+right[0]*shoulder, head[1], head[2]+right[2]*shoulder };
+    if (Room3D_Raycast(pivot, back, distance + kWallMargin, 1) < distance + kWallMargin)
+        return false;
+    for (int i = 0; i < 3; ++i) camera[i] = pivot[i] + back[i]*distance;
+    return ShellBodyVisible(camera);
 }
 
 // Port addition: evaluate an entry view with the same shoulder and boom
@@ -155,7 +194,7 @@ float EntryViewClearance(float yaw, float pitch, float* ahead = NULL, float* sid
     const float down[3] = { 0.0f, 1.0f, 0.0f };
     const float floorLimit = kEyeHeight + 3500.0f;
     if (Room3D_Raycast(camera, down, floorLimit, 1) >= floorLimit) return -1.0f;
-    return clearance;
+    return ShellBodyVisible(camera) ? clearance : -1.0f;
 }
 
 // Score both camera space and space ahead, with a penalty for orbiting away
@@ -291,6 +330,7 @@ void ModernCamera_Update(void)
         s_justEntered = true;
         s_sideShift = 0.0f;
         s_snapSide = true;
+        s_bodyFit = false;
         s_entryTick = 0;
         s_lastStage = g_stageId;
         s_lastRoom = g_roomId;
@@ -339,8 +379,8 @@ void ModernCamera_Update(void)
     };
     const float pitch = s_pitch;
     const float cosP = cosf(pitch), sinP = sinf(pitch);
-    const float viewYaw = s_yaw;
-    const float fwd[3] = { cosP * cosf(viewYaw), sinP, -cosP * sinf(viewYaw) };
+    float viewYaw = s_yaw;
+    float fwd[3] = { cosP * cosf(viewYaw), sinP, -cosP * sinf(viewYaw) };
     const float h = sqrtf(fwd[0] * fwd[0] + fwd[2] * fwd[2]);
     const float right[3] = { fwd[2] / h, 0.0f, -fwd[0] / h };
     // Over-the-shoulder offset, shortened when a wall stands close to the
@@ -352,7 +392,7 @@ void ModernCamera_Update(void)
     if (shoulder > shoulderMax) shoulder = shoulderMax;
     if (shoulder < 0.0f) shoulder = 0.0f;
     s_lastShoulder = shoulder;
-    const float pivot[3] = {
+    float pivot[3] = {
         head[0] + right[0] * shoulder,
         head[1],
         head[2] + right[2] * shoulder,
@@ -455,11 +495,53 @@ void ModernCamera_Update(void)
     // actually available this tick.
     if (s_sideShift > sideFree[0] - kWallMargin) s_sideShift = sideFree[0] - kWallMargin;
     if (s_sideShift < -(sideFree[1] - kWallMargin)) s_sideShift = -(sideFree[1] - kWallMargin);
-    const float camera[3] = {
+    float camera[3] = {
         onBoom[0] + right[0] * s_sideShift,
         onBoom[1],
         onBoom[2] + right[2] * s_sideShift,
     };
+    // A ledge can pass below the head ray while covering the torso. Prefer
+    // a roomy nearby orbit over an extreme close-up. Keep a successful fit
+    // while the normal camera is obstructed, avoiding repeated searches.
+    if (!ShellBodyVisible(camera)) {
+        float candidate[3];
+        bool fitted = s_bodyFit && BodyView(s_bodyYaw, pitch, s_bodyDistance, candidate);
+        if (!fitted) {
+            float bestScore = -1e30f;
+            const float distances[] = { kDistance, 1600.0f, kMinDistance };
+            for (int step = 0; step <= 6; ++step) {
+                for (int side = 0; side < (step == 0 || step == 6 ? 1 : 2); ++side) {
+                    const float offset = step * kPi / 6.0f * (side == 0 ? 1.0f : -1.0f);
+                    const float yaw = WrapAngle(viewYaw + offset);
+                    for (int d = 0; d < 3; ++d) {
+                        float at[3];
+                        const float score = distances[d] - fabsf(offset) * 400.0f;
+                        if (score <= bestScore || !BodyView(yaw, pitch, distances[d], at)) continue;
+                        for (int i = 0; i < 3; ++i) candidate[i] = at[i];
+                        s_bodyYaw = yaw; s_bodyDistance = distances[d];
+                        bestScore = score;
+                        fitted = true;
+                    }
+                }
+            }
+            if (fitted)
+                dbg_printf("[modern-camera] body view fitted yaw=%.2f distance=%.0f player=(%d,%d,%d)\n",
+                    s_bodyYaw, s_bodyDistance, (int)g_playerEntity.position.x,
+                    (int)g_playerEntity.position.y, (int)g_playerEntity.position.z);
+        }
+        s_bodyFit = fitted;
+        if (fitted) {
+            s_yaw = viewYaw = s_bodyYaw;
+            s_distance = s_bodyDistance;
+            s_sideShift = 0.0f;
+            s_snapSide = true;
+            fwd[0] = cosP * cosf(viewYaw); fwd[1] = sinP; fwd[2] = -cosP * sinf(viewYaw);
+            for (int i = 0; i < 3; ++i) {
+                camera[i] = candidate[i];
+                pivot[i] = camera[i] + fwd[i] * s_distance;
+            }
+        }
+    } else s_bodyFit = false;
     // When even the shortest boom is outside the room (a door just walked
     // through), the wall behind faces away from the camera and the room
     // renderer culls it. Furniture and door frames between the camera and

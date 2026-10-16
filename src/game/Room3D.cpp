@@ -987,6 +987,22 @@ MarniHandle BuildPatchTexture(const MaterialPatch& patch, const std::vector<unsi
             rgba[(size_t)j * 2 * n + i] = out;
         }
     }
+    // RE1_DUMP_PATCHES=1 writes each tile as patch-<index>.ppm (to check a
+    // tile's colours against the art it was cut from).
+    static const char* dump = std::getenv("RE1_DUMP_PATCHES");
+    if (dump != NULL && dump[0] == '1') {
+        char name[64];
+        std::snprintf(name, sizeof(name), "patch-%02d.ppm", patch.index);
+        if (FILE* f = std::fopen(name, "wb")) {
+            std::fprintf(f, "P6 %d %d 255\n", 2 * n, 2 * n);
+            for (size_t k = 0; k < rgba.size(); ++k) {
+                const unsigned char px[3] = { (unsigned char)(rgba[k] & 0xFF), (unsigned char)((rgba[k] >> 8) & 0xFF),
+                                              (unsigned char)((rgba[k] >> 16) & 0xFF) };
+                std::fwrite(px, 1, 3, f);
+            }
+            std::fclose(f);
+        }
+    }
     // Texels per unit: n across the patch's side, but never more than the
     // background itself had there.
     *density = (sideA < sideB ? sideA : sideB) / patch.side;

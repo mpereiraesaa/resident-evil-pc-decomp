@@ -7,6 +7,27 @@
 room = "ROOM6010"
 title = "1F left stairs (return)"
 seed = 1010
+# Unseen walls, dado and floor showed procedural textures (beige dots far
+# brighter than the dark art): named squares of their own art instead.
+[[exemplar]]        # the marbled olive wall, cam3
+material = "wallpaper"
+camera = 3
+at = [6354, -3075, 9225]
+side = 900
+a = [6354, -3075, 10125]
+b = [6354, -3975, 9225]
+[[exemplar]]        # the panelled dado, cam1's north passage
+material = "panel"
+camera = 1
+at = [12173, -300, 17928]
+side = 900
+a = [13073, -300, 17928]
+b = [12173, -1200, 17928]
+[[exemplar]]        # floorboards, cam3
+material = "planks"
+camera = 3
+at = [3380, 0, 7768]
+side = 900
 
 [shell]
 floor = 0

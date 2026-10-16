@@ -6,6 +6,7 @@ room = "ROOM30E0"
 title = "Underground save room"
 seed = 3140
 backdrop = [3]
+projection = { tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -66,3 +67,13 @@ at = [5400, -3200, 6400]
 color = [1.0, 0.98, 0.92]
 strength = 0.45
 reach = 5000
+
+# Single grey rock face in camera 2; the automatic wall sample repeats
+# a dark seam into conspicuous mirrored diamonds on the side walls.
+[[exemplar]]
+material = "rock.grey"
+camera = 2
+at = [1962, -2200, 5600]
+a = [1962, -2200, 6200]
+b = [1962, -2800, 5600]
+side = 800

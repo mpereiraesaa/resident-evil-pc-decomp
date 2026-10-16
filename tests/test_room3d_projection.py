@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -10,8 +11,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               art_cameras, metal_shade, obj_groups, polygon_area, read_art_offsets, read_paint_rules,
-                               read_shiny,
+                               art_cameras, material_patches, metal_shade, obj_groups, polygon_area,
+                               read_art_offsets, read_paint_rules, read_shiny,
                                silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
@@ -36,6 +37,211 @@ def wall(x0, x1, y0=0.0, y1=-3000.0, z=0.0):
 
 def covered_area(pieces, camera_index):
     return sum(polygon_area(p[:, :3]) for p, c in pieces if c == camera_index)
+
+
+class PatchFadeTests(unittest.TestCase):
+    def test_material_fade_can_preserve_art_while_tiling_unseen_slivers(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            sidecar = obj.with_suffix('.cameras')
+            donor = 'exemplar rock 0 1000 0 0 0 1000 0 0 0 -1000 0\n'
+            sidecar.write_text(donor)
+            Image.new('RGB', (320, 240), (100, 100, 100)).save(root / 'camera0-original.png')
+            pieces = [wall(0, 1000), wall(1000, 1010)]
+            split = dict(obj=obj, pieces=pieces, materials=['rock', 'rock'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(camera())}, vertex_records=[[1, 2, 3, 4], [5, 6, 7, 8]])
+            choices = np.array([0, -1])
+            default = material_patches(split, choices, root)[3]
+            sidecar.write_text(donor + '# tilefade rock 0\n')
+            _, tiles, _, fades = material_patches(split, choices, root)
+        self.assertIn(0, default)
+        self.assertNotIn(0, fades)
+        self.assertGreaterEqual(tiles[1], 0)
+
+    def test_backdrop_camera_can_supply_named_art_without_projecting_mesh(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'backdrop 1\nexemplar sign 1 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (130, 65, 30)).save(root / 'camera1-original.png')
+            piece = wall(0, 1000)
+            split = dict(obj=obj, pieces=[piece], materials=['sign'],
+                         areas=np.array([polygon_area(piece[:, :3])]),
+                         cameras={1: camera(index=1)}, views={}, vertex_records=[[1, 2, 3, 4]])
+            patches, tiles, colours, _ = material_patches(split, np.array([-1]), root)
+        self.assertEqual(len(patches), 1)
+        self.assertEqual(patches[0]['camera'], 1)
+        self.assertEqual(tiles.tolist(), [0])
+        self.assertEqual(len(colours), 4)
+
+
+    def test_named_crop_blends_even_when_only_a_small_surface_sliver_is_unseen(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'exemplar rock 0 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (100, 100, 100)).save(root / 'camera0-original.png')
+            pieces = [wall(0, 1000), wall(1000, 1010)]
+            split = dict(obj=obj, pieces=pieces, materials=['rock', 'rock'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(camera())}, vertex_records=[[1, 2, 3, 4], [5, 6, 7, 8]])
+            _, tiles, _, fades = material_patches(split, np.array([0, -1]), root)
+        self.assertEqual(tiles[0], tiles[1])
+        self.assertGreaterEqual(tiles[0], 0)
+        self.assertIn(0, fades)
+        np.testing.assert_allclose(fades[0][1:3], [0, 0])
+
+
+    def test_wider_fade_blends_art_before_the_tile_boundary(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'exemplar rock 0 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (100, 100, 100)).save(root / 'camera0-original.png')
+            pieces = [wall(0, 1000), wall(1000, 2000)]
+            split = dict(obj=obj, pieces=pieces, materials=['rock', 'rock'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(camera())}, vertex_records=[[1, 2, 3, 4], [5, 6, 7, 8]])
+            assignment = np.array([0, -1])
+            narrow = material_patches(split, assignment, root, fade=450)[3][0]
+            wide = material_patches(split, assignment, root, fade=1600)[3][0]
+        np.testing.assert_allclose(narrow, [1, 0, 0, 1])
+        np.testing.assert_allclose(wide, [0.625, 0, 0, 0.625])
+
+
+class MaterialCameraTests(unittest.TestCase):
+    def test_edge_exemption_keeps_depth_occlusion_gate(self):
+        from room3d_projection import read_material_edge_exemptions
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.with_suffix('.cameras').write_text('# noedge door\n')
+            self.assertEqual(read_material_edge_exemptions(obj), {'door'})
+        surface = wall(-500, 500)[:, :3]
+        v = view(camera())
+        v.edges = np.ones((240, 320), dtype=bool)
+        self.assertFalse(v.visible(surface, .03))
+        self.assertTrue(v.visible(surface, .03, edge_guard=False))
+        v.depth[:] = 1000
+        self.assertFalse(v.visible(surface, .03, edge_guard=False))
+    def test_material_facing_override_preserves_other_material_gate(self):
+        from room3d_projection import assign
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl door\nf 1 2 3 4\nusemtl stone\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('# minface door 0.1\n')
+            with patch('room3d_projection.survey', return_value={'cameras': [camera(origin=(6000, -1500, -1000), target=(0, -1500, 0))]}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'), min_facing=0.3)
+        self.assertEqual(choices.tolist(), [0, -1])
+
+    def test_plane_coherence_uses_material_facing_override(self):
+        from room3d_projection import coherent_cameras
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            pieces = [wall(-2000, -1600), wall(1500, 2800)]
+            near = camera(0, origin=(-1800, -1500, -3000), target=(-1800, -1500, 0))
+            split = dict(obj=obj, pieces=pieces, materials=['door', 'stone'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(near), 1: view(camera(1))},
+                         groups=[frozenset(), frozenset()], settings=dict(SETTINGS, min_facing=1.0))
+            default = np.array([0, 1])
+            coherent_cameras(split, default)
+            obj.with_suffix('.cameras').write_text('# minface door 0.1\n# minface stone 0.1\n')
+            overridden = np.array([0, 1])
+            coherent_cameras(split, overridden)
+        self.assertEqual(default.tolist(), [0, 1])
+        self.assertEqual(overridden.tolist(), [1, 1])
+
+    def test_material_sharpness_override_preserves_other_material_gate(self):
+        from room3d_projection import assign
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl door\nf 1 2 3 4\nusemtl stone\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('# minsharp door 0\n')
+            with patch('room3d_projection.survey', return_value={'cameras': [camera()]}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'), min_sharpness=1.0)
+        self.assertEqual(choices.tolist(), [0, -1])
+
+    def test_plane_coherence_uses_material_sharpness_override(self):
+        from room3d_projection import coherent_cameras
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            pieces = [wall(-2000, -1600), wall(1500, 2800)]
+            near = camera(0, origin=(-1800, -1500, -3000), target=(-1800, -1500, 0))
+            split = dict(obj=obj, pieces=pieces, materials=['door', 'stone'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(near), 1: view(camera(1))},
+                         groups=[frozenset(), frozenset()], settings=dict(SETTINGS, min_sharpness=1.0))
+            default = np.array([0, 1])
+            coherent_cameras(split, default)
+            obj.with_suffix('.cameras').write_text('# minsharp door 0\n# minsharp stone 0\n')
+            overridden = np.array([0, 1])
+            coherent_cameras(split, overridden)
+        self.assertEqual(default.tolist(), [0, 1])
+        self.assertEqual(overridden.tolist(), [1, 1])
+
+    def test_plane_coherence_cannot_restore_a_disallowed_camera(self):
+        from room3d_projection import coherent_cameras
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.with_suffix('.cameras').write_text('# paintfrom door 0\n')
+            pieces = [wall(-2000, -1600), wall(1500, 2800)]
+            near = camera(0, origin=(-1800, -1500, -3000), target=(-1800, -1500, 0))
+            split = dict(obj=obj, pieces=pieces, materials=['door', 'stone'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(near), 1: view(camera(1))},
+                         groups=[frozenset(), frozenset()], settings=SETTINGS)
+            choices = np.array([0, 1])
+            coherent_cameras(split, choices)
+            obj.with_suffix('.cameras').unlink()
+            unrestricted = np.array([0, 1])
+            coherent_cameras(split, unrestricted)
+        self.assertEqual(choices.tolist(), [0, 1])
+        self.assertEqual(unrestricted.tolist(), [1, 1])
+
+    def test_bare_group_reset_does_not_hide_later_furniture_from_a_camera(self):
+        from room3d_projection import assign
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl metal\ng door_0\nf 1 2 3 4\ng\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('hide 0 door_0\n')
+            with patch('room3d_projection.survey', return_value={'cameras': [camera()]}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'))
+        self.assertEqual(choices.tolist(), [-1, 0])
+        self.assertEqual(split['groups'], [frozenset({'door_0'}), frozenset()])
+
+    def test_restricts_only_the_named_material_and_respects_backdrops(self):
+        from room3d_projection import assign
+        cams = [camera(), camera(1, origin=(0, -1500, -3000)),
+                camera(2, origin=(0, -1500, -2000))]
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl door\nf 1 2 3 4\nusemtl other\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('# paintfrom door 0 2\nbackdrop 2\n')
+            with patch('room3d_projection.survey', return_value={'cameras': cams}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'))
+        self.assertEqual([int(c) for m, c in zip(split['materials'], choices) if m == 'door'], [0])
+        self.assertEqual([int(c) for m, c in zip(split['materials'], choices) if m == 'other'], [1])
 
 
 class ClipPolygonTests(unittest.TestCase):

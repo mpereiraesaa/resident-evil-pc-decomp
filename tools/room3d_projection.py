@@ -144,6 +144,79 @@ def read_camera_rules(obj_path):
     return excluded, hidden
 
 
+def read_material_cameras(obj_path):
+    """Optional camera allowlists for surfaces whose artwork disagrees between views.
+
+    These restrict painting only; the fixed view and its visibility are unchanged.
+    """
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            # Build-only metadata stays a comment for older game runtimes.
+            line = line.strip().removeprefix("# ")
+            words = line.split("#", 1)[0].split()
+            if len(words) >= 2 and words[0] == "paintfrom":
+                rules[words[1]] = {int(value) for value in words[2:]}
+    return rules
+
+
+def read_material_sharpness(obj_path):
+    """Explicit sharpness gates for materials such as distant flat doors."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "minsharp":
+                value = float(words[2])
+                if not np.isfinite(value) or value < 0:
+                    raise ValueError("material minsharp must be finite and nonnegative")
+                rules[words[1]] = value
+    return rules
+
+
+def read_material_edge_exemptions(obj_path):
+    """Explicit surfaces allowed to carry art up to their measured outline."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    if not sidecar.exists():
+        return set()
+    exempt = set()
+    for line in sidecar.read_text().splitlines():
+        words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+        if len(words) == 2 and words[0] == "noedge":
+            exempt.add(words[1])
+    return exempt
+def read_material_facing(obj_path):
+    """Optional angular gates for readable but oblique door or sign art."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "minface":
+                value = float(words[2])
+                if not np.isfinite(value) or not 0 <= value <= 1:
+                    raise ValueError("material minface must be finite and in 0..1")
+                rules[words[1]] = value
+    return rules
+
+
+def read_material_fades(obj_path):
+    """Optional tile fade distances; zero preserves all assigned artwork."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "tilefade":
+                value = float(words[2])
+                if not np.isfinite(value) or value < 0:
+                    raise ValueError("material tilefade must be finite and nonnegative")
+                rules[words[1]] = value
+    return rules
+
+
 def project(vertices, camera):
     """Camera-space xyz and screen xy (320x240 game space) of every vertex."""
     view = (vertices - np.array(camera["origin"], dtype=float)) @ camera_basis(camera).T
@@ -233,7 +306,7 @@ class View:
             poly = clip_polygon(poly, n, d)
         return poly
 
-    def visible(self, xyz, slack):
+    def visible(self, xyz, slack, edge_guard=True):
         """Centroid, corners and edge midpoints (pulled 10% inward) all lie
         on the surface this camera's depth map recorded."""
         centre = xyz.mean(axis=0)
@@ -250,7 +323,7 @@ class View:
         d = self.depth[sy, sx]
         if (np.isfinite(d) & (v[:, 2] > d * (1.0 + slack) + 20.0)).any():
             return False
-        return not self.near_silhouette(xyz)
+        return not edge_guard or not self.near_silhouette(xyz)
 
     def near_silhouette(self, xyz):
         """The piece's screen footprint touches a silhouette band: where the
@@ -385,7 +458,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
             density = view.density(xyz, area)
             if density < settings["min_density"] or view.sharpness(xyz) < settings["min_sharpness"]:
                 continue
-            if view.visible(xyz, settings["depth_slack"]):
+            if view.visible(xyz, settings["depth_slack"], settings.get("edge_guard", True)):
                 candidates.append((view, density))
                 if density > best_density:
                     best, best_density = view.index, density
@@ -443,8 +516,13 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     excluded, hidden = read_camera_rules(obj_path)
     excluded |= set(skip)
     unpainted = read_paint_rules(obj_path)[0]
+    cameras = art_cameras(rdt_path, obj_path)
+    material_cameras = read_material_cameras(obj_path)
+    material_sharpness = read_material_sharpness(obj_path)
+    edge_exemptions = read_material_edge_exemptions(obj_path)
+    material_facing = read_material_facing(obj_path)
     views = []
-    for camera in art_cameras(rdt_path, obj_path):
+    for camera in cameras:
         if camera["index"] in excluded or camera["roll"] != 0:
             continue
         try:
@@ -489,8 +567,15 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             vi = int(fields[0]) - 1
             ti = int(fields[1]) - 1 if len(fields) > 1 and fields[1] else None
             poly.append(positions[vi] + (texcoords[ti] if ti is not None else [0.0, 0.0]))
-        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups,
-                                            [] if material in unpainted else views, settings):
+        allowed = material_cameras.get(material)
+        paint_views = ([] if material in unpainted else
+                       [v for v in views if allowed is None or v.index in allowed])
+        local_settings = dict(settings,
+                              min_sharpness=material_sharpness.get(material, settings["min_sharpness"]),
+                              min_facing=material_facing.get(material, settings["min_facing"]))
+        if material in edge_exemptions:
+            local_settings["edge_guard"] = False
+        for piece, camera in assign_polygon(np.array(poly, dtype=float), groups, paint_views, local_settings):
             refs = []
             vertex_records.append([])
             for row in piece:
@@ -511,6 +596,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     coverage = areas[assignment >= 0].sum() / max(areas.sum(), 1.0)
     split = dict(pieces=pieces, materials=piece_materials, areas=areas, groups=piece_groups,
                  settings=settings,
+                 cameras={camera["index"]: camera for camera in cameras},
                  views={view.index: view for view in views}, vertex_records=vertex_records,
                  obj=obj_path)
     return records, assignment, coverage, split
@@ -828,6 +914,14 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             likes[name] = spec["like"]
             continue
         view, image = split["views"].get(spec["camera"]), images.get(spec["camera"])
+        if view is None and spec["camera"] in split.get("cameras", {}):
+            # A backdrop close-up is excluded from mesh projection but can
+            # still provide original art for a named surface, such as a sign.
+            view = View(split["cameras"][spec["camera"]],
+                        np.full((240, 320), np.inf), set(), 1.0)
+            path = Path(originals) / f"camera{spec['camera']}-original.png"
+            if path.exists():
+                image = np.asarray(Image.open(path).convert("RGB"), dtype=float) / 255.0
         if view is None or image is None:
             continue
         uu, vv = np.meshgrid(grid, grid)
@@ -842,8 +936,9 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         if other in named:
             named[name] = named[other]
             del likes[name]
+    material_fades = read_material_fades(split["obj"])
     for name, indices in by_material.items():
-        if (name in untiled and name not in named) or unseen.get(name, 0.0) < min_unseen * total[name]:
+        if name not in named and (name in untiled or unseen.get(name, 0.0) < min_unseen * total[name]):
             continue
         piece_colours = np.array([_mean_colour(pieces[i], split["views"][assignment[i]],
                                                images[assignment[i]]) for i in indices])
@@ -903,7 +998,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             for i in same:
                 corners = pieces[i][:, :3]
                 d2 = ((corners[:, None, :] - tiled_points[None, :, :]) ** 2).sum(axis=2).min(axis=1)
-                alpha = np.clip(np.sqrt(d2) / fade, 0.0, 1.0)
+                distance = material_fades.get(name, fade)
+                alpha = np.clip(np.sqrt(d2) / distance, 0.0, 1.0) if distance > 0 else np.ones(len(corners))
                 if alpha.min() < 0.999:
                     blend.append(i)
                     fades[i] = alpha
@@ -1251,25 +1347,35 @@ def coherent_cameras(split, assignment, agree=0.45):
     pieces changed camera."""
     settings = split["settings"]
     views = list(split["views"].values())
+    material_cameras = read_material_cameras(split["obj"])
+    material_sharpness = read_material_sharpness(split["obj"])
+    edge_exemptions = read_material_edge_exemptions(split["obj"])
+    material_facing = read_material_facing(split["obj"])
     pieces, areas = split["pieces"], split["areas"]
     able = {}
     for i, camera in enumerate(assignment):
         if camera < 0:
             continue
         xyz = pieces[i][:, :3]
+        sharpness = material_sharpness.get(split["materials"][i], settings["min_sharpness"])
+        facing = material_facing.get(split["materials"][i], settings["min_facing"])
         normal, centre = face_normal(xyz), xyz.mean(axis=0)
         options = []
         for view in views:
+            allowed = material_cameras.get(split["materials"][i])
+            if allowed is not None and view.index not in allowed:
+                continue
             if split["groups"][i] & view.hides:
                 continue
             ray = centre - view.origin
             ray /= max(np.linalg.norm(ray), 1e-9)
-            if abs(ray @ normal) < settings["min_facing"] or not view.inside(xyz):
+            if abs(ray @ normal) < facing or not view.inside(xyz):
                 continue
             if view.density(xyz, areas[i]) < settings["min_density"] or \
-                    view.sharpness(xyz) < settings["min_sharpness"]:
+                    view.sharpness(xyz) < sharpness:
                 continue
-            if view.index == camera or view.visible(xyz, settings["depth_slack"]):
+            if view.index == camera or view.visible(xyz, settings["depth_slack"],
+                                                    split["materials"][i] not in edge_exemptions):
                 options.append(view.index)
         able[i] = options
     by_plane = {}
@@ -1385,7 +1491,7 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
         tints = material_tints(work, split, assignment, originals) if originals else {}
         tile_settings = {k[5:]: v for k, v in read_projection_settings(work).items()
                          if k in ("tile_max_variation", "tile_shape_variation", "tile_max_slope",
-                                  "tile_max_edges")}
+                                  "tile_max_edges", "tile_fade")}
         patches, tiles, colours, fades = (material_patches(split, assignment, originals, **tile_settings)
                                           if originals else ([], None, {}, {}))
         if originals:

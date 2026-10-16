@@ -37,8 +37,9 @@ class LoadReadingTests(unittest.TestCase):
             '[[sconce]]\nwall = "north"\nat = [-3000, 500]\n'
             '[[light]]\nat = [500, -4000, 500]\n'
             '[[painting]]\nwall = "east"\nspan = [100, 400]\ny = [-3000, -2000]\n'
-            '[[object]]\nkind = "rail"\nfrom = [0, 0]\nto = [100, 0]\ny = -6000\n'
+            '[[object]]\nkind = "rail"\nfrom = [0, 0]\nto = [100, 0]\ny = -6000\nto_y = -5000\n'
             '[[object]]\nkind = "sofa"\nbox = [0, 0, 10, 10]\nback = "west"\n'
+            '[[object]]\nkind = "panel"\ncorners = [[1,-20,3],[1,-10,3],[1,-10,5],[1,-20,5]]\n'
             '[[hide]]\ncamera = 0\ngroups = ["walls"]\n'
             '[[arcade]]\naxis = "x"\nline = 0\ncolumns = [500]\nspring = -3000\ntop = -5000\nfrieze = -6000\n'
         )
@@ -64,6 +65,8 @@ class LoadReadingTests(unittest.TestCase):
         self.assertEqual((r['arcade'][0]['spring'], r['arcade'][0]['top'], r['arcade'][0]['frieze']),
                          (3000, 1000, 0))
         self.assertEqual(r['object'][0]['y'], 0)
+        self.assertEqual(r['object'][0]['to_y'], 1000)
+        self.assertEqual(r['object'][2]['corners'], [[1,5980,3],[1,5990,3],[1,5990,5],[1,5980,5]])
         self.assertEqual(r['object'][1]['back'], 'west')     # a side name stays
         self.assertEqual(r['materials']['plaster'], [0.9, 0.9, 0.8])
         self.assertEqual(r['materials']['wood'], [0.2, 0.1, 0.1])
@@ -78,6 +81,35 @@ class LoadReadingTests(unittest.TestCase):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_edge_exemption_is_build_metadata(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_edge_exempt': ['door']}
+        self.assertEqual(builder.hides_text(), '# noedge door\n')
+    def test_material_facing_override_is_written_as_metadata(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_facing': {'door': 0.1}}
+        self.assertEqual(builder.hides_text(), '# minface door 0.1\n')
+
+    def test_material_fade_override_is_written_as_metadata(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_fade': {'chest': 0.0}}
+        self.assertEqual(builder.hides_text(), '# tilefade chest 0\n')
+
+    def test_material_sharpness_override_is_written_as_metadata(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_sharpness': {'door': 0.0}}
+        self.assertEqual(builder.hides_text(), '# minsharp door 0\n')
+
+    def test_material_camera_allowlist_is_written_without_hiding_geometry(self):
+        builder = Builder.__new__(Builder)
+        builder.auto_hides = []
+        builder.reading = {'projection_cameras': {'door': [2], 'grating': [1, 3]}}
+        self.assertEqual(builder.hides_text(), '# paintfrom door 2\n# paintfrom grating 1 3\n')
+
     def test_floor_point_projects_back_to_its_pixel(self):
         for point in ((5000, 0, 6000), (7000, 0, 8000), (4500, 0, 4000)):
             pixel = project(CAMERA, point)
@@ -124,6 +156,76 @@ class BuilderKindTests(unittest.TestCase):
         builder = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT')
         mesh = builder.build()
         return builder, mesh
+
+    def test_tilted_panel_has_front_back_and_closed_edges(self):
+        _, mesh = self.build('[[object]]\nkind = "panel"\ngroup = "test_panel"\n'
+                            'corners = [[4100,-200,3000],[4080,0,3000],[4080,0,3300],[4100,-200,3300]]\n'
+                            'thickness = 80\nmaterial = "paper"\nback_material = "wood"\nedge_material = "iron"\n')
+        active, material, vertices, faces = False, None, [], {}
+        for line in mesh.lines:
+            if line.startswith('g '):
+                active = line == 'g test_panel'
+            elif line.startswith('v '):
+                vertices.append(tuple(map(float, line.split()[1:4])))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif active and line.startswith('f '):
+                faces.setdefault(material, []).extend(vertices[int(ref.split('/')[0]) - 1] for ref in line.split()[1:])
+        self.assertEqual(set(faces), {'paper', 'wood', 'iron'})
+        for material, offset in [('paper', 4080), ('wood', 4080 - 80 * (1.01 ** 0.5))]:
+            for x, y, z in faces[material]:
+                self.assertAlmostEqual(x + 0.1 * y, offset, delta=0.6)
+                self.assertGreaterEqual(z, 3000)
+                self.assertLessEqual(z, 3300)
+        self.assertEqual(set(round(p[2]) for p in faces['iron']), {3000, 3300})
+
+    def test_panel_rejects_invalid_geometry(self):
+        for corners, thickness in [
+            ('[[0,0,0],[0,0,0],[0,0,0],[0,0,0]]', 80),
+            ('[[0,0,0],[0,1,0],[0,1,1],[1,0,1]]', 80),
+            ('[[0,0,0],[0,1,0],[0,1,1],[0,0,1]]', -1),
+        ]:
+            with self.assertRaises(ValueError):
+                self.build(f'[[object]]\nkind = "panel"\ncorners = {corners}\nthickness = {thickness}\n')
+
+    def test_rail_end_height_slopes_and_omitting_it_preserves_flat_default(self):
+        for end_y in (None, 0):
+            extra = ('[[object]]\nkind = "rail"\nfrom = [4000, 3000]\nto = [4000, 7000]\n'
+                     'y = 3000\nheight = 1000\nmaterial = "steel"\nnewels = [false, false]\ngroup = "test_rail"\n')
+            if end_y is not None:
+                extra += f'to_y = {end_y}\n'
+            _, mesh = self.build(extra)
+            active, vertices = False, []
+            for line in mesh.lines:
+                if line.startswith('g'):
+                    active = line == 'g test_rail'
+                if active and line.startswith('v '):
+                    vertices.append([float(v) for v in line.split()[1:4]])
+            start = [v[1] for v in vertices if v[2] < 3100]
+            end = [v[1] for v in vertices if v[2] > 6900]
+            self.assertAlmostEqual(min(start), 2000)
+            self.assertAlmostEqual(min(end), 2000 if end_y is None else -1000)
+
+    def test_cylinder_front_art_arc_keeps_side_facets_and_caps_separate(self):
+        import math
+        _, mesh = self.build('[[object]]\nkind = "cylinder"\nat = [5000, 5000]\n'
+                             'radius = 500\ntop = -2000\nsegments = 8\n'
+                             'material = "rust.art"\nside_material = "rust.side"\nart_arc = [45, 135]\n')
+        vertices, material, front = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                vertices.append(tuple(map(float, line.split()[1:4])))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'rust.art':
+                points = [vertices[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
+                self.assertGreater(max(p[1] for p in points), min(p[1] for p in points))
+                x = sum(p[0] for p in points) / len(points) - 5000
+                z = sum(p[2] for p in points) / len(points) - 5000
+                angle = math.degrees(math.atan2(z, x)) % 360
+                self.assertTrue(45 <= angle <= 135)
+                front.append(angle)
+        self.assertTrue(front)
 
     def test_backdrop_cameras_are_listed(self):
         builder, _ = self.build('')
@@ -187,6 +289,26 @@ class BuilderKindTests(unittest.TestCase):
         self.assertTrue(ys)
         self.assertEqual(max(ys), -3700)   # nothing reaches down to the floor
         self.assertEqual(min(ys), -5500)
+
+    def test_vertical_exemplar_preserves_camera_plane(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "rock"\ncamera = 2\n'
+                                'at = [24000, -3000, 17500]\nside = 900\n'
+                                'a = [24900, -3000, 17500]\nb = [24000, -3900, 17500]\n')
+        from room3d_projection import read_paint_rules
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'wall.obj'
+            obj.with_suffix('.cameras').write_text(builder.hides_text())
+            _, rules = read_paint_rules(obj)
+        self.assertEqual(rules['rock']['camera'], 2)
+        self.assertEqual(list(rules['rock']['origin']), [24000, -3000, 17500])
+        self.assertEqual(list(rules['rock']['a']), [24900, -3000, 17500])
+        self.assertEqual(list(rules['rock']['b']), [24000, -3900, 17500])
+
+    def test_exemplar_rejects_incomplete_plane(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "rock"\ncamera = 2\n'
+                                'at = [0, 0, 0]\nside = 900\na = [900, 0, 0]\n')
+        with self.assertRaisesRegex(ValueError, 'both adjacent corners'):
+            builder.hides_text()
 
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')

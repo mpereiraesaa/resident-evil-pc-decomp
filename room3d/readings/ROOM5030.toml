@@ -1,19 +1,95 @@
 # Lab B2 stairway: dark stained concrete. A landing runs east-west along
 # the south wall with three grating panels let into its floor and a metal
 # door at its east end (north wall). North of the landing a railed steel
-# stair drops north into the well; west of the rail a walkway leads north
+# stair drops south below the landing; west of the rail a walkway leads north
 # past the XD-R B.2 stencil to a corridor running west, with the double door
 # to the visual data room in its south wall and a desk with a phone closing
-# its west end. Pipes along the south wall under the ceiling. Door spans and
-# grating panels are cast from the views and approximate.
+# its west end. Pipes along the south wall under the ceiling. Door spans,
+# floor panels and desk bounds are measured by camera ray/plane intersections.
 room = "ROOM5030"
 title = "Lab B2 stairway"
 seed = 5030
 backdrop = [4]  # camera 4 is a close-up of the VISUAL DATA ROOM plate
 
+unpainted = ["concrete.floor", "concrete.ceiling", "concrete.trim", "concrete.shaft", "steel", "iron", "iron.stair", "wood", "plastic", "plastic.keys", "concrete.joint"]
+untiled = ["plastic", "concrete.joint"]
+projection = { min_sharpness = 0.012, tile_fade = 1200 }
+projection_cameras = { "concrete" = [2, 3], "door.lab" = [0], "double_door.lab" = [3], "concrete.stencil" = [2], "concrete.plaque" = [3], "velvet" = [3], "grating" = [1] }
+projection_sharpness = { "door.lab" = 0.0, "double_door.lab" = 0.0, "concrete.stencil" = 0.0, "concrete.plaque" = 0.0, "velvet" = 0.0, "grating" = 0.0 }
+projection_facing = { "door.lab" = 0.1, "double_door.lab" = 0.1, "concrete.plaque" = 0.1, "velvet" = 0.1 }
+projection_fade = { "door.lab" = 150.0, "double_door.lab" = 150.0, "concrete.stencil" = 150.0, "concrete.plaque" = 0.0, "velvet" = 0.0, "grating" = 0.0 }
+[[exemplar]]
+material = "door.lab"
+camera = 0
+at = [26659, -3571, 6680]
+a = [27046, -3575, 6680]
+b = [26656, -3321, 6680]
+side = 600
+[[exemplar]]
+material = "double_door.lab"
+camera = 3
+at = [9774, -2728, 15928]
+a = [9429, -2742, 15928]
+b = [9770, -2549, 15928]
+side = 600
+[[exemplar]]
+material = "concrete"
+camera = 0
+at = [15236, -3173, 2070]
+a = [15110, -3213, 2070]
+b = [15228, -3127, 2070]
+side = 600
+[[exemplar]]
+material = "concrete.ceiling"
+camera = 0
+at = [20220, -6000, 4771]
+a = [20307, -6000, 4489]
+b = [20956, -6000, 5080]
+side = 800
+[[exemplar]]
+material = "concrete.trim"
+like = "concrete.floor"
+[[exemplar]]
+material = "concrete.shaft"
+like = "concrete"
+[[exemplar]]
+material = "concrete.stencil"
+camera = 2
+at = [14778, -2468, 8880]
+a = [14778, -2435, 9088]
+b = [14778, -2311, 8857]
+side = 600
+[[exemplar]]
+material = "concrete.floor"
+camera = 1
+at = [22222, 0, 4744]
+a = [22331, 0, 5080]
+b = [22746, 0, 4517]
+side = 1000
+[[exemplar]]
+material = "grating.stair"
+camera = 1
+at = [18500, -12, 5400]
+side = 800
+[[exemplar]]
+material = "iron.stair"
+like = "grating.stair"
+[[exemplar]]
+material = "wood"
+camera = 5
+at = [2300, -900, 16500]
+side = 250
+[[exemplar]]
+material = "plastic.keys"
+camera = 5
+at = [1800, -1120, 17100]
+a = [2250, -1120, 17100]
+b = [1800, -1120, 17550]
+side = 450
+
 [shell]
 floor = 0
-ceiling = -4800
+ceiling = -6000
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
@@ -26,13 +102,21 @@ concrete = { color = [0.40, 0.39, 0.36], stains = 0.7, panels = 1, tile = [3200,
 "concrete.trim" = { color = [0.26, 0.26, 0.25], stains = 0.2 }
 "concrete.floor" = { color = [0.34, 0.33, 0.30], stains = 0.6 }
 "concrete.ceiling" = { color = [0.34, 0.33, 0.31], stains = 0.3 }
+"concrete.shaft" = { color = [0.30, 0.29, 0.27], stains = 0.7 }
+"concrete.stencil" = { color = [0.40, 0.39, 0.36], stains = 0.7 }
 "door.lab" = [0.46, 0.45, 0.42]
 "double_door.lab" = [0.44, 0.44, 0.42]
 steel = [0.70, 0.72, 0.74]
 iron = [0.27, 0.28, 0.29]
+"iron.stair" = [0.20, 0.21, 0.21]
 wood = [0.52, 0.52, 0.48]
 grating = { color = [0.34, 0.35, 0.36], tile = [1400, 1400] }
 "grating.stair" = { color = [0.44, 0.45, 0.46], tile = [1000, 1000] }
+"concrete.plaque" = [0.6, 0.6, 0.55]
+velvet = [0.25, 0.32, 0.7]
+plastic = [0.07, 0.07, 0.065]
+"plastic.keys" = [0.12, 0.12, 0.11]
+"concrete.joint" = [0.045, 0.045, 0.04]
 
 [lighting]
 ambient = [0.13, 0.13, 0.12]
@@ -42,6 +126,7 @@ box = [14778, 2070, 30834, 6750]
 floor_along = "x"
 [[zone]]            # walkway west of the stair rail
 box = [14778, 6750, 18198, 15858]
+wall_materials = { west = "concrete.stencil" }
 [[zone]]            # corridor west (desk at its west end)
 box = [1400, 15858, 18198, 18400]  # north edge pushed out past camera 3 (collision 17964)
 floor_along = "x"
@@ -49,66 +134,69 @@ floor_along = "x"
 box = [18198, 6750, 20304, 17964]
 open_floor = true
 depth = 3000
-shaft_material = "concrete"
+shaft_material = "concrete.shaft"
+wall_material = "concrete.shaft"
 
-[[stair]]           # steel stair dropping north into the well
+[[stair]]           # the flight rises north from below the south landing
 x = [18198, 20304]
 z = [6800, 15900]
-direction = "south"
+direction = "north"
 base = 3000
 top = 0
 steps = 16
-tread_material = "iron"
+tread_material = "iron.stair"
 under = false
 rails = []
-[[slab]]            # landing at the foot of the stair
+[[slab]]            # main-floor platform at the north head of the flight
 box = [18198, 15900, 20304, 17964]
-top = 3000
+top = 0
 thickness = 200
-top_material = "grating.stair"
+top_material = "concrete.floor"
 bottom_material = "concrete.ceiling"
 
 [[object]]          # rail along the head of the stair (south edge)
 kind = "rail"
-from = [18198, 6800]
-to = [20304, 6800]
-height = 1000
+from = [17316, 7400]
+to = [21060, 7400]
+height = 1600
 spacing = 2100
 material = "steel"
 newels = [false, false]
 [[object]]          # rail between the walkway and the stair (collision block 1)
 kind = "rail"
-from = [18150, 6800]
-to = [18150, 15800]
-height = 1000
+from = [17316, 7400]
+to = [17316, 16560]
+height = 1600
 spacing = 1500
 material = "steel"
 newels = [false, false]
-[[object]]          # rail on the east side of the stair head
+[[object]]          # guardrail along the east side of the full stair opening
 kind = "rail"
-from = [20250, 6800]
-to = [20250, 9500]
-height = 1000
-spacing = 1350
+from = [20304, 6800]
+to = [20304, 15900]
+y = 3000
+to_y = 0
+height = 1800
+spacing = 1500
 material = "steel"
 newels = [false, false]
 [[object]]          # low curb under the walkway rail
 kind = "box"
-box = [17900, 6750, 18198, 16560]
+box = [17316, 6912, 18198, 16560]
 top = -150
 material = "concrete.trim"
 
 [[object]]          # grating panels let into the landing floor
 kind = "rug"
-box = [18400, 2400, 21800, 3700]
+box = [17430, 2070, 21354, 3300]
 material = "grating"
 [[object]]
 kind = "rug"
-box = [18400, 3900, 21800, 5150]
+box = [17529, 3400, 21402, 5000]
 material = "grating"
 [[object]]
 kind = "rug"
-box = [18400, 5350, 21800, 6550]
+box = [17652, 5200, 21059, 6750]
 material = "grating"
 
 [[object]]          # pipes along the south wall under the ceiling
@@ -120,33 +208,45 @@ material = "iron"
 
 [[door]]            # metal door at the east end of the landing
 wall = "north"
-span = [28800, 30300]
+span = [25800, 28340]
 line = 6750
-top = -3300
+top = -4300
 material = "door.lab"
 frame = "iron"
+frame_depth = 70
 [[door]]            # double door to the visual data room
 wall = "south"
-span = [7600, 9800]
-top = -3500
+span = [8234, 10997]
+line = 15858
+top = -3450
 material = "double_door.lab"
 frame = "iron"
+frame_depth = 70
 
 [[object]]          # desk with the phone at the corridor's west end (collision block 5)
 kind = "table"
-box = [1500, 16000, 2900, 17800]
+box = [1800, 15400, 2750, 17800]
 top = -900
 material = "wood"
 [[object]]          # drawer pedestal under the desk
 kind = "box"
-box = [1600, 16000, 2800, 16700]
+box = [2000, 16900, 2750, 17700]
 top = -780
 material = "wood"
-[[object]]          # phone
+[[slab]]            # dark desk phone with the original keypad artwork on top only
+box = [1800, 17100, 2250, 17550]
+top = -1120
+thickness = 220
+top_material = "plastic.keys"
+bottom_material = "plastic"
+edge_material = "plastic"
+edges = ["north", "south", "east", "west"]
+group = "phone"
+[[object]]          # the drawer's short dark pull under the desktop
 kind = "box"
-box = [1900, 16200, 2300, 16600]
-top = -1050
-bottom = -900
+box = [2750, 17000, 2770, 17500]
+top = -650
+bottom = -610
 material = "plastic"
 
 [[object]]
@@ -182,3 +282,92 @@ at = [8000, -4200, 16800]
 color = [0.95, 0.98, 1.0]
 strength = 0.45
 reach = 7000
+
+
+[[object]]          # Visual Data Room plate, measured in camera 3
+kind = "wall_band"
+wall = "south"
+line = 15858
+span = [11490, 12221]
+y = [-2632, -2429]
+material = "concrete.plaque"
+rail = false
+[[object]]          # lit blue room sign over the double door
+kind = "box"
+box = [8964, 15858, 9979, 15938]
+top = -4158
+bottom = -4022
+material = "velvet"
+
+# The fixed backgrounds already carry their own perfectly aligned joints.
+# The landing panel seam measured around Y -3000; fixed backgrounds supply their own seams.
+
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 2070
+span = [14778, 30834]
+y = [-3010, -2990]
+material = "concrete.joint"
+rail = false
+group = "panel_joints"
+
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 30834
+span = [2070, 6750]
+y = [-3010, -2990]
+material = "concrete.joint"
+rail = false
+group = "panel_joints"
+
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 14778
+span = [2070, 6750]
+y = [-3010, -2990]
+material = "concrete.joint"
+rail = false
+group = "panel_joints"
+
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 6750
+span = [20304, 25800]
+y = [-3010, -2990]
+material = "concrete.joint"
+rail = false
+group = "panel_joints"
+
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 6750
+span = [28340, 30834]
+y = [-3010, -2990]
+material = "concrete.joint"
+rail = false
+group = "panel_joints"
+
+[[hide]]
+camera = 0
+groups = ["panel_joints"]
+
+[[hide]]
+camera = 1
+groups = ["panel_joints"]
+
+[[hide]]
+camera = 2
+groups = ["panel_joints"]
+
+[[hide]]
+camera = 3
+groups = ["panel_joints"]
+
+[[hide]]
+camera = 5
+groups = ["panel_joints"]

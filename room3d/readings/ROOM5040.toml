@@ -4,12 +4,75 @@
 # a stand in the south-west, a bookcase in a west-wall niche and another in
 # the north-east corner, a phone table on the west wall, and a deep pilaster
 # stepping the east wall (blocks 10/13). Positions from collision blocks and
-# floor picks; the whiteboard is angled in the original (here square to the
-# room) and the ceiling beams/strip lights are a simplified lattice.
+# floor picks. The board plane is triangulated from cameras 1 and 2;
+# unique props retain their own camera art and unseen sides use clean donors.
+# Camera 3 is low-resolution original art: its oblique concrete patches leave
+# coloured blocks beside the east control. Concrete uses the HD wide views
+# and a quiet HD camera 1 crop so the fallback keeps their grain density.
 room = "ROOM5040"
 backdrop = [4]       # close-up of the screen: a magnified insert, larger than the screen seen in cam1
 title = "Visual data room"
 seed = 5040
+
+unpainted = [ "concrete.floor", "concrete.ceiling", "wood", "wood.phone", "steel", "iron", "iron.beam", "velvet", "paper.back", "plastic", "iron.bookcase"]
+untiled = ["steel", "iron", "iron.beam", "paper.back", "plastic"]
+projection = { min_sharpness = 0.012, tile_fade = 1000 }
+projection_cameras = { "concrete" = [0,1], "concrete.west" = [2], "double_door.lab" = [0], "books.west" = [2], "books.north" = [0], "paper.board" = [1,2], "paper.screen" = [1], "plastic.projector" = [0,1], "paper.phone" = [2] }
+projection_sharpness = { "double_door.lab" = 0.0, "books.west" = 0.0, "books.north" = 0.0, "paper.board" = 0.0, "paper.screen" = 0.0, "plastic.projector" = 0.0, "paper.phone" = 0.0 }
+projection_facing = { "paper.board" = 0.1 }
+projection_fade = { "double_door.lab" = 100.0, "books.west" = 0.0, "books.north" = 0.0, "paper.board" = 0.0, "paper.screen" = 0.0, "plastic.projector" = 150.0, "paper.phone" = 0.0 }
+projection_edge_exempt = ["double_door.lab", "books.west", "books.north", "paper.board", "paper.screen", "plastic.projector", "paper.phone"]
+[[exemplar]]
+material = "concrete"
+camera = 1
+at = [1400, -2185, 5052]
+a = [1400, -2286, 5787]
+b = [1400, -1642, 5141]
+side = 800
+[[exemplar]]
+material = "concrete.west"
+camera = 1
+at = [1400, -2185, 5052]
+a = [1400, -2286, 5787]
+b = [1400, -1642, 5141]
+side = 800
+[[exemplar]]
+material = "concrete.floor"
+camera = 0
+at = [10912, 0, 9084]
+a = [11230, 0, 9207]
+b = [10895, 0, 8450]
+side = 1000
+[[exemplar]]
+material = "wood"
+camera = 1
+at = [7653, -1500, 10657]
+a = [7425, -1500, 10711]
+b = [7820, -1500, 11086]
+side = 600
+[[exemplar]]
+material = "velvet"
+camera = 0
+at = [5522, -1466, 6068]
+a = [5522, -1427, 6166]
+b = [5522, -1380, 6055]
+side = 500
+[[exemplar]]
+material = "iron.bookcase"
+camera = 2
+at = [1850, -909, 8137]
+a = [1850, -865, 8437]
+b = [1850, -580, 8129]
+side = 500
+[[exemplar]]
+material = "concrete.ceiling"
+like = "concrete.west"
+[[exemplar]]
+material = "wood.phone"
+like = "wood"
+[[exemplar]]
+material = "double_door.lab"
+like = "iron.bookcase"
 
 [shell]
 floor = 0
@@ -22,6 +85,16 @@ trim = "steel"
 cell = 800
 
 [materials]
+"concrete.west" = [0.44,0.52,0.56]
+"wood.phone" = [0.30,0.17,0.10]
+"iron.bookcase" = [0.35,0.40,0.42]
+"books.west" = [0.30,0.30,0.34]
+"books.north" = [0.30,0.30,0.34]
+"paper.board" = [0.78,0.82,0.82]
+"paper.screen" = [0.90,0.92,0.94]
+"paper.back" = [0.35,0.36,0.36]
+"plastic.projector" = [0.70,0.72,0.72]
+"paper.phone" = [0.65,0.67,0.67]
 concrete = { color = [0.44, 0.52, 0.56], stains = 0.5 }
 "concrete.floor" = { color = [0.30, 0.38, 0.40], stains = 0.4 }
 "concrete.ceiling" = { color = [0.26, 0.30, 0.32], stains = 0.3 }
@@ -42,10 +115,13 @@ ambient = [0.14, 0.16, 0.18]
 # along the skirtings): west x 1400, south z 1550, east x 12800, north z 15400.
 [[zone]]            # south half
 box = [1400, 1550, 12800, 7800]
+wall_materials = { west = "concrete.west" }
 [[zone]]            # beside the pilaster (blocks 10/13 end)
 box = [1400, 7800, 11900, 9200]
+wall_materials = { west = "concrete.west" }
 [[zone]]            # north half
 box = [1400, 9200, 12900, 15400]
+wall_materials = { west = "concrete.west" }
 
 [[door]]            # double door in the north wall
 wall = "north"
@@ -53,12 +129,60 @@ span = [5800, 8600]
 top = -3600
 material = "double_door.lab"
 frame = "steel"
+frame_depth = 70
 
-[[object]]          # long table (block 12 is wider than the visible top)
-kind = "table"
-box = [6100, 5300, 8650, 11600]
+[[slab]]            # native wood top on the original black metal frame
+box = [6100,5300,8650,11600]
 top = -1500
 thickness = 120
+top_material = "wood"
+bottom_material = "iron"
+edge_material = "wood"
+edges = ["north","south","east","west"]
+[[object]]
+kind = "box"
+box = [6280,5480,6400,5600]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [6280,11280,6400,11400]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [8350,5480,8470,5600]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [8350,11280,8470,11400]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [6250, 5450, 6370, 11450]
+top = -1380
+bottom = -1200
+material = "iron"
+[[object]]
+kind = "box"
+box = [8380, 5450, 8500, 11450]
+top = -1380
+bottom = -1200
+material = "iron"
+[[object]]
+kind = "box"
+box = [6250, 5450, 8500, 5570]
+top = -1380
+bottom = -1200
+material = "iron"
+[[object]]
+kind = "box"
+box = [6250, 11330, 8500, 11450]
+top = -1380
+bottom = -1200
+material = "iron"
 [[object]]
 kind = "chair"
 at = [5792, 10758]
@@ -109,59 +233,105 @@ half = 270
 material = "velvet"
 [[object]]          # projector at the south end of the table, facing the screen
 kind = "box"
-box = [6950, 6000, 7650, 6700]
+box = [7040, 5370, 7980, 6110]
+top = -1800
+bottom = -1500
+material = "plastic.projector"
+[[object]]
+kind = "box"
+box = [7038,5370,7040,6110]
+top = -1800
+bottom = -1500
+material = "plastic"
+[[object]]
+kind = "box"
+box = [7980,5370,7982,6110]
 top = -1800
 bottom = -1500
 material = "plastic"
 [[object]]          # pull-down screen on the south wall
 kind = "wall_band"
 wall = "south"
-span = [5150, 9250]
-y = [-3700, -1950]
-material = "paper"
+span = [5350, 9020]
+y = [-4220, -1820]
+material = "paper.screen"
 rail = false
-[[object]]          # whiteboard on its stand, south-west (block 14)
-kind = "box"
-box = [2050, 4600, 3350, 4750]
-top = -2900
-bottom = -1100
-material = "paper"
+[[object]]          # board plane triangulated from original cameras 1 and 2
+kind = "panel"
+corners = [[2860,-3700,2500],[2740,-1600,2500],[2740,-1600,5200],[2860,-3700,5200]]
+thickness = 80
+material = "paper.board"
+back_material = "paper.back"
+edge_material = "iron"
 [[object]]
 kind = "box"
-box = [2000, 4550, 2100, 4800]
-top = -2950
-bottom = 0
+box = [2700,2420,2820,2500]
+top = -3700
 material = "iron"
 [[object]]
 kind = "box"
-box = [3300, 4550, 3400, 4800]
-top = -2950
-bottom = 0
+box = [2700,5200,2820,5280]
+top = -3700
 material = "iron"
+[[object]]
+kind = "box"
+box = [2350,2380,3200,2540]
+top = -80
+material = "steel"
+[[object]]
+kind = "box"
+box = [2350,5160,3200,5320]
+top = -80
+material = "steel"
 [[object]]          # bookcase set in a niche of the west wall
 kind = "bookcase"
-box = [1400, 7950, 1850, 9000]
-top = -2500
+box = [1400, 8000, 1850, 8850]
+top = -3700
 front = "east"
-books = "books.lab"
+material = "iron.bookcase"
+books = "books.west"
 [[object]]          # bookcase in the north-east corner (block 2)
 kind = "bookcase"
-box = [11700, 14750, 12800, 15400]
-top = -2500
+box = [11450, 14750, 12600, 15400]
+top = -3350
 front = "south"
-books = "books.lab"
-[[object]]          # phone table on the west wall (block 15)
-kind = "table"
-box = [1450, 11800, 2300, 12700]
+material = "iron.bookcase"
+books = "books.north"
+[[slab]]            # small telephone stand, fitted to original camera 2
+box = [1400,11550,2550,13000]
 top = -1300
 thickness = 80
-material = "wood"
-[[object]]          # telephone
+top_material = "wood.phone"
+bottom_material = "steel"
+edge_material = "wood.phone"
+edges = ["north","south","east","west"]
+[[object]]
 kind = "box"
-box = [1700, 12050, 2050, 12400]
-top = -1450
-bottom = -1300
-material = "paper"
+box = [1450,11600,1500,11650]
+top = -1220
+material = "steel"
+[[object]]
+kind = "box"
+box = [1450,12900,1500,12950]
+top = -1220
+material = "steel"
+[[object]]
+kind = "box"
+box = [2450,11600,2500,11650]
+top = -1220
+material = "steel"
+[[object]]
+kind = "box"
+box = [2450,12900,2500,12950]
+top = -1220
+material = "steel"
+[[object]]          # telephone top fitted to its four corners in camera 2
+kind = "panel"
+corners = [[1619, -1500, 12421], [2126, -1500, 11792], [2524, -1500, 12079], [2061, -1500, 12706]]
+thickness = 200
+material = "paper.phone"
+back_material = "plastic"
+edge_material = "plastic"
 [[object]]          # fuse box on the east wall
 kind = "box"
 box = [12740, 3550, 12800, 4050]

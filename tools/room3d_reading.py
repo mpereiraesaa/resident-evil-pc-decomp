@@ -1469,9 +1469,43 @@ class Builder:
             if kind == "box":
                 x0, z0, x1, z1 = o["box"]
                 mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")), omit=tuple(o.get("omit", ("bottom",))))
+            elif kind == "panel":
+                corners = np.asarray(o["corners"], dtype=float)
+                if corners.shape != (4, 3) or not np.isfinite(corners).all():
+                    raise ValueError("panel needs four finite xyz corners")
+                normal = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+                length = np.linalg.norm(normal)
+                if length < 1e-8:
+                    raise ValueError("panel corners must define a plane")
+                normal /= length
+                if abs((corners[3] - corners[0]) @ normal) > 1e-5:
+                    raise ValueError("panel corners must be coplanar")
+                thickness = o.get("thickness", 80)
+                if not np.isfinite(thickness) or thickness <= 0:
+                    raise ValueError("panel thickness must be finite and positive")
+                back = corners - normal * thickness
+                mat = self.use(o.get("material", "paper"))
+                mesh.poly(corners.tolist(), mat)
+                mesh.poly(back[::-1].tolist(), self.use(o.get("back_material", o.get("material", "paper"))))
+                edge = self.use(o.get("edge_material", "iron"))
+                for i in range(4):
+                    j = (i + 1) % 4
+                    mesh.poly([corners[i].tolist(), back[i].tolist(), back[j].tolist(), corners[j].tolist()], edge)
             elif kind == "cylinder":
                 x, z = o["at"]
-                mesh.cylinder(x, z, o["radius"], o["top"], o.get("bottom", floor), self.use(o.get("material", "drum")), segments=o.get("segments", 14))
+                material = self.use(o.get("material", "drum"))
+                segments = o.get("segments", 14)
+                sides, cap = None, None
+                if "art_arc" in o:
+                    start, end = o["art_arc"]
+                    if not 0 <= start < end <= 360:
+                        raise ValueError("cylinder art_arc must ascend within 0..360 degrees")
+                    cap = self.use(o["side_material"])
+                    # Angle zero points +x, 90 points +z; use each facet's centre.
+                    sides = [material if start <= (i + 0.5) * 360 / segments <= end else cap
+                             for i in range(segments)]
+                mesh.cylinder(x, z, o["radius"], o["top"], o.get("bottom", floor), material,
+                              segments=segments, side_materials=sides, cap_material=cap)
                 for hoop in o.get("hoops", []):
                     mesh.cylinder(x, z, o["radius"] + 16, hoop, hoop + 70, self.use(o.get("hoop_material", "iron")), segments=o.get("segments", 14), caps=False)
             elif kind == "chest":
@@ -1625,7 +1659,7 @@ class Builder:
             elif kind == "rail":
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)
-                balustrade(mesh, (ax, y, az), (bx, y, bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
+                balustrade(mesh, (ax, y, az), (bx, o.get("to_y", y), bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
                            newels=tuple(o.get("newels", (True, True))), material=self.use(o.get("material", "wood")))
             elif kind == "bed":
                 x0, z0, x1, z1 = o["box"]
@@ -2013,10 +2047,20 @@ class Builder:
         # Projection-tool settings for this room ("projset key value"), e.g. a
         # higher min_sharpness where rough rock seen end-on should be tiled.
         lines += [f"projset {k} {v}" for k, v in self.reading.get("projection", {}).items()]
+        for material, cameras in self.reading.get("projection_cameras", {}).items():
+            lines.append(f"# paintfrom {material}" + "".join(f" {int(c)}" for c in cameras))
+        for material, sharpness in self.reading.get("projection_sharpness", {}).items():
+            lines.append(f"# minsharp {material} {float(sharpness):g}")
+        for material in self.reading.get("projection_edge_exempt", []):
+            lines.append(f"# noedge {material}")
+        for material, facing in self.reading.get("projection_facing", {}).items():
+            lines.append(f"# minface {material} {float(facing):g}")
+        for material, fade in self.reading.get("projection_fade", {}).items():
+            lines.append(f"# tilefade {material} {float(fade):g}")
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
-        # `side` across from its corner `at` (or a wall square with corners
-        # `a` and `b` given too), cut from `camera`'s background,
+        # `side` across from its corner `at` (or a wall square with both
+        # adjacent corners `a` and `b` given), cut from `camera`'s background,
         # or `like` another material, sharing the tile that one gets.
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
         # Polished metal (armour): its tiled facets are shaded as steel.
@@ -2027,10 +2071,12 @@ class Builder:
                 continue
             x, y, z = e["at"]
             side = e["side"]
-            # A wall square names its two other corners; a floor square
-            # spans x and z from `at`.
-            a = e.get("a", (x + side, y, z))
-            b = e.get("b", (x, y, z + side))
+            if ("a" in e) != ("b" in e):
+                raise ValueError("an exemplar needs both adjacent corners a and b")
+            a = e.get("a", [x + side, y, z])
+            b = e.get("b", [x, y, z + side])
+            if len(a) != 3 or len(b) != 3:
+                raise ValueError("exemplar corners must have three coordinates")
             lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
                          + " ".join(f"{v:g}" for v in (*a, *b)))
         # Where a room's art was rendered from a camera moved off the RDT's
@@ -2191,8 +2237,8 @@ _Y_KEYS = {
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "base", "y", "y_to", "mantel", "seat_y", "back", "back_top",
-               "headboard", "canopy", "pedestal_top"),
+    "object": ("top", "bottom", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
+               "headboard", "canopy", "pedestal_top", "corners"),
     "painting": ("y",),
 }
 _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
@@ -2203,6 +2249,8 @@ def _shift_y(entry, keys, dy):
         value = entry.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             entry[key] = value + dy
+        elif key == "corners" and isinstance(value, list):
+            entry[key] = [[v[0], v[1] + dy, v[2]] for v in value]
         elif isinstance(value, list) and all(isinstance(v, (int, float)) for v in value):
             entry[key] = [v + dy for v in value]
 
@@ -2218,8 +2266,9 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "shiny", "exemplar",
-                "art_offset"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras",
+                "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing",
+                "untiled", "unpainted", "shiny", "exemplar", "art_offset"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

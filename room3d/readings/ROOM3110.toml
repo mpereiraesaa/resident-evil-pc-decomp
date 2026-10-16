@@ -1,8 +1,14 @@
-# Courtyard event room: camera 0 looks over a concrete wall with a railing
-# and forest beyond, cameras 1-2 are close-ups of the concrete floor and wall
-# used by a scripted scene. Its only collision is a degenerate 36 by 18 block,
-# so nobody walks here; all three cameras keep their original backgrounds.
-# The mesh is a minimal floor so the room still loads.
+# Scrapped heliport stub (ROOM_SCRAPPED_HELIPORT, src/game/Types.h): a
+# development leftover the game never enters. No door record in any RDT
+# leads to stage 3 room 0x11 (the dest=11 doors are all in other stages),
+# its init script is empty and its only collision is a degenerate 36 by 18
+# block. Camera 0 looks over a concrete wall with a railing to the forest,
+# cameras 1-2 are other angles of the same heliport; all three keep their
+# original backgrounds. Only the debug menu's room change reaches it, with
+# no door record to place the player: there the modern camera stays at its
+# minimum distance and frames the player against black (seen in a QA
+# session). As no player can see the mesh, it stays a minimal floor so the
+# room still loads.
 room = "ROOM3110"
 title = "Courtyard event"
 seed = 3110

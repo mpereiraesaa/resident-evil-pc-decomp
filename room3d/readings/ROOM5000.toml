@@ -11,6 +11,102 @@ room = "ROOM5000"
 title = "Laboratory entry"
 seed = 5000
 backdrop = [4]
+# Bare concrete, braces and rails sample their own grain so nearby silhouettes
+# do not land on them. Doors, grating and the tank retain their projected art.
+unpainted = ["concrete", "concrete.ceiling", "iron.brace", "rust", "rust.tank.side", "rust.tank.lower", "steel", "steel.dark", "steel.handtruck", "steel.vent"]
+projection = { min_sharpness = 0.008, tile_fade = 800 }
+# Camera 3's overhead art shifts these doors relative to camera 2's frontal
+# view. Keep each panel coherent instead of splicing two door/sign positions.
+projection_cameras = { "double_door.lab" = [2], "grating.mesh" = [2], "rust.tank" = [3] }
+
+[[exemplar]]
+material = "iron.brace"
+camera = 1
+at = [10990, -2975, 7900]
+a = [10990, -2975, 7950]
+b = [10990, -3025, 7900]
+side = 400
+
+[[exemplar]]
+material = "steel.handtruck"
+camera = 3
+at = [3300, -1400, 6100]
+a = [3700, -1400, 6100]
+b = [3300, -1800, 6100]
+side = 600
+
+[[exemplar]]
+material = "concrete.floor"
+camera = 2
+at = [5000, 0, 9000]
+side = 2400
+
+
+
+# Bare concrete and metal surfaces must not inherit braces, signs or handles
+# painted into another camera's background. These donors contain only grain.
+[[exemplar]]
+material = "concrete"
+camera = 1
+at = [11046, -3100, 11000]
+a = [11046, -3100, 11300]
+b = [11046, -3400, 11000]
+side = 1000
+[[exemplar]]
+material = "concrete.ceiling"
+like = "concrete"
+[[exemplar]]
+material = "steel"
+like = "steel.handtruck"
+[[exemplar]]
+material = "steel.dark"
+like = "steel.handtruck"
+[[exemplar]]
+material = "double_door.lab"
+camera = 3
+at = [3300, -1400, 6100]
+a = [3700, -1400, 6100]
+b = [3300, -1800, 6100]
+side = 600
+[[exemplar]]
+material = "grating.mesh"
+camera = 2
+at = [2258, -3007, 7021]
+a = [2258, -3007, 7607]
+b = [2258, -3514, 7021]
+side = 550
+[[exemplar]]
+material = "rust.tank"
+camera = 3
+at = [5801, -4378, 5881]
+a = [5541, -4378, 5732]
+b = [5801, -4678, 5881]
+side = 600
+[[exemplar]]
+material = "rust.tank.side"
+like = "rust.tank"
+[[exemplar]]
+material = "rust.tank.lower"
+camera = 3
+at = [7468, -1223, 5901]
+a = [7204, -1223, 6044]
+b = [7468, -1523, 5901]
+side = 600
+[[exemplar]]
+material = "rust"
+camera = 1
+at = [10930, -2600, 11600]
+a = [10930, -2600, 11700]
+b = [10930, -2700, 11600]
+side = 600
+
+[[exemplar]]
+material = "steel.vent"
+camera = 2
+at = [4500, -1200, 5550]
+a = [5100, -1200, 5550]
+b = [4500, -1800, 5550]
+side = 600
 
 [shell]
 floor = 0
@@ -30,9 +126,13 @@ concrete = { color = [0.62, 0.62, 0.60], stains = 0.5 }
 "grating.mesh" = [0.66, 0.32, 0.10]
 "grating.plate" = [0.58, 0.58, 0.56]
 steel = [0.56, 0.58, 0.60]
+"steel.handtruck" = [0.26, 0.27, 0.25]
+"steel.vent" = [0.12, 0.12, 0.12]
 "steel.dark" = [0.22, 0.22, 0.22]
 rust = [0.48, 0.24, 0.12]
 "rust.tank" = [0.56, 0.26, 0.12]
+"rust.tank.side" = [0.56, 0.26, 0.12]
+"rust.tank.lower" = [0.16, 0.08, 0.04]
 "rust.red" = [0.50, 0.12, 0.08]
 "iron.brace" = [0.20, 0.16, 0.14]
 paper = [0.80, 0.78, 0.70]
@@ -66,19 +166,6 @@ top = -4600
 material = "grating.mesh"
 frame = "rust"
 
-[[painting]]        # EMERGENCY EXIT sign
-wall = "west"
-span = [11750, 12450]
-y = [-2500, -1750]
-material = "paper"
-frame = "brass"
-[[painting]]        # XD-R B.1 plaque
-wall = "west"
-span = [7100, 7900]
-y = [-2900, -2300]
-material = "rust.red"
-frame = "rust"
-
 [[object]]          # red rail along the west and south walls
 kind = "wall_band"
 wall = "west"
@@ -100,40 +187,165 @@ kind = "cylinder"
 at = [6652, 4400]
 radius = 1708
 top = -6000
+bottom = -1700
+material = "rust.tank.side"
+segments = 20
+[[object]]
+kind = "cylinder"
+at = [6652, 4400]
+radius = 1714
+top = -6000
+bottom = -1700
 material = "rust.tank"
 segments = 20
-hoops = [-3900, -1200]
+group = "tank.art"
+# The frontal facets carry the printed labels. Adjacent curved sides keep
+# clean tank rust from native camera 3 x87..102/y16..32, without text fragments.
+art_arc = [54, 126]
+side_material = "rust.tank.side"
+# Cameras 1/2 place the printed labels at different heights in their art.
+# Their original fixed frame paints the clean base; the free view keeps this
+# six-unit offset skin, so labels do not duplicate in the wide side margins.
+[[hide]]
+camera = 0
+groups = ["tank.art"]
+[[hide]]
+camera = 1
+groups = ["tank.art"]
+[[hide]]
+camera = 2
+groups = ["tank.art"]
+# The lower dark coating begins below the printed placard in all three views.
+# The wire stays in the artwork; guessed hoops cross it differently per view.
+[[object]]
+kind = "cylinder"
+at = [6652, 4400]
+radius = 1708
+top = -1700
+material = "rust.tank.lower"
+segments = 20
+# The narrow black vent housing is visible beside the tank in camera 2.
+# Its front projects to x45..60, y100..149 in the original 320x240 art.
+[[object]]
+kind = "box"
+box = [4450, 5150, 5100, 5550]
+top = -2400
+material = "iron.brace"
+omit = ["bottom"]
+[[painting]]
+wall = "south"
+line = 5550
+span = [4450, 5100]
+y = [-2350, -100]
+material = "steel.vent"
+frame = "iron.brace"
+
 [[object]]          # grey cabinet west of the tank (placed from cameras 2 and 3)
 kind = "box"
 box = [2900, 5454, 3900, 6100]
-top = -2800
+top = -2200
 material = "steel.dark"
 omit = ["bottom", "south"]
-[[object]]          # hand truck (blocks 10/11): base plate and two handles
-kind = "box"
-box = [3800, 6650, 4800, 6950]
-top = -120
-material = "steel"
+# The two low U-shaped rails are below the cabinet, not tall handles.
+# Heights fitted to original cameras 2 and 3 (roughly 800 room units).
+
 [[object]]
 kind = "pipe"
-from = [3900, -120, 6800]
-to = [3900, -2100, 6450]
+from = [3900, 0, 6200]
+to = [3900, -600, 6200]
 radius = 60
-material = "steel"
+material = "steel.handtruck"
+
 [[object]]
 kind = "pipe"
-from = [4700, -120, 6800]
-to = [4700, -2100, 6450]
+from = [3900, -600, 6200]
+to = [3900, -740, 6270]
 radius = 60
-material = "steel"
+material = "steel.handtruck"
+
 [[object]]
-kind = "cylinder"
-at = [4300, 6700]
-radius = 220
-top = -900
-bottom = -100
-material = "steel.dark"
-segments = 8
+kind = "pipe"
+from = [3900, -740, 6270]
+to = [3900, -800, 6400]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [3900, -800, 6400]
+to = [3900, -800, 6600]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [3900, -800, 6600]
+to = [3900, -740, 6730]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [3900, -740, 6730]
+to = [3900, -600, 6800]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [3900, -600, 6800]
+to = [3900, 0, 6800]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, 0, 6200]
+to = [4700, -600, 6200]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, -600, 6200]
+to = [4700, -740, 6270]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, -740, 6270]
+to = [4700, -800, 6400]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, -800, 6400]
+to = [4700, -800, 6600]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, -800, 6600]
+to = [4700, -740, 6730]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, -740, 6730]
+to = [4700, -600, 6800]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+from = [4700, -600, 6800]
+to = [4700, 0, 6800]
+radius = 60
+material = "steel.handtruck"
 
 [[object]]          # grated floor plate of the lift
 kind = "rug"

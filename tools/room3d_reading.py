@@ -1212,8 +1212,8 @@ class Builder:
         self.mesh.cylinder(x, z, radius + 90, top + 150, top + 450, stone, segments=20, caps=False)
         self.mesh.box((x - radius - 160, top, z - radius - 160), (x + radius + 160, top + 150, z + radius + 160), stone)
 
-    def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=12):
-        stone = self.use("stone")
+    def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=12, material="stone"):
+        stone = self.use(material)
         mesh = self.mesh
         radius, centre = (b - a) / 2, (a + b) / 2
         arc = [(centre - radius * math.cos(t * math.pi / segments), spring - radius * math.sin(t * math.pi / segments)) for t in range(segments + 1)]
@@ -1229,15 +1229,17 @@ class Builder:
 
     def arcades(self):
         mesh = self.mesh
-        stone = self.use("stone")
         for arc in self.reading.get("arcade", []):
+            # `material` for the arcade's stone; `base` for columns standing on
+            # a gallery or ledge rather than the floor.
+            stone = self.use(arc.get("material", "stone"))
             axis, line = arc["axis"], arc["line"]
             cols = arc["columns"]
             spring, top, r = arc.get("spring", -3500), arc["top"], arc.get("radius", 520)
             mesh.set_group(arc.get("group", "gallery"))
             for c in cols:
-                self.column(*((line, c) if axis == "z" else (c, line)), spring, radius=r,
-                            square=arc.get("square", False))
+                self.column(*((line, c) if axis == "z" else (c, line)), spring, base=arc.get("base"), radius=r,
+                            material=arc.get("material", "stone"), square=arc.get("square", False))
                 for face in (-1, 1):
                     off = line + face * 150
                     pts = ([(off, spring, c - r), (off, spring, c + r), (off, top, c + r), (off, top, c - r)] if axis == "z"
@@ -1253,7 +1255,7 @@ class Builder:
                     bays.append((cols[-1] + r, ends[1]))
             for a, b in bays:
                 if b - a > 2 * r:
-                    self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300))
+                    self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300), material=arc.get("material", "stone"))
             # Solid stone between the arch tops and the gallery above them.
             frieze = arc.get("frieze")
             if frieze is not None and frieze < top:
@@ -2172,7 +2174,7 @@ def survey_report(rdt, originals=None):
 # shifted up or down (a 2F room looking into a two-storey 1F hall).
 _Y_KEYS = {
     "shell": ("floor", "ceiling"), "zone": ("ceiling", "depth"), "door": ("top", "bottom"),
-    "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze"),
+    "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
     "object": ("top", "bottom", "base", "y", "y_to", "mantel", "seat_y", "back", "back_top",

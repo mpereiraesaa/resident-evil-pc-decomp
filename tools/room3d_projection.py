@@ -803,7 +803,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         named[name] = dict(material=name, camera=spec["camera"], side=spec["side"], origin=spec["origin"],
                            a=spec["a"], b=spec["b"], exemplar=image[sy, sx].mean(axis=0))
     for name, indices in by_material.items():
-        if (name in untiled and name not in named) or unseen.get(name, 0.0) < min_unseen * total[name]:
+        if name not in named and (name in untiled or unseen.get(name, 0.0) < min_unseen * total[name]):
             continue
         piece_colours = np.array([_mean_colour(pieces[i], split["views"][assignment[i]],
                                                images[assignment[i]]) for i in indices])

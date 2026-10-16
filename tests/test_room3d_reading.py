@@ -137,6 +137,16 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('exemplar plaster 2 900 7000 -3900 3000 7000 -3900 3900 7000 -4800 3000',
                       builder.hides_text().splitlines())
 
+    def test_art_offset_moves_every_or_named_cameras(self):
+        builder, _ = self.build('', top='art_offset = [0, 3000, 0]\n')
+        lines = builder.hides_text().splitlines()
+        cameras = [c['index'] for c in builder.room['cameras']]
+        self.assertEqual([l for l in lines if l.startswith('artcam')],
+                         [f'artcam {c} 0 3000 0' for c in cameras])
+        builder, _ = self.build('', top='art_offset = { "1" = [10, -20, 30] }\n')
+        self.assertEqual([l for l in builder.hides_text().splitlines() if l.startswith('artcam')],
+                         ['artcam 1 10 -20 30'])
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (

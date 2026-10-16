@@ -10,7 +10,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               polygon_area, read_paint_rules, silhouette_band, write_proj)
+                               art_cameras, polygon_area, read_art_offsets, read_paint_rules,
+                               silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
                 min_piece=150.0 ** 2, min_sharpness=0.004)
@@ -205,6 +206,23 @@ class SidecarTests(unittest.TestCase):
             self.assertEqual(exemplars['runner']['camera'], 6)
             self.assertEqual(exemplars['runner']['side'], 1200.0)
             np.testing.assert_array_equal(exemplars['runner']['b'], [17800, -12, 11300])
+
+    def test_art_offsets_move_the_named_cameras_only(self):
+        assets = next((q / 'assets' / 'USA' for q in Path(__file__).resolve().parents
+                       if (q / 'assets' / 'USA' / 'Stage2').is_dir()), None)
+        if assets is None:
+            self.skipTest('no assets')
+        rdt = assets / 'Stage2' / 'ROOM2030.RDT'
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room2030.obj'
+            obj.with_suffix('.cameras').write_text('hide 0 stair\nartcam 1 0 3000 0\n')
+            self.assertEqual(list(read_art_offsets(obj)), [1])
+            plain = {c['index']: c for c in art_cameras(rdt, Path(tmp) / 'none.obj')}
+            moved = {c['index']: c for c in art_cameras(rdt, obj)}
+            np.testing.assert_array_equal(moved[0]['origin'], plain[0]['origin'])
+            np.testing.assert_array_equal(np.subtract(moved[1]['origin'], plain[1]['origin']), [0, 3000, 0])
+            np.testing.assert_array_equal(np.subtract(moved[1]['target'], plain[1]['target']), [0, 3000, 0])
+            self.assertEqual(moved[1]['fov'], plain[1]['fov'])
 
     def test_paint_rules_without_sidecar_are_empty(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -306,9 +306,11 @@ def write_mtl(out, name, materials):
 
 def preview(out, name, rdt):
     from room3d_preview import render
-    from survey_room3d import survey
+    from room3d_projection import art_cameras
 
-    cameras = survey(Path(rdt))["cameras"]
+    # The cameras the art was rendered from (the RDT's unless the reading
+    # moves them), so the preview and the edge scores compare like with like.
+    cameras = art_cameras(rdt, out / f"{name}.obj")
     for camera in cameras:
         image, _ = render(out / f"{name}.obj", camera, width=640, height=480)
         image.save(out / f"preview-camera{camera['index']}.png")

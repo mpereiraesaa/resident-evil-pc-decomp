@@ -1839,6 +1839,15 @@ class Builder:
             b = e.get("b", (x, y, z + side))
             lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
                          + " ".join(f"{v:g}" for v in (*a, *b)))
+        # Where a room's art was rendered from a camera moved off the RDT's
+        # (ROOM2030: 3000 units lower), "artcam C dx dy dz": the projection
+        # tool and the runtime paint through the moved camera. A list moves
+        # every camera; a table names cameras.
+        offsets = self.reading.get("art_offset")
+        if isinstance(offsets, list):
+            offsets = {c["index"]: offsets for c in self.room["cameras"]}
+        for camera, (dx, dy, dz) in sorted((int(k), v) for k, v in (offsets or {}).items()):
+            lines.append(f"artcam {camera} {dx:g} {dy:g} {dz:g}")
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
@@ -2015,7 +2024,8 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar",
+                "art_offset"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

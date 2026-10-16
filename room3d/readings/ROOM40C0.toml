@@ -1,14 +1,104 @@
 # Plant 42 room: a tall hall (walls ~8600 high) lined with square relief
-# panels, a stone fireplace on the north wall (block 2) with a dark chimney
-# breast up to the ceiling, a big Persian rug on dark planks, Plant 42's
-# roots spread across the ceiling, a double door and a single door on the
-# west wall. Camera 7 is the vine-grown 003 corridor east of the hall: a
-# room of its own reached past the east wall, door 003 on its north side
-# (its vine-covered vertical boards are drawn as dark horizontal planks)
-# and a dark passage beyond. Root shapes and the vine growth are approximate.
+# panels, a stone fireplace on the north wall (block 2) with a stone hood and
+# chimney breast up to the ceiling, a big Persian rug on dark planks, Plant
+# 42's roots across the ceiling, a double door and a single door on the west
+# wall. Camera 7 is the vine-grown 003 corridor east of the hall: a room of
+# its own past the east wall, door 003 in its north wall and a dark passage
+# beyond.
+# Measured: fireplace front at block 2's z 18162 (cams 0 and 6 agree there):
+# body x 9300-12300, mantel shelf top -2550, arch 10130-11450 to -2050,
+# chimney x 9950-12000; west doors from cam1 (double z 8770-12700 top -4070,
+# single 13500-15050 top -3100); rug by a contrast vote over cams 0-4 and 6
+# (field 6750-15100 square, a 600 border); corridor door wall z 16550 and
+# door 003 x 22600-24400 top -3700 (cam7's floor line and jamb).
+# Each wall paints from the one camera that sees it squarely (alternating
+# cameras left a checkerboard of light and dark steps); the ceiling from
+# cam2, which shows 80% of it, roots and all. The floor and rug are split
+# into five regions, each painted by the camera that sees it best (cams 0,
+# 1, 3 and 4 alternated there in blocks; cam2 sees them too edge-on). Approximate: the roots are
+# painted on the ceiling plane (they hang a little below it in the art),
+# the hood is two stepped boxes, the corridor's ceiling (cam7 never shows
+# it) and the passage beyond door 003; the floor regions meet with a
+# step of light where two cameras' exposures differ.
 room = "ROOM40C0"
 title = "Plant 42 room"
 seed = 4120
+projection = { tile_fade = 1200 }
+projection_cameras = { "coffer.wall.north" = [0], "coffer.wall.south" = [4], "coffer.wall" = [1], "coffer.wall.east" = [5], "plaster.dark" = [2], "double_door.dark" = [1], "door.west" = [1], "planks.floor.sw" = [3], "planks.floor.se" = [1], "planks.floor.n" = [4], "planks.floor.ne" = [0], "carpet.sw" = [3], "carpet.se" = [1], "carpet.n" = [4], "carpet.ne" = [0], "border.sw" = [3], "border.se" = [1], "border.n" = [4], "border.ne" = [0] }
+# Unseen wall parts tile from three panels of cam1's west wall at mid
+# height, evenly lit (aligned to the joints, panels ~975 apart); the ceiling from a root-free corner in
+# cam2; the rug's field and border from cam0; the corridor's walls from
+# cam7's vine wall.
+[[exemplar]]
+material = "coffer.wall"
+camera = 1
+at = [1998, -1739, 4505]
+side = 2925
+a = [1998, -1739, 7430]
+b = [1998, -4664, 4505]
+[[exemplar]]
+material = "coffer.wall.north"
+like = "coffer.wall"
+[[exemplar]]
+material = "coffer.wall.south"
+like = "coffer.wall"
+[[exemplar]]
+material = "coffer.wall.east"
+like = "coffer.wall"
+[[exemplar]]
+material = "plaster.dark"
+camera = 2
+at = [5000, -8600, 5000]
+side = 2000
+[[exemplar]]
+material = "carpet.sw"
+camera = 0
+at = [7300, -12, 8800]
+side = 1400
+[[exemplar]]
+material = "carpet.se"
+like = "carpet.sw"
+[[exemplar]]
+material = "carpet.n"
+like = "carpet.sw"
+[[exemplar]]
+material = "carpet.ne"
+like = "carpet.sw"
+[[exemplar]]
+material = "border.sw"
+camera = 0
+at = [6150, -12, 9000]
+side = 600
+[[exemplar]]
+material = "border.se"
+like = "border.sw"
+[[exemplar]]
+material = "border.n"
+like = "border.sw"
+[[exemplar]]
+material = "border.ne"
+like = "border.sw"
+[[exemplar]]
+material = "planks.floor.sw"
+camera = 4          # well-lit planks clear of the rug border (x 4400-5800, cam4)
+at = [4400, 0, 11900]
+side = 1400
+[[exemplar]]
+material = "planks.floor.se"
+like = "planks.floor.sw"
+[[exemplar]]
+material = "planks.floor.n"
+like = "planks.floor.sw"
+[[exemplar]]
+material = "planks.floor.ne"
+like = "planks.floor.sw"
+[[exemplar]]
+material = "planks.wall"
+camera = 7
+at = [30100, -1200, 12000]
+side = 2000
+a = [30100, -1200, 14000]
+b = [30100, -3200, 12000]
 
 [shell]
 floor = 0
@@ -21,15 +111,29 @@ cell = 800
 
 [materials]
 "planks.floor" = { color = [0.30, 0.19, 0.11], count = 8 }
+"planks.floor.sw" = { color = [0.30, 0.19, 0.11], count = 8 }
+"planks.floor.se" = { color = [0.30, 0.19, 0.11], count = 8 }
+"planks.floor.n" = { color = [0.30, 0.19, 0.11], count = 8 }
+"planks.floor.ne" = { color = [0.30, 0.19, 0.11], count = 8 }
 "coffer.wall" = { color = [0.33, 0.31, 0.27], tile = [1460, 1460] }
+"coffer.wall.north" = { color = [0.33, 0.31, 0.27], tile = [1460, 1460] }
+"coffer.wall.south" = { color = [0.33, 0.31, 0.27], tile = [1460, 1460] }
+"coffer.wall.east" = { color = [0.33, 0.31, 0.27], tile = [1460, 1460] }
 "plaster.dark" = [0.16, 0.12, 0.10]
 wood = [0.30, 0.19, 0.10]
 door = [0.28, 0.16, 0.10]
+"door.west" = [0.28, 0.16, 0.10]
 "double_door.dark" = [0.26, 0.15, 0.09]
 stone = [0.36, 0.35, 0.32]
 "stone.chimney" = { color = [0.20, 0.20, 0.16], tile = [1200, 1200] }
-carpet = { color = [0.34, 0.14, 0.12], motif = [0.52, 0.34, 0.28], tile = [2700, 3050] }
-border = [0.30, 0.16, 0.12]
+"carpet.sw" = { color = [0.34, 0.14, 0.12], motif = [0.52, 0.34, 0.28], tile = [2700, 3050] }
+"border.sw" = [0.30, 0.16, 0.12]
+"carpet.se" = { color = [0.34, 0.14, 0.12], motif = [0.52, 0.34, 0.28], tile = [2700, 3050] }
+"border.se" = [0.30, 0.16, 0.12]
+"carpet.n" = { color = [0.34, 0.14, 0.12], motif = [0.52, 0.34, 0.28], tile = [2700, 3050] }
+"border.n" = [0.30, 0.16, 0.12]
+"carpet.ne" = { color = [0.34, 0.14, 0.12], motif = [0.52, 0.34, 0.28], tile = [2700, 3050] }
+"border.ne" = [0.30, 0.16, 0.12]
 "iron.root" = [0.13, 0.10, 0.07]
 "planks.vine" = { color = [0.26, 0.28, 0.26], count = 10 }
 "planks.wall" = { color = [0.21, 0.20, 0.12], count = 14 }
@@ -37,97 +141,142 @@ border = [0.30, 0.16, 0.12]
 [lighting]
 ambient = [0.12, 0.11, 0.09]
 
-[[zone]]
-box = [1998, 1998, 19584, 19314]
+[[zone]]            # hall, south-west (cam3)
+box = [1998, 1998, 9300, 8500]
+floor_material = "planks.floor.sw"
+wall_materials = { north = "coffer.wall.north", south = "coffer.wall.south", east = "coffer.wall.east" }
+[[zone]]            # hall, south-east (cam1)
+box = [9300, 1998, 19584, 10250]
+floor_material = "planks.floor.se"
+wall_materials = { north = "coffer.wall.north", south = "coffer.wall.south", east = "coffer.wall.east" }
+[[zone]]            # hall, west (cam4; split at z 8500, clear of the doors)
+box = [1998, 8500, 9300, 19314]
+floor_material = "planks.floor.n"
+wall_materials = { north = "coffer.wall.north", south = "coffer.wall.south", east = "coffer.wall.east" }
+[[zone]]            # hall, middle north (cam4)
+box = [9300, 10250, 11500, 19314]
+floor_material = "planks.floor.n"
+wall_materials = { north = "coffer.wall.north", south = "coffer.wall.south", east = "coffer.wall.east" }
+[[zone]]            # hall, north-east (cam0)
+box = [11500, 10250, 19584, 19314]
+floor_material = "planks.floor.ne"
+wall_materials = { north = "coffer.wall.north", south = "coffer.wall.south", east = "coffer.wall.east" }
 
 [[zone]]            # 003 corridor east of the hall, seen only by camera 7
-box = [21384, 6000, 30100, 17000]
+box = [21384, 6000, 30100, 16550]
 floor_material = "planks.vine"
 wall_material = "planks.wall"
-ceiling = -4800
+ceiling = -5600     # cam7's vine wall still runs above -5200 at the frame top
 fixed_ceiling = true
 [[zone]]            # dark passage beyond door 003
-box = [25100, 17000, 30100, 24000]
+box = [25100, 16550, 30100, 24000]
 floor_material = "planks.vine"
 wall_material = "planks.wall"
-ceiling = -4800
+ceiling = -5600
 fixed_ceiling = true
 
 [[door]]            # door 003
 wall = "north"
-line = 17000
-span = [23200, 25000]
-top = -3750
+line = 16550
+span = [22600, 24400]
+top = -3700
 material = "door"
 
 [[door]]            # west double door
 wall = "west"
-span = [8700, 12500]
-top = -4050
+span = [8800, 12700]
+top = -4070
 material = "double_door.dark"
 frame_depth = 160
 [[door]]            # west single door
 wall = "west"
-span = [13300, 14900]
-top = -3200
-material = "door"
+span = [13500, 15050]
+top = -3100
+material = "door.west"
 frame_depth = 160
 
-[[object]]          # fireplace (block 2) and its chimney breast
+[[object]]          # fireplace (block 2): front z 18162, shelf top -2550
 kind = "fireplace"
 wall = "north"
-span = [8700, 12480]
-depth = 1150
-mantel = -3100
-opening = [1400, 1900]
-[[object]]
+span = [9300, 12300]
+depth = 1152
+mantel = -2400
+opening = [1320, 2050]
+[[object]]          # stone hood narrowing from the mantel to the chimney
 kind = "box"
-box = [9300, 18450, 11700, 19314]
-top = -8600
-bottom = -3250
+box = [9450, 18450, 12200, 19314]
+top = -3200
+bottom = -2550
 material = "stone.chimney"
 omit = ["north"]
 [[object]]
+kind = "box"
+box = [9750, 18600, 12100, 19314]
+top = -3700
+bottom = -3200
+material = "stone.chimney"
+omit = ["north"]
+[[object]]          # chimney breast up to the ceiling
+kind = "box"
+box = [9950, 18700, 12000, 19314]
+top = -8600
+bottom = -3700
+material = "stone.chimney"
+omit = ["north"]
+# Rug (contrast vote over cams 0-4 and 6): field 6750-15100 square, a 600
+# border; cut along the floor regions so each piece has one camera.
+[[object]]
 kind = "rug"
-box = [6800, 4200, 17500, 16400]
-border = 250
-
-# Plant 42's roots across the ceiling
+box = [6750, 6750, 9300, 8500]
+material = "carpet.sw"
 [[object]]
-kind = "pipe"
-from = [10500, -8450, 18600]
-via = [[10800, -8350, 14500]]
-to = [11000, -8400, 11000]
-radius = 220
-material = "iron.root"
+kind = "rug"
+box = [9300, 6750, 15100, 10250]
+material = "carpet.se"
 [[object]]
-kind = "pipe"
-from = [11000, -8400, 11000]
-via = [[9000, -8300, 8500]]
-to = [7000, -8450, 5500]
-radius = 160
-material = "iron.root"
+kind = "rug"
+box = [6750, 8500, 9300, 15100]
+material = "carpet.n"
 [[object]]
-kind = "pipe"
-from = [11000, -8400, 11000]
-via = [[13500, -8350, 10000]]
-to = [16500, -8450, 8000]
-radius = 160
-material = "iron.root"
+kind = "rug"
+box = [9300, 10250, 11500, 15100]
+material = "carpet.n"
 [[object]]
-kind = "pipe"
-from = [10800, -8350, 14500]
-via = [[7500, -8300, 13500]]
-to = [4500, -8450, 14500]
-radius = 140
-material = "iron.root"
+kind = "rug"
+box = [11500, 10250, 15100, 15100]
+material = "carpet.ne"
 [[object]]
-kind = "pipe"
-from = [10800, -8350, 14500]
-via = [[14000, -8300, 15500]]
-to = [17000, -8450, 17500]
-radius = 140
-material = "iron.root"
+kind = "rug"
+box = [6150, 6150, 9300, 6750]
+material = "border.sw"
+[[object]]
+kind = "rug"
+box = [9300, 6150, 15700, 6750]
+material = "border.se"
+[[object]]
+kind = "rug"
+box = [6150, 6750, 6750, 8500]
+material = "border.sw"
+[[object]]
+kind = "rug"
+box = [6150, 8500, 6750, 15700]
+material = "border.n"
+[[object]]
+kind = "rug"
+box = [6750, 15100, 11500, 15700]
+material = "border.n"
+[[object]]
+kind = "rug"
+box = [11500, 15100, 15700, 15700]
+material = "border.ne"
+[[object]]
+kind = "rug"
+box = [15100, 6750, 15700, 10250]
+material = "border.se"
+[[object]]
+kind = "rug"
+box = [15100, 10250, 15700, 15100]
+material = "border.ne"
 
 [[light]]
 at = [10000, -6500, 10000]

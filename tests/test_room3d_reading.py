@@ -209,6 +209,43 @@ class BuilderKindTests(unittest.TestCase):
             n = np.cross(f[1] - f[0], f[2] - f[0])
             self.assertGreater(float(np.dot(n, [0, -1, -1])), 0)
 
+    def test_armor_stands_on_its_base_at_its_height_facing_its_side(self):
+        def bounds(extra):
+            _, mesh = self.build('[[object]]\nkind = "armor"\nat = [4000, 5000]\nbase = -500\nheight = 3500\n' + extra)
+            verts, material, pts = [], None, []
+            for line in mesh.lines:
+                if line.startswith('v '):
+                    verts.append([float(c) for c in line.split()[1:4]])
+                elif line.startswith('usemtl '):
+                    material = line.split()[1]
+                elif line.startswith('f ') and material == 'armor':
+                    pts += [verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]]
+            return np.array(pts)
+        bare = bounds('facing = "south"\nweapon = "none"\n')
+        self.assertAlmostEqual(bare[:, 1].max(), -500, delta=10)     # feet on the base
+        self.assertAlmostEqual(bare[:, 1].min(), -4020, delta=40)    # helmet crest
+        self.assertLess(bare[:, 2].min(), 5000 - 400)                # toes and visor point south
+        self.assertLess(bare[:, 2].max(), 5000 + 420)
+        north = bounds('facing = "north"\nweapon = "none"\n')
+        self.assertGreater(north[:, 2].max(), 5000 + 400)
+        halberd = bounds('facing = "south"\n')
+        self.assertAlmostEqual(halberd[:, 1].min(), -5500, delta=40)  # spike tip
+
+    def test_trophy_head_and_antlers_stand_off_the_wall(self):
+        _, mesh = self.build('[[object]]\nkind = "trophy"\nwall = "west"\nat = [-3000, 5000]\n')
+        verts, material, horn = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append([float(c) for c in line.split()[1:4]])
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'paper':
+                horn += [verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]]
+        horn = np.array(horn)
+        self.assertLess(horn[:, 1].min(), -3000 - 600)               # antlers rise above the mount
+        self.assertGreater(horn[:, 0].min(), 1764)                     # all in front of the west wall
+        self.assertGreater(np.ptp(horn[:, 2]), 1100)                   # and spread wide both ways
+
     def test_zone_can_turn_the_dado_off(self):
         reading = 'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -4200\ndado = 1200\n'
         a = Builder(load_reading_text(reading + '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'), ASSETS / 'Stage4' / 'ROOM4020.RDT')

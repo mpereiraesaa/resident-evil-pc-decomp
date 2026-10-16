@@ -4,51 +4,71 @@
 room = "ROOM7040"
 title = "C passage (return)"
 seed = 2040
+# The south and east corridors' plaster is seen by the cameras edge-on or in
+# deep shadow (cameras 0 and 1 stand 126 from the block's south face, which
+# their art draws as a black wedge): projected or lit from that art, those
+# corridors came out near black in the modern views. A tile cut from the
+# art and laid flat came out a uniform bright orange instead, and a lightly
+# lit procedural plaster a flat even tan. Those walls keep a procedural
+# plaster in the lit art's orange-brown, lit only by the sixteen sconces:
+# a dim ambient and warm pool lights (pool = spill: each lights its own
+# wall, with a steep falloff) baked on a fine vertex grid give the art's
+# pools of lamplight round each lamp with dark stretches between. The north corridor's outer wall, which cameras 3 and 4 see well
+# lit, keeps its projected art.
+unpainted = ["plaster.shade", "wood.niche"]
+untiled = ["plaster.shade", "wood.niche"]
 
 [shell]
 floor = 0
 ceiling = -4600
-floor_material = "planks"
+floor_material = "stone.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-dado = 1100
+dado = 1650          # the dado top camera 0 shows on the south wall (-1650)
 dado_material = "panel"
 chair_rail = true
 skirting = 160
-cell = 800
+cell = 350
 
 [materials]
 plaster = { color = [0.40, 0.24, 0.14], stains = 0.3 }
 "plaster.dark" = [0.18, 0.14, 0.10]
-panel = [0.20, 0.10, 0.06]
+"plaster.shade" = { color = [0.52, 0.27, 0.10], stains = 0.25 }
+"stone.floor" = [0.36, 0.33, 0.30]
+"wood.niche" = [0.06, 0.03, 0.02]
+panel = [0.30, 0.10, 0.06]
 planks = [0.22, 0.12, 0.08]
-runner = { color = [0.44, 0.08, 0.08], motif = [0.26, 0.05, 0.04] }
+runner = { color = [0.62, 0.08, 0.07], motif = [0.36, 0.04, 0.04] }
 wood = [0.24, 0.13, 0.08]
 door = [0.28, 0.16, 0.09]
 
 [lighting]
-ambient = [0.126, 0.108, 0.09]
+ambient = [0.03, 0.0225, 0.018]
+up_boost = 8.0     # the floor and runner keep the lamps' glow (they are lit in the art)
 
 [[zone]]            # south corridor
 box = [2560, 1998, 18126, 4770]
 floor_along = "x"
+wall_material = "plaster.shade"
 [[zone]]            # east corridor
 box = [18126, 1998, 20538, 19962]
+wall_material = "plaster.shade"
 [[zone]]            # north corridor
 box = [2142, 17118, 18126, 19962]
 floor_along = "x"
+wall_materials = { south = "plaster.shade" }
 
 [[object]]
 kind = "rug"
-box = [2700, 2900, 18126, 3900]
+box = [2700, 2450, 18126, 4320]
 material = "runner"
 [[object]]
 kind = "rug"
-box = [18800, 2900, 19900, 19100]
+box = [18600, 2450, 20060, 19500]
 material = "runner"
 [[object]]
 kind = "rug"
-box = [2300, 18000, 18126, 19100]
+box = [2300, 17600, 18600, 19500]
 material = "runner"
 
 [[door]]
@@ -77,57 +97,302 @@ span = [11400, 13500]
 top = -3300
 material = "door"
 
+# Sconces where the art draws them (each in an ogee-arched niche): ray hits
+# at the art's lamp height, y -3900, across cameras 0-4.
 [[sconce]]
 wall = "south"
-at = [-3300, 5500]
-candles = 1
-strength = 0.42
-reach = 3200
+at = [-3900, 5191]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "south"
+at = [-3900, 9098]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "south"
+at = [-3900, 16742]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
 wall = "north"
-at = [-3300, 8500]
-candles = 1
-strength = 0.42
-reach = 3200
+line = 4770
+at = [-3900, 3220]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
-wall = "south"
-at = [-3300, 15500]
-candles = 1
-strength = 0.42
-reach = 3200
+wall = "north"
+line = 4770
+at = [-3900, 7273]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "north"
+line = 4770
+at = [-3900, 10732]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "north"
+line = 4770
+at = [-3900, 14957]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
 wall = "east"
-at = [-3300, 7000]
-candles = 1
-strength = 0.42
-reach = 3200
+at = [-3900, 11024]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "east"
+at = [-3900, 16415]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
 wall = "west"
-at = [-3300, 9000]
-candles = 1
-strength = 0.42
-reach = 3200
-[[sconce]]
-wall = "east"
-at = [-3300, 15000]
-candles = 1
-strength = 0.42
-reach = 3200
+line = 18126
+at = [-3900, 14664]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
 wall = "north"
-at = [-3300, 7500]
-candles = 1
-strength = 0.42
-reach = 3200
+at = [-3900, 7339]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "north"
+at = [-3900, 10718]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "north"
+at = [-3900, 14927]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
 wall = "south"
-at = [-3300, 9000]
-candles = 1
-strength = 0.42
-reach = 3200
+line = 17118
+at = [-3900, 2796]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
 [[sconce]]
-wall = "north"
-at = [-3300, 16000]
-candles = 1
-strength = 0.42
-reach = 3200
+wall = "south"
+line = 17118
+at = [-3900, 10108]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+[[sconce]]
+wall = "south"
+line = 17118
+at = [-3900, 13327]
+candles = 3
+strength = 1.8
+reach = 1400
+pool = 1500
+color = [1.0, 0.72, 0.42]
+
+# The corridor walls run away from every camera (cameras 0 and 1 stand
+# 126 from the block's south face): most of them are unseen, and the
+# automatic square cut the niches' arch lines into a repeating oval
+# pattern, dark. Unseen plaster tiles from a clean, lamp-lit square of the
+# north wall in camera 4.
+[[exemplar]]
+material = "plaster"
+camera = 4
+at = [6700, -2000, 19962]
+a = [7300, -2000, 19962]
+b = [6700, -2600, 19962]
+side = 600
+
+# Ogee-arched niche outlines round every sconce (the art's dark recess
+# lines): sides from the dado up to -3700, the arch to its point at -4750,
+# 1900 wide (measured on the north wall in cameras 3 and 4).
+[[object]]
+kind = "pipe"
+from = [4241, -1100, 2038]
+via = [[4241, -3700, 2038], [4291, -4000, 2038], [4471, -4300, 2038], [4771, -4520, 2038], [5011, -4650, 2038], [5191, -4750, 2038], [5371, -4650, 2038], [5611, -4520, 2038], [5911, -4300, 2038], [6091, -4000, 2038], [6141, -3700, 2038]]
+to = [6141, -1100, 2038]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [8148, -1100, 2038]
+via = [[8148, -3700, 2038], [8198, -4000, 2038], [8378, -4300, 2038], [8678, -4520, 2038], [8918, -4650, 2038], [9098, -4750, 2038], [9278, -4650, 2038], [9518, -4520, 2038], [9818, -4300, 2038], [9998, -4000, 2038], [10048, -3700, 2038]]
+to = [10048, -1100, 2038]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [15792, -1100, 2038]
+via = [[15792, -3700, 2038], [15842, -4000, 2038], [16022, -4300, 2038], [16322, -4520, 2038], [16562, -4650, 2038], [16742, -4750, 2038], [16922, -4650, 2038], [17162, -4520, 2038], [17462, -4300, 2038], [17642, -4000, 2038], [17692, -3700, 2038]]
+to = [17692, -1100, 2038]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [2270, -1100, 4730]
+via = [[2270, -3700, 4730], [2320, -4000, 4730], [2500, -4300, 4730], [2800, -4520, 4730], [3040, -4650, 4730], [3220, -4750, 4730], [3400, -4650, 4730], [3640, -4520, 4730], [3940, -4300, 4730], [4120, -4000, 4730], [4170, -3700, 4730]]
+to = [4170, -1100, 4730]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [6323, -1100, 4730]
+via = [[6323, -3700, 4730], [6373, -4000, 4730], [6553, -4300, 4730], [6853, -4520, 4730], [7093, -4650, 4730], [7273, -4750, 4730], [7453, -4650, 4730], [7693, -4520, 4730], [7993, -4300, 4730], [8173, -4000, 4730], [8223, -3700, 4730]]
+to = [8223, -1100, 4730]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [9782, -1100, 4730]
+via = [[9782, -3700, 4730], [9832, -4000, 4730], [10012, -4300, 4730], [10312, -4520, 4730], [10552, -4650, 4730], [10732, -4750, 4730], [10912, -4650, 4730], [11152, -4520, 4730], [11452, -4300, 4730], [11632, -4000, 4730], [11682, -3700, 4730]]
+to = [11682, -1100, 4730]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [14007, -1100, 4730]
+via = [[14007, -3700, 4730], [14057, -4000, 4730], [14237, -4300, 4730], [14537, -4520, 4730], [14777, -4650, 4730], [14957, -4750, 4730], [15137, -4650, 4730], [15377, -4520, 4730], [15677, -4300, 4730], [15857, -4000, 4730], [15907, -3700, 4730]]
+to = [15907, -1100, 4730]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [20498, -1100, 10074]
+via = [[20498, -3700, 10074], [20498, -4000, 10124], [20498, -4300, 10304], [20498, -4520, 10604], [20498, -4650, 10844], [20498, -4750, 11024], [20498, -4650, 11204], [20498, -4520, 11444], [20498, -4300, 11744], [20498, -4000, 11924], [20498, -3700, 11974]]
+to = [20498, -1100, 11974]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [20498, -1100, 15465]
+via = [[20498, -3700, 15465], [20498, -4000, 15515], [20498, -4300, 15695], [20498, -4520, 15995], [20498, -4650, 16235], [20498, -4750, 16415], [20498, -4650, 16595], [20498, -4520, 16835], [20498, -4300, 17135], [20498, -4000, 17315], [20498, -3700, 17365]]
+to = [20498, -1100, 17365]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [18166, -1100, 13714]
+via = [[18166, -3700, 13714], [18166, -4000, 13764], [18166, -4300, 13944], [18166, -4520, 14244], [18166, -4650, 14484], [18166, -4750, 14664], [18166, -4650, 14844], [18166, -4520, 15084], [18166, -4300, 15384], [18166, -4000, 15564], [18166, -3700, 15614]]
+to = [18166, -1100, 15614]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [6389, -1100, 19922]
+via = [[6389, -3700, 19922], [6439, -4000, 19922], [6619, -4300, 19922], [6919, -4520, 19922], [7159, -4650, 19922], [7339, -4750, 19922], [7519, -4650, 19922], [7759, -4520, 19922], [8059, -4300, 19922], [8239, -4000, 19922], [8289, -3700, 19922]]
+to = [8289, -1100, 19922]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [9768, -1100, 19922]
+via = [[9768, -3700, 19922], [9818, -4000, 19922], [9998, -4300, 19922], [10298, -4520, 19922], [10538, -4650, 19922], [10718, -4750, 19922], [10898, -4650, 19922], [11138, -4520, 19922], [11438, -4300, 19922], [11618, -4000, 19922], [11668, -3700, 19922]]
+to = [11668, -1100, 19922]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [13977, -1100, 19922]
+via = [[13977, -3700, 19922], [14027, -4000, 19922], [14207, -4300, 19922], [14507, -4520, 19922], [14747, -4650, 19922], [14927, -4750, 19922], [15107, -4650, 19922], [15347, -4520, 19922], [15647, -4300, 19922], [15827, -4000, 19922], [15877, -3700, 19922]]
+to = [15877, -1100, 19922]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [1846, -1100, 17158]
+via = [[1846, -3700, 17158], [1896, -4000, 17158], [2076, -4300, 17158], [2376, -4520, 17158], [2616, -4650, 17158], [2796, -4750, 17158], [2976, -4650, 17158], [3216, -4520, 17158], [3516, -4300, 17158], [3696, -4000, 17158], [3746, -3700, 17158]]
+to = [3746, -1100, 17158]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [9158, -1100, 17158]
+via = [[9158, -3700, 17158], [9208, -4000, 17158], [9388, -4300, 17158], [9688, -4520, 17158], [9928, -4650, 17158], [10108, -4750, 17158], [10288, -4650, 17158], [10528, -4520, 17158], [10828, -4300, 17158], [11008, -4000, 17158], [11058, -3700, 17158]]
+to = [11058, -1100, 17158]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"
+[[object]]
+kind = "pipe"
+from = [12377, -1100, 17158]
+via = [[12377, -3700, 17158], [12427, -4000, 17158], [12607, -4300, 17158], [12907, -4520, 17158], [13147, -4650, 17158], [13327, -4750, 17158], [13507, -4650, 17158], [13747, -4520, 17158], [14047, -4300, 17158], [14227, -4000, 17158], [14277, -3700, 17158]]
+to = [14277, -1100, 17158]
+radius = 22
+segments = 5
+caps = false
+material = "wood.niche"

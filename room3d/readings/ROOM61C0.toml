@@ -3,14 +3,26 @@
 # clothes under it on the north side, low dressers with clothes rails along
 # the south side; door at the west end of the north wall. The cameras hang
 # over the dressers, so the south wall stands behind them (collision block 0
-# is the dresser run, not the wall).
+# is the dresser run, not the wall). Shell, cabinet and wardrobes cast back
+# from cams 0-2: end wall x 13850, north wall z 5800, south 1700, frieze
+# under the ceiling from -5800; the wall cabinet's top-front corner
+# triangulated (cams 0, 1: x 4650, z 4880, -4250), the south wardrobes'
+# fronts at z 2920 with tops at -2800 (cams 1, 2 agree there).
 room = "ROOM61C0"
 title = "Wardrobe closet (return)"
 seed = 2800
+# Unseen plaster tiles from cam1's north wall above the cabinet.
+[[exemplar]]
+material = "plaster"
+camera = 1
+at = [6700, -4700, 5800]
+side = 800
+a = [7500, -4700, 5800]
+b = [6700, -5500, 5800]
 
 [shell]
 floor = 0
-ceiling = -4200
+ceiling = -6300
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
@@ -25,12 +37,14 @@ wood = [0.26, 0.14, 0.08]
 door = [0.30, 0.18, 0.10]
 "books.clothes" = { color = [0.30, 0.16, 0.10], shelves = 3 }
 linen = [0.42, 0.36, 0.40]
+"panel.frieze" = [0.14, 0.16, 0.15]
+iron = [0.55, 0.55, 0.55]
 
 [lighting]
 ambient = [0.13, 0.13, 0.11]
 
-[[zone]]            # the closet; the south wall stands behind the dressers (cameras hang over them)
-box = [1924, 1700, 12657, 5472]
+[[zone]]
+box = [1924, 1700, 13850, 5800]
 floor_along = "x"
 
 [[door]]
@@ -39,62 +53,89 @@ span = [1924, 4100]
 top = -3200
 material = "door"
 
-[[object]]          # long wall cabinet on the north side (collision block 2), shelves of clothes under it
-kind = "box"
-box = [4224, 4240, 12657, 5472]
-top = -2200
-bottom = -1200
-material = "wood"
-omit = ["north"]
+[[object]]          # dark patterned frieze under the ceiling (cam1's end wall)
+kind = "wall_band"
+wall = "east"
+span = [1700, 5800]
+y = [-6300, -5800]
+material = "panel.frieze"
+rail = false
 [[object]]
-kind = "bookcase"
-box = [4224, 4700, 12657, 5472]
-top = -1200
-front = "south"
-books = "books.clothes"
-[[object]]          # low dressers along the south side (block 0) with clothes rails above
+kind = "wall_band"
+wall = "north"
+span = [1924, 13850]
+y = [-6300, -5800]
+material = "panel.frieze"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+span = [1924, 13850]
+y = [-6300, -5800]
+material = "panel.frieze"
+rail = false
+
+[[object]]          # long wall cabinet on the north wall
 kind = "box"
-box = [4600, 1700, 12657, 3110]
+box = [4650, 4880, 13850, 5800]
+top = -4250
+bottom = -2700
+material = "wood"
+[[object]]          # clothes hanging under it
+kind = "box"
+box = [4700, 4500, 13800, 5700]
+top = -2700
+bottom = -900
+material = "linen"
+[[object]]          # low unit under the hanging clothes (collision block 2)
+kind = "box"
+box = [4650, 4240, 13850, 5800]
 top = -900
 material = "wood"
-omit = ["bottom", "south"]
-[[object]]
-kind = "box"
-box = [4800, 2300, 12400, 2420]
-top = -1950
-bottom = -1850
-material = "brass"
-[[object]]          # hanging clothes
-kind = "box"
-box = [5000, 2000, 7800, 2750]
-top = -1850
-bottom = -1000
-material = "linen"
-[[object]]
-kind = "box"
-box = [8600, 2000, 12200, 2750]
-top = -1850
-bottom = -1000
-material = "linen"
-[[object]]          # rail posts
-kind = "box"
-box = [4800, 2310, 4900, 2410]
-top = -1950
-bottom = -900
-material = "brass"
-[[object]]
-kind = "box"
-box = [12300, 2310, 12400, 2410]
-top = -1950
-bottom = -900
-material = "brass"
 
-[[chandelier]]
-at = [10500, 3500]
-y = -3950
-radius = 260
-globes = 3
-globe_radius = 80
-ceiling = -4200
+# Wardrobes along the south wall, clothes on rails over their tops
+[[object]]
+kind = "box"
+box = [5700, 1700, 9000, 2920]
+top = -2700
+material = "wood"
+[[object]]
+kind = "box"
+box = [5800, 1900, 8900, 2800]
+top = -2800
+bottom = -2700
+material = "linen"
+[[object]]
+kind = "box"
+box = [9200, 1700, 12450, 2920]
+top = -2700
+material = "wood"
+[[object]]
+kind = "box"
+box = [9300, 1900, 12350, 2800]
+top = -2800
+bottom = -2700
+material = "linen"
+[[object]]
+kind = "box"
+box = [12600, 1700, 13850, 2920]
+top = -2700
+material = "wood"
+[[object]]
+kind = "box"
+box = [12700, 1900, 13750, 2800]
+top = -2800
+bottom = -2700
+material = "linen"
+[[object]]          # the rail along the wardrobes
+kind = "box"
+box = [5700, 2310, 13850, 2400]
+top = -2900
+bottom = -2820
+material = "iron"
+
+[[light]]           # the flush ceiling lamp near the east end (cam1); no fitting is modelled
+at = [10860, -5900, 3600]  # (a hanging one stood between cam2 and the floor)
+color = [1.0, 0.92, 0.75]
 strength = 0.35
-reach = 5000
+reach = 6000

@@ -8,6 +8,7 @@
 room = "ROOM3090"
 title = "Underground generator"
 seed = 3090
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -131,3 +132,15 @@ at = [9000, -3200, 4500]
 color = [0.85, 0.95, 0.80]
 strength = 0.35
 reach = 6000
+
+[[exemplar]]
+material = "rock.cave"
+camera = 2
+at = [12358, -3275, 6894]
+a = [13258, -3275, 6894]
+b = [12358, -4175, 6894]
+side = 1600
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

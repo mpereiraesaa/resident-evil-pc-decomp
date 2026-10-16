@@ -3,32 +3,93 @@
 # ROOM1060's frame (identical footprint, stair and gallery edges, the 1F floor
 # 6800 below this room's floor), so this reading inherits the 1F hall reading
 # moved down a storey: the cameras up here look over the balustrades into the
-# real hall, its arcades, rugs and stair, instead of a walled shaft. Only the
-# gallery-level doors are added here.
+# real hall, its arcades, rugs and stair, instead of a walled shaft. Added
+# here: the art cameras, the gallery-level doors and this room's paint rules.
 room = "ROOM7030"
 title = "Main hall 2F (return)"
 seed = 2030
 base = { reading = "ROOM1060", y = 6800 }   # the 1F galleries stand at -6800 (fitted to the 1F cameras)
+# This room's art was rendered from cameras 3000 units lower than the RDT's
+# (the player walks the galleries at y = 0, but the art's galleries sit 3000
+# above the RDT cameras' floor): moved down 3000, every camera's doors,
+# corners, gallery rails and the 1F below land on the collision-fitted
+# hall; at the RDT cameras the art smeared carpet up the walls. Written as
+# "artcam" lines in the .cameras sidecar; the tools and runtime that read them
+# are a separate change (until it lands this key is ignored, and the paint
+# rules below, chosen through the art cameras, sample the wrong squares).
+art_offset = [0, 3000, 0]
+# The balustrades and the 1F stair are seen from up here only between other
+# balusters or far below, a few pixels each, and the art's rails do not stand
+# where these do: none of them is painted; they tile from the panelling and
+# the gallery carpet.
+unpainted = ["wood", "runner", "panel.stair"]
 
-# Gallery-level doors (door zones of ROOM2030.RDT)
+# Gallery-level doors (door zones of ROOM2030.RDT), framed as the art shows
+# them through the art cameras: the east pair at z 6900-9400 and 19100-21900
+# (cameras 3 and 4), the west double door at z 14850-18900 (camera 1).
 [[door]]
 wall = "east"
-span = [7000, 9000]
+span = [6950, 9350]
 bottom = 0
-top = -3300
+top = -4200
 material = "door"
+frame = "door"   # painted with the door: the art's frame mouldings lie inside the span
 [[door]]
 wall = "east"
-span = [19000, 22000]
+span = [19100, 21900]
 bottom = 0
-top = -3300
+top = -4200
 material = "door"
+frame = "door"   # painted with the door: the art's frame mouldings lie inside the span
 [[door]]
 wall = "west"
-span = [15000, 18800]
+span = [14850, 18900]
 bottom = 0
-top = -3300
+top = -3850
 material = "door"
+frame = "door"
+
+# The panelling where no camera up here paints it (and the balusters): one
+# lit panel of the east wall's wainscot in camera 3 (the automatic squares
+# came from the shadowed far walls and tiled dark olive).
+[[exemplar]]
+material = "panel"
+camera = 3
+at = [32085, 0, 16500]
+a = [32085, 0, 18100]
+b = [32085, -1600, 16500]
+side = 1600
+[[exemplar]]
+material = "wood"
+like = "panel"
+[[exemplar]]
+material = "panel.stair"
+like = "panel"
+[[exemplar]]
+material = "runner"
+like = "carpet"
+[[exemplar]]
+material = "stone"
+like = "marble"
+# The 1F floor where no camera up here paints it: camera 2's evenly lit marble
+# in the west part of the hall (camera 4's square, dim and under the gallery,
+# tiled at 1.8x into an orange grid).
+[[exemplar]]
+material = "marble"
+camera = 2
+at = [5600, 6800, 2600]
+side = 1800
 
 [materials]         # the upper walls read paler cream than the hall below
 plaster = { color = [0.86, 0.80, 0.64], stains = 0.1 }
+
+# The fanlight over the entrance, which no camera up here (nor below) sees:
+# it takes the art's own stained glass, a square of the landing window that
+# camera 0 shows close (its procedural glass was saturated primaries).
+[[exemplar]]
+material = "fanlight"
+camera = 0
+at = [16520, -1500, 26827]
+a = [17720, -1500, 26827]
+b = [16520, -2700, 26827]
+side = 1200

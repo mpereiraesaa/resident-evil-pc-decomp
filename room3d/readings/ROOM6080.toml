@@ -4,15 +4,28 @@
 # east-end walls only, glass-topped display cabinets on legs (some with red
 # lamps) along the inner walls, full-height dark arched windows on the east
 # side (drawn square-headed), dark statue niches at the two corridor ends.
-# Corridors from ROOM1080.RDT blocks 1,2,7,13,0; cabinets from the flags-512
-# blocks; niche and window positions picked from cam1/cam2.
+# Shell, cabinets, lamps, doors and windows cast back from cams 0-3 (floor
+# lines, cabinet tops at -1750, lamps triangulated from cams 0 and 1); the
+# walls stand where the art puts them, outside the collision at the west
+# end (x 1145) and the south corridor's north side (z 7030). The niches the
+# first reading had are the two small arched windows.
 room = "ROOM6080"
 title = "L passage (return)"
 seed = 1080
+# The arched windows are near-black recesses in the art: dark glass
+# throughout (painted, the cameras' few pixels of them tinted the rest grey).
+unpainted = ["glass_dark"]
+[[exemplar]]        # the lattice dado, cam0's near south stretch
+material = "grating.lattice"
+camera = 0
+at = [11000, -200, 1665]
+side = 1000
+a = [12000, -200, 1665]
+b = [11000, -1200, 1665]
 
 [shell]
 floor = 0
-ceiling = -5200
+ceiling = -5900
 floor_material = "plaster.floor"
 wall_material = "stripes"
 ceiling_material = "planks.ceiling"
@@ -23,10 +36,12 @@ cell = 800
 stripes = { color = [0.84, 0.76, 0.64], stripe = [0.64, 0.32, 0.27], count = 10 }
 "plaster.floor" = { color = [0.47, 0.39, 0.29], peel = 0.72, under = [0.16, 0.12, 0.09], stains = 1.4, tile = [2800, 2800] }
 "grating.lattice" = [0.16, 0.13, 0.10]
-"glass_dark" = [0.16, 0.20, 0.24]
+"glass_dark" = [0.05, 0.05, 0.07]   # the arches read near black in the art
+"glass_dark.tracery" = [0.20, 0.17, 0.22]   # the two small windows: cams 1, 2 paint their tracery
 "glass_dark.case" = [0.22, 0.18, 0.14]
 "marble_dark.niche" = [0.20, 0.19, 0.18]
-shade = [0.62, 0.22, 0.16]
+shade = [0.14, 0.05, 0.04]
+"wood.cabinet" = [0.16, 0.09, 0.06]
 "planks.ceiling" = { color = [0.46, 0.30, 0.18], count = 12 }
 "panel.iron" = [0.10, 0.09, 0.08]
 wood = [0.22, 0.14, 0.09]
@@ -37,262 +52,231 @@ door = [0.26, 0.17, 0.10]
 ambient = [0.13, 0.11, 0.08]
 
 [[zone]]            # south corridor
-box = [2545, 1645, 25678, 6577]
+box = [1145, 1665, 25563, 7030]
 floor_along = "x"
 [[zone]]            # east corridor
-box = [20967, 6577, 25678, 26305]
+box = [20967, 7030, 25563, 26465]
 
-[[door]]
+[[door]]            # west end (cam0; bottom on the floor line)
 wall = "west"
-span = [2900, 5500]
-top = -3400
+span = [3176, 5244]
+top = -3850
 material = "door"
-[[door]]
+[[door]]            # north end (cam3)
 wall = "north"
-span = [23300, 26300]
-top = -3400
+span = [23650, 25440]
+top = -3740
 material = "door"
 group = "north_door"
 
+# Tall arched windows over the lattice dado: south wall (cams 0, 1) and the
+# east wall (cams 2, 3); small arched ones at the junction (cam1 east end,
+# cam2 south wall).
+[[window]]
+wall = "south"
+kind = "arch"
+at = 6300
+half = 600
+sill = -1300
+height = 3400
+glass = "glass_dark"
+frame = "wood"
+color = [0.55, 0.60, 0.70]
+strength = 0.10
+reach = 4000
+[[window]]
+wall = "south"
+kind = "arch"
+at = 12200
+half = 600
+sill = -1300
+height = 3400
+glass = "glass_dark"
+frame = "wood"
+color = [0.55, 0.60, 0.70]
+strength = 0.10
+reach = 4000
 [[window]]
 wall = "east"
-kind = "rect"
-at = 11000
-half = 900
-sill = -150
-height = 3850
-panes = 2
-transom = -2900
+kind = "arch"
+at = 11500
+half = 600
+sill = -1300
+height = 3400
 glass = "glass_dark"
+frame = "wood"
 color = [0.55, 0.60, 0.70]
-strength = 0.14
-reach = 5000
+strength = 0.10
+reach = 4000
 [[window]]
 wall = "east"
-kind = "rect"
-at = 16500
-half = 900
-sill = -150
-height = 3850
-panes = 2
-transom = -2900
+kind = "arch"
+at = 16000
+half = 600
+sill = -1300
+height = 3400
 glass = "glass_dark"
+frame = "wood"
 color = [0.55, 0.60, 0.70]
-strength = 0.14
-reach = 5000
+strength = 0.10
+reach = 4000
 [[window]]
 wall = "east"
-kind = "rect"
-at = 22000
-half = 900
-sill = -150
-height = 3850
-panes = 2
-transom = -2900
+kind = "arch"
+at = 20100
+half = 600
+sill = -1300
+height = 3400
 glass = "glass_dark"
+frame = "wood"
 color = [0.55, 0.60, 0.70]
-strength = 0.14
-reach = 5000
+strength = 0.10
+reach = 4000
+[[window]]
+wall = "east"
+kind = "arch"
+at = 24400
+half = 600
+sill = -1300
+height = 3400
+glass = "glass_dark"
+frame = "wood"
+color = [0.55, 0.60, 0.70]
+strength = 0.10
+reach = 4000
+[[window]]
+wall = "south"
+kind = "arch"
+at = 22050
+half = 500
+sill = -1750
+height = 2700
+glass = "glass_dark.tracery"
+frame = "wood"
+color = [0.55, 0.60, 0.70]
+strength = 0.10
+reach = 4000
+[[window]]
+wall = "east"
+kind = "arch"
+at = 5500
+half = 470
+sill = -1750
+height = 2650
+glass = "glass_dark.tracery"
+frame = "wood"
+color = [0.55, 0.60, 0.70]
+strength = 0.10
+reach = 4000
 
-[[column]]
-at = [21250, 6850]
-top = -4750
-radius = 320
+# Display cabinets (collision blocks 15, 14, 9, 8, 4, 3; fronts and tops
+# from the art): dark wood with glass, top at -1750, lamps on five.
+[[object]]
+kind = "box"
+box = [4900, 5400, 6800, 7030]
+top = -1750
+material = "wood.cabinet"
+[[object]]
+kind = "box"
+box = [8900, 5400, 11200, 7030]
+top = -1750
+material = "wood.cabinet"
+[[object]]
+kind = "box"
+box = [17300, 5400, 19200, 7030]
+top = -1750
+material = "wood.cabinet"
+[[object]]
+kind = "box"
+box = [20967, 8700, 22000, 10500]
+top = -1750
+material = "wood.cabinet"
+[[object]]
+kind = "box"
+box = [20967, 17300, 22000, 19300]
+top = -1750
+material = "wood.cabinet"
+[[object]]
+kind = "box"
+box = [20967, 21650, 22050, 23800]
+top = -1750
+material = "wood.cabinet"
+[[object]]
+kind = "lamp"
+at = [5900, 6200]
+base = -1750
+height = 500
+shade_radius = 170
+[[object]]
+kind = "lamp"
+at = [10100, 6100]
+base = -1750
+height = 500
+shade_radius = 170
+[[object]]
+kind = "lamp"
+at = [18200, 6200]
+base = -1750
+height = 500
+shade_radius = 170
+[[object]]
+kind = "lamp"
+at = [21500, 9500]
+base = -1750
+height = 500
+shade_radius = 170
+[[object]]
+kind = "lamp"
+at = [21550, 18700]
+base = -1750
+height = 500
+shade_radius = 170
+[[object]]
+kind = "lamp"
+at = [21700, 22640]
+base = -1750
+height = 500
+shade_radius = 170
 
-# Display cabinets: dark wood cases on legs with a glass body, lamps on some
-[[object]]
-kind = "table"
-box = [4501, 5183, 7173, 6577]
-top = -700
-thickness = 120
-leg = 110
-[[object]]
-kind = "box"
-box = [4561, 5243, 7113, 6517]
-top = -1300
-bottom = -700
-material = "glass_dark.case"
-[[object]]
-kind = "box"
-box = [4501, 5183, 7173, 6577]
-top = -1380
-bottom = -1300
-material = "wood"
-[[object]]
-kind = "lamp"
-at = [4901, 5880]
-base = -1380
-height = 850
-shade_radius = 240
-[[object]]
-kind = "table"
-box = [8410, 5129, 11611, 6577]
-top = -700
-thickness = 120
-leg = 110
-[[object]]
-kind = "box"
-box = [8470, 5189, 11551, 6517]
-top = -1300
-bottom = -700
-material = "glass_dark.case"
-[[object]]
-kind = "box"
-box = [8410, 5129, 11611, 6577]
-top = -1380
-bottom = -1300
-material = "wood"
-[[object]]
-kind = "lamp"
-at = [8810, 5853]
-base = -1380
-height = 850
-shade_radius = 240
-[[object]]
-kind = "table"
-box = [16910, 5116, 19532, 6577]
-top = -700
-thickness = 120
-leg = 110
-[[object]]
-kind = "box"
-box = [16970, 5176, 19472, 6517]
-top = -1300
-bottom = -700
-material = "glass_dark.case"
-[[object]]
-kind = "box"
-box = [16910, 5116, 19532, 6577]
-top = -1380
-bottom = -1300
-material = "wood"
-[[object]]
-kind = "lamp"
-at = [17310, 5846]
-base = -1380
-height = 850
-shade_radius = 240
-[[object]]
-kind = "table"
-box = [20967, 8380, 22394, 10875]
-top = -700
-thickness = 120
-leg = 110
-[[object]]
-kind = "box"
-box = [21027, 8440, 22334, 10815]
-top = -1300
-bottom = -700
-material = "glass_dark.case"
-[[object]]
-kind = "box"
-box = [20967, 8380, 22394, 10875]
-top = -1380
-bottom = -1300
-material = "wood"
-[[object]]
-kind = "table"
-box = [20967, 17581, 22390, 19790]
-top = -700
-thickness = 120
-leg = 110
-[[object]]
-kind = "box"
-box = [21027, 17641, 22330, 19730]
-top = -1300
-bottom = -700
-material = "glass_dark.case"
-[[object]]
-kind = "box"
-box = [20967, 17581, 22390, 19790]
-top = -1380
-bottom = -1300
-material = "wood"
-[[object]]
-kind = "lamp"
-at = [21678, 17981]
-base = -1380
-height = 850
-shade_radius = 240
-[[object]]
-kind = "table"
-box = [20967, 21428, 22492, 24511]
-top = -700
-thickness = 120
-leg = 110
-[[object]]
-kind = "box"
-box = [21027, 21488, 22432, 24451]
-top = -1300
-bottom = -700
-material = "glass_dark.case"
-[[object]]
-kind = "box"
-box = [20967, 21428, 22492, 24511]
-top = -1380
-bottom = -1300
-material = "wood"
-[[object]]
-kind = "lamp"
-at = [21729, 21828]
-base = -1380
-height = 850
-shade_radius = 240
-
-# Dark lattice dado on the south wall and the east end
+# Dark lattice dado along the outer walls (south and east)
 [[object]]
 kind = "wall_band"
 wall = "south"
-span = [2545, 25678]
+span = [1145, 25563]
 y = [-1300, 0]
 material = "grating.lattice"
 [[object]]
 kind = "wall_band"
 wall = "east"
-span = [1645, 8200]
+span = [1665, 26465]
 y = [-1300, 0]
 material = "grating.lattice"
-line = 25678
-
-# Arched statue niches closing the two corridor ends (cam1, cam2)
-[[painting]]
-wall = "south"
-span = [21550, 22650]
-y = [-4300, -1500]
-material = "marble_dark.niche"
-frame = "wood"
-[[painting]]
-wall = "east"
-span = [5700, 6800]
-y = [-4300, -1500]
-material = "marble_dark.niche"
-frame = "wood"
-line = 25678
+line = 25563
 
 [[chandelier]]
 at = [9000, 4100]
-y = -3700
+y = -4300
 radius = 260
 globes = 3
 globe_radius = 80
-ceiling = -5200
+ceiling = -5900
 strength = 0.30
 reach = 5000
 [[chandelier]]
 at = [18500, 4100]
-y = -3700
+y = -4300
 radius = 260
 globes = 3
 globe_radius = 80
-ceiling = -5200
+ceiling = -5900
 strength = 0.30
 reach = 5000
 [[chandelier]]
 at = [23300, 15000]
-y = -3700
+y = -4300
 radius = 260
 globes = 3
 globe_radius = 80
-ceiling = -5200
+ceiling = -5900
 strength = 0.30
 reach = 5000

@@ -6,6 +6,7 @@
 room = "ROOM30B0"
 title = "Boulder 1 passage"
 seed = 3110
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -58,21 +59,14 @@ top = -3600
 material = "door.red"
 frame = "stone"
 
-[[sconce]]
-wall = "south"
-at = [-3200, 10000]
-candles = 1
-strength = 0.5
-reach = 4000
-[[sconce]]
-wall = "south"
-at = [-3200, 20000]
-candles = 1
-strength = 0.5
-reach = 4000
-[[sconce]]
-wall = "east"
-at = [-3200, 6000]
-candles = 1
-strength = 0.5
-reach = 4000
+[[exemplar]]
+material = "rock.cave"
+camera = 4
+at = [3937, -2615.48, 11772]
+a = [4837, -2615.48, 11772]
+b = [3937, -3515.48, 11772]
+side = 1600
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

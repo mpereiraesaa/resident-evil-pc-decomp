@@ -11,7 +11,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E402
                                assign_polygon, box_axes, clip_polygon, fit_square,
-                               material_patches, polygon_area, read_paint_rules, silhouette_band, write_proj)
+                               art_cameras, material_patches, metal_shade, obj_groups, polygon_area,
+                               read_art_offsets, read_paint_rules, read_shiny,
+                               silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
                 min_piece=150.0 ** 2, min_sharpness=0.004)
@@ -59,6 +61,25 @@ class PatchFadeTests(unittest.TestCase):
         self.assertNotIn(0, fades)
         self.assertGreaterEqual(tiles[1], 0)
 
+    def test_backdrop_camera_can_supply_named_art_without_projecting_mesh(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'backdrop 1\nexemplar sign 1 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (130, 65, 30)).save(root / 'camera1-original.png')
+            piece = wall(0, 1000)
+            split = dict(obj=obj, pieces=[piece], materials=['sign'],
+                         areas=np.array([polygon_area(piece[:, :3])]),
+                         cameras={1: camera(index=1)}, views={}, vertex_records=[[1, 2, 3, 4]])
+            patches, tiles, colours, _ = material_patches(split, np.array([-1]), root)
+        self.assertEqual(len(patches), 1)
+        self.assertEqual(patches[0]['camera'], 1)
+        self.assertEqual(tiles.tolist(), [0])
+        self.assertEqual(len(colours), 4)
+
+
     def test_named_crop_blends_even_when_only_a_small_surface_sliver_is_unseen(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as directory:
@@ -76,6 +97,7 @@ class PatchFadeTests(unittest.TestCase):
         self.assertGreaterEqual(tiles[0], 0)
         self.assertIn(0, fades)
         np.testing.assert_allclose(fades[0][1:3], [0, 0])
+
 
     def test_wider_fade_blends_art_before_the_tile_boundary(self):
         from PIL import Image
@@ -97,6 +119,19 @@ class PatchFadeTests(unittest.TestCase):
 
 
 class MaterialCameraTests(unittest.TestCase):
+    def test_edge_exemption_keeps_depth_occlusion_gate(self):
+        from room3d_projection import read_material_edge_exemptions
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.with_suffix('.cameras').write_text('# noedge door\n')
+            self.assertEqual(read_material_edge_exemptions(obj), {'door'})
+        surface = wall(-500, 500)[:, :3]
+        v = view(camera())
+        v.edges = np.ones((240, 320), dtype=bool)
+        self.assertFalse(v.visible(surface, .03))
+        self.assertTrue(v.visible(surface, .03, edge_guard=False))
+        v.depth[:] = 1000
+        self.assertFalse(v.visible(surface, .03, edge_guard=False))
     def test_material_facing_override_preserves_other_material_gate(self):
         from room3d_projection import assign
         with tempfile.TemporaryDirectory() as directory:
@@ -127,20 +162,6 @@ class MaterialCameraTests(unittest.TestCase):
             coherent_cameras(split, overridden)
         self.assertEqual(default.tolist(), [0, 1])
         self.assertEqual(overridden.tolist(), [1, 1])
-
-    def test_edge_exemption_keeps_depth_occlusion_gate(self):
-        from room3d_projection import read_material_edge_exemptions
-        with tempfile.TemporaryDirectory() as directory:
-            obj = Path(directory) / 'room.obj'
-            obj.with_suffix('.cameras').write_text('# noedge door\n')
-            self.assertEqual(read_material_edge_exemptions(obj), {'door'})
-        surface = wall(-500, 500)[:, :3]
-        v = view(camera())
-        v.edges = np.ones((240, 320), dtype=bool)
-        self.assertFalse(v.visible(surface, .03))
-        self.assertTrue(v.visible(surface, .03, edge_guard=False))
-        v.depth[:] = 1000
-        self.assertFalse(v.visible(surface, .03, edge_guard=False))
 
     def test_material_sharpness_override_preserves_other_material_gate(self):
         from room3d_projection import assign
@@ -281,6 +302,17 @@ class AssignTests(unittest.TestCase):
         self.assertEqual([c for _, c in pieces], [1])
 
 
+class GroupLineTests(unittest.TestCase):
+    def test_bare_g_line_ends_the_group(self):
+        # The builder writes a bare "g" after a grouped part (an auto-hidden
+        # door): faces after it must not stay hidden with that door.
+        self.assertEqual(obj_groups('g door_0'), frozenset(['door_0']))
+        self.assertEqual(obj_groups('g'), frozenset())
+        self.assertEqual(obj_groups('g a b'), frozenset(['a', 'b']))
+        self.assertIsNone(obj_groups('usemtl g'))
+        self.assertIsNone(obj_groups('f 1 2 3'))
+
+
 class SharpnessTests(unittest.TestCase):
     def test_square_on_wall_is_sharp_and_a_grazing_floor_is_not(self):
         # camera 6000 in front of the wall plane z = 0, focal 300: 0.05 px per unit
@@ -392,6 +424,43 @@ class SidecarTests(unittest.TestCase):
             self.assertEqual(exemplars['runner']['camera'], 6)
             self.assertEqual(exemplars['runner']['side'], 1200.0)
             np.testing.assert_array_equal(exemplars['runner']['b'], [17800, -12, 11300])
+
+    def test_art_offsets_move_the_named_cameras_only(self):
+        assets = next((q / 'assets' / 'USA' for q in Path(__file__).resolve().parents
+                       if (q / 'assets' / 'USA' / 'Stage2').is_dir()), None)
+        if assets is None:
+            self.skipTest('no assets')
+        rdt = assets / 'Stage2' / 'ROOM2030.RDT'
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room2030.obj'
+            obj.with_suffix('.cameras').write_text('hide 0 stair\nartcam 1 0 3000 0\n')
+            self.assertEqual(list(read_art_offsets(obj)), [1])
+            plain = {c['index']: c for c in art_cameras(rdt, Path(tmp) / 'none.obj')}
+            moved = {c['index']: c for c in art_cameras(rdt, obj)}
+            np.testing.assert_array_equal(moved[0]['origin'], plain[0]['origin'])
+            np.testing.assert_array_equal(np.subtract(moved[1]['origin'], plain[1]['origin']), [0, 3000, 0])
+            np.testing.assert_array_equal(np.subtract(moved[1]['target'], plain[1]['target']), [0, 3000, 0])
+            self.assertEqual(moved[1]['fov'], plain[1]['fov'])
+
+    def test_shiny_materials_are_read_from_projset_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room2050.obj'
+            obj.with_suffix('.cameras').write_text('nopaint brick\nprojset min_sharpness 0.008\n'
+                                                   'projset shine.armor 1\nprojset shine.brass 1  # knobs\n')
+            self.assertEqual(read_shiny(obj), {'armor', 'brass'})
+            self.assertEqual(read_shiny(Path(tmp) / 'none.obj'), set())
+
+    def test_metal_shade_lights_facets_toward_the_key_light(self):
+        towards = np.array([1.0, 0.0, 0.0])
+        up = metal_shade(np.array([0.0, -1.0, 0.0]), towards)
+        lit_side = metal_shade(np.array([0.8, -0.6, 0.0]), towards)   # facing the light: highlight
+        away = metal_shade(np.array([-1.0, 0.0, 0.0]), towards)
+        below = metal_shade(np.array([0.0, 1.0, 0.0]), towards)
+        self.assertAlmostEqual(away, 0.55)                              # ambient only
+        self.assertAlmostEqual(below, 0.55)
+        self.assertAlmostEqual(lit_side, 2.0)                           # full diffuse plus highlight
+        self.assertGreater(lit_side, up)
+        self.assertGreater(up, away)
 
     def test_paint_rules_without_sidecar_are_empty(self):
         with tempfile.TemporaryDirectory() as tmp:

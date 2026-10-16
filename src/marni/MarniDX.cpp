@@ -11,6 +11,7 @@
 // raw COM pointers moved into a single private Impl. Behaviour is unchanged
 // from the previous working build — just re-encapsulated.
 #include "MarniDX.h"
+#include "../DebugPrint.h"
 
 #include <new>
 #include <d3d11.h>
@@ -19,6 +20,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include "../game/Profile.h"
 #include <cmath>
 #include <string>
 #include "../game/Types.h"
@@ -28,6 +30,7 @@
 // config.ini [Display] VSync (Globals.cpp). Declared locally rather than
 // pulling all of Globals.h into the Marni layer.
 extern BOOL g_bVSync;
+bool QaMode_Turbo(void);   // QaMode.cpp
 extern bool g_bSmaa;
 extern bool g_bFrameInterpolation;
 
@@ -41,26 +44,26 @@ struct DisplayModeInfo;
 struct D3DRendererInfo;
 
 // ============================================================================
-// Shader sources (compiled at runtime via D3DCompile). Identical to the
-// previous build's embedded sources so behaviour is byte-for-byte the same.
+// Shader sources (compiled at runtime via D3DCompile).
 // ============================================================================
 static const char* g_QuadVS_Source = R"(
 cbuffer SpriteCB : register(b0) { row_major float4x4 g_MVP; };
 struct VS_INPUT  { float2 pos:POSITION; float2 tex:TEXCOORD0; float4 col:COLOR0; };
-struct VS_OUTPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; };
+struct VS_OUTPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
 VS_OUTPUT main(VS_INPUT input)
 {
     VS_OUTPUT o;
     o.pos = mul(float4(input.pos.x, input.pos.y, 0.0f, 1.0f), g_MVP);
     o.tex = input.tex;
     o.col = input.col;
+    o.depth = 0.0f;
     return o;
 }
 )";
 
 // 3D model VS: same screen-space ortho for x/y, but the vertex carries a
-// pre-normalised [0,1] depth that goes straight into NDC z so the depth buffer
-// can resolve the model. The original leaned on a real Z-buffer for this
+// pre-normalised [0,1] linear depth. NDC z provides clip coordinates; the
+// pixel shader writes the perspective-correct depth used by the depth buffer. The original leaned on a real Z-buffer for this
 // ("MarniSystem Direct3D::MD3DCreateZBuffer"); a per-triangle painter sort
 // cannot, and made faces pop in and out as a model turned.
 //
@@ -75,7 +78,7 @@ VS_OUTPUT main(VS_INPUT input)
 static const char* g_Model3DVS_Source = R"(
 cbuffer SpriteCB : register(b0) { row_major float4x4 g_MVP; };
 struct VS_INPUT  { float4 pos:POSITION; float2 tex:TEXCOORD0; float4 col:COLOR0; };
-struct VS_OUTPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; };
+struct VS_OUTPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
 VS_OUTPUT main(VS_INPUT input)
 {
     VS_OUTPUT o;
@@ -84,15 +87,94 @@ VS_OUTPUT main(VS_INPUT input)
     o.pos = float4(p.x * w, p.y * w, input.pos.z * w, w);
     o.tex = input.tex;
     o.col = input.col;
+    o.depth = input.pos.z;
     return o;
 }
 )";
 
+// Callers supply LINEAR view-depth. Hardware SV_Position.z interpolation is
+// affine in screen space, so it cannot interpolate that depth across an oblique
+// polygon. Carry it as a perspective-correct varying and write pixel depth.
+// This keeps models, room meshes and shadows on their shared linear ramp.
 static const char* g_QuadPS_Source = R"(
 Texture2D    g_Texture : register(t0);
 SamplerState g_Sampler  : register(s0);
-struct PS_INPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; };
-float4 main(PS_INPUT i) : SV_Target { return g_Texture.Sample(g_Sampler, i.tex) * i.col; }
+struct PS_INPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
+struct PS_OUTPUT { float4 color:SV_Target; float depth:SV_Depth; };
+PS_OUTPUT main(PS_INPUT i)
+{
+    PS_OUTPUT o;
+    o.color = g_Texture.Sample(g_Sampler, i.tex) * i.col;
+    o.depth = i.depth;
+    return o;
+}
+)";
+
+// Static room mesh (DrawMesh). The VS reproduces Room3D's pinhole projection
+// in clip space: x/y are the presentation-mapped screen position times view
+// Z, w is view Z, and z = viewZ - nearZ so the hardware clipper cuts the
+// near plane (z >= 0) exactly where the CPU path clipped in room space.
+// Depth stays the shared linear ramp, written per pixel. Wine's compiler
+// rejects discard and flow-control attributes, so the modes select with
+// step()/lerp() and the framed background fades with alpha.
+static const char* g_MeshCB_Source = R"(
+cbuffer MeshView : register(b0) {
+    row_major float4x4 g_MVP;
+    float4 g_From; float4 g_Right; float4 g_Down; float4 g_Forward;
+    float4 g_Proj;     // focal, scaleX, scaleY, nearZ
+    float4 g_Center;   // centerX, centerY, depthScale, depthOffset
+};
+cbuffer MeshDraw : register(b1) { float4 g_Draw; };   // shading, uvSet, shade, -
+struct MESH_OUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float3 view:TEXCOORD1; float density:TEXCOORD2; };
+)";
+
+static const char* g_MeshVS_Source = R"(
+struct VS_INPUT { float3 pos:POSITION; float2 uv:TEXCOORD0; float2 tile:TEXCOORD1; float2 grain:TEXCOORD2; float4 col:COLOR0; float density:TEXCOORD3; };
+MESH_OUT main(VS_INPUT i)
+{
+    MESH_OUT o;
+    float3 d = i.pos - g_From.xyz;
+    float vx = dot(d, g_Right.xyz);
+    float vy = dot(d, g_Down.xyz);
+    float vz = dot(d, g_Forward.xyz);
+    float sx = g_Center.x * vz + vx * g_Proj.x * g_Proj.y;
+    float sy = g_Center.y * vz + vy * g_Proj.x * g_Proj.z;
+    float4 p = mul(float4(sx, sy, 0.0f, vz), g_MVP);
+    o.pos = float4(p.x, p.y, vz - g_Proj.w, vz);
+    float w0 = saturate(1.0f - g_Draw.y);
+    float w2 = saturate(g_Draw.y - 1.0f);
+    float2 uv = i.uv * w0 + i.tile * (1.0f - w0 - w2) + i.grain * w2;
+    o.tex = float2(uv.x, 1.0f - uv.y);
+    o.col = i.col;
+    o.view = float3(vx * g_Proj.x, vy * g_Proj.x, vz);
+    o.density = i.density;
+    return o;
+}
+)";
+
+static const char* g_MeshPS_Source = R"(
+Texture2D    g_Texture : register(t0);
+SamplerState g_Sampler : register(s0);
+struct PS_OUTPUT { float4 color:SV_Target; float depth:SV_Depth; };
+PS_OUTPUT main(MESH_OUT i)
+{
+    PS_OUTPUT o;
+    float mode = g_Draw.x;
+    float vz = max(i.view.z, 1.0f);
+    float2 frame = i.view.xy / vz;                     // 320x240 frame px from its centre
+    float screen = step(1.5f, mode) * step(mode, 3.5f);
+    float2 uv = lerp(i.tex, float2((frame.x + 160.0f) / 320.0f, (frame.y + 120.0f) / 240.0f), screen);
+    float4 texel = g_Texture.Sample(g_Sampler, uv);
+    float3 rgb = lerp(i.col.rgb, float3(1.0f, 1.0f, 1.0f), step(0.5f, mode));
+    rgb *= lerp(g_Draw.z, 1.0f, step(1.5f, mode));
+    float feather = saturate((160.0f - abs(frame.x)) / 12.0f);
+    float alpha = lerp(i.col.a, feather, step(2.5f, mode));
+    float s = saturate((g_Proj.x * g_Proj.z / vz / max(i.density, 1e-4f) - 1.5f) / 3.0f) * 0.3f;
+    float4 tint = lerp(float4(rgb, alpha), float4(2.0f * s, 2.0f * s, 2.0f * s, s), step(3.5f, mode));
+    o.color = texel * tint;
+    o.depth = saturate(i.view.z * g_Center.z + g_Center.w);
+    return o;
+}
 )";
 
 // ============================================================================
@@ -171,9 +253,11 @@ struct MarniDX::Impl {
     ID3D11RasterizerState*   rasterScissor = nullptr;
     ID3D11BlendState*        blendAlpha    = nullptr;
     ID3D11BlendState*        blendAdd      = nullptr;
+    ID3D11BlendState*        blendDetail   = nullptr;
     ID3D11BlendState*        blendDisabled = nullptr;
     ID3D11SamplerState*      sampLinear    = nullptr;
     ID3D11SamplerState*      sampPoint     = nullptr;
+    ID3D11SamplerState*      sampLinearWrap = nullptr;   // tiled Room3D surfaces
     ID3D11DepthStencilState* depthDisabled = nullptr;
     ID3D11DepthStencilState* depthEnabled  = nullptr;
     // Test-only depth (write off) for the translucent ground-shadow / blood
@@ -193,6 +277,15 @@ struct MarniDX::Impl {
     ID3D11VertexShader*      model3DVS     = nullptr;
     ID3D11InputLayout*       model3DLayout = nullptr;
     ID3D11Buffer*            model3DVB     = nullptr;
+
+    // static room meshes (DrawMesh)
+    ID3D11VertexShader*      meshVS        = nullptr;
+    ID3D11PixelShader*       meshPS        = nullptr;
+    ID3D11InputLayout*       meshLayout    = nullptr;
+    ID3D11Buffer*            meshViewCB    = nullptr;
+    ID3D11Buffer*            meshDrawCB    = nullptr;
+    ID3D11RasterizerState*   rasterCullBack = nullptr;
+    ID3D11Buffer*            meshBuffers[64] = {};   // id - 1
 
     // fallback white 1x1 texture + SRV (handle index 1 reserved)
     ID3D11Texture2D*         whiteTex      = nullptr;
@@ -275,7 +368,8 @@ static D3D11_RECT BuildPresentationScissor(MarniDX::Impl* p)
         (LONG)(p && p->width ? p->width : 640),
         (LONG)(p && p->height ? p->height : 480) };
     if (!p || !p->width || !p->height ||
-        p->presentation == MARNI_PRESENT_STRETCH)
+        p->presentation == MARNI_PRESENT_STRETCH ||
+        p->presentation == MARNI_PRESENT_WIDE_4_3)
         return rect;
 
     const float outputW = (float)p->width;
@@ -452,6 +546,67 @@ static bool CompileModel3DShader(ID3D11Device* dev,
         vsBlob->GetBufferSize(), outLayout);
     vsBlob->Release();
     return SUCCEEDED(hr);
+}
+
+// The static-mesh pipeline is optional: when it fails to build, DrawMesh
+// reports false and Room3D keeps projecting on the CPU.
+static bool CompileMeshShaders(MarniDX::Impl* p)
+{
+    const std::string vsSource = std::string(g_MeshCB_Source) + g_MeshVS_Source;
+    const std::string psSource = std::string(g_MeshCB_Source) + g_MeshPS_Source;
+    ID3DBlob* vsBlob = nullptr;
+    ID3DBlob* psBlob = nullptr;
+    ID3DBlob* errBlob = nullptr;
+    HRESULT hr = D3DCompile(vsSource.data(), vsSource.size(), "MeshVS", nullptr, nullptr,
+                            "main", "vs_4_0", D3DCOMPILE_ENABLE_STRICTNESS, 0, &vsBlob, &errBlob);
+    if (SUCCEEDED(hr))
+        hr = D3DCompile(psSource.data(), psSource.size(), "MeshPS", nullptr, nullptr,
+                        "main", "ps_4_0", D3DCOMPILE_ENABLE_STRICTNESS, 0, &psBlob, &errBlob);
+    if (FAILED(hr)) {
+        dbg_printf("[MarniDX] mesh shader compile failed: %s\n",
+                   errBlob ? (const char*)errBlob->GetBufferPointer() : "?");
+        if (errBlob) errBlob->Release();
+        if (vsBlob) vsBlob->Release();
+        return false;
+    }
+    D3D11_INPUT_ELEMENT_DESC layout[] = {
+        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 1, DXGI_FORMAT_R32G32_FLOAT,       0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 2, DXGI_FORMAT_R32G32_FLOAT,       0, 28, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 36, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 3, DXGI_FORMAT_R32_FLOAT,          0, 52, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+    };
+    static_assert(sizeof(MarniMeshVertex) == 56, "mesh input layout");
+    bool ok = SUCCEEDED(p->device->CreateVertexShader(vsBlob->GetBufferPointer(),
+                  vsBlob->GetBufferSize(), nullptr, &p->meshVS)) &&
+              SUCCEEDED(p->device->CreatePixelShader(psBlob->GetBufferPointer(),
+                  psBlob->GetBufferSize(), nullptr, &p->meshPS)) &&
+              SUCCEEDED(p->device->CreateInputLayout(layout, 6, vsBlob->GetBufferPointer(),
+                  vsBlob->GetBufferSize(), &p->meshLayout));
+    vsBlob->Release();
+    psBlob->Release();
+
+    D3D11_BUFFER_DESC cb = {};
+    cb.Usage          = D3D11_USAGE_DYNAMIC;
+    cb.BindFlags      = D3D11_BIND_CONSTANT_BUFFER;
+    cb.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    cb.ByteWidth      = 16 * sizeof(float) + 6 * 4 * sizeof(float);
+    ok = ok && SUCCEEDED(p->device->CreateBuffer(&cb, nullptr, &p->meshViewCB));
+    cb.ByteWidth      = 4 * sizeof(float);
+    ok = ok && SUCCEEDED(p->device->CreateBuffer(&cb, nullptr, &p->meshDrawCB));
+
+    // Shell faces face into the room. Seen from inside, their corners run
+    // counter-clockwise on screen (see Room3D's view basis).
+    D3D11_RASTERIZER_DESC rs = {};
+    rs.FillMode              = D3D11_FILL_SOLID;
+    rs.CullMode              = D3D11_CULL_BACK;
+    rs.FrontCounterClockwise = TRUE;
+    rs.ScissorEnable         = TRUE;
+    rs.DepthClipEnable       = TRUE;
+    ok = ok && SUCCEEDED(p->device->CreateRasterizerState(&rs, &p->rasterCullBack));
+    if (!ok) dbg_printf("[MarniDX] mesh pipeline unavailable\n");
+    return ok;
 }
 
 // SMAA 1x uses the official three-pass HLSL implementation. The shader stays
@@ -841,13 +996,23 @@ void MarniDX::Impl::ReleaseAllState()
     if (rasterScissor) { rasterScissor->Release(); rasterScissor = nullptr; }
     if (blendAlpha)    { blendAlpha->Release();    blendAlpha    = nullptr; }
     if (blendAdd)      { blendAdd->Release();      blendAdd      = nullptr; }
+    if (blendDetail)   { blendDetail->Release();   blendDetail   = nullptr; }
     if (blendDisabled) { blendDisabled->Release(); blendDisabled = nullptr; }
     if (sampLinear)    { sampLinear->Release();    sampLinear    = nullptr; }
     if (sampPoint)     { sampPoint->Release();     sampPoint     = nullptr; }
+    if (sampLinearWrap) { sampLinearWrap->Release(); sampLinearWrap = nullptr; }
     if (model3DLayout) { model3DLayout->Release(); model3DLayout = nullptr; }
     if (model3DVS)     { model3DVS->Release();     model3DVS     = nullptr; }
     if (model3DVB)     { model3DVB->Release();     model3DVB     = nullptr; }
-    if (depthEnabled)  { depthEnabled->Release();  depthEnabled  = nullptr; }
+    for (ID3D11Buffer*& buffer : meshBuffers)
+        if (buffer) { buffer->Release(); buffer = nullptr; }
+    if (meshVS)        { meshVS->Release();        meshVS        = nullptr; }
+    if (meshPS)        { meshPS->Release();        meshPS        = nullptr; }
+    if (meshLayout)    { meshLayout->Release();    meshLayout    = nullptr; }
+    if (meshViewCB)    { meshViewCB->Release();    meshViewCB    = nullptr; }
+    if (meshDrawCB)    { meshDrawCB->Release();    meshDrawCB    = nullptr; }
+    if (rasterCullBack) { rasterCullBack->Release(); rasterCullBack = nullptr; }
+    if (depthEnabled) { depthEnabled->Release();  depthEnabled  = nullptr; }
     if (depthDisabled) { depthDisabled->Release(); depthDisabled = nullptr; }
     if (depthTestNoWrite) { depthTestNoWrite->Release(); depthTestNoWrite = nullptr; }
     if (depthStencilView){ depthStencilView->Release(); depthStencilView = nullptr; }
@@ -982,6 +1147,14 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
     bd.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
     p->device->CreateBlendState(&bd, &p->blendAdd);
 
+    // detail multiply (MARNI_BLEND_DETAIL): colour = dst * (src + 1 - srcA),
+    // destination alpha kept
+    bd.RenderTarget[0].SrcBlend       = D3D11_BLEND_DEST_COLOR;
+    bd.RenderTarget[0].DestBlend      = D3D11_BLEND_INV_SRC_ALPHA;
+    bd.RenderTarget[0].SrcBlendAlpha  = D3D11_BLEND_ZERO;
+    bd.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ONE;
+    p->device->CreateBlendState(&bd, &p->blendDetail);
+
     // disabled blend (straight overwrite)
     D3D11_BLEND_DESC bdOff = {};
     bdOff.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
@@ -998,6 +1171,11 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
     }
     ss.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
     if (FAILED(p->device->CreateSamplerState(&ss, &p->sampPoint))) {
+        p->ReleaseAllState(); return FALSE;
+    }
+    ss.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+    ss.AddressU = ss.AddressV = ss.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+    if (FAILED(p->device->CreateSamplerState(&ss, &p->sampLinearWrap))) {
         p->ReleaseAllState(); return FALSE;
     }
 
@@ -1042,6 +1220,7 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
         OutputDebugStringA("[MarniDX] model shader compile failed\n");
         p->ReleaseAllState(); return FALSE;
     }
+    CompileMeshShaders(p);
 
     // vertex buffer (6 verts/sprite * 512 sprites)
     D3D11_BUFFER_DESC vb = {};
@@ -1352,6 +1531,13 @@ void MarniDX::Clear(float r, float g, float b, float a)
         r = g = b = 0.0f;
         a = 1.0f;
     }
+    // RE1_QA play-test sessions clear to magenta: wherever it shows in a
+    // room, the mesh failed to cover the view (a hole, or a camera outside
+    // the room) - unambiguous where black is also the art's shadows.
+    static const char* qa = std::getenv("RE1_QA");
+    if (qa != NULL && qa[0] == '1') {
+        r = 1.0f; g = 0.0f; b = 1.0f;
+    }
     float c[4] = { r, g, b, a };
     p->context->ClearRenderTargetView(p->smaaEnabled ? p->smaaSceneRTV : p->rtv, c);
     if (p->depthStencilView)
@@ -1370,19 +1556,82 @@ void MarniDX::SetPresentation(MarniPresentationMode mode, float verticalPan)
     }
 }
 
+// Opt-in scripted-test hook (not in the original): RE1_TEST_SHOT_EVERY=N saves
+// every Nth presented frame as shotNNNN.ppm in the working directory, up to
+// RE1_TEST_SHOT_MAX (default 40). Scripted runs cannot press PrintScreen
+// because test keys bypass the window's message loop.
+extern char g_testShotName[64];   // ModernCamera.cpp: one named frame on request
+
+static void WriteTestShotPpm(MarniDX* dx, const char* name)
+{
+    void* pixels = nullptr;
+    DWORD w = 0, h = 0;
+    if (!dx->CaptureBackbufferToRGBA(&pixels, &w, &h) || !pixels) return;
+    if (FILE* f = fopen(name, "wb")) {
+        fprintf(f, "P6\n%lu %lu\n255\n", (unsigned long)w, (unsigned long)h);
+        const BYTE* px = (const BYTE*)pixels;
+        for (DWORD i = 0; i < w * h; ++i) fwrite(px + i * 4, 1, 3, f);
+        fclose(f);
+    }
+    free(pixels);
+}
+
+static void SaveTestShot(MarniDX* dx)
+{
+    if (g_testShotName[0] != 0) {
+        WriteTestShotPpm(dx, g_testShotName);
+        g_testShotName[0] = 0;
+    }
+    static const int every = std::getenv("RE1_TEST_SHOT_EVERY")
+        ? std::atoi(std::getenv("RE1_TEST_SHOT_EVERY")) : 0;
+    static const int maxShots = std::getenv("RE1_TEST_SHOT_MAX")
+        ? std::atoi(std::getenv("RE1_TEST_SHOT_MAX")) : 40;
+    static int frame = 0, saved = 0;
+    if (every <= 0 || saved >= maxShots || (++frame % every) != 0) return;
+    void* pixels = nullptr;
+    DWORD w = 0, h = 0;
+    if (!dx->CaptureBackbufferToRGBA(&pixels, &w, &h) || !pixels) return;
+    char name[32];
+    snprintf(name, sizeof(name), "shot%04d.ppm", saved++);
+    if (FILE* f = fopen(name, "wb")) {
+        fprintf(f, "P6\n%lu %lu\n255\n", (unsigned long)w, (unsigned long)h);
+        const BYTE* px = (const BYTE*)pixels;
+        for (DWORD i = 0; i < w * h; ++i) fwrite(px + i * 4, 1, 3, f);
+        fclose(f);
+    }
+    free(pixels);
+}
+
 void MarniDX::Present()
 {
+    ProfileScope profile(PROFILE_PRESENT);
+    Profile_Frame();
     Impl* p = m_pImpl;
     if (!p || !p->swapChain) return;
 
     if (p->smaaEnabled) p->RenderSmaa();
+    SaveTestShot(this);
+    // Opt-in (RE1_TEST_FPS=1): log presented frames per second every 2 s.
+    static const bool fpsLog = std::getenv("RE1_TEST_FPS") != nullptr;
+    if (fpsLog) {
+        static DWORD start = 0;
+        static int frames = 0;
+        const DWORD now = GetTickCount();
+        if (start == 0) start = now;
+        ++frames;
+        if (now - start >= 2000) {
+            dbg_printf("[fps] %.1f presented/s\n", frames * 1000.0 / (double)(now - start));
+            start = now;
+            frames = 0;
+        }
+    }
 
     if (p->frameInterpolation) {
         // Pose interpolation renders two complete scene passes per 30 Hz
         // simulation tick. Each one consumes one refresh; do not blend the
         // completed images here, because that ghosts moving actors and gives
         // the same pixels to both presentation slots.
-        p->swapChain->Present(1, 0);
+        p->swapChain->Present(QaMode_Turbo() ? 0 : 1, 0);
         ID3D11RenderTargetView* gameTarget = p->smaaEnabled ? p->smaaSceneRTV : p->rtv;
         p->context->OMSetRenderTargets(1, &gameTarget, p->depthStencilView);
         return;
@@ -1400,7 +1649,7 @@ void MarniDX::Present()
     // and pacing resumes. Measured: 31.6 ms per tick instead of 33, i.e. ~4%
     // fast, oscillating. The original blitted to the window without waiting for
     // a vblank, so its limiter always won.
-    p->swapChain->Present(g_bVSync ? 1 : 0, 0);
+    p->swapChain->Present(g_bVSync && !QaMode_Turbo() ? 1 : 0, 0);
     ID3D11RenderTargetView* gameTarget = p->smaaEnabled ? p->smaaSceneRTV : p->rtv;
     if (gameTarget) p->context->OMSetRenderTargets(1, &gameTarget, p->depthStencilView);
 }
@@ -1602,12 +1851,14 @@ static void DrawQuadInternal(MarniDX::Impl* p, const QuadVertex verts[6],
     if (!srv) return; // no fallback at all -- skip
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint : p->sampLinear;
+    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
     ID3D11BlendState* bs = p->blendAlpha;
     if (blend == MARNI_BLEND_ADD)       bs = p->blendAdd;
+    else if (blend == MARNI_BLEND_DETAIL) bs = p->blendDetail;
     else if (blend == MARNI_BLEND_DISABLE) bs = p->blendDisabled;
     if (!bs) bs = p->blendAlpha;
     float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -1684,12 +1935,14 @@ void MarniDX::DrawTriangles(const float* verts, int triCount, MarniHandle tex,
     if (!srv) return;
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint : p->sampLinear;
+    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
     ID3D11BlendState* bs = p->blendAlpha;
     if (blend == MARNI_BLEND_ADD)       bs = p->blendAdd;
+    else if (blend == MARNI_BLEND_DETAIL) bs = p->blendDetail;
     else if (blend == MARNI_BLEND_DISABLE) bs = p->blendDisabled;
     if (!bs) bs = p->blendAlpha;
     float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -1740,12 +1993,14 @@ void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
     if (!srv) return;
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint : p->sampLinear;
+    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
     ID3D11BlendState* bs = p->blendAlpha;
     if (blend == MARNI_BLEND_ADD)       bs = p->blendAdd;
+    else if (blend == MARNI_BLEND_DETAIL) bs = p->blendDetail;
     else if (blend == MARNI_BLEND_DISABLE) bs = p->blendDisabled;
     if (!bs) bs = p->blendAlpha;
     float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -1766,6 +2021,110 @@ void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
     // Leave the pipeline in the 2D state the rest of the renderer expects.
     if (p->depthDisabled)
         p->context->OMSetDepthStencilState(p->depthDisabled, 0);
+}
+
+int MarniDX::CreateMeshBuffer(const void* data, unsigned int bytes, bool indices)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !p->device || !p->meshVS || !p->meshPS || !p->meshLayout ||
+        !p->meshViewCB || !p->meshDrawCB || !p->rasterCullBack || !data || bytes == 0)
+        return 0;
+    int slot = 0;
+    while (slot < 64 && p->meshBuffers[slot]) ++slot;
+    if (slot == 64) return 0;
+    D3D11_BUFFER_DESC bd = {};
+    bd.Usage     = D3D11_USAGE_IMMUTABLE;
+    bd.ByteWidth = bytes;
+    bd.BindFlags = indices ? D3D11_BIND_INDEX_BUFFER : D3D11_BIND_VERTEX_BUFFER;
+    D3D11_SUBRESOURCE_DATA init = {};
+    init.pSysMem = data;
+    if (FAILED(p->device->CreateBuffer(&bd, &init, &p->meshBuffers[slot]))) return 0;
+    return slot + 1;
+}
+
+void MarniDX::DestroyMeshBuffer(int buffer)
+{
+    Impl* p = m_pImpl;
+    if (!p || buffer <= 0 || buffer > 64 || !p->meshBuffers[buffer - 1]) return;
+    p->meshBuffers[buffer - 1]->Release();
+    p->meshBuffers[buffer - 1] = nullptr;
+}
+
+bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
+                       const MarniMeshDraw* draws, int drawCount)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !p->context || !draws || drawCount <= 0 ||
+        vertices <= 0 || vertices > 64 || indices <= 0 || indices > 64)
+        return false;
+    ID3D11Buffer* vb = p->meshBuffers[vertices - 1];
+    ID3D11Buffer* ib = p->meshBuffers[indices - 1];
+    if (!vb || !ib || !p->meshVS || !p->meshPS || !p->meshViewCB || !p->meshDrawCB)
+        return false;
+
+    float cb[16 + 24] = {};
+    BuildPresentationMatrix(cb, p);
+    for (int i = 0; i < 3; ++i) {
+        cb[16 + i] = view.from[i];
+        cb[20 + i] = view.right[i];
+        cb[24 + i] = view.down[i];
+        cb[28 + i] = view.forward[i];
+    }
+    cb[32] = view.focal;   cb[33] = view.scaleX;  cb[34] = view.scaleY;     cb[35] = view.nearZ;
+    cb[36] = view.centerX; cb[37] = view.centerY; cb[38] = view.depthScale; cb[39] = view.depthOffset;
+    D3D11_MAPPED_SUBRESOURCE m = {};
+    if (FAILED(p->context->Map(p->meshViewCB, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) return false;
+    memcpy(m.pData, cb, sizeof(cb));
+    p->context->Unmap(p->meshViewCB, 0);
+
+    UINT stride = sizeof(MarniMeshVertex), offset = 0;
+    p->context->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
+    p->context->IASetIndexBuffer(ib, DXGI_FORMAT_R32_UINT, 0);
+    p->context->IASetInputLayout(p->meshLayout);
+    p->context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    p->context->VSSetShader(p->meshVS, nullptr, 0);
+    p->context->PSSetShader(p->meshPS, nullptr, 0);
+    ID3D11Buffer* cbs[2] = { p->meshViewCB, p->meshDrawCB };
+    p->context->VSSetConstantBuffers(0, 2, cbs);
+    p->context->PSSetConstantBuffers(0, 2, cbs);
+
+    const float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+    for (int d = 0; d < drawCount; ++d) {
+        const MarniMeshDraw& draw = draws[d];
+        if (draw.count == 0) continue;
+        const float drawCb[4] = { (float)draw.shading, (float)draw.uvSet, view.shade, 0.0f };
+        if (FAILED(p->context->Map(p->meshDrawCB, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) continue;
+        memcpy(m.pData, drawCb, sizeof(drawCb));
+        p->context->Unmap(p->meshDrawCB, 0);
+
+        ID3D11ShaderResourceView* srv = nullptr;
+        if ((int)draw.tex > 0 && (int)draw.tex < MARNI_MAX_TEXTURES)
+            srv = p->slots[draw.tex].srv;
+        if (!srv) srv = p->whiteSRV;
+        p->context->PSSetShaderResources(0, 1, &srv);
+        ID3D11SamplerState* s = (draw.sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
+            : (draw.sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
+        p->context->PSSetSamplers(0, 1, &s);
+        ID3D11BlendState* bs = p->blendAlpha;
+        if (draw.blend == MARNI_BLEND_ADD)          bs = p->blendAdd;
+        else if (draw.blend == MARNI_BLEND_DETAIL)  bs = p->blendDetail;
+        else if (draw.blend == MARNI_BLEND_DISABLE) bs = p->blendDisabled;
+        p->context->OMSetBlendState(bs, bf, 0xFFFFFFFFu);
+        p->context->OMSetDepthStencilState(draw.depthWrite ? p->depthEnabled
+                                                           : p->depthTestNoWrite, 0);
+        p->context->RSSetState(draw.cullBack ? p->rasterCullBack : p->rasterScissor);
+        p->context->DrawIndexed(draw.count, draw.first, 0);
+    }
+
+    // Leave the pipeline in the 2D state the rest of the renderer expects.
+    ID3D11Buffer* none[2] = { nullptr, nullptr };
+    p->context->VSSetConstantBuffers(0, 2, none);
+    p->context->PSSetConstantBuffers(0, 2, none);
+    p->context->IASetIndexBuffer(nullptr, DXGI_FORMAT_R32_UINT, 0);
+    p->context->RSSetState(p->rasterScissor);
+    if (p->depthDisabled)
+        p->context->OMSetDepthStencilState(p->depthDisabled, 0);
+    return true;
 }
 
 void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle tex,
@@ -1807,12 +2166,14 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
     if (!srv) return;
     p->context->PSSetShaderResources(0, 1, &srv);
 
-    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint : p->sampLinear;
+    ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
     ID3D11BlendState* bs = p->blendAlpha;
     if (blend == MARNI_BLEND_ADD)       bs = p->blendAdd;
+    else if (blend == MARNI_BLEND_DETAIL) bs = p->blendDetail;
     else if (blend == MARNI_BLEND_DISABLE) bs = p->blendDisabled;
     if (!bs) bs = p->blendAlpha;
     float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };

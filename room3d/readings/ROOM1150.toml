@@ -10,13 +10,13 @@ backdrop = [4]
 
 [shell]
 floor = 0
-ceiling = -4200
+ceiling = -9200     # a tall shaft: ceiling corners triangulated in camera 3
 floor_material = "tiles.floor"
 wall_material = "plaster.cream"
 ceiling_material = "coffer.iron"
-dado = 900
+dado = 1450         # cream base with velvet insets up to the frieze (camera 2: -400..-1200)
 dado_material = "velvet"
-chair_rail = true
+chair_rail = false
 skirting = 120
 trim = "stone"
 cell = 600
@@ -34,13 +34,15 @@ door = [0.30, 0.18, 0.10]
 [lighting]
 ambient = [0.16, 0.15, 0.12]
 
-[[zone]]
-box = [1823, 1885, 7717, 7818]
+[[zone]]            # east, south and north walls 100-200 outside the blocks (cross-camera agreement)
+box = [1823, 1785, 7917, 7918]
+fixed_ceiling = true
+ceiling_group = "trap_ceiling"
 
 [[door]]
 wall = "west"
-span = [4000, 6500]
-top = -3200
+span = [3800, 5950]   # camera 1: frame inner edges
+top = -3420
 material = "door"
 [[door]]
 wall = "south"
@@ -58,72 +60,56 @@ reach = 5000
 [[object]]
 kind = "wall_band"
 wall = "west"
-span = [1885, 7818]
-y = [-1250, -930]
+span = [1785, 7918]
+y = [-1750, -1450]
 material = "border.frieze"
 rail = false
 [[object]]
 kind = "wall_band"
 wall = "east"
-span = [1885, 7818]
-y = [-1250, -930]
+span = [1785, 7918]
+y = [-1750, -1450]
 material = "border.frieze"
 rail = false
 [[object]]
 kind = "wall_band"
 wall = "north"
-span = [1823, 7717]
-y = [-1250, -930]
+span = [1823, 7917]
+y = [-1750, -1450]
 material = "border.frieze"
 rail = false
 [[object]]
 kind = "wall_band"
 wall = "south"
-span = [1823, 7717]
-y = [-1250, -930]
+span = [1823, 7917]
+y = [-1750, -1450]
 material = "border.frieze"
 rail = false
 
-# Framed marble panels (brown mouldings)
-[[painting]]
-wall = "east"
-span = [2400, 4600]
-y = [-3800, -1550]
+# The brown-framed marble panels are mouldings drawn flat on the walls in the
+# art; modelled as framed boxes 110 deep at guessed places, the art's frames
+# landed beside them (doubled frames, procedural orange wood). The walls stay
+# flat and carry the art's own mouldings.
+
+# The dado's unseen parts were flat procedural red with jagged edges against
+# the art: they tile camera 2's square of the whole dado height (cream base,
+# velvet inset, cream top), the walls a plain marble square of it.
+[[exemplar]]
+material = "velvet"
+camera = 2
+at = [7917, 0, 7300]
+a = [7917, 0, 5850]
+b = [7917, -1450, 7300]
+side = 1450
+[[exemplar]]
 material = "plaster.cream"
-frame = "wood"
-[[painting]]
-wall = "east"
-span = [5100, 7300]
-y = [-3800, -1550]
-material = "plaster.cream"
-frame = "wood"
-[[painting]]
-wall = "north"
-span = [2350, 4550]
-y = [-3800, -1550]
-material = "plaster.cream"
-frame = "wood"
-[[painting]]
-wall = "north"
-span = [5000, 7200]
-y = [-3800, -1550]
-material = "plaster.cream"
-frame = "wood"
-[[painting]]
-wall = "west"
-span = [2400, 3500]
-y = [-3800, -1550]
-material = "plaster.cream"
-frame = "wood"
-[[painting]]
-wall = "west"
-span = [7000, 7400]
-y = [-3800, -1550]
-material = "plaster.cream"
-frame = "wood"
-[[painting]]
-wall = "south"
-span = [2400, 4700]
-y = [-3800, -1550]
-material = "plaster.cream"
-frame = "wood"
+camera = 2
+at = [7917, -1900, 5300]
+a = [7917, -1900, 4700]
+b = [7917, -2500, 5300]
+side = 600
+
+# Camera 0 looks down the shaft from above the spiked ceiling.
+[[hide]]
+camera = 0
+groups = ["trap_ceiling"]

@@ -14,6 +14,7 @@
 // Called by: game_start (0x00480710)
 // ============================================================================
 #include "../Globals.h"
+#include "Profile.h"
 #include "../marni/MarniInput.h"
 #include <cstdio>
 #include <cstdlib>
@@ -21,6 +22,10 @@
 #include <cstdarg>
 #include "../DebugPrint.h"
 #include "../system/AssetPath.h"
+
+extern bool Room3D_SuppressRoomMasks(void);  // Room3D.cpp
+extern void ModernCamera_Update(void);        // ModernCamera.cpp
+extern void QaMode_Update(void);              // QaMode.cpp
 
 // Forward declarations for functions only used within game_loop
 extern void FUN_00473f10(int* baseAddr, unsigned int bitIndex);
@@ -214,6 +219,14 @@ LAB_00480d7c:
                     g_main_state_flags &= ~MSF_CAMERA_REDRAW;
                     display_room_camera_bg();
                 }
+                // Port addition: the modern follow camera replaces the fixed
+                // camera for this tick when the room has a Room3D mesh.
+                {
+                    ProfileScope scope(PROFILE_CAMERA);
+                    ModernCamera_Update();
+                    // Port addition: the RE1_QA play-test autopilot.
+                    QaMode_Update();
+                }
 
                 // 0x00480de8-0x00480e89: Menu button detection
                 WORD savedMsgFlags = g_message_flags;
@@ -351,7 +364,7 @@ LAB_00480e89:
 
                     // 0x00480f6e-0x00480f70: 2D effects and room sprites
                     update_2d_effects();
-                    DrawRoomSpr();
+                    if (!Room3D_SuppressRoomMasks()) DrawRoomSpr();
                 }
 
                 // 0x00480f70-0x00480f90: Debug save menu

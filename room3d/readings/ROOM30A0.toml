@@ -7,6 +7,7 @@
 room = "ROOM30A0"
 title = "Enrico room"
 seed = 3100
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -51,6 +52,7 @@ at = [-3400, 5600]
 candles = 1
 strength = 0.5
 reach = 3600
+
 [[sconce]]          # corridor lantern (camera 1)
 wall = "east"
 line = 6462
@@ -58,6 +60,7 @@ at = [-3400, 8500]
 candles = 1
 strength = 0.5
 reach = 3600
+
 [[sconce]]          # link lantern (camera 2)
 wall = "south"
 line = 2000
@@ -72,3 +75,15 @@ at = [-3400, 9700]
 candles = 1
 strength = 0.5
 reach = 3600
+
+[[exemplar]]
+material = "rock.cave"
+camera = 6
+at = [16164, -3150, 14350]
+a = [16164, -3150, 13450]
+b = [16164, -4050, 14350]
+side = 1600
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

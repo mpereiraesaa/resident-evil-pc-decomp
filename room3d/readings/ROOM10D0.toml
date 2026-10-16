@@ -5,6 +5,10 @@
 room = "ROOM10D0"
 title = "Tiger statue room"
 seed = 1300
+# Camera 0 looks down from above the door: the door and the column's
+# shadowed top are seen edge-on and painted as dark wedges and bars.
+projection = { min_sharpness = 0.008 }
+unpainted = ["plaster.column", "door"]
 
 [shell]
 floor = 0
@@ -70,3 +74,25 @@ at = [1800, -2800, 3000]
 color = [1.0, 0.86, 0.62]
 strength = 1.1
 reach = 4500
+
+# The modern camera sees most of this cell at grazing angles from camera 0's
+# overhead view, so most faces were procedural: dark smudged plaster between
+# bright marble patches. Every surface tiles the marble from camera 0 instead.
+[[exemplar]]        # north wall, lit marble
+material = "plaster"
+camera = 0
+at = [4200, -1500, 6590]
+a = [5100, -1500, 6590]
+b = [4200, -2400, 6590]
+side = 900
+[[exemplar]]        # floor centre
+material = "plaster.floor"
+camera = 0
+at = [4300, 0, 3600]
+side = 900
+[[exemplar]]
+material = "plaster.column"
+like = "plaster"
+[[exemplar]]
+material = "plaster.dark"
+like = "plaster"

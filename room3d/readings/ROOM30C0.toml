@@ -1,10 +1,14 @@
 # Black tiger room: a cobwebbed cave hall with red double doors in the north
 # and south walls, barrels in the north-east, south-east and north-west
-# corners. The web drapes over floor, walls and ceiling are only suggested by
-# the pale stone ceiling; there is no web material.
+# corners. The fixed backgrounds retain the original hanging web artwork;
+# the floor and unseen ceiling surfaces use matching sampled web texture.
 room = "ROOM30C0"
 title = "Black tiger room"
 seed = 3120
+projection_cameras = { "double_door.north" = [0,2], "double_door.south" = [3] }
+projection_sharpness = { "double_door.north" = 0.0, "double_door.south" = 0.0 }
+projection_edge_exempt = ["double_door.north", "double_door.south"]
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -17,12 +21,13 @@ trim = "stone"
 cell = 900
 
 [materials]
-"rock.cave" = { color = [0.389, 0.374, 0.288], tile = [2200, 2200] }
+"rock.cave" = { color = [0.22, 0.22, 0.18], tile = [2200, 2200] }
 "stone.web" = { color = [0.58, 0.58, 0.464], tile = [1400, 1400] }
 stone = [0.522, 0.522, 0.406]
 "door.red" = [0.48, 0.12, 0.08]
 wood = [0.36, 0.16, 0.10]
-"double_door.red" = [0.40, 0.14, 0.10]
+"double_door.north" = [0.40, 0.14, 0.10]
+"double_door.south" = [0.40, 0.14, 0.10]
 "rock.floor" = { color = [0.58, 0.56, 0.42], tile = [1800, 1800], slabs = 60 }
 
 [lighting]
@@ -34,15 +39,15 @@ floor_along = "x"
 
 [[door]]
 wall = "north"
-span = [8500, 12500]
-top = -4300
-material = "double_door.red"
+span = [9500, 12200]
+top = -4000
+material = "double_door.north"
 frame = "stone"
 [[door]]            # big double door (camera 3)
 wall = "south"
-span = [9100, 13000]
-top = -4250
-material = "double_door.red"
+span = [9200, 13200]
+top = -4100
+material = "double_door.south"
 frame = "stone"
 
 # barrels: two in the north-east corner (block 2), one south-east (block 6),
@@ -85,3 +90,28 @@ at = [11500, -3400, 8000]
 color = [0.95, 0.95, 0.80]
 strength = 0.35
 reach = 8000
+
+# Quiet 8x8 logical camera-3 rock crop, enlarged across the unseen cave walls.
+[[exemplar]]
+material = "rock.cave"
+camera = 3
+at = [7814.92, -3144.39, 2281.0]
+a = [7992.28, -3145.62, 2281.0]
+b = [7833.37, -3327.86, 2281.0]
+side = 1600
+
+[[exemplar]]
+material = "rock.floor"
+camera = 3
+at = [10800.0, 0.0, 4500.0]
+a = [11700.0, 0.0, 4500.0]
+b = [10800.0, 0.0, 5400.0]
+side = 1800
+
+[[exemplar]]
+material = "stone.web"
+like = "rock.floor"
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

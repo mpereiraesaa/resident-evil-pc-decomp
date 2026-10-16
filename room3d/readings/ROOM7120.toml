@@ -10,6 +10,10 @@
 room = "ROOM7120"
 title = "Terrace (return)"
 seed = 2180
+# The plant's leaf clumps were lime blobs (the art's leaves behind it);
+# the forest's unseen parts tiled into a kaleidoscope: keep its own texture.
+unpainted = ["hedge"]
+untiled = ["forest"]
 
 [shell]
 floor = 0
@@ -31,6 +35,8 @@ door = [0.46, 0.30, 0.14]
 stone = [0.80, 0.80, 0.76]
 "plaster.moss" = { color = [0.66, 0.68, 0.66], stains = 0.4, ivy = 0.35 }
 night = [0.05, 0.07, 0.09]
+hedge = [0.07, 0.12, 0.05]
+"wood.wicker" = [0.62, 0.52, 0.36]
 
 [lighting]
 ambient = [0.15, 0.16, 0.15]
@@ -118,26 +124,32 @@ color = [0.70, 0.75, 0.85]
 strength = 0.2
 reach = 4000
 
-[[object]]          # wicker chair in the north-east corner (block 3)
-kind = "chair"
-at = [24100, 27800]
-facing = "west"
-material = "wood"
-seat = "wood"
-[[object]]          # potted tree beside it
+# The north-east corner holds a potted tree (pot base from camera 1) and an
+# overturned wicker chair lying along the east wall (camera 1), left to the
+# floor's paint. The round table and its wicker chair stand against the west
+# wall south of the door: cameras 0 and 1 put the top at -1150 over block 7.
+[[object]]          # potted tree
 kind = "plant"
-at = [24400, 28800]
+at = [23900, 28750]
 height = 2600
 spread = 650
 pot_radius = 320
 pot_height = 600
 pot = "rust"
-material = "leaves"
-[[object]]          # round table by the west wall (blocks 7, 8)
+material = "hedge"
+[[object]]          # round table by the west wall (block 7: its circle less the player's radius)
 kind = "table_round"
-at = [19400, 24500]
-radius = 700
-top = -800
+at = [18950, 24183]
+radius = 550
+top = -1150
+[[object]]          # its wicker chair, north of it against the wall (camera 0)
+kind = "chair"
+at = [18850, 25450]
+facing = "south"
+seat_y = -700
+back = -1500
+material = "wood.wicker"
+seat = "wood"
 [[column]]
 at = [22284, 23022]
 top = -5000
@@ -154,3 +166,12 @@ at = [21000, -3000, 17000]
 color = [0.80, 0.90, 1.0]
 strength = 0.35
 reach = 7000
+
+# Unseen whitewash: camera 2's plain square (procedural stains were browner).
+[[exemplar]]
+material = "plaster"
+camera = 2
+at = [24894, -1300, 22261]
+a = [24894, -1300, 23161]
+b = [24894, -2200, 22261]
+side = 900

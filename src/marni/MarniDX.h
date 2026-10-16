@@ -19,6 +19,9 @@ enum MarniPresentationMode {
     MARNI_PRESENT_STRETCH = 0,
     MARNI_PRESENT_FIT_4_3,
     MARNI_PRESENT_CROP_16_9,
+    // The authored 4:3 frame at its real scale in the middle, as FIT_4_3, but
+    // not clipped to it: a 3D room (Room3D) fills the sides of a wide display.
+    MARNI_PRESENT_WIDE_4_3,
 };
 
 // ============================================================================
@@ -37,6 +40,7 @@ typedef DWORD32 MarniHandle;
 typedef enum MarniSampler : DWORD32 {
     MARNI_SAMPLER_LINEAR = 0,   // smooth bilinear (legacy default for fonts/UI)
     MARNI_SAMPLER_POINT  = 1,   // nearest-neighbour, matches original PSX pixel art
+    MARNI_SAMPLER_LINEAR_WRAP = 2,   // bilinear, repeating (tiled Room3D surfaces)
 } MarniSampler;
 
 // Per-sprite blend mode requested by callers (AddTintSprite/AddFadePoly/etc.).
@@ -44,7 +48,51 @@ typedef enum MarniBlend : DWORD32 {
     MARNI_BLEND_ALPHA    = 0,   // src*srcA + dst*(1-srcA) — standard alpha blend
     MARNI_BLEND_ADD      = 1,   // src + dst (light/flash effects)
     MARNI_BLEND_DISABLE = 2,   // no blending — straight overwrite
+    MARNI_BLEND_DETAIL  = 3,   // dst*(src + 1 - srcA): multiplies in a detail texture
+                               // centred on 0.5 (src = 2*s*d, srcA = s -> dst*(1-s+2sd))
 } MarniBlend;
+
+// ============================================================================
+// Static world-space meshes (Room3D). The room's triangles live on the GPU
+// for the whole visit; each frame only the camera changes, and the vertex
+// shader projects with the same pinhole model (screen = center + view.xy *
+// focal / view.z * scale) the CPU path used, clipping at nearZ in hardware.
+// ============================================================================
+struct MarniMeshVertex {
+    float x, y, z;      // room space
+    float u, v;         // art UVs (set 0)
+    float tu, tv;       // tile UVs under a fading projected face (set 1)
+    float du, dv;       // detail grain UVs (set 2)
+    float r, g, b, a;
+    float density;      // art texels per room unit (detail strength)
+};
+
+struct MarniMeshView {
+    float from[3], right[3], down[3], forward[3];   // camera basis
+    float focal, scaleX, scaleY, centerX, centerY;  // projection to screen px
+    float nearZ;                                    // view-Z clip plane
+    float depthScale, depthOffset;                  // depth = view Z * scale + offset
+    float shade;                                    // per-camera brightness
+};
+
+typedef enum MarniMeshShading : DWORD32 {
+    MARNI_MESH_TINTED = 0,         // texture * vertex colour * shade, vertex alpha
+    MARNI_MESH_SHADED,             // texture * shade, vertex alpha
+    MARNI_MESH_SCREEN,             // texture at the 320x240 frame position, vertex alpha
+    MARNI_MESH_SCREEN_FEATHER,     // the same, alpha fading over the frame's outer 12 px
+    MARNI_MESH_DETAIL,             // detail grain, strength from magnification
+} MarniMeshShading;
+
+struct MarniMeshDraw {
+    unsigned int first, count;     // index range
+    MarniHandle tex;
+    MarniSampler sampler;
+    MarniBlend blend;
+    MarniMeshShading shading;
+    int uvSet;                     // 0 art, 1 tile, 2 detail
+    bool depthWrite;
+    bool cullBack;                 // drop faces turned away from the camera
+};
 
 // ============================================================================
 // MarniDX - Singleton D3D11 backend owner.
@@ -219,6 +267,18 @@ public:
                          MarniSampler sampler = MARNI_SAMPLER_POINT,
                          MarniBlend  blend   = MARNI_BLEND_ALPHA,
                          bool depthWrite = true);
+
+    // Static mesh buffers (immutable): MarniMeshVertex data, or 32-bit
+    // triangle-list indices. Return an id > 0, or 0 when unsupported (the
+    // caller keeps its CPU path).
+    int  CreateMeshBuffer(const void* data, unsigned int bytes, bool indices);
+    void DestroyMeshBuffer(int buffer);
+
+    // Draw index ranges of a static mesh through one camera. Depth-tested
+    // (LESS_EQUAL) against the shared buffer; leaves the 2D state behind.
+    // Returns false when nothing could be drawn.
+    bool DrawMesh(int vertices, int indices, const MarniMeshView& view,
+                  const MarniMeshDraw* draws, int drawCount);
 
     // ----------------------------------------------------------------------
     // Backbuffer readback (used by CMarniBits::SaveBitmapToFile, the original

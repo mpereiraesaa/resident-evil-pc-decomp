@@ -8,6 +8,23 @@
 room = "ROOM10A0"
 title = "1F east corridor"
 seed = 100
+# No tile was cut automatically (the art is too dark and uneven for the
+# automatic choice), so every unseen wall showed procedural dots: named
+# squares from the cleanest lit stretches instead. Lamp irons and trim stay
+# dark procedural (thin, painted they pick up the paper beside them).
+unpainted = ["brass", "wood"]
+[[exemplar]]        # olive damask, cam0's north wall
+material = "wallpaper"
+camera = 0
+at = [9626, -2603, 5708]
+side = 900
+a = [10526, -2603, 5708]
+b = [9626, -3503, 5708]
+[[exemplar]]        # floorboards, cam2
+material = "planks"
+camera = 2
+at = [4392, 0, 3242]
+side = 900
 
 [shell]
 floor = 0
@@ -22,8 +39,10 @@ cell = 700
 [materials]
 wallpaper = { color = [0.27, 0.28, 0.15], motif = [0.56, 0.42, 0.22], repeats = 2 }
 planks = [0.30, 0.17, 0.10]
-plaster = [0.30, 0.27, 0.18]
-wood = [0.24, 0.14, 0.09]
+plaster = [0.10, 0.07, 0.05]   # the ceiling reads as dark wood in cam3
+wood = [0.10, 0.06, 0.04]
+brass = [0.06, 0.05, 0.04]
+"wood.frame" = [0.30, 0.20, 0.10]
 door = [0.26, 0.15, 0.09]
 "door.pale" = { color = [0.50, 0.56, 0.58], rows = 3 }
 
@@ -62,10 +81,11 @@ span = [10600, 12900]
 top = -3800
 material = "door"
 
-[[painting]]        # cam2: large painting on the south wall
-wall = "south"
+[[painting]]        # cam2: large painting on the south wall (cam2 sees only its east
+wall = "south"      # part, hung forward; a flat canvas keeps the art on the canvas)
 span = [4400, 6700]
 y = [-4300, -2200]
+frame = "wood.frame"
 
 [[sconce]]
 wall = "south"

@@ -1,12 +1,65 @@
-# Arms storehouse: green plaster, strip lights, wooden crates and ammo boxes
-# on racks along the walls, the danger poster, the door on the east wall.
+# Arms storehouse: green plaster, a strip light, a timber frame across the
+# middle, shelves of crates and ammo boxes along the north and south walls
+# and a rack over an alcove at the west end, the PELIGRO poster and the door on the east wall.
+# Measured from the art: walls to -5200 under a ceiling at -5400 (cam0's
+# east wall top, cam1's west wall top); the timber frame at x 6100 (cam0's
+# posts at z 2860 and 6380, beam bottom -4850 in both cameras); shelf tops
+# about -3450 on all three runs (cams 0 and 1 on the shelf fronts); the door
+# z 1860-4080 to -3750 (cam0), the floor running south to the collision's
+# z 1854 by the door. The shelves are solid units whose fronts carry the
+# art of their crates: the west run and the south run paint from cam1 (it
+# sees them most squarely), the north run (seen edge-on by both cameras)
+# tiles from the west run's crates. Approximate: the shelves' depth (the
+# collision's 500-600), the west rack's depth (to the collision's x 792),
+# the individual crates (painted, not modelled), the
+# strip light (the cameras disagree by ~500 on it).
 room = "ROOM4100"
 title = "Arms storehouse"
 seed = 4160
+projection = { tile_fade = 1200 }
+projection_cameras = { "wood.shelf.south" = [1], "wood.shelf.west" = [1], plaster = [0, 1] }
+unpainted = ["wood.shelf.north", "wood.shelf.side", "crate"]   # the crate stack is black in both views
+[[hide]]
+camera = 0
+groups = ["header"]
+[[exemplar]]
+material = "wood.shelf.north"
+camera = 1
+at = [3156, -1900, 3400]
+side = 1500
+a = [3156, -1900, 4900]
+b = [3156, -3400, 3400]
+[[exemplar]]
+material = "wood.shelf.side"
+like = "wood.shelf.north"
+[[exemplar]]             # the crate stack: a labelled crate front on the south run (cam0)
+material = "crate"
+camera = 0
+at = [4900, -2600, 2862]
+side = 600
+a = [5500, -2600, 2862]
+b = [4900, -3200, 2862]
+[[exemplar]]
+material = "plaster"
+camera = 0
+at = [10008, -3400, 3600]
+side = 1000
+a = [10008, -3400, 4400]
+b = [10008, -4400, 3600]
+[[exemplar]]
+material = "stone.floor"
+camera = 1
+at = [4300, 0, 4100]
+side = 1000
+[[exemplar]]
+material = "plaster.dark"
+camera = 0
+at = [7500, -5400, 3200]
+side = 1000
 
 [shell]
 floor = 0
-ceiling = -4000
+ceiling = -5400
 floor_material = "stone.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
@@ -18,332 +71,95 @@ plaster = { color = [0.64, 0.68, 0.52], stains = 0.4 }
 "plaster.dark" = [0.40, 0.42, 0.34]
 "stone.floor" = { color = [0.40, 0.42, 0.36], tile = [2000, 2000] }
 wood = [0.42, 0.26, 0.12]
+"wood.shelf.south" = [0.36, 0.24, 0.12]
+"wood.shelf.west" = [0.36, 0.24, 0.12]
+"wood.shelf.north" = [0.36, 0.24, 0.12]
+"wood.shelf.side" = [0.36, 0.24, 0.12]
 door = [0.56, 0.58, 0.54]
 crate = [0.44, 0.30, 0.16]
-"crate.ammo" = [0.30, 0.32, 0.22]
-paper = [0.44, 0.44, 0.40]
-"panel.yellow" = [0.70, 0.60, 0.14]
+paper = [0.62, 0.62, 0.58]
 
 [lighting]
 ambient = [0.16, 0.17, 0.13]
 
 [[zone]]
 box = [2556, 2358, 10008, 6716]
+[[zone]]            # alcove under the west rack, its wall at the collision's x 792;
+box = [792, 2358, 2556, 6716]
+[[zone]]            # by the door: the floor runs to the collision's z 1854
+box = [8172, 1854, 10008, 2358]
 
 [[door]]
 wall = "east"
-span = [1900, 4000]
-top = -3200
+span = [1860, 4080]
+top = -3750
 material = "door"
 
-[[object]]          # shelves along the south wall
+# Shelf units (collision blocks 6, 0 and 2), tops at -3450.
+[[object]]          # south run
 kind = "box"
-box = [2556, 2358, 6930, 2958]
-top = -120
-material = "wood"
-[[object]]
+box = [2556, 2358, 6930, 2862]
+top = -3450
+material = "wood.shelf.south"
+[[object]]          # its east end, under the crates by the frame (block 4)
 kind = "box"
-box = [2556, 2358, 6930, 2958]
-top = -1060
-bottom = -1000
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 2358, 6930, 2958]
-top = -1960
-bottom = -1900
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 2358, 2656, 2958]
-top = -2600
-material = "wood"
-[[object]]
-kind = "box"
-box = [6830, 2358, 6930, 2958]
-top = -2600
-material = "wood"
-[[object]]
-kind = "box"
-box = [2706, 2438, 3606, 2878]
-top = -720
-bottom = -120
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [3806, 2438, 4506, 2878]
-top = -920
-bottom = -120
-material = "crate"
-[[object]]
-kind = "box"
-box = [5666, 2398, 6366, 2918]
-top = -920
-bottom = -120
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [4006, 2438, 4706, 2878]
-top = -1660
-bottom = -1060
-material = "paper"
-[[object]]
-kind = "box"
-box = [4906, 2478, 5406, 2838]
-top = -1660
-bottom = -1060
-material = "crate"
-[[object]]
-kind = "box"
-box = [5526, 2398, 6026, 2918]
-top = -1510
-bottom = -1060
-material = "paper"
-[[object]]
-kind = "box"
-box = [2706, 2398, 3206, 2918]
-top = -2760
-bottom = -1960
-material = "crate"
-[[object]]
-kind = "box"
-box = [3266, 2438, 3766, 2878]
-top = -2760
-bottom = -1960
-material = "crate"
-[[object]]
-kind = "box"
-box = [3826, 2398, 4526, 2918]
-top = -2760
-bottom = -1960
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [4646, 2398, 5746, 2918]
-top = -2560
-bottom = -1960
-material = "paper"
-[[object]]          # shelves along the north wall
+box = [6930, 2358, 8172, 2600]
+top = -3450
+material = "wood.shelf.side"
+[[object]]          # north run
 kind = "box"
 box = [2556, 6116, 9400, 6716]
-top = -120
-material = "wood"
-[[object]]
+top = -3450
+material = "wood.shelf.north"
+[[object]]          # west rack (block 2) in the alcove: boards from -1600 up to
+kind = "box"        # -3450, open below (cam1 sees the floor under it to x ~800)
+box = [792, 2358, 2556, 6716]
+top = -3450
+bottom = -1600
+material = "wood.shelf.west"
+[[object]]          # the plaque wall above the rack stands at x 2556 (cam1's frame
+kind = "box"        # posts and wall edges sit on that line); cam0, behind it, hides it
+box = [2500, 2358, 2556, 6716]
+top = -5400
+bottom = -3450
+material = "plaster"
+group = "header"
+[[object]]          # white chest on the floor under it (cam1: top -500, x 870-1700)
 kind = "box"
-box = [2556, 6116, 9400, 6716]
-top = -1060
-bottom = -1000
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 6116, 9400, 6716]
-top = -1960
-bottom = -1900
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 6116, 2656, 6716]
-top = -2600
-material = "wood"
-[[object]]
-kind = "box"
-box = [9300, 6116, 9400, 6716]
-top = -2600
-material = "wood"
-[[object]]
-kind = "box"
-box = [2706, 6196, 3406, 6636]
-top = -920
-bottom = -120
+box = [900, 4100, 1700, 5000]
+top = -500
 material = "paper"
-[[object]]
-kind = "box"
-box = [3606, 6156, 4106, 6676]
-top = -820
-bottom = -120
-material = "crate"
-[[object]]
-kind = "box"
-box = [4166, 6236, 5266, 6596]
-top = -820
-bottom = -120
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [5386, 6236, 6086, 6596]
-top = -920
-bottom = -120
-material = "crate"
-[[object]]
-kind = "box"
-box = [6206, 6156, 7306, 6676]
-top = -720
-bottom = -120
-material = "paper"
-[[object]]
-kind = "box"
-box = [7426, 6236, 8326, 6596]
-top = -720
-bottom = -120
-material = "crate"
-[[object]]
-kind = "box"
-box = [8446, 6196, 9146, 6636]
-top = -820
-bottom = -120
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [4686, 6156, 5386, 6676]
-top = -1660
-bottom = -1060
-material = "crate"
-[[object]]
-kind = "box"
-box = [6666, 6236, 7366, 6596]
-top = -1510
-bottom = -1060
-material = "crate"
-[[object]]
-kind = "box"
-box = [7426, 6236, 8126, 6596]
-top = -1510
-bottom = -1060
-material = "paper"
-[[object]]
-kind = "box"
-box = [8246, 6196, 8746, 6636]
-top = -1760
-bottom = -1060
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [3866, 6236, 4566, 6596]
-top = -2660
-bottom = -1960
-material = "crate"
-[[object]]
-kind = "box"
-box = [5586, 6156, 6286, 6676]
-top = -2660
-bottom = -1960
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [6406, 6236, 7506, 6596]
-top = -2760
-bottom = -1960
-material = "paper"
-[[object]]          # shelves along the west wall
-kind = "box"
-box = [2556, 2958, 3156, 6116]
-top = -120
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 2958, 3156, 6116]
-top = -1060
-bottom = -1000
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 2958, 3156, 6116]
-top = -1960
-bottom = -1900
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 2958, 3156, 3058]
-top = -2600
-material = "wood"
-[[object]]
-kind = "box"
-box = [2556, 6016, 3156, 6116]
-top = -2600
-material = "wood"
-[[object]]
-kind = "box"
-box = [2596, 3108, 3116, 4008]
-top = -920
-bottom = -120
-material = "crate"
-[[object]]
-kind = "box"
-box = [2596, 3108, 3116, 4208]
-top = -1760
-bottom = -1060
-material = "crate.ammo"
-[[object]]
-kind = "box"
-box = [2676, 4408, 3036, 5308]
-top = -1660
-bottom = -1060
-material = "paper"
-[[object]]
-kind = "box"
-box = [2636, 5368, 3076, 5868]
-top = -1660
-bottom = -1060
-material = "crate"
-[[object]]
-kind = "box"
-box = [2676, 3108, 3036, 4208]
-top = -2760
-bottom = -1960
-material = "paper"
-[[object]]
-kind = "box"
-box = [2636, 4408, 3076, 5108]
-top = -2760
-bottom = -1960
-material = "crate.ammo"
-[[object]]          # crate stack by the north shelves
+[[object]]          # crate stack by the north shelves (block 3)
 kind = "box"
 box = [5652, 5832, 6696, 6116]
 top = -1800
 material = "crate"
-[[object]]          # low crates along the south wall by the door
-kind = "box"
-box = [6800, 1854, 10008, 2358]
-top = -1100
-material = "crate"
-omit = ["bottom", "south"]
-[[object]]          # post
-kind = "box"
-box = [2556, 2358, 2664, 2466]
-top = -4000
-material = "wood"
-[[object]]
-kind = "box"
-box = [6100, 2358, 6208, 2466]
-top = -4000
-material = "wood"
-[[object]]
-kind = "box"
-box = [9900, 2358, 10008, 2466]
-top = -4000
-material = "wood"
-[[object]]
-kind = "wall_band"
-wall = "east"
-span = [4600, 5800]
-y = [-2900, -1800]
-material = "panel.yellow"
-rail = false
 
-[[beam]]
-box = [2556, 2358, 10008, 2600]
-top = -4000
-[[beam]]
+# Timber frame across the middle (cam0's posts, beam bottom -4850).
+[[object]]
+kind = "box"
+box = [6100, 2862, 6340, 2980]
+top = -4850
+material = "wood"
+[[object]]
+kind = "box"
+box = [6100, 6260, 6340, 6380]
+top = -4850
+material = "wood"
+[[object]]
+kind = "box"
 box = [6100, 2358, 6340, 6716]
-top = -4000
+top = -5400
+bottom = -4850
+material = "wood"
+
 [[object]]          # ceiling strip light
 kind = "strip"
-at = [6300, 4500]
+at = [6300, 4450]
 length = 1600
 
 [[light]]
-at = [6300, -3600, 4500]
+at = [6300, -5000, 4450]
 color = [0.95, 1.0, 0.95]
 strength = 0.5
-reach = 6000
+reach = 7000

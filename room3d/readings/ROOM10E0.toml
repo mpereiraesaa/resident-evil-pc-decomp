@@ -13,6 +13,9 @@
 room = "ROOM10E0"
 title = "Keeper's bedroom"
 seed = 1400
+# The bed's sides and the walls are seen edge-on from cameras 0 and 1: their
+# blanket stripes and wallpaper smeared into long wavy streaks.
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0
@@ -20,20 +23,21 @@ ceiling = -4800
 floor_material = "planks"
 wall_material = "wallpaper"
 ceiling_material = "planks.ceiling"
-dado = 1100
+dado = 1750        # beige lower wall under a broad dark rail (cameras 0 and 1: rail at -1750..-2050)
 dado_material = "panel"
-chair_rail = true
+chair_rail = false
 skirting = 160
 cell = 600
 
 [materials]
 wallpaper = { color = [0.56, 0.58, 0.48], motif = [0.46, 0.48, 0.40], repeats = 7 }
-panel = [0.24, 0.14, 0.08]
+panel = [0.62, 0.55, 0.42]
+"wood.rail" = [0.22, 0.13, 0.07]
 "panel.dark" = [0.10, 0.07, 0.05]
 planks = [0.30, 0.19, 0.11]
 "planks.ceiling" = { color = [0.24, 0.14, 0.08], count = 10 }
 wood = [0.28, 0.16, 0.09]
-"wood.desk" = [0.50, 0.30, 0.14]
+"wood.desk" = [0.30, 0.17, 0.09]   # dark brown in cameras 2 and 3 (lit only by the lamp)
 door = [0.26, 0.15, 0.09]
 carpet = { color = [0.20, 0.15, 0.10], motif = [0.52, 0.40, 0.24], tile = [2600, 2600] }
 border = [0.48, 0.36, 0.22]
@@ -158,3 +162,57 @@ at = [5600, -4200, 10000]
 color = [1.0, 0.94, 0.80]
 strength = 0.35
 reach = 6000
+
+# The broad dark rail over the beige dado (it was an 80-high strip at 1100).
+[[object]]
+kind = "wall_band"
+wall = "west"
+span = [5850, 13212]
+y = [-2050, -1750]
+material = "wood.rail"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [3042, 8190]
+y = [-2050, -1750]
+material = "wood.rail"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+span = [3348, 8190]
+y = [-2050, -1750]
+material = "wood.rail"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+span = [2032, 9710]
+y = [-2050, -1750]
+material = "wood.rail"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+span = [11690, 13212]
+y = [-2050, -1750]
+material = "wood.rail"
+rail = false
+
+# Unseen walls were plain procedural grey-beige next to the art's striped
+# paper: they tile camera 0's lit west wall, the dado its beige lower east wall.
+[[exemplar]]
+material = "wallpaper"
+camera = 0
+at = [3042, -2200, 7900]
+a = [3042, -2200, 8700]
+b = [3042, -3000, 7900]
+side = 800
+[[exemplar]]
+material = "panel"
+camera = 0
+at = [8190, -300, 9000]
+a = [8190, -300, 8400]
+b = [8190, -900, 9000]
+side = 600

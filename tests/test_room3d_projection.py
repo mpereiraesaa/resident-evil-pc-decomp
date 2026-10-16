@@ -58,6 +58,20 @@ class PatchFadeTests(unittest.TestCase):
 
 
 class MaterialCameraTests(unittest.TestCase):
+    def test_bare_group_reset_does_not_hide_later_furniture_from_a_camera(self):
+        from room3d_projection import assign
+        with tempfile.TemporaryDirectory() as directory:
+            obj = Path(directory) / 'room.obj'
+            obj.write_text('v -500 -1000 0\nv 500 -1000 0\n'
+                           'v 500 -2000 0\nv -500 -2000 0\n'
+                           'usemtl metal\ng door_0\nf 1 2 3 4\ng\nf 1 2 3 4\n')
+            obj.with_suffix('.cameras').write_text('hide 0 door_0\n')
+            with patch('room3d_projection.survey', return_value={'cameras': [camera()]}), \
+                 patch('room3d_projection.render', return_value=(None, None, np.full((240, 320), np.inf))):
+                _, choices, _, split = assign(obj, obj.with_suffix('.rdt'))
+        self.assertEqual(choices.tolist(), [-1, 0])
+        self.assertEqual(split['groups'], [frozenset({'door_0'}), frozenset()])
+
     def test_restricts_only_the_named_material_and_respects_backdrops(self):
         from room3d_projection import assign
         cams = [camera(), camera(1, origin=(0, -1500, -3000)),

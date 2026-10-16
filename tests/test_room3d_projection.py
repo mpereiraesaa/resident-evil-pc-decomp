@@ -56,6 +56,26 @@ class PatchFadeTests(unittest.TestCase):
         self.assertEqual(tiles.tolist(), [0])
         self.assertEqual(len(colours), 4)
 
+
+    def test_named_crop_blends_even_when_only_a_small_surface_sliver_is_unseen(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'exemplar rock 0 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (100, 100, 100)).save(root / 'camera0-original.png')
+            pieces = [wall(0, 1000), wall(1000, 1010)]
+            split = dict(obj=obj, pieces=pieces, materials=['rock', 'rock'],
+                         areas=np.array([polygon_area(p[:, :3]) for p in pieces]),
+                         views={0: view(camera())}, vertex_records=[[1, 2, 3, 4], [5, 6, 7, 8]])
+            _, tiles, _, fades = material_patches(split, np.array([0, -1]), root)
+        self.assertEqual(tiles[0], tiles[1])
+        self.assertGreaterEqual(tiles[0], 0)
+        self.assertIn(0, fades)
+        np.testing.assert_allclose(fades[0][1:3], [0, 0])
+
+
     def test_wider_fade_blends_art_before_the_tile_boundary(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as directory:

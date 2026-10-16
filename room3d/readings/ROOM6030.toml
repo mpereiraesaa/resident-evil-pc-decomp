@@ -10,6 +10,15 @@
 room = "ROOM6030"
 title = "F passage (return)"
 seed = 1030
+# Unseen damask tiles from a clean, evenly lit square of it (cam1, the
+# stub's corner; cam6's brighter square stood out in the darker corridor).
+[[exemplar]]
+material = "wallpaper"
+camera = 1
+at = [4450, -2250, 11788]
+side = 900
+a = [4450, -2250, 12688]
+b = [4450, -3150, 11788]
 
 [shell]
 floor = 0
@@ -26,6 +35,7 @@ planks = [0.30, 0.17, 0.12]
 "plaster.dark" = [0.24, 0.24, 0.20]
 wood = [0.22, 0.13, 0.08]
 door = [0.26, 0.16, 0.10]
+"painting.portrait" = [0.30, 0.26, 0.18]
 
 [lighting]
 ambient = [0.14, 0.18, 0.16]
@@ -36,10 +46,10 @@ box = [1550, 1250, 4450, 26850]
 box = [4450, 12950, 10100, 15750]
 floor_along = "x"
 [[zone]]            # north hall west of the oval-portrait wall
-box = [4450, 20900, 11500, 26850]
+box = [4450, 20900, 11800, 26850]   # east wall where cam4's skirting line puts it
 floor_along = "x"
 [[zone]]            # north passage running east
-box = [11500, 20900, 23450, 23900]
+box = [11800, 20900, 23450, 23900]
 floor_along = "x"
 [[zone]]            # pocket south off the passage's east end
 box = [20850, 16300, 23450, 20900]
@@ -79,15 +89,17 @@ line = 20850
 top = -4600
 material = "door"
 
-[[painting]]        # cam0 left, east wall of the west leg
+[[painting]]        # cam0 left, east wall of the west leg (outer frame cast back from cam0)
 wall = "east"
-span = [6200, 7400]
-y = [-3600, -2400]
+span = [7660, 9060]
+y = [-4060, -2560]
+frame = "wood"
+material = "painting.portrait"   # cam0 sees it too edge-on to paint; its mean colour
 [[object]]          # oval portrait on the north hall's east wall (cam4); a
 kind = "box"        # thin box so camera 5, which the floor picks put west of
-box = [11440, 24500, 11500, 25800]   # this wall, can hide it
-top = -4300
-bottom = -2600
+box = [11740, 24390, 11800, 25750]   # this wall, can hide it; oval cast back from cam4
+top = -5080
+bottom = -3090
 material = "painting"
 group = "portrait"
 
@@ -95,45 +107,40 @@ group = "portrait"
 camera = 5
 groups = ["portrait"]
 
-[[sconce]]
-wall = "west"
-at = [-3500, 5000]
-candles = 1
+# Lamp light only: the art paints each lamp flat on its wall where a camera
+# sees it; modelled globes stood off the art's lamps in most views.
+[[light]]
+at = [1850, -3500, 5000]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500
-[[sconce]]
-wall = "east"
-at = [-3500, 12500]
-candles = 1
+[[light]]
+at = [4150, -3500, 12500]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500
-[[sconce]]
-wall = "west"
-at = [-3500, 20000]
-candles = 1
+[[light]]
+at = [1850, -3500, 20000]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500
-[[sconce]]
-wall = "north"
-at = [-3500, 6500]
-candles = 1
+[[light]]
+at = [6500, -3500, 15450]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500
-[[sconce]]
-wall = "south"
-at = [-3500, 14000]
-candles = 1
+[[light]]
+at = [14000, -3500, 21200]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500
-[[sconce]]
-wall = "north"
-at = [-3500, 19500]
-candles = 1
+[[light]]
+at = [19500, -3500, 23600]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500
-[[sconce]]
-wall = "east"
-at = [-3500, 19600]
-candles = 1
+[[light]]
+at = [4150, -3500, 19600]
+color = [1.0, 0.92, 0.75]
 strength = 0.55
 reach = 4500

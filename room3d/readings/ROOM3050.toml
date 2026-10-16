@@ -12,6 +12,17 @@ room = "ROOM3050"
 title = "Fountain"
 seed = 3050
 backdrop = [5]
+unpainted = ["stone.basin"]
+
+# Camera 1 sees the complete shed door; camera 0 has deep machinery shadows.
+[projection_cameras]
+door = [1]
+
+[projection_sharpness]
+door = 0.0
+
+[projection_fade]
+door = 0.0
 
 [shell]
 floor = 0
@@ -31,6 +42,7 @@ cell = 1500
 forest = { color = [0.14, 0.22, 0.12] }
 leaves = { color = [0.12, 0.22, 0.10] }
 stone = [0.22, 0.23, 0.25]
+"stone.basin" = [0.22, 0.23, 0.25]
 wood = [0.26, 0.14, 0.10]
 door = [0.34, 0.20, 0.12]
 water = [0.035, 0.045, 0.04]
@@ -84,7 +96,7 @@ kind = "cylinder"
 at = [21618, 11088]
 radius = 5724
 top = -250
-material = "stone"
+material = "stone.basin"
 segments = 28
 group = "fountain"
 [[object]]
@@ -93,7 +105,7 @@ at = [21618, 11088]
 radius = 5150
 top = -500
 bottom = -250
-material = "stone"
+material = "stone.basin"
 segments = 28
 group = "fountain"
 [[object]]
@@ -102,7 +114,7 @@ at = [21618, 11088]
 radius = 5000
 top = -600
 bottom = -500
-material = "stone"
+material = "stone.basin"
 segments = 28
 group = "fountain"
 [[object]]          # the stone rim round the basin, water inside
@@ -113,7 +125,7 @@ outer = 5000
 top = -1300
 bottom = -600
 segments = 32
-material = "stone"
+material = "stone.basin"
 fill = "water"
 fill_y = -950
 group = "fountain"
@@ -134,14 +146,14 @@ kind = "box"
 box = [25500, 10450, 27000, 11550]
 top = -1500
 bottom = -600
-material = "stone"
+material = "stone.basin"
 group = "fountain"
 [[object]]
 kind = "box"
 box = [25420, 10370, 27080, 11630]
 top = -1570
 bottom = -1450
-material = "stone"
+material = "stone.basin"
 group = "fountain"
 [[object]]
 kind = "pipe"
@@ -149,7 +161,7 @@ from = [25700, -1510, 11000]
 to = [26800, -1510, 11000]
 radius = 290
 segments = 16
-material = "stone"
+material = "stone.basin"
 group = "fountain"
 
 # Hedge beds and planters
@@ -273,3 +285,12 @@ at = [14000, -4000, 18000]
 color = [0.75, 0.85, 1.0]
 strength = 0.3
 reach = 9000
+
+# Native rim's clean stone face; avoid projecting the dark water onto masonry.
+[[exemplar]]
+material = "stone.basin"
+camera = 3
+at = [25500, -700, 8500]
+a = [25500, -700, 9000]
+b = [25500, -1200, 8500]
+side = 500

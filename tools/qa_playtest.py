@@ -192,6 +192,15 @@ def main():
                     if room_events.get(0, {}).get(w, ("missing",))[0] !=
                     room_events.get(1, {}).get(w, ("missing",))[0]]
         flags = frame_flags(plan, session)
+        # A stop the walk could not reach was photographed from where the
+        # player was placed, possibly inside something solid: a void there
+        # is not one a player can see.
+        def reachable(flag):
+            stop = int(re.search(r"-w(\d+)-v", flag["frame"]).group(1))
+            pass_ = 0 if flag["frame"].endswith("vf.ppm") else 1
+            return room_events.get(pass_, {}).get(stop, ("reached",))[0] == "reached"
+        unreachable_voids = [f for f in flags if not reachable(f)]
+        flags = [f for f in flags if reachable(f)]
         # Stops where the modern pass found no follow camera (the room's mesh
         # did not load, or the camera refused the room): nothing was checked.
         unchecked = sorted(int(m) for m in re.findall(
@@ -199,7 +208,8 @@ def main():
             " ".join(p.name for p in session.glob("*.ppm"))))
         mesh_lines = set(re.findall(rf"\[room3d\] ([^\n]*{plan['name']}[^\n]*)", log))
         mesh_errors = sorted(line for line in mesh_lines if not line.startswith("loaded"))
-        report = {"room": plan["name"], "void_frames": flags, "no_modern_camera": unchecked,
+        report = {"room": plan["name"], "void_frames": flags, "void_unreachable": unreachable_voids,
+                  "no_modern_camera": unchecked,
                   "mesh_errors": mesh_errors,
                   "waypoints": [[round(x), round(z)] for x, z in plan["order"]],
                   "findings": plan["findings"],

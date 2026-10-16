@@ -16,3 +16,8 @@ corrections are generated locally from them.
   `tools/room3d_rooms.py catalog` lists unique layouts versus scenario variants.
 
 See "Portable overrides and replay" in `docs/ROOM3D_FOUNDATION.md`.
+
+## Pending room polish
+
+[QA_PENDING.md](QA_PENDING.md) records the 11 stage-3/stage-5 rooms still
+awaiting a completed polish pass and live walk review as of 2026-10-16.

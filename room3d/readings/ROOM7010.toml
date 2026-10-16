@@ -11,6 +11,14 @@ room = "ROOM7010"
 title = "2F right stairs (return)"
 seed = 2010
 backdrop = [7]  # camera 7 is a close-up of the door keypad
+unpainted = ["door.pocket"]
+# Camera 4 stands at the corridor's south end and paints the pocket and the
+# south end wall (one plane with the pocket's); camera 3 sees that plane
+# from the far end, its damask at another scale and lighting: a staircase
+# of mismatched paper across the wall.
+[[hide]]
+camera = 3
+groups = ["pocket_walls"]
 
 [shell]
 floor = 0
@@ -28,6 +36,7 @@ wallpaper = { color = [0.52, 0.48, 0.17], motif = [0.25, 0.23, 0.06], repeats = 
 planks = [0.30, 0.14, 0.07]
 wood = [0.56, 0.17, 0.08]
 door = [0.36, 0.20, 0.10]
+"door.pocket" = [0.36, 0.20, 0.10]
 "wood.stair" = [0.16, 0.08, 0.04]
 
 [lighting]
@@ -35,9 +44,11 @@ ambient = [0.12, 0.11, 0.05]
 
 [[zone]]            # long corridor
 box = [14454, 2232, 16596, 26262]
+wall_groups = { south = "pocket_walls" }
 [[zone]]            # south-east pocket
 box = [16596, 2232, 21312, 4590]
 floor_along = "x"
+wall_group = "pocket_walls"
 [[zone]]            # landing west strip
 box = [2340, 7328, 6350, 15156]
 [[zone]]            # landing south strip
@@ -54,11 +65,11 @@ open_floor = true
 depth = 6000
 shaft_material = "plaster.dark"
 
-[[door]]            # pocket door, south wall (cam4)
-wall = "south"
+[[door]]            # pocket door, south wall (cam4 shows it ajar: its art's dark gap
+wall = "south"      # and lit edge landed on the closed door, so it tiles instead)
 span = [17700, 19800]
 top = -3300
-material = "door"
+material = "door.pocket"
 [[door]]
 wall = "north"
 span = [14700, 16200]
@@ -153,14 +164,14 @@ top = -8000
 radius = 160
 square = true
 material = "wood"
-[[column]]          # framing the north door (cam6)
-at = [14454, 25400]
+[[column]]          # framing the north door: camera 6's art puts their faces at z ~23500
+at = [14454, 23700]
 top = -8000
 radius = 160
 square = true
 material = "wood"
 [[column]]
-at = [16596, 25400]
+at = [16596, 23700]
 top = -8000
 radius = 160
 square = true
@@ -178,46 +189,53 @@ radius = 160
 square = true
 material = "wood"
 
-[[sconce]]
-wall = "east"
-at = [-3500, 6000]
-candles = 1
+# Bell-glass wall lamps on curled brackets where the art draws them
+# (triangulated across cameras 1/2, 3/4 and 5/6, glass at y -4400): two on
+# each long wall of the landing, two on the corridor's east wall, a pair
+# flanking the north door, one in the south-east pocket.
+[[wall_lamp]]
+wall = "south"
+at = [-4450, 6600]
 strength = 0.45
 reach = 4000
-[[sconce]]
-wall = "east"
-at = [-3500, 12000]
-candles = 1
+[[wall_lamp]]
+wall = "south"
+at = [-4450, 12283]
 strength = 0.45
 reach = 4000
-[[sconce]]
-wall = "east"
-at = [-3500, 19000]
-candles = 1
-strength = 0.45
-reach = 4000
-[[sconce]]
-wall = "west"
-at = [-3500, 24500]
-candles = 1
-strength = 0.45
-reach = 4000
-[[sconce]]
-wall = "west"
-at = [-3500, 9500]
-candles = 1
-strength = 0.45
-reach = 4000
-[[sconce]]
+[[wall_lamp]]
 wall = "north"
-at = [-3500, 8000]
-candles = 1
+at = [-4450, 6258]
 strength = 0.45
 reach = 4000
-[[sconce]]           # pair flanking the north door (cam6)
+[[wall_lamp]]
+wall = "north"
+at = [-4450, 12268]
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
 wall = "east"
-at = [-3500, 24500]
-candles = 1
+at = [-4450, 9090]
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+wall = "east"
+at = [-4450, 17500]
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+wall = "west"
+at = [-4450, 24106]
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+wall = "east"
+at = [-4450, 24104]
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+wall = "south"
+at = [-4900, 17100]
 strength = 0.45
 reach = 4000
 
@@ -230,3 +248,11 @@ at = [13275, -2475, 7328]
 a = [14175, -2475, 7328]
 b = [13275, -3375, 7328]
 side = 900
+# The pocket door's panels: the north door's upper panels in camera 6.
+[[exemplar]]
+material = "door.pocket"
+camera = 6
+at = [14950, -2700, 26192]
+a = [15750, -2700, 26192]
+b = [14950, -3500, 26192]
+side = 800

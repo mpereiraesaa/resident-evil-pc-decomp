@@ -87,6 +87,7 @@ int s_view = 0;
 bool s_requested = false;
 int s_messageTicks = 0;             // ticks a script message has held the player
 bool s_turbo = false;
+bool s_lookShotPending = false;     // keep the look until the renderer has consumed its request
 int s_sourceView = -1;              // view whose source frame is being taken              // set once the first plan room is reached
 
 // RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
@@ -202,6 +203,7 @@ void RequestShot(const char* view)
 
 void NextRoom(void)
 {
+    s_lookShotPending = false;
     ModernCamera_SetQaView(false, 0.0f);
     ModernCamera_SetQaLook(false, 0, 0, 0, 0, 0);
     ++s_roomIndex;
@@ -449,6 +451,16 @@ void QaMode_Update(void)
             StartWalking();
             break;
         }
+        // The renderer consumes a named frame after this update. Keep a
+        // look alive through that capture even without the source-view hold;
+        // clearing it here otherwise photographs the restored walking view.
+        if (s_lookShotPending) {
+            if (s_ticks >= 2) {
+                s_lookShotPending = false;
+                NextView();
+            }
+            break;
+        }
         // With source shots each view is held after its photo for its
         // source frame (view sN: faces coloured by what paints them) before
         // the camera turns: on at tick 1, photographed on 3, off on 5.
@@ -472,6 +484,7 @@ void QaMode_Update(void)
             RequestShot(view);
             s_ticks = 0;
             if (SourceShots()) s_sourceView = s_view;
+            else if (s_pass == 2) s_lookShotPending = true;
             else NextView();
         }
         break;

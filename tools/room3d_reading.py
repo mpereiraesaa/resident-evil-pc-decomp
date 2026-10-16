@@ -672,6 +672,30 @@ def _subtract(intervals, cut):
     return result
 
 
+def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
+    """A band on a zone edge (facing into the zone, like wall_rect) whose
+    bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
+    at `b`: the raked wainscot beside a flight. Cut into pieces at most
+    `piece` long so the projection gets small faces."""
+    n = max(1, math.ceil((b - a) / piece))
+
+    def ends(s):
+        f = (s - a) / (b - a)
+        return tuple(ea + (eb - ea) * f for ea, eb in zip(ends_a, ends_b))
+
+    def point(s, y):
+        return {"west": (fixed, y, s), "east": (fixed, y, s), "south": (s, y, fixed), "north": (s, y, fixed)}[side]
+
+    for k in range(n):
+        s0, s1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        if side in ("east", "south"):   # wall_rect runs these from b back to a
+            s0, s1 = s1, s0
+        (b0, t0), (b1, t1) = ends(s0), ends(s1)
+        if b0 - t0 <= 0 and b1 - t1 <= 0:
+            continue
+        mesh.poly([point(s0, b0), point(s1, b1), point(s1, t1), point(s0, t0)], material)
+
+
 def wall_rect(mesh, side, fixed, a, b, bottom, top, material, flip=False):
     """Vertical rectangle on a zone edge facing into the zone."""
     height = bottom - top
@@ -1351,6 +1375,18 @@ class Builder:
                         mesh.poly(list(reversed(pts)) if flip else pts, panel)
                     back = z1 if direction == "north" else z0
                     wall_rect(mesh, "south" if direction == "north" else "north", back, x0 - parapet, x1 + parapet, floor, top + 400, panel, flip=True)
+            # The sides of an east/west flight closed down to its foot's
+            # level (a flight standing on a landing slab), stepped with the treads.
+            if direction in ("east", "west"):
+                under = self.use(st.get("under_material", "panel"))
+                for side in st.get("under_sides", []):
+                    for i in range(steps):
+                        s0 = along[0] + i * run if direction == "east" else along[1] - (i + 1) * run
+                        t = base - (i + 1) * rise
+                        if side == "south":
+                            wall_rect(mesh, "north", z0, s0, s0 + run, base, t, under)
+                        else:
+                            wall_rect(mesh, "south", z1, s0, s0 + run, base, t, under)
             # Open-string rail along one side of a flight (south/north side of
             # an east/west flight, west/east side of a north/south one).
             for rail in st.get("rails", []):
@@ -1444,6 +1480,11 @@ class Builder:
                 line = o.get("line", self._wall_line(side, (a + b) / 2))
                 d = SIDES[side]
                 inset = o.get("inset", 20)
+                if "y_to" in o:   # raked: (top, bottom) at the span's end, beside a flight
+                    top_b, bottom_b = o["y_to"]
+                    wall_quad(mesh, side, line + (d[0] + d[2]) * inset, a, b, (bottom, top), (bottom_b, top_b),
+                              self.use(o.get("material", "panel")))
+                    continue
                 wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, self.use(o.get("material", "panel")))
                 if o.get("rail", True):
                     skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90)
@@ -1839,7 +1880,7 @@ class Builder:
     def _table(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        r, top = o.get("radius", 450), o.get("top", -1550)
+        r, top = o.get("radius", 450), o.get("top", floor - 1550)   # default height above its own floor
         wood = self.use("wood")
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
@@ -1863,7 +1904,7 @@ class Builder:
     def _lamp_post(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        top = o.get("top", -4600)
+        top = o.get("top", floor - 4600)
         stone, brass, glow = self.use("stone"), self.use("brass"), self.use("glow")
         mesh.box((x - 330, floor - 500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
         mesh.box((x - 220, top + 1000, z - 220), (x + 220, floor - 500, z + 220), stone)
@@ -2068,7 +2109,7 @@ _Y_KEYS = {
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "base", "y", "mantel", "seat_y", "back", "back_top",
+    "object": ("top", "bottom", "base", "y", "y_to", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top"),
     "painting": ("y",),
 }

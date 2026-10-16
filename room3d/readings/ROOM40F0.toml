@@ -3,10 +3,51 @@
 # corner, a heavy beam across the ceiling, a conical hanging lamp, a grey
 # door with a light over it in the north-west corner of the west wall, a
 # wall rack on the north wall, a board on the west wall and a bag hanging on
-# the east wall. The rack, board and bag are flat stand-ins.
+# the east wall. The rack and board are flat stand-ins.
+# Unseen walls tiled from a square that held the north wall's rack and its
+# drips: mirrored, it printed rows of black blots round the room. Every
+# unseen surface now tiles from a clean square of the art (cam2's south
+# wall above and below the band, cam0's floor, cam2's ceiling). The bag is
+# triangulated from cams 1 and 2 (centre about x 10200 z 6000 y -2200; it
+# hung 600 too high), its plaque from cam2; round, it is not painted.
+# The purple marbling on the floor in game is the room's floor effect drawn
+# over the mesh (it shows through the QA source views too).
 room = "ROOM40F0"
 title = "Security room"
 seed = 4150
+projection = { tile_fade = 1200 }
+unpainted = ["velvet.bag"]
+[[exemplar]]
+material = "plaster"
+camera = 2
+at = [4000, -2300, 2052]
+side = 2000
+a = [6000, -2300, 2052]
+b = [4000, -4300, 2052]
+[[exemplar]]
+material = "plaster.low"
+camera = 2
+at = [4000, -200, 2052]
+side = 1800
+a = [5800, -200, 2052]
+b = [4000, -2000, 2052]
+[[exemplar]]
+material = "stone.floor"
+camera = 0
+at = [2400, 0, 7400]
+side = 1000
+[[exemplar]]
+material = "plaster.dark"
+camera = 2
+at = [4500, -5300, 4000]
+side = 1500
+[[exemplar]]
+material = "velvet.bag"
+camera = 2
+at = [9950, -2550, 6350]
+side = 250
+a = [9950, -2550, 6600]
+b = [9950, -2300, 6350]
 
 [shell]
 floor = 0
@@ -138,11 +179,25 @@ span = [5400, 7850]
 y = [-3200, -2850]
 material = "wood.board"
 rail = false
-[[object]]          # bag hanging on the east wall
+[[object]]          # bag hanging on the east wall (cams 1 and 2), on a hook under its plaque
 kind = "cylinder"
-at = [10000, 5950]
-radius = 170
-top = -3100
-bottom = -2300
+at = [9960, 6000]
+radius = 190
+top = -2600
+bottom = -1880
 material = "velvet.bag"
-segments = 8
+segments = 10
+[[object]]
+kind = "cylinder"
+at = [9960, 6000]
+radius = 70
+top = -2780
+bottom = -2600
+material = "velvet.bag"
+segments = 6
+[[object]]          # the plaque above it (cam2: z 5640-6270, y -3280..-2720)
+kind = "box"
+box = [10100, 5640, 10170, 6270]
+top = -3280
+bottom = -2720
+material = "wood.board"

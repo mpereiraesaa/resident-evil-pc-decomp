@@ -31,8 +31,19 @@ books = [0.40, 0.36, 0.32]
 [lighting]
 ambient = [0.15, 0.15, 0.14]
 
+# The art's west and north walls stand behind the collision: the cabinet's
+# top corners, triangulated from cameras 0 and 2, run x 1730-4000 and back
+# to z 10050, and the west wall's floor line in camera 0 lies at x ~1650.
 [[zone]]
-box = [2344, 1998, 9648, 10278]
+box = [1720, 1998, 9648, 10050]
+wall_groups = { north = "wall_north", west = "wall_west" }
+
+# Cameras 0 and 1 paint the north and west walls: camera 2's close view of
+# them, lit
+# by the lamp's cone, interleaved with theirs in a dark staircase.
+[[hide]]
+camera = 2
+groups = ["wall_north", "wall_west"]
 
 [[door]]
 wall = "east"
@@ -79,45 +90,57 @@ box = [5300, 1998, 6200, 2394]
 top = -700
 material = "wood"
 omit = ["bottom", "south"]
-[[object]]          # glass-fronted cabinet on the north wall (block 3)
+[[object]]          # glass-fronted cabinet in the north-west corner (triangulated)
 kind = "bookcase"
-box = [2344, 9100, 4250, 10278]
-top = -2600
+box = [1720, 9300, 4000, 10050]
+top = -2530
 front = "south"
 [[object]]
 kind = "rug"
 box = [8450, 6750, 9500, 8450]
 material = "carpet.rug"
 
-# pictures on the west wall (camera 1) and the round mirror (camera 0)
+# Pictures on the west wall where camera 1 shows them, the oval mirror
+# where camera 0 does (both measured on the art's wall plane, x 1720).
 [[painting]]
 wall = "west"
-span = [2750, 3400]
-y = [-3500, -2950]
+span = [2140, 3100]
+y = [-3560, -2850]
 [[painting]]
 wall = "west"
-span = [2900, 3550]
-y = [-2600, -2150]
+span = [2150, 3090]
+y = [-2450, -1990]
 [[painting]]
 wall = "west"
-span = [3700, 5300]
-y = [-3400, -2000]
+span = [3190, 5170]
+y = [-3580, -2010]
 [[painting]]
 wall = "west"
-span = [6850, 7550]
-y = [-3150, -2450]
+span = [7180, 8080]
+y = [-3240, -2120]
 material = "mirror"
 frame = "wood"
 
-[[sconce]]
+# Wall lamps (glass shades on round plates): over the cabinet on the north
+# wall (triangulated from cameras 0 and 2) and over the beds on the south wall.
+[[wall_lamp]]
 wall = "north"
-at = [-3300, 3060]
-candles = 1
+at = [-3650, 3440]
 strength = 0.5
 reach = 4000
-[[sconce]]
+[[wall_lamp]]
 wall = "south"
-at = [-3300, 5700]
-candles = 1
+at = [-3700, 5520]
 strength = 0.5
 reach = 4000
+
+# Unseen plaster: a clean square of the damask on the south wall in camera
+# 1 (the automatic square cut from the west wall held a picture frame,
+# tiled across every unseen wall).
+[[exemplar]]
+material = "plaster"
+camera = 1
+at = [3600, -2800, 2008]
+a = [2900, -2800, 2008]
+b = [3600, -3500, 2008]
+side = 700

@@ -1,18 +1,37 @@
 # Control room: green plaster over a darker dado, the control console with
 # gauges and its red valve wheel along the east wall, a wooden cabinet with a
 # glass display case on the west wall, a tall dark cabinet in the north-west
-# corner, a wall clock, the door at the north end of the east side.
+# corner, a framed picture over the console, the door at the north end of
+# the east side.
+# Measured from the art: walls to -5300 (cam0's north wall rises past
+# -5200 at the frame top), a dado to -1900 (cams 0 and 1); the console's
+# face at the collision's x 8568 against a wall at x 9050 (cam3's floor
+# line under it), its top -3000 (cams 1 and 3), the valve wheel standing
+# out to x 8420 at z 6005, y -2740 (triangulated, cams 0 and 3); the
+# picture over it z 5730-6650, -4300..-3610 (triangulated); the display
+# cabinet to -2000 and its glass case to -3030 (cam1's near face), the
+# bottle shelf in the north-west corner to -3450 (cam0). Approximate: the
+# console's plinth depth, the ceiling (no camera shows its edge clearly).
 room = "ROOM4110"
 title = "Control room"
 seed = 4170
+projection = { tile_fade = 1200 }
+unpainted = ["velvet.wheel"]
+[[exemplar]]
+material = "velvet.wheel"
+camera = 3
+at = [8420, -2900, 5850]
+side = 300
+a = [8420, -2900, 6150]
+b = [8420, -2600, 5850]
 
 [shell]
 floor = 0
-ceiling = -4200
+ceiling = -5300
 floor_material = "stone.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-dado = 1300
+dado = 1900
 dado_material = "plaster.low"
 chair_rail = false
 skirting = 120
@@ -25,6 +44,7 @@ plaster = { color = [0.66, 0.70, 0.54], stains = 0.4 }
 "stone.floor" = { color = [0.42, 0.44, 0.36], tile = [2000, 2000] }
 wood = [0.24, 0.13, 0.08]
 velvet = [0.60, 0.08, 0.06]
+"velvet.wheel" = [0.60, 0.08, 0.06]
 steel = [0.46, 0.46, 0.42]
 glass_dark = [0.30, 0.38, 0.36]
 door = [0.56, 0.58, 0.54]
@@ -34,8 +54,8 @@ ambient = [0.15, 0.16, 0.12]
 
 [[zone]]
 box = [2040, 2178, 8838, 12168]
-[[zone]]            # alcove holding the console (the block north of it is solid)
-box = [8838, 2178, 10404, 6408]
+[[zone]]            # recess behind the console face (its wall at x 9050, cam3)
+box = [8838, 2178, 9050, 6408]
 
 [[door]]
 wall = "east"
@@ -44,68 +64,61 @@ span = [9000, 12000]
 top = -3300
 material = "door"
 
-[[object]]          # console along the east wall: desk part
+[[object]]          # console on the east wall: face at x 8568, top -3000
 kind = "box"
-box = [8568, 2178, 10404, 6408]
-top = -1300
+box = [8568, 2178, 9050, 7434]
+top = -3000
+bottom = -300
 material = "iron"
-omit = ["bottom", "east"]
-[[object]]          # raised instrument panel at the back of the console
+[[object]]          # its plinth, set back
 kind = "box"
-box = [9700, 2178, 10404, 6408]
-top = -2300
-bottom = -1300
-material = "steel"
-omit = ["east"]
-[[object]]          # red valve wheel on the panel
-kind = "box"
-box = [9560, 4300, 9700, 4900]
-top = -2000
-bottom = -1500
-material = "velvet"
-[[object]]          # gauges
-kind = "box"
-box = [9640, 2600, 9700, 3800]
-top = -2100
-bottom = -1600
-material = "paper"
-[[object]]          # tall dark cabinet in the north-west corner
+box = [8700, 2178, 9050, 7434]
+top = -300
+material = "iron"
+[[object]]          # the red valve wheel standing out of its face
+kind = "globe"
+at = [8460, 6005]
+y = -2740
+radius = 260
+material = "velvet.wheel"
+[[object]]          # bottle shelf in the north-west corner (cam0: to -3450)
 kind = "box"
 box = [2040, 9738, 2700, 12168]
-top = -2600
+top = -3450
 material = "wood"
 omit = ["bottom", "west", "north"]
 [[object]]          # low wooden cabinet on the west wall with a glass display case on it
 kind = "box"
 box = [2040, 2178, 3582, 7416]
-top = -1100
+top = -2000
 material = "wood"
 omit = ["bottom", "west", "south"]
 [[object]]
 kind = "box"
 box = [2100, 2240, 3520, 7350]
-top = -2000
-bottom = -1100
+top = -3030
+bottom = -2000
 material = "glass_dark"
 [[object]]          # display case frame top
 kind = "box"
 box = [2040, 2178, 3582, 7416]
-top = -2060
-bottom = -2000
+top = -3070
+bottom = -3030
 material = "steel"
 [[object]]          # air vent under the ceiling on the south wall
 kind = "box"
 box = [4000, 2178, 6000, 2260]
-top = -3800
-bottom = -3500
+top = -4500
+bottom = -4200
 material = "grating"
 
-[[painting]]        # wall clock
-wall = "north"
-span = [7400, 8000]
-y = [-3300, -2700]
+[[painting]]        # framed picture over the console
+wall = "east"
+line = 9050
+span = [5730, 6650]
+y = [-4300, -3610]
 material = "paper"
-frame = "iron"
+frame = "wood"
 
 [[light]]
 at = [6000, -3600, 7000]

@@ -10,7 +10,6 @@ import json
 import math
 from pathlib import Path
 import re
-import shutil
 import sys
 import tomllib
 
@@ -32,7 +31,8 @@ def fixture_pose(fixture):
         raise ValueError(f"{fixture['image']}: pose has not been reconstructed")
     if not re.fullmatch(r'ROOM[1-7][0-9A-Fa-f]{2}0', pose.get('room', '')):
         raise ValueError(f"{fixture['image']}: pose needs an unambiguous ROOMxxxx")
-    for field, count in (('player', 2), ('target', 3)):
+    fields = [('player', 2), ('target', 3)] + ([('eye', 3)] if 'eye' in pose else [])
+    for field, count in fields:
         value = pose.get(field)
         if not isinstance(value, list) or len(value) != count or not all(
                 isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in value):
@@ -41,7 +41,7 @@ def fixture_pose(fixture):
         raise ValueError(f"{fixture['image']}: player needs 16-bit integer coordinates")
     for field in ('distance', 'pitch'):
         value = pose.get(field)
-        if not isinstance(value, (int, float)) or not math.isfinite(value):
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
             raise ValueError(f"{fixture['image']}: invalid {field}")
     if pose['distance'] <= 0 or abs(pose['pitch']) >= math.pi/2:
         raise ValueError(f"{fixture['image']}: invalid boom")
@@ -65,6 +65,20 @@ def comparison_sheet(paths, labels, output):
     sheet.save(output)
 
 
+def fixture_grid(triangles, collision):
+    return qa_plan.WalkGrid(triangles[qa_plan.classify(triangles)], collision,
+                            grow=qa_plan.PATH_CLEARANCE)
+
+
+def fixture_route(grid, looks):
+    # Return through the first fixture's reached ground position. Independent
+    # close-ups must not be joined across a stair or rear wall merely because
+    # its footprint has floor underneath. The anchor is never photographed.
+    positions = [p for q in looks for p in (q['player'], looks[0]['player'])]
+    return [(x,z,k//2 if k >= 0 and k % 2 == 0 else -1)
+            for x,z,k in grid.route(positions)]
+
+
 def render_complaints(fixtures, fixture_dir, out, exe, assets, built, mods,
                       extra_mods, prefix, offline=None, analyze_only=False):
     grouped = {}
@@ -79,10 +93,9 @@ def render_complaints(fixtures, fixture_dir, out, exe, assets, built, mods,
         mesh = built / room_name.lower() / (room_name.lower()+'.obj')
         rdt = assets / 'USA' / f'Stage{stage}' / (room_name+'.RDT')
         triangles, _, _ = qa_plan.load_mesh(mesh)
-        grid = qa_plan.WalkGrid(triangles[qa_plan.classify(triangles)], qa_plan.boxes(rdt),
-                                grow=qa_plan.PLAYER_RADIUS)
+        grid = fixture_grid(triangles, qa_plan.boxes(rdt))
         looks = [{**fixture_pose(f), 'object': f['image'], 'view': 'fixture'} for f in room_fixtures]
-        route = grid.route([q['player'] for q in looks])
+        route = fixture_route(grid, looks)
         lines = [f'room {stage} {room:02X}', *qa_plan.look_lines(looks, route)]
         room_out = out / room_name.lower(); room_out.mkdir(parents=True, exist_ok=True)
         plan_path = room_out / 'plan.txt'

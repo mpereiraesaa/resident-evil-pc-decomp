@@ -26,6 +26,26 @@ class InspectionPlanTest(unittest.TestCase):
              patch.object(qa_plan, 'inspection_objects', return_value=objects):
             return qa_plan.inspection_plan('mesh', 'rdt', 'reading', (0, -4000))
 
+    def test_bounds_follow_inherited_reading_and_real_builder_geometry(self):
+        import room3d_reading
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/'ROOM1000.toml').write_text('room = "ROOM1000"\n[shell]\nfloor = 0\n[[zone]]\nbox = [0,0,10000,10000]\n'
+                '[[column]]\nat = [3000,4000]\ntop = -3500\nradius = 500\n')
+            path=root/'ROOM1010.toml'
+            path.write_text('room = "ROOM1010"\nbase = { reading = "ROOM1000", y = 1000 }\n'
+                '[[door]]\nwall = "north"\nspan = [6000,8000]\ntop = -3000\n'
+                '[[painting]]\nwall = "west"\nspan = [2000,4000]\ny = [-3000,-1000]\n')
+            with patch.object(room3d_reading, 'survey', return_value={'cameras': []}):
+                objects=qa_plan.inspection_objects(path, root/'dummy.rdt')
+            by_name={q['name']:q for q in objects}
+            self.assertLess(by_name['column.0']['lo'][1], -2400)
+            self.assertGreaterEqual(by_name['column.0']['hi'][1], 1000)
+            np.testing.assert_array_equal(by_name['door.0']['face'][[0,2]], [7000,10000])
+            np.testing.assert_array_equal(by_name['door.0']['normal'], [0,0,-1])
+            self.assertIn('painting.0', by_name)
+            self.assertEqual(sum(q['kind']=='wall' for q in objects), 4)
+
     def test_six_views_include_back(self):
         looks, route, objects = self.generate([self.obj])
         ring = [q for q in looks if q['view'] == 'ring']

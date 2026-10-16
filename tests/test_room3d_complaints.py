@@ -23,7 +23,9 @@ class ComplaintTest(unittest.TestCase):
         for pose in ([], {}, {**self.fixture['pose'], 'pitch': float('nan')},
                      {**self.fixture['pose'], 'player': [40000, 0]},
                      {**self.fixture['pose'], 'player': [1.1, 0]},
-                     {**self.fixture['pose'], 'distance': 0}):
+                     {**self.fixture['pose'], 'distance': 0},
+                     {**self.fixture['pose'], 'eye': [1, float('nan'), 3]},
+                     {**self.fixture['pose'], 'pitch': True}):
             with self.assertRaises(ValueError): complaints.fixture_pose({**self.fixture, 'pose': pose})
 
     def test_only_pose_assignments_change(self):
@@ -37,6 +39,18 @@ class ComplaintTest(unittest.TestCase):
                              [line for line in text.splitlines() if not line.startswith('pose =')])
             import tomllib
             self.assertEqual(tomllib.loads(result)['fixture'][0]['pose'], self.fixture['pose'])
+
+    def test_route_anchor_does_not_create_additional_photo_stops(self):
+        import numpy as np
+        import qa_plan
+        floor=np.array([[[-6000,0,-6000],[6000,0,-6000],[6000,0,6000]],
+                        [[-6000,0,-6000],[6000,0,6000],[-6000,0,6000]]],float)
+        grid=complaints.fixture_grid(floor, [])
+        looks=[{**self.fixture['pose'], 'player': p} for p in ([0,0],[4000,0],[4000,4000])]
+        route=complaints.fixture_route(grid, looks)
+        self.assertEqual([k for x,z,k in route if k >= 0], [0,1,2])
+        self.assertTrue(any(k == -1 and x == 0 and z == 0 for x,z,k in route))
+        self.assertEqual(sum(line.startswith('look ') for line in qa_plan.look_lines(looks,route)),3)
 
     def test_sheets_keep_original_dimensions_and_pixels(self):
         with tempfile.TemporaryDirectory() as directory:

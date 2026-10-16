@@ -59,3 +59,24 @@ g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 python3 tests/check_platform_boundary.py
 python3 tools/build_windows_cross.py
 ```
+
+Fixture tours use the normal 600-unit route clearance and return through the
+first fixture position between close-ups. This avoids connecting independent
+poses through the rear staircase merely because its footprint has floor below
+it. These route changes apply only to the complaint runner.
+
+Phase 0 evidence is retained outside the worktree at `build/qa/i-1060-final`
+(201 reached/captured of 235 planned, with 60 native frames reviewed in
+`review/`) and `build/qa/i-fixtures-reviewed` (14/14 reached and captured;
+`sheets/`, `report.json`, and measured camera positions in the pose fields).
+The complaint screenshots were cropped; their original viewport and FOV are
+unknown. The poses reproduce the reported surfaces without cropping or scaling
+the native game evidence. Avatar heading and the outer framing can differ.
+The original-art dining reference uses the QA player, Chris.
+
+The optional diagnostic offline columns in that evidence apply the runtime's
+16:9 presentation crop at the caller (focal 220 * 4/3); mailbox request #11
+records the corresponding discrepancy in the lead's offline renderer. This
+caller-side diagnostic is not a change to the shared renderer. The add/add
+complaint-tool integration with main remains owned by the lead; the in-game
+CLI and capture filenames on this branch keep their existing conventions.

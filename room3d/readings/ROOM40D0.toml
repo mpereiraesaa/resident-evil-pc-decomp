@@ -4,14 +4,42 @@
 # turns north at its west end into a pocket ending at an iron ladder up
 # through a ceiling hatch. Read again from collision: the south passage stops
 # at the block at x 11988-16578, the ladder (not a door) closes the pocket.
+# QA walk: the stops blocked at the east leg (5-8) and in the north passage
+# (16) are the room's pushable wooden crates (entities, in both camera
+# modes; the fixed view of stop 16 shows Chris against one), not the mesh.
+# Unseen concrete tiles from cam2's stained north-passage wall and cam6's
+# floor (it was a flat procedural grey with panel joints). The south-east
+# passage floor paints from cam6 only: cam7's lavender-lit floor by the
+# doors clashed with cam6's brown one.
+# The lavender sheen on that floor in game is the room's water effect (the
+# splashes at Chris's feet), unchanged by the mesh's floor tile or lights.
 room = "ROOM40D0"
 title = "Water tank entry"
 seed = 4130
+projection = { tile_fade = 1200 }
+projection_cameras = { "concrete.floor.se" = [6] }
+[[exemplar]]
+material = "concrete.raw"
+camera = 2
+at = [9500, -1000, 22032]
+side = 2000
+a = [11500, -1000, 22032]
+b = [9500, -3000, 22032]
+[[exemplar]]
+material = "concrete.floor"
+camera = 1          # an evenly lit, neutral square of the north passage
+at = [8172, 0, 20152]
+side = 1000
+[[exemplar]]
+material = "concrete.floor.se"
+camera = 6          # its own camera's floor between the rails
+at = [20000, 0, 2600]
+side = 1200
 
 [shell]
 floor = 0
 ceiling = -4200
-floor_material = "concrete.raw"
+floor_material = "concrete.floor"
 wall_material = "concrete.raw"
 ceiling_material = "concrete.raw"
 skirting = 0
@@ -19,7 +47,9 @@ trim = "concrete"
 cell = 900
 
 [materials]
-"concrete.raw" = { color = [0.33, 0.31, 0.28], stains = 0.45, panels = 1, tile = [1800, 1800] }
+"concrete.raw" = { color = [0.33, 0.31, 0.28], stains = 0.45, tile = [1800, 1800] }
+"concrete.floor" = { color = [0.30, 0.28, 0.25], stains = 0.45, tile = [1800, 1800] }
+"concrete.floor.se" = { color = [0.30, 0.28, 0.25], stains = 0.45, tile = [1800, 1800] }
 stone = [0.48, 0.48, 0.44]
 "door.metal" = [0.46, 0.52, 0.48]
 rust = [0.30, 0.24, 0.20]
@@ -32,6 +62,7 @@ ambient = [0.14, 0.14, 0.13]
 [[zone]]            # south-east passage
 box = [16578, 1926, 28458, 5024]
 floor_along = "x"
+floor_material = "concrete.floor.se"
 [[zone]]            # east leg, east strip
 box = [27072, 5024, 28458, 18952]
 [[zone]]            # east leg beside the well, south
@@ -102,21 +133,21 @@ length = 1200
 
 [[light]]
 at = [14000, -3800, 3500]
-color = [0.95, 0.98, 1.0]
+color = [1.0, 0.95, 0.82]   # warm, as the art (a cool light turned the floor lavender)
 strength = 0.4
 reach = 8000
 [[light]]
 at = [27000, -3800, 13000]
-color = [0.95, 0.98, 1.0]
+color = [1.0, 0.95, 0.82]   # warm, as the art (a cool light turned the floor lavender)
 strength = 0.4
 reach = 8000
 [[light]]
 at = [12000, -3800, 20500]
-color = [0.95, 0.98, 1.0]
+color = [1.0, 0.95, 0.82]   # warm, as the art (a cool light turned the floor lavender)
 strength = 0.4
 reach = 8000
 [[light]]
 at = [3000, -3800, 25500]
-color = [0.95, 0.98, 1.0]
+color = [1.0, 0.95, 0.82]   # warm, as the art (a cool light turned the floor lavender)
 strength = 0.4
 reach = 6000

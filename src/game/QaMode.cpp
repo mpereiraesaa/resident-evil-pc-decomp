@@ -34,6 +34,7 @@
 // carries "[qa] ..." lines and ends with "[qa] done".
 #include "../Globals.h"
 #include "../DebugPrint.h"
+#include "BioCard.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -77,6 +78,7 @@ int s_bestDistance = 0;
 int s_stall = 0;
 int s_view = 0;
 bool s_requested = false;
+int s_messageTicks = 0;             // ticks a script message has held the player
 bool s_turbo = false;
 int s_sourceView = -1;              // view whose source frame is being taken              // set once the first plan room is reached
 
@@ -134,6 +136,7 @@ bool InControl(void)
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) != 0)
         return false;
+    if ((g_message_flags & 1) == 0) return false;   // paused by a message
     return g_playerEntity.animationId != 8;   // not script-driven
 }
 
@@ -254,6 +257,21 @@ void QaMode_Update(void)
     }
     ++s_ticks;
 
+    // A room script's message pauses the player (message flag bit 0) until a
+    // button closes it, which no one presses in a QA session: close it after
+    // a second, as the player would.
+    if (InRoom() && (g_menu_choice_id & 0x80) != 0 && (g_message_flags & 1) == 0) {
+        if (++s_messageTicks > 30) {
+            g_menu_choice_id = (unsigned char)(g_menu_choice_id & 0x7f);
+            g_message_flags = g_messageFlagsBackup;
+            s_messageTicks = 0;
+            dbg_printf("[qa] room %d %02X: closed a script message\n", CurrentRoom().stage,
+                       CurrentRoom().room);
+        }
+    } else {
+        s_messageTicks = 0;
+    }
+
     if (s_phase == kChangeRoom) {
         // A room whose arrival is scripted (the player held in animation 8
         // until an event releases him) never hands control back with room
@@ -331,10 +349,15 @@ void QaMode_Update(void)
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
                            Target().x, Target().z);
             } else {
-                dbg_printf("[qa] room %d %02X pass %d wp %d blocked at x=%d z=%d (target %d %d, %d away)\n",
+                dbg_printf("[qa] room %d %02X pass %d wp %d blocked at x=%d z=%d (target %d %d, %d away;"
+                           " y=%d anim=%d frame=%d behavior=%d state=%d zone=0x%02x speed=%d msg=0x%04x msf=0x%08x)\n",
                            CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
-                           Target().x, Target().z, distance);
+                           Target().x, Target().z, distance, (int)g_playerEntity.position.y,
+                           g_playerEntity.animationId, g_playerEntity.animFrameId,
+                           g_playerEntity.action_behavior, g_playerEntity.action_state,
+                           g_playerEntity.zoneFlags, (int)g_playerEntity.move_speed_current,
+                           (unsigned int)g_message_flags, (unsigned int)g_main_state_flags);
                 // The walk is the gameplay check and is logged as blocked;
                 // the stop is still photographed (a gallery reached only
                 // through another door, a planner stop past a railing), so

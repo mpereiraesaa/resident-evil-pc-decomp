@@ -3416,6 +3416,7 @@ static void player_ctrl_frame0(void)
 static void player_behavior_0d_run(void)
 {
     player_apply_alternate_controls();
+    QaMode_PlayerInput();   // the run reads the pad itself: the QA walk must hold it here too
     // 0x00496110: the climb/vault flag wins over running.
     if ((g_main_state_flags & MSF_OBJECT_PUSH) != 0) {
         g_playerEntity.animFrameId     = 1;

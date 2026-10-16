@@ -361,7 +361,9 @@ void LoadCameraVisibility(const std::string& objPath,
             *backdropCameras |= 1u << (unsigned int)index;
             continue;
         }
-        if (TokenEquals(command, "notile")) continue;   // projection-tool rule
+        if (TokenEquals(command, "notile") || TokenEquals(command, "projset") ||
+            TokenEquals(command, "nopaint") || TokenEquals(command, "exemplar"))
+            continue;   // projection-tool rules
         if (!TokenEquals(command, "hide") ||
             !NextToken(line, &tokenOffset, &indexToken) ||
             !NextToken(line, &tokenOffset, &groupToken) ||

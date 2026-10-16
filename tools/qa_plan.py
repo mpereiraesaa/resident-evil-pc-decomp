@@ -47,6 +47,8 @@ def load_mesh(path):
         elif line.startswith("usemtl "):
             material = line.split()[1]
         elif line.startswith("f "):
+            if group == "void":
+                continue   # the dark enclosure around the room (room3d_reading.py)
             refs = [int(r.split("/")[0]) - 1 for r in line.split()[1:]]
             for i in range(1, len(refs) - 1):
                 triangles.append([vertices[refs[0]], vertices[refs[i]], vertices[refs[i + 1]]])

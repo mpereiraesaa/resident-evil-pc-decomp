@@ -672,6 +672,30 @@ def _subtract(intervals, cut):
     return result
 
 
+def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
+    """A band on a zone edge (facing into the zone, like wall_rect) whose
+    bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
+    at `b`: the raked wainscot beside a flight. Cut into pieces at most
+    `piece` long so the projection gets small faces."""
+    n = max(1, math.ceil((b - a) / piece))
+
+    def ends(s):
+        f = (s - a) / (b - a)
+        return tuple(ea + (eb - ea) * f for ea, eb in zip(ends_a, ends_b))
+
+    def point(s, y):
+        return {"west": (fixed, y, s), "east": (fixed, y, s), "south": (s, y, fixed), "north": (s, y, fixed)}[side]
+
+    for k in range(n):
+        s0, s1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        if side in ("east", "south"):   # wall_rect runs these from b back to a
+            s0, s1 = s1, s0
+        (b0, t0), (b1, t1) = ends(s0), ends(s1)
+        if b0 - t0 <= 0 and b1 - t1 <= 0:
+            continue
+        mesh.poly([point(s0, b0), point(s1, b1), point(s1, t1), point(s0, t0)], material)
+
+
 def wall_rect(mesh, side, fixed, a, b, bottom, top, material, flip=False):
     """Vertical rectangle on a zone edge facing into the zone."""
     height = bottom - top
@@ -1055,7 +1079,9 @@ class Builder:
             self.mesh.set_group(p.get("group"))
             canvas = self.use(p.get("material", "painting"))
             frame = self.use(p.get("frame", "brass"))
-            if side in ("west", "east"):
+            if p.get("lean"):
+                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
+            elif side in ("west", "east"):
                 x = line + d[0] * 70
                 origin = (x, bottom, a) if d[0] > 0 else (x, bottom, b)
                 eu = (0, 0, 1) if d[0] > 0 else (0, 0, -1)
@@ -1076,6 +1102,43 @@ class Builder:
                 for ya, yb in ((top - 110, top), (bottom, bottom + 110)):
                     self.mesh.box((a - 110, ya, za), (b + 110, yb, zb), frame)
             self.mesh.set_group(None)
+
+    def _oriented_box(self, origin, eu, ev, en, lu, lv, ln, material):
+        """A box spanned by orthonormal eu, ev, en from `origin`, faces outward."""
+        corner = [origin[k] + eu[k] * lu + ev[k] * lv + en[k] * ln for k in range(3)]
+        for start, a, b, la, lb, out in (
+                (origin, eu, ev, lu, lv, [-x for x in en]), (origin, eu, en, lu, ln, [-x for x in ev]),
+                (origin, ev, en, lv, ln, [-x for x in eu])):
+            far = [corner[k] - a[k] * la - b[k] * lb for k in range(3)]
+            for o, outward in ((start, out), (far, [-x for x in out])):
+                normal = cross(a, b)
+                flip = sum(normal[k] * outward[k] for k in range(3)) < 0
+                self.mesh.rect(tuple(o), tuple(a), tuple(b), la, lb, material, flip)
+
+    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame):
+        """A painting hung forward on its cord: the bottom 70 off the wall,
+        the top `lean` further into the room (the gallery's tilted frames)."""
+        d = SIDES[side]
+        n = (d[0], 0.0, d[2])
+        if side in ("west", "east"):
+            eu = (0.0, 0.0, 1.0) if d[0] > 0 else (0.0, 0.0, -1.0)
+            start = (line + d[0] * 70, bottom, a if d[0] > 0 else b)
+        else:
+            eu = (-1.0, 0.0, 0.0) if d[2] > 0 else (1.0, 0.0, 0.0)
+            start = (b if d[2] > 0 else a, bottom, line + d[2] * 70)
+        height = bottom - top
+        length = math.hypot(height, lean)
+        ev = (n[0] * lean / length, -height / length, n[2] * lean / length)
+        en = cross(eu, ev)
+        width = b - a
+        self.mesh.rect(start, eu, ev, width, length, canvas)
+        bar, back, front = 110, 70, 40
+
+        def at(u, v, w):
+            return tuple(start[k] + eu[k] * u + ev[k] * v + en[k] * w for k in range(3))
+        for u0, v0, lu, lv in ((-bar, -bar, bar, length + 2 * bar), (width, -bar, bar, length + 2 * bar),
+                               (0, -bar, width, bar), (0, length, width, bar)):
+            self._oriented_box(at(u0, v0, -back), eu, ev, en, lu, lv, back + front, frame)
 
     def sconces(self):
         mesh = self.mesh
@@ -1312,12 +1375,32 @@ class Builder:
                         mesh.poly(list(reversed(pts)) if flip else pts, panel)
                     back = z1 if direction == "north" else z0
                     wall_rect(mesh, "south" if direction == "north" else "north", back, x0 - parapet, x1 + parapet, floor, top + 400, panel, flip=True)
-            # Open-string rail along one side of an east/west flight.
+            # The sides of an east/west flight closed down to its foot's
+            # level (a flight standing on a landing slab), stepped with the treads.
+            if direction in ("east", "west"):
+                under = self.use(st.get("under_material", "panel"))
+                for side in st.get("under_sides", []):
+                    for i in range(steps):
+                        s0 = along[0] + i * run if direction == "east" else along[1] - (i + 1) * run
+                        t = base - (i + 1) * rise
+                        if side == "south":
+                            wall_rect(mesh, "north", z0, s0, s0 + run, base, t, under)
+                        else:
+                            wall_rect(mesh, "south", z1, s0, s0 + run, base, t, under)
+            # Open-string rail along one side of a flight (south/north side of
+            # an east/west flight, west/east side of a north/south one).
             for rail in st.get("rails", []):
                 side = rail["side"]
-                zr = z0 + rail.get("inset", 60) if side == "south" else z1 - rail.get("inset", 60)
-                foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
-                balustrade(mesh, (foot_x, base, zr), (head_x, top, zr), height=rail.get("height", 950),
+                inset = rail.get("inset", 60)
+                if direction in ("east", "west"):
+                    zr = z0 + inset if side == "south" else z1 - inset
+                    foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
+                    start, end = (foot_x, base, zr), (head_x, top, zr)
+                else:
+                    xr = x0 + inset if side == "west" else x1 - inset
+                    foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
+                    start, end = (xr, base, foot_z), (xr, top, head_z)
+                balustrade(mesh, start, end, height=rail.get("height", 950),
                            newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"))
             # Sloped string boards and soffit for open east/west flights.
             if st.get("string") and direction in ("east", "west"):
@@ -1336,6 +1419,21 @@ class Builder:
                         pts = [(xa, soffit(xa), zs), (xa, nose(xa), zs), (xb, nose(xb), zs), (xb, soffit(xb), zs)]
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
+            elif st.get("string"):  # the same for open north/south flights
+                wood = self.use("wood")
+                plaster = self.use(st.get("soffit_material", "plaster"))
+
+                def climbed(z):
+                    return (z - z0) / (z1 - z0) if direction == "north" else (z1 - z) / (z1 - z0)
+                for i in range(steps):
+                    za = z0 + i * run if direction == "north" else z1 - (i + 1) * run
+                    zb = za + run
+                    nose = [base - climbed(z) * (base - top) - 250 for z in (za, zb)]
+                    soffit = [min(floor, base - climbed(z) * (base - top) + rise + 20) for z in (za, zb)]
+                    for xs, flip in ((x0, False), (x1, True)):  # outward: -x at x0, +x at x1
+                        pts = [(xs, soffit[0], za), (xs, nose[0], za), (xs, nose[1], zb), (xs, soffit[1], zb)]
+                        mesh.poly(list(reversed(pts)) if flip else pts, wood)
+                    mesh.poly([(x0, soffit[0], za), (x0, soffit[1], zb), (x1, soffit[1], zb), (x1, soffit[0], za)], plaster)
             mesh.set_group(None)
 
     def objects(self):
@@ -1382,6 +1480,11 @@ class Builder:
                 line = o.get("line", self._wall_line(side, (a + b) / 2))
                 d = SIDES[side]
                 inset = o.get("inset", 20)
+                if "y_to" in o:   # raked: (top, bottom) at the span's end, beside a flight
+                    top_b, bottom_b = o["y_to"]
+                    wall_quad(mesh, side, line + (d[0] + d[2]) * inset, a, b, (bottom, top), (bottom_b, top_b),
+                              self.use(o.get("material", "panel")))
+                    continue
                 wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, self.use(o.get("material", "panel")))
                 if o.get("rail", True):
                     skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90)
@@ -1777,13 +1880,13 @@ class Builder:
     def _table(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        r, top = o.get("radius", 450), o.get("top", -1550)
+        r, top = o.get("radius", 450), o.get("top", floor - 1550)   # default height above its own floor
         wood = self.use("wood")
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
         else:
-            mesh.cylinder(x, z, 330, -110, floor, wood, segments=12)
-            mesh.cylinder(x, z, 60, top + 70, -110, wood, segments=8, caps=False)
+            mesh.cylinder(x, z, 330, floor - 110, floor, wood, segments=12)
+            mesh.cylinder(x, z, 60, top + 70, floor - 110, wood, segments=8, caps=False)
             mesh.cylinder(x, z, r, top, top + 70, wood, segments=14)
         if o.get("with") == "typewriter":
             enamel, paper, iron = self.use("enamel"), self.use("paper"), self.use("iron")
@@ -1801,10 +1904,10 @@ class Builder:
     def _lamp_post(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        top = o.get("top", -4600)
+        top = o.get("top", floor - 4600)
         stone, brass, glow = self.use("stone"), self.use("brass"), self.use("glow")
-        mesh.box((x - 330, -500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
-        mesh.box((x - 220, top + 1000, z - 220), (x + 220, -500, z + 220), stone)
+        mesh.box((x - 330, floor - 500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
+        mesh.box((x - 220, top + 1000, z - 220), (x + 220, floor - 500, z + 220), stone)
         mesh.box((x - 300, top + 800, z - 300), (x + 300, top + 1000, z + 300), stone)
         mesh.cylinder(x, z, 40, top + 300, top + 800, brass, segments=6)
         mesh.sphere((x, top, z), 230, glow, rings=4, segments=8)
@@ -1848,6 +1951,15 @@ class Builder:
             b = e.get("b", (x, y, z + side))
             lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
                          + " ".join(f"{v:g}" for v in (*a, *b)))
+        # Where a room's art was rendered from a camera moved off the RDT's
+        # (ROOM2030: 3000 units lower), "artcam C dx dy dz": the projection
+        # tool and the runtime paint through the moved camera. A list moves
+        # every camera; a table names cameras.
+        offsets = self.reading.get("art_offset")
+        if isinstance(offsets, list):
+            offsets = {c["index"]: offsets for c in self.room["cameras"]}
+        for camera, (dx, dy, dz) in sorted((int(k), v) for k, v in (offsets or {}).items()):
+            lines.append(f"artcam {camera} {dx:g} {dy:g} {dz:g}")
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
@@ -1997,7 +2109,7 @@ _Y_KEYS = {
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "base", "y", "mantel", "seat_y", "back", "back_top",
+    "object": ("top", "bottom", "base", "y", "y_to", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top"),
     "painting": ("y",),
 }
@@ -2024,7 +2136,8 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar",
+                "art_offset"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

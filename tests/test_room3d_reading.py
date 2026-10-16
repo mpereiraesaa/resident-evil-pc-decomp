@@ -3,6 +3,8 @@
 import sys
 import tempfile
 import unittest
+
+import numpy as np
 from pathlib import Path
 
 import numpy as np
@@ -139,6 +141,32 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('exemplar plaster 2 900 7000 -3900 3000 7000 -3900 3900 7000 -4800 3000',
                       builder.hides_text().splitlines())
 
+    def test_art_offset_moves_every_or_named_cameras(self):
+        builder, _ = self.build('', top='art_offset = [0, 3000, 0]\n')
+        lines = builder.hides_text().splitlines()
+        cameras = [c['index'] for c in builder.room['cameras']]
+        self.assertEqual([l for l in lines if l.startswith('artcam')],
+                         [f'artcam {c} 0 3000 0' for c in cameras])
+        builder, _ = self.build('', top='art_offset = { "1" = [10, -20, 30] }\n')
+        self.assertEqual([l for l in builder.hides_text().splitlines() if l.startswith('artcam')],
+                         ['artcam 1 10 -20 30'])
+
+    def test_leaning_painting_tilts_out_from_its_wall(self):
+        _, mesh = self.build('[[painting]]\nwall = "south"\nspan = [3000, 4000]\ny = [-3000, -2000]\nlean = 300\n')
+        verts, material, canvas = [], None, set()
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(x) for x in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'painting':
+                face = [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
+                canvas.update(face)
+        # Bottom 70 off the south wall (z 2250), the top 300 further in.
+        self.assertEqual({round(z) for x, y, z in canvas if round(y) == -2000}, {2320})
+        self.assertEqual({round(z) for x, y, z in canvas if round(y) == -3000}, {2620})
+        self.assertEqual({round(x) for x, y, z in canvas}, {3000, 3500, 4000})
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (
@@ -200,6 +228,36 @@ class BuilderKindTests(unittest.TestCase):
         self.assertEqual(builder.palette.spec['iron.tread']['kd'], (0.5, 0.4, 0.3))
         self.assertNotEqual(builder.palette.spec['iron']['kd'], (0.5, 0.4, 0.3))
 
+    def test_north_south_flight_takes_a_string_soffit_and_side_rail(self):
+        flight = ('[[stair]]\nx = [3000, 5000]\nz = [3000, 7000]\ndirection = "south"\n'
+                  'base = -3000\ntop = -6000\nsteps = 8\ntread_material = "wood"\n')
+
+        def faces(mesh):
+            material, verts, out = None, [], []
+            for line in mesh.lines:
+                if line.startswith('v '):
+                    verts.append(tuple(float(c) for c in line.split()[1:4]))
+                elif line.startswith('usemtl '):
+                    material = line.split()[1]
+                elif line.startswith('f '):
+                    out.append((material, [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]))
+            return out
+        _, bare = self.build(flight)
+        _, strung = self.build(flight + 'string = true\nsoffit_material = "panel"\n')
+        _, railed = self.build(flight + 'string = true\nsoffit_material = "panel"\nrails = [{ side = "west" }]\n')
+        self.assertGreater(strung.triangles, bare.triangles)
+        self.assertGreater(railed.triangles, strung.triangles)
+        # The soffit spans the flight's width and climbs from the foot (z1, at
+        # the base) to the head (z0, near the top).
+        soffit = [p for m, pts in faces(strung) if m == 'panel' for p in pts]
+        self.assertEqual((min(p[0] for p in soffit), max(p[0] for p in soffit)), (3000, 5000))
+        self.assertGreater(min(p[1] for p in soffit if p[2] == 7000), max(p[1] for p in soffit if p[2] == 3000))
+        # The rail stands on the west side, 60 in from x0.
+        before = {p for _, pts in faces(strung) for p in pts}
+        rail = [p for _, pts in faces(railed) for p in pts if p not in before and p[1] > -9000]  # not the enclosure
+        self.assertTrue(rail)
+        self.assertTrue(all(3060 - 140 <= p[0] <= 3060 + 140 for p in rail))
+
     def test_door_can_start_above_the_floor(self):
         _, mesh = self.build('[[door]]\nwall = "north"\nspan = [3000, 4000]\nbottom = -1000\ntop = -3000\n')
         verts, material, door_y = [], None, []
@@ -211,6 +269,58 @@ class BuilderKindTests(unittest.TestCase):
             elif line.startswith('f ') and material == 'door':
                 door_y += [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
         self.assertEqual((min(door_y), max(door_y)), (-3000, -1000))
+
+    def material_points(self, mesh, name):
+        verts, material, points = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(v) for v in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == name:
+                points += [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
+        return points
+
+    def test_raked_wall_band_runs_from_one_height_to_the_other(self):
+        _, mesh = self.build('[[object]]\nkind = "wall_band"\nwall = "north"\nspan = [3000, 6000]\n'
+                             'y = [-2400, 0]\ny_to = [-3600, -1200]\nmaterial = "velvet"\n')
+        points = self.material_points(mesh, 'velvet')
+        at = {x: sorted(y for px, y, _ in points if abs(px - x) < 1) for x in (3000, 6000)}
+        self.assertEqual((at[3000][0], at[3000][-1]), (-2400, 0))
+        self.assertEqual((at[6000][0], at[6000][-1]), (-3600, -1200))
+        self.assertTrue(all(abs(z - (8136 - 20)) < 1 for _, _, z in points))   # on the wall, inset 20
+        self.assertTrue(all(3000 - 1 <= x <= 6000 + 1 for x, _, _ in points))
+        for k in range(0, len(points), 4):   # each piece faces into the room (south)
+            a, b, d = (np.array(points[k + i]) for i in (0, 1, 3))
+            self.assertLess(np.cross(b - a, d - a)[2], 0)
+
+    def test_round_table_and_lamp_post_stand_on_a_moved_floor(self):
+        for kind, material, height in (('table_round', 'paper', 1550), ('lamp_post', 'glow', 4600)):
+            tops = []
+            for floor in (0, 6800):
+                reading = load_reading_text(
+                    f'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = {floor}\nceiling = -4200\n'
+                    '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'
+                    f'[[object]]\nkind = "{kind}"\nat = [4000, 5000]\nwith = "typewriter"\n')
+                mesh = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT').build()
+                tops.append(min(y for _, y, _ in self.material_points(mesh, material)))
+            with self.subTest(kind=kind):
+                self.assertEqual(tops[1] - tops[0], 6800)     # moves with its floor
+                self.assertLess(tops[0], -height + 1000)        # and stands its height above it
+
+    def test_flight_sides_close_down_to_its_foot(self):
+        flight = ('[[stair]]\nx = [3000, 6000]\nz = [4000, 6000]\ndirection = "west"\nbase = -1000\n'
+                  'top = -3000\nsteps = 4\ntread_material = "velvet"\nunder_material = "linen"\n')
+        _, open_ = self.build(flight)
+        _, closed = self.build(flight + 'under_sides = ["south"]\n')
+        self.assertEqual(self.material_points(open_, 'linen'), [])
+        points = self.material_points(closed, 'linen')
+        self.assertTrue(all(abs(z - 4000) < 1 for _, _, z in points))      # the south side only
+        self.assertEqual(max(y for _, y, _ in points), -1000)                 # down to the foot's level
+        self.assertEqual(min(y for _, y, _ in points), -3000)                 # up to the head's tread
+        # climbing west: the step at the head (x 3000-3750) is the highest
+        self.assertEqual(min(y for x, y, _ in points if x < 3749), -3000)
+        self.assertEqual(min(y for x, y, _ in points if x > 5251), -1500)
 
 
 def load_reading_text(text):

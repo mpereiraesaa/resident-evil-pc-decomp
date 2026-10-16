@@ -626,7 +626,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                      min_wall=1.0e6, max_patches=62, fade=450.0, max_variation=0.25,
                      max_edges=0.2, max_spot=0.06, min_texels=8.0, floor_limits=(0.35, 0.45, 20.0),
                      floor_hue=0.12, min_side=700.0, max_slope=0.12, shape_variation=0.2,
-                     named_shade=0.8):
+                     named_shade=0.8, light_hue=0.08, small_plane=1.5e6, facet_shade=0.6):
     """Tiles of the room's own art for the pieces no camera saw.
 
     Every unseen piece of a material that the cameras also show gets a
@@ -666,6 +666,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
     vertex_colours = {}
     grid = (np.arange(16) + 0.5) / 16
     planes = [_plane(pieces[i][:, :3]) for i in range(len(pieces))]
+    room_centre = np.vstack([p[:, :3] for p in pieces]).mean(axis=0)
 
     def evaluate(i, name, art, min_facing):
         """(score, exemplar) for the best square around projected piece i."""
@@ -793,6 +794,10 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         # projected pieces, so the few pieces where the reading and the art
         # disagree (a door painted where the mesh has wallpaper) do not count.
         art = np.array([_weighted_median(piece_colours[:, ch], weights) for ch in range(3)])
+        # Pieces whose art is another colour (the floor under a rug, which the
+        # rug a few units above paints red) do not light the tile.
+        typical = np.abs(piece_colours / np.maximum(piece_colours.sum(axis=1, keepdims=True), 1e-6) -
+                         art / max(art.sum(), 1e-6)).sum(axis=1) < light_hue
         # Candidates by how sharply their camera shows them (art pixels per
         # unit, capped by size): the largest pieces are often the farthest,
         # a few blurred pixels of art.
@@ -847,7 +852,8 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             # colour of the nearby projected pieces of this material on the
             # same wall (inverse square distance), fading to the material's
             # typical colour further away, over the exemplar's own colour.
-            near = [indices.index(i) for i in same] or list(range(len(indices)))
+            near = [k for k in (indices.index(i) for i in same) if typical[k]] or \
+                [k for k in range(len(indices)) if typical[k]] or list(range(len(indices)))
             ref_centres, ref_colours = centres[near], piece_colours[near]
             lit = wall + blend
             records = [r for i in lit for r in split["vertex_records"][i]]
@@ -860,6 +866,15 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                 w0 = 1.0 / reach ** 2
                 light[start:start + 2048] = (w @ ref_colours + w0 * art) / (w.sum(axis=1) + w0)[:, None]
             factors = _light_factors(light, patches[index]["exemplar"])
+            # A small upright face (a column's facet, a post's side) takes no
+            # light of its own from the art beside it: shade it by how it
+            # faces the middle of the room, so a tiled column reads round.
+            normal = planes[wall[0]][0]
+            if abs(normal[1]) < 0.5 and sum(areas[i] for i in wall) < small_plane:
+                towards = room_centre - tiled_points.mean(axis=0)
+                towards[1] = 0.0
+                towards /= max(np.linalg.norm(towards), 1e-6)
+                factors = factors * (facet_shade + (1.0 - facet_shade) * max(0.0, float(normal @ towards)))
             for i in lit:
                 tiles[i] = index
             for record, factor in zip(records, factors):

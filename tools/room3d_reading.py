@@ -1139,9 +1139,13 @@ class Builder:
         if square:
             self.mesh.box((x - radius, top, z - radius), (x + radius, base, z + radius), stone, omit=("bottom", "top"))
             return
+        # Square plinth, round moulding, shaft, flared capital under a
+        # square abacus: the classical column the art draws.
         self.mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
-        self.mesh.cylinder(x, z, radius, top + 450, base - 300, stone, segments=14, caps=False)
-        self.mesh.box((x - radius - 120, top, z - radius - 120), (x + radius + 120, top + 450, z + radius + 120), stone)
+        self.mesh.cylinder(x, z, radius + 110, base - 420, base - 300, stone, segments=20)
+        self.mesh.cylinder(x, z, radius, top + 450, base - 420, stone, segments=20, caps=False)
+        self.mesh.cylinder(x, z, radius + 90, top + 150, top + 450, stone, segments=20, caps=False)
+        self.mesh.box((x - radius - 160, top, z - radius - 160), (x + radius + 160, top + 150, z + radius + 160), stone)
 
     def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=12):
         stone = self.use("stone")

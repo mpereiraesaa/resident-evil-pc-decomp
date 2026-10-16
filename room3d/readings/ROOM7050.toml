@@ -1,14 +1,18 @@
 # Return-visit copy of ROOM2050.toml: stage 7 shares its collision and cameras exactly.
-# Armor room: dark grey-green brick walls, grey stone tiles, suits of armour on stone
-# plinths along both long walls (the armours are game sprites), a chest at the
-# west end, a small chandelier. From ROOM2050.RDT blocks.
+# Armor room: dark grey-green brick walls, grey stone tiles, giant suits of
+# armour (helmet tops ~3500 over their plinths) holding halberds and lances:
+# along the south wall each stands on its own stone block, along the north
+# wall on one long plinth. A chest at the west end, a three-arm chandelier.
+# Fitted to the art by floor hits (plinth corners, drains, chest) in cameras
+# 0-2: the walls stand behind the collision's plinth rows, at z 3090 and
+# 11210 (symmetric about the drains' z 7150), the ceiling at -6300.
 room = "ROOM7050"
 title = "Armor room (return)"
 seed = 2050
 
 [shell]
 floor = 0
-ceiling = -4800
+ceiling = -6300
 floor_material = "stone.tiles"
 wall_material = "brick.grey"
 ceiling_material = "planks.ceiling"
@@ -28,142 +32,211 @@ wood = [0.22, 0.12, 0.07]
 ambient = [0.14, 0.15, 0.12]
 
 [[zone]]
-box = [2236, 4878, 16920, 9774]
+box = [2236, 3090, 16920, 11210]
 floor_along = "x"
 
 [[door]]
 wall = "east"
-span = [5800, 8800]
-top = -3600
+span = [5400, 9400]
+top = -3950
 material = "door.green"
 
-# Plinths for the armours
+# Plinths: separate blocks along the south wall, one long plinth on the north
 [[object]]
 kind = "box"
-box = [3222, 4878, 16400, 5700]
-top = -400
+box = [2236, 3090, 3820, 4300]
+top = -530
 material = "stone"
-omit = ["bottom", "south"]
 [[object]]
 kind = "box"
-box = [3222, 8950, 16400, 9774]
-top = -400
+box = [3920, 3090, 5600, 4300]
+top = -530
 material = "stone"
-omit = ["bottom", "north"]
+[[object]]
+kind = "box"
+box = [5700, 3090, 7380, 4300]
+top = -530
+material = "stone"
+[[object]]
+kind = "box"
+box = [7480, 3090, 9160, 4300]
+top = -530
+material = "stone"
+[[object]]
+kind = "box"
+box = [9260, 3090, 10940, 4300]
+top = -530
+material = "stone"
+[[object]]
+kind = "box"
+box = [11040, 3090, 12720, 4300]
+top = -530
+material = "stone"
+[[object]]
+kind = "box"
+box = [12820, 3090, 14500, 4300]
+top = -530
+material = "stone"
+[[object]]
+kind = "box"
+box = [14600, 3090, 16280, 4300]
+top = -530
+material = "stone"
+[[object]]
+kind = "box"
+box = [2236, 9965, 16920, 11210]
+top = -530
+material = "stone"
 [[object]]          # chest at the west end
 kind = "chest"
 box = [2236, 5868, 3222, 8766]
-top = -1200
+top = -2100
 back = "south"
 
+# The suits, one per block (helmet tops measured 3350-3750 over the plinth)
 [[object]]
 kind = "armor"
-at = [4200, 5300]
-base = -400
+at = [2980, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [4200, 9350]
-base = -400
+at = [2980, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [5500, 5300]
-base = -400
+at = [4760, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [5500, 9350]
-base = -400
+at = [4760, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [6800, 5300]
-base = -400
+at = [6540, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [6800, 9350]
-base = -400
+at = [6540, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [8100, 5300]
-base = -400
+at = [8320, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [8100, 9350]
-base = -400
+at = [8320, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [9400, 5300]
-base = -400
+at = [10100, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [9400, 9350]
-base = -400
+at = [10100, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [10700, 5300]
-base = -400
+at = [11880, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [10700, 9350]
-base = -400
+at = [11880, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [12000, 5300]
-base = -400
+at = [13660, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "lance"
 [[object]]
 kind = "armor"
-at = [12000, 9350]
-base = -400
+at = [13660, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [13300, 5300]
-base = -400
+at = [15440, 3700]
+base = -530
+height = 3500
+facing = "north"
+weapon = "halberd"
 [[object]]
 kind = "armor"
-at = [13300, 9350]
-base = -400
-[[object]]
-kind = "armor"
-at = [14600, 5300]
-base = -400
-[[object]]
-kind = "armor"
-at = [14600, 9350]
-base = -400
-[[object]]
-kind = "armor"
-at = [15900, 5300]
-base = -400
-[[object]]
-kind = "armor"
-at = [15900, 9350]
-base = -400
+at = [15440, 10590]
+base = -530
+height = 3500
+facing = "south"
+weapon = "lance"
 
 [[chandelier]]
-at = [9500, 7300]
-y = -3600
+at = [9560, 7480]
+y = -5300
 radius = 300
 globes = 3
 globe_radius = 90
-ceiling = -4800
+ceiling = -6300
 strength = 0.40
 reach = 6000
 
 # The brick behind the armours, which no camera sees past them (it showed as
-# grey armour-shaped holes): camera 1's clean brick on the end wall above the
-# chest.
+# grey armour-shaped holes): camera 1's clean brick on the end wall, clear
+# of the chest's top edge (which striped the walls with a dark band).
 [[exemplar]]
 material = "brick.grey"
 camera = 1
-at = [2236, -2100, 6450]
-a = [2236, -2100, 7650]
-b = [2236, -3300, 6450]
+at = [2236, -3400, 6450]
+a = [2236, -3400, 7650]
+b = [2236, -4600, 6450]
 side = 1200
 
-# The armours' unseen faces: camera 1's close square of the north row's steel
-# (flat procedural grey read as cut-out silhouettes).
+
+# The suits' steel: a tiny even square of a south suit's thigh plate in
+# camera 0. Every facet of the curved suits takes the whole tile, so a
+# larger square carried highlights and shadows onto them as black and
+# white stripes; an even one leaves the facet shading to show the form.
 [[exemplar]]
 material = "armor"
-camera = 1
-at = [13658, -2925, 9774]
-a = [14558, -2925, 9774]
-b = [13658, -3825, 9774]
-side = 900
+camera = 0
+at = [15380, -1950, 4100]
+a = [15500, -1950, 4100]
+b = [15380, -2070, 4100]
+side = 120

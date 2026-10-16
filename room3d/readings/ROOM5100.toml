@@ -564,3 +564,17 @@ at = [22000, -3800, 14000]
 color = [1.0, 0.70, 0.30]
 strength = 0.55
 reach = 6000
+
+# Native camera4 diamond cage, above the horizontal support and clear of
+# the tank/pipe silhouettes. Keep native projections; tile only unseen faces.
+[[exemplar]]
+material = "grating.cage"
+camera = 4
+at = [5200, -5300, 11214]
+a = [6200, -5300, 11214]
+b = [5200, -4300, 11214]
+side = 1000
+
+[[exemplar]]
+material = "grating.roof"
+like = "grating.cage"

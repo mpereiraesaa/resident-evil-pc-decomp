@@ -409,6 +409,14 @@ def assign_polygon(poly, groups, views, settings, depth=0):
     return result or [(poly, -1)]
 
 
+def obj_groups(line):
+    """The groups an OBJ "g" line puts the following faces in (a bare "g",
+    as the builder writes after a grouped part, is no group at all), or
+    None for any other line."""
+    words = line.split()
+    return frozenset(words[1:]) if words[:1] == ["g"] else None
+
+
 def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, margin=1.0,
            min_facing=0.3, max_depth=6, min_piece=150.0 ** 2, originals=None, min_sharpness=0.004):
     """Split the mesh's faces along camera frames and occluders and pick the
@@ -451,8 +459,8 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     for line in lines:
         if line.startswith(("v ", "vt ")):
             continue
-        if line.startswith("g "):
-            groups = frozenset(line.split()[1:])
+        if obj_groups(line) is not None:
+            groups = obj_groups(line)
         elif line.startswith("usemtl "):
             material = line.split(None, 1)[1].strip()
         if not line.startswith("f "):

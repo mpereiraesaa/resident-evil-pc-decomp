@@ -8,6 +8,7 @@
 room = "ROOM2050"
 title = "Armor room"
 seed = 2050
+unpainted = ["brick.back", "stone.plinth"]
 
 [shell]
 floor = 0
@@ -21,9 +22,11 @@ cell = 700
 
 [materials]
 "brick.grey" = { color = [0.34, 0.38, 0.30], rows = 10, per_row = 4, stains = 0.4, tile = [2000, 1400] }
+"brick.back" = { color = [0.34, 0.38, 0.30], rows = 10, per_row = 4, stains = 0.4, tile = [2000, 1400] }
 "stone.tiles" = { color = [0.30, 0.32, 0.30], tile = [1600, 1600] }
 "planks.ceiling" = { color = [0.30, 0.20, 0.12], count = 10 }
 stone = [0.58, 0.58, 0.52]
+"stone.plinth" = [0.50, 0.44, 0.36]
 wood = [0.22, 0.12, 0.07]
 "door.green" = [0.10, 0.36, 0.30]
 
@@ -33,6 +36,10 @@ ambient = [0.14, 0.15, 0.12]
 [[zone]]
 box = [2236, 3090, 16920, 11210]
 floor_along = "x"
+# The long walls stand behind the suits: projected, the art's armour
+# pixels the suit meshes do not exactly cover land on them as pale flat
+# ghosts. They tile from the clean brick square instead.
+wall_materials = { south = "brick.back", north = "brick.back" }
 
 [[door]]
 wall = "east"
@@ -45,47 +52,47 @@ material = "door.green"
 kind = "box"
 box = [2236, 3090, 3820, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [3920, 3090, 5600, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [5700, 3090, 7380, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [7480, 3090, 9160, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [9260, 3090, 10940, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [11040, 3090, 12720, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [12820, 3090, 14500, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [14600, 3090, 16280, 4300]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]
 kind = "box"
 box = [2236, 9965, 16920, 11210]
 top = -530
-material = "stone"
+material = "stone.plinth"
 [[object]]          # chest at the west end
 kind = "chest"
 box = [2236, 5868, 3222, 8766]
@@ -239,3 +246,13 @@ at = [15380, -1950, 4100]
 a = [15500, -1950, 4100]
 b = [15380, -2070, 4100]
 side = 120
+[[exemplar]]
+material = "brick.back"
+like = "brick.grey"
+# Plinths: the art's suits' feet landed on their tops as dark shards; they
+# tile from a clean square of a south block's top in camera 0.
+[[exemplar]]
+material = "stone.plinth"
+camera = 0
+at = [12350, -530, 4400]
+side = 300

@@ -1,5 +1,6 @@
 """Room readings: inheritance, evidence helpers, variant install and new kinds."""
 
+import math
 import sys
 import tempfile
 import unittest
@@ -249,6 +250,31 @@ class BuilderKindTests(unittest.TestCase):
         self.assertLess(horn[:, 1].min(), -3000 - 600)               # antlers rise above the mount
         self.assertGreater(horn[:, 0].min(), 1764)                     # all in front of the west wall
         self.assertGreater(np.ptp(horn[:, 2]), 1100)                   # and spread wide both ways
+
+    def test_pool_light_lights_its_own_wall_not_the_opposite_one(self):
+        from room3d_reading import Rig
+        plain, pool = Rig({'lighting': {'ambient': [0, 0, 0]}}), Rig({'lighting': {'ambient': [0, 0, 0]}})
+        light = (5000, -3000, 4350)                     # 420 in front of a wall at z 4770
+        plain.add(light, (1, 1, 1), 0.6, 800)
+        pool.add(light, (1, 1, 1), 0.6, 800, wall=(0, 0, 1), spill=1000)
+        own = ((5000, -2500, 4770), (0, 0, -1))         # its wall, facing the room
+        opposite = ((5000, -2500, 1998), (0, 0, 1))     # 2352 in front of it
+        mid = ((5000, -2500, 3850), (0, 0, 1))          # 500 in front: half the spill left
+        near = ((5000, -3000, 4770), (0, 0, -1))        # on its wall, right behind the lamp
+        far = ((7400, -3000, 4770), (0, 0, -1))         # on its wall, 2400 along
+        self.assertGreater(pool(*near)[0], plain(*near)[0])   # the steeper falloff: brighter centre,
+        self.assertLess(pool(*far)[0], plain(*far)[0] * 0.5)  # much darker beyond the reach
+        self.assertGreater(plain(*opposite)[0], 0.0)
+        self.assertEqual(pool(*opposite)[0], 0.0)
+        d = math.dist(mid[0], light)
+        expected = 0.6 * (max(0, 500 / d + 0.35) / 1.35) / (1 + (d / 800) ** 4) * 0.5
+        self.assertAlmostEqual(pool(*mid)[0], expected, places=6)
+
+    def test_sconce_pool_key_makes_a_wall_pool_light(self):
+        builder, _ = self.build('[[sconce]]\nwall = "north"\nat = [-3000, 4000]\npool = 900\n')
+        light = builder.rig.lights[-1]
+        self.assertEqual(light[4], (0.0, 0.0, 1.0))
+        self.assertEqual(light[5], 900.0)
 
     def test_zone_can_turn_the_dado_off(self):
         reading = 'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -4200\ndado = 1200\n'

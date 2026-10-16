@@ -609,19 +609,31 @@ class Rig:
         for light in reading.get("light", []):
             self.add(light["at"], light.get("color", (1.0, 0.9, 0.72)), light.get("strength", 0.3), light.get("reach", 5000))
 
-    def add(self, at, color, strength, reach):
-        self.lights.append((tuple(float(v) for v in at), tuple(color), float(strength), float(reach)))
+    def add(self, at, color, strength, reach, wall=None, spill=0.0):
+        """A point light. `wall` (a unit vector from the light toward the wall
+        it hangs on) makes it a wall lamp's pool: points behind the light
+        (toward its wall) take it fully, points out in front fade to nothing
+        over `spill` units, so it does not light the opposite wall of a
+        corridor as brightly as its own; its falloff is also steeper
+        (1 / (1 + (d/reach)^4)), so the pool has an edge: lit within about
+        `reach` of the lamp, dark beyond, as the art's lamp-lit corridors."""
+        self.lights.append((tuple(float(v) for v in at), tuple(color), float(strength), float(reach),
+                            tuple(float(v) for v in wall) if wall is not None else None, float(spill)))
 
     def __call__(self, point, normal):
         nx, ny, nz = normal
         up = max(0.0, -ny)
         color = [a * (0.8 + self.up_boost * up) for a in self.ambient]
-        for (lx, ly, lz), tint_, strength, reach in self.lights:
+        for (lx, ly, lz), tint_, strength, reach, wall, spill in self.lights:
             dx, dy, dz = lx - point[0], ly - point[1], lz - point[2]
             dist = math.sqrt(dx * dx + dy * dy + dz * dz) or 1.0
             lambert = (nx * dx + ny * dy + nz * dz) / dist
             wrap = max(0.0, lambert + 0.35) / 1.35
-            falloff = 1.0 / (1.0 + (dist / reach) ** 2)
+            falloff = 1.0 / (1.0 + (dist / reach) ** (4 if wall is not None else 2))
+            if wall is not None:
+                ahead = dx * wall[0] + dy * wall[1] + dz * wall[2]   # distance in front of the light
+                if ahead > 0:
+                    falloff *= max(0.0, 1.0 - ahead / spill) if spill > 0 else 0.0
             for k in range(3):
                 color[k] += tint_[k] * strength * wrap * falloff
         return tuple(min(1.0, max(0.0, c)) for c in color)
@@ -792,8 +804,10 @@ class Builder:
         for sconce in self.reading.get("sconce", []):
             x, y, z = self._wall_point(sconce["wall"], sconce["at"], sconce.get("line"))
             d = SIDES[sconce["wall"]]
+            pool = sconce.get("pool")   # spill distance: light mainly its own wall
             self.rig.add((x + d[0] * 420, y, z + d[2] * 420), sconce.get("color", (1.0, 0.90, 0.72)),
-                         sconce.get("strength", 0.28), sconce.get("reach", 5000))
+                         sconce.get("strength", 0.28), sconce.get("reach", 5000),
+                         wall=(-d[0], -d[1], -d[2]) if pool else None, spill=pool or 0.0)
         for lamp in self.reading.get("wall_lamp", []):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             d = SIDES[lamp["wall"]]

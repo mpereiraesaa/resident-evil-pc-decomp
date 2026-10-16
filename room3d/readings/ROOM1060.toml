@@ -77,10 +77,12 @@ wall = "west"
 span = [16000, 17800]
 top = -3300
 material = "door"
+# The blue double door: its extent voted from every camera's art (the door
+# zone is the narrower span the player triggers it from).
 [[door]]
 wall = "east"
-span = [10700, 12300]
-top = -3300
+span = [10000, 13700]
+top = -3550
 material = "door.blue"
 [[door]]
 wall = "east"

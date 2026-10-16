@@ -203,6 +203,26 @@ class View:
         sy = np.clip((screen[:, 1] * self.image.shape[0] / 240).astype(int), 0, self.image.shape[0] - 1)
         return self.image[sy, sx].mean(axis=0)
 
+    def sharpness(self, xyz):
+        """Art pixels (320-wide frame) per room unit along the piece's worst
+        axis: the smaller singular value of the projection's Jacobian on the
+        piece's plane at its centre. A piece the camera sees at a grazing
+        angle or from far away has art smeared along one axis - streaks."""
+        normal = face_normal(xyz)
+        if not np.any(normal):
+            return 0.0
+        u = np.cross(normal, [0.0, 1.0, 0.0] if abs(normal[1]) < 0.9 else [1.0, 0.0, 0.0])
+        u /= np.linalg.norm(u)
+        v = np.cross(normal, u)
+        centre = xyz.mean(axis=0)
+        step = 50.0
+        pts = self.view(np.array([centre, centre + u * step, centre + v * step]))
+        if (pts[:, 2] <= 1.0).any():
+            return 0.0
+        screen = self.screen(pts)
+        jacobian = np.stack([(screen[1] - screen[0]) / step, (screen[2] - screen[0]) / step], axis=1)
+        return float(np.linalg.svd(jacobian, compute_uv=False).min())
+
     def density(self, xyz, area):
         return polygon_area(self.screen(self.view(xyz))) / max(area, 1.0)
 
@@ -287,7 +307,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
             continue
         if view.inside(xyz):
             density = view.density(xyz, area)
-            if density < settings["min_density"]:
+            if density < settings["min_density"] or view.sharpness(xyz) < settings["min_sharpness"]:
                 continue
             if view.visible(xyz, settings["depth_slack"]):
                 candidates.append((view, density))
@@ -331,7 +351,7 @@ def assign_polygon(poly, groups, views, settings, depth=0):
 
 
 def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, margin=1.0,
-           min_facing=0.2, max_depth=6, min_piece=150.0 ** 2, originals=None):
+           min_facing=0.3, max_depth=6, min_piece=150.0 ** 2, originals=None, min_sharpness=0.004):
     """Split the mesh's faces along camera frames and occluders and pick the
     camera that paints each piece. Returns (records, assignment) where
     records are the OBJ lines with every face replaced by its pieces."""
@@ -353,6 +373,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
                 image = np.asarray(Image.open(path).convert("RGB"), dtype=float) / 255.0
         views.append(View(camera, depth, hidden.get(camera["index"], set()), margin, image))
     settings = dict(min_density=min_density, depth_slack=depth_slack, min_facing=min_facing,
+                    min_sharpness=min_sharpness,
                     max_depth=max_depth, min_piece=min_piece)
 
     lines = obj_path.read_text().splitlines()
@@ -1084,7 +1105,8 @@ def coherent_cameras(split, assignment, agree=0.45):
             ray /= max(np.linalg.norm(ray), 1e-9)
             if abs(ray @ normal) < settings["min_facing"] or not view.inside(xyz):
                 continue
-            if view.density(xyz, areas[i]) < settings["min_density"]:
+            if view.density(xyz, areas[i]) < settings["min_density"] or \
+                    view.sharpness(xyz) < settings["min_sharpness"]:
                 continue
             if view.index == camera or view.visible(xyz, settings["depth_slack"]):
                 options.append(view.index)

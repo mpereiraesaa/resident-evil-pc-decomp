@@ -13,7 +13,7 @@ from room3d_projection import (View, _plane, _plane_key, _same_plane,  # noqa: E
                                polygon_area, silhouette_band, write_proj)
 
 SETTINGS = dict(min_density=0.000015, depth_slack=0.03, min_facing=0.2, max_depth=6,
-                min_piece=150.0 ** 2)
+                min_piece=150.0 ** 2, min_sharpness=0.004)
 
 
 def camera(index=0, origin=(0, -1500, -6000), target=(0, -1500, 0), fov=300):
@@ -92,6 +92,15 @@ class AssignTests(unittest.TestCase):
         panel = wall(-500, 500, -1000, -2000)
         pieces = assign_polygon(panel, frozenset(['wall_0']), [view(camera()), view(near)], SETTINGS)
         self.assertEqual([c for _, c in pieces], [1])
+
+
+class SharpnessTests(unittest.TestCase):
+    def test_square_on_wall_is_sharp_and_a_grazing_floor_is_not(self):
+        # camera 6000 in front of the wall plane z = 0, focal 300: 0.05 px per unit
+        v = view(camera())
+        self.assertAlmostEqual(v.sharpness(wall(-500, 500)[:, :3]), 300 / 6000, places=3)
+        floor = np.array([[-500, 0, -400], [500, 0, -400], [500, 0, 400], [-500, 0, 400]], float)
+        self.assertLess(v.sharpness(floor), 0.25 * v.sharpness(wall(-500, 500)[:, :3]))
 
 
 class SilhouetteTests(unittest.TestCase):

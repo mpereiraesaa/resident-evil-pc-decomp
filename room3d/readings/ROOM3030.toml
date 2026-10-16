@@ -29,18 +29,6 @@ helipad = 0.0
 [projection_fade]
 "plaster.ivy" = 0.0
 
-# Keep the landing mark continuous across its tessellated floor faces.
-# Camera 5 is the unobstructed close view of the complete marking.
-[projection_cameras]
-helipad = [5]
-"grating.lift" = [0]
-plastic = [1]
-"concrete.asphalt" = [0, 1, 2, 3, 4, 5, 7]
-
-[projection_sharpness]
-helipad = 0.0
-"concrete.asphalt" = 0.008
-
 [shell]
 floor = 0
 ceiling = -14000

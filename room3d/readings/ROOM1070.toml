@@ -181,31 +181,31 @@ segments = 16
 [[painting]]
 wall = "west"
 span = [2200, 4300]
-y = [-4000, -2200]
+y = [-4300, -2200]
 [[painting]]
 wall = "north"
-span = [3500, 6000]
-y = [-4000, -2300]
+span = [3800, 6300]
+y = [-4300, -2000]
 [[painting]]
 wall = "north"
-span = [7200, 9700]
-y = [-4000, -2300]
+span = [6900, 10000]
+y = [-4600, -2300]
 [[painting]]
 wall = "south"
-span = [4000, 7000]
-y = [-4000, -2200]
+span = [4000, 6400]
+y = [-4600, -2200]
 [[painting]]
 wall = "south"
-span = [9500, 12500]
-y = [-4000, -2200]
+span = [8900, 12500]
+y = [-4300, -1900]
 [[painting]]
 wall = "north"
 span = [12000, 14400]
 y = [-3800, -2500]
 [[painting]]        # oval portrait between the door and the curtain
 wall = "east"
-span = [5700, 7200]
-y = [-3800, -2600]
+span = [6000, 7200]
+y = [-3500, -2300]
 
 # slim column at the passage/storeroom link (circle 7)
 [[column]]

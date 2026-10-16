@@ -34,6 +34,7 @@ class LoadReadingTests(unittest.TestCase):
             '[[object]]\nkind = "rail"\nfrom = [0, 0]\nto = [100, 0]\ny = -6000\n'
             '[[object]]\nkind = "sofa"\nbox = [0, 0, 10, 10]\nback = "west"\n'
             '[[hide]]\ncamera = 0\ngroups = ["walls"]\n'
+            '[[arcade]]\naxis = "x"\nline = 0\ncolumns = [500]\nspring = -3000\ntop = -5000\nfrieze = -6000\n'
         )
 
     def test_base_is_shifted_and_extended(self):
@@ -54,6 +55,8 @@ class LoadReadingTests(unittest.TestCase):
         self.assertEqual(r['sconce'][0]['at'], [3000, 500])  # [y, along]
         self.assertEqual(r['light'][0]['at'], [500, 2000, 500])  # [x, y, z]
         self.assertEqual(r['painting'][0]['y'], [3000, 4000])
+        self.assertEqual((r['arcade'][0]['spring'], r['arcade'][0]['top'], r['arcade'][0]['frieze']),
+                         (3000, 1000, 0))
         self.assertEqual(r['object'][0]['y'], 0)
         self.assertEqual(r['object'][1]['back'], 'west')     # a side name stays
         self.assertEqual(r['materials']['plaster'], [0.9, 0.9, 0.8])

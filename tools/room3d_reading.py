@@ -1950,7 +1950,7 @@ def survey_report(rdt, originals=None):
 # shifted up or down (a 2F room looking into a two-storey 1F hall).
 _Y_KEYS = {
     "shell": ("floor", "ceiling"), "zone": ("ceiling", "depth"), "door": ("top", "bottom"),
-    "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top"),
+    "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
     "object": ("top", "bottom", "base", "y", "mantel", "seat_y", "back", "back_top",

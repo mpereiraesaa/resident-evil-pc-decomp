@@ -1,13 +1,13 @@
 # Main hall 2F: the galleries around the two-storey main hall. The RDT shares
 # ROOM1060's frame (identical footprint, stair and gallery edges, the 1F floor
-# 6000 below this room's floor), so this reading inherits the 1F hall reading
+# 6800 below this room's floor), so this reading inherits the 1F hall reading
 # moved down a storey: the cameras up here look over the balustrades into the
 # real hall, its arcades, rugs and stair, instead of a walled shaft. Only the
 # gallery-level doors are added here.
 room = "ROOM2030"
 title = "Main hall 2F"
 seed = 2030
-base = { reading = "ROOM1060", y = 6000 }
+base = { reading = "ROOM1060", y = 6800 }   # the 1F galleries stand at -6800 (fitted to the 1F cameras)
 
 # Gallery-level doors (door zones of ROOM2030.RDT)
 [[door]]

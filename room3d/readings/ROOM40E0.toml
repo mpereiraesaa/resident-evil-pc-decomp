@@ -1,9 +1,80 @@
 # Water tank: a pale concrete hall, mossy at the foot of the walls, with the
-# walled water tank in the centre (railed openings onto glowing teal water),
-# corridors around it, strip lights on the walls, doors on the east and west.
+# walled water tank in the centre, corridors around it, strip lights on the
+# walls, doors on the east and west.
+# Measured from the art: the tank (collision block 2) opens on its south and
+# north faces only (its west and east faces are solid in cams 0, 1 and 4):
+# south x 7100-21300 (cam4's left jamb, cam5's east pillar), north
+# 7100-19900 (cam2's rail return into the jamb, cam3's rail end). Each opening is a recess
+# behind the collision line: a double tube rail with posts ~2100 apart at
+# z 8460 / 24280 (post feet in cams 2, 3 and 5; one triangulated from cams
+# 2 and 3 to 24274), tubes at -2250 and -1720, then a lit concrete parapet
+# to -2600 and the dark tank above it. Doors from the end walls (cams 2, 3).
+# Approximate: the parapet's depth behind the rail (~450, from noisy floor
+# lines), the tank's inside (art on a plane at the parapet), the ceiling
+# pipes and beams (painted only); the far inside of the south tank seen
+# from the walk (cam5's art, gated by facing). The purple marbling on the
+# floor in game is the room's water effect, drawn over the mesh (it shows
+# in the QA source views too).
 room = "ROOM40E0"
 title = "Water tank"
 seed = 4140
+projection = { tile_fade = 1200 }
+projection_cameras = { "tank.south" = [5, 4], "tank.north" = [2, 3] }
+# The recesses' side jambs are only ever seen edge-on (cam0's widened view
+# showed them as jagged steps of art and tile): tiled, not painted. The
+# parapets are seen only through the rails, whose shadows striped them from
+# other angles: they tile from an even, lit square of cam2's.
+unpainted = ["concrete.jamb", "concrete.parapet"]
+# The tank planes take art only where their camera sees them fairly
+# squarely (cam5's grazing view of the south one smeared the lit water into
+# a band); the rest tiles from the black inside of cam5's opening and the
+# teal of cam3's. The ceiling tiles from cam5's over the south walk.
+projection_facing = { "tank.south" = 0.5, "tank.north" = 0.5 }
+[[exemplar]]
+material = "tank.south"
+camera = 5
+at = [16000, -4400, 8900]
+side = 1000
+a = [17000, -4400, 8900]
+b = [16000, -5400, 8900]
+[[exemplar]]
+material = "tank.north"
+camera = 3
+at = [13600, -4400, 23800]
+side = 1000
+a = [14600, -4400, 23800]
+b = [13600, -5400, 23800]
+# The west doors are brown wood (cam2), the east ones grey metal (cams 0
+# and 3): each tiles from its own kind (the wood had spread to the east).
+[[exemplar]]
+material = "door.metal"
+camera = 3
+at = [30330, -1200, 29900]
+side = 1000
+a = [30330, -1200, 28900]
+b = [30330, -2200, 29900]
+[[exemplar]]
+material = "door.wood"
+camera = 2
+at = [2052, -1200, 22700]
+side = 1000
+a = [2052, -1200, 23700]
+b = [2052, -2200, 22700]
+[[exemplar]]
+material = "concrete.parapet"
+camera = 2
+at = [8300, -300, 23800]
+side = 500
+a = [8800, -300, 23800]
+b = [8300, -800, 23800]
+[[exemplar]]
+material = "concrete.jamb"
+like = "concrete.raw"
+[[exemplar]]
+material = "stone.dark"
+camera = 5
+at = [4000, -5400, 4000]
+side = 1500
 
 [shell]
 floor = 0
@@ -21,10 +92,14 @@ cell = 1200
 "concrete.raw" = { color = [0.55, 0.56, 0.54], stains = 0.25, panels = 1, tile = [3000, 3000] }
 "concrete.moss" = { color = [0.36, 0.40, 0.34], stains = 0.6, panels = 1, tile = [3000, 900] }
 "concrete.floor" = { color = [0.26, 0.27, 0.27], stains = 0.2, panels = 1 }
-tank = [0.06, 0.26, 0.26]
+"tank.south" = [0.03, 0.05, 0.05]
+"tank.north" = [0.03, 0.06, 0.06]
+"concrete.jamb" = { color = [0.55, 0.56, 0.54], stains = 0.25, tile = [3000, 3000] }
+"concrete.parapet" = { color = [0.55, 0.56, 0.54], stains = 0.25, tile = [3000, 3000] }
 "stone.dark" = { color = [0.20, 0.20, 0.20], tile = [2400, 2400] }
 stone = [0.52, 0.54, 0.50]
-"door.metal" = [0.46, 0.52, 0.48]
+"door.metal" = [0.50, 0.52, 0.54]
+"door.wood" = [0.36, 0.20, 0.12]
 wood = [0.62, 0.64, 0.64]
 
 [lighting]
@@ -40,86 +115,189 @@ box = [21690, 8172, 30330, 24714]
 [[zone]]            # north walk
 box = [2052, 24714, 30330, 30708]
 floor_along = "x"
-# The tank is the walled block in the middle; openings in its walls look
-# onto the lit water, each behind a steel railing.
-[[window]]
-kind = "rect"
+# The tank's two openings: a recess behind the collision line, the rail,
+# the parapet and the dark tank above it.
+[[zone]]            # recess of the south opening, up to its parapet
+box = [7100, 8172, 21300, 8900]
+wall_material = "concrete.jamb"
+open_sides = ["north"]
+[[object]]          # south parapet
+kind = "box"
+box = [7100, 8900, 21300, 9200]
+top = -2600
+material = "concrete.parapet"
+[[object]]          # the tank inside above it (art on a plane)
+kind = "wall_band"
 wall = "north"
-line = 8172
-at = 19000
-half = 1800
-sill = -1000
-height = 3400
-panes = 2
-glass = "tank"
-frame = "concrete.raw"
-[[window]]
-kind = "rect"
-wall = "east"
-line = 6228
-at = 21500
-half = 1800
-sill = -1000
-height = 3400
-panes = 2
-glass = "tank"
-frame = "concrete.raw"
-[[window]]
-kind = "rect"
+line = 8900
+span = [7100, 21300]
+y = [-5400, -2600]
+inset = 0
+material = "tank.south"
+rail = false
+# its rail: two tubes, the ends turning back into the jambs (cam2)
+[[object]]
+kind = "pipe"
+from = [7100, -2250, 8172]
+via = [[7250, -2250, 8460], [21150, -2250, 8460]]
+to = [21300, -2250, 8172]
+radius = 55
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [7100, -1720, 8172]
+via = [[7250, -1720, 8460], [21150, -1720, 8460]]
+to = [21300, -1720, 8172]
+radius = 50
+material = "steel"
+[[object]]
+kind = "cylinder"
+at = [8200, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [10300, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [12400, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [14500, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [16600, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [18700, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [20800, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[zone]]            # recess of the north opening, up to its parapet
+box = [7100, 23800, 19900, 24714]
+wall_material = "concrete.jamb"
+open_sides = ["south"]
+[[object]]          # north parapet
+kind = "box"
+box = [7100, 23500, 19900, 23800]
+top = -2600
+material = "concrete.parapet"
+[[object]]          # the tank inside above it (art on a plane)
+kind = "wall_band"
 wall = "south"
-line = 24714
-at = 10500
-half = 1800
-sill = -1000
-height = 3400
-panes = 2
-glass = "tank"
-frame = "concrete.raw"
+line = 23800
+span = [7100, 19900]
+y = [-5400, -2600]
+inset = 0
+material = "tank.north"
+rail = false
+# its rail: two tubes, the ends turning back into the jambs (cam2)
 [[object]]
-kind = "rail"
-from = [17000, 7900]
-to = [21000, 7900]
-height = 1000
-spacing = 800
+kind = "pipe"
+from = [7100, -2250, 24714]
+via = [[7250, -2250, 24280], [19750, -2250, 24280]]
+to = [19900, -2250, 24714]
+radius = 55
 material = "steel"
 [[object]]
-kind = "rail"
-from = [6500, 19500]
-to = [6500, 23500]
-height = 1000
-spacing = 800
+kind = "pipe"
+from = [7100, -1720, 24714]
+via = [[7250, -1720, 24280], [19750, -1720, 24280]]
+to = [19900, -1720, 24714]
+radius = 50
 material = "steel"
 [[object]]
-kind = "rail"
-from = [8500, 24990]
-to = [12500, 24990]
-height = 1000
-spacing = 800
+kind = "cylinder"
+at = [8480, 24280]
+radius = 40
+top = -2250
 material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [10560, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [12640, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [14720, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [16800, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [18880, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 6
 
 [[door]]
 wall = "east"
-span = [15100, 19900]
-top = -3800
+span = [16050, 19250]   # cam0
+top = -3880
 material = "door.metal"
 frame = "concrete"
 [[door]]
 wall = "east"
-span = [27200, 30400]
-top = -3800
-material = "door.metal"
-frame = "concrete"
-[[door]]
-wall = "west"
-span = [25400, 28400]
+span = [28420, 30150]   # cam3
 top = -3600
 material = "door.metal"
 frame = "concrete"
 [[door]]
 wall = "west"
-span = [22400, 24900]
-top = -3600
-material = "door.metal"
+span = [25800, 27770]   # cam2
+top = -3870
+material = "door.wood"
+frame = "concrete"
+[[door]]
+wall = "west"
+span = [22400, 24280]   # cam2
+top = -3690
+material = "door.wood"
 frame = "concrete"
 
 [[light]]

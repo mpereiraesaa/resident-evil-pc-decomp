@@ -131,6 +131,12 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('nopaint runner', lines)
         self.assertIn('exemplar runner 6 1000 100 -12 200 1100 -12 200 100 -12 1200', lines)
 
+    def test_wall_exemplars_name_their_corners(self):
+        builder, _ = self.build('[[exemplar]]\nmaterial = "plaster"\ncamera = 2\nat = [7000, -3900, 3000]\n'
+                                'side = 900\na = [7000, -3900, 3900]\nb = [7000, -4800, 3000]\n')
+        self.assertIn('exemplar plaster 2 900 7000 -3900 3000 7000 -3900 3900 7000 -4800 3000',
+                      builder.hides_text().splitlines())
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (

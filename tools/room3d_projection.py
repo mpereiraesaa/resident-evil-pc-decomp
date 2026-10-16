@@ -783,6 +783,12 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         sx, sy = _pixels(view, points, image)
         named[name] = dict(material=name, camera=spec["camera"], side=spec["side"], origin=spec["origin"],
                            a=spec["a"], b=spec["b"], exemplar=image[sy, sx].mean(axis=0))
+    # Sharing a named square: settled before the automatic choice, which the
+    # sharing material must not make for itself.
+    for name, other in list(likes.items()):
+        if other in named:
+            named[name] = named[other]
+            del likes[name]
     for name, indices in by_material.items():
         if (name in untiled and name not in named) or unseen.get(name, 0.0) < min_unseen * total[name]:
             continue
@@ -865,7 +871,9 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                 w = 1.0 / (d2 + spread ** 2)
                 w0 = 1.0 / reach ** 2
                 light[start:start + 2048] = (w @ ref_colours + w0 * art) / (w.sum(axis=1) + w0)[:, None]
-            factors = _light_factors(light, patches[index]["exemplar"])
+            # A named square's colour is the reading's choice: only its
+            # brightness follows the art around it.
+            factors = _light_factors(light, patches[index]["exemplar"], hue=0.0 if name in named else 0.15)
             # A small upright face (a column's facet, a post's side) takes no
             # light of its own from the art beside it: shade it by how it
             # faces the middle of the room, so a tiled column reads round.

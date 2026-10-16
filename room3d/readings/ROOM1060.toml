@@ -243,6 +243,11 @@ side = 1200
 [[exemplar]]
 material = "panel.stair"
 like = "panel"
+# The arcades, columns, arches and gallery fronts are the floor's white marble
+# in the art: their unseen faces share its tile.
+[[exemplar]]
+material = "stone"
+like = "marble"
 # The rug's few unseen pieces (behind the newels) and the gallery carpets.
 [[exemplar]]
 material = "carpet"
@@ -256,6 +261,15 @@ material = "marble"
 camera = 2
 at = [22500, 0, 9300]
 side = 1800
+# The plaster above the panelling: camera 2's cream east-aisle wall between
+# two sconces (camera 6's square, high under the ceiling, tiled dark olive).
+[[exemplar]]
+material = "plaster"
+camera = 2
+at = [32105, -3962, 8600]
+a = [32105, -3962, 9500]
+b = [32105, -4862, 8600]
+side = 900
 # The rug's border band under the stair foot, from the band camera 6 shows.
 [[exemplar]]
 material = "border"

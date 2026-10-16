@@ -1823,7 +1823,8 @@ class Builder:
         lines += [f"projset {k} {v}" for k, v in self.reading.get("projection", {}).items()]
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
-        # `side` across from its corner `at`, cut from `camera`'s background,
+        # `side` across from its corner `at` (or a wall square with corners
+        # `a` and `b` given too), cut from `camera`'s background,
         # or `like` another material, sharing the tile that one gets.
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
         for e in self.reading.get("exemplar", []):
@@ -1832,8 +1833,12 @@ class Builder:
                 continue
             x, y, z = e["at"]
             side = e["side"]
+            # A wall square names its two other corners; a floor square
+            # spans x and z from `at`.
+            a = e.get("a", (x + side, y, z))
+            b = e.get("b", (x, y, z + side))
             lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
-                         f"{x + side:g} {y:g} {z:g} {x:g} {y:g} {z + side:g}")
+                         + " ".join(f"{v:g}" for v in (*a, *b)))
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")

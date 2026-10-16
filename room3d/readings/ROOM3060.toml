@@ -4,6 +4,7 @@
 room = "ROOM3060"
 title = "Item chamber"
 seed = 3060
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -60,3 +61,16 @@ at = [6000, -3200, 6000]
 color = [0.85, 0.95, 0.80]
 strength = 0.45
 reach = 5000
+
+[[exemplar]]
+# A clear section of the south wall in the original camera 2 background.
+material = "rock.cave"
+camera = 2
+at = [6650, -2225, 2286]
+a = [7550, -2225, 2286]
+b = [6650, -3125, 2286]
+side = 1800
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

@@ -362,7 +362,8 @@ void LoadCameraVisibility(const std::string& objPath,
             continue;
         }
         if (TokenEquals(command, "notile") || TokenEquals(command, "projset") ||
-            TokenEquals(command, "nopaint") || TokenEquals(command, "exemplar"))
+            TokenEquals(command, "nopaint") || TokenEquals(command, "exemplar") ||
+            TokenEquals(command, "tilelike"))
             continue;   // projection-tool rules
         if (!TokenEquals(command, "hide") ||
             !NextToken(line, &tokenOffset, &indexToken) ||

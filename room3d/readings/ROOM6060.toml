@@ -198,7 +198,7 @@ pilasters = [4014, 30183]
 box = [2092, 23130, 13752, 26827]
 top = -4300
 thickness = 400
-top_material = "coffer"
+top_material = "marble"   # seen from the 2F through the back of the wells: marble in the art
 bottom_material = "coffer"
 [[slab]]
 box = [13752, 23130, 20178, 26827]
@@ -210,7 +210,7 @@ bottom_material = "coffer"
 box = [20178, 23130, 32105, 26827]
 top = -4300
 thickness = 400
-top_material = "coffer"
+top_material = "marble"   # seen from the 2F through the back of the wells: marble in the art
 bottom_material = "coffer"
 
 

@@ -71,13 +71,25 @@ like = "carpet"
 [[exemplar]]
 material = "stone"
 like = "marble"
-# The 1F floor where no camera up here paints it: camera 4's clean marble
-# in the south-east corner of the hall.
+# The 1F floor where no camera up here paints it: camera 2's evenly lit marble
+# in the west part of the hall (camera 4's square, dim and under the gallery,
+# tiled at 1.8x into an orange grid).
 [[exemplar]]
 material = "marble"
-camera = 4
-at = [26800, 6800, 2000]
+camera = 2
+at = [5600, 6800, 2600]
 side = 1800
 
 [materials]         # the upper walls read paler cream than the hall below
 plaster = { color = [0.86, 0.80, 0.64], stains = 0.1 }
+
+# The fanlight over the entrance, which no camera up here (nor below) sees:
+# it takes the art's own stained glass, a square of the landing window that
+# camera 0 shows close (its procedural glass was saturated primaries).
+[[exemplar]]
+material = "fanlight"
+camera = 0
+at = [16520, -1500, 26827]
+a = [17720, -1500, 26827]
+b = [16520, -2700, 26827]
+side = 1200

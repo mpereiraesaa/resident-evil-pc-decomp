@@ -238,9 +238,11 @@ def tex_fanlight(rng, size, color):
     ang = np.arctan2(1.0 - yy, xx - 0.5)
     r = np.hypot(xx - 0.5, 1.0 - yy)
     hue = (np.floor((ang + math.pi) / (math.pi / 8)) + np.floor(r * 4)) % 4
-    palette = np.array([(0.55, 0.70, 1.0), (0.95, 0.80, 0.45), (0.80, 0.40, 0.45), (0.50, 0.80, 0.65)])
-    glass = palette[hue.astype(int)] * (0.75 + 0.25 * value_noise((size, size), rng, octaves=2, base_freq=16))[..., None]
-    tracery = (np.abs(np.sin(ang * 8)) < 0.08) | (np.abs((r * 4) % 1) < 0.05) | (r > 0.96)
+    # The deep cobalt, crimson, amber and green of the mansion's stained glass
+    # (the main hall's landing window), not pastel primaries.
+    palette = np.array([(0.16, 0.30, 0.66), (0.80, 0.56, 0.16), (0.62, 0.14, 0.14), (0.18, 0.44, 0.30)])
+    glass = palette[hue.astype(int)] * (0.65 + 0.35 * value_noise((size, size), rng, octaves=2, base_freq=16))[..., None]
+    tracery = (np.abs(np.sin(ang * 8)) < 0.10) | (np.abs((r * 4) % 1) < 0.07) | (r > 0.95)
     plaster = tex_plaster(rng, size, color)
     rose = np.where((r <= 1)[..., None], glass, plaster)
     return tint((tracery & (r <= 1)).astype(float), rose, (0.10, 0.08, 0.06))

@@ -1349,6 +1349,28 @@ class Builder:
             if kind == "box":
                 x0, z0, x1, z1 = o["box"]
                 mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")), omit=tuple(o.get("omit", ("bottom",))))
+            elif kind == "panel":
+                corners = np.asarray(o["corners"], dtype=float)
+                if corners.shape != (4, 3) or not np.isfinite(corners).all():
+                    raise ValueError("panel needs four finite xyz corners")
+                normal = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+                length = np.linalg.norm(normal)
+                if length < 1e-8:
+                    raise ValueError("panel corners must define a plane")
+                normal /= length
+                if abs((corners[3] - corners[0]) @ normal) > 1e-5:
+                    raise ValueError("panel corners must be coplanar")
+                thickness = o.get("thickness", 80)
+                if not np.isfinite(thickness) or thickness <= 0:
+                    raise ValueError("panel thickness must be finite and positive")
+                back = corners - normal * thickness
+                mat = self.use(o.get("material", "paper"))
+                mesh.poly(corners.tolist(), mat)
+                mesh.poly(back[::-1].tolist(), self.use(o.get("back_material", o.get("material", "paper"))))
+                edge = self.use(o.get("edge_material", "iron"))
+                for i in range(4):
+                    j = (i + 1) % 4
+                    mesh.poly([corners[i].tolist(), back[i].tolist(), back[j].tolist(), corners[j].tolist()], edge)
             elif kind == "cylinder":
                 x, z = o["at"]
                 material = self.use(o.get("material", "drum"))
@@ -2007,7 +2029,7 @@ _Y_KEYS = {
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
     "object": ("top", "bottom", "base", "y", "to_y", "mantel", "seat_y", "back", "back_top",
-               "headboard", "canopy", "pedestal_top"),
+               "headboard", "canopy", "pedestal_top", "corners"),
     "painting": ("y",),
 }
 _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
@@ -2018,6 +2040,8 @@ def _shift_y(entry, keys, dy):
         value = entry.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             entry[key] = value + dy
+        elif key == "corners" and isinstance(value, list):
+            entry[key] = [[v[0], v[1] + dy, v[2]] for v in value]
         elif isinstance(value, list) and all(isinstance(v, (int, float)) for v in value):
             entry[key] = [v + dy for v in value]
 

@@ -22,13 +22,13 @@ seed = 5150
 # Fit the hanging console to camera 2 rather than painting its screen on
 # the wall above a low substitute box.
 projection = { tile_fade=1500 }
-projection_cameras = { "plastic.gauge"=[3], "plastic.hood"=[1], "tank.body"=[0], "tank.cap"=[0], "plastic.console"=[2], "plastic.control"=[5], "iron.north"=[4], "door.south"=[7] }
-projection_sharpness = { "plastic.gauge"=0.0, "plastic.hood"=0.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
-projection_facing = { "plastic.gauge"=0.0, "plastic.hood"=0.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
-projection_fade = { "plastic.gauge"=0.0, "plastic.hood"=350.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=250.0, "iron.north"=1500.0, "door.south"=0.0 }
-projection_edge_exempt = ["plastic.gauge", "plastic.hood", "tank.body", "tank.cap", "plastic.console", "plastic.control", "iron.north", "door.south"]
+projection_cameras = { "plastic.keyboard"=[5], "plastic.gauge"=[3], "plastic.hood"=[1], "tank.body"=[0], "tank.cap"=[0], "plastic.console"=[2], "plastic.control"=[5], "iron.north"=[4], "door.south"=[7] }
+projection_sharpness = { "plastic.keyboard"=0.0, "plastic.gauge"=0.0, "plastic.hood"=0.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
+projection_facing = { "plastic.keyboard"=0.0, "plastic.gauge"=0.0, "plastic.hood"=0.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
+projection_fade = { "plastic.keyboard"=0.0, "plastic.gauge"=0.0, "plastic.hood"=350.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=250.0, "iron.north"=1500.0, "door.south"=0.0 }
+projection_edge_exempt = ["plastic.keyboard", "plastic.gauge", "plastic.hood", "tank.body", "tank.cap", "plastic.console", "plastic.control", "iron.north", "door.south"]
 unpainted = ["iron.door_brace"]
-untiled = ["plastic.gauge","tank.body", "tank.cap","brass","iron","tank.red","tank.yellow","steel.white","copper","iron.door_brace"]
+untiled = ["plastic.keyboard", "plastic.gauge","tank.body", "tank.cap","brass","iron","tank.red","tank.yellow","steel.white","copper","iron.door_brace"]
 
 [[exemplar]]
 material="concrete.floor"
@@ -113,6 +113,7 @@ trim = "iron"
 cell = 900
 
 [materials]
+"plastic.keyboard"=[0.03,0.025,0.02]
 "plastic.gauge"=[0.46,0.36,0.20]
 "plastic.hood"=[0.46,0.36,0.20]
 "tank.body"=[0.50,0.34,0.10]
@@ -430,6 +431,15 @@ box = [14100, 11500, 14740, 12450]
 top = -2668
 bottom = -2005
 material = "plastic.control"
+
+[[object]]          # paper/keyboard shelf, measured beneath the camera-5 panel
+# Native paper corners (247,150)-(281,165), on the panel-bottom plane.
+# Extends from x14740 into the corridor; camera 4 sees its far edge at (117,105).
+kind = "box"
+box = [14740, 11376, 14910, 11674]
+top = -2005
+bottom = -1945
+material = "plastic.keyboard"
 
 [[object]]
 kind = "pipe"

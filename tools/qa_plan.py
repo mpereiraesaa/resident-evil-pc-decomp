@@ -370,6 +370,137 @@ def plan_lines(route):
     return [f"{'wp' if k >= 0 else 'via'} {round(x)} {round(z)}" for x, z, k in route]
 
 
+def inspection_objects(reading_path, rdt):
+    """Use the existing builder to measure each entry, including inherited
+    entries and compound shapes. No second, incomplete geometry schema.
+    The returned bounds are in the same coordinates as the installed mesh.
+    """
+    import copy
+    from room3d_reading import Builder, load_reading, exposed_edges, SIDES
+    reading = load_reading(Path(reading_path))
+    builder = Builder(copy.deepcopy(reading), Path(rdt))
+    sections = {"object": "objects", "door": "doors", "column": "arcades",
+                "arcade": "arcades", "stair": "stairs", "slab": "slabs",
+                "painting": "paintings", "window": "windows", "sconce": "sconces",
+                "wall_lamp": "sconces", "chandelier": "chandeliers", "beam": "beams"}
+    result = []
+    for section, method in sections.items():
+        for index, entry in enumerate(reading.get(section, [])):
+            builder.reading = {**reading, **{key: [] for key in sections}}
+            builder.reading[section] = [entry]
+            builder.mesh.lines.clear()
+            getattr(builder, method)()
+            vertices = np.array([[float(v) for v in line.split()[1:4]]
+                                 for line in builder.mesh.lines if line.startswith("v ")])
+            if not len(vertices):
+                raise ValueError(f"no geometry for {section}.{index}")
+            obj = {"name": entry.get("name", f"{section}.{index}"), "kind": section,
+                   "lo": vertices.min(axis=0), "hi": vertices.max(axis=0)}
+            if section in ("door", "painting"):
+                side = entry["wall"]
+                along = sum(entry["span"]) / 2
+                line = entry.get("line")
+                if line is None:
+                    line = builder._wall_line(side, along)
+                obj["face"] = np.array(builder._wall_point(side, ((obj["lo"][1]+obj["hi"][1])/2, along), line))
+                obj["normal"] = np.array(SIDES[side])
+            result.append(obj)
+            # An arcade's long bounds hide its separate pillars. Include
+            # their backs as well as the assembly's six approach views.
+            if section == "arcade":
+                r = entry.get("radius", 520)
+                for k, coordinate in enumerate(entry.get("columns", [])):
+                    x, z = ((entry["line"], coordinate) if entry["axis"] == "z"
+                            else (coordinate, entry["line"]))
+                    result.append({"name": f"{obj['name']}.column.{k}", "kind": "column",
+                                   "lo": np.array([x-r, entry.get("top", -3500), z-r]),
+                                   "hi": np.array([x+r, builder.floor, z+r])})
+    for index, (side, line, a, b, zone) in enumerate(exposed_edges(builder.zones)):
+        y = zone.get("ceiling", reading.get("shell", {}).get("ceiling", -6000))
+        if y is None:
+            continue
+        points = np.array([builder._wall_point(side, (y, a), line),
+                           builder._wall_point(side, (builder.floor, b), line)])
+        result.append({"name": f"zone.wall.{index}", "kind": "wall",
+                       "lo": points.min(axis=0), "hi": points.max(axis=0)})
+    return result
+
+
+def inspection_plan(mesh, rdt, reading, start):
+    """Six ring views, an upward view for raised parts, and a 700-unit
+    face view for doors/paintings. Drop only poses without walkable floor;
+    visibility from an authored camera is deliberately never a filter.
+    """
+    triangles, _, _ = load_mesh(mesh)
+    floor = triangles[classify(triangles)]
+    if not len(floor):
+        raise ValueError("inspection requires walkable floor")
+    collision = boxes(rdt)
+    grid = WalkGrid(floor, collision, grow=PLAYER_RADIUS)
+    floor_y = floor_level(triangles)
+    looks, objects = [], []
+
+    def walkable(p):
+        if not (-32768 <= p[0] <= 32767 and -32768 <= p[1] <= 32767):
+            return False
+        return bool(inside_triangles_xz(np.array([p]), floor).any()) and not any(
+            in_box(*p, box, PLAYER_RADIUS) for box in collision)
+
+    for obj in inspection_objects(reading, rdt):
+        lo, hi = obj["lo"], obj["hi"]
+        centre = (lo + hi) / 2
+        half = (hi - lo) / 2
+        candidates = []
+        for angle in np.arange(6) * np.pi / 3:
+            direction = np.array([np.cos(angle), np.sin(angle)])
+            # Intersection of the ray with the XZ bounding box, plus 1.5m.
+            extent = min((half[axis] / abs(direction[j]) for j, axis in enumerate((0, 2))
+                          if abs(direction[j]) > 1e-6), default=0)
+            p = centre[[0, 2]] + direction * (extent + 1500)
+            candidates.append((p, centre, "ring"))
+        raised = lo[1] < floor_y - 2000
+        if raised:
+            # Nearest free point under the raised footprint; never snap an
+            # outside-ring point through a wall to fabricate a behind view.
+            cells = np.argwhere(grid.walkable)
+            under = [grid.centre(c) for c in cells if
+                     lo[0] <= grid.centre(c)[0] <= hi[0] and lo[2] <= grid.centre(c)[1] <= hi[2]]
+            if under:
+                p = min(under, key=lambda p: np.linalg.norm(np.array(p)-centre[[0, 2]]))
+                aim = centre.copy(); aim[1] = lo[1]
+                candidates.append((np.array(p), aim, "below"))
+        if "face" in obj:
+            candidates.append(((obj["face"] + obj["normal"] * 700)[[0, 2]], obj["face"], "face"))
+        indices = []
+        for p, aim, kind in candidates:
+            p = np.round(p).astype(int)
+            if not walkable(p):
+                continue
+            horizontal = np.linalg.norm(aim[[0, 2]] - p)
+            pitch = float(np.clip(np.arctan2(aim[1] - (floor_y-2700), max(horizontal, 1)), -0.25, 0.4))
+            indices.append(len(looks))
+            looks.append({"player": p.tolist(), "target": np.round(aim).astype(int).tolist(),
+                          "distance": 1800 if kind == "face" else 2400, "pitch": pitch,
+                          "object": obj["name"], "view": kind})
+        objects.append({"name": obj["name"], "looks": indices,
+                        "unavailable": not indices})
+    positions = [q["player"] for q in looks]
+    route = grid.route(positions)
+    return looks, route, objects
+
+
+def look_lines(looks, route):
+    lines = []
+    for x, z, index in route:
+        if index < 0:
+            lines.append(f"via {round(x)} {round(z)}")
+        else:
+            q = looks[index]
+            lines.append("look " + " ".join(str(v) for v in [*q["player"], *q["target"],
+                          q["distance"], round(q["pitch"], 6)]))
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -381,15 +512,23 @@ def main():
     parser.add_argument("--spacing", type=float, default=1200.0)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--inspect", action="store_true", help="append close-up object inspection stops")
+    parser.add_argument("--reading", type=Path, help="room reading (default: mesh room name in room3d/readings)")
     parser.add_argument("--map", type=Path, help="top-down PNG of the walk and findings")
     args = parser.parse_args()
     order, findings, collision, route = plan(args.mesh, args.rdt, args.start, args.spacing)
     if args.map:
         draw_map(args.map, args.mesh, collision, order, findings, route=route)
     lines = [f"room {args.stage} {args.room:02X}"] + plan_lines(route)
+    inspection = {}
+    if args.inspect:
+        reading = args.reading or Path(__file__).resolve().parents[1] / "room3d/readings" / (args.mesh.stem.upper()+".toml")
+        looks, look_route, objects = inspection_plan(args.mesh, args.rdt, reading, order[-1] if order else args.start)
+        lines += look_lines(looks, look_route)
+        inspection = {"looks": looks, "objects": objects}
     args.plan.write_text("\n".join(lines) + "\n")
     args.report.write_text(json.dumps({"waypoints": [[round(x), round(z)] for x, z in order],
-                                       "findings": findings}, indent=1))
+                                       "findings": findings, **inspection}, indent=1))
     kinds = {}
     for f in findings:
         kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1

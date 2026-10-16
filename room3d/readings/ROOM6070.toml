@@ -127,28 +127,22 @@ camera = 4
 groups = ["curtain"]
 
 # the statue: dark-green marble pedestal (block 18), jade figure on top
-[[object]]
+[[object]]          # faces cast back from cam1 (west) and cam0 (east, top)
 kind = "box"
-box = [8350, 5950, 9850, 7280]
-top = -1950
-material = "marble.green"
-[[object]]
-kind = "box"
-box = [8270, 5870, 9930, 7360]
-top = -2100
-bottom = -1950
+box = [8450, 5850, 9560, 7200]
+top = -2060
 material = "marble.green"
 [[object]]          # base ring
 kind = "cylinder"
-at = [9094, 6613]
+at = [9005, 6525]
 radius = 430
 top = -2300
-bottom = -2100
+bottom = -2060
 material = "statue"
 segments = 16
 [[object]]          # legs / skirt
 kind = "cylinder"
-at = [9094, 6613]
+at = [9005, 6525]
 radius = 220
 top = -3000
 bottom = -2300
@@ -156,7 +150,7 @@ material = "statue"
 segments = 12
 [[object]]          # body and raised arms
 kind = "cylinder"
-at = [9094, 6613]
+at = [9005, 6525]
 radius = 420
 top = -3700
 bottom = -3000
@@ -164,7 +158,7 @@ material = "statue"
 segments = 14
 [[object]]          # the vase she carries
 kind = "cylinder"
-at = [9094, 6613]
+at = [9005, 6525]
 radius = 560
 top = -4350
 bottom = -3700
@@ -172,41 +166,42 @@ material = "statue"
 segments = 16
 [[object]]          # vase rim
 kind = "cylinder"
-at = [9094, 6613]
+at = [9005, 6525]
 radius = 450
 top = -4550
 bottom = -4350
 material = "statue"
 segments = 16
 
-[[painting]]
-wall = "west"
-span = [2200, 4300]
-y = [-4300, -2200]
-[[painting]]
-wall = "north"
-span = [3800, 6300]
-y = [-4300, -2000]
-[[painting]]
-wall = "north"
-span = [6900, 10000]
-y = [-4600, -2300]
-[[painting]]
+# Paintings fitted to their outer frames on the cameras that show them
+# (cam1: the three it faces hang flat; cam0: the two near the west end
+# hang forward on their cords, their tops `lean` out from the wall).
+[[painting]]        # the king (cam0)
 wall = "south"
-span = [4000, 6400]
-y = [-4600, -2200]
-[[painting]]
-wall = "south"
-span = [8900, 12500]
-y = [-4300, -1900]
-[[painting]]
+span = [4086, 6283]
+y = [-4607, -1479]
+lean = 275
+[[painting]]        # snow scene (cam0 shows its west end; length as the king's)
 wall = "north"
-span = [12000, 14400]
-y = [-3800, -2500]
-[[painting]]        # oval portrait between the door and the curtain
+span = [7132, 9330]
+y = [-4618, -1830]
+lean = 915
+[[painting]]        # landscape (cam1, cam2)
+wall = "north"
+span = [11164, 13961]
+y = [-3954, -2338]
+[[painting]]        # castle (cam1, cam2)
+wall = "south"
+span = [10985, 14587]
+y = [-4294, -1844]
+[[painting]]        # lady in white (cam1)
+wall = "south"
+span = [7854, 9701]
+y = [-3836, -2457]
+[[painting]]        # oval portrait between the door and the curtain (cam1, cam2)
 wall = "east"
-span = [6000, 7200]
-y = [-3500, -2300]
+span = [6090, 7050]
+y = [-3420, -1740]
 
 # slim column at the passage/storeroom link (circle 7)
 [[column]]

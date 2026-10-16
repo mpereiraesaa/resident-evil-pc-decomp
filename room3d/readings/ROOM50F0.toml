@@ -25,7 +25,7 @@ projection = { tile_fade=1500 }
 projection_cameras = { "plastic.console"=[2], "plastic.control"=[5], "iron.north"=[4], "door.south"=[7] }
 projection_sharpness = { "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
 projection_facing = { "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
-projection_fade = { "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=1500.0, "door.south"=0.0 }
+projection_fade = { "plastic.console"=0.0, "plastic.control"=250.0, "iron.north"=1500.0, "door.south"=0.0 }
 projection_edge_exempt = ["plastic.console", "plastic.control", "iron.north", "door.south"]
 unpainted = ["iron.door_brace"]
 untiled = ["brass","iron","tank.red","tank.yellow","steel.white","copper","iron.door_brace"]
@@ -60,7 +60,12 @@ like="concrete.machine"
 
 [[exemplar]]
 material="concrete.dark"
-like="concrete.machine"
+# Camera 1: dim lower-shell enamel, avoiding crushed black/compression noise.
+camera=1
+at=[7470, -2166, 19670]
+a=[7470, -2092, 19456]
+b=[7470, -2109, 19680]
+side=1400
 
 [[exemplar]]
 material="grating.roof"
@@ -73,6 +78,15 @@ at=[21957, -3811, 6946]
 a=[21808, -3782, 6946]
 b=[21980, -3727, 6946]
 side=1000
+
+[[exemplar]]
+material="plastic.control"
+# Clean yellow enamel above the camera-5 wiring diagram.
+camera=5
+at=[14740, -2614, 11572]
+a=[14740, -2612, 11675]
+b=[14740, -2562, 11585]
+side=500
 
 [shell]
 floor = 0

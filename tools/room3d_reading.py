@@ -1312,12 +1312,20 @@ class Builder:
                         mesh.poly(list(reversed(pts)) if flip else pts, panel)
                     back = z1 if direction == "north" else z0
                     wall_rect(mesh, "south" if direction == "north" else "north", back, x0 - parapet, x1 + parapet, floor, top + 400, panel, flip=True)
-            # Open-string rail along one side of an east/west flight.
+            # Open-string rail along one side of a flight (south/north side of
+            # an east/west flight, west/east side of a north/south one).
             for rail in st.get("rails", []):
                 side = rail["side"]
-                zr = z0 + rail.get("inset", 60) if side == "south" else z1 - rail.get("inset", 60)
-                foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
-                balustrade(mesh, (foot_x, base, zr), (head_x, top, zr), height=rail.get("height", 950),
+                inset = rail.get("inset", 60)
+                if direction in ("east", "west"):
+                    zr = z0 + inset if side == "south" else z1 - inset
+                    foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
+                    start, end = (foot_x, base, zr), (head_x, top, zr)
+                else:
+                    xr = x0 + inset if side == "west" else x1 - inset
+                    foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
+                    start, end = (xr, base, foot_z), (xr, top, head_z)
+                balustrade(mesh, start, end, height=rail.get("height", 950),
                            newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"))
             # Sloped string boards and soffit for open east/west flights.
             if st.get("string") and direction in ("east", "west"):
@@ -1336,6 +1344,21 @@ class Builder:
                         pts = [(xa, soffit(xa), zs), (xa, nose(xa), zs), (xb, nose(xb), zs), (xb, soffit(xb), zs)]
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
+            elif st.get("string"):  # the same for open north/south flights
+                wood = self.use("wood")
+                plaster = self.use(st.get("soffit_material", "plaster"))
+
+                def climbed(z):
+                    return (z - z0) / (z1 - z0) if direction == "north" else (z1 - z) / (z1 - z0)
+                for i in range(steps):
+                    za = z0 + i * run if direction == "north" else z1 - (i + 1) * run
+                    zb = za + run
+                    nose = [base - climbed(z) * (base - top) - 250 for z in (za, zb)]
+                    soffit = [min(floor, base - climbed(z) * (base - top) + rise + 20) for z in (za, zb)]
+                    for xs, flip in ((x0, False), (x1, True)):  # outward: -x at x0, +x at x1
+                        pts = [(xs, soffit[0], za), (xs, nose[0], za), (xs, nose[1], zb), (xs, soffit[1], zb)]
+                        mesh.poly(list(reversed(pts)) if flip else pts, wood)
+                    mesh.poly([(x0, soffit[0], za), (x0, soffit[1], zb), (x1, soffit[1], zb), (x1, soffit[0], za)], plaster)
             mesh.set_group(None)
 
     def objects(self):

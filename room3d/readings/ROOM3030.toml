@@ -8,6 +8,18 @@ room = "ROOM3030"
 title = "Heliport"
 seed = 3030
 
+# Keep the landing mark continuous across its tessellated floor faces.
+# Camera 5 is the unobstructed close view of the complete marking.
+[projection_cameras]
+helipad = [5]
+"grating.lift" = [0]
+plastic = [1]
+"concrete.asphalt" = [0, 1, 2, 3, 4, 5, 7]
+
+[projection_sharpness]
+helipad = 0.0
+"concrete.asphalt" = 0.008
+
 [shell]
 floor = 0
 ceiling = -14000
@@ -53,26 +65,26 @@ omit = ["bottom", "south", "west"]
 [[door]]            # lift gate with the WARNING plate on the block's east face (the pad's west side)
 wall = "west"
 line = 7974
-span = [3900, 6600]
+span = [3600, 7350]
 top = -3800
 material = "grating.lift"
 frame = "steel"
 [[object]]          # red call button panel beside the gate
 kind = "box"
-box = [7974, 6800, 8080, 7300]
-top = -2000
-bottom = -1300
+box = [7974, 7450, 8080, 7850]
+top = -3250
+bottom = -2700
 material = "velvet"
 [[object]]          # two grey bins against the south wall (block 7)
 kind = "box"
 box = [16400, 2826, 19900, 4300]
-top = -1700
+top = -2800
 material = "plastic"
 omit = ["bottom", "south"]
 [[object]]
 kind = "box"
 box = [21600, 2826, 25200, 4300]
-top = -1700
+top = -2800
 material = "plastic"
 omit = ["bottom", "south"]
 [[object]]          # ivy-covered building in the north-west with floodlights (blocks 4, 5)

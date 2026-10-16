@@ -4,6 +4,14 @@
 room = "ROOM7040"
 title = "C passage (return)"
 seed = 2040
+# The south and east corridors' plaster is seen by the cameras edge-on or in
+# deep shadow (cameras 0 and 1 stand 126 from the block's south face, which
+# their art draws as a black wedge): projected or lit from that art, those
+# corridors came out near black in the modern views. Their walls tile from
+# one lamp-lit square of the art instead; the north corridor, which
+# cameras 3 and 4 see well lit, keeps its projected art on its north wall
+# (the block's face opposite is in the art's shadow and tiles too).
+unpainted = ["plaster.shade"]
 
 [shell]
 floor = 0
@@ -20,6 +28,7 @@ cell = 800
 [materials]
 plaster = { color = [0.40, 0.24, 0.14], stains = 0.3 }
 "plaster.dark" = [0.18, 0.14, 0.10]
+"plaster.shade" = { color = [0.40, 0.24, 0.14], stains = 0.3 }
 panel = [0.20, 0.10, 0.06]
 planks = [0.22, 0.12, 0.08]
 runner = { color = [0.44, 0.08, 0.08], motif = [0.26, 0.05, 0.04] }
@@ -32,11 +41,14 @@ ambient = [0.126, 0.108, 0.09]
 [[zone]]            # south corridor
 box = [2560, 1998, 18126, 4770]
 floor_along = "x"
+wall_material = "plaster.shade"
 [[zone]]            # east corridor
 box = [18126, 1998, 20538, 19962]
+wall_material = "plaster.shade"
 [[zone]]            # north corridor
 box = [2142, 17118, 18126, 19962]
 floor_along = "x"
+wall_materials = { south = "plaster.shade" }
 
 [[object]]
 kind = "rug"
@@ -77,57 +89,125 @@ span = [11400, 13500]
 top = -3300
 material = "door"
 
+# Sconces where the art draws them (each in an ogee-arched niche): ray hits
+# at the art's lamp height, y -3900, across cameras 0-4.
 [[sconce]]
 wall = "south"
-at = [-3300, 5500]
+at = [-3900, 5191]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "south"
+at = [-3900, 9098]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "south"
+at = [-3900, 16742]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
 wall = "north"
-at = [-3300, 8500]
+line = 4770
+at = [-3900, 3220]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
-wall = "south"
-at = [-3300, 15500]
+wall = "north"
+line = 4770
+at = [-3900, 7273]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "north"
+line = 4770
+at = [-3900, 10732]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "north"
+line = 4770
+at = [-3900, 14957]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
 wall = "east"
-at = [-3300, 7000]
+at = [-3900, 11024]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "east"
+at = [-3900, 16415]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
 wall = "west"
-at = [-3300, 9000]
-candles = 1
-strength = 0.42
-reach = 3200
-[[sconce]]
-wall = "east"
-at = [-3300, 15000]
+line = 18126
+at = [-3900, 14664]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
 wall = "north"
-at = [-3300, 7500]
+at = [-3900, 7339]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "north"
+at = [-3900, 10718]
+candles = 1
+strength = 0.42
+reach = 3200
+[[sconce]]
+wall = "north"
+at = [-3900, 14927]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
 wall = "south"
-at = [-3300, 9000]
+line = 17118
+at = [-3900, 2796]
 candles = 1
 strength = 0.42
 reach = 3200
 [[sconce]]
-wall = "north"
-at = [-3300, 16000]
+wall = "south"
+line = 17118
+at = [-3900, 10108]
 candles = 1
 strength = 0.42
 reach = 3200
+[[sconce]]
+wall = "south"
+line = 17118
+at = [-3900, 13327]
+candles = 1
+strength = 0.42
+reach = 3200
+
+# The corridor walls run away from every camera (cameras 0 and 1 stand
+# 126 from the block's south face): most of them are unseen, and the
+# automatic square cut the niches' arch lines into a repeating oval
+# pattern, dark. Unseen plaster tiles from a clean, lamp-lit square of the
+# north wall in camera 4.
+[[exemplar]]
+material = "plaster"
+camera = 4
+at = [6700, -2000, 19962]
+a = [7300, -2000, 19962]
+b = [6700, -2600, 19962]
+side = 600
+[[exemplar]]
+material = "plaster.shade"
+like = "plaster"

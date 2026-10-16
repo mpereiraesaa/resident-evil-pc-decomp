@@ -189,7 +189,14 @@ spring = -3100
 top = -5200
 frieze = -6400
 bays = [[4014, 8777], [9817, 14166], [19924, 24380], [25420, 30183]]   # the stair well breaks the middle bay
-pilasters = [4014, 30183]
+# The arches beside the stair well land on piers standing in the stair's side
+# blocks (collision 18 and 9), which the art shows as the stair's panelled
+# sides: without them those arches ended in the air.
+pilasters = [4014, 14466, 19624, 30183]
+# The two great columns (collision circles 16 and 2, r ~1000: their square
+# pedestals) rise on dado-high pedestals to the gallery's underside, with the
+# leaf capitals the art paints (cameras 2, 5, 6).
+pedestals = { "9297" = { height = 1500, size = 1900, top = -6400, radius = 520 }, "24900" = { height = 1500, size = 1900, top = -6400, radius = 520 } }
 # Rear aisle behind the stair: a low flat ceiling on square piers
 # (cameras 3 and 4 look along it); the piers are at the end of the file.
 # Its middle is the stair's landing, carpeted, in front of the window.
@@ -525,8 +532,8 @@ top = -4300
 radius = 600
 square = "pier"
 
-[[column]]
-at = [31842, 23850]
+[[column]]   # its plinth stops at the east wall (x 32105): the art's pier stands against it
+at = [31325, 23850]
 top = -4300
 radius = 600
 square = "pier"

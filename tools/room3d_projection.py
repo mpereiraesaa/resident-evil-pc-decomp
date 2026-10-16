@@ -549,7 +549,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             texcoords.append([float(x) for x in line.split()[1:3]])
     records, assignment, areas, groups = [], [], [], frozenset()
     material, piece_materials, pieces, vertex_records = None, [], [], []
-    piece_groups = []
+    piece_groups, piece_labels, label = [], [], None
     vertex_count = texcoord_count = 0
     for line in lines:
         if line.startswith(("v ", "vt ")):
@@ -558,6 +558,9 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             groups = obj_groups(line)
         elif line.startswith("usemtl "):
             material = line.split(None, 1)[1].strip()
+        elif line.startswith("# obj "):
+            words = line.split()
+            label = None if words[2] == "-" else (words[2], words[3] if len(words) > 3 else "")
         if not line.startswith("f "):
             records.append(line)
             continue
@@ -590,11 +593,12 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
             areas.append(polygon_area(piece[:, :3]))
             piece_materials.append(material)
             piece_groups.append(groups)
+            piece_labels.append(label)
             pieces.append(piece)
     assignment = np.array(assignment, dtype=int)
     areas = np.array(areas)
     coverage = areas[assignment >= 0].sum() / max(areas.sum(), 1.0)
-    split = dict(pieces=pieces, materials=piece_materials, areas=areas, groups=piece_groups,
+    split = dict(pieces=pieces, materials=piece_materials, areas=areas, groups=piece_groups, labels=piece_labels,
                  settings=settings,
                  cameras={camera["index"]: camera for camera in cameras},
                  views={view.index: view for view in views}, vertex_records=vertex_records,
@@ -1337,6 +1341,90 @@ def drop_foreign_art(split, assignment, floor=1.2, spread=3.0):
     return dropped
 
 
+# Objects that read as one thing take their art from one camera
+# (docs/ROOM3D_QUALITY_PLAN.md 4.1): every original was lit and drawn for its
+# own shot, so a door or a column painted half from one camera and half from
+# another is torn along the seam. Surfaces that no single camera covers (the
+# shell, galleries, rugs, wainscot bands) keep per-piece cameras.
+ONE_CAMERA_EXEMPT_PREFIXES = ("wall.", "zone.", "slab.", "enclosure")
+ONE_CAMERA_EXEMPT_KINDS = {"rug", "wall_band", "floor", "void"}
+
+
+def object_cameras(split, assignment):
+    """Repaint each object from the one camera that can paint most of it;
+    its pieces that camera cannot paint are left to the tiles. Returns how
+    many pieces changed."""
+    settings = split["settings"]
+    views = split["views"]
+    material_sharpness = read_material_sharpness(split["obj"])
+    material_facing = read_material_facing(split["obj"])
+    material_cameras = read_material_cameras(split["obj"])
+    edge_exemptions = read_material_edge_exemptions(split["obj"])
+    pieces, areas, labels = split["pieces"], split["areas"], split.get("labels") or []
+    members = {}
+    for i, label in enumerate(labels):
+        if not label or label[0].startswith(ONE_CAMERA_EXEMPT_PREFIXES) or label[1] in ONE_CAMERA_EXEMPT_KINDS \
+                or label[1].startswith("wall-"):
+            continue
+        members.setdefault(label[0], []).append(i)
+
+    def able(i):
+        xyz = pieces[i][:, :3]
+        material = split["materials"][i]
+        sharp = material_sharpness.get(material, settings["min_sharpness"])
+        facing = material_facing.get(material, settings["min_facing"])
+        normal, centre = face_normal(xyz), xyz.mean(axis=0)
+        allowed = material_cameras.get(material)
+        out = []
+        for view in views.values():
+            if allowed is not None and view.index not in allowed:
+                continue
+            if split["groups"][i] & view.hides:
+                continue
+            ray = centre - view.origin
+            ray /= max(np.linalg.norm(ray), 1e-9)
+            if abs(ray @ normal) < facing or not view.inside(xyz):
+                continue
+            if view.density(xyz, areas[i]) < settings["min_density"] or view.sharpness(xyz) < sharp:
+                continue
+            if view.index == assignment[i] or view.visible(xyz, settings["depth_slack"], material not in edge_exemptions):
+                out.append(view.index)
+        return out
+
+    changed = 0
+    for label, idx in members.items():
+        painted = [i for i in idx if assignment[i] >= 0]
+        if not painted:
+            continue
+        options = {i: able(i) for i in painted}
+        cover = {}
+        for i in painted:
+            for camera in options[i]:
+                cover[camera] = cover.get(camera, 0.0) + areas[i]
+        if not cover:
+            continue
+        best = max(cover, key=lambda c: (cover[c], -c))
+        # A flat thing (door, painting, window) half art and half tile reads
+        # as torn too: unless its camera covers most of it, it is all tile.
+        if label.startswith(("door.", "painting.", "window.")):
+            view = views[best]
+            facing = 0.0
+            for i in idx:
+                xyz = pieces[i][:, :3]
+                ray = view.origin - xyz.mean(axis=0)
+                ray /= max(np.linalg.norm(ray), 1e-9)
+                if face_normal(xyz) @ ray > 0.3:      # the faces turned towards that camera
+                    facing += areas[i]
+            if cover[best] < 0.75 * facing:
+                best = None
+        for i in painted:
+            target = best if best is not None and best in options[i] else -1
+            if assignment[i] != target:
+                assignment[i] = target
+                changed += 1
+    return changed
+
+
 def coherent_cameras(split, assignment, agree=0.45):
     """Paint each wall, floor or ceiling plane from as few cameras as
     possible: every original was lit for its own shot, so where a plane
@@ -1483,12 +1571,16 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
         changed = coherent_cameras(split, assignment)
         if changed:
             print(f"{obj.name}: {changed} pieces moved to their plane's main camera", flush=True)
+        before_objects = assignment.copy()   # the art each material showed, for its tint
+        moved = object_cameras(split, assignment)
+        if moved:
+            print(f"{obj.name}: {moved} pieces moved to their object's one camera", flush=True)
         if originals:
             dropped = drop_foreign_art(split, assignment)
             if dropped:
                 print(f"{obj.name}: {dropped} pieces kept off foreign art", flush=True)
         gains = camera_gains(split, assignment) if originals else {}
-        tints = material_tints(work, split, assignment, originals) if originals else {}
+        tints = material_tints(work, split, before_objects, originals) if originals else {}
         tile_settings = {k[5:]: v for k, v in read_projection_settings(work).items()
                          if k in ("tile_max_variation", "tile_shape_variation", "tile_max_slope",
                                   "tile_max_edges", "tile_fade")}

@@ -546,7 +546,7 @@ FRAGMENT_SHADER = """
 #version 330
 uniform sampler2D tex;
 uniform vec3 eye;
-uniform int mode;          // 0 colour, 1 ids
+uniform int mode;          // 0 colour, 1 ids, 2 normals
 uniform float source;
 uniform float paint;
 uniform int alpha_blend;
@@ -559,6 +559,11 @@ flat in float label;
 out vec4 fragment;
 void main() {
     if (shell > 0.5 && dot(normal, eye - world) < 0.0) discard;
+    if (mode == 2) {
+        if (alpha_blend == 1) discard;
+        fragment = vec4(normalize(normal) * 0.5 + 0.5, 1.0);
+        return;
+    }
     if (mode == 1) {
         if (alpha_blend == 1 && color.a < 0.5) discard;
         float id = label + 1.0;
@@ -573,7 +578,10 @@ void main() {
 
 def look_at(eye, target, focal, width, height, near=20.0, far=200000.0):
     """View-projection matrix of the game's convention: room y points down,
-    `focal` in 320x240 units (vertical extent 240), the 16:9 frame wider."""
+    `focal` in 320x240 units. Like the runtime's presentation
+    (MarniDX BuildPresentationMatrix, MARNI_PRESENT_CROP_16_9), the frame's
+    320 units span the full width and the height is cropped: a 16:9 view
+    shows 320 x 180 units, a 4:3 view 320 x 240."""
     eye, target = np.asarray(eye, float), np.asarray(target, float)
     forward = target - eye
     forward /= np.linalg.norm(forward)
@@ -586,8 +594,8 @@ def look_at(eye, target, focal, width, height, near=20.0, far=200000.0):
     view = np.eye(4)
     view[0, :3], view[1, :3], view[2, :3] = right, -down, -forward
     view[:3, 3] = -view[:3, :3] @ eye
-    fy = focal / 120.0
-    fx = fy * height / width
+    fx = focal / 160.0
+    fy = fx * width / height
     proj = np.zeros((4, 4))
     proj[0, 0], proj[1, 1] = fx, fy
     proj[2, 2] = -(far + near) / (far - near)
@@ -627,7 +635,9 @@ class Renderer:
                                                         "in_pos", "in_uv", "in_color", "in_normal",
                                                         "in_shell", "in_label")])
             self.vaos.append((draw, vao, count))
-        self.fbo = self.ctx.simple_framebuffer((width, height), components=4)
+        self.depth = self.ctx.depth_texture((width, height))
+        self.fbo = self.ctx.framebuffer(color_attachments=[self.ctx.texture((width, height), 4)],
+                                        depth_attachment=self.depth)
         self.fbo.use()
 
     def _pass(self, mvp, eye, mode):
@@ -674,6 +684,11 @@ class Renderer:
         labels = raw[..., 0] + raw[..., 1] * 256 - 1
         sources = raw[..., 2]
         self.last_paint = raw[..., 3]
+        normal = self._pass(mvp, eye, 2)[..., :3].astype(np.float32) / 127.5 - 1.0
+        self.last_normal = normal
+        d = np.frombuffer(self.depth.read(), dtype='f4').reshape(self.height, self.width)[::-1]
+        near, far = 20.0, 200000.0
+        self.last_depth = 2 * far * near / (far + near - (d * 2 - 1) * (far - near))
         return color, labels, sources
 
     def release(self):

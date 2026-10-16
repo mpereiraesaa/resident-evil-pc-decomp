@@ -89,11 +89,13 @@ class RenderMathTests(unittest.TestCase):
         np.testing.assert_allclose((ndc[:, 0] + 1) * 160, sx, atol=1e-3)
         np.testing.assert_allclose((1 - ndc[:, 1]) * 120, sy, atol=1e-3)
 
-    def test_wide_frame_keeps_the_vertical_focal(self):
+    def test_wide_frame_crops_like_the_runtime_presentation(self):
+        # MARNI_PRESENT_CROP_16_9: the 320 units span the width, the height is
+        # cropped, so a 16:9 view is the 4:3 one zoomed 4/3 vertically.
         m4 = room3d_render.look_at([0, 0, 0], [0, 0, 1000], 220, 320, 240)
         m16 = room3d_render.look_at([0, 0, 0], [0, 0, 1000], 220, 854, 480)
-        self.assertAlmostEqual(m4[1, 1], m16[1, 1], places=6)
-        self.assertAlmostEqual(abs(m16[0, 0]), abs(m16[1, 1]) * 480 / 854, places=6)
+        self.assertAlmostEqual(abs(m4[0, 0]), abs(m16[0, 0]), places=6)
+        self.assertAlmostEqual(abs(m16[1, 1]) / abs(m4[1, 1]), (854 / 480) / (320 / 240), places=5)
 
     def test_box_axes_follow_the_runtime(self):
         a, b = room3d_render.box_axes(np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], np.float32))

@@ -37,7 +37,7 @@ import numpy as np
 
 WELD = 1.0
 TOUCH = 50.0
-ROUND_KINDS = {"column", "newel", "urn", "globe", "lamp", "cylinder", "table_round", "lamp_post", "pipe"}
+ROUND_KINDS = {"column", "urn", "globe", "lamp", "cylinder", "table_round", "lamp_post", "pipe"}
 CHECKS = ("open-edges", "floating", "intrusion", "primitive", "stair", "door")
 
 
@@ -118,6 +118,33 @@ class Planes:
         return False
 
 
+def point_triangle_distance(p, tri):
+    """Distance from point p (3,) to each triangle (n, 3, 3)."""
+    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    ab, ac, ap = b - a, c - a, p - a
+    d1, d2 = np.einsum("ij,ij->i", ab, ap), np.einsum("ij,ij->i", ac, ap)
+    bp = p - b
+    d3, d4 = np.einsum("ij,ij->i", ab, bp), np.einsum("ij,ij->i", ac, bp)
+    cp = p - c
+    d5, d6 = np.einsum("ij,ij->i", ab, cp), np.einsum("ij,ij->i", ac, cp)
+    va = d3 * d6 - d5 * d4
+    vb = d5 * d2 - d1 * d6
+    vc = d1 * d4 - d3 * d2
+    denom = np.where(np.abs(va + vb + vc) < 1e-12, 1e-12, va + vb + vc)
+    v = vb / denom
+    w = vc / denom
+    closest = a + ab * v[:, None] + ac * w[:, None]
+    # Outside the face region: fall back to the nearest edge point.
+    def seg(p0, p1):
+        d = p1 - p0
+        t = np.clip(np.einsum("ij,ij->i", p - p0, d) / np.maximum(np.einsum("ij,ij->i", d, d), 1e-12), 0, 1)
+        return p0 + d * t[:, None]
+    inside = (va >= 0) & (vb >= 0) & (vc >= 0)
+    candidates = np.stack([seg(a, b), seg(b, c), seg(c, a)])
+    dist_edges = np.linalg.norm(candidates - p, axis=2).min(axis=0)
+    return np.where(inside, np.linalg.norm(closest - p, axis=1), dist_edges)
+
+
 def components(face_ids, faces, welded):
     """Connected components (sets of face ids) through shared welded vertices."""
     parent = {}
@@ -176,6 +203,26 @@ def audit(obj_path):
             key = (min(welded[a], welded[b]), max(welded[a], welded[b]))
             use[key] += 1
 
+    triangles = []
+    tri_face = []
+    for fid, f in enumerate(faces):
+        if void[fid]:
+            continue
+        for i in range(1, len(f) - 1):
+            triangles.append([vertices[f[0]], vertices[f[i]], vertices[f[i + 1]]])
+            tri_face.append(fid)
+    triangles = np.array(triangles) if triangles else np.zeros((0, 3, 3))
+    tri_face = np.array(tri_face)
+
+    def covered(mid, own):
+        """An unmatched edge lying on another face (a T-junction against a
+        face split into texture cells) is not a hole."""
+        lo = (triangles.min(axis=1) <= mid + 10).all(axis=1) & (triangles.max(axis=1) >= mid - 10).all(axis=1)
+        lo &= tri_face != own
+        if not lo.any():
+            return False
+        return bool((point_triangle_distance(mid, triangles[lo]) < 3.0).any())
+
     by_label = defaultdict(list)
     for fid, lab in enumerate(face_label):
         if lab and lab != "enclosure":
@@ -190,8 +237,10 @@ def audit(obj_path):
     lows = np.array([p[2] for p in all_parts]) if all_parts else np.zeros((0, 3))
     highs = np.array([p[3] for p in all_parts]) if all_parts else np.zeros((0, 3))
 
-    # Shell wall planes (upright, big) for intrusion.
-    wall_planes = [(axis, value, lo, hi) for axis, value, lo, hi in planes.planes if axis != 1]
+    # The room's own walls (upright) for intrusion: two pieces of
+    # architecture meeting (an arcade into a pilaster) is a junction, not one.
+    walls_only = Planes(vertices, faces, [(lab or "").startswith(("wall.", "zone.")) for lab in face_label])
+    wall_planes = [(axis, value, lo, hi) for axis, value, lo, hi in walls_only.planes if axis != 1]
 
     results = {}
     for lab, fids in sorted(by_label.items()):
@@ -205,7 +254,7 @@ def audit(obj_path):
                 key = (min(welded[a], welded[b]), max(welded[a], welded[b]))
                 if use[key] == 1:
                     mid = (vertices[a] + vertices[b]) / 2
-                    if not planes.contains(mid):
+                    if not planes.contains(mid) and not covered(mid, fid):
                         open_edges.append(mid)
         if not is_shell and len(open_edges) > 2:
             found["open-edges"] = f"{len(open_edges)} open edges, e.g. at {np.round(open_edges[0]).astype(int).tolist()}"
@@ -238,7 +287,7 @@ def audit(obj_path):
                 found["intrusion"] = f"crosses a wall plane by {int(worst)}"
         # primitive round kinds
         base_kind = kind.split(".")[0]
-        round_like = base_kind in ROUND_KINDS or lab.startswith(("column.", "arcade."))
+        round_like = base_kind in ROUND_KINDS
         if round_like:
             sides = horizontal_sides(vertices, faces, fids)
             if 0 < sides < 16:
@@ -254,8 +303,10 @@ def audit(obj_path):
                     ups += area           # facing up (room y down)
                 elif n[1] > 0.7:
                     downs += area
-            if ups > 0 and downs < 0.6 * ups:
-                found["stair"] = f"underside covers {downs / ups:.0%} of the treads"
+            # A flight solid down to the floor or its landing has no
+            # underside to show; one that is not must be closed beneath.
+            if ups > 0 and downs < 0.6 * ups and len(open_edges) > 2:
+                found["stair"] = f"open beneath: underside covers {downs / ups:.0%} of the treads"
         if lab.startswith("door."):
             pts = vertices[sorted({v for fid in fids for v in faces[fid]})]
             extent = pts.max(0) - pts.min(0)

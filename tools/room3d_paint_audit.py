@@ -45,6 +45,19 @@ SECOND_CAMERA = 0.05
 CHECKS = ("cameras", "seam", "stretched", "repeat", "fallback")
 
 
+SMALL_AREA = 1.5e6          # 1.5 m2: sconces, handles, small fittings may stay procedural
+
+
+def exempt_from_one_camera(label, kind):
+    from room3d_projection import ONE_CAMERA_EXEMPT_KINDS, ONE_CAMERA_EXEMPT_PREFIXES
+    return label.startswith(ONE_CAMERA_EXEMPT_PREFIXES) or kind in ONE_CAMERA_EXEMPT_KINDS or kind.startswith("wall-")
+
+
+def object_area(scene, mask):
+    tri = scene.mesh.positions[mask].astype(float)
+    return float(triangle_areas(tri).sum())
+
+
 def triangle_areas(tri):
     return 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
 
@@ -59,10 +72,10 @@ def camera_shares(scene, mask):
         if not hit.any():
             continue
         area = float(triangle_areas(draw.positions[hit]).sum())
+        # Projected art only: a face the object's camera cannot see takes a
+        # tile, and a tile that does not match shows up as a seam instead.
         if draw.texture.startswith("art"):
             cam = int(draw.texture[3:])
-        elif draw.texture.startswith("patch"):
-            cam = scene.patch_camera.get(int(draw.texture[5:]), -1)
         else:
             continue
         areas[cam] = areas.get(cam, 0.0) + area
@@ -70,8 +83,9 @@ def camera_shares(scene, mask):
     return {k: v / total for k, v in areas.items()} if total > 0 else shares
 
 
-def seam_score(color, labels, paints, label):
-    """Mean colour jump across paint-source boundaries on one object."""
+def seam_score(color, labels, paints, label, normals=None, depth=None):
+    """Mean colour jump across paint-source boundaries on one object, within
+    one plane (across a corner a change of colour is just its lighting)."""
     img = color.astype(np.float32)
     jumps = []
     for axis in (0, 1):
@@ -81,6 +95,11 @@ def seam_score(color, labels, paints, label):
         b[axis] = slice(1, None)
         same = (labels[tuple(a)] == label) & (labels[tuple(b)] == label)
         differ = (paints[tuple(a)] != paints[tuple(b)]) & (paints[tuple(a)] > 0) & (paints[tuple(b)] > 0)
+        if normals is not None:
+            differ &= (normals[tuple(a)] * normals[tuple(b)]).sum(axis=-1) > 0.95
+        if depth is not None:
+            za, zb = depth[tuple(a)], depth[tuple(b)]
+            differ &= np.abs(za - zb) < 0.01 * np.minimum(za, zb) + 15.0
         ys, xs = np.nonzero(same & differ)
         if len(ys) == 0:
             continue
@@ -117,7 +136,7 @@ def stretched_share(scene, label_index, eye):
         _, _, z = screen_of(centre, cam, image.shape[1], image.shape[0])
         texels = cam["fov"] / np.maximum(z, 1.0) * image.shape[1] / 320.0
         dist = np.linalg.norm(centre - np.asarray(eye, float), axis=1)
-        screen = 220.0 * 2.0 / np.maximum(dist, 1.0)       # px per unit in 854x480
+        screen = 220.0 * (854 / 320.0) / np.maximum(dist, 1.0)   # px per unit in 854x480 (16:9 crop)
         area = triangle_areas(tri)
         total += area.sum()
         stretched += area[screen / np.maximum(texels, 1e-6) > STRETCH].sum()
@@ -160,7 +179,7 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
             ordered = sorted(shares.items(), key=lambda kv: -kv[1])
             notes["cameras"] = {str(k): round(v, 3) for k, v in ordered}
             if len(ordered) > 1 and ordered[1][1] > SECOND_CAMERA and label not in split_allowed \
-                    and not label.startswith(("wall.", "zone.")):
+                    and not exempt_from_one_camera(label, kind):
                 failures["cameras"] = "painted by cameras " + ", ".join(f"{k} ({v:.0%})" for k, v in ordered[:4])
         poses = object_poses(room, mask)
         worst_seam, worst_view, fallback_px, object_px = 0.0, None, 0, 0
@@ -171,7 +190,7 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
             mine = lab == index
             if mine.sum() < 200:
                 continue
-            seam, pairs = seam_score(color, lab, paints, index)
+            seam, pairs = seam_score(color, lab, paints, index, renderer.last_normal, renderer.last_depth)
             if pairs >= 30 and seam > worst_seam:
                 worst_seam, worst_view = seam, name
             if name.startswith("close"):
@@ -190,7 +209,7 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
             notes["repeat_detail"] = f"{rep} tiled face(s) wider than three tile periods"
         share = fallback_px / object_px if object_px else 0.0
         notes["fallback"] = round(share, 3)
-        if share > FALLBACK_LIMIT:
+        if share > FALLBACK_LIMIT and object_area(scene, mask) > SMALL_AREA:
             failures["fallback"] = f"{share:.0%} of its close-up pixels are procedural"
         results[label] = dict(kind=kind, failures=failures, notes=notes)
     return results

@@ -134,8 +134,9 @@ def object_poses(room, mask):
     top = lo[1]
     radius = float(np.linalg.norm((hi - lo)[[0, 2]]) / 2)
     half_height = (base - top) / 2
-    # The modern lens: focal 220 over a half-height of 120 (about 57 degrees).
-    fit = 1.15 * max(half_height, radius * 480 / 854) * 220.0 / 120.0
+    # The modern lens as presented in 16:9: focal 220 over 160 units across
+    # half the width and 90 down half the height.
+    fit = 1.15 * max(half_height * 220.0 / 90.0, radius * 220.0 / 160.0)
     ring = max(radius + RING, fit)
     poses = []
     for k in range(8):

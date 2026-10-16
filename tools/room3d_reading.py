@@ -696,6 +696,28 @@ def _subtract(intervals, cut):
     return result
 
 
+def arch_ring(mesh, along, centre_y, r_in, r_out, z_wall, z_front, material, segments=16):
+    """A semicircular frame in a wall running along x (a fanlight's or an
+    arched window's head): the ring between radii `r_in` and `r_out` about
+    (along, centre_y), standing out of the wall plane z_wall to z_front, with
+    its face, its inner and outer edges (the back lies on the wall)."""
+    for t in range(segments):
+        a0, a1 = t * math.pi / segments, (t + 1) * math.pi / segments
+        pts = {}
+        for name, r in (("i", r_in), ("o", r_out)):
+            pts[name] = [(along + r * math.cos(a), centre_y - r * math.sin(a)) for a in (a0, a1)]
+        mid_a = (a0 + a1) / 2
+        rm = (r_in + r_out) / 2
+        inside = (along + rm * math.cos(mid_a), centre_y - rm * math.sin(mid_a), (z_wall + z_front) / 2)
+        (i0, i1), (o0, o1) = pts["i"], pts["o"]
+        mesh.poly_away([(i0[0], i0[1], z_front), (o0[0], o0[1], z_front), (o1[0], o1[1], z_front), (i1[0], i1[1], z_front)],
+                       material, inside)
+        mesh.poly_away([(i0[0], i0[1], z_wall), (i0[0], i0[1], z_front), (i1[0], i1[1], z_front), (i1[0], i1[1], z_wall)],
+                       material, inside)
+        mesh.poly_away([(o0[0], o0[1], z_wall), (o0[0], o0[1], z_front), (o1[0], o1[1], z_front), (o1[0], o1[1], z_wall)],
+                       material, inside)
+
+
 def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
     """A band on a zone edge (facing into the zone, like wall_rect) whose
     bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
@@ -735,15 +757,21 @@ def wall_rect(mesh, side, fixed, a, b, bottom, top, material, flip=False):
         mesh.rect((a, bottom, fixed), (1, 0, 0), (0, -1, 0), b - a, height, material, flip)
 
 
-def skirting_box(mesh, side, fixed, a, b, height, depth, material, floor=0):
+def skirting_box(mesh, side, fixed, a, b, height, depth, material, floor=0, raised=False):
+    """A moulding along a wall: on the floor (`raised` False) its underside
+    is left out; a chair rail, cornice or wainscot rail higher up is closed
+    underneath, where the eye sees it from below."""
+    omit = ("west",) if side == "west" else ("east",) if side == "east" else ("south",) if side == "south" else ("north",)
+    if not raised:
+        omit += ("bottom",)
     if side == "west":
-        mesh.box((fixed, floor - height, a), (fixed + depth, floor, b), material, omit=("bottom", "west"))
+        mesh.box((fixed, floor - height, a), (fixed + depth, floor, b), material, omit=omit)
     elif side == "east":
-        mesh.box((fixed - depth, floor - height, a), (fixed, floor, b), material, omit=("bottom", "east"))
+        mesh.box((fixed - depth, floor - height, a), (fixed, floor, b), material, omit=omit)
     elif side == "south":
-        mesh.box((a, floor - height, fixed), (b, floor, fixed + depth), material, omit=("bottom", "south"))
+        mesh.box((a, floor - height, fixed), (b, floor, fixed + depth), material, omit=omit)
     else:
-        mesh.box((a, floor - height, fixed - depth), (b, floor, fixed), material, omit=("bottom", "north"))
+        mesh.box((a, floor - height, fixed - depth), (b, floor, fixed), material, omit=omit)
 
 
 # ------------------------------------------------------------------- kinds --
@@ -944,14 +972,14 @@ class Builder:
                 wall_rect(mesh, side, fixed, a, b, floor, floor - zdado, zdado_mat)
                 base = floor - zdado
                 if zone.get("chair_rail", rail):
-                    skirting_box(mesh, side, fixed, a, b, 80, 40, trim, floor=floor - zdado + 80)
+                    skirting_box(mesh, side, fixed, a, b, 80, 40, trim, floor=floor - zdado + 80, raised=True)
             wall_rect(mesh, side, fixed, a, b, base, ceiling, wm)
             if skirt:
                 skirting_box(mesh, side, fixed, a, b, skirt, 55, skirt_mat, floor)
             # Cornice where the wall meets the ceiling (interiors: skirting set).
             cornice = zone.get("cornice", shell.get("cornice", 200 if skirt else 0))
             if cornice and ceiling is not None:
-                skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice)
+                skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice, raised=True)
             if group:
                 mesh.set_group("walls")
         # Shaft walls of voids and wells: from the floor down to the level below.
@@ -1042,12 +1070,7 @@ class Builder:
                 arc = [(along + r * math.cos(t * math.pi / n), sill - r * math.sin(t * math.pi / n), z) for t in range(n + 1)]
                 mesh.poly(list(reversed(arc)) if d[2] > 0 else arc, glass)
                 mesh.box((along - r - 380, sill, min(line, z)), (along + r + 380, sill + 300, max(line, z) + 200), stone)
-                for t in range(n):
-                    a0, a1 = t * math.pi / n, (t + 1) * math.pi / n
-                    inner = [(along + r * math.cos(a), sill - r * math.sin(a)) for a in (a0, a1)]
-                    outer = [(along + (r + 380) * math.cos(a), sill - (r + 380) * math.sin(a)) for a in (a0, a1)]
-                    pts = [(inner[0][0], inner[0][1], z), (outer[0][0], outer[0][1], z), (outer[1][0], outer[1][1], z), (inner[1][0], inner[1][1], z)]
-                    mesh.poly(pts if d[2] > 0 else list(reversed(pts)), stone)
+                arch_ring(mesh, along, sill, r, r + 380, line, z + d[2] * 40, stone)
             elif kind == "fan":  # 10B-style round arched window drawn in one texture
                 glass = self.use("window_fan")
                 r, sill = w["radius"], w["sill"]
@@ -1088,6 +1111,7 @@ class Builder:
                     mesh.poly(list(reversed(arch)) if d[2] < 0 else arch, glass)
                     for xa in (along - half - 160, along + half):
                         mesh.box((xa, top + half, min(line, z) - 90), (xa + 160, sill, max(line, z)), stone)
+                    arch_ring(mesh, along, top + half, half, half + 160, line, z + d[2] * 90, stone, segments=n)
                     mesh.box((along - half - 260, sill, min(line, z) - 170), (along + half + 260, sill + 180, max(line, z)), stone)
                 else:
                     x = line + d[0] * 40
@@ -1218,44 +1242,89 @@ class Builder:
                 mesh.cylinder(gx, gz, 70, gy + 180, gy + 300, brass, segments=8)
                 mesh.sphere((gx, gy, gz), ch.get("globe_radius", 230), glow, rings=6, segments=10)
 
-    def column(self, x, z, top, base=None, radius=520, material="stone", square=False):
+    def column(self, x, z, top, base=None, radius=520, material="stone", square=False,
+               pedestal=None, capital="tuscan"):
+        """A closed column from `base` (floor by default) to `top`.
+
+        Round columns are turned (one closed lathe): a torus and fillet base,
+        a shaft with a slight entasis, an astragal, and a capital (`tuscan`:
+        an echinus; `bell`: a flared bell for the Corinthian columns the art
+        paints the leaves on), under a square abacus. A square plinth stands
+        under it, or a `pedestal` = {height, size} (a dado-high square block,
+        as under the hall's two great columns). `square` = true gives a plain
+        square shaft, "pier" a plinth, square shaft and moulded capital."""
         stone = self.use(material)
+        mesh = self.mesh
         base = self.floor if base is None else base
         if square == "pier":
-            # Plinth, square shaft, moulded capital (the hall's rear aisle).
-            self.mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
-            self.mesh.box((x - radius, top + 450, z - radius), (x + radius, base - 300, z + radius), stone, omit=("bottom", "top"))
-            self.mesh.box((x - radius - 120, top, z - radius - 120), (x + radius + 120, top + 450, z + radius + 120), stone)
+            mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
+            mesh.box((x - radius, top + 450, z - radius), (x + radius, base - 300, z + radius), stone)
+            mesh.box((x - radius - 60, top + 300, z - radius - 60), (x + radius + 60, top + 450, z + radius + 60), stone)
+            mesh.box((x - radius - 120, top, z - radius - 120), (x + radius + 120, top + 300, z + radius + 120), stone)
             return
         if square:
-            self.mesh.box((x - radius, top, z - radius), (x + radius, base, z + radius), stone, omit=("bottom", "top"))
+            mesh.box((x - radius, top, z - radius), (x + radius, base, z + radius), stone)
             return
-        # Square plinth, round moulding, shaft, flared capital under a
-        # square abacus: the classical column the art draws.
-        self.mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
-        self.mesh.cylinder(x, z, radius + 110, base - 420, base - 300, stone, segments=20)
-        self.mesh.cylinder(x, z, radius, top + 450, base - 420, stone, segments=20, caps=False)
-        self.mesh.cylinder(x, z, radius + 90, top + 150, top + 450, stone, segments=20, caps=False)
-        self.mesh.box((x - radius - 160, top, z - radius - 160), (x + radius + 160, top + 150, z + radius + 160), stone)
+        foot = base
+        if pedestal:
+            size = pedestal.get("size", 2 * radius + 600) / 2
+            height = pedestal.get("height", 1400)
+            mesh.box((x - size - 80, foot - 220, z - size - 80), (x + size + 80, foot, z + size + 80), stone, omit=("bottom",))
+            mesh.box((x - size, foot - height + 160, z - size), (x + size, foot - 220, z + size), stone)
+            mesh.box((x - size - 80, foot - height, z - size - 80), (x + size + 80, foot - height + 160, z + size + 80), stone)
+            foot = foot - height
+        else:
+            mesh.box((x - radius - 180, foot - 300, z - radius - 180), (x + radius + 180, foot, z + radius + 180), stone, omit=("bottom",))
+            foot = foot - 300
+        r = radius
+        neck = r * 0.88
+        abacus = 160 if capital == "tuscan" else 220
+        cap_h = 300 if capital == "tuscan" else 900
+        shaft_top = top + abacus + cap_h + 60
+        profile = [(r + 120, foot), (r + 150, foot - 70), (r + 120, foot - 150), (r + 40, foot - 170), (r, foot - 230)]
+        mid = (foot - 230 + shaft_top) / 2
+        profile += [(r * 1.01, foot - 230 + (mid - foot + 230) * 0.35), (r * 0.96, mid), (neck, shaft_top)]
+        profile += [(neck + 45, shaft_top), (neck + 45, shaft_top - 60), (neck, shaft_top - 60)]
+        if capital == "tuscan":
+            profile += [(neck, top + abacus + cap_h * 0.8), (r + 110, top + abacus)]
+        else:
+            profile += [(neck + 10, top + abacus + cap_h * 0.85), (neck + 120, top + abacus + cap_h * 0.45),
+                        (r + 200, top + abacus + 40), (r + 200, top + abacus)]
+        mesh.lathe(x, z, profile, stone, segments=24)
+        half = (r + 170) if capital == "tuscan" else (r + 260)
+        mesh.box((x - half, top, z - half), (x + half, top + abacus, z + half), stone)
 
-    def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=12, material="stone"):
+    def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=16, material="stone"):
+        """One arch between springers at `a` and `b` along the arcade: a solid
+        block from the springing line to `top` with the round arch cut out of
+        it (both faces, the intrados, the top and the two end faces)."""
         stone = self.use(material)
         mesh = self.mesh
         radius, centre = (b - a) / 2, (a + b) / 2
-        arc = [(centre - radius * math.cos(t * math.pi / segments), spring - radius * math.sin(t * math.pi / segments)) for t in range(segments + 1)]
-        for face in (-1, 1):
-            off = line + face * thickness / 2
-            for (s0, y0), (s1, y1) in zip(arc, arc[1:]):
-                pts = [(off, y0, s0), (off, y1, s1), (off, top, s1), (off, top, s0)] if axis == "z" else [(s0, y0, off), (s1, y1, off), (s1, top, off), (s0, top, off)]
-                mesh.poly(pts if face > 0 else list(reversed(pts)), stone)
+        rise = min(radius, spring - top - 120)
+        arc = [(centre - radius * math.cos(t * math.pi / segments), spring - rise * math.sin(t * math.pi / segments))
+               for t in range(segments + 1)]
         lo, hi = line - thickness / 2, line + thickness / 2
+
+        def at(s_, y, off):
+            return (off, y, s_) if axis == "z" else (s_, y, off)
+        for off in (lo, hi):
+            for (s0, y0), (s1, y1) in zip(arc, arc[1:]):
+                pts = [at(s0, y0, off), at(s1, y1, off), at(s1, top, off), at(s0, top, off)]
+                mesh.poly_away(pts, stone, at((s0 + s1) / 2, (y0 + y1 + 2 * top) / 4, line))
         for (s0, y0), (s1, y1) in zip(arc, arc[1:]):
-            pts = [(lo, y0, s0), (hi, y0, s0), (hi, y1, s1), (lo, y1, s1)] if axis == "z" else [(s0, y0, lo), (s0, y0, hi), (s1, y1, hi), (s1, y1, lo)]
-            mesh.poly(pts, stone, flip=True)
+            mesh.poly_away([at(s0, y0, lo), at(s0, y0, hi), at(s1, y1, hi), at(s1, y1, lo)], stone,
+                           at((s0 + s1) / 2, min(y0, y1) - 60, line))
+        mesh.poly_away([at(a, top, lo), at(b, top, lo), at(b, top, hi), at(a, top, hi)], stone,
+                       at(centre, top + 60, line))
+        for end, inward in ((a, a + 60), (b, b - 60)):
+            mesh.poly_away([at(end, spring, lo), at(end, spring, hi), at(end, top, hi), at(end, top, lo)], stone,
+                           at(inward, (spring + top) / 2, line))
 
     def arcades(self):
         mesh = self.mesh
-        for arc in self.items("arcade"):
+        for index, arc in enumerate(self.items("arcade")):
+            label = f"arcade.{index}"
             # `material` for the arcade's stone; `base` for columns standing on
             # a gallery or ledge rather than the floor.
             stone = self.use(arc.get("material", "stone"))
@@ -1263,14 +1332,25 @@ class Builder:
             cols = arc["columns"]
             spring, top, r = arc.get("spring", -3500), arc["top"], arc.get("radius", 520)
             mesh.set_group(arc.get("group", "gallery"))
-            for c in cols:
-                self.column(*((line, c) if axis == "z" else (c, line)), spring, base=arc.get("base"), radius=r,
-                            material=arc.get("material", "stone"), square=arc.get("square", False))
-                for face in (-1, 1):
-                    off = line + face * 150
-                    pts = ([(off, spring, c - r), (off, spring, c + r), (off, top, c + r), (off, top, c - r)] if axis == "z"
-                           else [(c - r, spring, off), (c + r, spring, off), (c + r, top, off), (c - r, top, off)])
-                    mesh.poly(pts if (face > 0) == (axis == "z") else list(reversed(pts)), stone)
+            thick = arc.get("thickness", 300)
+            pedestals = arc.get("pedestals", {})
+            for k, c in enumerate(cols):
+                self.mark(f"{label}.column{k}", "column")
+                ped = pedestals.get(str(c)) if isinstance(pedestals, dict) else None
+                # A great column on a pedestal may rise past the springing to
+                # carry the gallery itself (`top`), the arches meeting its shaft.
+                col_top = ped.get("top", spring) if ped else spring
+                self.column(*((line, c) if axis == "z" else (c, line)), col_top, base=arc.get("base"),
+                            radius=ped.get("radius", r) if ped else r,
+                            material=arc.get("material", "stone"), square=arc.get("square", False),
+                            pedestal=ped, capital=arc.get("capital", "tuscan") if not ped else ped.get("capital", "bell"))
+                if col_top != spring:
+                    continue
+                # The springer block over the capital, between the arches.
+                if axis == "z":
+                    mesh.box((line - thick / 2, top, c - r), (line + thick / 2, spring, c + r), stone)
+                else:
+                    mesh.box((c - r, top, line - thick / 2), (c + r, spring, line + thick / 2), stone)
             ends = arc.get("ends")
             bays = [tuple(b) for b in arc.get("bays", [])]
             if not bays:
@@ -1279,7 +1359,8 @@ class Builder:
                 bays += [(p + r, q - r) for p, q in zip(cols, cols[1:])]
                 if ends and ends[1] is not None:
                     bays.append((cols[-1] + r, ends[1]))
-            for a, b in bays:
+            for k, (a, b) in enumerate(bays):
+                self.mark(f"{label}.arch{k}", "arch")
                 if b - a > 2 * r:
                     self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300), material=arc.get("material", "stone"))
             # Solid stone between the arch tops and the gallery above them.
@@ -1293,16 +1374,17 @@ class Builder:
                         runs[-1][1] = max(runs[-1][1], b)
                     else:
                         runs.append([a, b])
-                for a, b in runs:
-                    for face in (-1, 1):
-                        off = line + face * arc.get("thickness", 300) / 2
-                        pts = ([(off, top, a), (off, top, b), (off, frieze, b), (off, frieze, a)] if axis == "z"
-                               else [(a, top, off), (b, top, off), (b, frieze, off), (a, frieze, off)])
-                        mesh.poly(pts if (face > 0) == (axis == "z") else list(reversed(pts)), stone)
+                for k, (a, b) in enumerate(runs):
+                    self.mark(f"{label}.frieze{k}", "frieze")
+                    if axis == "z":
+                        mesh.box((line - thick / 2, frieze, a), (line + thick / 2, top, b), stone)
+                    else:
+                        mesh.box((a, frieze, line - thick / 2), (b, top, line + thick / 2), stone)
             # Pilasters: square piers from the floor to the arcade top where
             # an arcade ends against a wall or a gallery edge.
-            for pil in arc.get("pilasters", []):
-                lo, hi = (line - 150, line + 150)
+            for k, pil in enumerate(arc.get("pilasters", [])):
+                self.mark(f"{label}.pilaster{k}", "pilaster")
+                lo, hi = (line - thick / 2, line + thick / 2)
                 corner_a, corner_b = ((lo, top, pil - 300), (hi, self.floor, pil + 300)) if axis == "z" \
                     else ((pil - 300, top, lo), (pil + 300, self.floor, hi))
                 mesh.box(corner_a, corner_b, stone, omit=("bottom",))
@@ -1310,7 +1392,8 @@ class Builder:
         for col in self.items("column"):
             mesh.set_group(col.get("group"))
             self.column(col["at"][0], col["at"][1], col.get("top", -3500), col.get("base"), col.get("radius", 520),
-                        col.get("material", "stone"), col.get("square", False))
+                        col.get("material", "stone"), col.get("square", False), col.get("pedestal"),
+                        col.get("capital", "tuscan"))
             mesh.set_group(None)
 
     def slabs(self):
@@ -1375,18 +1458,35 @@ class Builder:
             mesh.set_group(st.get("group", "stairs"))
             along = (z0, z1) if direction in ("north", "south") else (x0, x1)
             run = (along[1] - along[0]) / steps
+            # A solid flight: each step is its tread over a block of the
+            # stair's side material filled down to what the flight stands on
+            # (the floor, or for a flight climbing from a landing, the
+            # landing), so it reads as one mass from the side, from behind
+            # and from below; `fill` overrides the level.
+            fill = st.get("fill", base if direction in ("east", "west") else floor)
+            if st.get("string") or st.get("open"):
+                fill = -math.inf          # an open-string flight shows its soffit; `open` keeps it open
+            body = self.use(st.get("body_material", st.get("under_material", st.get("parapet_material", "panel"))))
             for i in range(steps):
                 s0 = along[0] + i * run if direction in ("north", "east") else along[1] - (i + 1) * run
                 s1 = s0 + run
                 t, b = base - (i + 1) * rise, base - i * rise
+                solid = fill > b + 1
+                # The tread and its riser in the tread material; on a solid
+                # flight its ends are the body's side, in the body material
+                # (the art's stairs are carpeted on top, wood at the sides).
                 if direction in ("north", "south"):
                     spans = [(x0, x1, tread_mat)] if not runner else [(x0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], x1, tread_mat)]
                     for a, c, m in spans:
-                        mesh.box((a, t, s0), (c, b, s1), m, omit=("bottom", "west", "east", "north" if direction == "north" else "south"))
+                        mesh.box((a, t, s0), (c, b, s1), m, omit=("bottom", "west", "east") if solid else ("bottom",))
+                    if solid:
+                        mesh.box((x0, t + 4, s0), (x1, fill, s1), body, omit=("top", "bottom"))
                 else:
                     spans = [(z0, z1, tread_mat)] if not runner else [(z0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], z1, tread_mat)]
                     for a, c, m in spans:
-                        mesh.box((s0, t, a), (s1, b, c), m, omit=("bottom", "south", "north", "east" if direction == "east" else "west"))
+                        mesh.box((s0, t, a), (s1, b, c), m, omit=("bottom", "south", "north") if solid else ("bottom",))
+                    if solid:
+                        mesh.box((s0, t + 4, z0), (s1, fill, z1), body, omit=("top", "bottom"))
             if parapet and direction in ("north", "south"):
                 for px0, px1 in ((x0 - parapet, x0), (x1, x1 + parapet)):
                     for i in range(steps):
@@ -1551,7 +1651,7 @@ class Builder:
                     continue
                 wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, self.use(o.get("material", "panel")))
                 if o.get("rail", True):
-                    skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90)
+                    skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90, raised=True)
             elif kind == "table":
                 x0, z0, x1, z1 = o["box"]
                 top, thick = o["top"], o.get("thickness", 120)
@@ -1569,7 +1669,9 @@ class Builder:
                         for column in range(9):
                             mesh.cylinder(tx - 230 + column * 55 + (row % 2) * 14, tz - 230 + row * 70, 18, top - 115 - row * 12, top - 90, paper, segments=6)
                     mesh.box((tx - 300, top - 250, tz + 90), (tx + 300, top - 195, tz + 160), self.use("wood"))
-                    mesh.poly([(tx - 190, top - 180, tz + 40), (tx - 190, top - 560, tz + 80), (tx + 160, top - 560, tz + 80), (tx + 160, top - 180, tz + 40)], paper)
+                    sheet = [(tx - 190, top - 180, tz + 40), (tx - 190, top - 560, tz + 80), (tx + 160, top - 560, tz + 80), (tx + 160, top - 180, tz + 40)]
+                    mesh.poly(sheet, paper)
+                    mesh.poly(list(reversed(sheet)), paper)   # a sheet: both sides
             elif kind == "chair":
                 x, z = o["at"]
                 facing = o.get("facing", "north")
@@ -2025,7 +2127,9 @@ class Builder:
             mesh.box((x - 300, top - 250, z + 90), (x + 300, top - 195, z + 160), wood)
             for kx in (x - 340, x + 300):
                 mesh.box((kx, top - 258, z + 80), (kx + 40, top - 187, z + 170), iron)
-            mesh.poly([(x - 190, top - 180, z + 40), (x - 190, top - 560, z + 80), (x + 160, top - 560, z + 80), (x + 160, top - 180, z + 40)], paper)
+            sheet = [(x - 190, top - 180, z + 40), (x - 190, top - 560, z + 80), (x + 160, top - 560, z + 80), (x + 160, top - 180, z + 40)]
+            mesh.poly(sheet, paper)
+            mesh.poly(list(reversed(sheet)), paper)   # a sheet: both sides
 
     def _lamp_post(self, o):
         mesh, floor = self.mesh, self.floor
@@ -2114,7 +2218,10 @@ class Builder:
     def items(self, key):
         """The reading's `key` list, marking each item's faces in the mesh."""
         for index, item in enumerate(self.reading.get(key, [])):
-            self.mark(f"{key}.{index}", item.get("kind", key) if isinstance(item, dict) else key)
+            kind = item.get("kind", key) if isinstance(item, dict) else key
+            if key == "column" and isinstance(item, dict) and item.get("square"):
+                kind = "pier"
+            self.mark(f"{key}.{index}", kind)
             yield item
         self.mark(None, None)
 
@@ -2330,7 +2437,9 @@ def build_reading(path, rdt, out, originals=None):
     builder.palette.write_textures(out, reading.get("seed", 1))
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")
-    if size > 4 * 1024 * 1024 or mesh.triangles > 50000 or mesh.vertex_count > 100000:
+    # The runtime takes 200000 triangles and 400000 vertices after the
+    # projection split, which roughly doubles a mesh.
+    if size > 24 * 1024 * 1024 or mesh.triangles > 90000 or mesh.vertex_count > 180000:
         raise SystemExit("exceeds the Room3D loader limits")
     cameras = len(builder.room["cameras"])
     preview(out, name, rdt)

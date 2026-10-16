@@ -61,8 +61,24 @@ class Mesh:
             self.lines.append("g " + group if group else "g")
             self.group = group
 
+    rewound = 0
+
     def emit(self, points, uvs, material, normal):
         spec = self.materials[material]
+        # The runtime culls shell faces by their winding (the side their
+        # cross(e1, e2) points to faces the viewer): keep the winding on the
+        # side of the face's intended outward normal, or the modern camera
+        # sees through a column, arch or stair from outside.
+        gx = gy = gz = 0.0
+        for i in range(1, len(points) - 1):
+            a = [points[i][k] - points[0][k] for k in range(3)]
+            b = [points[i + 1][k] - points[0][k] for k in range(3)]
+            gx += a[1] * b[2] - a[2] * b[1]
+            gy += a[2] * b[0] - a[0] * b[2]
+            gz += a[0] * b[1] - a[1] * b[0]
+        if gx * normal[0] + gy * normal[1] + gz * normal[2] < 0:
+            points, uvs = list(reversed(points)), list(reversed(uvs))
+            Mesh.rewound += 1
         refs = []
         for point, uv in zip(points, uvs):
             if spec.get("emissive"):
@@ -127,6 +143,15 @@ class Mesh:
         uvs = [((u - min(us)) / du, (v - min(vs)) / dv) for u, v in zip(us, vs)]
         self.emit(points, uvs, material, normal)
 
+    def poly_away(self, points, material, inside):
+        """A planar polygon facing away from `inside`, a point within the
+        solid the face bounds (any winding given)."""
+        p0, p1, p2 = points[0], points[1], points[-1]
+        n = cross(tuple(p1[k] - p0[k] for k in range(3)), tuple(p2[k] - p0[k] for k in range(3)))
+        centre = [sum(p[k] for p in points) / len(points) for k in range(3)]
+        towards = sum(n[k] * (centre[k] - inside[k]) for k in range(3))
+        self.poly(points, material, flip=towards < 0)
+
     def box(self, lo, hi, material, omit=()):
         """Axis-aligned box; `lo` holds the smaller coordinates (so the top is y0)."""
         x0, y0, z0 = lo
@@ -160,7 +185,7 @@ class Mesh:
                     ring = [ring[0], ring[1], ring[2]]
                 elif i == rings - 1:
                     ring = [ring[0], ring[1], ring[3]]
-                self.poly(ring, material)
+                self.poly_away(ring, material, centre)
 
     def cylinder(self, x, z, radius, top, bottom, material, segments=10, caps=True,
                  side_materials=None, cap_material=None):
@@ -170,11 +195,40 @@ class Mesh:
             c, d = ring[(i + 1) % segments]
             # side faces: normal flipped to point outward (the winding stays)
             side = side_materials[i] if side_materials is not None else material
-            self.poly([(a, bottom, b), (a, top, b), (c, top, d), (c, bottom, d)], side, flip=True)
+            self.poly_away([(a, bottom, b), (a, top, b), (c, top, d), (c, bottom, d)], side, (x, (top + bottom) / 2, z))
         if caps:
-            self.poly([(a, top, b) for a, b in ring], cap_material or material)
-            self.poly([(a, bottom, b) for a, b in reversed(ring)], cap_material or material)
+            middle = (x, (top + bottom) / 2, z)
+            self.poly_away([(a, top, b) for a, b in ring], cap_material or material, middle)
+            self.poly_away([(a, bottom, b) for a, b in reversed(ring)], cap_material or material, middle)
 
+
+    def lathe(self, x, z, profile, material, segments=24, caps=True):
+        """Closed surface of revolution about the vertical axis at (x, z):
+        `profile` is [(radius, y), ...] from the bottom up (room y down), the
+        sides joining consecutive rings and caps closing a non-zero first and
+        last ring. Columns, balusters, urns: round from every side."""
+        rings = []
+        for radius, y in profile:
+            rings.append([(x + radius * math.cos(i * math.tau / segments), y,
+                           z + radius * math.sin(i * math.tau / segments)) for i in range(segments)])
+        for (r0, _), (r1, _), lower, upper in zip(profile, profile[1:], rings, rings[1:]):
+            if r0 <= 0 and r1 <= 0:
+                continue
+            for i in range(segments):
+                j = (i + 1) % segments
+                if r0 <= 0:
+                    pts = [lower[i], upper[i], upper[j]]
+                elif r1 <= 0:
+                    pts = [lower[i], upper[i], lower[j]]
+                else:
+                    pts = [lower[i], upper[i], upper[j], lower[j]]
+                self.poly_away(pts, material, (x, (lower[0][1] + upper[0][1]) / 2, z))
+        if caps:
+            middle = (x, (profile[0][1] + profile[-1][1]) / 2, z)
+            if profile[0][0] > 0:
+                self.poly_away(list(reversed(rings[0])), material, middle)
+            if profile[-1][0] > 0:
+                self.poly_away(rings[-1], material, middle)
 
     def tube(self, start, end, radius, material, segments=10, caps=True):
         """Cylinder between two arbitrary points (pipes, lying tanks, rolls)."""
@@ -191,53 +245,89 @@ class Mesh:
             c, s_ = math.cos(angle) * radius, math.sin(angle) * radius
             return tuple(base[k] + u[k] * c + v[k] * s_ for k in range(3))
         angles = [i * math.tau / segments for i in range(segments)]
+        middle = tuple((start[k] + end[k]) / 2 for k in range(3))
         for i, a in enumerate(angles):
             b = angles[(i + 1) % segments]
-            self.poly([at(start, a), at(end, a), at(end, b), at(start, b)], material, flip=True)
+            self.poly_away([at(start, a), at(end, a), at(end, b), at(start, b)], material, middle)
         if caps:
-            self.poly([at(start, a) for a in reversed(angles)], material)
-            self.poly([at(end, a) for a in angles], material)
+            self.poly_away([at(start, a) for a in reversed(angles)], material, middle)
+            self.poly_away([at(end, a) for a in angles], material, middle)
 
 
 # ------------------------------------------------------------- furniture --
 
 
-def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, material="wood", spacing=320):
-    """Handrail on balusters from `start` to `end` (3D, may slope).
-
-    `side` is the unit horizontal direction pointing away from the walkway, used
-    to offset nothing but kept for readability of the call sites.
-    """
+def sloped_bar(mesh, start, end, half, top_y_offset, depth, material):
+    """A closed bar of `half` width and `depth` along start->end (may slope),
+    its top `top_y_offset` above the line (room y down)."""
     sx, sy, sz = start
     ex, ey, ez = end
     length = math.hypot(ex - sx, ez - sz)
-    dx, dz = (ex - sx) / length, (ez - sz) / length
+    if length < 1:
+        return
+    px, pz = -(ez - sz) / length * half, (ex - sx) / length * half
+    top = [(sx + px, sy - top_y_offset, sz + pz), (ex + px, ey - top_y_offset, ez + pz),
+           (ex - px, ey - top_y_offset, ez - pz), (sx - px, sy - top_y_offset, sz - pz)]
+    bottom = [(p[0], p[1] + depth, p[2]) for p in top]
+    centre = ((sx + ex) / 2, (sy + ey) / 2 - top_y_offset + depth / 2, (sz + ez) / 2)
+    mesh.poly_away(top, material, centre)
+    mesh.poly_away(bottom, material, centre)
+    mesh.poly_away([top[0], top[1], bottom[1], bottom[0]], material, centre)
+    mesh.poly_away([top[2], top[3], bottom[3], bottom[2]], material, centre)
+    mesh.poly_away([top[0], bottom[0], bottom[3], top[3]], material, centre)
+    mesh.poly_away([top[1], top[2], bottom[2], bottom[1]], material, centre)
+
+
+def baluster(mesh, x, y, z, height, material, scale=1.0):
+    """A turned baluster standing at (x, y, z) (y = its foot): square foot
+    and top blocks, a vase between them (one closed lathe)."""
+    s = scale
+    foot, head = 110 * s, 120 * s
+    mesh.box((x - 40 * s, y - foot, z - 40 * s), (x + 40 * s, y, z + 40 * s), material)
+    mesh.box((x - 40 * s, y - height, z - 40 * s), (x + 40 * s, y - height + head, z + 40 * s), material)
+    lo, hi = y - foot, y - height + head
+    span = lo - hi
+    profile = [(30 * s, lo), (38 * s, lo - span * 0.06), (24 * s, lo - span * 0.14), (42 * s, lo - span * 0.36),
+               (36 * s, lo - span * 0.55), (17 * s, lo - span * 0.78), (24 * s, lo - span * 0.9), (30 * s, hi)]
+    mesh.lathe(x, z, profile, material, segments=8)
+
+
+def newel_post(mesh, x, y, z, height, material, size=110):
+    """A square newel from the floor line `y` up past the rail, capped."""
+    mesh.box((x - size - 20, y - 160, z - size - 20), (x + size + 20, y, z + size + 20), material)
+    mesh.box((x - size, y - height - 250, z - size), (x + size, y - 160, z + size), material)
+    mesh.box((x - size - 30, y - height - 340, z - size - 30), (x + size + 30, y - height - 250, z + size + 30), material)
+    mesh.sphere((x, y - height - 440, z), size, material, rings=6, segments=10)
+
+
+def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, material="wood", spacing=320):
+    """A balustrade from `start` to `end` (3D, may slope): turned balusters
+    on a bottom rail under a moulded handrail, a newel at each end flagged in
+    `newels`. Everything is closed, so it reads from both sides."""
+    sx, sy, sz = start
+    ex, ey, ez = end
+    length = math.hypot(ex - sx, ez - sz)
+    if length < 1:
+        return
     count = max(2, int(length // spacing))
+    scale = max(0.7, min(1.4, height / 950.0))
+    rail_h = 80 * scale
+    # Bottom rail, then balusters standing on it.
+    sloped_bar(mesh, start, end, 55 * scale, rail_h, rail_h, material)
     for i in range(count + 1):
         f = i / count
         x, y, z = sx + (ex - sx) * f, sy + (ey - sy) * f, sz + (ez - sz) * f
         if (i == 0 and newels[0]) or (i == count and newels[1]):
             continue
-        mesh.box((x - 36, y - height + 60, z - 36), (x + 36, y, z + 36), material, omit=("bottom",))
-    for pos, flag in ((start, newels[0]), (end, newels[1])):
-        if not flag:
+        if i == 0 or i == count:
             continue
-        px, py, pz = pos
-        mesh.box((px - 100, py - height - 250, pz - 100), (px + 100, py, pz + 100), material, omit=("bottom",))
-        mesh.box((px - 130, py - height - 340, pz - 130), (px + 130, py - height - 250, pz + 130), material)
-        mesh.sphere((px, py - height - 440, pz), 110, material, rings=4, segments=8)
-    # Handrail: a sloped bar built from four quads around the rail line.
-    rail_half, rail_depth = 55, 90
-    px, pz = -dz, dx  # perpendicular in the floor plane
-    top = [(sx + px * rail_half, sy - height, sz + pz * rail_half),
-           (ex + px * rail_half, ey - height, ez + pz * rail_half),
-           (ex - px * rail_half, ey - height, ez - pz * rail_half),
-           (sx - px * rail_half, sy - height, sz - pz * rail_half)]
-    bottom = [(p[0], p[1] + rail_depth, p[2]) for p in top]
-    mesh.poly(top, material)
-    mesh.poly(list(reversed(bottom)), material)
-    mesh.poly([top[0], top[3], bottom[3], bottom[0]], material)
-    mesh.poly([top[2], top[1], bottom[1], bottom[2]], material)
+        baluster(mesh, x, y - rail_h, z, height - rail_h - 90 * scale, material, scale)
+    # Handrail: a wider moulded bar on top, with a narrower fillet under it.
+    sloped_bar(mesh, start, end, 75 * scale, height, 70 * scale, material)
+    sloped_bar(mesh, start, end, 50 * scale, height - 70 * scale, 30 * scale, material)
+    for pos, flag in ((start, newels[0]), (end, newels[1])):
+        if flag:
+            newel_post(mesh, pos[0], pos[1], pos[2], height, material)
 
 
 def door(mesh, x0, x1, z, top, material, face, frame_depth=110, floor=0, frame="wood"):

@@ -170,6 +170,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             stderr=subprocess.STDOUT,
         )
         start = time.monotonic()
+        last_size, quiet_since = -1, start
         try:
             while time.monotonic() - start < timeout and process.poll() is None:
                 logpath = output / "re1_debug.log"
@@ -242,6 +243,14 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                 result = observations(log, target_room, stage, variant)
                 if hold_until:
                     if hold_until in log:
+                        break
+                    # A hung or crashed game (Wine holds a faulted process
+                    # for its debugger) stops writing its log: give up after
+                    # three quiet minutes instead of the whole budget.
+                    if len(log) != last_size:
+                        last_size, quiet_since = len(log), time.monotonic()
+                    elif time.monotonic() - quiet_since > 180:
+                        result["error"] = "game stopped responding (log quiet for 180 s)"
                         break
                     # A room script can take the player elsewhere after the
                     # placement (the main hall's opening walks Chris to the

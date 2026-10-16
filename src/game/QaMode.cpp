@@ -328,8 +328,12 @@ void QaMode_Update(void)
                 // the stop is still photographed (a gallery reached only
                 // through another door, a planner stop past a railing), so
                 // every planned part of the room gets looked at.
-                g_playerEntity.position.x = Target().x;
-                g_playerEntity.position.z = Target().z;
+                // The local matrix translation (entity +0x34 / +0x3C) is the
+                // world position the game moves; position is derived from it.
+                *(int*)((unsigned char*)&g_playerEntity + 0x34) = Target().x;
+                *(int*)((unsigned char*)&g_playerEntity + 0x3c) = Target().z;
+                g_playerEntity.position.x = (short)Target().x;
+                g_playerEntity.position.z = (short)Target().z;
                 s_phase = kSettling;
                 s_ticks = 0;
                 s_view = 0;

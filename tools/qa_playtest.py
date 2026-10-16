@@ -219,6 +219,16 @@ def main():
     (args.out / "summary.json").write_text(json.dumps({"rooms": summary, "skipped": skipped,
                                                        "done": "[qa] done" in log}, indent=1))
     print(f"session done={'[qa] done' in log} skipped={skipped}")
+    if "[qa] done" not in log:
+        # Where the session stopped, and any crash after the opening (the
+        # FAudio fault at start-up is harmless and always there).
+        rooms = re.findall(r"\[room3d-test\] stage=(\d+) room=([0-9A-F]+)", log)
+        crash = session / "crash.log"
+        faults = re.findall(r"UNHANDLED EXCEPTION[^\n]*\n[^\n]*\n(FAULTING FUNCTION: [^\n]*)",
+                            crash.read_text(errors="replace")) if crash.exists() else []
+        faults = [f for f in faults if "FAudio" not in f]
+        print(f"SESSION STOPPED in stage {rooms[-1][0]} room {rooms[-1][1]}" if rooms else
+              "SESSION STOPPED before any room", f"crash: {faults[-1]}" if faults else "")
 
 
 if __name__ == "__main__":

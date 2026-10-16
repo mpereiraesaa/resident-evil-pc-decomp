@@ -4,6 +4,11 @@
 room = "ROOM1130"
 title = "Bathroom"
 seed = 1130
+# Camera 3 is the overhead close-up of the tub (its curtain filled the walls
+# and the floor with folds): it keeps its background.
+backdrop = [3]
+# Walls seen at grazing angles from the high corner cameras smeared.
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0
@@ -26,6 +31,10 @@ wood = [0.30, 0.17, 0.10]
 door = [0.26, 0.16, 0.10]
 carpet = { color = [0.56, 0.26, 0.14], motif = [0.36, 0.30, 0.34] }
 glass = [0.55, 0.60, 0.62]
+steel = [0.52, 0.52, 0.40]
+"linen.towel" = [0.50, 0.50, 0.40]
+porcelain = [0.62, 0.62, 0.52]
+enamel = [0.14, 0.15, 0.11]       # the tub's outside is near black in camera 1
 
 linen = [0.70, 0.62, 0.44]
 
@@ -42,28 +51,58 @@ top = -3300
 material = "door"
 
 # Fixtures placed by projecting the collision blocks into the four views.
-[[object]]          # clawfoot tub on the north side (block 2) with its curtain
+[[object]]          # clawfoot tub against the north wall, fitted to camera 1 (rim corners, feet)
 kind = "tub"
-box = [4260, 6547, 8085, 7782]
-material = "paper"
-[[object]]          # curtain hanging round the tub's south and west sides
+box = [4400, 6900, 7300, 7782]
+top = -700
+material = "enamel"
+inside = "porcelain"
+[[object]]          # steel shower surround: back panel on the north wall...
 kind = "box"
-box = [4260, 6500, 8085, 6600]
-top = -2900
-bottom = -800
-material = "linen"
+box = [5800, 7700, 7300, 7782]
+top = -3500
+bottom = -700
+material = "steel"
+omit = ["bottom", "north"]
+[[object]]          # ...and the tub's east end
+kind = "box"
+box = [7220, 6900, 7300, 7782]
+top = -3500
+bottom = -700
+material = "steel"
+omit = ["bottom"]
+[[object]]          # curtain rail round the west half
+kind = "box"
+box = [4400, 6890, 5800, 6930]
+top = -3080
+bottom = -3040
+material = "iron"
 [[object]]
 kind = "box"
-box = [4200, 6500, 4300, 7782]
-top = -2900
-bottom = -800
+box = [4380, 6900, 4420, 7782]
+top = -3080
+bottom = -3040
+material = "iron"
+[[object]]          # the two curtains hanging at the west end, drawn back
+kind = "box"
+box = [4420, 6900, 4520, 7500]
+top = -3040
+bottom = -900
 material = "linen"
+group = "curtain"
+[[object]]
+kind = "box"
+box = [4600, 6900, 5300, 7000]
+top = -3040
+bottom = -900
+material = "linen"
+group = "curtain"
 [[object]]          # towel rail west of the tub (block 4)
 kind = "box"
 box = [2760, 7300, 4300, 7400]
 top = -1200
 bottom = -400
-material = "linen"
+material = "linen.towel"
 [[object]]          # vanity along the south wall (block 7) with its basin and mirror
 kind = "box"
 box = [4471, 1867, 7578, 3052]
@@ -132,3 +171,20 @@ at = [-3400, 3200]
 candles = 1
 strength = 0.42
 reach = 3400
+
+# The surround and curtains are seen by camera 1 only; their unseen faces
+# were pale procedural cream. They tile camera 1's squares of them.
+[[exemplar]]
+material = "steel"
+camera = 1
+at = [5850, -2400, 7700]
+a = [6350, -2400, 7700]
+b = [5850, -2900, 7700]
+side = 500
+[[exemplar]]
+material = "linen"
+camera = 1
+at = [4700, -1600, 6900]
+a = [5100, -1600, 6900]
+b = [4700, -2000, 6900]
+side = 400

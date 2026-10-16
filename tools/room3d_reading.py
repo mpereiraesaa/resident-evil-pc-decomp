@@ -1582,18 +1582,7 @@ class Builder:
                 mesh.cylinder(x, z, 18, base - h + 180, base - 40, brass, segments=6, caps=False)
                 mesh.cylinder(x, z, o.get("shade_radius", 150), base - h, base - h + 200, shade, segments=10)
             elif kind == "armor":
-                x, z = o["at"]
-                base = o.get("base", floor)
-                steel, iron = self.use("armor"), self.use("iron")
-                for dx in (-110, 110):
-                    mesh.box((x + dx - 70, base - 900, z - 70), (x + dx + 70, base, z + 70), steel, omit=("bottom",))
-                mesh.box((x - 230, base - 1550, z - 140), (x + 230, base - 900, z + 140), steel)
-                mesh.box((x - 330, base - 1500, z - 110), (x - 230, base - 1000, z + 110), steel)
-                mesh.box((x + 230, base - 1500, z - 110), (x + 330, base - 1000, z + 110), steel)
-                mesh.sphere((x, base - 1720, z), 150, steel, rings=4, segments=8)
-                if o.get("spear", True):
-                    mesh.box((x + 360, base - 2600, z - 20), (x + 400, base, z + 20), iron)
-                    mesh.box((x + 345, base - 2850, z - 40), (x + 415, base - 2600, z + 40), steel)
+                self._armor(o)
             elif kind == "strip":
                 # Ceiling strip light: sits on the (possibly raised) ceiling of
                 # the zone that contains it.
@@ -1858,6 +1847,63 @@ class Builder:
             mesh.set_group(post.get("group"))
             self._lamp_post(post)
             mesh.set_group(None)
+
+    def _armor(self, o):
+        """Suit of armour standing at `at` on `base`, facing a side of the
+        room: pointed sabatons, greaves, knees, cuisses, a banded fauld, a
+        bulbous breastplate, pauldrons, arms (the right hand on the weapon),
+        gorget and a beaked helmet. `height` is the helmet top above the
+        base (2000 by default); `weapon` is "halberd" (shaft, axe blade,
+        spike), "lance" (a tall cone of a vamplate on a shaft) or "none"."""
+        mesh = self.mesh
+        x, z = o["at"]
+        base = o.get("base", self.floor)
+        k = o.get("height", 2000) / 3500.0
+        fx, fz = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[o.get("facing", "north")]
+        sx, sz = -fz, fx          # the suit's right hand side
+
+        def at(side, fwd, up):
+            return (x + (sx * side + fx * fwd) * k, base - up * k, z + (sz * side + fz * fwd) * k)
+
+        steel = self.use(o.get("material", "armor"))
+        shaft = self.use(o.get("shaft", "wood"))
+        seg = 8
+        for side in (-200, 200):
+            mesh.tube(at(side, -120, 75), at(side, 430, 72), 72 * k, steel, segments=6)          # sabaton
+            mesh.tube(at(side, 0, 60), at(side, 0, 900), 110 * k, steel, segments=seg)             # greave
+            mesh.sphere(at(side, 20, 960), 135 * k, steel, rings=4, segments=seg)                  # knee
+            mesh.tube(at(side, 0, 1000), at(side * 0.9, 0, 1700), 145 * k, steel, segments=seg)    # cuisse
+        for r, lo, hi in ((330, 1650, 1800), (355, 1800, 1930), (370, 1930, 2050)):                # fauld
+            mesh.tube(at(0, 0, lo), at(0, 0, hi), r * k, steel, segments=12)
+        mesh.sphere(at(0, 30, 2420), 370 * k, steel, rings=6, segments=12, stretch=1.25)          # breastplate
+        mesh.tube(at(0, 0, 2860), at(0, 0, 3010), 190 * k, steel, segments=seg)                     # gorget
+        for side in (-1, 1):
+            mesh.sphere(at(side * 420, 0, 2760), 240 * k, steel, rings=4, segments=seg, stretch=0.85)  # pauldron
+            elbow = at(side * 470, 90, 2080)
+            mesh.tube(at(side * 450, 0, 2700), elbow, 105 * k, steel, segments=6)
+            hand = at(side * 400, 300, 1850) if side > 0 else at(-430, 120, 1480)
+            mesh.tube(elbow, hand, 95 * k, steel, segments=6)
+            mesh.sphere(hand, 110 * k, steel, rings=4, segments=6)                                 # gauntlet
+        mesh.sphere(at(0, 0, 3200), 250 * k, steel, rings=6, segments=10, stretch=1.2)            # helmet
+        mesh.tube(at(0, 60, 3170), at(0, 330, 3140), 120 * k, steel, segments=6)                   # visor beak
+        mesh.tube(at(0, -40, 3430), at(0, -40, 3520), 60 * k, steel, segments=6)                   # crest
+        weapon = o.get("weapon", "halberd")
+        if weapon == "none":
+            return
+        foot, top = at(400, 300, 0), at(400, 300, 4600 if weapon == "halberd" else 4900)
+        mesh.tube(foot, top, 38 * k, shaft, segments=6)
+        if weapon == "halberd":
+            blade_lo, blade_hi = at(400, 300, 3650), at(400, 300, 4150)
+            tip = at(400, 300, 5000)
+            mesh.tube(top, tip, 22 * k, steel, segments=4)                                         # spike
+            # axe blade: a thin slab out to the suit's right of the shaft
+            out = at(400 + 380, 300, 0)
+            lo = (min(blade_lo[0], out[0]) - 18 * abs(fx), blade_hi[1], min(blade_lo[2], out[2]) - 18 * abs(fz))
+            hi = (max(blade_lo[0], out[0]) + 18 * abs(fx), blade_lo[1], max(blade_lo[2], out[2]) + 18 * abs(fz))
+            mesh.box(lo, hi, steel)
+        else:
+            for r, a, b in ((230, 1500, 1900), (175, 1900, 2400), (125, 2400, 3000), (75, 3000, 3700), (35, 3700, 4500)):
+                mesh.tube(at(400, 300, a), at(400, 300, b), r * k, steel, segments=8)              # vamplate cone
 
     def _chest(self, o):
         mesh, floor = self.mesh, self.floor

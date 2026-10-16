@@ -33,7 +33,7 @@ leaves = { color = [0.12, 0.22, 0.10] }
 stone = [0.22, 0.23, 0.25]
 wood = [0.26, 0.14, 0.10]
 door = [0.34, 0.20, 0.12]
-water = [0.16, 0.22, 0.22]
+water = [0.035, 0.045, 0.04]
 
 [lighting]
 ambient = [0.20, 0.21, 0.23]
@@ -77,7 +77,8 @@ top = -1100
 material = "iron"
 omit = ["bottom"]
 
-# Fountain: two round steps, the ring of rim stones, the water and the plinth
+# Fountain: two round steps and a thin rim around the dark basin.
+# The native views have no central freestanding plinth.
 [[object]]
 kind = "cylinder"
 at = [21618, 11088]
@@ -88,7 +89,7 @@ segments = 28
 group = "fountain"
 [[object]]
 kind = "cylinder"
-at = [22300, 11250]
+at = [21618, 11088]
 radius = 5150
 top = -500
 bottom = -250
@@ -97,7 +98,7 @@ segments = 28
 group = "fountain"
 [[object]]
 kind = "cylinder"
-at = [22878, 11358]
+at = [21618, 11088]
 radius = 5000
 top = -600
 bottom = -500
@@ -106,8 +107,8 @@ segments = 28
 group = "fountain"
 [[object]]          # the stone rim round the basin, water inside
 kind = "ring"
-at = [22878, 11358]
-inner = 3600
+at = [21618, 11088]
+inner = 4300
 outer = 5000
 top = -1300
 bottom = -600
@@ -118,21 +119,37 @@ fill_y = -950
 group = "fountain"
 [[object]]
 kind = "cylinder"
-at = [22878, 11358]
+at = [21618, 11088]
 radius = 4000
 top = -1050
 bottom = -600
 material = "water"
 segments = 24
 group = "fountain"
+
+# Raised rim end: cap centre triangulated from native camera 2 (65,53)
+# and camera 3 (40,97), agreeing within 66 world units.
 [[object]]
-kind = "cylinder"
-at = [22878, 11358]
-radius = 900
-top = -1800
-bottom = -1050
+kind = "box"
+box = [25500, 10450, 27000, 11550]
+top = -1500
+bottom = -600
 material = "stone"
-segments = 12
+group = "fountain"
+[[object]]
+kind = "box"
+box = [25420, 10370, 27080, 11630]
+top = -1570
+bottom = -1450
+material = "stone"
+group = "fountain"
+[[object]]
+kind = "pipe"
+from = [25700, -1510, 11000]
+to = [26800, -1510, 11000]
+radius = 290
+segments = 16
+material = "stone"
 group = "fountain"
 
 # Hedge beds and planters

@@ -424,6 +424,11 @@ static void DebugRoomChange_Trigger(void)
     g_pendingDoorRecord = (int)s_dbgDoorRecord;
     g_main_state_flags |= MSF_GAMEPLAY_ACTIVE;
     g_message_flags = 0;
+    // Leaving mid-cutscene (e.g. during the main hall opening) would keep its
+    // cinematic letterbox: the script that clears MSF_INTENSITY_RAMP never
+    // runs, and the bars stay drawn in every room after.
+    g_main_state_flags &= ~MSF_INTENSITY_RAMP;
+    g_spriteAnimIntensity = 0;
 
     g_rect.textureId = 0;
     g_rect.x = -160;
@@ -439,6 +444,18 @@ static void DebugRoomChange_Trigger(void)
     draw_rect(&g_rect, 0, 0);
     Task_sleep(1);
     StMask(0, 0);
+}
+
+// Port addition for the RE1_QA autopilot (QaMode.cpp): change to (stage
+// index, room) exactly as the menu's ROOM CHANGE does. False when the room has
+// no valid RDT.
+bool DebugRoomChange_Request(int stage, int room)
+{
+    if (stage < 0 || stage >= DBG_STAGE_COUNT || !DebugRoomSelectable(stage, room)) return false;
+    s_dbgStage = stage;
+    s_dbgRoom = room;
+    DebugRoomChange_Trigger();
+    return true;
 }
 
 static void DebugRoomChange_Draw(void)
@@ -559,6 +576,15 @@ void DebugRoomChange_ApplyPendingPlacement(void)
         return;
     }
 
+    // Three passes over the room's doors: a door whose neighbour has a paired
+    // record (the arrival the game itself uses) landing at floor level, then
+    // any paired arrival, then - only when no door has one - the first door
+    // with the dir heuristic. Taking the first door alone sent ROOM3050
+    // (fountain) to its shed door, whose neighbour has no record back, and
+    // the heuristic stood the player inside the shed wall's collision box;
+    // its lift door arrives at y=4320, inside the basin, once it is drained.
+    // The door from ROOM30F0 arrives at (5950,0,13800).
+    for (int pass = 0; pass < 3; ++pass)
     for (unsigned char* entry = table; entry <= tail; entry += 12) {
         if (entry[0] != 1) {            // room_check_actions[1] = door
             continue;
@@ -674,6 +700,10 @@ void DebugRoomChange_ApplyPendingPlacement(void)
                     }
                 }
             }
+        }
+
+        if ((pass < 2 && !pairedArrival) || (pass == 0 && spotY != 0)) {
+            continue;
         }
 
         // Fallback: the dir heuristic (edge of this room's own zone). Verified
@@ -1418,6 +1448,7 @@ int debug_menu_overlay(void)
     if (g_debugMenuOpen == 0) {
         if (f1Edge) {
             g_debugMenuOpen = 1;
+            dbg_printf("[debugmenu-test] opened room=%02X\n", (unsigned int)g_roomId);
             s_dbgContext = 0;
             s_dbgCursor = 0;
             // Clamp: only the seven base stages are listed.

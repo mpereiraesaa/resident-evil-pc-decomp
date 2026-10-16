@@ -5,31 +5,104 @@
 # pipe cluster overhead) ends at a double door north; the north passage runs
 # west to a double door in the west wall, beside the foot of the stair that
 # climbs north in the north-west. Doors cast from the views; ducts and pipes
-# are plain boxes.
+# are fitted boxes. Ceiling height is confirmed by the rear joints in
+# original cameras 1 and 2; the duct hangs below it. Door and vent fronts
+# use measured native artwork, with clean grain on unseen concrete.
 room = "ROOM5050"
 title = "Lab B3 passage"
 seed = 5050
 
+unpainted = ["concrete.ceiling", "concrete.trim", "concrete.column", "concrete.west", "hazard", "iron", "steel", "velvet"]
+untiled = ["iron", "steel", "velvet", "iron.duct", "iron.cluster"]
+projection = { min_sharpness = 0.012, tile_fade = 2000 }
+# Cameras 0/1 retain the fitted door/vent/plate art; their broad wall
+# projections duplicate the vents beside their fronts. Reject oblique
+# door art on concrete and use its native grain on the west leg.
+projection_cameras = { "concrete"=[2,3,4,5,6,7], "double_door.west"=[0], "double_door.east"=[4], "double_door.exit"=[4], "double_door.north"=[6], "paper.exit"=[4], "grating.north"=[1], "grating.south"=[2], "paper.plate"=[1], "iron.duct"=[2], "iron.cluster"=[5] }
+projection_sharpness = { "double_door.west"=0.0, "double_door.east"=0.0, "double_door.exit"=0.0, "double_door.north"=0.0, "paper.exit"=0.0, "grating.north"=0.0, "grating.south"=0.0, "paper.plate"=0.0 }
+projection_fade = { "double_door.west"=0.0, "double_door.east"=0.0, "double_door.exit"=0.0, "double_door.north"=0.0, "paper.exit"=0.0, "grating.north"=0.0, "grating.south"=0.0, "paper.plate"=0.0 }
+projection_facing = { "concrete"=0.65, "double_door.west"=0.1, "double_door.exit"=0.1, "double_door.east"=0.1, "paper.exit"=0.1 }
+projection_edge_exempt = ["double_door.west", "double_door.east", "double_door.exit", "double_door.north", "paper.exit", "grating.north", "grating.south", "paper.plate"]
+[[exemplar]]
+material = "concrete"
+camera = 2
+at = [2328, -2332, 5698]
+a = [2328, -2346, 6233]
+b = [2328, -1823, 5694]
+side = 800
+[[exemplar]]
+material = "concrete.floor"
+camera = 1
+at = [5151, 0, 14237]
+a = [5030, 0, 14274]
+b = [5248, 0, 14548]
+side = 1000
+[[exemplar]]
+material = "concrete.ceiling"
+camera = 1
+at = [4850, -7000, 6305]
+a = [4360, -7000, 6456]
+b = [4743, -7000, 5321]
+side = 1000
+[[exemplar]]
+material = "concrete.trim"
+like = "concrete.floor"
+[[exemplar]]
+material = "concrete.west"
+like = "concrete"
+[[exemplar]]
+material = "concrete.column"
+like = "concrete"
+[[exemplar]]
+material = "double_door.east"
+camera = 4
+at = [23330, -2467, 3915]
+a = [23330, -2508, 3667]
+b = [23330, -2216, 3869]
+side = 600
+[[exemplar]]
+material = "double_door.west"
+like = "double_door.east"
+[[exemplar]]
+material = "double_door.exit"
+like = "double_door.east"
+[[exemplar]]
+material = "double_door.north"
+like = "double_door.east"
+
 [shell]
 floor = 0
-ceiling = -5000
+ceiling = -7000
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
-skirting = 120
+skirting = 0
 trim = "concrete.trim"
 cell = 900
 
 [materials]
+"iron.duct" = [0.12,0.13,0.14]
+"iron.cluster" = [0.12,0.13,0.14]
+"concrete.column" = [0.38,0.46,0.52]
+"concrete.west" = [0.38,0.46,0.52]
+"double_door.west" = [0.36,0.28,0.20]
+"double_door.east" = [0.36,0.28,0.20]
+"double_door.exit" = [0.36,0.28,0.20]
+"double_door.north" = [0.36,0.28,0.20]
+"paper.exit" = [0.60,0.70,0.45]
+"grating.north" = [0.25,0.27,0.28]
+"grating.south" = [0.25,0.27,0.28]
+"paper.plate" = [0.45,0.47,0.48]
 concrete = { color = [0.38, 0.46, 0.52], stains = 0.7, panels = 1, tile = [3200, 4000] }
 "concrete.trim" = { color = [0.22, 0.26, 0.28], stains = 0.2 }
 "concrete.floor" = { color = [0.25, 0.29, 0.32], stains = 0.7 }
 "concrete.ceiling" = { color = [0.16, 0.18, 0.20], stains = 0.3 }
 "double_door.lab" = [0.36, 0.28, 0.20]
 iron = [0.12, 0.13, 0.14]
-steel = [0.62, 0.64, 0.66]
+steel = [0.60, 0.62, 0.64]
 grating = { color = [0.50, 0.54, 0.56], tile = [700, 700] }
-"stripes.hazard" = { color = [0.10, 0.10, 0.09], stripe = [0.70, 0.58, 0.12], count = 14 }
+# Uniform diagonal paint avoids wallpaper bars and mirrored art chevrons.
+"hazard" = { color = [0.10, 0.10, 0.09], stripe = [0.70, 0.58, 0.12], count = 4 }
 velvet = [0.55, 0.08, 0.06]
 
 [lighting]
@@ -43,6 +116,8 @@ box = [13536, 1800, 23400, 4374]
 floor_along = "x"
 [[zone]]            # west leg
 box = [2328, 7632, 6100, 17262]
+# Distant views displace low vent art on this plane; fitted fronts keep it.
+wall_materials = { west = "concrete.west" }
 [[zone]]            # east leg
 box = [20574, 4374, 23400, 17262]
 [[zone]]            # north passage
@@ -56,35 +131,35 @@ ceiling = -7000
 
 [[door]]            # double door in the east wall at the end of the south corridor
 wall = "east"
-span = [2300, 4300]
+span = [1850, 4620]
 top = -3300
-material = "double_door.lab"
+material = "double_door.east"
 frame = "iron"
 [[door]]            # EXIT double door on the jutting block's south face
 wall = "north"
 line = 4374
-span = [15600, 17800]
-top = -3300
-material = "double_door.lab"
+span = [15250, 17750]
+top = -3550
+material = "double_door.exit"
 frame = "iron"
 [[object]]          # green EXIT sign over it
 kind = "box"
-box = [16200, 4300, 17200, 4374]
-top = -3900
-bottom = -3550
-material = "statue"
+box = [16050, 4240, 17050, 4374]
+top = -4230
+bottom = -3850
+material = "paper.exit"
 [[door]]            # double door at the north end of the east leg
 wall = "north"
 line = 21672
-span = [20800, 22700]
+span = [20400, 23000]
 top = -3300
-material = "double_door.lab"
+material = "double_door.north"
 frame = "iron"
 [[door]]            # double door in the west wall at the end of the north passage
 wall = "west"
-span = [17700, 19800]
+span = [15800, 19000]
 top = -3300
-material = "double_door.lab"
+material = "double_door.west"
 frame = "iron"
 
 [[stair]]           # stair climbing north out of the north-west bay
@@ -206,61 +281,63 @@ newels = [false, false]
 at = [20160, 7758]
 top = -5000
 radius = 756
-material = "concrete"
+material = "concrete.column"
 
 [[object]]          # braced duct hung under the south corridor ceiling
 kind = "box"
 box = [9800, 1800, 14400, 7632]
 top = -5000
 bottom = -4000
-material = "iron"
+material = "iron.duct"
 [[object]]          # pipe cluster over the east leg
 kind = "box"
 box = [20574, 8500, 23400, 12500]
 top = -5000
 bottom = -4300
-material = "iron"
+material = "iron.cluster"
 [[object]]
 kind = "box"
 box = [21300, 8500, 21500, 12500]
 top = -4300
 bottom = -4150
 material = "velvet"
-[[object]]          # pipes along the west wall of the south corridor end
-kind = "box"
-box = [2328, 2600, 2500, 7000]
-top = -3500
-bottom = -3350
-material = "steel"
-[[object]]          # vents low on the west wall
-kind = "box"
-box = [2328, 12800, 2400, 13900]
-top = -900
-bottom = -250
-material = "grating"
 [[object]]
-kind = "box"
-box = [2328, 5600, 2400, 6600]
-top = -900
-bottom = -250
-material = "grating"
-
+kind = "panel"
+corners = [[2400, -800, 13150], [2400, -50, 13150], [2400, -50, 14150], [2400, -800, 14150]]
+thickness = 72
+material = "grating.north"
+back_material = "iron"
+edge_material = "iron"
+[[object]]
+kind = "panel"
+corners = [[2400, -760, 6760], [2400, 0, 6760], [2400, 0, 7870], [2400, -760, 7870]]
+thickness = 72
+material = "grating.south"
+back_material = "iron"
+edge_material = "iron"
+[[object]]
+kind = "panel"
+corners = [[2400, -700, 8525], [2400, -120, 8525], [2400, -120, 9500], [2400, -700, 9500]]
+thickness = 72
+material = "paper.plate"
+back_material = "iron"
+edge_material = "iron"
 [[object]]          # hazard stripes along the east leg and north passage walls
 kind = "box"
 box = [20574, 4374, 20600, 17262]
 top = -380
-material = "stripes.hazard"
+material = "hazard"
 [[object]]
 kind = "box"
 box = [23374, 4374, 23400, 17262]
 top = -380
-material = "stripes.hazard"
+material = "hazard"
 [[object]]
 kind = "wall_band"
 wall = "north"
 span = [5004, 20052]
 y = [-380, 0]
-material = "stripes.hazard"
+material = "hazard"
 rail = false
 
 [[object]]
@@ -283,32 +360,32 @@ kind = "strip"
 at = [3600, 21500]
 
 [[light]]
-at = [7000, -4400, 4800]
+at = [7000, -6400, 4800]
 color = [0.90, 0.96, 1.0]
 strength = 0.5
 reach = 7000
 [[light]]
-at = [18000, -4400, 3100]
+at = [18000, -6400, 3100]
 color = [0.90, 0.96, 1.0]
 strength = 0.45
 reach = 6000
 [[light]]
-at = [4200, -4400, 12500]
+at = [4200, -6400, 12500]
 color = [0.90, 0.96, 1.0]
 strength = 0.45
 reach = 7000
 [[light]]
-at = [22000, -4400, 14000]
+at = [22000, -6400, 14000]
 color = [0.90, 0.96, 1.0]
 strength = 0.45
 reach = 7000
 [[light]]
-at = [12000, -4400, 18700]
+at = [12000, -6400, 18700]
 color = [0.90, 0.96, 1.0]
 strength = 0.45
 reach = 8000
 [[light]]
-at = [3600, -4400, 21500]
+at = [3600, -6400, 21500]
 color = [0.90, 0.96, 1.0]
 strength = 0.4
 reach = 6000

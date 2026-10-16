@@ -9,6 +9,7 @@
 room = "ROOM3070"
 title = "Underground entry"
 seed = 3070
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -111,3 +112,16 @@ at = [-3200, 20000]
 candles = 1
 strength = 0.5
 reach = 3600
+
+[[exemplar]]
+# Camera 4 floor stones keep the unseen cave faces from stretching edge-on art.
+material = "rock.cave"
+camera = 4
+at = [2341.5, 0, 18710.2]
+a = [3241.5, 0, 18710.2]
+b = [2341.5, 0, 19610.2]
+side = 2400
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

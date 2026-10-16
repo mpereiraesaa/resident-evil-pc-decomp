@@ -1,15 +1,16 @@
-# Water gate: a dark garden of stone paths and low walls over pools of
-# water, under the night sky. The south entry path (x 21000-24300) runs
-# between tree masses from the arched gate up to the low cross wall at
-# z 10710-11736; north of it the west pool (block 8) with the black iron
-# sluice frame and its dial pillar (camera 3) and the east channel. A lawn
-# west of the pool, a stone wall along the west path. Approximate: the pool
-# basins are flat water slabs at floor level (the originals show them sunk,
-# with a ladder down from the cross wall), the arched balustrades are not
-# modelled, and the west door is kept from an earlier reading unconfirmed.
+# Water gate: garden paths at Y=0 surround a sunken crossing at Y=2700.
+# The lower walk bounds follow the two ladder action targets and collision
+# pool/channel edges; Y=2700 is the original ladder landing (0x0a8c), and
+# projects onto the stone landing in cameras 0, 2 and 4. The drained basin
+# lies below the crossing; the original runtime water supplies its raised state. The west exit is an elevator interaction, not the invented
+# wooden door previously placed on the west wall.
 room = "ROOM3010"
 title = "Water gate"
 seed = 3010
+unpainted = ["rock.flag", "iron.dark", "brick.basin"]
+
+[projection_cameras]
+"steel.sign" = [3]
 
 [shell]
 floor = 0
@@ -24,6 +25,7 @@ trim = "stone"
 cell = 1200
 
 [materials]
+"brick.basin" = { color = [0.36, 0.38, 0.32], tile = [2400, 2400] }
 "rock.flag" = { color = [0.30, 0.32, 0.28], tile = [2000, 2000] }
 "brick.stone" = { color = [0.36, 0.38, 0.32], rows = 6, per_row = 3, ivy = 0.4, stains = 0.4, tile = [2400, 1500] }
 stone = [0.638, 0.667, 0.609]
@@ -37,8 +39,17 @@ leaves = { color = [0.30, 0.44, 0.28] }
 [lighting]
 ambient = [0.14, 0.17, 0.17]
 
-[[zone]]            # the whole garden: forest beyond its stone boundary walls
-box = [1980, 2880, 29286, 28764]
+[[zone]]            # south garden and entry landing
+box = [1980, 2880, 29286, 11736]
+[[zone]]            # north garden and upper landing
+box = [1980, 24624, 29286, 28764]
+[[zone]]            # west garden beside the basin
+box = [1980, 11736, 13176, 24624]
+[[zone]]            # basin: the upper floor must not cover the lower crossing
+box = [13176, 11736, 29286, 24624]
+open_floor = true
+depth = 3600
+shaft_material = "brick.basin"
 
 [[door]]            # the arched gate at the end of the south path (camera 0)
 wall = "south"
@@ -46,26 +57,44 @@ span = [21400, 23900]
 top = -3300
 material = "door"
 frame = "stone"
-[[door]]
-wall = "west"
-span = [19000, 22464]
-top = -3600
-material = "door"
-frame = "stone"
 
-# Water on either side of the paths
-[[slab]]            # the west pool, north of the cross wall (block 8)
-box = [13500, 11736, 20394, 22464]
-top = -5
+# Water below the stone crossing. The floor art supplies its dark surface.
+[[slab]]            # west basin (block 8)
+box = [13176, 11736, 20394, 24624]
+top = 3300
 thickness = 100
 top_material = "water"
 bottom_material = "water"
 [[slab]]
-box = [24300, 11304, 29286, 24624]
-top = -5
+box = [24300, 11736, 29286, 24624]
+top = 3300
 thickness = 100
 top_material = "water"
 bottom_material = "water"
+[[slab]]            # original ladder landing at Y=0x0a8c
+box = [20394, 11736, 24300, 24624]
+top = 2700
+thickness = 900
+top_material = "rock.flag"
+bottom_material = "brick.basin"
+
+[[object]]          # south ladder: action target X=22250, Z=11223
+kind = "ladder"
+box = [21350, 11760, 23150, 11900]
+top = -300
+bottom = 2700
+spacing = 450
+rail = 100
+material = "rust"
+[[object]]          # north ladder: action target X=22250, Z=25146
+kind = "ladder"
+box = [21350, 24460, 23150, 24600]
+top = -300
+bottom = 2700
+spacing = 450
+rail = 100
+material = "rust"
+
 [[object]]          # stone wall between the west path and the lawn (camera 7, right)
 kind = "box"
 box = [6012, 3348, 7218, 18702]
@@ -82,23 +111,10 @@ omit = ["bottom"]
 # Low stone walls along the paths
 [[object]]
 kind = "box"
-box = [13176, 11736, 13500, 22464]
-top = -500
-material = "stone"
-omit = ["bottom"]
-[[object]]
-kind = "box"
 box = [10300, 6642, 10656, 22464]
 top = -500
 material = "stone"
 omit = ["bottom"]
-[[object]]
-kind = "rail"
-from = [13400, 22464]
-to = [21150, 22464]
-height = 900
-spacing = 500
-material = "iron"
 # Trees flank the south entry path (camera 1): blocks 19 east and 25 west
 [[object]]
 kind = "box"
@@ -119,12 +135,6 @@ to = [20934, 10710]
 height = 1000
 spacing = 900
 material = "wood"
-[[object]]          # the low cross wall the paths meet at (block 17)
-kind = "box"
-box = [13752, 10710, 29286, 11736]
-top = -500
-material = "stone"
-omit = ["bottom"]
 
 # Black iron sluice frame over the west pool (camera 3): a beam along
 # z 17600 on posts, and the tall control pillar (block 12) with its dial sign
@@ -182,18 +192,6 @@ box = [1980, 25956, 9414, 28764]
 top = -4500
 material = "brick.stone"
 omit = ["bottom"]
-[[object]]          # low wall along the east channel
-kind = "box"
-box = [24300, 11304, 24600, 24624]
-top = -500
-material = "stone"
-omit = ["bottom"]
-[[object]]          # pump control box
-kind = "box"
-box = [23616, 23850, 25470, 25146]
-top = -1800
-material = "iron"
-omit = ["bottom"]
 
 [[light]]
 at = [12000, -2500, 15000]
@@ -205,3 +203,31 @@ at = [22000, -2500, 10000]
 color = [0.70, 0.85, 0.95]
 strength = 0.25
 reach = 8000
+
+# Clean south landing paving; avoid projecting rails and sluice furniture
+# onto the walk surfaces from oblique cameras.
+[[exemplar]]
+material = "rock.flag"
+camera = 0
+at = [21100, 0, 8000]
+side = 1500
+
+# The sluice frame is black metal in camera 3, not the green-grey garden
+# fragments that other oblique views paint over its narrow faces.
+[[exemplar]]
+material = "iron.dark"
+camera = 3
+at = [15000, -1830, 17750]
+a = [15350, -1830, 17750]
+b = [15000, -1480, 17750]
+side = 350
+
+# Drained camera 4 exposes the basin masonry. Use its clean north wall
+# rather than projecting upper garden foliage and rails below the waterline.
+[[exemplar]]
+material = "brick.basin"
+camera = 4
+at = [24500, 0, 24624]
+a = [26900, 0, 24624]
+b = [24500, 2400, 24624]
+side = 2400

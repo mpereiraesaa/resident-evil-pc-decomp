@@ -7,6 +7,7 @@
 room = "ROOM3080"
 title = "Branched passage"
 seed = 3080
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
 
 [shell]
 floor = 0
@@ -145,3 +146,23 @@ at = [6376, -4450, 18420]
 color = [1.0, 0.92, 0.65]
 strength = 1.0
 reach = 6000
+
+[[exemplar]]
+material = "rock.cave"
+camera = 5
+at = [11574, -1608.5, 9820.65]
+a = [11574, -1608.5, 10720.65]
+b = [11574, -2508.5, 9820.65]
+side = 1600
+
+[[exemplar]]
+material = "rock.floor"
+camera = 0
+at = [7515, 0, 15075]
+a = [8415, 0, 15075]
+b = [7515, 0, 15975]
+side = 1600
+
+[[exemplar]]
+material = "stone"
+like = "rock.cave"

@@ -11,6 +11,7 @@
 #include "SpriteRenderer.h"
 #include "TmdRenderer.h"
 #include "TranslationBank.h"
+#include "Profile.h"
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
@@ -22,6 +23,9 @@ extern void Flg_on(int baseAddr, unsigned int bitIndex);
 extern void room_event_item_pickup(void);        // 0x00451700
 extern void display_room_camera_bg(void);
 extern void rearrange_item_slots(void);
+extern bool Room3D_IsActive(void);
+extern bool ModernCamera_Active(void);   // ModernCamera.cpp
+extern void Room3D_Render(void);
 
 // ============================================================================
 // Pending sprite queue (filled by AddTintSprite / draw_rect / OT_InsertPrimitive,
@@ -45,6 +49,9 @@ extern void rearrange_item_slots(void);
 // crop follows the projected player with a small safe band and snaps to the
 // right place on a camera cut, matching fixed-camera scene composition.
 static float s_widescreenPan = 30.0f;
+// True while a fixed camera's room is drawn natively wide (WIDE_4_3): the 3D
+// room continues past the 4:3 frame, so full-screen rects must too.
+static bool s_presentWide = false;
 static unsigned int s_widescreenCameraKey = 0xFFFFFFFFu;
 
 static float ProjectPlayerScreenY(void)
@@ -70,6 +77,7 @@ static void UpdatePresentation(void)
 {
     MarniDX* dx = Marni_DX();
     if (!dx) return;
+    s_presentWide = false;
     if (!g_bWidescreen) {
         dx->SetPresentation(MARNI_PRESENT_STRETCH);
         s_widescreenCameraKey = 0xFFFFFFFFu;
@@ -82,6 +90,16 @@ static void UpdatePresentation(void)
         g_debugMenuOpen == 0;
     if (!scene) {
         dx->SetPresentation(MARNI_PRESENT_FIT_4_3);
+        s_widescreenCameraKey = 0xFFFFFFFFu;
+        return;
+    }
+
+    // A fixed camera over a Room3D mesh renders natively wide: the original
+    // frame stays whole in the middle and the mesh fills the sides, instead
+    // of cropping the top and bottom off the authored shot.
+    if (Room3D_IsActive() && !ModernCamera_Active()) {
+        dx->SetPresentation(MARNI_PRESENT_WIDE_4_3);
+        s_presentWide = true;
         s_widescreenCameraKey = 0xFFFFFFFFu;
         return;
     }
@@ -100,7 +118,8 @@ static void UpdatePresentation(void)
     // returns smoothly to player follow. This only changes presentation of the
     // authored frame, so camera logic, masks and collision stay untouched.
     float rightY = 0.0f;
-    if (MarniXInput::GetRightStick(NULL, &rightY, NULL)) {
+    // (The modern follow camera uses the right stick to orbit instead.)
+    if (!ModernCamera_Active() && MarniXInput::GetRightStick(NULL, &rightY, NULL)) {
         target -= rightY * travelLimit;
     }
     if (target < 0.0f) target = 0.0f;
@@ -295,6 +314,12 @@ void draw_rect(RectDrawDesc* rect, int blend, int flags)
     float gameY = (float)(rect->y + g_ScreenOffsetY);
     float gameW = (float)rect->w;
     float gameH = (float)rect->h;
+    // Full-width rects (fades, flashes, the cinematic letterbox) also cover
+    // the sides of a natively wide room.
+    if (s_presentWide && gameW >= 320.0f) {
+        gameX -= 160.0f;
+        gameW += 320.0f;
+    }
 
     // Scale game-space (320x240) to the real backbuffer (see AddTintSprite).
     float scaleX, scaleY;
@@ -533,10 +558,13 @@ void FrameRateGovernor(void)
             // scene, then replay it at the current pose for the next refresh.
             // No game/update routine is called a second time.
             auto renderQueuedScene = [&](float poseAlpha) {
+                // A valid opt-in room mesh shares the depth buffer with TMDs,
+                // so draw it first in each interpolated scene replay.
+                { ProfileScope scope(PROFILE_ROOM3D); Room3D_Render(); }
                 // Collision boundaries belong between the background and
                 // geometry in both passes so actors occlude them consistently.
                 CollisionDebug_Draw();
-                FlushTmdObjects(poseAlpha);
+                { ProfileScope scope(PROFILE_TMD); FlushTmdObjects(poseAlpha); }
 
                 // An overlay inside the command-sprite range must be
                 // interleaved at its ordering-table depth. The pending list is
@@ -675,6 +703,9 @@ void OT_InsertPrimitive(void* prim, unsigned int depth)
     if (p[0] != 1) return;
 
     if (g_displayImageSRV == MARNI_NULL_HANDLE) return;
+    // Only replace the pre-rendered backdrop when the opted-in mesh loaded.
+    // Invalid or missing assets keep the original image path untouched.
+    if (Room3D_IsActive()) return;
     // Menu-mode bit hides the room bg quad (the real menus draw their own
     // graphics). The F1 debug menu keeps the frozen game visible underneath,
     // so don't drop the bg while it is open - its flag editor can set this

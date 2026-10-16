@@ -1055,7 +1055,9 @@ class Builder:
             self.mesh.set_group(p.get("group"))
             canvas = self.use(p.get("material", "painting"))
             frame = self.use(p.get("frame", "brass"))
-            if side in ("west", "east"):
+            if p.get("lean"):
+                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
+            elif side in ("west", "east"):
                 x = line + d[0] * 70
                 origin = (x, bottom, a) if d[0] > 0 else (x, bottom, b)
                 eu = (0, 0, 1) if d[0] > 0 else (0, 0, -1)
@@ -1076,6 +1078,43 @@ class Builder:
                 for ya, yb in ((top - 110, top), (bottom, bottom + 110)):
                     self.mesh.box((a - 110, ya, za), (b + 110, yb, zb), frame)
             self.mesh.set_group(None)
+
+    def _oriented_box(self, origin, eu, ev, en, lu, lv, ln, material):
+        """A box spanned by orthonormal eu, ev, en from `origin`, faces outward."""
+        corner = [origin[k] + eu[k] * lu + ev[k] * lv + en[k] * ln for k in range(3)]
+        for start, a, b, la, lb, out in (
+                (origin, eu, ev, lu, lv, [-x for x in en]), (origin, eu, en, lu, ln, [-x for x in ev]),
+                (origin, ev, en, lv, ln, [-x for x in eu])):
+            far = [corner[k] - a[k] * la - b[k] * lb for k in range(3)]
+            for o, outward in ((start, out), (far, [-x for x in out])):
+                normal = cross(a, b)
+                flip = sum(normal[k] * outward[k] for k in range(3)) < 0
+                self.mesh.rect(tuple(o), tuple(a), tuple(b), la, lb, material, flip)
+
+    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame):
+        """A painting hung forward on its cord: the bottom 70 off the wall,
+        the top `lean` further into the room (the gallery's tilted frames)."""
+        d = SIDES[side]
+        n = (d[0], 0.0, d[2])
+        if side in ("west", "east"):
+            eu = (0.0, 0.0, 1.0) if d[0] > 0 else (0.0, 0.0, -1.0)
+            start = (line + d[0] * 70, bottom, a if d[0] > 0 else b)
+        else:
+            eu = (-1.0, 0.0, 0.0) if d[2] > 0 else (1.0, 0.0, 0.0)
+            start = (b if d[2] > 0 else a, bottom, line + d[2] * 70)
+        height = bottom - top
+        length = math.hypot(height, lean)
+        ev = (n[0] * lean / length, -height / length, n[2] * lean / length)
+        en = cross(eu, ev)
+        width = b - a
+        self.mesh.rect(start, eu, ev, width, length, canvas)
+        bar, back, front = 110, 70, 40
+
+        def at(u, v, w):
+            return tuple(start[k] + eu[k] * u + ev[k] * v + en[k] * w for k in range(3))
+        for u0, v0, lu, lv in ((-bar, -bar, bar, length + 2 * bar), (width, -bar, bar, length + 2 * bar),
+                               (0, -bar, width, bar), (0, length, width, bar)):
+            self._oriented_box(at(u0, v0, -back), eu, ev, en, lu, lv, back + front, frame)
 
     def sconces(self):
         mesh = self.mesh

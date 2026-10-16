@@ -137,6 +137,22 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('exemplar plaster 2 900 7000 -3900 3000 7000 -3900 3900 7000 -4800 3000',
                       builder.hides_text().splitlines())
 
+    def test_leaning_painting_tilts_out_from_its_wall(self):
+        _, mesh = self.build('[[painting]]\nwall = "south"\nspan = [3000, 4000]\ny = [-3000, -2000]\nlean = 300\n')
+        verts, material, canvas = [], None, set()
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(x) for x in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'painting':
+                face = [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]
+                canvas.update(face)
+        # Bottom 70 off the south wall (z 2250), the top 300 further in.
+        self.assertEqual({round(z) for x, y, z in canvas if round(y) == -2000}, {2320})
+        self.assertEqual({round(z) for x, y, z in canvas if round(y) == -3000}, {2620})
+        self.assertEqual({round(x) for x, y, z in canvas}, {3000, 3500, 4000})
+
     def test_new_kinds_add_geometry(self):
         _, empty = self.build('')
         for kind in (

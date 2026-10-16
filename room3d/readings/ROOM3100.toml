@@ -13,8 +13,9 @@
 #
 # The camera keeps its original background (backdrop): the fixed view is the
 # original picture, as in the original game, so nothing here is painted from
-# it, and the game builds no art tiles from a backdrop camera: every surface
-# keeps its procedural texture, toned to camera 0's art. Nothing
+# it; the rock, timber and stone tile squares of camera 0's art (a backdrop
+# camera still supplies named squares). The dark lower well and the water
+# keep their procedural look: the art is black there. Nothing
 # in the room locks the camera, so the modern camera follows the player
 # during the ride and shows this mesh.
 #
@@ -51,6 +52,7 @@ forest = { color = [0.14, 0.22, 0.12] }
 "stone.stair" = [0.38, 0.38, 0.37]
 wood = [0.42, 0.24, 0.12]
 "wood.dark" = [0.26, 0.15, 0.08]
+"wood.plain" = [0.50, 0.33, 0.20]   # beams and guide brackets: plain, lighter timber
 "iron.rail" = [0.45, 0.20, 0.08]
 water = [0.02, 0.05, 0.08]
 
@@ -509,25 +511,25 @@ kind = "box"
 box = [20380, 12300, 22060, 12500]
 top = -1500
 bottom = -1300
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20380, 13900, 22060, 14100]
 top = -1500
 bottom = -1300
-material = "wood.dark"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20380, 12500, 20520, 13900]
 top = -1500
 bottom = -1300
-material = "wood.dark"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21950, 12500, 22060, 13900]
 top = -1500
 bottom = -1300
-material = "wood.dark"
+material = "wood.plain"
 [[object]]          # the fluted centre column, set back behind the posts
 kind = "box"
 box = [21040, 12450, 21515, 12750]
@@ -541,157 +543,157 @@ kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 1300
 bottom = 1380
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 650
 bottom = 730
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 2600
 bottom = 2680
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 1950
 bottom = 2030
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 3900
 bottom = 3980
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 3250
 bottom = 3330
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 5200
 bottom = 5280
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 4550
 bottom = 4630
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 6500
 bottom = 6580
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 5850
 bottom = 5930
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 7800
 bottom = 7880
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 7150
 bottom = 7230
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 9100
 bottom = 9180
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 8450
 bottom = 8530
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 10400
 bottom = 10480
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 9750
 bottom = 9830
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 11700
 bottom = 11780
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 11050
 bottom = 11130
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 13000
 bottom = 13080
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 12350
 bottom = 12430
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 14300
 bottom = 14380
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 13650
 bottom = 13730
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 15600
 bottom = 15680
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 14950
 bottom = 15030
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 16900
 bottom = 16980
-material = "wood"
+material = "wood.plain"
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 16250
 bottom = 16330
-material = "wood"
+material = "wood.plain"
 
 # The rusty iron railing on the floor's inner edge: a leaning frame in the
 # art (its far post stands taller, the rail slopes toward the camera)
@@ -738,3 +740,36 @@ color = [0.85, 0.86, 0.90]
 strength = 0.45
 reach = 6000
 
+# Squares of camera 0's art: the rock of the near west wall (a square on the
+# wall's tangent plane round frame pixel 240, 250 of the HD art, where the
+# joints are fewest: the game mirrors a tile, and strong joints crossing its
+# edges turned into diamonds), the fluted centre column's face (on the posts
+# and column only: its flutes laid along a beam read as a barcode), and one
+# lit tread of the lower stair.
+[[exemplar]]
+material = "rock.well"
+camera = 0
+at = [20042, 1364, 13957]
+a = [19379, 1364, 12957]
+b = [20042, 2564, 13957]
+side = 1200
+[[exemplar]]
+material = "wood"
+camera = 0
+at = [21040, 520, 12450]
+a = [21515, 520, 12450]
+b = [21040, 995, 12450]
+side = 475
+[[exemplar]]
+material = "wood.dark"
+like = "wood"
+[[exemplar]]
+material = "stone.stair"
+camera = 0
+at = [25682, 5620, 10878]
+a = [26000, 5620, 10841]
+b = [25718, 5620, 11195]
+side = 320
+[[exemplar]]
+material = "stone.floor"
+like = "stone.stair"

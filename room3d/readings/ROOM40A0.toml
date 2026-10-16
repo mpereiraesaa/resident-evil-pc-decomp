@@ -2,15 +2,55 @@
 # an iron bed in the middle with its head north, a bookcase on drawers and a
 # nightstand against the north wall, a desk with a lamp in the south, framed
 # prints; doors at the corridor's west end, on its north wall, and on the
-# bedroom's east wall. Furniture placed from projected collision.
+# bedroom's east wall. Measured from the HD art (2026-10-16): the east wall
+# at x 14958 (cams 3 and 5 floor lines); its door z 4400-5810, top -3200
+# (cam5, cam2 within 100); its print at z 8040-9800, y -1950..-3260 (cams 3
+# and 5 within 130), and no print on the north wall (cam3 sees that wall
+# bare). The bookcase's front at z 10900 (cam3's base line), x 11270-13700,
+# top -3300 (two points within 5), on a drawer base; the north wall behind
+# it at 11250 (hidden; approximate). The nightstand x 13660-14958, front
+# 10000, top -1000 (cam3). The bed x 9400-11250, z 4700-8420 (the foot's
+# east knob triangulated cams 2+3 at (11250, -1821, 4697), gap 31; the head
+# knobs at the same height from cam3), its ends tall tubular iron with
+# knobs at -1820, the mattress at -800; the reading had it on its wider
+# collision footprint. No camera shows a rug: it is gone. The ceiling is
+# -5300 (cam3 -5220 on the north wall, cam5 -5390 on the east wall).
+# Unseen walls tile from cam5's vertical planks on the east wall (the
+# automatic tile ran horizontal boards along the south wall), the blanket
+# from a plain patch of cam2's blanket, wood (desk, chair, drawer base) from the planks. The
+# print is painted by cam3 alone: cams 2, 4 and 5 each painted a piece of it
+# a little off, and it broke into steps.
+# In the walked game state a tall cabinet (an entity) stands in front of the
+# east door, holding the player at x 13540 there.
+# Remaining: the desk's top (too dark in every view to cut) shows the wall's
+# planks as broad slats; close views show a dark strip under the bookcase's
+# top board; the walk's stops in front of the east door are blocked by
+# that cabinet.
 room = "ROOM40A0"
 title = "Room 003"
 backdrop = [6]  # camera 6 is a close-up of the desk drawer
 seed = 4100
+projection_cameras = { paper = [3], "wood.frame" = [3] }
+projection_sharpness = { paper = 0.0, "wood.frame" = 0.0 }
+[[exemplar]]        # cam5: planks on the east wall between the door and the print
+material = "planks.wall"
+camera = 5
+at = [14958, -2000, 6100]
+side = 1000
+a = [14958, -2000, 7100]
+b = [14958, -3000, 6100]
+[[exemplar]]        # cam2: plain lit blanket between two bars of the foot end
+material = "linen"  # (cam3's squares held its folds or the foot rail's bars,
+camera = 2          # which repeated as blotches and diamonds)
+at = [10660, -800, 5240]
+side = 130
+[[exemplar]]
+material = "wood"
+like = "planks.wall"
 
 [shell]
 floor = 0
-ceiling = -4400
+ceiling = -5300
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
@@ -28,6 +68,8 @@ carpet = { color = [0.50, 0.36, 0.24], motif = [0.64, 0.50, 0.32] }
 
 "carpet.plain" = { color = [0.34, 0.22, 0.12], motif = [0.34, 0.22, 0.12] }
 "border.plain" = { color = [0.24, 0.15, 0.08], motif = [0.24, 0.15, 0.08] }
+"steel.bed" = [0.20, 0.18, 0.16]
+"wood.frame" = [0.62, 0.56, 0.44]
 paper = [0.66, 0.64, 0.56]
 
 [lighting]
@@ -37,7 +79,7 @@ ambient = [0.28, 0.24, 0.17]
 box = [1890, 1962, 14958, 4194]
 floor_along = "x"
 [[zone]]
-box = [9324, 4194, 14958, 10944]
+box = [9324, 4194, 14958, 11250]
 
 [[door]]            # end of the corridor (west)
 wall = "west"
@@ -52,29 +94,81 @@ top = -3300
 material = "door"
 [[door]]            # east wall of the bedroom
 wall = "east"
-span = [4600, 6200]
-top = -3300
+span = [4400, 5810]
+top = -3200
 material = "door"
 
-# Furniture placed by projecting the collision blocks into the seven views.
-[[object]]          # iron bed (block 1), head to the north
+# Iron bed, head to the north (cams 2, 3, 5)
+[[object]]
 kind = "bed"
-box = [8118, 4572, 11592, 8442]
+box = [9400, 4700, 11250, 8420]
+top = -800
 head = "north"
-[[object]]          # bookcase against the north wall (block 3)
-kind = "bookcase"
-box = [11070, 9864, 13600, 10944]
-top = -2700
-front = "south"
-[[object]]          # nightstand east of it (block 4)
+headboard = -800
+frame = "steel.bed"
+[[object]]
 kind = "box"
-box = [13600, 9864, 14958, 10944]
+box = [9400, 4700, 9460, 4760]
+top = -1820
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [9400, 8360, 9460, 8420]
+top = -1820
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [11190, 4700, 11250, 4760]
+top = -1820
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [11190, 8360, 11250, 8420]
+top = -1820
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [9430, 4710, 11220, 4750]
+top = -1500
+bottom = -1460
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [9430, 4710, 11220, 4750]
 top = -900
+bottom = -860
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [9430, 8370, 11220, 8410]
+top = -1500
+bottom = -1460
+material = "steel.bed"
+[[object]]
+kind = "box"
+box = [9430, 8370, 11220, 8410]
+top = -900
+bottom = -860
+material = "steel.bed"
+[[object]]          # bookcase against the north wall (cam3), on a drawer base
+kind = "bookcase"
+box = [11270, 10900, 13700, 11250]
+top = -3300
+front = "south"
+[[object]]
+kind = "box"
+box = [11270, 10880, 13700, 11250]
+top = -750
 material = "wood"
-omit = ["bottom", "north", "east"]
-[[object]]          # desk with a lamp in the south (block 7)
+omit = ["bottom", "north"]
+[[object]]          # nightstand east of it (cam3)
 kind = "table"
-box = [9900, 1962, 11898, 2790]
+box = [13660, 10000, 14958, 10880]
+top = -1000
+thickness = 90
+[[object]]          # desk with a lamp on the south wall (block 7)
+kind = "table"
+box = [9900, 1962, 11600, 2790]
 top = -1300
 thickness = 100
 [[object]]
@@ -86,24 +180,14 @@ height = 600
 kind = "chair"
 at = [10900, 3300]
 facing = "south"
-[[object]]
-kind = "rug"
-box = [10200, 5200, 14200, 9200]
-material = "carpet.plain"
-border = 200
-border_material = "border.plain"
+seat = "wood"
 
-[[painting]]        # framed print on the north wall
-wall = "north"
-line = 9864
-span = [13900, 14700]
-y = [-3100, -2300]
-material = "paper"
-[[painting]]        # framed print on the east wall
+[[painting]]        # framed print on the east wall (cams 3 and 5)
 wall = "east"
-span = [7000, 8000]
-y = [-3000, -2200]
+span = [8040, 9800]
+y = [-3260, -1950]
 material = "paper"
+frame = "wood.frame"
 
 [[light]]
 at = [11000, -3200, 6500]

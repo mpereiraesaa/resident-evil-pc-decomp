@@ -3,20 +3,59 @@
 # west pocket, with the keypad, the wasp nest and several doors. The north end
 # of the east leg is taller, with an alcove holding a pedestal table; the nest
 # is an egg-shaped globe placed by triangulating cameras 3/4.
+# Re-measured (2026-10-16): the walls sit where cams 0, 1, 2 and 7 show them
+# (the overlay fits). The ceiling is about -5600: cam0 puts it at -5760..
+# -5820 over the far walls, cam2 at -5450 over the end double door (the
+# reading had -4400; approximate between them). The walls are pale vine-hung
+# planks from the skirting up with no dado or chair rail (cams 0, 1 and 7).
+# Door tops from the art: the west door -4050 (cam0), the hall door -3560
+# (cam0), the east double door -4000 (cams 1 and 2 within 50), 003 on the
+# east leg -3740 (cam1, z 6930-8390). Unseen walls tile from cam0's lit
+# planks on the west end wall (the automatic tile gave dark horizontal
+# boards); the door frames and posts share it (their procedural wood came
+# out red and striped). The reading's red door on the west wall at z
+# 6500-8500 is not in the art (cam0 sees that wall face-on: one door, at
+# 2400-4350); the red double door is the east end's (cams 1 and 2). The
+# hall door is painted by cam0 only: cam6 sees it in deep shadow and painted
+# it black. The wall lamps were placed by guess; they now sit where the
+# art shows them. cam3 has no HD picture (RC4089 is a second keypad
+# image, for a camera this room does not have), so cam3 paints from its
+# original. Remaining: near the east end, cam2 and cam7 pieces of the
+# vine-hung walls end at their frames in hard-edged lighter rectangles next
+# to the darker tile.
 room = "ROOM4080"
 title = "Beehive passage"
 seed = 4080
 backdrop = [5]  # camera 5 is a close-up of the wall keypad
+projection_cameras = { "door.hall" = [0] }
+projection_sharpness = { "door.hall" = 0.0 }
+[[exemplar]]        # cam0: clean pale planks low on the west end wall (higher
+material = "planks.vine"   # squares held a vine, which repeated as a grid)
+camera = 0
+at = [2538, -250, 7300]
+side = 700
+a = [2538, -250, 8000]
+b = [2538, -950, 7300]
+[[exemplar]]
+material = "wood"
+like = "planks.vine"
+[[exemplar]]        # the lamps' brackets are dark iron in the art
+material = "brass"
+like = "planks.vine"
+[[exemplar]]        # cam2: a panel of the red double door (its unseen frame
+material = "door.red"      # parts showed plain procedural red)
+camera = 2
+at = [28386, -1200, 4700]
+side = 600
+a = [28386, -1200, 5300]
+b = [28386, -1800, 4700]
 
 [shell]
 floor = 0
-ceiling = -4400
+ceiling = -5600
 floor_material = "planks.floor"
 wall_material = "planks.vine"
 ceiling_material = "planks.ceiling"
-chair_rail = true
-dado = 1300
-dado_material = "planks.dado"
 skirting = 160
 cell = 800
 
@@ -28,6 +67,7 @@ cell = 800
 wood = [0.40, 0.26, 0.13]
 door = [0.36, 0.24, 0.12]
 "door.red" = [0.42, 0.10, 0.10]
+"door.hall" = [0.30, 0.14, 0.10]
 "planks.red" = { color = [0.20, 0.09, 0.06], count = 14 }
 "plaster.nest" = { color = [0.62, 0.60, 0.46], stains = 0.5 }
 
@@ -53,33 +93,28 @@ wall_materials = { east = "planks.red", north = "planks.red" }
 box = [14688, 22536, 16668, 23814]
 ceiling = -5800
 
-[[door]]
+[[door]]            # west end (cam0: z 2400-4350, top -4050)
 wall = "west"
-span = [2200, 4300]
-top = -3300
+span = [2400, 4350]
+top = -4050
 material = "door"
-[[door]]
+[[door]]            # hall door (cam0: z 9450-10940, top -3560)
 wall = "west"
 line = 7974
-span = [9400, 11200]
-top = -3300
-material = "door"
-[[door]]
-wall = "west"
-span = [6500, 8500]
-top = -3300
-material = "door.red"
-[[door]]            # locked door on the east leg
+span = [9450, 10940]
+top = -3560
+material = "door.hall"
+[[door]]            # 003 on the east leg (cam1: z 6930-8390, top -3740)
 wall = "east"
 line = 18594
-span = [6500, 8500]
-top = -3300
+span = [6930, 8390]
+top = -3740
 material = "door"
-[[door]]
+[[door]]            # east end double door (cams 1 and 2: top -4000)
 wall = "east"
-span = [2100, 6030]
-top = -3600
-material = "door"
+span = [2200, 5850]
+top = -4000
+material = "door.red"
 
 [[object]]          # pedestal table in the alcove (collision 3, low)
 kind = "table_round"
@@ -108,39 +143,47 @@ top = -5800
 bottom = -5600
 material = "plaster.nest"
 segments = 10
-[[sconce]]
-wall = "south"
-at = [-3300, 8000]
+# Wall lamps where the art shows them (bulb height -3400..-3620): `at` is the
+# bracket, the bulb hangs 280 below it.
+[[sconce]]          # west end wall right of the door (cam0)
+wall = "west"
+line = 2538
+at = [-3220, 5500]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "south"
-at = [-3300, 20000]
+[[sconce]]          # hall wall right of the hall door (cams 0+6 triangulate, gap 53)
+wall = "west"
+line = 7974
+at = [-3220, 12050]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
+[[sconce]]          # hall's north wall (cam1 alone; approximate)
 wall = "north"
-at = [-3300, 10000]
+line = 14022
+at = [-3190, 12570]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "east"
-at = [-3300, 10000]
+[[sconce]]          # corridor's south wall, west part (cam1)
+wall = "south"
+line = 2016
+at = [-3210, 11860]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "west"
-at = [-3300, 18000]
+[[sconce]]          # corridor's south wall, east part (cam2)
+wall = "south"
+line = 2016
+at = [-3230, 19790]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "west"
-at = [-3300, 11000]
+[[sconce]]          # corridor's north wall east of the leg (cams 2+7 triangulate, gap 48)
+wall = "north"
+line = 6030
+at = [-3260, 20040]
 candles = 1
 strength = 0.42
 reach = 3600

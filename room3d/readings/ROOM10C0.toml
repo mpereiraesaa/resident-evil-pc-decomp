@@ -9,6 +9,12 @@
 room = "ROOM10C0"
 title = "Greenhouse"
 seed = 1200
+# Camera 5 is the close-up of the shield behind the aquarium glass: its
+# paint landed across the back wall and the pond.
+backdrop = [5]
+# The planter's tall blades in cameras 2 and 3 painted flat onto its top as
+# yellow-black streaks; it tiles from the ivy on the pond curb instead.
+unpainted = ["leaves.bed"]
 
 [shell]
 floor = 0
@@ -38,6 +44,7 @@ steel = [0.30, 0.34, 0.36]
 copper = [0.56, 0.30, 0.18]
 "panel.shield" = [0.16, 0.30, 0.26]
 leaves = { color = [0.16, 0.30, 0.12] }
+"leaves.bed" = [0.16, 0.30, 0.12]
 
 [lighting]
 ambient = [0.24, 0.22, 0.14]
@@ -198,9 +205,9 @@ omit = ["bottom"]
 [[object]]
 kind = "box"
 box = [10900, 3300, 12100, 6830]
-top = -900
+top = -620
 bottom = -520
-material = "leaves"
+material = "leaves.bed"
 omit = ["bottom"]
 
 [[object]]          # slatted bench along the south wall
@@ -228,3 +235,25 @@ omit = ["bottom"]
 [[hide]]
 camera = 1
 groups = ["aquarium"]
+
+# Unseen walls (the south wall behind every camera) tiled a kaleidoscope of
+# mirrored ivy; a plain ochre square of the north wall under camera 2.
+[[exemplar]]
+material = "plaster"
+camera = 2
+at = [9000, -1900, 8766]
+a = [9500, -1900, 8766]
+b = [9000, -2400, 8766]
+side = 500
+[[exemplar]]
+material = "leaves.bed"
+camera = 2
+at = [8964, -275, 4355]
+a = [8964, -275, 4705]
+b = [8964, -625, 4355]
+side = 350
+[[exemplar]]        # floor: one clean stone tile under camera 0 (the walk's mirrored diamonds)
+material = "stone.tiles"
+camera = 0
+at = [14800, 0, 4100]
+side = 700

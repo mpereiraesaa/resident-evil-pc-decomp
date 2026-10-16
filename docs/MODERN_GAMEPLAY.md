@@ -1,7 +1,8 @@
 # Modern aiming and walkable stairs — implementation and verification
 
-Work branch: `feature/modern-gameplay`, rebased onto local main `b3701e4`
-(GPU renderer/raycast-grid commit `ff7b9cc`).
+Work branch: `feature/modern-gameplay`. The original gameplay audit completed
+at `8d10481`; the aim-camera update incorporates local main `8a2b556` and
+the landing visibility fix originally committed as `652b439`.
 Worktree: `build/modern-gameplay`. Separate builds, Wine prefix, saves and input
 files; never edit or terminate the parallel room agent's work/processes.
 
@@ -681,3 +682,45 @@ stair connections and firearm families, with opt-in modern mode and reproducible
 navigation generation for evolving room exports. This completes the gameplay
 feature objective. It does not claim finished room artwork, zombie floor/room
 following, or a complete story playthrough of every modified room.
+
+
+## Dedicated shoulder camera while aiming
+
+Holding aim in modern mode smoothly blends from exploration framing into a
+closer view behind the right shoulder. Releasing aim eases back out. The camera
+uses a 2400-unit exploration boom and 1700-unit aim boom, with shoulder offset
+620 -> 680 and focal length 220 -> 260 (about 57 -> 50 degrees vertical FOV).
+The aim pivot is 200 units lower to frame the weapon and upper body. These are
+framing targets: room collision can shorten or move the camera as necessary.
+
+The transition follows the existing aim input for either character and any
+supported firearm. Quick release/repress continues from the current blend.
+Head/chest/hip shell visibility includes the earlier pool-landing fix, and its
+recovery candidates respect the blended camera distance. During aim, collision
+recovery may shorten the boom but does not automatically rotate the sight
+away from the player's chosen direction. Classic camera mode retains its
+existing projection and aiming path.
+
+Runtime verification uses the final private Windows build:
+
+- `build/runtime-aim-camera-chris` and `build/runtime-aim-camera-jill`: normal
+  aim/fire input, eight full-size captures each, zoom/release, rapid taps and
+  inventory menu. Both settled at distance 1700/focal 260 while aiming and
+  returned to distance 2400/focal 220 after release. Chris hit zombie 2/joint 6,
+  health 61 -> 52; Jill hit the same joint, health 71 -> 59. Each used one
+  handgun round (50 -> 49). Targets were posed/frozen for this framing and
+  alignment check; the earlier moving-target audit remains separate evidence.
+- `build/runtime-aim-camera-landings`: six full-size captures reviewed at the
+  south and north lower pool landings, using the private drained-state QA
+  assets. Both exploration and aim views keep Chris visible; head/chest shell
+  rays are clear in aim captures 9 and 17. These stationary camera tests do not
+  replace the earlier direct four-direction ladder traversal verification.
+- `build/aim-camera-assessment.json` records checked framing values, actual
+  target damage/ammunition and landing visibility. The two JSON scenarios are
+  under `tests/fixtures/modern-gameplay/scenarios/aim-camera-*.json`.
+
+The 32-bit `tests/modern_camera_body_test.cpp` also checks a landing that clears
+only the head ray, the normal corridor, smooth aim/release/repress bounds and
+both settled framing endpoints. Windows Release cross build, geometry tests,
+platform boundary and diff checks pass. Shared QA builds and room assets were
+preserved; the update is on the feature branch pending shared integration.

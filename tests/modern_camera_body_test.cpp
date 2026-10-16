@@ -41,6 +41,24 @@ int main()
     assert(!BodyView(-kPi/2, kDefaultPitch, kDistance, camera));
     assert(BodyView(0, kDefaultPitch, kMinDistance, camera));
     assert(ShellBodyVisible(camera));
+    // Aim blends remain continuous through a quick press/release/repress.
+    s_aimBlend = 0;
+    assert(ViewDistance() == kDistance && ViewFocal() == kFocal);
+    UpdateAimFraming(true);
+    const float entering = s_aimBlend;
+    assert(entering > 0 && entering < 1);
+    assert(ViewDistance() < kDistance && ViewDistance() > kAimDistance);
+    UpdateAimFraming(false);
+    assert(s_aimBlend > 0 && s_aimBlend < entering);
+    UpdateAimFraming(true);
+    assert(s_aimBlend > 0 && s_aimBlend < 1);
+    for (int i=0;i<30;++i) UpdateAimFraming(true);
+    assert(ViewDistance() == kAimDistance && ViewFocal() == kAimFocal);
+    assert(ViewShoulder() == kAimShoulder && ViewEyeHeight() == kAimEyeHeight);
+    assert(BodyView(0, kDefaultPitch, ViewDistance(), camera));
+    assert(ShellBodyVisible(camera));
+    for (int i=0;i<60;++i) UpdateAimFraming(false);
+    assert(s_aimBlend == 0 && ViewDistance() == kDistance && ViewFocal() == kFocal);
     corridor = true;
     g_playerEntity.position.y = 0;
     g_playerEntity.position.z = 0;

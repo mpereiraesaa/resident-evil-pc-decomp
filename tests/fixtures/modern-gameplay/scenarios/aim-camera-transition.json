@@ -1,0 +1,138 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "freeze 1"
+  },
+  {
+    "command": "enemy 0 20000 0 20000"
+  },
+  {
+    "command": "enemy 1 20000 0 24000"
+  },
+  {
+    "command": "player 4500 0 11000 3072"
+  },
+  {
+    "command": "equip 2"
+  },
+  {
+    "command": "aim -1.5707963 0"
+  },
+  {
+    "keys": [],
+    "after": 0.1
+  },
+  {
+    "command": "capture",
+    "after": 1.2
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        9000
+      ]
+    ]
+  },
+  {
+    "command": "capture",
+    "after": 0.23
+  },
+  {
+    "command": "capture",
+    "after": 1.2
+  },
+  {
+    "command": "target 2 7000 2400",
+    "after": 0.1
+  },
+  {
+    "command": "inspect",
+    "after": 0.4
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        5000
+      ],
+      [
+        67,
+        1000,
+        150
+      ]
+    ]
+  },
+  {
+    "command": "inspect",
+    "after": 2
+  },
+  {
+    "command": "capture",
+    "after": 0.1
+  },
+  {
+    "keys": []
+  },
+  {
+    "command": "capture",
+    "after": 0.25
+  },
+  {
+    "command": "capture",
+    "after": 1.5
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        250
+      ],
+      [
+        88,
+        550,
+        300
+      ]
+    ]
+  },
+  {
+    "command": "inspect",
+    "after": 1.3
+  },
+  {
+    "command": "capture",
+    "after": 0.1
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        1500
+      ],
+      [
+        90,
+        1000,
+        150
+      ],
+      [
+        86,
+        2500,
+        150
+      ]
+    ]
+  },
+  {
+    "command": "inspect",
+    "after": 4
+  },
+  {
+    "command": "capture",
+    "after": 0.1
+  }
+]

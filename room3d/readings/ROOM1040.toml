@@ -7,14 +7,16 @@ title = "Tea room passage"
 seed = 1040
 # The lamps' arms are black iron in the art; small, painted they only pick
 # up the wall around them.
-unpainted = ["brass"]
+# Coherent native plaster over continuous shell walls.
+# Keep door/window/painting geometry and separate trim projection unchanged.
+unpainted = ["brass", "plaster"]
 [[exemplar]]        # the corridor's stained green plaster, evenly lit (cam0, north wall)
 material = "plaster"
 camera = 0
-at = [8800, -2000, 4642]
-side = 1600
-a = [10400, -2000, 4642]
-b = [8800, -3600, 4642]
+at = [9744, -4585, 4642]
+a = [11339, -3734, 4642]
+b = [9468, -4315, 4642]
+side = 800
 [[exemplar]]        # the tapestry panels' strip left of the painting (cam4)
 material = "wallpaper.tapestry"
 camera = 4

@@ -16,7 +16,7 @@ backdrop = [6]
 # the art's: painted, both pick up the counters and wall around them.
 # The swords' irons and the door frames are dark in the art; thin, painted
 # they only catch the wall's art around them.
-unpainted = ["wood.rail", "wood.post", "porcelain.vase", "iron", "wood.chair", "wood"]
+unpainted = ["marble.northeast", "wood.rail", "wood.post", "porcelain.vase", "iron", "wood.chair", "wood"]
 # Art squares for what no camera paints: the dado's inlaid frieze (camera 5
 # shows the north wall's squarely) and the table top between placemats
 # (camera 1).
@@ -96,6 +96,7 @@ skirting = 0         # the frieze's tile carries its own skirting and rail
 cell = 1500
 
 [materials]
+"marble.northeast" = [0.70,0.60,0.46]
 marble = [0.72, 0.66, 0.54]
 checker = { color = [0.76, 0.70, 0.60], dark = [0.24, 0.18, 0.14] }
 panel = [0.42, 0.11, 0.10]
@@ -426,3 +427,19 @@ at = [3000, -3200, 8400]   # cylinder sides take light from behind, hence west o
 color = [1.0, 0.90, 0.72]
 strength = 0.32
 reach = 6500
+
+# Local north-east wall behind entry column: camera0 projects
+# the column silhouette onto the wall at x27000..27900. Preserve the real
+# lamp at x28559, confirmed by rectifying camera0 on z14800. Keep the real
+# column and use clean native wall marble in this terminal wall bay.
+[[exemplar]]
+material = "marble.northeast"
+like = "marble"
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [26000,28000]
+y = [-6500,-1300]
+inset = 24
+material = "marble.northeast"
+rail = false

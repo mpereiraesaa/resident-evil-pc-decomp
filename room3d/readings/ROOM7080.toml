@@ -11,6 +11,9 @@ seed = 2080
 # antlers and the chandelier's globes landed on the walls in jagged pieces.
 # It keeps its background and paints nothing on the mesh.
 backdrop = [0]
+# The deer head is seen only from below by camera 1, which smeared plaque
+# pieces onto it: head and antlers keep their own colours.
+unpainted = ["rust.deer", "paper", "door.east", "door.red"]
 
 [shell]
 floor = 0
@@ -26,10 +29,12 @@ wallpaper = { color = [0.23, 0.29, 0.36], motif = [0.18, 0.23, 0.29], repeats = 
 "plaster.ceiling" = { color = [0.52, 0.33, 0.18], stains = 1.0, tile = [3000, 3000] }
 planks = [0.26, 0.16, 0.10]
 wood = [0.24, 0.13, 0.08]
-door = [0.14, 0.12, 0.12]
+door = [0.07, 0.055, 0.05]
 "wallpaper.rug" = { color = [0.22, 0.12, 0.09], motif = [0.38, 0.22, 0.13], repeats = 10, tile = [3400, 3400] }
 "border.rug" = { color = [0.28, 0.14, 0.10], motif = [0.50, 0.38, 0.26] }
-"door.red" = [0.26, 0.12, 0.08]
+"door.red" = [0.22, 0.09, 0.05]
+"door.east" = [0.07, 0.055, 0.05]
+"rust.deer" = [0.50, 0.36, 0.20]
 rust = [0.40, 0.24, 0.14]
 paper = [0.86, 0.82, 0.72]
 
@@ -41,21 +46,21 @@ box = [2110, 2034, 10728, 6822]
 floor_along = "x"
 fixed_ceiling = true
 
-[[door]]
+[[door]]            # camera 1's back wall
 wall = "west"
-span = [3400, 5300]
-top = -3300
+span = [3800, 4800]
+top = -3400
 material = "door"
-[[door]]
+[[door]]            # red-brown panelled door with a long brass pull (camera 0)
 wall = "north"
-span = [5700, 7100]
-top = -3300
+span = [5600, 7400]
+top = -3700
 material = "door.red"
 [[door]]
 wall = "east"
-span = [4000, 5100]
-top = -3300
-material = "door"
+span = [3500, 5100]
+top = -3500
+material = "door.east"
 
 [[object]]
 kind = "rug"
@@ -63,14 +68,16 @@ box = [3000, 2700, 9900, 6200]
 material = "wallpaper.rug"
 border = 240
 border_material = "border.rug"
-# Mounted deer head, fitted to camera 1 (the plaque corner it shows). Camera 0,
-# the overhead close-up that drew it huge, is a backdrop, so the larger stand-in
-# fitted to it (blocky brown steps under the ceiling in the modern views) is gone.
+# Mounted deer head, fitted to camera 1 (the plaque it shows spans x 5770-7300
+# below y -2700). Camera 0, the overhead close-up that drew it huge, is a
+# backdrop; its art disagrees with camera 1 by ~2000 in height, so it only
+# gives the shape: antlers sweeping wide and forward under the ceiling.
 [[object]]
 kind = "trophy"
 wall = "south"
-at = [-3200, 7100]
+at = [-3100, 6550]
 scale = 1.9
+material = "rust.deer"
 
 [[chandelier]]
 at = [7500, 6100]
@@ -81,3 +88,25 @@ globe_radius = 130
 ceiling = -4400
 strength = 0.40
 reach = 5500
+
+# Unseen wallpaper: a clean square of camera 1's back wall left of the door
+# (the automatic square held the corner's shadow: black streaks on every wall).
+[[exemplar]]
+material = "wallpaper"
+camera = 1
+at = [2120, -1400, 2400]
+a = [2120, -1400, 3200]
+b = [2120, -2200, 2400]
+side = 800
+# The north and east doors, which camera 1 never sees: the panels of the
+# west door (dark wood) instead of a bright procedural brown.
+[[exemplar]]
+material = "door.east"
+camera = 1
+at = [2180, -2300, 3950]
+a = [2180, -2300, 4750]
+b = [2180, -3100, 3950]
+side = 800
+[[exemplar]]
+material = "door.red"
+like = "door.east"

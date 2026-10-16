@@ -1,13 +1,63 @@
 # Emergency tunnel: a winding corridor of dark blue-grey stained concrete
 # panels with dark pilasters between them and fluorescent strips overhead.
 # From the double door at the east end it runs west, turns north up a riser,
-# west along a cross passage, north again under a big pipe, and ends at the
+# west along a cross passage, north again under two round pipes, and ends at the
 # XD-R B1 lift gate (west wall) with the phone beside it (north wall). Zones
 # are the gaps between the collision blocks; pilaster spacing is approximate.
 room = "ROOM5010"
 title = "Emergency tunnel"
 seed = 5010
 backdrop = [7]  # camera 7 is a close-up of the phone
+unpainted = ["concrete", "concrete.ceiling", "concrete.floor", "iron", "steel"]
+projection = { min_sharpness = 0.008, tile_fade = 800 }
+projection_cameras = { "double_door.lab" = [0], "grating.gate" = [6], "steel.phone" = [6], "steel.socket" = [6] }
+
+[[exemplar]]
+material = "concrete"
+camera = 2
+at = [12000, -2600, 19422]
+a = [12500, -2600, 19422]
+b = [12000, -3100, 19422]
+side = 1200
+[[exemplar]]
+material = "concrete.ceiling"
+like = "concrete"
+[[exemplar]]
+material = "concrete.floor"
+camera = 5
+at = [5000, 0, 27500]
+a = [6600, 0, 27500]
+b = [5000, 0, 29100]
+side = 2400
+[[exemplar]]
+material = "iron"
+camera = 0
+at = [24900, -2600, 4782]
+a = [24930, -2600, 4782]
+b = [24900, -2650, 4782]
+side = 400
+[[exemplar]]
+material = "steel"
+camera = 4
+at = [8851, -3650, 23459]
+a = [8541, -3650, 23393]
+b = [8619, -3650, 24072]
+side = 600
+[[exemplar]]
+material = "double_door.lab"
+camera = 0
+at = [30548, -2582, 4394]
+a = [30548, -2582, 4191]
+b = [30548, -2781, 4395]
+side = 600
+[[exemplar]]
+material = "grating.gate"
+camera = 6
+at = [2374, -3416, 28350]
+a = [2374, -3413, 28658]
+b = [2374, -3698, 28362]
+side = 500
+
 
 [shell]
 floor = 0
@@ -26,6 +76,8 @@ concrete = { color = [0.30, 0.35, 0.40], stains = 0.7, panels = 1, tile = [3200,
 "double_door.lab" = [0.24, 0.20, 0.18]
 iron = [0.10, 0.12, 0.14]
 steel = [0.30, 0.32, 0.34]
+"steel.phone" = [0.16, 0.18, 0.20]
+"steel.socket" = [0.30, 0.32, 0.34]
 "grating.gate" = { color = [0.62, 0.62, 0.60], tile = [600, 600] }
 
 [lighting]
@@ -61,82 +113,124 @@ frame = "iron"
 # Dark pilasters between the wall panels.
 [[object]]
 kind = "box"
-box = [25000, 2214, 25400, 2500]
+box = [25000, 2214, 25400, 2274]
+top = -4000
+material = "iron"
+group = "south_pilasters"
+[[object]]
+kind = "box"
+box = [25000, 4782, 25400, 4842]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [25000, 4556, 25400, 4842]
+box = [20500, 2214, 20900, 2274]
+top = -4000
+material = "iron"
+group = "south_pilasters"
+[[object]]
+kind = "box"
+box = [20500, 4782, 20900, 4842]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [20500, 2214, 20900, 2500]
+box = [16272, 4782, 16672, 4842]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [20500, 4556, 20900, 4842]
+box = [13518, 9000, 13578, 9400]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [16272, 4556, 16672, 4842]
+box = [16212, 9000, 16272, 9400]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [13518, 9000, 13804, 9400]
+box = [13518, 13000, 13578, 13400]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [15986, 9000, 16272, 9400]
-top = -4000
-material = "iron"
-[[object]]
-kind = "box"
-box = [13518, 13000, 13804, 13400]
-top = -4000
-material = "iron"
-[[object]]
-kind = "box"
-box = [15986, 13000, 16272, 13400]
+box = [16212, 13000, 16272, 13400]
 top = -4000
 material = "iron"
 [[object]]          # on the north wall camera 2 looks through: hidden there, where it
 kind = "box"        # would stand free as a black post across the view
-box = [11000, 19136, 11400, 19422]
+box = [11000, 19362, 11400, 19422]
 top = -4000
 material = "iron"
 group = "north_pilaster"
 [[object]]
 kind = "box"
-box = [11000, 16722, 11400, 17008]
+box = [11000, 16722, 11400, 16782]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [6372, 22500, 6658, 22900]
+box = [6372, 22500, 6432, 22900]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [8678, 22500, 8964, 22900]
+box = [8904, 22500, 8964, 22900]
 top = -4000
 material = "iron"
-[[object]]          # big pipe along the west side of the north passage, under the ceiling
-kind = "box"
-box = [6500, 17200, 7000, 27000]
-top = -4000
-bottom = -3500
+# Original camera 4's two pipes follow the east wall, ending near z=20000.
+[[object]]
+kind = "pipe"
+from = [8420, -3750, 20000]
+to = [8420, -3750, 27000]
+radius = 170
+segments = 12
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8790, -3750, 20000]
+to = [8790, -3750, 27000]
+radius = 170
+segments = 12
 material = "steel"
 [[object]]          # phone box on the north wall beside the gate
 kind = "box"
-box = [3500, 30250, 4200, 30402]
-top = -1900
-bottom = -1200
+box = [3200, 30290, 3910, 30402]
+top = -2550
+bottom = -1600
 material = "steel"
+[[painting]]          # only the frontal phone face gets its native artwork
+wall = "north"
+line = 30288
+span = [3200, 3910]
+y = [-2550, -1600]
+material = "steel.phone"
+frame = "iron"
+[[painting]]          # adjacent socket, measured from camera 6 x212..224/y100..116
+wall = "north"
+line = 30402
+span = [4000, 4500]
+y = [-2440, -1900]
+material = "steel.socket"
+frame = "iron"
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [3200, 4700]
+y = [-3000, -2660]
+material = "iron"
+rail = false
+[[hide]]          # camera 1 looks through this wall; posts must follow its hide
+camera = 1
+groups = ["south_pilasters"]
+
+[[object]]          # solid southwest corner inside original collision record 7
+kind = "box"
+box = [6372, 10000, 13518, 16722]
+top = -4000
+bottom = 0
+material = "concrete"
 
 [[hide]]            # camera 2 stands north of the cross passage, outside its north wall
 camera = 2

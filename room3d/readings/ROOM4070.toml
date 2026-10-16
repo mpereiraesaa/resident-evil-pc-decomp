@@ -1,10 +1,50 @@
-# 002 bathroom: plank walls over a stained dado; a roll-top tub on the north
-# wall, a toilet in the north-east, a wall basin on the east wall, a rug, a
-# shelf; door at the west end of the south wall. Objects placed by projecting
-# collision blocks into both views.
+# 002 bathroom: plank walls over a stained dado capped by a broad board; a
+# roll-top tub on the north wall, a toilet in the north-east, a wall basin
+# with a mirror on the east wall, a rug and a wooden mat, a shelf over the
+# tub; door at the west end of the south wall. The walls, tub, toilet and
+# basin sit where cam0 (HD, straight down) and cam1 put them, within 200 of
+# the collision. Measured (2026-10-16): the board runs from -1000 to -1800
+# round the room (cam1 on the north wall; cam0 sees it along the south and
+# east walls); the rug from cam0's corners (2650-4840 x 7330-8680, the
+# reading had it 900 further east); the mat by the toilet (cams 0 and 1
+# agree); the towel over the tub's front (cam1); the shelf (cam1, top -2240).
+# Only cam0 has an HD picture here; cam1 is the original.
+# cam0 looks straight down: it saw the walls and the fixtures' sides edge-on
+# and smeared their art (the north wall at under 0.2), so walls, board, dado
+# and porcelain take its pieces only where they face it, and tile the rest
+# from named squares: cam1's planks on the north wall, cam0's enamel inside
+# the tub. The north wall (and its dado and board) is painted by cam1 alone,
+# the other walls by cam0 alone: where both painted a wall their pieces
+# alternated in jagged patches of two lightings. cam1 puts the tub's rim
+# and the towel's top at -1150 on the tub's front plane (three points within
+# 130); the reading had -750. The toilet is dark metal (cam0's black lid,
+# cam1's grey bowl and dark cistern), not the tub's enamel.
 room = "ROOM4070"
 title = "002 bathroom"
 seed = 4070
+projection_facing = { "planks.wall" = 0.35, "plaster.stain" = 0.35, "wood.rail" = 0.35, porcelain = 0.45, "iron.toilet" = 0.45 }
+projection_cameras = { "planks.wall" = [0], "plaster.stain" = [0], "wood.rail" = [0], "planks.wall.north" = [1], "plaster.stain.north" = [1], "wood.rail.north" = [1] }
+[[exemplar]]        # cam1: planks on the north wall above the toilet's left
+material = "planks.wall"
+camera = 1
+at = [4500, -2600, 10818]
+side = 1000
+a = [5500, -2600, 10818]
+b = [4500, -3600, 10818]
+[[exemplar]]        # cam0: enamel inside the tub
+material = "porcelain"
+camera = 0
+at = [3700, -330, 9800]
+side = 500
+[[exemplar]]
+material = "wood.rail"
+like = "planks.wall"
+[[exemplar]]
+material = "planks.wall.north"
+like = "planks.wall"
+[[exemplar]]
+material = "wood.rail.north"
+like = "planks.wall"
 
 [shell]
 floor = 0
@@ -12,7 +52,7 @@ ceiling = -4200
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
-dado = 1100
+dado = 1000
 dado_material = "plaster.stain"
 chair_rail = true
 skirting = 120
@@ -23,7 +63,13 @@ cell = 600
 "planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
 "planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
 "plaster.stain" = { color = [0.44, 0.40, 0.22], stains = 0.6 }
+"plaster.stain.north" = { color = [0.44, 0.40, 0.22], stains = 0.6 }
+"planks.wall.north" = { color = [0.30, 0.20, 0.13], count = 14 }
+"iron.toilet" = [0.20, 0.20, 0.20]
 wood = [0.32, 0.20, 0.11]
+"wood.rail" = [0.34, 0.22, 0.12]
+"wood.rail.north" = [0.34, 0.22, 0.12]
+"wood.mat" = [0.50, 0.36, 0.20]
 door = [0.36, 0.24, 0.12]
 carpet = { color = [0.44, 0.30, 0.20], motif = [0.56, 0.46, 0.30] }
 
@@ -35,7 +81,11 @@ porcelain = [0.60, 0.66, 0.52]
 ambient = [0.144, 0.132, 0.096]
 
 [[zone]]
-box = [1872, 5454, 8298, 10818]
+box = [1872, 5454, 8298, 10300]
+[[zone]]            # north strip: its wall is the north wall, painted by cam1
+box = [1872, 10300, 8298, 10818]
+wall_material = "planks.wall.north"
+dado_material = "plaster.stain.north"
 
 [[door]]            # south wall, west end (door zone at x 1600-4000)
 wall = "south"
@@ -46,15 +96,17 @@ material = "door"
 [[object]]          # roll-top tub on the north wall (collision block 4), towel on its rim
 kind = "tub"
 box = [1900, 9200, 5100, 10818]
-[[object]]
+top = -1150
+[[object]]          # towel over the tub's front (cam1: x 3510-4610)
 kind = "box"
-box = [2800, 9050, 4200, 9200]
-top = -700
-bottom = -150
+box = [3500, 9060, 4600, 9200]
+top = -1150
+bottom = -100
 material = "linen"
 [[object]]          # toilet in the north-east (block 7)
 kind = "toilet"
 scale = 1.3
+material = "iron.toilet"
 at = [7600, 10300]
 back = "north"
 [[object]]          # wall basin in the south-east (block 5)
@@ -68,15 +120,47 @@ box = [1872, 9800, 2050, 10700]
 top = -900
 bottom = -150
 material = "linen"
-[[object]]
+[[object]]          # rug (cam0's corners)
 kind = "rug"
-box = [3600, 7000, 5800, 8300]
-[[object]]          # shelf with bottles on the north wall above the tub
+box = [2650, 7330, 4840, 8680]
+[[object]]          # wooden mat by the toilet (cams 0 and 1)
+kind = "rug"
+box = [6600, 8500, 7700, 9750]
+material = "wood.mat"
+[[object]]          # shelf over the tub (cam1: x 2780-3850, top -2240)
+kind = "box"
+box = [2780, 10580, 3850, 10818]
+top = -2240
+bottom = -2160
+material = "wood"
+# The broad board capping the dado, round the room (cam1: -1000..-1800)
+[[object]]
 kind = "wall_band"
 wall = "north"
-span = [2400, 4200]
-y = [-2300, -2200]
-material = "porcelain"
+span = [1872, 8298]
+y = [-1800, -1000]
+material = "wood.rail.north"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "west"
+span = [5454, 10818]
+y = [-1800, -1000]
+material = "wood.rail"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+span = [5454, 10818]
+y = [-1800, -1000]
+material = "wood.rail"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+span = [3800, 8298]
+y = [-1800, -1000]
+material = "wood.rail"
 rail = false
 
 [[light]]

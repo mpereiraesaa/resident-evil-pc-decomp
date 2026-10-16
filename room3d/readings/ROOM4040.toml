@@ -1,178 +1,459 @@
 # Guardhouse bar: a large games room in plank walls around a solid core. The
-# bar counter with bottle shelves stands in the south-east, round tables with
-# white cloths and red stools across the bar hall, a potted plant and barrels
-# at its west end; the pool table in the west room, two small clothed tables
-# in the middle, the pinball machine in the north niche, a dartboard, hanging
-# lamps; red door on the core's east face. Placed from projected collision.
+# bar counter (an L with a curved corner) stands in the east of the bar hall
+# with a bottle shelf against the south wall behind it, stools along its west
+# face, a clothed table, a potted plant and barrels at the hall's west end;
+# the pool table in the west room, a dartboard on its north wall, the pinball
+# machine in the north niche, two clothed tables in the east leg, pendant
+# lamps; red door on the core's east face. Measured from the art (2026-10-16):
+# walls stand 400-1500 beyond the collision, the ceiling is at -7000 (cams 0
+# and 3 put the wall tops at -6800..-7250; the reading had -4800).
 room = "ROOM4040"
 title = "Guardhouse bar"
 backdrop = [6]  # camera 6 is a close-up of the pinball table
 seed = 4040
+# cam0's art of the bar does not register with the collision the way cams 1
+# and 2 see it (its counter, stools and shelf land 1000-2000 deeper): the
+# counter stands on its collision footprint as cams 1 and 2 show it, and the
+# counter, stools and the floor and walls behind the bar take tiles cut from
+# the art instead of cam0's projection (it painted the counter and shelf onto
+# the wall behind them). The plain tables and lamps are unpainted too: their
+# art smeared into stripes on the round sides. Only cams 0 and 5 gave the
+# projection automatic tiles, so the unseen walls, ceiling and floor take
+# named squares: lit south-wall planks from cam0, the ceiling from cam3, the
+# floor from the clean planks in front of cam0; the cloth and stool seats tile
+# from cam1's table top and seat. The skirting is wall material (a skirting
+# material of its own tiled pale along the core's east face, from cam0's loose
+# board). The countertop stays a plain pale top like the art's (its cam0/cam2
+# squares were dark or held the bottles). The pinball's playfield (its top)
+# and backglass (the back box's front) are painted from cams 2 and 4, which
+# see it small at the end of the room (sharpness gate off); the cabinet is
+# dark metal as they show it. cam6's close-up would be the better art, but it
+# is a backdrop camera and the runtime builds no tile from a backdrop's art
+# (its squares came out as the procedural checker). The east leg's walls are
+# painted by cam3 only (cam2 sees them far through the gap and dropped lighter
+# pieces on them), the opening's walls round the dartboard by cam4 only, and
+# the niche's walls are unpainted planks: both cams put the backglass glow on
+# them as a grey smear.
+unpainted = ["wood.counter", "wood.countertop", "planks.floor.bar", "planks.wall.bar", "velvet", "linen", "shade", "iron", "hedge", "porcelain", "iron.pinball", "planks.wall.niche"]
+projection_cameras = { "planks.wall.leg" = [3], "planks.wall.dart" = [4], "glass.pinball" = [2, 4], "paper.pinball" = [2, 4] }
+projection_sharpness = { "glass.pinball" = 0.0, "paper.pinball" = 0.0 }
+projection_facing = { "glass.pinball" = 0.1, "paper.pinball" = 0.1 }
+[[exemplar]]
+material = "planks.wall.leg"
+like = "planks.wall"
+[[exemplar]]        # the opening's walls: cam4 only (cam2 put the pinball's glow on them)
+material = "planks.wall.dart"
+like = "planks.wall"
+[[exemplar]]        # the niche walls: cams 2 and 4 see them far off, the backglass glow smeared on them
+material = "planks.wall.niche"
+like = "planks.wall"
+
+[[exemplar]]        # lit plank wall right of the shelf, cam0 (south wall z 1550)
+material = "planks.wall"
+camera = 0
+at = [13500, -2200, 1550]
+side = 1000
+a = [14500, -2200, 1550]
+b = [13500, -3200, 1550]
+[[exemplar]]        # plank ceiling between cam3's lamps
+material = "planks.ceiling"
+camera = 3
+at = [14000, -7000, 24000]
+side = 1500
+[[exemplar]]        # clean floor planks in front of cam0, middle of the room
+material = "planks.floor"
+camera = 0
+at = [13000, 0, 15000]
+side = 1000
+[[exemplar]]        # the tablecloth's top, cam1
+material = "linen"
+camera = 1
+at = [10700, -1000, 4900]
+side = 700
+[[exemplar]]        # a stool's red seat, cam1
+material = "velvet"
+camera = 1
+at = [14450, -750, 7467]
+side = 300
+
+[[exemplar]]        # the counter's diamond lattice front, cam0
+material = "wood.counter"
+camera = 0
+at = [19300, -1950, 12438]
+side = 1200
+a = [17900, -1950, 12438]
+b = [19300, -750, 12438]
+[[exemplar]]
+material = "planks.floor.bar"
+like = "planks.floor"
+[[exemplar]]
+material = "planks.wall.bar"
+like = "planks.wall"
 
 [shell]
 floor = 0
-ceiling = -4800
+ceiling = -7000
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
 skirting = 160
+skirting_material = "planks.wall"
 cell = 900
 
 [materials]
 "planks.floor" = { color = [0.30, 0.18, 0.10], count = 8 }
+"planks.floor.bar" = { color = [0.30, 0.18, 0.10], count = 8 }
 "planks.wall" = { color = [0.28, 0.18, 0.12], count = 14 }
+"planks.wall.bar" = { color = [0.28, 0.18, 0.12], count = 14 }
 "planks.ceiling" = { color = [0.30, 0.19, 0.11], count = 10 }
+"planks.wall.leg" = { color = [0.28, 0.18, 0.12], count = 14 }
+"planks.wall.dart" = { color = [0.28, 0.18, 0.12], count = 14 }
+"planks.wall.niche" = { color = [0.28, 0.18, 0.12], count = 14 }
 wood = [0.32, 0.20, 0.11]
+"iron.pinball" = [0.14, 0.14, 0.16]
+"glass.pinball" = [0.30, 0.34, 0.52]
+"paper.pinball" = [0.30, 0.40, 0.50]
+"wood.counter" = [0.26, 0.16, 0.09]
+"wood.countertop" = [0.42, 0.38, 0.32]
 "door.red" = [0.46, 0.10, 0.10]
-linen = [0.86, 0.86, 0.82]
-velvet = [0.46, 0.16, 0.22]
-hedge = [0.10, 0.22, 0.16]
+linen = [0.80, 0.80, 0.76]
+velvet = [0.40, 0.14, 0.12]
+hedge = [0.10, 0.22, 0.10]
+"hedge.felt" = [0.06, 0.20, 0.12]
+"velvet.dart" = [0.50, 0.46, 0.40]
+porcelain = [0.62, 0.62, 0.60]
 "books.bottles" = { color = [0.30, 0.18, 0.10], shelves = 4 }
 
 [lighting]
 ambient = [0.17, 0.14, 0.10]
 
-[[zone]]            # bar hall along the south (its west end, block 9, is solid)
-box = [6397, 2167, 20124, 10252]
+[[zone]]            # bar hall: cam1's south wall z 1550 and west wall x 4900
+box = [4900, 1550, 15020, 10500]
 floor_along = "x"
-[[zone]]            # bar hall, north-west strip in front of the barrels
-box = [6397, 10252, 8341, 12928]
-[[zone]]            # west room with the pool table
-box = [1995, 15015, 8341, 27468]
-[[zone]]            # link from the bar hall to the west room is through the middle
-box = [10798, 10252, 20124, 20718]
-[[zone]]            # east leg
-box = [12816, 20718, 21970, 30751]
+[[zone]]            # behind the bar (collision 7, 12, 14, 15): the bar's own floor
+box = [15020, 1550, 25300, 12438]
+floor_material = "planks.floor.bar"
+wall_material = "planks.wall.bar"
+[[zone]]            # in front of the counter's curved corner
+box = [10300, 10500, 15020, 12438]
+[[zone]]            # middle, from the bar to the east leg (core face x 10300, cam0)
+box = [10300, 12438, 20350, 20718]
+[[zone]]            # east leg (cams 2, 3: east wall 22600, north wall 31900)
+box = [12400, 20718, 22600, 31900]
+wall_material = "planks.wall.leg"
+[[zone]]            # west room with the pool table (cam4: north wall 28000)
+box = [1995, 14600, 8341, 28000]
 [[zone]]            # opening between the west room and the east leg
-box = [8341, 20718, 12816, 27468]
+box = [8341, 21300, 12400, 28000]
+wall_material = "planks.wall.dart"
+[[zone]]            # link from the middle into the opening, north of the core
+box = [10300, 20718, 12400, 21300]
 [[zone]]            # niche with the pinball machine (camera 6)
-box = [10600, 27468, 12816, 30751]
+box = [10600, 28000, 12400, 31300]
+wall_material = "planks.wall.niche"
 
-[[door]]
+[[door]]            # red door on the core's east face (cam0)
 wall = "west"
-line = 10798
-span = [10900, 15100]
-top = -3400
+line = 10300
+span = [10800, 14600]
+top = -3800
 material = "door.red"
 
-# Bar counter in the south-east (block 12) with bottle shelves on the walls behind it
+# Bar counter on its collision footprint: the west arm along x 15020, the
+# curved corner round (17352, 10098) and the north face at z 12438 (cam2's
+# curved top). Top at -1300, between cam1/cam2 (-1100) and cam0 (-1900).
 [[object]]
 kind = "box"
-box = [15020, 7900, 20124, 8700]
-top = -1100
-material = "wood"
+box = [15020, 1550, 15700, 10098]
+top = -1300
+material = "wood.counter"
 omit = ["bottom"]
 [[object]]
 kind = "box"
-box = [15020, 7850, 20124, 8750]
-top = -1180
-bottom = -1100
-material = "marble_dark"
+box = [15012, 10098, 15312, 10504]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [15047, 10098, 15347, 10898]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [15153, 10098, 15453, 11268]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [15325, 10098, 15625, 11602]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [15559, 10098, 15859, 11890]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [15847, 10098, 16182, 12124]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [16182, 10098, 16551, 12296]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [16551, 10098, 16945, 12402]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [16945, 10098, 17352, 12438]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [17352, 11700, 25300, 12438]
+top = -1300
+material = "wood.counter"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [15000, 1550, 15800, 10098]
+top = -1380
+bottom = -1300
+material = "wood.countertop"
+[[object]]
+kind = "box"
+box = [17352, 11650, 25300, 12500]
+top = -1380
+bottom = -1300
+material = "wood.countertop"
+# Bottle shelf against the south wall behind the bar (cam0), lying barrels on it
 [[object]]
 kind = "bookcase"
-box = [15500, 2167, 19500, 2800]
-top = -2600
+box = [19300, 1550, 24300, 2300]
+top = -4100
 front = "north"
 books = "books.bottles"
-[[object]]          # bar stools in front of the counter
-kind = "cylinder"
-at = [15800, 9300]
-radius = 260
-top = -700
-bottom = -560
-material = "velvet"
-segments = 10
+[[object]]
+kind = "pipe"
+from = [20000, -4500, 1950]
+to = [21000, -4500, 1950]
+radius = 400
+material = "wood"
+[[object]]
+kind = "pipe"
+from = [22500, -4500, 1950]
+to = [23500, -4500, 1950]
+radius = 400
+material = "wood"
+# Stools along the counter's west face (cam1: seats at -750, x 14730)
 [[object]]
 kind = "cylinder"
-at = [17400, 9300]
-radius = 260
-top = -700
-bottom = -560
+at = [14600, 3417]
+radius = 300
+top = -750
+bottom = -650
 material = "velvet"
-segments = 10
+segments = 12
 [[object]]
 kind = "cylinder"
-at = [19000, 9300]
-radius = 260
-top = -700
-bottom = -560
-material = "velvet"
-segments = 10
-# Round tables with white cloths (blocks 13, 4, 5)
+at = [14600, 3417]
+radius = 40
+top = -650
+bottom = 0
+material = "iron"
+segments = 6
 [[object]]
-kind = "table_round"
+kind = "cylinder"
+at = [14600, 5494]
+radius = 300
+top = -750
+bottom = -650
+material = "velvet"
+segments = 12
+[[object]]
+kind = "cylinder"
+at = [14600, 5494]
+radius = 40
+top = -650
+bottom = 0
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [14600, 7581]
+radius = 300
+top = -750
+bottom = -650
+material = "velvet"
+segments = 12
+[[object]]
+kind = "cylinder"
+at = [14600, 7581]
+radius = 40
+top = -650
+bottom = 0
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [14600, 9300]
+radius = 300
+top = -750
+bottom = -650
+material = "velvet"
+segments = 12
+[[object]]
+kind = "cylinder"
+at = [14600, 9300]
+radius = 40
+top = -650
+bottom = 0
+material = "iron"
+segments = 6
+# clothed table in the bar hall (collision 13; cam1)
+[[object]]
+kind = "cylinder"
 at = [10703, 5568]
-radius = 1000
-top = -780
-cloth = "linen"
+radius = 750
+top = -1000
+bottom = -700
+material = "linen"
+segments = 16
 [[object]]
-kind = "table_round"
+kind = "cylinder"
+at = [10703, 5568]
+radius = 60
+top = -700
+bottom = -100
+material = "iron"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [10703, 5568]
+radius = 320
+top = -100
+bottom = 0
+material = "iron"
+segments = 10
+# clothed table in the east leg (collision 4; cam3)
+[[object]]
+kind = "cylinder"
 at = [17843, 27147]
-radius = 800
-top = -780
-cloth = "linen"
+radius = 750
+top = -1000
+bottom = -700
+material = "linen"
+segments = 16
 [[object]]
-kind = "table_round"
+kind = "cylinder"
+at = [17843, 27147]
+radius = 60
+top = -700
+bottom = -100
+material = "iron"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [17843, 27147]
+radius = 320
+top = -100
+bottom = 0
+material = "iron"
+segments = 10
+# clothed table in the middle (collision 5; cam3)
+[[object]]
+kind = "cylinder"
 at = [14814, 21798]
-radius = 800
-top = -780
-cloth = "linen"
-[[object]]          # red stools round the bar-hall table
-kind = "cylinder"
-at = [9300, 7000]
-radius = 280
-top = -560
-material = "velvet"
-segments = 10
+radius = 750
+top = -1000
+bottom = -700
+material = "linen"
+segments = 16
 [[object]]
 kind = "cylinder"
-at = [12000, 7000]
-radius = 280
-top = -560
-material = "velvet"
-segments = 10
-[[object]]          # potted plant at the west end (block 16)
-kind = "cylinder"
-at = [6900, 2900]
-radius = 380
-top = -600
-material = "porcelain"
-segments = 10
+at = [14814, 21798]
+radius = 60
+top = -700
+bottom = -100
+material = "iron"
+segments = 8
 [[object]]
 kind = "cylinder"
-at = [6900, 2900]
-radius = 700
-top = -1900
-bottom = -600
-material = "hedge"
+at = [14814, 21798]
+radius = 320
+top = -100
+bottom = 0
+material = "iron"
 segments = 10
-[[object]]          # barrels (block 17)
+# Potted plant at the hall's west end (cam1): pot to -600, leaves to -1900
+[[object]]
+kind = "plant"
+at = [6830, 2610]
+pot_radius = 260
+pot_height = 600
+height = 1300
+spread = 450
+clumps = 7
+# Barrels against the hall's north wall (cam1)
+[[object]]
 kind = "cylinder"
-at = [7000, 10400]
-radius = 520
-top = -1200
+at = [6700, 10050]
+radius = 450
+top = -1150
 material = "wood"
 segments = 12
-hoops = [-1050, -350]
+hoops = [-1000, -300]
 [[object]]
 kind = "cylinder"
-at = [7900, 11300]
-radius = 520
-top = -1200
+at = [8100, 10050]
+radius = 450
+top = -1150
 material = "wood"
 segments = 12
-hoops = [-1050, -350]
+hoops = [-1000, -300]
 # Pool table in the west room (block 2)
 [[object]]
 kind = "box"
 box = [4187, 18910, 7064, 24851]
 top = -880
-material = "hedge"
+material = "hedge.felt"
 omit = ["bottom"]
+[[object]]          # rails round the felt (a full box hid the felt under its top)
+kind = "box"
+box = [3987, 18710, 4187, 25051]
+top = -900
+bottom = -700
+material = "wood"
 [[object]]
 kind = "box"
-box = [3987, 18710, 7264, 25051]
-top = -820
+box = [7064, 18710, 7264, 25051]
+top = -900
+bottom = -700
+material = "wood"
+[[object]]
+kind = "box"
+box = [4187, 18710, 7064, 18910]
+top = -900
+bottom = -700
+material = "wood"
+[[object]]
+kind = "box"
+box = [4187, 24851, 7064, 25051]
+top = -900
 bottom = -700
 material = "wood"
 [[object]]
@@ -181,68 +462,184 @@ box = [4400, 19200, 6850, 24600]
 top = -700
 material = "wood"
 omit = ["bottom", "top"]
-# Pinball machine in its niche
+# Pinball machine in its niche (cam6 close-up; cams 2 and 4 see it small)
 [[object]]
 kind = "box"
-box = [11000, 28200, 12400, 30751]
+box = [11300, 27900, 12300, 30200]
 top = -1100
-material = "iron"
+material = "iron.pinball"
 omit = ["bottom"]
 [[object]]
 kind = "box"
-box = [11000, 30300, 12400, 30751]
-top = -2300
+box = [11300, 29900, 12300, 30200]
+top = -2400
 bottom = -1100
-material = "iron"
-[[painting]]        # dartboard
+material = "iron.pinball"
+[[object]]          # playfield glass on the cabinet's top
+kind = "quad"
+at = [11350, -1106, 27950]
+u = [12250, -1106, 27950]
+v = [11350, -1106, 29850]
+material = "glass.pinball"
+[[object]]          # backglass on the back box's front
+kind = "quad"
+at = [11350, -1150, 29894]
+u = [12250, -1150, 29894]
+v = [11350, -2350, 29894]
+material = "paper.pinball"
+[[painting]]        # dartboard on the west room's north wall (cams 2 and 4 agree on (9350, -3600))
 wall = "north"
-span = [14200, 15000]
-y = [-2600, -1800]
-material = "velvet"
+line = 28000
+span = [8950, 9750]
+y = [-4000, -3200]
+material = "velvet.dart"
 frame = "wood"
+# Pendant lamps: a cone shade on a long cord, about -5000 (cams 0, 1, 3)
+[[object]]
+kind = "cylinder"
+at = [10703, 5700]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [10703, 5700]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [10703, -4700, 5700]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
+[[object]]
+kind = "cylinder"
+at = [17700, 6300]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [17700, 6300]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [17700, -4700, 6300]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
+[[object]]
+kind = "cylinder"
+at = [19100, 6800]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [19100, 6800]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [19100, -4700, 6800]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
+[[object]]
+kind = "cylinder"
+at = [14814, 21798]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [14814, 21798]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [14814, -4700, 21798]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
+[[object]]
+kind = "cylinder"
+at = [17843, 27147]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [17843, 27147]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [17843, -4700, 27147]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
+[[object]]
+kind = "cylinder"
+at = [5600, 20000]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [5600, 20000]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [5600, -4700, 20000]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
+[[object]]
+kind = "cylinder"
+at = [5600, 24000]
+radius = 18
+top = -7000
+bottom = -5150
+material = "iron"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [5600, 24000]
+radius = 210
+top = -5150
+bottom = -4800
+material = "shade"
+segments = 10
+[[light]]
+at = [5600, -4700, 24000]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 7000
 
-[[chandelier]]
-at = [6000, 5500]
-y = -3900
-radius = 10
-globes = 1
-globe_radius = 110
-ceiling = -4800
-strength = 0.35
-reach = 6000
-[[chandelier]]
-at = [15000, 5500]
-y = -3900
-radius = 10
-globes = 1
-globe_radius = 110
-ceiling = -4800
-strength = 0.35
-reach = 6000
-[[chandelier]]
-at = [5000, 20000]
-y = -3900
-radius = 10
-globes = 1
-globe_radius = 110
-ceiling = -4800
-strength = 0.35
-reach = 6000
-[[chandelier]]
-at = [16000, 16000]
-y = -3900
-radius = 10
-globes = 1
-globe_radius = 110
-ceiling = -4800
-strength = 0.35
-reach = 6000
-[[chandelier]]
-at = [17000, 25000]
-y = -3900
-radius = 10
-globes = 1
-globe_radius = 110
-ceiling = -4800
-strength = 0.35
-reach = 6000

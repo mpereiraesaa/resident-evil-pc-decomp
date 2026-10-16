@@ -1115,15 +1115,19 @@ def coherent_cameras(split, assignment, agree=0.45):
     return changed
 
 
-def camera_gains(split, assignment, depth_slack=0.03, limits=(0.6, 1.7), prior=0.05):
-    """Per-camera colour gains that even out the originals' exposures.
+def camera_gains(split, assignment, depth_slack=0.03, limits=(0.75, 1.35), prior=0.05,
+                 max_chroma=0.06):
+    """Per-camera brightness gains that even out the originals' exposures.
 
     Each pre-rendered background was exposed on its own, so a wall painted
     by two cameras steps from lighter to darker art at the seam. Where two
-    cameras both see a projected piece whole, the ratio of their art there
-    is their exposure ratio; least squares over all such pairs (log space,
-    per channel, a weak pull toward 1) gives each camera's gain. The
-    runtime multiplies a camera's projected faces by it ("gain" lines)."""
+    cameras both see a projected piece whole and agree on its colour (the
+    same surface, nothing in front), the ratio of their brightness there is
+    their exposure ratio; least squares over all such pairs (log space, a
+    weak pull toward 1) gives each camera's gain. Brightness only - per
+    channel ratios of differently lit art swing the hue (a green wallpaper
+    turned pink). The runtime multiplies a camera's projected faces by it
+    ("gain" lines, the same factor on r, g and b)."""
     views = [v for v in split["views"].values() if v.image is not None]
     if len(views) < 2:
         return {}
@@ -1136,30 +1140,35 @@ def camera_gains(split, assignment, depth_slack=0.03, limits=(0.6, 1.7), prior=0
         seen = [v for v in views if v.inside(xyz) and v.visible(xyz, depth_slack)]
         if len(seen) < 2:
             continue
-        colours = {v.index: np.log(v.colour(xyz) + 0.02) for v in seen}
+        colours = {v.index: v.colour(xyz) for v in seen}
         weight = np.sqrt(max(split["areas"][i], 1.0))
         first = seen[0].index
+        a = colours[first]
         for other in seen[1:]:
+            b = colours[other.index]
+            chroma = np.abs(a / max(a.sum(), 1e-6) - b / max(b.sum(), 1e-6)).sum()
+            if chroma > max_chroma:
+                continue
             rows.append((index[first], index[other.index], weight))
-            values.append(colours[other.index] - colours[first])
+            values.append(np.log(b.mean() + 0.02) - np.log(a.mean() + 0.02))
     if not rows:
         return {}
     n = len(views)
+    a = np.zeros((len(rows) + n, n))
+    b = np.zeros(len(rows) + n)
+    for k, ((p, q, w), value) in enumerate(zip(rows, values)):
+        # gain_p * art_p = gain_q * art_q  ->  g_p - g_q = log art_q - log art_p
+        a[k, p], a[k, q], b[k] = w, -w, w * value
+    total = sum(w for _, _, w in rows)
+    a[len(rows):, :] = np.eye(n) * prior * total / n
+    solution = np.linalg.lstsq(a, b, rcond=None)[0]
+    solution -= np.median(solution)
     gains = {}
-    for channel in range(3):
-        a = np.zeros((len(rows) + n, n))
-        b = np.zeros(len(rows) + n)
-        for k, ((p, q, w), value) in enumerate(zip(rows, values)):
-            # gain_p * art_p = gain_q * art_q  ->  g_p - g_q = log art_q - log art_p
-            a[k, p], a[k, q], b[k] = w, -w, w * value[channel]
-        total = sum(w for _, _, w in rows)
-        a[len(rows):, :] = np.eye(n) * prior * total / n
-        solution = np.linalg.lstsq(a, b, rcond=None)[0]
-        solution -= np.median(solution)
-        for view, g in zip(views, solution):
-            gains.setdefault(view.index, [1.0, 1.0, 1.0])[channel] = float(
-                np.clip(np.exp(g), *limits))
-    return {k: tuple(v) for k, v in gains.items() if max(abs(x - 1.0) for x in v) > 0.02}
+    for view, g in zip(views, solution):
+        gain = float(np.clip(np.exp(g), *limits))
+        if abs(gain - 1.0) > 0.02:
+            gains[view.index] = (gain, gain, gain)
+    return gains
 
 
 def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):

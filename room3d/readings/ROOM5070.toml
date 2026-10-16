@@ -12,6 +12,80 @@ room = "ROOM5070"
 title = "Morgue"
 seed = 5070
 
+# Per-prop source cameras keep body bags and furniture out of unrelated surfaces.
+projection = { min_sharpness = 0.018, tile_fade = 1600 }
+unpainted = ["linen", "iron.cot"]
+untiled = ["velvet.bodybag", "plastic.desk", "steel.shelf", "paper.redsign", "double_door.lab"]
+projection_cameras = { "velvet.bodybag"=[1], "plastic.desk"=[3], "steel.shelf"=[0], "paper.redsign"=[2], "double_door.lab"=[2], "steel.lamp"=[4,5], "concrete"=[0,1,2,3], "concrete.damp"=[0,1,2,3], "tiles.op"=[4,5] }
+projection_sharpness = { "velvet.bodybag"=0.0, "plastic.desk"=0.0, "steel.shelf"=0.0, "paper.redsign"=0.0, "double_door.lab"=0.0 }
+projection_fade = { "velvet.bodybag"=0.0, "plastic.desk"=0.0, "steel.shelf"=0.0, "paper.redsign"=0.0, "double_door.lab"=0.0 }
+projection_facing = { "velvet.bodybag"=0.05, "steel.shelf"=0.05, "paper.redsign"=0.05 }
+projection_edge_exempt = ["velvet.bodybag", "plastic.desk", "steel.shelf", "paper.redsign", "double_door.lab"]
+
+[[exemplar]]
+material = "concrete"
+camera = 1
+at = [1914,-4588,7465]
+a = [1914,-4594,7777]
+b = [1914,-4276,7457]
+side = 800
+[[exemplar]]
+material = "concrete.damp"
+like = "concrete"
+[[exemplar]]
+material = "concrete.trim"
+like = "concrete"
+[[exemplar]]
+material = "concrete.ceiling"
+like = "concrete"
+[[exemplar]]
+material = "concrete.beam"
+like = "concrete"
+[[exemplar]]
+material = "concrete.floor"
+camera = 1
+at = [7535,0,6665]
+a = [7582,0,6842]
+b = [7887,0,6663]
+side = 1000
+[[exemplar]]
+material = "linen"
+camera = 1
+at = [8109,-650,10579]
+a = [8159,-650,10766]
+b = [8515,-650,10340]
+side = 800
+[[exemplar]]
+material = "steel.shelf"
+camera = 0
+at = [13800,-3176,11805]
+a = [13800,-3178,11569]
+b = [13800,-2955,11810]
+side = 600
+[[exemplar]]
+material = "iron.cot"
+like = "steel.shelf"
+[[exemplar]]
+material = "plastic.desk"
+like = "linen"
+
+[[exemplar]]
+material = "steel.lamp"
+camera = 5
+at = [24587,-3500,7464]
+a = [24655,-3500,7457]
+b = [24560,-3500,7389]
+side = 600
+
+# Camera4 quiet tile face: native grain replaces generated tiny black grout dashes.
+[[exemplar]]
+material = "tiles.op"
+camera = 4
+at = [17852,-4654,2178]
+a = [17747,-4668,2178]
+b = [17811,-4536,2178]
+side = 800
+
 [shell]
 floor = 0
 ceiling = -5000
@@ -25,6 +99,12 @@ trim = "concrete.trim"
 cell = 800
 
 [materials]
+"steel.lamp" = [0.24,0.33,0.26]
+"velvet.bodybag" = [0.045,0.045,0.04]
+"iron.cot" = [0.15,0.15,0.14]
+"steel.shelf" = [0.40,0.41,0.39]
+"plastic.desk" = [0.55,0.55,0.48]
+"paper.redsign" = [0.55,0.20,0.18]
 concrete = { color = [0.46, 0.44, 0.38], stains = 0.5, panels = 1 }
 "concrete.damp" = { color = [0.34, 0.34, 0.28], stains = 0.9, panels = 1 }
 "concrete.trim" = { color = [0.26, 0.26, 0.24], stains = 0.2 }
@@ -62,16 +142,16 @@ fixed_ceiling = true
 
 [[door]]            # bunk room double door, red lamp over it
 wall = "south"
-span = [10800, 13200]
-top = -3300
+span = [10800, 13550]
+top = -3800
 material = "double_door.lab"
 frame = "iron"
 [[object]]
 kind = "box"
-box = [11500, 1800, 12500, 1880]
-top = -3900
-bottom = -3600
-material = "velvet"
+box = [11550, 1800, 12680, 1880]
+top = -4450
+bottom = -4075
+material = "paper.redsign"
 [[door]]            # operating room double door, green EXIT light over it
 wall = "south"
 span = [20000, 22400]
@@ -86,84 +166,436 @@ bottom = -3600
 material = "tank"
 
 # Bunk room ---------------------------------------------------------------
-[[object]]          # five cots along the north wall (collision block 7)
-kind = "bed"
-box = [9500, 10200, 10900, 12900]
-head = "north"
-top = -650
-headboard = -700
-[[object]]
-kind = "bed"
-box = [7650, 10200, 9050, 12900]
-head = "north"
-top = -650
-headboard = -700
-[[object]]
-kind = "bed"
-box = [5800, 10200, 7200, 12900]
-head = "north"
-top = -650
-headboard = -700
-[[object]]
-kind = "bed"
-box = [3950, 10200, 5350, 12900]
-head = "north"
-top = -650
-headboard = -700
-[[object]]
-kind = "bed"
-box = [2100, 10200, 3500, 12900]
-head = "north"
-top = -650
-headboard = -700
-[[object]]          # body bags on the cots
+[[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
-box = [9700, 10500, 10700, 12600]
-top = -950
-bottom = -650
-material = "velvet"
+box = [9500,10200,10900,12900]
+top = -650
+bottom = -560
+material = "linen"
 [[object]]
-kind = "box"
-box = [7850, 10500, 8850, 12600]
-top = -950
-bottom = -650
-material = "velvet"
+kind = "cylinder"
+at = [9580,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
 [[object]]
-kind = "box"
-box = [6000, 10500, 7000, 12600]
-top = -950
-bottom = -650
-material = "velvet"
+kind = "cylinder"
+at = [9580,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
 [[object]]
-kind = "box"
-box = [4150, 10500, 5150, 12600]
-top = -950
-bottom = -650
-material = "velvet"
+kind = "pipe"
+from = [9580,-220,10300]
+to = [9580,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
 [[object]]
+kind = "cylinder"
+at = [10820,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [10820,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [10820,-220,10300]
+to = [10820,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+kind = "pipe"
+from = [10200.0,-1050,10900]
+to = [10200.0,-1050,12200]
+radius = 400
+material = "velvet.bodybag"
+segments = 16
+caps = false
+[[object]]
+kind = "globe"
+at = [10200.0,10900]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]
+kind = "globe"
+at = [10200.0,12200]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
-box = [2300, 10500, 3300, 12600]
-top = -950
-bottom = -650
-material = "velvet"
+box = [7650,10200,9050,12900]
+top = -650
+bottom = -560
+material = "linen"
+[[object]]
+kind = "cylinder"
+at = [7730,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [7730,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [7730,-220,10300]
+to = [7730,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [8970,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [8970,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [8970,-220,10300]
+to = [8970,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+kind = "pipe"
+from = [8350.0,-1050,10900]
+to = [8350.0,-1050,12200]
+radius = 400
+material = "velvet.bodybag"
+segments = 16
+caps = false
+[[object]]
+kind = "globe"
+at = [8350.0,10900]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]
+kind = "globe"
+at = [8350.0,12200]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
+kind = "box"
+box = [5800,10200,7200,12900]
+top = -650
+bottom = -560
+material = "linen"
+[[object]]
+kind = "cylinder"
+at = [5880,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [5880,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [5880,-220,10300]
+to = [5880,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [7120,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [7120,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [7120,-220,10300]
+to = [7120,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+kind = "pipe"
+from = [6500.0,-1050,10900]
+to = [6500.0,-1050,12200]
+radius = 400
+material = "velvet.bodybag"
+segments = 16
+caps = false
+[[object]]
+kind = "globe"
+at = [6500.0,10900]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]
+kind = "globe"
+at = [6500.0,12200]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
+kind = "box"
+box = [3950,10200,5350,12900]
+top = -650
+bottom = -560
+material = "linen"
+[[object]]
+kind = "cylinder"
+at = [4030,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [4030,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [4030,-220,10300]
+to = [4030,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [5270,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [5270,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [5270,-220,10300]
+to = [5270,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+kind = "pipe"
+from = [4650.0,-1050,10900]
+to = [4650.0,-1050,12200]
+radius = 400
+material = "velvet.bodybag"
+segments = 16
+caps = false
+[[object]]
+kind = "globe"
+at = [4650.0,10900]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]
+kind = "globe"
+at = [4650.0,12200]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
+kind = "box"
+box = [2100,10200,3500,12900]
+top = -650
+bottom = -560
+material = "linen"
+[[object]]
+kind = "cylinder"
+at = [2180,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [2180,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [2180,-220,10300]
+to = [2180,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]
+kind = "cylinder"
+at = [3420,10300]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "cylinder"
+at = [3420,12800]
+radius = 40
+top = -560
+bottom = 0
+material = "iron.cot"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [3420,-220,10300]
+to = [3420,-220,12800]
+radius = 18
+material = "iron.cot"
+segments = 6
+[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+kind = "pipe"
+from = [2800.0,-1050,10900]
+to = [2800.0,-1050,12200]
+radius = 400
+material = "velvet.bodybag"
+segments = 16
+caps = false
+[[object]]
+kind = "globe"
+at = [2800.0,10900]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
+[[object]]
+kind = "globe"
+at = [2800.0,12200]
+y = -1050
+radius = 400
+material = "velvet.bodybag"
+rings = 8
+segments = 16
 [[object]]          # metal desk in the south-west (collision block 16)
 kind = "box"
-box = [2000, 5310, 3800, 6300]
-top = -1000
-material = "plastic"
+box = [1800, 5000, 4040, 6220]
+top = -1350
+material = "plastic.desk"
 [[object]]
 kind = "chair"
 at = [3300, 6800]
 facing = "south"
 seat = "iron"
 material = "iron"
-[[object]]          # open steel shelving on the east wall (collision block 2)
-kind = "bookcase"
-box = [13800, 9900, 14616, 12400]
-top = -2000
-front = "west"
-material = "steel"
-books = "books.shelf"
+[[object]]          # camera0 rays fit original empty metal rack, no invented books
+kind = "box"
+box = [14596,9780,14616,13000]
+top = -3450
+material = "steel.shelf"
+[[object]]
+kind = "box"
+box = [13800,9780,14616,9840]
+top = -3450
+material = "steel.shelf"
+[[object]]
+kind = "box"
+box = [13800,12940,14616,13000]
+top = -3450
+material = "steel.shelf"
+[[object]]
+kind = "box"
+box = [13800,9780,14616,13000]
+top = -3450
+bottom = -3390
+material = "steel.shelf"
+[[object]]
+kind = "box"
+box = [13800,9780,14616,13000]
+top = -2600
+bottom = -2540
+material = "steel.shelf"
+[[object]]
+kind = "box"
+box = [13800,9780,14616,13000]
+top = -1700
+bottom = -1640
+material = "steel.shelf"
+[[object]]
+kind = "box"
+box = [13800,9780,14616,13000]
+top = -800
+bottom = -740
+material = "steel.shelf"
 [[object]]          # deep beams across the ceiling
 kind = "box"
 box = [1914, 7400, 14616, 8200]
@@ -206,21 +638,35 @@ kind = "box"
 box = [23500, 6800, 24600, 8900]
 top = -1000
 material = "iron"
-[[object]]          # operating lamp on its stand (block 13)
+[[object]]          # camera4/5 stereo: native lamp head center [24380,-3459,7486]
 kind = "cylinder"
-at = [24600, 5300]
+at = [24380, 7486]
+radius = 600
+top = -3550
+bottom = -3400
+material = "steel.lamp"
+segments = 24
+[[object]]          # original articulated stand, not a disconnected upright
+kind = "pipe"
+from = [24600, -500, 5300]
+to = [24078, -2700, 5556]
 radius = 80
-top = -2600
-material = "steel"
-segments = 6
+material = "steel.lamp"
+segments = 10
 [[object]]
-kind = "cylinder"
-at = [24200, 6200]
-radius = 550
-top = -2900
-bottom = -2600
-material = "statue"
-segments = 12
+kind = "pipe"
+from = [24078, -2700, 5556]
+to = [24200, -3250, 6200]
+radius = 55
+material = "steel.lamp"
+segments = 8
+[[object]]
+kind = "pipe"
+from = [24200, -3250, 6200]
+to = [24380, -3500, 7486]
+radius = 50
+material = "steel.lamp"
+segments = 8
 [[object]]          # green machine on a trolley (block 12)
 kind = "box"
 box = [20430, 4104, 21834, 5616]
@@ -277,3 +723,8 @@ at = [21200, -3200, 2800]
 color = [0.50, 1.0, 0.60]
 strength = 0.35
 reach = 4000
+
+# Camera5 is above the dark enclosure roof; cut it away like the physical ceiling.
+[[hide]]
+camera = 5
+groups = ["void"]

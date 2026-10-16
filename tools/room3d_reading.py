@@ -1809,7 +1809,7 @@ class Builder:
     def _table(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        r, top = o.get("radius", 450), o.get("top", -1550)
+        r, top = o.get("radius", 450), o.get("top", floor - 1550)   # default height above its own floor
         wood = self.use("wood")
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
@@ -1833,7 +1833,7 @@ class Builder:
     def _lamp_post(self, o):
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
-        top = o.get("top", -4600)
+        top = o.get("top", floor - 4600)
         stone, brass, glow = self.use("stone"), self.use("brass"), self.use("glow")
         mesh.box((x - 330, floor - 500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
         mesh.box((x - 220, top + 1000, z - 220), (x + 220, floor - 500, z + 220), stone)

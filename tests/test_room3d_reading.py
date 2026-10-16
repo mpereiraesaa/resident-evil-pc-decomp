@@ -225,6 +225,20 @@ class BuilderKindTests(unittest.TestCase):
             a, b, d = (np.array(points[k + i]) for i in (0, 1, 3))
             self.assertLess(np.cross(b - a, d - a)[2], 0)
 
+    def test_round_table_and_lamp_post_stand_on_a_moved_floor(self):
+        for kind, material, height in (('table_round', 'paper', 1550), ('lamp_post', 'glow', 4600)):
+            tops = []
+            for floor in (0, 6800):
+                reading = load_reading_text(
+                    f'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = {floor}\nceiling = -4200\n'
+                    '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'
+                    f'[[object]]\nkind = "{kind}"\nat = [4000, 5000]\nwith = "typewriter"\n')
+                mesh = Builder(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT').build()
+                tops.append(min(y for _, y, _ in self.material_points(mesh, material)))
+            with self.subTest(kind=kind):
+                self.assertEqual(tops[1] - tops[0], 6800)     # moves with its floor
+                self.assertLess(tops[0], -height + 1000)        # and stands its height above it
+
     def test_flight_sides_close_down_to_its_foot(self):
         flight = ('[[stair]]\nx = [3000, 6000]\nz = [4000, 6000]\ndirection = "west"\nbase = -1000\n'
                   'top = -3000\nsteps = 4\ntread_material = "velvet"\nunder_material = "linen"\n')

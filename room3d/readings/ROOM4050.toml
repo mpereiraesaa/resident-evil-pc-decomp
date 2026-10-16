@@ -1,18 +1,92 @@
 # Guardhouse centre passage: plank corridor with roots breaking through,
-# an L from the entry (south) along the west, then east along the north with
-# doors 002 and others.
+# an L from the entry west leg along the south, then north up the east leg
+# to door 002 in a bay and a dead-end pocket. Measured from the art
+# (2026-10-16): the walls stand beyond the collision - north wall z 5400
+# (cam2's floor edge 5270-5330, cam1's 5380-5570, the door jambs
+# triangulated from cams 0+1 at 5430-5710), east leg x 20200-24110 (cams 3
+# and 4 agree within 150), bay wall x 25350 (cam5's door base). The south
+# wall is z 1650: the two bulbs on it triangulate (cams 0+1, 2+7, gaps
+# under 10) to z 1900-1950 on their brackets and cam7, at z 1980, sees it
+# close; cams 1 and 2 alone would put it at 950 (their far floor edges are
+# unreliable). The ceiling is at -5200 (cam1, where it meets the west end
+# wall). The rail is a broad lit board from 1300 to 1650 (cam1): the dado
+# ends at 1650 so the mesh rail caps the painted board. The west end wall
+# stays at 1926: cams 0 and 1 both see it face-on, which no single wall
+# line fits. The pocket's east wall is the bay's (cam6 alone puts it at
+# 25700, approximate). Doors: one on the north wall near the west end (cams
+# 0+1), one on the east leg's east wall (cam3's base), 002 in the bay
+# (cam5); the art has no door on the west end wall or at the pocket's end
+# (cam6, HD). Bulbs placed where pairs of cameras triangulate them, or one
+# camera on a measured wall. Each part's walls are painted only by the
+# cameras that look along them: the east leg by cams 3 and 4, the bay by
+# cam5, the pocket by cam6 (cam6 and cam5 see the leg's walls close and
+# edge-on, lit brighter, and left jagged light patches on them), and the
+# west leg's by cams 0-3 (cam7 stands 330 from its south wall and its pieces
+# sat as lighter rectangles inside cam2's). The corner where the legs meet
+# belongs to the west leg: cam7 shows its boards running along x right up
+# to the far wall. The floors likewise, each part
+# tiled from a named square where unseen (the procedural boards read as a
+# raised panel): the west leg from cam0's boards (running along x), the
+# east leg, bay and pocket from cam3's (running along z).
 room = "ROOM4050"
 title = "GH centre passage"
 seed = 4050
+projection_cameras = { "planks.wall" = [0, 1, 2, 3], "planks.dado" = [0, 1, 2, 3], "planks.floor" = [0, 1, 2, 7], "planks.floor.leg" = [3, 4], "planks.floor.bay" = [5], "planks.floor.pocket" = [6], "planks.wall.leg" = [3, 4], "planks.dado.leg" = [3, 4], "planks.wall.bay" = [5], "planks.dado.bay" = [5], "planks.wall.pocket" = [6], "planks.dado.pocket" = [6] }
+# Unseen walls tiled from clean planks on the east leg's west wall in cam3
+# (the automatic squares held roots, mirrored into a pattern).
+[[exemplar]]
+material = "planks.wall"
+camera = 3
+at = [20200, -2000, 10500]
+side = 1000
+a = [20200, -2000, 11500]
+b = [20200, -3000, 10500]
+[[exemplar]]
+material = "planks.dado"
+like = "planks.wall"
+[[exemplar]]        # evenly lit boards near the west end, cam0 (the brighter
+material = "planks.floor"   # square at 3600, 1800 tiled into light and dark bands
+camera = 0                  # that read as steps)
+at = [5200, 0, 3400]
+side = 800
+[[exemplar]]        # boards in the east leg, cam3
+material = "planks.floor.leg"
+camera = 3
+at = [21400, 0, 8000]
+side = 1000
+[[exemplar]]
+material = "planks.floor.bay"
+like = "planks.floor.leg"
+[[exemplar]]
+material = "planks.floor.pocket"
+like = "planks.floor.leg"
+[[exemplar]]
+material = "planks.wall.leg"
+like = "planks.wall"
+[[exemplar]]
+material = "planks.dado.leg"
+like = "planks.wall"
+[[exemplar]]
+material = "planks.wall.bay"
+like = "planks.wall"
+[[exemplar]]
+material = "planks.dado.bay"
+like = "planks.wall"
+[[exemplar]]
+material = "planks.wall.pocket"
+like = "planks.wall"
+[[exemplar]]
+material = "planks.dado.pocket"
+like = "planks.wall"
 
 [shell]
 floor = 0
-ceiling = -4400
+ceiling = -5200
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
 chair_rail = true
-dado = 1300
+dado = 1650
 dado_material = "planks.dado"
 skirting = 160
 cell = 800
@@ -21,6 +95,15 @@ cell = 800
 "planks.floor" = { color = [0.50, 0.30, 0.15], count = 8 }
 "planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
 "planks.dado" = { color = [0.26, 0.17, 0.11], count = 14 }
+"planks.floor.leg" = { color = [0.50, 0.30, 0.15], count = 8 }
+"planks.floor.bay" = { color = [0.50, 0.30, 0.15], count = 8 }
+"planks.floor.pocket" = { color = [0.50, 0.30, 0.15], count = 8 }
+"planks.wall.leg" = { color = [0.30, 0.20, 0.13], count = 14 }
+"planks.dado.leg" = { color = [0.26, 0.17, 0.11], count = 14 }
+"planks.wall.bay" = { color = [0.30, 0.20, 0.13], count = 14 }
+"planks.dado.bay" = { color = [0.26, 0.17, 0.11], count = 14 }
+"planks.wall.pocket" = { color = [0.30, 0.20, 0.13], count = 14 }
+"planks.dado.pocket" = { color = [0.26, 0.17, 0.11], count = 14 }
 "planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
 wood = [0.46, 0.30, 0.15]
 door = [0.36, 0.24, 0.12]
@@ -29,65 +112,91 @@ door = [0.36, 0.24, 0.12]
 [lighting]
 ambient = [0.22, 0.18, 0.13]
 
-[[zone]]            # west leg (south wall drawn behind camera 7, which stands at z 1980)
-box = [1926, 1800, 23742, 4968]
+[[zone]]            # west leg (camera 7 stands at z 1980, close to the south wall)
+box = [1926, 1650, 24110, 5400]
 floor_along = "x"
-[[zone]]            # east leg north
-box = [20772, 4968, 23742, 24174]
-[[zone]]            # bay east of the leg, in front of the green door (camera 6 stands here)
-box = [23742, 20232, 25164, 24174]
+[[zone]]            # east leg, north to the bay
+box = [20200, 5400, 24110, 24174]
+wall_material = "planks.wall.leg"
+floor_material = "planks.floor.leg"
+dado_material = "planks.dado.leg"
+[[zone]]            # bay east of the leg, in front of door 002 (camera 6 stands here)
+box = [24110, 20232, 25350, 24174]
+wall_material = "planks.wall.bay"
+floor_material = "planks.floor.bay"
+dado_material = "planks.dado.bay"
 [[zone]]            # pocket at the north end
-box = [22608, 24174, 25164, 28854]
+box = [22608, 24174, 25350, 28854]
+wall_material = "planks.wall.pocket"
+floor_material = "planks.floor.pocket"
+dado_material = "planks.dado.pocket"
 
-[[door]]
-wall = "west"
-span = [2300, 4600]
-top = -3300
+[[door]]            # north wall near the west end (cam0 base x 2944-4452, top -3950)
+wall = "north"
+line = 5400
+span = [2950, 4450]
+top = -3950
 material = "door"
-[[door]]
+[[door]]            # east leg's east wall (cam3 base z 7784-9652, top -3700)
 wall = "east"
-span = [7300, 10400]
-top = -3300
+line = 24110
+span = [7800, 9650]
+top = -3700
 material = "door"
-[[door]]
+[[door]]            # 002 (cam5 base z 20313-21531, top -3450, its plate above)
 wall = "east"
-line = 25164
-span = [20400, 22400]
-top = -3300
+line = 25350
+span = [20300, 21550]
+top = -3450
 material = "door.green"
-[[door]]
-wall = "north"
-span = [22800, 24900]
-top = -3300
-material = "door"
 
-[[sconce]]
-wall = "north"
-at = [-3300, 6000]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
+# Bare bulbs on small brackets: `at` is the bracket, the bulb hangs 280 below
+[[sconce]]          # south wall, west part (cams 0+1: 5545, -3977)
 wall = "south"
-at = [-3300, 14000]
+line = 1650
+at = [-3700, 5545]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
+[[sconce]]          # south wall, east part (cams 2+7: 18930, -3956)
+wall = "south"
+line = 1650
+at = [-3680, 18930]
+candles = 1
+strength = 0.42
+reach = 3600
+[[sconce]]          # north wall (cam1: 12580, -3944)
+wall = "north"
+line = 5400
+at = [-3670, 12500]
+candles = 1
+strength = 0.42
+reach = 3600
+[[sconce]]          # east leg, west wall at the corner (cam3: z 6143, -4258)
 wall = "west"
-at = [-3300, 9000]
+line = 20200
+at = [-3980, 6150]
 candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]
-wall = "west"
-at = [-3300, 17000]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
+[[sconce]]          # east leg, east wall (cam4: z 16065, -4371)
 wall = "east"
-at = [-3300, 26000]
+line = 24110
+at = [-4090, 16065]
+candles = 1
+strength = 0.42
+reach = 3600
+[[sconce]]          # east leg, west wall far north (cam4: z 23028, -4407; approximate)
+wall = "west"
+line = 20200
+at = [-4130, 23030]
+candles = 1
+strength = 0.42
+reach = 3600
+[[sconce]]          # pocket's end wall (cam6: x 24234, -3996; cam4 sees it too)
+wall = "north"
+line = 28854
+at = [-3720, 24234]
 candles = 1
 strength = 0.42
 reach = 3600

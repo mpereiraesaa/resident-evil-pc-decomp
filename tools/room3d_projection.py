@@ -85,6 +85,33 @@ def read_paint_rules(obj_path):
     return unpainted, exemplars
 
 
+def read_art_offsets(obj_path):
+    """Per camera, the offset of the camera its art was rendered from
+    ("artcam C dx dy dz" lines; the RDT camera when absent)."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    offsets = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.split("#", 1)[0].split()
+            if len(words) == 5 and words[0] == "artcam":
+                offsets[int(words[1])] = np.array(words[2:], dtype=float)
+    return offsets
+
+
+def art_cameras(rdt_path, obj_path):
+    """The room's cameras as its art was rendered: each RDT camera moved by
+    its "artcam" offset (origin and target together, so the view direction
+    and focal length stay the RDT's)."""
+    offsets = read_art_offsets(obj_path)
+    cameras = survey(Path(rdt_path))["cameras"]
+    for camera in cameras:
+        offset = offsets.get(camera["index"])
+        if offset is not None:
+            camera["origin"] = list(np.array(camera["origin"], dtype=float) + offset)
+            camera["target"] = list(np.array(camera["target"], dtype=float) + offset)
+    return cameras
+
+
 def read_camera_rules(obj_path):
     """Cameras to leave out (backdrop and shade views do not show the lit
     room) and the groups each camera hides because they stand in front of it."""
@@ -392,7 +419,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     excluded |= set(skip)
     unpainted = read_paint_rules(obj_path)[0]
     views = []
-    for camera in survey(Path(rdt_path))["cameras"]:
+    for camera in art_cameras(rdt_path, obj_path):
         if camera["index"] in excluded or camera["roll"] != 0:
             continue
         try:
@@ -1071,7 +1098,7 @@ def preview_obj(obj_path, rdt_path, assignment, originals, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     vertices = read_vertices(obj_path)
-    cameras = {c["index"]: c for c in survey(Path(rdt_path))["cameras"]}
+    cameras = {c["index"]: c for c in art_cameras(rdt_path, obj_path)}
     screens = {k: project(vertices, cam)[1] for k, cam in cameras.items()}
     lines = Path(obj_path).read_text().splitlines()
     name = Path(obj_path).stem

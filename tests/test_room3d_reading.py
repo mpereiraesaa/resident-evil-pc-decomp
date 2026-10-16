@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -137,6 +139,16 @@ class BuilderKindTests(unittest.TestCase):
         self.assertIn('exemplar plaster 2 900 7000 -3900 3000 7000 -3900 3900 7000 -4800 3000',
                       builder.hides_text().splitlines())
 
+    def test_art_offset_moves_every_or_named_cameras(self):
+        builder, _ = self.build('', top='art_offset = [0, 3000, 0]\n')
+        lines = builder.hides_text().splitlines()
+        cameras = [c['index'] for c in builder.room['cameras']]
+        self.assertEqual([l for l in lines if l.startswith('artcam')],
+                         [f'artcam {c} 0 3000 0' for c in cameras])
+        builder, _ = self.build('', top='art_offset = { "1" = [10, -20, 30] }\n')
+        self.assertEqual([l for l in builder.hides_text().splitlines() if l.startswith('artcam')],
+                         ['artcam 1 10 -20 30'])
+
     def test_leaning_painting_tilts_out_from_its_wall(self):
         _, mesh = self.build('[[painting]]\nwall = "south"\nspan = [3000, 4000]\ny = [-3000, -2000]\nlean = 300\n')
         verts, material, canvas = [], None, set()
@@ -174,6 +186,27 @@ class BuilderKindTests(unittest.TestCase):
                 _, mesh = self.build(kind)
                 self.assertGreater(mesh.triangles, empty.triangles)
 
+    def test_quad_is_a_sloped_rectangle_facing_u_cross_v(self):
+        _, mesh = self.build('[[object]]\nkind = "quad"\nat = [2000, -3000, 3000]\nu = [6000, -3000, 3000]\n'
+                             'v = [2000, -4000, 4000]\nmaterial = "coffer"\n')
+        verts, faces, material = [], [], None
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(np.array([float(c) for c in line.split()[1:4]]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'coffer':
+                faces.append([verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]])
+        self.assertTrue(faces)
+        pts = np.array([p for f in faces for p in f])
+        self.assertEqual((pts[:, 0].min(), pts[:, 0].max()), (2000, 6000))
+        self.assertEqual((pts[:, 1].min(), pts[:, 1].max()), (-4000, -3000))
+        # every point lies on the slope y = -3000 - (z - 3000)
+        np.testing.assert_allclose(pts[:, 1], -3000 - (pts[:, 2] - 3000), atol=1)
+        for f in faces:  # faces along u x v = (0, -1, -1) direction: up and south
+            n = np.cross(f[1] - f[0], f[2] - f[0])
+            self.assertGreater(float(np.dot(n, [0, -1, -1])), 0)
+
     def test_zone_can_turn_the_dado_off(self):
         reading = 'room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -4200\ndado = 1200\n'
         a = Builder(load_reading_text(reading + '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'), ASSETS / 'Stage4' / 'ROOM4020.RDT')
@@ -192,6 +225,36 @@ class BuilderKindTests(unittest.TestCase):
                                 '[[object]]\nkind = "box"\nbox = [2000, 3000, 2500, 3500]\ntop = -300\nmaterial = "iron.tread"\n')
         self.assertEqual(builder.palette.spec['iron.tread']['kd'], (0.5, 0.4, 0.3))
         self.assertNotEqual(builder.palette.spec['iron']['kd'], (0.5, 0.4, 0.3))
+
+    def test_north_south_flight_takes_a_string_soffit_and_side_rail(self):
+        flight = ('[[stair]]\nx = [3000, 5000]\nz = [3000, 7000]\ndirection = "south"\n'
+                  'base = -3000\ntop = -6000\nsteps = 8\ntread_material = "wood"\n')
+
+        def faces(mesh):
+            material, verts, out = None, [], []
+            for line in mesh.lines:
+                if line.startswith('v '):
+                    verts.append(tuple(float(c) for c in line.split()[1:4]))
+                elif line.startswith('usemtl '):
+                    material = line.split()[1]
+                elif line.startswith('f '):
+                    out.append((material, [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]))
+            return out
+        _, bare = self.build(flight)
+        _, strung = self.build(flight + 'string = true\nsoffit_material = "panel"\n')
+        _, railed = self.build(flight + 'string = true\nsoffit_material = "panel"\nrails = [{ side = "west" }]\n')
+        self.assertGreater(strung.triangles, bare.triangles)
+        self.assertGreater(railed.triangles, strung.triangles)
+        # The soffit spans the flight's width and climbs from the foot (z1, at
+        # the base) to the head (z0, near the top).
+        soffit = [p for m, pts in faces(strung) if m == 'panel' for p in pts]
+        self.assertEqual((min(p[0] for p in soffit), max(p[0] for p in soffit)), (3000, 5000))
+        self.assertGreater(min(p[1] for p in soffit if p[2] == 7000), max(p[1] for p in soffit if p[2] == 3000))
+        # The rail stands on the west side, 60 in from x0.
+        before = {p for _, pts in faces(strung) for p in pts}
+        rail = [p for _, pts in faces(railed) for p in pts if p not in before and p[1] > -9000]  # not the enclosure
+        self.assertTrue(rail)
+        self.assertTrue(all(3060 - 140 <= p[0] <= 3060 + 140 for p in rail))
 
     def test_door_can_start_above_the_floor(self):
         _, mesh = self.build('[[door]]\nwall = "north"\nspan = [3000, 4000]\nbottom = -1000\ntop = -3000\n')

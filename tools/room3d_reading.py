@@ -1351,12 +1351,20 @@ class Builder:
                         mesh.poly(list(reversed(pts)) if flip else pts, panel)
                     back = z1 if direction == "north" else z0
                     wall_rect(mesh, "south" if direction == "north" else "north", back, x0 - parapet, x1 + parapet, floor, top + 400, panel, flip=True)
-            # Open-string rail along one side of an east/west flight.
+            # Open-string rail along one side of a flight (south/north side of
+            # an east/west flight, west/east side of a north/south one).
             for rail in st.get("rails", []):
                 side = rail["side"]
-                zr = z0 + rail.get("inset", 60) if side == "south" else z1 - rail.get("inset", 60)
-                foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
-                balustrade(mesh, (foot_x, base, zr), (head_x, top, zr), height=rail.get("height", 950),
+                inset = rail.get("inset", 60)
+                if direction in ("east", "west"):
+                    zr = z0 + inset if side == "south" else z1 - inset
+                    foot_x, head_x = (x0 + 60, x1 - 60) if direction == "east" else (x1 - 60, x0 + 60)
+                    start, end = (foot_x, base, zr), (head_x, top, zr)
+                else:
+                    xr = x0 + inset if side == "west" else x1 - inset
+                    foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
+                    start, end = (xr, base, foot_z), (xr, top, head_z)
+                balustrade(mesh, start, end, height=rail.get("height", 950),
                            newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"))
             # Sloped string boards and soffit for open east/west flights.
             if st.get("string") and direction in ("east", "west"):
@@ -1375,6 +1383,21 @@ class Builder:
                         pts = [(xa, soffit(xa), zs), (xa, nose(xa), zs), (xb, nose(xb), zs), (xb, soffit(xb), zs)]
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
+            elif st.get("string"):  # the same for open north/south flights
+                wood = self.use("wood")
+                plaster = self.use(st.get("soffit_material", "plaster"))
+
+                def climbed(z):
+                    return (z - z0) / (z1 - z0) if direction == "north" else (z1 - z) / (z1 - z0)
+                for i in range(steps):
+                    za = z0 + i * run if direction == "north" else z1 - (i + 1) * run
+                    zb = za + run
+                    nose = [base - climbed(z) * (base - top) - 250 for z in (za, zb)]
+                    soffit = [min(floor, base - climbed(z) * (base - top) + rise + 20) for z in (za, zb)]
+                    for xs, flip in ((x0, False), (x1, True)):  # outward: -x at x0, +x at x1
+                        pts = [(xs, soffit[0], za), (xs, nose[0], za), (xs, nose[1], zb), (xs, soffit[1], zb)]
+                        mesh.poly(list(reversed(pts)) if flip else pts, wood)
+                    mesh.poly([(x0, soffit[0], za), (x0, soffit[1], zb), (x1, soffit[1], zb), (x1, soffit[0], za)], plaster)
             mesh.set_group(None)
 
     def objects(self):
@@ -1542,6 +1565,15 @@ class Builder:
                         break
                 half = o.get("length", 1400) / 2
                 mesh.box((x - half, ceiling, z - 60), (x + half, ceiling + 60, z + 60), self.use("glow"), omit=("top",))
+            elif kind == "quad":
+                # Planar rectangle at any slope (a pitched ceiling, a ramp):
+                # corner `at`, then the corners at the ends of its two
+                # perpendicular edges, `u` and `v`. It faces along u x v
+                # (`flip` turns it round); lit and tiled like a wall.
+                o_, u_, v_ = (np.array(o[k], float) for k in ("at", "u", "v"))
+                eu, ev = u_ - o_, v_ - o_
+                mesh.rect(tuple(o_), tuple(eu), tuple(ev), float(np.linalg.norm(eu)), float(np.linalg.norm(ev)),
+                          self.use(o.get("material", "plaster")), flip=o.get("flip", False))
             elif kind == "rail":
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)
@@ -1812,8 +1844,8 @@ class Builder:
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
         else:
-            mesh.cylinder(x, z, 330, -110, floor, wood, segments=12)
-            mesh.cylinder(x, z, 60, top + 70, -110, wood, segments=8, caps=False)
+            mesh.cylinder(x, z, 330, floor - 110, floor, wood, segments=12)
+            mesh.cylinder(x, z, 60, top + 70, floor - 110, wood, segments=8, caps=False)
             mesh.cylinder(x, z, r, top, top + 70, wood, segments=14)
         if o.get("with") == "typewriter":
             enamel, paper, iron = self.use("enamel"), self.use("paper"), self.use("iron")
@@ -1833,8 +1865,8 @@ class Builder:
         x, z = o["at"]
         top = o.get("top", -4600)
         stone, brass, glow = self.use("stone"), self.use("brass"), self.use("glow")
-        mesh.box((x - 330, -500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
-        mesh.box((x - 220, top + 1000, z - 220), (x + 220, -500, z + 220), stone)
+        mesh.box((x - 330, floor - 500, z - 330), (x + 330, floor, z + 330), stone, omit=("bottom",))
+        mesh.box((x - 220, top + 1000, z - 220), (x + 220, floor - 500, z + 220), stone)
         mesh.box((x - 300, top + 800, z - 300), (x + 300, top + 1000, z + 300), stone)
         mesh.cylinder(x, z, 40, top + 300, top + 800, brass, segments=6)
         mesh.sphere((x, top, z), 230, glow, rings=4, segments=8)
@@ -1878,6 +1910,15 @@ class Builder:
             b = e.get("b", (x, y, z + side))
             lines.append(f"exemplar {e['material']} {e['camera']} {side:g} {x:g} {y:g} {z:g} "
                          + " ".join(f"{v:g}" for v in (*a, *b)))
+        # Where a room's art was rendered from a camera moved off the RDT's
+        # (ROOM2030: 3000 units lower), "artcam C dx dy dz": the projection
+        # tool and the runtime paint through the moved camera. A list moves
+        # every camera; a table names cameras.
+        offsets = self.reading.get("art_offset")
+        if isinstance(offsets, list):
+            offsets = {c["index"]: offsets for c in self.room["cameras"]}
+        for camera, (dx, dy, dz) in sorted((int(k), v) for k, v in (offsets or {}).items()):
+            lines.append(f"artcam {camera} {dx:g} {dy:g} {dz:g}")
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
@@ -2054,7 +2095,8 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled", "unpainted", "exemplar",
+                "art_offset"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

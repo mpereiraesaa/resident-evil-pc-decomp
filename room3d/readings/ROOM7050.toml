@@ -157,3 +157,13 @@ at = [2236, -2100, 6450]
 a = [2236, -2100, 7650]
 b = [2236, -3300, 6450]
 side = 1200
+
+# The armours' unseen faces: camera 1's close square of the north row's steel
+# (flat procedural grey read as cut-out silhouettes).
+[[exemplar]]
+material = "armor"
+camera = 1
+at = [13658, -2925, 9774]
+a = [14558, -2925, 9774]
+b = [13658, -3825, 9774]
+side = 900

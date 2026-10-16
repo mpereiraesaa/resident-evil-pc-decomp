@@ -6,6 +6,10 @@
 room = "ROOM2080"
 title = "Deer room"
 seed = 2080
+# Camera 0 is the overhead close-up of the deer head: projected, its huge
+# antlers and the chandelier's globes landed on the walls in jagged pieces.
+# It keeps its background and paints nothing on the mesh.
+backdrop = [0]
 
 [shell]
 floor = 0
@@ -58,28 +62,14 @@ box = [3000, 2700, 9900, 6200]
 material = "wallpaper.rug"
 border = 240
 border_material = "border.rug"
-# Mounted deer head. Camera 0 (overhead, close) shows it huge with wide-spread
-# antlers, camera 1 only the lower corner of its plaque; the blocky trophy kind
-# cannot do both at one scale, so camera 0 gets a large one (antler tips reach
-# a little above the ceiling plane) and camera 1 the smaller one.
-[[object]]
-kind = "trophy"
-wall = "south"
-at = [-3500, 7000]
-scale = 2.6
-group = "deer_large"
+# Mounted deer head, fitted to camera 1 (the plaque corner it shows). Camera 0,
+# the overhead close-up that drew it huge, is a backdrop, so the larger stand-in
+# fitted to it (blocky brown steps under the ceiling in the modern views) is gone.
 [[object]]
 kind = "trophy"
 wall = "south"
 at = [-3200, 7100]
 scale = 1.9
-group = "deer_small"
-[[hide]]
-camera = 0
-groups = ["deer_small"]
-[[hide]]
-camera = 1
-groups = ["deer_large"]
 
 [[chandelier]]
 at = [7500, 6100]

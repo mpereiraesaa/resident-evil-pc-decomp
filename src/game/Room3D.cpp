@@ -101,6 +101,12 @@ unsigned int s_backdropCameras = 0;
 // set over the same geometry ("shade N F" lines); 1 leaves the bake alone.
 float s_cameraShade[32];
 unsigned int s_shadedCameras = 0;
+// Per-camera offset of the camera its background was rendered from ("artcam
+// C dx dy dz" in the .cameras sidecar): a few rooms' art was drawn from a
+// camera that is not quite the RDT's (ROOM2030's from 3000 units lower), so
+// the projection paints through the moved camera. The fixed view itself is
+// untouched.
+float s_artOffset[32][3];
 float s_activeShade = 1.0f;
 // Original backgrounds projected onto the mesh (roomSRRV.proj sidecar, see
 // tools/room3d_projection.py). Loaded through the normal asset resolution, so
@@ -353,6 +359,22 @@ void LoadCameraVisibility(const std::string& objPath,
             s_shadedCameras |= 1u << (unsigned int)index;
             continue;
         }
+        TextToken dxToken, dyToken, dzToken;
+        float offset[3];
+        if (TokenEquals(command, "artcam") &&
+            NextToken(line, &tokenOffset, &indexToken) &&
+            NextToken(line, &tokenOffset, &dxToken) &&
+            NextToken(line, &tokenOffset, &dyToken) &&
+            NextToken(line, &tokenOffset, &dzToken) &&
+            !NextToken(line, &tokenOffset, &extra) &&
+            ParseFloatToken(indexToken, &index) &&
+            ParseFloatToken(dxToken, &offset[0]) &&
+            ParseFloatToken(dyToken, &offset[1]) &&
+            ParseFloatToken(dzToken, &offset[2]) &&
+            index >= 0.0f && index < 32.0f && index == floorf(index)) {
+            for (int k = 0; k < 3; ++k) s_artOffset[(unsigned int)index][k] = offset[k];
+            continue;
+        }
         if (TokenEquals(command, "backdrop") &&
             NextToken(line, &tokenOffset, &indexToken) &&
             !NextToken(line, &tokenOffset, &extra) &&
@@ -537,10 +559,11 @@ bool RdtCameraBasis(int index, RoomCameraBasis* basis, float* focal)
         return false;
     const RDT_Camera& camera = ((RDT_Camera*)((char*)g_RdtPointer + sizeof(RDT)))[index];
     if (camera.roll != 0 || camera.fov <= 0) return false;
-    const float from[3] = { (float)camera.cam_from_x, (float)camera.cam_from_y,
-                            (float)camera.cam_from_z };
-    const float to[3] = { (float)camera.cam_to_x, (float)camera.cam_to_y,
-                          (float)camera.cam_to_z };
+    const float* art = s_artOffset[index < 32 ? index : 0];
+    const float from[3] = { (float)camera.cam_from_x + art[0], (float)camera.cam_from_y + art[1],
+                            (float)camera.cam_from_z + art[2] };
+    const float to[3] = { (float)camera.cam_to_x + art[0], (float)camera.cam_to_y + art[1],
+                          (float)camera.cam_to_z + art[2] };
     *focal = (float)camera.fov;
     return BasisFromPoints(basis, from, to);
 }
@@ -1059,6 +1082,7 @@ bool LoadRoomMesh()
         s_loadAttempted = false;
         s_backdropCameras = 0;
         s_shadedCameras = 0;
+        memset(s_artOffset, 0, sizeof(s_artOffset));
         s_loadedFileStage = fileStage;
         s_loadedRoomId = roomId;
         s_loadedVariant = variant;

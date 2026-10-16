@@ -1804,6 +1804,9 @@ class Builder:
         # Materials that keep their procedural texture where no camera paints
         # them (the projection tool cuts no tile from the art for them).
         lines += [f"notile {m}" for m in self.reading.get("untiled", [])]
+        # Projection-tool settings for this room ("projset key value"), e.g. a
+        # higher min_sharpness where rough rock seen end-on should be tiled.
+        lines += [f"projset {k} {v}" for k, v in self.reading.get("projection", {}).items()]
         # Lights-off camera sets: the runtime scales the baked colours.
         lines += [f"shade {int(c)} {f:g}" for c, f in sorted(self.reading.get("shade", {}).items(), key=lambda kv: int(kv[0]))]
         return "\n".join(lines) + ("\n" if lines else "")
@@ -1980,7 +1983,7 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed"):
+    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "untiled"):
         base.pop(key, None)
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:

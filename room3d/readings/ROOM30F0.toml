@@ -5,6 +5,9 @@
 room = "ROOM30F0"
 title = "Boulder 2 passage"
 seed = 3150
+# Rough rock seen down long corridors: tile it from the sharp near walls
+# rather than smear the far ones.
+projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25 }
 
 [shell]
 floor = 0

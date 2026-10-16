@@ -53,6 +53,18 @@ def read_untiled(obj_path):
             if len(words) == 2 and words[0] == "notile"}
 
 
+def read_projection_settings(obj_path):
+    """Per-room projection settings from "projset key value" lines."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    settings = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "projset":
+                settings[words[1]] = float(words[2])
+    return settings
+
+
 def read_camera_rules(obj_path):
     """Cameras to leave out (backdrop and shade views do not show the lit
     room) and the groups each camera hides because they stand in front of it."""
@@ -1207,8 +1219,12 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     if obj.with_suffix(".cameras").exists():
         work.with_suffix(".cameras").write_bytes(obj.with_suffix(".cameras").read_bytes())
     try:
-        records, assignment, coverage, split = assign(work, rdt, skip, min_density,
-                                                      originals=originals)
+        overrides = {k: v for k, v in read_projection_settings(work).items()
+                     if k in ("min_sharpness", "min_facing", "min_density")}
+        if overrides:
+            print(f"{obj.name}: projection settings {overrides}", flush=True)
+        records, assignment, coverage, split = assign(work, rdt, skip, **{"min_density": min_density,
+                                                      "originals": originals, **overrides})
         changed = coherent_cameras(split, assignment)
         if changed:
             print(f"{obj.name}: {changed} pieces moved to their plane's main camera", flush=True)
@@ -1218,7 +1234,10 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
                 print(f"{obj.name}: {dropped} pieces kept off foreign art", flush=True)
         gains = camera_gains(split, assignment) if originals else {}
         tints = material_tints(work, split, assignment, originals) if originals else {}
-        patches, tiles, colours, fades = (material_patches(split, assignment, originals)
+        tile_settings = {k[5:]: v for k, v in read_projection_settings(work).items()
+                         if k in ("tile_max_variation", "tile_shape_variation", "tile_max_slope",
+                                  "tile_max_edges")}
+        patches, tiles, colours, fades = (material_patches(split, assignment, originals, **tile_settings)
                                           if originals else ([], None, {}, {}))
         if originals:
             lit, lit_tints = procedural_lighting(split, assignment, tiles, originals, gains)

@@ -6,6 +6,10 @@
 room = "ROOM2020"
 title = "Dining room 2F"
 seed = 2020
+# The galleries' walls run away from every camera: seen that edge-on the art
+# smears into streaks of window and wood, so only sharply seen walls are
+# painted and the rest take the marble tile.
+projection = { min_sharpness = 0.008 }
 
 [shell]
 floor = 0

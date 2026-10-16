@@ -220,3 +220,13 @@ at = [-3500, 24500]
 candles = 1
 strength = 0.45
 reach = 4000
+
+# The wallpaper where no camera sees it: camera 3's clean damask square on
+# the south pocket's wall (the procedural paper read as brown polka dots).
+[[exemplar]]
+material = "wallpaper"
+camera = 3
+at = [13275, -2475, 7328]
+a = [14175, -2475, 7328]
+b = [13275, -3375, 7328]
+side = 900

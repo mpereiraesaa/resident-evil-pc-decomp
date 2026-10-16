@@ -10,6 +10,65 @@ room = "ROOM6050"
 title = "Dining room (return)"
 seed = 1050
 backdrop = [6]
+# The gallery balusters are thinner and more closely set than the art's:
+# painted, they stripe with whatever stands behind them. Dark wood instead.
+# The vase is two plain cylinders and the posts are thinner in the mesh than
+# the art's: painted, both pick up the counters and wall around them.
+# The sconces' brackets are black iron in the art; small, they only catch
+# the wall's art around them.
+unpainted = ["wood.rail", "wood.post", "porcelain.vase", "brass"]
+# Art squares for what no camera paints: the dado's inlaid frieze (camera 5
+# shows the north wall's squarely) and the table top between placemats
+# (camera 1).
+[[exemplar]]
+material = "panel"
+camera = 5
+at = [19000, 0, 14480]
+side = 1600
+a = [20600, 0, 14480]
+b = [19000, -1600, 14480]
+[[exemplar]]
+material = "wood.table"
+camera = 1
+at = [13000, -1500, 7250]
+side = 1000
+[[exemplar]]
+material = "wood.chair"
+like = "wood.table"
+[[exemplar]]
+material = "wood.rail"
+like = "wood.table"
+[[exemplar]]            # flutes of the west pair's south column, face on to cam3
+material = "stone.column"
+camera = 3
+at = [5009, -2400, 4512]
+side = 400
+a = [5009, -2400, 4912]
+b = [5009, -2800, 4512]
+[[exemplar]]            # the north counter's front, plain wood between mouldings
+material = "wood.counter"
+camera = 3
+at = [2581, 0, 11000]
+side = 700
+a = [2581, 0, 11700]
+b = [2581, -700, 11000]
+[[exemplar]]            # door frames and other trim: the table's dark wood
+material = "wood"
+like = "wood.table"
+[[exemplar]]            # the vase's glaze, face on to cam4
+material = "porcelain.vase"
+camera = 4
+at = [12315, -2000, 3000]
+side = 200
+a = [12515, -2000, 3000]
+b = [12315, -2200, 3000]
+[[exemplar]]            # the north fireplace post
+material = "wood.post"
+camera = 3
+at = [3455, -3000, 9680]
+side = 300
+a = [3455, -3000, 9980]
+b = [3455, -3300, 9680]
 
 [shell]
 floor = 0
@@ -17,10 +76,9 @@ ceiling = -12500
 floor_material = "checker"
 wall_material = "marble"
 ceiling_material = "coffer"
-dado = 1900
+dado = 1600          # the inlaid frieze's top rail, measured on cams 4 and 5
 dado_material = "panel"
-chair_rail = true
-skirting = 240
+skirting = 0         # the frieze's tile carries its own skirting and rail
 cell = 1500
 
 [materials]
@@ -43,6 +101,13 @@ runner = { color = [0.40, 0.07, 0.07], motif = [0.22, 0.04, 0.04] }
 "stone.fire" = [0.62, 0.52, 0.36]
 "porcelain.vase" = [0.46, 0.54, 0.58]
 door = [0.26, 0.17, 0.10]
+"wood.table" = [0.16, 0.07, 0.05]
+"wood.chair" = [0.20, 0.10, 0.07]
+"wood.rail" = [0.20, 0.09, 0.06]
+"wood.post" = [0.22, 0.15, 0.08]
+"wood.frame" = [0.08, 0.06, 0.05]
+brass = [0.07, 0.06, 0.06]
+"wood.window" = [0.55, 0.38, 0.20]
 
 [lighting]
 ambient = [0.13, 0.115, 0.09]
@@ -64,32 +129,17 @@ material = "double_door"
 frame = "stone"
 frame_depth = 160
 
-# Windows: two dark arched windows on the south wall (drawn square-headed),
-# stained glass high on the west wall behind the gallery
-[[window]]
+# Windows: one arched window low on the south wall (cam4, cam2), stained
+# glass high on the west wall behind the gallery
+[[window]]               # corners cast back from cam4 onto the wall
 wall = "south"
-kind = "rect"
-at = 13000
-half = 1100
-sill = -2000
-height = 3600
-panes = 3
-transom = -4600
+kind = "arch"
+at = 8550
+half = 1150
+sill = -1950
+height = 3200
 glass = "glass_dark"
-color = [0.50, 0.55, 0.65]
-strength = 0.18
-reach = 6000
-[[window]]
-wall = "south"
-kind = "rect"
-at = 21000
-half = 1100
-sill = -2000
-height = 3600
-panes = 3
-transom = -4600
-glass = "glass_dark"
-color = [0.50, 0.55, 0.65]
+frame = "wood.window"
 strength = 0.18
 reach = 6000
 [[window]]
@@ -110,7 +160,7 @@ thickness = 850
 top_material = "runner"
 bottom_material = "plaster"
 edges = ["north"]
-rails = [{ side = "north", span = [4800, 29300], height = 1200 }]
+rails = [{ side = "north", span = [4800, 29300], height = 1200, material = "wood.rail" }]
 [[slab]]
 box = [2100, 12150, 32016, 14454]
 top = -6500
@@ -118,7 +168,7 @@ thickness = 850
 top_material = "runner"
 bottom_material = "plaster"
 edges = ["south"]
-rails = [{ side = "south", span = [4800, 29300], height = 1200 }]
+rails = [{ side = "south", span = [4800, 29300], height = 1200, material = "wood.rail" }]
 [[slab]]
 box = [28850, 4600, 32016, 12150]
 top = -6500
@@ -126,7 +176,7 @@ thickness = 850
 top_material = "runner"
 bottom_material = "plaster"
 edges = ["west"]
-rails = [{ side = "west", height = 1200 }]
+rails = [{ side = "west", height = 1200, material = "wood.rail" }]
 
 [[slab]]
 box = [2100, 4600, 5150, 12150]
@@ -135,35 +185,43 @@ thickness = 850
 top_material = "runner"
 bottom_material = "plaster"
 edges = ["east"]
-rails = [{ side = "east", height = 1200 }]
+rails = [{ side = "east", height = 1200, material = "wood.rail" }]
 
 # Flat fascias on columns at both ends (cam0, cam2: no arches)
+# Shafts fitted to the art (cams 0, 3): thinner than the collision circles,
+# and the west pair's south one stands 200 north of its circle's centre.
 [[column]]
 at = [29315, 12000]
 top = -5650
+radius = 320
 material = "stone.column"
 [[column]]
 at = [29324, 4765]
 top = -5650
+radius = 320
 material = "stone.column"
 [[column]]
-at = [4709, 4814]
+at = [4709, 4600]
 top = -5650
+radius = 320
 material = "stone.column"
 [[column]]
 at = [4633, 12018]
 top = -5650
+radius = 320
 material = "stone.column"
-[[column]]          # pilasters flanking the fireplace bay
-at = [2400, 6250]
+[[column]]          # square posts free-standing before the fireplace (bases on cam3, cam2)
+at = [3250, 6610]
 top = -5650
-radius = 180
-material = "wood"
+radius = 175
+square = true
+material = "wood.post"
 [[column]]
-at = [2400, 10600]
+at = [3280, 9830]
 top = -5650
-radius = 180
-material = "wood"
+radius = 175
+square = true
+material = "wood.post"
 [[object]]          # low counters along the west wall either side of the fireplace
 kind = "box"
 box = [2100, 3445, 2581, 6545]
@@ -193,40 +251,35 @@ material = "panel.carved"
 rail = false
 
 [[object]]
-kind = "fireplace"
+kind = "fireplace"        # front, shelf and opening measured on cam3
 wall = "west"
-span = [6545, 10302]
-depth = 1256
+span = [6800, 9650]
+depth = 566
 material = "stone.fire"
-mantel = -1600
-opening = [1500, 1150]
+mantel = -1750
+opening = [1050, 1250]
 
+# Shield and tapestries where cam3's art has them (its pixels cast back
+# onto the wall); the crossed swords are left to the art.
 [[object]]          # shield over the fireplace
 kind = "wall_band"
 wall = "west"
-span = [7900, 8900]
-y = [-4300, -2600]
+span = [7780, 8715]
+y = [-4630, -3150]
 material = "wallpaper.shield"
-rail = false
-[[object]]          # crossed swords behind it
-kind = "wall_band"
-wall = "west"
-span = [7600, 9200]
-y = [-3500, -3400]
-material = "iron"
 rail = false
 [[object]]          # red tapestries either side
 kind = "wall_band"
 wall = "west"
-span = [5300, 6500]
-y = [-5000, -2600]
+span = [4300, 5720]
+y = [-4370, -2450]
 material = "wallpaper.tapestry"
 rail = false
 [[object]]
 kind = "wall_band"
 wall = "west"
-span = [10400, 11600]
-y = [-5000, -2600]
+span = [10900, 13180]
+y = [-4330, -2450]
 material = "wallpaper.tapestry"
 rail = false
 
@@ -235,6 +288,7 @@ kind = "table"
 box = [7988, 6232, 26204, 10471]
 top = -1500
 thickness = 140
+material = "wood.table"
 
 [[object]]
 kind = "chair"
@@ -243,6 +297,7 @@ facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [14538, 6423]
@@ -250,6 +305,7 @@ facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [19222, 6201]
@@ -257,6 +313,7 @@ facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [23813, 6289]
@@ -264,6 +321,7 @@ facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [10836, 10566]
@@ -271,6 +329,7 @@ facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [14310, 10422]
@@ -278,6 +337,7 @@ facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [18909, 10485]
@@ -285,6 +345,7 @@ facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 [[object]]
 kind = "chair"
 at = [23184, 10584]
@@ -292,68 +353,71 @@ facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
 
-[[object]]          # blue-grey vase on a small round table (circle 15)
+[[object]]          # blue-grey vase on a round pedestal table (circle 15; heights on cam4)
 kind = "table_round"
 at = [12415, 2742]
-radius = 560
-top = -950
+radius = 700
+top = -1550
 [[object]]
 kind = "cylinder"
 at = [12415, 2742]
-radius = 380
-top = -1650
-bottom = -950
+radius = 450
+top = -2450
+bottom = -1550
 material = "porcelain.vase"
 [[object]]
 kind = "cylinder"
 at = [12415, 2742]
-radius = 200
-top = -1950
-bottom = -1650
+radius = 220
+top = -2850
+bottom = -2450
 material = "porcelain.vase"
 
+# Paintings cast back from the cameras that face their walls (cam4, cam5);
+# the niche beside the portrait reads as a dark framed box.
 [[painting]]
 wall = "south"
-span = [4200, 7000]
-y = [-4600, -2800]
+span = [17000, 20400]
+y = [-4500, -1950]
+frame = "wood.frame"
 [[painting]]
 wall = "north"
-span = [24800, 27400]
-y = [-4500, -2900]
+span = [19200, 20750]
+y = [-4050, -2000]
+frame = "wood.frame"
 [[painting]]
 wall = "north"
-span = [17400, 19000]
-y = [-4300, -3000]
-[[painting]]
-wall = "north"
-span = [15200, 16200]
-y = [-3900, -3200]
+span = [17410, 18360]
+y = [-3280, -2480]
+frame = "wood.frame"
 
+# Single-lamp sconces where cams 1, 4 and 5 show them
 [[sconce]]
 wall = "south"
-at = [-3500, 9000]
+at = [-3350, 15300]
+candles = 1
 [[sconce]]
 wall = "south"
-at = [-3500, 17000]
+at = [-3350, 20700]
+candles = 1
 [[sconce]]
 wall = "south"
-at = [-3500, 25000]
+at = [-3350, 25950]
+candles = 1
 [[sconce]]
 wall = "north"
-at = [-3500, 9000]
+at = [-3370, 15070]
+candles = 1
 [[sconce]]
 wall = "north"
-at = [-3500, 17000]
+at = [-3370, 22600]
+candles = 1
 [[sconce]]
 wall = "north"
-at = [-3500, 25000]
-[[sconce]]
-wall = "east"
-at = [-3500, 4000]
-[[sconce]]
-wall = "east"
-at = [-3500, 12800]
+at = [-3370, 28100]
+candles = 1
 
 [[light]]           # fill under the west gallery (cam3 shows its columns lit;
 at = [3000, -3200, 8400]   # cylinder sides take light from behind, hence west of them)

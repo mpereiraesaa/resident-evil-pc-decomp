@@ -22,9 +22,10 @@ unpainted = ["wood.rail", "wood.post", "porcelain.vase", "brass"]
 [[exemplar]]
 material = "panel"
 camera = 5
-wall = "north"
 at = [19000, 0, 14480]
 side = 1600
+a = [20600, 0, 14480]
+b = [19000, -1600, 14480]
 [[exemplar]]
 material = "wood.table"
 camera = 1
@@ -39,30 +40,34 @@ like = "wood.table"
 [[exemplar]]            # flutes of the west pair's south column, face on to cam3
 material = "stone.column"
 camera = 3
-wall = "east"
 at = [5009, -2400, 4512]
 side = 400
+a = [5009, -2400, 4912]
+b = [5009, -2800, 4512]
 [[exemplar]]            # the north counter's front, plain wood between mouldings
 material = "wood.counter"
 camera = 3
-wall = "east"
 at = [2581, 0, 11000]
 side = 700
+a = [2581, 0, 11700]
+b = [2581, -700, 11000]
 [[exemplar]]            # door frames and other trim: the table's dark wood
 material = "wood"
 like = "wood.table"
 [[exemplar]]            # the vase's glaze, face on to cam4
 material = "porcelain.vase"
 camera = 4
-wall = "south"
 at = [12315, -2000, 3000]
 side = 200
+a = [12515, -2000, 3000]
+b = [12315, -2200, 3000]
 [[exemplar]]            # the north fireplace post
 material = "wood.post"
 camera = 3
-wall = "east"
 at = [3455, -3000, 9680]
 side = 300
+a = [3455, -3000, 9980]
+b = [3455, -3300, 9680]
 
 [shell]
 floor = 0

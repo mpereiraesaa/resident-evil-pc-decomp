@@ -4,8 +4,8 @@
 # and around the hedge bed in the north-east. The fountain is a raised stone
 # ring on a two-step round platform (platform from collision circle 0, ring
 # from blocks 4-6); its rim is a solid stone ring with water inside. Camera 5 is the cutscene of the drained fountain revealing the
-# spiral stair and lift: kept as the original background (the builder has no
-# spiral stair). The west strip floor is the rust-red lift deck seen from
+# spiral stair and lift: kept as the original background until the drained
+# fountain state has a separate mesh. The west strip floor is the rust-red lift deck seen from
 # camera 0; the machinery beside the shed is a dark box. Tree trunks in the
 # planters are not modelled.
 room = "ROOM3050"

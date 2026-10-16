@@ -464,7 +464,7 @@ class BuilderKindTests(unittest.TestCase):
                 elif line.startswith('f '):
                     out.append((material, [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]))
             return out
-        _, bare = self.build(flight)
+        _, bare = self.build(flight + 'open = true\n')   # solid by default; the open flight is the baseline
         _, strung = self.build(flight + 'string = true\nsoffit_material = "panel"\n')
         _, railed = self.build(flight + 'string = true\nsoffit_material = "panel"\nrails = [{ side = "west" }]\n')
         self.assertGreater(strung.triangles, bare.triangles)
@@ -533,8 +533,10 @@ class BuilderKindTests(unittest.TestCase):
     def test_flight_sides_close_down_to_its_foot(self):
         flight = ('[[stair]]\nx = [3000, 6000]\nz = [4000, 6000]\ndirection = "west"\nbase = -1000\n'
                   'top = -3000\nsteps = 4\ntread_material = "velvet"\nunder_material = "linen"\n')
-        _, open_ = self.build(flight)
-        _, closed = self.build(flight + 'under_sides = ["south"]\n')
+        # Flights are solid by default (docs/ROOM3D_QUALITY_PLAN.md 4.5); `open`
+        # keeps one open, and under_sides then closes only the sides named.
+        _, open_ = self.build(flight + 'open = true\n')
+        _, closed = self.build(flight + 'open = true\nunder_sides = ["south"]\n')
         self.assertEqual(self.material_points(open_, 'linen'), [])
         points = self.material_points(closed, 'linen')
         self.assertTrue(all(abs(z - 4000) < 1 for _, _, z in points))      # the south side only

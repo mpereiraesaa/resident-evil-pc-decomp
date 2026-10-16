@@ -74,9 +74,11 @@ unknown. The poses reproduce the reported surfaces without cropping or scaling
 the native game evidence. Avatar heading and the outer framing can differ.
 The original-art dining reference uses the QA player, Chris.
 
-The optional diagnostic offline columns in that evidence apply the runtime's
-16:9 presentation crop at the caller (focal 220 * 4/3); mailbox request #11
-records the corresponding discrepancy in the lead's offline renderer. This
-caller-side diagnostic is not a change to the shared renderer. The add/add
-complaint-tool integration with main remains owned by the lead; the in-game
-CLI and capture filenames on this branch keep their existing conventions.
+The merged offline renderer applies the runtime's 16:9 presentation crop
+at focal 220. Recorded eyes let its geometry align with the game capture.
+The in-game runner also publishes `IMAGE_STEM-ingame.png` in the output root;
+the preserved offline CLI and `render_fixtures(folder, built_root, out, room)`
+include these in their native-size `IMAGE_STEM-before-after.png` sheets.
+`--offline DIR` accepts either `IMAGE_STEM.png` or `IMAGE_STEM-offline.png`.
+The evidence meshes are the pinned pre-Phase-1 `qa-all` snapshot, retaining
+the reported defects independently of later builder fixes on main.

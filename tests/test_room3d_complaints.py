@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 import room3d_complaints as complaints
@@ -51,6 +52,24 @@ class ComplaintTest(unittest.TestCase):
         self.assertEqual([k for x,z,k in route if k >= 0], [0,1,2])
         self.assertTrue(any(k == -1 and x == 0 and z == 0 for x,z,k in route))
         self.assertEqual(sum(line.startswith('look ') for line in qa_plan.look_lines(looks,route)),3)
+
+    def test_offline_entry_point_adds_native_ingame_column(self):
+        import numpy as np
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); fixtures=root/'fixtures';fixtures.mkdir();out=root/'out';out.mkdir()
+            source=fixtures/'fixture.jpg';Image.new('RGB',(390,960),(10,20,30)).save(source)
+            (fixtures/'poses.toml').write_text('[[fixture]]\nimage = "fixture.jpg"\nstatus = "open"\n'
+                'pose = { room = "ROOM1060", player = [0,0], target = [0,0,1], eye = [0,-2700,0] }\n')
+            Image.new('RGB',(854,480),(50,60,70)).save(out/'fixture-ingame.png')
+            with patch.object(complaints,'load_scene'), patch.object(complaints,'Renderer') as renderer:
+                renderer.return_value.render.return_value=np.full((480,854,3),100,dtype='uint8')
+                report=complaints.render_fixtures(fixtures,root/'built',out,'ROOM1060')
+            self.assertEqual(len(report),1);self.assertEqual(report[0]['status'],'open')
+            with Image.open(report[0]['sheet']) as image, Image.open(source) as reference:
+                self.assertEqual(image.size,(2098,984))
+                self.assertEqual(image.getpixel((0,983)),reference.getpixel((0,959)))
+                self.assertEqual(image.getpixel((390,24)),(100,100,100))
+                self.assertEqual(image.getpixel((1244,24)),(50,60,70))
 
     def test_sheets_keep_original_dimensions_and_pixels(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -3,6 +3,8 @@
 import sys
 import tempfile
 import unittest
+
+import numpy as np
 from pathlib import Path
 
 
@@ -16,6 +18,23 @@ from room3d_sync_returns import regenerate, return_copies  # noqa: E402
 ASSETS = next((p / 'assets' / 'USA' for p in (ROOT, *ROOT.parents) if (p / 'assets' / 'USA' / 'Stage1').is_dir()), None)
 
 CAMERA = {'index': 0, 'origin': [4000, -4000, 2000], 'target': [6000, 0, 9000], 'roll': 0, 'fov': 230}
+
+
+class HazardPaintTests(unittest.TestCase):
+    def test_warning_bands_run_diagonally_with_equal_world_axes(self):
+        from room3d_reading import tex_hazard
+        paint = tex_hazard(np.random.default_rng(5050), 128, (0.10, 0.10, 0.09))
+        yellow = paint[..., 0] > paint[..., 2] * 2
+        self.assertFalse(yellow[4, 4])
+        self.assertTrue(yellow[4, 44])
+        self.assertTrue(yellow[44, 4])
+        self.assertFalse(yellow[44, 44])
+        np.testing.assert_array_equal(yellow[16], np.roll(yellow[0], -16))
+
+    def test_new_warning_family_keeps_existing_wallpaper_family(self):
+        from room3d_reading import FAMILIES, tex_hazard, tex_stripes
+        self.assertIs(FAMILIES['stripes'][0], tex_stripes)
+        self.assertIs(FAMILIES['hazard'][0], tex_hazard)
 
 
 class LoadReadingTests(unittest.TestCase):

@@ -415,6 +415,15 @@ def tex_stripes(rng, size, color, stripe=(0.72, 0.40, 0.34), count=10):
     return tint(dots.astype(float) * 0.7, paper, tuple(c * 0.7 for c in stripe))
 
 
+def tex_hazard(rng, size, color, stripe=(0.70, 0.58, 0.12), count=4):
+    """Diagonal industrial warning paint, at equal world-scale UV axes."""
+    yy, xx = np.mgrid[0:size, 0:size] / size
+    grain = value_noise((size, size), rng, octaves=3, base_freq=24, persistence=0.5)
+    bands = np.floor((xx + yy) * count).astype(int) % 2
+    paint = np.where(bands[..., None], np.array(stripe), np.array(color))
+    return paint * (0.90 + 0.14 * grain)[..., None]
+
+
 def tex_books(rng, size, color, shelves=4):
     """Bookcase front: wooden shelf boards with rows of coloured spines."""
     yy, xx = np.mgrid[0:size, 0:size] / size
@@ -501,6 +510,7 @@ FAMILIES = {
     "window_fan": (tex_window_fan, (0.70, 0.60, 0.46), None),
     "chest": (tex_chest, (0.22, 0.14, 0.08), None),
     "wallpaper": (tex_wallpaper, (0.55, 0.52, 0.38), (1200, 1200)),
+    "hazard": (tex_hazard, (0.10, 0.10, 0.09), (1600, 1600)),
     "stripes": (tex_stripes, (0.86, 0.80, 0.68), (1600, 1600)),
     "concrete": (tex_concrete, (0.58, 0.58, 0.54), (3000, 3000)),
     "rock": (tex_rock, (0.62, 0.60, 0.40), (2200, 2200)),

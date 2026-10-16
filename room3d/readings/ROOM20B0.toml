@@ -44,34 +44,47 @@ span = [7200, 8500]
 top = -3300
 material = "door.teal"
 
-[[object]]          # chimney breast (block 4): fireplace below, breast up to the ceiling
+# Chimney breast, fitted to cameras 1 and 2: the fireplace surround's
+# mantel front corners triangulate to x 4620-6400, z 2650, top -1640; the
+# breast above it is narrower (x 4820-6260) and stands back to z ~2400,
+# with a cornice cap under the ceiling. Painted by camera 1 alone: camera
+# 2's overhead close-up, mixed in, broke it into a patchwork.
+[[object]]
 kind = "fireplace"
 wall = "south"
-span = [4392, 6390]
-depth = 900
-mantel = -1500
+span = [4620, 6400]
+depth = 650
+mantel = -1640
 opening = [800, 950]
 material = "plaster.chimney"
+group = "chimney"
 [[object]]
 kind = "box"
-box = [4392, 1998, 6390, 2898]
-top = -4400
-bottom = -1650
+box = [4820, 1998, 6260, 2400]
+top = -4150
+bottom = -1790
 material = "plaster.chimney"
 omit = ["south"]
-[[object]]          # cap under the ceiling
+group = "chimney"
+[[object]]          # cornice cap under the ceiling
 kind = "box"
-box = [4300, 1998, 6480, 2990]
+box = [4720, 1998, 6360, 2500]
 top = -4400
 bottom = -4150
-material = "wood"
-[[painting]]        # mirror over the mantel
+material = "plaster.chimney"
+omit = ["south", "top"]
+group = "chimney"
+[[painting]]        # tilted mirror over the mantel (triangulated corners)
 wall = "south"
-line = 2898
-span = [4800, 6000]
-y = [-3200, -2150]
+line = 2400
+span = [4950, 5940]
+y = [-3340, -2430]
 material = "mirror"
 frame = "wood"
+group = "chimney"
+[[hide]]
+camera = 2
+groups = ["chimney"]
 [[object]]
 kind = "rug"
 box = [2600, 3000, 7300, 7400]
@@ -81,7 +94,7 @@ border = 150
 wall = "east"
 span = [5900, 7300]
 y = [-3000, -1400]
-material = "mirror"
+material = "lacquer"
 frame = "wood"
 
 [[sconce]]
@@ -90,3 +103,15 @@ at = [-3300, 5600]
 candles = 1
 strength = 0.4
 reach = 5000
+
+# The chimney's faces camera 1 cannot see (the mantel shelf is above it, the
+# sides edge-on) tile from a square of the south wall's stained plaster in
+# camera 1, like the breast's (its own small squares repeated as blotches;
+# squares from camera 2's close-up came out mis-cut).
+[[exemplar]]
+material = "plaster.chimney"
+camera = 1
+at = [7600, -2300, 2008]
+a = [6700, -2300, 2008]
+b = [7600, -3200, 2008]
+side = 900

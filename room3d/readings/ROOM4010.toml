@@ -7,6 +7,30 @@ room = "ROOM4010"
 title = "Room 001"
 backdrop = [3]  # camera 3 is a close-up of the desk drawer
 seed = 4010
+# cam2 sees the wardrobe's front square on and its south side edge-on (the
+# side smeared the doors' art into streaks); the bed's sides likewise.
+projection_cameras = { "wood.wardrobe" = [2] }
+projection_facing = { "wood.wardrobe" = 0.5, linen = 0.35 }
+# Unseen walls tile from cam0's vertical planks on the corridor's west wall
+# (the procedural boards ran horizontally); wood (window frame, doors' frames,
+# bed, desk) from the wardrobe's door (its automatic tile came out teal).
+[[exemplar]]
+material = "planks.wall"
+camera = 0
+at = [8460, -2400, 4500]
+side = 1000
+a = [8460, -2400, 5500]
+b = [8460, -3400, 4500]
+[[exemplar]]
+material = "wood"
+camera = 2
+at = [2862, -1000, 11000]
+side = 700
+a = [2862, -1000, 11700]
+b = [2862, -1700, 11000]
+[[exemplar]]
+material = "wood.wardrobe"
+like = "wood"
 
 [shell]
 floor = 0
@@ -22,6 +46,7 @@ cell = 700
 "planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
 "planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
 wood = [0.40, 0.26, 0.13]
+"wood.wardrobe" = [0.50, 0.32, 0.16]
 door = [0.36, 0.24, 0.12]
 linen = [0.52, 0.44, 0.30]
 carpet = { color = [0.56, 0.40, 0.26], motif = [0.66, 0.52, 0.34] }
@@ -34,15 +59,15 @@ glass = [0.62, 0.62, 0.56]
 ambient = [0.192, 0.16, 0.112]
 
 [[zone]]            # corridor from the south door (the south-west quarter is solid)
-box = [8460, 1962, 10782, 9594]
+box = [8460, 1700, 10782, 9594]   # cam0: the south wall stands ~260 beyond the collision
 floor_along = "z"
 [[zone]]            # the bedroom
 box = [1944, 9594, 10782, 15030]
 
 [[door]]
 wall = "south"
-span = [8800, 10400]
-top = -3300
+span = [8775, 10475]   # cam0's art
+top = -3540
 material = "door"
 [[door]]            # second door on the corridor's west wall
 wall = "west"
@@ -56,6 +81,53 @@ material = "door"
 kind = "bed"
 box = [6858, 12852, 10782, 15030]
 head = "west"
+headboard = -660     # no solid slab: the art's head is an iron rail (below)
+[[object]]          # the bed's iron head (cam2): two thin posts, a top rail at
+kind = "box"        # -1800 and spindles (a solid slab read as a black wall)
+box = [6860, 12900, 6920, 12960]
+top = -1800
+material = "iron"
+[[object]]
+kind = "box"
+box = [6860, 14920, 6920, 14980]
+top = -1800
+material = "iron"
+[[object]]
+kind = "box"
+box = [6860, 12900, 6920, 14980]
+top = -1800
+bottom = -1740
+material = "iron"
+[[object]]
+kind = "box"
+box = [6860, 12900, 6920, 14980]
+top = -1100
+bottom = -1060
+material = "iron"
+[[object]]
+kind = "box"
+box = [6875, 13300, 6905, 13330]
+top = -1740
+bottom = -660
+material = "iron"
+[[object]]
+kind = "box"
+box = [6875, 13700, 6905, 13730]
+top = -1740
+bottom = -660
+material = "iron"
+[[object]]
+kind = "box"
+box = [6875, 14100, 6905, 14130]
+top = -1740
+bottom = -660
+material = "iron"
+[[object]]
+kind = "box"
+box = [6875, 14500, 6905, 14530]
+top = -1740
+bottom = -660
+material = "iron"
 [[object]]          # writing desk on the east side (block 3) with a lamp
 kind = "table"
 box = [9576, 10242, 10782, 11736]
@@ -72,9 +144,9 @@ at = [9549, 11457]
 facing = "east"
 [[object]]          # wardrobe on the west wall (block 7)
 kind = "box"
-box = [1944, 10548, 2862, 12816]
-top = -3000
-material = "wood"
+box = [1944, 10548, 2862, 12700]   # cam2: front 10550-12700, top -3640
+top = -3600
+material = "wood.wardrobe"
 omit = ["bottom", "west"]
 [[object]]          # nightstand in the north-west (block 8)
 kind = "box"
@@ -84,30 +156,30 @@ material = "wood"
 omit = ["bottom", "west", "north"]
 [[object]]
 kind = "rug"
-box = [3600, 10400, 7400, 14200]
+box = [3400, 10300, 7000, 13700]   # corners from cam2
 material = "carpet.plain"
-border = 220
+border = 450
 border_material = "border.plain"
 [[window]]          # curtained window on the north wall
 kind = "rect"
 wall = "north"
-at = 6400
-half = 900
+at = 6100            # cam2: panes from 5630, top -3750; its right part is
+half = 600            # behind the drawn curtain
 sill = -1100
-height = 2400
+height = 2650
 panes = 2
 glass = "night"
 [[object]]          # curtains
 kind = "box"
-box = [5200, 14850, 5500, 15030]
-top = -3700
-bottom = -900
+box = [4770, 14850, 5580, 15030]   # cam2
+top = -3900
+bottom = -1000
 material = "linen"
 [[object]]
 kind = "box"
-box = [7300, 14850, 7600, 15030]
-top = -3700
-bottom = -900
+box = [6530, 14850, 7710, 15030]   # cam2: drawn across the window's right half
+top = -3900
+bottom = -1000
 material = "linen"
 
 [[light]]

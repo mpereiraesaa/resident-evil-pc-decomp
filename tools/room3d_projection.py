@@ -443,7 +443,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     for line in lines:
         if line.startswith(("v ", "vt ")):
             continue
-        if line.startswith("g "):
+        if line == "g" or line.startswith("g "):
             groups = frozenset(line.split()[1:])
         elif line.startswith("usemtl "):
             material = line.split(None, 1)[1].strip()

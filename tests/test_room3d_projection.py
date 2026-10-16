@@ -37,6 +37,24 @@ def covered_area(pieces, camera_index):
 
 
 class PatchFadeTests(unittest.TestCase):
+    def test_backdrop_camera_can_supply_named_art_without_projecting_mesh(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            obj = root / 'room.obj'
+            obj.with_suffix('.cameras').write_text(
+                'backdrop 1\nexemplar sign 1 1000 0 0 0 1000 0 0 0 -1000 0\n')
+            Image.new('RGB', (320, 240), (130, 65, 30)).save(root / 'camera1-original.png')
+            piece = wall(0, 1000)
+            split = dict(obj=obj, pieces=[piece], materials=['sign'],
+                         areas=np.array([polygon_area(piece[:, :3])]),
+                         cameras={1: camera(index=1)}, views={}, vertex_records=[[1, 2, 3, 4]])
+            patches, tiles, colours, _ = material_patches(split, np.array([-1]), root)
+        self.assertEqual(len(patches), 1)
+        self.assertEqual(patches[0]['camera'], 1)
+        self.assertEqual(tiles.tolist(), [0])
+        self.assertEqual(len(colours), 4)
+
     def test_wider_fade_blends_art_before_the_tile_boundary(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as directory:

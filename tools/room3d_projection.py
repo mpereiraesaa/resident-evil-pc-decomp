@@ -391,8 +391,9 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     excluded, hidden = read_camera_rules(obj_path)
     excluded |= set(skip)
     unpainted = read_paint_rules(obj_path)[0]
+    cameras = survey(Path(rdt_path))["cameras"]
     views = []
-    for camera in survey(Path(rdt_path))["cameras"]:
+    for camera in cameras:
         if camera["index"] in excluded or camera["roll"] != 0:
             continue
         try:
@@ -459,6 +460,7 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     coverage = areas[assignment >= 0].sum() / max(areas.sum(), 1.0)
     split = dict(pieces=pieces, materials=piece_materials, areas=areas, groups=piece_groups,
                  settings=settings,
+                 cameras={camera["index"]: camera for camera in cameras},
                  views={view.index: view for view in views}, vertex_records=vertex_records,
                  obj=obj_path)
     return records, assignment, coverage, split
@@ -774,6 +776,14 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             likes[name] = spec["like"]
             continue
         view, image = split["views"].get(spec["camera"]), images.get(spec["camera"])
+        if view is None and spec["camera"] in split.get("cameras", {}):
+            # A backdrop close-up is excluded from mesh projection but can
+            # still provide original art for a named surface, such as a sign.
+            view = View(split["cameras"][spec["camera"]],
+                        np.full((240, 320), np.inf), set(), 1.0)
+            path = Path(originals) / f"camera{spec['camera']}-original.png"
+            if path.exists():
+                image = np.asarray(Image.open(path).convert("RGB"), dtype=float) / 255.0
         if view is None or image is None:
             continue
         uu, vv = np.meshgrid(grid, grid)

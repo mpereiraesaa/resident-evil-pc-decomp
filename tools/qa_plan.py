@@ -153,6 +153,19 @@ def plan(mesh, rdt, start, spacing=1200.0):
     on_floor = inside_triangles_xz(grid, triangles[floor]).any(axis=1)
     points = [tuple(p) for p in grid[on_floor]
               if not any(in_box(p[0], p[1], box, CLEARANCE) for box in collision)]
+    if not points:
+        # A small room (a closet, a statue cell): one stop at its most open
+        # point, at whatever clearance the room allows.
+        fine = np.array([(x, z) for x in np.arange(lo[0] + 100, hi[0], 200)
+                         for z in np.arange(lo[1] + 100, hi[1], 200)]).reshape(-1, 2)
+        fine = fine[inside_triangles_xz(fine, triangles[floor]).any(axis=1)] if len(fine) else fine
+        for clearance in (500.0, 350.0, 200.0, 0.0):
+            open_points = [p for p in fine
+                           if not any(in_box(p[0], p[1], box, clearance) for box in collision)]
+            if open_points:
+                centre = np.mean(open_points, axis=0)
+                points = [tuple(min(open_points, key=lambda q: np.hypot(*(q - centre))))]
+                break
 
     # Mesh inside the player's body at each walkable point.
     findings = []

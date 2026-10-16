@@ -146,3 +146,14 @@ globe_radius = 90
 ceiling = -4800
 strength = 0.40
 reach = 6000
+
+# The brick behind the armours, which no camera sees past them (it showed as
+# grey armour-shaped holes): camera 1's clean brick on the end wall above the
+# chest.
+[[exemplar]]
+material = "brick.grey"
+camera = 1
+at = [2236, -2100, 6450]
+a = [2236, -2100, 7650]
+b = [2236, -3300, 6450]
+side = 1200

@@ -509,6 +509,8 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
     }
 
     sprintf(FILE_PATH, "%s%s", GAME_DATA_ROOT, emdPath);
+    if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+        dbg_printf("[gameplay-test] EMD load player=%u entity=%u block=%d path=%s\n",g_playerEntity.id,entity_id,emdBlock,FILE_PATH);
     SetSpriteBufferFlag();
 
     unsigned int fileSize = LoadFile(FILE_PATH, g_loadDataDestPointer, 32);
@@ -654,6 +656,8 @@ void LoadEquippedWeaponAnimation(unsigned char weapon_id, unsigned char param_2,
                              : g_weaponPathTable[g_playerEntity.id & 3][weapon_id]);
     SetSpriteBufferFlag();
 
+    if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+        dbg_printf("[gameplay-test] weapon load player=%u weapon=%u equipped=%u path=%s\n",g_playerEntity.id,weapon_id,g_EquippedItemId,FILE_PATH);
     unsigned int fileSize = LoadFile(FILE_PATH, (void*)anim_buffer, 32);
     g_playerEntity.jointMoveData0 = anim_buffer;
 

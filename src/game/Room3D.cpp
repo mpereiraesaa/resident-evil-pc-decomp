@@ -91,6 +91,7 @@ std::vector<Triangle> s_triangles;
 std::vector<Material> s_materials;
 bool s_loadAttempted = false;
 bool s_loaded = false;
+unsigned int s_meshFingerprint = 0; // Port-only navigation/geometry revision binding.
 int s_loadedFileStage = -1;
 int s_loadedRoomId = -1;
 int s_loadedVariant = -1;
@@ -1079,6 +1080,7 @@ bool LoadRoomMesh()
         s_triangles.clear();
         s_materials.clear();
         s_loaded = false;
+        s_meshFingerprint = 0;
         s_loadAttempted = false;
         s_backdropCameras = 0;
         s_shadedCameras = 0;
@@ -1123,6 +1125,11 @@ bool LoadRoomMesh()
         dbg_printf("[room3d] short OBJ read: %s\n", path);
         return false;
     }
+    // FNV-1a over the exact OBJ bytes, shared with the navigation exporter.
+    // Computed once at room load; the draw/raycast hot paths remain unchanged.
+    s_meshFingerprint = 2166136261u;
+    for (size_t i=0;i<source.size();++i)
+        s_meshFingerprint=(s_meshFingerprint^(unsigned char)source[i])*16777619u;
 
     std::vector<Vertex> vertices;
     std::vector<Vertex> texcoords;
@@ -2200,6 +2207,33 @@ bool Room3D_MeshAvailable(void)
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE)) != 0) return false;
     return LoadRoomMesh() && Marni_DX() != NULL;
+}
+
+unsigned int Room3D_MeshFingerprint(void)
+{
+    return LoadRoomMesh() ? s_meshFingerprint : 0;
+}
+
+// Port-only validation of a linked stair landing's asset revision. Called
+// once on source-room entry, never in the camera or raycast hot path.
+bool Room3D_AssetMeshFingerprint(unsigned int stage, unsigned int room,
+                                unsigned int variant, unsigned int* result)
+{
+    if (!result || stage<1 || stage>7 || room>=32 || variant>1) return false;
+    char relative[128],resolved[520],normalized[520];
+    snprintf(relative,sizeof(relative),GAME_DATA_ROOT "Stage%X/room%X%02X%u.obj",
+             stage,stage,room,variant);
+    const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
+    path=plat_normalize_path(path,normalized,sizeof(normalized));
+    FILE* file=fopen(path,"rb");if (!file) return false;
+    unsigned char bytes[256];size_t count,total=0;unsigned int hash=2166136261u;
+    while ((count=fread(bytes,1,sizeof(bytes),file))!=0) {
+        total+=count;
+        for (size_t i=0;i<count;++i) hash=(hash^bytes[i])*16777619u;
+    }
+    bool valid=total!=0 && !ferror(file);fclose(file);
+    if (valid) *result=hash;
+    return valid;
 }
 
 // Distance along `dir` (unit) from `origin` to the nearest mesh triangle, or

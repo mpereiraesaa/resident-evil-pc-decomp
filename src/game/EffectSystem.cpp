@@ -20,6 +20,7 @@
 // all recovered from assets/ResidentEvil.exe (see tools/mine_effect_tables.py
 // for the table dumps).
 #include "../Globals.h"
+#include "ModernAim.h"
 #include "SpriteRenderer.h"
 #include "Entities.h"
 #include "BioCard.h"
@@ -1765,6 +1766,11 @@ static void effect_behavior_fire_bounce(void)
 static void effect_behavior_flamethrower(void)
 {
     Effect* eff = &g_effectPool[g_activeEffectIndex];
+    int modern=ModernAim_StepEffect(g_activeEffectIndex,6);
+    if (modern>=0) {
+        if (modern) {effect_behavior_spawn_from_header();effect_behavior_kill();}
+        return;
+    }
     unsigned char savedFlags = g_playerEntity.flags;
 
     g_playerEntity.flags = eff->animHeader[2];
@@ -1878,6 +1884,15 @@ static void effect_behavior_charge(void)
 static void effect_behavior_bullet(void)
 {
     Effect* eff = &g_effectPool[g_activeEffectIndex];
+    int modern=ModernAim_StepEffect(g_activeEffectIndex,eff->animHeader[1]);
+    if (modern>=0) {
+        if (modern) effect_shot_impact(modern==1?1:0);
+        else {
+            unsigned char previous=eff->animHeader[2]++;
+            if (previous>8) eff->vramInfoBackup=eff->vramInfo;
+        }
+        return;
+    }
     unsigned char savedFlags = g_playerEntity.flags;
 
     g_svecScratch.x = 0;
@@ -1976,6 +1991,12 @@ static void effect_behavior_rocket(void)
     Effect* eff = &g_effectPool[g_activeEffectIndex];
 
     effect_behavior_spawn_from_header();
+
+    int modern=ModernAim_StepEffect(g_activeEffectIndex,10);
+    if (modern>=0) {
+        if (modern) effect_rocket_explode();
+        return;
+    }
 
     g_svecScratch.x = 0;
     g_svecScratch.y = 0;

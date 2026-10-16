@@ -6,10 +6,15 @@ The reference scenario is ROOM118, Chris, starting a new game on USA assets.
 """
 
 import argparse
+from contextlib import ExitStack
+import fcntl
+import functools
+import tempfile
 import hashlib
 import json
 import os
 import re
+import signal
 import shutil
 import subprocess
 import time
@@ -54,10 +59,99 @@ def menu_rooms(stage):
     return [r for r in range(MENU_ROOM_COUNT[stage]) if r not in MENU_UNSELECTABLE.get(stage, set())]
 
 
+def active_game_processes():
+    found = []
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            name = argv[0].decode(errors='replace').replace('\\', '/').rsplit('/', 1)[-1].lower()
+            if name == 'residentevil.exe':
+                found.append(int(proc.name))
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+    return found
+
+
+def bounded_game_sessions(function):
+    @functools.wraps(function)
+    def guarded(*args, **kwargs):
+        owner = hashlib.sha256(str(Path(__file__).resolve().parent).encode()).hexdigest()[:12]
+        with ExitStack() as locks:
+            for slot in range(2):
+                path = Path(tempfile.gettempdir()) / f"re1-wine-{os.getuid()}-{owner}-{slot}.lock"
+                handle = path.open('a')
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    handle.close()
+                    continue
+                locks.callback(handle.close)
+                break
+            else:
+                raise RuntimeError('This worktree already has two runtime tests active')
+            running = active_game_processes()
+            if len(running) >= 4:
+                raise RuntimeError(f'Four RE1 sessions are already active: {running}; wait without terminating them')
+            return function(*args, **kwargs)
+    return guarded
+
+
+def stop_owned_test_processes(output, environment):
+    # Wine can leave a crash debugger after its launcher exits. Only signal
+    # known test executables in this exact output directory AND Wine prefix.
+    prefix = environment.get('WINEPREFIX', '')
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if (proc / 'cwd').resolve() != output.resolve():
+                continue
+            fields = (proc / 'environ').read_bytes().split(b'\0')
+            if ('WINEPREFIX=' + prefix).encode() not in fields:
+                continue
+            argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            name = argv[0].decode(errors='replace').replace('\\', '/').rsplit('/', 1)[-1].lower()
+            if name in ('residentevil.exe', 'winedbg', 'winedbg.exe'):
+                os.kill(int(proc.name), signal.SIGTERM)
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+
+
+def install_room_fixture(mesh, mod, mesh_name):
+    """Copy one frozen room without shared texture filenames clobbering others.
+
+    OBJ bytes remain unchanged for navigation revision checks. Only copied
+    material references gain a material-specific texture filename.
+    """
+    mod.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(mesh,mod/(mesh_name+'.obj'))
+    for suffix in ('.proj','.cameras','.stairs'):
+        source=mesh.with_suffix(suffix)
+        if source.exists():shutil.copy2(source,mod/(mesh_name+suffix))
+    for line in mesh.read_text().splitlines():
+        if not line.startswith('mtllib '):continue
+        name=line.split(maxsplit=1)[1]
+        if Path(name).name!=name or "\\" in name:raise ValueError('Unsafe material path')
+        material=mesh.parent/name;lines=[]
+        for entry in material.read_text().splitlines():
+            if entry.startswith('map_Kd '):
+                texture=entry.split(maxsplit=1)[1]
+                if Path(texture).name!=texture or "\\" in texture:raise ValueError('Unsafe texture path')
+                target=material.stem+'-'+texture
+                shutil.copy2(mesh.parent/texture,mod/target)
+                entry='map_Kd '+target
+            lines.append(entry)
+        text='\n'.join(lines)+'\n';destination=mod/name
+        if destination.exists() and destination.read_text()!=text:
+            raise ValueError(f'Conflicting material dependency: {name}')
+        destination.write_text(text)
+
+
+@bounded_game_sessions
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
-        extra_mods=(), hold_until=None, extra_env=None):
-    """... `hold_until` (QA sessions): send no scripted walk after the room
-    change and keep the game running until this text appears in its log."""
+        extra_mods=(), hold_until=None, extra_env=None, gameplay_driver=None):
     """Load `mesh` for (stage, target_room) through the debug menu.
 
     The three original scenarios (stage 1 rooms 0x18, 0x0B, 0x06) also require
@@ -73,36 +167,16 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     required = ("mesh_loaded",) + (("camera_transition",) if scripted else ()) + (
         ("menu_opened", "menu_closed") if (stage == 1 and target_room == 0x18) else ()
     )
+    if gameplay_driver is not None:
+        required = ("mesh_loaded",)
     if output.exists():
         raise ValueError("Use a fresh output directory to prevent stale test evidence")
     output.mkdir(parents=True)
     shutil.copy2(executable, output / "residentevil.exe")
     mod = output / "mods" / f"Stage{stage}"
-    mod.mkdir(parents=True)
-    shutil.copy2(mesh, mod / (mesh_name + ".obj"))
-    projection = mesh.with_suffix(".proj")
-    if projection.exists():
-        shutil.copy2(projection, mod / (mesh_name + ".proj"))
-    sidecar = mesh.with_suffix(".cameras")
-    if sidecar.exists():
-        shutil.copy2(sidecar, mod / (mesh_name + ".cameras"))
-    # Copy only the declared local material/texture dependencies. Never copy
-    # unrelated game data or follow absolute / parent-traversal references.
-    for line in mesh.read_text().splitlines():
-        if not line.startswith("mtllib "):
-            continue
-        name = line.split(maxsplit=1)[1]
-        if Path(name).name != name or "\\" in name:
-            raise ValueError("Unsafe material path")
-        material = mesh.parent / name
-        shutil.copy2(material, mod / name)
-        for entry in material.read_text().splitlines():
-            if not entry.startswith("map_Kd "):
-                continue
-            texture = entry.split(maxsplit=1)[1]
-            if Path(texture).name != texture or "\\" in texture:
-                raise ValueError("Unsafe texture path")
-            shutil.copy2(mesh.parent / texture, mod / texture)
+    install_room_fixture(mesh,mod,mesh_name)
+    if gameplay_driver is not None and hasattr(gameplay_driver,"prepare"):
+        gameplay_driver.prepare(output)
     asset_win = "Z:" + str(assets.resolve()).replace("/", "\\")
     # Further mod roots (an HD background pack, ...) rank after the mesh mod.
     mods = ";".join(["mods"] + ["Z:" + str(Path(m).resolve()).replace("/", "\\") for m in extra_mods])
@@ -143,16 +217,29 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
         WINEDEBUG="-all",
         RE1_TEST_KEYS_FILE="test-keys.txt",
     )
-    env.pop("RE1_TEST_KEYS", None)
-    # Hybrid-graphics machines (PRIME "on-demand") render on the integrated
-    # GPU unless a program is offloaded: send the game's OpenGL (wined3d's
-    # D3D11 backend) and any Vulkan to the NVIDIA GPU when its 32-bit driver
-    # is installed. Several sessions on the shared iGPU also starve the desktop.
-    if Path("/usr/lib/i386-linux-gnu/libGLX_nvidia.so.0").exists():
-        env.setdefault("__NV_PRIME_RENDER_OFFLOAD", "1")
-        env.setdefault("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-        env.setdefault("__VK_LAYER_NV_optimus", "NVIDIA_only")
     env.update(extra_env or {})
+    # On hybrid laptops, Wine otherwise follows the Intel desktop renderer.
+    # Select PRIME offload per process; never change the system GPU mode.
+    gpu = env.get("RE1_TEST_GPU", "nvidia" if Path("/proc/driver/nvidia/version").exists() else "software")
+    if gpu == "nvidia":
+        env.update(__NV_PRIME_RENDER_OFFLOAD="1", __GLX_VENDOR_LIBRARY_NAME="nvidia",
+                   __VK_LAYER_NV_optimus="NVIDIA_only")
+        env.pop("LIBGL_ALWAYS_SOFTWARE", None)
+        env.pop("GALLIUM_DRIVER", None)
+    elif gpu == "software":
+        env.update(LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
+        env.pop("__NV_PRIME_RENDER_OFFLOAD", None)
+        env.pop("__GLX_VENDOR_LIBRARY_NAME", None)
+    else:
+        raise ValueError("RE1_TEST_GPU must be nvidia or software")
+    env.pop("RE1_TEST_KEYS", None)
+    if env.get("RE1_GAMEPLAY_TEST_FILE") == "gameplay-command.txt":
+        # Stop the opening event on its first gameplay tick. Waiting for the
+        # debug-room handshake allowed boot dialogue input to advance into
+        # another scripted room before the scenario driver could take control.
+        (output / "gameplay-command.txt").write_text("0 -1 0 control\n")
+    if env.get("RE1_GAMEPLAY_TEST_FILE"):
+        env["RE1_GAMEPLAY_TEST_ROOM"] = f"{stage}:{target_room:02X}"
     valid_rooms = menu_rooms(stage)
     phase = "boot"
     menus_seen = 0
@@ -175,6 +262,13 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             while time.monotonic() - start < timeout and process.poll() is None:
                 logpath = output / "re1_debug.log"
                 log = logpath.read_text(errors="replace") if logpath.exists() else ""
+                # crash.log also records recoverable first-chance Wine
+                # exceptions. Wine's unhandled-fault report is the fatal gate.
+                wine_text = (output / "wine.log").read_text(errors="replace")
+                fatal = re.search(r"wine: Unhandled [^\n]*", wine_text)
+                if fatal:
+                    result["fatal_exception"] = fatal.group(0)
+                    break
                 if variant and not jill_chosen and "[CharSelection] Entered" in log:
                     # RIGHT swaps to Jill once, then the same F1/C loop
                     # confirms her and runs on through the opening.
@@ -195,32 +289,40 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         ]
                     )
                     phase = "await_debug_menu"
-                # Count debug-menu openings and placements, so a repeated
-                # room change waits for its own.
+                # Match the picker and placement to the latest menu opening,
+                # including QA re-entry after a room script moves the player.
                 openings = re.findall(r"\[debugmenu-test\] opened room=([0-9A-F]+)", log)
                 opened = openings[-1] if len(openings) > menus_seen else None
+                recent_menu = log[log.rfind("[debugmenu-test] opened room="):]
+                picker = re.search(r"\[debugmenu-test\] room picker stage=(\d+) room=([0-9A-F]+)", recent_menu)
                 if phase == "await_debug_menu" and opened:
                     menus_seen = len(openings)
                     placements_seen = log.count("[debugmenu] room change: placed at")
-                    current = int(opened, 16)
+                    send_keys([] if picker else [(13,500,250)])
+                    phase = "await_picker"
+                if phase == "await_picker" and picker:
+                    current = int(picker.group(2), 16)
                     # RIGHT moves to the next stage; the room cursor keeps its
                     # index, clamped and stepped up past unavailable rooms.
-                    stage_presses = stage - 1
+                    stage_delta = stage - int(picker.group(1))
+                    stage_presses = abs(stage_delta)
                     cursor = current
                     if stage_presses:
                         cursor = min(cursor, valid_rooms[-1])
                         cursor = next(r for r in valid_rooms if r >= cursor)
                     steps = valid_rooms.index(target_room) - valid_rooms.index(cursor)
                     key = 38 if steps >= 0 else 40
-                    t = 100
-                    sequence = [(13, t, 150)]
-                    t += 600
+                    # Leave enough time for Wine frame stalls when entering
+                    # the submenu. Short 90ms arrows could disappear between
+                    # samples and silently leave the run in the wrong room.
+                    t = 500
+                    sequence = []
                     for _ in range(stage_presses):
-                        sequence.append((39, t, 90))
-                        t += 250
+                        sequence.append((39 if stage_delta>0 else 37, t, 220))
+                        t += 600
                     for _ in range(abs(steps)):
-                        sequence.append((key, t, 90))
-                        t += 250
+                        sequence.append((key, t, 220))
+                        t += 600
                     sequence.append((13, t + 300, 150))
                     send_keys(sequence)
                     phase = "await_mesh"
@@ -231,7 +333,8 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     and not any(observed["room_events"][-1][3:])
                     and log.count("[debugmenu] room change: placed at") > placements_seen
                 )
-                if phase == "await_mesh" and ready and hold_until:
+                if phase == "await_mesh" and ready and (hold_until or gameplay_driver is not None):
+                    send_keys([])
                     phase = "interaction"
                 elif phase == "await_mesh" and ready:
                     send_keys(
@@ -241,6 +344,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     )
                     phase = "interaction"
                 result = observations(log, target_room, stage, variant)
+                driver_done = gameplay_driver(output, log, send_keys) if gameplay_driver is not None and phase == "interaction" else False
                 if hold_until:
                     if hold_until in log:
                         break
@@ -266,7 +370,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         send_keys([(key, 1500 + i * 1000 + offset, 150)
                                    for i in range(30) for key, offset in [(112, 0), (67, 500)]])
                         phase = "await_debug_menu"
-                elif all(result[k] for k in required) and (scripted or phase == "interaction" and time.monotonic() - start > 40):
+                elif all(result[k] for k in required) and (driver_done if gameplay_driver is not None else (scripted or phase == "interaction" and time.monotonic() - start > 40)):
                     break
                 time.sleep(0.5)
             result["mesh_sha256"] = hashlib.sha256(
@@ -278,11 +382,12 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             result["driver_phase"] = phase
             result["elapsed_seconds"] = round(time.monotonic() - start, 2)
             result["process_exit_before_cleanup"] = process.poll()
-            result["passed"] = all(result.get(k, False) for k in required)
+            result["passed"] = not result.get("fatal_exception") and all(result.get(k, False) for k in required) and (gameplay_driver is None or driver_done)
             result["scope"] = (
                 f"{mesh_name.upper()} smoke test: {', '.join(required)}; no visual fidelity, item transfer or save assertions"
             )
             result["stage"] = stage
+            result["requested_gpu"] = gpu
             (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
         finally:
             if process.poll() is None:
@@ -292,6 +397,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
+            stop_owned_test_processes(output, env)
     return result
 
 

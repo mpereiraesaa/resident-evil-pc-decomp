@@ -115,7 +115,7 @@ refined TMD. The side-by-side capture is
 face study on the right). Test gameplay animations before using the override
 outside the viewer.
 
-## Entity mesh refinement
+## HD model refinement
 
 For the authored model upgrades, set `RE1_HD_MODELS=1` and point the game at
 the installed replacement directory. The switch is off by default; setting
@@ -147,6 +147,7 @@ The option is off by default. `RE1_CHRIS_MESH=1` or `2` still
 overrides the setting for `Char10.emd`, preserving the Chris-specific head and
 sleeve tuning. Animation frames, rigid-joint transforms, source EMD files, and
 UV layout are unchanged.
+
 The smoothing now holds each rigid part's open rim in place. This prevents
 the subdivision pass from pulling sleeve, neck, and limb edges farther from
 their neighbouring parts; it does not turn those joints into a skinned mesh.
@@ -193,6 +194,23 @@ Jill, Wesker, Hunter and Tyrant are in the same directory. These checks show
 successful loading and rendering; gameplay animation and crowded rooms still
 need playtesting. `jill-original.png`, `jill.png` (4x), and `jill-16x.png`
 are matched camera and lighting captures for comparing the silhouette.
+
+### GPU rendering
+
+Dense opaque triangle parts now keep immutable geometry on the GPU by default
+(D3D11 on Windows, OpenGL 3.3 on Linux). Each rendered pose uploads its joint
+matrix and the original latched lighting. The shader transforms, lights,
+projects and clips the original triangles; it does not reduce mesh detail.
+Whole-triangle near clipping and scene-sprite depth bands preserve the existing
+renderer's ordering. Quads, translucent parts and paired transparency passes
+retain the CPU path. Geometry changes and releases invalidate the GPU copy;
+CPU geometry remains available for gameplay aiming.
+
+`RE1_GPU_MODELS=0` selects the CPU renderer for comparison while keeping the
+same HD meshes. Unsupported GPU setup falls back automatically. Use
+`RE1_PROFILE=1 RE1_TEST_FPS=1 RE1_TMD_TRI_AUDIT=1` to log renderer timings,
+frame interval percentiles and GPU part/draw counts. Inspect frame intervals
+as well as average FPS when checking smoothness.
 
 ## Editable joint meshes and Jill face pilot
 

@@ -158,6 +158,12 @@ static void LoadCharacterWeaponTmd(void)
     // pointer at +0x14 and the anim object at +0x18.
     unsigned char* weaponSlot = (unsigned char*)ENTITY->jointsStructs + 0x6c8;
 
+    // Port-only diagnosis for deterministic gameplay regression fixtures.
+    if (getenv("RE1_GAMEPLAY_TEST_FILE")) {
+        dbg_printf("[gameplay-test] npc weapon load id=%u behavior=%u block=%u stage=%u room=%02X\n",
+                   ENTITY->id,ENTITY->behavior_flags,block,g_stageId+1,g_roomId);
+    }
+
     sprintf(FILE_PATH, "%s%s", GAME_DATA_ROOT,
             g_charWeaponTmdTable[block][ENTITY->behavior_flags]);
     SetSpriteBufferFlag();

@@ -633,6 +633,8 @@ void room_set(void)
     if (g_enemy_count != 0) {
         do {
             if ((ENTITY->status_flags & 1) != 0) {
+                if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+                    dbg_printf("[gameplay-test] room entity before i=%d ptr=%p index=%d id=%u pair=%u/%u status=%u/%u\n",i,(void*)ENTITY,(int)(ENTITY-g_EnemiesList),ENTITY->id,g_EnemiesList[0].id,g_EnemiesList[1].id,g_EnemiesList[0].status_flags,g_EnemiesList[1].status_flags);
                 if (g_LastEnemyModelId == ENTITY->id) {
                     // 0x00477bf7: Reuse previous enemy model data
                     ENTITY->animHeader = pPrevEntity->animHeader;
@@ -642,16 +644,23 @@ void room_set(void)
                     // 0x00477bdc: Load new enemy model
                     g_LastEnemyModelId = ENTITY->id;
                     LoadEntityEMD(ENTITY, ENTITY->id + 4);
+                    if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+                        dbg_printf("[gameplay-test] room entity after i=%d ptr=%p index=%d id=%u pair=%u/%u status=%u/%u\n",i,(void*)ENTITY,(int)(ENTITY-g_EnemiesList),ENTITY->id,g_EnemiesList[0].id,g_EnemiesList[1].id,g_EnemiesList[0].status_flags,g_EnemiesList[1].status_flags);
                 }
                 Entity_SetJoints(ENTITY, 0x7c);
+                if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] joints allocated entity=%d\n", (int)(ENTITY-g_EnemiesList));
                 InitAnimStructure((void*)ENTITY->modelLoadBuffer);
+                if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] anim initialized entity=%d\n", (int)(ENTITY-g_EnemiesList));
                 g_loadDataDestPointer = (void*)SetupJointStructures((unsigned int)g_loadDataDestPointer);
+                if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] joints setup entity=%d count=%u status=%u/%u\n", (int)(ENTITY-g_EnemiesList),g_enemy_count,g_EnemiesList[0].status_flags,g_EnemiesList[1].status_flags);
                 pPrevEntity = ENTITY;
                 if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
                     SetupEntityJointAnimation();
+                    if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] mirror setup entity=%d\n", (int)(ENTITY-g_EnemiesList));
                 }
                 i++;
             }
+            if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] entity scan i=%d index=%d status=%u count=%u\n",i,(int)(ENTITY-g_EnemiesList),ENTITY->status_flags,g_enemy_count);
             ENTITY++;
         } while (i < (unsigned int)g_enemy_count);
     }

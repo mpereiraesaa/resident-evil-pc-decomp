@@ -19,12 +19,19 @@
 //
 // The original also had a D3D depth buffer resolving the triangles within one
 // queued object. MarniDX::DrawTriangles carries no Z, so FlushTmdObjects
-// depth-sorts individual triangles instead and does not backface-cull.
+// preserves scene-sprite depth bands and backface-culls. Dense opaque model
+// parts use immutable GPU geometry; other primitives retain the CPU path.
 //
 // See docs/MARNI_SYSTEM.md section 3B ("DX11 render path" and "Pipeline
 // invariants") for the full chain and the list of constraints this path
 // depends on.
 #pragma once
+
+// Port addition: discard immutable GPU copies before a viewport's CPU buffers
+// are changed or released. Animation matrices do not invalidate geometry.
+void TmdForgetModelGeometry(const void* vertices);
+// Gated by the existing gameplay fixture environment; never a player setting.
+void TmdSetGpuModelsForTest(bool enabled);
 
 // ============================================================================
 // CMarniDirect3DTMD slot regions.

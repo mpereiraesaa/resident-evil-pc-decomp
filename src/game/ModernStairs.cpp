@@ -1,0 +1,251 @@
+// Port addition. Stair navigation is a separate sidecar to the visual OBJ;
+// it does not alter RDT collision, room scripts, saves or enemy navigation.
+#include "../Globals.h"
+#include "../DebugPrint.h"
+#include "../platform/platform.h"
+#include "../system/AssetPath.h"
+#include "ModernStairs.h"
+#include "dc/ArrangeStages.h"
+#include "ModernGameplayMath.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cstdint>
+#include <vector>
+extern bool ModernCamera_Active(void);
+extern unsigned int Room3D_MeshFingerprint(void);
+extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
+extern int door_try_enter(unsigned char* entry);
+namespace {
+using namespace ModernGeometry;
+struct Ramp { Vec3 a,b; float width; };
+struct Portal { int slot; Vec3 position; float radius; };
+struct Destination { int slot; unsigned int stage,room,variant,fingerprint; };
+struct Arrival { int slot; Vec3 position; int heading; };
+// Port-only runtime state; reset on room/character changes, never serialized.
+std::vector<Ramp> s_ramps;
+std::vector<Portal> s_portals;
+std::vector<Arrival> s_arrivals;
+Arrival s_pendingArrival={};
+bool s_hasPendingArrival=false;
+int s_roomKey=-1;
+int s_cooldown=0;
+bool s_entering=false;
+const unsigned char* s_transitionRecord=NULL;
+Vec3 s_previousPosition={0,0,0};
+bool s_previousValid=false;
+bool Enabled() {
+    const char* v=std::getenv("RE1_WALKABLE_STAIRS");
+    return ModernCamera_Active() && !(v && v[0]=='0');
+}
+void Load() {
+    int stage=(int)room_file_stage();
+    int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;
+    int key=(g_stageId<<16)|(g_roomId<<8)|variant;
+    if (key==s_roomKey) return;
+    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_cooldown=30;s_previousValid=false;
+    char relative[128],resolved[520],normalized[520];
+    snprintf(relative,sizeof(relative),GAME_DATA_ROOT "Stage%X/room%X%02X%d.stairs",stage+1,stage+1,g_roomId,variant);
+    const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
+    path=plat_normalize_path(path,normalized,sizeof(normalized));
+    FILE* f=fopen(path,"r");if (!f) return;
+    char line[512];
+    std::vector<Destination> destinations;
+    unsigned int version=0,fingerprint=0;bool hasFingerprint=false,overflow=false;
+    if (!fgets(line,sizeof(line),f) || sscanf(line,"RE1STAIRS %u",&version)!=1 ||
+        (version!=1 && version!=2 && version!=3)) {fclose(f);return;}
+    while (fgets(line,sizeof(line),f)) {
+        Ramp r;Portal p;Arrival a;Destination d;
+        if (sscanf(line,"mesh_fnv1a32 %x",&fingerprint)==1) {
+            hasFingerprint=true;
+        } else if (sscanf(line,"destination %d %u %x %u %x",&d.slot,&d.stage,&d.room,&d.variant,&d.fingerprint)==5) {
+            if (destinations.size()<16) destinations.push_back(d);
+        } else if (sscanf(line,"ramp %f %f %f %f %f %f %f",&r.a.x,&r.a.y,&r.a.z,&r.b.x,&r.b.y,&r.b.z,&r.width)==7) {
+            if (s_ramps.size()>=256) overflow=true;
+            float length=Length(Vec3{r.b.x-r.a.x,0,r.b.z-r.a.z});
+            if (s_ramps.size()<256 && std::isfinite(length) && length>=100 && length<60000 &&
+                std::isfinite(r.a.y) && std::isfinite(r.b.y) && r.width>=100 && r.width<12000)
+                s_ramps.push_back(r);
+        } else if (sscanf(line,"portal %d %f %f %f %f",&p.slot,&p.position.x,&p.position.y,&p.position.z,&p.radius)==5) {
+            if (s_portals.size()<16 && p.slot>=0 && p.slot<(int)(sizeof(g_RoomActionTable)/12) && p.radius>=100 && p.radius<2000 &&
+                std::isfinite(p.position.x) && std::isfinite(p.position.y) && std::isfinite(p.position.z))
+                s_portals.push_back(p);
+        } else if (sscanf(line,"arrival %d %f %f %f %d",&a.slot,&a.position.x,&a.position.y,&a.position.z,&a.heading)==5) {
+            if (s_arrivals.size()<16 && a.slot>=0 && a.slot<(int)(sizeof(g_RoomActionTable)/12) && a.heading>=0 && a.heading<4096 &&
+                std::isfinite(a.position.x) && a.position.x>=0 && a.position.x<=65535 &&
+                std::isfinite(a.position.y) && a.position.y>=-32768 && a.position.y<=32767 &&
+                std::isfinite(a.position.z) && a.position.z>=0 && a.position.z<=65535)
+                s_arrivals.push_back(a);
+        }
+    }
+    fclose(f);
+    if (overflow) {
+        s_ramps.clear();s_portals.clear();s_arrivals.clear();
+        dbg_printf("[modern-stairs] profile exceeds 256 segments; original stairs retained\n");
+        return;
+    }
+    if (version>=2 && (!hasFingerprint || fingerprint!=Room3D_MeshFingerprint())) {
+        s_ramps.clear();s_portals.clear();s_arrivals.clear();
+        dbg_printf("[modern-stairs] mesh revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
+        return;
+    }
+    if (version==3) {
+        bool valid=destinations.size()==s_portals.size();
+        for (const Portal& portal:s_portals) {
+            unsigned int matches=0;
+            for (const Destination& d:destinations) if (d.slot==portal.slot) {
+                unsigned int hash=0;
+                if (d.variant!=(unsigned int)variant ||
+                    !Room3D_AssetMeshFingerprint(d.stage,d.room,d.variant,&hash) ||
+                    hash!=d.fingerprint) valid=false;
+                ++matches;
+            }
+            if (matches!=1) valid=false;
+        }
+        if (!valid) {
+            s_ramps.clear();s_portals.clear();s_arrivals.clear();
+            dbg_printf("[modern-stairs] destination revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
+            return;
+        }
+    }
+    dbg_printf("[modern-stairs] loaded stage=%d room=%02X ramps=%u portals=%u\n",stage+1,g_roomId,(unsigned)s_ramps.size(),(unsigned)s_portals.size());
+}
+// The exit spans its whole authored corridor. A spherical trigger misses
+// players walking along a wide stair's rail, even after reaching the landing.
+float PortalDistance(const Portal& p,Vec3 position) {
+    bool anchored=false;float best=1000000;
+    for (const Ramp& r:s_ramps) {
+        Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};float length=Length(along);
+        Vec3 axis=along*(1/length),side={-axis.z,0,axis.x};
+        Vec3 anchor=p.position-r.a;float t=Dot(anchor,axis);
+        if (t<-1 || t>length+1 || std::fabs(Dot(anchor,side))>r.width+1 ||
+            std::fabs(p.position.y-r.a.y-(r.b.y-r.a.y)*(t/length))>650) continue;
+        anchored=true;
+        Vec3 delta=position-p.position;
+        if (std::fabs(Dot(delta,side))>r.width+1) continue;
+        float a=Dot(delta,axis),y=delta.y;
+        float distance=std::sqrt(a*a+y*y);
+        if (distance<best) best=distance;
+    }
+    return anchored?best:Length(position-p.position);
+}
+bool Height(float x,float z,float oldY,float* y) {
+    bool found=false;float best=100000;
+    for (const Ramp& r:s_ramps) {
+        Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};
+        float length=Length(along);Vec3 axis=along*(1/length);
+        Vec3 delta={x-r.a.x,0,z-r.a.z};
+        float t=Dot(delta,axis),side=std::fabs(delta.x*axis.z-delta.z*axis.x);
+        if (t<0 || t>length || side>r.width) continue;
+        float h=r.a.y+(r.b.y-r.a.y)*(t/length);
+        float difference=std::fabs(h-oldY);
+        if (difference<best) {best=difference;*y=h;found=true;}
+    }
+    return found && best<650;
+}
+}
+
+bool ModernStairs_ResolveMove(void) {
+    if (ENTITY!=(Entity*)&g_playerEntity || !Enabled() || g_playerEntity.animationId==8) return false;
+    Load();
+    int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+    // Only accept ordinary movement, never a script warp or collision push
+    // into a different floor. The finite-width authored corridor replaces
+    // the original stair blocker while retaining the rest of room collision.
+    float dx=t[0]-(int)(unsigned short)g_playerEntity.position.x;
+    float dz=t[2]-(int)(unsigned short)g_playerEntity.position.z;
+    if (dx*dx+dz*dz>500*500) return false;
+    float y;
+    if (!Height((float)t[0],(float)t[2],(float)t[1],&y)) {
+        float previousY;
+        float previousX=(float)(unsigned short)g_playerEntity.position.x;
+        float previousZ=(float)(unsigned short)g_playerEntity.position.z;
+        // Elevated corridors have rails/edges. Never fall back to the flat
+        // RDT floor merely because a sideways step left the authored ramp.
+        // Connected ramps/landings were already accepted by Height above.
+        if (!Height(previousX,previousZ,(float)t[1],&previousY) || std::fabs(previousY)<300) return false;
+        // Clip to the corridor edge while preserving motion along it. A
+        // full rollback also cancels forward travel for a tiny sideways drift
+        // and can trap normal tank turns beside a stair rail.
+        float best=dx*dx+dz*dz+1;Vec3 clipped={previousX,previousY,previousZ};
+        for (const Ramp& r:s_ramps) {
+            Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};float length=Length(along);
+            Vec3 axis=along*(1/length),side={-axis.z,0,axis.x};
+            Vec3 prev={previousX-r.a.x,0,previousZ-r.a.z};
+            float oldAlong=Dot(prev,axis),oldSide=Dot(prev,side);
+            if (oldAlong<0 || oldAlong>length || std::fabs(oldSide)>r.width) continue;
+            Vec3 desired={(float)t[0]-r.a.x,0,(float)t[2]-r.a.z};
+            float a=std::fmax(0.0f,std::fmin(length,Dot(desired,axis)));
+            float b=std::fmax(-r.width,std::fmin(r.width,Dot(desired,side)));
+            Vec3 q=r.a+axis*a+side*b;q.y=r.a.y+(r.b.y-r.a.y)*(a/length);
+            float x=q.x-t[0],z=q.z-t[2],distance=x*x+z*z;
+            if (distance<best && std::fabs(q.y-t[1])<650) {best=distance;clipped=q;}
+        }
+        t[0]=(int)clipped.x;t[2]=(int)clipped.z;y=clipped.y;
+        dx=t[0]-previousX;dz=t[2]-previousZ;
+    }
+    t[1]=(int)y;
+    g_playerEntity.posY=(unsigned short)(short)t[1];
+    g_playerEntity.position.x=(short)t[0];g_playerEntity.position.y=(short)t[1];g_playerEntity.position.z=(short)t[2];
+    g_tempVar=(void*)(size_t)(unsigned int)std::sqrt(dx*dx+dz*dz);
+    return true;
+}
+bool ModernStairs_SuppressDoor(unsigned char* entry) {
+    if (!Enabled() || s_entering) return false;
+    // The debug room picker uses a separate synthetic entry. Pointer
+    // subtraction is only defined within one array; range-check addresses
+    // before deriving a slot from the real 24-entry action table.
+    std::uintptr_t address=(std::uintptr_t)entry,base=(std::uintptr_t)g_RoomActionTable;
+    if (address<base || address-base>sizeof(g_RoomActionTable)-12 ||
+        (address-base)%12 || address>(std::uintptr_t)g_RoomActionTail) return false;
+    Load();
+    unsigned char* record=*(unsigned char**)(entry+8);
+    if (!record || record[10]<22 || record[10]>25) return false;
+    int slot=(int)((address-base)/12);
+    for (const Portal& p:s_portals) if (p.slot==slot) return true;
+    return false;
+}
+bool ModernStairs_SkipTransitionAnimation(const unsigned char* record) {
+    bool skip=record==s_transitionRecord;
+    s_transitionRecord=NULL;
+    return skip;
+}
+void ModernStairs_ApplyArrival(void) {
+    if (!s_hasPendingArrival) return;
+    s_hasPendingArrival=false;
+    const Vec3& p=s_pendingArrival.position;
+    int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+    t[0]=(int)p.x;t[1]=(int)p.y;t[2]=(int)p.z;
+    g_playerEntity.position.x=(short)t[0];g_playerEntity.position.y=(short)t[1];g_playerEntity.position.z=(short)t[2];
+    g_playerEntity.posY=(unsigned short)(short)t[1];
+    g_playerEntity.directionAngle=(short)s_pendingArrival.heading;
+    dbg_printf("[modern-stairs] arrival override position=(%d,%d,%d) heading=%d\n",t[0],t[1],t[2],s_pendingArrival.heading);
+}
+void ModernStairs_Update(void) {
+    if (!Enabled() || g_debugMenuOpen || g_openMenuFlag || g_playerEntity.animationId==8) return;
+    Load();
+    Vec3 pos={(float)g_playerEntity.scaMatrixData.localMatrix.t[0],(float)g_playerEntity.scaMatrixData.localMatrix.t[1],(float)g_playerEntity.scaMatrixData.localMatrix.t[2]};
+    Vec3 previous=s_previousPosition;bool hadPrevious=s_previousValid;
+    s_previousPosition=pos;s_previousValid=true;
+    if (s_cooldown>0) {--s_cooldown;return;}
+    // Do not transition merely by standing at an arrival; require movement.
+    if (!(g_PlayerDpadHeld&0xf)) return;
+    for (const Portal& p:s_portals) {
+        float distance=PortalDistance(p,pos);
+        if (distance>p.radius) continue;
+        // Turning or walking away inside the trigger must not change rooms.
+        if (!hadPrevious || distance>=PortalDistance(p,previous)-0.1f) continue;
+        unsigned char* entry=g_RoomActionTable+p.slot*12;
+        if (entry>(unsigned char*)g_RoomActionTail || entry[0]!=1 || !(entry[1]&1)) continue;
+        unsigned char* record=*(unsigned char**)(entry+8);
+        if (!record || record[10]<22 || record[10]>25) continue;
+        s_hasPendingArrival=false;
+        for (const Arrival& a:s_arrivals) if (a.slot==p.slot) {s_pendingArrival=a;s_hasPendingArrival=true;break;}
+        s_entering=true;s_transitionRecord=record;s_cooldown=30;
+        dbg_printf("[modern-stairs] crossing stage=%u room=%02X slot=%d position=(%.0f,%.0f,%.0f)\n",g_stageId+1,g_roomId,p.slot,pos.x,pos.y,pos.z);
+        door_try_enter(entry); // original lock checks and room lifecycle
+        s_entering=false;
+        if (!g_openMenuFlag) {s_transitionRecord=NULL;s_hasPendingArrival=false;}
+        return;
+    }
+}

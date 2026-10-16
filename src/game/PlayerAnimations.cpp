@@ -1,3 +1,5 @@
+#include "ModernStairs.h"
+#include "ModernAim.h"
 // PlayerAnimations.cpp - Player animation state machines (decompiled from Ghidra)
 #include "../Globals.h"
 #include "../marni/MarniSystem.h"
@@ -1472,6 +1474,8 @@ unsigned char Effect_CreateBillboard(
         if (spriteInfo == NULL) {
             eff->spriteInfo = (int)&g_identityMatrixData;
         }
+
+        ModernAim_RegisterEffect(slotIdx,(const unsigned char*)(pFrame+1),*pFrame);
 
         // If no more frames remain, return this slot
         if (frameCount == 0) return slotIdx;
@@ -4016,6 +4020,7 @@ static unsigned int weapon_special_frame_update(int step, int mode)
 // ============================================================================
 static void auto_aim_pitch_update(void)
 {
+    if (ModernAim_Active()) return; // Port addition: continuous camera aim.
     JointStruct* joints = ENTITY->jointsStructs;
 
     RotMatrix((SVECTOR*)&ENTITY->position.pad, &ENTITY->scaMatrixData.localMatrix);
@@ -4169,6 +4174,7 @@ static unsigned int player_aim_cone_test(VECTOR* delta)
 // ============================================================================
 static unsigned int player_find_aim_target(void)
 {
+    if (ModernAim_Active()) return 0;
     unsigned char idx = 0;
     Entity* ent = g_EnemiesList;
     while ((Entity*)g_playerEntity.unk_b8 != ent) {   // find the current lock
@@ -4383,7 +4389,7 @@ static void player_behavior_12_gun_aim(void)
         if ((g_main_state_flags2 & MSF2_EFFECT_ZONE) != 0) {
             PlayEntitySnd(0);
         }
-        if (g_aimReticleEnabled != 0) {
+        if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
             g_playerEntity.weaponAimState = (unsigned short)player_reticle_enemy();
         }
         g_playerEntity.weaponAimState |= 2;
@@ -4400,7 +4406,7 @@ static void player_behavior_12_gun_aim(void)
 
     // 0x0045797f: reticle follow - a fresh fire press drops the lock; a
     // locked target (state 3) makes the player turn toward it.
-    if (g_aimReticleEnabled != 0) {
+    if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
         if ((g_button_pressed_id & 4) != 0) {
             g_playerEntity.weaponAimState = 0;
         }
@@ -4748,7 +4754,7 @@ static void player_behavior_14_autoaim_fire(void)
 
     // ---- damage + fire sounds
     if (g_weaponFireData[weaponIdx].fireFrame == g_playerEntity.animation_frame_id) {
-        if (weaponIdx < 6) {
+        if (weaponIdx < 6 && (!ModernAim_Active() || weaponIdx < 4)) {
             apply_weapon_damage(g_weaponFireData[weaponIdx].weaponId);
         }
         Play3DSnd(1, g_weaponFireData[weaponIdx].sfx1, 0,
@@ -5523,12 +5529,12 @@ static void player_behavior_12_knife_aim(void)
         g_playerEntity.isBeingAttackedFlag = 0;
         g_playerEntity.attackAnim = 5;
         g_playerEntity.unk_8c = 3;
-        if (g_aimReticleEnabled != 0) {
+        if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
             g_playerEntity.weaponAimState = (unsigned short)player_reticle_enemy();
         }
     }
 
-    if (g_aimReticleEnabled != 0) {
+    if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
         g_playerEntity.weaponAimState |= 2;
         if ((g_button_pressed_id & 4) != 0) {
             g_playerEntity.weaponAimState = 0;
@@ -6805,6 +6811,7 @@ static void door_begin_transition(unsigned char* record)
 
 int door_try_enter(unsigned char* entry)
 {
+    if (ModernStairs_SuppressDoor(entry)) return 0;
     // 0x0041b400: already mid-transition (climb/door), do nothing.
     if ((g_main_state_flags & MSF_DOOR_TRANSITION) != 0) {
         return 0;

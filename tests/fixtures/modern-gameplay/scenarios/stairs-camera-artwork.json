@@ -1,0 +1,41 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "freeze 1"
+  },
+  {
+    "keys": []
+  },
+  {
+    "command": "player 7340 3000 11980 3104"
+  },
+  {
+    "command": "aim -1.52170894 0.12"
+  },
+  {
+    "command": "inspect",
+    "after": 1
+  },
+  {
+    "command": "capture"
+  },
+  {
+    "command": "room-source 1"
+  },
+  {
+    "command": "inspect",
+    "after": 1
+  },
+  {
+    "command": "capture"
+  },
+  {
+    "command": "room-source 0"
+  },
+  {
+    "command": "capture",
+    "after": 1
+  }
+]

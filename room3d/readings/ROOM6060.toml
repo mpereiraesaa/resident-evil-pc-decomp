@@ -19,7 +19,7 @@ backdrop = [0, 7]
 # few pixels per step striped by the balusters: no camera paints the stair
 # carpet; it tiles from the field of the big rug, which the art carpets the
 # stair with (camera 6 shows that field large and plain between medallions).
-unpainted = ["runner", "panel.stair"]   # and the stair's sides, seen through the balusters too
+unpainted = ["runner", "panel.stair", "stone.pier", "plaster.clean", "plaster", "stone"]   # and the stair's sides, seen through the balusters too
 untiled = ["panel.under"]   # the shadowed panelling under the stair
 
 [shell]
@@ -35,6 +35,8 @@ skirting = 240
 cell = 1800
 
 [materials]
+"stone.pier" = [0.80,0.80,0.78]
+"plaster.clean" = [0.70,0.60,0.46]
 plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
 stone = [0.80, 0.80, 0.78]
@@ -163,6 +165,7 @@ y = [-9400, -6000]
 
 # Side colonnades carrying the galleries
 [[arcade]]
+material = "stone.pier"
 axis = "z"
 radius = 420
 line = 3820
@@ -172,6 +175,7 @@ top = -5200
 frieze = -6400
 ends = [2087, 13972]
 [[arcade]]
+material = "stone.pier"
 axis = "z"
 radius = 420
 line = 30380
@@ -182,6 +186,7 @@ frieze = -6400
 ends = [2087, 13972]
 # Front arcade under the north gallery (free-standing columns from circles 16 and 2)
 [[arcade]]
+material = "stone.pier"
 axis = "x"
 radius = 420
 line = 16000
@@ -345,7 +350,7 @@ like = "panel"
 # in the art: their unseen faces share its tile.
 [[exemplar]]
 material = "stone"
-like = "marble"
+like = "stone.pier"
 # The rug's few unseen pieces (behind the newels) and the gallery carpets.
 [[exemplar]]
 material = "carpet"
@@ -363,11 +368,7 @@ side = 1800
 # two sconces (camera 6's square, high under the ceiling, tiled dark olive).
 [[exemplar]]
 material = "plaster"
-camera = 2
-at = [32105, -3962, 8600]
-a = [32105, -3962, 9500]
-b = [32105, -4862, 8600]
-side = 900
+like = "plaster.clean"
 # The rug's border band under the stair foot, from the band camera 6 shows.
 [[exemplar]]
 material = "border"
@@ -497,37 +498,90 @@ reach = 5500
 
 # Rear aisle piers: the six collision blocks 17, 13, 14, 5, 6, 7 (z ~23750).
 [[column]]
+material = "stone.pier"
 at = [2909, 23730]
 top = -4300
 radius = 600
 square = "pier"
 
 [[column]]
+material = "stone.pier"
 at = [8193, 23738]
 top = -4300
 radius = 600
 square = "pier"
 
 [[column]]
+material = "stone.pier"
 at = [13598, 23664]
 top = -4300
 radius = 600
 square = "pier"
 
 [[column]]
+material = "stone.pier"
 at = [20484, 23868]
 top = -4300
 radius = 600
 square = "pier"
 
 [[column]]
+material = "stone.pier"
 at = [26100, 23787]
 top = -4300
 radius = 600
 square = "pier"
 
 [[column]]
+material = "stone.pier"
 at = [31842, 23850]
 top = -4300
 radius = 600
 square = "pier"
+
+# Upright marble shaft: camera4 native (109,128)-(136,157), broad pier face.
+# 108x116 HD texels; sparse intact veins, no floor grout; 1800 world repeat.
+[[exemplar]]
+material = "stone.pier"
+camera = 4
+at = [14198, -1731, 23282]
+a = [14198, -1723, 24249]
+b = [14198, -727, 23305]
+side = 1800
+[[exemplar]]
+material = "plaster.clean"
+# Blank original west-wall plaster, native camera5 (43,106)-(51,114).
+camera = 5
+at = [2092, -3747, 12669]
+a = [2092, -3786, 13161]
+b = [2092, -3310, 12674]
+side = 600
+
+# Clean lower west aisle plaster between dado and gallery, preserving door.
+# The original camera5 sconces at z14507 and19323 were duplicated on this
+# wall beside the separate geometry lights; the clean native donor removes
+# their baked silhouettes without changing lighting or panelling.
+[[object]]
+kind = "wall_band"
+wall = "west"
+span = [2087,16000]
+y = [-6400,-2400]
+inset = 24
+material = "plaster.clean"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "west"
+span = [16000,17800]
+y = [-6400,-3300]
+inset = 24
+material = "plaster.clean"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "west"
+span = [17800,26827]
+y = [-6400,-2400]
+inset = 24
+material = "plaster.clean"
+rail = false

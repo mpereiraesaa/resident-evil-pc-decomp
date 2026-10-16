@@ -20,6 +20,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
+#include <climits>
+#include <cstdint>
+#include <new>
 
 // DisplayModeInfo / D3DRendererInfo live with the rest of the shared types.
 #include "../game/Types.h"
@@ -37,6 +41,15 @@ struct MarniDX::Impl {
     int  height = 0;
     bool ready  = false;
 
+    struct ModelMesh {
+        int handle;
+        GLuint vao, vertices, indices;
+        unsigned int count;
+    };
+    std::vector<ModelMesh> models;
+    GLuint denseProgram = 0;
+    GLint denseUniforms[10] = {};
+    bool denseTried = false;
     GLuint program = 0;
     GLuint vao     = 0;
     GLuint vbo     = 0;
@@ -61,6 +74,12 @@ struct MarniDX::Impl {
     }
 
     void ReleaseAll() {
+        for (ModelMesh& mesh : models) {
+            glDeleteBuffers(1,&mesh.vertices); glDeleteBuffers(1,&mesh.indices); glDeleteVertexArrays(1,&mesh.vao);
+        }
+        models.clear();
+        if (denseProgram) { glDeleteProgram(denseProgram); denseProgram=0; }
+        denseTried=false;
         for (MarniHandle h = 1; h < MARNI_MAX_TEXTURES; ++h) ReleaseSlot(h);
         if (vbo) { glDeleteBuffers(1, &vbo); vbo = 0; }
         if (vao) { glDeleteVertexArrays(1, &vao); vao = 0; }
@@ -685,6 +704,304 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
                   depthTest, false, true);
     }
 }
+
+
+// Port addition: raw immutable dense TMD meshes. Resolve the two GL3.3 calls
+// locally; old contexts without them retain the CPU model path.
+static PFNGLUNIFORM4FVPROC s_denseUniform4fv = nullptr;
+static PFNGLDRAWELEMENTSPROC s_denseDrawElements = nullptr;
+static int s_nextDenseModelHandle = 1;
+static const char* kDenseVertexSrc=R"(#version 330 core
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 color;
+layout(location=3) in vec2 uv;
+layout(location=4) in vec3 triA;
+layout(location=5) in vec3 triB;
+layout(location=6) in vec3 triC;
+uniform mat4 presentation, model;
+uniform vec4 direction[3],lightColor[3],ambient,tint,flatNormal,projection,clipping,mode;
+out vec2 vUV;out vec4 vCol;out float vDepth;
+void main() {
+ vec3 v=(model*vec4(position,1)).xyz;
+ vec3 ta=(model*vec4(triA,1)).xyz,tb=(model*vec4(triB,1)).xyz,tc=(model*vec4(triC,1)).xyz;
+ float meanZ=(ta.z+tb.z+tc.z)*(1.0/3.0);
+ float iza=projection.x/max(ta.z,1e-4),izb=projection.x/max(tb.z,1e-4),izc=projection.x/max(tc.z,1e-4);
+ vec2 a=vec2(projection.w+ta.x*iza*projection.y,clipping.x-ta.y*iza*projection.z);
+ vec2 b=vec2(projection.w+tb.x*izb*projection.y,clipping.x-tb.y*izb*projection.z);
+ vec2 c=vec2(projection.w+tc.x*izc*projection.y,clipping.x-tc.y*izc*projection.z);
+ float area=(b.x-a.x)*(c.y-a.y)-(c.x-a.x)*(b.y-a.y);
+ float valid=step(clipping.y,min(ta.z,min(tb.z,tc.z)))*step(clipping.z,meanZ)*(1-step(clipping.w,meanZ))*(1-step(area,0));
+ float z=max(v.z,1e-4);
+ float iz=projection.x/z;
+ float sx=projection.w+v.x*iz*projection.y;
+ float sy=clipping.x-v.y*iz*projection.z;
+ float depth=clamp((v.z-1.0)*(1.0/131071.0),0,1);
+ vec4 p=presentation*vec4(sx,sy,0,1);
+ gl_Position=mix(vec4(0,0,-2,1),vec4(p.xy*z,(depth*2-1)*z,z),valid);
+ vDepth=depth;vUV=uv;
+ vec3 rgb;
+ if(mode.x!=0) rgb=any(notEqual(tint.xyz,vec3(0)))?tint.xyz:color;
+ else {
+  vec3 n=all(equal(normal,vec3(0)))?flatNormal.xyz:normal;
+  n=mat3(model)*n;rgb=ambient.xyz;
+  for(int j=0;j<3;++j) rgb+=max(-dot(n,direction[j].xyz),0)*lightColor[j].xyz;
+  if(mode.y!=0) {
+   float key=max(dot(n,vec3(-.38,.52,-.76)),0);
+   float fill=max(dot(n,vec3(.72,.18,-.67)),0);
+   float upper=max(n.y,0);
+   if(mode.y==1) rgb=rgb*.68+key*vec3(.28,.245,.210)+fill*vec3(.085,.100,.135)+upper*vec3(.035,.038,.045);
+   else {
+    float edge=1-clamp(-n.z,0,1);edge=edge*edge*edge;
+    rgb=rgb*.57+key*vec3(.40,.34,.28)+fill*vec3(.14,.17,.22)+edge*vec3(.075,.087,.110)+upper*vec3(.025,.030,.038);
+   }
+  }
+  rgb=min(rgb,vec3(1))*color*tint.xyz;
+ }
+ vCol=vec4(rgb,1);
+}
+)";
+static bool EnsureDenseModelPipeline(MarniDX::Impl* p)
+{
+    if (p->denseTried)
+    {
+        return p->denseProgram != 0;
+    }
+    p->denseTried = true;
+    s_denseUniform4fv = (PFNGLUNIFORM4FVPROC)SDL_GL_GetProcAddress("glUniform4fv");
+    s_denseDrawElements = (PFNGLDRAWELEMENTSPROC)SDL_GL_GetProcAddress("glDrawElements");
+    if (!s_denseUniform4fv || !s_denseDrawElements)
+    {
+        return false;
+    }
+    GLuint vs = CompileShader(GL_VERTEX_SHADER, kDenseVertexSrc), fs = CompileShader(GL_FRAGMENT_SHADER,
+                kFragmentSrc);
+    if (!vs || !fs)
+    {
+        if (vs)
+        {
+            glDeleteShader(vs);
+        }
+        if (fs)
+        {
+            glDeleteShader(fs);
+        }
+        return false;
+    }
+    GLuint program = glCreateProgram();
+    glAttachShader(program, vs);
+    glAttachShader(program, fs);
+    glLinkProgram(program);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    GLint ok = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (!ok)
+    {
+        char log[1024];
+        GLsizei n = 0;
+        glGetProgramInfoLog(program, sizeof(log) - 1, &n, log);
+        log[n] = 0;
+        fprintf(stderr, "[GL] dense model link failed: %s\n", log);
+        glDeleteProgram(program);
+        return false;
+    }
+    p->denseProgram = program;
+    const char* names[] = {"presentation", "model", "direction", "lightColor", "ambient", "tint", "flatNormal", "projection", "clipping", "mode"};
+    for (int i = 0; i < 10; ++i)
+    {
+        p->denseUniforms[i] = glGetUniformLocation(program, names[i]);
+    }
+    return true;
+}
+
+int MarniDX::CreateModelMesh(const float* vertices, unsigned int vertexCount, const WORD* indices,
+                             unsigned int indexCount)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !vertices || !indices || vertexCount < 3 || vertexCount > 65535 ||
+            indexCount < 3 || indexCount % 3 || indexCount > 1572864 || s_nextDenseModelHandle == INT_MAX ||
+            !EnsureDenseModelPipeline(p))
+    {
+        return 0;
+    }
+    for (unsigned int i = 0; i < indexCount; ++i)
+        if (indices[i] >= vertexCount)
+        {
+            return 0;
+        }
+    std::vector<float> expanded;
+    std::vector<unsigned int> expandedIndices;
+    try
+    {
+        expanded.resize((size_t)indexCount * 20);
+        expandedIndices.resize(indexCount);
+    }
+    catch (const std::bad_alloc&)
+    {
+        fprintf(stderr, "[gpu-models] Immutable mesh staging allocation failed\n");
+        return 0;
+    }
+    for (unsigned int triangle = 0; triangle < indexCount; triangle += 3)
+    {
+        for (unsigned int corner = 0; corner < 3; ++corner)
+        {
+            float* out = &expanded[(size_t)(triangle + corner) * 20];
+            memcpy(out, vertices + (size_t)indices[triangle + corner] * 11, 44);
+            for (unsigned int k = 0; k < 3; ++k)
+            {
+                memcpy(out + 11 + k * 3, vertices + (size_t)indices[triangle + k] * 11, 12);
+            }
+            expandedIndices[triangle + corner] = triangle + corner;
+        }
+    }
+    Impl::ModelMesh mesh = {s_nextDenseModelHandle++, 0, 0, 0, indexCount};
+// Ignore pre-existing errors; only this allocation decides CPU fallback.
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i) {}
+    glGenVertexArrays(1, &mesh.vao);
+    glBindVertexArray(mesh.vao);
+    glGenBuffers(1, &mesh.vertices);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh.vertices);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)indexCount * 80, expanded.data(), GL_STATIC_DRAW);
+    glGenBuffers(1, &mesh.indices);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.indices);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)indexCount * sizeof(unsigned int),
+                 expandedIndices.data(), GL_STATIC_DRAW);
+    const int counts[] = {3, 3, 3, 2, 3, 3, 3}, offsets[] = {0, 12, 24, 36, 44, 56, 68};
+    for (int i = 0; i < 7; ++i)
+    {
+        glVertexAttribPointer(i, counts[i], GL_FLOAT, GL_FALSE, 80, (const void*)(uintptr_t)offsets[i]);
+        glEnableVertexAttribArray(i);
+    }
+    bool ok = mesh.vao && mesh.vertices && mesh.indices && glGetError() == GL_NO_ERROR;
+    glBindVertexArray(0);
+    if (!ok)
+    {
+        fprintf(stderr, "[gpu-models] GL immutable buffer allocation failed\n");
+        if (mesh.vertices)
+        {
+            glDeleteBuffers(1, &mesh.vertices);
+        }
+        if (mesh.indices)
+        {
+            glDeleteBuffers(1, &mesh.indices);
+        }
+        if (mesh.vao)
+        {
+            glDeleteVertexArrays(1, &mesh.vao);
+        }
+        return 0;
+    }
+    try
+    {
+        p->models.push_back(mesh);
+    }
+    catch (const std::bad_alloc&)
+    {
+        glDeleteBuffers(1, &mesh.vertices);
+        glDeleteBuffers(1, &mesh.indices);
+        glDeleteVertexArrays(1, &mesh.vao);
+        fprintf(stderr, "[gpu-models] Mesh handle allocation failed\n");
+        return 0;
+    }
+    return mesh.handle;
+}
+
+void MarniDX::ReleaseModelMesh(int handle)
+{
+    Impl* p = m_pImpl;
+    if (!p)
+    {
+        return;
+    }
+    for (auto i = p->models.begin(); i != p->models.end(); ++i)
+        if (i->handle == handle)
+        {
+            glDeleteBuffers(1, &i->vertices);
+            glDeleteBuffers(1, &i->indices);
+            glDeleteVertexArrays(1, &i->vao);
+            p->models.erase(i);
+            return;
+        }
+}
+
+bool MarniDX::HasModelMesh(int handle) const
+{
+    if (!m_pImpl || !m_pImpl->ready)
+    {
+        return false;
+    }
+    for (const Impl::ModelMesh& mesh : m_pImpl->models)
+        if (mesh.handle == handle)
+        {
+            return true;
+        }
+    return false;
+}
+
+bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle tex,
+                            MarniSampler sampler, float bandMin, float bandMax)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !p->denseProgram || !s_denseUniform4fv || !s_denseDrawElements)
+    {
+        fprintf(stderr, "[gpu-models] GL Draw failed: backend/pipeline unavailable\n");
+        return false;
+    }
+    const Impl::ModelMesh* mesh = nullptr;
+    for (const Impl::ModelMesh& m : p->models)
+        if (m.handle == handle)
+        {
+            mesh = &m;
+            break;
+        }
+    if (!mesh)
+    {
+        fprintf(stderr, "[gpu-models] GL Draw failed: stale mesh handle %d\n", handle);
+        return false;
+    }
+    float present[16] = {};
+    present[0] = 2.0f / p->width;
+    present[5] = -2.0f / p->height;
+    present[10] = 1;
+    present[12] = -1;
+    present[13] = 1;
+    present[15] = 1;
+    float projection[] = {view.focal, view.scaleX, view.scaleY, view.centerX}, clip[] = {view.centerY, view.nearZ, bandMin, bandMax},
+                         mode[]
+                         = {(float)view.unlit, (float)view.lightingMode, 0, 0};
+    glUseProgram(p->denseProgram);
+    glUniformMatrix4fv(p->denseUniforms[0], 1, GL_FALSE, present);
+    glUniformMatrix4fv(p->denseUniforms[1], 1, GL_FALSE, view.matrix);
+    s_denseUniform4fv(p->denseUniforms[2], 3, &view.lightDirection[0][0]);
+    s_denseUniform4fv(p->denseUniforms[3], 3, &view.lightColor[0][0]);
+    s_denseUniform4fv(p->denseUniforms[4], 1, view.ambient);
+    s_denseUniform4fv(p->denseUniforms[5], 1, view.tint);
+    s_denseUniform4fv(p->denseUniforms[6], 1, view.flatNormal);
+    s_denseUniform4fv(p->denseUniforms[7], 1, projection);
+    s_denseUniform4fv(p->denseUniforms[8], 1, clip);
+    s_denseUniform4fv(p->denseUniforms[9], 1, mode);
+    GLuint texture = p->whiteHandle != MARNI_NULL_HANDLE ? p->slots[p->whiteHandle].tex : 0;
+    if (tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex)
+    {
+        texture = p->slots[tex].tex;
+    }
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    ApplySampler(sampler);
+    ApplyBlend(MARNI_BLEND_ALPHA);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_TRUE);
+    glBindVertexArray(mesh->vao);
+    s_denseDrawElements(GL_TRIANGLES, (GLsizei)mesh->count, GL_UNSIGNED_INT, nullptr);
+    glBindVertexArray(0);
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    return true;
+}
+
 
 // Static room meshes are not on the GL backend yet; Room3D projects on the
 // CPU through DrawTriangles3D instead.

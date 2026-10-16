@@ -27,6 +27,7 @@
 // Enabled by [Game] ModernCamera=1 or RE1_MODERN_CAMERA=1.
 #include "../Globals.h"
 #include "../DebugPrint.h"
+#include "ModernAim.h"
 #include "../marni/MarniXInput.h"
 #include <cmath>
 #include <cstdio>
@@ -44,7 +45,11 @@ namespace {
 const float kPi = 3.14159265358979f;
 const float kEyeHeight = 2700.0f;      // pivot at eye level (RE1 doors ~3300 tall, Chris ~2900; -Y up)
 const float kShoulder = 620.0f;        // over-the-right-shoulder offset (player sits left of centre)
-const float kDistance = 2400.0f;       // boom length
+const float kDistance = 2400.0f;       // exploration boom length
+const float kAimDistance = 1700.0f;
+const float kAimShoulder = 680.0f;
+const float kAimEyeHeight = 2500.0f;
+const int kAimFocal = 260;             // ~50 degrees vertical field of view
 const float kWallMargin = 220.0f;
 const float kSideClearance = 900.0f;  // walls beside the camera fill the frame closer than this
 const float kMaxSideShift = 1200.0f;
@@ -62,6 +67,7 @@ bool  s_valid = false;
 float s_yaw = 0.0f;
 float s_pitch = kDefaultPitch;
 float s_distance = kDistance;
+float s_aimBlend = 0.0f;
 float s_from[3], s_to[3];
 int   s_lastStage = -1, s_lastRoom = -1;
 bool  s_justEntered = true;
@@ -95,6 +101,20 @@ float WrapAngle(float a)
     return a;
 }
 
+// Port addition: smoothly move from exploration framing to a tighter
+// shoulder view. Reversing the aim button continues from the current blend.
+// Game logic ticks at 30 Hz; entering aim settles faster than releasing it.
+void UpdateAimFraming(bool aiming)
+{
+    const float target = aiming ? 1.0f : 0.0f;
+    s_aimBlend += (target - s_aimBlend) * (aiming ? 0.25f : 0.18f);
+    if (fabsf(target - s_aimBlend) < 0.001f) s_aimBlend = target;
+}
+float ViewDistance() { return kDistance + (kAimDistance - kDistance) * s_aimBlend; }
+float ViewShoulder() { return kShoulder + (kAimShoulder - kShoulder) * s_aimBlend; }
+float ViewEyeHeight() { return kEyeHeight + (kAimEyeHeight - kEyeHeight) * s_aimBlend; }
+int ViewFocal() { return (int)lroundf(kFocal + (kAimFocal - kFocal) * s_aimBlend); }
+
 // Port addition: a clear head-height boom can still sit above a landing
 // that hides the player's body. Test the shell from head, chest and hips;
 // props retain their existing near-plane handling below.
@@ -118,11 +138,11 @@ bool ShellBodyVisible(const float camera[3])
 bool BodyView(float yaw, float pitch, float distance, float camera[3])
 {
     const float head[3] = { (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - kEyeHeight, (float)g_playerEntity.position.z };
+        (float)g_playerEntity.position.y - ViewEyeHeight(), (float)g_playerEntity.position.z };
     const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
     const float back[3] = { -cosf(pitch)*cosf(yaw), -sinf(pitch), cosf(pitch)*sinf(yaw) };
-    float shoulder = Room3D_Raycast(head, right, kShoulder + kWallMargin, 1) - kWallMargin;
-    const float maximum = kShoulder * (0.35f + 0.65f * distance / kDistance);
+    float shoulder = Room3D_Raycast(head, right, ViewShoulder() + kWallMargin, 1) - kWallMargin;
+    const float maximum = ViewShoulder() * (0.35f + 0.65f * distance / ViewDistance());
     if (shoulder < 0.0f) shoulder = 0.0f;
     if (shoulder > maximum) shoulder = maximum;
     const float pivot[3] = { head[0]+right[0]*shoulder, head[1], head[2]+right[2]*shoulder };
@@ -163,27 +183,28 @@ float SideRoom(const float at[3], float yaw)
 float EntryViewClearance(float yaw, float pitch, float* ahead = NULL, float* sideRoom = NULL)
 {
     const float head[3] = { (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - kEyeHeight,
+        (float)g_playerEntity.position.y - ViewEyeHeight(),
         (float)g_playerEntity.position.z };
     const float back[3] = { -cosf(pitch) * cosf(yaw), -sinf(pitch),
                             cosf(pitch) * sinf(yaw) };
     const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
-    const float side = Room3D_Raycast(head, right, kShoulder + kWallMargin, 1);
-    float distance = kDistance;
+    const float side = Room3D_Raycast(head, right, ViewShoulder() + kWallMargin, 1);
+    const float viewDistance = ViewDistance();
+    float distance = viewDistance;
     float clearance = 0.0f;
     float camera[3];
     // The shoulder shrinks on a short boom. Resolve that dependency before
     // testing the camera point rather than evaluating an impossible full offset.
     for (int pass = 0; pass < 3; ++pass) {
-        const float maximum = kShoulder * (0.35f + 0.65f * distance / kDistance);
+        const float maximum = ViewShoulder() * (0.35f + 0.65f * distance / ViewDistance());
         float shoulder = side - kWallMargin;
         if (shoulder < 0.0f) shoulder = 0.0f;
         if (shoulder > maximum) shoulder = maximum;
         const float pivot[3] = { head[0] + right[0] * shoulder, head[1],
                                  head[2] + right[2] * shoulder };
-        clearance = Room3D_Raycast(pivot, back, kDistance + kWallMargin, 1) - kWallMargin;
+        clearance = Room3D_Raycast(pivot, back, viewDistance + kWallMargin, 1) - kWallMargin;
         distance = clearance < kMinDistance ? kMinDistance : clearance;
-        if (distance > kDistance) distance = kDistance;
+        if (distance > viewDistance) distance = viewDistance;
         for (int i = 0; i < 3; ++i) camera[i] = pivot[i] + back[i] * distance;
         if (ahead && pass == 2) {
             const float forward[3] = { -back[0], -back[1], -back[2] };
@@ -247,7 +268,7 @@ void SelectEntryView(void)
     if (best >= kMinDistance) {
         s_yaw = bestYaw;
         s_pitch = bestPitch;
-        s_distance = best > kDistance ? kDistance : best;
+        s_distance = best > ViewDistance() ? ViewDistance() : best;
     }
     dbg_printf("[modern-camera] entry view heading=%.2f yaw=%.2f pitch=%.2f clearance=%.0f supported=%d\n",
                heading, s_yaw, s_pitch, best, best >= kMinDistance ? 1 : 0);
@@ -318,12 +339,14 @@ void ModernCamera_Update(void)
         }
         s_wasActive = false;
         s_valid = false;
+        s_aimBlend = 0.0f;
         return;
     }
 
     const bool newRoom = (int)g_stageId != s_lastStage || (int)g_roomId != s_lastRoom;
     if (!s_wasActive || newRoom) {
         // Start behind the player on entry.
+        s_aimBlend = 0.0f;
         s_yaw = PlayerHeading();
         s_pitch = kDefaultPitch;
         s_distance = kDistance;
@@ -342,6 +365,20 @@ void ModernCamera_Update(void)
     // Right stick: orbit and tilt.
     float rx = 0.0f, ry = 0.0f, rmag = 0.0f;
     const bool stick = MarniXInput::GetRightStick(&rx, &ry, &rmag) && rmag > 0.0f;
+    const bool aiming = ModernAim_Active();
+    UpdateAimFraming(aiming);
+    const float viewDistance = ViewDistance();
+    const float viewShoulder = ViewShoulder();
+    // Port addition: keyboard/D-pad aim controls the same continuous view as
+    // the right stick. Player animation input is consumed by ModernAim.
+    if (aiming && !stick) {
+        if (g_PlayerDpadHeld & 2) s_yaw = WrapAngle(s_yaw + kYawSpeed * 0.55f);
+        if (g_PlayerDpadHeld & 8) s_yaw = WrapAngle(s_yaw - kYawSpeed * 0.55f);
+        if (g_PlayerDpadHeld & (1 | 0x10)) s_pitch -= kPitchSpeed * 0.55f;
+        if (g_PlayerDpadHeld & (4 | 0x20)) s_pitch += kPitchSpeed * 0.55f;
+        if (s_pitch < kMinPitch) s_pitch = kMinPitch;
+        if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
+    }
     if (stick) {
         s_yaw = WrapAngle(s_yaw - rx * kYawSpeed);
         s_pitch -= ry * kPitchSpeed;
@@ -354,7 +391,7 @@ void ModernCamera_Update(void)
     const bool tank = !g_bAlternateControls || MarniXInput::IsDpadActive() ||
                       !MarniXInput::GetLeftStick(NULL, NULL, NULL);
     const bool moving = (g_PlayerDpadHeld & 0x0f) != 0;
-    if (!stick && tank && moving) {
+    if (!aiming && !stick && tank && moving) {
         const float behind = WrapAngle(PlayerHeading() - s_yaw);
         const float yaw = WrapAngle(s_yaw + behind * 0.08f);
         const float pitch = s_pitch + (kDefaultPitch - s_pitch) * 0.05f;
@@ -374,7 +411,7 @@ void ModernCamera_Update(void)
     // Boom along (yaw, pitch).
     const float head[3] = {
         (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - kEyeHeight,
+        (float)g_playerEntity.position.y - ViewEyeHeight(),
         (float)g_playerEntity.position.z,
     };
     const float pitch = s_pitch;
@@ -387,8 +424,8 @@ void ModernCamera_Update(void)
     // player's right so the pivot never ends up inside or behind it.
     // On a short boom (tight spots) the offset shrinks with it, so the player
     // is not pushed off the left edge of the frame.
-    const float shoulderMax = kShoulder * (s_distance < kDistance ? 0.35f + 0.65f * s_distance / kDistance : 1.0f);
-    float shoulder = Room3D_Raycast(head, right, kShoulder + kWallMargin, 1) - kWallMargin;
+    const float shoulderMax = viewShoulder * (s_distance < viewDistance ? 0.35f + 0.65f * s_distance / viewDistance : 1.0f);
+    float shoulder = Room3D_Raycast(head, right, ViewShoulder() + kWallMargin, 1) - kWallMargin;
     if (shoulder > shoulderMax) shoulder = shoulderMax;
     if (shoulder < 0.0f) shoulder = 0.0f;
     s_lastShoulder = shoulder;
@@ -403,9 +440,9 @@ void ModernCamera_Update(void)
     // corridors give a close over-the-shoulder view, and the camera stays
     // inside the room so its own walls are never culled away), but never
     // closer than kMinDistance - inside the player.
-    const float shellHit = Room3D_Raycast(pivot, back, kDistance + kWallMargin, 1);
+    const float shellHit = Room3D_Raycast(pivot, back, viewDistance + kWallMargin, 1);
     float wanted = shellHit - kWallMargin;
-    if (wanted > kDistance) wanted = kDistance;
+    if (wanted > viewDistance) wanted = viewDistance;
     if (wanted < kMinDistance) wanted = kMinDistance;
 
     // Side clearance: a wall beside the camera, or one the view meets at an
@@ -505,11 +542,15 @@ void ModernCamera_Update(void)
     // while the normal camera is obstructed, avoiding repeated searches.
     if (!ShellBodyVisible(camera)) {
         float candidate[3];
-        bool fitted = s_bodyFit && BodyView(s_bodyYaw, pitch, s_bodyDistance, candidate);
+        if (s_bodyDistance > viewDistance) s_bodyDistance = viewDistance;
+        bool fitted = s_bodyFit && (!aiming || fabsf(WrapAngle(s_bodyYaw - viewYaw)) < 0.01f) &&
+                      BodyView(s_bodyYaw, pitch, s_bodyDistance, candidate);
         if (!fitted) {
             float bestScore = -1e30f;
-            const float distances[] = { kDistance, 1600.0f, kMinDistance };
-            for (int step = 0; step <= 6; ++step) {
+            const float distances[] = { viewDistance, viewDistance * (2.0f / 3.0f), kMinDistance };
+            // While aiming, keep the sight direction under player control.
+            // A collision may shorten the boom, but must not rotate the shot.
+            for (int step = 0; step <= (aiming ? 0 : 6); ++step) {
                 for (int side = 0; side < (step == 0 || step == 6 ? 1 : 2); ++side) {
                     const float offset = step * kPi / 6.0f * (side == 0 ? 1.0f : -1.0f);
                     const float yaw = WrapAngle(viewYaw + offset);
@@ -599,6 +640,9 @@ void ModernCamera_Update(void)
         s_to[i] = pivot[i] + fwd[i] * 4000.0f;
     }
     s_valid = true;
+    if (trace && traceTick % 3 == 0)
+        dbg_printf("[modern-camera] aim framing active=%d blend=%.3f distance=%.1f shoulder=%.1f focal=%d\n",
+            aiming ? 1 : 0, s_aimBlend, s_distance, s_lastShoulder, ViewFocal());
 
     // Same record layout as RDT_Camera.cam_from_x .. fov.
     int cam[8] = {
@@ -606,7 +650,15 @@ void ModernCamera_Update(void)
         (int)lroundf(s_to[0]), (int)lroundf(s_to[1]), (int)lroundf(s_to[2]),
         0, 0,
     };
-    set_scene_render_param(kFocal);
+    set_scene_render_param(ViewFocal());
     MatrixToCamera((MATRIX*)cam);
     s_wasActive = true;
+}
+
+// Explicit test-only view setup; production input still drives firing.
+void ModernCamera_TestAim(float yaw, float pitch)
+{
+    if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;
+    s_yaw=WrapAngle(yaw);
+    s_pitch=pitch<kMinPitch?kMinPitch:(pitch>kMaxPitch?kMaxPitch:pitch);
 }

@@ -1,0 +1,750 @@
+# Modern aiming and walkable stairs — implementation and verification
+
+Work branch: `feature/modern-gameplay`. The original gameplay audit completed
+at `8d10481`; the aim-camera update incorporates local main `8a2b556` and
+the landing visibility fix originally committed as `652b439`.
+Worktree: `build/modern-gameplay`. Separate builds, Wine prefix, saves and input
+files; never edit or terminate the parallel room agent's work/processes.
+
+## Required outcome
+
+1. Camera/crosshair-directed firearm aiming: continuous yaw/pitch, character
+   poses that follow aim, nearest animated enemy intersection, room geometry
+   and muzzle obstruction, existing ammo/recoil/reaction systems integrated.
+   Chris and Jill; common firearm families and special weapon paths must be
+   audited, not merely handgun. Classic camera gameplay must remain usable.
+2. Normal movement up/down stairs: no stair movie/action requirement, smooth
+   height/camera behavior, stopping/turning on stairs, correct automatic
+   transitions between original room records, landing placement and protection
+   from immediate return transitions. Keep original room-script/save lifecycle.
+   Ladders/elevators remain distinct. Zombies following between floors excluded.
+3. Build and runtime verification by this agent, with reproducible input,
+   screenshots and logs. Include both characters, upward/downward travel,
+   misses/body/head hits, cover obstruction, weapon timing/ammo, menu and
+   scripted-camera handoff, and classic-mode regression checks.
+
+## Implementation state
+
+- ModernAim traces the renderer's loaded animated joint geometry and the
+  Room3D triangles. A camera sight ray selects the point; a muzzle ray checks
+  obstruction. Keyboard/D-pad yaw and pitch are continuous. Original firearm
+  state machines still handle raising, firing, recoil and ammo.
+- Modern-camera widescreen presentation keeps the optical centre centred;
+  the original automatic vertical pan otherwise displaced the crosshair.
+- Reacting enemies still block rays, retaining their original damage gate.
+- Projectile effect slots capture an independent launch matrix, rotated toward
+  the camera-selected point. Subsequent collision sweeps the travelled world
+  segment against room triangles and current enemy poses, then enters the
+  original damage callback with that intersection explicitly selected. Releasing
+  aim or moving the camera does not retarget the projectile. Original phase
+  velocity/animation data and impact effects remain in use.
+- ModernStairs loads separate `.stairs` navigation sidecars, replaces collision
+  inside their finite corridors, blocks exits from elevated corridor edges,
+  and invokes original room transitions at portals approached by movement.
+  Its own transition record bypasses the stair movie. Ladders and elevators
+  continue through the original paths.
+- Navigation generation covers all 28 original USA stair bindings: main hall,
+  west, east and laboratory routes, both characters and return-stage aliases.
+  Matching source/destination mesh revisions are required. Runtime traversal
+  coverage is complete across the frozen meshes; latest checks and remaining
+  camera presentation work are recorded below. Navigation is a separate mod,
+  generated with `tools/build_stair_navigation_mod.py` for each room export.
+- Both feature implementations are verified below. Room artwork and future
+  geometry exports remain the parallel room work; navigation must be regenerated
+  for changed exports. Classic camera is still the default.
+
+## Runtime evidence so far
+
+Outputs below are under this worktree's `build/`, each with its own copied
+executable, configuration, assets overlay, input files, log and result hash.
+They use two isolated Wine prefixes, `build/wine-aim` and `build/wine-gameplay`.
+
+- `runtime-stairs-up-v3`: Chris walked from mansion main hall `1:06` up to
+  `2:03`, reaching Y=-6000 before the original room loader ran. No stair movie.
+  The driver needed manual continuation after crossing; later scenarios use
+  `current:true` commands to follow the new room automatically.
+- `runtime-stairs-down`: normal movement down from `2:03`, logged intermediate
+  Y=2344 and 3524, then automatic arrival in `1:06` at `(17000,0,14300)`.
+- `runtime-stairs-rail`: ascent, stop, turn, and movement toward the side of
+  the upper-room staircase. The last recorded X=15729 is at the authored edge
+  (15728), with Y=2858 retained. Inspect captures alongside logs; this is not
+  proof of every staircase or every possible edge.
+- `runtime-aim-body-open`: frozen existing zombie in an unobstructed dining
+  room corridor. Both sight and muzzle selected enemy 2, joint 6 (shoulder);
+  health 52 -> 43, ammo 50 -> 48. The second ray still selected the reacting
+  enemy while the original hit-state gate prevented duplicate damage.
+- `runtime-aim-static-body`: a wall between actor and target produced two
+  misses and ammo 50 -> 48 with no enemy health change. Its screenshot confirms
+  the crosshair at physical screen centre after the presentation correction.
+- `runtime-aim-jill-body-v2`: Jill's original room/model/weapon with the same
+  frozen visual room geometry. Sight and muzzle both selected enemy 2, joint 6;
+  health 59 -> 47, ammo 50 -> 48.
+- `runtime-aim-head-open`: shotgun camera ray could see enemy 2 on later
+  damage calls, but the muzzle ray hit room geometry first. No enemy damage;
+  this is obstruction evidence, not a passed headshot test.
+- `runtime-aim-head-west`: in the clear west corridor, both rays hit zombie
+  head joint 2. Health 57 -> 48, ammo 50 -> 48, original hit state 17 (head)
+  versus 19 in the body test. This uses a frozen existing actor, not a moving
+  zombie or a verified shotgun head-explosion reaction.
+- `runtime-aim-projectile-acid`: Jill's acid-round effects logged two launches
+  and swept impacts against enemy 2, shoulder joint 6. Health 95 -> 0 and ammo
+  50 -> 48. The second impact retained collision while the hit-state gate
+  prevented duplicate damage to the frozen reacting actor.
+- `runtime-aim-projectile-turn`: test fixture changed the camera and forced aim
+  release immediately after launch, before the effect travelled. The acid round
+  still hit enemy 2, joint 6, at `(3433,-2590,16615)`; health 95 -> 0, ammo
+  50 -> 49, actor returned to idle. This verifies launch independence for that
+  projectile path.
+- `runtime-aim-projectile-rocket`: Chris fired one rocket, then the fixture
+  turned the camera and forced aim release. The swept impact still reached
+  enemy 2, shoulder joint 6, at `(3693,-2699,16676)`; health 50 -> -850, ammo
+  50 -> 49. Impact visuals and other projectile families remain unverified.
+- `runtime-stairs-jill-down` failed during debug-menu setup and completed no
+  scenario steps. Longer menu key holds improved setup, but an intermittent
+  second issue remained: boot's confirm key could already enter the room picker,
+  making the harness's extra Enter confirm the starting room. The current
+  harness waits for an explicit picker acknowledgement before navigation.
+- `runtime-stairs-jill-down-v2` loaded Jill's upper-hall room, logged intermediate
+  descent heights 2652/4021, approached the landing and invoked the original
+  loader for `1:06`. That load then failed with an empty asset filename and
+  crashed in `TmdProcessingCallback`. Jill descent is **not passed**. Compare
+  the same fixture through the original stair transition before attributing the
+  load failure to the new navigation/animation bypass.
+- `runtime-stairs-jill-classic-v2`: the original stair handler with walkable
+  stairs disabled reached the same destination and reproduced the empty asset
+  filename failure/crash. This rules out the stair-movie bypass as a necessary
+  cause in this setup. The setup's NPC/scenario state and held-model loading
+  remain under investigation; diagnostic NPC load logging is test-gated.
+- `runtime-stairs-jill-scan-exact`: the test-only exact room selector loaded
+  Jill's `2:03` through the existing debug-menu confirmation/load path. The
+  classic stair comparison reproduced the crash. Diagnostic scan logs show
+  `g_enemy_count=2` while only NPC slot 0 is active; slot 1 (Barry) has status
+  zero. The loader scans inactive slots 1..30 and then attempts an invalid EMD
+  at slot 31. The IDs in actual NPC slots remain 36/34. The count/active-state
+  disagreement is proven; its cause and a fix remain unverified.
+- `runtime-aim-projectile-flame` and `runtime-aim-projectile-flame-near-v2`:
+  launches and ammo consumption occurred, with no recorded impact or health
+  change. These are not passed collision tests. An intervening attempt crashed
+  in Wine's `FAudio_PlatformInit` before firing and supplies no aiming evidence.
+- `runtime-aim-flame-close-body`: short-range Chris flamethrower test with
+  camera pitch 0.25 and a frozen target 3300 units along the camera ray. Swept
+  flames struck enemy 2 shoulder joint 6; health 61 -> 41, hit state 51, ammo
+  50 -> 12. The pre-fire capture places the crosshair on the target's arm.
+  Long-range misses do not establish a collision failure: flame effects retain
+  their original limited phase velocity/lifetime. Moving targets, fire visuals
+  and launch independence for this weapon still require verification.
+- `runtime-aim-ingram-v2`: original bonus weapon 0x6f loaded and repeatedly
+  selected enemy 2 shoulder joint 6; health 61 -> 52, hit state 19, ammo stayed
+  50 (original infinite-ammo behavior). Muzzle selection now uses firing table
+  entries 12/13 for Ingram/Minimi instead of falling back to the hand origin.
+  The mapping is checked by the host geometry harness.
+- `runtime-aim-minimi`: original bonus weapon 0x70 hit enemy 2 shoulder joint 6;
+  health 54 -> 45, hit state 19, ammo remained 50. Both bonus-weapon tests use
+  frozen targets, so moving-target and reaction timing coverage is still pending.
+- For gameplay scenarios, `RE1_GAMEPLAY_TEST_ROOM` selects an exact stage/room
+  when entering the debug picker. It requires `RE1_GAMEPLAY_TEST_FILE`; normal
+  gameplay is unaffected. This avoids timed room-arrow batches racing boot
+  dialogue input. Confirmation and the normal debug room loader still run.
+- `runtime-stairs-west-up`: Chris walked the authored west 1F corridor from
+  `(4500,0,3724)` through intermediate heights -2390..-4428, crossed slot 3 at
+  `(11077,-4540,3724)`, and loaded `2:01`. Movement continued on the destination
+  floor without immediately bouncing back. This verifies one ascent; switchback
+  descent, Jill and return-stage variants remain unverified.
+- `runtime-aim-projectile-explosive`: Jill's explosive grenade swept into enemy
+  2 shoulder joint 6 at `(3438,-2597,16690)`; health 71 -> -130, hit state 60,
+  ammo 50 -> 48. A second round passed the dead actor and hit room geometry.
+- `runtime-aim-projectile-flame-round`: Jill's flame grenade swept into enemy 2
+  shoulder joint 6 at `(3431,-2594,16619)`; health 64 -> -31, hit state 75,
+  ammo 50 -> 48. Impact/fire visuals and moving targets remain unverified.
+- `runtime-stairs-west-down-turn`: normal tank turning completed both changes
+  of direction, traversed the landing at Y=3000 and descended the second flight
+  to Y=5925. Small heading drift reached a corridor side before the exit portal,
+  where full-position rollback stopped forward movement. A corridor-clipping
+  correction is being tested; this descent is not yet passed.
+- `runtime-stairs-west-down-slide`: rail clipping preserved forward movement
+  along the corridor edge. Chris crossed upper west slot 3 at
+  `(13932,5911,11904)`, loaded `1:01`, and continued on the lower room floor.
+  Both west directions now have Chris runtime evidence.
+- `runtime-stairs-mainhall-slide`: stopped on the original main-hall ramp at
+  `(17046,-2965,19517)`, turned through normal input, and moved to its side.
+  X clipped at 18364 while movement along Z continued to 18761 with Y=-2330.
+  This checks grounded rail sliding, not every stair corridor/character.
+- `runtime-stairs-lab-up`: walked `5:05`, crossed slot 0 at
+  `(3666,-4646,28080)`, applied the authored arrival `(19251,0,6600)` heading
+  1024, and loaded `5:03`. Subsequent movement retained Y=0. Laboratory descent
+  and both Jill directions remain unverified.
+
+- `runtime-stairs-lab-down`: walked `5:03`, crossed slot 2 at
+  `(19251,2980,15840)`, loaded `5:05`, and continued on its Y=0 floor.
+- `runtime-stairs-east-down`: reached the lower landing along a corridor edge
+  but missed a centre-only spherical portal. The exit now spans the authored
+  corridor width while retaining the longitudinal/height approach test.
+- `runtime-stairs-east-down-wide-portal`: Chris crossed `2:07` slot 3 from the
+  side of the corridor at `(3144,3594,18388)`, loaded `1:0B`, then moved away on
+  its Y=0 floor. This verifies the width correction in the affected route.
+- `runtime-stairs-east-up`: Chris walked the east switchback and gallery,
+  crossed `1:0B` slot 1 at `(3305,-5940,19496)`, applied the authored arrival
+  `(9486,0,12400)` heading 1024, and continued in `2:07` on its Y=0 upper floor.
+- `tools/export_stair_navigation.py` exported 28 profiles to
+  `build/stair-navigation-export`, validating every original stair slot for both
+  character variants and mansion return stages. Its manifest records profile
+  and RDT hashes. This is binding coverage, not 28 runtime passes or a default
+  installed rollout.
+
+### Navigation sidecar format
+
+`RE1STAIRS 1` starts the file; coordinates use the engine's Y-down convention.
+`ramp ax ay az bx by bz halfWidth` defines a sloping corridor/flat landing;
+`portal slot x y z radius` invokes an original stair action slot. Optional
+`arrival slot x y z heading` replaces that portal's original destination
+placement with an authored landing and a 12-bit heading. It is consumed only
+for the matching walkable-stair transition, before destination-room loading.
+The original lock checks and room/script lifecycle remain in use. This metadata
+is needed where regenerated stairs differ from original 2D arrival geometry.
+
+- Linux configuration could not run the build gate: the host lacks 32-bit SDL2
+  in `/usr/lib/i386-linux-gnu`. Windows cross builds, host geometry checks and
+  the platform-boundary verifier pass. No Linux runtime claim is made.
+- All these fixtures drive firing/walking through the normal input hook.
+  `control` explicitly stops introductory scripts, and aiming isolation uses
+  `freeze 1` to suspend enemy updates. These tests do not establish moving-target
+  reactions, normal cutscene completion or special-weapon correctness.
+
+`check_modern_gameplay_runtime.py` success means command transport and mesh load
+only. It is not a gameplay assertion. Reusable scenarios and main-hall `.stairs`
+files live in `tests/fixtures/modern-gameplay/`.
+
+The stair inventory now decodes all shipped USA RDT initialization streams
+without errors: 28 stair door records (14 per character) and two height actions.
+It does not interpret event bytecode or per-frame commands. The inventory tool
+accounts for variable player/enemy property widths and full light instructions,
+using the current local decompilation's command implementations.
+
+## Delivery and integration
+
+- Feature branch `feature/modern-gameplay`, isolated Windows executable
+  `build/windows-cross/residentevil.exe` and navigation mod
+  `build/adapted-navigation-linked-v3` are ready for integration.
+- Enable `[Game] ModernCamera=1` and load the navigation mod alongside its
+  matching room mesh mod. Both new gameplay features activate in that mode.
+- Regenerate navigation with `tools/build_stair_navigation_mod.py` when the room
+  agent publishes a new export. Do not install old navigation heights against
+  changed geometry. The loader checks source and destination mesh revisions.
+- Frozen upper-west room artwork includes a dark wall that initially looked
+  like camera obstruction. The final diagnostic section below disproves that
+  collision hypothesis. It is room appearance work, not an unresolved aiming
+  or stair traversal failure.
+- Original skipped-story NPC loading can fail after debug jumps. The same
+  invalid fixture also fails with the original stair path. Hall traversal tests
+  use explicit story gate flags; the original opening was separately verified
+  without any flag edit, debug jump or script teardown. Any occurrence from a
+  legitimate save needs original-path investigation through Ghidra.
+
+## Latest checkpoint before performance rebase
+
+- Jill's west descent crossed `2:01` to `1:01`; main-hall return still fails
+  during NPC loading, including with the first-tick opening-event bootstrap.
+- Return-west ascent crossed `6:01` to `7:01` after the fixture set the original
+  MSB-numbered scenario variant bit through `Flg_on`. Debug jumps alone do not
+  set that story flag. This is one return-stage route, not full coverage.
+- Shotgun passes now sample centre/left/right strips, three vertical rays per
+  strip. Original frames 5/7/9, damage callbacks and ammunition remain in use.
+  The blast captures its muzzle, direction and pitch at frame 5; subsequent
+  passes remain modern after aim release. Recoil retains captured pitch when
+  aim is released during the firing animation.
+- `runtime-aim-shotgun-turn-nvidia`: first shot hit zombie head joint 2; after
+  the fixture turned the camera and released aim, frames 7/9 still used modern
+  pellet tracing. Health 55 -> 2, ammo 50 -> 49; the scenario completed.
+- NVIDIA offload was verified live by `nvidia-smi` listing test PID 20246 on the
+  RTX 3060. D3D11 logged NVIDIA vendor 10DE (Wine's adapter name is GTX 470).
+  GPU residency JSON for the next two tests matches their exact private cwds.
+- The harness allows two concurrent tests per worktree and refuses a launch
+  when four games already run. GPU selection is per process, with NVIDIA on
+  NVIDIA hosts and a software option. Cleanup only signals known test/game
+  debugger processes matching the exact output directory and Wine prefix.
+  Wine's unhandled-fault line now ends a test immediately; recoverable
+  first-chance exceptions recorded in crash.log are not a fatal gate.
+- Fixed-camera live firing remains unverified: earlier setups were interrupted
+  by nearby enemies. The repeat pauses AI during setup, then resumes normal AI.
+- Integration target is local main's GPU-buffer rendering and raycast grid
+  (`ff7b9cc`, merged at `b3701e4`). Rebuild and runtime verification are required
+  after rebase; no frame-rate or completion claim follows from ancestry alone.
+
+## Performance rebase verification
+
+Rebased all nine gameplay commits onto local main `b3701e4`. The source lists
+retain QA/profiler sources and all three gameplay sources. Camera profiling and
+QA hooks coexist with the gameplay hooks. The shared harness retains QA's
+`hold_until`/`extra_env` support, matches picker/placement acknowledgements to
+the latest menu opening, and retains the gameplay driver and process limits.
+`Room3D.cpp`, `MarniDX.h` and `MarniDX_GL.cpp` are unchanged from main.
+Backup: `backup/modern-gameplay-before-main-rebase-20261015`.
+
+- Windows cross build, host geometry executable, Python syntax checks and
+  platform-boundary verifier passed after rebase.
+- `runtime-rebase-mainhall-up`: Chris crossed lower main-hall slot 4 at
+  `(17046,-6000,23153)` and loaded the upper hall. GPU views logged 156298 and
+  165879 triangles. Steady gameplay samples were approximately 60 fps, Room3D
+  0.10..0.15 ms/frame, camera 0.03..0.11 ms/frame. A room-load window dipped to
+  25.8 fps; this is not a claim of constant 60 fps during loading or all rooms.
+- The pre-rebase fixed-camera repeat `runtime-aim-classic-safe-setup` froze AI
+  only during fixture placement/weapon loading, then resumed live AI. Zombie
+  health 54 -> 36, ammo 50 -> 48, followed by a normal zombie attack. No modern
+  aiming shot logs were emitted.
+- Post-rebase `runtime-rebase-classic-live` resumed normal AI before firing:
+  zombie health 54 -> 45, ammunition 50 -> 48, with no modern aiming shot logs.
+- `runtime-rebase-shotgun-turn` hit head joint 2 on frames 5/7 after turning
+  the camera and releasing aim at launch. Health 53 -> 0, ammunition 50 -> 49.
+  AI was frozen, so this verifies damage and captured blast direction, not a
+  completed death animation. Steady profiler samples were approximately 60 fps.
+- `runtime-rebase-wall-cover` stopped both handgun shots at room geometry
+  (distances 499/536). Target health stayed 61; ammunition 50 -> 48. This
+  exercises the integrated accelerated room raycast through the aiming path.
+- `runtime-modern-live-target` missed the approaching zombie: health stayed
+  54, ammunition 50 -> 49, followed by a zombie attack. Scenario transport
+  passed, but moving-target aiming is not verified by this run. A clean aimed
+  screenshot and isolated single-ray test are needed to distinguish fixture
+  alignment/timing from an aiming defect.
+
+- `runtime-rebase-clean-head` moves unrelated actors away before weapon
+  loading and captures the aimed view before firing. The reticle visually
+  overlaps the target head; both handgun traces hit joint 2. Health 61 -> 52,
+  ammunition 50 -> 48. AI was frozen; this is controlled sight alignment and
+  head intersection evidence, not moving-target or death-animation coverage.
+
+## Live targets and expanded stair verification after rebase
+
+- `runtime-aim-live-body`: normal AI resumed before firing; zombie 2 moved
+  `(3614,0,19747)` -> `(3116,0,18318)` before the input-triggered shots. Two
+  handgun rays hit torso joint 1, health 61 -> 43, ammunition 50 -> 48. The
+  actor resumed walking afterward. The reusable scenario is `aim-live-body.json`.
+- `runtime-aim-jill-live-adjusted`: a single camera adjustment aims at the
+  approaching torso. The pre-fire capture places the reticle over the lower
+  torso. Rays hit joints 1/8, health 61 -> 37, ammunition 50 -> 48; normal AI
+  resumed walking. Reusable scenario: `aim-jill-live-body.json`. The earlier
+  fixed camera-direction/pitch test missed and is not presented as a hit.
+- `runtime-aim-python-dumdum-live` and `runtime-aim-python-magnum-live`: weapons
+  4/5 hit joint 6 on the approaching actor. Initial health 55/54 -> -300,
+  ammunition 50 -> 48. The subsequent rays missed the dead target. This verifies
+  their firing paths; it is not a proof of every death-animation frame.
+- Jill's `runtime-stairs-jill-lab-up`, `runtime-stairs-jill-lab-down-rebase`,
+  `runtime-stairs-jill-east-up-rebase`, `runtime-stairs-jill-east-down-rebase`
+  and `runtime-stairs-jill-west-up-rebase` each crossed the intended room
+  record and reached a grounded destination. Earlier Jill west-down evidence
+  remains listed above. Long held-input scenarios sometimes continue to a wall
+  after arrival: those final screenshots do not establish a useful arrival view.
+- `tools/check_stair_navigation_runtime.py` runs the 14 original directional
+  routes for both characters. It independently checks exactly one automatic
+  crossing, expected final room, grounded landing, completed transport and
+  captured screenshots. Visual review is explicitly pending. Its movement
+  steps release keys when the destination stair profile loads; a final idle
+  inspection catches unintended return/other-room transitions.
+- Initial return-mainhall descent checks exposed skipped-story fixture state:
+  Chris reached `6:06`, then an original scripted event moved him to `6:05`;
+  Jill reproduced an NPC-loading fault. These failed the new destination checks.
+  The optional `--hall-free-roam` fixture sets bank-1 bits 0/2/3/5/0a explicitly,
+  using the original flag accessors through the test-only `scenario-bit` command.
+  Those gates are read by ROOM1061/6061 init at 0x2fc44..0x2fdf0 and ROOM6060 at
+  0x2fcbe..0x2fd68. This acknowledges those hall scene gates for traversal tests;
+  it is not a complete story save, an NPC engine fix, or a production script edit.
+- The two remaining height actions are ROOM40D0/1 slot 4, zone X17700..24700,
+  Z2000..5800, handler 0x11. The existing `stairs_height_update` (0x0041bf90)
+  changes height from the player's position automatically, without a door movie
+  or action press. Its 175-unit run/36-unit rise already supplies normal in-room
+  stair movement; it is distinct from the 28 cross-room stair door records.
+
+## Hall fixture results and anatomical reaction correction
+
+- `runtime-return-{chris,jill}-rebase` passed five of six logged directional
+  return routes per character: hall ascent, west ascent/descent, east
+  ascent/descent. Hall descent failed for the story reasons above, not silently
+  accepted as a transport pass. All ten final captures were reviewed together
+  in `build/return-stair-review.png`; characters reached the room floor, though
+  several frozen room/camera views remain close to walls or partially occluded.
+- `runtime-hall-free-{chris,jill}` passed base hall ascent, base hall descent,
+  and return-hall descent for both characters. The explicit story fixture
+  prevented the earlier duplicate/unfinished NPC scenes; no original NPC loader
+  fix was made. The source of that skipped-story fault still needs original-code
+  investigation if it occurs from a legitimate played save.
+- The original aim-height code uses **0x80 above the muzzle, 0x20 below,
+  0x40 level** in Y-down world coordinates. Several old source comments reverse
+  those names. ModernAim previously assigned 0x20 to zombie head joint 2, which
+  selected the leg-drop hit-state. The zombie rig's actual arms are 3..8 and
+  legs 9..14; the original leg effect directly addresses joints 10/11.
+- ModernAim now maps head 2 -> 0x80, legs 9..14 -> 0x20, torso/arms -> 0x40.
+  In the same close-head fixture, `runtime-sg-head-reaction-before-close`
+  selected joint 2 but produced hit state 26 and a positive-health damage/drop
+  state. `runtime-sg-head-reaction-after` selected joint 2 with flags 0x81 and
+  produced hit state 30, health -300 and death state 3. Both consumed one shell.
+  Normal AI resumed after firing. These are actual callback/reaction results;
+  the horizontal follow-up screenshots do not clearly expose the prone corpse.
+- Modern keyboard/D-pad pitch now follows the right-stick convention: Up
+  reduces Y-down pitch and Down increases it. Previously those keys were
+  inverted. Runtime checks are recorded below.
+
+- `runtime-sg-leg-reaction`: pitch 0.55, real intersections at lower-leg joints
+  10/13 with flags 0x21. One shell consumed; the original leg-drop state 26 ran
+  after normal AI resumed. It later marked this cramped-floor corpse health -1;
+  this run does not prove crawling recovery, which the original handler gates
+  on room collision and behavior state.
+- `runtime-aim-pitch-menu`: Up changed pitch 0.000 -> -0.132; Down increased it
+  to +0.066. Different numbers of sampled frames explain unequal magnitudes;
+  this is directional evidence, not a fixed-rate angular-speed measurement.
+  The real inventory menu opened (`menu=1`) and closed (`menu=0`), then returned
+  to a valid modern view with the same pitch and unchanged ammunition 50.
+
+## Projectile integration and changing room geometry
+
+Post-rebase projectile runs use the same copied executable and private NVIDIA
+Wine sessions. The test hook captures frames 1/3/9/21 after the first impact,
+then logs active projectile phases at later inspections. The review montage is
+`build/projectile-impact-review.png`; these are actual game-rendered effects.
+
+- `runtime-projectile-acid-turn-rebase`: Jill's acid round hit joint 6 after
+  the launch hook turned the camera and released aim. One round consumed;
+  target health fell below zero and the original death state ran after AI
+  resumed. No active projectile phases remained at later inspections.
+- `runtime-projectile-rocket-turn-rebase`: same independence check for Chris's
+  rocket; one round consumed, joint 6 impact and original death state. The
+  target took the original 900 damage. Projectile phases expired.
+- `runtime-projectile-explosive-rebase` and `runtime-projectile-flame-round-rebase`:
+  first rounds hit joint 6; later rounds continued past the dead target into
+  the far wall. Original smoke/debris/flame effects are visible in the impact
+  captures. Projectile phases expired; impact effects later finished too.
+- `runtime-projectile-rocket-world-rebase`: the target was moved away before
+  firing. The rocket hit room geometry at `(3677,-2688,21672)`, with the original
+  explosion visible at the far wall. No actor was selected. One round consumed,
+  no active projectile phases at later inspections.
+- `runtime-projectile-flame-close-rebase`: short-range flame sweeps hit shoulder
+  joint 6, health 54 -> 34 and ammo 50 -> 12. The impact sequence visibly shows
+  flame and smoke. Projectile phases expired; four attached/body fire effects
+  remained while normal AI attacked. Those effects are not surviving projectiles.
+
+The room agent continues improving geometry. Our eight frozen stair meshes
+still match `build/room3d-readings-final/built`, but the live hall QA snapshot
+`build/qa/hall-exp3/session` differs: its stair top is Y=-6800 rather than -6000.
+The hall's old walk profile therefore cannot be installed for that revision
+without adaptation. No other agent's asset or source file was changed.
+
+`tools/check_stair_mesh_surfaces.py` compares authored corridors against upward
+walkable OBJ triangles, sampling centre and sides every <=200 units. It reports
+floor-support errors separately from portal/runtime evidence, and excludes
+ceilings/undersides in Y-down space. Preliminary checks also exposed unsupported
+extensions at the west stair ends and upper landing edge, plus discrepancies
+smaller than one tread in other profiles. These are integration work still to
+resolve; transport/crossing passes do not override this geometry evidence.
+The navigation/room interface must accommodate new room revisions instead of
+silently installing a fixed height profile over a changed stair flight.
+
+## Navigation generated for each geometry revision
+
+The `.stairs` files under tests are route hints. Installable navigation now comes
+from `tools/build_stair_navigation_mod.py`, which fits heights against upward
+structural floor/stair/gallery surfaces from the current OBJ. It smooths tread
+heights, trims unsupported end extensions, relocates flat landings where needed,
+adds connecting walk surfaces, and derives safe destination arrival overrides.
+It preserves original portal slots and checks all 28 USA RDT bindings.
+
+The exporter writes a separate mod tree, never edits room meshes, and publishes
+it only after the full set passes surface checks. Version-2 profiles contain an
+FNV-1a fingerprint of the exact OBJ bytes. The engine computes that fingerprint
+once when loading the room; stale navigation retains original stairs. Version-1
+manual development profiles remain accepted. Adapted profiles support up to 256
+segments; the tested west upper profile uses 76.
+
+```sh
+python3 tools/build_stair_navigation_mod.py \
+  --assets /path/to/assets/USA \
+  --meshes /path/to/current-room-mod \
+  --out /path/to/new-navigation-mod
+```
+
+The room mod must provide all 28 actual runtime mesh names, including both
+characters and return-stage aliases. The tool also accepts the isolated
+`roomNNNC/roomNNNC.obj` fixture layout. Re-run it after room exports change;
+footprint/layout changes that cannot be fitted require updated route hints.
+
+Enable the resulting mod alongside the matching room mod:
+
+```ini
+[Assets]
+Mods=/path/to/new-navigation-mod;/path/to/current-room-mod
+[Game]
+ModernCamera=1
+```
+
+Modern aim and walkable stairs activate with modern camera mode. Holding aim
+lets the right stick or keyboard/D-pad steer continuous yaw/pitch. The existing
+fire, ammo, recoil and original weapon effects remain in use. Ladders/elevators
+retain their original behavior; enemy stair following remains excluded.
+
+`build/adapted-navigation-mod-v1` contains 28 profiles for the older frozen
+meshes. `build/adapted-navigation-new-hall` contains 28 profiles including the
+newer 6800-unit hall. Both were generated without manual height substitutions.
+The west upper landing moved from X14100 to X14900, with matching arrival data;
+its stairwell opening is excluded. All generated corridors passed centre/side
+floor-support sampling with <=200 units of error (smooth ramp vs discrete tread).
+
+- `runtime-adapted-west`: both characters traversed west stairs in both
+  directions, using all 76 upper-room segments and the relocated landing.
+- `runtime-adapted-new-hall`: Chris traversed the newer hall in both directions,
+  using the fitted 6800-unit ascent rather than the old 6000-unit height.
+- `runtime-stair-mismatch`: a deliberately wrong OBJ fingerprint disabled the
+  profile. Normal movement stopped at the original stair blocker, with no
+  automatic crossing. Original stair interaction remained available in code.
+- The remaining adapted routes completed in two private prefixes. Their
+  checker now verifies final floor support against the actual destination OBJ,
+  instead of assuming every new room's ground is Y=0. Results also record the
+  copied navigation hashes independently of executable and mesh hashes. Across
+  the reused six cases and remaining 22, 27/28 routes passed. Jill return-west-down
+  was interrupted by an active zombie during a timed turn: requested heading
+  3072 drifted to 3200 and no crossing occurred. This remains failed evidence,
+  not a successful traversal. A separate enemy-frozen navigation check isolates
+  corridor behavior; it does not validate that enemy encounter.
+
+
+### Linked geometry revisions and texture isolation
+
+Installable exports now use `RE1STAIRS 3`: source OBJ FNV-1a plus one
+`destination slot stage roomHex variant fingerprintHex` binding per portal.
+Both rooms are checked on source-room entry. A changed or missing destination
+rejects the complete source profile before ascent; original stairs remain.
+V1 development hints and V2 single-room adaptation previews remain supported.
+The revision check is file identity, not a promise that future topology can be
+adapted without updating route hints. Restart after changing installed room mods.
+
+Connected-room runtime fixtures now install before game launch. Copied MTL
+texture names gain a material-specific prefix, avoiding different room-local
+`wood.png`, `panel.png`, etc. overwriting one another. OBJ bytes and geometry
+stay unchanged. Earlier multiroom captures with the old copier are useful for
+positions/transitions but are not reliable evidence of the room's texture art.
+
+
+Final-source V3 checks (`95bbf09a…` executable):
+
+- `runtime-v3-destination-mismatch`: source hall OBJ matched, destination binding
+  deliberately did not. Runtime refused automatic navigation, normal walking
+  stopped at `(17046,0,15886)`, and original `door 4` reached stage 2 room 03.
+  This also exercises the synthetic debug room entry with the final bounds fix.
+- `runtime-v3-jill-return-west`: one automatic crossing from stage 7 room 01 to
+  stage 6 room 01; final placement `(4300,0,3100)` had mesh floor support.
+  Enemies were explicitly frozen to isolate navigation after the live encounter
+  interrupted the earlier test. Visual review: the intermediate over-shoulder
+  view is largely black/occluded; destination room art is visible. This is not
+  evidence that all camera clearance/room rendering issues are solved.
+- All 28 generated V3 profiles contain their original portal bindings and linked
+  destination dependencies. Maximum sampled floor error is 171.5 world units.
+- All 290 copied material texture references matched their own frozen source
+  image bytes after material-specific naming; no room geometry was rewritten.
+- Windows cross build, Python compilation, platform boundary and diff checks pass.
+
+- `runtime-v3-stop-rail`: the old six-second rail fixture completed ascent
+  before turning. It verifies a matching V3 hall crossing and a stable upper
+  landing, not stopping midway on a flight. The shorter mid-flight fixture
+  therefore remains the appropriate rail check.
+
+- `runtime-v3-midflight-rail`: stable stop at `(17046,-4382,20580)` across
+  two inspections; normal turning/walking then clipped at the corridor edge
+  `(18364,-2991,19161)`, stable across another two inspections. Both positions
+  had floor support within 200 units; no unintended crossing or drop to Y=0.
+  Captures reviewed: actor remains on the stair flight, then beside the rail.
+  The gallery slab still partly obstructs the side-facing camera view. The
+  reproducible scenario is `stairs-midflight-rail.json` (explicit enemy freeze).
+
+These checks use frozen room snapshots. No geometry, live room exports,
+other-agent worktree, Wine prefix, or running game was modified. The separate
+navigation output is `build/adapted-navigation-linked-v3`; regenerate for newer
+room exports instead of copying old heights into them.
+
+
+## Stable turns, actor occlusion and original story handoff
+
+Checkpoint executable SHA256: `30b4a176d4aa47065866adbdfd6df8145b0e310485d1c14e4eff06de56fcc321`.
+The only source change since the previous V3 binary is in the env-gated test
+hook: turn acknowledgements now wait for the final original 0x60 rotation step
+and behavior release. The original production turn functions are unchanged.
+The hook's `door` slot bounds also use the actual 24-entry table size.
+
+- `runtime-v3-jill-return-west-live` reproduced the old harness failure.
+  `runtime-v3-jill-stable-turn-live/jill-return-west-down` then passed with no
+  enemy freeze or enemy repositioning. The first turn acknowledged yaw 3104 and
+  subsequent walking retained 3104; the next turn settled at 4064. Exactly one
+  stage-7/room-01 crossing occurred; destination stage 6 room 01 was stable at
+  `(3840,0,3100)` with floor support. The active source zombie chased normally.
+  This supersedes the outstanding live traversal failure: the earlier attribution
+  to zombie interruption was incomplete; premature turn acknowledgement caused
+  a repeatable steering error. Captures reviewed; gallery occlusion persists.
+- `runtime-v3-aim-nearest`: two posed zombies aligned on the sight ray. Four
+  normal handgun calls selected actors `[2,2,1,1]`. Initially near health 55 ->
+  46 while far health stayed 54, including the reacting-actor shot. After
+  explicitly moving the near actor aside, far health 54 -> 45. Ammo 50 -> 48 ->
+  46. AI resumed afterward, both actors moved, and projectile phases were zero.
+  Captures reviewed; the reticle is over the nearer head, then the farther head.
+  This is geometric occlusion evidence with frozen placement, separately from
+  the existing live moving-target evidence.
+- `runtime-v3-ingram`: Jill equipped 111; fourteen original interval damage
+  calls selected actor 2, torso joint 1; health 48 -> 36. `runtime-v3-minimi`:
+  Chris equipped 112; thirteen calls selected actor 2, joint 1; health 61 -> 52.
+  Both retained ammo 50, matching the original bonus infinite-ammo path, and AI
+  resumed afterward. Logs label their original damage class as weapon 2; the
+  actual equipped IDs are 111/112. FireRay uses those equipped IDs for muzzle
+  table entries 12/13. Captures reviewed; these verify the bonus firing paths,
+  not a custom new animation style for the waist-held original guns.
+- `runtime-v3-original-story-handoff-dining`: original new-game opening, normal
+  title/dialogue input only. No debug jump, `control`, actor warp, flag edit or
+  freeze. Script animation 8/camera lock used fixed authored hall shots and
+  `view=0`; the original scene moved Chris into the dining room (1:05), then
+  animation 1/lock 0 resumed `view=1`. Captures 0039 and 0079/0080 reviewed:
+  fixed overhead hall NPC scene, then modern over-the-shoulder dining-room view.
+  `tools/check_modern_story_handoff.py` reproduces this with frozen 1060/1050
+  meshes; its extra-room option must include 1050, not the later zombie scene.
+- `build/core-weapon-effect-phase-audit.json` decodes CORE00.ESP using the
+  existing loader format. Zero depth offsets are unsupported entries. Clone
+  behavior 18 appears only in sprite 0/depth 3 (blood using enemy-joint frames),
+  not the core projectile or launch-matrix trail blocks. No speculative clone
+  lifecycle change was made to the original effect system.
+
+### Current completion audit
+
+| Requirement | Evidence / state |
+|---|---|
+| Separate repository, build, Wine state; preserve room agent work | `build/modern-gameplay`, two private prefixes, bounded ownership cleanup; room geometry read/copy only |
+| Continuous camera-directed aim and pose, both actors | Live Chris/Jill aim captures, pitch/menu check, current ModernAim/ModernCamera integration |
+| Animated joint hits, nearest target and reacting actor occlusion | Live/body/head/leg evidence plus `runtime-v3-aim-nearest` |
+| Room and muzzle obstruction | `runtime-rebase-wall-cover`, earlier sight-visible/muzzle-blocked shotgun evidence |
+| Original firearm families and bonus paths | Handgun, shotgun, Python variants, three GL rounds, flamethrower, rocket, Ingram/Minimi runtime records |
+| Original ammunition, recoil/callbacks, travelling-shot independence | Weapon records, shotgun frame 5/7/9 release-turn test, projectile turn/world impact records |
+| Classic aiming and menu/script camera handoff | `runtime-rebase-classic-live`, pitch/menu test, original story handoff above |
+| Original stair connections up/down for both characters | 27 prior adapted cases plus the corrected live Jill return-west descent |
+| Fitted height, stable stop, turn, rail limits and landing support | V3 generator surface checks; `runtime-v3-midflight-rail`, west landing checks |
+| Automatic original room lifecycle, no stair action/movie, no return loop | Crossing logs, one-transition assertions, stable destination inspections, original record/loader integrations |
+| Stale source or destination retains original interaction | Source mismatch and V3 destination mismatch/original door check |
+| Ladders/elevators distinct, enemies do not follow rooms | Original non-stair type paths retained; no enemy navigation/room transport changes |
+| Reproducible standalone navigation output | 28-profile `build/adapted-navigation-linked-v3`, manifest, generation/install instructions |
+| Stair-camera appearance investigation | Completed below: clear camera-to-player rays; dark wall is reproduced by textured CPU/GPU and becomes visible geometry in flat view |
+
+The remaining camera hypothesis at this checkpoint was investigated below before
+completing the audit.
+
+
+## Final stair-camera diagnosis and completion audit
+
+The earlier claim that the minimum 800-unit boom caused the observed gallery
+view was a hypothesis, not an established fault. It is **not supported** by the
+fixed-position probes. No camera collision, geometry or renderer production
+change was made in response.
+
+- `runtime-camera-idle-hall`: idle Chris at `(18364,-2991,19161)`, three view
+  pitches 0.12/0.35/-0.2. Camera-to-eye/chest rays are clear through both shell
+  and full mesh queries. The camera retains its full boom, so the minimum boom
+  clamp is not involved. The slab at the top of the frame is the actual gallery
+  above the staircase, not a camera crossing it.
+- `runtime-camera-idle-west`: idle Jill at `(7340,3000,11980)`, the same three
+  pitches; again, all camera-to-player rays are clear. Offline triangle rays
+  locate the forward wall at Z12740, material `plaster.dark`; floor support
+  under the camera is the turn platform at Y3000.
+- `runtime-camera-west-source`: the exact same camera and navigation with
+  textured GPU, diagnostic flat geometry, then textured GPU restored. The dark
+  wall becomes a visible grey surface in flat view. `runtime-camera-west-cpu-art`
+  repeats it with the textured CPU renderer. All captures reviewed: both
+  textured backends produce the same appearance. A wall-only image region has
+  mean RGB `(3.99,2.00,0.45)` with artwork and `(64,64,64)` in flat view on both
+  backends. This distinguishes appearance from a missing/occluded wall or
+  GPU-only failure. The room agent can improve that artwork independently.
+- The final source adds only env-gated `inspect` camera diagnostics and the
+  `room-source` fixture command for the existing flat geometry view. The same
+  diagnostic executable was built and exercised above. No gameplay production
+  code changed after the verified V3 implementation.
+
+`build/modern-gameplay-completion-evidence.json` consolidates 28 successful
+character/route cases. Each was re-assessed for exactly one original crossing,
+expected destination, stable final floor support and completed input transport.
+For every source room, its runtime OBJ SHA256 matches the delivered manifest,
+and its ramp/portal/arrival records exactly match the delivered V3 profile.
+The differing V2/V3 headers add revision validation; they do not change those
+verified movement records. V3 matching and deliberately mismatched linked-room
+checks were separately exercised on the final implementation.
+
+The same evidence file indexes the verified live hits, head/leg reactions,
+cover misses, classic path, menu, projectile families, bonus weapons and original
+story handoff. These checks are described individually above; transport success
+alone is not treated as gameplay proof. `runtime-v3-aim-nearest` independently
+checks near/far actor damage and reacting-actor occlusion.
+
+Final gates: Windows Release cross build passed; CMake and vcxproj both include
+ModernAim/ModernStairs/ModernGameplayTest; WholeProgramOptimization remains false;
+platform boundary and diff checks pass. Final runtime checks use the isolated worktree,
+private output/prefixes and NVIDIA offload, bounded to two owned sessions/four
+host games. The other agent's room exports, working tree and games were preserved.
+
+The two requested features are implemented and self-tested for the shipped USA
+stair connections and firearm families, with opt-in modern mode and reproducible
+navigation generation for evolving room exports. This completes the gameplay
+feature objective. It does not claim finished room artwork, zombie floor/room
+following, or a complete story playthrough of every modified room.
+
+
+## Dedicated shoulder camera while aiming
+
+Holding aim in modern mode smoothly blends from exploration framing into a
+closer view behind the right shoulder. Releasing aim eases back out. The camera
+uses a 2400-unit exploration boom and 1700-unit aim boom, with shoulder offset
+620 -> 680 and focal length 220 -> 260 (about 57 -> 50 degrees vertical FOV).
+The aim pivot is 200 units lower to frame the weapon and upper body. These are
+framing targets: room collision can shorten or move the camera as necessary.
+
+The transition follows the existing aim input for either character and any
+supported firearm. Quick release/repress continues from the current blend.
+Head/chest/hip shell visibility includes the earlier pool-landing fix, and its
+recovery candidates respect the blended camera distance. During aim, collision
+recovery may shorten the boom but does not automatically rotate the sight
+away from the player's chosen direction. Classic camera mode retains its
+existing projection and aiming path.
+
+Runtime verification uses the final private Windows build:
+
+- `build/runtime-aim-camera-chris` and `build/runtime-aim-camera-jill`: normal
+  aim/fire input, eight full-size captures each, zoom/release, rapid taps and
+  inventory menu. Both settled at distance 1700/focal 260 while aiming and
+  returned to distance 2400/focal 220 after release. Chris hit zombie 2/joint 6,
+  health 61 -> 52; Jill hit the same joint, health 71 -> 59. Each used one
+  handgun round (50 -> 49). Targets were posed/frozen for this framing and
+  alignment check; the earlier moving-target audit remains separate evidence.
+- `build/runtime-aim-camera-landings`: six full-size captures reviewed at the
+  south and north lower pool landings, using the private drained-state QA
+  assets. Both exploration and aim views keep Chris visible; head/chest shell
+  rays are clear in aim captures 9 and 17. These stationary camera tests do not
+  replace the earlier direct four-direction ladder traversal verification.
+- `build/aim-camera-assessment.json` records checked framing values, actual
+  target damage/ammunition and landing visibility. The two JSON scenarios are
+  under `tests/fixtures/modern-gameplay/scenarios/aim-camera-*.json`.
+
+The 32-bit `tests/modern_camera_body_test.cpp` also checks a landing that clears
+only the head ray, the normal corridor, smooth aim/release/repress bounds and
+both settled framing endpoints. Windows Release cross build, geometry tests,
+platform boundary and diff checks pass. Shared QA builds and room assets were
+preserved; the update is on the feature branch pending shared integration.
+
+## Aim ownership during enemy grabs (2026-10-16)
+
+Holding aim previously remained active in player animation state 5. The
+zombie snapped Chris into its paired bite and assigned his heading; on the
+next tick modern aim replaced that heading with the camera yaw. The actors
+then faced different directions during the same paired animation. The HD
+mesh buffers retain the original joints; the fault was in aim ownership.
+
+Modern aim now requires the normal player controller, no attack/grab flag,
+and a living actor outside death behaviors. This gates heading changes,
+upper-body pitch, shoulder framing and the reticle, and invalidates a
+captured shotgun pose on interruption. Held input can resume aiming after
+recovery. Original raw escape input remains available.
+
+`tests/modern_aim_grab_test.cpp` exercises held aim through animation states
+2–8, the grab transition flag, stale shotgun capture, death and recovery.
+The 32-bit regression, camera and geometry tests, Windows cross build and
+platform boundary pass. Live `build/demo-poc-20261016/bite-fixed2` evidence
+(under the shared root) uses HD models and GPU rendering: a normal standing
+bite stays at yaw 14 while the camera is rotated, then resumes camera aim
+after the grab flag clears. The reviewed recording is
+`bite-fixed-evidence.mp4`. This verifies the observed bite fault; it is not
+a claim that every enemy animation or mesh contact has been audited.

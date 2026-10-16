@@ -1,0 +1,77 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "freeze 1"
+  },
+  {
+    "command": "equip 2"
+  },
+  {
+    "keys": []
+  },
+  {
+    "command": "player 22391 2700 12270 3072"
+  },
+  {
+    "command": "aim -1.5707963 0.12"
+  },
+  {
+    "command": "capture",
+    "after": 1
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        2500
+      ]
+    ]
+  },
+  {
+    "command": "capture",
+    "after": 1.2
+  },
+  {
+    "keys": []
+  },
+  {
+    "command": "capture",
+    "after": 1.5
+  },
+  {
+    "keys": []
+  },
+  {
+    "command": "player 22439 2700 24108 1024"
+  },
+  {
+    "command": "aim 1.5707963 0.12"
+  },
+  {
+    "command": "capture",
+    "after": 1
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        2500
+      ]
+    ]
+  },
+  {
+    "command": "capture",
+    "after": 1.2
+  },
+  {
+    "keys": []
+  },
+  {
+    "command": "capture",
+    "after": 1.5
+  }
+]

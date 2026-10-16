@@ -1,3 +1,4 @@
+#include "ModernStairs.h"
 // ============================================================================
 // DoorSystem.cpp - the 3D door-opening transition (0x004443c0..0x00444763)
 //
@@ -1449,7 +1450,8 @@ void room_transition_load(void)
     }
 
     load_room_sfx(g_nextRoomSfxId);
-    door_system_load_data();            // FUN_00412300 - load the .dor + start the texture page
+    const bool walkableStair = ModernStairs_SkipTransitionAnimation(record);
+    if (!walkableStair) door_system_load_data(); // FUN_00412300
 
     // The original does:
     //     Task_execute(1, FUN_00444770);   // spawns the door-animation task
@@ -1460,7 +1462,7 @@ void room_transition_load(void)
     // bit 0x4000000 on init, animates the door (black rect, camera dolly, door
     // panels through the TMD queue) while this task loads the destination room,
     // and clears the bit on teardown. The wait loop below polls that bit.
-    door_system_start_animation();
+    if (!walkableStair) door_system_start_animation();
     Task_sleep(1);
 
     // 0x0048148c: place the player at the destination's entry point.
@@ -1488,6 +1490,8 @@ void room_transition_load(void)
     g_playerEntity.position.x = (short)ux;
     g_playerEntity.position.y = sy;
     g_playerEntity.position.z = (short)uz;
+    // Port addition: regenerated stair meshes can have different landings.
+    if (walkableStair) ModernStairs_ApplyArrival();
 
     // 0x004814f9: load the destination room.
     //

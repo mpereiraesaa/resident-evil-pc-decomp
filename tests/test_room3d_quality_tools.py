@@ -500,17 +500,6 @@ class StaticPaintTests(unittest.TestCase):
         spec = builder.palette.spec['plaster']
         self.assertEqual((spec['tile'], spec['sampler']), ((1800, 1800), 'linear_wrap'))
 
-    def test_a_flat_solid_with_a_square_becomes_a_tiled_texture(self):
-        square = ('[[exemplar]]\nmaterial = "linen"\ncamera = 0\nat = [3000, -500, 3000]\nside = 600\n'
-                  '[[object]]\nkind = "bed"\nbox = [3000, 3000, 4000, 5000]\n')
-        builder, mesh = build(square, top=self.STATIC[0])
-        spec = builder.palette.spec['linen']
-        self.assertEqual((spec['map'], spec['tile'], spec['sampler']), ('linen.png', (1200, 1200), 'linear_wrap'))
-        with tempfile.TemporaryDirectory() as tmp:
-            builder.palette.write_textures(Path(tmp), 1)
-            colour = np.asarray(Image.open(Path(tmp) / 'linen.png'))[0, 0].tolist()
-        self.assertEqual(colour, [158, 158, 142])                 # SOLIDS linen kd until the square is cut
-
     def test_static_tiles_take_world_box_uvs(self):
         _, mesh = build(self.STATIC[1], top=self.STATIC[0])
         lines = mesh.lines

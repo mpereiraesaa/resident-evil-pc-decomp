@@ -587,11 +587,14 @@ class Palette:
     def use(self, name):
         """Register `name` (family or family.variant) and return the material id."""
         family = name.split(".")[0]
-        if family in SOLIDS and name in self.static and "map" not in self.spec.get(name, {}):
-            # Static paint gave a flat solid a square of the art (a bed's
-            # sheet): a texture like a family's, the flat colour until it is cut.
-            self.spec[name] = {"map": name.replace(".", "-") + ".png", "tile": self.extra[name]["tile"],
-                               "static_light": self.static[name], "sampler": "linear_wrap"}
+        if name in self.static and family in SOLIDS:
+            # Explicit HD squares also apply to metal, glass and other kinds
+            # that normally have only a flat Kd. The picture supplies colour;
+            # multiplying it by the old Kd would darken/tint it a second time.
+            self.spec[name] = dict(SOLIDS[family], kd=(1, 1, 1),
+                                   map=name.replace(".", "-") + ".png",
+                                   tile=tuple(self.extra[name]["tile"]),
+                                   static_light=self.static[name], sampler="linear_wrap")
             return name
         if name in self.spec:
             return name
@@ -619,9 +622,9 @@ class Palette:
             if "map" not in spec:
                 continue
             family = name.split(".")[0]
-            if family in SOLIDS:
-                color = tuple(self.tints.get(name, SOLIDS[family]["kd"]))
-                to_image(np.ones((512, 512, 3)) * np.array(color)).save(out / spec["map"])
+            if family in SOLIDS and name in self.static:
+                # cut_static_tiles writes this map from the explicit source.
+                # Do not generate a plain substitute that could mask a failure.
                 continue
             generator, default, _ = FAMILIES[family]
             color = tuple(self.tints.get(name, self.tints.get(family, default)))
@@ -1395,7 +1398,7 @@ class Builder:
                 canvas = self._wall_art(side, line + (d[0] + d[2]) * 70, a, b, bottom, top, p,
                                         p.get("material", "painting"))
             if p.get("lean"):
-                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
+                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame, p)
             elif side in ("west", "east"):
                 x = line + d[0] * 70
                 origin = (x, bottom, a) if d[0] > 0 else (x, bottom, b)
@@ -1430,7 +1433,7 @@ class Builder:
                 flip = sum(normal[k] * outward[k] for k in range(3)) < 0
                 self.mesh.rect(tuple(o), tuple(a), tuple(b), la, lb, material, flip)
 
-    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame):
+    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame, spec=None):
         """A painting hung forward on its cord: the bottom 70 off the wall,
         the top `lean` further into the room (the gallery's tilted frames)."""
         d = SIDES[side]
@@ -1446,6 +1449,10 @@ class Builder:
         ev = (n[0] * lean / length, -height / length, n[2] * lean / length)
         en = cross(eu, ev)
         width = b - a
+        if self.reading.get("static_paint") and (spec or {}).get("art", True):
+            # The canvas is tilted, so its picture must be cut on this plane,
+            # not the wall behind it. Keep the same frame for its baked UVs.
+            canvas = self._art_leaf(start, eu, ev, width, length, spec or {}, canvas)
         self.mesh.rect(start, eu, ev, width, length, canvas)
         bar, back, front = 110, 70, 40
 
@@ -1944,6 +1951,17 @@ class Builder:
                 for i in range(4):
                     j = (i + 1) % 4
                     mesh.poly([corners[i].tolist(), back[i].tolist(), back[j].tolist(), corners[j].tolist()], edge)
+            elif kind == "lathe":
+                x, z = o["at"]
+                profile = np.asarray(o["profile"], dtype=float)
+                if (profile.ndim != 2 or profile.shape[1] != 2 or len(profile) < 2
+                        or not np.isfinite(profile).all() or (profile[:, 0] < 0).any()
+                        or not (profile[:, 0] > 0).any() or not (np.diff(profile[:, 1]) < 0).all()):
+                    raise ValueError("lathe needs finite nonnegative radii ordered from bottom to top")
+                segments = o.get("segments", 24)
+                if not isinstance(segments, int) or isinstance(segments, bool) or segments < 16:
+                    raise ValueError("lathe needs at least 16 segments")
+                mesh.lathe(x, z, profile.tolist(), self.use(o.get("material", "wood")), segments=segments)
             elif kind == "cylinder":
                 x, z = o["at"]
                 material = self.use(o.get("material", "drum"))
@@ -2788,6 +2806,8 @@ _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
 
 
 def _shift_y(entry, keys, dy):
+    if entry.get("kind") == "lathe":
+        entry["profile"] = [[r, y + dy] for r, y in entry["profile"]]
     # A great column's pedestal may give its own top (absolute height).
     if isinstance(entry.get("pedestals"), dict):
         entry["pedestals"] = {k: ({**v, "top": v["top"] + dy} if isinstance(v, dict) and "top" in v else v)
@@ -3024,6 +3044,8 @@ def cut_static_tiles(builder, rdt, out):
         cameras = source.cameras(e.get("room"), e.get("dy", 0))
         image = source.image(e.get("room"), e["camera"])
         if image is None or e["camera"] not in cameras:
+            if name.split(".")[0] in SOLIDS:
+                raise ValueError(f"{name}: no art for its explicit static square")
             print(f"{name}: no art for its square, procedural kept")
             continue
         x, y, z = e["at"]
@@ -3033,6 +3055,8 @@ def cut_static_tiles(builder, rdt, out):
                                 b=np.array(e.get("b", [x, y, z + side]), float))
         tile, density = build_patch_texture(patch, cameras[e["camera"]], image)
         if tile is None:
+            if name.split(".")[0] in SOLIDS:
+                raise ValueError(f"{name}: its explicit static square is behind camera {e['camera']}")
             print(f"{name}: its square is behind camera {e['camera']}, procedural kept")
             continue
         if "gain" in e:

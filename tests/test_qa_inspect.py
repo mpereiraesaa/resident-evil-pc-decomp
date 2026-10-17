@@ -77,6 +77,17 @@ class InspectionPlanTest(unittest.TestCase):
         face = next(q for q in looks if q['view'] == 'face')
         self.assertEqual(face['player'], [0, -4300])
 
+    def test_close_door_targets_clear_the_original_collision_not_only_the_mesh(self):
+        door = {**self.obj, 'kind': 'door', 'face': np.array([0, -1700, -5000]),
+                'normal': np.array([0, 0, 1])}
+        collision = [(-6000, -6000, 6000, -4700, 0, 1)]
+        looks, _, _ = self.generate([door], collision)
+        face = next(q for q in looks if q['view'] == 'face')
+        self.assertGreater(face['player'][1], -4200)
+        self.assertLessEqual(np.linalg.norm(np.array(face['player']) - [0, -4300]), 500)
+        for q in looks:
+            self.assertFalse(qa_plan.in_box(*q['player'], collision[0], qa_plan.INSPECTION_CLEARANCE))
+
     def test_unavailable_object_is_reported(self):
         obj = {**self.obj, 'lo': np.array([20000, -3500, 20000]),
                'hi': np.array([21000, 0, 21000])}

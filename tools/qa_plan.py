@@ -31,6 +31,7 @@ from survey_room3d import survey  # noqa: E402
 PLAYER_RADIUS = 250.0     # body radius checked against the mesh
 CLEARANCE = 700.0         # waypoints keep this far from collision boxes (player radius ~440)
 PATH_CLEARANCE = 600.0    # routes between them keep this far
+INSPECTION_CLEARANCE = 500.0  # room collision pushes Chris ~440 units from a wall
 BODY = (150.0, 1700.0)    # body height span above the floor (room y is -up)
 GROUND = 120.0            # floor triangles within this of y = 0
 
@@ -128,8 +129,11 @@ def distance_xz(points, triangles):
 
 
 def boxes(rdt):
+    # RoomCollision installs collision_flag_set for shape 4: these volumes
+    # change the actor's floor/step flags but do not push it out. Treating
+    # their bounds as walls cuts off the mansion stair approaches in QA.
     return [(b["xmin"], b["zmin"], b["xmax"], b["zmax"], b["index"], b["type"])
-            for b in survey(Path(rdt))["boundaries"]]
+            for b in survey(Path(rdt))["boundaries"] if b["type"] & 0xff != 4]
 
 
 def in_box(x, z, box, grow=0.0):
@@ -436,7 +440,7 @@ def inspection_plan(mesh, rdt, reading, start):
     if not len(floor):
         raise ValueError("inspection requires walkable floor")
     collision = boxes(rdt)
-    grid = WalkGrid(floor, collision, grow=PLAYER_RADIUS)
+    grid = WalkGrid(floor, collision, grow=INSPECTION_CLEARANCE)
     floor_y = floor_level(triangles)
     looks, objects = [], []
 
@@ -444,7 +448,7 @@ def inspection_plan(mesh, rdt, reading, start):
         if not (-32768 <= p[0] <= 32767 and -32768 <= p[1] <= 32767):
             return False
         return bool(inside_triangles_xz(np.array([p]), floor).any()) and not any(
-            in_box(*p, box, PLAYER_RADIUS) for box in collision)
+            in_box(*p, box, INSPECTION_CLEARANCE) for box in collision)
 
     for obj in inspection_objects(reading, rdt):
         lo, hi = obj["lo"], obj["hi"]
@@ -475,7 +479,17 @@ def inspection_plan(mesh, rdt, reading, start):
         for p, aim, kind in candidates:
             p = np.round(p).astype(int)
             if not walkable(p):
-                continue
+                # The model's wall may stand a few hundred units outside the
+                # RDT edge. Keep a close view on its original side, but place
+                # the actor outside the real collision radius. Never snap an
+                # outside-floor candidate through a wall to invent a back view.
+                if not inside_triangles_xz(np.array([p]), floor).any():
+                    continue
+                adjusted = np.round(grid.centre(grid.nearest_walkable(p))).astype(int)
+                if (np.linalg.norm(adjusted - p) > 500 or not walkable(adjusted)
+                        or np.dot(adjusted - centre[[0, 2]], p - centre[[0, 2]]) <= 0):
+                    continue
+                p = adjusted
             horizontal = np.linalg.norm(aim[[0, 2]] - p)
             pitch = float(np.clip(np.arctan2(aim[1] - (floor_y-2700), max(horizontal, 1)), -0.25, 0.4))
             indices.append(len(looks))

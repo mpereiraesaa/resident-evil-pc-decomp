@@ -2,6 +2,8 @@
 #pragma once
 bool ModernStairs_ResolveMove(void);
 bool ModernStairs_SuppressDoor(unsigned char* entry);
+// Hold presentation while the scheduler services a walked seam load.
+bool ModernStairs_TransitionActive(void);
 bool ModernStairs_BeginTransition(const unsigned char* record);
 bool ModernStairs_SkipTransitionAnimation(const unsigned char* record);
 void ModernStairs_Update(void);

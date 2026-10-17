@@ -12,6 +12,7 @@
 #include "TmdRenderer.h"
 #include "TranslationBank.h"
 #include "Profile.h"
+#include "ModernStairs.h"
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
@@ -510,7 +511,10 @@ void FrameRateGovernor(void)
         g_LastFrameTime_ms = 0;
         ResetSpriteQueue();
     } else {
-        if (g_ScreenAccessReady && g_RenderAccessReady) {
+        // Port-only: room loading still yields through ExecAsync for texture
+        // and audio callbacks. Keep the last complete frame visible until a
+        // walked seam has finished loading and installed its follow camera.
+        if (g_ScreenAccessReady && g_RenderAccessReady && !ModernStairs_TransitionActive()) {
             UpdatePresentation();
             MarniClear();
 

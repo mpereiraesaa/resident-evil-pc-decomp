@@ -214,6 +214,10 @@ bool ModernStairs_SkipTransitionAnimation(const unsigned char* record) {
     s_transitionRecord=NULL;
     return skip;
 }
+// Port-only: nested async resource callbacks yield while the loader runs.
+// The renderer must keep the previous complete frame until its caller clears
+// this marker after installing the destination's follow camera.
+bool ModernStairs_TransitionActive(void) { return s_transitionAccepted; }
 // Port-only: mark an accepted, unlocked door without consuming the record
 // before the room loader. A lock message/menu is not an accepted transition.
 bool ModernStairs_BeginTransition(const unsigned char* record) {
@@ -274,12 +278,19 @@ void ModernStairs_Update(void) {
         door_try_enter(entry); // original lock checks and room lifecycle
         s_entering=false;
         if (s_transitionAccepted && g_openMenuFlag==1 && (unsigned char*)g_pendingDoorRecord==record) {
-            // Port-only seamless seam: load synchronously before rendering
-            // this gameplay frame, without the inventory/door blackout loop.
+            // Port-only seamless seam: load within this gameplay tick. The
+            // accepted marker holds presentation across nested ExecAsync
+            // scheduler yields until the room and follow camera are ready.
+            const int screenReady=g_ScreenAccessReady;
+            const int screenCountdown=g_ScreenAccessCountdown;
             g_openMenuFlag=0;
             room_transition_load();
             ENTITY=(Entity*)&g_playerEntity;
             ModernCamera_Update(); // No intervening frame from the authored fixed camera.
+            // Fixed-camera setup masks presentation while replacing textures.
+            // That setup is complete now; restore the incoming screen gate.
+            g_ScreenAccessReady=screenReady;
+            g_ScreenAccessCountdown=screenCountdown;
             s_transitionRecord=NULL;s_transitionAccepted=false;s_hasPendingArrival=false;
             s_previousValid=false;s_cooldown=30;
             dbg_printf("[modern-stairs] seamless arrival stage=%u room=%02X position=(%d,%d,%d)\n",g_stageId+1,g_roomId,

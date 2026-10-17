@@ -8,11 +8,12 @@ Entity* ENTITY=nullptr;
 unsigned char g_RoomActionTable[288]={};
 void* g_RoomActionTail=nullptr;
 int g_openMenuFlag=0,g_debugMenuOpen=0,g_pendingDoorRecord=0;
+int g_ScreenAccessReady=1,g_ScreenAccessCountdown=0;
 static bool configured=true,active=true,hasFloor=true,acceptDoor=true;
 static int floorCalls=0,loads=0,cameraUpdates=0;
 bool ModernCamera_Active(){return active;}
 bool ModernCamera_Enabled(){return configured;}
-void ModernCamera_Update(){++cameraUpdates;assert(g_roomId==3);}
+void ModernCamera_Update(){++cameraUpdates;assert(g_roomId==3);assert(ModernStairs_TransitionActive());}
 unsigned char room_file_stage(){return g_stageId;}
 unsigned int Room3D_MeshFingerprint(){return 1;}
 bool Room3D_AssetMeshFingerprint(unsigned int,unsigned int,unsigned int,unsigned int*){return false;}
@@ -32,6 +33,8 @@ int door_try_enter(unsigned char* entry){
 }
 void room_transition_load(){
     ++loads;assert(g_openMenuFlag==0);
+    assert(ModernStairs_TransitionActive()); // nested async yields must hold presentation
+    g_ScreenAccessReady=0;g_ScreenAccessCountdown=4; // fixed-camera cut_set
     assert(ModernStairs_SkipTransitionAnimation((unsigned char*)g_pendingDoorRecord));
     ModernStairs_ApplyArrival();g_stageId=1;g_roomId=3;
 }
@@ -49,6 +52,7 @@ static void Prepare(){
     s_arrivals={{4,{100,2500,300},3072}};
     s_previousValid=true;s_previousPosition={0,0,-100};s_cooldown=0;
     g_openMenuFlag=0;g_PlayerDpadHeld=1;Player(0,0,100);
+    assert(!ModernStairs_TransitionActive());
     static unsigned char record[24]={};record[10]=22;
     unsigned char* entry=g_RoomActionTable+4*12;entry[0]=1;entry[1]=1;
     *(unsigned char**)(entry+8)=record;g_RoomActionTail=entry;
@@ -66,10 +70,17 @@ int main(){
     s_ramps.clear();hasFloor=true;ModernStairs_ApplyRoomArrival();assert(floorCalls==2);
     active=true;Prepare();ModernStairs_Update();assert(loads==1 && cameraUpdates==1);
     assert(g_openMenuFlag==0 && !s_hasPendingArrival && s_transitionRecord==nullptr);
+    assert(!ModernStairs_TransitionActive());
+    assert(g_ScreenAccessReady==1 && g_ScreenAccessCountdown==0);
+    // An already-masked incoming frame keeps its own gate, rather than
+    // forcing presentation on and discarding a separate effect.
+    Prepare();g_ScreenAccessReady=0;g_ScreenAccessCountdown=2;
+    ModernStairs_Update();assert(loads==2 && !ModernStairs_TransitionActive());
+    assert(g_ScreenAccessReady==0 && g_ScreenAccessCountdown==2);
     assert(g_playerEntity.position.y==2500 && g_playerEntity.posY==2500 && g_playerEntity.directionAngle==3072);
     assert(ENTITY==(Entity*)&g_playerEntity && g_main_state_flags==0);
-    Prepare();acceptDoor=false;ModernStairs_Update();assert(loads==1);
+    Prepare();acceptDoor=false;ModernStairs_Update();assert(loads==2);
     assert(!s_hasPendingArrival && s_transitionRecord==nullptr); // rejected/locked door
-    Prepare();setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_Update();assert(loads==1);
+    Prepare();setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_Update();assert(loads==2);
     return 0;
 }

@@ -585,9 +585,18 @@ class Palette:
 
     def use(self, name):
         """Register `name` (family or family.variant) and return the material id."""
+        family = name.split(".")[0]
+        if name in self.static and family in SOLIDS:
+            # Explicit HD squares also apply to metal, glass and other kinds
+            # that normally have only a flat Kd. The picture supplies colour;
+            # multiplying it by the old Kd would darken/tint it a second time.
+            self.spec[name] = dict(SOLIDS[family], kd=(1, 1, 1),
+                                   map=name.replace(".", "-") + ".png",
+                                   tile=tuple(self.extra[name]["tile"]),
+                                   static_light=self.static[name], sampler="linear_wrap")
+            return name
         if name in self.spec:
             return name
-        family = name.split(".")[0]
         if family in SOLIDS:  # a tinted variant of a flat solid, e.g. "iron.tread"
             tint_ = self.tints.get(name)
             self.spec[name] = dict(SOLIDS[family], kd=tuple(tint_) if tint_ else SOLIDS[family]["kd"])
@@ -612,6 +621,10 @@ class Palette:
             if "map" not in spec:
                 continue
             family = name.split(".")[0]
+            if family in SOLIDS and name in self.static:
+                # cut_static_tiles writes this map from the explicit source.
+                # Do not generate a plain substitute that could mask a failure.
+                continue
             generator, default, _ = FAMILIES[family]
             color = tuple(self.tints.get(name, self.tints.get(family, default)))
             kwargs = {k: v for k, v in self.extra.get(name, {}).items() if k not in ("tile",)}
@@ -2967,6 +2980,8 @@ def cut_static_tiles(builder, rdt, out):
         cameras = source.cameras(e.get("room"), e.get("dy", 0))
         image = source.image(e.get("room"), e["camera"])
         if image is None or e["camera"] not in cameras:
+            if name.split(".")[0] in SOLIDS:
+                raise ValueError(f"{name}: no art for its explicit static square")
             print(f"{name}: no art for its square, procedural kept")
             continue
         x, y, z = e["at"]
@@ -2976,6 +2991,8 @@ def cut_static_tiles(builder, rdt, out):
                                 b=np.array(e.get("b", [x, y, z + side]), float))
         tile, density = build_patch_texture(patch, cameras[e["camera"]], image)
         if tile is None:
+            if name.split(".")[0] in SOLIDS:
+                raise ValueError(f"{name}: its explicit static square is behind camera {e['camera']}")
             print(f"{name}: its square is behind camera {e['camera']}, procedural kept")
             continue
         if "gain" in e:

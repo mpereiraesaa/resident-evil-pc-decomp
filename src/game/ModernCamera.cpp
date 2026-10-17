@@ -321,6 +321,19 @@ void ModernCamera_SetQaView(bool on, float yawOffset)
     s_qaYaw = yawOffset;
 }
 
+// Port addition: deterministic inspection boom. Unlike a walking view this
+// must not auto-orbit away from the object's back or ease toward another aim.
+static bool s_qaLook = false;
+static float s_qaTarget[3] = {};
+static float s_qaDistance = 0, s_qaPitch = 0;
+void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distance, float pitch)
+{
+    if (s_qaLook && !on) { s_justEntered = true; s_snapSide = true; }
+    s_qaLook = on;
+    s_qaTarget[0] = tx; s_qaTarget[1] = ty; s_qaTarget[2] = tz;
+    s_qaDistance = distance; s_qaPitch = pitch;
+}
+
 float ModernCamera_WallClipDepth(void) { return s_active ? s_wallClip : 0.0f; }
 
 bool ModernCamera_GetView(float from[3], float to[3])
@@ -375,6 +388,35 @@ void ModernCamera_Update(void)
         SelectEntryView();
         dbg_printf("[modern-camera] active in stage %u room %02X\n",
                    (unsigned int)g_stageId + 1, (unsigned int)g_roomId);
+    }
+
+    if (s_qaLook) {
+        const float yaw = atan2f(-(s_qaTarget[2] - g_playerEntity.position.z),
+                                  s_qaTarget[0] - g_playerEntity.position.x);
+        const float forward[3] = { cosf(s_qaPitch)*cosf(yaw), sinf(s_qaPitch),
+                                  -cosf(s_qaPitch)*sinf(yaw) };
+        const float head[3] = { (float)g_playerEntity.position.x,
+            (float)g_playerEntity.position.y - kEyeHeight, (float)g_playerEntity.position.z };
+        const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
+        float shoulder = Room3D_Raycast(head, right, kShoulder + kWallMargin, 1) - kWallMargin;
+        if (shoulder < 0) shoulder = 0;
+        if (shoulder > kShoulder) shoulder = kShoulder;
+        float pivot[3];
+        for (int i = 0; i < 3; ++i) pivot[i] = head[i] + right[i]*shoulder;
+        const float back[3] = { -forward[0], -forward[1], -forward[2] };
+        float distance = Room3D_Raycast(pivot, back, s_qaDistance + kWallMargin, 1) - kWallMargin;
+        if (distance < 0) distance = 0;
+        if (distance > s_qaDistance) distance = s_qaDistance;
+        for (int i = 0; i < 3; ++i) {
+            s_from[i] = pivot[i] + back[i]*distance;
+            s_to[i] = s_qaTarget[i];
+        }
+        s_wallClip = 0; s_valid = true; s_wasActive = true;
+        int cam[8] = { (int)lroundf(s_from[0]), (int)lroundf(s_from[1]), (int)lroundf(s_from[2]),
+            (int)lroundf(s_to[0]), (int)lroundf(s_to[1]), (int)lroundf(s_to[2]), 0, 0 };
+        set_scene_render_param(kFocal);
+        MatrixToCamera((MATRIX*)cam);
+        return;
     }
 
     // Right stick: orbit and tilt.

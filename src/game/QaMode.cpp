@@ -12,6 +12,7 @@
 //     wp 14600 5000
 //     via 13100 7000
 //     wp 12000 9000
+//     look 12000 9000 15000 -3000 9000 1500 -0.2
 //     room 1 05
 //     wp ...
 //
@@ -42,7 +43,9 @@
 #include <vector>
 
 extern char g_testShotName[64];                               // ModernCamera.cpp / MarniDX.cpp
+bool ModernCamera_GetView(float from[3], float to[3]);
 bool ModernCamera_Active(void);                               // ModernCamera.cpp
+void ModernCamera_SetQaLook(bool on, float tx, float ty, float tz, float distance, float pitch);
 void ModernCamera_SetQaView(bool on, float yawOffset);        // ModernCamera.cpp
 bool DebugRoomChange_Request(int stage, int room);            // DebugMenu.cpp
 void Room3D_SetSourceView(bool on);                           // Room3D.cpp
@@ -61,8 +64,12 @@ const int kViewTicks = 14;         // camera ease time per modern view
 const int kRoomChangeTicks = 900;  // give up on a room that never loads
 const float kViews[4] = { 0.0f, kPi * 0.5f, kPi, -kPi * 0.5f };
 
-struct Waypoint { int x, z, stop; };   // stop: photographed stop index, -1 via
-struct Room { int stage, room; std::vector<Waypoint> points; };
+// Port addition: look stops carry an explicit target and fixed boom.
+struct Waypoint {
+    int x, z, stop;
+    float tx = 0, ty = 0, tz = 0, distance = 0, pitch = 0;
+};   // stop: photographed stop index, -1 via
+struct Room { int stage, room; std::vector<Waypoint> points; std::vector<Waypoint> looks; };
 
 enum Phase { kChangeRoom, kWaiting, kWalking, kSettling, kShooting, kDone };
 
@@ -80,6 +87,7 @@ int s_view = 0;
 bool s_requested = false;
 int s_messageTicks = 0;             // ticks a script message has held the player
 bool s_turbo = false;
+bool s_lookShotPending = false;     // keep the look until the renderer has consumed its request
 int s_sourceView = -1;              // view whose source frame is being taken              // set once the first plan room is reached
 
 // RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
@@ -96,6 +104,25 @@ bool QaEnabled(void)
     return value != NULL && value[0] == '1';
 }
 
+// Shared with the 32-bit headless parser regression; reject malformed or
+// non-finite fields rather than letting an incomplete pose reach the renderer.
+bool ParseLook(const char* line, Waypoint& point)
+{
+    Waypoint w = {};
+    int end = 0;
+    if (std::sscanf(line, " look %d %d %f %f %f %f %f %n", &w.x, &w.z,
+                    &w.tx, &w.ty, &w.tz, &w.distance, &w.pitch, &end) != 7 || end == 0)
+        return false;
+    if (line[end] && line[end] != '#') return false;
+    if (!std::isfinite(w.tx) || !std::isfinite(w.ty) || !std::isfinite(w.tz) ||
+        !std::isfinite(w.distance) || !std::isfinite(w.pitch) ||
+        w.distance <= 0 || std::fabs(w.pitch) >= kPi * 0.5f ||
+        w.x < -32768 || w.x > 32767 || w.z < -32768 || w.z > 32767)
+        return false;
+    point = w;
+    return true;
+}
+
 void LoadPlan(void)
 {
     s_loaded = true;
@@ -106,18 +133,26 @@ void LoadPlan(void)
         dbg_printf("[qa] cannot open plan %s\n", path);
         return;
     }
-    char line[128];
-    int stops = 0;
+    char line[512];
+    int stops = 0, looks = 0;
+    bool inspecting = false;
     while (std::fgets(line, sizeof(line), file) != NULL) {
         int a = 0, b = 0;
+        Waypoint look = {};
         unsigned int room = 0;
         if (std::sscanf(line, "room %d %x", &a, &room) == 2) {
             s_rooms.push_back(Room{ a, (int)room, std::vector<Waypoint>() });
-            stops = 0;
+            stops = looks = 0;
+            inspecting = false;
+        } else if (ParseLook(line, look) && !s_rooms.empty()) {
+            inspecting = true;
+            look.stop = looks++;
+            s_rooms.back().looks.push_back(look);
         } else if (std::sscanf(line, "wp %d %d", &a, &b) == 2 && !s_rooms.empty()) {
+            inspecting = false;
             s_rooms.back().points.push_back(Waypoint{ a, b, stops++ });
         } else if (std::sscanf(line, "via %d %d", &a, &b) == 2 && !s_rooms.empty()) {
-            s_rooms.back().points.push_back(Waypoint{ a, b, -1 });
+            (inspecting ? s_rooms.back().looks : s_rooms.back().points).push_back(Waypoint{ a, b, -1 });
         }
     }
     std::fclose(file);
@@ -148,17 +183,29 @@ int DistanceTo(const Waypoint& w)
 }
 
 size_t CurrentIndex(void) { return s_order[s_step]; }
-const Waypoint& Target(void) { return CurrentRoom().points[CurrentIndex()]; }
+const std::vector<Waypoint>& Points(void) {
+    return s_pass == 2 ? CurrentRoom().looks : CurrentRoom().points;
+}
+const Waypoint& Target(void) { return Points()[CurrentIndex()]; }
 
 void RequestShot(const char* view)
 {
-    std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-v%s.ppm",
-                  CurrentRoom().stage, CurrentRoom().room, Target().stop, view);
+    if (s_pass == 2 && std::strcmp(view, "0") == 0) {
+        float eye[3], aim[3];
+        if (ModernCamera_GetView(eye, aim))
+            dbg_printf("[qa] room %d %02X look %d eye=%.3f,%.3f,%.3f target=%.3f,%.3f,%.3f\n",
+                CurrentRoom().stage, CurrentRoom().room, Target().stop,
+                eye[0], eye[1], eye[2], aim[0], aim[1], aim[2]);
+    }
+    std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-%c%02d-v%s.ppm",
+                  CurrentRoom().stage, CurrentRoom().room, s_pass == 2 ? 'l' : 'w', Target().stop, view);
 }
 
 void NextRoom(void)
 {
+    s_lookShotPending = false;
     ModernCamera_SetQaView(false, 0.0f);
+    ModernCamera_SetQaLook(false, 0, 0, 0, 0, 0);
     ++s_roomIndex;
     s_pass = 0;
     s_phase = s_roomIndex < s_rooms.size() ? kChangeRoom : kDone;
@@ -171,8 +218,8 @@ void NextRoom(void)
 // order from there.
 void BeginPass(void)
 {
-    const std::vector<Waypoint>& points = CurrentRoom().points;
-    g_bModernCamera = s_pass == 1;
+    const std::vector<Waypoint>& points = Points();
+    g_bModernCamera = s_pass != 0;
     size_t nearest = 0;
     for (size_t i = 1; i < points.size(); ++i)
         if (DistanceTo(points[i]) < DistanceTo(points[nearest])) nearest = i;
@@ -191,7 +238,7 @@ void BeginPass(void)
     }
     s_step = 0;
     dbg_printf("[qa] room %d %02X pass %s from x=%d z=%d\n", CurrentRoom().stage,
-               CurrentRoom().room, s_pass == 0 ? "fixed" : "modern",
+               CurrentRoom().room, s_pass == 0 ? "fixed" : (s_pass == 1 ? "modern" : "inspect"),
                (int)g_playerEntity.position.x, (int)g_playerEntity.position.z);
 }
 
@@ -200,7 +247,7 @@ void StartWalking(void)
     s_ticks = 0;
     s_stall = 0;
     if (s_step >= s_order.size()) {
-        if (++s_pass < 2) {
+        if (++s_pass < (CurrentRoom().looks.empty() ? 2 : 3)) {
             s_phase = kWaiting;     // settle the new camera mode, then walk again
             g_bModernCamera = true;
         } else {
@@ -216,10 +263,11 @@ void StartWalking(void)
 // view, or hand the walk back after the last.
 void NextView(void)
 {
-    if (++s_view < 4) {
+    if (++s_view < (s_pass == 2 ? 1 : 4)) {
         ModernCamera_SetQaView(true, kViews[s_view]);
     } else {
         ModernCamera_SetQaView(false, 0.0f);
+        ModernCamera_SetQaLook(false, 0, 0, 0, 0, 0);
         ++s_step;
         StartWalking();
     }
@@ -318,7 +366,8 @@ void QaMode_Update(void)
     switch (s_phase) {
     case kWaiting:
         if (s_ticks >= kStartTicks) {
-            if (CurrentRoom().points.empty()) { NextRoom(); break; }
+            if (CurrentRoom().points.empty() && s_pass < 2) s_pass = 2;
+            if (Points().empty()) { NextRoom(); break; }
             BeginPass();
             StartWalking();
         }
@@ -330,9 +379,9 @@ void QaMode_Update(void)
             StartWalking();
             break;
         }
-        if (Target().stop >= 0 && distance <= kReach) {
-            dbg_printf("[qa] room %d %02X pass %d wp %d reached x=%d z=%d ticks=%d\n",
-                       CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
+        if (Target().stop >= 0 && distance <= (s_pass == 2 ? 80 : kReach)) {
+            dbg_printf("[qa] room %d %02X pass %d %s %d reached x=%d z=%d ticks=%d\n",
+                       CurrentRoom().stage, CurrentRoom().room, s_pass, s_pass == 2 ? "look" : "wp", Target().stop,
                        (int)g_playerEntity.position.x, (int)g_playerEntity.position.z, s_ticks);
             s_phase = kSettling;
             s_ticks = 0;
@@ -349,15 +398,20 @@ void QaMode_Update(void)
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
                            Target().x, Target().z);
             } else {
-                dbg_printf("[qa] room %d %02X pass %d wp %d blocked at x=%d z=%d (target %d %d, %d away;"
+                dbg_printf("[qa] room %d %02X pass %d %s %d blocked at x=%d z=%d (target %d %d, %d away;"
                            " y=%d anim=%d frame=%d behavior=%d state=%d zone=0x%02x speed=%d msg=0x%04x msf=0x%08x)\n",
-                           CurrentRoom().stage, CurrentRoom().room, s_pass, Target().stop,
+                           CurrentRoom().stage, CurrentRoom().room, s_pass, s_pass == 2 ? "look" : "wp", Target().stop,
                            (int)g_playerEntity.position.x, (int)g_playerEntity.position.z,
                            Target().x, Target().z, distance, (int)g_playerEntity.position.y,
                            g_playerEntity.animationId, g_playerEntity.animFrameId,
                            g_playerEntity.action_behavior, g_playerEntity.action_state,
                            g_playerEntity.zoneFlags, (int)g_playerEntity.move_speed_current,
                            (unsigned int)g_message_flags, (unsigned int)g_main_state_flags);
+                if (s_pass == 2) {
+                    ++s_step;  // no fabricated inspection from a blocked pose
+                    StartWalking();
+                    break;
+                }
                 // The walk is the gameplay check and is logged as blocked;
                 // the stop is still photographed (a gallery reached only
                 // through another door, a planner stop past a railing), so
@@ -384,6 +438,10 @@ void QaMode_Update(void)
             s_ticks = 0;
             s_view = 0;
             if (s_pass == 1) ModernCamera_SetQaView(true, kViews[0]);
+            if (s_pass == 2) {
+                const Waypoint& w = Target();
+                ModernCamera_SetQaLook(true, w.tx, w.ty, w.tz, w.distance, w.pitch);
+            }
         }
         break;
     case kShooting:
@@ -393,6 +451,16 @@ void QaMode_Update(void)
             StartWalking();
             break;
         }
+        // The renderer consumes a named frame after this update. Keep a
+        // look alive through that capture even without the source-view hold;
+        // clearing it here otherwise photographs the restored walking view.
+        if (s_lookShotPending) {
+            if (s_ticks >= 2) {
+                s_lookShotPending = false;
+                NextView();
+            }
+            break;
+        }
         // With source shots each view is held after its photo for its
         // source frame (view sN: faces coloured by what paints them) before
         // the camera turns: on at tick 1, photographed on 3, off on 5.
@@ -400,8 +468,8 @@ void QaMode_Update(void)
             if (s_ticks == 1) {
                 Room3D_SetSourceView(true);      // renders next frame...
             } else if (s_ticks == 3) {
-                std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-w%02d-vs%d.ppm",
-                              CurrentRoom().stage, CurrentRoom().room, Target().stop, s_sourceView);
+                std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-%c%02d-vs%d.ppm",
+                              CurrentRoom().stage, CurrentRoom().room, s_pass == 2 ? 'l' : 'w', Target().stop, s_sourceView);
             } else if (s_ticks >= 5) {
                 Room3D_SetSourceView(false);
                 s_sourceView = -1;
@@ -416,6 +484,7 @@ void QaMode_Update(void)
             RequestShot(view);
             s_ticks = 0;
             if (SourceShots()) s_sourceView = s_view;
+            else if (s_pass == 2) s_lookShotPending = true;
             else NextView();
         }
         break;

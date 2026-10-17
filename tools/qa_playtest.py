@@ -46,7 +46,7 @@ def room_name(stage, room):
     return f"room{stage}{room:02x}0"
 
 
-def plan_rooms(rooms, built, assets, out, spacing):
+def plan_rooms(rooms, built, assets, out, spacing, inspect=False, readings=None, inspect_only=False):
     plans = []
     for stage, room in rooms:
         name = room_name(stage, room)
@@ -64,7 +64,13 @@ def plan_rooms(rooms, built, assets, out, spacing):
         start = floor[:, :, [0, 2]].reshape(-1, 2).min(axis=0) if len(floor) else (0, 0)
         order, findings, collision, route = qa_plan.plan(mesh, rdt, start, spacing)
         qa_plan.draw_map(room_out / "map.png", mesh, collision, order, findings, route=route)
-        plans.append({"stage": stage, "room": room, "name": name, "mesh": mesh,
+        looks, look_route, objects = [], [], []
+        if inspect:
+            reading = (readings or ROOT / "room3d/readings") / (name.upper()+".toml")
+            looks, look_route, objects = qa_plan.inspection_plan(mesh, rdt, reading, order[-1] if order else start)
+        if inspect_only:
+            order, route, findings = [], [], []
+        plans.append({"looks": looks, "look_route": look_route, "objects": objects, "stage": stage, "room": room, "name": name, "mesh": mesh,
                       "order": order, "route": route, "findings": findings, "out": room_out})
     return plans
 
@@ -120,6 +126,55 @@ def room_sheets(plan, frames, events):
         contact.save(plan["out"] / "contact.png")
 
 
+def inspect_sheets(plan, session, log):
+    """Inspection evidence is independent of walk reports. Preserve native
+    frame dimensions and use at most two views in each review sheet.
+    PNGs survive raw-frame cleanup and can be re-analysed without the game.
+    """
+    out = plan["out"] / "inspect"
+    frames, sheets = out / "frames", out / "sheets"
+    frames.mkdir(parents=True, exist_ok=True)
+    sheets.mkdir(parents=True, exist_ok=True)
+    prefix = f"qa-s{plan['stage']}-r{plan['room']:02X}-l"
+    for path in sorted(session.glob(prefix + "*-v*.ppm")):
+        with Image.open(path) as frame:
+            frame.convert("RGB").save(frames / (path.stem + ".png"))
+        shutil.move(str(path), frames / path.name)
+    pattern = rf"\[qa\] room {plan['stage']} {plan['room']:02X} pass 2 look (\d+) (reached|blocked) (?:at )?x=(-?\d+) z=(-?\d+)"
+    events = {int(m[0]): [m[1], int(m[2]), int(m[3])] for m in re.findall(pattern, log)}
+    missing, rendered = [], []
+    for index, look in enumerate(plan.get("looks", [])):
+        name = f"{prefix}{index:02d}"
+        photo = frames / (name + "-v0.png")
+        source = frames / (name + "-vs0.png")
+        if not photo.exists():
+            missing.append(index)
+            continue
+        with Image.open(photo) as image:
+            images = [image.convert("RGB")]
+        if source.exists():
+            with Image.open(source) as image:
+                images.append(image.convert("RGB"))
+        width, height = images[0].size
+        sheet = Image.new("RGB", (width*len(images), height+24), (20, 20, 24))
+        for col, image in enumerate(images):
+            sheet.paste(image, (col*width, 24))
+        ImageDraw.Draw(sheet).text((4, 5), f"l{index:02d} {look['object']} {look['view']} {events.get(index, ['missing'])[0]}", fill="white")
+        sheet.save(sheets / (name + ".png"))
+        rendered.append(index)
+    camera_pattern = rf"\[qa\] room {plan['stage']} {plan['room']:02X} look (\d+) eye=([-0-9.,]+) target=([-0-9.,]+)"
+    cameras = {int(index): {"eye": [float(v) for v in eye.split(',')],
+                           "target": [float(v) for v in target.split(',')]}
+               for index, eye, target in re.findall(camera_pattern, log)}
+    report = {"room": plan["name"], "looks": plan.get("looks", []), "cameras": cameras,
+              "objects": plan.get("objects", []), "events": events,
+              "rendered": rendered, "missing": missing}
+    (out / "report.json").write_text(json.dumps(report, indent=1))
+    links = "\n".join(f'<li><a href="sheets/{prefix}{i:02d}.png">{i}: {plan["looks"][i]["object"]}</a></li>' for i in rendered)
+    (out / "index.html").write_text('<!doctype html><meta charset="utf-8"><title>Inspection</title><ul>'+links+'</ul>')
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -142,12 +197,16 @@ def main():
     parser.add_argument("--materials", action="store_true",
                         help="source views coloured by material (red: index %% 32 as (i * 8 + 4) / 255, green: index // 32) "
                              "instead of by what paints each face")
+    parser.add_argument("--inspect", action="store_true", help="also inspect every reading object after walking")
+    parser.add_argument("--inspect-only", action="store_true", help="inspect objects without the two walk passes")
+    parser.add_argument("--readings", type=Path, default=ROOT / "room3d/readings")
     parser.add_argument("--analyze-only", action="store_true",
                         help="rebuild sheets and reports from an existing session")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
-    plans = plan_rooms(parse_rooms(args.rooms), args.built, args.assets, args.out, args.spacing)
+    plans = plan_rooms(parse_rooms(args.rooms), args.built, args.assets, args.out, args.spacing,
+                       args.inspect or args.inspect_only, args.readings, args.inspect_only)
     if not plans:
         return
     plan_path = args.out / "plan.txt"
@@ -155,13 +214,14 @@ def main():
     for plan in plans:
         lines.append(f"room {plan['stage']} {plan['room']:02X}")
         lines += qa_plan.plan_lines(plan["route"])
+        lines += qa_plan.look_lines(plan["looks"], plan["look_route"])
     plan_path.write_text("\n".join(lines) + "\n")
 
     session = args.out / "session"
     first = plans[0]
     # Both passes: about 8 s per stop under the fixed cameras and 12 s with
     # the four modern views, plus walking and the room change.
-    budget = 300 + sum(90 + len(p["order"]) * 25 for p in plans)
+    budget = 300 + sum(90 + len(p["order"]) * 25 + len(p["looks"]) * 12 for p in plans)
     extra_env = {"RE1_QA": "1", "RE1_QA_PLAN": windows_path(plan_path)}
     if args.source or args.materials:
         extra_env["RE1_QA_SOURCE"] = "2" if args.materials else "1"
@@ -186,6 +246,9 @@ def main():
     for plan in plans:
         room_events = events.get((plan["stage"], plan["room"]), {})
         room_sheets(plan, session, room_events)
+        if args.inspect or args.inspect_only:
+            inspection = inspect_sheets(plan, session, log)
+            print(f"{plan['name']}: inspect {len(inspection['rendered'])}/{len(plan['looks'])} frames; missing {inspection['missing']}", flush=True)
         counts = {p: {k: sum(1 for e in room_events.get(p, {}).values() if e[0] == k)
                       for k in ("reached", "blocked")} for p in (0, 1)}
         diverged = [w for w in range(len(plan["order"]))

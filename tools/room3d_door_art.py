@@ -363,6 +363,10 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     triangles, shell = mesh_triangles(mesh_lines, shell=True)
     shares = {}
     for leaf in leaves:
+        gain = leaf.get("gain", 1)
+        if (isinstance(gain, bool) or not isinstance(gain, (int, float))
+                or not np.isfinite(gain) or gain <= 0):
+            raise ValueError("art_gain must be a finite positive number")
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
         if "source_mesh_lines" in leaf:
@@ -374,6 +378,8 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         colour, filled, share = rectify(leaf, cameras, art, occluders, shell_of)
         if leaf.get("rebuild_below"):
             colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
+        if gain != 1:
+            colour = np.clip(colour * gain, 0, 255)
         path = out / leaf["map"]
         procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)
@@ -387,6 +393,13 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         if not source.exists():
             print(f"{leaf['material']}: {leaf['art_from']} not built yet, its own picture kept")
             continue
-        Image.open(source).save(out / leaf["map"])
+        with Image.open(source) as original:
+            result = original.copy()
+            if leaf.get("gain", 1) != 1:
+                rgb = np.asarray(original.convert("RGB"), np.float32)
+                result = Image.fromarray(np.clip(rgb * leaf["gain"], 0, 255).astype(np.uint8))
+                if "A" in original.getbands():
+                    result.putalpha(original.getchannel("A"))
+            result.save(out / leaf["map"])
         shares[leaf["material"]] = 1.0
     return shares

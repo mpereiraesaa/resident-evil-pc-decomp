@@ -1,0 +1,75 @@
+// Port-only 32-bit regressions for ordinary door landings and seamless seams.
+#include "../src/game/ModernStairs.cpp"
+#include <cassert>
+BioCardLayout g_BioCard={};
+DWORD g_MainStateFlagBank[2]={};
+PlayerEntity g_playerEntity={};
+Entity* ENTITY=nullptr;
+unsigned char g_RoomActionTable[288]={};
+void* g_RoomActionTail=nullptr;
+int g_openMenuFlag=0,g_debugMenuOpen=0,g_pendingDoorRecord=0;
+static bool configured=true,active=true,hasFloor=true,acceptDoor=true;
+static int floorCalls=0,loads=0,cameraUpdates=0;
+bool ModernCamera_Active(){return active;}
+bool ModernCamera_Enabled(){return configured;}
+void ModernCamera_Update(){++cameraUpdates;assert(g_roomId==3);}
+unsigned char room_file_stage(){return g_stageId;}
+unsigned int Room3D_MeshFingerprint(){return 1;}
+bool Room3D_AssetMeshFingerprint(unsigned int,unsigned int,unsigned int,unsigned int*){return false;}
+bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=0;return hasFloor;}
+extern "C" const char* ResolveAssetRoot(const char* p,char*,size_t){return p;}
+const char* plat_normalize_path(const char* p,char*,size_t){return p;}
+void plat_debug_output(const char*){}
+BOOL plat_is_debugger_present(){return FALSE;}
+DWORD plat_env_get(const char*,char*,DWORD){return 0;}
+int door_try_enter(unsigned char* entry){
+    const unsigned char* record=*(unsigned char**)(entry+8);
+    assert(record==s_transitionRecord);
+    if(acceptDoor) assert(ModernStairs_BeginTransition(record));
+    // Simulate a lock prompt with an old same-address pending record.
+    g_pendingDoorRecord=(int)record;g_openMenuFlag=1;
+    return 0;
+}
+void room_transition_load(){
+    ++loads;assert(g_openMenuFlag==0);
+    assert(ModernStairs_SkipTransitionAnimation((unsigned char*)g_pendingDoorRecord));
+    ModernStairs_ApplyArrival();g_stageId=1;g_roomId=3;
+}
+static void Player(int x,int y,int z){
+    g_playerEntity.scaMatrixData.localMatrix.t[0]=x;
+    g_playerEntity.scaMatrixData.localMatrix.t[1]=y;
+    g_playerEntity.scaMatrixData.localMatrix.t[2]=z;
+    g_playerEntity.position.x=(short)x;g_playerEntity.position.y=(short)y;g_playerEntity.position.z=(short)z;
+    g_playerEntity.posY=(unsigned short)(short)y;
+}
+static void Prepare(){
+    g_stageId=0;g_roomId=6;s_roomKey=6<<8;
+    s_ramps={{{0,0,0},{0,0,1000},600}};
+    s_portals={{4,{0,0,200},450}};
+    s_arrivals={{4,{100,2500,300},3072}};
+    s_previousValid=true;s_previousPosition={0,0,-100};s_cooldown=0;
+    g_openMenuFlag=0;g_PlayerDpadHeld=1;Player(0,0,100);
+    static unsigned char record[24]={};record[10]=22;
+    unsigned char* entry=g_RoomActionTable+4*12;entry[0]=1;entry[1]=1;
+    *(unsigned char**)(entry+8)=record;g_RoomActionTail=entry;
+}
+int main(){
+    static_assert(sizeof(void*)==4,"game regressions run as 32-bit");
+    unsetenv("RE1_WALKABLE_STAIRS");
+    Prepare();active=false;Player(3400,-2885,17000);
+    ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
+    assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==0 && g_playerEntity.position.y==0 && g_playerEntity.posY==0);
+    assert(g_playerEntity.position.x==3400 && g_playerEntity.position.z==17000);
+    Player(3400,-2885,17000);configured=false;ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
+    configured=true;setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
+    unsetenv("RE1_WALKABLE_STAIRS");hasFloor=false;ModernStairs_ApplyRoomArrival();assert(g_playerEntity.position.y==-2885);
+    s_ramps.clear();hasFloor=true;ModernStairs_ApplyRoomArrival();assert(floorCalls==2);
+    active=true;Prepare();ModernStairs_Update();assert(loads==1 && cameraUpdates==1);
+    assert(g_openMenuFlag==0 && !s_hasPendingArrival && s_transitionRecord==nullptr);
+    assert(g_playerEntity.position.y==2500 && g_playerEntity.posY==2500 && g_playerEntity.directionAngle==3072);
+    assert(ENTITY==(Entity*)&g_playerEntity && g_main_state_flags==0);
+    Prepare();acceptDoor=false;ModernStairs_Update();assert(loads==1);
+    assert(!s_hasPendingArrival && s_transitionRecord==nullptr); // rejected/locked door
+    Prepare();setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_Update();assert(loads==1);
+    return 0;
+}

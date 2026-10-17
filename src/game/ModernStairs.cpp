@@ -13,8 +13,11 @@
 #include <cstdint>
 #include <vector>
 extern bool ModernCamera_Active(void);
+extern bool ModernCamera_Enabled(void);
+extern void ModernCamera_Update(void);
 extern unsigned int Room3D_MeshFingerprint(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
+extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
 extern int door_try_enter(unsigned char* entry);
 namespace {
 using namespace ModernGeometry;
@@ -32,6 +35,7 @@ int s_roomKey=-1;
 int s_cooldown=0;
 bool s_entering=false;
 const unsigned char* s_transitionRecord=NULL;
+bool s_transitionAccepted=false;
 Vec3 s_previousPosition={0,0,0};
 bool s_previousValid=false;
 bool Enabled() {
@@ -210,6 +214,13 @@ bool ModernStairs_SkipTransitionAnimation(const unsigned char* record) {
     s_transitionRecord=NULL;
     return skip;
 }
+// Port-only: mark an accepted, unlocked door without consuming the record
+// before the room loader. A lock message/menu is not an accepted transition.
+bool ModernStairs_BeginTransition(const unsigned char* record) {
+    if (!record || record!=s_transitionRecord) return false;
+    s_transitionAccepted=true;
+    return true;
+}
 void ModernStairs_ApplyArrival(void) {
     if (!s_hasPendingArrival) return;
     s_hasPendingArrival=false;
@@ -220,6 +231,23 @@ void ModernStairs_ApplyArrival(void) {
     g_playerEntity.posY=(unsigned short)(short)t[1];
     g_playerEntity.directionAngle=(short)s_pendingArrival.heading;
     dbg_printf("[modern-stairs] arrival override position=(%d,%d,%d) heading=%d\n",t[0],t[1],t[2],s_pendingArrival.heading);
+}
+// Port-only. Original door records retain their original room-space heights;
+// regenerated upper galleries can instead have their walk floor at Y=0.
+// Resolve against support faces, never a ceiling, prop or distant lower floor.
+void ModernStairs_ApplyRoomArrival(void) {
+    const char* v=std::getenv("RE1_WALKABLE_STAIRS");
+    if (!ModernCamera_Enabled() || (v && v[0]=='0')) return;
+    Load();
+    if (s_ramps.empty()) return; // Only rooms with an accepted stair profile.
+    int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+    float y;
+    if (!Room3D_FindWalkFloor((float)t[0],(float)t[2],(float)t[1],&y)) return;
+    int oldY=t[1];
+    t[1]=(int)std::lround(y);
+    g_playerEntity.position.y=(short)t[1];
+    g_playerEntity.posY=(unsigned short)(short)t[1];
+    if (oldY!=t[1]) dbg_printf("[modern-stairs] door arrival floor y=%d -> %d x=%d z=%d\n",oldY,t[1],t[0],t[2]);
 }
 void ModernStairs_Update(void) {
     if (!Enabled() || g_debugMenuOpen || g_openMenuFlag || g_playerEntity.animationId==8) return;
@@ -241,11 +269,22 @@ void ModernStairs_Update(void) {
         if (!record || record[10]<22 || record[10]>25) continue;
         s_hasPendingArrival=false;
         for (const Arrival& a:s_arrivals) if (a.slot==p.slot) {s_pendingArrival=a;s_hasPendingArrival=true;break;}
-        s_entering=true;s_transitionRecord=record;s_cooldown=30;
+        s_entering=true;s_transitionRecord=record;s_transitionAccepted=false;s_cooldown=30;
         dbg_printf("[modern-stairs] crossing stage=%u room=%02X slot=%d position=(%.0f,%.0f,%.0f)\n",g_stageId+1,g_roomId,p.slot,pos.x,pos.y,pos.z);
         door_try_enter(entry); // original lock checks and room lifecycle
         s_entering=false;
-        if (!g_openMenuFlag) {s_transitionRecord=NULL;s_hasPendingArrival=false;}
+        if (s_transitionAccepted && g_openMenuFlag==1 && (unsigned char*)g_pendingDoorRecord==record) {
+            // Port-only seamless seam: load synchronously before rendering
+            // this gameplay frame, without the inventory/door blackout loop.
+            g_openMenuFlag=0;
+            room_transition_load();
+            ENTITY=(Entity*)&g_playerEntity;
+            ModernCamera_Update(); // No intervening frame from the authored fixed camera.
+            s_transitionRecord=NULL;s_transitionAccepted=false;s_hasPendingArrival=false;
+            s_previousValid=false;s_cooldown=30;
+            dbg_printf("[modern-stairs] seamless arrival stage=%u room=%02X position=(%d,%d,%d)\n",g_stageId+1,g_roomId,
+                g_playerEntity.scaMatrixData.localMatrix.t[0],g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2]);
+        } else {s_transitionRecord=NULL;s_transitionAccepted=false;s_hasPendingArrival=false;}
         return;
     }
 }

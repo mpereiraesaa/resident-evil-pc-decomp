@@ -1462,8 +1462,10 @@ void room_transition_load(void)
     // bit 0x4000000 on init, animates the door (black rect, camera dolly, door
     // panels through the TMD queue) while this task loads the destination room,
     // and clears the bit on teardown. The wait loop below polls that bit.
-    if (!walkableStair) door_system_start_animation();
-    Task_sleep(1);
+    if (!walkableStair) {
+        door_system_start_animation();
+        Task_sleep(1);
+    } // Port addition: a walked seam loads before the current frame is drawn.
 
     // 0x0048148c: place the player at the destination's entry point.
     //
@@ -1548,6 +1550,10 @@ void room_transition_load(void)
     } else {
         check_camera_switch(1);
     }
+
+    // Port addition: ordinary doors use the visible floor of a modern stair
+    // room. Walked seams already have a validated authored arrival above.
+    if (!walkableStair && (flags & 0x80)==0) ModernStairs_ApplyRoomArrival();
 
     update_room_bgm();
     if ((flags & 0x40) == 0) {

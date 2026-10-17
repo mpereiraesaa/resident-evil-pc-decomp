@@ -56,6 +56,7 @@ struct Triangle {
     int material;
     unsigned int hiddenCameras;
     bool shell;   // wall/floor/ceiling/door/gallery/stair geometry (camera collision)
+    bool walkSurface; // Port-only support category; upward normal checked at query time.
     signed char projection;   // original camera whose background paints it, or -1
     signed char patch;        // else the tile of the room's art it repeats, or -1
     signed char detail;       // detail grain class over magnified art, or -1
@@ -1159,6 +1160,7 @@ bool LoadRoomMesh()
     size_t faceIndex = 0;
     unsigned int hiddenCameras = 0;
     bool currentShell = true;   // geometry before any group line is the shell
+    bool currentWalkSurface = true;
     static const char kDefaultMaterial[] = "default";
     TextToken currentMaterial = { kDefaultMaterial, sizeof(kDefaultMaterial) - 1 };
     size_t pathSep = std::string(path).find_last_of("/\\");
@@ -1176,6 +1178,7 @@ bool LoadRoomMesh()
         if (TokenEquals(kind, "g")) {
             hiddenCameras = 0;
             currentShell = false;
+            currentWalkSurface = false;
             TextToken group;
             while (NextToken(line, &tokenOffset, &group)) {
                 // Builder group names: walls, wall_N, floor_N, ceiling_N,
@@ -1187,6 +1190,11 @@ bool LoadRoomMesh()
                     const size_t n = strlen(kShell[k]);
                     if (group.size >= n && strncmp(group.data, kShell[k], n) == 0)
                         currentShell = true;
+                }
+                for (const char* prefix : {"floor", "gallery", "stair"}) {
+                    const size_t n = strlen(prefix);
+                    if (group.size >= n && strncmp(group.data,prefix,n)==0)
+                        currentWalkSurface = true;
                 }
                 for (size_t i = 0; i < visibility.size(); ++i) {
                     if (TokenEquals(group, visibility[i].group.c_str()))
@@ -1279,6 +1287,7 @@ bool LoadRoomMesh()
                 tri.material = materialIndex;
                 tri.hiddenCameras = hiddenCameras;
                 tri.shell = currentShell;
+                tri.walkSurface = currentWalkSurface;
                 tri.projection = (signed char)projectionCamera;
                 tri.patch = (signed char)tile;
                 tri.detail = -1;
@@ -1870,6 +1879,32 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
                                 view.draws.data(), (int)view.draws.size());
 }
 
+// Port-only arrival support query. The original RDT height is a floor hint,
+// not a ray origin: a regenerated gallery may be below that old entry height.
+// Keep separate floors distinct and reject ceilings, walls and furniture.
+bool FindWalkFloor(float x, float z, float referenceY, float* height)
+{
+    if (!height || !std::isfinite(x) || !std::isfinite(z) || !std::isfinite(referenceY)) return false;
+    float best = 4096.0f;
+    bool found = false;
+    for (const Triangle& tri : s_triangles) {
+        if (!tri.walkSurface) continue;
+        const Vertex& a=tri.v[0];const Vertex& b=tri.v[1];const Vertex& c=tri.v[2];
+        const float ux=b.x-a.x, uy=b.y-a.y, uz=b.z-a.z;
+        const float vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z;
+        const float nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+        if (ny>=-0.0001f || ny*ny<0.49f*(nx*nx+ny*ny+nz*nz)) continue;
+        const float den=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);
+        const float wa=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/den;
+        const float wb=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/den;
+        if (wa<-0.0001f || wb<-0.0001f || wa+wb>1.0001f) continue;
+        const float y=wa*a.y+wb*b.y+(1-wa-wb)*c.y;
+        const float delta=fabsf(y-referenceY);
+        if (delta<best) {best=delta;*height=y;found=true;}
+    }
+    return found;
+}
+
 } // namespace
 
 bool Room3D_IsActive(void)
@@ -2223,6 +2258,12 @@ bool Room3D_MeshAvailable(void)
 unsigned int Room3D_MeshFingerprint(void)
 {
     return LoadRoomMesh() ? s_meshFingerprint : 0;
+}
+
+// Port-only: available during a door load, before the first gameplay frame.
+bool Room3D_FindWalkFloor(float x, float z, float referenceY, float* height)
+{
+    return LoadRoomMesh() && FindWalkFloor(x,z,referenceY,height);
 }
 
 // Port-only validation of a linked stair landing's asset revision. Called

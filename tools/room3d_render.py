@@ -495,7 +495,9 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
         tint = proj.tints.get(name, np.ones(3)) if valid else np.ones(3)
         colors = np.concatenate([mesh.colors * kd * tint, ones], axis=-1).astype(np.float32)
         key = material_keys.get(name, "white")
-        add(key, sub, mesh.uvs, colors, True, False, False, 0, SOURCE_PROCEDURAL)
+        # A door leaf's own texture is rectified art (room3d_door_art).
+        source = SOURCE_ART if name.split(".")[0] == "doorart" else SOURCE_PROCEDURAL
+        add(key, sub, mesh.uvs, colors, True, False, False, 0, source)
 
     draws = []
     for entry in sorted(groups.values(), key=lambda e: e["order"]):

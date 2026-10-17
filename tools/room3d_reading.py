@@ -505,6 +505,9 @@ FAMILIES = {
     "border": (tex_border, (0.32, 0.08, 0.07), (1200, 600)),
     "coffer": (tex_coffer, (0.22, 0.16, 0.10), (3000, 3000)),
     "door": (tex_door, (0.28, 0.19, 0.11), None),
+    # A door leaf textured from the art (room3d_door_art); the procedural door
+    # is its fallback where no camera sees it.
+    "doorart": (tex_door, (0.28, 0.19, 0.11), None),
     "double_door": (tex_double_door, (0.24, 0.16, 0.09), None),
     "painting": (tex_painting, (0.60, 0.48, 0.22), None),
     "fanlight": (tex_fanlight, (0.70, 0.60, 0.46), None),
@@ -791,6 +794,7 @@ class Builder:
         self.mesh = Mesh(reading["room"].lower(), self.palette.spec, self.rig, header=header, cell=reading.get("shell", {}).get("cell", 900.0))
         self.hides = []
         self.auto_hides = []   # (camera, group) pairs derived from camera positions
+        self.door_leaves = []  # leaves textured from the art (room3d_door_art)
         self.cameras = self.room["cameras"]
         self._lights_from_kinds()
 
@@ -1029,6 +1033,8 @@ class Builder:
             material = self.use(d.get("material", "door"))
             frame = self.use(d.get("frame", "wood"))
             top = d.get("top", -3300)
+            if d.get("art", self.reading.get("door_art", False)):
+                material = self._door_art_leaf(index, d, side, line, a, b, top, material)
             group = d.get("group")
             behind = self._cameras_behind(side, line, a, b)
             if behind and not group:
@@ -1040,6 +1046,33 @@ class Builder:
             else:
                 self._door_on_x_wall(side, line, a, b, top, material, frame, d.get("bottom", self.floor))
             self.mesh.set_group(None)
+
+    def _door_art_leaf(self, index, d, side, line, a, b, top, material):
+        """A `doorart.N` material for door `index`, tinted like its own
+        material (the fallback), and the leaf's rectangle as door()/
+        _door_on_x_wall emit it, for room3d_door_art to paint from the art."""
+        name = f"doorart.{index}"
+        family = material.split(".")[0]
+        tint_ = self.palette.tints.get(material, self.palette.tints.get(family))
+        if tint_ is None and family in FAMILIES:
+            tint_ = FAMILIES[family][1]
+        if tint_ is not None:
+            self.palette.tints[name] = tint_
+        self.use(name)
+        self.palette.spec[name]["emissive"] = True      # the art is lit already
+        floor = d.get("bottom", self.floor)
+        if side in ("south", "north"):
+            face = +1 if side == "south" else -1
+            inner = line + face * 70
+            origin, eu = ((b, floor, inner), (-1, 0, 0)) if face > 0 else ((a, floor, inner), (1, 0, 0))
+        else:
+            face = 1 if side == "west" else -1
+            inner = line + face * 70
+            origin, eu = ((inner, floor, a), (0, 0, 1)) if face > 0 else ((inner, floor, b), (0, 0, -1))
+        self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
+                                     ev=(0, -1, 0), lu=b - a, lv=floor - top,
+                                     art_room=d.get("art_room"), art_dy=d.get("art_dy", 0)))
+        return name
 
     def _door_on_x_wall(self, side, line, z0, z1, top, material, frame, floor):
         mesh = self.mesh
@@ -1332,6 +1365,21 @@ class Builder:
             mesh.poly_away([at(end, spring, lo), at(end, spring, hi), at(end, top, hi), at(end, top, lo)], stone,
                            at(inward, (spring + top) / 2, line))
 
+    def _sloped_wall(self, axis, line, thick, a, b, bottom, top_a, top_b, material):
+        """A closed wall block along the arcade from a to b, `thick` deep, from
+        `bottom` up to a top sloping from top_a (at a) to top_b (at b)."""
+        lo, hi = line - thick / 2, line + thick / 2
+
+        def at(s_, y, off):
+            return (off, y, s_) if axis == "z" else (s_, y, off)
+        inside = at((a + b) / 2, (bottom + (top_a + top_b) / 2) / 2, line)
+        mesh = self.mesh
+        for off in (lo, hi):
+            mesh.poly_away([at(a, bottom, off), at(b, bottom, off), at(b, top_b, off), at(a, top_a, off)], material, inside)
+        mesh.poly_away([at(a, top_a, lo), at(b, top_b, lo), at(b, top_b, hi), at(a, top_a, hi)], material, inside)
+        mesh.poly_away([at(a, bottom, lo), at(a, top_a, lo), at(a, top_a, hi), at(a, bottom, hi)], material, inside)
+        mesh.poly_away([at(b, bottom, lo), at(b, top_b, lo), at(b, top_b, hi), at(b, bottom, hi)], material, inside)
+
     def arcades(self):
         mesh = self.mesh
         for index, arc in enumerate(self.items("arcade")):
@@ -1348,6 +1396,7 @@ class Builder:
             for k, c in enumerate(cols):
                 self.mark(f"{label}.column{k}", "column")
                 ped = pedestals.get(str(c)) if isinstance(pedestals, dict) else None
+                ped = ped or arc.get("pedestal")      # every column on a pedestal (the hall's)
                 # A great column on a pedestal may rise past the springing to
                 # carry the gallery itself (`top`), the arches meeting its shaft.
                 col_top = ped.get("top", spring) if ped else spring
@@ -1376,7 +1425,25 @@ class Builder:
                     self.arcade_bay(axis, line, a, b, spring, top, arc.get("thickness", 300), material=arc.get("material", "stone"))
             # Solid stone between the arch tops and the gallery above them.
             frieze = arc.get("frieze")
-            if frieze is not None and frieze < top:
+            spans = []
+            if "frieze_spans" in arc:
+                # An arcaded wall: the wall over the arches and the piers between
+                # them, each span [a, b, height] up to its own height (a gallery's
+                # underside, a stair's side), from the springing over the piers.
+                # [a, b, level_a, level_b] slopes from one to the other (under a
+                # stair's side, its top following the flight).
+                for span in arc["frieze_spans"]:
+                    a, b, level = span[0], span[1], span[2]
+                    if len(span) > 3:
+                        self.mark(f"{label}.frieze{len(spans)}", "frieze")
+                        self._sloped_wall(axis, line, thick, a, b, top, span[2], span[3], stone)
+                    else:
+                        spans.append((a, b, level, top))
+                    for p, q in zip([s for _, s in bays], [s for s, _ in bays[1:]]):
+                        lo, hi = max(a, p), min(b, q)
+                        if hi > lo:
+                            spans.append((lo, hi, top, spring))
+            elif frieze is not None and frieze < top:
                 # Over each run of arches and columns only: a gap in the
                 # arcade (a stair well) stays open.
                 runs = []
@@ -1385,12 +1452,15 @@ class Builder:
                         runs[-1][1] = max(runs[-1][1], b)
                     else:
                         runs.append([a, b])
-                for k, (a, b) in enumerate(runs):
-                    self.mark(f"{label}.frieze{k}", "frieze")
-                    if axis == "z":
-                        mesh.box((line - thick / 2, frieze, a), (line + thick / 2, top, b), stone)
-                    else:
-                        mesh.box((a, frieze, line - thick / 2), (b, top, line + thick / 2), stone)
+                spans = [(a, b, frieze, top) for a, b in runs]
+            for k, (a, b, upper, lower) in enumerate(spans):
+                if upper >= lower:
+                    continue
+                self.mark(f"{label}.frieze{k}", "frieze")
+                if axis == "z":
+                    mesh.box((line - thick / 2, upper, a), (line + thick / 2, lower, b), stone)
+                else:
+                    mesh.box((a, upper, line - thick / 2), (b, lower, line + thick / 2), stone)
             # Pilasters: square piers from the floor to the arcade top where
             # an arcade ends against a wall or a gallery edge.
             for k, pil in enumerate(arc.get("pilasters", [])):
@@ -2226,6 +2296,8 @@ class Builder:
         # adjacent corners `a` and `b` given), cut from `camera`'s background,
         # or `like` another material, sharing the tile that one gets.
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
+        # Door leaves with their own art (room3d_door_art): neither painted nor tiled.
+        lines += [f"{rule} {leaf['material']}" for leaf in getattr(self, "door_leaves", []) for rule in ("nopaint", "notile")]
         # Polished metal (armour): its tiled facets are shaded as steel.
         lines += [f"projset shine.{m} 1" for m in self.reading.get("shiny", [])]
         for e in self.reading.get("exemplar", []):
@@ -2455,6 +2527,10 @@ def load_reading(path):
                 "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing", "tile_brightness",
                 "untiled", "unpainted", "shiny", "exemplar", "art_offset"):
         base.pop(key, None)
+    for entry in base.get("door", []):
+        # Their art is the base room's (room3d_door_art, through its cameras).
+        entry.setdefault("art_room", base_spec["reading"])
+        entry["art_dy"] = entry.get("art_dy", 0) + dy
     for section, value in base.items():
         if isinstance(value, dict) and section in _Y_KEYS:
             _shift_y(value, _Y_KEYS[section], dy)
@@ -2476,6 +2552,52 @@ def load_reading(path):
     return merged
 
 
+def paint_door_leaves(builder, rdt, out):
+    """Texture the `doorart` leaves from the HD art of the cameras that see
+    them (room3d_door_art): a door inherited from a base reading uses that
+    room's cameras and art, moved by the inheritance shift."""
+    if not builder.door_leaves:
+        return
+    import room3d_door_art
+    from room3d_render import art_path, default_hd_root, load_rgb
+    from survey_room3d import survey
+    hd_root = default_hd_root()
+    rdt = Path(rdt)
+    own = builder.reading["room"]
+    offset = builder.reading.get("art_offset")
+    cache = {}
+
+    def room_cameras(room, dy):
+        if room == own:
+            cams = {c["index"]: dict(c) for c in builder.cameras}
+            if offset:
+                for c in cams.values():
+                    c["origin"] = [v + o for v, o in zip(c["origin"], offset)]
+                    c["target"] = [v + o for v, o in zip(c["target"], offset)]
+            return cams
+        source = rdt.parents[1] / f"Stage{room[4]}" / f"{room}.RDT"
+        cams = {c["index"]: dict(c) for c in survey(source)["cameras"]}
+        for c in cams.values():
+            c["origin"] = [c["origin"][0], c["origin"][1] + dy, c["origin"][2]]
+            c["target"] = [c["target"][0], c["target"][1] + dy, c["target"][2]]
+        return cams
+
+    def cameras_of(leaf):
+        return room_cameras(leaf.get("art_room") or own, leaf.get("art_dy", 0))
+
+    def art_of(leaf, index):
+        room = leaf.get("art_room") or own
+        key = (room, index)
+        if key not in cache:
+            path = art_path(int(room[4]), int(room[5:7], 16), index, hd_root, None)
+            cache[key] = load_rgb(path) if path else None
+        return cache[key]
+
+    shares = room3d_door_art.paint(out, builder.door_leaves, builder.mesh.lines, cameras_of, art_of)
+    for material, share in shares.items():
+        print(f"{material}: {share:.0%} of the leaf from the art")
+
+
 def build_reading(path, rdt, out, originals=None):
     reading = load_reading(path)
     builder = Builder(reading, rdt)
@@ -2486,6 +2608,7 @@ def build_reading(path, rdt, out, originals=None):
     (out / f"{name}.cameras").write_text(builder.hides_text())
     write_mtl(out, name, builder.palette.spec)
     builder.palette.write_textures(out, reading.get("seed", 1))
+    paint_door_leaves(builder, rdt, out)
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")
     # The runtime takes 200000 triangles and 400000 vertices after the

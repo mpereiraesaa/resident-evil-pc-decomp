@@ -28,6 +28,11 @@ tile_brightness = { panel = 2.2, wood = 2.2, "panel.stair" = 2.2, plaster = 0.9 
 # cross-fade so the two do not step (the tile is cut from camera 6's field).
 projection_fade = { carpet = 1200 }
 
+# Every door leaf takes its own texture rectified from the HD art of the
+# cameras that see it (tools/room3d_door_art.py): painted by the projection
+# the doors tore between two pictures or fell back to flat cartoon doors.
+door_art = true
+
 [shell]
 floor = 0
 ceiling = -20000
@@ -91,8 +96,8 @@ material = "door"
 # zone is the narrower span the player triggers it from).
 [[door]]
 wall = "east"
-span = [10000, 13700]
-top = -3550
+span = [9930, 13200]   # its leaves in camera 2's art (the casing 200 wider)
+top = -3580
 material = "door.blue"
 [[door]]
 wall = "east"
@@ -173,52 +178,83 @@ axis = "z"
 radius = 420
 line = 3820
 columns = [5900, 10370, 14830, 19320]
-spring = -3100
-top = -5200
-frieze = -6400
+spring = -3900   # the capitals' tops in camera 2's art (-3940): tall columns
+pedestal = { height = 900, size = 1450, capital = "tuscan" }   # square panelled pedestals (camera 2)
+top = -6400       # the arches crowned just under the gallery, no band above them (cameras 1, 2, 6)
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
-ends = [2087, 13972]
+ends = [2087, 22820]   # the last arch lands on the rear aisle's corner pier (block 17 / 7; cameras 5, 6)
 pilasters = [2387]   # the end arch against the south wall lands on a pier
 [[arcade]]
 axis = "z"
 radius = 420
 line = 30380
 columns = [5900, 10370, 14830, 19320]
-spring = -3100
-top = -5200
-frieze = -6400
+spring = -3900   # the capitals' tops in camera 2's art (-3940): tall columns
+pedestal = { height = 900, size = 1450, capital = "tuscan" }   # square panelled pedestals (camera 2)
+top = -6400       # the arches crowned just under the gallery, no band above them (cameras 1, 2, 6)
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
-ends = [2087, 13972]
+ends = [2087, 22820]   # the last arch lands on the rear aisle's corner pier (block 17 / 7; cameras 5, 6)
 pilasters = [2387]   # the end arch against the south wall lands on a pier
-# Front arcade under the north gallery (free-standing columns from circles 16 and 2)
+# The two great columns (collision circles 16 and 2, r ~1000: their square
+# pedestals) stand free at the stair foot on dado-high panelled pedestals and
+# rise to the north gallery's underside, with the leaf capitals the art
+# paints (cameras 1, 2, 5, 6). The art has no arches from them to the side
+# arcades or the stair: those, and the piers they needed, stood in front of
+# the west and east doors and beside the stair as floor-to-ceiling posts.
+[[column]]
+at = [9297, 16012]
+top = -6400
+radius = 520
+capital = "bell"
+pedestal = { height = 1200, size = 1900 }   # camera 2: its top at -1211
+[[column]]
+at = [24948, 15891]
+top = -6400
+radius = 520
+capital = "bell"
+pedestal = { height = 1200, size = 1900 }   # camera 2: its top at -1211
+
+# Rear aisle behind the stair. Its front (z 22700-23130) is a white marble
+# wall on the six square piers (collision blocks 17, 13, 14 | 5, 6, 7) with
+# round arches between them (camera 2: springing at about -2900, crowns
+# -4500 to -4600 at z 22700), the wall rising over them to the gallery's
+# underside, or, beside the stair wells, to the side flights' undersides. The
+# central flight lands between piers 14 and 5. Behind the wall a dark flat
+# ceiling (cameras 3 and 4) on the piers; under the landing and the side
+# flights' first three steps (over piers 14 and 5) the landing's slab.
 [[arcade]]
 axis = "x"
-radius = 420
-line = 16000
-columns = [9297, 24900]
-spring = -3100
-top = -5200
-frieze = -6400
-thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
-bays = [[4014, 8777], [9817, 14166], [19924, 24380], [25420, 30183]]   # the stair well breaks the middle bay
-# The arches beside the stair well land on the stair's panelled sides
-# (collision 18 and 9): dark wood piers there (cameras 1, 5 and 6 show the
-# stair's wood rising to the arches), marble ones where the arcade meets the
-# side galleries. Without them those arches ended in the air.
-pilasters = [4014, { at = 14466, material = "panel.stair" }, { at = 19624, material = "panel.stair" }, 30183]
-# The two great columns (collision circles 16 and 2, r ~1000: their square
-# pedestals) rise on dado-high pedestals to the gallery's underside, with the
-# leaf capitals the art paints (cameras 2, 5, 6).
-pedestals = { "9297" = { height = 1500, size = 1900, top = -6400, radius = 520 }, "24900" = { height = 1500, size = 1900, top = -6400, radius = 520 } }
-# Rear aisle behind the stair: a low flat ceiling on square piers
-# (cameras 3 and 4 look along it); the piers are at the end of the file.
-# Its middle is the stair's landing, carpeted, in front of the window.
+line = 22915
+columns = []
+bays = [[4472, 7293], [9093, 12858]]
+spring = -2800
+top = -4825
+thickness = 430
+# Beside the wells the wall rises to 600 under the side flight's treads (its
+# dark panelled side shows above it, as in camera 2), never below the arches.
+frieze_spans = [[2092, 10170, -6400], [10170, 12140, -6200, -4825]]
+[[arcade]]
+axis = "x"
+line = 22915
+columns = []
+bays = [[21073, 25000], [26800, 29725]]
+spring = -2800
+top = -4825
+thickness = 430
+frieze_spans = [[21804, 23814, -4825, -6200], [23814, 32105, -6400]]
 [[slab]]
-box = [2092, 23130, 13752, 26827]
+box = [2092, 23130, 12857, 26827]
+top = -4925
+thickness = 100
+top_material = "coffer"
+bottom_material = "coffer"
+[[slab]]
+box = [12857, 23130, 13752, 26827]
 top = -4300
 thickness = 400
-top_material = "marble"   # seen from the 2F through the back of the wells: marble in the art
+top_material = "marble"
 bottom_material = "coffer"
+edges = ["south"]
 [[slab]]
 box = [13752, 23130, 20178, 26827]
 top = -4300
@@ -226,10 +262,17 @@ thickness = 400
 top_material = "carpet"
 bottom_material = "coffer"
 [[slab]]
-box = [20178, 23130, 32105, 26827]
+box = [20178, 23130, 21073, 26827]
 top = -4300
 thickness = 400
-top_material = "marble"   # seen from the 2F through the back of the wells: marble in the art
+top_material = "marble"
+bottom_material = "coffer"
+edges = ["south"]
+[[slab]]
+box = [21073, 23130, 32105, 26827]
+top = -4925
+thickness = 100
+top_material = "coffer"
 bottom_material = "coffer"
 
 
@@ -239,7 +282,7 @@ box = [2092, 2087, 4014, 13972]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["east"]
 edge_band = [{ side = "east", width = 450, material = "stone" }]
 rails = [{ side = "east", height = 1850 }]
@@ -248,7 +291,7 @@ box = [30183, 2087, 32105, 13972]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["west"]
 edge_band = [{ side = "west", width = 450, material = "stone" }]
 rails = [{ side = "west", height = 1850 }]
@@ -264,7 +307,7 @@ box = [2092, 13972, 9990, 23130]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["south", "east"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
 rails = [{ side = "south", height = 1850, span = [4014, 9990], newels = [true, false] }, { side = "east", height = 1450, span = [17650, 23130], newels = [true, false] }]
@@ -273,14 +316,14 @@ box = [2092, 23130, 10170, 26827]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["east"]
 [[slab]]
 box = [9990, 13972, 24310, 17650]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["south", "north"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
 rails = [{ side = "south", height = 1850, newels = [false, false] }, { side = "north", height = 1450 }]
@@ -289,7 +332,7 @@ box = [24310, 13972, 32105, 23130]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["south", "west"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
 rails = [{ side = "south", height = 1850, span = [24310, 30183], newels = [false, true] }, { side = "west", height = 1450, span = [17650, 23130], newels = [true, false] }]
@@ -298,31 +341,53 @@ box = [23814, 23130, 32105, 26827]
 top = -6800
 thickness = 400
 top_material = "carpet"
-bottom_material = "plaster"
+bottom_material = "stone"
 edges = ["west"]
 
 # The side flights: from the landing along the north wall up to the
 # galleries (blocks 8, 9), the wells' banister on their open side.
 [[stair]]
-x = [10170, 13752]
+x = [12856.5, 13752]
 z = [23130, 26827]
 direction = "west"
 base = -4300
-top = -6800
-steps = 12
+top = -4925
+steps = 3
 tread_material = "runner"
-rails = [{ side = "south", height = 1000 }]
+rails = [{ side = "south", height = 1000, newels = [true, false] }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
-x = [20178, 23814]
+x = [10170, 12856.5]
+z = [23130, 26827]
+direction = "west"
+base = -4925
+top = -6800
+steps = 9
+tread_material = "runner"
+rails = [{ side = "south", height = 1000, newels = [false, true] }]
+under_sides = ["south"]
+under_material = "panel.stair"
+[[stair]]
+x = [20178, 21073.5]
 z = [23130, 26827]
 direction = "east"
 base = -4300
-top = -6800
-steps = 12
+top = -4925
+steps = 3
 tread_material = "runner"
-rails = [{ side = "south", height = 1000 }]
+rails = [{ side = "south", height = 1000, newels = [true, false] }]
+under_sides = ["south"]
+under_material = "panel.stair"
+[[stair]]
+x = [21073.5, 23814]
+z = [23130, 26827]
+direction = "east"
+base = -4925
+top = -6800
+steps = 9
+tread_material = "runner"
+rails = [{ side = "south", height = 1000, newels = [false, true] }]
 under_sides = ["south"]
 under_material = "panel.stair"
 
@@ -375,17 +440,17 @@ like = "panel"
 [[exemplar]]
 material = "wood"
 like = "panel"
-# The arcades' columns, arches and friezes are smooth pale stone in the art
-# (only the floor is strongly veined): they tile from a square of camera 2's
-# view of the east column at z 10370 (its shaft, faintly veined cream
-# marble), lit to the art's brightness.
+# The arcades' columns, arches and walls are smooth pale stone in the art
+# (only the floor is strongly veined), lit to the art's brightness.
 [[exemplar]]
 material = "stone"
 camera = 2
-at = [30127, -2250, 10003]   # the middle third of the shaft, where its curve barely shades the stone
-a = [29951, -2250, 10246]
-b = [30127, -2550, 10003]
-side = 300
+# A flat square of the rear aisle's white marble wall over the pier between
+# its two east arches (the column shaft's curve striped the tile).
+at = [25300, -5400, 22700]
+a = [25900, -5400, 22700]
+b = [25300, -6000, 22700]
+side = 600
 # The rug's few unseen pieces (behind the newels) and the gallery carpets.
 [[exemplar]]
 material = "carpet"
@@ -535,39 +600,38 @@ at = [-3600, 29000]
 strength = 0.34
 reach = 5500
 
-# Rear aisle piers: the six collision blocks 17, 13, 14, 5, 6, 7 (z ~23750).
+# Rear aisle piers: the six collision blocks 17, 13, 14, 5, 6, 7, their
+# fronts 120 behind the wall's face (the capitals flush with it); the corner
+# piers stand against the side walls and take the side arcades' last arches.
+# Under the aisle ceiling (-4825), or under the landing's slab (-3900) for
+# the two beside the central flight.
 [[column]]
-at = [2909, 23730]
-top = -3900   # under the aisle ceiling slab (its underside), not through it
-radius = 600
+at = [3372, 23920]   # its plinth (1280) against the west wall
+top = -4825
+radius = 1100
 square = "pier"
-
 [[column]]
-at = [8193, 23738]
-top = -3900   # under the aisle ceiling slab (its underside), not through it
-radius = 600
+at = [8193, 23720]
+top = -4825
+radius = 900
 square = "pier"
-
 [[column]]
-at = [13598, 23664]
-top = -3900   # under the aisle ceiling slab (its underside), not through it
-radius = 600
+at = [13708, 23670]
+top = -3900
+radius = 850
 square = "pier"
-
 [[column]]
-at = [20484, 23868]
-top = -3900   # under the aisle ceiling slab (its underside), not through it
-radius = 600
+at = [20123, 23770]
+top = -3900
+radius = 950
 square = "pier"
-
 [[column]]
-at = [26100, 23787]
-top = -3900   # under the aisle ceiling slab (its underside), not through it
-radius = 600
+at = [25900, 23720]
+top = -4825
+radius = 900
 square = "pier"
-
-[[column]]   # its plinth stops at the east wall (x 32105): the art's pier stands against it
-at = [31325, 23850]
-top = -3900   # under the aisle ceiling slab (its underside), not through it
-radius = 600
+[[column]]
+at = [30825, 23920]   # its plinth (1280) against the east wall
+top = -4825
+radius = 1100
 square = "pier"

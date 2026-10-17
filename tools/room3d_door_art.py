@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Door leaves textured from the original art, rectified (docs/ROOM3D_QUALITY_PLAN.md 4.2).
+
+A door is the thing the player walks up to and looks at: painted from the
+fixed cameras' projection it either tears between two pictures or, when no
+camera covers it, falls back to a flat procedural door that reads as a
+cartoon next to the rendered art. Instead each door leaf (the builder's
+`doorart.N` material, one rectangle with UVs over the whole leaf) gets its own
+texture cut from the HD backgrounds: for every texel of the leaf, the camera
+that sees that spot largest without anything in front of it, sampled from its
+art. Texels no camera sees are mirrored from the other half of the leaf (doors
+are symmetric), and anything still empty is the procedural door recoloured to
+the art's tone. The projection leaves these materials alone ("nopaint" and
+"notile" in the .cameras sidecar).
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from room3d_projection import camera_basis  # noqa: E402
+
+SIZE = 512            # texture side (texels)
+GRID = 48             # visibility samples per side of the leaf
+NEAR = 200.0
+MIN_DENSITY = 0.02    # art pixels per room unit below which a view is too far to use
+MARGIN = 400.0        # room units around an occluder also counted hidden: the
+                      # reading's columns stand up to ~200 off the art's, and
+                      # the art's bases and capitals are wider than the mesh's
+
+
+def mesh_triangles(lines):
+    """(n, 3, 3) triangles of an OBJ given as lines (polygons fanned)."""
+    verts, tris = [], []
+    for line in lines:
+        if line.startswith("v "):
+            verts.append([float(v) for v in line.split()[1:4]])
+        elif line.startswith("f "):
+            idx = [int(ref.split("/")[0]) - 1 for ref in line.split()[1:]]
+            for k in range(1, len(idx) - 1):
+                tris.append((idx[0], idx[k], idx[k + 1]))
+    verts = np.array(verts, np.float64)
+    return verts[np.array(tris, int)] if tris else np.zeros((0, 3, 3))
+
+
+def project(points, camera):
+    """320x240 screen x, y and view depth of room points for an RDT camera."""
+    view = (np.asarray(points, float) - np.array(camera["origin"], float)) @ camera_basis(camera).T
+    z = view[..., 2]
+    safe = np.maximum(z, 1.0)
+    return view[..., 0] / safe * camera["fov"] + 160.0, view[..., 1] / safe * camera["fov"] + 120.0, z
+
+
+def segment_blocked(starts, end, triangles):
+    """True for each start whose straight segment to `end` crosses a triangle."""
+    blocked = np.zeros(len(starts), bool)
+    if len(triangles) == 0:
+        return blocked
+    v0 = triangles[:, 0][None]
+    e1 = (triangles[:, 1] - triangles[:, 0])[None]
+    e2 = (triangles[:, 2] - triangles[:, 0])[None]
+    for i in range(0, len(starts), 64):
+        o = starts[i:i + 64, None, :]
+        d = end[None, None, :] - o                     # segment, t in (0, 1)
+        p = np.cross(d, e2)
+        det = np.einsum("rtk,rtk->rt", e1.repeat(len(o), 0), p)
+        ok = np.abs(det) > 1e-6
+        inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+        s = o - v0
+        u = np.einsum("rtk,rtk->rt", s, p) * inv
+        q = np.cross(s, e1)
+        v = np.einsum("rtk,rtk->rt", d, q) * inv
+        t = np.einsum("rtk,rtk->rt", e2.repeat(len(o), 0), q) * inv
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-4) & (t < 0.999)
+        blocked[i:i + 64] = hit.any(axis=1)
+    return blocked
+
+
+def bilinear(image, x, y):
+    h, w = image.shape[:2]
+    x = np.clip(x, 0, w - 1.001)
+    y = np.clip(y, 0, h - 1.001)
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = (x - x0)[..., None], (y - y0)[..., None]
+    a, b = image[y0, x0], image[y0, x0 + 1]
+    c, d = image[y0 + 1, x0], image[y0 + 1, x0 + 1]
+    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+
+
+def dilate(mask, cells):
+    """Grow a boolean mask by `cells` in each direction (a square kernel)."""
+    out = mask.copy()
+    for dy in range(-cells, cells + 1):
+        for dx in range(-cells, cells + 1):
+            shifted = np.zeros_like(mask)
+            ys = slice(max(dy, 0), mask.shape[0] + min(dy, 0))
+            yd = slice(max(-dy, 0), mask.shape[0] + min(-dy, 0))
+            xs = slice(max(dx, 0), mask.shape[1] + min(dx, 0))
+            xd = slice(max(-dx, 0), mask.shape[1] + min(-dx, 0))
+            shifted[yd, xd] = mask[ys, xs]
+            out |= shifted
+    return out
+
+
+def extend_columns(colour, filled):
+    """Fill the gaps of each texel column from its nearest painted texel above
+    or below (a door's stiles and rails run vertically and horizontally: a
+    hidden top or bottom rail continues the picture, not a foreign camera)."""
+    colour, filled = colour.copy(), filled.copy()
+    rows = np.arange(colour.shape[0])
+    for x in range(colour.shape[1]):
+        have = np.nonzero(filled[:, x])[0]
+        if len(have) == 0 or len(have) == len(rows):
+            continue
+        nearest = have[np.abs(rows[:, None] - have[None, :]).argmin(axis=1)]
+        colour[:, x] = colour[nearest, x]
+        filled[:, x] = True
+    return colour, filled
+
+
+def leaf_points(leaf, us, vs):
+    """Room points of leaf parameters u, v in [0, 1] (v = 0 at the floor)."""
+    o, eu, ev = (np.array(leaf[k], float) for k in ("origin", "eu", "ev"))
+    return o + us[..., None] * eu * leaf["lu"] + vs[..., None] * ev * leaf["lv"]
+
+
+def rectify(leaf, cameras, art, triangles):
+    """(SIZE, SIZE, 3) texture of one leaf and the share of it taken from art.
+
+    Row 0 of the image is the top of the leaf; column 0 is u = 0."""
+    normal = np.cross(np.array(leaf["eu"], float), np.array(leaf["ev"], float))
+    centre = leaf_points(leaf, np.array(0.5), np.array(0.5))
+    # Visibility on a coarse grid, per camera.
+    g = (np.arange(GRID) + 0.5) / GRID
+    gu, gv = np.meshgrid(g, 1.0 - g)                       # row 0 = top
+    grid_pts = leaf_points(leaf, gu, gv).reshape(-1, 3)
+    t = (np.arange(SIZE) + 0.5) / SIZE
+    tu, tv = np.meshgrid(t, 1.0 - t)
+    texel_pts = leaf_points(leaf, tu, tv)
+    views = []
+    corners = leaf_points(leaf, np.array([0, 1, 1, 0.0]), np.array([0, 0, 1, 1.0]))
+    for index, camera in cameras.items():
+        image = art.get(index)
+        if image is None:
+            continue
+        eye = np.array(camera["origin"], float)
+        if np.dot(eye - centre, normal) <= 0:
+            continue                                         # sees the leaf from behind
+        sx, sy, z = project(corners, camera)
+        if (z <= NEAR).any() or sx.max() < 0 or sx.min() > 320 or sy.max() < 0 or sy.min() > 240:
+            continue
+        # Triangles in front of the leaf in this camera's view: candidates to hide it.
+        tx, ty, tz = project(triangles.reshape(-1, 3), camera)
+        tx, ty, tz = tx.reshape(-1, 3), ty.reshape(-1, 3), tz.reshape(-1, 3)
+        front = (tz.max(axis=1) > NEAR) & (tz.min(axis=1) < z.max()) \
+            & (tx.max(axis=1) >= sx.min()) & (tx.min(axis=1) <= sx.max()) \
+            & (ty.max(axis=1) >= sy.min()) & (ty.min(axis=1) <= sy.max())
+        starts = grid_pts + normal * 25.0
+        visible = ~segment_blocked(starts, eye, triangles[front])
+        gx, gy, gz = project(grid_pts, camera)
+        visible &= (gz > NEAR) & (gx >= 0) & (gx < 320) & (gy >= 0) & (gy < 240)
+        hidden = ~visible.reshape(GRID, GRID)
+        cell = max(leaf["lu"], leaf["lv"]) / GRID
+        visible = ~dilate(hidden, int(np.ceil(MARGIN / cell)))
+        # Texel scores: art pixels per room unit, zero where hidden.
+        px, py, pz = project(texel_pts, camera)
+        cos = np.clip(np.einsum("ijk,k->ij", eye - texel_pts, normal) / np.linalg.norm(eye - texel_pts, axis=-1), 0, 1)
+        density = camera["fov"] * (image.shape[1] / 320.0) / np.maximum(pz, 1.0) * cos
+        vis = visible[np.minimum((np.arange(SIZE) * GRID) // SIZE, GRID - 1)][:, np.minimum((np.arange(SIZE) * GRID) // SIZE, GRID - 1)]
+        score = np.where(vis & (pz > NEAR) & (px >= 0) & (px < 320) & (py >= 0) & (py < 240), density, -1.0)
+        score[score < MIN_DENSITY] = -1.0
+        if (score > 0).any():
+            views.append((float(np.clip(score, 0, None).sum()), index, score,
+                          bilinear(image, px * image.shape[1] / 320.0, py * image.shape[0] / 240.0)))
+    # One primary camera paints all it sees (the one that sees the most of the
+    # leaf largest): a door from one picture, not a patchwork. What it cannot
+    # see comes first from its own picture of the other half (doors are
+    # symmetric, and the same light), then from the other cameras, best first.
+    colour = np.zeros((SIZE, SIZE, 3), np.float32)
+    filled = np.zeros((SIZE, SIZE), bool)
+    for k, (_, index, score, sample) in enumerate(sorted(views, key=lambda v: -v[0])):
+        take = (score > 0) & ~filled
+        colour[take] = sample[take]
+        filled |= take
+        if k == 0:
+            mirror = filled[:, ::-1] & ~filled
+            colour[mirror] = colour[:, ::-1][mirror]
+            filled |= mirror
+            if leaf["lu"] > 2400:
+                # A double door: its two leaves are copies, so a strip hidden
+                # on one (behind a column) is the same strip of the other.
+                half = SIZE // 2
+                shifted = np.roll(colour, half, axis=1)
+                have = np.roll(filled, half, axis=1) & ~filled
+                colour[have] = shifted[have]
+                filled |= have
+            colour, filled = extend_columns(colour, filled)
+    share = float(filled.mean())
+    return colour, filled, share
+
+
+def recolour(procedural, colour, filled):
+    """The procedural door, scaled to the mean tone of the art that was found."""
+    if not filled.any():
+        return procedural
+    target = colour[filled].mean(axis=0)
+    mean = procedural.reshape(-1, 3).mean(axis=0) + 1e-3
+    return np.clip(procedural * (target / mean), 0, 255)
+
+
+def paint(out, leaves, mesh_lines, cameras_of, art_of):
+    """Overwrite each leaf's texture in `out` with its rectified art.
+
+    `cameras_of(leaf)` gives {index: camera} in the frame of the mesh;
+    `art_of(leaf, index)` gives that camera's background (float RGB) or None.
+    Returns {material: share of the leaf painted from art}."""
+    if not leaves:
+        return {}
+    triangles = mesh_triangles(mesh_lines)
+    shares = {}
+    for leaf in leaves:
+        cameras = cameras_of(leaf)
+        art = {i: art_of(leaf, i) for i in cameras}
+        colour, filled, share = rectify(leaf, cameras, art, triangles)
+        path = out / leaf["map"]
+        procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
+        base = recolour(procedural, colour, filled)
+        result = np.where(filled[..., None], colour, base)
+        Image.fromarray(np.clip(result, 0, 255).astype(np.uint8)).save(path)
+        shares[leaf["material"]] = share
+    return shares

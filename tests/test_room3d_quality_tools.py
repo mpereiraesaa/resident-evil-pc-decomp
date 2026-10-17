@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import room3d_audit  # noqa: E402
 import room3d_complaints  # noqa: E402
+import room3d_door_art  # noqa: E402
 import room3d_gate  # noqa: E402
 import room3d_paint_audit  # noqa: E402
 import room3d_render  # noqa: E402
@@ -365,6 +366,58 @@ class LedgerTests(unittest.TestCase):
         self.assertFalse(room3d_gate.count_complete('11/12'))
         self.assertFalse(room3d_gate.count_complete('0/0'))
         self.assertFalse(room3d_gate.count_complete('-'))
+
+
+class DoorArtTests(unittest.TestCase):
+    """Door leaves textured from the art (tools/room3d_door_art.py)."""
+
+    def test_door_art_gives_each_leaf_its_own_unpainted_material(self):
+        builder, mesh = build('[[door]]\nwall = "west"\nspan = [4000, 5800]\ntop = -3300\n', top='door_art = true\n')
+        self.assertEqual([leaf['material'] for leaf in builder.door_leaves], ['doorart.0'])
+        leaf = builder.door_leaves[0]
+        self.assertEqual((leaf['lu'], leaf['lv']), (1800, 3300))
+        self.assertTrue(builder.palette.spec['doorart.0']['emissive'])
+        self.assertIn('usemtl doorart.0', mesh.lines)
+        self.assertIn('nopaint doorart.0', builder.hides_text().splitlines())
+        self.assertIn('notile doorart.0', builder.hides_text().splitlines())
+
+    def test_leaf_points_span_the_leaf(self):
+        leaf = dict(origin=(100, 0, 4000), eu=(0, 0, 1), ev=(0, -1, 0), lu=1800, lv=3300)
+        corners = room3d_door_art.leaf_points(leaf, np.array([0.0, 1.0]), np.array([0.0, 1.0]))
+        np.testing.assert_allclose(corners, [[100, 0, 4000], [100, -3300, 5800]])
+
+    def test_segment_blocked_by_a_wall_between(self):
+        wall = np.array([[[-500, -500, 500], [500, -500, 500], [0, 500, 500]]], float)
+        starts = np.array([[0, 0, 0], [3000, 0, 0]], float)
+        blocked = room3d_door_art.segment_blocked(starts, np.array([0, 0, 1000.0]), wall)
+        self.assertEqual(blocked.tolist(), [True, False])
+
+    def test_extend_columns_continues_the_nearest_texel(self):
+        colour = np.zeros((4, 2, 3), np.float32)
+        filled = np.zeros((4, 2), bool)
+        colour[1, 0], filled[1, 0] = (10, 20, 30), True
+        out, done = room3d_door_art.extend_columns(colour, filled)
+        self.assertTrue(done[:, 0].all())
+        self.assertEqual(out[3, 0].tolist(), [10, 20, 30])
+        self.assertFalse(done[:, 1].any())          # an empty column is left for the fallback
+
+    def test_dilate_grows_a_mask(self):
+        mask = np.zeros((5, 5), bool)
+        mask[2, 2] = True
+        self.assertEqual(int(room3d_door_art.dilate(mask, 1).sum()), 9)
+
+
+class ArcadedWallTests(unittest.TestCase):
+    def test_frieze_spans_fill_over_piers_and_slope(self):
+        builder, mesh = build('[[arcade]]\naxis = "x"\nline = 7000\ncolumns = []\n'
+                              'bays = [[2500, 4000], [5000, 6500]]\nspring = -1500\ntop = -2600\nthickness = 400\n'
+                              'frieze_spans = [[1764, 4500, -3800], [4500, 7074, -2700, -3600]]\n')
+        points = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        # The wall over the pier between the arches, from the springing up.
+        self.assertTrue(any(4000 <= x <= 5000 and abs(y + 1500) < 1 for x, y, _ in points))
+        # The sloped span: its top runs from -2700 at x 4500 to -3600 at x 7074.
+        self.assertTrue(any(abs(x - 4500) < 1 and abs(y + 2700) < 1 for x, y, _ in points))
+        self.assertTrue(any(abs(x - 7074) < 1 and abs(y + 3600) < 1 for x, y, _ in points))
 
 
 if __name__ == '__main__':

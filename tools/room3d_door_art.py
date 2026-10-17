@@ -232,7 +232,11 @@ def rectify(leaf, cameras, art, triangles):
             # One whole leaf as its camera shows it (u0..u1 of the doorway),
             # widened to half the door and mirrored into the other leaf.
             u0, u1 = leaf["leaf_crop"]
-            part = colour[:, int(u0 * SIZE):max(int(u1 * SIZE), int(u0 * SIZE) + 1)]
+            c0, c1 = int(u0 * SIZE), max(int(u1 * SIZE), int(u0 * SIZE) + 1)
+            # Rows the camera does not see (the head under an arch) continue the
+            # leaf's own rail and stiles from below, never black.
+            part, _ = extend_columns(colour[:, c0:c1], filled[:, c0:c1])
+            part, _ = extend_rows(part, np.ones(part.shape[:2], bool) & (part.sum(axis=2) > 0))
             half = np.asarray(Image.fromarray(np.clip(part, 0, 255).astype(np.uint8)).resize((SIZE // 2, SIZE)), np.float32)
             return np.concatenate([half, half[:, ::-1]], axis=1), np.ones_like(filled), float(filled.mean())
         if k == 0 and leaf.get("mirror", True) and leaf["material"].startswith("doorart") and filled.mean() < 0.98:

@@ -10,6 +10,12 @@ room = "ROOM6050"
 title = "Dining room (return)"
 seed = 1050
 backdrop = [6]
+# One model for the dining room and its gallery (ROOM2020 is this reading
+# moved down a storey): level 0 the room, level 1 the balcony storey at -6500
+# (end of file). Every surface keeps a texture cut once from the art.
+static_paint = true
+door_art = true
+static_gain = 2.4   # the reading's dim light (ambient 0.13) was for projected art: lit to the art's level
 # The gallery balusters are thinner and more closely set than the art's:
 # painted, they stripe with whatever stands behind them. Dark wood instead.
 # The vase is two plain cylinders and the posts are thinner in the mesh than
@@ -87,6 +93,7 @@ b = [3455, -3300, 9680]
 [shell]
 floor = 0
 ceiling = -12500
+auto_ceiling = false   # the same model for both storeys: no ceiling raised for one room's cameras
 floor_material = "checker"
 wall_material = "marble"
 ceiling_material = "coffer"
@@ -124,6 +131,15 @@ door = [0.26, 0.17, 0.10]
 "wood.frame" = [0.08, 0.06, 0.05]
 iron = [0.05, 0.05, 0.05]
 "wood.window" = [0.55, 0.38, 0.20]
+# Level 1 (the gallery storey)
+"plaster.upper" = [0.7, 0.64, 0.5]
+"panel.frieze" = [0.46, 0.12, 0.1]
+"glass.south" = [0.55, 0.58, 0.55]
+"carpet.floor" = { color = [0.5, 0.12, 0.1], motif = [0.78, 0.62, 0.3], tile = [2600, 2600] }
+"wood.upper" = [0.24, 0.15, 0.09]
+"planks.ceiling" = [0.46, 0.38, 0.28]
+"panel.lower" = { color = [0.62, 0.56, 0.44], tile = [1500, 3000] }
+"plaster.ceiling" = { color = [0.7, 0.64, 0.52], stains = 0.2 }
 
 [lighting]
 ambient = [0.13, 0.115, 0.09]
@@ -132,6 +148,8 @@ ambient = [0.13, 0.115, 0.09]
 box = [2100, 1760, 32016, 14800]   # west wall set back behind the counters (block 4 is their front);
                                    # north and south walls where cams 1, 4 and 5 agree on the paintings,
                                    # ~400-550 beyond the collision (the dado foot on cams 0, 1, 2 too)
+ceiling = -5650      # the walls stop under the galleries (their underside); the middle is
+open_ceiling = true  # open to the gallery storey (level 1)
 
 # Doors: tea room (north), main hall (east, double)
 [[door]]
@@ -160,51 +178,6 @@ glass = "glass_dark"
 frame = "wood.window"
 strength = 0.18
 reach = 6000
-[[window]]
-wall = "west"
-kind = "arch"
-at = 8420
-half = 1450
-sill = -8200
-height = 3700
-strength = 0.30
-reach = 9000
-
-# Upper gallery around three sides, open to the fireplace end
-[[slab]]
-box = [2100, 1760, 32016, 4000]   # fascia edges fitted on cam4 (south) and cam5 (north)
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["north"]
-rails = [{ side = "north", span = [4800, 29300], height = 1200, material = "wood.rail" }]
-[[slab]]
-box = [2100, 12750, 32016, 14800]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["south"]
-rails = [{ side = "south", span = [4800, 29300], height = 1200, material = "wood.rail" }]
-[[slab]]
-box = [28850, 4000, 32016, 12750]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["west"]
-rails = [{ side = "west", height = 1200, material = "wood.rail" }]
-
-[[slab]]
-box = [2100, 4000, 5150, 12750]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["east"]
-rails = [{ side = "east", height = 1200, material = "wood.rail" }]
-
 # Flat fascias on columns at both ends (cam0, cam2: no arches)
 # Shafts fitted to the art (cams 0, 3): thinner than the collision circles,
 # and the west pair's south one stands 200 north of its circle's centre.
@@ -260,14 +233,6 @@ kind = "box"
 box = [2100, 13190, 3700, 14800]
 top = -1500
 material = "wood.counter"
-[[object]]          # carved red screen above the east gallery (cam0, cam1)
-kind = "wall_band"
-wall = "east"
-span = [5600, 11000]
-y = [-9800, -6700]
-material = "panel.carved"
-rail = false
-
 [[object]]
 kind = "fireplace"        # front, shelf and opening measured on cam3
 wall = "west"
@@ -286,6 +251,7 @@ span = [7780, 8715]
 y = [-4630, -3150]
 material = "wallpaper.shield"
 rail = false
+art = true          # static paint: the shield rectified from the art
 [[object]]          # red tapestries either side
 kind = "wall_band"
 wall = "west"
@@ -293,6 +259,7 @@ span = [4300, 5720]
 y = [-4370, -2450]
 material = "wallpaper.tapestry"
 rail = false
+art = true
 [[object]]
 kind = "wall_band"
 wall = "west"
@@ -300,6 +267,7 @@ span = [10900, 13180]
 y = [-4330, -2450]
 material = "wallpaper.tapestry"
 rail = false
+art = true
 
 [[object]]
 kind = "table"
@@ -443,3 +411,593 @@ y = [-6500,-1300]
 inset = 24
 material = "marble.northeast"
 rail = false
+
+# --------------------------------------------------------------- level 1 --
+# The gallery storey (ROOM2020's own reading, merged here 2026-10-17): the
+# dining room and its balcony are one model, ROOM2020 is this reading moved
+# down a storey (6500). Level 1 stands on the galleries at -6500; its walls,
+# windows, doors and lamps are found on its own zones.
+[[zone]]
+box = [1732, 1790, 31986, 4050]
+floor_along = "x"
+wall_groups = { west = "wall_west" }
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]
+box = [1732, 4050, 4914, 13068]
+wall_groups = { west = "wall_west" }
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]
+box = [29178, 4050, 31986, 13068]
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]
+box = [1732, 13068, 31986, 14650]
+floor_along = "x"
+wall_groups = { west = "wall_west" }
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]   # the void over the dining room
+box = [4914, 4050, 29178, 13068]
+open_floor = true
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+ceiling_art = true        # the painted ornament panel of the recess, from ROOM2020's camera 4
+art_room = "ROOM2020"
+art_dy = -6500
+
+[[slab]]
+box = [1732, 1760, 32016, 4050]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster.ceiling"
+edge_material = "stone"
+edges = ["north"]
+[[slab]]
+box = [1732, 13068, 32016, 14800]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster.ceiling"
+edge_material = "stone"
+edges = ["south"]
+[[slab]]
+box = [1732, 4050, 4914, 13068]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster.ceiling"
+edge_material = "stone"
+edges = ["east"]
+[[slab]]
+box = [29178, 4050, 32016, 13068]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster.ceiling"
+edge_material = "stone"
+edges = ["west"]
+[[object]]
+kind = "quad"
+at = [1732, -12000, 1790]
+u = [31986, -12000, 1790]
+v = [1732, -15100, 6000]
+flip = true
+material = "planks.ceiling"
+level = 1
+[[object]]
+kind = "quad"
+at = [1732, -12000, 14650]
+u = [31986, -12000, 14650]
+v = [1732, -15100, 10440]
+material = "planks.ceiling"
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 6000
+span = [1732, 31986]
+y = [-16000, -15100]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 10440
+span = [1732, 31986]
+y = [-16000, -15100]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 1790, 31986, 1940]
+top = -12000
+bottom = -11750
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 14500, 31986, 14650]
+top = -12000
+bottom = -11750
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 5520, 2232, 6480]
+top = -13900
+bottom = -10700
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 10020, 2232, 10980]
+top = -13900
+bottom = -10700
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 5400, 2392, 6600]
+top = -14200
+bottom = -13900
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 9900, 2392, 11100]
+top = -14200
+bottom = -13900
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 5440, 2332, 6560]
+top = -10700
+bottom = -9800
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 9940, 2332, 11060]
+top = -10700
+bottom = -9800
+material = "stone"
+level = 1
+[[object]]
+kind = "rail"
+from = [5000, 4150]
+to = [29100, 4150]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "rail"
+from = [5000, 12970]
+to = [29100, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "rail"
+from = [5000, 4150]
+to = [5000, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "rail"
+from = [29100, 4150]
+to = [29100, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "box"
+box = [5000, 4030, 29100, 4270]
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [5000, 12850, 29100, 13090]
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [4880, 4150, 5120, 12970]
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [28980, 4150, 29220, 12970]
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 4150]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 4150]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 12970]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 12970]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 5490]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 8030]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 10820]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 5490]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 8030]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 10820]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [6690, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [11420, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [16280, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [19950, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [6690, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [11420, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [16280, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [19950, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1790
+span = [1732, 31986]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 14650
+span = [1732, 31986]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1732
+span = [1790, 14650]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 31986
+span = [1790, 14650]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[door]]
+wall = "north"
+span = [4800, 7400]
+top = -10900
+material = "door"
+level = 1
+art_room = "ROOM2020"
+art_dy = -6500
+[[door]]
+wall = "east"
+span = [6250, 10250]
+top = -10850
+material = "door"
+level = 1
+art_room = "ROOM2020"
+art_dy = -6500
+[[window]]
+wall = "west"
+kind = "arch"
+at = 8250
+half = 1400
+sill = -8550
+height = 3550
+strength = 0.3
+reach = 8000
+level = 1
+art = true
+art_room = "ROOM2020"
+art_dy = -6500
+[[window]]
+wall = "south"
+kind = "arch"
+at = 3480
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 8540
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 13870
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 19200
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 24530
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 29700
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[wall_lamp]]
+wall = "west"
+at = [-11300, 3550]
+level = 1
+[[wall_lamp]]
+wall = "west"
+at = [-11300, 13100]
+level = 1
+[[wall_lamp]]
+wall = "east"
+at = [-11300, 3600]
+level = 1
+[[wall_lamp]]
+wall = "east"
+at = [-11300, 13050]
+level = 1
+[[exemplar]]
+material = "plaster.upper"
+camera = 4
+at = [19950, -9700, 1790]
+a = [20650, -9700, 1790]
+b = [19950, -10400, 1790]
+side = 700
+room = "ROOM6050"
+dy = -6500
+[[exemplar]]
+material = "panel.frieze"
+camera = 4
+at = [19300, -6700, 1790]
+a = [20050, -6700, 1790]
+b = [19300, -7450, 1790]
+side = 750
+room = "ROOM6050"
+dy = -6500
+[[exemplar]]
+material = "glass.south"
+camera = 4
+at = [18700, -9100, 1840]
+a = [19600, -9100, 1840]
+b = [18700, -10000, 1840]
+side = 900
+room = "ROOM6050"
+dy = -6500
+# Level 1's trough: the planked slopes tile from camera 4's south slope.
+[[exemplar]]
+material = "planks.ceiling"
+room = "ROOM6050"
+dy = -6500
+camera = 4
+at = [13500, -12534, 2515]
+a = [14400, -12534, 2515]
+b = [13500, -13068, 3240]
+side = 900
+# The rest shares squares already cut: the gallery carpet the runner's, the
+# dark woods (balustrade, chairs, frames, beams) the table's.
+[[exemplar]]
+material = "carpet.floor"
+like = "runner"
+[[exemplar]]
+material = "wood"
+like = "wood.table"
+[[exemplar]]
+material = "wood.upper"
+like = "wood.table"
+[[exemplar]]
+material = "wood.chair"
+like = "wood.table"
+[[exemplar]]
+material = "wood.frame"
+like = "wood.table"
+[[exemplar]]
+material = "wood.window"
+like = "wood.table"
+[[exemplar]]
+material = "glass"
+like = "glass.south"

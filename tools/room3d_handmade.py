@@ -90,7 +90,7 @@ class Mesh:
             o, eu, ev, lu, lv = spec["leaf"]
             uvs = [(sum((p[k] - o[k]) * eu[k] for k in range(3)) / lu,
                     sum((p[k] - o[k]) * ev[k] for k in range(3)) / lv) for p in points]
-        elif spec.get("static_light") is not None and spec.get("tile"):
+        elif spec.get("static_light") is not None and spec.get("tile") and spec.get("sampler") == "linear_wrap":
             # A square of art tiled the way the runtime tiles its squares
             # (room3d_render.tile_uvs): box-mapped on world axes by the face's
             # facing, a mirrored repeat of the tile (the material's 2 * side),

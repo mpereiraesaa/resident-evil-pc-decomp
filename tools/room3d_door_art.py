@@ -172,7 +172,7 @@ def rectify(leaf, cameras, art, triangles):
         density = camera["fov"] * (image.shape[1] / 320.0) / np.maximum(pz, 1.0) * cos
         vis = visible[np.minimum((np.arange(SIZE) * GRID) // SIZE, GRID - 1)][:, np.minimum((np.arange(SIZE) * GRID) // SIZE, GRID - 1)]
         score = np.where(vis & (pz > NEAR) & (px >= 0) & (px < 320) & (py >= 0) & (py < 240), density, -1.0)
-        score[score < MIN_DENSITY] = -1.0
+        score[score < (leaf.get("min_density") or MIN_DENSITY)] = -1.0
         if (score > 0).any():
             views.append((float(np.clip(score, 0, None).sum()), index, score,
                           bilinear(image, px * image.shape[1] / 320.0, py * image.shape[0] / 240.0)))

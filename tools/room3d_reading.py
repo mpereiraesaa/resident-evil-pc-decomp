@@ -570,6 +570,7 @@ class Palette:
         self.tints = {}
         self.extra = {}
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
+        self.static_gain = None   # static paint: every lit surface's brightness (the rig's shading kept)
         for name, value in reading.get("materials", {}).items():
             if name in self.spec and "kd" in self.spec[name] and not isinstance(value, dict):
                 self.spec[name] = dict(self.spec[name], kd=tuple(value))
@@ -601,6 +602,8 @@ class Palette:
         if name in self.static:
             self.spec[name]["static_light"] = self.static[name]
             self.spec[name]["sampler"] = "linear_wrap"
+        elif self.static_gain is not None and not self.spec[name].get("emissive"):
+            self.spec[name]["static_light"] = self.static_gain    # procedural, lit as the tiles
         return name
 
     def write_textures(self, out, seed):
@@ -822,10 +825,12 @@ class Builder:
             if "camera" in e:
                 tiles[name] = e
         brightness = self.reading.get("static_brightness", {})
+        gain = self.reading.get("static_gain", 1.0)
+        self.palette.static_gain = gain
         for name, e in tiles.items():
             side = 2 * e["side"]
             self.palette.extra.setdefault(name, {})["tile"] = (side, side)
-            self.palette.static[name] = brightness.get(name, 1.0)
+            self.palette.static[name] = brightness.get(name, 1.0) * gain
         return tiles
 
     def _cameras_behind(self, side, fixed, a, b, margin=None):
@@ -901,6 +906,13 @@ class Builder:
             self.rig.add((x + d[0] * 400, y, z + d[2] * 400), win.get("color", (0.75, 0.80, 1.0)), win.get("strength", 0.3), win.get("reach", 9000))
 
     # Helpers -------------------------------------------------------------
+    def _level_floor(self):
+        """The floor of the level the item being built stands on: an upper
+        level's zones give theirs (`floor`), the ground level the room's."""
+        level = getattr(self, "_level", 0)
+        floors = [z["floor"] for z in self.zones if z.get("level", 0) == level and "floor" in z]
+        return floors[0] if floors and level else self.floor
+
     def _wall_line(self, side, along=None):
         """Wall coordinate for a named side, from the zone that spans `along`
         (on the level of the item being built, when the room has two)."""
@@ -986,6 +998,12 @@ class Builder:
                     self.auto_hides += [(c, group) for c in above]
                 mesh.set_group(group)
                 cm = self.use(zone.get("ceiling_material", shell.get("ceiling_material", "plaster")))
+                if self.reading.get("static_paint") and zone.get("ceiling_art"):
+                    # A painted ceiling panel: one picture rectified from the art.
+                    # Seen at a grazing angle from cameras looking across the room:
+                    # coarse art is still the ceiling's own picture.
+                    cm = self._art_leaf((x0, ceiling, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0,
+                                        dict(zone, mirror=False, min_density=0.004), zone.get("ceiling_material", "plaster"))
                 mesh.rect((x0, ceiling, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, cm, flip=True)
         mesh.set_group("walls")
         wm_default = shell.get("wall_material", "plaster")
@@ -1080,9 +1098,9 @@ class Builder:
                 self.auto_hides += [(c, group) for c in behind]
             self.mesh.set_group(group)
             if side in ("south", "north"):
-                door(self.mesh, a, b, line, top, material, +1 if side == "south" else -1, frame_depth=d.get("frame_depth", 110), floor=d.get("bottom", self.floor), frame=frame)
+                door(self.mesh, a, b, line, top, material, +1 if side == "south" else -1, frame_depth=d.get("frame_depth", 110), floor=d.get("bottom", self._level_floor()), frame=frame)
             else:
-                self._door_on_x_wall(side, line, a, b, top, material, frame, d.get("bottom", self.floor))
+                self._door_on_x_wall(side, line, a, b, top, material, frame, d.get("bottom", self._level_floor()))
             self.mesh.set_group(None)
 
     def _wall_art(self, side, line, a, b, bottom, top, spec, tint_of):
@@ -1106,7 +1124,8 @@ class Builder:
         self.palette.spec[name].update(emissive=True, sampler="linear", leaf=(origin, eu, ev, lu, lv))
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),
-                                     art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True)))
+                                     art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True),
+                                     min_density=spec.get("min_density")))
         return name
 
     def _door_art_leaf(self, index, d, side, line, a, b, top, material):
@@ -1123,7 +1142,7 @@ class Builder:
         self.use(name)
         self.palette.spec[name]["emissive"] = True      # the art is lit already
         self.palette.spec[name]["sampler"] = "linear"
-        floor = d.get("bottom", self.floor)
+        floor = d.get("bottom", self._level_floor())
         if side in ("south", "north"):
             face = +1 if side == "south" else -1
             inner = line + face * 70
@@ -1233,7 +1252,9 @@ class Builder:
             canvas = self.use(p.get("material", "painting"))
             frame = self.use(p.get("frame", "brass"))
             if self.reading.get("static_paint") and p.get("art", True) and not p.get("lean"):
-                canvas = self._wall_art(side, line, a, b, bottom, top, p, p.get("material", "painting"))
+                # The leaf lies on the canvas, 70 in front of the wall.
+                canvas = self._wall_art(side, line + (d[0] + d[2]) * 70, a, b, bottom, top, p,
+                                        p.get("material", "painting"))
             if p.get("lean"):
                 self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
             elif side in ("west", "east"):
@@ -1369,7 +1390,7 @@ class Builder:
         square shaft, "pier" a plinth, square shaft and moulded capital."""
         stone = self.use(material)
         mesh = self.mesh
-        base = self.floor if base is None else base
+        base = self._level_floor() if base is None else base
         if square == "pier":
             mesh.box((x - radius - 180, base - 300, z - radius - 180), (x + radius + 180, base, z + radius + 180), stone, omit=("bottom",))
             mesh.box((x - radius, top + 450, z - radius), (x + radius, base - 300, z + radius), stone)
@@ -1750,6 +1771,7 @@ class Builder:
         mesh, floor = self.mesh, self.floor
         for o in self.items("object"):
             kind = o["kind"]
+            floor = self._level_floor()    # an upper level's things stand on its floor
             group = o.get("group")
             if group is None and kind in ("box", "bookcase") and \
                     o.get("bottom", floor) - o.get("top", 0) >= 2400:
@@ -1900,14 +1922,14 @@ class Builder:
                     mesh.box((x0 - 60 * (d[0] < 0), mantel - 150, a - 120), (x1 + 60 * (d[0] > 0), mantel, b + 120), stone)
                     cz = (a + b) / 2
                     fx = x1 if d[0] > 0 else x0
-                    mesh.box((min(fx, fx + d[0] * 8), -oh, cz - ow / 2), (max(fx, fx + d[0] * 8), floor, cz + ow / 2), soot)
+                    mesh.box((min(fx, fx + d[0] * 8), floor - oh, cz - ow / 2), (max(fx, fx + d[0] * 8), floor, cz + ow / 2), soot)
                 else:
                     z0, z1 = (line, line + depth) if d[2] > 0 else (line - depth, line)
                     mesh.box((a, mantel, z0), (b, floor, z1), stone, omit=("bottom", side))
                     mesh.box((a - 120, mantel - 150, z0 - 60 * (d[2] < 0)), (b + 120, mantel, z1 + 60 * (d[2] > 0)), stone)
                     cx = (a + b) / 2
                     fz = z1 if d[2] > 0 else z0
-                    mesh.box((cx - ow / 2, -oh, min(fz, fz + d[2] * 8)), (cx + ow / 2, floor, max(fz, fz + d[2] * 8)), soot)
+                    mesh.box((cx - ow / 2, floor - oh, min(fz, fz + d[2] * 8)), (cx + ow / 2, floor, max(fz, fz + d[2] * 8)), soot)
             elif kind == "urn":
                 x, z = o["at"]
                 r, top = o.get("radius", 500), o.get("top", -1600)
@@ -2601,6 +2623,11 @@ def _shift_y(entry, keys, dy):
     if isinstance(entry.get("pedestals"), dict):
         entry["pedestals"] = {k: ({**v, "top": v["top"] + dy} if isinstance(v, dict) and "top" in v else v)
                               for k, v in entry["pedestals"].items()}
+    # A quad's corners (at, u, v) are 3D points: their heights move.
+    if entry.get("kind") == "quad":
+        for key in ("at", "u", "v"):
+            if isinstance(entry.get(key), list) and len(entry[key]) == 3:
+                entry[key] = [entry[key][0], entry[key][1] + dy, entry[key][2]]
     # An arcaded wall's spans [a, b, level(s)]: the levels are heights.
     if isinstance(entry.get("frieze_spans"), list):
         entry["frieze_spans"] = [list(span[:2]) + [v + dy for v in span[2:]] for span in entry["frieze_spans"]]
@@ -2710,7 +2737,9 @@ def load_reading(path):
     # Things painted from the art as one picture (doors, rugs, a window marked
     # `art`): their art is the base room's, through its cameras moved with it.
     pictures = (base.get("door", []) + [w for w in base.get("window", []) if w.get("art")]
-                + [o for o in base.get("object", []) if o.get("kind") == "rug"])
+                + base.get("painting", [])
+                + [o for o in base.get("object", []) if o.get("kind") == "rug" or o.get("art")]
+                + [z for z in base.get("zone", []) if z.get("ceiling_art")])
     for entry in pictures:
         entry.setdefault("art_room", base_spec["reading"])
         entry["art_dy"] = entry.get("art_dy", 0) + dy

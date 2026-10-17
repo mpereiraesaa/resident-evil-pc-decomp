@@ -6,11 +6,14 @@
 room = "ROOM6000"
 title = "1F save room (return)"
 seed = 1000
-# Each camera lit these plain walls for its own shot: painted piecewise
-# they stepped from light to dark at the cameras' frame edges. They tile
-# from clean squares of their own art instead (cam1's north wall above the
-# rail, cam3's south wall below it).
-unpainted = ["plaster", "plaster.low"]
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
+# Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1): every visible
+# material tiles from a clean square of the art, the item box's front and
+# lid are pictures of it.
+static_paint = true
+static_gain = 2.0
+# The wood square is the shelf's lit back: trim and furniture are darker in the art.
+static_brightness = { "wood" = 0.5, "wood.dark" = 0.42, "wood.chair" = 0.8, "chest" = 0.4, "plaster.low" = 0.92, "linen" = 1.5 }
 [[exemplar]]
 material = "plaster"
 camera = 1
@@ -18,13 +21,47 @@ at = [4000, -2800, 10078]
 side = 1200
 a = [5200, -2800, 10078]
 b = [4000, -4000, 10078]
-[[exemplar]]
+[[exemplar]]            # the wall under the rail is the same plaster (cam3's square of it lay in shadow)
 material = "plaster.low"
+like = "plaster"
+[[exemplar]]            # floor planks in the middle of the room, cam0
+material = "planks"
+camera = 0
+at = [4800, 0, 5000]
+side = 1400
+a = [6200, 0, 5000]
+b = [4800, 0, 6400]
+[[exemplar]]            # the shelf's light wood back above the jars, cam3
+material = "wood"
 camera = 3
-at = [5100, -400, 1940]
-side = 700
-a = [5800, -400, 1940]
-b = [5100, -1100, 1940]
+at = [8420, -2500, 5700]
+side = 600
+a = [8420, -2500, 6300]
+b = [8420, -3100, 5700]
+[[exemplar]]
+material = "wood.dark"
+like = "wood"
+[[exemplar]]
+material = "wood.chair"
+like = "wood"
+[[exemplar]]
+material = "chest"
+like = "wood"
+[[exemplar]]            # the ceiling by the south cornice, cam0
+material = "plaster.ceiling"
+camera = 0
+at = [4800, -6400, 2300]
+side = 500
+a = [5300, -6400, 2300]
+b = [4800, -6400, 2800]
+[[exemplar]]            # the bed's sheet, smooth grey near its foot (cam1; cam4's square had wrinkles that repeated as bumps)
+material = "linen"
+camera = 1
+at = [5400, -620, 9000]
+side = 800
+a = [6200, -620, 9000]
+b = [5400, -620, 9800]
+contrast = 0.4          # a fold in the square repeated as a stripe down the bed
 
 [shell]
 floor = 0
@@ -38,6 +75,7 @@ chair_rail = true
 skirting = 160
 cell = 600
 cornice = 600
+cornice_steps = [[180, 35], [260, 80], [160, 150]]   # cam0/cam3: a bead, a deep band, a crown lip under the ceiling
 
 [materials]
 plaster = [0.74, 0.71, 0.58]
@@ -48,6 +86,12 @@ wood = [0.40, 0.27, 0.15]
 door = [0.42, 0.28, 0.15]
 chest = [0.38, 0.20, 0.21]
 linen = [0.44, 0.44, 0.42]
+paper = [1.0, 0.98, 0.92]
+"iron.bed" = [0.66, 0.64, 0.58]
+"wood.chair" = [0.52, 0.38, 0.22]
+enamel = [0.05, 0.05, 0.05]
+"glass_dark.green" = [0.20, 0.42, 0.24]
+"glass_dark.amber" = [0.42, 0.24, 0.12]
 "wood.dark" = [0.34, 0.22, 0.12]
 glass_dark = [0.32, 0.48, 0.26]
 
@@ -57,36 +101,45 @@ ambient = [0.16, 0.16, 0.14]
 [[zone]]
 box = [1934, 1940, 8490, 10078]
 
-[[door]]
+[[door]]            # leaf's inner edges and head measured on cam0 (probe), inside the painted casing
 wall = "south"
-span = [2700, 4400]
-top = -3300
+span = [2745, 4305]
+art_camera = 0      # cam0 sees the whole door lit; cam2 is close, dark and cuts its head off
+art_rebuild_below = [0.56, 0.47]   # below the lock rail every camera has black: the upper panels repeat down
+top = -3490
 material = "door"
 
-[[object]]          # iron cot along the north wall, head at the east end
+[[object]]          # iron cot along the north wall, head at the east end (cams 1, 4: bent tube frame, 12 bars at the head)
 kind = "bed"
+style = "iron"
 box = [4582, 8338, 8490, 10078]
 top = -620
 head = "east"
 headboard = -1150
-[[object]]          # low iron foot rail
-kind = "box"
-box = [4582, 8338, 4642, 10078]
-top = -900
-bottom = -620
-material = "iron"
+foot = -800
+bars = 12
+frame = "iron.bed"
 [[object]]          # desk with the typewriter
 kind = "table"
+style = "desk"
 box = [1934, 8976, 3580, 10078]   # front-east top corner triangulated (cams 1, 5)
 top = -1600
-thickness = 100
+thickness = 70
 with = "typewriter"
 typewriter_at = [3100, 9500]
+keys = "south"
+[[object]]          # flat black case on the desk west of the typewriter (cam1, cast onto the top)
+kind = "box"
+box = [1990, 9450, 2700, 10000]
+top = -1720
+bottom = -1600
+material = "enamel"
 [[object]]
 kind = "chair"
+style = "splat"            # light wood, a wide back board with a curved crest (cams 1, 5)
 at = [2730, 8990]          # tucked under the desk: back top triangulated (cams 1, 5)
 facing = "north"
-seat = "wood"
+material = "wood.chair"
 half = 280
 seat_y = -760
 back = -1460
@@ -115,6 +168,7 @@ box = [7686, 4440, 8490, 7416]
 top = -3580
 bottom = -3500
 material = "wood"
+omit = []           # boards are closed: their undersides show from the room
 [[object]]          # plinth
 kind = "box"
 box = [7686, 4440, 8490, 7416]
@@ -126,38 +180,56 @@ box = [7700, 4520, 8420, 7336]
 top = -1060
 bottom = -1000
 material = "wood"
+omit = []
 [[object]]          # shelf
 kind = "box"
 box = [7700, 4520, 8420, 7336]
 top = -2085
 bottom = -2025
 material = "wood"
-[[object]]          # jars on the upper shelf
-kind = "cylinder"
+omit = []
+[[object]]          # jars on the upper shelf (cam3: two green, one amber, lidded)
+kind = "bottle"
 at = [8050, 5000]
 radius = 110
 top = -2365
 bottom = -2085
-material = "glass_dark"
+material = "glass_dark.green"
 [[object]]
-kind = "cylinder"
+kind = "bottle"
 at = [8050, 5300]
 radius = 110
 top = -2325
 bottom = -2085
-material = "glass_dark"
+material = "glass_dark.green"
 [[object]]
-kind = "cylinder"
+kind = "bottle"
 at = [8050, 5600]
 radius = 100
 top = -2345
 bottom = -2085
-material = "glass_dark"
-[[object]]          # item box
+material = "glass_dark.amber"
+[[object]]          # black case on the shelf's floor at its south end (cam3, cast onto the plinth)
+kind = "box"
+box = [7950, 4600, 8400, 5350]
+top = -560
+bottom = -160
+material = "enamel"
+[[object]]          # item box: front, bottom and top edges fitted on cam0 (front z 2950, top -1250; west end where its picture ends)
 kind = "chest"
-box = [6300, 1940, 8490, 2943]   # front and top cast back from cam0
-top = -1480
+style = "item_box"
+box = [6450, 1940, 8490, 2950]
+top = -1250
 back = "south"
+art_faces = ["north"]   # the lid is seen grazing, behind its rim: wood tiles
+art_camera = 0
+art_occlusion = false   # nothing stands before it in cam0; its own fittings must not mask its picture
+# The iron fittings, traced on its picture (fractions of the front, u from the left, v from the top):
+# an L strap down to the cross bar, a hook from the right plate, the U pull under the bar.
+fitting_paths = [[[0.177, 0.21], [0.177, 0.51], [0.784, 0.51]],
+                 [[0.698, 0.27], [0.612, 0.27], [0.612, 0.51]],
+                 [[0.344, 0.51], [0.344, 0.86], [0.515, 0.86], [0.515, 0.51]]]
+fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12], [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
 
 [[light]]
 at = [5200, -3200, 6000]

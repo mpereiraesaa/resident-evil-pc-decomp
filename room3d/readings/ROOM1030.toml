@@ -9,6 +9,7 @@
 room = "ROOM1030"
 title = "F passage"
 seed = 1030
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
 # Unseen damask tiles from a clean, evenly lit square of it (cam1, the
 # stub's corner; cam6's brighter square stood out in the darker corridor).
 [[exemplar]]

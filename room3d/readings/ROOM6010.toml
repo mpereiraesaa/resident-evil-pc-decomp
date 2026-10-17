@@ -7,6 +7,7 @@
 room = "ROOM6010"
 title = "1F left stairs (return)"
 seed = 1010
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
 # Unseen walls, dado and floor showed procedural textures (beige dots far
 # brighter than the dark art): named squares of their own art instead.
 [[exemplar]]        # the marbled olive wall, cam3

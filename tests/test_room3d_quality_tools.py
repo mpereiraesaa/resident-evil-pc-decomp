@@ -401,6 +401,51 @@ class DoorArtTests(unittest.TestCase):
         self.assertEqual(out[3, 0].tolist(), [10, 20, 30])
         self.assertFalse(done[:, 1].any())          # an empty column is left for the fallback
 
+    def test_art_camera_paints_first_even_when_another_sees_more(self):
+        leaf = dict(origin=(0, 0, 0), eu=(1, 0, 0), ev=(0, -1, 0), lu=1000, lv=1000, material='flatart.0', mirror=False)
+        cameras = {0: dict(origin=(500, -500, -2500), target=(500, -500, 0), roll=0, fov=250.0),
+                   1: dict(origin=(500, -500, -6000), target=(500, -500, 0), roll=0, fov=250.0)}
+        art = {0: np.full((240, 320, 3), 50.0, np.float32), 1: np.full((240, 320, 3), 200.0, np.float32)}
+        nothing = np.zeros((0, 3, 3))
+        colour, _, _ = room3d_door_art.rectify(dict(leaf), cameras, art, nothing)
+        self.assertAlmostEqual(float(colour.mean()), 50.0, places=3)      # the nearer camera by default
+        colour, _, _ = room3d_door_art.rectify(dict(leaf, art_camera=1), cameras, art, nothing)
+        self.assertAlmostEqual(float(colour.mean()), 200.0, places=3)
+
+    def test_a_wall_seen_from_behind_does_not_hide_the_leaf(self):
+        leaf = dict(origin=(0, 0, 0), eu=(1, 0, 0), ev=(0, -1, 0), lu=1000, lv=1000, material='flatart.0', mirror=False)
+        cameras = {0: dict(origin=(500, -500, -4000), target=(500, -500, 0), roll=0, fov=250.0)}
+        art = {0: np.full((240, 320, 3), 80.0, np.float32)}
+        # A big wall between camera and leaf at z = -2000, wound to face +z (into the room, away from the camera).
+        away = np.array([[[0, -5000, -2000], [5000, 5000, -2000], [-5000, 5000, -2000]]], float)
+        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, away)
+        self.assertEqual(share, 1.0)
+        facing = away[:, ::-1]                        # the same wall turned toward the camera
+        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, facing)
+        self.assertEqual(share, 0.0)
+
+    def test_rebuild_below_repeats_the_upper_panels_down_to_a_bottom_rail(self):
+        colour = np.zeros((100, 4, 3), np.float32)
+        colour[:6] = 200.0                       # top rail
+        colour[6:60] = 100.0                     # upper panels and the lock rail
+        colour[60:] = 0.0                        # black in the art
+        filled = np.zeros((100, 4), bool)
+        filled[:60] = True
+        out, done = room3d_door_art.rebuild_below(colour, filled, 0.6, 0.4, rail=0.06, shade=(1.0, 1.0))
+        self.assertTrue(done.all())
+        # The rebuilt part opens with the rail, then panels, and closes with a bottom rail
+        # (the light evened along the leaf scales all rows alike here).
+        self.assertGreater(float(out[61:63].mean()), 1.15 * float(out[80].mean()))
+        self.assertGreater(float(out[98:].mean()), 1.15 * float(out[80].mean()))
+
+    def test_rebuild_below_evens_a_leaf_darkening_toward_the_join(self):
+        colour = np.zeros((100, 4, 3), np.float32)
+        colour[:60] = np.linspace(120, 30, 60)[:, None, None]     # the art fades toward the black rows
+        filled = np.zeros((100, 4), bool)
+        filled[:60] = True
+        out, _ = room3d_door_art.rebuild_below(colour, filled, 0.6, 0.4, rail=0.06, shade=(1.0, 1.0))
+        self.assertLess(abs(float(out[55].mean()) - float(out[65].mean())), 20.0)   # no step at the join
+
     def test_dilate_grows_a_mask(self):
         mask = np.zeros((5, 5), bool)
         mask[2, 2] = True
@@ -430,6 +475,15 @@ class ArcadedWallTests(unittest.TestCase):
         self.assertTrue(any(abs(x - 7074) < 1 and abs(y + 3600) < 1 for x, y, _ in points))
 
 
+class CorniceTests(unittest.TestCase):
+    def test_cornice_steps_stand_farther_out_toward_the_ceiling(self):
+        _, mesh = build('cornice = 600\nskirting = 160\ncornice_steps = [[250, 40], [200, 90], [150, 160]]\n')   # zone keys
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        # The test room's west wall is at x 1764: the step faces stand 40, 90 and 160 off it.
+        west = {round(x - 1764) for x, y, z in verts if 1764 < x < 1764 + 200 and y < -2000}
+        self.assertTrue({40, 90, 160} <= west, west)
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 
@@ -445,6 +499,17 @@ class StaticPaintTests(unittest.TestCase):
         self.assertIn('# statictile plaster', sidecar)
         spec = builder.palette.spec['plaster']
         self.assertEqual((spec['tile'], spec['sampler']), ((1800, 1800), 'linear_wrap'))
+
+    def test_a_flat_solid_with_a_square_becomes_a_tiled_texture(self):
+        square = ('[[exemplar]]\nmaterial = "linen"\ncamera = 0\nat = [3000, -500, 3000]\nside = 600\n'
+                  '[[object]]\nkind = "bed"\nbox = [3000, 3000, 4000, 5000]\n')
+        builder, mesh = build(square, top=self.STATIC[0])
+        spec = builder.palette.spec['linen']
+        self.assertEqual((spec['map'], spec['tile'], spec['sampler']), ('linen.png', (1200, 1200), 'linear_wrap'))
+        with tempfile.TemporaryDirectory() as tmp:
+            builder.palette.write_textures(Path(tmp), 1)
+            colour = np.asarray(Image.open(Path(tmp) / 'linen.png'))[0, 0].tolist()
+        self.assertEqual(colour, [158, 158, 142])                 # SOLIDS linen kd until the square is cut
 
     def test_static_tiles_take_world_box_uvs(self):
         _, mesh = build(self.STATIC[1], top=self.STATIC[0])

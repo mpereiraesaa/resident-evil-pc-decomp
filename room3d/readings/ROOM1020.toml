@@ -6,6 +6,7 @@
 room = "ROOM1020"
 title = "Vacant room"
 seed = 1020
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
 backdrop = [3]
 # The black marble dado showed flat procedural black where unseen: it tiles
 # from cam1's west wall (sparse white veins; cam0's gold-lit square read

@@ -163,6 +163,33 @@ def extend_columns(colour, filled):
     return colour, filled
 
 
+def rebuild_below(colour, filled, start, panels, rail=0.06, shade=(1.0, 0.8)):
+    """A door whose lower part is black in every view (the floor's shadow):
+    rows from `start` (fraction of the height from the top) down are rebuilt
+    as the door's own upper section (rows 0..`panels`: top rail and upper
+    panels, stopping above the handle) followed by a bottom rail. The light
+    is evened down the whole leaf (the art darkens toward the black rows),
+    and the rebuilt rows shade from `shade[0]` to `shade[1]` at the floor."""
+    size = colour.shape[0]
+    r0, rp, rr = int(start * size), int(panels * size), max(1, int(rail * size))
+    colour, filled = colour.copy(), filled.copy()
+    # The art fades toward the black rows: even the light down the seen part
+    # first (a wide window, the gradient and not the rails), so the join and
+    # the rows rebuilt from it carry one level.
+    rows = colour[:r0].mean(axis=(1, 2))
+    k = max(3, r0 // 4)
+    smooth = np.convolve(np.pad(rows, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="same")[k:-k]
+    target = float(np.median(smooth))
+    colour[:r0] *= np.clip(target / np.maximum(smooth, 1e-3), 0.5, 2.5)[:, None, None]
+    height = size - r0
+    body = np.asarray(Image.fromarray(np.clip(colour[:rp], 0, 255).astype(np.uint8)).resize(
+        (colour.shape[1], height - rr)), np.float32)
+    lower = np.concatenate([body, colour[:rr]], axis=0)
+    lower *= np.linspace(shade[0], shade[1], height)[:, None, None]
+    colour[r0:], filled[r0:] = lower, True
+    return colour, filled
+
+
 def leaf_points(leaf, us, vs):
     """Room points of leaf parameters u, v in [0, 1] (v = 0 at the floor)."""
     o, eu, ev = (np.array(leaf[k], float) for k in ("origin", "eu", "ev"))
@@ -184,11 +211,19 @@ def rectify(leaf, cameras, art, triangles):
     texel_pts = leaf_points(leaf, tu, tv)
     views = []
     corners = leaf_points(leaf, np.array([0, 1, 1, 0.0]), np.array([0, 0, 1, 1.0]))
+    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]) if len(triangles) else None
+    all_triangles = triangles
     for index, camera in cameras.items():
         image = art.get(index)
         if image is None:
             continue
         eye = np.array(camera["origin"], float)
+        # Only faces turned toward the camera hide anything: the runtime culls
+        # a shell wall seen from behind (cameras standing outside the room,
+        # behind the wall they look through), and a closed object's front
+        # faces hide what its back faces would.
+        if normals is not None:
+            triangles = all_triangles[np.einsum("ij,ij->i", normals, eye - all_triangles[:, 0]) > 0]
         # A leaf is seen from whichever side the camera is on (a window's glass
         # may be emitted facing the wall); the rays leave from that side.
         normal = facing if np.dot(eye - centre, facing) > 0 else -facing
@@ -222,9 +257,12 @@ def rectify(leaf, cameras, art, triangles):
     # leaf largest): a door from one picture, not a patchwork. What it cannot
     # see comes first from its own picture of the other half (doors are
     # symmetric, and the same light), then from the other cameras, best first.
+    # `art_camera` names the primary when the largest view is not the best
+    # picture (a close camera that sees the door dark and cut off at the top).
     colour = np.zeros((SIZE, SIZE, 3), np.float32)
     filled = np.zeros((SIZE, SIZE), bool)
-    for k, (_, index, score, sample) in enumerate(sorted(views, key=lambda v: -v[0])):
+    chosen = leaf.get("art_camera")
+    for k, (_, index, score, sample) in enumerate(sorted(views, key=lambda v: (v[1] != chosen, -v[0]))):
         take = (score > 0) & ~filled
         colour[take] = sample[take]
         filled |= take
@@ -289,7 +327,9 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     for leaf in leaves:
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
-        colour, filled, share = rectify(leaf, cameras, art, triangles)
+        colour, filled, share = rectify(leaf, cameras, art, triangles if leaf.get("occlusion", True) else triangles[:0])
+        if leaf.get("rebuild_below"):
+            colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
         path = out / leaf["map"]
         procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)

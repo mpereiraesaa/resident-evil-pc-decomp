@@ -38,6 +38,7 @@ from room3d_handmade import (  # noqa: E402
     write_mtl,
 )
 from survey_room3d import survey  # noqa: E402
+import room3d_furniture as furniture  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDES = {"west": (1, 0, 0), "east": (-1, 0, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
@@ -585,9 +586,15 @@ class Palette:
 
     def use(self, name):
         """Register `name` (family or family.variant) and return the material id."""
+        family = name.split(".")[0]
+        if family in SOLIDS and name in self.static and "map" not in self.spec.get(name, {}):
+            # Static paint gave a flat solid a square of the art (a bed's
+            # sheet): a texture like a family's, the flat colour until it is cut.
+            self.spec[name] = {"map": name.replace(".", "-") + ".png", "tile": self.extra[name]["tile"],
+                               "static_light": self.static[name], "sampler": "linear_wrap"}
+            return name
         if name in self.spec:
             return name
-        family = name.split(".")[0]
         if family in SOLIDS:  # a tinted variant of a flat solid, e.g. "iron.tread"
             tint_ = self.tints.get(name)
             self.spec[name] = dict(SOLIDS[family], kd=tuple(tint_) if tint_ else SOLIDS[family]["kd"])
@@ -612,6 +619,10 @@ class Palette:
             if "map" not in spec:
                 continue
             family = name.split(".")[0]
+            if family in SOLIDS:
+                color = tuple(self.tints.get(name, SOLIDS[family]["kd"]))
+                to_image(np.ones((512, 512, 3)) * np.array(color)).save(out / spec["map"])
+                continue
             generator, default, _ = FAMILIES[family]
             color = tuple(self.tints.get(name, self.tints.get(family, default)))
             kwargs = {k: v for k, v in self.extra.get(name, {}).items() if k not in ("tile",)}
@@ -1091,7 +1102,16 @@ class Builder:
                         wall_rect(mesh, side, fixed, u0, u1, level, ceiling, wm)
             # Cornice where the wall meets the ceiling (interiors: skirting set).
             if cornice and ceiling is not None:
-                skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice, raised=True)
+                steps = zone.get("cornice_steps", shell.get("cornice_steps"))
+                if steps:
+                    # A stepped moulding, [[height, depth], ...] from its foot up:
+                    # each step stands farther out, the top one meets the ceiling.
+                    y = ceiling + cornice
+                    for height, depth in steps:
+                        skirting_box(mesh, side, fixed, a, b, height, depth, trim, floor=y, raised=True)
+                        y -= height
+                else:
+                    skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice, raised=True)
             if group:
                 mesh.set_group("walls")
         # Shaft walls of voids and wells: from the floor down to the level below.
@@ -1219,8 +1239,27 @@ class Builder:
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),
                                      art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True),
-                                     min_density=spec.get("min_density")))
+                                     min_density=spec.get("min_density"), art_camera=spec.get("art_camera"),
+                                     margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True)))
         return name
+
+    def _art_faces(self, lo, hi, faces, spec, tint_of):
+        """Pictures from the art on the named faces of the box lo..hi (an
+        item box's front and lid), each a `flatart` leaf standing 2 off the
+        face so it covers the face it replaces."""
+        (x0, y0, z0), (x1, y1, z1) = lo, hi
+        e, up = 2.0, (0, -1, 0)
+        frames = {
+            "north": ((x1, y1, z1 + e), (-1, 0, 0), up, x1 - x0, y1 - y0),
+            "south": ((x0, y1, z0 - e), (1, 0, 0), up, x1 - x0, y1 - y0),
+            "east": ((x1 + e, y1, z0), (0, 0, 1), up, z1 - z0, y1 - y0),
+            "west": ((x0 - e, y1, z1), (0, 0, -1), up, z1 - z0, y1 - y0),
+            "top": ((x0, y0 - e, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0),
+        }
+        for face in faces:
+            origin, eu, ev, lu, lv = frames[face]
+            name = self._art_leaf(origin, eu, ev, lu, lv, dict(spec, mirror=False), tint_of)
+            self.mesh.rect(origin, eu, ev, lu, lv, name)
 
     def _door_art_leaf(self, index, d, side, line, a, b, top, material):
         """A `doorart.N` material for door `index`, tinted like its own
@@ -1254,7 +1293,8 @@ class Builder:
                                      ev=(0, -1, 0), lu=b - a, lv=floor - top,
                                      art_room=d.get("art_room"), art_dy=d.get("art_dy", 0),
                                      art_from=_art_from(d.get("art_from")),
-                                     margin=d.get("art_margin", 400), leaf_crop=d.get("art_leaf")))
+                                     margin=d.get("art_margin", 400), leaf_crop=d.get("art_leaf"),
+                                     art_camera=d.get("art_camera"), rebuild_below=d.get("art_rebuild_below")))
         return name
 
     def _door_on_x_wall(self, side, line, z0, z1, top, material, frame, floor):
@@ -1921,8 +1961,19 @@ class Builder:
                               segments=segments, side_materials=sides, cap_material=cap)
                 for hoop in o.get("hoops", []):
                     mesh.cylinder(x, z, o["radius"] + 16, hoop, hoop + 70, self.use(o.get("hoop_material", "iron")), segments=o.get("segments", 14), caps=False)
+            elif kind == "chest" and o.get("style") == "item_box":
+                faces = tuple(o.get("art_faces", ()))
+                front = furniture.item_box(mesh, o, floor, self.use, omit=tuple(f for f in faces if f != "top"))
+                x0, z0, x1, z1 = o["box"]
+                rim = o.get("rim", 50)
+                for face in faces:
+                    lo = (x0, o["top"] + (rim if face == "top" else 0), z0)
+                    self._art_faces(lo, (x1, floor, z1), [face], o, o.get("material", "chest"))
+                furniture.front_fittings(mesh, o, floor, self.use, front)
             elif kind == "chest":
                 self._chest(o)
+            elif kind == "bottle":
+                furniture.bottle(mesh, o, floor, self.use)
             elif kind == "table_round":
                 self._table(o)
             elif kind == "lamp_post":
@@ -1979,6 +2030,12 @@ class Builder:
                     wall_rect(mesh, side, line + (d[0] + d[2]) * inset, p0, p1, bottom, top, material)
                     if o.get("rail", True):
                         skirting_box(mesh, side, line, p0, p1, 90, 60, self.use("wood"), floor=top + 90, raised=True)
+            elif kind == "table" and o.get("style") == "desk":
+                furniture.desk(mesh, o, floor, self.use)
+                if o.get("with") == "typewriter":
+                    x0, z0, x1, z1 = o["box"]
+                    tx, tz = o.get("typewriter_at", ((x0 + x1) / 2, (z0 + z1) / 2))
+                    furniture.typewriter(mesh, tx, tz, o["top"], self.use, facing=o.get("keys", "south"))
             elif kind == "table":
                 x0, z0, x1, z1 = o["box"]
                 top, thick = o["top"], o.get("thickness", 120)
@@ -1999,6 +2056,8 @@ class Builder:
                     sheet = [(tx - 190, top - 180, tz + 40), (tx - 190, top - 560, tz + 80), (tx + 160, top - 560, tz + 80), (tx + 160, top - 180, tz + 40)]
                     mesh.poly(sheet, paper)
                     mesh.poly(list(reversed(sheet)), paper)   # a sheet: both sides
+            elif kind == "chair" and o.get("style") == "splat":
+                furniture.splat_chair(mesh, o, floor, self.use)
             elif kind == "chair":
                 x, z = o["at"]
                 facing = o.get("facing", "north")
@@ -2102,6 +2161,8 @@ class Builder:
                 y = o.get("y", floor)
                 balustrade(mesh, (ax, y, az), (bx, o.get("to_y", y), bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
                            newels=tuple(o.get("newels", (True, True))), material=self.use(o.get("material", "wood")))
+            elif kind == "bed" and o.get("style") == "iron":
+                furniture.iron_bed(mesh, o, floor, self.use)
             elif kind == "bed":
                 x0, z0, x1, z1 = o["box"]
                 top = o.get("top", -620)

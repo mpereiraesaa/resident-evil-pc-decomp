@@ -121,6 +121,7 @@ span = [9930, 13200]   # its leaves in camera 2's art (the casing 200 wider)
 top = -3580
 material = "door.blue"
 art_margin = 100   # the column in front, tested where the art has it: a tight margin leaves its outer quarter whole
+art_leaf = [0.0, 0.29]   # camera 2 sees the left leaf's stile, panel column and inner stile whole: two such leaves
 [[door]]
 wall = "east"
 span = [18600, 19800]

@@ -105,26 +105,45 @@ def dilate(mask, cells):
     return out
 
 
-def from_symmetry(colour, filled, double, complete=0.97):
-    """A door from one piece its camera sees whole: a single door is its half
-    and that half mirrored, a double door one quarter repeated as [A, A
-    mirrored, A, A mirrored] (each leaf symmetric, the right leaf the left one
-    mirrored). None when no piece is seen whole (a column across every one)."""
-    pieces = 4 if double else 2
-    width = colour.shape[1] // pieces
-    best, best_share = None, 0.0
-    for q in range(pieces):
-        share = float(filled[:, q * width:(q + 1) * width].mean())
-        if share > best_share:
-            best, best_share = q, share
-    if best_share < complete:
+def extend_rows(colour, filled):
+    """Fill the gaps of each texel row from its nearest painted texel left or
+    right (a door's hidden strip continues its stile, not a foreign camera)."""
+    colour, filled = colour.copy(), filled.copy()
+    cols = np.arange(colour.shape[1])
+    for y in range(colour.shape[0]):
+        have = np.nonzero(filled[y])[0]
+        if len(have) == 0 or len(have) == len(cols):
+            continue
+        nearest = have[np.abs(cols[:, None] - have[None, :]).argmin(axis=1)]
+        colour[y] = colour[y, nearest]
+        filled[y] = True
+    return colour, filled
+
+
+def from_symmetry(colour, filled, double, enough=0.3):
+    """A door from what its camera sees of it. A double door is its best-seen
+    leaf, its hidden strip continued from the nearest visible column, and that
+    leaf mirrored into the other one (the leaves mirror each other; each leaf
+    is not symmetric in itself). A single door is not symmetric (its knob):
+    its hidden strip just continues from the nearest visible column. None when
+    too little is seen to build from."""
+    if not double:
+        if filled.mean() < enough:
+            return None
+        out, _ = extend_rows(colour, filled)
+        return out
+    half = colour.shape[1] // 2
+    left, right = filled[:, :half].mean(), filled[:, half:].mean()
+    if max(left, right) < enough:
         return None
-    piece = colour[:, best * width:(best + 1) * width]
-    if best % 2 == 1:
-        piece = piece[:, ::-1]           # an inner piece, turned to face like an outer one
-    out = np.concatenate([piece, piece[:, ::-1]] * (pieces // 2), axis=1)
+    if left >= right:
+        leaf, _ = extend_rows(colour[:, :half], filled[:, :half])
+    else:
+        leaf, _ = extend_rows(colour[:, half:], filled[:, half:])
+        leaf = leaf[:, ::-1]                    # as the left leaf
+    out = np.concatenate([leaf, leaf[:, ::-1]], axis=1)
     if out.shape[1] < colour.shape[1]:
-        out = np.concatenate([out, out[:, -1:].repeat(colour.shape[1] - out.shape[1], axis=1)], axis=1)
+        out = np.concatenate([out, out[:, -1:]], axis=1)
     return out
 
 
@@ -209,6 +228,13 @@ def rectify(leaf, cameras, art, triangles):
         take = (score > 0) & ~filled
         colour[take] = sample[take]
         filled |= take
+        if k == 0 and leaf.get("leaf_crop"):
+            # One whole leaf as its camera shows it (u0..u1 of the doorway),
+            # widened to half the door and mirrored into the other leaf.
+            u0, u1 = leaf["leaf_crop"]
+            part = colour[:, int(u0 * SIZE):max(int(u1 * SIZE), int(u0 * SIZE) + 1)]
+            half = np.asarray(Image.fromarray(np.clip(part, 0, 255).astype(np.uint8)).resize((SIZE // 2, SIZE)), np.float32)
+            return np.concatenate([half, half[:, ::-1]], axis=1), np.ones_like(filled), float(filled.mean())
         if k == 0 and leaf.get("mirror", True) and leaf["material"].startswith("doorart") and filled.mean() < 0.98:
             built = from_symmetry(colour, filled, leaf.get("double", leaf["lu"] > 2400))
             if built is not None:
@@ -256,7 +282,7 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         return {}
     triangles = mesh_triangles(mesh_lines)
     shares = {}
-    for leaf in [l for l in leaves if not l.get("art_from")]:
+    for leaf in leaves:
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
         colour, filled, share = rectify(leaf, cameras, art, triangles)
@@ -269,6 +295,10 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     # A door no camera shows usably (black in the art, or behind a column)
     # takes the picture of a door of its kind that one does.
     for leaf in [l for l in leaves if l.get("art_from")]:
-        Image.open(out / leaf["art_from"]).save(out / leaf["map"])     # that door's texture file
+        source = out / leaf["art_from"]          # that door's texture file (this build or a sibling's)
+        if not source.exists():
+            print(f"{leaf['material']}: {leaf['art_from']} not built yet, its own picture kept")
+            continue
+        Image.open(source).save(out / leaf["map"])
         shares[leaf["material"]] = 1.0
     return shares

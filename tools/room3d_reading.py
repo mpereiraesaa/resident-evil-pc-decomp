@@ -906,6 +906,32 @@ class Builder:
             self.rig.add((x + d[0] * 400, y, z + d[2] * 400), win.get("color", (0.75, 0.80, 1.0)), win.get("strength", 0.3), win.get("reach", 9000))
 
     # Helpers -------------------------------------------------------------
+    def _openings(self):
+        """(side, line, a, b, bottom, top) of every door: the holes the walls
+        go round (computed once, on each door's own level)."""
+        if getattr(self, "_door_openings", None) is None:
+            self._door_openings = []
+            for d in self.reading.get("door", []):
+                self._level = d.get("level", 0)
+                side, (a, b) = d["wall"], d["span"]
+                line = d.get("line", self._wall_line(side, (a + b) / 2))
+                self._door_openings.append((side, line, a, b, d.get("bottom", self._level_floor()), d.get("top", -3300)))
+            self._level = 0
+        return self._door_openings
+
+    def _openings_on(self, side, line, a, b, low, high, tolerance=200):
+        """The door openings in a wall segment [a, b] at `line` between heights
+        `low` (its floor, larger y) and `high`: [(a, b, bottom, top)], sorted."""
+        holes = []
+        for s_, l_, h0, h1, bottom, top in self._openings():
+            if s_ != side or abs(l_ - line) > tolerance:
+                continue
+            h0, h1 = max(a, h0), min(b, h1)
+            if h1 - h0 < 1 or bottom <= (high if high is not None else -1e9) or top >= low:
+                continue
+            holes.append((h0, h1, min(bottom, low), top))
+        return sorted(holes)
+
     def _level_floor(self):
         """The floor of the level the item being built stands on: an upper
         level's zones give theirs (`floor`), the ground level the room's."""
@@ -1021,23 +1047,44 @@ class Builder:
             if group:
                 mesh.set_group(group)
             floor = zone.get("floor", self.floor)
-            base = floor
             # Per-zone dado: `dado = 0` turns it off for a zone's walls,
             # `dado_material` changes its finish there.
             zdado = zone.get("dado", dado)
             zdado_mat = self.use(zone["dado_material"]) if zone.get("dado_material") else dado_material
             if zdado and zdado_mat is None:
                 zdado_mat = self.use("panel")
-            if zdado:
-                wall_rect(mesh, side, fixed, a, b, floor, floor - zdado, zdado_mat)
-                base = floor - zdado
-                if zone.get("chair_rail", rail):
-                    skirting_box(mesh, side, fixed, a, b, 80, 40, trim, floor=floor - zdado + 80, raised=True)
-            wall_rect(mesh, side, fixed, a, b, base, ceiling, wm)
-            if skirt:
-                skirting_box(mesh, side, fixed, a, b, skirt, 55, skirt_mat, floor)
-            # Cornice where the wall meets the ceiling (interiors: skirting set).
             cornice = zone.get("cornice", shell.get("cornice", 200 if skirt else 0))
+
+            def wall(p0, p1, upto):
+                """The wall from the floor up to `upto` (the ceiling, or a
+                door's sill above the floor), with its dado, rail and skirting."""
+                base = floor
+                if zdado and floor - zdado > upto:
+                    wall_rect(mesh, side, fixed, p0, p1, floor, floor - zdado, zdado_mat)
+                    base = floor - zdado
+                    if zone.get("chair_rail", rail):
+                        skirting_box(mesh, side, fixed, p0, p1, 80, 40, trim, floor=floor - zdado + 80, raised=True)
+                wall_rect(mesh, side, fixed, p0, p1, base, upto, wm)
+                if skirt:
+                    skirting_box(mesh, side, fixed, p0, p1, skirt, 55, skirt_mat, floor)
+            # Doors are openings: the wall goes round them (beside, above, and
+            # below a door set higher than this wall's floor).
+            holes = self._openings_on(side, fixed, a, b, floor, ceiling)
+            solid, cursor = [], a
+            for h0, h1, _, _ in holes:
+                if h0 > cursor:
+                    solid.append((cursor, h0))
+                cursor = max(cursor, h1)
+            if cursor < b:
+                solid.append((cursor, b))
+            for p0, p1 in solid:
+                wall(p0, p1, ceiling)
+            for h0, h1, bottom, top in holes:
+                if bottom < floor - 10:
+                    wall(h0, h1, bottom)
+                if ceiling is not None and top > ceiling:
+                    wall_rect(mesh, side, fixed, h0, h1, top, ceiling, wm)
+            # Cornice where the wall meets the ceiling (interiors: skirting set).
             if cornice and ceiling is not None:
                 skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice, raised=True)
             if group:
@@ -1097,11 +1144,53 @@ class Builder:
                 group = f"door_{index}"
                 self.auto_hides += [(c, group) for c in behind]
             self.mesh.set_group(group)
-            if side in ("south", "north"):
-                door(self.mesh, a, b, line, top, material, +1 if side == "south" else -1, frame_depth=d.get("frame_depth", 110), floor=d.get("bottom", self._level_floor()), frame=frame)
-            else:
-                self._door_on_x_wall(side, line, a, b, top, material, frame, d.get("bottom", self._level_floor()))
+            self._real_door(side, line, a, b, d.get("bottom", self._level_floor()), top, material, frame,
+                            casing=d.get("frame_depth", 90))
             self.mesh.set_group(None)
+
+    def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170):
+        """A door as it stands in the wall: its leaf `recess` behind the wall's
+        face in an opening (the walls go round it), jambs and head lining the
+        reveal, an architrave `width` wide standing `casing` proud of the wall
+        on three sides with a moulded cap, and a threshold over the recess."""
+        mesh = self.mesh
+        d = SIDES[side]
+        face = d[0] + d[2]                          # +1: the room is on the +axis side
+        along_x = side in ("south", "north")
+        leaf_plane = line - face * recess
+
+        def at(u, y, w):                            # u along the wall, w across it
+            return (u, y, w) if along_x else (w, y, u)
+        # The leaf (UVs over the whole leaf, as room3d_door_art paints it).
+        if along_x:
+            origin, eu = ((b, bottom, leaf_plane), (-1, 0, 0)) if face > 0 else ((a, bottom, leaf_plane), (1, 0, 0))
+        else:
+            origin, eu = ((leaf_plane, bottom, a), (0, 0, 1)) if face > 0 else ((leaf_plane, bottom, b), (0, 0, -1))
+        mesh.rect(origin, eu, (0, -1, 0), b - a, bottom - top, material)
+        # Reveal: jambs facing into the opening, the head facing down.
+        mid = (line + leaf_plane) / 2
+        for u, out in ((a, a - 50), (b, b + 50)):
+            mesh.poly_away([at(u, bottom, line), at(u, bottom, leaf_plane), at(u, top, leaf_plane), at(u, top, line)],
+                           frame, at(out, (bottom + top) / 2, mid))
+        mesh.poly_away([at(a, top, line), at(b, top, line), at(b, top, leaf_plane), at(a, top, leaf_plane)],
+                       frame, at((a + b) / 2, top - 50, mid))
+        # Threshold over the recess's floor, a step proud of the wall.
+        w0, w1 = sorted((leaf_plane, line + face * 40))
+        lo, hi = (at(a, bottom - 30, w0), at(b, bottom, w1)) if along_x else (at(a, bottom - 30, w0), at(b, bottom, w1))
+        mesh.box(tuple(min(p, q) for p, q in zip(lo, hi)), tuple(max(p, q) for p, q in zip(lo, hi)), frame, omit=("bottom",))
+        # Architrave: two stiles, a head, a cap; their backs lie on the wall.
+        back = side
+        c0, c1 = sorted((line, line + face * casing))
+        k0, k1 = sorted((line, line + face * (casing + 40)))
+
+        def block(u0, u1, y0, y1, w0, w1, omit=()):
+            p, q = at(u0, y0, w0), at(u1, y1, w1)
+            mesh.box(tuple(min(m, n) for m, n in zip(p, q)), tuple(max(m, n) for m, n in zip(p, q)), frame,
+                     omit=(back,) + omit)
+        block(a - width, a, top - width, bottom, c0, c1, ("bottom",))
+        block(b, b + width, top - width, bottom, c0, c1, ("bottom",))
+        block(a - width, b + width, top - width, top, c0, c1)
+        block(a - width - 50, b + width + 50, top - width - 70, top - width, k0, k1)
 
     def _wall_art(self, side, line, a, b, bottom, top, spec, tint_of):
         """A `flatart` material for a flat thing on a wall (a painting's
@@ -1143,22 +1232,24 @@ class Builder:
         self.palette.spec[name]["emissive"] = True      # the art is lit already
         self.palette.spec[name]["sampler"] = "linear"
         floor = d.get("bottom", self._level_floor())
+        if self.reading.get("stretch_x") or self.reading.get("shift_x"):
+            # Painted where the cameras saw the door: its wall line before the widening.
+            undo = stretch_function(self.reading.get("stretch_x", []), inverse=True, shifts=self.reading.get("shift_x", []))
+            if side in ("west", "east"):
+                line = undo(line)
         if side in ("south", "north"):
             face = +1 if side == "south" else -1
-            inner = line + face * 70
+            inner = line + face * 140        # sampled in front of the architrave (the leaf stands recessed)
             origin, eu = ((b, floor, inner), (-1, 0, 0)) if face > 0 else ((a, floor, inner), (1, 0, 0))
         else:
             face = 1 if side == "west" else -1
-            inner = line + face * 70
+            inner = line + face * 140
             origin, eu = ((inner, floor, a), (0, 0, 1)) if face > 0 else ((inner, floor, b), (0, 0, -1))
-        if self.reading.get("stretch_x") or self.reading.get("shift_x"):
-            undo = stretch_function(self.reading.get("stretch_x", []), inverse=True, shifts=self.reading.get("shift_x", []))
-            origin = (undo(origin[0]),) + tuple(origin[1:])
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=(0, -1, 0), lu=b - a, lv=floor - top,
                                      art_room=d.get("art_room"), art_dy=d.get("art_dy", 0),
-                                     art_from=f"doorart-{d['art_from']}.png" if "art_from" in d else None,
-                                     margin=d.get("art_margin", 400)))
+                                     art_from=_art_from(d.get("art_from")),
+                                     margin=d.get("art_margin", 400), leaf_crop=d.get("art_leaf")))
         return name
 
     def _door_on_x_wall(self, side, line, z0, z1, top, material, frame, floor):
@@ -1871,9 +1962,18 @@ class Builder:
                 material = self.use(o.get("material", "panel"))
                 if self.reading.get("static_paint") and o.get("art"):
                     material = self._wall_art(side, line + (d[0] + d[2]) * inset, a, b, bottom, top, o, o.get("material", "panel"))
-                wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, material)
-                if o.get("rail", True):
-                    skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90, raised=True)
+                # A band crossing a door stops at its opening.
+                pieces, cursor = [], a
+                for h0, h1, _, _ in self._openings_on(side, line, a, b, bottom, top):
+                    if h0 > cursor:
+                        pieces.append((cursor, h0))
+                    cursor = max(cursor, h1)
+                if cursor < b:
+                    pieces.append((cursor, b))
+                for p0, p1 in pieces:
+                    wall_rect(mesh, side, line + (d[0] + d[2]) * inset, p0, p1, bottom, top, material)
+                    if o.get("rail", True):
+                        skirting_box(mesh, side, line, p0, p1, 90, 60, self.use("wood"), floor=top + 90, raised=True)
             elif kind == "table":
                 x0, z0, x1, z1 = o["box"]
                 top, thick = o["top"], o.get("thickness", 120)
@@ -2772,6 +2872,17 @@ def load_reading(path, stretch=True):
         else:
             merged[section] = value
     return merged
+
+
+def _art_from(value):
+    """A door's borrowed picture: `N` is door N of this room, "ROOMxxxx:N"
+    door N of another room's build (built beside this one, before it)."""
+    if value is None:
+        return None
+    if isinstance(value, str) and ":" in value:
+        room, index = value.split(":")
+        return f"../{room.lower()}/doorart-{int(index)}.png"
+    return f"doorart-{int(value)}.png"
 
 
 class ArtSource:

@@ -495,7 +495,7 @@ class StretchTests(unittest.TestCase):
         xs = [float(line.split()[1]) for line in mesh.lines if line.startswith('v ')]
         self.assertAlmostEqual(max(x for x in xs if x < 9000), 8074, delta=200)   # the east wall moved out
         leaf = builder.door_leaves[0]
-        self.assertEqual(leaf['origin'][0], 7074 - 70)      # painted where the cameras saw the door
+        self.assertEqual(leaf['origin'][0], 7074 - 140)     # painted where the cameras saw the door, before its casing
 
     def test_layout_sidecar_written(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -508,6 +508,30 @@ class StretchTests(unittest.TestCase):
             except SystemExit:
                 pass
             self.assertEqual((Path(tmp) / 'out' / 'room4020.layout').read_text(), 'RE1LAYOUT 1\nstretch_x 7000 1000\n')
+
+
+class RealDoorTests(unittest.TestCase):
+    """Doors stand in openings: the wall goes round them, the leaf is set back."""
+
+    def test_wall_has_an_opening_and_the_leaf_is_recessed(self):
+        _, mesh = build('[[door]]\nwall = "west"\nspan = [4000, 5800]\ntop = -3300\n')
+        faces, verts, material = [], [], None
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(v) for v in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f '):
+                faces.append((material, [verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]]))
+        # No wall face covers the opening's middle at the wall line (x 1764).
+        def covers(pts, z, y):
+            xs = {round(p[0]) for p in pts}
+            zs, ys = [p[2] for p in pts], [p[1] for p in pts]
+            return xs == {1764} and min(zs) <= z <= max(zs) and min(ys) <= y <= max(ys)
+        self.assertFalse(any(covers(pts, 4900, -1500) for m, pts in faces if m != 'door'))
+        # The leaf stands 160 behind the wall's face; the wall above the door remains.
+        self.assertTrue(any(m == 'door' and {round(p[0]) for p in pts} == {1764 - 160} for m, pts in faces))
+        self.assertTrue(any(covers(pts, 4900, -3800) for m, pts in faces))
 
 
 if __name__ == '__main__':

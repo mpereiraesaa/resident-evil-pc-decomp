@@ -6,6 +6,9 @@
 room = "ROOM6040"
 title = "Tea room passage (return)"
 seed = 1040
+# Door leaves textured from the art, rectified (tools/room3d_door_art.py):
+# projected they tore between pictures, unseen they were procedural cartoons.
+door_art = true
 # The lamps' arms are black iron in the art; small, painted they only pick
 # up the wall around them.
 # Coherent native plaster over continuous shell walls.
@@ -92,11 +95,13 @@ wall = "south"
 span = [10600, 13400]
 top = -3500
 material = "door"
+art_from = "ROOM1060:5"   # dark and grazing in this room's art: the hall gallery's lit panelled door
 [[door]]            # edges and knob from cams 0 and 2 (knob triangulated)
 wall = "north"
 span = [15050, 17000]
 top = -3700
 material = "door"
+art_from = "ROOM1060:5"
 [[door]]            # maroon plank door at the far end
 wall = "north"
 span = [29800, 31500]
@@ -107,6 +112,7 @@ wall = "east"
 span = [1900, 3700]
 top = -3400
 material = "door.dark"
+art_from = "ROOM1060:5"   # behind the lamp in this room's art
 
 [[object]]          # tapestry-covered sofa along the north wall (block 3)
 kind = "sofa"

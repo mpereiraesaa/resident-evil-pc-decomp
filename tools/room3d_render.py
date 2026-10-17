@@ -489,6 +489,10 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
         add(f"patch{index}", sub, tuv, colors, True, True, False, 0, SOURCE_TILE)
     procedural = rest & ~has_tile
     names = np.array(mesh.material, dtype=object)
+    # Static paint: a material whose texture is a square cut from the art.
+    sidecar = obj_path.with_suffix(".cameras")
+    static = {line.split()[2] for line in (sidecar.read_text().splitlines() if sidecar.exists() else [])
+              if line.startswith("# statictile ")}
     for name in sorted(set(names[procedural])):
         sub = procedural & (names == name)
         kd = materials.get(name, [np.ones(3), None, False])[0]
@@ -496,8 +500,9 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
         colors = np.concatenate([mesh.colors * kd * tint, ones], axis=-1).astype(np.float32)
         key = material_keys.get(name, "white")
         # A door leaf's own texture is rectified art (room3d_door_art).
-        source = SOURCE_ART if name.split(".")[0] == "doorart" else SOURCE_PROCEDURAL
-        add(key, sub, mesh.uvs, colors, True, False, False, 0, source)
+        source = (SOURCE_ART if name.split(".")[0] in ("doorart", "flatart")
+                  else SOURCE_TILE if name in static else SOURCE_PROCEDURAL)
+        add(key, sub, mesh.uvs, colors, True, source != SOURCE_PROCEDURAL, False, 0, source)
 
     draws = []
     for entry in sorted(groups.values(), key=lambda e: e["order"]):

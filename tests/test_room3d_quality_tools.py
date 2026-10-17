@@ -408,6 +408,16 @@ class DoorArtTests(unittest.TestCase):
 
 
 class ArcadedWallTests(unittest.TestCase):
+    def test_frieze_spans_move_with_an_inherited_storey(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'ROOMBASE.toml').write_text(
+                'room = "ROOMBASE"\n[[arcade]]\naxis = "x"\nline = 7000\ncolumns = []\nbays = [[2500, 4000]]\n'
+                'spring = -1500\ntop = -2600\nfrieze_spans = [[1764, 4500, -3800], [4500, 7074, -2700, -3600]]\n')
+            (Path(tmp) / 'ROOMUP.toml').write_text('room = "ROOMUP"\nbase = { reading = "ROOMBASE", y = 6800 }\n')
+            arcade = load_reading(Path(tmp) / 'ROOMUP.toml')['arcade'][0]
+        self.assertEqual(arcade['frieze_spans'], [[1764, 4500, 3000], [4500, 7074, 4100, 3200]])
+        self.assertEqual((arcade['spring'], arcade['top']), (5300, 4200))
+
     def test_frieze_spans_fill_over_piers_and_slope(self):
         builder, mesh = build('[[arcade]]\naxis = "x"\nline = 7000\ncolumns = []\n'
                               'bays = [[2500, 4000], [5000, 6500]]\nspring = -1500\ntop = -2600\nthickness = 400\n'
@@ -418,6 +428,55 @@ class ArcadedWallTests(unittest.TestCase):
         # The sloped span: its top runs from -2700 at x 4500 to -3600 at x 7074.
         self.assertTrue(any(abs(x - 4500) < 1 and abs(y + 2700) < 1 for x, y, _ in points))
         self.assertTrue(any(abs(x - 7074) < 1 and abs(y + 3600) < 1 for x, y, _ in points))
+
+
+class StaticPaintTests(unittest.TestCase):
+    """One model for every storey (`static_paint`): textures cut once from the art."""
+
+    STATIC = ('static_paint = true\n', '[[exemplar]]\nmaterial = "plaster"\ncamera = 0\nat = [3000, -1000, 2250]\n'
+              'a = [3900, -1000, 2250]\nb = [3000, -1900, 2250]\nside = 900\n')
+
+    def test_static_paint_leaves_the_runtime_nothing_to_cut(self):
+        builder, mesh = build(self.STATIC[1], top=self.STATIC[0])
+        sidecar = builder.hides_text().splitlines()
+        self.assertFalse(any(line.startswith('exemplar') for line in sidecar))
+        self.assertIn('nopaint plaster', sidecar)
+        self.assertIn('notile plaster', sidecar)
+        self.assertIn('# statictile plaster', sidecar)
+        spec = builder.palette.spec['plaster']
+        self.assertEqual((spec['tile'], spec['sampler']), ((1800, 1800), 'linear_wrap'))
+
+    def test_static_tiles_take_world_box_uvs(self):
+        _, mesh = build(self.STATIC[1], top=self.STATIC[0])
+        lines = mesh.lines
+        uvs = [tuple(float(v) for v in line.split()[1:3]) for line in lines if line.startswith('vt ')]
+        self.assertTrue(any(u > 1.0 for u, _ in uvs))           # repeats: wrapped, not clamped per cell
+
+    def test_a_storey_builds_exactly_as_its_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # A ceiling no camera of the test room sees past: neither storey raises it.
+            (Path(tmp) / 'ROOM4020.toml').write_text(
+                'room = "ROOM4020"\nseed = 1\n' + self.STATIC[0] + '[shell]\nfloor = 0\nceiling = -30000\n'
+                '[[zone]]\nbox = [1764, 2250, 7074, 8136]\n' + self.STATIC[1])
+            (Path(tmp) / 'ROOM4021.toml').write_text('room = "ROOM4020"\nbase = { reading = "ROOM4020", y = 6800 }\n')
+            walls = []
+            for name, dy in (('ROOM4020', 0), ('ROOM4021', 6800)):
+                builder = Builder(load_reading(Path(tmp) / f'{name}.toml'), ASSETS / 'Stage4' / 'ROOM4020.RDT')
+                verts, uvs, faces, material = [], [], [], None
+                for line in builder.build().lines:
+                    if line.startswith('v '):
+                        x, y, z = (float(v) for v in line.split()[1:4])
+                        verts.append((round(x), round(y - dy), round(z)))
+                    elif line.startswith('vt '):
+                        uvs.append(line)
+                    elif line.startswith('usemtl '):
+                        material = line.split()[1]
+                    elif line.startswith('f ') and material == 'plaster':
+                        refs = [ref.split('/') for ref in line.split()[1:]]
+                        faces.append(tuple((verts[int(v) - 1], uvs[int(t) - 1]) for v, t in refs))
+                walls.append(sorted(faces))
+        self.assertTrue(walls[0])
+        self.assertEqual(walls[0], walls[1])    # cut and textured exactly alike, one storey apart
 
 
 if __name__ == '__main__':

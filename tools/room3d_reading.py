@@ -508,6 +508,9 @@ FAMILIES = {
     # A door leaf textured from the art (room3d_door_art); the procedural door
     # is its fallback where no camera sees it.
     "doorart": (tex_door, (0.28, 0.19, 0.11), None),
+    # A rug textured whole from the art (static paint), the procedural carpet
+    # its fallback.
+    "flatart": (tex_carpet, (0.50, 0.12, 0.10), None),
     "double_door": (tex_double_door, (0.24, 0.16, 0.09), None),
     "painting": (tex_painting, (0.60, 0.48, 0.22), None),
     "fanlight": (tex_fanlight, (0.70, 0.60, 0.46), None),
@@ -566,6 +569,7 @@ class Palette:
         self.spec = dict(SOLIDS)
         self.tints = {}
         self.extra = {}
+        self.static = {}    # material -> brightness, tiles cut from the art (static paint)
         for name, value in reading.get("materials", {}).items():
             if name in self.spec and "kd" in self.spec[name] and not isinstance(value, dict):
                 self.spec[name] = dict(self.spec[name], kd=tuple(value))
@@ -594,6 +598,9 @@ class Palette:
         self.spec[name] = {"map": name.replace(".", "-") + ".png", "tile": tuple(extra.get("tile", tile)) if (extra.get("tile", tile)) else None}
         if family in ("fanlight", "glass", "window_fan", "forest"):
             self.spec[name]["emissive"] = True
+        if name in self.static:
+            self.spec[name]["static_light"] = self.static[name]
+            self.spec[name]["sampler"] = "linear_wrap"
         return name
 
     def write_textures(self, out, seed):
@@ -792,11 +799,34 @@ class Builder:
             f"# {reading.get('title', reading['room'])}: shell from the reading's zones, kinds from the library.",
         )
         self.mesh = Mesh(reading["room"].lower(), self.palette.spec, self.rig, header=header, cell=reading.get("shell", {}).get("cell", 900.0))
+        self.mesh.phase = (0.0, -float(reading.get("frame_dy", 0)), 0.0)   # a storey repeats its base exactly
         self.hides = []
         self.auto_hides = []   # (camera, group) pairs derived from camera positions
         self.door_leaves = []  # leaves textured from the art (room3d_door_art)
         self.cameras = self.room["cameras"]
+        self.static_tiles = self._static_tiles() if reading.get("static_paint") else {}
         self._lights_from_kinds()
+
+    def _static_tiles(self):
+        """Static paint: {material: exemplar} with `like` resolved. Each
+        material's texture is its square cut once from the art (a mirrored
+        repeat of 2 * side, as the runtime cuts it), so a room no longer
+        depends on its own cameras: the 1F and 2F halls share one model."""
+        given = {e["material"]: e for e in self.reading.get("exemplar", [])}
+        tiles = {}
+        for name, e in given.items():
+            seen = set()
+            while "like" in e and e["like"] in given and e["like"] not in seen:
+                seen.add(e["like"])
+                e = given[e["like"]]
+            if "camera" in e:
+                tiles[name] = e
+        brightness = self.reading.get("static_brightness", {})
+        for name, e in tiles.items():
+            side = 2 * e["side"]
+            self.palette.extra.setdefault(name, {})["tile"] = (side, side)
+            self.palette.static[name] = brightness.get(name, 1.0)
+        return tiles
 
     def _cameras_behind(self, side, fixed, a, b, margin=None):
         """Cameras on the outside of a wall plane: they would see its back.
@@ -1047,6 +1077,23 @@ class Builder:
                 self._door_on_x_wall(side, line, a, b, top, material, frame, d.get("bottom", self.floor))
             self.mesh.set_group(None)
 
+    def _art_leaf(self, origin, eu, ev, lu, lv, spec, tint_of):
+        """A `flatart.N` material whose faces all take UVs from one leaf frame
+        (origin, eu, ev, lu, lv), painted from the art by room3d_door_art."""
+        name = f"flatart.{len(self.door_leaves)}"
+        family = tint_of.split(".")[0]
+        tint_ = self.palette.tints.get(tint_of, self.palette.tints.get(family))
+        if tint_ is None and family in FAMILIES:
+            tint_ = FAMILIES[family][1]
+        if tint_ is not None:
+            self.palette.tints[name] = tint_
+        self.use(name)
+        self.palette.spec[name].update(emissive=True, sampler="linear", leaf=(origin, eu, ev, lu, lv))
+        self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
+                                     ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),
+                                     art_dy=spec.get("art_dy", 0), double=False))
+        return name
+
     def _door_art_leaf(self, index, d, side, line, a, b, top, material):
         """A `doorart.N` material for door `index`, tinted like its own
         material (the fallback), and the leaf's rectangle as door()/
@@ -1060,6 +1107,7 @@ class Builder:
             self.palette.tints[name] = tint_
         self.use(name)
         self.palette.spec[name]["emissive"] = True      # the art is lit already
+        self.palette.spec[name]["sampler"] = "linear"
         floor = d.get("bottom", self.floor)
         if side in ("south", "north"):
             face = +1 if side == "south" else -1
@@ -1138,6 +1186,9 @@ class Builder:
                 if side in ("north", "south"):
                     origin = (along + half, sill, z) if d[2] < 0 else (along - half, sill, z)
                     eu = (-1, 0, 0) if d[2] < 0 else (1, 0, 0)
+                    if self.reading.get("static_paint") and w.get("art"):
+                        # Static paint: the whole window, one picture from the art.
+                        glass = self._art_leaf(origin, eu, (0, -1, 0), 2 * half, height, w, "glass")
                     mesh.rect(origin, eu, (0, -1, 0), 2 * half, height - half, glass)
                     n = 10
                     arch = [(along + half * math.cos(math.pi * t / n), top + half - half * math.sin(math.pi * t / n), z) for t in range(n + 1)]
@@ -1736,6 +1787,20 @@ class Builder:
                 self._table(o)
             elif kind == "lamp_post":
                 self._lamp_post(o)
+            elif kind == "rug" and self.reading.get("static_paint") and o.get("art", True):
+                # The whole rug, border and all, one picture rectified from the art.
+                x0, z0, x1, z1 = o["box"]
+                bw = o.get("border", 0)
+                name = f"flatart.{len(self.door_leaves)}"
+                self.palette.tints[name] = self.palette.tints.get(o.get("material", "carpet"), FAMILIES["carpet"][1])
+                self.use(name)
+                self.palette.spec[name]["emissive"] = True
+                self.palette.spec[name]["sampler"] = "linear"
+                origin = (x0 - bw, floor - 12, z0 - bw)
+                mesh.rect(origin, (1, 0, 0), (0, 0, 1), x1 - x0 + 2 * bw, z1 - z0 + 2 * bw, name)
+                self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin,
+                                             eu=(1, 0, 0), ev=(0, 0, 1), lu=x1 - x0 + 2 * bw, lv=z1 - z0 + 2 * bw,
+                                             art_room=o.get("art_room"), art_dy=o.get("art_dy", 0), double=False))
             elif kind == "rug":
                 x0, z0, x1, z1 = o["box"]
                 mat = self.use(o.get("material", "carpet"))
@@ -2298,9 +2363,18 @@ class Builder:
         lines += [f"nopaint {m}" for m in self.reading.get("unpainted", [])]
         # Door leaves with their own art (room3d_door_art): neither painted nor tiled.
         lines += [f"{rule} {leaf['material']}" for leaf in getattr(self, "door_leaves", []) for rule in ("nopaint", "notile")]
+        if self.reading.get("static_paint"):
+            # Static paint: every surface keeps the texture the builder gave it
+            # (its square of art, or its own picture); the tiles are art.
+            leaves = {leaf["material"] for leaf in getattr(self, "door_leaves", [])}
+            for name in sorted(set(self.palette.spec) - leaves):
+                lines += [f"nopaint {name}", f"notile {name}"]
+            lines += [f"# statictile {name}" for name in sorted(getattr(self, "static_tiles", {})) if name in self.palette.spec]
         # Polished metal (armour): its tiled facets are shaded as steel.
         lines += [f"projset shine.{m} 1" for m in self.reading.get("shiny", [])]
-        for e in self.reading.get("exemplar", []):
+        # Static paint cuts the squares itself (cut_static_tiles): the runtime
+        # must not cut them again from whichever room it is in.
+        for e in ([] if self.reading.get("static_paint") else self.reading.get("exemplar", [])):
             if "like" in e:
                 lines.append(f"tilelike {e['material']} {e['like']}")
                 continue
@@ -2502,6 +2576,9 @@ def _shift_y(entry, keys, dy):
     if isinstance(entry.get("pedestals"), dict):
         entry["pedestals"] = {k: ({**v, "top": v["top"] + dy} if isinstance(v, dict) and "top" in v else v)
                               for k, v in entry["pedestals"].items()}
+    # An arcaded wall's spans [a, b, level(s)]: the levels are heights.
+    if isinstance(entry.get("frieze_spans"), list):
+        entry["frieze_spans"] = [list(span[:2]) + [v + dy for v in span[2:]] for span in entry["frieze_spans"]]
     for key in keys:
         value = entry.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -2523,12 +2600,24 @@ def load_reading(path):
         return reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
-    for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras",
-                "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing", "tile_brightness",
-                "untiled", "unpainted", "shiny", "exemplar", "art_offset"):
+    paint_keys = ("projection", "projection_cameras", "projection_sharpness", "projection_edge_exempt",
+                  "projection_fade", "projection_facing", "tile_brightness", "untiled", "unpainted", "shiny",
+                  "exemplar")
+    static = base.get("static_paint")
+    for key in ("hide", "backdrop", "room", "title", "seed", "art_offset") + (() if static else paint_keys):
         base.pop(key, None)
-    for entry in base.get("door", []):
-        # Their art is the base room's (room3d_door_art, through its cameras).
+    for e in base.get("exemplar", []):
+        # Static paint: the base's squares, moved with it, cut from its room's art.
+        e.setdefault("room", base_spec["reading"])
+        e["dy"] = e.get("dy", 0) + dy
+        for key in ("at", "a", "b"):
+            if isinstance(e.get(key), list):
+                e[key] = [e[key][0], e[key][1] + dy, e[key][2]]
+    # Things painted from the art as one picture (doors, rugs, a window marked
+    # `art`): their art is the base room's, through its cameras moved with it.
+    pictures = (base.get("door", []) + [w for w in base.get("window", []) if w.get("art")]
+                + [o for o in base.get("object", []) if o.get("kind") == "rug"])
+    for entry in pictures:
         entry.setdefault("art_room", base_spec["reading"])
         entry["art_dy"] = entry.get("art_dy", 0) + dy
     for section, value in base.items():
@@ -2542,6 +2631,7 @@ def load_reading(path):
                     entry["at"] = list(entry["at"])
                     entry["at"][_Y_AT_INDEX[section]] += dy
     merged = base
+    merged["frame_dy"] = base.get("frame_dy", 0) + dy   # the storey's shift from the first reading
     for section, value in reading.items():
         if isinstance(value, dict) and isinstance(merged.get(section), dict):
             merged[section] = {**merged[section], **value}
@@ -2552,50 +2642,93 @@ def load_reading(path):
     return merged
 
 
+class ArtSource:
+    """The cameras and HD backgrounds of this room or another (a door or a
+    square written in this reading but seen best by another room's cameras),
+    in this reading's frame: that room's `art_offset`, then the shift `dy`."""
+
+    def __init__(self, builder, rdt):
+        from room3d_render import default_hd_root
+        self.builder, self.rdt, self.hd_root = builder, Path(rdt), default_hd_root()
+        self.own = builder.reading["room"]
+        self.art = {}
+
+    def cameras(self, room=None, dy=0):
+        room = room or self.own
+        if room == self.own:
+            cams, offset = self.builder.cameras, self.builder.reading.get("art_offset")
+        else:
+            cams = survey(self.rdt.parents[1] / f"Stage{room[4]}" / f"{room}.RDT")["cameras"]
+            offset = load_reading(Path(__file__).resolve().parents[1] / "room3d" / "readings" / f"{room}.toml").get("art_offset")
+        out = {}
+        for c in cams:
+            c = dict(c)
+            shift = [o + (dy if k == 1 else 0) for k, o in enumerate(offset or (0, 0, 0))]
+            c["origin"] = [v + d for v, d in zip(c["origin"], shift)]
+            c["target"] = [v + d for v, d in zip(c["target"], shift)]
+            out[c["index"]] = c
+        return out
+
+    def image(self, room, index):
+        from room3d_render import art_path, load_rgb
+        room = room or self.own
+        if (room, index) not in self.art:
+            path = art_path(int(room[4]), int(room[5:7], 16), index, self.hd_root, None)
+            self.art[(room, index)] = load_rgb(path) if path else None
+        return self.art[(room, index)]
+
+
 def paint_door_leaves(builder, rdt, out):
-    """Texture the `doorart` leaves from the HD art of the cameras that see
-    them (room3d_door_art): a door inherited from a base reading uses that
-    room's cameras and art, moved by the inheritance shift."""
+    """Texture the `doorart`/`flatart` leaves from the HD art of the cameras
+    that see them (room3d_door_art): a leaf inherited from a base reading, or
+    given another room, uses that room's cameras and art."""
     if not builder.door_leaves:
         return
     import room3d_door_art
-    from room3d_render import art_path, default_hd_root, load_rgb
-    from survey_room3d import survey
-    hd_root = default_hd_root()
-    rdt = Path(rdt)
-    own = builder.reading["room"]
-    offset = builder.reading.get("art_offset")
-    cache = {}
-
-    def room_cameras(room, dy):
-        if room == own:
-            cams = {c["index"]: dict(c) for c in builder.cameras}
-            if offset:
-                for c in cams.values():
-                    c["origin"] = [v + o for v, o in zip(c["origin"], offset)]
-                    c["target"] = [v + o for v, o in zip(c["target"], offset)]
-            return cams
-        source = rdt.parents[1] / f"Stage{room[4]}" / f"{room}.RDT"
-        cams = {c["index"]: dict(c) for c in survey(source)["cameras"]}
-        for c in cams.values():
-            c["origin"] = [c["origin"][0], c["origin"][1] + dy, c["origin"][2]]
-            c["target"] = [c["target"][0], c["target"][1] + dy, c["target"][2]]
-        return cams
-
-    def cameras_of(leaf):
-        return room_cameras(leaf.get("art_room") or own, leaf.get("art_dy", 0))
-
-    def art_of(leaf, index):
-        room = leaf.get("art_room") or own
-        key = (room, index)
-        if key not in cache:
-            path = art_path(int(room[4]), int(room[5:7], 16), index, hd_root, None)
-            cache[key] = load_rgb(path) if path else None
-        return cache[key]
-
-    shares = room3d_door_art.paint(out, builder.door_leaves, builder.mesh.lines, cameras_of, art_of)
+    source = ArtSource(builder, rdt)
+    shares = room3d_door_art.paint(
+        out, builder.door_leaves, builder.mesh.lines,
+        lambda leaf: source.cameras(leaf.get("art_room"), leaf.get("art_dy", 0)),
+        lambda leaf, index: source.image(leaf.get("art_room"), index))
     for material, share in shares.items():
         print(f"{material}: {share:.0%} of the leaf from the art")
+
+
+def cut_static_tiles(builder, rdt, out):
+    """Static paint: each tiled material's texture is its square of art, cut
+    the way the runtime cuts it (room3d_render.build_patch_texture)."""
+    if not builder.static_tiles:
+        return
+    from types import SimpleNamespace
+    from room3d_render import build_patch_texture, screen_of
+    source = ArtSource(builder, rdt)
+    for name, e in builder.static_tiles.items():
+        spec = builder.palette.spec.get(name)
+        if not spec or "map" not in spec:
+            continue
+        cameras = source.cameras(e.get("room"), e.get("dy", 0))
+        image = source.image(e.get("room"), e["camera"])
+        if image is None or e["camera"] not in cameras:
+            print(f"{name}: no art for its square, procedural kept")
+            continue
+        x, y, z = e["at"]
+        side = e["side"]
+        patch = SimpleNamespace(origin=np.array([x, y, z], float),
+                                a=np.array(e.get("a", [x + side, y, z]), float),
+                                b=np.array(e.get("b", [x, y, z + side]), float))
+        tile, density = build_patch_texture(patch, cameras[e["camera"]], image)
+        if tile is None:
+            print(f"{name}: its square is behind camera {e['camera']}, procedural kept")
+            continue
+        if "gain" in e:
+            # A square cut from shade, the material lighter in the art elsewhere.
+            tile = np.minimum(tile * e["gain"], 255.0)
+        if "contrast" in e:
+            # Calm a square whose light still varies across it (bands repeating).
+            mean = tile.reshape(-1, 3).mean(axis=0)
+            tile = mean + (tile - mean) * e["contrast"]
+        Image.fromarray(np.clip(tile, 0, 255).astype(np.uint8)).save(out / spec["map"])
+        print(f"{name}: tile cut from {e.get('room') or builder.reading['room']} camera {e['camera']} ({density:.2f} px/unit)")
 
 
 def build_reading(path, rdt, out, originals=None):
@@ -2609,6 +2742,7 @@ def build_reading(path, rdt, out, originals=None):
     write_mtl(out, name, builder.palette.spec)
     builder.palette.write_textures(out, reading.get("seed", 1))
     paint_door_leaves(builder, rdt, out)
+    cut_static_tiles(builder, rdt, out)
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")
     # The runtime takes 200000 triangles and 400000 vertices after the

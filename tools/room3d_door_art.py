@@ -131,7 +131,7 @@ def rectify(leaf, cameras, art, triangles):
     """(SIZE, SIZE, 3) texture of one leaf and the share of it taken from art.
 
     Row 0 of the image is the top of the leaf; column 0 is u = 0."""
-    normal = np.cross(np.array(leaf["eu"], float), np.array(leaf["ev"], float))
+    facing = np.cross(np.array(leaf["eu"], float), np.array(leaf["ev"], float))
     centre = leaf_points(leaf, np.array(0.5), np.array(0.5))
     # Visibility on a coarse grid, per camera.
     g = (np.arange(GRID) + 0.5) / GRID
@@ -147,8 +147,9 @@ def rectify(leaf, cameras, art, triangles):
         if image is None:
             continue
         eye = np.array(camera["origin"], float)
-        if np.dot(eye - centre, normal) <= 0:
-            continue                                         # sees the leaf from behind
+        # A leaf is seen from whichever side the camera is on (a window's glass
+        # may be emitted facing the wall); the rays leave from that side.
+        normal = facing if np.dot(eye - centre, facing) > 0 else -facing
         sx, sy, z = project(corners, camera)
         if (z <= NEAR).any() or sx.max() < 0 or sx.min() > 320 or sy.max() < 0 or sy.min() > 240:
             continue
@@ -189,7 +190,7 @@ def rectify(leaf, cameras, art, triangles):
             mirror = filled[:, ::-1] & ~filled
             colour[mirror] = colour[:, ::-1][mirror]
             filled |= mirror
-            if leaf["lu"] > 2400:
+            if leaf.get("double", leaf["lu"] > 2400):
                 # A double door: its two leaves are copies, so a strip hidden
                 # on one (behind a column) is the same strip of the other.
                 half = SIZE // 2

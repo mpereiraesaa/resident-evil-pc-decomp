@@ -55,6 +55,11 @@ class Mesh:
         self.uv_count = 0
         self.triangles = 0
         self.group = None
+        # Added to positions wherever tiles are phased (cell splits, world
+        # UVs): a storey built one floor down (a base reading moved by dy)
+        # gets phase (0, -dy, 0), so it is cut and textured exactly as the
+        # storey it repeats.
+        self.phase = (0.0, 0.0, 0.0)
 
     def set_group(self, group):
         if group != self.group:
@@ -79,10 +84,38 @@ class Mesh:
         if gx * normal[0] + gy * normal[1] + gz * normal[2] < 0:
             points, uvs = list(reversed(points)), list(reversed(uvs))
             Mesh.rewound += 1
+        if spec.get("leaf"):
+            # One picture over several faces (an arched window's rectangle and
+            # its half disc): UVs from the leaf's frame, not per face.
+            o, eu, ev, lu, lv = spec["leaf"]
+            uvs = [(sum((p[k] - o[k]) * eu[k] for k in range(3)) / lu,
+                    sum((p[k] - o[k]) * ev[k] for k in range(3)) / lv) for p in points]
+        elif spec.get("static_light") is not None and spec.get("tile"):
+            # A square of art tiled the way the runtime tiles its squares
+            # (room3d_render.tile_uvs): box-mapped on world axes by the face's
+            # facing, a mirrored repeat of the tile (the material's 2 * side),
+            # sampled with wrapping ("re1_sampler linear_wrap").
+            ax, ay, az = (abs(v) for v in normal)
+            if ay >= 0.7071 * math.sqrt(ax * ax + ay * ay + az * az):
+                axes = (0, 2, 1.0)
+            elif ax > az:
+                axes = (2, 1, -1.0)
+            else:
+                axes = (0, 1, -1.0)
+            size = spec["tile"][0]
+            ph = self.phase
+            uvs = [((p[axes[0]] + ph[axes[0]]) / size, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / size) for p in points]
         refs = []
         for point, uv in zip(points, uvs):
             if spec.get("emissive"):
                 color = (1.0, 1.0, 1.0)
+            elif spec.get("static_light") is not None:
+                # A tile cut from the art carries the art's colour: the room's
+                # light shades it in grey (facing, the lamps' pools), times its
+                # brightness.
+                lit = self.illumination(point, normal)
+                f = spec["static_light"] * (lit[0] + lit[1] + lit[2]) / 3.0
+                color = (min(f, 1.0),) * 3
             else:
                 color = self.illumination(point, normal)
             self.vertex_count += 1
@@ -103,7 +136,8 @@ class Mesh:
         eu, ev = unit(eu), unit(ev)
         normal = cross(ev, eu) if flip else cross(eu, ev)
         tile = self.materials[material].get("tile")
-        su0, sv0 = dot(origin, eu), dot(origin, ev)
+        phased = tuple(origin[k] + self.phase[k] for k in range(3))
+        su0, sv0 = dot(phased, eu), dot(phased, ev)
         tu, tv = tile if tile else (None, None)
         us = splits(su0, lu, tu, self.cell)
         vs = splits(sv0, lv, tv, self.cell)
@@ -393,6 +427,8 @@ def write_mtl(out, name, materials):
         lines.append("Kd %.3f %.3f %.3f" % kd)
         if "map" in spec:
             lines.append(f"map_Kd {spec['map']}")
+        if spec.get("sampler"):
+            lines.append(f"re1_sampler {spec['sampler']}")   # Room3D: filtered (and wrapped) art
     (out / f"{name}.mtl").write_text("\n".join(lines) + "\n")
 
 

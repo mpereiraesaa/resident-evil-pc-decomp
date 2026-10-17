@@ -32,6 +32,12 @@ projection_fade = { carpet = 1200 }
 # cameras that see it (tools/room3d_door_art.py): painted by the projection
 # the doors tore between two pictures or fell back to flat cartoon doors.
 door_art = true
+# One hall, two storeys: the 2F hall (ROOM2030) is this reading one storey
+# down, and every surface keeps a texture the builder cuts once from the art
+# (its [[exemplar]] square, or its own picture for doors and rugs): no room
+# repaints the model from its own cameras, so the 1F and the 2F show the same
+# stair, the same galleries, the same walls.
+static_paint = true
 
 [shell]
 floor = 0
@@ -105,6 +111,34 @@ span = [18600, 19800]
 top = -3300
 material = "door"
 
+# Gallery-level doors (door zones of ROOM2030.RDT), framed as the 2F art shows
+# them through its art cameras: the east pair at z 6900-9400 and 19100-21900
+# (cameras 3 and 4), the west double door at z 14850-18900 (camera 1).
+[[door]]
+wall = "east"
+span = [6950, 9350]
+bottom = -6800
+top = -11000
+material = "door"
+art_room = "ROOM2030"
+art_dy = -6800
+[[door]]
+wall = "east"
+span = [19100, 21900]
+bottom = -6800
+top = -11000
+material = "door"
+art_room = "ROOM2030"
+art_dy = -6800
+[[door]]
+wall = "west"
+span = [14850, 18900]
+bottom = -6800
+top = -10650
+material = "door"
+art_room = "ROOM2030"
+art_dy = -6800
+
 [[window]]
 wall = "south"
 kind = "fanlight"
@@ -125,6 +159,9 @@ sill = -6550
 height = 5400
 strength = 0.30
 reach = 9000
+art = true               # static paint: the stained glass rectified from ROOM2030 camera 0's close view
+art_room = "ROOM2030"
+art_dy = -6800
 
 # Gallery-level wainscot on every wall, its chair rail 2600 above the
 # gallery floor (ROOM2030 cameras 1 and 3); on the north wall it rakes down
@@ -432,6 +469,7 @@ at = [32105, -500, 14700]
 a = [32105, -500, 15600]
 b = [32105, -1400, 14700]
 side = 900
+gain = 1.6   # cut in the colonnade's shade: the art's panelling reads brown, not black
 [[exemplar]]
 material = "panel.stair"
 like = "panel"
@@ -451,6 +489,8 @@ at = [25300, -5400, 22700]
 a = [25900, -5400, 22700]
 b = [25300, -6000, 22700]
 side = 600
+contrast = 0.35   # its light falls off across the square: repeated, it banded the columns
+gain = 1.25       # the arcades are white marble in the art
 # The rug's few unseen pieces (behind the newels) and the gallery carpets.
 [[exemplar]]
 material = "carpet"
@@ -473,6 +513,17 @@ at = [32105, -3962, 8600]
 a = [32105, -3962, 9500]
 b = [32105, -4862, 8600]
 side = 900
+# The fanlight over the entrance, which no camera sees: the art's own stained
+# glass, a square of the landing window that ROOM2030's camera 0 shows close.
+[[exemplar]]
+material = "fanlight"
+room = "ROOM6060"
+dy = -6800
+camera = 0
+at = [16520, -8300, 26827]
+a = [17720, -8300, 26827]
+b = [16520, -9500, 26827]
+side = 1200
 # The rug's border band under the stair foot, from the band camera 6 shows.
 [[exemplar]]
 material = "border"

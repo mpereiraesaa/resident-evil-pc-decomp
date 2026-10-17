@@ -71,6 +71,7 @@ struct Material {
     char diffuseMap[kMaxMaterialPath];
     float r, g, b;
     MarniHandle texture;
+    MarniSampler sampler;   // "re1_sampler linear|linear_wrap" (default point)
     bool hasDiffuseColor;
     bool used;
 };
@@ -445,6 +446,7 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             material.name[nameToken.size] = '\0';
             material.r = material.g = material.b = 1.0f;
             material.texture = MARNI_NULL_HANDLE;
+            material.sampler = MARNI_SAMPLER_POINT;
             current = (int)materials->size();
             materials->push_back(material);
         } else if (current >= 0 && TokenEquals(kind, "Kd")) {
@@ -460,6 +462,14 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
                 material.g = g < 0.0f ? 0.0f : (g > 1.0f ? 1.0f : g);
                 material.b = b < 0.0f ? 0.0f : (b > 1.0f ? 1.0f : b);
                 material.hasDiffuseColor = true;
+            }
+        } else if (current >= 0 && TokenEquals(kind, "re1_sampler")) {
+            // Room3D extension: a texture cut from the art (a door, a rug) is
+            // filtered; a square of art tiled by world-mapped UVs also repeats.
+            TextToken mode;
+            if (NextToken(line, &tokenOffset, &mode)) {
+                if (TokenEquals(mode, "linear")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR;
+                else if (TokenEquals(mode, "linear_wrap")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR_WRAP;
             }
         } else if (current >= 0 && TokenEquals(kind, "map_Kd")) {
             // This minimal loader accepts the last token as a relative PNG
@@ -497,6 +507,7 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
     material.name[nameToken.size] = '\0';
     MaterialColor(material.name, &material.r, &material.g, &material.b);
     material.texture = MARNI_NULL_HANDLE;
+    material.sampler = MARNI_SAMPLER_POINT;
     const int index = (int)materials->size();
     materials->push_back(material);
     return index;
@@ -1789,7 +1800,7 @@ bool BuildMeshView(int key, MeshView* view)
             add(0, i, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
                 MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 0, cull);
         } else {
-            add(0, i, s_materials[tri.material].texture, MARNI_SAMPLER_POINT,
+            add(0, i, s_materials[tri.material].texture, s_materials[tri.material].sampler,
                 MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 0, cull);
         }
         if (fixedBackground != MARNI_NULL_HANDLE)
@@ -2090,7 +2101,7 @@ void Room3D_Render(void)
             emit(tri.v, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
                  MARNI_BLEND_DISABLE);
         } else {
-            emit(tri.v, s_materials[tri.material].texture, MARNI_SAMPLER_POINT,
+            emit(tri.v, s_materials[tri.material].texture, s_materials[tri.material].sampler,
                  MARNI_BLEND_DISABLE);
         }
     }

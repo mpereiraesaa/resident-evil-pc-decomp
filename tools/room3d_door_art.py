@@ -240,7 +240,25 @@ def rectify(leaf, cameras, art, triangles, shell=None):
         # may be emitted facing the wall); the rays leave from that side.
         normal = facing if np.dot(eye - centre, facing) > 0 else -facing
         sx, sy, z = project(corners, camera)
-        if (z <= NEAR).any() or sx.max() < 0 or sx.min() > 320 or sy.max() < 0 or sy.min() > 240:
+        if (z <= NEAR).all():
+            continue
+        if (z <= NEAR).any():
+            # A long rug/ceiling can pass behind a camera which still sees
+            # much of it. Clip only the bounds polygon; the existing grid
+            # and texel depth masks retain just its visible portion.
+            clipped = []
+            plane = NEAR + 0.01
+            for i in range(len(corners)):
+                a, b = corners[i - 1], corners[i]
+                za, zb = z[i - 1], z[i]
+                if (za > plane) != (zb > plane):
+                    clipped.append(a + (b - a) * ((plane - za) / (zb - za)))
+                if zb > plane:
+                    clipped.append(b)
+            if not clipped:
+                continue
+            sx, sy, _ = project(np.asarray(clipped), camera)
+        if sx.max() < 0 or sx.min() > 320 or sy.max() < 0 or sy.min() > 240:
             continue
         # Triangles in front of the leaf in this camera's view: candidates to hide it.
         tx, ty, tz = project(triangles.reshape(-1, 3), camera)

@@ -202,6 +202,21 @@ def read_material_facing(obj_path):
     return rules
 
 
+def read_tile_brightness(obj_path):
+    """Optional brightness of a named tile where no art lights it."""
+    sidecar = Path(obj_path).with_suffix(".cameras")
+    rules = {}
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.strip().removeprefix("# ").split("#", 1)[0].split()
+            if len(words) == 3 and words[0] == "tilebright":
+                value = float(words[2])
+                if not np.isfinite(value) or not 0 < value <= 4:
+                    raise ValueError("tile brightness must be in (0, 4]")
+                rules[words[1]] = value
+    return rules
+
+
 def read_material_fades(obj_path):
     """Optional tile fade distances; zero preserves all assigned artwork."""
     sidecar = Path(obj_path).with_suffix(".cameras")
@@ -1036,6 +1051,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
                 towards[1] = 0.0
                 towards /= max(np.linalg.norm(towards), 1e-6)
                 factors = factors * (facet_shade + (1.0 - facet_shade) * max(0.0, float(normal @ towards)))
+            factors = factors * read_tile_brightness(split["obj"]).get(name, 1.0)
             for i in lit:
                 tiles[i] = index
             for record, factor in zip(records, factors):
@@ -1049,6 +1065,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
     # A named material with no projected art to light it from (no camera
     # paints it): every unseen piece takes the square as it is, the vertical
     # faces in the shade of the level ones.
+    brightness = read_tile_brightness(split["obj"])
     for name, exemplar in named.items():
         rest = [i for i, (m, c) in enumerate(zip(materials, assignment)) if m == name and c < 0 and tiles[i] < 0]
         index = add(exemplar) if rest else -1
@@ -1056,7 +1073,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
             continue
         for i in rest:
             tiles[i] = index
-            shade = 1.0 if abs(planes[i][0][1]) > 0.9 else named_shade
+            shade = (1.0 if abs(planes[i][0][1]) > 0.9 else named_shade) * brightness.get(name, 1.0)
             for record in split["vertex_records"][i]:
                 vertex_colours[record] = (index, np.full(3, shade))
     # Polished materials: every tiled facet shaded as metal by which way it
@@ -1497,12 +1514,10 @@ def art_lighting(split, records, patches, tiles, limits=(0.4, 6.0)):
             continue
         factor = float(np.clip(art_lum / (rendered / weight), *limits))
         factors.append(factor)
-        for i in tiled:
-            for r in split["vertex_records"][i]:
-                words = records[r].split()
-                colour = [min(4.0, float(c) * factor) for c in words[4:7]]
-                records[r] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *colour)
-        lit += 1
+        unseen.append(tiled)
+    # One factor for the whole room's architecture (the median of what each
+    # seen object needs): measured one by one, objects the art shows in
+    # shadow came out charcoal next to white neighbours of the same marble.
     if factors:
         factor = float(np.median(factors))
         for tiled in unseen:

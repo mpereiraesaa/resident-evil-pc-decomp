@@ -18,8 +18,11 @@ backdrop = [0, 7]
 # few pixels per step striped by the balusters: no camera paints the stair
 # carpet; it tiles from the field of the big rug, which the art carpets the
 # stair with (camera 6 shows that field large and plain between medallions).
-unpainted = ["runner", "panel.stair", "border"]   # and the stair's sides, seen through the balusters too; the rug's border band, half art and half tile, stepped: all tile (camera 6's band)
+unpainted = ["runner", "panel.stair", "border", "plaster", "panel", "wood"]   # walls tile clean wallpaper and wainscot: the art painted its own lamps, a door and smears onto them   # and the stair's sides, seen through the balusters too; the rug's border band, half art and half tile, stepped: all tile (camera 6's band)
 untiled = ["panel.under"]   # the shadowed panelling under the stair
+# The wainscot square is in the colonnade's shade: lifted a little for the
+# lit galleries and stair.
+tile_brightness = { panel = 2.2, wood = 2.2, "panel.stair" = 2.2, plaster = 0.9 }
 # The rug's art meets its tile under the newels and the stair foot: a wide
 # cross-fade so the two do not step (the tile is cut from camera 6's field).
 projection_fade = { carpet = 1200 }
@@ -174,6 +177,7 @@ top = -5200
 frieze = -6400
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 13972]
+pilasters = [2387]   # the end arch against the south wall lands on a pier
 [[arcade]]
 axis = "z"
 radius = 420
@@ -184,6 +188,7 @@ top = -5200
 frieze = -6400
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 13972]
+pilasters = [2387]   # the end arch against the south wall lands on a pier
 # Front arcade under the north gallery (free-standing columns from circles 16 and 2)
 [[arcade]]
 axis = "x"
@@ -351,8 +356,23 @@ material = "runner"
 camera = 6
 at = [17800, -12, 10100]
 side = 1200
+# The wainscot panelling: a square of camera 2's east wainscot between the
+# second column and the blue door (the walls are tiled whole, so it needs a
+# named square; camera 4's square under the glass came out olive).
+[[exemplar]]
+material = "panel"
+camera = 2
+at = [32105, -500, 14700]
+a = [32105, -500, 15600]
+b = [32105, -1400, 14700]
+side = 900
 [[exemplar]]
 material = "panel.stair"
+like = "panel"
+# The galleries' balustrades and rails: the same dark panelled wood (projected,
+# the side galleries' balusters came out pale blond with a moire grain).
+[[exemplar]]
+material = "wood"
 like = "panel"
 # The arcades' columns, arches and friezes are smooth pale stone in the art
 # (only the floor is strongly veined): they tile from a square of camera 2's
@@ -517,36 +537,36 @@ reach = 5500
 # Rear aisle piers: the six collision blocks 17, 13, 14, 5, 6, 7 (z ~23750).
 [[column]]
 at = [2909, 23730]
-top = -4300
+top = -3900   # under the aisle ceiling slab (its underside), not through it
 radius = 600
 square = "pier"
 
 [[column]]
 at = [8193, 23738]
-top = -4300
+top = -3900   # under the aisle ceiling slab (its underside), not through it
 radius = 600
 square = "pier"
 
 [[column]]
 at = [13598, 23664]
-top = -4300
+top = -3900   # under the aisle ceiling slab (its underside), not through it
 radius = 600
 square = "pier"
 
 [[column]]
 at = [20484, 23868]
-top = -4300
+top = -3900   # under the aisle ceiling slab (its underside), not through it
 radius = 600
 square = "pier"
 
 [[column]]
 at = [26100, 23787]
-top = -4300
+top = -3900   # under the aisle ceiling slab (its underside), not through it
 radius = 600
 square = "pier"
 
 [[column]]   # its plinth stops at the east wall (x 32105): the art's pier stands against it
 at = [31325, 23850]
-top = -4300
+top = -3900   # under the aisle ceiling slab (its underside), not through it
 radius = 600
 square = "pier"

@@ -111,9 +111,14 @@ class Room:
         self.solid_normals = np.cross(self.solid[:, 1] - self.solid[:, 0], self.solid[:, 2] - self.solid[:, 0])
 
     def inside_solid(self, point):
-        """True when `point` is inside a closed object: most of the first
-        faces hit along the six axis directions turn their back to it."""
+        """True when `point` is inside a closed object: the first face above
+        it turns its back to it (under a stair's treads, inside a column), or
+        most of the first faces along the six axes do."""
         point = np.asarray(point, float)
+        up = np.array([0.0, -1.0, 0.0])
+        _, index = first_hit(point, up, self.solid, 40000.0)
+        if index >= 0 and self.solid_normals[index] @ up > 0:
+            return True
         backs = hits = 0
         for direction in np.vstack([np.eye(3), -np.eye(3)]):
             distance, index = first_hit(point, direction, self.solid, 40000.0)

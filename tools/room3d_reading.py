@@ -1199,13 +1199,24 @@ class Builder:
             x, y, z = self._wall_point(s["wall"], s["at"], s.get("line"))
             dx, dz = SIDES[s["wall"]][0], SIDES[s["wall"]][2]
             candles = s.get("candles", 3)
-            mesh.box((x + min(0, dx * 120) - 70 * abs(dz), y - 220, z + min(0, dz * 120) - 70 * abs(dx)),
-                     (x + max(0, dx * 120) + 70 * abs(dz), y + 220, z + max(0, dz * 120) + 70 * abs(dx)), brass)
+            # Brass backplate on the wall, an arm from it to each candle cup
+            # (the arms connect: a cup never floats), a candle in each cup
+            # and a turned tulip glass shade over it, all closed.
+            mesh.box((x + min(0, dx * 50) - 70 * abs(dz), y - 260, z + min(0, dz * 50) - 70 * abs(dx)),
+                     (x + max(0, dx * 50) + 70 * abs(dz), y + 260, z + max(0, dz * 50) + 70 * abs(dx)), brass)
+            hub = (x + dx * 110, y + 120, z + dz * 110)
+            mesh.tube((x + dx * 40, hub[1], z + dz * 40), hub, 40, brass, segments=8)
             offsets = (-1, 0, 1) if candles == 3 else (0,)
             for side in offsets:
-                ax, az = x + dx * 300 - dz * side * 260, z + dz * 300 + dx * side * 260
-                mesh.box((ax - 25, y - 30 + (0 if side else -120), az - 25), (ax + 25, y + 30, az + 25), brass)
-                mesh.sphere((ax, y - 160 + (0 if side else -120), az), 95, glow, rings=3, segments=6)
+                ax, az = x + dx * 300 - dz * side * 240, z + dz * 300 + dx * side * 240
+                cup_y = y - (120 if side == 0 else 0)
+                elbow = (ax, y + 120, az) if side else (x + dx * 300, y + 120, z + dz * 300)
+                mesh.tube(hub, elbow, 22, brass, segments=6)
+                mesh.tube(elbow, (ax, cup_y + 10, az), 22, brass, segments=6)
+                mesh.lathe(ax, az, [(28, cup_y + 40), (70, cup_y - 10), (70, cup_y - 40), (20, cup_y - 40)], brass, segments=10)
+                mesh.cylinder(ax, az, 22, cup_y - 180, cup_y - 40, self.use("paper"), segments=8)
+                mesh.lathe(ax, az, [(40, cup_y - 60), (95, cup_y - 130), (105, cup_y - 220), (80, cup_y - 300), (55, cup_y - 320)],
+                           glow, segments=10)
         for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
@@ -1495,7 +1506,8 @@ class Builder:
                 if direction in ("north", "south"):
                     spans = [(x0, x1, tread_mat)] if not runner else [(x0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], x1, tread_mat)]
                     for a, c, m in spans:
-                        mesh.box((a, t, s0), (c, b, s1), m, omit=("bottom", "west", "east") if solid else ("bottom",))
+                        back = ("north" if direction == "north" else "south") if i < steps - 1 else None
+                        mesh.box((a, t, s0), (c, b, s1), m, omit=("bottom", "west", "east", back) if solid else ("bottom",))
                     if solid:
                         mesh.box((x0, t + 4, s0), (x1, fill, s1), body, omit=("top", "bottom", "south", "north"))
                         front, back = (("north", s0), ("south", s1)) if direction == "north" else (("south", s1), ("north", s0))
@@ -1506,7 +1518,8 @@ class Builder:
                 else:
                     spans = [(z0, z1, tread_mat)] if not runner else [(z0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], z1, tread_mat)]
                     for a, c, m in spans:
-                        mesh.box((s0, t, a), (s1, b, c), m, omit=("bottom", "south", "north") if solid else ("bottom",))
+                        back = ("east" if direction == "east" else "west") if i < steps - 1 else None
+                        mesh.box((s0, t, a), (s1, b, c), m, omit=("bottom", "south", "north", back) if solid else ("bottom",))
                     if solid:
                         mesh.box((s0, t + 4, z0), (s1, fill, z1), body, omit=("top", "bottom", "west", "east"))
                         front, back = (("east", s0), ("west", s1)) if direction == "east" else (("west", s1), ("east", s0))
@@ -1836,13 +1849,16 @@ class Builder:
                 top = o.get("top", -1200)
                 half = o.get("size", 200) / 2
                 wood = self.use(o.get("material", "wood"))
-                if o.get("cap"):
-                    mesh.box((x - half, top + 120, z - half), (x + half, floor, z + half), wood, omit=("bottom",))
-                    mesh.box((x - half - 40, top, z - half - 40), (x + half + 40, top + 120, z + half + 40), wood)
-                else:
-                    mesh.box((x - half, top, z - half), (x + half, floor, z + half), wood, omit=("bottom",))
-                ball = max(110, half * 0.8)
-                mesh.sphere((x, top - ball + 10, z), ball, wood, rings=4, segments=8)
+                # One centred stack: plinth, panelled post, moulded cap, a
+                # turned neck and the ball finial.
+                mesh.box((x - half - 40, floor - 220, z - half - 40), (x + half + 40, floor, z + half + 40), wood, omit=("bottom",))
+                mesh.box((x - half, top + 160, z - half), (x + half, floor - 220, z + half), wood)
+                if o.get("cap", True):
+                    mesh.box((x - half - 50, top + 60, z - half - 50), (x + half + 50, top + 160, z + half + 50), wood)
+                    mesh.box((x - half - 20, top, z - half - 20), (x + half + 20, top + 60, z + half + 20), wood)
+                ball = max(110, half * 0.6)
+                mesh.lathe(x, z, [(half * 0.5, top), (half * 0.3, top - 60), (half * 0.35, top - 90)], wood, segments=12)
+                mesh.sphere((x, top - 90 - ball, z), ball, wood, rings=6, segments=12)
             elif kind == "tub":
                 # Free-standing roll-top bath: hollow basin with a rounded rim
                 # on four feet, its inside the same enamel a little darker.
@@ -2200,6 +2216,10 @@ class Builder:
             lines.append(f"# minface {material} {float(facing):g}")
         for material, fade in self.reading.get("projection_fade", {}).items():
             lines.append(f"# tilefade {material} {float(fade):g}")
+        # A named square's brightness where no art lights it (1 = the square
+        # as cut; the dark wainscot of a hall lit from a bright square).
+        for material, value in self.reading.get("tile_brightness", {}).items():
+            lines.append(f"# tilebright {material} {float(value):g}")
         # Materials no camera paints (seen only through a balustrade, say),
         # and the square of art each tiles from instead: a floor square
         # `side` across from its corner `at` (or a wall square with both
@@ -2432,7 +2452,7 @@ def load_reading(path):
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
     for key in ("hide", "backdrop", "room", "title", "seed", "projection", "projection_cameras",
-                "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing",
+                "projection_sharpness", "projection_edge_exempt", "projection_fade", "projection_facing", "tile_brightness",
                 "untiled", "unpainted", "shiny", "exemplar", "art_offset"):
         base.pop(key, None)
     for section, value in base.items():

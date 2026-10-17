@@ -280,6 +280,28 @@ class SolidShapeTests(unittest.TestCase):
         self.assertGreaterEqual(Mesh.rewound, 0)
 
 
+class LoaderCheckTests(unittest.TestCase):
+    def test_out_of_range_colour_blocks_the_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good = write_obj(Path(tmp) / 'a.obj', 'v 0 0 0 0.5 0.5 0.5\nv 1 0 0\nv 0 1 0\nf 1 2 3\n')
+            bad = write_obj(Path(tmp) / 'b.obj', 'v 0 0 0 1.05 0.5 0.5\nv 1 0 0\nv 0 1 0\nf 1 2 3\n')
+            self.assertEqual(room3d_gate.loader_problems(good), [])
+            self.assertTrue(room3d_gate.loader_problems(bad))
+
+
+class VertexColourTests(unittest.TestCase):
+    def test_tile_colours_above_one_move_into_the_tint(self):
+        import room3d_projection
+        records = ['v 0 0 0 1.5 1.2 0.9', 'v 1 0 0 0.5 0.5 0.5', 'v 2 0 0 1.3 0.2 0.2']
+        split = {'vertex_records': [[0, 1], [2]]}
+        patches = [{'tint': np.array([1.0, 1.0, 1.0])}]
+        room3d_projection.normalise_tile_colours(split, records, patches, [0, -1])
+        colours = [[float(c) for c in r.split()[4:7]] for r in records]
+        self.assertAlmostEqual(colours[0][0], 1.0, places=3)
+        self.assertAlmostEqual(patches[0]['tint'][0], 1.5, places=3)
+        self.assertTrue(all(0.0 <= c <= 1.0 for row in colours for c in row))
+
+
 class PaintAuditTests(unittest.TestCase):
     def test_seam_score_measures_the_jump_across_a_paint_boundary(self):
         color = np.zeros((20, 20, 3), np.uint8)

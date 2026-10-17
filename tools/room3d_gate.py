@@ -128,6 +128,30 @@ def natural(label):
 
 
 # ---------------------------------------------------------------- fixtures --
+def loader_problems(obj_path):
+    """What would make the runtime refuse the mesh (Room3D.cpp LoadRoomMesh):
+    a vertex colour outside 0..1, or more than 200000 triangles, 400000
+    vertices or 64 MiB. A refused mesh means no 3D room and no modern camera."""
+    problems, vertices, triangles = [], 0, 0
+    path = Path(obj_path)
+    if path.stat().st_size > 64 * 1024 * 1024:
+        problems.append("OBJ larger than 64 MiB")
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if line.startswith("v "):
+            vertices += 1
+            words = line.split()
+            if len(words) >= 7 and any(not 0.0 <= float(c) <= 1.0 for c in words[4:7]):
+                if len(problems) < 3:
+                    problems.append(f"vertex colour outside 0..1 at line {number}")
+        elif line.startswith("f "):
+            triangles += len(line.split()) - 3
+    if vertices > 400000:
+        problems.append(f"{vertices} vertices (limit 400000)")
+    if triangles > 200000:
+        problems.append(f"{triangles} triangles (limit 200000)")
+    return problems
+
+
 def room_fixtures(room):
     out = []
     if not FIXTURES.exists():
@@ -171,7 +195,7 @@ def gate(room, qa_build, out, inspect=None, renders=True):
     for folder in sorted({f for f, _ in fixtures}):
         room3d_complaints.render_fixtures(folder, Path(qa_build) / "built", out / "complaints", room)
 
-    blockers = []
+    blockers = [f"loader: {p}" for p in loader_problems(built / f"{room.lower()}.obj")]
     for label, row in rows.items():
         failures = {**audit.get(label, {}).get("failures", {}), **paint.get(label, {}).get("failures", {})}
         for check in failures:

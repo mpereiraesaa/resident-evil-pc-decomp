@@ -1473,6 +1473,32 @@ def object_cameras(split, assignment):
     return changed
 
 
+def normalise_tile_colours(split, records, patches, tiles):
+    """The runtime rejects a mesh whose vertex colours leave 0..1 (the room
+    then loads no mesh at all): move any excess of a tile's vertex colours
+    into that tile's tint (allowed up to 16)."""
+    by_patch = {}
+    for i, t in enumerate(tiles if tiles is not None else []):
+        if t >= 0:
+            by_patch.setdefault(int(t), []).extend(split["vertex_records"][i])
+    for index, recs in by_patch.items():
+        peak = 0.0
+        for r in recs:
+            peak = max(peak, *(float(c) for c in records[r].split()[4:7]))
+        if peak <= 1.0:
+            continue
+        for r in recs:
+            words = records[r].split()
+            records[r] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *(float(c) / peak for c in words[4:7]))
+        patches[index]["tint"] = np.minimum(np.asarray(patches[index]["tint"], float) * peak, 16.0)
+    # Any other vertex (procedural) is clamped: nothing may leave 0..1.
+    for k, line in enumerate(records):
+        if line.startswith("v "):
+            words = line.split()
+            if len(words) >= 7 and any(float(c) > 1.0 or float(c) < 0.0 for c in words[4:7]):
+                records[k] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *(min(1.0, max(0.0, float(c))) for c in words[4:7]))
+
+
 def art_lighting(split, records, patches, tiles, limits=(0.4, 6.0)):
     """Scale the vertex colours of objects tiled whole (WHOLE_TILE_KINDS) so
     their tile shows as bright as the art showed them: the runtime draws a
@@ -1702,6 +1728,7 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
             lit_objects = art_lighting(split, records, patches, tiles)
             if lit_objects:
                 print(f"{obj.name}: {lit_objects} tiled objects lit to match their art", flush=True)
+            normalise_tile_colours(split, records, patches, tiles)
     finally:
         for suffix in (".obj", ".cameras"):
             work.with_suffix(suffix).unlink(missing_ok=True)

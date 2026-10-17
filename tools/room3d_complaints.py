@@ -224,7 +224,13 @@ def eye_of(pose, floor=0.0):
 
 
 def rdt_of(room):
+    """The room's RDT in the repository's assets/USA, found from whichever
+    worktree this tool runs in (build/qa-playtest, build/room3d-publication/NN)."""
     stage = int(room[4])
+    for base in (ROOT, *ROOT.parents):
+        candidate = base / "assets" / "USA" / f"Stage{stage}" / f"{room}.RDT"
+        if candidate.exists():
+            return candidate
     return BUILD.parent / "assets" / "USA" / f"Stage{stage}" / f"{room}.RDT"
 
 

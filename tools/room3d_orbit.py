@@ -102,6 +102,7 @@ class Room:
         names = [scene.mesh.labels[i][1] if i >= 0 else "" for i in mesh.label]
         void = np.array([n == "void" for n in names])
         self.shell = tri[mesh.shell & ~void]
+        self.shell_labels = mesh.label[mesh.shell & ~void]
         n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
         length = np.linalg.norm(n, axis=1) + 1e-9
         flat = np.abs(n[:, 1]) / length > 0.9
@@ -128,16 +129,18 @@ class Room:
         d = ray_hits(np.asarray(point, float), np.array([0.0, 1.0, 0.0]), self.floors, reach)
         return None if not np.isfinite(d) else point[1] + d
 
-    def clear_pose(self, target, eye):
+    def clear_pose(self, target, eye, own=None):
         """`eye` pulled in front of any shell surface between it and
-        `target`; None when nothing usable is left."""
+        `target` (the object's own faces, index `own`, do not count: the ray
+        starts inside it); None when nothing usable is left."""
         target, eye = np.asarray(target, float), np.asarray(eye, float)
         offset = eye - target
         distance = float(np.linalg.norm(offset))
         if distance < 1:
             return None
         direction = offset / distance
-        hit = ray_hits(target, direction, self.shell, distance)
+        shell = self.shell if own is None else self.shell[self.shell_labels != own]
+        hit = ray_hits(target, direction, shell, distance)
         if np.isfinite(hit):
             distance = hit - 100.0
             eye = target + direction * distance
@@ -146,6 +149,12 @@ class Room:
         if self.floor_below(eye) is None or self.inside_solid(eye):
             return None
         return eye
+
+
+def own_index(scene, mask):
+    """The label index of an object's triangles."""
+    labels = scene.mesh.label[mask]
+    return int(labels[0]) if len(labels) else None
 
 
 def objects(scene):
@@ -160,7 +169,7 @@ def objects(scene):
     return out
 
 
-def object_poses(room, mask):
+def object_poses(room, mask, own=None):
     """[(name, eye, target)] for one object: view-00..07 a ring far enough to
     frame the whole object, close-00..03 the player's eye at RING from the
     bounding box, view-08 from below, view-09 the approach."""
@@ -192,7 +201,7 @@ def object_poses(room, mask):
     poses.append(("view-09", np.array([centre[0] + ring + APPROACH, base - EYE, centre[2]]), centre))
     out = []
     for name, eye, target in poses:
-        clear = room.clear_pose(target, eye)
+        clear = room.clear_pose(target, eye, own)
         if clear is not None:
             out.append((name, clear, target))
     return out
@@ -220,7 +229,7 @@ def orbit(scene, out, only=None, renderer=None):
         folder.mkdir(exist_ok=True)
         paths = []
         entries = []
-        for name, eye, target in object_poses(room, mask):
+        for name, eye, target in object_poses(room, mask, own_index(room.scene, mask)):
             image = renderer.render(eye, target)
             path = folder / f"{name}.png"
             Image.fromarray(image).save(path)

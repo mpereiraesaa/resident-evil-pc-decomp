@@ -1383,11 +1383,23 @@ class Builder:
             # Pilasters: square piers from the floor to the arcade top where
             # an arcade ends against a wall or a gallery edge.
             for k, pil in enumerate(arc.get("pilasters", [])):
+                # A square pier (600 along the arcade, up to 600 deep) with a
+                # capital, where an arcade ends against a wall, a gallery edge
+                # or the stair's side: a thin slab here read as a cardboard pillar.
+                # An entry may be {at, material} (a pier of the stair's wood).
+                spec = pil if isinstance(pil, dict) else {"at": pil}
+                pil = spec["at"]
+                stone = self.use(spec.get("material", arc.get("material", "stone")))
                 self.mark(f"{label}.pilaster{k}", "pilaster")
-                lo, hi = (line - thick / 2, line + thick / 2)
-                corner_a, corner_b = ((lo, top, pil - 300), (hi, self.floor, pil + 300)) if axis == "z" \
-                    else ((pil - 300, top, lo), (pil + 300, self.floor, hi))
-                mesh.box(corner_a, corner_b, stone, omit=("bottom",))
+                depth = min(thick, 600) / 2
+                for half, y0, y1 in ((300, top + 300, self.floor), (360, top, top + 300)):
+                    d = depth + (half - 300)
+                    if axis == "z":
+                        mesh.box((line - d, y0, pil - half), (line + d, y1, pil + half), stone,
+                                 omit=("bottom",) if y1 == self.floor else ())
+                    else:
+                        mesh.box((pil - half, y0, line - d), (pil + half, y1, line + d), stone,
+                                 omit=("bottom",) if y1 == self.floor else ())
             mesh.set_group(None)
         for col in self.items("column"):
             mesh.set_group(col.get("group"))
@@ -1511,7 +1523,7 @@ class Builder:
                     foot, head = (z0 + 150, z1 - 150) if direction == "north" else (z1 - 150, z0 + 150)
                     balustrade(mesh, (rail_x, base - rise - 350, foot), (rail_x, top - 350, head), height=800,
                                material=self.use(st.get("rail_material", "wood")))
-                if st.get("under", True):
+                if st.get("under", True) and not (math.isfinite(fill) and fill >= floor - 1):
                     panel = self.use(st.get("under_material", "panel"))
                     # 6 units outside the parapet boxes' faces, which share the
                     # plane: coplanar faces z-fight into a blotchy pattern.
@@ -2394,6 +2406,10 @@ _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
 
 
 def _shift_y(entry, keys, dy):
+    # A great column's pedestal may give its own top (absolute height).
+    if isinstance(entry.get("pedestals"), dict):
+        entry["pedestals"] = {k: ({**v, "top": v["top"] + dy} if isinstance(v, dict) and "top" in v else v)
+                              for k, v in entry["pedestals"].items()}
     for key in keys:
         value = entry.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):

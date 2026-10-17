@@ -173,6 +173,7 @@ columns = [5900, 10370, 14830, 19320]
 spring = -3100
 top = -5200
 frieze = -6400
+thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 13972]
 [[arcade]]
 axis = "z"
@@ -182,6 +183,7 @@ columns = [5900, 10370, 14830, 19320]
 spring = -3100
 top = -5200
 frieze = -6400
+thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 13972]
 # Front arcade under the north gallery (free-standing columns from circles 16 and 2)
 [[arcade]]
@@ -192,11 +194,13 @@ columns = [9297, 24900]
 spring = -3100
 top = -5200
 frieze = -6400
+thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 bays = [[4014, 8777], [9817, 14166], [19924, 24380], [25420, 30183]]   # the stair well breaks the middle bay
-# The arches beside the stair well land on piers standing in the stair's side
-# blocks (collision 18 and 9), which the art shows as the stair's panelled
-# sides: without them those arches ended in the air.
-pilasters = [4014, 14466, 19624, 30183]
+# The arches beside the stair well land on the stair's panelled sides
+# (collision 18 and 9): dark wood piers there (cameras 1, 5 and 6 show the
+# stair's wood rising to the arches), marble ones where the arcade meets the
+# side galleries. Without them those arches ended in the air.
+pilasters = [4014, { at = 14466, material = "panel.stair" }, { at = 19624, material = "panel.stair" }, 30183]
 # The two great columns (collision circles 16 and 2, r ~1000: their square
 # pedestals) rise on dado-high pedestals to the gallery's underside, with the
 # leaf capitals the art paints (cameras 2, 5, 6).
@@ -351,11 +355,17 @@ side = 1200
 [[exemplar]]
 material = "panel.stair"
 like = "panel"
-# The arcades, columns, arches and gallery fronts are the floor's white marble
-# in the art: their unseen faces share its tile.
+# The arcades' columns, arches and friezes are smooth pale stone in the art
+# (only the floor is strongly veined): they tile from a square of camera 2's
+# view of the east column at z 10370 (its shaft, faintly veined cream
+# marble), lit to the art's brightness.
 [[exemplar]]
 material = "stone"
-like = "marble"
+camera = 2
+at = [30127, -2250, 10003]   # the middle third of the shaft, where its curve barely shades the stone
+a = [29951, -2250, 10246]
+b = [30127, -2550, 10003]
+side = 300
 # The rug's few unseen pieces (behind the newels) and the gallery carpets.
 [[exemplar]]
 material = "carpet"

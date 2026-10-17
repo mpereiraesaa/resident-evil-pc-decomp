@@ -160,7 +160,7 @@ def gate(room, qa_build, out, inspect=None, renders=True):
         views = {label: len(r["views"]) for label, r in record.items()}
     else:
         room_obj = room3d_orbit.Room(scene)
-        views = {label: len(room3d_orbit.object_poses(room_obj, mask))
+        views = {label: len(room3d_orbit.object_poses(room_obj, mask, room3d_orbit.own_index(scene, mask)))
                  for label, (_, mask) in room3d_orbit.objects(scene).items()}
     ingame = None
     if inspect and (Path(inspect) / "objects.json").exists():

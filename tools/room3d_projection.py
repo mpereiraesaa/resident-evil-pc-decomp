@@ -1348,6 +1348,11 @@ def drop_foreign_art(split, assignment, floor=1.2, spread=3.0):
 # shell, galleries, rugs, wainscot bands) keep per-piece cameras.
 ONE_CAMERA_EXEMPT_PREFIXES = ("wall.", "zone.", "slab.", "enclosure")
 ONE_CAMERA_EXEMPT_KINDS = {"rug", "wall_band", "floor", "void"}
+# Round or wrapping architecture (columns, arches, friezes, piers): no camera
+# paints more than its front, and the art's half meets the tile's half in a
+# seam down the shaft or across the arch. They are tiled whole from their
+# material's square of art and shaded by the builder's lighting instead.
+WHOLE_TILE_KINDS = {"column", "arch", "frieze", "pilaster", "pier"}
 
 
 def object_cameras(split, assignment):
@@ -1397,6 +1402,8 @@ def object_cameras(split, assignment):
     for label, idx in members.items():
         painted = [i for i in idx if assignment[i] >= 0]
         if not painted:
+            if kinds.get(label) in WHOLE_TILE_KINDS:
+                split.setdefault("art_light", {})[label] = (None, list(idx))
             continue
         options = {i: able(i) for i in painted}
         cover = {}
@@ -1408,17 +1415,38 @@ def object_cameras(split, assignment):
         best = max(cover, key=lambda c: (cover[c], -c))
         # A flat thing (door, painting, window) half art and half tile reads
         # as torn too: unless its camera covers most of it, it is all tile.
-        flat = label.startswith(("door.", "painting.", "window.")) or kinds.get(label) in ("pier", "pilaster")
-        if flat:
-            view = views[best]
-            facing = 0.0
-            for i in idx:
+        if kinds.get(label) in WHOLE_TILE_KINDS:
+            # Remember how bright its art was where cameras saw it, so the
+            # tiled object can be lit to match (art_lighting).
+            lum, weight = 0.0, 0.0
+            for i in painted:
+                view = views[int(assignment[i])]
+                if view.image is None:
+                    continue
                 xyz = pieces[i][:, :3]
-                ray = view.origin - xyz.mean(axis=0)
-                ray /= max(np.linalg.norm(ray), 1e-9)
-                if face_normal(xyz) @ ray > 0.3:      # the faces turned towards that camera
-                    facing += areas[i]
-            if cover[best] < 0.75 * facing:
+                v = view.view(np.vstack([xyz.mean(axis=0)[None], xyz.mean(axis=0) + (xyz - xyz.mean(axis=0)) * 0.8]))
+                if (v[:, 2] <= 0).any():
+                    continue
+                sxy = view.screen(v)
+                sx = np.clip(sxy[:, 0], 0, view.image.shape[1] - 1).astype(int)
+                sy = np.clip(sxy[:, 1], 0, view.image.shape[0] - 1).astype(int)
+                rgb = view.image[sy, sx]
+                lum += float((rgb @ np.array([0.299, 0.587, 0.114])).mean()) * areas[i]
+                weight += areas[i]
+            split.setdefault("art_light", {})[label] = (lum / weight if weight > 0 else None, list(idx))
+            best = None
+        flat = label.startswith(("door.", "painting.", "window."))
+        if flat and best is not None:
+            # Judged on the object's face: its main material (the leaf, the
+            # glass, the canvas, not the frame), which its camera must cover
+            # almost whole.
+            by_material = {}
+            for i in idx:
+                by_material.setdefault(split["materials"][i], []).append(i)
+            face = max(by_material.values(), key=lambda members: sum(areas[i] for i in members))
+            total = sum(areas[i] for i in face)
+            covered = sum(areas[i] for i in face if assignment[i] >= 0 and best in options.get(i, ()))
+            if covered < 0.75 * total:
                 best = None
         for i in painted:
             target = best if best is not None and best in options[i] else -1
@@ -1426,6 +1454,65 @@ def object_cameras(split, assignment):
                 assignment[i] = target
                 changed += 1
     return changed
+
+
+def art_lighting(split, records, patches, tiles, limits=(0.4, 6.0)):
+    """Scale the vertex colours of objects tiled whole (WHOLE_TILE_KINDS) so
+    their tile shows as bright as the art showed them: the runtime draws a
+    tile times the vertex colour times the patch tint, and the builder's
+    vertex lighting alone (dim under a gallery) left white marble columns
+    dark grey. The builder's shading across the object is kept."""
+    lit = 0
+    views = split["views"]
+    factors, unseen = [], []
+    for label, (art_lum, idx) in split.get("art_light", {}).items():
+        tiled = [i for i in idx if tiles is not None and i < len(tiles) and tiles[i] >= 0]
+        if not tiled:
+            continue
+        if art_lum is None:           # no camera saw it: lit like the others, below
+            unseen.append(tiled)
+            continue
+        rendered, weight = 0.0, 0.0
+        for i in tiled:
+            patch = patches[tiles[i]]
+            view = views.get(patch["camera"])
+            if view is None or view.image is None:
+                continue
+            corners = np.array([patch["origin"], patch["a"], patch["b"]], dtype=float)
+            grid = [corners[0] + s * (corners[1] - corners[0]) + t * (corners[2] - corners[0])
+                    for s in (0.2, 0.5, 0.8) for t in (0.2, 0.5, 0.8)]
+            v = view.view(np.array(grid))
+            if (v[:, 2] <= 0).any():
+                continue
+            sxy = view.screen(v)
+            sx = np.clip(sxy[:, 0], 0, view.image.shape[1] - 1).astype(int)
+            sy = np.clip(sxy[:, 1], 0, view.image.shape[0] - 1).astype(int)
+            tile_lum = float((view.image[sy, sx] @ np.array([0.299, 0.587, 0.114])).mean())
+            vc = np.array([[float(x) for x in records[r].split()[4:7]] for r in split["vertex_records"][i]])
+            tint = float(np.mean(patch["tint"]))
+            area = split["areas"][i]
+            rendered += tile_lum * tint * float(vc.mean()) * area
+            weight += area
+        if weight <= 0 or rendered <= 0:
+            continue
+        factor = float(np.clip(art_lum / (rendered / weight), *limits))
+        factors.append(factor)
+        for i in tiled:
+            for r in split["vertex_records"][i]:
+                words = records[r].split()
+                colour = [min(4.0, float(c) * factor) for c in words[4:7]]
+                records[r] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *colour)
+        lit += 1
+    if factors:
+        factor = float(np.median(factors))
+        for tiled in unseen:
+            for i in tiled:
+                for r in split["vertex_records"][i]:
+                    words = records[r].split()
+                    colour = [min(4.0, float(c) * factor) for c in words[4:7]]
+                    records[r] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *colour)
+            lit += 1
+    return lit
 
 
 def coherent_cameras(split, assignment, agree=0.45):
@@ -1596,6 +1683,10 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
         for index, colour in colours.items():
             words = records[index].split()
             records[index] = "v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *colour)
+        if originals and patches:
+            lit_objects = art_lighting(split, records, patches, tiles)
+            if lit_objects:
+                print(f"{obj.name}: {lit_objects} tiled objects lit to match their art", flush=True)
     finally:
         for suffix in (".obj", ".cameras"):
             work.with_suffix(suffix).unlink(missing_ok=True)

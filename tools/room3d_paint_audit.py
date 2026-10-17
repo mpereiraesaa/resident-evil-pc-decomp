@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from room3d_orbit import Room, object_poses, objects, scene_for  # noqa: E402
+from room3d_orbit import Room, object_poses, objects, own_index, scene_for  # noqa: E402
 from room3d_render import SOURCE_ART, SOURCE_PROCEDURAL, SOURCE_TILE, Renderer, screen_of  # noqa: E402
 
 SEAM_LIMIT = 18.0
@@ -204,7 +204,7 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
             if len(ordered) > 1 and ordered[1][1] > SECOND_CAMERA and label not in split_allowed \
                     and not exempt_from_one_camera(label, kind):
                 failures["cameras"] = "painted by cameras " + ", ".join(f"{k} ({v:.0%})" for k, v in ordered[:4])
-        poses = object_poses(room, mask)
+        poses = object_poses(room, mask, own_index(room.scene, mask))
         worst_seam, worst_view, fallback_px, object_px = 0.0, None, 0, 0
         worst_image = None
         stretch = 0.0

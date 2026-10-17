@@ -534,5 +534,27 @@ class RealDoorTests(unittest.TestCase):
         self.assertTrue(any(covers(pts, 4900, -3800) for m, pts in faces))
 
 
+class StackedDoorTests(unittest.TestCase):
+    def test_an_upper_door_does_not_close_the_door_below_it(self):
+        _, mesh = build('[[door]]\nwall = "west"\nspan = [4000, 5800]\ntop = -3300\n'
+                        '[[door]]\nwall = "west"\nspan = [3500, 6500]\nbottom = -4000\ntop = -7000\n',
+                        top='')
+        verts, faces, material = [], [], None
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(v) for v in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f '):
+                faces.append((material, [verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]]))
+        def covered(z, y):
+            return any({round(p[0]) for p in pts} == {1764} and min(q[2] for q in pts) <= z <= max(q[2] for q in pts)
+                       and min(q[1] for q in pts) <= y <= max(q[1] for q in pts) for m, pts in faces)
+        self.assertFalse(covered(4900, -1500))     # the lower door's opening
+        self.assertFalse(covered(5000, -5500))     # the upper door's opening
+        self.assertTrue(covered(5000, -3650))      # the wall between them
+        self.assertTrue(covered(3700, -1500))      # beside the lower door, under the upper one
+
+
 if __name__ == '__main__':
     unittest.main()

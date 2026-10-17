@@ -134,25 +134,25 @@ art_from = 5   # behind its column in every camera: the gallery's single panelle
 # (cameras 3 and 4), the west double door at z 14850-18900 (camera 1).
 [[door]]
 wall = "east"
-span = [6950, 9350]
+span = [7250, 9050]   # the leaf inside its painted casing (ROOM2030's art); the architrave is built round it
 bottom = -6800
-top = -11000
+top = -10630
 material = "door"
 art_room = "ROOM2030"
 art_dy = -6800
 [[door]]
 wall = "east"
-span = [19480, 21450]   # its casing in ROOM2030's art (the wider span took in the sconces)
+span = [19620, 21250]   # the leaf inside its painted casing (ROOM2030's art; wider took in the casing, the sconces)
 bottom = -6800
-top = -11000
+top = -10630
 material = "door"
 art_room = "ROOM2030"
 art_dy = -6800
 [[door]]
 wall = "west"
-span = [15080, 18820]   # its casing in ROOM2030's art (the wider span took in the sconces)
+span = [15550, 18490]   # the two leaves inside the painted casing (ROOM2030's art)
 bottom = -6800
-top = -10650
+top = -10230
 material = "door"
 art_room = "ROOM2030"
 art_dy = -6800

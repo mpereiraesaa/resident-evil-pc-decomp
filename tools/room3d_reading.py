@@ -1070,20 +1070,25 @@ class Builder:
             # Doors are openings: the wall goes round them (beside, above, and
             # below a door set higher than this wall's floor).
             holes = self._openings_on(side, fixed, a, b, floor, ceiling)
-            solid, cursor = [], a
-            for h0, h1, _, _ in holes:
-                if h0 > cursor:
-                    solid.append((cursor, h0))
-                cursor = max(cursor, h1)
-            if cursor < b:
-                solid.append((cursor, b))
-            for p0, p1 in solid:
-                wall(p0, p1, ceiling)
-            for h0, h1, bottom, top in holes:
-                if bottom < floor - 10:
-                    wall(h0, h1, bottom)
-                if ceiling is not None and top > ceiling:
-                    wall_rect(mesh, side, fixed, h0, h1, top, ceiling, wm)
+            # Strips between every opening's edges; in each, the wall runs up
+            # between the openings stacked in it (a 2F door above a 1F door).
+            cuts = sorted({a, b} | {u for h0, h1, _, _ in holes for u in (h0, h1)})
+            for u0, u1 in zip(cuts, cuts[1:]):
+                stacked = sorted(((bottom, top) for h0, h1, bottom, top in holes if h0 <= u0 and h1 >= u1),
+                                 reverse=True)            # lowest (largest y) first
+                level = floor
+                for bottom, top in stacked:
+                    if bottom < level - 10:
+                        if level == floor:
+                            wall(u0, u1, bottom)
+                        else:
+                            wall_rect(mesh, side, fixed, u0, u1, level, bottom, wm)
+                    level = min(level, top)
+                if ceiling is None or level > ceiling:
+                    if level == floor:
+                        wall(u0, u1, ceiling)
+                    else:
+                        wall_rect(mesh, side, fixed, u0, u1, level, ceiling, wm)
             # Cornice where the wall meets the ceiling (interiors: skirting set).
             if cornice and ceiling is not None:
                 skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice, raised=True)

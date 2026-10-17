@@ -1355,7 +1355,7 @@ class Builder:
                 canvas = self._wall_art(side, line + (d[0] + d[2]) * 70, a, b, bottom, top, p,
                                         p.get("material", "painting"))
             if p.get("lean"):
-                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
+                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame, p)
             elif side in ("west", "east"):
                 x = line + d[0] * 70
                 origin = (x, bottom, a) if d[0] > 0 else (x, bottom, b)
@@ -1390,7 +1390,7 @@ class Builder:
                 flip = sum(normal[k] * outward[k] for k in range(3)) < 0
                 self.mesh.rect(tuple(o), tuple(a), tuple(b), la, lb, material, flip)
 
-    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame):
+    def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame, spec=None):
         """A painting hung forward on its cord: the bottom 70 off the wall,
         the top `lean` further into the room (the gallery's tilted frames)."""
         d = SIDES[side]
@@ -1406,6 +1406,10 @@ class Builder:
         ev = (n[0] * lean / length, -height / length, n[2] * lean / length)
         en = cross(eu, ev)
         width = b - a
+        if self.reading.get("static_paint") and (spec or {}).get("art", True):
+            # The canvas is tilted, so its picture must be cut on this plane,
+            # not the wall behind it. Keep the same frame for its baked UVs.
+            canvas = self._art_leaf(start, eu, ev, width, length, spec or {}, canvas)
         self.mesh.rect(start, eu, ev, width, length, canvas)
         bar, back, front = 110, 70, 40
 

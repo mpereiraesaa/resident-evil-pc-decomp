@@ -2808,6 +2808,14 @@ _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
 def _shift_y(entry, keys, dy):
     if entry.get("kind") == "lathe":
         entry["profile"] = [[r, y + dy] for r, y in entry["profile"]]
+    if entry.get("kind") == "pipe":
+        # Pipe endpoints/bends are absolute XYZ points, unlike a rail's XZ
+        # endpoints (whose height is the separate y/to_y field).
+        for key in ("from", "to"):
+            point = entry[key]
+            entry[key] = [point[0], point[1] + dy, point[2]]
+        if "via" in entry:
+            entry["via"] = [[x, y + dy, z] for x, y, z in entry["via"]]
     # A great column's pedestal may give its own top (absolute height).
     if isinstance(entry.get("pedestals"), dict):
         entry["pedestals"] = {k: ({**v, "top": v["top"] + dy} if isinstance(v, dict) and "top" in v else v)

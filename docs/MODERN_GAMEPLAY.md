@@ -827,3 +827,45 @@ destination hashes, missing destinations, unsupported geometry, and a concurrent
 mesh revision before publication. All four, the 43 room-reading tests, platform
 boundary and diff checks pass. Other stair layouts retain their separate live
 QA requirements; this repair verifies the main hall connection.
+
+## Main-hall arrival and blackout regression
+
+Ordinary doors from ROOM2020 and ROOM2040 return to ROOM2030 with the shipped
+entry height -2885, while the regenerated gallery's walk surface is at 0.
+The modern arrival hook now resolves nearby upward-facing floor/gallery/stair
+faces after the destination is loaded, and updates the matrix, position and
+posY together. It requires enabled modern stairs and an accepted stair profile;
+fixed-camera/disabled navigation and rooms without support keep the original
+entry. Ceiling undersides, props and remote lower floors cannot supply support.
+
+Walked stair seams now load synchronously within the gameplay frame after the
+original door handler accepts them. They skip the instant black door rectangle,
+the menu fade/standalone loop and the stair movie. The destination camera is
+updated before drawing that frame. Ordinary doors retain their original movies;
+lock rejection does not become a seamless transition.
+
+Runtime evidence is in `build/qa/i-arrival-before`, `i-arrival-fixed`,
+`i-arrival-east-fixed`, `i-arrival-classic`, `i-crest-before`,
+`i-stair-full-up-fixed` and `i-stair-down-reviewed`, using frozen copies of the
+pilot room meshes/profiles. Both gallery entries arrive and remain at Y=0 while
+walking. The same west entry in fixed-camera mode retains Y=-2885. Before the
+fix, the stair crossing trace entered standalone rendering; the corrected full
+ascent and descent have no standalone or door-render frame after crossing.
+`i-arrival-fixed/before-after.png` compares the same west-door arrival position;
+`verification.json` records the assertions. The lower hall's opening script can
+resume after descent in a new-game fixture; that is separate from the stair seam.
+
+Repeat through the existing runtime driver using `hall-door-return-west.json`
+(stage 2, room 02), `hall-door-return-east.json` (stage 2, room 04),
+`hall-stair-seam-up.json` (stage 1, room 06) and `hall-stair-seam-down.json`
+(stage 2, room 03) under `tests/fixtures/modern-gameplay/scenarios/`.
+Headless support/mode/lock regressions:
+
+```sh
+g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+  tests/modern_walk_floor_test.cpp -Wl,--gc-sections -o build/modern-walk-floor-test
+./build/modern-walk-floor-test
+g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+  tests/modern_stairs_test.cpp -Wl,--gc-sections -o build/modern-stairs-test
+./build/modern-stairs-test
+```

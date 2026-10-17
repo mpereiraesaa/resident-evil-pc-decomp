@@ -1,0 +1,39 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "door 1",
+    "after": 1
+  },
+  {
+    "command": "inspect",
+    "current": true,
+    "after": 2
+  },
+  {
+    "command": "capture",
+    "current": true,
+    "after": 0.2
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        1000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "current": true,
+    "after": 2
+  },
+  {
+    "command": "capture",
+    "current": true,
+    "after": 0.2
+  }
+]

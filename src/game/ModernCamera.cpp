@@ -306,6 +306,9 @@ bool Allowed(void)
 } // namespace
 
 bool ModernCamera_Active(void) { return s_active; }
+// Port-only: room loading needs the configured mode while door rendering has
+// temporarily suspended the follow camera. Includes the test environment flag.
+bool ModernCamera_Enabled(void) { return Enabled(); }
 
 // RE1_QA play-test views: hold the camera at `yawOffset` around the player's
 // heading (0 behind, pi in front) while `on`.

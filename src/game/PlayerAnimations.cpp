@@ -6784,6 +6784,13 @@ static void door_locked_message(unsigned int msgIndex)
 // sleep, then StMask - not a fade. This is why the in-game door cut is instant.
 static void door_begin_transition(unsigned char* record)
 {
+    // Port addition: a walked stair seam is consumed synchronously by
+    // ModernStairs_Update, retaining the live room view instead of this cut.
+    if (ModernStairs_BeginTransition(record)) {
+        g_pendingDoorRecord=(int)record;
+        g_openMenuFlag=1;
+        return;
+    }
     g_pendingDoorRecord = (int)record;          // the room the transition will load
     g_main_state_flags |= MSF_GAMEPLAY_ACTIVE;
     g_message_flags = 0;

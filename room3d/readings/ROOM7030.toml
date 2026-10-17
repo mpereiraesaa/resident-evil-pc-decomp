@@ -68,9 +68,13 @@ like = "panel"
 [[exemplar]]
 material = "runner"
 like = "carpet"
-[[exemplar]]
+[[exemplar]]           # the arcades below: smooth cream marble from camera 4's view of an east column's shaft
 material = "stone"
-like = "marble"
+camera = 4
+at = [29943, 4550, 10280]
+a = [29985, 4550, 10577]
+b = [29943, 4250, 10280]
+side = 300
 # The 1F floor where no camera up here paints it: camera 2's evenly lit marble
 # in the west part of the hall (camera 4's square, dim and under the gallery,
 # tiled at 1.8x into an orange grid).

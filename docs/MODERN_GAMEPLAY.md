@@ -869,3 +869,40 @@ g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
   tests/modern_stairs_test.cpp -Wl,--gc-sections -o build/modern-stairs-test
 ./build/modern-stairs-test
 ```
+
+
+## Stair loading presentation follow-up
+
+Skipping the door task and menu loop did not prevent all intermediate frames:
+`room_transition_load` calls resource helpers that yield through `ExecAsync`.
+The scheduler could present the new room with the previous camera and no player
+while those callbacks were still rebuilding its resources. A presented-frame
+capture on main 1a3499b reproduced this during ascent, despite both the door and
+standalone trace flags remaining zero.
+
+The renderer now holds the last complete frame for an accepted walked seam,
+including nested resource yields, until the destination and follow camera are
+ready. The seam also restores its incoming screen gate/countdown after the
+fixed-camera texture setup. Ordinary doors and rejected locks do not activate
+this hold; an already masked incoming frame retains its own mask. The headless
+stair regression checks the hold across the loader and camera update, gate
+restoration, lock rejection and disabled navigation.
+
+Frame diagnosis uses frozen copies of the installed 1060/2030 meshes, layouts
+and full-width profiles in `build/qa-inspect/build/stair-flicker-fixtures`.
+Before/after ascent captures are under `build/qa/i-flicker-up-present-before`
+and `i-flicker-up-present-fixed`. The temporary D3D presentation capture saves
+60 consecutive refreshes from the seam; the corrected trace records no
+presentation while the seam is active. Diagnostic capture instrumentation is
+not part of the shipped code. The descent fixture sets scenario-bank-1 bits
+0, 2 and 3, matching the existing free-movement fixtures, to prevent unrelated
+opening-story events from restarting when the lower hall is reloaded.
+
+The explored-hall descent captures are in
+`build/qa/i-flicker-down-explored-fixed`; both directions have 60 consecutive
+presented-frame captures with zero presentations while loading (assertions in
+`i-flicker-up-present-fixed/verification.json`). Final runs with diagnostic
+instrumentation removed are `i-flicker-up-final` and `i-flicker-down-final`:
+one crossing each, supported arrivals, all 5/8 scenario steps complete, and no
+door/standalone frame after arrival. The Windows build, three 32-bit regressions,
+134 Python tests and platform boundary check pass.

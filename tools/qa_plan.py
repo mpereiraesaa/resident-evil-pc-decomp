@@ -128,8 +128,11 @@ def distance_xz(points, triangles):
 
 
 def boxes(rdt):
+    # RoomCollision installs collision_flag_set for shape 4: these volumes
+    # change the actor's floor/step flags but do not push it out. Treating
+    # their bounds as walls cuts off the mansion stair approaches in QA.
     return [(b["xmin"], b["zmin"], b["xmax"], b["zmax"], b["index"], b["type"])
-            for b in survey(Path(rdt))["boundaries"]]
+            for b in survey(Path(rdt))["boundaries"] if b["type"] & 0xff != 4]
 
 
 def in_box(x, z, box, grow=0.0):

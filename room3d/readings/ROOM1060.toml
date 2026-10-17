@@ -18,8 +18,11 @@ backdrop = [0, 7]
 # few pixels per step striped by the balusters: no camera paints the stair
 # carpet; it tiles from the field of the big rug, which the art carpets the
 # stair with (camera 6 shows that field large and plain between medallions).
-unpainted = ["runner", "panel.stair"]   # and the stair's sides, seen through the balusters too
+unpainted = ["runner", "panel.stair", "border"]   # and the stair's sides, seen through the balusters too; the rug's border band, half art and half tile, stepped: all tile (camera 6's band)
 untiled = ["panel.under"]   # the shadowed panelling under the stair
+# The rug's art meets its tile under the newels and the stair foot: a wide
+# cross-fade so the two do not step (the tile is cut from camera 6's field).
+projection_fade = { carpet = 1200 }
 
 [shell]
 floor = 0

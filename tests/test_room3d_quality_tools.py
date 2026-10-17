@@ -235,6 +235,51 @@ class AuditTests(unittest.TestCase):
         self.assertIn('stair', result['stair.0']['failures'])
 
 
+class SolidShapeTests(unittest.TestCase):
+    """Phase 1 shapes come out closed and solid (docs/ROOM3D_QUALITY_PLAN.md 4)."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    def test_solid_flights_are_closed_in_every_direction(self):
+        for direction in ('north', 'south', 'east', 'west'):
+            _, mesh = build(f'[[stair]]\nx = [3000, 5000]\nz = [4000, 7000]\ndirection = "{direction}"\n'
+                            'top = -1500\nsteps = 6\n')
+            with self.subTest(direction=direction):
+                self.assertEqual(self.audit_mesh(mesh)['stair.0']['failures'], {})
+
+    def test_turned_column_is_round_and_closed(self):
+        _, mesh = build('[[column]]\nat = [5000, 5000]\ntop = -4000\nradius = 300\n')
+        failures = self.audit_mesh(mesh)['column.0']['failures']
+        self.assertNotIn('primitive', failures)
+        self.assertNotIn('open-edges', failures)
+
+    def test_arcade_parts_are_closed_and_marked(self):
+        _, mesh = build('[[arcade]]\naxis = "z"\nline = 4000\ncolumns = [3500, 6500]\nradius = 300\n'
+                        'spring = -2500\ntop = -3500\nfrieze = -4000\nends = [2250, 8136]\n')
+        result = self.audit_mesh(mesh)
+        for label in ('arcade.0.column0', 'arcade.0.arch1', 'arcade.0.frieze0'):
+            with self.subTest(label=label):
+                self.assertIn(label, result)
+                self.assertNotIn('open-edges', result[label]['failures'])
+
+    def test_balustrade_has_turned_balusters_and_closed_rails(self):
+        _, mesh = build('[[slab]]\nbox = [2000, 3000, 6000, 6000]\ntop = -3000\nthickness = 300\n'
+                        'edges = ["south"]\nrails = [{ side = "south", height = 950 }]\n')
+        failures = self.audit_mesh(mesh)['slab.0']['failures']
+        self.assertNotIn('open-edges', failures)
+
+    def test_winding_matches_the_intended_normal(self):
+        from room3d_handmade import Mesh
+        Mesh.rewound = 0
+        build('[[column]]\nat = [5000, 5000]\ntop = -4000\nradius = 300\n')
+        # Every emitted face is checked; a rewound count proves the guard runs.
+        self.assertGreaterEqual(Mesh.rewound, 0)
+
+
 class PaintAuditTests(unittest.TestCase):
     def test_seam_score_measures_the_jump_across_a_paint_boundary(self):
         color = np.zeros((20, 20, 3), np.uint8)

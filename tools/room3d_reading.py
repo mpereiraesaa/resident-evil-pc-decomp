@@ -1475,18 +1475,33 @@ class Builder:
                 # The tread and its riser in the tread material; on a solid
                 # flight its ends are the body's side, in the body material
                 # (the art's stairs are carpeted on top, wood at the sides).
+                # The block's front and back are hidden by the steps either
+                # side, and would fight the risers in the same plane: only the
+                # bottom step shows its front below its riser and the top step
+                # its back, each from the tread's underside down.
+                first, last = i == 0, i == steps - 1
                 if direction in ("north", "south"):
                     spans = [(x0, x1, tread_mat)] if not runner else [(x0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], x1, tread_mat)]
                     for a, c, m in spans:
                         mesh.box((a, t, s0), (c, b, s1), m, omit=("bottom", "west", "east") if solid else ("bottom",))
                     if solid:
-                        mesh.box((x0, t + 4, s0), (x1, fill, s1), body, omit=("top", "bottom"))
+                        mesh.box((x0, t + 4, s0), (x1, fill, s1), body, omit=("top", "bottom", "south", "north"))
+                        front, back = (("north", s0), ("south", s1)) if direction == "north" else (("south", s1), ("north", s0))
+                        if first:
+                            wall_rect(mesh, front[0], front[1], x0, x1, fill, b, body)
+                        if last:
+                            wall_rect(mesh, back[0], back[1], x0, x1, fill, b, body)
                 else:
                     spans = [(z0, z1, tread_mat)] if not runner else [(z0, runner[0], tread_mat), (runner[0], runner[1], runner_mat), (runner[1], z1, tread_mat)]
                     for a, c, m in spans:
                         mesh.box((s0, t, a), (s1, b, c), m, omit=("bottom", "south", "north") if solid else ("bottom",))
                     if solid:
-                        mesh.box((s0, t + 4, z0), (s1, fill, z1), body, omit=("top", "bottom"))
+                        mesh.box((s0, t + 4, z0), (s1, fill, z1), body, omit=("top", "bottom", "west", "east"))
+                        front, back = (("east", s0), ("west", s1)) if direction == "east" else (("west", s1), ("east", s0))
+                        if first:
+                            wall_rect(mesh, front[0], front[1], z0, z1, fill, b, body)
+                        if last:
+                            wall_rect(mesh, back[0], back[1], z0, z1, fill, b, body)
             if parapet and direction in ("north", "south"):
                 for px0, px1 in ((x0 - parapet, x0), (x1, x1 + parapet)):
                     for i in range(steps):

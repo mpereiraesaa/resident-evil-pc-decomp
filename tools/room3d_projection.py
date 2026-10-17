@@ -1361,8 +1361,10 @@ def object_cameras(split, assignment):
     material_cameras = read_material_cameras(split["obj"])
     edge_exemptions = read_material_edge_exemptions(split["obj"])
     pieces, areas, labels = split["pieces"], split["areas"], split.get("labels") or []
-    members = {}
+    members, kinds = {}, {}
     for i, label in enumerate(labels):
+        if label:
+            kinds[label[0]] = label[1]
         if not label or label[0].startswith(ONE_CAMERA_EXEMPT_PREFIXES) or label[1] in ONE_CAMERA_EXEMPT_KINDS \
                 or label[1].startswith("wall-"):
             continue
@@ -1406,7 +1408,8 @@ def object_cameras(split, assignment):
         best = max(cover, key=lambda c: (cover[c], -c))
         # A flat thing (door, painting, window) half art and half tile reads
         # as torn too: unless its camera covers most of it, it is all tile.
-        if label.startswith(("door.", "painting.", "window.")):
+        flat = label.startswith(("door.", "painting.", "window.")) or kinds.get(label) in ("pier", "pilaster")
+        if flat:
             view = views[best]
             facing = 0.0
             for i in idx:

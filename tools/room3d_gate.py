@@ -152,7 +152,8 @@ def gate(room, qa_build, out, inspect=None, renders=True):
     room3d_audit.write_report(audit, out, room)
     scene = room3d_orbit.scene_for(built, rdt)
     renderer = Renderer(scene)
-    paint = room3d_paint_audit.paint_audit(scene, room3d_paint_audit.split_ok(reading), renderer)
+    paint = room3d_paint_audit.paint_audit(scene, room3d_paint_audit.split_ok(reading), renderer,
+                                           views_out=out / "seams" if renders else None)
     room3d_paint_audit.write_report(paint, out, room)
     if renders:
         record = room3d_orbit.orbit(scene, out / "orbit", renderer=renderer)

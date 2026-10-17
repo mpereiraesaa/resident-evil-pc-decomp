@@ -83,7 +83,28 @@ def camera_shares(scene, mask):
     return {k: v / total for k, v in areas.items()} if total > 0 else shares
 
 
-def seam_score(color, labels, paints, label, normals=None, depth=None):
+def seam_pixels(labels, paints, label, normals=None, depth=None, materials=None):
+    """Mask of the object's pixels lying on a paint seam (for review images)."""
+    mask = np.zeros(labels.shape, bool)
+    for axis in (0, 1):
+        a = [slice(None), slice(None)]
+        b = [slice(None), slice(None)]
+        a[axis] = slice(0, -1)
+        b[axis] = slice(1, None)
+        hit = (labels[tuple(a)] == label) & (labels[tuple(b)] == label)
+        hit &= (paints[tuple(a)] != paints[tuple(b)]) & (paints[tuple(a)] > 0) & (paints[tuple(b)] > 0)
+        if normals is not None:
+            hit &= (normals[tuple(a)] * normals[tuple(b)]).sum(axis=-1) > 0.95
+        if depth is not None:
+            za, zb = depth[tuple(a)], depth[tuple(b)]
+            hit &= np.abs(za - zb) < 0.01 * np.minimum(za, zb) + 15.0
+        if materials is not None:
+            hit &= materials[tuple(a)] == materials[tuple(b)]
+        mask[tuple(a)] |= hit
+    return mask
+
+
+def seam_score(color, labels, paints, label, normals=None, depth=None, materials=None):
     """Mean colour jump across paint-source boundaries on one object, within
     one plane (across a corner a change of colour is just its lighting)."""
     img = color.astype(np.float32)
@@ -100,6 +121,8 @@ def seam_score(color, labels, paints, label, normals=None, depth=None):
         if depth is not None:
             za, zb = depth[tuple(a)], depth[tuple(b)]
             differ &= np.abs(za - zb) < 0.01 * np.minimum(za, zb) + 15.0
+        if materials is not None:
+            differ &= materials[tuple(a)] == materials[tuple(b)]   # one material painted two ways
         ys, xs = np.nonzero(same & differ)
         if len(ys) == 0:
             continue
@@ -183,6 +206,7 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
                 failures["cameras"] = "painted by cameras " + ", ".join(f"{k} ({v:.0%})" for k, v in ordered[:4])
         poses = object_poses(room, mask)
         worst_seam, worst_view, fallback_px, object_px = 0.0, None, 0, 0
+        worst_image = None
         stretch = 0.0
         for name, eye, target in poses:
             color, lab, src = renderer.render(eye, target, ids=True)
@@ -190,9 +214,15 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
             mine = lab == index
             if mine.sum() < 200:
                 continue
-            seam, pairs = seam_score(color, lab, paints, index, renderer.last_normal, renderer.last_depth)
-            if pairs >= 30 and seam > worst_seam:
+            seam, pairs = seam_score(color, lab, paints, index, renderer.last_normal, renderer.last_depth, renderer.last_material)
+            # A seam must be long enough to see: a sliver where two parts
+            # meet edge-on is not a torn surface.
+            if pairs >= max(30, 0.01 * mine.sum()) and seam > worst_seam:
                 worst_seam, worst_view = seam, name
+                if views_out is not None:
+                    marked = color.copy()
+                    marked[seam_pixels(lab, paints, index, renderer.last_normal, renderer.last_depth, renderer.last_material)] = (255, 0, 0)
+                    worst_image = np.concatenate([color, marked], axis=1)
             if name.startswith("close"):
                 object_px += int(mine.sum())
                 fallback_px += int((mine & (src == SOURCE_PROCEDURAL)).sum())
@@ -200,6 +230,10 @@ def paint_audit(scene, split_allowed=(), renderer=None, views_out=None):
         notes["seam"] = round(worst_seam, 1)
         if worst_seam > SEAM_LIMIT and not label.startswith(("wall.", "zone.")):
             failures["seam"] = f"colour jump {worst_seam:.0f}/255 across paint seams (worst in {worst_view})"
+            if views_out is not None and worst_image is not None:
+                from PIL import Image
+                Path(views_out).mkdir(parents=True, exist_ok=True)
+                Image.fromarray(worst_image).save(Path(views_out) / f"seam-{label}.png")
         notes["stretched"] = round(stretch, 3)
         if stretch > STRETCH_LIMIT:
             failures["stretched"] = f"{stretch:.0%} of its art magnified over {STRETCH:g}x up close"
@@ -241,7 +275,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     scene = scene_for(args.built, args.rdt)
-    results = paint_audit(scene, split_ok(args.reading))
+    results = paint_audit(scene, split_ok(args.reading), views_out=args.out / "seams")
     write_report(results, args.out, args.built.name)
     failed = sum(1 for r in results.values() if r["failures"])
     print(f"{args.built.name}: {len(results)} objects, {failed} failing paint")

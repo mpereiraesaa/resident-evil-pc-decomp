@@ -356,6 +356,7 @@ class Draw:
     source: int                    # SOURCE_* of these pixels
     labels: np.ndarray             # (N,)
     shell: np.ndarray              # (N,)
+    materials: np.ndarray = None   # (N,) index into Scene.material_names
     paint: int = 0                 # 1 + camera for art, 64 + patch for tiles, 200 procedural
 
 
@@ -434,6 +435,8 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
     projected = np.array([p in art_ok for p in projection]) & (projection >= 0)
     has_tile = np.array([t in patch_ok for t in tile])
 
+    material_names = sorted(set(mesh.material))
+    material_index = np.array([material_names.index(m) for m in mesh.material], np.int32)
     groups = {}
 
     def add(key, mask, uvs, colors, wrap, linear, blend, order, source):
@@ -444,7 +447,7 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
         entry = groups.setdefault(k, dict(key=key, wrap=wrap, linear=linear, blend=blend,
                                           order=order, source=source, paint=paint, parts=[]))
         entry["parts"].append((mesh.positions[mask], uvs[mask], colors[mask],
-                               mesh.label[mask], mesh.shell[mask]))
+                               mesh.label[mask], mesh.shell[mask], material_index[mask]))
 
     ones = np.ones((T, 3, 1), np.float32)
     # Projected art.
@@ -504,11 +507,13 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
                           colors=np.concatenate([p[2] for p in parts]),
                           source=entry["source"], paint=entry["paint"],
                           labels=np.concatenate([p[3] for p in parts]),
-                          shell=np.concatenate([p[4] for p in parts])))
+                          shell=np.concatenate([p[4] for p in parts]),
+                          materials=np.concatenate([p[5] for p in parts])))
     lo = mesh.positions.reshape(-1, 3).min(0)
     hi = mesh.positions.reshape(-1, 3).max(0)
     scene = Scene(obj_path.stem, mesh, draws, textures, cameras, (lo, hi))
     scene.densities = densities
+    scene.material_names = material_names
     scene.patch_camera = {i: patch.camera for i, patch in patch_ok.items()}
     scene.patch_side = {i: patch.side for i, patch in patch_ok.items()}
     scene.valid_projection = valid
@@ -525,12 +530,14 @@ in vec4 in_color;
 in vec3 in_normal;
 in float in_shell;
 in float in_label;
+in float in_mat;
 out vec2 uv;
 out vec4 color;
 out vec3 world;
 flat out vec3 normal;
 flat out float shell;
 flat out float label;
+flat out float mat;
 void main() {
     gl_Position = mvp * vec4(in_pos, 1.0);
     uv = in_uv;
@@ -539,6 +546,7 @@ void main() {
     normal = in_normal;
     shell = in_shell;
     label = in_label;
+    mat = in_mat;
 }
 """
 
@@ -556,9 +564,16 @@ in vec3 world;
 flat in vec3 normal;
 flat in float shell;
 flat in float label;
+flat in float mat;
 out vec4 fragment;
 void main() {
     if (shell > 0.5 && dot(normal, eye - world) < 0.0) discard;
+    if (mode == 3) {
+        if (alpha_blend == 1) discard;
+        float m = mat + 1.0;
+        fragment = vec4(mod(m, 256.0) / 255.0, floor(m / 256.0) / 255.0, 0.0, 1.0);
+        return;
+    }
     if (mode == 2) {
         if (alpha_blend == 1) discard;
         fragment = vec4(normalize(normal) * 0.5 + 0.5, 1.0);
@@ -629,11 +644,12 @@ class Renderer:
                 np.repeat(n, 3, axis=0).reshape(-1, 3),
                 np.repeat(draw.shell.astype("f4"), 3)[:, None],
                 np.repeat(draw.labels.astype("f4"), 3)[:, None],
+                np.repeat(draw.materials.astype("f4"), 3)[:, None],
             ], axis=1).astype("f4")
             vbo = self.ctx.buffer(data.tobytes())
-            vao = self.ctx.vertex_array(self.program, [(vbo, "3f 2f 4f 3f 1f 1f",
+            vao = self.ctx.vertex_array(self.program, [(vbo, "3f 2f 4f 3f 1f 1f 1f",
                                                         "in_pos", "in_uv", "in_color", "in_normal",
-                                                        "in_shell", "in_label")])
+                                                        "in_shell", "in_label", "in_mat")])
             self.vaos.append((draw, vao, count))
         self.depth = self.ctx.depth_texture((width, height))
         self.fbo = self.ctx.framebuffer(color_attachments=[self.ctx.texture((width, height), 4)],
@@ -689,6 +705,8 @@ class Renderer:
         d = np.frombuffer(self.depth.read(), dtype='f4').reshape(self.height, self.width)[::-1]
         near, far = 20.0, 200000.0
         self.last_depth = 2 * far * near / (far + near - (d * 2 - 1) * (far - near))
+        m = self._pass(mvp, eye, 3).astype(np.int32)
+        self.last_material = m[..., 0] + m[..., 1] * 256 - 1
         return color, labels, sources
 
     def release(self):

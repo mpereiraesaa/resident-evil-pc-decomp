@@ -49,6 +49,28 @@ MIN_DISTANCE = 300.0
 SKIP_KINDS = {"void"}
 
 
+def first_hit(origin, direction, triangles, limit):
+    """(distance, triangle index) of the nearest triangle along `direction`."""
+    if len(triangles) == 0:
+        return np.inf, -1
+    v0, v1, v2 = triangles[:, 0], triangles[:, 1], triangles[:, 2]
+    e1, e2 = v1 - v0, v2 - v0
+    p = np.cross(direction, e2)
+    det = np.einsum("ij,ij->i", e1, p)
+    ok = np.abs(det) > 1e-9
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    s = origin - v0
+    u = np.einsum("ij,ij->i", s, p) * inv
+    q = np.cross(s, e1)
+    v = (q @ direction) * inv
+    t = np.einsum("ij,ij->i", e2, q) * inv
+    hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1.0) & (t < limit)
+    if not hit.any():
+        return np.inf, -1
+    index = np.nonzero(hit)[0][np.argmin(t[hit])]
+    return float(t[index]), int(index)
+
+
 def ray_hits(origin, direction, triangles, limit):
     """Distance along `direction` (unit) to the nearest triangle in front of
     `origin` within `limit` (Moller-Trumbore, two-sided); np.inf if none."""
@@ -85,6 +107,21 @@ class Room:
         flat = np.abs(n[:, 1]) / length > 0.9
         self.floors = tri[flat & ~void]
         self.solid = tri[~void]
+        self.solid_normals = np.cross(self.solid[:, 1] - self.solid[:, 0], self.solid[:, 2] - self.solid[:, 0])
+
+    def inside_solid(self, point):
+        """True when `point` is inside a closed object: most of the first
+        faces hit along the six axis directions turn their back to it."""
+        point = np.asarray(point, float)
+        backs = hits = 0
+        for direction in np.vstack([np.eye(3), -np.eye(3)]):
+            distance, index = first_hit(point, direction, self.solid, 40000.0)
+            if index < 0:
+                continue
+            hits += 1
+            if self.solid_normals[index] @ direction > 0:
+                backs += 1
+        return hits > 0 and backs * 2 > hits
 
     def floor_below(self, point, reach=6000.0):
         """Height (room y) of the first walkable-ish face under `point`."""
@@ -106,7 +143,7 @@ class Room:
             eye = target + direction * distance
         if distance < MIN_DISTANCE:
             return None
-        if self.floor_below(eye) is None:
+        if self.floor_below(eye) is None or self.inside_solid(eye):
             return None
         return eye
 

@@ -1151,11 +1151,14 @@ class Builder:
             face = 1 if side == "west" else -1
             inner = line + face * 70
             origin, eu = ((inner, floor, a), (0, 0, 1)) if face > 0 else ((inner, floor, b), (0, 0, -1))
-        if self.reading.get("stretch_x"):
-            origin = (stretch_function(self.reading["stretch_x"], inverse=True)(origin[0]),) + tuple(origin[1:])
+        if self.reading.get("stretch_x") or self.reading.get("shift_x"):
+            undo = stretch_function(self.reading.get("stretch_x", []), inverse=True, shifts=self.reading.get("shift_x", []))
+            origin = (undo(origin[0]),) + tuple(origin[1:])
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=(0, -1, 0), lu=b - a, lv=floor - top,
-                                     art_room=d.get("art_room"), art_dy=d.get("art_dy", 0)))
+                                     art_room=d.get("art_room"), art_dy=d.get("art_dy", 0),
+                                     art_from=f"doorart-{d['art_from']}.png" if "art_from" in d else None,
+                                     margin=d.get("art_margin", 400)))
         return name
 
     def _door_on_x_wall(self, side, line, z0, z1, top, material, frame, floor):
@@ -2641,11 +2644,16 @@ def _shift_y(entry, keys, dy):
             entry[key] = [v + dy for v in value]
 
 
-def stretch_function(rules, inverse=False):
+def stretch_function(rules, inverse=False, shifts=()):
     """x -> x moved by `stretch_x` rules [[at, delta], ...]: a positive delta
     moves everything at or beyond `at` outward (+x), a negative one everything
-    at or below `at` (-x). The inverse maps a moved x back."""
+    at or below `at` (-x). `shift_x` bands [[lo, hi, delta], ...] move what
+    lies inside them (lo < x < hi) by delta (a colonnade drawn in from its
+    wall). The inverse maps a moved x back."""
     def f(x):
+        for lo, hi, delta in shifts:
+            if (lo + delta < x < hi + delta) if inverse else (lo < x < hi):
+                return x - delta if inverse else x + delta
         for at, delta in rules:
             if delta > 0 and x >= (at + delta if inverse else at):
                 return x - delta if inverse else x + delta
@@ -2660,7 +2668,7 @@ def _stretch_reading(reading):
     hangs on them move out; the colonnades and piers inside keep their place
     (ModernLayout moves the collision and door zones the same way). Exemplar
     squares keep the original coordinates: they point at the art."""
-    f = stretch_function(reading["stretch_x"])
+    f = stretch_function(reading.get("stretch_x", []), shifts=reading.get("shift_x", []))
 
     def xs(values, idx):
         return [f(v) if k in idx else v for k, v in enumerate(values)]
@@ -2710,7 +2718,7 @@ def _stretch_reading(reading):
     return reading
 
 
-def load_reading(path):
+def load_reading(path, stretch=True):
     """Parse a reading; `base = { reading = "ROOMxxxx", y = dy }` inherits that
     reading moved down by dy (its hides and backdrops are dropped), then this
     reading's sections override (tables) or extend (lists) it."""
@@ -2718,8 +2726,9 @@ def load_reading(path):
     reading = tomllib.loads(path.read_text())
     base_spec = reading.pop("base", None)
     if not base_spec:
-        return _stretch_reading(reading) if reading.get("stretch_x") else reading
-    base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
+        widened = stretch and (reading.get("stretch_x") or reading.get("shift_x"))
+        return _stretch_reading(reading) if widened else reading
+    base = load_reading(path.with_name(f"{base_spec['reading']}.toml"), stretch)
     dy = base_spec.get("y", 0)
     paint_keys = ("projection", "projection_cameras", "projection_sharpness", "projection_edge_exempt",
                   "projection_fade", "projection_facing", "tile_brightness", "untiled", "unpainted", "shiny",
@@ -2801,7 +2810,7 @@ class ArtSource:
         return self.art[(room, index)]
 
 
-def paint_door_leaves(builder, rdt, out):
+def paint_door_leaves(builder, rdt, out, path=None):
     """Texture the `doorart`/`flatart` leaves from the HD art of the cameras
     that see them (room3d_door_art): a leaf inherited from a base reading, or
     given another room, uses that room's cameras and art."""
@@ -2809,8 +2818,14 @@ def paint_door_leaves(builder, rdt, out):
         return
     import room3d_door_art
     source = ArtSource(builder, rdt)
+    occluders = builder.mesh.lines
+    if path and (builder.reading.get("stretch_x") or builder.reading.get("shift_x")):
+        # A widened room: what hides a door in the art (a column) stands where
+        # the cameras saw it, so occlusion is tested in the room as it was.
+        original = Builder(load_reading(path, stretch=False), rdt)
+        occluders = original.build().lines
     shares = room3d_door_art.paint(
-        out, builder.door_leaves, builder.mesh.lines,
+        out, builder.door_leaves, occluders,
         lambda leaf: source.cameras(leaf.get("art_room"), leaf.get("art_dy", 0)),
         lambda leaf, index: source.image(leaf.get("art_room"), index))
     for material, share in shares.items():
@@ -2863,16 +2878,17 @@ def build_reading(path, rdt, out, originals=None):
     (out / f"{name}.obj").write_text("\n".join(mesh.lines) + "\n", encoding="ascii")
     (out / f"{name}.cameras").write_text(builder.hides_text())
     layout = out / f"{name}.layout"
-    if reading.get("stretch_x"):
+    if reading.get("stretch_x") or reading.get("shift_x"):
         # ModernLayout (src/game/ModernLayout.cpp): the same widening for the
         # room's collision, its door zones and the arrivals of doors into it.
-        layout.write_text("RE1LAYOUT 1\n" + "".join(f"stretch_x {int(at)} {int(delta)}\n"
-                                                    for at, delta in reading["stretch_x"]))
+        layout.write_text("RE1LAYOUT 1\n"
+                          + "".join(f"shift_x {int(lo)} {int(hi)} {int(d)}\n" for lo, hi, d in reading.get("shift_x", []))
+                          + "".join(f"stretch_x {int(at)} {int(d)}\n" for at, d in reading.get("stretch_x", [])))
     elif layout.exists():
         layout.unlink()
     write_mtl(out, name, builder.palette.spec)
     builder.palette.write_textures(out, reading.get("seed", 1))
-    paint_door_leaves(builder, rdt, out)
+    paint_door_leaves(builder, rdt, out, path)
     cut_static_tiles(builder, rdt, out)
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")

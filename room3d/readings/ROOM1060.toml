@@ -46,6 +46,11 @@ static_paint = true
 # way (ModernLayout, the .layout sidecar). 600 is the most the east side can
 # take: positions are signed 16-bit, and Chris must stay west of x 32767.
 stretch_x = [[2200, -600], [32000, 600]]
+# And the colonnades stand 900 further in (with the walls 600 out, 2.4 m
+# between a pedestal and its wall): the side columns, the gallery edges and
+# their rails on both storeys, the corner piers and the aisle arches landing
+# on them. The runtime moves their collision the same way.
+shift_x = [[2200, 6000, 900], [27300, 32000, -900]]
 
 [shell]
 floor = 0
@@ -96,8 +101,8 @@ material = "runner"
 # Entrance and side doors
 [[door]]
 wall = "south"
-span = [15100, 19100]
-top = -4600
+span = [14450, 19700]   # the four dark leaves in camera 0's art, under the carved transom
+top = -4100
 material = "double_door"
 frame = "stone"
 frame_depth = 200
@@ -106,6 +111,7 @@ wall = "west"
 span = [16000, 17800]
 top = -3300
 material = "door"
+art_from = 5   # black in every camera's art: the gallery's single panelled door (door 5)
 # The blue double door: its extent voted from every camera's art (the door
 # zone is the narrower span the player triggers it from).
 [[door]]
@@ -113,11 +119,13 @@ wall = "east"
 span = [9930, 13200]   # its leaves in camera 2's art (the casing 200 wider)
 top = -3580
 material = "door.blue"
+art_margin = 100   # the column in front, tested where the art has it: a tight margin leaves its outer quarter whole
 [[door]]
 wall = "east"
 span = [18600, 19800]
 top = -3300
 material = "door"
+art_from = 5   # behind its column in every camera: the gallery's single panelled door
 
 # Gallery-level doors (door zones of ROOM2030.RDT), framed as the 2F art shows
 # them through its art cameras: the east pair at z 6900-9400 and 19100-21900
@@ -132,7 +140,7 @@ art_room = "ROOM2030"
 art_dy = -6800
 [[door]]
 wall = "east"
-span = [19100, 21900]
+span = [19480, 21450]   # its casing in ROOM2030's art (the wider span took in the sconces)
 bottom = -6800
 top = -11000
 material = "door"
@@ -140,7 +148,7 @@ art_room = "ROOM2030"
 art_dy = -6800
 [[door]]
 wall = "west"
-span = [14850, 18900]
+span = [15080, 18820]   # its casing in ROOM2030's art (the wider span took in the sconces)
 bottom = -6800
 top = -10650
 material = "door"

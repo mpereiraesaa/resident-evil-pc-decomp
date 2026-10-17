@@ -19,11 +19,13 @@ struct Layout {
     int count;
     int at[kMaxRules];           // threshold X
     int delta[kMaxRules];        // > 0: x >= at moves +delta; < 0: x <= at moves -|delta|
+    int bands;                   // shift_x: lo < x < hi moves by delta (a colonnade drawn in)
+    int lo[kMaxRules], hi[kMaxRules], shift[kMaxRules];
 };
 // The current room's layout and the last destination looked up (doors into a
 // widened room are set one room before it loads).
-Layout s_current = {-1, 0, {0}, {0}};
-Layout s_destination = {-1, 0, {0}, {0}};
+Layout s_current = {-1, 0, {0}, {0}, 0, {0}, {0}, {0}};
+Layout s_destination = {-1, 0, {0}, {0}, 0, {0}, {0}, {0}};
 // Stretched copies of the action records, one per room action slot.
 unsigned char s_records[24][32];
 
@@ -39,6 +41,7 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     if (layout->key == key) return;
     layout->key = key;
     layout->count = 0;
+    layout->bands = 0;
     char relative[128], resolved[520], normalized[520];
     snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.layout",
              stage + 1, stage + 1, room, variant);
@@ -52,8 +55,17 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
         fclose(f);
         return;
     }
-    while (fgets(line, sizeof(line), f) && layout->count < kMaxRules) {
-        int at = 0, delta = 0;
+    while (fgets(line, sizeof(line), f)) {
+        int at = 0, delta = 0, lo = 0, hi = 0;
+        if (sscanf(line, "shift_x %d %d %d", &lo, &hi, &delta) == 3 && layout->bands < kMaxRules &&
+                lo >= 0 && hi > lo && hi < 65536 && delta > -16384 && delta < 16384) {
+            layout->lo[layout->bands] = lo;
+            layout->hi[layout->bands] = hi;
+            layout->shift[layout->bands] = delta;
+            layout->bands++;
+            continue;
+        }
+        if (layout->count >= kMaxRules) continue;
         if (sscanf(line, "stretch_x %d %d", &at, &delta) == 2 && delta != 0 &&
                 at > 0 && at < 65536 && delta > -16384 && delta < 16384) {
             layout->at[layout->count] = at;
@@ -62,10 +74,13 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
         }
     }
     fclose(f);
-    dbg_printf("[layout] Stage%X room %02X: %d stretch rule(s)\n", stage + 1, room, layout->count);
+    dbg_printf("[layout] Stage%X room %02X: %d stretch rule(s), %d shifted band(s)\n",
+               stage + 1, room, layout->count, layout->bands);
 }
 
 int Stretch(const Layout& layout, int x) {
+    for (int i = 0; i < layout.bands; ++i)
+        if (x > layout.lo[i] && x < layout.hi[i]) return x + layout.shift[i];
     for (int i = 0; i < layout.count; ++i) {
         if (layout.delta[i] > 0 && x >= layout.at[i]) return x + layout.delta[i];
         if (layout.delta[i] < 0 && x <= layout.at[i]) return x + layout.delta[i];
@@ -97,7 +112,7 @@ int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned in
 void ModernLayout_OnRoomLoaded(void)
 {
     Read(&s_current, room_file_stage(), g_roomId, Variant());
-    if (!Enabled() || s_current.count == 0 || g_RdtPointer == NULL) return;
+    if (!Enabled() || (s_current.count == 0 && s_current.bands == 0) || g_RdtPointer == NULL) return;
     // Every boundary record of all four quadrants (group[0]..group[4], the
     // pointers Room_SetupCollisionCallbacks just made): its X span stretched.
     RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
@@ -125,7 +140,7 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
     // The zone (u16 x, z, width, depth): both X ends stretched, so a zone at a
     // moved wall reaches from where it was to where the wall is now.
     Read(&s_current, room_file_stage(), g_roomId, Variant());
-    if (s_current.count) {
+    if (s_current.count || s_current.bands) {
         const int x0 = *(unsigned short*)(copy + 0);
         const int x1 = x0 + *(unsigned short*)(copy + 4);
         const int nx0 = Stretch(s_current, x0), nx1 = Stretch(s_current, x1);

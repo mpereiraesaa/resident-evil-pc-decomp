@@ -154,8 +154,8 @@ open_ceiling = true  # open to the gallery storey (level 1)
 # Doors: tea room (north), main hall (east, double)
 [[door]]
 wall = "north"
-span = [5300, 8100]
-top = -3700
+span = [4770, 7390]   # the door in camera 5's art (the old span took in the wall and its lamp)
+top = -4130
 material = "door"
 [[door]]
 wall = "east"

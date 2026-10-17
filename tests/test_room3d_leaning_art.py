@@ -80,6 +80,19 @@ class LeaningArtTests(unittest.TestCase):
                              (b["eu"], b["ev"], b["lu"], b["lv"]))
             self.assertEqual((b["art_room"], b["art_dy"]), ("ROOM4020", 6800))
 
+    def test_a_second_camera_supplies_the_picture_head_before_extension(self):
+        leaf = dict(material="flatart.0", origin=(0, 0, 0), eu=(1, 0, 0), ev=(0, -1, 0),
+                    lu=4000, lv=3000, mirror=False, double=False, margin=0)
+        cameras = {i: dict(index=i, origin=[2000, y, 3000], target=[2000, y, 0],
+                           fov=230, roll=0) for i, y in enumerate((-500, -2500))}
+        # The primary view sees the lower part; the other sees its cropped head.
+        art = {0: np.full((960, 1280, 3), [180, 30, 20], dtype=float),
+               1: np.full((960, 1280, 3), [20, 40, 190], dtype=float)}
+        colour, filled, share = rectify(leaf, cameras, art, np.zeros((0, 3, 3)))
+        self.assertGreater(share, .99)
+        np.testing.assert_allclose(colour[20, 256], [20, 40, 190], atol=1)
+        np.testing.assert_allclose(colour[490, 256], [180, 30, 20], atol=1)
+
 
 if __name__ == "__main__":
     unittest.main()

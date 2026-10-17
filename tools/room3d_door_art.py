@@ -261,8 +261,12 @@ def rectify(leaf, cameras, art, triangles):
                 mirror = filled[:, ::-1] & ~filled
                 colour[mirror] = colour[:, ::-1][mirror]
                 filled |= mirror
-        if k == 0:
+        if k == 0 and leaf["material"].startswith("doorart"):
             colour, filled = extend_columns(colour, filled)
+    if not leaf["material"].startswith("doorart"):
+        # A picture/window is not a symmetric door. Let every camera supply
+        # real upper pixels before extending a cropped primary view upward.
+        colour, filled = extend_columns(colour, filled)
     share = float(filled.mean())
     return colour, filled, share
 

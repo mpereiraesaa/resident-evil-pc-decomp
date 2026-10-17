@@ -347,10 +347,13 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     for leaf in leaves:
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
-        if leaf.get("occlusion", True):
-            colour, filled, share = rectify(leaf, cameras, art, triangles, shell)
+        if "source_mesh_lines" in leaf:
+            occluders, shell_of = mesh_triangles(leaf["source_mesh_lines"], shell=True)
         else:
-            colour, filled, share = rectify(leaf, cameras, art, triangles[:0], shell[:0])
+            occluders, shell_of = triangles, shell
+        if not leaf.get("occlusion", True):
+            occluders, shell_of = occluders[:0], shell_of[:0]
+        colour, filled, share = rectify(leaf, cameras, art, occluders, shell_of)
         if leaf.get("rebuild_below"):
             colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
         path = out / leaf["map"]

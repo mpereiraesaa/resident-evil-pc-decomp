@@ -1921,6 +1921,17 @@ class Builder:
                 for i in range(4):
                     j = (i + 1) % 4
                     mesh.poly([corners[i].tolist(), back[i].tolist(), back[j].tolist(), corners[j].tolist()], edge)
+            elif kind == "lathe":
+                x, z = o["at"]
+                profile = np.asarray(o["profile"], dtype=float)
+                if (profile.ndim != 2 or profile.shape[1] != 2 or len(profile) < 2
+                        or not np.isfinite(profile).all() or (profile[:, 0] < 0).any()
+                        or not (profile[:, 0] > 0).any() or not (np.diff(profile[:, 1]) < 0).all()):
+                    raise ValueError("lathe needs finite nonnegative radii ordered from bottom to top")
+                segments = o.get("segments", 24)
+                if not isinstance(segments, int) or isinstance(segments, bool) or segments < 16:
+                    raise ValueError("lathe needs at least 16 segments")
+                mesh.lathe(x, z, profile.tolist(), self.use(o.get("material", "wood")), segments=segments)
             elif kind == "cylinder":
                 x, z = o["at"]
                 material = self.use(o.get("material", "drum"))
@@ -2744,6 +2755,8 @@ _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
 
 
 def _shift_y(entry, keys, dy):
+    if entry.get("kind") == "lathe":
+        entry["profile"] = [[r, y + dy] for r, y in entry["profile"]]
     # A great column's pedestal may give its own top (absolute height).
     if isinstance(entry.get("pedestals"), dict):
         entry["pedestals"] = {k: ({**v, "top": v["top"] + dy} if isinstance(v, dict) and "top" in v else v)

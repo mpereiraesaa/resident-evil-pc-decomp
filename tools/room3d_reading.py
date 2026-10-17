@@ -1130,6 +1130,11 @@ class Builder:
                 cj = other.get("ceiling", shell.get("ceiling", -6000))
                 if ci == cj or other.get("level", 0) != zone.get("level", 0):
                     continue
+                # An open lower ceiling is a wall-height limit, not a
+                # ceiling edge: there is no soffit to close up to its neighbour.
+                lower = zone if ci > cj else other
+                if lower.get("open_ceiling"):
+                    continue
                 ox0, oz0, ox1, oz1 = other["box"]
                 lo, hi = (ci, cj) if ci > cj else (cj, ci)  # lo is the lower ceiling (less negative)
                 cm = self.use(shell.get("ceiling_material", "plaster"))
@@ -2796,7 +2801,7 @@ def survey_report(rdt, originals=None):
 _Y_KEYS = {
     "shell": ("floor", "ceiling"), "zone": ("ceiling", "depth", "floor"), "door": ("top", "bottom"),
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
-    "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
+    "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base", "fill"), "beam": ("top",),
     "lamp_post": ("top",),
     "object": ("top", "bottom", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top", "corners"),

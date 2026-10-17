@@ -1958,6 +1958,8 @@ static void RoomObjectRender(unsigned char* obj)
 // compose, and is handed to RoomObjectRender. Called from game_loop while
 // g_dwRoomObjectRenderEnabled is set; was an empty stub, which is why room
 // items and 3D objects never appeared.
+bool Room3D_HidesObjectModel(int index);   // Room3D.cpp
+
 void render_room_objects(void)
 {
     for (int pass = 0; pass < 2; pass++) {
@@ -1972,6 +1974,9 @@ void render_room_objects(void)
                 : (unsigned char*)g_item_model_table[i];
 
             // Visible (bit 0) and with a bound model (AnimSlot ptr at +0x14).
+            // Port addition: a room mesh that models an object itself hides
+            // the original's low-poly copy (the item box lid).
+            if (pass == 0 && Room3D_HidesObjectModel(i)) continue;
             if ((obj != NULL) && ((*obj & 1) != 0) && (*(int*)(obj + 0x14) != 0)) {
                 // 0x0047405b: rebuild the rotation matrix from the record's
                 // SVECTOR; 0x00474063: mark the ScaMatrixData dirty so

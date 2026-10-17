@@ -10,6 +10,7 @@ door_art = true   # door leaves textured from the art, in real openings (docs/RO
 # material tiles from a clean square of the art, the item box's front and
 # lid are pictures of it.
 static_paint = true
+hide_omodels = [0]   # omodel 0 is the item box lid: a low-poly grey tray drawn through our lidded box
 static_gain = 2.0
 # The wood square is the shelf's lit back: trim and furniture are darker in the art.
 static_brightness = { "wood" = 0.5, "wood.dark" = 0.42, "wood.chair" = 0.8, "chest" = 0.4, "plaster.low" = 0.92, "linen" = 1.5 }
@@ -189,6 +190,7 @@ material = "wood"
 omit = []
 [[object]]          # jars on the upper shelf (cam3: two green, one amber, lidded)
 kind = "bottle"
+neck = 0.8          # wide-mouthed jars with metal lids (cam3)
 at = [8050, 5000]
 radius = 110
 top = -2365
@@ -196,6 +198,7 @@ bottom = -2085
 material = "glass_dark.green"
 [[object]]
 kind = "bottle"
+neck = 0.8
 at = [8050, 5300]
 radius = 110
 top = -2325
@@ -203,6 +206,7 @@ bottom = -2085
 material = "glass_dark.green"
 [[object]]
 kind = "bottle"
+neck = 0.8
 at = [8050, 5600]
 radius = 100
 top = -2345
@@ -214,11 +218,11 @@ box = [7950, 4600, 8400, 5350]
 top = -560
 bottom = -160
 material = "enamel"
-[[object]]          # item box: front, bottom and top edges fitted on cam0 (front z 2950, top -1250; west end where its picture ends)
+[[object]]          # item box: front and bottom fitted on cam0 (front z 2950, west end where its picture ends)
 kind = "chest"
 style = "item_box"
 box = [6450, 1940, 8490, 2950]
-top = -1250
+top = -1250         # rim top; the lid inside it at -1200 (cam0); the game's own lid model is hidden (hide_omodels)
 back = "south"
 art_faces = ["north"]   # the lid is seen grazing, behind its rim: wood tiles
 art_camera = 0

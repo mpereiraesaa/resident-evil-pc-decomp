@@ -380,11 +380,13 @@ wall = "north"
 span = [19450, 21070]
 y = [-3890, -1740]
 frame = "wood.frame"
-[[painting]]
+[[painting]]           # the niche: cam5 looks into it; other views of its shadowed corner paint black
 wall = "north"
 span = [17510, 18530]
 y = [-3060, -2210]
 frame = "wood.frame"
+art_camera = 5
+art_exclusive = true
 
 # No lamp geometry: the cams' art paints the iron lamps flat on the walls
 # where they hang; modelled as boxes they read as black blocks.

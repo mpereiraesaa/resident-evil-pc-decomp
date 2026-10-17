@@ -1243,7 +1243,8 @@ class Builder:
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),
                                      art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True),
                                      min_density=spec.get("min_density"), art_camera=spec.get("art_camera"),
-                                     margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True)))
+                                     margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True),
+                                     art_exclusive=spec.get("art_exclusive", False)))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -2566,6 +2567,9 @@ class Builder:
                 lines.append(f"hide {h['camera']} {g}")
         # Cameras that keep the original background (cutscene/aerial views).
         lines += [f"backdrop {c}" for c in self.reading.get("backdrop", [])]
+        # Room object models (RDT omodels) the mesh models itself: the game
+        # stops drawing its low-poly copy (src/game/Room3D.cpp, TmdRenderer.cpp).
+        lines += [f"hideomodel {i}" for i in self.reading.get("hide_omodels", [])]
         # Materials that keep their procedural texture where no camera paints
         # them (the projection tool cuts no tile from the art for them).
         lines += [f"notile {m}" for m in self.reading.get("untiled", [])]

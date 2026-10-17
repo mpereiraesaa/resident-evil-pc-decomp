@@ -32,18 +32,30 @@ MARGIN = 400.0        # room units around an occluder also counted hidden: the
                       # the art's bases and capitals are wider than the mesh's
 
 
-def mesh_triangles(lines):
-    """(n, 3, 3) triangles of an OBJ given as lines (polygons fanned)."""
-    verts, tris = [], []
+# Groups whose faces the modern camera culls when seen from behind (the room's
+# shell); everything else is drawn two-sided (room3d_render.SHELL_PREFIXES).
+SHELL_PREFIXES = ("wall", "floor", "ceiling", "door", "gallery", "stair", "shaft", "solid")
+
+
+def mesh_triangles(lines, shell=False):
+    """(n, 3, 3) triangles of an OBJ given as lines (polygons fanned); with
+    `shell`, also an (n,) bool: the triangle belongs to a culled shell group
+    (or comes before any group line)."""
+    verts, tris, flags = [], [], []
+    current = True
     for line in lines:
         if line.startswith("v "):
             verts.append([float(v) for v in line.split()[1:4]])
+        elif line.startswith("g "):
+            current = any(g.startswith(SHELL_PREFIXES) for g in line.split()[1:])
         elif line.startswith("f "):
             idx = [int(ref.split("/")[0]) - 1 for ref in line.split()[1:]]
             for k in range(1, len(idx) - 1):
                 tris.append((idx[0], idx[k], idx[k + 1]))
+                flags.append(current)
     verts = np.array(verts, np.float64)
-    return verts[np.array(tris, int)] if tris else np.zeros((0, 3, 3))
+    out = verts[np.array(tris, int)] if tris else np.zeros((0, 3, 3))
+    return (out, np.array(flags, bool)) if shell else out
 
 
 def project(points, camera):
@@ -196,7 +208,7 @@ def leaf_points(leaf, us, vs):
     return o + us[..., None] * eu * leaf["lu"] + vs[..., None] * ev * leaf["lv"]
 
 
-def rectify(leaf, cameras, art, triangles):
+def rectify(leaf, cameras, art, triangles, shell=None):
     """(SIZE, SIZE, 3) texture of one leaf and the share of it taken from art.
 
     Row 0 of the image is the top of the leaf; column 0 is u = 0."""
@@ -211,19 +223,19 @@ def rectify(leaf, cameras, art, triangles):
     texel_pts = leaf_points(leaf, tu, tv)
     views = []
     corners = leaf_points(leaf, np.array([0, 1, 1, 0.0]), np.array([0, 0, 1, 1.0]))
-    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]) if len(triangles) else None
+    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]) \
+        if len(triangles) and shell is not None else None
     all_triangles = triangles
     for index, camera in cameras.items():
         image = art.get(index)
         if image is None:
             continue
         eye = np.array(camera["origin"], float)
-        # Only faces turned toward the camera hide anything: the runtime culls
-        # a shell wall seen from behind (cameras standing outside the room,
-        # behind the wall they look through), and a closed object's front
-        # faces hide what its back faces would.
+        # A shell face seen from behind hides nothing: the runtime culls it
+        # (a camera standing outside the room, behind the wall it looks
+        # through). Objects are drawn two-sided: all their faces hide.
         if normals is not None:
-            triangles = all_triangles[np.einsum("ij,ij->i", normals, eye - all_triangles[:, 0]) > 0]
+            triangles = all_triangles[~shell | (np.einsum("ij,ij->i", normals, eye - all_triangles[:, 0]) > 0)]
         # A leaf is seen from whichever side the camera is on (a window's glass
         # may be emitted facing the wall); the rays leave from that side.
         normal = facing if np.dot(eye - centre, facing) > 0 else -facing
@@ -262,6 +274,10 @@ def rectify(leaf, cameras, art, triangles):
     colour = np.zeros((SIZE, SIZE, 3), np.float32)
     filled = np.zeros((SIZE, SIZE), bool)
     chosen = leaf.get("art_camera")
+    if leaf.get("art_exclusive") and chosen is not None:
+        # Only the named camera: what it cannot see continues its own picture
+        # (another view of a niche's shadowed corner paints a black block).
+        views = [v for v in views if v[1] == chosen]
     for k, (_, index, score, sample) in enumerate(sorted(views, key=lambda v: (v[1] != chosen, -v[0]))):
         take = (score > 0) & ~filled
         colour[take] = sample[take]
@@ -326,12 +342,15 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     Returns {material: share of the leaf painted from art}."""
     if not leaves:
         return {}
-    triangles = mesh_triangles(mesh_lines)
+    triangles, shell = mesh_triangles(mesh_lines, shell=True)
     shares = {}
     for leaf in leaves:
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
-        colour, filled, share = rectify(leaf, cameras, art, triangles if leaf.get("occlusion", True) else triangles[:0])
+        if leaf.get("occlusion", True):
+            colour, filled, share = rectify(leaf, cameras, art, triangles, shell)
+        else:
+            colour, filled, share = rectify(leaf, cameras, art, triangles[:0], shell[:0])
         if leaf.get("rebuild_below"):
             colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
         path = out / leaf["map"]

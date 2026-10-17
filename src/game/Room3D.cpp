@@ -104,6 +104,10 @@ unsigned int s_backdropCameras = 0;
 // set over the same geometry ("shade N F" lines); 1 leaves the bake alone.
 float s_cameraShade[32];
 unsigned int s_shadedCameras = 0;
+// Room object models (RDT omodels) the mesh models itself ("hideomodel N"):
+// the save room's item box lid, drawn by the game as a low-poly tray that
+// pokes through the mesh's own lidded box.
+unsigned int s_hiddenObjectModels = 0;
 // Per-camera offset of the camera its background was rendered from ("artcam
 // C dx dy dz" in the .cameras sidecar): a few rooms' art was drawn from a
 // camera that is not quite the RDT's (ROOM2030's from 3000 units lower), so
@@ -340,7 +344,8 @@ void LoadCameraVisibility(const std::string& objPath,
 {
     const std::string path = objPath.substr(0, objPath.size() - 4) + ".cameras";
     std::string source;
-    if (!ReadTextFile(path, 4096, &source)) return;
+    // Static-paint rooms list a nopaint/notile pair per material: 64 KiB.
+    if (!ReadTextFile(path, 65536, &source)) return;
     size_t offset = 0;
     TextToken line;
     while (NextLine(source, &offset, &line)) {
@@ -376,6 +381,14 @@ void LoadCameraVisibility(const std::string& objPath,
             ParseFloatToken(dzToken, &offset[2]) &&
             index >= 0.0f && index < 32.0f && index == floorf(index)) {
             for (int k = 0; k < 3; ++k) s_artOffset[(unsigned int)index][k] = offset[k];
+            continue;
+        }
+        if (TokenEquals(command, "hideomodel") &&
+            NextToken(line, &tokenOffset, &indexToken) &&
+            !NextToken(line, &tokenOffset, &extra) &&
+            ParseFloatToken(indexToken, &index) &&
+            index >= 0.0f && index < 32.0f && index == floorf(index)) {
+            s_hiddenObjectModels |= 1u << (unsigned int)index;
             continue;
         }
         if (TokenEquals(command, "backdrop") &&
@@ -1096,6 +1109,7 @@ bool LoadRoomMesh()
         s_loadAttempted = false;
         s_backdropCameras = 0;
         s_shadedCameras = 0;
+        s_hiddenObjectModels = 0;
         memset(s_artOffset, 0, sizeof(s_artOffset));
         s_loadedFileStage = fileStage;
         s_loadedRoomId = roomId;
@@ -1906,6 +1920,14 @@ bool FindWalkFloor(float x, float z, float referenceY, float* height)
 }
 
 } // namespace
+
+bool Room3D_IsActive(void);
+
+bool Room3D_HidesObjectModel(int index)
+{
+    return index >= 0 && index < 32 && (s_hiddenObjectModels & (1u << index)) != 0 &&
+        Room3D_IsActive();
+}
 
 bool Room3D_IsActive(void)
 {

@@ -412,17 +412,38 @@ class DoorArtTests(unittest.TestCase):
         colour, _, _ = room3d_door_art.rectify(dict(leaf, art_camera=1), cameras, art, nothing)
         self.assertAlmostEqual(float(colour.mean()), 200.0, places=3)
 
+    def test_art_exclusive_uses_only_the_named_camera(self):
+        leaf = dict(origin=(0, 0, 0), eu=(1, 0, 0), ev=(0, -1, 0), lu=1000, lv=1000, material='flatart.0', mirror=False)
+        cameras = {0: dict(origin=(500, -500, -2500), target=(500, -500, 0), roll=0, fov=250.0),
+                   # sees only the leaf's left part: its picture is cut at the screen's edge
+                   1: dict(origin=(1400, -500, -1200), target=(1400, -500, 0), roll=0, fov=250.0)}
+        art = {0: np.full((240, 320, 3), 50.0, np.float32), 1: np.full((240, 320, 3), 200.0, np.float32)}
+        nothing = np.zeros((0, 3, 3))
+        colour, filled, _ = room3d_door_art.rectify(dict(leaf, art_camera=1, art_exclusive=True, margin=0), cameras, art, nothing)
+        self.assertGreater(float(colour[filled].min()), 199.0)       # no texel from camera 0
+
     def test_a_wall_seen_from_behind_does_not_hide_the_leaf(self):
         leaf = dict(origin=(0, 0, 0), eu=(1, 0, 0), ev=(0, -1, 0), lu=1000, lv=1000, material='flatart.0', mirror=False)
         cameras = {0: dict(origin=(500, -500, -4000), target=(500, -500, 0), roll=0, fov=250.0)}
         art = {0: np.full((240, 320, 3), 80.0, np.float32)}
         # A big wall between camera and leaf at z = -2000, wound to face +z (into the room, away from the camera).
         away = np.array([[[0, -5000, -2000], [5000, 5000, -2000], [-5000, 5000, -2000]]], float)
-        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, away)
+        shell, thing = np.array([True]), np.array([False])
+        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, away, shell)
         self.assertEqual(share, 1.0)
         facing = away[:, ::-1]                        # the same wall turned toward the camera
-        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, facing)
+        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, facing, shell)
         self.assertEqual(share, 0.0)
+        # An object's face is drawn two-sided: seen from behind it still hides.
+        _, filled, share = room3d_door_art.rectify(dict(leaf), cameras, art, away, thing)
+        self.assertEqual(share, 0.0)
+
+    def test_mesh_triangles_flag_shell_groups(self):
+        lines = ['v 0 0 0', 'v 1 0 0', 'v 0 1 0', 'f 1 2 3', 'g walls', 'f 1 2 3',
+                 'g object_7', 'f 1 2 3', 'g floor_2', 'f 1 2 3']
+        tris, shell = room3d_door_art.mesh_triangles(lines, shell=True)
+        self.assertEqual(len(tris), 4)
+        self.assertEqual(shell.tolist(), [True, True, False, True])
 
     def test_rebuild_below_repeats_the_upper_panels_down_to_a_bottom_rail(self):
         colour = np.zeros((100, 4, 3), np.float32)
@@ -473,6 +494,16 @@ class ArcadedWallTests(unittest.TestCase):
         # The sloped span: its top runs from -2700 at x 4500 to -3600 at x 7074.
         self.assertTrue(any(abs(x - 4500) < 1 and abs(y + 2700) < 1 for x, y, _ in points))
         self.assertTrue(any(abs(x - 7074) < 1 and abs(y + 3600) < 1 for x, y, _ in points))
+
+
+class ObjectModelTests(unittest.TestCase):
+    def test_hidden_object_models_reach_the_sidecar(self):
+        builder, _ = build('', top='hide_omodels = [0, 3]\n')
+        lines = builder.hides_text().splitlines()
+        self.assertIn('hideomodel 0', lines)
+        self.assertIn('hideomodel 3', lines)
+        builder, _ = build('')
+        self.assertFalse(any(l.startswith('hideomodel') for l in builder.hides_text().splitlines()))
 
 
 class CorniceTests(unittest.TestCase):

@@ -15,6 +15,7 @@ Coordinates are RE1 room units with negative Y up.
 """
 import argparse
 import math
+import re
 import struct
 import sys
 import tomllib
@@ -803,6 +804,7 @@ def skirting_box(mesh, side, fixed, a, b, height, depth, material, floor=0, rais
 # ------------------------------------------------------------------- kinds --
 class Builder:
     def __init__(self, reading, rdt):
+        self.rdt_path = Path(rdt)
         self.reading = reading
         self.room = survey(rdt)
         self.palette = Palette(reading)
@@ -1268,7 +1270,56 @@ class Builder:
                                      art_room=d.get("art_room"), art_dy=d.get("art_dy", 0),
                                      art_from=_art_from(d.get("art_from")),
                                      margin=d.get("art_margin", 400), leaf_crop=d.get("art_leaf")))
+        if isinstance(d.get("art_from"), dict):
+            target = self.door_leaves[-1]
+            source = self._sample_door(d["art_from"])
+            self.door_leaves[-1] = dict(source, material=name, map=target["map"], art_from=None)
         return name
+
+    def _sample_door(self, spec):
+        """Sample the original HD art at another reading's door, without
+        rebuilding/installing that room or depending on its output textures."""
+        room, index = spec.get("room"), spec.get("door")
+        fields = {"span", "top", "bottom"}
+        if (not {"room", "door"} <= set(spec) or set(spec) - {"room", "door"} - fields
+                or not isinstance(room, str)
+                or not re.fullmatch(r"ROOM[1-7][0-9A-F]{2}[01]", room)
+                or not isinstance(index, int) or isinstance(index, bool) or index < 0):
+            raise ValueError("art_from sampling needs { room = 'ROOMxxxx', door = N }")
+        overrides = {k: spec[k] for k in fields if k in spec}
+        for key, value in overrides.items():
+            values = value if key == "span" and isinstance(value, list) else [value]
+            if (key == "span" and len(values) != 2
+                    or any(not isinstance(v, (float, int)) or isinstance(v, bool)
+                           or not math.isfinite(v) for v in values)):
+                raise ValueError(f"art_from: invalid source {key}")
+            if key == "span" and values[0] >= values[1]:
+                raise ValueError("art_from: invalid source span")
+        cache_key = (room, index, repr(overrides))
+        cached = getattr(self, "_door_sources", {})
+        if cache_key not in cached:
+            reading = load_reading(ROOT / "room3d" / "readings" / f"{room}.toml", stretch=False)
+            if index >= len(reading.get("door", [])):
+                raise ValueError(f"{room}: no source door {index}")
+            # The image shows the original geometry. Do not undo a widening
+            # again when constructing this already-unwidened sample frame.
+            for key in ("stretch_x", "shift_x", "stretched"):
+                reading.pop(key, None)
+            reading["door_art"] = True
+            for door in reading.get("door", []):
+                door["art"] = True
+                door.pop("art_from", None)  # sample the original, not a borrowing chain
+            reading["door"][index].update(overrides)
+            rdt = self.rdt_path.parents[1] / f"Stage{room[4]}" / f"{room}.RDT"
+            donor = Builder(reading, rdt)
+            donor.build()
+            cached[cache_key] = donor
+            self._door_sources = cached
+        donor = cached[cache_key]
+        leaf = next((l for l in donor.door_leaves if l["material"] == f"doorart.{index}"), None)
+        if leaf is None:
+            raise ValueError(f"{room}: no source door {index}")
+        return dict(leaf, art_room=leaf.get("art_room") or room, source_mesh_lines=donor.mesh.lines)
 
     def _door_on_x_wall(self, side, line, z0, z1, top, material, frame, floor):
         mesh = self.mesh
@@ -2912,7 +2963,7 @@ def load_reading(path, stretch=True):
 def _art_from(value):
     """A door's borrowed picture: `N` is door N of this room, "ROOMxxxx:N"
     door N of another room's build (built beside this one, before it)."""
-    if value is None:
+    if value is None or isinstance(value, dict):
         return None
     if isinstance(value, str) and ":" in value:
         room, index = value.split(":")

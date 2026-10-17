@@ -293,7 +293,8 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     for leaf in leaves:
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
-        colour, filled, share = rectify(leaf, cameras, art, triangles)
+        occluders = mesh_triangles(leaf["source_mesh_lines"]) if "source_mesh_lines" in leaf else triangles
+        colour, filled, share = rectify(leaf, cameras, art, occluders)
         path = out / leaf["map"]
         procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)

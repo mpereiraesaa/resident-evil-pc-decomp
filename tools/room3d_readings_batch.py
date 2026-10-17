@@ -54,6 +54,11 @@ def install(built_dir, name, mods_root, stage):
     projection = built_dir / f"{name}.proj"
     if projection.exists():
         shutil.copy2(projection, dst / f"{name}.proj")
+    # A room widened beyond the original walls (`stretch_x`): the runtime moves
+    # its collision and door zones to match (ModernLayout).
+    layout = built_dir / f"{name}.layout"
+    if layout.exists():
+        shutil.copy2(layout, dst / f"{name}.layout")
     # The trailing digit is the character variant (0 Chris, 1 Jill). Every
     # ROOMxxx1.RDT has the same cameras and collision as its ROOMxxx0, so the
     # Jill name gets the same mesh; its mtllib still names the shared library.
@@ -65,6 +70,8 @@ def install(built_dir, name, mods_root, stage):
         shutil.copy2(built_dir / f"{name}.cameras", dst / f"{jill}.cameras")
         if projection.exists():
             shutil.copy2(projection, dst / f"{jill}.proj")
+        if layout.exists():
+            shutil.copy2(layout, dst / f"{jill}.layout")
 
 
 def runtime_check(exe, assets, mesh, out, stage, room, checker):

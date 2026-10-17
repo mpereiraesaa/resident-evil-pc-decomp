@@ -30,6 +30,7 @@ extern void Room_SetupCollisionCallbacks(void);
 extern void Room_LoadEnemySoundBanks(void);
 
 #include "dc/ArrangeStages.h"   // room_file_stage()
+#include "ModernLayout.h"
 
 // Entity model loading functions from EntityModelLoader.cpp
 extern void LoadEntityEMD(Entity* em, unsigned char entity_id);
@@ -545,6 +546,7 @@ void room_set(void)
 
     // 0x00477a37: Setup collision boundaries and 3D sound callbacks
     Room_SetupCollisionCallbacks();
+    ModernLayout_OnRoomLoaded();   // port addition: a widened Room3D room's collision
 
     // 0x00477a45: object_delete_00442170(4)
     object_delete_00442170(4);

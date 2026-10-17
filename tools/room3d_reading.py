@@ -670,7 +670,7 @@ def exposed_edges(zones):
                 fixed = x0 if side == "west" else x1
                 span = [(z0, z1)]
                 for j, other in enumerate(zones):
-                    if i == j:
+                    if i == j or other.get("level", 0) != zone.get("level", 0):
                         continue
                     ox0, oz0, ox1, oz1 = other["box"]
                     touching = (ox1 == fixed) if side == "west" else (ox0 == fixed)
@@ -680,7 +680,7 @@ def exposed_edges(zones):
                 fixed = z0 if side == "south" else z1
                 span = [(x0, x1)]
                 for j, other in enumerate(zones):
-                    if i == j:
+                    if i == j or other.get("level", 0) != zone.get("level", 0):
                         continue
                     ox0, oz0, ox1, oz1 = other["box"]
                     touching = (oz1 == fixed) if side == "south" else (oz0 == fixed)
@@ -902,9 +902,12 @@ class Builder:
 
     # Helpers -------------------------------------------------------------
     def _wall_line(self, side, along=None):
-        """Wall coordinate for a named side, from the zone that spans `along`."""
+        """Wall coordinate for a named side, from the zone that spans `along`
+        (on the level of the item being built, when the room has two)."""
         candidates = []
-        for zone in self.zones:
+        level = getattr(self, "_level", 0)
+        zones = [z for z in self.zones if z.get("level", 0) == level] or self.zones
+        for zone in zones:
             x0, z0, x1, z1 = zone["box"]
             if side in ("west", "east"):
                 if along is None or z0 <= along <= z1:
@@ -957,6 +960,8 @@ class Builder:
         for zone in self.zones:
             self.mark(f"zone.{self.zones.index(zone)}", "floor")
             x0, z0, x1, z1 = zone["box"]
+            # A zone of an upper level stands on its own `floor` (a gallery).
+            floor = zone.get("floor", self.floor)
             group = zone.get("group", "floor")
             below = [cam["index"] for cam in self.cameras if cam["origin"][1] > floor]
             if below and "group" not in zone:
@@ -971,7 +976,9 @@ class Builder:
             else:
                 mesh.rect((x0, floor, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, fm)
             ceiling = zone.get("ceiling", shell.get("ceiling", -6000))
-            if ceiling is not None:
+            # `open_ceiling`: its walls stop at `ceiling`, nothing closes it
+            # (a lower level open to the level above over a void).
+            if ceiling is not None and not zone.get("open_ceiling"):
                 group = zone.get("ceiling_group", "ceiling")
                 above = self._cameras_above(zone, ceiling)
                 if above and "ceiling_group" not in zone:
@@ -995,6 +1002,7 @@ class Builder:
                 self.auto_hides += [(c, group) for c in behind]
             if group:
                 mesh.set_group(group)
+            floor = zone.get("floor", self.floor)
             base = floor
             # Per-zone dado: `dado = 0` turns it off for a zone's walls,
             # `dado_material` changes its finish there.
@@ -1035,7 +1043,7 @@ class Builder:
             x0, z0, x1, z1 = zone["box"]
             for other in self.zones[i + 1:]:
                 cj = other.get("ceiling", shell.get("ceiling", -6000))
-                if ci == cj:
+                if ci == cj or other.get("level", 0) != zone.get("level", 0):
                     continue
                 ox0, oz0, ox1, oz1 = other["box"]
                 lo, hi = (ci, cj) if ci > cj else (cj, ci)  # lo is the lower ceiling (less negative)
@@ -1077,6 +1085,13 @@ class Builder:
                 self._door_on_x_wall(side, line, a, b, top, material, frame, d.get("bottom", self.floor))
             self.mesh.set_group(None)
 
+    def _wall_art(self, side, line, a, b, bottom, top, spec, tint_of):
+        """A `flatart` material for a flat thing on a wall (a painting's
+        canvas, a tapestry), its leaf from (a, bottom) along the wall and up."""
+        eu = (0, 0, 1) if side in ("west", "east") else (1, 0, 0)
+        origin = (line, bottom, a) if side in ("west", "east") else (a, bottom, line)
+        return self._art_leaf(origin, eu, (0, -1, 0), b - a, bottom - top, dict(spec, mirror=False), tint_of)
+
     def _art_leaf(self, origin, eu, ev, lu, lv, spec, tint_of):
         """A `flatart.N` material whose faces all take UVs from one leaf frame
         (origin, eu, ev, lu, lv), painted from the art by room3d_door_art."""
@@ -1091,7 +1106,7 @@ class Builder:
         self.palette.spec[name].update(emissive=True, sampler="linear", leaf=(origin, eu, ev, lu, lv))
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),
-                                     art_dy=spec.get("art_dy", 0), double=False))
+                                     art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True)))
         return name
 
     def _door_art_leaf(self, index, d, side, line, a, b, top, material):
@@ -1117,6 +1132,8 @@ class Builder:
             face = 1 if side == "west" else -1
             inner = line + face * 70
             origin, eu = ((inner, floor, a), (0, 0, 1)) if face > 0 else ((inner, floor, b), (0, 0, -1))
+        if self.reading.get("stretch_x"):
+            origin = (stretch_function(self.reading["stretch_x"], inverse=True)(origin[0]),) + tuple(origin[1:])
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=(0, -1, 0), lu=b - a, lv=floor - top,
                                      art_room=d.get("art_room"), art_dy=d.get("art_dy", 0)))
@@ -1215,6 +1232,8 @@ class Builder:
             self.mesh.set_group(p.get("group"))
             canvas = self.use(p.get("material", "painting"))
             frame = self.use(p.get("frame", "brass"))
+            if self.reading.get("static_paint") and p.get("art", True) and not p.get("lean"):
+                canvas = self._wall_art(side, line, a, b, bottom, top, p, p.get("material", "painting"))
             if p.get("lean"):
                 self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame)
             elif side in ("west", "east"):
@@ -1824,7 +1843,10 @@ class Builder:
                     wall_quad(mesh, side, line + (d[0] + d[2]) * inset, a, b, (bottom, top), (bottom_b, top_b),
                               self.use(o.get("material", "panel")))
                     continue
-                wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, self.use(o.get("material", "panel")))
+                material = self.use(o.get("material", "panel"))
+                if self.reading.get("static_paint") and o.get("art"):
+                    material = self._wall_art(side, line + (d[0] + d[2]) * inset, a, b, bottom, top, o, o.get("material", "panel"))
+                wall_rect(mesh, side, line + (d[0] + d[2]) * inset, a, b, bottom, top, material)
                 if o.get("rail", True):
                     skirting_box(mesh, side, line, a, b, 90, 60, self.use("wood"), floor=top + 90, raised=True)
             elif kind == "table":
@@ -2415,8 +2437,11 @@ class Builder:
             if key == "column" and isinstance(item, dict) and item.get("square"):
                 kind = "pier"
             self.mark(f"{key}.{index}", kind)
+            # A room on two levels: the item's walls are its level's zones.
+            self._level = item.get("level", 0) if isinstance(item, dict) else 0
             yield item
         self.mark(None, None)
+        self._level = 0
 
     def build(self):
         self.shell()
@@ -2560,7 +2585,7 @@ def survey_report(rdt, originals=None):
 # Vertical keys per section, for readings that inherit another reading
 # shifted up or down (a 2F room looking into a two-storey 1F hall).
 _Y_KEYS = {
-    "shell": ("floor", "ceiling"), "zone": ("ceiling", "depth"), "door": ("top", "bottom"),
+    "shell": ("floor", "ceiling"), "zone": ("ceiling", "depth", "floor"), "door": ("top", "bottom"),
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base"), "beam": ("top",),
     "lamp_post": ("top",),
@@ -2589,6 +2614,75 @@ def _shift_y(entry, keys, dy):
             entry[key] = [v + dy for v in value]
 
 
+def stretch_function(rules, inverse=False):
+    """x -> x moved by `stretch_x` rules [[at, delta], ...]: a positive delta
+    moves everything at or beyond `at` outward (+x), a negative one everything
+    at or below `at` (-x). The inverse maps a moved x back."""
+    def f(x):
+        for at, delta in rules:
+            if delta > 0 and x >= (at + delta if inverse else at):
+                return x - delta if inverse else x + delta
+            if delta < 0 and x <= (at + delta if inverse else at):
+                return x - delta if inverse else x + delta
+        return x
+    return f
+
+
+def _stretch_reading(reading):
+    """Widen a room (`stretch_x`): the walls beyond the thresholds and what
+    hangs on them move out; the colonnades and piers inside keep their place
+    (ModernLayout moves the collision and door zones the same way). Exemplar
+    squares keep the original coordinates: they point at the art."""
+    f = stretch_function(reading["stretch_x"])
+
+    def xs(values, idx):
+        return [f(v) if k in idx else v for k, v in enumerate(values)]
+    for z in reading.get("zone", []):
+        z["box"] = xs(z["box"], (0, 2))
+    for sl in reading.get("slab", []):
+        sl["box"] = xs(sl["box"], (0, 2))
+    for st in reading.get("stair", []):
+        st["x"] = [f(v) for v in st["x"]]
+    for o in reading.get("object", []) + reading.get("column", []):
+        if "box" in o:
+            o["box"] = xs(o["box"], (0, 2))
+        if isinstance(o.get("at"), list) and len(o["at"]) == 2:
+            o["at"] = xs(o["at"], (0,))
+        if o.get("wall") in ("east", "west") and "line" in o:
+            o["line"] = f(o["line"])
+        if o.get("wall") in ("north", "south") and "span" in o:
+            o["span"] = [f(v) for v in o["span"]]
+    for a in reading.get("arcade", []):
+        if a["axis"] == "z":
+            a["line"] = f(a["line"])
+        else:
+            a["columns"] = [f(v) for v in a.get("columns", [])]
+            if "bays" in a:
+                a["bays"] = [[f(p), f(q)] for p, q in a["bays"]]
+            if "frieze_spans" in a:
+                a["frieze_spans"] = [[f(s[0]), f(s[1])] + list(s[2:]) for s in a["frieze_spans"]]
+            a["pilasters"] = [{**p, "at": f(p["at"])} if isinstance(p, dict) else f(p) for p in a.get("pilasters", [])]
+    for kind in ("door", "window", "painting"):
+        for d in reading.get(kind, []):
+            if d.get("wall") in ("north", "south"):
+                if "span" in d:
+                    d["span"] = [f(v) for v in d["span"]]
+                if "at" in d and not isinstance(d["at"], list):
+                    d["at"] = f(d["at"])
+            elif "line" in d:
+                d["line"] = f(d["line"])
+    for kind in ("sconce", "wall_lamp"):
+        for s_ in reading.get(kind, []):
+            if s_.get("wall") in ("north", "south") and isinstance(s_.get("at"), list):
+                s_["at"] = [s_["at"][0], f(s_["at"][1])]
+            elif "line" in s_:
+                s_["line"] = f(s_["line"])
+    for light in reading.get("light", []):
+        light["at"] = [f(light["at"][0])] + list(light["at"][1:])
+    reading["stretched"] = True
+    return reading
+
+
 def load_reading(path):
     """Parse a reading; `base = { reading = "ROOMxxxx", y = dy }` inherits that
     reading moved down by dy (its hides and backdrops are dropped), then this
@@ -2597,7 +2691,7 @@ def load_reading(path):
     reading = tomllib.loads(path.read_text())
     base_spec = reading.pop("base", None)
     if not base_spec:
-        return reading
+        return _stretch_reading(reading) if reading.get("stretch_x") else reading
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"))
     dy = base_spec.get("y", 0)
     paint_keys = ("projection", "projection_cameras", "projection_sharpness", "projection_edge_exempt",
@@ -2739,6 +2833,14 @@ def build_reading(path, rdt, out, originals=None):
     name = reading["room"].lower()
     (out / f"{name}.obj").write_text("\n".join(mesh.lines) + "\n", encoding="ascii")
     (out / f"{name}.cameras").write_text(builder.hides_text())
+    layout = out / f"{name}.layout"
+    if reading.get("stretch_x"):
+        # ModernLayout (src/game/ModernLayout.cpp): the same widening for the
+        # room's collision, its door zones and the arrivals of doors into it.
+        layout.write_text("RE1LAYOUT 1\n" + "".join(f"stretch_x {int(at)} {int(delta)}\n"
+                                                    for at, delta in reading["stretch_x"]))
+    elif layout.exists():
+        layout.unlink()
     write_mtl(out, name, builder.palette.spec)
     builder.palette.write_textures(out, reading.get("seed", 1))
     paint_door_leaves(builder, rdt, out)

@@ -1,0 +1,158 @@
+// Port addition: a Room3D room widened beyond its original walls (see
+// ModernLayout.h). The RDT on disk is untouched; the stretch is applied to the
+// loaded copy's collision and to copies of the door/action records, so saves,
+// and scripts keep the original data.
+#include "../Globals.h"
+#include "../DebugPrint.h"
+#include "../platform/platform.h"
+#include "../system/AssetPath.h"
+#include "Types.h"
+#include "ModernLayout.h"
+#include "dc/ArrangeStages.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+namespace {
+const int kMaxRules = 4;
+struct Layout {
+    int key;                     // (file stage << 16) | (room << 8) | variant, -1 = none read
+    int count;
+    int at[kMaxRules];           // threshold X
+    int delta[kMaxRules];        // > 0: x >= at moves +delta; < 0: x <= at moves -|delta|
+};
+// The current room's layout and the last destination looked up (doors into a
+// widened room are set one room before it loads).
+Layout s_current = {-1, 0, {0}, {0}};
+Layout s_destination = {-1, 0, {0}, {0}};
+// Stretched copies of the action records, one per room action slot.
+unsigned char s_records[24][32];
+
+// The room is as wide as its mesh whichever camera looks at it: a layout
+// that followed the camera mode would move walls under the player's feet.
+bool Enabled() {
+    const char* v = std::getenv("RE1_ROOM_LAYOUT");
+    return !(v && v[0] == '0');
+}
+
+void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int variant) {
+    const int key = (int)((stage << 16) | (room << 8) | variant);
+    if (layout->key == key) return;
+    layout->key = key;
+    layout->count = 0;
+    char relative[128], resolved[520], normalized[520];
+    snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.layout",
+             stage + 1, stage + 1, room, variant);
+    const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+    path = plat_normalize_path(path, normalized, sizeof(normalized));
+    FILE* f = fopen(path, "r");
+    if (!f) return;
+    char line[256];
+    unsigned int version = 0;
+    if (!fgets(line, sizeof(line), f) || sscanf(line, "RE1LAYOUT %u", &version) != 1 || version != 1) {
+        fclose(f);
+        return;
+    }
+    while (fgets(line, sizeof(line), f) && layout->count < kMaxRules) {
+        int at = 0, delta = 0;
+        if (sscanf(line, "stretch_x %d %d", &at, &delta) == 2 && delta != 0 &&
+                at > 0 && at < 65536 && delta > -16384 && delta < 16384) {
+            layout->at[layout->count] = at;
+            layout->delta[layout->count] = delta;
+            layout->count++;
+        }
+    }
+    fclose(f);
+    dbg_printf("[layout] Stage%X room %02X: %d stretch rule(s)\n", stage + 1, room, layout->count);
+}
+
+int Stretch(const Layout& layout, int x) {
+    for (int i = 0; i < layout.count; ++i) {
+        if (layout.delta[i] > 0 && x >= layout.at[i]) return x + layout.delta[i];
+        if (layout.delta[i] < 0 && x <= layout.at[i]) return x + layout.delta[i];
+    }
+    return x;
+}
+
+unsigned short Clamp16(int v) {
+    return (unsigned short)(v < 0 ? 0 : (v > 65535 ? 65535 : v));
+}
+
+// A point the player can stand on: entity positions are signed 16-bit, so a
+// zone or an arrival past x 32767 would wrap to the far side of the world.
+unsigned short ClampPosition(int v) {
+    return (unsigned short)(v < 0 ? 0 : (v > 32767 ? 32767 : v));
+}
+
+unsigned int Variant() {
+    return (g_main_state_flags & MSF_CHAR_VARIANT) ? 1u : 0u;
+}
+}  // namespace
+
+int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned int variant, int x)
+{
+    Read(&s_destination, fileStage, room, variant);
+    return Stretch(s_destination, x);
+}
+
+void ModernLayout_OnRoomLoaded(void)
+{
+    Read(&s_current, room_file_stage(), g_roomId, Variant());
+    if (!Enabled() || s_current.count == 0 || g_RdtPointer == NULL) return;
+    // Every boundary record of all four quadrants (group[0]..group[4], the
+    // pointers Room_SetupCollisionCallbacks just made): its X span stretched.
+    RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
+    int moved = 0;
+    for (RDT_Boundary* b = hdr->group[0]; b < hdr->group[4]; ++b) {
+        const unsigned short xMin = Clamp16(Stretch(s_current, b->xMin));
+        const unsigned short xMax = Clamp16(Stretch(s_current, b->xMax));
+        if (xMin != b->xMin || xMax != b->xMax) ++moved;
+        b->xMin = xMin;
+        b->xMax = xMax;
+    }
+    dbg_printf("[layout] stretched %d collision record(s)\n", moved);
+}
+
+void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
+{
+    if (!Enabled() || entry == NULL || recordSize > (int)sizeof(s_records[0])) return;
+    const unsigned int slot = (unsigned int)(entry - g_RoomActionTable) / 12u;
+    if (slot >= sizeof(s_records) / sizeof(s_records[0])) return;
+    const unsigned char* record = *(unsigned char**)(entry + 8);
+    if (record == NULL) return;
+    unsigned char copy[sizeof(s_records[0])];
+    memcpy(copy, record, (size_t)recordSize);
+    bool changed = false;
+    // The zone (u16 x, z, width, depth): both X ends stretched, so a zone at a
+    // moved wall reaches from where it was to where the wall is now.
+    Read(&s_current, room_file_stage(), g_roomId, Variant());
+    if (s_current.count) {
+        const int x0 = *(unsigned short*)(copy + 0);
+        const int x1 = x0 + *(unsigned short*)(copy + 4);
+        const int nx0 = Stretch(s_current, x0), nx1 = Stretch(s_current, x1);
+        if (nx0 != x0 || nx1 != x1) {
+            *(unsigned short*)(copy + 0) = ClampPosition(nx0);
+            *(unsigned short*)(copy + 4) = (unsigned short)(ClampPosition(nx1) - ClampPosition(nx0));
+            changed = true;
+        }
+    }
+    // A door into a widened room arrives where that room's layout moved it
+    // (record+0x0D destination, +0x0E arrival X; see room_transition_load).
+    if (door && recordSize >= 0x14) {
+        const unsigned char dest = copy[0x0D];
+        unsigned int stage = room_file_stage();
+        if (dest >= 0x20) {
+            stage = (unsigned int)((dest >> 5) - 1);
+            if (Flg_ck((int)&g_ScenarioFlags, SCENARIO_FLAG_STAGE_VARIANT) != 0 && stage < 2) stage += 5;
+        }
+        const int x = *(unsigned short*)(copy + 0x0E);
+        const int nx = ModernLayout_StretchX(stage, dest & 0x1f, Variant(), x);
+        if (nx != x) {
+            *(unsigned short*)(copy + 0x0E) = ClampPosition(nx);
+            changed = true;
+        }
+    }
+    if (!changed) return;
+    memcpy(s_records[slot], copy, (size_t)recordSize);
+    *(unsigned int*)(entry + 8) = (unsigned int)(size_t)s_records[slot];
+    dbg_printf("[layout] action slot %u moved\n", slot);
+}

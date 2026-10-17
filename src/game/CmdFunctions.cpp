@@ -6,6 +6,7 @@
 #include <cstring>
 #include "../DebugPrint.h"
 #include "dc/ArrangeStages.h"   // room_file_stage() - see cmd_state_word_set
+#include "ModernLayout.h"
 
 // Forward declarations for functions defined in other files
 extern unsigned int set_message_display(unsigned short msg_id, unsigned short pause_game);
@@ -374,6 +375,7 @@ int cmd_door_set(void)
     entry[1] = g_ScdOpcodes[0x19];
     *(unsigned short*)(entry + 2) = (unsigned short)doorNumber;
     *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    ModernLayout_PatchAction(entry, 24, true);   // port addition: a widened room's door zone
     g_ScdOpcodes += 0x1a;
     dbg_printf("DOOR_AT_SET END %s\n", "door_at_set");
     return 1;
@@ -402,6 +404,7 @@ int cmd_room_action_set(void)
     *(unsigned short*)(entry + 4) = *(unsigned short*)(g_ScdOpcodes + 14);
     *(unsigned short*)(entry + 6) = *(unsigned short*)(g_ScdOpcodes + 16);
     *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    ModernLayout_PatchAction(entry, 16, false);   // port addition: a widened room's action zone
     g_ScdOpcodes += 18;
     return 1;
 }

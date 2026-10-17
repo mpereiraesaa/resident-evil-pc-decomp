@@ -186,7 +186,7 @@ def rectify(leaf, cameras, art, triangles):
         take = (score > 0) & ~filled
         colour[take] = sample[take]
         filled |= take
-        if k == 0:
+        if k == 0 and leaf.get("mirror", True):
             mirror = filled[:, ::-1] & ~filled
             colour[mirror] = colour[:, ::-1][mirror]
             filled |= mirror
@@ -198,6 +198,7 @@ def rectify(leaf, cameras, art, triangles):
                 have = np.roll(filled, half, axis=1) & ~filled
                 colour[have] = shifted[have]
                 filled |= have
+        if k == 0:
             colour, filled = extend_columns(colour, filled)
     share = float(filled.mean())
     return colour, filled, share

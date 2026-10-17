@@ -19,7 +19,7 @@ import room3d_door_art  # noqa: E402
 import room3d_gate  # noqa: E402
 import room3d_paint_audit  # noqa: E402
 import room3d_render  # noqa: E402
-from room3d_reading import Builder, load_reading  # noqa: E402
+from room3d_reading import Builder, load_reading, stretch_function  # noqa: E402
 
 ASSETS = next((p / 'assets' / 'USA' for p in (ROOT, *ROOT.parents) if (p / 'assets' / 'USA' / 'Stage1').is_dir()), None)
 
@@ -477,6 +477,37 @@ class StaticPaintTests(unittest.TestCase):
                 walls.append(sorted(faces))
         self.assertTrue(walls[0])
         self.assertEqual(walls[0], walls[1])    # cut and textured exactly alike, one storey apart
+
+
+class StretchTests(unittest.TestCase):
+    """A room widened beyond its walls (`stretch_x`, ModernLayout at runtime)."""
+
+    def test_stretch_moves_only_beyond_its_thresholds_and_inverts(self):
+        f = stretch_function([[2200, -1500], [32000, 1500]])
+        inverse = stretch_function([[2200, -1500], [32000, 1500]], inverse=True)
+        self.assertEqual([f(x) for x in (2092, 2200, 2272, 30380, 32000, 32105)], [592, 700, 2272, 30380, 33500, 33605])
+        for x in (2092, 2272, 17000, 31925, 32105):
+            self.assertEqual(inverse(f(x)), x)
+
+    def test_stretched_walls_doors_and_layout(self):
+        builder, mesh = build('[[door]]\nwall = "east"\nspan = [4000, 5800]\ntop = -3300\n',
+                              top='door_art = true\nstretch_x = [[7000, 1000]]\n')
+        xs = [float(line.split()[1]) for line in mesh.lines if line.startswith('v ')]
+        self.assertAlmostEqual(max(x for x in xs if x < 9000), 8074, delta=200)   # the east wall moved out
+        leaf = builder.door_leaves[0]
+        self.assertEqual(leaf['origin'][0], 7074 - 70)      # painted where the cameras saw the door
+
+    def test_layout_sidecar_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reading = Path(tmp) / 'ROOM4020.toml'
+            reading.write_text('room = "ROOM4020"\nseed = 1\nstretch_x = [[7000, 1000]]\n[shell]\nfloor = 0\n'
+                               'ceiling = -4200\n[[zone]]\nbox = [1764, 2250, 7074, 8136]\n')
+            from room3d_reading import build_reading
+            try:
+                build_reading(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT', Path(tmp) / 'out')
+            except SystemExit:
+                pass
+            self.assertEqual((Path(tmp) / 'out' / 'room4020.layout').read_text(), 'RE1LAYOUT 1\nstretch_x 7000 1000\n')
 
 
 if __name__ == '__main__':

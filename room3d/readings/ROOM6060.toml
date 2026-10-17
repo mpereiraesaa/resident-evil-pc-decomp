@@ -38,6 +38,15 @@ door_art = true
 # repaints the model from its own cameras, so the 1F and the 2F show the same
 # stair, the same galleries, the same walls.
 static_paint = true
+# Wider than the original: the side walls stand 600 further out, so the
+# player can walk behind the colonnades to the doors a column stands in front
+# of (the original leaves ~30 units for his centre there; this leaves ~650,
+# and 1.5 m between a pedestal and the wall). Everything at or beyond x 2200 /
+# 32000 (the walls and what hangs on them; the corner piers end at 2272 and
+# 31925) moves out; the runtime moves the collision and door zones the same
+# way (ModernLayout, the .layout sidecar). 600 is the most the east side can
+# take: positions are signed 16-bit, and Chris must stay west of x 32767.
+stretch_x = [[2200, -600], [32000, 600]]
 
 [shell]
 floor = 0

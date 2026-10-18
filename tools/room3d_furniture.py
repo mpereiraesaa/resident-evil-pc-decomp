@@ -38,6 +38,13 @@ class Frame:
         p[1] = y
         return tuple(float(c) for c in p)
 
+    def side(self, local):
+        """World face name ("north", ...) of a local side: "front" (+u),
+        "back", "plus_w" or "minus_w"."""
+        v = {"front": self.eu, "back": -self.eu, "plus_w": self.ew, "minus_w": -self.ew}[local]
+        return {(0, 0, 1): "north", (0, 0, -1): "south", (1, 0, 0): "east", (-1, 0, 0): "west"}[
+            tuple(int(round(c)) for c in v)]
+
     def box(self, mesh, u0, u1, y0, y1, w0, w1, material, omit=()):
         """An axis-aligned box given in local coordinates."""
         p, q = np.array(self.at(u0, y0, w0)), np.array(self.at(u1, y1, w1))
@@ -196,7 +203,31 @@ def splat_chair(mesh, o, floor, use):
         outline.append((ear + ear * math.cos(t), h - ear + ear * math.sin(t)))
     outline.append((0.0, h - ear))
     origin = frame.at(10 + 35, lo, 0)
-    prism(mesh, outline, origin, tuple(frame.ew), (0, -1, 0), 30, wood)
+    if not o.get("splat_width"):
+        prism(mesh, outline, origin, tuple(frame.ew), (0, -1, 0), 30, wood)
+        return
+    # A crest rail on a narrow central splat, iron scrolls either side
+    # (ROOM1020's desk chair).
+    crest = o.get("crest_height", 160)
+    rail = [(0.0, h - ear - crest), (S, h - ear - crest)] + outline[2:]
+    prism(mesh, rail, origin, tuple(frame.ew), (0, -1, 0), 30, wood)
+    half_splat = S * o["splat_width"] / 2
+    top_v = h - ear - crest
+    frame.box(mesh, 15, 45, lo, lo - top_v, S / 2 - half_splat, S / 2 + half_splat, wood)
+    iron = use(o.get("scrolls", "iron"))
+    ew, up = np.array(frame.ew), np.array((0.0, -1.0, 0.0))
+    plane = np.array(frame.at(30, lo, 0))
+
+    def B(w, v):
+        return tuple(plane + ew * w + up * v)
+    for sgn in (-1, 1):
+        c = S / 2 + sgn * (half_splat + (S / 2 - half_splat - leg) / 2)
+        r = (S / 2 - half_splat - leg) / 2 - 12
+        path = [B(c, 0)]
+        for k in range(1, 9):            # an S: a loop bulging out low, in high
+            s = k / 8
+            path.append(B(c + sgn * r * 0.8 * math.sin(math.tau * s), top_v * s))
+        polyline_tube(mesh, path, 12, iron, segments=6)
 
 
 def desk(mesh, o, floor, use):
@@ -341,3 +372,153 @@ def bell_lamp(mesh, wall_point, out_dir, use, glass="shade.bell", metal="brass",
     profile = [(150, y), (140, y - 40), (110, y - 130), (85, y - 220), (60, y - 300), (25, y - 330), (25, y - 380)]
     mesh.lathe(cx, cz, profile, bell, segments=16)   # closed: the mouth is a disc of lit glass
     mesh.tube((cx, y - 380, cz), P(300, 470), 12, iron, segments=6)
+
+
+def _along_origin(frame):
+    """Room coordinate (x for a north/south front, z for east/west) where
+    the frame's w is 0: absolute positions along the wall map to w."""
+    return frame.origin[0] if frame.ew[0] else frame.origin[2]
+
+
+def hutch(mesh, o, floor, use):
+    """A dresser (ROOM1020's): a cabinet with two sliding doors on a plinth,
+    each with a vertical pull at its outer edge, under an open shelved top
+    set back on it, with a deep rail under the top board, a back panel,
+    `dividers` (absolute positions along the wall) between bays and
+    `shelves` (one list of shelf tops per bay)."""
+    frame = Frame(o["box"], o.get("front", "south"))
+    L, W = frame.length, frame.width
+    wood = use(o.get("material", "wood"))
+    back = use(o.get("back_material", o.get("material", "wood")))
+    brass = use(o.get("handles", "brass"))
+    top, cab = o["top"], o["cabinet"]
+    t = o.get("board", 45)
+    plinth = o.get("plinth", 90)
+    U = L - o.get("setback", 100)        # the open top's front
+    rail = o.get("top_rail", 250)
+    # Cabinet: a plinth set in, the carcass, its top board, two doors on
+    # their own tracks (the right one behind the left) with pulls.
+    # Faces where two parts meet are left out: the renderers draw both
+    # sides, so coincident faces would fight.
+    B = frame.side("back")                   # against the wall
+    frame.box(mesh, 0, L - 70, floor - plinth, floor, 30, W - 30, wood, omit=("bottom", "top", B))
+    frame.box(mesh, 0, L - 50, cab + t, floor - plinth, 0, W, wood, omit=("top", B))
+    frame.box(mesh, 0, L + 15, cab, cab + t, 0, W, wood, omit=(B,))
+    lo, hi = cab + t + 10, floor - plinth - 10
+    for u0, w0, w1, pull in ((L - 25, 15, W / 2 + 10, 15 + 90), (L - 50, W / 2 - 10, W - 15, W - 15 - 90 - 22)):
+        frame.box(mesh, u0, u0 + 25, lo, hi, w0, w1, wood)
+        y0 = lo + (hi - lo) * 0.3
+        frame.box(mesh, u0 + 25, u0 + 47, y0, y0 + 160, pull, pull + 22, brass, omit=(B,))
+    # Open top: sides, top board, the rail under it, back, dividers, shelves.
+    for w0 in (0, W - t):
+        frame.box(mesh, 0, U, top + t, cab, w0, w0 + t, wood, omit=("top", "bottom", B))
+    frame.box(mesh, 0, U + 20, top, top + t, 0, W, wood, omit=(B,))
+    frame.box(mesh, U - t, U, top + t, top + rail, t, W - t, wood, omit=("top",))
+    frame.box(mesh, 0, 20, top + t, cab, t, W - t, back, omit=("top", "bottom", B))
+    origin = _along_origin(frame)
+    edges = [t]
+    for d in o.get("dividers", []):
+        w = d - origin
+        frame.box(mesh, 20, U, top + rail, cab, w - t / 2, w + t / 2, wood, omit=("bottom",))
+        edges += [w - t / 2, w + t / 2]
+    edges.append(W - t)
+    for (w0, w1), shelves in zip(zip(edges[::2], edges[1::2]), o.get("shelves", [])):
+        for y in shelves:
+            frame.box(mesh, 20, U - 10, y, y + 35, w0, w1, wood)
+
+
+def writing_desk(mesh, o, floor, use):
+    """A writing desk against a wall (ROOM1020's): a top with a stepped
+    edge, a closed `pedestal` end ([from, to] along the wall) with a small
+    drawer, a `kneehole` ([from, to]) under a shallow apron, a wide drawer
+    over the rest standing on two legs with feet; brass bail handles. The
+    front faces `front`."""
+    frame = Frame(o["box"], o.get("front", "north"))
+    L, W = frame.length, frame.width
+    wood, brass = use(o.get("material", "wood")), use(o.get("handles", "brass"))
+    top = o["top"]
+    under = top + o.get("thickness", 60)
+    band = under + o.get("apron", 300)
+    origin = _along_origin(frame)
+    p0, p1 = sorted(v - origin for v in o["pedestal"])
+    k0, k1 = sorted(v - origin for v in o["kneehole"])
+    # Top: a board with a lip set in under it (reads as a moulded edge).
+    # Faces where two parts meet are left out: the renderers draw both
+    # sides, so coincident faces would fight.
+    B = frame.side("back")                   # against the wall
+    frame.box(mesh, 0, L + 25, top, top + 35, -20, W + 20, wood, omit=(B,))
+    frame.box(mesh, 0, L, top + 35, under, 0, W, wood, omit=("top", B))
+    # Pedestal: closed to the floor on a plinth, a drawer at the top.
+    frame.box(mesh, 20, L - 20, under, floor - 90, p0, p1, wood, omit=("top", "bottom"))
+    frame.box(mesh, 10, L - 10, floor - 90, floor, p0 - 10, p1 + 10, wood, omit=("bottom",))
+    frame.box(mesh, L - 20, L, under + 15, under + 215, p0 + 25, p1 - 25, wood, omit=(B,))
+    frame.box(mesh, L, L + 30, under + 105, under + 125, (p0 + p1) / 2 - 35, (p0 + p1) / 2 + 35, brass, omit=(B,))
+    # The drawer side: the carcass band, the drawer front, legs under it.
+    d0, d1 = (0, k0) if p0 >= k1 else (k1, W)
+    frame.box(mesh, 20, L - 20, under, band, d0, d1, wood, omit=("top",))
+    frame.box(mesh, L - 20, L, under + 15, band - 15, d0 + 20, d1 - 20, wood, omit=(B,))
+    leg = o.get("leg", 90)
+    end = d0 if d0 == 0 else d1 - leg     # the legs stand at the desk's outer end
+    for u in (20, L - 20 - leg):
+        frame.box(mesh, u, u + leg, band, floor - 80, end, end + leg, wood, omit=("top", "bottom"))
+        frame.box(mesh, u - 15, u + leg + 15, floor - 80, floor, max(0, end - 15), min(W, end + leg + 15), wood,
+                  omit=("bottom",))
+    # Kneehole: a shallow apron under the top and a back panel.
+    frame.box(mesh, L - 40, L - 20, under, under + 110, k0, k1, wood, omit=("top",))
+    frame.box(mesh, 0, 25, under, band, k0, k1, wood, omit=("top", B))
+    # Bail handle on the wide drawer.
+    mid_w, mid_y = (d0 + d1) / 2, (under + band) / 2
+    path = [frame.at(L + 5, mid_y, mid_w - 130), frame.at(L + 45, mid_y + 25, mid_w - 100),
+            frame.at(L + 45, mid_y + 25, mid_w + 100), frame.at(L + 5, mid_y, mid_w + 130)]
+    polyline_tube(mesh, path, 11, brass, segments=6)
+    for w in (mid_w - 130, mid_w + 130):
+        frame.box(mesh, L, L + 10, mid_y - 30, mid_y + 30, w - 25, w + 25, brass, omit=(B,))
+
+
+def axis_lathe(mesh, start, axis, profile, material, segments=16):
+    """A closed surface of revolution about the line from `start` along
+    unit `axis`: `profile` is [(radius, distance), ...]; non-zero first and
+    last rings are capped (a tilted lamp shade)."""
+    s, w = np.array(start, float), np.array(axis, float)
+    w = w / np.linalg.norm(w)
+    helper = np.array((0.0, 1.0, 0.0)) if abs(w[1]) < 0.9 else np.array((1.0, 0.0, 0.0))
+    u = np.cross(w, helper)
+    u /= np.linalg.norm(u)
+    v = np.cross(w, u)
+    angles = [k * math.tau / segments for k in range(segments)]
+    rings = [[tuple(s + w * d + (u * math.cos(a) + v * math.sin(a)) * r) for a in angles] for r, d in profile]
+    for (r0, d0), (r1, d1), lower, upper in zip(profile, profile[1:], rings, rings[1:]):
+        inside = tuple(s + w * (d0 + d1) / 2)
+        for i in range(segments):
+            j = (i + 1) % segments
+            if r0 <= 0:
+                pts = [lower[i], upper[i], upper[j]]
+            elif r1 <= 0:
+                pts = [lower[i], upper[i], lower[j]]
+            else:
+                pts = [lower[i], upper[i], upper[j], lower[j]]
+            mesh.poly_away(pts, material, inside)
+    middle = tuple(s + w * (profile[0][1] + profile[-1][1]) / 2)
+    if profile[0][0] > 0:
+        mesh.poly_away(rings[0], material, middle)
+    if profile[-1][0] > 0:
+        mesh.poly_away(rings[-1], material, middle)
+
+
+def gooseneck_lamp(mesh, o, base, use):
+    """A desk lamp (ROOM1020's): a round foot, a thin stem bending over at
+    the top toward `toward` and a bell shade on its end tilted `tilt`
+    degrees below level, its mouth a lit disc."""
+    x, z = o["at"]
+    h = o.get("height", 600)
+    dx, dz = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[o.get("toward", "west")]
+    metal, shade = use(o.get("material", "brass")), use(o.get("shade", "shade"))
+    mesh.cylinder(x, z, 110, base - 35, base, metal, segments=12)
+    reach = o.get("reach", 160)
+    path = rounded_corner((x, base - 35, z), (x, base - h, z), (x + dx * reach, base - h, z + dz * reach), 110, steps=5)
+    polyline_tube(mesh, path, 12, metal, segments=6)
+    tilt = math.radians(o.get("tilt", 30))
+    axis = (dx * math.cos(tilt), math.sin(tilt), dz * math.cos(tilt))
+    end = path[-1]
+    profile = [(18, 0), (60, 25), (100, 80), (122, 160), (126, 230)]
+    axis_lathe(mesh, end, axis, profile, shade, segments=16)

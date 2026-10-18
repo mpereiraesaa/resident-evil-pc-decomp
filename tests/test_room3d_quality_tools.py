@@ -587,6 +587,71 @@ class CorniceTests(unittest.TestCase):
         self.assertTrue({40, 90, 160} <= west, west)
 
 
+class StudyFurnitureTests(unittest.TestCase):
+    """ROOM1020's dresser, writing desk, gooseneck lamp and scrolled chair."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    def test_a_hutch_is_closed_and_stands_in_every_facing(self):
+        for front, box, dividers in (('south', [3000, 7000, 5400, 7600], 4300), ('north', [3000, 2250, 5400, 2850], 4300),
+                                     ('east', [1764, 4000, 2364, 6400], 5300), ('west', [6474, 4000, 7074, 6400], 5300)):
+            _, mesh = build(f'[[object]]\nkind = "bookcase"\nstyle = "hutch"\nbox = {box}\nfront = "{front}"\n'
+                            f'top = -3500\ncabinet = -1400\ndividers = [{dividers}]\nshelves = [[-2200], [-2600]]\n')
+            with self.subTest(front=front):
+                failures = self.audit_mesh(mesh)['object.0']['failures']
+                self.assertNotIn('open-edges', failures)
+                self.assertNotIn('floating', failures)
+
+    def test_a_writing_desk_is_closed_and_its_legs_stand_at_the_outer_end(self):
+        desk = ('[[object]]\nkind = "table"\nstyle = "writing"\nbox = [2000, 2250, 4000, 3500]\nfront = "north"\n'
+                'top = -1400\npedestal = [3600, 4000]\nkneehole = [3000, 3600]\n')
+        _, mesh = build(desk)
+        failures = self.audit_mesh(mesh)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        self.assertNotIn('floating', failures)
+        start = mesh.lines.index(next(l for l in mesh.lines if l.startswith('# obj object.0')))
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines[start:] if line.startswith('v ')]
+        # The legs (and their feet) reach the floor only at the drawer end, away from the pedestal.
+        feet = [x for x, y, z in verts if y == 0 and x < 3000]
+        self.assertTrue(feet)
+        self.assertLess(max(feet), 2200)
+
+    def test_a_gooseneck_lamp_bends_toward_its_side_and_is_closed(self):
+        _, mesh = build('[[object]]\nkind = "lamp"\nstyle = "gooseneck"\nat = [4000, 4000]\nheight = 600\n'
+                        'toward = "west"\n')
+        self.assertNotIn('open-edges', self.audit_mesh(mesh)['object.0']['failures'])
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        self.assertLess(min(x for x, y, z in verts if y < -500), 3800)      # the shade hangs west of the stem
+        _, plain = build('[[object]]\nkind = "lamp"\nat = [4000, 4000]\n')
+        self.assertNotEqual(len(plain.lines), len(mesh.lines))
+
+    def test_a_chair_with_a_splat_width_has_a_crest_rail_and_scrolls(self):
+        chair = '[[object]]\nkind = "chair"\nstyle = "splat"\nat = [4000, 4000]\nfacing = "south"\nhalf = 300\n'
+        _, plain = build(chair)
+        _, scrolled = build(chair + 'splat_width = 0.22\nscrolls = "iron"\n')
+        self.assertIn('usemtl iron', scrolled.lines)
+        self.assertNotIn('usemtl iron', plain.lines)
+        self.assertNotIn('open-edges', self.audit_mesh(scrolled)['object.0']['failures'])
+
+
+class ChairRailTests(unittest.TestCase):
+    def test_a_profiled_chair_rail_steps_out_from_the_dado_top(self):
+        zone = 'dado = 900\ndado_material = "panel"\nskirting = 130\n'
+        _, flat = build(zone + 'chair_rail = true\n')
+        _, profiled = build(zone + 'chair_rail = [[45, 45], [60, 85], [45, 45]]\n')
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in profiled.lines if line.startswith('v ')]
+        # The west wall is at x 1764: the rail's bands stand 45 and 85 off it, from -900 up to -1050.
+        west = {round(x - 1764) for x, y, z in verts if 1764 < x < 1764 + 120 and -1060 < y < -890}
+        self.assertTrue({45, 85} <= west, west)
+        self.assertTrue(any(abs(y + 1050) < 0.5 for x, y, z in verts if 1764 < x < 1764 + 120))
+        flat_verts = [tuple(float(v) for v in line.split()[1:4]) for line in flat.lines if line.startswith('v ')]
+        self.assertFalse(any(abs(x - 1764 - 85) < 0.5 for x, y, z in flat_verts))
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 

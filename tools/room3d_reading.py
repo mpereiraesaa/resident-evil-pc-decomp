@@ -1145,7 +1145,15 @@ class Builder:
                     if panels:
                         raised_panels(mesh, side, fixed, p0, p1, floor - skirt - panels.get("margin", 90),
                                       floor - zdado + 80 + panels.get("margin", 90), panels, zdado_mat)
-                    if zone.get("chair_rail", rail):
+                    zrail = zone.get("chair_rail", rail)
+                    if isinstance(zrail, list):
+                        # A profiled rail, [[height, depth], ...] from its foot
+                        # up, standing on the dado's top.
+                        y = floor - zdado
+                        for height, depth in zrail:
+                            skirting_box(mesh, side, fixed, p0, p1, height, depth, trim, floor=y, raised=True)
+                            y -= height
+                    elif zrail:
                         skirting_box(mesh, side, fixed, p0, p1, 80, 40, trim, floor=floor - zdado + 80, raised=True)
                 wall_rect(mesh, side, fixed, p0, p1, base, upto, wm)
                 if skirt:
@@ -2273,6 +2281,8 @@ class Builder:
                     wall_rect(mesh, side, line + (d[0] + d[2]) * inset, p0, p1, bottom, top, material)
                     if o.get("rail", True):
                         skirting_box(mesh, side, line, p0, p1, 90, 60, self.use("wood"), floor=top + 90, raised=True)
+            elif kind == "table" and o.get("style") == "writing":
+                furniture.writing_desk(mesh, o, floor, self.use)
             elif kind == "table" and o.get("style") == "desk":
                 furniture.desk(mesh, o, floor, self.use)
                 if o.get("with") == "typewriter":
@@ -2368,6 +2378,8 @@ class Builder:
                 for ax0, ax1 in ((x0, x0 + t), (x1 - t, x1)):
                     if back in ("north", "south"):
                         mesh.box((ax0, seat_y - 250, z0), (ax1, seat_y, z1), wood)
+            elif kind == "lamp" and o.get("style") == "gooseneck":
+                furniture.gooseneck_lamp(mesh, o, o.get("base", floor), self.use)
             elif kind == "lamp":
                 x, z = o["at"]
                 base = o.get("base", floor)
@@ -2598,6 +2610,8 @@ class Builder:
                     cy = base - pot_h - height * (0.25 + 0.75 * t)
                     mesh.sphere((x + rad * math.cos(ang), cy, z + rad * math.sin(ang)),
                                 spread * (0.45 - 0.15 * t), leaves, rings=4, segments=7)
+            elif kind == "bookcase" and o.get("style") == "hutch":
+                furniture.hutch(mesh, o, floor, self.use)
             elif kind == "bookcase":
                 # Wooden carcass whose open face shows shelves of books.
                 x0, z0, x1, z1 = o["box"]

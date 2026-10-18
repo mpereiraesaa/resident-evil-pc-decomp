@@ -76,9 +76,14 @@ def emit_closed_leaf(mesh, origin, eu, ev, lu, lv, material, panels, thickness=8
         if any((b-a)*scale < 2 for a, b in zip(cuts, cuts[1:])):
             raise ValueError('leaf_panels boundaries must be at least 2 world units apart')
 
+    # Compute and round in the base room's frame. Adding a storey first can
+    # put a half-unit bevel vertex on the opposite side of a rounding tie.
+    phase = np.asarray(mesh.phase, float)
+    reference = origin + phase
+
     def point(u, v, depth):
-        p = origin + eu*(lu*u) + ev*(lv*(1-v)) + normal*depth
-        return tuple(float(f'{x:.0f}') for x in p)
+        p = reference + eu*(lu*u) + ev*(lv*(1-v)) + normal*depth
+        return tuple(float(f'{x:.0f}')-shift for x, shift in zip(p, phase))
 
     def uv_of(p):
         relative = np.asarray(p)-origin

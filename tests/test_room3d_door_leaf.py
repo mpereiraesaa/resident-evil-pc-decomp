@@ -112,6 +112,33 @@ class DoorLeafTests(unittest.TestCase):
             for side in ['south','north','west','east']:
                 build(f'[[door]]\nwall="{side}"\nspan=[3000,4200]\ntop=-3000\n',top='door_art=true\n')
 
+    def test_measured_white_bevels_round_in_the_same_frame_in_both_storeys(self):
+        # These photo measurements produce half-unit profile coordinates;
+        # rounding after adding6800 previously moved some vertices by1 unit.
+        panels=[dict(outer=[x0/512,y0/512,x1/512,y1/512],
+                     inner=[a/512,b/512,c/512,d/512],depth=25)
+                for x0,x1,a,c in [(66,225,86,205),(281,441,301,423)]
+                for y0,y1,b,d in [(25,248,42,233),(269,477,287,459)]]
+        lower,_=self.door()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for side in ['south','north','west','east']:
+                text=('room="ROOM4020"\ndoor_art=true\n[shell]\nfloor=0\nceiling=-4200\n'
+                      'auto_ceiling=false\n[[zone]]\nbox=[1764,2250,7074,8136]\n[[door]]\n'
+                      f'wall="{side}"\nline=5750\nspan=[2400,4075]\ntop=-3840\n'
+                      'leaf_thickness=80\nleaf_panels=[\n')
+                text+=''.join(f'{{outer={p["outer"]},inner={p["inner"]},depth=25}},\n'for p in panels)+']\n'
+                (root/'ROOM4020.toml').write_text(text)
+                base=leaf_faces(Builder(load_reading(root/'ROOM4020.toml'),lower.rdt_path).build())
+                for dy in [6800,-6500]:
+                    with self.subTest(side=side,dy=dy):
+                        (root/'ROOM4021.toml').write_text(f'room="ROOM4021"\nbase={{reading="ROOM4020",y={dy}}}\n')
+                        other=leaf_faces(Builder(load_reading(root/'ROOM4021.toml'),lower.rdt_path).build())
+                        self.assertEqual(len(base),len(other))
+                        for a,b in zip(base,other):
+                            self.assertEqual([uv for p,uv in a],[uv for p,uv in b])
+                            np.testing.assert_array_equal([p for p,uv in a],np.array([p for p,uv in b])-[0,dy,0])
+
     def test_invalid_leaf_data_fails_before_publishing_geometry(self):
         bad=[None,True,{},[True],[dict(PANELS[0],depth=True)],
              [dict(PANELS[0],depth=float('nan'))],[dict(PANELS[0],depth=40)],

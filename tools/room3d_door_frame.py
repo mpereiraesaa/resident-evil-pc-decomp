@@ -38,16 +38,23 @@ def emit_profiled_frame(mesh, side, line, a, b, bottom, top, width, head, depth,
         raise ValueError('door frame_profile must span offsets 0..1')
     if any(not isinstance(m, str) or not m for m in (jamb_material, head_material)):
         raise ValueError('door frame_profile needs nonempty jamb/head materials')
+    cell = number(mesh.cell)
+    if cell <= 0:
+        raise ValueError('door frame_profile needs a positive lighting cell')
+    jamb_cells = max(1, math.ceil((bottom-top+head)/cell))
+    head_cells = max(1, math.ceil((b-a+2*width)/cell))
 
     along_x = side in ('south', 'north')
     sign = 1 if side in ('south', 'west') else -1
     reverse = side in ('north', 'west')
     phase = np.asarray(mesh.phase, float)
 
-    def point(u, y, d):
-        p = np.array((u, y, line + sign*d) if along_x else (line + sign*d, y, u))
+    def rounded(p):
         # Match small profile bands in both storeys before decimal rounding.
-        return tuple(float(f'{v:.3f}') - ph for v, ph in zip(p + phase, phase))
+        return tuple(float(f'{v:.3f}') - ph for v, ph in zip(np.asarray(p) + phase, phase))
+
+    def point(u, y, d):
+        return rounded((u, y, line + sign*d) if along_x else (line + sign*d, y, u))
 
     def ring(t, d):
         return [point(a-t*width, bottom, d), point(a-t*width, top-t*head, d),
@@ -56,18 +63,32 @@ def emit_profiled_frame(mesh, side, line, a, b, bottom, top, width, head, depth,
     fronts = [ring(t, d*depth) for t, d in section]
     backs = [ring(t, 0) for t, d in section]
     faces = []
+
+    def strip(material, face, cells):
+        p = np.asarray(face, float)
+        def row(t):
+            return rounded(p[0]+(p[3]-p[0])*t), rounded(p[1]+(p[2]-p[1])*t)
+        for i in range(cells):
+            a0, a1 = row(i/cells)
+            b0, b1 = row((i+1)/cells)
+            faces.append((material, [a0, a1, b1, b0]))
+
     for f0, f1, b0, b1 in zip(fronts, fronts[1:], backs, backs[1:]):
         # Left jamb, head, right jamb. Shared corner edges are miters, not
         # overlapping boxes. Back bands preserve the exact same edge splits.
         for i, j, material in ((0, 1, jamb_material), (1, 2, head_material), (2, 3, jamb_material)):
-            faces.append((material, [f0[i], f1[i], f1[j], f0[j]]))
-            faces.append((material, [b0[j], b1[j], b1[i], b0[i]]))
+            cells = head_cells if i == 1 else jamb_cells
+            strip(material, [f0[i], f1[i], f1[j], f0[j]], cells)
+            strip(material, [b0[j], b1[j], b1[i], b0[i]], cells)
         faces.append((jamb_material, [f0[0], b0[0], b1[0], f1[0]]))
         faces.append((jamb_material, [f0[3], f1[3], b1[3], b0[3]]))
     for front, back, outer in ((fronts[0], backs[0], False), (fronts[-1], backs[-1], True)):
         for i, j, material in ((0, 1, jamb_material), (1, 2, head_material), (2, 3, jamb_material)):
             face = [front[i], front[j], back[j], back[i]]
-            faces.append((material, face[::-1] if outer else face))
+            face = face[::-1] if outer else face
+            # Put the bar length on the same interpolation axis as the front
+            # and back strips, so no boundary develops unmatched edge splits.
+            strip(material, face[1:]+face[:1], head_cells if i == 1 else jamb_cells)
 
     # Check the actual precision received by the runtime before any writes.
     for _, face in faces:

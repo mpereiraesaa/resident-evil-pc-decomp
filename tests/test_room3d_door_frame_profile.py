@@ -41,7 +41,7 @@ class DoorFrameProfileTests(unittest.TestCase):
         for side in ['south','north','east','west']:
             with self.subTest(side=side):
                 fs=faces(make(side));edges=Counter();directed=Counter();volume=0
-                self.assertEqual(len(fs),8*(len(PROFILE)-1)+6)
+                self.assertEqual(len(fs),(4*6+2*3+2)*(len(PROFILE)-1)+2*(2*6+3))
                 for mat,face in fs:
                     p=face.astype(np.float32).astype(float);self.assertEqual(len(set(map(tuple,p))),4)
                     for i in range(1,len(p)-1):
@@ -53,6 +53,17 @@ class DoorFrameProfileTests(unittest.TestCase):
                 self.assertTrue(all(n==2 for n in edges.values()))
                 self.assertTrue(all(directed[(a,b)]==directed[(b,a)]==1 for a,b in edges))
                 self.assertGreater(volume,0)
+
+    def test_long_bars_have_shared_lighting_cells_instead_of_one_tall_quad(self):
+        fs=faces(make())
+        for material,p in fs:
+            # Miter bands have sloped end cuts: their overall Y range also
+            # includes the band's width. The actual bar edges are the cell.
+            for a,b in zip(p,np.roll(p,-1,axis=0)):
+                self.assertLessEqual(np.linalg.norm(b-a),600.001)
+        # A horizontal cut through a jamb meets matching front/back bands.
+        heights={round(v,3)for mat,p in fs for v in p[:,1]}
+        self.assertGreater(len(heights),20)
 
     def test_jamb_and_head_depths_follow_profile_and_opening_stays_empty(self):
         for side in ['south','north','east','west']:

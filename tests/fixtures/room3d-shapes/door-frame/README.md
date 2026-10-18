@@ -39,3 +39,7 @@ closed and face outward. Positions are rounded in the base-room frame at three
 decimal places and checked at float32 precision before emission. Collapsed or
 invalid profiles fail before writing the frame. The leaf, reveal and threshold
 keep their previous geometry. Omitting the profile preserves legacy output.
+
+Long bars are subdivided at the mesh's lighting-cell size. Front, back and
+boundary subdivisions agree, so lighting interpolation cannot span a whole
+jamb while the profile and its closed miters remain continuous.

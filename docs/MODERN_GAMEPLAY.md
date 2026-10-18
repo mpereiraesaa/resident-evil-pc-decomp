@@ -930,3 +930,46 @@ All six captures were reviewed at their native 854x480 size.
 These checks establish those Chris traversals and shell-wall clearances.
 The room's art, relief, prop collision and full object review remain open;
 they are not room acceptance or runtime coverage of Jill/return variants.
+
+## Scripted scenes use the modern room
+
+In modern camera mode, in-engine cutscenes keep the authored RDT shots while
+rendering the same Room3D mesh and assigned materials as exploration. Camera
+locks and scripted player animation 8 still yield control of the camera to the
+scene. They no longer select the old whole-frame background or a `backdrop`
+exception. The shot's per-camera visibility groups remain active, including
+shots outside the room shell. Returning to exploration restores the follow
+camera over the same room.
+
+GPU draw caches separate classic fixed views, scripted modern-world views,
+and the free camera. A cached classic view cannot reintroduce its background
+overlay when the same camera later runs in modern mode. CPU rendering follows
+the same material and visibility selection. Classic mode retains its existing
+presentation; menus, transitions and standalone screens retain ownership of
+their frames.
+
+Verification for this change:
+
+- `tests/room3d_cutscene_test.cpp`: 32-bit headless test of actual GPU draw
+  batches and cache reuse, checking assigned projected art and static materials,
+  absence of the classic frame overlay, per-shot hides, complete free-camera
+  geometry, and camera indices beyond the 32 visibility bits.
+- `tests/modern_camera_body_test.cpp`, platform boundary check, Windows cross
+  build and diff checks pass.
+- `build/qa/cutscenes-codex/story-{gpu,cpu}-v1`: real Chris new-game opening,
+  normal confirm/dialogue input only. No debug menu, room/actor/state fixtures
+  or QA event suppression. All 72 native frames reviewed (48 new images and
+  24 exact PNG carries), raw captures verified against retained PNGs and pruned.
+  The opening's scripted walks, camera locks, shot changes, NPCs and follow
+  handoff remain in the authored 3D hall on both renderers. GPU views
+  34/35/36/39/40 select scripted room materials; view 32 resumes exploration.
+  `build/qa/cutscenes-codex/opening-review.json` records hashes and scope.
+  This is opening-sequence coverage, not an end-to-end audit of every scene.
+
+Run the renderer regression from the repository root:
+
+```
+g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+  tests/room3d_cutscene_test.cpp -Wl,--gc-sections -o /tmp/room3d_cutscene_test
+/tmp/room3d_cutscene_test
+```

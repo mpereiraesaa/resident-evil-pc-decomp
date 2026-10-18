@@ -876,6 +876,9 @@ class Builder:
         self.zones = reading["zone"]
         self._raise_ceilings()
         self.floor = reading.get("shell", {}).get("floor", 0)
+        for door in reading.get("door", []):
+            if not isinstance(door.get("frame_cuts_skirting", False), bool):
+                raise ValueError("door frame_cuts_skirting must be a boolean")
         if not reading.get("static_paint") and any(
                 {"flatten_light", "uv_origin", "uv_axes", "uv_period"} & set(e) for e in reading.get("exemplar", [])):
             raise ValueError("exemplar flatten_light/UV frames require static_paint")
@@ -1047,6 +1050,28 @@ class Builder:
             holes.append((h0, h1, min(bottom, low), top))
         return sorted(holes)
 
+    def _skirting_spans(self, side, line, a, b, floor):
+        """Stop baseboards and dentils at opted-in floor-level casing footprints.
+
+        The leaf/wall opening stays unchanged. A raised frame, or one on
+        another storey, does not remove this floor's baseboard.
+        """
+        spans = [(a, b)]
+        for door, (wall, plane, lo, hi, bottom, top) in zip(
+                self.reading.get("door", []), self._openings()):
+            if (not door.get("frame_cuts_skirting", False) or wall != side
+                    or abs(plane - line) > 200 or abs(bottom - floor) > 1e-6 or top >= floor):
+                continue
+            width = door.get("frame_width", 170)
+            if (isinstance(width, bool) or not isinstance(width, (int, float))
+                    or not math.isfinite(width) or width <= 0):
+                raise ValueError("door frame_width must be a finite positive number")
+            lo -= width
+            hi += width
+            spans = [part for x, y in spans
+                     for part in ((x, min(y, lo)), (max(x, hi), y)) if part[1] > part[0]]
+        return spans
+
     def _level_floor(self):
         """The floor of the level the item being built stands on: an upper
         level's zones give theirs (`floor`), the ground level the room's."""
@@ -1195,10 +1220,12 @@ class Builder:
                         skirting_box(mesh, side, fixed, p0, p1, 80, 40, trim, floor=floor - zdado + 80, raised=True)
                 wall_rect(mesh, side, fixed, p0, p1, base, upto, wm)
                 if skirt:
-                    skirting_box(mesh, side, fixed, p0, p1, skirt, 55, skirt_mat, floor)
+                    for s0, s1 in self._skirting_spans(side, fixed, p0, p1, floor):
+                        skirting_box(mesh, side, fixed, s0, s1, skirt, 55, skirt_mat, floor)
                 teeth = zone.get("dentils", shell.get("dentils"))
                 if teeth:
-                    dentils(mesh, side, fixed, p0, p1, teeth, skirt_mat, floor)
+                    for s0, s1 in self._skirting_spans(side, fixed, p0, p1, floor):
+                        dentils(mesh, side, fixed, s0, s1, teeth, skirt_mat, floor)
             # Doors are openings: the wall goes round them (beside, above, and
             # below a door set higher than this wall's floor).
             holes = self._openings_on(side, fixed, a, b, floor, ceiling)

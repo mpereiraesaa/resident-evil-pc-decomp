@@ -11,6 +11,7 @@
 // raw COM pointers moved into a single private Impl. Behaviour is unchanged
 // from the previous working build — just re-encapsulated.
 #include "MarniDX.h"
+#include "MarniMips.h"
 #include "../DebugPrint.h"
 
 #include <new>
@@ -259,7 +260,8 @@ struct MarniDX::Impl {
     ID3D11BlendState*        blendDisabled = nullptr;
     ID3D11SamplerState*      sampLinear    = nullptr;
     ID3D11SamplerState*      sampPoint     = nullptr;
-    ID3D11SamplerState*      sampLinearWrap = nullptr;   // tiled Room3D surfaces
+    ID3D11SamplerState*      sampLinearWrap = nullptr;   // tiled Room3D surfaces (anisotropic)
+    ID3D11SamplerState*      sampLinearAniso = nullptr;  // Room3D pictures (anisotropic, clamped)
     ID3D11DepthStencilState* depthDisabled = nullptr;
     ID3D11DepthStencilState* depthEnabled  = nullptr;
     // Test-only depth (write off) for the translucent ground-shadow / blood
@@ -1016,6 +1018,7 @@ void MarniDX::Impl::ReleaseAllState()
     if (sampLinear)    { sampLinear->Release();    sampLinear    = nullptr; }
     if (sampPoint)     { sampPoint->Release();     sampPoint     = nullptr; }
     if (sampLinearWrap) { sampLinearWrap->Release(); sampLinearWrap = nullptr; }
+    if (sampLinearAniso) { sampLinearAniso->Release(); sampLinearAniso = nullptr; }
     for (ModelMesh& model : models) {
         model.vertices->Release();
         model.indices->Release();
@@ -1213,7 +1216,13 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
     if (FAILED(p->device->CreateSamplerState(&ss, &p->sampPoint))) {
         p->ReleaseAllState(); return FALSE;
     }
-    ss.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+    // Room3D's surfaces: anisotropic over their mip chains, so floors and
+    // walls stay sharp at grazing angles instead of smearing or shimmering.
+    ss.Filter = D3D11_FILTER_ANISOTROPIC;
+    ss.MaxAnisotropy = 8;
+    if (FAILED(p->device->CreateSamplerState(&ss, &p->sampLinearAniso))) {
+        p->ReleaseAllState(); return FALSE;
+    }
     ss.AddressU = ss.AddressV = ss.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
     if (FAILED(p->device->CreateSamplerState(&ss, &p->sampLinearWrap))) {
         p->ReleaseAllState(); return FALSE;
@@ -1786,6 +1795,44 @@ MarniHandle MarniDX::CreateTexture(int width, int height, int bpp,
     return (MarniHandle)idx;
 }
 
+MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* rgbaPixels)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->device || width <= 0 || height <= 0 || !rgbaPixels)
+        return MARNI_NULL_HANDLE;
+    const std::vector<MarniMipLevel> levels =
+        MarniBuildMipChain(width, height, (const unsigned char*)rgbaPixels);
+    std::vector<D3D11_SUBRESOURCE_DATA> data(levels.size());
+    for (size_t i = 0; i < levels.size(); ++i) {
+        data[i].pSysMem = levels[i].rgba.data();
+        data[i].SysMemPitch = (UINT)levels[i].width * 4;
+    }
+    D3D11_TEXTURE2D_DESC td = {};
+    td.Width            = (UINT)width;
+    td.Height           = (UINT)height;
+    td.MipLevels        = (UINT)levels.size();
+    td.ArraySize        = 1;
+    td.Format           = DXGI_FORMAT_R8G8B8A8_UNORM;
+    td.SampleDesc.Count = 1;
+    td.Usage            = D3D11_USAGE_IMMUTABLE;
+    td.BindFlags        = D3D11_BIND_SHADER_RESOURCE;
+    ID3D11Texture2D* tex = nullptr;
+    HRESULT hr = p->device->CreateTexture2D(&td, data.data(), &tex);
+    if (FAILED(hr) || !tex) return MARNI_NULL_HANDLE;
+
+    D3D11_SHADER_RESOURCE_VIEW_DESC sdv = {};
+    sdv.Format        = DXGI_FORMAT_R8G8B8A8_UNORM;
+    sdv.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+    sdv.Texture2D.MipLevels = (UINT)levels.size();
+    ID3D11ShaderResourceView* srv = nullptr;
+    hr = p->device->CreateShaderResourceView(tex, &sdv, &srv);
+    if (FAILED(hr) || !srv) { tex->Release(); return MARNI_NULL_HANDLE; }
+
+    int idx = p->AllocSlot(tex, srv, width, height);
+    if (idx == 0) return MARNI_NULL_HANDLE;
+    return (MarniHandle)idx;
+}
+
 MarniHandle MarniDX::CreateTextureFromBits(CMarniBits* bits)
 {
     if (!bits) return MARNI_NULL_HANDLE;
@@ -1892,7 +1939,8 @@ static void DrawQuadInternal(MarniDX::Impl* p, const QuadVertex verts[6],
     p->context->PSSetShaderResources(0, 1, &srv);
 
     ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
+        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -1976,7 +2024,8 @@ void MarniDX::DrawTriangles(const float* verts, int triCount, MarniHandle tex,
     p->context->PSSetShaderResources(0, 1, &srv);
 
     ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
+        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -2034,7 +2083,8 @@ void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
     p->context->PSSetShaderResources(0, 1, &srv);
 
     ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
+        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 
@@ -2367,7 +2417,8 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     }
     p->context->PSSetShaderResources(0, 1, &srv);
     ID3D11SamplerState* sampling = sampler == MARNI_SAMPLER_POINT ? p->sampPoint : sampler ==
-                                   MARNI_SAMPLER_LINEAR_WRAP ? p->sampLinearWrap : p->sampLinear;
+                                   MARNI_SAMPLER_LINEAR_WRAP ? p->sampLinearWrap : sampler ==
+                                   MARNI_SAMPLER_LINEAR_ANISO ? p->sampLinearAniso : p->sampLinear;
     p->context->PSSetSamplers(0, 1, &sampling);
     float factors[4] = {1, 1, 1, 1};
     p->context->OMSetBlendState(p->blendAlpha, factors, 0xffffffffu);
@@ -2524,7 +2575,8 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
     p->context->PSSetShaderResources(0, 1, &srv);
 
     ID3D11SamplerState* s = (sampler == MARNI_SAMPLER_POINT) ? p->sampPoint
-        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap : p->sampLinear;
+        : (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? p->sampLinearWrap
+        : (sampler == MARNI_SAMPLER_LINEAR_ANISO) ? p->sampLinearAniso : p->sampLinear;
     if (!s) s = p->sampLinear;
     p->context->PSSetSamplers(0, 1, &s);
 

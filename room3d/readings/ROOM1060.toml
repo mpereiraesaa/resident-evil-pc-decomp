@@ -37,6 +37,9 @@ door_art = true
 # repaints the model from its own cameras, so the 1F and the 2F show the same
 # stair, the same galleries, the same walls.
 static_paint = true
+# The wainscot square is the 2F art's lit walnut; the 1F aisles are darker but
+# the game read it near black there.
+static_brightness = { panel = 1.5, "panel.stair" = 1.5, wood = 1.3, enamel = 0.35, iron = 0.5, paper = 1.6 }
 # Wider than the original: the side walls stand 600 further out, so the
 # player can walk behind the colonnades to the doors a column stands in front
 # of (the original leaves ~30 units for his centre there; this leaves ~650,
@@ -54,14 +57,17 @@ shift_x = [[2200, 6000, 900], [27300, 32000, -900]]
 
 [shell]
 floor = 0
-ceiling = -20000
+ceiling = -20000        # the walls rise past the damask ceiling (below) for the 2F cameras above it
 floor_material = "marble"
 wall_material = "plaster"
-ceiling_material = "coffer"
+ceiling_material = "wallpaper.ceiling"
 dado = 2400
 dado_material = "panel"
-chair_rail = true
+dado_panels = { width = 1500, gap = 180, depth = 40, bevel = 60, margin = 120 }   # raised walnut fields (cams 1, 2, 6)
+chair_rail = [[50, 50], [70, 95], [40, 60]]   # the moulded cap over the wainscot
 skirting = 240
+trim = "wood"
+cornice = 0
 cell = 1800
 
 [materials]
@@ -79,12 +85,124 @@ coffer = [0.22, 0.16, 0.10]
 double_door = [0.24, 0.16, 0.09]
 door = [0.28, 0.19, 0.11]
 "door.blue" = [0.20, 0.28, 0.46]
+"wallpaper.ceiling" = [0.42, 0.34, 0.30]
+"carpet.gallery" = [0.50, 0.14, 0.10]
+"velvet.cloth" = [0.40, 0.08, 0.08]
 
 [lighting]
 ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals under the galleries
 
 [[zone]]
 box = [2092, 2087, 32105, 26827]
+
+# The ceiling: a brown damask (cam1, top) at -14550 inside a dark wooden
+# moulding (a bead, a deep band, a lip). A group of its own: the 2F cameras
+# stand above it (ROOM2030 hides it), and the walls rise on behind it for
+# them as before.
+[[object]]
+kind = "box"
+box = [2092, 2087, 32105, 26827]
+top = -14600
+bottom = -14550
+material = "wallpaper.ceiling"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 2087, 2142, 26827]
+top = -14310
+bottom = -14220
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [32055, 2087, 32105, 26827]
+top = -14310
+bottom = -14220
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 2087, 32105, 2137]
+top = -14310
+bottom = -14220
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 26777, 32105, 26827]
+top = -14310
+bottom = -14220
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 2087, 2232, 26827]
+top = -14470
+bottom = -14310
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [31965, 2087, 32105, 26827]
+top = -14470
+bottom = -14310
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 2087, 32105, 2227]
+top = -14470
+bottom = -14310
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 26687, 32105, 26827]
+top = -14470
+bottom = -14310
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 2087, 2312, 26827]
+top = -14550
+bottom = -14470
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [31885, 2087, 32105, 26827]
+top = -14550
+bottom = -14470
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 2087, 32105, 2307]
+top = -14550
+bottom = -14470
+material = "wood"
+omit = []
+group = "ceiling_low"
+[[object]]
+kind = "box"
+box = [2092, 26607, 32105, 26827]
+top = -14550
+bottom = -14470
+material = "wood"
+omit = []
+group = "ceiling_low"
 
 # Floor coverings
 # The long rug from the entrance to the stair foot, centred on the door axis:
@@ -98,14 +216,145 @@ kind = "rug"
 box = [15850, 16326, 18250, 16327]
 material = "runner"
 
+# The entrance's surround (cam0): stained-glass sidelights either side of the
+# doors, a carved palmette transom over them, dark wood framing up to the
+# fanlight; one picture from cam0 behind real wooden posts and a lintel.
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 2087
+span = [11900, 22300]
+y = [-7390, -900]
+material = "wood"
+art = true
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
+rail = false
+inset = 30          # in front of the gallery's wainscot band (-9400 to -6000), not in its plane
+[[object]]          # its piece over the doors (the band above stops at the door's opening)
+kind = "wall_band"
+wall = "south"
+line = 2087
+span = [14450, 19700]
+y = [-7390, -4600]
+material = "wood"
+art = true
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
+rail = false
+inset = 30
+[[object]]          # the posts: outer ones, and between the sidelights and the doors
+kind = "box"
+box = [11900, 2087, 12130, 2240]
+top = -6400
+material = "wood"
+[[object]]
+kind = "box"
+box = [13620, 2087, 13850, 2240]
+top = -6400
+material = "wood"
+[[object]]
+kind = "box"
+box = [20350, 2087, 20580, 2240]
+top = -6400
+material = "wood"
+[[object]]
+kind = "box"
+box = [22070, 2087, 22300, 2240]
+top = -6400
+material = "wood"
+[[object]]          # the lintel over the transom
+kind = "box"
+box = [11750, 2087, 22450, 2260]
+top = -6640
+bottom = -6400
+material = "wood"
+omit = []
+[[object]]          # the sill under the fanlight
+kind = "box"
+box = [12500, 2087, 21700, 2240]
+top = -7390
+bottom = -7240
+material = "wood"
+omit = []
+
+# Either side of the entrance (cam0): dark wood from the wainscot up to the
+# gallery, with two cream segmental-arch panels in it and a twin lamp between
+# them; the panels' edges fitted on cam0 (springing -4600, crowns -5420).
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 2087
+span = [2092, 11900]
+y = [-6000, -2400]
+material = "wood"
+inset = 20
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 2087
+span = [22300, 32105]
+y = [-6000, -2400]
+material = "wood"
+inset = 20
+rail = false
+[[object]]
+kind = "arch_panel"
+wall = "south"
+line = 2087
+span = [4069, 7718]
+bottom = -2550
+spring = -4600
+crown = -5420
+depth = 50
+material = "plaster"
+rim = "wood"
+[[object]]
+kind = "arch_panel"
+wall = "south"
+line = 2087
+span = [7718, 11366]
+bottom = -2550
+spring = -4600
+crown = -5420
+depth = 50
+material = "plaster"
+rim = "wood"
+[[object]]
+kind = "arch_panel"
+wall = "south"
+line = 2087
+span = [23094, 26482]
+bottom = -2550
+spring = -4600
+crown = -5420
+depth = 50
+material = "plaster"
+rim = "wood"
+[[object]]
+kind = "arch_panel"
+wall = "south"
+line = 2087
+span = [26482, 30261]
+bottom = -2550
+spring = -4600
+crown = -5420
+depth = 50
+material = "plaster"
+rim = "wood"
+
 # Entrance and side doors
 [[door]]
 wall = "south"
 span = [14450, 19700]   # the four dark leaves in camera 0's art, under the carved transom
-top = -4100
+top = -4600             # (cam0, the only camera on this wall, also for the entrance's surround below)
 material = "double_door"
-frame = "stone"
+frame = "wood"
 frame_depth = 200
+art_camera = 0
 [[door]]
 wall = "west"
 span = [16000, 17800]
@@ -156,12 +405,17 @@ material = "door"
 art_room = "ROOM2030"
 art_dy = -6800
 
-[[window]]
+[[window]]          # the carved wooden rose over the entrance, cream glass behind dark tracery (cam0)
 wall = "south"
 kind = "fanlight"
-at = 17098
-radius = 2800
-sill = -9000
+at = 17100
+radius = 4380
+sill = -7390
+art = true
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
+frame = "wood"
 strength = 0.30
 reach = 11000
 # The stained glass over the stair's landing: ROOM2030 camera 0 sees it
@@ -188,21 +442,25 @@ kind = "wall_band"
 wall = "west"
 span = [2087, 26827]
 y = [-9400, -6000]
+panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
 [[object]]
 kind = "wall_band"
 wall = "east"
 span = [2087, 26827]
 y = [-9400, -6000]
+panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
 [[object]]
 kind = "wall_band"
 wall = "south"
 span = [2092, 32105]
 y = [-9400, -6000]
+panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
 [[object]]
 kind = "wall_band"
 wall = "north"
 span = [2092, 10170]
 y = [-9400, -6000]
+panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
 [[object]]
 kind = "wall_band"
 wall = "north"
@@ -225,6 +483,7 @@ kind = "wall_band"
 wall = "north"
 span = [23814, 32105]
 y = [-9400, -6000]
+panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
 
 # Side colonnades carrying the galleries
 [[arcade]]
@@ -234,7 +493,7 @@ line = 3820
 columns = [5900, 10370, 14830, 19320]
 spring = -3900   # the capitals' tops in camera 2's art (-3940): tall columns
 pedestal = { height = 900, size = 1450, capital = "tuscan" }   # square panelled pedestals (camera 2)
-top = -6400       # the arches crowned just under the gallery, no band above them (cameras 1, 2, 6)
+top = -6420       # the arches crowned at the gallery's underside (-6400), 20 into it: coplanar they fought
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 22820]   # the last arch lands on the rear aisle's corner pier (block 17 / 7; cameras 5, 6)
 pilasters = [2387]   # the end arch against the south wall lands on a pier
@@ -245,7 +504,7 @@ line = 30380
 columns = [5900, 10370, 14830, 19320]
 spring = -3900   # the capitals' tops in camera 2's art (-3940): tall columns
 pedestal = { height = 900, size = 1450, capital = "tuscan" }   # square panelled pedestals (camera 2)
-top = -6400       # the arches crowned just under the gallery, no band above them (cameras 1, 2, 6)
+top = -6420       # the arches crowned at the gallery's underside (-6400), 20 into it: coplanar they fought
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 22820]   # the last arch lands on the rear aisle's corner pier (block 17 / 7; cameras 5, 6)
 pilasters = [2387]   # the end arch against the south wall lands on a pier
@@ -283,10 +542,10 @@ columns = []
 bays = [[4472, 7293], [9093, 12858]]
 spring = -2800
 top = -4825
-thickness = 430
+thickness = 420   # its back 5 in front of the side flights' faces at z 23130 (coplanar, they fought)
 # Beside the wells the wall rises to 600 under the side flight's treads (its
 # dark panelled side shows above it, as in camera 2), never below the arches.
-frieze_spans = [[2092, 10170, -6400], [10170, 12140, -6200, -4825]]
+frieze_spans = [[2092, 10170, -6410], [10170, 12140, -6200, -4825]]   # -6410: into the gallery slab, not coplanar with its underside (it fought)
 [[arcade]]
 axis = "x"
 line = 22915
@@ -294,8 +553,8 @@ columns = []
 bays = [[21073, 25000], [26800, 29725]]
 spring = -2800
 top = -4825
-thickness = 430
-frieze_spans = [[21804, 23814, -4825, -6200], [23814, 32105, -6400]]
+thickness = 420   # its back 5 in front of the side flights' faces at z 23130 (coplanar, they fought)
+frieze_spans = [[21804, 23814, -4825, -6200], [23814, 32105, -6410]]
 [[slab]]
 box = [2092, 23130, 12857, 26827]
 top = -4925
@@ -335,7 +594,7 @@ bottom_material = "coffer"
 box = [2092, 2087, 4014, 13972]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["east"]
 edge_band = [{ side = "east", width = 450, material = "stone" }]
@@ -344,7 +603,7 @@ rails = [{ side = "east", height = 1850 }]
 box = [30183, 2087, 32105, 13972]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["west"]
 edge_band = [{ side = "west", width = 450, material = "stone" }]
@@ -360,7 +619,7 @@ rails = [{ side = "west", height = 1850 }]
 box = [2092, 13972, 9990, 23130]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "east"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
@@ -369,14 +628,14 @@ rails = [{ side = "south", height = 1850, span = [4014, 9990], newels = [true, f
 box = [2092, 23130, 10170, 26827]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["east"]
 [[slab]]
 box = [9990, 13972, 24310, 17650]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "north"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
@@ -385,7 +644,7 @@ rails = [{ side = "south", height = 1850, newels = [false, false] }, { side = "n
 box = [24310, 13972, 32105, 23130]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "west"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
@@ -394,7 +653,7 @@ rails = [{ side = "south", height = 1850, span = [24310, 30183], newels = [false
 box = [23814, 23130, 32105, 26827]
 top = -6800
 thickness = 400
-top_material = "carpet"
+top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["west"]
 
@@ -479,14 +738,37 @@ side = 1200
 # The wainscot panelling: a square of camera 2's east wainscot between the
 # second column and the blue door (the walls are tiled whole, so it needs a
 # named square; camera 4's square under the glass came out olive).
-[[exemplar]]
+[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-walnut.png)
 material = "panel"
-camera = 2
-at = [32105, -500, 14700]
-a = [32105, -500, 15600]
-b = [32105, -1400, 14700]
-side = 900
-gain = 1.6   # cut in the colonnade's shade: the art's panelling reads brown, not black
+texture = "hall-walnut"
+tile = 1600
+side = 800
+[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-rug-gallery.png)
+material = "carpet.gallery"
+texture = "hall-rug-gallery"
+tile = 2000
+side = 1000
+[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/velvet-red.png)
+material = "velvet.cloth"
+texture = "velvet-red"
+tile = 1200
+side = 600
+[[exemplar]]            # the typewriter's black enamel, keys and roller: the walnut, darkened
+material = "enamel"
+like = "panel"
+[[exemplar]]
+material = "paper"
+like = "plaster"
+[[exemplar]]
+material = "iron"
+like = "panel"
+[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-damask.png)
+material = "wallpaper.ceiling"
+texture = "hall-damask"
+tile = 2400
+side = 1200
+contrast = 0.45   # the art's damask is soft brown-pink on taupe (cam1), not bold
+gain = 1.35
 [[exemplar]]
 material = "panel.stair"
 like = "panel"
@@ -497,17 +779,19 @@ material = "wood"
 like = "panel"
 # The arcades' columns, arches and walls are smooth pale stone in the art
 # (only the floor is strongly veined), lit to the art's brightness.
-[[exemplar]]
+[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-marble-white.png)
 material = "stone"
-camera = 2
-# A flat square of the rear aisle's white marble wall over the pier between
-# its two east arches (the column shaft's curve striped the tile).
-at = [25300, -5400, 22700]
-a = [25900, -5400, 22700]
-b = [25300, -6000, 22700]
-side = 600
-contrast = 0.35   # its light falls off across the square: repeated, it banded the columns
-gain = 1.25       # the arcades are white marble in the art
+texture = "hall-marble-white"
+tile = 2400
+side = 1200
+[[exemplar]]
+material = "coffer"
+camera = 4
+at = [15000, -4825, 23200]
+a = [16000, -4825, 23200]
+b = [15000, -4825, 24200]
+side = 1000
+gain = 1.8        # the art's cloudy ceiling is dark green-grey, not black, under the aisle's lamps
 # The rug's few unseen pieces (behind the newels) and the gallery carpets.
 [[exemplar]]
 material = "carpet"
@@ -517,19 +801,19 @@ side = 1200
 # The marble floor where no camera sees it: a clean square of camera 2's
 # near floor (the procedural marble reads beige beside the art's grey-white).
 [[exemplar]]
-material = "marble"
-camera = 2
-at = [22500, 0, 9300]
-side = 1800
-# The plaster above the panelling: camera 2's cream east-aisle wall between
-# two sconces (camera 6's square, high under the ceiling, tiled dark olive).
-[[exemplar]]
+material = "marble"     # a generated 4K slab of the art's Carrara (build/texgen, from cam2's
+texture = "hall-marble-floor"   # floor), one per 2200 tile, its joints at x 21563 + 2200k,
+tile = 2200             # z 8805 + 2200k as the art and the camera agree
+side = 1100
+uv_origin = [21563, 0, 8805]
+uv_axes = "xz"
+uv_period = [2200, 2200]
+grout = { width = 22, color = [28, 30, 30] }
+[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-plaster.png)
 material = "plaster"
-camera = 2
-at = [32105, -3962, 8600]
-a = [32105, -3962, 9500]
-b = [32105, -4862, 8600]
-side = 900
+texture = "hall-plaster"
+tile = 3200
+side = 1600
 # The fanlight over the entrance, which no camera sees: the art's own stained
 # glass, a square of the landing window that ROOM2030's camera 0 shows close.
 [[exemplar]]
@@ -549,10 +833,17 @@ at = [20050, -12, 9000]
 side = 600
 
 # The typewriter on its round table at the stair foot (collision circle 19).
-[[object]]
-kind = "table_round"
+[[object]]          # a turned pedestal table on three curved feet, a red velvet cloth draped
+kind = "table_round"   # over its top, the black typewriter with a sheet in it (cams 1, 5)
+style = "pedestal"
 at = [13986, 17100]
+top = -1550
+radius = 600
+drop = 520
+material = "panel.stair"
+cloth = "velvet.cloth"
 with = "typewriter"
+keys = "south"
 
 # The newel posts at the stair foot: square dark wood with a cap and a ball.
 [[object]]
@@ -647,6 +938,16 @@ wall = "south"
 at = [-9000, 25200]
 strength = 0.30
 reach = 8000
+[[sconce]]          # between the south wall's arched panels (cam0)
+wall = "south"
+at = [-4300, 7718]
+strength = 0.30
+reach = 5000
+[[sconce]]
+wall = "south"
+at = [-4300, 26482]
+strength = 0.30
+reach = 5000
 [[sconce]]
 wall = "north"
 at = [-3600, 5000]

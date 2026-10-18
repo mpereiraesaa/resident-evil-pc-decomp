@@ -40,61 +40,61 @@ pose = { room = "ROOM1040", player = [7600, 3400], target = [1843, -3500, 6000],
 image = "07-hall-double-door-mispainted.jpg"
 room = "ROOM1060"
 defect = "hall double door mispainted"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [17754, 9860], target = [23107, 597, -17008], distance = 2400, pitch = 0.14044, eye = [16742.301, -3035.949, 12157.169] }
 
 [[fixture]]
 image = "08-hall-arch-pillar-in-front-of-door.jpg"
 room = "ROOM1060"
 defect = "hall arch pillar in front of door"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [26209, 11529], target = [50274, 542, 24635], distance = 2400, pitch = 0.116851, eye = [24504.863, -2979.805, 9861.704] }
 
 [[fixture]]
 image = "09-hall-pillar-hollow-back.jpg"
 room = "ROOM1060"
 defect = "hall pillar hollow back"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [26545, 19258], target = [24552, -1846, 11994], distance = 2400, pitch = 0.120477, eye = [26613.1, -2988.446, 21733.623] }
 
 [[fixture]]
 image = "10-hall-pillar-flat-capital-no-back.jpg"
 room = "ROOM1060"
 defect = "hall pillar flat capital no back"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [26617, 18641], target = [46727, 829, 37206], distance = 2400, pitch = 0.082437, eye = [25361.561, -2897.625, 16590.43] }
 
 [[fixture]]
 image = "11-hall-under-stairs-loose-carpet-slices.jpg"
 room = "ROOM1060"
 defect = "hall under stairs loose carpet slices"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [18485, 24510], target = [24436, 430, -2252], distance = 2400, pitch = 0.11848, eye = [17382.039, -2981.733, 26613.752] }
 
 [[fixture]]
 image = "12-hall-arcade-floating-slabs.jpg"
 room = "ROOM1060"
 defect = "hall arcade floating slabs"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [7839, 14148], target = [-19477, 667, 16130], distance = 2400, pitch = 0.096407, eye = [10217.176, -2931.019, 14616.042] }
 
 [[fixture]]
 image = "13-hall-behind-pillar-flat-incomplete.jpg"
 room = "ROOM1060"
 defect = "hall behind pillar flat incomplete"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [7946, 16405], target = [14989, -1796, 19058], distance = 2400, pitch = 0.111969, eye = [5920.46, -2968.165, 15025.928] }
 
 [[fixture]]
 image = "15-hall-stairs-no-rail-end-fake-pillars.jpg"
 room = "ROOM1060"
 defect = "hall stairs no rail end fake pillars"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [12035, 17724], target = [35722, 526, 3942], distance = 2400, pitch = 0.122754, eye = [9663.034, -2993.87, 18420.307] }
 
 [[fixture]]
 image = "16-hall-arch-floating-no-connection.jpg"
 room = "ROOM1060"
 defect = "hall arch floating no connection"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1060", player = [2751, 7626], target = [450, -2304, -18667], distance = 3600, pitch = 0.055977, eye = [2615.771, -2901.412, 11228.222] }

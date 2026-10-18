@@ -827,6 +827,58 @@ class CheckerTileTests(unittest.TestCase):
                           lambda *a, **k: (second, 1.0), SimpleNamespace)
 
 
+class HallDetailTests(unittest.TestCase):
+    """ROOM1060's grouted marble floor and the entrance's carved fanlight picture."""
+
+    def test_grout_draws_a_joint_round_each_quadrant(self):
+        from room3d_reading import _grout_tile
+        tile = np.full((64, 64, 3), 200.0)
+        out = _grout_tile(tile, {"side": 1000, "grout": {"width": 125, "color": [10, 20, 30]}})
+        # 125 / 2000 of a 32-texel quadrant on each side of every edge: 2 texels.
+        self.assertEqual(out[0, 10].tolist(), [10.0, 20.0, 30.0])
+        self.assertEqual(out[63, 10].tolist(), [10.0, 20.0, 30.0])
+        self.assertEqual(out[31, 10].tolist(), [10.0, 20.0, 30.0])
+        self.assertEqual(out[32, 10].tolist(), [10.0, 20.0, 30.0])
+        self.assertEqual(out[10, 10].tolist(), [200.0, 200.0, 200.0])
+        with self.assertRaises(ValueError):
+            _grout_tile(tile, {"side": 1000, "grout": {"color": [0, 0, 0]}})
+
+    def test_a_fanlight_with_art_takes_one_picture(self):
+        fan = '[[window]]\nwall = "south"\nkind = "fanlight"\nat = 4400\nradius = 1500\nsill = -3000\n'
+        builder, _ = build(fan + 'art = true\n', top='static_paint = true\n')
+        leaves = [l for l in builder.door_leaves if l['material'].startswith('flatart')]
+        self.assertEqual(len(leaves), 1)
+        self.assertEqual((leaves[0]['lu'], leaves[0]['lv']), (3000, 1500))
+        builder, _ = build(fan, top='static_paint = true\n')
+        self.assertFalse(builder.door_leaves)
+
+
+class HallReliefTests(unittest.TestCase):
+    """ROOM1060's arched wall panels and panelled gallery wainscot bands."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    def test_an_arch_panel_is_closed_and_crowned(self):
+        _, mesh = build('[[object]]\nkind = "arch_panel"\nwall = "south"\nspan = [3000, 5000]\nbottom = -1500\n'
+                        'spring = -2800\ncrown = -3300\n')
+        self.assertNotIn('open-edges', self.audit_mesh(mesh)['object.0']['failures'])
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        self.assertTrue(any(abs(x - 4000) < 1 and abs(y + 3300) < 1 for x, y, z in verts))   # the crown
+        self.assertTrue(all(z >= 2250 for x, y, z in verts if 2900 < x < 5100 and y < -1400))   # in front of the wall
+
+    def test_a_wall_band_can_carry_raised_panels(self):
+        band = '[[object]]\nkind = "wall_band"\nwall = "west"\nspan = [3000, 7000]\ny = [-3000, -1000]\nrail = false\n'
+        _, plain = build(band)
+        _, panelled = build(band + 'panels = { width = 1200, gap = 150, depth = 35, bevel = 50 }\n')
+        self.assertGreater(len(panelled.lines), len(plain.lines))
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in panelled.lines if line.startswith('v ')]
+        self.assertTrue(any(abs(x - (1764 + 20 + 35)) < 1 for x, y, z in verts))   # fields 35 off the band
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 

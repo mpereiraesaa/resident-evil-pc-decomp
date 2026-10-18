@@ -643,6 +643,11 @@ class Renderer:
         for key, image in scene.textures.items():
             data = np.ascontiguousarray(np.clip(image, 0, 255).astype("u1"))
             tex = self.ctx.texture((data.shape[1], data.shape[0]), 3, data.tobytes())
+            if min(data.shape[:2]) >= 2048:
+                # Generated high-resolution materials (build/texgen): mipmapped and
+                # anisotropic, as the game samples them (MarniDX CreateTextureMipmapped).
+                tex.build_mipmaps()
+                tex.anisotropy = 8.0
             self.textures[key] = tex
         self.vaos = []
         for draw in scene.draws:
@@ -684,7 +689,8 @@ class Renderer:
             tex = self.textures[draw.texture]
             tex.repeat_x = tex.repeat_y = draw.wrap
             filt = moderngl.LINEAR if draw.linear else moderngl.NEAREST
-            tex.filter = (filt, filt)
+            mipped = draw.linear and min(tex.size) >= 2048
+            tex.filter = (moderngl.LINEAR_MIPMAP_LINEAR if mipped else filt, filt)
             tex.use(0)
             self.program["tex"].value = 0
             self.program["source"].value = float(draw.source)

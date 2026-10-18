@@ -729,6 +729,21 @@ def _subtract(intervals, cut):
     return result
 
 
+class _SwapXZ:
+    """A view of a Mesh with x and z exchanged, for builders written for
+    walls running along x (arch_ring) used on walls running along z. Only
+    calls that keep their facing under the mirror are offered."""
+
+    def __init__(self, mesh):
+        self.mesh = mesh
+
+    def poly_away(self, points, material, inside):
+        self.mesh.poly_away([(p[2], p[1], p[0]) for p in points], material, (inside[2], inside[1], inside[0]))
+
+    def box(self, lo, hi, material, omit=()):
+        self.mesh.box((lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0]), material, omit=omit)
+
+
 def arch_ring(mesh, along, centre_y, r_in, r_out, z_wall, z_front, material, segments=16):
     """A semicircular frame in a wall running along x (a fanlight's or an
     arched window's head): the ring between radii `r_in` and `r_out` about
@@ -1619,6 +1634,25 @@ class Builder:
                         mesh.box((xa, top + half, min(line, z) - 90), (xa + 160, sill, max(line, z)), stone)
                     arch_ring(mesh, along, top + half, half, half + 160, line, z + d[2] * 90, stone, segments=n)
                     mesh.box((along - half - 260, sill, min(line, z) - 170), (along + half + 260, sill + 180, max(line, z)), stone)
+                elif w.get("arched"):
+                    # The north/south head on a west/east wall: built with x and z
+                    # swapped (poly_away and box keep their facing).
+                    x = line + d[0] * 50
+                    origin = (x, sill, along - half) if d[0] > 0 else (x, sill, along + half)
+                    eu = (0, 0, 1) if d[0] > 0 else (0, 0, -1)
+                    if self.reading.get("static_paint") and w.get("art"):
+                        glass = self._art_leaf(origin, eu, (0, -1, 0), 2 * half, height, w, "glass")
+                    mesh.rect(origin, eu, (0, -1, 0), 2 * half, height - half, glass)
+                    n = 10
+                    arch = [(x, top + half - half * math.sin(math.pi * t / n), along + half * math.cos(math.pi * t / n))
+                            for t in range(n + 1)]
+                    mesh.poly_away(arch, glass, (x - d[0] * 50, top + half - half / 2, along))
+                    swapped = _SwapXZ(mesh)
+                    for za in (along - half - 160, along + half):
+                        swapped.box((za, top + half, min(line, x) - 90), (za + 160, sill, max(line, x) + 90), stone)
+                    arch_ring(swapped, along, top + half, half, half + 160, line, x + d[0] * 90, stone, segments=n)
+                    swapped.box((along - half - 260, sill, min(line, x) - 170), (along + half + 260, sill + 180, max(line, x) + 170),
+                                stone)
                 else:
                     x = line + d[0] * 40
                     origin = (x, sill, along - half) if d[0] > 0 else (x, sill, along + half)
@@ -1769,6 +1803,9 @@ class Builder:
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
             if lamp.get("style") == "bell":
                 furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"))
+                continue
+            if lamp.get("style") == "tulip":
+                furniture.tulip_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "glow"))
                 continue
             if lamp.get("style") == "globe":
                 furniture.globe_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "glow"))
@@ -2425,6 +2462,8 @@ class Builder:
                 mesh.cylinder(x, z, r * 0.55, ped_top - 120, ped_top, mat, segments=10)
                 mesh.cylinder(x, z, r, top + (ped_top - top) * 0.35, ped_top - 120, mat, segments=12)
                 mesh.cylinder(x, z, r * 0.6, top, top + (ped_top - top) * 0.35, mat, segments=12)
+            elif kind == "sofa" and o.get("style") == "camelback":
+                furniture.camelback_sofa(mesh, o, floor, self.use)
             elif kind == "sofa":
                 x0, z0, x1, z1 = o["box"]
                 back = o.get("back", "north")
@@ -2443,6 +2482,8 @@ class Builder:
                 for ax0, ax1 in ((x0, x0 + t), (x1 - t, x1)):
                     if back in ("north", "south"):
                         mesh.box((ax0, seat_y - 250, z0), (ax1, seat_y, z1), wood)
+            elif kind == "pendant":
+                furniture.pendant(mesh, o, self.use)
             elif kind == "lamp" and o.get("style") == "gooseneck":
                 furniture.gooseneck_lamp(mesh, o, o.get("base", floor), self.use)
             elif kind == "lamp":
@@ -2658,6 +2699,8 @@ class Builder:
                                (x + r_out * math.cos(b), y, z + r_out * math.sin(b)),
                                (x + r_out * math.cos(b), y + rise + 120, z + r_out * math.sin(b)),
                                (x + r_out * math.cos(a), y + rise + 120, z + r_out * math.sin(a))], tread)
+            elif kind == "plant" and o.get("style") == "leafy":
+                furniture.leafy_plant(mesh, o, o.get("base", floor), self.use)
             elif kind == "plant":
                 # Potted plant: a pot and a crown of overlapping leaf clumps.
                 x, z = o["at"]

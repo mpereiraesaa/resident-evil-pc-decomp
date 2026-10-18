@@ -550,3 +550,162 @@ def globe_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="brass", scal
     profile = [(30 * k, base)] + [(max(30 * k, r * math.sin(math.pi * j / 8)), base - r * (1 - math.cos(math.pi * j / 8)))
                                   for j in range(1, 8)] + [(24 * k, base - 2 * r)]
     mesh.lathe(cx, cz, profile, globe, segments=14)
+
+
+def tulip_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="iron", plate="brass"):
+    """A wall lamp of the tea-room passage (ROOM1040): a round dished plate
+    on the wall, an arm curving out and up to a turned stem with a scroll
+    loop under it, and a wide opal tulip bowl open at the top (its mouth a
+    lit disc). `wall_point` is the plate's centre on the wall's line;
+    `out_dir` the unit (dx, dz) into the room."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    iron, bowl, disc = use(metal), use(glass), use(plate)
+
+    def P(out, up, side=0.0):
+        return (x + dx * out - dz * side, y - up, z + dz * out + dx * side)
+    axis_lathe(mesh, P(0, 0), (dx, 0, dz), [(130, 0), (130, 12), (110, 30), (40, 45), (30, 70)], disc, segments=16)
+    arm = [P(60, 0), P(150, 10), P(230, 60), P(270, 140), P(280, 200)]
+    polyline_tube(mesh, arm, 16, iron, segments=6)
+    scroll = [P(240, 90)] + [P(240 - 45 * math.sin(math.tau * k / 8), 140 - 45 * math.cos(math.tau * k / 8)) for k in range(1, 8)]
+    polyline_tube(mesh, scroll, 9, iron, segments=6)
+    cx, cz = x + dx * 280, z + dz * 280
+    mesh.lathe(cx, cz, [(22, y - 200), (34, y - 240), (24, y - 280), (40, y - 320), (30, y - 340)], iron, segments=10)
+    profile = [(30, y - 335), (90, y - 360), (140, y - 420), (165, y - 500), (160, y - 570), (140, y - 620)]
+    mesh.lathe(cx, cz, profile, bowl, segments=18)
+
+
+def pendant(mesh, o, use):
+    """A ceiling light (ROOM1040's corridor): a rod from the ceiling to a
+    small brass body with `arms` curved arms, each hanging a faceted glass
+    shade open at the bottom."""
+    x, z = o["at"]
+    ceiling, low = o["ceiling"], o.get("y", o["ceiling"] + 500)
+    metal, glass = use(o.get("material", "brass")), use(o.get("glass", "glow"))
+    n, reach = o.get("arms", 3), o.get("reach", 260)
+    mesh.cylinder(x, z, 70, ceiling, ceiling + 30, metal, segments=10)
+    mesh.cylinder(x, z, 14, ceiling + 30, low - 120, metal, segments=6)
+    mesh.lathe(x, z, [(20, low + 40), (70, low - 20), (60, low - 90), (18, low - 130)], metal, segments=10)
+    for k in range(n):
+        a = o.get("phase", 0.0) + k * math.tau / n
+        ex, ez = math.cos(a) * reach, math.sin(a) * reach
+        path = [(x, low - 40, z), (x + ex * 0.5, low - 90, z + ez * 0.5), (x + ex, low - 40, z + ez), (x + ex, low + 20, z + ez)]
+        polyline_tube(mesh, path, 10, metal, segments=6)
+        mesh.lathe(x + ex, z + ez, [(110, low + 220), (120, low + 160), (80, low + 60), (25, low + 20)], glass, segments=6)
+
+
+def camelback_sofa(mesh, o, floor, use):
+    """An upholstered sofa (ROOM1040's): turned legs, a show-wood seat rail,
+    split seat cushions with chamfered tops, a camel back rising to a crest
+    in the middle and lower at the ends (`back_top`, `back_ends`, heights
+    above the floor), outlined by a wooden crest rail, and rolled arms at
+    the ends named in `arms` by the room side they stand on ("west",
+    "east" for a sofa facing north or south). The back stands at the side
+    away from `front`."""
+    frame = Frame(o["box"], o.get("front", "south"))
+    L, W = frame.length, frame.width
+    fabric, wood = use(o.get("material", "velvet")), use(o.get("wood", "wood"))
+    seat_y = o.get("seat_y", -450)
+    rail_top, rail_bottom = floor - 260, floor - 120
+    for u in (70, L - 60):
+        for w in (60, W - 60):
+            px, _, pz = frame.at(u, 0, w)
+            mesh.lathe(px, pz, [(30, floor), (38, floor - 50), (26, rail_bottom + 20), (40, rail_bottom)], wood, segments=10)
+    frame.box(mesh, 20, L, rail_top, rail_bottom, 0, W, wood)
+    arms = o.get("arms", [frame.side("minus_w"), frame.side("plus_w")])
+    ends = {frame.side("minus_w"): (0.0, 130.0), frame.side("plus_w"): (W - 130.0, W)}
+    w0 = 130 if frame.side("minus_w") in arms else 20
+    w1 = W - 130 if frame.side("plus_w") in arms else W - 20
+    n = max(1, int(round((w1 - w0) / o.get("cushion", 650))))
+    span = (w1 - w0) / n
+    for k in range(n):
+        soft_box(mesh, frame, 160, L - 20, seat_y, rail_top, w0 + k * span + 8, w0 + (k + 1) * span - 8, 45, fabric)
+    # The back: a camel-back outline 150 deep standing on the seat rail.
+    h_mid, h_end = o.get("back_top", 1500) - 260, o.get("back_ends", 1150) - 260
+    steps = 12
+    crest = [(W * k / steps, h_end + (h_mid - h_end) * math.sin(math.pi * k / steps) ** 1.5) for k in range(steps, -1, -1)]
+    outline = [(0.0, 0.0), (W, 0.0)] + crest
+    ew, up = np.array(frame.ew), np.array((0.0, -1.0, 0.0))
+    out = -np.cross(ew, up)                      # prism() extrudes along this
+    start_u = 0.0 if float(out @ np.array(frame.eu)) > 0 else 150.0
+    origin = np.array(frame.at(start_u, rail_top, 0))
+    prism(mesh, outline, tuple(origin), tuple(ew), tuple(up), 150, fabric)
+    base = np.array(frame.at(75, rail_top, 0))
+    polyline_tube(mesh, [tuple(base + ew * w + up * (v + 20)) for w, v in crest], 26, wood, segments=6)
+    for side in arms:
+        a, b = ends[side]
+        frame.box(mesh, 150, L - 30, seat_y - 200, rail_top, a, b, fabric)
+        polyline_tube(mesh, [frame.at(150, seat_y - 230, (a + b) / 2), frame.at(L - 10, seat_y - 230, (a + b) / 2)], 70,
+                      fabric, segments=10)
+        polyline_tube(mesh, [frame.at(L - 5, rail_top, (a + b) / 2), frame.at(L + 5, seat_y - 230, (a + b) / 2)], 22,
+                      wood, segments=6)
+
+
+def leafy_plant(mesh, o, base, use):
+    """A potted dracaena (ROOM1040's): a tapered pot on a saucer, `stems`
+    thin stalks leaning a little apart, and lance leaves arching out and
+    down from each stalk's upper half, each a thin closed blade. Seeded by
+    its position, so it builds the same every time."""
+    x, z = o["at"]
+    height, pot_r, pot_h = o.get("height", 900), o.get("pot_radius", 150), o.get("pot_height", 260)
+    pot, soil = use(o.get("pot", "porcelain")), use(o.get("soil", "soot"))
+    leaf, stalk = use(o.get("material", "hedge")), use(o.get("stalk", o.get("material", "hedge")))
+    rng = np.random.default_rng(int(x * 7 + z * 13) % 2**32)
+    mesh.lathe(x, z, [(pot_r * 1.25, base), (pot_r * 1.25, base - 20), (pot_r * 0.8, base - 25)], pot, segments=16)
+    mesh.lathe(x, z, [(pot_r * 0.78, base - 20), (pot_r, base - pot_h + 30), (pot_r * 1.08, base - pot_h + 20),
+                      (pot_r * 1.08, base - pot_h), (pot_r * 0.92, base - pot_h)], pot, segments=16)
+    mesh.cylinder(x, z, pot_r * 0.9, base - pot_h + 40, base - pot_h + 30, soil, segments=12)
+    top = base - pot_h
+    for s in range(o.get("stems", 3)):
+        a = rng.random() * math.tau
+        lean = rng.uniform(0.04, 0.14)
+        h = height * rng.uniform(0.65, 1.0)
+        foot = np.array((x + math.cos(a) * pot_r * 0.3, top + 30, z + math.sin(a) * pot_r * 0.3))
+        tip = foot + np.array((math.cos(a) * h * lean, -h, math.sin(a) * h * lean))
+        mesh.tube(tuple(foot), tuple(tip), 12, stalk, segments=5)
+        for k in range(o.get("leaves", 9)):
+            t = 0.35 + 0.65 * k / max(1, o.get("leaves", 9) - 1)
+            root = foot + (tip - foot) * t
+            b = rng.random() * math.tau
+            out = np.array((math.cos(b), 0.0, math.sin(b)))
+            side = np.array((-out[2], 0.0, out[0]))
+            length = height * rng.uniform(0.28, 0.4) * (1.15 - 0.4 * t)
+            width = length * 0.16
+            rise = rng.uniform(0.3, 0.9) * (1.3 - t)          # upper leaves stand up, lower ones droop
+            pts = []
+            for j in range(6):                                # the midrib, arching over
+                u = j / 5
+                pts.append(root + out * length * u + np.array((0.0, -length * (rise * u - 0.9 * u * u), 0.0)))
+            widths = [width * 0.15] + [width * math.sin(math.pi * min(1.0, j / 5 * 1.4)) for j in range(1, 5)] + [0.0]
+            _blade(mesh, pts, widths, side, leaf)
+
+
+def _dedupe(points):
+    out = []
+    for p in points:
+        if not out or np.linalg.norm(np.array(p) - np.array(out[-1])) > 1e-6:
+            out.append(p)
+    if len(out) > 1 and np.linalg.norm(np.array(out[0]) - np.array(out[-1])) <= 1e-6:
+        out.pop()
+    return out
+
+
+def _blade(mesh, rib, widths, side, material, thick=6.0):
+    """A closed thin leaf blade along the midrib points `rib` (widths per
+    point, 0 at a pointed tip): top and bottom faces, both edges and the
+    root end."""
+    up = np.array((0.0, -thick, 0.0))
+    left = [p - side * w for p, w in zip(rib, widths)]
+    right = [p + side * w for p, w in zip(rib, widths)]
+    inside = lambda a, b: tuple((a + b) / 2 + up / 2)   # noqa: E731
+    for j in range(len(rib) - 1):
+        mid_in = inside(rib[j], rib[j + 1])
+        for face in ([left[j] + up, left[j + 1] + up, right[j + 1] + up, right[j] + up],
+                     [left[j], left[j + 1], right[j + 1], right[j]],
+                     [left[j], left[j + 1], left[j + 1] + up, left[j] + up],
+                     [right[j], right[j + 1], right[j + 1] + up, right[j] + up]):
+            pts = _dedupe([tuple(p) for p in face])
+            if len(pts) >= 3:
+                mesh.poly_away(pts, material, mid_in)
+    mesh.poly_away([tuple(left[0]), tuple(right[0]), tuple(right[0] + up), tuple(left[0] + up)], material,
+                   inside(rib[0], rib[1]))

@@ -14,6 +14,7 @@
 // Phase 4 with the TMD renderer.
 #include "MarniDX.h"
 #include "MarniGLFuncs.h"
+#include "MarniMips.h"
 
 #include <SDL2/SDL.h>
 
@@ -64,6 +65,7 @@ struct MarniDX::Impl {
     struct TexSlot {
         GLuint tex = 0;
         int w = 0, h = 0;
+        bool mipmapped = false;   // CreateTextureMipmapped: sampled trilinear and anisotropic
     } slots[MARNI_MAX_TEXTURES];
 
     void ReleaseSlot(MarniHandle h) {
@@ -71,6 +73,7 @@ struct MarniDX::Impl {
         if (slots[h].tex != 0) glDeleteTextures(1, &slots[h].tex);
         slots[h].tex = 0;
         slots[h].w = slots[h].h = 0;
+        slots[h].mipmapped = false;
     }
 
     void ReleaseAll() {
@@ -236,11 +239,18 @@ static void ApplyBlend(MarniBlend blend)
     }
 }
 
-static void ApplySampler(MarniSampler sampler)
+static void ApplySampler(MarniSampler sampler, bool mipmapped)
 {
     GLint filter = (sampler == MARNI_SAMPLER_POINT) ? GL_NEAREST : GL_LINEAR;
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    const bool smooth = mipmapped && (sampler == MARNI_SAMPLER_LINEAR_WRAP || sampler == MARNI_SAMPLER_LINEAR_ANISO);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    if (mipmapped) {
+        // GL_TEXTURE_MAX_ANISOTROPY (core 4.6, an extension before): an
+        // error where absent, cleared so it does not leak into later checks.
+        glTexParameteri(GL_TEXTURE_2D, 0x84FE, smooth ? 8 : 1);
+        glGetError();
+    }
     const GLint wrap = (sampler == MARNI_SAMPLER_LINEAR_WRAP) ? GL_REPEAT : GL_CLAMP_TO_EDGE;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
@@ -274,7 +284,8 @@ static void DrawBatch(MarniDX::Impl* p, const float* verts, int vertexCount,
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
-    ApplySampler(sampler);
+    ApplySampler(sampler, tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex != 0 &&
+                          p->slots[tex].mipmapped);
 
     ApplyBlend(blend);
 
@@ -557,6 +568,34 @@ MarniHandle MarniDX::CreateTexture(int width, int height, int bpp,
 
     if (outWidth)  *outWidth  = width;
     if (outHeight) *outHeight = height;
+    return handle;
+}
+
+MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* rgbaPixels)
+{
+    Impl* p = m_pImpl;
+    if (p == nullptr || width <= 0 || height <= 0 || rgbaPixels == nullptr) return MARNI_NULL_HANDLE;
+    MarniHandle handle = MARNI_NULL_HANDLE;
+    for (MarniHandle h = 1; h < MARNI_MAX_TEXTURES; ++h) {
+        if (p->slots[h].tex == 0) { handle = h; break; }
+    }
+    if (handle == MARNI_NULL_HANDLE) return MARNI_NULL_HANDLE;
+    const std::vector<MarniMipLevel> levels =
+        MarniBuildMipChain(width, height, (const unsigned char*)rgbaPixels);
+    GLuint tex = 0;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    for (size_t i = 0; i < levels.size(); ++i)
+        glTexImage2D(GL_TEXTURE_2D, (GLint)i, GL_RGBA8, levels[i].width, levels[i].height, 0,
+                     GL_RGBA, GL_UNSIGNED_BYTE, levels[i].rgba.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)levels.size() - 1);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    p->slots[handle].tex = tex;
+    p->slots[handle].w = width;
+    p->slots[handle].h = height;
+    p->slots[handle].mipmapped = true;
     return handle;
 }
 
@@ -988,7 +1027,8 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
-    ApplySampler(sampler);
+    ApplySampler(sampler, tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex != 0 &&
+                          p->slots[tex].mipmapped);
     ApplyBlend(MARNI_BLEND_ALPHA);
     glDisable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);

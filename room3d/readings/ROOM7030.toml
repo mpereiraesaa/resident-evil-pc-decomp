@@ -17,3 +17,20 @@ base = { reading = "ROOM1060", y = 6800 }   # the 1F galleries stand at -6800 (f
 # The 2F doors' art (ROOM1060's door entries with art_room = "ROOM2030") is
 # cut through these moved cameras.
 art_offset = [0, 3000, 0]
+
+# The hall's damask ceiling and its moulding stand below every 2F camera.
+[[hide]]
+camera = 0
+groups = ["ceiling_low"]
+[[hide]]
+camera = 1
+groups = ["ceiling_low"]
+[[hide]]
+camera = 2
+groups = ["ceiling_low"]
+[[hide]]
+camera = 3
+groups = ["ceiling_low"]
+[[hide]]
+camera = 4
+groups = ["ceiling_low"]

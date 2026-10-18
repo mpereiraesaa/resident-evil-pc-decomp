@@ -40,7 +40,8 @@ typedef DWORD32 MarniHandle;
 typedef enum MarniSampler : DWORD32 {
     MARNI_SAMPLER_LINEAR = 0,   // smooth bilinear (legacy default for fonts/UI)
     MARNI_SAMPLER_POINT  = 1,   // nearest-neighbour, matches original PSX pixel art
-    MARNI_SAMPLER_LINEAR_WRAP = 2,   // bilinear, repeating (tiled Room3D surfaces)
+    MARNI_SAMPLER_LINEAR_WRAP = 2,   // anisotropic, mipmapped, repeating (tiled Room3D surfaces)
+    MARNI_SAMPLER_LINEAR_ANISO = 3,  // anisotropic, mipmapped, clamped (Room3D pictures: doors, paintings)
 } MarniSampler;
 
 // Per-sprite blend mode requested by callers (AddTintSprite/AddFadePoly/etc.).
@@ -199,6 +200,12 @@ public:
     // opaque MarniHandle (>0) or MARNI_NULL_HANDLE on failure.
     MarniHandle CreateTexture(int width, int height, int bpp, const void* pixelData,
                               int* outWidth /*=NULL*/, int* outHeight /*=NULL*/);
+
+    // The same for a 32-bit RGBA image drawn at a distance and at grazing
+    // angles (Room3D's surfaces): with its full mip chain (MarniMips.h), for
+    // the mipmapped samplers above. Without mips a tiled marble floor or
+    // panelled wall shimmers and aliases a few metres away.
+    MarniHandle CreateTextureMipmapped(int width, int height, const void* rgbaPixels);
 
     // Create/refresh a texture from an existing CMarniBits software surface
     // (used by the original "software framebuffer" -> present path). The bits'

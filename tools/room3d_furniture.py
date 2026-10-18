@@ -856,3 +856,76 @@ def dining_chair(mesh, o, floor, use):
     base = np.array(frame.at(30 + depth / 2, lo, w0))
     rim = [tuple(base + ew * u + up * v) for u, v in outline[2:]] + [tuple(base + ew * 0.0 + up * 0.0)]
     polyline_tube(mesh, rim, 22, wood, segments=6)
+
+
+def arch_panel(mesh, line_point, along_dir, out_dir, a, b, bottom, spring, crown, use, material, rim="wood",
+               depth=30, rim_radius=28):
+    """A shallow recess panel with a segmental-arch head on a wall (ROOM1060's
+    south wall either side of the entrance): a closed slab `depth` thick from
+    the wall, its outline [a, b] along the wall from `bottom` up to `spring`
+    at the sides and `crown` at the middle (room y down), and a round wooden
+    rim along its arch and sides. `line_point` is a point of the wall's
+    plane; `along_dir`, `out_dir` unit (x, z) along the wall and into the
+    room."""
+    o = np.array(line_point, float)
+    eu = np.array((along_dir[0], 0.0, along_dir[1]))
+    n = np.array((out_dir[0], 0.0, out_dir[1]))
+    up = np.array((0.0, -1.0, 0.0))
+    half, rise = (b - a) / 2, spring - crown
+    radius = (half * half + rise * rise) / (2 * rise)
+    steps = 12
+    arc = []
+    for k in range(steps + 1):
+        u = -half + 2 * half * k / steps
+        arc.append((half + u, (spring - crown) - (radius - math.sqrt(max(radius * radius - u * u, 0.0)))))
+    h0 = bottom - spring
+    outline = [(0.0, 0.0), (2 * half, 0.0)] + [(u, h0 + v) for u, v in reversed(arc)]
+    origin = o + eu * a
+    origin[1] = bottom
+    # prism() extrudes against eu x ev: start on the side that keeps the slab in front of the wall
+    ncross = np.cross(eu, up)
+    start = origin + (n * depth if float(ncross @ n) > 0 else 0)
+    prism(mesh, outline, tuple(start), tuple(eu), tuple(up), depth, use(material))
+    rimpts = [tuple(origin + n * depth + eu * u + up * (h0 + v)) for u, v in arc]   # along the arch only
+    polyline_tube(mesh, rimpts, rim_radius, use(rim), segments=6)
+
+
+def pedestal_table(mesh, o, floor, use):
+    """A small round pedestal table (ROOM1060's, under the typewriter): a
+    moulded top, a turned column with rings, three feet curving out to the
+    floor, and a velvet cloth over the top hanging `drop` down all round in
+    loose folds (its hem dips between `folds` points). `top` is the top's
+    upper face."""
+    x, z = o["at"]
+    r, top = o.get("radius", 600), o.get("top", floor - 1550)
+    wood, cloth = use(o.get("material", "wood")), use(o.get("cloth", "velvet"))
+    mesh.lathe(x, z, [(r * 0.92, top + 60), (r, top + 30), (r * 0.98, top)], wood, segments=24)
+    column = [(140, top + 60), (90, top + 140), (110, top + 260), (70, top + 380), (85, (top + floor) / 2 - 80),
+              (130, (top + floor) / 2), (85, (top + floor) / 2 + 80), (65, floor - 380), (110, floor - 300),
+              (150, floor - 260)]
+    mesh.lathe(x, z, list(reversed(column)), wood, segments=16)
+    for k in range(3):
+        a = k * math.tau / 3 + o.get("phase", 0.4)
+        c, s = math.cos(a), math.sin(a)
+        path = [(x + c * 90, floor - 280, z + s * 90), (x + c * 260, floor - 240, z + s * 260),
+                (x + c * 420, floor - 110, z + s * 420), (x + c * 520, floor - 40, z + s * 520),
+                (x + c * 560, floor - 60, z + s * 560)]
+        polyline_tube(mesh, path, 32, wood, segments=6)
+    if o.get("cloth"):
+        drop, folds, n = o.get("drop", 500), o.get("folds", 7), 28
+        rc = r + 25
+        top_ring = [(x + rc * math.cos(t), top - 12, z + rc * math.sin(t)) for t in (j * math.tau / n for j in range(n))]
+        hem = []
+        for j in range(n):
+            t = j * math.tau / n
+            wave = 0.5 + 0.5 * math.cos(folds * t)
+            rr = rc + 40 + 50 * wave
+            hem.append((x + rr * math.cos(t), top - 12 + drop * (0.75 + 0.25 * wave), z + rr * math.sin(t)))
+        centre = (x, top - 12, z)
+        mesh.poly_away(top_ring, cloth, (x, top + 50, z))
+        inside = (x, top + drop / 2, z)
+        for j in range(n):
+            i2 = (j + 1) % n
+            mesh.poly_away([top_ring[j], top_ring[i2], hem[i2], hem[j]], cloth, inside)
+            # the skirt's inner face, so the cloth has thickness from below
+            mesh.poly_away([hem[j], hem[i2], top_ring[i2], top_ring[j]], cloth, centre)

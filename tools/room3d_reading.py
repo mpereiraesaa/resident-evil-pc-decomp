@@ -926,7 +926,7 @@ class Builder:
             if "uv_period" in e:
                 if "like" in e:
                     raise ValueError("exemplar uv_period cannot override a like exemplar; define its own camera/UV frame")
-                if "camera" not in e:
+                if "camera" not in e and "texture" not in e:
                     raise ValueError("exemplar uv_period requires its own camera and UV frame")
         tiles = {}
         for name, e in given.items():
@@ -934,13 +934,15 @@ class Builder:
             while "like" in e and e["like"] in given and e["like"] not in seen:
                 seen.add(e["like"])
                 e = given[e["like"]]
-            if "camera" in e:
+            if "camera" in e or "texture" in e:
                 tiles[name] = e
         brightness = self.reading.get("static_brightness", {})
         gain = self.reading.get("static_gain", 1.0)
         self.palette.static_gain = gain
         for name, e in tiles.items():
-            side = 2 * e["side"]
+            # A generated library texture (`texture`) covers `tile` room units;
+            # a square of art repeats mirrored, every 2 * side.
+            side = e["tile"] if "texture" in e else 2 * e["side"]
             self.palette.extra.setdefault(name, {})["tile"] = (side, side)
             self.palette.static[name] = brightness.get(name, 1.0) * gain
             if {"uv_origin", "uv_axes", "uv_period"} & set(e):
@@ -1613,10 +1615,15 @@ class Builder:
             d = SIDES[side]
             stone = self.use(w.get("frame", "stone"))
             if kind == "fanlight":
-                glass = self.use("fanlight")
+                glass = self.use(w.get("glass", "fanlight"))
                 r, sill = w["radius"], w["sill"]
                 z = line + d[2] * 60
                 n = 16
+                if self.reading.get("static_paint") and w.get("art"):
+                    # The half disc, tracery and all, one picture from the art.
+                    origin = (along + r, sill, z) if d[2] > 0 else (along - r, sill, z)
+                    eu = (-1, 0, 0) if d[2] > 0 else (1, 0, 0)
+                    glass = self._art_leaf(origin, eu, (0, -1, 0), 2 * r, r, dict(w, mirror=False), "fanlight")
                 arc = [(along + r * math.cos(t * math.pi / n), sill - r * math.sin(t * math.pi / n), z) for t in range(n + 1)]
                 mesh.poly(list(reversed(arc)) if d[2] > 0 else arc, glass)
                 mesh.box((along - r - 380, sill, min(line, z)), (along + r + 380, sill + 300, max(line, z) + 200), stone)
@@ -2392,6 +2399,12 @@ class Builder:
                 self._chest(o)
             elif kind == "bottle":
                 furniture.bottle(mesh, o, floor, self.use)
+            elif kind == "table_round" and o.get("style") == "pedestal":
+                furniture.pedestal_table(mesh, o, floor, self.use)
+                if o.get("with") == "typewriter":
+                    tx, tz = o.get("typewriter_at", o["at"])
+                    furniture.typewriter(mesh, tx, tz, o.get("top", floor - 1550) - 12, self.use,
+                                         facing=o.get("keys", "south"))
             elif kind == "table_round":
                 self._table(o)
             elif kind == "lamp_post":
@@ -2447,8 +2460,14 @@ class Builder:
                     pieces.append((cursor, b))
                 for p0, p1 in pieces:
                     wall_rect(mesh, side, line + (d[0] + d[2]) * inset, p0, p1, bottom, top, material)
+                    if o.get("panels"):
+                        # Raised fields on the band (a gallery's wainscot), as the shell's dado_panels.
+                        spec = o["panels"]
+                        raised_panels(mesh, side, line + (d[0] + d[2]) * inset, p0, p1,
+                                      bottom - spec.get("margin", 90), top + 90 + spec.get("margin", 90), spec, material)
                     if o.get("rail", True):
-                        skirting_box(mesh, side, line, p0, p1, 90, 60, self.use("wood"), floor=top + 90, raised=True)
+                        skirting_box(mesh, side, line, p0, p1, 90, 60, self.use(o.get("rail_material", "wood")),
+                                     floor=top + 90, raised=True)
             elif kind == "table" and o.get("style") == "writing":
                 furniture.writing_desk(mesh, o, floor, self.use)
             elif kind == "table" and o.get("style") == "desk":
@@ -2500,6 +2519,16 @@ class Builder:
                     mesh.box((x + half - 50, back_top, z - half), (x + half, seat_y, z + half), wood)
             elif kind == "fireplace" and o.get("style") == "arched":
                 furniture.arched_fireplace(mesh, o, floor, self.use)
+            elif kind == "arch_panel":
+                side = o["wall"]
+                a_, b_ = o["span"]
+                line = o.get("line", self._wall_line(side, (a_ + b_) / 2))
+                d = SIDES[side]
+                along = (1.0, 0.0) if side in ("north", "south") else (0.0, 1.0)
+                point = (line, 0.0, 0.0) if side in ("west", "east") else (0.0, 0.0, line)
+                furniture.arch_panel(mesh, point, along, (d[0], d[2]), a_, b_, o["bottom"], o["spring"], o["crown"],
+                                     self.use, o.get("material", "plaster"), rim=o.get("rim", "wood"),
+                                     depth=o.get("depth", 30))
             elif kind == "vase":
                 furniture.vase_on_stand(mesh, o, floor, self.use)
             elif kind == "fireplace":
@@ -3496,6 +3525,11 @@ def paint_door_leaves(builder, rdt, out, path=None):
         print(f"{material}: {share:.0%} of the leaf from the art")
 
 
+# Seamless material textures generated from the HD art for the new meshes
+# (build/texgen/make_texture.py), outside git like the HD backgrounds.
+TEXTURE_LIBRARY = Path(__file__).resolve().parents[3] / "texgen" / "library"
+
+
 def _checker_tile(tile, e, source, cameras, build_patch_texture, namespace):
     """A two-tone tiled floor (exemplar `checker`): the exemplar's own
     rectangle (at, a, b) is one tile, `checker = {camera, at, a, b, gain}` a
@@ -3525,6 +3559,25 @@ def _checker_tile(tile, e, source, cameras, build_patch_texture, namespace):
     return np.concatenate([top, bottom], axis=0)
 
 
+def _grout_tile(tile, e):
+    """Joints round every tile of a static texture (exemplar `grout = {width,
+    color}`): the texture is a 2 x 2 mirror of the square, each quadrant one
+    tile, so a line `width` room units wide (half on each side of the edge)
+    goes round each quadrant. For a joint-free square of a tiled floor whose
+    joints the art's camera does not place on a grid."""
+    g = e["grout"]
+    if not isinstance(g, dict) or "width" not in g:
+        raise ValueError("exemplar grout needs {width, color}")
+    n = tile.shape[0]
+    half = max(1, int(round(g["width"] / (2 * e["side"]) * (n / 2))))
+    colour = np.asarray(g.get("color", (30, 30, 30)), float)
+    out = tile.copy()
+    lines = [i % n for k in (0, n // 2) for i in range(k - half, k + half)]
+    out[lines, :] = colour
+    out[:, lines] = colour
+    return out
+
+
 def cut_static_tiles(builder, rdt, out):
     """Static paint: each tiled material's texture is its square of art, cut
     the way the runtime cuts it (room3d_render.build_patch_texture)."""
@@ -3533,9 +3586,44 @@ def cut_static_tiles(builder, rdt, out):
     from types import SimpleNamespace
     from room3d_render import build_patch_texture, screen_of
     source = ArtSource(builder, rdt)
+    written = {}
     for name, e in builder.static_tiles.items():
         spec = builder.palette.spec.get(name)
         if not spec or "map" not in spec:
+            continue
+        if "texture" in e:
+            # A seamless high-resolution texture made for the new mesh from
+            # the HD art (build/texgen). Materials that take the same one
+            # (a `like` alias) share its file: the runtime uploads it once.
+            key = (e["texture"], e.get("texture_size"), repr(e.get("grout")), e.get("contrast"), e.get("gain"))
+            if key in written:
+                (out / spec["map"]).unlink(missing_ok=True)   # its own procedural copy, now unused
+                spec["map"] = written[key]
+                print(f"{name}: shares {written[key]}")
+                continue
+            written[key] = spec["map"]
+            library = TEXTURE_LIBRARY / f"{e['texture']}.png"
+            if not library.exists():
+                raise ValueError(f"{name}: no library texture {library}")
+            image = Image.open(library).convert("RGB")
+            if e.get("texture_size") and image.size[0] != e["texture_size"]:
+                image = image.resize((e["texture_size"], e["texture_size"]), Image.LANCZOS)
+            if "grout" in e:
+                # One slab per texture: its joint runs round the edge (half on each side as it wraps).
+                a_ = np.asarray(image, np.float32).copy()
+                n = a_.shape[0]
+                half = max(1, int(round(e["grout"]["width"] / e["tile"] * n / 2)))
+                lines = [i % n for i in range(-half, half)]
+                a_[lines, :] = e["grout"].get("color", (30, 30, 30))
+                a_[:, lines] = e["grout"].get("color", (30, 30, 30))
+                image = Image.fromarray(a_.astype(np.uint8))
+            if "contrast" in e or "gain" in e:
+                a_ = np.asarray(image, np.float32)
+                mean = a_.reshape(-1, 3).mean(axis=0)
+                a_ = (mean + (a_ - mean) * e.get("contrast", 1.0)) * e.get("gain", 1.0)
+                image = Image.fromarray(np.clip(a_, 0, 255).astype(np.uint8))
+            image.save(out / spec["map"])
+            print(f"{name}: library texture {e['texture']} ({image.size[0]} px over {e['tile']} units)")
             continue
         cameras = source.cameras(e.get("room"), e.get("dy", 0))
         image = source.image(e.get("room"), e["camera"])
@@ -3561,6 +3649,8 @@ def cut_static_tiles(builder, rdt, out):
         if "gain" in e:
             # A square cut from shade, the material lighter in the art elsewhere.
             tile = np.minimum(tile * e["gain"], 255.0)
+        if "grout" in e:
+            tile = _grout_tile(tile, e)
         if "contrast" in e:
             # Calm a square whose light still varies across it (bands repeating).
             mean = tile.reshape(-1, 3).mean(axis=0)
@@ -3590,11 +3680,15 @@ def build_reading(path, rdt, out, originals=None):
     builder.palette.write_textures(out, reading.get("seed", 1))
     paint_door_leaves(builder, rdt, out, path)
     cut_static_tiles(builder, rdt, out)
+    write_mtl(out, name, builder.palette.spec)   # again: shared library maps renamed some materials' files
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")
     # The runtime takes 200000 triangles and 400000 vertices after the
-    # projection split, which roughly doubles a mesh.
-    if size > 24 * 1024 * 1024 or mesh.triangles > 90000 or mesh.vertex_count > 180000:
+    # projection split, which roughly doubles a mesh. A static-paint room is
+    # never split (nothing is projected): it may use the loader's whole budget.
+    split = 1 if reading.get("static_paint") else 2
+    if (size > 24 * 1024 * 1024 * (2 // split) or mesh.triangles * split > 190000
+            or mesh.vertex_count * split > 380000):
         raise SystemExit("exceeds the Room3D loader limits")
     cameras = len(builder.room["cameras"])
     preview(out, name, rdt)

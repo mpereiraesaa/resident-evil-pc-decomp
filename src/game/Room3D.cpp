@@ -31,7 +31,7 @@ namespace {
 
 const size_t kMaxObjBytes = 64 * 1024 * 1024;   // split, projected meshes of the big halls run past 16 MiB
 const size_t kMaxMtlBytes = 1024 * 1024;
-const size_t kMaxPngBytes = 16 * 1024 * 1024;
+const size_t kMaxPngBytes = 64 * 1024 * 1024;   // 4096 x 4096 generated material textures (build/texgen)
 const size_t kMaxTexturePixels = 4096 * 4096;
 const size_t kMaxVertices = 400000;
 const size_t kMaxTexcoords = 400000;
@@ -495,7 +495,7 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             // filtered; a square of art tiled by world-mapped UVs also repeats.
             TextToken mode;
             if (NextToken(line, &tokenOffset, &mode)) {
-                if (TokenEquals(mode, "linear")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR;
+                if (TokenEquals(mode, "linear")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR_ANISO;
                 else if (TokenEquals(mode, "linear_wrap")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR_WRAP;
             }
         } else if (current >= 0 && TokenEquals(kind, "map_Kd")) {
@@ -548,6 +548,17 @@ void LoadMaterialTextures(const std::string& objDirectory,
     for (size_t i = 0; i < materials->size(); ++i) {
         Material& material = (*materials)[i];
         if (!material.used || material.diffuseMap[0] == '\0') continue;
+        // Materials that name the same image share its texture: the generated
+        // 4K library maps are large, one upload each is enough.
+        bool shared = false;
+        for (size_t j = 0; j < i && !shared; ++j) {
+            const Material& earlier = (*materials)[j];
+            if (earlier.texture != MARNI_NULL_HANDLE && strcmp(earlier.diffuseMap, material.diffuseMap) == 0) {
+                material.texture = earlier.texture;
+                shared = true;
+            }
+        }
+        if (shared) continue;
         const std::string textureName(material.diffuseMap);
         const std::string relative = objDirectory + textureName;
         if (!IsSafeRelativeAssetPath(textureName) || relative.size() >= 512)
@@ -581,7 +592,9 @@ void LoadMaterialTextures(const std::string& objDirectory,
             dbg_printf("[room3d] invalid PNG material texture: %s\n", texturePath);
             continue;
         }
-        material.texture = dx->CreateTexture(width, height, 32, rgba.data(), NULL, NULL);
+        // With its mip chain: the room's floors and walls are seen across the
+        // hall and at grazing angles (MarniMips.h, the anisotropic samplers).
+        material.texture = dx->CreateTextureMipmapped(width, height, rgba.data());
         if (material.texture == MARNI_NULL_HANDLE)
             dbg_printf("[room3d] could not upload material texture: %s\n", texturePath);
     }
@@ -913,7 +926,7 @@ MarniHandle MakeDetailTexture(int kind)
         const unsigned int g = (unsigned int)(v * 255.0f + 0.5f);
         rgba[k] = 0xFF000000u | (g << 16) | (g << 8) | g;
     }
-    return Marni_DX()->CreateTexture(n, n, 32, rgba.data(), NULL, NULL);
+    return Marni_DX()->CreateTextureMipmapped(n, n, rgba.data());
 }
 
 int DetailClass(const char* material)
@@ -1068,7 +1081,7 @@ MarniHandle BuildPatchTexture(const MaterialPatch& patch, const std::vector<unsi
     // Texels per unit: n across the patch's side, but never more than the
     // background itself had there.
     *density = (sideA < sideB ? sideA : sideB) / patch.side;
-    return Marni_DX()->CreateTexture(2 * n, 2 * n, 32, rgba.data(), NULL, NULL);
+    return Marni_DX()->CreateTextureMipmapped(2 * n, 2 * n, rgba.data());
 }
 
 bool LoadRoomMesh()
@@ -1083,8 +1096,11 @@ bool LoadRoomMesh()
         MarniDX* previousDx = Marni_DX();
         if (previousDx != NULL) {
             for (size_t i = 0; i < s_materials.size(); ++i) {
-                if (s_materials[i].texture != MARNI_NULL_HANDLE)
-                    previousDx->DestroyTexture(s_materials[i].texture);
+                if (s_materials[i].texture == MARNI_NULL_HANDLE) continue;
+                bool earlier = false;   // a texture shared with an earlier material is freed once
+                for (size_t j = 0; j < i && !earlier; ++j)
+                    earlier = s_materials[j].texture == s_materials[i].texture;
+                if (!earlier) previousDx->DestroyTexture(s_materials[i].texture);
             }
         }
         for (int k = 0; k < 32; ++k) {

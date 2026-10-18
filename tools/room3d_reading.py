@@ -572,6 +572,7 @@ class Palette:
         self.tints = {}
         self.extra = {}
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
+        self.static_frames = {}  # optional continuous UV frame, independent of face normals
         self.static_gain = None   # static paint: every lit surface's brightness (the rig's shading kept)
         for name, value in reading.get("materials", {}).items():
             if name in self.spec and "kd" in self.spec[name] and not isinstance(value, dict):
@@ -596,6 +597,8 @@ class Palette:
                                    map=name.replace(".", "-") + ".png",
                                    tile=tuple(self.extra[name]["tile"]),
                                    static_light=self.static[name], sampler="linear_wrap")
+            if name in self.static_frames:
+                self.spec[name]["leaf"] = self.static_frames[name]
             return name
         if name in self.spec:
             return name
@@ -615,6 +618,8 @@ class Palette:
             self.spec[name]["sampler"] = "linear_wrap"
         elif self.static_gain is not None and not self.spec[name].get("emissive"):
             self.spec[name]["static_light"] = self.static_gain    # procedural, lit as the tiles
+        if name in self.static_frames:
+            self.spec[name]["leaf"] = self.static_frames[name]
         return name
 
     def write_textures(self, out, seed):
@@ -846,6 +851,9 @@ class Builder:
         self.zones = reading["zone"]
         self._raise_ceilings()
         self.floor = reading.get("shell", {}).get("floor", 0)
+        if not reading.get("static_paint") and any(
+                {"flatten_light", "uv_origin", "uv_axes"} & set(e) for e in reading.get("exemplar", [])):
+            raise ValueError("exemplar flatten_light/UV frames require static_paint")
         header = (
             "# Built by tools/room3d_reading.py from a room reading; RE1 room units, -Y up.",
             f"# {reading.get('title', reading['room'])}: shell from the reading's zones, kinds from the library.",
@@ -880,6 +888,17 @@ class Builder:
             side = 2 * e["side"]
             self.palette.extra.setdefault(name, {})["tile"] = (side, side)
             self.palette.static[name] = brightness.get(name, 1.0) * gain
+            if {"uv_origin", "uv_axes"} & set(e):
+                origin, axes = e.get("uv_origin"), e.get("uv_axes")
+                if (not isinstance(origin, (list, tuple)) or len(origin) != 3
+                        or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                               or not math.isfinite(v) for v in origin)
+                        or axes not in ("xy", "xz", "yx", "yz", "zx", "zy")
+                        or isinstance(e["side"], bool) or not isinstance(e["side"], (int, float))
+                        or not math.isfinite(side) or side <= 0):
+                    raise ValueError("exemplar UV frame needs finite XYZ uv_origin, two distinct uv_axes and positive side")
+                unit = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}
+                self.palette.static_frames[name] = (tuple(origin), unit[axes[0]], unit[axes[1]], side, side)
         return tiles
 
     def _cameras_behind(self, side, fixed, a, b, margin=None):
@@ -3047,6 +3066,11 @@ def _stretch_reading(reading):
     (ModernLayout moves the collision and door zones the same way). Exemplar
     squares keep the original coordinates: they point at the art."""
     f = stretch_function(reading.get("stretch_x", []), shifts=reading.get("shift_x", []))
+    # The frame anchors paint on the widened mesh; its source square still
+    # points into the original art and must not move horizontally.
+    for e in reading.get("exemplar", []):
+        if isinstance(e.get("uv_origin"), list) and len(e["uv_origin"]) == 3:
+            e["uv_origin"] = [f(e["uv_origin"][0]), *e["uv_origin"][1:]]
 
     def xs(values, idx):
         return [f(v) if k in idx else v for k, v in enumerate(values)]
@@ -3118,7 +3142,7 @@ def load_reading(path, stretch=True):
         # Static paint: the base's squares, moved with it, cut from its room's art.
         e.setdefault("room", base_spec["reading"])
         e["dy"] = e.get("dy", 0) + dy
-        for key in ("at", "a", "b"):
+        for key in ("at", "a", "b", "uv_origin"):
             if isinstance(e.get(key), list):
                 e[key] = [e[key][0], e[key][1] + dy, e[key][2]]
     # Things painted from the art as one picture (doors, rugs, a window marked
@@ -3245,7 +3269,8 @@ def cut_static_tiles(builder, rdt, out):
         patch = SimpleNamespace(origin=np.array([x, y, z], float),
                                 a=np.array(e.get("a", [x + side, y, z]), float),
                                 b=np.array(e.get("b", [x, y, z + side]), float))
-        tile, density = build_patch_texture(patch, cameras[e["camera"]], image)
+        tile, density = build_patch_texture(patch, cameras[e["camera"]], image,
+                                            flatten_light=e.get("flatten_light", True))
         if tile is None:
             if name.split(".")[0] in SOLIDS:
                 raise ValueError(f"{name}: its explicit static square is behind camera {e['camera']}")

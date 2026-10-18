@@ -269,9 +269,14 @@ def screen_of(points, camera, width, height):
     return sx, sy, z
 
 
-def build_patch_texture(patch, camera, image):
-    """BuildPatchTexture: the square resampled through the camera, lighting
-    flattened, mirrored to 2n x 2n. Returns (tile RGB float 0-255, density)."""
+def build_patch_texture(patch, camera, image, *, flatten_light=True):
+    """BuildPatchTexture: resample and mirror the square to 2n x 2n.
+
+    Lighting is flattened by default. Static metal exemplars can preserve
+    photographed highlights with flatten_light=False. Returns RGB and density.
+    """
+    if not isinstance(flatten_light, bool):
+        raise ValueError("exemplar flatten_light must be true or false")
     height, width = image.shape[:2]
     corners = np.array([patch.origin, patch.a, patch.b], float)
     sx, sy, z = screen_of(corners, camera, width, height)
@@ -307,7 +312,7 @@ def build_patch_texture(patch, camera, image):
         blur = ((csum.take(range(width_k, width_k + n), axis=axis)
                  - csum.take(range(0, n), axis=axis)) / width_k).astype(np.float32)
     factor = np.clip(mean / np.maximum(blur, 1.0), 0.5, 2.0)
-    flat = np.minimum(tile * factor[..., None], 255.0)
+    flat = np.minimum(tile * factor[..., None], 255.0) if flatten_light else tile
     mirrored = np.concatenate([flat, flat[:, ::-1]], axis=1)
     mirrored = np.concatenate([mirrored, mirrored[::-1]], axis=0)
     density = max(side_a, side_b) / max(np.linalg.norm(patch.a - patch.origin),

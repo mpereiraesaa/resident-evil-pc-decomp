@@ -83,6 +83,10 @@ other objects. Coordinates are rounded in the shared base frame, so storey
 copies retain the same shape. The diagnostic views in
 `tests/fixtures/room3d-shapes/precision/` show a thin globe and a closed
 panelled leaf without depending on any game assets.
+The projection pass retains the original XYZ text for unchanged source
+corners, including these sub-unit coordinates. Newly interpolated split
+vertices keep their existing formatter; an unpainted precise object is not
+rounded again merely because it passed through projection.
 
 Every closed door carries its `door_N` shell group, so the modern camera and
 body sweep see the leaf and casing. A custom `group` remains an additional

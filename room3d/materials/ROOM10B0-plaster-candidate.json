@@ -192,11 +192,42 @@
     "runtime": "current-main mip/aniso code tested in private native session",
     "full_room_gate": "not rerun; v50 manual acceptance still open",
     "paint_audits": {
-      "status": "running",
-      "session_id": 10847,
-      "status_file": "build/qa/material-support-codex/adopted-a-paint-status.json",
-      "log": "build/qa/material-support-codex/adopted-a-paint.log",
-      "limits": "No paint-audit pass claimed until all worker results are inspected."
+      "status": "terminal",
+      "rooms": [
+        {
+          "room": "room10b0",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room10b0/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        },
+        {
+          "room": "room2070",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room2070/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        },
+        {
+          "room": "room60b0",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room60b0/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        },
+        {
+          "room": "room7070",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room7070/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        }
+      ],
+      "limits": "Automated paint checks only; manual room acceptance remains open."
     }
   }
 }

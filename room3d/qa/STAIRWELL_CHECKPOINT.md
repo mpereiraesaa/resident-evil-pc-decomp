@@ -14,7 +14,8 @@ two free views were reviewed offline, plus eight Chris native component images
 across all four variants. The existing 3600-unit repeat period remains. Fine
 grain improves; historical changed-pixel colour MAE is slightly worse
 (12.68 → 13.37), so this is not a colour/source-fit improvement claim. The
-upper plaster map is unchanged. Full room gates/manual acceptance remain open.
+upper plaster map is unchanged. All four automated paint audits pass (122 objects each). Full room gates/manual
+acceptance remain open.
 Generated maps live outside git under `build/texgen/library`; the tracked
 provenance records their hashes, reference crop, prompts and limitations.
 

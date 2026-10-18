@@ -240,7 +240,25 @@ def rectify(leaf, cameras, art, triangles, shell=None):
         # may be emitted facing the wall); the rays leave from that side.
         normal = facing if np.dot(eye - centre, facing) > 0 else -facing
         sx, sy, z = project(corners, camera)
-        if (z <= NEAR).any() or sx.max() < 0 or sx.min() > 320 or sy.max() < 0 or sy.min() > 240:
+        if (z <= NEAR).all():
+            continue
+        if (z <= NEAR).any():
+            # A long rug/ceiling can pass behind a camera which still sees
+            # much of it. Clip only the bounds polygon; the existing grid
+            # and texel depth masks retain just its visible portion.
+            clipped = []
+            plane = NEAR + 0.01
+            for i in range(len(corners)):
+                a, b = corners[i - 1], corners[i]
+                za, zb = z[i - 1], z[i]
+                if (za > plane) != (zb > plane):
+                    clipped.append(a + (b - a) * ((plane - za) / (zb - za)))
+                if zb > plane:
+                    clipped.append(b)
+            if not clipped:
+                continue
+            sx, sy, _ = project(np.asarray(clipped), camera)
+        if sx.max() < 0 or sx.min() > 320 or sy.max() < 0 or sy.min() > 240:
             continue
         # Triangles in front of the leaf in this camera's view: candidates to hide it.
         tx, ty, tz = project(triangles.reshape(-1, 3), camera)
@@ -345,6 +363,10 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     triangles, shell = mesh_triangles(mesh_lines, shell=True)
     shares = {}
     for leaf in leaves:
+        gain = leaf.get("gain", 1)
+        if (isinstance(gain, bool) or not isinstance(gain, (int, float))
+                or not np.isfinite(gain) or gain <= 0):
+            raise ValueError("art_gain must be a finite positive number")
         cameras = cameras_of(leaf)
         art = {i: art_of(leaf, i) for i in cameras}
         if "source_mesh_lines" in leaf:
@@ -356,6 +378,8 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         colour, filled, share = rectify(leaf, cameras, art, occluders, shell_of)
         if leaf.get("rebuild_below"):
             colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
+        if gain != 1:
+            colour = np.clip(colour * gain, 0, 255)
         path = out / leaf["map"]
         procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)
@@ -369,6 +393,13 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         if not source.exists():
             print(f"{leaf['material']}: {leaf['art_from']} not built yet, its own picture kept")
             continue
-        Image.open(source).save(out / leaf["map"])
+        with Image.open(source) as original:
+            result = original.copy()
+            if leaf.get("gain", 1) != 1:
+                rgb = np.asarray(original.convert("RGB"), np.float32)
+                result = Image.fromarray(np.clip(rgb * leaf["gain"], 0, 255).astype(np.uint8))
+                if "A" in original.getbands():
+                    result.putalpha(original.getchannel("A"))
+            result.save(out / leaf["map"])
         shares[leaf["material"]] = 1.0
     return shares

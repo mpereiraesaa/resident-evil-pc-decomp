@@ -906,3 +906,27 @@ instrumentation removed are `i-flicker-up-final` and `i-flicker-down-final`:
 one crossing each, supported arrivals, all 5/8 scenario steps complete, and no
 door/standalone frame after arrival. The Windows build, three 32-bit regressions,
 134 Python tests and platform boundary check pass.
+
+## Stair body clearance against the room mesh
+
+A wide stair profile previously constrained only the player's centre to its
+floor footprint. In the joined 10B/207 fixture, Chris could walk until his
+centre reached the east wall at x10850 or the north wall at z20232.
+`ModernStairs_ResolveMove` now sweeps the body's perimeter at three heights
+against the rendered shell, using the player's SCA radius plus its existing
+18-unit skin. Tangent movement continues along a wall. Faces below the
+supported route floor (within the exporter's 200-unit tread interpolation)
+remain climbable risers. This applies only to accepted modern stair movement.
+
+The 32-bit `modern_stairs_test.cpp` checks wall/corner clearance, sliding,
+head-height obstruction, supported risers, player-field synchronization and
+mode gating. The Windows build and platform-boundary check pass. Frozen
+runtime evidence is in `build/qa/mansion-codex/10b0/pair-runtime-v6-up` and
+`pair-runtime-v6-down`: Chris crosses the original stair slots in both
+directions and finishes on supported destination floors. The landings stop
+at x10406 and z19788, respectively, leaving 444 units to the drawn walls.
+All six captures were reviewed at their native 854x480 size.
+
+These checks establish those Chris traversals and shell-wall clearances.
+The room's art, relief, prop collision and full object review remain open;
+they are not room acceptance or runtime coverage of Jill/return variants.

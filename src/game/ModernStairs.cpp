@@ -18,6 +18,7 @@ extern void ModernCamera_Update(void);
 extern unsigned int Room3D_MeshFingerprint(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
 extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
+extern float Room3D_Raycast(const float[3], const float[3], float, int);
 extern int door_try_enter(unsigned char* entry);
 namespace {
 using namespace ModernGeometry;
@@ -147,6 +148,61 @@ bool Height(float x,float z,float oldY,float* y) {
     }
     return found && best<650;
 }
+// Port-only. A ramp replaces the original 2D stair blocker, but its floor
+// footprint is not the player's body. Sweep the body's perimeter against
+// the drawn shell so a wide landing cannot carry Chris into its outer wall.
+float ShellRay(const float start[3],const float direction[3],float length,float referenceY) {
+    float travelled=0;
+    for (int face=0;face<8 && travelled<length;++face) {
+        const float origin[3]={start[0]+direction[0]*travelled,
+            start[1]+direction[1]*travelled,start[2]+direction[2]*travelled};
+        const float hit=Room3D_Raycast(origin,direction,length-travelled,1);
+        if (hit>=length-travelled) return length;
+        const float distance=travelled+hit;
+        const float x=start[0]+direction[0]*distance,z=start[2]+direction[2]*distance;
+        const float y=start[1]+direction[1]*distance;
+        float floor;
+        // A perimeter point can meet the next riser before the player's
+        // centre climbs it. Only clear a face under that supported ramp's
+        // floor (including the exporter's 200-unit tread interpolation).
+        if (!Height(x,z,referenceY,&floor) || y<floor-200.0f) return distance;
+        travelled=distance+4.0f;
+    }
+    return std::fmin(travelled,length);
+}
+Vec3 ShellStep(Vec3 from,Vec3 to,float radius) {
+    Vec3 delta=to-from;float length=Length(delta);
+    if (length<0.001f) return to;
+    Vec3 direction=delta*(1.0f/length);float allowed=length;
+    const float diagonal=0.70710678f;
+    const float offsets[][2]={{0,0},{1,0},{-1,0},{0,1},{0,-1},
+        {diagonal,diagonal},{diagonal,-diagonal},{-diagonal,diagonal},{-diagonal,-diagonal}};
+    // Above the treads, through the torso and at the camera's eye level.
+    const float heights[]={900.0f,1700.0f,2700.0f};
+    const float ray[3]={direction.x,direction.y,direction.z};
+    for (float height:heights) for (const auto& offset:offsets) {
+        const float origin[3]={from.x+offset[0]*radius,from.y-height,from.z+offset[1]*radius};
+        const float hit=ShellRay(origin,ray,length,from.y);
+        // Raycast ignores hits <=1 unit; leave a skin beyond that tolerance
+        // so the next frame cannot start on the other side of the wall.
+        if (hit<length) allowed=std::fmin(allowed,std::fmax(0.0f,hit-4.0f));
+    }
+    return from+direction*allowed;
+}
+Vec3 ShellMove(Vec3 from,Vec3 to) {
+    float radius=440.0f;
+    if (g_playerEntity.Sca_info)
+        radius=(float)*(unsigned short*)(g_playerEntity.Sca_info+10)+18.0f;
+    Vec3 moved=ShellStep(from,to,radius);
+    if (Length(to-moved)<0.01f) return moved;
+    // Keep tangent movement when the diagonal meets a wall. Every remainder
+    // is swept too; this does not turn the stair edge into a full rollback.
+    Vec3 x=ShellStep(moved,{to.x,moved.y,moved.z},radius);
+    x=ShellStep(x,{x.x,to.y,to.z},radius);
+    Vec3 z=ShellStep(moved,{moved.x,moved.y,to.z},radius);
+    z=ShellStep(z,{to.x,to.y,z.z},radius);
+    return Length(to-x)<Length(to-z)?x:z;
+}
 }
 
 bool ModernStairs_ResolveMove(void) {
@@ -155,7 +211,7 @@ bool ModernStairs_ResolveMove(void) {
     int* t=g_playerEntity.scaMatrixData.localMatrix.t;
     // Only accept ordinary movement, never a script warp or collision push
     // into a different floor. The finite-width authored corridor replaces
-    // the original stair blocker while retaining the rest of room collision.
+    // the original stair blocker; the drawn shell retains body clearance.
     float dx=t[0]-(int)(unsigned short)g_playerEntity.position.x;
     float dz=t[2]-(int)(unsigned short)g_playerEntity.position.z;
     if (dx*dx+dz*dz>500*500) return false;
@@ -188,6 +244,16 @@ bool ModernStairs_ResolveMove(void) {
         t[0]=(int)clipped.x;t[2]=(int)clipped.z;y=clipped.y;
         dx=t[0]-previousX;dz=t[2]-previousZ;
     }
+    const Vec3 previous={(float)(unsigned short)g_playerEntity.position.x,
+        (float)(short)g_playerEntity.position.y,(float)(unsigned short)g_playerEntity.position.z};
+    const Vec3 moved=ShellMove(previous,{(float)t[0],y,(float)t[2]});
+    float clippedY;
+    if (Height(moved.x,moved.z,previous.y,&clippedY)) {
+        t[0]=(int)moved.x;t[2]=(int)moved.z;y=clippedY;
+    } else {
+        t[0]=(int)previous.x;t[2]=(int)previous.z;y=previous.y;
+    }
+    dx=t[0]-previous.x;dz=t[2]-previous.z;
     t[1]=(int)y;
     g_playerEntity.posY=(unsigned short)(short)t[1];
     g_playerEntity.position.x=(short)t[0];g_playerEntity.position.y=(short)t[1];g_playerEntity.position.z=(short)t[2];

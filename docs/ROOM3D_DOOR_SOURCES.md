@@ -23,3 +23,12 @@ that is hidden, badly measured or dark remains unsuitable.
 
 The existing integer and `"ROOM1060:5"` forms still copy an already-built
 door texture and require that donor to be built first.
+
+A door or flat picture may set `art_gain = 2.0` to expose its HD pixels after
+rectification and lower-panel reconstruction. The default is1. A borrowed
+built texture receives the target's gain after copying; a directly sampled
+counterpart receives it after sampling. Values must be finite and positive.
+This changes exposure, not missing geometry or missing picture content.
+`art_camera`, `art_exclusive` and `art_occlusion` also reach door leaves;
+exclusive camera selection prevents a different view supplying a foreign
+wall patch. Inspect the resulting full-size leaf before accepting it.

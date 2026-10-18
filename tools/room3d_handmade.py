@@ -204,17 +204,24 @@ class Mesh:
             self.rect(origin, eu, ev, lu, lv, material, flip)
 
     def sphere(self, centre, radius, material, rings=6, segments=10, stretch=1.0):
-        """Sphere; `stretch` scales it vertically (an egg or a hanging nest)."""
+        """Sphere; scalar stretch is vertical, XYZ stretch makes an ellipsoid."""
         cx, cy, cz = centre
+        if isinstance(stretch, (list, tuple)):
+            if (len(stretch) != 3 or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                                       or not math.isfinite(v) or v <= 0 for v in stretch)):
+                raise ValueError("sphere stretch needs three finite positive axis scales")
+            sx, sy, sz = stretch
+        else:
+            sx, sy, sz = 1.0, stretch, 1.0
         for i in range(rings):
             t0, t1 = math.pi * i / rings, math.pi * (i + 1) / rings
             for j in range(segments):
                 p0, p1 = math.tau * j / segments, math.tau * (j + 1) / segments
                 ring = []
                 for t, p in ((t0, p0), (t1, p0), (t1, p1), (t0, p1)):
-                    ring.append((cx + radius * math.sin(t) * math.cos(p),
-                                 cy - radius * stretch * math.cos(t),
-                                 cz + radius * math.sin(t) * math.sin(p)))
+                    ring.append((cx + radius * sx * math.sin(t) * math.cos(p),
+                                 cy - radius * sy * math.cos(t),
+                                 cz + radius * sz * math.sin(t) * math.sin(p)))
                 if i == 0:
                     ring = [ring[0], ring[1], ring[2]]
                 elif i == rings - 1:

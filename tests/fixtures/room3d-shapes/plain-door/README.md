@@ -4,7 +4,11 @@
 art shows a plain three-sided casing. The default remains `true`. The leaf,
 jambs, head, threshold and architrave remain in both variants.
 
-Regenerate the four native 854x480 shape diagnostics from the repository root:
+`frame_head_height` can measure the horizontal head independently from the
+jambs' `frame_width`; it defaults to that width. The wide variant uses 300-wide
+jambs and a 110-high head with no cap. Existing default variants stay unchanged.
+
+Regenerate the six native 854x480 shape diagnostics from the repository root:
 
 ```
 python tests/fixtures/room3d-shapes/plain-door/render.py --out tests/fixtures/room3d-shapes/plain-door

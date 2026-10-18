@@ -7,10 +7,11 @@ from room3d_audit import audit,read_marked
 
 
 class DoorFrameTests(unittest.TestCase):
-    def door(self,width=None,side='south',cap=None):
+    def door(self,width=None,side='south',cap=None,head=None):
         body=f'[[door]]\nwall="{side}"\nspan=[1900,3200]\ntop=-3000\n'
         if width is not None:body+=f'frame_width={width}\n'
         if cap is not None:body+=f'frame_cap={cap}\n'
+        if head is not None:body+=f'frame_head_height={head}\n'
         return build(body,top='door_art=true\n')
 
     def test_default_170_emits_identical_geometry_for_all_wall_directions(self):
@@ -66,6 +67,36 @@ class DoorFrameTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'frame_cap must be a boolean'):
                 self.door(cap=value)
 
+    def test_default_head_matches_jamb_width_for_each_wall_and_cap(self):
+        for side in ['south','north','east','west']:
+            for cap in ['true','false']:
+                with self.subTest(side=side, cap=cap):
+                    old, m = self.door(width=300, side=side, cap=cap)
+                    new, n = self.door(width=300, side=side, cap=cap, head=300)
+                    self.assertEqual(m.lines, n.lines)
+                    self.assertEqual(old.door_leaves, new.door_leaves)
+
+    def test_measured_thin_head_preserves_wide_jambs_and_leaf(self):
+        for side in ['south','north','east','west']:
+            for cap in ['true','false']:
+                with self.subTest(side=side, cap=cap), tempfile.TemporaryDirectory() as tmp:
+                    old, _ = self.door(width=300, side=side, cap=cap)
+                    new, mesh = self.door(width=300, side=side, cap=cap, head=110)
+                    self.assertEqual(old.door_leaves, new.door_leaves)
+                    p=Path(tmp)/'door.obj'; p.write_text('\n'.join(mesh.lines))
+                    self.assertNotIn('open-edges', audit(p)['door.0']['failures'])
+                    vs, fs, labels, _, _=read_marked(p)
+                    ps=vs[sorted({i for f,label in zip(fs,labels) if label=='door.0' for i in f})]
+                    along=0 if side in ('south','north') else 2
+                    extra=50 if cap=='true' else 0
+                    np.testing.assert_allclose([ps[:,along].min(),ps[:,along].max()], [1600-extra,3500+extra])
+                    np.testing.assert_allclose(ps[:,1].min(), -3180 if cap=='true' else -3110)
+
+    def test_invalid_head_height_fails(self):
+        for value in ['0','-1','nan','inf','true','"110"','[]']:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError,'frame_head_height must be a finite positive'):
+                self.door(head=value)
+
     def test_plain_casing_inherits_the_storey_translation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -74,7 +105,7 @@ class DoorFrameTests(unittest.TestCase):
                     'room="ROOM4020"\ndoor_art=true\n[shell]\nfloor=0\nceiling=-4200\n'
                     'auto_ceiling=false\n[[zone]]\nbox=[1764,2250,7074,8136]\n'
                     f'[[door]]\nwall="{side}"\nspan=[1900,3200]\ntop=-3000\n'
-                    'frame_cap=false\nframe_width=120\n')
+                    'frame_cap=false\nframe_width=120\nframe_head_height=110\n')
                 (root/'ROOM4021.toml').write_text('room="ROOM4021"\nbase={reading="ROOM4020",y=6800}\n')
                 points = []
                 for name, dy in [('ROOM4020',0), ('ROOM4021',6800)]:

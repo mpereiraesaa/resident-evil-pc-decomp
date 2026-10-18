@@ -1,4 +1,4 @@
-"""A closed oval escutcheon around a real keyhole opening, in a wall plane."""
+"""A closed escutcheon around a real keyhole opening, in a wall plane."""
 import math
 
 import numpy as np
@@ -21,6 +21,9 @@ def emit_keyhole_plate(mesh, spec, material, well_material=None):
     wall = spec.get('wall', 'south')
     if not isinstance(wall, str) or wall not in normals:
         raise ValueError('keyhole_plate wall must be south, north, west or east')
+    outline = spec.get('outline', 'ellipse')
+    if not isinstance(outline, str) or outline not in ('ellipse', 'rectangle'):
+        raise ValueError('keyhole_plate outline must be ellipse or rectangle')
     at, radii = spec.get('at'), spec.get('radii')
     if any(not isinstance(v, (list, tuple)) or len(v) != 2 for v in (at, radii)):
         raise ValueError('keyhole_plate needs two at coordinates and two radii')
@@ -37,10 +40,11 @@ def emit_keyhole_plate(mesh, spec, material, well_material=None):
         raise ValueError('keyhole_plate segments must be an integer from32 to256')
     if min(rx, ry, thick, radius, half) <= 0 or half >= radius or bottom <= hy + radius:
         raise ValueError('keyhole_plate needs positive dimensions and a narrow stem below the round head')
-    # Requiring the opening's bounding rectangle to fit the ellipse ensures
-    # all of its curved head and straight stem stay inside the solid rim.
+    # Keep the head and stem's bounding rectangle inside the solid rim.
     bound_y = max(abs(hy - radius), abs(bottom))
-    if (radius / rx)**2 + (bound_y / ry)**2 >= 1:
+    fits = ((radius / rx)**2 + (bound_y / ry)**2 < 1 if outline == 'ellipse'
+            else radius < rx and bound_y < ry)
+    if not fits:
         raise ValueError('keyhole_plate opening must leave metal around its bounding rectangle')
     well_keys = ('well_depth', 'well_thickness')
     if well_material is None and (any(k in spec for k in well_keys) or 'well_material' in spec):
@@ -63,13 +67,26 @@ def emit_keyhole_plate(mesh, spec, material, well_material=None):
         # Round in the base room, so storey shifts preserve every small edge.
         return tuple(float(f'{a:.3f}') - b for a, b in zip(p, phase))
 
+    angles = [math.tau*i/n for i in range(n)]
+    if outline == 'rectangle':
+        # A uniform ring rarely hits the exact corners. Include those rays
+        # explicitly so the outer edge is rectangular, without chamfers.
+        corners = [math.atan2(v - hy, u) % math.tau
+                   for u in (-rx, rx) for v in (-ry, ry)]
+        angles = sorted(corners + [a for a in angles if all(
+            abs((a - c + math.pi) % math.tau - math.pi) > 1e-10 for c in corners)])
     outer, inner = [], []
-    for i in range(n):
-        angle = math.tau*i/n
+    for angle in angles:
         dx, dy = math.cos(angle), math.sin(angle)
-        a = (dx/rx)**2 + (dy/ry)**2
-        b, c = 2*hy*dy/(ry*ry), (hy/ry)**2 - 1
-        distance = (-b + math.sqrt(b*b - 4*a*c))/(2*a)
+        if outline == 'ellipse':
+            a = (dx/rx)**2 + (dy/ry)**2
+            b, c = 2*hy*dy/(ry*ry), (hy/ry)**2 - 1
+            distance = (-b + math.sqrt(b*b - 4*a*c))/(2*a)
+        else:
+            tx = rx/abs(dx) if abs(dx) > 1e-12 else math.inf
+            ty = ((ry - hy)/dy if dy > 1e-12 else
+                  (-ry - hy)/dy if dy < -1e-12 else math.inf)
+            distance = min(tx, ty)
         outer.append((distance*dx, hy + distance*dy))
         distance = radius
         if dy > 0:
@@ -78,8 +95,8 @@ def emit_keyhole_plate(mesh, spec, material, well_material=None):
         inner.append((distance*dx, hy + distance*dy))
 
     faces = []
-    for i in range(n):
-        j = (i+1) % n
+    for i in range(len(outer)):
+        j = (i+1) % len(outer)
         a, b, c, d = [point(*uv, 0) for uv in (outer[i], outer[j], inner[j], inner[i])]
         aa, bb, cc, dd = [point(*uv, -thick) for uv in (outer[i], outer[j], inner[j], inner[i])]
         faces.extend([(material, p) for p in ([a, b, c, d], [aa, dd, cc, bb],

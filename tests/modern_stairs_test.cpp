@@ -12,13 +12,17 @@ int g_openMenuFlag=0,g_debugMenuOpen=0,g_pendingDoorRecord=0;
 int g_ScreenAccessReady=1,g_ScreenAccessCountdown=0;
 static bool configured=true,active=true,hasFloor=true,acceptDoor=true;
 static int floorCalls=0,loads=0,cameraUpdates=0;
+static int cameraContinuations=0;
+static const char* profilePath=nullptr;
+static bool destinationAvailable=false;
 static float wallX=1000000,wallZ=1000000,wallTop=-1000000,wallBottom=1000000;
 bool ModernCamera_Active(){return active;}
 bool ModernCamera_Enabled(){return configured;}
 void ModernCamera_Update(){++cameraUpdates;assert(g_roomId==3);assert(ModernStairs_TransitionActive());}
+void ModernCamera_ContinueSharedModel(){++cameraContinuations;assert(ModernStairs_TransitionActive());}
 unsigned char room_file_stage(){return g_stageId;}
 unsigned int Room3D_MeshFingerprint(){return 1;}
-bool Room3D_AssetMeshFingerprint(unsigned int,unsigned int,unsigned int,unsigned int*){return false;}
+bool Room3D_AssetMeshFingerprint(unsigned int,unsigned int,unsigned int,unsigned int* hash){*hash=2;return destinationAvailable;}
 bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=0;return hasFloor;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     assert(which==1);
@@ -31,7 +35,7 @@ float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     }
     return best;
 }
-extern "C" const char* ResolveAssetRoot(const char* p,char*,size_t){return p;}
+extern "C" const char* ResolveAssetRoot(const char* p,char*,size_t){return profilePath?profilePath:p;}
 const char* plat_normalize_path(const char* p,char*,size_t){return p;}
 void plat_debug_output(const char*){}
 BOOL plat_is_debugger_present(){return FALSE;}
@@ -69,6 +73,14 @@ static void Prepare(){
     static unsigned char record[24]={};record[10]=22;
     unsigned char* entry=g_RoomActionTable+4*12;entry[0]=1;entry[1]=1;
     *(unsigned char**)(entry+8)=record;g_RoomActionTail=entry;
+}
+static void LoadProfile(int version,const char* arrivals,bool destination=true){
+    FILE* file=tmpfile();assert(file);
+    fprintf(file,"RE1STAIRS %d\nmesh_fnv1a32 00000001\nramp 0 0 0 0 0 1000 600\nportal 4 0 0 200 450\ndestination 4 2 03 0 00000002\n%s",version,arrivals);
+    fflush(file);
+    char path[128];snprintf(path,sizeof(path),"/proc/self/fd/%d",fileno(file));
+    profilePath=path;destinationAvailable=destination;s_roomKey=-1;g_stageId=0;g_roomId=6;
+    Load();profilePath=nullptr;destinationAvailable=false;fclose(file);
 }
 int main(){
     static_assert(sizeof(void*)==4,"game regressions run as 32-bit");
@@ -124,7 +136,7 @@ int main(){
     configured=true;setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
     unsetenv("RE1_WALKABLE_STAIRS");hasFloor=false;ModernStairs_ApplyRoomArrival();assert(g_playerEntity.position.y==-2885);
     s_ramps.clear();hasFloor=true;ModernStairs_ApplyRoomArrival();assert(floorCalls==2);
-    active=true;Prepare();ModernStairs_Update();assert(loads==1 && cameraUpdates==1);
+    active=true;Prepare();ModernStairs_Update();assert(loads==1 && cameraUpdates==1 && cameraContinuations==0);
     assert(g_openMenuFlag==0 && !s_hasPendingArrival && s_transitionRecord==nullptr);
     assert(!ModernStairs_TransitionActive());
     assert(g_ScreenAccessReady==1 && g_ScreenAccessCountdown==0);
@@ -137,6 +149,35 @@ int main(){
     assert(ENTITY==(Entity*)&g_playerEntity && g_main_state_flags==0);
     Prepare();acceptDoor=false;ModernStairs_Update();assert(loads==2);
     assert(!s_hasPendingArrival && s_transitionRecord==nullptr); // rejected/locked door
-    Prepare();setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_Update();assert(loads==2);
+    // Version 4 requires a single unambiguous arrival per portal and both
+    // mesh revisions. Old profile formats cannot silently accept a seam.
+    LoadProfile(4,"seam 4 6800\n");assert(s_ramps.size()==1 && s_arrivals.size()==1 && s_arrivals[0].relative);
+    for(int version:{1,2,3}){LoadProfile(version,"seam 4 6800\n");assert(s_ramps.empty());}
+    for(const char* bad:{"seam 4 nan\n","seam 4 65536\n","seam -1 1\n","seam 4 1 2\n","seam 4 1\nseam 4 2\n","seam 3 6800\n","seam 4 6800\narrival 4 10 0 10 0\n"}){
+        LoadProfile(4,bad);assert(s_ramps.empty());
+    }
+    LoadProfile(4,"seam 4 6800\n",false);assert(s_ramps.empty());
+    LoadProfile(3,"arrival 4 100 2500 300 3072\n");
+    assert(s_ramps.size()==1 && !s_arrivals[0].relative && s_arrivals[0].position.y==2500);
+    // Preserve the actual crossing lane, step height and settled tank heading
+    // in both vertical directions, including mansion return stages.
+    acceptDoor=true;
+    for(int dy:{6800,-6800})for(int stage:{0,5}){
+        Prepare();g_stageId=stage;s_roomKey=(stage<<16)|(6<<8);
+        const int y=dy>0?-6484:316;
+        s_ramps={{{0,(float)y,0},{0,(float)y,1000},600}};
+        s_portals={{4,{0,(float)y,200},450}};
+        s_arrivals={{4,{0,(float)dy,0},0,true}};
+        s_previousPosition={150,(float)y,-100};Player(150,y,100);g_playerEntity.directionAngle=1056;
+        const int before=loads,views=cameraContinuations;ModernStairs_Update();assert(loads==before+1 && cameraContinuations==views+1);
+        assert(g_playerEntity.position.x==150 && g_playerEntity.position.z==100);
+        assert(g_playerEntity.position.y==y+dy && (short)g_playerEntity.posY==y+dy);
+        assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==y+dy && g_playerEntity.directionAngle==1056);
+    }
+    // An impossible translated Y never wraps a 16-bit entity or enters a door.
+    Prepare();s_ramps={{{0,32000,0},{0,32000,1000},600}};s_portals={{4,{0,32000,200},450}};
+    s_arrivals={{4,{0,6800,0},0,true}};s_previousPosition={0,32000,-100};Player(0,32000,100);
+    const int before=loads;ModernStairs_Update();assert(loads==before && !s_hasPendingArrival);
+    Prepare();setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_Update();assert(loads==before);
     return 0;
 }

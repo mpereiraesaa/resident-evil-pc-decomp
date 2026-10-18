@@ -931,6 +931,42 @@ These checks establish those Chris traversals and shell-wall clearances.
 The room's art, relief, prop collision and full object review remain open;
 they are not room acceptance or runtime coverage of Jill/return variants.
 
+### Same-model stair seams
+
+When both storeys use the same physical model, route hints can replace a fixed
+`arrival` with `seam SLOT DY`. At an accepted crossing the modern stair loader
+keeps the player's X/Z, current step height plus DY, and current heading. The
+follow camera keeps its yaw, pitch and fitted boom through this coordinate
+change; destination scripts can still take camera control. For
+example, a model whose upstairs room adds 6800 to Y uses `seam 1 6800` on the
+ascent and the opposite shift on the descent. Ordinary arrivals keep their
+existing behavior.
+
+`build_stair_navigation_mod.py` checks the complete source/destination face
+geometry after the shift before publishing this opt-in profile. Matching floor
+support alone is insufficient. The resulting `RE1STAIRS 4` profile binds both
+mesh revisions and requires one unambiguous arrival or seam for each portal.
+Older executables reject version 4 and retain the original stairs. Invalid
+translations cannot wrap the player's 16-bit height.
+
+This addresses the joined 10B/207 model's fixed-arrival jump: the measured
+crossing `(9764,-6484,13726)` previously became `(9850,0,11750)`, with an
+additional heading and camera reset. Runtime verification of newly authored
+profiles remains required; this format alone does not certify a room's
+walkability or visual quality. The 32-bit `modern_camera_seam_test.cpp` checks
+that an actual camera update translates its eye and target by DY without an
+entry reset, while ordinary entries, classic mode and story locks retain their
+existing behavior.
+
+Frozen v46 room meshes and private v4 profiles were checked in-game before
+publishing the helper. The final camera version keeps both crossing coordinates
+and framing in Jill's `2:07 -> 1:0B` descent and Chris's `6:0B -> 7:07` north
+lane ascent; both move onto the destination floor afterwards. Their 36 native
+854x480 frames were reviewed in
+`build/qa/mansion-codex/10b0/stair-route-v47-jk-review`. The eight profiles
+without a seam remain byte-identical to v46. This is sampled route evidence;
+full-width body clearance, foot contact and whole-room acceptance remain open.
+
 ## Scripted scenes use the modern room
 
 In modern camera mode, in-engine cutscenes keep the authored RDT shots while

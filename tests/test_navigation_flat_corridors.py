@@ -42,5 +42,23 @@ class FlatCorridorTests(unittest.TestCase):
         self.assertEqual((ramps[0][1],ramps[-1][4]),(0,-300))
         self.assertTrue(any(a[1]!=a[4] for a in ramps));self.assertTrue(report['passed'])
 
+    def test_same_model_seam_keeps_its_translation_and_requires_new_runtime(self):
+        self.floor([(0,6000,0)])
+        self.hint.write_text('RE1STAIRS 1\nramp 1000 0 2000 5000 0 2000 600\nportal 4 4500 0 2000 300\nseam 4 6800\n')
+        adapt(self.mesh,self.hint,self.out)
+        self.assertTrue(self.out.read_text().startswith('RE1STAIRS 4\n'))
+        self.assertIn('seam 4 6800\n',self.out.read_text())
+        self.assertNotIn('arrival ',self.out.read_text())
+
+    def test_invalid_or_ambiguous_seam_never_writes_a_profile(self):
+        self.floor([(0,6000,0)])
+        base='RE1STAIRS 1\nramp 1000 0 2000 5000 0 2000 600\nportal 4 4500 0 2000 300\n'
+        for bad in ['seam 4 nan','seam 4 65536','seam -1 0','seam 4 1 2','seam 4 1\nseam 4 2','seam 3 6800','seam 4 6800\narrival 4 4500 0 2000 0']:
+            with self.subTest(bad=bad):
+                self.hint.write_text(base+bad+'\n')
+                with self.assertRaisesRegex(ValueError,'[Ss]eam'):
+                    adapt(self.mesh,self.hint,self.out)
+                self.assertFalse(self.out.exists())
+
 
 if __name__=='__main__':unittest.main()

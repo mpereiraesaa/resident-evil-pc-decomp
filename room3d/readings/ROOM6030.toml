@@ -1,147 +1,264 @@
 # Return-visit copy of ROOM1030.toml: stage 6 shares its collision and cameras exactly.
-# Mansion 1F "F passage": green damask corridor. West leg, a stub east, a
-# wider hall at the north-west corner, the passage running east and the pocket
-# south off its end. The papered walls stand outside the RDT collision blocks
-# (by ~400-600 on the sides, more at some ends): walls were placed from floor
-# picks on the originals, so cameras disagree by a few hundred units here and
-# there. Doors: the far south end, two on the west wall (cam0, cam3), one on
-# the stub's north wall near its end (cam2) and one on the pocket's west wall
-# (cam6).
+# Mansion 1F "F passage": green damask corridor over a panelled walnut
+# wainscot with a toothed foot, plank floor, a deep wooden box cornice under
+# a plaster ceiling, opal globe lamps on scrolled brass arms. West leg, a
+# stub east, a wider hall at the north-west corner, the passage running east
+# and the pocket south off its end.
+# Walls stand about 200 outside the RDT collision blocks, as the art's floor
+# lines put them (cams 0, 1, 2, 6). The cameras disagree among themselves by
+# a few hundred units in places, so the fit is a compromise between them.
+# Doors from the RDT door records (door_set trigger boxes), leaves measured
+# on the art.
 room = "ROOM6030"
 title = "F passage (return)"
 seed = 1030
 door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
-# Unseen damask tiles from a clean, evenly lit square of it (cam1, the
-# stub's corner; cam6's brighter square stood out in the darker corridor).
-[[exemplar]]
+# Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1).
+static_paint = true
+static_gain = 2.0
+static_brightness = { "planks" = 0.9, "planks.z" = 0.9, "wood" = 0.9, "panel.wood" = 1.0, "brass" = 1.6, "plaster.ceiling" = 0.8, "wood.pale" = 2.2 }
+[[exemplar]]            # the damask on the west leg's west wall, lit evenly between two lamps (cam1)
 material = "wallpaper"
 camera = 1
-at = [4450, -2250, 11788]
+at = [1750, -2300, 12300]
 side = 900
-a = [4450, -2250, 12688]
-b = [4450, -3150, 11788]
+a = [1750, -2300, 13200]
+b = [1750, -3200, 12300]
+[[exemplar]]            # the wainscot's walnut, cam3's west wall: far and soft, so calmed (at full
+material = "panel.wood" # contrast its grain repeated as light streaks); ROOM1020's walnut was too red
+camera = 3
+at = [1750, -250, 19600]
+side = 500
+a = [1750, -250, 20100]
+b = [1750, -750, 19600]
+contrast = 0.4
+[[exemplar]]            # trim, skirting, cornice and arms: the same walnut
+material = "wood"
+like = "panel.wood"
+[[exemplar]]
+material = "brass"
+like = "panel.wood"
+[[exemplar]]            # the pocket's lit boards close under cam6, boards along z (west leg, pocket);
+material = "planks.z"   # cam3's far square was too coarse (boards smeared into wide streaks)
+camera = 6
+at = [21500, 0, 19200]
+side = 600
+a = [22100, 0, 19200]
+b = [21500, 0, 19800]
+[[exemplar]]            # the same square turned a quarter: boards along x (hall, stub, passage)
+material = "planks"
+camera = 6
+at = [21500, 0, 19200]
+side = 600
+a = [22100, 0, 19200]
+b = [21500, 0, 19800]
+uv_origin = [0, 0, 0]
+uv_axes = "zx"
+[[exemplar]]            # the portrait's pale frame: the boards' grain, lighter (cam0 sees only its edge)
+material = "wood.pale"
+like = "planks.z"
+[[exemplar]]            # the oval's olive-gilt frame, a square of its left side (cam4)
+material = "brass.gilt"
+camera = 4
+at = [11700, -4250, 25760]
+side = 90
+a = [11700, -4250, 25670]
+b = [11700, -4160, 25760]
+[[exemplar]]            # the ceiling's grey plaster over the passage, cam5
+material = "plaster.ceiling"
+camera = 5
+at = [17800, -6600, 22000]
+side = 700
+a = [18500, -6600, 22000]
+b = [17800, -6600, 22700]
+contrast = 0.6
 
 [shell]
 floor = 0
-ceiling = -5000
+ceiling = -6600          # the cornice's foot at about -5900 (cams 0, 4)
+auto_ceiling = false
 floor_material = "planks"
 wall_material = "wallpaper"
-ceiling_material = "plaster.dark"
-skirting = 360
+ceiling_material = "plaster.ceiling"
+dado = 950               # the panelled wainscot, on the walls named by each zone's dado_sides (cams 0, 2, 3, 6)
+dado_material = "panel.wood"
+dado_panels = { width = 1400, gap = 160, depth = 30, bevel = 50, margin = 60 }
+chair_rail = [[50, 50], [40, 85]]
+skirting = 350           # a tall skirting with a toothed band along it (cams 1, 4, 6)
+dentils = { width = 90, gap = 90, height = 90, depth = 85, bottom = 120 }
+trim = "wood"
+cornice = 700
+cornice_steps = [[80, 40], [470, 180], [150, 260]]   # a bead, the deep box, its crown (cams 4, 5)
 cell = 700
 
 [materials]
-wallpaper = { color = [0.42, 0.56, 0.50], motif = [0.26, 0.40, 0.34], repeats = 4 }
+wallpaper = [0.30, 0.42, 0.36]
+"panel.wood" = [0.20, 0.12, 0.08]
 planks = [0.30, 0.17, 0.12]
-"plaster.dark" = [0.24, 0.24, 0.20]
+"planks.z" = [0.30, 0.17, 0.12]
+"plaster.ceiling" = [0.30, 0.30, 0.26]
 wood = [0.22, 0.13, 0.08]
 door = [0.26, 0.16, 0.10]
+brass = [0.60, 0.48, 0.22]
 "painting.portrait" = [0.30, 0.26, 0.18]
+"wood.pale" = [0.55, 0.42, 0.26]
+"brass.gilt" = [0.45, 0.45, 0.30]
 
 [lighting]
 ambient = [0.14, 0.18, 0.16]
 
-[[zone]]            # west leg
-box = [1550, 1250, 4450, 26850]
-[[zone]]            # stub east off the west leg
-box = [4450, 12950, 10100, 15750]
-floor_along = "x"
-[[zone]]            # north hall west of the oval-portrait wall
-box = [4450, 20900, 11800, 26850]   # east wall where cam4's skirting line puts it
-floor_along = "x"
-[[zone]]            # north passage running east
-box = [11800, 20900, 23450, 23900]
-floor_along = "x"
-[[zone]]            # pocket south off the passage's east end
-box = [20850, 16300, 23450, 20900]
+[[zone]]            # west leg: the wainscot on its east wall (cam0), skirting on the west (cams 0, 1)
+box = [1750, 1950, 4200, 21100]
+floor_material = "planks.z"
+dado_sides = ["east", "south"]
+[[zone]]            # stub east off the west leg: the wainscot on its end wall (cam2)
+box = [4200, 13066, 9850, 15662]
+dado_sides = ["east"]
+[[zone]]            # north hall, from the west leg's wall to the oval-portrait wall: the wainscot on the west wall (cam3)
+box = [1750, 21100, 11800, 26850]   # east wall where cam4's skirting line puts it
+dado_sides = ["west"]
+[[zone]]            # north passage running east (cams 4, 5: skirting only)
+box = [11800, 21100, 23100, 23800]
+dado_sides = []
+[[zone]]            # pocket south off the passage's east end: the wainscot on its end wall (cam6)
+box = [20850, 17600, 23100, 21100]
+floor_material = "planks.z"
+dado_sides = ["south"]
 
-[[beam]]
-box = [1550, 9000, 4450, 9140]
-top = -5000
-[[beam]]
-box = [1550, 18000, 4450, 18140]
-top = -5000
-
-[[door]]            # end of the west leg (cam0 far door)
+[[door]]            # end of the west leg: trigger x 800-4000 z 500-3000; leaf measured on cam0
 wall = "south"
-span = [1900, 4100]
-top = -4300
+span = [1950, 4100]
+top = -4150
 material = "door"
-[[door]]            # west wall, cam0 right
+art_camera = 0
+art_rebuild_below = [0.56, 0.47]   # below the lock rail cam0 has only black: the upper panels repeat down
+[[door]]            # west wall: trigger z 10100-11700; cam0 sees it edge-on, so it borrows the mansion's lit door
 wall = "west"
-span = [7600, 10200]
-top = -4000
+span = [10350, 11850]
+top = -3850
 material = "door"
-[[door]]            # west wall at the north end, cam3 facing
+art_from = "ROOM1000:0"
+[[door]]            # west wall at the north end: trigger z 23700-25800; the four-panel leaf on cam3
 wall = "west"
-span = [23800, 26300]
-top = -4400
+span = [24000, 25900]
+top = -3850
 material = "door"
-[[door]]            # stub north wall near its end, cam2 left
+art_camera = 3
+art_exclusive = true
+[[door]]            # stub north wall: trigger x 7500-9800 z 15100-17100; cam2 sees it edge-on and dark
 wall = "north"
-span = [8350, 9750]
-line = 15750
+span = [8300, 9700]
+line = 15662
 top = -3800
 material = "door"
-[[door]]            # pocket west wall, cam6 right
+art_from = "ROOM1000:0"
+[[door]]            # pocket west wall: trigger z 17700-20100; cam6 sees it edge-on
 wall = "west"
-span = [16500, 19100]
+span = [18300, 19700]
 line = 20850
-top = -4600
+top = -4000
 material = "door"
+art_from = "ROOM1000:0"
 
-[[painting]]        # cam0 left, east wall of the west leg (outer frame cast back from cam0)
+[[painting]]        # cam0 left, east wall of the west leg: a pale figure in a deep, pale wooden frame
 wall = "east"
-span = [7660, 9060]
-y = [-4060, -2560]
-frame = "wood"
-material = "painting.portrait"   # cam0 sees it too edge-on to paint; its mean colour
-[[object]]          # oval portrait on the north hall's east wall (cam4); a
-kind = "box"        # thin box so camera 5, which the floor picks put west of
-box = [11740, 24390, 11800, 25750]   # this wall, can hide it; oval cast back from cam4
-top = -5080
-bottom = -3090
-material = "painting"
+span = [8300, 9900]
+y = [-4150, -2550]
+frame = "wood.pale"
+material = "painting.portrait"
+art_camera = 0
+art_occlusion = false   # cam0 sees it edge-on past its own near frame bar
+[[painting]]        # the oval portrait on the north hall's east wall (cam4), gilt frame in the picture
+wall = "east"
+line = 11800
+span = [24315, 25796]
+y = [-5100, -3080]
+oval = true
+frame = "brass.gilt"
+material = "painting.portrait"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false   # its own ring stands in front of the canvas's edge
 group = "portrait"
 
-[[hide]]
+[[hide]]            # cam5 stands behind the portrait wall's line
 camera = 5
 groups = ["portrait"]
 
-# Lamp light only: the art paints each lamp flat on its wall where a camera
-# sees it; modelled globes stood off the art's lamps in most views.
-[[light]]
-at = [1850, -3500, 5000]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
-[[light]]
-at = [4150, -3500, 12500]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
-[[light]]
-at = [1850, -3500, 20000]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
-[[light]]
-at = [6500, -3500, 15450]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
-[[light]]
-at = [14000, -3500, 21200]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
-[[light]]
-at = [19500, -3500, 23600]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
-[[light]]
-at = [4150, -3500, 19600]
-color = [1.0, 0.92, 0.75]
-strength = 0.55
-reach = 4500
+# Opal globe lamps (cams 0-6), each lights its own wall.
+[[wall_lamp]]
+style = "globe"
+wall = "east"
+at = [-3960, 10800]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "east"
+at = [-3970, 3760]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "east"
+line = 4200
+at = [-4090, 19750]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "west"
+at = [-3930, 22236]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "north"
+at = [-4000, 5000]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "south"
+line = 21100
+at = [-3950, 7265]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "south"
+line = 13066
+at = [-4000, 9000]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "east"
+line = 23100
+at = [-4300, 20700]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "north"
+line = 23800
+at = [-3650, 16000]
+glass = "glow"
+strength = 0.45
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "north"
+line = 23800
+at = [-3650, 21500]
+glass = "glow"
+strength = 0.45
+reach = 4000

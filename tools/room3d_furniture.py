@@ -522,3 +522,31 @@ def gooseneck_lamp(mesh, o, base, use):
     end = path[-1]
     profile = [(18, 0), (60, 25), (100, 80), (122, 160), (126, 230)]
     axis_lathe(mesh, end, axis, profile, shade, segments=16)
+
+
+def globe_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="brass", scale=1.0):
+    """A gas-style wall lamp of the F passage (ROOM1030): a round brass
+    rosette on the wall, an arm that leaves it low, swings out and turns up
+    into a cup, and an opal globe sitting in the cup. `wall_point` is the
+    rosette's centre on the wall's line; `out_dir` the unit (dx, dz) into
+    the room; `scale` sizes the whole lamp. All parts closed."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    brass, globe = use(metal), use(glass)
+    k = scale
+
+    def P(out, up):
+        return (x + dx * out * k, y - up * k, z + dz * out * k)
+    axis_lathe(mesh, P(0, 0), (dx, 0, dz), [(55 * k, 0), (55 * k, 12 * k), (42 * k, 24 * k), (20 * k, 36 * k)], brass,
+               segments=12)
+    path = [P(25, -8), P(90, -30), P(160, -15), P(200, 30), P(208, 85)]
+    polyline_tube(mesh, path, 11 * k, brass, segments=6)
+    cx, cz = x + dx * 208 * k, z + dz * 208 * k
+    cup = y - 85 * k
+    mesh.lathe(cx, cz, [(16 * k, cup + 8 * k), (42 * k, cup - 8 * k), (50 * k, cup - 30 * k)], brass, segments=12)
+    # The globe: a sphere of radius 75 on a 30 neck in the cup, a small
+    # opening at its crown.
+    r, base = 75 * k, cup - 26 * k
+    profile = [(30 * k, base)] + [(max(30 * k, r * math.sin(math.pi * j / 8)), base - r * (1 - math.cos(math.pi * j / 8)))
+                                  for j in range(1, 8)] + [(24 * k, base - 2 * r)]
+    mesh.lathe(cx, cz, profile, globe, segments=14)

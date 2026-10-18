@@ -823,6 +823,31 @@ def raised_panels(mesh, side, fixed, a, b, bottom, top, spec, material):
             mesh.poly_away([back[i], back[j], face[j], face[i]], material, behind)
 
 
+def dentils(mesh, side, fixed, a, b, spec, material, floor=0):
+    """A row of small blocks along a wall's foot (shell `dentils`): each
+    `width` wide, `height` tall from `bottom` above the floor, standing
+    `depth` off the wall, `gap` apart and centred on the strip [a, b]."""
+    width, gap = spec.get("width", 100), spec.get("gap", 100)
+    height, depth, bottom = spec.get("height", 90), spec.get("depth", 80), spec.get("bottom", 30)
+    n = int((b - a - gap) // (width + gap))
+    if n < 1:
+        return
+    start = a + (b - a - n * width - (n - 1) * gap) / 2
+    y0, y1 = floor - bottom - height, floor - bottom
+    back = {"west": ("west",), "east": ("east",), "south": ("south",), "north": ("north",)}[side]
+    for k in range(n):
+        u0 = start + k * (width + gap)
+        u1 = u0 + width
+        if side == "west":
+            mesh.box((fixed, y0, u0), (fixed + depth, y1, u1), material, omit=back)
+        elif side == "east":
+            mesh.box((fixed - depth, y0, u0), (fixed, y1, u1), material, omit=back)
+        elif side == "south":
+            mesh.box((u0, y0, fixed), (u1, y1, fixed + depth), material, omit=back)
+        else:
+            mesh.box((u0, y0, fixed - depth), (u1, y1, fixed), material, omit=back)
+
+
 def skirting_box(mesh, side, fixed, a, b, height, depth, material, floor=0, raised=False):
     """A moulding along a wall: on the floor (`raised` False) its underside
     is left out; a chair rail, cornice or wainscot rail higher up is closed
@@ -1129,6 +1154,8 @@ class Builder:
             # Per-zone dado: `dado = 0` turns it off for a zone's walls,
             # `dado_material` changes its finish there.
             zdado = zone.get("dado", dado)
+            if "dado_sides" in zone and side not in zone["dado_sides"]:
+                zdado = 0     # a wainscot on some walls only; the others keep their skirting
             zdado_mat = self.use(zone["dado_material"]) if zone.get("dado_material") else dado_material
             if zdado and zdado_mat is None:
                 zdado_mat = self.use("panel")
@@ -1158,6 +1185,9 @@ class Builder:
                 wall_rect(mesh, side, fixed, p0, p1, base, upto, wm)
                 if skirt:
                     skirting_box(mesh, side, fixed, p0, p1, skirt, 55, skirt_mat, floor)
+                teeth = zone.get("dentils", shell.get("dentils"))
+                if teeth:
+                    dentils(mesh, side, fixed, p0, p1, teeth, skirt_mat, floor)
             # Doors are openings: the wall goes round them (beside, above, and
             # below a door set higher than this wall's floor).
             holes = self._openings_on(side, fixed, a, b, floor, ceiling)
@@ -1613,6 +1643,8 @@ class Builder:
                                         p.get("material", "painting"))
             if p.get("lean"):
                 self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame, p)
+            elif p.get("oval"):
+                self._oval_painting(side, line, a, b, top, bottom, canvas, frame, p)
             elif side in ("west", "east"):
                 x = line + d[0] * 70
                 origin = (x, bottom, a) if d[0] > 0 else (x, bottom, b)
@@ -1634,6 +1666,36 @@ class Builder:
                 for ya, yb in ((top - 110, top), (bottom, bottom + 110)):
                     self.mesh.box((a - 110, ya, za), (b + 110, yb, zb), frame)
             self.mesh.set_group(None)
+
+    def _oval_painting(self, side, line, a, b, top, bottom, canvas, frame, spec):
+        """An oval portrait (`oval = true`): the canvas an ellipse filling
+        the span 70 off the wall (its picture, gilt frame and all, from the
+        art), and a moulded oval ring of `frame` round it standing out of
+        the wall to the canvas's face."""
+        d = SIDES[side]
+        n = (d[0], 0.0, d[2])
+        cu, cy = (a + b) / 2, (top + bottom) / 2
+        ru, ry = (b - a) / 2, (bottom - top) / 2
+        segments = spec.get("segments", 32)
+
+        def P(u, y, out):
+            if side in ("west", "east"):
+                return (line + n[0] * out, y, u)
+            return (u, y, line + n[2] * out)
+        rim = [P(cu + ru * math.cos(t), cy + ry * math.sin(t), 70)
+               for t in (k * math.tau / segments for k in range(segments))]
+        self.mesh.poly_away(rim, canvas, P(cu, cy, 0))
+        # The ring: an elliptical tube along the canvas's edge, half sunk
+        # into it, and a backing board behind the canvas so it is closed.
+        ring = [P(cu + (ru + 25) * math.cos(t), cy + (ry + 25) * math.sin(t), 55)
+                for t in (k * math.tau / segments for k in range(segments + 1))]
+        furniture.polyline_tube(self.mesh, ring, 45, frame, segments=8)
+        back = [P(cu + ru * math.cos(t), cy + ry * math.sin(t), 2)
+                for t in (k * math.tau / segments for k in range(segments))]
+        self.mesh.poly_away(back, frame, P(cu, cy, 70))
+        for i in range(segments):
+            j = (i + 1) % segments
+            self.mesh.poly_away([rim[i], rim[j], back[j], back[i]], frame, P(cu, cy, 36))
 
     def _oriented_box(self, origin, eu, ev, en, lu, lv, ln, material):
         """A box spanned by orthonormal eu, ev, en from `origin`, faces outward."""
@@ -1707,6 +1769,9 @@ class Builder:
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
             if lamp.get("style") == "bell":
                 furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"))
+                continue
+            if lamp.get("style") == "globe":
+                furniture.globe_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "glow"))
                 continue
             iron = self.use("iron")
             mesh.box((x + min(0, dx * 110) - 100 * abs(dz), y - 60, z + min(0, dz * 110) - 100 * abs(dx)),

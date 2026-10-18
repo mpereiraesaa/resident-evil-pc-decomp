@@ -652,6 +652,53 @@ class ChairRailTests(unittest.TestCase):
         self.assertFalse(any(abs(x - 1764 - 85) < 0.5 for x, y, z in flat_verts))
 
 
+class PassageDetailTests(unittest.TestCase):
+    """ROOM1030's dentils, globe lamps, oval portrait and per-wall wainscot."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    def test_dentils_stand_off_every_wall_at_the_foot(self):
+        _, plain = build('skirting = 300\n')
+        _, toothed = build('skirting = 300\ndentils = { width = 90, gap = 90, height = 90, depth = 85, bottom = 120 }\n')
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in toothed.lines if line.startswith('v ')]
+        # Block faces 85 off the west wall (x 1764), from 120 to 210 above the floor.
+        self.assertTrue(any(abs(x - 1849) < 0.5 and abs(y + 210) < 0.5 for x, y, z in verts))
+        self.assertTrue(any(abs(z - (8136 - 85)) < 0.5 and abs(y + 120) < 0.5 for x, y, z in verts))
+        self.assertGreater(len(toothed.lines), len(plain.lines) + 100)
+
+    def test_a_globe_lamp_is_closed_and_stands_off_its_wall(self):
+        _, mesh = build('[[wall_lamp]]\nstyle = "globe"\nwall = "west"\nat = [-3000, 5000]\n')
+        failures = self.audit_mesh(mesh).get('wall_lamp.0', {}).get('failures', {})
+        self.assertNotIn('open-edges', failures)
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        lamp = [v for v in verts if 4700 < v[2] < 5300 and v[1] < -2900]
+        self.assertGreater(max(x for x, y, z in lamp), 1764 + 200)     # the globe hangs out in the room
+
+    def test_an_oval_painting_is_an_ellipse_with_a_closed_ring(self):
+        oval = ('[[painting]]\nwall = "east"\nspan = [4000, 5400]\ny = [-3800, -2000]\noval = true\n'
+                'frame = "brass"\n')
+        builder, mesh = build(oval, top='static_paint = true\n')
+        self.assertEqual(len([l for l in builder.door_leaves if l['material'].startswith('flatart')]), 1)
+        self.assertNotIn('open-edges', self.audit_mesh(mesh)['painting.0']['failures'])
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        canvas = [v for v in verts if abs(v[0] - (7074 - 70)) < 0.5]
+        # An ellipse: no canvas vertex at the span's corners.
+        self.assertFalse(any(abs(z - 4000) < 50 and abs(y + 3800) < 50 for x, y, z in canvas))
+        self.assertTrue(any(abs(z - 4000) < 1 and abs(y + 2900) < 1 for x, y, z in canvas))
+
+    def test_dado_sides_keeps_the_wainscot_to_the_named_walls(self):
+        _, mesh = build('dado = 900\ndado_material = "panel"\ndado_sides = ["west"]\n')
+        start = mesh.lines.index(next(l for l in mesh.lines if l.startswith('# obj wall.')))
+        text = '\n'.join(mesh.lines[start:])
+        walls = text.split('# obj ')
+        panelled = {w.split()[1] for w in walls[1:] if 'usemtl panel' in w}
+        self.assertEqual(panelled, {'wall-west'})
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 

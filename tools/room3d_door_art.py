@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_projection import camera_basis  # noqa: E402
@@ -200,6 +200,33 @@ def rebuild_below(colour, filled, start, panels, rail=0.06, shade=(1.0, 0.8)):
     lower *= np.linspace(shade[0], shade[1], height)[:, None, None]
     colour[r0:], filled[r0:] = lower, True
     return colour, filled
+
+
+def preserve_source_light(colour, source, known, controls):
+    """Restore broad source illumination after replacing damaged panel detail.
+
+    Controls are [blur radius in atlas pixels, minimum gain, maximum gain].
+    The ratio of the two blurred luminance maps restores the photographed
+    shadow without copying its damaged detail or erasing the repaired grain.
+    A positive gain floor keeps rebuilt detail visible in deep source shade.
+    This opt-in requires a fully observed source, never procedural pixels.
+    """
+    if (not isinstance(controls, (list, tuple)) or len(controls) != 3
+            or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                   or not np.isfinite(v) for v in controls)):
+        raise ValueError("art_preserve_light needs [blur radius, minimum gain, maximum gain]")
+    radius, minimum, maximum = controls
+    if not (0 < radius <= max(known.shape) and 0 < minimum <= maximum):
+        raise ValueError("art_preserve_light needs a positive atlas-sized radius and ordered positive gains")
+    if not known.all():
+        raise ValueError("art_preserve_light source includes unknown pixels")
+
+    def light(pixels):
+        luminance = np.clip(pixels.mean(axis=2), 0, 255).astype(np.uint8)
+        return np.asarray(Image.fromarray(luminance).filter(ImageFilter.GaussianBlur(radius)), np.float32)
+
+    gain = np.clip(light(source) / np.maximum(light(colour), 1), minimum, maximum)
+    return colour * gain[..., None]
 
 
 def repair_regions(colour, filled, repairs):
@@ -441,6 +468,8 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     for leaf in leaves:
         if leaf.get("art_from") and leaf.get("repairs"):
             raise ValueError("art_repairs needs a rectified source; use art_from = { room = ..., door = ... }")
+        if leaf.get("art_from") and leaf.get("preserve_light") is not None:
+            raise ValueError("art_preserve_light needs a rectified source; use art_from = { room = ..., door = ... }")
         gain = leaf.get("gain", 1)
         if (isinstance(gain, bool) or not isinstance(gain, (int, float))
                 or not np.isfinite(gain) or gain <= 0):
@@ -454,9 +483,12 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         if not leaf.get("occlusion", True):
             occluders, shell_of = occluders[:0], shell_of[:0]
         colour, filled, share = rectify(leaf, cameras, art, occluders, shell_of)
+        source_light = (colour.copy(), filled.copy()) if leaf.get("preserve_light") is not None else None
         if leaf.get("rebuild_below"):
             colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
         colour, filled = repair_regions(colour, filled, leaf.get("repairs", []))
+        if source_light is not None:
+            colour = preserve_source_light(colour, *source_light, leaf["preserve_light"])
         if gain != 1:
             colour = np.clip(colour * gain, 0, 255)
         path = out / leaf["map"]

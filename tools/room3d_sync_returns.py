@@ -32,13 +32,22 @@ def return_copies(readings=READINGS):
 
 
 def regenerate(copy_text, source_text):
-    """The copy's header and own room/title lines over the source's body."""
+    """Keep the copy's root identity; preserve nested camera-source fields."""
     lines = copy_text.split('\n')
-    own = {OWN_KEYS.match(line).group(1): line for line in lines if OWN_KEYS.match(line)}
-    body = []
-    for line in source_text.split('\n'):
+    own = {}
+    for line in lines:
+        if line.lstrip().startswith('['):
+            break
         match = OWN_KEYS.match(line)
-        body.append(own.get(match.group(1), line) if match else line)
+        if match:
+            own[match.group(1)] = line
+    body = []
+    root = True
+    for line in source_text.split('\n'):
+        if line.lstrip().startswith('['):
+            root = False
+        match = OWN_KEYS.match(line)
+        body.append(own.get(match.group(1), line) if root and match else line)
     return lines[0] + '\n' + '\n'.join(body)
 
 

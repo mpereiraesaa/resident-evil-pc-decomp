@@ -535,7 +535,7 @@ side = 900
 # glass, a square of the landing window that ROOM2030's camera 0 shows close.
 [[exemplar]]
 material = "fanlight"
-room = "ROOM6060"
+room = "ROOM2030"
 dy = -6800
 camera = 0
 at = [16520, -8300, 26827]

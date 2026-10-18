@@ -952,7 +952,7 @@ at = [19950, -9700, 1790]
 a = [20650, -9700, 1790]
 b = [19950, -10400, 1790]
 side = 700
-room = "ROOM6050"
+room = "ROOM2020"
 dy = -6500
 [[exemplar]]
 material = "panel.frieze"
@@ -961,7 +961,7 @@ at = [19300, -6700, 1790]
 a = [20050, -6700, 1790]
 b = [19300, -7450, 1790]
 side = 750
-room = "ROOM6050"
+room = "ROOM2020"
 dy = -6500
 [[exemplar]]
 material = "glass.south"
@@ -970,12 +970,12 @@ at = [18700, -9100, 1840]
 a = [19600, -9100, 1840]
 b = [18700, -10000, 1840]
 side = 900
-room = "ROOM6050"
+room = "ROOM2020"
 dy = -6500
 # Level 1's trough: the planked slopes tile from camera 4's south slope.
 [[exemplar]]
 material = "planks.ceiling"
-room = "ROOM6050"
+room = "ROOM2020"
 dy = -6500
 camera = 4
 at = [13500, -12534, 2515]

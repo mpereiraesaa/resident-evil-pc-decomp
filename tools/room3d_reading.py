@@ -1235,6 +1235,9 @@ class Builder:
             line = d.get("line", self._wall_line(side, (a + b) / 2))
             material = self.use(d.get("material", "door"))
             frame = self.use(d.get("frame", "wood"))
+            profile = d.get("frame_profile")
+            if profile is None and any(k in d for k in ("frame_jamb", "frame_head")):
+                raise ValueError("door frame_jamb/frame_head require frame_profile")
             top = d.get("top", -3300)
             if d.get("art", self.reading.get("door_art", False)):
                 material = self._door_art_leaf(index, d, side, line, a, b, top, material)
@@ -1250,11 +1253,14 @@ class Builder:
                             casing=d.get("frame_depth", 90), width=d.get("frame_width", 170),
                             recess=d.get("leaf_recess", 160), panels=d.get("leaf_panels"),
                             thickness=d.get("leaf_thickness"), cap=d.get("frame_cap", True),
-                            head_height=d.get("frame_head_height"))
+                            head_height=d.get("frame_head_height"), profile=profile,
+                            jamb_material=self.use(d["frame_jamb"]) if "frame_jamb" in d else frame,
+                            head_material=self.use(d["frame_head"]) if "frame_head" in d else frame)
             self.mesh.set_group(None)
 
     def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170,
-                   panels=None, thickness=None, cap=True, head_height=None):
+                   panels=None, thickness=None, cap=True, head_height=None, profile=None,
+                   jamb_material=None, head_material=None):
         """A door as it stands in the wall: its leaf `recess` behind the wall's
         face in an opening (the walls go round it), jambs and head lining the
         reveal, an architrave `width` wide standing `casing` proud of the wall
@@ -1267,6 +1273,8 @@ class Builder:
             raise ValueError("door leaf_recess must be a finite positive number")
         if not isinstance(cap, bool):
             raise ValueError("door frame_cap must be a boolean")
+        if profile is not None and cap:
+            raise ValueError("door frame_profile requires frame_cap=false")
         head = width if head_height is None else head_height
         if (isinstance(head, bool) or not isinstance(head, (int, float))
                 or not math.isfinite(head) or head <= 0):
@@ -1304,6 +1312,11 @@ class Builder:
         lo, hi = (at(a, bottom - 30, w0), at(b, bottom, w1)) if along_x else (at(a, bottom - 30, w0), at(b, bottom, w1))
         mesh.box(tuple(min(p, q) for p, q in zip(lo, hi)), tuple(max(p, q) for p, q in zip(lo, hi)), frame, omit=("bottom",))
         # Architrave: two stiles, a head, a cap; their backs lie on the wall.
+        if profile is not None:
+            from room3d_door_frame import emit_profiled_frame
+            emit_profiled_frame(mesh, side, line, a, b, bottom, top, width, head, casing,
+                                profile, jamb_material or frame, head_material or frame)
+            return
         back = side
         c0, c1 = sorted((line, line + face * casing))
         k0, k1 = sorted((line, line + face * (casing + 40)))

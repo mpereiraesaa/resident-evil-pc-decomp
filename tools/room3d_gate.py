@@ -70,6 +70,14 @@ def count_complete(cell):
     return bool(m) and int(m.group(1)) >= int(m.group(2)) > 0
 
 
+def unposed_but_shown(row):
+    """An object no orbit pose reaches (a ceiling beam above every legal
+    eye) has 0/0 views: it passes when the agent accepted it with its own
+    view of it as evidence."""
+    return (row.get("orbit viewed") == "0/0" and row.get("status", "").startswith("accepted:")
+            and bool(row.get("evidence", "").strip()))
+
+
 def update_ledger(path, room, audit, paint, views, ingame_views=None):
     """Rewrite the ledger, keeping the agent's columns; returns the rows."""
     old = read_ledger(path)
@@ -205,7 +213,7 @@ def gate(room, qa_build, out, inspect=None, renders=True):
                 blockers.append(f"{label}: {check} (soft): {failures[check]}")
         if not status_ok(row["status"]):
             blockers.append(f"{label}: status '{row['status']}'")
-        if not count_complete(row["orbit viewed"]):
+        if not count_complete(row["orbit viewed"]) and not unposed_but_shown(row):
             blockers.append(f"{label}: orbit views not all reviewed ({row['orbit viewed']})")
         if ingame is not None and label in ingame and not count_complete(row["in-game viewed"]):
             blockers.append(f"{label}: in-game views not all reviewed ({row['in-game viewed']})")

@@ -7,8 +7,11 @@ room = "ROOM1010"
 title = "1F left stairs"
 seed = 1010
 door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
-# Unseen walls, dado and floor showed procedural textures (beige dots far
-# brighter than the dark art): named squares of their own art instead.
+# Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1): every material
+# tiles from a clean square of its own art.
+static_paint = true
+static_gain = 2.2
+static_brightness = { "wood" = 0.8, "stone" = 1.0, "wallpaper.scallops" = 0.5, "wallpaper.triangles" = 1.1 }
 [[exemplar]]        # the marbled olive wall, cam3
 material = "wallpaper"
 camera = 3
@@ -16,6 +19,7 @@ at = [6354, -3075, 9225]
 side = 900
 a = [6354, -3075, 10125]
 b = [6354, -3975, 9225]
+contrast = 0.6      # its veins repeated as stripes down the long walls
 [[exemplar]]        # the panelled dado, cam1's north passage
 material = "panel"
 camera = 1
@@ -28,6 +32,47 @@ material = "planks"
 camera = 3
 at = [3380, 0, 7768]
 side = 900
+[[exemplar]]        # the warm plaster between the ceiling beams, cam1
+material = "coffer"
+camera = 1
+at = [7800, -5400, 19000]
+side = 1000
+a = [8800, -5400, 19000]
+b = [7800, -5400, 20000]
+contrast = 0.5      # its stains repeated as a grid of marks across the ceiling
+[[exemplar]]        # the frieze's scallop rows over the rail, cam5's south wall
+material = "wallpaper.scallops"
+camera = 5
+at = [9700, -1520, 2448]
+side = 800
+a = [10500, -1520, 2448]
+b = [9700, -2320, 2448]
+contrast = 0.7
+[[exemplar]]        # the frieze's triangle rows, the west leg's east wall in cam4
+material = "wallpaper.triangles"
+camera = 4
+at = [6354, -1500, 8500]
+side = 950
+a = [6354, -1500, 9450]
+b = [6354, -2450, 8500]
+contrast = 0.7
+[[exemplar]]        # window glass: a pane of the nearest west window, cam2
+material = "glass_dark"
+camera = 2
+at = [1972, -2600, 16750]
+side = 500
+a = [1972, -2600, 17250]
+b = [1972, -3100, 16750]
+[[exemplar]]        # trim, casings, beams, stair: the dado's wood
+material = "wood"
+like = "panel"
+[[exemplar]]        # the column's dark marble shaft, face on to cam2
+material = "stone"
+camera = 2
+at = [4100, -2400, 13849]
+side = 300
+a = [4400, -2400, 13849]
+b = [4100, -2700, 13849]
 
 [shell]
 floor = 0
@@ -40,6 +85,8 @@ dado_material = "panel"
 chair_rail = true
 skirting = 200
 cell = 800
+cornice = 300
+dado_panels = { width = 1100, gap = 170, depth = 60, bevel = 90 }   # raised fields between posts (cams 0, 2, 5)
 
 [materials]
 wallpaper = { color = [0.44, 0.40, 0.22], motif = [0.33, 0.30, 0.15], repeats = 4 }
@@ -63,32 +110,31 @@ floor_along = "x"
 box = [6354, 17928, 19800, 21672]
 floor_along = "x"
 
-[[door]]
-wall = "north"
-span = [7300, 9500]
-top = -3400
+[[door]]            # to the save room (RDT door 0): centred on the arrival from ROOM1000 (x 8700), the save
+wall = "north"      # room's leaf (1560 x 3490); cam4 sees it only edge-on: the save room's side of the same door
+line = 8424         # the stair passage's north wall (two zones span x 8700: the line must be given)
+span = [7920, 9480]
+top = -3490
 material = "door"
-[[door]]
-wall = "south"
-span = [14000, 16000]
-top = -3400
+art_from = "ROOM1000:0"
+[[door]]            # to ROOM1020 (RDT door 1): leaf picked on cam0 (x 14330-15560, as wide as ROOM1020's side);
+wall = "south"      # dark here behind a candle: ROOM1020's side of it, lit
+span = [14330, 15560]
+top = -3200
 material = "door"
-[[door]]             # cam4: tall door seen edge-on beside the passage corner
-wall = "north"
-line = 8424
-span = [6500, 7600]
-top = -3400
-material = "door"
-[[door]]
+art_from = { room = "ROOM1020", door = 0 }
+[[door]]            # to ROOM1030 (RDT door 2): leaf measured on cam0 (probe), single, knob on its south side
 wall = "east"
-span = [19000, 21672]
-top = -3400
+span = [19750, 21000]
+top = -3680
 material = "door"
+art_from = "ROOM1000:0"   # black in this room's art and dark on ROOM1030's side: the save room's lit door of the same kind
 
-[[column]]
+[[column]]          # dark marble shaft on a turned wooden drum (cam2), up to the ceiling
 at = [4239, 13329]
-top = -4950
+top = -5400
 radius = 520
+pedestal = { round = true, height = 1150, size = 1300, material = "wood" }
 
 [[stair]]
 x = [4700, 11160]
@@ -98,6 +144,7 @@ top = -4600
 steps = 16
 tread_material = "wood"
 string = true
+soffit_material = "wood"   # the flight's underside is dark wood (cams 3, 4, 5)
 rails = [{ side = "north" }]
 
 [[window]]           # cam1 end window, cam2 nearest deep frame
@@ -110,6 +157,7 @@ height = 2900
 panes = 2
 transom = -3700
 glass = "glass_dark"
+recess = 300           # set deep into the wall: the art's boxed reveals (cams 1, 2, 3)
 [[window]]
 wall = "west"
 kind = "rect"
@@ -120,6 +168,7 @@ height = 2900
 panes = 2
 transom = -3700
 glass = "glass_dark"
+recess = 300           # set deep into the wall: the art's boxed reveals (cams 1, 2, 3)
 [[window]]
 wall = "west"
 kind = "rect"
@@ -130,6 +179,7 @@ height = 2900
 panes = 2
 transom = -3700
 glass = "glass_dark"
+recess = 300           # set deep into the wall: the art's boxed reveals (cams 1, 2, 3)
 [[window]]
 wall = "west"
 kind = "rect"
@@ -140,6 +190,7 @@ height = 2900
 panes = 2
 transom = -3700
 glass = "glass_dark"
+recess = 300           # set deep into the wall: the art's boxed reveals (cams 1, 2, 3)
 [[window]]           # cam0 left / cam1 right deep frame on the north wall
 wall = "north"
 kind = "rect"
@@ -150,28 +201,108 @@ height = 2900
 panes = 2
 transom = -3700
 glass = "glass_dark"
+recess = 300           # set deep into the wall: the art's boxed reveals (cams 1, 2, 3)
 
 [[sconce]]           # cam2: two sconces on the west leg's east wall
 wall = "east"
 at = [-4000, 15800]
 candles = 1
+glass = "shade"   # cream tulip glass (cams 1, 2)
 strength = 0.40
 reach = 3600
 [[sconce]]
 wall = "east"
 at = [-4000, 12300]
 candles = 1
+glass = "shade"   # cream tulip glass (cams 1, 2)
 strength = 0.40
 reach = 3600
 [[sconce]]           # cam0 right wall, near the end door
 wall = "south"
 at = [-3900, 16800]
 candles = 1
+glass = "shade"   # cream tulip glass (cams 1, 2)
 strength = 0.40
 reach = 3600
 [[sconce]]           # cam3/cam4 far wall of the stair passage
 wall = "south"
 at = [-3600, 12500]
 candles = 1
+glass = "shade"   # cream tulip glass (cams 1, 2)
 strength = 0.40
 reach = 3600
+
+# Frieze bands over the rail, tiled from squares of the art: scallops on
+# the stair passage (cam5), triangles along the north passage (cams 0, 1;
+# the square from cam4's corner view).
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 21672
+span = [2232, 19800]   # one wall with the west leg's north end: the frieze runs its whole length
+y = [-2400, -1400]
+material = "wallpaper.triangles"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 2448
+span = [6354, 13536]
+y = [-2400, -1400]
+material = "wallpaper.scallops"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 13536
+span = [2448, 8424]
+y = [-2400, -1400]
+material = "wallpaper.scallops"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 8424
+span = [6354, 13536]
+y = [-2400, -1400]
+material = "wallpaper.scallops"
+rail = false
+
+# Cross beams under the ceiling (cams 0, 1, 2 paint a wooden beam grid).
+[[beam]]
+box = [2232, 4850, 6354, 5150]
+top = -5400
+depth = 260
+[[beam]]
+box = [2232, 8250, 6354, 8550]
+top = -5400
+depth = 260
+[[beam]]
+box = [2232, 11050, 6354, 11350]
+top = -5400
+depth = 260
+[[beam]]
+box = [2232, 16050, 6354, 16350]
+top = -5400
+depth = 260
+[[beam]]
+box = [2232, 19700, 6354, 20000]
+top = -5400
+depth = 260
+[[beam]]
+box = [9550, 17928, 9850, 21672]
+top = -5400
+depth = 260
+[[beam]]
+box = [13150, 17928, 13450, 21672]
+top = -5400
+depth = 260
+[[beam]]
+box = [16550, 17928, 16850, 21672]
+top = -5400
+depth = 260
+[[beam]]
+box = [9550, 5000, 9850, 8424]
+top = -5400
+depth = 260
+

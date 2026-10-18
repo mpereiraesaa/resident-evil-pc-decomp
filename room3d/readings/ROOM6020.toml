@@ -53,11 +53,13 @@ box = [2142, 1764, 7092, 9234]
 [[zone]]
 box = [2142, 9234, 4518, 9864]
 
-[[door]]
+[[door]]            # leaf's inner edges and head measured on the probe, inside the painted casing
 wall = "north"
-span = [2500, 4200]
-top = -3300
+span = [2680, 3910]
+top = -3180
 material = "door"
+art_camera = 0      # cam0 sees it lit; cam2's view of it is dark and off the leaf
+art_exclusive = true
 
 [[object]]          # bookshelf beside the door, just proud of block 2
 kind = "bookcase"

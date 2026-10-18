@@ -785,6 +785,39 @@ def wall_rect(mesh, side, fixed, a, b, bottom, top, material, flip=False):
         mesh.rect((a, bottom, fixed), (1, 0, 0), (0, -1, 0), b - a, height, material, flip)
 
 
+def raised_panels(mesh, side, fixed, a, b, bottom, top, spec, material):
+    """A dado's raised fields between stiles along a wall strip [a, b]
+    (heights bottom..top): each a frustum standing `depth` off the wall, its
+    face `bevel` smaller than its back, spaced evenly at about `width` with
+    `gap` of stile between and at the ends (shell `dado_panels`)."""
+    width, gap = spec.get("width", 900), spec.get("gap", 140)
+    depth, bevel = spec.get("depth", 40), spec.get("bevel", 60)
+    span = b - a
+    n = max(1, int(round((span - gap) / (width + gap))))
+    w = (span - gap * (n + 1)) / n
+    if w < 3 * bevel or bottom - top < 3 * bevel:
+        return
+    d = SIDES[side]
+    inside = (d[0], 0, d[2])
+
+    def P(u, y, out):
+        if side in ("west", "east"):
+            return (fixed + d[0] * out, y, u)
+        return (u, y, fixed + d[2] * out)
+    for k in range(n):
+        u0 = a + gap + k * (w + gap)
+        u1 = u0 + w
+        back = [P(u0, bottom, 0), P(u1, bottom, 0), P(u1, top, 0), P(u0, top, 0)]
+        face = [P(u0 + bevel, bottom - bevel, depth), P(u1 - bevel, bottom - bevel, depth),
+                P(u1 - bevel, top + bevel, depth), P(u0 + bevel, top + bevel, depth)]
+        centre = P((u0 + u1) / 2, (bottom + top) / 2, depth / 2)
+        behind = tuple(centre[i] - inside[i] * depth for i in range(3))
+        mesh.poly_away(face, material, behind)
+        for i in range(4):
+            j = (i + 1) % 4
+            mesh.poly_away([back[i], back[j], face[j], face[i]], material, behind)
+
+
 def skirting_box(mesh, side, fixed, a, b, height, depth, material, floor=0, raised=False):
     """A moulding along a wall: on the floor (`raised` False) its underside
     is left out; a chair rail, cornice or wainscot rail higher up is closed
@@ -932,6 +965,15 @@ class Builder:
                 side, (a, b) = d["wall"], d["span"]
                 line = d.get("line", self._wall_line(side, (a + b) / 2))
                 self._door_openings.append((side, line, a, b, d.get("bottom", self._level_floor()), d.get("top", -3300)))
+            for w in self.reading.get("window", []):
+                # A recessed window is an opening too: the wall goes round it.
+                if w.get("kind") != "rect" or not w.get("recess"):
+                    continue
+                self._level = w.get("level", 0)
+                side, along, half = w["wall"], w["at"], w.get("half", 1200)
+                line = w.get("line", self._wall_line(side, along))
+                self._door_openings.append((side, line, along - half, along + half, w["sill"],
+                                            w["sill"] - w.get("height", 2400)))
             self._level = 0
         return self._door_openings
 
@@ -1078,6 +1120,10 @@ class Builder:
                 if zdado and floor - zdado > upto:
                     wall_rect(mesh, side, fixed, p0, p1, floor, floor - zdado, zdado_mat)
                     base = floor - zdado
+                    panels = zone.get("dado_panels", shell.get("dado_panels"))
+                    if panels:
+                        raised_panels(mesh, side, fixed, p0, p1, floor - skirt - panels.get("margin", 90),
+                                      floor - zdado + 80 + panels.get("margin", 90), panels, zdado_mat)
                     if zone.get("chair_rail", rail):
                         skirting_box(mesh, side, fixed, p0, p1, 80, 40, trim, floor=floor - zdado + 80, raised=True)
                 wall_rect(mesh, side, fixed, p0, p1, base, upto, wm)
@@ -1305,7 +1351,8 @@ class Builder:
                                      art_room=d.get("art_room"), art_dy=d.get("art_dy", 0),
                                      art_from=_art_from(d.get("art_from")),
                                      margin=d.get("art_margin", 400), leaf_crop=d.get("art_leaf"),
-                                     art_camera=d.get("art_camera"), rebuild_below=d.get("art_rebuild_below")))
+                                     art_camera=d.get("art_camera"), rebuild_below=d.get("art_rebuild_below"),
+                                     art_exclusive=d.get("art_exclusive", False)))
         if isinstance(d.get("art_from"), dict):
             target = self.door_leaves[-1]
             source = self._sample_door(d["art_from"])
@@ -1396,6 +1443,34 @@ class Builder:
                     eu = (1, 0, 0) if d[2] < 0 else (-1, 0, 0)
                     mesh.rect(origin, eu, (0, -1, 0), 2 * r + 300, r + 150, glass)
                     mesh.box((along - r - 150, sill, min(line, z) - 50), (along + r + 150, sill + 90, max(line, z)), self.use("wood"))
+            elif kind == "rect" and w.get("recess"):
+                # Set into the wall's thickness: the wall is cut round the
+                # opening (_openings), reveals line it, and the sash (frame,
+                # mullions, transom, glass) stands at the back; a sill board
+                # projects into the room under it.
+                glass = self.use(w.get("glass", "glass"))
+                frame = self.use(w.get("frame", "wood"))
+                reveal = self.use(w.get("reveal", w.get("frame", "wood")))
+                half, sill, height = w.get("half", 1200), w["sill"], w.get("height", 2400)
+                top, depth, t = sill - height, w["recess"], 30
+                self._wall_box(side, line, -half - t, -half, top - t, sill + t, -depth, 0, reveal, along=along)
+                self._wall_box(side, line, half, half + t, top - t, sill + t, -depth, 0, reveal, along=along)
+                self._wall_box(side, line, -half, half, top - t, top, -depth, 0, reveal, along=along)
+                self._wall_box(side, line, -half, half, sill, sill + t, -depth, 0, reveal, along=along)
+                self._wall_box(side, line, -half - 90, half + 90, sill, sill + 70, -depth + t, 150, frame, along=along)
+                back = -depth + 60
+                wall_rect(mesh, side, line + (d[0] + d[2]) * (back - 20), along - half, along + half, sill, top, glass)
+                bar = w.get("bar", 90)
+                for u0, u1 in ((-half, -half + bar), (half - bar, half)):
+                    self._wall_box(side, line, u0, u1, top, sill, back, back + 80, frame, along=along)
+                self._wall_box(side, line, -half, half, top, top + bar, back, back + 80, frame, along=along)
+                self._wall_box(side, line, -half, half, sill - bar, sill, back, back + 80, frame, along=along)
+                panes = w.get("panes", 3)
+                for k in range(1, panes):
+                    u = -half + 2 * half * k / panes
+                    self._wall_box(side, line, u - 30, u + 30, top, sill, back, back + 60, frame, along=along)
+                if w.get("transom"):
+                    self._wall_box(side, line, -half, half, w["transom"] - 30, w["transom"] + 30, back, back + 60, frame, along=along)
             elif kind == "rect":  # square-headed window with mullions and a deep frame
                 glass = self.use(w.get("glass", "glass"))
                 frame = self.use(w.get("frame", "wood"))
@@ -1403,10 +1478,11 @@ class Builder:
                 top = sill - height
                 wall_rect(mesh, side, line + (d[0] + d[2]) * 30, along - half, along + half, sill, top, glass)
                 bar = w.get("bar", 110)
-                self._wall_box(side, line, -half - bar, half + bar, top - bar, top, 0, 160, frame, along=along)
-                self._wall_box(side, line, -half - bar - 60, half + bar + 60, sill, sill + 140, 0, 260, frame, along=along)
+                deep = w.get("frame_depth", 160)          # how far the casing stands into the room
+                self._wall_box(side, line, -half - bar, half + bar, top - bar, top, 0, deep, frame, along=along)
+                self._wall_box(side, line, -half - bar - 60, half + bar + 60, sill, sill + 140, 0, deep + 100, frame, along=along)
                 for u in (-half - bar, half):
-                    self._wall_box(side, line, u, u + bar, top, sill, 0, 160, frame, along=along)
+                    self._wall_box(side, line, u, u + bar, top, sill, 0, deep, frame, along=along)
                 panes = w.get("panes", 3)
                 for k in range(1, panes):
                     u = -half + 2 * half * k / panes
@@ -1523,6 +1599,7 @@ class Builder:
         mesh = self.mesh
         brass, glow = self.use("brass"), self.use("glow")
         for s in self.items("sconce"):
+            glow = self.use(s.get("glass", "glow"))
             x, y, z = self._wall_point(s["wall"], s["at"], s.get("line"))
             dx, dz = SIDES[s["wall"]][0], SIDES[s["wall"]][2]
             candles = s.get("candles", 3)
@@ -1604,7 +1681,17 @@ class Builder:
             mesh.box((x - radius, top, z - radius), (x + radius, base, z + radius), stone)
             return
         foot = base
-        if pedestal:
+        if pedestal and pedestal.get("round"):
+            # A turned drum (the 1F left stairs' wooden column foot): a plinth
+            # ring, the drum, a moulded cap ring, in its own material.
+            drum = self.use(pedestal.get("material", material))
+            size = pedestal.get("size", 2 * radius + 300) / 2
+            height = pedestal.get("height", 1100)
+            mesh.lathe(x, z, [(size + 70, foot), (size + 70, foot - 120), (size, foot - 160), (size, foot - height + 140),
+                              (size + 50, foot - height + 100), (size + 50, foot - height + 40), (size - 40, foot - height)],
+                       drum, segments=24)
+            foot = foot - height
+        elif pedestal:
             size = pedestal.get("size", 2 * radius + 600) / 2
             height = pedestal.get("height", 1400)
             mesh.box((x - size - 80, foot - 220, z - size - 80), (x + size + 80, foot, z + size + 80), stone, omit=("bottom",))
@@ -1949,7 +2036,7 @@ class Builder:
                     def soffit(x):
                         f = (x - x0) / (x1 - x0) if direction == "east" else (x1 - x) / (x1 - x0)
                         return min(floor, base - f * (base - top) + rise + 20)
-                    for zs, flip in ((z0, False), (z1, True)):
+                    for zs, flip in ((z0, True), (z1, False)):    # outward: -z at z0, +z at z1
                         pts = [(xa, soffit(xa), zs), (xa, nose(xa), zs), (xb, nose(xb), zs), (xb, soffit(xb), zs)]
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)

@@ -365,6 +365,11 @@ class LedgerTests(unittest.TestCase):
         self.assertTrue(room3d_gate.count_complete('12/12'))
         self.assertFalse(room3d_gate.count_complete('11/12'))
         self.assertFalse(room3d_gate.count_complete('0/0'))
+        unposed = {'orbit viewed': '0/0', 'status': 'accepted: no orbit pose', 'evidence': 'beam.png'}
+        self.assertTrue(room3d_gate.unposed_but_shown(unposed))
+        self.assertFalse(room3d_gate.unposed_but_shown(dict(unposed, evidence='')))
+        self.assertFalse(room3d_gate.unposed_but_shown(dict(unposed, status='fixed')))
+        self.assertFalse(room3d_gate.unposed_but_shown(dict(unposed, **{'orbit viewed': '0/3'})))
         self.assertFalse(room3d_gate.count_complete('-'))
 
 
@@ -504,6 +509,56 @@ class ObjectModelTests(unittest.TestCase):
         self.assertIn('hideomodel 3', lines)
         builder, _ = build('')
         self.assertFalse(any(l.startswith('hideomodel') for l in builder.hides_text().splitlines()))
+
+
+class RecessedWindowTests(unittest.TestCase):
+    WINDOW = ('[[window]]\nwall = "west"\nkind = "rect"\nat = 5000\nhalf = 600\nsill = -1500\nheight = 2000\n'
+              'panes = 2\n')
+
+    def test_a_recessed_window_cuts_the_wall_and_sets_its_glass_back(self):
+        builder, mesh = build(self.WINDOW + 'recess = 400\n')
+        self.assertIn(('west', 1764, 4400, 5600, -1500, -3500), builder._openings())
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        faces = [[verts[int(r.split('/')[0]) - 1] for r in line.split()[1:]] for line in mesh.lines if line.startswith('f ')]
+        # No face on the wall line covers the opening's middle ...
+        on_line = [f for f in faces if all(abs(x - 1764) < 1 for x, _, _ in f)]
+        self.assertFalse(any(min(p[1] for p in f) < -2500 < max(p[1] for p in f) and
+                             min(p[2] for p in f) < 5000 < max(p[2] for p in f) for f in on_line))
+        self.assertTrue(on_line)                       # (the wall itself is there round it)
+        # ... and the glass stands behind the wall face, at the back of the reveal.
+        self.assertTrue(any(1764 - 400 < x < 1764 - 300 for x, y, z in verts))
+
+    def test_a_window_without_recess_is_unchanged(self):
+        builder, _ = build(self.WINDOW)
+        self.assertEqual(builder._openings(), [])
+
+
+class StairStringTests(unittest.TestCase):
+    def test_an_east_flights_strings_face_out_of_the_flight(self):
+        _, mesh = build('[[stair]]\nx = [3000, 6000]\nz = [3000, 4500]\ndirection = "east"\ntop = -2000\nsteps = 8\n'
+                        'string = true\n')
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        faces = [line.split()[1:] for line in mesh.lines if line.startswith('f ')]
+        sides = {}
+        for f in faces:
+            pts = np.array([verts[int(r.split('/')[0]) - 1] for r in f])
+            if np.all(np.abs(pts[:, 2] - 3000) < 0.5) or np.all(np.abs(pts[:, 2] - 4500) < 0.5):
+                n = np.cross(pts[1] - pts[0], pts[2] - pts[0])       # OBJ winding: counter-clockwise front
+                sides.setdefault(float(pts[0][2]), set()).add(int(np.sign(n[2])))
+        self.assertEqual(sides.get(3000.0), {-1})
+        self.assertEqual(sides.get(4500.0), {1})
+
+
+class DadoPanelTests(unittest.TestCase):
+    def test_raised_panels_stand_off_the_dado(self):
+        zone = 'dado = 1300\ndado_material = "panel"\nskirting = 200\n'
+        _, plain = build(zone)
+        _, panelled = build(zone + 'dado_panels = { width = 900, gap = 140, depth = 40, bevel = 60 }\n')
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in panelled.lines if line.startswith('v ')]
+        # Panel faces stand 40 off the west wall (x 1764), between the skirting and the rail.
+        faces = [v for v in verts if abs(v[0] - 1804) < 0.5 and -1300 < v[1] < -200]
+        self.assertTrue(faces)
+        self.assertGreater(sum(l.startswith('f ') for l in panelled.lines), sum(l.startswith('f ') for l in plain.lines))
 
 
 class CorniceTests(unittest.TestCase):

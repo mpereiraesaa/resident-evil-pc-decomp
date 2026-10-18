@@ -892,7 +892,7 @@ class Builder:
         self._raise_ceilings()
         self.floor = reading.get("shell", {}).get("floor", 0)
         if not reading.get("static_paint") and any(
-                {"flatten_light", "uv_origin", "uv_axes"} & set(e) for e in reading.get("exemplar", [])):
+                {"flatten_light", "uv_origin", "uv_axes", "uv_period"} & set(e) for e in reading.get("exemplar", [])):
             raise ValueError("exemplar flatten_light/UV frames require static_paint")
         header = (
             "# Built by tools/room3d_reading.py from a room reading; RE1 room units, -Y up.",
@@ -913,6 +913,12 @@ class Builder:
         repeat of 2 * side, as the runtime cuts it), so a room no longer
         depends on its own cameras: the 1F and 2F halls share one model."""
         given = {e["material"]: e for e in self.reading.get("exemplar", [])}
+        for e in given.values():
+            if "uv_period" in e:
+                if "like" in e:
+                    raise ValueError("exemplar uv_period cannot override a like exemplar; define its own camera/UV frame")
+                if "camera" not in e:
+                    raise ValueError("exemplar uv_period requires its own camera and UV frame")
         tiles = {}
         for name, e in given.items():
             seen = set()
@@ -928,7 +934,7 @@ class Builder:
             side = 2 * e["side"]
             self.palette.extra.setdefault(name, {})["tile"] = (side, side)
             self.palette.static[name] = brightness.get(name, 1.0) * gain
-            if {"uv_origin", "uv_axes"} & set(e):
+            if {"uv_origin", "uv_axes", "uv_period"} & set(e):
                 origin, axes = e.get("uv_origin"), e.get("uv_axes")
                 if (not isinstance(origin, (list, tuple)) or len(origin) != 3
                         or any(isinstance(v, bool) or not isinstance(v, (int, float))
@@ -937,8 +943,13 @@ class Builder:
                         or isinstance(e["side"], bool) or not isinstance(e["side"], (int, float))
                         or not math.isfinite(side) or side <= 0):
                     raise ValueError("exemplar UV frame needs finite XYZ uv_origin, two distinct uv_axes and positive side")
+                period = e.get("uv_period", (side, side))
+                if (not isinstance(period, (list, tuple)) or len(period) != 2
+                        or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                               or not math.isfinite(v) or v <= 0 for v in period)):
+                    raise ValueError("exemplar uv_period needs two finite positive full tile periods")
                 unit = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}
-                self.palette.static_frames[name] = (tuple(origin), unit[axes[0]], unit[axes[1]], side, side)
+                self.palette.static_frames[name] = (tuple(origin), unit[axes[0]], unit[axes[1]], *period)
         return tiles
 
     def _cameras_behind(self, side, fixed, a, b, margin=None):

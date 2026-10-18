@@ -32,3 +32,10 @@ This changes exposure, not missing geometry or missing picture content.
 `art_camera`, `art_exclusive` and `art_occlusion` also reach door leaves;
 exclusive camera selection prevents a different view supplying a foreign
 wall patch. Inspect the resulting full-size leaf before accepting it.
+
+`art_depth` places the sampling plane relative to the unwidened wall, positive
+toward the room. The default140 preserves existing pictures. A door measured
+at its actual recessed leaf may use `art_depth = -160`; this matters in grazing
+views where sampling in front of the wall would pick up the casing instead.
+The finite signed distance affects sampling only, and stays the same when a
+storey is inherited. The door's model and opening still use `span`/`top`.

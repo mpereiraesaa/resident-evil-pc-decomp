@@ -1338,13 +1338,17 @@ class Builder:
             undo = stretch_function(self.reading.get("stretch_x", []), inverse=True, shifts=self.reading.get("shift_x", []))
             if side in ("west", "east"):
                 line = undo(line)
+        depth = d.get("art_depth", 140)
+        if (isinstance(depth, bool) or not isinstance(depth, (int, float))
+                or not math.isfinite(depth)):
+            raise ValueError("art_depth must be a finite number")
         if side in ("south", "north"):
             face = +1 if side == "south" else -1
-            inner = line + face * 140        # sampled in front of the architrave (the leaf stands recessed)
+            inner = line + face * depth      # default: in front of architrave; negative: recessed
             origin, eu = ((b, floor, inner), (-1, 0, 0)) if face > 0 else ((a, floor, inner), (1, 0, 0))
         else:
             face = 1 if side == "west" else -1
-            inner = line + face * 140
+            inner = line + face * depth
             origin, eu = ((inner, floor, a), (0, 0, 1)) if face > 0 else ((inner, floor, b), (0, 0, -1))
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=(0, -1, 0), lu=b - a, lv=floor - top,
@@ -2145,16 +2149,17 @@ class Builder:
                 # The whole rug, border and all, one picture rectified from the art.
                 x0, z0, x1, z1 = o["box"]
                 bw = o.get("border", 0)
-                name = f"flatart.{len(self.door_leaves)}"
-                self.palette.tints[name] = self.palette.tints.get(o.get("material", "carpet"), FAMILIES["carpet"][1])
-                self.use(name)
-                self.palette.spec[name]["emissive"] = True
-                self.palette.spec[name]["sampler"] = "linear"
                 origin = (x0 - bw, floor - 12, z0 - bw)
-                mesh.rect(origin, (1, 0, 0), (0, 0, 1), x1 - x0 + 2 * bw, z1 - z0 + 2 * bw, name)
-                self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin,
-                                             eu=(1, 0, 0), ev=(0, 0, 1), lu=x1 - x0 + 2 * bw, lv=z1 - z0 + 2 * bw,
-                                             art_room=o.get("art_room"), art_dy=o.get("art_dy", 0), double=False))
+                lu, lv = x1 - x0 + 2 * bw, z1 - z0 + 2 * bw
+                name = self._art_leaf(origin, (1, 0, 0), (0, 0, 1), lu, lv, o, o.get("material", "carpet"))
+                mesh.rect(origin, (1, 0, 0), (0, 0, 1), lu, lv, name)
+                thickness = o.get("thickness", 0)
+                if (isinstance(thickness, bool) or not isinstance(thickness, (int, float))
+                        or not math.isfinite(thickness) or thickness < 0):
+                    raise ValueError("rug thickness must be a finite nonnegative number")
+                if thickness:
+                    mesh.box(origin, (x1 + bw, floor - 12 + thickness, z1 + bw),
+                             self.use(o.get("edge_material", o.get("material", "carpet"))), omit=("top",))
             elif kind == "rug":
                 x0, z0, x1, z1 = o["box"]
                 mat = self.use(o.get("material", "carpet"))

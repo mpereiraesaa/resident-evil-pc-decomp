@@ -1229,10 +1229,12 @@ class Builder:
             self.mesh.set_group(shell_group + (f" {group}" if group and group != shell_group else ""))
             self._real_door(side, line, a, b, d.get("bottom", self._level_floor()), top, material, frame,
                             casing=d.get("frame_depth", 90), width=d.get("frame_width", 170),
-                            recess=d.get("leaf_recess", 160))
+                            recess=d.get("leaf_recess", 160), panels=d.get("leaf_panels"),
+                            thickness=d.get("leaf_thickness"))
             self.mesh.set_group(None)
 
-    def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170):
+    def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170,
+                   panels=None, thickness=None):
         """A door as it stands in the wall: its leaf `recess` behind the wall's
         face in an opening (the walls go round it), jambs and head lining the
         reveal, an architrave `width` wide standing `casing` proud of the wall
@@ -1256,7 +1258,14 @@ class Builder:
             origin, eu = ((b, bottom, leaf_plane), (-1, 0, 0)) if face > 0 else ((a, bottom, leaf_plane), (1, 0, 0))
         else:
             origin, eu = ((leaf_plane, bottom, a), (0, 0, 1)) if face > 0 else ((leaf_plane, bottom, b), (0, 0, -1))
-        mesh.rect(origin, eu, (0, -1, 0), b - a, bottom - top, material)
+        if panels is not None or thickness is not None:
+            if not material.startswith("doorart."):
+                raise ValueError("leaf_panels/leaf_thickness require door_art = true")
+            from room3d_door_leaf import emit_closed_leaf
+            emit_closed_leaf(mesh, origin, eu, (0, -1, 0), b-a, bottom-top, material,
+                             [] if panels is None else panels, 80 if thickness is None else thickness)
+        else:
+            mesh.rect(origin, eu, (0, -1, 0), b - a, bottom - top, material)
         # Reveal: jambs facing into the opening, the head facing down.
         mid = (line + leaf_plane) / 2
         for u, out in ((a, a - 50), (b, b + 50)):

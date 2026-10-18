@@ -48,6 +48,32 @@ the span to compensate for an incorrect setback moves the casing too.
 The value must be finite and positive, and does not shift between storeys.
 It is independent of `art_depth`, which only locates the sampling plane.
 
+For measured panel relief, a door with `door_art = true` may set:
+
+```toml
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.10, 0.10, 0.40, 0.40], inner = [0.15, 0.15, 0.35, 0.35], depth = 25 },
+]
+```
+
+Measure `outer` at the moulding's outer edge and `inner` at the recessed
+field's edge in the final rectified leaf. Both use normalized top-left
+picture coordinates. The model bevels between them, recesses the field by
+`depth` (default25 world units), and repeats the relief on the back. Its
+closed perimeter samples the corresponding stile/rail grain across the
+thickness. `leaf_recess` still locates the front surface; `leaf_thickness`
+extends behind it (default80 when panels are supplied). An empty panel list
+with explicit thickness builds a closed flat leaf. Existing doors without
+either field keep their previous geometry.
+
+Panels must not overlap or touch. Their fields, bevels, stiles and separate
+cut boundaries need at least2 world units, and the two recessed fields must
+leave at least2 units of solid wood between them. Dimensions must be finite;
+thickness must be smaller than both the leaf width and height. The builder
+rejects invalid measurements. Recheck any hardware's seating after adding
+relief, and inspect the actual front, back, edges and underside at full size.
+
 Every closed door carries its `door_N` shell group, so the modern camera and
 body sweep see the leaf and casing. A custom `group` remains an additional
 alias for fixed-camera hide rules; visibility metadata does not turn a door

@@ -3595,6 +3595,23 @@ def _checker_tile(tile, e, source, cameras, build_patch_texture, namespace):
     return np.concatenate([top, bottom], axis=0)
 
 
+def _library_grout(pixels, e):
+    """Joints on a library texture (exemplar `grout = {width, color,
+    every}`): one slab per texture, its joint round the edge (half on each
+    side as it wraps); with `every` (room units) the texture holds
+    tile / every slabs a side, each a different piece of the stone, so
+    neighbouring slabs do not repeat."""
+    out = np.asarray(pixels, np.float32).copy()
+    n = out.shape[0]
+    g = e["grout"]
+    half = max(1, int(round(g["width"] / e["tile"] * n / 2)))
+    count = max(1, int(round(e["tile"] / g.get("every", e["tile"]))))
+    lines = sorted({(k * n // count + i) % n for k in range(count) for i in range(-half, half)})
+    out[lines, :] = g.get("color", (30, 30, 30))
+    out[:, lines] = g.get("color", (30, 30, 30))
+    return out.astype(np.uint8)
+
+
 def _grout_tile(tile, e):
     """Joints round every tile of a static texture (exemplar `grout = {width,
     color}`): the texture is a 2 x 2 mirror of the square, each quadrant one
@@ -3645,14 +3662,7 @@ def cut_static_tiles(builder, rdt, out):
             if e.get("texture_size") and image.size[0] != e["texture_size"]:
                 image = image.resize((e["texture_size"], e["texture_size"]), Image.LANCZOS)
             if "grout" in e:
-                # One slab per texture: its joint runs round the edge (half on each side as it wraps).
-                a_ = np.asarray(image, np.float32).copy()
-                n = a_.shape[0]
-                half = max(1, int(round(e["grout"]["width"] / e["tile"] * n / 2)))
-                lines = [i % n for i in range(-half, half)]
-                a_[lines, :] = e["grout"].get("color", (30, 30, 30))
-                a_[:, lines] = e["grout"].get("color", (30, 30, 30))
-                image = Image.fromarray(a_.astype(np.uint8))
+                image = Image.fromarray(_library_grout(np.asarray(image), e))
             if "contrast" in e or "gain" in e:
                 a_ = np.asarray(image, np.float32)
                 mean = a_.reshape(-1, 3).mean(axis=0)

@@ -840,14 +840,14 @@ side = 1200
 # The marble floor where no camera sees it: a clean square of camera 2's
 # near floor (the procedural marble reads beige beside the art's grey-white).
 [[exemplar]]
-material = "marble"     # a generated 4K slab of the art's Carrara (build/texgen, from cam2's
-texture = "hall-marble-floor"   # floor), one per 2200 tile, its joints at x 21563 + 2200k,
-tile = 2200             # z 8805 + 2200k as the art and the camera agree
-side = 1100
+material = "marble"     # a generated 4K piece of the art's Carrara (build/texgen, from cam2's
+texture = "hall-marble-floor"   # floor) over 2 x 2 slabs of 2200, so neighbours differ (one slab
+tile = 4400             # per texture repeated the same veins across the floor); the joints at
+side = 2200             # x 21563 + 2200k, z 8805 + 2200k as the art and the camera agree
 uv_origin = [21563, 0, 8805]
 uv_axes = "xz"
-uv_period = [2200, 2200]
-grout = { width = 22, color = [28, 30, 30] }
+uv_period = [4400, 4400]
+grout = { width = 22, color = [28, 30, 30], every = 2200 }
 [[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-plaster.png)
 material = "plaster"
 texture = "hall-plaster"

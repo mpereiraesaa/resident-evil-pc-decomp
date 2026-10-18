@@ -830,6 +830,18 @@ class CheckerTileTests(unittest.TestCase):
 class HallDetailTests(unittest.TestCase):
     """ROOM1060's grouted marble floor and the entrance's carved fanlight picture."""
 
+    def test_library_grout_can_split_a_texture_into_slabs(self):
+        from room3d_reading import _library_grout
+        pixels = np.full((400, 400, 3), 200, np.uint8)
+        one = _library_grout(pixels, {"tile": 2000, "grout": {"width": 40, "color": [5, 5, 5]}})
+        four = _library_grout(pixels, {"tile": 4000, "grout": {"width": 40, "color": [5, 5, 5], "every": 2000}})
+        self.assertEqual(tuple(one[0, 100]), (5, 5, 5))       # the edge joint
+        self.assertEqual(tuple(one[200, 100]), (200, 200, 200))
+        self.assertEqual(tuple(four[0, 100]), (5, 5, 5))
+        self.assertEqual(tuple(four[200, 100]), (5, 5, 5))    # the joint between the slabs
+        self.assertEqual(tuple(four[100, 100]), (200, 200, 200))
+        self.assertEqual(int((four[:, 100, 0] == 5).sum()), 8)   # 40 units over 4000 at 400 px: 4 px a joint
+
     def test_grout_draws_a_joint_round_each_quadrant(self):
         from room3d_reading import _grout_tile
         tile = np.full((64, 64, 3), 200.0)

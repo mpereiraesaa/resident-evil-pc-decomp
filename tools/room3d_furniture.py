@@ -342,7 +342,7 @@ def front_fittings(mesh, o, floor, use, front):
         mesh.box(tuple(np.minimum(a, b)), tuple(np.maximum(a, b)), iron)
 
 
-def bell_lamp(mesh, wall_point, out_dir, use, glass="shade.bell", metal="brass", arm="iron"):
+def bell_lamp(mesh, wall_point, out_dir, use, glass="shade.bell", metal="brass", arm="iron", shape="bell"):
     """A wall lamp of the 2F stairs: a brass octagonal backplate, a black
     iron arm that leaves the plate low, curls out and up into a scroll and
     hangs a flared glass bell from its tip (open side down), all closed.
@@ -369,7 +369,13 @@ def bell_lamp(mesh, wall_point, out_dir, use, glass="shade.bell", metal="brass",
     polyline_tube(mesh, path, 16, iron, segments=6)
     # Bell: hangs below the scroll's outer reach, mouth down at the wall point's height.
     cx, cz = x + dx * 300, z + dz * 300
-    profile = [(150, y), (140, y - 40), (110, y - 130), (85, y - 220), (60, y - 300), (25, y - 330), (25, y - 380)]
+    if shape == "globe":
+        # A frosted globe (ROOM1050's): a ball hanging from a short collar.
+        r = 120
+        profile = [(30, y)] + [(max(30.0, r * math.sin(math.pi * k / 10)), y - r * (1 - math.cos(math.pi * k / 10)))
+                               for k in range(1, 10)] + [(25, y - 2 * r), (35, y - 2 * r - 30), (25, y - 380)]
+    else:
+        profile = [(150, y), (140, y - 40), (110, y - 130), (85, y - 220), (60, y - 300), (25, y - 330), (25, y - 380)]
     mesh.lathe(cx, cz, profile, bell, segments=16)   # closed: the mouth is a disc of lit glass
     mesh.tube((cx, y - 380, cz), P(300, 470), 12, iron, segments=6)
 
@@ -709,3 +715,144 @@ def _blade(mesh, rib, widths, side, material, thick=6.0):
                 mesh.poly_away(pts, material, mid_in)
     mesh.poly_away([tuple(left[0]), tuple(right[0]), tuple(right[0] + up), tuple(left[0] + up)], material,
                    inside(rib[0], rib[1]))
+
+
+def arched_fireplace(mesh, o, floor, use):
+    """A fireplace standing out of a wall (ROOM1050's): a wooden body
+    `span` wide and `depth` deep up to the `mantel` shelf, a marble
+    surround (`surround` = [from, to] along the wall, up to `surround_top`)
+    round a firebox under a segmental arch (`opening` = [from, to],
+    `spring` and `crown` heights), a sooty firebox `recess` deep with a
+    three-bar iron grate, a wooden hearth strip and the mantel shelf with an
+    overhang. Positions along the wall are absolute; `front` is the side it
+    faces (out of its wall)."""
+    front = o["front"]
+    frame = Frame(o["box"], front)
+    L, W = frame.length, frame.width
+    origin = _along_origin(frame)                 # Frame's w always runs with +x or +z
+    s0, s1 = sorted(v - origin for v in o["surround"])
+    o0, o1 = sorted(v - origin for v in o["opening"])
+    wood, marble = use(o.get("material", "wood")), use(o.get("marble", "marble"))
+    soot, iron = use(o.get("soot", "soot")), use(o.get("iron", "iron"))
+    mantel, top = o["mantel"], o["surround_top"]
+    spring, crown = o["spring"], o["crown"]
+    rd, face = o.get("recess", 420), 60
+    B = frame.side("back")
+    # Body: the back block behind the firebox, the wooden front either side
+    # of the surround and over it.
+    frame.box(mesh, 0, L - rd, mantel, floor, 0, W, wood, omit=(B, "bottom"))
+    frame.box(mesh, L - rd, L, mantel, floor, 0, s0, wood, omit=("bottom",))
+    frame.box(mesh, L - rd, L, mantel, floor, s1, W, wood, omit=("bottom",))
+    frame.box(mesh, L - rd, L, mantel, top, s0, s1, wood)
+    # The firebox lining behind the surround, the cavity under the arch open.
+    frame.box(mesh, L - rd, L - face, top, floor, s0, o0, soot, omit=("bottom",))
+    frame.box(mesh, L - rd, L - face, top, floor, o1, s1, soot, omit=("bottom",))
+    frame.box(mesh, L - rd, L - face, top, crown, o0, o1, soot)
+    frame.box(mesh, L - rd - 2, L - rd, crown, floor, o0, o1, soot, omit=("bottom",))
+    # The marble surround: jambs, the band over the arch and its spandrels.
+    frame.box(mesh, L - face, L, top, floor, s0, o0, marble, omit=("bottom",))
+    frame.box(mesh, L - face, L, top, floor, o1, s1, marble, omit=("bottom",))
+    frame.box(mesh, L - face, L, top, crown, o0, o1, marble)
+    half, rise = (o1 - o0) / 2, spring - crown
+    radius = (half * half + rise * rise) / (2 * rise)
+    centre = crown + radius                              # room y grows down
+    steps = 8
+    up = np.array((0.0, -1.0, 0.0))
+    ew = np.array(frame.ew)
+    n = np.cross(ew, up)
+    start_u = L if float(n @ frame.eu) > 0 else L - face   # prism() extrudes against n
+    base = np.array(frame.at(start_u, crown, 0))
+    mid = o0 + half
+    for sign in (-1, 1):
+        arc = []
+        for k in range(1, steps + 1):
+            dw = half * k / steps
+            arc.append((mid + sign * dw, crown - (centre - math.sqrt(max(radius * radius - dw * dw, 0.0)))))
+        corner = (o0 if sign < 0 else o1, 0.0)
+        prism(mesh, [corner, (mid, 0.0)] + arc, tuple(base), tuple(ew), tuple(up), face, marble)
+    # Grate: three bars across the opening on two legs, inside the firebox.
+    for k, y in enumerate((-480, -360, -240)):
+        uu = L - rd + 120 + 60 * k
+        mesh.tube(frame.at(uu, floor + y, o0 + 120), frame.at(uu, floor + y, o1 - 120), 16, iron, segments=6)
+    for w in (o0 + 140, o1 - 140):
+        mesh.tube(frame.at(L - rd + 100, floor, w), frame.at(L - rd + 260, floor - 500, w), 14, iron, segments=6)
+    # Hearth strip and the mantel shelf.
+    frame.box(mesh, L, L + 260, floor - 50, floor, s0 - 120, s1 + 120, wood, omit=("bottom",))
+    over = o.get("overhang", 120)
+    frame.box(mesh, 0, L + over, mantel - o.get("shelf", 220), mantel, -over, W + over, wood, omit=(B,))
+
+
+def vase_on_stand(mesh, o, floor, use):
+    """A glazed two-handled vase on a round drum stand with three splayed
+    legs (ROOM1050's, by the south window). `top` is the stand's top; the
+    vase's profile scales with `vase_height`."""
+    x, z = o["at"]
+    top = o.get("top", floor - 1450)
+    r = o.get("radius", 650)
+    drum = o.get("drum", 520)
+    wood, glaze, iron = use(o.get("material", "wood")), use(o.get("glaze", "porcelain")), use(o.get("legs", "iron"))
+    # Stand: a drum with rounded rims, three legs splaying out to the floor.
+    mesh.lathe(x, z, [(r * 0.55, top + drum), (r * 0.92, top + drum - 30), (r, top + drum - 120), (r, top + 110),
+                      (r * 0.96, top + 30), (r * 0.9, top)], wood, segments=24)
+    for k in range(3):
+        a = k * math.tau / 3 + o.get("phase", 0.3)
+        c, s = math.cos(a), math.sin(a)
+        path = [(x + c * r * 0.4, top + drum - 10, z + s * r * 0.4), (x + c * r * 0.62, top + drum + 260, z + s * r * 0.62),
+                (x + c * r * 0.86, floor - 30, z + s * r * 0.86)]
+        polyline_tube(mesh, path, 30, iron, segments=6)
+        mesh.sphere((x + c * r * 0.88, floor - 22, z + s * r * 0.88), 30, iron, rings=3, segments=6)
+    # The vase: foot, belly, shoulder, neck and a flared lip with its mouth.
+    h = o.get("vase_height", 1400) / 1400.0
+    b = top
+    profile = [(260 * h, b), (300 * h, b - 60 * h), (420 * h, b - 420 * h), (430 * h, b - 650 * h), (380 * h, b - 900 * h),
+               (250 * h, b - 1100 * h), (205 * h, b - 1200 * h), (230 * h, b - 1300 * h), (310 * h, b - 1400 * h),
+               (270 * h, b - 1400 * h), (190 * h, b - 1250 * h)]
+    mesh.lathe(x, z, profile, glaze, segments=24)
+    # Two loop handles from the shoulder down to the belly.
+    for sign in (-1, 1):
+        a = o.get("handles", 0.0) + (0 if sign > 0 else math.pi)
+        c, s = math.cos(a), math.sin(a)
+
+        def P(rad, y):
+            return (x + c * rad, y, z + s * rad)
+        loop = [P(300 * h, b - 1080 * h), P(470 * h, b - 1120 * h), P(540 * h, b - 1000 * h), P(520 * h, b - 820 * h),
+                P(420 * h, b - 700 * h)]
+        polyline_tube(mesh, loop, 32 * h, glaze, segments=6)
+
+
+def dining_chair(mesh, o, floor, use):
+    """A high-backed dining chair (ROOM1050's): turned front legs, square
+    back legs rising into the back's posts, a seat rail under a padded
+    seat, and a tall padded back whose top corners are cut off, inside a
+    wooden frame that follows its outline."""
+    x, z = o["at"]
+    half = o.get("half", 300)
+    wood, pad = use(o.get("material", "wood")), use(o.get("seat", "velvet"))
+    seat_y, back_top = o.get("seat_y", -650), o.get("back", -1900)
+    frame = Frame((x - half, z - half, x + half, z + half), o.get("facing", "north"))
+    S, leg = 2 * half, o.get("leg", 55)
+    rail_top = seat_y + 40
+    for w in (15, S - 15 - leg):
+        frame.box(mesh, 15, 15 + leg, back_top + 120, floor, w, w + leg, wood, omit=("bottom",))   # back legs and posts
+        px, _, pz = frame.at(S - 45, 0, w + leg / 2)
+        mesh.lathe(px, pz, [(22, floor), (28, floor - 100), (20, rail_top - 140), (30, rail_top - 60), (26, rail_top)],
+                   wood, segments=10)
+    frame.box(mesh, 15 + leg, S - 15, rail_top, rail_top + 90, 15, S - 15, wood)            # seat rail
+    soft_box(mesh, frame, 10, S - 5, seat_y - 40, rail_top, 10, S - 10, 30, pad)            # padded seat
+    # The back: a padded panel with an arched top between the posts, its
+    # wooden frame a tube along the outline.
+    lo, hi = rail_top - 150, back_top
+    width = S - 2 * leg
+    cut = width * 0.3                       # the top's corners cut off square (cam4)
+    straight = (lo - hi) - cut
+    w0 = 15 + leg
+    outline = [(0.0, 0.0), (width, 0.0), (width, straight), (width - cut, straight + cut), (cut, straight + cut),
+               (0.0, straight)]
+    ew, up = np.array(frame.ew), np.array((0.0, -1.0, 0.0))
+    n = np.cross(ew, up)
+    depth = 70
+    start = frame.at(30 + (depth if float(n @ frame.eu) > 0 else 0), lo, w0)
+    prism(mesh, outline, start, tuple(ew), tuple(up), depth, pad)
+    base = np.array(frame.at(30 + depth / 2, lo, w0))
+    rim = [tuple(base + ew * u + up * v) for u, v in outline[2:]] + [tuple(base + ew * 0.0 + up * 0.0)]
+    polyline_tube(mesh, rim, 22, wood, segments=6)

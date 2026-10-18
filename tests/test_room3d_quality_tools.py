@@ -747,6 +747,86 @@ class LoungeFurnitureTests(unittest.TestCase):
         self.assertGreater(len(arched.lines), len(flat.lines))
 
 
+class DiningDetailTests(unittest.TestCase):
+    """ROOM1050's fireplace, vase, dining chairs, globe lamps and shared placemat pictures."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    FIRE = ('[[object]]\nkind = "fireplace"\nstyle = "arched"\nbox = [1764, 4000, 2330, 6800]\nfront = "east"\n'
+            'surround = [4400, 6400]\nsurround_top = -1580\nopening = [4900, 5900]\nspring = -1140\ncrown = -1340\n'
+            'mantel = -1650\n')
+
+    def test_an_arched_fireplace_is_closed_and_open_under_its_arch(self):
+        _, mesh = build(self.FIRE)
+        failures = self.audit_mesh(mesh)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        self.assertNotIn('floating', failures)
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        # The arch's crown, on the surround's face, at the opening's middle.
+        self.assertTrue(any(abs(y + 1340) < 1 and abs(z - 5400) < 1 and x > 2200 for x, y, z in verts))
+
+    def test_a_vase_on_its_stand_and_a_dining_chair_are_closed(self):
+        _, mesh = build('[[object]]\nkind = "vase"\nat = [4000, 5000]\n'
+                        '[[object]]\nkind = "chair"\nstyle = "dining"\nat = [5500, 5000]\nfacing = "north"\n')
+        result = self.audit_mesh(mesh)
+        for name in ('object.0', 'object.1'):
+            with self.subTest(name=name):
+                self.assertNotIn('open-edges', result[name]['failures'])
+
+    def test_a_globe_lamp_hangs_a_closed_globe(self):
+        _, mesh = build('[[wall_lamp]]\nstyle = "globe"\nwall = "north"\nat = [-3300, 4000]\n')
+        self.assertNotIn('open-edges', self.audit_mesh(mesh)['wall_lamp.0']['failures'])
+
+    def test_art_share_paints_once_and_turned_faces_flip_their_frame(self):
+        mats = ''.join(f'[[object]]\nkind = "box"\nbox = [{x}, 4000, {x + 1000}, 4800]\ntop = -1512\nbottom = -1500\n'
+                       f'material = "linen"\nart_faces = ["top"]\nart_share = "mat"\n' + ('art_turn = true\n' if k else '')
+                       for k, x in enumerate((2000, 3500, 5000)))
+        builder, mesh = build(mats, top='static_paint = true\n')
+        leaves = [l for l in builder.door_leaves if l['material'].startswith('flatart')]
+        self.assertEqual(len(leaves), 1)                          # one picture painted
+        shared = [n for n in builder.palette.spec if n.startswith(leaves[0]['material'] + '.')]
+        self.assertEqual(len(shared), 2)
+        for n in shared:
+            self.assertEqual(builder.palette.spec[n]['map'], builder.palette.spec[leaves[0]['material']]['map'])
+            self.assertEqual(builder.palette.spec[n]['leaf'][1], (-1, 0, 0))   # turned half round
+
+    def test_new_height_keys_move_with_a_storey(self):
+        from room3d_reading import _shift_y, _Y_KEYS
+        entry = {"kind": "fireplace", "surround_top": -1580, "spring": -1140, "crown": -1340, "mantel": -1650,
+                 "cabinet": -1390, "shelves": [[-2100], [-2700, -2900]]}
+        _shift_y(entry, _Y_KEYS["object"], -6500)
+        self.assertEqual((entry["surround_top"], entry["spring"], entry["crown"], entry["mantel"], entry["cabinet"]),
+                         (-8080, -7640, -7840, -8150, -7890))
+        self.assertEqual(entry["shelves"], [[-8600], [-9200, -9400]])
+
+
+class CheckerTileTests(unittest.TestCase):
+    def test_a_checker_tile_puts_the_two_tones_on_alternate_cells(self):
+        from room3d_reading import _checker_tile
+        from types import SimpleNamespace
+        first = np.full((64, 64, 3), 200.0)
+        second = np.full((64, 64, 3), 40.0)
+
+        class Source:
+            def image(self, room, camera):
+                return None
+        e = {"material": "checker", "camera": 0, "uv_period": [2000, 1600],
+             "checker": {"at": [0, 0, 0], "a": [1, 0, 0], "b": [0, 0, 1], "gain": 1.5}}
+        tile = _checker_tile(first, e, Source(), {0: None}, lambda *a, **k: (second, 1.0), SimpleNamespace)
+        self.assertEqual(tile.shape, (64, 64, 3))
+        self.assertEqual(tile[5, 5, 0], 200.0)       # the origin cell: the first tone
+        self.assertEqual(tile[40, 40, 0], 200.0)     # diagonally opposite: the first tone
+        self.assertEqual(tile[5, 40, 0], 60.0)       # the other two: the second tone, times its gain
+        self.assertEqual(tile[40, 5, 0], 60.0)
+        with self.assertRaises(ValueError):
+            _checker_tile(first, {"material": "c", "camera": 0, "checker": e["checker"]}, Source(), {0: None},
+                          lambda *a, **k: (second, 1.0), SimpleNamespace)
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 

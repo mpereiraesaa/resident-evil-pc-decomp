@@ -12,14 +12,14 @@ pose = { room = "ROOM1050", player = [5410, 8739], target = [-8854, -4449, 11308
 image = "03-dining-gallery-railings-missing.jpg"
 room = "ROOM1050"
 defect = "dining gallery railings missing"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1050", player = [26600, 8800], target = [1843, -6500, 8000], distance = 2400, pitch = 0.125, eye = [29005.166, -2999.219, 9452.646] }
 
 [[fixture]]
 image = "04-door-split-two-cameras.jpg"
 room = "ROOM1050"
 defect = "door split two cameras"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1050", player = [9378, 11644], target = [-11380, 3515, 30608], distance = 1200, pitch = 0.271662, eye = [10692.061, -3022.0, 11335.724] }
 
 [[fixture]]

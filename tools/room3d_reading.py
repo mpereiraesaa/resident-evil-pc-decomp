@@ -744,7 +744,7 @@ class _SwapXZ:
         self.mesh.box((lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0]), material, omit=omit)
 
 
-def arch_ring(mesh, along, centre_y, r_in, r_out, z_wall, z_front, material, segments=16):
+def arch_ring(mesh, along, centre_y, r_in, r_out, z_wall, z_front, material, segments=16, closed=False):
     """A semicircular frame in a wall running along x (a fanlight's or an
     arched window's head): the ring between radii `r_in` and `r_out` about
     (along, centre_y), standing out of the wall plane z_wall to z_front, with
@@ -764,6 +764,12 @@ def arch_ring(mesh, along, centre_y, r_in, r_out, z_wall, z_front, material, seg
                        material, inside)
         mesh.poly_away([(o0[0], o0[1], z_wall), (o0[0], o0[1], z_front), (o1[0], o1[1], z_front), (o1[0], o1[1], z_wall)],
                        material, inside)
+        if closed and t in (0, segments - 1):
+            # The ring's ends at the springing: closed, they sit on the jambs.
+            k = 0 if t == 0 else 1
+            i_, o_ = pts["i"][k], pts["o"][k]
+            mesh.poly_away([(i_[0], i_[1], z_wall), (o_[0], o_[1], z_wall), (o_[0], o_[1], z_front), (i_[0], i_[1], z_front)],
+                           material, inside)
 
 
 def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
@@ -1441,7 +1447,28 @@ class Builder:
         }
         for face in faces:
             origin, eu, ev, lu, lv = frames[face]
-            name = self._art_leaf(origin, eu, ev, lu, lv, dict(spec, mirror=False), tint_of)
+            key = spec.get("art_share")
+            shared = getattr(self, "_shared_art", {}).get((key, face)) if key else None
+            if shared:
+                # The same picture as an earlier face of this key (one clean
+                # view of a set of identical things: every placemat painted
+                # from the one a camera sees well), stretched over this face
+                # by its own leaf frame.
+                name = f"{shared}.{len(self._shared_art_uses)}"
+                self._shared_art_uses.append(name)
+                if self.palette.tints.get(shared) is not None:
+                    self.palette.tints[name] = self.palette.tints[shared]
+                if spec.get("art_turn") and face == "top":
+                    # The same picture turned half round (a placemat at the
+                    # table's other side faces its own chair).
+                    origin, eu, ev = (x1, y0 - e, z1), (-1, 0, 0), (0, 0, -1)
+                self.palette.spec[name] = dict(self.palette.spec[shared], leaf=(origin, eu, ev, lu, lv))
+            else:
+                name = self._art_leaf(origin, eu, ev, lu, lv, dict(spec, mirror=False), tint_of)
+                if key:
+                    if not hasattr(self, "_shared_art"):
+                        self._shared_art, self._shared_art_uses = {}, []
+                    self._shared_art[(key, face)] = name
             self.mesh.rect(origin, eu, ev, lu, lv, name)
 
     def _door_art_leaf(self, index, d, side, line, a, b, top, material):
@@ -1643,7 +1670,7 @@ class Builder:
                     mesh.poly(list(reversed(arch)) if d[2] < 0 else arch, glass)
                     for xa in (along - half - 160, along + half):
                         mesh.box((xa, top + half, min(line, z) - 90), (xa + 160, sill, max(line, z)), stone)
-                    arch_ring(mesh, along, top + half, half, half + 160, line, z + d[2] * 90, stone, segments=n)
+                    arch_ring(mesh, along, top + half, half, half + 160, line, z + d[2] * 90, stone, segments=n, closed=True)
                     mesh.box((along - half - 260, sill, min(line, z) - 170), (along + half + 260, sill + 180, max(line, z)), stone)
                 elif w.get("arched"):
                     # The north/south head on a west/east wall: built with x and z
@@ -1661,7 +1688,7 @@ class Builder:
                     swapped = _SwapXZ(mesh)
                     for za in (along - half - 160, along + half):
                         swapped.box((za, top + half, min(line, x) - 90), (za + 160, sill, max(line, x) + 90), stone)
-                    arch_ring(swapped, along, top + half, half, half + 160, line, x + d[0] * 90, stone, segments=n)
+                    arch_ring(swapped, along, top + half, half, half + 160, line, x + d[0] * 90, stone, segments=n, closed=True)
                     swapped.box((along - half - 260, sill, min(line, x) - 170), (along + half + 260, sill + 180, max(line, x) + 170),
                                 stone)
                 else:
@@ -1812,8 +1839,9 @@ class Builder:
         for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
-            if lamp.get("style") == "bell":
-                furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"))
+            if lamp.get("style") in ("bell", "globe"):
+                furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"),
+                                    shape=lamp["style"])
                 continue
             if lamp.get("style") == "tulip":
                 furniture.tulip_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "glow"))
@@ -2422,6 +2450,8 @@ class Builder:
                     sheet = [(tx - 190, top - 180, tz + 40), (tx - 190, top - 560, tz + 80), (tx + 160, top - 560, tz + 80), (tx + 160, top - 180, tz + 40)]
                     mesh.poly(sheet, paper)
                     mesh.poly(list(reversed(sheet)), paper)   # a sheet: both sides
+            elif kind == "chair" and o.get("style") == "dining":
+                furniture.dining_chair(mesh, o, floor, self.use)
             elif kind == "chair" and o.get("style") == "splat":
                 furniture.splat_chair(mesh, o, floor, self.use)
             elif kind == "chair":
@@ -2441,6 +2471,10 @@ class Builder:
                     mesh.box((x - half, back_top, z - half), (x - half + 50, seat_y, z + half), wood)
                 else:
                     mesh.box((x + half - 50, back_top, z - half), (x + half, seat_y, z + half), wood)
+            elif kind == "fireplace" and o.get("style") == "arched":
+                furniture.arched_fireplace(mesh, o, floor, self.use)
+            elif kind == "vase":
+                furniture.vase_on_stand(mesh, o, floor, self.use)
             elif kind == "fireplace":
                 side = o["wall"]
                 a, b = o["span"]
@@ -2526,8 +2560,22 @@ class Builder:
                 # (`flip` turns it round); lit and tiled like a wall.
                 o_, u_, v_ = (np.array(o[k], float) for k in ("at", "u", "v"))
                 eu, ev = u_ - o_, v_ - o_
+                material = self.use(o.get("material", "plaster"))
                 mesh.rect(tuple(o_), tuple(eu), tuple(ev), float(np.linalg.norm(eu)), float(np.linalg.norm(ev)),
-                          self.use(o.get("material", "plaster")), flip=o.get("flip", False))
+                          material, flip=o.get("flip", False))
+                if o.get("thickness"):
+                    # A slab, not a sheet: its back and edges `thickness` behind
+                    # the face (a trough's sloped boards seen from above).
+                    n = np.cross(eu, ev)
+                    n = n / np.linalg.norm(n) * (-1 if o.get("flip", False) else 1)
+                    back = -n * o["thickness"]
+                    front = [o_, o_ + eu, o_ + eu + ev, o_ + ev]
+                    rear = [p + back for p in front]
+                    inside = tuple(o_ + (eu + ev) / 2 + back / 2)
+                    mesh.poly_away([tuple(p) for p in rear], material, inside)
+                    for i in range(4):
+                        j = (i + 1) % 4
+                        mesh.poly_away([tuple(front[i]), tuple(front[j]), tuple(rear[j]), tuple(rear[i])], material, inside)
             elif kind == "rail":
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)
@@ -3175,7 +3223,8 @@ _Y_KEYS = {
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base", "fill"), "beam": ("top",),
     "lamp_post": ("top",),
     "object": ("top", "bottom", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
-               "headboard", "canopy", "pedestal_top", "corners"),
+               "headboard", "canopy", "pedestal_top", "corners", "surround_top", "spring", "crown", "cabinet",
+               "shelves"),
     "painting": ("y",),
 }
 _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
@@ -3210,6 +3259,8 @@ def _shift_y(entry, keys, dy):
             entry[key] = value + dy
         elif key == "corners" and isinstance(value, list):
             entry[key] = [[v[0], v[1] + dy, v[2]] for v in value]
+        elif key == "shelves" and isinstance(value, list):        # a hutch's shelf heights per bay
+            entry[key] = [[y + dy for y in bay] for bay in value]
         elif isinstance(value, list) and all(isinstance(v, (int, float)) for v in value):
             entry[key] = [v + dy for v in value]
 
@@ -3418,6 +3469,35 @@ def paint_door_leaves(builder, rdt, out, path=None):
         print(f"{material}: {share:.0%} of the leaf from the art")
 
 
+def _checker_tile(tile, e, source, cameras, build_patch_texture, namespace):
+    """A two-tone tiled floor (exemplar `checker`): the exemplar's own
+    rectangle (at, a, b) is one tile, `checker = {camera, at, a, b, gain}` a
+    tile of the other tone (`gain` sets its light against the first's). The texture is 2 x 2 tiles, the first tone at the UV
+    frame's origin cell and diagonally opposite, the other tone in the two
+    other cells; each repeat is a mirror of its tile so no two neighbours
+    are the same picture. Needs a UV frame whose uv_period is 2 tiles."""
+    other = e["checker"]
+    if not isinstance(other, dict) or not {"at", "a", "b"} <= set(other):
+        raise ValueError("exemplar checker needs at, a and b of the other tile")
+    if "uv_period" not in e:
+        raise ValueError("exemplar checker needs a UV frame with uv_period of two tiles")
+    camera = other.get("camera", e["camera"])
+    image = source.image(e.get("room"), camera)
+    patch = namespace(origin=np.array(other["at"], float), a=np.array(other["a"], float), b=np.array(other["b"], float))
+    second, _ = build_patch_texture(patch, cameras[camera], image, flatten_light=e.get("flatten_light", True))
+    if second is None:
+        raise ValueError(f"{e['material']}: its checker tile is behind camera {camera}")
+    n = tile.shape[0] // 2
+    first = tile[:n, :n]
+    m = second.shape[0] // 2
+    flat = second[:m, :m] * other.get("gain", 1.0)   # the other tone relative to the first
+    if m != n:
+        flat = np.asarray(Image.fromarray(np.clip(flat, 0, 255).astype(np.uint8)).resize((n, n), Image.BILINEAR), float)
+    top = np.concatenate([first, flat[:, ::-1]], axis=1)
+    bottom = np.concatenate([flat[::-1], first[::-1, ::-1]], axis=1)
+    return np.concatenate([top, bottom], axis=0)
+
+
 def cut_static_tiles(builder, rdt, out):
     """Static paint: each tiled material's texture is its square of art, cut
     the way the runtime cuts it (room3d_render.build_patch_texture)."""
@@ -3449,6 +3529,8 @@ def cut_static_tiles(builder, rdt, out):
                 raise ValueError(f"{name}: its explicit static square is behind camera {e['camera']}")
             print(f"{name}: its square is behind camera {e['camera']}, procedural kept")
             continue
+        if "checker" in e:
+            tile = _checker_tile(tile, e, source, cameras, build_patch_texture, SimpleNamespace)
         if "gain" in e:
             # A square cut from shade, the material lighter in the art elsewhere.
             tile = np.minimum(tile * e["gain"], 255.0)

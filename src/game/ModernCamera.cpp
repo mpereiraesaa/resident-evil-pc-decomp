@@ -311,6 +311,18 @@ bool ModernCamera_Active(void) { return s_active; }
 // temporarily suspended the follow camera. Includes the test environment flag.
 bool ModernCamera_Enabled(void) { return Enabled(); }
 
+// Port-only: the stair caller accepted a seam from the active follow camera
+// into the same physical model. Keep its framing across the vertical rebase;
+// Update still recomputes the view and respects any destination script lock.
+void ModernCamera_ContinueSharedModel(void)
+{
+    if (!Enabled()) return;
+    s_lastStage=g_stageId;s_lastRoom=g_roomId;
+    s_wasActive=true;
+    dbg_printf("[modern-camera] shared-model view continued stage=%u room=%02X yaw=%.3f pitch=%.3f\n",
+               (unsigned int)g_stageId+1,(unsigned int)g_roomId,s_yaw,s_pitch);
+}
+
 // RE1_QA play-test views: hold the camera at `yawOffset` around the player's
 // heading (0 behind, pi in front) while `on`.
 static bool s_qaView = false;

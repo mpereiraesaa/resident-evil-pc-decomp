@@ -15,6 +15,7 @@
 extern bool ModernCamera_Active(void);
 extern bool ModernCamera_Enabled(void);
 extern void ModernCamera_Update(void);
+extern void ModernCamera_ContinueSharedModel(void);
 extern unsigned int Room3D_MeshFingerprint(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
 extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
@@ -25,7 +26,7 @@ using namespace ModernGeometry;
 struct Ramp { Vec3 a,b; float width; };
 struct Portal { int slot; Vec3 position; float radius; };
 struct Destination { int slot; unsigned int stage,room,variant,fingerprint; };
-struct Arrival { int slot; Vec3 position; int heading; };
+struct Arrival { int slot; Vec3 position; int heading; bool relative; };
 // Port-only runtime state; reset on room/character changes, never serialized.
 std::vector<Ramp> s_ramps;
 std::vector<Portal> s_portals;
@@ -56,9 +57,9 @@ void Load() {
     FILE* f=fopen(path,"r");if (!f) return;
     char line[512];
     std::vector<Destination> destinations;
-    unsigned int version=0,fingerprint=0;bool hasFingerprint=false,overflow=false;
+    unsigned int version=0,fingerprint=0;bool hasFingerprint=false,overflow=false,invalidSeam=false;
     if (!fgets(line,sizeof(line),f) || sscanf(line,"RE1STAIRS %u",&version)!=1 ||
-        (version!=1 && version!=2 && version!=3)) {fclose(f);return;}
+        (version!=1 && version!=2 && version!=3 && version!=4)) {fclose(f);return;}
     while (fgets(line,sizeof(line),f)) {
         Ramp r;Portal p;Arrival a;Destination d;
         if (sscanf(line,"mesh_fnv1a32 %x",&fingerprint)==1) {
@@ -76,17 +77,27 @@ void Load() {
                 std::isfinite(p.position.x) && std::isfinite(p.position.y) && std::isfinite(p.position.z))
                 s_portals.push_back(p);
         } else if (sscanf(line,"arrival %d %f %f %f %d",&a.slot,&a.position.x,&a.position.y,&a.position.z,&a.heading)==5) {
+            a.relative=false;
             if (s_arrivals.size()<16 && a.slot>=0 && a.slot<(int)(sizeof(g_RoomActionTable)/12) && a.heading>=0 && a.heading<4096 &&
                 std::isfinite(a.position.x) && a.position.x>=0 && a.position.x<=65535 &&
                 std::isfinite(a.position.y) && a.position.y>=-32768 && a.position.y<=32767 &&
                 std::isfinite(a.position.z) && a.position.z>=0 && a.position.z<=65535)
                 s_arrivals.push_back(a);
+        } else if (!strncmp(line,"seam ",5)) {
+            // Port-only opt-in for one physical model in two vertical frames.
+            // Version 4 also binds the destination; older executables reject it.
+            a={};a.relative=true;char extra;
+            if (version==4 && sscanf(line,"seam %d %f %c",&a.slot,&a.position.y,&extra)==2 &&
+                a.slot>=0 && a.slot<(int)(sizeof(g_RoomActionTable)/12) &&
+                std::isfinite(a.position.y) && std::fabs(a.position.y)<=65535 &&
+                s_arrivals.size()<16) s_arrivals.push_back(a);
+            else invalidSeam=true;
         }
     }
     fclose(f);
-    if (overflow) {
+    if (overflow || invalidSeam) {
         s_ramps.clear();s_portals.clear();s_arrivals.clear();
-        dbg_printf("[modern-stairs] profile exceeds 256 segments; original stairs retained\n");
+        dbg_printf("[modern-stairs] invalid or oversized profile; original stairs retained\n");
         return;
     }
     if (version>=2 && (!hasFingerprint || fingerprint!=Room3D_MeshFingerprint())) {
@@ -94,7 +105,7 @@ void Load() {
         dbg_printf("[modern-stairs] mesh revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
         return;
     }
-    if (version==3) {
+    if (version>=3) {
         bool valid=destinations.size()==s_portals.size();
         for (const Portal& portal:s_portals) {
             unsigned int matches=0;
@@ -106,7 +117,13 @@ void Load() {
                 ++matches;
             }
             if (matches!=1) valid=false;
+            if (version==4) {
+                unsigned int arrivals=0;
+                for (const Arrival& a:s_arrivals) if (a.slot==portal.slot) ++arrivals;
+                if (arrivals!=1) valid=false;
+            }
         }
+        if (version==4 && s_arrivals.size()!=s_portals.size()) valid=false;
         if (!valid) {
             s_ramps.clear();s_portals.clear();s_arrivals.clear();
             dbg_printf("[modern-stairs] destination revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
@@ -338,7 +355,20 @@ void ModernStairs_Update(void) {
         unsigned char* record=*(unsigned char**)(entry+8);
         if (!record || record[10]<22 || record[10]>25) continue;
         s_hasPendingArrival=false;
-        for (const Arrival& a:s_arrivals) if (a.slot==p.slot) {s_pendingArrival=a;s_hasPendingArrival=true;break;}
+        s_pendingArrival={};
+        for (const Arrival& a:s_arrivals) if (a.slot==p.slot) {
+            s_pendingArrival=a;
+            if (a.relative) {
+                s_pendingArrival.position={pos.x,pos.y+a.position.y,pos.z};
+                s_pendingArrival.heading=g_playerEntity.directionAngle&4095;
+                if (pos.x<0 || pos.x>65535 || pos.z<0 || pos.z>65535 ||
+                    s_pendingArrival.position.y<-32768 || s_pendingArrival.position.y>32767) {
+                    dbg_printf("[modern-stairs] seam outside entity range slot=%d\n",p.slot);
+                    return;
+                }
+            }
+            s_hasPendingArrival=true;break;
+        }
         s_entering=true;s_transitionRecord=record;s_transitionAccepted=false;s_cooldown=30;
         dbg_printf("[modern-stairs] crossing stage=%u room=%02X slot=%d position=(%.0f,%.0f,%.0f)\n",g_stageId+1,g_roomId,p.slot,pos.x,pos.y,pos.z);
         door_try_enter(entry); // original lock checks and room lifecycle
@@ -352,6 +382,7 @@ void ModernStairs_Update(void) {
             g_openMenuFlag=0;
             room_transition_load();
             ENTITY=(Entity*)&g_playerEntity;
+            if (s_pendingArrival.relative) ModernCamera_ContinueSharedModel();
             ModernCamera_Update(); // No intervening frame from the authored fixed camera.
             // Fixed-camera setup masks presentation while replacing textures.
             // That setup is complete now; restore the incoming screen gate.

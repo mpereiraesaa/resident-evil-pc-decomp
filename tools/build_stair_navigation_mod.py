@@ -14,10 +14,30 @@ import os
 import shutil
 from pathlib import Path
 import tempfile
+from collections import Counter
 from adapt_stair_navigation import adapt, point, fingerprint
 from check_stair_mesh_surfaces import walk_surfaces, floor_heights
 from export_stair_navigation import ROOMS
 from inventory_stair_connections import inventory
+
+
+def seam_geometry(mesh, dy=0):
+    """Whole physical mesh, preserving face winding, in a shared Y frame."""
+    vertices=[];faces=Counter()
+    for line in mesh.read_text().splitlines():
+        fields=line.split()
+        if not fields:continue
+        if fields[0]=='v':
+            p=list(map(float,fields[1:4]));p[1]+=dy
+            if len(p)!=3 or not all(math.isfinite(v)for v in p):raise ValueError('Non-finite seam geometry')
+            vertices.append(tuple(round(v,4)for v in p))
+        elif fields[0]=='f':
+            ids=[int(s.split('/')[0])for s in fields[1:]]
+            face=tuple(vertices[i-1 if i>0 else i]for i in ids)
+            if len(face)<3:raise ValueError('Invalid seam face')
+            faces[min(face[i:]+face[:i]for i in range(len(face)))]+=1
+    if not faces:raise ValueError('Empty seam geometry')
+    return faces
 
 
 def mesh_path(root,name):
@@ -100,7 +120,7 @@ def build(assets,meshes,profiles,output,rooms=None):
                 cache[key]=(target.read_text(),result)
             else:
                 target.parent.mkdir(parents=True,exist_ok=True);target.write_text(cache[key][0])
-            ramps=[];portals=[];arrivals={}
+            ramps=[];portals=[];arrivals={};seams={}
             for line in target.read_text().splitlines():
                 fields=line.split()
                 if not fields:continue
@@ -108,10 +128,11 @@ def build(assets,meshes,profiles,output,rooms=None):
                     v=list(map(float,fields[1:]));ramps.append((v[:3],v[3:6],v[6]))
                 elif fields[0]=='portal':portals.append(int(fields[1]))
                 elif fields[0]=='arrival':arrivals[int(fields[1])]=list(map(float,fields[2:]))
+                elif fields[0]=='seam':seams[int(fields[1])]=float(fields[2])
             doors=[d for d in inventory(rdt) if d['kind']=='door']
             if set(portals)!={d['slot'] for d in doors}:raise ValueError(f'{name}: original stair bindings differ from route hints')
             records[name]=dict(target=target,mesh=mesh,mesh_hash=mesh_hash,ramps=ramps,
-                               arrivals=arrivals,doors=doors,adaptation=cache[key][1],rdt=rdt)
+                               arrivals=arrivals,seams=seams,doors=doors,adaptation=cache[key][1],rdt=rdt)
         manifest=[]
         for name,r in records.items():
             changes=[];dependencies=[]
@@ -124,6 +145,11 @@ def build(assets,meshes,profiles,output,rooms=None):
                 dependencies.append(dict(slot=door['slot'],stage=stage,room=door['destinationRoom'],
                                          variant=int(name[-1]),mesh_fnv1a32=f"{fingerprint(d['mesh'].read_bytes()):08x}",
                                          mesh_sha256=key))
+                if door['slot']in r['seams']:
+                    dy=r['seams'][door['slot']]
+                    if seam_geometry(r['mesh'],dy)!=seam_geometry(d['mesh']):
+                        raise ValueError(f'{name}: seam does not preserve the complete destination model after Y shift {dy:g}')
+                    continue
                 if key not in grids:grids[key]=walk_surfaces(d['mesh'])
                 selected=r['arrivals'].get(door['slot'],door['arrival'])
                 position=list(selected[:3]);heading=int(selected[3])
@@ -133,7 +159,7 @@ def build(assets,meshes,profiles,output,rooms=None):
                     changes.append(dict(slot=door['slot'],destination=destination,
                                         original=position,position=replacement))
             lines=[line for line in r['target'].read_text().splitlines() if not line.startswith('arrival ')]
-            lines[0]='RE1STAIRS 3'
+            lines[0]='RE1STAIRS 4'if r['seams']else 'RE1STAIRS 3'
             for d in dependencies:
                 lines.append(f"destination {d['slot']} {d['stage']} {d['room']:02x} {d['variant']} {d['mesh_fnv1a32']}")
             for slot,v in sorted(r['arrivals'].items()):

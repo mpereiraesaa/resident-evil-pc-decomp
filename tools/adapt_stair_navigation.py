@@ -34,7 +34,7 @@ def support(grid,x,z,hint,highest=False):
 
 def adapt(mesh, profile, output):
     grid=walk_surfaces(mesh)
-    ramps=[];portals=[];arrivals=[];details=[];node_heights={};junctions={}
+    ramps=[];portals=[];arrivals=[];seams={};details=[];node_heights={};junctions={}
     lines=profile.read_text().splitlines();flight_nodes=set()
     for line in lines:
         if line.startswith('ramp '):
@@ -45,6 +45,13 @@ def adapt(mesh, profile, output):
         if not fields:continue
         if fields[0]=='portal':portals.append(list(map(float,fields[1:])))
         elif fields[0]=='arrival':arrivals.append(line)
+        elif fields[0]=='seam':
+            try:
+                if len(fields)!=3:raise ValueError()
+                slot=int(fields[1]);dy=float(fields[2])
+                if not 0<=slot<24 or not math.isfinite(dy)or abs(dy)>65535 or slot in seams:raise ValueError()
+            except ValueError as e:raise ValueError(f'Invalid or duplicate seam on line {number}')from e
+            seams[slot]=dy
         elif fields[0]=='ramp':
             values=list(map(float,fields[1:]));a,b,width=values[:3],values[3:6],values[6]
             original_a,original_b=list(a),list(b)
@@ -135,8 +142,10 @@ def adapt(mesh, profile, output):
         for (a,wa),(b,wb) in zip(views,views[1:]):
             if math.hypot(a[0]-b[0],a[2]-b[2])>=100:ramps.append((a,b,min(wa,wb)))
     if not ramps:raise ValueError('No supported navigation remains')
+    if not set(seams)<={int(p[0])for p in portals}or set(seams)&{int(s.split()[1])for s in arrivals}:
+        raise ValueError('Seam must name a portal without a fixed arrival')
     mesh_fingerprint=fingerprint(mesh.read_bytes())
-    out=['RE1STAIRS 2',f'mesh_fnv1a32 {mesh_fingerprint:08x}',
+    out=['RE1STAIRS 4'if seams else 'RE1STAIRS 2',f'mesh_fnv1a32 {mesh_fingerprint:08x}',
          '# Adapted from upward-facing walk surfaces; original portal slots retained.']
     for a,b,w in ramps:out.append('ramp '+' '.join(f'{v:.3f}' for v in a+b+[w]))
     for slot,x,y,z,radius in portals:
@@ -151,6 +160,7 @@ def adapt(mesh, profile, output):
         if horizontal>100:radius=min(radius,150)
         out.append(f'portal {int(slot)} '+' '.join(f'{v:.3f}' for v in p+[radius]))
     out.extend(arrivals)
+    out.extend(f'seam {slot} {dy:g}'for slot,dy in sorted(seams.items()))
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text('\n'.join(out)+'\n')
     report=check(mesh,output)

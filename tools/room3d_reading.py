@@ -2476,6 +2476,11 @@ class Builder:
                 self._wall_box(side, line, -80, 80, top - 260, top, 0, 120, self.use("steel"), along=along)
                 if o.get("mirror"):
                     self._wall_box(side, line, -half + 60, half - 60, top - 1500, top - 500, 0, 30, self.use("mirror"), along=along)
+            elif kind == "keyhole_plate":
+                from room3d_keyhole import emit_keyhole_plate
+                well = o.get("well_material")
+                emit_keyhole_plate(mesh, o, self.use(o.get("material", "steel")),
+                                   self.use(well) if isinstance(well, str) and well else well)
             elif kind == "globe":
                 # Sphere or egg (stretch > 1): lamp globes, nests, statue balls.
                 x, z = o["at"]

@@ -115,6 +115,12 @@ def adapt(mesh, profile, output):
             # Join short samples into >=100-unit pieces accepted by the game.
             # Preserve every curve sample at approximately 200-unit spacing.
             ids=list(range(0,len(smoothed)-1,2))+[len(smoothed)-1]
+            # A flat hall still receives all dense support/width samples above,
+            # but collinear equal-height capsules have exactly the same union
+            # as one capsule. Keep scarce runtime segments for actual stairs.
+            if (abs(a[1]-b[1])<1 and
+                    max(p[1] for p in smoothed)-min(p[1] for p in smoothed)<0.0005):
+                ids=[0,len(smoothed)-1]
             if len(ids)>2 and math.dist([smoothed[ids[-1]][0],smoothed[ids[-1]][2]],
                                       [smoothed[ids[-2]][0],smoothed[ids[-2]][2]])<100:
                 ids.pop(-2)

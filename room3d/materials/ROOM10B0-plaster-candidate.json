@@ -229,5 +229,6 @@
       ],
       "limits": "Automated paint checks only; manual room acceptance remains open."
     }
-  }
+  },
+  "historical_scope": "Lower-only baseline at 5d1d054, audited at 61820ff. Current upper adoption is documented in ROOM10B0-upper-plaster.json."
 }

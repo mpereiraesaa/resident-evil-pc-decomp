@@ -1,23 +1,24 @@
-# Stairwell work checkpoint — 2026-10-18
+# Stairwell work checkpoint — 2026-10-19
 
-Support resumed at the user’s request after mailbox requests #33–34. Current
-room readings retain v50 geometry and add the source-guided 4K lower-plaster
-material documented in `room3d/materials/ROOM10B0-plaster-candidate.json`.
-ROOM10B0/2070 and their ROOM60B0/7070 return variants remain work in progress,
-not accepted or installed. No Codex-owned mansion room has completed the full
-acceptance process (0 of 22 source rooms).
+Paused at the user's request; feature work has stopped. Owned readings now use
+4K lower and upper plaster in ROOM10B0/2070 and ROOM60B0/7070 returns.
+See `room3d/materials/ROOM10B0-upper-plaster.json` for current provenance;
+the lower-only record preserves the earlier baseline.
 
-The material update has 145 passing focused tests, four rebuilt isolated QA
-exports with exact v50 OBJ bytes and 42 unchanged material maps, and eight
-mesh-bound navigation profiles with unchanged routes. Eleven fixed-camera and
-two free views were reviewed offline, plus eight Chris native component images
-across all four variants. The existing 3600-unit repeat period remains. Fine
-grain improves; historical changed-pixel colour MAE is slightly worse
-(12.68 → 13.37), so this is not a colour/source-fit improvement claim. The
-upper plaster map is unchanged. All four automated paint audits pass (122 objects each). Full room gates/manual
-acceptance remain open.
-Generated maps live outside git under `build/texgen/library`; the tracked
-provenance records their hashes, reference crop, prompts and limitations.
+Current isolated QA exports have 40,782 faces each. Physical coverage remains
+unchanged; upper plaster was retessellated for a 3600-unit repeat. Other geometry,
+UVs, colours and 42 material maps match the lower-only baseline. Eight navigation
+profiles bind to the final exports with unchanged routes. 145 focused tests pass;
+all four geometry and paint audits report 122 objects and zero failures each.
+Eleven fixed and two free offline views, and eight final native Chris component
+images were reviewed. The generic camera-transition smoke remains unpassed on
+both old and new meshes. These checks do not establish whole-room acceptance.
+
+Nothing from this material pass was installed in the play folder. Full room
+acceptance remains open (0/22 owned source rooms). Shared moulded-frame and twin
+frosted-globe lamp helpers are committed at `2c26565`, awaiting integration.
+Generated maps and detailed QA evidence remain local outside git; provenance,
+readings and this checkpoint are tracked. Remaining defects are listed below.
 
 ## Committed runtime changes
 
@@ -30,7 +31,7 @@ provenance records their hashes, reference crop, prompts and limitations.
   executable. Native Chris/Jill source and return crossings were reviewed.
   Full-width/body/foot-contact acceptance remains incomplete.
 
-## Saved room changes (v50)
+## Historical geometry baseline (v50; superseded by upper-plaster retessellation)
 
 Both storeys share the complete lower-room model through a 6800-unit vertical
 translation; return variants follow their sources. Work includes recessed

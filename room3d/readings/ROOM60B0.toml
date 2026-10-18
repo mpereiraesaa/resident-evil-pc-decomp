@@ -806,16 +806,13 @@ bottom_material = "wood.ceiling"
 edge_material = "wood"
 edges = ["north"]
 
-[[exemplar]] # upper camera2's plaster, clear of the door casing and the lamp
+[[exemplar]] # same generated plaster as downstairs, calibrated to the upper reference
 material = "plaster.upper"
-room = "ROOM2070"
-camera = 2
-at = [14200, -9200, 10710]
-a = [14900, -9200, 10710]
-b = [14200, -9900, 10710]
-dy = -6800
-side = 700
-contrast = 0.55
+texture = "10b0-plaster-tan-v1"
+tile = 3600 # larger repeat avoids the old short-period mottling
+side = 1800
+contrast = 0.60
+gain = 0.60
 
 [[object]] # white door's measured oval escutcheon; thin against its recessed leaf
 kind = "globe"

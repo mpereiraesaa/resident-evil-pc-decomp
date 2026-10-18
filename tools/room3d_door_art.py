@@ -104,6 +104,8 @@ def bilinear(image, x, y):
 
 def dilate(mask, cells):
     """Grow a boolean mask by `cells` in each direction (a square kernel)."""
+    # A margin wider than the mask (a small leaf, a keypad) covers all of it.
+    cells = min(cells, max(mask.shape) - 1)
     out = mask.copy()
     for dy in range(-cells, cells + 1):
         for dx in range(-cells, cells + 1):

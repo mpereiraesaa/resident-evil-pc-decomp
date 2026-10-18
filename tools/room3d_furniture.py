@@ -309,3 +309,35 @@ def front_fittings(mesh, o, floor, use, front):
     for u, v, w, hh in o.get("fitting_plates", []):
         a, b = np.array(P(u, v + hh, 0)), np.array(P(u + w, v, 14))
         mesh.box(tuple(np.minimum(a, b)), tuple(np.maximum(a, b)), iron)
+
+
+def bell_lamp(mesh, wall_point, out_dir, use, glass="shade.bell", metal="brass", arm="iron"):
+    """A wall lamp of the 2F stairs: a brass octagonal backplate, a black
+    iron arm that leaves the plate low, curls out and up into a scroll and
+    hangs a flared glass bell from its tip (open side down), all closed.
+    `wall_point` is where the glass hangs on the wall's line (its height
+    the bell's mouth); `out_dir` the unit (dx, dz) into the room."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    brass, iron, bell = use(metal), use(arm), use(glass)
+
+    def P(out, up, side=0.0):
+        # out: into the room; up: room units above y (y grows down); side: along the wall
+        return (x + dx * out - dz * side, y - up, z + dz * out + dx * side)
+    # Backplate: a thin octagonal disc standing on the wall, tall oval.
+    plate = [P(4, 250 + 150 * math.sin(a), 95 * math.cos(a)) for a in (k * math.tau / 8 + math.pi / 8 for k in range(8))]
+    back = [P(-1, 250 + 150 * math.sin(a), 95 * math.cos(a)) for a in (k * math.tau / 8 + math.pi / 8 for k in range(8))]
+    inside = P(2, 250)
+    mesh.poly_away(plate, brass, inside)
+    mesh.poly_away(back, brass, inside)
+    for i in range(8):
+        j = (i + 1) % 8
+        mesh.poly_away([plate[i], plate[j], back[j], back[i]], brass, inside)
+    # Arm: out from the plate's foot, curling up and over to the bell's hanger.
+    path = [P(10, 170), P(120, 150), P(230, 190), P(310, 290), P(330, 420), P(290, 510), P(220, 520), P(180, 470)]
+    polyline_tube(mesh, path, 16, iron, segments=6)
+    # Bell: hangs below the scroll's outer reach, mouth down at the wall point's height.
+    cx, cz = x + dx * 300, z + dz * 300
+    profile = [(150, y), (140, y - 40), (110, y - 130), (85, y - 220), (60, y - 300), (25, y - 330), (25, y - 380)]
+    mesh.lathe(cx, cz, profile, bell, segments=16)   # closed: the mouth is a disc of lit glass
+    mesh.tube((cx, y - 380, cz), P(300, 470), 12, iron, segments=6)

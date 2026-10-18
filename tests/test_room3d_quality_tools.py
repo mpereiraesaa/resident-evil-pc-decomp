@@ -472,6 +472,11 @@ class DoorArtTests(unittest.TestCase):
         out, _ = room3d_door_art.rebuild_below(colour, filled, 0.6, 0.4, rail=0.06, shade=(1.0, 1.0))
         self.assertLess(abs(float(out[55].mean()) - float(out[65].mean())), 20.0)   # no step at the join
 
+    def test_dilate_wider_than_the_mask_covers_it(self):
+        mask = np.zeros((4, 4), bool)
+        mask[1, 1] = True
+        self.assertTrue(room3d_door_art.dilate(mask, 30).all())
+
     def test_dilate_grows_a_mask(self):
         mask = np.zeros((5, 5), bool)
         mask[2, 2] = True
@@ -559,6 +564,18 @@ class DadoPanelTests(unittest.TestCase):
         faces = [v for v in verts if abs(v[0] - 1804) < 0.5 and -1300 < v[1] < -200]
         self.assertTrue(faces)
         self.assertGreater(sum(l.startswith('f ') for l in panelled.lines), sum(l.startswith('f ') for l in plain.lines))
+
+
+class BoxArtFaceTests(unittest.TestCase):
+    def test_a_box_face_named_in_art_faces_becomes_a_picture(self):
+        box = '[[object]]\nkind = "box"\nbox = [3000, 3000, 3200, 3060]\ntop = -2800\nbottom = -2500\nart_faces = ["south"]\n'
+        builder, mesh = build(box, top='static_paint = true\n')
+        leaves = [l for l in builder.door_leaves if l['material'].startswith('flatart')]
+        self.assertEqual(len(leaves), 1)
+        self.assertEqual((leaves[0]['lu'], leaves[0]['lv']), (200, 300))
+        self.assertEqual(leaves[0]['origin'][2], 2998.0)          # 2 off the south face it replaces
+        builder, _ = build(box)                                    # without static paint: a plain box
+        self.assertFalse(builder.door_leaves)
 
 
 class CorniceTests(unittest.TestCase):

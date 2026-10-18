@@ -937,8 +937,10 @@ class Builder:
         for lamp in self.reading.get("wall_lamp", []):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             d = SIDES[lamp["wall"]]
+            pool = lamp.get("pool")     # spill distance: a pool on its own wall and the floor under it
             self.rig.add((x + d[0] * 260, y + 150, z + d[2] * 260), lamp.get("color", (1.0, 0.86, 0.62)),
-                         lamp.get("strength", 0.9), lamp.get("reach", 4200))
+                         lamp.get("strength", 0.9), lamp.get("reach", 4200),
+                         wall=(-d[0], -d[1], -d[2]) if pool else None, spill=pool or 0.0)
         for ch in self.reading.get("chandelier", []):
             for gx, gy, gz in self._globes(ch):
                 self.rig.add((gx, gy, gz), ch.get("color", (1.0, 0.92, 0.74)), ch.get("strength", 0.19), ch.get("reach", 6000))
@@ -1464,6 +1466,10 @@ class Builder:
                 self._wall_box(side, line, -half, half, sill, sill + t, -depth, 0, reveal, along=along)
                 self._wall_box(side, line, -half - 90, half + 90, sill, sill + 70, -depth + t, 150, frame, along=along)
                 back = -depth + 60
+                if self.reading.get("static_paint") and w.get("art"):
+                    # The glass and what shows through it, one picture from the art.
+                    glass = self._wall_art(side, line + (d[0] + d[2]) * (back - 20), along - half, along + half,
+                                           sill, top, w, w.get("glass", "glass"))
                 wall_rect(mesh, side, line + (d[0] + d[2]) * (back - 20), along - half, along + half, sill, top, glass)
                 bar = w.get("bar", 90)
                 for u0, u1 in ((-half, -half + bar), (half - bar, half)):
@@ -1629,6 +1635,9 @@ class Builder:
         for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
+            if lamp.get("style") == "bell":
+                furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"))
+                continue
             iron = self.use("iron")
             mesh.box((x + min(0, dx * 110) - 100 * abs(dz), y - 60, z + min(0, dz * 110) - 100 * abs(dx)),
                      (x + max(0, dx * 110) + 100 * abs(dz), y + 60, z + max(0, dz * 110) + 100 * abs(dx)), iron)
@@ -2030,7 +2039,7 @@ class Builder:
                            newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"))
             # Sloped string boards and soffit for open east/west flights.
             if st.get("string") and direction in ("east", "west"):
-                wood = self.use("wood")
+                wood = self.use(st.get("string_material", "wood"))
                 plaster = self.use(st.get("soffit_material", "plaster"))
                 for i in range(steps):
                     xa = x0 + i * run if direction == "east" else x1 - (i + 1) * run
@@ -2046,7 +2055,7 @@ class Builder:
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
             elif st.get("string"):  # the same for open north/south flights
-                wood = self.use("wood")
+                wood = self.use(st.get("string_material", "wood"))
                 plaster = self.use(st.get("soffit_material", "plaster"))
 
                 def climbed(z):
@@ -2077,7 +2086,11 @@ class Builder:
             mesh.set_group(group)
             if kind == "box":
                 x0, z0, x1, z1 = o["box"]
-                mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")), omit=tuple(o.get("omit", ("bottom",))))
+                faces = tuple(o.get("art_faces", ())) if self.reading.get("static_paint") else ()
+                mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")),
+                         omit=tuple(o.get("omit", ("bottom",))) + faces)
+                for face in faces:     # pictures from the art on named faces (a keypad's front)
+                    self._art_faces((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), [face], o, o.get("material", "crate"))
             elif kind == "panel":
                 corners = np.asarray(o["corners"], dtype=float)
                 if corners.shape != (4, 3) or not np.isfinite(corners).all():

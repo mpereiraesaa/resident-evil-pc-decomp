@@ -1,4 +1,7 @@
-# 2F right stairs: the top of ROOM10B0's switchback. Olive-gold damask
+# 2F stairs above ROOM1010 (the door records pair them: 1010's stair foot
+# leads here, the well's east end leads back): the top of its switchback,
+# whose lower flight is the one 1010 shows (this room is turned 180 degrees
+# from 1010's frame). Olive-gold damask
 # corridor with glossy red-wood trim and pilasters, a landing round the
 # stairwell. The well holds the switchback: the upper flight (south half)
 # drops west from the landing to a half landing, the lower flight (north
@@ -7,10 +10,14 @@
 # corridor north end, corridor west wall (picked from cam5), the south wall
 # of the south-east pocket (open in cam4), landing west wall.
 room = "ROOM2010"
-title = "2F right stairs"
+title = "2F left stairs (above ROOM1010)"
 seed = 2010
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
 backdrop = [7]  # camera 7 is a close-up of the door keypad
-unpainted = ["door.pocket"]
+# Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1).
+static_paint = true
+static_gain = 2.6
+static_brightness = { "wallpaper" = 0.5, "wood.rail" = 0.7, "wood" = 0.75, "wood.stair" = 1.3, "planks" = 0.55, "plaster.dark" = 0.28 }
 # Camera 4 stands at the corridor's south end and paints the pocket and the
 # south end wall (one plane with the pocket's); camera 3 sees that plane
 # from the far end, its damask at another scale and lighting: a staircase
@@ -35,15 +42,19 @@ wallpaper = { color = [0.52, 0.48, 0.17], motif = [0.25, 0.23, 0.06], repeats = 
 planks = [0.30, 0.14, 0.07]
 wood = [0.56, 0.17, 0.08]
 door = [0.36, 0.20, 0.10]
-"door.pocket" = [0.36, 0.20, 0.10]
+"shade" = [1.0, 0.92, 0.62]
 "wood.stair" = [0.16, 0.08, 0.04]
 
 [lighting]
-ambient = [0.12, 0.11, 0.05]
+ambient = [0.055, 0.05, 0.025]
 
 [[zone]]            # long corridor
 box = [14454, 2232, 16596, 26262]
 wall_groups = { south = "pocket_walls" }
+[[zone]]            # door 2's alcove off the corridor's west wall: cam5 shows its wallpapered side and the
+box = [13925, 16900, 14454, 18700]   # door at its back (fitted on four frame corners; the trigger reaches x 12900)
+[[zone]]            # the north door's bay, wider than the corridor east of the pilasters (cam6, cam7: the keypad stands at x 16690-16860)
+box = [16596, 23860, 16950, 26262]
 [[zone]]            # south-east pocket
 box = [16596, 2232, 21312, 4590]
 floor_along = "x"
@@ -64,194 +75,342 @@ open_floor = true
 depth = 6000
 shaft_material = "plaster.dark"
 
-[[door]]            # pocket door, south wall (cam4 shows it ajar: its art's dark gap
-wall = "south"      # and lit edge landed on the closed door, so it tiles instead)
-span = [17700, 19800]
-top = -3300
-material = "door.pocket"
-[[door]]
+[[door]]            # to the dining gallery (RDT door 0), pocket's south wall: fitted to cam4's frame (overlay)
+wall = "south"
+span = [16700, 17950]
+top = -3500
+material = "door"
+art_from = "ROOM1000:0"   # cam4 shows it ajar from above: its picture slides off the leaf; the mansion's lit door
+[[door]]            # to 0x14 (RDT door 1), the corridor's north end: leaf from the probe (cam6 face on)
 wall = "north"
-span = [14700, 16200]
-top = -3300
+span = [14720, 16420]
+top = -3950
 material = "door"
-[[door]]
+art_from = "ROOM1000:0"   # cam6 shows the same panelled door, but black below the knob with the bell lamps' glass over its corners
+[[door]]            # to 0x15 (RDT door 2), at the back of its alcove: leaf inside the frame fitted on cam5
 wall = "west"
-span = [17300, 19100]
-top = -3300
+line = 13925
+span = [17120, 18480]
+top = -3530
 material = "door"
-[[door]]
+art_from = "ROOM1000:0"   # cam5 grazes it, lamps glare over it: the mansion's lit panelled door
+
+# The landing's west wall holds a window onto the plants outside (cam2; the
+# reading had a door there, but the RDT has none): set into the wall.
+[[window]]
 wall = "west"
-span = [9000, 11000]
-top = -3300
-material = "door"
+kind = "rect"
+at = 11490
+half = 840
+sill = -2050
+height = 2000
+panes = 2
+transom = -3350
+recess = 300
+glass = "glass"
+art = true
+art_camera = 2
+art_margin = 40     # its own reveals stand round it
+strength = 0.12     # night outside: barely any light through it
 
 # The well: switchback down to 1F
 [[stair]]           # upper flight, south half: top at the east end on the landing
-x = [8400, 14100]
-z = [9480, 11000]
+x = [8400, 14070]
+z = [9510, 11000]   # 30 off the shaft walls: its string board lay in their plane and z-fought
 direction = "east"
 base = 3000
 top = 0
 steps = 12
-tread_material = "wood.stair"
-rails = [{ side = "north" }]
+tread_material = "planks"
+body_material = "wood.stair"     # the flights' sides and soffits: dark stair wood (cams 0, 1)
+string = true
+soffit_material = "wood.stair"
+string_material = "wood.stair"
+rails = [{ side = "north", material = "wood.rail" }]
 [[stair]]           # lower flight, north half: from the half landing back east down
-x = [8400, 14100]
-z = [11220, 12740]
+x = [8400, 14070]
+z = [11220, 12710]
 direction = "west"
 base = 6000
 top = 3000
 steps = 12
-tread_material = "wood.stair"
+tread_material = "planks"
+body_material = "wood.stair"     # the flights' sides and soffits: dark stair wood (cams 0, 1)
+string = true
+soffit_material = "wood.stair"
+string_material = "wood.stair"
+rails = [{ side = "south", material = "wood.rail" }]   # open inner side, as the upper flight's (cam1)
 [[slab]]            # half landing at the west end
 box = [6350, 9480, 8400, 12740]
 top = 3000
 thickness = 300
-top_material = "wood.stair"
-bottom_material = "wood.stair"
-[[object]]          # spine between the flights
-kind = "box"
-box = [8400, 11000, 14100, 11220]
-top = 2400
-bottom = 6000
-material = "wood"
+top_material = "wood.rail"
+bottom_material = "wood.rail"
 [[object]]
 kind = "rail"
 from = [6350, 9480]
 to = [14100, 9480]
 height = 950
+spacing = 260      # the art\'s balusters stand close (cams 0, 1, 2)
+material = "wood.rail"
 [[object]]
 kind = "rail"
 from = [6350, 12740]
 to = [14100, 12740]
 height = 950
+spacing = 260      # the art\'s balusters stand close (cams 0, 1, 2)
+material = "wood.rail"
 [[object]]
 kind = "rail"
 from = [6350, 9480]
 to = [6350, 12740]
 height = 950
+spacing = 260      # the art\'s balusters stand close (cams 0, 1, 2)
+material = "wood.rail"
 newels = [false, false]
 [[object]]          # east end over the lower flight (newel circle 8)
 kind = "rail"
 from = [14100, 11000]
 to = [14100, 12740]
 height = 950
+spacing = 260      # the art\'s balusters stand close (cams 0, 1, 2)
+material = "wood.rail"
 newels = [true, false]
 
 # Red-wood pilasters at the corners of the landing and the corridor
-[[column]]
-at = [14454, 7328]
+[[object]]          # pilaster quarter at (14454, 7328) 
+kind = "box"
+box = [14294, 7328, 14454, 7488]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]
-at = [14454, 15156]
+omit = []
+[[object]]          # pilaster quarter at (14454, 7328) 
+kind = "box"
+box = [14454, 7168, 14614, 7328]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]
-at = [16596, 7328]
+omit = []
+[[object]]          # pilaster quarter at (14454, 7328) 
+kind = "box"
+box = [14454, 7328, 14614, 7488]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]
-at = [16596, 15156]
+omit = []
+[[object]]          # pilaster quarter at (14454, 15156) 
+kind = "box"
+box = [14294, 14996, 14454, 15156]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]          # framing the north door: camera 6's art puts their faces at z ~23500
-at = [14454, 23700]
+omit = []
+[[object]]          # pilaster quarter at (14454, 15156) 
+kind = "box"
+box = [14454, 14996, 14614, 15156]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]
-at = [16596, 23700]
+omit = []
+[[object]]          # pilaster quarter at (14454, 15156) 
+kind = "box"
+box = [14454, 15156, 14614, 15316]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]
-at = [2340, 7328]
+omit = []
+[[object]]          # pilaster quarter at (16596, 7328) 
+kind = "box"
+box = [16436, 7168, 16596, 7328]
 top = -8000
-radius = 160
-square = true
 material = "wood"
-[[column]]
-at = [2340, 15156]
+omit = []
+[[object]]          # pilaster quarter at (16596, 7328) 
+kind = "box"
+box = [16436, 7328, 16596, 7488]
 top = -8000
-radius = 160
-square = true
 material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (16596, 15156) 
+kind = "box"
+box = [16436, 14996, 16596, 15156]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (16596, 15156) 
+kind = "box"
+box = [16436, 15156, 16596, 15316]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (14454, 23700) # framing the north door: camera 6's art puts their faces at z ~23500
+kind = "box"
+box = [14454, 23540, 14614, 23700]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (14454, 23700) # framing the north door: camera 6's art puts their faces at z ~23500
+kind = "box"
+box = [14454, 23700, 14614, 23860]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (16596, 23700) 
+kind = "box"
+box = [16436, 23540, 16596, 23700]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (16596, 23700) 
+kind = "box"
+box = [16436, 23700, 16596, 23860]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (2340, 7328) 
+kind = "box"
+box = [2340, 7328, 2500, 7488]
+top = -8000
+material = "wood"
+omit = []
+[[object]]          # pilaster quarter at (2340, 15156) 
+kind = "box"
+box = [2340, 14996, 2500, 15156]
+top = -8000
+material = "wood"
+omit = []
 
 # Bell-glass wall lamps on curled brackets where the art draws them
 # (triangulated across cameras 1/2, 3/4 and 5/6, glass at y -4400): two on
 # each long wall of the landing, two on the corridor's east wall, a pair
 # flanking the north door, one in the south-east pocket.
 [[wall_lamp]]
+style = "bell"
 wall = "south"
 at = [-4450, 6600]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "south"
 at = [-4450, 12283]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "north"
 at = [-4450, 6258]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "north"
 at = [-4450, 12268]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "east"
 at = [-4450, 9090]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "east"
 at = [-4450, 17500]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "west"
 at = [-4450, 24106]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "east"
 at = [-4450, 24104]
-strength = 0.45
-reach = 4000
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 [[wall_lamp]]
+style = "bell"
 wall = "south"
-at = [-4900, 17100]
-strength = 0.45
-reach = 4000
+at = [-4450, 16350]
+strength = 0.9
+reach = 3500
+pool = 2600        # the art's lamps light their own wall and the floor near it
 
 # The wallpaper where no camera sees it: camera 3's clean damask square on
 # the south pocket's wall (the procedural paper read as brown polka dots).
 [[exemplar]]
 material = "wallpaper"
 camera = 3
-at = [13275, -2475, 7328]
-a = [14175, -2475, 7328]
-b = [13275, -3375, 7328]
-side = 900
-# The pocket door's panels: the north door's upper panels in camera 6.
-[[exemplar]]
-material = "door.pocket"
-camera = 6
-at = [14950, -2700, 26192]
-a = [15750, -2700, 26192]
-b = [14950, -3500, 26192]
+at = [13300, -2500, 7328]   # clear of the pilaster's shadow at the corner (x 14294): it mirrored into a dark stripe
+a = [13950, -2500, 7328]
+b = [13300, -3150, 7328]
+side = 650
+[[exemplar]]        # floor: brown boards of the landing's west strip, cam2 (cam1's square read red, cam4's repeated as a checker)
+material = "planks"
+camera = 2
+at = [5400, 0, 13500]
+side = 1000
+a = [6400, 0, 13500]
+b = [5400, 0, 14500]
+contrast = 0.7
+gain = 1.6
+[[exemplar]]        # the flights' dark sides and soffits: the landing's shadowed boards, cam1
+material = "wood.stair"
+camera = 1
+at = [9200, 0, 13400]
 side = 800
+a = [10000, 0, 13400]
+b = [9200, 0, 14200]
+[[exemplar]]        # red-wood trim, rails, pilasters: the north door's left pilaster, east face, cam6
+material = "wood"
+camera = 6
+at = [14614, -2500, 23560]
+side = 250
+a = [14614, -2500, 23810]
+b = [14614, -2750, 23560]
+contrast = 0.35     # its grain repeated as zebra stripes along the skirtings
+[[exemplar]]        # the well's shaft walls: the same paper, calmed (its dark motif went to black blotches in the shaft's dim light)
+material = "plaster.dark"
+camera = 3
+at = [13300, -2500, 7328]
+side = 650
+a = [13950, -2500, 7328]
+b = [13300, -3150, 7328]
+contrast = 0.6
+[[exemplar]]        # rails and newels: glossy brown like the landing's boards
+material = "wood.rail"
+like = "planks"
+
+# The keypad beside the north door (the original's camera 7 close-up):
+# a wooden box on the bay's north wall, its face cut from that close-up.
+[[object]]
+kind = "box"
+box = [16690, 26202, 16860, 26262]
+top = -2820
+bottom = -2560
+material = "wood"
+omit = []
+art_faces = ["south"]
+art_camera = 7
+art_exclusive = true
+art_occlusion = false
+
+# The well is lit from the landings above and the 1F hall below (cams 0, 1,
+# 2 show its flights in warm light): a light halfway down it.
+[[light]]
+at = [10500, 600, 10250]
+color = [1.0, 0.85, 0.6]
+strength = 0.8
+reach = 5000
+[[light]]           # the lower flight's foot, lit from 1F's stair passage below
+at = [11500, 3800, 11970]
+color = [1.0, 0.85, 0.6]
+strength = 0.7
+reach = 4500

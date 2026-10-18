@@ -356,7 +356,8 @@ def newel_post(mesh, x, y, z, height, material, size=110):
     mesh.sphere((x, y - height - 440, z), size, material, rings=6, segments=10)
 
 
-def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, material="wood", spacing=320):
+def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, material="wood", spacing=320,
+               style=None):
     """A balustrade from `start` to `end` (3D, may slope): turned balusters
     on a bottom rail under a moulded handrail, a newel at each end flagged in
     `newels`. Everything is closed, so it reads from both sides."""
@@ -377,12 +378,20 @@ def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, mat
             continue
         if i == 0 or i == count:
             continue
-        baluster(mesh, x, y - rail_h, z, height - rail_h - 90 * scale, material, scale)
+        if style == "turned":
+            # Opt-in hall pattern (room3d_furniture): fuller vase, rings, 14 sides.
+            import room3d_furniture
+            room3d_furniture.vase_baluster(mesh, x, y - rail_h, z, height - rail_h - 90 * scale, material, scale)
+        else:
+            baluster(mesh, x, y - rail_h, z, height - rail_h - 90 * scale, material, scale)
     # Handrail: a wider moulded bar on top, with a narrower fillet under it.
     sloped_bar(mesh, start, end, 75 * scale, height, 70 * scale, material)
     sloped_bar(mesh, start, end, 50 * scale, height - 70 * scale, 30 * scale, material)
     for pos, flag in ((start, newels[0]), (end, newels[1])):
-        if flag:
+        if flag and style == "turned":
+            import room3d_furniture
+            room3d_furniture.panelled_newel(mesh, pos[0], pos[1], pos[2], height + 120, material, size=130)
+        elif flag:
             newel_post(mesh, pos[0], pos[1], pos[2], height, material)
 
 

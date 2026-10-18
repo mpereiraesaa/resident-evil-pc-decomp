@@ -39,7 +39,7 @@ door_art = true
 static_paint = true
 # The wainscot square is the 2F art's lit walnut; the 1F aisles are darker but
 # the game read it near black there.
-static_brightness = { panel = 1.5, "panel.stair" = 1.5, wood = 1.3, enamel = 0.35, iron = 0.5, paper = 1.6 }
+static_brightness = { "stone.recess" = 0.5, panel = 1.5, "panel.stair" = 1.5, wood = 1.3, enamel = 0.35, iron = 0.5, paper = 1.6 }
 # Wider than the original: the side walls stand 600 further out, so the
 # player can walk behind the colonnades to the doors a column stands in front
 # of (the original leaves ~30 units for his centre there; this leaves ~650,
@@ -74,6 +74,7 @@ cell = 1800
 plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
 stone = [0.80, 0.80, 0.78]
+"stone.recess" = [0.40, 0.40, 0.39]
 panel = [0.26, 0.17, 0.10]
 "panel.under" = [0.16, 0.10, 0.06]
 "panel.stair" = [0.26, 0.17, 0.10]
@@ -88,6 +89,8 @@ door = [0.28, 0.19, 0.11]
 "wallpaper.ceiling" = [0.42, 0.34, 0.30]
 "carpet.gallery" = [0.50, 0.14, 0.10]
 "velvet.cloth" = [0.40, 0.08, 0.08]
+"brass.frame" = [0.40, 0.28, 0.12]
+painting = [0.20, 0.16, 0.12]
 
 [lighting]
 ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals under the galleries
@@ -211,6 +214,7 @@ group = "ceiling_low"
 kind = "rug"
 box = [14150, 2687, 20050, 16050]
 border = 600
+picture = "hall-rug-main"   # redrawn at 2K x 4K from its art picture (build/texgen): medallions and borders as the art has them
 [[object]]
 kind = "rug"
 box = [15850, 16326, 18250, 16327]
@@ -345,6 +349,35 @@ crown = -5420
 depth = 50
 material = "plaster"
 rim = "wood"
+
+# The two portraits on the gallery's north wall (ROOM2030's art: the dark-haired
+# woman west of the stair window on its camera 0, the lady in a lace bonnet east
+# of it on its camera 3), hung tilting forward on their cords, in dark gilt
+# frames; corners picked on those cameras through ROOM2030's art_offset.
+[[painting]]
+wall = "north"
+span = [5250, 7600]
+y = [-11880, -9510]
+lean = 140
+frame = "brass.frame"
+material = "painting"
+art_room = "ROOM2030"
+art_dy = -6800
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
+[[painting]]
+wall = "north"
+span = [26910, 29330]
+y = [-11940, -9530]
+lean = 140
+frame = "brass.frame"
+material = "painting"
+art_room = "ROOM2030"
+art_dy = -6800
+art_camera = 3
+art_exclusive = true
+art_occlusion = false
 
 # Entrance and side doors
 [[door]]
@@ -492,7 +525,7 @@ radius = 420
 line = 3820
 columns = [5900, 10370, 14830, 19320]
 spring = -3900   # the capitals' tops in camera 2's art (-3940): tall columns
-pedestal = { height = 900, size = 1450, capital = "tuscan" }   # square panelled pedestals (camera 2)
+pedestal = { height = 900, size = 1450, capital = "tuscan", panelled = true }   # square panelled pedestals (camera 2)
 top = -6420       # the arches crowned at the gallery's underside (-6400), 20 into it: coplanar they fought
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 22820]   # the last arch lands on the rear aisle's corner pier (block 17 / 7; cameras 5, 6)
@@ -503,7 +536,7 @@ radius = 420
 line = 30380
 columns = [5900, 10370, 14830, 19320]
 spring = -3900   # the capitals' tops in camera 2's art (-3940): tall columns
-pedestal = { height = 900, size = 1450, capital = "tuscan" }   # square panelled pedestals (camera 2)
+pedestal = { height = 900, size = 1450, capital = "tuscan", panelled = true }   # square panelled pedestals (camera 2)
 top = -6420       # the arches crowned at the gallery's underside (-6400), 20 into it: coplanar they fought
 thickness = 600   # deep enough to carry the capitals (300 left them jutting out), as light as the art's
 ends = [2087, 22820]   # the last arch lands on the rear aisle's corner pier (block 17 / 7; cameras 5, 6)
@@ -518,14 +551,16 @@ pilasters = [2387]   # the end arch against the south wall lands on a pier
 at = [9297, 16012]
 top = -6400
 radius = 520
-capital = "bell"
-pedestal = { height = 1200, size = 1900 }   # camera 2: its top at -1211
+capital = "corinthian"   # carved: two rows of acanthus, volutes, rosettes (cameras 1, 2)
+recess = "stone.recess"
+pedestal = { height = 1200, size = 1900, panelled = true }   # camera 2: its top at -1211
 [[column]]
 at = [24948, 15891]
 top = -6400
 radius = 520
-capital = "bell"
-pedestal = { height = 1200, size = 1900 }   # camera 2: its top at -1211
+capital = "corinthian"   # carved: two rows of acanthus, volutes, rosettes (cameras 1, 2)
+recess = "stone.recess"
+pedestal = { height = 1200, size = 1900, panelled = true }   # camera 2: its top at -1211
 
 # Rear aisle behind the stair. Its front (z 22700-23130) is a white marble
 # wall on the six square piers (collision blocks 17, 13, 14 | 5, 6, 7) with
@@ -598,7 +633,7 @@ top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["east"]
 edge_band = [{ side = "east", width = 450, material = "stone" }]
-rails = [{ side = "east", height = 1850 }]
+rails = [{ side = "east", height = 1850, baluster = "turned" }]
 [[slab]]
 box = [30183, 2087, 32105, 13972]
 top = -6800
@@ -607,7 +642,7 @@ top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["west"]
 edge_band = [{ side = "west", width = 450, material = "stone" }]
-rails = [{ side = "west", height = 1850 }]
+rails = [{ side = "west", height = 1850, baluster = "turned" }]
 # The north gallery: its west and east parts, joined by a walkway that
 # crosses over the stair foot (ROOM2030 collision leaves z 14472-17226
 # walkable the whole width; ROOM2030 camera 0 and cameras 2 and 5 here show
@@ -623,7 +658,7 @@ top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "east"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", height = 1850, span = [4014, 9990], newels = [true, false] }, { side = "east", height = 1450, span = [17650, 23130], newels = [true, false] }]
+rails = [{ side = "south", height = 1850, span = [4014, 9990], newels = [true, false], baluster = "turned" }, { side = "east", height = 1450, span = [17650, 23130], newels = [true, false], baluster = "turned" }]
 [[slab]]
 box = [2092, 23130, 10170, 26827]
 top = -6800
@@ -639,7 +674,7 @@ top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "north"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", height = 1850, newels = [false, false] }, { side = "north", height = 1450 }]
+rails = [{ side = "south", height = 1850, newels = [false, false], baluster = "turned" }, { side = "north", height = 1450, baluster = "turned" }]
 [[slab]]
 box = [24310, 13972, 32105, 23130]
 top = -6800
@@ -648,7 +683,7 @@ top_material = "carpet.gallery"
 bottom_material = "stone"
 edges = ["south", "west"]
 edge_band = [{ side = "south", width = 450, material = "stone" }]
-rails = [{ side = "south", height = 1850, span = [24310, 30183], newels = [false, true] }, { side = "west", height = 1450, span = [17650, 23130], newels = [true, false] }]
+rails = [{ side = "south", height = 1850, span = [24310, 30183], newels = [false, true], baluster = "turned" }, { side = "west", height = 1450, span = [17650, 23130], newels = [true, false], baluster = "turned" }]
 [[slab]]
 box = [23814, 23130, 32105, 26827]
 top = -6800
@@ -667,7 +702,7 @@ base = -4300
 top = -4925
 steps = 3
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [true, false] }]
+rails = [{ side = "south", height = 1000, newels = [true, false], baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
@@ -678,7 +713,7 @@ base = -4925
 top = -6800
 steps = 9
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [false, true] }]
+rails = [{ side = "south", height = 1000, newels = [false, true], baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
@@ -689,7 +724,7 @@ base = -4300
 top = -4925
 steps = 3
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [true, false] }]
+rails = [{ side = "south", height = 1000, newels = [true, false], baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 [[stair]]
@@ -700,7 +735,7 @@ base = -4925
 top = -6800
 steps = 9
 tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [false, true] }]
+rails = [{ side = "south", height = 1000, newels = [false, true], baluster = "turned" }]
 under_sides = ["south"]
 under_material = "panel.stair"
 
@@ -730,11 +765,12 @@ top = -860
 steps = 4
 tread_material = "runner"
 
-[[exemplar]]
-material = "runner"
-camera = 6
-at = [17800, -12, 10100]
-side = 1200
+[[exemplar]]            # the stairs' plain crimson pile (camera 1): the red velvet, brighter (the
+material = "runner"     # gallery rug's field at tile 1000 read as leopard spots on the treads)
+texture = "velvet-red"
+tile = 900
+side = 450
+gain = 2.0
 # The wainscot panelling: a square of camera 2's east wainscot between the
 # second column and the blue door (the walls are tiled whole, so it needs a
 # named square; camera 4's square under the glass came out olive).
@@ -784,6 +820,9 @@ material = "stone"
 texture = "hall-marble-white"
 tile = 2400
 side = 1200
+[[exemplar]]            # the great capitals' bell behind the leaves: the same marble, in shadow
+material = "stone.recess"
+like = "stone"
 [[exemplar]]
 material = "coffer"
 camera = 4
@@ -848,6 +887,7 @@ keys = "south"
 # The newel posts at the stair foot: square dark wood with a cap and a ball.
 [[object]]
 kind = "newel"
+style = "panelled"
 at = [14050, 16050]
 size = 420
 top = -1500
@@ -855,6 +895,7 @@ cap = true
 material = "panel.stair"
 [[object]]
 kind = "newel"
+style = "panelled"
 at = [20150, 16050]
 size = 420
 top = -1500

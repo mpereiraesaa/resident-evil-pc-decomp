@@ -879,6 +879,56 @@ class HallReliefTests(unittest.TestCase):
         self.assertTrue(any(abs(x - (1764 + 20 + 35)) < 1 for x, y, z in verts))   # fields 35 off the band
 
 
+class HallCarvingTests(unittest.TestCase):
+    """ROOM1060's carving: turned balusters, panelled newels, Corinthian
+    capitals and panelled pedestals (opt-in, so other rooms keep theirs)."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    @staticmethod
+    def verts(mesh):
+        return [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+
+    def test_turned_balusters_replace_the_plain_ones_only_when_asked(self):
+        stair = ('[[stair]]\nx = [3000, 6000]\nz = [3000, 4500]\ndirection = "east"\ntop = -2000\nsteps = 8\n'
+                 'rails = [{ side = "south", height = 1000%s }]\n')
+        _, plain = build(stair % '')
+        _, turned = build(stair % ', baluster = "turned"')
+        self.assertGreater(len(turned.lines), len(plain.lines))
+        failures = [f for name, row in self.audit_mesh(turned).items() for f in row['failures']]
+        self.assertNotIn('open-edges', failures)
+
+    def test_a_panelled_newel_has_raised_panels_and_a_ball(self):
+        _, mesh = build('[[object]]\nkind = "newel"\nstyle = "panelled"\nat = [4000, 5000]\nsize = 300\ntop = -1500\n')
+        verts = self.verts(mesh)
+        self.assertTrue(any(abs(x - (4000 + 150 + 14)) < 1 for x, _, _ in verts))   # a panel bar 14 proud
+        self.assertLess(min(y for _, y, _ in verts), -1500 - 2 * 105)                 # the ball over the cap
+        failures = [f for name, row in self.audit_mesh(mesh).items() for f in row['failures']]
+        self.assertNotIn('open-edges', failures)
+
+    def test_a_corinthian_capital_carries_leaves_and_volutes(self):
+        column = '[[column]]\nat = [4500, 5000]\ntop = -3500\nradius = 400\ncapital = "%s"\n'
+        _, bell = build(column % 'bell')
+        _, carved = build(column % 'corinthian')
+        self.assertGreater(len(carved.lines), len(bell.lines) + 1000)
+        # Leaves stand off the bell (neck 352, flaring to 492) in the capital's band.
+        reach = max(math.hypot(x - 4500, z - 5000) for x, y, z in self.verts(carved) if -3500 + 300 < y < -3500 + 900)
+        self.assertGreater(reach, 492 + 60)
+        failures = [f for name, row in self.audit_mesh(carved).items() for f in row['failures']]
+        self.assertNotIn('open-edges', failures)
+
+    def test_a_pedestal_can_be_panelled(self):
+        column = '[[column]]\nat = [4500, 5000]\ntop = -3500\npedestal = { height = 900, size = 1400%s }\n'
+        _, plain = build(column % '')
+        _, panelled = build(column % ', panelled = true')
+        self.assertTrue(any(abs(x - (4500 + 700 + 22)) < 1 for x, _, _ in self.verts(panelled)))
+        self.assertFalse(any(abs(x - (4500 + 700 + 22)) < 1 for x, _, _ in self.verts(plain)))
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 

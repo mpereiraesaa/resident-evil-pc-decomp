@@ -9,6 +9,8 @@ import math
 
 import numpy as np
 
+from room3d_pipe import emit_swept_pipe
+
 # Unit vectors along a bed's length (foot to head) for each `head` side.
 _ALONG = {"north": (0, 0, 1), "south": (0, 0, -1), "east": (1, 0, 0), "west": (-1, 0, 0)}
 
@@ -696,11 +698,11 @@ def _dedupe(points):
     return out
 
 
-def _blade(mesh, rib, widths, side, material, thick=6.0):
+def _blade(mesh, rib, widths, side, material, thick=6.0, normal=(0.0, -1.0, 0.0)):
     """A closed thin leaf blade along the midrib points `rib` (widths per
     point, 0 at a pointed tip): top and bottom faces, both edges and the
-    root end."""
-    up = np.array((0.0, -thick, 0.0))
+    root end. It is `thick` along `normal` (up by default)."""
+    up = np.array(normal, float) * thick
     left = [p - side * w for p, w in zip(rib, widths)]
     right = [p + side * w for p, w in zip(rib, widths)]
     inside = lambda a, b: tuple((a + b) / 2 + up / 2)   # noqa: E731
@@ -929,3 +931,166 @@ def pedestal_table(mesh, o, floor, use):
             mesh.poly_away([top_ring[j], top_ring[i2], hem[i2], hem[j]], cloth, inside)
             # the skirt's inner face, so the cloth has thickness from below
             mesh.poly_away([hem[j], hem[i2], top_ring[i2], top_ring[j]], cloth, centre)
+
+
+def vase_baluster(mesh, x, y, z, height, material, scale=1.0):
+    """A turned baluster of the main hall (its galleries and stair, cams 1, 2
+    and ROOM2030's): square foot and head blocks with a chamfered lip, and
+    between them a lathe with a cove, a full bulb low down, a ring, a slim
+    neck and a collar under the head. `y` is its foot; closed."""
+    s = scale
+    foot, head = 120 * s, 110 * s
+    mesh.box((x - 44 * s, y - foot, z - 44 * s), (x + 44 * s, y, z + 44 * s), material)
+    mesh.box((x - 44 * s, y - height, z - 44 * s), (x + 44 * s, y - height + head, z + 44 * s), material)
+    lo, hi = y - foot, y - height + head
+    span = lo - hi
+    shape = [(0.00, 40), (0.06, 26), (0.12, 32), (0.25, 45), (0.40, 38), (0.52, 26), (0.56, 33), (0.62, 22),
+             (0.80, 19), (0.88, 33), (0.95, 30), (1.00, 40)]
+    mesh.lathe(x, z, [(r * s, lo - span * f) for f, r in shape], material, segments=10)
+
+
+def panelled_newel(mesh, x, y, z, height, material, size=150, finial="ball"):
+    """A square newel post (the hall's, cams 1, 2): a moulded plinth, a shaft
+    with a sunk panel on every face, a capped head with a frieze and a
+    `finial` ("ball" on a turned neck, or "pyramid"). `y` is its floor."""
+    S = size
+    mesh.box((x - S - 35, y - 180, z - S - 35), (x + S + 35, y, z + S + 35), material, omit=("bottom",))
+    mesh.box((x - S - 15, y - 230, z - S - 15), (x + S + 15, y - 180, z + S + 15), material)
+    top = y - height
+    mesh.box((x - S, top + 150, z - S), (x + S, y - 230, z + S), material)
+    raised_panels(mesh, x, z, S, top + 210, y - 290, material, margin=30)
+    # Head: a frieze band, a cap moulding stepping out, the finial.
+    mesh.box((x - S - 12, top + 70, z - S - 12), (x + S + 12, top + 150, z + S + 12), material)
+    mesh.box((x - S - 40, top + 20, z - S - 40), (x + S + 40, top + 70, z + S + 40), material)
+    mesh.box((x - S - 20, top, z - S - 20), (x + S + 20, top + 20, z + S + 20), material)
+    if finial == "pyramid":
+        r = S + 10
+        apex = (x, top - 260, z)
+        corners = [(x - r, top, z - r), (x + r, top, z - r), (x + r, top, z + r), (x - r, top, z + r)]
+        inside = (x, top - 60, z)
+        for i in range(4):
+            mesh.poly_away([corners[i], corners[(i + 1) % 4], apex], material, inside)
+    else:
+        ball = max(105, S * 0.6)
+        k = ball / 105
+        mesh.lathe(x, z, [(70 * k, top), (55 * k, top - 40 * k), (40 * k, top - 70 * k), (60 * k, top - 90 * k)],
+                   material, segments=14)
+        mesh.sphere((x, top - 90 * k - ball, z), ball, material, rings=8, segments=14)
+
+
+def raised_panels(mesh, x, z, half, y_top, y_bottom, material, margin=30, bar=30, depth=14):
+    """A raised frame (four thin bars, `depth` proud) on each face of the
+    square block of half-width `half` about (x, z), between `y_top` and
+    `y_bottom`, `margin` in from its corners: the panels of a newel or a
+    column's pedestal."""
+    a0, a1 = -half + margin, half - margin
+    bars = ((a0, a0 + bar, y_top, y_bottom), (a1 - bar, a1, y_top, y_bottom),
+            (a0, a1, y_top, y_top + bar), (a0, a1, y_bottom - bar, y_bottom))
+    for sx, sz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        for u0, u1, v0, v1 in bars:
+            if sx:
+                xa, xb = sorted((x + sx * half, x + sx * (half + depth)))
+                mesh.box((xa, v0, z + u0), (xb, v1, z + u1), material)
+            else:
+                za, zb = sorted((z + sz * half, z + sz * (half + depth)))
+                mesh.box((x + u0, v0, za), (x + u1, v1, zb), material)
+
+
+def _bell_leaf(mesh, x, z, radius_at, angle, y0, y1, half_angle, material, thick=34, curl=150):
+    """One acanthus leaf wrapped on a bell about the vertical axis at (x, z):
+    a closed shell from `y0` (its foot) up to `y1`, `half_angle` wide,
+    cupped (the midrib proud), its edges lightly scalloped, the top rolling
+    out `curl` and over into a rounded tip. `radius_at(y)` is the bell's
+    radius."""
+    rows, cols = 8, 4
+    outer, inner = [], []
+    for k in range(rows + 1):
+        t = k / rows
+        y = y0 + (y1 - y0) * t
+        tip = max(0.0, (t - 0.6) / 0.4)
+        width = half_angle * (0.75 + 0.25 * math.sin(math.pi * t)) * (1 - 0.65 * tip ** 1.5)
+        width *= 1.0 - 0.1 * abs(math.sin(3 * math.pi * t))
+        base = radius_at(y) + curl * 0.8 * tip ** 1.5
+        y += curl * 0.9 * tip ** 2.5
+        row_o, row_i = [], []
+        for j in range(-cols, cols + 1):
+            u = j / cols
+            a = angle + u * width
+            lift = 55 * (1 - u * u) + 30 * u * u * tip
+            d = np.array((math.cos(a), 0.0, math.sin(a)))
+            centre = np.array((x, y, z))
+            row_o.append(tuple(centre + d * (base + 6 + lift)))
+            row_i.append(tuple(centre + d * (base + 6 + lift - thick)))
+        outer.append(row_o)
+        inner.append(row_i)
+    middle = lambda k, j: tuple((np.array(outer[k][j]) + np.array(inner[k + 1][j + 1])) / 2)   # noqa: E731
+    for k in range(rows):
+        for j in range(2 * cols):
+            m = middle(k, j)
+            for face in ([outer[k][j], outer[k][j + 1], outer[k + 1][j + 1], outer[k + 1][j]],
+                         [inner[k][j], inner[k][j + 1], inner[k + 1][j + 1], inner[k + 1][j]]):
+                mesh.poly_away(face, material, m)
+        for j, nj in ((0, 0), (2 * cols, 2 * cols - 1)):
+            mesh.poly_away([outer[k][j], outer[k + 1][j], inner[k + 1][j], inner[k][j]], material, middle(k, nj))
+    for k, j0 in ((0, 0), (rows, 0)):
+        kk = min(k, rows - 1)
+        for j in range(2 * cols):
+            mesh.poly_away([outer[k][j], outer[k][j + 1], inner[k][j + 1], inner[k][j]], material, middle(kk, j))
+
+
+def _volute(mesh, eye, out, material, turns=1.75, size=130, tube=26):
+    """A volute's scroll: a tapering tube coiled `turns` times inwards in
+    the vertical plane along `out`, from its outer end below the eye."""
+    up = np.array((0.0, -1.0, 0.0))
+    points, radii = [], []
+    steps = int(turns * 10)
+    for k in range(steps + 1):
+        f = k / steps
+        a = -math.pi / 2 + f * turns * math.tau
+        r = size * (1 - 0.72 * f)
+        points.append([float(v) for v in np.array(eye) + out * (r * math.cos(a)) + up * (r * math.sin(a))])
+        radii.append([tube * (1 - 0.4 * f)] * 2)
+    side = np.cross(out, up)
+    emit_swept_pipe(mesh, {"from": points[0], "via": points[1:-1], "to": points[-1], "radii": radii,
+                           "segments": 16, "sweep_up": [float(v) for v in side]}, material)
+
+
+def corinthian_leaves(mesh, x, z, bell, top, abacus, half, material, leaves=8):
+    """The carving of a Corinthian capital (the hall's two great columns,
+    cams 1, 2, 5, 6) over a turned bell: two rows of `leaves` acanthus
+    leaves cupped round the bell and curling out at the tip, the second
+    row taller and turned half a leaf, a stalk at each corner rising to a
+    coiled volute under the abacus's corner, and a rosette on each face of
+    the abacus. `bell` is the bell's profile [(radius, y), ...] from its
+    foot up; `top` the abacus's top and `half` its half-width."""
+    ys = [y for _, y in bell]
+    rs = [r for r, _ in bell]
+
+    def radius_at(y):
+        return float(np.interp(-y, [-v for v in ys], rs))
+
+    foot, crown = ys[0], ys[-1]
+    height = foot - crown
+    step = math.tau / leaves
+    for k in range(leaves):
+        _bell_leaf(mesh, x, z, radius_at, k * step, foot - 20, foot - height * 0.92, step * 0.4, material,
+                   curl=120)
+    for k in range(leaves):
+        _bell_leaf(mesh, x, z, radius_at, k * step + step / 2, foot - 10, foot - height * 0.55, step * 0.42,
+                   material, curl=100)
+    for k in range(4):
+        angle = math.pi / 4 + k * math.pi / 2
+        out = np.array((math.cos(angle), 0.0, math.sin(angle)))
+        corner = (half - 130) * math.sqrt(2) - 40
+        eye = np.array((x, top + abacus + 150, z)) + out * corner
+        start = foot - height * 0.6
+        stalk = [tuple(np.array((x, start, z)) + out * (radius_at(start) + 10)),
+                 tuple(np.array((x, foot - height * 0.85, z)) + out * (radius_at(foot - height * 0.85) + 50)),
+                 tuple(eye + np.array((0.0, 130.0, 0.0)) - out * 40)]
+        emit_swept_pipe(mesh, {"from": list(stalk[0]), "via": [list(stalk[1])], "to": list(stalk[2]),
+                               "radii": [[34, 34], [30, 30], [26, 26]], "segments": 16,
+                               "sweep_up": [float(v) for v in np.cross(out, (0.0, -1.0, 0.0))]}, material)
+        _volute(mesh, eye, out, material)
+    for sx, sz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        mesh.sphere((x + sx * (half + 20), top + 55, z + sz * (half + 20)), 60, material, rings=6, segments=10,
+                    stretch=(0.5 if sx else 1.0, 1.0, 0.5 if sz else 1.0))

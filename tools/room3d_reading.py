@@ -1458,7 +1458,7 @@ class Builder:
                                      margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True),
                                      art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1),
                                      preserve_light=spec.get("art_preserve_light"),
-                                     repairs=spec.get("art_repairs", [])))
+                                     repairs=spec.get("art_repairs", []), picture=spec.get("picture")))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -1917,7 +1917,7 @@ class Builder:
                 mesh.sphere((gx, gy, gz), ch.get("globe_radius", 230), glow, rings=6, segments=10)
 
     def column(self, x, z, top, base=None, radius=520, material="stone", square=False,
-               pedestal=None, capital="tuscan"):
+               pedestal=None, capital="tuscan", recess=None):
         """A closed column from `base` (floor by default) to `top`.
 
         Round columns are turned (one closed lathe): a torus and fillet base,
@@ -1956,14 +1956,17 @@ class Builder:
             mesh.box((x - size - 80, foot - 220, z - size - 80), (x + size + 80, foot, z + size + 80), stone, omit=("bottom",))
             mesh.box((x - size, foot - height + 160, z - size), (x + size, foot - 220, z + size), stone)
             mesh.box((x - size - 80, foot - height, z - size - 80), (x + size + 80, foot - height + 160, z + size + 80), stone)
+            if pedestal.get("panelled"):
+                furniture.raised_panels(mesh, x, z, size, foot - height + 260, foot - 320, stone,
+                                        margin=min(140, size * 0.15), bar=45, depth=22)
             foot = foot - height
         else:
             mesh.box((x - radius - 180, foot - 300, z - radius - 180), (x + radius + 180, foot, z + radius + 180), stone, omit=("bottom",))
             foot = foot - 300
         r = radius
         neck = r * 0.88
-        abacus = 160 if capital == "tuscan" else 220
-        cap_h = 300 if capital == "tuscan" else 900
+        abacus = {"tuscan": 160, "corinthian": 300}.get(capital, 220)
+        cap_h = {"tuscan": 300, "corinthian": 760}.get(capital, 900)
         shaft_top = top + abacus + cap_h + 60
         profile = [(r + 120, foot), (r + 150, foot - 70), (r + 120, foot - 150), (r + 40, foot - 170), (r, foot - 230)]
         mid = (foot - 230 + shaft_top) / 2
@@ -1971,12 +1974,28 @@ class Builder:
         profile += [(neck + 45, shaft_top), (neck + 45, shaft_top - 60), (neck, shaft_top - 60)]
         if capital == "tuscan":
             profile += [(neck, top + abacus + cap_h * 0.8), (r + 110, top + abacus)]
+        elif capital == "corinthian":
+            # A slender bell under the leaves, which give it its flare: its
+            # own lathe, in the `recess` material (a darker stone, so the
+            # leaves read against it as the art's carving does).
+            bell = [(neck + 10, top + abacus + cap_h * 0.95), (neck + 50, top + abacus + cap_h * 0.5),
+                    (neck + 140, top + abacus + 30)]
+            mesh.lathe(x, z, [(neck, shaft_top - 60)] + bell + [(neck + 140, top + abacus)],
+                       self.use(recess) if recess else stone, segments=24)
         else:
-            profile += [(neck + 10, top + abacus + cap_h * 0.85), (neck + 120, top + abacus + cap_h * 0.45),
-                        (r + 200, top + abacus + 40), (r + 200, top + abacus)]
+            bell = [(neck + 10, top + abacus + cap_h * 0.85), (neck + 120, top + abacus + cap_h * 0.45),
+                    (r + 200, top + abacus + 40)]
+            profile += bell + [(r + 200, top + abacus)]
         mesh.lathe(x, z, profile, stone, segments=24)
         half = (r + 170) if capital == "tuscan" else (r + 260)
-        mesh.box((x - half, top, z - half), (x + half, top + abacus, z + half), stone)
+        if capital == "corinthian":
+            # A deep moulded abacus flaring up in three steps (camera 2).
+            for inset, y0, y1 in ((0, top, top + 110), (60, top + 110, top + 200), (130, top + 200, top + abacus)):
+                mesh.box((x - half + inset, y0, z - half + inset), (x + half - inset, y1, z + half - inset), stone)
+        else:
+            mesh.box((x - half, top, z - half), (x + half, top + abacus, z + half), stone)
+        if capital == "corinthian":
+            furniture.corinthian_leaves(mesh, x, z, [(neck, shaft_top - 60)] + bell, top, abacus, half, stone)
 
     def arcade_bay(self, axis, line, a, b, spring, top, thickness=300, segments=16, material="stone"):
         """One arch between springers at `a` and `b` along the arcade: a solid
@@ -2126,7 +2145,7 @@ class Builder:
             mesh.set_group(col.get("group"))
             self.column(col["at"][0], col["at"][1], col.get("top", -3500), col.get("base"), col.get("radius", 520),
                         col.get("material", "stone"), col.get("square", False), col.get("pedestal"),
-                        col.get("capital", "tuscan"))
+                        col.get("capital", "tuscan"), col.get("recess"))
             mesh.set_group(None)
 
     def slabs(self):
@@ -2170,7 +2189,8 @@ class Builder:
                 else:
                     start, end = (a + pad, top, z1 - inset), (b - pad, top, z1 - inset)
                 balustrade(mesh, start, end, height=rail.get("height", 950), spacing=rail.get("spacing", 420),
-                           newels=tuple(rail.get("newels", (True, True))), material=self.use(rail.get("material", "wood")))
+                           newels=tuple(rail.get("newels", (True, True))), material=self.use(rail.get("material", "wood")),
+                           style=rail.get("baluster"))
             mesh.set_group(None)
 
     def stairs(self):
@@ -2281,7 +2301,8 @@ class Builder:
                     foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
                     start, end = (xr, base, foot_z), (xr, top, head_z)
                 balustrade(mesh, start, end, height=rail.get("height", 950),
-                           newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"))
+                           newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"),
+                           style=rail.get("baluster"))
             # Sloped string boards and soffit for open east/west flights.
             if st.get("string") and direction in ("east", "west"):
                 wood = self.use(st.get("string_material", "wood"))
@@ -2666,6 +2687,10 @@ class Builder:
                 for px in (x0, x1 - 120):
                     mesh.box((px - 40, canopy, z0 - 60), (px + 160, top - 200, z0 + 260), cloth)
                     mesh.box((px - 40, canopy, z1 - 260), (px + 160, top - 200, z1 + 60), cloth)
+            elif kind == "newel" and o.get("style") == "panelled":
+                x, z = o["at"]
+                furniture.panelled_newel(mesh, x, floor, z, floor - o.get("top", -1500), self.use(o.get("material", "wood")),
+                                         size=o.get("size", 420) / 2, finial=o.get("finial", "ball"))
             elif kind == "newel":
                 # Square post, a cap block a little wider than it (the larger
                 # posts at a stair foot), and a ball finial.
@@ -3509,6 +3534,17 @@ def paint_door_leaves(builder, rdt, out, path=None):
     given another room, uses that room's cameras and art."""
     if not builder.door_leaves:
         return
+    # A leaf with a `picture` takes a generated image from the texture library
+    # (a whole rug redrawn at 4K from its art), not a rectified view.
+    for leaf in [leaf for leaf in builder.door_leaves if leaf.get("picture")]:
+        library = TEXTURE_LIBRARY / f"{leaf['picture']}.png"
+        if not library.exists():
+            raise ValueError(f"{leaf['material']}: no library picture {library}")
+        Image.open(library).convert("RGB").save(out / leaf["map"])
+        print(f"{leaf['material']}: library picture {leaf['picture']}")
+    leaves = [leaf for leaf in builder.door_leaves if not leaf.get("picture")]
+    if not leaves:
+        return
     import room3d_door_art
     source = ArtSource(builder, rdt)
     occluders = builder.mesh.lines
@@ -3518,7 +3554,7 @@ def paint_door_leaves(builder, rdt, out, path=None):
         original = Builder(load_reading(path, stretch=False), rdt)
         occluders = original.build().lines
     shares = room3d_door_art.paint(
-        out, builder.door_leaves, occluders,
+        out, leaves, occluders,
         lambda leaf: source.cameras(leaf.get("art_room"), leaf.get("art_dy", 0)),
         lambda leaf, index: source.image(leaf.get("art_room"), index))
     for material, share in shares.items():

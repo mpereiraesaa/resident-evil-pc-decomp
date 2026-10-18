@@ -11,7 +11,8 @@
 // It steps aside (the fixed camera returns) whenever the room has no mesh,
 // during door and room transitions, while a menu or standalone screen owns the
 // frame, when the player is dead, and while a script holds the camera
-// (MSF_CAMERA_LOCK), so scripted cutscenes keep their authored shots.
+// (MSF_CAMERA_LOCK), so scripted cutscenes keep their authored shots. Room3D
+// keeps the same room mesh/materials while those scripted cameras take over.
 //
 // Framing follows Resident Evil 5: a nearly level camera at head height just
 // behind the right shoulder, the player standing in the left third.

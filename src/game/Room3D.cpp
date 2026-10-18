@@ -24,6 +24,7 @@
 
 bool ModernCamera_GetView(float from[3], float to[3]);   // ModernCamera.cpp
 bool ModernCamera_Active(void);                         // ModernCamera.cpp
+bool ModernCamera_Enabled(void);                        // ModernCamera.cpp: world presentation, including scripted shots
 float ModernCamera_WallClipDepth(void);                 // ModernCamera.cpp
 
 namespace {
@@ -147,10 +148,22 @@ const float kSourceColours[8][3] = {
 };
 // GPU copy of the room (MarniDX::DrawMesh): the triangles uploaded once per
 // visit, and per view - fixed camera 0..31, kModernView for the free camera,
-// kFixedNoSlot for a fixed camera past the 32 hide bits - an index buffer
+// kFixedNoSlot for a fixed camera past the 32 hide bits. Scripted shots in
+// modern mode keep their camera's hides but use the same room materials as
+// exploration, so they need separate cached draws from classic fixed views.
+// Each view has an index buffer
 // holding the passes Room3D_Render draws, built on first use.
 // RE1_ROOM3D_CPU=1 keeps the CPU projection for comparison.
-const int kModernView = 32, kFixedNoSlot = 33, kMeshViews = 34;
+const int kModernView = 32, kFixedNoSlot = 33;
+const int kScriptedViewBase = 34, kScriptedNoSlot = 66, kMeshViews = 67;
+
+// Port addition: camera ownership and room appearance are independent.
+int MeshViewKey(bool roomMaterials, bool followCamera, unsigned int camera)
+{
+    if (roomMaterials && followCamera) return kModernView;
+    if (roomMaterials) return camera < 32 ? kScriptedViewBase + (int)camera : kScriptedNoSlot;
+    return camera < 32 ? (int)camera : kFixedNoSlot;
+}
 struct MeshView {
     bool built;
     int indices;
@@ -1778,8 +1791,9 @@ bool UploadMeshVertices()
 // the fixed camera's own background inside its frame, the detail grain.
 bool BuildMeshView(int key, MeshView* view)
 {
-    const bool modern = key == kModernView;
-    const int camera = key < 32 ? key : -1;
+    const bool modern = key == kModernView || key >= kScriptedViewBase;
+    const int camera = key < 32 ? key
+        : key >= kScriptedViewBase && key < kScriptedNoSlot ? key - kScriptedViewBase : -1;
     const MarniHandle fixedBackground = (!modern && camera >= 0 && s_hasProjection)
         ? s_projectionTextures[camera] : MARNI_NULL_HANDLE;
     const bool reconstructed = modern || fixedBackground != MARNI_NULL_HANDLE;
@@ -1863,8 +1877,7 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
         dbg_printf("[room3d] gpu mesh unavailable, projecting on the CPU\n");
         return false;
     }
-    const int key = modern ? kModernView
-        : (unsigned int)g_roomCameraId < 32 ? (int)g_roomCameraId : kFixedNoSlot;
+    const int key = MeshViewKey(modern, ModernCamera_Active(), (unsigned int)g_roomCameraId);
     MeshView& view = s_meshViews[key];
     if (!view.built && !BuildMeshView(key, &view)) {
         s_meshFailed = true;
@@ -1969,7 +1982,9 @@ bool Room3D_IsActive(void)
                                MSF_SCREEN_STANDALONE)) != 0) return false;
     if (!LoadRoomMesh() || g_sceneRenderParam <= 0 || Marni_DX() == NULL)
         return false;
-    if (!ModernCamera_Active() && g_roomCameraId < 32 &&
+    // A script may take the camera, but never replace a modern room with its
+    // old picture. Classic fixed-camera mode retains authored backdrop slots.
+    if (!ModernCamera_Enabled() && g_roomCameraId < 32 &&
         (s_backdropCameras & (1u << g_roomCameraId)) != 0)
         return false;
     RoomCameraBasis camera;
@@ -2000,7 +2015,10 @@ void Room3D_Render(void)
 
     RoomCameraBasis camera;
     if (!BuildRoomCameraBasis(&camera)) return;
-    const bool modern = ModernCamera_Active();
+    // Room appearance follows the selected mode, not who controls the camera.
+    // During a cutscene the original shot still supplies the camera basis.
+    const bool modern = ModernCamera_Enabled();
+    const bool followCamera = ModernCamera_Active();
     s_activeShade = ((unsigned int)g_roomCameraId < 32 &&
                      (s_shadedCameras & (1u << g_roomCameraId)) != 0)
         ? s_cameraShade[g_roomCameraId] : 1.0f;
@@ -2087,7 +2105,7 @@ void Room3D_Render(void)
     for (size_t i = 0; i < s_triangles.size(); ++i) {
         // Per-camera hides were authored for the fixed cameras; a free
         // camera sees the whole room.
-        if (!modern && (unsigned int)g_roomCameraId < 32 &&
+        if (!followCamera && (unsigned int)g_roomCameraId < 32 &&
             (s_triangles[i].hiddenCameras & (1u << g_roomCameraId)) != 0)
             continue;
         if (modern && s_triangles[i].shell) {

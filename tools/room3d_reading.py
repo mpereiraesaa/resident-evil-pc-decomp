@@ -1292,13 +1292,17 @@ class Builder:
             undo = stretch_function(self.reading.get("stretch_x", []), inverse=True, shifts=self.reading.get("shift_x", []))
             if side in ("west", "east"):
                 line = undo(line)
+        depth = d.get("art_depth", 140)
+        if (isinstance(depth, bool) or not isinstance(depth, (int, float))
+                or not math.isfinite(depth)):
+            raise ValueError("art_depth must be a finite number")
         if side in ("south", "north"):
             face = +1 if side == "south" else -1
-            inner = line + face * 140        # sampled in front of the architrave (the leaf stands recessed)
+            inner = line + face * depth      # default: in front of architrave; negative: recessed
             origin, eu = ((b, floor, inner), (-1, 0, 0)) if face > 0 else ((a, floor, inner), (1, 0, 0))
         else:
             face = 1 if side == "west" else -1
-            inner = line + face * 140
+            inner = line + face * depth
             origin, eu = ((inner, floor, a), (0, 0, 1)) if face > 0 else ((inner, floor, b), (0, 0, -1))
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=(0, -1, 0), lu=b - a, lv=floor - top,

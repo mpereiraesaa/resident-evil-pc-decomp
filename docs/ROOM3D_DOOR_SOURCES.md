@@ -74,6 +74,16 @@ thickness must be smaller than both the leaf width and height. The builder
 rejects invalid measurements. Recheck any hardware's seating after adding
 relief, and inspect the actual front, back, edges and underside at full size.
 
+A small `[[object]] kind = "globe"` can use `precision = 3` to retain
+sub-unit coordinates in its OBJ. The default 0 keeps existing integer output;
+allowed values are integers 0..3. Use this for thin hardware whose dense rings
+would otherwise collapse after rounding, and check the exported topology at
+float32 precision, as the game reads it. It does not add segments or change
+other objects. Coordinates are rounded in the shared base frame, so storey
+copies retain the same shape. The diagnostic views in
+`tests/fixtures/room3d-shapes/precision/` show a thin globe and a closed
+panelled leaf without depending on any game assets.
+
 Every closed door carries its `door_N` shell group, so the modern camera and
 body sweep see the leaf and casing. A custom `group` remains an additional
 alias for fixed-camera hide rules; visibility metadata does not turn a door

@@ -2451,7 +2451,8 @@ class Builder:
                 # Sphere or egg (stretch > 1): lamp globes, nests, statue balls.
                 x, z = o["at"]
                 mesh.sphere((x, o["y"], z), o.get("radius", 300), self.use(o.get("material", "stone")),
-                            rings=o.get("rings", 8), segments=o.get("segments", 12), stretch=o.get("stretch", 1.0))
+                            rings=o.get("rings", 8), segments=o.get("segments", 12), stretch=o.get("stretch", 1.0),
+                            precision=o.get("precision", 0))
             elif kind == "pipe":
                 # Straight pipe, lying tank or rolled carpet between two points.
                 points = [tuple(o["from"])] + [tuple(p) for p in o.get("via", [])] + [tuple(o["to"])]

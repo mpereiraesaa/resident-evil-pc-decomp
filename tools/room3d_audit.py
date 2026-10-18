@@ -183,6 +183,30 @@ def horizontal_sides(vertices, faces, fids):
     return len(angles)
 
 
+def pipe_sides(vertices, faces, fids):
+    """Pipe cross-section resolution, independent of its world orientation.
+
+    The builder's round tube caps retain their section polygons. Using those
+    also handles short/wide pipes and bent chains without aggregating several
+    coarse sections into a falsely smooth one. Uncapped/quad sections fall
+    back to normals around the principal axis; open edges are checked separately.
+    """
+    caps = [len(set(faces[fid])) for fid in fids if len(set(faces[fid])) > 4]
+    if caps:
+        return min(caps)
+    points = vertices[sorted({v for fid in fids for v in faces[fid]})]
+    if len(points) < 3:
+        return 0
+    _, basis = np.linalg.eigh(np.cov(points.T))
+    axis, u, v = basis[:, 2], basis[:, 0], basis[:, 1]
+    angles = set()
+    for fid in fids:
+        n = face_normal(vertices[faces[fid]])
+        if abs(n @ axis) < 0.3 and np.linalg.norm(n) > 0.5:
+            angles.add(int(round(np.degrees(np.arctan2(n @ v, n @ u)) / 5.0)) % 72)
+    return len(angles)
+
+
 def audit(obj_path):
     vertices, faces, face_label, face_groups, labels = read_marked(obj_path)
     welded = weld(vertices)
@@ -289,7 +313,7 @@ def audit(obj_path):
         base_kind = kind.split(".")[0]
         round_like = base_kind in ROUND_KINDS
         if round_like:
-            sides = horizontal_sides(vertices, faces, fids)
+            sides = pipe_sides(vertices, faces, fids) if base_kind == "pipe" else horizontal_sides(vertices, faces, fids)
             if 0 < sides < 16:
                 found["primitive"] = f"round object faceted with {sides} sides"
         if lab.startswith("stair."):

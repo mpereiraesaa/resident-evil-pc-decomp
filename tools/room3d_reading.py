@@ -1226,7 +1226,7 @@ class Builder:
                 self.auto_hides += [(c, group) for c in behind]
             self.mesh.set_group(group)
             self._real_door(side, line, a, b, d.get("bottom", self._level_floor()), top, material, frame,
-                            casing=d.get("frame_depth", 90))
+                            casing=d.get("frame_depth", 90), width=d.get("frame_width", 170))
             self.mesh.set_group(None)
 
     def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170):
@@ -1234,6 +1234,9 @@ class Builder:
         face in an opening (the walls go round it), jambs and head lining the
         reveal, an architrave `width` wide standing `casing` proud of the wall
         on three sides with a moulded cap, and a threshold over the recess."""
+        if (isinstance(width, bool) or not isinstance(width, (int, float))
+                or not math.isfinite(width) or width <= 0):
+            raise ValueError("door frame_width must be a finite positive number")
         mesh = self.mesh
         d = SIDES[side]
         face = d[0] + d[2]                          # +1: the room is on the +axis side

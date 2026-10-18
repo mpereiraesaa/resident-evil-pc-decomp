@@ -39,3 +39,8 @@ at its actual recessed leaf may use `art_depth = -160`; this matters in grazing
 views where sampling in front of the wall would pick up the casing instead.
 The finite signed distance affects sampling only, and stays the same when a
 storey is inherited. The door's model and opening still use `span`/`top`.
+
+`frame_width` fits the visible architrave's width around the leaf (default170).
+Measure it separately from the leaf; `frame_depth` is its projection from the
+wall. A narrower measured frame can fit a door beside a corner without trim
+protruding past the floor/wall junction. Width must be finite and positive.

@@ -40,6 +40,14 @@ views where sampling in front of the wall would pick up the casing instead.
 The finite signed distance affects sampling only, and stays the same when a
 storey is inherited. The door's model and opening still use `span`/`top`.
 
+`leaf_recess` sets the physical leaf's distance behind the wall (default160).
+Its jambs, head reveal and threshold follow that depth; the architrave stays
+fixed. For example, `leaf_recess = 30` puts a leaf120 behind the default
+90-proud casing. Fit both the casing and leaf in a grazing view: changing
+the span to compensate for an incorrect setback moves the casing too.
+The value must be finite and positive, and does not shift between storeys.
+It is independent of `art_depth`, which only locates the sampling plane.
+
 `frame_width` fits the visible architrave's width around the leaf (default170).
 Measure it separately from the leaf; `frame_depth` is its projection from the
 wall. A narrower measured frame can fit a door beside a corner without trim

@@ -48,6 +48,11 @@ the span to compensate for an incorrect setback moves the casing too.
 The value must be finite and positive, and does not shift between storeys.
 It is independent of `art_depth`, which only locates the sampling plane.
 
+Every closed door carries its `door_N` shell group, so the modern camera and
+body sweep see the leaf and casing. A custom `group` remains an additional
+alias for fixed-camera hide rules; visibility metadata does not turn a door
+into a non-colliding prop.
+
 `frame_width` fits the visible architrave's width around the leaf (default170).
 Measure it separately from the leaf; `frame_depth` is its projection from the
 wall. A narrower measured frame can fit a door beside a corner without trim

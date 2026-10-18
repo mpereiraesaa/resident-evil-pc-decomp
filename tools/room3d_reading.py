@@ -1222,9 +1222,11 @@ class Builder:
             group = d.get("group")
             behind = self._cameras_behind(side, line, a, b)
             if behind and not group:
-                group = f"door_{index}"
-                self.auto_hides += [(c, group) for c in behind]
-            self.mesh.set_group(group)
+                self.auto_hides += [(c, f"door_{index}") for c in behind]
+            # Every closed leaf belongs to the physical shell. A camera-hide
+            # alias is additional metadata, not the condition for collision.
+            shell_group = f"door_{index}"
+            self.mesh.set_group(shell_group + (f" {group}" if group and group != shell_group else ""))
             self._real_door(side, line, a, b, d.get("bottom", self._level_floor()), top, material, frame,
                             casing=d.get("frame_depth", 90), width=d.get("frame_width", 170),
                             recess=d.get("leaf_recess", 160))

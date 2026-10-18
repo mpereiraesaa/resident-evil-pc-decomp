@@ -65,3 +65,7 @@ Optional `feather` blends the patch edge over a fraction of its shorter side
 (`0 <= feather < 0.5`, default0). Pad the target beyond the defect so its entire
 interior is replaced. Unknown destination pixels always take the source fully.
 Edges touching the picture border take the replacement fully as well.
+Optional `match_light = true` scales the copied wood's exposure to the median
+luminance of known pixels around the target boundary. It preserves hue/grain
+and ignores the central defect when estimating light. Exposure is clamped to
+0.25..4; too few known boundary pixels or a dark boundary fails explicitly.

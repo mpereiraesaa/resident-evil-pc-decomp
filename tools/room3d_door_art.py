@@ -228,7 +228,7 @@ def repair_regions(colour, filled, repairs):
     colour, filled = colour.copy(), filled.copy()
     for repair in repairs:
         if (not isinstance(repair, dict) or not {"source", "target"} <= set(repair)
-                or set(repair) - {"source", "target", "feather"}):
+                or set(repair) - {"source", "target", "feather", "match_light"}):
             raise ValueError("art_repairs entries require source and target rectangles")
         sx0, sy0, sx1, sy1 = rectangle(repair["source"])
         tx0, ty0, tx1, ty1 = rectangle(repair["target"])
@@ -243,6 +243,21 @@ def repair_regions(colour, filled, repairs):
         if source.shape[:2] != (shape[1], shape[0]):
             source = np.stack([np.asarray(Image.fromarray(source[..., k].astype(np.float32)).resize(
                 shape, Image.Resampling.BILINEAR)) for k in range(source.shape[2])], axis=2)
+        match_light = repair.get("match_light", False)
+        if not isinstance(match_light, bool):
+            raise ValueError("art_repairs match_light must be true or false")
+        if match_light:
+            border = np.zeros(source.shape[:2], bool)
+            border[[0, -1], :] = True
+            border[:, [0, -1]] = True
+            border &= filled[ty0:ty1, tx0:tx1]
+            if border.sum() < 8:
+                raise ValueError("art_repairs match_light needs known boundary pixels")
+            old_light = float(np.median(colour[ty0:ty1, tx0:tx1][border].mean(axis=1)))
+            new_light = float(np.median(source[border].mean(axis=1)))
+            if min(old_light, new_light) <= 1:
+                raise ValueError("art_repairs match_light boundary is too dark; choose visible wood")
+            source *= np.clip(old_light / new_light, 0.25, 4)
         if feather:
             h, w = source.shape[:2]
             yy, xx = np.mgrid[:h, :w]

@@ -50,6 +50,24 @@ class ArtRepairTests(unittest.TestCase):
                         [dict(good,source=[False,0,1,1])],[dict(good,source=[0,0,.01,.01])]]:
             with self.subTest(repairs=repairs),self.assertRaises(ValueError):art.repair_regions(colour,known,repairs)
 
+    def test_light_match_uses_known_boundary_not_the_hardware_and_keeps_hue(self):
+        colour=np.full((16,16,3),[40,20,10],np.float32)
+        colour[:8,:8]=[20,10,5];colour[10:14,10:14]=[250,230,0]
+        rule=dict(source=[0,0,.5,.5],target=[.5,.5,1,1],feather=.15)
+        known=np.ones((16,16),bool)
+        result,_=art.repair_regions(colour,known,[dict(rule,match_light=True)])
+        np.testing.assert_array_equal(result[12,12],[40,20,10])
+        plain,_=art.repair_regions(colour,known,[rule])
+        np.testing.assert_array_equal(plain[12,12],[20,10,5])
+        known[8:,8:]=False
+        with self.assertRaisesRegex(ValueError,'known boundary'):
+            art.repair_regions(colour,known,[dict(rule,match_light=True)])
+        with self.assertRaisesRegex(ValueError,'true or false'):
+            art.repair_regions(colour,np.ones((16,16),bool),[dict(rule,match_light=1)])
+        colour[8:]=0
+        with self.assertRaisesRegex(ValueError,'too dark'):
+            art.repair_regions(colour,np.ones((16,16),bool),[dict(rule,match_light=True)])
+
     def test_pipeline_repairs_before_gain_and_refuses_unverifiable_built_donor(self):
         pixels=np.full((512,512,3),[30,20,10],np.float32);pixels[:256,256:]=[200,180,0]
         repair=dict(source=[0,0,.5,.5],target=[.5,0,1,.5])

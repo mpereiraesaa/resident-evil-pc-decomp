@@ -699,6 +699,54 @@ class PassageDetailTests(unittest.TestCase):
         self.assertEqual(panelled, {'wall-west'})
 
 
+class LoungeFurnitureTests(unittest.TestCase):
+    """ROOM1040's camel-back sofas, leafy plants, tulip lamps, pendant and arched side window."""
+
+    def audit_mesh(self, mesh):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj = Path(tmp) / 'room4020.obj'
+            obj.write_text('\n'.join(mesh.lines) + '\n')
+            return room3d_audit.audit(obj)
+
+    def test_camelback_sofas_are_closed_in_every_facing(self):
+        for front, box in (('south', [3000, 7500, 5000, 8100]), ('north', [3000, 2300, 5000, 2900]),
+                           ('west', [6400, 4000, 7000, 6000]), ('east', [1800, 4000, 2400, 6000])):
+            _, mesh = build(f'[[object]]\nkind = "sofa"\nstyle = "camelback"\nbox = {box}\nfront = "{front}"\n')
+            with self.subTest(front=front):
+                failures = self.audit_mesh(mesh)['object.0']['failures']
+                self.assertNotIn('open-edges', failures)
+                self.assertNotIn('floating', failures)
+
+    def test_a_camelback_back_crests_in_the_middle(self):
+        _, mesh = build('[[object]]\nkind = "sofa"\nstyle = "camelback"\nbox = [3000, 7500, 5000, 8100]\n'
+                        'front = "south"\nback_top = 1500\nback_ends = 1100\n')
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        middle = min(y for x, y, z in verts if 3900 < x < 4100)
+        end = min(y for x, y, z in verts if 3000 <= x < 3150)
+        self.assertLess(middle, end - 250)
+
+    def test_a_leafy_plant_is_closed(self):
+        _, mesh = build('[[object]]\nkind = "plant"\nstyle = "leafy"\nat = [4000, 5000]\nheight = 900\n')
+        self.assertNotIn('open-edges', self.audit_mesh(mesh)['object.0']['failures'])
+
+    def test_tulip_lamps_and_pendants_are_closed(self):
+        _, mesh = build('[[wall_lamp]]\nstyle = "tulip"\nwall = "north"\nat = [-3000, 4000]\n'
+                        '[[object]]\nkind = "pendant"\nat = [4000, 5000]\nceiling = -4200\ny = -3700\n')
+        result = self.audit_mesh(mesh)
+        self.assertNotIn('open-edges', result['wall_lamp.0']['failures'])
+        self.assertNotIn('open-edges', result['object.0']['failures'])
+
+    def test_an_arched_window_on_a_side_wall_has_its_arch(self):
+        window = '[[window]]\nwall = "west"\nat = 5000\nhalf = 600\nsill = -1500\nheight = 2400\n'
+        _, flat = build(window)
+        _, arched = build(window + 'arched = true\n')
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in arched.lines if line.startswith('v ')]
+        # The arch's crown at the window's top (-3900) over its middle, standing off the west wall (1764).
+        self.assertTrue(any(abs(y + 3900) < 1 and abs(z - 5000) < 1 and x > 1764 for x, y, z in verts))
+        self.assertNotIn('open-edges', self.audit_mesh(arched)['window.0']['failures'])
+        self.assertGreater(len(arched.lines), len(flat.lines))
+
+
 class StaticPaintTests(unittest.TestCase):
     """One model for every storey (`static_paint`): textures cut once from the art."""
 

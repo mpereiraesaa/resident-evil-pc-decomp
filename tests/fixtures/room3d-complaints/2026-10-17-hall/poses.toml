@@ -26,14 +26,14 @@ pose = { room = "ROOM1050", player = [9378, 11644], target = [-11380, 3515, 3060
 image = "05-door-corridor-torn-paint.jpg"
 room = "ROOM1040"
 defect = "door corridor torn paint"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1040", player = [11586, 3549], target = [36520, -1934, -8249], distance = 2400, pitch = 0.063295, eye = [9068.097, -2851.807, 4006.502] }
 
 [[fixture]]
 image = "06-corridor-flat-walls-floating-ceiling.jpg"
 room = "ROOM1040"
 defect = "corridor flat walls floating ceiling"
-status = "open"
+status = "closed"
 pose = { room = "ROOM1040", player = [7600, 3400], target = [1843, -3500, 6000], distance = 2400, pitch = 0.1, eye = [9927.443, -2939.6, 2960.508] }
 
 [[fixture]]

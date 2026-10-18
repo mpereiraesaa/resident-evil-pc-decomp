@@ -1,222 +1,358 @@
 # Tea-room corridor and lounge. Corridor from ROOM1040.RDT blocks 0,1,2,8;
-# lounge north of its west end (block 0 starts at x=7133) with the tapestry
-# sofas (blocks 3, 4), castle painting on tapestry panels, rug picked from
-# cam4, plant stand from circle 6. Corridor ceiling height is approximate.
+# lounge north of its west end (block 0 starts at x=7133) with two
+# tapestry camel-back sofas (blocks 3, 4: an L in the north-east corner),
+# the castle painting on a tapestry panel, an oval mirror on another, an
+# arched window, a rug and two pot plants. Stained grey-green plaster over a
+# dark panelled wainscot on the corridor's south and west walls, a skirting
+# of rounded blocks everywhere (cams 0, 1, 3, 4), opal tulip lamps on iron
+# arms with round plates (cams 2, 3), a three-shade pendant over the
+# corridor's west end (cam4). Cam4 stands far outside the room: its art does
+# not fix the lounge walls' depth (no wall line makes the panels' edges
+# vertical), so the walls keep the collision lines.
 room = "ROOM1040"
 title = "Tea room passage"
 seed = 1040
-# Door leaves textured from the art, rectified (tools/room3d_door_art.py):
-# projected they tore between pictures, unseen they were procedural cartoons.
-door_art = true
-# The lamps' arms are black iron in the art; small, painted they only pick
-# up the wall around them.
-# Coherent native plaster over continuous shell walls.
-# Keep door/window/painting geometry and separate trim projection unchanged.
-unpainted = ["brass", "plaster"]
-[[exemplar]]        # the corridor's stained green plaster, evenly lit (cam0, north wall)
-material = "plaster"
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
+# Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1).
+static_paint = true
+static_gain = 2.0
+static_brightness = { "plaster" = 1.5, "plaster.lounge" = 1.8, "planks" = 0.8, "wood" = 1.0, "panel.wood" = 1.0, "plaster.ceiling" = 0.7, "velvet.sofa" = 1.0, "iron" = 0.6, "brass" = 1.3, "hedge.leaf" = 1.4, "porcelain.pot" = 1.6 }
+[[exemplar]]        # the corridor's grey-green plaster, an evenly stained patch of the north wall
+material = "plaster"    # near the far end (cam3); cam1's lit patch repeated its big stain as blots
+camera = 3
+at = [27800, -2700, 4642]
+side = 600
+a = [28400, -2700, 4642]
+b = [27800, -3300, 4642]
+[[exemplar]]        # the lounge's cream plaster: the same, lighter
+material = "plaster.lounge"
+like = "plaster"
+[[exemplar]]        # the corridor's red-brown boards, cam0 down the middle
+material = "planks"
 camera = 0
-at = [9744, -4585, 4642]
-a = [11339, -3734, 4642]
-b = [9468, -4315, 4642]
-side = 800
-[[exemplar]]        # the tapestry panels' strip left of the painting (cam4)
+at = [12500, 0, 2900]
+side = 1000
+a = [13500, 0, 2900]
+b = [12500, 0, 3900]
+[[exemplar]]        # the wainscot's dark panels on the south wall, cam1
+material = "panel.wood"
+camera = 1
+at = [8000, -750, 1817]
+side = 350
+a = [8350, -750, 1817]
+b = [8000, -1100, 1817]
+contrast = 0.6
+[[exemplar]]        # trim, rail, blocks, frames, sofa wood: the same dark wood
+material = "wood"
+like = "panel.wood"
+[[exemplar]]        # the ceiling's brown plaster over the corridor's west end, cam1
+material = "plaster.ceiling"
+camera = 1
+at = [6500, -4800, 3200]
+side = 700
+a = [7200, -4800, 3200]
+b = [6500, -4800, 3900]
+contrast = 0.6
+[[exemplar]]        # the sofas' tapestry, the west sofa's back (cam4); cam5's close cushion fronts are in shade
+material = "velvet.sofa"
+camera = 4
+at = [3500, -950, 8560]
+side = 400
+a = [3900, -950, 8560]
+b = [3500, -1350, 8560]
+[[exemplar]]        # the dracaena's leaves, a lit blade on cam4
+material = "hedge.leaf"
+camera = 4
+at = [6520, -920, 5400]
+side = 40
+a = [6560, -920, 5400]
+b = [6520, -880, 5400]
+[[exemplar]]        # its grey pot
+material = "porcelain.pot"
+camera = 4
+at = [6660, -30, 5400]
+side = 40
+a = [6700, -30, 5400]
+b = [6660, 10, 5400]
+[[exemplar]]        # the tapestry panels: their figured cloth beside the castle painting (cam4)
 material = "wallpaper.tapestry"
 camera = 4
-at = [2550, -2000, 8624]
-side = 500
-a = [3050, -2000, 8624]
-b = [2550, -2500, 8624]
-[[exemplar]]        # the sofa's back cushion (cam4)
-material = "wallpaper.sofa"
+at = [2650, -3800, 8694]
+side = 350
+a = [3000, -3800, 8694]
+b = [2650, -3450, 8694]
+[[exemplar]]        # the mirror's dull glass, the middle of its oval (cam4)
+material = "mirror.dull"
 camera = 4
-at = [3350, -550, 8534]
-side = 400
-a = [3750, -550, 8534]
-b = [3350, -950, 8534]
+at = [7133, -3100, 6700]
+side = 250
+a = [7133, -3100, 6950]
+b = [7133, -2850, 6700]
+contrast = 0.5
+[[exemplar]]        # gilt: the castle painting's frame, its left bar (cam4)
+material = "brass.gilt"
+camera = 4
+at = [3080, -3200, 8620]
+side = 80
+a = [3080, -3200, 8540]
+b = [3080, -3120, 8620]
+[[exemplar]]
+material = "iron"
+like = "panel.wood"
+contrast = 0.3
+[[exemplar]]
+material = "brass"
+like = "panel.wood"
 
 [shell]
 floor = 0
-ceiling = -6000
+ceiling = -4800
+auto_ceiling = false
 floor_material = "planks"
 wall_material = "plaster"
-ceiling_material = "plaster.dark"
-skirting = 220
+ceiling_material = "plaster.ceiling"
+dado = 950                # the corridor's wainscot (cam1), on the walls named by each zone
+dado_material = "panel.wood"
+dado_panels = { width = 1500, gap = 150, depth = 30, bevel = 50, margin = 60 }
+chair_rail = [[40, 40], [50, 75]]
+skirting = 200
+dentils = { width = 110, gap = 150, height = 110, depth = 90, bottom = 60 }   # rounded blocks along the foot (cams 0, 1, 3)
+trim = "wood"
+cornice = 260
+cornice_steps = [[60, 40], [200, 110]]
 cell = 700
 
 [materials]
-plaster = [0.64, 0.64, 0.60]
-"plaster.dark" = [0.26, 0.24, 0.20]
+plaster = [0.55, 0.58, 0.52]
+"plaster.lounge" = [0.62, 0.62, 0.56]
+"plaster.ceiling" = [0.30, 0.26, 0.20]
 planks = [0.50, 0.22, 0.11]
+"panel.wood" = [0.16, 0.09, 0.06]
 wood = [0.13, 0.08, 0.05]
 door = [0.30, 0.15, 0.08]
-brass = [0.10, 0.07, 0.05]
-carpet = { color = [0.66, 0.60, 0.48], motif = [0.24, 0.12, 0.12], tile = [1625, 3000] }
-"border.rug" = { color = [0.40, 0.18, 0.12], motif = [0.66, 0.58, 0.44] }
-"wallpaper.sofa" = { color = [0.52, 0.44, 0.32], motif = [0.26, 0.16, 0.10], repeats = 6 }
-"wallpaper.tapestry" = { color = [0.40, 0.36, 0.28], motif = [0.20, 0.15, 0.10], repeats = 10 }
+brass = [0.55, 0.42, 0.20]
+iron = [0.10, 0.09, 0.08]
+"velvet.sofa" = [0.52, 0.44, 0.32]
+"porcelain.shade" = [0.36, 0.34, 0.30]
+"porcelain.pot" = [0.50, 0.50, 0.46]
+"hedge.leaf" = [0.20, 0.30, 0.16]
+"mirror.dull" = [0.40, 0.40, 0.36]
+"brass.gilt" = [0.70, 0.55, 0.25]
+"wallpaper.tapestry" = [0.40, 0.36, 0.28]
 "door.red" = [0.30, 0.08, 0.10]
 "door.dark" = [0.24, 0.15, 0.09]
-"glass_dark" = [0.14, 0.15, 0.18]
+glass = [0.14, 0.15, 0.18]
+mirror = [0.50, 0.52, 0.50]
+painting = [0.30, 0.32, 0.26]
+carpet = [0.66, 0.60, 0.48]
 
 [lighting]
 ambient = [0.10, 0.10, 0.09]
 
-[[zone]]            # corridor (ceiling auto-raised over cam0)
+[[zone]]            # corridor: the wainscot on its south and west walls (cam1); cam0 looks down through its ceiling
 box = [1843, 1817, 31998, 4642]
 floor_along = "x"
-[[zone]]            # lounge, taller
+dado_sides = ["south", "west"]
+[[zone]]            # lounge: plain cream walls over the blocks, its ceiling a little higher (cam4)
 box = [1843, 4642, 7133, 8694]
 ceiling = -5000
 fixed_ceiling = true
+dado_sides = ["west"]
+wall_material = "plaster.lounge"
 
 # Cross beams; the far east end drops to a deep soffit (cam2 sees the end
 # wall's top near -4400).
 [[beam]]
 box = [7133, 1817, 7253, 4642]
-top = -4600
+top = -4800
 depth = 250
 [[beam]]
 box = [15800, 1817, 15920, 4642]
-top = -4600
+top = -4800
 depth = 250
 [[beam]]
 box = [24400, 1817, 24520, 4642]
-top = -4600
+top = -4800
 depth = 250
 [[beam]]
 box = [31300, 1817, 31998, 4642]
-top = -6600
-depth = 2200
+top = -4800
+depth = 400
 
-[[door]]            # to the dining room
-wall = "south"
-span = [10600, 13400]
-top = -3500
+# Doors: trigger boxes from the RDT door records match these spans.
+[[door]]            # to the dining room. Cam0's art shows a diamond-parquetry leaf, but so
+wall = "south"      # steeply from above that its rectified picture tore (and cam1's art,
+span = [10500, 12600]   # which should see it, paints plain wall there): the mansion's lit door
+top = -3950
 material = "door"
-art_from = "ROOM1060:5"   # dark and grazing in this room's art: the hall gallery's lit panelled door
-[[door]]            # edges and knob from cams 0 and 2 (knob triangulated)
-wall = "north"
+art_from = "ROOM1060:5"
+[[door]]            # to the tea room: edges on cam2, whose art puts its foot ~600 off the
+wall = "north"      # floor (its picture came out cropped and dark): the mansion's lit door
 span = [15050, 17000]
 top = -3700
 material = "door"
 art_from = "ROOM1060:5"
-[[door]]            # maroon plank door at the far end
+[[door]]            # maroon plank door at the far end, cam3
 wall = "north"
 span = [29800, 31500]
-top = -3400
+top = -3950
 material = "door.red"
-[[door]]
-wall = "east"
+art_camera = 3
+art_exclusive = true
+[[door]]            # the far east end, a dark fluted leaf behind the lamp's bowl in cam3's art
+wall = "east"       # (its picture took the bowl): the mansion's lit door
 span = [1900, 3700]
-top = -3400
+top = -3700
 material = "door.dark"
-art_from = "ROOM1060:5"   # behind the lamp in this room's art
+art_from = "ROOM1060:5"
 
-[[object]]          # tapestry-covered sofa along the north wall (block 3)
+[[object]]          # camel-back sofa on the north wall, its front feet on cam4 (block 3)
 kind = "sofa"
-box = [2300, 7900, 6300, 8694]
-back = "north"
-material = "wallpaper.sofa"
-[[object]]          # second sofa along the east wall (block 4)
+style = "camelback"
+box = [2900, 8130, 5030, 8694]
+front = "south"
+material = "velvet.sofa"
+back_top = 1560
+back_ends = 1200
+arms = ["west", "east"]
+[[object]]          # the corner sofa's north run (block 3)
 kind = "sofa"
-box = [6300, 5900, 7133, 8694]
-back = "east"
-material = "wallpaper.sofa"
-[[object]]          # patterned rug, cream ground with dark medallions
+style = "camelback"
+box = [5090, 8130, 7133, 8694]
+front = "south"
+material = "velvet.sofa"
+back_top = 1560
+back_ends = 1200
+arms = ["west"]
+[[object]]          # its east run, a chaise lower toward its open end (block 4)
+kind = "sofa"
+style = "camelback"
+box = [6420, 5560, 7133, 8130]
+front = "west"
+material = "velvet.sofa"
+back_top = 1350
+back_ends = 1000
+arms = ["south"]
+[[object]]          # rug, cream ground with dark medallions: one picture of it (cams 4, 5)
 kind = "rug"
 box = [2300, 4650, 5550, 7650]
 border = 160
-border_material = "border.rug"
-[[object]]          # side stand with a pot plant (circle 6)
-kind = "cylinder"
-at = [6912, 5526]
-radius = 320
-top = -700
-material = "wood"
-segments = 10
-[[object]]
+material = "carpet"
+[[object]]          # dracaena in a grey pot at the chaise's end (cam4: base at 6660, 5440)
 kind = "plant"
-at = [6912, 5526]
-base = -700
-height = 500
-spread = 260
-pot_radius = 150
-pot_height = 250
-material = "hedge"
-[[object]]          # pot plant in the north-west corner
-kind = "plant"
-at = [2150, 8350]
+style = "leafy"
+at = [6660, 5440]
 height = 900
-spread = 300
-pot_radius = 160
-pot_height = 300
-[[painting]]        # tapestry panel behind the castle painting
+pot_radius = 130
+pot_height = 250
+stems = 3
+leaves = 9
+material = "hedge.leaf"
+pot = "porcelain.pot"
+[[object]]          # another in the north-west corner beside the sofa (cam4)
+kind = "plant"
+style = "leafy"
+at = [2150, 8350]
+height = 950
+pot_radius = 140
+pot_height = 270
+stems = 3
+leaves = 9
+material = "hedge.leaf"
+pot = "porcelain.pot"
+[[object]]          # three-shade pendant over the corridor's west end (cam4, top)
+kind = "pendant"
+at = [4700, 3000]
+ceiling = -4800
+y = -4650
+arms = 3
+glass = "porcelain.shade"   # dim frosted glass in cam4's art, unlit
+material = "brass"
+
+[[painting]]        # tapestry panel behind the castle painting (cam4)
 wall = "north"
-span = [2500, 6450]
-y = [-4420, -1850]
+span = [2520, 6510]
+y = [-4545, -1760]
 material = "wallpaper.tapestry"
 frame = "wood"
-[[painting]]
+art_camera = 4
+art_exclusive = true
+art_occlusion = false   # the castle painting's own picture lies over its middle
+[[painting]]        # the castle painting in its gilt frame (cam4)
 wall = "north"
-span = [3150, 5800]
-y = [-4150, -2100]
+span = [3100, 5900]
+y = [-4270, -1910]
 line = 8620
-[[painting]]        # tapestry panel with the oval mirror on the east wall
-wall = "east"
-span = [6000, 8300]
-y = [-4300, -1500]
+frame = "brass"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+[[painting]]        # tapestry panel on the east wall: cam4's art of it is skewed against its
+wall = "east"       # RDT camera (no wall depth makes the panel's edges vertical), so its
+span = [5100, 8400]     # picture put the mirror's ring beside the modelled one: the tapestry tile
+y = [-4500, -1300]
 material = "wallpaper.tapestry"
 frame = "wood"
-[[window]]          # dark night window (arched in the original)
+art = false
+[[painting]]        # the oval mirror on it: a dull silvered glass in a gilt ring
+wall = "east"
+line = 7063
+span = [6150, 7550]
+y = [-3800, -2150]
+oval = true
+frame = "brass.gilt"
+material = "mirror.dull"
+art = false
+[[window]]          # arched night window on the lounge's west wall (cam4)
 wall = "west"
-kind = "rect"
-at = 6400
+at = 7250
 half = 600
-sill = -1400
-height = 2800
-panes = 2
-transom = -3400
-glass = "glass_dark"
+sill = -1500
+height = 2400
+arched = true
+art = true
+art_camera = 4
+glass = "glass"
+frame = "wood"
 color = [0.40, 0.44, 0.52]
 strength = 0.16
 reach = 4000
 
-# Lamps in facing pairs, globes cast back from cam2 onto both walls
-[[sconce]]
+# Opal tulip lamps in facing pairs, plates picked on cam2.
+[[wall_lamp]]
+style = "tulip"
 wall = "north"
-at = [-3700, 14620]
-candles = 1
+at = [-3700, 14520]
 strength = 0.42
 reach = 3400
-[[sconce]]
+[[wall_lamp]]
+style = "tulip"
 wall = "south"
-at = [-3700, 14620]
-candles = 1
+at = [-3700, 14670]
 strength = 0.42
 reach = 3400
-[[sconce]]
+[[wall_lamp]]
+style = "tulip"
 wall = "north"
-at = [-3700, 21200]
-candles = 1
+at = [-3700, 20990]
 strength = 0.42
 reach = 3400
-[[sconce]]
+[[wall_lamp]]
+style = "tulip"
 wall = "south"
-at = [-3700, 21200]
-candles = 1
+at = [-3700, 21510]
 strength = 0.42
 reach = 3400
-[[sconce]]
+[[wall_lamp]]
+style = "tulip"
 wall = "north"
-at = [-3700, 27700]
-candles = 1
+at = [-3700, 27470]
 strength = 0.42
 reach = 3400
-[[sconce]]
+[[wall_lamp]]
+style = "tulip"
 wall = "south"
-at = [-3700, 27700]
-candles = 1
+at = [-3700, 28250]
 strength = 0.42
 reach = 3400
 
@@ -225,3 +361,8 @@ at = [4500, -3600, 6400]
 color = [1.0, 0.92, 0.78]
 strength = 0.35
 reach = 5000
+[[light]]           # the pendant
+at = [4700, -4000, 3000]
+color = [1.0, 0.92, 0.78]
+strength = 0.3
+reach = 3500

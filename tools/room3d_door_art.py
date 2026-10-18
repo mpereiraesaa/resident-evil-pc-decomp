@@ -202,6 +202,67 @@ def rebuild_below(colour, filled, start, panels, rail=0.06, shade=(1.0, 0.8)):
     return colour, filled
 
 
+def repair_regions(colour, filled, repairs):
+    """Restore explicit leaf regions from that picture's already-known art.
+
+    Rectangles are normalized (left, top, right, bottom). Repairs run in
+    order, copying their source before writing overlapping destinations.
+    No unknown/procedural pixels may supply a repair.
+    """
+    if not isinstance(repairs, (list, tuple)):
+        raise ValueError("art_repairs must be a list of source/target rectangles")
+    if not repairs:
+        return colour, filled
+    height, width = filled.shape
+
+    def rectangle(value):
+        if (not isinstance(value, (list, tuple)) or len(value) != 4
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not np.isfinite(v) for v in value)
+                or not (0 <= value[0] < value[2] <= 1 and 0 <= value[1] < value[3] <= 1)):
+            raise ValueError("art_repairs rectangles need finite ordered coordinates in [0,1]")
+        x0, y0, x1, y1 = [round(v * size) for v, size in zip(value, (width, height, width, height))]
+        if x0 == x1 or y0 == y1:
+            raise ValueError("art_repairs rectangle covers no pixels")
+        return x0, y0, x1, y1
+
+    colour, filled = colour.copy(), filled.copy()
+    for repair in repairs:
+        if (not isinstance(repair, dict) or not {"source", "target"} <= set(repair)
+                or set(repair) - {"source", "target", "feather"}):
+            raise ValueError("art_repairs entries require source and target rectangles")
+        sx0, sy0, sx1, sy1 = rectangle(repair["source"])
+        tx0, ty0, tx1, ty1 = rectangle(repair["target"])
+        if not filled[sy0:sy1, sx0:sx1].all():
+            raise ValueError("art_repairs source includes unknown pixels; choose visible HD art")
+        feather = repair.get("feather", 0)
+        if (isinstance(feather, bool) or not isinstance(feather, (int, float))
+                or not np.isfinite(feather) or not 0 <= feather < 0.5):
+            raise ValueError("art_repairs feather must be finite in [0,0.5)")
+        source = colour[sy0:sy1, sx0:sx1].copy()
+        shape = (tx1 - tx0, ty1 - ty0)
+        if source.shape[:2] != (shape[1], shape[0]):
+            source = np.stack([np.asarray(Image.fromarray(source[..., k].astype(np.float32)).resize(
+                shape, Image.Resampling.BILINEAR)) for k in range(source.shape[2])], axis=2)
+        if feather:
+            h, w = source.shape[:2]
+            yy, xx = np.mgrid[:h, :w]
+            # A patch reaching the picture border has no neighboring pixels
+            # there to blend into. Do not retain a hardware ghost at that edge.
+            distances = []
+            if tx0: distances.append(xx)
+            if tx1 < width: distances.append(w - 1 - xx)
+            if ty0: distances.append(yy)
+            if ty1 < height: distances.append(h - 1 - yy)
+            edge = np.minimum.reduce(distances) if distances else np.full((h, w), np.inf)
+            alpha = np.clip(edge / (min(h, w) * feather), 0, 1)
+            alpha = np.where(filled[ty0:ty1, tx0:tx1], alpha, 1)[..., None]
+            colour[ty0:ty1, tx0:tx1] = source * alpha + colour[ty0:ty1, tx0:tx1] * (1 - alpha)
+        else:
+            colour[ty0:ty1, tx0:tx1] = source
+        filled[ty0:ty1, tx0:tx1] = True
+    return colour, filled
+
+
 def leaf_points(leaf, us, vs):
     """Room points of leaf parameters u, v in [0, 1] (v = 0 at the floor)."""
     o, eu, ev = (np.array(leaf[k], float) for k in ("origin", "eu", "ev"))
@@ -363,6 +424,8 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
     triangles, shell = mesh_triangles(mesh_lines, shell=True)
     shares = {}
     for leaf in leaves:
+        if leaf.get("art_from") and leaf.get("repairs"):
+            raise ValueError("art_repairs needs a rectified source; use art_from = { room = ..., door = ... }")
         gain = leaf.get("gain", 1)
         if (isinstance(gain, bool) or not isinstance(gain, (int, float))
                 or not np.isfinite(gain) or gain <= 0):
@@ -378,6 +441,7 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         colour, filled, share = rectify(leaf, cameras, art, occluders, shell_of)
         if leaf.get("rebuild_below"):
             colour, filled = rebuild_below(colour, filled, *leaf["rebuild_below"])
+        colour, filled = repair_regions(colour, filled, leaf.get("repairs", []))
         if gain != 1:
             colour = np.clip(colour * gain, 0, 255)
         path = out / leaf["map"]

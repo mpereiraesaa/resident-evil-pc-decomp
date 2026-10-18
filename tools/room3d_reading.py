@@ -1300,7 +1300,8 @@ class Builder:
                                      art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True),
                                      min_density=spec.get("min_density"), art_camera=spec.get("art_camera"),
                                      margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True),
-                                     art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1)))
+                                     art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1),
+                                     repairs=spec.get("art_repairs", [])))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -1365,6 +1366,7 @@ class Builder:
             source = self._sample_door(d["art_from"])
             self.door_leaves[-1] = dict(source, material=name, map=target["map"], art_from=None)
         self.door_leaves[-1]["gain"] = d.get("art_gain", 1)
+        self.door_leaves[-1]["repairs"] = d.get("art_repairs", self.door_leaves[-1].get("repairs", []))
         return name
 
     def _sample_door(self, spec):

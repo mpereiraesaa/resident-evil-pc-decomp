@@ -44,3 +44,24 @@ storey is inherited. The door's model and opening still use `span`/`top`.
 Measure it separately from the leaf; `frame_depth` is its projection from the
 wall. A narrower measured frame can fit a door beside a corner without trim
 protruding past the floor/wall junction. Width must be finite and positive.
+
+`art_repairs` restores explicit regions using visible pixels from the same
+rectified leaf, after lower-panel reconstruction and before exposure:
+
+```toml
+art_repairs = [{ source = [0.43, 0.31, 0.70, 0.68], target = [0.72, 0.31, 1.0, 0.68] }]
+```
+
+Each rectangle is `[left, top, right, bottom]`, normalized to the picture's
+width/height. Repairs run in order; each source is copied before its target
+is written, then resized if necessary. A source containing unknown pixels
+fails instead of copying procedural fallback. Use this to remove photographed
+hardware after modelling it separately, or restore an identical hidden panel
+from its lit counterpart. Measure and inspect both regions. Rectified direct
+`art_from = { room = ..., door = ... }` sources support repairs; copying an
+already-built donor with repairs is rejected because its visibility mask is
+unavailable. A repaired donor can still be copied normally by another door.
+Optional `feather` blends the patch edge over a fraction of its shorter side
+(`0 <= feather < 0.5`, default0). Pad the target beyond the defect so its entire
+interior is replaced. Unknown destination pixels always take the source fully.
+Edges touching the picture border take the replacement fully as well.

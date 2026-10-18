@@ -2502,11 +2502,20 @@ class Builder:
                             precision=o.get("precision", 0))
             elif kind == "pipe":
                 # Straight pipe, lying tank or rolled carpet between two points.
-                points = [tuple(o["from"])] + [tuple(p) for p in o.get("via", [])] + [tuple(o["to"])]
-                mat = self.use(o.get("material", "steel"))
-                for a, b in zip(points, points[1:]):
-                    mesh.tube(a, b, o.get("radius", 120), mat, segments=o.get("segments", 10),
-                              caps=o.get("caps", True))
+                sweep = o.get("sweep", False)
+                if not isinstance(sweep, bool):
+                    raise ValueError("pipe sweep must be a boolean")
+                if not sweep and any(k in o for k in ("radii", "sweep_up")):
+                    raise ValueError("pipe radii/sweep_up require sweep=true")
+                if sweep:
+                    from room3d_pipe import emit_swept_pipe
+                    emit_swept_pipe(mesh, o, self.use(o.get("material", "steel")))
+                else:
+                    points = [tuple(o["from"])] + [tuple(p) for p in o.get("via", [])] + [tuple(o["to"])]
+                    mat = self.use(o.get("material", "steel"))
+                    for a, b in zip(points, points[1:]):
+                        mesh.tube(a, b, o.get("radius", 120), mat, segments=o.get("segments", 10),
+                                  caps=o.get("caps", True))
             elif kind == "ring":
                 # Annular wall: fountain rims, raised edges round water, well heads.
                 x, z = o["at"]

@@ -1230,11 +1230,11 @@ class Builder:
             self._real_door(side, line, a, b, d.get("bottom", self._level_floor()), top, material, frame,
                             casing=d.get("frame_depth", 90), width=d.get("frame_width", 170),
                             recess=d.get("leaf_recess", 160), panels=d.get("leaf_panels"),
-                            thickness=d.get("leaf_thickness"))
+                            thickness=d.get("leaf_thickness"), cap=d.get("frame_cap", True))
             self.mesh.set_group(None)
 
     def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170,
-                   panels=None, thickness=None):
+                   panels=None, thickness=None, cap=True):
         """A door as it stands in the wall: its leaf `recess` behind the wall's
         face in an opening (the walls go round it), jambs and head lining the
         reveal, an architrave `width` wide standing `casing` proud of the wall
@@ -1245,6 +1245,8 @@ class Builder:
         if (isinstance(recess, bool) or not isinstance(recess, (int, float))
                 or not math.isfinite(recess) or recess <= 0):
             raise ValueError("door leaf_recess must be a finite positive number")
+        if not isinstance(cap, bool):
+            raise ValueError("door frame_cap must be a boolean")
         mesh = self.mesh
         d = SIDES[side]
         face = d[0] + d[2]                          # +1: the room is on the +axis side
@@ -1289,7 +1291,8 @@ class Builder:
         block(a - width, a, top - width, bottom, c0, c1, ("bottom",))
         block(b, b + width, top - width, bottom, c0, c1, ("bottom",))
         block(a - width, b + width, top - width, top, c0, c1)
-        block(a - width - 50, b + width + 50, top - width - 70, top - width, k0, k1)
+        if cap:
+            block(a - width - 50, b + width + 50, top - width - 70, top - width, k0, k1)
 
     def _wall_art(self, side, line, a, b, bottom, top, spec, tint_of):
         """A `flatart` material for a flat thing on a wall (a painting's

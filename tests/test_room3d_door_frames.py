@@ -2,14 +2,15 @@
 import tempfile,unittest
 from pathlib import Path
 import numpy as np
-from tests.test_room3d_quality_tools import build
+from tests.test_room3d_quality_tools import build, Builder, load_reading, ASSETS
 from room3d_audit import audit,read_marked
 
 
 class DoorFrameTests(unittest.TestCase):
-    def door(self,width=None,side='south'):
+    def door(self,width=None,side='south',cap=None):
         body=f'[[door]]\nwall="{side}"\nspan=[1900,3200]\ntop=-3000\n'
         if width is not None:body+=f'frame_width={width}\n'
+        if cap is not None:body+=f'frame_cap={cap}\n'
         return build(body,top='door_art=true\n')
 
     def test_default_170_emits_identical_geometry_for_all_wall_directions(self):
@@ -35,6 +36,56 @@ class DoorFrameTests(unittest.TestCase):
         for w in ['0','-1','nan','inf','true','"120"']:
             with self.subTest(width=w),self.assertRaisesRegex(ValueError,'door frame_width must be a finite positive'):
                 self.door(w)
+
+    def test_default_cap_preserves_geometry_for_every_wall(self):
+        for side in ['south','north','east','west']:
+            with self.subTest(side=side):
+                old, m = self.door(side=side)
+                new, n = self.door(side=side, cap='true')
+                self.assertEqual(m.lines, n.lines)
+                self.assertEqual(old.door_leaves, new.door_leaves)
+
+    def test_plain_casing_keeps_leaf_and_three_sided_trim(self):
+        for side in ['south','north','east','west']:
+            with self.subTest(side=side), tempfile.TemporaryDirectory() as tmp:
+                old, m = self.door(width=120, side=side)
+                new, n = self.door(width=120, side=side, cap='false')
+                self.assertEqual(old.door_leaves, new.door_leaves)
+                p = Path(tmp) / 'door.obj'
+                p.write_text('\n'.join(n.lines))
+                self.assertNotIn('open-edges', audit(p)['door.0']['failures'])
+                vs, fs, labels, _, _ = read_marked(p)
+                ps = vs[sorted({i for f, label in zip(fs, labels) if label == 'door.0' for i in f})]
+                along = 0 if side in ('south','north') else 2
+                np.testing.assert_allclose(ps[:, along].min(), 1780)
+                np.testing.assert_allclose(ps[:, along].max(), 3320)
+                np.testing.assert_allclose(ps[:, 1].min(), -3120)
+
+    def test_invalid_cap_fails(self):
+        for value in ['0','1','"false"','[]']:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'frame_cap must be a boolean'):
+                self.door(cap=value)
+
+    def test_plain_casing_inherits_the_storey_translation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for side in ['south','north','east','west']:
+                (root/'ROOM4020.toml').write_text(
+                    'room="ROOM4020"\ndoor_art=true\n[shell]\nfloor=0\nceiling=-4200\n'
+                    'auto_ceiling=false\n[[zone]]\nbox=[1764,2250,7074,8136]\n'
+                    f'[[door]]\nwall="{side}"\nspan=[1900,3200]\ntop=-3000\n'
+                    'frame_cap=false\nframe_width=120\n')
+                (root/'ROOM4021.toml').write_text('room="ROOM4021"\nbase={reading="ROOM4020",y=6800}\n')
+                points = []
+                for name, dy in [('ROOM4020',0), ('ROOM4021',6800)]:
+                    b = Builder(load_reading(root/f'{name}.toml'), ASSETS/'Stage4/ROOM4020.RDT')
+                    p = root/f'{name}.obj'; p.write_text('\n'.join(b.build().lines))
+                    vs, fs, labels, _, _ = read_marked(p)
+                    ps = vs[sorted({i for f, label in zip(fs, labels) if label == 'door.0' for i in f})].copy()
+                    ps[:, 1] -= dy
+                    points.append(ps)
+                with self.subTest(side=side):
+                    np.testing.assert_array_equal(points[0], points[1])
 
 
 if __name__=='__main__':unittest.main()

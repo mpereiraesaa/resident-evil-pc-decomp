@@ -199,14 +199,11 @@ camera = 2
 groups = ["hall_ceiling"]
 
 
-# HD square inspected in build/qa/mansion-codex/10b0/samples/plaster-large-source.png.
-[[exemplar]]
+# Source-guided generated plaster; original wall reference retained in provenance.
+[[exemplar]] # source-guided 4K lime plaster; room3d/materials/ROOM10B0-plaster-candidate.json
 material = "plaster"
-room = "ROOM10B0"
-camera = 1
-at = [2200, -3000, 20232]
-a = [4000, -3000, 20232]
-b = [2200, -4800, 20232]
+texture = "10b0-plaster-tan-v1"
+tile = 3600 # preserve the existing UV scale and geometry splits
 side = 1800
 contrast = 0.55
 

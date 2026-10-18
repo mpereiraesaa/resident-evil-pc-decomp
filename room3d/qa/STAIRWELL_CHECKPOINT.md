@@ -1,10 +1,22 @@
 # Stairwell work checkpoint — 2026-10-18
 
-Development stopped at the user’s request. The current room readings are v50
-work in progress, not accepted or installed. This commit saves the authored
-readings, navigation hints and defect ledgers for ROOM10B0/2070 and their
-ROOM60B0/7070 return variants. No Codex-owned mansion room has completed the
-full acceptance process (0 of 22 source rooms).
+Support resumed at the user’s request after mailbox requests #33–34. Current
+room readings retain v50 geometry and add the source-guided 4K lower-plaster
+material documented in `room3d/materials/ROOM10B0-plaster-candidate.json`.
+ROOM10B0/2070 and their ROOM60B0/7070 return variants remain work in progress,
+not accepted or installed. No Codex-owned mansion room has completed the full
+acceptance process (0 of 22 source rooms).
+
+The material update has 145 passing focused tests, four rebuilt isolated QA
+exports with exact v50 OBJ bytes and 42 unchanged material maps, and eight
+mesh-bound navigation profiles with unchanged routes. Eleven fixed-camera and
+two free views were reviewed offline, plus eight Chris native component images
+across all four variants. The existing 3600-unit repeat period remains. Fine
+grain improves; historical changed-pixel colour MAE is slightly worse
+(12.68 → 13.37), so this is not a colour/source-fit improvement claim. The
+upper plaster map is unchanged. Full room gates/manual acceptance remain open.
+Generated maps live outside git under `build/texgen/library`; the tracked
+provenance records their hashes, reference crop, prompts and limitations.
 
 ## Committed runtime changes
 
@@ -66,4 +78,6 @@ camera 4 black strip remains unresolved. No experiment is accepted or installed.
 - `build/qa/mansion-codex/10b0/ledger-reconciliation-v50.json`
 - `build/qa/mansion-codex/10b0/upper-roof-trial-v51d/trial.json`
 
-All known Codex room/gate/game workers have finished. Resume only when requested.
+Feature work is active under the mailbox-support goal. The private roof
+experiment remains unapplied; shared detail helpers are committed separately
+as `2c26565` and await lead-agent integration.

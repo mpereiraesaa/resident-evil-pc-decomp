@@ -1,6 +1,7 @@
 """Keyholes stay open, rim and well are closed solids, including float32 exports."""
 from collections import Counter
 import copy
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -156,6 +157,119 @@ class KeyholeTests(unittest.TestCase):
                 for fa,fb in zip(a,b):
                     self.assertEqual([uv for p,uv in fa],[uv for p,uv in fb])
                     np.testing.assert_array_equal([p for p,uv in fa],np.round(np.array([p for p,uv in fb])-[0,dy,0],3))
+
+
+class RectangularKeyholeTests(unittest.TestCase):
+    def test_default_and_explicit_ellipse_match_pre_extension_export_bytes(self):
+        expected = {False:'235b0fb8ffe4299bb88d148c68cf758d4eda06dd80fed4d28f80f2d830dda316',
+                    True:'724ea1e97c9da4f341a4c45615a4cbf2327043bfb6e2b076f64e1f884c1c1565'}
+        for well in [False,True]:
+            for spec in [SPEC,dict(SPEC,outline='ellipse')]:
+                data=('\n'.join(make(spec,well).lines)+'\n').encode()
+                self.assertEqual(hashlib.sha256(data).hexdigest(),expected[well])
+
+    def test_rectangles_have_exact_corners_and_closed_outward_float32_surfaces(self):
+        shapes=[SPEC,dict(SPEC,at=[10447.5,13146],y=-1723,radii=[52.5,143],
+                         thickness=6,hole_radius=12,hole_y=-54,stem_half_width=5,stem_bottom=-4),
+                dict(SPEC,radii=[38,38],hole_y=0)]
+        for shape in shapes:
+            for wall,normal in [('south',(0,0,1)),('north',(0,0,-1)),
+                                ('west',(1,0,0)),('east',(-1,0,0))]:
+                for well in [False,True]:
+                    with self.subTest(shape=shape,wall=wall,well=well):
+                        faces=parse(make(dict(shape,outline='rectangle',wall=wall),well))
+                        centre=np.array([shape['at'][0],shape['y'],shape['at'][1]])
+                        u=np.array([normal[2],0,-normal[0]])
+                        corners={tuple(centre+u*a+[0,b,0])
+                                 for a in [-shape['radii'][0],shape['radii'][0]]
+                                 for b in [-shape['radii'][1],shape['radii'][1]]}
+                        positions={p for mat,f in faces if mat=='metal'for p,uv in f}
+                        self.assertTrue(corners<=positions)
+                        edges=Counter();directed=Counter();volumes=Counter()
+                        for mat,f in faces:
+                            ps=np.array([np.float32(p).astype(float)for p,uv in f])
+                            points=list(map(tuple,ps));self.assertEqual(len(set(points)),len(points))
+                            for a,b in zip(points,points[1:]+points[:1]):
+                                edges[mat,tuple(sorted((a,b)))]+=1;directed[mat,a,b]+=1
+                            q=ps-centre
+                            for j in range(1,len(ps)-1):
+                                self.assertGreater(np.linalg.norm(np.cross(ps[j]-ps[0],ps[j+1]-ps[0])),1e-8)
+                                volumes[mat]+=np.dot(q[0],np.cross(q[j],q[j+1]))/6
+                            self.assertTrue(np.isfinite([uv for p,uv in f]).all())
+                        self.assertTrue(all(n==2 for n in edges.values()))
+                        self.assertTrue(all(n==directed[mat,b,a]for(mat,a,b),n in directed.items()))
+                        self.assertTrue(all(v>0 for v in volumes.values()))
+
+    def test_rectangular_aperture_stem_corners_and_well_depth_rays(self):
+        spec=dict(SPEC,outline='rectangle',radii=[52.5,143],thickness=6,
+                  hole_radius=12,hole_y=-54,stem_half_width=5,stem_bottom=-4)
+        for wall,normal in [('south',(0,0,1)),('north',(0,0,-1)),
+                            ('west',(1,0,0)),('east',(-1,0,0))]:
+            normal=np.array(normal);u=np.array([normal[2],0,-normal[0]])
+            centre=np.array([spec['at'][0],spec['y'],spec['at'][1]])
+            tri=triangles(parse(make(dict(spec,wall=wall))))
+            for local,blocked in [((0,-54),False),((0,-15),False),((52,142),True),
+                                  ((-52,-142),True),((53,0),False),((20,-15),True)]:
+                point=centre+u*local[0]+[0,local[1],0]
+                with self.subTest(wall=wall,point=local):
+                    self.assertEqual(bool(segment_blocked(np.array([point+normal*20]),point-normal*10,tri)[0]),blocked)
+            tri=triangles(parse(make(dict(spec,wall=wall),True)))
+            for y in [-54,-15]:
+                point=centre+[0,y,0]
+                self.assertFalse(segment_blocked(np.array([point+normal*20]),point-normal*3,tri)[0])
+                self.assertTrue(segment_blocked(np.array([point+normal*20]),point-normal*6,tri)[0])
+
+    def test_corner_rays_coincident_with_uniform_angles_are_not_duplicated(self):
+        spec=dict(SPEC,outline='rectangle',radii=[38,38],hole_y=0)
+        faces=parse(make(spec))
+        self.assertEqual(len(faces),256)
+
+    def test_rectangular_margin_can_fit_where_ellipse_margin_cannot(self):
+        spec=dict(SPEC,hole_radius=12,hole_y=-24)
+        with self.assertRaisesRegex(ValueError,'leave metal'):make(spec)
+        self.assertTrue(parse(make(dict(spec,outline='rectangle'))))
+
+    def test_invalid_outlines_and_rectangular_margins_emit_nothing(self):
+        changes=[dict(outline=v)for v in [None,True,1,[],{},'','oval','Rectangle']]
+        changes += [dict(outline='rectangle',radii=[8,38]),
+                    dict(outline='rectangle',hole_y=-30)]
+        for change in changes:
+            mesh=Mesh('fixture',{'metal':{}},lambda p,n:(1,1,1));before=mesh.lines[:]
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                emit_keyhole_plate(mesh,dict(SPEC,**change),'metal')
+            self.assertEqual(mesh.lines,before);self.assertEqual(mesh._vertex_precision,0)
+
+    def test_builder_widening_and_storey_preserve_rectangle_geometry_uvs_and_colours(self):
+        body=BODY+'outline="rectangle"\nwell_material="steel.well"\nwell_depth=4.5\n'
+        b,m=build(body,top='static_paint=true\nstretch_x=[[3600,500]]\n')
+        self.assertEqual(b.reading['object'][0]['outline'],'rectangle')
+        positions=[p for mat,f in parse(m)if mat=='steel.test'for p,uv in f]
+        self.assertEqual(min(p[0]for p in positions),4156.125)
+        self.assertEqual(max(p[0]for p in positions),4216.125)
+
+        def signatures(mesh,dy):
+            vertices=[];uvs=[];mat='';result=Counter()
+            for line in mesh.lines:
+                w=line.split()
+                if not w:continue
+                if w[0]=='v':
+                    p=list(map(float,w[1:]));p[1]=round(p[1]-dy,3);vertices.append(tuple(p))
+                elif w[0]=='vt':uvs.append(tuple(map(float,w[1:])))
+                elif w[0]=='usemtl':mat=w[1]
+                elif w[0]=='f'and mat in ['steel.test','steel.well']:
+                    refs=[list(map(int,t.split('/')[:2]))for t in w[1:]]
+                    result[mat,tuple((vertices[i-1],uvs[j-1])for i,j in refs)]+=1
+            return result
+
+        with tempfile.TemporaryDirectory()as tmp:
+            p=Path(tmp);(p/'ROOM4020.toml').write_text('room="ROOM4020"\nstatic_paint=true\n'
+                '[shell]\nfloor=0\nceiling=-4200\nauto_ceiling=false\n'
+                '[[zone]]\nbox=[1764,2250,7074,8136]\n'+body)
+            a=Builder(load_reading(p/'ROOM4020.toml'),ASSETS/'Stage4/ROOM4020.RDT').build()
+            for dy in [6800,-6500]:
+                (p/'ROOM7030.toml').write_text(f'room="ROOM7030"\nbase={{reading="ROOM4020",y={dy}}}\n')
+                b=Builder(load_reading(p/'ROOM7030.toml'),ASSETS/'Stage4/ROOM4020.RDT').build()
+                self.assertEqual(signatures(a,0),signatures(b,dy))
 
 
 if __name__=='__main__':unittest.main()

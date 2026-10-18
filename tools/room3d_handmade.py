@@ -55,6 +55,7 @@ class Mesh:
         self.uv_count = 0
         self.triangles = 0
         self.group = None
+        self._vertex_precision = 0
         # Added to positions wherever tiles are phased (cell splits, world
         # UVs): a storey built one floor down (a base reading moved by dy)
         # gets phase (0, -dy, 0), so it is cut and textured exactly as the
@@ -120,7 +121,8 @@ class Mesh:
                 color = self.illumination(point, normal)
             self.vertex_count += 1
             self.uv_count += 1
-            self.lines.append("v %.0f %.0f %.0f %.3f %.3f %.3f" % (*point, *color))
+            digits = self._vertex_precision
+            self.lines.append((f"v %.{digits}f %.{digits}f %.{digits}f %.3f %.3f %.3f") % (*point, *color))
             self.lines.append("vt %.4f %.4f" % uv)
             refs.append(f"{self.vertex_count}/{self.uv_count}")
         self.lines.append(f"usemtl {material}")
@@ -203,8 +205,10 @@ class Mesh:
                 continue
             self.rect(origin, eu, ev, lu, lv, material, flip)
 
-    def sphere(self, centre, radius, material, rings=6, segments=10, stretch=1.0):
+    def sphere(self, centre, radius, material, rings=6, segments=10, stretch=1.0, precision=0):
         """Sphere; scalar stretch is vertical, XYZ stretch makes an ellipsoid."""
+        if isinstance(precision, bool) or not isinstance(precision, int) or not 0 <= precision <= 3:
+            raise ValueError("globe precision must be an integer from 0 to 3")
         cx, cy, cz = centre
         if isinstance(stretch, (list, tuple)):
             if (len(stretch) != 3 or any(isinstance(v, bool) or not isinstance(v, (int, float))
@@ -213,20 +217,31 @@ class Mesh:
             sx, sy, sz = stretch
         else:
             sx, sy, sz = 1.0, stretch, 1.0
-        for i in range(rings):
-            t0, t1 = math.pi * i / rings, math.pi * (i + 1) / rings
-            for j in range(segments):
-                p0, p1 = math.tau * j / segments, math.tau * (j + 1) / segments
-                ring = []
-                for t, p in ((t0, p0), (t1, p0), (t1, p1), (t0, p1)):
-                    ring.append((cx + radius * sx * math.sin(t) * math.cos(p),
-                                 cy - radius * sy * math.cos(t),
-                                 cz + radius * sz * math.sin(t) * math.sin(p)))
-                if i == 0:
-                    ring = [ring[0], ring[1], ring[2]]
-                elif i == rings - 1:
-                    ring = [ring[0], ring[1], ring[3]]
-                self.poly_away(ring, material, centre)
+        # Fine hardware must not collapse when integer world coordinates are
+        # exported. Round in the shared base frame before applying its storey.
+        if precision:
+            cx, cy, cz = (c + p for c, p in zip(centre, self.phase))
+        previous = self._vertex_precision
+        self._vertex_precision = precision
+        try:
+            for i in range(rings):
+                t0, t1 = math.pi * i / rings, math.pi * (i + 1) / rings
+                for j in range(segments):
+                    p0, p1 = math.tau * j / segments, math.tau * (j + 1) / segments
+                    ring = []
+                    for t, p in ((t0, p0), (t1, p0), (t1, p1), (t0, p1)):
+                        ring.append((cx + radius * sx * math.sin(t) * math.cos(p),
+                                     cy - radius * sy * math.cos(t),
+                                     cz + radius * sz * math.sin(t) * math.sin(p)))
+                    if i == 0:
+                        ring = [ring[0], ring[1], ring[2]]
+                    elif i == rings - 1:
+                        ring = [ring[0], ring[1], ring[3]]
+                    if precision:
+                        ring = [tuple(round(p[k], precision) - self.phase[k] for k in range(3)) for p in ring]
+                    self.poly_away(ring, material, centre)
+        finally:
+            self._vertex_precision = previous
 
     def cylinder(self, x, z, radius, top, bottom, material, segments=10, caps=True,
                  side_materials=None, cap_material=None):

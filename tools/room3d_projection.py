@@ -555,9 +555,10 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
                     max_depth=max_depth, min_piece=min_piece)
 
     lines = obj_path.read_text().splitlines()
-    positions, texcoords = [], []
+    positions, position_text, texcoords = [], [], []
     for line in lines:
         if line.startswith("v "):
+            position_text.append(tuple(line.split()[1:4]))
             values = [float(x) for x in line.split()[1:]]
             positions.append(values[:6] if len(values) >= 6 else values[:3] + [1.0, 1.0, 1.0])
         elif line.startswith("vt "):
@@ -579,12 +580,13 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
         if not line.startswith("f "):
             records.append(line)
             continue
-        poly = []
+        poly, source_corners = [], {}
         for ref in line.split()[1:]:
             fields = ref.split("/")
             vi = int(fields[0]) - 1
             ti = int(fields[1]) - 1 if len(fields) > 1 and fields[1] else None
             poly.append(positions[vi] + (texcoords[ti] if ti is not None else [0.0, 0.0]))
+            source_corners[tuple(positions[vi][:3])] = position_text[vi]
         allowed = material_cameras.get(material)
         paint_views = ([] if material in unpainted else
                        [v for v in views if allowed is None or v.index in allowed])
@@ -600,7 +602,13 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
                 vertex_count += 1
                 texcoord_count += 1
                 vertex_records[-1].append(len(records))
-                records.append("v %.6g %.6g %.6g %.4f %.4f %.4f" % tuple(row[:6]))
+                # A split that keeps a source corner must keep its coordinate
+                # precision too: six significant digits can collapse hardware
+                # and round the same shape differently in another storey.
+                xyz = source_corners.get(tuple(row[:3]))
+                if xyz is None:
+                    xyz = tuple("%.6g" % x for x in row[:3])
+                records.append("v %s %s %s %.4f %.4f %.4f" % (*xyz, *row[3:6]))
                 records.append("vt %.5f %.5f" % tuple(row[6:8]))
                 refs.append(f"{vertex_count}/{texcoord_count}")
             records.append("f " + " ".join(refs))

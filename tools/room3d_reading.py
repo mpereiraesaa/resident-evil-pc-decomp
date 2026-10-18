@@ -572,6 +572,7 @@ class Palette:
         self.tints = {}
         self.extra = {}
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
+        self.static_frames = {}  # optional continuous UV frame, independent of face normals
         self.static_gain = None   # static paint: every lit surface's brightness (the rig's shading kept)
         for name, value in reading.get("materials", {}).items():
             if name in self.spec and "kd" in self.spec[name] and not isinstance(value, dict):
@@ -596,6 +597,8 @@ class Palette:
                                    map=name.replace(".", "-") + ".png",
                                    tile=tuple(self.extra[name]["tile"]),
                                    static_light=self.static[name], sampler="linear_wrap")
+            if name in self.static_frames:
+                self.spec[name]["leaf"] = self.static_frames[name]
             return name
         if name in self.spec:
             return name
@@ -615,6 +618,8 @@ class Palette:
             self.spec[name]["sampler"] = "linear_wrap"
         elif self.static_gain is not None and not self.spec[name].get("emissive"):
             self.spec[name]["static_light"] = self.static_gain    # procedural, lit as the tiles
+        if name in self.static_frames:
+            self.spec[name]["leaf"] = self.static_frames[name]
         return name
 
     def write_textures(self, out, seed):
@@ -846,6 +851,9 @@ class Builder:
         self.zones = reading["zone"]
         self._raise_ceilings()
         self.floor = reading.get("shell", {}).get("floor", 0)
+        if not reading.get("static_paint") and any(
+                {"flatten_light", "uv_origin", "uv_axes"} & set(e) for e in reading.get("exemplar", [])):
+            raise ValueError("exemplar flatten_light/UV frames require static_paint")
         header = (
             "# Built by tools/room3d_reading.py from a room reading; RE1 room units, -Y up.",
             f"# {reading.get('title', reading['room'])}: shell from the reading's zones, kinds from the library.",
@@ -880,6 +888,17 @@ class Builder:
             side = 2 * e["side"]
             self.palette.extra.setdefault(name, {})["tile"] = (side, side)
             self.palette.static[name] = brightness.get(name, 1.0) * gain
+            if {"uv_origin", "uv_axes"} & set(e):
+                origin, axes = e.get("uv_origin"), e.get("uv_axes")
+                if (not isinstance(origin, (list, tuple)) or len(origin) != 3
+                        or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                               or not math.isfinite(v) for v in origin)
+                        or axes not in ("xy", "xz", "yx", "yz", "zx", "zy")
+                        or isinstance(e["side"], bool) or not isinstance(e["side"], (int, float))
+                        or not math.isfinite(side) or side <= 0):
+                    raise ValueError("exemplar UV frame needs finite XYZ uv_origin, two distinct uv_axes and positive side")
+                unit = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}
+                self.palette.static_frames[name] = (tuple(origin), unit[axes[0]], unit[axes[1]], side, side)
         return tiles
 
     def _cameras_behind(self, side, fixed, a, b, margin=None):
@@ -1224,18 +1243,36 @@ class Builder:
             group = d.get("group")
             behind = self._cameras_behind(side, line, a, b)
             if behind and not group:
-                group = f"door_{index}"
-                self.auto_hides += [(c, group) for c in behind]
-            self.mesh.set_group(group)
+                self.auto_hides += [(c, f"door_{index}") for c in behind]
+            # Every closed leaf belongs to the physical shell. A camera-hide
+            # alias is additional metadata, not the condition for collision.
+            shell_group = f"door_{index}"
+            self.mesh.set_group(shell_group + (f" {group}" if group and group != shell_group else ""))
             self._real_door(side, line, a, b, d.get("bottom", self._level_floor()), top, material, frame,
-                            casing=d.get("frame_depth", 90))
+                            casing=d.get("frame_depth", 90), width=d.get("frame_width", 170),
+                            recess=d.get("leaf_recess", 160), panels=d.get("leaf_panels"),
+                            thickness=d.get("leaf_thickness"), cap=d.get("frame_cap", True),
+                            head_height=d.get("frame_head_height"))
             self.mesh.set_group(None)
 
-    def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170):
+    def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170,
+                   panels=None, thickness=None, cap=True, head_height=None):
         """A door as it stands in the wall: its leaf `recess` behind the wall's
         face in an opening (the walls go round it), jambs and head lining the
         reveal, an architrave `width` wide standing `casing` proud of the wall
         on three sides with a moulded cap, and a threshold over the recess."""
+        if (isinstance(width, bool) or not isinstance(width, (int, float))
+                or not math.isfinite(width) or width <= 0):
+            raise ValueError("door frame_width must be a finite positive number")
+        if (isinstance(recess, bool) or not isinstance(recess, (int, float))
+                or not math.isfinite(recess) or recess <= 0):
+            raise ValueError("door leaf_recess must be a finite positive number")
+        if not isinstance(cap, bool):
+            raise ValueError("door frame_cap must be a boolean")
+        head = width if head_height is None else head_height
+        if (isinstance(head, bool) or not isinstance(head, (int, float))
+                or not math.isfinite(head) or head <= 0):
+            raise ValueError("door frame_head_height must be a finite positive number")
         mesh = self.mesh
         d = SIDES[side]
         face = d[0] + d[2]                          # +1: the room is on the +axis side
@@ -1249,7 +1286,14 @@ class Builder:
             origin, eu = ((b, bottom, leaf_plane), (-1, 0, 0)) if face > 0 else ((a, bottom, leaf_plane), (1, 0, 0))
         else:
             origin, eu = ((leaf_plane, bottom, a), (0, 0, 1)) if face > 0 else ((leaf_plane, bottom, b), (0, 0, -1))
-        mesh.rect(origin, eu, (0, -1, 0), b - a, bottom - top, material)
+        if panels is not None or thickness is not None:
+            if not material.startswith("doorart."):
+                raise ValueError("leaf_panels/leaf_thickness require door_art = true")
+            from room3d_door_leaf import emit_closed_leaf
+            emit_closed_leaf(mesh, origin, eu, (0, -1, 0), b-a, bottom-top, material,
+                             [] if panels is None else panels, 80 if thickness is None else thickness)
+        else:
+            mesh.rect(origin, eu, (0, -1, 0), b - a, bottom - top, material)
         # Reveal: jambs facing into the opening, the head facing down.
         mid = (line + leaf_plane) / 2
         for u, out in ((a, a - 50), (b, b + 50)):
@@ -1270,10 +1314,11 @@ class Builder:
             p, q = at(u0, y0, w0), at(u1, y1, w1)
             mesh.box(tuple(min(m, n) for m, n in zip(p, q)), tuple(max(m, n) for m, n in zip(p, q)), frame,
                      omit=(back,) + omit)
-        block(a - width, a, top - width, bottom, c0, c1, ("bottom",))
-        block(b, b + width, top - width, bottom, c0, c1, ("bottom",))
-        block(a - width, b + width, top - width, top, c0, c1)
-        block(a - width - 50, b + width + 50, top - width - 70, top - width, k0, k1)
+        block(a - width, a, top - head, bottom, c0, c1, ("bottom",))
+        block(b, b + width, top - head, bottom, c0, c1, ("bottom",))
+        block(a - width, b + width, top - head, top, c0, c1)
+        if cap:
+            block(a - width - 50, b + width + 50, top - head - 70, top - head, k0, k1)
 
     def _wall_art(self, side, line, a, b, bottom, top, spec, tint_of):
         """A `flatart` material for a flat thing on a wall (a painting's
@@ -1299,7 +1344,9 @@ class Builder:
                                      art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True),
                                      min_density=spec.get("min_density"), art_camera=spec.get("art_camera"),
                                      margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True),
-                                     art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1)))
+                                     art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1),
+                                     preserve_light=spec.get("art_preserve_light"),
+                                     repairs=spec.get("art_repairs", [])))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -1364,6 +1411,8 @@ class Builder:
             source = self._sample_door(d["art_from"])
             self.door_leaves[-1] = dict(source, material=name, map=target["map"], art_from=None)
         self.door_leaves[-1]["gain"] = d.get("art_gain", 1)
+        self.door_leaves[-1]["repairs"] = d.get("art_repairs", self.door_leaves[-1].get("repairs", []))
+        self.door_leaves[-1]["preserve_light"] = d.get("art_preserve_light", self.door_leaves[-1].get("preserve_light"))
         return name
 
     def _sample_door(self, spec):
@@ -2440,11 +2489,17 @@ class Builder:
                 self._wall_box(side, line, -80, 80, top - 260, top, 0, 120, self.use("steel"), along=along)
                 if o.get("mirror"):
                     self._wall_box(side, line, -half + 60, half - 60, top - 1500, top - 500, 0, 30, self.use("mirror"), along=along)
+            elif kind == "keyhole_plate":
+                from room3d_keyhole import emit_keyhole_plate
+                well = o.get("well_material")
+                emit_keyhole_plate(mesh, o, self.use(o.get("material", "steel")),
+                                   self.use(well) if isinstance(well, str) and well else well)
             elif kind == "globe":
                 # Sphere or egg (stretch > 1): lamp globes, nests, statue balls.
                 x, z = o["at"]
                 mesh.sphere((x, o["y"], z), o.get("radius", 300), self.use(o.get("material", "stone")),
-                            rings=o.get("rings", 8), segments=o.get("segments", 12), stretch=o.get("stretch", 1.0))
+                            rings=o.get("rings", 8), segments=o.get("segments", 12), stretch=o.get("stretch", 1.0),
+                            precision=o.get("precision", 0))
             elif kind == "pipe":
                 # Straight pipe, lying tank or rolled carpet between two points.
                 points = [tuple(o["from"])] + [tuple(p) for p in o.get("via", [])] + [tuple(o["to"])]
@@ -3029,6 +3084,11 @@ def _stretch_reading(reading):
     (ModernLayout moves the collision and door zones the same way). Exemplar
     squares keep the original coordinates: they point at the art."""
     f = stretch_function(reading.get("stretch_x", []), shifts=reading.get("shift_x", []))
+    # The frame anchors paint on the widened mesh; its source square still
+    # points into the original art and must not move horizontally.
+    for e in reading.get("exemplar", []):
+        if isinstance(e.get("uv_origin"), list) and len(e["uv_origin"]) == 3:
+            e["uv_origin"] = [f(e["uv_origin"][0]), *e["uv_origin"][1:]]
 
     def xs(values, idx):
         return [f(v) if k in idx else v for k, v in enumerate(values)]
@@ -3100,7 +3160,7 @@ def load_reading(path, stretch=True):
         # Static paint: the base's squares, moved with it, cut from its room's art.
         e.setdefault("room", base_spec["reading"])
         e["dy"] = e.get("dy", 0) + dy
-        for key in ("at", "a", "b"):
+        for key in ("at", "a", "b", "uv_origin"):
             if isinstance(e.get(key), list):
                 e[key] = [e[key][0], e[key][1] + dy, e[key][2]]
     # Things painted from the art as one picture (doors, rugs, a window marked
@@ -3227,7 +3287,8 @@ def cut_static_tiles(builder, rdt, out):
         patch = SimpleNamespace(origin=np.array([x, y, z], float),
                                 a=np.array(e.get("a", [x + side, y, z]), float),
                                 b=np.array(e.get("b", [x, y, z + side]), float))
-        tile, density = build_patch_texture(patch, cameras[e["camera"]], image)
+        tile, density = build_patch_texture(patch, cameras[e["camera"]], image,
+                                            flatten_light=e.get("flatten_light", True))
         if tile is None:
             if name.split(".")[0] in SOLIDS:
                 raise ValueError(f"{name}: its explicit static square is behind camera {e['camera']}")

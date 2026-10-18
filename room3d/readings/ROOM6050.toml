@@ -488,6 +488,8 @@ cornice = 0
 ceiling_art = true        # the painted ornament panel of the recess, from ROOM2020's camera 4
 art_room = "ROOM2020"
 art_dy = -6500
+art_camera = 1            # alone: the panel is mostly unseen (fallback tinted from the art it sees); cam4 sees its edge in shadow and spliced a dark block in
+art_exclusive = true
 
 [[slab]]
 box = [1732, 1760, 32016, 4050]

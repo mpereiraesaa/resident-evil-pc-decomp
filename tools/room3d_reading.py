@@ -3973,6 +3973,13 @@ def build_reading(path, rdt, out, originals=None):
     if mesh.headroom:
         apply_headroom_gains(mesh, builder.palette.spec, out)
     write_mtl(out, name, builder.palette.spec)   # again: shared library maps renamed some materials' files
+    # The runtime keeps a texture of at most 4096 x 4096 pixels
+    # (Room3D.cpp kMaxTexturePixels); a bigger one stays a blurred preview.
+    for entry in builder.palette.spec.values():
+        if "map" in entry and (out / entry["map"]).exists():
+            with Image.open(out / entry["map"]) as im:
+                if im.width * im.height > 4096 * 4096:
+                    raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
     (out / f"{name}.obj").write_text("\n".join(mesh.lines) + "\n", encoding="ascii")
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")

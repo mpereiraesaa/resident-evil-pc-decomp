@@ -16,14 +16,12 @@ door_art = true   # door leaves textured from the art, in real openings (docs/RO
 # Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1).
 static_paint = true
 static_gain = 2.0
-static_brightness = { "planks" = 0.9, "planks.z" = 0.9, "wood" = 0.9, "panel.wood" = 1.0, "brass" = 1.6, "plaster.ceiling" = 0.8, "wood.pale" = 2.2 }
-[[exemplar]]            # the damask on the west leg's west wall, lit evenly between two lamps (cam1)
-material = "wallpaper"
-camera = 1
-at = [1750, -2300, 12300]
+static_brightness = { "wallpaper" = 0.45, "painting.lady" = 1.0, "planks" = 0.9, "planks.z" = 0.9, "wood" = 0.9, "panel.wood" = 1.0, "brass" = 1.6, "plaster.ceiling" = 0.8, "wood.pale" = 2.2 }
+[[exemplar]]            # the damask: a generated 4K victorian damask mapped onto the art's two greens
+material = "wallpaper"  # (cam6's lit wall; build/texgen/library/green-damask.png). The art square of it
+texture = "green-damask"   # was an upscaled 900 patch, soft and mirrored
+tile = 1800
 side = 900
-a = [1750, -2300, 13200]
-b = [1750, -3200, 12300]
 [[exemplar]]            # the wainscot's walnut, cam3's west wall: far and soft, so calmed (at full
 material = "panel.wood" # contrast its grain repeated as light streaks); ROOM1020's walnut was too red
 camera = 3
@@ -64,6 +62,13 @@ at = [11700, -4250, 25760]
 side = 90
 a = [11700, -4250, 25670]
 b = [11700, -4160, 25760]
+[[exemplar]]            # the west-door painting's canvas (build/texgen/library/lady-in-white.png), one copy
+material = "painting.lady"   # over its 1600 square: u along z from 8300, v down from its top
+texture = "lady-in-white-r180"   # turned: the canvas UVs run up and away from the viewer
+tile = 1600
+side = 1600
+uv_origin = [0, -4150, 8300]
+uv_axes = "zy"
 [[exemplar]]            # the ceiling's grey plaster over the passage, cam5
 material = "plaster.ceiling"
 camera = 5
@@ -96,6 +101,7 @@ wallpaper = [0.30, 0.42, 0.36]
 "panel.wood" = [0.20, 0.12, 0.08]
 planks = [0.30, 0.17, 0.12]
 "planks.z" = [0.30, 0.17, 0.12]
+"painting.lady" = [0.6, 0.55, 0.45]
 "plaster.ceiling" = [0.30, 0.30, 0.26]
 wood = [0.22, 0.13, 0.08]
 door = [0.26, 0.16, 0.10]
@@ -165,9 +171,8 @@ wall = "east"
 span = [8300, 9900]
 y = [-4150, -2550]
 frame = "wood.pale"
-material = "painting.portrait"
-art_camera = 0
-art_occlusion = false   # cam0 sees it edge-on past its own near frame bar
+material = "painting.lady"   # a generated oil painting of the canvas cam0 sees edge-on and smeared (a woman in
+art = false                  # white at a doorway, seen from behind): img2img from that smear, once over the canvas
 [[painting]]        # the oval portrait on the north hall's east wall (cam4), gilt frame in the picture
 wall = "east"
 line = 11800

@@ -1,3 +1,11 @@
 # C passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM2040"
+
+# The reading's 1.8 strength compensated for its old 1400-unit baked pools.
+# Modern per-pixel sources need their own energy, not that compensation.
+[kind.sconce]
+intensity = 0.75
+range = 4500
+color = [1.0, 0.78, 0.54]
+tint = [1.0, 1.0, 1.0]

@@ -79,3 +79,38 @@ ROOM1010's first inspection view is constrained against a near wall;
 art-derived textures still contain baked shading, and existing room geometry
 and material defects remain. No full mansion, combat, Jill, return-visit or
 cutscene playthrough acceptance, and no final play-folder installation yet.
+
+
+## User-requested pause — 2026-10-19
+
+Checkpoint only; mansion lighting remains incomplete and is not installed.
+All owned game/capture processes were stopped before pausing.
+
+- Reviewed another 27 source layouts (81 captures) in
+  `mansion-source-1f-rest` and `mansion-source-2f-rest`. ROOM2100 view 1 is
+  wall-obstructed and cannot establish room visibility.
+- Captured all 44 Jill return layouts (132 captures) in
+  `mansion-return-1f-jill` (staged-v2) and `mansion-return-2f-jill` (staged-v3).
+  Both completed, but their images still need visual review.
+- Corrected stale ROOM7010/7011 physical geometry in staging from ROOM2010;
+  all 44 source/return pairs now have matching geometry, materials and rigs.
+  ROOM7010 reading title now correctly says left stairs.
+- Added a public snapshot verifier and guarded installation planner with
+  source/destination hash binding, backups and rollback. Four deployment
+  tests pass. No real installation was applied.
+- `staged-v3` verifies all 176 variants and its C++ BVH audit finds no source
+  outside the room or embedded in opaque hardware. The read-only
+  `install-plan.json` refers to v3 and MUST be regenerated after final tuning.
+- `staged-v4` additionally disables synthetic optical glow for invisible
+  terrace fills and calibrates ROOM2040 sconce energy independently of its
+  old baked-light compensation. These changes await final image review.
+  `mansion-final-tuning-chris` and `mansion-final-tuning-jill` were stopped at
+  the user's request; inspect their logs and captures before crediting any
+  result. No final tuning images have been accepted.
+- Indoor helper-light halos remain an investigation item; no global glow
+  change was made. Normal story/cutscene handoff, combat readability, final
+  installed runtime checks and broader return-image review remain pending.
+
+Resume from the frozen snapshots under `build/qa/mansion-atmosphere/` in the
+primary repository. Preserve earlier evidence. Do not apply the old v3 plan
+or claim a completed mansion-wide visual acceptance.

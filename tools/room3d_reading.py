@@ -2496,7 +2496,8 @@ class Builder:
                 if o.get("with") == "typewriter":
                     x0, z0, x1, z1 = o["box"]
                     tx, tz = o.get("typewriter_at", ((x0 + x1) / 2, (z0 + z1) / 2))
-                    furniture.typewriter(mesh, tx, tz, o["top"], self.use, facing=o.get("keys", "south"))
+                    furniture.typewriter(mesh, tx, tz, o["top"], self.use, facing=o.get("keys", "south"),
+                                         keycap=o.get("keycap"))
             elif kind == "table":
                 x0, z0, x1, z1 = o["box"]
                 top, thick = o["top"], o.get("thickness", 120)
@@ -3600,15 +3601,25 @@ def _library_grout(pixels, e):
     every}`): one slab per texture, its joint round the edge (half on each
     side as it wraps); with `every` (room units) the texture holds
     tile / every slabs a side, each a different piece of the stone, so
-    neighbouring slabs do not repeat."""
+    neighbouring slabs do not repeat. With `boards = true` the joints run
+    only down the texture (floorboards, `every` apart, along its grain)
+    and each board has one butt joint across it, staggered from its
+    neighbours'."""
     out = np.asarray(pixels, np.float32).copy()
     n = out.shape[0]
     g = e["grout"]
+    color = g.get("color", (30, 30, 30))
     half = max(1, int(round(g["width"] / e["tile"] * n / 2)))
     count = max(1, int(round(e["tile"] / g.get("every", e["tile"]))))
     lines = sorted({(k * n // count + i) % n for k in range(count) for i in range(-half, half)})
-    out[lines, :] = g.get("color", (30, 30, 30))
-    out[:, lines] = g.get("color", (30, 30, 30))
+    out[:, lines] = color
+    if not g.get("boards"):
+        out[lines, :] = color
+        return out.astype(np.uint8)
+    for k in range(count):
+        y = int((k * 0.618 + 0.21) % 1.0 * n)
+        rows = [(y + i) % n for i in range(-half, half)]
+        out[np.ix_(rows, range(k * n // count + half, (k + 1) * n // count - half))] = color
     return out.astype(np.uint8)
 
 

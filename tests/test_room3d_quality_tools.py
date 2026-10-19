@@ -842,6 +842,17 @@ class HallDetailTests(unittest.TestCase):
         self.assertEqual(tuple(four[100, 100]), (200, 200, 200))
         self.assertEqual(int((four[:, 100, 0] == 5).sum()), 8)   # 40 units over 4000 at 400 px: 4 px a joint
 
+    def test_library_grout_boards_run_one_way_with_staggered_butt_joints(self):
+        from room3d_reading import _library_grout
+        pixels = np.full((400, 400, 3), 200, np.uint8)
+        out = _library_grout(pixels, {"tile": 1000, "grout": {"width": 10, "color": [5, 5, 5], "every": 250,
+                                                              "boards": True}})
+        self.assertEqual(tuple(out[37, 100]), (5, 5, 5))       # the seam between the first two boards
+        self.assertEqual(int((out[:, 50, 0] == 5).sum()), 4)   # one butt joint across the first board, 4 px
+        ends = [int(np.argmax(out[:, x, 0] == 5)) for x in (50, 150, 250, 350)]
+        self.assertEqual(len(set(ends)), 4)                    # staggered from board to board
+        self.assertLess(int((out[200, :, 0] == 5).sum()), 400)   # no joint right across the texture
+
     def test_grout_draws_a_joint_round_each_quadrant(self):
         from room3d_reading import _grout_tile
         tile = np.full((64, 64, 3), 200.0)
@@ -939,6 +950,32 @@ class HallCarvingTests(unittest.TestCase):
         _, panelled = build(column % ', panelled = true')
         self.assertTrue(any(abs(x - (4500 + 700 + 22)) < 1 for x, _, _ in self.verts(panelled)))
         self.assertFalse(any(abs(x - (4500 + 700 + 22)) < 1 for x, _, _ in self.verts(plain)))
+
+
+class BedSheetTests(unittest.TestCase):
+    """ROOM1000's cot: a sheet thrown over the mattress, hanging in pleats."""
+
+    BED = ('[[object]]\nkind = "bed"\nstyle = "iron"\nbox = [4000, 5000, 6000, 6000]\ntop = -620\n'
+           'head = "east"\n%s')
+
+    def test_a_sheet_hangs_down_the_sides_as_one_closed_shell(self):
+        _, plain = build(self.BED % '')
+        _, sheeted = build(self.BED % 'sheet = 270\nsheet_fold = 40\n')
+        verts = HallCarvingTests.verts(sheeted)
+        self.assertGreater(len(sheeted.lines), len(plain.lines) + 1000)
+        # Over the side irons (z 5000/6000, tube radius 22): the cloth hangs outside them...
+        hanging = [(x, y, z) for x, y, z in verts if -620 + 120 < y < -620 + 200 and 4500 < x < 5500]
+        self.assertTrue(hanging)
+        self.assertTrue(all(z < 5000 - 22 or z > 6000 + 22 for _, _, z in hanging))
+        # ...down to its hem, 270 under the top give or take the hem's wave.
+        self.assertGreater(max(y for x, y, z in verts if 4500 < x < 5500 and z < 5000), -620 + 250)
+        failures = [f for name, row in HallCarvingTests.audit_mesh(self, sheeted).items() for f in row['failures']]
+        self.assertNotIn('open-edges', failures)
+
+    def test_the_pillow_stands_above_the_folded_sheet(self):
+        _, mesh = build(self.BED % 'sheet = 270\nsheet_fold = 40\npillow_puff = 0.7\n')
+        head = [y for x, y, z in HallCarvingTests.verts(mesh) if 5400 < x < 5900 and 5300 < z < 5700]
+        self.assertLess(min(head), -620 - 150)    # the pillow, 190 high, over a sheet folded at most 40 up
 
 
 class StaticPaintTests(unittest.TestCase):

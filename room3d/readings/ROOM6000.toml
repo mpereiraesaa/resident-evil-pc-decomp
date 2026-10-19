@@ -14,31 +14,26 @@ static_paint = true
 hide_omodels = [0]   # omodel 0 is the item box lid: a low-poly grey tray drawn through our lidded box
 static_gain = 2.0
 # The wood square is the shelf's lit back: trim and furniture are darker in the art.
-static_brightness = { "wood" = 0.5, "wood.dark" = 0.42, "wood.chair" = 0.8, "chest" = 0.4, "plaster.low" = 0.92, "linen" = 1.5 }
-[[exemplar]]
+static_brightness = { "wood" = 0.62, "planks" = 0.42, "wood.dark" = 0.42, "wood.chair" = 0.55, "chest" = 0.4, "plaster.low" = 0.92, "linen" = 0.5, "linen.pillow" = 0.58, "paper.ivory" = 1.15, "iron.bed" = 0.95, "paper" = 0.75, "enamel" = 1.2, "enamel.case" = 1.2, "glass_dark" = 0.6, "glass_dark.green" = 0.55, "glass_dark.amber" = 0.5 }
+[[exemplar]]            # generated 4K texture from cam1's wall (build/texgen/library/servant-plaster.png)
 material = "plaster"
-camera = 1
-at = [4000, -2800, 10078]
+texture = "servant-plaster-cream"   # trowel marks brought up in lightness only (a per-channel contrast
+tile = 2400                         # turned it mauve), hue set to cam1's lit wall
 side = 1200
-a = [5200, -2800, 10078]
-b = [4000, -4000, 10078]
 [[exemplar]]            # the wall under the rail is the same plaster (cam3's square of it lay in shadow)
 material = "plaster.low"
 like = "plaster"
-[[exemplar]]            # floor planks in the middle of the room, cam0
-material = "planks"
-camera = 0
-at = [4800, 0, 5000]
-side = 1400
-a = [6200, 0, 5000]
-b = [4800, 0, 6400]
-[[exemplar]]            # the shelf's light wood back above the jars, cam3
+[[exemplar]]            # generated 4K boards from cam0's floor (build/texgen/library/dark-floorboards.png):
+material = "planks"     # nine boards a tile, thin dark seams, staggered butt joints
+texture = "dark-floorboards-warm"   # the boards recoloured to the art's dark olive brown
+tile = 2000
+side = 1000
+grout = { width = 7, color = [16, 12, 8], every = 222, boards = true }
+[[exemplar]]            # generated 4K oak from cam3's shelf back, warmed (build/texgen/library/oak-furniture.png)
 material = "wood"
-camera = 3
-at = [8420, -2500, 5700]
+texture = "oak-furniture"
+tile = 1200
 side = 600
-a = [8420, -2500, 6300]
-b = [8420, -3100, 5700]
 [[exemplar]]
 material = "wood.dark"
 like = "wood"
@@ -48,6 +43,53 @@ like = "wood"
 [[exemplar]]
 material = "chest"
 like = "wood"
+[[exemplar]]            # the typewriter's keys: the cream plaster, brighter (cam5's keys are yellowed ivory)
+material = "paper.ivory"
+like = "plaster"
+[[exemplar]]
+material = "linen.pillow"
+like = "linen"
+[[exemplar]]            # the typewriter's black enamel and the iron fittings: generated 4K worn
+material = "enamel"     # enamel, hairline scratches (build/texgen/library/black-enamel.png)
+texture = "black-enamel"
+tile = 400
+side = 200
+contrast = 0.6
+[[exemplar]]
+material = "iron"
+like = "enamel"
+[[exemplar]]            # the black cases: generated 4K worn leather (build/texgen/library/black-leather.png)
+material = "enamel.case"
+texture = "black-leather"
+tile = 600
+side = 300
+[[exemplar]]            # the cot's frame: cream paint, as the wall's
+material = "iron.bed"
+like = "plaster"
+[[exemplar]]            # the typewriter's sheet: the pale cotton, its weave nearly gone
+material = "paper"
+texture = "linen-twill-pale"
+tile = 300
+side = 150
+contrast = 0.25
+[[exemplar]]            # the jars' clear glass shows the wall behind it: the plaster, dimmed
+material = "glass_dark"
+like = "plaster"
+[[exemplar]]            # their liquids: green and amber, faint streaks (build/texgen/library/jar-liquid-*.png)
+material = "glass_dark.green"
+texture = "jar-liquid-green"
+tile = 400
+side = 200
+[[exemplar]]
+material = "glass_dark.amber"
+texture = "jar-liquid-amber"
+tile = 400
+side = 200
+[[exemplar]]            # the case's clasps
+material = "brass"
+texture = "gilt-frame"
+tile = 300
+side = 150
 [[exemplar]]            # the ceiling by the south cornice, cam0
 material = "plaster.ceiling"
 camera = 0
@@ -55,14 +97,12 @@ at = [4800, -6400, 2300]
 side = 500
 a = [5300, -6400, 2300]
 b = [4800, -6400, 2800]
-[[exemplar]]            # the bed's sheet, smooth grey near its foot (cam1; cam4's square had wrinkles that repeated as bumps)
+[[exemplar]]            # generated 4K cotton twill (build/texgen/library/linen-twill.png); the folds are geometry
 material = "linen"
-camera = 1
-at = [5400, -620, 9000]
-side = 800
-a = [6200, -620, 9000]
-b = [5400, -620, 9800]
-contrast = 0.4          # a fold in the square repeated as a stripe down the bed
+texture = "linen-twill-pale"   # the twill recoloured to the art's pale grey cotton
+tile = 500
+side = 250
+contrast = 0.6          # at full strength the twill read as corduroy
 
 [shell]
 floor = 0
@@ -91,10 +131,14 @@ paper = [1.0, 0.98, 0.92]
 "iron.bed" = [0.66, 0.64, 0.58]
 "wood.chair" = [0.52, 0.38, 0.22]
 enamel = [0.05, 0.05, 0.05]
+"enamel.case" = [0.07, 0.06, 0.05]
 "glass_dark.green" = [0.20, 0.42, 0.24]
 "glass_dark.amber" = [0.42, 0.24, 0.12]
 "wood.dark" = [0.34, 0.22, 0.12]
 glass_dark = [0.32, 0.48, 0.26]
+brass = [0.55, 0.42, 0.20]
+"paper.ivory" = [0.78, 0.66, 0.42]
+"linen.pillow" = [0.52, 0.52, 0.49]
 
 [lighting]
 ambient = [0.16, 0.16, 0.14]
@@ -120,6 +164,10 @@ headboard = -1150
 foot = -800
 bars = 12
 frame = "iron.bed"
+sheet = 270         # the sheet hangs loose over both sides in soft pleats (cam4)
+sheet_fold = 45     # cam4: a broad diagonal ruck down the bed
+pillow = "linen.pillow"   # cam4: the pillow is the brightest thing on the bed
+pillow_puff = 0.7          # plump and round, not a flat cushion
 [[object]]          # desk with the typewriter
 kind = "table"
 style = "desk"
@@ -129,12 +177,34 @@ thickness = 70
 with = "typewriter"
 typewriter_at = [3100, 9500]
 keys = "south"
-[[object]]          # flat black case on the desk west of the typewriter (cam1, cast onto the top)
+keycap = "paper.ivory"       # cam5: yellowed round keys
+[[object]]          # flat black case on the desk west of the typewriter (cam1, cast onto the top): body
+kind = "box"
+box = [1998, 9458, 2692, 9992]
+top = -1688
+bottom = -1600
+material = "enamel.case"
+[[object]]          # its lid, a lip proud of the body all round
 kind = "box"
 box = [1990, 9450, 2700, 10000]
-top = -1720
-bottom = -1600
-material = "enamel"
+top = -1722
+bottom = -1688
+material = "enamel.case"
+omit = []
+[[object]]          # two brass clasps on the front (south) edge
+kind = "box"
+box = [2140, 9440, 2190, 9452]
+top = -1708
+bottom = -1672
+material = "brass"
+omit = []
+[[object]]
+kind = "box"
+box = [2500, 9440, 2550, 9452]
+top = -1708
+bottom = -1672
+material = "brass"
+omit = []
 [[object]]
 kind = "chair"
 style = "splat"            # light wood, a wide back board with a curved crest (cams 1, 5)
@@ -189,14 +259,16 @@ top = -2085
 bottom = -2025
 material = "wood"
 omit = []
-[[object]]          # jars on the upper shelf (cam3: two green, one amber, lidded)
+[[object]]          # jars on the upper shelf (cam3: clear glass half full, two green, one amber, lidded)
 kind = "bottle"
 neck = 0.8          # wide-mouthed jars with metal lids (cam3)
 at = [8050, 5000]
 radius = 110
 top = -2365
 bottom = -2085
-material = "glass_dark.green"
+material = "glass_dark"          # clear glass (cam3) over
+liquid = "glass_dark.green"
+fill = 0.55
 [[object]]
 kind = "bottle"
 neck = 0.8
@@ -204,7 +276,9 @@ at = [8050, 5300]
 radius = 110
 top = -2325
 bottom = -2085
-material = "glass_dark.green"
+material = "glass_dark"          # clear glass (cam3) over
+liquid = "glass_dark.green"
+fill = 0.55
 [[object]]
 kind = "bottle"
 neck = 0.8
@@ -212,13 +286,15 @@ at = [8050, 5600]
 radius = 100
 top = -2345
 bottom = -2085
-material = "glass_dark.amber"
+material = "glass_dark"          # clear glass (cam3) over
+liquid = "glass_dark.amber"
+fill = 0.55
 [[object]]          # black case on the shelf's floor at its south end (cam3, cast onto the plinth)
 kind = "box"
 box = [7950, 4600, 8400, 5350]
 top = -560
 bottom = -160
-material = "enamel"
+material = "enamel.case"
 [[object]]          # item box: front and bottom fitted on cam0 (front z 2950, west end where its picture ends)
 kind = "chest"
 style = "item_box"

@@ -114,6 +114,67 @@ def cushion(mesh, frame, u0, u1, w0, w1, bottom, height, material, n=8, puff=0.3
     mesh.poly_away(rim, material, frame.at((u0 + u1) / 2, bottom - height / 2, (w0 + w1) / 2))
 
 
+def bed_sheet(mesh, frame, u0, u1, w0, w1, top, hang, material, fold=26, thick=8, step=70, foot=70, bend=75.0, pleat=340.0):
+    """A sheet thrown over a mattress (u0-u1 by w0-w1, its top at `top`),
+    laid like a tablecloth: every point of a cloth `hang` wider on both
+    long sides (`foot` past the foot end, u0, where it tucks inside the
+    bedstead's rail) lies on the top in shallow diagonal folds
+    or falls over the nearest edge, round the edge's curve and straight
+    down, the corners dropping in cones. The hanging part swings out in
+    loose pleats that deepen toward the hem. One closed shell."""
+    arc = math.pi / 2 * bend
+
+    def place(u, w, inner):
+        cu, cw = min(max(u, u0), u1), min(max(w, w0), w1)
+        du, dw = cu - u, w - cw
+        dist = math.hypot(du, dw)
+        if dist < 1e-6:
+            edge = min(u - u0, u1 - u, w - w0, w1 - w)
+            ruck = 0.6 * math.sin(2 * math.pi * (u * 0.7 + w) / 900.0) + 0.4 * math.sin(2 * math.pi * (u - 0.4 * w) / 1700.0)
+            lift = fold * (0.5 + 0.5 * ruck) * min(1.0, edge / 220.0)
+            return np.array(frame.at(u, top - lift + (thick if inner else 0.0), w))
+        du, dw = du / dist, dw / dist
+        if dist < arc:
+            t = dist / bend
+            out, y = bend * math.sin(t), top + bend * (1 - math.cos(t))
+            nu, ny = math.sin(t), -math.cos(t)
+        else:
+            depth = (dist - arc) / hang
+            swing = (12 + 40 * depth) * depth * (0.5 + 0.5 * math.sin(2 * math.pi * (cu + cw) / pleat))
+            out, y = bend + swing, top + bend + dist - arc + 14 * depth * math.sin(2 * math.pi * (cu + cw) / (pleat * 1.7))
+            nu, ny = 1.0, 0.0
+        if inner:
+            out, y = out - nu * thick, y - ny * thick
+        p = np.array(frame.at(cu, y, cw))
+        return p + (-frame.eu * du + frame.ew * dw) * out
+
+    us = np.linspace(u0 - foot, u1, max(8, int((u1 - u0 + foot) / step)) + 1)
+    ws = np.linspace(w0 - hang, w1 + hang, max(6, int((w1 - w0 + 2 * hang) / step)) + 1)
+    grid = {(i, j, k): tuple(place(u, w, k == 1)) for i, u in enumerate(us) for j, w in enumerate(ws)
+            for k in (0, 1)}
+    ni, nj = len(us) - 1, len(ws) - 1
+    for i in range(ni):
+        for j in range(nj):
+            o = [grid[i, j, 0], grid[i + 1, j, 0], grid[i + 1, j + 1, 0], grid[i, j + 1, 0]]
+            n = [grid[i, j, 1], grid[i + 1, j, 1], grid[i + 1, j + 1, 1], grid[i, j + 1, 1]]
+            mo, mn = np.mean(np.array(o), axis=0), np.mean(np.array(n), axis=0)
+            mesh.poly_away(o, material, tuple(mn))
+            mesh.poly_away(n, material, tuple(mo))
+    rim = [(i, 0) for i in range(ni)] + [(ni, j) for j in range(nj)] + \
+        [(i, nj) for i in range(ni, 0, -1)] + [(0, j) for j in range(nj, 0, -1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]):     # hems and the head edge close the shell
+        q = [grid[a + (0,)], grid[b + (0,)], grid[b + (1,)], grid[a + (1,)]]
+        mid = np.mean(np.array(q), axis=0)
+        mesh.poly_away(q, material, tuple(mid + _rim_inside(grid, a, ni, nj)))
+
+
+def _rim_inside(grid, a, ni, nj):
+    """Offset from a rim quad's middle toward the cloth (one cell inward)."""
+    i, j = a
+    ii, jj = min(max(i, 1), ni - 1), min(max(j, 1), nj - 1)
+    return (np.array(grid[(ii, jj, 0)]) - np.array(grid[(i, j, 0)])) * 0.5
+
+
 def iron_bed(mesh, o, floor, use):
     """A painted iron bedstead: tube posts with bent top rails, vertical
     bars at the head (and `foot_bars` at the foot), side irons and a spring
@@ -130,7 +191,11 @@ def iron_bed(mesh, o, floor, use):
     r = o.get("tube", 22)
     inset = r + 10
     soft_box(mesh, frame, inset + 20, L - inset - 20, top, base, inset + 10, W - inset - 10, 60, linen)
-    cushion(mesh, frame, L - inset - 580, L - inset - 60, W * 0.18, W * 0.82, top + 5, 190, pillow)
+    if o.get("sheet"):    # a loose sheet over the mattress, hanging `sheet` down the sides and foot
+        bed_sheet(mesh, frame, inset + 20, L - inset - 20, inset + 10, W - inset - 10, top - 4, o["sheet"],
+                  use(o.get("sheet_material", o.get("material", "linen"))), fold=o.get("sheet_fold", 26))
+    cushion(mesh, frame, L - inset - 580, L - inset - 60, W * 0.18, W * 0.82, top + 5, 190, pillow,
+            puff=o.get("pillow_puff", 0.35))
     frame.box(mesh, inset, L - inset, base, base + 40, inset, W - inset, iron, omit=())      # spring base
     corner = o.get("bend", 140)
     for u, y, bars in ((0.0, foot_y, o.get("foot_bars", 0)), (L, head_y, o.get("bars", 11))):
@@ -250,14 +315,15 @@ def desk(mesh, o, floor, use):
     mesh.box((ax1 - 5 - t, top + thick, az0 + leg), (ax1 - 5, top + thick + apron, az1 - leg), wood, omit=("top",))
 
 
-def typewriter(mesh, x, z, top, use, facing="south"):
+def typewriter(mesh, x, z, top, use, facing="south", keycap=None):
     """A black office typewriter on a table top at height `top`, keys toward
     `facing`: a sloped key bed with four rows of round keys, the body and
-    carriage, the platen with its knobs and a sheet of paper."""
+    carriage, the platen with its knobs and a sheet of paper; the keys in
+    `keycap` (the art's yellowed ivory) or the paper's material."""
     frame = Frame((x - 300, z - 260, x + 300, z + 260) if facing in ("north", "south")
                   else (x - 260, z - 300, x + 260, z + 300), facing)
     enamel, paper, iron = use("enamel"), use("paper"), use("iron")
-    keycap = paper
+    keycap = use(keycap) if keycap else paper
     # u from the back (0) to the front (520), w across (600).
     frame.box(mesh, 30, 500, top - 70, top, 20, 580, enamel)                   # base
     # Key bed: a ramp from the front edge up to the body.
@@ -291,7 +357,9 @@ def _xz(p):
 
 def bottle(mesh, o, floor, use):
     """A glass jar or bottle on a shelf (`bottom` its foot): body, shoulder,
-    neck and a lid, round from every side."""
+    neck and a lid, round from every side. With `fill` (a fraction of the
+    body) and `liquid`, clear glass over a band of coloured liquid: the
+    body below the fill line takes the liquid's material."""
     x, z = o["at"]
     bottom = o.get("bottom", floor)
     r = o.get("radius", 100)
@@ -301,6 +369,10 @@ def bottle(mesh, o, floor, use):
     body = h * 0.72
     profile = [(r * 0.94, bottom), (r, bottom - 12), (r, bottom - body),
                (r * 0.85, bottom - body - h * 0.06), (r * neck, bottom - h * 0.86)]
+    if o.get("fill"):
+        level = bottom - max(24.0, body * o["fill"])
+        mesh.lathe(x, z, profile[:2] + [(r, level)], use(o["liquid"]), segments=20)
+        profile = [(r, level)] + profile[2:]
     mesh.lathe(x, z, profile, glass, segments=20)
     mesh.lathe(x, z, [(r * neck * 1.08, bottom - h * 0.86), (r * neck * 1.08, bottom - h)], lid, segments=20)
 

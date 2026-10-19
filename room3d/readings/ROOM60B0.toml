@@ -37,6 +37,13 @@ panel = [0.26, 0.17, 0.10]
 door = [0.28, 0.19, 0.11]
 "wood.ceiling" = [0.30, 0.20, 0.13]
 
+
+# Physical lower painting: walnut profile and natural linen backing.
+"wood.painting.base" = [0.4, 0.25, 0.12]
+"wood.painting.vertical" = [0.4, 0.25, 0.12]
+"wood.painting.horizontal" = [0.4, 0.25, 0.12]
+"paper.painting.back" = [0.4, 0.25, 0.12]
+
 [lighting]
 ambient = [0.0195, 0.01575, 0.012]
 
@@ -114,13 +121,17 @@ leaf_panels = [
   { outer = [0.052734375, 0.361328125, 0.92578125, 0.662109375], inner = [0.1015625, 0.38671875, 0.8515625, 0.623046875], depth = 25 },
   { outer = [0.052734375, 0.671875, 0.92578125, 0.96484375], inner = [0.1015625, 0.703125, 0.8515625, 0.931640625], depth = 25 },
 ]
-[[painting]]        # fitted to cameras 0 and 1 (frame corners triangulated)
+[[painting]] # clean canvas inside original measured outer frame; physical back/profile below
 wall = "east"
-span = [7500, 11450]
-y = [-5050, -1950]
-lean = 180          # its top hangs ~180 further out (camera 0 corner at x 4450)
+span = [7680, 11270]
+y = [-4870, -2130]
+lean = 159.09677419354838
 mirror = false      # asymmetric landscape; keep complementary real camera pixels
-frame = "wood"
+frame = "wood.painting.base"
+
+picture = "codex-stairwell-country-house-painting-v1"
+line = 4639.548387096775
+art_margin = 0
 
 [[sconce]]          # corridor end, by the corner (camera 0)
 wall = "west"
@@ -1560,3 +1571,250 @@ ceiling = -6800
 open_ceiling = true
 open_sides = ["east"]
 ceiling_group = "hall_ceiling"
+
+# Lower painting closed canvas and mitred physical frame relief.
+# Hidden rear construction is plausible linen backing, not recovered source detail.
+
+[[object]] # lower painting physical component 69
+kind = "panel"
+corners = [[4571.545024110058, -2130.1159337620616, 11270.0], [4571.545024110058, -2130.1159337620616, 7680.0], [4412.44824991651, -4870.115933762062, 7680.0], [4412.44824991651, -4870.115933762062, 11270.0]]
+thickness = 24
+material = "flatart.6"
+back_material = "paper.painting.back"
+edge_material = "paper.painting.back"
+
+[[object]] # lower painting physical component 70
+kind = "panel"
+corners = [[4535.992003744492, -2017.8662890281669, 11380.0], [4546.426042330038, -1838.1689578326389, 11560.0], [4546.426042330038, -1838.1689578326389, 7390.0], [4535.992003744492, -2017.8662890281669, 7570.0]]
+thickness = 110
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 71
+kind = "panel"
+corners = [[4535.992003744492, -2017.8662890281669, 7570.0], [4546.426042330038, -1838.1689578326389, 7390.0], [4353.708477138617, -5157.193691684895, 7390.0], [4364.142515724164, -4977.496360489367, 7570.0]]
+thickness = 110
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 72
+kind = "panel"
+corners = [[4364.142515724164, -4977.496360489367, 7570.0], [4353.708477138617, -5157.193691684895, 7390.0], [4353.708477138617, -5157.193691684895, 11560.0], [4364.142515724164, -4977.496360489367, 11380.0]]
+thickness = 110
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 73
+kind = "panel"
+corners = [[4364.142515724164, -4977.496360489367, 11380.0], [4353.708477138617, -5157.193691684895, 11560.0], [4546.426042330038, -1838.1689578326389, 11560.0], [4535.992003744492, -2017.8662890281669, 11380.0]]
+thickness = 110
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 74
+kind = "panel"
+corners = [[4527.619009817818, -2127.565390996706, 11270.0], [4529.068181843588, -2102.6074283306602, 11295.0], [4529.068181843588, -2102.6074283306602, 7655.0], [4527.619009817818, -2127.565390996706, 7680.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 75
+kind = "panel"
+corners = [[4527.619009817818, -2127.565390996706, 7680.0], [4529.068181843588, -2102.6074283306602, 7655.0], [4367.073063598499, -4892.523353662751, 7655.0], [4368.522235624269, -4867.565390996706, 7680.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 76
+kind = "panel"
+corners = [[4368.522235624269, -4867.565390996706, 7680.0], [4367.073063598499, -4892.523353662751, 7655.0], [4367.073063598499, -4892.523353662751, 11295.0], [4368.522235624269, -4867.565390996706, 11270.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 77
+kind = "panel"
+corners = [[4368.522235624269, -4867.565390996706, 11270.0], [4367.073063598499, -4892.523353662751, 11295.0], [4529.068181843588, -2102.6074283306602, 11295.0], [4527.619009817818, -2127.565390996706, 11270.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 78
+kind = "panel"
+corners = [[4529.068181843588, -2102.6074283306602, 11295.0], [4517.990066802144, -2051.879966664138, 11345.0], [4517.990066802144, -2051.879966664138, 7605.0], [4529.068181843588, -2102.6074283306602, 7655.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 79
+kind = "panel"
+corners = [[4529.068181843588, -2102.6074283306602, 7655.0], [4517.990066802144, -2051.879966664138, 7605.0], [4350.198260453973, -4941.627742660411, 7605.0], [4367.073063598499, -4892.523353662751, 7655.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 80
+kind = "panel"
+corners = [[4367.073063598499, -4892.523353662751, 7655.0], [4350.198260453973, -4941.627742660411, 7605.0], [4350.198260453973, -4941.627742660411, 11345.0], [4367.073063598499, -4892.523353662751, 11295.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 81
+kind = "panel"
+corners = [[4367.073063598499, -4892.523353662751, 11295.0], [4350.198260453973, -4941.627742660411, 11345.0], [4517.990066802144, -2051.879966664138, 11345.0], [4529.068181843588, -2102.6074283306602, 11295.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 82
+kind = "panel"
+corners = [[4517.990066802144, -2051.879966664138, 11345.0], [4517.829047688169, -1916.643233219245, 11480.0], [4517.829047688169, -1916.643233219245, 7470.0], [4517.990066802144, -2051.879966664138, 7605.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 83
+kind = "panel"
+corners = [[4517.990066802144, -2051.879966664138, 7605.0], [4517.829047688169, -1916.643233219245, 7470.0], [4334.386183461678, -5075.93700600881, 7470.0], [4350.198260453973, -4941.627742660411, 7605.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 84
+kind = "panel"
+corners = [[4350.198260453973, -4941.627742660411, 7605.0], [4334.386183461678, -5075.93700600881, 7470.0], [4334.386183461678, -5075.93700600881, 11480.0], [4350.198260453973, -4941.627742660411, 11345.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 85
+kind = "panel"
+corners = [[4350.198260453973, -4941.627742660411, 11345.0], [4334.386183461678, -5075.93700600881, 11480.0], [4517.829047688169, -1916.643233219245, 11480.0], [4517.990066802144, -2051.879966664138, 11345.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 86
+kind = "panel"
+corners = [[4517.829047688169, -1916.643233219245, 11480.0], [4529.003774197999, -1862.1994504021911, 11535.0], [4529.003774197999, -1862.1994504021911, 7415.0], [4517.829047688169, -1916.643233219245, 7470.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 87
+kind = "panel"
+corners = [[4517.829047688169, -1916.643233219245, 7470.0], [4529.003774197999, -1862.1994504021911, 7415.0], [4339.184553058118, -5131.308258922358, 7415.0], [4334.386183461678, -5075.93700600881, 7470.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 88
+kind = "panel"
+corners = [[4334.386183461678, -5075.93700600881, 7470.0], [4339.184553058118, -5131.308258922358, 7415.0], [4339.184553058118, -5131.308258922358, 11535.0], [4334.386183461678, -5075.93700600881, 11480.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 89
+kind = "panel"
+corners = [[4334.386183461678, -5075.93700600881, 11480.0], [4339.184553058118, -5131.308258922358, 11535.0], [4529.003774197999, -1862.1994504021911, 11535.0], [4517.829047688169, -1916.643233219245, 11480.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 90
+kind = "panel"
+corners = [[4529.003774197999, -1862.1994504021911, 11535.0], [4544.429405316754, -1838.053024070577, 11560.0], [4544.429405316754, -1838.053024070577, 7390.0], [4529.003774197999, -1862.1994504021911, 7415.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 91
+kind = "panel"
+corners = [[4529.003774197999, -1862.1994504021911, 7415.0], [4544.429405316754, -1838.053024070577, 7390.0], [4351.711840125333, -5157.077757922834, 7390.0], [4339.184553058118, -5131.308258922358, 7415.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[object]] # lower painting physical component 92
+kind = "panel"
+corners = [[4339.184553058118, -5131.308258922358, 7415.0], [4351.711840125333, -5157.077757922834, 7390.0], [4351.711840125333, -5157.077757922834, 11560.0], [4339.184553058118, -5131.308258922358, 11535.0]]
+thickness = 2
+material = "wood.painting.horizontal"
+back_material = "wood.painting.horizontal"
+edge_material = "wood.painting.horizontal"
+
+[[object]] # lower painting physical component 93
+kind = "panel"
+corners = [[4339.184553058118, -5131.308258922358, 11535.0], [4351.711840125333, -5157.077757922834, 11560.0], [4544.429405316754, -1838.053024070577, 11560.0], [4529.003774197999, -1862.1994504021911, 11535.0]]
+thickness = 2
+material = "wood.painting.vertical"
+back_material = "wood.painting.vertical"
+edge_material = "wood.painting.vertical"
+
+[[exemplar]] # lower painting fine material; grain follows the board
+material = "wood.painting.base"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.8
+uv_origin = [4569.548387096775, -2130.0, 11270.0]
+uv_axes = "zy"
+uv_period = [110, 3100]
+
+[[exemplar]] # lower painting fine material; grain follows the board
+material = "wood.painting.vertical"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.8
+uv_origin = [4569.548387096775, -2130.0, 11270.0]
+uv_axes = "zy"
+uv_period = [180, 3100]
+
+[[exemplar]] # lower painting fine material; grain follows the board
+material = "wood.painting.horizontal"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.8
+uv_origin = [4569.548387096775, -2130.0, 11270.0]
+uv_axes = "yz"
+uv_period = [180, 3950]
+
+[[exemplar]] # lower painting fine material; grain follows the board
+material = "paper.painting.back"
+texture = "codex-canvas-backing-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 1.0
+uv_origin = [4569.548387096775, -2130.0, 11270.0]
+uv_axes = "zy"
+uv_period = [150, 150]

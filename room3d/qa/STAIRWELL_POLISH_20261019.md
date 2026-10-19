@@ -75,3 +75,36 @@ reviewed full size. Front pose crops the object; the behind pose sees the
 wall's old projected picture, exposing the need for a real closed canvas back.
 Frame width/profile and source fit remain open; no painting data is adopted.
 Evidence: build/qa/mansion-codex/polish-20261019-painting.
+
+## Physical lower painting adopted for validation
+
+The owned source/return reading now uses the clean canvas image, inset within
+its original outer surround, a closed linen-backed canvas, and 24 closed
+mitred frame components with board-oriented walnut grain. The first narrow
+physical frame trial was superseded by D, which completes the backing to the
+original outer frame outline. Hidden back construction is plausible, not
+recovered from the original art. The generated canvas follows the clearest
+source0 composition; source1's conflicting landscape details are not blended.
+
+Evidence: build/qa/mansion-codex/polish-20261019-painting/physical-trial-d.
+review.json records the full-size component views and their limitations:
+front/both sides/below, isolated whole rear and rear/below angles, both frame
+edges, fixed cameras0/1, and all four reached native poses. The native first
+pose crops the picture; the corner pose clips the nearby wall and is not
+accepted as a whole-frame view. No whole-room/Jill/continuous traversal claim.
+
+The completed D audit-terminal reports147objects,0failures. Two earlier D
+audit attempts ended143 with no result and are not passes. The reviewed D
+prototype and adopted lower source have exact physical faces/material maps;
+only hidden backing UV period changes900->150 for credible fine canvas scale.
+The actual source/upper Builder models match after6800Yshift. After restoring
+.cameras filtering metadata to the scratch comparison, the adopted front
+image is pixel-exact to D; the finer rear views were directly inspected.
+Proofs: adopted-source/proof.json and adopted-source/views-filtered/proof.json.
+
+136 reading/quality tests pass again (polish-painting-tests.log); platform
+boundary and return sync pass. V6 private exports of all four copies are
+running with per-component full gate disabled; no V6 full-gate pass is claimed.
+Final full room gates and lighting/texture cache bakes remain required before
+main/guarded installation. The painting's final art fit/whole-room acceptance
+remain open alongside the other stairwell objects. No renderer changes.

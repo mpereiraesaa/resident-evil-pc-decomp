@@ -1,5 +1,5 @@
 {
-  "status": "Private lower-canvas restoration candidate; not adopted or installed",
+  "status": "Adopted in owned reading for full validation; not installed or room accepted",
   "generator": "built-in image_gen",
   "asset": "build/texgen/library/codex-stairwell-country-house-painting-v1.png",
   "sha256": "221101de6d3b296aee843683d229c036578f03667b94c49c18624a9e1b9baac8",
@@ -12,5 +12,6 @@
     "Source views disagree on fine landscape details; choose clearest camera0 as composition reference.",
     "Missing offscreen sky/trees reconstructed; not original recovered pixels.",
     "Canvas/frame extent and relief require separate geometry verification."
-  ]
+  ],
+  "evidence": "build/qa/mansion-codex/polish-20261019-painting/physical-trial-d"
 }

@@ -89,7 +89,7 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object.66 | pipe | pass | pass | 0/4 | - | open: original-proportion barrel knob replaces wrong lever; source-painted but matte, fine finish and whole-door/full-width QA remain | build/qa/mansion-codex/10b0/storage-keyhole-actual-v45-export.json; storage-default-v45-review/frames.json; storage-keyhole-actual-v45/review.json; storage-keyhole-native-v45-review/frames.json; v46-review-carry.json (changed images lose old credit) |
 | object.67 | keyhole_plate | pass | pass | 0/4 | - | open: not reviewed |  |
 | object.68 | box | pass | pass | 0/8 | - | open: v42 lower isolated mount; fresh gate/orbit/native review pending | build/qa/mansion-codex/10b0/corridor-data-v42.json |
-| painting.0 | painting | pass | pass | 0/7 | - | open: tools pass; review the views |  |
+| painting.0 | painting | pass | pass | 0/7 | - | open: clean canvas, closed linen back and mitred physical frame adopted; final pair/source-fit/Jill review incomplete | build/qa/mansion-codex/polish-20261019-painting/physical-trial-d/review.json; STAIRWELL_POLISH_20261019.md |
 | painting.1 | painting | pass | pass | 0/6 | - | open: not reviewed |  |
 | painting.2 | painting | pass | pass | 0/7 | - | open: not reviewed |  |
 | sconce.0 | sconce | pass | pass | 0/8 | - | open: not reviewed |  |

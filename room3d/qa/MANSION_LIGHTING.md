@@ -277,3 +277,19 @@ preparation is 0.74–0.76 s native and 1.13 s D3D11/Wine; full detail streams o
 roughly 3–3.5 s while 163–166 render calls continue. Driver allocation still
 peaks near 23 ms in GL; D3D texture updates peak near 7 ms. No zero-hitch or
 whole-game playthrough claim. Guarded install/actual-play-folder smoke follows.
+
+Final install: `backup-20261019-183545-mansion-lighting/receipt.json`, status
+`installed_verified`, 476 changed files. `installed-texture-stream-v1` passed
+using normal startup keys, actual installed mods/display settings and unchanged
+configuration. The 1280×960 report image was reviewed full-size; lighting and
+textures both report ready. Initial hall preparation is 1,252 ms versus the prior
+8,827 ms; full-resolution streaming is 3,541 ms with 160 render calls and 5.73 ms
+maximum texture-stream update. Owned cache/hall files received advisory eviction
+before launch; no global cache flush. This does not certify uninterrupted FMV
+playback, every frame time, traversal or combat. Ordinary user playtesting remains.
+
+`texture-stream-cancel-check/cancellation-result.json` passes the deliberate
+truncated-payload/PNG-fallback test: stale hall preparation is superseded and the
+right-stair room reaches all three stops with fully ready textures, no failures.
+The final cache verification and generated-data cleanup record is
+`texture-stream-cleanup.json`; no authored assets, saves, WIP or captures deleted.

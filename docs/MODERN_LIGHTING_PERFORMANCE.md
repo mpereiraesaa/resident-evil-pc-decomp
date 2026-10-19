@@ -158,3 +158,31 @@ job supersession, bounded producer queues and shutdown. The asset baker verifies
 every byte of every prepared mip against `MarniBuildMipChain`, in addition to base
 pixel parity. Six deployment checks include source/snapshot binding, safe names,
 cache hashes and layout. The platform boundary and both game builds pass.
+
+### Installed-folder check
+
+The actual play-folder smoke (`installed-texture-stream-v1`) passed after `fsync`
+and advisory `POSIX_FADV_DONTNEED` for 520 installed cache/hall dependency files
+(3.27 GB), with no global kernel cache flush. Normal new-game inputs reached the
+modern hall; the reviewed 1280×960 diagnostic has `modern_lighting=true` and
+`textures_ready=true`. The existing config bytes are unchanged. This remains a
+startup smoke rather than an end-to-end playthrough or FMV frame-pacing proof.
+
+The same host/config's initial hall model/material preparation fell from
+8,827 ms to 1,252 ms (about 86% less). Full-resolution streaming took 3,541 ms,
+with 160 render calls; the largest texture-stream update was 5.73 ms. Initial
+room availability and complete high-resolution readiness are distinct timings.
+
+A deliberately truncated-cache fixture (`texture-stream-cancel-check`) retained
+valid hall previews but forced 19 full textures through worker PNG fallback.
+The hall job was superseded before completing; the right-stair room then reached
+all three inspection stops with full textures and zero failures. The unit tests
+also cover cancellation with producers waiting on a full result queue.
+
+Implementation commit `47614db`; backed-up install receipt:
+`build/room3d-playtest/backup-20261019-183545-mansion-lighting/receipt.json`.
+The plan changed 476 files (474 cached images, executable and license notice).
+Completed executable SHA256:
+`3346474a45b3687fa710ad15480e773cb0f4243d3d1e3f3e1bb65328b02b1159`.
+Generated experiment caches were pruned after verification; current source and
+installed cache files share storage. Authored assets, WIP and captures remain.

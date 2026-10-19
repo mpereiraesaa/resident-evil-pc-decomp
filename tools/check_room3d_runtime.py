@@ -193,6 +193,10 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
         (13, 22000, 150),
         (13, 26000, 150),
     ]
+    # Continue normal title/movie/dialogue confirmation during slow startup;
+    # debug-menu keys are armed separately after the gameplay handshake.
+    keys += [(key,30000+i*5000+offset,150) for i in range(50)
+             for key,offset in [(13,0),(67,1800)]]
     command_id = 0
 
     def send_keys(sequence):
@@ -278,7 +282,13 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         for key, offset in [(112, 0), (67, 500)]
                     ])
                     jill_chosen = True
-                if phase == "boot" and "[room3d-test] stage=1" in log:
+                # The initial room trace can precede title/character selection.
+                # With fixture teardown enabled, wait for its actual gameplay
+                # acknowledgment so expensive room loads cannot expire F1 input.
+                boot_ready = ("[gameplay-test] seq=0 op=control" in log
+                              if env.get("RE1_GAMEPLAY_TEST_FILE") == "gameplay-command.txt"
+                              else "[room3d-test] stage=1" in log)
+                if phase == "boot" and boot_ready:
                     # During the opening event, C advances dialogue. F1 is
                     # retried until the debug menu actually reports opening.
                     send_keys(

@@ -1,4 +1,4 @@
-# Mansion lighting rollout checkpoint
+# Mansion lighting rollout and validation
 
 The modern renderer is on main from 3062931/2dcaf86. This follow-up expands
 it to 32 sources and authors profiles for all 44 non-empty mansion source
@@ -114,3 +114,85 @@ All owned game/capture processes were stopped before pausing.
 Resume from the frozen snapshots under `build/qa/mansion-atmosphere/` in the
 primary repository. Preserve earlier evidence. Do not apply the old v3 plan
 or claim a completed mansion-wide visual acceptance.
+
+
+## Resumed rollout — 2026-10-19
+
+Synced with main 6beee7f, retaining the updated hall's twin-globe sconces,
+medallion rugs, mouldings and panelled doors. `staged-v5` freezes the current
+play-folder rooms plus the previously verified complete right-stair models
+and corrected ROOM7010 physical alias. Its public verifier checks all 176
+variants; the renderer BVH audit checks all 44 physical source layouts with
+no outside or immediately embedded light sources.
+
+Synthetic optical coronas are disabled in all mansion family profiles. Point
+positions used for room fill must not appear as lamps floating in the air.
+Visible glass/shade emission still supplies HDR bloom; haze, dust, flicker,
+finite coloured pools, material response, static geometry shadows and moving
+actor shadows remain enabled. ROOM2040 uses its independently calibrated
+sconce energy rather than the old baked-light strength compensation.
+
+Evidence under `build/qa/mansion-atmosphere/`:
+
+- The pending v4 terrace/corridor fixes were reviewed at full size in both
+  character/source and return variants (18 images).
+- Both earlier Jill return runs now have reviewed overview sheets (132 images
+  across all 44 return layouts). These are reduced-size overview reviews,
+  explicitly not full-size detail acceptance; they exposed the helper coronas
+  and old ROOM7040 overexposure corrected by v5.
+- `resume-v5-jill-linux`: 11 selected return layouts, all 33 stops reached,
+  all 33 full-size images reviewed. This includes the latest lower/upper hall,
+  dark storage, indoor fill sources, warm corridor and both exterior layouts.
+- `resume-v5-chris-d3d11`: five source layouts, all 15 stops reached and all
+  15 full-size images reviewed, including both latest hall storeys. Their rigs,
+  geometry/material identities, raw/PNG pixels and executable hashes are bound
+  in each run's `lighting-review.json`.
+- `resume-v5-story-d3d11`: normal title/dialogue keys (including a normal-key
+  rearm after slow loading), original scripted animation/camera lock, then
+  unlocked modern view in ROOM1050. No control teardown or debug warp.
+  Three captures reviewed; the first scripted shot shows a floor crop and
+  establishes no actor/framing quality acceptance. A broader camera capture
+  run follows separately.
+- `resume-v5-combat-chris`: normal aim/fire input after explicit enemy/player
+  fixture placement. Ammo 50 -> 48, targeted zombie health 40 -> 22, two
+  logged hits. Both captures reviewed: target is partly occluded by a column,
+  so this establishes partial-target readability and firing only.
+- Windows and native 32-bit Linux builds pass; 14 lighting/deployment Python
+  tests and platform boundary checks pass. No renderer/shader changes were
+  needed for the final profile tuning.
+
+The QA startup handshake now waits for actual gameplay teardown acknowledgment
+when that fixture hook is enabled. The initial placeholder-room trace can occur
+before slow title/room loading completes, expiring debug-menu inputs too soon.
+The story observer uses only normal keys, supports a longer timeout and captures
+separate scripted cameras rather than crediting one floor crop as scene review.
+
+Remaining visual limits: finite-resolution lamp-hardware shadows are harsh;
+ROOM2100/7100 inspection view 1 is wall-obstructed; original textures retain
+baked shading, and existing geometry/material defects remain. These checks
+are lighting/component coverage, not a whole-game or whole-room quality pass.
+Installation receipt and production-folder smoke results are recorded below
+once the guarded apply and final runtime checks finish.
+
+
+Guarded v5 installation completed: 44 physical sources / 176 variants,
+275 changed files, all installed hashes verified. Backup/rollback receipt:
+`build/room3d-playtest/backup-20261019-171424-mansion-lighting/receipt.json`.
+
+`resume-v5-story-cameras-d3d11` passes with seven reviewed captures: five
+scripted camera states (including the initial floor crop), visible actors in
+the same lit hall, then two modern follow-camera captures in the dining room.
+No fixture teardown/warp is used. The first Jill combat run completed but was
+column-obstructed: ammo 50 -> 48, enemy HP unchanged. This is firing/occlusion
+coverage, not a successful hit/readability check. Its follow-up and the actual
+production-folder diagnostic smoke were interrupted when the user flagged the
+test-window pauses; neither is credited as a pass. Production config stayed
+byte-identical. All visible test windows were stopped.
+
+The user then explicitly requested a performance pass, including suitable
+threading/GPU work. Rollout remains incomplete pending that pass. An offscreen
+instrumented hall run measures ~14,095 ms synchronous CPU shadow tracing,
+~129 ms BVH build and ~1,155 ms normal adjacency, before vertex AO finishes.
+This confirms a render-thread loading stall. Navigation fingerprint checks also
+unnecessarily instantiate the full visual room. Performance fixes and fresh
+runtime checks are required before calling this deployment final.

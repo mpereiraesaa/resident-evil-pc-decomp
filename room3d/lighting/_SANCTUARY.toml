@@ -5,4 +5,4 @@ exposure = 1.45
 fixture_intensity = 2.2
 fixture_flicker = 0.008
 fog = [0.000003, 0.040, 0.035, 0.030, 0.012]
-effects = [0.08, 0.0015]
+effects = [0.0, 0.0015]

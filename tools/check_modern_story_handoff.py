@@ -37,19 +37,22 @@ def run(args):
     assets='Z:'+str(args.assets.resolve()).replace('/','\\')
     (output/'config.ini').write_text(f'[Display]\nFullScreen=0\nWidth=854\nHeight=480\nBitDepth=32\nVSync=1\n[Assets]\nPath={assets}\nVersion=USA\nMods=mods\n[Save]\nPath=saves\n[Game]\nMode=OG\nSkipUnskippableFmv=1\nSkipDoorAnimations=1\nModernCamera=1\n[Debug]\nEnableDebug=0\n')
     keys=[(13,1000,150),(13,5000,150),(67,8000,150),(67,11000,150),(13,14000,150)]
-    keys += [(67,t,120) for t in range(18000,180000,1500)]
+    # Large frozen rooms can finish loading after the initial title keys.
+    # Repeat normal confirm/dialogue input through the observation window.
+    keys += [(key,18000+i*5000+offset,120) for i in range(55)
+             for key,offset in [(13,0),(67,1400)]]
     (output/'test-keys.txt').write_text(','.join(f'{key}:{start}-{hold}' for key,start,hold in keys)+'\n#1\n')
     env=dict(os.environ,WINEPREFIX=str(args.prefix.resolve()),WINEDEBUG='-all',RE1_DEBUGLOG='1',
              RE1_TEST_BACKGROUND='1',RE1_TEST_KEYS_FILE='test-keys.txt',RE1_ROOM3D_TRACE='1',
              RE1_GAMEPLAY_TEST_FILE='story-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_CAMERA_TRACE='1',
              __NV_PRIME_RENDER_OFFLOAD='1',__GLX_VENDOR_LIBRARY_NAME='nvidia',__VK_LAYER_NV_optimus='NVIDIA_only')
     env.pop('RE1_TEST_KEYS',None)
-    sequence=0;last_command=0;script_capture=False;free_since=None;result={}
+    sequence=0;last_command=0;script_shots=set();capture_context=[];free_since=None;result={}
     process=None;start=time.monotonic()
     try:
         with (output/'wine.log').open('w') as wine:
             process=subprocess.Popen(['wine','./residentevil.exe'],cwd=output,env=env,stdout=wine,stderr=subprocess.STDOUT)
-            while time.monotonic()-start<190 and process.poll() is None:
+            while time.monotonic()-start<args.timeout and process.poll() is None:
                 path=output/'re1_debug.log';log=path.read_text(errors='replace') if path.exists() else ''
                 winelog=(output/'wine.log').read_text(errors='replace')
                 if 'wine: Unhandled' in winelog:
@@ -65,10 +68,14 @@ def run(args):
                 now=time.monotonic()
                 if now-last_command>=1:
                     sequence+=1;last_command=now
-                    capture=bool(scripted and not script_capture) or bool(free_since and now-free_since>2)
+                    current=traces[-1] if traces else None
+                    shot=(current[1],re.search(r'cam=(\d+)',current[0])[1]) if current and (current[2]=='8' or current[3]=='1') else None
+                    capture=bool(shot and shot not in script_shots) or bool(free_since and now-free_since>2)
                     command='capture' if capture else 'inspect'
                     temporary=output/'story-command.tmp';temporary.write_text(f'{sequence} -1 0 {command}\n');temporary.replace(output/'story-command.txt')
-                    if scripted:script_capture=True
+                    if capture:
+                        capture_context.append(dict(sequence=sequence,scripted_camera=shot,elapsed=round(now-start,2)))
+                        if shot:script_shots.add(shot)
                 if free_since and now-free_since>4 and re.search(r'\[gameplay-test\] view=1 .*freeze=0 .*menu=0 lock=0',log[last_script:]):
                     result['passed']=True;break
                 time.sleep(.25)
@@ -83,6 +90,7 @@ def run(args):
             except subprocess.TimeoutExpired:process.kill();process.wait()
     frames=sorted(p.name for p in output.glob('gameplay-*.ppm'))
     result['frames']=frames
+    result['capture_context']=capture_context
     if len(frames)<2:result['passed']=False
     result.update(elapsed_seconds=round(time.monotonic()-start,2),mesh_sha256=hashes,
                   executable_sha256=hashlib.sha256((output/'residentevil.exe').read_bytes()).hexdigest(),
@@ -96,4 +104,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('exe','assets','fixtures','out','prefix'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--extra-room',type=Path,action='append',default=[])
+    p.add_argument('--timeout',type=float,default=300)
     raise SystemExit(run(p.parse_args()))

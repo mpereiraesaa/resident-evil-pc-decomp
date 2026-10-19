@@ -853,6 +853,18 @@ class HallDetailTests(unittest.TestCase):
         self.assertEqual(len(set(ends)), 4)                    # staggered from board to board
         self.assertLess(int((out[200, :, 0] == 5).sum()), 400)   # no joint right across the texture
 
+    def test_library_grout_boards_can_be_short_and_each_piece_toned(self):
+        from room3d_reading import _library_grout
+        pixels = np.full((400, 400, 3), 200, np.uint8)
+        out = _library_grout(pixels, {"tile": 1000, "grout": {"width": 10, "color": [5, 5, 5], "every": 250,
+                                                              "boards": True, "butts": 3, "tones": 0.2}})
+        column = out[:, 50, 0]
+        self.assertEqual(int((column == 5).sum()), 12)          # three butt joints across the first board
+        pieces = sorted({int(v) for v in column if v != 5})
+        self.assertEqual(len(pieces), 3)                        # one brightness per piece between them
+        self.assertTrue(all(160 <= v <= 240 for v in pieces))   # within 20% of the texture's
+        self.assertEqual(tuple(out[37, 100]), (5, 5, 5))        # the seams between boards stay where they were
+
     def test_grout_draws_a_joint_round_each_quadrant(self):
         from room3d_reading import _grout_tile
         tile = np.full((64, 64, 3), 200.0)
@@ -1057,6 +1069,37 @@ class StretchTests(unittest.TestCase):
                 pass
             self.assertEqual((Path(tmp) / 'out' / 'room4020.layout').read_text(), 'RE1LAYOUT 1\nstretch_x 7000 1000\n')
 
+    def test_action_zones_go_to_the_layout_in_original_coordinates(self):
+        from room3d_reading import action_zone_lines
+        reading = {'stretch_x': [[7000, 1000]],
+                   'action_zone': [{'slot': 1, 'x': 16425, 'z': 10450, 'width': 1335, 'depth': 500}]}
+        self.assertEqual(action_zone_lines(reading), ['zone 1 16425 10450 1335 500\n'])
+        self.assertEqual(action_zone_lines({}), [])
+        for bad in ({'slot': 24, 'x': 0, 'z': 0, 'width': 10, 'depth': 10},
+                    {'slot': 1, 'x': 32700, 'z': 0, 'width': 100, 'depth': 10},
+                    {'slot': 1, 'x': 0, 'z': 0, 'width': 0, 'depth': 10},
+                    {'slot': 1, 'x': 0.5, 'z': 0, 'width': 10, 'depth': 10},
+                    {'slot': 1, 'x': 0, 'z': 0, 'width': 10, 'depth': 10, 'lock': 2}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                action_zone_lines({'action_zone': [bad]})
+        with self.assertRaises(ValueError):
+            action_zone_lines({'action_zone': [{'slot': 1, 'x': 0, 'z': 0, 'width': 10, 'depth': 10}] * 2})
+
+    def test_action_zone_layout_without_widening_and_not_inherited(self):
+        from room3d_reading import build_reading, load_reading
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / 'ROOM4020.toml'
+            base.write_text('room = "ROOM4020"\nseed = 1\n[[action_zone]]\nslot = 3\nx = 2000\nz = 3000\nwidth = 800\n'
+                            'depth = 400\n[shell]\nfloor = 0\nceiling = -4200\n[[zone]]\nbox = [1764, 2250, 7074, 8136]\n')
+            try:
+                build_reading(base, ASSETS / 'Stage4' / 'ROOM4020.RDT', Path(tmp) / 'out')
+            except SystemExit:
+                pass
+            self.assertEqual((Path(tmp) / 'out' / 'room4020.layout').read_text(), 'RE1LAYOUT 1\nzone 3 2000 3000 800 400\n')
+            upper = Path(tmp) / 'ROOM4030.toml'
+            upper.write_text('room = "ROOM4030"\nbase = { reading = "ROOM4020", y = 6800 }\n')
+            self.assertNotIn('action_zone', load_reading(upper))   # slots belong to one RDT room
+
 
 class RealDoorTests(unittest.TestCase):
     """Doors stand in openings: the wall goes round them, the leaf is set back."""
@@ -1233,3 +1276,39 @@ class HallDetailTests(unittest.TestCase):
         rug = {"kind": "rug", "box": [0, 0, 1, 1], "floor": -6800}
         moved = _shift_y(rug, _Y_KEYS["object"], 6800)
         self.assertEqual((moved or rug)["floor"], 0)
+
+
+class TeaRoomDetailTests(unittest.TestCase):
+    """ROOM1040's lounge: padded camel-back sofas and a pointed arched window with glazing bars."""
+
+    SOFA = ('[[object]]\nkind = "sofa"\nstyle = "camelback"\nbox = [3000, 7400, 5100, 7964]\nfront = "south"\n'
+            'back_top = 1560\nback_ends = 1200\narms = ["west", "east"]\n%s')
+
+    def test_the_sofa_back_is_padded_and_closed(self):
+        _, flat = build(self.SOFA % 'back_pad = 0\npuff = 0\n')
+        _, padded = build(self.SOFA % '')
+        self.assertGreater(len(padded.lines), len(flat.lines) + 100)
+        # The back's flat face stands 150 in front of the box's north side; the pad swells 70 more.
+        front = [z for x, y, z in HallCarvingTests.verts(padded) if 3300 < x < 4800 and -1200 < y < -700]
+        self.assertLess(min(front), 7964 - 150 - 60)
+        failures = HallCarvingTests.audit_mesh(self, padded)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)
+
+    def test_a_pointed_curve_meets_over_its_axis(self):
+        from room3d_reading import pointed_curve
+        curve = pointed_curve(1000, -1500, 600, 840, segments=16)
+        self.assertEqual(len(curve), 17)
+        self.assertAlmostEqual(curve[0][0], 1600)          # the right springing
+        self.assertAlmostEqual(curve[-1][0], 400)          # the left one
+        apex = curve[8]
+        self.assertAlmostEqual(apex[0], 1000, places=6)    # the arcs meet over the axis
+        self.assertAlmostEqual(apex[1], -1500 - math.sqrt(840 ** 2 - 240 ** 2), places=6)
+
+    def test_a_pointed_window_has_glazing_bars_in_front_of_its_glass(self):
+        window = ('[[window]]\nwall = "west"\nat = 5000\nhalf = 600\nsill = -1500\nheight = 2400\narched = true\n'
+                  'frame = "wood"\n%s')
+        _, plain = build(window % 'pointed = 1.4\n')
+        _, glazed = build(window % 'pointed = 1.4\nglazing = { rows = 4, bar = 44, depth = 50 }\n')
+        self.assertGreater(len(glazed.lines), len(plain.lines))
+        apex = min(y for x, y, z in HallCarvingTests.verts(plain) if 4990 < z < 5010 and x < 1764 + 200)
+        self.assertLess(apex, -1500 - 2400 + 10)          # the head reaches the window's full height

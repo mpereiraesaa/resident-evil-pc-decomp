@@ -98,20 +98,30 @@ def soft_box(mesh, frame, u0, u1, y_top, y_bottom, w0, w1, bevel, material):
     mesh.poly_away(foot, material, inside)
 
 
-def cushion(mesh, frame, u0, u1, w0, w1, bottom, height, material, n=8, puff=0.35):
+def cushion(mesh, frame, u0, u1, w0, w1, bottom, height, material, n=8, puff=0.35, edge=0):
     """A pillow: a flat underside and a top that swells from its seams
-    (height 0 all round the edge) to `height` in the middle."""
+    (height `edge` all round, 0 by default) to `height` in the middle. With
+    an `edge`, sides `edge` high stand round the underside, so the top never
+    comes within a few units of it (they depth-fought at a seat's corners)."""
     def top(i, j):
         s, t = i / n, j / n
         f = (math.sin(math.pi * s) * math.sin(math.pi * t)) ** puff
-        return frame.at(u0 + s * (u1 - u0), bottom - height * f, w0 + t * (w1 - w0))
+        return frame.at(u0 + s * (u1 - u0), bottom - edge - (height - edge) * f, w0 + t * (w1 - w0))
     inside = frame.at((u0 + u1) / 2, bottom + 1, (w0 + w1) / 2)
     for i in range(n):
         for j in range(n):
             mesh.poly_away([top(i, j), top(i + 1, j), top(i + 1, j + 1), top(i, j + 1)], material, inside)
-    rim = [top(i, 0) for i in range(n)] + [top(n, j) for j in range(n)] + \
-          [top(i, n) for i in range(n, 0, -1)] + [top(0, j) for j in range(n, 0, -1)]
-    mesh.poly_away(rim, material, frame.at((u0 + u1) / 2, bottom - height / 2, (w0 + w1) / 2))
+    ring = [(i, 0) for i in range(n)] + [(n, j) for j in range(n)] + \
+           [(i, n) for i in range(n, 0, -1)] + [(0, j) for j in range(n, 0, -1)]
+    middle = frame.at((u0 + u1) / 2, bottom - height / 2, (w0 + w1) / 2)
+    if edge:
+        def foot(i, j):
+            return frame.at(u0 + i / n * (u1 - u0), bottom, w0 + j / n * (w1 - w0))
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            mesh.poly_away([top(*a), top(*b), foot(*b), foot(*a)], material, middle)
+        mesh.poly_away([foot(*k) for k in ring], material, middle)
+        return
+    mesh.poly_away([top(*k) for k in ring], material, middle)
 
 
 def bed_sheet(mesh, frame, u0, u1, w0, w1, top, hang, material, fold=26, thick=8, step=70, foot=70, bend=75.0, pleat=340.0):
@@ -718,8 +728,8 @@ def tulip_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="iron", plate
 
 def pendant(mesh, o, use):
     """A ceiling light (ROOM1040's corridor): a rod from the ceiling to a
-    small brass body with `arms` curved arms, each hanging a faceted glass
-    shade open at the bottom."""
+    small brass body with `arms` curved arms, each hanging a frosted glass
+    tulip shade (`segments` round) open and flared at the bottom."""
     x, z = o["at"]
     ceiling, low = o["ceiling"], o.get("y", o["ceiling"] + 500)
     metal, glass = use(o.get("material", "brass")), use(o.get("glass", "glow"))
@@ -732,7 +742,8 @@ def pendant(mesh, o, use):
         ex, ez = math.cos(a) * reach, math.sin(a) * reach
         path = [(x, low - 40, z), (x + ex * 0.5, low - 90, z + ez * 0.5), (x + ex, low - 40, z + ez), (x + ex, low + 20, z + ez)]
         polyline_tube(mesh, path, 10, metal, segments=6)
-        mesh.lathe(x + ex, z + ez, [(110, low + 220), (120, low + 160), (80, low + 60), (25, low + 20)], glass, segments=6)
+        mesh.lathe(x + ex, z + ez, [(128, low + 236), (118, low + 216), (112, low + 170), (96, low + 110), (66, low + 60),
+                                    (34, low + 28), (22, low + 20)], glass, segments=o.get("segments", 16))
 
 
 def camelback_sofa(mesh, o, floor, use):
@@ -759,8 +770,21 @@ def camelback_sofa(mesh, o, floor, use):
     w1 = W - 130 if frame.side("plus_w") in arms else W - 20
     n = max(1, int(round((w1 - w0) / o.get("cushion", 650))))
     span = (w1 - w0) / n
+    puff = o.get("puff", 55)
     for k in range(n):
-        soft_box(mesh, frame, 160, L - 20, seat_y, rail_top, w0 + k * span + 8, w0 + (k + 1) * span - 8, 45, fabric)
+        c0, c1 = w0 + k * span + 8, w0 + (k + 1) * span - 8
+        if not puff:
+            soft_box(mesh, frame, 160, L - 20, seat_y, rail_top, c0, c1, 45, fabric)
+            continue
+        # A boxed cushion: its sides, a piped front edge and a top that swells.
+        # The swelling top stands inside the box's flat top (over its
+        # chamfer the gap under the top's edge showed dark corners).
+        soft_box(mesh, frame, 160, L - 20, seat_y + 30, rail_top, c0, c1, 8, fabric)
+        cushion(mesh, frame, 172, L - 32, c0 + 12, c1 - 12, seat_y + 28, puff, fabric, n=10, puff=0.7, edge=18)
+        piping = [frame.at(L - 24, seat_y + 52, c0 + 20), frame.at(L - 24, seat_y + 52, c1 - 20)]
+        polyline_tube(mesh, piping, 12, fabric, segments=6)
+        for end in piping:                                   # rounded off where it runs into the corners
+            mesh.sphere(end, 12, fabric, rings=4, segments=6)
     # The back: a camel-back outline 150 deep standing on the seat rail.
     h_mid, h_end = o.get("back_top", 1500) - 260, o.get("back_ends", 1150) - 260
     steps = 12
@@ -773,6 +797,44 @@ def camelback_sofa(mesh, o, floor, use):
     prism(mesh, outline, tuple(origin), tuple(ew), tuple(up), 150, fabric)
     base = np.array(frame.at(75, rail_top, 0))
     polyline_tube(mesh, [tuple(base + ew * w + up * (v + 20)) for w, v in crest], 26, wood, segments=6)
+    pad = o.get("back_pad", 70)
+    if pad:
+        # The padded inside of the back: a face swelling `pad` toward the
+        # seat from the back's flat front, between the arms and from the
+        # cushions up to just under the crest rail, closed behind by its rim.
+        def crest_h(w):
+            return h_end + (h_mid - h_end) * math.sin(math.pi * w / W) ** 1.5
+        p0, p1 = w0 + 10, w1 - 10
+        v0 = rail_top - seat_y + 20
+        ns, nt = 12, 6
+
+        def P(i, j, back=False):
+            s, t = i / ns, j / nt
+            w = p0 + s * (p1 - p0)
+            v = v0 + t * (crest_h(w) - 50 - v0)
+            f = 0.05 + 0.95 * math.sin(math.pi * s) ** 0.5 * math.sin(math.pi * t) ** 0.7
+            return frame.at(150 + (0 if back else pad * f), rail_top - v, w)
+        mid = frame.at(150 + pad / 2, rail_top - v0 - 200, (p0 + p1) / 2)
+        behind = frame.at(75, rail_top - v0 - 200, (p0 + p1) / 2)
+        for i in range(ns):
+            for j in range(nt):
+                mesh.poly_away([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], fabric, behind)
+        # Its rim stands a little off the back (no face of it lies in the
+        # back's plane): a thin skirt down to the back, and closed there by
+        # one convex strip per column, the end columns taking the sides.
+        rim = [(i, 0) for i in range(ns)] + [(ns, j) for j in range(nt)] + \
+              [(i, nt) for i in range(ns, 0, -1)] + [(0, j) for j in range(nt, 0, -1)]
+        for (i0, j0), (i1, j1) in zip(rim, rim[1:] + rim[:1]):
+            mesh.poly_away([P(i0, j0), P(i1, j1), P(i1, j1, True), P(i0, j0, True)], fabric, mid)
+        for i in range(ns):
+            strip = [P(i + 1, 0, True)]
+            if i == ns - 1:
+                strip += [P(ns, j, True) for j in range(1, nt)]
+            strip += [P(i + 1, nt, True), P(i, nt, True)]
+            if i == 0:
+                strip += [P(0, j, True) for j in range(nt - 1, 0, -1)]
+            strip.append(P(i, 0, True))
+            mesh.poly_away(strip, fabric, mid)
     for side in arms:
         a, b = ends[side]
         frame.box(mesh, 150, L - 30, seat_y - 200, rail_top, a, b, fabric)

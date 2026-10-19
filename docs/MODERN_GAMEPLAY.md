@@ -868,6 +868,9 @@ g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
   tests/modern_stairs_test.cpp -Wl,--gc-sections -o build/modern-stairs-test
 ./build/modern-stairs-test
+g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+  tests/modern_layout_zone_test.cpp -Wl,--gc-sections -o build/modern-layout-zone-test
+./build/modern-layout-zone-test
 ```
 
 

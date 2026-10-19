@@ -64,6 +64,8 @@ ceiling_material = "plaster.upper"
 ceiling_group = "hall_ceiling"
 
 [[door]]            # camera0 native head rays measured on physical leaf Z5590; white-trial-v33d
+# Fine grey painted timber, neutral diffuse albedo; no baked black lower half.
+art_picture = "codex-stairwell-white-fourpanel-v1"
 wall = "south"
 span = [2415, 4132]
 top = -3920
@@ -93,6 +95,8 @@ leaf_panels = [
   { outer = [0.548828125, 0.55859375, 0.861328125, 0.931640625], inner = [0.587890625, 0.578125, 0.826171875, 0.912109375], depth = 25 },
 ]
 [[door]]            # cams2/3 hide the leaf; ROOM1180 shows the same three-panel door lit
+# HD-art-guided neutral albedo; preserve physical three-panel geometry and own hardware.
+art_picture = "codex-stairwell-threepanel-v1"
 wall = "south"
 span = [8700, 10500]
 top = -3400
@@ -567,6 +571,8 @@ edge_material = "wood"
 edges = ["north"]
 
 [[door]] # upper west leg, camera5
+# HD-art-guided neutral walnut texture; removes the source spotlight/black lower panels.
+art_picture = "codex-stairwell-brown-fourpanel-v1"
 level = 1
 wall = "south"
 line = 2914
@@ -608,6 +614,8 @@ leaf_panels = [
   { outer = [0.59765625, 0.52734375, 0.955078125, 0.962890625], inner = [0.654296875, 0.56640625, 0.875, 0.921875], depth = 25 },
 ]
 [[door]] # upper corridor, camera2
+# Same three-panel type as the lower storeroom, without the donor baked highlight.
+art_picture = "codex-stairwell-threepanel-v1"
 level = 1
 wall = "south"
 line = 10560
@@ -646,6 +654,10 @@ frame = "wood.corridor.jamb"
 frame_jamb = "wood.corridor.jamb"
 frame_head = "wood.corridor.head"
 [[door]] # upper east leg, camera3
+# Same muted blue-green six-panel finish as the lit opposite side; smooth HD albedo.
+art_picture = "codex-stairwell-blue-sixpanel-v2"
+# RC2073 has a plain rectangular surround, not a projecting cornice cap.
+frame_cap = false
 level = 1
 wall = "south"
 line = 4194
@@ -672,6 +684,9 @@ leaf_panels = [
   { outer = [0.5703125, 0.724609375, 0.87890625, 0.9296875], inner = [0.619140625, 0.748046875, 0.830078125, 0.904296875], depth = 25 },
 ]
 [[door]] # camera4 outer casing retained: projected X1890 edges1115..1167; recess parallax still open
+# Match the plain gallery surround in RC2074; the shadowed leaf shares the west-leg finish.
+frame_cap = false
+art_picture = "codex-stairwell-brown-fourpanel-v1"
 level = 1
 wall = "west"
 line = 1800
@@ -1342,6 +1357,14 @@ uv_origin = [1830, -8489, 12245]
 
 [[exemplar]]
 material = "wood.brown.jamb"
+
+# Fine walnut grain; preserve existing cell tessellation, orient by board.
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 2400
+contrast = 0.85
+gain = 0.87949237452058482
+uv_axes = "xy"
+uv_period = [240, 3600]
 room = "ROOM2070"
 camera = 5
 at = [3837.049730360743, -10055.3307950242, 2944.0]
@@ -1350,13 +1373,18 @@ b = [3833.765259450072, -8931.969142746884, 2944.0]
 dy = -6800
 side = 1200
 flatten_light = true
-contrast = 0.4
-gain = 1.8
-uv_axes = "xy"
 uv_origin = [2130, -10370, 2944]
 
 [[exemplar]]
 material = "wood.brown.head"
+
+# Fine walnut grain; preserve existing cell tessellation, orient by board.
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1000
+contrast = 0.85
+gain = 0.36654202847164713
+uv_axes = "yx"
+uv_period = [240, 2400]
 room = "ROOM2070"
 camera = 5
 at = [2700, -10350, 2944]
@@ -1365,9 +1393,6 @@ b = [2700, -10330, 2944]
 dy = -6800
 side = 500
 flatten_light = true
-contrast = 0.4
-gain = 1.8
-uv_axes = "xy"
 uv_origin = [2130, -10370, 2944]
 
 # Blue camera3: separate own mounting-plate and knuckle metal, raw source light retained.
@@ -1452,12 +1477,16 @@ b = [16300, -10415, 10570]
 dy = -6800
 side = 120
 flatten_light = true
-contrast = 0.45
-gain = 1.1
 uv_origin = [16125, -10460, 10570]
-uv_period = [3200, 50]
 material = "wood.corridor.jamb"
-uv_axes = "yx"
+
+# Fine walnut grain; preserve existing cell tessellation, orient by board.
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 240
+contrast = 0.85
+gain = 0.41877083338941579
+uv_axes = "xy"
+uv_period = [240, 3600]
 
 [[exemplar]] # own corridor camera2 plain outer head-board; grain follows each board
 room = "ROOM2070"
@@ -1468,12 +1497,16 @@ b = [16300, -10415, 10570]
 dy = -6800
 side = 120
 flatten_light = true
-contrast = 0.45
-gain = 1.1
 uv_origin = [16125, -10460, 10570]
-uv_period = [3200, 50]
 material = "wood.corridor.head"
-uv_axes = "xy"
+
+# Fine walnut grain; preserve existing cell tessellation, orient by board.
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 240
+contrast = 0.85
+gain = 0.41877083338941579
+uv_axes = "yx"
+uv_period = [240, 2400]
 
 # Round storage knob: original DOOR06.DOR model1, object table0x1434, vertex data0x61e4.
 # Leafheight6602,leaf-faceX143,knob-orderX130 give radius55/frontdepth151 at targetheight3400.

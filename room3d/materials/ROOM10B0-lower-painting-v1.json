@@ -1,0 +1,16 @@
+{
+  "status": "Private lower-canvas restoration candidate; not adopted or installed",
+  "generator": "built-in image_gen",
+  "asset": "build/texgen/library/codex-stairwell-country-house-painting-v1.png",
+  "sha256": "221101de6d3b296aee843683d229c036578f03667b94c49c18624a9e1b9baac8",
+  "prompt": "Use case: precise-object-edit. Asset type: diffuse canvas image for the lower stairwell's existing framed oil painting in a faithful Resident Evil mansion reconstruction. Image1 is the currently rectified canvas, contaminated by its photographed wooden frame and stretched offscreen pixels; image2 is the HD in-room source showing its intended subject. Restore ONE clean, unframed, straight-on rectangular oil landscape painting. Preserve the visible composition: a long pale cream classical country house with repetitive windows and columns, partially hidden among dense dark green shrubs in the lower half, tall narrow cypress/conifer trees rising behind the house, grey blue-green cloudy sky. Keep original muted cool green/brown/cream palette, subdued nineteenth-century landscape oil style, fine credible brushwork; NOT a modern photograph or bright fantasy. Reconstruct the top-left missing/corrupted area by continuing the same sky and treetops; preserve the house's position and recognisable visible facade. Remove ALL brown wooden frame, gold/black borders, wall, bevels, room perspective, photographed frame shadows and stretched pixel columns. Canvas art itself runs exactly edge-to-edge. Keep rectangular landscape proportions about 1.29:1. Neutral evenly illuminated matte canvas scan; no directional room lighting, glare, vignettes, black lower half, embossed relief or grunge overlay. No text, signature, people, new buildings, watermark or border. High-resolution fine oil-paint surface detail suited to close inspection. The separate 3D frame will be modeled by us.",
+  "references": [
+    "polish-20261019-painting/camera0-raw.png",
+    "build/hd-backgrounds/Stage1/RC10B0.webp"
+  ],
+  "limits": [
+    "Source views disagree on fine landscape details; choose clearest camera0 as composition reference.",
+    "Missing offscreen sky/trees reconstructed; not original recovered pixels.",
+    "Canvas/frame extent and relief require separate geometry verification."
+  ]
+}

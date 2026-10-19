@@ -16,18 +16,18 @@ backdrop = [3]
 # Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1).
 static_paint = true
 static_gain = 2.0
-static_brightness = { "marble.black" = 0.8, "marble.trim" = 0.55, "iron" = 0.5, "brass" = 1.5, "shade" = 0.9, "linen" = 0.6, "brass.lamp" = 0.7, "wood.desk" = 0.75, "wood.back" = 0.6, "plaster.ceiling" = 0.6 }
-[[exemplar]]            # plain plaster in the middle of the south wall, cam1
-material = "plaster"
-camera = 1
-at = [4000, -2600, 1764]
-side = 1200
-a = [5200, -2600, 1764]
-b = [4000, -3800, 1764]
-contrast = 0.35         # its stains repeated as mirrored hourglasses
-[[exemplar]]            # the ceiling panel: the walls' plaster, darker (every square of cam0's
-material = "plaster.ceiling"   # stained panel repeated its water stain as a grid of blots)
-like = "plaster"
+static_brightness = { "marble.black" = 0.8, "marble.trim" = 0.55, "iron" = 0.5, "brass" = 0.6, "shade" = 0.9, "linen" = 0.42, "brass.lamp" = 0.7, "wood.desk" = 0.5, "wood.back" = 0.55, "wood" = 0.55, "plaster" = 0.55, "plaster.ceiling" = 0.55, "stone.border" = 0.85, "parquet" = 0.32 }
+[[exemplar]]            # the stained grey plaster: generated 4K from cam0's west wall, hue from its lit part
+material = "plaster"    # (build/texgen/library/stained-grey-plaster.png)
+texture = "stained-grey-plaster"
+tile = 3000
+side = 1500
+contrast = 0.55       # the art's stains are sparse: at full strength its clouds read as grime
+[[exemplar]]            # the ceiling panel: generated 4K damp-stained plaster, cam0's tone
+material = "plaster.ceiling"   # (build/texgen/library/stained-ceiling-grey.png)
+texture = "stained-ceiling-grey"
+tile = 2500
+side = 1250
 [[exemplar]]            # the black marble dado over the skirting, cam1's west wall (the south
 material = "marble.black"   # wall's lit, dense feathers turned the dado grey and busy)
 camera = 1
@@ -46,63 +46,56 @@ at = [3800, 0, 8000]
 side = 700
 a = [4500, 0, 8000]
 b = [3800, 0, 8700]
-[[exemplar]]            # the border's parquet, cam1's east wall strip at its foot
-material = "parquet"
-camera = 1
-at = [6930, 0, 6150]
-side = 120
-a = [7050, 0, 6150]
-b = [6930, 0, 6270]
-[[exemplar]]            # its dark cobbled stone strip
-material = "stone.border"
-camera = 1
-at = [6655, 0, 6350]
-side = 200
-a = [6855, 0, 6350]
-b = [6655, 0, 6550]
-[[exemplar]]            # the dresser's left sliding door: straight dark walnut, cam2
-material = "wood"       # (its swirled back panel repeated as chevrons)
-camera = 2
-at = [5100, -600, 9234]
-side = 400
-a = [5500, -600, 9234]
-b = [5100, -1000, 9234]
-[[exemplar]]            # the dresser's back: lit walnut in its right bay, cam0 (cam2's left-bay
-material = "wood.back"  # swirl repeated as chevrons, its right bay is in shade)
-camera = 0
-at = [6740, -2400, 9850]
-side = 220
-a = [6960, -2400, 9850]
-b = [6740, -2180, 9850]
-contrast = 0.45         # a small square: its figure repeated as a wallpaper motif
-[[exemplar]]            # the open drawer's straight-grained floor, cam3 (the top's figure repeated as whorls)
+[[exemplar]]            # the border's parquet: the desk's golden walnut cut into short blocks (the
+material = "parquet"    # 120 art square blurred to smears up close)
+texture = "golden-walnut"
+tile = 880
+side = 440
+contrast = 0.6        # the art's border is muted: full golden figure read orange
+grout = { width = 8, color = [20, 12, 6], every = 220, boards = true }
+[[exemplar]]            # its cobbled stone strip: generated 4K irregular stones in dark joints, cam1's
+material = "stone.border"   # tones (build/texgen/library/cobble-mosaic.png; the 200 art square smeared)
+texture = "cobble-mosaic"
+tile = 900
+side = 450
+[[exemplar]]            # the dresser's carcass and sliding doors: the hall's straight dark walnut
+material = "wood"       # (build/texgen/library/hall-walnut.png)
+texture = "hall-walnut"
+tile = 1200
+side = 600
+[[exemplar]]            # the dresser's back: generated 4K figured walnut in cam2's tone
+material = "wood.back"  # (build/texgen/library/walnut-figured.png)
+texture = "walnut-figured"
+tile = 1400
+side = 700
+[[exemplar]]            # the desk: generated 4K golden walnut in cam3's tone (build/texgen/library/golden-walnut.png)
 material = "wood.desk"
-camera = 3
-at = [2890, -1150, 2830]
-side = 130
-a = [3020, -1150, 2830]
-b = [2890, -1150, 2960]
-[[exemplar]]
+texture = "golden-walnut"
+tile = 1200
+side = 600
+[[exemplar]]            # the dresser handles and the desk pull
 material = "brass"
-like = "wood.desk"
+texture = "gilt-frame"
+tile = 300
+side = 150
 [[exemplar]]
 material = "iron"
 like = "marble.black"
 contrast = 0.2
-[[exemplar]]            # the lamp's cream shade, cam1; also its stem and the chair's pale seat
-material = "shade"
-camera = 1
-at = [3580, -1920, 2150]
-side = 140
-a = [3440, -1920, 2150]
-b = [3580, -1800, 2150]
-contrast = 0.5
+[[exemplar]]            # the lamp's cream shade and stem: opal glass (build/texgen/library/opal-glass.png;
+material = "shade"      # the 140 square of it read flat)
+texture = "opal-glass"
+tile = 1600
+side = 800
 [[exemplar]]
 material = "brass.lamp"
 like = "shade"
-[[exemplar]]
+[[exemplar]]            # the chair's pale seat: woven cotton (build/texgen/library/linen-twill-pale.png)
 material = "linen"
-like = "shade"
+texture = "linen-twill-pale"
+tile = 300
+side = 150
+contrast = 2.5          # the weave, visible up close (cam3 looks down on the seat)
 
 [shell]
 floor = 0
@@ -292,7 +285,7 @@ at = [3310, 3150]
 facing = "south"
 half = 300
 seat_y = -720
-back = -1520
+back = -1250            # cams 1, 3: its crest stays under the desk's drawer
 material = "wood.desk"
 seat = "linen"
 splat_width = 0.22

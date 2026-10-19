@@ -225,6 +225,7 @@
     <ClInclude Include="src\marni\MarniSystem.h" />
     <ClInclude Include="src\marni\MarniDX.h" />
     <ClInclude Include="src\marni\ModernLighting.h" />
+    <ClInclude Include="src\marni\ModernLightingBake.h" />
     <ClInclude Include="src\marni\ModernLightingBytecode.h" />
     <ClInclude Include="src\marni\ModernLightingShader.h" />
     <ClInclude Include="src\marni\ModernPostShader.h" />

@@ -33,6 +33,23 @@ class DeploymentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'physical source/return/character mismatch'):
                 verify(root, profiles)
 
+    def test_offline_cache_rejects_changed_rig_and_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            verified = dict(snapshot_sha256='frozen', pairs=[dict(source='room1000')],
+                            files={'mods/Stage1/room1000.obj': 'geometry',
+                                   'mods/Stage1/room1000.lights': 'lighting'})
+            manifest = dict(snapshot_sha256='frozen', rooms=[dict(room='ROOM1000',
+                            mesh_sha256='geometry', rig_sha256='different lighting')])
+            path = root / 'cache-manifest.json'
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'cache source changed'):
+                installer.verified_caches(verified, path)
+            manifest['snapshot_sha256'] = 'another snapshot'
+            path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'another snapshot'):
+                installer.verified_caches(verified, path)
+
     def make_plan(self, root):
         target = root / 'play'; target.mkdir(); snapshot = root / 'snapshot'; snapshot.mkdir()
         (snapshot / 'snapshot.json').write_text('{}')

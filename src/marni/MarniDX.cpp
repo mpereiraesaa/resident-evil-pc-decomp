@@ -1856,6 +1856,25 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     Impl* p = m_pImpl;
     if (!p || !p->device || width <= 0 || height <= 0 || !rgbaPixels)
         return MARNI_NULL_HANDLE;
+    const char* cpuMips=std::getenv("RE1_CPU_MIPS");
+    UINT support=0;
+    if(!(width&(width-1)) && !(height&(height-1)) && !(cpuMips && cpuMips[0]=='1') &&
+       SUCCEEDED(p->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support)) &&
+       (support&D3D11_FORMAT_SUPPORT_MIP_AUTOGEN)){
+        D3D11_TEXTURE2D_DESC td={};td.Width=width;td.Height=height;td.ArraySize=1;
+        td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.SampleDesc.Count=1;
+        td.Usage=D3D11_USAGE_DEFAULT;td.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_RENDER_TARGET;
+        td.MiscFlags=D3D11_RESOURCE_MISC_GENERATE_MIPS;
+        ID3D11Texture2D* texture=nullptr;ID3D11ShaderResourceView* view=nullptr;
+        if(SUCCEEDED(p->device->CreateTexture2D(&td,nullptr,&texture))){
+            if(SUCCEEDED(p->device->CreateShaderResourceView(texture,nullptr,&view))){
+                p->context->UpdateSubresource(texture,0,nullptr,rgbaPixels,(UINT)width*4,0);
+                p->context->GenerateMips(view);
+                return (MarniHandle)p->AllocSlot(texture,view,width,height);
+            }
+            texture->Release();
+        }
+    }
     const std::vector<MarniMipLevel> levels =
         MarniBuildMipChain(width, height, (const unsigned char*)rgbaPixels);
     std::vector<D3D11_SUBRESOURCE_DATA> data(levels.size());

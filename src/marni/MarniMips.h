@@ -1,7 +1,8 @@
 // Mip chains for textures drawn at a distance (Room3D's tiled room surfaces).
 //
-// Both renderer backends build the chain on the CPU with the same box filter,
-// so a room looks the same under Direct3D 11 (Windows, Wine) and OpenGL.
+// CPU reference/fallback box filter shared by both backends. Power-of-two
+// room textures normally generate their chain on the GPU; NPOT textures and
+// RE1_CPU_MIPS=1 retain this exact filter for deterministic comparisons.
 #pragma once
 
 #include <vector>

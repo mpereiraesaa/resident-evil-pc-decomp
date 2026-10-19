@@ -769,17 +769,27 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
         if (p->slots[h].tex == 0) { handle = h; break; }
     }
     if (handle == MARNI_NULL_HANDLE) return MARNI_NULL_HANDLE;
-    const std::vector<MarniMipLevel> levels =
-        MarniBuildMipChain(width, height, (const unsigned char*)rgbaPixels);
+    // POT room textures use the GPU's box-filter mip generator. Keep the
+    // deterministic CPU path for NPOT images and explicit comparison runs.
+    const char* cpuMips=std::getenv("RE1_CPU_MIPS");
+    const bool gpuMips=!(width&(width-1)) && !(height&(height-1)) && !(cpuMips && cpuMips[0]=='1');
+    std::vector<MarniMipLevel> levels;
+    if(!gpuMips)levels=MarniBuildMipChain(width,height,(const unsigned char*)rgbaPixels);
     GLuint tex = 0;
     glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    for (size_t i = 0; i < levels.size(); ++i)
-        glTexImage2D(GL_TEXTURE_2D, (GLint)i, GL_RGBA8, levels[i].width, levels[i].height, 0,
-                     GL_RGBA, GL_UNSIGNED_BYTE, levels[i].rgba.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)levels.size() - 1);
+    if(gpuMips){
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);
+        int count=1;for(int size=std::max(width,height);size>1;size/=2)++count;
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,count-1);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    }else{
+        for(size_t i=0;i<levels.size();++i)
+            glTexImage2D(GL_TEXTURE_2D,(GLint)i,GL_RGBA8,levels[i].width,levels[i].height,0,GL_RGBA,GL_UNSIGNED_BYTE,levels[i].rgba.data());
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,(GLint)levels.size()-1);
+    }
     glBindTexture(GL_TEXTURE_2D, 0);
     p->slots[handle].tex = tex;
     p->slots[handle].w = width;

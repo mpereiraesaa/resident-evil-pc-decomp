@@ -5,6 +5,7 @@
 #include "Globals.h"
 #include "system/AssetPath.h"
 #include "system/ConfigFile.h"
+#include <cstdlib>
 
 // Forward declarations for local helpers
 static int  CheckSystemRequirements(void);
@@ -513,7 +514,15 @@ BOOL CreateGameWindow(int nCmdShow)
         return FALSE;
     }
     
-    ShowWindow(g_hWnd, nCmdShow);
+    // Port-only automated runs can present/read back without opening a test
+    // window on the user's desktop. Normal launches retain nCmdShow.
+    const char* hidden=std::getenv("RE1_TEST_HIDDEN");
+    const char* background=std::getenv("RE1_TEST_BACKGROUND");
+    const bool hiddenTest=hidden && hidden[0]=='1' && background && background[0]=='1' && std::getenv("RE1_TEST_KEYS_FILE");
+    ShowWindow(g_hWnd, hiddenTest?SW_HIDE:nCmdShow);
+    // A hidden window receives no OS activation event. Deliver the normal
+    // internal activation handler without changing desktop focus.
+    if(hiddenTest)SendMessage(g_hWnd,WM_ACTIVATE,WA_ACTIVE,0);
     
     // Disable IME
     ImmAssociateContext(g_hWnd, NULL);

@@ -1,0 +1,117 @@
+// Port addition: isolated, cancellable CPU preparation of static room lighting.
+// No original address. No game globals, task scheduler or graphics API calls.
+#pragma once
+#include "ModernLighting.h"
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <thread>
+#include <utility>
+
+namespace ModernLight {
+struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; };
+struct BakeCorner { V normal; float ao=1; };
+static_assert(sizeof(unsigned int)==4 && sizeof(V)==12 && sizeof(BakeCorner)==16,"32-bit bake cache layout");
+struct BakeInput { std::vector<BakeTriangle> triangles; Frame frame; std::string cacheDirectory; };
+struct BakeResult {
+    unsigned int ticket=0;
+    std::vector<BakeCorner> corners;
+    std::vector<unsigned char> atlas;
+    bool cached=false,failed=false;
+    double milliseconds[4]={}; // BVH, atlas, normals/AO, entire job
+};
+struct BakeKey { unsigned int a=2166136261u,b=0x9e3779b9u;
+    void bytes(const void* data,size_t size){const auto* p=(const unsigned char*)data;for(size_t i=0;i<size;++i){a=(a^p[i])*16777619u;b=(b+p[i])*0x85ebca6bu;b^=b>>13;}}
+};
+inline BakeKey bakeKey(const BakeInput& input){
+    BakeKey key;const unsigned int version=1;key.bytes(&version,sizeof(version));
+    for(const auto& t:input.triangles){for(V p:t.p)key.bytes(&p,sizeof(p));key.bytes(&t.material,sizeof(t.material));unsigned int caster=t.caster?1:0;key.bytes(&caster,sizeof(caster));}
+    key.bytes(input.frame.pos,sizeof(input.frame.pos));key.bytes(&input.frame.effects[2],sizeof(float));return key;
+}
+inline std::string bakeCachePath(const BakeInput& input,BakeKey key){
+    if(input.cacheDirectory.empty())return {};
+    char name[64];snprintf(name,sizeof(name),"/room-v1-%08x-%08x.bin",key.a,key.b);return input.cacheDirectory+name;
+}
+inline bool readBakeCache(const std::string& path,BakeKey key,size_t corners,BakeResult& result){
+    if(path.empty())return false;
+    FILE* f=fopen(path.c_str(),"rb");if(!f)return false;
+    unsigned int h[8]={};bool ok=fread(h,sizeof(h),1,f)==1;
+    const size_t pixels=6u*ShadowSize*MaxLights*ShadowSize*4u;
+    ok=ok && h[0]==0x424c3152u && h[1]==1 && h[2]==key.a && h[3]==key.b && h[4]==corners && h[5]==pixels;
+    if(ok){
+        result.corners.resize(corners);result.atlas.resize(pixels);
+        ok=fread(result.corners.data(),sizeof(BakeCorner),corners,f)==corners && fread(result.atlas.data(),1,pixels,f)==pixels && fgetc(f)==EOF && !ferror(f);
+        BakeKey payload;payload.bytes(result.corners.data(),corners*sizeof(BakeCorner));payload.bytes(result.atlas.data(),pixels);
+        ok=ok && payload.a==h[6] && payload.b==h[7];
+        for(const auto& c:result.corners)if(!std::isfinite(c.ao)||c.ao<0||c.ao>1||!std::isfinite(c.normal.x)||!std::isfinite(c.normal.y)||!std::isfinite(c.normal.z)||std::fabs(c.normal.length()-1)>0.01f)ok=false;
+    }
+    fclose(f);if(!ok){result.corners.clear();result.atlas.clear();}result.cached=ok;return ok;
+}
+inline void writeBakeCache(const std::string& path,BakeKey key,const BakeResult& result){
+    if(path.empty())return;
+    BakeKey payload;payload.bytes(result.corners.data(),result.corners.size()*sizeof(BakeCorner));payload.bytes(result.atlas.data(),result.atlas.size());
+    unsigned int h[8]={0x424c3152u,1,key.a,key.b,(unsigned int)result.corners.size(),(unsigned int)result.atlas.size(),payload.a,payload.b};
+    const std::string temporary=path+".tmp";FILE* f=fopen(temporary.c_str(),"wb");if(!f)return;
+    bool ok=fwrite(h,sizeof(h),1,f)==1 && fwrite(result.corners.data(),sizeof(BakeCorner),result.corners.size(),f)==result.corners.size() && fwrite(result.atlas.data(),1,result.atlas.size(),f)==result.atlas.size();
+    if(fclose(f)!=0)ok=false;
+    if(ok && std::rename(temporary.c_str(),path.c_str())!=0){std::remove(path.c_str());std::rename(temporary.c_str(),path.c_str());}
+    std::remove(temporary.c_str());
+}
+inline std::string bakePosition(V v,unsigned int material){char key[96];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%u",v.x,v.y,v.z,material);return key;}
+inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>& generation,unsigned int ticket,BakeResult& result){
+    const auto start=std::chrono::steady_clock::now();auto phase=start;
+    auto elapsed=[&](){auto now=std::chrono::steady_clock::now();double ms=std::chrono::duration<double,std::milli>(now-phase).count();phase=now;return ms;};
+    auto cancelled=[&](){return generation.load(std::memory_order_relaxed)!=ticket;};
+    result.ticket=ticket;const BakeKey key=bakeKey(input);const auto path=bakeCachePath(input,key);
+    if(cancelled())return false;
+    if(readBakeCache(path,key,input.triangles.size()*3,result)){result.milliseconds[3]=elapsed();return !cancelled();}
+    Scene scene;scene.frame=input.frame;std::vector<Tri> geometry;geometry.reserve(input.triangles.size());
+    for(const auto& t:input.triangles)if(t.caster)geometry.push_back({t.p[0],t.p[1],t.p[2]});
+    scene.geometry(std::move(geometry));result.milliseconds[0]=elapsed();if(cancelled())return false;
+    result.atlas=scene.shadowAtlas(&generation,ticket);result.milliseconds[1]=elapsed();if(cancelled())return false;
+    struct Adjacent{V normal;float area;};std::map<std::string,std::vector<Adjacent>> adjacent;
+    size_t index=0;
+    for(const auto& t:input.triangles){
+        if((index++%1024)==0 && cancelled())return false;
+        V cross=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]);float area=cross.length();
+        if(area>1e-4f)for(V p:t.p)adjacent[bakePosition(p,t.material)].push_back({cross.unit(),area});
+    }
+    std::map<std::string,float> aoCache;result.corners.reserve(input.triangles.size()*3);index=0;
+    for(const auto& t:input.triangles){
+        if((index++%256)==0 && cancelled())return false;
+        const V face=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();
+        for(V p:t.p){V n=face,smooth;for(const auto& a:adjacent[bakePosition(p,t.material)])if(a.normal.dot(face)>.707107f)smooth=smooth+a.normal*a.area;if(smooth.length()>1e-5f)n=smooth.unit();
+            char k[160];snprintf(k,sizeof(k),"%.1f,%.1f,%.1f,%.2f,%.2f,%.2f",p.x,p.y,p.z,n.x,n.y,n.z);
+            auto found=aoCache.find(k);float ao;
+            if(found==aoCache.end()){ao=scene.ao(p,n);aoCache[k]=ao;}else ao=found->second;
+            result.corners.push_back({n,ao});
+        }
+    }
+    result.milliseconds[2]=elapsed();if(cancelled())return false;
+    writeBakeCache(path,key,result);
+    result.milliseconds[3]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();return !cancelled();
+}
+// One bounded worker. Submitting a new room cancels stale work without joining
+// on the game thread. Graphics uploads are performed only by the caller.
+class BakeWorker {
+    std::atomic<unsigned int> generation{0};std::mutex mutex;std::condition_variable wake;
+    bool stopping=false;std::unique_ptr<BakeInput> pending;std::unique_ptr<BakeResult> ready;std::thread thread;
+    void loop(){
+        for(;;){std::unique_ptr<BakeInput> input;unsigned int ticket;
+            {std::unique_lock<std::mutex> lock(mutex);wake.wait(lock,[&](){return stopping || pending;});if(stopping)return;input=std::move(pending);ticket=generation.load();}
+            auto result=std::unique_ptr<BakeResult>(new BakeResult);
+            try{if(!bakeLighting(*input,generation,ticket,*result))continue;}catch(...){result->ticket=ticket;result->failed=true;}
+            std::lock_guard<std::mutex> lock(mutex);if(!stopping && ticket==generation.load())ready=std::move(result);
+        }
+    }
+public:
+    BakeWorker():thread([this](){loop();}){}
+    ~BakeWorker(){ {std::lock_guard<std::mutex> lock(mutex);stopping=true;++generation;pending.reset();}wake.notify_one();thread.join();}
+    unsigned int submit(BakeInput input){std::lock_guard<std::mutex> lock(mutex);unsigned int ticket=++generation;pending.reset(new BakeInput(std::move(input)));ready.reset();wake.notify_one();return ticket;}
+    void cancel(){std::lock_guard<std::mutex> lock(mutex);++generation;pending.reset();ready.reset();}
+    std::unique_ptr<BakeResult> poll(unsigned int ticket){std::lock_guard<std::mutex> lock(mutex);if(ready && ready->ticket==ticket)return std::move(ready);return {};}
+};
+} // namespace ModernLight

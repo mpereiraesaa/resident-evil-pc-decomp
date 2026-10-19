@@ -10,10 +10,12 @@
 #include "../system/AssetPath.h"
 #include "../system/PngImage.h"
 #include "../marni/MarniDX.h"
+#include "../marni/ModernLightingBake.h"
 #include "../marni/MarniSystem.h"
 #include "SpriteRenderer.h"
 #include "TmdRenderer.h"
 #include "dc/ArrangeStages.h"
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -176,6 +178,9 @@ int s_modernVertices=0;
 ModernLight::Scene s_lighting;
 MarniHandle s_shadowAtlas=0,s_dustTexture=0;
 bool s_lightingBuilt=false, s_modernLit=false;
+unsigned int s_bakeRenderCalls=0; // Port-only responsiveness telemetry.
+unsigned int s_bakeTicket=0; // Port-only background preparation generation.
+ModernLight::BakeWorker& LightingWorker(){static ModernLight::BakeWorker worker;return worker;}
 RoomCameraBasis s_lightingCamera;
 float s_lightingTime=0;
 bool s_meshFailed = false;
@@ -557,64 +562,75 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
     return index;
 }
 
+struct DecodedMaterialTexture {
+    std::vector<unsigned char> rgba;
+    int width=0,height=0;
+};
+// Workers own their file/decoder buffers and never access game/renderer state.
+DecodedMaterialTexture DecodeMaterialTexture(const std::string& path)
+{
+    DecodedMaterialTexture result;
+    std::unique_ptr<FILE,int(*)(FILE*)> file(fopen(path.c_str(),"rb"),fclose);if(!file)return result;
+    if(fseek(file.get(),0,SEEK_END)!=0){file.reset();return result;}
+    const long length=ftell(file.get());
+    if(length<=0 || (size_t)length>kMaxPngBytes || fseek(file.get(),0,SEEK_SET)!=0){file.reset();return result;}
+    std::vector<unsigned char> encoded((size_t)length);
+    const size_t read=fread(encoded.data(),1,encoded.size(),file.get());file.reset();
+    if(read!=encoded.size())return result;
+    if(!PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height) ||
+       result.width<=0 || result.height<=0 || (size_t)result.width*result.height>kMaxTexturePixels)
+        result=DecodedMaterialTexture();
+    return result;
+}
+
+// A slot owns exactly one decoder thread. join() publishes its result before
+// reuse/destruction; no futures/TLS ABI dependency is needed by the Win32 port.
+struct PendingMaterialTexture {
+    std::thread worker;DecodedMaterialTexture result;
+    ~PendingMaterialTexture(){if(worker.joinable())worker.join();}
+    void start(std::string path){
+        auto decode=[this,path](){try{result=DecodeMaterialTexture(path);}catch(...){result=DecodedMaterialTexture();}};
+        try{worker=std::thread(decode);}catch(...){decode();}
+    }
+    DecodedMaterialTexture get(){if(worker.joinable())worker.join();return std::move(result);}
+};
+
 void LoadMaterialTextures(const std::string& objDirectory,
                           std::vector<Material>* materials)
 {
-    MarniDX* dx = Marni_DX();
-    if (dx == NULL) return;
-    for (size_t i = 0; i < materials->size(); ++i) {
-        Material& material = (*materials)[i];
-        if (!material.used || material.diffuseMap[0] == '\0') continue;
-        // Materials that name the same image share its texture: the generated
-        // 4K library maps are large, one upload each is enough.
-        bool shared = false;
-        for (size_t j = 0; j < i && !shared; ++j) {
-            const Material& earlier = (*materials)[j];
-            if (earlier.texture != MARNI_NULL_HANDLE && strcmp(earlier.diffuseMap, material.diffuseMap) == 0) {
-                material.texture = earlier.texture;
-                shared = true;
-            }
-        }
-        if (shared) continue;
-        const std::string textureName(material.diffuseMap);
-        const std::string relative = objDirectory + textureName;
-        if (!IsSafeRelativeAssetPath(textureName) || relative.size() >= 512)
-            continue;
-
-        char normalized[520];
-        const char* texturePath = plat_normalize_path(relative.c_str(), normalized,
-                                                       sizeof(normalized));
-        FILE* file = fopen(texturePath, "rb");
-        if (file == NULL) {
-            dbg_printf("[room3d] missing material texture %s\n", texturePath);
-            continue;
-        }
-        if (fseek(file, 0, SEEK_END) != 0) { fclose(file); continue; }
-        const long length = ftell(file);
-        if (length <= 0 || (size_t)length > kMaxPngBytes ||
-            fseek(file, 0, SEEK_SET) != 0) {
-            fclose(file);
-            dbg_printf("[room3d] invalid material texture size: %s\n", texturePath);
-            continue;
-        }
-        std::vector<unsigned char> encoded((size_t)length);
-        const size_t read = fread(encoded.data(), 1, encoded.size(), file);
-        fclose(file);
-        if (read != encoded.size()) continue;
-
-        std::vector<unsigned char> rgba;
-        int width = 0, height = 0;
-        if (!PngDecodeRGBA(encoded.data(), encoded.size(), &rgba, &width, &height) ||
-            width <= 0 || height <= 0 || (size_t)width * height > kMaxTexturePixels) {
-            dbg_printf("[room3d] invalid PNG material texture: %s\n", texturePath);
-            continue;
-        }
-        // With its mip chain: the room's floors and walls are seen across the
-        // hall and at grazing angles (MarniMips.h, the anisotropic samplers).
-        material.texture = dx->CreateTextureMipmapped(width, height, rgba.data());
-        if (material.texture == MARNI_NULL_HANDLE)
-            dbg_printf("[room3d] could not upload material texture: %s\n", texturePath);
+    MarniDX* dx=Marni_DX();if(!dx)return;
+    struct Job{size_t material;std::string path;};std::vector<Job> jobs;
+    std::vector<int> source(materials->size(),-1);
+    for(size_t i=0;i<materials->size();++i){
+        Material& m=(*materials)[i];if(!m.used || !m.diffuseMap[0])continue;
+        for(size_t j=0;j<i;++j)if(source[j]>=0 && !strcmp((*materials)[j].diffuseMap,m.diffuseMap)){source[i]=source[j];break;}
+        if(source[i]>=0)continue;
+        const std::string name(m.diffuseMap),relative=objDirectory+name;
+        if(!IsSafeRelativeAssetPath(name) || relative.size()>=512)continue;
+        char normalized[520];const char* path=plat_normalize_path(relative.c_str(),normalized,sizeof(normalized));
+        source[i]=(int)i;jobs.push_back({i,path});
     }
+    // At most two in-flight image jobs: overlap file/PNG work with GPU upload
+    // without one thread or a retained decoded image for every room material.
+    PendingMaterialTexture pending[2];size_t scheduled=0;
+    auto launch=[&](size_t slot){
+        const auto path=jobs[scheduled++].path;
+        pending[slot].start(path);
+    };
+    for(size_t slot=0;slot<2 && scheduled<jobs.size();++slot)launch(slot);
+    for(size_t i=0;i<jobs.size();++i){
+        DecodedMaterialTexture decoded;
+        try{decoded=pending[i%2].get();}catch(...){/* invalid/allocation-failed image retains its fallback */}
+        if(scheduled<jobs.size())launch(i%2);
+        Material& m=(*materials)[jobs[i].material];
+        if(decoded.rgba.empty()){dbg_printf("[room3d] could not decode material texture %s\n",jobs[i].path.c_str());continue;}
+        // Only the render thread calls the graphics API. POT mip generation
+        // uses the GPU; NPOT/explicit comparisons retain the CPU reference.
+        m.texture=dx->CreateTextureMipmapped(decoded.width,decoded.height,decoded.rgba.data());
+        if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload material texture: %s\n",jobs[i].path.c_str());
+    }
+    for(size_t i=0;i<source.size();++i)if(source[i]>=0 && (size_t)source[i]!=i)
+        (*materials)[i].texture=(*materials)[source[i]].texture;
 }
 
 bool BasisFromPoints(RoomCameraBasis* basis, const float from[3], const float to[3]);
@@ -1143,6 +1159,7 @@ bool LoadRoomMesh()
             for (int k = 0; k < kMeshViews; ++k) previousDx->DestroyMeshBuffer(s_meshViews[k].indices);
         }
         s_meshVertices = 0;
+        if(s_bakeTicket){LightingWorker().cancel();s_bakeTicket=0;s_bakeRenderCalls=0;}
         s_modernVertices=0; s_shadowAtlas=0; s_dustTexture=0; s_lighting=ModernLight::Scene(); s_lightingBuilt=false; s_modernLit=false;
         s_meshFailed = false;
         s_rayGrid.built = false;
@@ -1168,6 +1185,7 @@ bool LoadRoomMesh()
     if (Marni_DX() == NULL) return false;
     if (s_loadAttempted) return s_loaded;
     s_loadAttempted = true;
+    const auto meshLoadStart=std::chrono::steady_clock::now();
 
     char relativePath[96];
     sprintf_s(relativePath, sizeof(relativePath), "Stage%X/room%X%02X%d.obj",
@@ -1552,6 +1570,7 @@ bool LoadRoomMesh()
     for (size_t i = 0; i < s_materials.size(); ++i)
         dbg_printf("[room3d] material %u %s\n", (unsigned int)i, s_materials[i].name);
     s_loaded = true;
+    dbg_printf("[room3d] mesh/material preparation: %.1f ms\n",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-meshLoadStart).count());
     dbg_printf("[room3d] loaded %s (%u triangles)\n", path,
                (unsigned int)s_triangles.size());
     return true;
@@ -1814,51 +1833,74 @@ bool DetailEnabled()
 
 bool UploadMeshVertices(bool lit)
 {
-    std::vector<MarniMeshVertex> vertices(s_triangles.size() * 3);
-    if(lit && !s_lightingBuilt){
-        std::vector<ModernLight::Tri> triangles;
-        for(const Triangle& t:s_triangles){
-            const char* name=s_materials[t.material].name;
-            if(strstr(name,"glass") || strstr(name,"glow") || s_materials[t.material].surface[3]>0) continue;
-            triangles.push_back({{t.v[0].x,t.v[0].y,t.v[0].z},{t.v[1].x,t.v[1].y,t.v[1].z},{t.v[2].x,t.v[2].y,t.v[2].z}});
-        }
-        s_lighting.geometry(std::move(triangles));
-        const auto pixels=s_lighting.shadowAtlas();
-        s_shadowAtlas=Marni_DX()->CreateTexture(6*ModernLight::ShadowSize,ModernLight::MaxLights*ModernLight::ShadowSize,32,pixels.data(),NULL,NULL);
-        s_lightingBuilt=s_shadowAtlas!=0;
-        dbg_printf("[modern-light] static shadow atlas ready=%d\n",s_lightingBuilt?1:0);
-        if(!s_lightingBuilt)return false;
-    }
-    struct Adjacent {ModernLight::V normal;float area;};
-    std::map<std::string,std::vector<Adjacent>> adjacent;
-    const auto positionKey=[](const Vertex&v,int material){char key[96];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%d",v.x,v.y,v.z,material);return std::string(key);};
-    if(lit)for(const Triangle&t:s_triangles){ModernLight::V a(t.v[0].x,t.v[0].y,t.v[0].z),b(t.v[1].x,t.v[1].y,t.v[1].z),c(t.v[2].x,t.v[2].y,t.v[2].z);auto cross=(b-a).cross(c-a);float area=cross.length();if(area>1e-4f)for(const Vertex&v:t.v)adjacent[positionKey(v,t.material)].push_back({cross.unit(),area});}
-    std::map<std::string,float> aoCache;
-    for (size_t i = 0; i < s_triangles.size(); ++i) {
-        for (int k = 0; k < 3; ++k) {
-            const Vertex& v = s_triangles[i].v[k];
-            const Triangle& t=s_triangles[i];
-            ModernLight::V a(t.v[0].x,t.v[0].y,t.v[0].z), b(t.v[1].x,t.v[1].y,t.v[1].z), c(t.v[2].x,t.v[2].y,t.v[2].z);
-            ModernLight::V n=(b-a).cross(c-a).unit();
-            if(lit){ModernLight::V smooth;for(const auto& face:adjacent[positionKey(v,t.material)])if(face.normal.dot(n)>.707107f)smooth=smooth+face.normal*face.area;if(smooth.length()>1e-5f)n=smooth.unit();}
-            float ao=1,emission=0,r=v.r,g=v.g,blue=v.b;
-            if(lit){
-                const Material& m=s_materials[t.material];
-                r=m.diffuseMap[0]?1:m.r;g=m.diffuseMap[0]?1:m.g;blue=m.diffuseMap[0]?1:m.b;
-                emission=m.surface[3];
-                // Weld coincident corners by position and face normal for deterministic AO.
-                char key[160];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%.2f,%.2f,%.2f",v.x,v.y,v.z,n.x,n.y,n.z);
-                auto found=aoCache.find(key);if(found==aoCache.end()){ao=s_lighting.ao({v.x,v.y,v.z},n);aoCache[key]=ao;}else ao=found->second;
+    const auto start=std::chrono::steady_clock::now();
+    std::unique_ptr<ModernLight::BakeResult> prepared;
+    if(lit){
+        if(!s_bakeTicket){
+            ModernLight::BakeInput input;input.frame=s_lighting.frame;
+            input.triangles.reserve(s_triangles.size());
+            for(const auto& t:s_triangles){
+                const Material& m=s_materials[t.material];ModernLight::BakeTriangle item;
+                item.material=(unsigned int)t.material;
+                item.caster=!(strstr(m.name,"glass") || strstr(m.name,"glow") || m.surface[3]>0);
+                for(int k=0;k<3;++k)item.p[k]={t.v[k].x,t.v[k].y,t.v[k].z};
+                input.triangles.push_back(item);
             }
-            const MarniMeshVertex out = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
-                                          r,g,blue,v.a,n.x,n.y,n.z,ao,emission,v.density };
-            vertices[i * 3 + k] = out;
+            const char* cache=std::getenv("RE1_LIGHTING_CACHE_DIR");
+            char executableDirectory[520]={};
+            if(cache && cache[0])input.cacheDirectory=cache;
+            else if(plat_exe_dir(executableDirectory,sizeof(executableDirectory)))
+                input.cacheDirectory=std::string(executableDirectory)+"/lighting-cache";
+            // Read-only installations still render; caching is optional.
+            if(!input.cacheDirectory.empty())plat_mkdir(input.cacheDirectory.c_str());
+            s_bakeTicket=LightingWorker().submit(std::move(input));
+            dbg_printf("[modern-light] background preparation queued: %u triangles\n",(unsigned int)s_triangles.size());
+        }
+        ++s_bakeRenderCalls;
+        prepared=LightingWorker().poll(s_bakeTicket);
+        if(prepared && prepared->failed){
+            dbg_printf("[modern-light] background preparation failed; direct-light fallback retained\n");
+            prepared.reset();
+        }
+        // Keep presenting the same room, with per-pixel direct lighting and
+        // flat normals, while static shadows/contact detail prepare. No task
+        // or graphics API call is made by the worker, and no frame waits for it.
+        if(s_modernVertices && !prepared)return true;
+    }
+    std::vector<MarniMeshVertex> vertices(s_triangles.size()*3);
+    for(size_t i=0;i<s_triangles.size();++i){
+        const Triangle& t=s_triangles[i];
+        ModernLight::V a(t.v[0].x,t.v[0].y,t.v[0].z),b(t.v[1].x,t.v[1].y,t.v[1].z),c(t.v[2].x,t.v[2].y,t.v[2].z);
+        const auto flat=(b-a).cross(c-a).unit();
+        for(int k=0;k<3;++k){
+            const Vertex& v=t.v[k];const Material& m=s_materials[t.material];
+            const auto n=prepared?prepared->corners[i*3+k].normal:flat;
+            const float ao=prepared?prepared->corners[i*3+k].ao:1;
+            const float r=lit?(m.diffuseMap[0]?1:m.r):v.r;
+            const float g=lit?(m.diffuseMap[0]?1:m.g):v.g;
+            const float blue=lit?(m.diffuseMap[0]?1:m.b):v.b;
+            vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,v.tu,v.tv,v.du,v.dv,r,g,blue,v.a,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
         }
     }
-    int& buffer=lit?s_modernVertices:s_meshVertices;
-    buffer = vertices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
-        vertices.data(), (unsigned int)(vertices.size() * sizeof(MarniMeshVertex)), false);
-    return buffer != 0;
+    MarniHandle atlas=0;
+    if(lit && (!s_shadowAtlas || prepared)){
+        std::vector<unsigned char> white;
+        if(!prepared)white.assign(6*ModernLight::ShadowSize*ModernLight::MaxLights*ModernLight::ShadowSize*4,255);
+        const auto& pixels=prepared?prepared->atlas:white;
+        atlas=Marni_DX()->CreateTexture(6*ModernLight::ShadowSize,ModernLight::MaxLights*ModernLight::ShadowSize,32,pixels.data(),NULL,NULL);
+        if(!atlas)return false;
+    }
+    const int buffer=vertices.empty()?0:Marni_DX()->CreateMeshBuffer(vertices.data(),(unsigned int)(vertices.size()*sizeof(MarniMeshVertex)),false);
+    if(!buffer){if(atlas)Marni_DX()->DestroyTexture(atlas);return false;}
+    int& destination=lit?s_modernVertices:s_meshVertices;
+    if(destination)Marni_DX()->DestroyMeshBuffer(destination);destination=buffer;
+    if(atlas){if(s_shadowAtlas)Marni_DX()->DestroyTexture(s_shadowAtlas);s_shadowAtlas=atlas;}
+    if(prepared){
+        s_lightingBuilt=true;
+        dbg_printf("[modern-light] background preparation ready: cached=%d BVH=%.1f shadow=%.1f normals_AO=%.1f total=%.1f ms render_calls=%u\n",prepared->cached?1:0,prepared->milliseconds[0],prepared->milliseconds[1],prepared->milliseconds[2],prepared->milliseconds[3],s_bakeRenderCalls);
+    }
+    dbg_printf("[modern-light] render-thread mesh upload: %.1f ms (%u triangles)\n",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(),(unsigned int)s_triangles.size());
+    return true;
 }
 
 // The draws Room3D_Render's CPU passes make for one view, as index ranges
@@ -1949,7 +1991,7 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
     static const bool cpu = std::getenv("RE1_ROOM3D_CPU") != NULL;
     if (cpu || s_sourceView || s_meshFailed) {s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}
     int& vertices=s_modernLit?s_modernVertices:s_meshVertices;
-    if (vertices == 0 && !UploadMeshVertices(s_modernLit)) {
+    if ((vertices == 0 || (s_modernLit && !s_lightingBuilt)) && !UploadMeshVertices(s_modernLit)) {
         s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
         dbg_printf("[room3d] gpu mesh unavailable, projecting on the CPU\n");
         return false;
@@ -2080,15 +2122,18 @@ bool Room3D_IsActive(void)
     // drawing the room here would overwrite menu fills queued before 3D.
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE)) != 0) return false;
-    if (!LoadRoomMesh() || g_sceneRenderParam <= 0 || Marni_DX() == NULL)
-        return false;
+    // Validate the frame before touching room assets. At startup the global
+    // room index is zero, but no RDT camera exists yet; loading that unrelated
+    // room's 4K textures delayed the logos/title despite drawing no room.
+    RoomCameraBasis camera;
+    if (plat_video_is_active() || g_sceneRenderParam <= 0 || Marni_DX() == NULL ||
+        !BuildRoomCameraBasis(&camera) || !LoadRoomMesh())return false;
     // A script may take the camera, but never replace a modern room with its
     // old picture. Classic fixed-camera mode retains authored backdrop slots.
     if (!ModernCamera_Enabled() && g_roomCameraId < 32 &&
         (s_backdropCameras & (1u << g_roomCameraId)) != 0)
         return false;
-    RoomCameraBasis camera;
-    return BuildRoomCameraBasis(&camera);
+    return true;
 }
 
 // The RDT's per-camera mask sprites exist so the player can pass behind
@@ -2408,6 +2453,8 @@ bool Room3D_MeshAvailable(void)
 {
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE)) != 0) return false;
+    if(plat_video_is_active() || !g_RdtPointer ||
+       (unsigned int)g_roomCameraId >= (unsigned int)g_RdtPointer->cameras_count)return false;
     return LoadRoomMesh() && Marni_DX() != NULL;
 }
 

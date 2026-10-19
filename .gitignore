@@ -24,3 +24,6 @@ re1.lock
 
 # Python bytecode caches
 __pycache__/
+
+# Rebuildable modern lighting preparation cache (not authored game data).
+lighting-cache/

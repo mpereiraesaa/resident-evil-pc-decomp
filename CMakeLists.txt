@@ -157,6 +157,7 @@ target_include_directories(residentevil PRIVATE src)
 # Shared modern lighting headers (Windows lists the same files in Game.vcxproj).
 target_sources(residentevil PRIVATE
     src/marni/ModernLighting.h
+    src/marni/ModernLightingBake.h
     src/marni/ModernLightingBytecode.h
     src/marni/ModernLightingShader.h
     src/marni/ModernPostShader.h

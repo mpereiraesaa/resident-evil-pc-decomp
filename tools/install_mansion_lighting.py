@@ -9,6 +9,8 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+import re
+import struct
 from pathlib import Path
 import shutil
 import tempfile
@@ -38,7 +40,42 @@ def game_processes(target):
     return result
 
 
-def plan_install(snapshot, baseline, target, executable, profiles):
+def verified_caches(verified, manifest_path):
+    """Bind offline caches to this exact frozen source geometry and rig."""
+    manifest_path = Path(manifest_path).resolve()
+    manifest = json.loads(manifest_path.read_text())
+    if manifest['snapshot_sha256'] != verified['snapshot_sha256']:
+        raise ValueError('Lighting cache belongs to another snapshot')
+    expected = {pair['source'] for pair in verified['pairs']}
+    rows = manifest['rooms']
+    if len(rows) != len(expected) or {row['room'].lower() for row in rows} != expected:
+        raise ValueError('Incomplete or duplicate lighting cache coverage')
+    files = {}
+    for row in rows:
+        room = row['room'].lower()
+        prefix = f'mods/Stage{room[4]}/{room}'
+        if (row['mesh_sha256'] != verified['files'][prefix + '.obj'] or
+                row['rig_sha256'] != verified['files'][prefix + '.lights']):
+            raise ValueError(f'Lighting cache source changed: {room}')
+        name = row['cache']
+        if not re.fullmatch(r'room-v1-[0-9a-f]{8}-[0-9a-f]{8}\.bin', name):
+            raise ValueError('Unsafe lighting cache filename')
+        path = manifest_path.parent / name
+        if not path.resolve().is_relative_to(manifest_path.parent) or sha(path) != row['sha256']:
+            raise ValueError('Lighting cache hash mismatch')
+        with path.open('rb') as handle:
+            header = struct.unpack('<8I', handle.read(32))
+        if (header[0:2] != (0x424c3152, 1) or
+                header[2:4] != tuple(int(part, 16) for part in name[8:-4].split('-')) or
+                not 0 < header[4] <= 600000 or header[4] != row['triangles'] * 3 or
+                header[5] != 6 * 128 * 32 * 128 * 4 or
+                path.stat().st_size != 32 + header[4] * 16 + header[5]):
+            raise ValueError('Invalid lighting cache layout')
+        files['lighting-cache/' + name] = (path, row['sha256'])
+    return files
+
+
+def plan_install(snapshot, baseline, target, executable, profiles, cache_manifest=None):
     snapshot, target, executable = snapshot.resolve(), target.resolve(), executable.resolve()
     verified = verify(snapshot, profiles)
     if executable.read_bytes()[:2] != b'MZ':
@@ -71,6 +108,13 @@ def plan_install(snapshot, baseline, target, executable, profiles):
             raise ValueError(f'Unsafe target path: {destination}')
         entries.append(dict(relative=relative, source=str(snapshot / relative),
                             sha256=digest, before=current_sha(destination)))
+    if cache_manifest:
+        for relative, (source, digest) in sorted(verified_caches(verified, cache_manifest).items()):
+            destination = target / relative
+            if not destination.resolve().is_relative_to(target):
+                raise ValueError('Unsafe lighting cache destination')
+            entries.append(dict(relative=relative, source=str(source), sha256=digest,
+                                before=current_sha(destination)))
     entries.append(dict(relative='residentevil.exe', source=str(executable),
                         sha256=sha(executable), before=current_sha(target / 'residentevil.exe')))
     return dict(schema=1, snapshot=str(snapshot), snapshot_sha256=verified['snapshot_sha256'],
@@ -150,6 +194,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--cache-manifest', type=Path)
     for key in ('snapshot', 'baseline', 'target', 'exe'):
         parser.add_argument('--' + key, type=Path)
     parser.add_argument('--profiles', type=Path, default=Path(__file__).resolve().parents[1] / 'room3d/lighting')
@@ -159,7 +204,7 @@ def main():
     else:
         if not all((args.snapshot, args.baseline, args.target, args.exe)):
             parser.error('Planning requires --snapshot, --baseline, --target and --exe')
-        plan = plan_install(args.snapshot, args.baseline, args.target, args.exe, args.profiles)
+        plan = plan_install(args.snapshot, args.baseline, args.target, args.exe, args.profiles, args.cache_manifest)
         args.plan.parent.mkdir(parents=True, exist_ok=True)
         args.plan.write_text(json.dumps(plan, indent=2) + '\n')
         print(f"Planned {plan['changed_files']} changed files for {plan['variants']} room variants")

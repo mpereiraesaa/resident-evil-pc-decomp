@@ -66,6 +66,7 @@
     X(PFNGLFRAMEBUFFERTEXTURE2DPROC, glFramebufferTexture2D) \
     X(PFNGLCHECKFRAMEBUFFERSTATUSPROC, glCheckFramebufferStatus) \
     X(PFNGLDELETEFRAMEBUFFERSPROC, glDeleteFramebuffers) \
+    X(PFNGLGENERATEMIPMAPPROC,         glGenerateMipmap)                       \
     X(PFNGLTEXIMAGE2DPROC,             glTexImage2D)                           \
     X(PFNGLCOPYTEXSUBIMAGE2DPROC, glCopyTexSubImage2D) \
     X(PFNGLTEXSUBIMAGE2DPROC,          glTexSubImage2D)                       \

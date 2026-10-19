@@ -21,8 +21,11 @@ bool ModernCamera_Enabled(){return configured;}
 void ModernCamera_Update(){++cameraUpdates;assert(g_roomId==3);assert(ModernStairs_TransitionActive());}
 void ModernCamera_ContinueSharedModel(){++cameraContinuations;assert(ModernStairs_TransitionActive());}
 unsigned char room_file_stage(){return g_stageId;}
-unsigned int Room3D_MeshFingerprint(){return 1;}
-bool Room3D_AssetMeshFingerprint(unsigned int,unsigned int,unsigned int,unsigned int* hash){*hash=2;return destinationAvailable;}
+unsigned int Room3D_MeshFingerprint(){assert(false && "Navigation must not instantiate room graphics");return 1;}
+bool Room3D_AssetMeshFingerprint(unsigned int stage,unsigned int room,unsigned int variant,unsigned int* hash){
+    if(stage==(unsigned int)room_file_stage()+1 && room==g_roomId && variant==((g_main_state_flags&MSF_CHAR_VARIANT)?1u:0u)){*hash=1;return true;}
+    *hash=2;return destinationAvailable;
+}
 bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=0;return hasFloor;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     assert(which==1);

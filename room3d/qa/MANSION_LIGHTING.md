@@ -196,3 +196,36 @@ instrumented hall run measures ~14,095 ms synchronous CPU shadow tracing,
 This confirms a render-thread loading stall. Navigation fingerprint checks also
 unnecessarily instantiate the full visual room. Performance fixes and fresh
 runtime checks are required before calling this deployment final.
+
+
+## Performance follow-up
+
+The blocking bake has been moved to a single isolated/cancellable worker and
+content-bound cache; decoding has two bounded workers; POT mip generation is on
+the GPU. Startup validates its camera before loading room assets, and navigation
+hash checks no longer instantiate room graphics. PNG scanline allocation and
+Huffman/LZ decoding were optimized with byte-parity/bounds regression coverage.
+See `docs/MODERN_LIGHTING_PERFORMANCE.md` for thread ownership, cache format,
+validation and the remaining cold-asset cost.
+
+Evidence in `build/qa/mansion-atmosphere/`:
+
+- `performance-cold-cancel`: enters the right stairs while hall work is pending;
+  stale work is superseded. Correct 85,479-triangle room completes its 7.4 s
+  uncached bake with 447 render calls while preparing; all three stops reached.
+- `performance-warm-linux` and `performance-warm-d3d11-v2`: all three hall stops
+  reached in each, all six full-size captures reviewed. Both consume the same
+  portable native-generated cache; final lighting is retained. Windows resumes
+  about 60 presented/s after its asset-load interval.
+- `performance-warm-d3d11` (without v2) was stopped: hidden-window activation was
+  missing. It is not a pass. The explicit internal activation fix is exercised
+  by the succeeding v2 run.
+- `lighting-cache-v5/cache-manifest.json`: all 44 offline source bakes, verified
+  on readback, bound to source OBJ/rig and cache hashes (~581 MiB). The headless
+  baker reproduces the actual runtime hall cache key exactly.
+- `gpu-corona-skip/results.json` retains all moving-shadow/bloom/light-31 gates;
+  `gpu-mips/results.json` compares actual GPU mips against CPU RGBA box filtering.
+
+Final executable/cache installation and production-folder smoke are recorded
+below after the last PNG optimization build. Earlier interrupted production
+smoke remains an explicit non-pass.

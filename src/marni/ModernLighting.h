@@ -2,6 +2,7 @@
 // Shared, deterministic scene/shadow math; no OS or graphics API dependencies.
 #pragma once
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -327,7 +328,7 @@ class Scene
             return V(-u, v, -1).unit();
         }
     }
-    std::vector<unsigned char> shadowAtlas() const
+    std::vector<unsigned char> shadowAtlas(const std::atomic<unsigned int>* generation=nullptr,unsigned int ticket=0) const
     {
         int w = 6 * ShadowSize, h = MaxLights * ShadowSize;
         std::vector<unsigned char> pixels(w * h * 4, 255);
@@ -336,6 +337,7 @@ class Scene
                 for (int y = 0; y < ShadowSize; ++y)
                     for (int x = 0; x < ShadowSize; ++x)
                     {
+                        if(x==0 && generation && generation->load(std::memory_order_relaxed)!=ticket)return {};
                         V dir = cubeDirection(f, 2 * (x + .5f) / ShadowSize - 1,
                                               2 * (y + .5f) / ShadowSize - 1);
                         float r = frame.pos[l][3];

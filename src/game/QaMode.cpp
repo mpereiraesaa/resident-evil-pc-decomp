@@ -288,6 +288,7 @@ bool QaMode_Turbo(void)
 }
 
 // Once per game tick, after the camera update.
+extern bool Room3D_ModernLightingActive(void); // Port-only QA readiness gate.
 void QaMode_Update(void)
 {
     if (!QaEnabled()) return;
@@ -365,8 +366,16 @@ void QaMode_Update(void)
 
     switch (s_phase) {
     case kWaiting:
+        // Lighting inspection must not credit provisional first-use shading.
+        // Gameplay and rendering continue while its isolated worker prepares.
+        if (CurrentRoom().points.empty() && s_pass < 2) s_pass = 2;
+        if (const char* wait=std::getenv("RE1_QA_WAIT_LIGHTING")){
+            if(wait[0]=='1' && s_pass>0){
+                g_bModernCamera=true; // room-change setup temporarily selected fixed view
+                if(!Room3D_ModernLightingActive())break;
+            }
+        }
         if (s_ticks >= kStartTicks) {
-            if (CurrentRoom().points.empty() && s_pass < 2) s_pass = 2;
             if (Points().empty()) { NextRoom(); break; }
             BeginPass();
             StartWalking();

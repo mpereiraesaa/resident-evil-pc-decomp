@@ -16,7 +16,6 @@ extern bool ModernCamera_Active(void);
 extern bool ModernCamera_Enabled(void);
 extern void ModernCamera_Update(void);
 extern void ModernCamera_ContinueSharedModel(void);
-extern unsigned int Room3D_MeshFingerprint(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
 extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
 extern float Room3D_Raycast(const float[3], const float[3], float, int);
@@ -100,7 +99,13 @@ void Load() {
         dbg_printf("[modern-stairs] invalid or oversized profile; original stairs retained\n");
         return;
     }
-    if (version>=2 && (!hasFingerprint || fingerprint!=Room3D_MeshFingerprint())) {
+    // Revision validation needs only OBJ bytes, not its decoded textures or
+    // GPU resources. In particular, prologue room setup must not load the
+    // complete modern room merely to validate a small navigation sidecar.
+    unsigned int currentFingerprint=0;
+    if (version>=2 && (!hasFingerprint ||
+        !Room3D_AssetMeshFingerprint((unsigned int)stage+1,g_roomId,variant,&currentFingerprint) ||
+        fingerprint!=currentFingerprint)) {
         s_ramps.clear();s_portals.clear();s_arrivals.clear();
         dbg_printf("[modern-stairs] mesh revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
         return;

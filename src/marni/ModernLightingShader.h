@@ -96,7 +96,9 @@ F3 mlFinish(F3 radiance,F3 p,F3 camera){
  }
  // Emissive-source optical glow: occluded by geometry, independent of exposure.
  F3 ray=normalize(p-camera);
- for(int l=0;l<32;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-camera;float along=dot(delta,ray);float d=length(delta-ray*along);float radius=max(mlShape[l].z*3.0,50.0);
+ // Mansion profiles use material bloom. Avoid all corona/shadow samples when
+ // that optional optical effect is disabled, rather than multiplying by zero.
+ if(mlEffects.x>0.0)for(int l=0;l<32;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-camera;float along=dot(delta,ray);float d=length(delta-ray*along);float radius=max(mlShape[l].z*3.0,50.0);
   float visible=step(0.0,along)*step(along,distanceToEye+radius)*mlVisibility(camera,l);
   scatter+=mlColor[l].xyz*(exp(-d*d/(radius*radius))*mlEffects.x*mlFlicker(l)*visible);
  }

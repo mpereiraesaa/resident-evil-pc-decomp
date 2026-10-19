@@ -125,6 +125,13 @@ collision records, door/action zones, and arrivals of doors into the room.
   un-widened wall line, and occlusion is tested against the un-widened mesh
   (`load_reading(path, stretch=False)`).
 - Walk the widened space in game with a QA plan (section 6).
+- A door whose art is wider than its original zone (the player stands at
+  the visible leaf and nothing answers): `[[action_zone]]` with `slot` (the
+  runtime action slot, `[layout] action slot N` in the debug log), `x`, `z`,
+  `width`, `depth` in the original room's coordinates. Written to the same
+  `.layout` file; the runtime replaces only that slot's zone on its copied
+  record (lock, destination and type unchanged) and then widens it like
+  any zone. Not inherited through `base`; return copies carry it.
 
 ### 4.4 Doors
 

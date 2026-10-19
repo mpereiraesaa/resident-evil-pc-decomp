@@ -1,7 +1,9 @@
 // Port addition: a Room3D room widened beyond its original walls (see
 // ModernLayout.h). The RDT on disk is untouched; the stretch is applied to the
 // loaded copy's collision and to copies of the door/action records, so saves,
-// and scripts keep the original data.
+// and scripts keep the original data. A reading's [[action_zone]] (`zone`
+// lines) also redraws one action slot's zone on that copy, for a door whose
+// art is wider than its original zone (tests/modern_layout_zone_test.cpp).
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "../platform/platform.h"
@@ -14,6 +16,7 @@
 #include <cstring>
 namespace {
 const int kMaxRules = 4;
+const int kMaxZones = 8;
 struct Layout {
     int key;                     // (file stage << 16) | (room << 8) | variant, -1 = none read
     int count;
@@ -21,6 +24,8 @@ struct Layout {
     int delta[kMaxRules];        // > 0: x >= at moves +delta; < 0: x <= at moves -|delta|
     int bands;                   // shift_x: lo < x < hi moves by delta (a colonnade drawn in)
     int lo[kMaxRules], hi[kMaxRules], shift[kMaxRules];
+    int zones;                   // zone: an action slot's zone redrawn (x, z, width, depth)
+    int slot[kMaxZones], zone[kMaxZones][4];
 };
 // The current room's layout and the last destination looked up (doors into a
 // widened room are set one room before it loads).
@@ -42,6 +47,7 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     layout->key = key;
     layout->count = 0;
     layout->bands = 0;
+    layout->zones = 0;
     char relative[128], resolved[520], normalized[520];
     snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.layout",
              stage + 1, stage + 1, room, variant);
@@ -57,6 +63,17 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     }
     while (fgets(line, sizeof(line), f)) {
         int at = 0, delta = 0, lo = 0, hi = 0;
+        int slot = 0, x = 0, z = 0, w = 0, d = 0;
+        if (sscanf(line, "zone %d %d %d %d %d", &slot, &x, &z, &w, &d) == 5 && layout->zones < kMaxZones &&
+                slot >= 0 && slot < 24 && x >= 0 && z >= 0 && w > 0 && d > 0 && x + w <= 32767 && z + d <= 32767) {
+            layout->slot[layout->zones] = slot;
+            layout->zone[layout->zones][0] = x;
+            layout->zone[layout->zones][1] = z;
+            layout->zone[layout->zones][2] = w;
+            layout->zone[layout->zones][3] = d;
+            layout->zones++;
+            continue;
+        }
         if (sscanf(line, "shift_x %d %d %d", &lo, &hi, &delta) == 3 && layout->bands < kMaxRules &&
                 lo >= 0 && hi > lo && hi < 65536 && delta > -16384 && delta < 16384) {
             layout->lo[layout->bands] = lo;
@@ -74,8 +91,8 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
         }
     }
     fclose(f);
-    dbg_printf("[layout] Stage%X room %02X: %d stretch rule(s), %d shifted band(s)\n",
-               stage + 1, room, layout->count, layout->bands);
+    dbg_printf("[layout] Stage%X room %02X: %d stretch rule(s), %d shifted band(s), %d action zone(s)\n",
+               stage + 1, room, layout->count, layout->bands, layout->zones);
 }
 
 int Stretch(const Layout& layout, int x) {
@@ -137,9 +154,17 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
     unsigned char copy[sizeof(s_records[0])];
     memcpy(copy, record, (size_t)recordSize);
     bool changed = false;
+    Read(&s_current, room_file_stage(), g_roomId, Variant());
+    // A zone the reading redraws (a door whose art is wider than its
+    // original zone), in the original room's coordinates; the record's other
+    // fields (lock, destination, type) stay as the RDT has them.
+    for (int i = 0; i < s_current.zones; ++i) {
+        if ((unsigned int)s_current.slot[i] != slot) continue;
+        for (int k = 0; k < 4; ++k) *(unsigned short*)(copy + 2 * k) = (unsigned short)s_current.zone[i][k];
+        changed = true;
+    }
     // The zone (u16 x, z, width, depth): both X ends stretched, so a zone at a
     // moved wall reaches from where it was to where the wall is now.
-    Read(&s_current, room_file_stage(), g_roomId, Variant());
     if (s_current.count || s_current.bands) {
         const int x0 = *(unsigned short*)(copy + 0);
         const int x1 = x0 + *(unsigned short*)(copy + 4);

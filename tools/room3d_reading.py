@@ -790,6 +790,40 @@ def arch_ring(mesh, along, centre_y, r_in, r_out, z_wall, z_front, material, seg
                            material, inside)
 
 
+def pointed_curve(along, spring_y, half, radius, segments=16):
+    """A pointed (two-centred) arch's curve over the span along +- half,
+    springing at spring_y, each side an arc of `radius` (>= half) centred on
+    the springing line: (x, y) from the right springing over the apex to the
+    left one. Concentric curves (a casing's outer edge) keep the centres:
+    pass half and radius both grown by the same width."""
+    inner = radius - half                         # each centre's distance from the axis, opposite side
+    apex = math.acos(min(1.0, inner / radius))    # angle at which the arcs meet over the axis
+    k = segments // 2
+    right = [(along - inner + radius * math.cos(apex * t / k), spring_y - radius * math.sin(apex * t / k)) for t in range(k + 1)]
+    return right + [(2 * along - x, y) for x, y in reversed(right[:-1])]
+
+
+def pointed_ring(mesh, along, spring_y, half, radius, width, z_wall, z_front, material, segments=16):
+    """The pointed arch's casing: the band `width` wide outside its curve,
+    standing from the wall plane z_wall to z_front (face, inner and outer
+    edges, ends closed on the jambs), like arch_ring for a round head."""
+    inner = pointed_curve(along, spring_y, half, radius, segments)
+    outer = pointed_curve(along, spring_y, half + width, radius + width, segments)
+    for t in range(len(inner) - 1):
+        (i0, i1), (o0, o1) = inner[t:t + 2], outer[t:t + 2]
+        mid = ((i0[0] + o1[0]) / 2, (i0[1] + o1[1]) / 2, (z_wall + z_front) / 2)
+        mesh.poly_away([(i0[0], i0[1], z_front), (o0[0], o0[1], z_front), (o1[0], o1[1], z_front), (i1[0], i1[1], z_front)],
+                       material, mid)
+        mesh.poly_away([(i0[0], i0[1], z_wall), (i0[0], i0[1], z_front), (i1[0], i1[1], z_front), (i1[0], i1[1], z_wall)],
+                       material, mid)
+        mesh.poly_away([(o0[0], o0[1], z_wall), (o0[0], o0[1], z_front), (o1[0], o1[1], z_front), (o1[0], o1[1], z_wall)],
+                       material, mid)
+    for i_, o_ in ((inner[0], outer[0]), (inner[-1], outer[-1])):
+        mid = ((i_[0] + o_[0]) / 2, i_[1] - 50, (z_wall + z_front) / 2)
+        mesh.poly_away([(i_[0], i_[1], z_wall), (o_[0], o_[1], z_wall), (o_[0], o_[1], z_front), (i_[0], i_[1], z_front)],
+                       material, mid)
+
+
 def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
     """A band on a zone edge (facing into the zone, like wall_rect) whose
     bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
@@ -1790,6 +1824,9 @@ class Builder:
                     eu = (0, 0, 1) if d[0] > 0 else (0, 0, -1)
                     if self.reading.get("static_paint") and w.get("art"):
                         glass = self._art_leaf(origin, eu, (0, -1, 0), 2 * half, height, w, "glass")
+                    if w.get("pointed"):
+                        self._pointed_side_window(w, side, line, along, half, sill, height, x, d, glass, stone)
+                        continue
                     mesh.rect(origin, eu, (0, -1, 0), 2 * half, height - half, glass)
                     n = 10
                     arch = [(x, top + half - half * math.sin(math.pi * t / n), along + half * math.cos(math.pi * t / n))
@@ -1808,6 +1845,47 @@ class Builder:
                     mesh.rect(origin, eu, (0, -1, 0), 2 * half, height, glass)
                     for za in (along - half - 120, along + half):
                         mesh.box((min(line, x) - 100, top - 120, za), (max(line, x) + 100, sill, za + 120), stone)
+
+    def _pointed_side_window(self, w, side, line, along, half, sill, height, x, d, glass, casing):
+        """A pointed arched window on a west/east wall (ROOM1040's lounge):
+        the glass under a two-centred head (`pointed` = the arcs' radius over
+        the half-span, 1.4 a little sharper than equilateral's 2), the casing
+        `casing_width` wide round it on two jambs and a sill, and with
+        `glazing = {rows, bar, depth}` modelled bars in front of the glass: a
+        centre mullion, transoms dividing the straight part in `rows`, and a
+        Y of two bars from the springing to the head."""
+        mesh, n = self.mesh, 16
+        radius = half * w["pointed"]
+        rise = math.sqrt(radius ** 2 - (radius - half) ** 2)
+        spring = sill - height + rise
+        cw = w.get("casing_width", 160)
+        curve = pointed_curve(along, spring, half, radius, n)
+        mesh.poly_away([(x, sill, along + half)] + [(x, y, z) for z, y in curve] + [(x, sill, along - half)], glass,
+                       (x - d[0] * 50, spring, along))
+        swapped = _SwapXZ(mesh)
+        for za in (along - half - cw, along + half):
+            swapped.box((za, spring, min(line, x) - 90), (za + cw, sill, max(line, x) + 90), casing)
+        pointed_ring(swapped, along, spring, half, radius, cw, line, x + d[0] * 90, casing, segments=n)
+        swapped.box((along - half - cw - 100, sill, min(line, x) - 170), (along + half + cw + 100, sill + 180, max(line, x) + 170),
+                    casing)
+        g = w.get("glazing")
+        if not g:
+            return
+        bar, depth = g.get("bar", 44), g.get("depth", 50)
+        bx = x + d[0] * (depth / 2 + 4)
+
+        def bar_box(z0, z1, y0, y1):
+            mesh.box((bx - depth / 2, y0, z0), (bx + depth / 2, y1, z1), casing)
+        bar_box(along - bar / 2, along + bar / 2, spring, sill)                  # centre mullion
+        rows = g.get("rows", 4)
+        for k in range(1, rows + 1):                                            # transoms, the top one at the springing
+            y = sill - (sill - spring) * k / rows
+            bar_box(along - half, along + half, y - bar / 2, y + bar / 2)
+        # The Y: two bars from the mullion's head out to the arch.
+        for sgn in (-1, 1):
+            tip = min(curve, key=lambda p: abs(p[0] - (along + sgn * half * 0.62)))
+            furniture.polyline_tube(mesh, [(bx, spring, along), (bx, (spring + tip[1]) / 2 - 60, along + sgn * half * 0.35),
+                                           (bx, tip[1], tip[0])], bar / 2, casing, segments=6)
 
     def paintings(self):
         for p in self.items("painting"):
@@ -3537,7 +3615,8 @@ def load_reading(path, stretch=True):
                   "projection_fade", "projection_facing", "tile_brightness", "untiled", "unpainted", "shiny", "vertex_headroom",
                   "exemplar")
     static = base.get("static_paint")
-    for key in ("hide", "backdrop", "room", "title", "seed", "art_offset") + (() if static else paint_keys):
+    # action_zone: slots belong to one RDT room, never to a reading built on it.
+    for key in ("hide", "backdrop", "room", "title", "seed", "art_offset", "action_zone") + (() if static else paint_keys):
         base.pop(key, None)
     for e in base.get("exemplar", []):
         # Static paint: the base's squares, moved with it, cut from its room's art.
@@ -3699,7 +3778,10 @@ def _library_grout(pixels, e):
     neighbouring slabs do not repeat. With `boards = true` the joints run
     only down the texture (floorboards, `every` apart, along its grain)
     and each board has one butt joint across it, staggered from its
-    neighbours'."""
+    neighbours'. `butts` puts that many butt joints on each board (shorter
+    boards), and `tones` (0..1) gives every piece between them its own
+    brightness, scattered that much about the texture's, as boards cut from
+    different planks are."""
     out = np.asarray(pixels, np.float32).copy()
     n = out.shape[0]
     g = e["grout"]
@@ -3711,11 +3793,21 @@ def _library_grout(pixels, e):
     if not g.get("boards"):
         out[lines, :] = color
         return out.astype(np.uint8)
+    butts, tones = g.get("butts", 1), g.get("tones", 0.0)
+    rng = np.random.default_rng(count * 7919 + butts)
     for k in range(count):
-        y = int((k * 0.618 + 0.21) % 1.0 * n)
-        rows = [(y + i) % n for i in range(-half, half)]
-        out[np.ix_(rows, range(k * n // count + half, (k + 1) * n // count - half))] = color
-    return out.astype(np.uint8)
+        cols = range(k * n // count + half, (k + 1) * n // count - half)
+        starts = sorted(int(((k * 0.618 + 0.21) % 1.0 + m / butts + (rng.uniform(-0.12, 0.12) / butts if butts > 1 else 0.0)) % 1.0 * n)
+                        for m in range(butts))
+        if tones:
+            for m, y0 in enumerate(starts):
+                y1 = starts[(m + 1) % butts] + (n if m + 1 == butts else 0)
+                rows = [(y0 + i) % n for i in range(y1 - y0)]
+                out[np.ix_(rows, cols)] *= 1.0 + tones * rng.uniform(-1.0, 1.0)
+        for y in starts:
+            rows = [(y + i) % n for i in range(-half, half)]
+            out[np.ix_(rows, cols)] = color
+    return np.clip(out, 0, 255).astype(np.uint8)
 
 
 def _grout_tile(tile, e):
@@ -3832,6 +3924,29 @@ def apply_headroom_gains(mesh, spec, out, clip=0.02):
         print(f"{material}: vertex headroom x{gain:.2f} moved into its texture")
 
 
+def action_zone_lines(reading):
+    """`[[action_zone]]` { slot, x, z, width, depth }: the zone of the room's
+    action record in that runtime slot (door or action, g_RoomActionTable
+    index) replaced on its loaded copy, in the original room's coordinates
+    (ModernLayout then widens it like any other zone); its lock, destination
+    and type stay as the RDT has them. For a door the art makes wider than
+    the original zone. Lines of the .layout file."""
+    lines, slots = [], set()
+    for z in reading.get("action_zone", []):
+        values = [z.get(k) for k in ("slot", "x", "z", "width", "depth")]
+        if (set(z) - {"slot", "x", "z", "width", "depth"}
+                or any(isinstance(v, bool) or not isinstance(v, int) for v in values)):
+            raise ValueError("action_zone needs integer slot, x, z, width and depth")
+        slot, x, zz, w, d = values
+        if not (0 <= slot < 24) or slot in slots:
+            raise ValueError("action_zone slot must be 0..23 and given once")
+        if x < 0 or zz < 0 or w < 1 or d < 1 or x + w > 32767 or zz + d > 32767:
+            raise ValueError("action_zone must lie within 0..32767 and have a size")
+        slots.add(slot)
+        lines.append(f"zone {slot} {x} {zz} {w} {d}\n")
+    return lines
+
+
 def build_reading(path, rdt, out, originals=None):
     reading = load_reading(path)
     builder = Builder(reading, rdt)
@@ -3840,12 +3955,15 @@ def build_reading(path, rdt, out, originals=None):
     name = reading["room"].lower()
     (out / f"{name}.cameras").write_text(builder.hides_text())
     layout = out / f"{name}.layout"
-    if reading.get("stretch_x") or reading.get("shift_x"):
+    zones = action_zone_lines(reading)
+    if reading.get("stretch_x") or reading.get("shift_x") or zones:
         # ModernLayout (src/game/ModernLayout.cpp): the same widening for the
-        # room's collision, its door zones and the arrivals of doors into it.
+        # room's collision, its door zones and the arrivals of doors into it;
+        # and the action zones the reading redraws.
         layout.write_text("RE1LAYOUT 1\n"
                           + "".join(f"shift_x {int(lo)} {int(hi)} {int(d)}\n" for lo, hi, d in reading.get("shift_x", []))
-                          + "".join(f"stretch_x {int(at)} {int(d)}\n" for at, d in reading.get("stretch_x", [])))
+                          + "".join(f"stretch_x {int(at)} {int(d)}\n" for at, d in reading.get("stretch_x", []))
+                          + "".join(zones))
     elif layout.exists():
         layout.unlink()
     write_mtl(out, name, builder.palette.spec)

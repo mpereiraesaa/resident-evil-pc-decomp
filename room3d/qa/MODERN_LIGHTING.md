@@ -40,3 +40,9 @@ acceptance, combat readability, Jill and later cutscenes require further play
 review. Dynamic shadows use capsules, not exact animated mesh silhouettes.
 Static geometry shadows are rebuilt at visit load. Existing rail/fixture/art
 geometry defects remain open; no room acceptance claim follows from these checks.
+
+The latest executable also passed a three-view legacy control with
+`RE1_MODERN_LIGHTING=0`: no modern atlas was built, all stops were reached,
+the camera-transition smoke passed, and the original baked appearance was
+directly reviewed. Its reviewed raw duplicates were losslessly verified/pruned.
+Evidence: `build/qa/modern-lighting/legacy-control/review.json`.

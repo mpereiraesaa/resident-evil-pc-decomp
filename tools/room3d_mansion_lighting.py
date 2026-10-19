@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Resolve authored mansion light profiles and the fixtures already in room readings.
+
+Profiles describe lighting, never geometry. Source storeys and return visits share
+one physical profile with an explicit Y translation. Source references remain in
+the exported provenance so a missing/extra lamp cannot be hidden by a room count.
+"""
+from pathlib import Path
+import copy
+import json
+import math
+import tomllib
+
+MAX_LIGHTS = 32
+
+
+def deep_merge(base, overlay):
+    result = copy.deepcopy(base)
+    for key, value in overlay.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = deep_merge(result[key], value)
+        else:
+            result[key] = copy.deepcopy(value)
+    return result
+
+
+def load_profile(path, chain=()):
+    path = Path(path).resolve()
+    if path in chain:
+        raise ValueError('cyclic lighting profile inheritance')
+    data = tomllib.loads(path.read_text())
+    parent = data.pop('inherit', None)
+    if parent:
+        if Path(parent).name != parent:
+            raise ValueError('profile inheritance must name a sibling')
+        data = deep_merge(load_profile(path.with_name(parent+'.toml'), (*chain, path)), data)
+    return data
+
+
+def profile_path(directory, room):
+    room = room.upper()
+    if room[4] in '67':
+        room = room[:4]+str(int(room[4])-5)+room[5:]
+    return Path(directory)/(room[:-1]+'0.toml')
+
+
+def collect_sources(reading, rdt):
+    # Use the actual builder's wall resolver and fixture placements. Building
+    # the geometry/textures is unnecessary, and the caller's reading is untouched.
+    from room3d_reading import Builder, SIDES
+    builder = Builder(copy.deepcopy(reading), Path(rdt))
+    refs = [('light',i,entry,None) for i,entry in enumerate(reading.get('light',[]))]
+    for kind in ['sconce','wall_lamp']:
+        refs.extend((kind,i,entry,None) for i,entry in enumerate(reading.get(kind,[])))
+    for i,entry in enumerate(reading.get('chandelier',[])):
+        refs.extend(('chandelier',i,entry,j) for j in range(entry.get('globes',4)))
+    refs.extend(('object',i,entry,None) for i,entry in enumerate(reading.get('object',[])) if entry.get('kind')=='lamp')
+    for kind in ['lamp_post','window']:
+        refs.extend((kind,i,entry,None) for i,entry in enumerate(reading.get(kind,[])))
+    if len(refs) != len(builder.rig.lights):
+        raise ValueError('builder fixture schema changed: update the lighting source mapping')
+    sources=[]
+    for (kind,index,entry,part),light in zip(refs,builder.rig.lights):
+        at,color,strength,reach,wall,spill=light
+        source=dict(ref=f'{kind}.{index}'+(f'.bulb.{part}' if part is not None else ''),
+                    kind=kind,at=list(at),color=list(color),strength=strength,reach=reach,
+                    level=entry.get('level',0))
+        if kind == 'object':
+            builder._level=entry.get('level',0)
+            source['at'][1]=entry.get('base',builder._level_floor())-entry.get('height',650)+100
+        if kind in ['sconce','wall_lamp','window']:
+            # Geometry honours each fixture's level; the old baked-light loop
+            # always resolved implicit wall lines on level zero. Resolve the
+            # line at the actual fixture level so spill follows the built lamp.
+            builder._level=entry.get('level',0)
+            side=entry['wall'];inward=SIDES[side]
+            centre=(entry.get('sill',-8000)-entry.get('height',3000)/2,entry['at']) if kind=='window' else entry['at']
+            x,y,z=builder._wall_point(side,centre,entry.get('line'))
+            offset=400 if kind=='window' else 420 if kind=='sconce' else 260
+            source['at']=[x+inward[0]*offset,y+(150 if kind=='wall_lamp' else 0),z+inward[2]*offset]
+            source['inward']=list(inward)
+            source['wall_plane']=[x,y,z]
+        sources.append(source)
+    return sources
+
+
+def calibrate(profile, sources):
+    result=[]
+    for source in sources:
+        ref=source['ref'];kind=source['kind']
+        settings=deep_merge(profile,profile.get('kind',{}).get(kind,{}))
+        override=profile.get('override',{}).get(ref,{})
+        if override.get('enabled',True) is False:
+            continue
+        settings=deep_merge(settings,override)
+        at=[float(v) for v in source['at']]
+        offset=settings.get('offset',[0,0,0]);at=[v+float(d) for v,d in zip(at,offset)]
+        color=list(settings.get('color',source['color']))
+        tint=settings.get('tint',[1,1,1]);color=[float(v)*float(t) for v,t in zip(color,tint)]
+        light=dict(ref=ref,kind=kind,at=at,color=color,
+                   range=float(settings.get('range',max(settings['fixture_min_reach'],source['reach']*settings['fixture_reach_scale']))),
+                   intensity=float(settings.get('intensity',source['strength']*settings['fixture_intensity'])),
+                   radius=float(settings.get('radius',settings['fixture_radius'])),
+                   flicker=float(settings.get('flicker',settings['fixture_flicker'])),
+                   phase=float(settings.get('phase',len(result)*1.618)))
+        if kind=='window' and 'inward' in source and settings.get('spot',True):
+            light['direction']=[source['inward'][0],settings.get('downward',.35),source['inward'][2]]
+            light['cone']=settings.get('cone',.2)
+        if 'direction' in settings:
+            light['direction']=settings['direction'];light['cone']=settings.get('cone',.2)
+        result.append(light)
+    unknown=set(profile.get('override',{}))-{s['ref']for s in sources}
+    if unknown:
+        raise ValueError(f'unknown fixture overrides: {sorted(unknown)}')
+    result.extend(copy.deepcopy(profile.get('light',[])))
+    if not 1<=len(result)<=MAX_LIGHTS:
+        raise ValueError(f'profile has {len(result)} sources; expected 1..{MAX_LIGHTS}')
+    return result
+
+
+def encode_resolved(profile, lights, dy=0):
+    from room3d_modern_lighting import encode
+    # The explicit exporter is also used by earlier profiles; pass already
+    # calibrated records through it without multiplying the strengths again.
+    resolved=dict(profile,light=lights)
+    return encode(resolved,{},float(profile.get('shift_y',0))+dy)
+
+
+def resolve_profile(path, readings, assets):
+    from room3d_reading import load_reading
+    profile=load_profile(path);source=profile['source']
+    reading=load_reading(Path(readings)/(source+'.toml'))
+    rdt=Path(assets)/'USA'/f'Stage{source[4]}'/(source+'.RDT')
+    sources=collect_sources(reading,rdt)
+    return profile,sources,calibrate(profile,sources)
+
+
+def export_profile(path, readings, assets, out, dy=0):
+    profile,sources,lights=resolve_profile(path,readings,assets)
+    text=encode_resolved(profile,lights,dy)
+    out=Path(out);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(text)
+    record=dict(profile=str(Path(path).resolve()),source=profile['source'],shift_y=profile.get('shift_y',0)+dy,
+                physical_sources=sources,exported_sources=lights,exported_lights=len(lights))
+    out.with_suffix('.lighting.json').write_text(json.dumps(record,indent=2)+'\n')
+    return record
+
+
+def main():
+    import argparse
+    root=Path(__file__).resolve().parents[1]
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('room');p.add_argument('--profiles',type=Path,default=root/'room3d/lighting')
+    p.add_argument('--readings',type=Path,default=root/'room3d/readings')
+    p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
+    args=p.parse_args();record=export_profile(profile_path(args.profiles,args.room),args.readings,args.assets,args.out)
+    print(f"{args.room}: {record['exported_lights']} physical light sources -> {args.out}")
+
+if __name__=='__main__':main()

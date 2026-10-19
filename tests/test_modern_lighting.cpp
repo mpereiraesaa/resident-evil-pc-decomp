@@ -1,62 +1,77 @@
-// Port-only lighting invariants. Build: g++ -std=c++17 tests/test_modern_lighting.cpp -o
-// /tmp/test-lighting
+// Port-only lighting invariants. Build: g++ -std=c++17
+// tests/test_modern_lighting.cpp -o /tmp/test-lighting
 #include "../src/marni/ModernLighting.h"
 #include <cassert>
 #include <iostream>
 using namespace ModernLight;
-int main()
-{
-    Scene s;
-    std::string rig =
-        "modern_lighting 1\nambient .01 .02 .03\nexposure 2\nfog .00001 .05 .06 .08 .03\neffects "
-        ".1 .004\nlight 0 0 0 2000 1 .8 .6 3 .02 1 40 0\nspot 0 0 0 1 .5\n";
-    assert(s.parse(rig));
-    assert(s.valid && s.frame.effects[2] == 1 && s.frame.direction[0][2] == 1);
-    for (std::string bad : std::vector<std::string>{
-             "", "modern_lighting 2\n", rig + "oops 1\n", rig + "exposure nan\n",
-             rig + "exposure -1\n", rig + "exposure 1 extra\n", rig + "ambient 1 2 3\n",
-             rig + "light 0 0 0 -1 1 1 1 1 0 0 10 0\n"})
-    {
-        Scene b;
-        assert(!b.parse(bad));
-        assert(!b.valid);
-    }
-    std::string many = "modern_lighting 1\n";
-    for (int i = 0; i < 17; ++i)
-        many += "light 0 0 0 2000 1 1 1 1 0 0 40 0\n";
-    assert(!s.parse(many));
-    assert(s.parse(rig));
-    assert(s.trace({0, 0, 0}, {0, 0, 1}, 1000) == 1000);
-    s.geometry({{{-500, -500, 500}, {500, -500, 500}, {500, 500, 500}},
-                {{-500, -500, 500}, {500, 500, 500}, {-500, 500, 500}}});
-    assert(std::fabs(s.trace({0, 0, 0}, {0, 0, 1}, 1000) - 500) < .001f);
-    assert(std::fabs(s.trace({0, 0, 1000}, {0, 0, -1}, 1000) - 500) < .001f); // two-sided blocker
-    assert(s.trace({800, 0, 0}, {0, 0, 1}, 1000) == 1000);
-    assert(s.trace({0, 0, 0}, {0, 1, 0}, 1000) == 1000); // parallel ray/box slabs
-    const V axes[] = {V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)};
-    for (int i = 0; i < 6; ++i)
-        assert(Scene::cubeDirection(i, 0, 0).dot(axes[i]) > .999f);
-    auto pixels = s.shadowAtlas();
-    assert(pixels.size() == (size_t)(6 * ShadowSize) * (MaxLights * ShadowSize) * 4);
-    int x = 4 * ShadowSize + ShadowSize / 2, y = ShadowSize / 2;
-    size_t off = ((size_t)y * 6 * ShadowSize + x) * 4;
-    float hit = ((pixels[off] << 8) + pixels[off + 1]) / 65535.f * 2000;
-    assert(std::fabs(hit - 500) < 1);
-    Scene empty;
-    assert(empty.ao({0, 0, 0}, {0, 0, 1}) == 1);
-    assert(s.ao({0, 0, 400}, {0, 0, 1}) < .6f);
-    assert(s.ao({0, 0, 400}, {0, 0, -1}) > .95f);
-    // Median BVH and nearest-hit traversal must agree with a known stack of planes.
-    std::vector<Tri> planes;
-    for (int i = 0; i < 100; ++i)
-    {
-        float z = 100.f + i * 5;
-        planes.push_back({{-100, -100, z}, {100, -100, z}, {0, 100, z}});
-    }
-    s.geometry(planes);
-    assert(std::fabs(s.trace({0, 0, 0}, {0, 0, 1}, 1000) - 100) < .001f);
-    assert(s.parse(rig));
-    assert(s.frame.effects[3] == 0 && s.frame.env[3] == 0); // no actor/time leakage on reload
-    std::cout << "Modern lighting: parser, ranges, nearest hits, BVH, six cube faces, shadow "
-                 "encoding, AO and reload pass.\n";
+int main() {
+  Scene s;
+  std::string rig =
+      "modern_lighting 1\nambient .01 .02 .03\nexposure 2\nfog .00001 .05 .06 "
+      ".08 .03\neffects "
+      ".1 .004\nlight 0 0 0 2000 1 .8 .6 3 .02 1 40 0\nspot 0 0 0 1 .5\n";
+  assert(s.parse(rig));
+  assert(s.valid && s.frame.effects[2] == 1 && s.frame.direction[0][2] == 1);
+  for (std::string bad : std::vector<std::string>{
+           "", "modern_lighting 2\n", rig + "oops 1\n", rig + "exposure nan\n",
+           rig + "exposure -1\n", rig + "exposure 1 extra\n",
+           rig + "ambient 1 2 3\n",
+           rig + "light 0 0 0 -1 1 1 1 1 0 0 10 0\n"}) {
+    Scene b;
+    assert(!b.parse(bad));
+    assert(!b.valid);
+  }
+  std::string many = "modern_lighting 1\n";
+  for (int i = 0; i < MaxLights + 1; ++i)
+    many += "light 0 0 0 2000 1 1 1 1 0 0 40 0\n";
+  assert(!s.parse(many));
+  many = "modern_lighting 1\n";
+  for (int i = 0; i < MaxLights; ++i)
+    many += "light 0 0 0 2000 1 1 1 1 .125 1 40 0\n";
+  assert(s.parse(many) && s.frame.effects[2] == MaxLights);
+  s.frame.env[3] = 2.5f;
+  const Frame once = animatedFrame(s.frame), again = animatedFrame(s.frame);
+  assert(once.color[31][3] == again.color[31][3]);
+  assert(once.shape[31][0] == 0 && s.frame.shape[31][0] == .125f);
+  assert(s.frame.color[31][3] == 1 &&
+         std::fabs(once.color[31][3] - 1) <= .125f);
+  assert(s.parse(rig));
+  assert(s.trace({0, 0, 0}, {0, 0, 1}, 1000) == 1000);
+  s.geometry({{{-500, -500, 500}, {500, -500, 500}, {500, 500, 500}},
+              {{-500, -500, 500}, {500, 500, 500}, {-500, 500, 500}}});
+  assert(std::fabs(s.trace({0, 0, 0}, {0, 0, 1}, 1000) - 500) < .001f);
+  assert(std::fabs(s.trace({0, 0, 1000}, {0, 0, -1}, 1000) - 500) <
+         .001f); // two-sided blocker
+  assert(s.trace({800, 0, 0}, {0, 0, 1}, 1000) == 1000);
+  assert(s.trace({0, 0, 0}, {0, 1, 0}, 1000) == 1000); // parallel ray/box slabs
+  const V axes[] = {V(1, 0, 0),  V(-1, 0, 0), V(0, 1, 0),
+                    V(0, -1, 0), V(0, 0, 1),  V(0, 0, -1)};
+  for (int i = 0; i < 6; ++i)
+    assert(Scene::cubeDirection(i, 0, 0).dot(axes[i]) > .999f);
+  auto pixels = s.shadowAtlas();
+  assert(pixels.size() ==
+         (size_t)(6 * ShadowSize) * (MaxLights * ShadowSize) * 4);
+  int x = 4 * ShadowSize + ShadowSize / 2, y = ShadowSize / 2;
+  size_t off = ((size_t)y * 6 * ShadowSize + x) * 4;
+  float hit = ((pixels[off] << 8) + pixels[off + 1]) / 65535.f * 2000;
+  assert(std::fabs(hit - 500) < 1);
+  Scene empty;
+  assert(empty.ao({0, 0, 0}, {0, 0, 1}) == 1);
+  assert(s.ao({0, 0, 400}, {0, 0, 1}) < .6f);
+  assert(s.ao({0, 0, 400}, {0, 0, -1}) > .95f);
+  // Median BVH and nearest-hit traversal must agree with a known stack of
+  // planes.
+  std::vector<Tri> planes;
+  for (int i = 0; i < 100; ++i) {
+    float z = 100.f + i * 5;
+    planes.push_back({{-100, -100, z}, {100, -100, z}, {0, 100, z}});
+  }
+  s.geometry(planes);
+  assert(std::fabs(s.trace({0, 0, 0}, {0, 0, 1}, 1000) - 100) < .001f);
+  assert(s.parse(rig));
+  assert(s.frame.effects[3] == 0 &&
+         s.frame.env[3] == 0); // no actor/time leakage on reload
+  std::cout << "Modern lighting: parser, ranges, nearest hits, BVH, six cube "
+               "faces, shadow "
+               "encoding, AO and reload pass.\n";
 }

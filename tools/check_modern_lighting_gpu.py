@@ -34,11 +34,11 @@ def main():
     for name,vertex,pixel in [('room',roomvs,roomps),('dense',raw('kDenseVertexSrc'),modelps),('post',(work/'post-vs.glsl').read_text(),(work/'post-ps.glsl').read_text())]:
         linked=ctx.program(vertex_shader=vertex,fragment_shader=pixel);linked.release()
     p=ctx.program(vertex_shader=vs,fragment_shader=fs);vao=ctx.vertex_array(p,[]);color=ctx.texture((256,256),4,dtype='f4');fb=ctx.framebuffer([color]);fb.use()
-    shadow=ctx.texture((6*128,16*128),4,np.full((16*128,6*128,4),255,np.uint8).tobytes());shadow.filter=(moderngl.NEAREST,moderngl.NEAREST);shadow.use(1);p['mlShadow']=1
-    for name,n in [('mlPos',16),('mlColor',16),('mlDir',16),('mlShape',16),('mlActor',8),('mlHeight',8)]:
+    shadow=ctx.texture((6*128,32*128),4,np.full((32*128,6*128,4),255,np.uint8).tobytes());shadow.filter=(moderngl.NEAREST,moderngl.NEAREST);shadow.use(1);p['mlShadow']=1
+    for name,n in [('mlPos',32),('mlColor',32),('mlDir',32),('mlShape',32),('mlActor',8),('mlHeight',8)]:
      if name in p:p[name].write(np.zeros((n,4),np.float32).tobytes())
     p['mlEnv']=(1,2,0,0);p['mlAmbient']=(.015,.02,.03,1);p['mlFog']=(0,0,0,0);p['mlEffects']=(0,0,1,0)
-    pos=np.zeros((16,4),np.float32);pos[0]=(0,-1800,0,5000);p['mlPos'].write(pos.tobytes());lc=np.zeros((16,4),np.float32);lc[0]=(1,.65,.3,3);p['mlColor'].write(lc.tobytes());ld=np.zeros((16,4),np.float32);ld[:,3]=-1;p['mlDir'].write(ld.tobytes())
+    pos=np.zeros((32,4),np.float32);pos[0]=(0,-1800,0,5000);p['mlPos'].write(pos.tobytes());lc=np.zeros((32,4),np.float32);lc[0]=(1,.65,.3,3);p['mlColor'].write(lc.tobytes());ld=np.zeros((32,4),np.float32);ld[:,3]=-1;p['mlDir'].write(ld.tobytes())
     def render():
      vao.render(mode=moderngl.TRIANGLES,vertices=3);return np.frombuffer(color.read(),np.float32).reshape(256,256,4).copy()
     a=render();actors=np.zeros((8,4),np.float32);actors[0]=(0,-700,0,230);p['mlActor'].write(actors.tobytes());h=np.zeros((8,4),np.float32);h[0,0]=450;p['mlHeight'].write(h.tobytes());p['mlEffects']=(0,0,1,1);b=render()
@@ -46,6 +46,15 @@ def main():
     centre=lambda image:float(image[120:136,120:136,:3].mean())
     assert centre(b)<centre(a)*.3,(centre(a),centre(b));assert centre(c)>centre(a)*.9,(centre(a),centre(c))
     assert np.isfinite(a).all() and np.isfinite(b).all() and np.isfinite(c).all()
+    # Light 31 exercises the expanded arrays AND the last atlas row. A 16-light
+    # shader/uniform upload or wrong atlas divisor cannot pass this check.
+    p['mlEffects']=(0,0,32,0)
+    pos[31]=pos[0];pos[0]=0;p['mlPos'].write(pos.tobytes())
+    lc[31]=lc[0];lc[0]=0;p['mlColor'].write(lc.tobytes())
+    last=render();assert abs(centre(last)-centre(a))<.0001
+    blocked=np.full((32*128,6*128,4),255,np.uint8);blocked[31*128:32*128,:,:2]=0
+    shadow.write(blocked.tobytes());last_blocked=render()
+    assert centre(last_blocked)<centre(last)*.15,(centre(last),centre(last_blocked))
     # Fixed-exposure HDR bloom: an emissive patch must add light outside itself.
     post=ctx.program(vertex_shader=(work/'post-vs.glsl').read_text(),fragment_shader=(work/'post-ps.glsl').read_text());pv=ctx.vertex_array(post,[])
     source=np.zeros((256,256,4),np.float32);source[:,:,3]=1;source[120:136,120:136,:3]=8;tex=ctx.texture((256,256),4,source.tobytes(),dtype='f4');tex.filter=(moderngl.LINEAR,moderngl.LINEAR);tex.repeat_x=tex.repeat_y=False;tex.use(0);post['scene']=0
@@ -56,7 +65,7 @@ def main():
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     for name,data in [('unshadowed',a),('shadowed',b),('caster-moved',c)]:
      display=np.power(np.maximum(data[:,:,:3]*2,0)/(1+np.maximum(data[:,:,:3]*2,0)),1/2.2);Image.fromarray(np.clip(display*255,0,255).astype('uint8')[::-1]).save(out/(name+'.png'))
-    record=dict(renderer=ctx.info['GL_RENDERER'],linked_backend_pipelines=['room','dense','post'],unshadowed_centre=centre(a),shadowed_centre=centre(b),moved_centre=centre(c),moving_shadow=True,hdr_bloom_spreads_locally=True,black_remote_region_preserved=True,finite=True)
+    record=dict(renderer=ctx.info['GL_RENDERER'],linked_backend_pipelines=['room','dense','post'],unshadowed_centre=centre(a),shadowed_centre=centre(b),moved_centre=centre(c),moving_shadow=True,light_31_matches_light_0=True,last_atlas_row_occludes=True,hdr_bloom_spreads_locally=True,black_remote_region_preserved=True,finite=True)
     (out/'results.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record))
 
 if __name__=='__main__':main()

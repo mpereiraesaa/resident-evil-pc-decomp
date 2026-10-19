@@ -13,7 +13,7 @@ comparison. This is a room renderer, not a screen-darkening filter.
    dark; finite-range lights illuminate particular surfaces. Ambient colour,
    exposure and source strengths are authored per physical room, rather than
    changing when a camera slot changes. Exposure never adapts automatically.
-2. **Warm/cold contrast.** Up to 16 coloured point/spot sources represent lamps
+2. **Warm/cold contrast.** Up to 32 coloured point/spot sources represent lamps
    and window light. Range attenuation, spot cones and surface normals determine
    their spill. Colours/intensities are linear light values.
 3. **Shadows and characters.** At room load, a median-split triangle BVH traces
@@ -69,31 +69,55 @@ brass `.25 .85 .04 0`; plaster `.9 0 .12 0`;
 lit glass `.2 0 0 2.5`. Bump changes shading, not silhouette/collision.
 Explicit material values override the initial modern-only family defaults:
 matte `.85 0 0 0`, wood/door/parquet `.38 0 .08 0`,
-brass/iron/steel `.3 .8 .04 0`, and `glow`/`emissive` emission 2.5.
+brass/iron/steel `.3 .8 .04 0`, and `glow`/`emissive`/`shade` emission 2.5.
 The defaults have no effect on classic lighting.
 
 ## Authoring a rig
 
-`room3d/lighting/ROOM10B0.toml` is the initial authored prototype. The exporter
-reads flattened source-reading `[[light]]` records, with calibrated fixture
-multipliers, plus optional explicitly authored window spots. It does not infer
-light sources from bright texture pixels or invent fixtures. Run with the
-Room3D tools Python environment:
+`room3d/lighting/ROOM*.toml` authors all 44 non-empty mansion source
+layouts. Stage 6/7 returns and character suffix 1 select the same profile.
+Paired dining, main-hall and right-stair storeys inherit the lower physical
+profile with the mesh's Y translation. Sibling `_*.toml` files supply initial
+room-family settings; each room can override any setting without changing
+geometry. These are lighting profiles, not whole-room visual acceptance.
+
+The mansion exporter resolves the real builder sources: explicit `[[light]]`,
+sconces, wall lamps, individual chandelier bulbs, object lamps, lamp posts and
+windows. It uses the fixture's actual level and wall line. Do not add another
+explicit light for a fixture already represented by one of those records.
+Stable references (`sconce.0`, `window.0`, `chandelier.0.bulb.0`, etc.) support
+per-source `[override."reference"]` tuning or `enabled = false`. Windows may
+supply cool inward spot light; they are not inferred from bright texture pixels.
+
+Run with the Room3D tools Python environment:
 
 ```
-python tools/room3d_modern_lighting.py room3d/lighting/ROOM10B0.toml \
+python tools/room3d_mansion_lighting.py ROOM10B0 --assets /path/to/assets \
   --out /path/to/mods/Stage1/room10b0.lights
-python tools/room3d_modern_lighting.py room3d/lighting/ROOM10B0.toml \
-  --out /path/to/mods/Stage2/room2070.lights --dy 6800
+python tools/room3d_mansion_lighting.py ROOM2071 --assets /path/to/assets \
+  --out /path/to/mods/Stage2/room2071.lights
 ```
 
-Write equivalent sidecars for the other character suffix and return visits.
-The OBJ and its navigation fingerprint remain unchanged. `.lights` is resolved
-next to the selected OBJ; package it with that mesh. The isolated runtime
-fixture installer copies it along with `.proj`, `.cameras` and `.stairs`.
-Shared room builders can call the exporter after writing an OBJ. Separate
-room-profile authoring/rollout is still required; adding renderer support does
-not automatically relight every existing room.
+Each export includes `.lighting.json` with physical fixture provenance and the
+storey translation. `build_reading` attaches the profile after writing a mesh;
+`room3d_readings_batch.install` carries it to both character variants. Rooms
+without a profile retain their existing export behavior. The explicit
+`room3d_modern_lighting.py` exporter remains available for standalone profiles;
+inherited mansion profiles also require `--assets`.
+
+`stage_mansion_lighting.py --source-mods MODS --assets ASSETS --out SNAPSHOT`
+freezes existing OBJ/material/texture bytes and generates all 176 sidecars in an
+isolated mod tree, with dependency hashes. It never writes into the source mod
+folder. `--override ROOM=OBJ` stages a separately reviewed model when needed.
+The four nominal source RDT slots 1100, 1190, 2000 and 20C0 are four-byte empty
+stubs, so they are excluded rather than given invented rooms or fixtures.
+
+The OBJ and its navigation fingerprint remain unchanged by lighting export.
+`.lights` is resolved next to the selected OBJ; package it with that mesh.
+The isolated runtime fixture installer carries `.proj`, `.cameras`, `.stairs`,
+`.layout` and `.lights`. `audit_room_lighting.cpp` uses the real parser/BVH to
+flag emitters outside room bounds or immediately enclosed by opaque hardware.
+This audit does not replace native image review.
 
 The bounded text format is:
 
@@ -121,7 +145,7 @@ block the static atlas. Opaque room/furniture geometry does.
 ```
 g++ -m32 -std=c++17 -O2 tests/test_modern_lighting.cpp -o /tmp/light-test
 /tmp/light-test
-python -m unittest tests.test_room3d_modern_lighting
+python -m unittest discover -s tests -p 'test_room3d*m*lighting.py'
 python tools/build_modern_lighting_shaders.py --verify
 python tools/check_modern_lighting_gpu.py --out /tmp/light-gpu-check
 python tests/check_platform_boundary.py

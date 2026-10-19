@@ -1242,7 +1242,7 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
 static void UploadModernUniforms(MarniDX::Impl* p,GLuint program) {
  const float* values[]={p->modernFrame.env,p->modernFrame.ambient,p->modernFrame.fog,p->modernFrame.effects,&p->modernFrame.pos[0][0],&p->modernFrame.color[0][0],&p->modernFrame.direction[0][0],&p->modernFrame.shape[0][0],&p->modernFrame.actors[0][0],&p->modernFrame.camera[0][0],p->modernFrame.screen,&p->modernFrame.height[0][0]};
  const char* names[]={"mlEnv","mlAmbient","mlFog","mlEffects","mlPos","mlColor","mlDir","mlShape","mlActor","mlCamera","mlScreen","mlHeight"};
- const int sizes[]={1,1,1,1,16,16,16,16,8,4,1,8};
+ const int sizes[]={1,1,1,1,32,32,32,32,8,4,1,8};
  for(int i=0;i<12;++i)glUniform4fv(glGetUniformLocation(program,names[i]),sizes[i],values[i]);
  glUniform1i(glGetUniformLocation(program,"mlShadow"),1);
  glActiveTexture(GL_TEXTURE1);MarniHandle h=p->modernShadows;
@@ -1314,7 +1314,7 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
  }
  glBindVertexArray(0);glDisable(GL_CULL_FACE);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);return true;
 }
-void MarniDX::SetModernLighting(const ModernLight::Frame& frame,MarniHandle shadows){if(m_pImpl){m_pImpl->modernFrame=frame;m_pImpl->modernShadows=shadows;
+void MarniDX::SetModernLighting(const ModernLight::Frame& frame,MarniHandle shadows){if(m_pImpl){m_pImpl->modernFrame=ModernLight::animatedFrame(frame);m_pImpl->modernShadows=shadows;
 float m[16];BuildPresentationMatrix(m,m_pImpl);auto& f=m_pImpl->modernFrame;float sx=m[0]*m_pImpl->width*.5f,sy=-m[5]*m_pImpl->height*.5f;
 f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;}}
 

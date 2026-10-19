@@ -11,7 +11,7 @@
 
 namespace ModernLight
 {
-constexpr int MaxLights = 16, MaxActors = 8, ShadowSize = 128;
+constexpr int MaxLights = 32, MaxActors = 8, ShadowSize = 128;
 struct V
 {
     float x = 0, y = 0, z = 0;
@@ -74,6 +74,21 @@ struct Frame
     float height[MaxActors][4] = {};             // vertical capsule half-height
 };
 static_assert(sizeof(Frame) == (9 + MaxLights * 4 + MaxActors * 2) * 16, "shader lighting layout");
+// Precompute fixture flicker once per frame rather than per pixel. The shared
+// shader retains its standalone animation path for offline validation tools.
+inline Frame animatedFrame(const Frame &source)
+{
+    Frame frame = source;
+    for (int i = 0; i < std::min(MaxLights, (int)frame.effects[2]); ++i)
+    {
+        const float a = frame.shape[i][0], phase = frame.shape[i][1], t = frame.env[3];
+        frame.color[i][3] *= 1.0f + a * (.55f * std::sin(t * 6.7f + phase) +
+            .3f * std::sin(t * 11.3f + phase * 2.1f) + .15f * std::sin(t * 17.9f + phase * .7f));
+        frame.shape[i][0] = 0;
+    }
+    return frame;
+}
+
 struct Node
 {
     V lo, hi;

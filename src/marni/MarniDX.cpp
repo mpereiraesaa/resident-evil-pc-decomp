@@ -2874,7 +2874,7 @@ int  MarniDX::FontTextureWidth()  const { return m_pImpl ? m_pImpl->fontW : 0; }
 int  MarniDX::FontTextureHeight() const { return m_pImpl ? m_pImpl->fontH : 0; }
 
 // Port addition: room-scoped state, reset explicitly on every scene draw.
-void MarniDX::SetModernLighting(const ModernLight::Frame& frame, MarniHandle shadows) { if(m_pImpl){m_pImpl->modernFrame=frame;m_pImpl->modernShadows=shadows;
+void MarniDX::SetModernLighting(const ModernLight::Frame& frame, MarniHandle shadows) { if(m_pImpl){m_pImpl->modernFrame=ModernLight::animatedFrame(frame);m_pImpl->modernShadows=shadows;
 float m[16];BuildPresentationMatrix(m,m_pImpl);auto& f=m_pImpl->modernFrame;float sx=m[0]*m_pImpl->width*.5f,sy=-m[5]*m_pImpl->height*.5f;
 f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;} }
 

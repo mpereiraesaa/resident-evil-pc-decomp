@@ -24,8 +24,8 @@ def encode(profile, reading, dy=0):
             intensity=light['strength']*profile['fixture_intensity'],
             radius=profile['fixture_radius'], flicker=profile['fixture_flicker'], phase=i*1.618))
     lights.extend(profile.get('light', []))
-    if not 1 <= len(lights) <= 16:
-        raise ValueError('a rig requires 1..16 lights; split the rig deliberately')
+    if not 1 <= len(lights) <= 32:
+        raise ValueError('a rig requires 1..32 lights; split the rig deliberately')
     for i,light in enumerate(lights):
         x,y,z=light['at']
         lines.append('light '+numbers([x,y+dy,z,light['range'],*light['color'],
@@ -43,9 +43,17 @@ def main():
     parser.add_argument('--out',type=Path,required=True,help='destination .lights path')
     parser.add_argument('--readings',type=Path,default=Path('room3d/readings'))
     parser.add_argument('--dy',type=float,default=0)
+    parser.add_argument('--assets',type=Path,help='parent of USA, required for inherited mansion profiles')
     args=parser.parse_args()
     from room3d_reading import load_reading
     profile=tomllib.loads(args.profile.read_text())
+    if 'inherit' in profile:
+        if args.assets is None:
+            parser.error('--assets is required for an inherited mansion profile')
+        from room3d_mansion_lighting import export_profile
+        export_profile(args.profile,args.readings,args.assets,args.out,args.dy)
+        print(args.out)
+        return
     text=encode(profile,load_reading(args.readings/(profile['source']+'.toml')),args.dy)
     args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(text)
     print(args.out)

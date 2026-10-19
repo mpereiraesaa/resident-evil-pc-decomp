@@ -59,6 +59,10 @@ def install(built_dir, name, mods_root, stage):
     layout = built_dir / f"{name}.layout"
     if layout.exists():
         shutil.copy2(layout, dst / f"{name}.layout")
+    for suffix in (".lights", ".lighting.json"):
+        source = built_dir / (name + suffix)
+        if source.exists():
+            shutil.copy2(source, dst / (name + suffix))
     # The trailing digit is the character variant (0 Chris, 1 Jill). Every
     # ROOMxxx1.RDT has the same cameras and collision as its ROOMxxx0, so the
     # Jill name gets the same mesh; its mtllib still names the shared library.
@@ -72,6 +76,10 @@ def install(built_dir, name, mods_root, stage):
             shutil.copy2(projection, dst / f"{jill}.proj")
         if layout.exists():
             shutil.copy2(layout, dst / f"{jill}.layout")
+        for suffix in (".lights", ".lighting.json"):
+            source = built_dir / (name + suffix)
+            if source.exists():
+                shutil.copy2(source, dst / (jill + suffix))
 
 
 def runtime_check(exe, assets, mesh, out, stage, room, checker):

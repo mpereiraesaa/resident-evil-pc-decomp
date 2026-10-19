@@ -3758,6 +3758,14 @@ def build_reading(path, rdt, out, originals=None):
     if (size > 24 * 1024 * 1024 * (2 // split) or mesh.triangles * split > 190000
             or mesh.vertex_count * split > 380000):
         raise SystemExit("exceeds the Room3D loader limits")
+    # Port addition: one authored physical rig for gameplay and scripted shots.
+    # Profiles are opt-in; unrelated room exports keep their existing bytes.
+    from room3d_mansion_lighting import export_profile, profile_path
+    profiles = Path(__file__).resolve().parents[1] / "room3d" / "lighting"
+    profile = profile_path(profiles, reading["room"])
+    if profile.exists():
+        export_profile(profile, Path(path).parent, Path(rdt).resolve().parents[2],
+                       out / f"{name}.lights")
     cameras = len(builder.room["cameras"])
     preview(out, name, rdt)
     for camera, factor in reading.get("shade", {}).items():

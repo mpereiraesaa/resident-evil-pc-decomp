@@ -1,0 +1,7 @@
+# Tiger statue room: authored fixture/window sources from its room reading.
+inherit = "_MANSION"
+source = "ROOM10D0"
+# The old bake used an outside-wall fill to brighten the column. With real
+# shadows the two measured candle sconces illuminate it instead.
+[override."light.0"]
+enabled = false

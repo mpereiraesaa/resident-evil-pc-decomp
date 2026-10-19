@@ -127,7 +127,7 @@ def install_room_fixture(mesh, mod, mesh_name):
     """
     mod.mkdir(parents=True,exist_ok=True)
     shutil.copy2(mesh,mod/(mesh_name+'.obj'))
-    for suffix in ('.proj','.cameras','.stairs','.lights'):
+    for suffix in ('.proj','.cameras','.stairs','.layout','.lights'):
         source=mesh.with_suffix(suffix)
         if source.exists():shutil.copy2(source,mod/(mesh_name+suffix))
     for line in mesh.read_text().splitlines():

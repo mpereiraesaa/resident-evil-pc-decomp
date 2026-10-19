@@ -1,0 +1,7 @@
+inherit = "_MANSION"
+# The larger room preserves silhouettes and readable stairs between pools.
+ambient = [0.016, 0.019, 0.031]
+exposure = 1.4
+fixture_intensity = 2.8
+fixture_min_reach = 8000
+fixture_reach_scale = 1.15

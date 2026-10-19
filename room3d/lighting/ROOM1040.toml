@@ -1,0 +1,3 @@
+# Tea room passage: authored fixture/window sources from its room reading.
+inherit = "_CORRIDOR"
+source = "ROOM1040"

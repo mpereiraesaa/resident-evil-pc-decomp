@@ -486,7 +486,7 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             const char* n=material.name;
             if(strstr(n,"wood")||strstr(n,"door")||strstr(n,"parquet")){material.surface[0]=.38f;material.surface[2]=.08f;}
             if(strstr(n,"brass")||strstr(n,"iron")||strstr(n,"steel")){material.surface[0]=.3f;material.surface[1]=.8f;material.surface[2]=.04f;}
-            if(strstr(n,"glow")||strstr(n,"emissive"))material.surface[3]=2.5f;
+            if(strstr(n,"glow")||strstr(n,"emissive")||strcmp(n,"shade")==0||strncmp(n,"shade.",6)==0)material.surface[3]=2.5f;
             current = (int)materials->size();
             materials->push_back(material);
         } else if (current >= 0 && TokenEquals(kind, "Kd")) {
@@ -1819,7 +1819,7 @@ bool UploadMeshVertices(bool lit)
         std::vector<ModernLight::Tri> triangles;
         for(const Triangle& t:s_triangles){
             const char* name=s_materials[t.material].name;
-            if(strstr(name,"glass") || strstr(name,"glow")) continue;
+            if(strstr(name,"glass") || strstr(name,"glow") || s_materials[t.material].surface[3]>0) continue;
             triangles.push_back({{t.v[0].x,t.v[0].y,t.v[0].z},{t.v[1].x,t.v[1].y,t.v[1].z},{t.v[2].x,t.v[2].y,t.v[2].z}});
         }
         s_lighting.geometry(std::move(triangles));

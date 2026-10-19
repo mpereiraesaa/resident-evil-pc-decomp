@@ -180,6 +180,9 @@ from = [3655, 17520]
 to = [4086, 17520]
 y = -750
 newels = [true, false]
+# Participate in the existing stair body/camera sweep; keep the measured shape.
+group = "solid.newel"
+
 [[stair]]           # lower flight climbs east along the north wall (risers in camera 1)
 x = [4086, 6636]
 z = [17460, 20232]
@@ -216,6 +219,8 @@ from = [4650, 13360]
 to = [8850, 13360]
 y = -6800
 height = 1500
+# Participate in the existing stair body/camera sweep; keep the measured shape.
+group = "solid.gallery_rail"
 
 [[hide]]
 camera = 2
@@ -813,6 +818,8 @@ box = [3525, 17390, 3785, 17650]
 top = -750
 bottom = 0
 material = "wood"
+# Participate in the existing stair body/camera sweep; keep the measured shape.
+group = "solid.newel_base"
 
 [[slab]] # corridor ceiling: source0 underside Y-6004 +/-6; closes against gallery rim at Z13050
 # ceiling-source-v49/measurement.json, ceiling-junction-v49-verification.json

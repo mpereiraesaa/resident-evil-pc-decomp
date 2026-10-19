@@ -1,0 +1,12 @@
+{
+  "status": "Private lamp material candidate; not adopted or installed",
+  "generator": "built-in image_gen",
+  "asset": "build/texgen/library/codex-stairwell-black-iron-v1.png",
+  "sha256": "fa944f1d2f678209f745579e5974077c6006f6788f70a27abce6a586a9e88137",
+  "prompt": "Use case: photorealistic-natural. Asset type: seamless diffuse material tile for the existing black iron chandelier in a faithful Resident Evil mansion reconstruction. Reference image is context only: match the black/dark charcoal cast iron central hub and curved arms, excluding bronze trim and white glass. Create an orthographic close macro scan filled entirely by dark charcoal cast iron with subtle black oxide, fine isotropic cast grain and very restrained small-scale age variation. Dark grey readable detail, not crushed pure black; no wood grain, lines, directional brushing, ornamental pattern, deep rust pits or coarse noise. Uniform neutral diffuse lighting; no shine stripe, hard highlight, reflection, shadow, gradient or vignette. Seamless on all four edges, evenly varied. No lamp silhouette, room, glass, text, border or watermark. Real modelled relief and light will be supplied in game. Square material scan.",
+  "reference": "build/hd-backgrounds/Stage1/RC10B2.webp",
+  "limits": [
+    "Material microstructure reconstructed, not original recovered texels.",
+    "Colour/scale and physical model/native inspection pending."
+  ]
+}

@@ -57,6 +57,15 @@ class TextureOwnershipTests(unittest.TestCase):
             self.assertEqual(a,c)
             np.testing.assert_array_equal(b,d)
 
+    def test_segments_without_a_mask_id_are_never_owned(self):
+        unnamed = {'label':'staircase','score':.9,'predicted_iou':.95}   # ordinary segment metadata
+        masks, evidence = owned_masks(self.room,[[(self.wall,np.ones((240,320),bool)),(unnamed,self.mask)]],
+                                      self.sources,self.kinds)
+        self.assertFalse(masks[0].any())
+        self.assertEqual(evidence,[])
+        masks,_ = owned_masks(self.room,[[(unnamed,self.mask),(self.item,self.mask)]],{},self.kinds)
+        self.assertFalse(masks[0].any())                        # nothing wanted, nothing indexed
+
     def test_opt_in_retained_object_only_and_completion_exclusion(self):
         primitive = {'kind':'ladder','interpretation':{'source':'shared_vertical_rail_prior'},
                      'evidence':{'shared_observations':self.sources['primitive_0']}}

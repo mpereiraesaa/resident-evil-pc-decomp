@@ -1106,3 +1106,130 @@ class StackedDoorTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class VertexHeadroomTests(unittest.TestCase):
+    """`vertex_headroom`: static-paint brightness moved from the vertex
+    colours (clamped at 1) into the texture, so relief keeps its shading."""
+
+    @staticmethod
+    def mesh(headroom):
+        def light(point, normal):        # brighter facing up than facing sideways
+            v = 0.5 + 0.3 * max(0.0, -normal[1])
+            return (v, v, v)
+        from room3d_handmade import Mesh
+        mesh = Mesh("x", {"s": {"static_light": 2.0, "tile": (1000, 1000), "map": "s.png"}}, light)
+        mesh.headroom = headroom
+        mesh.rect((0, 0, 0), (1, 0, 0), (0, 0, 1), 500, 500, "s")      # a floor: lit 0.8
+        mesh.rect((0, 0, 0), (1, 0, 0), (0, -1, 0), 500, 500, "s")     # a wall: lit 0.5
+        return mesh
+
+    @staticmethod
+    def colours(mesh):
+        return sorted({float(line.split()[4]) for line in mesh.lines if line.startswith("v ")})
+
+    def test_clamped_relief_gets_its_shading_back(self):
+        plain = self.mesh(False)
+        self.assertEqual(self.colours(plain), [1.0])            # 1.6 and 1.0 both clamp: one flat shade
+        self.assertEqual(plain.raw_light, [])
+        mesh = self.mesh(True)
+        gains = mesh.headroom_gains()
+        self.assertAlmostEqual(gains["s"], 1.6, places=6)       # the 95th percentile of 1.6 and 1.0
+        self.assertEqual(self.colours(mesh), [0.625, 1.0])      # 1.0 / 1.6 and 1.6 / 1.6
+
+    def test_gain_capped_by_what_the_texture_takes(self):
+        mesh = self.mesh(True)
+        gains = mesh.headroom_gains(caps={"s": 1.25})
+        self.assertAlmostEqual(gains["s"], 1.25, places=6)
+        self.assertEqual(self.colours(mesh), [0.8, 1.0])        # 1.0 / 1.25 and 1.6 / 1.25 clamped
+
+    def test_a_material_that_never_clamps_is_left_alone(self):
+        from room3d_handmade import Mesh
+        mesh = Mesh("x", {"s": {"static_light": 1.0, "tile": (1000, 1000)}}, lambda p, n: (0.5, 0.5, 0.5))
+        mesh.headroom = True
+        mesh.rect((0, 0, 0), (1, 0, 0), (0, 0, 1), 500, 500, "s")
+        before = list(mesh.lines)
+        self.assertEqual(mesh.headroom_gains(), {})
+        self.assertEqual(mesh.lines, before)
+
+    def test_the_texture_takes_the_gain_in_a_file_of_its_own(self):
+        from room3d_reading import apply_headroom_gains
+        mesh = self.mesh(True)
+        spec = {"s": dict(mesh.materials["s"])}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            Image.fromarray(np.full((8, 8, 3), 100, np.uint8)).save(out / "s.png")
+            apply_headroom_gains(mesh, spec, out)
+            self.assertEqual(spec["s"]["map"], "s-lit.png")
+            self.assertEqual(int(np.asarray(Image.open(out / "s-lit.png"))[0, 0, 0]), 160)
+            self.assertEqual(int(np.asarray(Image.open(out / "s.png"))[0, 0, 0]), 100)   # shared map untouched
+
+    def test_door_light_lights_the_art_leaves(self):
+        door = '[[door]]\nwall = "south"\nspan = [3000, 4200]\ntop = -3000\n'
+        unlit, _ = build(door, top='door_art = true\n')
+        lit, _ = build(door, top='door_art = true\ndoor_light = 1.5\n')
+        self.assertTrue(unlit.palette.spec["doorart.0"].get("emissive"))
+        self.assertNotIn("emissive", lit.palette.spec["doorart.0"])
+        self.assertEqual(lit.palette.spec["doorart.0"]["static_light"], 1.5)
+
+    def test_a_key_light_separates_up_and_down_facing_faces(self):
+        from room3d_reading import Rig
+        flat = Rig({"lighting": {"ambient": [0.3, 0.3, 0.3]}})
+        keyed = Rig({"lighting": {"ambient": [0.3, 0.3, 0.3], "key": {"toward": [0, 1, 0], "strength": 0.2}}})
+        up, down = (0, -1, 0), (0, 1, 0)          # room y down: (0, -1, 0) faces up
+        self.assertAlmostEqual(keyed((0, 0, 0), up)[0] - flat((0, 0, 0), up)[0], 0.2)
+        self.assertEqual(keyed((0, 0, 0), down), flat((0, 0, 0), down))
+        with self.assertRaises(ValueError):
+            Rig({"lighting": {"key": {"toward": [0, 0, 0]}}})
+
+
+class HallDetailTests(unittest.TestCase):
+    """The hall's 2F detail: knobs, moulded panel frames, twin-globe sconces,
+    library door pictures and objects standing on a gallery `floor`."""
+
+    @staticmethod
+    def brass_points(mesh):
+        pts, cur, v = [], None, []
+        for line in mesh.lines:
+            if line.startswith("v "):
+                v.append(tuple(float(x) for x in line.split()[1:4]))
+            elif line.startswith("usemtl"):
+                cur = line.split()[1]
+            elif line.startswith("f ") and cur == "brass":
+                pts += [v[int(t.split("/")[0]) - 1] for t in line.split()[1:]]
+        return pts
+
+    def test_a_knob_stands_off_the_leaf_into_the_room(self):
+        door = '[[door]]\nwall = "south"\nspan = [3000, 4200]\ntop = -3000\n%s'
+        _, plain = build(door % '')
+        _, knobbed = build(door % 'knob = { at = [[0.1, 0.5]] }\n')
+        self.assertEqual(self.brass_points(plain), [])
+        pts = self.brass_points(knobbed)
+        # South wall z 2250, leaf 160 behind it at 2090; the knob reaches 96 off the leaf into the room (+z).
+        self.assertAlmostEqual(max(p[2] for p in pts), 2250 - 160 + 96, delta=1)
+        self.assertAlmostEqual(min(p[1] for p in pts) + max(p[1] for p in pts), 2 * -1500, delta=90)
+
+    def test_panel_mouldings_and_darker_fields_are_opt_in(self):
+        band = ('[[object]]\nkind = "wall_band"\nwall = "west"\nspan = [3000, 7000]\ny = [-2400, -200]\n'
+                'panels = { width = 1500, gap = 200, depth = 40, bevel = 60 %s }\n')
+        _, plain = build(band % '')
+        builder, moulded = build(band % ', field = "panel.field", moulding = { width = 70, depth = 30 }')
+        self.assertGreater(len(moulded.lines), len(plain.lines))
+        self.assertIn("panel.field", builder.palette.spec)
+        self.assertIn("usemtl panel.field", moulded.lines)
+        failures = [f for name, row in HallCarvingTests.audit_mesh(self, moulded).items() for f in row["failures"]]
+        self.assertNotIn("open-edges", failures)
+
+    def test_twin_globe_sconces(self):
+        lamp = '[[sconce]]\nwall = "west"\nat = [-2000, 5000]\n%s'
+        _, cups = build(lamp % '')
+        _, globes = build(lamp % 'style = "twin_globe"\n')
+        self.assertNotEqual(len(cups.lines), len(globes.lines))
+        xs = [float(l.split()[1]) for l in globes.lines if l.startswith("v ")]
+        self.assertGreater(max(xs), 1764 + 250)          # the globes stand well out from the west wall
+
+    def test_a_storey_moves_an_objects_floor(self):
+        from room3d_reading import _shift_y, _Y_KEYS
+        rug = {"kind": "rug", "box": [0, 0, 1, 1], "floor": -6800}
+        moved = _shift_y(rug, _Y_KEYS["object"], 6800)
+        self.assertEqual((moved or rug)["floor"], 0)

@@ -40,6 +40,7 @@ from room3d_handmade import (  # noqa: E402
 )
 from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
+import room3d_details as details  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDES = {"west": (1, 0, 0), "east": (-1, 0, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
@@ -643,11 +644,24 @@ class Palette:
 class Rig:
     def __init__(self, reading):
         lighting = reading.get("lighting", {})
-        unknown = set(lighting) - {"ambient", "up_boost"}
+        unknown = set(lighting) - {"ambient", "up_boost", "key"}
         if unknown:
             raise ValueError(f"unknown [lighting] keys {sorted(unknown)} (materials placed after [lighting]?)")
         self.ambient = tuple(lighting.get("ambient", (0.14, 0.12, 0.10)))
         self.up_boost = lighting.get("up_boost", 0.35)
+        # Opt-in `key = { toward = [x, y, z], strength = s }`: a directional
+        # light (toward: the way it shines, room y down), so relief reads -
+        # a panel's top bevel lit, its bottom bevel in shade - where the
+        # lamps' pools are too soft and far to separate faces.
+        key = lighting.get("key")
+        if key is not None:
+            t = [float(v) for v in key["toward"]]
+            length = math.sqrt(sum(v * v for v in t))
+            if length < 1e-6:
+                raise ValueError("[lighting] key needs a non-zero direction")
+            self.key = (tuple(v / length for v in t), float(key.get("strength", 0.3)))
+        else:
+            self.key = None
         self.lights = []
         for light in reading.get("light", []):
             self.add(light["at"], light.get("color", (1.0, 0.9, 0.72)), light.get("strength", 0.3), light.get("reach", 5000))
@@ -667,6 +681,10 @@ class Rig:
         nx, ny, nz = normal
         up = max(0.0, -ny)
         color = [a * (0.8 + self.up_boost * up) for a in self.ambient]
+        if self.key is not None:
+            (tx, ty, tz), strength = self.key
+            facing = max(0.0, -(nx * tx + ny * ty + nz * tz))
+            color = [c + strength * facing for c in color]
         for (lx, ly, lz), tint_, strength, reach, wall, spill in self.lights:
             dx, dy, dz = lx - point[0], ly - point[1], lz - point[2]
             dist = math.sqrt(dx * dx + dy * dy + dz * dz) or 1.0
@@ -811,13 +829,16 @@ def wall_rect(mesh, side, fixed, a, b, bottom, top, material, flip=False):
         mesh.rect((a, bottom, fixed), (1, 0, 0), (0, -1, 0), b - a, height, material, flip)
 
 
-def raised_panels(mesh, side, fixed, a, b, bottom, top, spec, material):
+def raised_panels(mesh, side, fixed, a, b, bottom, top, spec, material, mesh_use=None):
     """A dado's raised fields between stiles along a wall strip [a, b]
     (heights bottom..top): each a frustum standing `depth` off the wall, its
     face `bevel` smaller than its back, spaced evenly at about `width` with
     `gap` of stile between and at the ends (shell `dado_panels`)."""
     width, gap = spec.get("width", 900), spec.get("gap", 140)
     depth, bevel = spec.get("depth", 40), spec.get("bevel", 60)
+    mould, field = spec.get("moulding"), spec.get("field")
+    if field is not None:
+        field = mesh_use(field)
     span = b - a
     n = max(1, int(round((span - gap) / (width + gap))))
     w = (span - gap * (n + 1)) / n
@@ -838,10 +859,29 @@ def raised_panels(mesh, side, fixed, a, b, bottom, top, spec, material):
                 P(u1 - bevel, top + bevel, depth), P(u0 + bevel, top + bevel, depth)]
         centre = P((u0 + u1) / 2, (bottom + top) / 2, depth / 2)
         behind = tuple(centre[i] - inside[i] * depth for i in range(3))
-        mesh.poly_away(face, material, behind)
+        mesh.poly_away(face, field or material, behind)
         for i in range(4):
             j = (i + 1) % 4
             mesh.poly_away([back[i], back[j], face[j], face[i]], material, behind)
+        if mould:
+            # A bolection moulding round the field (opt-in `moulding = {width,
+            # depth}`): a closed ring on the wall, a square outer edge, a flat
+            # top and a bevel falling to the field's foot, mitred at the corners.
+            mw, md = mould.get("width", 70), mould.get("depth", 30)
+            rings = [(-mw, 0), (-mw, md), (-mw * 0.35, md), (0, 0)]   # (offset outward of the field, out of the wall)
+            loops = [[P(u0 + o, bottom - o, h), P(u1 - o, bottom - o, h), P(u1 - o, top + o, h), P(u0 + o, top + o, h)]
+                     for o, h in rings]
+            mid = P((u0 + u1) / 2, (bottom + top) / 2, 0)
+            for band, (ra, rb) in enumerate(zip(loops, loops[1:])):
+                for i in range(4):
+                    j = (i + 1) % 4
+                    quad = [ra[i], ra[j], rb[j], rb[i]]
+                    c = [sum(q[k] for q in quad) / 4 for k in range(3)]
+                    if band == 0:     # the outer edge: faces away from the field
+                        ref = [c[k] + (mid[k] - c[k]) * 0.05 for k in range(3)]
+                    else:             # the top and the bevel: face out of the wall
+                        ref = [c[k] - inside[k] * 50 for k in range(3)]
+                    mesh.poly_away(quad, material, tuple(ref))
 
 
 def dentils(mesh, side, fixed, a, b, spec, material, floor=0):
@@ -908,6 +948,7 @@ class Builder:
             f"# {reading.get('title', reading['room'])}: shell from the reading's zones, kinds from the library.",
         )
         self.mesh = Mesh(reading["room"].lower(), self.palette.spec, self.rig, header=header, cell=reading.get("shell", {}).get("cell", 900.0))
+        self.mesh.headroom = bool(reading.get("vertex_headroom"))
         self.mesh.phase = (0.0, -float(reading.get("frame_dy", 0)), 0.0)   # a storey repeats its base exactly
         self.hides = []
         self.auto_hides = []   # (camera, group) pairs derived from camera positions
@@ -1230,7 +1271,7 @@ class Builder:
                     panels = zone.get("dado_panels", shell.get("dado_panels"))
                     if panels:
                         raised_panels(mesh, side, fixed, p0, p1, floor - skirt - panels.get("margin", 90),
-                                      floor - zdado + 80 + panels.get("margin", 90), panels, zdado_mat)
+                                      floor - zdado + 80 + panels.get("margin", 90), panels, zdado_mat, self.use)
                     zrail = zone.get("chair_rail", rail)
                     if isinstance(zrail, list):
                         # A profiled rail, [[height, depth], ...] from its foot
@@ -1357,7 +1398,31 @@ class Builder:
                             head_height=d.get("frame_head_height"), profile=profile,
                             jamb_material=self.use(d["frame_jamb"]) if "frame_jamb" in d else frame,
                             head_material=self.use(d["frame_head"]) if "frame_head" in d else frame)
+            if d.get("knob"):
+                self._door_knobs(side, line, a, b, d.get("bottom", self._level_floor()), top,
+                                 d.get("leaf_recess", 160), d["knob"])
             self.mesh.set_group(None)
+
+    def _door_knobs(self, side, line, a, b, bottom, top, recess, knob):
+        """Brass knobs on a leaf's room face (opt-in door `knob = {at = [[u, v], ...],
+        material}`): u, v in the leaf's picture (u along it as painted, v down
+        from its head), each a turned rose and a round knob standing off it."""
+        d = SIDES[side]
+        face = d[0] + d[2]
+        plane = line - face * recess
+        if side in ("south", "north"):
+            origin, eu = ((b, bottom, plane), (-1, 0, 0)) if face > 0 else ((a, bottom, plane), (1, 0, 0))
+        else:
+            origin, eu = ((plane, bottom, a), (0, 0, 1)) if face > 0 else ((plane, bottom, b), (0, 0, -1))
+        normal = (eu[1] * 0 - eu[2] * -1, eu[2] * 0 - eu[0] * 0, eu[0] * -1 - eu[1] * 0)   # eu x (0, -1, 0)
+        lu, lv = b - a, bottom - top
+        brass = self.use(knob.get("material", "brass"))
+        for u, v in knob.get("at", [[0.08, 0.53]]):
+            start = tuple(origin[k] + eu[k] * u * lu for k in range(3))
+            start = (start[0], top + v * lv, start[2])
+            furniture.axis_lathe(self.mesh, start, normal,
+                                 [(52, 0), (52, 7), (40, 16), (16, 22), (13, 42), (26, 48), (38, 60), (40, 74),
+                                  (32, 88), (16, 96)], brass, segments=16)
 
     def _real_door(self, side, line, a, b, bottom, top, material, frame, casing=90, recess=160, width=170,
                    panels=None, thickness=None, cap=True, head_height=None, profile=None,
@@ -1512,7 +1577,13 @@ class Builder:
         if tint_ is not None:
             self.palette.tints[name] = tint_
         self.use(name)
-        self.palette.spec[name]["emissive"] = True      # the art is lit already
+        if self.reading.get("door_light"):
+            # Opt-in: the leaf lit like the room (its panels, mouldings and
+            # the lamps' pools shade it), at this brightness over the art's.
+            self.palette.spec[name].pop("emissive", None)
+            self.palette.spec[name]["static_light"] = self.reading["door_light"]
+        else:
+            self.palette.spec[name]["emissive"] = True      # the art is lit already
         self.palette.spec[name]["sampler"] = "linear"
         floor = d.get("bottom", self._level_floor())
         if self.reading.get("stretch_x") or self.reading.get("shift_x"):
@@ -1546,6 +1617,11 @@ class Builder:
         self.door_leaves[-1]["gain"] = d.get("art_gain", 1)
         self.door_leaves[-1]["repairs"] = d.get("art_repairs", self.door_leaves[-1].get("repairs", []))
         self.door_leaves[-1]["preserve_light"] = d.get("art_preserve_light", self.door_leaves[-1].get("preserve_light"))
+        if d.get("art_picture"):
+            # A generated leaf from the texture library (a door redrawn from
+            # its art at 2K x 4K, its black lower half and photographed seams
+            # gone), mapped once over the leaf.
+            self.door_leaves[-1]["picture"] = d["art_picture"]
         return name
 
     def _sample_door(self, spec):
@@ -1853,6 +1929,12 @@ class Builder:
             dx, dz = SIDES[s["wall"]][0], SIDES[s["wall"]][2]
             if s.get("style") == "swan":
                 furniture.swan_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=s.get("glass", "shade"))
+                continue
+            if s.get("style") == "twin_globe":
+                # Two opal globes on bowed brass arms from a turned rosette (the
+                # hall's gallery lamps; room3d_details).
+                details.emit_twin_globe_lamp(mesh, (x, y, z), (float(dx), float(dz)), self.use,
+                                             glass=s.get("glass", "glow"), scale=s.get("scale", 1.0))
                 continue
             candles = s.get("candles", 3)
             # Brass backplate on the wall, an arm from it to each candle cup
@@ -2352,7 +2434,8 @@ class Builder:
         mesh, floor = self.mesh, self.floor
         for o in self.items("object"):
             kind = o["kind"]
-            floor = self._level_floor()    # an upper level's things stand on its floor
+            floor = o.get("floor", self._level_floor())    # an upper level's things stand on its floor
+            # (`floor`: a thing on a gallery slab, which is no zone level)
             group = o.get("group")
             if group is None and kind in ("box", "bookcase") and \
                     o.get("bottom", floor) - o.get("top", 0) >= 2400:
@@ -2496,7 +2579,8 @@ class Builder:
                         # Raised fields on the band (a gallery's wainscot), as the shell's dado_panels.
                         spec = o["panels"]
                         raised_panels(mesh, side, line + (d[0] + d[2]) * inset, p0, p1,
-                                      bottom - spec.get("margin", 90), top + 90 + spec.get("margin", 90), spec, material)
+                                      bottom - spec.get("margin", 90), top + 90 + spec.get("margin", 90), spec, material,
+                                      self.use)
                     if o.get("rail", True):
                         skirting_box(mesh, side, line, p0, p1, 90, 60, self.use(o.get("rail_material", "wood")),
                                      floor=top + 90, raised=True)
@@ -3315,7 +3399,7 @@ _Y_KEYS = {
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base", "fill"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
+    "object": ("top", "bottom", "floor", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top", "corners", "surround_top", "spring", "crown", "cabinet",
                "shelves"),
     "painting": ("y",),
@@ -3450,7 +3534,7 @@ def load_reading(path, stretch=True):
     base = load_reading(path.with_name(f"{base_spec['reading']}.toml"), stretch)
     dy = base_spec.get("y", 0)
     paint_keys = ("projection", "projection_cameras", "projection_sharpness", "projection_edge_exempt",
-                  "projection_fade", "projection_facing", "tile_brightness", "untiled", "unpainted", "shiny",
+                  "projection_fade", "projection_facing", "tile_brightness", "untiled", "unpainted", "shiny", "vertex_headroom",
                   "exemplar")
     static = base.get("static_paint")
     for key in ("hide", "backdrop", "room", "title", "seed", "art_offset") + (() if static else paint_keys):
@@ -3727,13 +3811,33 @@ def cut_static_tiles(builder, rdt, out):
         print(f"{name}: tile cut from {e.get('room') or builder.reading['room']} camera {e['camera']} ({density:.2f} px/unit)")
 
 
+def apply_headroom_gains(mesh, spec, out, clip=0.02):
+    """`vertex_headroom`: move each static material's brightness from its
+    vertex colours into its texture (Mesh.headroom_gains), the gain capped
+    so no more than `clip` of the texture's texels saturate, in a file of
+    its own per material (materials can share a library map)."""
+    caps = {}
+    for material in {m for _, m, _ in mesh.raw_light}:
+        entry = spec.get(material)
+        if entry and "map" in entry and (out / entry["map"]).exists():
+            peak = np.asarray(Image.open(out / entry["map"]).convert("RGB"), np.float32).max(axis=2)
+            caps[material] = max(1.0, 255.0 / max(float(np.percentile(peak, 100 * (1 - clip))), 1.0))
+    gains = mesh.headroom_gains(caps=caps)
+    for material, gain in sorted(gains.items()):
+        entry = spec[material]
+        pixels = np.asarray(Image.open(out / entry["map"]).convert("RGB"), np.float32) * gain
+        name = material.replace(".", "-") + "-lit.png"
+        Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)).save(out / name)
+        entry["map"] = name
+        print(f"{material}: vertex headroom x{gain:.2f} moved into its texture")
+
+
 def build_reading(path, rdt, out, originals=None):
     reading = load_reading(path)
     builder = Builder(reading, rdt)
     mesh = builder.build()
     out.mkdir(parents=True, exist_ok=True)
     name = reading["room"].lower()
-    (out / f"{name}.obj").write_text("\n".join(mesh.lines) + "\n", encoding="ascii")
     (out / f"{name}.cameras").write_text(builder.hides_text())
     layout = out / f"{name}.layout"
     if reading.get("stretch_x") or reading.get("shift_x"):
@@ -3748,7 +3852,10 @@ def build_reading(path, rdt, out, originals=None):
     builder.palette.write_textures(out, reading.get("seed", 1))
     paint_door_leaves(builder, rdt, out, path)
     cut_static_tiles(builder, rdt, out)
+    if mesh.headroom:
+        apply_headroom_gains(mesh, builder.palette.spec, out)
     write_mtl(out, name, builder.palette.spec)   # again: shared library maps renamed some materials' files
+    (out / f"{name}.obj").write_text("\n".join(mesh.lines) + "\n", encoding="ascii")
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")
     # The runtime takes 200000 triangles and 400000 vertices after the

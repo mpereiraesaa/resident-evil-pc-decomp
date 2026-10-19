@@ -51,6 +51,10 @@ class Mesh:
         self.illumination = illumination
         self.cell = cell
         self.lines = [*header, f"mtllib {name}.mtl"]
+        # Opt-in (reading `vertex_headroom`): static-paint brightness kept
+        # unclamped per vertex line, for headroom_gains() to rescale.
+        self.headroom = False
+        self.raw_light = []    # (line index, material, unclamped brightness)
         self.vertex_count = 0
         self.uv_count = 0
         self.triangles = 0
@@ -117,6 +121,8 @@ class Mesh:
                 lit = self.illumination(point, normal)
                 f = spec["static_light"] * (lit[0] + lit[1] + lit[2]) / 3.0
                 color = (min(f, 1.0),) * 3
+                if self.headroom:
+                    self.raw_light.append((len(self.lines), material, f))
             else:
                 color = self.illumination(point, normal)
             self.vertex_count += 1
@@ -128,6 +134,31 @@ class Mesh:
         self.lines.append(f"usemtl {material}")
         self.lines.append("f " + " ".join(refs))
         self.triangles += len(points) - 2
+
+    def headroom_gains(self, percentile=95.0, caps=None):
+        """Give static-paint shading its range back (opt-in `headroom`).
+
+        The runtime takes vertex colours in 0..1, and a material whose
+        brightness lifts its light past 1 clamps flat: every bevel, panel and
+        moulding the same shade. Per material, divide its vertices by G (the
+        `percentile` of its unclamped brightness, at least 1) and return G, so
+        the caller multiplies the material's texture by it: texture x colour
+        is unchanged where nothing clamped, and the relief's shading returns.
+        `caps` bounds a material's gain (what its texture can take)."""
+        by_material = {}
+        for _, material, f in self.raw_light:
+            by_material.setdefault(material, []).append(f)
+        caps = caps or {}
+        gains = {m: max(1.0, min(float(np.percentile(v, percentile)), caps.get(m, math.inf)))
+                 for m, v in by_material.items()}
+        for index, material, f in self.raw_light:
+            g = gains[material]
+            if g <= 1.0:
+                continue
+            w = self.lines[index].split()   # its position text kept as written
+            c = min(f / g, 1.0)
+            self.lines[index] = " ".join(w[:4]) + " %.3f %.3f %.3f" % (c, c, c)
+        return {m: g for m, g in gains.items() if g > 1.0}
 
     def rect(self, origin, eu, ev, lu, lv, material, flip=False):
         """Planar rectangle: origin plus lu along unit eu and lv along unit ev.

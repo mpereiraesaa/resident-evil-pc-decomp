@@ -20,9 +20,11 @@ backdrop = [0, 7]
 # stair with (camera 6 shows that field large and plain between medallions).
 unpainted = ["runner", "panel.stair", "border", "plaster", "panel", "wood"]   # walls tile clean wallpaper and wainscot: the art painted its own lamps, a door and smears onto them   # and the stair's sides, seen through the balusters too; the rug's border band, half art and half tile, stepped: all tile (camera 6's band)
 untiled = ["panel.under"]   # the shadowed panelling under the stair
+vertex_headroom = true   # brightness into the textures: the wainscot, doors and marble clamped at 1.0 shaded flat
+door_light = 1.2         # door leaves lit like the room (they were drawn unlit: flat, cartoonish)
 # The wainscot square is in the colonnade's shade: lifted a little for the
 # lit galleries and stair.
-tile_brightness = { panel = 2.2, wood = 2.2, "panel.stair" = 2.2, plaster = 0.9 }
+tile_brightness = { panel = 2.2, "panel.field" = 1.5, wood = 2.2, "panel.stair" = 2.2, plaster = 0.9 }
 # The rug's art meets its tile under the newels and the stair foot: a wide
 # cross-fade so the two do not step (the tile is cut from camera 6's field).
 projection_fade = { carpet = 1200 }
@@ -39,7 +41,7 @@ door_art = true
 static_paint = true
 # The wainscot square is the 2F art's lit walnut; the 1F aisles are darker but
 # the game read it near black there.
-static_brightness = { "stone.recess" = 0.5, panel = 1.5, "panel.stair" = 1.5, wood = 1.3, enamel = 0.35, iron = 0.5, paper = 1.6 }
+static_brightness = { "stone.recess" = 0.5, panel = 1.5, "panel.field" = 1.0, "panel.stair" = 1.5, wood = 1.3, enamel = 0.35, iron = 0.5, paper = 1.6 }
 # Wider than the original: the side walls stand 600 further out, so the
 # player can walk behind the colonnades to the doors a column stands in front
 # of (the original leaves ~30 units for his centre there; this leaves ~650,
@@ -63,7 +65,7 @@ wall_material = "plaster"
 ceiling_material = "wallpaper.ceiling"
 dado = 2400
 dado_material = "panel"
-dado_panels = { width = 1500, gap = 180, depth = 40, bevel = 60, margin = 120 }   # raised walnut fields (cams 1, 2, 6)
+dado_panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }   # raised walnut fields (cams 1, 2, 6)
 chair_rail = [[50, 50], [70, 95], [40, 60]]   # the moulded cap over the wainscot
 skirting = 240
 trim = "wood"
@@ -77,6 +79,7 @@ stone = [0.80, 0.80, 0.78]
 "stone.recess" = [0.40, 0.40, 0.39]
 panel = [0.26, 0.17, 0.10]
 "panel.under" = [0.16, 0.10, 0.06]
+"panel.field" = [0.20, 0.13, 0.07]
 "panel.stair" = [0.26, 0.17, 0.10]
 wood = [0.30, 0.20, 0.13]
 carpet = [0.50, 0.12, 0.10]
@@ -93,7 +96,8 @@ door = [0.28, 0.19, 0.11]
 painting = [0.20, 0.16, 0.12]
 
 [lighting]
-ambient = [0.34, 0.34, 0.33]   # the art's hall is evenly lit: no black capitals under the galleries
+ambient = [0.26, 0.26, 0.25]   # the art's hall is evenly lit: no black capitals under the galleries
+key = { toward = [0.2, 0.8, 0.55], strength = 0.22 }   # light from above (the art's): panel bevels, mouldings and rails read
 
 [[zone]]
 box = [2092, 2087, 32105, 26827]
@@ -219,6 +223,26 @@ picture = "hall-rug-main"   # redrawn at 2K x 4K from its art picture (build/tex
 kind = "rug"
 box = [15850, 16326, 18250, 16327]
 material = "runner"
+
+# The galleries' two medallion rugs (ROOM2030 cams 1 and 3): the north-east
+# one rectified from the art (a probe of this box), redrawn whole at 2K x 2.6K
+# (build/texgen/library/hall-rug-medallion.png); the north-west one its mirror.
+[[object]]
+kind = "rug"
+box = [24600, 14420, 32000, 26420]   # wall to rail, as the art (32000: just outside the shifted band)
+floor = -6800
+picture = "hall-rug-medallion-c"
+material = "carpet.rug"
+thickness = 12
+edge_material = "carpet.gallery"
+[[object]]
+kind = "rug"
+box = [2200, 14420, 9600, 26420]
+floor = -6800
+picture = "hall-rug-medallion-c"
+material = "carpet.rug"
+thickness = 12
+edge_material = "carpet.gallery"
 
 # The entrance's surround (cam0): stained-glass sidelights either side of the
 # doors, a carved palmette transom over them, dark wood framing up to the
@@ -393,7 +417,14 @@ wall = "west"
 span = [16000, 17800]
 top = -3300
 material = "door"
-art_from = 5   # black in every camera's art: the gallery's single panelled door (door 5)
+art_from = 4   # black in every camera's art: the gallery's single panelled door (door 4, lit in ROOM2030 cam3)
+art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]     # left a seam
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }   # brass rose and knob on the lock stile (the photographed one is gone)
 # The blue double door: its extent voted from every camera's art (the door
 # zone is the narrower span the player triggers it from).
 [[door]]
@@ -408,7 +439,14 @@ wall = "east"
 span = [18600, 19800]
 top = -3300
 material = "door"
-art_from = 5   # behind its column in every camera: the gallery's single panelled door
+art_from = 4   # behind its column in every camera: the gallery's single panelled door (door 4)
+art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]     # left a seam
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }   # brass rose and knob on the lock stile (the photographed one is gone)
 
 # Gallery-level doors (door zones of ROOM2030.RDT), framed as the 2F art shows
 # them through its art cameras: the east pair at z 6900-9400 and 19100-21900
@@ -421,14 +459,30 @@ top = -10630
 material = "door"
 art_room = "ROOM2030"
 art_dy = -6800
+art_rebuild_below = [0.50, 0.43]   # below the lock rail every camera has black: its top rail and upper panels repeat down
+art_repairs = [{ source = [0.0, 0.25, 0.11, 0.37], target = [0.0, 0.36, 0.12, 0.51], match_light = true },   # the photographed knob: the stile above it
+               { source = [0.0, 0.80, 0.11, 0.91], target = [0.0, 0.91, 0.11, 0.98], match_light = true }]  # its copy the rebuild carried down
+art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]     # left a seam
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }   # brass rose and knob on the lock stile (the photographed one is gone)
 [[door]]
 wall = "east"
 span = [19620, 21250]   # the leaf inside its painted casing (ROOM2030's art; wider took in the casing, the sconces)
 bottom = -6800
 top = -10630
 material = "door"
-art_room = "ROOM2030"
-art_dy = -6800
+art_from = 4   # its own cut held the wainscot and two sconces (the leaf is dark in cam4): door 4, the same door
+art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]     # left a seam
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }   # brass rose and knob on the lock stile (the photographed one is gone)
 [[door]]
 wall = "west"
 span = [15550, 18490]   # the two leaves inside the painted casing (ROOM2030's art)
@@ -437,6 +491,9 @@ top = -10230
 material = "door"
 art_room = "ROOM2030"
 art_dy = -6800
+art_camera = 1        # cam1 sees both leaves lit, diamond bosses and all (others gave a procedural stand-in)
+art_exclusive = true
+art_occlusion = false   # nothing stands before it in cam1, yet the test found it hidden: 0% painted
 
 [[window]]          # the carved wooden rose over the entrance, cream glass behind dark tracery (cam0)
 wall = "south"
@@ -475,25 +532,25 @@ kind = "wall_band"
 wall = "west"
 span = [2087, 26827]
 y = [-9400, -6000]
-panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
+panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }
 [[object]]
 kind = "wall_band"
 wall = "east"
 span = [2087, 26827]
 y = [-9400, -6000]
-panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
+panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }
 [[object]]
 kind = "wall_band"
 wall = "south"
 span = [2092, 32105]
 y = [-9400, -6000]
-panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
+panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }
 [[object]]
 kind = "wall_band"
 wall = "north"
 span = [2092, 10170]
 y = [-9400, -6000]
-panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
+panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }
 [[object]]
 kind = "wall_band"
 wall = "north"
@@ -516,7 +573,7 @@ kind = "wall_band"
 wall = "north"
 span = [23814, 32105]
 y = [-9400, -6000]
-panels = { width = 1500, gap = 180, depth = 35, bevel = 55, margin = 120 }
+panels = { width = 1500, gap = 220, depth = 45, bevel = 80, margin = 150, field = "panel.field", moulding = { width = 75, depth = 38 } }
 
 # Side colonnades carrying the galleries
 [[arcade]]
@@ -789,6 +846,7 @@ material = "velvet.cloth"
 texture = "velvet-red"
 tile = 1200
 side = 600
+gain = 2.4    # the library velvet is near black; the art's cloth (cams 1, 5) is a deep lit red
 [[exemplar]]            # the typewriter's black enamel, keys and roller: the walnut, darkened
 material = "enamel"
 like = "panel"
@@ -853,9 +911,19 @@ uv_origin = [21563, 0, 8805]
 uv_axes = "xz"
 uv_period = [4400, 4400]
 grout = { width = 22, color = [28, 30, 30], every = 2200 }
+[[exemplar]]            # the panels' recessed fields: the walnut a shade darker than the frame (the art's
+material = "panel.field"   # wainscot reads as dark fields inside lighter moulded frames)
+texture = "hall-walnut"
+tile = 1600
+side = 800
+[[exemplar]]            # the panelling under the stair: the wainscot's walnut (its procedural stand-in was
+material = "panel.under"   # point-sampled and plain)
+texture = "hall-walnut"
+tile = 1600
+side = 800
 [[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-plaster.png)
 material = "plaster"
-texture = "hall-plaster"
+texture = "hall-plaster-cream"   # its mottling, in the art's warm yellow cream (the library tile read pink-grey)
 tile = 3200
 side = 1600
 # The fanlight over the entrance, which no camera sees: the art's own stained
@@ -937,51 +1005,61 @@ at = [-3600, 21800]
 [[sconce]]
 wall = "west"
 at = [-10300, 14700]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "west"
 at = [-10300, 19450]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "east"
 at = [-10400, 6970]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "east"
 at = [-10400, 9560]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "east"
 at = [-10400, 19550]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "east"
 at = [-10400, 22390]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "north"
 at = [-8150, 14450]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "north"
 at = [-8150, 19520]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "south"
 at = [-9000, 9000]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]
 wall = "south"
 at = [-9000, 25200]
+style = "twin_globe"   # two opal globes on bowed brass arms (ROOM2030 art)
 strength = 0.30
 reach = 8000
 [[sconce]]          # between the south wall's arched panels (cam0)

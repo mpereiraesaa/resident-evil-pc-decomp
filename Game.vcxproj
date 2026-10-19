@@ -223,6 +223,11 @@
     <ClInclude Include="src\Globals.h" />
     <ClInclude Include="src\marni\MarniSystem.h" />
     <ClInclude Include="src\marni\MarniDX.h" />
+    <ClInclude Include="src\marni\ModernLighting.h" />
+    <ClInclude Include="src\marni\ModernLightingBytecode.h" />
+    <ClInclude Include="src\marni\ModernLightingShader.h" />
+    <ClInclude Include="src\marni\ModernPostShader.h" />
+    <ClInclude Include="src\marni\ModernProjectedShader.h" />
     <ClInclude Include="src\marni\MarniBits.h" />
     <ClInclude Include="src\marni\Marni3DObject.h" />
     <ClInclude Include="src\marni\MarniInput.h" />

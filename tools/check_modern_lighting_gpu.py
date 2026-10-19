@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Run real-driver lighting/shadow/HDR bloom invariants (requires moderngl).
+
+Writes three diagnostic PNGs and numerical results. No game files are changed.
+Run with the Room3D tools venv; this is an optional GPU gate, not a unittest import.
+"""
+from pathlib import Path
+import argparse, subprocess, re, ast
+ROOT=Path(__file__).resolve().parents[1]
+
+def main():
+    import moderngl,numpy as np,json
+    from PIL import Image
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out',type=Path,required=True)
+    args=parser.parse_args()
+    work=args.out.resolve()/'shaders';work.mkdir(parents=True,exist_ok=True)
+    includes=''.join('#include "'+str(ROOT/'src/marni'/name)+'"\n' for name in ['ModernLightingShader.h','ModernPostShader.h'])
+    cpp=includes+'#include <fstream>\nint main(){std::ofstream("lighting-glsl.txt")<<ModernLightingShader(true);std::ofstream("post-vs.glsl")<<ModernPostVS(true);std::ofstream("post-ps.glsl")<<ModernPostPS(true);}'
+    helper=work/'export.cpp';helper.write_text(cpp)
+    subprocess.run(['g++','-std=c++17',str(helper),'-o',str(work/'export')],check=True)
+    subprocess.run([str(work/'export')],cwd=work,check=True)
+
+    ctx=moderngl.create_standalone_context(backend='egl');shared=(work/'lighting-glsl.txt').read_text()
+    vs='''#version 330 core
+    out vec2 uv;void main(){uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(uv*2-1,0,1);}'''
+    fs='#version 330 core\n'+shared+'''\nin vec2 uv;out vec4 result;
+    void main(){vec3 p=vec3((uv.x-.5)*3000,0,(uv.y-.5)*3000);result=vec4(mlShadeSurface(vec3(.5),p,vec3(0,-1,0),1,0,vec3(0,-3000,-2500),0,.8,0),1);}'''
+    backend=(ROOT/'src/marni/MarniDX_GL.cpp').read_text()
+    raw=lambda name:re.search(r'const char\* '+name+r'\s*=\s*R"\((.*?)\)";',backend,re.S)[1]
+    roomvs=re.search(r'const char\* vs=R"\((.*?)\)";',backend,re.S)[1]
+    roomps='#version 330 core\n'+shared+re.search(r'std::string fs=std::string\("#version 330 core\\n"\)\+ModernLightingShader\(true\)\+R"\((.*?)\)";',backend,re.S)[1]
+    modelps='#version 330 core\n'+shared+re.search(r'std::string pixel=std::string\("#version 330 core\\n"\)\+ModernLightingShader\(true\)\+R"\((.*?)\)";',backend,re.S)[1]
+    for name,vertex,pixel in [('room',roomvs,roomps),('dense',raw('kDenseVertexSrc'),modelps),('post',(work/'post-vs.glsl').read_text(),(work/'post-ps.glsl').read_text())]:
+        linked=ctx.program(vertex_shader=vertex,fragment_shader=pixel);linked.release()
+    p=ctx.program(vertex_shader=vs,fragment_shader=fs);vao=ctx.vertex_array(p,[]);color=ctx.texture((256,256),4,dtype='f4');fb=ctx.framebuffer([color]);fb.use()
+    shadow=ctx.texture((6*128,16*128),4,np.full((16*128,6*128,4),255,np.uint8).tobytes());shadow.filter=(moderngl.NEAREST,moderngl.NEAREST);shadow.use(1);p['mlShadow']=1
+    for name,n in [('mlPos',16),('mlColor',16),('mlDir',16),('mlShape',16),('mlActor',8),('mlHeight',8)]:
+     if name in p:p[name].write(np.zeros((n,4),np.float32).tobytes())
+    p['mlEnv']=(1,2,0,0);p['mlAmbient']=(.015,.02,.03,1);p['mlFog']=(0,0,0,0);p['mlEffects']=(0,0,1,0)
+    pos=np.zeros((16,4),np.float32);pos[0]=(0,-1800,0,5000);p['mlPos'].write(pos.tobytes());lc=np.zeros((16,4),np.float32);lc[0]=(1,.65,.3,3);p['mlColor'].write(lc.tobytes());ld=np.zeros((16,4),np.float32);ld[:,3]=-1;p['mlDir'].write(ld.tobytes())
+    def render():
+     vao.render(mode=moderngl.TRIANGLES,vertices=3);return np.frombuffer(color.read(),np.float32).reshape(256,256,4).copy()
+    a=render();actors=np.zeros((8,4),np.float32);actors[0]=(0,-700,0,230);p['mlActor'].write(actors.tobytes());h=np.zeros((8,4),np.float32);h[0,0]=450;p['mlHeight'].write(h.tobytes());p['mlEffects']=(0,0,1,1);b=render()
+    actors[0,0]=1100;p['mlActor'].write(actors.tobytes());c=render()
+    centre=lambda image:float(image[120:136,120:136,:3].mean())
+    assert centre(b)<centre(a)*.3,(centre(a),centre(b));assert centre(c)>centre(a)*.9,(centre(a),centre(c))
+    assert np.isfinite(a).all() and np.isfinite(b).all() and np.isfinite(c).all()
+    # Fixed-exposure HDR bloom: an emissive patch must add light outside itself.
+    post=ctx.program(vertex_shader=(work/'post-vs.glsl').read_text(),fragment_shader=(work/'post-ps.glsl').read_text());pv=ctx.vertex_array(post,[])
+    source=np.zeros((256,256,4),np.float32);source[:,:,3]=1;source[120:136,120:136,:3]=8;tex=ctx.texture((256,256),4,source.tobytes(),dtype='f4');tex.filter=(moderngl.LINEAR,moderngl.LINEAR);tex.repeat_x=tex.repeat_y=False;tex.use(0);post['scene']=0
+    post['post']=(1/256,1/256,2,0);pv.render(vertices=3);without=np.frombuffer(color.read(),np.float32).reshape(256,256,4).copy()
+    post['post']=(1/256,1/256,2,.1);pv.render(vertices=3);with_bloom=np.frombuffer(color.read(),np.float32).reshape(256,256,4).copy()
+    assert with_bloom[116:120,120:136,:3].mean()>without[116:120,120:136,:3].mean()+.01
+    assert (with_bloom[0:20,0:20,:3]==0).all() # no full-screen brightness wash
+    out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
+    for name,data in [('unshadowed',a),('shadowed',b),('caster-moved',c)]:
+     display=np.power(np.maximum(data[:,:,:3]*2,0)/(1+np.maximum(data[:,:,:3]*2,0)),1/2.2);Image.fromarray(np.clip(display*255,0,255).astype('uint8')[::-1]).save(out/(name+'.png'))
+    record=dict(renderer=ctx.info['GL_RENDERER'],linked_backend_pipelines=['room','dense','post'],unshadowed_centre=centre(a),shadowed_centre=centre(b),moved_centre=centre(c),moving_shadow=True,hdr_bloom_spreads_locally=True,black_remote_region_preserved=True,finite=True)
+    (out/'results.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record))
+
+if __name__=='__main__':main()

@@ -1,0 +1,23 @@
+# Modern lighting prototype. One physical rig for both storeys and return visits.
+# Coordinates match the widened source reading, not the original RDT footprint.
+source = "ROOM10B0"
+ambient = [0.010, 0.014, 0.024]
+exposure = 1.4
+fog = [0.000008, 0.045, 0.060, 0.090, 0.035]
+effects = [0.10, 0.004]
+fixture_intensity = 2.5
+fixture_min_reach = 6500
+fixture_reach_scale = 1.6
+fixture_flicker = 0.025
+fixture_radius = 80
+
+# Cool light entering through the existing north stairwell window.
+[[light]]
+at = [5900, -8700, 19950]
+range = 14000
+color = [0.28, 0.43, 0.72]
+intensity = 2.8
+radius = 180
+flicker = 0.0
+direction = [0.0, 0.45, -1.0]
+cone = 0.35

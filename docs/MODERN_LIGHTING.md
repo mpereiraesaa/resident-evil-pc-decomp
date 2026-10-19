@@ -1,0 +1,179 @@
+# Modern room lighting
+
+This is a port addition, with no counterpart/address in the 1997 executable.
+It is selected by a `roomSRRV.lights` sidecar and modern presentation
+(`ModernCamera=1`). The presentation selection also applies during scripted
+camera shots. Rooms without a valid sidecar and classic presentation retain
+their previous lighting. `RE1_MODERN_LIGHTING=0` disables the new system for
+comparison. This is a room renderer, not a screen-darkening filter.
+
+## Rendering and the six visual features
+
+1. **Structured darkness.** An explicit low ambient term leaves unlit regions
+   dark; finite-range lights illuminate particular surfaces. Ambient colour,
+   exposure and source strengths are authored per physical room, rather than
+   changing when a camera slot changes. Exposure never adapts automatically.
+2. **Warm/cold contrast.** Up to 16 coloured point/spot sources represent lamps
+   and window light. Range attenuation, spot cones and surface normals determine
+   their spill. Colours/intensities are linear light values.
+3. **Shadows and characters.** At room load, a median-split triangle BVH traces
+   radial shadow depth for every source into a 128-square, six-face atlas.
+   Four comparison samples filter each lookup. Receiver-plane depth comparison
+   avoids grazing-angle self-shadow banding. The full physical room supplies
+   blockers, independently of camera cutaways. Animated TMDs receive the same
+   sources/occlusion and cast soft, moving capsule shadows.
+4. **Contact shading.** Six short hemisphere rays bake ambient occlusion at
+   welded mesh corners. Only the ambient term uses it. Direct light retains
+   its own visibility. Curved surfaces share area-weighted normals across a
+   45-degree crease; hard architectural edges stay hard.
+5. **Restrained atmosphere.** Bounded, multi-frequency fixture flicker runs on
+   the simulation clock. Shadowed single-scattering haze, occluded source glow,
+   and small world-space dust motes add atmosphere. Dust uses the same depth
+   buffer as the room and actors. A linear, half-float HDR world target feeds a
+   local bright-pass bloom, followed by tone mapping. Menus/HUD/fades are drawn
+   after composition and do not receive bloom or exposure changes.
+6. **Consistent exposure.** A single fixed exposure/tone curve finishes the
+   world, including character materials. Neither the original camera ID nor
+   the follow/scripted camera owner selects a second lighting rig. Upper and
+   return storeys use the same rig with the same coordinate translation as the
+   room model.
+
+Windows/D3D11 and Linux/OpenGL 3.3 use the same lighting and post-process
+function sources in `ModernLightingShader.h` / `ModernPostShader.h`.
+Dense animated models retain smooth vertex normals; small legacy TMD packets
+reconstruct room positions from linear depth and use geometric face normals.
+Both paths receive per-pixel light rather than the original three-light bake.
+
+The modern room path replaces baked vertex illumination with material colour
+(or white for textured albedo). Art-derived textures can still contain baked
+shading; they are not measured PBR scans. Physically neutral generated albedo
+and carefully authored fixtures give the most predictable results.
+
+## Material response
+
+An optional MTL line supplies:
+
+```
+re1_surface ROUGHNESS METALLIC BUMP EMISSION
+```
+
+| Field | Range | Meaning |
+|---|---|---|
+| roughness | 0.08–1 | GGX highlight width |
+| metallic | 0–1 | blend dielectric F0 toward the material's linear colour |
+| bump | 0–1 | texture-luminance height, up to 25 room units |
+| emission | 0–20 | linear self-illumination, contributing to HDR bloom |
+
+Examples: varnished wood `.28 0 .12 0`; marble `.24 0 .06 0`;
+brass `.25 .85 .04 0`; plaster `.9 0 .12 0`;
+lit glass `.2 0 0 2.5`. Bump changes shading, not silhouette/collision.
+Explicit material values override the initial modern-only family defaults:
+matte `.85 0 0 0`, wood/door/parquet `.38 0 .08 0`,
+brass/iron/steel `.3 .8 .04 0`, and `glow`/`emissive` emission 2.5.
+The defaults have no effect on classic lighting.
+
+## Authoring a rig
+
+`room3d/lighting/ROOM10B0.toml` is the initial authored prototype. The exporter
+reads flattened source-reading `[[light]]` records, with calibrated fixture
+multipliers, plus optional explicitly authored window spots. It does not infer
+light sources from bright texture pixels or invent fixtures. Run with the
+Room3D tools Python environment:
+
+```
+python tools/room3d_modern_lighting.py room3d/lighting/ROOM10B0.toml \
+  --out /path/to/mods/Stage1/room10b0.lights
+python tools/room3d_modern_lighting.py room3d/lighting/ROOM10B0.toml \
+  --out /path/to/mods/Stage2/room2070.lights --dy 6800
+```
+
+Write equivalent sidecars for the other character suffix and return visits.
+The OBJ and its navigation fingerprint remain unchanged. `.lights` is resolved
+next to the selected OBJ; package it with that mesh. The isolated runtime
+fixture installer copies it along with `.proj`, `.cameras` and `.stairs`.
+Shared room builders can call the exporter after writing an OBJ. Separate
+room-profile authoring/rollout is still required; adding renderer support does
+not automatically relight every existing room.
+
+The bounded text format is:
+
+```
+modern_lighting 1
+ambient .010 .014 .024
+exposure 1.4
+fog .000008 .045 .060 .090 .035
+# source glow, dust
+ effects .10 .004
+# x y z range linearR linearG linearB intensity flicker phase radius reserved
+light 1000 -3000 2000 6500 1 .8 .5 2 .025 0 80 0
+# zero-based light index, outgoing unit direction, cosine of outer spot cone
+spot 0 0 0 1 .5
+```
+
+Leading whitespace/comments are accepted. The runtime rejects malformed,
+non-finite, out-of-range, excessive or unsupported records as a whole and logs
+the rejection. It keeps legacy rendering for that room. A source must be placed
+in air, not inside opaque fixture hardware; lit glass/glow geometry does not
+block the static atlas. Opaque room/furniture geometry does.
+
+## Validation and shader caches
+
+```
+g++ -m32 -std=c++17 -O2 tests/test_modern_lighting.cpp -o /tmp/light-test
+/tmp/light-test
+python -m unittest tests.test_room3d_modern_lighting
+python tools/build_modern_lighting_shaders.py --verify
+python tools/check_modern_lighting_gpu.py --out /tmp/light-gpu-check
+python tests/check_platform_boundary.py
+```
+
+The C++ test checks the actual 32-bit parser, BVH intersections, cube directions,
+16-bit radial depth encoding, contact occlusion and state reload. The optional
+real-driver GPU check verifies a moving caster darkens its footprint and moving
+it away restores illumination; bloom spreads outside an HDR emissive patch
+without brightening a remote black region. It writes numerical results and
+three diagnostic images. It requires `moderngl`, NumPy, Pillow and a GL context.
+Run native Windows and Linux game tests as well; shader/unit checks alone do
+not establish room quality, visibility during combat or traversal safety.
+
+Wine 8's bundled HLSL compiler does not support the required control flow.
+`ModernLightingBytecode.h` contains seven matching DXBC programs, used when
+runtime compilation fails. These are compiled versions of this project's own
+shader sources, not Microsoft's DLL. The JSON manifest binds exact sources and
+header bytes, so `--verify` rejects a stale cache.
+
+Regeneration requires a native **x86** `d3dcompiler_47.dll` beside the helper in
+the chosen build directory:
+
+```
+python tools/build_modern_lighting_shaders.py --build-dir build \
+  --wine-prefix /path/to/an/idle/private/wineprefix
+```
+
+The development compiler came from Microsoft's SDK installer CAB, using the
+Winetricks `d3dcompiler_47` x86 extraction recipe:
+`https://download.microsoft.com/download/B/0/C/B0C80BA3-8AD6-4958-810B-6882485230B5/standalonesdk/Installers/2630bae9681db6a9f6722366f47d055c.cab`.
+CAB SHA256: `d0440eb81c532dc23639c0c63f2fcde9deddb23bb4cce01c19ac6b96cc3e269d`;
+DLL SHA256: `efbdbbcd0d954f8fdc53467de5d89ad525e4e4a9cfff8a15d07c6fdb350c407f`.
+The DLL/CAB remain local build dependencies and are not shipped or committed.
+
+## Current limits
+
+- Static blockers are baked at visit load, with an initial CPU cost. They do
+  not update for animated/moved room geometry until the room reloads.
+- Dynamic shadows are soft capsule approximations, not exact skinned-model
+  silhouettes. The current budget is eight actor capsules including the player.
+- The surface response has direct-light GGX highlights; it has no reflection
+  probes, environment-map reflections, global illumination or ray tracing.
+- Four volume samples and finite shadow-map resolution trade precision for
+  cost. Very large rooms or grazing/fine geometry need targeted review.
+- Only authored sidecars enable the system. The prototype and automated
+  component checks do not constitute full mansion, enemy/combat, Jill or
+  cutscene playthrough acceptance. Existing room-geometry defects remain open.
+- Linux now has real room mesh rendering, matching presentation transforms,
+  colour-base pose replay, and the same feedback-driven test-key/screenshot
+  protocols. Those hooks are opt-in; normal SDL input remains the default.
+
+Keep native runs, dependency fingerprints, reviewed full-size images and honest
+unmet conditions under the local QA evidence directory. Room art direction and
+whole-room acceptance are separate from renderer correctness.

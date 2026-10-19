@@ -1,0 +1,353 @@
+// Port addition: modern room lighting. No original executable address.
+// Shared, deterministic scene/shadow math; no OS or graphics API dependencies.
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace ModernLight
+{
+constexpr int MaxLights = 16, MaxActors = 8, ShadowSize = 128;
+struct V
+{
+    float x = 0, y = 0, z = 0;
+    V() = default;
+    V(float a, float b, float c) : x(a), y(b), z(c) {};
+    V operator+(V b) const
+    {
+        return {x + b.x, y + b.y, z + b.z};
+    }
+    V operator-(V b) const
+    {
+        return {x - b.x, y - b.y, z - b.z};
+    }
+    V operator*(float a) const
+    {
+        return {x * a, y * a, z * a};
+    }
+    float dot(V b) const
+    {
+        return x * b.x + y * b.y + z * b.z;
+    }
+    V cross(V b) const
+    {
+        return {y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x};
+    }
+    float length() const
+    {
+        return std::sqrt(dot(*this));
+    }
+    V unit() const
+    {
+        float d = length();
+        return d > 1e-6f ? *this * (1 / d) : V(0, -1, 0);
+    }
+    float at(int i) const
+    {
+        return i == 0 ? x : i == 1 ? y : z;
+    }
+};
+struct Tri
+{
+    V a, b, c;
+};
+// All fields are vec4 arrays to give HLSL constant buffers and GLSL uniforms
+// identical 16-byte packing on the strictly 32-bit game builds.
+struct Frame
+{
+    float env[4] = {0, 1.5f, 0.000012f,
+                    0}; // enabled, fixed exposure, fog extinction, animation time
+    float ambient[4] = {.015f, .020f, .030f, 1}; // linear ambient RGB, AO strength
+    float fog[4] = {.045f, .060f, .090f, .025f}; // linear fog RGB, scattering strength
+    float effects[4] = {.12f, .004f, 0, 0};      // glow, dust, light count, actor count
+    float pos[MaxLights][4] = {};                // world position, range
+    float color[MaxLights][4] = {};              // linear RGB, intensity
+    float direction[MaxLights][4] = {};          // outgoing direction, spot cosine (-1 = point)
+    float shape[MaxLights][4] = {};              // flicker amplitude, phase, source radius, unused
+    float actors[MaxActors][4] = {};             // capsule centre x,y,z,radius
+    float camera[4][4] = {};                     // from, right, down, forward (room basis)
+    float screen[4] = {};                        // focal*scaleX, focal*scaleY, centerX, centerY
+    float height[MaxActors][4] = {};             // vertical capsule half-height
+};
+static_assert(sizeof(Frame) == (9 + MaxLights * 4 + MaxActors * 2) * 16, "shader lighting layout");
+struct Node
+{
+    V lo, hi;
+    int start = 0, count = 0, left = -1, right = -1;
+};
+class Scene
+{
+    std::vector<Tri> tris;
+    std::vector<Node> nodes;
+    int build(int start, int count)
+    {
+        Node n;
+        n.start = start;
+        n.count = count;
+        n.lo = V(1e30f, 1e30f, 1e30f);
+        n.hi = V(-1e30f, -1e30f, -1e30f);
+        for (int i = start; i < start + count; ++i)
+            for (V p : {tris[i].a, tris[i].b, tris[i].c})
+            {
+                n.lo.x = std::min(n.lo.x, p.x);
+                n.lo.y = std::min(n.lo.y, p.y);
+                n.lo.z = std::min(n.lo.z, p.z);
+                n.hi.x = std::max(n.hi.x, p.x);
+                n.hi.y = std::max(n.hi.y, p.y);
+                n.hi.z = std::max(n.hi.z, p.z);
+            }
+        int id = (int)nodes.size();
+        nodes.push_back(n);
+        if (count > 8)
+        {
+            V d = n.hi - n.lo;
+            int axis = d.y > d.x ? 1 : 0;
+            if (d.z > d.at(axis))
+                axis = 2;
+            int mid = start + count / 2;
+            std::nth_element(tris.begin() + start, tris.begin() + mid, tris.begin() + start + count,
+                             [axis](const Tri &a, const Tri &b) {
+                                 return (a.a + a.b + a.c).at(axis) < (b.a + b.b + b.c).at(axis);
+                             });
+            int l = build(start, mid - start), r = build(mid, start + count - mid);
+            nodes[id].left = l;
+            nodes[id].right = r;
+            nodes[id].count = 0;
+        }
+        return id;
+    }
+    bool box(const Node &n, V o, V d, float limit) const
+    {
+        float lo = 0, hi = limit;
+        for (int a = 0; a < 3; ++a)
+        {
+            float v = d.at(a);
+            if (std::fabs(v) < 1e-8f)
+            {
+                if (o.at(a) < n.lo.at(a) || o.at(a) > n.hi.at(a))
+                    return false;
+                continue;
+            }
+            float t0 = (n.lo.at(a) - o.at(a)) / v, t1 = (n.hi.at(a) - o.at(a)) / v;
+            if (t0 > t1)
+                std::swap(t0, t1);
+            lo = std::max(lo, t0);
+            hi = std::min(hi, t1);
+            if (lo > hi)
+                return false;
+        }
+        return true;
+    }
+    float traceNode(int id, V o, V d, float best) const
+    {
+        const Node &n = nodes[id];
+        if (!box(n, o, d, best))
+            return best;
+        if (!n.count)
+        {
+            best = traceNode(n.left, o, d, best);
+            return traceNode(n.right, o, d, best);
+        }
+        for (int i = n.start; i < n.start + n.count; ++i)
+        {
+            const Tri &t = tris[i];
+            V e1 = t.b - t.a, e2 = t.c - t.a, p = d.cross(e2);
+            float det = e1.dot(p);
+            if (std::fabs(det) < 1e-7f)
+                continue;
+            float inv = 1 / det;
+            V s = o - t.a;
+            float u = s.dot(p) * inv;
+            if (u < 0 || u > 1)
+                continue;
+            V q = s.cross(e1);
+            float v = d.dot(q) * inv;
+            if (v < 0 || u + v > 1)
+                continue;
+            float hit = e2.dot(q) * inv;
+            if (hit > 2 && hit < best)
+                best = hit;
+        }
+        return best;
+    }
+
+  public:
+    Frame frame;
+    bool valid = false;
+    std::string error;
+    void geometry(std::vector<Tri> input)
+    {
+        tris = std::move(input);
+        nodes.clear();
+        if (!tris.empty())
+            build(0, (int)tris.size());
+    }
+    float trace(V o, V d, float limit) const
+    {
+        return nodes.empty() ? limit : traceNode(0, o, d, limit);
+    }
+    // Strict sidecar: reject malformed, non-finite or out-of-range input as a whole.
+    bool parse(const std::string &text)
+    {
+        frame = Frame();
+        valid = false;
+        error.clear();
+        std::istringstream lines(text);
+        std::string line;
+        int count = 0;
+        bool version = false;
+        while (std::getline(lines, line))
+        {
+            line = line.substr(0, line.find('#'));
+            std::istringstream in(line);
+            std::string key;
+            if (!(in >> key))
+                continue;
+            float a[12] = {};
+            int n = 0;
+            while (n < 12 && in >> a[n])
+            {
+                if (!std::isfinite(a[n]))
+                {
+                    error = "non-finite value";
+                    return false;
+                }
+                ++n;
+            }
+            in.clear();
+            std::string extra;
+            if (in >> extra)
+            {
+                error = "invalid/trailing value";
+                return false;
+            }
+            if (key == "modern_lighting" && n == 1 && a[0] == 1)
+                version = true;
+            else if (key == "ambient" && n == 3)
+            {
+                for (int j = 0; j < 3; ++j)
+                {
+                    if (a[j] < 0 || a[j] > 1)
+                    {
+                        error = "ambient range";
+                        return false;
+                    }
+                    frame.ambient[j] = a[j];
+                }
+            }
+            else if (key == "exposure" && n == 1 && a[0] >= .1f && a[0] <= 8)
+                frame.env[1] = a[0];
+            else if (key == "fog" && n == 5 && a[0] >= 0 && a[0] <= .001f)
+            {
+                frame.env[2] = a[0];
+                for (int j = 0; j < 4; ++j)
+                    frame.fog[j] = std::max(0.f, std::min(a[j + 1], 1.f));
+            }
+            else if (key == "effects" && n == 2)
+            {
+                frame.effects[0] = std::max(0.f, std::min(a[0], .5f));
+                frame.effects[1] = std::max(0.f, std::min(a[1], .05f));
+            }
+            else if (key == "light" && n == 12 && count < MaxLights && a[3] >= 100 &&
+                     a[3] <= 100000 && a[7] >= 0 && a[7] <= 20 && a[8] >= 0 && a[8] <= .15f &&
+                     a[10] >= 1 && a[10] <= 500)
+            {
+                for (int j = 0; j < 4; ++j)
+                    frame.pos[count][j] = a[j];
+                for (int j = 0; j < 3; ++j)
+                    frame.color[count][j] = std::max(0.f, std::min(a[j + 4], 4.f));
+                frame.color[count][3] = a[7];
+                frame.shape[count][0] = a[8];
+                frame.shape[count][1] = a[9];
+                frame.shape[count][2] = a[10];
+                frame.direction[count][3] = -1;
+                frame.height[0][3] = 0;
+                ++count;
+            }
+            else if (key == "spot" && n == 5 && a[0] >= 0 && a[0] < count && a[4] >= -1 &&
+                     a[4] <= 1)
+            {
+                int i = (int)a[0];
+                V d = V(a[1], a[2], a[3]).unit();
+                frame.direction[i][0] = d.x;
+                frame.direction[i][1] = d.y;
+                frame.direction[i][2] = d.z;
+                frame.direction[i][3] = a[4];
+            }
+            else
+            {
+                error = "invalid " + key;
+                return false;
+            }
+        }
+        if (!version || !count)
+        {
+            error = "missing version or lights";
+            return false;
+        }
+        frame.effects[2] = (float)count;
+        frame.env[0] = 1;
+        valid = true;
+        return true;
+    }
+    static V cubeDirection(int face, float u, float v)
+    {
+        switch (face)
+        {
+        case 0:
+            return V(1, v, -u).unit();
+        case 1:
+            return V(-1, v, u).unit();
+        case 2:
+            return V(u, 1, -v).unit();
+        case 3:
+            return V(u, -1, v).unit();
+        case 4:
+            return V(u, v, 1).unit();
+        default:
+            return V(-u, v, -1).unit();
+        }
+    }
+    std::vector<unsigned char> shadowAtlas() const
+    {
+        int w = 6 * ShadowSize, h = MaxLights * ShadowSize;
+        std::vector<unsigned char> pixels(w * h * 4, 255);
+        for (int l = 0; l < (int)frame.effects[2]; ++l)
+            for (int f = 0; f < 6; ++f)
+                for (int y = 0; y < ShadowSize; ++y)
+                    for (int x = 0; x < ShadowSize; ++x)
+                    {
+                        V dir = cubeDirection(f, 2 * (x + .5f) / ShadowSize - 1,
+                                              2 * (y + .5f) / ShadowSize - 1);
+                        float r = frame.pos[l][3];
+                        float d =
+                            trace(V(frame.pos[l][0], frame.pos[l][1], frame.pos[l][2]), dir, r);
+                        unsigned int z =
+                            (unsigned int)(std::max(0.f, std::min(d / r, 1.f)) * 65535 + .5f);
+                        size_t i = ((l * ShadowSize + y) * w + f * ShadowSize + x) * 4;
+                        pixels[i] = (unsigned char)(z >> 8);
+                        pixels[i + 1] = (unsigned char)(z & 255);
+                        pixels[i + 2] = 0;
+                        pixels[i + 3] = 255;
+                    }
+        return pixels;
+    }
+    float ao(V p, V n) const
+    {
+        V t = (std::fabs(n.y) < .9f ? V(0, 1, 0) : V(1, 0, 0)).cross(n).unit(), b = n.cross(t);
+        float sum = 0;
+        for (int k = 0; k < 6; ++k)
+        {
+            float a = k * 2.399963f;
+            V d = (n * .65f + t * (.76f * std::cos(a)) + b * (.76f * std::sin(a))).unit();
+            float dist = trace(p + n * 25, d, 650);
+            sum += std::min(dist / 650, 1.f);
+        }
+        return .25f + .75f * sum / 6;
+    }
+};
+} // namespace ModernLight

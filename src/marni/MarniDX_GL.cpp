@@ -381,7 +381,12 @@ static void ApplySampler(MarniSampler sampler, bool mipmapped)
 {
     GLint filter = (sampler == MARNI_SAMPLER_POINT) ? GL_NEAREST : GL_LINEAR;
     const bool smooth = mipmapped && (sampler == MARNI_SAMPLER_LINEAR_WRAP || sampler == MARNI_SAMPLER_LINEAR_ANISO);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : filter);
+    // Match D3D11's MIN_MAG_MIP_POINT sampler: point-filtered material textures
+    // still choose a mip level. Sampling only level zero aliases thin seams
+    // into black speckles on distant/grazing ceilings.
+    const GLint minFilter = !mipmapped ? filter : sampler == MARNI_SAMPLER_POINT
+        ? GL_NEAREST_MIPMAP_NEAREST : GL_LINEAR_MIPMAP_LINEAR;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     if (mipmapped) {
         // GL_TEXTURE_MAX_ANISOTROPY (core 4.6, an extension before): an

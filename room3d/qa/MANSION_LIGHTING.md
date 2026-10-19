@@ -49,16 +49,33 @@ Local evidence is under `build/qa/mansion-atmosphere/` in the primary repository
   and staged dependencies are bound in their review records.
 - Backend comparison caught an outdated Linux Room3D object: those initial
   Linux runs did not contain the latest inferred shade emission. A full clean
-  Linux rebuild replaces that binary; fresh matching backend review is required.
+  Linux rebuild replaces that binary. `clean-linux-cohort` and
+  `clean-d3d11-cohort` then completed 1010/1080/1060/2030: both terminal 0,
+  smoke passed, all 12 stops reached each, all 24 full-size captures reviewed.
+  Their `lighting-review.json` files bind raw/PNG pixels and all staged
+  dependencies. Lamp-glass emission now matches. The paired RGB mean absolute
+  difference is at most 0.203/255; this is a component comparison, not a visual
+  quality score or proof that a small visible defect is acceptable.
 - `windows-cohort1`: first 15 D3D11 stops reached and captured; the parent runner
   ended with status 143 before gallery placement/postprocessing. Gallery stops
   were blocked and have no valid capture. `windows-gallery-retry` and
   `native-cohort3` also ended 143. Preserve these as incomplete runs; do not
   count them as passes. Postprocessing the first run does not repair its scope.
 
+The ROOM1080 dotted ceiling was minification aliasing in the GL sampler, not
+modern shadow noise: it reproduced with modern lighting off and with detail
+grain disabled. `ApplySampler` now matches D3D11's point-mip selection instead
+of sampling level zero only. `linux-point-mips` then completed both 1080 and
+1010 (six reached stops, six full-size images reviewed, smoke passed); the
+ceiling is clean. Paired RGB mean absolute difference is at most 0.091/255.
+`sampler-fix-comparison.json` and the run's dependency/pixel review bind this
+comparison. No raw captures were deleted. Shadow-atlas GLSL sampling also now
+uses explicit level zero, matching HLSL; the atlas is depth data, not albedo.
+The real-driver moving-shadow/bloom/light-31/last-atlas-row gate passes again
+in `gpu-explicit-lod/`. Windows and native 32-bit Linux builds pass.
+
 Open visual findings: hall hardware casts harsh finite-resolution shadows;
 ROOM1010's first inspection view is constrained against a near wall;
-ROOM1080 has a dotted ceiling artifact requiring a control comparison;
 art-derived textures still contain baked shading, and existing room geometry
 and material defects remain. No full mansion, combat, Jill, return-visit or
 cutscene playthrough acceptance, and no final play-folder installation yet.

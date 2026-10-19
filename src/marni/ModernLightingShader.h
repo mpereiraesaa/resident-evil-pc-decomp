@@ -8,7 +8,8 @@ inline std::string ModernLightingShader(bool gl) {
 #define F4 vec4
 #define mix3 mix
 #define sat(x) clamp(x,0.0,1.0)
-#define ML_SAMPLE(uv) texture(mlShadow,uv)
+// The depth atlas has one level; match HLSL SampleLevel even inside light culls.
+#define ML_SAMPLE(uv) textureLod(mlShadow,uv,0.0)
 uniform sampler2D mlShadow;
 uniform vec4 mlEnv,mlAmbient,mlFog,mlEffects;
 uniform vec4 mlPos[32],mlColor[32],mlDir[32],mlShape[32],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];

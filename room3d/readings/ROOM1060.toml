@@ -779,9 +779,9 @@ material = "panel"
 texture = "hall-walnut"
 tile = 1600
 side = 800
-[[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/hall-rug-gallery.png)
-material = "carpet.gallery"
-texture = "hall-rug-gallery"
+[[exemplar]]            # the galleries' red carpet: fine cream arabesques on red (build/texgen/library/
+material = "carpet.gallery"   # hall-rug-gallery-v2.png; v1's cream blobs on brown read as leopard spots in game)
+texture = "hall-rug-gallery-v2"
 tile = 2000
 side = 1000
 [[exemplar]]            # generated 4K texture from the HD art (build/texgen/library/velvet-red.png)
@@ -820,6 +820,11 @@ material = "stone"
 texture = "hall-marble-white"
 tile = 2400
 side = 1200
+[[exemplar]]            # the portraits' carved gilt mouldings (build/texgen/library/gilt-frame.png,
+material = "brass.frame"   # generated, warmed to the old gold of ROOM2030 cam0's frames)
+texture = "gilt-frame"
+tile = 700
+side = 350
 [[exemplar]]            # the great capitals' bell behind the leaves: the same marble, in shadow
 material = "stone.recess"
 like = "stone"

@@ -15,6 +15,9 @@
 #define RE1_GL_FUNCS(X)                                                        \
     X(PFNGLGETSTRINGPROC,              glGetString)                            \
     X(PFNGLGETINTEGERVPROC,            glGetIntegerv)                          \
+    X(PFNGLFENCESYNCPROC,              glFenceSync)                            \
+    X(PFNGLCLIENTWAITSYNCPROC,         glClientWaitSync)                       \
+    X(PFNGLDELETESYNCPROC,             glDeleteSync)                           \
     X(PFNGLGETERRORPROC,               glGetError)                             \
     X(PFNGLCLEARCOLORPROC,             glClearColor)                           \
     X(PFNGLCLEARPROC,                  glClear)                                \
@@ -83,3 +86,6 @@ RE1_GL_FUNCS(RE1_GL_DECL)
 // Resolve every entry point. `getProc` is SDL_GL_GetProcAddress. Returns true
 // only if all of them resolved; missing names are logged to stderr.
 bool MarniGL_LoadFunctions(void* (*getProc)(const char*));
+
+// Optional immutable storage: retain the OpenGL 3.3 mutable-storage fallback.
+extern PFNGLTEXSTORAGE2DPROC re1_glTexStorage2D;

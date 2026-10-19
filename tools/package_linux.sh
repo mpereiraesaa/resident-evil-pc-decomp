@@ -140,6 +140,8 @@ exec "$HERE/residentevil" "$@"
 LAUNCHER
 chmod +x "$OUT/residentevil.sh"
 
+cp "$REPO/src/third_party/texture-cache-LICENSE.txt" "$OUT/texture-cache-LICENSE.txt"
+
 cat > "$OUT/README-LINUX.txt" <<README
 Resident Evil PC decomp - Linux x86 (32-bit), version $VERSION
 ============================================================

@@ -9,6 +9,8 @@
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "../system/PngImage.h"
+#include "../system/TextureCache.h"
+#include "../system/TextureStreamWorker.h"
 #include "../marni/MarniDX.h"
 #include "../marni/ModernLightingBake.h"
 #include "../marni/MarniSystem.h"
@@ -562,25 +564,70 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
     return index;
 }
 
-struct DecodedMaterialTexture {
-    std::vector<unsigned char> rgba;
-    int width=0,height=0;
-};
-// Workers own their file/decoder buffers and never access game/renderer state.
-DecodedMaterialTexture DecodeMaterialTexture(const std::string& path)
-{
-    DecodedMaterialTexture result;
-    std::unique_ptr<FILE,int(*)(FILE*)> file(fopen(path.c_str(),"rb"),fclose);if(!file)return result;
-    if(fseek(file.get(),0,SEEK_END)!=0){file.reset();return result;}
-    const long length=ftell(file.get());
-    if(length<=0 || (size_t)length>kMaxPngBytes || fseek(file.get(),0,SEEK_SET)!=0){file.reset();return result;}
-    std::vector<unsigned char> encoded((size_t)length);
-    const size_t read=fread(encoded.data(),1,encoded.size(),file.get());file.reset();
-    if(read!=encoded.size())return result;
-    if(!PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height) ||
-       result.width<=0 || result.height<=0 || (size_t)result.width*result.height>kMaxTexturePixels)
-        result=DecodedMaterialTexture();
-    return result;
+using DecodedMaterialTexture=PreparedRoomTexture;
+TextureStreamWorker& TextureWorker(){static TextureStreamWorker worker;return worker;}
+unsigned int s_textureTicket=0,s_textureFrames=0,s_textureFailures=0,s_textureFinished=0;
+MarniHandle s_textureUpload=0;int s_textureRow=0,s_textureLevel=0;
+std::unique_ptr<TextureStreamResult> s_texturePending;
+std::chrono::steady_clock::time_point s_textureStart;
+double s_textureMaxTick=0,s_textureMaxAllocate=0,s_textureMaxRows=0,s_textureMaxPublish=0;
+void CancelTextureStreaming(MarniDX* dx){
+    if(s_textureTicket)TextureWorker().cancel();s_textureTicket=0;if(s_texturePending)TextureWorker().retire(std::move(s_texturePending));
+    if(dx && s_textureUpload)dx->DestroyTexture(s_textureUpload);s_textureUpload=0;s_textureRow=0;
+    s_textureFailures=0;
+}
+void TickTextureStreaming(){
+    if(!s_textureTicket || !Marni_DX())return;
+    MarniDX* dx=Marni_DX();const auto start=std::chrono::steady_clock::now();++s_textureFrames;
+    size_t bytes=0;
+    // A 4 ms time budget plus 1 MiB chunks limits each upload call. Drivers
+    // may exceed a requested budget (allocation/command submission is not a
+    // real-time API); telemetry records the actual maximum rather than hiding it.
+    while(bytes<8u*1024u*1024u && std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<4){
+        if(!s_texturePending){s_texturePending=TextureWorker().poll(s_textureTicket);s_textureRow=s_textureLevel=0;if(!s_texturePending)break;}
+        auto& t=s_texturePending->texture;const unsigned int material=s_texturePending->material;
+        if(material>=s_materials.size() || t.rgba.empty() || t.mips.empty()){
+            ++s_textureFailures;dbg_printf("[room3d] full texture unavailable: material %u; retaining preview\n",material);TextureWorker().retire(std::move(s_texturePending));continue;
+        }
+        if(!s_textureUpload){
+            const auto allocateStart=std::chrono::steady_clock::now();
+            s_textureUpload=dx->BeginTextureUpload(t.width,t.height);
+            s_textureMaxAllocate=std::max(s_textureMaxAllocate,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-allocateStart).count());
+            if(!s_textureUpload){
+                // Older hardware / explicit CPU comparison keeps the complete
+                // reference upload; ordinary modern backends use chunked uploads.
+                const MarniHandle complete=dx->CreateTextureMipmapped(t.width,t.height,t.rgba.data());
+                if(complete && dx->ReplaceTexture(s_materials[material].texture,complete))++s_textureFinished;
+                else {if(complete)dx->DestroyTexture(complete);++s_textureFailures;}
+                TextureWorker().retire(std::move(s_texturePending));continue;
+            }
+        }
+        const auto& mip=t.mips[s_textureLevel];
+        if(s_textureRow<mip.height){
+            const int rows=std::min(mip.height-s_textureRow,std::max(1,1024*1024/(mip.width*4)));
+            const auto rowsStart=std::chrono::steady_clock::now();
+            if(!dx->UploadTextureRows(s_textureUpload,s_textureLevel,s_textureRow,rows,t.rgba.data()+mip.offset+(size_t)s_textureRow*mip.width*4)){
+                dx->DestroyTexture(s_textureUpload);s_textureUpload=0;++s_textureFailures;TextureWorker().retire(std::move(s_texturePending));continue;
+            }
+            s_textureMaxRows=std::max(s_textureMaxRows,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-rowsStart).count());
+            s_textureRow+=rows;bytes+=(size_t)rows*mip.width*4;
+        }
+        if(s_textureRow==mip.height){++s_textureLevel;s_textureRow=0;}
+        if(s_textureLevel==(int)t.mips.size()){
+            const auto publishStart=std::chrono::steady_clock::now();
+            if(!dx->ReplaceTexture(s_materials[material].texture,s_textureUpload)){
+                dx->DestroyTexture(s_textureUpload);++s_textureFailures;
+            }else ++s_textureFinished;
+            s_textureMaxPublish=std::max(s_textureMaxPublish,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-publishStart).count());
+            s_textureUpload=0;TextureWorker().retire(std::move(s_texturePending));
+        }
+    }
+    const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+    s_textureMaxTick=std::max(s_textureMaxTick,ms);
+    if(!s_texturePending && TextureWorker().finished(s_textureTicket)){
+        dbg_printf("[room3d] texture stream ready: %u full textures, failures=%u render_calls=%u elapsed=%.1f max_tick=%.2f allocate=%.2f rows=%.2f publish=%.2f ms\n",s_textureFinished,s_textureFailures,s_textureFrames,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-s_textureStart).count(),s_textureMaxTick,s_textureMaxAllocate,s_textureMaxRows,s_textureMaxPublish);
+        s_textureTicket=0;
+    }
 }
 
 // A slot owns exactly one decoder thread. join() publishes its result before
@@ -588,8 +635,8 @@ DecodedMaterialTexture DecodeMaterialTexture(const std::string& path)
 struct PendingMaterialTexture {
     std::thread worker;DecodedMaterialTexture result;
     ~PendingMaterialTexture(){if(worker.joinable())worker.join();}
-    void start(std::string path){
-        auto decode=[this,path](){try{result=DecodeMaterialTexture(path);}catch(...){result=DecodedMaterialTexture();}};
+    void start(std::string path,std::string cacheDirectory){
+        auto decode=[this,path,cacheDirectory](){try{result=PrepareRoomTexture(path,cacheDirectory,true);}catch(...){result=DecodedMaterialTexture();}};
         try{worker=std::thread(decode);}catch(...){decode();}
     }
     DecodedMaterialTexture get(){if(worker.joinable())worker.join();return std::move(result);}
@@ -610,27 +657,67 @@ void LoadMaterialTextures(const std::string& objDirectory,
         char normalized[520];const char* path=plat_normalize_path(relative.c_str(),normalized,sizeof(normalized));
         source[i]=(int)i;jobs.push_back({i,path});
     }
-    // At most two in-flight image jobs: overlap file/PNG work with GPU upload
-    // without one thread or a retained decoded image for every room material.
-    PendingMaterialTexture pending[2];size_t scheduled=0;
+    // Bound peak decoder memory on the 32-bit process; leave CPU capacity for
+    // the original game loop, audio and static-light worker.
+    const unsigned int cores=std::thread::hardware_concurrency();
+    const size_t workers=std::max(1u,std::min(4u,cores?cores/2:2u));
+    std::string cacheDirectory;char directory[1024];
+    const char* enabled=std::getenv("RE1_TEXTURE_CACHE");
+    if(!(enabled && enabled[0]=='0')){
+        const char* overrideDirectory=std::getenv("RE1_TEXTURE_CACHE_DIR");
+        if(overrideDirectory && overrideDirectory[0])cacheDirectory=overrideDirectory;
+        else if(plat_exe_dir(directory,sizeof(directory)))cacheDirectory=std::string(directory)+"/texture-cache";
+        if(!cacheDirectory.empty())plat_mkdir(cacheDirectory.c_str());
+    }
+    PendingMaterialTexture pending[4];size_t scheduled=0,hits=0;
+    std::vector<TextureStreamJob> streams;
+    double readMs=0,decodeMs=0,uploadMs=0;
+    const auto begin=std::chrono::steady_clock::now();
     auto launch=[&](size_t slot){
         const auto path=jobs[scheduled++].path;
-        pending[slot].start(path);
+        pending[slot].start(path,cacheDirectory);
     };
-    for(size_t slot=0;slot<2 && scheduled<jobs.size();++slot)launch(slot);
+    for(size_t slot=0;slot<workers && scheduled<jobs.size();++slot)launch(slot);
     for(size_t i=0;i<jobs.size();++i){
         DecodedMaterialTexture decoded;
-        try{decoded=pending[i%2].get();}catch(...){/* invalid/allocation-failed image retains its fallback */}
-        if(scheduled<jobs.size())launch(i%2);
+        try{decoded=pending[i%workers].get();}catch(...){/* invalid/allocation-failed image retains its fallback */}
+        if(scheduled<jobs.size())launch(i%workers);
         Material& m=(*materials)[jobs[i].material];
-        if(decoded.rgba.empty()){dbg_printf("[room3d] could not decode material texture %s\n",jobs[i].path.c_str());continue;}
+        if(decoded.rgba.empty() || decoded.reduced)streams.push_back({(unsigned int)jobs[i].material,jobs[i].path,cacheDirectory});
+        if(decoded.rgba.empty()){
+            // Missing/stale caches are prepared off thread. A white 1x1 texture
+            // keeps material/vertex color semantics until full pixels arrive.
+            decoded.rgba.assign(4,255);decoded.width=decoded.height=1;
+        }
+        hits+=decoded.cached?1:0;readMs+=decoded.readMs;decodeMs+=decoded.decodeMs;
+        const auto uploadStart=std::chrono::steady_clock::now();
         // Only the render thread calls the graphics API. POT mip generation
-        // uses the GPU; NPOT/explicit comparisons retain the CPU reference.
+        // uses the GPU for arbitrary dimensions; explicit comparisons retain the CPU reference.
         m.texture=dx->CreateTextureMipmapped(decoded.width,decoded.height,decoded.rgba.data());
+        const double uploaded=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-uploadStart).count();
+        uploadMs+=uploaded;
+        const char* profile=std::getenv("RE1_ROOM3D_PROFILE");
+        if(profile && profile[0]=='1')dbg_printf("[room3d-profile] texture %s %dx%d cached=%d read=%.1f decode=%.1f upload=%.1f ms\n",jobs[i].path.c_str(),decoded.width,decoded.height,decoded.cached?1:0,decoded.readMs,decoded.decodeMs,uploaded);
         if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload material texture: %s\n",jobs[i].path.c_str());
     }
+    dbg_printf("[room3d] texture previews: %u files cached=%u workers=%u read=%.1f decode=%.1f upload=%.1f wall=%.1f ms\n",(unsigned int)jobs.size(),(unsigned int)hits,(unsigned int)workers,readMs,decodeMs,uploadMs,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count());
     for(size_t i=0;i<source.size();++i)if(source[i]>=0 && (size_t)source[i]!=i)
         (*materials)[i].texture=(*materials)[source[i]].texture;
+    s_textureStart=std::chrono::steady_clock::now();s_textureFrames=s_textureFinished=s_textureFailures=0;s_textureMaxTick=s_textureMaxAllocate=s_textureMaxRows=s_textureMaxPublish=0;
+    if(!streams.empty()){
+        try{s_textureTicket=TextureWorker().begin(streams);}
+        catch(...){
+            dbg_printf("[room3d] texture workers unavailable; using complete reference uploads\n");
+            for(const auto& stream:streams){
+                try{const auto full=PrepareRoomTexture(stream.path,stream.directory,false);
+                    const auto handle=full.rgba.empty()?0:dx->CreateTextureMipmapped(full.width,full.height,full.rgba.data());
+                    if(!handle || !dx->ReplaceTexture((*materials)[stream.material].texture,handle)){
+                        if(handle)dx->DestroyTexture(handle);++s_textureFailures;
+                    }
+                }catch(...){++s_textureFailures;}
+            }
+        }
+    }
 }
 
 bool BasisFromPoints(RoomCameraBasis* basis, const float from[3], const float to[3]);
@@ -1127,6 +1214,7 @@ bool LoadRoomMesh()
     if (fileStage != s_loadedFileStage || roomId != s_loadedRoomId ||
         variant != s_loadedVariant) {
         MarniDX* previousDx = Marni_DX();
+        CancelTextureStreaming(previousDx);
         if (previousDx != NULL) {
             for (size_t i = 0; i < s_materials.size(); ++i) {
                 if (s_materials[i].texture == MARNI_NULL_HANDLE) continue;
@@ -2159,6 +2247,7 @@ void Room3D_Render(void)
     s_modernLit=false;
     if(Marni_DX()) Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
     if (!Room3D_IsActive()) return;
+    TickTextureStreaming();
 
     RoomCameraBasis camera;
     if (!BuildRoomCameraBasis(&camera)) return;
@@ -2571,3 +2660,6 @@ void Room3D_LightingTick(){s_lightingTime+=1.0f/30.0f;if(s_lightingTime>3600)s_l
 
 // Port-only: models share the currently active physical room light rig.
 bool Room3D_ModernLightingActive(){return s_modernLit && s_lightingBuilt;}
+
+// Port-only readiness for visual QA; ordinary gameplay never waits on this.
+bool Room3D_TexturesReady(){return !s_textureTicket && !s_textureFailures;}

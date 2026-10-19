@@ -32,6 +32,7 @@ extern bool ModernCamera_Active(void);                            // ModernCamer
 extern bool ModernCamera_GetView(float from[3], float to[3]);     // ModernCamera.cpp
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
 extern bool Room3D_IsActive(void);                                // Room3D.cpp
+extern bool Room3D_TexturesReady();
 extern bool Room3D_ModernLightingActive();                        // Room3D.cpp
 extern bool Room3D_AssetMeshFingerprint(unsigned int stage, unsigned int room,
                                         unsigned int variant, unsigned int* result);
@@ -127,8 +128,8 @@ void WriteReport(int number)
     const bool haveMesh = Room3D_AssetMeshFingerprint((unsigned)stage, (unsigned)room, (unsigned)variant, &fingerprint);
     char print[16] = "null";
     if (haveMesh) snprintf(print, sizeof(print), "%u", fingerprint);
-    fprintf(f, "  \"room3d\": { \"active\": %s, \"mesh_fingerprint\": %s, \"modern_lighting\": %s },\n",
-            Room3D_IsActive() ? "true" : "false", print, Room3D_ModernLightingActive() ? "true" : "false");
+    fprintf(f, "  \"room3d\": { \"active\": %s, \"mesh_fingerprint\": %s, \"modern_lighting\": %s, \"textures_ready\": %s },\n",
+            Room3D_IsActive() ? "true" : "false", print, Room3D_ModernLightingActive() ? "true" : "false", Room3D_TexturesReady() ? "true" : "false");
     fprintf(f, "  \"player\": { \"x\": %d, \"y\": %d, \"z\": %d, \"facing\": %d, \"animation\": %d },\n",
             (int)g_playerEntity.position.x, (int)g_playerEntity.position.y, (int)g_playerEntity.position.z,
             (int)g_playerEntity.directionAngle, (int)g_playerEntity.animationId);

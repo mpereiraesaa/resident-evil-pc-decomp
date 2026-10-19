@@ -1,8 +1,8 @@
 // Mip chains for textures drawn at a distance (Room3D's tiled room surfaces).
 //
-// CPU reference/fallback box filter shared by both backends. Power-of-two
-// room textures normally generate their chain on the GPU; NPOT textures and
-// RE1_CPU_MIPS=1 retain this exact filter for deterministic comparisons.
+// Shared reference/fallback box filter. Room texture assets precompute this
+// chain for bounded runtime uploads; other textures can generate mips on the
+// GPU. RE1_CPU_MIPS=1 keeps the reference for explicit comparisons.
 #pragma once
 
 #include <vector>

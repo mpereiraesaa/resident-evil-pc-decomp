@@ -260,3 +260,20 @@ FMV/frame-pacing certification. Hall mesh/material preparation was 8,827 ms;
 cache read/preparation 65.5 ms; initial/final uploads 70.8/55.3 ms.
 All owned test processes stopped. Ordinary intro/mansion playtesting by the user
 is still needed for subjective atmosphere, motion and broader gameplay coverage.
+
+### Room texture streaming follow-up (2026-10-19)
+
+User rejected the remaining nine-second room load. The new lossless source-bound
+texture cache includes filtered previews and complete mip chains, prepared before
+installation. Two persistent workers prepare full textures; the render thread
+uploads bounded row chunks while drawing, then replaces stable preview handles.
+The original simulation/scheduler is unchanged. See
+`docs/MODERN_LIGHTING_PERFORMANCE.md` for measurements and tradeoffs.
+
+All 474 distinct texture images/mip chains (1,306 PNG references) are verified,
+with no resolution reduction in completed textures. Final GL and D3D11 fixture
+runs have twelve full-size reviewed/bound captures. Initial hall model/material
+preparation is 0.74–0.76 s native and 1.13 s D3D11/Wine; full detail streams over
+roughly 3–3.5 s while 163–166 render calls continue. Driver allocation still
+peaks near 23 ms in GL; D3D texture updates peak near 7 ms. No zero-hitch or
+whole-game playthrough claim. Guarded install/actual-play-folder smoke follows.

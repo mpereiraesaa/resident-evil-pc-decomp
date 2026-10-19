@@ -12,12 +12,25 @@ scripts, scheduler stacks, input state or renderer objects.
   positions/ranges. The reader checks dimensions, payload integrity and finite
   normals/AO. A changed/invalid cache is rebuilt. These files are disposable,
   unlike authored room assets or saves.
-- Room image loading has at most two decoder jobs in flight. Each owns its
-  file/buffers; graphics uploads remain on the render thread. PNG decoding uses
-  bounded Huffman lookahead, bulk LZ copies and a reserved scanline buffer.
-- Power-of-two texture mipmaps generate on the GPU in D3D11 and GL. Unsupported
-  D3D formats, non-power-of-two images and `RE1_CPU_MIPS=1` use the previous CPU
-  box filter. GPU reference tests allow at most 2/255 rounding difference.
+- Room image loading first reads a filtered level no larger than 512×512.
+  Up to four short preview jobs overlap source reads; two persistent workers then
+  prepare full images. The original game keeps rendering during those jobs.
+  All workers own their files/buffers and touch no engine or GPU state.
+- Room texture mip chains are prepared once with the assets. Runtime uploads
+  use 1 MiB row chunks within a requested 4 ms / 8 MiB frame budget. Completed
+  textures replace stable preview handles atomically, so cached draw lists never
+  sample incomplete data. This avoids the GL driver's measured 145–185 ms
+  GenerateMipmap stalls. Other texture creation can still generate mipmaps on the
+  GPU; `RE1_CPU_MIPS=1` selects the shared reference filter for comparison.
+- The lossless texture cache is keyed from the entire source PNG, shared across
+  identical files and checked for dimensions, lengths and payload integrity.
+  Missing/stale/corrupt/unwritable caches fall back to PNG preparation on workers.
+  The v3 file stores the filtered preview plus an LZ4-compressed complete RGBA
+  mip chain; its base pixels are byte-identical to the original decode.
+- Texture workers have at most two queued results and two active jobs. A room
+  change supersedes old jobs without joining on the game thread. Large consumed
+  buffers are also freed on workers. GPU resources remain render-thread owned.
+  The optional GL 4.2 immutable-storage path retains a GL 3.3 fallback.
 - Disabled optical coronas skip their GPU shadow samples entirely. Per-frame
   lighting, shadow lookup, materials and HDR bloom already execute on the GPU.
 - No room graphics load before a valid RDT camera or during FMV presentation.
@@ -79,3 +92,69 @@ final static preparation while rendering continues. Windows automated runs can
 set `RE1_TEST_HIDDEN=1` together with background/file-input test flags; this
 activates their internal input handler without showing or focusing a window.
 These flags do not alter ordinary launches.
+
+## Preparing textures before deployment
+
+The baker and runtime are self-contained 32-bit C++: pinned LZ4 1.10.0 and xxHash
+0.8.3 are vendored under `src/third_party/` with BSD-2-Clause notices. No extra
+system library or Windows DLL is needed. Binary packaging carries the licenses.
+
+```sh
+g++ -m32 -std=c++17 -O2 tools/bake_room_textures.cpp \
+  src/system/PngImage.cpp src/system/TextureCache.cpp src/system/TextureLz4.cpp \
+  -o build/bake_room_textures
+python3 tools/bake_mansion_textures.py --snapshot SNAPSHOT --out CACHE_DIR \
+  --baker build/bake_room_textures --jobs 4
+```
+
+The frozen v5 snapshot has 1,306 PNG references sharing 474 distinct encoded
+images. The verified v3 cache including all mips is about 2.79 GiB. The baker
+compares every base pixel and every mip byte against the reference, then records
+source/cache SHA256 values. `install_mansion_lighting.py
+--texture-cache-manifest CACHE_DIR/texture-manifest.json` verifies coverage and
+carries these files through preimage checks, backup/rollback and final hashes.
+
+The default directory is `texture-cache/` beside the executable.
+`RE1_TEXTURE_CACHE_DIR` selects another directory; `RE1_TEXTURE_CACHE=0` exercises
+the uncached worker path. New images do not require changing a manifest at
+runtime: the source content changes the key. Regenerated caches are disposable.
+`RE1_ROOM3D_PROFILE=1` adds per-image component telemetry. F12 reports now include
+`textures_ready`; visual QA waits for full texture and lighting readiness.
+
+The time budget bounds work submitted by the streamer, not driver latency.
+Resource allocation can exceed the requested budget. This does not claim every
+game frame or the original simulation is free of stalls. Filtered previews are
+temporary; complete textures keep the original resolution and pixel values.
+
+### Texture streaming validation (2026-10-19)
+
+The earlier 7.8–8.8 second synchronous material load above is superseded:
+
+| Measured component | Final native GL | Final D3D11 via Wine |
+| --- | --- | --- |
+| Hall initial model/material preparation | 0.74–0.76 s | 1.13 s |
+| Full-resolution hall stream | 3.10–3.50 s, 166 render calls | 3.52 s, 163 render calls |
+| Largest texture streamer update | 23.14 ms (allocation 21.25 ms) | 7.28 ms |
+| Completed texture publication | 0.04–0.05 ms | 0.01 ms |
+| Right-stair initial model/material preparation | — | 0.61 s |
+
+Native and D3D fixture stress runs overlapped; these component measurements are
+not a controlled cross-platform benchmark. Initial room availability uses filtered
+previews; full resolution arrives while rendering continues. GL preview deletion
+uses nonblocking GPU fences and deferred collection, avoiding the additional
+62 ms deletion stall found during profiling. Driver allocation can still exceed
+the 4 ms requested submission budget.
+
+`texture-stream-retirement-linux` and `texture-stream-final-windows` cover two
+room IDs each. All twelve full-size final captures were reviewed after full mip
+readiness and bound to snapshot geometry/materials/rigs and executable hashes.
+The original hard shadows/art limitations remain; no new traversal/combat claim.
+`texture-stream-final-linux` additionally advised eviction of all 474 generated
+cache files before launch, avoiding a global kernel cache flush.
+
+32-bit tests cover preview pixels/dimensions, exact full image round trips,
+corrupt/truncated/mismatched/out-of-range caches, concurrent atomic publication,
+job supersession, bounded producer queues and shutdown. The asset baker verifies
+every byte of every prepared mip against `MarniBuildMipChain`, in addition to base
+pixel parity. Six deployment checks include source/snapshot binding, safe names,
+cache hashes and layout. The platform boundary and both game builds pass.

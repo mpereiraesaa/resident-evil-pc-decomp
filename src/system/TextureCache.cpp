@@ -1,0 +1,125 @@
+// Port addition: bounded LZ4 RGBA cache; source PNG remains authoritative.
+#include "TextureCache.h"
+#include "PngImage.h"
+#include "../marni/MarniMips.h"
+#include "../third_party/lz4/lz4.h"
+#define XXH_INLINE_ALL
+#define XXH_NO_STREAM
+#define XXH_NO_XXH3
+#include "../third_party/xxhash/xxhash.h"
+#include <cstdio>
+#include <chrono>
+#include <atomic>
+#include <memory>
+#include <climits>
+
+static_assert(sizeof(unsigned int)==4,"texture cache uses 32-bit fields");
+TextureCacheKey TextureCacheIdentify(const unsigned char* encoded,size_t size){
+    return {XXH32(encoded,size,0),XXH32(encoded,size,0x9e3779b9u),(unsigned int)size};
+}
+std::string TextureCachePath(const std::string& directory,TextureCacheKey key){
+    if(directory.empty())return {};
+    char name[80];snprintf(name,sizeof(name),"/rgba-v3-%08x-%08x-%08x.bin",key.a,key.b,key.bytes);
+    return directory+name;
+}
+namespace {
+using File=std::unique_ptr<FILE,int(*)(FILE*)>;
+const unsigned int Magic=0x58543152,Version=3,MaxPixels=16u*1024u*1024u;
+bool dimensions(unsigned int w,unsigned int h,unsigned int bytes){
+    if(!w || !h || w>16384 || h>16384 || w>MaxPixels/h)return false;
+    unsigned int total=0;for(;;){total+=w*h*4;if(w==1 && h==1)break;w=w>1?w/2:1;h=h>1?h/2:1;}
+    return bytes==total;
+}
+std::vector<unsigned char> packedMips(const std::vector<unsigned char>& rgba,int w,int h){
+    const auto levels=MarniBuildMipChain(w,h,rgba.data());size_t count=0;for(const auto& level:levels)count+=level.rgba.size();
+    std::vector<unsigned char> packed;packed.reserve(count);for(const auto& level:levels)packed.insert(packed.end(),level.rgba.begin(),level.rgba.end());return packed;
+}
+}
+std::vector<TextureMipSlice> TextureCacheMipLayout(int width,int height){
+    std::vector<TextureMipSlice> result;if(width<=0 || height<=0 || width>16384 || height>16384 || (unsigned int)width>16u*1024u*1024u/(unsigned int)height)return result;
+    size_t offset=0;for(;;){size_t bytes=(size_t)width*height*4;result.push_back({width,height,offset,bytes});offset+=bytes;
+        if(width==1 && height==1)break;width=width>1?width/2:1;height=height>1?height/2:1;}
+    return result;
+}
+static bool ReadCache(const std::string& directory,TextureCacheKey key,
+                      std::vector<unsigned char>& rgba,int& width,int& height,bool preview,bool* reduced,bool allMips=false){
+    const auto path=TextureCachePath(directory,key);if(path.empty())return false;
+    File f(fopen(path.c_str(),"rb"),fclose);if(!f)return false;
+    unsigned int h[15]={};if(fread(h,sizeof(h),1,f.get())!=1)return false;
+    unsigned int pw=h[5],ph=h[6];while(pw>512 || ph>512){pw=pw>1?pw/2:1;ph=ph>1?ph/2:1;}
+    if(h[0]!=Magic || h[1]!=Version || h[2]!=key.a || h[3]!=key.b || h[4]!=key.bytes ||
+       !dimensions(h[5],h[6],h[7]) || !h[8] || h[8]>(unsigned int)LZ4_compressBound(h[7]) || h[10]!=0 ||
+       h[11]!=pw || h[12]!=ph || h[13]!=pw*ph*4)return false;
+    std::vector<unsigned char> thumbnail(h[13]);
+    if(fread(thumbnail.data(),1,thumbnail.size(),f.get())!=thumbnail.size() || XXH32(thumbnail.data(),thumbnail.size(),0)!=h[14])return false;
+    if(preview){rgba.swap(thumbnail);width=pw;height=ph;if(reduced)*reduced=pw!=h[5] || ph!=h[6];return true;}
+    std::vector<char> compressed(h[8]);
+    if(fread(compressed.data(),1,h[8],f.get())!=h[8] || fgetc(f.get())!=EOF || ferror(f.get()))return false;
+    std::vector<unsigned char> decoded(h[7]);
+    if(LZ4_decompress_safe(compressed.data(),(char*)decoded.data(),h[8],h[7])!=(int)h[7] ||
+       XXH32(decoded.data(),decoded.size(),0)!=h[9])return false;
+    if(!allMips)decoded.resize((size_t)h[5]*h[6]*4);
+    rgba.swap(decoded);width=h[5];height=h[6];return true;
+}
+static bool WriteCache(const std::string& directory,TextureCacheKey key,
+                       const std::vector<unsigned char>& rgba,int width,int height){
+    const auto path=TextureCachePath(directory,key);const auto layout=TextureCacheMipLayout(width,height);
+    if(path.empty() || layout.empty() || rgba.size()!=layout.front().bytes)return false;
+    const auto payload=packedMips(rgba,width,height);
+    std::vector<char> compressed(LZ4_compressBound((int)payload.size()));
+    const int count=LZ4_compress_default((const char*)payload.data(),compressed.data(),(int)payload.size(),(int)compressed.size());
+    if(count<=0)return false;
+    const TextureMipSlice* thumbnail=&layout.front();for(const auto& level:layout)if(level.width<=512 && level.height<=512){thumbnail=&level;break;}
+    const unsigned char* preview=payload.data()+thumbnail->offset;
+    unsigned int h[15]={Magic,Version,key.a,key.b,key.bytes,(unsigned int)width,(unsigned int)height,
+        (unsigned int)payload.size(),(unsigned int)count,XXH32(payload.data(),payload.size(),0),0,
+        (unsigned int)thumbnail->width,(unsigned int)thumbnail->height,(unsigned int)thumbnail->bytes,XXH32(preview,thumbnail->bytes,0)};
+    // Independent writes never share a temporary name. Final rename publishes
+    // a complete file; readers can always fall back to the original PNG.
+    static std::atomic<unsigned int> serial{0};
+    const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();
+    char suffix[96];snprintf(suffix,sizeof(suffix),".tmp-%08x-%08x-%p",(unsigned int)stamp,++serial,(const void*)&rgba);
+    const std::string temporary=path+suffix;File f(fopen(temporary.c_str(),"wb"),fclose);if(!f)return false;
+    bool ok=fwrite(h,sizeof(h),1,f.get())==1 && fwrite(preview,1,thumbnail->bytes,f.get())==thumbnail->bytes && fwrite(compressed.data(),1,count,f.get())==(size_t)count;
+    FILE* raw=f.release();if(fclose(raw)!=0)ok=false;
+    if(ok && std::rename(temporary.c_str(),path.c_str())!=0){
+        // MSVCRT rename cannot replace an existing file. A competing writer
+        // can have published the same source; retain its valid result.
+        std::vector<unsigned char> existing;int w=0,y=0;
+        if(TextureCacheRead(directory,key,existing,w,y))ok=true;
+        else {std::remove(path.c_str());ok=std::rename(temporary.c_str(),path.c_str())==0;}
+    }
+    std::remove(temporary.c_str());return ok;
+}
+
+// Caches are optional: allocation/I/O failure must retain the authored PNG path.
+bool TextureCacheRead(const std::string& directory,TextureCacheKey key,std::vector<unsigned char>& rgba,int& width,int& height){
+    try{return ReadCache(directory,key,rgba,width,height,false,nullptr);}catch(...){return false;}
+}
+bool TextureCacheWrite(const std::string& directory,TextureCacheKey key,const std::vector<unsigned char>& rgba,int width,int height){
+    try{return WriteCache(directory,key,rgba,width,height);}catch(...){return false;}
+}
+
+bool TextureCacheReadPreview(const std::string& directory,TextureCacheKey key,std::vector<unsigned char>& rgba,int& width,int& height,bool& reduced){
+    try{return ReadCache(directory,key,rgba,width,height,true,&reduced);}catch(...){return false;}
+}
+PreparedRoomTexture PrepareRoomTexture(const std::string& path,const std::string& cacheDirectory,bool preview){
+    PreparedRoomTexture result;const auto start=std::chrono::steady_clock::now();
+    File file(fopen(path.c_str(),"rb"),fclose);if(!file)return result;
+    if(fseek(file.get(),0,SEEK_END)!=0)return result;
+    const long length=ftell(file.get());
+    if(length<=0 || (size_t)length>64u*1024u*1024u || fseek(file.get(),0,SEEK_SET)!=0)return result;
+    std::vector<unsigned char> encoded((size_t)length);
+    const size_t read=fread(encoded.data(),1,encoded.size(),file.get());file.reset();
+    if(read!=encoded.size())return result;
+    const auto key=TextureCacheIdentify(encoded.data(),encoded.size());const auto readEnd=std::chrono::steady_clock::now();
+    result.readMs=std::chrono::duration<double,std::milli>(readEnd-start).count();
+    if(preview){result.cached=TextureCacheReadPreview(cacheDirectory,key,result.rgba,result.width,result.height,result.reduced);}
+    else if(ReadCache(cacheDirectory,key,result.rgba,result.width,result.height,false,nullptr,true))result.cached=true;
+    else if(PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height)){
+        TextureCacheWrite(cacheDirectory,key,result.rgba,result.width,result.height);
+        result.rgba=packedMips(result.rgba,result.width,result.height);
+    }
+    if(!preview && !result.rgba.empty())result.mips=TextureCacheMipLayout(result.width,result.height);
+    result.decodeMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-readEnd).count();return result;
+}

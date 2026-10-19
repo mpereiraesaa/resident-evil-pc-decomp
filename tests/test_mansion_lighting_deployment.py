@@ -33,6 +33,40 @@ class DeploymentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'physical source/return/character mismatch'):
                 verify(root, profiles)
 
+    def test_texture_cache_binding_and_layout(self):
+        import struct
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            name = 'rgba-v3-12345678-9abcdef0-00000003.bin'
+            path = root / name
+            path.write_bytes(struct.pack('<15I', 0x58543152, 3, 0x12345678, 0x9abcdef0, 3,
+                                         2, 1, 12, 5, 123, 0, 2, 1, 8, 456) + b'preview!' + b'block')
+            sources = {'mods/Stage1/picture.png': 'source-png'}
+            row = dict(cache=name, source_sha256='source-png', sha256=sha(path),
+                       key=[0x12345678, 0x9abcdef0, 3], width=2, height=1)
+            manifest = dict(schema=1, snapshot_sha256='snapshot', sources=sources, textures=[row])
+            manifest_path = root / 'texture-manifest.json'
+            def publish():
+                manifest_path.write_text(json.dumps(manifest))
+            verified = dict(snapshot_sha256='snapshot', files=dict(sources))
+            publish()
+            self.assertEqual(list(installer.verified_texture_caches(verified, manifest_path)), ['texture-cache/' + name])
+            manifest['snapshot_sha256'] = 'changed'; publish()
+            with self.assertRaisesRegex(ValueError, 'another snapshot'):
+                installer.verified_texture_caches(verified, manifest_path)
+            manifest['snapshot_sha256'] = 'snapshot'; manifest['sources'] = {}; publish()
+            with self.assertRaisesRegex(ValueError, 'coverage changed'):
+                installer.verified_texture_caches(verified, manifest_path)
+            manifest['sources'] = sources; row['cache'] = '../' + name; publish()
+            with self.assertRaisesRegex(ValueError, 'Unsafe'):
+                installer.verified_texture_caches(verified, manifest_path)
+            row['cache'] = name; path.write_bytes(path.read_bytes()[:-1]); publish()
+            with self.assertRaisesRegex(ValueError, 'hash mismatch'):
+                installer.verified_texture_caches(verified, manifest_path)
+            row['sha256'] = sha(path); publish()
+            with self.assertRaisesRegex(ValueError, 'layout'):
+                installer.verified_texture_caches(verified, manifest_path)
+
     def test_offline_cache_rejects_changed_rig_and_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

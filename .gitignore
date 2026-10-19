@@ -27,3 +27,6 @@ __pycache__/
 
 # Rebuildable modern lighting preparation cache (not authored game data).
 lighting-cache/
+
+# Disposable lossless room texture caches
+texture-cache/

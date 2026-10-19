@@ -214,6 +214,10 @@ public:
     // the mipmapped samplers above. Without mips a tiled marble floor or
     // panelled wall shimmers and aliases a few metres away.
     MarniHandle CreateTextureMipmapped(int width, int height, const void* rgbaPixels);
+    // Port-only staged texture upload. All calls stay on the render thread.
+    MarniHandle BeginTextureUpload(int width,int height);
+    bool UploadTextureRows(MarniHandle texture,int level,int y,int rows,const void* rgbaPixels);
+    bool ReplaceTexture(MarniHandle destination,MarniHandle prepared);
 
     // Create/refresh a texture from an existing CMarniBits software surface
     // (used by the original "software framebuffer" -> present path). The bits'

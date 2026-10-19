@@ -1858,7 +1858,7 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
         return MARNI_NULL_HANDLE;
     const char* cpuMips=std::getenv("RE1_CPU_MIPS");
     UINT support=0;
-    if(!(width&(width-1)) && !(height&(height-1)) && !(cpuMips && cpuMips[0]=='1') &&
+    if(!(cpuMips && cpuMips[0]=='1') &&
        SUCCEEDED(p->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support)) &&
        (support&D3D11_FORMAT_SUPPORT_MIP_AUTOGEN)){
         D3D11_TEXTURE2D_DESC td={};td.Width=width;td.Height=height;td.ArraySize=1;
@@ -1906,6 +1906,31 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     int idx = p->AllocSlot(tex, srv, width, height);
     if (idx == 0) return MARNI_NULL_HANDLE;
     return (MarniHandle)idx;
+}
+
+// Port addition: bounded uploads into an unpublished texture; publish by
+// replacing the stable preview slot only after all rows/mips are ready.
+MarniHandle MarniDX::BeginTextureUpload(int width,int height){
+    Impl* p=m_pImpl;if(!p || !p->device || width<=0 || height<=0)return 0;
+    int levels=1;for(int n=std::max(width,height);n>1;n/=2)++levels;
+    D3D11_TEXTURE2D_DESC td={};td.Width=width;td.Height=height;td.MipLevels=levels;td.ArraySize=1;td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
+    td.SampleDesc.Count=1;td.Usage=D3D11_USAGE_DEFAULT;td.BindFlags=D3D11_BIND_SHADER_RESOURCE;
+    ID3D11Texture2D* texture=nullptr;ID3D11ShaderResourceView* view=nullptr;
+    if(FAILED(p->device->CreateTexture2D(&td,nullptr,&texture)))return 0;
+    if(FAILED(p->device->CreateShaderResourceView(texture,nullptr,&view))){texture->Release();return 0;}
+    return (MarniHandle)p->AllocSlot(texture,view,width,height);
+}
+bool MarniDX::UploadTextureRows(MarniHandle handle,int level,int y,int rows,const void* pixels){
+    Impl* p=m_pImpl;if(!p || handle<=0 || handle>=MARNI_MAX_TEXTURES || !p->slots[handle].tex || !pixels)return false;
+    auto& s=p->slots[handle];int levels=1;for(int n=std::max(s.width,s.height);n>1;n/=2)++levels;
+    if(level<0 || level>=levels)return false;const int w=std::max(1,s.width>>level),h=std::max(1,s.height>>level);
+    if(y<0 || rows<=0 || y>h || rows>h-y)return false;
+    D3D11_BOX box={0,(UINT)y,0,(UINT)w,(UINT)(y+rows),1};
+    p->context->UpdateSubresource(s.tex,level,&box,pixels,(UINT)w*4,0);return true;
+}
+bool MarniDX::ReplaceTexture(MarniHandle destination,MarniHandle prepared){
+    Impl* p=m_pImpl;if(!p || destination<=0 || prepared<=0 || destination>=MARNI_MAX_TEXTURES || prepared>=MARNI_MAX_TEXTURES || destination==prepared || !p->slots[prepared].tex)return false;
+    p->ReleaseSlot(destination);p->slots[destination]=p->slots[prepared];p->slots[prepared]=TexSlot();return true;
 }
 
 MarniHandle MarniDX::CreateTextureFromBits(CMarniBits* bits)

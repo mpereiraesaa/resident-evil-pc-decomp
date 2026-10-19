@@ -75,7 +75,49 @@ def verified_caches(verified, manifest_path):
     return files
 
 
-def plan_install(snapshot, baseline, target, executable, profiles, cache_manifest=None):
+def texture_mip_bytes(width, height):
+    count = 0
+    while True:
+        count += width * height * 4
+        if width == height == 1:
+            return count
+        width, height = max(1, width // 2), max(1, height // 2)
+
+
+def verified_texture_caches(verified, manifest_path):
+    """Accept only complete lossless caches prepared from this snapshot's PNGs."""
+    manifest_path = Path(manifest_path).resolve()
+    manifest = json.loads(manifest_path.read_text())
+    expected = {name: digest for name, digest in verified['files'].items() if name.lower().endswith('.png')}
+    if manifest.get('schema') != 1 or manifest['snapshot_sha256'] != verified['snapshot_sha256']:
+        raise ValueError('Texture cache belongs to another snapshot')
+    if manifest['sources'] != expected:
+        raise ValueError('Texture cache source coverage changed')
+    rows = manifest['textures']
+    if len(rows) != len(set(expected.values())) or {row['source_sha256'] for row in rows} != set(expected.values()):
+        raise ValueError('Incomplete or duplicate texture cache coverage')
+    files = {}
+    for row in rows:
+        name = row['cache']
+        if not re.fullmatch(r'rgba-v3-[0-9a-f]{8}-[0-9a-f]{8}-[0-9a-f]{8}\.bin', name):
+            raise ValueError('Unsafe texture cache filename')
+        path = manifest_path.parent / name
+        if not path.resolve().is_relative_to(manifest_path.parent) or sha(path) != row['sha256']:
+            raise ValueError('Texture cache hash mismatch')
+        with path.open('rb') as handle:
+            h = struct.unpack('<15I', handle.read(60))
+        if (h[:2] != (0x58543152, 3) or list(h[2:5]) != row['key'] or
+                h[2:5] != tuple(int(part, 16) for part in name[8:-4].split('-')) or
+                not 0 < h[5] <= 16384 or not 0 < h[6] <= 16384 or h[5] * h[6] > 16 * 1024 * 1024 or
+                h[5] != row['width'] or h[6] != row['height'] or h[7] != texture_mip_bytes(h[5], h[6]) or
+                not 0 < h[8] <= h[7] + h[7] // 255 + 16 or h[10] != 0 or not 0 < h[11] <= 512 or not 0 < h[12] <= 512 or
+                h[13] != h[11] * h[12] * 4 or path.stat().st_size != 60 + h[13] + h[8]):
+            raise ValueError('Invalid texture cache layout')
+        files['texture-cache/' + name] = (path, row['sha256'])
+    return files
+
+
+def plan_install(snapshot, baseline, target, executable, profiles, cache_manifest=None, texture_cache_manifest=None):
     snapshot, target, executable = snapshot.resolve(), target.resolve(), executable.resolve()
     verified = verify(snapshot, profiles)
     if executable.read_bytes()[:2] != b'MZ':
@@ -115,6 +157,16 @@ def plan_install(snapshot, baseline, target, executable, profiles, cache_manifes
                 raise ValueError('Unsafe lighting cache destination')
             entries.append(dict(relative=relative, source=str(source), sha256=digest,
                                 before=current_sha(destination)))
+    if texture_cache_manifest:
+        for relative, (source, digest) in sorted(verified_texture_caches(verified, texture_cache_manifest).items()):
+            destination = target / relative
+            if not destination.resolve().is_relative_to(target):
+                raise ValueError('Unsafe texture cache destination')
+            entries.append(dict(relative=relative, source=str(source), sha256=digest,
+                                before=current_sha(destination)))
+    license_file = Path(__file__).resolve().parents[1] / 'src/third_party/texture-cache-LICENSE.txt'
+    entries.append(dict(relative='texture-cache-LICENSE.txt', source=str(license_file),
+                        sha256=sha(license_file), before=current_sha(target / 'texture-cache-LICENSE.txt')))
     entries.append(dict(relative='residentevil.exe', source=str(executable),
                         sha256=sha(executable), before=current_sha(target / 'residentevil.exe')))
     return dict(schema=1, snapshot=str(snapshot), snapshot_sha256=verified['snapshot_sha256'],
@@ -194,6 +246,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--texture-cache-manifest', type=Path)
     parser.add_argument('--cache-manifest', type=Path)
     for key in ('snapshot', 'baseline', 'target', 'exe'):
         parser.add_argument('--' + key, type=Path)
@@ -204,7 +257,7 @@ def main():
     else:
         if not all((args.snapshot, args.baseline, args.target, args.exe)):
             parser.error('Planning requires --snapshot, --baseline, --target and --exe')
-        plan = plan_install(args.snapshot, args.baseline, args.target, args.exe, args.profiles, args.cache_manifest)
+        plan = plan_install(args.snapshot, args.baseline, args.target, args.exe, args.profiles, args.cache_manifest, args.texture_cache_manifest)
         args.plan.parent.mkdir(parents=True, exist_ok=True)
         args.plan.write_text(json.dumps(plan, indent=2) + '\n')
         print(f"Planned {plan['changed_files']} changed files for {plan['variants']} room variants")

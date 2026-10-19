@@ -103,6 +103,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <Content Include="src\third_party\texture-cache-LICENSE.txt">
+      <Link>texture-cache-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="src\third_party\smaa\SMAA.hlsl">
       <Link>smaa\SMAA.hlsl</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -127,6 +131,8 @@
     <ClCompile Include="src\system\Cleanup.cpp" />
     <ClCompile Include="src\system\AssetPath.cpp" />
     <ClCompile Include="src\system\AudioFile.cpp" />
+    <ClCompile Include="src\system\TextureCache.cpp" />
+    <ClCompile Include="src\system\TextureLz4.cpp" />
     <ClCompile Include="src\system\PngImage.cpp" />
     <ClCompile Include="src\game\FileLoader.cpp" />
     <ClCompile Include="src\game\DoorSystem.cpp" />
@@ -243,6 +249,8 @@
     <ClInclude Include="src\game\TranslationBank.h" />
     <ClInclude Include="src\game\entities\EntityCommon.h" />
     <ClInclude Include="src\game\entities\Zombie.h" />
+    <ClInclude Include="src\system\TextureStreamWorker.h" />
+    <ClInclude Include="src\system\TextureCache.h" />
     <ClInclude Include="src\system\PngImage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

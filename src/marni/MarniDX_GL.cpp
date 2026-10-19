@@ -81,6 +81,18 @@ struct MarniDX::Impl {
         bool mipmapped = false;   // CreateTextureMipmapped: sampled trilinear and anisotropic
     } slots[MARNI_MAX_TEXTURES];
 
+    // Retire preview resources after the GPU has finished all prior reads.
+    // Polling never waits and at most one deletion is submitted per present.
+    struct RetiredTexture {GLuint texture;GLsync fence;};
+    std::vector<RetiredTexture> retiredTextures;
+    void CollectRetiredTextures(){
+        for(auto it=retiredTextures.begin();it!=retiredTextures.end();++it){
+            const GLenum state=glClientWaitSync(it->fence,0,0);
+            if(state==GL_ALREADY_SIGNALED || state==GL_CONDITION_SATISFIED){
+                glDeleteSync(it->fence);glDeleteTextures(1,&it->texture);retiredTextures.erase(it);break;
+            }
+        }
+    }
     void ReleaseSlot(MarniHandle h) {
         if (h == MARNI_NULL_HANDLE || h >= MARNI_MAX_TEXTURES) return;
         if (slots[h].tex != 0) glDeleteTextures(1, &slots[h].tex);
@@ -90,6 +102,8 @@ struct MarniDX::Impl {
     }
 
     void ReleaseAll() {
+        for(auto& retired:retiredTextures){glDeleteSync(retired.fence);glDeleteTextures(1,&retired.texture);}
+        retiredTextures.clear();
         for (ModelMesh& mesh : models) {
             glDeleteBuffers(1,&mesh.vertices); glDeleteBuffers(1,&mesh.indices); glDeleteVertexArrays(1,&mesh.vao);
         }
@@ -692,6 +706,7 @@ static void SaveTestShot(MarniDX* dx)
 void MarniDX::Present()
 {
     Impl* p = m_pImpl;
+    if(p && p->ready)p->CollectRetiredTextures();
     if (p == nullptr || !p->ready || p->window == nullptr) return;
     SaveTestShot(this);
     SDL_GL_SwapWindow(p->window);
@@ -769,10 +784,10 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
         if (p->slots[h].tex == 0) { handle = h; break; }
     }
     if (handle == MARNI_NULL_HANDLE) return MARNI_NULL_HANDLE;
-    // POT room textures use the GPU's box-filter mip generator. Keep the
-    // deterministic CPU path for NPOT images and explicit comparison runs.
+    // GL 3.3 supports mip generation for rectangular and odd-sized images.
+    // Keep the deterministic CPU reference for explicit comparison runs.
     const char* cpuMips=std::getenv("RE1_CPU_MIPS");
-    const bool gpuMips=!(width&(width-1)) && !(height&(height-1)) && !(cpuMips && cpuMips[0]=='1');
+    const bool gpuMips=!(cpuMips && cpuMips[0]=='1');
     std::vector<MarniMipLevel> levels;
     if(!gpuMips)levels=MarniBuildMipChain(width,height,(const unsigned char*)rgbaPixels);
     GLuint tex = 0;
@@ -781,8 +796,9 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     if(gpuMips){
-        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);
         int count=1;for(int size=std::max(width,height);size>1;size/=2)++count;
+        if(re1_glTexStorage2D){re1_glTexStorage2D(GL_TEXTURE_2D,count,GL_RGBA8,width,height);glTexSubImage2D(GL_TEXTURE_2D,0,0,0,width,height,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);}
+        else glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,count-1);
         glGenerateMipmap(GL_TEXTURE_2D);
     }else{
@@ -796,6 +812,36 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     p->slots[handle].h = height;
     p->slots[handle].mipmapped = true;
     return handle;
+}
+
+// Port addition: never sample partial data. The preview's handle remains
+// stable in room draw lists while the completed resource replaces its slot.
+MarniHandle MarniDX::BeginTextureUpload(int width,int height){
+    Impl* p=m_pImpl;if(!p || width<=0 || height<=0)return 0;
+    MarniHandle handle=0;for(MarniHandle h=1;h<MARNI_MAX_TEXTURES;++h)if(!p->slots[h].tex){handle=h;break;}if(!handle)return 0;
+    GLuint texture=0;glGenTextures(1,&texture);glBindTexture(GL_TEXTURE_2D,texture);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+    int count=1;for(int size=std::max(width,height);size>1;size/=2)++count;
+    if(re1_glTexStorage2D)re1_glTexStorage2D(GL_TEXTURE_2D,count,GL_RGBA8,width,height);
+    else for(int level=0;level<count;++level)glTexImage2D(GL_TEXTURE_2D,level,GL_RGBA8,std::max(1,width>>level),std::max(1,height>>level),0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,count-1);glBindTexture(GL_TEXTURE_2D,0);
+    p->slots[handle].tex=texture;p->slots[handle].w=width;p->slots[handle].h=height;p->slots[handle].mipmapped=true;return handle;
+}
+bool MarniDX::UploadTextureRows(MarniHandle handle,int level,int y,int rows,const void* pixels){
+    Impl* p=m_pImpl;if(!p || handle<=0 || handle>=MARNI_MAX_TEXTURES || !p->slots[handle].tex || !pixels)return false;
+    auto& s=p->slots[handle];int levels=1;for(int n=std::max(s.w,s.h);n>1;n/=2)++levels;
+    if(level<0 || level>=levels)return false;const int w=std::max(1,s.w>>level),h=std::max(1,s.h>>level);
+    if(y<0 || rows<=0 || y>h || rows>h-y)return false;
+    glBindTexture(GL_TEXTURE_2D,s.tex);glTexSubImage2D(GL_TEXTURE_2D,level,0,y,w,rows,GL_RGBA,GL_UNSIGNED_BYTE,pixels);glBindTexture(GL_TEXTURE_2D,0);return true;
+}
+bool MarniDX::ReplaceTexture(MarniHandle destination,MarniHandle prepared){
+    Impl* p=m_pImpl;if(!p || destination<=0 || prepared<=0 || destination>=MARNI_MAX_TEXTURES || prepared>=MARNI_MAX_TEXTURES || destination==prepared || !p->slots[prepared].tex)return false;
+    if(p->slots[destination].tex){
+        GLsync fence=glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE,0);
+        if(fence)p->retiredTextures.push_back({p->slots[destination].tex,fence});
+        else glDeleteTextures(1,&p->slots[destination].tex);
+    }
+    p->slots[destination]=p->slots[prepared];p->slots[prepared]=Impl::TexSlot();return true;
 }
 
 MarniHandle MarniDX::CreateTextureFromBits(CMarniBits* bits)

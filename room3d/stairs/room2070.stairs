@@ -1,0 +1,24 @@
+RE1STAIRS 4
+# Identical shared model in the upstairs frame: gallery to lower floor.
+ramp 9850 0 12300 9850 0 13300 1000
+# Same full upper floor as ROOM10B0, translated6800.
+ramp 2835 0 12005 9850 0 12005 1295
+ramp 9850 0 11855 30438 0 11855 1145
+# End-leg support reaches the drawn floor boundaries2914/4194, not the old SCA body stops+440.
+# Mesh sweeps decide the actual door/casing clearance.
+ramp 2835 0 2914 2835 0 11855 1035
+ramp 30438 0 4194 30438 0 11855 864
+ramp 9850 0 13300 9850 3800 17100 1000
+ramp 9850 3800 18846 10850 3800 18846 1386
+ramp 9850 3800 17100 9850 3800 18846 1000
+ramp 9850 3800 18846 6636 3800 18846 1386
+ramp 6636 3800 18846 4086 6050 18846 1386
+ramp 4086 6050 18846 3280 6800 18846 1386
+ramp 3280 6800 18846 2800 6800 18846 1386
+portal 3 2950 6800 18846 350
+seam 3 -6800
+
+# Lower passages follow the drawn floor; modern shell sweeps retain full body clearance.
+# Original lower SCA edges6102/13644 stood ahead of visible wall5750/13300.
+ramp 3225 6800 5750 3225 6800 17460 1425
+ramp 3225 6800 15200 10850 6800 15200 1900

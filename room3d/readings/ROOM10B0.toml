@@ -7,8 +7,12 @@
 # storeroom branch to the 2F ledge (balusters in cameras 2 and 3). Chandelier
 # fitted to the camera-2 globe sprites.
 room = "ROOM10B0"
-title = "1F right stairs"
+title = "Mansion west stairwell 1F"
 seed = 10
+# Real recessed leaves, painted from the HD door art rather than projection.
+door_art = true
+static_paint = true
+static_gain = 2.4
 # Camera 2 looks straight down the stairwell: its grazing view of the north
 # wall painted darker steps between the lit camera-1 paint.
 projection = { min_sharpness = 0.008 }
@@ -17,9 +21,10 @@ projection = { min_sharpness = 0.008 }
 floor = 0
 floor_material = "parquet"
 wall_material = "plaster"
-ceiling_material = "plaster"
+ceiling_material = "wood.ceiling"
 skirting = 260
 chair_rail = false
+auto_ceiling = false
 cell = 600
 
 [materials]
@@ -29,81 +34,122 @@ wood = [0.30, 0.20, 0.13]
 panel = [0.26, 0.17, 0.10]
 "door.white" = { color = [0.70, 0.73, 0.78], rows = 3 }
 door = [0.28, 0.19, 0.11]
+"wood.ceiling" = [0.30, 0.20, 0.13]
 
 [lighting]
-ambient = [0.13, 0.105, 0.08]
+ambient = [0.0195, 0.01575, 0.012]
 
 [[zone]]            # corridor
 box = [1800, 5750, 4650, 13300]
-ceiling = -5700
+ceiling = -6000
+open_ceiling = true
 [[zone]]            # junction under the tall stairwell
 box = [1800, 13300, 4650, 17100]
-ceiling = -11400
+ceiling = -11600
+ceiling_material = "plaster.upper"
 ceiling_group = "hall_ceiling"
-[[zone]]            # east branch to the storeroom door
-box = [4650, 13300, 10850, 17100]
-ceiling = -11400
+[[zone]] # covered west part of the lower storeroom branch
+# Stop plaster at the existing gallery fascia underside; no coplanar paint.
+# gallery-rim-verification-v50c: exact floor/wall coverage, 36 float32 rays.
+box = [4650, 13300, 8850, 17100]
+ceiling = -6550
+cornice = 0 # the existing gallery fascia supplies this edge's wood trim
+open_ceiling = true
+open_sides = ["east"] # the full-height upper-zone wall below replaces this split east wall
 ceiling_group = "hall_ceiling"
 [[zone]]            # stairwell along the north wall
 box = [1800, 17100, 10850, 20232]
-ceiling = -11400
+ceiling = -11600
+ceiling_material = "plaster.upper"
 ceiling_group = "hall_ceiling"
 
-[[door]]            # white door at the corridor's south end (camera 0)
+[[door]]            # camera0 native head rays measured on physical leaf Z5590; white-trial-v33d
 wall = "south"
-span = [2330, 4120]
-top = -3950
+span = [2415, 4132]
+top = -3920
 material = "door.white"
-[[door]]            # storeroom door (cameras 2 and 3)
+# Camera0 thin plain casing: no projecting head cap; native comparison fixed-views-v30.
+frame_width = 60
+frame_depth = 30
+frame_cap = false
+art_camera = 0
+art_depth = -160 # source and physical leaf use the same5590 plane
+art_occlusion = false # photographed knob is removed explicitly; own knob must not trigger hidden-strip smears
+art_exclusive = true
+art_rebuild_below = [0.619140625, 0.47, 0.06, [1, 1]]
+# Restore the measured source shadow after panel repairs; native trial white-light-trial-v34.
+art_preserve_light = [32, 0.25, 1.5]
+art_repairs = [{ source = [0.87109375, 0.2734375, 0.98828125, 0.4296875], target = [0.87109375, 0.453125, 0.98828125, 0.609375], feather = 0.08 }, { source = [0.0, 0.08203125, 1.0, 0.455078125], target = [0.0, 0.578125, 1.0, 0.912109375], feather = 0.05 }, { source = [0.0, 0.455078125, 1.0, 0.484375], target = [0.0, 0.912109375, 1.0, 0.931640625], feather = 0 }, { source = [0.0, 0.484375, 1.0, 0.546875], target = [0.0, 0.931640625, 1.0, 1.0], feather = 0 }, { source = [0.9765625, 0.0, 0.98828125, 1.0], target = [0.98828125, 0.0, 1.0, 1.0], feather = 0.35 }]
+# Keep the visible lower top molding; rebuild field, bottom bevel and footrail separately.
+# Narrow knob removal stays within the right stile, preserving the adjacent panel border.
+
+# Camera0 raw lower-panel top286..296 measured in white-foot-probe-v36.
+# Hidden lower extent467..477/footrail inferred from this leaf's own panel style; white-foot-trial-v36b.
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.12890625, 0.048828125, 0.439453125, 0.484375], inner = [0.16796875, 0.08203125, 0.400390625, 0.455078125], depth = 25 },
+  { outer = [0.12890625, 0.55859375, 0.439453125, 0.931640625], inner = [0.16796875, 0.578125, 0.400390625, 0.912109375], depth = 25 },
+  { outer = [0.548828125, 0.048828125, 0.861328125, 0.484375], inner = [0.587890625, 0.08203125, 0.826171875, 0.455078125], depth = 25 },
+  { outer = [0.548828125, 0.55859375, 0.861328125, 0.931640625], inner = [0.587890625, 0.578125, 0.826171875, 0.912109375], depth = 25 },
+]
+[[door]]            # cams2/3 hide the leaf; ROOM1180 shows the same three-panel door lit
 wall = "south"
 span = [8700, 10500]
 top = -3400
 material = "door"
+art_from = { room = "ROOM1180", door = 0, span = [5750, 6900], top = -3200 }
 
+art_gain = 1.6
+art_repairs = [{ source = [0, 0.1, 0.12, 0.26], target = [0, 0.39, 0.12, 0.59], feather = 0.2 }, { source = [0.35, 0.39, 0.565, 0.59], target = [0.085, 0.39, 0.3, 0.59], feather = 0.12, match_light = true }]
+
+# Panel mouldings/fields measured on final512px leaves; see panel-measurements-v23.
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.052734375, 0.044921875, 0.92578125, 0.3359375], inner = [0.1015625, 0.068359375, 0.8515625, 0.298828125], depth = 25 },
+  { outer = [0.052734375, 0.361328125, 0.92578125, 0.662109375], inner = [0.1015625, 0.38671875, 0.8515625, 0.623046875], depth = 25 },
+  { outer = [0.052734375, 0.671875, 0.92578125, 0.96484375], inner = [0.1015625, 0.703125, 0.8515625, 0.931640625], depth = 25 },
+]
 [[painting]]        # fitted to cameras 0 and 1 (frame corners triangulated)
 wall = "east"
 span = [7500, 11450]
 y = [-5050, -1950]
 lean = 180          # its top hangs ~180 further out (camera 0 corner at x 4450)
+mirror = false      # asymmetric landscape; keep complementary real camera pixels
+frame = "wood"
 
 [[sconce]]          # corridor end, by the corner (camera 0)
 wall = "west"
 at = [-5000, 6050]
 candles = 1
-strength = 0.26
-reach = 1900
+strength = 0.46967517369836226
+reach = 950.0
 [[sconce]]          # stairwell (cameras 1 and 2)
 wall = "west"
 at = [-3800, 18200]
 candles = 1
-strength = 0.26
-reach = 1900
+strength = 1.3
+reach = 950.0
 
 [[window]]          # tall arched window over the lower flight (camera 1)
 wall = "north"
 at = 5900
-half = 1250
-sill = -6000
-height = 5050
+half = 1080
+sill = -6230
+height = 4620
 glass = "glass"
 frame = "wood"
-strength = 0.22
-reach = 6500
+strength = 0.2178345703942979
+reach = 2600.0
 
-[[chandelier]]
-at = [4700, 15600]
-y = -6360
-radius = 950
-phase = 1.249
-globes = 4
-ceiling = -11400
 
-[[object]]          # bottom platform the newel stands on (camera 2: parquet ends at x 3280)
-kind = "box"
-box = [3280, 17460, 4086, 20232]
+[[stair]]           # three visible entry treads, ending at the original newel platform
+x = [3280, 4086]
+z = [17460, 20232]
+direction = "east"
+base = 0
 top = -750
-material = "wood"
-omit = ["bottom"]
+steps = 3
+tread_material = "wood"
 [[object]]          # newel (3655, 17520; cap triangulated at -2280) and rail to the first riser
 kind = "rail"
 from = [3655, 17520]
@@ -134,8 +180,8 @@ x = [8850, 10850]   # beyond the south wall (balusters in cameras 2 and 3)
 z = [13300, 17100]
 direction = "south"
 base = -3000
-top = -6000
-steps = 8
+top = -6800
+steps = 13
 tread_material = "wood"
 string = true
 soffit_material = "wood"    # open dark underside in camera 3
@@ -144,24 +190,1339 @@ rails = [{ side = "west" }]
 kind = "rail"
 from = [4650, 13360]
 to = [8850, 13360]
-y = -6000
+y = -6800
+height = 1500
 
 [[hide]]
 camera = 2
 groups = ["hall_ceiling"]
 
-# Unseen wood (strings, balusters, the stair's hidden faces) tiles from the
-# treads under camera 2; the white door's dark foot (dropped as foreign art)
-# from camera 0's square of its upper panel.
+
+# Source-guided generated plaster; original wall reference retained in provenance.
+[[exemplar]] # source-guided 4K lime plaster; room3d/materials/ROOM10B0-plaster-candidate.json
+material = "plaster"
+texture = "10b0-plaster-tan-v1"
+tile = 3600 # preserve the existing UV scale and geometry splits
+side = 1800
+contrast = 0.55
+
+# HD square inspected in build/qa/mansion-codex/10b0/samples/wood-clean-source.png.
 [[exemplar]]
 material = "wood"
+room = "ROOM10B0"
 camera = 2
-at = [6243, -3000, 18450]
-side = 900
+at = [6400, -3000, 18600]
+a = [6520, -3000, 18600]
+b = [6400, -3000, 18720]
+side = 120
+contrast = 0.3
+
+# HD square inspected in build/qa/mansion-codex/10b0/samples/parquet-medium-source.png.
+[[exemplar]]
+material = "parquet"
+room = "ROOM10B0"
+camera = 3
+at = [7000, 0, 14000]
+a = [9200, 0, 14000]
+b = [7000, 0, 16200]
+side = 2200
+contrast = 0.65
+gain = 1.15
+
+# HD square inspected in build/qa/mansion-codex/10b0/samples/wood-ceiling-source.png.
+[[exemplar]]
+material = "wood.ceiling"
+room = "ROOM10B0"
+camera = 0
+at = [3721, -5700, 8329]
+a = [3971, -5700, 8329]
+b = [3721, -5700, 8579]
+side = 250
+
+[[exemplar]]
+material = "panel"
+like = "wood"
+
 [[exemplar]]
 material = "door.white"
+like = "wood"
+
+# Clear right-hand glass pane in ROOM2070 camera0, traced on Z20182.
+# window-glass-trial-v48f/upper-source0-marked.png; one continuous UV frame
+# across the full window removes the old 360-unit grid repetition.
+[[exemplar]]
+material = "glass"
+room = "ROOM2070"
 camera = 0
-at = [2404, -2900, 5820]
-a = [3004, -2900, 5820]
-b = [2404, -3500, 5820]
-side = 600
+dy = -6800
+at = [6200, -6770, 20182]
+a = [6600, -6770, 20182]
+b = [6200, -7170, 20182]
+side = 400
+flatten_light = false
+contrast = 0.7
+gain = 1.4
+uv_origin = [4820, -10850, 20182]
+uv_axes = "xy"
+uv_period = [2160, 4620]
+
+[[object]] # Camera1 central muntin, measured at x6020.
+kind = "box"
+box = [5940, 20102, 6100, 20172]
+top = -9680
+bottom = -6230
+material = "wood"
+omit = []
+
+[[object]] # Camera1 horizontal transom, projected art endpoints agree on its height.
+kind = "box"
+box = [4820, 20102, 6980, 20172]
+top = -7340
+bottom = -7220
+material = "wood"
+omit = []
+
+[[object]] # Camera1 horizontal transom, projected art endpoints agree on its height.
+kind = "box"
+box = [4820, 20102, 6980, 20172]
+top = -8545
+bottom = -8425
+material = "wood"
+omit = []
+
+[[object]] # Camera1 horizontal transom, projected art endpoints agree on its height.
+kind = "box"
+box = [4820, 20102, 6980, 20172]
+top = -9730
+bottom = -9610
+material = "wood"
+omit = []
+
+[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+kind = "panel"
+corners = [[6048, -9632, 20102], [5054, -10419, 20102], [4998, -10349, 20102], [5992, -9562, 20102]]
+thickness = 70
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+
+[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+kind = "panel"
+corners = [[6062, -9612, 20102], [5616, -10875, 20102], [5532, -10845, 20102], [5978, -9582, 20102]]
+thickness = 70
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+
+[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+kind = "panel"
+corners = [[6064, -9589, 20102], [6282, -10855, 20102], [6194, -10871, 20102], [5976, -9605, 20102]]
+thickness = 70
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+
+[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+kind = "panel"
+corners = [[6052, -9566, 20102], [6887, -10420, 20102], [6823, -10482, 20102], [5988, -9628, 20102]]
+thickness = 70
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+
+[[object]] # Ceiling canopy; lower neck joins the hanging spindle.
+kind = "lathe"
+at = [4700, 15600]
+profile = [[22, -11300], [120, -11320], [180, -11360], [180, -11400]]
+material = "iron"
+
+[[object]] # Continuous closed hanging spindle.
+kind = "pipe"
+from = [4700, -11300, 15600]
+to = [4700, -6410, 15600]
+radius = 22
+material = "iron"
+segments = 24
+
+[[object]] # Chandelier central body.
+kind = "lathe"
+at = [4700, 15600]
+profile = [[35, -6250], [95, -6300], [140, -6390], [125, -6610]]
+material = "iron"
+
+[[object]] # Small bronze ring on the black hub, visible in camera2.
+kind = "lathe"
+at = [4700, 15600]
+profile = [[100, -6300], [110, -6330], [110, -6360], [100, -6390]]
+material = "brass"
+
+[[object]] # Bowed arm reaches into the glass; no disconnected globe.
+kind = "pipe"
+from = [4700, -6390, 15600]
+to = [5000, -6000, 16501]
+radius = 22
+material = "iron"
+segments = 24
+via = [[4725, -6425, 15675], [4750, -6455, 15750], [4775, -6476, 15825], [4800, -6485, 15900], [4825, -6479, 15975], [4850, -6455, 16050], [4875, -6414, 16126], [4900, -6355, 16201], [4925, -6281, 16276], [4950, -6195, 16351], [4975, -6100, 16426]]
+
+[[object]] # Bell-glass shade; original globe footprint and photographed silhouette.
+kind = "lathe"
+at = [5000, 16501]
+profile = [[70, -5720], [90, -5770], [150, -5820], [205, -5930], [225, -6040], [260, -6140], [245, -6180]]
+material = "glow"
+
+[[object]] # Bronze bottom cup attached to the shade.
+kind = "lathe"
+at = [5000, 16501]
+profile = [[15, -5600], [60, -5640], [80, -5720], [75, -5750]]
+material = "brass"
+
+[[light]]
+at = [5000, -5910, 16501]
+color = [1.0,0.92,0.74]
+strength = 0.7252060446427281
+reach = 1500.0
+
+[[object]] # Bowed arm reaches into the glass; no disconnected globe.
+kind = "pipe"
+from = [4700, -6390, 15600]
+to = [3799, -6000, 15900]
+radius = 22
+material = "iron"
+segments = 24
+via = [[4625, -6425, 15625], [4550, -6455, 15650], [4475, -6476, 15675], [4400, -6485, 15700], [4325, -6479, 15725], [4250, -6455, 15750], [4174, -6414, 15775], [4099, -6355, 15800], [4024, -6281, 15825], [3949, -6195, 15850], [3874, -6100, 15875]]
+
+[[object]] # Bell-glass shade; original globe footprint and photographed silhouette.
+kind = "lathe"
+at = [3799, 15900]
+profile = [[70, -5720], [90, -5770], [150, -5820], [205, -5930], [225, -6040], [260, -6140], [245, -6180]]
+material = "glow"
+
+[[object]] # Bronze bottom cup attached to the shade.
+kind = "lathe"
+at = [3799, 15900]
+profile = [[15, -5600], [60, -5640], [80, -5720], [75, -5750]]
+material = "brass"
+
+[[light]]
+at = [3799, -5910, 15900]
+color = [1.0,0.92,0.74]
+strength = 0.7252060446427281
+reach = 1500.0
+
+[[object]] # Bowed arm reaches into the glass; no disconnected globe.
+kind = "pipe"
+from = [4700, -6390, 15600]
+to = [4400, -6000, 14699]
+radius = 22
+material = "iron"
+segments = 24
+via = [[4675, -6425, 15525], [4650, -6455, 15450], [4625, -6476, 15375], [4600, -6485, 15300], [4575, -6479, 15225], [4550, -6455, 15150], [4525, -6414, 15074], [4500, -6355, 14999], [4475, -6281, 14924], [4450, -6195, 14849], [4425, -6100, 14774]]
+
+[[object]] # Bell-glass shade; original globe footprint and photographed silhouette.
+kind = "lathe"
+at = [4400, 14699]
+profile = [[70, -5720], [90, -5770], [150, -5820], [205, -5930], [225, -6040], [260, -6140], [245, -6180]]
+material = "glow"
+
+[[object]] # Bronze bottom cup attached to the shade.
+kind = "lathe"
+at = [4400, 14699]
+profile = [[15, -5600], [60, -5640], [80, -5720], [75, -5750]]
+material = "brass"
+
+[[light]]
+at = [4400, -5910, 14699]
+color = [1.0,0.92,0.74]
+strength = 0.7252060446427281
+reach = 1500.0
+
+[[object]] # Bowed arm reaches into the glass; no disconnected globe.
+kind = "pipe"
+from = [4700, -6390, 15600]
+to = [5601, -6000, 15300]
+radius = 22
+material = "iron"
+segments = 24
+via = [[4775, -6425, 15575], [4850, -6455, 15550], [4925, -6476, 15525], [5000, -6485, 15500], [5075, -6479, 15475], [5150, -6455, 15450], [5226, -6414, 15425], [5301, -6355, 15400], [5376, -6281, 15375], [5451, -6195, 15350], [5526, -6100, 15325]]
+
+[[object]] # Bell-glass shade; original globe footprint and photographed silhouette.
+kind = "lathe"
+at = [5601, 15300]
+profile = [[70, -5720], [90, -5770], [150, -5820], [205, -5930], [225, -6040], [260, -6140], [245, -6180]]
+material = "glow"
+
+[[object]] # Bronze bottom cup attached to the shade.
+kind = "lathe"
+at = [5601, 15300]
+profile = [[15, -5600], [60, -5640], [80, -5720], [75, -5750]]
+material = "brass"
+
+[[light]]
+at = [5601, -5910, 15300]
+color = [1.0,0.92,0.74]
+strength = 0.7252060446427281
+reach = 1500.0
+
+# Camera2 hardware/glass square: samples/iron-source.png inspected.
+[[exemplar]]
+material = "iron"
+room = "ROOM10B0"
+camera = 2
+at = [4609, -6780, 15531]
+a = [4679, -6780, 15531]
+b = [4609, -6780, 15601]
+side = 70
+contrast = 0.3
+
+# Camera2 hardware/glass square: samples/brass-source.png inspected.
+[[exemplar]]
+material = "brass"
+room = "ROOM10B0"
+camera = 2
+at = [4503, -6780, 15626]
+a = [4543, -6780, 15626]
+b = [4503, -6780, 15666]
+side = 40
+contrast = 0.3
+
+# Camera2 hardware/glass square: samples/glow-source.png inspected.
+[[exemplar]]
+material = "glow"
+room = "ROOM10B0"
+camera = 2
+at = [4172, -6360, 14699]
+a = [4252, -6360, 14699]
+b = [4172, -6360, 14779]
+side = 80
+contrast = 0.04
+
+# The gallery and upper corridors are part of THIS model. ROOM2070 is only
+# a +6800 Y translation, so the stairs, fixture and void cannot drift.
+# HD207 cameras 0/4 show the rail at the hall's south edge; cameras 1/2/5/6
+# show the upper corridors. Retain the original collision outline away from
+# the shared hall. The gallery edge follows the 1F branch at z13300.
+[[zone]] # west upstairs leg
+box = [1800, 2914, 3870, 10710]
+level = 1
+floor = -6800
+wall_material = "plaster.upper"
+ceiling_material = "plaster.upper"
+ceiling = -11600
+floor_material = "planks.upper"
+[[zone]] # gallery, open toward the stair hall
+box = [1800, 10710, 10850, 13300]
+level = 1
+floor = -6800
+wall_material = "plaster.upper"
+ceiling_material = "plaster.upper"
+ceiling = -11600
+floor_material = "planks.upper"
+open_sides = ["north"]
+[[zone]] # corridor continues east of the stair opening
+box = [10850, 10560, 20000, 13000]
+level = 1
+floor = -6800
+wall_material = "plaster.upper"
+ceiling_material = "plaster.upper"
+ceiling = -11600
+floor_material = "planks.upper"
+floor_along = "x"
+[[zone]]
+box = [20000, 10560, 31302, 13000]
+level = 1
+floor = -6800
+wall_material = "plaster.upper"
+ceiling_material = "plaster.upper"
+ceiling = -11600
+floor_material = "planks.upper"
+floor_along = "x"
+[[zone]] # east upstairs leg
+box = [29574, 4194, 31302, 10560] # exact join to corridor; overlapping zones emitted an internal wall
+level = 1
+floor = -6800
+wall_material = "plaster.upper"
+ceiling_material = "plaster.upper"
+ceiling = -11600
+floor_material = "planks.upper"
+[[zone]] # full-height east stairwell wall; no unsupported trim at the upper floor
+box = [1800, 13300, 10850, 17100]
+level = 1
+floor = 0 # wall starts at the lower floor; open_floor/open_ceiling keep the void
+wall_material = "plaster"
+ceiling_material = "plaster.upper"
+ceiling = -11600
+open_floor = true
+open_ceiling = true
+open_sides = ["west", "north", "south"]
+cornice = 0
+
+[[slab]] # gallery rim: its underside is visible from the lower hall
+box = [1800, 13050, 8850, 13300]
+top = -6800
+thickness = 250
+top_material = "wood"
+bottom_material = "wood"
+edge_material = "wood"
+edges = ["north"]
+
+[[door]] # upper west leg, camera5
+level = 1
+wall = "south"
+line = 2914
+span = [2250, 3725]
+# Camera5 plain casing head at253px; the default cap projected to237px.
+frame_width = 120
+frame_depth = 30
+frame_cap = false
+# Camera5 casing band positions ray-mapped from native x495..481 (casing-profile-probe-v40).
+# Depth section is reconstructed within the existing30-unit envelope; miters and feet are solid.
+frame = "wood.brown.jamb"
+frame_profile = [[0, 0.22], [0.174, 0.28], [0.311, 0.4], [0.379, 0.65], [0.448, 0.38], [0.516, 0.8], [0.584, 1], [0.653, 0.4], [0.721, 0.6], [0.857, 0.8], [1, 0.2]]
+frame_jamb = "wood.brown.jamb"
+frame_head = "wood.brown.head"
+
+top = -10250
+bottom = -6800
+material = "door"
+art_room = "ROOM2070"
+art_dy = -6800
+art_camera = 5
+art_exclusive = true
+art_rebuild_below = [0.45, 0.44, 0.07, [1.0, 0.92]]
+art_margin = 0
+art_occlusion = false
+art_gain = 1.8
+art_depth = -160 # native camera5 inner head and knob measured on this plane
+art_preserve_light = [32, 0.35, 1.5]
+art_repairs = [{ source = [0.465, 0.41, 0.515, 0.53], target = [0, 0.41, 0.085, 0.53], feather = 0.25 }, { source = [0.025, 0.046875, 0.46, 0.962890625], target = [0.53, 0.046875, 0.965, 0.962890625] }, { source = [0.465, 0.046875, 0.5, 0.962890625], target = [0.965, 0.046875, 1, 0.962890625] }, { source = [0.465, 0.046875, 0.515, 0.962890625], target = [0.44140625, 0.046875, 0.59765625, 0.962890625], feather = 0.35 }, { source = [0.283203125, 0.091796875, 0.3671875, 0.41015625], target = [0.654296875, 0.091796875, 0.875, 0.41015625], feather = 0.05 }, { source = [0.1171875, 0.46484375, 0.4296875, 0.5078125], target = [0.0, 0.962890625, 1.0, 1.0], feather = 0 }, { source = [0.1171875, 0.46484375, 0.4296875, 0.5078125], target = [0.0, 0.44921875, 1.0, 0.52734375], feather = 0.02 }, { source = [0.0, 0.046875, 1.0, 0.091796875], target = [0.0, 0.52734375, 1.0, 0.56640625], feather = 0 }, { source = [0.0, 0.091796875, 1.0, 0.41015625], target = [0.0, 0.56640625, 1.0, 0.921875], feather = 0 }, { source = [0.0, 0.41015625, 1.0, 0.44921875], target = [0.0, 0.921875, 1.0, 0.962890625], feather = 0 }, { source = [0.283203125, 0.091796875, 0.3671875, 0.41015625], target = [0.15234375, 0.56640625, 0.369140625, 0.921875], feather = 0.05 }, { source = [0.283203125, 0.091796875, 0.3671875, 0.41015625], target = [0.654296875, 0.56640625, 0.875, 0.921875], feather = 0.05 }]
+# Preserve the photographed head; lower top/field/bottom/foot textures follow the existing270/290/472/493 profile.
+# Only the upper-left reflection is observed. Other fields use this leaf's unglinted grain; lower extent is inferred in source shadow.
+
+# Panel mouldings/fields measured on final512px leaves; see panel-measurements-v23.
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.091796875, 0.046875, 0.44140625, 0.44921875], inner = [0.15234375, 0.091796875, 0.369140625, 0.41015625], depth = 25 },
+  { outer = [0.091796875, 0.52734375, 0.44140625, 0.962890625], inner = [0.15234375, 0.56640625, 0.369140625, 0.921875], depth = 25 },
+  { outer = [0.59765625, 0.046875, 0.955078125, 0.44921875], inner = [0.654296875, 0.091796875, 0.875, 0.41015625], depth = 25 },
+  { outer = [0.59765625, 0.52734375, 0.955078125, 0.962890625], inner = [0.654296875, 0.56640625, 0.875, 0.921875], depth = 25 },
+]
+[[door]] # upper corridor, camera2
+level = 1
+wall = "south"
+line = 10560
+span = [16425, 17760]
+top = -10350
+bottom = -6800
+material = "door"
+# Native camera2: retain leaf Z10550, correct the wall/reveal parallax; corridor-trial-v31.
+leaf_recess = 10
+frame_depth = 10
+frame_width = 300
+frame_head_height = 110
+frame_cap = false
+art_room = "ROOM2070"
+art_dy = -6800
+art_depth = -10 # source camera2 measurements use the physical10550 leaf plane
+# DOOR01K native leaf has three horizontal panels;1180 shows all three lit.
+art_from = { room = "ROOM1180", door = 0, span = [5750, 6900], top = -3200 }
+art_gain = 1.8
+# Restore the donor handle/shadow using its own stile and clear middle panel; actual long pull stays3D.
+art_repairs = [{ source = [0, 0.1, 0.12, 0.26], target = [0, 0.39, 0.12, 0.59], feather = 0.2 }, { source = [0.35, 0.39, 0.565, 0.59], target = [0.085, 0.39, 0.3, 0.59], feather = 0.12, match_light = true }]
+
+# Panel mouldings/fields measured on final512px leaves; see panel-measurements-v23.
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.052734375, 0.044921875, 0.92578125, 0.3359375], inner = [0.1015625, 0.068359375, 0.8515625, 0.298828125], depth = 25 },
+  { outer = [0.052734375, 0.361328125, 0.92578125, 0.662109375], inner = [0.1015625, 0.38671875, 0.8515625, 0.623046875], depth = 25 },
+  { outer = [0.052734375, 0.671875, 0.92578125, 0.96484375], inner = [0.1015625, 0.703125, 0.8515625, 0.931640625], depth = 25 },
+]
+
+# Camera2 casing bands follow the own-room far-jamb transects.
+# Depth levels reconstructed within the existing10-unit envelope, not measured.
+frame_cuts_skirting = true
+frame_profile = [[0, 0.8], [0.06, 1], [0.16, 0.35], [0.28, 0.6], [0.45, 0.4], [0.62, 0.3], [0.8, 0.65], [1, 0.25]]
+frame = "wood.corridor.jamb"
+frame_jamb = "wood.corridor.jamb"
+frame_head = "wood.corridor.head"
+[[door]] # upper east leg, camera3
+level = 1
+wall = "south"
+line = 4194
+span = [29700, 30900]
+top = -10300
+bottom = -6800
+material = "door"
+art_room = "ROOM2070"
+art_dy = -6800
+frame_width = 120 # source3 casing~13px against a135px/1200-unit leaf
+# RDT type4 both ways:20B0 is the opposite side of this exact six-panel blue door, fully lit.
+# Camera0 inner leaf measured on source Z8608; exclude only the casing and the floor.
+art_from = { room = "ROOM20B0", door = 1, span = [7185, 8710], top = -3435, bottom = -40 }
+art_repairs = [{ source = [0, 0.08, 0.2, 0.2], target = [0, 0.42, 0.2, 0.6], feather = 0.15, match_light = false }, { source = [0.59, 0.42, 0.87, 0.6], target = [0.15, 0.42, 0.43, 0.6], feather = 0.15, match_light = true }]
+
+# Six fields measured on the final512px blue leaf; cyan/magenta atlas in panel-blue-trial-v21.
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.134765625, 0.0546875, 0.443359375, 0.2421875], inner = [0.181640625, 0.080078125, 0.392578125, 0.216796875], depth = 25 },
+  { outer = [0.134765625, 0.30859375, 0.443359375, 0.671875], inner = [0.181640625, 0.333984375, 0.392578125, 0.646484375], depth = 25 },
+  { outer = [0.134765625, 0.724609375, 0.443359375, 0.9296875], inner = [0.181640625, 0.748046875, 0.392578125, 0.904296875], depth = 25 },
+  { outer = [0.5703125, 0.0546875, 0.87890625, 0.2421875], inner = [0.619140625, 0.080078125, 0.830078125, 0.216796875], depth = 25 },
+  { outer = [0.5703125, 0.30859375, 0.87890625, 0.671875], inner = [0.619140625, 0.333984375, 0.830078125, 0.646484375], depth = 25 },
+  { outer = [0.5703125, 0.724609375, 0.87890625, 0.9296875], inner = [0.619140625, 0.748046875, 0.830078125, 0.904296875], depth = 25 },
+]
+[[door]] # camera4 outer casing retained: projected X1890 edges1115..1167; recess parallax still open
+level = 1
+wall = "west"
+line = 1800
+span = [10950, 12350]
+top = -10100
+bottom = -6800
+material = "door"
+art_room = "ROOM2070"
+art_dy = -6800
+
+art_camera = 4
+art_exclusive = true
+art_from = 2 # own gallery view is black; same brown four-panel leaf from the west leg
+leaf_recess = 30 # native camera4: shallower leaf behind the fitted casing; see160/60/30 trials
+
+# Panel mouldings/fields measured on final512px leaves; see panel-measurements-v23.
+leaf_thickness = 80
+leaf_panels = [
+  { outer = [0.091796875, 0.046875, 0.44140625, 0.44921875], inner = [0.15234375, 0.091796875, 0.369140625, 0.41015625], depth = 25 },
+  { outer = [0.091796875, 0.52734375, 0.44140625, 0.962890625], inner = [0.15234375, 0.56640625, 0.369140625, 0.921875], depth = 25 },
+  { outer = [0.59765625, 0.046875, 0.955078125, 0.44921875], inner = [0.654296875, 0.091796875, 0.875, 0.41015625], depth = 25 },
+  { outer = [0.59765625, 0.52734375, 0.955078125, 0.962890625], inner = [0.654296875, 0.56640625, 0.875, 0.921875], depth = 25 },
+]
+[[painting]] # gallery landscape, upper cameras0/1/4
+level = 1
+wall = "south"
+line = 10710
+span = [6650, 10400]
+y = [-11300, -8500]
+frame = "wood"
+mirror = false
+art_room = "ROOM2070"
+art_dy = -6800
+art_camera = 4
+art_exclusive = true
+[[painting]] # one large city landscape across the east turn: complementary upper cameras3/6
+level = 1
+wall = "east"
+line = 31302
+span = [7475, 11890]
+y = [-11700, -8600]
+frame = "wood"
+mirror = false
+art_room = "ROOM2070"
+art_dy = -6800
+art_camera = 6
+[[object]]
+kind = "rug"
+level = 1
+box = [4500, 11050, 12500, 12800]
+material = "runner.upper"
+art = true
+mirror = false
+art_room = "ROOM2070"
+art_dy = -6800
+
+thickness = 16
+edge_material = "runner.upper"
+art_occlusion = false
+art_margin = 0
+min_density = 0.001 # actual far floor pixels; default rejects13% of the runner
+art_camera = 1
+[[object]]
+kind = "rug"
+level = 1
+box = [12500, 11050, 22000, 12800]
+material = "runner.upper"
+art = true
+mirror = false
+art_room = "ROOM2070"
+art_dy = -6800
+
+thickness = 16
+edge_material = "runner.upper"
+art_occlusion = false
+art_margin = 0
+min_density = 0.001 # actual far floor pixels; default rejects13% of the runner
+art_camera = 2
+[[object]]
+kind = "rug"
+level = 1
+box = [22000, 11050, 30700, 12800]
+material = "runner.upper"
+art = true
+mirror = false
+art_room = "ROOM2070"
+art_dy = -6800
+
+thickness = 16
+edge_material = "runner.upper"
+art_occlusion = false
+art_margin = 0
+min_density = 0.001 # actual far floor pixels; default rejects13% of the runner
+art_camera = 6
+[[exemplar]] # ROOM2070 camera0's actual landing boards, marked source reviewed
+material = "planks.upper"
+room = "ROOM2070"
+camera = 0
+at = [7255, -4800, 19182]
+a = [7755, -4800, 19182]
+b = [7255, -4800, 19682]
+dy = -6800
+side = 500
+contrast = 0.5
+gain = 3.0
+[[exemplar]] # source2 runner weave; closed edges/underside share real carpet art
+material = "runner.upper"
+room = "ROOM2070"
+camera = 2
+at = [17450, -6800, 11950]
+a = [17650, -6800, 11950]
+b = [17450, -6800, 12150]
+dy = -6800
+side = 200
+contrast = 0.5
+gain = 1.8
+[[object]] # newel plinth: keeps the measured cap at x3655, y-2280 on the entry treads
+kind = "box"
+box = [3525, 17390, 3785, 17650]
+top = -750
+bottom = 0
+material = "wood"
+
+[[slab]] # corridor ceiling: source0 underside Y-6004 +/-6; closes against gallery rim at Z13050
+# ceiling-source-v49/measurement.json, ceiling-junction-v49-verification.json
+box = [1800, 5750, 4650, 13050]
+top = -6550
+thickness = 550
+top_material = "wood.ceiling"
+bottom_material = "wood.ceiling"
+edge_material = "wood"
+edges = ["north"]
+
+[[exemplar]] # same generated plaster as downstairs, calibrated to the upper reference
+material = "plaster.upper"
+texture = "10b0-plaster-tan-v1"
+tile = 3600 # larger repeat avoids the old short-period mottling
+side = 1800
+contrast = 0.60
+gain = 0.60
+
+[[object]] # white door's measured oval escutcheon; thin against its recessed leaf
+kind = "globe"
+at = [2523, 5600]
+y = -1844
+radius = 72
+stretch = [1, 1.67, 0.15]
+rings = 24
+segments = 48
+material = "brass.white"
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # white knob spindle joins plate and grip
+kind = "pipe"
+from = [2523, -1844, 5600]
+to = [2523, -1844, 5680]
+radius = 28
+segments = 24
+material = "brass.white"
+[[object]] # round grip projects in front of the oval plate
+kind = "globe"
+at = [2523, 5700]
+y = -1844
+radius = 65
+rings = 32
+segments = 48
+material = "brass.white"
+
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # blue door's lever pivot, measured in upper camera3
+kind = "globe"
+at = [29744, 4040]
+y = -8479
+radius = 60
+stretch = [1, 1.3, 0.18]
+rings = 24
+segments = 48
+material = "brass.blue.plate"
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # lever spindle
+kind = "pipe"
+from = [29744, -8479, 4040]
+to = [29744, -8479, 4080]
+radius = 25
+segments = 24
+material = "brass.blue.plate"
+[[object]] # Camera3 silhouette: rounded return and taper; 41 joined rings, no internal bend caps.
+kind = "pipe"
+# Hidden stem depth/elliptical sections are reconstructed; source highlight is an outer ridge.
+from = [29744.0, -8479.0, 4060.0]
+to = [30022.046465775267, -8399.372087005566, 4190.0]
+radius = 20
+segments = 48
+material = "brass.blue.grip"
+
+
+via = [[29736.32417851659, -8484.741181502573, 4073.12625], [29729.50228867209, -8489.690120638134, 4085.5100000000007], [29723.542692375024, -8493.884909348426, 4097.15875], [29718.453751534, -8497.363639575222, 4108.080000000002], [29714.24382805754, -8500.16440326026, 4118.28125], [29710.92128385422, -8502.3252923453, 4127.7699999999995], [29708.494480832604, -8503.884398772107, 4136.55375], [29706.97178090125, -8504.879814482425, 4144.64], [29706.36154596872, -8505.349631418014, 4152.036250000001], [29706.672137943566, -8505.331941520626, 4158.75], [29707.911918734364, -8504.864836732017, 4164.78875], [29710.089250249668, -8503.986408993944, 4170.16], [29713.212494398027, -8502.73475024816, 4174.87125], [29717.290013088015, -8501.14795243642, 4178.93], [29722.3301682282, -8499.264107500483, 4182.34375], [29728.34132172713, -8497.121307382098, 4185.120000000001], [29735.331835493365, -8494.757644023026, 4187.266250000001], [29743.310071435473, -8492.211209365018, 4188.79], [29752.284391462013, -8489.520095349828, 4189.69875], [29762.263157481542, -8486.722393919215, 4190.0], [29773.434470852335, -8483.880917213311, 4190.021181640625], [29788.379180644064, -8480.151848767575, 4190.018828125], [29804.82667929742, -8475.765972585985, 4190.0070605468745], [29820.5063592531, -8470.954072672508, 4190.0], [29835.039141183268, -8465.5645865248, 4190.0], [29849.56054377911, -8459.545464308545, 4190.0], [29864.071856509865, -8453.276759029764, 4190.0], [29878.57436884477, -8447.138523694488, 4190.0], [29893.20286359756, -8441.057740089751, 4190.0], [29907.911840066197, -8434.889835172757, 4190.0], [29922.43216244633, -8428.907529704762, 4190.0], [29936.494694933583, -8423.383544447042, 4190.0], [29950.350389514013, -8418.225926692447, 4190.0], [29964.03521143867, -8413.344118116123, 4190.0], [29976.95754480062, -8409.012931052797, 4190.0], [29988.525773692952, -8405.507177837182, 4190.0], [29998.993099497442, -8403.004055484756, 4190.0], [30008.53806215657, -8401.322359508258, 4190.0], [30016.45705360447, -8400.19929998832, 4190.0]]
+
+radii = [[20.0, 20.0], [20.8, 20.8], [21.6, 21.6], [22.4, 22.4], [23.2, 23.2], [24.0, 24.0], [24.8, 24.0], [25.6, 24.0], [26.4, 24.0], [27.2, 24.0], [28.0, 24.0], [28.0, 22.799999999999997], [28.0, 21.6], [28.0, 20.4], [28.0, 19.200000000000003], [28.0, 18.0], [27.4, 17.0], [26.8, 16.0], [26.2, 15.0], [25.6, 14.0], [25.0, 13.0], [24.5, 12.5], [24.0, 12.0], [23.5, 11.5], [23.0, 11.0], [22.25, 10.75], [21.5, 10.5], [20.75, 10.25], [20.0, 10.0], [19.0, 9.5], [18.0, 9.0], [17.0, 8.5], [16.0, 8.0], [15.0, 7.625], [14.0, 7.25], [13.0, 6.875], [12.0, 6.5], [9.75, 5.625], [7.5, 4.75], [5.25, 3.875], [3.0, 3.0]]
+
+sweep = true
+
+sweep_up = [0, 0, 1]
+[[exemplar]] # centre of the white door's actual gold hardware in camera0
+material = "brass.handle"
+room = "ROOM10B0"
+camera = 0
+at = [2508, -1829, 5890]
+a = [2538, -1829, 5890]
+b = [2508, -1859, 5890]
+side = 160 # repeat scale160; explicit30-unit source square remains unchanged
+contrast = 0.12
+
+[[object]] # Camera2 upper mount; source has two isolated pads, no continuous brass backplate.
+kind = "box"
+box = [16490, 10524, 16555, 10560]
+top = -8818
+bottom = -8742
+omit = []
+material = "brass.corridor.mount"
+
+[[object]] # Camera2 mid-height mount; root cap wholly inside its wall pad, grip end overlaps bar.
+kind = "pipe"
+from = [16520, -8780, 10540]
+to = [16470, -8780, 10635]
+radius = 20
+segments = 48
+material = "brass.corridor.mount"
+
+
+sweep = true
+[[object]] # Camera2 mid-height mount; root cap wholly inside its wall pad, grip end overlaps bar.
+kind = "pipe"
+from = [16555, -8560, 10540]
+to = [16470, -8560, 10635]
+radius = 20
+segments = 48
+material = "brass.corridor.mount"
+
+
+sweep = true
+[[object]] # long brass grip
+kind = "pipe"
+from = [16470, -8909, 10635]
+to = [16470, -8474, 10635]
+radius = 22
+segments = 48
+material = "brass.corridor.grip"
+
+
+sweep = true
+[[object]] # rounded pull end
+kind = "globe"
+at = [16470, 10635]
+y = -8909
+radius = 22
+stretch = [1, 1, 1]
+rings = 24
+segments = 48
+material = "brass.corridor.grip"
+
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # rounded pull end
+kind = "globe"
+at = [16470, 10635]
+y = -8474
+radius = 22
+stretch = [1, 1, 1]
+rings = 24
+segments = 48
+material = "brass.corridor.grip"
+
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # Measured pear lamp north near backplate
+kind = "globe"
+at = [15000, 12963]
+y = -10800
+radius = 108.75
+stretch = [0.68, 1.25, 0.1]
+rings = 16
+segments = 32
+material = "iron.lamp"
+
+[[object]] # north near scroll arm
+kind = "pipe"
+from = [15000, -10778, 12951]
+to = [14956, -10766, 12835]
+via = [[14996, -10774, 12923], [14988, -10800, 12891], [14976, -10849, 12863], [14964, -10879, 12827], [14956, -10882, 12795], [14948, -10860, 12775], [14948, -10822, 12771], [14952, -10800, 12795], [14956, -10785, 12827]]
+radius = 7.5
+segments = 24
+material = "iron.lamp"
+
+[[object]] # north near closed pear glass
+kind = "lathe"
+at = [14956, 12835]
+profile = [[0.0, -10590], [25.5, -10596], [45.0, -10615], [56.25, -10639], [54.75, -10665], [45.0, -10691], [30.75, -10718], [16.5, -10740], [12.0, -10751]]
+segments = 32
+material = "glow.lamp"
+
+[[object]] # north near metal glass socket
+kind = "lathe"
+at = [14956, 12835]
+profile = [[18.75, -10736], [16.5, -10748], [13.5, -10755], [12.0, -10774]]
+segments = 32
+material = "iron.lamp"
+
+[[light]]
+at = [14956, -10661, 12835]
+color = [1.0, 0.86, 0.62]
+strength = 0.48740539335790195
+reach = 3800.0
+
+[[object]] # Measured pear lamp north far backplate
+kind = "globe"
+at = [23928, 12963]
+y = -10760
+radius = 108.75
+stretch = [0.68, 1.25, 0.1]
+rings = 16
+segments = 32
+material = "iron.lamp"
+
+[[object]] # north far scroll arm
+kind = "pipe"
+from = [23928, -10738, 12951]
+to = [23884, -10726, 12835]
+via = [[23924, -10734, 12923], [23916, -10760, 12891], [23904, -10809, 12863], [23892, -10839, 12827], [23884, -10842, 12795], [23876, -10820, 12775], [23876, -10782, 12771], [23880, -10760, 12795], [23884, -10745, 12827]]
+radius = 7.5
+segments = 24
+material = "iron.lamp"
+
+[[object]] # north far closed pear glass
+kind = "lathe"
+at = [23884, 12835]
+profile = [[0.0, -10550], [25.5, -10556], [45.0, -10575], [56.25, -10599], [54.75, -10625], [45.0, -10651], [30.75, -10678], [16.5, -10700], [12.0, -10711]]
+segments = 32
+material = "glow.lamp"
+
+[[object]] # north far metal glass socket
+kind = "lathe"
+at = [23884, 12835]
+profile = [[18.75, -10696], [16.5, -10708], [13.5, -10715], [12.0, -10734]]
+segments = 32
+material = "iron.lamp"
+
+[[light]]
+at = [23884, -10621, 12835]
+color = [1.0, 0.86, 0.62]
+strength = 0.3745694719575617
+reach = 3800.0
+
+[[object]] # Measured pear lamp east leg backplate
+kind = "globe"
+at = [29611, 8968]
+y = -10026
+radius = 108.75
+stretch = [0.1, 1.25, 0.68]
+rings = 16
+segments = 32
+material = "iron.lamp"
+
+[[object]] # east leg scroll arm
+kind = "pipe"
+from = [29623, -10004, 8968]
+to = [29739, -9992, 8924]
+via = [[29651, -10000, 8964], [29683, -10026, 8956], [29711, -10075, 8944], [29747, -10105, 8932], [29779, -10108, 8924], [29799, -10086, 8916], [29803, -10048, 8916], [29779, -10026, 8920], [29747, -10011, 8924]]
+radius = 7.5
+segments = 24
+material = "iron.lamp"
+
+[[object]] # east leg closed pear glass
+kind = "lathe"
+at = [29739, 8924]
+profile = [[0.0, -9816], [25.5, -9822], [45.0, -9841], [56.25, -9865], [54.75, -9891], [45.0, -9917], [30.75, -9944], [16.5, -9966], [12.0, -9977]]
+segments = 32
+material = "glow.lamp"
+
+[[object]] # east leg metal glass socket
+kind = "lathe"
+at = [29739, 8924]
+profile = [[18.75, -9962], [16.5, -9974], [13.5, -9981], [12.0, -10000]]
+segments = 32
+material = "iron.lamp"
+
+[[light]]
+at = [29739, -9887, 8924]
+color = [1.0, 0.86, 0.62]
+strength = 0.19293606647138964
+reach = 3800.0
+
+[[object]] # Measured pear lamp west leg backplate
+kind = "globe"
+at = [3833, 7746]
+y = -9740
+radius = 108.75
+stretch = [0.1, 1.25, 0.68]
+rings = 16
+segments = 32
+material = "iron.lamp"
+
+[[object]] # west leg scroll arm
+kind = "pipe"
+from = [3821, -9718, 7746]
+to = [3705, -9706, 7702]
+via = [[3793, -9714, 7742], [3761, -9740, 7734], [3733, -9789, 7722], [3697, -9819, 7710], [3665, -9822, 7702], [3645, -9800, 7694], [3641, -9762, 7694], [3665, -9740, 7698], [3697, -9725, 7702]]
+radius = 7.5
+segments = 24
+material = "iron.lamp"
+
+[[object]] # west leg closed pear glass
+kind = "lathe"
+at = [3705, 7702]
+profile = [[0.0, -9530], [25.5, -9536], [45.0, -9555], [56.25, -9579], [54.75, -9605], [45.0, -9631], [30.75, -9658], [16.5, -9680], [12.0, -9691]]
+segments = 32
+material = "glow.lamp"
+
+[[object]] # west leg metal glass socket
+kind = "lathe"
+at = [3705, 7702]
+profile = [[18.75, -9676], [16.5, -9688], [13.5, -9695], [12.0, -9714]]
+segments = 32
+material = "iron.lamp"
+
+[[light]]
+at = [3705, -9601, 7702]
+color = [1.0, 0.86, 0.62]
+strength = 0.5387242126004235
+reach = 3800.0
+
+[[exemplar]] # source6's actual oval plate, clear of the scroll arm/glass
+material = "iron.lamp"
+room = "ROOM2070"
+camera = 6
+at = [23910, -10780, 12950]
+a = [23940, -10780, 12950]
+b = [23910, -10810, 12950]
+dy = -6800
+side = 30
+contrast = 0.3
+[[exemplar]] # source6's actual pale glass body
+material = "glow.lamp"
+room = "ROOM2070"
+camera = 6
+at = [23880, -10580, 12820]
+a = [23900, -10580, 12820]
+b = [23880, -10600, 12820]
+dy = -6800
+side = 20
+contrast = 0.1
+
+[[object]] # camera5 knob: pixel500/459 -> x3686, y-1863 on the actual2754 leaf plane
+kind = "globe"
+at = [3686, 2760] # seat the plate on the2754 leaf, not4 units in front
+y = -8663
+radius = 38
+stretch = [1, 1.4, 0.15]
+rings = 24
+segments = 48
+material = "steel.brown.west"
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # brown door knob spindle, behind the grip and joined to its plate
+kind = "pipe"
+from = [3686, -8663, 2760]
+to = [3686, -8663, 2824]
+radius = 10
+segments = 24
+material = "steel.brown.west"
+[[object]] # the photographed small round grip; the larger white door knob is a different size
+kind = "globe"
+at = [3686, 2840]
+y = -8663
+radius = 25
+rings = 32
+segments = 48
+material = "steel.brown.west"
+
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[exemplar]] # camera5 actual knob highlight, source marked in brown-metal-source.png
+material = "steel.brown"
+room = "ROOM2070"
+camera = 5
+at = [3681.89, -8692.4466, 2754.0]
+a = [3673.4652, -8692.5092, 2754.0]
+b = [3681.8678, -8683.9237, 2754.0]
+dy = -6800
+side = 160 # repeat scale160; explicit source corners cover the real knob highlight
+contrast = 0.12
+gain = 1.3
+
+[[object]] # camera4 gallery knob plate: thin strip above the grip, resized to the actual camera4 silhouette
+kind = "globe"
+at = [1772, 12270]
+y = -8598
+radius = 15
+stretch = [0.2, 8.33, 1]
+rings = 24
+segments = 48
+material = "brass.gallery.plate"
+precision = 3 # preserve thin dense hardware through OBJ/float32 export
+[[object]] # camera4 knob centre pixel1167/507 -> upper y~-1664 at grip front X1830; edge12270 from the shallow-leaf trial
+kind = "pipe"
+from = [1772, -8464, 12270]
+to = [1810, -8464, 12270]
+radius = 10
+segments = 24
+material = "brass.gallery.boss"
+[[object]] # camera4 small round broken-knob boss; normal C confirms the broken mechanism
+kind = "pipe"
+from = [1805, -8464, 12270]
+to = [1830, -8464, 12270]
+radius = 25
+segments = 32
+material = "brass.gallery.boss"
+[[object]] # HD ROOM1180 camera0 keyhole above knob; v45 native trace; depth reconstructed
+kind = "keyhole_plate"
+outline = "rectangle"
+at = [10447.5, 13146]
+y = -1723
+wall = "south"
+radii = [52.5, 143]
+thickness = 6
+hole_radius = 14
+hole_y = -55.5
+stem_half_width = 7.5
+stem_bottom = -8
+segments = 64
+material = "brass.storage.plate"
+well_material = "brass.storage.lockshadow"
+well_depth = 5
+well_thickness = 0.5
+[[object]] # DOOR06.DOR model1 round-knob stem; precise resampling of original proportions
+kind = "pipe"
+from = [10444, -1659, 13145]
+to = [10444, -1659, 13206]
+radius = 24
+segments = 48
+material = "brass.storage.grip"
+
+sweep = true
+
+sweep_up = [0, 1, 0]
+[[object]] # DOOR06.DOR model1 (type6,selector1) is a barrel knob; prior lever was misread
+kind = "pipe"
+from = [10444, -1659, 13200]
+to = [10444, -1659, 13291]
+segments = 48
+material = "brass.storage.grip"
+
+# Gold-only camera0 crop at native pixel centres814.5/539.5 ->810.5/539.5 and814.5/546.5.
+# Continuous XY hardware frame; source reflection retained. See white-metal-trial-v35d.
+
+via = [[10444, -1659, 13207], [10444, -1659, 13284]]
+
+radii = [[50, 50], [55, 55], [55, 55], [50, 50]]
+
+sweep = true
+
+sweep_up = [0, 1, 0]
+[[exemplar]]
+material = "brass.white"
+room = "ROOM10B0"
+camera = 0
+at = [2513.2879050078004, -1868.3240835599204, 5700.0]
+a = [2552.7930036419816, -1869.0258473906772, 5700.0]
+b = [2515.1936937813184, -1798.078069143292, 5700.0]
+side = 130
+uv_origin = [2523, -1874, 5700]
+uv_axes = "xy"
+flatten_light = false
+
+# Brown camera5: native metal-only stripe retains photographed glint on the existing closed knob assembly.
+
+# Knob/plate/spindle: source native pixel centres499.5/455.5 ->501.5/455.5 and499.5/460.5.
+[[exemplar]]
+material = "steel.brown.west"
+room = "ROOM2070"
+camera = 5
+at = [3691.871921617148, -8688.64451783494, 2840.0]
+a = [3675.208373007214, -8688.76834613655, 2840.0]
+b = [3691.7616692702477, -8646.503221220932, 2840.0]
+dy = -6800
+side = 50
+uv_origin = [3686, -8688, 2840]
+uv_axes = "xy"
+flatten_light = false
+gain = 1.3
+
+# Separate keyhole fitting: photographed upper glint from its own approximately7x9-pixel silhouette.
+[[exemplar]]
+material = "steel.keyhole.plate"
+room = "ROOM2070"
+camera = 5
+at = [3689.932779940965, -8547.56264229168, 2754.0]
+a = [3673.0914243071643, -8547.635163018314, 2754.0]
+b = [3689.821386826552, -8504.985314849648, 2754.0]
+dy = -6800
+side = 76
+uv_origin = [3651.4251178771688, -8551.530218628483, 2760]
+uv_axes = "xy"
+flatten_light = false
+gain = 1.3
+
+# Keyhole well: actual source shadow pixels, recessed behind the metal opening.
+[[exemplar]]
+material = "steel.keyhole.well"
+room = "ROOM2070"
+camera = 5
+at = [3681.4029914088305, -8505.013831148668, 2754.0]
+a = [3672.9815370413435, -8505.042357809512, 2754.0]
+b = [3681.3808657529653, -8496.497756386401, 2754.0]
+dy = -6800
+side = 20
+uv_origin = [3671.4251178771688, -8525.530218628483, 2755]
+uv_axes = "xy"
+flatten_light = false
+
+# Camera5 separate fitting centred at native500.5/476.5, cast onto the physical2754 leaf.
+# Outer oval approx7x9pixels; exact slot profile and depth are period reconstruction below the art resolving power.
+[[object]]
+kind = "keyhole_plate"
+at = [3681.4251178771688, 2760]
+y = -8513.530218628483
+wall = "south"
+radii = [30, 38]
+thickness = 7
+hole_radius = 8
+hole_y = -6
+stem_half_width = 4
+stem_bottom = 16
+segments = 64
+material = "steel.keyhole.plate"
+well_material = "steel.keyhole.well"
+well_depth = 4.5
+well_thickness = 1
+
+# Gallery fitting, camera4: boss-only bronze pixels1165.5/500.5 to1169.5/508.5.
+# Plate is too narrow for a clean independent crop; it shares its own boss metal.
+# Separate measured UV scales avoid repeating the boss's highlight on the long plate.
+
+[[exemplar]]
+room = "ROOM2070"
+camera = 4
+at = [1830.0, -8515.631893961276, 12242.727582742687]
+a = [1830.0, -8519.595956200812, 12352.847458193954]
+b = [1830.0, -8449.731610626528, 12244.636007479336]
+dy = -6800
+uv_axes = "zy"
+flatten_light = false
+gain = 1.3
+material = "brass.gallery.plate"
+side = 250
+uv_origin = [1772, -8723, 12255]
+
+[[exemplar]]
+room = "ROOM2070"
+camera = 4
+at = [1830.0, -8515.631893961276, 12242.727582742687]
+a = [1830.0, -8519.595956200812, 12352.847458193954]
+b = [1830.0, -8449.731610626528, 12244.636007479336]
+dy = -6800
+uv_axes = "zy"
+flatten_light = false
+gain = 1.3
+material = "brass.gallery.boss"
+side = 50
+uv_origin = [1830, -8489, 12245]
+
+# Own camera5 clean upper casing wood; do not copy the original dark foot shadow.
+
+[[exemplar]]
+material = "wood.brown.jamb"
+room = "ROOM2070"
+camera = 5
+at = [3837.049730360743, -10055.3307950242, 2944.0]
+a = [3820.660447490898, -10055.951393508993, 2944.0]
+b = [3833.765259450072, -8931.969142746884, 2944.0]
+dy = -6800
+side = 1200
+flatten_light = true
+contrast = 0.4
+gain = 1.8
+uv_axes = "xy"
+uv_origin = [2130, -10370, 2944]
+
+[[exemplar]]
+material = "wood.brown.head"
+room = "ROOM2070"
+camera = 5
+at = [2700, -10350, 2944]
+a = [3200, -10350, 2944]
+b = [2700, -10330, 2944]
+dy = -6800
+side = 500
+flatten_light = true
+contrast = 0.4
+gain = 1.8
+uv_axes = "xy"
+uv_origin = [2130, -10370, 2944]
+
+# Blue camera3: separate own mounting-plate and knuckle metal, raw source light retained.
+# Grip donor native631.5/569.5 ->632.5/569.5 and631.5/574.5.
+# Long XZ UV frame avoids repeated dark rings on the curved stem; fine glint remains open.
+
+[[exemplar]]
+material = "brass.blue.plate"
+room = "ROOM2070"
+camera = 3
+at = [29740.274457581534, -8453.91804614609, 4048.0]
+a = [29716.597892999045, -8454.199985538871, 4048.0]
+b = [29740.124678805172, -8407.045522461065, 4048.0]
+dy = -6800
+side = 160
+flatten_light = false
+gain = 1.2
+uv_origin = [29684, -8557, 4040]
+uv_axes = "xy"
+
+[[exemplar]]
+material = "brass.blue.grip"
+room = "ROOM2070"
+camera = 3
+at = [29703.953044364116, -8550.666773088273, 4140.0]
+a = [29692.187591401867, -8550.823061444418, 4140.0]
+b = [29703.82623947436, -8492.344685905078, 4140.0]
+dy = -6800
+side = 150
+flatten_light = false
+gain = 1.0
+contrast = 1.3
+uv_origin = [29600, -8500, 4150]
+uv_axes = "xz"
+
+# Corridor camera2: bar endpoints and mount locations traced in native HD art.
+# Z10635 front depth and hidden mount depths remain reconstructed; reflective finish is still open.
+
+[[object]] # lower isolated corridor mounting pad, matching the second native-art tab
+kind = "box"
+box = [16520, 10524, 16600, 10560]
+top = -8590
+bottom = -8530
+omit = []
+material = "brass.corridor.mount"
+
+[[exemplar]] # corridor own-camera metal; never changes shared brass.handle
+material = "brass.corridor.mount"
+room = "ROOM2070"
+camera = 2
+at = [16473.422990794814, -8769.72205449369, 10635.0]
+a = [16424.618907599408, -8782.140234852917, 10635.0]
+b = [16473.7990402855, -8726.888646664122, 10635.0]
+dy = -6800
+side = 160
+flatten_light = false
+gain = 1.2
+uv_origin = [16445, -8976, 10565]
+uv_axes = "xz"
+
+[[exemplar]] # corridor own-camera metal; never changes shared brass.handle
+material = "brass.corridor.grip"
+room = "ROOM2070"
+camera = 2
+at = [16473.422990794814, -8769.72205449369, 10635.0]
+a = [16424.618907599408, -8782.140234852917, 10635.0]
+b = [16473.7990402855, -8726.888646664122, 10635.0]
+dy = -6800
+side = 44
+flatten_light = false
+gain = 1.2
+contrast = 1.4
+uv_origin = [16448, -8700, 10613]
+uv_axes = "xz"
+
+[[exemplar]] # own corridor camera2 plain outer head-board; grain follows each board
+room = "ROOM2070"
+camera = 2
+at = [16300, -10440, 10570]
+a = [17900, -10440, 10570]
+b = [16300, -10415, 10570]
+dy = -6800
+side = 120
+flatten_light = true
+contrast = 0.45
+gain = 1.1
+uv_origin = [16125, -10460, 10570]
+uv_period = [3200, 50]
+material = "wood.corridor.jamb"
+uv_axes = "yx"
+
+[[exemplar]] # own corridor camera2 plain outer head-board; grain follows each board
+room = "ROOM2070"
+camera = 2
+at = [16300, -10440, 10570]
+a = [17900, -10440, 10570]
+b = [16300, -10415, 10570]
+dy = -6800
+side = 120
+flatten_light = true
+contrast = 0.45
+gain = 1.1
+uv_origin = [16125, -10460, 10570]
+uv_period = [3200, 50]
+material = "wood.corridor.head"
+uv_axes = "xy"
+
+# Round storage knob: original DOOR06.DOR model1, object table0x1434, vertex data0x61e4.
+# Leafheight6602,leaf-faceX143,knob-orderX130 give radius55/frontdepth151 at targetheight3400.
+# Plate thickness6 and rim bevel bands reconstructed; source detail remains soft.
+
+[[exemplar]] # own lit ROOM1180 donor metal; retains native illumination
+material = "brass.storage.plate"
+room = "ROOM1180"
+camera = 0
+at = [5771.111803962234, -1736.7190005347234, 8808.0]
+a = [5800.682368228023, -1736.601300449519, 8808.0]
+b = [5770.532255901753, -1691.814019476382, 8808.0]
+side = 100
+flatten_light = false
+uv_origin = [10395, -1866, 13146]
+uv_axes = "xy"
+uv_period = [210, 572]
+
+[[exemplar]] # own lit ROOM1180 donor metal; retains native illumination
+material = "brass.storage.grip"
+room = "ROOM1180"
+camera = 0
+at = [5808.255255543923, -1565.9661320170392, 8808.0]
+a = [5847.721283113742, -1565.5395068844878, 8808.0]
+b = [5807.8932102843755, -1539.1072635740395, 8808.0]
+side = 100
+flatten_light = false
+uv_origin = [10389, -1714, 13291]
+uv_axes = "xy"
+uv_period = [220, 220]
+
+[[exemplar]] # dark head pixels734.25/585.1..735.75/586.2; source illumination retained
+material = "brass.storage.lockshadow"
+room = "ROOM1180"
+camera = 0
+at = [5777.726442504623, -1677.409898522137, 8808.0]
+a = [5792.498514551775, -1677.3160011660677, 8808.0]
+b = [5777.597999216005, -1667.5398801655158, 8808.0]
+side = 100
+flatten_light = false
+uv_origin = [10433.5, -1792.5, 13141]
+uv_axes = "xy"
+uv_period = [60, 125]
+
+
+[[zone]] # unchanged east remainder of the lower storeroom branch
+# Together with zone2 this preserves the original floor boundary and area.
+box = [8850, 13300, 10850, 17100]
+ceiling = -6800
+open_ceiling = true
+open_sides = ["east"]
+ceiling_group = "hall_ceiling"

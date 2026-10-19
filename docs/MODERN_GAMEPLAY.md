@@ -1009,3 +1009,27 @@ g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
   tests/room3d_cutscene_test.cpp -Wl,--gc-sections -o /tmp/room3d_cutscene_test
 /tmp/room3d_cutscene_test
 ```
+
+## Automatic door bypass (2026-10-19)
+
+`[Game] SkipDoorAnimations=1` now bypasses the entire door presentation
+without button input: no `.dor` resources or door animation task are created.
+The ordinary loader still preserves door access checks, enemy state, room
+scripts, player arrival, audio and Room3D loading. The outgoing fade takes four
+fade ticks; actual loading and the existing arrival fade still take time.
+`SkipDoorAnimations=0` plays the complete original animation. Walkable stair
+seams retain their own automatic crossing and arrival handling.
+
+Verification uses real unlocked door slot 0 from mansion main hall (`1:06`)
+to gallery (`1:07`) and back, with no skip-button input. Isolated native Linux
+runs with both settings passed; the disabled setting completed all three door
+animations (including initial debug-room setup), each reporting 295 frames.
+Evidence: `build/qa/mansion-atmosphere/auto-doors-{on,off}-linux/result.json`,
+including destination reports with modern lighting and textures ready. These
+checks cover the transition lifecycle; ordinary playtesting remains useful for
+judging the fade and arrival feel.
+The hidden Windows/D3D11 round trip also passed without skip-button input:
+`build/qa/mansion-atmosphere/auto-doors-on-windows/result.json`. Its sampled
+command-to-arrival waits were approximately 1.0 and 2.0 seconds, including
+room loading; these are not a fixed transition duration. Linux and Windows
+32-bit release builds and the platform-boundary check passed.

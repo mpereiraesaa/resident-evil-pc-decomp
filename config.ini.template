@@ -58,7 +58,7 @@ Ps1EndingCredits=0
 ; Set to 1 to let the movies the original leaves unskippable (the endings, the
 ; staff rolls, DMF and DME) be skipped with the usual buttons like any other FMV.
 SkipUnskippableFmv=1
-; 1 = allow skipping door animations after the initial 10 frames.
+; 1 = automatically bypass door animations; 0 = play the full animation.
 SkipDoorAnimations=1
 ; 1 = modern third-person follow camera in rooms that have a Room3D mesh
 ; (right stick orbits, keyboard/D-pad eases it behind the player);

@@ -471,7 +471,7 @@ extern bool          g_bPs1FmvSubtitles;      // [Game] Ps1FmvSubtitles
 // per-FMV mask table (0x004c39dc) marks 0x0000 - the endings, the staff rolls
 // and DMF/DME. On by default for newly created configurations.
 extern bool          g_bSkipUnskippableFmv;    // [Game] SkipUnskippableFmv
-// Port-added: allow the usual button skip after frame 10 of door animations.
+// Port-added: automatically bypass door animations; preserve room loading.
 extern bool          g_bSkipDoorAnimations;    // [Game] SkipDoorAnimations
 // Port-added camera-relative analogue movement. Keyboard and D-pad retain the
 // original tank controls; only the left analogue stick uses this mode.

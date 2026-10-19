@@ -433,7 +433,7 @@ void ConfigFile_EnsureExists(void)
         "; per-movie mask leaves the endings, the staff rolls and two of the\n"
         "; cutscenes unskippable; set this to 1 to make those skippable too.\n"
         "SkipUnskippableFmv=%d\n"
-        "; 1 = allow the normal button skip after the first 10 frames of door animations.\n"
+        "; 1 = automatically bypass door animations; 0 = play the full animation.\n"
         "SkipDoorAnimations=%d\n"
         "; 1 = modern third-person follow camera in rooms that have a Room3D mesh\n"
         "; (right stick orbits); 0 = the original fixed cameras.\n"

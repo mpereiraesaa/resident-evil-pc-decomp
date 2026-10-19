@@ -1174,13 +1174,6 @@ static void DoorAnimLoop(void)
             }
         }
 
-        // Holding any d-pad/circle button skips the animation (after frame 10).
-        if (g_bSkipDoorAnimations && (g_PlayerPadHeld & 0xC0) != 0 &&
-            g_doorFrameCount > 10) {
-            g_SpriteAsyncFlag = 1;
-            g_doorState = 0;
-        }
-
         Task_sleep(1);
 
         // Phase 2 holds for up to 5 frames (the "door fully open" beat).
@@ -1231,6 +1224,7 @@ static void DoorAnimTask(void)
 {
     DoorAnimInit();
     DoorAnimLoop();
+    dbg_printf("[door] animation completed: %d frames\n",g_doorFrameCount);
     DoorAnimTeardown();
     Task_exit();
 }
@@ -1451,7 +1445,13 @@ void room_transition_load(void)
 
     load_room_sfx(g_nextRoomSfxId);
     const bool walkableStair = ModernStairs_SkipTransitionAnimation(record);
-    if (!walkableStair) door_system_load_data(); // FUN_00412300
+    // Port addition: skip means a complete automatic bypass, not a button
+    // shortcut inside the animation. Walked seams keep their own arrival path.
+    const bool animateDoor = !walkableStair && !g_bSkipDoorAnimations;
+    dbg_printf("[roomtrans] door animation %s: skip=%d seam=%d source=%u:%02X destination=%02X\n",
+        animateDoor?"enabled":"bypassed",g_bSkipDoorAnimations?1:0,walkableStair?1:0,
+        (unsigned int)g_stageId+1,(unsigned int)g_roomId,(unsigned int)g_nextRoomDest);
+    if (animateDoor) door_system_load_data(); // FUN_00412300
 
     // The original does:
     //     Task_execute(1, FUN_00444770);   // spawns the door-animation task
@@ -1462,10 +1462,10 @@ void room_transition_load(void)
     // bit 0x4000000 on init, animates the door (black rect, camera dolly, door
     // panels through the TMD queue) while this task loads the destination room,
     // and clears the bit on teardown. The wait loop below polls that bit.
-    if (!walkableStair) {
+    if (animateDoor) {
         door_system_start_animation();
         Task_sleep(1);
-    } // Port addition: a walked seam loads before the current frame is drawn.
+    } // A bypass retains the ordinary loader/fade without creating door resources.
 
     // 0x0048148c: place the player at the destination's entry point.
     //
@@ -1535,8 +1535,8 @@ void room_transition_load(void)
     }
 
     g_AttractModeIdleTimer = 1;
-    // Waits for the door-animation task to clear bit 0x4000000. That task is not
-    // spawned yet, so nothing sets the bit and this falls straight through.
+    // Wait only if the animation task was started. A bypass never sets this
+    // bit, so it proceeds as soon as room loading is complete.
     while ((g_main_state_flags & MSF_ROOM_TRANSITION) != 0) {
         Task_sleep(1);
     }

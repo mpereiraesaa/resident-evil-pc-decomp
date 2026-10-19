@@ -529,7 +529,9 @@ switchD_00480ff4_caseD_2:
             g_int_008f8898 = (int)(short)g_SpecialRoomLightState;
             set_fading(2, 0xC00);
         } else {
-            set_fading(2, 0x600);
+            // Port addition: automatic door bypass uses a short loading cut
+            // (four fade ticks) rather than the animation's slower lead-in.
+            set_fading(2, g_bSkipDoorAnimations ? 0x2000 : 0x600);
             g_int_008f8898 = -1;
         }
 

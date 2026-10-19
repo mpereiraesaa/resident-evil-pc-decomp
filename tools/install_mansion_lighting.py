@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Plan or apply a backed-up mansion lighting installation from a verified snapshot.
+
+Planning binds every source file and destination preimage. Applying refuses a
+changed plan, changed assets, a running game in the target, or a newer room mesh
+than the reviewed baseline. Existing unrelated mod files and config are retained.
+"""
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+from verify_mansion_lighting import sha, verify
+
+# These explicitly reviewed replacements repair the complete right-stair model
+# and the stale upper-left return model. Other room geometry must match baseline.
+REPLACED_LAYOUTS = {'room10b', 'room207', 'room60b', 'room707', 'room701'}
+
+
+def current_sha(path):
+    return sha(path) if path.is_file() else None
+
+
+def game_processes(target):
+    result = []
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            name = argv[0].decode(errors='replace').replace('\\', '/').rsplit('/', 1)[-1].lower()
+            if name == 'residentevil.exe' and (proc / 'cwd').resolve() == target:
+                result.append(int(proc.name))
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            pass
+    return result
+
+
+def plan_install(snapshot, baseline, target, executable, profiles):
+    snapshot, target, executable = snapshot.resolve(), target.resolve(), executable.resolve()
+    verified = verify(snapshot, profiles)
+    if executable.read_bytes()[:2] != b'MZ':
+        raise ValueError('The play folder requires the Windows executable')
+    base = json.loads((baseline / 'snapshot.json').read_text())
+    for record in base['rooms']:
+        name = record['room'].lower()
+        if name[:-1] in REPLACED_LAYOUTS:
+            continue
+        mesh = target / 'mods' / ('Stage' + name[4]) / (name + '.obj')
+        desired = verified['files']['mods/' + ('Stage' + name[4]) + '/' + name + '.obj']
+        if current_sha(mesh) not in (record['mesh_sha256'], desired):
+            raise ValueError(f'Room changed since the reviewed baseline: {mesh}')
+        dependencies = {mesh.parent / key: value for key, value in record['materials'].items()}
+        dependencies.update({mesh.with_suffix(key): value for key, value in record['sidecars'].items()})
+        for path, digest in dependencies.items():
+            relative = path.relative_to(target).as_posix()
+            if current_sha(path) not in (digest, verified['files'].get(relative)):
+                raise ValueError(f'Room dependency changed since the reviewed baseline: {path}')
+    files = dict(verified['files'])
+    # Provenance is not consumed by the renderer, but travels with its rig.
+    for record in json.loads((snapshot / 'snapshot.json').read_text())['rooms']:
+        name = record['room'].lower()
+        relative = f'mods/Stage{name[4]}/{name}.lighting.json'
+        files[relative] = sha(snapshot / relative)
+    entries = []
+    for relative, digest in sorted(files.items()):
+        destination = target / relative
+        if not destination.resolve().is_relative_to(target):
+            raise ValueError(f'Unsafe target path: {destination}')
+        entries.append(dict(relative=relative, source=str(snapshot / relative),
+                            sha256=digest, before=current_sha(destination)))
+    entries.append(dict(relative='residentevil.exe', source=str(executable),
+                        sha256=sha(executable), before=current_sha(target / 'residentevil.exe')))
+    return dict(schema=1, snapshot=str(snapshot), snapshot_sha256=verified['snapshot_sha256'],
+                baseline=str(baseline.resolve()), target=str(target), sources=verified['sources'],
+                variants=verified['variants'], entries=entries,
+                changed_files=sum(entry['before'] != entry['sha256'] for entry in entries))
+
+
+def atomic_copy(source, destination, digest):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix='.' + destination.name + '.lighting-', dir=destination.parent)
+    os.close(fd)
+    temporary = Path(temporary)
+    try:
+        shutil.copy2(source, temporary)
+        if sha(temporary) != digest:
+            raise ValueError(f'Source changed while copying: {source}')
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def apply_install(plan, plan_path):
+    target = Path(plan['target'])
+    running = game_processes(target)
+    if running:
+        raise ValueError(f'Close the game in the play folder before installing: {running}')
+    for entry in plan['entries']:
+        destination = target / entry['relative']
+        if not destination.resolve().is_relative_to(target):
+            raise ValueError('Unsafe planned destination')
+        if current_sha(destination) != entry['before'] or sha(entry['source']) != entry['sha256']:
+            raise ValueError(f'Source or destination changed since planning: {entry["relative"]}')
+    if sha(Path(plan['snapshot']) / 'snapshot.json') != plan['snapshot_sha256']:
+        raise ValueError('Snapshot manifest changed since planning')
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+    backup = target / ('backup-' + stamp + '-mansion-lighting')
+    backup.mkdir()
+    shutil.copy2(plan_path, backup / 'plan.json')
+    completed = []
+    receipt = dict(status='installing', backup=str(backup), plan_sha256=sha(plan_path),
+                   sources=plan['sources'], variants=plan['variants'], changed_files=plan['changed_files'])
+    try:
+        for entry in plan['entries']:
+            if entry['before'] == entry['sha256']:
+                continue
+            destination = target / entry['relative']
+            if entry['before'] is not None:
+                atomic_copy(destination, backup / entry['relative'], entry['before'])
+            completed.append(entry)
+            atomic_copy(Path(entry['source']), destination, entry['sha256'])
+        for entry in plan['entries']:
+            if sha(target / entry['relative']) != entry['sha256']:
+                raise ValueError(f'Installed hash mismatch: {entry["relative"]}')
+        receipt['status'] = 'installed_verified'
+    except BaseException as error:
+        receipt.update(status='failed_rolled_back', error=str(error))
+        for entry in reversed(completed):
+            destination = target / entry['relative']
+            if current_sha(destination) == entry['before']:
+                continue
+            if current_sha(destination) != entry['sha256']:
+                receipt['status'] = 'failed_external_change_during_rollback'
+                continue
+            if entry['before'] is None:
+                destination.unlink()
+            else:
+                atomic_copy(backup / entry['relative'], destination, entry['before'])
+        raise
+    finally:
+        (backup / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    print(json.dumps(receipt, indent=2))
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--apply', action='store_true')
+    for key in ('snapshot', 'baseline', 'target', 'exe'):
+        parser.add_argument('--' + key, type=Path)
+    parser.add_argument('--profiles', type=Path, default=Path(__file__).resolve().parents[1] / 'room3d/lighting')
+    args = parser.parse_args()
+    if args.apply:
+        apply_install(json.loads(args.plan.read_text()), args.plan)
+    else:
+        if not all((args.snapshot, args.baseline, args.target, args.exe)):
+            parser.error('Planning requires --snapshot, --baseline, --target and --exe')
+        plan = plan_install(args.snapshot, args.baseline, args.target, args.exe, args.profiles)
+        args.plan.parent.mkdir(parents=True, exist_ok=True)
+        args.plan.write_text(json.dumps(plan, indent=2) + '\n')
+        print(f"Planned {plan['changed_files']} changed files for {plan['variants']} room variants")
+
+
+if __name__ == '__main__':
+    main()

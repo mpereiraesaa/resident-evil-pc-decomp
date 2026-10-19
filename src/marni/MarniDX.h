@@ -14,6 +14,7 @@
 
 #include "../platform/types.h"
 #include "MarniBits.h"
+#include "ModernLighting.h"
 
 enum MarniPresentationMode {
     MARNI_PRESENT_STRETCH = 0,
@@ -65,6 +66,8 @@ struct MarniMeshVertex {
     float tu, tv;       // tile UVs under a fading projected face (set 1)
     float du, dv;       // detail grain UVs (set 2)
     float r, g, b, a;
+    float nx, ny, nz, ao; // modern world normal, baked contact occlusion
+    float emission;       // opt-in emissive surface
     float density;      // art texels per room unit (detail strength)
 };
 
@@ -93,6 +96,7 @@ struct MarniMeshDraw {
     int uvSet;                     // 0 art, 1 tile, 2 detail
     bool depthWrite;
     bool cullBack;                 // drop faces turned away from the camera
+    float surface[4];              // modern roughness, metallic, bump, emission
 };
 
 // Port addition: rigid animated model parts keep their original local geometry
@@ -121,6 +125,10 @@ struct MarniModelView {
 // ============================================================================
 class MarniDX {
 public:
+    // Port-only room lighting state; never applied to UI/legacy rooms.
+    void SetModernLighting(const ModernLight::Frame& frame, MarniHandle shadows);
+    bool BeginModernWorld();
+    void EndModernWorld();
     int CreateModelMesh(const float* vertices, unsigned int vertexCount,
                         const WORD* indices, unsigned int indexCount);
     void ReleaseModelMesh(int handle);
@@ -289,7 +297,7 @@ public:
     void DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
                          MarniSampler sampler = MARNI_SAMPLER_POINT,
                          MarniBlend  blend   = MARNI_BLEND_ALPHA,
-                         bool depthWrite = true);
+                         bool depthWrite = true, bool modernLit = false);
 
     // Static mesh buffers (immutable): MarniMeshVertex data, or 32-bit
     // triangle-list indices. Return an id > 0, or 0 when unsupported (the

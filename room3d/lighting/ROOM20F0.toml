@@ -1,0 +1,3 @@
+# Small dining room: authored fixture/window sources from its room reading.
+inherit = "_MANSION"
+source = "ROOM20F0"

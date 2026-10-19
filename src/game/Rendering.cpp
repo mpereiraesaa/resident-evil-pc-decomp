@@ -578,6 +578,8 @@ void FrameRateGovernor(void)
                 // geometry in both passes so actors occlude them consistently.
                 CollisionDebug_Draw();
                 { ProfileScope scope(PROFILE_TMD); FlushTmdObjects(poseAlpha); }
+                // Port-only HDR composition finishes before interface sprites/fades.
+                if(Marni_DX())Marni_DX()->EndModernWorld();
 
                 // An overlay inside the command-sprite range must be
                 // interleaved at its ordering-table depth. The pending list is

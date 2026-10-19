@@ -27,6 +27,7 @@
 #include "../system/AssetPath.h"
 
 extern bool Room3D_SuppressRoomMasks(void);  // Room3D.cpp
+extern void Room3D_LightingTick(void); // Port-only lighting animation clock
 extern void ModernCamera_Update(void);        // ModernCamera.cpp
 extern void QaMode_Update(void);              // QaMode.cpp
 
@@ -227,6 +228,7 @@ LAB_00480d7c:
                 ModernGameplayTest_Update();
                 {
                     ProfileScope scope(PROFILE_CAMERA);
+                    Room3D_LightingTick();
                     ModernCamera_Update();
                     // Port addition: the RE1_QA play-test autopilot.
                     QaMode_Update();

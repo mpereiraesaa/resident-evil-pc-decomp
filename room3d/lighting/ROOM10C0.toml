@@ -1,0 +1,3 @@
+# Greenhouse: authored fixture/window sources from its room reading.
+inherit = "_MOONLIT"
+source = "ROOM10C0"

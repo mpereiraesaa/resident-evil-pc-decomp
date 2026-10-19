@@ -11,7 +11,7 @@
 # corridor north end, corridor west wall (picked from cam5), the south wall
 # of the south-east pocket (open in cam4), landing west wall.
 room = "ROOM7010"
-title = "2F right stairs (return)"
+title = "2F left stairs (return)"
 seed = 2010
 door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
 backdrop = [7]  # camera 7 is a close-up of the door keypad

@@ -27,6 +27,7 @@
 // (3 per triangle, 4 per quad in PS1 order 0,1,3,2). Both position and normal
 // have Y negated by PSXObject_Store (PS1 +Y is down, D3D +Y is up).
 #include "TmdRenderer.h"
+extern bool Room3D_ModernLightingActive();
 #include "SpriteRenderer.h"
 #include <algorithm>
 #include <cmath>
@@ -892,7 +893,7 @@ void FlushTmdObjects(float poseAlpha)
             // the exact interpolated pose and per-joint lighting; quads and
             // translucent/per-texel passes keep the original CPU path.
             bool translucentTwin = false;
-            if (useGpuModels && primType == 3 && listCount >= 200)
+            if (useGpuModels && primType == 3 && listCount >= (Room3D_ModernLightingActive()?1:200))
                 for (int q = 0; q < queued; ++q) {
                     const TmdDrawEntry& other = g_tmdQueue[q];
                     if (!other.elem || *(float*)(other.objData + 0x68) <= 0.001f) continue;
@@ -901,7 +902,7 @@ void FlushTmdObjects(float poseAlpha)
                         break;
                     }
                 }
-            if (useGpuModels && !translucentTwin && primType == 3 && listCount >= 200 &&
+            if (useGpuModels && !translucentTwin && primType == 3 && listCount >= (Room3D_ModernLightingActive()?1:200) &&
                 triAlpha >= 0.999f && knockTex == MARNI_NULL_HANDLE) {
                 const TmdGpuGeometry* mesh = TmdGpuMesh(vbuf, ibuf, vtxCount, listCount);
                 if (mesh) {
@@ -971,7 +972,10 @@ void FlushTmdObjects(float poseAlpha)
                     sy[v] = cy - vy * iz * scaleY;
                 }
 
-                if (unlit) {
+                if(Room3D_ModernLightingActive()){
+                    cr[v]=vtx[6]*objScaleR;cg[v]=vtx[7]*objScaleG;cb[v]=vtx[8]*objScaleB;
+                }
+                else if (unlit) {
                     // The original's else-branch at 0x00447043: no ambient, no
                     // lights, the vertex colour becomes the primitive colour.
                     // PSXObject_Store writes 1.0 for textured primitives, so a
@@ -1252,7 +1256,7 @@ void FlushTmdObjects(float poseAlpha)
                     triCount >= TMD_MAX_TRIS_FLUSH) {
                     ++s_auditDraws;
                     Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                                modelSampler, MARNI_BLEND_ALPHA, triWrite);
+                                                modelSampler, MARNI_BLEND_ALPHA, triWrite, Room3D_ModernLightingActive());
                     triCount = 0;
                 }
                 triTex = t3->tex;
@@ -1263,7 +1267,7 @@ void FlushTmdObjects(float poseAlpha)
             if (triCount > 0) {
                 ++s_auditDraws;
                 Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                            modelSampler, MARNI_BLEND_ALPHA, triWrite);
+                                            modelSampler, MARNI_BLEND_ALPHA, triWrite, Room3D_ModernLightingActive());
                 triCount = 0;
             }
             if (band < maskCount) {

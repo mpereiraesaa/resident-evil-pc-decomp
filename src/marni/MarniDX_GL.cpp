@@ -15,10 +15,14 @@
 #include "MarniDX.h"
 #include "MarniGLFuncs.h"
 #include "MarniMips.h"
+#include "ModernLightingShader.h"
+#include "ModernPostShader.h"
+#include "ModernProjectedShader.h"
 
 #include <SDL2/SDL.h>
 
 #include <stdio.h>
+#include <cstdlib>
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
@@ -48,6 +52,15 @@ struct MarniDX::Impl {
         unsigned int count;
     };
     std::vector<ModelMesh> models;
+    GLuint modernProjected=0;
+    GLuint roomProgram=0,roomVao=0,roomBuffers[64]={};
+    ModernLight::Frame modernFrame;
+    MarniHandle modernShadows=0;
+    GLuint modernFbo=0,modernColor=0,modernDepth=0,modernPost=0;
+    int modernW=0,modernH=0;
+    bool modernWorld=false;
+    MarniPresentationMode presentation=MARNI_PRESENT_STRETCH;float verticalPan=0;
+    MarniHandle poseTexture=0;
     GLuint denseProgram = 0;
     GLint denseUniforms[10] = {};
     bool denseTried = false;
@@ -81,6 +94,15 @@ struct MarniDX::Impl {
             glDeleteBuffers(1,&mesh.vertices); glDeleteBuffers(1,&mesh.indices); glDeleteVertexArrays(1,&mesh.vao);
         }
         models.clear();
+        if(modernFbo)glDeleteFramebuffers(1,&modernFbo);modernFbo=0;
+        if(modernColor)glDeleteTextures(1,&modernColor);modernColor=0;
+        if(modernDepth)glDeleteTextures(1,&modernDepth);modernDepth=0;
+        if(modernPost)glDeleteProgram(modernPost);modernPost=0;
+        modernW=modernH=0;modernWorld=false;poseTexture=0;
+        for(GLuint& b:roomBuffers){if(b)glDeleteBuffers(1,&b);b=0;}
+        if(modernProjected)glDeleteProgram(modernProjected);modernProjected=0;
+        if(roomProgram)glDeleteProgram(roomProgram);roomProgram=0;
+        if(roomVao)glDeleteVertexArrays(1,&roomVao);roomVao=0;
         if (denseProgram) { glDeleteProgram(denseProgram); denseProgram=0; }
         denseTried=false;
         for (MarniHandle h = 1; h < MARNI_MAX_TEXTURES; ++h) ReleaseSlot(h);
@@ -99,6 +121,122 @@ MarniDX* Marni_DX() { return g_pDX; }
 // ---------------------------------------------------------------------------
 // Shader / pipeline setup
 // ---------------------------------------------------------------------------
+
+struct GLPresentationRect {long left,top,right,bottom;};
+static void BuildOrthoMatrix(float* m, float left, float right,
+                             float bottom, float top)
+{
+    for (int i = 0; i < 16; i++) m[i] = 0.0f;
+    m[0]  = 2.0f / (right - left);
+    m[5]  = 2.0f / (top - bottom);
+    m[10] = 1.0f;
+    m[12] = (left + right) / (left - right);
+    m[13] = (top + bottom) / (bottom - top);
+    m[15] = 1.0f;
+}
+
+static GLPresentationRect BuildPresentationScissor(MarniDX::Impl* p)
+{
+    GLPresentationRect rect = { 0, 0,
+        (LONG)(p && p->width ? p->width : 640),
+        (LONG)(p && p->height ? p->height : 480) };
+    if (!p || !p->width || !p->height ||
+        p->presentation == MARNI_PRESENT_STRETCH ||
+        p->presentation == MARNI_PRESENT_WIDE_4_3)
+        return rect;
+
+    const float outputW = (float)p->width;
+    const float outputH = (float)p->height;
+    float aspect = outputW / outputH;
+    if (aspect < (4.0f / 3.0f)) aspect = 4.0f / 3.0f;
+    if (aspect > (16.0f / 9.0f)) aspect = 16.0f / 9.0f;
+
+    float viewportW = outputW;
+    float viewportH = viewportW / aspect;
+    if (viewportH > outputH) {
+        viewportH = outputH;
+        viewportW = viewportH * aspect;
+    }
+    const float viewportX = (outputW - viewportW) * 0.5f;
+    const float viewportY = (outputH - viewportH) * 0.5f;
+    float x = viewportX, y = viewportY, w = viewportW, h = viewportH;
+
+    if (p->presentation == MARNI_PRESENT_FIT_4_3) {
+        w = viewportW;
+        h = w * (3.0f / 4.0f);
+        if (h > viewportH) {
+            h = viewportH;
+            w = h * (4.0f / 3.0f);
+        }
+        x = viewportX + (viewportW - w) * 0.5f;
+        y = viewportY + (viewportH - h) * 0.5f;
+    }
+
+    rect.left   = (LONG)floorf(x);
+    rect.top    = (LONG)floorf(y);
+    rect.right  = (LONG)ceilf(x + w);
+    rect.bottom = (LONG)ceilf(y + h);
+    return rect;
+}
+
+static void BuildPresentationMatrix(float* m, MarniDX::Impl* p)
+{
+    if (!p || p->width == 0 || p->height == 0 ||
+        p->presentation == MARNI_PRESENT_STRETCH) {
+        const float width = p && p->width ? (float)p->width : 640.0f;
+        const float height = p && p->height ? (float)p->height : 480.0f;
+        BuildOrthoMatrix(m, 0.0f, width, height, 0.0f);
+        return;
+    }
+
+    const float outputW = (float)p->width;
+    const float outputH = (float)p->height;
+    float aspect = outputW / outputH;
+    if (aspect < (4.0f / 3.0f)) aspect = 4.0f / 3.0f;
+    if (aspect > (16.0f / 9.0f)) aspect = 16.0f / 9.0f;
+
+    float viewportW = outputW;
+    float viewportH = viewportW / aspect;
+    if (viewportH > outputH) {
+        viewportH = outputH;
+        viewportW = viewportH * aspect;
+    }
+    const float viewportX = (outputW - viewportW) * 0.5f;
+    const float viewportY = (outputH - viewportH) * 0.5f;
+
+    float scaleX, scaleY, offsetX, offsetY;
+    if (p->presentation == MARNI_PRESENT_CROP_16_9) {
+        const float uniformScale = viewportW / 320.0f;
+        const float visibleHeight = fminf(240.0f, 320.0f * viewportH / viewportW);
+        const float maxPan = 240.0f - visibleHeight;
+        float pan = p->verticalPan;
+        if (pan < 0.0f) pan = 0.0f;
+        if (pan > maxPan) pan = maxPan;
+        scaleX = viewportW / outputW;
+        scaleY = uniformScale * 240.0f / outputH;
+        offsetX = viewportX;
+        offsetY = viewportY - pan * uniformScale;
+    } else {
+        float imageW = viewportW;
+        float imageH = imageW * (3.0f / 4.0f);
+        if (imageH > viewportH) {
+            imageH = viewportH;
+            imageW = imageH * (4.0f / 3.0f);
+        }
+        scaleX = imageW / outputW;
+        scaleY = imageH / outputH;
+        offsetX = viewportX + (viewportW - imageW) * 0.5f;
+        offsetY = viewportY + (viewportH - imageH) * 0.5f;
+    }
+
+    for (int i = 0; i < 16; ++i) m[i] = 0.0f;
+    m[0] = 2.0f * scaleX / outputW;
+    m[5] = -2.0f * scaleY / outputH;
+    m[10] = 1.0f;
+    m[12] = 2.0f * offsetX / outputW - 1.0f;
+    m[13] = 1.0f - 2.0f * offsetY / outputH;
+    m[15] = 1.0f;
+}
 
 static const char* kVertexSrc =
     "#version 330 core\n"
@@ -243,7 +381,12 @@ static void ApplySampler(MarniSampler sampler, bool mipmapped)
 {
     GLint filter = (sampler == MARNI_SAMPLER_POINT) ? GL_NEAREST : GL_LINEAR;
     const bool smooth = mipmapped && (sampler == MARNI_SAMPLER_LINEAR_WRAP || sampler == MARNI_SAMPLER_LINEAR_ANISO);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR_MIPMAP_LINEAR : filter);
+    // Match D3D11's MIN_MAG_MIP_POINT sampler: point-filtered material textures
+    // still choose a mip level. Sampling only level zero aliases thin seams
+    // into black speckles on distant/grazing ceilings.
+    const GLint minFilter = !mipmapped ? filter : sampler == MARNI_SAMPLER_POINT
+        ? GL_NEAREST_MIPMAP_NEAREST : GL_LINEAR_MIPMAP_LINEAR;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     if (mipmapped) {
         // GL_TEXTURE_MAX_ANISOTROPY (core 4.6, an extension before): an
@@ -256,20 +399,15 @@ static void ApplySampler(MarniSampler sampler, bool mipmapped)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 }
 
+static void UploadModernUniforms(MarniDX::Impl*,GLuint);
 static void DrawBatch(MarniDX::Impl* p, const float* verts, int vertexCount,
                       MarniHandle tex, MarniSampler sampler, MarniBlend blend,
-                      bool depthTest, bool depthWrite, bool persp)
+                      bool depthTest, bool depthWrite, bool persp, bool modernLit=false)
 {
     if (p == nullptr || !p->ready || p->program == 0 || vertexCount <= 0) return;
 
     // Y-down ortho: (0,0) top-left -> NDC (-1,+1).
-    float mvp[16] = {0};
-    mvp[0]  = 2.0f / (float)p->width;
-    mvp[5]  = -2.0f / (float)p->height;
-    mvp[10] = 1.0f;
-    mvp[12] = -1.0f;
-    mvp[13] = 1.0f;
-    mvp[15] = 1.0f;
+    float mvp[16];BuildPresentationMatrix(mvp,p);
 
     GLuint texture = p->whiteHandle != MARNI_NULL_HANDLE
                    ? p->slots[p->whiteHandle].tex : 0;
@@ -277,10 +415,17 @@ static void DrawBatch(MarniDX::Impl* p, const float* verts, int vertexCount,
         texture = p->slots[tex].tex;
     }
 
-    glUseProgram(p->program);
-    glUniformMatrix4fv(p->uMVP, 1, GL_FALSE, mvp);
-    glUniform1i(p->uTex, 0);
-    glUniform1i(p->uPersp, persp ? 1 : 0);
+    GLuint program=p->program;
+    if(modernLit && p->modernWorld){
+        if(!p->modernProjected){std::string pixel=ModernProjectedPS(true);GLuint a=CompileShader(GL_VERTEX_SHADER,kVertexSrc),b=CompileShader(GL_FRAGMENT_SHADER,pixel.c_str());
+            if(a&&b){GLuint pr=glCreateProgram();glAttachShader(pr,a);glAttachShader(pr,b);glLinkProgram(pr);GLint ok;glGetProgramiv(pr,GL_LINK_STATUS,&ok);if(ok)p->modernProjected=pr;else glDeleteProgram(pr);}if(a)glDeleteShader(a);if(b)glDeleteShader(b);}
+        if(p->modernProjected)program=p->modernProjected;
+    }
+    glUseProgram(program);
+    if(program==p->modernProjected)UploadModernUniforms(p,program);
+    glUniformMatrix4fv(glGetUniformLocation(program,"uMVP"), 1, GL_FALSE, mvp);
+    glUniform1i(glGetUniformLocation(program,"uTex"), 0);
+    glUniform1i(glGetUniformLocation(program,"uPersp"), persp ? 1 : 0);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
@@ -498,13 +643,57 @@ void MarniDX::Clear(float r, float g, float b, float a)
     // examine screen, whose model rotates, lost everything except the few
     // fragments that happened to be no farther than last frame's surface.
     glDepthMask(GL_TRUE);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_SCISSOR_TEST);glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    SetPresentation(p->presentation,p->verticalPan);
+}
+
+extern char g_testShotName[64];   // ModernCamera.cpp: one named frame on request
+
+static void WriteTestShotPpm(MarniDX* dx, const char* name)
+{
+    void* pixels = nullptr;
+    DWORD w = 0, h = 0;
+    if (!dx->CaptureBackbufferToRGBA(&pixels, &w, &h) || !pixels) return;
+    if (FILE* f = fopen(name, "wb")) {
+        fprintf(f, "P6\n%lu %lu\n255\n", (unsigned long)w, (unsigned long)h);
+        const BYTE* px = (const BYTE*)pixels;
+        for (DWORD i = 0; i < w * h; ++i) fwrite(px + i * 4, 1, 3, f);
+        fclose(f);
+    }
+    free(pixels);
+}
+
+static void SaveTestShot(MarniDX* dx)
+{
+    if (g_testShotName[0] != 0) {
+        WriteTestShotPpm(dx, g_testShotName);
+        g_testShotName[0] = 0;
+    }
+    static const int every = std::getenv("RE1_TEST_SHOT_EVERY")
+        ? std::atoi(std::getenv("RE1_TEST_SHOT_EVERY")) : 0;
+    static const int maxShots = std::getenv("RE1_TEST_SHOT_MAX")
+        ? std::atoi(std::getenv("RE1_TEST_SHOT_MAX")) : 40;
+    static int frame = 0, saved = 0;
+    if (every <= 0 || saved >= maxShots || (++frame % every) != 0) return;
+    void* pixels = nullptr;
+    DWORD w = 0, h = 0;
+    if (!dx->CaptureBackbufferToRGBA(&pixels, &w, &h) || !pixels) return;
+    char name[32];
+    snprintf(name, sizeof(name), "shot%04d.ppm", saved++);
+    if (FILE* f = fopen(name, "wb")) {
+        fprintf(f, "P6\n%lu %lu\n255\n", (unsigned long)w, (unsigned long)h);
+        const BYTE* px = (const BYTE*)pixels;
+        for (DWORD i = 0; i < w * h; ++i) fwrite(px + i * 4, 1, 3, f);
+        fclose(f);
+    }
+    free(pixels);
 }
 
 void MarniDX::Present()
 {
     Impl* p = m_pImpl;
     if (p == nullptr || !p->ready || p->window == nullptr) return;
+    SaveTestShot(this);
     SDL_GL_SwapWindow(p->window);
 }
 
@@ -750,6 +939,7 @@ void MarniDX::DrawTrianglesPersp(const float* verts, int triCount, MarniHandle t
 static PFNGLUNIFORM4FVPROC s_denseUniform4fv = nullptr;
 static PFNGLDRAWELEMENTSPROC s_denseDrawElements = nullptr;
 static int s_nextDenseModelHandle = 1;
+static void UploadModernUniforms(MarniDX::Impl*,GLuint);
 static const char* kDenseVertexSrc=R"(#version 330 core
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
@@ -760,7 +950,8 @@ layout(location=5) in vec3 triB;
 layout(location=6) in vec3 triC;
 uniform mat4 presentation, model;
 uniform vec4 direction[3],lightColor[3],ambient,tint,flatNormal,projection,clipping,mode;
-out vec2 vUV;out vec4 vCol;out float vDepth;
+out vec2 vUV;out vec4 vCol;out float vDepth;out vec3 vWorld,vNormal,vAlbedo;
+uniform vec4 mlCamera[4];
 void main() {
  vec3 v=(model*vec4(position,1)).xyz;
  vec3 ta=(model*vec4(triA,1)).xyz,tb=(model*vec4(triB,1)).xyz,tc=(model*vec4(triC,1)).xyz;
@@ -798,6 +989,9 @@ void main() {
   rgb=min(rgb,vec3(1))*color*tint.xyz;
  }
  vCol=vec4(rgb,1);
+ vec3 n=mat3(model)*(all(equal(normal,vec3(0)))?flatNormal.xyz:normal);
+ vWorld=mlCamera[0].xyz+mlCamera[1].xyz*v.x-mlCamera[2].xyz*v.y+mlCamera[3].xyz*v.z;
+ vNormal=mlCamera[1].xyz*n.x-mlCamera[2].xyz*n.y+mlCamera[3].xyz*n.z;vAlbedo=color*tint.xyz;
 }
 )";
 static bool EnsureDenseModelPipeline(MarniDX::Impl* p)
@@ -813,8 +1007,10 @@ static bool EnsureDenseModelPipeline(MarniDX::Impl* p)
     {
         return false;
     }
-    GLuint vs = CompileShader(GL_VERTEX_SHADER, kDenseVertexSrc), fs = CompileShader(GL_FRAGMENT_SHADER,
-                kFragmentSrc);
+    std::string pixel=std::string("#version 330 core\n")+ModernLightingShader(true)+R"(
+uniform sampler2D uTex;in vec2 vUV;in vec4 vCol;in float vDepth;in vec3 vWorld,vNormal,vAlbedo;out vec4 oCol;
+void main(){vec4 t=texture(uTex,vUV);oCol=t*vCol;if(mlEnv.x>.5)oCol.rgb=mlShade(t.rgb*vAlbedo,vWorld,vNormal,1.0,0.0,mlCamera[0].xyz,1.0);gl_FragDepth=vDepth;})";
+    GLuint vs=CompileShader(GL_VERTEX_SHADER,kDenseVertexSrc),fs=CompileShader(GL_FRAGMENT_SHADER,pixel.c_str());
     if (!vs || !fs)
     {
         if (vs)
@@ -1010,6 +1206,9 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
                          mode[]
                          = {(float)view.unlit, (float)view.lightingMode, 0, 0};
     glUseProgram(p->denseProgram);
+    UploadModernUniforms(p,p->denseProgram);
+    glUniform1i(glGetUniformLocation(p->denseProgram,"uTex"),0);
+    BuildPresentationMatrix(present,p);
     glUniformMatrix4fv(p->denseUniforms[0], 1, GL_FALSE, present);
     glUniformMatrix4fv(p->denseUniforms[1], 1, GL_FALSE, view.matrix);
     s_denseUniform4fv(p->denseUniforms[2], 3, &view.lightDirection[0][0]);
@@ -1043,18 +1242,90 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
 }
 
 
-// Static room meshes are not on the GL backend yet; Room3D projects on the
-// CPU through DrawTriangles3D instead.
-int MarniDX::CreateMeshBuffer(const void*, unsigned int, bool) { return 0; }
-void MarniDX::DestroyMeshBuffer(int) {}
-bool MarniDX::DrawMesh(int, int, const MarniMeshView&, const MarniMeshDraw*, int)
-{
-    return false;
+
+// Port addition: native GL room mesh path, matching D3D11 projection/lighting.
+static void UploadModernUniforms(MarniDX::Impl* p,GLuint program) {
+ const float* values[]={p->modernFrame.env,p->modernFrame.ambient,p->modernFrame.fog,p->modernFrame.effects,&p->modernFrame.pos[0][0],&p->modernFrame.color[0][0],&p->modernFrame.direction[0][0],&p->modernFrame.shape[0][0],&p->modernFrame.actors[0][0],&p->modernFrame.camera[0][0],p->modernFrame.screen,&p->modernFrame.height[0][0]};
+ const char* names[]={"mlEnv","mlAmbient","mlFog","mlEffects","mlPos","mlColor","mlDir","mlShape","mlActor","mlCamera","mlScreen","mlHeight"};
+ const int sizes[]={1,1,1,1,32,32,32,32,8,4,1,8};
+ for(int i=0;i<12;++i)glUniform4fv(glGetUniformLocation(program,names[i]),sizes[i],values[i]);
+ glUniform1i(glGetUniformLocation(program,"mlShadow"),1);
+ glActiveTexture(GL_TEXTURE1);MarniHandle h=p->modernShadows;
+ glBindTexture(GL_TEXTURE_2D,h>0&&h<MARNI_MAX_TEXTURES?p->slots[h].tex:p->slots[p->whiteHandle].tex);
+ glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+ glActiveTexture(GL_TEXTURE0);
 }
+static bool EnsureRoomPipeline(MarniDX::Impl* p) {
+ if(p->roomProgram)return true;
+ const char* vs=R"(#version 330 core
+ layout(location=0)in vec3 position;layout(location=1)in vec2 uv;layout(location=2)in vec2 tile;
+ layout(location=3)in vec2 grain;layout(location=4)in vec4 color;layout(location=5)in vec3 normal;
+ layout(location=6)in float ao;layout(location=7)in float emission;layout(location=8)in float density;
+ uniform mat4 presentation;uniform vec4 eye,right,down,forward,projection,center,draw;
+ out vec2 vUV;out vec4 vColor;out vec3 vView,vWorld,vNormal;out float vAO,vEmission,vDensity;
+ void main(){vec3 d=position-eye.xyz;vec3 v=vec3(dot(d,right.xyz),dot(d,down.xyz),dot(d,forward.xyz));
+ vec2 screen=center.xy*v.z+v.xy*projection.x*projection.yz;
+ vec4 p=presentation*vec4(screen,0,v.z);gl_Position=vec4(p.xy,(v.z-projection.w)*2.0-v.z,v.z);
+ float w0=clamp(1.0-draw.y,0,1),w2=clamp(draw.y-1.0,0,1);vec2 t=uv*w0+tile*(1.0-w0-w2)+grain*w2;
+ vUV=vec2(t.x,1.0-t.y);vColor=color;vView=vec3(v.xy*projection.x,v.z);vWorld=position;vNormal=normal;vAO=ao;vEmission=emission;vDensity=density;
+ })";
+ std::string fs=std::string("#version 330 core\n")+ModernLightingShader(true)+R"(
+F3 mlBump(F3 p,F3 n,float height){
+ F3 dx=dFdx(p),dy=dFdy(p);F3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
+ F3 grad=(dFdx(height)*r1+dFdy(height)*r2)*(det<0.0?-1.0:1.0)/max(abs(det),.001);
+ return normalize(n-grad);
+}
+
+ uniform sampler2D image;uniform vec4 eye,projection,center,draw,surface;
+ in vec2 vUV;in vec4 vColor;in vec3 vView,vWorld,vNormal;in float vAO,vEmission,vDensity;out vec4 outputColor;
+ void main(){float mode=draw.x;float z=max(vView.z,1.0);vec2 frame=vView.xy/z;
+ float screen=step(1.5,mode)*step(mode,3.5);vec2 uv=mix(vUV,(frame+vec2(160,120))/vec2(320,240),screen);
+ vec4 texel=texture(image,uv);vec3 rgb=mix(vColor.rgb,vec3(1),step(.5,mode));rgb*=mix(draw.z,1.0,step(1.5,mode));
+ float feather=clamp((160.0-abs(frame.x))/12.0,0,1);float alpha=mix(vColor.a,feather,step(2.5,mode));
+ float s=clamp((projection.x*projection.z/z/max(vDensity,.0001)-1.5)/3.0,0,1)*.3;
+ outputColor=texel*mix(vec4(rgb,alpha),vec4(vec3(2.0*s),s),step(3.5,mode));
+ if(mlEnv.x>.5 && mode<1.5){float height=dot(texel.rgb,vec3(.2126,.7152,.0722))*surface.z*25.0;vec3 normal=mlBump(vWorld,normalize(vNormal),height);outputColor.rgb=mlShadeSurface(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y);}
+ gl_FragDepth=clamp(vView.z*center.z+center.w,0,1);
+ })";
+ GLuint a=CompileShader(GL_VERTEX_SHADER,vs),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());
+ if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return false;}
+ GLuint program=glCreateProgram();glAttachShader(program,a);glAttachShader(program,b);glLinkProgram(program);glDeleteShader(a);glDeleteShader(b);
+ GLint ok;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok){char log[2048];glGetProgramInfoLog(program,sizeof(log),nullptr,log);fprintf(stderr,"[modern-light] GL link: %s\n",log);glDeleteProgram(program);return false;}
+ p->roomProgram=program;glGenVertexArrays(1,&p->roomVao);return true;
+}
+int MarniDX::CreateMeshBuffer(const void* data,unsigned int bytes,bool indices) {
+ Impl* p=m_pImpl;if(!p||!p->ready||!data||!bytes||!EnsureRoomPipeline(p))return 0;
+ int i=0;while(i<64&&p->roomBuffers[i])++i;if(i==64)return 0;GLuint buffer;glGenBuffers(1,&buffer);
+ // Buffer storage is untyped; bind ARRAY_BUFFER to avoid changing the VAO's EBO.
+ glBindBuffer(GL_ARRAY_BUFFER,buffer);glBufferData(GL_ARRAY_BUFFER,bytes,data,GL_STATIC_DRAW);glBindBuffer(GL_ARRAY_BUFFER,0);p->roomBuffers[i]=buffer;return i+1;
+}
+void MarniDX::DestroyMeshBuffer(int handle){if(m_pImpl&&handle>0&&handle<=64){GLuint& b=m_pImpl->roomBuffers[handle-1];if(b)glDeleteBuffers(1,&b);b=0;}}
+bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const MarniMeshDraw* draws,int count){
+ Impl*p=m_pImpl;if(!p||!p->ready||vertices<1||vertices>64||indices<1||indices>64||!p->roomProgram||!p->roomBuffers[vertices-1]||!p->roomBuffers[indices-1])return false;
+ GLuint program=p->roomProgram;glUseProgram(program);float present[16]={};present[0]=2.f/p->width;present[5]=-2.f/p->height;present[10]=1;present[12]=-1;present[13]=1;present[15]=1;
+ BuildPresentationMatrix(present,p);glUniformMatrix4fv(glGetUniformLocation(program,"presentation"),1,GL_FALSE,present);
+ const auto vec=[&](const char*name,float a,float b,float c,float d){float x[]={a,b,c,d};glUniform4fv(glGetUniformLocation(program,name),1,x);};
+ vec("eye",v.from[0],v.from[1],v.from[2],0);vec("right",v.right[0],v.right[1],v.right[2],0);vec("down",v.down[0],v.down[1],v.down[2],0);vec("forward",v.forward[0],v.forward[1],v.forward[2],0);
+ vec("projection",v.focal,v.scaleX,v.scaleY,v.nearZ);vec("center",v.centerX,v.centerY,v.depthScale,v.depthOffset);
+ UploadModernUniforms(p,program);glUniform1i(glGetUniformLocation(program,"image"),0);
+ glBindVertexArray(p->roomVao);glBindBuffer(GL_ARRAY_BUFFER,p->roomBuffers[vertices-1]);glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,p->roomBuffers[indices-1]);
+ const int sizes[]={3,2,2,2,4,3,1,1,1};const int offsets[]={0,12,20,28,36,52,64,68,72};
+ for(int i=0;i<9;++i){glEnableVertexAttribArray(i);glVertexAttribPointer(i,sizes[i],GL_FLOAT,GL_FALSE,sizeof(MarniMeshVertex),(void*)(uintptr_t)offsets[i]);}
+ glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);
+ for(int i=0;i<count;++i){const auto&d=draws[i];vec("draw",(float)d.shading,(float)d.uvSet,v.shade,0);vec("surface",d.surface[0],d.surface[1],d.surface[2],d.surface[3]);MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
+ glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->slots[h].tex);ApplySampler(d.sampler,p->slots[h].mipmapped);ApplyBlend(d.blend);
+ glDepthMask(d.depthWrite?GL_TRUE:GL_FALSE);if(d.cullBack){glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
+ glDrawElements(GL_TRIANGLES,(GLsizei)d.count,GL_UNSIGNED_INT,(void*)(uintptr_t)(d.first*sizeof(unsigned int)));
+ }
+ glBindVertexArray(0);glDisable(GL_CULL_FACE);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);return true;
+}
+void MarniDX::SetModernLighting(const ModernLight::Frame& frame,MarniHandle shadows){if(m_pImpl){m_pImpl->modernFrame=ModernLight::animatedFrame(frame);m_pImpl->modernShadows=shadows;
+float m[16];BuildPresentationMatrix(m,m_pImpl);auto& f=m_pImpl->modernFrame;float sx=m[0]*m_pImpl->width*.5f,sy=-m[5]*m_pImpl->height*.5f;
+f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;}}
 
 void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
                               MarniSampler sampler, MarniBlend blend,
-                              bool depthWrite)
+                              bool depthWrite, bool modernLit)
 {
     // Input is { x, y, z (NDC [0,1]), w (view-space Z), u, v, r, g, b, a } -
     // same layout as DrawTrianglesPersp. The header's "9 floats" comment is
@@ -1065,7 +1336,7 @@ void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
     const float* expanded = ExpandBatch(verts, triCount * 3, true, true);
     if (expanded != nullptr) {
         DrawBatch(m_pImpl, expanded, triCount * 3, tex, sampler, blend,
-                  true, depthWrite, true);
+                  true, depthWrite, true,modernLit);
     }
 }
 
@@ -1157,3 +1428,32 @@ void MarniDX_DestroyGlobal()
         g_pDX = nullptr;
     }
 }
+
+bool MarniDX::BeginModernWorld(){
+ Impl*p=m_pImpl;if(!p||!p->ready||p->modernFrame.env[0]<.5f)return false;if(p->modernWorld)return true;
+ if(!p->modernPost){auto vs=ModernPostVS(true),fs=ModernPostPS(true);GLuint a=CompileShader(GL_VERTEX_SHADER,vs.c_str()),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return false;}
+  GLuint program=glCreateProgram();glAttachShader(program,a);glAttachShader(program,b);glLinkProgram(program);glDeleteShader(a);glDeleteShader(b);GLint ok;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok){glDeleteProgram(program);return false;}p->modernPost=program;
+ }
+ if(p->modernW!=p->width||p->modernH!=p->height){
+  if(!p->modernFbo)glGenFramebuffers(1,&p->modernFbo);if(!p->modernColor)glGenTextures(1,&p->modernColor);if(!p->modernDepth)glGenTextures(1,&p->modernDepth);
+  glBindTexture(GL_TEXTURE_2D,p->modernColor);glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA16F,p->width,p->height,0,GL_RGBA,GL_FLOAT,nullptr);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+  glBindTexture(GL_TEXTURE_2D,p->modernDepth);glTexImage2D(GL_TEXTURE_2D,0,GL_DEPTH_COMPONENT24,p->width,p->height,0,GL_DEPTH_COMPONENT,GL_UNSIGNED_INT,nullptr);
+  glBindFramebuffer(GL_FRAMEBUFFER,p->modernFbo);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,p->modernColor,0);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_TEXTURE_2D,p->modernDepth,0);
+  if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE){glBindFramebuffer(GL_FRAMEBUFFER,0);return false;}p->modernW=p->width;p->modernH=p->height;
+ }
+ glBindFramebuffer(GL_FRAMEBUFFER,p->modernFbo);glDepthMask(GL_TRUE);if(std::getenv("RE1_QA") && std::getenv("RE1_QA")[0]=='1')glClearColor(64,0,64,1);else glClearColor(0,0,0,1);glDisable(GL_SCISSOR_TEST);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);SetPresentation(p->presentation,p->verticalPan);p->modernWorld=true;return true;
+}
+void MarniDX::EndModernWorld(){
+ Impl*p=m_pImpl;if(!p||!p->modernWorld)return;p->modernWorld=false;glBindFramebuffer(GL_FRAMEBUFFER,0);glUseProgram(p->modernPost);
+ float values[]={1.f/p->width,1.f/p->height,p->modernFrame.env[1],p->modernFrame.effects[0]};glUniform4fv(glGetUniformLocation(p->modernPost,"post"),1,values);glUniform1i(glGetUniformLocation(p->modernPost,"scene"),0);
+ glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->modernColor);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glBindVertexArray(p->roomVao);glDrawArrays(GL_TRIANGLES,0,3);glBindVertexArray(0);
+}
+
+// Port addition: the modern room pass needs the same presentation transform as
+// Windows. Implement the previously missing GL presentation/interpolation hooks.
+void MarniDX::SetPresentation(MarniPresentationMode mode,float pan){Impl*p=m_pImpl;if(!p)return;p->presentation=mode;p->verticalPan=pan;auto r=BuildPresentationScissor(p);glEnable(GL_SCISSOR_TEST);glScissor((GLint)r.left,(GLint)(p->height-r.bottom),(GLsizei)(r.right-r.left),(GLsizei)(r.bottom-r.top));}
+BOOL MarniDX::CapturePoseInterpolationBase(){Impl*p=m_pImpl;if(!p||!p->ready)return FALSE;
+ int w=0,h=0;GetTextureSize(p->poseTexture,&w,&h);if(w!=p->width||h!=p->height){DestroyTexture(p->poseTexture);std::vector<unsigned char> empty((size_t)p->width*p->height*4);p->poseTexture=CreateTexture(p->width,p->height,32,empty.data(),nullptr,nullptr);}
+ if(!p->poseTexture)return FALSE;glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->slots[p->poseTexture].tex);glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,p->width,p->height);return TRUE;
+}
+BOOL MarniDX::RestorePoseInterpolationBase(){Impl*p=m_pImpl;if(!p||!p->ready||!p->poseTexture)return FALSE;auto mode=p->presentation;float pan=p->verticalPan;SetPresentation(MARNI_PRESENT_STRETCH,0);DrawSprite(0,0,(float)p->width,(float)p->height,0,1,1,0,0xffffffff,p->poseTexture,MARNI_SAMPLER_POINT,MARNI_BLEND_DISABLE);SetPresentation(mode,pan);return TRUE;}

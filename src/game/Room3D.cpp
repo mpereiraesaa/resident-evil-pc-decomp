@@ -74,6 +74,7 @@ struct Material {
     float r, g, b;
     MarniHandle texture;
     MarniSampler sampler;   // "re1_sampler linear|linear_wrap" (default point)
+    float surface[4]; // roughness, metallic, height-bump, emission (modern only)
     bool hasDiffuseColor;
     bool used;
 };
@@ -170,6 +171,13 @@ struct MeshView {
     std::vector<MarniMeshDraw> draws;
 };
 int s_meshVertices = 0;
+// Port-only modern scene data; ordinary owned state, outside original wipe block.
+int s_modernVertices=0;
+ModernLight::Scene s_lighting;
+MarniHandle s_shadowAtlas=0,s_dustTexture=0;
+bool s_lightingBuilt=false, s_modernLit=false;
+RoomCameraBasis s_lightingCamera;
+float s_lightingTime=0;
 bool s_meshFailed = false;
 MeshView s_meshViews[kMeshViews];
 // Room3D_Raycast's grid over the floor plan: per cell, the triangles whose
@@ -474,6 +482,11 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             material.r = material.g = material.b = 1.0f;
             material.texture = MARNI_NULL_HANDLE;
             material.sampler = MARNI_SAMPLER_POINT;
+            material.surface[0]=.85f;
+            const char* n=material.name;
+            if(strstr(n,"wood")||strstr(n,"door")||strstr(n,"parquet")){material.surface[0]=.38f;material.surface[2]=.08f;}
+            if(strstr(n,"brass")||strstr(n,"iron")||strstr(n,"steel")){material.surface[0]=.3f;material.surface[1]=.8f;material.surface[2]=.04f;}
+            if(strstr(n,"glow")||strstr(n,"emissive")||strcmp(n,"shade")==0||strncmp(n,"shade.",6)==0)material.surface[3]=2.5f;
             current = (int)materials->size();
             materials->push_back(material);
         } else if (current >= 0 && TokenEquals(kind, "Kd")) {
@@ -490,6 +503,9 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
                 material.b = b < 0.0f ? 0.0f : (b > 1.0f ? 1.0f : b);
                 material.hasDiffuseColor = true;
             }
+        } else if (current >= 0 && TokenEquals(kind,"re1_surface")) {
+            float values[4];bool valid=true;for(int i=0;i<4;++i){TextToken t;if(!NextToken(line,&tokenOffset,&t)||!ParseFloatToken(t,&values[i])||!std::isfinite(values[i]))valid=false;}
+            if(valid && values[0]>=.08f && values[0]<=1 && values[1]>=0 && values[1]<=1 && values[2]>=0 && values[2]<=1 && values[3]>=0 && values[3]<=20)memcpy((*materials)[current].surface,values,sizeof(values));
         } else if (current >= 0 && TokenEquals(kind, "re1_sampler")) {
             // Room3D extension: a texture cut from the art (a door, a rug) is
             // filtered; a square of art tiled by world-mapped UVs also repeats.
@@ -535,6 +551,7 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
     MaterialColor(material.name, &material.r, &material.g, &material.b);
     material.texture = MARNI_NULL_HANDLE;
     material.sampler = MARNI_SAMPLER_POINT;
+    material.surface[0]=.85f;
     const int index = (int)materials->size();
     materials->push_back(material);
     return index;
@@ -1120,9 +1137,13 @@ bool LoadRoomMesh()
         }
         if (previousDx != NULL) {
             previousDx->DestroyMeshBuffer(s_meshVertices);
+            previousDx->DestroyMeshBuffer(s_modernVertices);
+            previousDx->DestroyTexture(s_shadowAtlas);
+            previousDx->DestroyTexture(s_dustTexture);
             for (int k = 0; k < kMeshViews; ++k) previousDx->DestroyMeshBuffer(s_meshViews[k].indices);
         }
         s_meshVertices = 0;
+        s_modernVertices=0; s_shadowAtlas=0; s_dustTexture=0; s_lighting=ModernLight::Scene(); s_lightingBuilt=false; s_modernLit=false;
         s_meshFailed = false;
         s_rayGrid.built = false;
         for (int k = 0; k < kMeshViews; ++k) {
@@ -1523,6 +1544,11 @@ bool LoadRoomMesh()
 
     s_triangles.swap(triangles);
     s_materials.swap(materials);
+    std::string rig;
+    if(ReadTextFile(std::string(path).substr(0,strlen(path)-4)+".lights",32768,&rig)) {
+        if(!s_lighting.parse(rig)) dbg_printf("[modern-light] rejected rig: %s\n",s_lighting.error.c_str());
+        else dbg_printf("[modern-light] rig loaded: %d lights\n",(int)s_lighting.frame.effects[2]);
+    }
     for (size_t i = 0; i < s_materials.size(); ++i)
         dbg_printf("[room3d] material %u %s\n", (unsigned int)i, s_materials[i].name);
     s_loaded = true;
@@ -1786,20 +1812,53 @@ bool DetailEnabled()
     return on;
 }
 
-bool UploadMeshVertices()
+bool UploadMeshVertices(bool lit)
 {
     std::vector<MarniMeshVertex> vertices(s_triangles.size() * 3);
+    if(lit && !s_lightingBuilt){
+        std::vector<ModernLight::Tri> triangles;
+        for(const Triangle& t:s_triangles){
+            const char* name=s_materials[t.material].name;
+            if(strstr(name,"glass") || strstr(name,"glow") || s_materials[t.material].surface[3]>0) continue;
+            triangles.push_back({{t.v[0].x,t.v[0].y,t.v[0].z},{t.v[1].x,t.v[1].y,t.v[1].z},{t.v[2].x,t.v[2].y,t.v[2].z}});
+        }
+        s_lighting.geometry(std::move(triangles));
+        const auto pixels=s_lighting.shadowAtlas();
+        s_shadowAtlas=Marni_DX()->CreateTexture(6*ModernLight::ShadowSize,ModernLight::MaxLights*ModernLight::ShadowSize,32,pixels.data(),NULL,NULL);
+        s_lightingBuilt=s_shadowAtlas!=0;
+        dbg_printf("[modern-light] static shadow atlas ready=%d\n",s_lightingBuilt?1:0);
+        if(!s_lightingBuilt)return false;
+    }
+    struct Adjacent {ModernLight::V normal;float area;};
+    std::map<std::string,std::vector<Adjacent>> adjacent;
+    const auto positionKey=[](const Vertex&v,int material){char key[96];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%d",v.x,v.y,v.z,material);return std::string(key);};
+    if(lit)for(const Triangle&t:s_triangles){ModernLight::V a(t.v[0].x,t.v[0].y,t.v[0].z),b(t.v[1].x,t.v[1].y,t.v[1].z),c(t.v[2].x,t.v[2].y,t.v[2].z);auto cross=(b-a).cross(c-a);float area=cross.length();if(area>1e-4f)for(const Vertex&v:t.v)adjacent[positionKey(v,t.material)].push_back({cross.unit(),area});}
+    std::map<std::string,float> aoCache;
     for (size_t i = 0; i < s_triangles.size(); ++i) {
         for (int k = 0; k < 3; ++k) {
             const Vertex& v = s_triangles[i].v[k];
+            const Triangle& t=s_triangles[i];
+            ModernLight::V a(t.v[0].x,t.v[0].y,t.v[0].z), b(t.v[1].x,t.v[1].y,t.v[1].z), c(t.v[2].x,t.v[2].y,t.v[2].z);
+            ModernLight::V n=(b-a).cross(c-a).unit();
+            if(lit){ModernLight::V smooth;for(const auto& face:adjacent[positionKey(v,t.material)])if(face.normal.dot(n)>.707107f)smooth=smooth+face.normal*face.area;if(smooth.length()>1e-5f)n=smooth.unit();}
+            float ao=1,emission=0,r=v.r,g=v.g,blue=v.b;
+            if(lit){
+                const Material& m=s_materials[t.material];
+                r=m.diffuseMap[0]?1:m.r;g=m.diffuseMap[0]?1:m.g;blue=m.diffuseMap[0]?1:m.b;
+                emission=m.surface[3];
+                // Weld coincident corners by position and face normal for deterministic AO.
+                char key[160];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%.2f,%.2f,%.2f",v.x,v.y,v.z,n.x,n.y,n.z);
+                auto found=aoCache.find(key);if(found==aoCache.end()){ao=s_lighting.ao({v.x,v.y,v.z},n);aoCache[key]=ao;}else ao=found->second;
+            }
             const MarniMeshVertex out = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
-                                          v.r, v.g, v.b, v.a, v.density };
+                                          r,g,blue,v.a,n.x,n.y,n.z,ao,emission,v.density };
             vertices[i * 3 + k] = out;
         }
     }
-    s_meshVertices = vertices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
+    int& buffer=lit?s_modernVertices:s_meshVertices;
+    buffer = vertices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
         vertices.data(), (unsigned int)(vertices.size() * sizeof(MarniMeshVertex)), false);
-    return s_meshVertices != 0;
+    return buffer != 0;
 }
 
 // The draws Room3D_Render's CPU passes make for one view, as index ranges
@@ -1819,13 +1878,14 @@ bool BuildMeshView(int key, MeshView* view)
     const auto add = [&](unsigned int pass, size_t tri, MarniHandle tex, MarniSampler sampler,
                          MarniBlend blend, MarniMeshShading shading, int uvSet, bool cull) {
         const unsigned long long id = ((unsigned long long)pass << 40) |
-            ((unsigned long long)tex << 8) | ((unsigned long long)sampler << 6) |
+            ((unsigned long long)s_triangles[tri].material << 48) | ((unsigned long long)tex << 8) | ((unsigned long long)sampler << 6) |
             ((unsigned long long)shading << 3) | ((unsigned long long)uvSet << 1) | (cull ? 1u : 0u);
         Group& group = groups[id];
         if (group.indices.empty()) {
             const MarniMeshDraw draw = { 0, 0, tex, sampler, blend, shading, uvSet,
                                          blend == MARNI_BLEND_DISABLE, cull };
             group.draw = draw;
+            memcpy(group.draw.surface,s_materials[s_triangles[tri].material].surface,sizeof(group.draw.surface));
         }
         for (unsigned int k = 0; k < 3; ++k) group.indices.push_back((unsigned int)tri * 3 + k);
     };
@@ -1887,16 +1947,17 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
                 float centerX, float centerY, float focal, float nearZ)
 {
     static const bool cpu = std::getenv("RE1_ROOM3D_CPU") != NULL;
-    if (cpu || s_sourceView || s_meshFailed) return false;
-    if (s_meshVertices == 0 && !UploadMeshVertices()) {
-        s_meshFailed = true;
+    if (cpu || s_sourceView || s_meshFailed) {s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}
+    int& vertices=s_modernLit?s_modernVertices:s_meshVertices;
+    if (vertices == 0 && !UploadMeshVertices(s_modernLit)) {
+        s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
         dbg_printf("[room3d] gpu mesh unavailable, projecting on the CPU\n");
         return false;
     }
     const int key = MeshViewKey(modern, ModernCamera_Active(), (unsigned int)g_roomCameraId);
     MeshView& view = s_meshViews[key];
     if (!view.built && !BuildMeshView(key, &view)) {
-        s_meshFailed = true;
+        s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
         return false;
     }
     if (view.draws.empty()) return true;
@@ -1918,8 +1979,31 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
     params.depthScale = (DepthNdc(2000.0f) - DepthNdc(1000.0f)) / 1000.0f;
     params.depthOffset = DepthNdc(1000.0f) - 1000.0f * params.depthScale;
     params.shade = s_activeShade;
-    return Marni_DX()->DrawMesh(s_meshVertices, view.indices, params,
+    s_lighting.frame.screen[0]=focal*scaleX;s_lighting.frame.screen[1]=focal*scaleY;s_lighting.frame.screen[2]=centerX;s_lighting.frame.screen[3]=centerY;
+    DWORD width=0,height=0;Marni_DX()->GetBackBufferSize(&width,&height);s_lighting.frame.camera[0][3]=(float)height;
+    if(s_modernLit){Marni_DX()->SetModernLighting(s_lighting.frame,s_shadowAtlas);if(!Marni_DX()->BeginModernWorld()){s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}}
+    const bool drawn=Marni_DX()->DrawMesh(vertices, view.indices, params,
                                 view.draws.data(), (int)view.draws.size());
+    if(!drawn && s_modernLit){Marni_DX()->EndModernWorld();s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);}
+    return drawn;
+}
+
+// Port-only world-space dust motes. Depth-tested with the room and later actors;
+// positions use simulation time, so camera changes cannot restart the effect.
+void RenderModernDust(const RoomCameraBasis& camera,float scaleX,float scaleY,float cx,float cy,float focal,float nearZ){
+ if(!s_modernLit || !s_lightingBuilt || s_lighting.frame.effects[1]<=0)return;
+ if(!s_dustTexture){unsigned char pixels[16*16*4];for(int y=0;y<16;++y)for(int x=0;x<16;++x){float dx=(x-7.5f)/7.5f,dy=(y-7.5f)/7.5f;float a=std::max(0.f,1-dx*dx-dy*dy);int i=(y*16+x)*4;pixels[i]=pixels[i+1]=pixels[i+2]=(unsigned char)(a*a*255);pixels[i+3]=255;}s_dustTexture=Marni_DX()->CreateTexture(16,16,32,pixels,NULL,NULL);}
+ std::vector<float> batch;const auto&f=s_lighting.frame;
+ for(int l=0;l<(int)f.effects[2];++l)for(int k=0;k<12;++k){float seed=(float)(l*19+k*7+1);float t=f.env[3];
+  ModernLight::V lamp(f.pos[l][0],f.pos[l][1],f.pos[l][2]);
+  ModernLight::V p=lamp+ModernLight::V(std::sin(seed*2.3f+t*.07f)*1800,500+std::sin(seed*1.7f+t*.05f)*1200,std::cos(seed*3.7f+t*.06f)*1800);
+  ModernLight::V d=p-lamp;float distance=d.length();if(s_lighting.trace(lamp,d.unit(),distance)<distance-50)continue;
+  const int corners[6]={0,1,2,0,2,3};float quad[4][10];bool good=true;
+  for(int j=0;j<4;++j){float x=(j==0||j==3)?-9.f:9.f,y=j<2?-9.f:9.f;Vertex v={};v.x=p.x+camera.right[0]*x+camera.down[0]*y;v.y=p.y+camera.right[1]*x+camera.down[1]*y;v.z=p.z+camera.right[2]*x+camera.down[2]*y;v.u=j==0||j==3?0:1;v.v=j<2?0:1;
+   float brightness=std::min(.14f,f.effects[1]*15.f);v.r=f.color[l][0]*brightness;v.g=f.color[l][1]*brightness;v.b=f.color[l][2]*brightness;v.a=1;good=Project(v,camera,scaleX,scaleY,cx,cy,focal,nearZ,quad[j])&&good;}
+  if(good)for(int j:corners)batch.insert(batch.end(),quad[j],quad[j]+10);
+ }
+ if(!batch.empty())Marni_DX()->DrawTriangles3D(batch.data(),(int)batch.size()/30,s_dustTexture,MARNI_SAMPLER_LINEAR,MARNI_BLEND_ADD,false);
 }
 
 // Port-only arrival support query. The original RDT height is a floor hint,
@@ -2027,6 +2111,8 @@ bool Room3D_SuppressRoomMasks(void)
 
 void Room3D_Render(void)
 {
+    s_modernLit=false;
+    if(Marni_DX()) Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
     if (!Room3D_IsActive()) return;
 
     RoomCameraBasis camera;
@@ -2034,6 +2120,20 @@ void Room3D_Render(void)
     // Room appearance follows the selected mode, not who controls the camera.
     // During a cutscene the original shot still supplies the camera basis.
     const bool modern = ModernCamera_Enabled();
+    const char* lightingEnv=std::getenv("RE1_MODERN_LIGHTING");
+    s_modernLit=modern && s_lighting.valid && (!lightingEnv || lightingEnv[0]!='0');
+    s_lightingCamera=camera;
+    if(s_modernLit){
+        auto& f=s_lighting.frame;
+        // Game simulation time: effects freeze while menus pause the game.
+        f.env[3]=s_lightingTime;
+        for(int j=0;j<3;++j){f.camera[0][j]=camera.from[j];f.camera[1][j]=camera.right[j];f.camera[2][j]=camera.down[j];f.camera[3][j]=camera.forward[j];}
+        f.effects[3]=0;
+        const auto actor=[&](float x,float y,float z){int i=(int)f.effects[3];if(i>=ModernLight::MaxActors)return;f.actors[i][0]=x;f.actors[i][1]=y-900;f.actors[i][2]=z;f.actors[i][3]=240;f.height[i][0]=600;f.effects[3]+=1;};
+        actor((float)g_playerEntity.scaMatrixData.localMatrix.t[0],(float)g_playerEntity.scaMatrixData.localMatrix.t[1],(float)g_playerEntity.scaMatrixData.localMatrix.t[2]);
+        for(int i=0;i<30;++i) if((g_EnemiesList[i].status_flags&1)!=0)actor((float)g_EnemiesList[i].scaMatrixData.localMatrix.t[0],(float)g_EnemiesList[i].scaMatrixData.localMatrix.t[1],(float)g_EnemiesList[i].scaMatrixData.localMatrix.t[2]);
+        Marni_DX()->SetModernLighting(f,s_shadowAtlas);
+    }
     const bool followCamera = ModernCamera_Active();
     s_activeShade = ((unsigned int)g_roomCameraId < 32 &&
                      (s_shadedCameras & (1u << g_roomCameraId)) != 0)
@@ -2050,7 +2150,7 @@ void Room3D_Render(void)
     // than that wall is cut away so the shot always reaches the player.
     const float wallClip = ModernCamera_WallClipDepth();
     if (wallClip > nearZ) nearZ = wallClip;
-    if (RenderMesh(camera, modern, scaleX, scaleY, centerX, centerY, focal, nearZ)) return;
+    if (RenderMesh(camera, modern, scaleX, scaleY, centerX, centerY, focal, nearZ)) {RenderModernDust(camera,scaleX,scaleY,centerX,centerY,focal,nearZ);return;}
 
     // A fixed camera with its background loaded draws every face with that
     // background, mapped by the face's own screen position: the original
@@ -2418,3 +2518,9 @@ float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistanc
     }
     return best;
 }
+
+// Port addition: tick once with gameplay, never with interpolated redraws or menus.
+void Room3D_LightingTick(){s_lightingTime+=1.0f/30.0f;if(s_lightingTime>3600)s_lightingTime-=3600;}
+
+// Port-only: models share the currently active physical room light rig.
+bool Room3D_ModernLightingActive(){return s_modernLit && s_lightingBuilt;}

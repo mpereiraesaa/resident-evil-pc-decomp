@@ -1,0 +1,3 @@
+# 1F east corridor: authored fixture/window sources from its room reading.
+inherit = "_CORRIDOR"
+source = "ROOM10A0"

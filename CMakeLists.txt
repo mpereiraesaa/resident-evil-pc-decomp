@@ -153,6 +153,15 @@ add_executable(residentevil ${RE1_SOURCES})
 
 target_include_directories(residentevil PRIVATE src)
 
+# Shared modern lighting headers (Windows lists the same files in Game.vcxproj).
+target_sources(residentevil PRIVATE
+    src/marni/ModernLighting.h
+    src/marni/ModernLightingBytecode.h
+    src/marni/ModernLightingShader.h
+    src/marni/ModernPostShader.h
+    src/marni/ModernProjectedShader.h
+)
+
 # ---------------------------------------------------------------------------
 # 32-bit x86: the game's layout and the scheduler assume it.
 #
@@ -162,7 +171,7 @@ target_include_directories(residentevil PRIVATE src)
 #   Arch/CachyOS    /usr/lib32                (packages: lib32-*)
 # Detected rather than hardcoded so the same tree configures on both.
 # ---------------------------------------------------------------------------
-set(RE1_M32_LIBDIR "")
+set(RE1_M32_LIBDIR "" CACHE PATH "Directory containing the 32-bit runtime libraries")
 foreach(cand "/usr/lib/i386-linux-gnu" "/usr/lib32")
     if(RE1_M32_LIBDIR STREQUAL "" AND IS_DIRECTORY "${cand}")
         set(RE1_M32_LIBDIR "${cand}")

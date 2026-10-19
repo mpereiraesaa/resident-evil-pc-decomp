@@ -22,6 +22,8 @@
     X(PFNGLSCISSORPROC,                glScissor)                              \
     X(PFNGLENABLEPROC,                 glEnable)                               \
     X(PFNGLDISABLEPROC,                glDisable)                              \
+    X(PFNGLFRONTFACEPROC, glFrontFace) \
+    X(PFNGLCULLFACEPROC, glCullFace) \
     X(PFNGLDEPTHFUNCPROC,              glDepthFunc)                            \
     X(PFNGLDEPTHMASKPROC,              glDepthMask)                            \
     X(PFNGLBLENDFUNCPROC,              glBlendFunc)                            \
@@ -44,6 +46,8 @@
     X(PFNGLGETATTRIBLOCATIONPROC,      glGetAttribLocation)                    \
     X(PFNGLGETUNIFORMLOCATIONPROC,     glGetUniformLocation)                   \
     X(PFNGLUNIFORMMATRIX4FVPROC,       glUniformMatrix4fv)                     \
+    X(PFNGLUNIFORM4FVPROC, glUniform4fv) \
+    X(PFNGLDRAWELEMENTSPROC, glDrawElements) \
     X(PFNGLUNIFORM1IPROC,              glUniform1i)                            \
     X(PFNGLGENVERTEXARRAYSPROC,        glGenVertexArrays)                      \
     X(PFNGLBINDVERTEXARRAYPROC,        glBindVertexArray)                      \
@@ -57,7 +61,13 @@
     X(PFNGLENABLEVERTEXATTRIBARRAYPROC, glEnableVertexAttribArray)             \
     X(PFNGLGENTEXTURESPROC,            glGenTextures)                          \
     X(PFNGLBINDTEXTUREPROC,            glBindTexture)                          \
+    X(PFNGLGENFRAMEBUFFERSPROC, glGenFramebuffers) \
+    X(PFNGLBINDFRAMEBUFFERPROC, glBindFramebuffer) \
+    X(PFNGLFRAMEBUFFERTEXTURE2DPROC, glFramebufferTexture2D) \
+    X(PFNGLCHECKFRAMEBUFFERSTATUSPROC, glCheckFramebufferStatus) \
+    X(PFNGLDELETEFRAMEBUFFERSPROC, glDeleteFramebuffers) \
     X(PFNGLTEXIMAGE2DPROC,             glTexImage2D)                           \
+    X(PFNGLCOPYTEXSUBIMAGE2DPROC, glCopyTexSubImage2D) \
     X(PFNGLTEXSUBIMAGE2DPROC,          glTexSubImage2D)                       \
     X(PFNGLTEXPARAMETERIPROC,          glTexParameteri)                        \
     X(PFNGLDELETETEXTURESPROC,         glDeleteTextures)                       \

@@ -1,0 +1,7 @@
+inherit = "_MANSION"
+ambient = [0.008, 0.009, 0.014]
+exposure = 1.2
+fixture_intensity = 2.0
+fixture_min_reach = 5500
+fog = [0.000012, 0.045, 0.038, 0.035, 0.020]
+effects = [0.07, 0.005]

@@ -1,0 +1,3 @@
+# 1F storeroom: authored fixture/window sources from its room reading.
+inherit = "_SANCTUARY"
+source = "ROOM1180"

@@ -824,6 +824,63 @@ def pointed_ring(mesh, along, spring_y, half, radius, width, z_wall, z_front, ma
                        material, mid)
 
 
+def _hollow_lathe_inner(profile, raw, wall=2.0):
+    """Check a lathe's `inner_profile` (the bore of a bowl or a shade, open
+    at the top) against its outer `profile`: [radius, y] pairs from the
+    bottom up (y strictly descending); the bore's floor above the outer base
+    (its first radius may be 0, a point on the axis); its last point the
+    mouth, at the outer top's height with a radius > 0 and smaller than the
+    outer top's; everywhere at least `wall` inside the outer surface."""
+    inner = np.asarray(raw, dtype=float)
+    if (inner.ndim != 2 or inner.shape[1] != 2 or len(inner) < 2 or not np.isfinite(inner).all()
+            or (inner[:, 0] < 0).any() or not (np.diff(inner[:, 1]) < 0).all()):
+        raise ValueError("lathe inner_profile needs finite nonnegative radii ordered from bottom to top")
+    if inner[-1, 1] != profile[-1, 1] or not 0 < inner[-1, 0] < profile[-1, 0] - wall:
+        raise ValueError("lathe inner_profile must open at the outer top's height, inside its rim")
+    if not inner[0, 1] < profile[0, 1]:
+        raise ValueError("lathe inner_profile's floor must stand above the outer base")
+    # The outer radius at every height of the bore (and the bore's at every
+    # outer point within its range) leaves a wall.
+    ys_out, rs_out = profile[::-1, 1], profile[::-1, 0]          # ascending y for interp
+    ys_in, rs_in = inner[::-1, 1], inner[::-1, 0]
+    for y in np.concatenate([inner[:, 1], profile[(profile[:, 1] <= inner[0, 1]) & (profile[:, 1] >= inner[-1, 1]), 1]]):
+        if np.interp(y, ys_out, rs_out) - np.interp(y, ys_in, rs_in) < wall:
+            raise ValueError("lathe inner_profile comes through the outer surface")
+    return inner
+
+
+def hollow_lathe(mesh, x, z, outer, inner, material, inner_material, segments):
+    """A closed hollow solid of revolution: the outer surface with its base
+    capped, the bore's wall facing the axis with its floor facing up, and the
+    mouth's flat rim joining them at the top (profiles as _hollow_lathe_inner
+    checks them)."""
+    mesh.lathe(x, z, outer, material, segments=segments, caps=False)
+    def ring(radius, y):
+        return [(x + radius * math.cos(i * math.tau / segments), y, z + radius * math.sin(i * math.tau / segments))
+                for i in range(segments)]
+    if outer[0][0] > 0:
+        mesh.poly_away(list(reversed(ring(*outer[0]))), material, (x, outer[0][1] - 1, z))
+    for (r0, y0), (r1, y1) in zip(inner, inner[1:]):
+        lower, upper = ring(r0, y0), ring(r1, y1)
+        for i in range(segments):
+            j = (i + 1) % segments
+            pts = [lower[i], upper[i], upper[j]] if r0 <= 0 else [lower[i], upper[i], upper[j], lower[j]]
+            # The solid lies just outside the bore at this facet.
+            a = (i + 0.5) * math.tau / segments
+            r = (r0 + r1) / 2 + 1.0
+            mesh.poly_away(pts, inner_material, (x + r * math.cos(a), (y0 + y1) / 2, z + r * math.sin(a)))
+    if inner[0][0] > 0:                                   # the bore's flat floor, facing up into it
+        mesh.poly_away(ring(*inner[0]), inner_material, (x, inner[0][1] + 1, z))
+    (ro, y), (ri, _) = outer[-1], inner[-1]
+    outside, bore = ring(ro, y), ring(ri, y)
+    for i in range(segments):
+        j = (i + 1) % segments
+        a = (i + 0.5) * math.tau / segments
+        r = (ro + ri) / 2
+        mesh.poly_away([outside[i], outside[j], bore[j], bore[i]], material,
+                       (x + r * math.cos(a), y + 1, z + r * math.sin(a)))
+
+
 def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
     """A band on a zone edge (facing into the zone, like wall_rect) whose
     bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
@@ -2561,7 +2618,13 @@ class Builder:
                 segments = o.get("segments", 24)
                 if not isinstance(segments, int) or isinstance(segments, bool) or segments < 16:
                     raise ValueError("lathe needs at least 16 segments")
-                mesh.lathe(x, z, profile.tolist(), self.use(o.get("material", "wood")), segments=segments)
+                material = self.use(o.get("material", "wood"))
+                if "inner_profile" not in o:
+                    mesh.lathe(x, z, profile.tolist(), material, segments=segments)
+                else:
+                    inner = _hollow_lathe_inner(profile, o["inner_profile"])
+                    hollow_lathe(mesh, x, z, profile.tolist(), inner.tolist(), material,
+                                 self.use(o.get("inner_material", o.get("material", "wood"))), segments)
             elif kind == "cylinder":
                 x, z = o["at"]
                 material = self.use(o.get("material", "drum"))
@@ -3488,6 +3551,8 @@ _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
 def _shift_y(entry, keys, dy):
     if entry.get("kind") == "lathe":
         entry["profile"] = [[r, y + dy] for r, y in entry["profile"]]
+        if "inner_profile" in entry:
+            entry["inner_profile"] = [[r, y + dy] for r, y in entry["inner_profile"]]
     if entry.get("kind") == "pipe":
         # Pipe endpoints/bends are absolute XYZ points, unlike a rail's XZ
         # endpoints (whose height is the separate y/to_y field).

@@ -81,6 +81,7 @@ set(RE1_SOURCES
     src/game/Room.cpp
     src/game/ModernCamera.cpp
     src/game/QaMode.cpp
+    src/game/QaReport.cpp
     src/game/Profile.cpp
     src/game/ModernAim.cpp
     src/game/ModernStairs.cpp

@@ -155,6 +155,7 @@
     <ClCompile Include="src\game\Room.cpp" />
     <ClCompile Include="src\game\ModernCamera.cpp" />
     <ClCompile Include="src\game\QaMode.cpp" />
+    <ClCompile Include="src\game\QaReport.cpp" />
     <ClCompile Include="src\game\Profile.cpp" />
     <ClCompile Include="src\game\ModernAim.cpp" />
     <ClCompile Include="src\game\ModernStairs.cpp" />

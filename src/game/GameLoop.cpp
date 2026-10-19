@@ -30,6 +30,7 @@ extern bool Room3D_SuppressRoomMasks(void);  // Room3D.cpp
 extern void Room3D_LightingTick(void); // Port-only lighting animation clock
 extern void ModernCamera_Update(void);        // ModernCamera.cpp
 extern void QaMode_Update(void);              // QaMode.cpp
+extern void QaReport_Update(void);            // QaReport.cpp: Create+R3 / F12 bug reports
 
 // Forward declarations for functions only used within game_loop
 extern void FUN_00473f10(int* baseAddr, unsigned int bitIndex);
@@ -232,6 +233,8 @@ LAB_00480d7c:
                     ModernCamera_Update();
                     // Port addition: the RE1_QA play-test autopilot.
                     QaMode_Update();
+                    // Port addition: tester bug reports (diagnostic_files/).
+                    QaReport_Update();
                 }
 
                 // 0x00480de8-0x00480e89: Menu button detection

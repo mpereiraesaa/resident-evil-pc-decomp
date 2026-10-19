@@ -108,3 +108,14 @@ running with per-component full gate disabled; no V6 full-gate pass is claimed.
 Final full room gates and lighting/texture cache bakes remain required before
 main/guarded installation. The painting's final art fit/whole-room acceptance
 remain open alongside the other stairwell objects. No renderer changes.
+
+
+### Adopted city component and action-zone check (2026-10-20)
+
+Owned branch now adopts private C city canvas/25 closed frame/back parts, a shared roof height of -12100 (upper -5300), the non-overlapping zone9 roof patch, and the canopy/rod attachment. This is component progress, not room acceptance or installation. Reference ceiling rays, 59782-pixel old-gap comparison, nine upward rays, physical audit (173 objects, zero failures), exact source/upper geometry proof and full-size fixed/native reviews are under `build/qa/mansion-codex/polish-20261019-city/physical-trial-c`. Camera-hide metadata must be regenerated because roof walls renumber groups. All eleven current fixed renders and seven reached Jill component views were reviewed; several native views crop the picture or include actor occlusion.
+
+Eight isolated production views plus eight neutral diagnostic views were reviewed. The frame has a closed fine-linen rear and mitred walnut relief. Production rear renders are very dark; diagnostic vertex-colour override verifies material coverage without changing assets. Revised diagnostic poses show the whole frame above/below/behind. Canopy top/underside remain blurred brown and need material work; this pass only fixes its attachment to the roof. Source6 shows only part of the city; hidden panorama is explicitly reconstructed. Neither global source fit nor whole-room realism is accepted.
+
+The 2070/7070 slot1 action zone extends only its left edge to X16425, keeping right edge18800 and Z9500..11200. Fresh Chris tests at X16875 with normal Up then C show It's locked with layout enabled, and no response at the same lane disabled; both pre-action frames have no message. Four full-size frames reviewed. First Jill test selected Chris2070 rather than expected2071 and completed zero commands; rejected. Retry process ended143 before target loading and is also rejected. No Jill/full-width/return or unlocked-door acceptance yet. Native Jill city inspection separately did load2071 and reached7/7; it is not interaction proof.
+
+After installing missing private-venv scipy/scikit-image dependencies, the four fusion/genrecon tests pass. The three shared `owned_masks` KeyError regressions reported in mailbox#199 remain open pending owner fix; earlier release checks do not establish the broad suite is green. Main remains a1770fd, no changes from this component adopted on main or installed. Runner, lamp shapes/materials, remaining paintings/relief, rails/source-fit, missing blood writing, props collision, all-object reviews, final gates and both cache bakes remain open.

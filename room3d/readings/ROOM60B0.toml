@@ -44,6 +44,12 @@ door = [0.28, 0.19, 0.11]
 "wood.painting.horizontal" = [0.4, 0.25, 0.12]
 "paper.painting.back" = [0.4, 0.25, 0.12]
 
+
+# City picture physical walnut surround.
+"wood.city.base" = [0.3, 0.2, 0.1]
+"wood.city.horizontal" = [0.3, 0.2, 0.1]
+"wood.city.vertical" = [0.3, 0.2, 0.1]
+
 [lighting]
 ambient = [0.0195, 0.01575, 0.012]
 
@@ -53,7 +59,7 @@ ceiling = -6000
 open_ceiling = true
 [[zone]]            # junction under the tall stairwell
 box = [1800, 13300, 4650, 17100]
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 ceiling_material = "plaster.upper"
 ceiling_group = "hall_ceiling"
 [[zone]] # covered west part of the lower storeroom branch
@@ -67,7 +73,7 @@ open_sides = ["east"] # the full-height upper-zone wall below replaces this spli
 ceiling_group = "hall_ceiling"
 [[zone]]            # stairwell along the north wall
 box = [1800, 17100, 10850, 20232]
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 ceiling_material = "plaster.upper"
 ceiling_group = "hall_ceiling"
 
@@ -349,12 +355,12 @@ edge_material = "wood"
 [[object]] # Ceiling canopy; lower neck joins the hanging spindle.
 kind = "lathe"
 at = [4700, 15600]
-profile = [[22, -11300], [120, -11320], [180, -11360], [180, -11400]]
+profile = [[22, -12000], [120, -12020], [180, -12060], [180, -12100]]
 material = "iron"
 
 [[object]] # Continuous closed hanging spindle.
 kind = "pipe"
-from = [4700, -11300, 15600]
+from = [4700, -12000, 15600]
 to = [4700, -6410, 15600]
 radius = 22
 material = "iron"
@@ -524,7 +530,7 @@ level = 1
 floor = -6800
 wall_material = "plaster.upper"
 ceiling_material = "plaster.upper"
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 floor_material = "planks.upper"
 [[zone]] # gallery, open toward the stair hall
 box = [1800, 10710, 10850, 13300]
@@ -532,7 +538,7 @@ level = 1
 floor = -6800
 wall_material = "plaster.upper"
 ceiling_material = "plaster.upper"
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 floor_material = "planks.upper"
 open_sides = ["north"]
 [[zone]] # corridor continues east of the stair opening
@@ -541,7 +547,7 @@ level = 1
 floor = -6800
 wall_material = "plaster.upper"
 ceiling_material = "plaster.upper"
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 floor_material = "planks.upper"
 floor_along = "x"
 [[zone]]
@@ -550,7 +556,7 @@ level = 1
 floor = -6800
 wall_material = "plaster.upper"
 ceiling_material = "plaster.upper"
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 floor_material = "planks.upper"
 floor_along = "x"
 [[zone]] # east upstairs leg
@@ -559,19 +565,21 @@ level = 1
 floor = -6800
 wall_material = "plaster.upper"
 ceiling_material = "plaster.upper"
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 floor_material = "planks.upper"
 [[zone]] # full-height east stairwell wall; no unsupported trim at the upper floor
-box = [1800, 13300, 10850, 17100]
+box = [4650, 13300, 10850, 17100]
 level = 1
-floor = 0 # wall starts at the lower floor; open_floor/open_ceiling keep the void
+floor = 0 # wall starts at lower floor; open_floor preserves the stairwell below the closed roof
 wall_material = "plaster"
 ceiling_material = "plaster.upper"
-ceiling = -11600
+ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
 open_floor = true
-open_ceiling = true
+open_ceiling = false
 open_sides = ["west", "north", "south"]
 cornice = 0
+
+ceiling_group = "hall_ceiling"
 
 [[slab]] # gallery rim: its underside is visible from the lower hall
 box = [1800, 13050, 8850, 13300]
@@ -738,13 +746,16 @@ art_exclusive = true
 level = 1
 wall = "east"
 line = 31302
-span = [7475, 11890]
-y = [-11700, -8600]
-frame = "wood"
+span = [7575, 11790]
+y = [-11600, -8700]
+frame = "wood.city.base"
 mirror = false
 art_room = "ROOM2070"
 art_dy = -6800
 art_camera = 6
+picture = "codex-stairwell-city-painting-v1"
+art_margin = 0
+
 [[object]]
 kind = "rug"
 level = 1
@@ -1818,3 +1829,263 @@ gain = 1.0
 uv_origin = [4569.548387096775, -2130.0, 11270.0]
 uv_axes = "zy"
 uv_period = [150, 150]
+
+# City canvas back and mitred profile; hidden construction inferred.
+
+[[object]] # city physical component 94
+kind = "panel"
+level = 1
+corners = [[31234.0, -11600.0, 7575.0], [31234.0, -11600.0, 11790.0], [31234.0, -8700.0, 11790.0], [31234.0, -8700.0, 7575.0]]
+thickness = 24
+material = "flatart.8"
+back_material = "paper.painting.back"
+edge_material = "paper.painting.back"
+
+[[object]] # city physical component 95
+kind = "panel"
+level = 1
+corners = [[31192.0, -8590.0, 11900.0], [31192.0, -8490.0, 12000.0], [31192.0, -8490.0, 7365.0], [31192.0, -8590.0, 7465.0]]
+thickness = 110
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 96
+kind = "panel"
+level = 1
+corners = [[31192.0, -11710.0, 11900.0], [31192.0, -11810.0, 12000.0], [31192.0, -8490.0, 12000.0], [31192.0, -8590.0, 11900.0]]
+thickness = 110
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 97
+kind = "panel"
+level = 1
+corners = [[31192.0, -11710.0, 7465.0], [31192.0, -11810.0, 7365.0], [31192.0, -11810.0, 12000.0], [31192.0, -11710.0, 11900.0]]
+thickness = 110
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 98
+kind = "panel"
+level = 1
+corners = [[31192.0, -8590.0, 7465.0], [31192.0, -8490.0, 7365.0], [31192.0, -11810.0, 7365.0], [31192.0, -11710.0, 7465.0]]
+thickness = 110
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 99
+kind = "panel"
+level = 1
+corners = [[31190.0, -8700.0, 11790.0], [31190.0, -8682.0, 11808.0], [31190.0, -8682.0, 7557.0], [31190.0, -8700.0, 7575.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 100
+kind = "panel"
+level = 1
+corners = [[31190.0, -11600.0, 11790.0], [31190.0, -11618.0, 11808.0], [31190.0, -8682.0, 11808.0], [31190.0, -8700.0, 11790.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 101
+kind = "panel"
+level = 1
+corners = [[31190.0, -11600.0, 7575.0], [31190.0, -11618.0, 7557.0], [31190.0, -11618.0, 11808.0], [31190.0, -11600.0, 11790.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 102
+kind = "panel"
+level = 1
+corners = [[31190.0, -8700.0, 7575.0], [31190.0, -8682.0, 7557.0], [31190.0, -11618.0, 7557.0], [31190.0, -11600.0, 7575.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 103
+kind = "panel"
+level = 1
+corners = [[31190.0, -8682.0, 11808.0], [31176.0, -8646.0, 11844.0], [31176.0, -8646.0, 7521.0], [31190.0, -8682.0, 7557.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 104
+kind = "panel"
+level = 1
+corners = [[31190.0, -11618.0, 11808.0], [31176.0, -11654.0, 11844.0], [31176.0, -8646.0, 11844.0], [31190.0, -8682.0, 11808.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 105
+kind = "panel"
+level = 1
+corners = [[31190.0, -11618.0, 7557.0], [31176.0, -11654.0, 7521.0], [31176.0, -11654.0, 11844.0], [31190.0, -11618.0, 11808.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 106
+kind = "panel"
+level = 1
+corners = [[31190.0, -8682.0, 7557.0], [31176.0, -8646.0, 7521.0], [31176.0, -11654.0, 7521.0], [31190.0, -11618.0, 7557.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 107
+kind = "panel"
+level = 1
+corners = [[31176.0, -8646.0, 11844.0], [31168.0, -8548.0, 11942.0], [31168.0, -8548.0, 7423.0], [31176.0, -8646.0, 7521.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 108
+kind = "panel"
+level = 1
+corners = [[31176.0, -11654.0, 11844.0], [31168.0, -11752.0, 11942.0], [31168.0, -8548.0, 11942.0], [31176.0, -8646.0, 11844.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 109
+kind = "panel"
+level = 1
+corners = [[31176.0, -11654.0, 7521.0], [31168.0, -11752.0, 7423.0], [31168.0, -11752.0, 11942.0], [31176.0, -11654.0, 11844.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 110
+kind = "panel"
+level = 1
+corners = [[31176.0, -8646.0, 7521.0], [31168.0, -8548.0, 7423.0], [31168.0, -11752.0, 7423.0], [31176.0, -11654.0, 7521.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 111
+kind = "panel"
+level = 1
+corners = [[31168.0, -8548.0, 11942.0], [31176.0, -8508.0, 11982.0], [31176.0, -8508.0, 7383.0], [31168.0, -8548.0, 7423.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 112
+kind = "panel"
+level = 1
+corners = [[31168.0, -11752.0, 11942.0], [31176.0, -11792.0, 11982.0], [31176.0, -8508.0, 11982.0], [31168.0, -8548.0, 11942.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 113
+kind = "panel"
+level = 1
+corners = [[31168.0, -11752.0, 7423.0], [31176.0, -11792.0, 7383.0], [31176.0, -11792.0, 11982.0], [31168.0, -11752.0, 11942.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 114
+kind = "panel"
+level = 1
+corners = [[31168.0, -8548.0, 7423.0], [31176.0, -8508.0, 7383.0], [31176.0, -11792.0, 7383.0], [31168.0, -11752.0, 7423.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 115
+kind = "panel"
+level = 1
+corners = [[31176.0, -8508.0, 11982.0], [31190.0, -8490.0, 12000.0], [31190.0, -8490.0, 7365.0], [31176.0, -8508.0, 7383.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 116
+kind = "panel"
+level = 1
+corners = [[31176.0, -11792.0, 11982.0], [31190.0, -11810.0, 12000.0], [31190.0, -8490.0, 12000.0], [31176.0, -8508.0, 11982.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[object]] # city physical component 117
+kind = "panel"
+level = 1
+corners = [[31176.0, -11792.0, 7383.0], [31190.0, -11810.0, 7365.0], [31190.0, -11810.0, 12000.0], [31176.0, -11792.0, 11982.0]]
+thickness = 2
+material = "wood.city.horizontal"
+back_material = "wood.city.horizontal"
+edge_material = "wood.city.horizontal"
+
+[[object]] # city physical component 118
+kind = "panel"
+level = 1
+corners = [[31176.0, -8508.0, 7383.0], [31190.0, -8490.0, 7365.0], [31190.0, -11810.0, 7365.0], [31176.0, -11792.0, 7383.0]]
+thickness = 2
+material = "wood.city.vertical"
+back_material = "wood.city.vertical"
+edge_material = "wood.city.vertical"
+
+[[exemplar]] # city frame grain follows board
+material = "wood.city.base"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.6
+uv_origin = [31232, -8700, 7575]
+uv_axes = "zy"
+uv_period = [210, 3100]
+
+[[exemplar]] # city frame grain follows board
+material = "wood.city.vertical"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.6
+uv_origin = [31232, -8700, 7575]
+uv_axes = "zy"
+uv_period = [210, 3100]
+
+[[exemplar]] # city frame grain follows board
+material = "wood.city.horizontal"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.6
+uv_origin = [31232, -8700, 7575]
+uv_axes = "yz"
+uv_period = [210, 4415]

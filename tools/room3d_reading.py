@@ -1851,6 +1851,9 @@ class Builder:
             glow = self.use(s.get("glass", "glow"))
             x, y, z = self._wall_point(s["wall"], s["at"], s.get("line"))
             dx, dz = SIDES[s["wall"]][0], SIDES[s["wall"]][2]
+            if s.get("style") == "swan":
+                furniture.swan_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=s.get("glass", "shade"))
+                continue
             candles = s.get("candles", 3)
             # Brass backplate on the wall, an arm from it to each candle cup
             # (the arms connect: a cup never floats), a candle in each cup
@@ -2312,13 +2315,21 @@ class Builder:
                     xb = xa + run
                     def nose(x):
                         f = (x - x0) / (x1 - x0) if direction == "east" else (x1 - x) / (x1 - x0)
-                        return base - f * (base - top) - 250
+                        return base - f * (base - top) - st.get("string_height", 250)
                     def soffit(x):
                         f = (x - x0) / (x1 - x0) if direction == "east" else (x1 - x) / (x1 - x0)
                         return min(floor, base - f * (base - top) + rise + 20)
                     for zs, flip in ((z0, True), (z1, False)):    # outward: -z at z0, +z at z1
                         pts = [(xa, soffit(xa), zs), (xa, nose(xa), zs), (xb, nose(xb), zs), (xb, soffit(xb), zs)]
                         mesh.poly(list(reversed(pts)) if flip else pts, wood)
+                    if st.get("wall_string") in ("south", "north"):
+                        # The string on the wall side: a board 30 proud of the wall, its face
+                        # looking into the flight over the treads, and its top edge.
+                        zw, zb_ = (z0, z0 + 30) if st["wall_string"] == "south" else (z1, z1 - 30)
+                        face = [(xa, soffit(xa), zb_), (xa, nose(xa), zb_), (xb, nose(xb), zb_), (xb, soffit(xb), zb_)]
+                        mesh.poly_away(face, wood, ((xa + xb) / 2, (nose(xa) + soffit(xa)) / 2, zw))
+                        edge = [(xa, nose(xa), zw), (xb, nose(xb), zw), (xb, nose(xb), zb_), (xa, nose(xa), zb_)]
+                        mesh.poly_away(edge, wood, ((xa + xb) / 2, (nose(xa) + soffit(xa)) / 2, (zw + zb_) / 2))
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
             elif st.get("string"):  # the same for open north/south flights
                 wood = self.use(st.get("string_material", "wood"))
@@ -2329,7 +2340,7 @@ class Builder:
                 for i in range(steps):
                     za = z0 + i * run if direction == "north" else z1 - (i + 1) * run
                     zb = za + run
-                    nose = [base - climbed(z) * (base - top) - 250 for z in (za, zb)]
+                    nose = [base - climbed(z) * (base - top) - st.get("string_height", 250) for z in (za, zb)]
                     soffit = [min(floor, base - climbed(z) * (base - top) + rise + 20) for z in (za, zb)]
                     for xs, flip in ((x0, False), (x1, True)):  # outward: -x at x0, +x at x1
                         pts = [(xs, soffit[0], za), (xs, nose[0], za), (xs, nose[1], zb), (xs, soffit[1], zb)]

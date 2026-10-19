@@ -11,35 +11,29 @@ door_art = true   # door leaves textured from the art, in real openings (docs/RO
 # tiles from a clean square of its own art.
 static_paint = true
 static_gain = 2.2
-static_brightness = { "wood" = 0.8, "stone" = 1.0, "wallpaper.scallops" = 0.5, "wallpaper.triangles" = 1.1 }
-[[exemplar]]        # the marbled olive wall, cam3
-material = "wallpaper"
-camera = 3
-at = [6354, -3075, 9225]
-side = 900
-a = [6354, -3075, 10125]
-b = [6354, -3975, 9225]
-contrast = 0.6      # its veins repeated as stripes down the long walls
-[[exemplar]]        # the panelled dado, cam1's north passage
-material = "panel"
-camera = 1
-at = [12173, -300, 17928]
-side = 900
-a = [13073, -300, 17928]
-b = [12173, -1200, 17928]
-[[exemplar]]        # floorboards, cam3
-material = "planks"
-camera = 3
-at = [3380, 0, 7768]
-side = 900
-[[exemplar]]        # the warm plaster between the ceiling beams, cam1
-material = "coffer"
-camera = 1
-at = [7800, -5400, 19000]
+static_brightness = { "wood" = 0.3, "panel" = 0.34, "planks" = 0.36, "coffer" = 0.7, "wallpaper" = 0.75, "glass_dark" = 0.45, "stone" = 0.35, "wallpaper.scallops" = 0.5, "wallpaper.triangles" = 1.1 }
+[[exemplar]]        # the marbled olive wall: generated 4K from cam1's wall, hue from its lit part
+material = "wallpaper"   # (build/texgen/library/olive-marble-paper.png)
+texture = "olive-marble-paper"
+tile = 4000
+side = 2000
+contrast = 0.35   # the art's veins are faint hairlines on a smooth wall
+[[exemplar]]        # the panelled dado, trim, beams and stair: generated 4K mahogany from cam1's
+material = "panel"  # dado (build/texgen/library/mahogany.png)
+texture = "mahogany-warm"   # recoloured to cam1's red dado, its grain softened
+tile = 1500
+side = 750
+[[exemplar]]        # floorboards: generated 4K from cam1's floor, seams between boards
+material = "planks" # (build/texgen/library/red-floorboards.png)
+texture = "red-floorboards-warm"   # recoloured to cam1's red-brown boards
+tile = 2000
 side = 1000
-a = [8800, -5400, 19000]
-b = [7800, -5400, 20000]
-contrast = 0.5      # its stains repeated as a grid of marks across the ceiling
+grout = { width = 8, color = [12, 6, 4], every = 250, boards = true }
+[[exemplar]]        # the ceiling between the beams: generated 4K stained plaster, hue from cam2's
+material = "coffer" # (build/texgen/library/stained-ceiling-clean.png; its pock marks healed)
+texture = "stained-ceiling-clean"
+tile = 3000
+side = 1500
 [[exemplar]]        # the frieze's scallop rows over the rail, cam5's south wall
 material = "wallpaper.scallops"
 camera = 5
@@ -51,28 +45,29 @@ contrast = 0.7
 [[exemplar]]        # the frieze's triangle rows, the west leg's east wall in cam4
 material = "wallpaper.triangles"
 camera = 4
-at = [6354, -1500, 8500]
-side = 950
-a = [6354, -1500, 9450]
+at = [6354, -1650, 8500]   # clear of the chair rail: from -1500 its mirror put the rail through every band
+side = 800
+a = [6354, -1650, 9300]
 b = [6354, -2450, 8500]
 contrast = 0.7
-[[exemplar]]        # window glass: a pane of the nearest west window, cam2
-material = "glass_dark"
-camera = 2
-at = [1972, -2600, 16750]
-side = 500
-a = [1972, -2600, 17250]
-b = [1972, -3100, 16750]
+[[exemplar]]        # window glass: night outside, a faint sheen (build/texgen/library/night-glass.png;
+material = "glass_dark"   # cam2's pane square held the frame and frieze, smeared over cam0's near window)
+texture = "night-glass"
+tile = 1200
+side = 600
+[[exemplar]]        # the sconces' tulip glass: milky opal clouds (build/texgen/library/opal-glass.png)
+material = "shade"
+texture = "opal-glass"
+tile = 1600
+side = 800
 [[exemplar]]        # trim, casings, beams, stair: the dado's wood
 material = "wood"
 like = "panel"
-[[exemplar]]        # the column's dark marble shaft, face on to cam2
-material = "stone"
-camera = 2
-at = [4100, -2400, 13849]
-side = 300
-a = [4400, -2400, 13849]
-b = [4100, -2700, 13849]
+[[exemplar]]        # the column's dark marble shaft: the wall's veins in cam2's shaft colour (build/texgen/
+material = "stone"  # library/verde-column.png; cam2's 300 square painted a red stripe down it)
+texture = "verde-column"
+tile = 1200
+side = 600
 
 [shell]
 floor = 0
@@ -144,8 +139,10 @@ top = -4600
 steps = 16
 tread_material = "wood"
 string = true
+wall_string = "south"   # cams 3, 4: a closed string board along the south wall over the treads
+string_height = 350   # over the pitch line: at 250 each 288 rise poked its step corners above the board
 soffit_material = "wood"   # the flight's underside is dark wood (cams 3, 4, 5)
-rails = [{ side = "north" }]
+rails = [{ side = "north", baluster = "turned" }]   # cam4: chunky turned balusters
 
 [[window]]           # cam1 end window, cam2 nearest deep frame
 wall = "west"
@@ -206,29 +203,38 @@ recess = 300           # set deep into the wall: the art's boxed reveals (cams 1
 [[sconce]]           # cam2: two sconces on the west leg's east wall
 wall = "east"
 at = [-4000, 15800]
-candles = 1
-glass = "shade"   # cream tulip glass (cams 1, 2)
+style = "swan"    # oval plate, swan-neck arm, tulip glass hanging mouth down (cams 1-3, 5)
+glass = "shade"
 strength = 0.40
 reach = 3600
 [[sconce]]
 wall = "east"
 at = [-4000, 12300]
-candles = 1
-glass = "shade"   # cream tulip glass (cams 1, 2)
+style = "swan"    # oval plate, swan-neck arm, tulip glass hanging mouth down (cams 1-3, 5)
+glass = "shade"
 strength = 0.40
 reach = 3600
 [[sconce]]           # cam0 right wall, near the end door
 wall = "south"
 at = [-3900, 16800]
-candles = 1
-glass = "shade"   # cream tulip glass (cams 1, 2)
+style = "swan"    # oval plate, swan-neck arm, tulip glass hanging mouth down (cams 1-3, 5)
+glass = "shade"
 strength = 0.40
 reach = 3600
-[[sconce]]           # cam3/cam4 far wall of the stair passage
-wall = "south"
-at = [-3600, 12500]
-candles = 1
-glass = "shade"   # cream tulip glass (cams 1, 2)
+[[sconce]]           # the west leg's south end wall over the stair foot: triangulated on cam3 (z 2399 at
+wall = "south"       # y -4200, x 4330)
+line = 2448
+at = [-4150, 4330]
+style = "swan"
+glass = "shade"
+strength = 0.40
+reach = 3600
+[[sconce]]           # the stair passage's east end wall: triangulated on cams 4 and 5 (x 13536 at y -4250,
+wall = "east"        # z 6700-6760); cam5 looks up at its glass from below
+line = 13536
+at = [-4200, 6740]
+style = "swan"    # oval plate, swan-neck arm, tulip glass hanging mouth down (cams 1-3, 5)
+glass = "shade"
 strength = 0.40
 reach = 3600
 
@@ -240,6 +246,30 @@ kind = "wall_band"
 wall = "north"
 line = 21672
 span = [2232, 19800]   # one wall with the west leg's north end: the frieze runs its whole length
+y = [-2400, -1400]
+material = "wallpaper.triangles"
+rail = false
+[[object]]          # the west wall's triangles over the rail (cam0's left wall)
+kind = "wall_band"
+wall = "west"
+line = 2232
+span = [2448, 21672]
+y = [-2400, -1400]
+material = "wallpaper.triangles"
+rail = false
+[[object]]          # the west leg's east wall (cam4's left, cam2's left)
+kind = "wall_band"
+wall = "east"
+line = 6354
+span = [8424, 17928]
+y = [-2400, -1400]
+material = "wallpaper.triangles"
+rail = false
+[[object]]          # the north passage's south wall (cam1's right)
+kind = "wall_band"
+wall = "south"
+line = 17928
+span = [6354, 19800]
 y = [-2400, -1400]
 material = "wallpaper.triangles"
 rail = false

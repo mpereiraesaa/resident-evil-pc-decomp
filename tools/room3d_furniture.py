@@ -632,6 +632,67 @@ def globe_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="brass", scal
     mesh.lathe(cx, cz, profile, globe, segments=14)
 
 
+def swan_lamp(mesh, wall_point, out_dir, use, glass="shade", metal="brass", lobes=6):
+    """A wall lamp of the 1F left stairs (ROOM1010 cams 1-3, 5): an oval
+    dished brass plate, a swan-neck arm rising out of its foot, arching over
+    and down, and a tulip glass hanging from it mouth down, the mouth
+    flared in `lobes` scallops (cam5 sees it from below as a hexagon). The
+    glass is a closed shell: outside, inside and the rim between."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    brass, bowl = use(metal), use(glass)
+
+    def P(out, up, side=0.0):
+        return (x + dx * out - dz * side, y - up, z + dz * out + dx * side)
+    n = 16
+    rings = [(1.0, 0), (1.0, 16), (0.82, 32), (0.5, 44)]
+    plate = [[P(out, 120 * s * math.sin(math.tau * k / n), 78 * s * math.cos(math.tau * k / n)) for k in range(n)]
+             for s, out in rings]
+    inside = P(20, 0)
+    mesh.poly_away(plate[0], brass, inside)
+    for a, b in zip(plate, plate[1:]):
+        for k in range(n):
+            mesh.poly_away([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]], brass, inside)
+    mesh.poly_away(plate[-1], brass, inside)
+    # The neck: one cubic curve out of the plate's foot, over, and down onto the glass.
+    ctrl = [(40, -50), (130, -40), (180, 330), (345, 140)]
+    arm = []
+    for i in range(13):
+        t = i / 12
+        w = ((1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3)
+        arm.append(P(sum(k * c[0] for k, c in zip(w, ctrl)), sum(k * c[1] for k, c in zip(w, ctrl))))
+    emit_swept_pipe(mesh, {"from": list(arm[0]), "via": [list(p) for p in arm[1:-1]], "to": list(arm[-1]),
+                           "radii": [[17 - 4 * i / 12] * 2 for i in range(13)], "segments": 16}, brass)
+    cx, cz = x + dx * 345, z + dz * 345
+    mesh.lathe(cx, cz, [(30, y - 150), (30, y - 128), (22, y - 112)], brass, segments=12)
+    # The tulip, top (up 124) to mouth (up -110): (radius, up, lobe depth).
+    tulip = [(24, 124, 0.0), (44, 104, 0.0), (72, 62, 0.01), (96, 4, 0.02), (110, -52, 0.035), (116, -86, 0.05),
+             (124, -110, 0.06)]
+    m = 24
+
+    def ring(r, up, lobe, shrink):
+        return [(cx + (r * (1 + lobe * math.cos(lobes * math.tau * k / m)) - shrink) * math.cos(math.tau * k / m),
+                 y - up,
+                 cz + (r * (1 + lobe * math.cos(lobes * math.tau * k / m)) - shrink) * math.sin(math.tau * k / m))
+                for k in range(m)]
+    outer = [ring(r, up, lobe, 0) for r, up, lobe in tulip]
+    inner = [ring(r, up - (8 if i == 0 else 0), lobe, 7) for i, (r, up, lobe) in enumerate(tulip)]
+    mid = (cx, y - 40, cz)
+    for a, b in zip(outer, outer[1:]):
+        for k in range(m):
+            mesh.poly_away([a[k], a[(k + 1) % m], b[(k + 1) % m], b[k]], bowl, mid)
+    for a, b in zip(inner, inner[1:]):     # the inside faces the axis
+        for k in range(m):
+            q = [a[k], a[(k + 1) % m], b[(k + 1) % m], b[k]]
+            c = np.mean(np.array(q), axis=0)
+            mesh.poly_away(q, bowl, tuple(c + (c - np.array((cx, c[1], cz)))))
+    for k in range(m):                     # the rim at the mouth
+        q = [outer[-1][k], outer[-1][(k + 1) % m], inner[-1][(k + 1) % m], inner[-1][k]]
+        mesh.poly_away(q, bowl, (cx, y + 50, cz))         # the glass lies above it
+    mesh.poly_away(outer[0], bowl, mid)                   # the top, 8 thick over the inside's
+    mesh.poly_away(inner[0], bowl, (cx, y - 200, cz))
+
+
 def tulip_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="iron", plate="brass"):
     """A wall lamp of the tea-room passage (ROOM1040): a round dished plate
     on the wall, an arm curving out and up to a turned stem with a scroll

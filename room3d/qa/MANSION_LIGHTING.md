@@ -229,3 +229,34 @@ Evidence in `build/qa/mansion-atmosphere/`:
 Final executable/cache installation and production-folder smoke are recorded
 below after the last PNG optimization build. Earlier interrupted production
 smoke remains an explicit non-pass.
+
+### Performance release installation (2026-10-19)
+
+Source commit `8aa4a6f` is on main. Linux and Windows 32-bit builds pass, as do
+15 focused Python checks, 168 generated Deflate cases, concurrent real-texture
+PNG parity, cache/cancellation/reference shading, stair revision and mip tests.
+The platform boundary check passes; seven cached shader programs match source.
+
+The guarded performance plan changed 45 files (executable plus 44 caches),
+retaining the v5 authored rooms. Receipt:
+`build/room3d-playtest/backup-20261019-180326-mansion-lighting/receipt.json`,
+status `installed_verified`. All 2,343 planned destination hashes were rechecked
+with zero mismatches. Installed executable SHA256:
+`324892f88208ceaa08466bfe19923c17d14171ad51651a823328cd8b00b703f3`.
+
+`performance-final-jill` exercises the final decoder build over two return-room
+IDs. All six full-size captures were reviewed and bound to frozen geometry,
+materials and rigs. Final hall model/material preparation is 7.8–8.1 seconds;
+cached preparation is 64–66 ms, with 46–84 ms render-thread buffer uploads.
+These fixture views do not establish normal traversal or combat acceptance.
+
+`installed-v5-performance-smoke/result.json`: **passed** in 42.14 seconds using
+normal new-game inputs from the actual play folder, installed executable and
+unchanged 1280×960/SMAA/interpolation/mod configuration. Diagnostic capture is
+1280×960, reviewed full-size: actual hall geometry/character and local lighting
+present, `modern_lighting=true`, camera mode `modern`. Configuration bytes are
+unchanged. This is a startup smoke, not an end-to-end playthrough or uninterrupted
+FMV/frame-pacing certification. Hall mesh/material preparation was 8,827 ms;
+cache read/preparation 65.5 ms; initial/final uploads 70.8/55.3 ms.
+All owned test processes stopped. Ordinary intro/mansion playtesting by the user
+is still needed for subjective atmosphere, motion and broader gameplay coverage.

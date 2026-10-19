@@ -50,6 +50,9 @@ door = [0.28, 0.19, 0.11]
 "wood.city.horizontal" = [0.3, 0.2, 0.1]
 "wood.city.vertical" = [0.3, 0.2, 0.1]
 
+"runner.back" = [0.3, 0.2, 0.1]
+"runner.binding" = [0.3, 0.2, 0.1]
+
 [lighting]
 ambient = [0.0195, 0.01575, 0.012]
 
@@ -756,54 +759,33 @@ art_camera = 6
 picture = "codex-stairwell-city-painting-v1"
 art_margin = 0
 
-[[object]]
-kind = "rug"
+[[object]] # closed runner section; shared world UVs keep the pattern continuous
+kind = "panel"
 level = 1
-box = [4500, 11050, 12500, 12800]
-material = "runner.upper"
-art = true
-mirror = false
-art_room = "ROOM2070"
-art_dy = -6800
-
+corners = [[4500, -6812, 11050], [12500, -6812, 11050], [12500, -6812, 12800], [4500, -6812, 12800]]
 thickness = 16
-edge_material = "runner.upper"
-art_occlusion = false
-art_margin = 0
-min_density = 0.001 # actual far floor pixels; default rejects13% of the runner
-art_camera = 1
-[[object]]
-kind = "rug"
+material = "runner.upper"
+back_material = "runner.back"
+edge_material = "runner.binding"
+
+[[object]] # closed runner section; shared world UVs keep the pattern continuous
+kind = "panel"
 level = 1
-box = [12500, 11050, 22000, 12800]
-material = "runner.upper"
-art = true
-mirror = false
-art_room = "ROOM2070"
-art_dy = -6800
-
+corners = [[12500, -6812, 11050], [22000, -6812, 11050], [22000, -6812, 12800], [12500, -6812, 12800]]
 thickness = 16
-edge_material = "runner.upper"
-art_occlusion = false
-art_margin = 0
-min_density = 0.001 # actual far floor pixels; default rejects13% of the runner
-art_camera = 2
-[[object]]
-kind = "rug"
+material = "runner.upper"
+back_material = "runner.back"
+edge_material = "runner.binding"
+
+[[object]] # closed runner section; shared world UVs keep the pattern continuous
+kind = "panel"
 level = 1
-box = [22000, 11050, 30700, 12800]
-material = "runner.upper"
-art = true
-mirror = false
-art_room = "ROOM2070"
-art_dy = -6800
-
+corners = [[22000, -6812, 11050], [30700, -6812, 11050], [30700, -6812, 12800], [22000, -6812, 12800]]
 thickness = 16
-edge_material = "runner.upper"
-art_occlusion = false
-art_margin = 0
-min_density = 0.001 # actual far floor pixels; default rejects13% of the runner
-art_camera = 6
+material = "runner.upper"
+back_material = "runner.back"
+edge_material = "runner.binding"
+
 [[exemplar]] # ROOM2070 camera0's actual landing boards, marked source reviewed
 material = "planks.upper"
 room = "ROOM2070"
@@ -815,17 +797,17 @@ dy = -6800
 side = 500
 contrast = 0.5
 gain = 3.0
-[[exemplar]] # source2 runner weave; closed edges/underside share real carpet art
+[[exemplar]] # source2-guided reconstructed woven repeat; no photographed wall/rail shadows
 material = "runner.upper"
-room = "ROOM2070"
-camera = 2
-at = [17450, -6800, 11950]
-a = [17650, -6800, 11950]
-b = [17450, -6800, 12150]
-dy = -6800
+texture = "codex-stairwell-runner-v1"
+tile = 400
 side = 200
-contrast = 0.5
-gain = 1.8
+contrast = 0.85
+gain = 0.7
+uv_origin = [4500, -6800, 11050]
+uv_axes = "xz"
+uv_period = [3500, 1750]
+
 [[object]] # newel plinth: keeps the measured cap at x3655, y-2280 on the entry treads
 kind = "box"
 box = [3525, 17390, 3785, 17650]
@@ -2089,3 +2071,22 @@ gain = 0.6
 uv_origin = [31232, -8700, 7575]
 uv_axes = "yz"
 uv_period = [210, 4415]
+
+[[exemplar]] # separate woven backing; hidden construction inferred
+material = "runner.back"
+texture = "codex-canvas-backing-v1"
+tile = 400
+side = 200
+contrast = 0.8
+gain = 0.55
+uv_origin = [4500, -6800, 11050]
+uv_axes = "xz"
+uv_period = [150, 150]
+
+[[exemplar]] # fine binding with face-aligned UVs, including thin vertical edges
+material = "runner.binding"
+texture = "codex-canvas-backing-v1"
+tile = 150
+side = 75
+contrast = 0.8
+gain = 0.55

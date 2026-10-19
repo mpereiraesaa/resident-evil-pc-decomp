@@ -1,14 +1,16 @@
 {
-  "status": "Private runner material candidate; not adopted",
+  "status": "Adopted component on owned branch; room QA/gates still open, not installed",
   "generator": "built-in image_gen",
   "asset": "build/texgen/library/codex-stairwell-runner-v1.png",
   "sha256": "921d880bc8e8b2e855bbe1ef0de3cc07cc73268500181ecfeec2abf60a406184",
   "prompt": "Use case: precise-object-edit. Asset type: diffuse UV texture for the existing long carpet runner in a faithful Resident Evil mansion reconstruction. Reference image is the original HD corridor view, especially its lower foreground carpet. Create a clean orthographic top-down scan of one lengthwise repeat of that SAME worn patterned runner: muted warm ivory/taupe ground, deep burgundy-brown stylised floral/diamond lozenge motifs, narrow darker longitudinal side borders. Match the pattern scale and subdued colours visible in the reference; no ornate gold Persian medallion, no red solid field. The carpet runs LEFT TO RIGHT across the output image; its entire width runs top to bottom. Thin matching straight longitudinal border bands along TOP and BOTTOM, about 8 percent width each. Pattern should continue seamlessly through LEFT and RIGHT edges, with no transverse end border, fringe or tassels. Dense fine realistic wool weave, subtly worn pile and restrained natural dye variation, crisp small motifs. Flat uniform diffuse scan lighting, no corridor shadows, bright patches or perspective. Image filled entirely by carpet edge-to-edge, no visible floor, wood, wall, railing, lamps or frame. No text, watermark or signature. Landscape about 2:1 aspect. This is a clean reconstructed material reference, not a room render. Preserve the carpet's recognisable muted ivory/dark burgundy scattered lozenge floral character.",
   "reference": "build/hd-backgrounds/Stage2/RC2072.webp",
   "limits": [
-    "Reconstructed repeat guided by source2, not recovered source pixels.",
-    "Five contextual views and source cameras1/2/6 reviewed for A; C keeps its top texture/UVs but adds separate closed backing and binding.",
-    "C neutral side/end views show fine binding; three rear coverage views crop longitudinal extents. Native walk, full-object orbits, exact seam/source matching and final gates remain open."
+    "Reconstructed repeat guided by source2, not recovered source pixels; source motif differs in finer detail.",
+    "Five A contextual and three fixed-source views reviewed; C retains top texture/UVs and adds closed backing/binding.",
+    "C five neutral side/rear coverage views and three whole individual rear views reviewed.",
+    "C native5/5 poses reached and reviewed: entry not runner credit, three readable runner views, final end view heavily actor-obscured. Strong hard-edged modern shadow regions remain, no renderer edits.",
+    "B audit173objects0failures; C fresh audit pending. Whole-room gates/caches/continuous full-room walk remain open."
   ],
   "private_candidate": "build/qa/mansion-codex/polish-20261019-runner/physical-trial-c"
 }

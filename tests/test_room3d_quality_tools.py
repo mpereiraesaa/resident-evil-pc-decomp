@@ -1101,6 +1101,30 @@ class StretchTests(unittest.TestCase):
             self.assertNotIn('action_zone', load_reading(upper))   # slots belong to one RDT room
 
 
+class BellLampTests(unittest.TestCase):
+    """The 2F stairs' bell lamps; `arm` picks the curled arm's metal."""
+    LAMP = '[[wall_lamp]]\nstyle = "bell"\nwall = "west"\nat = [-2400, 5000]\n'
+
+    @staticmethod
+    def materials(mesh):
+        used, current = [], None
+        for line in mesh.lines:
+            if line.startswith('usemtl '):
+                current = line.split()[1]
+            elif line.startswith('f '):
+                used.append(current)
+        return used
+
+    def test_arm_defaults_to_iron_and_takes_another_metal(self):
+        _, plain = build(self.LAMP)
+        _, brass = build(self.LAMP + 'arm = "brass"\n')
+        a, b = self.materials(plain), self.materials(brass)
+        self.assertIn('iron', a)
+        self.assertNotIn('iron', b)
+        self.assertEqual(len(a), len(b))                              # same geometry
+        self.assertEqual(['brass' if m == 'iron' else m for m in a], b)   # only the arm's faces changed
+
+
 class CompactObjTests(unittest.TestCase):
     """`compact_obj = true` (Codex #226): a lossless indexed OBJ export."""
 

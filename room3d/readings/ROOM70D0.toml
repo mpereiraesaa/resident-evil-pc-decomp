@@ -10,8 +10,48 @@
 room = "ROOM70D0"
 title = "Pillar passage (return)"
 seed = 2130
-# The long walls are seen almost edge-on down both legs (diagonal smears).
-projection = { min_sharpness = 0.008 }
+static_paint = true   # one texture per material: projected, the edge-on walls came out plain grey
+door_art = true
+static_gain = 1.6
+static_brightness = { "marble.niche" = 0.85, "marble.rim" = 0.6 }
+vertex_headroom = true
+door_light = 1.0
+[[exemplar]]          # cream marble with brown crack veins (build/texgen/library/marble-cream-brown-veins.png, cam0)
+material = "marble"
+texture = "marble-cream-brown-veins"
+tile = 2000
+side = 1000
+gain = 0.55
+contrast = 0.6      # the art's veins are soft brown smudges, not hard black lines
+[[exemplar]]
+material = "stone"
+like = "marble"
+[[exemplar]]          # the dark red marble floor tiles (cams 0, 1; the hall's marble recoloured, in slabs)
+material = "marble.red"
+texture = "marble-red-warm"   # build/texgen/library/marble-red-dark.png, green x0.73 blue x0.55: cam3's red-brown
+tile = 3200
+side = 1600
+gain = 0.4
+contrast = 0.5      # the art's tiles are mottled red-brown; full veins read purple-grey
+grout = { width = 24, color = [20, 10, 10], every = 1600 }
+[[exemplar]]        # the coping, rails and trim: plain dark mahogany (build/texgen/library/mahogany.png);
+material = "wood"   # copying the wainscot square spread its brass slashes, magnified, along the coping
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.5
+[[exemplar]]        # the blind arches: the wall's marble, the panel a shade darker and the rim darker
+material = "marble.niche"   # again, as the art's shaded mouldings (same-tone panels read as nothing)
+like = "marble"
+[[exemplar]]
+material = "marble.rim"
+like = "marble"
+[[exemplar]]          # the dark ceiling
+material = "plaster.dark"
+texture = "stained-ceiling"
+tile = 3000
+side = 1500
+gain = 0.25
 
 [shell]
 floor = 0
@@ -22,6 +62,7 @@ ceiling_material = "plaster.dark"
 dado = 1200
 dado_material = "panel.carved"
 chair_rail = true
+dado_panels = { width = 1100, gap = 120, depth = 30, bevel = 50, margin = 60 }
 skirting = 120
 trim = "wood"
 cell = 800
@@ -54,11 +95,25 @@ wall = "north"
 span = [2000, 3900]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v3"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]
 wall = "east"
 span = [2000, 4100]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v3"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 group = "door_east"
 
 [[object]]          # free-standing pillar: its base footprint read off cameras 0 and 2
@@ -91,6 +146,7 @@ box = [5342, 4054, 12350, 4450]
 top = -1290
 bottom = -1200
 material = "wood"
+omit = []           # the coping overhangs the panels: its underside shows
 [[object]]
 kind = "box"
 box = [1848, 7500, 2150, 8300]
@@ -123,31 +179,88 @@ candles = 1
 strength = 0.42
 reach = 3600
 
+# The blind arches: round-headed marble panels with moulded rims. West leg
+# (cam0, rays on the walls x 1848 / 4274: two a side, crowns ~-4700) and the
+# wall behind the parapet (cam3; its rays put them at z ~4104, the recess's
+# depth is a guess, so they stand on its back wall with cam3's spans).
+[[object]]           # west leg, west wall
+kind = "arch_panel"
+wall = "west"
+line = 1848
+span = [7000, 9650]
+bottom = -1650
+spring = -3425
+crown = -4750
+depth = 40
+material = "marble.niche"
+rim = "marble.rim"
+[[object]]
+kind = "arch_panel"
+wall = "west"
+line = 1848
+span = [10250, 12350]
+bottom = -1650
+spring = -3700
+crown = -4750
+depth = 40
+material = "marble.niche"
+rim = "marble.rim"
+[[object]]           # west leg, east wall
+kind = "arch_panel"
+wall = "east"
+line = 4274
+span = [7000, 9650]
+bottom = -1650
+spring = -3425
+crown = -4750
+depth = 40
+material = "marble.niche"
+rim = "marble.rim"
+[[object]]
+kind = "arch_panel"
+wall = "east"
+line = 4274
+span = [10250, 12350]
+bottom = -1650
+spring = -3700
+crown = -4750
+depth = 40
+material = "marble.niche"
+rim = "marble.rim"
+[[object]]           # behind the parapet (cam3)
+kind = "arch_panel"
+wall = "north"
+line = 5000
+span = [6865, 8676]
+bottom = -1700
+spring = -3800
+crown = -4700
+depth = 40
+material = "marble.niche"
+rim = "marble.rim"
+[[object]]
+kind = "arch_panel"
+wall = "north"
+line = 5000
+span = [9140, 10879]
+bottom = -1700
+spring = -3830
+crown = -4700
+depth = 40
+material = "marble.niche"
+rim = "marble.rim"
+
 # Unseen walls tiled a square holding a blind arch's edge, which repeated as
 # bright vertical bars, and veined squares mirrored into bow-tie glyphs: the
 # plain lit marble over the east door (camera 3) instead; the
-# wainscot and the floor tile camera 5's close squares.
-[[exemplar]]
-material = "marble"
-camera = 3
-at = [12350, -4525, 2136]
-a = [12350, -4525, 2636]
-b = [12350, -5025, 2136]
-side = 500
-[[exemplar]]
-material = "panel.carved"
+# wainscot tiles camera 5's close square.
+[[exemplar]]        # the wainscot's dark panels with their brass slashes (cam5), 800 high: at 900
+material = "panel.carved"   # the square reached the rail and laid a blue-grey band along every dado
 camera = 5
 at = [8025, -225, 1846]
-a = [8925, -225, 1846]
-b = [8025, -1125, 1846]
-side = 900
-[[exemplar]]
-material = "marble.red"
-camera = 5
-at = [7175, 0, 2129]
-a = [8075, 0, 2129]
-b = [7175, 0, 3029]
-side = 900
+a = [8825, -225, 1846]
+b = [8025, -1025, 1846]
+side = 800
 
 # Cameras 3 and 4 both painted the east door, each with its own parallax:
 # a jigsaw of offset panels. Camera 4 (the close one) paints it alone.

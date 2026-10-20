@@ -250,18 +250,14 @@ side = 120
 contrast = 0.3
 
 # HD square inspected in build/qa/mansion-codex/10b0/samples/parquet-medium-source.png.
-[[exemplar]]
+[[exemplar]] # Source2-guided staggered herringbone; private albedo/scale trial.
 material = "parquet"
-room = "ROOM10B0"
-camera = 3
-at = [7000, 0, 14000]
-a = [9200, 0, 14000]
-b = [7000, 0, 16200]
-side = 2200
+texture = "codex-stairwell-parquet-v3"
+tile = 3600
+side = 1800
 contrast = 0.65
-gain = 1.15
+gain = 0.8
 
-# HD square inspected in build/qa/mansion-codex/10b0/samples/wood-ceiling-source.png.
 [[exemplar]]
 material = "wood.ceiling"
 room = "ROOM10B0"

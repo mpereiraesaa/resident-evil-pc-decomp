@@ -940,5 +940,30 @@
     "failing": 0,
     "terminal_exit": 0,
     "evidence": "build/qa/mansion-codex/polish-20261020-gallery-painting/physical-trial-a/audit/audit.json"
+  },
+  "canonical_metadata_review": {
+    "canonical_metadata_proof": "build/qa/mansion-codex/polish-20261020-gallery-rail/canonical-metadata-bd8-proof.json",
+    "render_comparison": "build/qa/mansion-codex/polish-20261020-gallery-rail/canonical-render-compare.json",
+    "isolated_pixel_exact_review_carry": 13,
+    "full_context_direct_fullsize_reviews": 8,
+    "runtime_rules_equal": true,
+    "notes": [
+      "Initial byte-invariance check correctly failed on private fixture comment/order differences.",
+      "All four raw OBJ bytes are identical to mainbd8 Builder output.",
+      "Private texture extraction filtered static_tiles/door_leaves before hides_text; full Builder metadata is now captured before filtering in private drivers.",
+      "Noncomment command sets and ordered runtime visibility commands were identical before/after correction.",
+      "Changed component static classifications already matched; all13isolated images are decoded-pixel identical and retain reviewed credit.",
+      "Eight full-context images changed in surrounding shading (maxRGB30) and were directly reviewed anew.",
+      "Updated16private fixture/mod sidecars; original native session snapshots retained unchanged."
+    ],
+    "limits": "Private QA artifact repair; no main runtime/shared-tool change or complete-room acceptance."
+  },
+  "post_mainbd8_checks": {
+    "main": "bd8de2e",
+    "broad_tests": 753,
+    "elapsed_seconds": 183.234,
+    "windows_cross_build": "PASS",
+    "platform_boundary": "PASS",
+    "return_sync": "stale:none"
   }
 }

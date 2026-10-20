@@ -308,3 +308,26 @@ Painting4 + rail4 reviewed rawPPM duplicates pruned only after exact decoded
 PNG equality;9838200bytes freed. PNGs/reports/authoredWIP retained, receipts
 `reviewed-raw-prune-20261020-gallery-{painting,rail}.json`. Platform/return
 sync/diff checks pass. No shared tools/runtime/other rooms changed by me.
+
+Mainbd8de2e merged as65f5cf8 after private checkpoint91b0dbe. Fresh753tests
+PASS in183.234s; Windows custom cross-build PASS, C++ sources unchanged from
+main1667. New optional rail material forwarding available for next prototype.
+
+Merge byte-invariance check caught our private sidecar generation mistake:
+map-extraction filters of door_leaves/static_tiles remained active when
+hides_text was written. All4rawOBJ bytes exactly match current full Builder;
+noncomment command sets and ordered runtime visibility rules are identical,
+but legacy/unrelated material #statictile comments were missing offline.
+No shared-tool regression. Private drivers now capture full metadata before
+map filtering, four source/upper sidecars regenerated,16frozen fixture/mod
+sidecars updated; old sidecars/native session snapshots retained. Original
+native visibility/MTL rules are unchanged, so native scope remains as reported.
+
+Canonical offline rerenders: all13isolated changed-component views are exact
+decoded-pixel matches, so previous side/back/below review carries precisely.
+Eight full-context views have changed surrounding-material shading(maxRGB30)
+and were directly reviewed fullsize anew. Proofs under gallery-rail/
+canonical-metadata-bd8-proof.json, canonical-render-compare.json and
+canonical-frozen-metadata-receipt.json. Old filtered context renders are no
+longer current room presentation evidence. No geometry/map/profile/nav or
+runtime changes; no full-room/install acceptance. All22scope remains open.

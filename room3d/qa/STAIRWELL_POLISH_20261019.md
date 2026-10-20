@@ -231,3 +231,80 @@ Platform boundary and diffcheck pass. General audit now live, no pass claim
 until its actual result. No game from this component test left running.
 
 Gallery adoption reading suite:43tests, OK (0.977s).
+
+Gallery painting general audit terminal0:216objects,0failing. Report under
+physical-trial-a/audit; no whole-room paint/loader/visual acceptance implied.
+
+### 2026-10-20 — private gallery rail C, not adopted
+
+Source4 clearly continues its baluster row across the gallery slab's entire
+x1800..8850 extent; the old rail only spans4650..8850, placing an extra
+newel midway along that edge. Source1/4 finial centre triangulation gives
+approximately8575,-1776,13105 in upper coordinates (closest-ray gap71.56).
+Source0 projection also falls near its visible upper newel. Fourteen manual
+source4 centre-knob picks produce a row at the measured plane; world spacing
+is variable, retained as reference rather than claiming a uniform recovered
+structure. The actual silhouette has two long droplets around a central
+knob, not the generic single vase. Probe/crops under
+`build/qa/mansion-codex/polish-20261020-rail-source` are QA-only.
+
+Private C replaces only object1 with a full-length main handrail and adds55
+closed profile/spindle/foot/newel pieces. All other existing geometry/UV/RGB
+and used maps remain exact. Independently built source/upper meshes agree
+after6800shift.56 actual parts per copy pass opposed-edge/no-float32-degenerate/
+positive-volume checks. Existing-floor rays at all15foot/newel centres and
+representative corners:45/45 contact exactlyY0, with the changed component
+excluded from support triangles. This does not prove player collision.
+
+A rejected: whole-unit lathe cap rounding made a collinear fan triangle.
+B uses the existing precision3 swept-pipe path for the same circular profiles,
+no tool/runtime edit. B nevertheless rejected after full-size review:
+extra raised bottom rail shortens the feet; fixed two-axis material projection
+collapses1548triangles to texture lines. C removes that extra rail (the
+existing gallery rim supplies the base), keeps full200-unit feet and uses
+normal-based box UVs. A built-in image_gen horizontal fine-walnut variant
+allows correct handrail grain with normal-based mapping. Both new texture
+maps copied to library, provenance/hash/prompt tracked. Actual C changed
+parts:67812triangles, zero degenerate or tiny UV triangles. Fine side/back/
+underside grain visible in11full-size reviewed fixed/context/free images.
+
+The exact private patch is saved as a compact template recipe in
+`ROOM10B0-gallery-rail-candidate-v1.json`; expansion was checked equal to all
+55 appended authored objects. Horizontal material provenance is separate.
+C remains PRIVATE: the original upper stair head posts/low handrail duplicate
+or miss the new gallery post. Resolve that shared join before adoption.
+Footnewel correspondence from10B2/2070 was rejected (>2378unit ray gap,
+wrong finial association); no stair footprint is moved from that hypothesis.
+Source0 newel/floor-plane disagreements need further geometry evidence.
+
+Four source/upper actor fixtures and exact navigation bindings frozen.
+Native Chris material inspection is running in prefix2, no pass claim yet.
+Owner tool request217: forward nested stair rail material (currently hard-coded
+wood), plus existing baluster style for rail objects; no shared tool edited.
+No main advance/install, no room/all22 acceptance.
+
+Gallery C native rejected: actual OBJ has203477triangles, exceeding the
+existing200000loader cap. It never inspected the rail. Only own exact
+PID3074378 stopped after cwd/prefix2 checks; rejection receipt retained.
+No renderer change. D removes redundant height samples from each circular
+spindle profile, preserving all authored knots and32radial sides.74rings
+become53, bounded maxradius change0.0905units against C's piecewise-linear
+profile (all original knot heights checked). Actual room184661triangles,
+15339headroom.56parts closed/positive/opposed-edge checks pass in both
+independent storeys; physical/UV/RGB pair exact. D changed48996triangles:
+zero degenerate or tiny UV triangles.45actualfloorcontactrays pass again.
+All11Dfixed/context/free views reviewed fullsize, including rear and below.
+Exact private recipe now archives D, not C; previous rejected artifacts kept.
+
+D native terminal0: correct184661triangle mesh loaded,47fulltextures ready
+failures0, lighting preparation ready before inspections. Chris4/4 poses
+reached and all4frames reviewed. Silhouettes visible, heavy actor occlusion
+and deep shadow make fine material credit insufficient; no native material
+acceptance claim. Old/new stairhead post duplication is visible, next to fix.
+No ordinary-input perimeter/fullwidth/Jill/return/story acceptance. D remains
+private; source reading still30ff911. No game from this test left running.
+
+Painting4 + rail4 reviewed rawPPM duplicates pruned only after exact decoded
+PNG equality;9838200bytes freed. PNGs/reports/authoredWIP retained, receipts
+`reviewed-raw-prune-20261020-gallery-{painting,rail}.json`. Platform/return
+sync/diff checks pass. No shared tools/runtime/other rooms changed by me.

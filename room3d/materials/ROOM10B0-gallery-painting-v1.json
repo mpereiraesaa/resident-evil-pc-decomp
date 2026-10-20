@@ -922,7 +922,7 @@
     "Completed proof checks all 25 actual panels, with opposed edge pairs, no float32 degenerate polygons and positive signed volumes in both storeys."
   ],
   "open": [
-    "General full-room gates/caches/returns export not completed",
+    "Final full-room gates/caches/returns export not completed",
     "Full-room acceptance remains open"
   ],
   "native_review": {
@@ -933,5 +933,12 @@
     "missing": [],
     "all_four_fullsize_frames_reviewed": true,
     "limits": "Close component views show canvas/edges; no full-room walk, Jill, returns or story acceptance."
+  },
+  "general_audit": {
+    "room": "room2070",
+    "objects": 216,
+    "failing": 0,
+    "terminal_exit": 0,
+    "evidence": "build/qa/mansion-codex/polish-20261020-gallery-painting/physical-trial-a/audit/audit.json"
   }
 }

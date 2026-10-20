@@ -1,0 +1,14 @@
+{
+  "status": "Private rail material candidate; not installed",
+  "generator": "built-in image_gen",
+  "prompt": "Use case: precise-object-edit. Edit target: the supplied fine walnut timber diffuse texture, used for the Resident Evil mansion's physical handrails. Produce a square seamless flat albedo wood swatch with the SAME warm medium-dark brown walnut colour, very fine pores and subtle straight long grain, but with the wood grain running HORIZONTALLY from LEFT to RIGHT instead of vertically. Close, fine credible timber grain suited to a 600-unit (roughly narrow timber) repeat. Fine detail, no huge knots, no boards, joints, moulding, relief, grooves, black streaks, stains, glare, shadows, vignetting, room perspective, metal or frame. Even neutral diffuse lighting edge-to-edge; continuous tiling edges. Keep the reference's restrained colour variation and natural material character. One texture only, no text or watermark.",
+  "reference": "build/texgen/library/codex-stairwell-walnut-trim-v1.png",
+  "asset": "build/texgen/library/codex-stairwell-walnut-horizontal-v1.png",
+  "limits": [
+    "Private material, not installed; native rail frames too dark/actor-occluded for fine material acceptance.",
+    "Repeat/full-room/native-lit review still outstanding."
+  ],
+  "sha256": "be1c3bd1848878e4b75414da6eab428af56079899635078ecab3c8afe82e25a8",
+  "generated_source": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-0354c886-31c8-4a3a-aca0-76390bf9c12f.png",
+  "offline_validation": "Private D normal-box-mapped rail viewed fullsize from front/rear/above/below/close; actual UV triangles nondegenerate."
+}

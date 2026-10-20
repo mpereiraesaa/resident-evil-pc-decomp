@@ -1,0 +1,2035 @@
+{
+  "status": "PRIVATE candidate D; NOT adopted, installed or room accepted",
+  "baseline_commit": "30ff911",
+  "evidence": "build/qa/mansion-codex/polish-20261020-gallery-rail/physical-trial-d",
+  "source_measurements": {
+    "manual_finial_centres": {
+      "1": [
+        619,
+        336
+      ],
+      "4": [
+        380,
+        494
+      ]
+    },
+    "triangulated_midpoint": [
+      8575.332646587258,
+      -1776.1959357314859,
+      13105.111288111997
+    ],
+    "closest_ray_gap": 71.55805584784972,
+    "ray_points": [
+      [
+        8584.866215960954,
+        -1810.3863807131524,
+        13109.612772992961
+      ],
+      [
+        8565.799077213562,
+        -1742.0054907498193,
+        13100.609803231033
+      ]
+    ],
+    "current_model_projections": [
+      {
+        "name": "current-east-newel-ball",
+        "world": [
+          8850,
+          -1940,
+          13360
+        ],
+        "projections": {
+          "0": {
+            "pixel": [
+              938.9447369487855,
+              174.56570444961898
+            ],
+            "depth": 8035.518133711052
+          },
+          "1": {
+            "pixel": [
+              594.1050981954623,
+              298.4301522404054
+            ],
+            "depth": 5476.929174442902
+          },
+          "2": {
+            "pixel": [
+              -1040101.4649015557,
+              1590535.1256347143
+            ],
+            "depth": -2843.466489778633
+          },
+          "4": {
+            "pixel": [
+              336.5366371057073,
+              472.6680071003473
+            ],
+            "depth": 8305.041437399932
+          }
+        }
+      },
+      {
+        "name": "current-west-newel-ball",
+        "world": [
+          4650,
+          -1940,
+          13360
+        ],
+        "projections": {
+          "0": {
+            "pixel": [
+              1477.2397827545365,
+              5.572035045378243
+            ],
+            "depth": 4133.0458061243635
+          },
+          "1": {
+            "pixel": [
+              -137.60963656048557,
+              802.1869072434049
+            ],
+            "depth": 1894.6102842257271
+          },
+          "2": {
+            "pixel": [
+              -873294.1517386085,
+              2258802.4293755763
+            ],
+            "depth": -6976.201851808674
+          },
+          "4": {
+            "pixel": [
+              808.0003475683736,
+              473.62788693141204
+            ],
+            "depth": 7225.66676271524
+          }
+        }
+      },
+      {
+        "name": "west-gallery-edge",
+        "world": [
+          1800,
+          -1500,
+          13360
+        ],
+        "projections": {
+          "0": {
+            "pixel": [
+              3322.0613200760936,
+              -354.2390554049406
+            ],
+            "depth": 1557.9052335551105
+          },
+          "1": {
+            "pixel": [
+              -2301776.4170366754,
+              2063857.0623989732
+            ],
+            "depth": -343.61516280688653
+          },
+          "2": {
+            "pixel": [
+              -760103.4749494656,
+              3110958.1725659943
+            ],
+            "depth": -9704.390292739616
+          },
+          "4": {
+            "pixel": [
+              1216.6057267967267,
+              536.7383384292013
+            ],
+            "depth": 6499.812993386802
+          }
+        }
+      }
+    ],
+    "findings": [
+      "Source4 balusters have two elongated bulbs and a small central knob; current generic profile has one broad vase.",
+      "Gallery slab spans x1800..8850 while current rail object spans4650..8850. Source4 appears to show a continuous rail across the wider span; verify other cameras before extending or moving posts."
+    ],
+    "limits": [
+      "Manual correspondence and finial centre are approximate; this is measurement, not a validated reading patch.",
+      "Source4 and source1 finial shapes differ; do not fit detailed shape to one camera alone.",
+      "No geometry/collision changes made from this probe."
+    ]
+  },
+  "source_row": {
+    "assumed_rail_plane_z": 13105.111288111997,
+    "manual_centre_knobs": [
+      [
+        435,
+        599
+      ],
+      [
+        491,
+        602
+      ],
+      [
+        546,
+        605
+      ],
+      [
+        602,
+        609
+      ],
+      [
+        657,
+        611
+      ],
+      [
+        711,
+        613
+      ],
+      [
+        765,
+        616
+      ],
+      [
+        819,
+        618
+      ],
+      [
+        875,
+        621
+      ],
+      [
+        931,
+        623
+      ],
+      [
+        986,
+        626
+      ],
+      [
+        1041,
+        629
+      ],
+      [
+        1095,
+        631
+      ],
+      [
+        1150,
+        634
+      ]
+    ],
+    "world": [
+      [
+        8008.947839154169,
+        -792.8754672290695,
+        13105.111288111997
+      ],
+      [
+        7459.210310225924,
+        -786.4736959717372,
+        13105.111288111997
+      ],
+      [
+        6937.084947820287,
+        -779.9220970525103,
+        13105.111288111997
+      ],
+      [
+        6422.705238678798,
+        -765.2845393318082,
+        13105.111288111997
+      ],
+      [
+        5933.618758643231,
+        -767.7952950956892,
+        13105.111288111997
+      ],
+      [
+        5468.253797902438,
+        -769.8792566817262,
+        13105.111288111997
+      ],
+      [
+        5016.89657987626,
+        -763.6387514376211,
+        13105.111288111997
+      ],
+      [
+        4578.9495300955205,
+        -765.7225763722904,
+        13105.111288111997
+      ],
+      [
+        4138.280312095337,
+        -760.3971877991646,
+        13105.111288111997
+      ],
+      [
+        3710.7974660057534,
+        -763.1269852465375,
+        13105.111288111997
+      ],
+      [
+        3303.155754873143,
+        -757.6698114211679,
+        13105.111288111995
+      ],
+      [
+        2907.1209031001426,
+        -752.3680207358502,
+        13105.111288111997
+      ],
+      [
+        2529.154527495246,
+        -754.4604850264777,
+        13105.111288111997
+      ],
+      [
+        2154.7087267152883,
+        -749.3486809539497,
+        13105.111288111995
+      ]
+    ],
+    "spacing_x_units": [
+      549.7375289282445,
+      522.1253624056371,
+      514.379709141489,
+      489.08648003556755,
+      465.3649607407924,
+      451.3572180261781,
+      437.9470497807397,
+      440.6692180001837,
+      427.4828460895833,
+      407.64171113261045,
+      396.03485177300036,
+      377.9663756048967,
+      374.4458007799576
+    ],
+    "single_baluster": {
+      "upper-cup": [
+        6377.259203650341,
+        -1362.7531366663993,
+        13105.111288111997
+      ],
+      "bottom-foot": [
+        6378.048886023876,
+        46.577677882076614,
+        13105.111288111997
+      ],
+      "foot-left": [
+        6432.209385295615,
+        -62.699362154529126,
+        13105.111288111997
+      ],
+      "foot-right": [
+        6323.952371988775,
+        -69.48987702983254,
+        13105.111288111997
+      ]
+    },
+    "limits": [
+      "Plane follows approximate two-camera finial triangulation; centres manually picked, not an adopted rail.",
+      "Spacing estimates depend on perspective and hand-picked centre accuracy; fit a uniform row and check every original camera before using.",
+      "Existing newel and rail topology may duplicate the stair head post; inspect joins and test full-width navigation before replacing."
+    ]
+  },
+  "patch_recipe": {
+    "replace_object_index": 1,
+    "replacement": {
+      "kind": "box",
+      "box": [
+        1800,
+        13033,
+        8575,
+        13177
+      ],
+      "top": -8290,
+      "bottom": -8220,
+      "material": "wood.rail.horizontal",
+      "omit": [],
+      "level": 1,
+      "group": "solid.gallery_rail"
+    },
+    "append_after_object_count": 162,
+    "templates": {
+      "spindle": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          0,
+          -7000.0,
+          0
+        ],
+        "to": [
+          0,
+          -8200.0,
+          0
+        ],
+        "via": [
+          [
+            0,
+            -7025.0,
+            0
+          ],
+          [
+            0,
+            -7040.0,
+            0
+          ],
+          [
+            0,
+            -7060.0,
+            0
+          ],
+          [
+            0,
+            -7070.0,
+            0
+          ],
+          [
+            0,
+            -7100.0,
+            0
+          ],
+          [
+            0,
+            -7120.0,
+            0
+          ],
+          [
+            0,
+            -7180.0,
+            0
+          ],
+          [
+            0,
+            -7200.0,
+            0
+          ],
+          [
+            0,
+            -7220.0,
+            0
+          ],
+          [
+            0,
+            -7240.0,
+            0
+          ],
+          [
+            0,
+            -7260.0,
+            0
+          ],
+          [
+            0,
+            -7290.0,
+            0
+          ],
+          [
+            0,
+            -7380.0,
+            0
+          ],
+          [
+            0,
+            -7420.0,
+            0
+          ],
+          [
+            0,
+            -7450.0,
+            0
+          ],
+          [
+            0,
+            -7480.0,
+            0
+          ],
+          [
+            0,
+            -7490.0,
+            0
+          ],
+          [
+            0,
+            -7500.0,
+            0
+          ],
+          [
+            0,
+            -7510.0,
+            0
+          ],
+          [
+            0,
+            -7520.0,
+            0
+          ],
+          [
+            0,
+            -7540.0,
+            0
+          ],
+          [
+            0,
+            -7560.0,
+            0
+          ],
+          [
+            0,
+            -7570.0,
+            0
+          ],
+          [
+            0,
+            -7580.0,
+            0
+          ],
+          [
+            0,
+            -7595.0,
+            0
+          ],
+          [
+            0,
+            -7600.0,
+            0
+          ],
+          [
+            0,
+            -7615.0,
+            0
+          ],
+          [
+            0,
+            -7620.0,
+            0
+          ],
+          [
+            0,
+            -7640.0,
+            0
+          ],
+          [
+            0,
+            -7660.0,
+            0
+          ],
+          [
+            0,
+            -7680.0,
+            0
+          ],
+          [
+            0,
+            -7685.0,
+            0
+          ],
+          [
+            0,
+            -7700.0,
+            0
+          ],
+          [
+            0,
+            -7720.0,
+            0
+          ],
+          [
+            0,
+            -7730.0,
+            0
+          ],
+          [
+            0,
+            -7740.0,
+            0
+          ],
+          [
+            0,
+            -7760.0,
+            0
+          ],
+          [
+            0,
+            -7780.0,
+            0
+          ],
+          [
+            0,
+            -7820.0,
+            0
+          ],
+          [
+            0,
+            -7830.0,
+            0
+          ],
+          [
+            0,
+            -7920.0,
+            0
+          ],
+          [
+            0,
+            -7960.0,
+            0
+          ],
+          [
+            0,
+            -8000.0,
+            0
+          ],
+          [
+            0,
+            -8020.0,
+            0
+          ],
+          [
+            0,
+            -8040.0,
+            0
+          ],
+          [
+            0,
+            -8050.0,
+            0
+          ],
+          [
+            0,
+            -8100.0,
+            0
+          ],
+          [
+            0,
+            -8120.0,
+            0
+          ],
+          [
+            0,
+            -8140.0,
+            0
+          ],
+          [
+            0,
+            -8160.0,
+            0
+          ],
+          [
+            0,
+            -8180.0,
+            0
+          ]
+        ],
+        "radii": [
+          [
+            20.0,
+            20.0
+          ],
+          [
+            20.0,
+            20.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            27.844,
+            27.844
+          ],
+          [
+            29.0,
+            29.0
+          ],
+          [
+            32.704,
+            32.704
+          ],
+          [
+            35.0,
+            35.0
+          ],
+          [
+            42.538,
+            42.538
+          ],
+          [
+            44.313,
+            44.313
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            44.186,
+            44.186
+          ],
+          [
+            42.263,
+            42.263
+          ],
+          [
+            39.0,
+            39.0
+          ],
+          [
+            30.0,
+            30.0
+          ],
+          [
+            26.29,
+            26.29
+          ],
+          [
+            24.0,
+            24.0
+          ],
+          [
+            22.197,
+            22.197
+          ],
+          [
+            22.0,
+            22.0
+          ],
+          [
+            28.095,
+            28.095
+          ],
+          [
+            36.0,
+            36.0
+          ],
+          [
+            39.424,
+            39.424
+          ],
+          [
+            43.0,
+            43.0
+          ],
+          [
+            42.029,
+            42.029
+          ],
+          [
+            41.0,
+            41.0
+          ],
+          [
+            38.429,
+            38.429
+          ],
+          [
+            32.0,
+            32.0
+          ],
+          [
+            29.253,
+            29.253
+          ],
+          [
+            22.0,
+            22.0
+          ],
+          [
+            22.779,
+            22.779
+          ],
+          [
+            32.0,
+            32.0
+          ],
+          [
+            38.642,
+            38.642
+          ],
+          [
+            43.449,
+            43.449
+          ],
+          [
+            44.0,
+            44.0
+          ],
+          [
+            45.026,
+            45.026
+          ],
+          [
+            45.879,
+            45.879
+          ],
+          [
+            46.0,
+            46.0
+          ],
+          [
+            45.85,
+            45.85
+          ],
+          [
+            44.79,
+            44.79
+          ],
+          [
+            43.027,
+            43.027
+          ],
+          [
+            38.889,
+            38.889
+          ],
+          [
+            38.0,
+            38.0
+          ],
+          [
+            30.053,
+            30.053
+          ],
+          [
+            27.0,
+            27.0
+          ],
+          [
+            24.097,
+            24.097
+          ],
+          [
+            22.855,
+            22.855
+          ],
+          [
+            22.106,
+            22.106
+          ],
+          [
+            22.0,
+            22.0
+          ],
+          [
+            22.0,
+            22.0
+          ],
+          [
+            35.0,
+            35.0
+          ],
+          [
+            41.066,
+            41.066
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            48.021,
+            48.021
+          ],
+          [
+            50.0,
+            50.0
+          ]
+        ],
+        "segments": 32,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      }
+    },
+    "objects": [
+      {
+        "kind": "box",
+        "box": [
+          1800,
+          13055,
+          8575,
+          13155
+        ],
+        "top": -8220,
+        "bottom": -8185,
+        "material": "wood.rail.horizontal",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8575,
+            -8290,
+            13177
+          ],
+          [
+            8575,
+            -8310,
+            13172
+          ],
+          [
+            8575,
+            -8310,
+            13038
+          ],
+          [
+            8575,
+            -8290,
+            13033
+          ]
+        ],
+        "thickness": 6775,
+        "material": "wood.rail.horizontal",
+        "back_material": "wood.rail.horizontal",
+        "edge_material": "wood.rail.horizontal",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8575,
+            -8310,
+            13172
+          ],
+          [
+            8575,
+            -8330,
+            13160
+          ],
+          [
+            8575,
+            -8330,
+            13050
+          ],
+          [
+            8575,
+            -8310,
+            13038
+          ]
+        ],
+        "thickness": 6775,
+        "material": "wood.rail.horizontal",
+        "back_material": "wood.rail.horizontal",
+        "edge_material": "wood.rail.horizontal",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          7957,
+          13053,
+          8061,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          8009,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          7407,
+          13053,
+          7511,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          7459,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          6885,
+          13053,
+          6989,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          6937,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          6371,
+          13053,
+          6475,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          6423,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          5882,
+          13053,
+          5986,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          5934,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          5416,
+          13053,
+          5520,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          5468,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          4965,
+          13053,
+          5069,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          5017,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          4527,
+          13053,
+          4631,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          4579,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          4086,
+          13053,
+          4190,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          4138,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          3659,
+          13053,
+          3763,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          3711,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          3251,
+          13053,
+          3355,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          3303,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          2855,
+          13053,
+          2959,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          2907,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          2477,
+          13053,
+          2581,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          2529,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          2103,
+          13053,
+          2207,
+          13157
+        ],
+        "top": -7000,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "template": "spindle",
+        "at": [
+          2155,
+          13105
+        ]
+      },
+      {
+        "kind": "box",
+        "box": [
+          8430,
+          12960,
+          8720,
+          13250
+        ],
+        "top": -6960,
+        "bottom": -6800,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8455,
+          12985,
+          8695,
+          13225
+        ],
+        "top": -7020,
+        "bottom": -6960,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8475,
+          13005,
+          8675,
+          13205
+        ],
+        "top": -8290,
+        "bottom": -7020,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          12993,
+          8687,
+          13217
+        ],
+        "top": -8330,
+        "bottom": -8290,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8430,
+          12960,
+          8720,
+          13250
+        ],
+        "top": -8370,
+        "bottom": -8330,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8450,
+          12980,
+          8700,
+          13230
+        ],
+        "top": -8410,
+        "bottom": -8370,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          13030,
+          8687,
+          13055
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          13155,
+          8687,
+          13180
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          13030,
+          8687,
+          13180
+        ],
+        "top": -8240,
+        "bottom": -8215,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          13030,
+          8687,
+          13180
+        ],
+        "top": -7095,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          13030,
+          8475,
+          13055
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          13155,
+          8475,
+          13180
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          13030,
+          8475,
+          13180
+        ],
+        "top": -8240,
+        "bottom": -8215,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          13030,
+          8475,
+          13180
+        ],
+        "top": -7095,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          13205,
+          8525,
+          13217
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8625,
+          13205,
+          8650,
+          13217
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          13205,
+          8650,
+          13217
+        ],
+        "top": -8240,
+        "bottom": -8215,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          13205,
+          8650,
+          13217
+        ],
+        "top": -7095,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          12993,
+          8525,
+          13005
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8625,
+          12993,
+          8650,
+          13005
+        ],
+        "top": -8240,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          12993,
+          8650,
+          13005
+        ],
+        "top": -8240,
+        "bottom": -8215,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          12993,
+          8650,
+          13005
+        ],
+        "top": -7095,
+        "bottom": -7070,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575,
+          -8410,
+          13105
+        ],
+        "to": [
+          8575,
+          -8455,
+          13105
+        ],
+        "via": [
+          [
+            8575,
+            -8430,
+            13105
+          ]
+        ],
+        "radii": [
+          [
+            70,
+            70
+          ],
+          [
+            55,
+            55
+          ],
+          [
+            45,
+            45
+          ]
+        ],
+        "segments": 32,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575,
+          -8455,
+          13105
+        ],
+        "to": [
+          8575,
+          -8670,
+          13105
+        ],
+        "via": [
+          [
+            8575,
+            -8475,
+            13105
+          ],
+          [
+            8575,
+            -8510,
+            13105
+          ],
+          [
+            8575,
+            -8550,
+            13105
+          ],
+          [
+            8575,
+            -8600,
+            13105
+          ],
+          [
+            8575,
+            -8635,
+            13105
+          ],
+          [
+            8575,
+            -8660,
+            13105
+          ]
+        ],
+        "radii": [
+          [
+            45,
+            45
+          ],
+          [
+            85,
+            85
+          ],
+          [
+            105,
+            105
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            100,
+            100
+          ],
+          [
+            75,
+            75
+          ],
+          [
+            40,
+            40
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "segments": 32,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      }
+    ],
+    "materials": {
+      "wood.rail.horizontal": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.rail.vertical": [
+        0.3,
+        0.2,
+        0.1
+      ]
+    },
+    "exemplars": [
+      {
+        "material": "wood.rail.horizontal",
+        "texture": "codex-stairwell-walnut-horizontal-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8
+      },
+      {
+        "material": "wood.rail.vertical",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8
+      }
+    ]
+  },
+  "recipe_expansion_exact": true,
+  "private_reading_sha256": "30a06f65c21e4b61276151e7eaee919aedd9cabdc3ee374fda6f6ea2303d88c0",
+  "geometry_proof": {
+    "rows": [
+      {
+        "room": "room10b0",
+        "new_parts": 55,
+        "retained_object1_as_main_rail": true,
+        "unchanged_other_geometry_uv_rgb": true,
+        "unchanged_other_maps": true
+      },
+      {
+        "room": "room2070",
+        "new_parts": 55,
+        "retained_object1_as_main_rail": true,
+        "unchanged_other_geometry_uv_rgb": true,
+        "unchanged_other_maps": true
+      }
+    ],
+    "added_objects": [
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216
+    ],
+    "closed_parts_each_copy": 56,
+    "physical_pair_exact": true,
+    "manual_profile": [
+      [
+        20,
+        -200
+      ],
+      [
+        20,
+        -225
+      ],
+      [
+        25,
+        -240
+      ],
+      [
+        29,
+        -270
+      ],
+      [
+        35,
+        -320
+      ],
+      [
+        45,
+        -420
+      ],
+      [
+        39,
+        -490
+      ],
+      [
+        30,
+        -580
+      ],
+      [
+        24,
+        -650
+      ],
+      [
+        22,
+        -690
+      ],
+      [
+        36,
+        -710
+      ],
+      [
+        43,
+        -740
+      ],
+      [
+        41,
+        -770
+      ],
+      [
+        32,
+        -795
+      ],
+      [
+        22,
+        -815
+      ],
+      [
+        32,
+        -840
+      ],
+      [
+        44,
+        -885
+      ],
+      [
+        46,
+        -930
+      ],
+      [
+        38,
+        -1030
+      ],
+      [
+        27,
+        -1160
+      ],
+      [
+        22,
+        -1250
+      ],
+      [
+        22,
+        -1300
+      ],
+      [
+        35,
+        -1320
+      ],
+      [
+        45,
+        -1360
+      ],
+      [
+        50,
+        -1400
+      ]
+    ],
+    "measured_post_x": [
+      8009,
+      7459,
+      6937,
+      6423,
+      5934,
+      5468,
+      5017,
+      4579,
+      4138,
+      3711,
+      3303,
+      2907,
+      2529,
+      2155
+    ],
+    "limits": [
+      "PRIVATE, not adopted.",
+      "Original upper stair head rails/newels retained: known join/duplicate-post issue must be resolved before adoption.",
+      "Gallery post datum is approximate source1/4 fit; still needs all-camera and free/native review.",
+      "No full-room gates/cache/install acceptance."
+    ]
+  },
+  "uv_comparison": {
+    "rows": [
+      {
+        "trial": "b",
+        "triangles": {
+          "wood.rail.horizontal": 324,
+          "wood.rail.vertical": 67588
+        },
+        "zero_uv_triangles": {
+          "wood.rail.horizontal": 164,
+          "wood.rail.vertical": 1384
+        },
+        "tiny_uv_triangles": {}
+      },
+      {
+        "trial": "c",
+        "triangles": {
+          "wood.rail.horizontal": 224,
+          "wood.rail.vertical": 67588
+        },
+        "zero_uv_triangles": {},
+        "tiny_uv_triangles": {}
+      },
+      {
+        "trial": "d",
+        "triangles": {
+          "wood.rail.horizontal": 224,
+          "wood.rail.vertical": 48772
+        },
+        "zero_uv_triangles": {},
+        "tiny_uv_triangles": {}
+      }
+    ],
+    "limits": "Actual exported UV triangle areas. Zero UV triangle indicates a line projection; tiny caps may be affected by four-decimal UV quantization and require separate scope review."
+  },
+  "floor_contact_rays": 45,
+  "offline_review": {
+    "reviewed_fullsize": [
+      "camera0",
+      "camera1",
+      "camera4",
+      "actual-stair-join",
+      "actual-full-rail",
+      "front",
+      "rear",
+      "above",
+      "below",
+      "newel-side",
+      "spindle-close"
+    ],
+    "findings": [
+      "Full-span rail and14twin-bulb spindles match the source4 row much better than the half-span generic baseline.",
+      "Full-height footblocks sit on the existing gallery floor/rim; no extra raised bottom rail.",
+      "Fine horizontal handrail and vertical post textures stay detailed on sides/back/underside.",
+      "Old upper stair head posts and low handrail remain duplicated/misaligned next to the new gallery post; candidate is not ready for adoption.",
+      "Finial is an approximate source1/4 compromise; fine cap/ball silhouette still needs another source fit."
+    ],
+    "limits": "Custom offline construction review, not generated gate or native acceptance."
+  },
+  "rejected_trials": [
+    "A whole-unit lathe cap has a collinear fan triangle; rejected. B uses existing precision-preserving swept pipes.",
+    "B continuous two-axis UV frames collapse1548triangles to texture lines; rejected. C normal box mapping has zero degenerate/tiny UV triangles.",
+    "B raised bottom rail shortened footblocks and duplicated the existing rim; C removes it and restores full200-unit footblocks.",
+    "Exploratory upper-foot correspondence across10B2/2070 was rejected: >2378-unit ray gap and wrong finial association. Do not use it to move the stair footprint.",
+    "C native test rejected before any inspections:203477triangles exceeds existing200000loadercap. Stopped only own exactPID3074378 after cwd/prefix guards. D removes redundant vertical rings, keeps every manual knot/32radial sides, maxradius error0.0905units,184661triangles. No renderer/tool change."
+  ],
+  "open": [
+    "Stair/gallery handrail and shared newel join unresolved; current original stair geometry retained.",
+    "Perimeter collision/full-width movement, both actors, returns, complete gates and final cache sets unverified.",
+    "No native or whole-room acceptance.",
+    "Native silhouettes reviewed, but actual fine material/detail still needs unobscured lit views."
+  ],
+  "profile_reduction": {
+    "original_rings": 74,
+    "new_rings": 53,
+    "all_manual_knots_preserved": true,
+    "max_radial_error_units": 0.09049999999999869,
+    "tolerance_units": 0.1,
+    "radial_segments_unchanged": 32,
+    "proof": "Maximum vertical-interpolation deviation between two piecewise-linear profiles occurs at their combined knot heights; all original knots checked."
+  },
+  "runtime_triangle_budget": {
+    "triangles": 184661,
+    "runtime_limit": 200000,
+    "headroom": 15339
+  },
+  "native_review": {
+    "character": "chris",
+    "poses_reached": 4,
+    "total": 4,
+    "all_frames_reviewed_fullsize": true,
+    "geometry_loaded_triangles": 184661,
+    "findings": [
+      "Twin-droplet silhouettes and tall feet visible across the new gallery span.",
+      "Heavy actor occlusion and deep shadow limit actual material detail credit.",
+      "Separate old and new stair-head posts are visibly duplicated, join unresolved."
+    ],
+    "limits": [
+      "Native material acceptance NOT achieved by these dark/occluded frames.",
+      "No ordinary-input perimeter collision/full-width walk, Jill, return or story acceptance."
+    ]
+  }
+}

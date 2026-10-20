@@ -4321,7 +4321,9 @@
     "polish_entry_stair_render_l.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json\nimport numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-entry-stair-l'\nO=Q/'renders';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\nfrom survey_room3d import survey\nrecords=[]\ndef filtered(scene,keep_label):\n    draws=[]\n    for d in scene.draws:\n        keep=np.isin(d.labels,keep_label)\n        if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n    return replace(scene,draws=draws)\ndef shoot(scene,poses,cluster):\n    r=Renderer(scene,width=1280,height=960)\n    for name,eye,target,focal in poses:\n        Image.fromarray(r.render(eye,target,focal)).save(O/(name+'.png'))\n        records.append(dict(name=name,cluster=cluster,eye=list(map(float,eye)),target=list(map(float,target)),focal=focal))\n    r.release()\nfor room in ['room10b0','room2070']:\n    obj=Q/room/(room+'.obj');rdt=B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT'\n    scene=load_scene(obj,rdt,default_hd_root());mats=sorted(set(scene.mesh.material));lookup={}\n    for p,l,m,g in zip(scene.mesh.positions,scene.mesh.label,scene.mesh.material,scene.mesh.groups):\n        key=(p.tobytes(),int(l),mats.index(m));assert key not in lookup or lookup[key]==g;lookup[key]=g\n    hides={}\n    for line in obj.with_suffix('.cameras').read_text().splitlines():\n        w=line.split()\n        if len(w)==3 and w[0]=='hide':hides.setdefault(int(w[1]),set()).add(w[2])\n    for c in survey(rdt)['cameras']:\n        i=c['index'];hidden=hides.get(i,set());draws=[]\n        for d in scene.draws:\n            keep=np.array([not hidden.intersection(lookup[p.tobytes(),int(l),int(m)])for p,l,m in zip(d.positions,d.labels,d.materials)])\n            if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n        shoot(replace(scene,draws=draws),[(f'{room}-camera{i}',c['origin'],c['target'],c['fov'])],'fixed')\n    if room=='room10b0':\n        names={'stair.0','stair.1','slab.0','object.0'}|{f'object.{i}'for i in list(range(127,132))+list(range(294,345))}\n        ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names]\n        assert len(ids)==60,(len(ids),scene.mesh.labels)\n        assembly=filtered(scene,ids)\n        shoot(assembly,[('lower-front',[5500,-1200,11500],[5400,-1700,18400],130),\n                        ('lower-back',[5500,-1200,26000],[5400,-1700,18400],130),\n                        ('lower-foot',[-1000,-1800,18000],[5400,-1700,18400],130),\n                        ('lower-head',[13000,-1800,18000],[5400,-1700,18400],130),\n                        ('lower-above',[5500,-10000,18200],[5400,-1700,18400],130),\n                        ('lower-below',[5500,6500,18200],[5400,-1700,18400],130)],'lower-isolated')\n    if room=='room10b0':\n        names={'object.0'}|{f'object.{i}'for i in range(233,345)}\n        ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names]\n        target=np.array([8529,-5000,17432],float);poses=[]\n        for name,offset in [('join-front',[-1200,-200,900]),('join-back',[1200,-200,-900]),('join-above',[-200,-1200,300]),('join-below',[-200,1200,300])]:poses.append((name,target+offset,target,150))\n        shoot(filtered(scene,ids),poses,'shared-post-joint-isolated')\n    if room=='room10b0':\n        names={f'object.{i}'for i in [294,295,296,297,*range(325,345)]}\n        ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(ids)==24\n        target=np.array([3655,-1125,17520],float);poses=[]\n        for name,offset in [('entry-front',[0,0,-1500]),('entry-back',[0,0,1500]),('entry-west',[-1500,0,0]),('entry-east',[1500,0,0]),('entry-above',[0,-2000,-200]),('entry-below',[0,2000,-200])]:poses.append((name,target+offset,target,150))\n        shoot(filtered(scene,ids),poses,'entry-post-isolated')\n(O/'poses.json').write_text(json.dumps({'views':records,'reviewed':[], 'limits':'Rendered is not reviewed. K is a private stair shape hypothesis.'},indent=2)+'\\n')\nprint('Rendered',len(records),'K views, direct review pending.',flush=True)\n",
     "polish_entry_post_free_l.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-entry-stair-l';O=Q/'entry-post-free-corrected';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\nscene=load_scene(Q/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());names={f'object.{i}'for i in[294,295,296,297,*range(325,345)]};ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(ids)==24;draws=[]\nfor d in scene.draws:\n keep=np.isin(d.labels,ids)\n if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in['positions','uvs','colors','labels','shell','materials']}))\nr=Renderer(replace(scene,draws=draws),width=1280,height=960);target=np.array([3655,-1125,17520],float);records=[]\nfor name,offset in[('front',[0,0,-2000]),('back',[0,0,2000]),('west',[-2000,0,0]),('east',[2000,0,0]),('above',[600,-2000,-1500]),('below',[600,2000,-1500])]:\n eye=target+offset;Image.fromarray(r.render(eye,target,150)).save(O/(name+'.png'));records.append(dict(name=name,eye=eye.tolist(),target=target.tolist(),focal=150))\nr.release();(O/'poses.json').write_text(json.dumps(dict(views=records,reviewed=[],limits='Initial4axialsideviews clippedbase; these widerposes must be reviewed. Initial axialabove/below only showedcap/base, no shaftcredit.'),indent=2)+'\\n');print('Six corrected fullpost/oblique free views rendered',flush=True)\n",
     "polish_entry_stair_freeze_l.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-entry-stair-l';C=Q/'compact-serialization-probe';C.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'))\nfrom storage_keyhole_verify_v45 import read\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import build,publish,mesh_path,seam_geometry\nfrom adapt_stair_navigation import fingerprint\nrows=[]\nfor name in ['room10b0','room2070']:\n source=Q/name/(name+'.obj');dest=C/name;dest.mkdir();vs={};uvs={};vi={};ui={};nv=nu=0;lines=[];triangles=0\n for line in source.read_text().splitlines():\n  w=line.split()\n  if w and w[0]in('v','vt'):\n   if w[0]=='v':nv+=1;tab=vs;remap=vi;idx=nv\n   else:nu+=1;tab=uvs;remap=ui;idx=nu\n   if line not in tab:tab[line]=len(tab)+1;lines.append(line)\n   remap[idx]=tab[line]\n  elif w and w[0]=='f':\n   refs=[]\n   for token in w[1:]:\n    a,b=map(int,token.split('/'));assert a>0 and b>0;refs.append(f'{vi[a]}/{ui[b]}')\n   lines.append('f '+' '.join(refs));triangles+=len(refs)-2\n  else:lines.append(line)\n obj=dest/(name+'.obj');obj.write_text('\\n'.join(lines)+'\\n')\n for p in source.parent.iterdir():\n  if p.suffix!='.obj':(dest/p.name).symlink_to(p.resolve())\n a,_,am=read(source);b,_,bm=read(obj);assert a==b and am==bm\n assert triangles<=190000 and len(vs)<=380000 and obj.stat().st_size<=24*1024*1024\n rows.append(dict(room=name,triangles=triangles,raw_vertices=nv,emitted_vertices=len(vs),raw_uvs=nu,emitted_uvs=len(uvs),raw_bytes=source.stat().st_size,indexed_bytes=obj.stat().st_size,all_decoded_faces_rgb_uv_material_winding_maps_exact=True))\nassert seam_geometry(C/'room10b0/room10b0.obj',6800)==seam_geometry(C/'room2070/room2070.obj')\n(Q/'built').mkdir(exist_ok=False)\nfor code in ['10b','207']:\n name='room'+code+'0';source=C/name/(name+'.obj');(Q/'built'/name).symlink_to(source.parent,target_is_directory=True)\n for v in [0,1]:install_room_fixture(source,Q/('mods/Stage'+code[0]),'room'+code+str(v))\n# Private hints follow this candidate's actual16tread geometry and local landing.\ntrial=json.loads((Q/'trial.json').read_text());root=trial['continuous_fit']['root_x'];head=trial['continuous_fit']['head_x'];top=trial['continuous_fit']['top_y'];cx=9675.;z=18846.\nramps=[([root-480,0,z],[root,0,z],1386),([root,0,z],[head,top,z],1386),([head,top,z],[cx,top,z],1386),([cx,top,z],[10850,top,z],1386),([cx,top,z],[cx,top,17100],1175),([cx,top,17100],[cx,-6800,13300],1175),([cx,-6800,13300],[cx,-6800,12300],1175)]\n# Retain the full gallery, both end corridors and lower passages from the owned\n# source profile. First eight original stair-specific rows are replaced above.\nold=[line.split()for line in(R/'room3d/stairs/room10b0.stairs').read_text().splitlines()if line.startswith('ramp ')]\nfor words in old[8:]:\n v=list(map(float,words[1:]));a,b,width=v[:3],v[3:6],v[6]\n for p in[a,b]:\n  if p[0]==9850:p[0]=cx\n ramps.append((a,b,width))\nP=Q/'profiles';P.mkdir(exist_ok=False)\nfor code,dy,portal,seam in[('10b',0,[1,cx,-6800,12500,150],6800),('207',6800,[3,2950,6800,18846,350],-6800)]:\n lines=['RE1STAIRS 4','# Private L exact candidate: full widths, local landing rebuilt, storey separation preserved.']\n for a,b,width in ramps:\n  a,b=list(a),list(b);a[1]+=dy;b[1]+=dy;lines.append('ramp '+' '.join(f'{x:.6f}'for x in[*a,*b,width]))\n lines+=['portal '+' '.join(map(str,portal)),f'seam {portal[0]} {seam}'];(P/('room'+code+'0.stairs')).write_text('\\n'.join(lines)+'\\n')\nreport=build(B/'assets/USA',Q/'mods',P,Q/'navigation',['10b']);assert len(report['profiles'])==4;publish(Q/'navigation',Q/'mods',report)\nfrozen=[]\nfor row in report['profiles']:\n name=row['room'];mesh=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(mesh,dest,name);assert f'mesh_fnv1a32 {fingerprint(mesh.read_bytes()):08x}'in(dest/(name+'.stairs')).read_text();frozen.append(dict(room=name,mesh_sha256=hashlib.sha256(mesh.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest()))\n(Q/'freeze-proof.json').write_text(json.dumps(dict(compact_models=rows,profiles=frozen,limits=['PRIVATE indexed serialization/native fixture only, not canonical exporter/adoption/install.','Hint adaptation must be inspected for shrinkage and actual fullwidth traversal tested; freeze is not walking acceptance.']),indent=2)+'\\n');print('L private indexed4character/storey fixtures frozen with exact navigation bindings',flush=True)\n",
-    "polish_entry_stair_walk_l.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-entry-stair-l'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor = os.environ.get('POLISH_ACTOR', 'chris')\nlane = os.environ.get('POLISH_LANE', 'centre')\nx = {'left': 9165, 'centre': 9675, 'right': 10400}[lane]\nassert actor in ('chris', 'jill')\nos.environ.update(RE1_TEST_HIDDEN='1', RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),\n    RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt', RE1_MODERN_CAMERA='1',\n    RE1_MODERN_LIGHTING='1', RE1_QA_WAIT_LIGHTING='1', WINEPREFIX=str(B/'build/qa/wineprefix-2'),\n    RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),\n    RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nfor name in ['lighting-cache','texture-cache']:(Q/name).mkdir(exist_ok=True)\nsteps = [dict(command='control'), dict(command='freeze 1'),\n    dict(command=f'player {x} -4073 18300 1024'), dict(command='aim -1.5707963 0.12'),\n    dict(command='inspect'), dict(command='capture'),\n    dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),\n    dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)]\nout=Q/f'normal-upper-{actor}-{lane}'\nassert not out.exists(), out\ndriver=ReadyDriver(steps,1,0x0b)\n(Q/f'normal-upper-{actor}-{lane}-scenario.json').write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',\n    Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,\n    character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nlogs=list(out.glob('**/re1_debug.log'))\nlog='\\n'.join(p.read_text(errors='replace') for p in logs)\nresult.update(actor=actor,lane=lane,starting_fixture=[x,-4073,18300,1024],\n    steps_completed=driver.index,steps_total=len(steps),\n    scope='Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result),flush=True)\n"
+    "polish_entry_stair_walk_l.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-entry-stair-l'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor = os.environ.get('POLISH_ACTOR', 'chris')\nlane = os.environ.get('POLISH_LANE', 'centre')\nx = {'left': 9165, 'centre': 9675, 'right': 10400}[lane]\nassert actor in ('chris', 'jill')\nos.environ.update(RE1_TEST_HIDDEN='1', RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),\n    RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt', RE1_MODERN_CAMERA='1',\n    RE1_MODERN_LIGHTING='1', RE1_QA_WAIT_LIGHTING='1', WINEPREFIX=str(B/'build/qa/wineprefix-2'),\n    RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),\n    RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nfor name in ['lighting-cache','texture-cache']:(Q/name).mkdir(exist_ok=True)\nsteps = [dict(command='control'), dict(command='freeze 1'),\n    dict(command=f'player {x} -4073 18300 1024'), dict(command='aim -1.5707963 0.12'),\n    dict(command='inspect'), dict(command='capture'),\n    dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),\n    dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)]\nout=Q/f'normal-upper-{actor}-{lane}'\nassert not out.exists(), out\ndriver=ReadyDriver(steps,1,0x0b)\n(Q/f'normal-upper-{actor}-{lane}-scenario.json').write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',\n    Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,\n    character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nlogs=list(out.glob('**/re1_debug.log'))\nlog='\\n'.join(p.read_text(errors='replace') for p in logs)\nresult.update(actor=actor,lane=lane,starting_fixture=[x,-4073,18300,1024],\n    steps_completed=driver.index,steps_total=len(steps),\n    scope='Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result),flush=True)\n",
+    "polish_entry_pair_post412.py": "from pathlib import Path\nimport json,hashlib,sys\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-entry-stair-l';sys.path.insert(0,str(R/'tools'))\nfrom room3d_reading import Builder,load_reading\nrows=[]\nfor name in ['room10b0','room2070']:\n builder=Builder(load_reading(Q/'readings'/(name.upper()+'.toml')),B/f'assets/USA/Stage{name[4]}/{name.upper()}.RDT');mesh=builder.build();raw=('\\n'.join(mesh.lines)+'\\n').encode();cameras=builder.hides_text().encode();old=(Q/name/(name+'.obj')).read_bytes();oldc=(Q/name/(name+'.cameras')).read_bytes();assert raw==old and cameras==oldc\n rows.append(dict(room=name,obj_sha256=hashlib.sha256(raw).hexdigest(),camera_sha256=hashlib.sha256(cameras).hexdigest(),all_obj_bytes_and_full_camera_metadata_exact=True))\n(Q/'post-main412-builder-proof.json').write_text(json.dumps(rows,indent=2)+'\\n');print('Both private L models and full metadata exactly match with merged main412 builder.',flush=True)\n",
+    "polish_entry_lower_walk_l.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-entry-stair-l'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in ('chris','jill')\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,z in [('front',17800),('centre',18846),('back',19800)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player 2972 0 {z} 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,4500]]),dict(command='inspect',after=5,current=True),dict(command='capture',current=True)]\n cases.append(dict(name=name,starting_fixture=[2972,0,z,0],first_step=first,expected='Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success.'))\nout=Q/('normal-lower-'+actor);assert not out.exists();driver=ReadyDriver(steps,1,0x0b)\n(Q/('normal-lower-'+actor+'-scenario.json')).write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nresult.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n"
   },
   "limits": [
     "189093trianglesperstorey,47changed/new explicitsolidsstrictfloat32closed/opposed/nodegenerate/positive; fullpairXYZ/UV/RGB/material/maps exactafter6800shift.",
@@ -4800,5 +4802,168 @@
     ],
     "findings": "Both fullsize PNGs reviewed: lower capture actor/wall occluded; upper capture actor, runner, hallway and painting. No fine rail/lamp finish credit. Actual1:0B to2:07 seam ordinary Up from explicit landing start. Both light preparations ready, lower49/upper28 fulltextures0failures.",
     "scope": "Only Chris centre upper ascent. No fullwidth/Jill/reverse/lowerflight/returns acceptance."
-  }
+  },
+  "full_object_audit": {
+    "objects": 397,
+    "failing": {
+      "object.297": {
+        "primitive": "round object faceted with 10 sides"
+      }
+    },
+    "scope": "Full L model, not M."
+  },
+  "lower_chris_failed_approach": {
+    "raw_smoke_result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 2,
+      "mesh_sha256": "fcd11cbe377754162884cadf8e4b25b18ff081087d40dcafce9dfe62efb30ddd",
+      "executable_sha256": "ab65b407366f5aed340e5b08bb42da3d6d41a94d594f1005f78fb12a21bb8aaf",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 70.61,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "front",
+          "starting_fixture": [
+            2972,
+            0,
+            17800,
+            0
+          ],
+          "first_step": 2,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "centre",
+          "starting_fixture": [
+            2972,
+            0,
+            18846,
+            0
+          ],
+          "first_step": 10,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "back",
+          "starting_fixture": [
+            2972,
+            0,
+            19800,
+            0
+          ],
+          "first_step": 18,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        }
+      ],
+      "steps_completed": 26,
+      "steps_total": 26
+    },
+    "intended_lower_traversal_passed": false,
+    "actual_endpoints": [
+      [
+        2782,
+        0,
+        17800
+      ],
+      [
+        2782,
+        0,
+        18846
+      ],
+      [
+        2782,
+        0,
+        19800
+      ]
+    ],
+    "reason": "All three explicit starts2972 pushed back to2782 before input; approach ramp begins3091.792 leaving original RDT collision active. Raw smoke passed only general loading/camera checks; NOT traversal.",
+    "reviewed_fullsize": [
+      "gameplay-0007.png",
+      "gameplay-0010.png",
+      "gameplay-0015.png",
+      "gameplay-0018.png",
+      "gameplay-0023.png",
+      "gameplay-0026.png"
+    ]
+  },
+  "post_main412_builder_proof": [
+    {
+      "room": "room10b0",
+      "obj_sha256": "461c26be39d34bd45bfd8b6cb20ad75dc837a79be4d7e9a8f3d7db93706694ae",
+      "camera_sha256": "6bfa9af285544787346eff6eace1043cf3bf11b640e8e530765cbffaca91f85c",
+      "all_obj_bytes_and_full_camera_metadata_exact": true
+    },
+    {
+      "room": "room2070",
+      "obj_sha256": "3c32fee95f0dc19b82b07957a3f10695362985d850220562675ab25d8f00bdec",
+      "camera_sha256": "86b775d9fe263e929291a894afa47240297953f05b68fa7244fe777ac132c078",
+      "all_obj_bytes_and_full_camera_metadata_exact": true
+    }
+  ],
+  "latest_baseline_verification": {
+    "main": "4127065",
+    "merged_as": "1e2091d",
+    "room3d_tests": 763,
+    "seconds": 193.051,
+    "result": "PASS",
+    "windows_cross_build": "PASS",
+    "scope": "No main advancement or installation; private art remains on own branch."
+  },
+  "native_raw_prune": [
+    {
+      "raw": "gameplay-0006.ppm",
+      "png": "gameplay-0006.png",
+      "bytes": 1229775,
+      "raw_sha256": "efc1e8e2d36e2e5aaacac096cd3186f37200509c8a6fc8dc675dd0a62e74610b",
+      "png_sha256": "6e103e2ad4b47ad8cd04b81e4a7eb70d7bddc33b654f7c4c6c49ae3f2b1746ba",
+      "rgb_sha256": "1a298ad2e463a448b568524dc392bb48615e9b9e79e655898ec765a58832a3ae",
+      "pixel_exact": true,
+      "reviewed_fullsize": true
+    },
+    {
+      "raw": "gameplay-0009.ppm",
+      "png": "gameplay-0009.png",
+      "bytes": 1229775,
+      "raw_sha256": "81baf64420d2f59111c1c9c7858d3db2d48c253cc71229d2933b0a227b00f3eb",
+      "png_sha256": "9eafe5ee7dc95b003ef141d43bf7be85c57ef50f4e9a177031877af6e2e7b0ba",
+      "rgb_sha256": "f09fa59e4037331bfc50baf0ba38306767b7cfc52660b160933e9ceb656e02ef",
+      "pixel_exact": true,
+      "reviewed_fullsize": true
+    }
+  ]
 }

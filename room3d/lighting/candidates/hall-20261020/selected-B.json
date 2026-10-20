@@ -1,5 +1,5 @@
 {
-  "status": "User selected B; verified and ready for guarded installation",
+  "status": "Selected warm B installed and independently verified",
   "choice": "B \u2014 Warm restored mansion",
   "profile": "room3d/lighting/ROOM1060.toml",
   "approved_candidate_sha256": "314787343273f0ee81e0526ca0e61a40dbe17b11f38875122da95833f09b8bd2",
@@ -21,5 +21,14 @@
     "Existing limited-resolution static-shadow edges/ceiling bands remain visible in upper fixed views; no renderer/shadow technology change is claimed."
   ],
   "evidence": "selected-B-evidence.json.gz",
-  "evidence_sha256": "5756d4d18aa38b7a7d1b033f398c4f5c9c8ca26435ec884a837558ee33959ca0"
+  "evidence_sha256": "5756d4d18aa38b7a7d1b033f398c4f5c9c8ca26435ec884a837558ee33959ca0",
+  "deployment": {
+    "source_commit": "3b385f89a857b0ccf657100126e365530fde891b",
+    "changed_files": 18,
+    "independent_target_hashes": 216,
+    "backup": "build/room3d-playtest/backup-20261020-190721-mansion-lighting",
+    "receipt": "selected-B-deployment.json.gz",
+    "receipt_sha256": "ef0f523cf34296c6115fc2476bcba790a0e5ec4f9d2e77ff7f831c7836a03e2c",
+    "executable_unchanged": true
+  }
 }

@@ -8304,5 +8304,32 @@
       "canonical_profile_bytes_exact": true,
       "sha256": "294dbb51f0649d79e489bbd3807cd004a8768df3b59efa36c3e0b9e61b121740"
     }
-  ]
+  ],
+  "post_main_merge_validation": {
+    "main": "ead5fad",
+    "merge_commit": "f5d644d",
+    "proof": {
+      "main": "ead5fad",
+      "branch_head": "f5d644d1342272bc25750cf46be3b6ab1e238456",
+      "rows": [
+        {
+          "room": "room10b0",
+          "triangles": 189184,
+          "vertices": 260943,
+          "canonical_model_camera_lights_exact": true,
+          "obj_sha256": "85e714a1d917b86deea3b299eecc9ebc257099be0e992a8d8ce6631050ca05cb"
+        },
+        {
+          "room": "room2070",
+          "triangles": 189184,
+          "vertices": 260943,
+          "canonical_model_camera_lights_exact": true,
+          "obj_sha256": "d669b6925ac03da227e1b734bebc0daad86067898dac89c1a014c5f03b717f26"
+        }
+      ]
+    },
+    "focused_tests": "210passed54.622s",
+    "log": "build/mansion/window-recess-y2-after-main-tests.log",
+    "limits": "No main fast-forward/Windows build/install/whole-room acceptance. Optional shared builders default output unchanged for own canonical pair."
+  }
 }

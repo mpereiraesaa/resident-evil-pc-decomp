@@ -1507,3 +1507,30 @@ def spotlight(mesh, o, use):
     mesh.tube(tuple(back), tuple(front), 95, metal, segments=14)                          # the can
     mesh.tube(tuple(front - d * 4), tuple(front + d * 6), 82, lens, segments=14)          # its lens
     mesh.tube((x, y - 120, z), tuple(np.array((x, y, z)) - d * 20), 18, metal, segments=6)  # yoke
+
+
+def candle_chandelier(mesh, ch, use):
+    """A brass candle chandelier (ROOM1080's): a chain rod from the
+    ceiling, a turned baluster stem ending in a ball, `arms` S-curved arms
+    rising from its foot to drip pans holding white candles with small
+    flames at height `y` (the candle tops), `radius` out."""
+    cx, cz = ch["at"]
+    ceiling, y, radius = ch["ceiling"], ch["y"], ch.get("radius", 260)
+    n = ch.get("arms", ch.get("globes", 5))
+    brass, wax, flame = use(ch.get("material", "brass")), use(ch.get("wax", "paper")), use("glow")
+    pan_y = y + 160                                    # the pans, under the candles' 160
+    foot = pan_y + 170                                 # where the arms leave the stem
+    mesh.cylinder(cx, cz, 14, ceiling, foot - 520, brass, segments=8, caps=False)
+    mesh.cylinder(cx, cz, 70, ceiling, ceiling + 40, brass, segments=16)        # ceiling rose
+    mesh.lathe(cx, cz, [(0, foot + 120), (45, foot + 110), (60, foot + 60), (30, foot), (24, foot - 80), (55, foot - 170),
+                        (30, foot - 260), (20, foot - 400), (40, foot - 470), (14, foot - 520)], brass, segments=16)
+    for k in range(n):
+        a = math.tau * (k + 0.5) / n + ch.get("phase", 0.0)
+        ux, uz = math.cos(a), math.sin(a)
+        path = [(cx + ux * r, yy, cz + uz * r) for r, yy in
+                ((40, foot), (radius * 0.35, foot + 60), (radius * 0.75, foot + 20), (radius * 0.95, pan_y + 60), (radius, pan_y))]
+        polyline_tube(mesh, path, 11, brass, segments=8)
+        px, pz = cx + ux * radius, cz + uz * radius
+        mesh.lathe(px, pz, [(14, pan_y + 10), (55, pan_y), (60, pan_y - 12), (20, pan_y - 14)], brass, segments=14)   # drip pan
+        mesh.cylinder(px, pz, 16, y, pan_y - 14, wax, segments=10)                                                   # candle
+        mesh.sphere((px, y - 22, pz), 9, flame, rings=4, segments=8, stretch=1.8)                                    # flame

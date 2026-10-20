@@ -2139,6 +2139,9 @@ class Builder:
             cx, cz = ch["at"]
             ceiling = ch["ceiling"]
             gy = ch["y"]
+            if ch.get("style") == "candle":
+                furniture.candle_chandelier(mesh, ch, self.use)
+                continue
             mesh.cylinder(cx, cz, 22, ceiling, gy - 700, iron, segments=6, caps=False)
             mesh.cylinder(cx, cz, 180, ceiling, ceiling + 60, iron, segments=10)
             hub_top, hub_bottom = gy - 700, gy - 420
@@ -2542,7 +2545,7 @@ class Builder:
                     foot_z, head_z = (z0 + 60, z1 - 60) if direction == "north" else (z1 - 60, z0 + 60)
                     start, end = (xr, base, foot_z), (xr, top, head_z)
                 balustrade(mesh, start, end, height=rail.get("height", 950),
-                           newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"),
+                           newels=tuple(rail.get("newels", (True, True))), material=self.use(rail.get("material", "wood")),
                            style=rail.get("baluster"))
             # Sloped string boards and soffit for open east/west flights.
             thick = st.get("string_thickness")
@@ -2958,7 +2961,8 @@ class Builder:
                 (ax, az), (bx, bz) = o["from"], o["to"]
                 y = o.get("y", floor)
                 balustrade(mesh, (ax, y, az), (bx, o.get("to_y", y), bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
-                           newels=tuple(o.get("newels", (True, True))), material=self.use(o.get("material", "wood")))
+                           newels=tuple(o.get("newels", (True, True))), material=self.use(o.get("material", "wood")),
+                           style=o.get("baluster"))
             elif kind == "bed" and o.get("style") == "iron":
                 furniture.iron_bed(mesh, o, floor, self.use)
             elif kind == "bed":

@@ -1,0 +1,624 @@
+{
+  "status": "private preparation for window relief; not adopted",
+  "baseline_commit": "bb1b096",
+  "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-relief-p",
+  "scripts": {
+    "polish_window_budget_p.py": "from pathlib import Path\nimport sys,re,json,hashlib,copy,math\nfrom collections import Counter\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-relief-p';Q.mkdir(exist_ok=False);(Q/'readings').mkdir();sys.path.insert(0,str(R/'tools'));import room3d_reading as M\nsource=R/'room3d/readings/ROOM10B0.toml';text=source.read_text();before=M.load_reading(source);after=copy.deepcopy(before);ids=[14,17,20,23]\nblocks=list(re.finditer(r'^\\[\\[object\\]\\].*?(?=^\\[|\\Z)',text,re.M|re.S))\nfor i in reversed(ids):\n m=blocks[i];block=text[m.start():m.end()];assert 'segments = 24'in block;after['object'][i]['segments']=20;text=text[:m.start()]+block.replace('segments = 24','segments = 20')+text[m.end():]\n(Q/'readings/ROOM10B0.toml').write_text(text);(Q/'readings/ROOM2070.toml').write_bytes((R/'room3d/readings/ROOM2070.toml').read_bytes());assert M.load_reading(Q/'readings/ROOM10B0.toml')==after\nrows=[]\nfor room,dy in [('room10b0',0),('room2070',6800)]:\n rdt=B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT';builders=[]\n for folder in [R/'room3d/readings',Q/'readings']:\n  b=M.Builder(M.load_reading(folder/(room.upper()+'.toml')),rdt);m=b.build();cams=b.hides_text();lines,count,_=M.compact_obj_lines(m.lines);builders.append((b,m,cams,lines,count))\n def groups(lines):\n  g={};label='header'\n  for line in lines:\n   if line.startswith('# obj '):label=line[6:]\n   g.setdefault(label,[]).append(line)\n  return g\n # Independent OBJ indices differ after the first edited group; compare decoded faces.\n def decoded(lines):\n  vs=[];uv=[];label='';mat='';groups={}\n  for line in lines:\n   w=line.split()\n   if w[:2]==['#','obj']:label=' '.join(w[2:])\n   elif w and w[0]=='v':vs.append(tuple(map(float,w[1:])))\n   elif w and w[0]=='vt':uv.append(tuple(map(float,w[1:])))\n   elif w and w[0]=='usemtl':mat=w[1]\n   elif w and w[0]=='f':groups.setdefault(label,[]).append((mat,tuple((vs[int(t.split('/')[0])-1],uv[int(t.split('/')[1])-1])for t in w[1:])))\n  return groups\n old,new=builders;aa,bb=decoded(old[3]),decoded(new[3]);changed=[k for k in aa if aa[k]!=bb[k]];assert set(changed)=={f'object.{i} pipe'for i in ids};assert old[2]==new[2];assert old[0].palette.spec==new[0].palette.spec;assert old[0].rig.lights==new[0].rig.lights\n (Q/(room+'.budget.obj')).write_text('\\n'.join(new[3])+'\\n');rows.append(dict(room=room,old_triangles=old[1].triangles,new_triangles=new[1].triangles,triangles_freed=old[1].triangles-new[1].triangles,headroom_to190000=190000-new[1].triangles,emitted_vertices=new[4],changed_groups=changed,all_other_xyz_rgb_uv_material_exact=True,camera_metadata_exact=True,palette_spec_exact=True,light_rig_exact=True));print(rows[-1],flush=True)\nproof={'status':'private geometry-budget preparation, not adopted','rows':rows,'preserved':'All70 authored centreline knots, radius22, source glass/caps/seats and every other room part; only arm radial tessellation24to20.','analytic_radial_sag_20':22*(1-math.cos(math.pi/20)),'analytic_radial_sag_24':22*(1-math.cos(math.pi/24)),'limits':['Analytic circle sag excludes serialized rounding; actual render/closure/native checks still required if adopted.','No canonical texture/export/runtime acceptance from Builder proof.','Needed for actual window recess geometry while preserving strict loader guard.']};(Q/'budget-proof.json').write_text(json.dumps(proof,indent=2)+'\\n')\n",
+    "polish_window_budget_render_p.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-relief-p';O=Q/'renders';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\nfrom room3d_reading import load_reading\ns=load_reading(Q/'readings/ROOM10B0.toml');scene=load_scene(Q/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());records=[]\ndef filtered(ids):\n names={f'object.{i}'for i in ids};labels=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(labels)==len(ids);draws=[]\n for d in scene.draws:\n  keep=np.isin(d.labels,labels)\n  if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n return replace(scene,draws=draws)\nclusters=[('whole',[*range(13,26),*range(345,349)],np.array([4700.,-6150.,15600.]),2600)]\nfor j,shade in enumerate([]):\n x,z=s['object'][shade]['at'];target=np.array([x,np.mean([p[1]for p in s['object'][shade]['profile']]),z]);clusters.append((f'shade{shade}',[shade-1,shade,shade+1,345+j],target,1500))\nfor name,ids,target,dist in clusters:\n r=Renderer(filtered(ids),width=1280,height=960)\n poses=[('front',[0,0,-1]),('back',[0,0,1]),('above',[.2,-1.,-.2]),('below',[.2,1.,-.2])]\n if name=='whole':poses += [('west',[-1,0,0]),('east',[1,0,0])]\n for view,offset in poses:\n  eye=target+dist*np.array(offset);key=name+'-'+view;Image.fromarray(r.render(eye,target,180)).save(O/(key+'.png'));records.append(dict(name=key,objects=ids,eye=eye.tolist(),target=target.tolist(),focal=180))\n r.release()\noldposes=json.loads((B/'build/qa/mansion-codex/polish-20261020-entry-stair-l/renders/poses.json').read_text())['views']\nfor room,cams in [('room10b0',[1,2]),('room2070',[0,4])]:\n r=Renderer(load_scene(Q/room/(room+'.obj'),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT',default_hd_root()),width=1280,height=960)\n for ci in cams:\n  pose=next(p for p in oldposes if p['name']==room+'-camera'+str(ci));key='fixed-'+pose['name'];Image.fromarray(r.render(pose['eye'],pose['target'],pose['focal'])).save(O/(key+'.png'));records.append(dict(pose,name=key))\n r.release()\n(O/'poses.json').write_text(json.dumps(dict(views=records,reviewed=[],limits='Ten budget-trial renders, six whole and four fixed; direct review required.'),indent=2)+'\\n');print('33 O4 actual model views rendered',flush=True)\n",
+    "polish_window_evidence_p.py": "from pathlib import Path\nimport sys,json,numpy as np\nfrom PIL import Image,ImageDraw\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-relief-p';sys.path.insert(0,str(R/'tools'));from survey_room3d import survey\nfrom room3d_projection import camera_basis\nfrom room3d_render import screen_of\npts=np.array([[4660,-6050,20102],[7140,-6050,20102],[4660,-9770,20102],[7140,-9770,20102],[5900,-11010,20102]],float);rows=[];A=[];v=[];cs=[]\nfor room,ci,dy,observed in [('10B0',1,0,[593,296]),('2070',0,6800,[45,520])]:\n c=survey(B/f'assets/USA/Stage{room[0]}/ROOM{room}.RDT')['cameras'][ci];cs.append(c);x,y,z=screen_of(pts+[0,dy,0],c,1280,960);im=Image.open(B/f'build/hd-backgrounds/Stage{room[0]}/RC{room[:3]}{ci}.webp').convert('RGB');dr=ImageDraw.Draw(im)\n for i,(px,py)in enumerate(zip(x,y)):\n  if 0<=px<1280 and 0<=py<960:dr.ellipse((px-5,py-5,px+5,py+5),outline='magenta',width=2);dr.text((px+7,py),f'current{i}',fill='magenta')\n ox,oy=observed;dr.ellipse((ox-6,oy-6,ox+6,oy+6),outline='cyan',width=2);dr.text((ox+7,oy+7),'observed outer sill corner',fill='cyan');im.save(Q/f'window-source-{room}-camera{ci}-marked.png');rows.append(dict(room=room,camera=ci,shift_y=dy,current_xyz=pts.tolist(),projected_xy=np.c_[x,y].tolist(),manual_observed_outer_sill_corner=observed))\n origin=np.array(c['origin'],float)-[0,dy,0];ray=camera_basis(c).T@np.array([(ox/4-160)/c['fov'],(oy/4-120)/c['fov'],1]);ray/=np.linalg.norm(ray);proj=np.eye(3)-np.outer(ray,ray);A.extend(proj);v.extend(proj@origin)\np=np.linalg.lstsq(A,v,rcond=None)[0];reproj=[]\nfor c,dy,row in zip(cs,[0,6800],rows):\n x,y,_=screen_of(np.array([p+[0,dy,0]]),c,1280,960);uv=np.array([x[0],y[0]]);reproj.append(dict(room=row['room'],xy=uv.tolist(),residual_px=float(np.linalg.norm(uv-row['manual_observed_outer_sill_corner']))))\n(Q/'source-evidence.json').write_text(json.dumps(dict(rows=rows,least_squares_point=p.tolist(),least_squares_reprojections=reproj,findings=['Lower HD outer sill corner nearly matches current model; upper HD outer sill corner differs substantially.','Even unconstrained two-ray least squares leaves a large upper reprojection error. These manually selected outer corners do not establish a common exact3D point.','Preserve current lower-view outline for the first recess prototype; keep upper source-fit discrepancy explicitly open.','Current arch draws glass50units in front of an uncut wall; frame is shallow and uses generic wood. Real recess/closed reveals and frame grain remain needed.'],limits=['Manual corner correspondence and HD interpretation can be wrong; not proof that cameras or artwork are wrong.','No geometry adoption or source-fit acceptance.']),indent=2)+'\\n')\n"
+  },
+  "source_evidence": {
+    "rows": [
+      {
+        "room": "10B0",
+        "camera": 1,
+        "shift_y": 0,
+        "current_xyz": [
+          [
+            4660.0,
+            -6050.0,
+            20102.0
+          ],
+          [
+            7140.0,
+            -6050.0,
+            20102.0
+          ],
+          [
+            4660.0,
+            -9770.0,
+            20102.0
+          ],
+          [
+            7140.0,
+            -9770.0,
+            20102.0
+          ],
+          [
+            5900.0,
+            -11010.0,
+            20102.0
+          ]
+        ],
+        "projected_xy": [
+          [
+            594.4315931217508,
+            294.23479944134016
+          ],
+          [
+            743.2401999013355,
+            304.90832600591295
+          ],
+          [
+            595.9301906499987,
+            76.00193411457263
+          ],
+          [
+            739.958206020368,
+            93.61494109261065
+          ],
+          [
+            668.8545722911354,
+            16.440811560793236
+          ]
+        ],
+        "manual_observed_outer_sill_corner": [
+          593,
+          296
+        ]
+      },
+      {
+        "room": "2070",
+        "camera": 0,
+        "shift_y": 6800,
+        "current_xyz": [
+          [
+            4660.0,
+            -6050.0,
+            20102.0
+          ],
+          [
+            7140.0,
+            -6050.0,
+            20102.0
+          ],
+          [
+            4660.0,
+            -9770.0,
+            20102.0
+          ],
+          [
+            7140.0,
+            -9770.0,
+            20102.0
+          ],
+          [
+            5900.0,
+            -11010.0,
+            20102.0
+          ]
+        ],
+        "projected_xy": [
+          [
+            81.25488729763993,
+            613.2328296405358
+          ],
+          [
+            223.30618813598304,
+            484.9631298119532
+          ],
+          [
+            -116.38556377713883,
+            -921.4667807799203
+          ],
+          [
+            159.80948193301288,
+            -195.72592507584716
+          ],
+          [
+            33.5948937910166,
+            -824.3626650730416
+          ]
+        ],
+        "manual_observed_outer_sill_corner": [
+          45,
+          520
+        ]
+      }
+    ],
+    "least_squares_point": [
+      4709.446042438105,
+      -6212.093257703686,
+      20245.50786998619
+    ],
+    "least_squares_reprojections": [
+      {
+        "room": "10B0",
+        "xy": [
+          596.0693360812036,
+          287.64492176592034
+        ],
+        "residual_px": 8.901019957115574
+      },
+      {
+        "room": "2070",
+        "xy": [
+          25.530351856953757,
+          563.3974498944697
+        ],
+        "residual_px": 47.56475434769983
+      }
+    ],
+    "findings": [
+      "Lower HD outer sill corner nearly matches current model; upper HD outer sill corner differs substantially.",
+      "Even unconstrained two-ray least squares leaves a large upper reprojection error. These manually selected outer corners do not establish a common exact3D point.",
+      "Preserve current lower-view outline for the first recess prototype; keep upper source-fit discrepancy explicitly open.",
+      "Current arch draws glass50units in front of an uncut wall; frame is shallow and uses generic wood. Real recess/closed reveals and frame grain remain needed."
+    ],
+    "limits": [
+      "Manual corner correspondence and HD interpretation can be wrong; not proof that cameras or artwork are wrong.",
+      "No geometry adoption or source-fit acceptance."
+    ]
+  },
+  "source_reviews": [
+    "window-source-10B0-camera1-marked.png",
+    "window-source-2070-camera0-marked.png",
+    "upper-window-frame-source-crop.png",
+    "lower-window-arch-source-crop.png"
+  ],
+  "source_findings": [
+    "Upper frame shows layered edges and directional grain; lower fan head has solid bars and a curved wooden surround.",
+    "Current wall remains uncut under arch. Shared-tool opt-in recess request sent in mailbox246; no shared tools edited."
+  ],
+  "budget_proof": {
+    "status": "private geometry-budget preparation, not adopted",
+    "rows": [
+      {
+        "room": "room10b0",
+        "old_triangles": 189889,
+        "new_triangles": 187649,
+        "triangles_freed": 2240,
+        "headroom_to190000": 2351,
+        "emitted_vertices": 259368,
+        "changed_groups": [
+          "object.14 pipe",
+          "object.17 pipe",
+          "object.20 pipe",
+          "object.23 pipe"
+        ],
+        "all_other_xyz_rgb_uv_material_exact": true,
+        "camera_metadata_exact": true,
+        "palette_spec_exact": true,
+        "light_rig_exact": true
+      },
+      {
+        "room": "room2070",
+        "old_triangles": 189889,
+        "new_triangles": 187649,
+        "triangles_freed": 2240,
+        "headroom_to190000": 2351,
+        "emitted_vertices": 259368,
+        "changed_groups": [
+          "object.14 pipe",
+          "object.17 pipe",
+          "object.20 pipe",
+          "object.23 pipe"
+        ],
+        "all_other_xyz_rgb_uv_material_exact": true,
+        "camera_metadata_exact": true,
+        "palette_spec_exact": true,
+        "light_rig_exact": true
+      }
+    ],
+    "preserved": "All70 authored centreline knots, radius22, source glass/caps/seats and every other room part; only arm radial tessellation24to20.",
+    "analytic_radial_sag_20": 0.27085650690696905,
+    "analytic_radial_sag_24": 0.1882130497761716,
+    "limits": [
+      "Analytic circle sag excludes serialized rounding; actual render/closure/native checks still required if adopted.",
+      "No canonical texture/export/runtime acceptance from Builder proof.",
+      "Needed for actual window recess geometry while preserving strict loader guard."
+    ]
+  },
+  "strict_changed_arm_checks": [
+    {
+      "room": "room10b0",
+      "object": 14,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room10b0",
+      "object": 17,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room10b0",
+      "object": 20,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room10b0",
+      "object": 23,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room2070",
+      "object": 14,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room2070",
+      "object": 17,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room2070",
+      "object": 20,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    },
+    {
+      "room": "room2070",
+      "object": 23,
+      "float32_closed_outward": true,
+      "degenerate_faces": 0
+    }
+  ],
+  "render_review": {
+    "views": [
+      {
+        "name": "whole-front",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          4700.0,
+          -6150.0,
+          13000.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-back",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          4700.0,
+          -6150.0,
+          18200.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-above",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          5220.0,
+          -8750.0,
+          15080.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-below",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          5220.0,
+          -3550.0,
+          15080.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-west",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          2100.0,
+          -6150.0,
+          15600.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-east",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          7300.0,
+          -6150.0,
+          15600.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "fixed-room10b0-camera1",
+        "cluster": "fixed",
+        "eye": [
+          2376.0,
+          -1170.0,
+          6174.0
+        ],
+        "target": [
+          4104.0,
+          -2268.0,
+          14130.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room10b0-camera2",
+        "cluster": "fixed",
+        "eye": [
+          3726.0,
+          -10494.0,
+          14922.0
+        ],
+        "target": [
+          6408.0,
+          1206.0,
+          17064.0
+        ],
+        "focal": 207
+      },
+      {
+        "name": "fixed-room2070-camera0",
+        "cluster": "fixed",
+        "eye": [
+          1944.0,
+          -54.0,
+          19206.0
+        ],
+        "target": [
+          15156.0,
+          2304.0,
+          14508.0
+        ],
+        "focal": 188
+      },
+      {
+        "name": "fixed-room2070-camera4",
+        "cluster": "fixed",
+        "eye": [
+          4068.0,
+          -1998.0,
+          20682.0
+        ],
+        "target": [
+          9018.0,
+          -1710.0,
+          2070.0
+        ],
+        "focal": 230
+      }
+    ],
+    "reviewed": [
+      "whole-front",
+      "whole-back",
+      "whole-above",
+      "whole-below",
+      "whole-west",
+      "whole-east",
+      "fixed-room10b0-camera1",
+      "fixed-room10b0-camera2",
+      "fixed-room2070-camera0",
+      "fixed-room2070-camera4"
+    ],
+    "limits": "Ten actual private budget renders directly reviewed fullsize. Shapes remain continuous; dark iron limits fine surface credit. Source art fit and native window acceptance still open."
+  },
+  "render_pixel_comparison_to_O4": [
+    {
+      "name": "whole-front",
+      "pixels_changed": 9775,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.025943196614583334,
+      "max_absolute_channel_difference": 251
+    },
+    {
+      "name": "whole-back",
+      "pixels_changed": 10890,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.026392957899305555,
+      "max_absolute_channel_difference": 252
+    },
+    {
+      "name": "whole-above",
+      "pixels_changed": 13220,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.03546847873263889,
+      "max_absolute_channel_difference": 245
+    },
+    {
+      "name": "whole-below",
+      "pixels_changed": 6265,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.01640109592013889,
+      "max_absolute_channel_difference": 244
+    },
+    {
+      "name": "whole-west",
+      "pixels_changed": 9548,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.02483696831597222,
+      "max_absolute_channel_difference": 249
+    },
+    {
+      "name": "whole-east",
+      "pixels_changed": 10624,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.026349555121527778,
+      "max_absolute_channel_difference": 248
+    },
+    {
+      "name": "fixed-room10b0-camera1",
+      "pixels_changed": 495,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.00122314453125,
+      "max_absolute_channel_difference": 41
+    },
+    {
+      "name": "fixed-room10b0-camera2",
+      "pixels_changed": 5135,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.014395345052083333,
+      "max_absolute_channel_difference": 227
+    },
+    {
+      "name": "fixed-room2070-camera0",
+      "pixels_changed": 5729,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.014483778211805555,
+      "max_absolute_channel_difference": 221
+    },
+    {
+      "name": "fixed-room2070-camera4",
+      "pixels_changed": 3405,
+      "total_pixels": 1228800,
+      "mean_absolute_channel_difference": 0.009495713975694445,
+      "max_absolute_channel_difference": 218
+    }
+  ],
+  "limits": [
+    "No canonical texture/export acceptance; private budget geometry links unchanged O4 maps and metadata only for rendering.",
+    "No native run or adoption of20radial arms; no window geometry correction yet.",
+    "All22owned rooms still unaccepted; source remains O4."
+  ]
+}

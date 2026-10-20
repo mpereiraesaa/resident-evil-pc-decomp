@@ -1,0 +1,714 @@
+{
+  "status": "PRIVATE H hypothesis rejected for adoption after5/17 reviews",
+  "baseline": "ROOM10B0-pair-integrated-candidate-v1.json, integratedG",
+  "exact_spec_patch": {
+    "replace_lists": {
+      "stair": [
+        {
+          "x": [
+            2791.0,
+            3655.0
+          ],
+          "z": [
+            17460,
+            20232
+          ],
+          "direction": "east",
+          "base": 0,
+          "top": -750,
+          "steps": 3,
+          "tread_material": "wood"
+        },
+        {
+          "x": [
+            3655.0,
+            6975.0
+          ],
+          "z": [
+            17460,
+            20232
+          ],
+          "direction": "east",
+          "base": -750,
+          "top": -3000,
+          "steps": 9,
+          "tread_material": "wood",
+          "string": false,
+          "open": true,
+          "rails": []
+        },
+        {
+          "x": [
+            8500,
+            10850
+          ],
+          "z": [
+            13300,
+            17100
+          ],
+          "direction": "south",
+          "base": -3000,
+          "top": -6800,
+          "steps": 13,
+          "tread_material": "wood",
+          "string": false,
+          "open": true,
+          "soffit_material": "wood",
+          "rails": []
+        }
+      ],
+      "slab": [
+        {
+          "box": [
+            6975.0,
+            17100,
+            10850,
+            20232
+          ],
+          "top": -3000,
+          "thickness": 3000,
+          "top_material": "wood",
+          "bottom_material": "plaster",
+          "edge_material": "plaster",
+          "edges": [
+            "south",
+            "west"
+          ],
+          "rails": [
+            {
+              "side": "west",
+              "span": [
+                17100,
+                17460
+              ],
+              "newels": [
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "box": [
+            1800,
+            13050,
+            8850,
+            13300
+          ],
+          "top": -6800,
+          "thickness": 250,
+          "top_material": "wood",
+          "bottom_material": "wood",
+          "edge_material": "wood",
+          "edges": [
+            "north"
+          ]
+        },
+        {
+          "box": [
+            1800,
+            5750,
+            4650,
+            13050
+          ],
+          "top": -6550,
+          "thickness": 550,
+          "top_material": "wood.ceiling",
+          "bottom_material": "wood.ceiling",
+          "edge_material": "wood",
+          "edges": [
+            "north"
+          ]
+        }
+      ]
+    },
+    "objects": {
+      "replace_indices": {
+        "0": {
+          "kind": "rail",
+          "from": [
+            3655.0,
+            17520.0
+          ],
+          "to": [
+            6975.0,
+            17520.0
+          ],
+          "y": -750.0,
+          "to_y": -3000.0,
+          "height": 1108.0,
+          "newels": [
+            false,
+            true
+          ],
+          "material": "wood.rail.upper.slope",
+          "group": "solid.newel"
+        },
+        "127": {
+          "kind": "panel",
+          "corners": [
+            [
+              6975.0,
+              -2730.0,
+              17459.0
+            ],
+            [
+              6975.0,
+              -3000.0,
+              17459.0
+            ],
+            [
+              3655.0,
+              -750.0,
+              17459.0
+            ],
+            [
+              3655.0,
+              -480.0,
+              17459.0
+            ]
+          ],
+          "thickness": 30,
+          "material": "wood",
+          "back_material": "wood",
+          "edge_material": "wood",
+          "group": "stairs.string"
+        },
+        "128": {
+          "kind": "panel",
+          "corners": [
+            [
+              3655.0,
+              -480.0,
+              20233.0
+            ],
+            [
+              3655.0,
+              -750.0,
+              20233.0
+            ],
+            [
+              6975.0,
+              -3000.0,
+              20233.0
+            ],
+            [
+              6975.0,
+              -2730.0,
+              20233.0
+            ]
+          ],
+          "thickness": 30,
+          "material": "wood",
+          "back_material": "wood",
+          "edge_material": "wood",
+          "group": "stairs.string"
+        },
+        "129": {
+          "kind": "panel",
+          "corners": [
+            [
+              3655.0,
+              -480.0,
+              17460.0
+            ],
+            [
+              3655.0,
+              -480.0,
+              20232.0
+            ],
+            [
+              6975.0,
+              -2730.0,
+              20232.0
+            ],
+            [
+              6975.0,
+              -2730.0,
+              17460.0
+            ]
+          ],
+          "thickness": 20,
+          "material": "plaster",
+          "back_material": "plaster",
+          "edge_material": "plaster",
+          "group": "stairs.string"
+        },
+        "130": {
+          "kind": "panel",
+          "corners": [
+            [
+              3655.0,
+              -750.0,
+              17460.0
+            ],
+            [
+              3655.0,
+              -750.0,
+              20232.0
+            ],
+            [
+              3655.0,
+              -480.0,
+              20232.0
+            ],
+            [
+              3655.0,
+              -480.0,
+              17460.0
+            ]
+          ],
+          "thickness": 20,
+          "material": "wood",
+          "back_material": "wood",
+          "edge_material": "wood",
+          "group": "stairs.string"
+        },
+        "131": {
+          "kind": "panel",
+          "corners": [
+            [
+              6975.0,
+              -2730.0,
+              17460.0
+            ],
+            [
+              6975.0,
+              -2730.0,
+              20232.0
+            ],
+            [
+              6975.0,
+              -2750.0,
+              20232.0
+            ],
+            [
+              6975.0,
+              -2750.0,
+              17460.0
+            ]
+          ],
+          "thickness": 20,
+          "material": "wood",
+          "back_material": "wood",
+          "edge_material": "wood",
+          "group": "stairs.string"
+        }
+      },
+      "append": [
+        {
+          "kind": "box",
+          "box": [
+            3525,
+            17390,
+            3785,
+            17650
+          ],
+          "top": -910,
+          "bottom": -750,
+          "material": "wood",
+          "omit": [],
+          "group": "solid.newel"
+        },
+        {
+          "kind": "box",
+          "box": [
+            3545,
+            17410,
+            3765,
+            17630
+          ],
+          "top": -1950,
+          "bottom": -910,
+          "material": "wood",
+          "omit": [],
+          "group": "solid.newel"
+        },
+        {
+          "kind": "box",
+          "box": [
+            3515,
+            17380,
+            3795,
+            17660
+          ],
+          "top": -2040,
+          "bottom": -1950,
+          "material": "wood",
+          "omit": [],
+          "group": "solid.newel"
+        },
+        {
+          "kind": "globe",
+          "at": [
+            3655,
+            17520
+          ],
+          "y": -2140,
+          "radius": 110,
+          "rings": 6,
+          "segments": 10,
+          "precision": 3,
+          "material": "wood",
+          "group": "solid.newel"
+        }
+      ]
+    }
+  },
+  "patch_expansion_equals_H_spec": true,
+  "trial": {
+    "rows": [
+      {
+        "room": "room10b0",
+        "triangles": 185077,
+        "changed_labels": [
+          "object.0 rail",
+          "object.127 panel",
+          "object.128 panel",
+          "object.129 panel",
+          "object.130 panel",
+          "object.131 panel",
+          "slab.0 slab",
+          "stair.0 stair",
+          "stair.1 stair"
+        ],
+        "other_geometry_uv_exact": true,
+        "maps_exact": true,
+        "closed": [
+          127,
+          128,
+          129,
+          130,
+          131,
+          294,
+          295,
+          296,
+          297
+        ]
+      },
+      {
+        "room": "room2070",
+        "triangles": 185077,
+        "changed_labels": [
+          "object.0 rail",
+          "object.127 panel",
+          "object.128 panel",
+          "object.129 panel",
+          "object.130 panel",
+          "object.131 panel",
+          "slab.0 slab",
+          "stair.0 stair",
+          "stair.1 stair"
+        ],
+        "other_geometry_uv_exact": true,
+        "maps_exact": true,
+        "closed": [
+          127,
+          128,
+          129,
+          130,
+          131,
+          294,
+          295,
+          296,
+          297
+        ]
+      }
+    ],
+    "source_pair_exact": true,
+    "entry_newel_original_shape_retained": true,
+    "limits": [
+      "PRIVATE H source-shape hypothesis, not adopted/native/exportable acceptance.",
+      "Step count9, entry root2791 and head6975 are hypotheses to review in all fixed views, not exact recovered geometry.",
+      "Existing landing/storey height unchanged; no new navigation fixtures until geometry review.",
+      "Lower rail generic spindles still provisional; fine timberUV pendingowner220."
+    ]
+  },
+  "review": {
+    "views": [
+      {
+        "name": "room10b0-camera0",
+        "cluster": "fixed",
+        "eye": [
+          2214.0,
+          -1116.0,
+          15084.0
+        ],
+        "target": [
+          5094.0,
+          -3060.0,
+          2178.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "room10b0-camera1",
+        "cluster": "fixed",
+        "eye": [
+          2376.0,
+          -1170.0,
+          6174.0
+        ],
+        "target": [
+          4104.0,
+          -2268.0,
+          14130.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "room10b0-camera2",
+        "cluster": "fixed",
+        "eye": [
+          3726.0,
+          -10494.0,
+          14922.0
+        ],
+        "target": [
+          6408.0,
+          1206.0,
+          17064.0
+        ],
+        "focal": 207
+      },
+      {
+        "name": "room10b0-camera3",
+        "cluster": "fixed",
+        "eye": [
+          7110.0,
+          -6102.0,
+          13878.0
+        ],
+        "target": [
+          9702.0,
+          -216.0,
+          15426.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "lower-front",
+        "cluster": "lower-isolated",
+        "eye": [
+          5500.0,
+          -1200.0,
+          11500.0
+        ],
+        "target": [
+          5400.0,
+          -1700.0,
+          18400.0
+        ],
+        "focal": 130
+      },
+      {
+        "name": "lower-back",
+        "cluster": "lower-isolated",
+        "eye": [
+          5500.0,
+          -1200.0,
+          26000.0
+        ],
+        "target": [
+          5400.0,
+          -1700.0,
+          18400.0
+        ],
+        "focal": 130
+      },
+      {
+        "name": "lower-foot",
+        "cluster": "lower-isolated",
+        "eye": [
+          -1000.0,
+          -1800.0,
+          18000.0
+        ],
+        "target": [
+          5400.0,
+          -1700.0,
+          18400.0
+        ],
+        "focal": 130
+      },
+      {
+        "name": "lower-head",
+        "cluster": "lower-isolated",
+        "eye": [
+          13000.0,
+          -1800.0,
+          18000.0
+        ],
+        "target": [
+          5400.0,
+          -1700.0,
+          18400.0
+        ],
+        "focal": 130
+      },
+      {
+        "name": "lower-above",
+        "cluster": "lower-isolated",
+        "eye": [
+          5500.0,
+          -10000.0,
+          18200.0
+        ],
+        "target": [
+          5400.0,
+          -1700.0,
+          18400.0
+        ],
+        "focal": 130
+      },
+      {
+        "name": "lower-below",
+        "cluster": "lower-isolated",
+        "eye": [
+          5500.0,
+          6500.0,
+          18200.0
+        ],
+        "target": [
+          5400.0,
+          -1700.0,
+          18400.0
+        ],
+        "focal": 130
+      },
+      {
+        "name": "room2070-camera0",
+        "cluster": "fixed",
+        "eye": [
+          1944.0,
+          -54.0,
+          19206.0
+        ],
+        "target": [
+          15156.0,
+          2304.0,
+          14508.0
+        ],
+        "focal": 188
+      },
+      {
+        "name": "room2070-camera1",
+        "cluster": "fixed",
+        "eye": [
+          3816.0,
+          -3366.0,
+          11394.0
+        ],
+        "target": [
+          12618.0,
+          1152.0,
+          14328.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "room2070-camera2",
+        "cluster": "fixed",
+        "eye": [
+          11898.0,
+          -3150.0,
+          12096.0
+        ],
+        "target": [
+          17730.0,
+          -2124.0,
+          11844.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "room2070-camera3",
+        "cluster": "fixed",
+        "eye": [
+          30834.0,
+          -738.0,
+          13752.0
+        ],
+        "target": [
+          29772.0,
+          -2538.0,
+          5454.0
+        ],
+        "focal": 207
+      },
+      {
+        "name": "room2070-camera4",
+        "cluster": "fixed",
+        "eye": [
+          4068.0,
+          -1998.0,
+          20682.0
+        ],
+        "target": [
+          9018.0,
+          -1710.0,
+          2070.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "room2070-camera5",
+        "cluster": "fixed",
+        "eye": [
+          3834.0,
+          -1548.0,
+          10674.0
+        ],
+        "target": [
+          2430.0,
+          -1692.0,
+          2484.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "room2070-camera6",
+        "cluster": "fixed",
+        "eye": [
+          22554.0,
+          -4410.0,
+          12600.0
+        ],
+        "target": [
+          31824.0,
+          -1296.0,
+          11808.0
+        ],
+        "focal": 230
+      }
+    ],
+    "reviewed": [
+      "room10b0-camera1",
+      "room10b0-camera2",
+      "room2070-camera0",
+      "lower-front",
+      "lower-below"
+    ],
+    "limits": "Rendered is not reviewed. H is a private stair shape hypothesis.",
+    "findings": "Rejected for adoption. Source1 rail pitch/continuous start improved, but entry tread/root placement is still wrong. Source2 flight still terminates too early;2070camera0 oversized landing and separate lower-head/upper-foot posts remain. Front/below assembly views show closed bodies, but dark undersides limit texture credit. Remaining12views unreviewed, no nativeH."
+  },
+  "external_evidence_root": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lower-stair-h",
+  "evidence_sha256": {
+    "source-spec-lower.json": "a7d9552b52158935a67581ba012076c85824fcb1878e601f5fc5554248ec378f",
+    "trial.json": "e121d4c8ac4bfb89e61010ddda12b280ddfa480d0bde6192e73f6e18beaa301e",
+    "renders/poses.json": "c06d2b83290db04381bfe16870aa8d4f99e8f98dc1b74125069a81a3572bba11",
+    "readings/ROOM10B0.toml": "7be2600a66f1429a6a80e01a80d529850d2a3e591f4ce9a3e7d4b251f5f3f8de",
+    "readings/ROOM2070.toml": "cfbe56d55290a350d8ee2de63a20d9aebb10a354dfc543d3a20ac86fd0aa7fa6"
+  },
+  "scripts": {
+    "polish_lower_stair_trial_h.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json,copy,re,shutil,numpy as np\nR=Path.cwd();B=R.parents[2];G=B/'build/qa/mansion-codex/polish-20261020-pair-integrated-g';Q=B/'build/qa/mansion-codex/polish-20261020-lower-stair-h';Q.mkdir(exist_ok=True);D=Q/'readings';D.mkdir(exist_ok=True);sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'))\nimport room3d_reading as M\nfrom storage_keyhole_verify_v45 import read\nfrom room3d_mansion_lighting import export_profile\ns=M.load_reading(G/'readings/ROOM10B0.toml');before=copy.deepcopy(s)\n# Hypothesis H: keep storey/landing height, source-supported front plane and\n# measured entry newel, but remove unsupported pause before the rising rail.\nfoot,head=3655.,6975.;base,top=-750.,-3000.;height=1108.\ns['stair'][0]['x']=[2791.,foot];s['stair'][1].update(x=[foot,head],steps=9,rails=[])\ns['slab'][0]['box'][0]=head\nfor rail in s['slab'][0].get('rails',[]):rail['newels']=[False,False]\ns['object'][0]=dict(kind='rail',**{'from':[foot,17520.],'to':[head,17520.]},y=base,to_y=top,height=height,newels=[False,True],material='wood.rail.upper.slope',group='solid.newel')\n# Preserve the measured original entry post as four closed, explicit pieces.\n# Eliminates the helper's unwanted horizontal rail without deleting the post.\ndef box(x,z,hx,hz,t,b):return dict(kind='box',box=[x-hx,z-hz,x+hx,z+hz],top=t,bottom=b,material='wood',omit=[],group='solid.newel')\ns['object'] += [box(3655,17520,130,130,-910,-750),box(3655,17520,110,110,-1950,-910),box(3655,17520,140,140,-2040,-1950),dict(kind='globe',at=[3655,17520],y=-2140,radius=110,rings=6,segments=10,precision=3,material='wood',group='solid.newel')]\n# Rebuild the five lower enclosure solids with the same thickness/outer-skin\n# mechanism as adopted D. Upper flight and its physical rail remain untouched.\npanels=[]\ndef panel(corners,inside,side=False,material='wood',thickness=30):\n p=np.array(corners,float);n=np.cross(p[1]-p[0],p[2]-p[0]);assert np.linalg.norm(n)>1\n if n@inside>0:p=p[::-1]\n if side:\n  n=np.cross(p[1]-p[0],p[2]-p[0]);p+=n/np.linalg.norm(n)\n panels.append(dict(kind='panel',corners=p.tolist(),thickness=thickness,material=material,back_material=material,edge_material=material,group='stairs.string'))\nx0,x1=foot,head;z0,z1=17460.,20232.;rise=250.\ndef bottom(x):return min(0,base-(x-x0)/(x1-x0)*(base-top)+rise+20)\nfor z,inside in [(z0,[0,0,1]),(z1,[0,0,-1])]:panel([[x0,bottom(x0),z],[x0,base,z],[x1,top,z],[x1,bottom(x1),z]],inside,True)\npanel([[x0,bottom(x0),z0],[x0,bottom(x0),z1],[x1,bottom(x1),z1],[x1,bottom(x1),z0]],[0,-1,0],material='plaster',thickness=20)\nfor x,y,inside in [(x0,base,[1,0,0]),(x1,top+rise,[-1,0,0])]:panel([[x,y,z0],[x,y,z1],[x,bottom(x),z1],[x,bottom(x),z0]],inside,thickness=20)\ns['object'][127:132]=panels\n# Exact source patch, preserving all comments/other sections and canonical metadata.\ndef toml(v):\n if isinstance(v,dict):return '{'+', '.join(k+' = '+toml(x)for k,x in v.items())+'}'\n if isinstance(v,list):return '['+', '.join(map(toml,v))+']'\n return 'true'if v is True else'false'if v is False else json.dumps(v)\ndef fields(o):return '\\n'.join(k+' = '+toml(v)for k,v in o.items())+'\\n'\ntext=(G/'readings/ROOM10B0.toml').read_text()\nfor tag,changes in [('object',{i:s['object'][i]for i in [0,127,128,129,130,131]}),('stair',{i:s['stair'][i]for i in [0,1]}),('slab',{0:s['slab'][0]})]:\n blocks=list(re.finditer(r'^\\[\\['+tag+r'\\]\\].*?(?=^\\[|\\Z)',text,re.M|re.S))\n for i,o in sorted(changes.items(),reverse=True):\n  m=blocks[i];text=text[:m.start()]+'[['+tag+']] # Private H lower stair source-shape hypothesis.\\n'+fields(o)+'\\n'+text[m.end():]\nfor o in s['object'][294:]:text+='\\n[[object]]\\n'+fields(o)\n(D/'ROOM10B0.toml').write_text(text);shutil.copy2(R/'room3d/readings/ROOM2070.toml',D/'ROOM2070.toml');assert M.load_reading(D/'ROOM10B0.toml')==s\nmodels={};rows=[]\nfor room,dy in [('room10b0',0),('room2070',6800)]:\n out=Q/room;out.mkdir();rdt=B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT';b=M.Builder(M.load_reading(D/(room.upper()+'.toml')),rdt);mesh=b.build();obj=out/(room+'.obj');obj.write_text('\\n'.join(mesh.lines)+'\\n');obj.with_suffix('.cameras').write_text(b.hides_text())\n for p in(G/room).iterdir():\n  if p.suffix in ['.png','.mtl','.layout']:shutil.copy2(p,out/p.name)if p.suffix!='.png'else(out/p.name).hardlink_to(p)\n export_profile(R/'room3d/lighting'/(room.upper()+'.toml'),D,B/'assets',obj.with_suffix('.lights'))\n actual,polys,maps=read(obj,dy);old,_,oldmaps=read(G/room/(room+'.obj'),dy);changed=set()\n def physical(sig):return Counter({(mat,tuple((v[:3],uv)for v,uv in vals)):n for (mat,vals),n in sig.items()})\n for lab,values in old.items():\n  if physical(values)!=physical(actual.get(lab,{})):changed.add(lab)\n allowed={'stair.0 stair','stair.1 stair','slab.0 slab','object.0 rail'}|{f'object.{i} panel'for i in range(127,132)}\n assert changed<=allowed,(changed-allowed);assert maps==oldmaps\n closed=[]\n for i in [127,128,129,130,131,294,295,296,297]:\n  lab=next(k for k in polys if k.startswith(f'object.{i} '));edges=Counter();volume=0\n  for _,p in polys[lab]:\n   pts=list(map(tuple,p));assert len(set(pts))==len(pts),(room,i,'collapse')\n   for j in range(1,len(p)-1):assert np.linalg.norm(np.cross(p[j]-p[0],p[j+1]-p[0]))>1e-8,(room,i,'degenerate');volume+=np.dot(p[0],np.cross(p[j],p[j+1]))/6\n   for a,z in zip(pts,pts[1:]+pts[:1]):edges[a,z]+=1\n  assert all(v==1 and edges[z,a]==1 for(a,z),v in edges.items())and volume>0,(room,i,'closed',volume);closed.append(i)\n models[room]=actual;rows.append(dict(room=room,triangles=sum(len(l.split())-3 for l in mesh.lines if l.startswith('f ')),changed_labels=sorted(changed),other_geometry_uv_exact=True,maps_exact=True,closed=closed))\nassert models['room10b0']==models['room2070'];(Q/'source-spec-lower.json').write_text(json.dumps(s,indent=2)+'\\n');(Q/'trial.json').write_text(json.dumps(dict(rows=rows,source_pair_exact=True,entry_newel_original_shape_retained=True,limits=['PRIVATE H source-shape hypothesis, not adopted/native/exportable acceptance.','Step count9, entry root2791 and head6975 are hypotheses to review in all fixed views, not exact recovered geometry.','Existing landing/storey height unchanged; no new navigation fixtures until geometry review.','Lower rail generic spindles still provisional; fine timberUV pendingowner220.']),indent=2)+'\\n');print('H source/upper built and scope/solids checked',rows,flush=True)\n",
+    "polish_lower_stair_render_h.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json\nimport numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-lower-stair-h'\nO=Q/'renders';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\nfrom survey_room3d import survey\nrecords=[]\ndef filtered(scene,keep_label):\n    draws=[]\n    for d in scene.draws:\n        keep=np.isin(d.labels,keep_label)\n        if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n    return replace(scene,draws=draws)\ndef shoot(scene,poses,cluster):\n    r=Renderer(scene,width=1280,height=960)\n    for name,eye,target,focal in poses:\n        Image.fromarray(r.render(eye,target,focal)).save(O/(name+'.png'))\n        records.append(dict(name=name,cluster=cluster,eye=list(map(float,eye)),target=list(map(float,target)),focal=focal))\n    r.release()\nfor room in ['room10b0','room2070']:\n    obj=Q/room/(room+'.obj');rdt=B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT'\n    scene=load_scene(obj,rdt,default_hd_root());mats=sorted(set(scene.mesh.material));lookup={}\n    for p,l,m,g in zip(scene.mesh.positions,scene.mesh.label,scene.mesh.material,scene.mesh.groups):\n        key=(p.tobytes(),int(l),mats.index(m));assert key not in lookup or lookup[key]==g;lookup[key]=g\n    hides={}\n    for line in obj.with_suffix('.cameras').read_text().splitlines():\n        w=line.split()\n        if len(w)==3 and w[0]=='hide':hides.setdefault(int(w[1]),set()).add(w[2])\n    for c in survey(rdt)['cameras']:\n        i=c['index'];hidden=hides.get(i,set());draws=[]\n        for d in scene.draws:\n            keep=np.array([not hidden.intersection(lookup[p.tobytes(),int(l),int(m)])for p,l,m in zip(d.positions,d.labels,d.materials)])\n            if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n        shoot(replace(scene,draws=draws),[(f'{room}-camera{i}',c['origin'],c['target'],c['fov'])],'fixed')\n    if room=='room10b0':\n        names={'stair.0','stair.1','slab.0','object.0'}|{f'object.{i}'for i in list(range(127,132))+list(range(294,298))}\n        ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names]\n        assert len(ids)==13,(len(ids),scene.mesh.labels)\n        assembly=filtered(scene,ids)\n        shoot(assembly,[('lower-front',[5500,-1200,11500],[5400,-1700,18400],130),\n                        ('lower-back',[5500,-1200,26000],[5400,-1700,18400],130),\n                        ('lower-foot',[-1000,-1800,18000],[5400,-1700,18400],130),\n                        ('lower-head',[13000,-1800,18000],[5400,-1700,18400],130),\n                        ('lower-above',[5500,-10000,18200],[5400,-1700,18400],130),\n                        ('lower-below',[5500,6500,18200],[5400,-1700,18400],130)],'lower-isolated')\n(O/'poses.json').write_text(json.dumps({'views':records,'reviewed':[], 'limits':'Rendered is not reviewed. H is a private stair shape hypothesis.'},indent=2)+'\\n')\nprint('Rendered',len(records),'H views, direct review pending.',flush=True)\n"
+  },
+  "next_geometry_direction": "Converge lower-flight head toward upper-flight foot, reduce oversized landing, change local landing height consistently in both flights/rails/closed bodies; retain6800storey separation. Fit initial tread root separately. Candidate head8400/top~-3966 is only next hypothesis, not adopted evidence.",
+  "limits": [
+    "No source/return reading adoption, main advance, cache acceptance or install.",
+    "No nativeH; rejection occurred before navigation rebuild.",
+    "Nine checked explicit new/changed solids are closed at float32; legacy helper rail group is multiple solids, not checked as one.",
+    "All22 owned rooms remain unaccepted; whole-room shape/art/gameplay/returns/gates/caches/install remain."
+  ]
+}

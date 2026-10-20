@@ -250,7 +250,7 @@ direction = "south"
 base = -3500
 top = -6500
 steps = 13
-tread_material = "wood"
+tread_material = "wood.tread.upper"
 string = false
 open = true
 soffit_material = "wood"
@@ -279,7 +279,7 @@ tile = 3600 # preserve the existing UV scale and geometry splits
 side = 1800
 contrast = 0.55
 
-# HD square inspected in build/qa/mansion-codex/10b0/samples/wood-clean-source.png.
+# AC dark timber finish. Original HD sampling coordinates below are retained as provenance.
 [[exemplar]]
 material = "wood"
 room = "ROOM10B0"
@@ -288,9 +288,14 @@ at = [6400, -3000, 18600]
 a = [6520, -3000, 18600]
 b = [6400, -3000, 18720]
 side = 120
-contrast = 0.3
+contrast = 0.8
 
-# HD square inspected in build/qa/mansion-codex/10b0/samples/parquet-medium-source.png.
+texture = "hall-walnut"
+texture_size = 1024
+tile = 240
+gain = 1.35
+uv_box_frame = { origin = [3400, 0, 17460], x = [1, 0, 0], y = [0, 0, 1], z = [0, -1, 0] }
+
 [[exemplar]] # Source2-guided staggered herringbone; private albedo/scale trial.
 material = "parquet"
 texture = "codex-stairwell-parquet-v3"
@@ -307,6 +312,12 @@ at = [3721, -5700, 8329]
 a = [3971, -5700, 8329]
 b = [3721, -5700, 8579]
 side = 250
+texture = "hall-walnut"
+texture_size = 1024
+tile = 500
+gain = 1.05
+contrast = 0.8
+uv_box_frame = { origin = [3400, 0, 17460], x = [1, 0, 0], y = [0, 0, 1], z = [0, -1, 0] }
 
 [[exemplar]]
 material = "panel"
@@ -866,8 +877,13 @@ a = [7755, -4500, 19182]
 b = [7255, -4500, 19682]
 dy = -6500
 side = 500
-contrast = 0.5
-gain = 3.0
+contrast = 0.8
+gain = 1.35
+texture = "hall-walnut"
+texture_size = 1024
+tile = 1000
+uv_box_frame = { origin = [8500, -3500, 17100], x = [0, 0, 1], y = [1, 0, 0], z = [0, 1, 0] }
+
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "runner.upper"
 texture = "codex-stairwell-runner-v1"
@@ -1474,11 +1490,12 @@ uv_origin = [1830, -8189, 12245]
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.brown.jamb"
 
-# Fine walnut grain; preserve existing cell tessellation, orient by board.
-texture = "codex-stairwell-walnut-trim-v1"
+# AC neutral walnut; preserve existing cell tessellation and measured board UV frames.
+texture = "hall-walnut"
+texture_size = 1024
 tile = 2400
-contrast = 0.85
-gain = 0.87949237452058482
+contrast = 0.8
+gain = 1.35
 uv_axes = "xy"
 uv_period = [240, 3600]
 room = "ROOM2070"
@@ -1494,11 +1511,12 @@ uv_origin = [2130, -10070, 2944]
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.brown.head"
 
-# Fine walnut grain; preserve existing cell tessellation, orient by board.
-texture = "codex-stairwell-walnut-trim-v1"
+# AC neutral walnut; preserve existing cell tessellation and measured board UV frames.
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1000
-contrast = 0.85
-gain = 0.36654202847164713
+contrast = 0.8
+gain = 1.35
 uv_axes = "yx"
 uv_period = [240, 2400]
 room = "ROOM2070"
@@ -1596,11 +1614,12 @@ flatten_light = true
 uv_origin = [16125, -10160, 10570]
 material = "wood.corridor.jamb"
 
-# Fine walnut grain; preserve existing cell tessellation, orient by board.
-texture = "codex-stairwell-walnut-trim-v1"
+# AC neutral walnut; preserve existing cell tessellation and measured board UV frames.
+texture = "hall-walnut"
+texture_size = 1024
 tile = 240
-contrast = 0.85
-gain = 0.41877083338941579
+contrast = 0.8
+gain = 1.35
 uv_axes = "xy"
 uv_period = [240, 3600]
 
@@ -1616,11 +1635,12 @@ flatten_light = true
 uv_origin = [16125, -10160, 10570]
 material = "wood.corridor.head"
 
-# Fine walnut grain; preserve existing cell tessellation, orient by board.
-texture = "codex-stairwell-walnut-trim-v1"
+# AC neutral walnut; preserve existing cell tessellation and measured board UV frames.
+texture = "hall-walnut"
+texture_size = 1024
 tile = 240
-contrast = 0.85
-gain = 0.41877083338941579
+contrast = 0.8
+gain = 1.35
 uv_axes = "yx"
 uv_period = [240, 2400]
 
@@ -1881,33 +1901,36 @@ edge_material = "wood.painting.vertical"
 
 [[exemplar]] # lower painting fine material; grain follows the board
 material = "wood.painting.base"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_origin = [4569.548387096775, -2130.0, 11270.0]
 uv_axes = "zy"
 uv_period = [110, 3100]
 
 [[exemplar]] # lower painting fine material; grain follows the board
 material = "wood.painting.vertical"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_origin = [4569.548387096775, -2130.0, 11270.0]
 uv_axes = "zy"
 uv_period = [180, 3100]
 
 [[exemplar]] # lower painting fine material; grain follows the board
 material = "wood.painting.horizontal"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_origin = [4569.548387096775, -2130.0, 11270.0]
 uv_axes = "yz"
 uv_period = [180, 3950]
@@ -2152,33 +2175,36 @@ edge_material = "wood.city.vertical"
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.city.base"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.6
+gain = 1.35
 uv_origin = [31232, -8400, 7575]
 uv_axes = "zy"
 uv_period = [210, 3100]
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.city.vertical"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.6
+gain = 1.35
 uv_origin = [31232, -8400, 7575]
 uv_axes = "zy"
 uv_period = [210, 3100]
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.city.horizontal"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.6
+gain = 1.35
 uv_origin = [31232, -8400, 7575]
 uv_axes = "yz"
 uv_period = [210, 4415]
@@ -2603,33 +2629,36 @@ edge_material = "wood.gallery.vertical"
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.gallery.base"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.65
+gain = 1.35
 uv_origin = [6800, -8230, 10780]
 uv_axes = "xy"
 uv_period = [210, 2970]
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.gallery.vertical"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.65
+gain = 1.35
 uv_origin = [6800, -8230, 10780]
 uv_axes = "xy"
 uv_period = [210, 2970]
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.gallery.horizontal"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.65
+gain = 1.35
 uv_origin = [6800, -8230, 10780]
 uv_axes = "yx"
 uv_period = [210, 3720]
@@ -4095,35 +4124,41 @@ group = "solid.upper_stair_rail"
 
 [[exemplar]]
 material = "wood.rail.horizontal"
-texture = "codex-stairwell-walnut-horizontal-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
+uv_box_frame = { origin = [0, 0, 0], x = [0, 1, 0], y = [1, 0, 0], z = [0, 0, -1] }
 
 [[exemplar]]
 material = "wood.rail.vertical"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 
 [[exemplar]]
 material = "wood.rail.upper.slope"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 
 [[exemplar]]
 material = "wood.rail.upper.turn"
-texture = "codex-stairwell-walnut-horizontal-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
+uv_box_frame = { origin = [0, 0, 0], x = [0, 1, 0], y = [1, 0, 0], z = [0, 0, -1] }
 
 [[object]] # Private L entry stair/post hypothesis.
 kind = "box"
@@ -4629,47 +4664,52 @@ group = "solid.newel"
 
 [[exemplar]]
 material = "wood.rail.lower.grain"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_box_frame = {origin = [3655.0, -1857.7832045629543, 17592.0], x = [-0.5610402703603554, -0.8277885086385165, 0.0], y = [0.8277885086385165, -0.5610402703603554, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]]
 material = "wood.rail.lower.turn.grain"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_box_frame = {origin = [8420.212663795968, -5056.147147599215, 17575.24186729582], x = [-0.5684551003258886, -0.822714287534551, 0.0], y = [0.6778830064179597, -0.46838380986103045, -0.5666491297706319], z = [0.46619033508131874, -0.322114587913342, 0.8239592002825051]}
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.rail.upper.foot.grain"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_box_frame = {"origin" = [8601.035438915394, -5272.578151794852, 17431.865930931817], "x" = [0.0, -1.0, 0.0], "y" = [0.13719374788121558, 0.0, -0.9905442319968885], "z" = [0.9905442319968885, 0.0, 0.13719374788121558]}
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.rail.upper.grain"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_box_frame = {"origin" = [8647.0, -5272.578151794852, 17100.0], "x" = [-1.0, -0.0, 0.0], "y" = [0.0, -0.5830962774417189, -0.8124030595914874], "z" = [0.0, -0.8124030595914874, 0.5830962774417189]}
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.rail.upper.head.grain"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 600
 side = 300
 contrast = 0.8
-gain = 0.8
+gain = 1.35
 uv_box_frame = {"origin" = [8647.0, -8000.0, 13300.0], "x" = [0.0, -1.0, 0.0], "y" = [0.0, 0.0, -1.0], "z" = [1.0, 0.0, 0.0]}
 
 [[object]]
@@ -4713,84 +4753,93 @@ contrast = 0.65
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.gallery.door.jamb"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {"origin" = [1890, -6500, 10780], "x" = [0, 0, 1], "y" = [0, -1, 0], "z" = [1, 0, 0]}
 
 [[exemplar]] # AB joint stair/landing/source-frame calibration.
 material = "wood.gallery.door.head"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {"origin" = [1890, -9970, 10780], "x" = [0, -1, 0], "y" = [0, 0, 1], "z" = [-1, 0, 0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar2"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5940, -6230, 20342], x = [-1.0, 0.0, 0.0], y = [0.0, -1.0, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar3"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4820, -7220, 20342], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar4"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4820, -8425, 20342], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar5"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4820, -9610, 20342], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar6"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6048.0, -9632.0, 20342.0], x = [-0.6207433489021187, 0.7840138358433367, 0.0], y = [-0.7840138358433367, -0.6207433489021187, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar7"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6062.0, -9612.0, 20342.0], x = [-0.9429351883114593, 0.3329763214464852, 0.0], y = [-0.3329763214464852, -0.9429351883114593, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar8"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6064.0, -9589.0, 20342.0], x = [-0.9854960490090283, -0.16969837178828448, 0.0], y = [0.16969837178828448, -0.9854960490090283, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar9"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6052.0, -9566.0, 20342.0], x = [-0.715015969437109, -0.6991081199999836, 0.0], y = [0.6991081199999836, -0.715015969437109, 0.0], z = [0.0, 0.0, 1.0]}
-
 
 [[light]] # Preserve the original window light exactly.
 at = [5900, -8540, 19832]
@@ -5763,210 +5812,236 @@ group = "solid.window.recess"
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.casingvertical"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4660, -6230, 20092], x = [-1.0, 0.0, 0.0], y = [0.0, -1.0, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.casingsill"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4560, -6230, 20012], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch0"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4820.0, -9770.0, 20092], x = [-0.9978589232386036, -0.06540312923014313, 0.0], y = [0.06540312923014313, -0.9978589232386036, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch1"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4829.239549716285, -9910.968287597656, 20092], x = [-0.9807852804032304, -0.1950903220161286, 0.0], y = [0.1950903220161286, -0.9807852804032304, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch2"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4856.800107607806, -10049.524568710724, 20092], x = [-0.9469301294951056, -0.32143946530316175, 0.0], y = [0.32143946530316175, -0.9469301294951056, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch3"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4902.21010488781, -10183.298106954297, 20092], x = [-0.8968727415326884, -0.44228869021900136, 0.0], y = [0.44228869021900136, -0.8968727415326884, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch4"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [4964.692563912806, -10310.0, 20092], x = [-0.8314696123025453, -0.5555702330196022, 0.0], y = [0.5555702330196022, -0.8314696123025453, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch5"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5043.178392485466, -10427.462343329418, 20092], x = [-0.7518398074789774, -0.6593458151000691, 0.0], y = [0.6593458151000691, -0.7518398074789774, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch6"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5136.324676318529, -10533.675323681471, 20092], x = [-0.6593458151000685, -0.7518398074789777, 0.0], y = [0.7518398074789777, -0.6593458151000685, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch7"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5242.537656670582, -10626.821607514534, 20092], x = [-0.555570233019602, -0.8314696123025455, 0.0], y = [0.8314696123025455, -0.555570233019602, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch8"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5360.0, -10705.307436087194, 20092], x = [-0.44228869021900113, -0.8968727415326884, 0.0], y = [0.8968727415326884, -0.44228869021900113, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch9"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5486.701893045703, -10767.78989511219, 20092], x = [-0.3214394653031614, -0.9469301294951058, 0.0], y = [0.9469301294951058, -0.3214394653031614, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch10"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5620.475431289278, -10813.199892392195, 20092], x = [-0.1950903220161282, -0.9807852804032304, 0.0], y = [0.9807852804032304, -0.1950903220161282, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch11"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5759.031712402344, -10840.760450283715, 20092], x = [-0.06540312923014316, -0.9978589232386036, 0.0], y = [0.9978589232386036, -0.06540312923014316, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch12"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [5900.0, -10850.0, 20092], x = [0.06540312923014306, -0.9978589232386036, 0.0], y = [0.9978589232386036, 0.06540312923014306, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch13"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6040.968287597656, -10840.760450283715, 20092], x = [0.19509032201612833, -0.9807852804032304, 0.0], y = [0.9807852804032304, 0.19509032201612833, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch14"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6179.524568710723, -10813.199892392193, 20092], x = [0.3214394653031617, -0.9469301294951056, 0.0], y = [0.9469301294951056, 0.3214394653031617, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch15"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6313.298106954297, -10767.78989511219, 20092], x = [0.44228869021900125, -0.8968727415326884, 0.0], y = [0.8968727415326884, 0.44228869021900125, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch16"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6440.0, -10705.307436087194, 20092], x = [0.5555702330196023, -0.8314696123025452, 0.0], y = [0.8314696123025452, 0.5555702330196023, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch17"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6557.462343329418, -10626.821607514534, 20092], x = [0.6593458151000691, -0.7518398074789774, 0.0], y = [0.7518398074789774, 0.6593458151000691, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch18"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6663.675323681471, -10533.675323681471, 20092], x = [0.7518398074789774, -0.659345815100069, 0.0], y = [0.659345815100069, 0.7518398074789774, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch19"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6756.821607514534, -10427.462343329418, 20092], x = [0.8314696123025452, -0.5555702330196022, 0.0], y = [0.5555702330196022, 0.8314696123025452, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch20"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6835.307436087194, -10310.0, 20092], x = [0.8968727415326884, -0.4422886902190012, 0.0], y = [0.4422886902190012, 0.8968727415326884, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch21"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6897.78989511219, -10183.298106954297, 20092], x = [0.9469301294951057, -0.32143946530316164, 0.0], y = [0.32143946530316164, 0.9469301294951057, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch22"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6943.199892392194, -10049.524568710722, 20092], x = [0.9807852804032304, -0.19509032201612825, 0.0], y = [0.19509032201612825, 0.9807852804032304, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[exemplar]] # Reviewed walnut; grain follows physical frame segment.
 material = "wood.window.arch23"
-texture = "codex-stairwell-walnut-trim-v1"
+texture = "hall-walnut"
+texture_size = 1024
 tile = 1200
-contrast = 0.7
-gain = 0.505689318738028
+contrast = 0.8
+gain = 1.35
 uv_box_frame = {origin = [6970.760450283715, -9910.968287597656, 20092], x = [0.9978589232386036, -0.06540312923014302, 0.0], y = [0.06540312923014302, 0.9978589232386036, 0.0], z = [0.0, 0.0, 1.0]}
 
 [[object]] # AB source-guided closed timber stair lip/riser.
@@ -6067,3 +6142,14 @@ material = "wood"
 back_material = "wood"
 edge_material = "wood"
 group = "stairs.nosing"
+
+# AC finish: neutral, fine-grained dark walnut; vertical image grain follows tread width.
+# Tile=240 retains the calibrated mesh tessellation; the two flights have perpendicular grain.
+[[exemplar]]
+material = "wood.tread.upper"
+texture = "hall-walnut"
+texture_size = 1024
+tile = 240
+gain = 1.35
+contrast = 0.8
+uv_box_frame = { origin = [8500, -3500, 17100], x = [0, 0, 1], y = [1, 0, 0], z = [0, 1, 0] }

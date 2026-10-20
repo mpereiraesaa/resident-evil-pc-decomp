@@ -1,0 +1,25 @@
+{
+  "status": "Dark timber finish adopted; native lighting reviewed and retained. Deployment prepared; full room pair remains unfinished.",
+  "evidence": "ROOM10B0-finish-ac-evidence.json.gz",
+  "evidence_sha256": "80bcfaf13d51454bdf362d18d84460de7bd8b2b8f9910985725cb4ce06733a3f",
+  "materials": "Existing hall-walnut library, 1024px, gain1.35/contrast.8; ceiling gain1.05. Replaces flat baked-shadow crops and orange trim. Separate perpendicular tread grain; rail/window/door-frame UV directions preserved.",
+  "rooms": [
+    "ROOM10B0",
+    "ROOM2070",
+    "ROOM60B0",
+    "ROOM7070"
+  ],
+  "geometry": "189330 triangles, physical geometry/RGB unchanged from AB; 6500 shared-storey geometry/UV/maps exact.",
+  "lighting": "11 physical sources unchanged; native light balance retained after review.",
+  "native": "4 lower and 3 upper matching before/after captures, all reached, no void frames; upper painting-centred pose rejected for full trim acceptance.",
+  "checks": "780 Room3D tests, Windows build, platform boundary, return sync and exact export parity pass.",
+  "deployment": {
+    "planned_changed_files": 48,
+    "variants": 8,
+    "lighting_caches": 2,
+    "unique_texture_caches": 39,
+    "texture_mib": 209.0,
+    "executable_config_saves": "unchanged"
+  },
+  "remaining": "Full room source/native/body/gameplay acceptance remains open; no further work resumed."
+}

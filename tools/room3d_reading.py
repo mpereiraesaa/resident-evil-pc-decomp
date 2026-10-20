@@ -2138,7 +2138,7 @@ class Builder:
                 continue
             if lamp.get("style") in ("bell", "globe"):
                 furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"),
-                                    shape=lamp["style"])
+                                    arm=lamp.get("arm", "iron"), shape=lamp["style"])
                 continue
             if lamp.get("style") == "tulip":
                 furniture.tulip_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "glow"))

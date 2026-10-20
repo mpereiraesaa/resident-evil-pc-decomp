@@ -5,6 +5,38 @@
 room = "ROOM70B0"
 title = "Front lesson room (return)"
 seed = 2110
+static_paint = true   # one texture per material (projected, the rug fell back to a procedural pattern)
+door_art = true
+static_gain = 1.6
+static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "glass.mirror" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5 }
+vertex_headroom = true
+door_light = 1.0
+[[exemplar]]          # the yellowed stained plaster: the north wall west of the teal door (cam0)
+material = "plaster"
+camera = 0
+at = [3600, -1400, 8748]
+side = 1300
+a = [4900, -1400, 8748]
+b = [3600, -2700, 8748]
+[[exemplar]]          # the chimney breast's peeling plaster (cam1)
+material = "plaster.chimney"
+camera = 1
+at = [4900, -2600, 2400]
+side = 600
+a = [5500, -2600, 2400]
+b = [4900, -3200, 2400]
+[[exemplar]]          # the worn dark boards (build/texgen/library/dark-floorboards-warm.png, cam0)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2400
+side = 1200
+gain = 0.8
+[[exemplar]]          # the dark wood trim and mirror frame (build/texgen/library/mahogany.png)
+material = "wood"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.6
 
 [shell]
 floor = 0
@@ -33,17 +65,25 @@ ambient = [0.17, 0.16, 0.11]
 
 [[zone]]
 box = [2056, 1998, 8910, 8748]
+ceiling_art = true   # the patterned ceiling, one picture: cam1 first, cam0 where cam1 cannot see
+art_camera = 1
 
 [[door]]
 wall = "west"
 span = [6400, 8300]
 top = -3300
 material = "door.red"
+art_camera = 0      # cam0 sees it whole and lit
+art_exclusive = true
+leaf_thickness = 70
 [[door]]
 wall = "north"
 span = [7200, 8500]
 top = -3300
 material = "door.teal"
+art_camera = 0      # cam0 sees it whole and lit
+art_exclusive = true
+leaf_thickness = 70
 
 # Chimney breast, fitted to cameras 1 and 2: the fireplace surround's
 # mantel front corners triangulate to x 4620-6400, z 2650, top -1640; the
@@ -73,15 +113,45 @@ box = [4720, 1998, 6360, 2500]
 top = -4400
 bottom = -4150
 material = "plaster.chimney"
-omit = ["south", "top"]
+omit = ["south"]     # its top closed: open edges along the ceiling otherwise
 group = "chimney"
-[[painting]]        # tilted mirror over the mantel (triangulated corners)
-wall = "south"
+[[painting]]        # tilted mirror over the mantel (triangulated corners): its top leans out
+wall = "south"      # (cam2 from above); cut flat, the art's tilted glass sat skewed in a square frame
 line = 2400
 span = [4950, 5940]
 y = [-3340, -2430]
-material = "mirror"
+lean = 200
+material = "glass.mirror"
+art = false         # the art's mirror is turned in its own plane: any cut of it sat skewed in the frame
 frame = "wood"
+group = "chimney"
+[[object]]          # the mantel shelf in brown wood (cams 1, 2), cased round the fireplace's own shelf
+kind = "box"
+box = [4490, 1998, 6530, 2718]
+top = -1800
+bottom = -1630
+material = "wood"
+omit = ["south"]
+group = "chimney"
+[[object]]          # the opening's pale stone surround: jambs and lintel 30 proud of the front
+kind = "box"
+box = [4990, 2648, 5110, 2678]
+top = -1070
+material = "marble.surround"
+group = "chimney"
+[[object]]
+kind = "box"
+box = [5910, 2648, 6030, 2678]
+top = -1070
+material = "marble.surround"
+group = "chimney"
+[[object]]
+kind = "box"
+box = [5110, 2648, 5910, 2678]
+top = -1070
+bottom = -950
+material = "marble.surround"
+omit = []
 group = "chimney"
 [[hide]]
 camera = 2
@@ -90,12 +160,17 @@ groups = ["chimney"]
 kind = "rug"
 box = [2600, 3000, 7300, 7400]
 border = 150
+material = "carpet"
+art_camera = 1      # the blue and cream medallion rug as cam1 sees it
+art_exclusive = true
+thickness = 12
 
-[[painting]]        # dark frame on the east wall, seen edge-on by cameras 0 and 1
-wall = "east"
+[[painting]]        # dark frame on the east wall round a pale board, seen edge-on by cameras 0 and 1
+wall = "east"       # (cut from them, its picture was a smear of red and green)
 span = [5900, 7300]
 y = [-3000, -1400]
-material = "lacquer"
+material = "wood.board"
+art = false
 frame = "wood"
 
 [[sconce]]
@@ -109,10 +184,23 @@ reach = 5000
 # sides edge-on) tile from a square of the south wall's stained plaster in
 # camera 1, like the breast's (its own small squares repeated as blotches;
 # squares from camera 2's close-up came out mis-cut).
-[[exemplar]]
-material = "plaster.chimney"
-camera = 1
-at = [7600, -2300, 2008]
-a = [6700, -2300, 2008]
-b = [7600, -3200, 2008]
-side = 900
+[[exemplar]]        # cream paint peeled off rust-brown damp plaster, as cam1/cam2 draw the breast
+material = "plaster.chimney"   # (build/texgen/library/peeling-plaster-rust.png; the south wall's
+texture = "peeling-plaster-rust"   # cam1 square came out grey-green on it)
+tile = 1600
+side = 800
+[[exemplar]]        # the mirror's dull warm-grey glass (build/texgen/library/tarnished-mirror.png)
+material = "glass.mirror"
+texture = "tarnished-mirror"
+tile = 1200
+side = 600
+[[exemplar]]        # the east frame's pale board (build/texgen/library/golden-walnut.png)
+material = "wood.board"
+texture = "golden-walnut"
+tile = 1600
+side = 800
+[[exemplar]]        # the fireplace surround: pale grey stone (build/texgen/library/dining-marble-grey.png)
+material = "marble.surround"
+texture = "dining-marble-grey"
+tile = 1000
+side = 500

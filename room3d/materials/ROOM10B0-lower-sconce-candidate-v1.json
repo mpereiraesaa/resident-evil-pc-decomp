@@ -1,0 +1,1603 @@
+{
+  "status": "PRIVATE lower sconce E; not adopted/installed/room accepted",
+  "baseline_owned_commit": "a5d47a2",
+  "baseline_object_count": 162,
+  "evidence": "build/qa/mansion-codex/polish-20261020-lamps/lower-physical-trial-e",
+  "exact_patch": {
+    "remove_sconce_index": 1,
+    "removed_sconce": {
+      "wall": "west",
+      "at": [
+        -3800,
+        18200
+      ],
+      "candles": 1,
+      "strength": 1.3,
+      "reach": 950.0
+    },
+    "append_objects": [
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1812.0,
+          -3966.754712146592,
+          17769.805509586786
+        ],
+        "to": [
+          1812.0,
+          -4155.245287853408,
+          17990.194490413214
+        ],
+        "via": [
+          [
+            1812.0,
+            -3983.0038997075244,
+            17788.804559658027
+          ],
+          [
+            1812.0,
+            -3994.3783310001772,
+            17802.1038947079
+          ],
+          [
+            1812.0,
+            -4000.065546646503,
+            17808.753562232832
+          ],
+          [
+            1812.0,
+            -4005.7527622928296,
+            17815.40322975777
+          ],
+          [
+            1812.0,
+            -4017.1271935854825,
+            17828.702564807638
+          ],
+          [
+            1812.0,
+            -4022.814409231809,
+            17835.352232332574
+          ],
+          [
+            1812.0,
+            -4025.6580170549723,
+            17838.677066095042
+          ],
+          [
+            1812.0,
+            -4028.5016248781353,
+            17842.00189985751
+          ],
+          [
+            1812.0,
+            -4032.5639217683683,
+            17846.75166237532
+          ],
+          [
+            1812.0,
+            -4036.6262186586014,
+            17851.501424893133
+          ],
+          [
+            1812.0,
+            -4040.6885155488344,
+            17856.251187410944
+          ],
+          [
+            1812.0,
+            -4044.750812439068,
+            17861.000949928755
+          ],
+          [
+            1812.0,
+            -4048.813109329301,
+            17865.750712446566
+          ],
+          [
+            1812.0,
+            -4052.875406219534,
+            17870.500474964378
+          ],
+          [
+            1812.0,
+            -4056.937703109767,
+            17875.25023748219
+          ],
+          [
+            1812.0,
+            -4061.0,
+            17880.0
+          ],
+          [
+            1812.0,
+            -4065.062296890233,
+            17884.74976251781
+          ],
+          [
+            1812.0,
+            -4069.124593780466,
+            17889.499525035622
+          ],
+          [
+            1812.0,
+            -4073.186890670699,
+            17894.249287553434
+          ],
+          [
+            1812.0,
+            -4077.249187560932,
+            17898.999050071245
+          ],
+          [
+            1812.0,
+            -4081.3114844511656,
+            17903.748812589056
+          ],
+          [
+            1812.0,
+            -4085.3737813413986,
+            17908.498575106867
+          ],
+          [
+            1812.0,
+            -4089.4360782316317,
+            17913.24833762468
+          ],
+          [
+            1812.0,
+            -4093.4983751218647,
+            17917.99810014249
+          ],
+          [
+            1812.0,
+            -4096.341982945028,
+            17921.322933904958
+          ],
+          [
+            1812.0,
+            -4099.185590768191,
+            17924.647767667426
+          ],
+          [
+            1812.0,
+            -4104.872806414517,
+            17931.29743519236
+          ],
+          [
+            1812.0,
+            -4116.24723770717,
+            17944.59677024223
+          ],
+          [
+            1812.0,
+            -4121.934453353497,
+            17951.246437767168
+          ],
+          [
+            1812.0,
+            -4127.621668999823,
+            17957.8961052921
+          ],
+          [
+            1812.0,
+            -4138.996100292476,
+            17971.195440341973
+          ]
+        ],
+        "radii": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            8.0,
+            20.0
+          ],
+          [
+            9.095521023766011,
+            33.2002472714872
+          ],
+          [
+            9.535820383912254,
+            39.59853022680771
+          ],
+          [
+            10.0,
+            45.0
+          ],
+          [
+            11.25,
+            54.84375
+          ],
+          [
+            11.78125,
+            58.53515625
+          ],
+          [
+            11.941406249999998,
+            59.61181640624999
+          ],
+          [
+            12.0,
+            60.0
+          ],
+          [
+            11.9140625,
+            59.0546875
+          ],
+          [
+            11.6875,
+            56.56249999999999
+          ],
+          [
+            11.3671875,
+            53.03906249999999
+          ],
+          [
+            11.0,
+            49.0
+          ],
+          [
+            10.6328125,
+            44.9609375
+          ],
+          [
+            10.3125,
+            41.4375
+          ],
+          [
+            10.0859375,
+            38.9453125
+          ],
+          [
+            10.0,
+            38.0
+          ],
+          [
+            10.0859375,
+            38.94531249999999
+          ],
+          [
+            10.312499999999998,
+            41.437499999999986
+          ],
+          [
+            10.632812499999998,
+            44.96093749999999
+          ],
+          [
+            11.0,
+            48.99999999999999
+          ],
+          [
+            11.3671875,
+            53.0390625
+          ],
+          [
+            11.6875,
+            56.5625
+          ],
+          [
+            11.9140625,
+            59.05468750000001
+          ],
+          [
+            12.0,
+            60.0
+          ],
+          [
+            11.94140625,
+            59.61181640625
+          ],
+          [
+            11.78125,
+            58.53515625
+          ],
+          [
+            11.25,
+            54.84375
+          ],
+          [
+            10.0,
+            45.0
+          ],
+          [
+            9.535820383912254,
+            39.59853022680768
+          ],
+          [
+            9.09552102376601,
+            33.200247271487214
+          ],
+          [
+            8.0,
+            20.0
+          ],
+          [
+            5.0,
+            3.0000000000000027
+          ]
+        ],
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "segments": 48,
+        "material": "iron",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1826.0,
+          -4053.2003899707524,
+          17870.880455965802
+        ],
+        "to": [
+          1826.0,
+          -3979.754062195338,
+          17785.00474964378
+        ],
+        "via": [
+          [
+            1826.0,
+            -4047.3506824488168,
+            17864.040797940157
+          ],
+          [
+            1826.0,
+            -4041.500974926881,
+            17857.20113991451
+          ],
+          [
+            1826.0,
+            -4033.376381146415,
+            17847.701614878886
+          ],
+          [
+            1826.0,
+            -4031.3452327012983,
+            17845.32673361998
+          ],
+          [
+            1826.0,
+            -4029.3140842561816,
+            17842.951852361075
+          ],
+          [
+            1826.0,
+            -4027.2829358110653,
+            17840.57697110217
+          ],
+          [
+            1826.0,
+            -4025.2517873659485,
+            17838.202089843264
+          ],
+          [
+            1826.0,
+            -4021.1894904757155,
+            17833.452327325453
+          ],
+          [
+            1826.0,
+            -4017.1271935854825,
+            17828.70256480764
+          ],
+          [
+            1826.0,
+            -4009.0025998050164,
+            17819.20303977202
+          ],
+          [
+            1826.0,
+            -4004.9403029147834,
+            17814.453277254208
+          ],
+          [
+            1826.0,
+            -4000.8780060245504,
+            17809.703514736397
+          ],
+          [
+            1826.0,
+            -3992.753412244084,
+            17800.203989700774
+          ],
+          [
+            1826.0,
+            -3986.253737219711,
+            17792.604369672277
+          ]
+        ],
+        "radii": [
+          [
+            2.0,
+            2.0
+          ],
+          [
+            3.7086569543923997,
+            13.215413596487734
+          ],
+          [
+            5.0,
+            23.0
+          ],
+          [
+            6.344404100811635,
+            36.579528919607306
+          ],
+          [
+            6.609346633383182,
+            39.52076252159889
+          ],
+          [
+            6.816651537804364,
+            41.87357334485274
+          ],
+          [
+            6.951731698526273,
+            43.434479725582044
+          ],
+          [
+            7.0,
+            44.0
+          ],
+          [
+            7.0,
+            43.14543269230769
+          ],
+          [
+            7.0,
+            40.97115384615384
+          ],
+          [
+            7.0,
+            35.0
+          ],
+          [
+            6.811176710097723,
+            31.552783248378145
+          ],
+          [
+            6.3298045602605955,
+            27.333063021316097
+          ],
+          [
+            5.0,
+            18.0
+          ],
+          [
+            3.688934129569323,
+            10.28995983935754
+          ],
+          [
+            2.0,
+            2.000000000000001
+          ]
+        ],
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "segments": 48,
+        "material": "iron.lamp",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1826.0,
+          -4068.7996100292476,
+          17889.119544034198
+        ],
+        "to": [
+          1826.0,
+          -4142.245937804662,
+          17974.99525035622
+        ],
+        "via": [
+          [
+            1826.0,
+            -4074.6493175511832,
+            17895.959202059843
+          ],
+          [
+            1826.0,
+            -4080.499025073119,
+            17902.79886008549
+          ],
+          [
+            1826.0,
+            -4088.623618853585,
+            17912.298385121114
+          ],
+          [
+            1826.0,
+            -4090.6547672987017,
+            17914.67326638002
+          ],
+          [
+            1826.0,
+            -4092.685915743818,
+            17917.048147638925
+          ],
+          [
+            1826.0,
+            -4094.7170641889343,
+            17919.42302889783
+          ],
+          [
+            1826.0,
+            -4096.748212634051,
+            17921.797910156736
+          ],
+          [
+            1826.0,
+            -4100.8105095242845,
+            17926.547672674547
+          ],
+          [
+            1826.0,
+            -4104.872806414518,
+            17931.29743519236
+          ],
+          [
+            1826.0,
+            -4112.997400194984,
+            17940.79696022798
+          ],
+          [
+            1826.0,
+            -4117.059697085217,
+            17945.546722745792
+          ],
+          [
+            1826.0,
+            -4121.12199397545,
+            17950.296485263603
+          ],
+          [
+            1826.0,
+            -4129.246587755916,
+            17959.796010299226
+          ],
+          [
+            1826.0,
+            -4135.746262780289,
+            17967.395630327723
+          ]
+        ],
+        "radii": [
+          [
+            2.0,
+            2.0
+          ],
+          [
+            3.708656954392397,
+            13.215413596487712
+          ],
+          [
+            5.0,
+            23.0
+          ],
+          [
+            6.344404100811634,
+            36.579528919607284
+          ],
+          [
+            6.609346633383181,
+            39.52076252159888
+          ],
+          [
+            6.816651537804363,
+            41.87357334485274
+          ],
+          [
+            6.951731698526272,
+            43.43447972558205
+          ],
+          [
+            7.0,
+            44.0
+          ],
+          [
+            7.0,
+            43.1454326923077
+          ],
+          [
+            7.0,
+            40.97115384615386
+          ],
+          [
+            7.0,
+            35.0
+          ],
+          [
+            6.811176710097722,
+            31.552783248378166
+          ],
+          [
+            6.329804560260592,
+            27.333063021316093
+          ],
+          [
+            5.0,
+            18.0
+          ],
+          [
+            3.688934129569316,
+            10.28995983935749
+          ],
+          [
+            2.0000000000000004,
+            1.9999999999999991
+          ]
+        ],
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "segments": 48,
+        "material": "iron.lamp",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1818.0,
+          -4061.0,
+          17880.0
+        ],
+        "to": [
+          1843.0,
+          -4061.0,
+          17880.0
+        ],
+        "via": [
+          [
+            1827.0,
+            -4061.0,
+            17880.0
+          ],
+          [
+            1836.0,
+            -4061.0,
+            17880.0
+          ],
+          [
+            1837.75,
+            -4061.0,
+            17880.0
+          ],
+          [
+            1839.5,
+            -4061.0,
+            17880.0
+          ]
+        ],
+        "radii": [
+          [
+            13.0,
+            13.0
+          ],
+          [
+            13.875,
+            13.875
+          ],
+          [
+            14.0,
+            14.0
+          ],
+          [
+            13.620104166666668,
+            13.620104166666668
+          ],
+          [
+            12.653611111111111,
+            12.653611111111111
+          ],
+          [
+            10.0,
+            10.0
+          ]
+        ],
+        "sweep_up": [
+          0,
+          1,
+          0
+        ],
+        "segments": 32,
+        "material": "iron",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1814,
+          -3976.5042246831513,
+          17781.20493962953
+        ],
+        "to": [
+          1831,
+          -3976.5042246831513,
+          17781.20493962953
+        ],
+        "via": [
+          [
+            1824,
+            -3976.5042246831513,
+            17781.20493962953
+          ]
+        ],
+        "radii": [
+          [
+            8,
+            8
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        "sweep_up": [
+          0,
+          1,
+          0
+        ],
+        "segments": 24,
+        "material": "iron",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1814,
+          -4145.495775316848,
+          17978.79506037047
+        ],
+        "to": [
+          1831,
+          -4145.495775316848,
+          17978.79506037047
+        ],
+        "via": [
+          [
+            1824,
+            -4145.495775316848,
+            17978.79506037047
+          ]
+        ],
+        "radii": [
+          [
+            8,
+            8
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        "sweep_up": [
+          0,
+          1,
+          0
+        ],
+        "segments": 24,
+        "material": "iron",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1828.0,
+          -4061.0,
+          17880.0
+        ],
+        "to": [
+          1917.2055482079961,
+          -3850.795678736104,
+          17892.923084837115
+        ],
+        "via": [
+          [
+            1829.3879109742265,
+            -4072.7815826766205,
+            17880.0
+          ],
+          [
+            1832.2543652447694,
+            -4083.2531134177493,
+            17880.0
+          ],
+          [
+            1836.1781953281316,
+            -4092.0099554688077,
+            17880.0
+          ],
+          [
+            1840.7382337408164,
+            -4098.647472075214,
+            17880.0
+          ],
+          [
+            1846.4789670851287,
+            -4103.488350654486,
+            17881.34672494822
+          ],
+          [
+            1854.8650797981666,
+            -4107.80464152754,
+            17885.931482142005
+          ],
+          [
+            1864.422937060826,
+            -4110.903831066633,
+            17890.831225578804
+          ],
+          [
+            1873.548190946565,
+            -4111.991814879755,
+            17892.923084837115
+          ],
+          [
+            1882.9891893682452,
+            -4109.976587493363,
+            17892.923084837115
+          ],
+          [
+            1892.8559610866714,
+            -4105.274262799456,
+            17892.923084837115
+          ],
+          [
+            1901.3597319123962,
+            -4099.135603533299,
+            17892.923084837115
+          ],
+          [
+            1906.79914706108,
+            -4092.7393826326966,
+            17892.923084837115
+          ],
+          [
+            1910.7294957333647,
+            -4084.797156499915,
+            17892.923084837115
+          ],
+          [
+            1914.0621229039525,
+            -4075.1405411017768,
+            17892.923084837115
+          ],
+          [
+            1916.3647826874271,
+            -4064.805000271746,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -4054.8257624540515,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -4045.3369936982895,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -4035.832465983557,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -4026.311084153116,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -4016.771753050225,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -4007.2133775181474,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3997.6348624001416,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3988.03511253947,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3978.413032779392,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3968.76752796317,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3959.097502934063,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3949.401862535333,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3939.67951161024,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3929.9293550020448,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3920.150297554009,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3910.3412441093924,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3900.501099511456,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3890.6287686034602,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3880.723156228667,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3870.783167230336,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3860.807706451728,
+            17892.923084837115
+          ]
+        ],
+        "radii": [
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        "sweep_up": [
+          0,
+          0,
+          1
+        ],
+        "segments": 32,
+        "material": "iron",
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "lathe",
+        "at": [
+          1917.2055482079961,
+          17892.923084837115
+        ],
+        "profile": [
+          [
+            0,
+            -3855.7956787361045
+          ],
+          [
+            15.650952793576952,
+            -3856.7956787361045
+          ],
+          [
+            26.83020478898906,
+            -3876.619639794553
+          ],
+          [
+            38.456626864217654,
+            -3921.2235521760635
+          ],
+          [
+            44.717007981648436,
+            -3955.915484028349
+          ]
+        ],
+        "inner_profile": [
+          [
+            0,
+            -3862.7956787361045
+          ],
+          [
+            22.83020478898906,
+            -3876.619639794553
+          ],
+          [
+            34.456626864217654,
+            -3921.2235521760635
+          ],
+          [
+            40.717007981648436,
+            -3955.915484028349
+          ]
+        ],
+        "material": "glow.lamp",
+        "segments": 48,
+        "group": "solid.lower_stair_sconce"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "from": [
+          1917.2055482079961,
+          -3840.7956787361045,
+          17892.923084837115
+        ],
+        "to": [
+          1917.2055482079961,
+          -3861.7956787361045,
+          17892.923084837115
+        ],
+        "via": [
+          [
+            1917.2055482079961,
+            -3847.7956787361045,
+            17892.923084837115
+          ],
+          [
+            1917.2055482079961,
+            -3856.7956787361045,
+            17892.923084837115
+          ]
+        ],
+        "radii": [
+          [
+            6,
+            6
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            13,
+            13
+          ]
+        ],
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "segments": 32,
+        "material": "iron",
+        "group": "solid.lower_stair_sconce"
+      }
+    ],
+    "append_light": {
+      "at": [
+        1929.2055482079961,
+        -3906.355581382227,
+        17892.923084837115
+      ],
+      "color": [
+        1,
+        0.9,
+        0.72
+      ],
+      "strength": 1.3,
+      "reach": 950.0
+    }
+  },
+  "fit": {
+    "corrected_manual_centres": {
+      "1": [
+        404,
+        384
+      ],
+      "2": [
+        195,
+        664
+      ]
+    },
+    "previous_bad_camera2_pick": [
+      195,
+      568
+    ],
+    "closest_ray_gap": 38.46168729354067,
+    "triangulated_midpoint": [
+      1891.8090338040506,
+      -3918.999975664924,
+      17897.582397238548
+    ],
+    "fitted_parameters": {
+      "x": 1917.2055482079961,
+      "centre_y": -3906.355581382227,
+      "z": 17892.923084837115,
+      "mouth_radius": 44.717007981648436,
+      "height": 99.11980529224451
+    },
+    "silhouette_loss": 4.510030010358429,
+    "profile": "bottom radius.35 -> .6 at20%height -> .86 at65% -> 1 at mouth",
+    "source_masks": {
+      "1": {
+        "pixels": 71,
+        "bbox": [
+          403,
+          379,
+          410,
+          390
+        ]
+      },
+      "2": {
+        "pixels": 151,
+        "bbox": [
+          189,
+          656,
+          201,
+          670
+        ]
+      }
+    },
+    "limits": [
+      "Approximate HD silhouette fit; camera1 left-edge wall occlusion excluded.",
+      "No geometry adoption from optimizer alone. Inspect actual contextual/free/native renders.",
+      "Glass wall thickness and unseen mounting backs must be inferred as closed physical construction."
+    ]
+  },
+  "strict_geometry_and_scope_proof": [
+    {
+      "room": "room10b0",
+      "triangles": 147689,
+      "new_parts": [
+        {
+          "object": 162,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 382076.8184766517
+        },
+        {
+          "object": 163,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 58576.98616870582
+        },
+        {
+          "object": 164,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 58576.98923884666
+        },
+        {
+          "object": 165,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 13924.262500445077
+        },
+        {
+          "object": 166,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 3946.183924436289
+        },
+        {
+          "object": 167,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 3946.1745503737857
+        },
+        {
+          "object": 168,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 40599.08374002921
+        },
+        {
+          "object": 169,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 89350.66666668649
+        },
+        {
+          "object": 170,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 10672.30574174091
+        }
+      ],
+      "unrelated_geometry_uv_and_maps_exact": true
+    },
+    {
+      "room": "room2070",
+      "triangles": 147689,
+      "new_parts": [
+        {
+          "object": 162,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 382076.8184766517
+        },
+        {
+          "object": 163,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 58576.98616870582
+        },
+        {
+          "object": 164,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 58576.98923884666
+        },
+        {
+          "object": 165,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 13924.262500445077
+        },
+        {
+          "object": 166,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 3946.183924436289
+        },
+        {
+          "object": 167,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 3946.1745503737857
+        },
+        {
+          "object": 168,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 40599.08374002921
+        },
+        {
+          "object": 169,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 89350.66666668649
+        },
+        {
+          "object": 170,
+          "paired_opposed_edges": true,
+          "degenerate_polygons": 0,
+          "signed_volume": 10672.30574174091
+        }
+      ],
+      "unrelated_geometry_uv_and_maps_exact": true
+    }
+  ],
+  "physical_pair_proof": {
+    "geometry_uv_rgb_maps_exact_after_6800shift": true,
+    "modern_light_profile_exact_after_6800shift": true,
+    "limits": "Pair invariance only; remaining art, native and gates are separate."
+  },
+  "private_reading_sha256": "e21eb6e00b51753ecf0fbba85aad77c7baf94ecfc4b383b96274a38025af32bb",
+  "construction": {
+    "glass": "Measured radius44.717,height99.120, centre1917.206/-3906.356/17892.923; hollow wall4units, inferred floor6units;1unit rounded underside closure overlaps base socket.",
+    "mounting": "Pointed two-lobe metal backplate follows approximate source2wall-plane footprint, with separate raised pewter fields, dark waist boss and two dark tips. Unseen rear/thickness inferred; fine ornament remains approximate.",
+    "curves": "Measured shape knots retained, PCHIP radial interpolation sampled adaptively to0.25unit error;32radial sides in plate/48glass, closed float32 all9parts.",
+    "materials": "Existing reviewed fine iron and pewter maps reused byte-identically; no newly generated bitmap.",
+    "lighting": "Replace only the removed helper fixture with explicit source inside measured glass and12units away from6radius arm; strength/reach retained; own source+upper rigs regenerated and exactafter6800shift."
+  },
+  "offline_review": {
+    "reviewed_full_size": [
+      "above.png",
+      "back.png",
+      "below.png",
+      "camera1.png",
+      "camera2.png",
+      "front.png",
+      "side-north.png",
+      "side-south.png",
+      "wall-context.png"
+    ],
+    "findings": [
+      "Both fixed original cameras now locate the small shade at the corrected source feature.",
+      "Sides show a connected bent stem, base socket and real glass wall/rim; back and underside are closed.",
+      "Mounting silhouette improved over plain C oval and angular D, but source2fine metal relief remains approximate.",
+      "White emissive appearance still hides much bore shading; no renderer change.",
+      "Rest of stairwell shape/art unchanged and still unfinished."
+    ]
+  },
+  "rejected_trials": [
+    {
+      "trial": "A",
+      "reason": "Unknown private material alias, no valid model."
+    },
+    {
+      "trial": "B",
+      "reason": "First run optional lower layout copy error; corrected build revealed one degenerate fan triangle in integer-rounded glass base cap. Rejected."
+    },
+    {
+      "trial": "C",
+      "reason": "Strict closed glass repaired via1unit pole under socket; plain oval mounting plate does not match source ornament."
+    },
+    {
+      "trial": "D",
+      "reason": "Two-lobe mount improved outline but angular piecewise-linear edges visible; smoothed in E."
+    }
+  ],
+  "original_art_check": {
+    "decoded_sources": [
+      "assets/USA/Stage1/RC10B1.pak",
+      "assets/USA/Stage1/RC10B2.pak"
+    ],
+    "evidence": "lower-source-correction/originals",
+    "reviewed": "Originals decoded320x240 and viewed at4x; bulb/fixture locations agree with HD, fine plate detail remains unresolved at original resolution."
+  },
+  "native_review": {
+    "status": "PASS3/3 inspection transport; actual frames reviewed",
+    "result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 3,
+      "mesh_sha256": "4d81ca713246ae40172f2f74208cccaa4619cfa5f84b20c3e8c7e9e5872dffe0",
+      "executable_sha256": "f7cb1c6ba0d72d68593f0cf7d0e78ea95af023887a979102cb8b1c149d4a1d4d",
+      "driver_phase": "await_picker",
+      "elapsed_seconds": 47.07,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "ROOM10B0 smoke test: mesh_loaded, camera_transition; no visual fidelity, item transfer or save assertions",
+      "stage": 1,
+      "requested_gpu": "nvidia"
+    },
+    "report": "native-chris-lower-sconce/room10b0/inspect/report.json",
+    "reviewed_full_size": [
+      "qa-s1-r0B-l00-v0.png",
+      "qa-s1-r0B-l01-v0.png",
+      "qa-s1-r0B-l02-v0.png"
+    ],
+    "findings": [
+      "Entry frame inside actor/occluded: no lamp credit.",
+      "South approach shows lit raised metal, stem and shade clearly; north approach shows connected profile from side.",
+      "No voids in two lamp frames; hard elongated shadows still visible, no renderer change."
+    ],
+    "readiness": "45textures full,0failures and lighting worker ready before all looks.",
+    "limits": "Component inspection from two approaches, not full-room/story/combat/walkability acceptance."
+  },
+  "open": [
+    "Whole-object audit before adoption",
+    "Mounting fine ornament/source fidelity remains approximate",
+    "Entry candle fixture still wrong",
+    "Integrated rail+lamp triangle budget must respect canonical190000exporter guard",
+    "Full-room gates/gameplay/returns/caches/install"
+  ],
+  "recipe_expansion_exact": true,
+  "whole_object_audit": {
+    "status": "running",
+    "session": 2204,
+    "log": "build/mansion/polish-lower-sconce-audit-e.log"
+  },
+  "next_adoption_gate": "Inspect completed whole-object audit, then adopt exactE component and sync owned return only if no findings require repair; keep whole room open."
+}

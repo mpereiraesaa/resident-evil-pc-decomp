@@ -10140,11 +10140,11 @@
       "log": "build/mansion/polish-main0d-full-tests.log"
     },
     "whole_object_audit": {
-      "status": "running",
-      "session": 12737,
-      "log": "build/mansion/polish-upper-rail-audit-f.log",
-      "output": "physical-trial-f/audit",
-      "limits": "No whole-object gate result yet. Strict changed-polygon closure checks are separate."
+      "status": "PASS",
+      "objects": 332,
+      "failing_objects": 0,
+      "evidence": "physical-trial-f/audit/audit.json",
+      "limits": "General geometry audit, not full source-fit, collision or visual acceptance."
     },
     "builder_invariance": {
       "tool_main": "0d368d8",
@@ -10196,5 +10196,13 @@
     },
     "platform_boundary": "PASS",
     "return_sync": "stale:none"
+  },
+  "export_budget_note": {
+    "runtime_limit": 200000,
+    "canonical_static_export_limit": 190000,
+    "candidate_triangles": 191575,
+    "canonical_export_eligible": false,
+    "source": "tools/room3d_reading.py main export guard, mesh.triangles >190000 with static_paint",
+    "required": "Reduce redundant geometric sampling without losing source silhouette/closed relief before any canonical adoption/install. Do not raise/bypass guard. Combined lower sconce also needs budget."
   }
 }

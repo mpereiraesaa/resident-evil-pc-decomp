@@ -1312,3 +1312,92 @@ class TeaRoomDetailTests(unittest.TestCase):
         self.assertGreater(len(glazed.lines), len(plain.lines))
         apex = min(y for x, y, z in HallCarvingTests.verts(plain) if 4990 < z < 5010 and x < 1764 + 200)
         self.assertLess(apex, -1500 - 2400 + 10)          # the head reaches the window's full height
+
+
+class ArtRoomDetailTests(unittest.TestCase):
+    """ROOM1070's gallery and storeroom: drapes, busts, a curio cabinet and the jade statue."""
+
+    def failures(self, extra):
+        _, mesh = build(extra)
+        return mesh, HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
+
+    def test_a_drape_is_closed_and_folds_within_its_box(self):
+        for gather in ('', 'gather = { at = 0.6, to = 0.35, side = "max" }\n'):
+            mesh, failures = self.failures('[[object]]\nkind = "drape"\nbox = [3000, 4000, 3200, 5200]\ntop = -3150\nfolds = 5\n'
+                                           'material = "velvet"\n' + gather)
+            with self.subTest(gather=bool(gather)):
+                self.assertNotIn('open-edges', failures)
+                xs = [x for x, y, z in HallCarvingTests.verts(mesh) if 3000 <= x <= 3200 and 4000 <= z <= 5200]
+                self.assertGreater(len(xs), 100)
+                self.assertGreater(max(xs) - min(xs), 100)       # the folds swing across the box's depth
+
+    def test_a_gathered_drape_is_drawn_in_toward_its_side(self):
+        _, mesh = build('[[object]]\nkind = "drape"\nbox = [3000, 4000, 3200, 5200]\ntop = -3150\nfolds = 5\n'
+                        'gather = { at = 0.6, to = 0.35, side = "max" }\n')
+        tie = [z for x, y, z in HallCarvingTests.verts(mesh) if abs(y - (-3150 * 0.4)) < 140 and 3000 <= x <= 3200]
+        self.assertGreater(min(tie), 4000 + 0.5 * 1200)
+
+    def test_busts_curio_and_statue_are_closed(self):
+        for extra in ('[[object]]\nkind = "bust"\nat = [4000, 5000]\npedestal = 200\npedestal_top = -1800\nheight = 900\n',
+                      '[[object]]\nkind = "bust"\nat = [4000, 5000]\nheight = 760\nfacing = "west"\n',
+                      '[[object]]\nkind = "bookcase"\nstyle = "curio"\nbox = [3000, 3000, 3900, 6000]\ntop = -3400\n'
+                      'front = "east"\nshelves = [1500, 2450]\npieces = [[2, 0.3, "vase"], [1, 0.5, "goblet"], [0, 0.8, "bowl"]]\n',
+                      '[[object]]\nkind = "statue"\nstyle = "vase_bearer"\nat = [4500, 5000]\nbase = -2060\nfacing = "west"\n'):
+            with self.subTest(kind=extra.split('\n')[1]):
+                _, failures = self.failures(extra)
+                self.assertNotIn('open-edges', failures)
+
+    def test_the_statue_reaches_its_height(self):
+        _, mesh = build('[[object]]\nkind = "statue"\nstyle = "vase_bearer"\nat = [4500, 5000]\nbase = -2060\nheight = 2390\n')
+        ys, mine = [], False
+        for line in mesh.lines:
+            if line.startswith("# obj"):
+                mine = line.split()[2] == "object.0"
+            elif mine and line.startswith("v "):
+                ys.append(float(line.split()[2]))
+        self.assertAlmostEqual(max(ys), -2060, delta=1)                # on the pedestal
+        self.assertAlmostEqual(min(ys), -2060 - 2390, delta=300)       # the vase's tilted rim tops it
+
+
+class ClosedStringTests(unittest.TestCase):
+    """Stair `string_thickness` (Codex #210): side boards as closed solids."""
+
+    FLIGHT = ('[[stair]]\nx = {x}\nz = {z}\ndirection = "{d}"\ntop = -1500\nsteps = 6\nstring = true\n'
+              'string_height = 435\n{extra}')
+    XZ = {"east": ("[3000, 5000]", "[4000, 5000]"), "west": ("[3000, 5000]", "[4000, 5000]"),
+          "north": ("[3000, 4000]", "[3000, 6000]"), "south": ("[3000, 4000]", "[3000, 6000]")}
+
+    def flight(self, d, extra=''):
+        x, z = self.XZ[d]
+        return build(self.FLIGHT.format(x=x, z=z, d=d, extra=extra))[1]
+
+    def test_boards_are_closed_in_every_direction(self):
+        for d in self.XZ:
+            with self.subTest(direction=d):
+                failures = HallCarvingTests.audit_mesh(self, self.flight(d, 'string_thickness = 30\n'))['stair.0']['failures']
+                self.assertNotIn('open-edges', failures)
+
+    def test_boards_stand_inward_from_the_footprint(self):
+        verts = HallCarvingTests.verts(self.flight("east", 'string_thickness = 30\n'))
+        board = [z for x, y, z in verts if 3000 <= x <= 5000 and y < -100 and 4000 <= z <= 5000]
+        self.assertIn(4030, [round(z) for z in board])          # the south board's inner face
+        self.assertIn(4970, [round(z) for z in board])          # the north board's
+        self.assertGreaterEqual(min(board), 4000)                # the footprint is kept
+
+    def test_the_default_is_unchanged_and_bad_values_rejected(self):
+        self.assertEqual(self.flight("east").lines, self.flight("east", '').lines)
+        for bad in ('0', '-5', '600', 'true', 'nan'):
+            with self.subTest(value=bad), self.assertRaisesRegex(ValueError, "string_thickness"):
+                self.flight("north", f'string_thickness = {bad}\n')
+
+    def test_boards_move_with_a_base_storey(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            x, z = self.XZ["east"]
+            (root / "ROOM4020.toml").write_text('room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -30000\n'
+                                                'auto_ceiling = false\n[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'
+                                                + self.FLIGHT.format(x=x, z=z, d="east", extra='string_thickness = 30\n'))
+            (root / "ROOM4021.toml").write_text('room = "ROOM4021"\nbase = { reading = "ROOM4020", y = 6800 }\n')
+            mesh = Builder(load_reading(root / "ROOM4021.toml"), ASSETS / "Stage4/ROOM4020.RDT").build()
+            failures = HallCarvingTests.audit_mesh(self, mesh)['stair.0']['failures']
+            self.assertNotIn('open-edges', failures)

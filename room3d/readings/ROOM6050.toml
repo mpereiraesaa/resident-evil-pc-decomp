@@ -16,6 +16,8 @@ backdrop = [6]
 static_paint = true
 door_art = true
 static_gain = 2.4   # the reading's dim light (ambient 0.13) was for projected art: lit to the art's level
+vertex_headroom = true   # brightness into the textures: marble, panels and doors clamped at 1.0 shaded flat
+door_light = 1.2         # door leaves lit like the room (drawn unlit they read flat, cartoonish)
 # The gallery balusters are thinner and more closely set than the art's:
 # painted, they stripe with whatever stands behind them. Dark wood instead.
 # The vase is two plain cylinders and the posts are thinner in the mesh than
@@ -67,13 +69,20 @@ side = 400
 a = [2666, -1100, 7700]
 b = [2666, -700, 7300]
 contrast = 0.6
-[[exemplar]]            # the plates' dull pewter, the east end's south plate from above (cam0)
-material = "steel.pewter"
-camera = 0
-at = [23700, -1560, 7000]
-side = 100
-a = [23800, -1560, 7000]
-b = [23700, -1560, 7100]
+[[exemplar]]            # the plates' warm dull pewter, pale gold-grey under the lamps (cams 0, 1; the art's tiny
+material = "steel.pewter"   # square came out flat brown): the old gilt, nearly plain
+texture = "gilt-frame"
+tile = 900
+side = 450
+contrast = 0.2
+gain = 0.62
+[[exemplar]]            # the candlesticks' old brass (build/texgen/library/gilt-frame.png, the hall's gilt)
+material = "brass"
+texture = "gilt-frame"
+tile = 700
+side = 350
+contrast = 0.45    # old dull brass, not gilt (cams 0, 2)
+gain = 0.7
 [[exemplar]]            # the chairs' salmon upholstery, a back's pad facing cam4
 material = "velvet.chair"
 camera = 4
@@ -81,14 +90,13 @@ at = [10580, -1900, 6140]
 side = 140
 a = [10720, -1900, 6140]
 b = [10580, -1760, 6140]
-[[exemplar]]            # the marble's pale lower band, under the niche on the north wall (cam5)
+[[exemplar]]            # the marble's pale lower band (cam5): the walls' marble, lighter
 material = "marble.lower"
-camera = 5
-at = [15900, -1500, 14800]
-side = 700
-a = [16600, -1500, 14800]
-b = [15900, -2200, 14800]
-contrast = 0.3
+texture = "dining-marble-wall"
+tile = 2400
+side = 1200
+contrast = 0.6
+gain = 0.8
 [[exemplar]]            # the firebox's sooty black, inside the arch (cam3)
 material = "soot"
 camera = 3
@@ -124,31 +132,45 @@ b = [2581, -700, 11000]
 [[exemplar]]            # the fireplace's flanks: wood panels like the counters
 material = "stone.fire"
 like = "wood.counter"
-[[exemplar]]            # the marble walls: a clean, evenly lit square of the south wall (cam4)
-material = "marble"
-camera = 4
-at = [12600, -3400, 1760]
-side = 1300
-a = [13900, -3400, 1760]
-b = [12600, -4700, 1760]
-contrast = 0.55     # its veins mirrored into a damask-like motif at full contrast
-[[exemplar]]            # the galleries' undersides (cam2)
-material = "plaster"
-camera = 2
-at = [14000, -5650, 2800]
-side = 900
-[[exemplar]]            # the galleries' white marble fascias (cam4, the south one face on)
-material = "stone"
-camera = 4
-at = [12000, -5750, 4000]
-side = 400
-a = [12400, -5750, 4000]
-b = [12000, -6150, 4000]
+[[exemplar]]            # the marble walls: cream stone in big blocks, soft grey veins and age stains (cams 1, 2;
+material = "marble"     # build/texgen/library/dining-marble-cream.png). The art's square of cam4 mirrored its
+texture = "dining-marble-wall"    # veins into a damask-like motif and read as flat beige from free cameras
+tile = 2400
+side = 1200
+contrast = 0.5
+gain = 0.66         # the art's walls are grey-cream in lamp shade, not ivory
+grout = { width = 10, color = [92, 80, 62], every = 1200 }   # the blocks' fine joints (cam2's east wall)
+[[exemplar]]            # the galleries' undersides: smooth grey-blue veined marble (cams 1, 2;
+material = "plaster"    # build/texgen/library/dining-marble-grey.png; the art's square striped grey)
+texture = "dining-marble-grey"
+tile = 2400
+side = 1200
+contrast = 0.55
+gain = 0.7
+[[exemplar]]            # the galleries' white marble fascias: polished white stone, faint grey veins (cams 0-2;
+material = "stone"      # build/texgen/library/hall-marble-white.png; cam4's square striped them grey)
+texture = "hall-marble-white"
+tile = 2400
+side = 1200
+gain = 0.8
 [[exemplar]]            # the galleries' red carpet (cam0, the north gallery)
 material = "runner"
 camera = 0
 at = [25000, -6500, 14000]
 side = 1000
+[[exemplar]]            # the gallery storey's walls: cream plaster (cam2, round the window), not a print
+material = "plaster.upper"
+texture = "hall-plaster-cream"
+tile = 3000
+side = 1500
+gain = 0.45   # the gallery storey's walls are dim grey-cream (cam2)
+[[exemplar]]            # the flat ceiling of the vault: a row of coffers, dark panels framed in cream with painted
+material = "coffer.ceiling"   # scrollwork round a rosette (cam1; build/texgen/library/dining-coffer-scroll.png),
+texture = "dining-coffer-scroll"   # two across the strip between the slopes (z 6000-10440), square
+tile = 2220
+side = 1110
+uv_origin = [4914, -16000, 6000]
+uv_axes = "xz"
 [[exemplar]]            # the north fireplace post
 material = "wood.post"
 camera = 3
@@ -194,6 +216,7 @@ runner = { color = [0.40, 0.07, 0.07], motif = [0.22, 0.04, 0.04] }
 "marble.lower" = [0.78, 0.74, 0.66]
 "linen.lace" = [0.85, 0.83, 0.78]
 "steel.pewter" = [0.62, 0.62, 0.60]
+brass = [0.62, 0.48, 0.22]
 door = [0.26, 0.17, 0.10]
 "wood.table" = [0.16, 0.07, 0.05]
 "wood.chair" = [0.13, 0.07, 0.05]   # chairs: too small in the art to tile; dark frames
@@ -210,11 +233,13 @@ iron = [0.05, 0.05, 0.05]
 "carpet.floor" = { color = [0.5, 0.12, 0.1], motif = [0.78, 0.62, 0.3], tile = [2600, 2600] }
 "wood.upper" = [0.24, 0.15, 0.09]
 "planks.ceiling" = [0.46, 0.38, 0.28]
+"coffer.ceiling" = [0.30, 0.20, 0.15]
 "panel.lower" = { color = [0.62, 0.56, 0.44], tile = [1500, 3000] }
 "plaster.ceiling" = { color = [0.7, 0.64, 0.52], stains = 0.2 }
 
 [lighting]
 ambient = [0.13, 0.115, 0.09]
+key = { toward = [0.2, 0.8, 0.55], strength = 0.18 }   # light from above: frieze, mouldings, columns and chairs read
 
 [[zone]]
 box = [2100, 1760, 32016, 14800]   # west wall set back behind the counters (block 4 is their front);
@@ -357,6 +382,19 @@ box = [7988, 6232, 26204, 10471]
 top = -1500
 thickness = 140
 material = "wood.table"
+
+[[object]]          # brass baluster candlestick near the east end (cam0, from above: base x 22846 z 8307)
+kind = "lathe"
+at = [22846, 8307]
+material = "brass"
+segments = 20
+profile = [[62,-1500],[64,-1512],[48,-1530],[22,-1545],[16,-1600],[30,-1650],[34,-1690],[16,-1740],[12,-1800],[26,-1830],[14,-1860],[14,-1880],[38,-1895],[40,-1905],[30,-1910]]
+[[object]]          # its pair in the west half (cam2 puts it at x 10700, cam1 at 12200: both look along the
+kind = "lathe"      # table, so the depth is loose; the middle)
+at = [11400, 8430]
+material = "brass"
+segments = 20
+profile = [[62,-1500],[64,-1512],[48,-1530],[22,-1545],[16,-1600],[30,-1650],[34,-1690],[16,-1740],[12,-1800],[26,-1830],[14,-1860],[14,-1880],[38,-1895],[40,-1905],[30,-1910]]
 
 [[object]]
 kind = "chair"
@@ -807,23 +845,18 @@ floor = -6500
 ceiling = -16000
 floor_material = "carpet.floor"
 wall_material = "plaster.upper"
-ceiling_material = "plaster.ceiling"
 dado = 1000
 dado_material = "panel.frieze"
 chair_rail = true
 cornice = 0
-ceiling_art = true        # the painted ornament panel of the recess, from ROOM2020's camera 4
-art_room = "ROOM2020"
-art_dy = -6500
-art_camera = 1            # alone: the panel is mostly unseen (fallback tinted from the art it sees); cam4 sees its edge in shadow and spliced a dark block in
-art_exclusive = true
+ceiling_material = "coffer.ceiling"   # the coffered strip (its art picture, mostly unseen by ROOM2020's cameras, came out a pale blank)
 
 [[slab]]
 box = [1732, 1760, 32016, 4050]
 top = -6495
 thickness = 850
 top_material = "carpet.floor"
-bottom_material = "plaster.ceiling"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
 edge_material = "stone"
 edges = ["north"]
 [[slab]]
@@ -831,7 +864,7 @@ box = [1732, 13068, 32016, 14800]
 top = -6495
 thickness = 850
 top_material = "carpet.floor"
-bottom_material = "plaster.ceiling"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
 edge_material = "stone"
 edges = ["south"]
 [[slab]]
@@ -839,7 +872,7 @@ box = [1732, 4050, 4914, 13068]
 top = -6495
 thickness = 850
 top_material = "carpet.floor"
-bottom_material = "plaster.ceiling"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
 edge_material = "stone"
 edges = ["east"]
 [[slab]]
@@ -847,7 +880,7 @@ box = [29178, 4050, 32016, 13068]
 top = -6495
 thickness = 850
 top_material = "carpet.floor"
-bottom_material = "plaster.ceiling"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
 edge_material = "stone"
 edges = ["west"]
 [[object]]
@@ -1291,15 +1324,6 @@ style = "globe"    # the gallery's scroll lamps, the same as the room's (cam2)
 at = [-11300, 13050]
 glass = "glow"
 level = 1
-[[exemplar]]
-material = "plaster.upper"
-camera = 4
-at = [19950, -9700, 1790]
-a = [20650, -9700, 1790]
-b = [19950, -10400, 1790]
-side = 700
-room = "ROOM2020"
-dy = -6500
 [[exemplar]]
 material = "panel.frieze"
 camera = 4

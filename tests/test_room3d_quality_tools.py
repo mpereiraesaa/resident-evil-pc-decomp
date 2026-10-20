@@ -1226,7 +1226,7 @@ class VertexHeadroomTests(unittest.TestCase):
             Rig({"lighting": {"key": {"toward": [0, 0, 0]}}})
 
 
-class HallDetailTests(unittest.TestCase):
+class HallFinishTests(unittest.TestCase):
     """The hall's 2F detail: knobs, moulded panel frames, twin-globe sconces,
     library door pictures and objects standing on a gallery `floor`."""
 
@@ -1451,3 +1451,21 @@ class RailOptionTests(unittest.TestCase):
         self.assertAlmostEqual(min(ys), -4200, delta=1)                 # hung from the ceiling
         self.assertAlmostEqual(max(ys), -3400 + 160 + 170 + 120, delta=1)   # the stem's ball under the arms
         self.assertIn(-3400.0, [round(y, 3) for y in ys])               # candle tops at y
+
+
+class LPassageDetailTests(unittest.TestCase):
+    """ROOM1080's display cases and table lamps."""
+
+    def test_a_display_case_is_closed_and_open_at_its_front(self):
+        _, mesh = build('[[object]]\nkind = "box"\nstyle = "display_case"\nbox = [3000, 4000, 5000, 5600]\ntop = -1750\n'
+                        'front = "south"\nskulls = 2\n')
+        failures = HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        # Nothing spans the front opening between its beads (z 4020-4040, mid height).
+        inside = [1 for x, y, z in HallCarvingTests.verts(mesh) if 3200 < x < 4800 and -1300 < y < -500 and 4015 < z < 4045]
+        self.assertFalse(inside)
+
+    def test_a_table_lamp_is_closed(self):
+        _, mesh = build('[[object]]\nkind = "lamp"\nstyle = "table"\nat = [4000, 5000]\nbase = -1750\nheight = 500\n')
+        failures = HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)

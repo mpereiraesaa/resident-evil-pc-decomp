@@ -15,15 +15,37 @@ seed = 1090
 # then turned the rest pale: kept procedural dark. The damask tiles from
 # a clean square of cam2's south-passage wall (cam7's fisheye blurred it).
 unpainted = ["wood", "brass"]
-# Walls seen edge-on by the fisheye cams smeared into streaks.
-projection = { min_sharpness = 0.012, min_facing = 0.22 }
+static_paint = true   # one texture per material: projected, the floor stepped in patches between cameras
+door_art = true
+static_gain = 1.6
+vertex_headroom = true
+door_light = 1.2
 [[exemplar]]
 material = "wallpaper"
 camera = 2
 at = [23649, -2678, 8790]
-side = 900
-a = [24549, -2678, 8790]
-b = [23649, -3578, 8790]
+side = 500          # half the old square: its motif repeated at twice the art's scale
+a = [24149, -2678, 8790]
+b = [23649, -3178, 8790]
+[[exemplar]]        # the wide warm walnut boards (build/texgen/library/red-floorboards-warm.png, cams 1-3's colours)
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 3200
+side = 1600
+grout = { width = 8, color = [20, 9, 4], every = 320, boards = true, tones = 0.15 }
+gain = 0.55
+[[exemplar]]        # the dark ceiling plaster
+material = "plaster"
+texture = "servant-plaster-mottled"
+tile = 3000
+side = 1500
+gain = 0.45
+[[exemplar]]        # the dark wood dado and skirting (build/texgen/library/mahogany.png)
+material = "panel.dado"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.55
 
 [shell]
 floor = 0
@@ -33,6 +55,10 @@ wall_material = "wallpaper"
 ceiling_material = "plaster"
 skirting = 300
 cornice = 0          # the art has none; the paper runs to the ceiling
+dado = 1000          # dark panelled wood up to the paper (cams 0, 3)
+dado_material = "panel.dado"
+dado_panels = { width = 1200, gap = 120, depth = 25, bevel = 40, margin = 60 }
+chair_rail = [[40, 40]]
 cell = 700
 
 [materials]
@@ -42,6 +68,7 @@ plaster = [0.42, 0.40, 0.33]
 wood = [0.12, 0.07, 0.04]
 brass = [0.06, 0.05, 0.04]   # lamp irons
 door = [0.28, 0.17, 0.10]
+"panel.dado" = [0.14, 0.08, 0.05]
 
 [lighting]
 ambient = [0.40, 0.39, 0.31]
@@ -95,6 +122,7 @@ span = [12900, 14320]
 y = [-3970, -1940]
 frame = "wood"
 group = "sunset"
+picture = "r1090-sunset"   # cam4 has no HD art: redrawn from its original 320x240 view (build/texgen/library)
 [[hide]]            # cam5 (top-down) draws the sunset 1500 further north than cam4: cam4 paints it
 camera = 5
 groups = ["sunset"]

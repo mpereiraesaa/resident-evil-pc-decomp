@@ -7,12 +7,14 @@
 # east one (cam0).
 room = "ROOM10A0"
 title = "1F east corridor"
+door_art = true    # doors in real openings with their leaves
+door_light = 0.75   # a dim corridor: brighter leaves read washed out
 seed = 100
 # No tile was cut automatically (the art is too dark and uneven for the
 # automatic choice), so every unseen wall showed procedural dots: named
 # squares from the cleanest lit stretches instead. Lamp irons and trim stay
 # dark procedural (thin, painted they pick up the paper beside them).
-unpainted = ["brass", "wood"]
+unpainted = ["brass", "wood", "iron", "glow", "wood.frame"]   # the lamps: their own iron and opal glass (projected, they took the wall)
 [[exemplar]]        # olive damask, cam0's north wall
 material = "wallpaper"
 camera = 0
@@ -37,6 +39,7 @@ chair_rail = false
 cell = 700
 
 [materials]
+iron = [0.08, 0.07, 0.06]
 wallpaper = { color = [0.27, 0.28, 0.15], motif = [0.56, 0.42, 0.22], repeats = 2 }
 planks = [0.30, 0.17, 0.10]
 plaster = [0.10, 0.07, 0.05]   # the ceiling reads as dark wood in cam3
@@ -60,26 +63,58 @@ wall = "north"
 span = [7800, 9300]
 top = -3800
 material = "door"
+art_picture = "door-walnut-4p-v3"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # cam0 left: pale door, north wall
 wall = "north"
 span = [10600, 12600]
 top = -3900
 material = "door.pale"
+art_camera = 0      # cam0 sees it whole and lit: its own grey-green panelled leaf
+art_exclusive = true
+leaf_thickness = 70
+knob = { at = [[0.08, 0.6]] }
 [[door]]            # cam0 far end: east end
 wall = "east"
 span = [2300, 4900]
 top = -3600
 material = "door"
+art_picture = "door-walnut-4p-v3"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # cam2 left / cam1 far left: south wall near the west end
 wall = "south"
 span = [1900, 4100]
 top = -3600
 material = "door"
+art_picture = "door-walnut-4p-v3"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # cam4 left / cam3 far left: west wall of the north leg
 wall = "west"
 span = [10600, 12900]
 top = -3800
 material = "door"
+art_picture = "door-walnut-4p-v3"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[painting]]        # cam2: large painting on the south wall (cam2 sees only its east
 wall = "south"      # part, hung forward; a flat canvas keeps the art on the canvas)
@@ -87,27 +122,35 @@ span = [4400, 6700]
 y = [-4300, -2200]
 frame = "wood.frame"
 
-[[sconce]]
+[[wall_lamp]]
 wall = "south"
 at = [-3600, 9600]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.42
 reach = 3200
-[[sconce]]          # cam1: right of the far door
+[[wall_lamp]]          # cam1: right of the far door
 wall = "north"
 at = [-3600, 6800]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.32
 reach = 3000
-[[sconce]]          # cam0: right wall, near the camera's line
+[[wall_lamp]]          # cam0: right wall, near the camera's line
 wall = "south"
 at = [-3800, 12600]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.36
 reach = 3000
-[[sconce]]          # cam3/cam4: north leg east wall
+[[wall_lamp]]          # cam3/cam4: north leg east wall
 wall = "east"
 at = [-3800, 11000]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.36
 reach = 3000

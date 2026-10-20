@@ -1,5 +1,11 @@
 # ROOM10B0 defect ledger
 
+Current source-branch WIP: the integrated N model replaces the old helper rails and oversized stair landing, includes the physical sconces, closed stair bodies and frames, and uses canonical compact export plus rail-aligned timber UVs. This is unfinished work, not a completed-room or installation record. The source tread count/root and window/fixture finishes remain provisional; tight-front-post detours, Jill, return variants, full door/item access, final visual gates and cache deployment remain open.
+
+Current geometry audit: 397 objects, zero failures, on the canonical N export. All 32 new rail views were reviewed full size (20 whole-run, four fixed, eight closer details); dark undersides limit fine material credit. Chris reached three clear lower lanes and three upper lanes through ordinary movement from explicit starts. A centre reverse route reached the lower room at floor height, using ordinary movement and a heading-only turn between flights. Captures mainly show the actor and adjacent walls at the endpoints; they do not establish full-room art acceptance. Exact recipes and results: `room3d/materials/ROOM10B0-rail-grain-candidate-v1.json` and `build/qa/mansion-codex/polish-20261020-rail-grain-n/`.
+
+Historical gate rows below refer to older geometry/object indices. Their visual counts do not carry to changed parts; a fresh final gate is still required.
+
 4K plaster update: lower and upper plaster use `10b0-plaster-tan-v1` at
 3600 units (upper contrast/gain .60). Upper retessellation preserves physical
 coverage; all other geometry/UV/colours and 42 maps match the lower-only baseline.

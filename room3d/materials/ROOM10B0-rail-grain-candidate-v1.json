@@ -1,5 +1,5 @@
 {
-  "status": "PRIVATE N canonical compact/grain frames;32offline reviews and Chris3clear lower lanes verified",
+  "status": "ADOPTED AS OWN BRANCH WIP: integrated N reading/return/profiles; not main or installed; whole pair remains open",
   "baseline": "Exact M from ROOM10B0-entry-finial-candidate-v1.json",
   "main_baseline": "9a49f1e merged as fc7a793",
   "exact_spec_patch": {
@@ -1999,7 +1999,12 @@
     "polish_rail_grain_freeze_n.py": "from pathlib import Path\nimport sys,json,hashlib,shutil\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'tools'))\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import build,publish,mesh_path\nfrom adapt_stair_navigation import fingerprint\nP=Q/'profiles';P.mkdir(exist_ok=False)\nfor code in ['10b','207']:\n name='room'+code+'0';source=Q/name/(name+'.obj');shutil.copy2(M/'profiles'/(name+'.stairs'),P/(name+'.stairs'))\n for v in [0,1]:install_room_fixture(source,Q/('mods/Stage'+code[0]),'room'+code+str(v))\nreport=build(B/'assets/USA',Q/'mods',P,Q/'navigation',['10b']);assert len(report['profiles'])==4;publish(Q/'navigation',Q/'mods',report);rows=[]\nfor row in report['profiles']:\n name=row['room'];source=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(source,dest,name);assert f'mesh_fnv1a32 {fingerprint(source.read_bytes()):08x}'in(dest/(name+'.stairs')).read_text()\n def geometry_lines(p):return [l for l in p.read_text().splitlines()if not l.startswith('mesh_fnv1a32 ')]\n assert geometry_lines(dest/(name+'.stairs'))==geometry_lines(M/'fixtures'/name/(name+'.stairs'))\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest(),all_navigation_rows_exact_except_mesh_binding=True))\n(Q/'freeze-proof.json').write_text(json.dumps(dict(profiles=rows,limits=['Canonical production compact exports frozen for native QA; no source adoption/main/install.','All navigation rows exact versus M except content binding, geometry unchanged by grain work.','No new native N success implied by fixture preparation.']),indent=2)+'\\n');print('N four canonical compact fixtures frozen; all M navigation rows exact except mesh binding',flush=True)\n",
     "polish_rail_grain_bindings_n.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'tools'))\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import mesh_path\nfrom adapt_stair_navigation import fingerprint\nreport=json.loads((Q/'navigation/navigation-manifest.json').read_text());rows=[]\ndef geometry_lines(p):\n result=[]\n for l in p.read_text().splitlines():\n  if l.startswith('mesh_fnv1a32 '):continue\n  if l.startswith('destination '):l=' '.join(l.split()[:-1])\n  result.append(l)\n return result\nfor row in report['profiles']:\n name=row['room'];source=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(source,dest,name);text=(dest/(name+'.stairs')).read_text();assert f'mesh_fnv1a32 {fingerprint(source.read_bytes()):08x}'in text\n for l in text.splitlines():\n  w=l.split()\n  if w and w[0]=='destination':\n   target=f'room{int(w[2])}{int(w[3],16):02x}{int(w[4])}';assert w[-1]==f'{fingerprint(mesh_path(Q/\"mods\",target).read_bytes()):08x}'\n assert geometry_lines(dest/(name+'.stairs'))==geometry_lines(M/'fixtures'/name/(name+'.stairs'))\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest(),all_navigation_rows_exact_except_both_mesh_fingerprints=True))\nassert len(rows)==4;(Q/'freeze-proof.json').write_text(json.dumps(dict(profiles=rows,limits=['Initial validation omitted changed destination fingerprint from its normalization and stopped; no geometric/navigation-row difference.','This verification checks actual source AND destination bindings, preserving all route/width/height/portal data in parity check.','Canonical production compact exports frozen, no new native/adoption/install claim.']),indent=2)+'\\n');print('N four canonical fixtures verified: both source/destination bindings current, all geometry/route data exact versus M',flush=True)\n",
     "polish_rail_grain_lower_walk_n.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-rail-grain-n'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in ('chris','jill')\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,z in [('front-clear',18150),('centre',18846),('back',19800)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player 2972 0 {z} 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,4500]]),dict(command='inspect',after=5,current=True),dict(command='capture',current=True)]\n cases.append(dict(name=name,starting_fixture=[2972,0,z,0],first_step=first,expected='Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success.'))\nout=Q/('normal-lower-'+actor);assert not out.exists();driver=ReadyDriver(steps,1,0x0b)\n(Q/('normal-lower-'+actor+'-scenario.json')).write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nresult.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
-    "polish_rail_grain_parity_n.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'build/mansion'))\nfrom storage_keyhole_verify_v45 import read\nold,_,_=read(M/'room10b0/room10b0.obj');new,_,maps=read(Q/'room10b0/room10b0.obj');_,_,umaps=read(Q/'room2070/room2070.obj',6800)\ndef rgb_faces(sig):\n c=Counter()\n for(_,vs),n in sig.items():c[tuple(p for p,uv in vs)]+=n\n return c\nassert old.keys()==new.keys();assert all(rgb_faces(v)==rgb_faces(new[k])for k,v in old.items());assert maps==umaps\n(Q/'rgb-map-parity-proof.json').write_text(json.dumps(dict(all_labels_xyz_and_rgb_face_corners_exact=True,all_used_source_upper_map_bytes_exact=True,scope='N versus M all faces XYZ+RGB; source/upper map bytes including all five new grain materials. UV/material changes independently bounded by trial.json.'),indent=2)+'\\n');print('N all XYZ/RGB face corners unchanged; all source/upper map bytes exact',flush=True)\n"
+    "polish_rail_grain_parity_n.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'build/mansion'))\nfrom storage_keyhole_verify_v45 import read\nold,_,_=read(M/'room10b0/room10b0.obj');new,_,maps=read(Q/'room10b0/room10b0.obj');_,_,umaps=read(Q/'room2070/room2070.obj',6800)\ndef rgb_faces(sig):\n c=Counter()\n for(_,vs),n in sig.items():c[tuple(p for p,uv in vs)]+=n\n return c\nassert old.keys()==new.keys();assert all(rgb_faces(v)==rgb_faces(new[k])for k,v in old.items());assert maps==umaps\n(Q/'rgb-map-parity-proof.json').write_text(json.dumps(dict(all_labels_xyz_and_rgb_face_corners_exact=True,all_used_source_upper_map_bytes_exact=True,scope='N versus M all faces XYZ+RGB; source/upper map bytes including all five new grain materials. UV/material changes independently bounded by trial.json.'),indent=2)+'\\n');print('N all XYZ/RGB face corners unchanged; all source/upper map bytes exact',flush=True)\n",
+    "polish_rail_grain_upper_walk_n.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-rail-grain-n'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor = os.environ.get('POLISH_ACTOR', 'chris')\nlane = os.environ.get('POLISH_LANE', 'centre')\nx = {'left': 9165, 'centre': 9675, 'right': 10400}[lane]\nassert actor in ('chris', 'jill')\nos.environ.update(RE1_TEST_HIDDEN='1', RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),\n    RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt', RE1_MODERN_CAMERA='1',\n    RE1_MODERN_LIGHTING='1', RE1_QA_WAIT_LIGHTING='1', WINEPREFIX=str(B/'build/qa/wineprefix-2'),\n    RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),\n    RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nfor name in ['lighting-cache','texture-cache']:(Q/name).mkdir(exist_ok=True)\nsteps = [dict(command='control'), dict(command='freeze 1'),\n    dict(command=f'player {x} -4073 18300 1024'), dict(command='aim -1.5707963 0.12'),\n    dict(command='inspect'), dict(command='capture'),\n    dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),\n    dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)]\nout=Q/f'normal-upper-{actor}-{lane}'\nassert not out.exists(), out\ndriver=ReadyDriver(steps,1,0x0b)\n(Q/f'normal-upper-{actor}-{lane}-scenario.json').write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',\n    Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,\n    character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nlogs=list(out.glob('**/re1_debug.log'))\nlog='\\n'.join(p.read_text(errors='replace') for p in logs)\nresult.update(actor=actor,lane=lane,starting_fixture=[x,-4073,18300,1024],\n    steps_completed=driver.index,steps_total=len(steps),\n    scope='Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result),flush=True)\n",
+    "polish_rail_grain_upper_full_walk_n.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-rail-grain-n'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor = os.environ.get('POLISH_ACTOR', 'chris')\nlane = os.environ.get('POLISH_LANE', 'centre')\nx = {'left': 9165, 'centre': 9675, 'right': 10400}[lane]\nassert actor in ('chris', 'jill')\nos.environ.update(RE1_TEST_HIDDEN='1', RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),\n    RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt', RE1_MODERN_CAMERA='1',\n    RE1_MODERN_LIGHTING='1', RE1_QA_WAIT_LIGHTING='1', WINEPREFIX=str(B/'build/qa/wineprefix-2'),\n    RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),\n    RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nfor name in ['lighting-cache','texture-cache']:(Q/name).mkdir(exist_ok=True)\nsteps = [dict(command='control'), dict(command='freeze 1'),\n    dict(command=f'player {x} -4073 18300 1024'), dict(command='aim -1.5707963 0.12'),\n    dict(command='inspect'), dict(command='capture'),\n    dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),\n    dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True),dict(keys=[[38,100,1500]]),dict(command='inspect',after=2,current=True),dict(command='capture',current=True)]\nout=Q/f'normal-upper-full-{actor}-{lane}'\nassert not out.exists(), out\ndriver=ReadyDriver(steps,1,0x0b)\n(Q/f'normal-upper-full-{actor}-{lane}-scenario.json').write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',\n    Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,\n    character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nlogs=list(out.glob('**/re1_debug.log'))\nlog='\\n'.join(p.read_text(errors='replace') for p in logs)\nresult.update(actor=actor,lane=lane,starting_fixture=[x,-4073,18300,1024],\n    steps_completed=driver.index,steps_total=len(steps),\n    scope='Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result),flush=True)\n",
+    "polish_rail_grain_descent_n.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-rail-grain-n'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor = os.environ.get('POLISH_ACTOR', 'chris')\nlane = os.environ.get('POLISH_LANE', 'centre')\nx = {'left': 9165, 'centre': 9675, 'right': 10400}[lane]\nassert actor in ('chris', 'jill')\nos.environ.update(RE1_TEST_HIDDEN='1', RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),\n    RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt', RE1_MODERN_CAMERA='1',\n    RE1_MODERN_LIGHTING='1', RE1_QA_WAIT_LIGHTING='1', WINEPREFIX=str(B/'build/qa/wineprefix-2'),\n    RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),\n    RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nsteps = [dict(command='control'), dict(command='freeze 1'),\n    dict(command=f'player {x} 0 12000 3072'), dict(command='aim 1.5707963 0.12'),\n    dict(command='inspect'), dict(command='capture'),\n    dict(keys=[[38,100,7500]]),\n    dict(command='inspect',after=8,current=True),dict(command='capture',current=True),\n    dict(command='turn 2048',current=True),dict(command='aim 3.14159265 0.12',current=True),\n    dict(keys=[[38,100,9000]],stop_on_room=[1,'0b']),\n    dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)]\nout=Q/f'normal-descent-{actor}-{lane}'\nassert not out.exists(), out\ndriver=ReadyDriver(steps,2,0x07)\n(Q/f'normal-descent-{actor}-{lane}-scenario.json').write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',\n    Q/'fixtures/room2070/room2070.obj',out,timeout=300,target_room=0x07,stage=2,\n    character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nlogs=list(out.glob('**/re1_debug.log'))\nlog='\\n'.join(p.read_text(errors='replace') for p in logs)\nresult.update(actor=actor,lane=lane,starting_fixture=[x,0,12000,3072],\n    steps_completed=driver.index,steps_total=len(steps),\n    scope='Explicit upper-gallery fixture followed by ordinary held Up south down upper flight, then an explicit heading-only turn west and ordinary Up down lower flight. Inspect actual floor, seam and endpoint; no traversal teleport.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result),flush=True)\n",
+    "polish_pair_adopt_n.py": "from pathlib import Path\nimport sys,json,hashlib,re\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';sys.path.insert(0,str(R/'tools'))\nfrom room3d_reading import load_reading\nfrom room3d_sync_returns import regenerate\n# Require actual gallery arrivals on all three upper lanes, not merely a load.\ncases=[('normal-upper-chris-left',9165),('normal-upper-full-chris-centre',9675),('normal-upper-full-chris-right',10400)];native=[]\nfor name,x in cases:\n out=Q/name;r=json.loads((out/'result.json').read_text());assert r['passed'] and r['steps_completed']==r['steps_total'];log=(out/'re1_debug.log').read_text();ends=re.findall(r'op=inspect stage=2 room=07 player=\\((-?\\d+),(-?\\d+),(-?\\d+)\\)',log);assert ends,name;end=list(map(int,ends[-1]));assert end[0]==x and end[1]==0 and end[2]<=13300,(name,end);native.append(dict(case=name,actual_endpoint=end))\naudit=json.loads((Q/'full-object-audit/audit.json').read_text());assert len(audit)==397 and all(not v['failures']for v in audit.values())\npaths=[R/'room3d/readings/ROOM10B0.toml',R/'room3d/readings/ROOM60B0.toml',R/'room3d/stairs/room10b0.stairs',R/'room3d/stairs/room2070.stairs'];backup=Q/'adoption-before';backup.mkdir(exist_ok=False);before={}\nfor p in paths:\n dst=backup/p.name;dst.write_bytes(p.read_bytes());before[str(p.relative_to(R))]=hashlib.sha256(p.read_bytes()).hexdigest()\nsource=R/'room3d/readings/ROOM10B0.toml';source.write_text('# WIP integrated N: geometry/art and full gameplay acceptance remain open.\\n'+(Q/'readings/ROOM10B0.toml').read_text());assert load_reading(source)==load_reading(Q/'readings/ROOM10B0.toml');assert load_reading(R/'room3d/readings/ROOM2070.toml')==load_reading(Q/'readings/ROOM2070.toml')\n# Only our return copies; do not rewrite another owner's stale work.\nchanged=[]\nfor code,src in [('60B0','10B0'),('7070','2070')]:\n p=R/f'room3d/readings/ROOM{code}.toml';fresh=regenerate(p.read_text(),(R/f'room3d/readings/ROOM{src}.toml').read_text())\n if fresh!=p.read_text():p.write_text(fresh);changed.append(code)\nfor name in ['room10b0','room2070']:(R/'room3d/stairs'/(name+'.stairs')).write_bytes((Q/'profiles'/(name+'.stairs')).read_bytes())\nsummary='''Current source-branch WIP: the integrated N model replaces the old helper rails and oversized stair landing, includes the physical sconces, closed stair bodies and frames, and uses canonical compact export plus rail-aligned timber UVs. This is unfinished work, not a completed-room or installation record. The source tread count/root and window/fixture finishes remain provisional; tight-front-post detours, Jill, reverse travel, return variants, full door/item access, final visual gates and cache deployment remain open.\n\nCurrent geometry audit: 397 objects, zero failures, on the canonical N export. All 32 new rail views were reviewed full size (20 whole-run, four fixed, eight closer details); dark undersides limit fine material credit. Chris reached three clear lower lanes and three upper lanes through ordinary movement from explicit starts. Captures mainly show the actor and adjacent walls at the endpoints; they do not establish full-room art acceptance. Exact recipes and results: `room3d/materials/ROOM10B0-rail-grain-candidate-v1.json` and `build/qa/mansion-codex/polish-20261020-rail-grain-n/`.\n\nHistorical gate rows below refer to older geometry/object indices. Their visual counts do not carry to changed parts; a fresh final gate is still required.\n\n'''\nfor code in ['10B0','2070']:\n p=R/f'room3d/qa/ROOM{code}.md';text=p.read_text();first,body=text.split('\\n',1);p.write_text(first+'\\n\\n'+summary+body.lstrip('\\n'))\n(Q/'adoption-proof.json').write_text(json.dumps(dict(status='Adopted into own work-branch readings only; not main or installed, pair unaccepted',before_sha256=before,source_spec_exact=True,upper_spec_exact=True,return_copies_regenerated=changed,native_upper_actual_endpoints=native,navigation_profiles_exact_private_N=True,limits=['All22rooms remain open.','No full-room gate/cache deployment/install/FF claim.']),indent=2)+'\\n');print('Integrated N into own source reading/return and exact navigation hints as WIP; no main/install change',flush=True)\n",
+    "polish_pair_adoption_verify_n.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';sys.path.insert(0,str(R/'tools'))\nfrom room3d_reading import Builder,load_reading,compact_obj_lines\nrows=[]\nfor name in ['room10b0','room2070']:\n source=R/'room3d/readings'/(name.upper()+'.toml');spec=load_reading(source);assert spec==load_reading(Q/'readings'/(name.upper()+'.toml'));builder=Builder(spec,B/f'assets/USA/Stage{name[4]}/{name.upper()}.RDT');mesh=builder.build();assert not mesh.headroom;lines,v,_=compact_obj_lines(mesh.lines);raw=('\\n'.join(lines)+'\\n').encode();assert raw==(Q/name/(name+'.obj')).read_bytes(),name;assert builder.hides_text()==(Q/name/(name+'.cameras')).read_text(),name\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(raw).hexdigest(),adopted_spec_exact_private_N=True,canonical_compact_obj_and_full_camera_bytes_exact=True,emitted_vertices=v))\n(Q/'adopted-builder-proof.json').write_text(json.dumps(rows,indent=2)+'\\n');print('Both adopted source/storey reading builds and full camera metadata exactly match tested canonical N exports',flush=True)\n"
   },
   "evidence_root": "build/qa/mansion-codex/polish-20261020-rail-grain-n",
   "evidence_sha256": {
@@ -2015,15 +2020,34 @@
     "normal-lower-chris/re1_debug.log": "733d40450cf2cc0724656c88ddc9f5995a22d6ce69ca2521a70532fcd751844c",
     "normal-lower-chris/raw-prune-proof.json": "be0c408daa6f232c68c31b2f2f688d592ea788038f0f42b66a5ea55dc5f2fde5",
     "normal-lower-jill/result.json": "dd5f5d65b3088918177163080428b4623a897c1827752f38da619a55bf1d70d8",
-    "normal-lower-jill/re1_debug.log": "4ac53fa2f058a46ea4fa66fac8dabe93266471eb84f13b4aec2195adb7d5cfda"
+    "normal-lower-jill/re1_debug.log": "4ac53fa2f058a46ea4fa66fac8dabe93266471eb84f13b4aec2195adb7d5cfda",
+    "normal-upper-chris-left/result.json": "77815daebeaa0bf3057fedf1869b5d8fa928a749dc47768a104c81f126d485dc",
+    "normal-upper-chris-left/re1_debug.log": "a0dc8d7bc964ece3074b22d05c7caf96168306b5b1cbe6b3d4024f20c86ac0e8",
+    "normal-upper-chris-left/raw-prune-proof.json": "d12e6ca6b0e90a8c3c7f4e7a742dc5fd607d57d8c5736189ddde0c3037c3e17b",
+    "normal-upper-chris-centre/result.json": "6e89fa9256ededf34db5fc9c523ad488b91e320a39b3b4dc5e633912fa30cff7",
+    "normal-upper-chris-centre/re1_debug.log": "2c1867ade34afb7d92e6ca0ed261e1f9c6e0c1d0792c647d42ad877cbe330c4e",
+    "normal-upper-chris-centre/raw-prune-proof.json": "e52d0cbdf4e62828e62bbc2c466296075446b69b7394fb2ebac9e2233a6b4a12",
+    "normal-upper-full-chris-right/result.json": "d2046ef54e8b44f8662f977e38ea1db50109728c554ba6946225a23e2884b032",
+    "normal-upper-full-chris-right/re1_debug.log": "495444e14313e397cddb3c95d2ddd182e950775b32e472d4d6ce6db69dd46a00",
+    "normal-upper-full-chris-right/raw-prune-proof.json": "c0c31d66e14e5bba7026bd92c0e276db9c953a360dab7b5581231d51a74da59f",
+    "normal-upper-full-chris-centre/result.json": "8bfd92f2734f1899d6e1c76a29d5542098b16075d3d4d2137990c3d164076e5a",
+    "normal-upper-full-chris-centre/re1_debug.log": "e597fab32e3ea9592e97b31bb068cafa7e3b52c8bf9b9a4ceddebaf25961921d",
+    "normal-upper-full-chris-centre/raw-prune-proof.json": "1d57c358c0ab8c39ac008f3cd9bad5b640ba068f2de2b11067f301d53e51d794",
+    "normal-descent-chris-centre/result.json": "d94a92ada6d960f0b1f58d5912fff155f14b819a9b1e3c4d4e2bec9eabea8605",
+    "normal-descent-chris-centre/re1_debug.log": "0e7a62655efbe8fdb00274cd35f513adc27b54fb11e2e23bb98e6001fa2a9b37",
+    "normal-descent-chris-centre/raw-prune-proof.json": "5d30f98dba180b21ba0118dc2a7b4ed85a98a449d71b04b401b32f13f0eba574",
+    "full-object-audit/audit.json": "0f562810849d3bbdefbfaebee63a65b2a8fdbc47694dbd1f782329810729a702",
+    "adoption-proof.json": "074d52f7b3726ed57a70f5ea4a522b34121a8dc1cfdf8ba8252a2d47eebafed9",
+    "adopted-builder-proof.json": "95356f0d62b8eda3a855fb68a47c576deadd100d4ac775f825115fc6336a6dfc"
   },
   "limits": [
     "Actual build_reading completed normal guard/texture/door/static-paint/metadata/lighting/preview path; no production export workaround now.",
     "First freeze validation erroneously normalized only source hash; actual destination fingerprint also changes. Resume verifies both bindings and all remaining route data exactly. No route/geometry difference was waived.",
     "All32 new offline views actually reviewed; dark underfaces limit detail. Close mid-run views intentionally crop ends, wide views retain them.",
-    "No full-M/N object audit yet, source tread/root geometry still provisional.",
-    "No adopted source/returns/main/install advance; all22 rooms remain open.",
-    "Native Chris lower3clear lanes26/26 verified. N upper/Jill/reverse/returns/tight17800detour, full room gates/cache deployment/install remain. Full N object audit started, result pending."
+    "Own branch readings,60B0 return copy and two shared-storey source navigation profiles now adopt N WIP. No main/install/whole-room acceptance.",
+    "Full397object audit passes; source tread/root remains provisional, tightfront17800detour/Jill/returnstage gameplay/full door and item access/remainingart/final gates/bothcachedeployment/install/mainFF remain.",
+    "Chris3clear lower lanes,3upper gallery arrivals,one continuous reverse route verified. Initial centre seam-only run explicitly not full ascent; full-centre test separately completes it.",
+    "All22 source rooms remain unaccepted."
   ],
   "rgb_map_parity": {
     "all_labels_xyz_and_rgb_face_corners_exact": true,
@@ -2209,9 +2233,410 @@
       }
     ]
   },
-  "running_verification": {
-    "kind": "full room3d_audit",
-    "log": "build/mansion/polish-rail-grain-audit-n.log",
-    "scope": "Full canonical N model, result not yet claimed."
+  "full_object_audit": {
+    "objects": 397,
+    "failures": 0,
+    "scope": "Canonical N source model; source/upper geometry parity separately proven."
+  },
+  "adoption": {
+    "status": "Adopted into own work-branch readings only; not main or installed, pair unaccepted",
+    "before_sha256": {
+      "room3d/readings/ROOM10B0.toml": "e21eb6e00b51753ecf0fbba85aad77c7baf94ecfc4b383b96274a38025af32bb",
+      "room3d/readings/ROOM60B0.toml": "e0b9c4c4875eb301a6698cd185fcaac639d5381e2fc6b3cb53a04733e88d01ff",
+      "room3d/stairs/room10b0.stairs": "f4f882636e8fc933d131f8d2a15b6a4086621e2c82c7cf8704ce5fe2ce79651d",
+      "room3d/stairs/room2070.stairs": "788995bb293c79124bdfac41601aece68eee823d3499e6f63a5fd572105a89ea"
+    },
+    "source_spec_exact": true,
+    "upper_spec_exact": true,
+    "return_copies_regenerated": [
+      "60B0"
+    ],
+    "native_upper_actual_endpoints": [
+      {
+        "case": "normal-upper-chris-left",
+        "actual_endpoint": [
+          9165,
+          0,
+          12144
+        ]
+      },
+      {
+        "case": "normal-upper-full-chris-centre",
+        "actual_endpoint": [
+          9675,
+          0,
+          11154
+        ]
+      },
+      {
+        "case": "normal-upper-full-chris-right",
+        "actual_endpoint": [
+          10400,
+          0,
+          11154
+        ]
+      }
+    ],
+    "navigation_profiles_exact_private_N": true,
+    "limits": [
+      "All22rooms remain open.",
+      "No full-room gate/cache deployment/install/FF claim."
+    ]
+  },
+  "adopted_builder_proof": [
+    {
+      "room": "room10b0",
+      "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+      "adopted_spec_exact_private_N": true,
+      "canonical_compact_obj_and_full_camera_bytes_exact": true,
+      "emitted_vertices": 262626
+    },
+    {
+      "room": "room2070",
+      "mesh_sha256": "932485dab4c11b88303f026d274fcb9fb84015e7c1476a6f5b20837c88359423",
+      "adopted_spec_exact_private_N": true,
+      "canonical_compact_obj_and_full_camera_bytes_exact": true,
+      "emitted_vertices": 262626
+    }
+  ],
+  "post_adoption_checks": {
+    "tests": 179,
+    "seconds": 56.337,
+    "result": "PASS",
+    "return_sources": "stale:none",
+    "platform_boundary": "PASS",
+    "diff_check": "PASS"
+  },
+  "native_upper": {
+    "normal-upper-chris-left": {
+      "raw_result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 2,
+        "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 75.12,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "lane": "left",
+        "starting_fixture": [
+          9165,
+          -4073,
+          18300,
+          1024
+        ],
+        "steps_completed": 9,
+        "steps_total": 9
+      },
+      "actual_endpoint": [
+        2,
+        "07",
+        9165,
+        0,
+        12144
+      ],
+      "reviewed_fullsize": [
+        "gameplay-0006.png",
+        "gameplay-0009.png"
+      ],
+      "findings": "Actor/wall/painting at starts and endpoints; no fine rail/lamp finish acceptance. Lighting/textures ready before inspections.",
+      "scope": "Ordinary-Up ascent from explicit landing fixture; actual galleryY0 arrival."
+    },
+    "normal-upper-chris-centre": {
+      "raw_result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 2,
+        "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 57.58,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "lane": "centre",
+        "starting_fixture": [
+          9675,
+          -4073,
+          18300,
+          1024
+        ],
+        "steps_completed": 9,
+        "steps_total": 9
+      },
+      "actual_endpoint": [
+        2,
+        "07",
+        9675,
+        139,
+        13588
+      ],
+      "reviewed_fullsize": [
+        "gameplay-0006.png",
+        "gameplay-0009.png"
+      ],
+      "findings": "Actor/wall/painting at starts and endpoints; no fine rail/lamp finish acceptance. Lighting/textures ready before inspections.",
+      "scope": "Original9-step centre run crossed seam but stopped atY139 on final tread; NOT complete ascent. Later full-centre run completes it."
+    },
+    "normal-upper-full-chris-right": {
+      "raw_result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 2,
+        "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 60.08,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "lane": "right",
+        "starting_fixture": [
+          10400,
+          -4073,
+          18300,
+          1024
+        ],
+        "steps_completed": 12,
+        "steps_total": 12
+      },
+      "actual_endpoint": [
+        2,
+        "07",
+        10400,
+        0,
+        11154
+      ],
+      "reviewed_fullsize": [
+        "gameplay-0006.png",
+        "gameplay-0009.png",
+        "gameplay-0012.png"
+      ],
+      "findings": "Actor/wall/painting at starts and endpoints; no fine rail/lamp finish acceptance. Lighting/textures ready before inspections.",
+      "scope": "Ordinary-Up ascent from explicit landing fixture; actual galleryY0 arrival."
+    },
+    "normal-upper-full-chris-centre": {
+      "raw_result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 2,
+        "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 61.58,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "lane": "centre",
+        "starting_fixture": [
+          9675,
+          -4073,
+          18300,
+          1024
+        ],
+        "steps_completed": 12,
+        "steps_total": 12
+      },
+      "actual_endpoint": [
+        2,
+        "07",
+        9675,
+        0,
+        11154
+      ],
+      "reviewed_fullsize": [
+        "gameplay-0006.png",
+        "gameplay-0009.png",
+        "gameplay-0012.png"
+      ],
+      "findings": "Actor/wall/painting at starts and endpoints; no fine rail/lamp finish acceptance. Lighting/textures ready before inspections.",
+      "scope": "Ordinary-Up ascent from explicit landing fixture; actual galleryY0 arrival."
+    }
+  },
+  "native_reverse": {
+    "raw_result": {
+      "room_events": [
+        [
+          2,
+          7,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": false,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 1,
+      "mesh_sha256": "932485dab4c11b88303f026d274fcb9fb84015e7c1476a6f5b20837c88359423",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 69.09,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Explicit upper-gallery fixture followed by ordinary held Up south down upper flight, then an explicit heading-only turn west and ordinary Up down lower flight. Inspect actual floor, seam and endpoint; no traversal teleport.",
+      "stage": 2,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "lane": "centre",
+      "starting_fixture": [
+        9675,
+        0,
+        12000,
+        3072
+      ],
+      "steps_completed": 14,
+      "steps_total": 14
+    },
+    "actual_endpoint": [
+      1,
+      "0B",
+      2454,
+      0,
+      19481
+    ],
+    "reviewed_fullsize": [
+      "gameplay-0006.png",
+      "gameplay-0009.png",
+      "gameplay-0014.png"
+    ],
+    "findings": "Actor/wall/painting at starts and endpoints; no fine rail/lamp finish acceptance. Lighting/textures ready before inspections.",
+    "scope": "14/14 reverse route from one explicit gallery start. Ordinary Up down both flights separated by explicit heading-only turn2048 (actual2016); no traversal repositioning. Actual2:07->1:0B endpoint(2454,0,19481)."
   }
 }

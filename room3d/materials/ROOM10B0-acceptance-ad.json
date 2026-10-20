@@ -28,9 +28,10 @@
     "Width traversal uses QA with enemies/events disabled; story tests use QA off, no enemy freeze or fixture teardown after actual entry.",
     "Door/item fixtures freeze enemies to isolate interactions; these are not combat acceptance.",
     "Jill return item/door retry uses QA bootstrap with events disabled; its init script has no radio events. Chris story branches use ordinary entry with QA off.",
-    "Native gallery captures show a small dark ceiling mark absent from the art; retained as a visual follow-up, without claiming full room acceptance.",
+    "Gallery ceiling mark investigated and resolved as a valid sconce-arm shadow; final stairwell visual sign-off: ROOM10B0-visual-signoff-ae.json.",
     "No new complete-game, save-file persistence or global mansion acceptance claim.",
     "Static source art extends unobserved end of writing wall with its own photographed plaster."
   ],
-  "cleanup_gib": 13.791686967015266
+  "cleanup_gib": 13.791686967015266,
+  "final_visual_signoff": "ROOM10B0-visual-signoff-ae.json"
 }

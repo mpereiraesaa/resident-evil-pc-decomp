@@ -33,7 +33,7 @@ BOOL plat_is_debugger_present(){return FALSE;}
 DWORD plat_env_get(const char*,char*,DWORD){return 0;}
 int main(){
     static_assert(sizeof(void*)==4,"game regressions run as 32-bit");
-    unsetenv("RE1_MODERN_CAMERA");g_bModernCamera=true;
+    g_bModernCamera=true;
     g_stageId=0;g_roomId=11;g_playerEntity.animationId=1;
     g_playerEntity.position.x=9801;g_playerEntity.position.y=-6494;g_playerEntity.position.z=13715;
     g_playerEntity.directionAngle=1056;

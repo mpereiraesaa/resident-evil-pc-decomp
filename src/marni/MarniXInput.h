@@ -49,9 +49,10 @@
 
 namespace MarniXInput {
 
-// Enable/disable the backend (config.ini [Input] EnableXInput). Enabled by
-// default; when disabled Poll() always reports "no pad" and the WinMM path
-// owns joystick slot 0 exactly as before.
+// Enable/disable the backend. Enabled by default and not yet exposed in
+// config.ini (docs/GAMEPAD_INPUT.md, "Not done"); when disabled Poll()
+// always reports "no pad" and the WinMM path owns joystick slot 0 exactly
+// as before.
 void SetEnabled(bool enabled);
 bool IsEnabled();
 

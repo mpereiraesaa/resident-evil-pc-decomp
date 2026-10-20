@@ -65,9 +65,9 @@ if __name__=='__main__':
     p.add_argument('--camera',choices=('modern','fixed'),default='modern');a=p.parse_args()
     os.environ['WINEPREFIX']=str(a.prefix.resolve())
     os.environ['RE1_GAMEPLAY_TEST_FILE']='gameplay-command.txt'
-    os.environ['RE1_MODERN_CAMERA']='1' if a.camera=='modern' else '0'
     driver=Driver(json.loads(a.scenario.read_text()),a.stage,a.room)
-    result=run(a.exe,a.assets,a.mesh,a.out,timeout=220,target_room=a.room,stage=a.stage,character=a.character,gameplay_driver=driver)
+    result=run(a.exe,a.assets,a.mesh,a.out,timeout=220,target_room=a.room,stage=a.stage,character=a.character,gameplay_driver=driver,
+               modern_camera=a.camera=='modern')
     result['camera_mode']=a.camera
     result['character']=a.character
     result['navigation_profiles']={p.relative_to(a.out/'mods').as_posix():hashlib.sha256(p.read_bytes()).hexdigest()

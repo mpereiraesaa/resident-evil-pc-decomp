@@ -1678,16 +1678,27 @@ def display_case(mesh, o, floor, use):
         cz = (z0 + z1) / 2 + f[1] * 0.15 * (z1 - z0) if along_x else z0 + s * (z1 - z0)
         r = o.get("skull_radius", 120)
         side = (f[1], -f[0])
-        mesh.sphere((cx - f[0] * 20, level - r * 1.05, cz - f[1] * 20), r, bone, rings=8, segments=14,
-                    stretch=[1.0 if f[0] else 0.85, 0.95, 0.85 if f[0] else 1.0])            # cranium
-        face = (cx + f[0] * r * 0.55, level - r * 0.6, cz + f[1] * r * 0.55)
-        mesh.sphere(face, r * 0.62, bone, rings=6, segments=10, stretch=[0.9, 0.85, 0.9])     # face and cheekbones
-        mesh.sphere((face[0] + f[0] * r * 0.15, level - r * 0.2, face[2] + f[1] * r * 0.15), r * 0.42, bone,
-                    rings=5, segments=10, stretch=[0.9, 0.5, 0.9])                              # jaw
-        for sgn in (-1, 1):                                                                     # eye sockets
-            mesh.sphere((face[0] + f[0] * r * 0.45 + side[0] * sgn * r * 0.32, level - r * 0.82,
-                         face[2] + f[1] * r * 0.45 + side[1] * sgn * r * 0.32), r * 0.2, use(o.get("socket", "soot")),
-                        rings=4, segments=8)
+        skull(mesh, (cx - f[0] * 20, level, cz - f[1] * 20), r, f, side, bone, use(o.get("socket", "soot")))
+
+
+def skull(mesh, base, r, f, side, bone, hollow):
+    """A human skull resting at `base` (its lowest point), `r` its cranium's
+    radius, facing horizontal unit `f`, `side` across it: a long cranium, the
+    brow ridge and cheekbones, eye sockets and the nasal opening sunk into the
+    face (dark hollows set inside it, not dots on it), the upper teeth and a
+    lower jaw. Ellipsoids only, so every part is closed."""
+    bx, by, bz = base
+    ax = lambda along, across, up, k=1.0: (bx + f[0] * along + side[0] * across, by - up, bz + f[1] * along + side[1] * across)
+    stretch = lambda a_, c_, u_: [a_ if f[0] else c_, u_, c_ if f[0] else a_]
+    mesh.sphere(ax(-0.15 * r, 0, 1.05 * r), r, bone, rings=10, segments=16, stretch=stretch(1.12, 0.86, 0.92))   # cranium
+    mesh.sphere(ax(0.55 * r, 0, 0.62 * r), 0.62 * r, bone, rings=8, segments=14, stretch=stretch(0.75, 1.0, 0.95))  # face
+    mesh.sphere(ax(0.72 * r, 0, 0.98 * r), 0.36 * r, bone, rings=5, segments=12, stretch=stretch(0.55, 1.9, 0.45))  # brow ridge
+    for sgn in (-1, 1):
+        mesh.sphere(ax(0.6 * r, sgn * 0.52 * r, 0.58 * r), 0.22 * r, bone, rings=5, segments=8, stretch=stretch(1.3, 0.8, 0.8))  # cheekbones
+        mesh.sphere(ax(0.86 * r, sgn * 0.3 * r, 0.8 * r), 0.2 * r, hollow, rings=6, segments=10, stretch=stretch(0.55, 1.05, 1.0))  # eye sockets
+    mesh.sphere(ax(0.98 * r, 0, 0.55 * r), 0.1 * r, hollow, rings=5, segments=8, stretch=stretch(0.5, 0.85, 1.4))              # nasal opening
+    mesh.sphere(ax(0.88 * r, 0, 0.3 * r), 0.3 * r, bone, rings=4, segments=12, stretch=stretch(0.5, 1.25, 0.28))               # upper teeth
+    mesh.sphere(ax(0.62 * r, 0, 0.16 * r), 0.46 * r, bone, rings=5, segments=12, stretch=stretch(0.9, 1.05, 0.38))             # lower jaw
 
 
 def table_lamp(mesh, o, base, use):

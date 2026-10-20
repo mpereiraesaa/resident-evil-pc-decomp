@@ -13,38 +13,101 @@ room = "ROOM6080"
 title = "L passage (return)"
 seed = 1080
 door_art = true    # doors in real openings with their leaves
-door_light = 1.2
+door_light = 0.85   # the art's doors are near-black walnut
 # The arched windows are near-black recesses in the art: dark glass
 # throughout (painted, the cameras' few pixels of them tinted the rest grey).
 unpainted = ["glass_dark", "brass", "paper", "glow", "glass_dark.case", "porcelain", "soot", "wood.cabinet"]   # the cases: their wood tile (projected, cam art of their glass magnified 4x)   # the candle chandeliers: their own brass, wax and flames
-[[exemplar]]        # the inlaid stone floor: cream with dark rosettes, a square centred between two
-material = "plaster.floor"   # rosette columns (cam2), so the mirrored tiles rebuild whole rosettes at their
-camera = 2                   # edges (the auto square held dark bars and drew black seams and crosses)
-at = [21800, 0, 11000]
-side = 2800
-a = [24600, 0, 11000]
-b = [21800, 0, 13800]
-[[exemplar]]        # the dark brown plaster ceiling, an evenly lit square over the south corridor (cam1)
-material = "plaster.ceiling"
-camera = 1
-at = [15800, -5900, 3300]
-side = 1300
-a = [17100, -5900, 3300]
-b = [15800, -5900, 4600]
-[[exemplar]]        # the cases' dark polished wood: the near case's plain east end panel (cam0; cam3's
-material = "wood.cabinet"   # square held a skull and the lattice)
-camera = 0
-at = [11200, -700, 5600]
-side = 600
-a = [11200, -700, 6200]
-b = [11200, -1300, 5600]
-[[exemplar]]        # the lattice dado, cam0's near south stretch
-material = "grating.lattice"
-camera = 0
-at = [11000, -200, 1665]
+# Materials first (build/qa-kit/GAME_GOAL.md): every repeating surface is a
+# library material made from this room's art (build/texgen), not a square of
+# the camera art. Projection stays for the classic fixed cameras.
+static_paint = true
+static_gain = 1.6
+[[exemplar]]        # the striped paper: rust medallion chains, flame motifs and grey-green rules on
+material = "stripes"     # cream; one stripe repeat 1380.5 across, motifs every 558 / 320 up
+texture = "r1080-wallpaper"   # (4 x 558 = 7 x 320 = 2236), recovered from cam0's south wall
+tile = [1380.5, 2236]
+[[exemplar]]        # the inlaid stone floor, east corridor: dark slate rosettes in two columns (x 22056,
+material = "plaster.floor"   # 24364) every 4113 along z, eight-petal stars and crescents between,
+texture = "r1080-inlaid-floor"   # brown stains; recovered from cams 2, 3 (rosette at the tile centre)
+tile = 2308
+side = 2308
+uv_origin = [20902, 0, 10123.5]
+uv_axes = "xz"
+uv_period = [2308, 4113]
+contrast = 0.75     # the art's inlays are dark grey-brown, not black (cams 0-3)
+[[exemplar]]        # the same floor in the south corridor, where the art lays it at another scale:
+material = "plaster.floor2"   # rosettes at z 2990 / 5298 and x 194 + 3200k, round there (cams 0, 1)
+texture = "r1080-inlaid-floor"
+tile = 2308
+side = 2308
+uv_origin = [14594, 0, 1836]
+uv_axes = "zx"
+uv_period = [2308, 3200]
+contrast = 0.75
+[[exemplar]]        # the brown plaster ceiling, soft dark damp stains (made for this room from cam0's
+material = "plaster.ceiling"   # ceiling: stained-ceiling read rust-orange here)
+texture = "r1080-ceiling"
+tile = 3000
+gain = 0.85
+[[exemplar]]        # the cases', rails' and trim's dark polished wood
+material = "wood.cabinet"
+texture = "mahogany"
+tile = 1600
+gain = 0.6
+[[exemplar]]
+material = "wood"
+like = "wood.cabinet"
+[[exemplar]]
+material = "wood.rail"
+like = "wood.cabinet"
+[[exemplar]]        # the dado's inlay: cream veined marble X flowers and diamond clusters set in
+material = "grating.lattice"   # dark wood, every 1990 along the wall (cam2's south wall, cam1 close),
+texture = "r1080-dado"         # the panel y -1480..-280 over a dark bottom band to the floor
+tile = [1990, 1480]
+gain = 0.45                    # the art's dado is dim: its cream pieces read mid-tone
+contrast = 0.8
+[[exemplar]]        # the cases' glass tops: dark, clouded reflections (cams 0, 3)
+material = "glass_dark.case"
+texture = "tarnished-mirror"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # the green liquid in their jars (cam3)
+material = "glass_dark.green"
+texture = "jar-liquid-green"
+tile = 400
+[[exemplar]]        # the small round-headed windows (cams 1, 2): drawn from their design (6 panes,
+material = "glass_dark.tracery"   # a sunburst head, dark violet glass), the art has them ~40 px wide;
+texture = "r1080-tracery-window-s"   # one picture over the window's face: south wall, x 22050 +- 500
 side = 1000
-a = [12000, -200, 1665]
-b = [11000, -1200, 1665]
+tile = 1000
+uv_origin = [21550, -4450, 1665]
+uv_axes = "xy"
+uv_period = [1000, 2700]
+gain = 1.0          # the art's glass is a dark violet-grey (the recess shades it)
+[[exemplar]]        # the east wall's, z 5500 +- 470
+material = "glass_dark.tracery2"
+texture = "r1080-tracery-window-e"
+side = 940
+tile = 940
+uv_origin = [25563, -4400, 5030]
+uv_axes = "zy"
+uv_period = [940, 2650]
+gain = 1.0
+[[exemplar]]        # the skulls' old bone: cream with fine brown cracks
+material = "porcelain"
+texture = "marble-cream-brown-veins"
+tile = 350
+gain = 0.8
+[[exemplar]]        # the tall arched windows' near-black glass (cams 0, 2, 3): a faint night sheen, not a void
+material = "glass_dark"
+texture = "night-glass"
+tile = 1500
+gain = 1.2
+[[exemplar]]        # the olive-painted cornice (cams 0, 1)
+material = "plaster.cornice"
+texture = "corridor-plaster-green"
+tile = 1600
+gain = 0.55
 
 [shell]
 floor = 0
@@ -53,6 +116,9 @@ floor_material = "plaster.floor"
 wall_material = "stripes"
 ceiling_material = "plaster.ceiling"
 skirting = 200
+cornice = 300       # an olive-painted moulding in three steps (cams 0, 1)
+cornice_steps = [[90, 40], [110, 80], [100, 120]]
+cornice_material = "plaster.cornice"
 cell = 800
 
 [materials]
@@ -60,13 +126,17 @@ stripes = { color = [0.84, 0.76, 0.64], stripe = [0.64, 0.32, 0.27], count = 10 
 "plaster.floor" = { color = [0.47, 0.39, 0.29], peel = 0.72, under = [0.16, 0.12, 0.09], stains = 1.4, tile = [2800, 2800] }
 "grating.lattice" = [0.16, 0.13, 0.10]
 "glass_dark" = [0.05, 0.05, 0.07]   # the arches read near black in the art
-"glass_dark.tracery" = [0.20, 0.17, 0.22]   # the two small windows: cams 1, 2 paint their tracery
+"glass_dark.tracery" = [0.20, 0.17, 0.22]   # the two small windows (their pictures above)
+"glass_dark.tracery2" = [0.20, 0.17, 0.22]
 "glass_dark.case" = [0.22, 0.18, 0.14]
 porcelain = [0.82, 0.78, 0.68]
 soot = [0.06, 0.05, 0.04]
 "marble_dark.niche" = [0.20, 0.19, 0.18]
 shade = [0.14, 0.05, 0.04]
 "wood.cabinet" = [0.16, 0.09, 0.06]
+"wood.rail" = [0.12, 0.08, 0.05]
+"plaster.cornice" = [0.25, 0.27, 0.17]
+"glass_dark.green" = [0.10, 0.30, 0.18]
 "plaster.ceiling" = [0.30, 0.22, 0.14]
 brass = [0.62, 0.48, 0.22]
 paper = [0.92, 0.90, 0.84]
@@ -82,6 +152,7 @@ ambient = [0.13, 0.11, 0.08]
 [[zone]]            # south corridor
 box = [1145, 1665, 25563, 7030]
 floor_along = "x"
+floor_material = "plaster.floor2"
 [[zone]]            # east corridor
 box = [20967, 7030, 25563, 26465]
 
@@ -119,8 +190,8 @@ wall = "south"
 kind = "arch"
 at = 6300
 half = 600
-sill = -1300
-height = 3400
+sill = -1730       # on the dado's cap (cams 0, 2)
+height = 2970
 glass = "glass_dark"
 frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
@@ -131,8 +202,8 @@ wall = "south"
 kind = "arch"
 at = 12200
 half = 600
-sill = -1300
-height = 3400
+sill = -1730       # on the dado's cap (cams 0, 2)
+height = 2970
 glass = "glass_dark"
 frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
@@ -144,8 +215,8 @@ kind = "arch"
 arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 11500
 half = 600
-sill = -1300
-height = 3400
+sill = -1730       # on the dado's cap (cams 0, 2)
+height = 2970
 glass = "glass_dark"
 frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
@@ -157,8 +228,8 @@ kind = "arch"
 arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 16000
 half = 600
-sill = -1300
-height = 3400
+sill = -1730       # on the dado's cap (cams 0, 2)
+height = 2970
 glass = "glass_dark"
 frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
@@ -170,8 +241,8 @@ kind = "arch"
 arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 20100
 half = 600
-sill = -1300
-height = 3400
+sill = -1730       # on the dado's cap (cams 0, 2)
+height = 2970
 glass = "glass_dark"
 frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
@@ -183,8 +254,8 @@ kind = "arch"
 arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 24400
 half = 600
-sill = -1300
-height = 3400
+sill = -1730       # on the dado's cap (cams 0, 2)
+height = 2970
 glass = "glass_dark"
 frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
@@ -210,7 +281,7 @@ at = 5500
 half = 470
 sill = -1750
 height = 2650
-glass = "glass_dark.tracery"
+glass = "glass_dark.tracery2"
 frame = "wood"
 color = [0.55, 0.60, 0.70]
 strength = 0.10
@@ -249,6 +320,7 @@ box = [20967, 8700, 22000, 10500]
 top = -1750
 front = "east"
 skulls = 2
+jars = 2            # green glass jars on the shelf (cam3)
 material = "wood.cabinet"
 [[object]]
 kind = "box"
@@ -257,6 +329,7 @@ box = [20967, 17300, 22000, 19300]
 top = -1750
 front = "east"
 skulls = 2
+jars = 2            # green glass jars on the shelf (cam3)
 material = "wood.cabinet"
 [[object]]
 kind = "box"
@@ -265,6 +338,7 @@ box = [20967, 21650, 22050, 23800]
 top = -1750
 front = "east"
 skulls = 2
+jars = 2            # green glass jars on the shelf (cam3)
 material = "wood.cabinet"
 [[object]]
 kind = "lamp"
@@ -309,20 +383,55 @@ base = -1750
 height = 500
 shade_radius = 170
 
-# Dark lattice dado along the outer walls (south and east)
-[[object]]
-kind = "wall_band"
-wall = "south"
-span = [1145, 25563]
-y = [-1300, 0]
+# The dado along the outer walls (south, and east up to the north door's
+# casing): a solid run standing out from the wall (cams 0-2: its lit top
+# ledge, the windows' sills on it), an inlaid face to -1480, a thick dark
+# cap to -1730 overhanging it, a plinth at the floor (cam2: rail -1730..-1480,
+# panel -1480..-280).
+[[object]]          # south: face
+kind = "box"
+box = [1145, 1665, 25563, 1785]
+top = -1480
 material = "grating.lattice"
-[[object]]
-kind = "wall_band"
-wall = "east"
-span = [1665, 26465]
-y = [-1300, 0]
+omit = ["bottom", "top"]
+[[object]]          # its cap
+kind = "box"
+box = [1145, 1665, 25563, 1825]
+top = -1730
+bottom = -1480
+material = "wood.rail"
+omit = []
+[[object]]          # its plinth
+kind = "box"
+box = [1145, 1665, 25563, 1805]
+top = -280
+material = "wood.rail"
+omit = ["bottom"]
+[[object]]          # east: face
+kind = "box"
+box = [25443, 1785, 25563, 26265]
+top = -1480
 material = "grating.lattice"
-line = 25563
+omit = ["bottom", "top"]
+[[object]]          # its cap
+kind = "box"
+box = [25403, 1825, 25563, 26265]
+top = -1730
+bottom = -1480
+material = "wood.rail"
+omit = []
+[[object]]          # its plinth
+kind = "box"
+box = [25423, 1805, 25563, 26265]
+top = -280
+material = "wood.rail"
+omit = ["bottom"]
+[[object]]          # its end board by the north door's casing: the run ends in wood, not in inlay
+kind = "box"
+box = [25403, 26235, 25563, 26265]
+top = -1730
+material = "wood.rail"
+omit = ["bottom"]
 
 [[chandelier]]
 at = [9000, 4100]

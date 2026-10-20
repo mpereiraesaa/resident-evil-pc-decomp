@@ -2,6 +2,7 @@
 import sys
 import unittest
 import tempfile
+from unittest.mock import patch
 from collections import Counter
 from pathlib import Path
 
@@ -49,6 +50,15 @@ class BotanicalTests(unittest.TestCase):
         self.assertLess(vertices[:,1].min(), -2500)
         self.assertGreater(np.ptp(vertices[:,0]), 300)
         self.assertGreater(np.ptp(vertices[:,2]), 300)
+
+    def test_every_supported_leaf_count_keeps_a_range_of_leaf_heights(self):
+        for count in range(3,25):
+            with self.subTest(leaves=count), patch('room3d_botanical._blade') as blade:
+                sword_plant(Surface(), dict(at=[0,0],height=2000,leaves=count), 0, lambda x:x)
+                heights=[-min(p[1] for p in call.args[1]) for call in blade.call_args_list]
+                self.assertEqual(len(heights),count)
+                self.assertGreater(max(heights)-min(heights),400)
+                self.assertGreaterEqual(max(heights),1900)
 
     def test_ivy_wall_and_ceiling_have_closed_lobed_leaves(self):
         for points, normal in [([[0,0,0],[30,700,40],[0,1600,90]], [1,0,0]),

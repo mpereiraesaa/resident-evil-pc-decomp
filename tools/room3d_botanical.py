@@ -48,7 +48,7 @@ def sword_plant(mesh, o, floor, use):
         radial = np.array([math.cos(a), 0., math.sin(a)])
         side = np.array([-math.sin(a), 0., math.cos(a)])
         origin = np.array([at[0], base, at[1]]) + radial * 28
-        h = height * (0.72 + 0.28 * ((i * 5) % count) / max(1, count - 1))
+        h = height * (0.72 + 0.28 * ((i * (count - 1)) % count) / max(1, count - 1))
         reach = spread * (0.45 + 0.55 * ((i * 3 + 1) % count) / max(1, count - 1))
         rib = [origin + radial * reach * t * t + np.array([0., -h * t, 0.])
                for t in (0., .2, .45, .7, .9, 1.)]

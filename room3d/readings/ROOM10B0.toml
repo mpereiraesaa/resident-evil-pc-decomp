@@ -1,4 +1,4 @@
-# WIP W window timber grain over T: full room acceptance remains open.
+# WIP Y2 closed arched window over W: source/stair fit and room acceptance remain open.
 compact_obj = true
 # Mansion 1F right stairs. The walls stand ~300 outside the RDT collision
 # blocks: fitted to the art (end-wall corners and door in camera 0, frame
@@ -30,6 +30,33 @@ auto_ceiling = false
 cell = 600
 
 [materials]
+"wood.window.casingvertical" = [0.3,0.2,0.13]
+"wood.window.casingsill" = [0.3,0.2,0.13]
+"wood.window.arch0" = [0.3,0.2,0.13]
+"wood.window.arch1" = [0.3,0.2,0.13]
+"wood.window.arch2" = [0.3,0.2,0.13]
+"wood.window.arch3" = [0.3,0.2,0.13]
+"wood.window.arch4" = [0.3,0.2,0.13]
+"wood.window.arch5" = [0.3,0.2,0.13]
+"wood.window.arch6" = [0.3,0.2,0.13]
+"wood.window.arch7" = [0.3,0.2,0.13]
+"wood.window.arch8" = [0.3,0.2,0.13]
+"wood.window.arch9" = [0.3,0.2,0.13]
+"wood.window.arch10" = [0.3,0.2,0.13]
+"wood.window.arch11" = [0.3,0.2,0.13]
+"wood.window.arch12" = [0.3,0.2,0.13]
+"wood.window.arch13" = [0.3,0.2,0.13]
+"wood.window.arch14" = [0.3,0.2,0.13]
+"wood.window.arch15" = [0.3,0.2,0.13]
+"wood.window.arch16" = [0.3,0.2,0.13]
+"wood.window.arch17" = [0.3,0.2,0.13]
+"wood.window.arch18" = [0.3,0.2,0.13]
+"wood.window.arch19" = [0.3,0.2,0.13]
+"wood.window.arch20" = [0.3,0.2,0.13]
+"wood.window.arch21" = [0.3,0.2,0.13]
+"wood.window.arch22" = [0.3,0.2,0.13]
+"wood.window.arch23" = [0.3,0.2,0.13]
+
 "wood.window.bar2" = [0.3,0.2,0.13]
 "wood.window.bar3" = [0.3,0.2,0.13]
 "wood.window.bar4" = [0.3,0.2,0.13]
@@ -105,11 +132,12 @@ cornice = 0 # the existing gallery fascia supplies this edge's wood trim
 open_ceiling = true
 open_sides = ["east"] # the full-height upper-zone wall below replaces this split east wall
 ceiling_group = "hall_ceiling"
-[[zone]]            # stairwell along the north wall
+[[zone]] # Y private data-only recess candidate.
 box = [1800, 17100, 10850, 20232]
-ceiling = -12100 # shared roof: source3 ceiling-edge rays; clears upper picture frames
+ceiling = -12100
 ceiling_material = "plaster.upper"
 ceiling_group = "hall_ceiling"
+open_sides = ["north"]
 
 [[door]]            # camera0 native head rays measured on physical leaf Z5590; white-trial-v33d
 # Fine grey painted timber, neutral diffuse albedo; no baked black lower half.
@@ -172,18 +200,6 @@ frame = "wood.painting.base"
 picture = "codex-stairwell-country-house-painting-v1"
 line = 4639.548387096775
 art_margin = 0
-
-[[window]]          # tall arched window over the lower flight (camera 1)
-wall = "north"
-at = 5900
-half = 1080
-sill = -6230
-height = 4620
-glass = "glass"
-frame = "wood"
-strength = 0.2178345703942979
-reach = 2600.0
-
 
 [[stair]] # Private L entry stair/post hypothesis.
 x = [3571.7916506909537, 4472.212360983036]
@@ -303,7 +319,7 @@ like = "wood"
 # Clear right-hand glass pane in ROOM2070 camera0, traced on Z20182.
 # window-glass-trial-v48f/upper-source0-marked.png; one continuous UV frame
 # across the full window removes the old 360-unit grid repetition.
-[[exemplar]]
+[[exemplar]] # Y private data-only recess candidate.
 material = "glass"
 room = "ROOM2070"
 camera = 0
@@ -315,69 +331,69 @@ side = 400
 flatten_light = false
 contrast = 0.7
 gain = 1.4
-uv_origin = [4820, -10850, 20182]
+uv_origin = [4820, -10850, 20422]
 uv_axes = "xy"
 uv_period = [2160, 4620]
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "box"
-box = [5940, 20102, 6100, 20172]
+box = [5940, 20342, 6100, 20412]
 top = -9680
 bottom = -6230
 material = "wood.window.bar2"
 omit = []
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "box"
-box = [4820, 20102, 6980, 20172]
+box = [4820, 20342, 6980, 20412]
 top = -7340
 bottom = -7220
 material = "wood.window.bar3"
 omit = []
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "box"
-box = [4820, 20102, 6980, 20172]
+box = [4820, 20342, 6980, 20412]
 top = -8545
 bottom = -8425
 material = "wood.window.bar4"
 omit = []
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "box"
-box = [4820, 20102, 6980, 20172]
+box = [4820, 20342, 6980, 20412]
 top = -9730
 bottom = -9610
 material = "wood.window.bar5"
 omit = []
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "panel"
-corners = [[6048, -9632, 20102], [5054, -10419, 20102], [4998, -10349, 20102], [5992, -9562, 20102]]
+corners = [[6048, -9632, 20342], [5054, -10419, 20342], [4998, -10349, 20342], [5992, -9562, 20342]]
 thickness = 70
 material = "wood.window.bar6"
 back_material = "wood.window.bar6"
 edge_material = "wood.window.bar6"
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "panel"
-corners = [[6062, -9612, 20102], [5616, -10875, 20102], [5532, -10845, 20102], [5978, -9582, 20102]]
+corners = [[6062, -9612, 20342], [5616, -10875, 20342], [5532, -10845, 20342], [5978, -9582, 20342]]
 thickness = 70
 material = "wood.window.bar7"
 back_material = "wood.window.bar7"
 edge_material = "wood.window.bar7"
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "panel"
-corners = [[6064, -9589, 20102], [6282, -10855, 20102], [6194, -10871, 20102], [5976, -9605, 20102]]
+corners = [[6064, -9589, 20342], [6282, -10855, 20342], [6194, -10871, 20342], [5976, -9605, 20342]]
 thickness = 70
 material = "wood.window.bar8"
 back_material = "wood.window.bar8"
 edge_material = "wood.window.bar8"
 
-[[object]] # Source-fitted window timber; walnut grain follows this board.
+[[object]] # Y private data-only recess candidate.
 kind = "panel"
-corners = [[6052, -9566, 20102], [6887, -10420, 20102], [6823, -10482, 20102], [5988, -9628, 20102]]
+corners = [[6052, -9566, 20342], [6887, -10420, 20342], [6823, -10482, 20342], [5988, -9628, 20342]]
 thickness = 70
 material = "wood.window.bar9"
 back_material = "wood.window.bar9"
@@ -4711,66 +4727,1244 @@ contrast = 0.7
 gain = 0.505689318738028
 uv_box_frame = {origin = [1890, -10270, 10780], x = [0, -1, 0], y = [0, 0, 1], z = [-1, 0, 0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar2"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [5940, -6230, 20102], x = [-1.0, 0.0, 0.0], y = [0.0, -1.0, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [5940, -6230, 20342], x = [-1.0, 0.0, 0.0], y = [0.0, -1.0, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar3"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [4820, -7220, 20102], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [4820, -7220, 20342], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar4"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [4820, -8425, 20102], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [4820, -8425, 20342], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar5"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [4820, -9610, 20102], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [4820, -9610, 20342], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar6"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [6048.0, -9632.0, 20102.0], x = [-0.6207433489021187, 0.7840138358433367, 0.0], y = [-0.7840138358433367, -0.6207433489021187, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [6048.0, -9632.0, 20342.0], x = [-0.6207433489021187, 0.7840138358433367, 0.0], y = [-0.7840138358433367, -0.6207433489021187, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar7"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [6062.0, -9612.0, 20102.0], x = [-0.9429351883114593, 0.3329763214464852, 0.0], y = [-0.3329763214464852, -0.9429351883114593, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [6062.0, -9612.0, 20342.0], x = [-0.9429351883114593, 0.3329763214464852, 0.0], y = [-0.3329763214464852, -0.9429351883114593, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar8"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [6064.0, -9589.0, 20102.0], x = [-0.9854960490090283, -0.16969837178828448, 0.0], y = [0.16969837178828448, -0.9854960490090283, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [6064.0, -9589.0, 20342.0], x = [-0.9854960490090283, -0.16969837178828448, 0.0], y = [0.16969837178828448, -0.9854960490090283, 0.0], z = [0.0, 0.0, 1.0]}
 
-[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+[[exemplar]] # Y private data-only recess candidate.
 material = "wood.window.bar9"
 texture = "codex-stairwell-walnut-trim-v1"
 tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
-uv_box_frame = {origin = [6052.0, -9566.0, 20102.0], x = [-0.715015969437109, -0.6991081199999836, 0.0], y = [0.6991081199999836, -0.715015969437109, 0.0], z = [0.0, 0.0, 1.0]}
+uv_box_frame = {origin = [6052.0, -9566.0, 20342.0], x = [-0.715015969437109, -0.6991081199999836, 0.0], y = [0.6991081199999836, -0.715015969437109, 0.0], z = [0.0, 0.0, 1.0]}
+
+
+[[light]] # Preserve the original window light exactly.
+at = [5900, -8540, 19832]
+color = [0.75, 0.8, 1.0]
+strength = 0.2178345703942979
+reach = 2600.0
+
+[[object]] # Y wall-left; authored aperture, closed solid.
+kind = "box"
+box = [1800, 20232, 4790, 20472]
+top = -12100
+bottom = 0
+material = "plaster"
+omit = []
+group = "wall_7"
+
+[[object]] # Y wall-right; authored aperture, closed solid.
+kind = "box"
+box = [7010, 20232, 10850, 20472]
+top = -12100
+bottom = 0
+material = "plaster"
+omit = []
+group = "wall_7"
+
+[[object]] # Y wall-below; authored aperture, closed solid.
+kind = "box"
+box = [4790, 20232, 7010, 20472]
+top = -6200
+bottom = 0
+material = "plaster"
+omit = []
+group = "wall_7"
+
+[[object]] # Y original-skirting; authored aperture, closed solid.
+kind = "box"
+box = [1800, 20177, 10850, 20232]
+top = -260
+bottom = 0
+material = "wood"
+omit = []
+group = "wall_7"
+
+[[object]] # Y original-cornice; authored aperture, closed solid.
+kind = "box"
+box = [1800, 20162, 10850, 20232]
+top = -12100
+bottom = -11900
+material = "wood"
+omit = []
+group = "wall_7"
+
+[[object]] # Y outer-left; authored aperture, closed solid.
+kind = "box"
+box = [4660, 20092, 4820, 20232]
+top = -9770
+bottom = -6230
+material = "wood.window.casingvertical"
+omit = []
+group = "solid.window.recess"
+
+[[object]] # Y outer-right; authored aperture, closed solid.
+kind = "box"
+box = [6980, 20092, 7140, 20232]
+top = -9770
+bottom = -6230
+material = "wood.window.casingvertical"
+omit = []
+group = "solid.window.recess"
+
+[[object]] # Y outer-sill; authored aperture, closed solid.
+kind = "box"
+box = [4560, 20012, 7240, 20232]
+top = -6230
+bottom = -6050
+material = "wood.window.casingsill"
+omit = []
+group = "solid.window.recess"
+
+[[object]] # Y reveal-left; authored aperture, closed solid.
+kind = "box"
+box = [4790, 20232, 4820, 20422]
+top = -9770
+bottom = -6200
+material = "wood.window.casingvertical"
+omit = []
+group = "solid.window.recess"
+
+[[object]] # Y reveal-right; authored aperture, closed solid.
+kind = "box"
+box = [6980, 20232, 7010, 20422]
+top = -9770
+bottom = -6200
+material = "wood.window.casingvertical"
+omit = []
+group = "solid.window.recess"
+
+[[object]] # Y reveal-sill; authored aperture, closed solid.
+kind = "box"
+box = [4820, 20232, 6980, 20422]
+top = -6230
+bottom = -6200
+material = "wood.window.casingsill"
+omit = []
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel0; authored aperture, closed solid.
+kind = "panel"
+corners = [[4790.0, -12100.0, 20232.0], [4790.0, -9770.0, 20232.0], [4799.496203875071, -9914.884073364257, 20232.0], [4799.496203875071, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass0; authored aperture, closed solid.
+kind = "panel"
+corners = [[4820.0, -9770.0, 20422.0], [4820.0, -6230.0, 20422.0], [4829.239549716285, -6230.0, 20422.0], [4829.239549716285, -9910.968287597656, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch0; authored aperture, closed solid.
+kind = "panel"
+corners = [[4660.0, -9770.0, 20092.0], [4820.0, -9770.0, 20092.0], [4829.239549716285, -9910.968287597656, 20092.0], [4670.608371896475, -9931.852478352865, 20092.0]]
+thickness = 140
+material = "wood.window.arch0"
+back_material = "wood.window.arch0"
+edge_material = "wood.window.arch0"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal0; authored aperture, closed solid.
+kind = "panel"
+corners = [[4790.0, -9770.0, 20232.0], [4820.0, -9770.0, 20232.0], [4829.239549716285, -9910.968287597656, 20232.0], [4799.496203875071, -9914.884073364257, 20232.0]]
+thickness = 190
+material = "wood.window.arch0"
+back_material = "wood.window.arch0"
+edge_material = "wood.window.arch0"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel1; authored aperture, closed solid.
+kind = "panel"
+corners = [[4799.496203875071, -12100.0, 20232.0], [4799.496203875071, -9914.884073364257, 20232.0], [4827.822332819134, -10057.289140063798, 20232.0], [4827.822332819134, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass1; authored aperture, closed solid.
+kind = "panel"
+corners = [[4829.239549716285, -9910.968287597656, 20422.0], [4829.239549716285, -6230.0, 20422.0], [4856.800107607806, -6230.0, 20422.0], [4856.800107607806, -10049.524568710724, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch1; authored aperture, closed solid.
+kind = "panel"
+corners = [[4670.608371896475, -9931.852478352865, 20092.0], [4829.239549716285, -9910.968287597656, 20092.0], [4856.800107607806, -10049.524568710724, 20092.0], [4702.251975401556, -10090.935615927126, 20092.0]]
+thickness = 140
+material = "wood.window.arch1"
+back_material = "wood.window.arch1"
+edge_material = "wood.window.arch1"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal1; authored aperture, closed solid.
+kind = "panel"
+corners = [[4799.496203875071, -9914.884073364257, 20232.0], [4829.239549716285, -9910.968287597656, 20232.0], [4856.800107607806, -10049.524568710724, 20232.0], [4827.822332819134, -10057.289140063798, 20232.0]]
+thickness = 190
+material = "wood.window.arch1"
+back_material = "wood.window.arch1"
+edge_material = "wood.window.arch1"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel2; authored aperture, closed solid.
+kind = "panel"
+corners = [[4827.822332819134, -12100.0, 20232.0], [4827.822332819134, -10057.289140063798, 20232.0], [4874.493718912472, -10194.77860992525, 20232.0], [4874.493718912472, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass2; authored aperture, closed solid.
+kind = "panel"
+corners = [[4856.800107607806, -10049.524568710724, 20422.0], [4856.800107607806, -6230.0, 20422.0], [4902.21010488781, -6230.0, 20422.0], [4902.21010488781, -10183.298106954297, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch2; authored aperture, closed solid.
+kind = "panel"
+corners = [[4702.251975401556, -10090.935615927126, 20092.0], [4856.800107607806, -10049.524568710724, 20092.0], [4902.21010488781, -10183.298106954297, 20092.0], [4754.389379686005, -10244.527456132711, 20092.0]]
+thickness = 140
+material = "wood.window.arch2"
+back_material = "wood.window.arch2"
+edge_material = "wood.window.arch2"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal2; authored aperture, closed solid.
+kind = "panel"
+corners = [[4827.822332819134, -10057.289140063798, 20232.0], [4856.800107607806, -10049.524568710724, 20232.0], [4902.21010488781, -10183.298106954297, 20232.0], [4874.493718912472, -10194.77860992525, 20232.0]]
+thickness = 190
+material = "wood.window.arch2"
+back_material = "wood.window.arch2"
+edge_material = "wood.window.arch2"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel3; authored aperture, closed solid.
+kind = "panel"
+corners = [[4874.493718912472, -12100.0, 20232.0], [4874.493718912472, -10194.77860992525, 20232.0], [4938.711801799273, -10325.0, 20232.0], [4938.711801799273, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass3; authored aperture, closed solid.
+kind = "panel"
+corners = [[4902.21010488781, -10183.298106954297, 20422.0], [4902.21010488781, -6230.0, 20422.0], [4964.692563912806, -6230.0, 20422.0], [4964.692563912806, -10310.0, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch3; authored aperture, closed solid.
+kind = "panel"
+corners = [[4754.389379686005, -10244.527456132711, 20092.0], [4902.21010488781, -10183.298106954297, 20092.0], [4964.692563912806, -10310.0, 20092.0], [4826.128499307296, -10390.0, 20092.0]]
+thickness = 140
+material = "wood.window.arch3"
+back_material = "wood.window.arch3"
+edge_material = "wood.window.arch3"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal3; authored aperture, closed solid.
+kind = "panel"
+corners = [[4874.493718912472, -10194.77860992525, 20232.0], [4902.21010488781, -10183.298106954297, 20232.0], [4964.692563912806, -10310.0, 20232.0], [4938.711801799273, -10325.0, 20232.0]]
+thickness = 190
+material = "wood.window.arch3"
+back_material = "wood.window.arch3"
+edge_material = "wood.window.arch3"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel4; authored aperture, closed solid.
+kind = "panel"
+corners = [[4938.711801799273, -12100.0, 20232.0], [4938.711801799273, -10325.0, 20232.0], [5019.377792276729, -10445.725186199681, 20232.0], [5019.377792276729, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass4; authored aperture, closed solid.
+kind = "panel"
+corners = [[4964.692563912806, -10310.0, 20422.0], [4964.692563912806, -6230.0, 20422.0], [5043.178392485466, -6230.0, 20422.0], [5043.178392485466, -10427.462343329418, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch4; authored aperture, closed solid.
+kind = "panel"
+corners = [[4826.128499307296, -10390.0, 20092.0], [4964.692563912806, -10310.0, 20092.0], [5043.178392485466, -10427.462343329418, 20092.0], [4916.2418580388685, -10524.864171970814, 20092.0]]
+thickness = 140
+material = "wood.window.arch4"
+back_material = "wood.window.arch4"
+edge_material = "wood.window.arch4"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal4; authored aperture, closed solid.
+kind = "panel"
+corners = [[4938.711801799273, -10325.0, 20232.0], [4964.692563912806, -10310.0, 20232.0], [5043.178392485466, -10427.462343329418, 20232.0], [5019.377792276729, -10445.725186199681, 20232.0]]
+thickness = 190
+material = "wood.window.arch4"
+back_material = "wood.window.arch4"
+edge_material = "wood.window.arch4"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel5; authored aperture, closed solid.
+kind = "panel"
+corners = [[5019.377792276729, -12100.0, 20232.0], [5019.377792276729, -10445.725186199681, 20232.0], [5115.1114728829325, -10554.888527117067, 20232.0], [5115.1114728829325, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass5; authored aperture, closed solid.
+kind = "panel"
+corners = [[5043.178392485466, -10427.462343329418, 20422.0], [5043.178392485466, -6230.0, 20422.0], [5136.324676318529, -6230.0, 20422.0], [5136.324676318529, -10533.675323681471, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch5; authored aperture, closed solid.
+kind = "panel"
+corners = [[4916.2418580388685, -10524.864171970814, 20092.0], [5043.178392485466, -10427.462343329418, 20092.0], [5136.324676318529, -10533.675323681471, 20092.0], [5023.187591328681, -10646.81240867132, 20092.0]]
+thickness = 140
+material = "wood.window.arch5"
+back_material = "wood.window.arch5"
+edge_material = "wood.window.arch5"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal5; authored aperture, closed solid.
+kind = "panel"
+corners = [[5019.377792276729, -10445.725186199681, 20232.0], [5043.178392485466, -10427.462343329418, 20232.0], [5136.324676318529, -10533.675323681471, 20232.0], [5115.1114728829325, -10554.888527117067, 20232.0]]
+thickness = 190
+material = "wood.window.arch5"
+back_material = "wood.window.arch5"
+edge_material = "wood.window.arch5"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel6; authored aperture, closed solid.
+kind = "panel"
+corners = [[5115.1114728829325, -12100.0, 20232.0], [5115.1114728829325, -10554.888527117067, 20232.0], [5224.274813800321, -10650.62220772327, 20232.0], [5224.274813800321, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass6; authored aperture, closed solid.
+kind = "panel"
+corners = [[5136.324676318529, -10533.675323681471, 20422.0], [5136.324676318529, -6230.0, 20422.0], [5242.537656670582, -6230.0, 20422.0], [5242.537656670582, -10626.821607514534, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch6; authored aperture, closed solid.
+kind = "panel"
+corners = [[5023.187591328681, -10646.81240867132, 20092.0], [5136.324676318529, -10533.675323681471, 20092.0], [5242.537656670582, -10626.821607514534, 20092.0], [5145.135828029187, -10753.758141961132, 20092.0]]
+thickness = 140
+material = "wood.window.arch6"
+back_material = "wood.window.arch6"
+edge_material = "wood.window.arch6"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal6; authored aperture, closed solid.
+kind = "panel"
+corners = [[5115.1114728829325, -10554.888527117067, 20232.0], [5136.324676318529, -10533.675323681471, 20232.0], [5242.537656670582, -10626.821607514534, 20232.0], [5224.274813800321, -10650.62220772327, 20232.0]]
+thickness = 190
+material = "wood.window.arch6"
+back_material = "wood.window.arch6"
+edge_material = "wood.window.arch6"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel7; authored aperture, closed solid.
+kind = "panel"
+corners = [[5224.274813800321, -12100.0, 20232.0], [5224.274813800321, -10650.62220772327, 20232.0], [5345.0, -10731.288198200727, 20232.0], [5345.0, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass7; authored aperture, closed solid.
+kind = "panel"
+corners = [[5242.537656670582, -10626.821607514534, 20422.0], [5242.537656670582, -6230.0, 20422.0], [5360.0, -6230.0, 20422.0], [5360.0, -10705.307436087194, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch7; authored aperture, closed solid.
+kind = "panel"
+corners = [[5145.135828029187, -10753.758141961132, 20092.0], [5242.537656670582, -10626.821607514534, 20092.0], [5360.0, -10705.307436087194, 20092.0], [5280.0, -10843.871500692703, 20092.0]]
+thickness = 140
+material = "wood.window.arch7"
+back_material = "wood.window.arch7"
+edge_material = "wood.window.arch7"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal7; authored aperture, closed solid.
+kind = "panel"
+corners = [[5224.274813800321, -10650.62220772327, 20232.0], [5242.537656670582, -10626.821607514534, 20232.0], [5360.0, -10705.307436087194, 20232.0], [5345.0, -10731.288198200727, 20232.0]]
+thickness = 190
+material = "wood.window.arch7"
+back_material = "wood.window.arch7"
+edge_material = "wood.window.arch7"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel8; authored aperture, closed solid.
+kind = "panel"
+corners = [[5345.0, -12100.0, 20232.0], [5345.0, -10731.288198200727, 20232.0], [5475.22139007475, -10795.506281087528, 20232.0], [5475.22139007475, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass8; authored aperture, closed solid.
+kind = "panel"
+corners = [[5360.0, -10705.307436087194, 20422.0], [5360.0, -6230.0, 20422.0], [5486.701893045703, -6230.0, 20422.0], [5486.701893045703, -10767.78989511219, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch8; authored aperture, closed solid.
+kind = "panel"
+corners = [[5280.0, -10843.871500692703, 20092.0], [5360.0, -10705.307436087194, 20092.0], [5486.701893045703, -10767.78989511219, 20092.0], [5425.472543867289, -10915.610620313995, 20092.0]]
+thickness = 140
+material = "wood.window.arch8"
+back_material = "wood.window.arch8"
+edge_material = "wood.window.arch8"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal8; authored aperture, closed solid.
+kind = "panel"
+corners = [[5345.0, -10731.288198200727, 20232.0], [5360.0, -10705.307436087194, 20232.0], [5486.701893045703, -10767.78989511219, 20232.0], [5475.22139007475, -10795.506281087528, 20232.0]]
+thickness = 190
+material = "wood.window.arch8"
+back_material = "wood.window.arch8"
+edge_material = "wood.window.arch8"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel9; authored aperture, closed solid.
+kind = "panel"
+corners = [[5475.22139007475, -12100.0, 20232.0], [5475.22139007475, -10795.506281087528, 20232.0], [5612.710859936203, -10842.177667180866, 20232.0], [5612.710859936203, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass9; authored aperture, closed solid.
+kind = "panel"
+corners = [[5486.701893045703, -10767.78989511219, 20422.0], [5486.701893045703, -6230.0, 20422.0], [5620.475431289278, -6230.0, 20422.0], [5620.475431289278, -10813.199892392195, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch9; authored aperture, closed solid.
+kind = "panel"
+corners = [[5425.472543867289, -10915.610620313995, 20092.0], [5486.701893045703, -10767.78989511219, 20092.0], [5620.475431289278, -10813.199892392195, 20092.0], [5579.064384072874, -10967.748024598444, 20092.0]]
+thickness = 140
+material = "wood.window.arch9"
+back_material = "wood.window.arch9"
+edge_material = "wood.window.arch9"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal9; authored aperture, closed solid.
+kind = "panel"
+corners = [[5475.22139007475, -10795.506281087528, 20232.0], [5486.701893045703, -10767.78989511219, 20232.0], [5620.475431289278, -10813.199892392195, 20232.0], [5612.710859936203, -10842.177667180866, 20232.0]]
+thickness = 190
+material = "wood.window.arch9"
+back_material = "wood.window.arch9"
+edge_material = "wood.window.arch9"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel10; authored aperture, closed solid.
+kind = "panel"
+corners = [[5612.710859936203, -12100.0, 20232.0], [5612.710859936203, -10842.177667180866, 20232.0], [5755.115926635743, -10870.503796124929, 20232.0], [5755.115926635743, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass10; authored aperture, closed solid.
+kind = "panel"
+corners = [[5620.475431289278, -10813.199892392195, 20422.0], [5620.475431289278, -6230.0, 20422.0], [5759.031712402344, -6230.0, 20422.0], [5759.031712402344, -10840.760450283715, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch10; authored aperture, closed solid.
+kind = "panel"
+corners = [[5579.064384072874, -10967.748024598444, 20092.0], [5620.475431289278, -10813.199892392195, 20092.0], [5759.031712402344, -10840.760450283715, 20092.0], [5738.147521647135, -10999.391628103525, 20092.0]]
+thickness = 140
+material = "wood.window.arch10"
+back_material = "wood.window.arch10"
+edge_material = "wood.window.arch10"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal10; authored aperture, closed solid.
+kind = "panel"
+corners = [[5612.710859936203, -10842.177667180866, 20232.0], [5620.475431289278, -10813.199892392195, 20232.0], [5759.031712402344, -10840.760450283715, 20232.0], [5755.115926635743, -10870.503796124929, 20232.0]]
+thickness = 190
+material = "wood.window.arch10"
+back_material = "wood.window.arch10"
+edge_material = "wood.window.arch10"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel11; authored aperture, closed solid.
+kind = "panel"
+corners = [[5755.115926635743, -12100.0, 20232.0], [5755.115926635743, -10870.503796124929, 20232.0], [5900.0, -10880.0, 20232.0], [5900.0, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass11; authored aperture, closed solid.
+kind = "panel"
+corners = [[5759.031712402344, -10840.760450283715, 20422.0], [5759.031712402344, -6230.0, 20422.0], [5900.0, -6230.0, 20422.0], [5900.0, -10850.0, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch11; authored aperture, closed solid.
+kind = "panel"
+corners = [[5738.147521647135, -10999.391628103525, 20092.0], [5759.031712402344, -10840.760450283715, 20092.0], [5900.0, -10850.0, 20092.0], [5900.0, -11010.0, 20092.0]]
+thickness = 140
+material = "wood.window.arch11"
+back_material = "wood.window.arch11"
+edge_material = "wood.window.arch11"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal11; authored aperture, closed solid.
+kind = "panel"
+corners = [[5755.115926635743, -10870.503796124929, 20232.0], [5759.031712402344, -10840.760450283715, 20232.0], [5900.0, -10850.0, 20232.0], [5900.0, -10880.0, 20232.0]]
+thickness = 190
+material = "wood.window.arch11"
+back_material = "wood.window.arch11"
+edge_material = "wood.window.arch11"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel12; authored aperture, closed solid.
+kind = "panel"
+corners = [[5900.0, -12100.0, 20232.0], [5900.0, -10880.0, 20232.0], [6044.884073364257, -10870.503796124929, 20232.0], [6044.884073364257, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass12; authored aperture, closed solid.
+kind = "panel"
+corners = [[5900.0, -10850.0, 20422.0], [5900.0, -6230.0, 20422.0], [6040.968287597656, -6230.0, 20422.0], [6040.968287597656, -10840.760450283715, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch12; authored aperture, closed solid.
+kind = "panel"
+corners = [[5900.0, -11010.0, 20092.0], [5900.0, -10850.0, 20092.0], [6040.968287597656, -10840.760450283715, 20092.0], [6061.852478352864, -10999.391628103525, 20092.0]]
+thickness = 140
+material = "wood.window.arch12"
+back_material = "wood.window.arch12"
+edge_material = "wood.window.arch12"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal12; authored aperture, closed solid.
+kind = "panel"
+corners = [[5900.0, -10880.0, 20232.0], [5900.0, -10850.0, 20232.0], [6040.968287597656, -10840.760450283715, 20232.0], [6044.884073364257, -10870.503796124929, 20232.0]]
+thickness = 190
+material = "wood.window.arch12"
+back_material = "wood.window.arch12"
+edge_material = "wood.window.arch12"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel13; authored aperture, closed solid.
+kind = "panel"
+corners = [[6044.884073364257, -12100.0, 20232.0], [6044.884073364257, -10870.503796124929, 20232.0], [6187.289140063798, -10842.177667180866, 20232.0], [6187.289140063798, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass13; authored aperture, closed solid.
+kind = "panel"
+corners = [[6040.968287597656, -10840.760450283715, 20422.0], [6040.968287597656, -6230.0, 20422.0], [6179.524568710723, -6230.0, 20422.0], [6179.524568710723, -10813.199892392193, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch13; authored aperture, closed solid.
+kind = "panel"
+corners = [[6061.852478352864, -10999.391628103525, 20092.0], [6040.968287597656, -10840.760450283715, 20092.0], [6179.524568710723, -10813.199892392193, 20092.0], [6220.935615927126, -10967.748024598444, 20092.0]]
+thickness = 140
+material = "wood.window.arch13"
+back_material = "wood.window.arch13"
+edge_material = "wood.window.arch13"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal13; authored aperture, closed solid.
+kind = "panel"
+corners = [[6044.884073364257, -10870.503796124929, 20232.0], [6040.968287597656, -10840.760450283715, 20232.0], [6179.524568710723, -10813.199892392193, 20232.0], [6187.289140063798, -10842.177667180866, 20232.0]]
+thickness = 190
+material = "wood.window.arch13"
+back_material = "wood.window.arch13"
+edge_material = "wood.window.arch13"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel14; authored aperture, closed solid.
+kind = "panel"
+corners = [[6187.289140063798, -12100.0, 20232.0], [6187.289140063798, -10842.177667180866, 20232.0], [6324.77860992525, -10795.506281087528, 20232.0], [6324.77860992525, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass14; authored aperture, closed solid.
+kind = "panel"
+corners = [[6179.524568710723, -10813.199892392193, 20422.0], [6179.524568710723, -6230.0, 20422.0], [6313.298106954297, -6230.0, 20422.0], [6313.298106954297, -10767.78989511219, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch14; authored aperture, closed solid.
+kind = "panel"
+corners = [[6220.935615927126, -10967.748024598444, 20092.0], [6179.524568710723, -10813.199892392193, 20092.0], [6313.298106954297, -10767.78989511219, 20092.0], [6374.527456132711, -10915.610620313995, 20092.0]]
+thickness = 140
+material = "wood.window.arch14"
+back_material = "wood.window.arch14"
+edge_material = "wood.window.arch14"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal14; authored aperture, closed solid.
+kind = "panel"
+corners = [[6187.289140063798, -10842.177667180866, 20232.0], [6179.524568710723, -10813.199892392193, 20232.0], [6313.298106954297, -10767.78989511219, 20232.0], [6324.77860992525, -10795.506281087528, 20232.0]]
+thickness = 190
+material = "wood.window.arch14"
+back_material = "wood.window.arch14"
+edge_material = "wood.window.arch14"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel15; authored aperture, closed solid.
+kind = "panel"
+corners = [[6324.77860992525, -12100.0, 20232.0], [6324.77860992525, -10795.506281087528, 20232.0], [6455.0, -10731.288198200727, 20232.0], [6455.0, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass15; authored aperture, closed solid.
+kind = "panel"
+corners = [[6313.298106954297, -10767.78989511219, 20422.0], [6313.298106954297, -6230.0, 20422.0], [6440.0, -6230.0, 20422.0], [6440.0, -10705.307436087194, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch15; authored aperture, closed solid.
+kind = "panel"
+corners = [[6374.527456132711, -10915.610620313995, 20092.0], [6313.298106954297, -10767.78989511219, 20092.0], [6440.0, -10705.307436087194, 20092.0], [6520.0, -10843.871500692705, 20092.0]]
+thickness = 140
+material = "wood.window.arch15"
+back_material = "wood.window.arch15"
+edge_material = "wood.window.arch15"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal15; authored aperture, closed solid.
+kind = "panel"
+corners = [[6324.77860992525, -10795.506281087528, 20232.0], [6313.298106954297, -10767.78989511219, 20232.0], [6440.0, -10705.307436087194, 20232.0], [6455.0, -10731.288198200727, 20232.0]]
+thickness = 190
+material = "wood.window.arch15"
+back_material = "wood.window.arch15"
+edge_material = "wood.window.arch15"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel16; authored aperture, closed solid.
+kind = "panel"
+corners = [[6455.0, -12100.0, 20232.0], [6455.0, -10731.288198200727, 20232.0], [6575.72518619968, -10650.62220772327, 20232.0], [6575.72518619968, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass16; authored aperture, closed solid.
+kind = "panel"
+corners = [[6440.0, -10705.307436087194, 20422.0], [6440.0, -6230.0, 20422.0], [6557.462343329418, -6230.0, 20422.0], [6557.462343329418, -10626.821607514534, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch16; authored aperture, closed solid.
+kind = "panel"
+corners = [[6520.0, -10843.871500692705, 20092.0], [6440.0, -10705.307436087194, 20092.0], [6557.462343329418, -10626.821607514534, 20092.0], [6654.864171970814, -10753.75814196113, 20092.0]]
+thickness = 140
+material = "wood.window.arch16"
+back_material = "wood.window.arch16"
+edge_material = "wood.window.arch16"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal16; authored aperture, closed solid.
+kind = "panel"
+corners = [[6455.0, -10731.288198200727, 20232.0], [6440.0, -10705.307436087194, 20232.0], [6557.462343329418, -10626.821607514534, 20232.0], [6575.72518619968, -10650.62220772327, 20232.0]]
+thickness = 190
+material = "wood.window.arch16"
+back_material = "wood.window.arch16"
+edge_material = "wood.window.arch16"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel17; authored aperture, closed solid.
+kind = "panel"
+corners = [[6575.72518619968, -12100.0, 20232.0], [6575.72518619968, -10650.62220772327, 20232.0], [6684.8885271170675, -10554.888527117067, 20232.0], [6684.8885271170675, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass17; authored aperture, closed solid.
+kind = "panel"
+corners = [[6557.462343329418, -10626.821607514534, 20422.0], [6557.462343329418, -6230.0, 20422.0], [6663.675323681471, -6230.0, 20422.0], [6663.675323681471, -10533.675323681471, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch17; authored aperture, closed solid.
+kind = "panel"
+corners = [[6654.864171970814, -10753.75814196113, 20092.0], [6557.462343329418, -10626.821607514534, 20092.0], [6663.675323681471, -10533.675323681471, 20092.0], [6776.812408671319, -10646.81240867132, 20092.0]]
+thickness = 140
+material = "wood.window.arch17"
+back_material = "wood.window.arch17"
+edge_material = "wood.window.arch17"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal17; authored aperture, closed solid.
+kind = "panel"
+corners = [[6575.72518619968, -10650.62220772327, 20232.0], [6557.462343329418, -10626.821607514534, 20232.0], [6663.675323681471, -10533.675323681471, 20232.0], [6684.8885271170675, -10554.888527117067, 20232.0]]
+thickness = 190
+material = "wood.window.arch17"
+back_material = "wood.window.arch17"
+edge_material = "wood.window.arch17"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel18; authored aperture, closed solid.
+kind = "panel"
+corners = [[6684.8885271170675, -12100.0, 20232.0], [6684.8885271170675, -10554.888527117067, 20232.0], [6780.622207723271, -10445.72518619968, 20232.0], [6780.622207723271, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass18; authored aperture, closed solid.
+kind = "panel"
+corners = [[6663.675323681471, -10533.675323681471, 20422.0], [6663.675323681471, -6230.0, 20422.0], [6756.821607514534, -6230.0, 20422.0], [6756.821607514534, -10427.462343329418, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch18; authored aperture, closed solid.
+kind = "panel"
+corners = [[6776.812408671319, -10646.81240867132, 20092.0], [6663.675323681471, -10533.675323681471, 20092.0], [6756.821607514534, -10427.462343329418, 20092.0], [6883.7581419611315, -10524.864171970814, 20092.0]]
+thickness = 140
+material = "wood.window.arch18"
+back_material = "wood.window.arch18"
+edge_material = "wood.window.arch18"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal18; authored aperture, closed solid.
+kind = "panel"
+corners = [[6684.8885271170675, -10554.888527117067, 20232.0], [6663.675323681471, -10533.675323681471, 20232.0], [6756.821607514534, -10427.462343329418, 20232.0], [6780.622207723271, -10445.72518619968, 20232.0]]
+thickness = 190
+material = "wood.window.arch18"
+back_material = "wood.window.arch18"
+edge_material = "wood.window.arch18"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel19; authored aperture, closed solid.
+kind = "panel"
+corners = [[6780.622207723271, -12100.0, 20232.0], [6780.622207723271, -10445.72518619968, 20232.0], [6861.288198200727, -10325.0, 20232.0], [6861.288198200727, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass19; authored aperture, closed solid.
+kind = "panel"
+corners = [[6756.821607514534, -10427.462343329418, 20422.0], [6756.821607514534, -6230.0, 20422.0], [6835.307436087194, -6230.0, 20422.0], [6835.307436087194, -10310.0, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch19; authored aperture, closed solid.
+kind = "panel"
+corners = [[6883.7581419611315, -10524.864171970814, 20092.0], [6756.821607514534, -10427.462343329418, 20092.0], [6835.307436087194, -10310.0, 20092.0], [6973.871500692704, -10390.0, 20092.0]]
+thickness = 140
+material = "wood.window.arch19"
+back_material = "wood.window.arch19"
+edge_material = "wood.window.arch19"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal19; authored aperture, closed solid.
+kind = "panel"
+corners = [[6780.622207723271, -10445.72518619968, 20232.0], [6756.821607514534, -10427.462343329418, 20232.0], [6835.307436087194, -10310.0, 20232.0], [6861.288198200727, -10325.0, 20232.0]]
+thickness = 190
+material = "wood.window.arch19"
+back_material = "wood.window.arch19"
+edge_material = "wood.window.arch19"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel20; authored aperture, closed solid.
+kind = "panel"
+corners = [[6861.288198200727, -12100.0, 20232.0], [6861.288198200727, -10325.0, 20232.0], [6925.506281087528, -10194.77860992525, 20232.0], [6925.506281087528, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass20; authored aperture, closed solid.
+kind = "panel"
+corners = [[6835.307436087194, -10310.0, 20422.0], [6835.307436087194, -6230.0, 20422.0], [6897.78989511219, -6230.0, 20422.0], [6897.78989511219, -10183.298106954297, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch20; authored aperture, closed solid.
+kind = "panel"
+corners = [[6973.871500692704, -10390.0, 20092.0], [6835.307436087194, -10310.0, 20092.0], [6897.78989511219, -10183.298106954297, 20092.0], [7045.610620313995, -10244.527456132711, 20092.0]]
+thickness = 140
+material = "wood.window.arch20"
+back_material = "wood.window.arch20"
+edge_material = "wood.window.arch20"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal20; authored aperture, closed solid.
+kind = "panel"
+corners = [[6861.288198200727, -10325.0, 20232.0], [6835.307436087194, -10310.0, 20232.0], [6897.78989511219, -10183.298106954297, 20232.0], [6925.506281087528, -10194.77860992525, 20232.0]]
+thickness = 190
+material = "wood.window.arch20"
+back_material = "wood.window.arch20"
+edge_material = "wood.window.arch20"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel21; authored aperture, closed solid.
+kind = "panel"
+corners = [[6925.506281087528, -12100.0, 20232.0], [6925.506281087528, -10194.77860992525, 20232.0], [6972.177667180866, -10057.289140063798, 20232.0], [6972.177667180866, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass21; authored aperture, closed solid.
+kind = "panel"
+corners = [[6897.78989511219, -10183.298106954297, 20422.0], [6897.78989511219, -6230.0, 20422.0], [6943.199892392194, -6230.0, 20422.0], [6943.199892392194, -10049.524568710722, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch21; authored aperture, closed solid.
+kind = "panel"
+corners = [[7045.610620313995, -10244.527456132711, 20092.0], [6897.78989511219, -10183.298106954297, 20092.0], [6943.199892392194, -10049.524568710722, 20092.0], [7097.748024598444, -10090.935615927126, 20092.0]]
+thickness = 140
+material = "wood.window.arch21"
+back_material = "wood.window.arch21"
+edge_material = "wood.window.arch21"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal21; authored aperture, closed solid.
+kind = "panel"
+corners = [[6925.506281087528, -10194.77860992525, 20232.0], [6897.78989511219, -10183.298106954297, 20232.0], [6943.199892392194, -10049.524568710722, 20232.0], [6972.177667180866, -10057.289140063798, 20232.0]]
+thickness = 190
+material = "wood.window.arch21"
+back_material = "wood.window.arch21"
+edge_material = "wood.window.arch21"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel22; authored aperture, closed solid.
+kind = "panel"
+corners = [[6972.177667180866, -12100.0, 20232.0], [6972.177667180866, -10057.289140063798, 20232.0], [7000.503796124929, -9914.884073364257, 20232.0], [7000.503796124929, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass22; authored aperture, closed solid.
+kind = "panel"
+corners = [[6943.199892392194, -10049.524568710722, 20422.0], [6943.199892392194, -6230.0, 20422.0], [6970.760450283715, -6230.0, 20422.0], [6970.760450283715, -9910.968287597656, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch22; authored aperture, closed solid.
+kind = "panel"
+corners = [[7097.748024598444, -10090.935615927126, 20092.0], [6943.199892392194, -10049.524568710722, 20092.0], [6970.760450283715, -9910.968287597656, 20092.0], [7129.391628103525, -9931.852478352865, 20092.0]]
+thickness = 140
+material = "wood.window.arch22"
+back_material = "wood.window.arch22"
+edge_material = "wood.window.arch22"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal22; authored aperture, closed solid.
+kind = "panel"
+corners = [[6972.177667180866, -10057.289140063798, 20232.0], [6943.199892392194, -10049.524568710722, 20232.0], [6970.760450283715, -9910.968287597656, 20232.0], [7000.503796124929, -9914.884073364257, 20232.0]]
+thickness = 190
+material = "wood.window.arch22"
+back_material = "wood.window.arch22"
+edge_material = "wood.window.arch22"
+group = "solid.window.recess"
+
+[[object]] # Y arch-spandrel23; authored aperture, closed solid.
+kind = "panel"
+corners = [[7000.503796124929, -12100.0, 20232.0], [7000.503796124929, -9914.884073364257, 20232.0], [7010.0, -9770.0, 20232.0], [7010.0, -12100.0, 20232.0]]
+thickness = 240
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "wall_7"
+
+[[object]] # Y closed-glass23; authored aperture, closed solid.
+kind = "panel"
+corners = [[6970.760450283715, -9910.968287597656, 20422.0], [6970.760450283715, -6230.0, 20422.0], [6980.0, -6230.0, 20422.0], [6980.0, -9770.0, 20422.0]]
+thickness = 30
+material = "glass"
+back_material = "glass"
+edge_material = "glass"
+group = "solid.window.recess"
+
+[[object]] # Y outer-arch23; authored aperture, closed solid.
+kind = "panel"
+corners = [[7129.391628103525, -9931.852478352865, 20092.0], [6970.760450283715, -9910.968287597656, 20092.0], [6980.0, -9770.0, 20092.0], [7140.0, -9770.0, 20092.0]]
+thickness = 140
+material = "wood.window.arch23"
+back_material = "wood.window.arch23"
+edge_material = "wood.window.arch23"
+group = "solid.window.recess"
+
+[[object]] # Y arch-reveal23; authored aperture, closed solid.
+kind = "panel"
+corners = [[7000.503796124929, -9914.884073364257, 20232.0], [6970.760450283715, -9910.968287597656, 20232.0], [6980.0, -9770.0, 20232.0], [7010.0, -9770.0, 20232.0]]
+thickness = 190
+material = "wood.window.arch23"
+back_material = "wood.window.arch23"
+edge_material = "wood.window.arch23"
+group = "solid.window.recess"
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.casingvertical"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4660, -6230, 20092], x = [-1.0, 0.0, 0.0], y = [0.0, -1.0, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.casingsill"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4560, -6230, 20012], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch0"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4820.0, -9770.0, 20092], x = [-0.9978589232386036, -0.06540312923014313, 0.0], y = [0.06540312923014313, -0.9978589232386036, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch1"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4829.239549716285, -9910.968287597656, 20092], x = [-0.9807852804032304, -0.1950903220161286, 0.0], y = [0.1950903220161286, -0.9807852804032304, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch2"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4856.800107607806, -10049.524568710724, 20092], x = [-0.9469301294951056, -0.32143946530316175, 0.0], y = [0.32143946530316175, -0.9469301294951056, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch3"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4902.21010488781, -10183.298106954297, 20092], x = [-0.8968727415326884, -0.44228869021900136, 0.0], y = [0.44228869021900136, -0.8968727415326884, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch4"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4964.692563912806, -10310.0, 20092], x = [-0.8314696123025453, -0.5555702330196022, 0.0], y = [0.5555702330196022, -0.8314696123025453, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch5"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5043.178392485466, -10427.462343329418, 20092], x = [-0.7518398074789774, -0.6593458151000691, 0.0], y = [0.6593458151000691, -0.7518398074789774, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch6"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5136.324676318529, -10533.675323681471, 20092], x = [-0.6593458151000685, -0.7518398074789777, 0.0], y = [0.7518398074789777, -0.6593458151000685, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch7"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5242.537656670582, -10626.821607514534, 20092], x = [-0.555570233019602, -0.8314696123025455, 0.0], y = [0.8314696123025455, -0.555570233019602, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch8"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5360.0, -10705.307436087194, 20092], x = [-0.44228869021900113, -0.8968727415326884, 0.0], y = [0.8968727415326884, -0.44228869021900113, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch9"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5486.701893045703, -10767.78989511219, 20092], x = [-0.3214394653031614, -0.9469301294951058, 0.0], y = [0.9469301294951058, -0.3214394653031614, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch10"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5620.475431289278, -10813.199892392195, 20092], x = [-0.1950903220161282, -0.9807852804032304, 0.0], y = [0.9807852804032304, -0.1950903220161282, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch11"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5759.031712402344, -10840.760450283715, 20092], x = [-0.06540312923014316, -0.9978589232386036, 0.0], y = [0.9978589232386036, -0.06540312923014316, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch12"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5900.0, -10850.0, 20092], x = [0.06540312923014306, -0.9978589232386036, 0.0], y = [0.9978589232386036, 0.06540312923014306, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch13"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6040.968287597656, -10840.760450283715, 20092], x = [0.19509032201612833, -0.9807852804032304, 0.0], y = [0.9807852804032304, 0.19509032201612833, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch14"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6179.524568710723, -10813.199892392193, 20092], x = [0.3214394653031617, -0.9469301294951056, 0.0], y = [0.9469301294951056, 0.3214394653031617, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch15"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6313.298106954297, -10767.78989511219, 20092], x = [0.44228869021900125, -0.8968727415326884, 0.0], y = [0.8968727415326884, 0.44228869021900125, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch16"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6440.0, -10705.307436087194, 20092], x = [0.5555702330196023, -0.8314696123025452, 0.0], y = [0.8314696123025452, 0.5555702330196023, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch17"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6557.462343329418, -10626.821607514534, 20092], x = [0.6593458151000691, -0.7518398074789774, 0.0], y = [0.7518398074789774, 0.6593458151000691, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch18"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6663.675323681471, -10533.675323681471, 20092], x = [0.7518398074789774, -0.659345815100069, 0.0], y = [0.659345815100069, 0.7518398074789774, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch19"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6756.821607514534, -10427.462343329418, 20092], x = [0.8314696123025452, -0.5555702330196022, 0.0], y = [0.5555702330196022, 0.8314696123025452, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch20"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6835.307436087194, -10310.0, 20092], x = [0.8968727415326884, -0.4422886902190012, 0.0], y = [0.4422886902190012, 0.8968727415326884, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch21"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6897.78989511219, -10183.298106954297, 20092], x = [0.9469301294951057, -0.32143946530316164, 0.0], y = [0.32143946530316164, 0.9469301294951057, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch22"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6943.199892392194, -10049.524568710722, 20092], x = [0.9807852804032304, -0.19509032201612825, 0.0], y = [0.19509032201612825, 0.9807852804032304, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Reviewed walnut; grain follows physical frame segment.
+material = "wood.window.arch23"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6970.760450283715, -9910.968287597656, 20092], x = [0.9978589232386036, -0.06540312923014302, 0.0], y = [0.06540312923014302, 0.9978589232386036, 0.0], z = [0.0, 0.0, 1.0]}

@@ -1534,3 +1534,102 @@ def candle_chandelier(mesh, ch, use):
         mesh.lathe(px, pz, [(14, pan_y + 10), (55, pan_y), (60, pan_y - 12), (20, pan_y - 14)], brass, segments=14)   # drip pan
         mesh.cylinder(px, pz, 16, y, pan_y - 14, wax, segments=10)                                                   # candle
         mesh.sphere((px, y - 22, pz), 9, flame, rings=4, segments=8, stretch=1.8)                                    # flame
+
+
+def display_case(mesh, o, floor, use):
+    """A glazed display cabinet on short bracket feet (ROOM1080's): a dark
+    wooden frame of four corner posts and top/bottom rails, a glass top and
+    glass front (the side away from the wall, `front`), solid ends and back,
+    a shelf inside, and `skulls` (a count) on its floor and shelf, the
+    collection the art shows. Its top at `top`."""
+    x0, z0, x1, z1 = o["box"]
+    top, base = o["top"], floor
+    wood, glass = use(o.get("material", "wood")), use(o.get("glass", "glass_dark.case"))
+    bone = use(o.get("bone", "porcelain"))
+    front = o.get("front", "north")
+    foot, post, rail, t = 140, 60, 70, 20
+    body_bottom = base - foot
+    # Bracket feet at the four corners.
+    for fx in (x0 + 10, x1 - 90):
+        for fz in (z0 + 10, z1 - 90):
+            mesh.box((fx, body_bottom, fz), (fx + 80, base, fz + 80), wood)
+    # The frame: corner posts, top and bottom rails all round.
+    for px in (x0, x1 - post):
+        for pz in (z0, z1 - post):
+            mesh.box((px, top, pz), (px + post, body_bottom, pz + post), wood)
+    for y0, y1 in ((top, top + rail), (body_bottom - rail, body_bottom)):
+        mesh.box((x0 + post, y0, z0), (x1 - post, y1, z0 + post), wood)
+        mesh.box((x0 + post, y0, z1 - post), (x1 - post, y1, z1), wood)
+        mesh.box((x0, y0, z0 + post), (x0 + post, y1, z1 - post), wood)
+        mesh.box((x1 - post, y0, z0 + post), (x1, y1, z1 - post), wood)
+    # Floor board, and the panels: glass on top and at the front, wood elsewhere.
+    mesh.box((x0 + post, body_bottom - rail - t, z0 + post), (x1 - post, body_bottom - rail, z1 - post), wood)
+    # The glass (top and front) is clear in the art and the runtime has no
+    # transparency: the openings stay open, a thin bead round each.
+    ins = 20
+    sides = {"north": ((x0 + post, top + rail, z1 - ins - t), (x1 - post, body_bottom - rail, z1 - ins)),
+             "south": ((x0 + post, top + rail, z0 + ins), (x1 - post, body_bottom - rail, z0 + ins + t)),
+             "west": ((x0 + ins, top + rail, z0 + post), (x0 + ins + t, body_bottom - rail, z1 - post)),
+             "east": ((x1 - ins - t, top + rail, z0 + post), (x1 - ins, body_bottom - rail, z1 - post))}
+    for side, (lo, hi) in sides.items():
+        if side != front:
+            mesh.box(lo, hi, wood)
+    bead = 14
+    for y in (top + rail, body_bottom - rail - bead):                     # the front's beads, top and bottom
+        lo, hi = sides[front]
+        mesh.box((lo[0], y, lo[2]), (hi[0], y + bead, hi[2]), glass)
+    shelf = (top + body_bottom) / 2
+    mesh.box((x0 + post, shelf - t / 2, z0 + post), (x1 - post, shelf + t / 2, z1 - post), wood)
+    # Skulls: a cranium, a face and a jaw, facing the glass.
+    f = {"north": (0, 1), "south": (0, -1), "west": (-1, 0), "east": (1, 0)}[front]
+    n = o.get("skulls", 2)
+    along_x = (x1 - x0) >= (z1 - z0)
+    for k in range(n):
+        level = body_bottom - rail - t if k % 2 == 0 else shelf - t / 2
+        s = (k // 2 + 1) / (n // 2 + 2) if n > 1 else 0.5
+        cx = x0 + s * (x1 - x0) if along_x else (x0 + x1) / 2 + f[0] * 0.15 * (x1 - x0)
+        cz = (z0 + z1) / 2 + f[1] * 0.15 * (z1 - z0) if along_x else z0 + s * (z1 - z0)
+        r = o.get("skull_radius", 120)
+        side = (f[1], -f[0])
+        mesh.sphere((cx - f[0] * 20, level - r * 1.05, cz - f[1] * 20), r, bone, rings=8, segments=14,
+                    stretch=[1.0 if f[0] else 0.85, 0.95, 0.85 if f[0] else 1.0])            # cranium
+        face = (cx + f[0] * r * 0.55, level - r * 0.6, cz + f[1] * r * 0.55)
+        mesh.sphere(face, r * 0.62, bone, rings=6, segments=10, stretch=[0.9, 0.85, 0.9])     # face and cheekbones
+        mesh.sphere((face[0] + f[0] * r * 0.15, level - r * 0.2, face[2] + f[1] * r * 0.15), r * 0.42, bone,
+                    rings=5, segments=10, stretch=[0.9, 0.5, 0.9])                              # jaw
+        for sgn in (-1, 1):                                                                     # eye sockets
+            mesh.sphere((face[0] + f[0] * r * 0.45 + side[0] * sgn * r * 0.32, level - r * 0.82,
+                         face[2] + f[1] * r * 0.45 + side[1] * sgn * r * 0.32), r * 0.2, use(o.get("socket", "soot")),
+                        rings=4, segments=8)
+
+
+def table_lamp(mesh, o, base, use):
+    """A small table lamp (ROOM1080's cases): a round brass foot, a turned
+    stem and a flared shade, its rim pleated in `pleats` soft points,
+    `height` tall from `base`; a glowing bulb inside the shade."""
+    x, z = o["at"]
+    h, r = o.get("height", 500), o.get("shade_radius", 170)
+    brass, shade = use(o.get("material", "brass")), use(o.get("shade", "shade"))
+    mesh.lathe(x, z, [(80, base), (80, base - 15), (55, base - 30), (18, base - 50), (14, base - h * 0.45),
+                      (30, base - h * 0.5), (12, base - h * 0.55), (10, base - h + 150), (0, base - h + 140)], brass, segments=16)
+    mesh.sphere((x, base - h + 210, z), 40, use("glow"), rings=4, segments=8)
+    n, pleats = 24, o.get("pleats", 12)
+    top_r, bottom_y, top_y = r * 0.45, base - h + 230, base - h
+
+    def ring(radius, y, wave):
+        pts = []
+        for i in range(n):
+            a = i * math.tau / n
+            rr = radius * (1 + wave * math.cos(pleats * a))        # the pleats' soft points
+            pts.append((x + rr * math.cos(a), y, z + rr * math.sin(a)))
+        return pts
+    lo, hi = ring(r, bottom_y, 0.06), ring(top_r, top_y, 0.04)
+    lo_in, hi_in = ring(r - 12, bottom_y, 0.06), ring(top_r - 12, top_y, 0.04)
+    for i in range(n):
+        j = (i + 1) % n
+        mid_out = tuple((np.array(lo[i]) + np.array(hi[j])) / 2)
+        axis_pt = (x, (bottom_y + top_y) / 2, z)
+        mesh.poly_away([lo[i], lo[j], hi[j], hi[i]], shade, axis_pt)                              # outside
+        mesh.poly_away([lo_in[i], lo_in[j], hi_in[j], hi_in[i]], shade, mid_out)                  # inside
+        mesh.poly_away([lo[i], lo[j], lo_in[j], lo_in[i]], shade, (x, bottom_y - 50, z))          # bottom rim
+        mesh.poly_away([hi[i], hi[j], hi_in[j], hi_in[i]], shade, (x, top_y + 50, z))             # top rim

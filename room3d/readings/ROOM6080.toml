@@ -12,9 +12,32 @@
 room = "ROOM6080"
 title = "L passage (return)"
 seed = 1080
+door_art = true    # doors in real openings with their leaves
+door_light = 1.2
 # The arched windows are near-black recesses in the art: dark glass
 # throughout (painted, the cameras' few pixels of them tinted the rest grey).
-unpainted = ["glass_dark"]
+unpainted = ["glass_dark", "brass", "paper", "glow", "glass_dark.case", "porcelain", "soot", "wood.cabinet"]   # the cases: their wood tile (projected, cam art of their glass magnified 4x)   # the candle chandeliers: their own brass, wax and flames
+[[exemplar]]        # the inlaid stone floor: cream with dark rosettes, a square centred between two
+material = "plaster.floor"   # rosette columns (cam2), so the mirrored tiles rebuild whole rosettes at their
+camera = 2                   # edges (the auto square held dark bars and drew black seams and crosses)
+at = [21800, 0, 11000]
+side = 2800
+a = [24600, 0, 11000]
+b = [21800, 0, 13800]
+[[exemplar]]        # the dark brown plaster ceiling, an evenly lit square over the south corridor (cam1)
+material = "plaster.ceiling"
+camera = 1
+at = [15800, -5900, 3300]
+side = 1300
+a = [17100, -5900, 3300]
+b = [15800, -5900, 4600]
+[[exemplar]]        # the cases' dark polished wood: the near case's plain east end panel (cam0; cam3's
+material = "wood.cabinet"   # square held a skull and the lattice)
+camera = 0
+at = [11200, -700, 5600]
+side = 600
+a = [11200, -700, 6200]
+b = [11200, -1300, 5600]
 [[exemplar]]        # the lattice dado, cam0's near south stretch
 material = "grating.lattice"
 camera = 0
@@ -28,7 +51,7 @@ floor = 0
 ceiling = -5900
 floor_material = "plaster.floor"
 wall_material = "stripes"
-ceiling_material = "planks.ceiling"
+ceiling_material = "plaster.ceiling"
 skirting = 200
 cell = 800
 
@@ -39,10 +62,15 @@ stripes = { color = [0.84, 0.76, 0.64], stripe = [0.64, 0.32, 0.27], count = 10 
 "glass_dark" = [0.05, 0.05, 0.07]   # the arches read near black in the art
 "glass_dark.tracery" = [0.20, 0.17, 0.22]   # the two small windows: cams 1, 2 paint their tracery
 "glass_dark.case" = [0.22, 0.18, 0.14]
+porcelain = [0.82, 0.78, 0.68]
+soot = [0.06, 0.05, 0.04]
 "marble_dark.niche" = [0.20, 0.19, 0.18]
 shade = [0.14, 0.05, 0.04]
 "wood.cabinet" = [0.16, 0.09, 0.06]
-"planks.ceiling" = { color = [0.46, 0.30, 0.18], count = 12 }
+"plaster.ceiling" = [0.30, 0.22, 0.14]
+brass = [0.62, 0.48, 0.22]
+paper = [0.92, 0.90, 0.84]
+glow = [1.0, 0.92, 0.75]
 "panel.iron" = [0.10, 0.09, 0.08]
 wood = [0.22, 0.14, 0.09]
 stone = [0.74, 0.70, 0.60]
@@ -62,11 +90,25 @@ wall = "west"
 span = [3176, 5244]
 top = -3850
 material = "door"
+art_picture = "door-walnut-4p-v3"   # the mansion's four-panel walnut door (both doors are this kind in cams 0, 3)
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # north end (cam3)
 wall = "north"
 span = [23650, 25440]
 top = -3740
 material = "door"
+art_picture = "door-walnut-4p-v3"   # the mansion's four-panel walnut door (both doors are this kind in cams 0, 3)
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 group = "north_door"
 
 # Tall arched windows over the lattice dado: south wall (cams 0, 1) and the
@@ -80,7 +122,7 @@ half = 600
 sill = -1300
 height = 3400
 glass = "glass_dark"
-frame = "wood"
+frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
 strength = 0.10
 reach = 4000
@@ -92,55 +134,59 @@ half = 600
 sill = -1300
 height = 3400
 glass = "glass_dark"
-frame = "wood"
+frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
 strength = 0.10
 reach = 4000
 [[window]]
 wall = "east"
 kind = "arch"
+arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 11500
 half = 600
 sill = -1300
 height = 3400
 glass = "glass_dark"
-frame = "wood"
+frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
 strength = 0.10
 reach = 4000
 [[window]]
 wall = "east"
 kind = "arch"
+arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 16000
 half = 600
 sill = -1300
 height = 3400
 glass = "glass_dark"
-frame = "wood"
+frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
 strength = 0.10
 reach = 4000
 [[window]]
 wall = "east"
 kind = "arch"
+arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 20100
 half = 600
 sill = -1300
 height = 3400
 glass = "glass_dark"
-frame = "wood"
+frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
 strength = 0.10
 reach = 4000
 [[window]]
 wall = "east"
 kind = "arch"
+arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 24400
 half = 600
 sill = -1300
 height = 3400
 glass = "glass_dark"
-frame = "wood"
+frame = "stripes"   # the reveals are papered like the walls (cams 0, 1)
 color = [0.55, 0.60, 0.70]
 strength = 0.10
 reach = 4000
@@ -159,6 +205,7 @@ reach = 4000
 [[window]]
 wall = "east"
 kind = "arch"
+arched = true      # round heads as cams 2 and 3 draw them (square, the plain sheet had open edges)
 at = 5500
 half = 470
 sill = -1750
@@ -173,66 +220,90 @@ reach = 4000
 # from the art): dark wood with glass, top at -1750, lamps on five.
 [[object]]
 kind = "box"
+style = "display_case"   # glazed case on bracket feet, skulls inside (cams 0-3)
 box = [4900, 5400, 6800, 7030]
 top = -1750
+front = "south"
+skulls = 2
 material = "wood.cabinet"
 [[object]]
 kind = "box"
+style = "display_case"   # glazed case on bracket feet, skulls inside (cams 0-3)
 box = [8900, 5400, 11200, 7030]
 top = -1750
+front = "south"
+skulls = 2
 material = "wood.cabinet"
 [[object]]
 kind = "box"
+style = "display_case"   # glazed case on bracket feet, skulls inside (cams 0-3)
 box = [17300, 5400, 19200, 7030]
 top = -1750
+front = "south"
+skulls = 2
 material = "wood.cabinet"
 [[object]]
 kind = "box"
+style = "display_case"   # glazed case on bracket feet, skulls inside (cams 0-3)
 box = [20967, 8700, 22000, 10500]
 top = -1750
+front = "east"
+skulls = 2
 material = "wood.cabinet"
 [[object]]
 kind = "box"
+style = "display_case"   # glazed case on bracket feet, skulls inside (cams 0-3)
 box = [20967, 17300, 22000, 19300]
 top = -1750
+front = "east"
+skulls = 2
 material = "wood.cabinet"
 [[object]]
 kind = "box"
+style = "display_case"   # glazed case on bracket feet, skulls inside (cams 0-3)
 box = [20967, 21650, 22050, 23800]
 top = -1750
+front = "east"
+skulls = 2
 material = "wood.cabinet"
 [[object]]
 kind = "lamp"
+style = "table"   # brass stem, flared pleated red shade (cams 0-3)
 at = [5900, 6200]
 base = -1750
 height = 500
 shade_radius = 170
 [[object]]
 kind = "lamp"
+style = "table"   # brass stem, flared pleated red shade (cams 0-3)
 at = [10100, 6100]
 base = -1750
 height = 500
 shade_radius = 170
 [[object]]
 kind = "lamp"
+style = "table"   # brass stem, flared pleated red shade (cams 0-3)
 at = [18200, 6200]
 base = -1750
 height = 500
 shade_radius = 170
 [[object]]
 kind = "lamp"
+style = "table"   # brass stem, flared pleated red shade (cams 0-3)
 at = [21500, 9500]
 base = -1750
 height = 500
 shade_radius = 170
 [[object]]
 kind = "lamp"
+style = "table"   # brass stem, flared pleated red shade (cams 0-3)
 at = [21550, 18700]
 base = -1750
 height = 500
 shade_radius = 170
 [[object]]
 kind = "lamp"
+style = "table"   # brass stem, flared pleated red shade (cams 0-3)
 at = [21700, 22640]
 base = -1750
 height = 500
@@ -255,28 +326,28 @@ line = 25563
 
 [[chandelier]]
 at = [9000, 4100]
-y = -4300
-radius = 260
-globes = 3
-globe_radius = 80
+y = -5450          # candle tops (cams 1, 2: the arms close under the ceiling)
+radius = 300
+style = "candle"   # brass candle chandelier, five arms (cams 0-3)
+arms = 5
 ceiling = -5900
 strength = 0.30
 reach = 5000
 [[chandelier]]
 at = [18500, 4100]
-y = -4300
-radius = 260
-globes = 3
-globe_radius = 80
+y = -5450          # candle tops (cams 1, 2: the arms close under the ceiling)
+radius = 300
+style = "candle"   # brass candle chandelier, five arms (cams 0-3)
+arms = 5
 ceiling = -5900
 strength = 0.30
 reach = 5000
 [[chandelier]]
 at = [23300, 15000]
-y = -4300
-radius = 260
-globes = 3
-globe_radius = 80
+y = -5450          # candle tops (cams 1, 2: the arms close under the ceiling)
+radius = 300
+style = "candle"   # brass candle chandelier, five arms (cams 0-3)
+arms = 5
 ceiling = -5900
 strength = 0.30
 reach = 5000

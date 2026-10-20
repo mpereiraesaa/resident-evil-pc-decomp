@@ -2114,6 +2114,12 @@ class Builder:
         for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
+            if lamp.get("style") == "gas_globe":
+                # An opal globe sitting upright in a cup on a swan-neck arm
+                # (room3d_furniture.globe_lamp; "globe" hangs one from a scroll).
+                furniture.globe_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "glow"),
+                                     metal=lamp.get("material", "brass"), scale=lamp.get("scale", 1.0))
+                continue
             if lamp.get("style") in ("bell", "globe"):
                 furniture.bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=lamp.get("glass", "shade"),
                                     shape=lamp["style"])
@@ -2638,7 +2644,9 @@ class Builder:
                 # them and culls their faces from inside (Room3D "solid").
                 group = "solid"
             mesh.set_group(group)
-            if kind == "box":
+            if kind == "box" and o.get("style") == "display_case":
+                furniture.display_case(mesh, o, floor, self.use)
+            elif kind == "box":
                 x0, z0, x1, z1 = o["box"]
                 faces = tuple(o.get("art_faces", ())) if self.reading.get("static_paint") else ()
                 mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")),
@@ -2912,6 +2920,8 @@ class Builder:
                 furniture.vase_bearer(mesh, o, self.use)
             elif kind == "lamp" and o.get("style") == "gooseneck":
                 furniture.gooseneck_lamp(mesh, o, o.get("base", floor), self.use)
+            elif kind == "lamp" and o.get("style") == "table":
+                furniture.table_lamp(mesh, o, o.get("base", floor), self.use)
             elif kind == "lamp":
                 x, z = o["at"]
                 base = o.get("base", floor)

@@ -1,0 +1,276 @@
+{
+  "status": "V and V2 completed; both rejected for foot-contact verification because feet remain cropped",
+  "source_commit": "c4bcb7d",
+  "recipes": {
+    "polish_stair_foot_v.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];actor=os.environ.get('POLISH_ACTOR','jill');assert actor in ['jill','chris'];Q=B/('build/qa/mansion-codex/polish-20261020-stair-foot-v-'+actor);Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1'),dict(command='player 2972 0 18846 0'),dict(command='aim 0 0.85'),dict(command='inspect'),dict(command='capture')];cases=[]\nfor i in range(4):\n first=len(steps);steps += [dict(keys=[[38,100,800]]),dict(command='inspect',after=1.3,current=True),dict(command='capture',current=True)];cases.append(dict(name='lower-flight-step'+str(i+1),first_step=first))\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/('native-stair-foot-'+actor);result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures'/('room10b1'if actor=='jill'else'room10b0')/('room10b1.obj'if actor=='jill'else'room10b0.obj'),out,timeout=260,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Four ordinaryUp segments from one initial lower-flight fixture; downward camera pitch0.85 for foot-contact evidence; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_stair_foot_v2.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];actor=os.environ.get('POLISH_ACTOR','jill');assert actor in ['jill','chris'];Q=B/('build/qa/mansion-codex/polish-20261020-stair-foot-v2-'+actor);Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1'),dict(command='player 2972 0 18846 0'),dict(command='aim 0 0.85'),dict(command='inspect'),dict(command='capture')];cases=[]\nfor i in range(4):\n first=len(steps);steps += [dict(keys=[[38,100,800]]),dict(command='aim 0 0.85',after=1.3,current=True),dict(command='inspect',after=.3,current=True),dict(command='capture',current=True)];cases.append(dict(name='lower-flight-step'+str(i+1),first_step=first))\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/('native-stair-foot-'+actor);result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures'/('room10b1'if actor=='jill'else'room10b0')/('room10b1.obj'if actor=='jill'else'room10b0.obj'),out,timeout=260,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Four ordinaryUp segments from one initial lower-flight fixture; downward camera pitch0.85 for foot-contact evidence; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n"
+  },
+  "v": {
+    "result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 2,
+      "mesh_sha256": "9cdba94d070eeab43f758a545e14ed470ea1e6062059426f54e6f4beab6e4459",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 80.7,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Four ordinaryUp segments from one initial lower-flight fixture; downward camera pitch0.85 for foot-contact evidence; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "lower-flight-step1",
+          "first_step": 6
+        },
+        {
+          "name": "lower-flight-step2",
+          "first_step": 9
+        },
+        {
+          "name": "lower-flight-step3",
+          "first_step": 12
+        },
+        {
+          "name": "lower-flight-step4",
+          "first_step": 15
+        }
+      ],
+      "steps_completed": 18,
+      "steps_total": 18
+    },
+    "inspect_points": [
+      [
+        "5",
+        "1",
+        "0B",
+        "2972,0,18846"
+      ],
+      [
+        "8",
+        "1",
+        "0B",
+        "5059,-1362,18846"
+      ],
+      [
+        "11",
+        "1",
+        "0B",
+        "7146,-3191,18846"
+      ],
+      [
+        "14",
+        "1",
+        "0B",
+        "9182,-4073,18846"
+      ],
+      [
+        "17",
+        "1",
+        "0B",
+        "10406,-4073,18846"
+      ]
+    ],
+    "reported_view_pitches": [
+      "0.850",
+      "0.850",
+      "0.333",
+      "0.333",
+      "0.182",
+      "0.182",
+      "0.139",
+      "0.139",
+      "0.126",
+      "0.126"
+    ],
+    "frames": [
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v-chris/native-stair-foot-chris/review/gameplay-0006.png",
+        "sha256": "ca6748eec90cc27a5e1d34f64df058a8593a395b75cc429f522982a033bd10c2",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v-chris/native-stair-foot-chris/review/gameplay-0009.png",
+        "sha256": "7effcea5af6f86d0b1b0145c81eeb2508efd784d71d569575078070910502348",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v-chris/native-stair-foot-chris/review/gameplay-0012.png",
+        "sha256": "637fd07b6bf29dae616efcbae277361bfd9288d08a7c7ef4af7a271b9bdc7120",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v-chris/native-stair-foot-chris/review/gameplay-0015.png",
+        "sha256": "73401692899cb215e6fdf3509ed068af9a6dcf090aeea60f9bba063253e99e06",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v-chris/native-stair-foot-chris/review/gameplay-0018.png",
+        "sha256": "f5086e5ac9aa356c53695bbb9c6b20edec224ee5dc99cd019ad2088fbc42f5d2",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      }
+    ],
+    "finding": "Five captures reviewed: legs/feet remain outside frame. Camera pitch relaxes during movement from initial0.85 to0.333/0.182/0.139/0.126. No foot-contact pass from these images."
+  },
+  "limits": [
+    "OrdinaryUp segments after one initial player fixture; events/enemies disabled.",
+    "No actual heading turns in V scenario despite copied boilerplate scope mentioning turns.",
+    "V2 reapplies camera aim after movement before inspection; no new position fixture or engine change.",
+    "All22rooms remain unaccepted; full-width, exact foot-contact and art fidelity remain open."
+  ],
+  "v2": {
+    "result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 2,
+      "mesh_sha256": "9cdba94d070eeab43f758a545e14ed470ea1e6062059426f54e6f4beab6e4459",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 62.59,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Four ordinaryUp segments from one initial lower-flight fixture; downward camera pitch0.85 for foot-contact evidence; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "lower-flight-step1",
+          "first_step": 6
+        },
+        {
+          "name": "lower-flight-step2",
+          "first_step": 10
+        },
+        {
+          "name": "lower-flight-step3",
+          "first_step": 14
+        },
+        {
+          "name": "lower-flight-step4",
+          "first_step": 18
+        }
+      ],
+      "steps_completed": 22,
+      "steps_total": 22
+    },
+    "reported_view_pitches": [
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850",
+      "0.850"
+    ],
+    "frames": [
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v2-chris/native-stair-foot-chris/review/gameplay-0006.png",
+        "sha256": "cfcfe2080db54cbc53064764d987b8f7e573da6ffabead3839de611b39202ad4",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v2-chris/native-stair-foot-chris/review/gameplay-0010.png",
+        "sha256": "4cc2bac22efe276dab15265813a4e7fa1428c1e7cf7dba1d8dcec85759c8d55c",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v2-chris/native-stair-foot-chris/review/gameplay-0014.png",
+        "sha256": "0e67093dc3c3715ffee5521d15ecc9f1ea1af9743979a7f772ef7763d1eba5ee",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v2-chris/native-stair-foot-chris/review/gameplay-0018.png",
+        "sha256": "b802be67fa50fc70b00941eed994fba0c131d5afd39fc14ef3358edafcec788c",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-foot-v2-chris/native-stair-foot-chris/review/gameplay-0022.png",
+        "sha256": "fb2c262469edab8bd551aff866238ad6de9291446bdad8b9d883c6dc5df74dd7",
+        "reviewed_fullsize": true,
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      }
+    ],
+    "finding": "All five full-size captures reviewed. Camera pitch now stays0.850 but the third-person framing still crops feet. No floating/contact acceptance inferred. Do not repeat this method for Jill; require a camera fixture that includes the actual support surface and both feet. No runtime or geometry change."
+  }
+}

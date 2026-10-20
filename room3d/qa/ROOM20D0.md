@@ -11,15 +11,20 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object.0 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20d0/orbit/object.0/close-00.png |
 | object.1 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room20d0/orbit/object.1/close-00.png |
 | object.2 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room20d0/orbit/object.2/close-00.png |
-| object.3 | box | pass | pass | 12/12 | - | fixed | build/qa-all/gate/room20d0/orbit/object.3/close-00.png |
-| object.4 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20d0/orbit/object.4/close-00.png |
-| object.5 | box | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/object.5/close-00.png |
-| object.6 | arch_panel | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room20d0/orbit/object.6/close-00.png |
-| object.7 | arch_panel | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/object.7/close-00.png |
-| object.8 | arch_panel | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20d0/orbit/object.8/close-00.png |
-| object.9 | arch_panel | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20d0/orbit/object.9/close-00.png |
-| object.10 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.10/close-00.png |
-| object.11 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.11/close-00.png |
+| object.3 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room20d0/orbit/object.3/close-00.png |
+| object.4 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room20d0/orbit/object.4/close-00.png |
+| object.5 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20d0/orbit/object.5/close-00.png |
+| object.6 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20d0/orbit/object.6/close-00.png |
+| object.7 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20d0/orbit/object.7/close-00.png |
+| object.8 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20d0/orbit/object.8/close-00.png |
+| object.9 | box | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/object.9/close-00.png |
+| object.10 | arch_panel | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room20d0/orbit/object.10/close-00.png |
+| object.11 | arch_panel | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/object.11/close-00.png |
+| object.12 | arch_panel | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20d0/orbit/object.12/close-00.png |
+| object.13 | arch_panel | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20d0/orbit/object.13/close-00.png |
+| object.14 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.14/close-00.png |
+| object.15 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.15/close-00.png |
+| object.16 | arch_panel | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/object.16/close-00.png |
 | sconce.0 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/sconce.0/close-00.png |
 | sconce.1 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/sconce.1/close-00.png |
 | sconce.2 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/sconce.2/close-00.png |

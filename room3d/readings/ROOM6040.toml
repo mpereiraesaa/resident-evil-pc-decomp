@@ -212,7 +212,7 @@ span = [15050, 17000]
 top = -3700
 material = "door"
 art_from = "ROOM1060:5"
-art_picture = "door-walnut-4p-v3"   # the hall's four-panel walnut door redrawn at 2K x 4K (build/texgen): the
+art_picture = "door-walnut-4p-v4"   # the hall's four-panel walnut door redrawn at 2K x 4K (build/texgen): the
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # mansion's
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # lit door
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # with real
@@ -232,7 +232,7 @@ span = [1900, 3700]
 top = -3700
 material = "door.dark"
 art_from = "ROOM1060:5"
-art_picture = "door-walnut-4p-v3"   # the hall's four-panel walnut door redrawn at 2K x 4K (build/texgen): the
+art_picture = "door-walnut-4p-v4"   # the hall's four-panel walnut door redrawn at 2K x 4K (build/texgen): the
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # mansion's
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # lit door
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # with real

@@ -426,6 +426,54 @@ def front_fittings(mesh, o, floor, use, front):
         mesh.box(tuple(np.minimum(a, b)), tuple(np.maximum(a, b)), iron)
 
 
+def firebox_fireplace(mesh, o, floor, line, out, use):
+    """A box fireplace on a wall with a real firebox (reading `firebox =
+    { depth = 380, lining = "soot", grate = "iron" }`): the body is built
+    round an opening `opening = [width, height]` centred in its span (two
+    jambs and a lintel in front, the full width behind the firebox), lined
+    with soot on its back, sides and roof, a hearth slab at its mouth and a
+    three-bar grate standing in it. `line` is the wall's plane, `out` +1 or
+    -1: the direction into the room along its normal axis."""
+    side = o["wall"]
+    a, b = o["span"]
+    depth, mantel = o.get("depth", 700), o.get("mantel", -1500)
+    ow, oh = o.get("opening", (1400, 1100))
+    fb = o["firebox"] if isinstance(o["firebox"], dict) else {}
+    fd = fb.get("depth", 380)
+    if not (0 < fd < depth) or not (0 < ow < b - a) or not (0 < oh < floor - mantel):
+        raise ValueError("fireplace firebox needs 0 < depth < body depth and an opening inside the body")
+    stone, lining, metal = use(o.get("material", "stone")), use(fb.get("lining", "soot")), use(fb.get("grate", "iron"))
+    cu = (a + b) / 2
+    u0, u1 = cu - ow / 2, cu + ow / 2
+
+    def box(ua, ub, wa, wb, top, bottom, mat, omit=()):
+        # u along the wall, w out from its plane (0 .. depth), y down.
+        w0, w1 = sorted((line + out * wa, line + out * wb))
+        if side in ("west", "east"):
+            mesh.box((w0, top, ua), (w1, bottom, ub), mat, omit=omit)
+        else:
+            mesh.box((ua, top, w0), (ub, bottom, w1), mat, omit=omit)
+    back = depth - fd
+    box(a, b, 0, back, mantel, floor, stone, omit=("bottom",))                 # behind the firebox
+    box(a, u0, back, depth, mantel, floor, stone, omit=("bottom",))            # jambs
+    box(u1, b, back, depth, mantel, floor, stone, omit=("bottom",))
+    box(u0, u1, back, depth, mantel, floor - oh, stone)                         # lintel over the mouth
+    box(a - 120, b + 120, 0, depth + 60, mantel - 150, mantel, stone)        # mantel shelf
+    t = 20                                                                      # soot lining, inside the opening
+    box(u0, u1, back, back + t, floor - oh, floor, lining, omit=("bottom",))
+    box(u0, u0 + t, back + t, depth, floor - oh, floor, lining, omit=("bottom",))
+    box(u1 - t, u1, back + t, depth, floor - oh, floor, lining, omit=("bottom",))
+    box(u0 + t, u1 - t, back + t, depth, floor - oh, floor - oh + t, lining)
+    box(u0 + t, u1 - t, back + t, depth, floor - 20, floor, lining, omit=("bottom",))   # sooty floor of the box
+    box(a - 60, b + 60, depth, depth + 260, floor - 40, floor, stone, omit=("bottom",))  # hearth slab
+    gy = floor - 20                                                             # grate: three bars on two legs
+    for k in range(3):
+        w = back + fd * (0.35 + 0.18 * k)
+        box(u0 + 120, u1 - 120, w - 18, w + 18, gy - 260 + 40 * k, gy - 230 + 40 * k, metal)
+    for uu in (u0 + 140, u1 - 176):
+        box(uu, uu + 36, back + fd * 0.3, back + fd * 0.75, gy - 230, gy, metal, omit=("bottom",))
+
+
 def bell_lamp(mesh, wall_point, out_dir, use, glass="shade.bell", metal="brass", arm="iron", shape="bell"):
     """A wall lamp of the 2F stairs: a brass octagonal backplate, a black
     iron arm that leaves the plate low, curls out and up into a scroll and
@@ -1056,25 +1104,35 @@ def dining_chair(mesh, o, floor, use):
 
 
 def arch_panel(mesh, line_point, along_dir, out_dir, a, b, bottom, spring, crown, use, material, rim="wood",
-               depth=30, rim_radius=28):
+               depth=30, rim_radius=28, pointed=False):
     """A shallow recess panel with a segmental-arch head on a wall (ROOM1060's
     south wall either side of the entrance): a closed slab `depth` thick from
     the wall, its outline [a, b] along the wall from `bottom` up to `spring`
     at the sides and `crown` at the middle (room y down), and a round wooden
     rim along its arch and sides. `line_point` is a point of the wall's
     plane; `along_dir`, `out_dir` unit (x, z) along the wall and into the
-    room."""
+    room. `pointed`: a two-centred (Gothic) head instead, its arcs centred on
+    the springing line and meeting at the crown (needs a rise >= half the span)."""
     o = np.array(line_point, float)
     eu = np.array((along_dir[0], 0.0, along_dir[1]))
     n = np.array((out_dir[0], 0.0, out_dir[1]))
     up = np.array((0.0, -1.0, 0.0))
     half, rise = (b - a) / 2, spring - crown
-    radius = (half * half + rise * rise) / (2 * rise)
     steps = 12
     arc = []
-    for k in range(steps + 1):
-        u = -half + 2 * half * k / steps
-        arc.append((half + u, (spring - crown) - (radius - math.sqrt(max(radius * radius - u * u, 0.0)))))
+    if pointed:
+        if rise < half:
+            raise ValueError("a pointed arch_panel needs its crown at least half its span above the spring")
+        radius = (rise * rise + half * half) / (2 * half)
+        inner = radius - half          # each arc's centre, on the other side of the axis
+        for k in range(steps + 1):
+            u = -half + 2 * half * k / steps
+            arc.append((half + u, math.sqrt(max(radius * radius - (abs(u) + inner) ** 2, 0.0))))
+    else:
+        radius = (half * half + rise * rise) / (2 * rise)
+        for k in range(steps + 1):
+            u = -half + 2 * half * k / steps
+            arc.append((half + u, (spring - crown) - (radius - math.sqrt(max(radius * radius - u * u, 0.0)))))
     h0 = bottom - spring
     outline = [(0.0, 0.0), (2 * half, 0.0)] + [(u, h0 + v) for u, v in reversed(arc)]
     origin = o + eu * a

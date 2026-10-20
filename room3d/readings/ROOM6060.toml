@@ -419,7 +419,7 @@ span = [16000, 17800]
 top = -3300
 material = "door"
 art_from = 4   # black in every camera's art: the gallery's single panelled door (door 4, lit in ROOM2030 cam3)
-art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+art_picture = "door-walnut-4p-v4"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
@@ -441,7 +441,7 @@ span = [18600, 19800]
 top = -3300
 material = "door"
 art_from = 4   # behind its column in every camera: the gallery's single panelled door (door 4)
-art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+art_picture = "door-walnut-4p-v4"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
@@ -463,7 +463,7 @@ art_dy = -6800
 art_rebuild_below = [0.50, 0.43]   # below the lock rail every camera has black: its top rail and upper panels repeat down
 art_repairs = [{ source = [0.0, 0.25, 0.11, 0.37], target = [0.0, 0.36, 0.12, 0.51], match_light = true },   # the photographed knob: the stile above it
                { source = [0.0, 0.80, 0.11, 0.91], target = [0.0, 0.91, 0.11, 0.98], match_light = true }]  # its copy the rebuild carried down
-art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+art_picture = "door-walnut-4p-v4"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild
@@ -477,7 +477,7 @@ bottom = -6800
 top = -10630
 material = "door"
 art_from = 4   # its own cut held the wainscot and two sconces (the leaf is dark in cam4): door 4, the same door
-art_picture = "door-walnut-4p-v3"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
+art_picture = "door-walnut-4p-v4"   # the art's four-panel walnut door redrawn at 2K x 4K (build/texgen), whole: every
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },   # camera's lower
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },    # half is black
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },     # and the rebuild

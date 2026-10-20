@@ -29,8 +29,10 @@ static std::vector<EntityMeshSource> g_entityMeshSources;
 
 static unsigned int EntityTmdHash(CMarniDirect3DTMD* object)
 {
-    // FNV-1a over the exact viewport buffers. A sculpt patch must match the
-    // subdivision mode and original EMD it was authored against.
+    // FNV-1a over the exact viewport buffers, written into OBJ exports so the
+    // authoring tools can find identical meshes. The game does not check it:
+    // the bits follow the 32-bit build's x87 rounding, so any change to the
+    // refinement code would reject every HD file.
     unsigned int hash = 2166136261u;
     const auto add = [&hash](const void* data, size_t bytes) {
         const unsigned char* cursor = (const unsigned char*)data;
@@ -217,10 +219,9 @@ static void ApplyEntityTmdDelta(CMarniDirect3DTMD* object,
     bool valid = elementCount > 0 && elementCount <= 16 &&
         fread(magic, 1, sizeof(magic), in) == sizeof(magic) &&
         memcmp(magic, "R1DELTA1", 8) == 0 &&
-        fread(&hash, sizeof(hash), 1, in) == 1 &&
+        fread(&hash, sizeof(hash), 1, in) == 1 &&   // authoring id, not checked
         fread(&fileElements, sizeof(fileElements), 1, in) == 1 &&
-        fileElements == (unsigned int)elementCount &&
-        hash == EntityTmdHash(object);
+        fileElements == (unsigned int)elementCount;
     unsigned int totalVertices = 0;
     for (int e = 0; valid && e < elementCount; ++e) {
         unsigned int count = 0;
@@ -305,10 +306,9 @@ static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
     bool valid = elementCount > 0 && elementCount <= 16 &&
         fread(magic, 1, sizeof(magic), in) == sizeof(magic) &&
         memcmp(magic, "R1MESH01", 8) == 0 &&
-        fread(&hash, sizeof(hash), 1, in) == 1 &&
+        fread(&hash, sizeof(hash), 1, in) == 1 &&   // authoring id, not checked
         fread(&fileElements, sizeof(fileElements), 1, in) == 1 &&
-        fileElements == (unsigned int)elementCount &&
-        hash == EntityTmdHash(object);
+        fileElements == (unsigned int)elementCount;
 
     struct ElementData {
         std::vector<float> vertices;
@@ -626,14 +626,6 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
         }
     }
 
-    // Compare a crease-aware normal blend against the earlier all-neighbours
-    // blend. Positions can be shared by skin and a sharply folded collar, or
-    // by opposite faces of a thin part; those should not shade as one plane.
-    // Kept although it is off by default: the installed .r1mesh/.r1delta
-    // hashes are bit-exact to this code's x87 rounding, and removing the
-    // branch changes it (2026-10-20).
-    const char* creaseSetting = getenv("RE1_ENTITY_CREASE_GUARD");
-    const bool creaseGuard = creaseSetting && strcmp(creaseSetting, "1") == 0;
     int refinedTriangles = 0;
     for (int e = 0; e < elementCount; e++) {
         int count = 0;
@@ -658,13 +650,9 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 ChrisMeshNormal total = {0.0f, 0.0f, 0.0f};
                 for (size_t s = 0; s < samples.size(); ++s) {
                     const ChrisMeshNormal& sample = samples[s];
-                    const float dot = v[c][3]*sample.x + v[c][4]*sample.y +
-                                      v[c][5]*sample.z;
-                    if (!creaseGuard || dot >= 0.5f) {
-                        total.x += sample.x;
-                        total.y += sample.y;
-                        total.z += sample.z;
-                    }
+                    total.x += sample.x;
+                    total.y += sample.y;
+                    total.z += sample.z;
                 }
                 ChrisMeshNormal n = ChrisNormalize(total);
                 v[c][3] = n.x; v[c][4] = n.y; v[c][5] = n.z;

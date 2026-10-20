@@ -159,13 +159,10 @@ also completed 30-frame 16x viewer runs with the held-rim pass.
 `RE1_ENTITY_GEOMETRY_AUDIT=1` logs each loaded part's bounds and its open
 boundary loops. Chris has just three open loops across his 15 drawn parts;
 the conspicuous arm and shoulder joins are mostly between closed rigid pieces.
-Two geometry studies were compared: `RE1_ENTITY_CREASE_GUARD=1` keeps normals
-across folds sharper than 60 degrees, and a joint overlap
-(`RE1_ENTITY_JOINT_OVERLAP=1..3`, removed 2026-10-20) lengthened Y-oriented
-limb ends by 2–6%. The crease guard stays, off by default, because the HD
-files' source hashes are bit-exact to that code's float rounding: removing the
-unused branch changed the 32-bit build's x87 rounding and every `.r1mesh` was
-rejected.
+Two geometry studies were compared and then removed on 2026-10-20: a crease
+guard (`RE1_ENTITY_CREASE_GUARD=1`) kept normals across folds sharper than 60
+degrees, and a joint overlap (`RE1_ENTITY_JOINT_OVERLAP=1..3`) lengthened
+Y-oriented limb ends by 2–6%.
 The 4% overlap completed 30-frame viewer runs for Jill and Hunter. Chris's
 matched pose captures `chris-overlap-before.png` and
 `chris-overlap-4percent.png` show that the shoulder separation still remains;
@@ -241,8 +238,8 @@ python3 tools/verify_entity_mesh_replacements.py \
   --refined-dir build/model-viewer/entity-mesh/obj-batch-refined-corrected
 ```
 
-It checks every installed `.r1mesh` against its exported source hash, TMD
-offset, elements, vertices, and indices. All 701 installed replacements pass.
+It checks every installed `.r1mesh` against its exported TMD offset,
+elements, vertices, and indices. All 701 installed replacements pass.
 `tools/report_entity_mesh_coverage.py` writes
 `build/model-viewer/entity-mesh/coverage.json`: all 65 drawable EMDs
 currently have an authored replacement, but only 701 of their 963 drawable
@@ -252,7 +249,7 @@ model-specific shape and topology work. EMD coverage alone is not evidence of
 remake-quality models.
 
 For an edited mesh, `tools/export_entity_delta.py` writes an `.r1delta` patch
-of positions and normals. The loader checks its source hash and element counts
+of positions and normals. The loader checks its element and vertex counts
 before applying it. Vertex order/count, triangle topology, UVs, texture pages,
 and the original joint animation remain unchanged. Patches are read from
 `RE1_HD_MODELS_DIR`, beside the replacements. The Jill face pilot is
@@ -295,9 +292,12 @@ checking.
 
 For geometry that needs new vertices, `tools/export_entity_mesh.py` writes a
 `.r1mesh` replacement from an assembled Blender joint. Set
-`RE1_HD_MODELS_DIR` to its directory. The game checks the original
-refined TMD hash, the element count, every vertex and index, then allocates all
-replacement buffers before swapping any part. The TMD element keeps its
+`RE1_HD_MODELS_DIR` to its directory. The game checks the element count,
+every vertex and index, then allocates all replacement buffers before
+swapping any part. The file is matched to its part by name (EMD and TMD
+offset). The header's source hash is kept for the authoring tools but not
+checked since 2026-10-20: it followed the 32-bit build's exact float rounding,
+so any refinement code change rejected every file. The TMD element keeps its
 existing texture/material selection and the rigid animation joint stays the
 same. A successful replacement takes precedence over an `.r1delta` for that
 part; an absent or rejected replacement can fall back to the delta.

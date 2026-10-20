@@ -8,13 +8,13 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 |---|---|---|---|---|---|---|---|
 | door.0 | door | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room20b0/orbit/door.0/close-00.png |
 | door.1 | door | pass | pass | 5/5 | - | fixed | build/qa-all/gate/room20b0/orbit/door.1/close-00.png |
-| object.0 | fireplace | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room20b0/orbit/object.0/close-00.png |
+| object.0 | fireplace | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20b0/orbit/object.0/close-00.png |
 | object.1 | box | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20b0/orbit/object.1/close-00.png |
 | object.2 | box | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room20b0/orbit/object.2/close-00.png |
 | object.3 | box | pass | pass | 11/11 | - | fixed | build/qa-all/gate/room20b0/orbit/object.3/close-00.png |
 | object.4 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20b0/orbit/object.4/close-00.png |
 | object.5 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20b0/orbit/object.5/close-00.png |
-| object.6 | box | pass | pass | 11/11 | - | fixed | build/qa-all/gate/room20b0/orbit/object.6/close-00.png |
+| object.6 | box | pass | pass | 10/10 | - | fixed | build/qa-all/gate/room20b0/orbit/object.6/close-00.png |
 | object.7 | rug | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20b0/orbit/object.7/close-00.png |
 | painting.0 | painting | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20b0/orbit/painting.0/close-00.png |
 | painting.1 | painting | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20b0/orbit/painting.1/close-00.png |

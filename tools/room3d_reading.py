@@ -1399,10 +1399,12 @@ class Builder:
                     zrail = zone.get("chair_rail", rail)
                     if isinstance(zrail, list):
                         # A profiled rail, [[height, depth], ...] from its foot
-                        # up, standing on the dado's top.
+                        # up, standing on the dado's top; depth 0 is a gap of
+                        # bare wall (a band between a low trim and a top rail).
                         y = floor - zdado
                         for height, depth in zrail:
-                            skirting_box(mesh, side, fixed, p0, p1, height, depth, trim, floor=y, raised=True)
+                            if depth > 0:
+                                skirting_box(mesh, side, fixed, p0, p1, height, depth, trim, floor=y, raised=True)
                             y -= height
                     elif zrail:
                         skirting_box(mesh, side, fixed, p0, p1, 80, 40, trim, floor=floor - zdado + 80, raised=True)
@@ -2869,9 +2871,13 @@ class Builder:
                 point = (line, 0.0, 0.0) if side in ("west", "east") else (0.0, 0.0, line)
                 furniture.arch_panel(mesh, point, along, (d[0], d[2]), a_, b_, o["bottom"], o["spring"], o["crown"],
                                      self.use, o.get("material", "plaster"), rim=o.get("rim", "wood"),
-                                     depth=o.get("depth", 30))
+                                     depth=o.get("depth", 30), pointed=bool(o.get("pointed", False)))
             elif kind == "vase":
                 furniture.vase_on_stand(mesh, o, floor, self.use)
+            elif kind == "fireplace" and o.get("firebox"):
+                d = SIDES[o["wall"]]
+                furniture.firebox_fireplace(mesh, o, floor, o.get("line", self._wall_line(o["wall"], sum(o["span"]) / 2)),
+                                            d[0] if o["wall"] in ("west", "east") else d[2], self.use)
             elif kind == "fireplace":
                 side = o["wall"]
                 a, b = o["span"]

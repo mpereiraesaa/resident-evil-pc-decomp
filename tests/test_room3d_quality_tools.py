@@ -1101,6 +1101,75 @@ class StretchTests(unittest.TestCase):
             self.assertNotIn('action_zone', load_reading(upper))   # slots belong to one RDT room
 
 
+class ArchPanelTests(unittest.TestCase):
+    """Blind arch panels: segmental heads, or `pointed` two-centred ones."""
+    PANEL = ('[[object]]\nkind = "arch_panel"\nwall = "south"\nline = 2250\nspan = [3000, 5000]\n'
+             'bottom = -1200\nspring = -3000\ncrown = -4200\nmaterial = "marble.panel"\nrim = "wood"\n')
+
+    @staticmethod
+    def panel_points(mesh):
+        pts, current = [], None
+        verts = []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(v) for v in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                current = line.split()[1]
+            elif line.startswith('f ') and current == 'marble.panel':
+                pts += [verts[int(t.split('/')[0]) - 1] for t in line.split()[1:]]
+        return pts
+
+    def test_pointed_head_meets_in_a_point_at_the_crown(self):
+        _, round_ = build(self.PANEL)
+        _, pointed = build(self.PANEL + 'pointed = true\n')
+        for mesh in (round_, pointed):
+            ys = [p[1] for p in self.panel_points(mesh)]
+            self.assertAlmostEqual(min(ys), -4200, delta=1)       # both reach the crown
+        def height_at(mesh, x):
+            return min(p[1] for p in self.panel_points(mesh) if abs(p[0] - x) < 1)
+        # a quarter of the way along, the pointed head is lower than the round one (it rises to a point)
+        quarter = 3000 + 2000 * 3 / 12
+        self.assertGreater(height_at(pointed, quarter), height_at(round_, quarter))
+        with self.assertRaises(ValueError):
+            build(self.PANEL.replace('crown = -4200', 'crown = -3500') + 'pointed = true\n')
+
+
+class FireboxTests(unittest.TestCase):
+    """`firebox` on a box fireplace: a real recessed opening, lined, with a grate."""
+    FIRE = ('[[object]]\nkind = "fireplace"\nwall = "south"\nspan = [3000, 5000]\ndepth = 650\nmantel = -1640\n'
+            'opening = [800, 950]\nmaterial = "stone.body"\n')
+
+    @staticmethod
+    def faces_by_material(mesh):
+        out, verts, current = {}, [], None
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(v) for v in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                current = line.split()[1]
+            elif line.startswith('f '):
+                out.setdefault(current, []).append([verts[int(t.split('/')[0]) - 1] for t in line.split()[1:]])
+        return out
+
+    def test_opening_is_recessed_and_lined(self):
+        _, mesh = build(self.FIRE + 'firebox = { depth = 380, lining = "soot.box", grate = "iron.grate" }\n')
+        faces = self.faces_by_material(mesh)
+        front = 2250 + 650
+        # no body face closes the mouth: none spans its centre at the front plane
+        for f in faces['stone.body']:
+            xs, ys, zs = zip(*f)
+            closes = (max(zs) - min(zs) < 1 and abs(zs[0] - front) < 1 and min(xs) < 4000 < max(xs)
+                      and min(ys) < -400 < max(ys))
+            self.assertFalse(closes)
+        back = min(min(p[2] for p in f) for f in faces['soot.box'])
+        self.assertAlmostEqual(back, front - 380, delta=1)          # the lining's back wall, 380 in
+        self.assertIn('iron.grate', faces)
+        _, plain = build(self.FIRE)
+        self.assertIn('soot', self.faces_by_material(plain))          # default: the old flat soot face
+        with self.assertRaises(ValueError):
+            build(self.FIRE + 'firebox = { depth = 700 }\n')
+
+
 class BellLampTests(unittest.TestCase):
     """The 2F stairs' bell lamps; `arm` picks the curled arm's metal."""
     LAMP = '[[wall_lamp]]\nstyle = "bell"\nwall = "west"\nat = [-2400, 5000]\n'

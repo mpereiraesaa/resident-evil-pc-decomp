@@ -8,7 +8,7 @@ seed = 2110
 static_paint = true   # one texture per material (projected, the rug fell back to a procedural pattern)
 door_art = true
 static_gain = 1.6
-static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "glass.mirror" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5 }
+static_brightness = { "plaster" = 1.6, "plaster.chimney" = 0.9, "steel.mirror" = 0.9, "stone.firebox" = 0.45, "wood.board" = 0.6, "marble.surround" = 0.5 }
 vertex_headroom = true
 door_light = 1.0
 [[exemplar]]          # the yellowed stained plaster: the north wall west of the teal door (cam0)
@@ -97,6 +97,7 @@ span = [4620, 6400]
 depth = 650
 mantel = -1640
 opening = [800, 950]
+firebox = { depth = 380, lining = "stone.firebox", grate = "steel" }   # cam2 looks into it: grey stone, a pale grate
 material = "plaster.chimney"
 group = "chimney"
 [[object]]
@@ -121,7 +122,7 @@ line = 2400
 span = [4950, 5940]
 y = [-3340, -2430]
 lean = 200
-material = "glass.mirror"
+material = "steel.mirror"
 art = false         # the art's mirror is turned in its own plane: any cut of it sat skewed in the frame
 frame = "wood"
 group = "chimney"
@@ -190,7 +191,7 @@ texture = "peeling-plaster-rust"   # cam1 square came out grey-green on it)
 tile = 1600
 side = 800
 [[exemplar]]        # the mirror's dull warm-grey glass (build/texgen/library/tarnished-mirror.png)
-material = "glass.mirror"
+material = "steel.mirror"
 texture = "tarnished-mirror"
 tile = 1200
 side = 600
@@ -199,6 +200,11 @@ material = "wood.board"
 texture = "golden-walnut"
 tile = 1600
 side = 800
+[[exemplar]]        # the firebox's grey stone lining (build/texgen/library/stained-grey-plaster.png)
+material = "stone.firebox"
+texture = "stained-grey-plaster"
+tile = 1200
+side = 600
 [[exemplar]]        # the fireplace surround: pale grey stone (build/texgen/library/dining-marble-grey.png)
 material = "marble.surround"
 texture = "dining-marble-grey"

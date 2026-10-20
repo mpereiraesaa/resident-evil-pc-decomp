@@ -108,7 +108,7 @@ wall = "west"
 span = [2900, 4500]
 top = -3300
 material = "door"
-art_picture = "door-walnut-4p-v3"
+art_picture = "door-walnut-4p-v4"   # texgen/door4p.py: v3 had dark blotches in every panel
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
@@ -120,7 +120,7 @@ wall = "west"
 span = [11000, 13200]
 top = -3300
 material = "door"
-art_picture = "door-walnut-4p-v3"
+art_picture = "door-walnut-4p-v4"   # texgen/door4p.py: v3 had dark blotches in every panel
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
@@ -132,7 +132,7 @@ wall = "north"
 span = [2300, 4300]
 top = -3300
 material = "door"
-art_picture = "door-walnut-4p-v3"
+art_picture = "door-walnut-4p-v4"   # texgen/door4p.py: v3 had dark blotches in every panel
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
@@ -144,7 +144,7 @@ wall = "north"
 span = [12300, 14700]
 top = -3300
 material = "door"
-art_picture = "door-walnut-4p-v3"
+art_picture = "door-walnut-4p-v4"   # texgen/door4p.py: v3 had dark blotches in every panel
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
@@ -156,7 +156,7 @@ wall = "south"
 span = [11400, 13500]
 top = -3300
 material = "door"
-art_picture = "door-walnut-4p-v3"
+art_picture = "door-walnut-4p-v4"   # texgen/door4p.py: v3 had dark blotches in every panel
 leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
                { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
                { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },

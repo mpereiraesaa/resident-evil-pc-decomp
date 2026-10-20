@@ -1,0 +1,10200 @@
+{
+  "status": "PRIVATE candidate F, not adopted/installed/room accepted",
+  "baseline_recipe": "ROOM10B0-gallery-rail-candidate-v1.json, candidate D; expand that recipe first",
+  "baseline_owned_commit": "2fcea4b",
+  "evidence": "build/qa/mansion-codex/polish-20261020-gallery-rail/physical-trial-f",
+  "exact_delta": {
+    "replace_objects": {
+      "166": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8009,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          8009,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "b4fce1f00199ec73"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "168": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          7459,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          7459,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "2180c855828133ee"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "170": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          6937,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          6937,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "d9586d88d42909f1"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "172": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          6423,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          6423,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "73b208fb16357db5"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "174": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          5934,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          5934,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "2fdbf932c4824d6f"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "176": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          5468,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          5468,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "ac313c372ad30cdd"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "178": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          5017,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          5017,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "015143b69dfcca98"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "180": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          4579,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          4579,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "529700ca1e03e91e"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "182": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          4138,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          4138,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "8a64b85ac6edfbb1"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "184": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          3711,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          3711,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "25ed86d2e8ae1f4a"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "186": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          3303,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          3303,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "b64950b5c83cb0ee"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "188": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          2907,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          2907,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "cbb5597f1148da9a"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "190": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          2529,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          2529,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "3e3680d5f5b7a0ed"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "192": {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          2155,
+          -7000.0,
+          13105
+        ],
+        "to": [
+          2155,
+          -8200.0,
+          13105
+        ],
+        "via": {
+          "$array": "c1a1e87631187c7b"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.gallery_rail"
+      },
+      "132": {
+        "kind": "panel",
+        "corners": [
+          [
+            8499.0,
+            -6487.692307692308,
+            13300.0
+          ],
+          [
+            8499.0,
+            -6800.0,
+            13300.0
+          ],
+          [
+            8499.0,
+            -3000.0,
+            17100.0
+          ],
+          [
+            8499.0,
+            -2687.6923076923076,
+            17100.0
+          ]
+        ],
+        "thickness": 30,
+        "material": "wood",
+        "back_material": "wood",
+        "edge_material": "wood",
+        "group": "stairs.string"
+      },
+      "133": {
+        "kind": "panel",
+        "corners": [
+          [
+            10851.0,
+            -2687.6923076923076,
+            17100.0
+          ],
+          [
+            10851.0,
+            -3000.0,
+            17100.0
+          ],
+          [
+            10851.0,
+            -6800.0,
+            13300.0
+          ],
+          [
+            10851.0,
+            -6487.692307692308,
+            13300.0
+          ]
+        ],
+        "thickness": 30,
+        "material": "wood",
+        "back_material": "wood",
+        "edge_material": "wood",
+        "group": "stairs.string"
+      },
+      "134": {
+        "kind": "panel",
+        "corners": [
+          [
+            8500.0,
+            -2687.6923076923076,
+            17100.0
+          ],
+          [
+            10850.0,
+            -2687.6923076923076,
+            17100.0
+          ],
+          [
+            10850.0,
+            -6487.692307692308,
+            13300.0
+          ],
+          [
+            8500.0,
+            -6487.692307692308,
+            13300.0
+          ]
+        ],
+        "thickness": 20,
+        "material": "wood",
+        "back_material": "wood",
+        "edge_material": "wood",
+        "group": "stairs.string"
+      },
+      "135": {
+        "kind": "panel",
+        "corners": [
+          [
+            8500.0,
+            -3000.0,
+            17100.0
+          ],
+          [
+            10850.0,
+            -3000.0,
+            17100.0
+          ],
+          [
+            10850.0,
+            -2687.6923076923076,
+            17100.0
+          ],
+          [
+            8500.0,
+            -2687.6923076923076,
+            17100.0
+          ]
+        ],
+        "thickness": 20,
+        "material": "wood",
+        "back_material": "wood",
+        "edge_material": "wood",
+        "group": "stairs.string"
+      },
+      "136": {
+        "kind": "panel",
+        "corners": [
+          [
+            8500.0,
+            -6487.692307692308,
+            13300.0
+          ],
+          [
+            10850.0,
+            -6487.692307692308,
+            13300.0
+          ],
+          [
+            10850.0,
+            -6507.692307692308,
+            13300.0
+          ],
+          [
+            8500.0,
+            -6507.692307692308,
+            13300.0
+          ]
+        ],
+        "thickness": 20,
+        "material": "wood",
+        "back_material": "wood",
+        "edge_material": "wood",
+        "group": "stairs.string"
+      }
+    },
+    "append_after_object_count": 217,
+    "append_objects": [
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8647.0,
+            -4500.0,
+            17260.0
+          ],
+          [
+            8647.0,
+            -4500.0,
+            17100.0
+          ],
+          [
+            8647.0,
+            -4430.0,
+            17100.0
+          ],
+          [
+            8647.0,
+            -4430.0,
+            17260.0
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8625.0,
+            -4430.0,
+            17260.0
+          ],
+          [
+            8625.0,
+            -4430.0,
+            17100.0
+          ],
+          [
+            8625.0,
+            -4400.0,
+            17100.0
+          ],
+          [
+            8625.0,
+            -4400.0,
+            17260.0
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -4520.0,
+            17260.0
+          ],
+          [
+            8637.0,
+            -4520.0,
+            17100.0
+          ],
+          [
+            8637.0,
+            -4500.0,
+            17100.0
+          ],
+          [
+            8637.0,
+            -4500.0,
+            17260.0
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8503.0,
+            -4500.0,
+            17260.0
+          ],
+          [
+            8503.0,
+            -4500.0,
+            17100.0
+          ],
+          [
+            8513.0,
+            -4520.0,
+            17100.0
+          ],
+          [
+            8513.0,
+            -4520.0,
+            17260.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -4520.0,
+            17260.0
+          ],
+          [
+            8637.0,
+            -4520.0,
+            17100.0
+          ],
+          [
+            8647.0,
+            -4500.0,
+            17100.0
+          ],
+          [
+            8647.0,
+            -4500.0,
+            17260.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8647.0,
+            -4500.0,
+            17100.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -8230.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -4430.0,
+            17100.0
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.upper.slope",
+        "back_material": "wood.rail.upper.slope",
+        "edge_material": "wood.rail.upper.slope",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8625.0,
+            -4430.0,
+            17100.0
+          ],
+          [
+            8625.0,
+            -8230.0,
+            13300.0
+          ],
+          [
+            8625.0,
+            -8200.0,
+            13300.0
+          ],
+          [
+            8625.0,
+            -4400.0,
+            17100.0
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.upper.slope",
+        "back_material": "wood.rail.upper.slope",
+        "edge_material": "wood.rail.upper.slope",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -4520.0,
+            17100.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -4500.0,
+            17100.0
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.upper.slope",
+        "back_material": "wood.rail.upper.slope",
+        "edge_material": "wood.rail.upper.slope",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8503.0,
+            -4500.0,
+            17100.0
+          ],
+          [
+            8503.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8513.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8513.0,
+            -4520.0,
+            17100.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.slope",
+        "back_material": "wood.rail.upper.slope",
+        "edge_material": "wood.rail.upper.slope",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -4520.0,
+            17100.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -4500.0,
+            17100.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.slope",
+        "back_material": "wood.rail.upper.slope",
+        "edge_material": "wood.rail.upper.slope",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8230.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8230.0,
+            13300.0
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8625.0,
+            -8230.0,
+            13300.0
+          ],
+          [
+            8625.0,
+            -8230.0,
+            13105.0
+          ],
+          [
+            8625.0,
+            -8200.0,
+            13105.0
+          ],
+          [
+            8625.0,
+            -8200.0,
+            13300.0
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13105.0
+          ],
+          [
+            8637.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8637.0,
+            -8300.0,
+            13300.0
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8503.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8503.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8513.0,
+            -8320.0,
+            13105.0
+          ],
+          [
+            8513.0,
+            -8320.0,
+            13300.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.turn",
+        "back_material": "wood.rail.upper.turn",
+        "edge_material": "wood.rail.upper.turn",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8430,
+          17115,
+          8720,
+          17405
+        ],
+        "top": -3160,
+        "bottom": -3000,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8455,
+          17140,
+          8695,
+          17380
+        ],
+        "top": -3220,
+        "bottom": -3160,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8475,
+          17160,
+          8675,
+          17360
+        ],
+        "top": -4490,
+        "bottom": -3220,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          17148,
+          8687,
+          17372
+        ],
+        "top": -4530,
+        "bottom": -4490,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8430,
+          17115,
+          8720,
+          17405
+        ],
+        "top": -4570,
+        "bottom": -4530,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8450,
+          17135,
+          8700,
+          17385
+        ],
+        "top": -4610,
+        "bottom": -4570,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          17185,
+          8687,
+          17210
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          17310,
+          8687,
+          17335
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          17185,
+          8687,
+          17335
+        ],
+        "top": -4440,
+        "bottom": -4415,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8675,
+          17185,
+          8687,
+          17335
+        ],
+        "top": -3295,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          17185,
+          8475,
+          17210
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          17310,
+          8475,
+          17335
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          17185,
+          8475,
+          17335
+        ],
+        "top": -4440,
+        "bottom": -4415,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8463,
+          17185,
+          8475,
+          17335
+        ],
+        "top": -3295,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          17360,
+          8525,
+          17372
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8625,
+          17360,
+          8650,
+          17372
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          17360,
+          8650,
+          17372
+        ],
+        "top": -4440,
+        "bottom": -4415,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          17360,
+          8650,
+          17372
+        ],
+        "top": -3295,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          17148,
+          8525,
+          17160
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8625,
+          17148,
+          8650,
+          17160
+        ],
+        "top": -4440,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          17148,
+          8650,
+          17160
+        ],
+        "top": -4440,
+        "bottom": -4415,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8500,
+          17148,
+          8650,
+          17160
+        ],
+        "top": -3295,
+        "bottom": -3270,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575,
+          -4610,
+          17260
+        ],
+        "to": [
+          8575,
+          -4655,
+          17260
+        ],
+        "via": [
+          [
+            8575,
+            -4630,
+            17260
+          ]
+        ],
+        "radii": [
+          [
+            70,
+            70
+          ],
+          [
+            55,
+            55
+          ],
+          [
+            45,
+            45
+          ]
+        ],
+        "segments": 32,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575,
+          -4655,
+          17260
+        ],
+        "to": [
+          8575,
+          -4870,
+          17260
+        ],
+        "via": [
+          [
+            8575,
+            -4675,
+            17260
+          ],
+          [
+            8575,
+            -4710,
+            17260
+          ],
+          [
+            8575,
+            -4750,
+            17260
+          ],
+          [
+            8575,
+            -4800,
+            17260
+          ],
+          [
+            8575,
+            -4835,
+            17260
+          ],
+          [
+            8575,
+            -4860,
+            17260
+          ]
+        ],
+        "radii": [
+          [
+            45,
+            45
+          ],
+          [
+            85,
+            85
+          ],
+          [
+            105,
+            105
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            100,
+            100
+          ],
+          [
+            75,
+            75
+          ],
+          [
+            40,
+            40
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "segments": 32,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          16901.846153846152,
+          8627.0,
+          17005.846153846152
+        ],
+        "top": -3492.3076923076924,
+        "bottom": -3292.3076923076924,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -3492.3076923076924,
+          16953.846153846152
+        ],
+        "to": [
+          8575.0,
+          -4546.153846153848,
+          16953.846153846152
+        ],
+        "via": {
+          "$array": "d1bc7e254d675c61"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          16609.53846153846,
+          8627.0,
+          16713.53846153846
+        ],
+        "top": -3784.6153846153848,
+        "bottom": -3584.6153846153848,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -3784.6153846153848,
+          16661.53846153846
+        ],
+        "to": [
+          8575.0,
+          -4838.461538461539,
+          16661.53846153846
+        ],
+        "via": {
+          "$array": "4285aec6b341c88a"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          16024.923076923076,
+          8627.0,
+          16128.923076923076
+        ],
+        "top": -4369.2307692307695,
+        "bottom": -4169.2307692307695,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -4369.2307692307695,
+          16076.923076923076
+        ],
+        "to": [
+          8575.0,
+          -5423.076923076924,
+          16076.923076923076
+        ],
+        "via": {
+          "$array": "80d84c89e7ceaef1"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          15732.615384615385,
+          8627.0,
+          15836.615384615385
+        ],
+        "top": -4661.538461538462,
+        "bottom": -4461.538461538462,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -4661.538461538462,
+          15784.615384615385
+        ],
+        "to": [
+          8575.0,
+          -5715.384615384615,
+          15784.615384615385
+        ],
+        "via": {
+          "$array": "bf1470d6fb201b88"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          15440.307692307691,
+          8627.0,
+          15544.307692307691
+        ],
+        "top": -4953.846153846154,
+        "bottom": -4753.846153846154,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -4953.846153846154,
+          15492.307692307691
+        ],
+        "to": [
+          8575.0,
+          -6007.6923076923085,
+          15492.307692307691
+        ],
+        "via": {
+          "$array": "0061ca322af38042"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          15148.0,
+          8627.0,
+          15252.0
+        ],
+        "top": -5246.153846153846,
+        "bottom": -5046.153846153846,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -5246.153846153846,
+          15200.0
+        ],
+        "to": [
+          8575.0,
+          -6300.0,
+          15200.0
+        ],
+        "via": {
+          "$array": "7fdeee73daf2a167"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          14563.384615384615,
+          8627.0,
+          14667.384615384615
+        ],
+        "top": -5830.7692307692305,
+        "bottom": -5630.7692307692305,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -5830.7692307692305,
+          14615.384615384615
+        ],
+        "to": [
+          8575.0,
+          -6884.615384615385,
+          14615.384615384615
+        ],
+        "via": {
+          "$array": "e729f4357714950a"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          14271.076923076922,
+          8627.0,
+          14375.076923076922
+        ],
+        "top": -6123.076923076924,
+        "bottom": -5923.076923076924,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -6123.076923076924,
+          14323.076923076922
+        ],
+        "to": [
+          8575.0,
+          -7176.923076923078,
+          14323.076923076922
+        ],
+        "via": {
+          "$array": "24f3717c4fe2f7b5"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          13978.76923076923,
+          8627.0,
+          14082.76923076923
+        ],
+        "top": -6415.384615384615,
+        "bottom": -6215.384615384615,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -6415.384615384615,
+          14030.76923076923
+        ],
+        "to": [
+          8575.0,
+          -7469.2307692307695,
+          14030.76923076923
+        ],
+        "via": {
+          "$array": "5a688599b557e092"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          13686.461538461539,
+          8627.0,
+          13790.461538461539
+        ],
+        "top": -6707.692307692308,
+        "bottom": -6507.692307692308,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -6707.692307692308,
+          13738.461538461539
+        ],
+        "to": [
+          8575.0,
+          -7761.538461538461,
+          13738.461538461539
+        ],
+        "via": {
+          "$array": "0ccba9e2969c3e30"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "box",
+        "box": [
+          8523.0,
+          13248.0,
+          8627.0,
+          13352.0
+        ],
+        "top": -7000.0,
+        "bottom": -6800.0,
+        "material": "wood.rail.vertical",
+        "omit": [],
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      {
+        "kind": "pipe",
+        "sweep": true,
+        "sweep_up": [
+          1,
+          0,
+          0
+        ],
+        "from": [
+          8575.0,
+          -7000.0,
+          13300.0
+        ],
+        "to": [
+          8575.0,
+          -8200.0,
+          13300.0
+        ],
+        "via": {
+          "$array": "06b74b645e6a4408"
+        },
+        "radii": {
+          "$array": "8fcb7af034a58550"
+        },
+        "segments": 24,
+        "material": "wood.rail.vertical",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      }
+    ],
+    "replace_stair_2": {
+      "x": [
+        8500,
+        10850
+      ],
+      "z": [
+        13300,
+        17100
+      ],
+      "direction": "south",
+      "base": -3000,
+      "top": -6800,
+      "steps": 13,
+      "tread_material": "wood",
+      "string": false,
+      "open": true,
+      "soffit_material": "wood",
+      "rails": []
+    },
+    "materials": {
+      "wood.rail.upper.slope": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.rail.upper.turn": [
+        0.3,
+        0.2,
+        0.1
+      ]
+    },
+    "append_exemplars": [
+      {
+        "material": "wood.rail.upper.slope",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8
+      },
+      {
+        "material": "wood.rail.upper.turn",
+        "texture": "codex-stairwell-walnut-horizontal-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8
+      }
+    ]
+  },
+  "array_templates": {
+    "b4fce1f00199ec73": [
+      [
+        8009,
+        -7025.0,
+        13105
+      ],
+      [
+        8009,
+        -7040.0,
+        13105
+      ],
+      [
+        8009,
+        -7070.0,
+        13105
+      ],
+      [
+        8009,
+        -7120.0,
+        13105
+      ],
+      [
+        8009,
+        -7180.0,
+        13105
+      ],
+      [
+        8009,
+        -7200.0,
+        13105
+      ],
+      [
+        8009,
+        -7220.0,
+        13105
+      ],
+      [
+        8009,
+        -7240.0,
+        13105
+      ],
+      [
+        8009,
+        -7290.0,
+        13105
+      ],
+      [
+        8009,
+        -7380.0,
+        13105
+      ],
+      [
+        8009,
+        -7420.0,
+        13105
+      ],
+      [
+        8009,
+        -7450.0,
+        13105
+      ],
+      [
+        8009,
+        -7480.0,
+        13105
+      ],
+      [
+        8009,
+        -7490.0,
+        13105
+      ],
+      [
+        8009,
+        -7500.0,
+        13105
+      ],
+      [
+        8009,
+        -7510.0,
+        13105
+      ],
+      [
+        8009,
+        -7520.0,
+        13105
+      ],
+      [
+        8009,
+        -7540.0,
+        13105
+      ],
+      [
+        8009,
+        -7560.0,
+        13105
+      ],
+      [
+        8009,
+        -7570.0,
+        13105
+      ],
+      [
+        8009,
+        -7580.0,
+        13105
+      ],
+      [
+        8009,
+        -7595.0,
+        13105
+      ],
+      [
+        8009,
+        -7600.0,
+        13105
+      ],
+      [
+        8009,
+        -7615.0,
+        13105
+      ],
+      [
+        8009,
+        -7620.0,
+        13105
+      ],
+      [
+        8009,
+        -7640.0,
+        13105
+      ],
+      [
+        8009,
+        -7660.0,
+        13105
+      ],
+      [
+        8009,
+        -7680.0,
+        13105
+      ],
+      [
+        8009,
+        -7685.0,
+        13105
+      ],
+      [
+        8009,
+        -7700.0,
+        13105
+      ],
+      [
+        8009,
+        -7720.0,
+        13105
+      ],
+      [
+        8009,
+        -7730.0,
+        13105
+      ],
+      [
+        8009,
+        -7740.0,
+        13105
+      ],
+      [
+        8009,
+        -7760.0,
+        13105
+      ],
+      [
+        8009,
+        -7830.0,
+        13105
+      ],
+      [
+        8009,
+        -7920.0,
+        13105
+      ],
+      [
+        8009,
+        -7960.0,
+        13105
+      ],
+      [
+        8009,
+        -8020.0,
+        13105
+      ],
+      [
+        8009,
+        -8050.0,
+        13105
+      ],
+      [
+        8009,
+        -8100.0,
+        13105
+      ],
+      [
+        8009,
+        -8120.0,
+        13105
+      ],
+      [
+        8009,
+        -8140.0,
+        13105
+      ],
+      [
+        8009,
+        -8160.0,
+        13105
+      ],
+      [
+        8009,
+        -8180.0,
+        13105
+      ]
+    ],
+    "8fcb7af034a58550": [
+      [
+        20.0,
+        20.0
+      ],
+      [
+        20.0,
+        20.0
+      ],
+      [
+        25.0,
+        25.0
+      ],
+      [
+        29.0,
+        29.0
+      ],
+      [
+        35.0,
+        35.0
+      ],
+      [
+        42.538,
+        42.538
+      ],
+      [
+        44.313,
+        44.313
+      ],
+      [
+        45.0,
+        45.0
+      ],
+      [
+        44.186,
+        44.186
+      ],
+      [
+        39.0,
+        39.0
+      ],
+      [
+        30.0,
+        30.0
+      ],
+      [
+        26.29,
+        26.29
+      ],
+      [
+        24.0,
+        24.0
+      ],
+      [
+        22.197,
+        22.197
+      ],
+      [
+        22.0,
+        22.0
+      ],
+      [
+        28.095,
+        28.095
+      ],
+      [
+        36.0,
+        36.0
+      ],
+      [
+        39.424,
+        39.424
+      ],
+      [
+        43.0,
+        43.0
+      ],
+      [
+        42.029,
+        42.029
+      ],
+      [
+        41.0,
+        41.0
+      ],
+      [
+        38.429,
+        38.429
+      ],
+      [
+        32.0,
+        32.0
+      ],
+      [
+        29.253,
+        29.253
+      ],
+      [
+        22.0,
+        22.0
+      ],
+      [
+        22.779,
+        22.779
+      ],
+      [
+        32.0,
+        32.0
+      ],
+      [
+        38.642,
+        38.642
+      ],
+      [
+        43.449,
+        43.449
+      ],
+      [
+        44.0,
+        44.0
+      ],
+      [
+        45.026,
+        45.026
+      ],
+      [
+        45.879,
+        45.879
+      ],
+      [
+        46.0,
+        46.0
+      ],
+      [
+        45.85,
+        45.85
+      ],
+      [
+        44.79,
+        44.79
+      ],
+      [
+        38.0,
+        38.0
+      ],
+      [
+        30.053,
+        30.053
+      ],
+      [
+        27.0,
+        27.0
+      ],
+      [
+        22.855,
+        22.855
+      ],
+      [
+        22.0,
+        22.0
+      ],
+      [
+        22.0,
+        22.0
+      ],
+      [
+        35.0,
+        35.0
+      ],
+      [
+        41.066,
+        41.066
+      ],
+      [
+        45.0,
+        45.0
+      ],
+      [
+        48.021,
+        48.021
+      ],
+      [
+        50.0,
+        50.0
+      ]
+    ],
+    "2180c855828133ee": [
+      [
+        7459,
+        -7025.0,
+        13105
+      ],
+      [
+        7459,
+        -7040.0,
+        13105
+      ],
+      [
+        7459,
+        -7070.0,
+        13105
+      ],
+      [
+        7459,
+        -7120.0,
+        13105
+      ],
+      [
+        7459,
+        -7180.0,
+        13105
+      ],
+      [
+        7459,
+        -7200.0,
+        13105
+      ],
+      [
+        7459,
+        -7220.0,
+        13105
+      ],
+      [
+        7459,
+        -7240.0,
+        13105
+      ],
+      [
+        7459,
+        -7290.0,
+        13105
+      ],
+      [
+        7459,
+        -7380.0,
+        13105
+      ],
+      [
+        7459,
+        -7420.0,
+        13105
+      ],
+      [
+        7459,
+        -7450.0,
+        13105
+      ],
+      [
+        7459,
+        -7480.0,
+        13105
+      ],
+      [
+        7459,
+        -7490.0,
+        13105
+      ],
+      [
+        7459,
+        -7500.0,
+        13105
+      ],
+      [
+        7459,
+        -7510.0,
+        13105
+      ],
+      [
+        7459,
+        -7520.0,
+        13105
+      ],
+      [
+        7459,
+        -7540.0,
+        13105
+      ],
+      [
+        7459,
+        -7560.0,
+        13105
+      ],
+      [
+        7459,
+        -7570.0,
+        13105
+      ],
+      [
+        7459,
+        -7580.0,
+        13105
+      ],
+      [
+        7459,
+        -7595.0,
+        13105
+      ],
+      [
+        7459,
+        -7600.0,
+        13105
+      ],
+      [
+        7459,
+        -7615.0,
+        13105
+      ],
+      [
+        7459,
+        -7620.0,
+        13105
+      ],
+      [
+        7459,
+        -7640.0,
+        13105
+      ],
+      [
+        7459,
+        -7660.0,
+        13105
+      ],
+      [
+        7459,
+        -7680.0,
+        13105
+      ],
+      [
+        7459,
+        -7685.0,
+        13105
+      ],
+      [
+        7459,
+        -7700.0,
+        13105
+      ],
+      [
+        7459,
+        -7720.0,
+        13105
+      ],
+      [
+        7459,
+        -7730.0,
+        13105
+      ],
+      [
+        7459,
+        -7740.0,
+        13105
+      ],
+      [
+        7459,
+        -7760.0,
+        13105
+      ],
+      [
+        7459,
+        -7830.0,
+        13105
+      ],
+      [
+        7459,
+        -7920.0,
+        13105
+      ],
+      [
+        7459,
+        -7960.0,
+        13105
+      ],
+      [
+        7459,
+        -8020.0,
+        13105
+      ],
+      [
+        7459,
+        -8050.0,
+        13105
+      ],
+      [
+        7459,
+        -8100.0,
+        13105
+      ],
+      [
+        7459,
+        -8120.0,
+        13105
+      ],
+      [
+        7459,
+        -8140.0,
+        13105
+      ],
+      [
+        7459,
+        -8160.0,
+        13105
+      ],
+      [
+        7459,
+        -8180.0,
+        13105
+      ]
+    ],
+    "d9586d88d42909f1": [
+      [
+        6937,
+        -7025.0,
+        13105
+      ],
+      [
+        6937,
+        -7040.0,
+        13105
+      ],
+      [
+        6937,
+        -7070.0,
+        13105
+      ],
+      [
+        6937,
+        -7120.0,
+        13105
+      ],
+      [
+        6937,
+        -7180.0,
+        13105
+      ],
+      [
+        6937,
+        -7200.0,
+        13105
+      ],
+      [
+        6937,
+        -7220.0,
+        13105
+      ],
+      [
+        6937,
+        -7240.0,
+        13105
+      ],
+      [
+        6937,
+        -7290.0,
+        13105
+      ],
+      [
+        6937,
+        -7380.0,
+        13105
+      ],
+      [
+        6937,
+        -7420.0,
+        13105
+      ],
+      [
+        6937,
+        -7450.0,
+        13105
+      ],
+      [
+        6937,
+        -7480.0,
+        13105
+      ],
+      [
+        6937,
+        -7490.0,
+        13105
+      ],
+      [
+        6937,
+        -7500.0,
+        13105
+      ],
+      [
+        6937,
+        -7510.0,
+        13105
+      ],
+      [
+        6937,
+        -7520.0,
+        13105
+      ],
+      [
+        6937,
+        -7540.0,
+        13105
+      ],
+      [
+        6937,
+        -7560.0,
+        13105
+      ],
+      [
+        6937,
+        -7570.0,
+        13105
+      ],
+      [
+        6937,
+        -7580.0,
+        13105
+      ],
+      [
+        6937,
+        -7595.0,
+        13105
+      ],
+      [
+        6937,
+        -7600.0,
+        13105
+      ],
+      [
+        6937,
+        -7615.0,
+        13105
+      ],
+      [
+        6937,
+        -7620.0,
+        13105
+      ],
+      [
+        6937,
+        -7640.0,
+        13105
+      ],
+      [
+        6937,
+        -7660.0,
+        13105
+      ],
+      [
+        6937,
+        -7680.0,
+        13105
+      ],
+      [
+        6937,
+        -7685.0,
+        13105
+      ],
+      [
+        6937,
+        -7700.0,
+        13105
+      ],
+      [
+        6937,
+        -7720.0,
+        13105
+      ],
+      [
+        6937,
+        -7730.0,
+        13105
+      ],
+      [
+        6937,
+        -7740.0,
+        13105
+      ],
+      [
+        6937,
+        -7760.0,
+        13105
+      ],
+      [
+        6937,
+        -7830.0,
+        13105
+      ],
+      [
+        6937,
+        -7920.0,
+        13105
+      ],
+      [
+        6937,
+        -7960.0,
+        13105
+      ],
+      [
+        6937,
+        -8020.0,
+        13105
+      ],
+      [
+        6937,
+        -8050.0,
+        13105
+      ],
+      [
+        6937,
+        -8100.0,
+        13105
+      ],
+      [
+        6937,
+        -8120.0,
+        13105
+      ],
+      [
+        6937,
+        -8140.0,
+        13105
+      ],
+      [
+        6937,
+        -8160.0,
+        13105
+      ],
+      [
+        6937,
+        -8180.0,
+        13105
+      ]
+    ],
+    "73b208fb16357db5": [
+      [
+        6423,
+        -7025.0,
+        13105
+      ],
+      [
+        6423,
+        -7040.0,
+        13105
+      ],
+      [
+        6423,
+        -7070.0,
+        13105
+      ],
+      [
+        6423,
+        -7120.0,
+        13105
+      ],
+      [
+        6423,
+        -7180.0,
+        13105
+      ],
+      [
+        6423,
+        -7200.0,
+        13105
+      ],
+      [
+        6423,
+        -7220.0,
+        13105
+      ],
+      [
+        6423,
+        -7240.0,
+        13105
+      ],
+      [
+        6423,
+        -7290.0,
+        13105
+      ],
+      [
+        6423,
+        -7380.0,
+        13105
+      ],
+      [
+        6423,
+        -7420.0,
+        13105
+      ],
+      [
+        6423,
+        -7450.0,
+        13105
+      ],
+      [
+        6423,
+        -7480.0,
+        13105
+      ],
+      [
+        6423,
+        -7490.0,
+        13105
+      ],
+      [
+        6423,
+        -7500.0,
+        13105
+      ],
+      [
+        6423,
+        -7510.0,
+        13105
+      ],
+      [
+        6423,
+        -7520.0,
+        13105
+      ],
+      [
+        6423,
+        -7540.0,
+        13105
+      ],
+      [
+        6423,
+        -7560.0,
+        13105
+      ],
+      [
+        6423,
+        -7570.0,
+        13105
+      ],
+      [
+        6423,
+        -7580.0,
+        13105
+      ],
+      [
+        6423,
+        -7595.0,
+        13105
+      ],
+      [
+        6423,
+        -7600.0,
+        13105
+      ],
+      [
+        6423,
+        -7615.0,
+        13105
+      ],
+      [
+        6423,
+        -7620.0,
+        13105
+      ],
+      [
+        6423,
+        -7640.0,
+        13105
+      ],
+      [
+        6423,
+        -7660.0,
+        13105
+      ],
+      [
+        6423,
+        -7680.0,
+        13105
+      ],
+      [
+        6423,
+        -7685.0,
+        13105
+      ],
+      [
+        6423,
+        -7700.0,
+        13105
+      ],
+      [
+        6423,
+        -7720.0,
+        13105
+      ],
+      [
+        6423,
+        -7730.0,
+        13105
+      ],
+      [
+        6423,
+        -7740.0,
+        13105
+      ],
+      [
+        6423,
+        -7760.0,
+        13105
+      ],
+      [
+        6423,
+        -7830.0,
+        13105
+      ],
+      [
+        6423,
+        -7920.0,
+        13105
+      ],
+      [
+        6423,
+        -7960.0,
+        13105
+      ],
+      [
+        6423,
+        -8020.0,
+        13105
+      ],
+      [
+        6423,
+        -8050.0,
+        13105
+      ],
+      [
+        6423,
+        -8100.0,
+        13105
+      ],
+      [
+        6423,
+        -8120.0,
+        13105
+      ],
+      [
+        6423,
+        -8140.0,
+        13105
+      ],
+      [
+        6423,
+        -8160.0,
+        13105
+      ],
+      [
+        6423,
+        -8180.0,
+        13105
+      ]
+    ],
+    "2fdbf932c4824d6f": [
+      [
+        5934,
+        -7025.0,
+        13105
+      ],
+      [
+        5934,
+        -7040.0,
+        13105
+      ],
+      [
+        5934,
+        -7070.0,
+        13105
+      ],
+      [
+        5934,
+        -7120.0,
+        13105
+      ],
+      [
+        5934,
+        -7180.0,
+        13105
+      ],
+      [
+        5934,
+        -7200.0,
+        13105
+      ],
+      [
+        5934,
+        -7220.0,
+        13105
+      ],
+      [
+        5934,
+        -7240.0,
+        13105
+      ],
+      [
+        5934,
+        -7290.0,
+        13105
+      ],
+      [
+        5934,
+        -7380.0,
+        13105
+      ],
+      [
+        5934,
+        -7420.0,
+        13105
+      ],
+      [
+        5934,
+        -7450.0,
+        13105
+      ],
+      [
+        5934,
+        -7480.0,
+        13105
+      ],
+      [
+        5934,
+        -7490.0,
+        13105
+      ],
+      [
+        5934,
+        -7500.0,
+        13105
+      ],
+      [
+        5934,
+        -7510.0,
+        13105
+      ],
+      [
+        5934,
+        -7520.0,
+        13105
+      ],
+      [
+        5934,
+        -7540.0,
+        13105
+      ],
+      [
+        5934,
+        -7560.0,
+        13105
+      ],
+      [
+        5934,
+        -7570.0,
+        13105
+      ],
+      [
+        5934,
+        -7580.0,
+        13105
+      ],
+      [
+        5934,
+        -7595.0,
+        13105
+      ],
+      [
+        5934,
+        -7600.0,
+        13105
+      ],
+      [
+        5934,
+        -7615.0,
+        13105
+      ],
+      [
+        5934,
+        -7620.0,
+        13105
+      ],
+      [
+        5934,
+        -7640.0,
+        13105
+      ],
+      [
+        5934,
+        -7660.0,
+        13105
+      ],
+      [
+        5934,
+        -7680.0,
+        13105
+      ],
+      [
+        5934,
+        -7685.0,
+        13105
+      ],
+      [
+        5934,
+        -7700.0,
+        13105
+      ],
+      [
+        5934,
+        -7720.0,
+        13105
+      ],
+      [
+        5934,
+        -7730.0,
+        13105
+      ],
+      [
+        5934,
+        -7740.0,
+        13105
+      ],
+      [
+        5934,
+        -7760.0,
+        13105
+      ],
+      [
+        5934,
+        -7830.0,
+        13105
+      ],
+      [
+        5934,
+        -7920.0,
+        13105
+      ],
+      [
+        5934,
+        -7960.0,
+        13105
+      ],
+      [
+        5934,
+        -8020.0,
+        13105
+      ],
+      [
+        5934,
+        -8050.0,
+        13105
+      ],
+      [
+        5934,
+        -8100.0,
+        13105
+      ],
+      [
+        5934,
+        -8120.0,
+        13105
+      ],
+      [
+        5934,
+        -8140.0,
+        13105
+      ],
+      [
+        5934,
+        -8160.0,
+        13105
+      ],
+      [
+        5934,
+        -8180.0,
+        13105
+      ]
+    ],
+    "ac313c372ad30cdd": [
+      [
+        5468,
+        -7025.0,
+        13105
+      ],
+      [
+        5468,
+        -7040.0,
+        13105
+      ],
+      [
+        5468,
+        -7070.0,
+        13105
+      ],
+      [
+        5468,
+        -7120.0,
+        13105
+      ],
+      [
+        5468,
+        -7180.0,
+        13105
+      ],
+      [
+        5468,
+        -7200.0,
+        13105
+      ],
+      [
+        5468,
+        -7220.0,
+        13105
+      ],
+      [
+        5468,
+        -7240.0,
+        13105
+      ],
+      [
+        5468,
+        -7290.0,
+        13105
+      ],
+      [
+        5468,
+        -7380.0,
+        13105
+      ],
+      [
+        5468,
+        -7420.0,
+        13105
+      ],
+      [
+        5468,
+        -7450.0,
+        13105
+      ],
+      [
+        5468,
+        -7480.0,
+        13105
+      ],
+      [
+        5468,
+        -7490.0,
+        13105
+      ],
+      [
+        5468,
+        -7500.0,
+        13105
+      ],
+      [
+        5468,
+        -7510.0,
+        13105
+      ],
+      [
+        5468,
+        -7520.0,
+        13105
+      ],
+      [
+        5468,
+        -7540.0,
+        13105
+      ],
+      [
+        5468,
+        -7560.0,
+        13105
+      ],
+      [
+        5468,
+        -7570.0,
+        13105
+      ],
+      [
+        5468,
+        -7580.0,
+        13105
+      ],
+      [
+        5468,
+        -7595.0,
+        13105
+      ],
+      [
+        5468,
+        -7600.0,
+        13105
+      ],
+      [
+        5468,
+        -7615.0,
+        13105
+      ],
+      [
+        5468,
+        -7620.0,
+        13105
+      ],
+      [
+        5468,
+        -7640.0,
+        13105
+      ],
+      [
+        5468,
+        -7660.0,
+        13105
+      ],
+      [
+        5468,
+        -7680.0,
+        13105
+      ],
+      [
+        5468,
+        -7685.0,
+        13105
+      ],
+      [
+        5468,
+        -7700.0,
+        13105
+      ],
+      [
+        5468,
+        -7720.0,
+        13105
+      ],
+      [
+        5468,
+        -7730.0,
+        13105
+      ],
+      [
+        5468,
+        -7740.0,
+        13105
+      ],
+      [
+        5468,
+        -7760.0,
+        13105
+      ],
+      [
+        5468,
+        -7830.0,
+        13105
+      ],
+      [
+        5468,
+        -7920.0,
+        13105
+      ],
+      [
+        5468,
+        -7960.0,
+        13105
+      ],
+      [
+        5468,
+        -8020.0,
+        13105
+      ],
+      [
+        5468,
+        -8050.0,
+        13105
+      ],
+      [
+        5468,
+        -8100.0,
+        13105
+      ],
+      [
+        5468,
+        -8120.0,
+        13105
+      ],
+      [
+        5468,
+        -8140.0,
+        13105
+      ],
+      [
+        5468,
+        -8160.0,
+        13105
+      ],
+      [
+        5468,
+        -8180.0,
+        13105
+      ]
+    ],
+    "015143b69dfcca98": [
+      [
+        5017,
+        -7025.0,
+        13105
+      ],
+      [
+        5017,
+        -7040.0,
+        13105
+      ],
+      [
+        5017,
+        -7070.0,
+        13105
+      ],
+      [
+        5017,
+        -7120.0,
+        13105
+      ],
+      [
+        5017,
+        -7180.0,
+        13105
+      ],
+      [
+        5017,
+        -7200.0,
+        13105
+      ],
+      [
+        5017,
+        -7220.0,
+        13105
+      ],
+      [
+        5017,
+        -7240.0,
+        13105
+      ],
+      [
+        5017,
+        -7290.0,
+        13105
+      ],
+      [
+        5017,
+        -7380.0,
+        13105
+      ],
+      [
+        5017,
+        -7420.0,
+        13105
+      ],
+      [
+        5017,
+        -7450.0,
+        13105
+      ],
+      [
+        5017,
+        -7480.0,
+        13105
+      ],
+      [
+        5017,
+        -7490.0,
+        13105
+      ],
+      [
+        5017,
+        -7500.0,
+        13105
+      ],
+      [
+        5017,
+        -7510.0,
+        13105
+      ],
+      [
+        5017,
+        -7520.0,
+        13105
+      ],
+      [
+        5017,
+        -7540.0,
+        13105
+      ],
+      [
+        5017,
+        -7560.0,
+        13105
+      ],
+      [
+        5017,
+        -7570.0,
+        13105
+      ],
+      [
+        5017,
+        -7580.0,
+        13105
+      ],
+      [
+        5017,
+        -7595.0,
+        13105
+      ],
+      [
+        5017,
+        -7600.0,
+        13105
+      ],
+      [
+        5017,
+        -7615.0,
+        13105
+      ],
+      [
+        5017,
+        -7620.0,
+        13105
+      ],
+      [
+        5017,
+        -7640.0,
+        13105
+      ],
+      [
+        5017,
+        -7660.0,
+        13105
+      ],
+      [
+        5017,
+        -7680.0,
+        13105
+      ],
+      [
+        5017,
+        -7685.0,
+        13105
+      ],
+      [
+        5017,
+        -7700.0,
+        13105
+      ],
+      [
+        5017,
+        -7720.0,
+        13105
+      ],
+      [
+        5017,
+        -7730.0,
+        13105
+      ],
+      [
+        5017,
+        -7740.0,
+        13105
+      ],
+      [
+        5017,
+        -7760.0,
+        13105
+      ],
+      [
+        5017,
+        -7830.0,
+        13105
+      ],
+      [
+        5017,
+        -7920.0,
+        13105
+      ],
+      [
+        5017,
+        -7960.0,
+        13105
+      ],
+      [
+        5017,
+        -8020.0,
+        13105
+      ],
+      [
+        5017,
+        -8050.0,
+        13105
+      ],
+      [
+        5017,
+        -8100.0,
+        13105
+      ],
+      [
+        5017,
+        -8120.0,
+        13105
+      ],
+      [
+        5017,
+        -8140.0,
+        13105
+      ],
+      [
+        5017,
+        -8160.0,
+        13105
+      ],
+      [
+        5017,
+        -8180.0,
+        13105
+      ]
+    ],
+    "529700ca1e03e91e": [
+      [
+        4579,
+        -7025.0,
+        13105
+      ],
+      [
+        4579,
+        -7040.0,
+        13105
+      ],
+      [
+        4579,
+        -7070.0,
+        13105
+      ],
+      [
+        4579,
+        -7120.0,
+        13105
+      ],
+      [
+        4579,
+        -7180.0,
+        13105
+      ],
+      [
+        4579,
+        -7200.0,
+        13105
+      ],
+      [
+        4579,
+        -7220.0,
+        13105
+      ],
+      [
+        4579,
+        -7240.0,
+        13105
+      ],
+      [
+        4579,
+        -7290.0,
+        13105
+      ],
+      [
+        4579,
+        -7380.0,
+        13105
+      ],
+      [
+        4579,
+        -7420.0,
+        13105
+      ],
+      [
+        4579,
+        -7450.0,
+        13105
+      ],
+      [
+        4579,
+        -7480.0,
+        13105
+      ],
+      [
+        4579,
+        -7490.0,
+        13105
+      ],
+      [
+        4579,
+        -7500.0,
+        13105
+      ],
+      [
+        4579,
+        -7510.0,
+        13105
+      ],
+      [
+        4579,
+        -7520.0,
+        13105
+      ],
+      [
+        4579,
+        -7540.0,
+        13105
+      ],
+      [
+        4579,
+        -7560.0,
+        13105
+      ],
+      [
+        4579,
+        -7570.0,
+        13105
+      ],
+      [
+        4579,
+        -7580.0,
+        13105
+      ],
+      [
+        4579,
+        -7595.0,
+        13105
+      ],
+      [
+        4579,
+        -7600.0,
+        13105
+      ],
+      [
+        4579,
+        -7615.0,
+        13105
+      ],
+      [
+        4579,
+        -7620.0,
+        13105
+      ],
+      [
+        4579,
+        -7640.0,
+        13105
+      ],
+      [
+        4579,
+        -7660.0,
+        13105
+      ],
+      [
+        4579,
+        -7680.0,
+        13105
+      ],
+      [
+        4579,
+        -7685.0,
+        13105
+      ],
+      [
+        4579,
+        -7700.0,
+        13105
+      ],
+      [
+        4579,
+        -7720.0,
+        13105
+      ],
+      [
+        4579,
+        -7730.0,
+        13105
+      ],
+      [
+        4579,
+        -7740.0,
+        13105
+      ],
+      [
+        4579,
+        -7760.0,
+        13105
+      ],
+      [
+        4579,
+        -7830.0,
+        13105
+      ],
+      [
+        4579,
+        -7920.0,
+        13105
+      ],
+      [
+        4579,
+        -7960.0,
+        13105
+      ],
+      [
+        4579,
+        -8020.0,
+        13105
+      ],
+      [
+        4579,
+        -8050.0,
+        13105
+      ],
+      [
+        4579,
+        -8100.0,
+        13105
+      ],
+      [
+        4579,
+        -8120.0,
+        13105
+      ],
+      [
+        4579,
+        -8140.0,
+        13105
+      ],
+      [
+        4579,
+        -8160.0,
+        13105
+      ],
+      [
+        4579,
+        -8180.0,
+        13105
+      ]
+    ],
+    "8a64b85ac6edfbb1": [
+      [
+        4138,
+        -7025.0,
+        13105
+      ],
+      [
+        4138,
+        -7040.0,
+        13105
+      ],
+      [
+        4138,
+        -7070.0,
+        13105
+      ],
+      [
+        4138,
+        -7120.0,
+        13105
+      ],
+      [
+        4138,
+        -7180.0,
+        13105
+      ],
+      [
+        4138,
+        -7200.0,
+        13105
+      ],
+      [
+        4138,
+        -7220.0,
+        13105
+      ],
+      [
+        4138,
+        -7240.0,
+        13105
+      ],
+      [
+        4138,
+        -7290.0,
+        13105
+      ],
+      [
+        4138,
+        -7380.0,
+        13105
+      ],
+      [
+        4138,
+        -7420.0,
+        13105
+      ],
+      [
+        4138,
+        -7450.0,
+        13105
+      ],
+      [
+        4138,
+        -7480.0,
+        13105
+      ],
+      [
+        4138,
+        -7490.0,
+        13105
+      ],
+      [
+        4138,
+        -7500.0,
+        13105
+      ],
+      [
+        4138,
+        -7510.0,
+        13105
+      ],
+      [
+        4138,
+        -7520.0,
+        13105
+      ],
+      [
+        4138,
+        -7540.0,
+        13105
+      ],
+      [
+        4138,
+        -7560.0,
+        13105
+      ],
+      [
+        4138,
+        -7570.0,
+        13105
+      ],
+      [
+        4138,
+        -7580.0,
+        13105
+      ],
+      [
+        4138,
+        -7595.0,
+        13105
+      ],
+      [
+        4138,
+        -7600.0,
+        13105
+      ],
+      [
+        4138,
+        -7615.0,
+        13105
+      ],
+      [
+        4138,
+        -7620.0,
+        13105
+      ],
+      [
+        4138,
+        -7640.0,
+        13105
+      ],
+      [
+        4138,
+        -7660.0,
+        13105
+      ],
+      [
+        4138,
+        -7680.0,
+        13105
+      ],
+      [
+        4138,
+        -7685.0,
+        13105
+      ],
+      [
+        4138,
+        -7700.0,
+        13105
+      ],
+      [
+        4138,
+        -7720.0,
+        13105
+      ],
+      [
+        4138,
+        -7730.0,
+        13105
+      ],
+      [
+        4138,
+        -7740.0,
+        13105
+      ],
+      [
+        4138,
+        -7760.0,
+        13105
+      ],
+      [
+        4138,
+        -7830.0,
+        13105
+      ],
+      [
+        4138,
+        -7920.0,
+        13105
+      ],
+      [
+        4138,
+        -7960.0,
+        13105
+      ],
+      [
+        4138,
+        -8020.0,
+        13105
+      ],
+      [
+        4138,
+        -8050.0,
+        13105
+      ],
+      [
+        4138,
+        -8100.0,
+        13105
+      ],
+      [
+        4138,
+        -8120.0,
+        13105
+      ],
+      [
+        4138,
+        -8140.0,
+        13105
+      ],
+      [
+        4138,
+        -8160.0,
+        13105
+      ],
+      [
+        4138,
+        -8180.0,
+        13105
+      ]
+    ],
+    "25ed86d2e8ae1f4a": [
+      [
+        3711,
+        -7025.0,
+        13105
+      ],
+      [
+        3711,
+        -7040.0,
+        13105
+      ],
+      [
+        3711,
+        -7070.0,
+        13105
+      ],
+      [
+        3711,
+        -7120.0,
+        13105
+      ],
+      [
+        3711,
+        -7180.0,
+        13105
+      ],
+      [
+        3711,
+        -7200.0,
+        13105
+      ],
+      [
+        3711,
+        -7220.0,
+        13105
+      ],
+      [
+        3711,
+        -7240.0,
+        13105
+      ],
+      [
+        3711,
+        -7290.0,
+        13105
+      ],
+      [
+        3711,
+        -7380.0,
+        13105
+      ],
+      [
+        3711,
+        -7420.0,
+        13105
+      ],
+      [
+        3711,
+        -7450.0,
+        13105
+      ],
+      [
+        3711,
+        -7480.0,
+        13105
+      ],
+      [
+        3711,
+        -7490.0,
+        13105
+      ],
+      [
+        3711,
+        -7500.0,
+        13105
+      ],
+      [
+        3711,
+        -7510.0,
+        13105
+      ],
+      [
+        3711,
+        -7520.0,
+        13105
+      ],
+      [
+        3711,
+        -7540.0,
+        13105
+      ],
+      [
+        3711,
+        -7560.0,
+        13105
+      ],
+      [
+        3711,
+        -7570.0,
+        13105
+      ],
+      [
+        3711,
+        -7580.0,
+        13105
+      ],
+      [
+        3711,
+        -7595.0,
+        13105
+      ],
+      [
+        3711,
+        -7600.0,
+        13105
+      ],
+      [
+        3711,
+        -7615.0,
+        13105
+      ],
+      [
+        3711,
+        -7620.0,
+        13105
+      ],
+      [
+        3711,
+        -7640.0,
+        13105
+      ],
+      [
+        3711,
+        -7660.0,
+        13105
+      ],
+      [
+        3711,
+        -7680.0,
+        13105
+      ],
+      [
+        3711,
+        -7685.0,
+        13105
+      ],
+      [
+        3711,
+        -7700.0,
+        13105
+      ],
+      [
+        3711,
+        -7720.0,
+        13105
+      ],
+      [
+        3711,
+        -7730.0,
+        13105
+      ],
+      [
+        3711,
+        -7740.0,
+        13105
+      ],
+      [
+        3711,
+        -7760.0,
+        13105
+      ],
+      [
+        3711,
+        -7830.0,
+        13105
+      ],
+      [
+        3711,
+        -7920.0,
+        13105
+      ],
+      [
+        3711,
+        -7960.0,
+        13105
+      ],
+      [
+        3711,
+        -8020.0,
+        13105
+      ],
+      [
+        3711,
+        -8050.0,
+        13105
+      ],
+      [
+        3711,
+        -8100.0,
+        13105
+      ],
+      [
+        3711,
+        -8120.0,
+        13105
+      ],
+      [
+        3711,
+        -8140.0,
+        13105
+      ],
+      [
+        3711,
+        -8160.0,
+        13105
+      ],
+      [
+        3711,
+        -8180.0,
+        13105
+      ]
+    ],
+    "b64950b5c83cb0ee": [
+      [
+        3303,
+        -7025.0,
+        13105
+      ],
+      [
+        3303,
+        -7040.0,
+        13105
+      ],
+      [
+        3303,
+        -7070.0,
+        13105
+      ],
+      [
+        3303,
+        -7120.0,
+        13105
+      ],
+      [
+        3303,
+        -7180.0,
+        13105
+      ],
+      [
+        3303,
+        -7200.0,
+        13105
+      ],
+      [
+        3303,
+        -7220.0,
+        13105
+      ],
+      [
+        3303,
+        -7240.0,
+        13105
+      ],
+      [
+        3303,
+        -7290.0,
+        13105
+      ],
+      [
+        3303,
+        -7380.0,
+        13105
+      ],
+      [
+        3303,
+        -7420.0,
+        13105
+      ],
+      [
+        3303,
+        -7450.0,
+        13105
+      ],
+      [
+        3303,
+        -7480.0,
+        13105
+      ],
+      [
+        3303,
+        -7490.0,
+        13105
+      ],
+      [
+        3303,
+        -7500.0,
+        13105
+      ],
+      [
+        3303,
+        -7510.0,
+        13105
+      ],
+      [
+        3303,
+        -7520.0,
+        13105
+      ],
+      [
+        3303,
+        -7540.0,
+        13105
+      ],
+      [
+        3303,
+        -7560.0,
+        13105
+      ],
+      [
+        3303,
+        -7570.0,
+        13105
+      ],
+      [
+        3303,
+        -7580.0,
+        13105
+      ],
+      [
+        3303,
+        -7595.0,
+        13105
+      ],
+      [
+        3303,
+        -7600.0,
+        13105
+      ],
+      [
+        3303,
+        -7615.0,
+        13105
+      ],
+      [
+        3303,
+        -7620.0,
+        13105
+      ],
+      [
+        3303,
+        -7640.0,
+        13105
+      ],
+      [
+        3303,
+        -7660.0,
+        13105
+      ],
+      [
+        3303,
+        -7680.0,
+        13105
+      ],
+      [
+        3303,
+        -7685.0,
+        13105
+      ],
+      [
+        3303,
+        -7700.0,
+        13105
+      ],
+      [
+        3303,
+        -7720.0,
+        13105
+      ],
+      [
+        3303,
+        -7730.0,
+        13105
+      ],
+      [
+        3303,
+        -7740.0,
+        13105
+      ],
+      [
+        3303,
+        -7760.0,
+        13105
+      ],
+      [
+        3303,
+        -7830.0,
+        13105
+      ],
+      [
+        3303,
+        -7920.0,
+        13105
+      ],
+      [
+        3303,
+        -7960.0,
+        13105
+      ],
+      [
+        3303,
+        -8020.0,
+        13105
+      ],
+      [
+        3303,
+        -8050.0,
+        13105
+      ],
+      [
+        3303,
+        -8100.0,
+        13105
+      ],
+      [
+        3303,
+        -8120.0,
+        13105
+      ],
+      [
+        3303,
+        -8140.0,
+        13105
+      ],
+      [
+        3303,
+        -8160.0,
+        13105
+      ],
+      [
+        3303,
+        -8180.0,
+        13105
+      ]
+    ],
+    "cbb5597f1148da9a": [
+      [
+        2907,
+        -7025.0,
+        13105
+      ],
+      [
+        2907,
+        -7040.0,
+        13105
+      ],
+      [
+        2907,
+        -7070.0,
+        13105
+      ],
+      [
+        2907,
+        -7120.0,
+        13105
+      ],
+      [
+        2907,
+        -7180.0,
+        13105
+      ],
+      [
+        2907,
+        -7200.0,
+        13105
+      ],
+      [
+        2907,
+        -7220.0,
+        13105
+      ],
+      [
+        2907,
+        -7240.0,
+        13105
+      ],
+      [
+        2907,
+        -7290.0,
+        13105
+      ],
+      [
+        2907,
+        -7380.0,
+        13105
+      ],
+      [
+        2907,
+        -7420.0,
+        13105
+      ],
+      [
+        2907,
+        -7450.0,
+        13105
+      ],
+      [
+        2907,
+        -7480.0,
+        13105
+      ],
+      [
+        2907,
+        -7490.0,
+        13105
+      ],
+      [
+        2907,
+        -7500.0,
+        13105
+      ],
+      [
+        2907,
+        -7510.0,
+        13105
+      ],
+      [
+        2907,
+        -7520.0,
+        13105
+      ],
+      [
+        2907,
+        -7540.0,
+        13105
+      ],
+      [
+        2907,
+        -7560.0,
+        13105
+      ],
+      [
+        2907,
+        -7570.0,
+        13105
+      ],
+      [
+        2907,
+        -7580.0,
+        13105
+      ],
+      [
+        2907,
+        -7595.0,
+        13105
+      ],
+      [
+        2907,
+        -7600.0,
+        13105
+      ],
+      [
+        2907,
+        -7615.0,
+        13105
+      ],
+      [
+        2907,
+        -7620.0,
+        13105
+      ],
+      [
+        2907,
+        -7640.0,
+        13105
+      ],
+      [
+        2907,
+        -7660.0,
+        13105
+      ],
+      [
+        2907,
+        -7680.0,
+        13105
+      ],
+      [
+        2907,
+        -7685.0,
+        13105
+      ],
+      [
+        2907,
+        -7700.0,
+        13105
+      ],
+      [
+        2907,
+        -7720.0,
+        13105
+      ],
+      [
+        2907,
+        -7730.0,
+        13105
+      ],
+      [
+        2907,
+        -7740.0,
+        13105
+      ],
+      [
+        2907,
+        -7760.0,
+        13105
+      ],
+      [
+        2907,
+        -7830.0,
+        13105
+      ],
+      [
+        2907,
+        -7920.0,
+        13105
+      ],
+      [
+        2907,
+        -7960.0,
+        13105
+      ],
+      [
+        2907,
+        -8020.0,
+        13105
+      ],
+      [
+        2907,
+        -8050.0,
+        13105
+      ],
+      [
+        2907,
+        -8100.0,
+        13105
+      ],
+      [
+        2907,
+        -8120.0,
+        13105
+      ],
+      [
+        2907,
+        -8140.0,
+        13105
+      ],
+      [
+        2907,
+        -8160.0,
+        13105
+      ],
+      [
+        2907,
+        -8180.0,
+        13105
+      ]
+    ],
+    "3e3680d5f5b7a0ed": [
+      [
+        2529,
+        -7025.0,
+        13105
+      ],
+      [
+        2529,
+        -7040.0,
+        13105
+      ],
+      [
+        2529,
+        -7070.0,
+        13105
+      ],
+      [
+        2529,
+        -7120.0,
+        13105
+      ],
+      [
+        2529,
+        -7180.0,
+        13105
+      ],
+      [
+        2529,
+        -7200.0,
+        13105
+      ],
+      [
+        2529,
+        -7220.0,
+        13105
+      ],
+      [
+        2529,
+        -7240.0,
+        13105
+      ],
+      [
+        2529,
+        -7290.0,
+        13105
+      ],
+      [
+        2529,
+        -7380.0,
+        13105
+      ],
+      [
+        2529,
+        -7420.0,
+        13105
+      ],
+      [
+        2529,
+        -7450.0,
+        13105
+      ],
+      [
+        2529,
+        -7480.0,
+        13105
+      ],
+      [
+        2529,
+        -7490.0,
+        13105
+      ],
+      [
+        2529,
+        -7500.0,
+        13105
+      ],
+      [
+        2529,
+        -7510.0,
+        13105
+      ],
+      [
+        2529,
+        -7520.0,
+        13105
+      ],
+      [
+        2529,
+        -7540.0,
+        13105
+      ],
+      [
+        2529,
+        -7560.0,
+        13105
+      ],
+      [
+        2529,
+        -7570.0,
+        13105
+      ],
+      [
+        2529,
+        -7580.0,
+        13105
+      ],
+      [
+        2529,
+        -7595.0,
+        13105
+      ],
+      [
+        2529,
+        -7600.0,
+        13105
+      ],
+      [
+        2529,
+        -7615.0,
+        13105
+      ],
+      [
+        2529,
+        -7620.0,
+        13105
+      ],
+      [
+        2529,
+        -7640.0,
+        13105
+      ],
+      [
+        2529,
+        -7660.0,
+        13105
+      ],
+      [
+        2529,
+        -7680.0,
+        13105
+      ],
+      [
+        2529,
+        -7685.0,
+        13105
+      ],
+      [
+        2529,
+        -7700.0,
+        13105
+      ],
+      [
+        2529,
+        -7720.0,
+        13105
+      ],
+      [
+        2529,
+        -7730.0,
+        13105
+      ],
+      [
+        2529,
+        -7740.0,
+        13105
+      ],
+      [
+        2529,
+        -7760.0,
+        13105
+      ],
+      [
+        2529,
+        -7830.0,
+        13105
+      ],
+      [
+        2529,
+        -7920.0,
+        13105
+      ],
+      [
+        2529,
+        -7960.0,
+        13105
+      ],
+      [
+        2529,
+        -8020.0,
+        13105
+      ],
+      [
+        2529,
+        -8050.0,
+        13105
+      ],
+      [
+        2529,
+        -8100.0,
+        13105
+      ],
+      [
+        2529,
+        -8120.0,
+        13105
+      ],
+      [
+        2529,
+        -8140.0,
+        13105
+      ],
+      [
+        2529,
+        -8160.0,
+        13105
+      ],
+      [
+        2529,
+        -8180.0,
+        13105
+      ]
+    ],
+    "c1a1e87631187c7b": [
+      [
+        2155,
+        -7025.0,
+        13105
+      ],
+      [
+        2155,
+        -7040.0,
+        13105
+      ],
+      [
+        2155,
+        -7070.0,
+        13105
+      ],
+      [
+        2155,
+        -7120.0,
+        13105
+      ],
+      [
+        2155,
+        -7180.0,
+        13105
+      ],
+      [
+        2155,
+        -7200.0,
+        13105
+      ],
+      [
+        2155,
+        -7220.0,
+        13105
+      ],
+      [
+        2155,
+        -7240.0,
+        13105
+      ],
+      [
+        2155,
+        -7290.0,
+        13105
+      ],
+      [
+        2155,
+        -7380.0,
+        13105
+      ],
+      [
+        2155,
+        -7420.0,
+        13105
+      ],
+      [
+        2155,
+        -7450.0,
+        13105
+      ],
+      [
+        2155,
+        -7480.0,
+        13105
+      ],
+      [
+        2155,
+        -7490.0,
+        13105
+      ],
+      [
+        2155,
+        -7500.0,
+        13105
+      ],
+      [
+        2155,
+        -7510.0,
+        13105
+      ],
+      [
+        2155,
+        -7520.0,
+        13105
+      ],
+      [
+        2155,
+        -7540.0,
+        13105
+      ],
+      [
+        2155,
+        -7560.0,
+        13105
+      ],
+      [
+        2155,
+        -7570.0,
+        13105
+      ],
+      [
+        2155,
+        -7580.0,
+        13105
+      ],
+      [
+        2155,
+        -7595.0,
+        13105
+      ],
+      [
+        2155,
+        -7600.0,
+        13105
+      ],
+      [
+        2155,
+        -7615.0,
+        13105
+      ],
+      [
+        2155,
+        -7620.0,
+        13105
+      ],
+      [
+        2155,
+        -7640.0,
+        13105
+      ],
+      [
+        2155,
+        -7660.0,
+        13105
+      ],
+      [
+        2155,
+        -7680.0,
+        13105
+      ],
+      [
+        2155,
+        -7685.0,
+        13105
+      ],
+      [
+        2155,
+        -7700.0,
+        13105
+      ],
+      [
+        2155,
+        -7720.0,
+        13105
+      ],
+      [
+        2155,
+        -7730.0,
+        13105
+      ],
+      [
+        2155,
+        -7740.0,
+        13105
+      ],
+      [
+        2155,
+        -7760.0,
+        13105
+      ],
+      [
+        2155,
+        -7830.0,
+        13105
+      ],
+      [
+        2155,
+        -7920.0,
+        13105
+      ],
+      [
+        2155,
+        -7960.0,
+        13105
+      ],
+      [
+        2155,
+        -8020.0,
+        13105
+      ],
+      [
+        2155,
+        -8050.0,
+        13105
+      ],
+      [
+        2155,
+        -8100.0,
+        13105
+      ],
+      [
+        2155,
+        -8120.0,
+        13105
+      ],
+      [
+        2155,
+        -8140.0,
+        13105
+      ],
+      [
+        2155,
+        -8160.0,
+        13105
+      ],
+      [
+        2155,
+        -8180.0,
+        13105
+      ]
+    ],
+    "d1bc7e254d675c61": [
+      [
+        8575.0,
+        -3514.262820512821,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3527.4358974358975,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3553.7820512820513,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3597.692307692308,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3650.3846153846157,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3667.9487179487182,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3685.512820512821,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3703.0769230769233,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3746.9871794871797,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3826.0256410256416,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3861.1538461538466,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3887.5000000000005,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3913.8461538461543,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3922.6282051282055,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3931.410256410257,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3940.1923076923085,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3948.97435897436,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3966.5384615384623,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3984.102564102565,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -3992.884615384616,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4001.6666666666674,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4014.839743589744,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4019.23076923077,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4032.4038461538466,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4036.7948717948725,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4054.358974358975,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4071.923076923078,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4089.48717948718,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4093.878205128206,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4107.051282051283,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4124.615384615386,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4133.3974358974365,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4142.179487179488,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4159.743589743591,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4221.217948717949,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4300.256410256411,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4335.384615384617,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4388.076923076924,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4414.423076923078,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4458.333333333335,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4475.897435897437,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4493.46153846154,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4511.0256410256425,
+        16953.846153846152
+      ],
+      [
+        8575.0,
+        -4528.589743589745,
+        16953.846153846152
+      ]
+    ],
+    "4285aec6b341c88a": [
+      [
+        8575.0,
+        -3806.570512820513,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3819.74358974359,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3846.0897435897436,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3890.0,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3942.692307692308,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3960.2564102564106,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3977.820512820513,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -3995.3846153846157,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4039.294871794872,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4118.333333333334,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4153.461538461539,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4179.807692307692,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4206.153846153847,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4214.9358974358975,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4223.717948717949,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4232.5,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4241.282051282052,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4258.846153846154,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4276.410256410257,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4285.192307692308,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4293.974358974359,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4307.1474358974365,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4311.538461538462,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4324.711538461539,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4329.102564102564,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4346.666666666667,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4364.2307692307695,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4381.794871794872,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4386.1858974358975,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4399.358974358975,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4416.923076923077,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4425.705128205129,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4434.48717948718,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4452.051282051282,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4513.525641025642,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4592.564102564103,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4627.6923076923085,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4680.384615384616,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4706.7307692307695,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4750.641025641026,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4768.205128205129,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4785.769230769231,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4803.333333333334,
+        16661.53846153846
+      ],
+      [
+        8575.0,
+        -4820.8974358974365,
+        16661.53846153846
+      ]
+    ],
+    "80d84c89e7ceaef1": [
+      [
+        8575.0,
+        -4391.1858974358975,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4404.358974358975,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4430.705128205129,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4474.615384615385,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4527.307692307692,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4544.871794871795,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4562.4358974358975,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4580.0,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4623.910256410257,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4702.948717948719,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4738.076923076924,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4764.423076923077,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4790.769230769231,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4799.551282051282,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4808.333333333334,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4817.115384615385,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4825.8974358974365,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4843.461538461539,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4861.025641025642,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4869.807692307692,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4878.589743589744,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4891.762820512821,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4896.153846153847,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4909.326923076924,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4913.717948717949,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4931.282051282052,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4948.846153846154,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4966.410256410257,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4970.801282051282,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -4983.974358974359,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5001.538461538462,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5010.320512820514,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5019.102564102564,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5036.666666666667,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5098.141025641026,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5177.179487179488,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5212.307692307693,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5265.000000000001,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5291.346153846154,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5335.256410256411,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5352.820512820514,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5370.384615384616,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5387.948717948719,
+        16076.923076923076
+      ],
+      [
+        8575.0,
+        -5405.512820512821,
+        16076.923076923076
+      ]
+    ],
+    "bf1470d6fb201b88": [
+      [
+        8575.0,
+        -4683.49358974359,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4696.666666666667,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4723.012820512821,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4766.923076923077,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4819.615384615385,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4837.179487179487,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4854.74358974359,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4872.307692307692,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4916.217948717949,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -4995.25641025641,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5030.384615384615,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5056.7307692307695,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5083.076923076923,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5091.858974358975,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5100.641025641025,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5109.423076923077,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5118.205128205128,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5135.7692307692305,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5153.333333333334,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5162.115384615385,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5170.897435897436,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5184.070512820513,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5188.461538461539,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5201.634615384615,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5206.025641025642,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5223.589743589744,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5241.153846153847,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5258.717948717949,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5263.108974358975,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5276.282051282052,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5293.846153846154,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5302.628205128205,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5311.410256410257,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5328.974358974359,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5390.448717948718,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5469.48717948718,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5504.615384615385,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5557.307692307692,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5583.653846153846,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5627.5641025641025,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5645.128205128205,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5662.692307692308,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5680.25641025641,
+        15784.615384615385
+      ],
+      [
+        8575.0,
+        -5697.820512820513,
+        15784.615384615385
+      ]
+    ],
+    "0061ca322af38042": [
+      [
+        8575.0,
+        -4975.801282051282,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -4988.974358974359,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5015.320512820514,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5059.2307692307695,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5111.923076923077,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5129.48717948718,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5147.051282051282,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5164.615384615385,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5208.525641025642,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5287.564102564103,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5322.6923076923085,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5349.038461538462,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5375.384615384616,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5384.166666666667,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5392.948717948719,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5401.7307692307695,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5410.512820512821,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5428.076923076924,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5445.641025641026,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5454.423076923077,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5463.205128205129,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5476.378205128206,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5480.769230769231,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5493.9423076923085,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5498.333333333334,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5515.8974358974365,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5533.461538461539,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5551.025641025642,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5555.416666666667,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5568.589743589744,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5586.153846153847,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5594.935897435898,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5603.717948717949,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5621.282051282052,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5682.756410256411,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5761.794871794873,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5796.923076923078,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5849.615384615386,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5875.961538461539,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5919.871794871796,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5937.435897435898,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5955.000000000001,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5972.564102564103,
+        15492.307692307691
+      ],
+      [
+        8575.0,
+        -5990.128205128206,
+        15492.307692307691
+      ]
+    ],
+    "7fdeee73daf2a167": [
+      [
+        8575.0,
+        -5268.108974358974,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5281.282051282051,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5307.628205128205,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5351.538461538461,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5404.230769230769,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5421.794871794871,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5439.358974358974,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5456.923076923076,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5500.833333333333,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5579.871794871795,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5615.0,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5641.346153846153,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5667.692307692308,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5676.474358974358,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5685.25641025641,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5694.038461538461,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5702.820512820513,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5720.384615384615,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5737.948717948718,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5746.730769230769,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5755.51282051282,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5768.6858974358975,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5773.076923076923,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5786.25,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5790.641025641025,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5808.205128205128,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5825.7692307692305,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5843.333333333333,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5847.724358974358,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5860.897435897436,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5878.461538461538,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5887.24358974359,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5896.025641025641,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5913.589743589743,
+        15200.0
+      ],
+      [
+        8575.0,
+        -5975.0641025641025,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6054.102564102564,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6089.2307692307695,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6141.923076923077,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6168.2692307692305,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6212.179487179487,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6229.74358974359,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6247.307692307692,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6264.871794871795,
+        15200.0
+      ],
+      [
+        8575.0,
+        -6282.4358974358975,
+        15200.0
+      ]
+    ],
+    "e729f4357714950a": [
+      [
+        8575.0,
+        -5852.724358974358,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -5865.897435897436,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -5892.24358974359,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -5936.153846153846,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -5988.846153846153,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6006.410256410256,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6023.974358974358,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6041.538461538461,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6085.448717948718,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6164.48717948718,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6199.615384615385,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6225.961538461538,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6252.307692307692,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6261.089743589743,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6269.871794871795,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6278.653846153846,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6287.4358974358975,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6305.0,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6322.5641025641025,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6331.346153846153,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6340.128205128205,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6353.301282051282,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6357.692307692308,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6370.865384615385,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6375.25641025641,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6392.820512820513,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6410.384615384615,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6427.948717948718,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6432.339743589743,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6445.51282051282,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6463.076923076923,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6471.858974358975,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6480.641025641025,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6498.205128205128,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6559.679487179487,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6638.717948717949,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6673.846153846154,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6726.538461538462,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6752.884615384615,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6796.794871794872,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6814.358974358975,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6831.923076923077,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6849.48717948718,
+        14615.384615384615
+      ],
+      [
+        8575.0,
+        -6867.051282051282,
+        14615.384615384615
+      ]
+    ],
+    "24f3717c4fe2f7b5": [
+      [
+        8575.0,
+        -6145.032051282052,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6158.205128205129,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6184.551282051283,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6228.461538461539,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6281.153846153847,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6298.717948717949,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6316.282051282052,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6333.846153846154,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6377.756410256411,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6456.794871794873,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6491.923076923078,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6518.269230769231,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6544.615384615386,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6553.3974358974365,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6562.179487179488,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6570.961538461539,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6579.743589743591,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6597.307692307693,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6614.871794871796,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6623.653846153847,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6632.435897435898,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6645.6089743589755,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6650.000000000001,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6663.173076923078,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6667.564102564103,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6685.128205128206,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6702.6923076923085,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6720.256410256411,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6724.6474358974365,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6737.820512820514,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6755.384615384616,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6764.166666666668,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6772.948717948719,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6790.512820512821,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6851.987179487181,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6931.0256410256425,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -6966.153846153848,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7018.846153846155,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7045.1923076923085,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7089.102564102565,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7106.666666666668,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7124.23076923077,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7141.794871794873,
+        14323.076923076922
+      ],
+      [
+        8575.0,
+        -7159.3589743589755,
+        14323.076923076922
+      ]
+    ],
+    "5a688599b557e092": [
+      [
+        8575.0,
+        -6437.339743589743,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6450.51282051282,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6476.858974358975,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6520.7692307692305,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6573.461538461538,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6591.025641025641,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6608.589743589743,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6626.153846153846,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6670.0641025641025,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6749.102564102564,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6784.2307692307695,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6810.576923076923,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6836.923076923077,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6845.705128205128,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6854.48717948718,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6863.2692307692305,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6872.051282051282,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6889.615384615385,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6907.179487179487,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6915.961538461538,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6924.74358974359,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6937.916666666667,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6942.307692307692,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6955.4807692307695,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6959.871794871795,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6977.4358974358975,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -6995.0,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7012.5641025641025,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7016.955128205128,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7030.128205128205,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7047.692307692308,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7056.474358974359,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7065.25641025641,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7082.820512820513,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7144.294871794872,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7223.333333333334,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7258.461538461539,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7311.153846153847,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7337.5,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7381.410256410257,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7398.974358974359,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7416.538461538462,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7434.102564102564,
+        14030.76923076923
+      ],
+      [
+        8575.0,
+        -7451.666666666667,
+        14030.76923076923
+      ]
+    ],
+    "0ccba9e2969c3e30": [
+      [
+        8575.0,
+        -6729.647435897436,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6742.820512820513,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6769.166666666667,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6813.076923076923,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6865.7692307692305,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6883.333333333333,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6900.897435897436,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6918.461538461538,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -6962.371794871795,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7041.410256410256,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7076.538461538461,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7102.884615384615,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7129.230769230769,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7138.01282051282,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7146.794871794871,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7155.576923076923,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7164.358974358974,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7181.923076923076,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7199.48717948718,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7208.2692307692305,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7217.051282051281,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7230.224358974358,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7234.615384615385,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7247.788461538461,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7252.179487179487,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7269.74358974359,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7287.307692307692,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7304.871794871795,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7309.26282051282,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7322.4358974358975,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7340.0,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7348.782051282051,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7357.5641025641025,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7375.128205128205,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7436.6025641025635,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7515.641025641025,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7550.7692307692305,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7603.461538461538,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7629.8076923076915,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7673.717948717948,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7691.282051282051,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7708.846153846153,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7726.410256410256,
+        13738.461538461539
+      ],
+      [
+        8575.0,
+        -7743.974358974358,
+        13738.461538461539
+      ]
+    ],
+    "06b74b645e6a4408": [
+      [
+        8575.0,
+        -7025.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7040.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7070.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7120.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7180.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7200.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7220.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7240.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7290.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7380.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7420.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7450.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7480.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7490.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7500.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7510.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7520.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7540.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7560.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7570.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7580.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7595.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7600.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7615.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7620.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7640.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7660.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7680.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7685.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7700.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7720.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7730.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7740.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7760.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7830.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7920.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -7960.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8020.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8050.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8100.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8120.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8140.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8160.0,
+        13300.0
+      ],
+      [
+        8575.0,
+        -8180.0,
+        13300.0
+      ]
+    ]
+  },
+  "recipe_expansion_exact": true,
+  "private_reading_sha256": "b6d1b71a7bd8904805b02242c17790ca7d473ac355a0ee3c120adc95c5cc07f4",
+  "geometry_proof": {
+    "rows": [
+      {
+        "room": "room10b0",
+        "triangles": 191575,
+        "runtime_limit": 200000,
+        "changed_gallery_spindles": [
+          166,
+          168,
+          170,
+          172,
+          174,
+          176,
+          178,
+          180,
+          182,
+          184,
+          186,
+          188,
+          190,
+          192
+        ],
+        "upper_stair_original_rails_removed": true,
+        "other_existing_geometry_uv_rgb_exact": true,
+        "unrelated_map_bytes_exact": true
+      },
+      {
+        "room": "room2070",
+        "triangles": 191575,
+        "runtime_limit": 200000,
+        "changed_gallery_spindles": [
+          166,
+          168,
+          170,
+          172,
+          174,
+          176,
+          178,
+          180,
+          182,
+          184,
+          186,
+          188,
+          190,
+          192
+        ],
+        "upper_stair_original_rails_removed": true,
+        "other_existing_geometry_uv_rgb_exact": true,
+        "unrelated_map_bytes_exact": true
+      }
+    ],
+    "added_objects": [
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277
+    ],
+    "changed_gallery_objects": [
+      166,
+      168,
+      170,
+      172,
+      174,
+      176,
+      178,
+      180,
+      182,
+      184,
+      186,
+      188,
+      190,
+      192
+    ],
+    "manual_profile": [
+      [
+        20,
+        -200
+      ],
+      [
+        20,
+        -225
+      ],
+      [
+        25,
+        -240
+      ],
+      [
+        29,
+        -270
+      ],
+      [
+        35,
+        -320
+      ],
+      [
+        45,
+        -420
+      ],
+      [
+        39,
+        -490
+      ],
+      [
+        30,
+        -580
+      ],
+      [
+        24,
+        -650
+      ],
+      [
+        22,
+        -690
+      ],
+      [
+        36,
+        -710
+      ],
+      [
+        43,
+        -740
+      ],
+      [
+        41,
+        -770
+      ],
+      [
+        32,
+        -795
+      ],
+      [
+        22,
+        -815
+      ],
+      [
+        32,
+        -840
+      ],
+      [
+        44,
+        -885
+      ],
+      [
+        46,
+        -930
+      ],
+      [
+        38,
+        -1030
+      ],
+      [
+        27,
+        -1160
+      ],
+      [
+        22,
+        -1250
+      ],
+      [
+        22,
+        -1300
+      ],
+      [
+        35,
+        -1320
+      ],
+      [
+        45,
+        -1360
+      ],
+      [
+        50,
+        -1400
+      ]
+    ],
+    "profile_rings": 46,
+    "profile_radial_error_vs_c": 0.1789999999999985,
+    "radial_sides": 24,
+    "max_radial_polygon_error_vs_circle": 0.4277569313094809,
+    "widened_upper_boards": [
+      132,
+      133,
+      134,
+      135,
+      136
+    ],
+    "upper_stair_width": [
+      8500,
+      10850
+    ],
+    "upper_spindles": [
+      {
+        "index": 1,
+        "position": [
+          8575.0,
+          -3292.3076923076924,
+          16953.846153846152
+        ],
+        "tread": 0,
+        "pipe_top": -4546.153846153848,
+        "span": 1053.8461538461552
+      },
+      {
+        "index": 2,
+        "position": [
+          8575.0,
+          -3584.6153846153848,
+          16661.53846153846
+        ],
+        "tread": 1,
+        "pipe_top": -4838.461538461539,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 3,
+        "position": [
+          8575.0,
+          -4169.2307692307695,
+          16076.923076923076
+        ],
+        "tread": 3,
+        "pipe_top": -5423.076923076924,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 4,
+        "position": [
+          8575.0,
+          -4461.538461538462,
+          15784.615384615385
+        ],
+        "tread": 4,
+        "pipe_top": -5715.384615384615,
+        "span": 1053.8461538461534
+      },
+      {
+        "index": 5,
+        "position": [
+          8575.0,
+          -4753.846153846154,
+          15492.307692307691
+        ],
+        "tread": 5,
+        "pipe_top": -6007.6923076923085,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 6,
+        "position": [
+          8575.0,
+          -5046.153846153846,
+          15200.0
+        ],
+        "tread": 6,
+        "pipe_top": -6300.0,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 7,
+        "position": [
+          8575.0,
+          -5630.7692307692305,
+          14615.384615384615
+        ],
+        "tread": 8,
+        "pipe_top": -6884.615384615385,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 8,
+        "position": [
+          8575.0,
+          -5923.076923076924,
+          14323.076923076922
+        ],
+        "tread": 9,
+        "pipe_top": -7176.923076923078,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 9,
+        "position": [
+          8575.0,
+          -6215.384615384615,
+          14030.76923076923
+        ],
+        "tread": 10,
+        "pipe_top": -7469.2307692307695,
+        "span": 1053.8461538461543
+      },
+      {
+        "index": 10,
+        "position": [
+          8575.0,
+          -6507.692307692308,
+          13738.461538461539
+        ],
+        "tread": 11,
+        "pipe_top": -7761.538461538461,
+        "span": 1053.8461538461534
+      },
+      {
+        "index": 11,
+        "position": [
+          8575.0,
+          -6800.0,
+          13300.0
+        ],
+        "tread": 12,
+        "pipe_top": -8200.0,
+        "span": 1200.0
+      }
+    ],
+    "foot_newel": [
+      8575,
+      -3000,
+      17260
+    ],
+    "corner": [
+      8575,
+      -6800,
+      13300
+    ],
+    "shared_gallery_head": [
+      8575,
+      -6800,
+      13105
+    ],
+    "limits": [
+      "PRIVATE: upper stair/foot source fit and joins need direct review.",
+      "Foot newel moved onto the existing landing for full base support; source foot correspondence remains uncertain.",
+      "Sloped timber grain orientation still requires requested rotated box UV support.",
+      "Perimeter/full-width/native/both actors/returns/gates/cache/install unverified."
+    ]
+  },
+  "floor_contacts": {
+    "rows": [
+      {
+        "spindle": 1,
+        "sample": [
+          8575,
+          16954
+        ],
+        "foot_y": 3508.0,
+        "existing_floor_y": 3508.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 1,
+        "sample": [
+          8524,
+          16903
+        ],
+        "foot_y": 3508.0,
+        "existing_floor_y": 3508.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 1,
+        "sample": [
+          8524,
+          17005
+        ],
+        "foot_y": 3508.0,
+        "existing_floor_y": 3508.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 1,
+        "sample": [
+          8626,
+          16903
+        ],
+        "foot_y": 3508.0,
+        "existing_floor_y": 3508.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 1,
+        "sample": [
+          8626,
+          17005
+        ],
+        "foot_y": 3508.0,
+        "existing_floor_y": 3508.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 2,
+        "sample": [
+          8575,
+          16662
+        ],
+        "foot_y": 3215.0,
+        "existing_floor_y": 3215.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 2,
+        "sample": [
+          8524,
+          16611
+        ],
+        "foot_y": 3215.0,
+        "existing_floor_y": 3215.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 2,
+        "sample": [
+          8524,
+          16713
+        ],
+        "foot_y": 3215.0,
+        "existing_floor_y": 3215.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 2,
+        "sample": [
+          8626,
+          16611
+        ],
+        "foot_y": 3215.0,
+        "existing_floor_y": 3215.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 2,
+        "sample": [
+          8626,
+          16713
+        ],
+        "foot_y": 3215.0,
+        "existing_floor_y": 3215.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 3,
+        "sample": [
+          8575,
+          16077
+        ],
+        "foot_y": 2631.0,
+        "existing_floor_y": 2631.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 3,
+        "sample": [
+          8524,
+          16026
+        ],
+        "foot_y": 2631.0,
+        "existing_floor_y": 2631.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 3,
+        "sample": [
+          8524,
+          16128
+        ],
+        "foot_y": 2631.0,
+        "existing_floor_y": 2631.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 3,
+        "sample": [
+          8626,
+          16026
+        ],
+        "foot_y": 2631.0,
+        "existing_floor_y": 2631.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 3,
+        "sample": [
+          8626,
+          16128
+        ],
+        "foot_y": 2631.0,
+        "existing_floor_y": 2631.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 4,
+        "sample": [
+          8575,
+          15785
+        ],
+        "foot_y": 2338.0,
+        "existing_floor_y": 2338.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 4,
+        "sample": [
+          8524,
+          15734
+        ],
+        "foot_y": 2338.0,
+        "existing_floor_y": 2338.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 4,
+        "sample": [
+          8524,
+          15836
+        ],
+        "foot_y": 2338.0,
+        "existing_floor_y": 2338.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 4,
+        "sample": [
+          8626,
+          15734
+        ],
+        "foot_y": 2338.0,
+        "existing_floor_y": 2338.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 4,
+        "sample": [
+          8626,
+          15836
+        ],
+        "foot_y": 2338.0,
+        "existing_floor_y": 2338.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 5,
+        "sample": [
+          8575,
+          15492
+        ],
+        "foot_y": 2046.0,
+        "existing_floor_y": 2046.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 5,
+        "sample": [
+          8524,
+          15441
+        ],
+        "foot_y": 2046.0,
+        "existing_floor_y": 2046.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 5,
+        "sample": [
+          8524,
+          15543
+        ],
+        "foot_y": 2046.0,
+        "existing_floor_y": 2046.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 5,
+        "sample": [
+          8626,
+          15441
+        ],
+        "foot_y": 2046.0,
+        "existing_floor_y": 2046.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 5,
+        "sample": [
+          8626,
+          15543
+        ],
+        "foot_y": 2046.0,
+        "existing_floor_y": 2046.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 6,
+        "sample": [
+          8575,
+          15200
+        ],
+        "foot_y": 1754.0,
+        "existing_floor_y": 1754.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 6,
+        "sample": [
+          8524,
+          15149
+        ],
+        "foot_y": 1754.0,
+        "existing_floor_y": 1754.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 6,
+        "sample": [
+          8524,
+          15251
+        ],
+        "foot_y": 1754.0,
+        "existing_floor_y": 1754.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 6,
+        "sample": [
+          8626,
+          15149
+        ],
+        "foot_y": 1754.0,
+        "existing_floor_y": 1754.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 6,
+        "sample": [
+          8626,
+          15251
+        ],
+        "foot_y": 1754.0,
+        "existing_floor_y": 1754.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 7,
+        "sample": [
+          8575,
+          14615
+        ],
+        "foot_y": 1169.0,
+        "existing_floor_y": 1169.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 7,
+        "sample": [
+          8524,
+          14564
+        ],
+        "foot_y": 1169.0,
+        "existing_floor_y": 1169.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 7,
+        "sample": [
+          8524,
+          14666
+        ],
+        "foot_y": 1169.0,
+        "existing_floor_y": 1169.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 7,
+        "sample": [
+          8626,
+          14564
+        ],
+        "foot_y": 1169.0,
+        "existing_floor_y": 1169.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 7,
+        "sample": [
+          8626,
+          14666
+        ],
+        "foot_y": 1169.0,
+        "existing_floor_y": 1169.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 8,
+        "sample": [
+          8575,
+          14323
+        ],
+        "foot_y": 877.0,
+        "existing_floor_y": 877.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 8,
+        "sample": [
+          8524,
+          14272
+        ],
+        "foot_y": 877.0,
+        "existing_floor_y": 877.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 8,
+        "sample": [
+          8524,
+          14374
+        ],
+        "foot_y": 877.0,
+        "existing_floor_y": 877.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 8,
+        "sample": [
+          8626,
+          14272
+        ],
+        "foot_y": 877.0,
+        "existing_floor_y": 877.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 8,
+        "sample": [
+          8626,
+          14374
+        ],
+        "foot_y": 877.0,
+        "existing_floor_y": 877.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 9,
+        "sample": [
+          8575,
+          14031
+        ],
+        "foot_y": 585.0,
+        "existing_floor_y": 585.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 9,
+        "sample": [
+          8524,
+          13980
+        ],
+        "foot_y": 585.0,
+        "existing_floor_y": 585.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 9,
+        "sample": [
+          8524,
+          14082
+        ],
+        "foot_y": 585.0,
+        "existing_floor_y": 585.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 9,
+        "sample": [
+          8626,
+          13980
+        ],
+        "foot_y": 585.0,
+        "existing_floor_y": 585.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 9,
+        "sample": [
+          8626,
+          14082
+        ],
+        "foot_y": 585.0,
+        "existing_floor_y": 585.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 10,
+        "sample": [
+          8575,
+          13738
+        ],
+        "foot_y": 292.0,
+        "existing_floor_y": 292.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 10,
+        "sample": [
+          8524,
+          13687
+        ],
+        "foot_y": 292.0,
+        "existing_floor_y": 292.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 10,
+        "sample": [
+          8524,
+          13789
+        ],
+        "foot_y": 292.0,
+        "existing_floor_y": 292.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 10,
+        "sample": [
+          8626,
+          13687
+        ],
+        "foot_y": 292.0,
+        "existing_floor_y": 292.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 10,
+        "sample": [
+          8626,
+          13789
+        ],
+        "foot_y": 292.0,
+        "existing_floor_y": 292.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 11,
+        "sample": [
+          8575,
+          13300
+        ],
+        "foot_y": 0.0,
+        "existing_floor_y": 0.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 11,
+        "sample": [
+          8524,
+          13249
+        ],
+        "foot_y": 0.0,
+        "existing_floor_y": 0.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 11,
+        "sample": [
+          8524,
+          13351
+        ],
+        "foot_y": 0.0,
+        "existing_floor_y": 0.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 11,
+        "sample": [
+          8626,
+          13249
+        ],
+        "foot_y": 0.0,
+        "existing_floor_y": 0.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": 11,
+        "sample": [
+          8626,
+          13351
+        ],
+        "foot_y": 0.0,
+        "existing_floor_y": 0.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": "foot-newel",
+        "sample": [
+          8575.0,
+          17260.0
+        ],
+        "foot_y": 3800,
+        "existing_floor_y": 3800.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": "foot-newel",
+        "sample": [
+          8431.0,
+          17116.0
+        ],
+        "foot_y": 3800,
+        "existing_floor_y": 3800.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": "foot-newel",
+        "sample": [
+          8431.0,
+          17404.0
+        ],
+        "foot_y": 3800,
+        "existing_floor_y": 3800.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": "foot-newel",
+        "sample": [
+          8719.0,
+          17116.0
+        ],
+        "foot_y": 3800,
+        "existing_floor_y": 3800.0,
+        "gap": 0.0,
+        "pass_contact": true
+      },
+      {
+        "spindle": "foot-newel",
+        "sample": [
+          8719.0,
+          17404.0
+        ],
+        "foot_y": 3800,
+        "existing_floor_y": 3800.0,
+        "gap": 0.0,
+        "pass_contact": true
+      }
+    ],
+    "passing": 60,
+    "failing": [],
+    "limits": "Foot centre and corners against actual existing floor/tread triangles, excluding new rail geometry; no native acceptance."
+  },
+  "offline_review": {
+    "reviewed_full_size": [
+      "foot-close.png",
+      "foot-context.png",
+      "head-close.png",
+      "join-inside.png",
+      "join-stair-side.png",
+      "room10b0-camera2.png",
+      "room2070-camera0.png",
+      "room2070-camera1.png",
+      "room2070-camera4.png",
+      "spindle-close.png",
+      "upper-above.png",
+      "upper-below.png",
+      "upper-rear.png",
+      "upper-whole.png"
+    ],
+    "findings": [
+      "Shared head post and direct sloped-to-gallery join visible from both sides; no sideways dogleg.",
+      "All spindle feet supported in context; foot newel stands fully on the half landing.",
+      "Rear, top and underside have physical closed components and mapped surfaces.",
+      "Sloped grain still world-aligned; requested rotated box UV frame remains pending.",
+      "Lower landing still has generic duplicate turn posts; lower stair source shape/flight endpoint unresolved.",
+      "Source fit of relocated upper foot newel remains approximate; no room acceptance."
+    ]
+  },
+  "navigation": {
+    "profiles": 4,
+    "flight_centre_x": 9675,
+    "flight_half_width": 1175,
+    "no_width_shrink_verified": true,
+    "portal_note": "Adapter retains original slot/destination, moved anchor to supported surface at x9675,z12500 and radius150; actual ordinary-input crossing still to be verified."
+  },
+  "rejected_e": {
+    "evidence": "physical-trial-e/floor-contact-proof.json",
+    "passed": 52,
+    "failed": 8,
+    "reason": "Unsnapped feet straddled tread edges; F snaps interior feet to centres."
+  },
+  "source_probe_limits": {
+    "storey_height": "Keep6800. Approximate chandelier hub correspondence suggests6779.62, supporting existing height; do not infer global height change from local foot mismatch.",
+    "upper_foot_probe": "Rejected lower-camera2 correspondence, ray gap2378; do not move whole stair footprint from that measurement.",
+    "lower_flight_fit": "Single-view manual nosings constrain visible pitch but not hidden endpoint/count. N12/N13 fit same score; neither adopted."
+  },
+  "native_review": {
+    "chris_ascent_lanes": [
+      {
+        "actor": "chris",
+        "lane": "left",
+        "result": {
+          "room_events": [
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              11,
+              3,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera_transition": true,
+          "menu_opened": false,
+          "menu_closed": false,
+          "mesh_loaded": true,
+          "cameras_seen": 2,
+          "mesh_sha256": "ed67738c095c1b55ab6ad710ab4eb42e90508cc898cccf6471d0b5a31eab8552",
+          "executable_sha256": "03f045c766606b3228a8045d89ca17ef82c009cecfff9f19affe0eeb74dbb359",
+          "driver_phase": "interaction",
+          "elapsed_seconds": 57.57,
+          "process_exit_before_cleanup": null,
+          "passed": true,
+          "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+          "stage": 1,
+          "requested_gpu": "nvidia",
+          "actor": "chris",
+          "lane": "left",
+          "starting_fixture": [
+            9165,
+            -3000,
+            18300,
+            1024
+          ],
+          "steps_completed": 9,
+          "steps_total": 9
+        },
+        "crossing": "9165,-6800,12604",
+        "final_gallery_position": "9165,0,11960",
+        "reviewed_full_size": [
+          "gameplay-0006.png",
+          "gameplay-0009.png"
+        ],
+        "review_limits": "No voids visible at captured start/end, but actor occludes rail; traversal proof does not accept fine material/source fit.",
+        "lighting_texture_ready_before_both_captures": true
+      },
+      {
+        "actor": "chris",
+        "lane": "centre",
+        "result": {
+          "room_events": [
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              11,
+              3,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera_transition": true,
+          "menu_opened": false,
+          "menu_closed": false,
+          "mesh_loaded": true,
+          "cameras_seen": 2,
+          "mesh_sha256": "ed67738c095c1b55ab6ad710ab4eb42e90508cc898cccf6471d0b5a31eab8552",
+          "executable_sha256": "03f045c766606b3228a8045d89ca17ef82c009cecfff9f19affe0eeb74dbb359",
+          "driver_phase": "interaction",
+          "elapsed_seconds": 79.1,
+          "process_exit_before_cleanup": null,
+          "passed": true,
+          "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+          "stage": 1,
+          "requested_gpu": "nvidia",
+          "actor": "chris",
+          "lane": "centre",
+          "starting_fixture": [
+            9675,
+            -3000,
+            18300,
+            1024
+          ],
+          "steps_completed": 9,
+          "steps_total": 9
+        },
+        "crossing": "9675,-6685,13496",
+        "final_gallery_position": "9675,0,12760",
+        "reviewed_full_size": [
+          "gameplay-0006.png",
+          "gameplay-0009.png"
+        ],
+        "review_limits": "No voids visible at captured start/end, but actor occludes rail; traversal proof does not accept fine material/source fit.",
+        "lighting_texture_ready_before_both_captures": true
+      },
+      {
+        "actor": "chris",
+        "lane": "right",
+        "result": {
+          "room_events": [
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              11,
+              3,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera_transition": true,
+          "menu_opened": false,
+          "menu_closed": false,
+          "mesh_loaded": true,
+          "cameras_seen": 2,
+          "mesh_sha256": "ed67738c095c1b55ab6ad710ab4eb42e90508cc898cccf6471d0b5a31eab8552",
+          "executable_sha256": "03f045c766606b3228a8045d89ca17ef82c009cecfff9f19affe0eeb74dbb359",
+          "driver_phase": "interaction",
+          "elapsed_seconds": 59.08,
+          "process_exit_before_cleanup": null,
+          "passed": true,
+          "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+          "stage": 1,
+          "requested_gpu": "nvidia",
+          "actor": "chris",
+          "lane": "right",
+          "starting_fixture": [
+            10400,
+            -3000,
+            18300,
+            1024
+          ],
+          "steps_completed": 9,
+          "steps_total": 9
+        },
+        "crossing": "10400,-6800,12604",
+        "final_gallery_position": "10400,0,11542",
+        "reviewed_full_size": [
+          "gameplay-0006.png",
+          "gameplay-0009.png"
+        ],
+        "review_limits": "No voids visible at captured start/end, but actor occludes rail; traversal proof does not accept fine material/source fit.",
+        "lighting_texture_ready_before_both_captures": true
+      }
+    ],
+    "scope": "Three Chris ascent lanes, Jill centre ascent and Chris centre upper descent/normal turn/lower descent with actual reverse seam. No all-width/descent-lanes/Jill-other-lanes/returns/story acceptance.",
+    "jill": {
+      "centre": {
+        "result": {
+          "room_events": [
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              11,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              11,
+              3,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera_transition": true,
+          "menu_opened": false,
+          "menu_closed": false,
+          "mesh_loaded": true,
+          "cameras_seen": 2,
+          "mesh_sha256": "ed67738c095c1b55ab6ad710ab4eb42e90508cc898cccf6471d0b5a31eab8552",
+          "executable_sha256": "03f045c766606b3228a8045d89ca17ef82c009cecfff9f19affe0eeb74dbb359",
+          "driver_phase": "interaction",
+          "elapsed_seconds": 56.07,
+          "process_exit_before_cleanup": null,
+          "passed": true,
+          "scope": "Explicit starting fixture followed by ordinary held Up; inspect actual seam and endpoint, no walker/teleport used for ascent.",
+          "stage": 1,
+          "requested_gpu": "nvidia",
+          "actor": "jill",
+          "lane": "centre",
+          "starting_fixture": [
+            9675,
+            -3000,
+            18300,
+            1024
+          ],
+          "steps_completed": 9,
+          "steps_total": 9
+        },
+        "crossing": "9675,-6699,13472",
+        "endpoint": "9675,0,13196",
+        "character_variant_verified": "room10b1 and room2071 actually loaded; full-size frames visibly Jill",
+        "reviewed_full_size": [
+          "gameplay-0006.png",
+          "gameplay-0009.png"
+        ],
+        "limits": "Actor occludes rail; no fine material acceptance."
+      },
+      "left": {
+        "status": "REJECTED, no stair commands reached",
+        "evidence": "picker-stall.png target-window capture still shows opening hall scene, log stopped after menu-open, longer Enter retry produced no picker acknowledgement",
+        "input_retry": "13:500-1000, one controlled retry in same live process",
+        "stopped_exact_pid": 3097149,
+        "guards": "Exact executable cwd and owned Wine prefix verified immediately before SIGTERM",
+        "cause": "Unproven bootstrap/menu stall, not a geometry traversal failure"
+      },
+      "right": "Not run; do not claim all lateral lanes for Jill."
+    },
+    "descent_first_attempt": {
+      "result": {
+        "room_events": [
+          [
+            2,
+            7,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            7,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": false,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 1,
+        "mesh_sha256": "32eb0c4090c4bdebb0d57eee7bfb7b71062746417404dc43ebc82f0c3ef891d9",
+        "executable_sha256": "03f045c766606b3228a8045d89ca17ef82c009cecfff9f19affe0eeb74dbb359",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 68.59,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Explicit upper-gallery fixture followed by ordinary held Up south down upper flight, then camera turn west and ordinary Up down lower flight. Inspect actual floor, seam and endpoint; no traversal teleport.",
+        "stage": 2,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "lane": "centre",
+        "starting_fixture": [
+          9675,
+          0,
+          12000,
+          3072
+        ],
+        "steps_completed": 13,
+        "steps_total": 13
+      },
+      "reviewed_full_size": [
+        "gameplay-0006.png",
+        "gameplay-0009.png",
+        "gameplay-0013.png"
+      ],
+      "supported_conclusion": "Chris descends upper flight from y0,z12000 to half landing y3800,z19788 in upper coordinates.",
+      "rejected_conclusion": "NO lower flight/reverse seam credit: changing camera aim alone did not turn actor. Second Up stayed facing south at wall. Corrected v2 requests normal tank turn2048 before westward Up.",
+      "status": "Partial scenario evidence; transport passed does not prove intended two-flight route."
+    },
+    "descent_v2": {
+      "result": {
+        "room_events": [
+          [
+            2,
+            7,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            7,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": false,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 1,
+        "mesh_sha256": "32eb0c4090c4bdebb0d57eee7bfb7b71062746417404dc43ebc82f0c3ef891d9",
+        "executable_sha256": "03f045c766606b3228a8045d89ca17ef82c009cecfff9f19affe0eeb74dbb359",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 68.59,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Explicit upper-gallery fixture followed by ordinary held Up south down upper flight, then camera turn west and ordinary Up down lower flight. Inspect actual floor, seam and endpoint; no traversal teleport.",
+        "stage": 2,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "lane": "centre",
+        "starting_fixture": [
+          9675,
+          0,
+          12000,
+          3072
+        ],
+        "steps_completed": 14,
+        "steps_total": 14
+      },
+      "upper_descent_endpoint": [
+        9675,
+        3800,
+        19788
+      ],
+      "ordinary_tank_turn_final_yaw": 2016,
+      "reverse_seam_crossing": "3256,6690,19515",
+      "lower_ground_endpoint": "2366,0,19469",
+      "reviewed_full_size": [
+        "gameplay-0006.png",
+        "gameplay-0009.png",
+        "gameplay-0014.png"
+      ],
+      "latest_room_ready_before_all_captures": true,
+      "limits": "Chris centre descent/turn/west route only. Endpoint frames face nearby walls; movement/height/transition proof from actual runtime logs, not fine material acceptance."
+    }
+  },
+  "open": [
+    "Correct sloped grain mapping (owner request220)",
+    "Source-fit lower-flight/landing geometry and duplicate posts",
+    "Jill remaining lanes, descent lanes/returns and doors",
+    "Full-room art/gates and final caches/guarded install"
+  ],
+  "source_probe_review": {
+    "lower_nosing_fit_reviewed_images": [
+      "nosing-fit-0.png",
+      "nosing-fit-1.png",
+      "nosing-fit-2.png",
+      "nosing-fit-3.png"
+    ],
+    "findings": "Baseline pitch misses visible nosings; N12 and N13 improvements coincide in visible span, so the head location and total count remain unproven. Compare camera1 and upper0 before moving landing.",
+    "hub_probe": {
+      "rows": [
+        {
+          "lower_pick": [
+            656,
+            465
+          ],
+          "upper_camera": 0,
+          "upper_pick": [
+            1112,
+            430
+          ],
+          "offset": 6830.489645144499,
+          "world": [
+            4754.222143950297,
+            -6498.126936308509,
+            15639.664051703738
+          ],
+          "distances": [
+            4187.992837810589,
+            4556.904293183903
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            465
+          ],
+          "upper_camera": 0,
+          "upper_pick": [
+            1112,
+            438
+          ],
+          "offset": 6883.012575159656,
+          "world": [
+            4751.243918042145,
+            -6509.700906733085,
+            15637.58535141051
+          ],
+          "distances": [
+            4175.862396109727,
+            4560.350510829861
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            465
+          ],
+          "upper_camera": 4,
+          "upper_pick": [
+            753,
+            918
+          ],
+          "offset": 6966.9475437990595,
+          "world": [
+            4761.644876976412,
+            -6469.280738886547,
+            15644.844866656595
+          ],
+          "distances": [
+            4218.225947390312,
+            5664.13522559849
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            471
+          ],
+          "upper_camera": 0,
+          "upper_pick": [
+            1112,
+            430
+          ],
+          "offset": 6726.776692206272,
+          "world": [
+            4755.414241928354,
+            -6394.25008806934,
+            15638.15120978048
+          ],
+          "distances": [
+            4287.250351580887,
+            4558.837334814009
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            471
+          ],
+          "upper_camera": 0,
+          "upper_pick": [
+            1112,
+            438
+          ],
+          "offset": 6779.622367579099,
+          "world": [
+            4752.431301966162,
+            -6406.129958532743,
+            15636.076014027773
+          ],
+          "distances": [
+            4274.827159943576,
+            4562.279408724924
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            471
+          ],
+          "upper_camera": 4,
+          "upper_pick": [
+            753,
+            918
+          ],
+          "offset": 6866.988689213361,
+          "world": [
+            4761.941334757442,
+            -6368.255258037566,
+            15642.692030409837
+          ],
+          "distances": [
+            4314.434044876101,
+            5666.556027677723
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            478
+          ],
+          "upper_camera": 0,
+          "upper_pick": [
+            1112,
+            430
+          ],
+          "offset": 6599.35835851165,
+          "world": [
+            4756.878814420617,
+            -6266.630397981375,
+            15636.292581792906
+          ],
+          "distances": [
+            4409.487359602786,
+            4561.212206384943
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            478
+          ],
+          "upper_camera": 0,
+          "upper_pick": [
+            1112,
+            438
+          ],
+          "offset": 6652.600896061768,
+          "world": [
+            4753.890078931739,
+            -6278.886435623648,
+            15634.221696681307
+          ],
+          "distances": [
+            4396.703324103119,
+            4564.649182949885
+          ]
+        },
+        {
+          "lower_pick": [
+            656,
+            478
+          ],
+          "upper_camera": 4,
+          "upper_pick": [
+            753,
+            918
+          ],
+          "offset": 6744.420943527727,
+          "world": [
+            4762.304845944744,
+            -6244.379634454357,
+            15640.052261409988
+          ],
+          "distances": [
+            4432.696700103093,
+            5669.524371551135
+          ]
+        }
+      ],
+      "limits": "Exploratory axial hub correspondence; HD views give different hub shapes, so this is not an adopted storey correction.",
+      "conclusion": "The shared hub supports the existing6800storeytranslation: central corresponding picks give6779.6, with nearby pick sensitivity6599..6967. Reject a large storey-height change from this probe. Keep6800 and investigate local stair/rail geometry."
+    },
+    "lower_tread_fit": {
+      "target_pixels": [
+        [
+          520.0,
+          29.0
+        ],
+        [
+          501.0,
+          67.0
+        ],
+        [
+          479.0,
+          108.0
+        ],
+        [
+          456.0,
+          149.0
+        ],
+        [
+          435.0,
+          190.0
+        ],
+        [
+          412.0,
+          232.0
+        ],
+        [
+          389.0,
+          275.0
+        ],
+        [
+          365.0,
+          320.0
+        ],
+        [
+          341.0,
+          366.0
+        ],
+        [
+          317.0,
+          414.0
+        ]
+      ],
+      "baseline": {
+        "steps": 6,
+        "head_x": 6636,
+        "top_y": -3000,
+        "score": 6869.943950209384,
+        "projected": [
+          [
+            315.1232682022365,
+            412.7601683416833
+          ],
+          [
+            328.79177160389634,
+            374.8418754827729
+          ],
+          [
+            343.2291979745795,
+            334.7904854245138
+          ],
+          [
+            358.5023089071783,
+            292.4207924017517
+          ],
+          [
+            374.68582509410635,
+            247.5255110216164
+          ],
+          [
+            391.8636488355426,
+            199.8718848588993
+          ],
+          [
+            419.56853677159245,
+            172.75359772868075
+          ]
+        ]
+      },
+      "candidates": [
+        {
+          "steps": 12,
+          "head_x": 9286.74164405255,
+          "top_y": -3847.7361621500445,
+          "score": 164.4971277059475,
+          "projected": [
+            [
+              318.7249487371662,
+              416.1985539549912
+            ],
+            [
+              336.2907511961288,
+              382.17375243196926
+            ],
+            [
+              354.4022684224894,
+              347.0919063080939
+            ],
+            [
+              373.08533215914036,
+              310.90297972949776
+            ],
+            [
+              392.3674306343952,
+              273.5537282449368
+            ],
+            [
+              412.2778435049819,
+              234.98743742242536
+            ],
+            [
+              432.84779020902533,
+              195.1436354908422
+            ],
+            [
+              454.11059330992566,
+              153.95777694430606
+            ],
+            [
+              476.10185862868764,
+              111.36089362747147
+            ],
+            [
+              498.85967421288603,
+              67.27920933443158
+            ],
+            [
+              522.4248304810919,
+              21.633713390942944
+            ]
+          ]
+        },
+        {
+          "steps": 13,
+          "head_x": 9720.122098997752,
+          "top_y": -4105.889607864461,
+          "score": 164.4971280074348,
+          "projected": [
+            [
+              318.7249281853497,
+              416.19853433496405
+            ],
+            [
+              336.2906455910274,
+              382.17377611539723
+            ],
+            [
+              354.40207846423004,
+              347.0919681659276
+            ],
+            [
+              373.0850587417061,
+              310.90307407859603
+            ],
+            [
+              392.3670748685278,
+              273.55384879225244
+            ],
+            [
+              412.2774067438171,
+              234.98757720296405
+            ],
+            [
+              432.8472740768194,
+              195.14378679860766
+            ],
+            [
+              454.10999973428653,
+              153.95793125532873
+            ],
+            [
+              476.1011898767824,
+              111.36104151388821
+            ],
+            [
+              498.8589329321723,
+              67.2793403684289
+            ],
+            [
+              522.4240197451999,
+              21.633816037199153
+            ]
+          ]
+        },
+        {
+          "steps": 10,
+          "head_x": 8424.713721554175,
+          "top_y": -3401.9978430301944,
+          "score": 165.77088297559882,
+          "projected": [
+            [
+              318.5097650689709,
+              415.993126399225
+            ],
+            [
+              335.9053437869188,
+              381.68133357983265
+            ],
+            [
+              353.8661458605934,
+              346.254669735289
+            ],
+            [
+              372.4201743920675,
+              309.6579003343264
+            ],
+            [
+              391.5973133714855,
+              271.83208090058787
+            ],
+            [
+              411.42948829138834,
+              232.71424020997745
+            ],
+            [
+              431.9508435053775,
+              192.2370304607512
+            ],
+            [
+              453.19793840369755,
+              150.32834032830095
+            ],
+            [
+              475.20996477678034,
+              106.91086622788667
+            ],
+            [
+              498.0289880855004,
+              61.90163642273717
+            ],
+            [
+              525.1322567423034,
+              35.74272479316528
+            ]
+          ]
+        },
+        {
+          "steps": 14,
+          "head_x": 9482.1066043657,
+          "top_y": -4030.278114390077,
+          "score": 216.44973901886954,
+          "projected": [
+            [
+              319.44992509073506,
+              416.8906609422503
+            ],
+            [
+              334.88130412675923,
+              386.6080895835826
+            ],
+            [
+              350.7511834573782,
+              355.4650043051371
+            ],
+            [
+              367.07852320084044,
+              323.42419773014694
+            ],
+            [
+              383.88339253758056,
+              290.4462860558294
+            ],
+            [
+              401.187052006199,
+              256.4895475555784
+            ],
+            [
+              419.0120432377833,
+              221.50974648414086
+            ],
+            [
+              437.38228692493533,
+              185.45994082298563
+            ],
+            [
+              456.32318992082594,
+              148.29027210888972
+            ],
+            [
+              475.861762476601,
+              109.94773536700109
+            ],
+            [
+              496.02674675477226,
+              70.37592691588367
+            ],
+            [
+              516.8487579044958,
+              29.514767521088913
+            ]
+          ]
+        },
+        {
+          "steps": 9,
+          "head_x": 8978.539403053788,
+          "top_y": -3570.844957601186,
+          "score": 246.4341099827701,
+          "projected": [
+            [
+              317.0310523995504,
+              414.5814563970017
+            ],
+            [
+              339.53915014251675,
+              371.8291622120348
+            ],
+            [
+              362.8881670204348,
+              327.4796107797533
+            ],
+            [
+              387.1261261618464,
+              281.44158608792225
+            ],
+            [
+              412.3047783211596,
+              233.61679180328343
+            ],
+            [
+              438.4799707158219,
+              183.89915069545566
+            ],
+            [
+              465.7120605420263,
+              132.1740191976084
+            ],
+            [
+              494.0663796131283,
+              78.31730486372072
+            ],
+            [
+              523.6137576495529,
+              22.194472422120782
+            ]
+          ]
+        },
+        {
+          "steps": 8,
+          "head_x": 8493.594638465274,
+          "top_y": -3367.7462480666095,
+          "score": 247.19265547735202,
+          "projected": [
+            [
+              316.60569696817043,
+              414.17538595804547
+            ],
+            [
+              339.16594597647935,
+              370.4420362377246
+            ],
+            [
+              362.6265071246011,
+              324.9634191822163
+            ],
+            [
+              387.04237081565327,
+              277.6329351467251
+            ],
+            [
+              412.4730988905923,
+              228.33512269199176
+            ],
+            [
+              438.9833097488552,
+              176.94471817132927
+            ],
+            [
+              466.64322658574895,
+              123.32559296498279
+            ],
+            [
+              495.5292985393947,
+              67.32954937832375
+            ],
+            [
+              529.7932116978868,
+              34.21805839520425
+            ]
+          ]
+        },
+        {
+          "steps": 11,
+          "head_x": 9983.53445042046,
+          "top_y": -4157.601625531664,
+          "score": 247.9700138572685,
+          "projected": [
+            [
+              317.14329537554585,
+              414.68861044081956
+            ],
+            [
+              339.3110218225072,
+              372.5291236978915
+            ],
+            [
+              362.2978700780222,
+              328.8117976740077
+            ],
+            [
+              386.1500959169124,
+              283.4486612490787
+            ],
+            [
+              410.9175046775019,
+              236.34499259830085
+            ],
+            [
+              436.6537984031719,
+              187.3986589841826
+            ],
+            [
+              463.41696453652776,
+              136.49937752211554
+            ],
+            [
+              491.2697120870912,
+              83.52788565885953
+            ],
+            [
+              520.2799621776716,
+              28.355008231436273
+            ]
+          ]
+        },
+        {
+          "steps": 7,
+          "head_x": 8191.140428071938,
+          "top_y": -3212.3210453906495,
+          "score": 402.9244737331659,
+          "projected": [
+            [
+              315.84597883653595,
+              413.45011233406694
+            ],
+            [
+              339.8305054098401,
+              366.59278218665685
+            ],
+            [
+              364.85625918944356,
+              317.70126025251625
+            ],
+            [
+              390.99254793082514,
+              266.64014355129814
+            ],
+            [
+              418.31497012554775,
+              213.26173921664602
+            ],
+            [
+              446.90614529798006,
+              157.40463775322795
+            ],
+            [
+              476.85654845720626,
+              98.89208281116231
+            ],
+            [
+              513.2603070429041,
+              63.516839703622395
+            ]
+          ]
+        },
+        {
+          "steps": 6,
+          "head_x": 8223.430227162069,
+          "top_y": -3178.348430149898,
+          "score": 605.6027572925714,
+          "projected": [
+            [
+              314.19418078934234,
+              411.8732043916551
+            ],
+            [
+              342.8687747504812,
+              356.5623000027955
+            ],
+            [
+              372.97210500543514,
+              298.4954822555393
+            ],
+            [
+              404.6136817962257,
+              237.46151501052694
+            ],
+            [
+              437.91450050578896,
+              173.22700824779378
+            ],
+            [
+              473.0085878619351,
+              105.53343556806425
+            ],
+            [
+              515.6889247175486,
+              64.00971875173076
+            ]
+          ]
+        }
+      ],
+      "limits": [
+        "Manual exploratory target points, not exact recovered geometry.",
+        "Assumes the current north-wall planeZ20232 and straight uniform lower flight.",
+        "Single view; candidates require camera1/upper0/multi-object consistency review and walking before adoption."
+      ]
+    },
+    "upper_foot_same_storey": {
+      "manual_finial_centres": {
+        "0": [
+          581,
+          467
+        ],
+        "1": [
+          150,
+          565
+        ]
+      },
+      "same_storey_pair": "upper cameras0and1, rather than rejected lower2 entry newel",
+      "triangulated_midpoint": [
+        8847.088765090219,
+        866.7648690256469,
+        17426.12396892979
+      ],
+      "closest_ray_gap": 326.9119964888605,
+      "rays": [
+        [
+          8807.337400332282,
+          1011.7537532694223,
+          17361.96856535605
+        ],
+        [
+          8886.840129848155,
+          721.7759847818716,
+          17490.279372503534
+        ]
+      ],
+      "inferred_base_if_existing_1776_finial_height": 2642.764869025647,
+      "lower_base_if_6800_storey_offset": -4157.2351309743535,
+      "limits": [
+        "Manual small partly shaded finial correspondences; require crop review and sensitivity analysis.",
+        "Do not adopt stair/landing change from this probe alone."
+      ],
+      "review": "Both original full-size upper camera0/1 images inspected, approximate same foot finial correspondence. Ray gap327units is too large for adoption. Supports investigating local landing/flight proportions; do not change global6800height."
+    }
+  },
+  "qa_scenarios": {
+    "ascent_centre": [
+      {
+        "command": "control"
+      },
+      {
+        "command": "freeze 1"
+      },
+      {
+        "command": "player 9675 -3000 18300 1024"
+      },
+      {
+        "command": "aim -1.5707963 0.12"
+      },
+      {
+        "command": "inspect"
+      },
+      {
+        "command": "capture"
+      },
+      {
+        "keys": [
+          [
+            38,
+            100,
+            9000
+          ]
+        ],
+        "stop_on_room": [
+          2,
+          "07"
+        ]
+      },
+      {
+        "command": "inspect",
+        "after": 9.5,
+        "current": true
+      },
+      {
+        "command": "capture",
+        "current": true
+      }
+    ],
+    "lane_x": {
+      "left": 9165,
+      "centre": 9675,
+      "right": 10400
+    },
+    "descent_v2": [
+      {
+        "command": "control"
+      },
+      {
+        "command": "freeze 1"
+      },
+      {
+        "command": "player 9675 0 12000 3072"
+      },
+      {
+        "command": "aim 1.5707963 0.12"
+      },
+      {
+        "command": "inspect"
+      },
+      {
+        "command": "capture"
+      },
+      {
+        "keys": [
+          [
+            38,
+            100,
+            7500
+          ]
+        ]
+      },
+      {
+        "command": "inspect",
+        "after": 8,
+        "current": true
+      },
+      {
+        "command": "capture",
+        "current": true
+      },
+      {
+        "command": "turn 2048",
+        "current": true
+      },
+      {
+        "command": "aim 3.14159265 0.12",
+        "current": true
+      },
+      {
+        "keys": [
+          [
+            38,
+            100,
+            9000
+          ]
+        ],
+        "stop_on_room": [
+          1,
+          "0b"
+        ]
+      },
+      {
+        "command": "inspect",
+        "after": 9.5,
+        "current": true
+      },
+      {
+        "command": "capture",
+        "current": true
+      }
+    ],
+    "readiness_guard": "Before movement/inspect/capture, latest room-loaded log segment must contain texture stream ready and background lighting preparation ready. Always process stop_on_room release even while destination readiness is pending.",
+    "scope": "Private native fixture setup; subsequent movement and turns use production controller. No shared tool change."
+  },
+  "post_main0d_checks": {
+    "main": "0d368d8",
+    "merge_commit": "30a4c03",
+    "windows_cross_build": "PASS, custom build_windows_cross.py, no C++ changes since previous build",
+    "broad_tests": {
+      "status": "PASS",
+      "tests": 760,
+      "elapsed_seconds": 243.246,
+      "log": "build/mansion/polish-main0d-full-tests.log"
+    },
+    "whole_object_audit": {
+      "status": "running",
+      "session": 12737,
+      "log": "build/mansion/polish-upper-rail-audit-f.log",
+      "output": "physical-trial-f/audit",
+      "limits": "No whole-object gate result yet. Strict changed-polygon closure checks are separate."
+    },
+    "builder_invariance": {
+      "tool_main": "0d368d8",
+      "rows": [
+        {
+          "scope": "adopted",
+          "room": "room10b0",
+          "mesh_bytes_exact": true,
+          "camera_metadata_exact": true,
+          "obj_sha256": "4072d8702c14e7039bfe95f83552caef36de257bc623c49fb227cd9b7abe56b2"
+        },
+        {
+          "scope": "adopted",
+          "room": "room2070",
+          "mesh_bytes_exact": true,
+          "camera_metadata_exact": true,
+          "obj_sha256": "a787c99d3791d894acfef3383236fe5be519490baae3b862f2f2ff4803f17506"
+        },
+        {
+          "scope": "private-rail-d",
+          "room": "room10b0",
+          "mesh_bytes_exact": true,
+          "camera_metadata_exact": true,
+          "obj_sha256": "f6f0f859649c7bee6cc4a5ecd3ae63b586154a942b57bd7e20a34d99ce20d9ed"
+        },
+        {
+          "scope": "private-rail-d",
+          "room": "room2070",
+          "mesh_bytes_exact": true,
+          "camera_metadata_exact": true,
+          "obj_sha256": "e51f51a6a548a9b3ba25fb62f871a1327245fa8c72d94bc94272248002fffb2d"
+        },
+        {
+          "scope": "private-rail-f",
+          "room": "room10b0",
+          "mesh_bytes_exact": true,
+          "camera_metadata_exact": true,
+          "obj_sha256": "ed67738c095c1b55ab6ad710ab4eb42e90508cc898cccf6471d0b5a31eab8552"
+        },
+        {
+          "scope": "private-rail-f",
+          "room": "room2070",
+          "mesh_bytes_exact": true,
+          "camera_metadata_exact": true,
+          "obj_sha256": "32eb0c4090c4bdebb0d57eee7bfb7b71062746417404dc43ebc82f0c3ef891d9"
+        }
+      ],
+      "limits": "Builder geometry/UV/RGB and camera metadata byte equality; maps/profiles not regenerated. No final room/cache/install acceptance."
+    },
+    "platform_boundary": "PASS",
+    "return_sync": "stale:none"
+  }
+}

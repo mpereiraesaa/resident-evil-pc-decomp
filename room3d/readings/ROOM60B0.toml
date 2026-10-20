@@ -29,6 +29,11 @@ auto_ceiling = false
 cell = 600
 
 [materials]
+"wood.gallery.base" = [0.3, 0.2, 0.1]
+"wood.gallery.vertical" = [0.3, 0.2, 0.1]
+"wood.gallery.horizontal" = [0.3, 0.2, 0.1]
+"paper.gallery.back" = [0.3, 0.2, 0.1]
+
 plaster = [0.72, 0.59, 0.44]
 parquet = [0.62, 0.37, 0.17]
 wood = [0.30, 0.20, 0.13]
@@ -749,14 +754,17 @@ leaf_panels = [
 level = 1
 wall = "south"
 line = 10710
-span = [6650, 10400]
-y = [-11300, -8500]
-frame = "wood"
+span = [6800, 10100]
+y = [-11080, -8530]
+frame = "wood.gallery.base"
 mirror = false
 art_room = "ROOM2070"
 art_dy = -6800
 art_camera = 4
 art_exclusive = true
+picture = "codex-stairwell-gallery-painting-v1"
+art_margin = 0
+
 [[painting]] # one large city landscape across the east turn: complementary upper cameras3/6
 level = 1
 wall = "east"
@@ -2316,3 +2324,272 @@ material = "wood"
 back_material = "wood"
 edge_material = "wood"
 group = "stairs.string"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6800.0, -11080.0, 10778.0], [10100.0, -11080.0, 10778.0], [10100.0, -8530.0, 10778.0], [6800.0, -8530.0, 10778.0]]
+thickness = 24
+material = "flatart.7"
+back_material = "paper.gallery.back"
+edge_material = "paper.gallery.back"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10210.0, -8420.0, 10820.0], [10310.0, -8320.0, 10820.0], [6590.0, -8320.0, 10820.0], [6690.0, -8420.0, 10820.0]]
+thickness = 110
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10210.0, -11190.0, 10820.0], [10310.0, -11290.0, 10820.0], [10310.0, -8320.0, 10820.0], [10210.0, -8420.0, 10820.0]]
+thickness = 110
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6690.0, -11190.0, 10820.0], [6590.0, -11290.0, 10820.0], [10310.0, -11290.0, 10820.0], [10210.0, -11190.0, 10820.0]]
+thickness = 110
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6690.0, -8420.0, 10820.0], [6590.0, -8320.0, 10820.0], [6590.0, -11290.0, 10820.0], [6690.0, -11190.0, 10820.0]]
+thickness = 110
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10100.0, -8530.0, 10822.0], [10118.0, -8512.0, 10822.0], [6782.0, -8512.0, 10822.0], [6800.0, -8530.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10100.0, -11080.0, 10822.0], [10118.0, -11098.0, 10822.0], [10118.0, -8512.0, 10822.0], [10100.0, -8530.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6800.0, -11080.0, 10822.0], [6782.0, -11098.0, 10822.0], [10118.0, -11098.0, 10822.0], [10100.0, -11080.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6800.0, -8530.0, 10822.0], [6782.0, -8512.0, 10822.0], [6782.0, -11098.0, 10822.0], [6800.0, -11080.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10118.0, -8512.0, 10822.0], [10154.0, -8476.0, 10836.0], [6746.0, -8476.0, 10836.0], [6782.0, -8512.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10118.0, -11098.0, 10822.0], [10154.0, -11134.0, 10836.0], [10154.0, -8476.0, 10836.0], [10118.0, -8512.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6782.0, -11098.0, 10822.0], [6746.0, -11134.0, 10836.0], [10154.0, -11134.0, 10836.0], [10118.0, -11098.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6782.0, -8512.0, 10822.0], [6746.0, -8476.0, 10836.0], [6746.0, -11134.0, 10836.0], [6782.0, -11098.0, 10822.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10154.0, -8476.0, 10836.0], [10252.0, -8378.0, 10844.0], [6648.0, -8378.0, 10844.0], [6746.0, -8476.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10154.0, -11134.0, 10836.0], [10252.0, -11232.0, 10844.0], [10252.0, -8378.0, 10844.0], [10154.0, -8476.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6746.0, -11134.0, 10836.0], [6648.0, -11232.0, 10844.0], [10252.0, -11232.0, 10844.0], [10154.0, -11134.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6746.0, -8476.0, 10836.0], [6648.0, -8378.0, 10844.0], [6648.0, -11232.0, 10844.0], [6746.0, -11134.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10252.0, -8378.0, 10844.0], [10292.0, -8338.0, 10836.0], [6608.0, -8338.0, 10836.0], [6648.0, -8378.0, 10844.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10252.0, -11232.0, 10844.0], [10292.0, -11272.0, 10836.0], [10292.0, -8338.0, 10836.0], [10252.0, -8378.0, 10844.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6648.0, -11232.0, 10844.0], [6608.0, -11272.0, 10836.0], [10292.0, -11272.0, 10836.0], [10252.0, -11232.0, 10844.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6648.0, -8378.0, 10844.0], [6608.0, -8338.0, 10836.0], [6608.0, -11272.0, 10836.0], [6648.0, -11232.0, 10844.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10292.0, -8338.0, 10836.0], [10310.0, -8320.0, 10822.0], [6590.0, -8320.0, 10822.0], [6608.0, -8338.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[10292.0, -11272.0, 10836.0], [10310.0, -11290.0, 10822.0], [10310.0, -8320.0, 10822.0], [10292.0, -8338.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6608.0, -11272.0, 10836.0], [6590.0, -11290.0, 10822.0], [10310.0, -11290.0, 10822.0], [10292.0, -11272.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.horizontal"
+back_material = "wood.gallery.horizontal"
+edge_material = "wood.gallery.horizontal"
+
+[[object]]
+kind = "panel"
+level = 1
+corners = [[6608.0, -8338.0, 10836.0], [6590.0, -8320.0, 10822.0], [6590.0, -11290.0, 10822.0], [6608.0, -11272.0, 10836.0]]
+thickness = 2
+material = "wood.gallery.vertical"
+back_material = "wood.gallery.vertical"
+edge_material = "wood.gallery.vertical"
+
+[[exemplar]]
+material = "wood.gallery.base"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.65
+uv_origin = [6800, -8530, 10780]
+uv_axes = "xy"
+uv_period = [210, 2970]
+
+[[exemplar]]
+material = "wood.gallery.vertical"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.65
+uv_origin = [6800, -8530, 10780]
+uv_axes = "xy"
+uv_period = [210, 2970]
+
+[[exemplar]]
+material = "wood.gallery.horizontal"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 0.65
+uv_origin = [6800, -8530, 10780]
+uv_axes = "yx"
+uv_period = [210, 3720]
+
+[[exemplar]]
+material = "paper.gallery.back"
+texture = "codex-canvas-backing-v1"
+tile = 600
+side = 300
+contrast = 0.8
+gain = 1.0
+uv_origin = [6800, -8530, 10780]
+uv_axes = "xy"
+uv_period = [150, 150]

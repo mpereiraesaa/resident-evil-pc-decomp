@@ -1,0 +1,937 @@
+{
+  "prompt": "Use case: precise-object-edit. Asset: clean diffuse canvas for the existing upper stairwell landscape painting in Resident Evil. Image 1 is the edit target: the rectified existing canvas with a photographed wooden frame still around it. Image 2 is an in-room reference, showing the correct subject and oil-paint style; preserve the orientation of image 1, not image 2. Produce ONE straight-on unframed rectangular oil landscape canvas, art running exactly edge-to-edge, aspect about 1.36:1. Preserve the composition of image 1: large leafless dark tree on the RIGHT, low pale weathered classical semicircular stone colonnade/balustrade across the lower middle, small dark classical urn/figure-like ornaments along it, dense trees behind, muted blue-grey overcast sky in the upper left, dark uneven grassy ground below. Preserve this particular recognisable curved colonnade landscape, no house or new buildings. Remove ALL photographed brown wooden frame, borders, frame shadows, wall and room perspective. Recover subtle readable oil-brush and canvas detail in the dark ground and trees, without flattening to solid black. Subdued nineteenth-century cool grey-green landscape palette; neutral evenly illuminated canvas scan, no warm room-light cast, no glare, no vignette, no painted 3D frame. Do not add text, signature, people or watermark. The physical wood frame will be modelled separately.",
+  "references": [
+    "build/qa/mansion-codex/polish-20261020-rooms-v8/built/room2070/flatart-7.png",
+    "build/hd-backgrounds/Stage2/RC2074.webp"
+  ],
+  "status": "Adopted component in owned reading; not installed or room accepted",
+  "asset": "build/texgen/library/codex-stairwell-gallery-painting-v1.png",
+  "sha256": "5c4e86cebaa91b208743e166575565f6f693a40ef316d66c147a3dda591c16b9",
+  "generator": "built-in image_gen",
+  "generated_source": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-65c06e8f-e392-4f96-a65b-2430a1cc9645.png",
+  "limits": [
+    "Reconstructed from camera4-derived rectified source, not recovered original canvas pixels.",
+    "Private candidate; geometry/source-fit/native review pending."
+  ],
+  "reading_patch": {
+    "painting_index": 1,
+    "painting": {
+      "level": 1,
+      "wall": "south",
+      "line": 10710,
+      "span": [
+        6800,
+        10100
+      ],
+      "y": [
+        -11080,
+        -8530
+      ],
+      "frame": "wood.gallery.base",
+      "mirror": false,
+      "art_room": "ROOM2070",
+      "art_dy": -6800,
+      "art_camera": 4,
+      "art_exclusive": true,
+      "picture": "codex-stairwell-gallery-painting-v1",
+      "art_margin": 0
+    },
+    "added_objects": [
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6800.0,
+            -11080.0,
+            10778.0
+          ],
+          [
+            10100.0,
+            -11080.0,
+            10778.0
+          ],
+          [
+            10100.0,
+            -8530.0,
+            10778.0
+          ],
+          [
+            6800.0,
+            -8530.0,
+            10778.0
+          ]
+        ],
+        "thickness": 24,
+        "material": "flatart.7",
+        "back_material": "paper.gallery.back",
+        "edge_material": "paper.gallery.back"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10210.0,
+            -8420.0,
+            10820.0
+          ],
+          [
+            10310.0,
+            -8320.0,
+            10820.0
+          ],
+          [
+            6590.0,
+            -8320.0,
+            10820.0
+          ],
+          [
+            6690.0,
+            -8420.0,
+            10820.0
+          ]
+        ],
+        "thickness": 110,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10210.0,
+            -11190.0,
+            10820.0
+          ],
+          [
+            10310.0,
+            -11290.0,
+            10820.0
+          ],
+          [
+            10310.0,
+            -8320.0,
+            10820.0
+          ],
+          [
+            10210.0,
+            -8420.0,
+            10820.0
+          ]
+        ],
+        "thickness": 110,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6690.0,
+            -11190.0,
+            10820.0
+          ],
+          [
+            6590.0,
+            -11290.0,
+            10820.0
+          ],
+          [
+            10310.0,
+            -11290.0,
+            10820.0
+          ],
+          [
+            10210.0,
+            -11190.0,
+            10820.0
+          ]
+        ],
+        "thickness": 110,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6690.0,
+            -8420.0,
+            10820.0
+          ],
+          [
+            6590.0,
+            -8320.0,
+            10820.0
+          ],
+          [
+            6590.0,
+            -11290.0,
+            10820.0
+          ],
+          [
+            6690.0,
+            -11190.0,
+            10820.0
+          ]
+        ],
+        "thickness": 110,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10100.0,
+            -8530.0,
+            10822.0
+          ],
+          [
+            10118.0,
+            -8512.0,
+            10822.0
+          ],
+          [
+            6782.0,
+            -8512.0,
+            10822.0
+          ],
+          [
+            6800.0,
+            -8530.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10100.0,
+            -11080.0,
+            10822.0
+          ],
+          [
+            10118.0,
+            -11098.0,
+            10822.0
+          ],
+          [
+            10118.0,
+            -8512.0,
+            10822.0
+          ],
+          [
+            10100.0,
+            -8530.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6800.0,
+            -11080.0,
+            10822.0
+          ],
+          [
+            6782.0,
+            -11098.0,
+            10822.0
+          ],
+          [
+            10118.0,
+            -11098.0,
+            10822.0
+          ],
+          [
+            10100.0,
+            -11080.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6800.0,
+            -8530.0,
+            10822.0
+          ],
+          [
+            6782.0,
+            -8512.0,
+            10822.0
+          ],
+          [
+            6782.0,
+            -11098.0,
+            10822.0
+          ],
+          [
+            6800.0,
+            -11080.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10118.0,
+            -8512.0,
+            10822.0
+          ],
+          [
+            10154.0,
+            -8476.0,
+            10836.0
+          ],
+          [
+            6746.0,
+            -8476.0,
+            10836.0
+          ],
+          [
+            6782.0,
+            -8512.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10118.0,
+            -11098.0,
+            10822.0
+          ],
+          [
+            10154.0,
+            -11134.0,
+            10836.0
+          ],
+          [
+            10154.0,
+            -8476.0,
+            10836.0
+          ],
+          [
+            10118.0,
+            -8512.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6782.0,
+            -11098.0,
+            10822.0
+          ],
+          [
+            6746.0,
+            -11134.0,
+            10836.0
+          ],
+          [
+            10154.0,
+            -11134.0,
+            10836.0
+          ],
+          [
+            10118.0,
+            -11098.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6782.0,
+            -8512.0,
+            10822.0
+          ],
+          [
+            6746.0,
+            -8476.0,
+            10836.0
+          ],
+          [
+            6746.0,
+            -11134.0,
+            10836.0
+          ],
+          [
+            6782.0,
+            -11098.0,
+            10822.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10154.0,
+            -8476.0,
+            10836.0
+          ],
+          [
+            10252.0,
+            -8378.0,
+            10844.0
+          ],
+          [
+            6648.0,
+            -8378.0,
+            10844.0
+          ],
+          [
+            6746.0,
+            -8476.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10154.0,
+            -11134.0,
+            10836.0
+          ],
+          [
+            10252.0,
+            -11232.0,
+            10844.0
+          ],
+          [
+            10252.0,
+            -8378.0,
+            10844.0
+          ],
+          [
+            10154.0,
+            -8476.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6746.0,
+            -11134.0,
+            10836.0
+          ],
+          [
+            6648.0,
+            -11232.0,
+            10844.0
+          ],
+          [
+            10252.0,
+            -11232.0,
+            10844.0
+          ],
+          [
+            10154.0,
+            -11134.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6746.0,
+            -8476.0,
+            10836.0
+          ],
+          [
+            6648.0,
+            -8378.0,
+            10844.0
+          ],
+          [
+            6648.0,
+            -11232.0,
+            10844.0
+          ],
+          [
+            6746.0,
+            -11134.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10252.0,
+            -8378.0,
+            10844.0
+          ],
+          [
+            10292.0,
+            -8338.0,
+            10836.0
+          ],
+          [
+            6608.0,
+            -8338.0,
+            10836.0
+          ],
+          [
+            6648.0,
+            -8378.0,
+            10844.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10252.0,
+            -11232.0,
+            10844.0
+          ],
+          [
+            10292.0,
+            -11272.0,
+            10836.0
+          ],
+          [
+            10292.0,
+            -8338.0,
+            10836.0
+          ],
+          [
+            10252.0,
+            -8378.0,
+            10844.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6648.0,
+            -11232.0,
+            10844.0
+          ],
+          [
+            6608.0,
+            -11272.0,
+            10836.0
+          ],
+          [
+            10292.0,
+            -11272.0,
+            10836.0
+          ],
+          [
+            10252.0,
+            -11232.0,
+            10844.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6648.0,
+            -8378.0,
+            10844.0
+          ],
+          [
+            6608.0,
+            -8338.0,
+            10836.0
+          ],
+          [
+            6608.0,
+            -11272.0,
+            10836.0
+          ],
+          [
+            6648.0,
+            -11232.0,
+            10844.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10292.0,
+            -8338.0,
+            10836.0
+          ],
+          [
+            10310.0,
+            -8320.0,
+            10822.0
+          ],
+          [
+            6590.0,
+            -8320.0,
+            10822.0
+          ],
+          [
+            6608.0,
+            -8338.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            10292.0,
+            -11272.0,
+            10836.0
+          ],
+          [
+            10310.0,
+            -11290.0,
+            10822.0
+          ],
+          [
+            10310.0,
+            -8320.0,
+            10822.0
+          ],
+          [
+            10292.0,
+            -8338.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6608.0,
+            -11272.0,
+            10836.0
+          ],
+          [
+            6590.0,
+            -11290.0,
+            10822.0
+          ],
+          [
+            10310.0,
+            -11290.0,
+            10822.0
+          ],
+          [
+            10292.0,
+            -11272.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.horizontal",
+        "back_material": "wood.gallery.horizontal",
+        "edge_material": "wood.gallery.horizontal"
+      },
+      {
+        "kind": "panel",
+        "level": 1,
+        "corners": [
+          [
+            6608.0,
+            -8338.0,
+            10836.0
+          ],
+          [
+            6590.0,
+            -8320.0,
+            10822.0
+          ],
+          [
+            6590.0,
+            -11290.0,
+            10822.0
+          ],
+          [
+            6608.0,
+            -11272.0,
+            10836.0
+          ]
+        ],
+        "thickness": 2,
+        "material": "wood.gallery.vertical",
+        "back_material": "wood.gallery.vertical",
+        "edge_material": "wood.gallery.vertical"
+      }
+    ],
+    "added_materials": {
+      "wood.gallery.base": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.gallery.vertical": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.gallery.horizontal": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "paper.gallery.back": [
+        0.3,
+        0.2,
+        0.1
+      ]
+    },
+    "added_exemplars": [
+      {
+        "material": "wood.gallery.base",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.65,
+        "uv_origin": [
+          6800,
+          -8530,
+          10780
+        ],
+        "uv_axes": "xy",
+        "uv_period": [
+          210,
+          2970
+        ]
+      },
+      {
+        "material": "wood.gallery.vertical",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.65,
+        "uv_origin": [
+          6800,
+          -8530,
+          10780
+        ],
+        "uv_axes": "xy",
+        "uv_period": [
+          210,
+          2970
+        ]
+      },
+      {
+        "material": "wood.gallery.horizontal",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.65,
+        "uv_origin": [
+          6800,
+          -8530,
+          10780
+        ],
+        "uv_axes": "yx",
+        "uv_period": [
+          210,
+          3720
+        ]
+      },
+      {
+        "material": "paper.gallery.back",
+        "texture": "codex-canvas-backing-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 1.0,
+        "uv_origin": [
+          6800,
+          -8530,
+          10780
+        ],
+        "uv_axes": "xy",
+        "uv_period": [
+          150,
+          150
+        ]
+      }
+    ]
+  },
+  "evidence": "build/qa/mansion-codex/polish-20261020-gallery-painting/physical-trial-a",
+  "offline_review": {
+    "fixed_cameras": [
+      0,
+      1,
+      4
+    ],
+    "free_views": [
+      "front",
+      "left-side",
+      "right-side",
+      "above",
+      "below",
+      "rear",
+      "rear-below"
+    ],
+    "all_fullsize_reviewed": true,
+    "observations": [
+      "Clean image matches the reference tree/colonnade composition and current UV orientation; no photographed frame remains.",
+      "Wood mitres, edge thickness and linen back are visible, no black open rear.",
+      "Camera1 shows the existing generic rail/newel shapes still require work; this candidate does not change them.",
+      "Canvas details are reconstructed and more readable than the original dark image."
+    ]
+  },
+  "geometry_check": {
+    "added_closed_parts": 25,
+    "paired_copies_exact": true,
+    "all_existing_content_except_painting1_exact": true,
+    "unrelated_used_map_bytes_exact": true,
+    "max_manual_source4_corner_error_pixels": 9.4858439902942
+  },
+  "validation_repairs": [
+    "First preflight stopped on an expected OBJ label spelling mismatch (parser labels include kind).",
+    "Second stopped because an absent defaultdict label yielded empty polygons; corrected to exact object.N panel keys and explicit nonempty check.",
+    "Completed proof checks all 25 actual panels, with opposed edge pairs, no float32 degenerate polygons and positive signed volumes in both storeys."
+  ],
+  "open": [
+    "General full-room gates/caches/returns export not completed",
+    "Full-room acceptance remains open"
+  ],
+  "native_review": {
+    "path": "build/qa/mansion-codex/polish-20261020-gallery-painting/physical-trial-a/native-chris-gallery-painting-corrected",
+    "character": "chris",
+    "reached": 4,
+    "total": 4,
+    "missing": [],
+    "all_four_fullsize_frames_reviewed": true,
+    "limits": "Close component views show canvas/edges; no full-room walk, Jill, returns or story acceptance."
+  }
+}

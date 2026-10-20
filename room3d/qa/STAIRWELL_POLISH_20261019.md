@@ -174,3 +174,60 @@ Parquet correction: QA-only projective rectification of source3 reveals staggere
 Actual V8four-copy exports are now terminal complete, all4batch entries ok. scope-proof.json proves combined reviewed Dnon-parquet + reviewed parquetB exact geometry/UV/RGB, used map bytes, used MTLsemantics, matching own Builder camera metadata and intended2070/7070only action zones; all4physical models match after6800shift. Source reading hashes saved. These were built on main78tools, with no projection/full room gates. Latest incoming54/55adds dining pair and opt-in builders/string_thickness on main1667ddb; acknowledged214, existing tested closed-panel data retained. Current floor checkpoint will be saved before merging latest main and checking builder invariance. No installer/cache/final paint/loader/visual acceptance claim. All22room scope remains open.
 
 Pruned15reviewed rawPPM duplicates only after exact decoded-pixel PNG equality, freeing18,446,625bytes. PNGs, reports, source meshes, materials and authored WIP retained; receipt reviewed-raw-prune-20261020-floor-stair.json. Main/playfolder not advanced by this work.
+
+### 2026-10-20 — main1667 verification and private gallery painting A
+
+Merged main1667ddb into owned branch as059a937. Fresh broad Room3D suite:
+748 tests, OK (198.259s), `build/mansion/polish-main1667-full-tests.log`.
+Correct custom 32-bit Windows cross-build completed successfully in
+`polish-main1667-windows-cross.log`. An earlier CMake invocation failed to
+find a cache because this output directory belongs to the custom build tool;
+it was an incorrect invocation, not a source compilation failure. All four
+V8 models' Builder OBJ bytes and camera sidecars are unchanged under the
+merged tools (`post-merge-builder-proof.json`). Main/art installation has
+not advanced through this checkpoint. User-requested main report sent as215.
+
+Upper gallery painting1 private A: the old flatart7 included a photographed
+wood frame inside the modelled frame. Built-in image_gen created a clean
+colonnade/tree landscape from the existing rectification and camera4 source.
+Provenance, hash, exact private reading patch and limits are saved in
+`room3d/materials/ROOM10B0-gallery-painting-v1.json`; image copied to the
+append-only texture library. Candidate shrinks the canvas to source-guided
+inner edges, adds a closed linen backing and 24 mitred wood profile/backing
+parts. All 137 prior objects retained. Source/upper built independently with
+their own metadata; exact physical/UV/RGB parity after storey shift. Only
+existing painting1 changes, all unrelated used map bytes remain exact.
+All 25 actual new parts per storey have paired opposed polygon edges, no
+float32 degenerates and positive signed volumes. Two earlier private checks
+stopped on OBJ label spelling assumptions; these are retained as failed
+logs, and the final proof requires nonempty exact labels. No false pass.
+
+Full-size offline review completed for cameras0/1/4 and seven isolated free
+views: front, left, right, above, below, rear, rear-below. Clean canvas has
+no baked frame; grain and textured linen rear remain visible from the new
+angles. Manual source4 outer-corner fit max9.49px; single-view approximate
+fit, not exact recovered source geometry. Camera1 still shows generic rail
+and newel shapes requiring work. Native inspection started in private
+prefix2 against four frozen source/upper actor fixtures and exact navigation
+bindings. Native result is pending at this journal entry. Candidate remains
+PRIVATE, not adopted/installed; general gates, final caches, returns and
+full-room/gameplay acceptance remain open. All22 scope unchanged.
+
+Gallery native setup correction: first private run loaded the correct2070
+mesh but waited without inspecting because the candidate omitted unchanged
+`.lights` and `.layout` sidecars. Rejected explicitly, no inspection credit.
+Stopped only its verified own PID3064180 after checking exact session cwd
+and prefix2; receipt saved. Added unchanged V8 sidecars to source/upper and
+all four frozen actor fixtures. Fresh corrected output run is now live;
+this is a QA-fixture repair, no runtime/shared-tool change.
+
+Corrected gallery native run is now terminal0: Chris4/4 poses reached,
+missingnone, all four full-size D3D frames reviewed. Canvas and physical
+edges are readable, no duplicate photographed frame remains. These are
+close component inspections, not a whole-room walk. Adopted the exact
+reviewed private reading after asserting every unrelated loaded value is
+unchanged; canonical return regenerator touched only60B0, stale:none.
+Platform boundary and diffcheck pass. General audit now live, no pass claim
+until its actual result. No game from this component test left running.
+
+Gallery adoption reading suite:43tests, OK (0.977s).

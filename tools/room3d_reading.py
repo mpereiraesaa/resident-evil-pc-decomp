@@ -2086,6 +2086,10 @@ class Builder:
             if s.get("style") == "swan":
                 furniture.swan_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=s.get("glass", "shade"))
                 continue
+            if s.get("style") == "twin_bell":
+                furniture.twin_bell_lamp(mesh, (x, y, z), (dx, dz), self.use, glass=s.get("glass", "shade"),
+                                         metal=s.get("material", "brass"))
+                continue
             if s.get("style") == "twin_globe":
                 # Two opal globes on bowed brass arms from a turned rosette (the
                 # hall's gallery lamps; room3d_details).
@@ -2930,6 +2934,8 @@ class Builder:
                 mesh.cylinder(x, z, 90, base - 40, base, brass, segments=8)
                 mesh.cylinder(x, z, 18, base - h + 180, base - 40, brass, segments=6, caps=False)
                 mesh.cylinder(x, z, o.get("shade_radius", 150), base - h, base - h + 200, shade, segments=10)
+            elif kind == "armor" and o.get("style") == "plate":
+                furniture.plate_armour(mesh, o, o.get("base", self.floor), self.use)
             elif kind == "armor":
                 self._armor(o)
             elif kind == "strip":
@@ -2973,6 +2979,8 @@ class Builder:
                 balustrade(mesh, (ax, y, az), (bx, o.get("to_y", y), bz), height=o.get("height", 950), spacing=o.get("spacing", 420),
                            newels=tuple(o.get("newels", (True, True))), material=self.use(o.get("material", "wood")),
                            style=o.get("baluster"))
+            elif kind == "bed" and o.get("style") == "wooden":
+                furniture.wooden_bed(mesh, o, floor, self.use)
             elif kind == "bed" and o.get("style") == "iron":
                 furniture.iron_bed(mesh, o, floor, self.use)
             elif kind == "bed":
@@ -3208,6 +3216,12 @@ class Builder:
                     else:
                         mesh.box((mid - 25, y - 40, z0 + rail), (mid + 25, y, z1 - rail), metal)
                     y -= o.get("spacing", 330)
+            elif kind == "trophy" and o.get("style") == "deer":
+                wx, _, wz = self._wall_point(o["wall"], tuple(o["at"]), o.get("line"))
+                d = SIDES[o["wall"]]
+                furniture.deer_trophy(mesh, (wx, o["at"][0], wz), (d[0], d[2]), self.use, scale=o.get("scale", 1.0),
+                                      fur=o.get("material", "rust"), antler=o.get("antler", "paper"),
+                                      plaque=o.get("plaque", "wood"))
             elif kind == "trophy":
                 # Mounted deer head: wooden plaque, neck, head and muzzle, ears and
                 # two branching antlers.

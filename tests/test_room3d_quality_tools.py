@@ -1469,3 +1469,30 @@ class LPassageDetailTests(unittest.TestCase):
         _, mesh = build('[[object]]\nkind = "lamp"\nstyle = "table"\nat = [4000, 5000]\nbase = -1750\nheight = 500\n')
         failures = HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
         self.assertNotIn('open-edges', failures)
+
+
+class GalleryFloorDetailTests(unittest.TestCase):
+    """2F: plate armour (ROOM2050) and twin bell sconces (ROOM2040)."""
+
+    def test_plate_armour_is_closed_for_each_weapon(self):
+        for weapon in ("halberd", "lance", "none"):
+            _, mesh = build('[[object]]\nkind = "armor"\nstyle = "plate"\nat = [4000, 5000]\nbase = -530\nheight = 3500\n'
+                            f'facing = "north"\nweapon = "{weapon}"\n')
+            with self.subTest(weapon=weapon):
+                self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+
+    def test_twin_bell_sconce_builds_two_bells(self):
+        _, plain = build('[[sconce]]\nwall = "south"\nat = [-3000, 4000]\n')
+        _, twin = build('[[sconce]]\nwall = "south"\nat = [-3000, 4000]\nstyle = "twin_bell"\n')
+        self.assertNotEqual(plain.lines, twin.lines)
+        verts = HallCarvingTests.verts(twin)
+        bells = {round(x, -1) for x, y, z in verts if -3000 + 40 < y < -3000 + 200 and abs(z - 2250) < 400}
+        self.assertTrue(any(b < 4000 - 100 for b in bells) and any(b > 4000 + 100 for b in bells))
+
+    def test_wooden_bed_and_deer_trophy_are_closed(self):
+        for extra in ('[[object]]\nkind = "bed"\nstyle = "wooden"\nbox = [3000, 2300, 4600, 6300]\nhead = "south"\n'
+                      'top = -620\nsheet = 260\n',
+                      '[[object]]\nkind = "trophy"\nstyle = "deer"\nwall = "south"\nat = [-3000, 4500]\nscale = 1.3\n'):
+            with self.subTest(kind=extra.split('\n')[1]):
+                _, mesh = build(extra)
+                self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])

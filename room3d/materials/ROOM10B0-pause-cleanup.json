@@ -1,0 +1,28 @@
+{
+  "status": "User-requested pause; no new development started.",
+  "development_commit": "5242282",
+  "branch": "room3d/43-codex-mansion",
+  "cache_files_removed": 1162,
+  "duplicate_texture_copies_removed": 24764,
+  "logical_file_bytes_removed": 42402453485,
+  "logical_file_GiB_removed": 39.49036214966327,
+  "disk_space_result": "Approximately 34 GiB actual disk space recovered during wrap-up (df rounded: available 147G before, 181G after; dedicated QA folder du 58G to 24G). Logical file sizes exceed physical recovery because of shared storage/links.",
+  "manifest": "ROOM10B0-pause-cleanup-manifest.json.gz",
+  "manifest_sha256": "3f860d47eeef521520a7d60053d636044028ffafda1d52025fad360681271fdb",
+  "scope": "Only obsolete private polish QA .bin texture/lighting caches and SHA256-identical map_Kd texture copies. Every distinct texture retains a verified representative, recorded per removed path. No symlinks or hardlinks introduced. Obsolete trials need export/cache regeneration before reuse.",
+  "preserved": [
+    "All current Y2 exports and native Y2 trial",
+    "AA measurements and reviewed images (committed)",
+    "Every unique texture, OBJ/MTL geometry, scripts, readings, profiles, logs and review captures",
+    "Repository source, play-folder mods, source assets, saves, backups, worktrees and branches",
+    "Other agent files and gate folders"
+  ],
+  "checks": [
+    "AA JSON parsed and embedded measurement recipe AST parsed",
+    "git diff --check passed",
+    "platform boundary passed",
+    "No active own mansion QA/game jobs found before cleanup; cleanup jobs finished"
+  ],
+  "pending": "ROOM10B0/2070 source stair count/root/height calibration, finish/lighting visual review, full-width foot-contact and door/item/story/returns acceptance, final gates/caches/Windows validation and main/install promotion. No rooms newly accepted; no own main FF or play-folder installation.",
+  "mailbox": "Read claude #63: main 2d3658a, 20D0 pier details installed by other agent; other agent also pausing. No new merge started during wrap-up."
+}

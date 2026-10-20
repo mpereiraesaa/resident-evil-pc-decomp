@@ -12,7 +12,7 @@ seed = 2080
 backdrop = [0]
 # The deer head is seen only from below by camera 1, which smeared plaque
 # pieces onto it: head and antlers keep their own colours.
-unpainted = ["rust.deer", "paper", "door.east", "door.red"]
+unpainted = ["rust.deer", "paper", "paper.antler", "brass", "shade", "soot", "door.east", "door.red"]
 
 [shell]
 floor = 0
@@ -24,6 +24,10 @@ skirting = 240
 cell = 600
 
 [materials]
+"paper.antler" = [0.86, 0.80, 0.70]
+brass = [0.62, 0.48, 0.22]
+shade = [0.95, 0.90, 0.80]
+soot = [0.04, 0.03, 0.03]
 wallpaper = { color = [0.23, 0.29, 0.36], motif = [0.18, 0.23, 0.29], repeats = 9 }
 "plaster.ceiling" = { color = [0.52, 0.33, 0.18], stains = 1.0, tile = [3000, 3000] }
 planks = [0.26, 0.16, 0.10]
@@ -73,17 +77,20 @@ border_material = "border.rug"
 # gives the shape: antlers sweeping wide and forward under the ceiling.
 [[object]]
 kind = "trophy"
+style = "deer"      # sculpted head, curved branching antlers on a shield plaque (cams 0, 1)
 wall = "south"
 at = [-3100, 6550]
-scale = 1.9
+scale = 1.8
 material = "rust.deer"
+antler = "paper.antler"
 
 [[chandelier]]
 at = [7500, 6100]
-y = -3300
-radius = 420
-globes = 4
-globe_radius = 130
+y = -3000
+radius = 560
+style = "candle"    # brass, eight arms with upright frosted hexagonal shades (cam0)
+arms = 8
+shades = true
 ceiling = -4400
 strength = 0.40
 reach = 5500

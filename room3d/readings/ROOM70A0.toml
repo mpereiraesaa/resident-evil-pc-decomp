@@ -15,6 +15,7 @@ room = "ROOM70A0"
 title = "Study (return)"
 seed = 2100
 backdrop = [2]
+unpainted = ["brass", "shade", "lacquer.green", "glow", "wood.desk", "wood.cabinet"]   # the lamps and furniture: their own colours (projected, they took the walls)
 
 [shell]
 floor = 0
@@ -37,6 +38,10 @@ wood = [0.30, 0.20, 0.10]
 "wood.desk" = [0.16, 0.08, 0.04]
 linen = [0.62, 0.62, 0.52]
 door = [0.14, 0.13, 0.16]
+brass = [0.60, 0.46, 0.22]
+shade = [0.95, 0.92, 0.85]
+"lacquer.green" = [0.12, 0.22, 0.16]
+glow = [1.0, 0.92, 0.75]
 
 [lighting]
 ambient = [0.08, 0.10, 0.11]
@@ -70,14 +75,19 @@ top = -1300
 material = "wood.desk"
 [[object]]
 kind = "lamp"
+style = "table"     # a dark green conical shade on a brass baluster (cam0)
 at = [6515, 2264]
 base = -1300
-height = 650
+height = 900
+shade_radius = 300
+shade = "lacquer.green"
+pleats = 0
 [[object]]
 kind = "chair"
 at = [6400, 2950]
 facing = "south"
-seat = "wood"
+seat = "wood.desk"
+material = "wood.desk"
 [[painting]]        # two small portraits above the desk
 wall = "south"
 span = [5850, 6650]
@@ -99,25 +109,23 @@ box = [4650, 8250, 5580, 8500]
 top = -3000
 bottom = -1600
 material = "wood.cabinet"
+omit = []          # it hangs on the wall: closed underneath
 [[object]]          # pilaster in the north-west corner
 kind = "box"
 box = [2056, 7900, 2500, 8500]
 top = -5000
 material = "wallpaper"
 omit = ["bottom", "top"]
-[[object]]          # coat hanging by the pilaster
-kind = "box"
-box = [2550, 7450, 2850, 7850]
-top = -3450
-bottom = -2000
-material = "linen"
+# The coat by the pilaster is the wall art itself: a box in front of it took
+# the wallpaper and read as a green slab beside the painted coat.
 
 [[chandelier]]
-at = [4900, 5000]
-y = -3900
+at = [5100, 5800]   # where cam0's art hangs it (ray at the bowl, y -4500)
+y = -4100
 radius = 380
-globes = 3
-globe_radius = 130
+style = "candle"    # brass, three scrolled arms with frosted tulip shades (cam0)
+arms = 3
+shades = true
 ceiling = -5000
 strength = 0.40
 reach = 6000

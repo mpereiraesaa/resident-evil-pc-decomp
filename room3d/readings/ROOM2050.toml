@@ -8,11 +8,62 @@
 room = "ROOM2050"
 title = "Armor room"
 seed = 2050
-unpainted = ["brick.back", "stone.plinth", "armor"]
-# The suits are polished steel: one square of a lit breastplate, every facet
-# shaded as metal by which way it faces (highlights on the facets toward the
-# light, dark flanks), instead of a flat tile.
-shiny = ["armor"]
+unpainted = ["iron", "lacquer.red", "shade", "brass"]
+static_paint = true   # one texture per material: projected, the art's armour smeared over the suits
+door_art = true
+static_gain = 1.6
+static_brightness = { "armor" = 0.5, "armor.dark" = 0.4 }
+vertex_headroom = true
+door_light = 1.0
+[[exemplar]]          # the grey brick, running bond (build/texgen/library/grey-brick-wall.png, cam2's colours;
+material = "brick.grey"   # the art's square, mirrored, drew crosses at its joints)
+texture = "grey-brick-wall"
+tile = 2800
+side = 1400
+contrast = 0.6
+gain = 0.7
+[[exemplar]]
+material = "brick.back"
+like = "brick.grey"
+[[exemplar]]          # the grey stone floor: library stone in 1600 tiles with dark joints (cam1's grid); the
+material = "stone.tiles"   # art's squares held the floor switch or a plinth's edge
+texture = "stained-grey-plaster"
+tile = 3200
+side = 1600
+gain = 0.5
+grout = { width = 30, color = [24, 26, 24], every = 1600 }
+[[exemplar]]          # the suits' dark steel (build/texgen/library/armour-steel.png)
+material = "armor"
+texture = "armour-steel"
+tile = 1200
+side = 600
+[[exemplar]]
+material = "armor.dark"
+texture = "armour-steel"
+tile = 1200
+side = 600
+gain = 0.6
+[[exemplar]]          # the plinths' tan worn stone (cams 0-2)
+material = "stone.plinth"
+texture = "oak-furniture"
+tile = 2400
+side = 1200
+gain = 0.6
+[[exemplar]]
+material = "stone"
+like = "stone.plinth"
+[[exemplar]]          # the halberd shafts and the chest (build/texgen/library/mahogany.png)
+material = "wood"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.6
+[[exemplar]]          # the dark boarded ceiling
+material = "planks.ceiling"
+texture = "dark-floorboards-warm"
+tile = 2400
+side = 1200
+gain = 0.5
 
 [shell]
 floor = 0
@@ -32,6 +83,12 @@ cell = 700
 stone = [0.58, 0.58, 0.52]
 "stone.plinth" = [0.50, 0.44, 0.36]
 wood = [0.22, 0.12, 0.07]
+armor = [0.45, 0.46, 0.46]
+iron = [0.05, 0.05, 0.05]
+shade = [0.95, 0.92, 0.85]
+brass = [0.60, 0.46, 0.22]
+"lacquer.red" = [0.55, 0.05, 0.04]
+"armor.dark" = [0.28, 0.29, 0.29]
 "door.green" = [0.10, 0.36, 0.30]
 
 [lighting]
@@ -50,6 +107,9 @@ wall = "east"
 span = [5400, 9400]
 top = -3950
 material = "door.green"
+art_camera = 0      # cam0 sees the green double door whole and lit
+art_exclusive = true
+leaf_thickness = 70
 
 # Plinths: separate blocks along the south wall, one long plinth on the north
 [[object]]
@@ -98,14 +158,20 @@ box = [2236, 9965, 16920, 11210]
 top = -530
 material = "stone.plinth"
 [[object]]          # chest at the west end
-kind = "chest"
-box = [2236, 5868, 3222, 8766]
-top = -2100
-back = "south"
+kind = "box"        # the open cabinet by the west wall, closed here: its east face carries cam2's
+box = [2236, 5868, 3222, 8766]   # picture of the helmets, horns and shield inside (the chest builder
+top = -2100         # only closes north/south backs)
+material = "wood"
+omit = ["bottom"]
+art_faces = ["east"]
+art_camera = 2
+art_exclusive = true
 
 # The suits, one per block (helmet tops measured 3350-3750 over the plinth)
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [2980, 3700]
 base = -530
 height = 3500
@@ -113,6 +179,8 @@ facing = "north"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [2980, 10590]
 base = -530
 height = 3500
@@ -120,6 +188,8 @@ facing = "south"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [4760, 3700]
 base = -530
 height = 3500
@@ -127,6 +197,8 @@ facing = "north"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [4760, 10590]
 base = -530
 height = 3500
@@ -134,6 +206,8 @@ facing = "south"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [6540, 3700]
 base = -530
 height = 3500
@@ -141,6 +215,8 @@ facing = "north"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [6540, 10590]
 base = -530
 height = 3500
@@ -148,6 +224,8 @@ facing = "south"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [8320, 3700]
 base = -530
 height = 3500
@@ -155,6 +233,8 @@ facing = "north"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [8320, 10590]
 base = -530
 height = 3500
@@ -162,6 +242,8 @@ facing = "south"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [10100, 3700]
 base = -530
 height = 3500
@@ -169,6 +251,8 @@ facing = "north"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [10100, 10590]
 base = -530
 height = 3500
@@ -176,6 +260,8 @@ facing = "south"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [11880, 3700]
 base = -530
 height = 3500
@@ -183,6 +269,8 @@ facing = "north"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [11880, 10590]
 base = -530
 height = 3500
@@ -190,6 +278,8 @@ facing = "south"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [13660, 3700]
 base = -530
 height = 3500
@@ -197,6 +287,8 @@ facing = "north"
 weapon = "lance"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [13660, 10590]
 base = -530
 height = 3500
@@ -204,6 +296,8 @@ facing = "south"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [15440, 3700]
 base = -530
 height = 3500
@@ -211,6 +305,8 @@ facing = "north"
 weapon = "halberd"
 [[object]]
 kind = "armor"
+style = "plate"   # turned plate armour (cams 0-2)
+trim = "armor.dark"
 at = [15440, 10590]
 base = -530
 height = 3500
@@ -221,8 +317,9 @@ weapon = "lance"
 at = [9560, 7480]
 y = -5300
 radius = 300
-globes = 3
-globe_radius = 90
+style = "candle"    # three brass arms with upright frosted tulip shades (cam1)
+arms = 3
+shades = true
 ceiling = -6300
 strength = 0.40
 reach = 6000
@@ -230,28 +327,161 @@ reach = 6000
 # The brick behind the armours, which no camera sees past them (it showed as
 # grey armour-shaped holes): camera 1's clean brick on the end wall, clear
 # of the chest's top edge (which striped the walls with a dark band).
-[[exemplar]]
-material = "brick.grey"
-camera = 1
-at = [2236, -3400, 6450]
-a = [2236, -3400, 7650]
-b = [2236, -4600, 6450]
-side = 1200
 
 
 # The suits' steel: a square of the near south suit's breastplate in camera
 # 2, polished and evenly lit (the dark thigh plate before read as grey-green).
-[[exemplar]]
-material = "armor"
-camera = 2
-at = [3080, -3000, 4000]
-a = [3280, -3000, 4000]
-b = [3080, -3200, 4000]
-side = 200
 # Plinths: the art's suits' feet landed on their tops as dark shards; they
 # tile from a clean square of a south block's top in camera 0.
-[[exemplar]]
-material = "stone.plinth"
-camera = 0
-at = [12350, -530, 4400]
-side = 300
+
+# Floor details the static floor no longer paints
+[[object]]          # round iron drain grate in the floor (cams 0-2)
+kind = "cylinder"
+at = [4713, 7286]
+radius = 230
+top = -6
+bottom = 0
+segments = 24
+material = "iron"
+[[object]]
+kind = "box"
+box = [4503, 7134, 4923, 7158]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4561, 7076, 4585, 7496]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4503, 7204, 4923, 7228]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4631, 7076, 4655, 7496]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4503, 7274, 4923, 7298]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4701, 7076, 4725, 7496]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4503, 7344, 4923, 7368]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4771, 7076, 4795, 7496]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4503, 7414, 4923, 7438]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [4841, 7076, 4865, 7496]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]          # round iron drain grate in the floor (cams 0-2)
+kind = "cylinder"
+at = [14160, 7159]
+radius = 230
+top = -6
+bottom = 0
+segments = 24
+material = "iron"
+[[object]]
+kind = "box"
+box = [13950, 7007, 14370, 7031]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [14008, 6949, 14032, 7369]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [13950, 7077, 14370, 7101]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [14078, 6949, 14102, 7369]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [13950, 7147, 14370, 7171]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [14148, 6949, 14172, 7369]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [13950, 7217, 14370, 7241]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [14218, 6949, 14242, 7369]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [13950, 7287, 14370, 7311]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]
+kind = "box"
+box = [14288, 6949, 14312, 7369]
+top = -14
+bottom = -6
+material = "iron"
+[[object]]          # the floor switch: a dark square recess frame and its red button (cam1)
+kind = "box"
+box = [9199, 6967, 9599, 7367]
+top = -8
+bottom = 0
+material = "iron"
+[[object]]
+kind = "cylinder"
+at = [9399, 7167]
+radius = 120
+top = -60
+bottom = -8
+segments = 24
+material = "lacquer.red"

@@ -1513,7 +1513,8 @@ def candle_chandelier(mesh, ch, use):
     """A brass candle chandelier (ROOM1080's): a chain rod from the
     ceiling, a turned baluster stem ending in a ball, `arms` S-curved arms
     rising from its foot to drip pans holding white candles with small
-    flames at height `y` (the candle tops), `radius` out."""
+    flames at height `y` (the candle tops), `radius` out. With `shades`
+    each pan holds an upright frosted hexagonal shade instead (ROOM2080's)."""
     cx, cz = ch["at"]
     ceiling, y, radius = ch["ceiling"], ch["y"], ch.get("radius", 260)
     n = ch.get("arms", ch.get("globes", 5))
@@ -1532,6 +1533,11 @@ def candle_chandelier(mesh, ch, use):
         polyline_tube(mesh, path, 11, brass, segments=8)
         px, pz = cx + ux * radius, cz + uz * radius
         mesh.lathe(px, pz, [(14, pan_y + 10), (55, pan_y), (60, pan_y - 12), (20, pan_y - 14)], brass, segments=14)   # drip pan
+        if ch.get("shades"):
+            # A frosted hexagonal shade standing open-mouthed on the pan (ROOM2080's).
+            mesh.lathe(px, pz, [(34, pan_y - 12), (62, pan_y - 60), (88, pan_y - 200), (92, pan_y - 250), (78, pan_y - 262)],
+                       use(ch.get("glass", "shade")), segments=6)
+            continue
         mesh.cylinder(px, pz, 16, y, pan_y - 14, wax, segments=10)                                                   # candle
         mesh.sphere((px, y - 22, pz), 9, flame, rings=4, segments=8, stretch=1.8)                                    # flame
 
@@ -1633,3 +1639,199 @@ def table_lamp(mesh, o, base, use):
         mesh.poly_away([lo_in[i], lo_in[j], hi_in[j], hi_in[i]], shade, mid_out)                  # inside
         mesh.poly_away([lo[i], lo[j], lo_in[j], lo_in[i]], shade, (x, bottom_y - 50, z))          # bottom rim
         mesh.poly_away([hi[i], hi[j], hi_in[j], hi_in[i]], shade, (x, top_y + 50, z))             # top rim
+
+
+def twin_bell_lamp(mesh, wall_point, out_dir, use, glass="shade", metal="brass"):
+    """A two-light wall lamp (ROOM2040's corridor): a dark oval backplate,
+    one arm out from it that forks into two curved arms, each ending in a
+    cup holding a flared frosted glass bell, mouth down. `wall_point` the
+    plate's centre on the wall's line; `out_dir` the unit (dx, dz) into the
+    room. All parts closed."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    brass, bell = use(metal), use(glass)
+
+    def P(out, up, side=0.0):
+        return (x + dx * out - dz * side, y - up, z + dz * out + dx * side)
+    axis_lathe(mesh, P(0, 0), (dx, 0, dz), [(48, 0), (48, 14), (36, 26), (16, 40)], brass, segments=12)
+    stem = [P(30, -10), P(110, -40), P(150, -20)]
+    polyline_tube(mesh, stem, 13, brass, segments=8)
+    for side in (-1, 1):
+        arm = [P(150, -20), P(175, -10, side * 60), P(195, 30, side * 120), P(205, 90, side * 150)]
+        polyline_tube(mesh, arm, 10, brass, segments=8)
+        bx, by, bz = P(205, 90, side * 150)
+        mesh.lathe(bx, bz, [(14, by + 10), (34, by - 2), (40, by - 18), (16, by - 22)], brass, segments=12)   # cup
+        top = by + 5                      # the bell hangs from inside the cup
+        mesh.lathe(bx, bz, [(78, top + 150), (70, top + 136), (58, top + 96), (44, top + 46), (30, top + 12),
+                            (18, top)], bell, segments=16)                                                       # bell, mouth down
+
+
+def plate_armour(mesh, o, base, use):
+    """A full suit of plate armour on a stand (ROOM2050's), built from turned
+    parts so it reads round from every side: pointed sabatons, shaped
+    greaves with knee cops, cuisses, a flared lamellar fauld, a waisted
+    cuirass with a ridged breastplate, layered pauldrons, arms with elbow
+    cops and gauntlets, a gorget and a close helmet with a visor ridge and
+    plume socket. `height` is the helmet top above `base`; `facing` the
+    side it looks to; `weapon` "halberd" (shaft, crescent axe, back fluke,
+    spike), "lance" (a turned vamplate cone) or "none"."""
+    x, z = o["at"]
+    k = o.get("height", 3500) / 3500.0
+    fx, fz = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[o.get("facing", "north")]
+    sx, sz = -fz, fx
+    steel, dark = use(o.get("material", "armor")), use(o.get("trim", o.get("material", "armor")))
+    shaft = use(o.get("shaft", "wood"))
+
+    def at(side, fwd, up):
+        return (x + (sx * side + fx * fwd) * k, base - up * k, z + (sz * side + fz * fwd) * k)
+
+    def limb(a, b, profile, material=steel, seg=14):
+        """A turned limb plate from point a to b; profile [(radius, t)] with t 0..1 along it."""
+        pa, pb = np.array(a), np.array(b)
+        length = np.linalg.norm(pb - pa)
+        axis_lathe(mesh, tuple(pa), tuple((pb - pa) / length), [(r * k, t * length) for r, t in profile], material, segments=seg)
+    for side in (-200, 200):
+        limb(at(side, -130, 70), at(side, 470, 60), [(70, 0), (88, 0.15), (80, 0.45), (52, 0.7), (18, 0.95), (6, 1)])  # sabaton
+        limb(at(side, 0, 90), at(side, 0, 900), [(98, 0), (92, 0.1), (118, 0.55), (106, 0.85), (112, 1)])              # greave
+        limb(at(side, 40, 860), at(side, 40, 1080), [(110, 0), (150, 0.35), (150, 0.65), (110, 1)], dark)            # knee cop
+        limb(at(side, 0, 1040), at(side * 0.9, 0, 1720), [(128, 0), (150, 0.4), (160, 0.85), (150, 1)])              # cuisse
+    mesh.lathe(at(0, 0, 0)[0], at(0, 0, 0)[2], [(r * k, base - u * k) for r, u in (
+        (300, 1640), (340, 1700), (330, 1760), (360, 1800), (352, 1860), (378, 1900), (370, 1960), (330, 2000),   # fauld lames
+        (300, 2060), (330, 2160), (372, 2300), (392, 2440), (380, 2600), (330, 2760), (250, 2860), (200, 2900))], steel, segments=24)
+    limb(at(0, 150, 2120), at(0, 330, 2760), [(18, 0), (26, 0.5), (14, 1)], dark, seg=8)                           # breast ridge
+    limb(at(0, 0, 2880), at(0, 0, 3020), [(205, 0), (190, 0.4), (170, 1)], dark, seg=16)                           # gorget
+    for side in (-1, 1):
+        for i, (r, up) in enumerate(((260, 2770), (230, 2670), (200, 2575))):                                   # pauldron lames
+            mesh.sphere(at(side * (400 + 30 * i), 0, up), r * k, steel if i == 0 else dark, rings=8, segments=14,
+                        stretch=[0.95, 0.55, 0.95])
+        elbow = at(side * 470, 90, 2080)
+        limb(at(side * 440, 0, 2650), elbow, [(108, 0), (100, 0.6), (92, 1)])                                    # upper arm
+        mesh.sphere(elbow, 120 * k, dark, rings=6, segments=12)                                                  # elbow cop
+        hand = at(side * 400, 300, 1850) if side > 0 else at(-430, 120, 1480)
+        limb(elbow, hand, [(92, 0), (84, 0.6), (104, 0.85), (100, 1)])                                           # forearm, cuff
+        mesh.sphere(hand, 115 * k, dark, rings=6, segments=12, stretch=[1.0, 0.85, 1.0])                         # gauntlet
+    hx, _, hz = at(0, 0, 0)
+    mesh.lathe(hx, hz, [(r * k, base - u * k) for r, u in (
+        (170, 2980), (230, 3030), (255, 3150), (262, 3260), (245, 3380), (195, 3480), (110, 3540), (0, 3555))],
+        steel, segments=24)                                                                                     # helmet
+    limb(at(-210, 150, 3270), at(210, 150, 3270), [(40, 0), (55, 0.5), (40, 1)], dark, seg=10)                   # visor ridge
+    limb(at(0, 180, 3150), at(0, 290, 3240), [(70, 0), (40, 0.7), (10, 1)], dark, seg=10)                        # visor beak
+    limb(at(0, -40, 3520), at(0, -60, 3620), [(45, 0), (35, 1)], dark, seg=10)                                   # plume socket
+    weapon = o.get("weapon", "halberd")
+    if weapon == "none":
+        return
+    foot, top = at(400, 300, 0), at(400, 300, 4600 if weapon == "halberd" else 4900)
+    limb(foot, top, [(38, 0), (34, 1)], shaft, seg=10)
+    if weapon == "halberd":
+        limb(top, at(400, 300, 5150), [(30, 0), (28, 0.2), (6, 1)], steel, seg=8)                                 # spike
+        # The crescent axe on the suit's right of the shaft and a hooked fluke
+        # behind, each a thin closed slab (a 2D outline extruded 30 thick).
+        def slab(outline, thickness=30):
+            normal = np.array((fx, 0.0, fz))
+            front = [np.array(at(400 + s, 300, u)) + normal * thickness / 2 for s, u in outline]
+            back = [p - normal * thickness for p in front]
+            centre = tuple(np.mean(front + back, axis=0))
+            mesh.poly_away([tuple(p) for p in front], steel, centre)
+            mesh.poly_away([tuple(p) for p in back], steel, centre)
+            for i in range(len(front)):
+                j = (i + 1) % len(front)
+                mesh.poly_away([tuple(front[i]), tuple(front[j]), tuple(back[j]), tuple(back[i])], steel, centre)
+        blade = [(30, 3700)] + [(30 + 420 * math.sin(math.pi * t / 8) ** 0.7, 3700 + 520 * t / 8) for t in range(1, 8)] + [(30, 4220)]
+        slab(blade)
+        slab([(-30, 3980), (-180, 4080), (-260, 4260), (-200, 4180), (-30, 4100)])                               # back fluke
+    else:
+        lx, _, lz = at(400, 300, 0)
+        mesh.lathe(lx, lz, [(r * k, base - u * k) for r, u in (
+            (60, 1450), (240, 1520), (215, 1700), (160, 2200), (110, 2800), (70, 3400), (35, 4100), (0, 4700))],
+            steel, segments=20)                                                                                  # vamplate and lance
+
+
+def deer_trophy(mesh, wall_point, out_dir, use, scale=1.0, fur="rust", antler="paper", plaque="wood"):
+    """A mounted stag's head (ROOM2080's): an oval wooden shield plaque on
+    the wall, the neck swelling out of it, the head turned down along a
+    tilted axis to a tapering muzzle, ears and dark eyes, and two antlers:
+    main beams curving up, out and back with tines branching forward, each
+    tine tapering to a point. `wall_point` is the plaque's centre on the
+    wall line; `out_dir` the unit (dx, dz) into the room."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    k = scale
+    sx, sz = -dz, dx                                       # along the wall
+    fur_m, bone, wood = use(fur), use(antler), use(plaque)
+
+    def P(out, up, side=0.0):
+        return np.array((x + (dx * out + sx * side) * k, y - up * k, z + (dz * out + sz * side) * k))
+    flat = [0.12 if abs(dx) > 0.5 else 1.0, 1.35, 0.12 if abs(dz) > 0.5 else 1.0]
+    mesh.sphere(tuple(P(30, 0)), 260 * k, wood, rings=10, segments=20, stretch=flat)              # shield plaque
+    neck_axis = P(1, -0.35) - P(0, 0); neck_axis /= np.linalg.norm(neck_axis)
+    axis_lathe(mesh, tuple(P(40, 40)), tuple(neck_axis), [(150 * k, 0), (175 * k, 90 * k), (160 * k, 230 * k),
+                                                          (130 * k, 330 * k)], fur_m, segments=16)  # neck
+    head_from = P(250, -60)
+    head_axis = P(1, -0.75) - P(0, 0); head_axis /= np.linalg.norm(head_axis)
+    axis_lathe(mesh, tuple(head_from), tuple(head_axis), [(0, 0), (120 * k, 30 * k), (140 * k, 110 * k),
+                                                          (125 * k, 230 * k), (90 * k, 350 * k), (70 * k, 430 * k),
+                                                          (52 * k, 480 * k), (0, 500 * k)], fur_m, segments=16)  # head, muzzle
+    nose = head_from + head_axis * 490 * k
+    mesh.sphere(tuple(nose), 34 * k, use("soot"), rings=4, segments=8)                            # nose
+    for side in (-1, 1):
+        mesh.sphere(tuple(head_from + head_axis * 150 * k + P(0, 30, side * 105) - P(0, 0)), 20 * k, use("soot"),
+                    rings=4, segments=8)                                                          # eye
+        mesh.sphere(tuple(head_from + P(-20, 120, side * 150) - P(0, 0)), 70 * k, fur_m, rings=6, segments=10,
+                    stretch=[0.5 if abs(dz) > 0.5 else 1.0, 1.4, 0.5 if abs(dx) > 0.5 else 1.0])  # ear
+        # The main beam and its tines; radii taper along it.
+        beam = [P(230, 120, side * 70), P(340, 360, side * 250), P(470, 650, side * 400), P(560, 960, side * 470),
+                P(560, 1260, side * 430)]
+        for i, (a, b) in enumerate(zip(beam, beam[1:])):
+            r = (34 - 6 * i) * k
+            mesh.tube(tuple(a), tuple(b), r, bone, segments=8)
+            mesh.sphere(tuple(b), r, bone, rings=4, segments=8)
+        mesh.sphere(tuple(beam[0]), 40 * k, bone, rings=4, segments=8)                           # burr
+        for base, tip in ((1, P(640, 470, side * 230)), (2, P(760, 820, side * 360)), (3, P(800, 1150, side * 420)),
+                          (4, P(700, 1480, side * 380))):
+            root = beam[base]
+            mid = (root + tip) / 2 + np.array((0.0, -40.0 * k, 0.0))
+            mesh.tube(tuple(root), tuple(mid), 20 * k, bone, segments=8)
+            mesh.sphere(tuple(mid), 20 * k, bone, rings=4, segments=8)
+            axis = tip - mid
+            length = float(np.linalg.norm(axis))
+            axis_lathe(mesh, tuple(mid), tuple(axis / length), [(20 * k, 0), (14 * k, length * 0.6), (0, length)], bone,
+                       segments=8)
+
+
+def wooden_bed(mesh, o, floor, use):
+    """A dark wooden single bed (ROOM2090's): a panelled headboard with a
+    shallow arched crest, a low footboard whose ends round off into the
+    side rails, side rails with a moulded band, short turned feet, a
+    mattress, a loose sheet hanging `sheet` down the sides and foot, a
+    pale pillow at the head. `head` is the side the headboard stands on."""
+    frame = Frame(o["box"], o.get("head", "south"))
+    L, W = frame.length, frame.width
+    wood, linen = use(o.get("frame", "wood")), use(o.get("material", "linen"))
+    pillow = use(o.get("pillow", o.get("material", "linen")))
+    top = o.get("top", -620)
+    rail_top, rail_bottom = top + 330, floor - 140    # low rails: the sheet hangs over the mattress above them
+    t = 60
+    # Side rails, end rails, feet.
+    for w0, w1 in ((0, t), (W - t, W)):
+        frame.box(mesh, t, L - t, rail_top, rail_bottom, w0, w1, wood)
+        frame.box(mesh, t, L - t, rail_top + 40, rail_top + 70, w0 - 12 if w0 == 0 else w0, w1 + 12 if w1 == W else w1, wood)
+    for u, (fx_, fz_) in ((t / 2, (0, 0)), (L - t / 2, (0, 0))):
+        for w in (t / 2, W - t / 2):
+            px, _, pz = frame.at(u, 0, w)
+            mesh.lathe(px, pz, [(40, floor), (48, floor - 40), (34, floor - 90), (40, rail_bottom)], wood, segments=12)
+    # Footboard (u near 0) and headboard (u near L): boards with arched crests.
+    def board(u0, u1, height, crest):
+        steps = 12
+        outline = [(0.0, 0.0), (W, 0.0)] + [(W * k / steps, height + crest * math.sin(math.pi * k / steps))
+                                             for k in range(steps, -1, -1)]
+        origin = frame.at(u0, floor, 0)
+        ew = np.array(frame.ew, float)
+        prism(mesh, outline, origin, tuple(ew), (0.0, -1.0, 0.0), u1 - u0, wood)
+    board(0, t + 10, floor - (top - 260), 80)
+    board(L - t - 10, L, floor - o.get("headboard", -1250), 140)
+    # Mattress, sheet and pillow.
+    soft_box(mesh, frame, t + 10, L - t - 10, top, rail_top, t + 10, W - t - 10, 50, linen)
+    if o.get("sheet"):
+        bed_sheet(mesh, frame, t + 10, L - t - 30, t + 10, W - t - 10, top - 4, min(o["sheet"], 300),
+                  use(o.get("sheet_material", o.get("material", "linen"))), fold=o.get("sheet_fold", 30))
+    cushion(mesh, frame, L - t - 560, L - t - 40, W * 0.15, W * 0.85, top + 5, 160, pillow, puff=0.5)

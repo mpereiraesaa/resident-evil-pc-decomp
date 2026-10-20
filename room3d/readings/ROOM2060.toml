@@ -6,6 +6,49 @@
 room = "ROOM2060"
 title = "Small library"
 seed = 2060
+static_paint = true   # one texture per material: projected, the table, chair and door casings smeared
+door_art = true
+static_gain = 1.6
+vertex_headroom = true
+door_light = 0.9
+unpainted = ["books", "shade", "brass"]
+[[exemplar]]          # the dark red damask (build/texgen/library/damask-dark-red.png: the hall's damask in the art's
+material = "wallpaper"   # dark red; the art's squares caught the dresser's and the cornice's stripes)
+texture = "damask-dark-red"
+tile = 800
+side = 400
+gain = 0.6
+contrast = 0.55
+[[exemplar]]          # the dark boards (build/texgen/library/dark-floorboards-warm.png)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2400
+side = 1200
+gain = 0.7
+[[exemplar]]          # the dado's dark walnut panels (build/texgen/library/hall-walnut.png)
+material = "panel"
+texture = "hall-walnut"
+tile = 1600
+side = 800
+gain = 0.45
+[[exemplar]]          # the furniture's polished mahogany (build/texgen/library/mahogany.png)
+material = "wood"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.7
+[[exemplar]]          # the dark ceiling
+material = "plaster.dark"
+texture = "stained-ceiling"
+tile = 3000
+side = 1500
+gain = 0.3
+[[exemplar]]          # the table's lace cloth (build/texgen/library/linen-twill-pale.png)
+material = "linen.lace"
+texture = "linen-twill-pale"
+tile = 900
+side = 450
+gain = 0.4
 
 [shell]
 floor = 0
@@ -16,6 +59,7 @@ ceiling_material = "plaster.dark"
 dado = 900
 dado_material = "panel"
 chair_rail = true
+dado_panels = { width = 1300, gap = 120, depth = 25, bevel = 40, margin = 60 }
 skirting = 160
 cell = 700
 
@@ -26,6 +70,9 @@ panel = [0.26, 0.12, 0.08]
 planks = [0.26, 0.14, 0.09]
 wood = [0.22, 0.11, 0.07]
 door = [0.26, 0.14, 0.08]
+"linen.lace" = [0.85, 0.82, 0.74]
+shade = [0.85, 0.85, 0.80]
+brass = [0.60, 0.46, 0.22]
 books = { color = [0.24, 0.14, 0.09], shelves = 6 }
 carpet = { color = [0.52, 0.30, 0.22], motif = [0.84, 0.78, 0.66] }
 
@@ -40,11 +87,25 @@ wall = "south"
 span = [2500, 3800]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v3"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]
 wall = "east"
 span = [10700, 12300]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v3"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[object]]          # low west dresser (blocks 6; camera 3 stands behind the west wall beside it)
 kind = "box"
@@ -67,9 +128,19 @@ material = "wood"
 omit = ["bottom", "south", "east"]
 [[object]]
 kind = "lamp"
+style = "table"     # brass stem, frosted dome shade (cam0)
 at = [8800, 2300]
 base = -1100
 height = 650
+shade = "shade"
+[[object]]          # table lamp with a frosted dome on the dresser's north end (cam2)
+kind = "lamp"
+style = "table"
+at = [2400, 11500]
+base = -1100
+height = 600
+shade_radius = 190
+shade = "shade"
 [[object]]          # tall bookcase out from the east wall, books on both long faces
 kind = "bookcase"
 box = [7110, 5166, 9954, 7128]
@@ -90,7 +161,7 @@ radius = 740
 top = -1270
 bottom = -1190
 material = "wood"
-segments = 18
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [5077, 9913]
@@ -98,28 +169,39 @@ radius = 90
 top = -1190
 bottom = -150
 material = "wood"
-segments = 8
+segments = 16
 [[object]]          # its three-legged foot
 kind = "pipe"
 from = [5077, -150, 9913]
 to = [5600, -20, 9913]
 radius = 50
 material = "wood"
+segments = 16
 [[object]]
 kind = "pipe"
 from = [5077, -150, 9913]
 to = [4815, -20, 10366]
 radius = 50
 material = "wood"
+segments = 16
 [[object]]
 kind = "pipe"
 from = [5077, -150, 9913]
 to = [4815, -20, 9460]
 radius = 50
 material = "wood"
+segments = 16
+[[object]]          # the lace cloth on the round table (cams 0, 2)
+kind = "box"
+box = [4627, 9463, 5527, 10363]
+top = -1282
+bottom = -1270
+material = "linen.lace"
+omit = []
 [[object]]
 kind = "rug"
 box = [3000, 3200, 8800, 11500]
+thickness = 12
 
 # Three small framed pictures where camera 2 shows them: one on the west
 # wall, two on the north wall over the low cabinet (the two guessed ones
@@ -128,14 +210,20 @@ box = [3000, 3200, 8800, 11500]
 wall = "west"
 span = [8850, 9830]
 y = [-3150, -2650]
+frame = "wood"
+art_camera = 2      # the small portraits as cam2 shows them
 [[painting]]
 wall = "north"
 span = [2520, 3250]
 y = [-3600, -3000]
+frame = "wood"
+art_camera = 2      # the small portraits as cam2 shows them
 [[painting]]
 wall = "north"
 span = [3890, 4610]
 y = [-3300, -2760]
+frame = "wood"
+art_camera = 2      # the small portraits as cam2 shows them
 
 [[light]]
 at = [8800, -1900, 2300]

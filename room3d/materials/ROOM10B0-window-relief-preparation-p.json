@@ -620,5 +620,14 @@
     "No canonical texture/export acceptance; private budget geometry links unchanged O4 maps and metadata only for rendering.",
     "No native run or adoption of20radial arms; no window geometry correction yet.",
     "All22owned rooms still unaccepted; source remains O4."
-  ]
+  ],
+  "original_background_crosscheck": {
+    "tool": "tools/pak_view.py",
+    "outputs": [
+      "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-relief-p/original-backgrounds/RC2070.png",
+      "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-relief-p/original-backgrounds/RC10B1.png"
+    ],
+    "reviewed_at_native320x240": true,
+    "finding": "Original320 backgrounds show the same differing window/sill placement across storeys; no HD-only distortion claim. This does not prove exact corner correspondence or justify changing the6800 shared-model separation."
+  }
 }

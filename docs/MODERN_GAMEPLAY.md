@@ -892,7 +892,7 @@ stair regression checks the hold across the loader and camera update, gate
 restoration, lock rejection and disabled navigation.
 
 Frame diagnosis uses frozen copies of the installed 1060/2030 meshes, layouts
-and full-width profiles in `build/qa-inspect/build/stair-flicker-fixtures`.
+and full-width profiles in `build/qa-inspect-logs/stair-flicker-fixtures`.
 Before/after ascent captures are under `build/qa/i-flicker-up-present-before`
 and `i-flicker-up-present-fixed`. The temporary D3D presentation capture saves
 60 consecutive refreshes from the seam; the corrected trace records no

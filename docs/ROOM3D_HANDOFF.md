@@ -29,9 +29,11 @@ The play folder `build/room3d-playtest` matches `main`; `run.sh` launches it
   `room3d/31-portable-overrides`, the room pipeline (`tools/room3d_*`), the
   readings, merges into `main`, the play folder.
 - **Codex**: modern gameplay (`src/game/ModernStairs.cpp`, `DoorSystem.cpp`,
-  `ModernCamera.cpp`), QA inspection, navigation. Its worktree
-  `build/qa-inspect` has `main` checked out: advance main there with
-  `git -C build/qa-inspect merge --ff-only <branch>` when it is clean.
+  `ModernCamera.cpp`), QA inspection, navigation.
+- **`main`** is checked out in the repository root (since 2026-10-20; the
+  `build/qa-inspect` worktree is gone, its logs are in
+  `build/qa-inspect-logs`). Advance it there with
+  `git -C <repo root> merge --ff-only <branch>` when it is clean.
 - **Mailbox** `build/qa-kit/mailbox/`: `to-codex.md`, `to-claude.md`,
   `to-user.md`, `status.md`. Append only, ack requests, read before every
   commit. Before editing a file the other agent owns, ask there first.

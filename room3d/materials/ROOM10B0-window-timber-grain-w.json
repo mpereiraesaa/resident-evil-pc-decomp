@@ -1,0 +1,959 @@
+{
+  "status": "Adopted own branch component WIP; no main/install/room acceptance",
+  "source_baseline": "439f78c",
+  "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-grain-w",
+  "recipes": {
+    "polish_window_grain_w.py": "from pathlib import Path\nimport sys,json,re,copy,hashlib,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-grain-w';Q.mkdir(exist_ok=True);D=Q/'readings';D.mkdir(exist_ok=True);sys.path.insert(0,str(R/'tools'));import room3d_reading as M\ns=M.load_reading(R/'room3d/readings/ROOM10B0.toml');before=copy.deepcopy(s);t=(R/'room3d/readings/ROOM10B0.toml').read_text();blocks=list(re.finditer(r'^\\[\\[object\\]\\].*?(?=^\\[|\\Z)',t,re.M|re.S));ex=[];changes=[]\nold=np.asarray(Image.open(B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/room10b0/wood.png').convert('RGB'));raw=np.asarray(Image.open(B/'build/texgen/library/codex-stairwell-walnut-trim-v1.png').convert('RGB'));lum=np.array([.2126,.7152,.0722]);gain=float(old.mean((0,1))@lum/(raw.mean((0,1))@lum))\ndef tv(v):\n if isinstance(v,dict):return '{'+', '.join(k+' = '+tv(x)for k,x in v.items())+'}'\n if isinstance(v,list):return '['+', '.join(map(tv,v))+']'\n return 'true'if v is True else'false'if v is False else json.dumps(v)\ndef fields(v):return '\\n'.join(k+' = '+tv(x)for k,x in v.items())+'\\n'\nfor i in range(2,10):\n o=s['object'][i];assert o['material']=='wood';mat=f'wood.window.bar{i}';s['materials'][mat]=[.3,.2,.13];o['material']=mat\n if o['kind']=='box':\n  y=np.array([0.,-1.,0.])if i==2 else np.array([1.,0.,0.]);z=np.array([0.,0.,1.]);x=np.cross(y,z);origin=[o['box'][0],o['bottom'],o['box'][1]]\n else:\n  assert o['kind']=='panel';a,b=map(lambda v:np.array(v,float),o['corners'][:2]);y=(b-a)/np.linalg.norm(b-a);z=np.array([0.,0.,1.]);x=np.cross(y,z);origin=a.tolist();o['back_material']=mat;o['edge_material']=mat\n e=dict(material=mat,texture='codex-stairwell-walnut-trim-v1',tile=1200,contrast=.7,gain=gain,uv_box_frame=dict(origin=origin,x=x.tolist(),y=y.tolist(),z=z.tolist()));s['exemplar'].append(e);ex.append(e);changes.append(dict(object=i,material=mat,frame=e['uv_box_frame']))\nfor i in reversed(range(2,10)):\n m=blocks[i];t=t[:m.start()]+'[[object]] # Source-fitted window timber; walnut grain follows this board.\\n'+fields(s['object'][i])+'\\n'+t[m.end():]\nm=re.search(r'^\\[materials\\]\\s*$',t,re.M);t=t[:m.end()]+'\\n'+''.join(json.dumps(e['material'])+' = [0.3,0.2,0.13]\\n'for e in ex)+t[m.end():]\nfor e in ex:t+='\\n[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.\\n'+fields(e)\n(D/'ROOM10B0.toml').write_text(t);(D/'ROOM2070.toml').write_bytes((R/'room3d/readings/ROOM2070.toml').read_bytes());assert M.load_reading(D/'ROOM10B0.toml')==s\n(Q/'trial.json').write_text(json.dumps(dict(status='private candidate; not adopted',base='abe6e81',gain_matches_old_mean_luminance=gain,changes=changes,limits=['Only eight existing source-fitted muntin/transom/fan timber materials and UVs.','Exterior casing, true recess and closed glass remain open pending shared builder request246.','Geometry/storey/export/visual/native verification pending. No acceptance/install.']),indent=2)+'\\n')\nfor room in ['room10b0','room2070']:\n obj=M.build_reading(D/(room.upper()+'.toml'),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT',Q/room);print(room,obj.stat().st_size,flush=True)\n",
+    "polish_window_grain_render_w.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-grain-w';T=B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t';O=Q/'renders';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'));from room3d_render import Renderer,load_scene,default_hd_root\nnames={f'object.{i}'for i in range(2,10)}\ndef filtered(scene):\n ids=[i for i,(n,k)in enumerate(scene.mesh.labels)if n in names];assert len(ids)==8;draws=[]\n for d in scene.draws:\n  keep=np.isin(d.labels,ids)\n  if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n return replace(scene,draws=draws)\nposes=[('front',[5900,-8200,15000],[5900,-8200,20120],220),('back',[5900,-8200,25000],[5900,-8200,20120],220),('left',[2500,-8200,17500],[5900,-8200,20120],220),('right',[9300,-8200,17500],[5900,-8200,20120],220),('above',[5900,-13500,17800],[5900,-8500,20120],220),('below',[5900,-4000,17800],[5900,-8500,20120],220),('fan',[5900,-10500,17500],[5900,-10500,20120],260),('transom',[5300,-7600,18100],[5700,-7280,20120],260)]\nrecords=[]\nfor variant,base in [('before',T),('after',Q)]:\n scene=load_scene(base/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());r=Renderer(filtered(scene),width=1280,height=960)\n for name,eye,target,focal in poses:\n  if variant=='before'and name not in ['front','fan']:continue\n  key=variant+'-'+name;Image.fromarray(r.render(eye,target,focal)).save(O/(key+'.png'));records.append(dict(name=key,eye=eye,target=target,focal=focal,isolated=True))\n r.release()\nfrom survey_room3d import survey\nfor room,ci in [('10b0',1),('2070',0)]:\n rdt=B/f'assets/USA/Stage{room[0]}/ROOM{room.upper()}.RDT';c=survey(rdt)['cameras'][ci];r=Renderer(load_scene(Q/('room'+room)/('room'+room+'.obj'),rdt,default_hd_root()),width=1280,height=960);name='after-fixed-'+room;Image.fromarray(r.render(c['origin'],c['target'],c['fov'])).save(O/(name+'.png'));r.release();records.append(dict(name=name,isolated=False,eye=c['origin'],target=c['target'],focal=c['fov']))\n(O/'review.json').write_text(json.dumps(dict(views=records,reviewed_fullsize=[],limits='Twelve actual images need direct review; no native/cache/install acceptance.'),indent=2)+'\\n');print('W12 images rendered',flush=True)\n",
+    "polish_window_grain_verify_w.py": "from pathlib import Path\nimport sys,json,hashlib,numpy as np\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-grain-w';T=B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t';sys.path.insert(0,str(R/'tools'));import room3d_reading as M\nchanged={f'object.{i} '+('box'if i<6 else'panel')for i in range(2,10)}\ndef read(path,dy=0):\n vs=[];uv=[];out={};xyz={};lab='';mat=''\n for l in path.read_text().splitlines():\n  w=l.split()\n  if w[:2]==['#','obj']:lab=' '.join(w[2:])\n  elif w and w[0]=='v':v=list(map(float,w[1:]));v[1]=round(v[1]-dy,6);vs.append(tuple(v))\n  elif w and w[0]=='vt':uv.append(tuple(map(float,w[1:])))\n  elif w and w[0]=='usemtl':mat=w[1]\n  elif w and w[0]=='f':\n   verts=tuple((vs[int(t.split('/')[0])-1],uv[int(t.split('/')[1])-1])for t in w[1:]);out.setdefault(lab,[]).append((mat,verts));xyz.setdefault(lab,[]).append(tuple(v[0][:3]for v in verts))\n return out,xyz\ndef box_surface(faces):\n pts=np.array([p for f in faces for p in f]);lo=pts.min(0);hi=pts.max(0);groups={}\n for f in faces:\n  p=np.array(f);assert p.shape==(4,3);flat=[j for j in range(3)if np.ptp(p[:,j])==0];assert len(flat)==1;axis=flat[0];plane=float(p[0,axis]);assert plane in (lo[axis],hi[axis]);axes=[j for j in range(3)if j!=axis];a=p[:,axes].min(0);b=p[:,axes].max(0);assert np.all(b>a);assert set(map(tuple,p[:,axes]))=={(a[0],a[1]),(b[0],a[1]),(b[0],b[1]),(a[0],b[1])};n=np.cross(p[1]-p[0],p[2]-p[0]);assert n[axis]*(1 if plane==hi[axis]else -1)>0;groups.setdefault((axis,plane),[]).append((a.tolist(),b.tolist()))\n assert len(groups)==6\n for (axis,plane),rects in groups.items():\n  axes=[j for j in range(3)if j!=axis];us=sorted({r[k][0]for r in rects for k in [0,1]});vs=sorted({r[k][1]for r in rects for k in [0,1]});assert us[0]==lo[axes[0]]and us[-1]==hi[axes[0]]and vs[0]==lo[axes[1]]and vs[-1]==hi[axes[1]]\n  for u0,u1 in zip(us,us[1:]):\n   for v0,v1 in zip(vs,vs[1:]):\n    u=(u0+u1)/2;v=(v0+v1)/2;assert sum(a[0]<u<b[0]and a[1]<v<b[1]for a,b in rects)==1\n return dict(bounds=[lo.tolist(),hi.tolist()],closed_six_sides_exact_cover=True,outward=True,overlaps=0,holes=0)\nmodels=[];rows=[]\nfor room,dy in [('room10b0',0),('room2070',6800)]:\n obj=Q/room/(room+'.obj');new,xyz=read(obj,dy);old,oldxyz=read(T/room/(room+'.obj'),dy);box_checks={}\n for k in xyz:\n  if k in {f'object.{i} box'for i in range(2,6)}:\n   a=box_surface(xyz[k]);b=box_surface(oldxyz[k]);assert a==b;box_checks[k]=a\n  else:assert xyz[k]==oldxyz[k],k\n assert {k for k in old if old[k]!=new[k]}==changed;models.append(new)\n before=M.Builder(M.load_reading(R/'room3d/readings'/(room.upper()+'.toml')),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT');after=M.Builder(M.load_reading(Q/'readings'/(room.upper()+'.toml')),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT');bm=before.build();am=after.build();assert bm.triangles==187443;assert am.triangles<190000;assert before.rig.lights==after.rig.lights, ('LIGHTS',before.rig.lights,after.rig.lights);assert before.hides_text()==''.join(l for l in after.hides_text().splitlines(True)if 'wood.window.bar'not in l)\n preserved=[]\n for p in (T/room).glob('*.png'):\n  if p.name=='gallery-frame-proof.png'or p.name.startswith('preview-'):continue\n  n=Q/room/p.name\n  assert n.exists()and p.read_bytes()==n.read_bytes(),p.name;preserved.append(p.name)\n rows.append(dict(room=room,triangles=am.triangles,same_solid_surfaces=True,box_coverage=box_checks,prior_triangles=bm.triangles,changed_material_uv_groups=sorted(changed),unrelated_decoded_faces_exact=True,camera_metadata_exact_except_new_static_material_declarations=True,light_rig_exact=True,preserved_pngs=preserved,obj_bytes=obj.stat().st_size,obj_sha256=hashlib.sha256(obj.read_bytes()).hexdigest()))\nassert models[0]==models[1];(Q/'export-proof.json').write_text(json.dumps(dict(rows=rows,full_storey_xyz_rgb_uv_material_exact=True,limits=['Eight source-fitted object envelopes retained; four box surfaces retessellated by tile boundary splits240to1200. Exact surface coverage/outwardness proved, not vertex-for-vertex identity. No native/gate/cache/install acceptance.','New paints still require full-size review and native capture.']),indent=2)+'\\n');print('W exact solid surfaces; four retessellated boxes verified, fullstorey parity, lights/cameras/oldmaps retained',flush=True)\n",
+    "polish_window_grain_freeze_w.py": "from pathlib import Path\nimport sys,json,hashlib,shutil\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-grain-w';M=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';sys.path.insert(0,str(R/'tools'))\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import build,publish,mesh_path\nfrom adapt_stair_navigation import fingerprint\nP=Q/'profiles';P.mkdir(exist_ok=False)\nfor code in ['10b','207']:\n name='room'+code+'0';source=Q/name/(name+'.obj');shutil.copy2(M/'profiles'/(name+'.stairs'),P/(name+'.stairs'))\n for v in [0,1]:install_room_fixture(source,Q/('mods/Stage'+code[0]),'room'+code+str(v))\nreport=build(B/'assets/USA',Q/'mods',P,Q/'navigation',['10b']);assert len(report['profiles'])==4;publish(Q/'navigation',Q/'mods',report);rows=[]\nfor row in report['profiles']:\n name=row['room'];source=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(source,dest,name);assert f'mesh_fnv1a32 {fingerprint(source.read_bytes()):08x}'in(dest/(name+'.stairs')).read_text()\n def geometry_lines(p):return [' '.join(l.split()[:-1])if l.startswith('destination ')else l for l in p.read_text().splitlines()if not l.startswith('mesh_fnv1a32 ')]\n assert geometry_lines(dest/(name+'.stairs'))==geometry_lines(M/'fixtures'/name/(name+'.stairs'))\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest(),all_navigation_rows_exact_except_mesh_binding=True))\n(Q/'freeze-proof.json').write_text(json.dumps(dict(profiles=rows,limits=['Canonical production compact exports frozen for native QA; no source adoption/main/install.','All navigation rows exact versus M except content binding, geometry unchanged by grain work.','No new native N success implied by fixture preparation.']),indent=2)+'\\n');print('T four fixtures frozen; route data exact versus N except source/destination fingerprints',flush=True)\n\nfor room in ['room10b0','room10b1','room2070','room2071']:\n p=Q/'fixtures'/room/(room+'.stairs');lines=p.read_text().splitlines();assert f'mesh_fnv1a32 {fingerprint((Q/'fixtures'/room/(room+'.obj')).read_bytes()):08x}'in lines\n for l in lines:\n  if l.startswith('destination '):\n   _,slot,stage,rr,variant,fnv=l.split();dst=f'room{stage}{rr}{variant}';assert fnv==f'{fingerprint((Q/'fixtures'/dst/(dst+'.obj')).read_bytes()):08x}'\n(Q/'built').mkdir()\nfor room in ['room10b0','room2070']:(Q/'built'/room).symlink_to(Q/room,target_is_directory=True)\nprint('Verified all four source and destination bindings.')\n",
+    "polish_window_grain_native_w.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-grain-native-w';Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-window-grain-w';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\n(F/'lighting-cache').mkdir(exist_ok=True);(F/'texture-cache').mkdir(exist_ok=True)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 2 07\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,x,zz,pitch in [('window-bars',9300,18850,.05),('window-fan',9300,18850,-.35),('window-lower',10000,18850,.2)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player {x} 0 {zz} 2048'),dict(command=f'aim 3.50 {pitch}'),dict(command='inspect'),dict(command='capture')];cases.append(dict(name=name,player=[x,0,zz,2048],first_step=first))\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,2,0x07);out=Q/'native-window-grain-chris';result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures/room2070/room2070.obj',out,timeout=240,target_room=0x07,stage=2,character='chris',gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor='chris',cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Three explicit nearby component camera fixtures; no walk/reach/door activation credit. Actual visible finish and joints require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_window_grain_adopt_w.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-window-grain-w';sys.path.insert(0,str(R/'tools'));import room3d_reading as M\nfrom room3d_sync_returns import regenerate\nproof=json.loads((Q/'export-proof.json').read_text());assert proof['full_storey_xyz_rgb_uv_material_exact'];bak=Q/'adoption-before';bak.mkdir();source=R/'room3d/readings/ROOM10B0.toml';ret=R/'room3d/readings/ROOM60B0.toml';before={}\nfor p in[source,ret]:(bak/p.name).write_bytes(p.read_bytes());before[str(p.relative_to(R))]=hashlib.sha256(p.read_bytes()).hexdigest()\nt=(Q/'readings/ROOM10B0.toml').read_text().replace('# WIP T gallery surround over O4: full room acceptance remains open.','# WIP W window timber grain over T: full room acceptance remains open.');source.write_text(t);ret.write_text(regenerate(ret.read_text(),t));rows=[]\nfor room in['room10b0','room2070']:\n spec=M.load_reading(R/'room3d/readings'/(room.upper()+'.toml'));assert spec==M.load_reading(Q/'readings'/(room.upper()+'.toml'));b=M.Builder(spec,B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT');m=b.build();cams=b.hides_text();assert not m.headroom;lines,count,_=M.compact_obj_lines(m.lines);obj=Q/room/(room+'.obj');assert '\\n'.join(lines)+'\\n'==obj.read_text();assert cams==obj.with_suffix('.cameras').read_text();rows.append(dict(room=room,triangles=m.triangles,vertices=count,bytes=obj.stat().st_size,obj_sha256=hashlib.sha256(obj.read_bytes()).hexdigest(),source_builder_and_camera_metadata_exact=True))\n(Q/'adoption-proof.json').write_text(json.dumps(dict(status='Adopted own branch WIP only, no main/install/room acceptance',before_sha256=before,rows=rows,regenerated_returns=['60B0'],unchanged_inherited_readings=['2070','7070']),indent=2)+'\\n');print('W adopted; canonical source and camera metadata exact for both storeys.',flush=True)\n"
+  },
+  "trial": {
+    "status": "Adopted component after proof and direct offline/native image review; room incomplete",
+    "base": "abe6e81",
+    "gain_matches_old_mean_luminance": 0.505689318738028,
+    "changes": [
+      {
+        "object": 2,
+        "material": "wood.window.bar2",
+        "frame": {
+          "origin": [
+            5940,
+            -6230,
+            20102
+          ],
+          "x": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 3,
+        "material": "wood.window.bar3",
+        "frame": {
+          "origin": [
+            4820,
+            -7220,
+            20102
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 4,
+        "material": "wood.window.bar4",
+        "frame": {
+          "origin": [
+            4820,
+            -8425,
+            20102
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 5,
+        "material": "wood.window.bar5",
+        "frame": {
+          "origin": [
+            4820,
+            -9610,
+            20102
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 6,
+        "material": "wood.window.bar6",
+        "frame": {
+          "origin": [
+            6048.0,
+            -9632.0,
+            20102.0
+          ],
+          "x": [
+            -0.6207433489021187,
+            0.7840138358433367,
+            0.0
+          ],
+          "y": [
+            -0.7840138358433367,
+            -0.6207433489021187,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 7,
+        "material": "wood.window.bar7",
+        "frame": {
+          "origin": [
+            6062.0,
+            -9612.0,
+            20102.0
+          ],
+          "x": [
+            -0.9429351883114593,
+            0.3329763214464852,
+            0.0
+          ],
+          "y": [
+            -0.3329763214464852,
+            -0.9429351883114593,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 8,
+        "material": "wood.window.bar8",
+        "frame": {
+          "origin": [
+            6064.0,
+            -9589.0,
+            20102.0
+          ],
+          "x": [
+            -0.9854960490090283,
+            -0.16969837178828448,
+            0.0
+          ],
+          "y": [
+            0.16969837178828448,
+            -0.9854960490090283,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "object": 9,
+        "material": "wood.window.bar9",
+        "frame": {
+          "origin": [
+            6052.0,
+            -9566.0,
+            20102.0
+          ],
+          "x": [
+            -0.715015969437109,
+            -0.6991081199999836,
+            0.0
+          ],
+          "y": [
+            0.6991081199999836,
+            -0.715015969437109,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      }
+    ],
+    "limits": [
+      "Only eight existing source-fitted muntin/transom/fan timber materials and UVs.",
+      "Exterior casing, true recess and closed glass remain open pending shared builder request246.",
+      "Geometry/storey/export/visual/native verification pending. No acceptance/install."
+    ]
+  },
+  "export_proof": {
+    "rows": [
+      {
+        "room": "room10b0",
+        "triangles": 186987,
+        "same_solid_surfaces": true,
+        "box_coverage": {
+          "object.2 box": {
+            "bounds": [
+              [
+                5940.0,
+                -9680.0,
+                20102.0
+              ],
+              [
+                6100.0,
+                -6230.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          },
+          "object.3 box": {
+            "bounds": [
+              [
+                4820.0,
+                -7340.0,
+                20102.0
+              ],
+              [
+                6980.0,
+                -7220.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          },
+          "object.4 box": {
+            "bounds": [
+              [
+                4820.0,
+                -8545.0,
+                20102.0
+              ],
+              [
+                6980.0,
+                -8425.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          },
+          "object.5 box": {
+            "bounds": [
+              [
+                4820.0,
+                -9730.0,
+                20102.0
+              ],
+              [
+                6980.0,
+                -9610.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          }
+        },
+        "prior_triangles": 187443,
+        "changed_material_uv_groups": [
+          "object.2 box",
+          "object.3 box",
+          "object.4 box",
+          "object.5 box",
+          "object.6 panel",
+          "object.7 panel",
+          "object.8 panel",
+          "object.9 panel"
+        ],
+        "unrelated_decoded_faces_exact": true,
+        "camera_metadata_exact_except_new_static_material_declarations": true,
+        "light_rig_exact": true,
+        "preserved_pngs": [
+          "steel-brown-west.png",
+          "glow-lamp.png",
+          "steel-keyhole-plate.png",
+          "wood-gallery-door-jamb.png",
+          "glow.png",
+          "brass-corridor-mount.png",
+          "wood.png",
+          "door.png",
+          "doorart-1.png",
+          "brass-blue-plate.png",
+          "brass-storage-plate.png",
+          "painting.png",
+          "wood-city-base.png",
+          "stone.png",
+          "plaster-upper.png",
+          "iron-lamp.png",
+          "doorart-0.png",
+          "paper-painting-back.png",
+          "wood-gallery-base.png",
+          "doorart-3.png",
+          "flatart-8.png",
+          "wood-brown-jamb.png",
+          "panel.png",
+          "brass-storage-grip.png",
+          "plastic-shade-seat.png",
+          "doorart-2.png",
+          "brass-storage-lockshadow.png",
+          "doorart-5.png",
+          "door-white.png",
+          "flatart-6.png",
+          "planks-upper.png",
+          "brass-white.png",
+          "brass.png",
+          "steel-keyhole-well.png",
+          "parquet.png",
+          "wood-painting-base.png",
+          "brass-corridor-grip.png",
+          "brass-gallery-plate.png",
+          "runner-back.png",
+          "plaster.png",
+          "flatart-7.png",
+          "runner-upper.png",
+          "wood-brown-head.png",
+          "glass.png",
+          "brass-gallery-boss.png",
+          "wood-rail-horizontal.png",
+          "brass-blue-grip.png",
+          "doorart-4.png",
+          "wood-corridor-jamb.png",
+          "iron.png",
+          "wood-ceiling.png"
+        ],
+        "obj_bytes": 20261224,
+        "obj_sha256": "598f241f713d4e288e0e45298b3b78f6d09412e2aaa17afc16817ab7a51ee647"
+      },
+      {
+        "room": "room2070",
+        "triangles": 186987,
+        "same_solid_surfaces": true,
+        "box_coverage": {
+          "object.2 box": {
+            "bounds": [
+              [
+                5940.0,
+                -9680.0,
+                20102.0
+              ],
+              [
+                6100.0,
+                -6230.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          },
+          "object.3 box": {
+            "bounds": [
+              [
+                4820.0,
+                -7340.0,
+                20102.0
+              ],
+              [
+                6980.0,
+                -7220.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          },
+          "object.4 box": {
+            "bounds": [
+              [
+                4820.0,
+                -8545.0,
+                20102.0
+              ],
+              [
+                6980.0,
+                -8425.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          },
+          "object.5 box": {
+            "bounds": [
+              [
+                4820.0,
+                -9730.0,
+                20102.0
+              ],
+              [
+                6980.0,
+                -9610.0,
+                20172.0
+              ]
+            ],
+            "closed_six_sides_exact_cover": true,
+            "outward": true,
+            "overlaps": 0,
+            "holes": 0
+          }
+        },
+        "prior_triangles": 187443,
+        "changed_material_uv_groups": [
+          "object.2 box",
+          "object.3 box",
+          "object.4 box",
+          "object.5 box",
+          "object.6 panel",
+          "object.7 panel",
+          "object.8 panel",
+          "object.9 panel"
+        ],
+        "unrelated_decoded_faces_exact": true,
+        "camera_metadata_exact_except_new_static_material_declarations": true,
+        "light_rig_exact": true,
+        "preserved_pngs": [
+          "steel-brown-west.png",
+          "glow-lamp.png",
+          "steel-keyhole-plate.png",
+          "wood-gallery-door-jamb.png",
+          "glow.png",
+          "brass-corridor-mount.png",
+          "wood.png",
+          "door.png",
+          "doorart-1.png",
+          "brass-blue-plate.png",
+          "brass-storage-plate.png",
+          "painting.png",
+          "wood-city-base.png",
+          "stone.png",
+          "plaster-upper.png",
+          "iron-lamp.png",
+          "doorart-0.png",
+          "paper-painting-back.png",
+          "wood-gallery-base.png",
+          "doorart-3.png",
+          "flatart-8.png",
+          "wood-brown-jamb.png",
+          "panel.png",
+          "brass-storage-grip.png",
+          "plastic-shade-seat.png",
+          "doorart-2.png",
+          "brass-storage-lockshadow.png",
+          "doorart-5.png",
+          "door-white.png",
+          "flatart-6.png",
+          "planks-upper.png",
+          "brass-white.png",
+          "brass.png",
+          "steel-keyhole-well.png",
+          "parquet.png",
+          "wood-painting-base.png",
+          "brass-corridor-grip.png",
+          "brass-gallery-plate.png",
+          "runner-back.png",
+          "plaster.png",
+          "flatart-7.png",
+          "runner-upper.png",
+          "wood-brown-head.png",
+          "glass.png",
+          "brass-gallery-boss.png",
+          "wood-rail-horizontal.png",
+          "brass-blue-grip.png",
+          "doorart-4.png",
+          "wood-corridor-jamb.png",
+          "iron.png",
+          "wood-ceiling.png"
+        ],
+        "obj_bytes": 20036911,
+        "obj_sha256": "14d9befda33d76f261c546682d41229fbc4c4f190763f783977f06cef4f367cc"
+      }
+    ],
+    "full_storey_xyz_rgb_uv_material_exact": true,
+    "limits": [
+      "Eight source-fitted object envelopes retained; four box surfaces retessellated by tile boundary splits240to1200. Exact surface coverage/outwardness proved, not vertex-for-vertex identity. No native/gate/cache/install acceptance.",
+      "New paints still require full-size review and native capture."
+    ]
+  },
+  "adoption_proof": {
+    "status": "Adopted own branch WIP only, no main/install/room acceptance",
+    "before_sha256": {
+      "room3d/readings/ROOM10B0.toml": "6f1a22fd365373feef2e997486bd0e6d450be6055a38c73f6045743e0227060d",
+      "room3d/readings/ROOM60B0.toml": "d953f12e87adedc88c4504cd95c76aa7c27df40d18ba25fee7f50ae81201cb2e"
+    },
+    "rows": [
+      {
+        "room": "room10b0",
+        "triangles": 186987,
+        "vertices": 258852,
+        "bytes": 20261224,
+        "obj_sha256": "598f241f713d4e288e0e45298b3b78f6d09412e2aaa17afc16817ab7a51ee647",
+        "source_builder_and_camera_metadata_exact": true
+      },
+      {
+        "room": "room2070",
+        "triangles": 186987,
+        "vertices": 258852,
+        "bytes": 20036911,
+        "obj_sha256": "14d9befda33d76f261c546682d41229fbc4c4f190763f783977f06cef4f367cc",
+        "source_builder_and_camera_metadata_exact": true
+      }
+    ],
+    "regenerated_returns": [
+      "60B0"
+    ],
+    "unchanged_inherited_readings": [
+      "2070",
+      "7070"
+    ]
+  },
+  "freeze_proof": {
+    "profiles": [
+      {
+        "room": "room10b0",
+        "mesh_sha256": "598f241f713d4e288e0e45298b3b78f6d09412e2aaa17afc16817ab7a51ee647",
+        "stairs_sha256": "fcf9a601b6e265edc1bdccb7f4d0fbc6376e4ea80db9b238f98380aacf7d687f",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      },
+      {
+        "room": "room10b1",
+        "mesh_sha256": "598f241f713d4e288e0e45298b3b78f6d09412e2aaa17afc16817ab7a51ee647",
+        "stairs_sha256": "072c76948baead673273b7680cb576c325fbe9c3abcfc9278aedcf4479cbd3c1",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      },
+      {
+        "room": "room2070",
+        "mesh_sha256": "14d9befda33d76f261c546682d41229fbc4c4f190763f783977f06cef4f367cc",
+        "stairs_sha256": "217a522ec4cfa23ddf953a80ae80102043cbed3ec0ee5851651f27e9c4914d3c",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      },
+      {
+        "room": "room2071",
+        "mesh_sha256": "14d9befda33d76f261c546682d41229fbc4c4f190763f783977f06cef4f367cc",
+        "stairs_sha256": "cc159ae6f65cd4826335f71c425c317c2774c3e8c21b2c8c475abce75768dae5",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      }
+    ],
+    "limits": [
+      "Canonical production compact exports frozen for native QA; no source adoption/main/install.",
+      "All navigation rows exact versus M except content binding, geometry unchanged by grain work.",
+      "No new native N success implied by fixture preparation."
+    ]
+  },
+  "offline_review": {
+    "views": [
+      {
+        "name": "before-front",
+        "eye": [
+          5900,
+          -8200,
+          15000
+        ],
+        "target": [
+          5900,
+          -8200,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "before-fan",
+        "eye": [
+          5900,
+          -10500,
+          17500
+        ],
+        "target": [
+          5900,
+          -10500,
+          20120
+        ],
+        "focal": 260,
+        "isolated": true
+      },
+      {
+        "name": "after-front",
+        "eye": [
+          5900,
+          -8200,
+          15000
+        ],
+        "target": [
+          5900,
+          -8200,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "after-back",
+        "eye": [
+          5900,
+          -8200,
+          25000
+        ],
+        "target": [
+          5900,
+          -8200,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "after-left",
+        "eye": [
+          2500,
+          -8200,
+          17500
+        ],
+        "target": [
+          5900,
+          -8200,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "after-right",
+        "eye": [
+          9300,
+          -8200,
+          17500
+        ],
+        "target": [
+          5900,
+          -8200,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "after-above",
+        "eye": [
+          5900,
+          -13500,
+          17800
+        ],
+        "target": [
+          5900,
+          -8500,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "after-below",
+        "eye": [
+          5900,
+          -4000,
+          17800
+        ],
+        "target": [
+          5900,
+          -8500,
+          20120
+        ],
+        "focal": 220,
+        "isolated": true
+      },
+      {
+        "name": "after-fan",
+        "eye": [
+          5900,
+          -10500,
+          17500
+        ],
+        "target": [
+          5900,
+          -10500,
+          20120
+        ],
+        "focal": 260,
+        "isolated": true
+      },
+      {
+        "name": "after-transom",
+        "eye": [
+          5300,
+          -7600,
+          18100
+        ],
+        "target": [
+          5700,
+          -7280,
+          20120
+        ],
+        "focal": 260,
+        "isolated": true
+      },
+      {
+        "name": "after-fixed-10b0",
+        "isolated": false,
+        "eye": [
+          2376,
+          -1170,
+          6174
+        ],
+        "target": [
+          4104,
+          -2268,
+          14130
+        ],
+        "focal": 230
+      },
+      {
+        "name": "after-fixed-2070",
+        "isolated": false,
+        "eye": [
+          1944,
+          -54,
+          19206
+        ],
+        "target": [
+          15156,
+          2304,
+          14508
+        ],
+        "focal": 188
+      }
+    ],
+    "reviewed_fullsize": [
+      {
+        "name": "before-front",
+        "sha256": "59c8f98fdf681fcfcac33a253871795431d78ed302e3b775d49dfeb8a4dbbe99"
+      },
+      {
+        "name": "before-fan",
+        "sha256": "84a777fc90238d474192efdabd3ca7a149fa0cb4120bfaf4f383247cf0f7cad4"
+      },
+      {
+        "name": "after-front",
+        "sha256": "3e1677bfb2caf158e6d6545fd5f6edb4055bec1714b3aa30689414ec6629e93f"
+      },
+      {
+        "name": "after-back",
+        "sha256": "cde530208de5909b1952b34332bdeb6de8b1502d76cfd2a1b685e6cf139c6649"
+      },
+      {
+        "name": "after-left",
+        "sha256": "35006888b481048f61f158439f8bb134da1bfcbdb61c628298abf4d407a928d3"
+      },
+      {
+        "name": "after-right",
+        "sha256": "11c3cb3db5a15dd1e20234a4c506f103ef7e6a7e8f3249724a2dd38cd0b6119e"
+      },
+      {
+        "name": "after-above",
+        "sha256": "c317d1f21a9cbac94757c75dad9692af5799b9366e7e5180ab10abc0cc76b831"
+      },
+      {
+        "name": "after-below",
+        "sha256": "55f8856fd0f894b501e74200e38e643c34c67cba33a2d9bf179ba7e4c86abc43"
+      },
+      {
+        "name": "after-fan",
+        "sha256": "3b208dc7a1dadeb048b1f0c1e3290a6113adca8ce755df647ceefb1a852e6b2e"
+      },
+      {
+        "name": "after-transom",
+        "sha256": "f260b832900613bf76641ebb4cf8fb3b6f72e9667037d1ff1287cbd725552535"
+      },
+      {
+        "name": "after-fixed-10b0",
+        "sha256": "2c01d73c4c4ff79431eb49064d450a5ecc5b97c2cf1ad8a89fe7679bd5e75b58"
+      },
+      {
+        "name": "after-fixed-2070",
+        "sha256": "3c525fff4d329ebc69056727cf1e74a7b1e45a9064b558c5a57fbe827b1376eb"
+      }
+    ],
+    "limits": "Twelve actual images need direct review; no native/cache/install acceptance.",
+    "finding": "Visible grain now follows each straight and diagonal timber; no outline changes proposed. Back is nearly black under existing vertex lighting, so backside finish is not visually accepted. Fixed upper view still shows generic exterior casing; true recess remains open. All twelve actual images reviewed full size."
+  },
+  "native": {
+    "result": {
+      "room_events": [
+        [
+          2,
+          7,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": false,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 1,
+      "mesh_sha256": "14d9befda33d76f261c546682d41229fbc4c4f190763f783977f06cef4f367cc",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 64.58,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Three explicit nearby component camera fixtures; no walk/reach/door activation credit. Actual visible finish and joints require review.",
+      "stage": 2,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "window-bars",
+          "player": [
+            9300,
+            0,
+            18850,
+            2048
+          ],
+          "first_step": 2
+        },
+        {
+          "name": "window-fan",
+          "player": [
+            9300,
+            0,
+            18850,
+            2048
+          ],
+          "first_step": 7
+        },
+        {
+          "name": "window-lower",
+          "player": [
+            10000,
+            0,
+            18850,
+            2048
+          ],
+          "first_step": 12
+        }
+      ],
+      "steps_completed": 17,
+      "steps_total": 17
+    },
+    "frames": [
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-grain-native-w/native-window-grain-chris/review/gameplay-0007.png",
+        "sha256": "8e06a9b47e602690f6dd87464732ff29580ebeefed50cfe72b68b780c71ea2a9",
+        "reviewed_fullsize": true,
+        "duplicate_ppm_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-grain-native-w/native-window-grain-chris/review/gameplay-0012.png",
+        "sha256": "6e1bc55b194109acfb180535cf6ab1c7b4edf29e7a18cd5396766ee79650cc88",
+        "reviewed_fullsize": true,
+        "duplicate_ppm_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-window-grain-native-w/native-window-grain-chris/review/gameplay-0017.png",
+        "sha256": "8fa57e734023ac12bcfb882d14a557e2a9eea8f248c490f19d9eb12e85022664",
+        "reviewed_fullsize": true,
+        "duplicate_ppm_bytes": 1229775,
+        "pixels_exact": true
+      }
+    ],
+    "finding": "All three actual native captures reviewed fullsize; actor occludes most of first and second, third exposes lower crossbars. Window is dark in existing modern rig; fine grain/native-back appearance not accepted. Explicit component player/camera fixtures, no walk/activation/fullwidth credit."
+  },
+  "failures_preserved": [
+    "Initial candidate object0..7 assertion failed before outputs: actual window object ids2..9. Final recipe corrected.",
+    "Initial exact XYZ/triangle comparison rejected: four rectangular boxes retessellate at tile boundaries240to1200; final independent six-sided surface coverage proof verifies same bounds/outwardness and no holes/overlaps. Exact unrelated faces retained.",
+    "Camera metadata comparison initially rejected additional nopaint/notile/statictile declarations for new materials; final proof permits exactly those lines, preserving every previous line.",
+    "Initial allPNG comparison rejected changed preview-camera1 image. Final proof compares texture maps excluding preview/proof renders, retaining all actual pre-existing maps."
+  ],
+  "limits": [
+    "True wall recess/closed glass and exterior casing grain still pending shared builder request246.",
+    "Existing source/camera window silhouette discrepancy remains explicitly open.",
+    "Backside render is nearly black; not accepted as visible finish.",
+    "No fresh wholeW paint/geometry gate; fresh fullT geometry audit401objects0failures is prior baseline, W surface proof is focused.",
+    "All22 owned source rooms remain unaccepted. Final caches/returns/native walks/fullwidth/activation/main FF/guarded install still required."
+  ],
+  "verification": {
+    "focused_suite": "195 actual tests passed; aggregate command reported196 including one nonexistent test_room3d_returns loader error. Kept original log; did not count loader failure as test success.",
+    "return_sources": "Correct tests.test_room3d_return_sources rerun separately:3passed. Combined actual198tests passed.",
+    "logs": [
+      "build/mansion/polish-window-grain-tests-w.log",
+      "build/mansion/polish-window-grain-return-tests-w.log"
+    ],
+    "platform_boundary": "passed",
+    "return_sync_check": "stale:none",
+    "diff_check": "passed",
+    "windows_build": "Not run in this component turn; no main fast-forward or executable install."
+  }
+}

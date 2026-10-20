@@ -1150,5 +1150,13 @@
     "NativeA2/3 andB0/3 reached; no approach/fullwidth/activation acceptance. C17/17 is explicit component setup with3 reviewed captures.",
     "Dark surround, fullroom source-fit/normal-camera/contact checks, window246, returns, final cache deployment/install and main FF remain open.",
     "All22owned rooms remain unaccepted."
-  ]
+  ],
+  "fresh_whole_geometry_audit": {
+    "objects": 401,
+    "failing": 0,
+    "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/audit-current/audit.json",
+    "sha256": "4ba9928286cea09bc49122e554264cd49dfc3ef1bb36da9fd65620e2fd7a6ccf",
+    "mesh_sha256": "9cdba94d070eeab43f758a545e14ed470ea1e6062059426f54e6f4beab6e4459",
+    "scope": "Current adopted T lower canonical export, entire room geometry audit. Not paint/gate/native/returns/final acceptance."
+  }
 }

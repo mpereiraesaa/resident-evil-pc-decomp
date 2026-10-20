@@ -1,4 +1,4 @@
-# WIP T gallery surround over O4: full room acceptance remains open.
+# WIP W window timber grain over T: full room acceptance remains open.
 compact_obj = true
 # Mansion 1F right stairs. The walls stand ~300 outside the RDT collision
 # blocks: fitted to the art (end-wall corners and door in camera 0, frame
@@ -30,6 +30,15 @@ auto_ceiling = false
 cell = 600
 
 [materials]
+"wood.window.bar2" = [0.3,0.2,0.13]
+"wood.window.bar3" = [0.3,0.2,0.13]
+"wood.window.bar4" = [0.3,0.2,0.13]
+"wood.window.bar5" = [0.3,0.2,0.13]
+"wood.window.bar6" = [0.3,0.2,0.13]
+"wood.window.bar7" = [0.3,0.2,0.13]
+"wood.window.bar8" = [0.3,0.2,0.13]
+"wood.window.bar9" = [0.3,0.2,0.13]
+
 "wood.gallery.door.jamb" = [0.3,0.2,0.13]
 "wood.gallery.door.head" = [0.3,0.2,0.13]
 
@@ -310,69 +319,69 @@ uv_origin = [4820, -10850, 20182]
 uv_axes = "xy"
 uv_period = [2160, 4620]
 
-[[object]] # Camera1 central muntin, measured at x6020.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "box"
 box = [5940, 20102, 6100, 20172]
 top = -9680
 bottom = -6230
-material = "wood"
+material = "wood.window.bar2"
 omit = []
 
-[[object]] # Camera1 horizontal transom, projected art endpoints agree on its height.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "box"
 box = [4820, 20102, 6980, 20172]
 top = -7340
 bottom = -7220
-material = "wood"
+material = "wood.window.bar3"
 omit = []
 
-[[object]] # Camera1 horizontal transom, projected art endpoints agree on its height.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "box"
 box = [4820, 20102, 6980, 20172]
 top = -8545
 bottom = -8425
-material = "wood"
+material = "wood.window.bar4"
 omit = []
 
-[[object]] # Camera1 horizontal transom, projected art endpoints agree on its height.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "box"
 box = [4820, 20102, 6980, 20172]
 top = -9730
 bottom = -9610
-material = "wood"
+material = "wood.window.bar5"
 omit = []
 
-[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "panel"
 corners = [[6048, -9632, 20102], [5054, -10419, 20102], [4998, -10349, 20102], [5992, -9562, 20102]]
 thickness = 70
-material = "wood"
-back_material = "wood"
-edge_material = "wood"
+material = "wood.window.bar6"
+back_material = "wood.window.bar6"
+edge_material = "wood.window.bar6"
 
-[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "panel"
 corners = [[6062, -9612, 20102], [5616, -10875, 20102], [5532, -10845, 20102], [5978, -9582, 20102]]
 thickness = 70
-material = "wood"
-back_material = "wood"
-edge_material = "wood"
+material = "wood.window.bar7"
+back_material = "wood.window.bar7"
+edge_material = "wood.window.bar7"
 
-[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "panel"
 corners = [[6064, -9589, 20102], [6282, -10855, 20102], [6194, -10871, 20102], [5976, -9605, 20102]]
 thickness = 70
-material = "wood"
-back_material = "wood"
-edge_material = "wood"
+material = "wood.window.bar8"
+back_material = "wood.window.bar8"
+edge_material = "wood.window.bar8"
 
-[[object]] # Fan spoke: measured HD endpoints, solid square timber.
+[[object]] # Source-fitted window timber; walnut grain follows this board.
 kind = "panel"
 corners = [[6052, -9566, 20102], [6887, -10420, 20102], [6823, -10482, 20102], [5988, -9628, 20102]]
 thickness = 70
-material = "wood"
-back_material = "wood"
-edge_material = "wood"
+material = "wood.window.bar9"
+back_material = "wood.window.bar9"
+edge_material = "wood.window.bar9"
 
 [[object]] # Ceiling canopy; lower neck joins the hanging spindle.
 kind = "lathe"
@@ -4701,3 +4710,67 @@ tile = 1200
 contrast = 0.7
 gain = 0.505689318738028
 uv_box_frame = {origin = [1890, -10270, 10780], x = [0, -1, 0], y = [0, 0, 1], z = [-1, 0, 0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar2"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [5940, -6230, 20102], x = [-1.0, 0.0, 0.0], y = [0.0, -1.0, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar3"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4820, -7220, 20102], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar4"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4820, -8425, 20102], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar5"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [4820, -9610, 20102], x = [0.0, -1.0, 0.0], y = [1.0, 0.0, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar6"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6048.0, -9632.0, 20102.0], x = [-0.6207433489021187, 0.7840138358433367, 0.0], y = [-0.7840138358433367, -0.6207433489021187, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar7"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6062.0, -9612.0, 20102.0], x = [-0.9429351883114593, 0.3329763214464852, 0.0], y = [-0.3329763214464852, -0.9429351883114593, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar8"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6064.0, -9589.0, 20102.0], x = [-0.9854960490090283, -0.16969837178828448, 0.0], y = [0.16969837178828448, -0.9854960490090283, 0.0], z = [0.0, 0.0, 1.0]}
+
+[[exemplar]] # Existing reviewed walnut; no change to source-fitted timber outline.
+material = "wood.window.bar9"
+texture = "codex-stairwell-walnut-trim-v1"
+tile = 1200
+contrast = 0.7
+gain = 0.505689318738028
+uv_box_frame = {origin = [6052.0, -9566.0, 20102.0], x = [-0.715015969437109, -0.6991081199999836, 0.0], y = [0.6991081199999836, -0.715015969437109, 0.0], z = [0.0, 0.0, 1.0]}

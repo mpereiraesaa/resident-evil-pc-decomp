@@ -1,0 +1,2217 @@
+{
+  "status": "PRIVATE N canonical compact/grain frames;32offline reviews and Chris3clear lower lanes verified",
+  "baseline": "Exact M from ROOM10B0-entry-finial-candidate-v1.json",
+  "main_baseline": "9a49f1e merged as fc7a793",
+  "exact_spec_patch": {
+    "compact_obj": true,
+    "materials": {
+      "wood.rail.lower.grain": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.rail.lower.turn.grain": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.rail.upper.foot.grain": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.rail.upper.grain": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "wood.rail.upper.head.grain": [
+        0.3,
+        0.2,
+        0.1
+      ]
+    },
+    "objects": {
+      "0": {
+        "kind": "panel",
+        "corners": [
+          [
+            3655.0,
+            -1857.7832045629543,
+            17592.0
+          ],
+          [
+            8374.035438915394,
+            -5056.147147599215,
+            17592.0
+          ],
+          [
+            8374.035438915394,
+            -4986.147147599215,
+            17592.0
+          ],
+          [
+            3655.0,
+            -1787.7832045629543,
+            17592.0
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.lower.grain",
+        "back_material": "wood.rail.lower.grain",
+        "edge_material": "wood.rail.lower.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "233": {
+        "kind": "panel",
+        "corners": [
+          [
+            8601.035438915394,
+            -5572.578151794852,
+            17431.865930931817
+          ],
+          [
+            8647.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          [
+            8647.0,
+            -5502.578151794852,
+            17100.0
+          ],
+          [
+            8601.035438915394,
+            -5502.578151794852,
+            17431.865930931817
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.upper.foot.grain",
+        "back_material": "wood.rail.upper.foot.grain",
+        "edge_material": "wood.rail.upper.foot.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "234": {
+        "kind": "panel",
+        "corners": [
+          [
+            8579.035438915394,
+            -5502.578151794852,
+            17431.865930931817
+          ],
+          [
+            8625.0,
+            -5502.578151794852,
+            17100.0
+          ],
+          [
+            8625.0,
+            -5472.578151794852,
+            17100.0
+          ],
+          [
+            8579.035438915394,
+            -5472.578151794852,
+            17431.865930931817
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.upper.foot.grain",
+        "back_material": "wood.rail.upper.foot.grain",
+        "edge_material": "wood.rail.upper.foot.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "235": {
+        "kind": "panel",
+        "corners": [
+          [
+            8591.035438915394,
+            -5592.578151794852,
+            17431.865930931817
+          ],
+          [
+            8637.0,
+            -5592.578151794852,
+            17100.0
+          ],
+          [
+            8637.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          [
+            8591.035438915394,
+            -5572.578151794852,
+            17431.865930931817
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.upper.foot.grain",
+        "back_material": "wood.rail.upper.foot.grain",
+        "edge_material": "wood.rail.upper.foot.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "236": {
+        "kind": "panel",
+        "corners": [
+          [
+            8457.035438915394,
+            -5572.578151794852,
+            17431.865930931817
+          ],
+          [
+            8503.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          [
+            8513.0,
+            -5592.578151794852,
+            17100.0
+          ],
+          [
+            8467.035438915394,
+            -5592.578151794852,
+            17431.865930931817
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.foot.grain",
+        "back_material": "wood.rail.upper.foot.grain",
+        "edge_material": "wood.rail.upper.foot.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "237": {
+        "kind": "panel",
+        "corners": [
+          [
+            8591.035438915394,
+            -5592.578151794852,
+            17431.865930931817
+          ],
+          [
+            8637.0,
+            -5592.578151794852,
+            17100.0
+          ],
+          [
+            8647.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          [
+            8601.035438915394,
+            -5572.578151794852,
+            17431.865930931817
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.foot.grain",
+        "back_material": "wood.rail.upper.foot.grain",
+        "edge_material": "wood.rail.upper.foot.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "238": {
+        "kind": "panel",
+        "corners": [
+          [
+            8647.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -8230.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -5502.578151794852,
+            17100.0
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.upper.grain",
+        "back_material": "wood.rail.upper.grain",
+        "edge_material": "wood.rail.upper.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "239": {
+        "kind": "panel",
+        "corners": [
+          [
+            8625.0,
+            -5502.578151794852,
+            17100.0
+          ],
+          [
+            8625.0,
+            -8230.0,
+            13300.0
+          ],
+          [
+            8625.0,
+            -8200.0,
+            13300.0
+          ],
+          [
+            8625.0,
+            -5472.578151794852,
+            17100.0
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.upper.grain",
+        "back_material": "wood.rail.upper.grain",
+        "edge_material": "wood.rail.upper.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "240": {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -5592.578151794852,
+            17100.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -5572.578151794852,
+            17100.0
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.upper.grain",
+        "back_material": "wood.rail.upper.grain",
+        "edge_material": "wood.rail.upper.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "241": {
+        "kind": "panel",
+        "corners": [
+          [
+            8503.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          [
+            8503.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8513.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8513.0,
+            -5592.578151794852,
+            17100.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.grain",
+        "back_material": "wood.rail.upper.grain",
+        "edge_material": "wood.rail.upper.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "242": {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -5592.578151794852,
+            17100.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -5572.578151794852,
+            17100.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.grain",
+        "back_material": "wood.rail.upper.grain",
+        "edge_material": "wood.rail.upper.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "243": {
+        "kind": "panel",
+        "corners": [
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8230.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8230.0,
+            13300.0
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.upper.head.grain",
+        "back_material": "wood.rail.upper.head.grain",
+        "edge_material": "wood.rail.upper.head.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "244": {
+        "kind": "panel",
+        "corners": [
+          [
+            8625.0,
+            -8230.0,
+            13300.0
+          ],
+          [
+            8625.0,
+            -8230.0,
+            13105.0
+          ],
+          [
+            8625.0,
+            -8200.0,
+            13105.0
+          ],
+          [
+            8625.0,
+            -8200.0,
+            13300.0
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.upper.head.grain",
+        "back_material": "wood.rail.upper.head.grain",
+        "edge_material": "wood.rail.upper.head.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "245": {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13105.0
+          ],
+          [
+            8637.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8637.0,
+            -8300.0,
+            13300.0
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.upper.head.grain",
+        "back_material": "wood.rail.upper.head.grain",
+        "edge_material": "wood.rail.upper.head.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "246": {
+        "kind": "panel",
+        "corners": [
+          [
+            8503.0,
+            -8300.0,
+            13300.0
+          ],
+          [
+            8503.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8513.0,
+            -8320.0,
+            13105.0
+          ],
+          [
+            8513.0,
+            -8320.0,
+            13300.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.head.grain",
+        "back_material": "wood.rail.upper.head.grain",
+        "edge_material": "wood.rail.upper.head.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "247": {
+        "kind": "panel",
+        "corners": [
+          [
+            8637.0,
+            -8320.0,
+            13300.0
+          ],
+          [
+            8637.0,
+            -8320.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13105.0
+          ],
+          [
+            8647.0,
+            -8300.0,
+            13300.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.upper.head.grain",
+        "back_material": "wood.rail.upper.head.grain",
+        "edge_material": "wood.rail.upper.head.grain",
+        "level": 1,
+        "group": "solid.upper_stair_rail"
+      },
+      "298": {
+        "kind": "panel",
+        "corners": [
+          [
+            3655.0,
+            -1787.7832045629543,
+            17570.0
+          ],
+          [
+            8374.035438915394,
+            -4986.147147599215,
+            17570.0
+          ],
+          [
+            8374.035438915394,
+            -4956.147147599215,
+            17570.0
+          ],
+          [
+            3655.0,
+            -1757.7832045629543,
+            17570.0
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.lower.grain",
+        "back_material": "wood.rail.lower.grain",
+        "edge_material": "wood.rail.lower.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "299": {
+        "kind": "panel",
+        "corners": [
+          [
+            3655.0,
+            -1877.7832045629543,
+            17582.0
+          ],
+          [
+            8374.035438915394,
+            -5076.147147599215,
+            17582.0
+          ],
+          [
+            8374.035438915394,
+            -5056.147147599215,
+            17582.0
+          ],
+          [
+            3655.0,
+            -1857.7832045629543,
+            17582.0
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.lower.grain",
+        "back_material": "wood.rail.lower.grain",
+        "edge_material": "wood.rail.lower.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "300": {
+        "kind": "panel",
+        "corners": [
+          [
+            3655.0,
+            -1857.7832045629543,
+            17448.0
+          ],
+          [
+            8374.035438915394,
+            -5056.147147599215,
+            17448.0
+          ],
+          [
+            8374.035438915394,
+            -5076.147147599215,
+            17458.0
+          ],
+          [
+            3655.0,
+            -1877.7832045629543,
+            17458.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.lower.grain",
+        "back_material": "wood.rail.lower.grain",
+        "edge_material": "wood.rail.lower.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "301": {
+        "kind": "panel",
+        "corners": [
+          [
+            3655.0,
+            -1877.7832045629543,
+            17582.0
+          ],
+          [
+            8374.035438915394,
+            -5076.147147599215,
+            17582.0
+          ],
+          [
+            8374.035438915394,
+            -5056.147147599215,
+            17592.0
+          ],
+          [
+            3655.0,
+            -1857.7832045629543,
+            17592.0
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.lower.grain",
+        "back_material": "wood.rail.lower.grain",
+        "edge_material": "wood.rail.lower.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "302": {
+        "kind": "panel",
+        "corners": [
+          [
+            8420.212663795968,
+            -5056.147147599215,
+            17575.24186729582
+          ],
+          [
+            8650.727902347948,
+            -5215.421837540963,
+            17382.55189264286
+          ],
+          [
+            8650.727902347948,
+            -5145.421837540963,
+            17382.55189264286
+          ],
+          [
+            8420.212663795968,
+            -4986.147147599215,
+            17575.24186729582
+          ]
+        ],
+        "thickness": 144.0,
+        "material": "wood.rail.lower.turn.grain",
+        "back_material": "wood.rail.lower.turn.grain",
+        "edge_material": "wood.rail.lower.turn.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "303": {
+        "kind": "panel",
+        "corners": [
+          [
+            8406.10295619357,
+            -4986.147147599215,
+            17558.36240784432
+          ],
+          [
+            8636.61819474555,
+            -5145.421837540963,
+            17365.67243319136
+          ],
+          [
+            8636.61819474555,
+            -5115.421837540963,
+            17365.67243319136
+          ],
+          [
+            8406.10295619357,
+            -4956.147147599215,
+            17558.36240784432
+          ]
+        ],
+        "thickness": 100.0,
+        "material": "wood.rail.lower.turn.grain",
+        "back_material": "wood.rail.lower.turn.grain",
+        "edge_material": "wood.rail.lower.turn.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "304": {
+        "kind": "panel",
+        "corners": [
+          [
+            8413.799160340332,
+            -5076.147147599215,
+            17567.569385726954
+          ],
+          [
+            8644.314398892311,
+            -5235.421837540963,
+            17374.879411073995
+          ],
+          [
+            8644.314398892311,
+            -5215.421837540963,
+            17374.879411073995
+          ],
+          [
+            8413.799160340332,
+            -5056.147147599215,
+            17567.569385726954
+          ]
+        ],
+        "thickness": 124.0,
+        "material": "wood.rail.lower.turn.grain",
+        "back_material": "wood.rail.lower.turn.grain",
+        "edge_material": "wood.rail.lower.turn.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "305": {
+        "kind": "panel",
+        "corners": [
+          [
+            8327.85821403482,
+            -5056.147147599215,
+            17464.75813270418
+          ],
+          [
+            8558.3734525868,
+            -5215.421837540963,
+            17272.06815805122
+          ],
+          [
+            8564.786956042437,
+            -5235.421837540963,
+            17279.740639620086
+          ],
+          [
+            8334.271717490457,
+            -5076.147147599215,
+            17472.430614273046
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.lower.turn.grain",
+        "back_material": "wood.rail.lower.turn.grain",
+        "edge_material": "wood.rail.lower.turn.grain",
+        "group": "solid.lower_stair_rail"
+      },
+      "306": {
+        "kind": "panel",
+        "corners": [
+          [
+            8413.799160340332,
+            -5076.147147599215,
+            17567.569385726954
+          ],
+          [
+            8644.314398892311,
+            -5235.421837540963,
+            17374.879411073995
+          ],
+          [
+            8650.727902347948,
+            -5215.421837540963,
+            17382.55189264286
+          ],
+          [
+            8420.212663795968,
+            -5056.147147599215,
+            17575.24186729582
+          ]
+        ],
+        "thickness": 2.0,
+        "material": "wood.rail.lower.turn.grain",
+        "back_material": "wood.rail.lower.turn.grain",
+        "edge_material": "wood.rail.lower.turn.grain",
+        "group": "solid.lower_stair_rail"
+      }
+    },
+    "exemplar_append": [
+      {
+        "material": "wood.rail.lower.grain",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8,
+        "uv_box_frame": {
+          "origin": [
+            3655.0,
+            -1857.7832045629543,
+            17592.0
+          ],
+          "x": [
+            -0.5610402703603554,
+            -0.8277885086385165,
+            0.0
+          ],
+          "y": [
+            0.8277885086385165,
+            -0.5610402703603554,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.lower.turn.grain",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8,
+        "uv_box_frame": {
+          "origin": [
+            8420.212663795968,
+            -5056.147147599215,
+            17575.24186729582
+          ],
+          "x": [
+            -0.5684551003258886,
+            -0.822714287534551,
+            0.0
+          ],
+          "y": [
+            0.6778830064179597,
+            -0.46838380986103045,
+            -0.5666491297706319
+          ],
+          "z": [
+            0.46619033508131874,
+            -0.322114587913342,
+            0.8239592002825051
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.upper.foot.grain",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8,
+        "uv_box_frame": {
+          "origin": [
+            8601.035438915394,
+            -5572.578151794852,
+            17431.865930931817
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            0.13719374788121558,
+            0.0,
+            -0.9905442319968885
+          ],
+          "z": [
+            0.9905442319968885,
+            0.0,
+            0.13719374788121558
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.upper.grain",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8,
+        "uv_box_frame": {
+          "origin": [
+            8647.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          "x": [
+            -1.0,
+            -0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            -0.5830962774417189,
+            -0.8124030595914874
+          ],
+          "z": [
+            0.0,
+            -0.8124030595914874,
+            0.5830962774417189
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.upper.head.grain",
+        "texture": "codex-stairwell-walnut-trim-v1",
+        "tile": 600,
+        "side": 300,
+        "contrast": 0.8,
+        "gain": 0.8,
+        "uv_box_frame": {
+          "origin": [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ]
+  },
+  "patch_expands_exactly": true,
+  "trial": {
+    "frames": [
+      {
+        "material": "wood.rail.lower.grain",
+        "objects": [
+          0,
+          298,
+          299,
+          300,
+          301
+        ],
+        "frame": {
+          "origin": [
+            3655.0,
+            -1857.7832045629543,
+            17592.0
+          ],
+          "x": [
+            -0.5610402703603554,
+            -0.8277885086385165,
+            0.0
+          ],
+          "y": [
+            0.8277885086385165,
+            -0.5610402703603554,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.lower.turn.grain",
+        "objects": [
+          302,
+          303,
+          304,
+          305,
+          306
+        ],
+        "frame": {
+          "origin": [
+            8420.212663795968,
+            -5056.147147599215,
+            17575.24186729582
+          ],
+          "x": [
+            -0.5684551003258886,
+            -0.822714287534551,
+            0.0
+          ],
+          "y": [
+            0.6778830064179597,
+            -0.46838380986103045,
+            -0.5666491297706319
+          ],
+          "z": [
+            0.46619033508131874,
+            -0.322114587913342,
+            0.8239592002825051
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.upper.foot.grain",
+        "objects": [
+          233,
+          234,
+          235,
+          236,
+          237
+        ],
+        "frame": {
+          "origin": [
+            8601.035438915394,
+            -5572.578151794852,
+            17431.865930931817
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            0.13719374788121558,
+            0.0,
+            -0.9905442319968885
+          ],
+          "z": [
+            0.9905442319968885,
+            0.0,
+            0.13719374788121558
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.upper.grain",
+        "objects": [
+          238,
+          239,
+          240,
+          241,
+          242
+        ],
+        "frame": {
+          "origin": [
+            8647.0,
+            -5572.578151794852,
+            17100.0
+          ],
+          "x": [
+            -1.0,
+            -0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            -0.5830962774417189,
+            -0.8124030595914874
+          ],
+          "z": [
+            0.0,
+            -0.8124030595914874,
+            0.5830962774417189
+          ]
+        }
+      },
+      {
+        "material": "wood.rail.upper.head.grain",
+        "objects": [
+          243,
+          244,
+          245,
+          246,
+          247
+        ],
+        "frame": {
+          "origin": [
+            8647.0,
+            -8300.0,
+            13300.0
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "z": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "rows": [
+      {
+        "room": "room10b0",
+        "triangles": 189521,
+        "emitted_vertices": 262626,
+        "bytes": 20544822,
+        "changed_labels": [
+          "object.0 panel",
+          "object.233 panel",
+          "object.234 panel",
+          "object.235 panel",
+          "object.236 panel",
+          "object.237 panel",
+          "object.238 panel",
+          "object.239 panel",
+          "object.240 panel",
+          "object.241 panel",
+          "object.242 panel",
+          "object.243 panel",
+          "object.244 panel",
+          "object.245 panel",
+          "object.246 panel",
+          "object.247 panel",
+          "object.298 panel",
+          "object.299 panel",
+          "object.300 panel",
+          "object.301 panel",
+          "object.302 panel",
+          "object.303 panel",
+          "object.304 panel",
+          "object.305 panel",
+          "object.306 panel"
+        ],
+        "all_geometry_exact": true,
+        "all_unrelated_rgb_uv_material_faces_exact": true,
+        "all_retained_material_map_bytes_exact": true,
+        "canonical_build_reading_completed": true
+      },
+      {
+        "room": "room2070",
+        "triangles": 189521,
+        "emitted_vertices": 262626,
+        "bytes": 20316589,
+        "changed_labels": [
+          "object.0 panel",
+          "object.233 panel",
+          "object.234 panel",
+          "object.235 panel",
+          "object.236 panel",
+          "object.237 panel",
+          "object.238 panel",
+          "object.239 panel",
+          "object.240 panel",
+          "object.241 panel",
+          "object.242 panel",
+          "object.243 panel",
+          "object.244 panel",
+          "object.245 panel",
+          "object.246 panel",
+          "object.247 panel",
+          "object.298 panel",
+          "object.299 panel",
+          "object.300 panel",
+          "object.301 panel",
+          "object.302 panel",
+          "object.303 panel",
+          "object.304 panel",
+          "object.305 panel",
+          "object.306 panel"
+        ],
+        "all_geometry_exact": true,
+        "all_unrelated_rgb_uv_material_faces_exact": true,
+        "all_retained_material_map_bytes_exact": true,
+        "canonical_build_reading_completed": true
+      }
+    ],
+    "full_storey_geometry_rgb_uv_material_maps_exact": true,
+    "limits": [
+      "Private N production export and UV-frame trial, not adopted or installed.",
+      "Visual rail grain review/native/full-model audit still needed; stair source geometry remains provisional."
+    ]
+  },
+  "freeze": {
+    "profiles": [
+      {
+        "room": "room10b0",
+        "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+        "stairs_sha256": "d526c7295266e102c308fe514ae66392a0744c169409825dff50ea6a540bea92",
+        "all_navigation_rows_exact_except_both_mesh_fingerprints": true
+      },
+      {
+        "room": "room10b1",
+        "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+        "stairs_sha256": "74c23df9bb68575772b50b1f34b4f0e871417423ea825f96da457d006d248f0f",
+        "all_navigation_rows_exact_except_both_mesh_fingerprints": true
+      },
+      {
+        "room": "room2070",
+        "mesh_sha256": "932485dab4c11b88303f026d274fcb9fb84015e7c1476a6f5b20837c88359423",
+        "stairs_sha256": "14c77c7a9d0fa4ffd327bb6c49e4ef87d6906057d144cc413df58e24f818b77d",
+        "all_navigation_rows_exact_except_both_mesh_fingerprints": true
+      },
+      {
+        "room": "room2071",
+        "mesh_sha256": "932485dab4c11b88303f026d274fcb9fb84015e7c1476a6f5b20837c88359423",
+        "stairs_sha256": "103021a92d9425722869d25d89f335827d62172a2acd6d6304968914f289cb9a",
+        "all_navigation_rows_exact_except_both_mesh_fingerprints": true
+      }
+    ],
+    "limits": [
+      "Initial validation omitted changed destination fingerprint from its normalization and stopped; no geometric/navigation-row difference.",
+      "This verification checks actual source AND destination bindings, preserving all route/width/height/portal data in parity check.",
+      "Canonical production compact exports frozen, no new native/adoption/install claim."
+    ]
+  },
+  "review": {
+    "rail-free": {
+      "views": [
+        {
+          "name": "lower.grain-front",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -3417.0,
+            22714.19794921875
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.grain-back",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -3417.0,
+            12325.80205078125
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.grain-above",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -7832.068256835938,
+            20896.22866699219
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.grain-below",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            998.068256835938,
+            20896.22866699219
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.turn.grain-front",
+          "objects": [
+            302,
+            303,
+            304,
+            305,
+            306
+          ],
+          "eye": [
+            8791.631841243256,
+            -5095.5,
+            17784.940669571795
+          ],
+          "target": [
+            8489.5,
+            -5095.5,
+            17423.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.turn.grain-back",
+          "objects": [
+            302,
+            303,
+            304,
+            305,
+            306
+          ],
+          "eye": [
+            8187.368158756744,
+            -5095.5,
+            17062.059330428205
+          ],
+          "target": [
+            8489.5,
+            -5095.5,
+            17423.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.turn.grain-above",
+          "objects": [
+            302,
+            303,
+            304,
+            305,
+            306
+          ],
+          "eye": [
+            8685.885696808116,
+            -5495.923991088867,
+            17658.436435221665
+          ],
+          "target": [
+            8489.5,
+            -5095.5,
+            17423.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.turn.grain-below",
+          "objects": [
+            302,
+            303,
+            304,
+            305,
+            306
+          ],
+          "eye": [
+            8685.885696808116,
+            -4695.076008911133,
+            17658.436435221665
+          ],
+          "target": [
+            8489.5,
+            -5095.5,
+            17423.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.foot.grain-front",
+          "objects": [
+            233,
+            234,
+            235,
+            236,
+            237
+          ],
+          "eye": [
+            8997.7449043986,
+            -5533.0,
+            17317.737186546547
+          ],
+          "target": [
+            8552.0,
+            -5533.0,
+            17256.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.foot.grain-back",
+          "objects": [
+            233,
+            234,
+            235,
+            236,
+            237
+          ],
+          "eye": [
+            8106.2550956014,
+            -5533.0,
+            17194.262813453453
+          ],
+          "target": [
+            8552.0,
+            -5533.0,
+            17256.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.foot.grain-above",
+          "objects": [
+            233,
+            234,
+            235,
+            236,
+            237
+          ],
+          "eye": [
+            8841.73418785909,
+            -5915.5,
+            17296.129171255256
+          ],
+          "target": [
+            8552.0,
+            -5533.0,
+            17256.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.foot.grain-below",
+          "objects": [
+            233,
+            234,
+            235,
+            236,
+            237
+          ],
+          "eye": [
+            8841.73418785909,
+            -5150.5,
+            17296.129171255256
+          ],
+          "target": [
+            8552.0,
+            -5533.0,
+            17256.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-front",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            12851.065234375,
+            -6896.5,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-back",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            4298.934765625,
+            -6896.5,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-above",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            11354.44240234375,
+            -10531.15544921875,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-below",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            11354.44240234375,
+            -3261.8445507812503,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.head.grain-front",
+          "objects": [
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "eye": [
+            9025.0,
+            -8260.0,
+            13202.5
+          ],
+          "target": [
+            8575.0,
+            -8260.0,
+            13202.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.head.grain-back",
+          "objects": [
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "eye": [
+            8125.0,
+            -8260.0,
+            13202.5
+          ],
+          "target": [
+            8575.0,
+            -8260.0,
+            13202.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.head.grain-above",
+          "objects": [
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "eye": [
+            8867.5,
+            -8642.5,
+            13202.5
+          ],
+          "target": [
+            8575.0,
+            -8260.0,
+            13202.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.head.grain-below",
+          "objects": [
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "eye": [
+            8867.5,
+            -7877.5,
+            13202.5
+          ],
+          "target": [
+            8575.0,
+            -8260.0,
+            13202.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "fixed-room10b0-camera1",
+          "cluster": "fixed",
+          "eye": [
+            2376.0,
+            -1170.0,
+            6174.0
+          ],
+          "target": [
+            4104.0,
+            -2268.0,
+            14130.0
+          ],
+          "focal": 230
+        },
+        {
+          "name": "fixed-room10b0-camera2",
+          "cluster": "fixed",
+          "eye": [
+            3726.0,
+            -10494.0,
+            14922.0
+          ],
+          "target": [
+            6408.0,
+            1206.0,
+            17064.0
+          ],
+          "focal": 207
+        },
+        {
+          "name": "fixed-room2070-camera0",
+          "cluster": "fixed",
+          "eye": [
+            1944.0,
+            -54.0,
+            19206.0
+          ],
+          "target": [
+            15156.0,
+            2304.0,
+            14508.0
+          ],
+          "focal": 188
+        },
+        {
+          "name": "fixed-room2070-camera1",
+          "cluster": "fixed",
+          "eye": [
+            3816.0,
+            -3366.0,
+            11394.0
+          ],
+          "target": [
+            12618.0,
+            1152.0,
+            14328.0
+          ],
+          "focal": 230
+        }
+      ],
+      "reviewed": [
+        "lower.grain-front",
+        "lower.grain-back",
+        "lower.grain-above",
+        "lower.grain-below",
+        "lower.turn.grain-front",
+        "lower.turn.grain-back",
+        "lower.turn.grain-above",
+        "lower.turn.grain-below",
+        "upper.foot.grain-front",
+        "upper.foot.grain-back",
+        "upper.foot.grain-above",
+        "upper.foot.grain-below",
+        "upper.grain-front",
+        "upper.grain-back",
+        "upper.grain-above",
+        "upper.grain-below",
+        "upper.head.grain-front",
+        "upper.head.grain-back",
+        "upper.head.grain-above",
+        "upper.head.grain-below",
+        "fixed-room10b0-camera1",
+        "fixed-room10b0-camera2",
+        "fixed-room2070-camera0",
+        "fixed-room2070-camera1"
+      ],
+      "limits": "All actual views reviewed fullsize. Long-run wide views alone too thin for fine grain; eight closer mid-run views cover that. Dark underside/front limits fine grain credit, close views intentionally crop ends. No whole-room/source-stair acceptance.",
+      "findings": "Wood grain follows run on visible side/top faces, no prior crosswise top stripe. Short turns have textured top/back; dark below remains limited. Four fixed views retain parquet, frames, rail joints and post silhouettes. Flat white glass, source tread/root mismatch and other room work remain."
+    },
+    "rail-close": {
+      "views": [
+        {
+          "name": "lower.grain-front",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -3417.0,
+            18120.0
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.grain-back",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -3417.0,
+            16920.0
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.grain-above",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -3927.0,
+            17910.0
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "lower.grain-below",
+          "objects": [
+            0,
+            298,
+            299,
+            300,
+            301
+          ],
+          "eye": [
+            6015.0,
+            -2907.0,
+            17910.0
+          ],
+          "target": [
+            6015.0,
+            -3417.0,
+            17520.0
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-front",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            9175.0,
+            -6896.5,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-back",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            7975.0,
+            -6896.5,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-above",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            8965.0,
+            -7406.5,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        },
+        {
+          "name": "upper.grain-below",
+          "objects": [
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "eye": [
+            8965.0,
+            -6386.5,
+            15199.5
+          ],
+          "target": [
+            8575.0,
+            -6896.5,
+            15199.5
+          ],
+          "focal": 180
+        }
+      ],
+      "reviewed": [
+        "lower.grain-front",
+        "lower.grain-back",
+        "lower.grain-above",
+        "lower.grain-below",
+        "upper.grain-front",
+        "upper.grain-back",
+        "upper.grain-above",
+        "upper.grain-below"
+      ],
+      "limits": "All actual views reviewed fullsize. Long-run wide views alone too thin for fine grain; eight closer mid-run views cover that. Dark underside/front limits fine grain credit, close views intentionally crop ends. No whole-room/source-stair acceptance.",
+      "findings": "Wood grain follows run on visible side/top faces, no prior crosswise top stripe. Short turns have textured top/back; dark below remains limited. Four fixed views retain parquet, frames, rail joints and post silhouettes. Flat white glass, source tread/root mismatch and other room work remain."
+    }
+  },
+  "baseline_checks": {
+    "room3d_tests": 775,
+    "seconds": 190.954,
+    "result": "PASS",
+    "windows_cross_build": "PASS"
+  },
+  "jill_bootstrap_failed": {
+    "raw_result": {
+      "room_events": [],
+      "camera_transition": false,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": false,
+      "cameras_seen": 0,
+      "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "await_picker",
+      "elapsed_seconds": 250.23,
+      "process_exit_before_cleanup": -15,
+      "passed": false,
+      "scope": "Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "jill",
+      "cases": [
+        {
+          "name": "front-clear",
+          "starting_fixture": [
+            2972,
+            0,
+            18150,
+            0
+          ],
+          "first_step": 2,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "centre",
+          "starting_fixture": [
+            2972,
+            0,
+            18846,
+            0
+          ],
+          "first_step": 10,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "back",
+          "starting_fixture": [
+            2972,
+            0,
+            19800,
+            0
+          ],
+          "first_step": 18,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        }
+      ],
+      "steps_completed": 0,
+      "steps_total": 26
+    },
+    "scope": "Failed before candidate load/scenario0of26; debug menu opened in original1061, confirmation expired. Private rearmed Enter did not advance it. Exact own PID3165573 verifiedcwd/prefix/argv then terminatedSIGTERM. No geometry/native acceptance."
+  },
+  "scripts": {
+    "polish_rail_grain_n.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json,copy,re,shutil,numpy as np\nR=Path.cwd();B=R.parents[2];MROOT=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';Q.mkdir(exist_ok=False);D=Q/'readings';D.mkdir();sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'))\nimport room3d_reading as M\nfrom storage_keyhole_verify_v45 import read\ns=M.load_reading(MROOT/'readings/ROOM10B0.toml');before=copy.deepcopy(s);s['compact_obj']=True;changes={};frames=[]\n# Separate each physical rail run. The timber bitmap's long grain is vertical\n# in the image; local V therefore follows the physical long axis on all sides.\nfor name,ids in [('lower.grain',[0,*range(298,302)]),('lower.turn.grain',list(range(302,307))),('upper.foot.grain',list(range(233,238))),('upper.grain',list(range(238,243))),('upper.head.grain',list(range(243,248)))]:\n mat='wood.rail.'+name;a,b=np.array(s['object'][ids[0]]['corners'][:2]);y=b-a;y/=np.linalg.norm(y);ref=np.array([0.,0.,1.])if abs(y[2])<.95 else np.array([1.,0.,0.]);x=np.cross(y,ref);x/=np.linalg.norm(x);z=np.cross(x,y);frame=dict(origin=a.tolist(),x=x.tolist(),y=y.tolist(),z=z.tolist())\n s['materials'][mat]=[.3,.2,.1];s['exemplar'].append(dict(material=mat,texture='codex-stairwell-walnut-trim-v1',tile=600,side=300,contrast=.8,gain=.8,uv_box_frame=frame));frames.append(dict(material=mat,objects=ids,frame=frame))\n for i in ids:\n  o=s['object'][i]\n  for key in ['material','back_material','edge_material']:o[key]=mat\n  changes[i]=o\n# Patch only affected tables; preserve all historical comments and untouched data.\ndef toml(v):\n if isinstance(v,dict):return '{'+', '.join(k+' = '+toml(x)for k,x in v.items())+'}'\n if isinstance(v,list):return '['+', '.join(map(toml,v))+']'\n return 'true'if v is True else'false'if v is False else json.dumps(v)\ndef fields(o):return '\\n'.join(k+' = '+toml(v)for k,v in o.items())+'\\n'\nt=(MROOT/'readings/ROOM10B0.toml').read_text();t='compact_obj = true\\n'+t\n# Insert new material defaults inside existing [materials] table.\nm=re.search(r'^\\[materials\\]\\s*$',t,re.M);assert m;t=t[:m.end()]+'\\n'+''.join('\"'+f['material']+'\" = [0.3, 0.2, 0.1]\\n'for f in frames)+t[m.end():]\nblocks=list(re.finditer(r'^\\[\\[object\\]\\].*?(?=^\\[|\\Z)',t,re.M|re.S))\nfor i,o in sorted(changes.items(),reverse=True):\n m=blocks[i];t=t[:m.start()]+'[[object]] # N timber grain follows this physical rail run.\\n'+fields(o)+'\\n'+t[m.end():]\nfor e in s['exemplar'][len(before['exemplar']):]:t+='\\n[[exemplar]]\\n'+fields(e)\n(D/'ROOM10B0.toml').write_text(t);shutil.copy2(MROOT/'readings/ROOM2070.toml',D/'ROOM2070.toml');assert M.load_reading(D/'ROOM10B0.toml')==s\nrows=[];models={}\nfor room,dy in [('room10b0',0),('room2070',6800)]:\n out=Q/room;rdt=B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT';obj=M.build_reading(D/(room.upper()+'.toml'),rdt,out)\n actual,_,maps=read(obj,dy);old,_,pm=read(MROOT/room/(room+'.obj'),dy)\n def geom(sig):\n  c=Counter()\n  for (_,vals),n in sig.items():c[tuple(p[:3] for p,uv in vals)]+=n\n  return c\n assert set(actual)==set(old)\n altered=[]\n for lab in old:\n  assert geom(old[lab])==geom(actual[lab]),(room,lab,'geometry')\n  if old[lab]!=actual[lab]:altered.append(lab)\n expected={f'object.{i} panel'for i in changes};assert set(altered)==expected,(room,set(altered)^expected)\n for material,image in pm.items():\n  if material in maps:assert image==maps[material],(room,material,'map bytes')\n lines=obj.read_text().splitlines();tri=sum(len(l.split())-3 for l in lines if l.startswith('f '));v=sum(l.startswith('v ')for l in lines);assert tri==189521 and v<=380000 and obj.stat().st_size<=24*1024*1024\n rows.append(dict(room=room,triangles=tri,emitted_vertices=v,bytes=obj.stat().st_size,changed_labels=altered,all_geometry_exact=True,all_unrelated_rgb_uv_material_faces_exact=True,all_retained_material_map_bytes_exact=True,canonical_build_reading_completed=True));models[room]=actual\nassert models['room10b0']==models['room2070'];(Q/'source-spec-lower.json').write_text(json.dumps(s,indent=2)+'\\n');(Q/'trial.json').write_text(json.dumps(dict(frames=frames,rows=rows,full_storey_geometry_rgb_uv_material_maps_exact=True,limits=['Private N production export and UV-frame trial, not adopted or installed.','Visual rail grain review/native/full-model audit still needed; stair source geometry remains provisional.']),indent=2)+'\\n');print('N canonical compact pair built; all geometry/unrelated faces/maps exact and full storey UV/material parity verified',flush=True)\n",
+    "polish_rail_grain_render_n.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';O=Q/'rail-free';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\ntrial=json.loads((Q/'trial.json').read_text());scene=load_scene(Q/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());records=[]\nfor group in trial['frames']:\n names={f'object.{i}'for i in group['objects']};ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(ids)==5;draws=[]\n for d in scene.draws:\n  keep=np.isin(d.labels,ids)\n  if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n points=np.concatenate([d.positions.reshape(-1,3)for d in draws]);target=(points.min(0)+points.max(0))/2;length=float(np.linalg.norm(points.max(0)-points.min(0)));dist=max(450,length*.9)\n axis=np.array(group['frame']['y']);across=np.cross(axis,[0,1,0]);across/=np.linalg.norm(across);up=np.array([0,1.,0]);r=Renderer(replace(scene,draws=draws),width=1280,height=960)\n for pose,delta in [('front',across),('back',-across),('above',-.85*up+.65*across),('below',.85*up+.65*across)]:\n  eye=target+delta*dist;name=group['material'].replace('wood.rail.','')+'-'+pose;Image.fromarray(r.render(eye,target,180)).save(O/(name+'.png'));records.append(dict(name=name,objects=group['objects'],eye=eye.tolist(),target=target.tolist(),focal=180))\n r.release()\noldposes=json.loads((B/'build/qa/mansion-codex/polish-20261020-entry-stair-l/renders/poses.json').read_text())['views']\nfor room,cams in [('room10b0',[1,2]),('room2070',[0,1])]:\n r=Renderer(load_scene(Q/room/(room+'.obj'),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT',default_hd_root()),width=1280,height=960)\n for ci in cams:\n  pose=next(v for v in oldposes if v['name']==room+'-camera'+str(ci));name='fixed-'+pose['name'];Image.fromarray(r.render(pose['eye'],pose['target'],pose['focal'])).save(O/(name+'.png'));records.append(dict(pose,name=name))\n r.release()\n(O/'poses.json').write_text(json.dumps(dict(views=records,reviewed=[],limits='Rendered is not reviewed. Five physical runs, each front/back/above/below; images must be reviewed fullsize.'),indent=2)+'\\n');print('20 isolated rail-run and4 fixed views rendered',flush=True)\n",
+    "polish_rail_grain_close_n.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';O=Q/'rail-close';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\ntrial=json.loads((Q/'trial.json').read_text());scene=load_scene(Q/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());records=[]\nfor group in trial['frames']:\n if group['material']not in ['wood.rail.lower.grain','wood.rail.upper.grain']:continue\n names={f'object.{i}'for i in group['objects']};ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(ids)==5;draws=[]\n for d in scene.draws:\n  keep=np.isin(d.labels,ids)\n  if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n points=np.concatenate([d.positions.reshape(-1,3)for d in draws]);target=(points.min(0)+points.max(0))/2;length=float(np.linalg.norm(points.max(0)-points.min(0)));dist=600\n axis=np.array(group['frame']['y']);across=np.cross(axis,[0,1,0]);across/=np.linalg.norm(across);up=np.array([0,1.,0]);r=Renderer(replace(scene,draws=draws),width=1280,height=960)\n for pose,delta in [('front',across),('back',-across),('above',-.85*up+.65*across),('below',.85*up+.65*across)]:\n  eye=target+delta*dist;name=group['material'].replace('wood.rail.','')+'-'+pose;Image.fromarray(r.render(eye,target,180)).save(O/(name+'.png'));records.append(dict(name=name,objects=group['objects'],eye=eye.tolist(),target=target.tolist(),focal=180))\n r.release()\n(O/'poses.json').write_text(json.dumps(dict(views=records,reviewed=[],limits='Rendered is not reviewed. Five physical runs, each front/back/above/below; images must be reviewed fullsize.'),indent=2)+'\\n');print('8 closer mid-run material views rendered',flush=True)\n",
+    "polish_rail_grain_freeze_n.py": "from pathlib import Path\nimport sys,json,hashlib,shutil\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'tools'))\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import build,publish,mesh_path\nfrom adapt_stair_navigation import fingerprint\nP=Q/'profiles';P.mkdir(exist_ok=False)\nfor code in ['10b','207']:\n name='room'+code+'0';source=Q/name/(name+'.obj');shutil.copy2(M/'profiles'/(name+'.stairs'),P/(name+'.stairs'))\n for v in [0,1]:install_room_fixture(source,Q/('mods/Stage'+code[0]),'room'+code+str(v))\nreport=build(B/'assets/USA',Q/'mods',P,Q/'navigation',['10b']);assert len(report['profiles'])==4;publish(Q/'navigation',Q/'mods',report);rows=[]\nfor row in report['profiles']:\n name=row['room'];source=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(source,dest,name);assert f'mesh_fnv1a32 {fingerprint(source.read_bytes()):08x}'in(dest/(name+'.stairs')).read_text()\n def geometry_lines(p):return [l for l in p.read_text().splitlines()if not l.startswith('mesh_fnv1a32 ')]\n assert geometry_lines(dest/(name+'.stairs'))==geometry_lines(M/'fixtures'/name/(name+'.stairs'))\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest(),all_navigation_rows_exact_except_mesh_binding=True))\n(Q/'freeze-proof.json').write_text(json.dumps(dict(profiles=rows,limits=['Canonical production compact exports frozen for native QA; no source adoption/main/install.','All navigation rows exact versus M except content binding, geometry unchanged by grain work.','No new native N success implied by fixture preparation.']),indent=2)+'\\n');print('N four canonical compact fixtures frozen; all M navigation rows exact except mesh binding',flush=True)\n",
+    "polish_rail_grain_bindings_n.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'tools'))\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import mesh_path\nfrom adapt_stair_navigation import fingerprint\nreport=json.loads((Q/'navigation/navigation-manifest.json').read_text());rows=[]\ndef geometry_lines(p):\n result=[]\n for l in p.read_text().splitlines():\n  if l.startswith('mesh_fnv1a32 '):continue\n  if l.startswith('destination '):l=' '.join(l.split()[:-1])\n  result.append(l)\n return result\nfor row in report['profiles']:\n name=row['room'];source=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(source,dest,name);text=(dest/(name+'.stairs')).read_text();assert f'mesh_fnv1a32 {fingerprint(source.read_bytes()):08x}'in text\n for l in text.splitlines():\n  w=l.split()\n  if w and w[0]=='destination':\n   target=f'room{int(w[2])}{int(w[3],16):02x}{int(w[4])}';assert w[-1]==f'{fingerprint(mesh_path(Q/\"mods\",target).read_bytes()):08x}'\n assert geometry_lines(dest/(name+'.stairs'))==geometry_lines(M/'fixtures'/name/(name+'.stairs'))\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest(),all_navigation_rows_exact_except_both_mesh_fingerprints=True))\nassert len(rows)==4;(Q/'freeze-proof.json').write_text(json.dumps(dict(profiles=rows,limits=['Initial validation omitted changed destination fingerprint from its normalization and stopped; no geometric/navigation-row difference.','This verification checks actual source AND destination bindings, preserving all route/width/height/portal data in parity check.','Canonical production compact exports frozen, no new native/adoption/install claim.']),indent=2)+'\\n');print('N four canonical fixtures verified: both source/destination bindings current, all geometry/route data exact versus M',flush=True)\n",
+    "polish_rail_grain_lower_walk_n.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-rail-grain-n'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in ('chris','jill')\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,z in [('front-clear',18150),('centre',18846),('back',19800)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player 2972 0 {z} 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,4500]]),dict(command='inspect',after=5,current=True),dict(command='capture',current=True)]\n cases.append(dict(name=name,starting_fixture=[2972,0,z,0],first_step=first,expected='Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success.'))\nout=Q/('normal-lower-'+actor);assert not out.exists();driver=ReadyDriver(steps,1,0x0b)\n(Q/('normal-lower-'+actor+'-scenario.json')).write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nresult.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_rail_grain_parity_n.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';M=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';sys.path.insert(0,str(R/'build/mansion'))\nfrom storage_keyhole_verify_v45 import read\nold,_,_=read(M/'room10b0/room10b0.obj');new,_,maps=read(Q/'room10b0/room10b0.obj');_,_,umaps=read(Q/'room2070/room2070.obj',6800)\ndef rgb_faces(sig):\n c=Counter()\n for(_,vs),n in sig.items():c[tuple(p for p,uv in vs)]+=n\n return c\nassert old.keys()==new.keys();assert all(rgb_faces(v)==rgb_faces(new[k])for k,v in old.items());assert maps==umaps\n(Q/'rgb-map-parity-proof.json').write_text(json.dumps(dict(all_labels_xyz_and_rgb_face_corners_exact=True,all_used_source_upper_map_bytes_exact=True,scope='N versus M all faces XYZ+RGB; source/upper map bytes including all five new grain materials. UV/material changes independently bounded by trial.json.'),indent=2)+'\\n');print('N all XYZ/RGB face corners unchanged; all source/upper map bytes exact',flush=True)\n"
+  },
+  "evidence_root": "build/qa/mansion-codex/polish-20261020-rail-grain-n",
+  "evidence_sha256": {
+    "source-spec-lower.json": "7def3c0fe9110e5bb8bc47d493da5cbac937dfde619394a1c9c67c1c871e334d",
+    "trial.json": "cb58c695948345d7d709b99d26fcca88dabdc10ab05b471601501ce57de40bb5",
+    "freeze-proof.json": "d71b8a1b21cfb41f70f48f164145c97e1a3ec493877390b637bc9654d014d509",
+    "rail-free/poses.json": "3ca87aaacc3e74a47dcdd8f30d8ee2b9be3b8f0b2edcac53e6ddddbb8d54a675",
+    "rail-close/poses.json": "ba8c2b9f2b0b3139b932227a6a44c2e4b9528f67af8b556d4d7b20e782b10580",
+    "readings/ROOM10B0.toml": "5226d93dacfc6365eae5a4d0e099a7eab73d1e7b9698aa7b2f4f277d568ff856",
+    "readings/ROOM2070.toml": "cfbe56d55290a350d8ee2de63a20d9aebb10a354dfc543d3a20ac86fd0aa7fa6",
+    "rgb-map-parity-proof.json": "8237f54a06c31fb65c0dd185b8c4f7b4dfb86f77527428f7583242f4e633f5e5",
+    "normal-lower-chris/result.json": "7309b6052dc7c4f14f72979093db2abb24ee5015a173fe289a95cff2873d0159",
+    "normal-lower-chris/re1_debug.log": "733d40450cf2cc0724656c88ddc9f5995a22d6ce69ca2521a70532fcd751844c",
+    "normal-lower-chris/raw-prune-proof.json": "be0c408daa6f232c68c31b2f2f688d592ea788038f0f42b66a5ea55dc5f2fde5",
+    "normal-lower-jill/result.json": "dd5f5d65b3088918177163080428b4623a897c1827752f38da619a55bf1d70d8",
+    "normal-lower-jill/re1_debug.log": "4ac53fa2f058a46ea4fa66fac8dabe93266471eb84f13b4aec2195adb7d5cfda"
+  },
+  "limits": [
+    "Actual build_reading completed normal guard/texture/door/static-paint/metadata/lighting/preview path; no production export workaround now.",
+    "First freeze validation erroneously normalized only source hash; actual destination fingerprint also changes. Resume verifies both bindings and all remaining route data exactly. No route/geometry difference was waived.",
+    "All32 new offline views actually reviewed; dark underfaces limit detail. Close mid-run views intentionally crop ends, wide views retain them.",
+    "No full-M/N object audit yet, source tread/root geometry still provisional.",
+    "No adopted source/returns/main/install advance; all22 rooms remain open.",
+    "Native Chris lower3clear lanes26/26 verified. N upper/Jill/reverse/returns/tight17800detour, full room gates/cache deployment/install remain. Full N object audit started, result pending."
+  ],
+  "rgb_map_parity": {
+    "all_labels_xyz_and_rgb_face_corners_exact": true,
+    "all_used_source_upper_map_bytes_exact": true,
+    "scope": "N versus M all faces XYZ+RGB; source/upper map bytes including all five new grain materials. UV/material changes independently bounded by trial.json."
+  },
+  "native_chris": {
+    "raw_result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          3,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 3,
+      "mesh_sha256": "234fa470e1de3ae95bace800d4c9d7bf65574e958b5e98f072ee6a8bbdb63891",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 84.11,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "front-clear",
+          "starting_fixture": [
+            2972,
+            0,
+            18150,
+            0
+          ],
+          "first_step": 2,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "centre",
+          "starting_fixture": [
+            2972,
+            0,
+            18846,
+            0
+          ],
+          "first_step": 10,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "back",
+          "starting_fixture": [
+            2972,
+            0,
+            19800,
+            0
+          ],
+          "first_step": 18,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        }
+      ],
+      "steps_completed": 26,
+      "steps_total": 26
+    },
+    "intended_three_clear_lanes_passed": true,
+    "endpoints": [
+      [
+        10406,
+        -4073,
+        18150
+      ],
+      [
+        10406,
+        -4073,
+        18846
+      ],
+      [
+        10406,
+        -4073,
+        19800
+      ]
+    ],
+    "reviewed_fullsize": [
+      "gameplay-0007.png",
+      "gameplay-0010.png",
+      "gameplay-0015.png",
+      "gameplay-0018.png",
+      "gameplay-0023.png",
+      "gameplay-0026.png"
+    ],
+    "findings": "Ordinary Up from three explicit initial positions reaches landing. Native foot captures show actor/stairs/post/rail; endpoint captures actor at landing wall. No whole-room/fine finish acceptance. Lighting ready,45fulltextures0failures.",
+    "raw_prune_proof": [
+      {
+        "raw": "gameplay-0010.ppm",
+        "png": "gameplay-0010.png",
+        "bytes": 1229775,
+        "raw_sha256": "f796b3ad5b5c5d4c8171de5d58c6bba87c16c845bee2ea7bb1a3b883bbcc21e3",
+        "png_sha256": "bc0c25b5e2bc447877747250c75f1a4768f8e461cd45a9e89085f6eae25f627b",
+        "pixel_sha256": "9cc1d778bffcf6caa7a589ecccf9f773a6d9564058daa025d672f8d48fe9548e",
+        "pixel_exact": true,
+        "reviewed_fullsize": true
+      },
+      {
+        "raw": "gameplay-0026.ppm",
+        "png": "gameplay-0026.png",
+        "bytes": 1229775,
+        "raw_sha256": "3600f9f2ecc6e3ccc30a3105f6357069c7cb1746a3d63ef13f5f11bda47be991",
+        "png_sha256": "513c9064100dc91250d70c10d040d2076852eddefa8c91139f7de66201ae4f93",
+        "pixel_sha256": "5289518c20cc2abfbe28afd2e5474860a65a50afc1763ad1eba99d8686e8d3f9",
+        "pixel_exact": true,
+        "reviewed_fullsize": true
+      },
+      {
+        "raw": "gameplay-0018.ppm",
+        "png": "gameplay-0018.png",
+        "bytes": 1229775,
+        "raw_sha256": "ad5459972b26447be5915d706dc5a79a7b8eedef579aaa98a638a7663c16236b",
+        "png_sha256": "df4fbda4f54cdad060821e724f5e98e897978addf471ed032c2decb3028f31e7",
+        "pixel_sha256": "235ec3f9a6cefc06441557255ebdd32bfa3e5f6876be0bfa20347137e9248166",
+        "pixel_exact": true,
+        "reviewed_fullsize": true
+      },
+      {
+        "raw": "gameplay-0007.ppm",
+        "png": "gameplay-0007.png",
+        "bytes": 1229775,
+        "raw_sha256": "6f8b41abcf386fdb84789e324bd4a755d4973e17e272a7a4b26b88ce33530e72",
+        "png_sha256": "aee8c421ef679ee3cbc521257d62eb9c1f6b9378b05656b19db614555c7647cc",
+        "pixel_sha256": "4bb803302a79d5411d9fed1a28db8caf6d5520a1be74da51c418a36802dfb275",
+        "pixel_exact": true,
+        "reviewed_fullsize": true
+      },
+      {
+        "raw": "gameplay-0023.ppm",
+        "png": "gameplay-0023.png",
+        "bytes": 1229775,
+        "raw_sha256": "3ff7c624944ea6ed57a1e7a31267fd9fc4e28ab2df53d3e7d606f7422ae72c40",
+        "png_sha256": "eaf1b9454abcb047978af450046c752d684ccea01c368926152f17ed02bbb0b1",
+        "pixel_sha256": "15bfa841bb3fd6cace922aca0745238a4d0e6a6f198eb2732457f58f8e7a0302",
+        "pixel_exact": true,
+        "reviewed_fullsize": true
+      },
+      {
+        "raw": "gameplay-0015.ppm",
+        "png": "gameplay-0015.png",
+        "bytes": 1229775,
+        "raw_sha256": "1296096ddbc9729de8d2054b66ad18e7050ce3c02d0e8dde7cae2c075becbeb8",
+        "png_sha256": "0bc164f54bd914a4d0b271cea0266b6b0f7ebe38f7fe20fb7b952df3a0b11d37",
+        "pixel_sha256": "ad15cbe2256a8c215e4727d2fc0d9dfaaf88b8e1a693946b8d10dbf4c27c0499",
+        "pixel_exact": true,
+        "reviewed_fullsize": true
+      }
+    ]
+  },
+  "running_verification": {
+    "kind": "full room3d_audit",
+    "log": "build/mansion/polish-rail-grain-audit-n.log",
+    "scope": "Full canonical N model, result not yet claimed."
+  }
+}

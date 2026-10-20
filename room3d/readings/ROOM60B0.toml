@@ -192,7 +192,8 @@ base = -750
 top = -3000
 steps = 6
 tread_material = "wood"
-string = true
+string = false
+open = true # Closed string/soffit/end panels below replace zero-thickness sheets.
 rails = [{ side = "south", newels = [false, true] }]
 [[slab]]            # half landing on its panelled block
 box = [6636, 17100, 10850, 20232]
@@ -211,7 +212,8 @@ base = -3000
 top = -6800
 steps = 13
 tread_material = "wood"
-string = true
+string = false
+open = true # Closed string/soffit/end panels below replace zero-thickness sheets.
 soffit_material = "wood"    # open dark underside in camera 3
 rails = [{ side = "west" }]
 [[object]]          # 2F balustrade on top of the branch's south wall (camera 2)
@@ -2228,3 +2230,93 @@ sweep = true
 sweep_up = [0, 1, 0]
 segments = 48
 material = "iron.lamp"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[6636.0, -2605.0, 17459.0], [6636.0, -3000.0, 17459.0], [4086.0, -750.0, 17459.0], [4086.0, -355.0, 17459.0]]
+thickness = 30
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[4086.0, -355.0, 20233.0], [4086.0, -750.0, 20233.0], [6636.0, -3000.0, 20233.0], [6636.0, -2605.0, 20233.0]]
+thickness = 30
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[4086.0, -355.0, 17460.0], [4086.0, -355.0, 20232.0], [6636.0, -2605.0, 20232.0], [6636.0, -2605.0, 17460.0]]
+thickness = 20
+material = "plaster"
+back_material = "plaster"
+edge_material = "plaster"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[4086.0, -750.0, 17460.0], [4086.0, -750.0, 20232.0], [4086.0, -355.0, 20232.0], [4086.0, -355.0, 17460.0]]
+thickness = 20
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[6636.0, -2605.0, 17460.0], [6636.0, -2605.0, 20232.0], [6636.0, -2625.0, 20232.0], [6636.0, -2625.0, 17460.0]]
+thickness = 20
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[8849.0, -6487.692307692308, 13300.0], [8849.0, -6800.0, 13300.0], [8849.0, -3000.0, 17100.0], [8849.0, -2687.6923076923076, 17100.0]]
+thickness = 30
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[10851.0, -2687.6923076923076, 17100.0], [10851.0, -3000.0, 17100.0], [10851.0, -6800.0, 13300.0], [10851.0, -6487.692307692308, 13300.0]]
+thickness = 30
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[8850.0, -2687.6923076923076, 17100.0], [10850.0, -2687.6923076923076, 17100.0], [10850.0, -6487.692307692308, 13300.0], [8850.0, -6487.692307692308, 13300.0]]
+thickness = 20
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[8850.0, -3000.0, 17100.0], [10850.0, -3000.0, 17100.0], [10850.0, -2687.6923076923076, 17100.0], [8850.0, -2687.6923076923076, 17100.0]]
+thickness = 20
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"
+
+[[object]] # Closed physical stair board, soffit or end; source side silhouette retained.
+kind = "panel"
+corners = [[8850.0, -6487.692307692308, 13300.0], [10850.0, -6487.692307692308, 13300.0], [10850.0, -6507.692307692308, 13300.0], [8850.0, -6507.692307692308, 13300.0]]
+thickness = 20
+material = "wood"
+back_material = "wood"
+edge_material = "wood"
+group = "stairs.string"

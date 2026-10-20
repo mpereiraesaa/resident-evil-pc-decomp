@@ -239,6 +239,58 @@
     "sha256": "9e52afed4bc18c5aca17114413e0a81dfb49e920c7f64afe1c7f2f04bc40578f",
     "legend": "Cyan manually selected source noses; magenta calibrated lip positions; yellow previous16-tread positions."
   },
-  "deployment": "Snapshot/navigation/cache staging in progress; final receipt recorded separately before finishing.",
-  "remaining": "Dark timber/finish and lighting review; full-width player foot-contact and door/item/story/return gameplay acceptance; full-room final gates. Calibration is manual art-constrained reconstruction with recorded residuals, not exact original CAD."
+  "deployment": {
+    "status": "installed_verified",
+    "main_source_commit": "06665a5",
+    "target": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest",
+    "backup": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/backup-20261020-114254-mansion-lighting",
+    "changed_files": 286,
+    "physical_rooms": 2,
+    "source_and_return_room_codes": [
+      "10B0",
+      "2070",
+      "60B0",
+      "7070"
+    ],
+    "actor_variants": 8,
+    "lighting_caches": 2,
+    "unique_lossless_texture_caches": 48,
+    "texture_cache_mib": 246.8,
+    "executable_unchanged": true,
+    "receipt": "ROOM10B0-stair-calibration-ab-deployment.json.gz",
+    "receipt_sha256": "b0f47c9f9db5577103f67e76f11351650165eb123e076f13eb387e58557fa68f",
+    "all_target_hashes_independently_rechecked": true
+  },
+  "remaining": "Dark timber/finish and lighting review; full-width player foot-contact and door/item/story/return gameplay acceptance; full-room final gates. Calibration is manual art-constrained reconstruction with recorded residuals, not exact original CAD.",
+  "wrap_up_cleanup": {
+    "scope": "Disposable native test-window mod copies and copied executables only; all current canonical and frozen deployment exports, navigation, caches, scripts, logs, results, review PNGs, play-folder assets and backup retained.",
+    "removed": [
+      {
+        "path": "walk-chris-a2/normal-roundtrip-chris/mods",
+        "bytes": 244021090
+      },
+      {
+        "path": "walk-chris-a2/normal-roundtrip-chris/residentevil.exe",
+        "bytes": 9046143
+      },
+      {
+        "path": "walk-jill-a2/normal-roundtrip-jill/mods",
+        "bytes": 244021090
+      },
+      {
+        "path": "walk-jill-a2/normal-roundtrip-jill/residentevil.exe",
+        "bytes": 9046143
+      },
+      {
+        "path": "walk-chris/normal-roundtrip-chris/mods",
+        "bytes": 0
+      },
+      {
+        "path": "walk-chris/normal-roundtrip-chris/residentevil.exe",
+        "bytes": 9046143
+      }
+    ],
+    "logical_bytes_removed": 515180609,
+    "raw_PPM_bytes_already_pruned": 17216850
+  }
 }

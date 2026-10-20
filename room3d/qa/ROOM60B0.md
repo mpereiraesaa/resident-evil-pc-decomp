@@ -1,5 +1,7 @@
 # ROOM60B0 defect ledger
 
+AB deployment verified: stair calibration and prior adopted stairwell components onmain06665a5; installed only10B0/2070/60B0/7070 (8actor variants), exact bound navigation,2lighting caches and48lossless texture caches. Backup `backup-20261020-114254-mansion-lighting`;286changed files verified by guarded installer and independently rehashed. Exe/config/saves unchanged. Returns match source geometry/paint/rig; return gameplay/full-room acceptance still open. Receipt: `room3d/materials/ROOM10B0-stair-calibration-ab-deployment.json.gz`.
+
 4K plaster update: lower and upper plaster use `10b0-plaster-tan-v1` at
 3600 units (upper contrast/gain .60). Upper retessellation preserves physical
 coverage; all other geometry/UV/colours and 42 maps match the lower-only baseline.

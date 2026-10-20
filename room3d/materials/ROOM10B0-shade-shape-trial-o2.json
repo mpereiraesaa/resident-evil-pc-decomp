@@ -1214,5 +1214,32 @@
     "Actual source side views have a wider lower glass neck and substantial bronze conical cap; current cap appears a small dot.",
     "Native inspect2/3 frames, missing1; no full native acceptance.",
     "No source readings, returns, main or live install changed by this trial."
+  ],
+  "native_visual_review": {
+    "reviewed_fullsize": [
+      "qa-s1-r0B-l00-v0.png",
+      "qa-s1-r0B-l02-v0.png"
+    ],
+    "findings": [
+      "Both views show all four shades and arms loaded. Lower caps read as small black discs; source has larger cones and finials.",
+      "Missing south view is route blocked at3300,17095 before target3300,17500. No third capture or full navigation credit.",
+      "No fine wood/window/whole-room acceptance."
+    ]
+  },
+  "pruned_lossless_duplicate_frames": [
+    {
+      "ppm": "qa-s1-r0B-l00-v0.ppm",
+      "bytes": 1229775,
+      "sha256": "6e5fc51416ee9b20978c24add743eca27e7df2ca5631027e1468955f369ca5d5",
+      "retained_png": "qa-s1-r0B-l00-v0.png",
+      "pixels_exact": true
+    },
+    {
+      "ppm": "qa-s1-r0B-l02-v0.ppm",
+      "bytes": 1229775,
+      "sha256": "026662e8e9ec64b84b542bfe959cd56b272b522936e3803a83b526d5c9a75e24",
+      "retained_png": "qa-s1-r0B-l02-v0.png",
+      "pixels_exact": true
+    }
   ]
 }

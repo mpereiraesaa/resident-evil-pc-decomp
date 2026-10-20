@@ -5,8 +5,9 @@
 # passage (door east) meet round a free-standing square pillar (block 5)
 # with open floor east of it up to blocks 1 and 2. Along the north side of
 # the south passage's east half runs a wainscot-high parapet with a dark
-# recess and the wall set back behind it (cameras 3-5); the recess depth is
-# a guess. Camera 2 hangs just outside the west wall (auto-hidden).
+# recess and the wall set back behind it (cameras 3-5): cam3's arches fit
+# under the ceiling only on z ~4104-4250, and its wall/ceiling junction
+# lands at z ~3970-4100, so the wall stands just behind the parapet (z 4250). Camera 2 hangs just outside the west wall (auto-hidden).
 room = "ROOM70D0"
 title = "Pillar passage (return)"
 seed = 2130
@@ -86,8 +87,8 @@ box = [4274, 1846, 12350, 4104]
 floor_along = "x"
 [[zone]]            # open floor round the pillar, up to blocks 1 and 2
 box = [4274, 4104, 6840, 6948]
-[[zone]]            # recess behind the parapet
-box = [6840, 4104, 12350, 5000]
+[[zone]]            # recess behind the parapet (back wall z 4250, from cam3's rays)
+box = [6840, 4104, 12350, 4250]
 floor_along = "x"
 
 [[door]]
@@ -151,26 +152,26 @@ material = "wood"
 omit = []
 [[object]]          # parapet along the recess: carved panels to -950, a marble band, the wooden coping
 kind = "box"
-box = [5342, 4104, 12350, 4400]
+box = [5342, 4104, 12350, 4250]
 top = -950
 material = "panel.carved"
 [[object]]
 kind = "box"
-box = [5342, 4124, 12350, 4380]
+box = [5342, 4124, 12350, 4250]
 top = -1200
 bottom = -950
 material = "marble"
 omit = []
 [[object]]          # its thin trim over the panels
 kind = "box"
-box = [5342, 4084, 12350, 4420]
+box = [5342, 4084, 12350, 4250]
 top = -975
 bottom = -950
 material = "wood"
 omit = []
 [[object]]
 kind = "box"
-box = [5342, 4054, 12350, 4450]
+box = [5342, 4054, 12350, 4250]
 top = -1290
 bottom = -1200
 material = "wood"
@@ -209,8 +210,7 @@ reach = 3600
 
 # The blind arches: round-headed marble panels with moulded rims. West leg
 # (cam0, rays on the walls x 1848 / 4274: two a side, crowns ~-4700) and the
-# wall behind the parapet (cam3; its rays put them at z ~4104, the recess's
-# depth is a guess, so they stand on its back wall with cam3's spans).
+# wall behind the parapet (cam3, rays on its back wall z 4250: crowns ~-4850).
 [[object]]           # west leg, west wall
 kind = "arch_panel"
 wall = "west"
@@ -258,22 +258,22 @@ rim = "marble.rim"
 [[object]]           # behind the parapet (cam3)
 kind = "arch_panel"
 wall = "north"
-line = 5000
-span = [6865, 8676]
+line = 4250
+span = [7304, 9274]
 bottom = -1290
-spring = -3800
-crown = -4700
+spring = -3840
+crown = -4824
 depth = 40
 material = "marble.niche"
 rim = "marble.rim"
 [[object]]
 kind = "arch_panel"
 wall = "north"
-line = 5000
-span = [9140, 10879]
+line = 4250
+span = [9779, 11671]
 bottom = -1290
-spring = -3830
-crown = -4700
+spring = -3940
+crown = -4888
 depth = 40
 material = "marble.niche"
 rim = "marble.rim"

@@ -1101,6 +1101,81 @@ class StretchTests(unittest.TestCase):
             self.assertNotIn('action_zone', load_reading(upper))   # slots belong to one RDT room
 
 
+class CompactObjTests(unittest.TestCase):
+    """`compact_obj = true` (Codex #226): a lossless indexed OBJ export."""
+
+    ROOM = ('room = "ROOM4020"\nseed = 1\n{extra}[shell]\nfloor = 0\nceiling = -4200\n[[zone]]\n'
+            'box = [1764, 2250, 7074, 8136]\n[[object]]\nkind = "box"\nbox = [3000, 4000, 3600, 4600]\ntop = -800\n')
+
+    @staticmethod
+    def decoded(text):
+        """Each face as its corners' exact (v, vt) text, with the groups,
+        materials and comments around it, in file order."""
+        v, vt, out = [], [], []
+        for line in text.splitlines():
+            if line.startswith('v '):
+                v.append(line)
+            elif line.startswith('vt '):
+                vt.append(line)
+            elif line.startswith('f '):
+                corners = []
+                for ref in line.split()[1:]:
+                    a, b = ref.split('/')[:2]
+                    corners.append((v[int(a) - 1], vt[int(b) - 1]))
+                out.append(tuple(corners))
+            else:
+                out.append(line)
+        return out, len(v), len(vt)
+
+    def build_text(self, tmp, extra):
+        from room3d_reading import build_reading
+        Path(tmp).mkdir(exist_ok=True)
+        reading = Path(tmp) / 'ROOM4020.toml'
+        reading.write_text(self.ROOM.format(extra=extra))
+        build_reading(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT', Path(tmp) / 'out')
+        return (Path(tmp) / 'out' / 'room4020.obj').read_text()
+
+    def test_lines_interned_and_faces_remapped_in_order(self):
+        from room3d_reading import compact_obj_lines
+        lines = ['# obj object.0 box', 'g a', 'usemtl wood', 'v 0 0 0 1.000 1.000 1.000', 'v 1 0 0 1.000 1.000 1.000',
+                 'v 0 0 0 1.000 1.000 1.000', 'v 0 0 0 0.500 1.000 1.000', 'vt 0.0000 0.0000', 'vt 0.0000 0.0000',
+                 'vt 1.0000 0.0000', 'f 1/1 2/3 3/2', 'f 3/2 4/1 2/3']
+        out, vertices, uvs = compact_obj_lines(lines)
+        self.assertEqual((vertices, uvs), (3, 2))     # a different colour is a different vertex
+        self.assertEqual(out, ['# obj object.0 box', 'g a', 'usemtl wood', 'v 0 0 0 1.000 1.000 1.000',
+                               'v 1 0 0 1.000 1.000 1.000', 'v 0 0 0 0.500 1.000 1.000', 'vt 0.0000 0.0000',
+                               'vt 1.0000 0.0000', 'f 1/1 2/2 1/1', 'f 1/1 3/1 2/2'])
+        self.assertEqual(self.decoded('\n'.join(out))[0], self.decoded('\n'.join(lines))[0])
+        with self.assertRaises(ValueError):
+            compact_obj_lines(['v 0 0 0', 'f -1 -1 -1'])
+
+    def test_built_room_decodes_identically_with_fewer_vertices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = self.build_text(tmp + '/a', '')
+            off = self.build_text(tmp + '/b', 'compact_obj = false\n')
+            compact = self.build_text(tmp + '/c', 'compact_obj = true\n')
+        self.assertEqual(off, plain)                  # the default stays byte-identical
+        faces, vertices, uvs = self.decoded(compact)
+        plain_faces, plain_vertices, plain_uvs = self.decoded(plain)
+        self.assertEqual(faces, plain_faces)
+        self.assertLess(vertices, plain_vertices // 2)
+        self.assertLess(uvs, plain_uvs)
+        self.assertLess(len(compact), len(plain))
+        for line in compact.splitlines():             # every reference resolves
+            if line.startswith('f '):
+                for ref in line.split()[1:]:
+                    a, b = map(int, ref.split('/')[:2])
+                    self.assertTrue(1 <= a <= vertices and 1 <= b <= uvs)
+
+    def test_non_boolean_rejected_and_base_inheritance_keeps_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                self.build_text(tmp, 'compact_obj = 1\n')
+            (Path(tmp) / 'ROOM4020.toml').write_text(self.ROOM.format(extra='compact_obj = true\n'))
+            (Path(tmp) / 'ROOM4030.toml').write_text('room = "ROOM4030"\nbase = { reading = "ROOM4020", y = 0 }\n')
+            self.assertIs(load_reading(Path(tmp) / 'ROOM4030.toml')['compact_obj'], True)
+
+
 class RealDoorTests(unittest.TestCase):
     """Doors stand in openings: the wall goes round them, the leaf is set back."""
 

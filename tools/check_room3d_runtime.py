@@ -215,9 +215,8 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     send_keys(keys)
     env = dict(
         os.environ,
-        RE1_DEBUGLOG="1",
+        RE1_DEBUGLOG="2",   # log plus the Room3D transition trace
         RE1_TEST_BACKGROUND="1",
-        RE1_ROOM3D_TRACE="1",
         WINEDEBUG="-all",
         RE1_TEST_KEYS_FILE="test-keys.txt",
     )

@@ -370,7 +370,7 @@ bool ModernCamera_GetView(float from[3], float to[3])
 // actors are transformed.
 void ModernCamera_Update(void)
 {
-    static const bool trace = std::getenv("RE1_MODERN_CAMERA_TRACE") != NULL;
+    static const bool trace = dbg_verbose();
     static int traceTick = 0;
     if (trace && (++traceTick % 10) == 0)
         dbg_printf("[modern-trace] room=%02X cam=%u anim=%u beh=%u msg=%04X lock=%d evt=%08X\n",

@@ -102,7 +102,7 @@ The harness records the requested mode; verify actual adapter/residency too.
 `aim-camera-transition.json` verifies the dedicated shoulder view with normal
 X/C inputs for Chris or Jill in ROOM1010. It captures exploration, aim entry,
 settled aim, a handgun hit, release, quick taps and return from inventory.
-Run with `RE1_MODERN_CAMERA_TRACE=1` to log blended framing values. Verify the
+Run with `RE1_DEBUGLOG=2` to log blended framing values. Verify the
 recorded health/ammo and pictures; scenario completion alone is insufficient.
 
 `aim-camera-landings.json` checks stationary camera framing at both ROOM3010

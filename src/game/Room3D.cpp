@@ -695,8 +695,7 @@ void LoadMaterialTextures(const std::string& objDirectory,
         m.texture=dx->CreateTextureMipmapped(decoded.width,decoded.height,decoded.rgba.data());
         const double uploaded=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-uploadStart).count();
         uploadMs+=uploaded;
-        const char* profile=std::getenv("RE1_ROOM3D_PROFILE");
-        if(profile && profile[0]=='1')dbg_printf("[room3d-profile] texture %s %dx%d cached=%d read=%.1f decode=%.1f upload=%.1f ms\n",jobs[i].path.c_str(),decoded.width,decoded.height,decoded.cached?1:0,decoded.readMs,decoded.decodeMs,uploaded);
+        if(dbg_verbose())dbg_printf("[room3d-profile] texture %s %dx%d cached=%d read=%.1f decode=%.1f upload=%.1f ms\n",jobs[i].path.c_str(),decoded.width,decoded.height,decoded.cached?1:0,decoded.readMs,decoded.decodeMs,uploaded);
         if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload material texture: %s\n",jobs[i].path.c_str());
     }
     dbg_printf("[room3d] texture previews: %u files cached=%u workers=%u read=%.1f decode=%.1f upload=%.1f wall=%.1f ms\n",(unsigned int)jobs.size(),(unsigned int)hits,(unsigned int)workers,readMs,decodeMs,uploadMs,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count());
@@ -1177,22 +1176,6 @@ MarniHandle BuildPatchTexture(const MaterialPatch& patch, const std::vector<unsi
                 out |= (unsigned int)v << (ch * 8);
             }
             rgba[(size_t)j * 2 * n + i] = out;
-        }
-    }
-    // RE1_DUMP_PATCHES=1 writes each tile as patch-<index>.ppm (to check a
-    // tile's colours against the art it was cut from).
-    static const char* dump = std::getenv("RE1_DUMP_PATCHES");
-    if (dump != NULL && dump[0] == '1') {
-        char name[64];
-        std::snprintf(name, sizeof(name), "patch-%02d.ppm", patch.index);
-        if (FILE* f = std::fopen(name, "wb")) {
-            std::fprintf(f, "P6 %d %d 255\n", 2 * n, 2 * n);
-            for (size_t k = 0; k < rgba.size(); ++k) {
-                const unsigned char px[3] = { (unsigned char)(rgba[k] & 0xFF), (unsigned char)((rgba[k] >> 8) & 0xFF),
-                                              (unsigned char)((rgba[k] >> 16) & 0xFF) };
-                std::fwrite(px, 1, 3, f);
-            }
-            std::fclose(f);
         }
     }
     // Texels per unit: n across the patch's side, but never more than the
@@ -2163,9 +2146,9 @@ bool Room3D_HidesObjectModel(int index)
 
 bool Room3D_IsActive(void)
 {
-    // Opt-in transition telemetry for scripted runtime tests. This reports
-    // observations, not pass/fail; the external runner asserts their order.
-    static const bool trace = std::getenv("RE1_ROOM3D_TRACE") != NULL;
+    // Opt-in transition telemetry (RE1_DEBUGLOG=2) for scripted runtime tests.
+    // This reports observations, not pass/fail; the runner asserts their order.
+    static const bool trace = dbg_verbose();
     if (trace) {
         const unsigned int screen = (unsigned int)g_main_state_flags &
             (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE | MSF_SCREEN_STANDALONE);

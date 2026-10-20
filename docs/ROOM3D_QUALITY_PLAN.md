@@ -85,7 +85,7 @@ into `build/qa-kit/` so every worktree uses the same ones.
 - Implementation: the same rasterizer `room3d_projection.preview_obj` uses for
   `preview-cameraN.png`, generalised to an arbitrary camera pose and the
   projected materials. The runtime's tile and fade behaviour must be matched
-  (the `.proj` tile lines and `RE1_DUMP_PATCHES=1` dumps are the reference), so
+  (the `.proj` tile lines are the reference), so
   the offline view shows what the game shows. A mismatch is a bug in this tool.
 
 ### 3.2 In-game inspection stops (the game's own renderer)

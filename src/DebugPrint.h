@@ -18,15 +18,26 @@
 #include <cstdio>
 #include <cstring>
 
-// Shared standalone sink: appends to re1_debug.log when RE1_DEBUGLOG=1.
+// RE1_DEBUGLOG=1 appends diagnostics to re1_debug.log; RE1_DEBUGLOG=2 also
+// turns on the verbose traces, audits and profiling (dbg_verbose). Any other
+// value, including 0, is off.
+static inline int dbg_log_level(void)
+{
+    static int level = -1;
+    if (level < 0) {
+        char v[4] = {0};
+        level = plat_env_get("RE1_DEBUGLOG", v, 4) == 1 &&
+                (v[0] == '1' || v[0] == '2') ? v[0] - '0' : 0;
+    }
+    return level;
+}
+
+static inline bool dbg_verbose(void) { return dbg_log_level() >= 2; }
+
+// Shared standalone sink: appends to re1_debug.log when RE1_DEBUGLOG is on.
 static inline FILE* dbg_log_file(void)
 {
-    static int logToFile = -1;
-    if (logToFile < 0) {
-        char v[4] = {0};
-        logToFile = plat_env_get("RE1_DEBUGLOG", v, 4) ? 1 : 0;
-    }
-    if (!logToFile) return NULL;
+    if (dbg_log_level() == 0) return NULL;
     static FILE* f = fopen("re1_debug.log", "a");
     return f;
 }

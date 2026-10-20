@@ -118,7 +118,7 @@ The default directory is `texture-cache/` beside the executable.
 `RE1_TEXTURE_CACHE_DIR` selects another directory; `RE1_TEXTURE_CACHE=0` exercises
 the uncached worker path. New images do not require changing a manifest at
 runtime: the source content changes the key. Regenerated caches are disposable.
-`RE1_ROOM3D_PROFILE=1` adds per-image component telemetry. F12 reports now include
+`RE1_DEBUGLOG=2` adds per-image component telemetry. F12 reports now include
 `textures_ready`; visual QA waits for full texture and lighting readiness.
 
 The time budget bounds work submitted by the streamer, not driver latency.

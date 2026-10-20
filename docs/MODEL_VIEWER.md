@@ -156,7 +156,7 @@ change are `build/model-viewer/entity-mesh/chris-seam-before.png` and
 visually small; the visible shoulder/arm separation remains. Jill and Hunter
 also completed 30-frame 16x viewer runs with the held-rim pass.
 
-`RE1_ENTITY_GEOMETRY_AUDIT=1` logs each loaded part's bounds and its open
+`RE1_DEBUGLOG=2` logs each loaded part's bounds and its open
 boundary loops. Chris has just three open loops across his 15 drawn parts;
 the conspicuous arm and shoulder joins are mostly between closed rigid pieces.
 Two geometry studies were compared and then removed on 2026-10-20: a crease
@@ -208,7 +208,7 @@ CPU geometry remains available for gameplay aiming.
 
 `RE1_GPU_MODELS=0` selects the CPU renderer for comparison while keeping the
 same HD meshes. Unsupported GPU setup falls back automatically. Use
-`RE1_PROFILE=1 RE1_TEST_FPS=1 RE1_TMD_TRI_AUDIT=1` to log renderer timings,
+`RE1_PROFILE=1 RE1_TEST_FPS=1 RE1_DEBUGLOG=2` to log renderer timings,
 frame interval percentiles and GPU part/draw counts. Inspect frame intervals
 as well as average FPS when checking smoothness.
 
@@ -954,7 +954,7 @@ atlas-page loads covered before the additional seven verified aliases in
 `hd-texture-coverage-after.json`. The nine remaining distinct missing atlases
 need new art or a verified source; the pack's visually unrelated WebPs must
 not be assigned just because their colour statistics are similar.
-Set `RE1_HD_TEXTURE_AUDIT=1` for the per-page CRC and HD hit/miss trace on
+Set `RE1_DEBUGLOG=2` for the per-page CRC and HD hit/miss trace on
 stderr. `RE1_MODEL_VIEW_EMD_BEGIN` marks where the selected model's pages begin.
 
 For animation checks, `RE1_MODEL_VIEW_PLAYER_ANIM=1` plays the CHAR EMD's
@@ -969,7 +969,7 @@ instead of rotating the model. Combine it with the pose freeze for matched
 full-model comparisons. The main hall scene keeps its selected room camera.
 For a crowded-model renderer check, `RE1_MODEL_VIEW_CLONES=16` submits the
 same animated model sixteen times in one frame without changing its asset.
-`RE1_TMD_TRI_AUDIT=1` prints collected, overflow, and dropped triangle counts.
+`RE1_DEBUGLOG=2` also prints collected, overflow, and dropped triangle counts.
 With EMD index 17 (Yawn) at 16x refinement, a two-frame Wine check collected
 121,408 triangles per frame, 55,872 beyond the old fixed 65,536-entry array,
 with zero drops. The collector now allocates extra space only for those crowded

@@ -177,7 +177,7 @@ before committing.
 - Headless test hooks (`src/platform/linux/main.cpp`):
   `--press <SDL scancode> <frame> [hold]`, `--capture <file> [frames]` (writes
   `RE1CAP <w> <h>\n` + RGBA; convert with `python3 tests/rgba_to_png.py`), and
-  `RE1_DEBUGLOG=1` to append trace output to `re1_debug.log`. A fatal signal
+  `RE1_DEBUGLOG=1` to append trace output to `re1_debug.log` (`=2` adds the verbose traces and audits). A fatal signal
   writes a symbolized `crash.log`.
 - Portable bundle for other distributions: `bash tools/package_linux.sh` →
   `dist/residentevil-<version>-linux-x86/` (binary + bundled 32-bit libraries +

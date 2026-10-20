@@ -6,6 +6,7 @@
 #include "../Globals.h"
 #include "Entities.h"
 #include "../platform/platform.h"
+#include "../DebugPrint.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -268,8 +269,8 @@ void ModelViewer_Run(void)
         g_main_state_flags |= MSF_CHAR_VARIANT;
     else
         g_main_state_flags &= ~MSF_CHAR_VARIANT;
-    const bool traceLoad = getenv("RE1_MODEL_VIEW_TRACE") != NULL;
-    if (getenv("RE1_HD_TEXTURE_AUDIT") != NULL)
+    const bool traceLoad = dbg_verbose();
+    if (dbg_verbose())
         fprintf(stderr, "RE1_MODEL_VIEW_EMD_BEGIN: %s\n", model->name);
     LoadEntityEMD(ENTITY, model->index);
     if (traceLoad) fprintf(stderr, "RE1_MODEL_VIEW_STAGE: EMD loaded\n");

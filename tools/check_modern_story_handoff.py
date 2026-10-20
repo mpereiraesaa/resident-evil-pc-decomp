@@ -42,9 +42,9 @@ def run(args):
     keys += [(key,18000+i*5000+offset,120) for i in range(55)
              for key,offset in [(13,0),(67,1400)]]
     (output/'test-keys.txt').write_text(','.join(f'{key}:{start}-{hold}' for key,start,hold in keys)+'\n#1\n')
-    env=dict(os.environ,WINEPREFIX=str(args.prefix.resolve()),WINEDEBUG='-all',RE1_DEBUGLOG='1',
-             RE1_TEST_BACKGROUND='1',RE1_TEST_KEYS_FILE='test-keys.txt',RE1_ROOM3D_TRACE='1',
-             RE1_GAMEPLAY_TEST_FILE='story-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_CAMERA_TRACE='1',
+    env=dict(os.environ,WINEPREFIX=str(args.prefix.resolve()),WINEDEBUG='-all',RE1_DEBUGLOG='2',
+             RE1_TEST_BACKGROUND='1',RE1_TEST_KEYS_FILE='test-keys.txt',
+             RE1_GAMEPLAY_TEST_FILE='story-command.txt',RE1_MODERN_CAMERA='1',
              __NV_PRIME_RENDER_OFFLOAD='1',__GLX_VENDOR_LIBRARY_NAME='nvidia',__VK_LAYER_NV_optimus='NVIDIA_only')
     env.pop('RE1_TEST_KEYS',None)
     sequence=0;last_command=0;script_shots=set();capture_context=[];free_since=None;result={}

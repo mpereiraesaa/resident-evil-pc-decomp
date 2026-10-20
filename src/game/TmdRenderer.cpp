@@ -1126,7 +1126,7 @@ void FlushTmdObjects(float poseAlpha)
         if (droppedTris > 0)
             dbg_printf("FlushTmdObjects: dropped %d triangles (out of memory)\n",
                        droppedTris);
-        static const bool triAudit = getenv("RE1_TMD_TRI_AUDIT") != NULL;
+        static const bool triAudit = dbg_verbose();
         // Fast path (port addition): when every triangle is opaque the depth
         // buffer decides visibility inside each band between two scene-sprite
         // depths (the sprites themselves are painter-ordered), so triangles

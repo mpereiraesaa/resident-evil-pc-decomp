@@ -12,6 +12,7 @@
 
 #include <cstdlib>                   // malloc/free - MSVC got this via <windows.h>
 #include "../platform/platform.h"
+#include "../DebugPrint.h"
 #include "MarniSystem.h"
 #include "MarniBits.h"
 #include "MarniDX.h"
@@ -409,7 +410,7 @@ BOOL MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
     }
     crc = ~crc;
     if (crc == 0) return FALSE;
-    const bool auditHd = getenv("RE1_HD_TEXTURE_AUDIT") != NULL;
+    const bool auditHd = dbg_verbose();
 
     static const char* categories[] = { "misc", "skin2", "skin" };
     for (int category = 0; category < 3; category++) {

@@ -540,7 +540,7 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 if (p.z > partMax.z) partMax.z = p.z;
             }
     }
-    if (getenv("RE1_ENTITY_GEOMETRY_AUDIT") != NULL)
+    if (dbg_verbose())
         fprintf(stderr, "RE1_ENTITY_PART: polygons=%d bounds=(%.1f..%.1f,"
                 " %.1f..%.1f, %.1f..%.1f)\n", originalPolygons,
                 partMin.x, partMax.x, partMin.y, partMax.y,
@@ -560,7 +560,7 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 boundary[it->first.b].insert(it->first.a);
             }
         }
-        if (getenv("RE1_ENTITY_GEOMETRY_AUDIT") != NULL && !neighbors.empty()) {
+        if (dbg_verbose() && !neighbors.empty()) {
             ChrisMeshPosition partCenter = {0, 0, 0};
             for (std::map<ChrisMeshPosition, std::set<ChrisMeshPosition> >::const_iterator
                  it = neighbors.begin(); it != neighbors.end(); ++it) {

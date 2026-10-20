@@ -138,7 +138,7 @@ from the working directory:
 ```
 
 Diagnostics go to stderr; `RE1_DEBUGLOG=1` also appends them to
-`re1_debug.log`. A fatal signal writes a symbolized `crash.log`. Test hooks:
+`re1_debug.log`, and `RE1_DEBUGLOG=2` adds the verbose traces and audits. A fatal signal writes a symbolized `crash.log`. Test hooks:
 `--capture <file> [frames]` dumps the back buffer and exits, `--press
 <scancode> <frame> [hold]` injects a synthetic key press, which together can
 drive an attract-demo run headlessly.
@@ -242,7 +242,9 @@ Path=
 
 Diagnostics: with no debugger attached, trace output is suppressed (see
 below); set the environment variable `RE1_DEBUGLOG=1` to append every trace
-line to `re1_debug.log` next to the exe instead. Fatal startup errors also
+line to `re1_debug.log` next to the exe instead. `RE1_DEBUGLOG=2` also turns
+on the verbose traces, audits and profiling (camera, room transitions, model
+loading, HD texture hits, triangle counts); any other value is off. Fatal startup errors also
 append a symbolized stack trace to `crash.log`.
 
 > **Note:** never call raw `OutputDebugStringA` from code that can run inside

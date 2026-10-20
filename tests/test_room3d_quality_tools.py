@@ -1401,3 +1401,53 @@ class ClosedStringTests(unittest.TestCase):
             mesh = Builder(load_reading(root / "ROOM4021.toml"), ASSETS / "Stage4/ROOM4020.RDT").build()
             failures = HallCarvingTests.audit_mesh(self, mesh)['stair.0']['failures']
             self.assertNotIn('open-edges', failures)
+
+
+class RailOptionTests(unittest.TestCase):
+    """Stair rails take their own `material`; object rails their `baluster` style (Codex #217)."""
+
+    STAIR = ('[[stair]]\nx = [3000, 5000]\nz = [4000, 5000]\ndirection = "east"\ntop = -1500\nsteps = 6\n'
+             'rails = [{{ side = "south"{extra} }}]\n')
+    RAIL = '[[object]]\nkind = "rail"\nfrom = [3000, 5000]\nto = [6000, 5000]\n{extra}'
+
+    def materials(self, mesh):
+        return {line.split()[1] for line in mesh.lines if line.startswith("usemtl")}
+
+    def test_defaults_are_unchanged(self):
+        self.assertEqual(build(self.STAIR.format(extra=''))[1].lines,
+                         build(self.STAIR.format(extra=', material = "wood"'))[1].lines)
+        self.assertEqual(build(self.RAIL.format(extra=''))[1].lines,
+                         build(self.RAIL.format(extra='material = "wood"\n'))[1].lines)
+
+    def test_a_stair_rail_takes_its_material(self):
+        _, mesh = build(self.STAIR.format(extra=', material = "wood.rail"'))
+        self.assertIn("wood.rail", self.materials(mesh))
+
+    def test_an_object_rail_takes_its_baluster_style(self):
+        _, plain = build(self.RAIL.format(extra=''))
+        _, turned = build(self.RAIL.format(extra='baluster = "turned"\n'))
+        self.assertNotEqual(plain.lines, turned.lines)
+        failures = HallCarvingTests.audit_mesh(self, turned)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)
+
+    def test_options_follow_a_base_storey(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ROOM4020.toml").write_text('room = "ROOM4020"\nseed = 1\n[shell]\nfloor = 0\nceiling = -30000\n'
+                                                'auto_ceiling = false\n[[zone]]\nbox = [1764, 2250, 7074, 8136]\n'
+                                                + self.RAIL.format(extra='baluster = "turned"\nmaterial = "wood.rail"\n'))
+            (root / "ROOM4021.toml").write_text('room = "ROOM4021"\nbase = { reading = "ROOM4020", y = 6800 }\n')
+            reading = load_reading(root / "ROOM4021.toml")
+            self.assertEqual(reading["object"][0]["baluster"], "turned")
+            mesh = Builder(reading, ASSETS / "Stage4/ROOM4020.RDT").build()
+            self.assertIn("wood.rail", {line.split()[1] for line in mesh.lines if line.startswith("usemtl")})
+
+    def test_a_candle_chandelier_hangs_closed_parts_to_its_candle_height(self):
+        _, mesh = build('[[chandelier]]\nat = [4000, 5000]\ny = -3400\nradius = 300\nstyle = "candle"\narms = 5\n'
+                        'ceiling = -4200\n')
+        _, bare = build('')
+        before = set(map(tuple, HallCarvingTests.verts(bare)))
+        ys = [y for x, y, z in HallCarvingTests.verts(mesh) if (x, y, z) not in before]
+        self.assertAlmostEqual(min(ys), -4200, delta=1)                 # hung from the ceiling
+        self.assertAlmostEqual(max(ys), -3400 + 160 + 170 + 120, delta=1)   # the stem's ball under the arms
+        self.assertIn(-3400.0, [round(y, 3) for y in ys])               # candle tops at y

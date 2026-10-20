@@ -27,6 +27,10 @@ def owned_masks(room, segments, observations, group_kinds, exclude_camera=None):
         owned = np.zeros((240, 320), dtype=bool)
         if segments is not None and index != exclude_camera:
             for item, mask in segments[index]:
+                # A segment without an ownership mask id (ordinary, non-owned
+                # segment metadata) can never be one of the wanted masks.
+                if 'mask' not in item:
+                    continue
                 scores = [item.get('score', 0), item.get('predicted_iou', 0)]
                 if ((camera['index'], item['mask']) not in wanted
                         or not matches_material(item['label'].strip().casefold(), ('staircase', 'ladder'))

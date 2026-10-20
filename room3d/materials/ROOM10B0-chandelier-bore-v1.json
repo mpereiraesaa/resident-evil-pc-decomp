@@ -1,0 +1,306 @@
+{
+  "status": "Private hollow bowl geometry and diffuse-interior trial; not adopted or installed",
+  "coordinate_frame": "ROOM2070 (+6800 Y relative to ROOM10B0)",
+  "changed_objects": {
+    "15": {
+      "kind": "lathe",
+      "at": [
+        5000,
+        16501
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ],
+      "inner_material": "enamel.glass_inner"
+    },
+    "18": {
+      "kind": "lathe",
+      "at": [
+        3799,
+        15900
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ],
+      "inner_material": "enamel.glass_inner"
+    },
+    "21": {
+      "kind": "lathe",
+      "at": [
+        4400,
+        14699
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ],
+      "inner_material": "enamel.glass_inner"
+    },
+    "24": {
+      "kind": "lathe",
+      "at": [
+        5601,
+        15300
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ],
+      "inner_material": "enamel.glass_inner"
+    }
+  },
+  "added_exemplar": {
+    "material": "enamel.glass_inner",
+    "like": "glow"
+  },
+  "source": "Existing source-guided outer bowl profiles kept exactly; inner profile follows with six-unit radial wall and ten-unit base. Thickness is inferred construction.",
+  "canonical_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-f/hollow-proof.json",
+  "topology_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-f/topology-preflight.json",
+  "strict_parts": 32,
+  "review": {
+    "directly_reviewed_F": [
+      "chandelier-above",
+      "bowl-rim-close",
+      "chandelier-side"
+    ],
+    "observations": [
+      "Cavity exists and is manifold, but same white art and current lighting still read flat. Material not accepted as final.",
+      "Other nine F views generated but not yet directly reviewed; corresponding E views reviewed."
+    ]
+  },
+  "limits": [
+    "Native hollow-bowl inspection pending.",
+    "No new light placement or renderer/tool changes.",
+    "No room or all22 completion claim."
+  ]
+}

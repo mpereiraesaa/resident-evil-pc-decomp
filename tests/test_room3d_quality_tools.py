@@ -1680,6 +1680,21 @@ class LPassageDetailTests(unittest.TestCase):
         inside = [1 for x, y, z in HallCarvingTests.verts(mesh) if 3200 < x < 4800 and -1300 < y < -500 and 4015 < z < 4045]
         self.assertFalse(inside)
 
+    def test_a_display_case_has_a_glass_top_and_jars_behind_its_front(self):
+        _, mesh = build('[[object]]\nkind = "box"\nstyle = "display_case"\nbox = [3000, 4000, 5000, 5600]\ntop = -1750\n'
+                        'front = "south"\nskulls = 2\njars = 3\n')
+        verts = HallCarvingTests.verts(mesh)
+        # The pane the lamp stands on spans the top inside the frame.
+        pane = [1 for x, y, z in verts if 3050 < x < 4950 and -1742.5 < y < -1729.5 and 4050 < z < 5550]
+        self.assertTrue(pane)
+        # Three jars stand on the shelf, well behind the open front (z 4000).
+        shelf = (-1750 + (-140)) / 2 - 10
+        jars = [z for x, y, z in verts if abs(y - (shelf - 274)) < 1]
+        self.assertEqual(len({round(x) for x, y, z in verts if abs(y - (shelf - 274)) < 1}), 3)
+        self.assertGreater(min(jars), 4000 + 0.5 * 1600)
+        failures = HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
+        self.assertNotIn('open-edges', failures)
+
     def test_a_table_lamp_is_closed(self):
         _, mesh = build('[[object]]\nkind = "lamp"\nstyle = "table"\nat = [4000, 5000]\nbase = -1750\nheight = 500\n')
         failures = HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']

@@ -119,8 +119,8 @@ class Mesh:
                 axes = (2, 1, -1.0)
             else:
                 axes = (0, 1, -1.0)
-            size = spec["tile"][0]
-            uvs = [((p[axes[0]] + ph[axes[0]]) / size, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / size) for p in local]
+            su, sv = spec["tile"][0], spec["tile"][-1]   # across, up (equal for a square tile)
+            uvs = [((p[axes[0]] + ph[axes[0]]) / su, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / sv) for p in local]
         refs = []
         for point, uv in zip(points, uvs):
             if spec.get("emissive"):

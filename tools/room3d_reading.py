@@ -1102,10 +1102,22 @@ class Builder:
         gain = self.reading.get("static_gain", 1.0)
         self.palette.static_gain = gain
         for name, e in tiles.items():
-            # A generated library texture (`texture`) covers `tile` room units;
-            # a square of art repeats mirrored, every 2 * side.
-            side = e["tile"] if "texture" in e else 2 * e["side"]
-            self.palette.extra.setdefault(name, {})["tile"] = (side, side)
+            # A generated library texture (`texture`) covers `tile` room units,
+            # or [across, up] for a pattern whose repeat is not square (a
+            # wallpaper's stripe width and motif height); a square of art
+            # repeats mirrored, every 2 * side.
+            if "texture" in e and isinstance(e["tile"], (list, tuple)):
+                if (len(e["tile"]) != 2 or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                                               or not math.isfinite(v) or v <= 0 for v in e["tile"])):
+                    raise ValueError("exemplar tile needs one size or two finite positive sizes [across, up]")
+                if "grout" in e:
+                    raise ValueError("exemplar grout needs a single square tile size")
+                tile = tuple(float(v) for v in e["tile"])
+                side = tile[0]
+            else:
+                side = e["tile"] if "texture" in e else 2 * e["side"]
+                tile = (side, side)
+            self.palette.extra.setdefault(name, {})["tile"] = tile
             self.palette.static[name] = brightness.get(name, 1.0) * gain
             if "uv_box_frame" in e:
                 if {"uv_origin", "uv_axes", "uv_period"} & set(e):
@@ -1442,15 +1454,19 @@ class Builder:
             # Cornice where the wall meets the ceiling (interiors: skirting set).
             if cornice and ceiling is not None:
                 steps = zone.get("cornice_steps", shell.get("cornice_steps"))
+                # A painted cornice need not be the trim's wood (ROOM1080: olive
+                # paint over dark wood skirting).
+                cm = zone.get("cornice_material", shell.get("cornice_material"))
+                ctrim = self.use(cm) if cm else trim
                 if steps:
                     # A stepped moulding, [[height, depth], ...] from its foot up:
                     # each step stands farther out, the top one meets the ceiling.
                     y = ceiling + cornice
                     for height, depth in steps:
-                        skirting_box(mesh, side, fixed, a, b, height, depth, trim, floor=y, raised=True)
+                        skirting_box(mesh, side, fixed, a, b, height, depth, ctrim, floor=y, raised=True)
                         y -= height
                 else:
-                    skirting_box(mesh, side, fixed, a, b, cornice, 70, trim, floor=ceiling + cornice, raised=True)
+                    skirting_box(mesh, side, fixed, a, b, cornice, 70, ctrim, floor=ceiling + cornice, raised=True)
             if group:
                 mesh.set_group("walls")
         # Shaft walls of voids and wells: from the floor down to the level below.
@@ -4093,7 +4109,8 @@ def cut_static_tiles(builder, rdt, out):
                 raise ValueError(f"{name}: no library texture {library}")
             image = Image.open(library).convert("RGB")
             if e.get("texture_size") and image.size[0] != e["texture_size"]:
-                image = image.resize((e["texture_size"], e["texture_size"]), Image.LANCZOS)
+                ts = e["texture_size"]   # keep the picture's aspect: a [across, up] tile need not be square
+                image = image.resize((ts, max(1, round(ts * image.size[1] / image.size[0]))), Image.LANCZOS)
             if "grout" in e:
                 image = Image.fromarray(_library_grout(np.asarray(image), e))
             if "contrast" in e or "gain" in e:

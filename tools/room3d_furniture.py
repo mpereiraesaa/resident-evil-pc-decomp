@@ -1605,7 +1605,13 @@ def display_case(mesh, o, floor, use):
     wooden frame of four corner posts and top/bottom rails, a glass top and
     glass front (the side away from the wall, `front`), solid ends and back,
     a shelf inside, and `skulls` (a count) on its floor and shelf, the
-    collection the art shows. Its top at `top`."""
+    collection the art shows. Its top at `top`.
+
+    The runtime draws no transparency, so the front stays open; the top is a
+    dark glass pane (`top_glass`, a material; false leaves it open) that its
+    lamp stands on, as the art's dark, reflecting tops. `jars` (a count) stand
+    along the back of the shelf: stoppered glass jars of coloured liquid
+    (`jar`, a material)."""
     x0, z0, x1, z1 = o["box"]
     top, base = o["top"], floor
     wood, glass = use(o.get("material", "wood")), use(o.get("glass", "glass_dark.case"))
@@ -1644,6 +1650,23 @@ def display_case(mesh, o, floor, use):
         mesh.box((lo[0], y, lo[2]), (hi[0], y + bead, hi[2]), glass)
     shelf = (top + body_bottom) / 2
     mesh.box((x0 + post, shelf - t / 2, z0 + post), (x1 - post, shelf + t / 2, z1 - post), wood)
+    if o.get("top_glass", "glass_dark.case") is not False:
+        pane = use(o.get("top_glass", "glass_dark.case"))
+        mesh.box((x0 + post, top + 8, z0 + post), (x1 - post, top + 20, z1 - post), pane)
+    f0 = {"north": (0, 1), "south": (0, -1), "west": (-1, 0), "east": (1, 0)}[front]
+    jars = o.get("jars", 0)
+    if jars:
+        liquid = use(o.get("jar", "glass_dark.green"))
+        along_x0 = (x1 - x0) >= (z1 - z0)
+        for k in range(jars):
+            s_ = (k + 1) / (jars + 1)
+            # Toward the back of the shelf: away from the open front.
+            jx = x0 + s_ * (x1 - x0) if along_x0 else (x0 + x1) / 2 - f0[0] * 0.22 * (x1 - x0)
+            jz = (z0 + z1) / 2 - f0[1] * 0.22 * (z1 - z0) if along_x0 else z0 + s_ * (z1 - z0)
+            base_ = shelf - t / 2
+            mesh.lathe(jx, jz, [(0, base_), (62, base_), (70, base_ - 20), (72, base_ - 170), (58, base_ - 200),
+                                (30, base_ - 222), (28, base_ - 250), (38, base_ - 256), (38, base_ - 272), (0, base_ - 274)],
+                       liquid, segments=16)
     # Skulls: a cranium, a face and a jaw, facing the glass.
     f = {"north": (0, 1), "south": (0, -1), "west": (-1, 0), "east": (1, 0)}[front]
     n = o.get("skulls", 2)

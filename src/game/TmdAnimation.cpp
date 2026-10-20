@@ -87,7 +87,6 @@ void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
     const char* hdSetting = getenv("RE1_HD_MODELS");
     const bool refine = hdSetting && strcmp(hdSetting, "1") == 0;
     if (!refine && getenv("RE1_ENTITY_OBJ_EXPORT_DIR") == NULL &&
-        getenv("RE1_HD_MODELS_PATCH_DIR") == NULL &&
         getenv("RE1_HD_MODELS_DIR") == NULL)
         return;
     if (g_entityMeshSources.size() == 64)
@@ -195,7 +194,9 @@ static void ApplyEntityTmdDelta(CMarniDirect3DTMD* object,
 {
     const char* hdSetting = getenv("RE1_HD_MODELS");
     if (hdSetting && strcmp(hdSetting, "0") == 0) return;
-    const char* directory = getenv("RE1_HD_MODELS_PATCH_DIR");
+    // RE1_HD_MODELS_DIR holds both kinds of file: .r1mesh replacements and
+    // .r1delta vertex patches, told apart by extension.
+    const char* directory = getenv("RE1_HD_MODELS_DIR");
     if (directory == NULL || directory[0] == 0) return;
     const char* base = strrchr(source.path.c_str(), '/');
     base = base ? base + 1 : source.path.c_str();
@@ -625,6 +626,14 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
         }
     }
 
+    // Compare a crease-aware normal blend against the earlier all-neighbours
+    // blend. Positions can be shared by skin and a sharply folded collar, or
+    // by opposite faces of a thin part; those should not shade as one plane.
+    // Kept although it is off by default: the installed .r1mesh/.r1delta
+    // hashes are bit-exact to this code's x87 rounding, and removing the
+    // branch changes it (2026-10-20).
+    const char* creaseSetting = getenv("RE1_ENTITY_CREASE_GUARD");
+    const bool creaseGuard = creaseSetting && strcmp(creaseSetting, "1") == 0;
     int refinedTriangles = 0;
     for (int e = 0; e < elementCount; e++) {
         int count = 0;
@@ -649,9 +658,13 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 ChrisMeshNormal total = {0.0f, 0.0f, 0.0f};
                 for (size_t s = 0; s < samples.size(); ++s) {
                     const ChrisMeshNormal& sample = samples[s];
-                    total.x += sample.x;
-                    total.y += sample.y;
-                    total.z += sample.z;
+                    const float dot = v[c][3]*sample.x + v[c][4]*sample.y +
+                                      v[c][5]*sample.z;
+                    if (!creaseGuard || dot >= 0.5f) {
+                        total.x += sample.x;
+                        total.y += sample.y;
+                        total.z += sample.z;
+                    }
                 }
                 ChrisMeshNormal n = ChrisNormalize(total);
                 v[c][3] = n.x; v[c][4] = n.y; v[c][5] = n.z;

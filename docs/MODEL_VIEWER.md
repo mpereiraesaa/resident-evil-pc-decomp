@@ -124,18 +124,19 @@ From the repository root:
 ```sh
 RE1_HD_MODELS=1 \
 RE1_HD_MODELS_DIR="$PWD/tools/data/entity_mesh_replacements" \
-RE1_HD_MODELS_PATCH_DIR="$PWD/tools/data/entity_mesh_patches" \
 wine path/to/residentevil.exe
 ```
 
 `RE1_HD_MODELS=1` selects the 16-triangle refinement used by the installed
-meshes. The directory variables are required to load those authored files;
-they are not inferred from the working directory. `RE1_HD_MODELS_DIR` holds
-`.r1mesh` replacements (new topology for a part) and `RE1_HD_MODELS_PATCH_DIR`
-holds `.r1delta` patches (moved vertices, same topology); a replacement wins
-over a patch for the same part. The older `RE1_ENTITY_MESH`,
-`RE1_ENTITY_MESH_REPLACE_DIR`, `RE1_ENTITY_MESH_PATCH_DIR` and
-`RE1_CHRIS_MESH` names were removed on 2026-10-20.
+meshes. `RE1_HD_MODELS_DIR` is required to load those authored files; it is
+not inferred from the working directory. The folder holds both kinds of file:
+`.r1mesh` replacements (new topology for a part) and `.r1delta` patches (moved
+vertices, same topology). A replacement wins over a patch for the same part;
+the patch is the fallback if the replacement is rejected. The older
+`RE1_ENTITY_MESH`, `RE1_ENTITY_MESH_REPLACE_DIR`, `RE1_ENTITY_MESH_PATCH_DIR`,
+`RE1_HD_MODELS_PATCH_DIR` and `RE1_CHRIS_MESH` names were removed on
+2026-10-20; the patches moved from `tools/data/entity_mesh_patches` into
+`tools/data/entity_mesh_replacements`.
 
 `RE1_ENTITY_MESH=2` (removed) applied the same render-only curved subdivision
 and moderate vertex rounding to every character and enemy EMD loaded through
@@ -158,10 +159,13 @@ also completed 30-frame 16x viewer runs with the held-rim pass.
 `RE1_ENTITY_GEOMETRY_AUDIT=1` logs each loaded part's bounds and its open
 boundary loops. Chris has just three open loops across his 15 drawn parts;
 the conspicuous arm and shoulder joins are mostly between closed rigid pieces.
-Two geometry studies were compared and then removed on 2026-10-20: a crease
-guard (`RE1_ENTITY_CREASE_GUARD=1`) kept normals across folds sharper than 60
-degrees, and a joint overlap (`RE1_ENTITY_JOINT_OVERLAP=1..3`) lengthened
-Y-oriented limb ends by 2–6%.
+Two geometry studies were compared: `RE1_ENTITY_CREASE_GUARD=1` keeps normals
+across folds sharper than 60 degrees, and a joint overlap
+(`RE1_ENTITY_JOINT_OVERLAP=1..3`, removed 2026-10-20) lengthened Y-oriented
+limb ends by 2–6%. The crease guard stays, off by default, because the HD
+files' source hashes are bit-exact to that code's float rounding: removing the
+unused branch changed the 32-bit build's x87 rounding and every `.r1mesh` was
+rejected.
 The 4% overlap completed 30-frame viewer runs for Jill and Hunter. Chris's
 matched pose captures `chris-overlap-before.png` and
 `chris-overlap-4percent.png` show that the shoulder separation still remains;
@@ -250,15 +254,17 @@ remake-quality models.
 For an edited mesh, `tools/export_entity_delta.py` writes an `.r1delta` patch
 of positions and normals. The loader checks its source hash and element counts
 before applying it. Vertex order/count, triangle topology, UVs, texture pages,
-and the original joint animation remain unchanged. Set
-`RE1_HD_MODELS_PATCH_DIR` to the directory holding patches; the variable is
-off by default. The current Jill face pilot is
-`tools/data/entity_mesh_patches/char11_000035ac.r1delta` and targets the
-`RE1_HD_MODELS=1` refinement (16 triangles per source triangle):
+and the original joint animation remain unchanged. Patches are read from
+`RE1_HD_MODELS_DIR`, beside the replacements. The Jill face pilot is
+`tools/data/entity_mesh_replacements/char11_000035ac.r1delta` and targets the
+`RE1_HD_MODELS=1` refinement (16 triangles per source triangle). Jill's head
+now also has an `.r1mesh` replacement in that folder, which takes precedence;
+to view the patch alone, point `RE1_HD_MODELS_DIR` at a folder holding only
+the `.r1delta`:
 
 ```sh
 RE1_HD_MODELS=1 \
-RE1_HD_MODELS_PATCH_DIR="$PWD/tools/data/entity_mesh_patches" \
+RE1_HD_MODELS_DIR="$PWD/tools/data/entity_mesh_replacements" \
 RE1_MODEL_VIEW=jill RE1_MODEL_VIEW_SCENE=main-hall \
 RE1_MODEL_VIEW_CAMERA=4 RE1_MODEL_VIEW_PLAYER_ANIM=0 \
 RE1_MODEL_VIEW_X=19500 RE1_MODEL_VIEW_Y=450 RE1_MODEL_VIEW_Z=25100 \

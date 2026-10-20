@@ -40,7 +40,6 @@ def main():
         })
         env.pop("RE1_HD_MODELS", None)
         env.pop("RE1_HD_MODELS_DIR", None)
-        env.pop("RE1_HD_MODELS_PATCH_DIR", None)
         if options.mesh == "refined":
             env["RE1_HD_MODELS"] = "1"
         started = time.monotonic()

@@ -1,5 +1,5 @@
 {
-  "status": "Private hollow bowl geometry and diffuse-interior trial; not adopted or installed",
+  "status": "Owned-branch hollow-bowl geometry with G connected supports adopted; room remains open, not installed/main",
   "coordinate_frame": "ROOM2070 (+6800 Y relative to ROOM10B0)",
   "changed_objects": {
     "15": {
@@ -68,8 +68,7 @@
           239,
           620
         ]
-      ],
-      "inner_material": "enamel.glass_inner"
+      ]
     },
     "18": {
       "kind": "lathe",
@@ -137,8 +136,7 @@
           239,
           620
         ]
-      ],
-      "inner_material": "enamel.glass_inner"
+      ]
     },
     "21": {
       "kind": "lathe",
@@ -206,8 +204,7 @@
           239,
           620
         ]
-      ],
-      "inner_material": "enamel.glass_inner"
+      ]
     },
     "24": {
       "kind": "lathe",
@@ -275,32 +272,33 @@
           239,
           620
         ]
-      ],
-      "inner_material": "enamel.glass_inner"
+      ]
     }
   },
-  "added_exemplar": {
-    "material": "enamel.glass_inner",
-    "like": "glow"
-  },
   "source": "Existing source-guided outer bowl profiles kept exactly; inner profile follows with six-unit radial wall and ten-unit base. Thickness is inferred construction.",
-  "canonical_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-f/hollow-proof.json",
-  "topology_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-f/topology-preflight.json",
+  "canonical_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-e/hollow-proof.json",
+  "topology_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-e/topology-preflight.json",
   "strict_parts": 32,
   "review": {
-    "directly_reviewed_F": [
-      "chandelier-above",
-      "bowl-rim-close",
-      "chandelier-side"
-    ],
+    "offline": "E four full-size chandelier side/above/below/close views reviewed; upper pear views also reviewed",
+    "native": "E Chris3/3 reached, all frames reviewed: entry gets no bowl credit; above-west/east show cavities/arms, rail occludes some cups",
     "observations": [
-      "Cavity exists and is manifold, but same white art and current lighting still read flat. Material not accepted as final.",
-      "Other nine F views generated but not yet directly reviewed; corresponding E views reviewed."
+      "Inner wall, base and rim are real closed geometry, outer profiles unchanged.",
+      "Glass remains uniformly bright like luminous reference. No painted gradients or renderer modifications.",
+      "No complete-room or both-actor claim."
     ]
   },
   "limits": [
-    "Native hollow-bowl inspection pending.",
-    "No new light placement or renderer/tool changes.",
-    "No room or all22 completion claim."
+    "Final fresh exports/cache bakes/gates and full room QA pending.",
+    "Lower sconces and physical stair string topology still open."
+  ],
+  "rejected_diffuse_inside_trial": "physical-trial-f: same white art, no useful improvement in three directly reviewed views; custom inside material not adopted.",
+  "attachment_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-g/attachment-proof.json",
+  "attachment_topology": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-g/topology-preflight.json",
+  "changed_arm_indices": [
+    14,
+    17,
+    20,
+    23
   ]
 }

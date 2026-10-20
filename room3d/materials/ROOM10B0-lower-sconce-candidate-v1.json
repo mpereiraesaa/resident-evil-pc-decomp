@@ -1,5 +1,5 @@
 {
-  "status": "PRIVATE lower sconce E; not adopted/installed/room accepted",
+  "status": "Owned-branch lower sconce E component adopted; whole pair open, not main/installed",
   "baseline_owned_commit": "a5d47a2",
   "baseline_object_count": 162,
   "evidence": "build/qa/mansion-codex/polish-20261020-lamps/lower-physical-trial-e",
@@ -1587,7 +1587,7 @@
     "limits": "Component inspection from two approaches, not full-room/story/combat/walkability acceptance."
   },
   "open": [
-    "Whole-object audit before adoption",
+    "Component adopted; final room gates and complete exports remain outstanding",
     "Mounting fine ornament/source fidelity remains approximate",
     "Entry candle fixture still wrong",
     "Integrated rail+lamp triangle budget must respect canonical190000exporter guard",
@@ -1595,9 +1595,37 @@
   ],
   "recipe_expansion_exact": true,
   "whole_object_audit": {
-    "status": "running",
-    "session": 2204,
-    "log": "build/mansion/polish-lower-sconce-audit-e.log"
+    "status": "PASS",
+    "objects": 224,
+    "failing_objects": 0,
+    "evidence": "lower-physical-trial-e/audit/audit.json",
+    "limits": "General geometry audit, not complete room/art/gameplay acceptance."
   },
-  "next_adoption_gate": "Inspect completed whole-object audit, then adopt exactE component and sync owned return only if no findings require repair; keep whole room open."
+  "next_adoption_gate": "Adopted exact reviewedE to10B0 and regenerated60B0; inherited2070follows. Final room/cache/install gates remain open.",
+  "adoption_verification": {
+    "reading_tests": {
+      "passed": 43,
+      "seconds": 1.066
+    },
+    "quality_tests": {
+      "passed": 118,
+      "seconds": 25.213
+    },
+    "adopted_builder_proof": [
+      {
+        "room": "room10b0",
+        "obj_and_camera_metadata_exact": true,
+        "obj_sha256": "4d81ca713246ae40172f2f74208cccaa4619cfa5f84b20c3e8c7e9e5872dffe0"
+      },
+      {
+        "room": "room2070",
+        "obj_and_camera_metadata_exact": true,
+        "obj_sha256": "73e9561afa5e16fa8e2d299dac7434afbe2a1e7e3a23ac65f9385225ee34e97c"
+      }
+    ],
+    "return_sync": "stale:none",
+    "platform_boundary": "PASS",
+    "diff_check": "PASS",
+    "scope": "Data-only component adoption. Previous main0d broad760tests and Windows cross-build remain green; no main fast-forward/install implied."
+  }
 }

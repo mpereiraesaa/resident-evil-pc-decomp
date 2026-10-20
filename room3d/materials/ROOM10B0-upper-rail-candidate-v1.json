@@ -10204,5 +10204,6 @@
     "canonical_export_eligible": false,
     "source": "tools/room3d_reading.py main export guard, mesh.triangles >190000 with static_paint",
     "required": "Reduce redundant geometric sampling without losing source silhouette/closed relief before any canonical adoption/install. Do not raise/bypass guard. Combined lower sconce also needs budget."
-  }
+  },
+  "integration_note": "After lower sconce E adoption, base object count is171, with new sconce objects162..170. Candidate F starts new rail objects at162 on old162object base: rebase/remap those new rail indices when combining; preserve E removal of old sconce1 and its added explicit light. Never apply the archived F reading wholesale over newer adopted art."
 }

@@ -881,6 +881,27 @@ def hollow_lathe(mesh, x, z, outer, inner, material, inner_material, segments):
                        (x + r * math.cos(a), y + 1, z + r * math.sin(a)))
 
 
+def closed_string(mesh, steps, plane, inward, thickness, along_x, material):
+    """A stair's side board as one closed solid (stair `string_thickness`):
+    `steps` is [(a0, a1, nose0, nose1, soffit0, soffit1), ...] in order up
+    the flight (a: the run coordinate, x for an east/west flight, z for a
+    north/south one; nose/soffit: the board's top and bottom heights at a0
+    and a1); its outer face lies in `plane` (z, or x), the board standing
+    `thickness` from it toward `inward` (+1/-1). Each step is a prism whose
+    joints its neighbours share; the flight's two ends are capped."""
+    def P(a, y, d):
+        return (a, y, plane + inward * d) if along_x else (plane + inward * d, y, a)
+    for k, (a0, a1, n0, n1, s0, s1) in enumerate(steps):
+        inside = P((a0 + a1) / 2, (n0 + n1 + s0 + s1) / 4, thickness / 2)
+        for d in (0, thickness):
+            mesh.poly_away([P(a0, s0, d), P(a0, n0, d), P(a1, n1, d), P(a1, s1, d)], material, inside)
+        mesh.poly_away([P(a0, n0, 0), P(a1, n1, 0), P(a1, n1, thickness), P(a0, n0, thickness)], material, inside)
+        mesh.poly_away([P(a0, s0, 0), P(a1, s1, 0), P(a1, s1, thickness), P(a0, s0, thickness)], material, inside)
+        for end, a, n, sf in ((0, a0, n0, s0), (len(steps) - 1, a1, n1, s1)):
+            if k == end and abs(sf - n) > 1e-6:
+                mesh.poly_away([P(a, sf, 0), P(a, n, 0), P(a, n, thickness), P(a, sf, thickness)], material, inside)
+
+
 def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
     """A band on a zone edge (facing into the zone, like wall_rect) whose
     bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
@@ -2524,10 +2545,28 @@ class Builder:
                            newels=tuple(rail.get("newels", (True, True))), material=self.use("wood"),
                            style=rail.get("baluster"))
             # Sloped string boards and soffit for open east/west flights.
+            thick = st.get("string_thickness")
+            if thick is not None and (isinstance(thick, bool) or not isinstance(thick, (int, float))
+                                      or not math.isfinite(thick) or thick <= 0
+                                      or thick * 2 >= ((z1 - z0) if direction in ("east", "west") else (x1 - x0))):
+                raise ValueError("stair string_thickness must be positive and under half the flight's width")
             if st.get("string") and direction in ("east", "west"):
                 wood = self.use(st.get("string_material", "wood"))
                 plaster = self.use(st.get("soffit_material", "plaster"))
-                for i in range(steps):
+                if thick:
+                    # Closed side boards: per-step prisms in climbing order.
+                    def nose_x(x):
+                        f = (x - x0) / (x1 - x0) if direction == "east" else (x1 - x) / (x1 - x0)
+                        return base - f * (base - top) - st.get("string_height", 250)
+
+                    def soffit_x(x):
+                        f = (x - x0) / (x1 - x0) if direction == "east" else (x1 - x) / (x1 - x0)
+                        return min(floor, base - f * (base - top) + rise + 20)
+                    edges = [x0 + i * run for i in range(steps + 1)]
+                    pieces = [(a, b, nose_x(a), nose_x(b), soffit_x(a), soffit_x(b)) for a, b in zip(edges, edges[1:])]
+                    for plane, inward in ((z0, 1), (z1, -1)):
+                        closed_string(mesh, pieces, plane, inward, thick, True, wood)
+                for i in range(steps if not thick else 0):
                     xa = x0 + i * run if direction == "east" else x1 - (i + 1) * run
                     xb = xa + run
                     def nose(x):
@@ -2548,13 +2587,30 @@ class Builder:
                         edge = [(xa, nose(xa), zw), (xb, nose(xb), zw), (xb, nose(xb), zb_), (xa, nose(xa), zb_)]
                         mesh.poly_away(edge, wood, ((xa + xb) / 2, (nose(xa) + soffit(xa)) / 2, (zw + zb_) / 2))
                     mesh.poly([(xa, soffit(xa), z0), (xa, soffit(xa), z1), (xb, soffit(xb), z1), (xb, soffit(xb), z0)], plaster)
+                if thick:
+                    for a, b, _, _, sa, sb in pieces:      # the soffit between the boards
+                        za, zb = z0 + thick, z1 - thick
+                        pts = [(a, sa, za), (a, sa, zb), (b, sb, zb), (b, sb, za)]
+                        mesh.poly(pts if direction == "east" else pts, plaster)
             elif st.get("string"):  # the same for open north/south flights
                 wood = self.use(st.get("string_material", "wood"))
                 plaster = self.use(st.get("soffit_material", "plaster"))
+                if thick:
+                    def climbed_z(z):
+                        return (z - z0) / (z1 - z0) if direction == "north" else (z1 - z) / (z1 - z0)
+                    edges = [z0 + i * run for i in range(steps + 1)]
+                    pieces = [(a, b, base - climbed_z(a) * (base - top) - st.get("string_height", 250),
+                               base - climbed_z(b) * (base - top) - st.get("string_height", 250),
+                               min(floor, base - climbed_z(a) * (base - top) + rise + 20),
+                               min(floor, base - climbed_z(b) * (base - top) + rise + 20)) for a, b in zip(edges, edges[1:])]
+                    for plane, inward in ((x0, 1), (x1, -1)):
+                        closed_string(mesh, pieces, plane, inward, thick, False, wood)
+                    for a, b, _, _, sa, sb in pieces:
+                        mesh.poly([(x0 + thick, sa, a), (x0 + thick, sb, b), (x1 - thick, sb, b), (x1 - thick, sa, a)], plaster)
 
                 def climbed(z):
                     return (z - z0) / (z1 - z0) if direction == "north" else (z1 - z) / (z1 - z0)
-                for i in range(steps):
+                for i in range(steps if not thick else 0):
                     za = z0 + i * run if direction == "north" else z1 - (i + 1) * run
                     zb = za + run
                     nose = [base - climbed(z) * (base - top) - st.get("string_height", 250) for z in (za, zb)]

@@ -38,6 +38,7 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
  else if(a.y>=a.z){if(d.y>0.0){face=2.0;uv=F2(d.x,-d.z)/a.y;}else{face=3.0;uv=F2(d.x,d.z)/a.y;}}
  else {if(d.z>0.0){face=4.0;uv=F2(d.x,d.y)/a.z;}else{face=5.0;uv=F2(-d.x,d.y)/a.z;}}
  uv=uv*.5+.5;float visibility=0.0;
+ F2 fraction=uv*128.0-.5;fraction-=floor(fraction);
  for(int tap=0;tap<4;++tap){F2 off=F2(float(tap%2)-.5,float(tap/2)-.5)/128.0;
   F2 cell=clamp(uv+off,F2(.5/128.0,.5/128.0),F2(127.5/128.0,127.5/128.0));
   cell=(floor(cell*128.0)+.5)/128.0;
@@ -49,7 +50,10 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
   F3 ray=mlCubeRay(face,cell);float den=dot(ray,n);float expected=r;
   if(abs(den)>.025)expected=dot(d,n)/den;
   float bias=dot(n,n)>.5?30.0:max(40.0,r*(2.0/128.0));
-  visibility+=step(expected-bias,hit)*.25;
+  // Bilinear PCF interpolates comparison results, never encoded depth.
+  // Equal tap weights quantized visibility into four broad shadow bands.
+  F2 weight=mix3(F2(1,1)-fraction,fraction,F2(float(tap%2),float(tap/2)));
+  visibility+=step(expected-bias,hit)*weight.x*weight.y;
  }return visibility;
 }
 float mlVisibility(F3 p,int l){return mlVisibilitySurface(p,F3(0,0,0),l);}

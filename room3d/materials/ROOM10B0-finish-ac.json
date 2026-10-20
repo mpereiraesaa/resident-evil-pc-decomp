@@ -1,5 +1,5 @@
 {
-  "status": "Dark timber finish adopted; native lighting reviewed and retained. Deployment prepared; full room pair remains unfinished.",
+  "status": "Dark timber finish installed and independently verified; native lighting reviewed and retained. Full room pair remains unfinished.",
   "evidence": "ROOM10B0-finish-ac-evidence.json.gz",
   "evidence_sha256": "80bcfaf13d51454bdf362d18d84460de7bd8b2b8f9910985725cb4ce06733a3f",
   "materials": "Existing hall-walnut library, 1024px, gain1.35/contrast.8; ceiling gain1.05. Replaces flat baked-shadow crops and orange trim. Separate perpendicular tread grain; rail/window/door-frame UV directions preserved.",
@@ -19,7 +19,14 @@
     "lighting_caches": 2,
     "unique_texture_caches": 39,
     "texture_mib": 209.0,
-    "executable_config_saves": "unchanged"
+    "executable_config_saves": "unchanged",
+    "status": "installed_verified",
+    "source_commit": "8d174c5",
+    "backup": "backup-20261020-125008-mansion-lighting",
+    "independently_verified_targets": 259,
+    "evidence": "ROOM10B0-finish-ac-deployment.json.gz",
+    "evidence_sha256": "6fb12c8c6db9e7980819e060030f31051a055b96db7a67dcc65097f7f01b1d3d"
   },
-  "remaining": "Full room source/native/body/gameplay acceptance remains open; no further work resumed."
+  "remaining": "Full room source/native/body/gameplay acceptance remains open; no further work resumed.",
+  "cleanup_bytes": 437124816
 }

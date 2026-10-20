@@ -293,3 +293,10 @@ truncated-payload/PNG-fallback test: stale hall preparation is superseded and th
 right-stair room reaches all three stops with fully ready textures, no failures.
 The final cache verification and generated-data cleanup record is
 `texture-stream-cleanup.json`; no authored assets, saves, WIP or captures deleted.
+
+
+## 2026-10-20 — User-selected warm main-hall lighting (B)
+
+The user selected candidate B after comparing matching native1280×720 hall/stair views. ROOM1060 now authors that exact approved rig: warmer readable ambient, stronger/wider lamp spill, controlled cool window light and fixed exposure1.65. All26 original sources retained. ROOM2030 inherits with its existing6800Y translation; both characters and6/7 returns follow the same physical lighting. No geometry, surface maps, navigation or shader changes.
+
+781 Room3D tests, Windows build and platform boundary pass. Frozen eight-variant identity/cache checks pass; native lower/gallery runs complete9/9 steps each with verified cache hits, and all four frames are directly reviewed. Existing coarse upper static-shadow edges/bands remain a renderer limitation; this does not claim new whole-room/gameplay acceptance. Exact selected profile, images, limits and installation plan: `room3d/lighting/candidates/hall-20261020/selected-B.json`.

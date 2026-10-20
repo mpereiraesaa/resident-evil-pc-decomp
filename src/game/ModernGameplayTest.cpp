@@ -11,6 +11,8 @@
 #include <cmath>
 extern void ModernCamera_TestAim(float yaw,float pitch);
 extern void ModernCamera_TestAimFraming(float distance,float shoulder,float eyeHeight,int focal);
+extern void ModernCamera_SetQaLook(bool on,float x,float y,float z,float distance,float pitch);
+extern bool Room3D_FindWalkFloor(float x,float z,float referenceY,float* y);
 extern void Room3D_SetSourceView(bool on);
 extern char g_testShotName[64];
 extern DWORD g_animObjectBuffer[0x680];
@@ -146,6 +148,23 @@ void ModernGameplayTest_Update(void) {
         ModernCamera_TestAim(a,b);
     } else if (!strcmp(op,"aim-frame") && fields>=8) {
         ModernCamera_TestAimFraming(a,b,c,(int)d);
+    } else if (!strcmp(op,"contact-view") && fields>=8 &&
+               std::isfinite(a) && std::isfinite(b) && std::isfinite(c) &&
+               std::isfinite(d) && d>=100 && d<=4000) {
+        // Port-only observation: frame the whole body after normal movement.
+        // Offsets are relative to the current actor; never move or re-pose it.
+        const int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+        ModernCamera_SetQaLook(true,t[0]+a,t[1]+b,t[2]+c,d,.35f);
+    } else if (!strcmp(op,"contact-end")) {
+        ModernCamera_SetQaLook(false,0,0,0,0,0);
+    } else if (!strcmp(op,"fixed-view") && fields>=5 && g_RdtPointer &&
+               a>=0 && a<g_RdtPointer->cameras_count && a==(int)a) {
+        // Port-only camera fixture: exercise the normal scripted-camera
+        // rendering path and authored cutaways without replacing the room.
+        ModernCamera_SetQaLook(false,0,0,0,0,0);
+        g_main_state_flags|=MSF_CAMERA_LOCK;
+        g_roomCameraId=(unsigned char)a;
+        Room_SetupCamera();
     } else if (!strcmp(op,"equip") && fields>=5) {
         int id=(int)a;
         if ((id>=1 && id<=10) || id==0x6f || id==0x70) {
@@ -171,6 +190,15 @@ void ModernGameplayTest_Update(void) {
         g_playerEntity.directionAngle,g_playerEntity.equippedWeaponId,g_playerEntity.action_behavior,
         g_EquippedItemId?((unsigned char*)g_ItemSlotsPointer)[g_EquippedItemId*2-1]:0);
     if (!strcmp(op,"inspect") || !strcmp(op,"capture")) {
+        float floor=0;
+        const int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+        const bool supported=Room3D_FindWalkFloor((float)t[0],(float)t[2],(float)t[1],&floor);
+        dbg_printf("[gameplay-test] support=%d floor=%.1f root_delta=%.1f held=%u picked=%u selected=%u message_state=%u msgflags=%04X\n",
+            supported?1:0,floor,t[1]-floor,(unsigned)g_TotalHeldItems,
+            (unsigned)g_pickedItemId,(unsigned)g_selectedItemId,(unsigned)g_MessageStateCounter,(unsigned)g_message_flags);
+        const unsigned char* slots=(const unsigned char*)g_ItemSlotsPointer;
+        if (slots) for (unsigned i=0;i<(unsigned)g_TotalHeldItems && i<8;++i)
+            dbg_printf("[gameplay-test] inventory slot=%u id=%02X quantity=%u\n",i,slots[i*2],slots[i*2+1]);
         dbg_printf("[gameplay-test] player animation=%u frame=%u behavior=%u state=%u grabbed=%u yaw=%d\n",
             g_playerEntity.animationId,g_playerEntity.animFrameId,
             g_playerEntity.action_behavior,g_playerEntity.action_state,

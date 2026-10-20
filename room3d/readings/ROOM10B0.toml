@@ -6153,3 +6153,28 @@ tile = 240
 gain = 1.35
 contrast = 0.8
 uv_box_frame = { origin = [8500, -3500, 17100], x = [0, 0, 1], y = [1, 0, 0], z = [0, 1, 0] }
+
+# AD source camera5: the west corridor wall includes the original blood writing.
+# Paint the whole existing wall plane, so the inscription has no rectangular
+# decal edge; no invented text, frame, geometry relief or separate scene.
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1800
+span = [2914, 10710]
+y = [-12100, -6500]
+inset = 2
+rail = false
+level = 1
+material = "plaster.upper"
+group = "walls"
+art = true
+art_room = "ROOM2070"
+art_dy = -6500
+art_camera = 5
+art_exclusive = true
+art_margin = 0
+art_occlusion = false
+# Continue the unobserved end with this wall's visible plain plaster;
+# never leave the leaf's procedural fallback in the shared-room atlas.
+art_repairs = [{ source = [0.60, 0, 0.73, 1], target = [0.73, 0, 1, 1], feather = 0 }]

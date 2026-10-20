@@ -1,6 +1,8 @@
 // Port addition: authored walk surfaces over original stair transitions.
 #pragma once
 bool ModernStairs_ResolveMove(void);
+// Smooth route height for the follow camera; actor support stays on treads.
+bool ModernStairs_CameraGuideHeight(float* height);
 bool ModernStairs_SuppressDoor(unsigned char* entry);
 // Hold presentation while the scheduler services a walked seam load.
 bool ModernStairs_TransitionActive(void);

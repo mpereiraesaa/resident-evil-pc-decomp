@@ -13,3 +13,9 @@ x = 16425
 z = 9500
 width = 2375
 depth = 1700
+
+# Source camera4 is outside the closed north wall; its fixed cutaway must
+# omit that wall/window group while modern free views retain the solid wall.
+[[hide]]
+camera = 4
+groups = ["wall_7"]

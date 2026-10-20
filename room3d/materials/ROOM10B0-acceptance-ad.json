@@ -1,0 +1,31 @@
+{
+  "status": "Three requested stairwell components verified; deployment prepared",
+  "rooms": [
+    "ROOM10B0",
+    "ROOM2070",
+    "ROOM60B0",
+    "ROOM7070"
+  ],
+  "evidence": "ROOM10B0-acceptance-ad-evidence.json.gz",
+  "evidence_sha256": "f2c4cbb4e6c158053d50cfdb4915946bc16d73321bb12fb5281d926275283d23",
+  "movement": "Chris/Jill: 3 clear lanes, both flights and both directions; 108 stopped floor-support samples with zero root/floor error.",
+  "camera": "Continuous stair guide removes tread bob. Retain clear obstacle fit, preserve stair orbit direction. Corrected test headings: max moving yaw delta0.53deg, no jumps over5deg across 141 pairs.",
+  "gameplay": "Herb pickup and neighboring-room return with both actors; both return-mansion radio branches return from fixed story camera to modern camera in same geometry; upper locked doors and east-door round trips checked; Jill return visit checked.",
+  "visual": "11 original camera comparisons, 8 extra free views, native final11 fixed-camera frames. Restored source-art blood writing and upper fixed camera4 cutaway.",
+  "geometry": "189590 triangles; 518 audited objects; all prior surfaces retained; full6500-storey and return geometry/UV/map parity.",
+  "checks": "780 tests, Win32 build/native tests, 32-bit stair/camera regressions, platform boundary and return sync passed.",
+  "deployment": {
+    "status": "prepared",
+    "changed_files": 52,
+    "variants": 8
+  },
+  "limits": [
+    "Explicit actor positions and flags set test starting state. Movement and door/item actions use ordinary keys.",
+    "Width traversal uses QA with enemies/events disabled; story tests use QA off, no enemy freeze or fixture teardown after actual entry.",
+    "Door/item fixtures freeze enemies to isolate interactions; these are not combat acceptance.",
+    "Jill return item/door retry uses QA bootstrap with events disabled; its init script has no radio events. Chris story branches use ordinary entry with QA off.",
+    "Native gallery captures show a small dark ceiling mark absent from the art; retained as a visual follow-up, without claiming full room acceptance.",
+    "No new complete-game, save-file persistence or global mansion acceptance claim.",
+    "Static source art extends unobserved end of writing wall with its own photographed plaster."
+  ]
+}

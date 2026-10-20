@@ -5,6 +5,7 @@
 #include <cassert>
 PlayerEntity g_playerEntity = {};
 static bool corridor = false;
+bool ModernStairs_CameraGuideHeight(float*) { return false; }
 float Room3D_Raycast(const float o[3], const float d[3], float limit, int which)
 {
     assert(which == 1);

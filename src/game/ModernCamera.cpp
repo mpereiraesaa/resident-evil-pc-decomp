@@ -29,6 +29,7 @@
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "ModernAim.h"
+#include "ModernStairs.h"
 #include "../marni/MarniXInput.h"
 #include <cmath>
 #include <cstdio>
@@ -81,6 +82,7 @@ float s_lastShoulder = 0.0f;
 float s_sideShift = 0.0f;      // sideways slide away from walls beside the camera
 float s_sideRoom[2] = { 0.0f, 0.0f }, s_sideFree[2] = { 0.0f, 0.0f };   // trace only
 bool  s_bodyFit = false;
+int   s_bodyClearTicks = 0;
 float s_bodyYaw = 0.0f, s_bodyDistance = kDistance;
 bool  s_snapSide = true;
 int   s_entryTick = 0;
@@ -118,6 +120,11 @@ void UpdateAimFraming(bool aiming)
 float ViewDistance() { return kDistance + (s_aimFraming.distance - kDistance) * s_aimBlend; }
 float ViewShoulder() { return kShoulder + (s_aimFraming.shoulder - kShoulder) * s_aimBlend; }
 float ViewEyeHeight() { return kEyeHeight + (s_aimFraming.eyeHeight - kEyeHeight) * s_aimBlend; }
+float ViewBaseHeight() {
+    float height=(float)g_playerEntity.position.y;
+    ModernStairs_CameraGuideHeight(&height);
+    return height;
+}
 int ViewFocal() { return (int)lroundf(kFocal + (s_aimFraming.focal - kFocal) * s_aimBlend); }
 
 // Port addition: a clear head-height boom can still sit above a landing
@@ -143,7 +150,7 @@ bool ShellBodyVisible(const float camera[3])
 bool BodyViewAtHeight(float yaw, float pitch, float distance, float eyeHeight, float camera[3])
 {
     const float head[3] = { (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - eyeHeight, (float)g_playerEntity.position.z };
+        ViewBaseHeight() - eyeHeight, (float)g_playerEntity.position.z };
     const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
     const float back[3] = { -cosf(pitch)*cosf(yaw), -sinf(pitch), cosf(pitch)*sinf(yaw) };
     float shoulder = Room3D_Raycast(head, right, ViewShoulder() + kWallMargin, 1) - kWallMargin;
@@ -199,7 +206,7 @@ float SideRoom(const float at[3], float yaw)
 float EntryViewClearance(float yaw, float pitch, float* ahead = NULL, float* sideRoom = NULL)
 {
     const float head[3] = { (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - ViewEyeHeight(),
+        ViewBaseHeight() - ViewEyeHeight(),
         (float)g_playerEntity.position.z };
     const float back[3] = { -cosf(pitch) * cosf(yaw), -sinf(pitch),
                             cosf(pitch) * sinf(yaw) };
@@ -398,6 +405,7 @@ void ModernCamera_Update(void)
         s_sideShift = 0.0f;
         s_snapSide = true;
         s_bodyFit = false;
+        s_bodyClearTicks = 0;
         s_entryTick = 0;
         s_lastStage = g_stageId;
         s_lastRoom = g_roomId;
@@ -464,7 +472,20 @@ void ModernCamera_Update(void)
     const bool tank = !g_bAlternateControls || MarniXInput::IsDpadActive() ||
                       !MarniXInput::GetLeftStick(NULL, NULL, NULL);
     const bool moving = (g_PlayerDpadHeld & 0x0f) != 0;
-    if (!aiming && !stick && tank && moving) {
+    float stairGuide;
+    const bool steadyStairView = ModernStairs_CameraGuideHeight(&stairGuide);
+    bool retainBodyFit = false;
+    if (s_bodyFit && !aiming && !stick && !s_qaView && !steadyStairView) {
+        float cached[3], preferred[3];
+        const bool cachedClear=BodyView(s_bodyYaw,s_pitch,s_bodyDistance,cached);
+        const bool preferredClear=BodyView(PlayerHeading(),s_pitch,viewDistance,preferred);
+        s_bodyClearTicks=preferredClear?s_bodyClearTicks+1:0;
+        retainBodyFit=cachedClear && s_bodyClearTicks<12;
+        if (!retainBodyFit) {s_bodyFit=false;s_bodyClearTicks=0;}
+    } else s_bodyClearTicks=0;
+    // Do not ease back into an obstructed view immediately after choosing
+    // a clear side. That feedback loop made stair landings repeatedly orbit.
+    if (!aiming && !stick && tank && moving && !retainBodyFit) {
         const float behind = WrapAngle(PlayerHeading() - s_yaw);
         const float yaw = WrapAngle(s_yaw + behind * 0.08f);
         const float pitch = s_pitch + (kDefaultPitch - s_pitch) * 0.05f;
@@ -484,7 +505,7 @@ void ModernCamera_Update(void)
     // Boom along (yaw, pitch).
     const float head[3] = {
         (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - ViewEyeHeight(),
+        ViewBaseHeight() - ViewEyeHeight(),
         (float)g_playerEntity.position.z,
     };
     const float pitch = s_pitch;
@@ -613,17 +634,21 @@ void ModernCamera_Update(void)
     // A ledge can pass below the head ray while covering the torso. Prefer
     // a roomy nearby orbit over an extreme close-up. Keep a successful fit
     // while the normal camera is obstructed, avoiding repeated searches.
-    if (!ShellBodyVisible(camera)) {
+    if (retainBodyFit || !ShellBodyVisible(camera)) {
         float candidate[3];
         if (s_bodyDistance > viewDistance) s_bodyDistance = viewDistance;
-        bool fitted = s_bodyFit && (!aiming || fabsf(WrapAngle(s_bodyYaw - viewYaw)) < 0.01f) &&
+        const bool keepDirection = aiming || stick || steadyStairView;
+        bool fitted = s_bodyFit && (!keepDirection || fabsf(WrapAngle(s_bodyYaw - viewYaw)) < 0.01f) &&
                       BodyView(s_bodyYaw, pitch, s_bodyDistance, candidate);
         if (!fitted) {
             float bestScore = -1e30f;
             const float distances[] = { viewDistance, viewDistance * (2.0f / 3.0f), kMinDistance };
             // While aiming, keep the sight direction under player control.
             // A collision may shorten the boom, but must not rotate the shot.
-            for (int step = 0; step <= (aiming ? 0 : 6); ++step) {
+            // On a walked stair route, shorten the boom rather than search
+            // for a different yaw every time a tread/landing hides the torso.
+            // Manual orbit and aiming also retain the player's direction.
+            for (int step = 0; step <= (keepDirection ? 0 : 6); ++step) {
                 for (int side = 0; side < (step == 0 || step == 6 ? 1 : 2); ++side) {
                     const float offset = step * kPi / 6.0f * (side == 0 ? 1.0f : -1.0f);
                     const float yaw = WrapAngle(viewYaw + offset);
@@ -716,6 +741,10 @@ void ModernCamera_Update(void)
     if (trace && traceTick % 3 == 0)
         dbg_printf("[modern-camera] aim framing active=%d blend=%.3f distance=%.1f shoulder=%.1f focal=%d\n",
             aiming ? 1 : 0, s_aimBlend, s_distance, s_lastShoulder, ViewFocal());
+    if (trace && traceTick % 3 == 0)
+        dbg_printf("[modern-camera] path player=(%d,%d,%d) guide=%.1f from=(%.1f,%.1f,%.1f) yaw=%.4f pitch=%.4f fit=%d\n",
+            (int)g_playerEntity.position.x,(int)g_playerEntity.position.y,(int)g_playerEntity.position.z,
+            ViewBaseHeight(),s_from[0],s_from[1],s_from[2],s_yaw,s_pitch,s_bodyFit?1:0);
 
     // Same record layout as RDT_Camera.cam_from_x .. fov.
     int cam[8] = {

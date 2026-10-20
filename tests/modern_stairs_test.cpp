@@ -12,6 +12,7 @@ int g_openMenuFlag=0,g_debugMenuOpen=0,g_pendingDoorRecord=0;
 int g_ScreenAccessReady=1,g_ScreenAccessCountdown=0;
 static bool configured=true,active=true,hasFloor=true,acceptDoor=true;
 static int floorCalls=0,loads=0,cameraUpdates=0;
+static float floorHeight=0;
 static int cameraContinuations=0;
 static const char* profilePath=nullptr;
 static bool destinationAvailable=false;
@@ -26,7 +27,7 @@ bool Room3D_AssetMeshFingerprint(unsigned int stage,unsigned int room,unsigned i
     if(stage==(unsigned int)room_file_stage()+1 && room==g_roomId && variant==((g_main_state_flags&MSF_CHAR_VARIANT)?1u:0u)){*hash=1;return true;}
     *hash=2;return destinationAvailable;
 }
-bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=0;return hasFloor;}
+bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=floorHeight;return hasFloor;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     assert(which==1);
     float best=limit;
@@ -116,6 +117,30 @@ int main(){
     assert(g_playerEntity.position.x<=9560 && g_playerEntity.position.y==-3000);
     assert(g_playerEntity.scaMatrixData.localMatrix.t[0]==g_playerEntity.position.x);
     assert((short)g_playerEntity.posY==-3000);
+    // The route is a smooth guide; the visible tread must support the boots.
+    // Exercise both a higher tread and a lower tread, and reject another
+    // floor or a missing mesh support without changing the safe corridor.
+    wallX=1000000;
+    for (float tread: {-3150.0f,-2850.0f}) {
+        floorHeight=tread;Player(9500,-3000,18846);
+        g_playerEntity.scaMatrixData.localMatrix.t[0]=9600;
+        assert(ModernStairs_ResolveMove());
+        assert(g_playerEntity.position.y==(short)tread);
+        assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==(int)tread);
+        assert((short)g_playerEntity.posY==(short)tread);
+    }
+    for (bool available: {true,false}) {
+        hasFloor=available;floorHeight=0;Player(9500,-3000,18846);
+        g_playerEntity.scaMatrixData.localMatrix.t[0]=9600;
+        assert(ModernStairs_ResolveMove() && g_playerEntity.position.y==-3000);
+    }
+    hasFloor=true;floorHeight=0;
+    float cameraGuide=0;
+    Player(9500,-2850,18846);
+    assert(ModernStairs_CameraGuideHeight(&cameraGuide) && cameraGuide==-3000);
+    Player(9500,0,18846);
+    assert(!ModernStairs_CameraGuideHeight(&cameraGuide));
+    assert(!ModernStairs_CameraGuideHeight(nullptr));
     // A face at tread height is not a body wall. A face farther above the
     // supported floor remains an obstruction, even on the same ramp.
     s_ramps={{{0,-600,18846},{1000,-600,18846},1386}};
@@ -131,7 +156,7 @@ int main(){
     active=true;setenv("RE1_WALKABLE_STAIRS","0",1);
     assert(!ModernStairs_ResolveMove() && g_playerEntity.position.x==9500);
     unsetenv("RE1_WALKABLE_STAIRS");
-    Prepare();active=false;Player(3400,-2885,17000);
+    Prepare();active=false;Player(3400,-2885,17000);floorCalls=0;
     ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
     assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==0 && g_playerEntity.position.y==0 && g_playerEntity.posY==0);
     assert(g_playerEntity.position.x==3400 && g_playerEntity.position.z==17000);

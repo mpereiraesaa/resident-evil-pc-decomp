@@ -227,6 +227,18 @@ Vec3 ShellMove(Vec3 from,Vec3 to) {
 }
 }
 
+bool ModernStairs_CameraGuideHeight(float* height) {
+    if (!height || !Enabled() || g_playerEntity.animationId==8) return false;
+    Load();
+    float guide;
+    const float actual=(float)g_playerEntity.position.y;
+    if (!Height((float)(unsigned short)g_playerEntity.position.x,
+                (float)(unsigned short)g_playerEntity.position.z,actual,&guide) ||
+        std::fabs(guide-actual)>400.0f) return false;
+    *height=guide;
+    return true;
+}
+
 bool ModernStairs_ResolveMove(void) {
     if (ENTITY!=(Entity*)&g_playerEntity || !Enabled() || g_playerEntity.animationId==8) return false;
     Load();
@@ -276,6 +288,14 @@ bool ModernStairs_ResolveMove(void) {
         t[0]=(int)previous.x;t[2]=(int)previous.z;y=previous.y;
     }
     dx=t[0]-previous.x;dz=t[2]-previous.z;
+    // Port-only: route ramps select the storey and safe walking corridor;
+    // the drawn horizontal tread supports the actor. A continuous guide
+    // alone leaves the boots floating between risers. Bias upward so an
+    // overlapping ground floor cannot win over the first tread/nosing.
+    // Never snap to a different storey or a missing/far-away surface.
+    float treadY;
+    if (Room3D_FindWalkFloor((float)t[0],(float)t[2],y-400.0f,&treadY) &&
+        std::fabs(treadY-y)<=400.0f) y=treadY;
     t[1]=(int)y;
     g_playerEntity.posY=(unsigned short)(short)t[1];
     g_playerEntity.position.x=(short)t[0];g_playerEntity.position.y=(short)t[1];g_playerEntity.position.z=(short)t[2];

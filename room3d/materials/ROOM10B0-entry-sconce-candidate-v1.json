@@ -1333,14 +1333,14 @@
     "limits": "Component inspection only, not camera-transition/full-smoke/normal-walk/doors/returns/story proof."
   },
   "whole_object_audit": {
-    "status": "running",
-    "session": 35953,
-    "log": "build/mansion/polish-entry-sconce-audit-a.log",
-    "evidence": "entry-physical-trial-a/audit",
-    "limits": "No whole-object audit result yet; strict all7changed-part checks already passed."
+    "status": "PASS",
+    "objects": 230,
+    "failing_objects": 0,
+    "evidence": "entry-physical-trial-a/audit/audit.json",
+    "limits": "General geometry audit, not full-room/source-depth/gameplay acceptance."
   },
   "open": [
-    "Native review and general audit before adoption",
+    "Resolve canonical byte-budget gate before adoption; general audit nowpassed",
     "Single-view mounting depth/fine source detail remain approximate",
     "Combined rail+two new lamp candidates would exceed runtime and canonical budgets without reducing redundant sampling",
     "Full pair art/navigation/returns/gates/cache/install remain open"
@@ -1422,5 +1422,15 @@
     "runtime_limit": 200000,
     "canonical_static_export_limit": 190000,
     "action": "Preserve all source-guided physical parts; reduce only redundant sampling with radius/silhouette bounds and fresh full-size review before integration. No guard bypass."
+  },
+  "canonical_export_gate": {
+    "triangles": 158045,
+    "triangle_limit": 190000,
+    "raw_obj_bytes": 26391130,
+    "byte_limit": 25165824,
+    "raw_vertices": 313767,
+    "vertex_limit": 380000,
+    "raw_export_eligible": false,
+    "remaining_gate": "Raw size exceeds24MiB. Optional lossless serialization request226 pending, or geometry sampling must fit all guards without losing physical detail. Do not waive guard."
   }
 }

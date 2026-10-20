@@ -12,7 +12,6 @@
 #include "ModernLayout.h"
 #include "dc/ArrangeStages.h"
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 namespace {
 const int kMaxRules = 4;
@@ -36,11 +35,6 @@ unsigned char s_records[24][32];
 
 // The room is as wide as its mesh whichever camera looks at it: a layout
 // that followed the camera mode would move walls under the player's feet.
-bool Enabled() {
-    const char* v = std::getenv("RE1_ROOM_LAYOUT");
-    return !(v && v[0] == '0');
-}
-
 void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int variant) {
     const int key = (int)((stage << 16) | (room << 8) | variant);
     if (layout->key == key) return;
@@ -129,7 +123,7 @@ int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned in
 void ModernLayout_OnRoomLoaded(void)
 {
     Read(&s_current, room_file_stage(), g_roomId, Variant());
-    if (!Enabled() || (s_current.count == 0 && s_current.bands == 0) || g_RdtPointer == NULL) return;
+    if ((s_current.count == 0 && s_current.bands == 0) || g_RdtPointer == NULL) return;
     // Every boundary record of all four quadrants (group[0]..group[4], the
     // pointers Room_SetupCollisionCallbacks just made): its X span stretched.
     RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
@@ -146,7 +140,7 @@ void ModernLayout_OnRoomLoaded(void)
 
 void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
 {
-    if (!Enabled() || entry == NULL || recordSize > (int)sizeof(s_records[0])) return;
+    if (entry == NULL || recordSize > (int)sizeof(s_records[0])) return;
     const unsigned int slot = (unsigned int)(entry - g_RoomActionTable) / 12u;
     if (slot >= sizeof(s_records) / sizeof(s_records[0])) return;
     const unsigned char* record = *(unsigned char**)(entry + 8);

@@ -765,8 +765,6 @@ bool LoadProjection(const std::string& objPath, std::string* faces, size_t* face
                     std::vector<MaterialTint>* tints, std::vector<MaterialPatch>* patches,
                     std::string* tiles, std::string* fades)
 {
-    static const char* env = std::getenv("RE1_ROOM3D_PROJECTION");
-    if (env != NULL && env[0] == '0') return false;
     for (int c = 0; c < 32; ++c)
         s_cameraGain[c][0] = s_cameraGain[c][1] = s_cameraGain[c][2] = 1.0f;
     std::string source;
@@ -1911,13 +1909,6 @@ void BuildRayGrid()
     }
 }
 
-bool DetailEnabled()
-{
-    static const char* detailEnv = std::getenv("RE1_ROOM3D_DETAIL");   // 0 = no grain
-    static const bool on = detailEnv == NULL || detailEnv[0] != '0';
-    return on;
-}
-
 bool UploadMeshVertices(bool lit)
 {
     const auto start=std::chrono::steady_clock::now();
@@ -2048,7 +2039,7 @@ bool BuildMeshView(int key, MeshView* view)
         if (fixedBackground != MARNI_NULL_HANDLE)
             add(2, i, fixedBackground, MARNI_SAMPLER_POINT, MARNI_BLEND_ALPHA,
                 MARNI_MESH_SCREEN_FEATHER, 0, false);
-        if (modern && DetailEnabled() && tri.detail >= 0 &&
+        if (modern && tri.detail >= 0 &&
                 s_detailTextures[tri.detail] != MARNI_NULL_HANDLE)
             add(3, i, s_detailTextures[tri.detail], MARNI_SAMPLER_LINEAR_WRAP,
                 MARNI_BLEND_DETAIL, MARNI_MESH_DETAIL, 2, cull);
@@ -2349,7 +2340,6 @@ void Room3D_Render(void)
     };
 
     std::vector<size_t> fading, detailed, framed;
-    const bool detailOn = DetailEnabled();
     for (size_t i = 0; i < s_triangles.size(); ++i) {
         // Per-camera hides were authored for the fixed cameras; a free
         // camera sees the whole room.
@@ -2395,7 +2385,7 @@ void Room3D_Render(void)
             emit(flat, MARNI_NULL_HANDLE, MARNI_SAMPLER_POINT, MARNI_BLEND_DISABLE);
             continue;
         }
-        if (modern && detailOn && tri.detail >= 0) detailed.push_back(i);
+        if (modern && tri.detail >= 0) detailed.push_back(i);
         // A fixed camera's own background covers its original frame (pass
         // below); the sides of a wide display show the room as the free
         // camera textures it.

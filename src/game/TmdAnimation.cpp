@@ -21,7 +21,7 @@
 // reused, so an old model cannot accidentally refine a different TMD.
 struct EntityMeshSource {
     unsigned int begin, end;
-    int mode;
+    bool refine;   // RE1_HD_MODELS=1: two curved subdivisions
     bool chris;
     std::string path;
 };
@@ -83,28 +83,16 @@ void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
     if (begin >= end) return;
     const bool chris = emdPath && strcmp(emdPath, "enemy/char10.emd") == 0;
     // Player-facing switch: the authored HD model set uses the full curved
-    // subdivision. Keep the original numeric knobs for export/debug tools.
+    // subdivision.
     const char* hdSetting = getenv("RE1_HD_MODELS");
-    const char* setting = getenv("RE1_ENTITY_MESH");
-    int mode = setting && (setting[0] == '1' || setting[0] == '2' ||
-        setting[0] == '3') && setting[1] == 0 ? setting[0] - '0' : 0;
-    if (hdSetting && hdSetting[1] == 0 &&
-        (hdSetting[0] == '0' || hdSetting[0] == '1'))
-        mode = hdSetting[0] == '1' ? 3 : 0;
-    setting = chris && hdSetting == NULL ? getenv("RE1_CHRIS_MESH") : NULL;
-    if (setting &&
-        (setting[0] == '1' || setting[0] == '2' ||
-                    setting[0] == '3') && setting[1] == 0)
-        mode = setting[0] - '0';
-    if (mode == 0 && getenv("RE1_ENTITY_OBJ_EXPORT_DIR") == NULL &&
-        getenv("RE1_ENTITY_MESH_PATCH_DIR") == NULL &&
-        getenv("RE1_ENTITY_MESH_REPLACE_DIR") == NULL &&
+    const bool refine = hdSetting && strcmp(hdSetting, "1") == 0;
+    if (!refine && getenv("RE1_ENTITY_OBJ_EXPORT_DIR") == NULL &&
         getenv("RE1_HD_MODELS_PATCH_DIR") == NULL &&
         getenv("RE1_HD_MODELS_DIR") == NULL)
         return;
     if (g_entityMeshSources.size() == 64)
         g_entityMeshSources.erase(g_entityMeshSources.begin());
-    EntityMeshSource source = {begin, end, mode, chris, emdPath ? emdPath : "unknown"};
+    EntityMeshSource source = {begin, end, refine, chris, emdPath ? emdPath : "unknown"};
     g_entityMeshSources.push_back(source);
 }
 
@@ -208,8 +196,6 @@ static void ApplyEntityTmdDelta(CMarniDirect3DTMD* object,
     const char* hdSetting = getenv("RE1_HD_MODELS");
     if (hdSetting && strcmp(hdSetting, "0") == 0) return;
     const char* directory = getenv("RE1_HD_MODELS_PATCH_DIR");
-    if (directory == NULL || directory[0] == 0)
-        directory = getenv("RE1_ENTITY_MESH_PATCH_DIR");
     if (directory == NULL || directory[0] == 0) return;
     const char* base = strrchr(source.path.c_str(), '/');
     base = base ? base + 1 : source.path.c_str();
@@ -298,8 +284,6 @@ static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
     const char* hdSetting = getenv("RE1_HD_MODELS");
     if (hdSetting && strcmp(hdSetting, "0") == 0) return false;
     const char* directory = getenv("RE1_HD_MODELS_DIR");
-    if (directory == NULL || directory[0] == 0)
-        directory = getenv("RE1_ENTITY_MESH_REPLACE_DIR");
     if (directory == NULL || directory[0] == 0) return false;
     const char* base = strrchr(source.path.c_str(), '/');
     base = base ? base + 1 : source.path.c_str();
@@ -469,23 +453,6 @@ static ChrisMeshVertex ChrisMidpoint(const ChrisMeshVertex& a,
     return m;
 }
 
-static void ExtendJointEnd(ChrisMeshVertex& vertex, float lowY,
-                           float highY, float extension)
-{
-    const float span = highY - lowY;
-    if (span <= 0.0f) return;
-    const float t = (vertex[1] - lowY) / span;
-    // Fade the extra length into the middle of the rigid piece; UVs stay on
-    // their original vertices, so the end texture stretches only locally.
-    if (t < 0.3f) {
-        const float w = (0.3f - t) / 0.3f;
-        vertex[1] -= extension * w * w;
-    } else if (t > 0.7f) {
-        const float w = (t - 0.7f) / 0.3f;
-        vertex[1] += extension * w * w;
-    }
-}
-
 static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                             bool chris)
 {
@@ -578,17 +545,6 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 partMin.x, partMax.x, partMin.y, partMax.y,
                 partMin.z, partMax.z);
 
-    const char* overlapSetting = getenv("RE1_ENTITY_JOINT_OVERLAP");
-    const int overlapMode = overlapSetting && overlapSetting[0] >= '1' &&
-        overlapSetting[0] <= '3' && overlapSetting[1] == 0 ?
-        overlapSetting[0] - '0' : 0;
-    const float spanY = partMax.y - partMin.y;
-    const float spanX = partMax.x - partMin.x;
-    const float spanZ = partMax.z - partMin.z;
-    const float transverse = spanX > spanZ ? spanX : spanZ;
-    const float jointExtension = overlapMode && spanY > 200.0f &&
-        spanY > 1.5f * transverse ? spanY * (0.02f * overlapMode) : 0.0f;
-
     const bool roundHeadOrSleeve = chris &&
         (originalPolygons == 155 || originalPolygons == 28 || originalPolygons == 30);
     const float geometryStrength = roundHeadOrSleeve ? 0.4f :
@@ -669,11 +625,6 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
         }
     }
 
-    // Compare a crease-aware normal blend against the earlier all-neighbours
-    // blend. Positions can be shared by skin and a sharply folded collar, or
-    // by opposite faces of a thin part; those should not shade as one plane.
-    const char* creaseSetting = getenv("RE1_ENTITY_CREASE_GUARD");
-    const bool creaseGuard = creaseSetting && strcmp(creaseSetting, "1") == 0;
     int refinedTriangles = 0;
     for (int e = 0; e < elementCount; e++) {
         int count = 0;
@@ -698,13 +649,9 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 ChrisMeshNormal total = {0.0f, 0.0f, 0.0f};
                 for (size_t s = 0; s < samples.size(); ++s) {
                     const ChrisMeshNormal& sample = samples[s];
-                    const float dot = v[c][3]*sample.x + v[c][4]*sample.y +
-                                      v[c][5]*sample.z;
-                    if (!creaseGuard || dot >= 0.5f) {
-                        total.x += sample.x;
-                        total.y += sample.y;
-                        total.z += sample.z;
-                    }
+                    total.x += sample.x;
+                    total.y += sample.y;
+                    total.z += sample.z;
                 }
                 ChrisMeshNormal n = ChrisNormalize(total);
                 v[c][3] = n.x; v[c][4] = n.y; v[c][5] = n.z;
@@ -742,13 +689,6 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                 m01 = ChrisMidpoint(v[0], v[1]);
                 m12 = ChrisMidpoint(v[1], v[2]);
                 m20 = ChrisMidpoint(v[2], v[0]);
-            }
-            if (jointExtension > 0.0f) {
-                for (int c = 0; c < 3; ++c)
-                    ExtendJointEnd(v[c], partMin.y, partMax.y, jointExtension);
-                ExtendJointEnd(m01, partMin.y, partMax.y, jointExtension);
-                ExtendJointEnd(m12, partMin.y, partMax.y, jointExtension);
-                ExtendJointEnd(m20, partMin.y, partMax.y, jointExtension);
             }
             const ChrisMeshVertex* sub[12] = {
                 &v[0], &m01, &m20, &m01, &v[1], &m12,
@@ -1161,12 +1101,9 @@ slotFound:
             (unsigned int)tmdDataPtr < source.end) {
             const unsigned int sourceOffset = (unsigned int)tmdDataPtr - source.begin;
             ExportEntityTmdObj((CMarniDirect3DTMD*)objSlot, source, sourceOffset, "source");
-            if (source.mode != 0) {
-                RefineEntityTmd((CMarniDirect3DTMD*)objSlot,
-                                source.mode >= 2, source.chris);
-                if (source.mode == 3)
-                    RefineEntityTmd((CMarniDirect3DTMD*)objSlot,
-                                    false, source.chris);
+            if (source.refine) {
+                RefineEntityTmd((CMarniDirect3DTMD*)objSlot, true, source.chris);
+                RefineEntityTmd((CMarniDirect3DTMD*)objSlot, false, source.chris);
             }
             ExportEntityTmdObj((CMarniDirect3DTMD*)objSlot, source, sourceOffset, "refined");
             if (!ApplyEntityTmdReplacement((CMarniDirect3DTMD*)objSlot,

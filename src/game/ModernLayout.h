@@ -4,7 +4,7 @@
 // the reading's `stretch_x`) moves everything beyond a threshold outward along
 // X - the walls the mesh moved - so the collision, the door zones and the
 // arrivals through doors into the room agree with what the player sees, in
-// either camera mode; RE1_ROOM_LAYOUT=0 turns it off.
+// either camera mode.
 #pragma once
 
 // After the room's collision block is set up: stretch its boundary records.

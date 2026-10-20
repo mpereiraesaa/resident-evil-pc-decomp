@@ -106,7 +106,7 @@ struct MarniModelView {
     float lightDirection[3][4], lightColor[3][4];
     float ambient[4], tint[4], flatNormal[4];
     float focal, scaleX, scaleY, centerX, centerY, nearZ;
-    int unlit, lightingMode;
+    int unlit;
 };
 
 // ============================================================================

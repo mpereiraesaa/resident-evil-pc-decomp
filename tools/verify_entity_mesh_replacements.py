@@ -1,6 +1,6 @@
 """Check every installed .r1mesh against the same-engine refined OBJ export.
 
-Run after `export_entity_objs.py --mesh refined --refinement 3`. This catches
+Run after `export_entity_objs.py --mesh refined`. This catches
 wrong EMD names, TMD offsets, source hashes, element counts, truncated files,
 invalid indices, and non-finite vertices before testing in the game viewer.
 """

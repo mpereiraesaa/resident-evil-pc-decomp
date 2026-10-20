@@ -197,17 +197,6 @@ static const TmdGpuGeometry* TmdGpuMesh(const float* vertices, const WORD* indic
     return &s_gpuGeometry->back();
 }
 
-static int TmdLightingMode()
-{
-    static const int mode = []() {
-        const char* value = getenv("RE1_MODEL_LIGHTING");
-        if (value && strcmp(value, "cinematic") == 0) return 1;
-        if (value && strcmp(value, "remake-study") == 0) return 2;
-        return 0;
-    }();
-    return mode;
-}
-
 // Matrix history is keyed by the stable object-data and geometry pointers in
 // the TMD slots. It is only a render-side snapshot: gameplay animation, actor
 // movement, collision and the retail 30 Hz tick remain untouched.
@@ -513,10 +502,6 @@ void TmdQueueComplexObject(void* objData, void* elem, int depth)
 static void TmdComputeLight(const TmdLightState* ls, const float* n, const float* rot,
                             float* outR, float* outG, float* outB)
 {
-    // Port-only lighting study. The original RDT lights remain the base and
-    // the default path below is unchanged. These camera-space softboxes are a
-    // deliberately small character fill for comparing HD skins in dark rooms.
-    const int modelLighting = TmdLightingMode();
     // Normal into view space (rotation part of the objData matrix)
     float nx = rot[0] * n[0] + rot[4] * n[1] + rot[8]  * n[2];
     float ny = rot[1] * n[0] + rot[5] * n[1] + rot[9]  * n[2];
@@ -547,34 +532,6 @@ static void TmdComputeLight(const TmdLightState* ls, const float* n, const float
             r += d * L[6];
             g += d * L[7];
             b += d * L[8];
-        }
-    }
-
-    if (modelLighting != 0) {
-        // In view space a front-facing normal points toward -Z. Keep the room
-        // colour and intensity while giving curved faces a readable shape.
-        float key = nx * -0.38f + ny * 0.52f - nz * 0.76f;
-        float fill = nx * 0.72f + ny * 0.18f - nz * 0.67f;
-        float upper = ny > 0.0f ? ny : 0.0f;
-        if (key < 0.0f) key = 0.0f;
-        if (fill < 0.0f) fill = 0.0f;
-        if (modelLighting == 1) {
-            r = r * 0.68f + 0.28f * key + 0.085f * fill + 0.035f * upper;
-            g = g * 0.68f + 0.245f * key + 0.100f * fill + 0.038f * upper;
-            b = b * 0.68f + 0.210f * key + 0.135f * fill + 0.045f * upper;
-        } else {
-            // Broader key/fill and a restrained edge light expose the denser
-            // mesh's face and fabric shape in dark room cameras. Keep the
-            // room's latched lights as the base; this is a visual study rather
-            // than a rewrite of RDT lighting or the background image.
-            float facing = -nz;
-            if (facing < 0.0f) facing = 0.0f;
-            if (facing > 1.0f) facing = 1.0f;
-            float edge = 1.0f - facing;
-            edge = edge * edge * edge;
-            r = r * 0.57f + 0.40f * key + 0.14f * fill + 0.075f * edge + 0.025f * upper;
-            g = g * 0.57f + 0.34f * key + 0.17f * fill + 0.087f * edge + 0.030f * upper;
-            b = b * 0.57f + 0.28f * key + 0.22f * fill + 0.110f * edge + 0.038f * upper;
         }
     }
 
@@ -639,13 +596,8 @@ void FlushTmdObjects(float poseAlpha)
     const bool useGpuModels = (s_gpuModelTestOverride < 0 ? gpuModels :
                               s_gpuModelTestOverride != 0) && !s_gpuModelDrawFailed;
     if (useGpuModels) gpuDraws.reserve((size_t)g_tmdQueueCount);
-    // Port-only comparison switch. The original texture pages use point
-    // sampling; linear filtering softens texels but cannot add model detail.
-    static const bool smoothTextures = []() {
-        const char* value = getenv("RE1_MODEL_TEXTURE_FILTER");
-        return value != NULL && strcmp(value, "linear") == 0;
-    }();
-    const MarniSampler modelSampler = smoothTextures ? MARNI_SAMPLER_LINEAR : MARNI_SAMPLER_POINT;
+    // The original texture pages use point sampling.
+    const MarniSampler modelSampler = MARNI_SAMPLER_POINT;
 
     int queued = g_tmdQueueCount;
 
@@ -924,7 +876,7 @@ void FlushTmdObjects(float poseAlpha)
                     memcpy(view.flatNormal, vbuf + 3, sizeof(float) * 3);
                     view.focal = fg; view.scaleX = scaleX; view.scaleY = scaleY;
                     view.centerX = cx; view.centerY = cy; view.nearZ = nearZ;
-                    view.unlit = unlit ? 1 : 0; view.lightingMode = TmdLightingMode();
+                    view.unlit = unlit ? 1 : 0;
                     draw.minZ = draw.maxZ = M[14];
                     for (int axis = 0; axis < 3; ++axis) {
                         float a = M[axis * 4 + 2] * mesh->lo[axis];

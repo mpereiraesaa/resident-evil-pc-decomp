@@ -1856,10 +1856,8 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     Impl* p = m_pImpl;
     if (!p || !p->device || width <= 0 || height <= 0 || !rgbaPixels)
         return MARNI_NULL_HANDLE;
-    const char* cpuMips=std::getenv("RE1_CPU_MIPS");
     UINT support=0;
-    if(!(cpuMips && cpuMips[0]=='1') &&
-       SUCCEEDED(p->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support)) &&
+    if(SUCCEEDED(p->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support)) &&
        (support&D3D11_FORMAT_SUPPORT_MIP_AUTOGEN)){
         D3D11_TEXTURE2D_DESC td={};td.Width=width;td.Height=height;td.ArraySize=1;
         td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.SampleDesc.Count=1;
@@ -2268,13 +2266,6 @@ VOut vsMain(VIn i) {
  rgb+=max(-dot(n,direction[0].xyz),0)*lightColor[0].xyz;
  rgb+=max(-dot(n,direction[1].xyz),0)*lightColor[1].xyz;
  rgb+=max(-dot(n,direction[2].xyz),0)*lightColor[2].xyz;
- float key=max(dot(n,float3(-.38,.52,-.76)),0);
- float fill=max(dot(n,float3(.72,.18,-.67)),0);
- float upper=max(n.y,0);
- float edge=1-saturate(-n.z);edge=edge*edge*edge;
- float3 cinematic=rgb*.68+key*float3(.28,.245,.210)+fill*float3(.085,.100,.135)+upper*float3(.035,.038,.045);
- float3 remake=rgb*.57+key*float3(.40,.34,.28)+fill*float3(.14,.17,.22)+edge*float3(.075,.087,.110)+upper*float3(.025,.030,.038);
- rgb=lerp(rgb,lerp(cinematic,remake,step(1.5,mode.y)),step(.5,mode.y));
  rgb=min(rgb,float3(1,1,1))*i.color*tint.xyz;
  float hasTint=float(tint.x!=0 || tint.y!=0 || tint.z!=0);
  float3 unlitColor=lerp(i.color,tint.xyz,hasTint);
@@ -2515,7 +2506,6 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     cb.clip[2] = bandMin;
     cb.clip[3] = bandMax;
     cb.mode[0] = (float)view.unlit;
-    cb.mode[1] = (float)view.lightingMode;
     D3D11_MAPPED_SUBRESOURCE mapped = {};
     HRESULT mapResult = p->context->Map(p->denseCB, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
     if (FAILED(mapResult))

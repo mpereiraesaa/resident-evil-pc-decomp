@@ -62,29 +62,28 @@ sprites. Without either variable, the game takes its normal boot path.
 
 ## Texture smoothing comparison
 
-The game uses point sampling for TMD model textures. Set
-`RE1_MODEL_TEXTURE_FILTER=linear` to use bilinear sampling for all in-game
-TMD models, including the character viewer. This softens individual texels
-but does not add face, clothing or mesh detail. Leaving it unset preserves
-the original filter. The Windows renderer's `[Display] SMAA=1` is a separate
+The game uses point sampling for TMD model textures, as the original did. A
+bilinear comparison switch (`RE1_MODEL_TEXTURE_FILTER`, removed 2026-10-20)
+softened individual texels but did not add face, clothing or mesh detail.
+The Windows renderer's `[Display] SMAA=1` is a separate
 edge smoothing pass and needs `smaa/SMAA.hlsl` beside the executable.
 
 ## Chris geometry pilot
 
-Set `RE1_CHRIS_MESH=1` to refine the original Chris player mesh when it is
+The `RE1_CHRIS_MESH` and `RE1_ENTITY_MESH` switches in these notes were
+removed on 2026-10-20. `RE1_HD_MODELS=1` is now the only refinement switch:
+it always applies both curved passes (16 triangles per source triangle) and
+keeps Chris's head and sleeve tuning. The notes record how that was reached.
+
+`RE1_CHRIS_MESH=1` refined the original Chris player mesh when it was
 loaded, in gameplay or in this viewer. This affects `Char10.emd` only and is
 off by default. It runs after the normal EMD/TMD load, averages normals at
 matching vertex positions within each rigid joint, and subdivides every
 loaded triangle into four using curved edge midpoints. UVs and colour are
 interpolated; the original joint hierarchy and animation data are retained.
-Set `RE1_CHRIS_MESH=2` for the revised pass: it also shifts source vertices
+`RE1_CHRIS_MESH=2` was the revised pass: it also shifted source vertices
 slightly toward the average of their neighbours, with more rounding on the
 head and upper sleeves. Both modes produce the same number of triangles.
-
-```sh
-RE1_CHRIS_MESH=2 RE1_MODEL_VIEW=chris RE1_MODEL_VIEW_SCENE=main-hall \
-  wine build/windows/residentevil.exe
-```
 
 In the rest-pose viewer, 15 of Chris's 16 TMD objects are drawn: 677 source
 polygons become 2,708 curved triangles. This visibly rounds the forearms and
@@ -131,40 +130,20 @@ wine path/to/residentevil.exe
 
 `RE1_HD_MODELS=1` selects the 16-triangle refinement used by the installed
 meshes. The directory variables are required to load those authored files;
-they are not inferred from the working directory. The older
-`RE1_ENTITY_MESH`, `RE1_ENTITY_MESH_REPLACE_DIR`, and
-`RE1_ENTITY_MESH_PATCH_DIR` names remain available for export scripts and
-earlier setups. The HD names take precedence when both forms are set.
+they are not inferred from the working directory. `RE1_HD_MODELS_DIR` holds
+`.r1mesh` replacements (new topology for a part) and `RE1_HD_MODELS_PATCH_DIR`
+holds `.r1delta` patches (moved vertices, same topology); a replacement wins
+over a patch for the same part. The older `RE1_ENTITY_MESH`,
+`RE1_ENTITY_MESH_REPLACE_DIR`, `RE1_ENTITY_MESH_PATCH_DIR` and
+`RE1_CHRIS_MESH` names were removed on 2026-10-20.
 
-For the authored model upgrades, set `RE1_HD_MODELS=1` and point the game at
-the installed replacement directory. The switch is off by default; setting
-`RE1_HD_MODELS=0` explicitly disables subdivision, patches, and replacements.
-From the repository root:
-
-```sh
-RE1_HD_MODELS=1 \
-RE1_HD_MODELS_DIR="$PWD/tools/data/entity_mesh_replacements" \
-RE1_HD_MODELS_PATCH_DIR="$PWD/tools/data/entity_mesh_patches" \
-wine path/to/residentevil.exe
-```
-
-`RE1_HD_MODELS=1` selects the 16-triangle refinement used by the installed
-meshes. The directory variables are required to load those authored files;
-they are not inferred from the working directory. The older
-`RE1_ENTITY_MESH`, `RE1_ENTITY_MESH_REPLACE_DIR`, and
-`RE1_ENTITY_MESH_PATCH_DIR` names remain available for export scripts and
-earlier setups. The HD names take precedence when both forms are set.
-
-Set `RE1_ENTITY_MESH=2` to apply the same render-only curved subdivision and
-moderate vertex rounding to every character and enemy EMD loaded through
+`RE1_ENTITY_MESH=2` (removed) applied the same render-only curved subdivision
+and moderate vertex rounding to every character and enemy EMD loaded through
 `LoadEntityEMD`. This includes the player, NPCs, alternate costumes, and
-creatures in both scenarios. `RE1_ENTITY_MESH=1` subdivides without moving
-source vertices. `RE1_ENTITY_MESH=3` adds a second curved subdivision for
-16 triangles per original triangle; the extra density costs memory and render
-time and makes only a modest difference in the main-hall Jill close-up.
-The option is off by default. `RE1_CHRIS_MESH=1` or `2` still
-overrides the setting for `Char10.emd`, preserving the Chris-specific head and
-sleeve tuning. Animation frames, rigid-joint transforms, source EMD files, and
+creatures in both scenarios. `RE1_ENTITY_MESH=1` subdivided without moving
+source vertices. `RE1_ENTITY_MESH=3` added a second curved subdivision for
+16 triangles per original triangle, which `RE1_HD_MODELS=1` now always uses.
+Chris keeps his head and sleeve tuning. Animation frames, rigid-joint transforms, source EMD files, and
 UV layout are unchanged.
 
 The smoothing now holds each rigid part's open rim in place. This prevents
@@ -179,17 +158,18 @@ also completed 30-frame 16x viewer runs with the held-rim pass.
 `RE1_ENTITY_GEOMETRY_AUDIT=1` logs each loaded part's bounds and its open
 boundary loops. Chris has just three open loops across his 15 drawn parts;
 the conspicuous arm and shoulder joins are mostly between closed rigid pieces.
-Two opt-in geometry studies are available for further comparison:
-`RE1_ENTITY_CREASE_GUARD=1` keeps normals across folds sharper than 60 degrees,
-and `RE1_ENTITY_JOINT_OVERLAP=1..3` lengthens Y-oriented limb ends by 2–6%.
+Two geometry studies were compared and then removed on 2026-10-20: a crease
+guard (`RE1_ENTITY_CREASE_GUARD=1`) kept normals across folds sharper than 60
+degrees, and a joint overlap (`RE1_ENTITY_JOINT_OVERLAP=1..3`) lengthened
+Y-oriented limb ends by 2–6%.
 The 4% overlap completed 30-frame viewer runs for Jill and Hunter. Chris's
 matched pose captures `chris-overlap-before.png` and
 `chris-overlap-4percent.png` show that the shoulder separation still remains;
-the study is not enabled by `RE1_ENTITY_MESH` alone. Jill's crease comparison
+neither study was part of the standard refinement. Jill's crease comparison
 is in `jill-crease-before.png` and `jill-crease-guard.png`.
 
 ```sh
-RE1_ENTITY_MESH=2 RE1_MODEL_VIEW=wesker RE1_MODEL_VIEW_SCENE=main-hall \
+RE1_HD_MODELS=1 RE1_MODEL_VIEW=wesker RE1_MODEL_VIEW_SCENE=main-hall \
   wine build/windows/residentevil.exe
 ```
 
@@ -271,14 +251,14 @@ For an edited mesh, `tools/export_entity_delta.py` writes an `.r1delta` patch
 of positions and normals. The loader checks its source hash and element counts
 before applying it. Vertex order/count, triangle topology, UVs, texture pages,
 and the original joint animation remain unchanged. Set
-`RE1_ENTITY_MESH_PATCH_DIR` to the directory holding patches; the variable is
+`RE1_HD_MODELS_PATCH_DIR` to the directory holding patches; the variable is
 off by default. The current Jill face pilot is
-`tools/data/entity_mesh_patches/char11_000035ac.r1delta` and targets
-`RE1_ENTITY_MESH=3` (16 triangles per source triangle):
+`tools/data/entity_mesh_patches/char11_000035ac.r1delta` and targets the
+`RE1_HD_MODELS=1` refinement (16 triangles per source triangle):
 
 ```sh
-RE1_ENTITY_MESH=3 \
-RE1_ENTITY_MESH_PATCH_DIR="$PWD/tools/data/entity_mesh_patches" \
+RE1_HD_MODELS=1 \
+RE1_HD_MODELS_PATCH_DIR="$PWD/tools/data/entity_mesh_patches" \
 RE1_MODEL_VIEW=jill RE1_MODEL_VIEW_SCENE=main-hall \
 RE1_MODEL_VIEW_CAMERA=4 RE1_MODEL_VIEW_PLAYER_ANIM=0 \
 RE1_MODEL_VIEW_X=19500 RE1_MODEL_VIEW_Y=450 RE1_MODEL_VIEW_Z=25100 \
@@ -309,7 +289,7 @@ checking.
 
 For geometry that needs new vertices, `tools/export_entity_mesh.py` writes a
 `.r1mesh` replacement from an assembled Blender joint. Set
-`RE1_ENTITY_MESH_REPLACE_DIR` to its directory. The game checks the original
+`RE1_HD_MODELS_DIR` to its directory. The game checks the original
 refined TMD hash, the element count, every vertex and index, then allocates all
 replacement buffers before swapping any part. The TMD element keeps its
 existing texture/material selection and the rigid animation joint stays the
@@ -327,8 +307,8 @@ triangles to 14,592 vertices / 9,728 triangles. Its matched camera 4 crop is
 extra topology alone does not create an authored remake model.
 
 ```sh
-RE1_ENTITY_MESH=3 \
-RE1_ENTITY_MESH_REPLACE_DIR="$PWD/tools/data/entity_mesh_replacements" \
+RE1_HD_MODELS=1 \
+RE1_HD_MODELS_DIR="$PWD/tools/data/entity_mesh_replacements" \
 RE1_MODEL_VIEW=zombie RE1_MODEL_VIEW_SCENE=main-hall \
 RE1_MODEL_VIEW_CAMERA=4 \
 wine build/model-viewer/entity-mesh-runtime/residentevil.exe
@@ -1058,8 +1038,9 @@ The texture jumps between sections and rigid tail articulation remain.
 
 ## Character lighting study
 
-Set `RE1_MODEL_LIGHTING=cinematic` to try an opt-in model lighting preset. It
-keeps the room's original ambient and three RDT lights, then adds a warm
+Both presets below were removed on 2026-10-20; models use the original
+lighting. `RE1_MODEL_LIGHTING=cinematic` was an opt-in model lighting preset. It
+kept the room's original ambient and three RDT lights, then adds a warm
 upper-left key and a cooler camera-side fill when lighting TMD vertices. It
 affects TMD models in gameplay and in the viewer; it does not change the
 pre-rendered room image. The original lighting is used when the variable is
@@ -1068,7 +1049,7 @@ face lighting on the left, cinematic preset on the right. This is a lighting
 study, not a reproduction of the 2002 remake's renderer. It still lights per
 vertex and does not cast dynamic shadows onto the background.
 
-`RE1_MODEL_LIGHTING=remake-study` is a stronger comparison preset with a
+`RE1_MODEL_LIGHTING=remake-study` was a stronger comparison preset with a
 broader key, fill, and subtle edge light. The default renderer still uses the
 original lighting. In the same main-hall camera, it makes Chris's face and
 forearms more readable; its effect on the zombie and Hunter is much smaller.

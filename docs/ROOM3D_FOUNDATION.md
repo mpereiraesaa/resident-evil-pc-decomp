@@ -1305,7 +1305,7 @@ land in that camera's 320x240 frame and white vertex colour (the lighting is
 in the image). The modern camera draws them with bilinear filtering; a fixed
 camera draws every face with its own background, mapped by screen position,
 so it shows the original image exactly, with the mesh's depth behind the
-actors. `RE1_ROOM3D_PROJECTION=0` ignores the sidecars.
+actors.
 
 The faces no camera saw would otherwise keep the generic procedural
 textures next to sharp original (or HD) art. They repeat a square of the
@@ -1355,5 +1355,4 @@ texels per 100 room units, 7 with an HD pack, against ~29 screen pixels at
 play distance), the runtime multiplies in a procedural grain chosen by the
 face's material (wood, fabric weave, brushed metal, or a fine speckle for
 wallpaper, plaster and stone), fading in from 1.5x to 4.5x magnification.
-It is computed from each corner's art density, so sharp art is left alone;
-`RE1_ROOM3D_DETAIL=0` disables it.
+It is computed from each corner's art density, so sharp art is left alone.

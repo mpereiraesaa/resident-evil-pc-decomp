@@ -2,7 +2,7 @@
 //
 // Shared reference/fallback box filter. Room texture assets precompute this
 // chain for bounded runtime uploads; other textures can generate mips on the
-// GPU. RE1_CPU_MIPS=1 keeps the reference for explicit comparisons.
+// GPU, falling back to this filter where the device cannot.
 #pragma once
 
 #include <vector>

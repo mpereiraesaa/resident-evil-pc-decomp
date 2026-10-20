@@ -785,27 +785,16 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     }
     if (handle == MARNI_NULL_HANDLE) return MARNI_NULL_HANDLE;
     // GL 3.3 supports mip generation for rectangular and odd-sized images.
-    // Keep the deterministic CPU reference for explicit comparison runs.
-    const char* cpuMips=std::getenv("RE1_CPU_MIPS");
-    const bool gpuMips=!(cpuMips && cpuMips[0]=='1');
-    std::vector<MarniMipLevel> levels;
-    if(!gpuMips)levels=MarniBuildMipChain(width,height,(const unsigned char*)rgbaPixels);
     GLuint tex = 0;
     glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    if(gpuMips){
-        int count=1;for(int size=std::max(width,height);size>1;size/=2)++count;
-        if(re1_glTexStorage2D){re1_glTexStorage2D(GL_TEXTURE_2D,count,GL_RGBA8,width,height);glTexSubImage2D(GL_TEXTURE_2D,0,0,0,width,height,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);}
-        else glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,count-1);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    }else{
-        for(size_t i=0;i<levels.size();++i)
-            glTexImage2D(GL_TEXTURE_2D,(GLint)i,GL_RGBA8,levels[i].width,levels[i].height,0,GL_RGBA,GL_UNSIGNED_BYTE,levels[i].rgba.data());
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,(GLint)levels.size()-1);
-    }
+    int count=1;for(int size=std::max(width,height);size>1;size/=2)++count;
+    if(re1_glTexStorage2D){re1_glTexStorage2D(GL_TEXTURE_2D,count,GL_RGBA8,width,height);glTexSubImage2D(GL_TEXTURE_2D,0,0,0,width,height,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);}
+    else glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,rgbaPixels);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,count-1);
+    glGenerateMipmap(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, 0);
     p->slots[handle].tex = tex;
     p->slots[handle].w = width;
@@ -1032,16 +1021,6 @@ void main() {
   vec3 n=all(equal(normal,vec3(0)))?flatNormal.xyz:normal;
   n=mat3(model)*n;rgb=ambient.xyz;
   for(int j=0;j<3;++j) rgb+=max(-dot(n,direction[j].xyz),0)*lightColor[j].xyz;
-  if(mode.y!=0) {
-   float key=max(dot(n,vec3(-.38,.52,-.76)),0);
-   float fill=max(dot(n,vec3(.72,.18,-.67)),0);
-   float upper=max(n.y,0);
-   if(mode.y==1) rgb=rgb*.68+key*vec3(.28,.245,.210)+fill*vec3(.085,.100,.135)+upper*vec3(.035,.038,.045);
-   else {
-    float edge=1-clamp(-n.z,0,1);edge=edge*edge*edge;
-    rgb=rgb*.57+key*vec3(.40,.34,.28)+fill*vec3(.14,.17,.22)+edge*vec3(.075,.087,.110)+upper*vec3(.025,.030,.038);
-   }
-  }
   rgb=min(rgb,vec3(1))*color*tint.xyz;
  }
  vCol=vec4(rgb,1);
@@ -1260,7 +1239,7 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     present[15] = 1;
     float projection[] = {view.focal, view.scaleX, view.scaleY, view.centerX}, clip[] = {view.centerY, view.nearZ, bandMin, bandMax},
                          mode[]
-                         = {(float)view.unlit, (float)view.lightingMode, 0, 0};
+                         = {(float)view.unlit, 0, 0, 0};
     glUseProgram(p->denseProgram);
     UploadModernUniforms(p,p->denseProgram);
     glUniform1i(glGetUniformLocation(p->denseProgram,"uTex"),0);

@@ -20,8 +20,8 @@ scripts, scheduler stacks, input state or renderer objects.
   use 1 MiB row chunks within a requested 4 ms / 8 MiB frame budget. Completed
   textures replace stable preview handles atomically, so cached draw lists never
   sample incomplete data. This avoids the GL driver's measured 145–185 ms
-  GenerateMipmap stalls. Other texture creation can still generate mipmaps on the
-  GPU; `RE1_CPU_MIPS=1` selects the shared reference filter for comparison.
+  GenerateMipmap stalls. Other texture creation generates mipmaps on the GPU,
+  using the shared CPU filter only where the device cannot.
 - The lossless texture cache is keyed from the entire source PNG, shared across
   identical files and checked for dimensions, lengths and payload integrity.
   Missing/stale/corrupt/unwritable caches fall back to PNG preparation on workers.

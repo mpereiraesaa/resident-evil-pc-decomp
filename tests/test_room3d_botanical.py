@@ -1,6 +1,7 @@
 """Foliage must remain finite, closed and visible from its reverse side."""
 import sys
 import unittest
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -68,6 +69,49 @@ class BotanicalTests(unittest.TestCase):
                        dict(points=[[0,0,0],[900,0,0]],normal=[1,0,0])]:
             with self.subTest(values=values), self.assertRaises(ValueError):
                 ivy_trail(Surface(), values, 0, lambda x:x)
+
+
+class BotanicalReadingTests(unittest.TestCase):
+    def test_inherited_foliage_translates_without_changing_shape(self):
+        from room3d_reading import Builder, load_reading
+        root=Path(__file__).resolve().parents[1]
+        assets=next((p/'assets/USA' for p in (root,*root.parents) if (p/'assets/USA/Stage1').is_dir()), None)
+        if assets is None:
+            self.skipTest('original RDT assets unavailable')
+        text = '''room = "ROOMBASE"
+[shell]
+floor = 0
+[[zone]]
+box = [0,0,3000,3000]
+[[object]]
+kind = "plant"
+style = "sword"
+at = [1200,1400]
+base = -300
+height = 1600
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[2000,-2500,400],[2010,-1500,450],[2000,-500,400]]
+normal = [1,0,0]
+'''
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)/'ROOMBASE.toml';base.write_text(text)
+            upper=Path(d)/'ROOMUPPER.toml';upper.write_text('room="ROOMUPPER"\nbase={reading="ROOMBASE",y=6800}\n')
+            meshes=[]
+            for path in [base,upper]:
+                b=Builder(load_reading(path), assets/'Stage1/ROOM10C0.RDT')
+                b.objects()
+                vertices=np.array([[float(v) for v in line.split()[1:4]] for line in b.mesh.lines if line.startswith('v ')])
+                self.assertGreater(len(vertices),1000)
+                meshes.append(vertices)
+            np.testing.assert_allclose(meshes[1]-meshes[0], np.broadcast_to([0,6800,0],meshes[0].shape),atol=.001)
+
+    def test_room_widening_moves_ivy_support_path(self):
+        from room3d_reading import _stretch_reading
+        reading=dict(stretch_x=[[1000,500]], object=[dict(kind='plant',style='ivy',points=[[200,-1200,100],[2000,-1000,200]])])
+        result=_stretch_reading(reading)
+        self.assertEqual(result['object'][0]['points'],[[200,-1200,100],[2500,-1000,200]])
 
 
 if __name__ == '__main__':

@@ -2843,6 +2843,14 @@ class Builder:
                         mesh.box((ax0, seat_y - 250, z0), (ax1, seat_y, z1), wood)
             elif kind == "pendant":
                 furniture.pendant(mesh, o, self.use)
+            elif kind == "spotlight":
+                furniture.spotlight(mesh, o, self.use)
+            elif kind == "bust":
+                furniture.bust(mesh, o, floor, self.use)
+            elif kind == "drape":
+                furniture.drape(mesh, o, floor, self.use)
+            elif kind == "statue" and o.get("style") == "vase_bearer":
+                furniture.vase_bearer(mesh, o, self.use)
             elif kind == "lamp" and o.get("style") == "gooseneck":
                 furniture.gooseneck_lamp(mesh, o, o.get("base", floor), self.use)
             elif kind == "lamp":
@@ -3095,6 +3103,8 @@ class Builder:
                     cy = base - pot_h - height * (0.25 + 0.75 * t)
                     mesh.sphere((x + rad * math.cos(ang), cy, z + rad * math.sin(ang)),
                                 spread * (0.45 - 0.15 * t), leaves, rings=4, segments=7)
+            elif kind == "bookcase" and o.get("style") == "curio":
+                furniture.curio(mesh, o, floor, self.use)
             elif kind == "bookcase" and o.get("style") == "hutch":
                 furniture.hutch(mesh, o, floor, self.use)
             elif kind == "bookcase":
@@ -3540,7 +3550,7 @@ _Y_KEYS = {
     "window": ("sill",), "chandelier": ("y", "ceiling"), "arcade": ("spring", "top", "frieze", "base"),
     "column": ("top", "base"), "slab": ("top",), "stair": ("top", "base", "fill"), "beam": ("top",),
     "lamp_post": ("top",),
-    "object": ("top", "bottom", "floor", "base", "y", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
+    "object": ("top", "bottom", "floor", "base", "y", "ceiling", "y_to", "to_y", "mantel", "seat_y", "back", "back_top",
                "headboard", "canopy", "pedestal_top", "corners", "surround_top", "spring", "crown", "cabinet",
                "shelves"),
     "painting": ("y",),

@@ -1312,3 +1312,48 @@ class TeaRoomDetailTests(unittest.TestCase):
         self.assertGreater(len(glazed.lines), len(plain.lines))
         apex = min(y for x, y, z in HallCarvingTests.verts(plain) if 4990 < z < 5010 and x < 1764 + 200)
         self.assertLess(apex, -1500 - 2400 + 10)          # the head reaches the window's full height
+
+
+class ArtRoomDetailTests(unittest.TestCase):
+    """ROOM1070's gallery and storeroom: drapes, busts, a curio cabinet and the jade statue."""
+
+    def failures(self, extra):
+        _, mesh = build(extra)
+        return mesh, HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
+
+    def test_a_drape_is_closed_and_folds_within_its_box(self):
+        for gather in ('', 'gather = { at = 0.6, to = 0.35, side = "max" }\n'):
+            mesh, failures = self.failures('[[object]]\nkind = "drape"\nbox = [3000, 4000, 3200, 5200]\ntop = -3150\nfolds = 5\n'
+                                           'material = "velvet"\n' + gather)
+            with self.subTest(gather=bool(gather)):
+                self.assertNotIn('open-edges', failures)
+                xs = [x for x, y, z in HallCarvingTests.verts(mesh) if 3000 <= x <= 3200 and 4000 <= z <= 5200]
+                self.assertGreater(len(xs), 100)
+                self.assertGreater(max(xs) - min(xs), 100)       # the folds swing across the box's depth
+
+    def test_a_gathered_drape_is_drawn_in_toward_its_side(self):
+        _, mesh = build('[[object]]\nkind = "drape"\nbox = [3000, 4000, 3200, 5200]\ntop = -3150\nfolds = 5\n'
+                        'gather = { at = 0.6, to = 0.35, side = "max" }\n')
+        tie = [z for x, y, z in HallCarvingTests.verts(mesh) if abs(y - (-3150 * 0.4)) < 140 and 3000 <= x <= 3200]
+        self.assertGreater(min(tie), 4000 + 0.5 * 1200)
+
+    def test_busts_curio_and_statue_are_closed(self):
+        for extra in ('[[object]]\nkind = "bust"\nat = [4000, 5000]\npedestal = 200\npedestal_top = -1800\nheight = 900\n',
+                      '[[object]]\nkind = "bust"\nat = [4000, 5000]\nheight = 760\nfacing = "west"\n',
+                      '[[object]]\nkind = "bookcase"\nstyle = "curio"\nbox = [3000, 3000, 3900, 6000]\ntop = -3400\n'
+                      'front = "east"\nshelves = [1500, 2450]\npieces = [[2, 0.3, "vase"], [1, 0.5, "goblet"], [0, 0.8, "bowl"]]\n',
+                      '[[object]]\nkind = "statue"\nstyle = "vase_bearer"\nat = [4500, 5000]\nbase = -2060\nfacing = "west"\n'):
+            with self.subTest(kind=extra.split('\n')[1]):
+                _, failures = self.failures(extra)
+                self.assertNotIn('open-edges', failures)
+
+    def test_the_statue_reaches_its_height(self):
+        _, mesh = build('[[object]]\nkind = "statue"\nstyle = "vase_bearer"\nat = [4500, 5000]\nbase = -2060\nheight = 2390\n')
+        ys, mine = [], False
+        for line in mesh.lines:
+            if line.startswith("# obj"):
+                mine = line.split()[2] == "object.0"
+            elif mine and line.startswith("v "):
+                ys.append(float(line.split()[2]))
+        self.assertAlmostEqual(max(ys), -2060, delta=1)                # on the pedestal
+        self.assertAlmostEqual(min(ys), -2060 - 2390, delta=300)       # the vase's tilted rim tops it

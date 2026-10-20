@@ -1289,3 +1289,221 @@ def corinthian_leaves(mesh, x, z, bell, top, abacus, half, material, leaves=8):
     for sx, sz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         mesh.sphere((x + sx * (half + 20), top + 55, z + sz * (half + 20)), 60, material, rings=6, segments=10,
                     stretch=(0.5 if sx else 1.0, 1.0, 0.5 if sz else 1.0))
+
+
+def vase_bearer(mesh, o, use):
+    """ROOM1070's jade statue: a stylised woman on a ringed base, both arms
+    raised to steady a round vase carried on her head, tilted to her right
+    with its mouth up and out. `at` the axis, `base` the pedestal top,
+    `facing` the way she looks ("west", ...), `height` her full height to
+    the vase's top (the parts scale with it)."""
+    x, z = o["at"]
+    base, k = o["base"], o.get("height", 2390) / 2390.0
+    f = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}[o.get("facing", "west")]
+    r = (f[1], -f[0])                                   # her right (facing west, north: +z)
+    jade = use(o.get("material", "statue"))
+
+    def P(fwd, up, right):
+        return (x + (fwd * f[0] + right * r[0]) * k, base - up * k, z + (fwd * f[1] + right * r[1]) * k)
+    # The ringed base and the turned body: pawn-like rings, a collar, hips,
+    # waist, chest and shoulders, closed at the neck.
+    body = [(440, 0), (440, 55), (400, 85), (400, 140), (345, 175), (320, 250), (270, 340), (330, 400), (335, 450),
+            (270, 495), (235, 620), (265, 820), (205, 1010), (255, 1150), (250, 1260), (205, 1330), (95, 1380),
+            (85, 1440), (0, 1450)]
+    mesh.lathe(x, z, [(rad * k, base - up * k) for rad, up in body], jade, segments=32)
+    mesh.sphere(P(10, 1570, -70), 150 * k, jade, rings=12, segments=20, stretch=1.3)              # head, leaning from the vase
+    for side in (-1, 1):
+        mesh.sphere(P(0, 1310, side * 215), 95 * k, jade, rings=8, segments=12)                      # shoulders
+        mesh.sphere(P(175, 1150, side * 105), 95 * k, jade, rings=8, segments=12, stretch=0.9)        # breasts
+    # The vase on her head, to her right: a round body, a short neck and a
+    # rolled rim pointing up and out.
+    vc, vr = (-20, 1880, 430), 400
+    mesh.sphere(P(*vc), vr * k, jade, rings=14, segments=24)
+    out = np.array([0.0, 0.6, 0.8]); out /= np.linalg.norm(out)    # (up, right) in the figure's frame
+    def along(d):
+        return P(vc[0], vc[1] + out[0] * d, vc[2] + out[1] * d)
+    # A wide open mouth (cam2 looks down into it): the neck a closed ring
+    # wall (outer 240, inner 205) from inside the body up to the mouth, a
+    # dark hollow floor closing its bore below.
+    neck_end = np.array(along(vr + 90))
+    axis = np.array(along(vr + 111)) - neck_end; axis /= np.linalg.norm(axis)
+    e1 = np.cross(axis, (0.0, 1.0, 0.0))
+    e1 = e1 / np.linalg.norm(e1) if np.linalg.norm(e1) > 1e-6 else np.array((1.0, 0.0, 0.0))
+    e2 = np.cross(axis, e1)
+    n = 24
+
+    def ring(centre, radius, half=0.0):
+        return [tuple(np.array(centre) + radius * k * (math.cos((i + half) * math.tau / n) * e1
+                                                       + math.sin((i + half) * math.tau / n) * e2)) for i in range(n)]
+    low, high = along(vr - 140), along(vr + 90)
+    outer_lo, outer_hi, inner_lo, inner_hi = ring(low, 240), ring(high, 240), ring(low, 205), ring(high, 205)
+    mid = ring((np.array(low) + np.array(high)) / 2, 222, 0.5)
+    for i in range(n):
+        j = (i + 1) % n
+        mesh.poly_away([outer_lo[i], outer_lo[j], outer_hi[j], outer_hi[i]], jade, mid[i])
+        mesh.poly_away([inner_lo[i], inner_lo[j], inner_hi[j], inner_hi[i]], jade, mid[i])
+        mesh.poly_away([outer_hi[i], outer_hi[j], inner_hi[j], inner_hi[i]], jade, tuple(np.array(mid[i]) - axis * 50))
+        mesh.poly_away([outer_lo[i], outer_lo[j], inner_lo[j], inner_lo[i]], jade, tuple(np.array(mid[i]) + axis * 50))
+    hollow = use(o.get("hollow", "soot"))
+    floor_in = tuple(np.array(low) + axis * 30)
+    mesh.poly_away(inner_lo, hollow, tuple(np.array(low) - axis * 50))          # seen down the bore
+    mesh.poly_away(list(reversed(inner_lo)), hollow, floor_in)
+    rim = [tuple(neck_end + 255 * k * (math.cos(t) * e1 + math.sin(t) * e2)) for t in np.linspace(0, math.tau, 25)]
+    polyline_tube(mesh, rim, 28 * k, jade, segments=8)
+    # Arms: up from the shoulders, elbows out above her head, hands on the
+    # vase's near side and its top.
+    for side, elbow, hand in ((-1, (40, 1820, -330), (-20, 2080, 120)), (1, (60, 1640, 560), (-140, 1880, 700))):
+        path = [P(0, 1330, side * 225), P(*elbow), P(*hand)]
+        polyline_tube(mesh, path, 68 * k, jade, segments=12)
+        mesh.sphere(path[-1], 80 * k, jade, rings=6, segments=10, stretch=0.8)
+
+
+def drape(mesh, o, floor, use):
+    """A hanging curtain (ROOM1070's doorway): cloth pleated in `folds`
+    soft folds across the long side of `box`, hanging from `top` to `bottom`
+    (default the floor) within the box's short side, `thickness` thick, one
+    closed solid. `gather = {at, to, side}` draws the cloth in toward
+    `side` ("min" / "max" of the long axis) to the fraction `to` of its
+    width at the height fraction `at` (0 top, 1 bottom), as a tie-back
+    does, the hem falling free below it."""
+    x0, z0, x1, z1 = o["box"]
+    along_x = (x1 - x0) >= (z1 - z0)
+    a0, a1, d0, d1 = (x0, x1, z0, z1) if along_x else (z0, z1, x0, x1)
+    top, bottom = o["top"], o.get("bottom", floor)
+    cloth = use(o.get("material", "velvet"))
+    folds, depth = o.get("folds", 6), (d1 - d0)
+    thick = min(o.get("thickness", 24), depth / 4)
+    g = o.get("gather")
+    nu, nv = folds * 6, 12
+
+    def width_at(v):
+        if not g:
+            return 0.0, 1.0
+        t = 1.0 - (1.0 - g["to"]) * math.exp(-((v - g["at"]) / 0.22) ** 2) if v < g["at"] else \
+            g["to"] + (1.0 - g["to"]) * min(1.0, (v - g["at"]) / 0.6) * 0.5
+        return (0.0, t) if g.get("side", "min") == "min" else (1.0 - t, 1.0)
+
+    def P(i, j, face):
+        u, v = i / nu, j / nv
+        lo, hi = width_at(v)
+        a = a0 + (lo + (hi - lo) * u) * (a1 - a0)
+        amp = (depth / 2 - thick) * (0.55 + 0.45 * (1.0 - (hi - lo)))
+        d = (d0 + d1) / 2 + amp * math.sin(2 * math.pi * folds * u) + face * thick / 2
+        y = top + (bottom - top) * v
+        return (a, y, d) if along_x else (d, y, a)
+    centre = ((a0 + a1) / 2, (top + bottom) / 2, (d0 + d1) / 2) if along_x else ((d0 + d1) / 2, (top + bottom) / 2, (a0 + a1) / 2)
+    for i in range(nu):
+        for j in range(nv):
+            for face in (-1, 1):
+                q = [P(i, j, face), P(i + 1, j, face), P(i + 1, j + 1, face), P(i, j + 1, face)]
+                mesh.poly_away(q, cloth, P(i + 0.5, j + 0.5, -face))   # facing away from the other face
+    # The edges: top, hem and both sides, joining the two faces.
+    for i in range(nu):
+        for j, out in ((0, -1), (nv, 1)):
+            q = [P(i, j, -1), P(i + 1, j, -1), P(i + 1, j, 1), P(i, j, 1)]
+            inner = P(i + 0.5, j - out * 0.5, 0)
+            mesh.poly_away(q, cloth, inner)
+    for j in range(nv):
+        for i, out in ((0, -1), (nu, 1)):
+            q = [P(i, j, -1), P(i, j + 1, -1), P(i, j + 1, 1), P(i, j, 1)]
+            inner = P(i - out * 0.5, j + 0.5, 0)
+            mesh.poly_away(q, cloth, inner)
+
+
+def bust(mesh, o, floor, use):
+    """A classical portrait bust (ROOM1070's storeroom): a round turned
+    socle, the chest cut off in a curve at the shoulders, neck and head,
+    `height` tall from `base` (default the floor). With `pedestal` (a
+    radius) it stands on a round column from the floor to `pedestal_top`.
+    `facing` turns the face ("east", ...)."""
+    x, z = o["at"]
+    stone = use(o.get("material", "porcelain"))
+    base = floor
+    if o.get("pedestal"):
+        r, top = o["pedestal"], o["pedestal_top"]
+        h = floor - top
+        mesh.lathe(x, z, [(r * 1.25, floor), (r * 1.25, floor - h * 0.05), (r * 0.95, floor - h * 0.09), (r * 0.8, floor - h * 0.15),
+                          (r * 0.7, floor - h * 0.85), (r * 0.85, floor - h * 0.9), (r * 1.15, floor - h * 0.95), (r * 1.15, top)],
+                   stone, segments=24)
+        base = top
+    base = o.get("base", base)
+    k = o.get("height", 700) / 700.0
+    f = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}[o.get("facing", "east")]
+    side = (f[1], -f[0])
+    mesh.lathe(x, z, [(110 * k, base), (110 * k, base - 25 * k), (70 * k, base - 45 * k), (60 * k, base - 90 * k),
+                      (95 * k, base - 110 * k), (0, base - 112 * k)], stone, segments=20)          # socle
+    # Chest and shoulders: an ellipsoid wider across than deep, its lower
+    # half hidden in the socle's top.
+    chest = (x, base - 230 * k, z)
+    mesh.sphere(chest, 160 * k, stone, rings=10, segments=20,
+                stretch=[(1.35 if abs(side[0]) > 0.5 else 0.8), 0.95, (1.35 if abs(side[1]) > 0.5 else 0.8)])
+    mesh.cylinder(x, z, 58 * k, base - 470 * k, base - 330 * k, stone, segments=14)                # neck
+    head = (x + f[0] * 12 * k, base - 560 * k, z + f[1] * 12 * k)
+    mesh.sphere(head, 105 * k, stone, rings=10, segments=16, stretch=1.25)
+    nose = (head[0] + f[0] * 100 * k, head[1] + 10 * k, head[2] + f[1] * 100 * k)
+    mesh.sphere(nose, 22 * k, stone, rings=4, segments=8, stretch=1.4)
+
+
+def curio(mesh, o, floor, use):
+    """An open display cabinet (ROOM1070's storeroom): a dark wooden
+    carcass open at `front`, `shelves` boards (heights above the floor),
+    and on them a few turned ornaments: `pieces = [[shelf, along, kind], ...]`
+    with along 0..1 across the cabinet and kind "vase", "goblet" or "bowl"
+    (white porcelain or brass)."""
+    x0, z0, x1, z1 = o["box"]
+    top, bottom = o["top"], o.get("bottom", floor)
+    front = o.get("front", "east")
+    wood = use(o.get("material", "wood"))
+    t = o.get("board", 40)
+    open_x = front in ("east", "west")
+    # Carcass: back, two ends, top and bottom boards (each a closed box).
+    if open_x:
+        bx = (x0, x0 + t) if front == "east" else (x1 - t, x1)
+        mesh.box((bx[0], top, z0), (bx[1], bottom, z1), wood)
+        for zz in ((z0, z0 + t), (z1 - t, z1)):
+            mesh.box((x0, top, zz[0]), (x1, bottom, zz[1]), wood)
+    else:
+        bz = (z0, z0 + t) if front == "north" else (z1 - t, z1)
+        mesh.box((x0, top, bz[0]), (x1, bottom, bz[1]), wood)
+        for xx in ((x0, x0 + t), (x1 - t, x1)):
+            mesh.box((xx[0], top, z0), (xx[1], bottom, z1), wood)
+    mesh.box((x0, top, z0), (x1, top + t, z1), wood)
+    plinth = o.get("plinth", 120)
+    mesh.box((x0, bottom - plinth, z0), (x1, bottom, z1), wood)
+    for h in o.get("shelves", []):
+        y = bottom - h
+        mesh.box((x0 + (t if open_x else 0), y - t / 2, z0 + (0 if open_x else t)),
+                 (x1 - (0 if open_x else t), y + t / 2, z1 - (t if not open_x else 0)), wood)
+    # Ornaments, standing on their shelves (0 is the plinth).
+    porcelain, brass = use(o.get("porcelain", "porcelain")), use(o.get("brass", "brass"))
+    levels = [plinth] + list(o.get("shelves", []))
+    depth_mid = ((x0 + x1) / 2, None) if open_x else (None, (z0 + z1) / 2)
+    for shelf, along, kind in o.get("pieces", []):
+        y = bottom - levels[shelf] - (t / 2 if shelf else 0)
+        if open_x:
+            px, pz = (x0 + x1) / 2, z0 + t + along * (z1 - z0 - 2 * t)
+        else:
+            px, pz = x0 + t + along * (x1 - x0 - 2 * t), (z0 + z1) / 2
+        if kind == "vase":
+            mesh.lathe(px, pz, [(40, y), (75, y - 60), (90, y - 140), (55, y - 230), (35, y - 270), (55, y - 300)], porcelain, segments=16)
+        elif kind == "goblet":
+            mesh.lathe(px, pz, [(40, y), (40, y - 10), (10, y - 20), (8, y - 90), (45, y - 120), (55, y - 170)], brass, segments=14)
+        else:
+            mesh.lathe(px, pz, [(35, y), (60, y - 20), (85, y - 70), (90, y - 80)], brass, segments=16)
+
+
+def spotlight(mesh, o, use):
+    """A gallery spotlight (ROOM1070's): a short stem down from the
+    ceiling, a yoke, and a black can aimed at `aim` (an XYZ point), its
+    front a pale lens. `at` is the can's centre (XYZ), `ceiling` the
+    ceiling's height."""
+    x, y, z = o["at"]
+    metal, lens = use(o.get("material", "iron.frame")), use(o.get("lens", "glow"))
+    mesh.cylinder(x, z, 22, o["ceiling"], y - 120, metal, segments=8)                     # stem
+    mesh.cylinder(x, z, 55, o["ceiling"], o["ceiling"] + 25, metal, segments=12)          # ceiling rose
+    d = np.array(o["aim"], float) - np.array((x, y, z), float)
+    d /= np.linalg.norm(d)
+    back, front = np.array((x, y, z)) - d * 140, np.array((x, y, z)) + d * 160
+    mesh.tube(tuple(back), tuple(front), 95, metal, segments=14)                          # the can
+    mesh.tube(tuple(front - d * 4), tuple(front + d * 6), 82, lens, segments=14)          # its lens
+    mesh.tube((x, y - 120, z), tuple(np.array((x, y, z)) - d * 20), 18, metal, segments=6)  # yoke

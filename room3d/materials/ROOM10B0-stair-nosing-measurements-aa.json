@@ -1,0 +1,400 @@
+{
+  "status": "Manual repeated-nosing plane hypothesis; NOT adopted geometry",
+  "camera": {
+    "index": 2,
+    "origin": [
+      3726,
+      -10494,
+      14922
+    ],
+    "target": [
+      6408,
+      1206,
+      17064
+    ],
+    "roll": 0,
+    "fov": 207
+  },
+  "plane_z": 20232,
+  "observations": [
+    {
+      "index": 0,
+      "pixel": [
+        321,
+        432
+      ],
+      "xyz_on_north_plane": [
+        3964.7948924551515,
+        -700.5849557801248,
+        20232.0
+      ]
+    },
+    {
+      "index": 1,
+      "pixel": [
+        345,
+        389
+      ],
+      "xyz_on_north_plane": [
+        4543.381054418843,
+        -1009.0734334055014,
+        20232.0
+      ]
+    },
+    {
+      "index": 2,
+      "pixel": [
+        366,
+        345
+      ],
+      "xyz_on_north_plane": [
+        5080.722975601884,
+        -1372.4766446788944,
+        20232.0
+      ]
+    },
+    {
+      "index": 3,
+      "pixel": [
+        388,
+        299
+      ],
+      "xyz_on_north_plane": [
+        5617.637831721226,
+        -1734.5741102702668,
+        20232.0
+      ]
+    },
+    {
+      "index": 4,
+      "pixel": [
+        412,
+        250
+      ],
+      "xyz_on_north_plane": [
+        6169.474671196656,
+        -2094.390196522416,
+        20232.0
+      ]
+    },
+    {
+      "index": 5,
+      "pixel": [
+        437,
+        201
+      ],
+      "xyz_on_north_plane": [
+        6708.507504372563,
+        -2424.6989684508753,
+        20232.0
+      ]
+    },
+    {
+      "index": 6,
+      "pixel": [
+        463,
+        147
+      ],
+      "xyz_on_north_plane": [
+        7257.588631641691,
+        -2792.5081014790503,
+        20232.0
+      ]
+    },
+    {
+      "index": 7,
+      "pixel": [
+        491,
+        92
+      ],
+      "xyz_on_north_plane": [
+        7809.385251103955,
+        -3131.146637373108,
+        20232.0
+      ]
+    },
+    {
+      "index": 8,
+      "pixel": [
+        521,
+        34
+      ],
+      "xyz_on_north_plane": [
+        8371.639543032858,
+        -3467.0901669617388,
+        20232.0
+      ]
+    }
+  ],
+  "linear_fit": {
+    "first_xyz_xy": [
+      3977.9041165873923,
+      -683.2318086528724
+    ],
+    "step_delta_xy": [
+      547.8332029516184,
+      -349.3738038068366
+    ],
+    "rms_world_xy": [
+      9.481820674413287,
+      12.78241170299682
+    ]
+  },
+  "adjacent_deltas": [
+    [
+      578.5861619636912,
+      -308.4884776253766,
+      0.0
+    ],
+    [
+      537.3419211830414,
+      -363.403211273393,
+      0.0
+    ],
+    [
+      536.9148561193415,
+      -362.0974655913724,
+      0.0
+    ],
+    [
+      551.8368394754307,
+      -359.81608625214903,
+      0.0
+    ],
+    [
+      539.0328331759065,
+      -330.30877192845946,
+      0.0
+    ],
+    [
+      549.081127269128,
+      -367.809133028175,
+      0.0
+    ],
+    [
+      551.7966194622641,
+      -338.6385358940579,
+      0.0
+    ],
+    [
+      562.2542919289026,
+      -335.94352958863055,
+      0.0
+    ]
+  ],
+  "current_actual_treads": [
+    {
+      "step": 1,
+      "xyz": [
+        3572.0,
+        -255.0,
+        20232.0
+      ],
+      "pixel": [
+        312.222206964665,
+        465.95124435473224
+      ]
+    },
+    {
+      "step": 2,
+      "xyz": [
+        3872.0,
+        -509.0,
+        20232.0
+      ],
+      "pixel": [
+        321.3967469815221,
+        442.44065819856195
+      ]
+    },
+    {
+      "step": 3,
+      "xyz": [
+        4172.0,
+        -764.0,
+        20232.0
+      ],
+      "pixel": [
+        330.8572253693022,
+        418.0958039806611
+      ]
+    },
+    {
+      "step": 4,
+      "xyz": [
+        4472.0,
+        -1018.0,
+        20232.0
+      ],
+      "pixel": [
+        340.67774656369414,
+        392.92806188835493
+      ]
+    },
+    {
+      "step": 5,
+      "xyz": [
+        4772.0,
+        -1273.0,
+        20232.0
+      ],
+      "pixel": [
+        350.8192350072463,
+        366.832599339149
+      ]
+    },
+    {
+      "step": 6,
+      "xyz": [
+        5072.0,
+        -1527.0,
+        20232.0
+      ],
+      "pixel": [
+        361.35655474593864,
+        339.82596635953297
+      ]
+    },
+    {
+      "step": 7,
+      "xyz": [
+        5373.0,
+        -1782.0,
+        20232.0
+      ],
+      "pixel": [
+        372.3148297701898,
+        311.7237245870774
+      ]
+    },
+    {
+      "step": 8,
+      "xyz": [
+        5673.0,
+        -2036.0,
+        20232.0
+      ],
+      "pixel": [
+        383.6513676957526,
+        282.6684210456816
+      ]
+    },
+    {
+      "step": 9,
+      "xyz": [
+        5973.0,
+        -2291.0,
+        20232.0
+      ],
+      "pixel": [
+        395.3960221745363,
+        252.45389028367214
+      ]
+    },
+    {
+      "step": 10,
+      "xyz": [
+        6273.0,
+        -2545.0,
+        20232.0
+      ],
+      "pixel": [
+        407.6254001272088,
+        221.10805024343682
+      ]
+    },
+    {
+      "step": 11,
+      "xyz": [
+        6573.0,
+        -2800.0,
+        20232.0
+      ],
+      "pixel": [
+        420.31732563561474,
+        188.45886347193607
+      ]
+    },
+    {
+      "step": 12,
+      "xyz": [
+        6873.0,
+        -3054.0,
+        20232.0
+      ],
+      "pixel": [
+        433.54948543420744,
+        154.54034584199053
+      ]
+    },
+    {
+      "step": 13,
+      "xyz": [
+        7173.0,
+        -3309.0,
+        20232.0
+      ],
+      "pixel": [
+        447.3079257353778,
+        119.1501220673461
+      ]
+    },
+    {
+      "step": 14,
+      "xyz": [
+        7474.0,
+        -3564.0,
+        20232.0
+      ],
+      "pixel": [
+        461.7174114563468,
+        82.19190532470179
+      ]
+    },
+    {
+      "step": 15,
+      "xyz": [
+        7774.0,
+        -3818.0,
+        20232.0
+      ],
+      "pixel": [
+        476.7038735991017,
+        43.77339459362526
+      ]
+    },
+    {
+      "step": 16,
+      "xyz": [
+        8074.0,
+        -4073.0,
+        20232.0
+      ],
+      "pixel": [
+        492.33440072053554,
+        3.572949506523969
+      ]
+    }
+  ],
+  "limits": [
+    "Selected far-wall stair noses from HD pixels; need distinguish projected lip tips from riser/wall contacts.",
+    "Northwall plane assumption and manual +/-several-pixel uncertainty apply.",
+    "Repeated profile regularity can identify wrong current tread spacing, but visible subset does not establish total count or root by itself.",
+    "No source/nav/height changes."
+  ],
+  "checkpoint": "a34ff6e",
+  "reference": "build/hd-backgrounds/Stage1/RC10B2.webp",
+  "source_sha256": "014686797e1a84299d1a118ffe9f1f7e2bcd0aa1a4b26a561d48b2876eec2771",
+  "script": "from pathlib import Path\nimport sys,json,numpy as np\nfrom PIL import Image,ImageDraw\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-stair-measure-aa';sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'));from survey_room3d import survey\nfrom room3d_projection import camera_basis\nfrom room3d_render import screen_of\nfrom storage_keyhole_verify_v45 import read\nc=survey(B/'assets/USA/Stage1/ROOM10B0.RDT')['cameras'][2];basis=camera_basis(c);origin=np.array(c['origin'],float);pixels=[[321,432],[345,389],[366,345],[388,299],[412,250],[437,201],[463,147],[491,92],[521,34]];rows=[];im=Image.open(B/'build/hd-backgrounds/Stage1/RC10B2.webp').convert('RGB');d=ImageDraw.Draw(im)\nfor i,p in enumerate(pixels):\n ray=basis.T@np.array([(p[0]/4-160)/c['fov'],(p[1]/4-120)/c['fov'],1]);xyz=origin+ray*((20232-origin[2])/ray[2]);rows.append(dict(index=i,pixel=p,xyz_on_north_plane=xyz.tolist()));x,y=p;d.ellipse((x-4,y-4,x+4,y+4),outline='cyan',width=2);d.text((x-30,y),str(i),fill='cyan')\n_,poly,_=read(B/'build/qa/mansion-codex/polish-20261020-window-recess-y2/room10b0/room10b0.obj');treads={}\nfor lab in ['stair.0 stair','stair.1 stair']:\n for mat,p in poly[lab]:\n  n=np.cross(p[1]-p[0],p[2]-p[0]);\n  if n[1]>=0 or np.ptp(p[:,1])>1e-6:continue\n  yy=p[0,1];xs,zz=treads.get(yy,([],[]));xs.extend(p[:,0]);zz.extend(p[:,2]);treads[yy]=xs,zz\nmodel=[]\nfor i,(yy,(xx,zz))in enumerate(sorted(treads.items(),reverse=True)):\n p=np.array([[min(xx),yy,max(zz)]]);x,y,z=screen_of(p,c,1280,960);model.append(dict(step=i+1,xyz=p[0].tolist(),pixel=[float(x[0]),float(y[0])]))\n if 0<x[0]<1280 and 0<y[0]<960:d.rectangle((x[0]-3,y[0]-3,x[0]+3,y[0]+3),outline='magenta',width=1);d.text((x[0]+7,y[0]),str(i+1),fill='magenta')\nim.save(Q/'nosing-observations-and-model.png');points=np.array([r['xyz_on_north_plane']for r in rows]);A=np.c_[np.ones(len(rows)),np.arange(len(rows))];coef=np.linalg.lstsq(A,points[:,:2],rcond=None)[0];err=points[:,:2]-A@coef\nout=dict(status='Manual repeated-nosing plane hypothesis; NOT adopted geometry',camera=c,plane_z=20232,observations=rows,linear_fit=dict(first_xyz_xy=coef[0].tolist(),step_delta_xy=coef[1].tolist(),rms_world_xy=np.sqrt(np.mean(err**2,axis=0)).tolist()),adjacent_deltas=np.diff(points,axis=0).tolist(),current_actual_treads=model,limits=['Selected far-wall stair noses from HD pixels; need distinguish projected lip tips from riser/wall contacts.','Northwall plane assumption and manual +/-several-pixel uncertainty apply.','Repeated profile regularity can identify wrong current tread spacing, but visible subset does not establish total count or root by itself.','No source/nav/height changes.'])\n(Q/'lower-nosing-measurements.json').write_text(json.dumps(out,indent=2)+'\\n');print(json.dumps(out['linear_fit'],indent=2));print('adjacent XY',np.round(np.diff(points,axis=0)[:,:2],1).tolist());print('actual first9',[(p['step'],[round(v,1)for v in p['pixel']])for p in model[:9]])\n",
+  "reviewed_images": [
+    {
+      "file": "room3d/materials/evidence-stair-aa/lower-nosing-grid.png",
+      "sha256": "4ad02be38de47ce3b245ba822d9ce2a686d13b385afdda65720a6be0219241ec"
+    },
+    {
+      "file": "room3d/materials/evidence-stair-aa/nosing-observations-and-model.png",
+      "sha256": "7f23e8f0f805590d44917e1b11595ff77641a0f33cf17ff6afdfbaa031bd48b1"
+    }
+  ],
+  "conclusion": "Current projected nosing spacing disagrees with the manually selected reference subset. No stair count, geometry, navigation or storey height change adopted. Cross-check original PAK and other views after user resumes."
+}

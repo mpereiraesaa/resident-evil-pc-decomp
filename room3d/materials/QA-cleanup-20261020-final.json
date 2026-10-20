@@ -1,0 +1,50 @@
+{
+  "status": "Completed cleanup; no game or source behavior change",
+  "main_head_before_cleanup_commit": "29f1062f2278dbef7f5805f4f44fa1dad776df76",
+  "evidence": "QA-cleanup-20261020-final-evidence.json.gz",
+  "evidence_sha256": "ead21e743d13048cbd9835da6786fe78de35f3ff7e8dc2737badda173b65ac8e",
+  "measured_net_free_bytes_two_main_passes": 49135689728,
+  "additional_obsolete_duplicate_logical_bytes": 2765840336,
+  "storage_accounting": "Two main passes account for net filesystem free-space increases after archive overhead. Additional deletions list logical file bytes, which may share hardlinks; concurrent filesystem activity means the global before/after delta is not attributed entirely to this cleanup.",
+  "current_disk_bytes": {
+    "build/qa": 17361186816,
+    "build/qa-all": 11126853632,
+    "build/qa-cleanup-20261020": 3398926336,
+    "build/qa/mansion-codex": 5224771584,
+    "build/qa/mansion-atmosphere": 2601967616
+  },
+  "filesystem_available_bytes_at_recording": 247220293632,
+  "removed": {
+    "native_mod_files_first_pass": 13739,
+    "obsolete_QA_cache_files": 724,
+    "obsolete_session_executables": 148,
+    "obsolete_capture_files_first_pass": 804,
+    "obsolete_historical_captures_logs": 2079,
+    "superseded_backup_files": 133,
+    "remaining_failed_session_mod_files": 1394
+  },
+  "historical_unique_fixtures": "Compacted with exact-hash deduplication; restoration instructions and every source hash are recorded locally and in compressed evidence. Old routine logs/captures are discarded; final AD/AE sign-off evidence is retained in Git.",
+  "archives": [
+    {
+      "path": "build/qa-cleanup-20261020/superseded-source-fixtures.tar.zst",
+      "bytes": 3360303743,
+      "sha256": "9dff5bd3eaa7932f8a7bd0db96b85a0300757c05f35699ef2def3a0411d3ec89",
+      "verification": "Every unique file read back and SHA-256 checked before loose sources removed."
+    },
+    {
+      "path": "build/qa-cleanup-20261020/unique-historical-fixtures.tar.zst",
+      "bytes": 34557225,
+      "sha256": "451fd716633f5b4a366b516e0ad39e698126b7ebc041d2b168fe8a44d5b74f94",
+      "verification": "Every unique file read back and SHA-256 checked before loose sources removed."
+    }
+  ],
+  "retained": [
+    "Installed game and its lighting/texture caches;4571 installed files independently rehashed unchanged after first cleanup pass.",
+    "Current final stairwell AD/AE evidence, source meshes and frozen deployment; previous final AC baseline.",
+    "Latest atmosphere staged-v5 source assets.",
+    "Protected assets/room3d-textures and assets/hd-backgrounds libraries and compatibility symlinks.",
+    "All worktrees, branches, authored sources and other agent WIP.",
+    "Newest rollback preimage per asset plus older unique assets and exact sources referenced by cleanup; installation receipts/plans.",
+    "build/qa-all current combined generated room assets: left untouched to avoid interfering with active agent work."
+  ]
+}

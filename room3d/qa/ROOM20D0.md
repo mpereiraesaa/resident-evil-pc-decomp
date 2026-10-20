@@ -25,6 +25,9 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object.14 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.14/close-00.png |
 | object.15 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.15/close-00.png |
 | object.16 | arch_panel | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/object.16/close-00.png |
+| object.17 | box | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.17/close-00.png |
+| object.18 | box | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20d0/orbit/object.18/close-00.png |
+| object.19 | arch_panel | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20d0/orbit/object.19/close-00.png |
 | sconce.0 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/sconce.0/close-00.png |
 | sconce.1 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/sconce.1/close-00.png |
 | sconce.2 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20d0/orbit/sconce.2/close-00.png |

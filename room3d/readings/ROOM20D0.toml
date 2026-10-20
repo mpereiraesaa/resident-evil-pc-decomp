@@ -12,7 +12,7 @@ seed = 2130
 static_paint = true   # one texture per material: projected, the edge-on walls came out plain grey
 door_art = true
 static_gain = 1.6
-static_brightness = { "marble.niche" = 0.85, "marble.rim" = 0.6 }
+static_brightness = { "marble.niche" = 0.85, "marble.rim" = 0.6, "marble.recess" = 0.7 }
 vertex_headroom = true
 door_light = 1.0
 [[exemplar]]          # cream marble with brown crack veins (build/texgen/library/marble-cream-brown-veins.png, cam0)
@@ -289,6 +289,35 @@ pointed = true
 depth = 30
 material = "marble.niche"
 rim = "marble.rim"
+
+[[object]]          # the pier facing cam0 (block 1's south face, z 6948): a moulded capital band
+kind = "box"        # wrapping its west corner (cam0: rays put it x 4219-4786, y -3382..-3265)
+box = [4219, 6893, 4786, 6948]
+top = -3382
+bottom = -3265
+material = "marble.rim"
+omit = []
+[[object]]
+kind = "box"
+box = [4219, 6948, 4274, 7200]
+top = -3382
+bottom = -3265
+material = "marble.rim"
+omit = []
+[[object]]          # and the round-headed niche under it (cam0)
+kind = "arch_panel"
+wall = "north"
+line = 6948
+span = [4337, 4637]
+bottom = -1270
+spring = -3046
+crown = -3196
+depth = 30
+material = "marble.recess"
+rim = "marble.rim"
+[[exemplar]]
+material = "marble.recess"
+like = "marble"
 
 # Unseen walls tiled a square holding a blind arch's edge, which repeated as
 # bright vertical bars, and veined squares mirrored into bow-tie glyphs: the

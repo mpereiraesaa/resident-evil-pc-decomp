@@ -1,0 +1,11 @@
+# Geometric shadow receiver planes and finite Fresnel
+
+Shadow receiver-plane comparison now derives the true surface normal from pixel-position derivatives. The BRDF retains the smooth lighting normal. This separates the geometric plane used for comparing shadow depths from normal smoothing or bump detail, preventing a flat wall from shadowing itself. The shared GLSL/HLSL implementation retains the existing four comparison reads and cache/atlas layout.
+
+The real RTX3060 flat-wall control contains no occluder. With a36.87-degree smooth normal, the previous comparison falsely shadows3,244/4,096 pixels, reaching visibility0.2083. Its true-geometric-normal control is fully lit. The revised full-shading regression is also fully lit (minimum visibility1.0). A separate collinear camera/light case exposed an out-of-range Fresnel cosine rounding above1; saturating that cosine prevents invalid `pow` output. The previous main shader fails the expanded real-driver finite-output assertion; the revised shader passes it.
+
+GPU regression also preserves continuous static shadow edges, moving actor shadows, light31/last atlas row, finite output and local HDR bloom. All seven DXBC caches were regenerated and their fingerprints verified.787 Room3D tests, Windows cross-build and platform boundary pass.
+
+Native candidate executable0d94b4432f832345d045c965af95bf0eff0a9fc14b6da5f21b97c3f1210432ac completed9/9 fixture commands in both hall and gallery. All four full-size1280×720 captures were reviewed. Evidence is under `build/mansion/game-goal-10c/hall-shadow-aligned/room1060-native-receiver1` and `room2030-native-receiver1`, with GPU controls in `geometric-receiver-gpu` and `receiver-plane-*.json`. These are component visual checks alongside CPU tests, not performance acceptance. Their rig is the private source-alignment prototype, held identical between the old/new shader comparisons; it is not installed or published by this change.
+
+Full hall visual sign-off remains open: large upper-wall shading wedges persist. Actual cached AO varies across wall triangles over2,000 units wide although the contact-AO reach is650 units. An exact-surface, denser-sampling experiment is testing that separate interpolation defect. Neither selected B brightness nor contact shading is disabled to hide it. No room, profile, cache or executable is installed by this commit.

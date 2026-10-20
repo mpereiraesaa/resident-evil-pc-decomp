@@ -10,6 +10,8 @@ inline std::string ModernLightingShader(bool gl) {
 #define sat(x) clamp(x,0.0,1.0)
 // The depth atlas has one level; match HLSL SampleLevel even inside light culls.
 #define ML_SAMPLE(uv) textureLod(mlShadow,uv,0.0)
+#define ML_DDX(p) dFdx(p)
+#define ML_DDY(p) dFdy(p)
 uniform sampler2D mlShadow;
 uniform vec4 mlEnv,mlAmbient,mlFog,mlEffects;
 uniform vec4 mlPos[32],mlColor[32],mlDir[32],mlShape[32],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
@@ -20,6 +22,8 @@ uniform vec4 mlPos[32],mlColor[32],mlDir[32],mlShape[32],mlActor[8],mlCamera[4],
 #define mix3 lerp
 #define sat(x) saturate(x)
 #define ML_SAMPLE(uv) mlShadow.SampleLevel(mlShadowSampler,uv,0)
+#define ML_DDX(p) ddx(p)
+#define ML_DDY(p) ddy(p)
 Texture2D mlShadow : register(t1);
 SamplerState mlShadowSampler : register(s1);
 cbuffer ModernLighting : register(b2) {
@@ -72,13 +76,20 @@ float mlActorShadow(F3 p,F3 lamp,float self) {
  }return visibility;
 }
 float mlFlicker(int l){if(mlShape[l].x<=0.0)return 1.0;float t=mlEnv.w;float phase=mlShape[l].y;return 1.0+mlShape[l].x*(.55*sin(t*6.7+phase)+.3*sin(t*11.3+phase*2.1)+.15*sin(t*17.9+phase*.7));}
+// The receiver plane follows actual geometry, including when a smooth or
+// normal-mapped lighting normal tilts across a flat architectural face.
+F3 mlReceiverNormal(F3 p,F3 shadingNormal){
+ F3 geometric=cross(ML_DDX(p),ML_DDY(p));float squared=dot(geometric,geometric);
+ if(squared<1e-12)return shadingNormal;
+ geometric/=sqrt(squared);return dot(geometric,shadingNormal)<0.0?-geometric:geometric;
+}
 F3 mlRadiance(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 camera){
- F3 light=base*mlAmbient.xyz*mix3(1.0,ao,mlAmbient.w);F3 V=normalize(camera-p);F3 F0=mix3(F3(.04,.04,.04),base,metal);
+ F3 light=base*mlAmbient.xyz*mix3(1.0,ao,mlAmbient.w);F3 V=normalize(camera-p);F3 F0=mix3(F3(.04,.04,.04),base,metal);F3 receiverNormal=mlReceiverNormal(p,n);
  for(int l=0;l<32;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-p;float d=length(delta);if(d>=mlPos[l].w)continue;F3 L=delta/max(d,1.0);
   float fall=sat(1.0-d/mlPos[l].w);fall=fall*fall;
   float cone=1.0;if(mlDir[l].w>-.999)cone=smoothstep(mlDir[l].w,min(mlDir[l].w+.15,1.0),dot(-L,mlDir[l].xyz));
-  float diffuse=max(dot(n,L),0.0);if(diffuse<=0.0 || cone<=0.0)continue;float shadow=mlVisibilitySurface(p,n,l)*mlActorShadow(p+n*20.0,mlPos[l].xyz,self);
-  F3 H=(L+V)/max(length(L+V),.00001);float nh=max(dot(n,H),0.0),nv=max(dot(n,V),.001),vh=max(dot(V,H),0.0);
+  float diffuse=max(dot(n,L),0.0);if(diffuse<=0.0 || cone<=0.0)continue;float shadow=mlVisibilitySurface(p,receiverNormal,l)*mlActorShadow(p+n*20.0,mlPos[l].xyz,self);
+  F3 H=(L+V)/max(length(L+V),.00001);float nh=max(dot(n,H),0.0),nv=max(dot(n,V),.001),vh=sat(dot(V,H));
   float a=rough*rough,a2=a*a,den=nh*nh*(a2-1.0)+1.0;float distribution=a2/max(3.141593*den*den,.00001);
   float k=(rough+1.0)*(rough+1.0)*.125;float geometry=(nv/(nv*(1.0-k)+k))*(diffuse/(diffuse*(1.0-k)+k));
   F3 fresnel=F0+(F3(1,1,1)-F0)*pow(1.0-vh,5.0);

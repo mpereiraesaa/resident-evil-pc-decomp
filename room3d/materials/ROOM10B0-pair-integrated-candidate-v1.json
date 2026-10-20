@@ -17271,15 +17271,40 @@
       "lamp171-side1",
       "lamp171-side2",
       "lamp171-above",
-      "lamp171-below"
+      "lamp171-below",
+      "lamp42-front",
+      "lamp42-back",
+      "lamp42-side1",
+      "lamp42-side2",
+      "lamp42-above",
+      "lamp42-below",
+      "lamp46-front",
+      "lamp46-back",
+      "lamp46-side1",
+      "lamp46-side2",
+      "lamp46-above",
+      "lamp46-below",
+      "lamp50-front",
+      "lamp50-back",
+      "lamp50-side1",
+      "lamp50-side2",
+      "lamp50-above",
+      "lamp50-below",
+      "lamp54-front",
+      "lamp54-back",
+      "lamp54-side1",
+      "lamp54-side2",
+      "lamp54-above",
+      "lamp54-below"
     ],
     "limits": "Rendered is not reviewed. All sampling changes require direct full-size review before adoption.",
     "review_findings": {
       "fixed": "11 full-size cameras reviewed. No obvious sampled lamp/rail silhouette break at these distances; lower-flight/landing proportions and duplicate turn posts still wrong. Window/casing/glazing fine finish, bloodwriting and trim/props remain open. White glass and hard shadows persist.",
       "rails-isolated": "7 full-size front/rear/above/below/head/foot/spindle views reviewed. Physical gallery/ramp join connected; spindle profiles retained with visible fine radial facets at close range. Sloped handrail grain still world-mapped incorrectly (request220). Above view is distant: limited fine-surface credit.",
-      "pending": "24 upper-lamp free views remain unreviewed. No native G inspection or whole-room acceptance.",
+      "pending": "All51 planned offline views reviewed. Native G inspection and complete room acceptance still pending; this is not full object/room QA.",
       "rail-context": "3 full-size context views reviewed. Shared head joins physically; foot newel is planted on landing. Coarse original lower-turn duplication/proportions remain outside this changed assembly. Deep wood shadow limits grain credit.",
-      "entry-lamp-free": "6 full-size isolated views reviewed. Hook/neck/glass connected; smooth overall pear outline at this scale, fine silhouette facets remain visible. Backplate closed. Below axial view shows glass underside only, no hidden mounting-surface credit. White unshaded glass appearance persists."
+      "entry-lamp-free": "6 full-size isolated views reviewed. Hook/neck/glass connected; smooth overall pear outline at this scale, fine silhouette facets remain visible. Backplate closed. Below axial view shows glass underside only, no hidden mounting-surface credit. White unshaded glass appearance persists.",
+      "upper-lamps-free": "24 full-size views directly reviewed, six for each42/46/50/54 assembly. Hook/neck/glass connections retained; solid oval backplates and round pear silhouette visible. Fine radial facets and latitudinal bands on plates persist. Deeply dark backs limit fine metal texture credit; bottom views partially hide mount. Flat white emissive glass persists, no shader change."
     }
   },
   "external_evidence_root": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-pair-integrated-g",
@@ -17287,7 +17312,7 @@
     "trial.json": "7b94ac98e500f2c9d2b9c7d68b93cedeee8cd10e5d7e7596786aa1b1b6974bd8",
     "scope-proof.json": "2adf335d25bb4a531529a7a92c6c2651bed73c7ee01996495afa289a8d716014",
     "source-spec-lower.json": "aaf91916512b2c9ee36468bb7ebb9ed19d9f8178f98f241c830341e467e68380",
-    "renders/poses.json": "84d9529674a9ad4b796dc0ada262f11e85d558b246782b22aee83cfb0b8ca892",
+    "renders/poses.json": "ef48061ba01c7f2eab92a5d91626b71e48aa36f8de6316457ae826288b9d19c9",
     "readings/ROOM10B0.toml": "a7cbd59d061f0cd4403654532dcf606734fe6984d74b80bd2228b9e715df9d48",
     "readings/ROOM2070.toml": "cfbe56d55290a350d8ee2de63a20d9aebb10a354dfc543d3a20ac86fd0aa7fa6"
   },
@@ -17300,5 +17325,654 @@
     "Private builder depends on archived entryA and railF recipes/assets; exact loaded-spec patch reconstructs combined reading from baseline.",
     "Native indexed model behavior still unverified; offline rendering alone is insufficient.",
     "Lower stair macrogeometry and remaining art, complete object reviews, gameplay/returns, caches, guarded install and main FF remain open. All22 source rooms remain unaccepted."
-  ]
+  ],
+  "lower_stair_multiview_exploration": {
+    "front_picks": [
+      [
+        579.0,
+        613.0
+      ],
+      [
+        613.0,
+        589.0
+      ],
+      [
+        647.0,
+        566.0
+      ],
+      [
+        683.0,
+        543.0
+      ],
+      [
+        719.0,
+        521.0
+      ]
+    ],
+    "front_crop": [
+      510,
+      490,
+      735,
+      710
+    ],
+    "assumed_back_wall_z": 20232,
+    "candidates": [
+      {
+        "back_pick_start": 2,
+        "front_z": 18737.985545373194,
+        "rms_pixels": 4.802844921416538,
+        "projected": [
+          [
+            567.1538055928175,
+            611.237475302222
+          ],
+          [
+            610.4397263884812,
+            584.0167458927182
+          ],
+          [
+            649.7977208338284,
+            560.7774341840917
+          ],
+          [
+            686.3506883096364,
+            539.9478296572069
+          ],
+          [
+            719.3967518965088,
+            521.2094089359896
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            317.0,
+            414.0
+          ],
+          [
+            341.0,
+            366.0
+          ],
+          [
+            365.0,
+            320.0
+          ],
+          [
+            389.0,
+            275.0
+          ],
+          [
+            412.0,
+            232.0
+          ]
+        ],
+        "world_back": [
+          [
+            4090.751161874127,
+            -1073.445324592656,
+            20232.0
+          ],
+          [
+            4687.56945603022,
+            -1444.2073480663803,
+            20232.0
+          ],
+          [
+            5244.880986499999,
+            -1769.388015312532,
+            20232.0
+          ],
+          [
+            5775.189903359569,
+            -2068.2026653786143,
+            20232.0
+          ],
+          [
+            6265.481215247524,
+            -2343.1477466104197,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 3,
+        "front_z": 20230.99999999936,
+        "rms_pixels": 16.20135284943088,
+        "projected": [
+          [
+            592.8401285699307,
+            586.0684157932766
+          ],
+          [
+            628.4155222602881,
+            565.1563149080623
+          ],
+          [
+            661.5347022362239,
+            546.3652825473489
+          ],
+          [
+            691.5433942916852,
+            529.4225610913593
+          ],
+          [
+            719.7739471785475,
+            514.1367512529954
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            341.0,
+            366.0
+          ],
+          [
+            365.0,
+            320.0
+          ],
+          [
+            389.0,
+            275.0
+          ],
+          [
+            412.0,
+            232.0
+          ],
+          [
+            435.0,
+            190.0
+          ]
+        ],
+        "world_back": [
+          [
+            4687.56945603022,
+            -1444.2073480663803,
+            20232.0
+          ],
+          [
+            5244.880986499999,
+            -1769.388015312532,
+            20232.0
+          ],
+          [
+            5775.189903359569,
+            -2068.2026653786143,
+            20232.0
+          ],
+          [
+            6265.481215247524,
+            -2343.1477466104197,
+            20232.0
+          ],
+          [
+            6735.339516817787,
+            -2596.2112991519425,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 1,
+        "front_z": 16529.106737979746,
+        "rms_pixels": 21.4592552126945,
+        "projected": [
+          [
+            538.4040445909226,
+            649.8557691159535
+          ],
+          [
+            593.7038996248773,
+            612.7140097968305
+          ],
+          [
+            645.3251269964768,
+            579.9499866897943
+          ],
+          [
+            692.0196410591784,
+            552.130767099417
+          ],
+          [
+            735.1817215745741,
+            527.3200479270083
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            294.0,
+            462.0
+          ],
+          [
+            317.0,
+            414.0
+          ],
+          [
+            341.0,
+            366.0
+          ],
+          [
+            365.0,
+            320.0
+          ],
+          [
+            389.0,
+            275.0
+          ]
+        ],
+        "world_back": [
+          [
+            3473.32254025342,
+            -667.3834548184877,
+            20232.0
+          ],
+          [
+            4090.751161874127,
+            -1073.445324592656,
+            20232.0
+          ],
+          [
+            4687.56945603022,
+            -1444.2073480663803,
+            20232.0
+          ],
+          [
+            5244.880986499999,
+            -1769.388015312532,
+            20232.0
+          ],
+          [
+            5775.189903359569,
+            -2068.2026653786143,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 4,
+        "front_z": 20230.999999999996,
+        "rms_pixels": 39.4726166469707,
+        "projected": [
+          [
+            628.4155222602799,
+            565.156314908064
+          ],
+          [
+            661.5347022362143,
+            546.3652825473514
+          ],
+          [
+            691.5433942916745,
+            529.4225610913625
+          ],
+          [
+            719.7739471785356,
+            514.1367512529991
+          ],
+          [
+            744.9876829696782,
+            498.77764289871146
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            365.0,
+            320.0
+          ],
+          [
+            389.0,
+            275.0
+          ],
+          [
+            412.0,
+            232.0
+          ],
+          [
+            435.0,
+            190.0
+          ],
+          [
+            456.0,
+            149.0
+          ]
+        ],
+        "world_back": [
+          [
+            5244.880986499999,
+            -1769.388015312532,
+            20232.0
+          ],
+          [
+            5775.189903359569,
+            -2068.2026653786143,
+            20232.0
+          ],
+          [
+            6265.481215247524,
+            -2343.1477466104197,
+            20232.0
+          ],
+          [
+            6735.339516817787,
+            -2596.2112991519425,
+            20232.0
+          ],
+          [
+            7162.7137802650095,
+            -2853.8722994671634,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 0,
+        "front_z": 14992.642151628957,
+        "rms_pixels": 56.74422122743672,
+        "projected": [
+          [
+            481.24959547796254,
+            711.7063594109464
+          ],
+          [
+            555.5048910559883,
+            657.6820713081111
+          ],
+          [
+            619.7083075733462,
+            614.160196966692
+          ],
+          [
+            679.302220528037,
+            575.9891132183741
+          ],
+          [
+            732.9374776810969,
+            543.7511645326342
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            271.0,
+            513.0
+          ],
+          [
+            294.0,
+            462.0
+          ],
+          [
+            317.0,
+            414.0
+          ],
+          [
+            341.0,
+            366.0
+          ],
+          [
+            365.0,
+            320.0
+          ]
+        ],
+        "world_back": [
+          [
+            2791.14322078597,
+            -184.9622483090243,
+            20232.0
+          ],
+          [
+            3473.32254025342,
+            -667.3834548184877,
+            20232.0
+          ],
+          [
+            4090.751161874127,
+            -1073.445324592656,
+            20232.0
+          ],
+          [
+            4687.56945603022,
+            -1444.2073480663803,
+            20232.0
+          ],
+          [
+            5244.880986499999,
+            -1769.388015312532,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 5,
+        "front_z": 20230.999999999996,
+        "rms_pixels": 62.1746109159324,
+        "projected": [
+          [
+            661.5347022362143,
+            546.3652825473514
+          ],
+          [
+            691.5433942916745,
+            529.4225610913625
+          ],
+          [
+            719.7739471785356,
+            514.1367512529991
+          ],
+          [
+            744.9876829696782,
+            498.77764289871146
+          ],
+          [
+            770.4922130205211,
+            485.63416760968994
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            389.0,
+            275.0
+          ],
+          [
+            412.0,
+            232.0
+          ],
+          [
+            435.0,
+            190.0
+          ],
+          [
+            456.0,
+            149.0
+          ],
+          [
+            479.0,
+            108.0
+          ]
+        ],
+        "world_back": [
+          [
+            5775.189903359569,
+            -2068.2026653786143,
+            20232.0
+          ],
+          [
+            6265.481215247524,
+            -2343.1477466104197,
+            20232.0
+          ],
+          [
+            6735.339516817787,
+            -2596.2112991519425,
+            20232.0
+          ],
+          [
+            7162.7137802650095,
+            -2853.8722994671634,
+            20232.0
+          ],
+          [
+            7601.638678365838,
+            -3079.686271235407,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 6,
+        "front_z": 20230.999999999334,
+        "rms_pixels": 83.50902840257109,
+        "projected": [
+          [
+            691.5433942916857,
+            529.4225610913592
+          ],
+          [
+            719.7739471785479,
+            514.1367512529953
+          ],
+          [
+            744.9876829696915,
+            498.7776428987069
+          ],
+          [
+            770.4922130205354,
+            485.6341676096848
+          ],
+          [
+            794.1481431034416,
+            472.34003945575733
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            412.0,
+            232.0
+          ],
+          [
+            435.0,
+            190.0
+          ],
+          [
+            456.0,
+            149.0
+          ],
+          [
+            479.0,
+            108.0
+          ],
+          [
+            501.0,
+            67.0
+          ]
+        ],
+        "world_back": [
+          [
+            6265.481215247524,
+            -2343.1477466104197,
+            20232.0
+          ],
+          [
+            6735.339516817787,
+            -2596.2112991519425,
+            20232.0
+          ],
+          [
+            7162.7137802650095,
+            -2853.8722994671634,
+            20232.0
+          ],
+          [
+            7601.638678365838,
+            -3079.686271235407,
+            20232.0
+          ],
+          [
+            8015.7099567624045,
+            -3310.776301849781,
+            20232.0
+          ]
+        ]
+      },
+      {
+        "back_pick_start": 7,
+        "front_z": 20230.999999999967,
+        "rms_pixels": 103.44567468218457,
+        "projected": [
+          [
+            719.7739471785362,
+            514.136751252999
+          ],
+          [
+            744.9876829696789,
+            498.77764289871124
+          ],
+          [
+            770.4922130205217,
+            485.6341676096897
+          ],
+          [
+            794.1481431034272,
+            472.3400394557627
+          ],
+          [
+            814.0457076362226,
+            459.61117529343596
+          ]
+        ],
+        "paired_back_pixels": [
+          [
+            435.0,
+            190.0
+          ],
+          [
+            456.0,
+            149.0
+          ],
+          [
+            479.0,
+            108.0
+          ],
+          [
+            501.0,
+            67.0
+          ],
+          [
+            520.0,
+            29.0
+          ]
+        ],
+        "world_back": [
+          [
+            6735.339516817787,
+            -2596.2112991519425,
+            20232.0
+          ],
+          [
+            7162.7137802650095,
+            -2853.8722994671634,
+            20232.0
+          ],
+          [
+            7601.638678365838,
+            -3079.686271235407,
+            20232.0
+          ],
+          [
+            8015.7099567624045,
+            -3310.776301849781,
+            20232.0
+          ],
+          [
+            8369.781022181978,
+            -3533.857211330507,
+            20232.0
+          ]
+        ]
+      }
+    ],
+    "limits": [
+      "Exploratory manually picked front outer tread corners.",
+      "Hypothesis: front/back nosing corners have identical X/Y and fixed Z planes; consecutive correspondence offsets tested.",
+      "Large residual rejects hypothesis or picks/camera/plane assumptions; not permission to alter geometry.",
+      "Hidden flight endpoint/count and landing remain unresolved."
+    ]
+  },
+  "lower_stair_multiview_script": "from pathlib import Path\nimport sys,json,numpy as np\nfrom scipy.optimize import least_squares\nfrom PIL import Image,ImageDraw\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-storey-height';sys.path.insert(0,str(R/'tools'))\nfrom survey_room3d import survey\nfrom room3d_projection import camera_basis\nfrom room3d_render import screen_of\ncams=survey(B/'assets/USA/Stage1/ROOM10B0.RDT')['cameras'];c1,c2=cams[1],cams[2]\nfront=np.array([[579,613],[613,589],[647,566],[683,543],[719,521]],float)\nback=np.array(json.loads((Q/'lower-tread-wall-probe.json').read_text())['manual_picks'][1:][::-1],float)\no=np.array(c2['origin'],float);basis=camera_basis(c2)\nworld=[]\nfor p in back:\n d=basis.T@np.array([(p[0]/4-160)/c2['fov'],(p[1]/4-120)/c2['fov'],1.]);world.append(o+d*((20232-o[2])/d[2]))\nworld=np.array(world);rows=[]\nfor shift in range(len(back)-len(front)+1):\n w=world[shift:shift+len(front)].copy()\n def projection(z):\n  p=w.copy();p[:,2]=float(z[0]);sx,sy,dep=screen_of(p,c1,1280,960);return np.c_[sx,sy]\n fit=least_squares(lambda z:(projection(z)-front).ravel(),[17460],bounds=([14000],[20231]))\n pred=projection(fit.x);rows.append(dict(back_pick_start=shift,front_z=float(fit.x[0]),rms_pixels=float(np.sqrt(np.mean((pred-front)**2))),projected=pred.tolist(),paired_back_pixels=back[shift:shift+len(front)].tolist(),world_back=w.tolist()))\nrows.sort(key=lambda r:r['rms_pixels'])\nrecord=dict(front_picks=front.tolist(),front_crop=[510,490,735,710],assumed_back_wall_z=20232,candidates=rows,limits=['Exploratory manually picked front outer tread corners.','Hypothesis: front/back nosing corners have identical X/Y and fixed Z planes; consecutive correspondence offsets tested.','Large residual rejects hypothesis or picks/camera/plane assumptions; not permission to alter geometry.','Hidden flight endpoint/count and landing remain unresolved.'])\n(Q/'lower-tread-multiview.json').write_text(json.dumps(record,indent=2)+'\\n')\nfor i,row in enumerate(rows[:3]):\n im=Image.open(B/'build/hd-backgrounds/Stage1/RC10B1.webp').convert('RGB');d=ImageDraw.Draw(im)\n for x,y in front:d.ellipse([x-3,y-3,x+3,y+3],outline='cyan',width=2)\n for x,y in row['projected']:d.ellipse([x-4,y-4,x+4,y+4],outline='magenta',width=2)\n d.text((20,20),f\"offset {row['back_pick_start']} frontZ {row['front_z']:.1f} RMS {row['rms_pixels']:.2f}\",fill='white');im.save(Q/f'lower1-multiview-{i}.png')\nprint([{k:v for k,v in row.items()if k not in ['projected','paired_back_pixels','world_back']}for row in rows])\n",
+  "lower_stair_multiview_review": "Source1 fullsize and4x crop directly reviewed; best source1 overlay reviewed fullsize. Best assumed-plane consecutive pairing RMS4.803pixels, frontZ18737.986 rather than current17460. This is evidence width/plane/picks assumptions need revisiting; not an adopted width and not a recovered endpoint/count. No geometry changed."
 }

@@ -746,8 +746,13 @@ def default_hd_root(start=ROOT, environ=os.environ):
     return old if old.exists() else None
 
 
-def evidence_dir(stem):
-    return ROOT.parents[1] / "room3d-readings-final" / "evidence" / stem.lower()
+def shared_build_dir(start=ROOT):
+    """The repository's build/ folder, from the main checkout or a worktree below it."""
+    return next((parent for parent in start.parents if parent.name == "build"), start / "build")
+
+
+def evidence_dir(stem, start=ROOT):
+    return shared_build_dir(start) / "room3d-evidence" / stem.lower()
 
 
 def main():

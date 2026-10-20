@@ -27,6 +27,8 @@ import qa_plan  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT.parent if ROOT.parent.name == "build" else ROOT / "build"
+# Rebuilt rooms (qa-kit/rebuild_room.py) are shared by every checkout.
+SHARED_BUILD = next((p for p in ROOT.parents if p.name == "build"), ROOT / "build")
 REPO = BUILD.parent
 
 
@@ -183,8 +185,8 @@ def main():
     parser.add_argument("--spacing", type=float, default=2000.0)
     parser.add_argument("--exe", type=Path, default=ROOT / "build/windows-cross/residentevil.exe")
     parser.add_argument("--assets", type=Path, default=REPO / "assets")
-    parser.add_argument("--built", type=Path, default=BUILD / "room3d-readings-final" / "built")
-    parser.add_argument("--mods", type=Path, default=BUILD / "room3d-readings-final" / "mods",
+    parser.add_argument("--built", type=Path, default=SHARED_BUILD / "qa-all" / "built")
+    parser.add_argument("--mods", type=Path, default=SHARED_BUILD / "qa-all" / "mods",
                         help="installed meshes for every room")
     parser.add_argument("--extra-mod", type=Path, action="append", default=[],
                         help="further mod roots, e.g. an HD background pack")

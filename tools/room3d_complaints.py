@@ -268,11 +268,8 @@ def render_fixtures(fixture_dir, built_root, out, only_room=None):
             continue
         if room not in renderers:
             built = Path(built_root) / room.lower()
-            # Worktrees can have different depths; shared QA assets live
-            # below the repository build directory in every layout.
-            evidence = BUILD / "room3d-readings-final" / "evidence" / room.lower()
             scene = load_scene(built / f"{room.lower()}.obj", rdt_of(room), default_hd_root(),
-                               evidence if evidence.exists() else evidence_dir(room.lower()))
+                               evidence_dir(room.lower()))
             renderers[room] = Renderer(scene)
         eye = eye_of(pose)
         render = Image.fromarray(renderers[room].render(eye, pose["target"]))

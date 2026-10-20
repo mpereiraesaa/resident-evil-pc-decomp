@@ -1205,6 +1205,18 @@ class HdBackgroundsTests(unittest.TestCase):
             self.assertEqual(default_hd_root(worktree, {'RE1_HD_BACKGROUNDS': '/x'}), Path('/x'))
 
 
+class EvidenceDirTests(unittest.TestCase):
+    """Room evidence lives in the shared build/room3d-evidence, from any checkout."""
+
+    def test_main_checkout_worktree_and_repository_root(self):
+        from room3d_render import evidence_dir
+        root = Path('/r')
+        expected = root / 'build' / 'room3d-evidence' / 'room1000'
+        self.assertEqual(evidence_dir('ROOM1000', root / 'build' / 'qa-inspect'), expected)
+        self.assertEqual(evidence_dir('ROOM1000', root / 'build' / 'room3d-publication' / '31'), expected)
+        self.assertEqual(evidence_dir('ROOM1000', root), expected)
+
+
 class BellLampTests(unittest.TestCase):
     """The 2F stairs' bell lamps; `arm` picks the curled arm's metal."""
     LAMP = '[[wall_lamp]]\nstyle = "bell"\nwall = "west"\nat = [-2400, 5000]\n'

@@ -1,0 +1,25 @@
+{
+  "status": "Smoother candidate adopted in owned readings for full validation; not installed or accepted.",
+  "generator": "built-in image_gen",
+  "prompt": "Use case: precise-object-edit. Edit target image1 is a square UV atlas of a six-panel painted mansion door. Change ONLY its surface finish: remove the exaggerated coarse raised fibers, grooves, peeling and heavily distressed weathering. It must look like well-made interior joinery with smooth satin blue-green paint, extremely fine restrained wood grain underneath, subtle age and very slight wear only at a few edges. Original low-resolution image2 is the reference for smoothness and dark muted painted colour, not its baked light gradient. Retain image1's EXACT composition, panel positions, border widths, three rows of two panels, square aspect ratio, all shape and proportions. Do not change mouldings, add margins or change UV boundaries. Very fine natural grain visible on close inspection, not rough ridged bark, cracked varnish, concrete, strong regular stripes or distressed outdoor barn wood. Preserve warm grey muted desaturated dark teal from original image2. Uniform neutral diffuse albedo across entire square; no directional highlights, vignette, baked shading gradient or black lower half. Leaf only, edge-to-edge. No knob, handle, keyhole, hinge, casing, wall, floor, lettering or watermark. Physical bevels already exist in the mesh, keep only soft subtle moulding-edge colour definition. Output square high-resolution.",
+  "source": "build/qa/mansion-codex/polish-20261019/built/room10b0/doorart-4.png",
+  "candidate": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-74ce3da7-b44a-4a1e-bb78-7fe3c7b8beae.png",
+  "open": [
+    "Close-up free-camera render review",
+    "Actual renderer review",
+    "No adoption until source finish/layout match"
+  ],
+  "first_rejected_prompt": "Use case: precise-object-edit. Asset type: square diffuse albedo UV atlas for an existing Resident Evil mansion six-panel blue door mesh. Image1 is the edit target. Restore crisp believable aged muted blue-green painted timber with fine wood grain visible through thin paint, restrained satin wear on moulding edges. Preserve the EXACT square UV composition, panel count and all rail/stile/panel boundaries. This is a square UV atlas stretched by an existing mesh, NOT a portrait door photograph. Exactly six recessed panels: two columns and three rows, short upper/lower panels, tall middle panels. Left outer u=.134766..443359, right outer u=.570313..878906; row outer v=.054688..242188, .308594..671875, .724609..929688. Left inner u=.181641..392578, right inner u=.619141..830078; inner row v=.080078..216797, .333984..646484, .748047..904297. Keep muted dark desaturated teal from image1 without turning cyan or green. Remove the black lower-half lighting gradient and any baked spotlight: use uniform diffuse neutral illumination across the whole texture. Vertical natural fibers on stiles and fields; horizontal wood direction on rails. Physical recessed bevels exist in mesh, so avoid heavy dark AO outlines and artificial painted thick outlines. Fill edge-to-edge with the leaf alone. NO knob, handle, hinge, keyhole, casing, jamb, wall, floor, chips exposing white wood, extra ornament, text, border or watermark. No vignette, cast shadow, directional shine or glossy reflections. Fine photorealistic material detail, no regular procedural pinstripes.",
+  "asset": "build/texgen/library/codex-stairwell-blue-sixpanel-v2.png",
+  "sha256": "51662e1f33cb939756e75e0a8f04e27ad8237d2c8ccf3a082dfe0c00d91de673",
+  "offline_trial": "build/qa/mansion-codex/polish-20261019/blue-smooth-texture-trial-neutral",
+  "offline_trial_views_reviewed": [
+    "front",
+    "left",
+    "right",
+    "grazing",
+    "below",
+    "head",
+    "threshold"
+  ]
+}

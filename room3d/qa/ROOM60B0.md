@@ -1,5 +1,7 @@
 # ROOM60B0 defect ledger
 
+AB deployment verified: stair calibration and prior adopted stairwell components onmain06665a5; installed only10B0/2070/60B0/7070 (8actor variants), exact bound navigation,2lighting caches and48lossless texture caches. Backup `backup-20261020-114254-mansion-lighting`;286changed files verified by guarded installer and independently rehashed. Exe/config/saves unchanged. Returns match source geometry/paint/rig; return gameplay/full-room acceptance still open. Receipt: `room3d/materials/ROOM10B0-stair-calibration-ab-deployment.json.gz`.
+
 4K plaster update: lower and upper plaster use `10b0-plaster-tan-v1` at
 3600 units (upper contrast/gain .60). Upper retessellation preserves physical
 coverage; all other geometry/UV/colours and 42 maps match the lower-only baseline.
@@ -19,7 +21,7 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | door.2 | door | pass | pass | 0/6 | - | open: casing relief modeled; fine grain, inferred lower extent and full-width review incomplete | build/qa/mansion-codex/10b0/doors-v40/review.json; casing-actual-v40/review.json; casing-export-v40.json |
 | door.3 | door | pass | pass | 0/6 | - | open: moulded casing and foot junction corrected; soft grain, bright donor stile, metal finish, left-edge activation and full-door QA remain | build/qa/mansion-codex/10b0/corridor-casing-actual-v43-export.json; casing-orbit-v43/native-review/frames.json; gate-v43/lower-casing-review/frames.json; corridor-casing-inspect-v43a/review/frames.json; corridor-casing-inspect-v43b/review/frames.json; corridor-casing-inspect-v43c/review/frames.json |
 | door.4 | door | pass | pass | 0/6 | - | open: curved lever modeled; casing/fine metal finish and full-width activation remain | build/qa/mansion-codex/10b0/blue-hardware-export-v41.json; blue-handle-trials-v41-review.json; blue-handle-data-v41.json |
-| door.5 | door | pass | pass | 0/6 | - | open: own-source bronze hardware restored; casing finish and handle-edge interaction unverified | build/qa/mansion-codex/10b0/doors-v39/review.json; gallery-metal-actual-v39/review.json |
+| door.5 | door | pass | pass | 0/4 | - | open: own-source bronze hardware restored; casing finish and handle-edge interaction unverified | build/qa/mansion-codex/10b0/doors-v39/review.json; gallery-metal-actual-v39/review.json |
 | object.0 | rail | pass | pass | 0/13 | - | open: not reviewed |  |
 | object.1 | rail | pass | pass | 0/11 | - | open: not reviewed |  |
 | object.2 | box | pass | pass | 0/5 | - | open: not reviewed |  |
@@ -89,7 +91,7 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object.66 | pipe | pass | pass | 0/4 | - | open: original-proportion barrel knob replaces wrong lever; source-painted but matte, fine finish and whole-door/full-width QA remain | build/qa/mansion-codex/10b0/storage-keyhole-actual-v45-export.json; storage-default-v45-review/frames.json; storage-keyhole-actual-v45/review.json; storage-keyhole-native-v45-review/frames.json; v46-review-carry.json (changed images lose old credit) |
 | object.67 | keyhole_plate | pass | pass | 0/4 | - | open: not reviewed |  |
 | object.68 | box | pass | pass | 0/8 | - | open: v42 lower isolated mount; fresh gate/orbit/native review pending | build/qa/mansion-codex/10b0/corridor-data-v42.json |
-| painting.0 | painting | pass | pass | 0/7 | - | open: tools pass; review the views |  |
+| painting.0 | painting | pass | pass | 0/7 | - | open: clean canvas, closed linen back and mitred physical frame adopted; final pair/source-fit/Jill review incomplete | build/qa/mansion-codex/polish-20261019-painting/physical-trial-d/review.json; STAIRWELL_POLISH_20261019.md |
 | painting.1 | painting | pass | pass | 0/6 | - | open: not reviewed |  |
 | painting.2 | painting | pass | pass | 0/7 | - | open: not reviewed |  |
 | sconce.0 | sconce | pass | pass | 0/8 | - | open: not reviewed |  |

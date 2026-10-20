@@ -1,0 +1,24 @@
+{
+  "status": "Candidate adopted in owned readings for full validation; not installed or accepted.",
+  "generator": "built-in image_gen",
+  "candidate": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-74400f5c-1db2-4911-8533-5f87307f2133.png",
+  "edit_target": "build/qa/mansion-codex/polish-20261019/built/room10b0/doorart-3.png",
+  "prompt": "Use case: precise-object-edit. Asset type: diffuse albedo UV atlas for an existing Resident Evil mansion door mesh. Edit target image1 is a SQUARE UV image for ONE brown wooden door leaf with EXACTLY THREE wide horizontal rectangular recessed panels stacked vertically. Restore crisp natural fine walnut wood fibers, subtle aged satin wear and realistic restrained brown coloration. Remove the current directional bright orange strips on the right side of each panel and the mottled baked hotspot over the middle. Use neutral uniform diffuse illumination; physical lighting and 3D relief are supplied by the engine. Preserve EXACT square composition, panel count, every stile/rail/panel boundary at its normalized position. Image is a UV atlas stretched by the mesh: do NOT change to a portrait photograph. Outer panels u=.052734..925781 all three, top v=.044922..335938, middle v=.361328..662109, bottom v=.671875..964844. Inner panel fields u=.101563..851563, v=.068359..298828, .386719..623047, .703125..931641. Fill the entire square edge-to-edge with this leaf alone. Vertical grain in the fields and side stiles, horizontal grain on cross rails. Natural fibers and restrained age, no regular procedural pinstripes, large scratches, knots or ornate carvings. Warm muted brown wood, no orange saturation boost, no large black regions. No hardware, handle, keyhole, knob, hinge, casing, jamb, wall, floor, lettering, border or watermark. No shadows, directional highlights, vignette, gloss reflections or dark ambient-occlusion bands. Generate a high-resolution square texture.",
+  "trial": "build/qa/mansion-codex/polish-20261019/three-panel-texture-trial",
+  "open": [
+    "Final upper/lower door geometry and fixed/free views",
+    "Own Wine QA walk and hardware appearance",
+    "Caches, gates, Windows build and guarded own-room install"
+  ],
+  "asset": "build/texgen/library/codex-stairwell-threepanel-v1.png",
+  "sha256": "039b223ddb0bb4084014c25fdade3718cb51ce95125032abc92cf319b3919171",
+  "offline_trial_views_reviewed": [
+    "front",
+    "left",
+    "right",
+    "grazing",
+    "below",
+    "head",
+    "threshold"
+  ]
+}

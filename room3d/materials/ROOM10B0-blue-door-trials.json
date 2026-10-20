@@ -1,0 +1,13 @@
+{
+  "status": "First blue candidate rejected, not adopted or installed",
+  "candidate": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-b61ed52f-20d7-4672-9d65-db7b38fe1835.png",
+  "source": "build/qa/mansion-codex/polish-20261019/built/room10b0/doorart-4.png",
+  "reason": "Full-size neutral-lit close/below views show exaggerated coarse raised fibers and distressed paint; HD source depicts a finer, smoother painted satin door. Request smoother material while retaining measured six-panel layout.",
+  "reviewed": [
+    "front",
+    "left",
+    "below",
+    "right (first dark trial)"
+  ],
+  "generator": "built-in image_gen"
+}

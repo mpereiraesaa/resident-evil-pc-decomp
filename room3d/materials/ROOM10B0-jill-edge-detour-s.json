@@ -1,0 +1,1126 @@
+{
+  "status": "Upper edge ascents and reverse routes verified with disclosed turns; clear-lane post detour passes both actors; full-width/foot-contact/room acceptance open",
+  "source_commit": "bb1b096",
+  "scripts": {
+    "polish_jill_edge_detour_s.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-jill-edge-detour-s';Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor lane,x in [('left',9165),('right',10400)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player {x} -4073 18300 1024'),dict(command='aim -1.5707963 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True),dict(keys=[[38,100,1500]]),dict(command='inspect',after=2,current=True),dict(command='capture',current=True),dict(command='turn 3072',current=True),dict(command='aim 1.5707963 0.12',current=True),dict(keys=[[38,100,8000]]),dict(command='inspect',after=8.5,current=True),dict(command='capture',current=True),dict(command='turn 2048',current=True),dict(command='aim 3.14159265 0.12',current=True),dict(keys=[[38,100,9000]],stop_on_room=[1,'0b']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)];cases.append(dict(name=lane+'-upper-and-reverse',start=[x,-4073,18300,1024],first_step=first,limits='Heading-only fixtures for reverse; ordinaryUp travel, no position warp after lane start.'))\nfirst=len(steps);steps += [dict(command='control'),dict(command='player 2972 0 17800 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,700]]),dict(command='inspect',after=1.2,current=True),dict(command='capture',current=True),dict(command='turn 3072',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,900]]),dict(command='inspect',after=1.4,current=True),dict(command='turn 1024',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='capture',current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,3500]]),dict(command='inspect',after=4,current=True),dict(command='capture',current=True)];cases.append(dict(name='front-post-direct-then-detour',start=[2972,0,17800,0],first_step=first,limits='Expected direct contact with visible post, then south/east/north/east detour via heading-only fixtures and ordinaryUp; inspect actual positions before claiming success.'))\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/'native-jill-edge-detour';result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures/room10b1/room10b1.obj',out,timeout=260,target_room=0x0b,stage=1,character='jill',gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor='jill',cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Two independent upper edge round trips and one direct-post/detour fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_jill_right_detour_s2.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-jill-right-detour-s2';Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor lane,x in [('right',10400)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player {x} -4073 18300 1024'),dict(command='aim -1.5707963 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True),dict(keys=[[38,100,1500]]),dict(command='inspect',after=2,current=True),dict(command='capture',current=True),dict(command='turn 3040',current=True),dict(command='aim 1.5707963 0.12',current=True),dict(keys=[[38,100,7000]]),dict(command='inspect',after=7.5,current=True),dict(command='capture',current=True),dict(command='turn 2048',current=True),dict(command='aim 3.14159265 0.12',current=True),dict(keys=[[38,100,9000]],stop_on_room=[1,'0b']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)];cases.append(dict(name=lane+'-upper-and-reverse',start=[x,-4073,18300,1024],first_step=first,limits='Heading-only fixtures for reverse; ordinaryUp travel, no position warp after lane start.'))\nfirst=len(steps);steps += [dict(command='control'),dict(command='player 2972 0 17800 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,700]]),dict(command='inspect',after=1.2,current=True),dict(command='capture',current=True),dict(command='turn 3072',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,900]]),dict(command='inspect',after=1.4,current=True),dict(command='turn 1024',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='capture',current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,3500]]),dict(command='inspect',after=4,current=True),dict(command='capture',current=True)];cases.append(dict(name='front-post-direct-then-detour',start=[2972,0,17800,0],first_step=first,limits='Expected direct contact with visible post, then south/east/north/east detour via heading-only fixtures and ordinaryUp; inspect actual positions before claiming success.'))\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/'native-jill-right-detour';result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures/room10b1/room10b1.obj',out,timeout=260,target_room=0x0b,stage=1,character='jill',gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor='jill',cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Right upper edge round trip with inward reverse heading and shorter south leg, plus one direct-post/detour fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_post_detour_s3.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];actor=os.environ.get('POLISH_ACTOR','jill');assert actor in ['jill','chris'];Q=B/('build/qa/mansion-codex/polish-20261020-post-detour-s3-'+actor);Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor lane,x in []:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player {x} -4073 18300 1024'),dict(command='aim -1.5707963 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True),dict(keys=[[38,100,1500]]),dict(command='inspect',after=2,current=True),dict(command='capture',current=True),dict(command='turn 3040',current=True),dict(command='aim 1.5707963 0.12',current=True),dict(keys=[[38,100,7000]]),dict(command='inspect',after=7.5,current=True),dict(command='capture',current=True),dict(command='turn 2048',current=True),dict(command='aim 3.14159265 0.12',current=True),dict(keys=[[38,100,9000]],stop_on_room=[1,'0b']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)];cases.append(dict(name=lane+'-upper-and-reverse',start=[x,-4073,18300,1024],first_step=first,limits='Heading-only fixtures for reverse; ordinaryUp travel, no position warp after lane start.'))\nfirst=len(steps);steps += [dict(command='control'),dict(command='player 2972 0 17800 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,700]]),dict(command='inspect',after=1.2,current=True),dict(command='capture',current=True),dict(command='turn 3072',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,900]]),dict(command='inspect',after=1.4,current=True),dict(command='turn 1024',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='capture',current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,3500]]),dict(command='inspect',after=4,current=True),dict(command='capture',current=True)];cases.append(dict(name='front-post-direct-then-detour',start=[2972,0,17800,0],first_step=first,limits='Expected direct contact with visible post, then south/east/north/east detour via heading-only fixtures and ordinaryUp; inspect actual positions before claiming success.'))\nsteps += [dict(command='turn 3072',current=True),dict(keys=[[38,100,200]]),dict(command='inspect',after=.7,current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,600]]),dict(command='inspect',after=1.1,current=True),dict(command='capture',current=True),dict(command='turn 1024',current=True),dict(keys=[[38,100,200]]),dict(command='inspect',after=.7,current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,400]]),dict(command='inspect',after=.9,current=True),dict(command='capture',current=True)]\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/('native-post-detour-'+actor);result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures'/('room10b1'if actor=='jill'else'room10b0')/('room10b1.obj'if actor=='jill'else'room10b0.obj'),out,timeout=260,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Lower front-post contact and two-post detour, one initial player fixture, heading-only turns and ordinaryUp; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_post_detour_s4.py": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];actor=os.environ.get('POLISH_ACTOR','jill');assert actor in ['jill','chris'];Q=B/('build/qa/mansion-codex/polish-20261020-post-detour-s4-'+actor);Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1'),dict(command='control'),dict(command='player 2972 0 17800 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,700]]),dict(command='inspect',after=1.2,current=True),dict(command='capture',current=True),dict(command='turn 3072',current=True),dict(keys=[[38,100,350]]),dict(command='inspect',after=.85,current=True),dict(command='turn 0',current=True),dict(keys=[[38,100,900]]),dict(command='inspect',after=1.4,current=True),dict(command='capture',current=True),dict(keys=[[38,100,3500]]),dict(command='inspect',after=4,current=True),dict(command='capture',current=True)];cases=[dict(name='front-post-contact-then-clear-lane-detour',start=[2972,0,17800,0],limits='OrdinaryUp into visible entry post, south/east detour by heading-only turns, then remain on clear lane through lower flight into landing. No attempt to put body centre inside handrail clearance.')]\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/('native-post-detour-'+actor);result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures'/('room10b1'if actor=='jill'else'room10b0')/('room10b1.obj'if actor=='jill'else'room10b0.obj'),out,timeout=260,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Lower front-post contact and clear-lane detour, one initial player fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n"
+  },
+  "s1": {
+    "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s",
+    "result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 3,
+      "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 195.26,
+      "process_exit_before_cleanup": -15,
+      "passed": false,
+      "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Two independent upper edge round trips and one direct-post/detour fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "jill",
+      "cases": [
+        {
+          "name": "left-upper-and-reverse",
+          "start": [
+            9165,
+            -4073,
+            18300,
+            1024
+          ],
+          "first_step": 2,
+          "limits": "Heading-only fixtures for reverse; ordinaryUp travel, no position warp after lane start."
+        },
+        {
+          "name": "right-upper-and-reverse",
+          "start": [
+            10400,
+            -4073,
+            18300,
+            1024
+          ],
+          "first_step": 23,
+          "limits": "Heading-only fixtures for reverse; ordinaryUp travel, no position warp after lane start."
+        },
+        {
+          "name": "front-post-direct-then-detour",
+          "start": [
+            2972,
+            0,
+            17800,
+            0
+          ],
+          "first_step": 44,
+          "limits": "Expected direct contact with visible post, then south/east/north/east detour via heading-only fixtures and ordinaryUp; inspect actual positions before claiming success."
+        }
+      ],
+      "steps_completed": 45,
+      "steps_total": 66
+    },
+    "inspect_points": [
+      {
+        "seq": 6,
+        "stage": 1,
+        "room": "0B",
+        "point": [
+          9165,
+          -4073,
+          18300
+        ]
+      },
+      {
+        "seq": 9,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          9165,
+          0,
+          12610
+        ]
+      },
+      {
+        "seq": 12,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          9165,
+          0,
+          11104
+        ]
+      },
+      {
+        "seq": 17,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          10014,
+          2727,
+          19838
+        ]
+      },
+      {
+        "seq": 22,
+        "stage": 1,
+        "room": "0B",
+        "point": [
+          3278,
+          0,
+          19838
+        ]
+      },
+      {
+        "seq": 27,
+        "stage": 1,
+        "room": "0B",
+        "point": [
+          10400,
+          -4073,
+          18300
+        ]
+      },
+      {
+        "seq": 30,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          10400,
+          0,
+          12242
+        ]
+      },
+      {
+        "seq": 33,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          10400,
+          0,
+          11104
+        ]
+      },
+      {
+        "seq": 38,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          11249,
+          0,
+          12606
+        ]
+      },
+      {
+        "seq": 43,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          8654,
+          0,
+          12606
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0007.png",
+        "reviewed_fullsize": true,
+        "sha256": "6d4d7e3a7167d41e05d946f67aaa6c9fde65cb2ce5722eabc539fd22d47bbe86",
+        "pruned_ppm": "gameplay-0007.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0010.png",
+        "reviewed_fullsize": true,
+        "sha256": "e84d8c14d22bb0b6e32dac88926e07b0a7bde6e921690c46ca7e471c4de8bb68",
+        "pruned_ppm": "gameplay-0010.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0013.png",
+        "reviewed_fullsize": true,
+        "sha256": "4c0d501c847a2defb41e70a7295a6615425dcab0350abf56feeb953d549d6cb1",
+        "pruned_ppm": "gameplay-0013.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0018.png",
+        "reviewed_fullsize": true,
+        "sha256": "9a18cffeca3e5dbf2811a15d121dea6f37d672ef8b89d036fb36d618c4d68463",
+        "pruned_ppm": "gameplay-0018.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0023.png",
+        "reviewed_fullsize": true,
+        "sha256": "53486b8c7f53732223ac067f134f678680551e0f9bf476b980ac27a33d08f502",
+        "pruned_ppm": "gameplay-0023.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0028.png",
+        "reviewed_fullsize": true,
+        "sha256": "108c55eb2e13179b9d75d2a265640ecd61cde14e6c912ac039af4d819d65edda",
+        "pruned_ppm": "gameplay-0028.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0031.png",
+        "reviewed_fullsize": true,
+        "sha256": "700941b1dc16ddd2b8c29d8fa1453dd339658d131a2fc8b4c79f377489522278",
+        "pruned_ppm": "gameplay-0031.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0034.png",
+        "reviewed_fullsize": true,
+        "sha256": "ff7516f42e1fe36613320685e83ef2d8f09c3c693590e4e8fb50cf15aaaff797",
+        "pruned_ppm": "gameplay-0034.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0039.png",
+        "reviewed_fullsize": true,
+        "sha256": "2ff7c4ccb5cdd290daea5cdfaa084cf33c31a00db2dba69441d2458f755f16a2",
+        "pruned_ppm": "gameplay-0039.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-edge-detour-s/native-jill-edge-detour/review/gameplay-0044.png",
+        "reviewed_fullsize": true,
+        "sha256": "2b042af407823442edf1c8730dca79d36c1a0a6b38594e415dab1218b275c305",
+        "pruned_ppm": "gameplay-0044.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      }
+    ],
+    "stop_reason": "After right reverse remained on upper gallery, next stage1-only control could not run. Exact own gamePID3203429 verified cwd/argv/prefix2 thenSIGTERM; original resultfalse retained.",
+    "findings": [
+      "Left9165 and right10400 upper ascents both reached galleryY0,Z11104.",
+      "Left reverse reached lower floor3278,0,19838.",
+      "Right reverse turn3072 actually settled3104; south travel drifted east onto gallery11249,0,12606. Subsequent west remained upper8654,0,12606. This is a failed route, not successful descent.",
+      "Post-detour steps never ran in S1.",
+      "All10 captured frames reviewed; mostly actor/walls/painting, not foot/contact/art acceptance."
+    ]
+  },
+  "s2_status": "terminal0,45/45; upper/reverse verified, first post route incomplete",
+  "limits": [
+    "Events/enemies disabled; explicit independent starting fixtures and heading-only turns disclosed.",
+    "All33 current captures reviewed fullsize across S1/S2/S3/S4; endpoint actor/wall images do not establish foot-contact/art acceptance.",
+    "No collision/engine/geometry changes based on failed front-edge probes. Full-width clearance remains open.",
+    "Window246 still pending, doors/items/returns/story/final gates/cache deployment/install remain open.",
+    "All22owned rooms remain unaccepted."
+  ],
+  "runs": {
+    "s2": {
+      "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour",
+      "result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 98.19,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Right upper edge round trip with inward reverse heading and shorter south leg, plus one direct-post/detour fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "jill",
+        "cases": [
+          {
+            "name": "right-upper-and-reverse",
+            "start": [
+              10400,
+              -4073,
+              18300,
+              1024
+            ],
+            "first_step": 2,
+            "limits": "Heading-only fixtures for reverse; ordinaryUp travel, no position warp after lane start."
+          },
+          {
+            "name": "front-post-direct-then-detour",
+            "start": [
+              2972,
+              0,
+              17800,
+              0
+            ],
+            "first_step": 23,
+            "limits": "Expected direct contact with visible post, then south/east/north/east detour via heading-only fixtures and ordinaryUp; inspect actual positions before claiming success."
+          }
+        ],
+        "steps_completed": 45,
+        "steps_total": 45
+      },
+      "inspect_points": [
+        {
+          "seq": 6,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            10400,
+            -4073,
+            18300
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": 2,
+          "room": "07",
+          "point": [
+            10400,
+            0,
+            12150
+          ]
+        },
+        {
+          "seq": 12,
+          "stage": 2,
+          "room": "07",
+          "point": [
+            10400,
+            0,
+            11104
+          ]
+        },
+        {
+          "seq": 17,
+          "stage": 2,
+          "room": "07",
+          "point": [
+            9657,
+            2727,
+            19838
+          ]
+        },
+        {
+          "seq": 22,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            2339,
+            0,
+            20153
+          ]
+        },
+        {
+          "seq": 27,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            2972,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 30,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3265,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 34,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3222,
+            0,
+            18784
+          ]
+        },
+        {
+          "seq": 37,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5483,
+            -1743,
+            18784
+          ]
+        },
+        {
+          "seq": 40,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5443,
+            -1712,
+            17862
+          ]
+        },
+        {
+          "seq": 44,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            8118,
+            -3984,
+            17862
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0007.png",
+          "reviewed_fullsize": true,
+          "sha256": "32c433e35c3e395a1952c382111af6177e308ec68487bb898b5ab2c16779106a",
+          "pruned_ppm": "gameplay-0007.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0010.png",
+          "reviewed_fullsize": true,
+          "sha256": "94a449f07efa611e742328c3124028055b0169d93ecae820cce53d96b4b4bfbd",
+          "pruned_ppm": "gameplay-0010.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0013.png",
+          "reviewed_fullsize": true,
+          "sha256": "47a64b8796adc7a8b2e2cffdf1f8bacf963ffc6c87f18c71d3437d346b8b7b4a",
+          "pruned_ppm": "gameplay-0013.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0018.png",
+          "reviewed_fullsize": true,
+          "sha256": "2d140570892c805c05f45ae96daaecbb19e96c641b9a71b2830101e0f820a9e1",
+          "pruned_ppm": "gameplay-0018.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0023.png",
+          "reviewed_fullsize": true,
+          "sha256": "e71c78a9d9db94e8bdb32837be0b313efa6fe2cacdea5c3b3e14337658f06363",
+          "pruned_ppm": "gameplay-0023.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0028.png",
+          "reviewed_fullsize": true,
+          "sha256": "b0e2f84afeb2743ad817d8be42e78177b5af068996915ed3561c25372ee4e5d7",
+          "pruned_ppm": "gameplay-0028.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0031.png",
+          "reviewed_fullsize": true,
+          "sha256": "f3076429409e27dea5e649154ae46619c8c689ba36bb6adf0e62702af672b727",
+          "pruned_ppm": "gameplay-0031.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0041.png",
+          "reviewed_fullsize": true,
+          "sha256": "44dcd6a7d6b1405c2a5b8de0e4b7ac73d3d092722fb88d104ad2e28c8b62ebf0",
+          "pruned_ppm": "gameplay-0041.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-right-detour-s2/native-jill-right-detour/review/gameplay-0045.png",
+          "reviewed_fullsize": true,
+          "sha256": "2e03f84175bf3366282fb5b8b5f6ace59b03e0c60c0a64a18b1ca4dbfef86f63",
+          "pruned_ppm": "gameplay-0045.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        }
+      ],
+      "actual_turns": [
+        3040,
+        2080,
+        3040,
+        0,
+        1056,
+        0
+      ],
+      "native_crash_log": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7DD38B7A ====\nEIP=7DD38B7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E78 ECX=01FAE820 EDX=00000000 ESI=00355B10 EDI=003F1AD8\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7DD20000)\n  #00 call_vectored_handlers+0x106 (0x7ED28B6A)\n  #01 dispatch_exception+0x11c (0x7ED519EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED51181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7DD2E83A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7DD2E915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7DD270CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+      "meaning": "Right gallery ascent and reverse reach lower floor; post detour incomplete at8118,-3984,17862. Raw transport pass does not imply full post-route success."
+    },
+    "s3": {
+      "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill",
+      "result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 72.86,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Lower front-post contact and two-post detour, one initial player fixture, heading-only turns and ordinaryUp; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "jill",
+        "cases": [
+          {
+            "name": "front-post-direct-then-detour",
+            "start": [
+              2972,
+              0,
+              17800,
+              0
+            ],
+            "first_step": 2,
+            "limits": "Expected direct contact with visible post, then south/east/north/east detour via heading-only fixtures and ordinaryUp; inspect actual positions before claiming success."
+          }
+        ],
+        "steps_completed": 38,
+        "steps_total": 38
+      },
+      "inspect_points": [
+        {
+          "seq": 6,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            2972,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3265,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 13,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3222,
+            0,
+            18784
+          ]
+        },
+        {
+          "seq": 16,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5483,
+            -1743,
+            18784
+          ]
+        },
+        {
+          "seq": 19,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5440,
+            -1710,
+            17800
+          ]
+        },
+        {
+          "seq": 23,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5520,
+            -1772,
+            17800
+          ]
+        },
+        {
+          "seq": 27,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5492,
+            -1750,
+            18171
+          ]
+        },
+        {
+          "seq": 30,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            6998,
+            -3050,
+            18171
+          ]
+        },
+        {
+          "seq": 34,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            6970,
+            -3020,
+            17866
+          ]
+        },
+        {
+          "seq": 37,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            7601,
+            -3575,
+            17866
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill/review/gameplay-0007.png",
+          "reviewed_fullsize": true,
+          "sha256": "c1a703914bb9a1e68f3ae17b6253d90529a5e01e397a10fc0c2affffbaaf1f8f",
+          "pruned_ppm": "gameplay-0007.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill/review/gameplay-0010.png",
+          "reviewed_fullsize": true,
+          "sha256": "d82b5c9eb3754394de46ad1335268744e99e52792cfef5fde20224ac17007297",
+          "pruned_ppm": "gameplay-0010.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill/review/gameplay-0020.png",
+          "reviewed_fullsize": true,
+          "sha256": "a1684244369d8b1d994ce648b73f03092fef7a3ab9906fd376bb8c2c053f226b",
+          "pruned_ppm": "gameplay-0020.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill/review/gameplay-0024.png",
+          "reviewed_fullsize": true,
+          "sha256": "d45b3c6b64e7e8bbd4a8684b72d4c8a79c336d210a2262a33deb31459d6bdcc0",
+          "pruned_ppm": "gameplay-0024.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill/review/gameplay-0031.png",
+          "reviewed_fullsize": true,
+          "sha256": "302c3721b665438b080e5ff1ce92bff4f22fd3fe686fc271d4249c54af2fd02e",
+          "pruned_ppm": "gameplay-0031.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s3-jill/native-post-detour-jill/review/gameplay-0038.png",
+          "reviewed_fullsize": true,
+          "sha256": "fd8f0cce5d9ceca4dadff99da1238f0837fc9492d669f33710f7a515c5f2bfb2",
+          "pruned_ppm": "gameplay-0038.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        }
+      ],
+      "actual_turns": [
+        3040,
+        0,
+        1056,
+        0,
+        3040,
+        0,
+        1056,
+        0
+      ],
+      "native_crash_log": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7DD38B7A ====\nEIP=7DD38B7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E78 ECX=01FAE820 EDX=00000000 ESI=00355A40 EDI=003F1AD8\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7DD20000)\n  #00 call_vectored_handlers+0x106 (0x7ED28B6A)\n  #01 dispatch_exception+0x11c (0x7ED519EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED51181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7DD2E83A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7DD2E915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7DD270CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+      "meaning": "Closer front-edge probes stop or advance only partially (final7601,-3575,17866); no full landing success. Returning body centre near rail lacks demonstrated clearance. Not proof of invisible collision."
+    },
+    "s4_jill": {
+      "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-jill/native-post-detour-jill",
+      "result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            2,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 2,
+        "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 60.73,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Lower front-post contact and clear-lane detour, one initial player fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "jill",
+        "cases": [
+          {
+            "name": "front-post-contact-then-clear-lane-detour",
+            "start": [
+              2972,
+              0,
+              17800,
+              0
+            ],
+            "limits": "OrdinaryUp into visible entry post, south/east detour by heading-only turns, then remain on clear lane through lower flight into landing. No attempt to put body centre inside handrail clearance."
+          }
+        ],
+        "steps_completed": 20,
+        "steps_total": 20
+      },
+      "inspect_points": [
+        {
+          "seq": 6,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            2972,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3265,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 13,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3225,
+            0,
+            18722
+          ]
+        },
+        {
+          "seq": 16,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5486,
+            -1746,
+            18722
+          ]
+        },
+        {
+          "seq": 19,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            10456,
+            -4073,
+            18722
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-jill/native-post-detour-jill/review/gameplay-0007.png",
+          "reviewed_fullsize": true,
+          "sha256": "288be4347e0f3f3a0454469f7dce2374a4242ef617ca64a8c47061985dbd51a9",
+          "pruned_ppm": "gameplay-0007.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-jill/native-post-detour-jill/review/gameplay-0010.png",
+          "reviewed_fullsize": true,
+          "sha256": "3b2c1b40edabbe521103f011cdec4c72af670a0b48caba1180eb6457c8003915",
+          "pruned_ppm": "gameplay-0010.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-jill/native-post-detour-jill/review/gameplay-0017.png",
+          "reviewed_fullsize": true,
+          "sha256": "5ba0deecad6c73d27900ab873fee330f76bd0fb8e2c0fbf2e3dfe6350bac266b",
+          "pruned_ppm": "gameplay-0017.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-jill/native-post-detour-jill/review/gameplay-0020.png",
+          "reviewed_fullsize": true,
+          "sha256": "1af78668de1e0e78ca26d8763008dbe07dafdaf2f6b031575411aa66a9cda779",
+          "pruned_ppm": "gameplay-0020.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        }
+      ],
+      "actual_turns": [
+        3040,
+        0
+      ],
+      "native_crash_log": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7E247B7A ====\nEIP=7E247B7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E78 ECX=01FAE820 EDX=00000000 ESI=00355A40 EDI=003F1AD8\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7E230000)\n  #00 call_vectored_handlers+0x106 (0x7ED1BB6A)\n  #01 dispatch_exception+0x11c (0x7ED449EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED44181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7E23D83A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7E23D915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7E2360CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+      "meaning": "Direct entry-post contact, then ordinary south/east detour and continued clear-lane ascent reaches landing. One initial player fixture and heading-only turns; no further position warp."
+    },
+    "s4_chris": {
+      "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-chris/native-post-detour-chris",
+      "result": {
+        "room_events": [
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            11,
+            2,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 2,
+        "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+        "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 63.25,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Lower front-post contact and clear-lane detour, one initial player fixture; heading-only turns and ordinaryUp, no QA walker. Actual contact/clearance/endpoints and frames require review.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "actor": "chris",
+        "cases": [
+          {
+            "name": "front-post-contact-then-clear-lane-detour",
+            "start": [
+              2972,
+              0,
+              17800,
+              0
+            ],
+            "limits": "OrdinaryUp into visible entry post, south/east detour by heading-only turns, then remain on clear lane through lower flight into landing. No attempt to put body centre inside handrail clearance."
+          }
+        ],
+        "steps_completed": 20,
+        "steps_total": 20
+      },
+      "inspect_points": [
+        {
+          "seq": 6,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            2972,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3229,
+            0,
+            17800
+          ]
+        },
+        {
+          "seq": 13,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            3186,
+            0,
+            18797
+          ]
+        },
+        {
+          "seq": 16,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            5496,
+            -1753,
+            18797
+          ]
+        },
+        {
+          "seq": 19,
+          "stage": 1,
+          "room": "0B",
+          "point": [
+            10406,
+            -4073,
+            18797
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-chris/native-post-detour-chris/review/gameplay-0007.png",
+          "reviewed_fullsize": true,
+          "sha256": "d9856d887c59feadf5f334d864335fda7daec2ddcabf06d5aa89f171a779d978",
+          "pruned_ppm": "gameplay-0007.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-chris/native-post-detour-chris/review/gameplay-0010.png",
+          "reviewed_fullsize": true,
+          "sha256": "6696a7d02183fd4d8b0c00260c9c4e5749641003349de7e1c5d4c624079c908e",
+          "pruned_ppm": "gameplay-0010.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-chris/native-post-detour-chris/review/gameplay-0017.png",
+          "reviewed_fullsize": true,
+          "sha256": "0dc9a25e536790044d2f24328f9645b7e6ed1d9c656098ea682f9e3a153aa7d6",
+          "pruned_ppm": "gameplay-0017.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-post-detour-s4-chris/native-post-detour-chris/review/gameplay-0020.png",
+          "reviewed_fullsize": true,
+          "sha256": "50e20984d4a0553cb4669f8bc1a76c377b9e6c87f4d569e6ca625b011c909cc1",
+          "pruned_ppm": "gameplay-0020.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        }
+      ],
+      "actual_turns": [
+        3040,
+        0
+      ],
+      "native_crash_log": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7DCFCB7A ====\nEIP=7DCFCB7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E78 ECX=01FAE820 EDX=00000000 ESI=00355B38 EDI=003F1AD8\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7DCE0000)\n  #00 call_vectored_handlers+0x106 (0x7ED28B6A)\n  #01 dispatch_exception+0x11c (0x7ED519EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED51181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7DCF283A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7DCF2915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7DCEB0CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+      "meaning": "Direct entry-post contact, then ordinary south/east detour and continued clear-lane ascent reaches landing. One initial player fixture and heading-only turns; no further position warp."
+    }
+  },
+  "s3_status": "terminal0,38/38; route never reached landing",
+  "s4_status": "both actors terminal0,20/20, actual landing endpoints verified"
+}

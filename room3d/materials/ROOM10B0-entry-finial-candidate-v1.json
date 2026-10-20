@@ -1,0 +1,809 @@
+{
+  "status": "PRIVATE M smoother finial and extended approach; Chris lower clear lanes18150/18846/19800 verified,17800 still blocked",
+  "baseline": "Exact L from ROOM10B0-entry-stair-candidate-v1.json",
+  "exact_spec_patch": {
+    "object": {
+      "297": {
+        "kind": "globe",
+        "at": [
+          3655,
+          17520
+        ],
+        "y": -2140,
+        "radius": 110,
+        "rings": 12,
+        "segments": 24,
+        "precision": 3,
+        "material": "wood.rail.vertical",
+        "group": "solid.newel"
+      }
+    }
+  },
+  "trial": {
+    "previous_finial": {
+      "kind": "globe",
+      "at": [
+        3655,
+        17520
+      ],
+      "y": -2140,
+      "radius": 110,
+      "rings": 6,
+      "segments": 10,
+      "precision": 3,
+      "material": "wood.rail.vertical",
+      "group": "solid.newel"
+    },
+    "new_finial": {
+      "kind": "globe",
+      "at": [
+        3655,
+        17520
+      ],
+      "y": -2140,
+      "radius": 110,
+      "rings": 12,
+      "segments": 24,
+      "precision": 3,
+      "material": "wood.rail.vertical",
+      "group": "solid.newel"
+    },
+    "rows": [
+      {
+        "room": "room10b0",
+        "triangles": 189521,
+        "changed_labels": [
+          "object.297 globe"
+        ],
+        "other_xyz_rgb_uv_material_exact": true,
+        "map_bytes_exact": true,
+        "finial_strict_float32_closed_opposed_no_degenerate_positive_volume": true,
+        "finial_volume": 5417922.322096646
+      },
+      {
+        "room": "room2070",
+        "triangles": 189521,
+        "changed_labels": [
+          "object.297 globe"
+        ],
+        "other_xyz_rgb_uv_material_exact": true,
+        "map_bytes_exact": true,
+        "finial_strict_float32_closed_opposed_no_degenerate_positive_volume": true,
+        "finial_volume": 5417922.322096646
+      }
+    ],
+    "physical_pair_exact": true,
+    "limits": [
+      "Private candidate, no stair source-fidelity acceptance.",
+      "Previous L walking evidence is for L exact meshes; M finial-only change has no new native credit yet.",
+      "No production compact export/main/install/returns adoption."
+    ]
+  },
+  "freeze": {
+    "compact_models": [
+      {
+        "room": "room10b0",
+        "triangles": 189521,
+        "raw_vertices": 375431,
+        "emitted_vertices": 262626,
+        "raw_uvs": 375431,
+        "emitted_uvs": 68910,
+        "raw_bytes": 32010216,
+        "indexed_bytes": 20545245,
+        "all_decoded_faces_rgb_uv_material_winding_maps_exact": true
+      },
+      {
+        "room": "room2070",
+        "triangles": 189521,
+        "raw_vertices": 375431,
+        "emitted_vertices": 262626,
+        "raw_uvs": 375431,
+        "emitted_uvs": 68910,
+        "raw_bytes": 31675351,
+        "indexed_bytes": 20317012,
+        "all_decoded_faces_rgb_uv_material_winding_maps_exact": true
+      }
+    ],
+    "profiles": [
+      {
+        "room": "room10b0",
+        "mesh_sha256": "a00b7e8cedff17355c23187eb4a068ad5babaa1090b6ec24879ce00c651779cb",
+        "stairs_sha256": "8ad4cb36b77c2207db15658a295cb34f22ba63718cca1339084e3dc74893e3f6"
+      },
+      {
+        "room": "room10b1",
+        "mesh_sha256": "a00b7e8cedff17355c23187eb4a068ad5babaa1090b6ec24879ce00c651779cb",
+        "stairs_sha256": "60c477066d2b3fa9e7c869ae084335727a6ee90fb4a66d9e34b6aa6172c181b0"
+      },
+      {
+        "room": "room2070",
+        "mesh_sha256": "442005d515eeb9c16bd908375709624c276bfdac81e1d7aa29ef540d59f1f9dc",
+        "stairs_sha256": "2ab8c66f4a1726a98126531a787fb386a71f5d59f3d6440b14bc32ac65dfb8fb"
+      },
+      {
+        "room": "room2071",
+        "mesh_sha256": "442005d515eeb9c16bd908375709624c276bfdac81e1d7aa29ef540d59f1f9dc",
+        "stairs_sha256": "5d8105d5b480779eb532bd9d862b0a6b6cf6db51606b30390bec4665512d28ae"
+      }
+    ],
+    "limits": [
+      "PRIVATE indexed serialization/native fixture only, not canonical exporter/adoption/install.",
+      "Hint adaptation must be inspected for shrinkage and actual fullwidth traversal tested; freeze is not walking acceptance."
+    ]
+  },
+  "post_free_review": {
+    "views": [
+      {
+        "name": "front",
+        "eye": [
+          3655.0,
+          -1125.0,
+          15520.0
+        ],
+        "target": [
+          3655.0,
+          -1125.0,
+          17520.0
+        ],
+        "focal": 150
+      },
+      {
+        "name": "back",
+        "eye": [
+          3655.0,
+          -1125.0,
+          19520.0
+        ],
+        "target": [
+          3655.0,
+          -1125.0,
+          17520.0
+        ],
+        "focal": 150
+      },
+      {
+        "name": "west",
+        "eye": [
+          1655.0,
+          -1125.0,
+          17520.0
+        ],
+        "target": [
+          3655.0,
+          -1125.0,
+          17520.0
+        ],
+        "focal": 150
+      },
+      {
+        "name": "east",
+        "eye": [
+          5655.0,
+          -1125.0,
+          17520.0
+        ],
+        "target": [
+          3655.0,
+          -1125.0,
+          17520.0
+        ],
+        "focal": 150
+      },
+      {
+        "name": "above",
+        "eye": [
+          4255.0,
+          -3125.0,
+          16020.0
+        ],
+        "target": [
+          3655.0,
+          -1125.0,
+          17520.0
+        ],
+        "focal": 150
+      },
+      {
+        "name": "below",
+        "eye": [
+          4255.0,
+          875.0,
+          16020.0
+        ],
+        "target": [
+          3655.0,
+          -1125.0,
+          17520.0
+        ],
+        "focal": 150
+      }
+    ],
+    "reviewed": [
+      "front",
+      "back",
+      "west",
+      "east",
+      "above",
+      "below"
+    ],
+    "limits": "All6 actually reviewed full size. Rounded finial smoother, cap/collar contacts retained, back/below dark limit grain credit; no whole-stair/source acceptance."
+  },
+  "navigation_change": "Approach begins root-1400 rather than root-480 to cover corridor collision seen in L; same widths retained. Needs actual native verification.",
+  "scripts": {
+    "polish_entry_finial_m.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json,copy,re,shutil,numpy as np\nR=Path.cwd();B=R.parents[2];L=B/'build/qa/mansion-codex/polish-20261020-entry-stair-l';Q=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';Q.mkdir(exist_ok=False);D=Q/'readings';D.mkdir();sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'))\nimport room3d_reading as M\nfrom storage_keyhole_verify_v45 import read\nfrom room3d_mansion_lighting import export_profile\ns=M.load_reading(L/'readings/ROOM10B0.toml');old=copy.deepcopy(s['object'][297]);s['object'][297].update(rings=12,segments=24)\nt=(L/'readings/ROOM10B0.toml').read_text();blocks=list(re.finditer(r'^\\[\\[object\\]\\].*?(?=^\\[|\\Z)',t,re.M|re.S));m=blocks[297];block=m.group();assert 'rings = 6' in block and 'segments = 10'in block;block=block.replace('rings = 6','rings = 12').replace('segments = 10','segments = 24');t=t[:m.start()]+block+t[m.end():];(D/'ROOM10B0.toml').write_text(t);shutil.copy2(L/'readings/ROOM2070.toml',D/'ROOM2070.toml');assert M.load_reading(D/'ROOM10B0.toml')==s\nmodels={};rows=[]\nfor room,dy in [('room10b0',0),('room2070',6800)]:\n out=Q/room;out.mkdir();builder=M.Builder(M.load_reading(D/(room.upper()+'.toml')),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT');mesh=builder.build();obj=out/(room+'.obj');obj.write_text('\\n'.join(mesh.lines)+'\\n');obj.with_suffix('.cameras').write_text(builder.hides_text())\n for p in (L/room).iterdir():\n  if p.suffix in ['.png','.mtl','.layout']:\n   if p.suffix=='.png':(out/p.name).hardlink_to(p)\n   else:shutil.copy2(p,out/p.name)\n export_profile(R/'room3d/lighting'/(room.upper()+'.toml'),D,B/'assets',obj.with_suffix('.lights'))\n actual,polys,maps=read(obj,dy);prior,_,pm=read(L/room/(room+'.obj'),dy);changed=[lab for lab in prior if prior[lab]!=actual[lab]];assert changed==['object.297 globe'],changed;assert maps==pm\n edges=Counter();vol=0;lab='object.297 globe'\n for _,p in polys[lab]:\n  vv=list(map(tuple,p));assert len(set(vv))==len(vv)\n  for j in range(1,len(p)-1):assert np.linalg.norm(np.cross(p[j]-p[0],p[j+1]-p[0]))>1e-8;vol+=np.dot(p[0],np.cross(p[j],p[j+1]))/6\n  for a,b in zip(vv,vv[1:]+vv[:1]):edges[a,b]+=1\n assert all(v==1 and edges[b,a]==1 for(a,b),v in edges.items())and vol>0\n triangles=sum(len(l.split())-3 for l in mesh.lines if l.startswith('f '));assert triangles<=190000\n models[room]=actual;rows.append(dict(room=room,triangles=triangles,changed_labels=changed,other_xyz_rgb_uv_material_exact=True,map_bytes_exact=True,finial_strict_float32_closed_opposed_no_degenerate_positive_volume=True,finial_volume=vol))\nassert models['room10b0']==models['room2070'];(Q/'source-spec-lower.json').write_text(json.dumps(s,indent=2)+'\\n');(Q/'trial.json').write_text(json.dumps(dict(previous_finial=old,new_finial=s['object'][297],rows=rows,physical_pair_exact=True,limits=['Private candidate, no stair source-fidelity acceptance.','Previous L walking evidence is for L exact meshes; M finial-only change has no new native credit yet.','No production compact export/main/install/returns adoption.']),indent=2)+'\\n');print('M finial-only pair built, exact other faces and strict closure verified',rows,flush=True)\n",
+    "polish_entry_finial_freeze_m.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';C=Q/'compact-serialization-probe';C.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'))\nfrom storage_keyhole_verify_v45 import read\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import build,publish,mesh_path,seam_geometry\nfrom adapt_stair_navigation import fingerprint\nrows=[]\nfor name in ['room10b0','room2070']:\n source=Q/name/(name+'.obj');dest=C/name;dest.mkdir();vs={};uvs={};vi={};ui={};nv=nu=0;lines=[];triangles=0\n for line in source.read_text().splitlines():\n  w=line.split()\n  if w and w[0]in('v','vt'):\n   if w[0]=='v':nv+=1;tab=vs;remap=vi;idx=nv\n   else:nu+=1;tab=uvs;remap=ui;idx=nu\n   if line not in tab:tab[line]=len(tab)+1;lines.append(line)\n   remap[idx]=tab[line]\n  elif w and w[0]=='f':\n   refs=[]\n   for token in w[1:]:\n    a,b=map(int,token.split('/'));assert a>0 and b>0;refs.append(f'{vi[a]}/{ui[b]}')\n   lines.append('f '+' '.join(refs));triangles+=len(refs)-2\n  else:lines.append(line)\n obj=dest/(name+'.obj');obj.write_text('\\n'.join(lines)+'\\n')\n for p in source.parent.iterdir():\n  if p.suffix!='.obj':(dest/p.name).symlink_to(p.resolve())\n a,_,am=read(source);b,_,bm=read(obj);assert a==b and am==bm\n assert triangles<=190000 and len(vs)<=380000 and obj.stat().st_size<=24*1024*1024\n rows.append(dict(room=name,triangles=triangles,raw_vertices=nv,emitted_vertices=len(vs),raw_uvs=nu,emitted_uvs=len(uvs),raw_bytes=source.stat().st_size,indexed_bytes=obj.stat().st_size,all_decoded_faces_rgb_uv_material_winding_maps_exact=True))\nassert seam_geometry(C/'room10b0/room10b0.obj',6800)==seam_geometry(C/'room2070/room2070.obj')\n(Q/'built').mkdir(exist_ok=False)\nfor code in ['10b','207']:\n name='room'+code+'0';source=C/name/(name+'.obj');(Q/'built'/name).symlink_to(source.parent,target_is_directory=True)\n for v in [0,1]:install_room_fixture(source,Q/('mods/Stage'+code[0]),'room'+code+str(v))\n# Private hints follow this candidate's actual16tread geometry and local landing.\ntrial=json.loads((B/'build/qa/mansion-codex/polish-20261020-entry-stair-l/trial.json').read_text());root=trial['continuous_fit']['root_x'];head=trial['continuous_fit']['head_x'];top=trial['continuous_fit']['top_y'];cx=9675.;z=18846.\nramps=[([root-1400,0,z],[root,0,z],1386),([root,0,z],[head,top,z],1386),([head,top,z],[cx,top,z],1386),([cx,top,z],[10850,top,z],1386),([cx,top,z],[cx,top,17100],1175),([cx,top,17100],[cx,-6800,13300],1175),([cx,-6800,13300],[cx,-6800,12300],1175)]\n# Retain the full gallery, both end corridors and lower passages from the owned\n# source profile. First eight original stair-specific rows are replaced above.\nold=[line.split()for line in(R/'room3d/stairs/room10b0.stairs').read_text().splitlines()if line.startswith('ramp ')]\nfor words in old[8:]:\n v=list(map(float,words[1:]));a,b,width=v[:3],v[3:6],v[6]\n for p in[a,b]:\n  if p[0]==9850:p[0]=cx\n ramps.append((a,b,width))\nP=Q/'profiles';P.mkdir(exist_ok=False)\nfor code,dy,portal,seam in[('10b',0,[1,cx,-6800,12500,150],6800),('207',6800,[3,2950,6800,18846,350],-6800)]:\n lines=['RE1STAIRS 4','# Private L exact candidate: full widths, local landing rebuilt, storey separation preserved.']\n for a,b,width in ramps:\n  a,b=list(a),list(b);a[1]+=dy;b[1]+=dy;lines.append('ramp '+' '.join(f'{x:.6f}'for x in[*a,*b,width]))\n lines+=['portal '+' '.join(map(str,portal)),f'seam {portal[0]} {seam}'];(P/('room'+code+'0.stairs')).write_text('\\n'.join(lines)+'\\n')\nreport=build(B/'assets/USA',Q/'mods',P,Q/'navigation',['10b']);assert len(report['profiles'])==4;publish(Q/'navigation',Q/'mods',report)\nfrozen=[]\nfor row in report['profiles']:\n name=row['room'];mesh=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(mesh,dest,name);assert f'mesh_fnv1a32 {fingerprint(mesh.read_bytes()):08x}'in(dest/(name+'.stairs')).read_text();frozen.append(dict(room=name,mesh_sha256=hashlib.sha256(mesh.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest()))\n(Q/'freeze-proof.json').write_text(json.dumps(dict(compact_models=rows,profiles=frozen,limits=['PRIVATE indexed serialization/native fixture only, not canonical exporter/adoption/install.','Hint adaptation must be inspected for shrinkage and actual fullwidth traversal tested; freeze is not walking acceptance.']),indent=2)+'\\n');print('L private indexed4character/storey fixtures frozen with exact navigation bindings',flush=True)\n",
+    "polish_entry_post_free_m.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-entry-finial-m';O=Q/'entry-post-free-corrected';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\nscene=load_scene(Q/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());names={f'object.{i}'for i in[294,295,296,297,*range(325,345)]};ids=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(ids)==24;draws=[]\nfor d in scene.draws:\n keep=np.isin(d.labels,ids)\n if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in['positions','uvs','colors','labels','shell','materials']}))\nr=Renderer(replace(scene,draws=draws),width=1280,height=960);target=np.array([3655,-1125,17520],float);records=[]\nfor name,offset in[('front',[0,0,-2000]),('back',[0,0,2000]),('west',[-2000,0,0]),('east',[2000,0,0]),('above',[600,-2000,-1500]),('below',[600,2000,-1500])]:\n eye=target+offset;Image.fromarray(r.render(eye,target,150)).save(O/(name+'.png'));records.append(dict(name=name,eye=eye.tolist(),target=target.tolist(),focal=150))\nr.release();(O/'poses.json').write_text(json.dumps(dict(views=records,reviewed=[],limits='Initial4axialsideviews clippedbase; these widerposes must be reviewed. Initial axialabove/below only showedcap/base, no shaftcredit.'),indent=2)+'\\n');print('Six corrected fullpost/oblique free views rendered',flush=True)\n",
+    "polish_entry_lower_walk_m.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-entry-finial-m'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in ('chris','jill')\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,z in [('front',17800),('centre',18846),('back',19800)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player 2972 0 {z} 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,4500]]),dict(command='inspect',after=5,current=True),dict(command='capture',current=True)]\n cases.append(dict(name=name,starting_fixture=[2972,0,z,0],first_step=first,expected='Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success.'))\nout=Q/('normal-lower-'+actor);assert not out.exists();driver=ReadyDriver(steps,1,0x0b)\n(Q/('normal-lower-'+actor+'-scenario.json')).write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nresult.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+    "polish_entry_frontclear_walk_m.py": "from pathlib import Path\nimport os, sys, json, re\n\nR = Path.cwd()\nB = R.parents[2]\nQ = B / 'build/qa/mansion-codex/polish-20261020-entry-finial-m'\nsys.path.insert(0, str(R / 'tools'))\nfrom check_room3d_runtime import run\nfrom check_modern_gameplay_runtime import Driver\n\nclass ReadyDriver(Driver):\n    def __call__(self, out, log, send_keys):\n        # Always release held input at the destination, even while its lighting\n        # worker is preparing. Gating must never extend a movement command.\n        if self.stop_on_room is not None:\n            stage, room, offset = self.stop_on_room\n            if f'[modern-stairs] loaded stage={stage} room={room:02X} ' in log[offset:]:\n                send_keys([])\n                self.stop_on_room = None\n        if self.index < len(self.steps):\n            step = self.steps[self.index]\n            needs_ready = 'keys' in step or step.get('command') in ('inspect', 'capture')\n            latest = log.rfind('[room3d] loaded ')\n            segment = log[latest:] if latest >= 0 else ''\n            if needs_ready and not all(s in segment for s in (\n                '[modern-light] background preparation ready', '[room3d] texture stream ready:')):\n                return False\n        return super().__call__(out, log, send_keys)\n\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in ('chris','jill')\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,z in [('front-clear',18150)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player 2972 0 {z} 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,4500]]),dict(command='inspect',after=5,current=True),dict(command='capture',current=True)]\n cases.append(dict(name=name,starting_fixture=[2972,0,z,0],first_step=first,expected='Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success.'))\nout=Q/('normal-lower-frontclear-'+actor);assert not out.exists();driver=ReadyDriver(steps,1,0x0b)\n(Q/('normal-lower-frontclear-'+actor+'-scenario.json')).write_text(json.dumps(steps,indent=2)+'\\n')\nresult=run(R/'build/windows-cross/residentevil.exe',B/'assets',Q/'fixtures/room10b0/room10b0.obj',out,timeout=300,target_room=0x0b,stage=1,character=actor,gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds'])\nresult.update(actor=actor,cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.')\n(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n"
+  },
+  "evidence_root": "build/qa/mansion-codex/polish-20261020-entry-finial-m",
+  "evidence_sha256": {
+    "source-spec-lower.json": "e5eebdbe568c49300b9d16a8603b2dbb1d6a0856d192324635a770235db51f0a",
+    "trial.json": "ea483e705c2f1ff43ae2df88018f3f947c7bd0e15fbd0edd9ab77d7542e55a18",
+    "freeze-proof.json": "2429b3cebc4a2ef0b9b93715f5946c7de95cc9669c0e12ced346d24b52831978",
+    "profiles/room10b0.stairs": "76c570dcc5afa0a7e9530a1eb4a62c5594fa0151ec016a9b1efe3002372e8abe",
+    "profiles/room2070.stairs": "398427c80d8aa8cc1af3b86136c0a9b48bcd345cb1b4f108963e59d45c8105d1",
+    "entry-post-free-corrected/poses.json": "cbd86a6f0f1afcf1e61bb64f58ef4c35fd6fe20cb416ae87282cd8db05566599",
+    "normal-lower-chris/result.json": "0c4325541743c869584baa4aa1a6fb3460d4565b1e7d14d3265bfc5dac5c3f44",
+    "normal-lower-chris/re1_debug.log": "8581f2e34f77cf018f6bde07dbe3b3710c9fb39f78c18bb09dc4aa2029adaef1",
+    "normal-lower-chris/raw-prune-proof.json": "2f59a189fc2291639ae6c9f94f2d348bada7b7afa26179d66ecdacee595996b8",
+    "normal-lower-frontclear-chris/result.json": "06d616c6c85f83ae0cf813c95d6816755b275f231970014d7ce61ebd15d205b3",
+    "normal-lower-frontclear-chris/re1_debug.log": "5f85b3641771c5476e6938017afd041d7c1b4cd5b02db7ca5038a87ac9e86e85",
+    "normal-lower-frontclear-chris/gameplay-0007.png": "ebb8333601dca0c786edaa2a01a14da0ca50fe061dcedc4d89063d62411eba51",
+    "normal-lower-frontclear-chris/gameplay-0010.png": "109a39f089b408d523976dcdb1d2ca338d3e406edc41ab686ae2612be4b95e21"
+  },
+  "limits": [
+    "No M full-model audit yet; L audit had397objects/one10-sided globe failure.",
+    "Source tread geometry still provisional; L walking evidence does not establish M current navigation.",
+    "No adopted readings/returns/main/install changes. All22rooms unaccepted.",
+    "Owner60 delivered220/226 on main9a49f1e; not yet merged/applied to M. Private compact copies are not a production-export claim.",
+    "Owner #60 delivered compact_obj and uv_box_frame on main9a49f1e. Not yet merged/used by this candidate; next build must merge."
+  ],
+  "native_lower_chris": {
+    "raw_result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 2,
+      "mesh_sha256": "a00b7e8cedff17355c23187eb4a068ad5babaa1090b6ec24879ce00c651779cb",
+      "executable_sha256": "ab65b407366f5aed340e5b08bb42da3d6d41a94d594f1005f78fb12a21bb8aaf",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 83.11,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "front",
+          "starting_fixture": [
+            2972,
+            0,
+            17800,
+            0
+          ],
+          "first_step": 2,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "centre",
+          "starting_fixture": [
+            2972,
+            0,
+            18846,
+            0
+          ],
+          "first_step": 10,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        },
+        {
+          "name": "back",
+          "starting_fixture": [
+            2972,
+            0,
+            19800,
+            0
+          ],
+          "first_step": 18,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        }
+      ],
+      "steps_completed": 26,
+      "steps_total": 26
+    },
+    "intended_all_lanes_passed": false,
+    "actual_endpoints": {
+      "front": [
+        3229,
+        0,
+        17800
+      ],
+      "centre": [
+        10406,
+        -4073,
+        18846
+      ],
+      "back": [
+        10406,
+        -4073,
+        19800
+      ]
+    },
+    "findings": "Centre and back ordinary held-Up reach landing; front17800 blocked near entry post. All6captured PNGs directly reviewed fullsize: front unchanged stair view, centre/back actor at landing wall. No fine rail/material acceptance.",
+    "reviewed": [
+      "gameplay-0007.png",
+      "gameplay-0010.png",
+      "gameplay-0015.png",
+      "gameplay-0018.png",
+      "gameplay-0023.png",
+      "gameplay-0026.png"
+    ],
+    "light_and_textures": "Light ready before captured inspection;49 full textures,0failures."
+  },
+  "navigation_support": {
+    "room10b0": {
+      "scope": "Sampled walkable floor support only; collision and runtime checks are separate.",
+      "mesh": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-entry-finial-m/mods/Stage1/room10b0.obj",
+      "profile": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-entry-finial-m/navigation.staging-h5qm0z3w/Stage1/room10b0.stairs",
+      "mesh_sha256": "a00b7e8cedff17355c23187eb4a068ad5babaa1090b6ec24879ce00c651779cb",
+      "profile_sha256": "e13c4efc1d5e2575d40960e9c9a5e64a675053af447c88c1ea15cc767705ef1c",
+      "samples": 1401,
+      "unsupported": 0,
+      "maximum_nearest_error": 127.5,
+      "tolerance": 200,
+      "failures": [],
+      "passed": true,
+      "source_profile_sha256": "76c570dcc5afa0a7e9530a1eb4a62c5594fa0151ec016a9b1efe3002372e8abe",
+      "mesh_fnv1a32": "965c0bcb",
+      "adaptation": [
+        {
+          "line": 3,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": -127.5
+        },
+        {
+          "line": 4,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -127.5,
+          "height_end": -4073.0
+        },
+        {
+          "line": 5,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -4073.0,
+          "height_end": -4073.0
+        },
+        {
+          "line": 6,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -4073.0,
+          "height_end": -4073.0
+        },
+        {
+          "line": 7,
+          "old_width": 1175.0,
+          "width": 1175.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -4073.0,
+          "height_end": -4177.5
+        },
+        {
+          "line": 8,
+          "old_width": 1175.0,
+          "width": 1175.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -4177.5,
+          "height_end": -6800.0
+        },
+        {
+          "line": 9,
+          "old_width": 1175.0,
+          "width": 1175.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -6800.0,
+          "height_end": -6800.0
+        },
+        {
+          "line": 10,
+          "old_width": 1295.0,
+          "width": 1295.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -6800.0,
+          "height_end": -6800.0
+        },
+        {
+          "line": 11,
+          "old_width": 1145.0,
+          "width": 1145.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -6800.0,
+          "height_end": -6800.0
+        },
+        {
+          "line": 12,
+          "old_width": 1035.0,
+          "width": 1035.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -6800.0,
+          "height_end": -6800.0
+        },
+        {
+          "line": 13,
+          "old_width": 864.0,
+          "width": 864.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": -6800.0,
+          "height_end": -6800.0
+        },
+        {
+          "line": 14,
+          "old_width": 1425.0,
+          "width": 1425.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        },
+        {
+          "line": 15,
+          "old_width": 1900.0,
+          "width": 1900.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        }
+      ]
+    },
+    "room2070": {
+      "scope": "Sampled walkable floor support only; collision and runtime checks are separate.",
+      "mesh": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-entry-finial-m/mods/Stage2/room2070.obj",
+      "profile": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-entry-finial-m/navigation.staging-h5qm0z3w/Stage2/room2070.stairs",
+      "mesh_sha256": "442005d515eeb9c16bd908375709624c276bfdac81e1d7aa29ef540d59f1f9dc",
+      "profile_sha256": "095b694c98a7c9faf84ad3313d32eafa364da138d44f131f8e9c8f1d5cdbcf9e",
+      "samples": 1401,
+      "unsupported": 0,
+      "maximum_nearest_error": 127.5,
+      "tolerance": 200,
+      "failures": [],
+      "passed": true,
+      "source_profile_sha256": "398427c80d8aa8cc1af3b86136c0a9b48bcd345cb1b4f108963e59d45c8105d1",
+      "mesh_fnv1a32": "75c530ed",
+      "adaptation": [
+        {
+          "line": 3,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 6800.0,
+          "height_end": 6672.5
+        },
+        {
+          "line": 4,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 6672.5,
+          "height_end": 2727.0
+        },
+        {
+          "line": 5,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 2727.0,
+          "height_end": 2727.0
+        },
+        {
+          "line": 6,
+          "old_width": 1386.0,
+          "width": 1386.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 2727.0,
+          "height_end": 2727.0
+        },
+        {
+          "line": 7,
+          "old_width": 1175.0,
+          "width": 1175.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 2727.0,
+          "height_end": 2622.5
+        },
+        {
+          "line": 8,
+          "old_width": 1175.0,
+          "width": 1175.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 2622.5,
+          "height_end": 0.0
+        },
+        {
+          "line": 9,
+          "old_width": 1175.0,
+          "width": 1175.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        },
+        {
+          "line": 10,
+          "old_width": 1295.0,
+          "width": 1295.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        },
+        {
+          "line": 11,
+          "old_width": 1145.0,
+          "width": 1145.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        },
+        {
+          "line": 12,
+          "old_width": 1035.0,
+          "width": 1035.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        },
+        {
+          "line": 13,
+          "old_width": 864.0,
+          "width": 864.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 0.0,
+          "height_end": 0.0
+        },
+        {
+          "line": 14,
+          "old_width": 1425.0,
+          "width": 1425.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 6800.0,
+          "height_end": 6800.0
+        },
+        {
+          "line": 15,
+          "old_width": 1900.0,
+          "width": 1900.0,
+          "lateral_shift": 0,
+          "retained_range": [
+            0.0,
+            1.0
+          ],
+          "height_start": 6800.0,
+          "height_end": 6800.0
+        }
+      ]
+    }
+  },
+  "front_clear_native": {
+    "raw_result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          3,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 3,
+      "mesh_sha256": "a00b7e8cedff17355c23187eb4a068ad5babaa1090b6ec24879ce00c651779cb",
+      "executable_sha256": "ab65b407366f5aed340e5b08bb42da3d6d41a94d594f1005f78fb12a21bb8aaf",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 53.09,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Three explicit starting fixtures and ordinary held Up; no walker or teleport used for any lower ascent. Needs actual endpoint and full-size frame review. Source fidelity and full-room acceptance separate.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "chris",
+      "cases": [
+        {
+          "name": "front-clear",
+          "starting_fixture": [
+            2972,
+            0,
+            18150,
+            0
+          ],
+          "first_step": 2,
+          "expected": "Ordinary Up east across actual lower sixteen treads into landing; inspect position/height rather than assuming success."
+        }
+      ],
+      "steps_completed": 10,
+      "steps_total": 10
+    },
+    "scope_correction": "One front-clear starting fixture, not three. Script retained generic three-case scope text; actual cases list contains only this one lane.",
+    "actual_endpoint": [
+      10406,
+      -4073,
+      18150
+    ],
+    "passed_intended_ascent": true,
+    "reviewed_fullsize": [
+      "gameplay-0007.png",
+      "gameplay-0010.png"
+    ],
+    "findings": "Front clear lane ordinary held-Up reaches landing. Actual native PNGs reviewed: stairs/post and actor at lower start, actor against landing wall at end. No fine-art acceptance; original17800lane remains blocked and needs detour assessment."
+  },
+  "owner_handoff": {
+    "mail": 60,
+    "main": "9a49f1e",
+    "features": [
+      "compact_obj",
+      "uv_box_frame"
+    ],
+    "next": "Merge before next build; adopt production export/rail UV frame with parity and visual checks."
+  }
+}

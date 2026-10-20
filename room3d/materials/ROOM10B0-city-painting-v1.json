@@ -1,0 +1,14 @@
+{
+  "status": "Adopted component in owned branch; whole-room gates open; not installed",
+  "generator": "built-in image_gen",
+  "asset": "build/texgen/library/codex-stairwell-city-painting-v1.png",
+  "sha256": "198f511f832f0769910b2bf64f2743f206d131d49a78baa054a6fdc6df5fdf6d",
+  "prompt": "Use case: precise-object-edit. Asset type: complete diffuse canvas UV image for a framed city landscape in a faithful 3D reconstruction of the Resident Evil mansion. Image1 is the rectified original UV view: its RIGHT HALF contains the real picture, while its LEFT HALF is an unwanted photographed brown room wall. Image2 is source context only, showing the framed picture partly hidden by a wall. Restore ONE complete clean rectangular architectural city panorama by replacing the entire left brown wall area with a natural continuation of the SAME city scene. Preserve the right-side composition: muted dark blue-green sky, two horizontal groups of pale cumulus clouds, distant town/horizon, a pale cream stone palace with a square tower and dark pointed pyramid roof around 68 percent of the full image width, pale multi-storey facades, dark foreground trees below. Keep the tower and recognisable existing palace at their UV positions and orientation in image1; do not mirror it or move tower to centre. Restore fine credible architectural detail and subtle surface variation; no streaks, blurred vertical column extensions or procedural patterns. Match source subdued cool blue-green, cream and deep natural green colours. Foreground trees retain readable detail rather than pure black. Realistic landscape reproduction matching source imagery, with very subtle matte canvas surface, not exaggerated impasto or cartoon. Complete scene edge-to-edge, landscape aspect about 1.42:1. NO room wall, wooden frame, border, lamp, room perspective, glare, vignette, lettering, signature or watermark. Neutral diffuse scan lighting; the game's lighting supplies room shadows. High-resolution fine detail suitable for close inspection. The hidden left panorama is reconstructed, not an invented unrelated scene; no extra landmark tower, church, mountain or foreground person.",
+  "reference": "build/qa/mansion-codex/10b0/city-source-probe-v46/camera6-unoccluded-diagnostic.png",
+  "limits": [
+    "Camera6 provides only a partial readable panorama; hidden region is reconstruction, not recovered original pixels.",
+    "Native close pose crops picture, corner has actor occlusion; no whole-frame native acceptance.",
+    "Static lighting makes hidden backs very dark; neutral diagnostic views verify texture coverage only."
+  ],
+  "evidence": "build/qa/mansion-codex/polish-20261019-city/physical-trial-c"
+}

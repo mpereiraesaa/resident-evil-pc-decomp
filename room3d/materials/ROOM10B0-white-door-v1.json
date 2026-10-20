@@ -1,0 +1,25 @@
+{
+  "status": "Candidate adopted in owned readings for full validation; not installed or accepted.",
+  "generator": "built-in image_gen",
+  "prompt": "Use case: precise-object-edit. Asset type: diffuse albedo UV atlas for an existing mansion four-panel painted door mesh. Image1 is the edit target. Restore it as crisp realistic smooth satin pale cool grey painted timber, with extremely fine restrained wood grain visible beneath thin paint. Preserve the original cool grey colour identity, not white plastic, green or yellow. Remove the baked dark lower half, lamp hotspot and directional shadows so all four panels share the same neutral diffuse illumination. Keep EXACT square atlas composition and every original stile, rail, panel and moulding boundary: four panels in two columns and two rows. This is a SQUARE UV atlas which the mesh stretches, not a portrait door photograph. Left outer u=.128906..439453, right outer u=.548828..861328; upper outer v=.048828..484375, lower outer v=.558594..931641. Inner left u=.167969..400391, inner right u=.587891..826172; upper inner v=.082031..455078, lower inner v=.578125..912109. Vertical natural fine grain in stiles and panel fields; horizontal direction on cross rails. Well-maintained period interior joinery with only very slight edge wear. No coarse raised fibers, crazing, peeling, outdoor weathering, regular procedural pinstripes or heavy scratches. Physical bevels already exist in mesh: keep moulding definition subtle, no deep black ambient occlusion bands. Leaf alone edge-to-edge, no handle, knob, keyhole, hinge, casing, jamb, wall, floor, margin, lettering or watermark. No vignette, baked shadow, bright reflection or glossy shine. High-resolution square texture.",
+  "candidate": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-b2aa3280-b543-4586-8cc3-67d1b49b65e1.png",
+  "edit_target": "build/qa/mansion-codex/polish-20261019/built/room10b0/doorart-0.png",
+  "trial": "build/qa/mansion-codex/polish-20261019/white-texture-trial-neutral",
+  "intent": "Preserve four-panel geometry and cool grey painted timber; remove soft grain and baked lower-half darkness. Physical hardware stays separate.",
+  "open": [
+    "Full close/free/source-colour review",
+    "Actual renderer validation with the room rig",
+    "Separate banded-shadow investigation using owned geometry and lighting-off comparison; no renderer edits"
+  ],
+  "asset": "build/texgen/library/codex-stairwell-white-fourpanel-v1.png",
+  "sha256": "1ceb083dccc58e8ef99b1d3045a2f99589ec895cb3e1112901b6b6bfcdbbee64",
+  "offline_trial_views_reviewed": [
+    "front",
+    "left",
+    "right",
+    "grazing",
+    "below",
+    "head",
+    "threshold"
+  ]
+}

@@ -2,4 +2,13 @@
 # Every item lives in ROOM10B0; this room changes only the vertical frame.
 room = "ROOM2070"
 title = "Mansion west stairwell 2F"
-base = { reading = "ROOM10B0", y = 6800 }
+base = { reading = "ROOM10B0", y = 6500 }
+
+# Match the measured corridor leaf while retaining the original right/Z limits.
+# Original slot1 starts16900; X16875 is body-clear but failed normal action.
+[[action_zone]]
+slot = 1
+x = 16425
+z = 9500
+width = 2375
+depth = 1700

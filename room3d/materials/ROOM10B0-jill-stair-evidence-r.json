@@ -1,0 +1,353 @@
+{
+  "status": "Three lower Jill lanes and a centre upper/reverse round trip verified on adopted O4; not full-width/room acceptance",
+  "source_commit": "bb1b096",
+  "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r",
+  "bootstrap_recipe": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-jill-bootstrap-r';Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1')];cases=[]\nfor name,zz in [('front-clear',18150),('centre',18846),('back',19800)]:\n first=len(steps);steps += [dict(command='control'),dict(command=f'player 2972 0 {zz} 0'),dict(command='aim 0 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,4500]]),dict(command='inspect',after=5,current=True),dict(command='capture',current=True)];cases.append(dict(name=name,start=[2972,0,zz,0],first_step=first))\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/'normal-lower-jill';result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures/room10b1/room10b1.obj',out,timeout=180,target_room=0x0b,stage=1,character='jill',gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor='jill',cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Three explicit starts, no QA walking path. Actual char/model/endpoints/frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+  "roundtrip_recipe": "from pathlib import Path\nimport os,sys,json,re,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r';Q.mkdir(exist_ok=False);F=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import check_room3d_runtime as M\n# Private driver setup only. Existing QaMode requests the normal debug-room\n# transition; its empty plan finishes before any test movement is dispatched.\ns=Path(M.__file__).read_text();a=s.index('                if phase == \"boot\" and boot_ready:');z=s.index('                # Match the picker',a);s=s[:a]+'''                if phase == \"boot\" and boot_ready:\n                    send_keys([])\n                    phase = \"await_mesh\"\n'''+s[z:];exec(compile(s,M.__file__,'exec'),M.__dict__)\nfrom check_modern_gameplay_runtime import Driver\nclass ReadyDriver(Driver):\n def __call__(self,out,log,send_keys):\n  if self.stop_on_room is not None:\n   stage,room,offset=self.stop_on_room\n   if f'[modern-stairs] loaded stage={stage} room={room:02X} 'in log[offset:]:send_keys([]);self.stop_on_room=None\n  if '[qa] done'not in log:return False\n  if self.index<len(self.steps):\n   step=self.steps[self.index];latest=log.rfind('[room3d] loaded ');segment=log[latest:]if latest>=0 else''\n   if ('keys'in step or step.get('command')in('inspect','capture'))and not all(v in segment for v in ['[modern-light] background preparation ready','[room3d] texture stream ready:']):return False\n  return super().__call__(out,log,send_keys)\nplan=Q/'bootstrap-plan.txt';plan.write_text('room 1 0b\\n');os.environ.update(RE1_TEST_HIDDEN='1',RE1_TEST_CONNECTED_FIXTURES=str(F/'fixtures'),RE1_GAMEPLAY_TEST_FILE='gameplay-command.txt',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',RE1_QA='1',RE1_QA_PLAN='Z:'+str(plan),RE1_QA_TURBO='0',RE1_QA_WAIT_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_LIGHTING_CACHE_DIR='Z:'+str(F/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(F/'texture-cache'))\nsteps=[dict(command='control'),dict(command='freeze 1'),dict(command='player 9675 -4073 18300 1024'),dict(command='aim -1.5707963 0.12'),dict(command='inspect'),dict(command='capture'),dict(keys=[[38,100,9000]],stop_on_room=[2,'07']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True),dict(keys=[[38,100,1500]]),dict(command='inspect',after=2,current=True),dict(command='capture',current=True),dict(command='turn 3072',current=True),dict(command='aim 1.5707963 0.12',current=True),dict(keys=[[38,100,8000]]),dict(command='inspect',after=8.5,current=True),dict(command='capture',current=True),dict(command='turn 2048',current=True),dict(command='aim 3.14159265 0.12',current=True),dict(keys=[[38,100,9000]],stop_on_room=[1,'0b']),dict(command='inspect',after=9.5,current=True),dict(command='capture',current=True)];cases=[dict(name='centre-upper-ascent-and-reverse',start=[9675,-4073,18300,1024],limits='Two heading-only fixture turns for reverse, ordinary held Up for travel; no position warp after initial start.')]\n(Q/'scenario.json').write_text(json.dumps(steps,indent=2)+'\\n');driver=ReadyDriver(steps,1,0x0b);out=Q/'normal-roundtrip-jill';result=M.run(R/'build/windows-cross/residentevil.exe',B/'assets',F/'fixtures/room10b1/room10b1.obj',out,timeout=180,target_room=0x0b,stage=1,character='jill',gameplay_driver=driver,extra_mods=[B/'build/hd-backgrounds']);result.update(actor='jill',cases=cases,steps_completed=driver.index,steps_total=len(steps),scope='Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. One explicit starting fixture for upper ascent then reverse, two heading-only turns and ordinary Up travel, no QA walker. Actual endpoints/frames require review.');(out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps(result),flush=True)\n",
+  "lower_result": {
+    "room_events": [
+      [
+        1,
+        11,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        3,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 3,
+    "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+    "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 69.09,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. Three explicit starts, no QA walking path. Actual char/model/endpoints/frames require review.",
+    "stage": 1,
+    "requested_gpu": "nvidia",
+    "actor": "jill",
+    "cases": [
+      {
+        "name": "front-clear",
+        "start": [
+          2972,
+          0,
+          18150,
+          0
+        ],
+        "first_step": 2
+      },
+      {
+        "name": "centre",
+        "start": [
+          2972,
+          0,
+          18846,
+          0
+        ],
+        "first_step": 10
+      },
+      {
+        "name": "back",
+        "start": [
+          2972,
+          0,
+          19800,
+          0
+        ],
+        "first_step": 18
+      }
+    ],
+    "steps_completed": 26,
+    "steps_total": 26
+  },
+  "verified_lower_endpoints": [
+    {
+      "sequence": 9,
+      "endpoint": [
+        10456,
+        -4073,
+        18150
+      ]
+    },
+    {
+      "sequence": 17,
+      "endpoint": [
+        10456,
+        -4073,
+        18846
+      ]
+    },
+    {
+      "sequence": 25,
+      "endpoint": [
+        10456,
+        -4073,
+        19800
+      ]
+    }
+  ],
+  "lower_frames": [
+    {
+      "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r/normal-lower-jill/review/gameplay-0007.png",
+      "reviewed_fullsize": true,
+      "sha256": "6b68b1eec4faf83349196808768b8cf2781ae854e05bfc02f1e8c8f1704e5446",
+      "removed_duplicate_ppm": "gameplay-0007.ppm",
+      "duplicate_bytes": 1229775,
+      "pixels_exact": true
+    },
+    {
+      "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r/normal-lower-jill/review/gameplay-0010.png",
+      "reviewed_fullsize": true,
+      "sha256": "9257d00f948f31a4a62ac2277bf31a6cfb0181812f65007fd74bfad966e9a213",
+      "removed_duplicate_ppm": "gameplay-0010.ppm",
+      "duplicate_bytes": 1229775,
+      "pixels_exact": true
+    },
+    {
+      "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r/normal-lower-jill/review/gameplay-0015.png",
+      "reviewed_fullsize": true,
+      "sha256": "775e2a875cfb721995e3201ef8792cb73a0f33502b3fde6ea19c914ae8da3065",
+      "removed_duplicate_ppm": "gameplay-0015.ppm",
+      "duplicate_bytes": 1229775,
+      "pixels_exact": true
+    },
+    {
+      "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r/normal-lower-jill/review/gameplay-0018.png",
+      "reviewed_fullsize": true,
+      "sha256": "b2daf64580be3a6065b23f08cfdff8e6e6d2d1941216573a7c9938e0515fbd86",
+      "removed_duplicate_ppm": "gameplay-0018.ppm",
+      "duplicate_bytes": 1229775,
+      "pixels_exact": true
+    },
+    {
+      "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r/normal-lower-jill/review/gameplay-0023.png",
+      "reviewed_fullsize": true,
+      "sha256": "f21c72b6e83d23bce889e7cb36278b96a8a8edb819e44b1fd86f67516bd7da94",
+      "removed_duplicate_ppm": "gameplay-0023.ppm",
+      "duplicate_bytes": 1229775,
+      "pixels_exact": true
+    },
+    {
+      "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-bootstrap-r/normal-lower-jill/review/gameplay-0026.png",
+      "reviewed_fullsize": true,
+      "sha256": "e76d5fc15ef7fb741e76c5213dfb406e6be012f57acdf33114bae8b7ea92ed85",
+      "removed_duplicate_ppm": "gameplay-0026.ppm",
+      "duplicate_bytes": 1229775,
+      "pixels_exact": true
+    }
+  ],
+  "actual_character_proof": "player1 char11.emd and Jill visible in six captures",
+  "empty_plan_done_before_first_fixture": true,
+  "native_crash_log": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7DD04B7A ====\nEIP=7DD04B7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E60 ECX=01FAE820 EDX=00000000 ESI=003530E0 EDI=003F1AC0\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7DCE0000)\n  #00 call_vectored_handlers+0x106 (0x7ED28B6A)\n  #01 dispatch_exception+0x11c (0x7ED519EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED51181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7DCFA83A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7DCFA915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7DCF30CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+  "limits": [
+    "QA empty plan finishes before movement; events/enemies remain disabled.",
+    "Lower lanes use three explicit independent starting fixtures. Centre round trip uses one initial position fixture and two heading-only turns.",
+    "Upper left/right lanes, tight front-post detours, full-width foot/contact checks, doors/items, story/combat and return variants remain open.",
+    "All22owned rooms remain unaccepted."
+  ],
+  "roundtrip": {
+    "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r",
+    "result": {
+      "room_events": [
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          11,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "camera_transition": true,
+      "menu_opened": false,
+      "menu_closed": false,
+      "mesh_loaded": true,
+      "cameras_seen": 3,
+      "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+      "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+      "driver_phase": "interaction",
+      "elapsed_seconds": 92.62,
+      "process_exit_before_cleanup": null,
+      "passed": true,
+      "scope": "Empty QA plan bootstraps normal room change, then must be done before ordinary held Up; events/enemies disabled. One explicit starting fixture for upper ascent then reverse, two heading-only turns and ordinary Up travel, no QA walker. Actual endpoints/frames require review.",
+      "stage": 1,
+      "requested_gpu": "nvidia",
+      "actor": "jill",
+      "cases": [
+        {
+          "name": "centre-upper-ascent-and-reverse",
+          "start": [
+            9675,
+            -4073,
+            18300,
+            1024
+          ],
+          "limits": "Two heading-only fixture turns for reverse, ordinary held Up for travel; no position warp after initial start."
+        }
+      ],
+      "steps_completed": 22,
+      "steps_total": 22
+    },
+    "endpoints": [
+      {
+        "seq": 5,
+        "stage": 1,
+        "room": "0B",
+        "point": [
+          9675,
+          -4073,
+          18300
+        ]
+      },
+      {
+        "seq": 8,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          9675,
+          0,
+          12766
+        ]
+      },
+      {
+        "seq": 11,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          9675,
+          0,
+          11104
+        ]
+      },
+      {
+        "seq": 16,
+        "stage": 2,
+        "room": "07",
+        "point": [
+          10459,
+          2727,
+          19838
+        ]
+      },
+      {
+        "seq": 21,
+        "stage": 1,
+        "room": "0B",
+        "point": [
+          2217,
+          0,
+          19838
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r/normal-roundtrip-jill/review/gameplay-0006.png",
+        "sha256": "e75601b51b1d41f7fe4861a6b00cb643c40f4f6820e23db88ac9861cee3fba87",
+        "reviewed_fullsize": true,
+        "removed_duplicate_ppm": "gameplay-0006.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r/normal-roundtrip-jill/review/gameplay-0009.png",
+        "sha256": "cffee767b4305f1df50caa7898d07f7afdc65dc854e6533b27379e40b95d02b1",
+        "reviewed_fullsize": true,
+        "removed_duplicate_ppm": "gameplay-0009.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r/normal-roundtrip-jill/review/gameplay-0012.png",
+        "sha256": "33356c52825356cff3c0172ab8e0ad819dac40587fd61e653f40ecf29d443155",
+        "reviewed_fullsize": true,
+        "removed_duplicate_ppm": "gameplay-0012.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r/normal-roundtrip-jill/review/gameplay-0017.png",
+        "sha256": "330141d360220591dc05b3428f8c79ad27948af5fd1b7e182c9a7d9caefd76b2",
+        "reviewed_fullsize": true,
+        "removed_duplicate_ppm": "gameplay-0017.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      },
+      {
+        "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-jill-stair-roundtrip-r/normal-roundtrip-jill/review/gameplay-0022.png",
+        "sha256": "4e3b52a95ae8f2611767265e0082259e8bb4683cd334a2bf0f76adbe8544c8d3",
+        "reviewed_fullsize": true,
+        "removed_duplicate_ppm": "gameplay-0022.ppm",
+        "duplicate_bytes": 1229775,
+        "pixels_exact": true
+      }
+    ],
+    "empty_plan_done_before_initial_fixture": true,
+    "actual_character": "player1 char11.emd; room10B1 and2071 loaded; Jill visible",
+    "actual_heading_only_turns": [
+      3104,
+      2048
+    ],
+    "native_crash_log": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7DD38B7A ====\nEIP=7DD38B7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E78 ECX=01FAE820 EDX=00000000 ESI=003532E8 EDI=003F1AD8\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7DD20000)\n  #00 call_vectored_handlers+0x106 (0x7ED28B6A)\n  #01 dispatch_exception+0x11c (0x7ED519EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED51181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7DD2E83A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7DD2E915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7DD270CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+    "findings": [
+      "Upper gallery reached atY0 before reversing. Returned to lower room atY0 through actual connected-room seam.",
+      "All travel after initial player fixture uses ordinary held Up. Two explicit heading-only turns disclosed; not manual keyboard-turn coverage.",
+      "Frames mostly show actor, painting and endpoint walls, limiting foot/contact/art credit.",
+      "24 textures ready0failures in each room; lighting background preparation ready.",
+      "Recoverable first-chance FAudio exception retained; raw gameplay result passed."
+    ]
+  }
+}

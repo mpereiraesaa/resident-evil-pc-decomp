@@ -1,0 +1,32 @@
+{
+  "status": "candidate adopted in owned readings only; no install or completion claim",
+  "asset": "build/texgen/library/codex-stairwell-brown-fourpanel-v1.png",
+  "sha256": "2f27452acf428292721159cc9d43959b9c5464aa4c75a73a7e157184d552a055",
+  "generator": "built-in image_gen",
+  "edit_target": "build/qa/mansion-codex/polish-20261019/built/room10b0/doorart-2.png",
+  "reference": "build/hd-backgrounds/Stage2/RC2075.webp",
+  "intent": "Crisp realistic walnut, four-panel source layout, neutral diffuse albedo without hard baked hotspot or black lower half; no hardware or casing in leaf texture. Retain existing physical leaf panels/knobs/reveals.",
+  "scope": [
+    "ROOM10B0",
+    "ROOM2070",
+    "ROOM60B0",
+    "ROOM7070"
+  ],
+  "private_trial": "build/qa/mansion-codex/polish-20261019/brown-texture-trial",
+  "open": [
+    "Full source/fixed/free-camera and in-game validation",
+    "Lighting/texture caches must be rebaked for final geometry/materials",
+    "Other doors, casing finish, picture/runner/lamps/relief/collision and whole-room ledgers remain open"
+  ],
+  "offline_trial_views_reviewed": [
+    "front",
+    "left",
+    "right",
+    "grazing",
+    "below",
+    "head",
+    "threshold"
+  ],
+  "fallback_shading": "Do not adopt door_light=1.2 from the hall: stairwell low static ambient made fallback leaves almost black. Existing emissive static colour retained; modern lighting already ignores static vertex light for mapped surfaces and uses the actual normals/rig.",
+  "prompt": "Use case: precise-object-edit. Asset type: diffuse albedo texture atlas for an existing Resident Evil mansion door mesh. Image1 is the edit target, a square UV atlas for ONE four-panel brown walnut door leaf. Image2 is a reference only for original material and period style. Restore image1 to crisp realistic finely grained aged walnut wood with restrained satin wear and subtle natural colour variation, in evenly diffuse neutral light. Remove the current hard bright hotspot on upper left panel and black darkness on right and bottom. Preserve muted dark warm brown walnut colour from original art, with enough detail for close inspection. Preserve EXACTLY the square image1 composition and four-panel topology, every stile/rail/moulding boundary at the SAME normalized position. Upper panel outer bounds left u=.0918..4414 and right u=.5977..9551, v=.046875..449219. Lower left and right same u, v=.527344..962891. Upper inset inner bounds left u=.15234..36914 right u=.65430..875, v=.091797..410156. Lower inset inner same u, v=.566406..921875. Texture is a square UV atlas and will be stretched by the existing mesh; DO NOT turn it into a portrait door, change panel proportions or add any margin. Fill edge-to-edge with door leaf only. Vertical grain on stiles and fields; horizontal grain on rails. Fine believable fibers, not parallel regular stripes or procedural rings. Very subtle uniform moulding edge definition only, because physical bevels already exist in mesh. NO handle, knob, keyhole, hinge, casing, jamb, frame, wall, floor, lettering or border. No directional shading, cast shadows, reflections, spotlight, vignette or ambient-occlusion black bands. Output a high-resolution square texture, ideally2048x2048."
+}

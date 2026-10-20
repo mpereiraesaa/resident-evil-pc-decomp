@@ -1,0 +1,36 @@
+{
+  "status": "Owned-branch lower parquet component adopted; all four actual combined source/return exports verified, room still open, not installed/main",
+  "generator": "built-in imagegen",
+  "prompt": "Generate one seamless square game albedo texture matching the herringbone parquet visible in these two source references. Image1 is a QA rectification of the real floor plane from the original mansion background, including unwanted walls/black occlusion; image2 is the original room image. Use ONLY the parquet pattern, NOT any wall, lamp, shadow or occlusion. The reference is staggered classic single-plank HERRINGBONE parquet, NOT square basket-weave blocks. Identical narrow rectangular wood boards about four times as long as wide interlock end-to-side at right angles, creating a continuous diagonal stepped zigzag. All individual board axes are horizontal or vertical in the texture; the herringbone zigzag runs diagonally. No groups of five parallel slats filling square blocks, no checkerboard, no squares, no border. Fine restrained warm golden-brown old walnut/oak grain along each individual plank; subtle variation between boards. Extremely narrow hairline joints. Even neutral diffuse lighting over the whole image, no baked shadows or highlights, no large light/dark patches, no perspective, no objects, no text. Top-down orthographic edge-to-edge texture; seamless across both axes, natural realistic wood micrograin. About sixteen narrow plank widths span the image. This is a material for the existing 3D mansion floor; reconstruct missing fine grain without inventing a different parquet layout.",
+  "references": [
+    "build/qa/mansion-codex/polish-20261020-parquet/source3-floor-rectified-QA.png",
+    "build/hd-backgrounds/Stage1/RC10B3.webp"
+  ],
+  "library": "build/texgen/library/codex-stairwell-parquet-v3.png",
+  "source_output": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-730ccd4e-6fb0-4a2a-b80f-26cc6d6723d6.png",
+  "limits": [
+    "Reconstructed fine grain and neutral albedo; no exact source-pixel claim.",
+    "Rectified source3 reveals staggered single-plank herringbone; v2 regular basket-weave rejected.",
+    "Initial planned period3600units, based on approximate180\u2013200unit plank widths in rectified reference. Exact scale/origin and repeat need in-room review."
+  ],
+  "sha256": "87e8cabb46129f23070a3d5be78b402fb687167547745ab69301f1ff0bce459b",
+  "size": [
+    1254,
+    1254
+  ],
+  "private_trial": "build/qa/mansion-codex/polish-20261020-parquet/physical-trial-b",
+  "reference_measurement": "source3-pitch-diagnostic.json: exploratory peaks about158\u2013164units X and195\u2013207units Z;3600period produces about180unit plank width, approximate compromise, not exact metric fit.",
+  "review": "CandidateB fixed cameras0/2/3 and2x2repeat directly reviewed; staggered layout retained, more views/native and phase/scale checks pending.",
+  "adopted_exemplar": {
+    "material": "parquet",
+    "texture": "codex-stairwell-parquet-v3",
+    "tile": 3600,
+    "side": 1800,
+    "contrast": 0.65,
+    "gain": 0.8
+  },
+  "native_review": "Corrected lower-room run4/4reached, all4full-size frames reviewed. Visible floor grain/layout retained; actor occludes portions and modern hard shadow patches remain. Wrong upstairs run rejected.",
+  "preserved": "Changed only parquet exemplar; D137objects/closed stairs and all unrelated reading data unchanged.",
+  "combined_export_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-rooms-v8/scope-proof.json",
+  "combined_export_inputs": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-rooms-v8/source-reading-sha256.json"
+}

@@ -39,10 +39,7 @@ const unsigned char* s_transitionRecord=NULL;
 bool s_transitionAccepted=false;
 Vec3 s_previousPosition={0,0,0};
 bool s_previousValid=false;
-bool Enabled() {
-    const char* v=std::getenv("RE1_WALKABLE_STAIRS");
-    return ModernCamera_Active() && !(v && v[0]=='0');
-}
+bool Enabled() { return ModernCamera_Active(); }
 void Load() {
     int stage=(int)room_file_stage();
     int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;
@@ -348,8 +345,7 @@ void ModernStairs_ApplyArrival(void) {
 // regenerated upper galleries can instead have their walk floor at Y=0.
 // Resolve against support faces, never a ceiling, prop or distant lower floor.
 void ModernStairs_ApplyRoomArrival(void) {
-    const char* v=std::getenv("RE1_WALKABLE_STAIRS");
-    if (!ModernCamera_Enabled() || (v && v[0]=='0')) return;
+    if (!ModernCamera_Enabled()) return;
     Load();
     if (s_ramps.empty()) return; // Only rooms with an accepted stair profile.
     int* t=g_playerEntity.scaMatrixData.localMatrix.t;

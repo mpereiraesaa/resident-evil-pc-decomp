@@ -158,7 +158,6 @@ const float kSourceColours[8][3] = {
 // exploration, so they need separate cached draws from classic fixed views.
 // Each view has an index buffer
 // holding the passes Room3D_Render draws, built on first use.
-// RE1_ROOM3D_CPU=1 keeps the CPU projection for comparison.
 const int kModernView = 32, kFixedNoSlot = 33;
 const int kScriptedViewBase = 34, kScriptedNoSlot = 66, kMeshViews = 67;
 
@@ -2076,8 +2075,7 @@ bool BuildMeshView(int key, MeshView* view)
 bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float scaleY,
                 float centerX, float centerY, float focal, float nearZ)
 {
-    static const bool cpu = std::getenv("RE1_ROOM3D_CPU") != NULL;
-    if (cpu || s_sourceView || s_meshFailed) {s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}
+    if (s_sourceView || s_meshFailed) {s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}
     int& vertices=s_modernLit?s_modernVertices:s_meshVertices;
     if ((vertices == 0 || (s_modernLit && !s_lightingBuilt)) && !UploadMeshVertices(s_modernLit)) {
         s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);

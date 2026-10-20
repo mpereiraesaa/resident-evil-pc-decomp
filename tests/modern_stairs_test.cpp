@@ -88,7 +88,6 @@ static void LoadProfile(int version,const char* arrivals,bool destination=true){
 }
 int main(){
     static_assert(sizeof(void*)==4,"game regressions run as 32-bit");
-    unsetenv("RE1_WALKABLE_STAIRS");
     // A full-width route retains the original body's wall clearance. A
     // diagonal approach still slides along the wall, rather than sticking.
     wallX=10000;
@@ -153,16 +152,12 @@ int main(){
     wallX=1000000;
     active=false;Player(9500,-3000,18846);g_playerEntity.scaMatrixData.localMatrix.t[0]=9600;
     assert(!ModernStairs_ResolveMove() && g_playerEntity.position.x==9500);
-    active=true;setenv("RE1_WALKABLE_STAIRS","0",1);
-    assert(!ModernStairs_ResolveMove() && g_playerEntity.position.x==9500);
-    unsetenv("RE1_WALKABLE_STAIRS");
     Prepare();active=false;Player(3400,-2885,17000);floorCalls=0;
     ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
     assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==0 && g_playerEntity.position.y==0 && g_playerEntity.posY==0);
     assert(g_playerEntity.position.x==3400 && g_playerEntity.position.z==17000);
     Player(3400,-2885,17000);configured=false;ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
-    configured=true;setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
-    unsetenv("RE1_WALKABLE_STAIRS");hasFloor=false;ModernStairs_ApplyRoomArrival();assert(g_playerEntity.position.y==-2885);
+    configured=true;hasFloor=false;ModernStairs_ApplyRoomArrival();assert(g_playerEntity.position.y==-2885);
     s_ramps.clear();hasFloor=true;ModernStairs_ApplyRoomArrival();assert(floorCalls==2);
     active=true;Prepare();ModernStairs_Update();assert(loads==1 && cameraUpdates==1 && cameraContinuations==0);
     assert(g_openMenuFlag==0 && !s_hasPendingArrival && s_transitionRecord==nullptr);
@@ -206,6 +201,6 @@ int main(){
     Prepare();s_ramps={{{0,32000,0},{0,32000,1000},600}};s_portals={{4,{0,32000,200},450}};
     s_arrivals={{4,{0,6800,0},0,true}};s_previousPosition={0,32000,-100};Player(0,32000,100);
     const int before=loads;ModernStairs_Update();assert(loads==before && !s_hasPendingArrival);
-    Prepare();setenv("RE1_WALKABLE_STAIRS","0",1);ModernStairs_Update();assert(loads==before);
+    Prepare();active=false;ModernStairs_Update();assert(loads==before); // fixed camera: no stairs
     return 0;
 }

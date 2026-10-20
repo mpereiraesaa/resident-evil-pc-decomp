@@ -55,7 +55,8 @@ Explicit test commands are gated by `RE1_GAMEPLAY_TEST_FILE`:
   and force aim release for the remainder of the run. This fixture checks that
   an already launched effect does not read a new camera direction for damage.
 - `door slot`: invoke the existing original door handler for a comparison run;
-  use `RE1_WALKABLE_STAIRS=0` when comparing original stair transitions.
+  walkable stairs follow the modern camera, so compare original stair
+  transitions with the fixed camera.
 - `target index distance height`: put an existing actor on the current camera
   ray, at the requested ray distance and hit height above its origin. This is
   artificial placement and can raise the actor above the floor.

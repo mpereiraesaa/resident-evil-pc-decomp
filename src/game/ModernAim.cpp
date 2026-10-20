@@ -19,7 +19,6 @@ using namespace ModernGeometry;
 const float kPi=3.14159265358979f;
 // Port-only state, not part of the original save/game-init block.
 float s_pitch=0;
-bool Disabled() { const char* v=std::getenv("RE1_MODERN_AIM"); return v && v[0]=='0'; }
 bool PlayerControlsAim() {
     return g_playerEntity.animationId==1 && g_playerEntity.isBeingAttackedFlag==0 &&
         g_playerEntity.health>=0 && g_playerEntity.action_behavior<200;
@@ -105,7 +104,7 @@ Hit Trace(Vec3 origin, Vec3 dir, float limit) {
 }
 
 bool ModernAim_Active(void) {
-    return !Disabled() && ModernCamera_Active() &&
+    return ModernCamera_Active() &&
         // Only the normal player controller owns aim. Grab/hit animations
         // own their paired heading and must receive the original escape input.
         (g_PlayerDpadHeld&0x100) && PlayerControlsAim() &&

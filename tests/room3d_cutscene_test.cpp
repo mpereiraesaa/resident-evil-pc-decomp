@@ -58,7 +58,6 @@ static void CheckScriptedDraws()
 
 int main()
 {
-    unsetenv("RE1_ROOM3D_CPU");
     s_hasProjection = true;
     s_projectionTextures[2] = 901;
     s_projectionTextures[0] = 902;

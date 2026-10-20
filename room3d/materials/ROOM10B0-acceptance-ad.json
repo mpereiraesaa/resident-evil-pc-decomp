@@ -1,5 +1,5 @@
 {
-  "status": "Three requested stairwell components verified; deployment prepared",
+  "status": "Three requested stairwell components verified, committed and installed",
   "rooms": [
     "ROOM10B0",
     "ROOM2070",
@@ -15,9 +15,13 @@
   "geometry": "189590 triangles; 518 audited objects; all prior surfaces retained; full6500-storey and return geometry/UV/map parity.",
   "checks": "780 tests, Win32 build/native tests, 32-bit stair/camera regressions, platform boundary and return sync passed.",
   "deployment": {
-    "status": "prepared",
+    "status": "installed_verified",
+    "source_commit": "4ada07467ac51dab789c801b8b6bd3c85213d3a3",
+    "backup": "backup-20261020-143733-mansion-lighting",
     "changed_files": 52,
-    "variants": 8
+    "independent_hashes": 264,
+    "evidence": "ROOM10B0-acceptance-ad-deployment.json.gz",
+    "evidence_sha256": "e10ff0d84e8b95d9621f867749b6e9372ebbc712e220d33c793d05ac9d303340"
   },
   "limits": [
     "Explicit actor positions and flags set test starting state. Movement and door/item actions use ordinary keys.",
@@ -27,5 +31,6 @@
     "Native gallery captures show a small dark ceiling mark absent from the art; retained as a visual follow-up, without claiming full room acceptance.",
     "No new complete-game, save-file persistence or global mansion acceptance claim.",
     "Static source art extends unobserved end of writing wall with its own photographed plaster."
-  ]
+  ],
+  "cleanup_gib": 13.791686967015266
 }

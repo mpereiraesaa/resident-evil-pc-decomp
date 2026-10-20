@@ -15,6 +15,7 @@ Coordinates are RE1 room units with negative Y up.
 """
 import argparse
 import math
+import os
 import re
 import struct
 import sys
@@ -3948,8 +3949,21 @@ def paint_door_leaves(builder, rdt, out, path=None):
 
 
 # Seamless material textures generated from the HD art for the new meshes
-# (build/texgen/make_texture.py), outside git like the HD backgrounds.
-TEXTURE_LIBRARY = Path(__file__).resolve().parents[3] / "texgen" / "library"
+# (build/texgen/make_texture.py), outside git like the HD backgrounds: kept
+# in the repository's ignored assets/ folder (assets/room3d-textures) beside
+# the game data, out of build/ where scratch output is cleaned.
+def texture_library(start=Path(__file__).resolve(), environ=os.environ):
+    """`RE1_TEXTURE_LIBRARY` if set, else the nearest assets/room3d-textures
+    above the tools (any checkout or worktree), else the old build/texgen/library."""
+    if environ.get("RE1_TEXTURE_LIBRARY"):
+        return Path(environ["RE1_TEXTURE_LIBRARY"])
+    for parent in start.parents:
+        if (parent / "assets" / "room3d-textures").is_dir():
+            return parent / "assets" / "room3d-textures"
+    return start.parents[3] / "texgen" / "library"
+
+
+TEXTURE_LIBRARY = texture_library()
 
 
 def _checker_tile(tile, e, source, cameras, build_patch_texture, namespace):

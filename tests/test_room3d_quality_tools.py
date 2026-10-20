@@ -1170,6 +1170,23 @@ class FireboxTests(unittest.TestCase):
             build(self.FIRE + 'firebox = { depth = 700 }\n')
 
 
+class TextureLibraryTests(unittest.TestCase):
+    """The texture library lives in the ignored assets/ folder, found from any checkout."""
+
+    def test_env_override_then_nearest_assets_folder_then_old_path(self):
+        from room3d_reading import texture_library
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tool = root / 'build' / 'room3d-publication' / '31' / 'tools' / 'room3d_reading.py'
+            tool.parent.mkdir(parents=True)
+            self.assertEqual(texture_library(tool, {}), root / 'build' / 'texgen' / 'library')
+            (root / 'assets' / 'room3d-textures').mkdir(parents=True)
+            self.assertEqual(texture_library(tool, {}), root / 'assets' / 'room3d-textures')
+            main = root / 'build' / 'qa-inspect' / 'tools' / 'room3d_reading.py'
+            self.assertEqual(texture_library(main, {}), root / 'assets' / 'room3d-textures')
+            self.assertEqual(texture_library(tool, {'RE1_TEXTURE_LIBRARY': '/x/y'}), Path('/x/y'))
+
+
 class BellLampTests(unittest.TestCase):
     """The 2F stairs' bell lamps; `arm` picks the curled arm's metal."""
     LAMP = '[[wall_lamp]]\nstyle = "bell"\nwall = "west"\nat = [-2400, 5000]\n'

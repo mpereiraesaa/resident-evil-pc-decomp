@@ -1,0 +1,1530 @@
+{
+  "status": "Adopted into own work branch as WIP; not main or installed; pair unaccepted",
+  "baseline_commit": "bf3e98e",
+  "main_baseline": "ee0bcd6",
+  "qa_directory": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-shade-shape-o4",
+  "scripts": {
+    "polish_shade_render_o4.py": "from pathlib import Path\nfrom dataclasses import replace\nimport sys,json,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';O=Q/'renders';O.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'))\nfrom room3d_render import Renderer,load_scene,default_hd_root\ns=json.loads((Q/'source-spec-lower.json').read_text());scene=load_scene(Q/'room10b0/room10b0.obj',B/'assets/USA/Stage1/ROOM10B0.RDT',default_hd_root());records=[]\ndef filtered(ids):\n names={f'object.{i}'for i in ids};labels=[i for i,(name,kind)in enumerate(scene.mesh.labels)if name in names];assert len(labels)==len(ids);draws=[]\n for d in scene.draws:\n  keep=np.isin(d.labels,labels)\n  if keep.any():draws.append(replace(d,**{k:getattr(d,k)[keep]for k in ['positions','uvs','colors','labels','shell','materials']}))\n return replace(scene,draws=draws)\nclusters=[('whole',[*range(13,26),*range(345,349)],np.array([4700.,-6150.,15600.]),2600)]\nfor j,shade in enumerate([15,18,21,24]):\n x,z=s['object'][shade]['at'];target=np.array([x,np.mean([p[1]for p in s['object'][shade]['profile']]),z]);clusters.append((f'shade{shade}',[shade-1,shade,shade+1,345+j],target,1500))\nfor name,ids,target,dist in clusters:\n r=Renderer(filtered(ids),width=1280,height=960)\n poses=[('front',[0,0,-1]),('back',[0,0,1]),('above',[.2,-1.,-.2]),('below',[.2,1.,-.2])]\n if name=='whole':poses += [('west',[-1,0,0]),('east',[1,0,0])]\n for view,offset in poses:\n  eye=target+dist*np.array(offset);key=name+'-'+view;Image.fromarray(r.render(eye,target,180)).save(O/(key+'.png'));records.append(dict(name=key,objects=ids,eye=eye.tolist(),target=target.tolist(),focal=180))\n r.release()\noldposes=json.loads((B/'build/qa/mansion-codex/polish-20261020-entry-stair-l/renders/poses.json').read_text())['views']\nfor room,cams in [('room10b0',range(4)),('room2070',range(7))]:\n r=Renderer(load_scene(Q/room/(room+'.obj'),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT',default_hd_root()),width=1280,height=960)\n for ci in cams:\n  pose=next(p for p in oldposes if p['name']==room+'-camera'+str(ci));key='fixed-'+pose['name'];Image.fromarray(r.render(pose['eye'],pose['target'],pose['focal'])).save(O/(key+'.png'));records.append(dict(pose,name=key))\n r.release()\n(O/'poses.json').write_text(json.dumps(dict(views=records,reviewed=[],limits='33 rendered views are not reviewed. Six whole chandelier,16 single branches,11 fixed; every changed assembly needs direct fullsize review.'),indent=2)+'\\n');print('33 O4 actual model views rendered',flush=True)\n",
+    "polish_shade_cap_overlay_o4.py": "from pathlib import Path\nimport sys,json,numpy as np\nfrom PIL import Image,ImageDraw\nfrom scipy.ndimage import binary_erosion\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'))\nfrom room3d_reading import load_reading\nfrom room3d_render import screen_of\nfrom survey_room3d import survey\ns=load_reading(Q/'readings/ROOM10B0.toml');cs=survey(B/'assets/USA/Stage1/ROOM10B0.RDT')['cameras'];records=[]\nfor shade,box in [(21,[625,100,695,165]),(18,[550,150,615,210]),(15,[650,188,710,245])]:\n o=s['object'][shade+1];pts=np.array([o['from'],*o['via'],o['to']]);r=np.array(o['radii'])[:,0];a=np.arange(o['segments'])*2*np.pi/o['segments'];vv=pts[:,None,:]+np.stack([r[:,None]*np.cos(a),np.zeros((len(r),len(a))),r[:,None]*np.sin(a)],axis=-1);x,y,_=screen_of(vv.reshape(-1,3),cs[1],1280,960);xy=np.stack([x,y],axis=-1).reshape(len(r),len(a),2);mask=Image.new('1',(1280,960));dr=ImageDraw.Draw(mask)\n for j in range(len(r)-1):\n  for k in range(len(a)):dr.polygon([tuple(xy[j,k]),tuple(xy[j,(k+1)%len(a)]),tuple(xy[j+1,(k+1)%len(a)]),tuple(xy[j+1,k])],fill=1)\n mm=np.array(mask,dtype=bool);edge=mm&~binary_erosion(mm);im=np.array(Image.open(B/'build/hd-backgrounds/Stage1/RC10B1.webp').convert('RGB'));im[edge]=[255,0,255];Image.fromarray(im).save(Q/f'cap-overlay-source1-object{shade}.png');im=Image.fromarray(im).crop(box);im.resize((im.width*8,im.height*8)).save(Q/f'cap-overlay-crop-object{shade}.png');records.append(dict(shade=shade,profile_points=pts.tolist(),radii=r.tolist(),projected_bounds=[float(x.min()),float(y.min()),float(x.max()),float(y.max())]))\n(Q/'cap-overlay.json').write_text(json.dumps(dict(records=records,limits='Projection of cap alone; top may be occluded by glass in actual model. Magenta is trial silhouette, not a recovered contour. Direct review required.'),indent=2)+'\\n')\n",
+    "polish_shade_freeze_o4.py": "from pathlib import Path\nimport sys,json,hashlib,shutil\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';M=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';sys.path.insert(0,str(R/'tools'))\nfrom check_room3d_runtime import install_room_fixture\nfrom build_stair_navigation_mod import build,publish,mesh_path\nfrom adapt_stair_navigation import fingerprint\nP=Q/'profiles';P.mkdir(exist_ok=False)\nfor code in ['10b','207']:\n name='room'+code+'0';source=Q/name/(name+'.obj');shutil.copy2(M/'profiles'/(name+'.stairs'),P/(name+'.stairs'))\n for v in [0,1]:install_room_fixture(source,Q/('mods/Stage'+code[0]),'room'+code+str(v))\nreport=build(B/'assets/USA',Q/'mods',P,Q/'navigation',['10b']);assert len(report['profiles'])==4;publish(Q/'navigation',Q/'mods',report);rows=[]\nfor row in report['profiles']:\n name=row['room'];source=mesh_path(Q/'mods',name);dest=Q/'fixtures'/name;install_room_fixture(source,dest,name);assert f'mesh_fnv1a32 {fingerprint(source.read_bytes()):08x}'in(dest/(name+'.stairs')).read_text()\n def geometry_lines(p):return [' '.join(l.split()[:-1])if l.startswith('destination ')else l for l in p.read_text().splitlines()if not l.startswith('mesh_fnv1a32 ')]\n assert geometry_lines(dest/(name+'.stairs'))==geometry_lines(M/'fixtures'/name/(name+'.stairs'))\n rows.append(dict(room=name,mesh_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),stairs_sha256=hashlib.sha256((dest/(name+'.stairs')).read_bytes()).hexdigest(),all_navigation_rows_exact_except_mesh_binding=True))\n(Q/'freeze-proof.json').write_text(json.dumps(dict(profiles=rows,limits=['Canonical production compact exports frozen for native QA; no source adoption/main/install.','All navigation rows exact versus M except content binding, geometry unchanged by grain work.','No new native N success implied by fixture preparation.']),indent=2)+'\\n');print('O4 four fixtures frozen; route data exact versus N except source/destination fingerprints',flush=True)\n\nfor room in ['room10b0','room10b1','room2070','room2071']:\n p=Q/'fixtures'/room/(room+'.stairs');lines=p.read_text().splitlines();assert f'mesh_fnv1a32 {fingerprint((Q/'fixtures'/room/(room+'.obj')).read_bytes()):08x}'in lines\n for l in lines:\n  if l.startswith('destination '):\n   _,slot,stage,rr,variant,fnv=l.split();dst=f'room{stage}{rr}{variant}';assert fnv==f'{fingerprint((Q/'fixtures'/dst/(dst+'.obj')).read_bytes()):08x}'\n(Q/'built').mkdir()\nfor room in ['room10b0','room2070']:(Q/'built'/room).symlink_to(Q/room,target_is_directory=True)\nprint('Verified all four source and destination bindings.')\n",
+    "polish_shade_native_o4.py": "from pathlib import Path\nimport sys,os,json\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import qa_plan,qa_playtest\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in['jill','chris'];out=Q/('native-'+actor+'-chandelier');assert not out.exists()\ndef plan(mesh,rdt,reading,start):\n data=[('chandelier','north-floor',3300,12500,4700,-6150,15600),('chandelier','south-floor',3300,17000,4700,-6150,15600),('chandelier','east-floor',7600,15600,4700,-6150,15600)]\n looks=[dict(object=label,view=name,player=[x,z],target=[tx,ty,tz],distance=1,pitch=.12)for label,name,x,z,tx,ty,tz in data];triangles,_,_=qa_plan.load_mesh(mesh);floor=triangles[qa_plan.classify(triangles)];grid=qa_plan.WalkGrid(floor,qa_plan.boxes(rdt),grow=qa_plan.INSPECTION_CLEARANCE);route=grid.route([q['player']for q in looks]);objects=[dict(name=name,looks=[i for i,q in enumerate(looks)if q['object']==name],unavailable=False)for name in sorted(set(q['object']for q in looks))];return looks,route,objects\nqa_plan.inspection_plan=plan\norig=qa_playtest.check_room3d_runtime.run\ndef run(*args,**kwargs):\n kwargs['character']=actor;return orig(*args,**kwargs)\nqa_playtest.check_room3d_runtime.run=run\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_QA_WAIT_LIGHTING='1',RE1_QA_TURBO='0',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nfor n in['lighting-cache','texture-cache']:(Q/n).mkdir(exist_ok=True)\nassert(Q/'navigation/navigation-manifest.json').exists()\nsys.argv=['qa_playtest.py','--rooms','1:0b','--out',str(out),'--exe',str(R/'build/windows-cross/residentevil.exe'),'--assets',str(B/'assets'),'--built',str(Q/'built'),'--mods',str(Q/'mods'),'--extra-mod',str(B/'build/hd-backgrounds'),'--readings',str(Q/'readings'),'--inspect-only'];qa_playtest.main();(out/'character-request.json').write_text(json.dumps(dict(character=actor,limits='Component fixture setup and inspection; not story/combat/full-room acceptance.'),indent=2)+'\\n')\n\nreport=json.loads((out/'room10b0/inspect/report.json').read_text());assert len(report['rendered'])==3 and not report['missing'] and all(v[0]=='reached'for v in report['events'].values()),'Incomplete native inspection'\n",
+    "polish_shade_build_o4.py": "from pathlib import Path\nfrom collections import Counter\nimport sys,json,copy,re,numpy as np\nfrom PIL import Image\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';N=B/'build/qa/mansion-codex/polish-20261020-rail-grain-n';D=Q/'readings';D.mkdir(exist_ok=True);sys.path.insert(0,str(R/'tools'));sys.path.insert(0,str(R/'build/mansion'))\nimport room3d_reading as M\nfrom storage_keyhole_verify_v45 import read\nfrom survey_room3d import survey\nfrom room3d_projection import camera_basis\nfit=json.loads((Q/'fit.json').read_text());v=fit['parameters'];scale,height,dy,neck=[v[k]for k in ['radius_scale','height_scale','top_dy','neck_scale']];s=M.load_reading(R/'room3d/readings/ROOM10B0.toml');before=copy.deepcopy(s);changed=list(range(14,26));seats=[];clearances=[]\nfor j,(arm,shade,cap)in enumerate([(14,15,16),(17,18,19),(20,21,22),(23,24,25)]):\n old=s['object'][shade];cx,cz=old['at'];dx,dz=fit['centre_deltas'][str(shade)];newcentre=[cx+dx,cz+dz];outer=np.array(fit['profile'],float);seat_y=float(outer[0,1])-70;tt=(outer[:,1]-outer[0,1])/(outer[-1,1]-outer[0,1]);outer[:,1]+=35*(1-tt)**4;outer[0,0]=140;outer[1,0]=142;outer[2,0]=max(160,outer[2,0]);inner=outer.copy();inner[:,0]-=6;inner[0]=[0,outer[0,1]-8];old.update(at=newcentre,profile=outer.tolist(),inner_profile=inner.tolist());base=float(outer[0,1])\n o=s['object'][cap];cap_profile=[[rr,base+yy]for rr,yy in [(18,185),(26,170),(16,150),(16,132),(140,5),(138,-15)]];cap_points=[[newcentre[0],y,newcentre[1]]for r,y in cap_profile];s['object'][cap]=dict(kind='pipe',sweep=True,precision=3,sweep_up=[1,0,0],**{'from':cap_points[0],'to':cap_points[-1]},via=cap_points[1:-1],radii=[[r,r]for r,y in cap_profile],segments=16,material=o['material'])\n o=s['object'][arm];pts=[o['from'],*o['via'],o['to']];hub=np.array(pts[0],float);radial=np.array([cx-hub[0],cz-hub[2]]);length2=float(radial@radial);out=radial/np.sqrt(length2);newpts=[]\n for p in pts:\n  p=np.array(p,float);u=float(np.clip(np.dot(p[[0,2]]-hub[[0,2]],radial)/length2,0,1));w=u*u*(3-2*u);y=p[1]+dy*w\n  if p[1]>-6180:y+=(p[1]+6180)*(height-1)\n  f=float(np.clip((p[1]+5850)/140,0,1));y-=(10*height+64)*f*f*(3-2*f)\n  newpts.append([p[0]+dx*w,y,p[2]+dz*w])\n # The tube actually terminates inside the socket disc, above the glass floor.\n cut=max(i for i,p in enumerate(pts)if p[1]<=-6260)+1;prefix=newpts[:cut];direction=np.array([newcentre[0]-hub[0],0,newcentre[1]-hub[2]]);direction/=np.linalg.norm(direction);hook_start=np.array([newcentre[0],outer[-1,1]-30,newcentre[1]]);hook_end_y=seat_y+6\n a0=np.array(prefix[-1]);tangent=a0-np.array(prefix[-2]);tangent/=np.linalg.norm(tangent);a1=a0+80*tangent;a2=hook_start-60*direction;newpts=prefix[:]\n for u in np.linspace(0,1,13)[1:]:newpts.append(((1-u)**3*a0+3*(1-u)**2*u*a1+3*(1-u)*u*u*a2+u**3*hook_start).tolist())\n count=len(pts)-len(newpts);assert count>=16\n for angle in np.linspace(-np.pi/2,np.pi/2,count+1)[1:]:\n  p=np.array([newcentre[0],(hook_start[1]+hook_end_y)/2,newcentre[1]])+80*np.cos(angle)*direction;p[1]+=(hook_end_y-hook_start[1])/2*np.sin(angle);newpts.append(p.tolist())\n assert len(newpts)==len(pts);o.update(**{'from':newpts[0],'to':newpts[-1]},via=newpts[1:-1]);s['object'].append(dict(kind='lathe',at=newcentre,profile=[[100,seat_y+12],[100,seat_y]],segments=24,material='plastic.shade.seat'))\n a=np.array(newpts[:-1]);b=np.array(newpts[1:]);ab=b-a;choices=[]\n for ly in np.linspace(outer[-1,1]+40,base-90,7):\n  wall_r=float(np.interp(-ly,-outer[:,1],outer[:,0]))-6\n  for lx in range(-100,101,25):\n   for lz in range(-100,101,25):\n    light=np.array([newcentre[0]+lx,ly,newcentre[1]+lz]);tt=np.clip(np.sum((light-a)*ab,axis=1)/np.sum(ab*ab,axis=1),0,1);arm_gap=float(np.linalg.norm(a+tt[:,None]*ab-light,axis=1).min()-o['radius']);wall_gap=wall_r-np.hypot(lx,lz);margin=min(arm_gap,wall_gap,seat_y-ly,ly-outer[-1,1]);choices.append((margin,arm_gap,wall_gap,light))\n margin,clearance,wall_gap,light=max(choices,key=lambda row:row[0]);assert margin>25,(shade,margin);s['light'][j]['at']=light.tolist();clearances.append(dict(shade=shade,light_to_arm_surface=clearance,light_to_glass_side=wall_gap,minimum_interior_margin=margin,light_to_seat_top=seat_y-light[1]));seats.append(dict(shade=shade,object=len(s['object'])-1,centre=newcentre,top_y=seat_y))\n# The blue-green socket seat visible inside the white glass comes from its art.\nim=np.asarray(Image.open(B/'build/hd-backgrounds/Stage1/RC10B2.webp').convert('RGB'));choices=[]\nfor py in range(348,370):\n for px in range(558,584):\n  patch=im[py-2:py+3,px-2:px+3].astype(float);blue=(patch[:,:,1]>patch[:,:,0]+10)&(patch[:,:,1]>patch[:,:,2]+8)&(patch[:,:,0]>100)&(patch[:,:,0]<215)\n  if blue.all():choices.append((float(patch.std(axis=(0,1)).mean()),px,py))\nassert choices;_,px,py=min(choices);y=seats[0]['top_y'];c=survey(B/'assets/USA/Stage1/ROOM10B0.RDT')['cameras'][2];origin=np.array(c['origin'],float);ray=camera_basis(c).T@np.array([(px/4-160)/c['fov'],(py/4-120)/c['fov'],1.]);p=origin+ray*((y-origin[1])/ray[1]);s['materials']['plastic.shade.seat']=[1,1,1];ex=dict(material='plastic.shade.seat',room='ROOM10B0',camera=2,at=p.tolist(),a=(p+[25,0,0]).tolist(),b=(p+[0,0,25]).tolist(),side=25,flatten_light=False,contrast=.65);s['exemplar'].append(ex)\ndef toml(v):\n if isinstance(v,dict):return '{'+', '.join(k+' = '+toml(x)for k,x in v.items())+'}'\n if isinstance(v,list):return '['+', '.join(map(toml,v))+']'\n return 'true'if v is True else'false'if v is False else json.dumps(v)\ndef fields(o):return '\\n'.join(k+' = '+toml(v)for k,v in o.items())+'\\n'\nt=(R/'room3d/readings/ROOM10B0.toml').read_text();m=re.search(r'^\\[materials\\]\\s*$',t,re.M);t=t[:m.end()]+'\\n\"plastic.shade.seat\" = [1, 1, 1]\\n'+t[m.end():]\nfor tag,changes in [('object',{i:s['object'][i]for i in changed}),('light',{i:s['light'][i]for i in range(4)})]:\n blocks=list(re.finditer(r'^\\[\\['+tag+r'\\]\\].*?(?=^\\[|\\Z)',t,re.M|re.S))\n for i,o in sorted(changes.items(),reverse=True):\n  m=blocks[i];t=t[:m.start()]+'[['+tag+']] # O4 source-fitted hollow bell and supported socket.\\n'+fields(o)+'\\n'+t[m.end():]\nfor o in s['object'][len(before['object']):]:t+='\\n[[object]]\\n'+fields(o)\nt+='\\n[[exemplar]] # Clear blue-green internal seat, actual camera2 art.\\n'+fields(ex);(D/'ROOM10B0.toml').write_text(t);(D/'ROOM2070.toml').write_bytes((R/'room3d/readings/ROOM2070.toml').read_bytes());assert M.load_reading(D/'ROOM10B0.toml')==s\nmodels={};mapsets={};rows=[];allowed={f'object.{i} '+before['object'][i]['kind']for i in changed};strict_ids=changed+list(range(len(before['object']),len(s['object'])))\nfor room,dy_ in [('room10b0',0),('room2070',6800)]:\n obj=M.build_reading(D/(room.upper()+'.toml'),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT',Q/room);actual,polys,maps=read(obj,dy_);prior,_,pm=read(N/room/(room+'.obj'),dy_)\n def physical(sig):\n  c=Counter()\n  for(mat,vals),n in sig.items():c[mat,tuple((p[:3],uv)for p,uv in vals)]+=n\n  return c\n altered={lab for lab in prior if physical(prior[lab])!=physical(actual[lab if lab in actual else next(k for k in actual if k.split()[0]==lab.split()[0])])};assert altered==allowed,(room,altered^allowed)\n for mat,bits in pm.items():assert maps[mat]==bits,(room,mat)\n for i in strict_ids:\n  lab=next(k for k in polys if k.startswith(f'object.{i} '));edges=Counter();vol=0\n  for _,p in polys[lab]:\n   vv=list(map(tuple,p));assert len(set(vv))==len(vv),(room,i,'collapsed')\n   for k in range(1,len(p)-1):assert np.linalg.norm(np.cross(p[k]-p[0],p[k+1]-p[0]))>1e-8,(room,i,'degenerate');vol+=np.dot(p[0],np.cross(p[k],p[k+1]))/6\n   for aa,bb in zip(vv,vv[1:]+vv[:1]):edges[aa,bb]+=1\n  assert vol>0 and all(v==1 and edges[b,a]==1 for(a,b),v in edges.items()),(room,i,'closure',vol)\n models[room]=actual;mapsets[room]=maps;rows.append(dict(room=room,changed_labels=sorted(altered),strict_closed_objects=strict_ids,other_xyz_uv_material_exact=True,existing_map_bytes_exact=True,all_vertex_lighting_recomputed=True))\nassert models['room10b0']==models['room2070'];assert mapsets['room10b0']==mapsets['room2070'];(Q/'source-spec-lower.json').write_text(json.dumps(s,indent=2)+'\\n');(Q/'trial.json').write_text(json.dumps(dict(rows=rows,source_upper_full_xyz_rgb_uv_material_maps_exact=True,lights=clearances,seats=seats,seat_art_sample_pixel=[px,py],limits=['Private O4; source-fitted shape, supports and light positions changed together.','RGB shading legitimately changes with moved lights; unrelated geometry/UV/maps remain exact.','No adoption/native/return/gate/install claim yet.']),indent=2)+'\\n');print('O4 pair built with16 strict closed parts, exact storey parity and all unrelated geometry/UV/maps retained',flush=True)\n",
+    "polish_shade_adopt_o4.py": "from pathlib import Path\nimport sys,json,hashlib\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-shade-shape-o4';sys.path.insert(0,str(R/'tools'));import room3d_reading as M\nfrom room3d_sync_returns import regenerate\np=R/'room3d/materials/ROOM10B0-shade-shape-trial-o4.json';d=json.loads(p.read_text());audit=json.loads((Q/'full-object-audit/audit.json').read_text());assert len(audit)==401 and all(not v['failures']for v in audit.values());assert len(d['render_review']['reviewed'])==33 and d['native_report']['missing']==[] and len(d['native_frames_reviewed'])==3\nbackup=Q/'adoption-before';backup.mkdir(exist_ok=False);source=R/'room3d/readings/ROOM10B0.toml';ret=R/'room3d/readings/ROOM60B0.toml';before={}\nfor f in [source,ret]:\n (backup/f.name).write_bytes(f.read_bytes());before[str(f.relative_to(R))]=hashlib.sha256(f.read_bytes()).hexdigest()\ntext=(Q/'readings/ROOM10B0.toml').read_text().replace('# WIP integrated N: geometry/art and full gameplay acceptance remain open.','# WIP integrated O4 fixtures over N: full room acceptance remains open.')\nsource.write_text(text);ret.write_text(regenerate(ret.read_text(),text));assert M.load_reading(source)==M.load_reading(Q/'readings/ROOM10B0.toml');assert M.load_reading(R/'room3d/readings/ROOM2070.toml')==M.load_reading(Q/'readings/ROOM2070.toml')\nrows=[]\nfor room in ['room10b0','room2070']:\n b=M.Builder(M.load_reading(R/'room3d/readings'/(room.upper()+'.toml')),B/f'assets/USA/Stage{room[4]}/{room.upper()}.RDT');mesh=b.build();assert not mesh.headroom;cams=b.hides_text();lines,count,_=M.compact_obj_lines(mesh.lines);obj=Q/room/(room+'.obj');assert '\\n'.join(lines)+'\\n'==obj.read_text(),room;assert cams==obj.with_suffix('.cameras').read_text(),room;rows.append(dict(room=room,triangles=mesh.triangles,emitted_vertices=count,obj_bytes=obj.stat().st_size,source_builder_obj_and_camera_metadata_exact=True))\nd.update(status='Adopted into own work branch as WIP; not main or installed; pair unaccepted',adoption_before_sha256=before,full_geometry_audit={'objects':len(audit),'failures':0},adopted_builder_proof=rows,return_copies_regenerated=['60B0'],unchanged_inherited_readings=['2070','7070']);d['scripts'][Path(__file__).name]=Path(__file__).read_text();p.write_text(json.dumps(d,indent=2)+'\\n')\nsummary='''Current fixture WIP: O4 reshapes the four hollow chandelier bells, extends their glass necks and models conical bronze caps with stems/finials. Arms terminate in four physical internal seats; lights remain inside the glass with measured clearance. This shared model exported identically for both storeys, passed a 401-object geometry audit, and all 33 component/fixed renders plus three native Chris inspection captures were reviewed. Native inspection reached all three viewpoints; this is component evidence, not full room gameplay acceptance. Dark bronze paint, windows, source stair count/root, Jill, tight-front-post detours, return variants, full door/item access, final gates and cache deployment remain open. Exact recipe and evidence: `room3d/materials/ROOM10B0-shade-shape-trial-o4.json`.\n\n'''\nfor code in ['10B0','2070']:\n f=R/f'room3d/qa/ROOM{code}.md';t=f.read_text();first,body=t.split('\\n',1);f.write_text(first+'\\n\\n'+summary+body.lstrip('\\n'))\nprint('Adopted O4 component into own source/60B0; canonical source builder bytes and metadata exact for both storeys.',flush=True)\n"
+  },
+  "source_projection_review": {
+    "fullsize_overlays_reviewed": [],
+    "enlarged_crop_overlays_reviewed": [
+      21,
+      18,
+      15
+    ],
+    "finding": "Cone/stem/finial contour follows all three source1 cap silhouettes closely; upper overlap drawn inside glass and must be checked in actual render.",
+    "proof": {
+      "records": [
+        {
+          "shade": 21,
+          "profile_points": [
+            [
+              4418.240108120768,
+              -5638.68873068751,
+              14721.018199640943
+            ],
+            [
+              4418.240108120768,
+              -5653.68873068751,
+              14721.018199640943
+            ],
+            [
+              4418.240108120768,
+              -5673.68873068751,
+              14721.018199640943
+            ],
+            [
+              4418.240108120768,
+              -5691.68873068751,
+              14721.018199640943
+            ],
+            [
+              4418.240108120768,
+              -5818.68873068751,
+              14721.018199640943
+            ],
+            [
+              4418.240108120768,
+              -5838.68873068751,
+              14721.018199640943
+            ]
+          ],
+          "radii": [
+            18,
+            26,
+            16,
+            16,
+            140,
+            138
+          ],
+          "projected_bounds": [
+            644.3154535886074,
+            132.79183341079676,
+            671.5851426979294,
+            159.04947347560704
+          ]
+        },
+        {
+          "shade": 18,
+          "profile_points": [
+            [
+              3823.3571526788146,
+              -5638.68873068751,
+              15949.508982535612
+            ],
+            [
+              3823.3571526788146,
+              -5653.68873068751,
+              15949.508982535612
+            ],
+            [
+              3823.3571526788146,
+              -5673.68873068751,
+              15949.508982535612
+            ],
+            [
+              3823.3571526788146,
+              -5691.68873068751,
+              15949.508982535612
+            ],
+            [
+              3823.3571526788146,
+              -5818.68873068751,
+              15949.508982535612
+            ],
+            [
+              3823.3571526788146,
+              -5838.68873068751,
+              15949.508982535612
+            ]
+          ],
+          "radii": [
+            18,
+            26,
+            16,
+            16,
+            140,
+            138
+          ],
+          "projected_bounds": [
+            569.2255434279031,
+            181.68889656287274,
+            593.7786257528904,
+            204.664742082764
+          ]
+        },
+        {
+          "shade": 15,
+          "profile_points": [
+            [
+              5125.73786450091,
+              -5638.68873068751,
+              16599.458582142677
+            ],
+            [
+              5125.73786450091,
+              -5653.68873068751,
+              16599.458582142677
+            ],
+            [
+              5125.73786450091,
+              -5673.68873068751,
+              16599.458582142677
+            ],
+            [
+              5125.73786450091,
+              -5691.68873068751,
+              16599.458582142677
+            ],
+            [
+              5125.73786450091,
+              -5818.68873068751,
+              16599.458582142677
+            ],
+            [
+              5125.73786450091,
+              -5838.68873068751,
+              16599.458582142677
+            ]
+          ],
+          "radii": [
+            18,
+            26,
+            16,
+            16,
+            140,
+            138
+          ],
+          "projected_bounds": [
+            667.3506304397587,
+            215.86733756809457,
+            689.9599573216411,
+            236.6250401546197
+          ]
+        }
+      ],
+      "limits": "Projection of cap alone; top may be occluded by glass in actual model. Magenta is trial silhouette, not a recovered contour. Direct review required."
+    }
+  },
+  "limits": [
+    "Projection overlays do not establish actual material, closure, runtime or room acceptance.",
+    "No adopted source, returns, main or install changed."
+  ],
+  "render_review": {
+    "views": [
+      {
+        "name": "whole-front",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          4700.0,
+          -6150.0,
+          13000.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-back",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          4700.0,
+          -6150.0,
+          18200.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-above",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          5220.0,
+          -8750.0,
+          15080.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-below",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          5220.0,
+          -3550.0,
+          15080.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-west",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          2100.0,
+          -6150.0,
+          15600.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "whole-east",
+        "objects": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "eye": [
+          7300.0,
+          -6150.0,
+          15600.0
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade15-front",
+        "objects": [
+          14,
+          15,
+          16,
+          345
+        ],
+        "eye": [
+          5125.73786450091,
+          -5960.229533240744,
+          15099.458582142677
+        ],
+        "target": [
+          5125.73786450091,
+          -5960.229533240744,
+          16599.458582142677
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade15-back",
+        "objects": [
+          14,
+          15,
+          16,
+          345
+        ],
+        "eye": [
+          5125.73786450091,
+          -5960.229533240744,
+          18099.458582142677
+        ],
+        "target": [
+          5125.73786450091,
+          -5960.229533240744,
+          16599.458582142677
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade15-above",
+        "objects": [
+          14,
+          15,
+          16,
+          345
+        ],
+        "eye": [
+          5425.73786450091,
+          -7460.229533240744,
+          16299.458582142677
+        ],
+        "target": [
+          5125.73786450091,
+          -5960.229533240744,
+          16599.458582142677
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade15-below",
+        "objects": [
+          14,
+          15,
+          16,
+          345
+        ],
+        "eye": [
+          5425.73786450091,
+          -4460.229533240744,
+          16299.458582142677
+        ],
+        "target": [
+          5125.73786450091,
+          -5960.229533240744,
+          16599.458582142677
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade18-front",
+        "objects": [
+          17,
+          18,
+          19,
+          346
+        ],
+        "eye": [
+          3823.3571526788146,
+          -5960.229533240744,
+          14449.508982535612
+        ],
+        "target": [
+          3823.3571526788146,
+          -5960.229533240744,
+          15949.508982535612
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade18-back",
+        "objects": [
+          17,
+          18,
+          19,
+          346
+        ],
+        "eye": [
+          3823.3571526788146,
+          -5960.229533240744,
+          17449.50898253561
+        ],
+        "target": [
+          3823.3571526788146,
+          -5960.229533240744,
+          15949.508982535612
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade18-above",
+        "objects": [
+          17,
+          18,
+          19,
+          346
+        ],
+        "eye": [
+          4123.357152678815,
+          -7460.229533240744,
+          15649.508982535612
+        ],
+        "target": [
+          3823.3571526788146,
+          -5960.229533240744,
+          15949.508982535612
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade18-below",
+        "objects": [
+          17,
+          18,
+          19,
+          346
+        ],
+        "eye": [
+          4123.357152678815,
+          -4460.229533240744,
+          15649.508982535612
+        ],
+        "target": [
+          3823.3571526788146,
+          -5960.229533240744,
+          15949.508982535612
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade21-front",
+        "objects": [
+          20,
+          21,
+          22,
+          347
+        ],
+        "eye": [
+          4418.240108120768,
+          -5960.229533240744,
+          13221.018199640943
+        ],
+        "target": [
+          4418.240108120768,
+          -5960.229533240744,
+          14721.018199640943
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade21-back",
+        "objects": [
+          20,
+          21,
+          22,
+          347
+        ],
+        "eye": [
+          4418.240108120768,
+          -5960.229533240744,
+          16221.018199640943
+        ],
+        "target": [
+          4418.240108120768,
+          -5960.229533240744,
+          14721.018199640943
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade21-above",
+        "objects": [
+          20,
+          21,
+          22,
+          347
+        ],
+        "eye": [
+          4718.240108120768,
+          -7460.229533240744,
+          14421.018199640943
+        ],
+        "target": [
+          4418.240108120768,
+          -5960.229533240744,
+          14721.018199640943
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade21-below",
+        "objects": [
+          20,
+          21,
+          22,
+          347
+        ],
+        "eye": [
+          4718.240108120768,
+          -4460.229533240744,
+          14421.018199640943
+        ],
+        "target": [
+          4418.240108120768,
+          -5960.229533240744,
+          14721.018199640943
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade24-front",
+        "objects": [
+          23,
+          24,
+          25,
+          348
+        ],
+        "eye": [
+          5734.11162955491,
+          -5960.229533240744,
+          13810.960767095303
+        ],
+        "target": [
+          5734.11162955491,
+          -5960.229533240744,
+          15310.960767095303
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade24-back",
+        "objects": [
+          23,
+          24,
+          25,
+          348
+        ],
+        "eye": [
+          5734.11162955491,
+          -5960.229533240744,
+          16810.960767095305
+        ],
+        "target": [
+          5734.11162955491,
+          -5960.229533240744,
+          15310.960767095303
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade24-above",
+        "objects": [
+          23,
+          24,
+          25,
+          348
+        ],
+        "eye": [
+          6034.11162955491,
+          -7460.229533240744,
+          15010.960767095303
+        ],
+        "target": [
+          5734.11162955491,
+          -5960.229533240744,
+          15310.960767095303
+        ],
+        "focal": 180
+      },
+      {
+        "name": "shade24-below",
+        "objects": [
+          23,
+          24,
+          25,
+          348
+        ],
+        "eye": [
+          6034.11162955491,
+          -4460.229533240744,
+          15010.960767095303
+        ],
+        "target": [
+          5734.11162955491,
+          -5960.229533240744,
+          15310.960767095303
+        ],
+        "focal": 180
+      },
+      {
+        "name": "fixed-room10b0-camera0",
+        "cluster": "fixed",
+        "eye": [
+          2214.0,
+          -1116.0,
+          15084.0
+        ],
+        "target": [
+          5094.0,
+          -3060.0,
+          2178.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room10b0-camera1",
+        "cluster": "fixed",
+        "eye": [
+          2376.0,
+          -1170.0,
+          6174.0
+        ],
+        "target": [
+          4104.0,
+          -2268.0,
+          14130.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room10b0-camera2",
+        "cluster": "fixed",
+        "eye": [
+          3726.0,
+          -10494.0,
+          14922.0
+        ],
+        "target": [
+          6408.0,
+          1206.0,
+          17064.0
+        ],
+        "focal": 207
+      },
+      {
+        "name": "fixed-room10b0-camera3",
+        "cluster": "fixed",
+        "eye": [
+          7110.0,
+          -6102.0,
+          13878.0
+        ],
+        "target": [
+          9702.0,
+          -216.0,
+          15426.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room2070-camera0",
+        "cluster": "fixed",
+        "eye": [
+          1944.0,
+          -54.0,
+          19206.0
+        ],
+        "target": [
+          15156.0,
+          2304.0,
+          14508.0
+        ],
+        "focal": 188
+      },
+      {
+        "name": "fixed-room2070-camera1",
+        "cluster": "fixed",
+        "eye": [
+          3816.0,
+          -3366.0,
+          11394.0
+        ],
+        "target": [
+          12618.0,
+          1152.0,
+          14328.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room2070-camera2",
+        "cluster": "fixed",
+        "eye": [
+          11898.0,
+          -3150.0,
+          12096.0
+        ],
+        "target": [
+          17730.0,
+          -2124.0,
+          11844.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room2070-camera3",
+        "cluster": "fixed",
+        "eye": [
+          30834.0,
+          -738.0,
+          13752.0
+        ],
+        "target": [
+          29772.0,
+          -2538.0,
+          5454.0
+        ],
+        "focal": 207
+      },
+      {
+        "name": "fixed-room2070-camera4",
+        "cluster": "fixed",
+        "eye": [
+          4068.0,
+          -1998.0,
+          20682.0
+        ],
+        "target": [
+          9018.0,
+          -1710.0,
+          2070.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room2070-camera5",
+        "cluster": "fixed",
+        "eye": [
+          3834.0,
+          -1548.0,
+          10674.0
+        ],
+        "target": [
+          2430.0,
+          -1692.0,
+          2484.0
+        ],
+        "focal": 230
+      },
+      {
+        "name": "fixed-room2070-camera6",
+        "cluster": "fixed",
+        "eye": [
+          22554.0,
+          -4410.0,
+          12600.0
+        ],
+        "target": [
+          31824.0,
+          -1296.0,
+          11808.0
+        ],
+        "focal": 230
+      }
+    ],
+    "reviewed": [
+      "whole-front",
+      "whole-back",
+      "whole-above",
+      "whole-below",
+      "whole-west",
+      "whole-east",
+      "shade15-front",
+      "shade15-back",
+      "shade15-above",
+      "shade15-below",
+      "shade18-front",
+      "shade18-back",
+      "shade18-above",
+      "shade18-below",
+      "shade21-front",
+      "shade21-back",
+      "shade21-above",
+      "shade21-below",
+      "shade24-front",
+      "shade24-back",
+      "shade24-above",
+      "shade24-below",
+      "fixed-room10b0-camera0",
+      "fixed-room10b0-camera1",
+      "fixed-room10b0-camera2",
+      "fixed-room10b0-camera3",
+      "fixed-room2070-camera0",
+      "fixed-room2070-camera1",
+      "fixed-room2070-camera2",
+      "fixed-room2070-camera3",
+      "fixed-room2070-camera4",
+      "fixed-room2070-camera5",
+      "fixed-room2070-camera6"
+    ],
+    "limits": "All33 actual renders directly reviewed fullsize:6 whole,16 individual branches,11 fixed. Dark metal limits fine-paint credit; no whole-room acceptance."
+  },
+  "build_exit": 0,
+  "build_proof": {
+    "rows": [
+      {
+        "room": "room10b0",
+        "changed_labels": [
+          "object.14 pipe",
+          "object.15 lathe",
+          "object.16 lathe",
+          "object.17 pipe",
+          "object.18 lathe",
+          "object.19 lathe",
+          "object.20 pipe",
+          "object.21 lathe",
+          "object.22 lathe",
+          "object.23 pipe",
+          "object.24 lathe",
+          "object.25 lathe"
+        ],
+        "strict_closed_objects": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "other_xyz_uv_material_exact": true,
+        "existing_map_bytes_exact": true,
+        "all_vertex_lighting_recomputed": true
+      },
+      {
+        "room": "room2070",
+        "changed_labels": [
+          "object.14 pipe",
+          "object.15 lathe",
+          "object.16 lathe",
+          "object.17 pipe",
+          "object.18 lathe",
+          "object.19 lathe",
+          "object.20 pipe",
+          "object.21 lathe",
+          "object.22 lathe",
+          "object.23 pipe",
+          "object.24 lathe",
+          "object.25 lathe"
+        ],
+        "strict_closed_objects": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          345,
+          346,
+          347,
+          348
+        ],
+        "other_xyz_uv_material_exact": true,
+        "existing_map_bytes_exact": true,
+        "all_vertex_lighting_recomputed": true
+      }
+    ],
+    "source_upper_full_xyz_rgb_uv_material_maps_exact": true,
+    "lights": [
+      {
+        "shade": 15,
+        "light_to_arm_surface": 116.57945732238798,
+        "light_to_glass_side": 90.7735127022936,
+        "minimum_interior_margin": 75.8570277780218,
+        "light_to_seat_top": 75.8570277780218
+      },
+      {
+        "shade": 18,
+        "light_to_arm_surface": 85.53771571953735,
+        "light_to_glass_side": 90.7735127022936,
+        "minimum_interior_margin": 75.8570277780218,
+        "light_to_seat_top": 75.8570277780218
+      },
+      {
+        "shade": 21,
+        "light_to_arm_surface": 84.34380572796348,
+        "light_to_glass_side": 115.7735127022936,
+        "minimum_interior_margin": 75.8570277780218,
+        "light_to_seat_top": 75.8570277780218
+      },
+      {
+        "shade": 24,
+        "light_to_arm_surface": 127.41744542272059,
+        "light_to_glass_side": 90.7735127022936,
+        "minimum_interior_margin": 75.8570277780218,
+        "light_to_seat_top": 75.8570277780218
+      }
+    ],
+    "seats": [
+      {
+        "shade": 15,
+        "object": 345,
+        "centre": [
+          5125.73786450091,
+          16599.458582142677
+        ],
+        "top_y": -5928.68873068751
+      },
+      {
+        "shade": 18,
+        "object": 346,
+        "centre": [
+          3823.3571526788146,
+          15949.508982535612
+        ],
+        "top_y": -5928.68873068751
+      },
+      {
+        "shade": 21,
+        "object": 347,
+        "centre": [
+          4418.240108120768,
+          14721.018199640943
+        ],
+        "top_y": -5928.68873068751
+      },
+      {
+        "shade": 24,
+        "object": 348,
+        "centre": [
+          5734.11162955491,
+          15310.960767095303
+        ],
+        "top_y": -5928.68873068751
+      }
+    ],
+    "seat_art_sample_pixel": [
+      559,
+      365
+    ],
+    "limits": [
+      "Private O4; source-fitted shape, supports and light positions changed together.",
+      "RGB shading legitimately changes with moved lights; unrelated geometry/UV/maps remain exact.",
+      "No adoption/native/return/gate/install claim yet."
+    ]
+  },
+  "freeze_proof": {
+    "profiles": [
+      {
+        "room": "room10b0",
+        "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+        "stairs_sha256": "56028f40ddbb8f3c959fc7f6c6695cf07c204fb4235dc0b4238449b60f48a84e",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      },
+      {
+        "room": "room10b1",
+        "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+        "stairs_sha256": "ea740d7fea83ab06f9c2c0727db6ff582cf9112d26021afae9228d26724a0d25",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      },
+      {
+        "room": "room2070",
+        "mesh_sha256": "c96a0910d6e6918952c60f556ecfc1e304f655937c85b588fa87c9059d76fde4",
+        "stairs_sha256": "f76358ef44d0274538f1071d5fa596210546409f92b4ff00927c5b7b7d95b4ab",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      },
+      {
+        "room": "room2071",
+        "mesh_sha256": "c96a0910d6e6918952c60f556ecfc1e304f655937c85b588fa87c9059d76fde4",
+        "stairs_sha256": "327572938cc08dacad487015ae14ca66481864049a7f201b6060925516f5bc42",
+        "all_navigation_rows_exact_except_mesh_binding": true
+      }
+    ],
+    "limits": [
+      "Canonical production compact exports frozen for native QA; no source adoption/main/install.",
+      "All navigation rows exact versus M except content binding, geometry unchanged by grain work.",
+      "No new native N success implied by fixture preparation."
+    ]
+  },
+  "source_destination_bindings_all_four_verified": true,
+  "native_report": {
+    "room": "room10b0",
+    "looks": [
+      {
+        "object": "chandelier",
+        "view": "north-floor",
+        "player": [
+          3300,
+          12500
+        ],
+        "target": [
+          4700,
+          -6150,
+          15600
+        ],
+        "distance": 1,
+        "pitch": 0.12
+      },
+      {
+        "object": "chandelier",
+        "view": "south-floor",
+        "player": [
+          3300,
+          17000
+        ],
+        "target": [
+          4700,
+          -6150,
+          15600
+        ],
+        "distance": 1,
+        "pitch": 0.12
+      },
+      {
+        "object": "chandelier",
+        "view": "east-floor",
+        "player": [
+          7600,
+          15600
+        ],
+        "target": [
+          4700,
+          -6150,
+          15600
+        ],
+        "distance": 1,
+        "pitch": 0.12
+      }
+    ],
+    "cameras": {
+      "0": {
+        "eye": [
+          3861.414,
+          -2700.12,
+          12336.912
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ]
+      },
+      "1": {
+        "eye": [
+          2858.105,
+          -2700.12,
+          16583.109
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ]
+      },
+      "2": {
+        "eye": [
+          7619.843,
+          -2700.12,
+          16215.998
+        ],
+        "target": [
+          4700.0,
+          -6150.0,
+          15600.0
+        ]
+      }
+    },
+    "objects": [
+      {
+        "name": "chandelier",
+        "looks": [
+          0,
+          1,
+          2
+        ],
+        "unavailable": false
+      }
+    ],
+    "events": {
+      "0": [
+        "reached",
+        3300,
+        12508
+      ],
+      "1": [
+        "reached",
+        3300,
+        16926
+      ],
+      "2": [
+        "reached",
+        7529,
+        15619
+      ]
+    },
+    "rendered": [
+      0,
+      1,
+      2
+    ],
+    "missing": []
+  },
+  "native_exit": 0,
+  "native_frames_reviewed": [
+    "qa-s1-r0B-l00-v0.png",
+    "qa-s1-r0B-l01-v0.png",
+    "qa-s1-r0B-l02-v0.png"
+  ],
+  "native_findings": [
+    "All three inspection views reached and captured; all four shades/caps visible, cone/finial identifiable.",
+    "Native specular highlights show cap surfaces, while offline bronze remains very dark. Fine painted-metal finish remains open.",
+    "No void frame reported. No story/combat/door/Jill or complete traversal acceptance from component inspection."
+  ],
+  "native_exe_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+  "models": {
+    "room10b0": {
+      "sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+      "bytes": 20507463
+    },
+    "room2070": {
+      "sha256": "c96a0910d6e6918952c60f556ecfc1e304f655937c85b588fa87c9059d76fde4",
+      "bytes": 20278474
+    }
+  },
+  "pruned_duplicates": [
+    {
+      "file": "qa-s1-r0B-l00-v0.ppm",
+      "bytes": 1229775,
+      "sha256": "f92cb1f658ee4c8e6f41a3e177e4b707657fe81adddb9c1b0bb1efa30f23f782",
+      "retained_png": "qa-s1-r0B-l00-v0.png",
+      "pixels_exact": true
+    },
+    {
+      "file": "qa-s1-r0B-l02-v0.ppm",
+      "bytes": 1229775,
+      "sha256": "da844a0ecb48b2fbfaa28278c3318042df0492da6dc23f97730a1417217c1d4d",
+      "retained_png": "qa-s1-r0B-l02-v0.png",
+      "pixels_exact": true
+    },
+    {
+      "file": "qa-s1-r0B-l01-v0.ppm",
+      "bytes": 1229775,
+      "sha256": "2fe2e1225502b1c3397c12dbeed5502ec9c60f643f08f6d9b0f71beac488bf64",
+      "retained_png": "qa-s1-r0B-l01-v0.png",
+      "pixels_exact": true
+    }
+  ],
+  "adoption_before_sha256": {
+    "room3d/readings/ROOM10B0.toml": "04f8f82897f339622e4ff912865a87f2f82539fcfc8e5e6c3b2c75e07460da49",
+    "room3d/readings/ROOM60B0.toml": "8a9a7f3140db53d181d57315c7cec8182f56d40b9fe45608b6f367a5c8a15f27"
+  },
+  "full_geometry_audit": {
+    "objects": 401,
+    "failures": 0
+  },
+  "adopted_builder_proof": [
+    {
+      "room": "room10b0",
+      "triangles": 189889,
+      "emitted_vertices": 261565,
+      "obj_bytes": 20507463,
+      "source_builder_obj_and_camera_metadata_exact": true
+    },
+    {
+      "room": "room2070",
+      "triangles": 189889,
+      "emitted_vertices": 261565,
+      "obj_bytes": 20278474,
+      "source_builder_obj_and_camera_metadata_exact": true
+    }
+  ],
+  "return_copies_regenerated": [
+    "60B0"
+  ],
+  "unchanged_inherited_readings": [
+    "2070",
+    "7070"
+  ],
+  "native_runtime_result": {
+    "room_events": [
+      [
+        1,
+        11,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        2,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "210d3e92c1ded0ba55cd47583101caf8552a7ed14c21ce760ca1db6bfbd751de",
+    "executable_sha256": "873c37fd853c5da9a9ecd5e5001be13a5185810403094b44ab87bad8b5a78cff",
+    "driver_phase": "await_picker",
+    "elapsed_seconds": 50.07,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM10B0 smoke test: mesh_loaded, camera_transition; no visual fidelity, item transfer or save assertions",
+    "stage": 1,
+    "requested_gpu": "nvidia"
+  },
+  "native_recoverable_audio_exception": "\n---- session start (pid 32) ----\n\n==== UNHANDLED EXCEPTION 0xC0000005 at 0x7DD00B7A ====\nEIP=7DD00B7A ESP=01FAE830 EBP=01FAE878 EAX=00000000 EBX=003F1E88 ECX=01FAE820 EDX=00000000 ESI=00355B58 EDI=003F1AE8\nFAULTING FUNCTION: FAudio_PlatformInit+0xd7 (module base 0x7DCE0000)\n  #00 call_vectored_handlers+0x106 (0x7ED28B6A)\n  #01 dispatch_exception+0x11c (0x7ED519EE)\n  #02 KiUserExceptionDispatcher+0xd (0x7ED51181)\n  #03 FAudio_CreateMasteringVoice+0x261 (0x7DCF683A)\n  #04 FAudio_CreateMasteringVoice8+0x42 (0x7DCF6915)\n  #05 IXAudio2Impl_CreateMasteringVoice+0xba (0x7DCEF0CD)\n  #06 0x007317C1\n  #07 0x00400000\n",
+  "native_runtime_notes": [
+    "crash.log records recoverable first-chance FAudio exception; actual game continued, result passed and all three reached frames captured. No claim of an exception-free process.",
+    "46 full textures ready, failures0; background lighting preparation ready."
+  ],
+  "lighting_export_proof": {
+    "room10b0": {
+      "source": "ROOM10B0",
+      "shift_y": 0,
+      "first_four_physical_sources": [
+        {
+          "ref": "light.0",
+          "kind": "light",
+          "at": [
+            5025.73786450091,
+            -6004.545758465531,
+            16524.458582142677
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        },
+        {
+          "ref": "light.1",
+          "kind": "light",
+          "at": [
+            3723.3571526788146,
+            -6004.545758465531,
+            15874.508982535612
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        },
+        {
+          "ref": "light.2",
+          "kind": "light",
+          "at": [
+            4318.240108120768,
+            -6004.545758465531,
+            14721.018199640943
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        },
+        {
+          "ref": "light.3",
+          "kind": "light",
+          "at": [
+            5634.11162955491,
+            -6004.545758465531,
+            15235.960767095303
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        }
+      ]
+    },
+    "room2070": {
+      "source": "ROOM10B0",
+      "shift_y": 6800,
+      "first_four_physical_sources": [
+        {
+          "ref": "light.0",
+          "kind": "light",
+          "at": [
+            5025.73786450091,
+            -6004.545758465531,
+            16524.458582142677
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        },
+        {
+          "ref": "light.1",
+          "kind": "light",
+          "at": [
+            3723.3571526788146,
+            -6004.545758465531,
+            15874.508982535612
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        },
+        {
+          "ref": "light.2",
+          "kind": "light",
+          "at": [
+            4318.240108120768,
+            -6004.545758465531,
+            14721.018199640943
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        },
+        {
+          "ref": "light.3",
+          "kind": "light",
+          "at": [
+            5634.11162955491,
+            -6004.545758465531,
+            15235.960767095303
+          ],
+          "color": [
+            1.0,
+            0.92,
+            0.74
+          ],
+          "strength": 0.7252060446427281,
+          "reach": 1500.0,
+          "level": 0
+        }
+      ]
+    }
+  },
+  "validation": {
+    "tests": 188,
+    "seconds": 43.198,
+    "exit": 0,
+    "modules": [
+      "test_room3d_reading",
+      "test_room3d_quality_tools",
+      "test_room3d_return_sources",
+      "test_room3d_lathe_objects",
+      "test_room3d_box_frame"
+    ],
+    "returns_check": "stale:none",
+    "platform_boundary": "pass",
+    "diff_check": "pass",
+    "windows_build": "No new C++ change; previous native executable hash recorded. Fresh final Windows build remains required before any main FF."
+  }
+}

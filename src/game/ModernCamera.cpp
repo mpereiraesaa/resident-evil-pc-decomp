@@ -25,7 +25,7 @@
 // away by the room renderer's near plane, so the shot always reaches the
 // player.
 //
-// Enabled by [Game] ModernCamera=1 or RE1_MODERN_CAMERA=1.
+// Enabled by [Game] ModernCamera=1 in config.ini.
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "ModernAim.h"
@@ -90,9 +90,7 @@ int   s_lastLoggedRoom = -1;
 
 bool Enabled(void)
 {
-    static const char* value = std::getenv("RE1_MODERN_CAMERA");
-    static const bool env = value != NULL && value[0] == '1';
-    return g_bModernCamera || env;
+    return g_bModernCamera;
 }
 
 float PlayerHeading(void)

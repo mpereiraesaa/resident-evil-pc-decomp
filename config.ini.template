@@ -55,6 +55,10 @@ Mode=OG
 ; DC enables the PS1 staff-credit overlay automatically. Set this to 1 to use it
 ; with OG assets when DATA\STAFF.STF, DATA\STAFF2.STF and DATA\BIO.TIM are present.
 Ps1EndingCredits=0
+; 1 = draw the JPN PS1 subtitle lines over the prologue FMV, as the
+; Biohazard Director's Cut disc does. Needs the JPN asset tree; the USA
+; disc has no such subtitles.
+Ps1FmvSubtitles=0
 ; Set to 1 to let the movies the original leaves unskippable (the endings, the
 ; staff rolls, DMF and DME) be skipped with the usual buttons like any other FMV.
 SkipUnskippableFmv=1

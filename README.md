@@ -218,6 +218,32 @@ that initial `config.ini`. The `[Display]`, `[Player]` and `[Input]` keys are
 saved on exit; `[Assets]`, `[Save]`, `[Game]` and `[Debug]` are yours to edit and
 are never rewritten.
 
+### Environment variables
+
+Game settings belong in `config.ini` (the modern camera is `[Game]
+ModernCamera`). A few environment variables remain for diagnostics, the HD
+character models and the caches; unset means the default.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `RE1_DEBUGLOG` | off | `1` appends diagnostics to `re1_debug.log`; `2` also turns on the verbose traces, audits and profiling. Any other value is off. |
+| `RE1_HD_MODELS` | off | `1` loads the authored HD character models from `RE1_HD_MODELS_DIR`; `0` forces the original meshes. |
+| `RE1_HD_MODELS_DIR` | none | Folder of `.r1mesh` replacements and `.r1delta` patches, e.g. `tools/data/entity_mesh_replacements`. |
+| `RE1_MODERN_LIGHTING` | on | `0` turns off the modern room lighting. |
+| `RE1_GPU_MODELS` | on | `0` draws character models on the CPU. |
+| `RE1_TEXTURE_CACHE` | on | `0` turns off the room texture cache. |
+| `RE1_TEXTURE_CACHE_DIR`, `RE1_LIGHTING_CACHE_DIR` | `texture-cache/`, `lighting-cache/` beside the executable | Cache folders. |
+| `RE1_ROOM3D_KEEP_MASKS` | off | Set to keep the original mask sprites over a 3D room. |
+| `RE1_PROFILE` | off | `1` logs frame timings. |
+
+The rest drive tools: `RE1_MODEL_VIEW*` and `RE1_ENTITY_OBJ_EXPORT_*` the model
+viewer (`docs/MODEL_VIEWER.md`); `RE1_QA*` the QA autopilot
+(`docs/QA_INSPECTION.md`); `RE1_TEST_*` and `RE1_GAMEPLAY_TEST_*` scripted runs
+(`docs/MODERN_GAMEPLAY.md`, `tests/fixtures/modern-gameplay/README.md`). The
+Room3D builder finds its texture library in `assets/room3d-textures` and the HD
+backgrounds in `assets/hd-backgrounds`; `RE1_TEXTURE_LIBRARY` and
+`RE1_HD_BACKGROUNDS` point it elsewhere.
+
 ### Asset version (USA / JPN)
 
 `[Assets] Version` in `config.ini` selects which release the build runs. It is

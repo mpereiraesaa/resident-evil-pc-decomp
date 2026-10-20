@@ -40,6 +40,16 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView&,
     return true;
 }
 float TmdViewZToNdc(float z) { return z / 131072.0f; }
+// Renderer and platform calls the draw path reaches; this test only checks
+// which views and materials are drawn, so they do nothing.
+MarniHandle MarniDX::CreateTexture(int, int, int, const void*, int*, int*) { return 0; }
+void MarniDX::DestroyTexture(MarniHandle) {}
+void MarniDX::DestroyMeshBuffer(int) {}
+void MarniDX::SetModernLighting(const ModernLight::Frame&, MarniHandle) {}
+bool MarniDX::BeginModernWorld() { return false; }
+void MarniDX::GetBackBufferSize(DWORD* width, DWORD* height) const { *width = 640; *height = 480; }
+BOOL plat_exe_dir(char*, size_t) { return FALSE; }
+BOOL plat_mkdir(const char*) { return FALSE; }
 
 static void CheckScriptedDraws()
 {

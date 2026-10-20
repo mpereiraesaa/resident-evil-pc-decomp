@@ -3197,6 +3197,12 @@ class Builder:
                                (x + r_out * math.cos(b), y, z + r_out * math.sin(b)),
                                (x + r_out * math.cos(b), y + rise + 120, z + r_out * math.sin(b)),
                                (x + r_out * math.cos(a), y + rise + 120, z + r_out * math.sin(a))], tread)
+            elif kind == "plant" and o.get("style") == "sword":
+                from room3d_botanical import sword_plant
+                sword_plant(mesh, o, floor, self.use)
+            elif kind == "plant" and o.get("style") == "ivy":
+                from room3d_botanical import ivy_trail
+                ivy_trail(mesh, o, floor, self.use)
             elif kind == "plant" and o.get("style") == "leafy":
                 furniture.leafy_plant(mesh, o, o.get("base", floor), self.use)
             elif kind == "plant":
@@ -3678,6 +3684,8 @@ _Y_AT_INDEX = {"sconce": 0, "wall_lamp": 0, "light": 1}
 
 
 def _shift_y(entry, keys, dy):
+    if entry.get("kind") == "plant" and entry.get("style") == "ivy":
+        entry["points"] = [[x, y + dy, z] for x, y, z in entry["points"]]
     if entry.get("kind") == "lathe":
         entry["profile"] = [[r, y + dy] for r, y in entry["profile"]]
         if "inner_profile" in entry:
@@ -3785,6 +3793,8 @@ def _stretch_reading(reading):
     for st in reading.get("stair", []):
         st["x"] = [f(v) for v in st["x"]]
     for o in reading.get("object", []) + reading.get("column", []):
+        if o.get("kind") == "plant" and o.get("style") == "ivy":
+            o["points"] = [[f(x), y, z] for x, y, z in o["points"]]
         if "box" in o:
             o["box"] = xs(o["box"], (0, 2))
         if isinstance(o.get("at"), list) and len(o["at"]) == 2:

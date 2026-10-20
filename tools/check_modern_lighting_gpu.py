@@ -55,6 +55,20 @@ def main():
     blocked=np.full((32*128,6*128,4),255,np.uint8);blocked[31*128:32*128,:,:2]=0
     shadow.write(blocked.tobytes());last_blocked=render()
     assert centre(last_blocked)<centre(last)*.15,(centre(last),centre(last_blocked))
+    # A single opaque edge must cross continuously through a shadow texel.
+    # Equal-weight four-tap PCF gives a visible 0/.5/1 staircase here.
+    edgefs='#version 330 core\n'+shared+'''\nin vec2 uv;out vec4 result;
+    void main(){float v=mlVisibilitySurface(vec3((uv.x-.5)*60,0,1000),vec3(0,0,-1),0);result=vec4(v,v,v,1);}'''
+    edge=ctx.program(vertex_shader=vs,fragment_shader=edgefs);ev=ctx.vertex_array(edge,[])
+    ep=np.zeros((32,4),np.float32);ep[0,3]=5000;edge['mlPos'].write(ep.tobytes());edge['mlShadow']=1
+    edge_atlas=np.full((32*128,6*128,4),255,np.uint8)
+    edge_atlas[:128,4*128:4*128+64,:2]=0;shadow.write(edge_atlas.tobytes())
+    ev.render(mode=moderngl.TRIANGLES,vertices=3)
+    edge_image=np.frombuffer(color.read(),np.float32).reshape(256,256,4).copy()
+    transition=edge_image[128,:,0];steps=np.diff(transition)
+    assert transition[0]<.0001 and transition[-1]>.9999
+    assert steps.min()>-.0001 and steps.max()<.025,float(steps.max())
+    assert len(np.unique(np.round(transition,4)))>40
     # Fixed-exposure HDR bloom: an emissive patch must add light outside itself.
     post=ctx.program(vertex_shader=(work/'post-vs.glsl').read_text(),fragment_shader=(work/'post-ps.glsl').read_text());pv=ctx.vertex_array(post,[])
     source=np.zeros((256,256,4),np.float32);source[:,:,3]=1;source[120:136,120:136,:3]=8;tex=ctx.texture((256,256),4,source.tobytes(),dtype='f4');tex.filter=(moderngl.LINEAR,moderngl.LINEAR);tex.repeat_x=tex.repeat_y=False;tex.use(0);post['scene']=0
@@ -65,7 +79,8 @@ def main():
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     for name,data in [('unshadowed',a),('shadowed',b),('caster-moved',c)]:
      display=np.power(np.maximum(data[:,:,:3]*2,0)/(1+np.maximum(data[:,:,:3]*2,0)),1/2.2);Image.fromarray(np.clip(display*255,0,255).astype('uint8')[::-1]).save(out/(name+'.png'))
-    record=dict(renderer=ctx.info['GL_RENDERER'],linked_backend_pipelines=['room','dense','post'],unshadowed_centre=centre(a),shadowed_centre=centre(b),moved_centre=centre(c),moving_shadow=True,light_31_matches_light_0=True,last_atlas_row_occludes=True,hdr_bloom_spreads_locally=True,black_remote_region_preserved=True,finite=True)
+    Image.fromarray(np.clip(edge_image[:,:,:3]*255,0,255).astype('uint8')).save(out/'static-shadow-edge.png')
+    record=dict(renderer=ctx.info['GL_RENDERER'],linked_backend_pipelines=['room','dense','post'],unshadowed_centre=centre(a),shadowed_centre=centre(b),moved_centre=centre(c),moving_shadow=True,light_31_matches_light_0=True,last_atlas_row_occludes=True,hdr_bloom_spreads_locally=True,black_remote_region_preserved=True,finite=True,static_shadow_edge_max_step=float(steps.max()),static_shadow_edge_continuous=True)
     (out/'results.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record))
 
 if __name__=='__main__':main()

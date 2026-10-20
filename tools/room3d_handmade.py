@@ -100,7 +100,19 @@ class Mesh:
             # (room3d_render.tile_uvs): box-mapped on world axes by the face's
             # facing, a mirrored repeat of the tile (the material's 2 * side),
             # sampled with wrapping ("re1_sampler linear_wrap").
-            ax, ay, az = (abs(v) for v in normal)
+            frame = spec.get("box_frame")
+            if frame:
+                # The same box choice in a rotated frame (a sloped rail): its
+                # origin moves with the storey, so no phase. Local positions
+                # snap to 1e-6 units: a storey's float noise must not flip a
+                # UV's last printed digit.
+                o, fx, fy, fz = frame
+                facing = [sum(normal[k] * f[k] for k in range(3)) for f in (fx, fy, fz)]
+                local = [[round(sum((p[k] - o[k]) * f[k] for k in range(3)), 6) for f in (fx, fy, fz)] for p in points]
+                ph = (0.0, 0.0, 0.0)
+            else:
+                facing, local, ph = normal, points, self.phase
+            ax, ay, az = (abs(v) for v in facing)
             if ay >= 0.7071 * math.sqrt(ax * ax + ay * ay + az * az):
                 axes = (0, 2, 1.0)
             elif ax > az:
@@ -108,8 +120,7 @@ class Mesh:
             else:
                 axes = (0, 1, -1.0)
             size = spec["tile"][0]
-            ph = self.phase
-            uvs = [((p[axes[0]] + ph[axes[0]]) / size, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / size) for p in points]
+            uvs = [((p[axes[0]] + ph[axes[0]]) / size, 1.0 - axes[2] * (p[axes[1]] + ph[axes[1]]) / size) for p in local]
         refs = []
         for point, uv in zip(points, uvs):
             if spec.get("emissive"):

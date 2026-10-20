@@ -574,6 +574,7 @@ class Palette:
         self.extra = {}
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
         self.static_frames = {}  # optional continuous UV frame, independent of face normals
+        self.box_frames = {}     # optional rotated frame for the normal-based box UVs (sloped timber)
         self.static_gain = None   # static paint: every lit surface's brightness (the rig's shading kept)
         for name, value in reading.get("materials", {}).items():
             if name in self.spec and "kd" in self.spec[name] and not isinstance(value, dict):
@@ -600,6 +601,8 @@ class Palette:
                                    static_light=self.static[name], sampler="linear_wrap")
             if name in self.static_frames:
                 self.spec[name]["leaf"] = self.static_frames[name]
+            if name in self.box_frames:
+                self.spec[name]["box_frame"] = self.box_frames[name]
             return name
         if name in self.spec:
             return name
@@ -621,6 +624,8 @@ class Palette:
             self.spec[name]["static_light"] = self.static_gain    # procedural, lit as the tiles
         if name in self.static_frames:
             self.spec[name]["leaf"] = self.static_frames[name]
+        if name in self.box_frames:
+            self.spec[name]["box_frame"] = self.box_frames[name]
         return name
 
     def write_textures(self, out, seed):
@@ -1053,7 +1058,8 @@ class Builder:
             if not isinstance(door.get("frame_cuts_skirting", False), bool):
                 raise ValueError("door frame_cuts_skirting must be a boolean")
         if not reading.get("static_paint") and any(
-                {"flatten_light", "uv_origin", "uv_axes", "uv_period"} & set(e) for e in reading.get("exemplar", [])):
+                {"flatten_light", "uv_origin", "uv_axes", "uv_period", "uv_box_frame"} & set(e)
+                for e in reading.get("exemplar", [])):
             raise ValueError("exemplar flatten_light/UV frames require static_paint")
         header = (
             "# Built by tools/room3d_reading.py from a room reading; RE1 room units, -Y up.",
@@ -1081,6 +1087,8 @@ class Builder:
                     raise ValueError("exemplar uv_period cannot override a like exemplar; define its own camera/UV frame")
                 if "camera" not in e and "texture" not in e:
                     raise ValueError("exemplar uv_period requires its own camera and UV frame")
+            if "uv_box_frame" in e and "like" in e:
+                raise ValueError("exemplar uv_box_frame cannot override a like exemplar")
         tiles = {}
         for name, e in given.items():
             seen = set()
@@ -1098,7 +1106,11 @@ class Builder:
             side = e["tile"] if "texture" in e else 2 * e["side"]
             self.palette.extra.setdefault(name, {})["tile"] = (side, side)
             self.palette.static[name] = brightness.get(name, 1.0) * gain
-            if {"uv_origin", "uv_axes", "uv_period"} & set(e):
+            if "uv_box_frame" in e:
+                if {"uv_origin", "uv_axes", "uv_period"} & set(e):
+                    raise ValueError("exemplar uv_box_frame cannot be combined with uv_origin/uv_axes/uv_period")
+                self.palette.box_frames[name] = box_frame(e["uv_box_frame"])
+            elif {"uv_origin", "uv_axes", "uv_period"} & set(e):
                 origin, axes = e.get("uv_origin"), e.get("uv_axes")
                 if (not isinstance(origin, (list, tuple)) or len(origin) != 3
                         or any(isinstance(v, bool) or not isinstance(v, (int, float))
@@ -3698,6 +3710,34 @@ def stretch_function(rules, inverse=False, shifts=()):
     return f
 
 
+def box_frame(spec):
+    """An exemplar's `uv_box_frame = { origin = [x, y, z], x = [...], y = [...],
+    z = [...] }` (Codex #220): a finite, orthonormal, right-handed frame the
+    material's box UVs are taken in. Faces pick their box side by their
+    normal in that frame, so the tile's vertical runs along local y on every
+    side of a sloped beam. Returns (origin, x, y, z) as tuples."""
+    if not isinstance(spec, dict) or set(spec) != {"origin", "x", "y", "z"}:
+        raise ValueError("uv_box_frame needs exactly origin, x, y and z")
+    rows = []
+    for key in ("origin", "x", "y", "z"):
+        row = spec[key]
+        if (not isinstance(row, (list, tuple)) or len(row) != 3
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in row)):
+            raise ValueError(f"uv_box_frame {key} needs three finite numbers")
+        rows.append(tuple(float(v) for v in row))
+    origin, x, y, z = rows
+
+    def dot(a, b):
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    cross = (x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0])
+    if (any(abs(dot(a, a) - 1.0) > 1e-4 for a in (x, y, z))
+            or any(abs(dot(a, b)) > 1e-4 for a, b in ((x, y), (y, z), (x, z)))):
+        raise ValueError("uv_box_frame x, y and z must be orthonormal")
+    if dot(cross, z) < 0:
+        raise ValueError("uv_box_frame must be right-handed (x cross y = z)")
+    return origin, x, y, z
+
+
 def _stretch_reading(reading):
     """Widen a room (`stretch_x`): the walls beyond the thresholds and what
     hangs on them move out; the colonnades and piers inside keep their place
@@ -3709,6 +3749,9 @@ def _stretch_reading(reading):
     for e in reading.get("exemplar", []):
         if isinstance(e.get("uv_origin"), list) and len(e["uv_origin"]) == 3:
             e["uv_origin"] = [f(e["uv_origin"][0]), *e["uv_origin"][1:]]
+        frame = e.get("uv_box_frame")
+        if isinstance(frame, dict) and isinstance(frame.get("origin"), list) and len(frame["origin"]) == 3:
+            frame["origin"] = [f(frame["origin"][0]), *frame["origin"][1:]]
 
     def xs(values, idx):
         return [f(v) if k in idx else v for k, v in enumerate(values)]
@@ -3784,6 +3827,9 @@ def load_reading(path, stretch=True):
         for key in ("at", "a", "b", "uv_origin"):
             if isinstance(e.get(key), list):
                 e[key] = [e[key][0], e[key][1] + dy, e[key][2]]
+        frame = e.get("uv_box_frame")
+        if isinstance(frame, dict) and isinstance(frame.get("origin"), list) and len(frame["origin"]) == 3:
+            frame["origin"] = [frame["origin"][0], frame["origin"][1] + dy, frame["origin"][2]]
     # Things painted from the art as one picture (doors, rugs, a window marked
     # `art`): their art is the base room's, through its cameras moved with it.
     pictures = (base.get("door", []) + [w for w in base.get("window", []) if w.get("art")]
@@ -4106,6 +4152,43 @@ def action_zone_lines(reading):
     return lines
 
 
+def compact_obj_lines(lines):
+    """Lossless indexed OBJ (reading `compact_obj = true`, Codex #226): each
+    distinct serialized `v` line (position and vertex colour, exactly as
+    written) and each distinct `vt` line is kept once, at its first use, and
+    the faces' references are remapped to them in the same order. Every
+    other line keeps its place; faces decode to exactly the same positions,
+    colours and UVs. Returns (lines, vertices, uvs)."""
+    out, v_index, vt_index, v_map, vt_map = [], {}, {}, [], []
+    for line in lines:
+        if line.startswith("v "):
+            if line not in v_index:
+                v_index[line] = len(v_index) + 1
+                out.append(line)
+            v_map.append(v_index[line])
+        elif line.startswith("vt "):
+            if line not in vt_index:
+                vt_index[line] = len(vt_index) + 1
+                out.append(line)
+            vt_map.append(vt_index[line])
+        elif line.startswith("f "):
+            refs = []
+            for token in line.split()[1:]:
+                parts = token.split("/")
+                if not parts[0].isdigit() or (len(parts) > 1 and parts[1] and not parts[1].isdigit()):
+                    raise ValueError("compact_obj needs positive face indices")
+                ref = str(v_map[int(parts[0]) - 1])
+                if len(parts) > 1:
+                    ref += "/" + (str(vt_map[int(parts[1]) - 1]) if parts[1] else "")
+                    if len(parts) > 2:
+                        ref += "/" + parts[2]
+                refs.append(ref)
+            out.append("f " + " ".join(refs))
+        else:
+            out.append(line)
+    return out, len(v_index), len(vt_index)
+
+
 def build_reading(path, rdt, out, originals=None):
     reading = load_reading(path)
     builder = Builder(reading, rdt)
@@ -4132,6 +4215,14 @@ def build_reading(path, rdt, out, originals=None):
     if mesh.headroom:
         apply_headroom_gains(mesh, builder.palette.spec, out)
     write_mtl(out, name, builder.palette.spec)   # again: shared library maps renamed some materials' files
+    compact = reading.get("compact_obj", False)
+    if not isinstance(compact, bool):
+        raise ValueError("compact_obj must be true or false")
+    lines, vertex_count = mesh.lines, mesh.vertex_count
+    if compact:
+        # After the headroom gains (they address mesh.lines by index): the
+        # vertex colours are final.
+        lines, vertex_count, _ = compact_obj_lines(mesh.lines)
     # The runtime keeps a texture of at most 4096 x 4096 pixels
     # (Room3D.cpp kMaxTexturePixels); a bigger one stays a blurred preview.
     for entry in builder.palette.spec.values():
@@ -4139,15 +4230,15 @@ def build_reading(path, rdt, out, originals=None):
             with Image.open(out / entry["map"]) as im:
                 if im.width * im.height > 4096 * 4096:
                     raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
-    (out / f"{name}.obj").write_text("\n".join(mesh.lines) + "\n", encoding="ascii")
+    (out / f"{name}.obj").write_text("\n".join(lines) + "\n", encoding="ascii")
     size = (out / f"{name}.obj").stat().st_size
-    print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {mesh.vertex_count} vertices, {size} bytes")
+    print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {vertex_count} vertices, {size} bytes")
     # The runtime takes 200000 triangles and 400000 vertices after the
     # projection split, which roughly doubles a mesh. A static-paint room is
     # never split (nothing is projected): it may use the loader's whole budget.
     split = 1 if reading.get("static_paint") else 2
     if (size > 24 * 1024 * 1024 * (2 // split) or mesh.triangles * split > 190000
-            or mesh.vertex_count * split > 380000):
+            or vertex_count * split > 380000):
         raise SystemExit("exceeds the Room3D loader limits")
     # Port addition: one authored physical rig for gameplay and scripted shots.
     # Profiles are opt-in; unrelated room exports keep their existing bytes.

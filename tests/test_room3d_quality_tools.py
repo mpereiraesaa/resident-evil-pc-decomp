@@ -1187,6 +1187,24 @@ class TextureLibraryTests(unittest.TestCase):
             self.assertEqual(texture_library(tool, {'RE1_TEXTURE_LIBRARY': '/x/y'}), Path('/x/y'))
 
 
+class HdBackgroundsTests(unittest.TestCase):
+    """The HD backgrounds live in the ignored assets/ folder, found from any checkout."""
+
+    def test_env_override_then_nearest_assets_folder_then_old_path(self):
+        from room3d_render import default_hd_root
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            worktree = root / 'build' / 'room3d-publication' / '31'
+            worktree.mkdir(parents=True)
+            self.assertIsNone(default_hd_root(worktree, {}))
+            (root / 'build' / 'hd-backgrounds').mkdir()
+            self.assertEqual(default_hd_root(worktree, {}), root / 'build' / 'hd-backgrounds')
+            (root / 'assets' / 'hd-backgrounds').mkdir(parents=True)
+            self.assertEqual(default_hd_root(worktree, {}), root / 'assets' / 'hd-backgrounds')
+            self.assertEqual(default_hd_root(root / 'build' / 'qa-inspect', {}), root / 'assets' / 'hd-backgrounds')
+            self.assertEqual(default_hd_root(worktree, {'RE1_HD_BACKGROUNDS': '/x'}), Path('/x'))
+
+
 class BellLampTests(unittest.TestCase):
     """The 2F stairs' bell lamps; `arm` picks the curled arm's metal."""
     LAMP = '[[wall_lamp]]\nstyle = "bell"\nwall = "west"\nat = [-2400, 5000]\n'

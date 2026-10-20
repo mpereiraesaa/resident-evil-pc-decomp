@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -731,8 +732,18 @@ class Renderer:
         self.ctx.release()
 
 
-def default_hd_root():
-    return ROOT.parents[1] / "hd-backgrounds" if (ROOT.parents[1] / "hd-backgrounds").exists() else None
+def default_hd_root(start=ROOT, environ=os.environ):
+    """The HD camera backgrounds: `RE1_HD_BACKGROUNDS` if set, else the
+    nearest assets/hd-backgrounds above the tools (any checkout or worktree;
+    the repository's ignored assets/ folder, beside the game data), else the
+    old build/hd-backgrounds; None when there is none."""
+    if environ.get("RE1_HD_BACKGROUNDS"):
+        return Path(environ["RE1_HD_BACKGROUNDS"])
+    for parent in (start, *start.parents):
+        if (parent / "assets" / "hd-backgrounds").is_dir():
+            return parent / "assets" / "hd-backgrounds"
+    old = start.parents[1] / "hd-backgrounds"
+    return old if old.exists() else None
 
 
 def evidence_dir(stem):

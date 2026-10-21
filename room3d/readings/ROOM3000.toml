@@ -179,6 +179,7 @@ open_floor = true                   # its own (a hidden floor read as walkable g
 [[zone]]            # the south strip's east end, beside the kerb
 box = [3700, 6624, 5004, 9396]
 floor_material = "hedge"
+open_sides = ["east"]   # the house's west face stands there (a wall here would coincide with it, Codex #371)
 [[zone]]            # north planter strip, likewise
 box = [-1500, 13212, 3700, 15750]
 open_floor = true

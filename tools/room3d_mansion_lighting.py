@@ -39,6 +39,9 @@ def load_profile(path, chain=()):
 
 def profile_path(directory, room):
     room = room.upper()
+    direct = Path(directory)/(room[:-1]+'0.toml')
+    if direct.exists():
+        return direct
     if room[4] in '67':
         room = room[:4]+str(int(room[4])-5)+room[5:]
     return Path(directory)/(room[:-1]+'0.toml')

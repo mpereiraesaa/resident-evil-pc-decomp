@@ -13,6 +13,7 @@ import os
 import shutil
 import sys
 from room3d_mansion_lighting import export_profile,profile_path
+from verify_mansion_lighting import room_variants
 
 
 def sha(path):
@@ -75,7 +76,8 @@ def main():
     for entry in args.override:
         room,path=entry.split('=',1);overrides[room.upper()]=Path(path)
     sources=[r.stem for r in sorted(args.profiles.glob('ROOM*.toml'))]
-    rooms=args.rooms or sources+[room[:4]+str(int(room[4])+5)+room[5:] for room in sources]
+    rooms=args.rooms or list(dict.fromkeys(name for room in sources
+                                          for name in room_variants(room) if name.endswith('0')))
     records=[]
     for room in rooms:
         stage=int(room[4]);source=args.source_mods/f'Stage{stage}'/(room.lower()+'.obj')

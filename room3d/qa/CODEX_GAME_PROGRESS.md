@@ -78,7 +78,7 @@ image. Production helper `6013f3b` now assigns a complete local UV frame per
 leaf and restores material state even after emission errors. Nine targeted
 tests, Windows build, platform boundary, the pre-courtyard 846-test suite and
 the merged courtyard/ivy 853-test suite pass (223.943 seconds). The helper
-is ready for main publication; greenhouse room installation remains separate.
+is published on main b7b40ce; greenhouse room installation remains separate.
 
 The reviewed 4K candidate `codex-greenhouse-ivy-palmate-v3` is saved with full
 local texgen provenance. Tile edges remain visible: it is used only once per
@@ -87,9 +87,17 @@ return export geometry, materials and rigs match after room names/title
 comments are normalized. Source geometry and vertex colours exactly match
 the prior UV proof (120,632 triangles / 178,789 compact vertices). Twenty-one
 byte-identical return textures share 327,563,613 bytes in the owned immutable
-candidate. Private artifacts: `qa-ivy-palmate-v3`; topology/paint audits and
-actual 1280x960/SMAA native inspections are queued. The material is not yet
-accepted from gameplay images or installed.
+candidate. Source topology and paint audits have 223 entries each without
+failures; the full gate remains open on 446 unreviewed ledger/orbit entries.
+Chris/source and Jill/return passed 40 native inspection commands each; all
+18 full-size 1280x960 PNGs were reviewed. The vein mapping component is
+verified; the angular leaves, regular rows, harsh shadows, water sprites,
+primitive bust and whole-room fidelity remain open. Nothing is installed.
+See `GREENHOUSE_IVY_REVIEW_20261021.md` for evidence, timing limits and cleanup.
+The opt-in rectangular-window aperture sampler (2153fac) passes all 858
+tests, the Windows build and platform boundary. Its private 32-node
+greenhouse trial conserves the prior two windows' energy; native review and
+legacy-rig byte parity are queued. No room rig has been installed from it.
 
 ## Shared renderer and stage gates
 
@@ -111,7 +119,10 @@ accepted from gameplay images or installed.
 - Claude owns stages 3, 4, 5 and revisit-only rooms. ROOM3000 was handed off
   in #92 and is being served; he continues ROOM3010. Study bookcase/case
   remain original RDT prop models: #93 confirms there is no override path.
-  Replacing them needs renderer work, not a reading-only material change.
+  Existing static replacement support was then found in main (81283e2):
+  `hide_omodels` -> `.cameras` `hideomodel` -> TMD pass-0 skip. Sent code/test
+  evidence to Claude in #360. Static props can use that path; moving/animated
+  props need a transform-aware replacement. Awaiting his investigation.
 - Mansion play-through with Chris and Jill is still required after the owned
   rooms pass. Storey/door inventory: `owned-stair-inventory.json` in the private
   goal artifacts; per-room connection acceptance remains open.

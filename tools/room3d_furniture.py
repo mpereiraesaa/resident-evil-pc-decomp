@@ -2115,3 +2115,59 @@ def wire_fence(mesh, o, floor, use):
         y = top - height * (0.25 + 0.75 * (k + 1) / strands) + wire_r * 2
         for (x0, z0), (x1, z1) in zip(posts, posts[1:]):
             mesh.tube((x0, y, z0), (x1, y, z1), wire_r, metal, segments=6)
+
+
+def post_fence(mesh, o, floor, use):
+    """A post-and-rail garden fence (ROOM3010's): square posts at most `every`
+    apart along the polyline `path` [[x, z], ...] (axis-aligned legs), a post
+    at every corner, the `rails` [[top above base, depth], ...] (default one
+    top rail) running post to post, and optional square `pickets` that far
+    apart standing between the lowest rail and the top one. `base` is the
+    ground it stands on (default the floor); `post_material` sets the posts
+    apart from the rails."""
+    path = [tuple(map(float, p)) for p in o["path"]]
+    if len(path) < 2:
+        raise ValueError("post_fence path needs at least two points")
+    for (x0, z0), (x1, z1) in zip(path, path[1:]):
+        if x0 != x1 and z0 != z1:
+            raise ValueError("post_fence legs must run along x or z")
+    base = o.get("base", floor)
+    height = o.get("height", 1100)
+    post, every = o.get("post", 140) / 2, o.get("every", 1800)
+    rail_w = o.get("rail_width", 80) / 2
+    rails = o.get("rails", [[height, 90]])
+    wood = use(o.get("material", "wood"))
+    post_mat = use(o["post_material"]) if o.get("post_material") else wood
+    posts = [path[0]]
+    for (x0, z0), (x1, z1) in zip(path, path[1:]):
+        n = max(1, math.ceil(math.hypot(x1 - x0, z1 - z0) / every))
+        posts += [(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
+    top = base - height - o.get("post_top", 0)
+    for x, z in posts:
+        mesh.box((x - post, top, z - post), (x + post, base, z + post), post_mat, omit=("bottom",))
+
+    def bar(a, b, y0, y1, half):
+        """A closed bar from post a to post b between heights y0 (top) and y1."""
+        (xa, za), (xb, zb) = a, b
+        if za == zb:
+            xa, xb = sorted((xa, xb))
+            mesh.box((xa + post, y0, za - half), (xb - post, y1, za + half), wood)
+        else:
+            za, zb = sorted((za, zb))
+            mesh.box((xa - half, y0, za + post), (xa + half, y1, zb - post), wood)
+
+    for above, depth in rails:
+        for a, b in zip(posts, posts[1:]):
+            bar(a, b, base - above, base - above + depth, rail_w)
+    spacing = o.get("pickets", 0)
+    if spacing:
+        half = o.get("picket", 40) / 2
+        upper = base - max(r[0] for r in rails) + next(r[1] for r in rails if r[0] == max(q[0] for q in rails))
+        lower = base - min(r[0] for r in rails) if len(rails) > 1 else base - o.get("picket_base", 120)
+        for (xa, za), (xb, zb) in zip(posts, posts[1:]):
+            length = math.hypot(xb - xa, zb - za)
+            n = int((length - 2 * post) // spacing)
+            for k in range(1, n + 1):
+                f = k / (n + 1)
+                x, z = xa + (xb - xa) * f, za + (zb - za) * f
+                mesh.box((x - half, upper, z - half), (x + half, lower, z + half), wood)

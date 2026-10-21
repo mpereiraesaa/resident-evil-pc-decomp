@@ -76,6 +76,7 @@ struct Material {
     char name[kMaxMaterialName];
     char diffuseMap[kMaxMaterialPath];
     float r, g, b;
+    float opacity; // Port-only MTL dissolve; absent d preserves opaque rendering.
     MarniHandle texture;
     MarniSampler sampler;   // "re1_sampler linear|linear_wrap" (default point)
     float surface[4]; // roughness, metallic, height-bump, emission (modern only)
@@ -486,6 +487,7 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             memcpy(material.name, nameToken.data, nameToken.size);
             material.name[nameToken.size] = '\0';
             material.r = material.g = material.b = 1.0f;
+            material.opacity = 1.0f;
             material.texture = MARNI_NULL_HANDLE;
             material.sampler = MARNI_SAMPLER_POINT;
             material.surface[0]=.85f;
@@ -509,6 +511,14 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
                 material.b = b < 0.0f ? 0.0f : (b > 1.0f ? 1.0f : b);
                 material.hasDiffuseColor = true;
             }
+        } else if (current >= 0 && TokenEquals(kind, "d")) {
+            TextToken valueToken, extra;
+            float value;
+            if (NextToken(line, &tokenOffset, &valueToken) &&
+                !NextToken(line, &tokenOffset, &extra) &&
+                ParseFloatToken(valueToken, &value) && std::isfinite(value) &&
+                value >= 0.0f && value <= 1.0f)
+                (*materials)[current].opacity = value;
         } else if (current >= 0 && TokenEquals(kind,"re1_surface")) {
             float values[4];bool valid=true;for(int i=0;i<4;++i){TextToken t;if(!NextToken(line,&tokenOffset,&t)||!ParseFloatToken(t,&values[i])||!std::isfinite(values[i]))valid=false;}
             if(valid && values[0]>=.08f && values[0]<=1 && values[1]>=0 && values[1]<=1 && values[2]>=0 && values[2]<=1 && values[3]>=0 && values[3]<=20)memcpy((*materials)[current].surface,values,sizeof(values));
@@ -557,6 +567,7 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
     MaterialColor(material.name, &material.r, &material.g, &material.b);
     material.texture = MARNI_NULL_HANDLE;
     material.sampler = MARNI_SAMPLER_POINT;
+    material.opacity = 1.0f;
     material.surface[0]=.85f;
     const int index = (int)materials->size();
     materials->push_back(material);

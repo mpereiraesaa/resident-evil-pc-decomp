@@ -23,6 +23,7 @@ int s_createdTextures = 0;
 int s_destroyedTextures = 0;
 bool s_invalidVertex = false;
 char s_requestedAssetPath[512] = {};
+int s_assetResolveCalls = 0;
 
 } // namespace
 
@@ -100,6 +101,7 @@ float TmdViewZToNdc(float viewZ)
 
 extern "C" const char* ResolveAssetRoot(const char* requested, char* out, size_t size)
 {
+    ++s_assetResolveCalls;
     // Keep the path passed by the room loader so tests can verify stage/room/
     // character naming without requiring a configured asset root.
     strncpy(s_requestedAssetPath, requested, sizeof(s_requestedAssetPath) - 1);
@@ -176,6 +178,19 @@ void plat_webp_free(void* pixels) { free(pixels); }
 
 int main()
 {
+    // Material dissolve is opt-in. Invalid tokens retain the last valid value,
+    // including the opaque default; duplicate newmtl names reuse their entry.
+    std::vector<Material> opacityMaterials;
+    LoadMaterialLibrary("tests/fixtures/room3d-glass/opacity.mtl", &opacityMaterials);
+    assert(opacityMaterials.size() == 7);
+    const float expectedOpacity[] = {1.0f, 0.0f, .25f, 1.0f, 1.0f, .4f, .3f};
+    for (size_t i = 0; i < opacityMaterials.size(); ++i)
+        assert(opacityMaterials[i].opacity == expectedOpacity[i]);
+    const char* fallbackName = "undeclared";
+    TextToken fallbackToken = {fallbackName, strlen(fallbackName)};
+    const int fallback = GetMaterialIndex(fallbackToken, &opacityMaterials);
+    assert(fallback == 7 && opacityMaterials[fallback].opacity == 1.0f);
+
     const char* colorInputs[] = {"", "1", "0.25 0.5 0.75", "0 1", "nan 0 1",
                                  "0 0 1.1", "0 0 -0.1", "0 0 1 1"};
     for (size_t i = 0; i < sizeof(colorInputs)/sizeof(colorInputs[0]); ++i) {
@@ -284,8 +299,7 @@ int main()
     assert(strstr(s_requestedAssetPath, "Stage2/room2051.obj") != NULL);
     assert(s_createdTextures > createdBeforeDoor &&
            s_createdTextures - s_destroyedTextures == 2);
-    const int createdAfterDoor = s_createdTextures;
-    const int destroyedAfterDoor = s_destroyedTextures;
+    const int resolvesAfterDoor = s_assetResolveCalls;
     const int beforeDoor = s_drawnTriangles;
     g_main_state_flags |= MSF_ROOM_TRANSITION;
     assert(!Room3D_IsActive());
@@ -304,7 +318,9 @@ int main()
         Room3D_Render();
         assert(s_drawnTriangles > beforeMenu);
     }
-    // UI transitions keep the cached room.
-    assert(s_createdTextures == createdAfterDoor && s_destroyedTextures == destroyedAfterDoor);
+    // UI transitions keep the cached room. Background texture publication may
+    // legitimately replace preview handles while these frames render, so count
+    // actual room asset resolutions rather than asynchronous texture changes.
+    assert(s_assetResolveCalls == resolvesAfterDoor);
     return 0;
 }

@@ -13,7 +13,13 @@ seed = 2080
 backdrop = [0]
 # The deer head is seen only from below by camera 1, which smeared plaque
 # pieces onto it: head and antlers keep their own colours.
-unpainted = ["rust.deer", "paper", "paper.antler", "brass", "shade", "soot", "door.east", "door.red"]
+unpainted = ["paper", "brass", "shade", "soot"]
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made from
+# this room's art; the painted ceiling keeps its own picture from the art.
+static_paint = true
+static_gain = 1.6
+door_art = true
+door_light = 0.4    # the art's doors are near-black walnut
 
 [shell]
 floor = 0
@@ -22,6 +28,8 @@ floor_material = "planks"
 wall_material = "wallpaper"
 ceiling_material = "plaster.ceiling"
 skirting = 240
+cornice = 320       # a deep dark moulding in three steps (cam1)
+cornice_steps = [[100, 40], [110, 85], [110, 130]]
 cell = 600
 
 [materials]
@@ -50,21 +58,43 @@ box = [2110, 2034, 10728, 6822]
 floor_along = "x"
 fixed_ceiling = true
 
+
 [[door]]            # camera 1's back wall
 wall = "west"
 span = [3800, 4800]
 top = -3400
 material = "door"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door (cams 0, 1: dark panelled leaves)
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # red-brown panelled door with a long brass pull (camera 0)
 wall = "north"
 span = [5600, 7400]
 top = -3700
 material = "door.red"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door (cams 0, 1: dark panelled leaves)
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]
 wall = "east"
 span = [3500, 5100]
 top = -3500
 material = "door.east"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door (cams 0, 1: dark panelled leaves)
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[object]]
 kind = "rug"
@@ -72,6 +102,8 @@ box = [3000, 2700, 9900, 6200]
 material = "wallpaper.rug"
 border = 240
 border_material = "border.rug"
+picture = "r2080-rug"   # drawn from its design (cams 0, 1): too dark and half hidden in the art to trace
+
 # Mounted deer head, fitted to camera 1 (the plaque it shows spans x 5770-7300
 # below y -2700). Camera 0, the overhead close-up that drew it huge, is a
 # backdrop; its art disagrees with camera 1 by ~2000 in height, so it only
@@ -82,6 +114,7 @@ style = "deer"      # sculpted head, curved branching antlers on a shield plaque
 wall = "south"
 at = [-3100, 6550]
 scale = 1.8
+antler_rise = 0.40  # the antlers sweep out under the ceiling (-4400), as cam0 shows; at full rise they pierced it
 material = "rust.deer"
 antler = "paper.antler"
 
@@ -96,24 +129,37 @@ ceiling = -4400
 strength = 0.40
 reach = 5500
 
-# Unseen wallpaper: a clean square of camera 1's back wall left of the door
-# (the automatic square held the corner's shadow: black streaks on every wall).
-[[exemplar]]
+[[exemplar]]        # the slate blue-grey mottled paper (cams 0, 1), made for this room (build/texgen)
 material = "wallpaper"
-camera = 1
-at = [2120, -1400, 2400]
-a = [2120, -1400, 3200]
-b = [2120, -2200, 2400]
-side = 800
-# The north and east doors, which camera 1 never sees: the panels of the
-# west door (dark wood) instead of a bright procedural brown.
-[[exemplar]]
-material = "door.east"
-camera = 1
-at = [2180, -2300, 3950]
-a = [2180, -2300, 4750]
-b = [2180, -3100, 3950]
-side = 800
-[[exemplar]]
-material = "door.red"
-like = "door.east"
+texture = "r2080-wallpaper"
+tile = 2400
+gain = 0.36
+contrast = 0.8
+[[exemplar]]        # the dark boards round the rug (cam0)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2000
+gain = 0.6
+grout = { width = 7, color = [14, 10, 7], every = 222, boards = true, butts = 2, tones = 0.2 }
+[[exemplar]]        # the stag's short tan hide (cam0), made for it (build/texgen)
+material = "rust.deer"
+texture = "r2080-fur"
+tile = 300
+texture_size = 1024
+[[exemplar]]        # its antlers: cream bone with fine brown grooves (cam0)
+material = "paper.antler"
+texture = "marble-cream-brown-veins"
+tile = 260
+texture_size = 1024
+gain = 0.95
+[[exemplar]]        # the painted ceiling: a faded umber fresco with pale cloud wisps (cam1 sees it only
+material = "plaster.ceiling"   # at a grazing angle; rectified from it, a third of the ceiling had art)
+texture = "r2080-ceiling"
+tile = 3200
+gain = 0.8
+[[exemplar]]        # skirting, cornice, casings, the trophy's plaque: dark polished wood
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.5
+texture_size = 2048

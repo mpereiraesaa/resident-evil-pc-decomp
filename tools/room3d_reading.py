@@ -3262,7 +3262,7 @@ class Builder:
                 d = SIDES[o["wall"]]
                 furniture.deer_trophy(mesh, (wx, o["at"][0], wz), (d[0], d[2]), self.use, scale=o.get("scale", 1.0),
                                       fur=o.get("material", "rust"), antler=o.get("antler", "paper"),
-                                      plaque=o.get("plaque", "wood"))
+                                      plaque=o.get("plaque", "wood"), antler_rise=o.get("antler_rise", 1.0))
             elif kind == "trophy":
                 # Mounted deer head: wooden plaque, neck, head and muzzle, ears and
                 # two branching antlers.

@@ -1726,3 +1726,17 @@ class GalleryFloorDetailTests(unittest.TestCase):
             with self.subTest(kind=extra.split('\n')[1]):
                 _, mesh = build(extra)
                 self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+
+    def test_deer_antler_rise_lowers_only_the_antlers(self):
+        deer = '[[object]]\nkind = "trophy"\nstyle = "deer"\nwall = "south"\nat = [-3000, 4500]\nscale = 1.8\n'
+        verts = {}
+        for rise in ('', 'antler_rise = 0.4\n'):
+            _, mesh = build(deer + rise)
+            verts[rise] = set(HallCarvingTests.verts(mesh))
+            self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        # Only the antlers move: the rest of the room and the head are the same points.
+        full, low = verts[''] - verts['antler_rise = 0.4\n'], verts['antler_rise = 0.4\n'] - verts['']
+        self.assertTrue(full and low)
+        # Full rise: tips some 2400 above the plaque (y -3000); at 0.4 they stay ~1150 above it.
+        self.assertLess(min(y for x, y, z in full), -3000 - 2300)
+        self.assertGreater(min(y for x, y, z in low), -3000 - 1300)

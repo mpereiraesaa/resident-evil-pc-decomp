@@ -1838,13 +1838,15 @@ def plate_armour(mesh, o, base, use):
             steel, segments=20)                                                                                  # vamplate and lance
 
 
-def deer_trophy(mesh, wall_point, out_dir, use, scale=1.0, fur="rust", antler="paper", plaque="wood"):
+def deer_trophy(mesh, wall_point, out_dir, use, scale=1.0, fur="rust", antler="paper", plaque="wood", antler_rise=1.0):
     """A mounted stag's head (ROOM2080's): an oval wooden shield plaque on
     the wall, the neck swelling out of it, the head turned down along a
     tilted axis to a tapering muzzle, ears and dark eyes, and two antlers:
     main beams curving up, out and back with tines branching forward, each
     tine tapering to a point. `wall_point` is the plaque's centre on the
-    wall line; `out_dir` the unit (dx, dz) into the room."""
+    wall line; `out_dir` the unit (dx, dz) into the room. `antler_rise`
+    scales the antlers' height above the burr (under a low ceiling they sweep
+    out and forward instead of up)."""
     x, y, z = wall_point
     dx, dz = out_dir
     k = scale
@@ -1853,41 +1855,69 @@ def deer_trophy(mesh, wall_point, out_dir, use, scale=1.0, fur="rust", antler="p
 
     def P(out, up, side=0.0):
         return np.array((x + (dx * out + sx * side) * k, y - up * k, z + (dz * out + sz * side) * k))
+
+    def A(out, up, side=0.0):
+        """An antler point: its rise above the burr (up 120) scaled by antler_rise."""
+        return P(out, 120 + (up - 120) * antler_rise, side)
     flat = [0.12 if abs(dx) > 0.5 else 1.0, 1.35, 0.12 if abs(dz) > 0.5 else 1.0]
     mesh.sphere(tuple(P(30, 0)), 260 * k, wood, rings=10, segments=20, stretch=flat)              # shield plaque
     neck_axis = P(1, -0.35) - P(0, 0); neck_axis /= np.linalg.norm(neck_axis)
     axis_lathe(mesh, tuple(P(40, 40)), tuple(neck_axis), [(150 * k, 0), (175 * k, 90 * k), (160 * k, 230 * k),
                                                           (130 * k, 330 * k)], fur_m, segments=16)  # neck
     head_from = P(250, -60)
-    head_axis = P(1, -0.75) - P(0, 0); head_axis /= np.linalg.norm(head_axis)
-    axis_lathe(mesh, tuple(head_from), tuple(head_axis), [(0, 0), (120 * k, 30 * k), (140 * k, 110 * k),
-                                                          (125 * k, 230 * k), (90 * k, 350 * k), (70 * k, 430 * k),
-                                                          (52 * k, 480 * k), (0, 500 * k)], fur_m, segments=16)  # head, muzzle
-    nose = head_from + head_axis * 490 * k
-    mesh.sphere(tuple(nose), 34 * k, use("soot"), rings=4, segments=8)                            # nose
+    head_axis = P(1, -0.55) - P(0, 0); head_axis /= np.linalg.norm(head_axis)
+    side_axis = np.array((sx, 0.0, sz))
+    up_axis = np.cross(side_axis, head_axis); up_axis /= np.linalg.norm(up_axis)
+    if up_axis[1] > 0:                                     # -Y is up: the head's top faces up
+        up_axis = -up_axis
+
+    def H(along, up=0.0, side=0.0):
+        """A point on the head's frame: `along` its axis from the poll, `up` and `side` off it."""
+        return head_from + (head_axis * along + up_axis * up + side_axis * side) * k
+
+    def lump(centre, r_along, r_side, r_up, material, rings=8, segments=14):
+        # An ellipsoid in the head's frame, approximated by an axis-aligned one:
+        # sphere stretch is world-aligned, so each world axis takes the largest
+        # radius projected onto it (the head is tilted ~37 degrees, close enough).
+        stretch = [max(abs(head_axis[i]) * r_along, abs(side_axis[i]) * r_side, abs(up_axis[i]) * r_up) for i in range(3)]
+        base = max(stretch)
+        mesh.sphere(tuple(centre), base * k, material, rings=rings, segments=segments,
+                    stretch=[v / base for v in stretch])
+    # One smooth head: a rounded profile turned along the head's axis, from
+    # the broad poll through the cheeks to a blunt muzzle (no stacked balls).
+    axis_lathe(mesh, tuple(H(-40)), tuple(head_axis), [(0, 0), (105 * k, 22 * k), (148 * k, 95 * k), (152 * k, 170 * k),
+                                                       (130 * k, 255 * k), (106 * k, 345 * k), (92 * k, 420 * k),
+                                                       (84 * k, 470 * k), (66 * k, 508 * k), (0, 525 * k)], fur_m, segments=22)
+    lump(H(470, -18), 42, 56, 40, use("soot"), rings=6, segments=12)       # the dark moist nose, on the muzzle's tip
+    lump(H(300, -70), 140, 62, 34, fur_m, rings=6, segments=14)            # the jaw's underline
+    for sd in (-1, 1):
+        lump(H(120, 50, sd * 92), 60, 40, 34, fur_m, rings=6, segments=12)  # brow ridge over each eye
+        lump(H(215, -20, sd * 78), 90, 34, 46, fur_m, rings=6, segments=12) # cheek
     for side in (-1, 1):
-        mesh.sphere(tuple(head_from + head_axis * 150 * k + P(0, 30, side * 105) - P(0, 0)), 20 * k, use("soot"),
-                    rings=4, segments=8)                                                          # eye
-        mesh.sphere(tuple(head_from + P(-20, 120, side * 150) - P(0, 0)), 70 * k, fur_m, rings=6, segments=10,
-                    stretch=[0.5 if abs(dz) > 0.5 else 1.0, 1.4, 0.5 if abs(dx) > 0.5 else 1.0])  # ear
+        mesh.sphere(tuple(H(160, 18, side * 118)), 22 * k, use("soot"), rings=5, segments=8)   # eye, sunk in the face
+        ear_base = H(-10, 100, side * 140)
+        ear_tip = H(-120, 260, side * 300)
+        axis = ear_tip - ear_base; axis /= np.linalg.norm(axis)
+        axis_lathe(mesh, tuple(ear_base), tuple(axis), [(0, 0), (40 * k, 30 * k), (62 * k, 110 * k), (48 * k, 190 * k),
+                                                        (0, 250 * k)], fur_m, segments=10)    # ear: a leaf turned out
         # The main beam and its tines; radii taper along it.
-        beam = [P(230, 120, side * 70), P(340, 360, side * 250), P(470, 650, side * 400), P(560, 960, side * 470),
-                P(560, 1260, side * 430)]
+        beam = [A(230, 120, side * 70), A(340, 360, side * 250), A(470, 650, side * 400), A(560, 960, side * 470),
+                A(560, 1260, side * 430)]
         for i, (a, b) in enumerate(zip(beam, beam[1:])):
-            r = (34 - 6 * i) * k
-            mesh.tube(tuple(a), tuple(b), r, bone, segments=8)
-            mesh.sphere(tuple(b), r, bone, rings=4, segments=8)
-        mesh.sphere(tuple(beam[0]), 40 * k, bone, rings=4, segments=8)                           # burr
-        for base, tip in ((1, P(640, 470, side * 230)), (2, P(760, 820, side * 360)), (3, P(800, 1150, side * 420)),
-                          (4, P(700, 1480, side * 380))):
+            r = (52 - 8 * i) * k                       # thick at the burr, as the art's beams
+            mesh.tube(tuple(a), tuple(b), r, bone, segments=12)
+            mesh.sphere(tuple(b), r, bone, rings=6, segments=12)
+        mesh.sphere(tuple(beam[0]), 60 * k, bone, rings=6, segments=12)                          # burr
+        for base, tip in ((1, A(640, 470, side * 230)), (2, A(760, 820, side * 360)), (3, A(800, 1150, side * 420)),
+                          (4, A(700, 1480, side * 380))):
             root = beam[base]
             mid = (root + tip) / 2 + np.array((0.0, -40.0 * k, 0.0))
-            mesh.tube(tuple(root), tuple(mid), 20 * k, bone, segments=8)
-            mesh.sphere(tuple(mid), 20 * k, bone, rings=4, segments=8)
+            mesh.tube(tuple(root), tuple(mid), 30 * k, bone, segments=10)
+            mesh.sphere(tuple(mid), 30 * k, bone, rings=5, segments=10)
             axis = tip - mid
             length = float(np.linalg.norm(axis))
-            axis_lathe(mesh, tuple(mid), tuple(axis / length), [(20 * k, 0), (14 * k, length * 0.6), (0, length)], bone,
-                       segments=8)
+            axis_lathe(mesh, tuple(mid), tuple(axis / length), [(30 * k, 0), (20 * k, length * 0.6), (0, length)], bone,
+                       segments=10)
 
 
 def wooden_bed(mesh, o, floor, use):

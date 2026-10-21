@@ -4,7 +4,7 @@ Status: private, not on main and not installed. The combined prepass and
 four-tap HLSL unroll reach 60.1 FPS in both deer-room fixed views at 1280x720.
 That is a component result only. The actual play setup is 1280x960 with SMAA,
 frame interpolation and the optional HD graphics pack; its clean performance
-repeat is pending. Final merged-main regressions and publication checks remain
+repeat failed the steady-rate gate (59.4/55.0 FPS). Final merged-main regressions and publication checks remain
 pending; the lighting handoff remains open.
 
 The room shader outputs the game's linear view-depth itself. Hidden surfaces
@@ -81,3 +81,13 @@ its timing is excluded. The repeat records kernel lock owners/waiters and
 separates verified blocked texture generators from active competing work.
 Actual-settings evidence is under the sibling `room208-lighting-play-960/`.
 The owner's cloth/head limitations remain explicit.
+
+The corrected actual-settings repeat completed 11/11 commands with zero active
+competing-workload observations. It explicitly loaded HD skin/misc overrides and
+logged a 1280x960 prepass. Camera 0/1 medians were 59.4/55.0 FPS, minima
+57.8/54.8 FPS, maximum CPU entry-to-Present intervals 50.77/31.12 ms.
+`actual-play-perf-2-review.json` records the failed gate. This result supersedes
+the 720p component result for installation decisions. A separate private
+source-scattering-off diagnostic is measuring remaining cost with the same
+executable and actual settings; that reduced-effect rig is never an install
+candidate. Full-quality source scattering remains required.

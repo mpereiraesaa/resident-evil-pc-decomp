@@ -2871,6 +2871,41 @@ class Builder:
                 if self.reading.get("static_paint") and o.get("art", True):
                     face = self._wall_art(side, front, a, b, bottom, top, o, o.get("material", "linen"))
                 wall_cutout(mesh, side, front, o.get("depth", 50), outline, face, body)
+            elif kind == "arcade":
+                # A free-standing parapet pierced by a row of pointed arches
+                # (ROOM3010's west path): `bays` equal bays along `span` on the
+                # plane `line` (facing `wall`, both faces alike), each a pier
+                # `pier` wide either side of an opening from `sill` up to its
+                # springing `spring` and a pointed head under the cap `top`.
+                side = o["wall"]
+                a, b = o["span"]
+                base, top = o.get("base", floor), o["top"]
+                sill, spring = o.get("sill", base), o["spring"]
+                bays, pier = o.get("bays", 3), o.get("pier", 250)
+                depth = o.get("depth", 300)
+                material = self.use(o.get("material", "stone"))
+                bay = (b - a) / bays
+                for k in range(bays):
+                    u0, u1 = a + bay * k, a + bay * (k + 1)
+                    l, r = u0 + pier / 2, u1 - pier / 2
+                    half = (r - l) / 2
+                    # Two circular arcs of radius = the opening's width,
+                    # meeting at the apex (an equilateral pointed arch).
+                    arch = []
+                    steps = 8
+                    for i in range(steps + 1):
+                        t = math.radians(60) * i / steps
+                        arch.append((l + 2 * half * (1 - math.cos(t)), spring - 2 * half * math.sin(t)))
+                    apex = arch[-1]
+                    if apex[1] <= top:
+                        raise ValueError("arcade arch rises above its cap")
+                    right = [(r - (x - l), y) for x, y in reversed(arch[:-1])]
+                    if sill != base:   # a solid course under the whole bay
+                        wall_cutout(mesh, side, o["line"], depth, [(u0, base), (u1, base), (u1, sill), (u0, sill)],
+                                    material, material)
+                    outline = [(u0, sill), (l, sill), (l, spring)] + arch[1:] + right + \
+                        [(r, sill), (u1, sill), (u1, top), (u0, top)]
+                    wall_cutout(mesh, side, o["line"], depth, outline, material, material)
             elif kind == "wall_band":
                 side = o["wall"]
                 a, b = o["span"]
@@ -3277,6 +3312,8 @@ class Builder:
                                (x + r_out * math.cos(a), y + rise + 120, z + r_out * math.sin(a))], tread)
             elif kind == "wire_fence":
                 furniture.wire_fence(mesh, o, floor, self.use)
+            elif kind == "post_fence":
+                furniture.post_fence(mesh, o, floor, self.use)
             elif kind == "garden_gate":
                 furniture.garden_gate(mesh, o, floor, self.use)
             elif kind == "tree":

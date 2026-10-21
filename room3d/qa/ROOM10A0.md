@@ -6,12 +6,12 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 
 | object | kind | audit | paint | orbit viewed | in-game viewed | status | evidence |
 |---|---|---|---|---|---|---|---|
-| door.0 | door | pass | FAIL fallback | 5/5 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.0/close-00.png |
-| door.1 | door | pass | FAIL fallback | 5/5 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.1/close-00.png |
-| door.2 | door | pass | FAIL fallback | 5/5 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.2/close-00.png |
-| door.3 | door | pass | FAIL fallback | 6/6 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.3/close-00.png |
-| door.4 | door | pass | FAIL fallback | 6/6 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.4/close-00.png |
-| painting.0 | painting | pass | FAIL fallback | 9/9 | - | accepted: the procedural part is the plain dark frame; the canvas is the art or a library redraw | build/qa-all/gate/room10a0/orbit/painting.0/close-00.png |
+| door.0 | door | pass | pass | 5/5 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.0/close-00.png |
+| door.1 | door | pass | pass | 5/5 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.1/close-00.png |
+| door.2 | door | pass | pass | 5/5 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.2/close-00.png |
+| door.3 | door | pass | pass | 6/6 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.3/close-00.png |
+| door.4 | door | pass | pass | 6/6 | - | accepted: the procedural part is the casing/jambs, deliberately dark wood (unpainted: thin trim took the wallpaper); leaf is the library walnut picture | build/qa-all/gate/room10a0/orbit/door.4/close-00.png |
+| painting.0 | painting | pass | pass | 9/9 | - | accepted: the procedural part is the plain dark frame; the canvas is the art or a library redraw | build/qa-all/gate/room10a0/orbit/painting.0/close-00.png |
 | wall.0 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room10a0/orbit/wall.0/close-00.png |
 | wall.1 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room10a0/orbit/wall.1/close-00.png |
 | wall.2 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room10a0/orbit/wall.2/close-00.png |

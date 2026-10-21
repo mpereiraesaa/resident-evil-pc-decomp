@@ -8,9 +8,44 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import install_mansion_lighting as installer
 from verify_mansion_lighting import verify, sha
+from room3d_mansion_lighting import profile_path
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_outdoor_lab_and_independent_revisit_profiles_need_no_invented_returns(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); profiles = root / 'profiles'; profiles.mkdir()
+            records = []
+            for room in ['3010', '4010', '5010', '6190', '71C0']:
+                (profiles / ('ROOM' + room + '.toml')).write_text('source="ROOM' + room + '"\n')
+                for character in '01':
+                    name = 'room' + room[:-1].lower() + character
+                    folder = root / 'mods' / ('Stage' + room[0]); folder.mkdir(parents=True, exist_ok=True)
+                    mesh = folder / (name + '.obj'); mesh.write_text('mtllib ' + name + '.mtl\nv 1 2 3\n')
+                    mtl = mesh.with_suffix('.mtl'); mtl.write_text('newmtl stone\n')
+                    rig = mesh.with_suffix('.lights'); rig.write_text('modern_lighting 1\nlight same source\n')
+                    records.append(dict(room=name, mesh_sha256=sha(mesh), lights_sha256=sha(rig),
+                                        lights=1, sidecars={}, materials={mtl.name: sha(mtl)}))
+            manifest = root / 'snapshot.json'; manifest.write_text(json.dumps(dict(rooms=records)))
+            result = verify(root, profiles)
+            self.assertEqual(result['sources'], 5)
+            self.assertEqual(result['variants'], 10)
+            self.assertTrue(result['paired_physical_identity'])
+            records.pop(1)  # Jill is still mandatory; only fictitious returns are omitted.
+            manifest.write_text(json.dumps(dict(rooms=records)))
+            with self.assertRaisesRegex(ValueError, 'variant coverage mismatch: missing=.*room3011'):
+                verify(root, profiles)
+
+    def test_explicit_revisit_profile_precedes_mansion_fallback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profiles = Path(directory)
+            source = profiles / 'ROOM1130.toml'; source.touch()
+            self.assertEqual(profile_path(profiles, 'ROOM6131'), source)
+            revisit = profiles / 'ROOM6130.toml'; revisit.touch()
+            self.assertEqual(profile_path(profiles, 'ROOM6131'), revisit)
+            independent = profiles / 'ROOM6190.toml'; independent.touch()
+            self.assertEqual(profile_path(profiles, 'ROOM6191'), independent)
+
     def test_variant_identity_allows_names_but_rejects_geometry_drift(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); profiles = root / 'profiles'; profiles.mkdir()

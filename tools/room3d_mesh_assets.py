@@ -1,0 +1,90 @@
+"""Fit privately authored triangle assets into a room's material/mesh pipeline.
+
+Assets are data-only NPZ files with vertices (Y up, front +Z) and outward
+triangle faces. Derived Capcom assets stay outside public source control,
+beside the texture library, and retain their authoring provenance there.
+"""
+from pathlib import Path
+import math
+import re
+import zipfile
+
+import numpy as np
+
+
+def model_library():
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / 'assets' / 'room3d-models'
+        if candidate.is_dir():
+            return candidate
+    raise FileNotFoundError('private assets/room3d-models library is unavailable')
+
+
+def load_asset(library, name):
+    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,95}', name):
+        raise ValueError('mesh asset must be a library filename')
+    root = Path(library).resolve()
+    path = (root / (name if name.endswith('.npz') else name + '.npz')).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError('mesh asset leaves its library')
+    # Bound decompression before NumPy allocates arrays; object/pickle payloads
+    # are never accepted. This limit comfortably covers 100k vertices/faces.
+    with zipfile.ZipFile(path) as archive:
+        if sum(entry.file_size for entry in archive.infolist()) > 32 * 1024 * 1024:
+            raise ValueError('mesh asset exceeds array storage limit')
+    with np.load(path, allow_pickle=False) as data:
+        vertices, faces = data['vertices'], data['faces']
+    if (vertices.ndim != 2 or vertices.shape[1:] != (3,) or
+        not 4 <= len(vertices) <= 100000 or vertices.dtype.kind not in 'fiu' or
+        not np.isfinite(vertices).all()):
+        raise ValueError('invalid mesh asset vertices')
+    if (faces.ndim != 2 or faces.shape[1:] != (3,) or
+        not 4 <= len(faces) <= 100000 or faces.dtype.kind not in 'iu' or
+        faces.min() < 0 or faces.max() >= len(vertices)):
+        raise ValueError('invalid mesh asset triangle indices')
+    vertices = vertices.astype(float)
+    triangles = vertices[faces]
+    area = np.linalg.norm(np.cross(triangles[:,1]-triangles[:,0], triangles[:,2]-triangles[:,0]),axis=1)
+    if not (area > 1e-12).all() or np.ptp(vertices[:,1]) <= 1e-9:
+        raise ValueError('degenerate mesh asset geometry')
+    edges = np.concatenate((faces[:,[0,1]],faces[:,[1,2]],faces[:,[2,0]]))
+    _, inverse, counts = np.unique(np.sort(edges,axis=1),axis=0,return_inverse=True,return_counts=True)
+    direction = np.where(edges[:,0] < edges[:,1],1,-1)
+    if not (counts == 2).all() or np.any(np.bincount(inverse,weights=direction)):
+        raise ValueError('mesh asset must be closed with consistent winding')
+    centred = triangles - vertices.mean(0)
+    volume = np.einsum('ij,ij->i',centred[:,0],np.cross(centred[:,1],centred[:,2])).sum()/6
+    if not math.isfinite(volume) or volume <= 1e-12:
+        raise ValueError('mesh asset winding must face outward')
+    return vertices, faces
+
+
+def library_mesh(mesh, entry, floor, use, library=None):
+    vertices, faces = load_asset(model_library() if library is None else library, entry['asset'])
+    at = np.asarray(entry['at'], float)
+    height, base, turn = float(entry['height']), float(entry.get('base',floor)), float(entry.get('turn',0))
+    facing = entry.get('facing','north')
+    if (at.shape != (2,) or not np.isfinite(at).all() or
+        not all(math.isfinite(v) for v in (height,base,turn)) or height <= 0 or
+        facing not in ('north','east','south','west')):
+        raise ValueError('invalid library mesh placement')
+    lo, hi = vertices.min(0), vertices.max(0)
+    local = vertices - np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])
+    local *= height / (hi[1]-lo[1])
+    angle = math.radians(dict(north=0,east=90,south=180,west=270)[facing]+turn)
+    s, c = math.sin(angle), math.cos(angle)
+    world = np.column_stack((at[0]+local[:,0]*c+local[:,2]*s,
+                             base-local[:,1],
+                             at[1]-local[:,0]*s+local[:,2]*c))
+    if not np.isfinite(world).all() or np.max(np.abs(world)) > np.finfo(np.float32).max:
+        raise ValueError('library mesh placement exceeds game float coordinates')
+    material = use(entry.get('material','stone'))
+    previous = mesh._vertex_precision
+    mesh._vertex_precision = max(previous,5)
+    try:
+        for face in faces:
+            # Y reflection reverses orientation; keep normals outward even at
+            # concave facial/clothing detail, without a guessed interior point.
+            mesh.poly(world[face[[0,2,1]]],material)
+    finally:
+        mesh._vertex_precision = previous

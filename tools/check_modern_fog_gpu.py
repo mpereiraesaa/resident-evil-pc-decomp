@@ -6,10 +6,14 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
  import moderngl,numpy as np
  from PIL import Image
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,required=True);args=parser.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,required=True)
+ parser.add_argument('--width',type=int,default=640);parser.add_argument('--height',type=int,default=360)
+ args=parser.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
  export=out/'export.cpp';export.write_text('#include "'+str(ROOT/'src/marni/ModernFogShader.h')+'"\n#include "'+str(ROOT/'src/marni/ModernPostShader.h')+'"\n#include <fstream>\nint main(){std::ofstream("shared.glsl")<<ModernLightingShader(true);std::ofstream("common.glsl")<<ModernFogCommon(true);std::ofstream("fog.glsl")<<ModernFogPS(true);std::ofstream("composite.glsl")<<ModernFogCompositePS(true);std::ofstream("fog-ubo.glsl")<<ModernFogPS(true,true);std::ofstream("composite-ubo.glsl")<<ModernFogCompositePS(true,true);std::ofstream("post-vs.glsl")<<ModernPostVS(true);std::ofstream("post-ps.glsl")<<ModernPostPS(true);std::ofstream("capacity.txt")<<ModernLight::MaxLights;std::ofstream("bytes.txt")<<sizeof(ModernLight::Frame);}')
  subprocess.run(['g++','-std=c++17',str(export),'-o',str(out/'export')],check=True);subprocess.run([str(out/'export')],cwd=out,check=True)
- ctx=moderngl.create_standalone_context(backend='egl');W,H=640,360;L=int((out/'capacity.txt').read_text());LW,LH=(W+3)//4,(H+3)//4
+ W,H=args.width,args.height
+ if W<340 or H<330:parser.error('Foreground probes require width >= 340 and height >= 330')
+ ctx=moderngl.create_standalone_context(backend='egl');L=int((out/'capacity.txt').read_text());LW,LH=(W+3)//4,(H+3)//4
  vs=(out/'post-vs.glsl').read_text();shared=(out/'shared.glsl').read_text();common=(out/'common.glsl').read_text()
  reference=ctx.program(vertex_shader=vs,fragment_shader='#version 330 core\n'+shared+common+'''uniform sampler2D fogDepth;uniform vec3 baseRadiance;in vec2 uv;out vec4 color;
  void main(){float depth=textureLod(fogDepth,uv,0).r;if(depth>=.999999){color=vec4(.2,.1,.3,.65);return;}
@@ -39,7 +43,8 @@ def main():
  vaos={p:ctx.vertex_array(p,[]) for p in (reference,lowprogram,composite,ubolow,ubocomposite,post)}
  y,x=np.mgrid[:H,:W];z=np.minimum(16000,2000*screen[1]/np.maximum(H-(y+.5)-H/2,1)).astype(np.float32)
  foreground=(x>=240)&(x<254)&(y>=55)&(y<310);thin=(x==327)&(y>=30)&(y<330);z[foreground]=1800;z[thin]=1200;z[:,:20]=131072
- depth=ctx.texture((W,H),1,((z-1)/131071).astype(np.float32).tobytes(),dtype='f4');depth.filter=(moderngl.NEAREST,moderngl.NEAREST)
+ # Match the game's D24 depth precision before the RGBA16F fog reduction.
+ depth=ctx.texture((W,H),1,(np.round((z-1)/131071*16777215)/16777215).astype(np.float32).tobytes(),dtype='f4');depth.filter=(moderngl.NEAREST,moderngl.NEAREST);depth.repeat_x=depth.repeat_y=False
  xy=np.stack([(x+.5-screen[2])*z/screen[0],(H-y-.5-screen[3])*z/screen[1],z],axis=-1);trans=np.exp(-env[2]*np.linalg.norm(xy,axis=-1));baseImage=np.zeros((H,W,4),np.float32);baseImage[:,:,:3]=base*trans[:,:,None]+np.array(fog[:3])*(1-trans[:,:,None]);baseImage[:,:,3]=.65;baseImage[:,:20]=(.2,.1,.3,.65)
  scene=ctx.texture((W,H),4,baseImage.tobytes(),dtype='f4');scene.filter=(moderngl.NEAREST,moderngl.NEAREST)
  def draw(program,fb,width,height):fb.use();ctx.viewport=(0,0,width,height);vaos[program].render(vertices=3)
@@ -72,6 +77,33 @@ def main():
   result=dict(spot=spot,blocked=blocked,max_rgb_error=float(error.max()),p99_rgb_error=float(np.percentile(error,99)),foreground_max_rgb_error=fgerror,thin_foreground_max_rgb_error=thinerror,max_tone_error=float(toneError.max()),p99_tone_error=float(np.percentile(toneError,99)));results.append(result)
   if not spot and not blocked:
    for label,a in [('reference',tone_reference),('deferred',tone_candidate),('difference',np.clip(toneError*20,0,1))]:Image.fromarray(np.clip(np.flipud(a[:,:,:3])*255,0,255).astype(np.uint8)).save(out/(label+'.png'))
- record=dict(renderer=ctx.info['GL_RENDERER'],source_sha256=hashlib.sha256((out/'fog.glsl').read_bytes()+(out/'composite.glsl').read_bytes()).hexdigest(),frame_bytes=packed.nbytes,depth_aware_foreground=True,thin_foreground_preserved=True,clear_background_preserved=True,scene_alpha_preserved=True,scalar_matches_std140=True,hdr_bloom_includes_fog=True,results=results)
+ # A dense finite fixture exercises all nodes, not just the final array entry.
+ # Keep the total power of the preceding reference source unchanged.
+ for l in range(L):
+  angle=l*6.283185307/L;pos[l]=(np.sin(angle)*560,-1000,np.cos(angle)*560+4000,16000);colors[l]=(1,.65,.35,5/L)
+ dense=[]
+ for spot,blocked in [(False,False),(True,False),(False,True)]:
+  directions[:]=(0,0,-1,.5) if spot else (0,0,0,-1)
+  for program in(reference,lowprogram,composite):
+   for name,value in [('mlPos',pos),('mlColor',colors),('mlDir',directions)]:
+    if name in program:program[name].write(value.tobytes())
+  packed[4:4+L]=pos;packed[4+L:4+2*L]=colors;packed[4+2*L:4+3*L]=directions;ubo.write(packed.tobytes())
+  shadowdata[:]=255
+  if blocked:shadowdata[(L//2)*128:,:,:2]=0
+  shadow.write(shadowdata.tobytes());depth.use(0);draw(reference,ff,W,H);expected=read(forward)
+  candidate=render();uniform=render(ubolow,ubocomposite)
+  assert np.isfinite(candidate).all() and np.isfinite(uniform).all()
+  assert float(np.max(np.abs(candidate-uniform)))<.00001
+  error=np.abs(candidate[:,:,:3]-expected[:,:,:3]);fgerror=float(error[foreground].max());thinerror=float(error[thin].max())
+  assert fgerror<.0001,fgerror
+  assert thinerror<.000001,thinerror
+  assert float(np.max(np.abs(candidate[:,:20]-expected[:,:20])))<.000001
+  assert float(np.max(np.abs(candidate[:,:,3]-.65)))<.000001
+  forward.use(0);draw(post,df,W,H);tone_reference=read(display);combined.use(0);draw(post,df,W,H);tone_candidate=read(display)
+  toneError=np.abs(tone_candidate[:,:,:3]-tone_reference[:,:,:3]);assert float(np.percentile(toneError,99))<.004
+  dense.append(dict(lights=L,spot=spot,half_sources_blocked=blocked,foreground_max_rgb_error=fgerror,thin_foreground_max_rgb_error=thinerror,max_tone_error=float(toneError.max()),p99_tone_error=float(np.percentile(toneError,99))))
+  if not spot and not blocked:
+   for label,a in [('dense-reference',tone_reference),('dense-deferred',tone_candidate),('dense-difference',np.clip(toneError*20,0,1))]:Image.fromarray(np.clip(np.flipud(a[:,:,:3])*255,0,255).astype(np.uint8)).save(out/(label+'.png'))
+ record=dict(renderer=ctx.info['GL_RENDERER'],source_sha256=hashlib.sha256((out/'fog.glsl').read_bytes()+(out/'composite.glsl').read_bytes()).hexdigest(),width=W,height=H,depth_quantized_24bit=True,frame_bytes=packed.nbytes,depth_aware_foreground=True,thin_foreground_preserved=True,clear_background_preserved=True,scene_alpha_preserved=True,scalar_matches_std140=True,hdr_bloom_includes_fog=True,results=results,dense=dense)
  (out/'results.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record,indent=2))
 if __name__=='__main__':main()

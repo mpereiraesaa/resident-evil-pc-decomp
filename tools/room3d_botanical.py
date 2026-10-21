@@ -114,3 +114,122 @@ def ivy_trail(mesh, o, floor, use):
         scale = (.82, 1., .91)[i % 3]
         _ivy_leaf(mesh, root, direction, np.cross(direction, normal), normal,
                   length * scale, width * scale, mat, thickness)
+
+
+def planting(mesh, o, floor, use):
+    """A bed or planter densely planted with sword-plant clumps (ROOM3000's
+    garden beds): clumps on a jittered grid `spacing` apart inside `box`
+    [x0, z0, x1, z1] (kept `margin` in from its rim), rooted at `base`, each
+    `height` tall and `spread` across within `vary` of those, turned at
+    random. Seeded by the box, so it builds the same every time."""
+    box = np.asarray(o['box'], float)
+    if box.shape != (4,) or not np.isfinite(box).all() or box[2] <= box[0] or box[3] <= box[1]:
+        raise ValueError('planting box needs [x0, z0, x1, z1] with x1 > x0 and z1 > z0')
+    spacing = _positive(o.get('spacing', 520), 'spacing')
+    margin = float(o.get('margin', 120))
+    vary = float(o.get('vary', 0.25))
+    if not 0 <= vary < 1:
+        raise ValueError('planting vary must be in [0, 1)')
+    height = _positive(o.get('height', 700), 'height')
+    spread = _positive(o.get('spread', 380), 'spread')
+    x0, z0, x1, z1 = box[0] + margin, box[1] + margin, box[2] - margin, box[3] - margin
+    if x1 <= x0 or z1 <= z0:
+        raise ValueError('planting margin leaves no room in its box')
+    rng = np.random.default_rng(int(abs(box[0] * 7 + box[1] * 13 + box[2] * 17 + box[3] * 19)) % 2**32)
+    nx, nz = max(1, round((x1 - x0) / spacing)), max(1, round((z1 - z0) / spacing))
+    clump = {k: o[k] for k in ('material', 'alternate_material', 'width', 'thickness', 'leaves', 'base') if k in o}
+    for i in range(nx):
+        for j in range(nz):
+            x = x0 + (i + 0.5 + rng.uniform(-0.35, 0.35)) * (x1 - x0) / nx
+            z = z0 + (j + 0.5 + rng.uniform(-0.35, 0.35)) * (z1 - z0) / nz
+            k = 1 + rng.uniform(-vary, vary)
+            sword_plant(mesh, dict(clump, at=[x, z], height=height * k, spread=spread * k,
+                                   turn=float(rng.uniform(0, 360))), floor, use)
+
+
+def tree(mesh, o, floor, use):
+    """A garden tree (ROOM3000's planters): a smooth trunk from `at` [x, z]
+    on `base`, leaning toward `lean` [dx, dz] by `tilt` degrees and tapering
+    from `radius` to a third of it over `height`, three branches forking
+    from its upper third, and a crown of lobed leaves (`leaves` of them,
+    `leaf_length` long) in clusters of eight, each on a twig from the
+    nearest limb end out to the ellipsoid `crown` [across, tall] round the
+    trunk's top. Closed parts; seeded by its position."""
+    at = np.asarray(o['at'], float)
+    if at.shape != (2,) or not np.isfinite(at).all():
+        raise ValueError('tree at needs two finite coordinates')
+    base = float(o.get('base', floor))
+    height = _positive(o.get('height', 4000), 'height')
+    radius = _positive(o.get('radius', 120), 'radius')
+    lean = np.asarray(o.get('lean', [1., 0.]), float)
+    if lean.shape != (2,) or np.linalg.norm(lean) < 1e-6:
+        raise ValueError('tree lean needs a nonzero [dx, dz]')
+    lean /= np.linalg.norm(lean)
+    tilt = math.radians(float(o.get('tilt', 20)))
+    across, tall = (_positive(v, 'crown') for v in o.get('crown', [2400, 1800]))
+    count = o.get('leaves', 260)
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise ValueError('tree leaves must be a positive integer')
+    length = _positive(o.get('leaf_length', 150), 'leaf_length')
+    bark, leaf = use(o.get('bark', 'bark')), use(o.get('material', 'leaves'))
+    rng = np.random.default_rng(int(abs(at[0] * 7 + at[1] * 13)) % 2**32)
+    axis = np.array([lean[0] * math.sin(tilt), -math.cos(tilt), lean[1] * math.sin(tilt)])
+    root = np.array([at[0], base, at[1]])
+    steps = 6
+    pts = [root + axis * height * k / steps + np.array([1., 0., 0.]) * 30 * math.sin(k) for k in range(steps + 1)]
+    for k in range(steps):
+        r0 = radius * (1 - 0.66 * k / steps)
+        r1 = radius * (1 - 0.66 * (k + 1) / steps)
+        _tapered(mesh, pts[k], pts[k + 1], r0, r1, bark)
+    top = pts[-1]
+    tips = []
+    for b in range(3):
+        a = rng.uniform(0, 2 * math.pi)
+        out = np.array([math.cos(a), 0., math.sin(a)])
+        start = root + axis * height * rng.uniform(0.62, 0.85)
+        tip = start + out * across * 0.32 + np.array([0., -tall * 0.45, 0.]) + axis * 200
+        _tapered(mesh, start, tip, radius * 0.38, radius * 0.14, bark)
+        tips.append(tip)
+    centre = top + np.array([0., -tall * 0.15, 0.])
+    holders = [top] + tips
+    clusters = max(1, count // 8)
+    for c in range(clusters):
+        # a twig from the nearest limb end out to a point on the crown's shell,
+        # its leaves fanned round the twig's end (so none hangs in the air)
+        d = rng.normal(size=3)
+        d /= np.linalg.norm(d)
+        end = centre + np.array([d[0] * across / 2, d[1] * tall / 2, d[2] * across / 2]) * rng.uniform(0.75, 1.0)
+        start = min(holders, key=lambda h: np.linalg.norm(h - end))
+        if np.linalg.norm(end - start) > 1:
+            _tapered(mesh, start, end, radius * 0.12, radius * 0.06, bark, segments=6)
+        for i in range(count // clusters):
+            out = d + rng.normal(size=3) * 0.6
+            out /= np.linalg.norm(out)
+            normal = out * np.array([1., 1.6, 1.]) + np.array([0., -0.6, 0.])
+            normal /= np.linalg.norm(normal)
+            along = out - normal * (out @ normal)
+            if np.linalg.norm(along) < 1e-6:
+                continue
+            along /= np.linalg.norm(along)
+            side = np.cross(along, normal)
+            k = rng.uniform(0.8, 1.2)
+            _ivy_leaf(mesh, end + out * 15, along, side, normal, length * k, length * 0.8 * k, leaf, 6.0)
+
+
+def _tapered(mesh, a, b, r0, r1, material, segments=10):
+    """A closed tapered round limb from a (radius r0) to b (radius r1)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    axis = b - a
+    axis /= np.linalg.norm(axis)
+    u = np.cross(axis, [0., 0., 1.] if abs(axis[2]) < 0.9 else [1., 0., 0.])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    ring = lambda c, r: [c + (u * math.cos(t) + v * math.sin(t)) * r   # noqa: E731
+                         for t in np.linspace(0, 2 * math.pi, segments, endpoint=False)]
+    lo, hi = ring(a, r0), ring(b, r1)
+    mid = (a + b) / 2
+    for i in range(segments):
+        j = (i + 1) % segments
+        mesh.poly_away([lo[i], lo[j], hi[j], hi[i]], material, mid)
+    mesh.poly_away(lo[::-1], material, mid)
+    mesh.poly_away(hi, material, mid)

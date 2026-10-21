@@ -1735,6 +1735,68 @@ class GalleryFloorDetailTests(unittest.TestCase):
                 _, mesh = build(extra)
                 self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
 
+    def test_a_tree_holds_every_leaf_on_a_twig(self):
+        tree = ('[[object]]\nkind = "tree"\nat = [4400, 5200]\nheight = 2600\nradius = 120\ncrown = [2000, 1400]\n'
+                'leaves = 160\nbark = "wood"\nmaterial = "leaves"\n')
+        _, mesh = build(tree)
+        failures = HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures']
+        self.assertNotIn('floating', failures)
+        self.assertNotIn('open-edges', failures)
+
+    def test_a_box_with_more_boxes_builds_them_all_as_one_closed_part(self):
+        row = ('[[object]]\nkind = "box"\nbox = [3000, 3000, 3100, 3100]\ntop = -2000\nbottom = -1500\n'
+               'material = "iron"\nomit = []\nboxes = [[3300, 3000, 3400, 3100, -2000, -1500], '
+               '[3600, 3000, 3700, 3100, -2000, -1500]]\n')
+        _, mesh = build(row)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        faces = FireboxTests.faces_by_material(mesh)['iron']
+        self.assertEqual(len(faces), 3 * 6)
+        self.assertEqual(sorted({round(min(p[0] for p in f), -2) for f in faces}), [3000, 3100, 3300, 3400, 3600, 3700])
+        with self.assertRaises(ValueError):
+            build(row.replace('-1500]]', '-1500, 0]]'))
+
+    def test_wire_fence_posts_every_corner_and_strings_its_strands(self):
+        fence = ('[[object]]\nkind = "wire_fence"\npath = [[2000, 3000], [4500, 3000], [4500, 4000]]\n'
+                 'top = -3000\nheight = 800\nspacing = 1000\nstrands = 3\nmaterial = "iron"\n')
+        _, mesh = build(fence)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        faces = FireboxTests.faces_by_material(mesh)['iron']
+        pts = [p for f in faces for p in f]
+        # Posts: 2500 in three bays and 1000 in one, so posts at x 2000, 2833, 3667, 4500 and z 4000.
+        feet = {(round(p[0]), round(p[2])) for p in pts if abs(p[1] + 3000) < 0.5}
+        centres = {(round(sum(x for x, z in g) / len(g)), round(sum(z for x, z in g) / len(g)))
+                   for g in [[f for f in feet if abs(f[0] - cx) < 40 and abs(f[1] - cz) < 40]
+                             for cx, cz in ((2000, 3000), (2833, 3000), (3667, 3000), (4500, 3000), (4500, 4000))]}
+        self.assertEqual(len(centres), 5)
+        self.assertAlmostEqual(min(p[1] for p in pts), -3800 - 1, delta=6)
+        # Three strands: wire points at three heights between the posts.
+        # Wires end on the posts: their rings at 0.25 + 0.75 (k + 1) / 3 of 800 up (+ two radii).
+        rings = sorted({round(p[1]) for p in pts if abs(p[0] - 2833) < 40 and -3790 - 6 <= p[1] <= -3390 + 6})
+        self.assertEqual(sorted({round((y + 3390) / 200) for y in rings}), [-2, -1, 0])
+
+    def test_garden_gate_is_closed_arched_and_open_between_its_rods(self):
+        gate = ('[[object]]\nkind = "garden_gate"\nwall = "north"\nspan = [3000, 5000]\nplane = 7800\n'
+                'shoulder = -2800\ncrown = -3800\nmaterial = "wood"\n')
+        _, mesh = build(gate)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        faces = [f for f in FireboxTests.faces_by_material(mesh)['wood'] if all(7700 < p[2] < 7900 for p in f)]
+        pts = [p for f in faces for p in f]                                     # the gate, not the shell's trim
+        self.assertEqual((min(p[0] for p in pts), max(p[0] for p in pts)), (3000, 5000))
+        self.assertAlmostEqual(min(p[1] for p in pts), -3800, delta=1)       # the arch's crown
+        self.assertAlmostEqual(max(p[1] for p in pts), 0, delta=1)
+        zs = [p[2] for p in pts]
+        self.assertTrue(min(zs) >= 7800 - 40 - 40 and max(zs) <= 7800 + 40 + 40)
+        # At the outer stiles the arch is down at the shoulder: nothing of it over -2800 - 90 there.
+        self.assertFalse([p for p in pts if p[0] < 3010 and p[1] < -2800 - 1])
+        # Between two rods above the mid rail the gate is open: no face there.
+        def covers(f, x, y):
+            xs, ys = [p[0] for p in f], [p[1] for p in f]
+            return min(xs) < x < max(xs) and min(ys) < y < max(ys)
+        # Ten rods (five a leaf) stand on the mid rail (-1400 + 45): their round feet.
+        feet = {(round(p[0]), round(p[2])) for f in faces for p in f if abs(p[1] + 1445) < 1}
+        self.assertGreaterEqual(len(feet), 10 * 8)
+        self.assertFalse(any(covers(f, 3000 + 90 + (1000 - 90 - 35) * 1 / 5, -2000) for f in faces))
+
     def test_ear_clip_covers_a_concave_outline_exactly(self):
         from room3d_reading import ear_clip
         ell = [(0, 0), (300, 0), (300, 100), (100, 100), (100, 300), (0, 300)]   # an L: one reflex corner

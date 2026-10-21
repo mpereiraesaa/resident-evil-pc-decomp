@@ -2007,3 +2007,111 @@ def wooden_bed(mesh, o, floor, use):
         bed_sheet(mesh, frame, t + 10, L - t - 30, t + 10, W - t - 10, top - 4, min(o["sheet"], 300),
                   use(o.get("sheet_material", o.get("material", "linen"))), fold=o.get("sheet_fold", 30))
     cushion(mesh, frame, L - t - 560, L - t - 40, W * 0.15, W * 0.85, top + 5, 160, pillow, puff=0.5)
+
+
+def garden_gate(mesh, o, floor, use):
+    """A pair of wooden garden gates under one arch (ROOM3000's, to the
+    water gate path): in the wall `wall` across `span` [a, b] at wall
+    coordinate `plane`, from `bottom` (the floor) up to `shoulder` at the
+    outer stiles and `crown` at the meeting stiles, the top rail an
+    elliptical arch over both leaves. Each leaf: an outer and a meeting
+    stile, a bottom rail and a mid rail at `mid` of the height, round rods
+    (`rods` per leaf) from the mid rail up into the arch, and louvred slats
+    (`slats` per leaf) tilted between the bottom and mid rails. `thickness`
+    across the wall; every part closed."""
+    side = o["wall"]
+    a, b = o["span"]
+    plane = o["plane"]
+    bottom = o.get("bottom", floor)
+    shoulder, crown = o["shoulder"], o["crown"]
+    t = o.get("thickness", 80)
+    wood = use(o.get("material", "wood"))
+    along_x = side in ("north", "south")
+
+    def at(u, y, w):
+        return (u, y, w) if along_x else (w, y, u)
+    w0, w1 = plane - t / 2, plane + t / 2
+    c, half = (a + b) / 2, (b - a) / 2
+
+    def arch(u):
+        s = min(1.0, abs(u - c) / half)
+        return shoulder - (shoulder - crown) * math.sqrt(max(0.0, 1 - s * s))
+
+    def block(u0, u1, y0, y1, d0=w0, d1=w1):
+        p, q = at(u0, y0, d0), at(u1, y1, d1)
+        mesh.box(tuple(min(m, n) for m, n in zip(p, q)), tuple(max(m, n) for m, n in zip(p, q)), wood)
+    stile, meet, rail = o.get("stile", 90), o.get("meeting", 70), o.get("rail", 90)
+    mid = bottom + (shoulder - bottom) * o.get("mid", 0.5)
+    # The arched top rail: a flat bar `rail` deep following the arch, in segments.
+    n = 24
+    us = [a + (b - a) * k / n for k in range(n + 1)]
+    for u0, u1 in zip(us, us[1:]):
+        top0, top1 = arch(u0), arch(u1)
+        quad = [(u0, top0), (u1, top1), (u1, top1 + rail), (u0, top0 + rail)]
+        front = [at(u, y, w0) for u, y in quad]
+        back = [at(u, y, w1) for u, y in quad]
+        inside = at((u0 + u1) / 2, (top0 + top1) / 2 + rail / 2, plane)
+        mesh.poly_away(front, wood, inside)
+        mesh.poly_away(back, wood, inside)
+        for (p, q) in ((0, 1), (2, 3)):
+            mesh.poly_away([front[p], front[q], back[q], back[p]], wood, inside)
+    for u, y in ((a, arch(a)), (b, arch(b))):
+        mesh.poly_away([at(u, y, w0), at(u, y + rail, w0), at(u, y + rail, w1), at(u, y, w1)], wood,
+                       at(c, y + rail / 2, plane))
+    for lo, hi, outer_u in ((a, c, a), (c, b, b)):
+        inner_u = c
+        o0, o1 = (lo, lo + stile) if outer_u == lo else (hi - stile, hi)
+        m0, m1 = (hi - meet / 2, hi) if outer_u == lo else (lo, lo + meet / 2)
+        block(o0, o1, arch(outer_u) + rail * 0.5, bottom)                      # outer stile
+        block(m0, m1, crown + rail * 0.5, bottom)                              # meeting stile
+        r0, r1 = (o1, m0)
+        block(r0, r1, bottom - rail, bottom)                                    # bottom rail
+        block(r0, r1, mid - rail / 2, mid + rail / 2)                           # mid rail
+        rods = o.get("rods", 5)
+        for k in range(rods):
+            u = r0 + (r1 - r0) * (k + 0.5) / rods
+            x, _, z = at(u, 0, plane)
+            mesh.cylinder(x, z, o.get("rod_radius", 14), arch(u) + rail * 0.5, mid - rail / 2, wood, segments=8)
+        slats = o.get("slats", 5)
+        span_y = (bottom - rail) - (mid + rail / 2)
+        for k in range(slats):
+            y0 = (mid + rail / 2) + span_y * (k + 0.15) / slats
+            h = span_y / slats * 0.85
+            # a louvre: its top edge set back, its bottom edge forward
+            tilt = t * 0.35
+            for u_lo, u_hi in ((r0, r1),):
+                corners = [(y0, plane - tilt), (y0, plane - tilt + 22), (y0 + h, plane + tilt + 22), (y0 + h, plane + tilt)]
+                face0 = [at(u_lo, y, w) for y, w in corners]
+                face1 = [at(u_hi, y, w) for y, w in corners]
+                inside = at((u_lo + u_hi) / 2, y0 + h / 2, plane + 11)
+                mesh.poly_away(face0, wood, inside)
+                mesh.poly_away(face1, wood, inside)
+                for i in range(4):
+                    j = (i + 1) % 4
+                    mesh.poly_away([face0[i], face0[j], face1[j], face1[i]], wood, inside)
+
+
+def wire_fence(mesh, o, floor, use):
+    """A security fence along the tops of garden walls (ROOM3000's): round
+    posts at most `spacing` apart standing `height` above `top` along the
+    polyline `path` [[x, z], ...], a post at every corner, and `strands`
+    taut wires strung post to post, evenly spaced from a quarter of the
+    height up to the post tops."""
+    path = [tuple(map(float, p)) for p in o["path"]]
+    if len(path) < 2:
+        raise ValueError("wire_fence path needs at least two points")
+    top, height = o["top"], o.get("height", 700)
+    spacing = o.get("spacing", 1200)
+    post_r, wire_r = o.get("post_radius", 18), o.get("wire_radius", 5)
+    metal = use(o.get("material", "iron"))
+    posts = [path[0]]
+    for (x0, z0), (x1, z1) in zip(path, path[1:]):
+        n = max(1, math.ceil(math.hypot(x1 - x0, z1 - z0) / spacing))
+        posts += [(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
+    for x, z in posts:
+        mesh.cylinder(x, z, post_r, top - height, top, metal, segments=8)
+    strands = o.get("strands", 3)
+    for k in range(strands):
+        y = top - height * (0.25 + 0.75 * (k + 1) / strands) + wire_r * 2
+        for (x0, z0), (x1, z1) in zip(posts, posts[1:]):
+            mesh.tube((x0, y, z0), (x1, y, z1), wire_r, metal, segments=6)

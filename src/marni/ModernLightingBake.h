@@ -27,23 +27,35 @@ struct BakeKey { unsigned int a=2166136261u,b=0x9e3779b9u;
     void bytes(const void* data,size_t size){const auto* p=(const unsigned char*)data;for(size_t i=0;i<size;++i){a=(a^p[i])*16777619u;b=(b+p[i])*0x85ebca6bu;b^=b>>13;}}
 };
 inline BakeKey bakeKey(const BakeInput& input){
-    BakeKey key;const unsigned int version=1;key.bytes(&version,sizeof(version));
+    BakeKey key;const unsigned int version=2;key.bytes(&version,sizeof(version));
+    // Capacity changes the atlas layout even when the authored lights do not.
+    const unsigned int capacity=MaxLights;key.bytes(&capacity,sizeof(capacity));
     for(const auto& t:input.triangles){for(V p:t.p)key.bytes(&p,sizeof(p));key.bytes(&t.material,sizeof(t.material));unsigned int caster=t.caster?1:0;key.bytes(&caster,sizeof(caster));}
     key.bytes(input.frame.pos,sizeof(input.frame.pos));key.bytes(&input.frame.effects[2],sizeof(float));return key;
+}
+// Read-only compatibility with the previous 32-source atlas. Geometry, every
+// active source position/range and light count must still match its old key.
+inline BakeKey legacyBakeKey32(const BakeInput& input){
+    BakeKey key;const unsigned int version=1;key.bytes(&version,sizeof(version));
+    for(const auto& t:input.triangles){for(V p:t.p)key.bytes(&p,sizeof(p));key.bytes(&t.material,sizeof(t.material));unsigned int caster=t.caster?1:0;key.bytes(&caster,sizeof(caster));}
+    key.bytes(input.frame.pos,32u*4u*sizeof(float));key.bytes(&input.frame.effects[2],sizeof(float));return key;
 }
 inline std::string bakeCachePath(const BakeInput& input,BakeKey key){
     if(input.cacheDirectory.empty())return {};
     char name[64];snprintf(name,sizeof(name),"/room-v1-%08x-%08x.bin",key.a,key.b);return input.cacheDirectory+name;
 }
-inline bool readBakeCache(const std::string& path,BakeKey key,size_t corners,BakeResult& result){
-    if(path.empty())return false;
+inline bool readBakeCache(const std::string& path,BakeKey key,size_t corners,BakeResult& result,unsigned int capacity=MaxLights){
+    if(path.empty() || (capacity!=32 && capacity!=MaxLights))return false;
     FILE* f=fopen(path.c_str(),"rb");if(!f)return false;
     unsigned int h[8]={};bool ok=fread(h,sizeof(h),1,f)==1;
-    const size_t pixels=6u*ShadowSize*MaxLights*ShadowSize*4u;
-    ok=ok && h[0]==0x424c3152u && h[1]==1 && h[2]==key.a && h[3]==key.b && h[4]==corners && h[5]==pixels;
+    const size_t pixels=6u*ShadowSize*capacity*ShadowSize*4u;
+    const size_t lightBytes=6u*ShadowSize*ShadowSize*4u;
+    const bool raw=h[1]==1 && h[5]==pixels;
+    const bool compact=h[1]==2 && h[5]<=pixels && h[5]%lightBytes==0;
+    ok=ok && h[0]==0x424c3152u && (raw || compact) && h[2]==key.a && h[3]==key.b && h[4]==corners;
     if(ok){
-        result.corners.resize(corners);result.atlas.resize(pixels);
-        ok=fread(result.corners.data(),sizeof(BakeCorner),corners,f)==corners && fread(result.atlas.data(),1,pixels,f)==pixels && fgetc(f)==EOF && !ferror(f);
+        result.corners.resize(corners);result.atlas.assign(pixels,255);
+        ok=fread(result.corners.data(),sizeof(BakeCorner),corners,f)==corners && fread(result.atlas.data(),1,h[5],f)==h[5] && fgetc(f)==EOF && !ferror(f);
         BakeKey payload;payload.bytes(result.corners.data(),corners*sizeof(BakeCorner));payload.bytes(result.atlas.data(),pixels);
         ok=ok && payload.a==h[6] && payload.b==h[7];
         for(const auto& c:result.corners)if(!std::isfinite(c.ao)||c.ao<0||c.ao>1||!std::isfinite(c.normal.x)||!std::isfinite(c.normal.y)||!std::isfinite(c.normal.z)||std::fabs(c.normal.length()-1)>0.01f)ok=false;
@@ -53,9 +65,14 @@ inline bool readBakeCache(const std::string& path,BakeKey key,size_t corners,Bak
 inline void writeBakeCache(const std::string& path,BakeKey key,const BakeResult& result){
     if(path.empty())return;
     BakeKey payload;payload.bytes(result.corners.data(),result.corners.size()*sizeof(BakeCorner));payload.bytes(result.atlas.data(),result.atlas.size());
-    unsigned int h[8]={0x424c3152u,1,key.a,key.b,(unsigned int)result.corners.size(),(unsigned int)result.atlas.size(),payload.a,payload.b};
+    // Storage v2 omits trailing unused light rows. They are reconstructed as
+    // white before the full logical payload checksum is checked on read.
+    const size_t lightBytes=6u*ShadowSize*ShadowSize*4u;
+    size_t stored=result.atlas.size();
+    while(stored>=lightBytes && std::all_of(result.atlas.begin()+stored-lightBytes,result.atlas.begin()+stored,[](unsigned char v){return v==255;}))stored-=lightBytes;
+    unsigned int h[8]={0x424c3152u,2,key.a,key.b,(unsigned int)result.corners.size(),(unsigned int)stored,payload.a,payload.b};
     const std::string temporary=path+".tmp";FILE* f=fopen(temporary.c_str(),"wb");if(!f)return;
-    bool ok=fwrite(h,sizeof(h),1,f)==1 && fwrite(result.corners.data(),sizeof(BakeCorner),result.corners.size(),f)==result.corners.size() && fwrite(result.atlas.data(),1,result.atlas.size(),f)==result.atlas.size();
+    bool ok=fwrite(h,sizeof(h),1,f)==1 && fwrite(result.corners.data(),sizeof(BakeCorner),result.corners.size(),f)==result.corners.size() && fwrite(result.atlas.data(),1,stored,f)==stored;
     if(fclose(f)!=0)ok=false;
     if(ok && std::rename(temporary.c_str(),path.c_str())!=0){std::remove(path.c_str());std::rename(temporary.c_str(),path.c_str());}
     std::remove(temporary.c_str());
@@ -68,6 +85,17 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     result.ticket=ticket;const BakeKey key=bakeKey(input);const auto path=bakeCachePath(input,key);
     if(cancelled())return false;
     if(readBakeCache(path,key,input.triangles.size()*3,result)){result.milliseconds[3]=elapsed();return !cancelled();}
+    // Avoid a full cold bake after upgrading otherwise unchanged rooms.
+    // readBakeCache checks the old payload checksum, dimensions and corners;
+    // only unused atlas rows are added, and the old file remains untouched.
+    if(input.frame.effects[2]<=32 && !input.cacheDirectory.empty()){
+        const BakeKey legacy=legacyBakeKey32(input);
+        if(readBakeCache(bakeCachePath(input,legacy),legacy,input.triangles.size()*3,result,32)){
+            if(cancelled())return false;
+            result.atlas.resize(6u*ShadowSize*MaxLights*ShadowSize*4u,255);
+            writeBakeCache(path,key,result);result.milliseconds[3]=elapsed();return !cancelled();
+        }
+    }
     Scene scene;scene.frame=input.frame;std::vector<Tri> geometry;geometry.reserve(input.triangles.size());
     for(const auto& t:input.triangles)if(t.caster)geometry.push_back({t.p[0],t.p[1],t.p[2]});
     scene.geometry(std::move(geometry));result.milliseconds[0]=elapsed();if(cancelled())return false;

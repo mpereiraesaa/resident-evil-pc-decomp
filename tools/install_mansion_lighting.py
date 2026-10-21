@@ -15,6 +15,7 @@ from pathlib import Path
 import shutil
 import tempfile
 from verify_mansion_lighting import sha, verify
+from room3d_modern_lighting import MAX_LIGHTS
 
 # These explicitly reviewed replacements repair the complete right-stair model
 # and the stale upper-left return model. Other room geometry must match baseline.
@@ -64,11 +65,16 @@ def verified_caches(verified, manifest_path):
         if not path.resolve().is_relative_to(manifest_path.parent) or sha(path) != row['sha256']:
             raise ValueError('Lighting cache hash mismatch')
         with path.open('rb') as handle:
-            header = struct.unpack('<8I', handle.read(32))
-        if (header[0:2] != (0x424c3152, 1) or
+            raw_header = handle.read(32)
+        if len(raw_header) != 32:
+            raise ValueError('Invalid lighting cache layout')
+        header = struct.unpack('<8I', raw_header)
+        light_bytes = 6 * 128 * 128 * 4
+        raw = header[1] == 1 and header[5] in (32 * light_bytes, MAX_LIGHTS * light_bytes)
+        compact = header[1] == 2 and header[5] <= MAX_LIGHTS * light_bytes and header[5] % light_bytes == 0
+        if (header[0] != 0x424c3152 or not (raw or compact) or
                 header[2:4] != tuple(int(part, 16) for part in name[8:-4].split('-')) or
                 not 0 < header[4] <= 600000 or header[4] != row['triangles'] * 3 or
-                header[5] != 6 * 128 * 32 * 128 * 4 or
                 path.stat().st_size != 32 + header[4] * 16 + header[5]):
             raise ValueError('Invalid lighting cache layout')
         files['lighting-cache/' + name] = (path, row['sha256'])

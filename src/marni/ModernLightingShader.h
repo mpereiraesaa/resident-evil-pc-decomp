@@ -1,7 +1,8 @@
 // Port-only shared HLSL/GLSL lighting equations. Keep both backends identical.
 #pragma once
 #include <string>
-inline std::string ModernLightingShader(bool gl) {
+#include "ModernLighting.h"
+inline std::string ModernLightingShader(bool gl, bool uniformBlock=false) {
  std::string s=gl?R"(
 #define F2 vec2
 #define F3 vec3
@@ -13,8 +14,16 @@ inline std::string ModernLightingShader(bool gl) {
 #define ML_DDX(p) dFdx(p)
 #define ML_DDY(p) dFdy(p)
 uniform sampler2D mlShadow;
+#ifdef ML_UNIFORM_BLOCK
+// std140 vec4 members match the shared CPU/D3D constant buffer exactly.
+layout(std140) uniform ModernLighting {
+ vec4 mlEnv,mlAmbient,mlFog,mlEffects;
+ vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+};
+#else
 uniform vec4 mlEnv,mlAmbient,mlFog,mlEffects;
-uniform vec4 mlPos[32],mlColor[32],mlDir[32],mlShape[32],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+uniform vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+#endif
 )":R"(
 #define F2 float2
 #define F3 float3
@@ -28,9 +37,10 @@ Texture2D mlShadow : register(t1);
 SamplerState mlShadowSampler : register(s1);
 cbuffer ModernLighting : register(b2) {
  float4 mlEnv,mlAmbient,mlFog,mlEffects;
- float4 mlPos[32],mlColor[32],mlDir[32],mlShape[32],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+ float4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
 };
 )";
+ s=std::string("#define ML_MAX_LIGHTS ")+std::to_string(ModernLight::MaxLights)+"\n"+(gl && uniformBlock?"#define ML_UNIFORM_BLOCK\n":"")+s;
  s+=R"(
 F3 mlCubeRay(float face,F2 uv){F2 v=uv*2.0-1.0;F3 ray;
  if(face<.5)ray=F3(1,v.y,-v.x);else if(face<1.5)ray=F3(-1,v.y,v.x);
@@ -46,7 +56,7 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
  for(int tap=0;tap<4;++tap){F2 off=F2(float(tap%2)-.5,float(tap/2)-.5)/128.0;
   F2 cell=clamp(uv+off,F2(.5/128.0,.5/128.0),F2(127.5/128.0,127.5/128.0));
   cell=(floor(cell*128.0)+.5)/128.0;
-  F2 atlas=(F2(face,float(l))+cell)/F2(6,32);F4 z=ML_SAMPLE(atlas);
+  F2 atlas=(F2(face,float(l))+cell)/F2(6,float(ML_MAX_LIGHTS));F4 z=ML_SAMPLE(atlas);
   float hit=(z.r*65280.0+z.g*255.0)/65535.0*mlPos[l].w;
   // Compare against the receiver plane at the sampled ray, not the centre
   // ray's radial depth. This removes grazing-wall/stair shadow acne without
@@ -85,10 +95,14 @@ F3 mlReceiverNormal(F3 p,F3 shadingNormal){
 }
 F3 mlRadiance(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 camera){
  F3 light=base*mlAmbient.xyz*mix3(1.0,ao,mlAmbient.w);F3 V=normalize(camera-p);F3 F0=mix3(F3(.04,.04,.04),base,metal);F3 receiverNormal=mlReceiverNormal(p,n);
- for(int l=0;l<32;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-p;float d=length(delta);if(d>=mlPos[l].w)continue;F3 L=delta/max(d,1.0);
+ for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-p;float d=length(delta);if(d>=mlPos[l].w)continue;F3 L=delta/max(d,1.0);
   float fall=sat(1.0-d/mlPos[l].w);fall=fall*fall;
   float cone=1.0;if(mlDir[l].w>-.999)cone=smoothstep(mlDir[l].w,min(mlDir[l].w+.15,1.0),dot(-L,mlDir[l].xyz));
-  float diffuse=max(dot(n,L),0.0);if(diffuse<=0.0 || cone<=0.0)continue;float shadow=mlVisibilitySurface(p,receiverNormal,l)*mlActorShadow(p+n*20.0,mlPos[l].xyz,self);
+  float diffuse=max(dot(n,L),0.0);if(diffuse<=0.0 || cone<=0.0)continue;float shadow=mlVisibilitySurface(p,receiverNormal,l);
+  // A fully blocked source contributes zero: avoid its capsule and BRDF work.
+  if(shadow<=0.0)continue;
+  shadow*=mlActorShadow(p+n*20.0,mlPos[l].xyz,self);
+  if(shadow<=0.0)continue;
   F3 H=(L+V)/max(length(L+V),.00001);float nh=max(dot(n,H),0.0),nv=max(dot(n,V),.001),vh=sat(dot(V,H));
   float a=rough*rough,a2=a*a,den=nh*nh*(a2-1.0)+1.0;float distribution=a2/max(3.141593*den*den,.00001);
   float k=(rough+1.0)*(rough+1.0)*.125;float geometry=(nv/(nv*(1.0-k)+k))*(diffuse/(diffuse*(1.0-k)+k));
@@ -103,8 +117,9 @@ F3 mlFinish(F3 radiance,F3 p,F3 camera){
  float distanceToEye=length(p-camera);float trans=exp(-mlEnv.z*distanceToEye);
  F3 scatter=mlFog.xyz*(1.0-trans);
  // Sparse, shadowed single-scattering samples: a beam stops at real geometry.
- for(int k=0;k<4;++k){F3 q=mix3(camera,p,(float(k)+.5)/4.0);
-  for(int l=0;l<32;++l){if(float(l)>=mlEffects.z)break;F3 delta=q-mlPos[l].xyz;float d=length(delta);if(d>=mlPos[l].w)continue;float f=sat(1.0-d/mlPos[l].w);float cone=1.0;
+ // Disabled scattering contributes zero; avoid all four shadow marches.
+ if(mlFog.w>0.0 && mlEnv.z>0.0)for(int k=0;k<4;++k){F3 q=mix3(camera,p,(float(k)+.5)/4.0);
+  for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=q-mlPos[l].xyz;float d=length(delta);if(d>=mlPos[l].w)continue;float f=sat(1.0-d/mlPos[l].w);float cone=1.0;
    if(mlDir[l].w>-.999)cone=smoothstep(mlDir[l].w,min(mlDir[l].w+.15,1.0),dot(delta/max(d,.001),mlDir[l].xyz));
    if(cone<=0.0)continue;scatter+=mlColor[l].xyz*(mlColor[l].w*mlFlicker(l)*f*f*cone*mlVisibility(q,l)*mlFog.w*(1.0-trans)*.25);
   }
@@ -113,7 +128,7 @@ F3 mlFinish(F3 radiance,F3 p,F3 camera){
  F3 ray=normalize(p-camera);
  // Mansion profiles use material bloom. Avoid all corona/shadow samples when
  // that optional optical effect is disabled, rather than multiplying by zero.
- if(mlEffects.x>0.0)for(int l=0;l<32;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-camera;float along=dot(delta,ray);float d=length(delta-ray*along);float radius=max(mlShape[l].z*3.0,50.0);
+ if(mlEffects.x>0.0)for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-camera;float along=dot(delta,ray);float d=length(delta-ray*along);float radius=max(mlShape[l].z*3.0,50.0);
   float visible=step(0.0,along)*step(along,distanceToEye+radius)*mlVisibility(camera,l);
   scatter+=mlColor[l].xyz*(exp(-d*d/(radius*radius))*mlEffects.x*mlFlicker(l)*visible);
  }

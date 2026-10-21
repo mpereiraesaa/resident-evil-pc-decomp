@@ -13,7 +13,7 @@ comparison. This is a room renderer, not a screen-darkening filter.
    dark; finite-range lights illuminate particular surfaces. Ambient colour,
    exposure and source strengths are authored per physical room, rather than
    changing when a camera slot changes. Exposure never adapts automatically.
-2. **Warm/cold contrast.** Up to 32 coloured point/spot sources represent lamps
+2. **Warm/cold contrast.** Up to 64 coloured point/spot sources represent lamps
    and window light. Range attenuation, spot cones and surface normals determine
    their spill. Colours/intensities are linear light values.
 3. **Shadows and characters.** At room load, a median-split triangle BVH traces
@@ -43,6 +43,9 @@ function sources in `ModernLightingShader.h` / `ModernPostShader.h`.
 Dense animated models retain smooth vertex normals; small legacy TMD packets
 reconstruct room positions from linear depth and use geometric face normals.
 Both paths receive per-pixel light rather than the original three-light bake.
+OpenGL uploads the shared vec4 lighting frame through a std140 uniform block;
+the dense vertex path has a separate small camera uniform. Disabled scattering
+and completely shadowed direct sources skip their unused shader work.
 
 The modern room path replaces baked vertex illumination with material colour
 (or white for textured albedo). Art-derived textures can still contain baked
@@ -88,6 +91,27 @@ explicit light for a fixture already represented by one of those records.
 Stable references (`sconce.0`, `window.0`, `chandelier.0.bulb.0`, etc.) support
 per-source `[override."reference"]` tuning or `enabled = false`. Windows may
 supply cool inward spot light; they are not inferred from bright texture pixels.
+
+By default a sconce keeps its existing single source. Supported built candle
+sconces and `twin_globe` sconces can use their individual flame/bulb centres:
+
+```toml
+[kind.sconce]
+emitters = "geometry"
+```
+
+This divides the fixture's total intensity among its sources and preserves its
+colour, range, radius, flicker and phase. Parent fixture overrides still apply;
+provenance names children `sconce.N.bulb.K` and retains `fixture_ref`. A parent
+`enabled = false` removes all its children. Unsupported sconce geometry is
+rejected in this mode; a per-fixture `emitters = "point"` override retains its
+single source. Exported rigs remain bounded to 64 sources.
+
+Each source still has a point/spot shadow map. `radius` controls optical glow;
+it does not make that shadow map an area emitter. Expanding lamps must be
+measured before adopting it in a room. The private 64-source main-hall experiment
+remains unaccepted because of shadow quality and frame time; the selected B
+profile retains its existing source layout.
 
 Run with the Room3D tools Python environment:
 

@@ -31,10 +31,10 @@ int main() {
   assert(s.parse(many) && s.frame.effects[2] == MaxLights);
   s.frame.env[3] = 2.5f;
   const Frame once = animatedFrame(s.frame), again = animatedFrame(s.frame);
-  assert(once.color[31][3] == again.color[31][3]);
-  assert(once.shape[31][0] == 0 && s.frame.shape[31][0] == .125f);
-  assert(s.frame.color[31][3] == 1 &&
-         std::fabs(once.color[31][3] - 1) <= .125f);
+  assert(once.color[MaxLights-1][3] == again.color[MaxLights-1][3]);
+  assert(once.shape[MaxLights-1][0] == 0 && s.frame.shape[MaxLights-1][0] == .125f);
+  assert(s.frame.color[MaxLights-1][3] == 1 &&
+         std::fabs(once.color[MaxLights-1][3] - 1) <= .125f);
   assert(s.parse(rig));
   assert(s.trace({0, 0, 0}, {0, 0, 1}, 1000) == 1000);
   s.geometry({{{-500, -500, 500}, {500, -500, 500}, {500, 500, 500}},

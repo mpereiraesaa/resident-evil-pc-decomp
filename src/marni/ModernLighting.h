@@ -12,7 +12,7 @@
 
 namespace ModernLight
 {
-constexpr int MaxLights = 32, MaxActors = 8, ShadowSize = 128;
+constexpr int MaxLights = 64, MaxActors = 8, ShadowSize = 128;
 struct V
 {
     float x = 0, y = 0, z = 0;
@@ -75,6 +75,7 @@ struct Frame
     float height[MaxActors][4] = {};             // vertical capsule half-height
 };
 static_assert(sizeof(Frame) == (9 + MaxLights * 4 + MaxActors * 2) * 16, "shader lighting layout");
+static_assert(sizeof(Frame)<=16384,"GL3.3 minimum uniform block capacity");
 // Precompute fixture flicker once per frame rather than per pixel. The shared
 // shader retains its standalone animation path for offline validation tools.
 inline Frame animatedFrame(const Frame &source)

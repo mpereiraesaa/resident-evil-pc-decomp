@@ -11,7 +11,7 @@ import json
 import math
 import tomllib
 
-MAX_LIGHTS = 32
+from room3d_modern_lighting import MAX_LIGHTS
 
 
 def deep_merge(base, overlay):
@@ -42,6 +42,20 @@ def profile_path(directory, room):
     if room[4] in '67':
         room = room[:4]+str(int(room[4])-5)+room[5:]
     return Path(directory)/(room[:-1]+'0.toml')
+
+
+def sconce_emitters(entry, wall_point, inward):
+    """Actual bulb/flame centres for supported built fixtures, in world units."""
+    x,y,z=wall_point;dx,_,dz=inward
+    if entry.get('style')=='twin_globe':
+        scale=float(entry.get('scale',1))
+        return [[x+(dx*270-dz*side*270)*scale,y-228*scale,
+                 z+(dz*270+dx*side*270)*scale] for side in (-1,1)]
+    if entry.get('style') not in (None,''):
+        return None
+    sides=(-1,0,1) if entry.get('candles',3)==3 else (0,)
+    return [[x+dx*300-dz*side*240,y-(340 if side==0 else 220),
+             z+dz*300+dx*side*240] for side in sides]
 
 
 def collect_sources(reading, rdt):
@@ -80,12 +94,15 @@ def collect_sources(reading, rdt):
             source['at']=[x+inward[0]*offset,y+(150 if kind=='wall_lamp' else 0),z+inward[2]*offset]
             source['inward']=list(inward)
             source['wall_plane']=[x,y,z]
+            if kind=='sconce':
+                positions=sconce_emitters(entry,[x,y,z],inward)
+                if positions is not None:source['emitter_positions']=positions
         sources.append(source)
     return sources
 
 
 def calibrate(profile, sources):
-    result=[]
+    result=[];fixture_index=0
     for source in sources:
         ref=source['ref'];kind=source['kind']
         settings=deep_merge(profile,profile.get('kind',{}).get(kind,{}))
@@ -102,13 +119,28 @@ def calibrate(profile, sources):
                    intensity=float(settings.get('intensity',source['strength']*settings['fixture_intensity'])),
                    radius=float(settings.get('radius',settings['fixture_radius'])),
                    flicker=float(settings.get('flicker',settings['fixture_flicker'])),
-                   phase=float(settings.get('phase',len(result)*1.618)))
+                   phase=float(settings.get('phase',fixture_index*1.618)))
         if kind=='window' and 'inward' in source and settings.get('spot',True):
             light['direction']=[source['inward'][0],settings.get('downward',.35),source['inward'][2]]
             light['cone']=settings.get('cone',.2)
         if 'direction' in settings:
             light['direction']=settings['direction'];light['cone']=settings.get('cone',.2)
-        result.append(light)
+        mode=settings.get('emitters','point')
+        if mode not in ('point','geometry'):
+            raise ValueError(f'unknown emitter mode for {ref}: {mode}')
+        if mode=='geometry':
+            positions=source.get('emitter_positions')
+            if not positions:
+                raise ValueError(f'no physical emitter geometry for {ref}')
+            for index,position in enumerate(positions):
+                child=copy.deepcopy(light)
+                child.update(ref=f'{ref}.bulb.{index}',fixture_ref=ref,
+                             at=[float(v)+float(d) for v,d in zip(position,offset)],
+                             intensity=light['intensity']/len(positions))
+                result.append(child)
+        else:
+            result.append(light)
+        fixture_index+=1
     unknown=set(profile.get('override',{}))-{s['ref']for s in sources}
     if unknown:
         raise ValueError(f'unknown fixture overrides: {sorted(unknown)}')

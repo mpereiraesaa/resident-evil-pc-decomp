@@ -1,0 +1,48 @@
+"""Physical lamp emitters must conserve fixture energy and existing point rigs."""
+import copy
+from pathlib import Path
+import sys
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from room3d_mansion_lighting import calibrate,sconce_emitters,encode_resolved
+from room3d_modern_lighting import encode
+
+class FixtureEmitterTests(unittest.TestCase):
+ def profile(self):
+  return dict(ambient=[.1,.08,.06],exposure=1.65,fog=[0,.04,.05,.06,0],effects=[0,0],fixture_intensity=12,fixture_min_reach=14000,fixture_reach_scale=2,fixture_radius=80,fixture_flicker=.018)
+ def source(self,ref='sconce.0'):
+  return dict(ref=ref,kind='sconce',at=[420,0,1000],color=[1,.8,.6],strength=.3,reach=6000,emitter_positions=sconce_emitters({},[0,0,1000],[1,0,0]))
+ def test_candle_centres_follow_cups_and_wall_orientation(self):
+  self.assertEqual(sconce_emitters({},[0,0,1000],[1,0,0]),[[300,-220,760],[300,-340,1000],[300,-220,1240]])
+  self.assertEqual(sconce_emitters({'candles':1},[100,200,300],[0,0,-1]),[[100,-140,0]])
+ def test_twin_globes_follow_scaled_mesh_centres(self):
+  self.assertEqual(sconce_emitters({'style':'twin_globe','scale':2},[0,0,1000],[1,0,0]),[[540,-456,460],[540,-456,1540]])
+ def test_unsupported_geometry_is_not_silently_invented(self):
+  self.assertIsNone(sconce_emitters({'style':'swan'},[0,0,0],[1,0,0]))
+  p=self.profile();p['emitters']='geometry';s=self.source();s.pop('emitter_positions')
+  with self.assertRaisesRegex(ValueError,'no physical emitter'):calibrate(p,[s])
+ def test_point_output_ignores_additional_geometry_metadata(self):
+  p=self.profile();s=self.source();old=copy.deepcopy(s);old.pop('emitter_positions')
+  self.assertEqual(encode_resolved(p,calibrate(p,[s])),encode_resolved(p,calibrate(p,[old])))
+ def test_geometry_conserves_energy_phase_and_calibration(self):
+  p=self.profile();src=[self.source(),self.source('sconce.1')];old=copy.deepcopy(src)
+  point=calibrate(p,src);p['kind']={'sconce':dict(emitters='geometry')};p['override']={'sconce.0':dict(offset=[10,20,30])}
+  expanded=calibrate(p,src);self.assertEqual(len(expanded),6);self.assertEqual(src,old)
+  for i in range(2):
+   group=expanded[i*3:i*3+3];self.assertAlmostEqual(sum(x['intensity'] for x in group),point[i]['intensity'])
+   for child in group:
+    for key in ('color','radius','range','flicker','phase'):self.assertEqual(child[key],point[i][key])
+    self.assertEqual(child['fixture_ref'],src[i]['ref'])
+  self.assertEqual(expanded[0]['at'],[310,-200,790])
+  self.assertEqual(expanded[-1]['ref'],'sconce.1.bulb.2')
+ def test_invalid_emitter_mode_rejected(self):
+  p=self.profile();p['emitters']='invent'
+  with self.assertRaisesRegex(ValueError,'unknown emitter mode'):calibrate(p,[self.source()])
+ def test_64_sources_roundtrip_and_65_rejected(self):
+  p=self.profile();p['light']=[dict(at=[i,0,0],color=[1,1,1],range=2000,intensity=1,radius=80) for i in range(64)]
+  self.assertEqual(sum(x.startswith('light ') for x in encode(p,{}).splitlines()),64)
+  p['light'].append(p['light'][0])
+  with self.assertRaises(ValueError):encode(p,{})
+ def test_disabled_fixture_preserves_remaining_phase(self):
+  p=self.profile();src=[self.source(),self.source('sconce.1')];p['emitters']='geometry';p['override']={'sconce.0':dict(enabled=False)}
+  out=calibrate(p,src);self.assertEqual(len(out),3);self.assertTrue(all(l['phase']==0 for l in out))

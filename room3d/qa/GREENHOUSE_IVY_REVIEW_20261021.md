@@ -33,8 +33,9 @@ complete image per separate closed leaf.
 
 Other visible defects remain: hard/coarse window shadows, bright tan room
 balance, primitive bust, unfinished shield/unique details and the very
-pixelated original fountain water sprites. A private energy-conserving
-32-node window-aperture trial is prepared; it has not passed native review.
+pixelated original fountain water sprites. The private energy-conserving
+32-node window-aperture follow-up is reviewed below; the full room remains
+unfinished.
 
 Performance is still open. During these capture/camera-changing runs the
 post-stream median counters were 60.25 FPS (Chris) and 60.2 (Jill), but maximum
@@ -50,3 +51,26 @@ PPMs were removed. Canonical exports, the exact executable archive, all 18
 reviewed PNGs, configuration, logs, full pixel/file hashes and reconstruction
 manifests remain. No authoring work, play-folder assets or user configuration
 was removed.
+
+## Window aperture follow-up
+
+`greenhouse-window-area-v1/` retains the exact same geometry and material
+images, with sixteen samples distributed over each actual window pane, eight
+units towards the room from the glazing. Each parent window retains intensity
+3.8. All 44 existing public mansion rigs export byte-identically; this mode is
+opt-in (2153fac), with 858 tests and the Windows build passing.
+
+Chris/source native inspection passed 40/40 commands. All nine 1280x960 PNGs
+were reviewed: foliage/ceiling occlusion is softer and the coarse point-window
+wedges are reduced. The source-reviewed profile is checkpointed privately in
+`room3d/43-greenhouse-wip` at 53c67d6. It is not installed; the new rig's return
+native review and isolated pacing checks remain open, along with all previous
+room fidelity and gameplay blockers.
+
+Both exports resolve to verified cache key `room-v1-a8a90cd3-65a34581.bin`.
+The offline source bake took 39,264.9 ms; the return verified a warm read in
+86.93 ms. Native preparation reused that cache in 85.0 ms. Texture preparation
+took 6,411.2 ms, maximum preparation tick 11.18 ms. These observations do not
+prove the latency/pacing goal. Another 721,072,678 logical bytes of duplicate
+native staging/raw frames were pruned after pixel-identical PNG conversion
+and review; nine PNGs, logs, manifests and canonical exports remain.

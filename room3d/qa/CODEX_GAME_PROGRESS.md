@@ -59,7 +59,7 @@ Claude #85. The prior stairwell sign-off does not substitute for the required
 both-character mansion play-through after the other rooms are finished.
 
 ROOM10C0/60C0 is the active materials/geometry draft, saved in private branch
-`room3d/43-greenhouse-wip` at `febb768`, still uninstalled:
+`room3d/43-greenhouse-wip` at `53c67d6`, still uninstalled:
 120,632 triangles, 178,789 compact vertices, 21 library material outputs,
 223-object topology/paint audits without hard failures. The V3 projection
 export has zero projected pieces. Source and return readings are synchronized;
@@ -96,8 +96,11 @@ primitive bust and whole-room fidelity remain open. Nothing is installed.
 See `GREENHOUSE_IVY_REVIEW_20261021.md` for evidence, timing limits and cleanup.
 The opt-in rectangular-window aperture sampler (2153fac) passes all 858
 tests, the Windows build and platform boundary. Its private 32-node
-greenhouse trial conserves the prior two windows' energy; native review and
-legacy-rig byte parity are queued. No room rig has been installed from it.
+greenhouse trial conserves the prior two windows' energy. All 44 current
+public mansion rigs export byte-identically. Source native inspection passed
+40/40 commands and nine full-size PNGs were reviewed, showing softer shadows.
+The source-reviewed profile is saved privately; return native review and
+isolated pacing remain open. No room rig has been installed from it.
 
 ## Shared renderer and stage gates
 

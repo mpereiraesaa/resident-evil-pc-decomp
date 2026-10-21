@@ -20,6 +20,7 @@
     X(PFNGLDELETESYNCPROC,             glDeleteSync)                           \
     X(PFNGLGETERRORPROC,               glGetError)                             \
     X(PFNGLCLEARCOLORPROC,             glClearColor)                           \
+    X(PFNGLCLEARBUFFERFVPROC,          glClearBufferfv)                        \
     X(PFNGLCLEARPROC,                  glClear)                                \
     X(PFNGLVIEWPORTPROC,               glViewport)                             \
     X(PFNGLSCISSORPROC,                glScissor)                              \

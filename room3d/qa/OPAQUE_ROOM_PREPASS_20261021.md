@@ -1,0 +1,67 @@
+# Opaque room visibility prepass candidate
+
+Status: private, not on main and not installed. The deer room's second view
+still fails the frame-rate gate. Final shader tuning and clean-snapshot
+publication checks remain pending; the lighting handoff remains open.
+
+The room shader outputs the game's linear view-depth itself. Hidden surfaces
+can consequently execute the complete lighting calculation before the late
+hardware depth test. The new optional prepass records opaque room depth in an
+R32F colour texture, using its own D24 depth attachment. The regular render
+keeps its original depth buffer, depth outputs and draw order. A shader check
+skips expensive lighting only when a fragment is behind the recorded surface
+by more than 4e-7 depth units, exceeding D24 quantization error. Hidden fragments
+retain their original depth output/test. All texture, bump and receiver-normal
+derivatives execute before the conditional lighting branch.
+
+Both backends use the same shader equations and the same opaque-only selection:
+blend disabled and depth writes enabled. Optional allocation failure preserves
+the complete original path. The prepass is enabled for lit modern worlds with
+at least 16 source samples. Classic rendering retains the original path.
+`RE1_TEST_FORWARD_ROOM=1` disables it for diagnostic comparisons. At 1280x720,
+the two extra 32-bit attachments use about 7.4 MB; no scene/cache ABI changes.
+All 64 physical samples, PCF taps, actor shadows, material shading and fog remain.
+
+`tools/check_modern_room_prepass_gpu.py --out DIR` runs the actual production
+room vertex and fragment shaders. Seven cases compare enabled/disabled output:
+single layer, both depth orders, different coplanar materials, partial coverage,
+depth rounding ties and a translucent overlay. They include a textured bump
+surface and an actor shadow. All seven base-prepass images were bit-identical;
+the two saved full images were reviewed. On the RTX 3060 Laptop the eight-layer
+case improved from about 8.3 to 2.8 ms. This is a component benchmark, not a game
+frame-rate guarantee.
+
+Base-prepass Windows source check: 11/11 native commands, two full fixed frames
+reviewed. Runtime explicitly logged the 1280x720 prepass. The entire timing
+session had zero observed competing workloads. Camera 0/1 medians were
+59.5/54.8 FPS, versus 44.2/43.45 before this prepass. Maximum CPU entry-to-Present
+intervals were 35.87/25.04 ms. These are not scanout timings, and the second view
+still fails. Native Linux completed 24/24 commands across two fixed and three
+free views; all five full frames were reviewed, with the prepass log confirmed.
+
+Windows and Linux builds and the production lighting GPU gate pass for the base
+prepass. Nine regenerated DXBC caches verify. Full 806-test validation passed
+for the preceding capsule-cull commit fd65a49, not this new prepass. Final full
+publication checks remain pending.
+
+A further HLSL four-tap unroll is under evaluation. The four tap indices use
+nonnegative bit operations instead of signed division/modulus, with the same
+bilinear weights and receiver-plane comparisons. GPU parity against fd65a49
+covered 2,097,152 shadow samples with zero differences. Its Windows build passes;
+the latest production-room GPU gate also verifies D24 attachments and matches
+all seven images exactly. Its first native timing run overlapped another full
+test suite and is excluded.
+An isolated native performance result remains pending. The shader compiler
+emits different bytecode, so performance is being measured rather than assumed.
+
+A same-executable control run completed its commands but overlapped another
+GPU job during the second timing hold; that timing is excluded. A no-source-fog
+diagnostic is queued only to isolate cost and must never be installed. A stencil
+classification prototype was rejected because it did not reduce shading cost.
+
+Evidence is private under `build/mansion/game-goal-10c/room208-lighting/`:
+`prepass-build.json`, `prepass-performance-review.json`, production GPU results,
+full PNGs, native receipts and build logs. Both frozen base-prepass binaries are
+retained independently of mutable build outputs. No geometry or materials were
+changed; the owner's deer-room cloth/head limitations and pending door tint
+remain explicit.

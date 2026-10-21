@@ -33,7 +33,10 @@ Native Linux completed 24/24 commands across two fixed and three free views;
 all five full frames were reviewed. Its wrapper reports exit 143 after writing
 the successful receipt, so the receipt and images prove the visual component,
 not clean wrapper termination. Twenty-nine lighting/authoring tests pass.
-Full clean-snapshot publication gates remain pending. Current main/play remain unchanged. Private evidence is under
+The clean fd65a49 snapshot subsequently passed 806 Room3D tests plus all 29
+affected tests, platform boundary and nine-bytecode verification. Main
+publication remains pending the further renderer work described in
+OPAQUE_ROOM_PREPASS_20261021.md. Current main/play remain unchanged. Private evidence is under
 `build/mansion/game-goal-10c/room208-lighting/`, especially `capsule-production`,
 `capsule-performance-review.json`, `capsule-build.json` and the build/GPU logs.
 

@@ -25,6 +25,7 @@ unpainted = ["sky", "water"]
 [shell]
 floor = 0
 ceiling = -14000
+open_ceiling = true  # open to the night sky: no lid to shadow the moon
 floor_material = "rock.flag"
 wall_material = "forest"
 ceiling_material = "sky"
@@ -139,11 +140,11 @@ box = [20400, 400, 25200, 2880]
 # The woods either side of the path (blocks 25, 19) close in right behind
 # its fences: a strip of shrubs on soil each side, the treeline backdrop
 # standing at its back (cams 0, 1, 2), so the pillars stay clear of it.
-[[zone]]
-box = [19800, 2880, 20934, 9270]
+[[zone]]            # (cam 1: the treeline stands well back, not a slab beside the camera)
+box = [17400, 2880, 20934, 9270]
 floor_material = "hedge"
 [[zone]]
-box = [24300, 2880, 25300, 10710]
+box = [24300, 2880, 27400, 10710]
 floor_material = "hedge"
 [[zone]]            # the landing along the top of the south wall
 box = [10656, 9270, 24300, 10710]
@@ -155,18 +156,29 @@ box = [5400, 22464, 9414, 25956]
 box = [9414, 22464, 13176, 25668]
 [[zone]]            # the north path behind the picket fence
 box = [9414, 25668, 29286, 29664]
-[[zone]]            # the walled west path (camera 7 looks up it); the woods'
-box = [800, 12550, 5400, 22464]   # backdrop stands back beyond its west parapet
+[[zone]]            # the walled west path (camera 7 looks up it), from the
+box = [1580, 12550, 5400, 22464]  # back of its west parapet
 [[zone]]            # its north end, where it turns east
-box = [800, 22464, 5400, 25956]
+box = [1580, 22464, 5400, 25956]
+# Woods west of it (cams 6, 7): shrubs and trees on soil, the treeline
+# backdrop standing well back so they stay clear of it.
+[[zone]]
+box = [-2600, 12550, 1580, 25956]
+floor_material = "hedge"
+[[zone]]            # and beside the lift pit
+box = [-2600, 8064, 1980, 12550]
+floor_material = "hedge"
 [[zone]]            # the garden east of the path, behind its east parapet
 box = [5400, 12550, 10656, 17820]
 floor_material = "hedge"
 [[zone]]            # and between the parapet's end and the channel
 box = [5400, 17820, 6012, 22464]
 floor_material = "hedge"
-[[zone]]            # east of the lift, the housing standing on it
-box = [6210, 9270, 10656, 12550]
+[[zone]]            # east of the lift pit, its brick housing standing on it
+box = [5400, 7614, 10656, 12550]
+floor_material = "hedge"
+[[zone]]            # woods behind the north fences (cam 6, right: trunks and shrubs)
+box = [-2600, 25956, 9414, 29664]
 floor_material = "hedge"
 [[zone]]            # the lift pit at the west path's south end
 box = [1980, 8064, 5400, 12550]
@@ -231,30 +243,31 @@ top = -40
 bottom = 300
 material = "stone.coping"
 
-# Pale cut-stone blocks on the crossing either side of each ladder.
+# Cut-stone blocks on the crossing either side of each ladder: rough dressed
+# granite like the coping (cams 0, 2, 4), sized to their collision.
 [[object]]
 kind = "box"
 box = [19386, 10710, 21186, 12168]
 top = 1900
-material = "stone"
+material = "stone.coping"
 omit = ["bottom"]
 [[object]]
 kind = "box"
 box = [23634, 10710, 25758, 12456]
 top = 1900
-material = "stone"
+material = "stone.coping"
 omit = ["bottom"]
 [[object]]
 kind = "box"
 box = [19332, 23850, 21150, 25668]
 top = 1900
-material = "stone"
+material = "stone.coping"
 omit = ["bottom"]
 [[object]]
 kind = "box"
 box = [23616, 23850, 25470, 25668]
 top = 1900
-material = "stone"
+material = "stone.coping"
 omit = ["bottom"]
 
 [[object]]          # south ladder: action target X=22250, Z=11223
@@ -406,12 +419,19 @@ top = -3200
 radius = 200
 square = true
 material = "stone"
-[[column]]
-at = [13000, 22330]
-top = -3200
-radius = 200
-square = true
+[[object]]          # the north gate post: weathered timber standing up from the channel
+kind = "box"        # floor against its east wall (cam 4 at x ~410, cam 6 at x 60-200)
+box = [12876, 21250, 13176, 21550]
+top = -2450
+bottom = 3000
+material = "wood.fence"
+[[object]]          # the stone sleeve round its foot at the paving (cam 6)
+kind = "box"
+box = [12826, 21200, 13176, 21600]
+top = -500
+bottom = 0
 material = "stone"
+omit = ["bottom"]
 
 # --- the west path -------------------------------------------------------------
 [[object]]          # its west parapet, pierced by pointed arches (cams 6, 7)
@@ -430,7 +450,7 @@ material = "stone.arcade"
 kind = "arcade"
 wall = "east"
 line = 5400
-span = [12550, 21870]
+span = [12550, 22464]
 top = -1400
 spring = -350
 sill = -150
@@ -440,13 +460,13 @@ depth = 400
 material = "stone.arcade"
 [[object]]          # the end post of the east parapet (block 15)
 kind = "box"
-box = [5400, 21258, 6000, 21870]
+box = [5400, 21852, 6000, 22464]
 top = -1700
 material = "stone.arcade"
 omit = ["bottom"]
-[[object]]          # the brick wall east of it, round the lift (cam 7)
-kind = "box"
-box = [5400, 7614, 6210, 12550]
+[[object]]          # the brick wall east of it, round the lift (cam 7: a tall
+kind = "box"        # thin wall seen edge-on, its west face down the pit)
+box = [5400, 7614, 5700, 12550]
 top = -2600
 material = "brick.pit"
 omit = ["bottom"]
@@ -480,8 +500,8 @@ radius = 190
 lean = [0.3, 1.0]
 tilt = 3
 crown = [2700, 3200]
-leaves = 450
-leaf_length = 400
+leaves = 300
+leaf_length = 460
 bark = "wood.bark"
 material = "leaves.tree"
 [[object]]          # a garden tree: in the strip west of the path (cam 0, right)
@@ -492,8 +512,8 @@ radius = 190
 lean = [-0.5, 0.6]
 tilt = 3
 crown = [2700, 3200]
-leaves = 450
-leaf_length = 400
+leaves = 300
+leaf_length = 460
 bark = "wood.bark"
 material = "leaves.tree"
 [[object]]          # a garden tree: in the garden east of the west path (cam 7, right)
@@ -504,14 +524,14 @@ radius = 190
 lean = [-0.8, 0.3]
 tilt = 3
 crown = [2700, 3200]
-leaves = 450
-leaf_length = 400
+leaves = 300
+leaf_length = 460
 bark = "wood.bark"
 material = "leaves.tree"
 [[object]]          # broad-leaved shrubs along the path's east side (cam 1, right)
 kind = "planting"
-box = [24420, 3000, 25250, 10300]
-spacing = 520
+box = [24420, 3000, 27200, 10300]
+spacing = 760
 height = 2200
 spread = 900
 width = 160
@@ -519,10 +539,64 @@ leaves = 6
 material = "leaves"
 [[object]]          # and its west side behind the fence (cam 1, left)
 kind = "planting"
-box = [19850, 3000, 20850, 9150]
-spacing = 520
+box = [17600, 3000, 20850, 9150]
+spacing = 760
 height = 1600
 spread = 700
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]          # a tree in the woods west of the west path (cams 6, 7, left)
+kind = "tree"
+at = [-300, 16800]
+height = 5600
+radius = 190
+lean = [0.6, 0.2]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a tree east of the lift's brick wall (cam 7, right)
+kind = "tree"
+at = [7400, 10600]
+height = 5600
+radius = 190
+lean = [-0.4, -0.5]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a tree in the woods behind the north fence (cam 6, right)
+kind = "tree"
+at = [7300, 27900]
+height = 5600
+radius = 190
+lean = [0.3, -0.6]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # undergrowth in those woods (cam 6, right)
+kind = "planting"
+box = [-2400, 26150, 9200, 29450]
+spacing = 950
+height = 1300
+spread = 800
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]          # undergrowth along the back of its west parapet (cam 7, left)
+kind = "planting"
+box = [-2400, 8300, 1450, 25700]
+spacing = 700
+height = 1500
+spread = 800
 width = 160
 leaves = 6
 material = "leaves"

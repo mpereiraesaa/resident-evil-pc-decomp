@@ -25,8 +25,12 @@ intervals reached 6.6-7.6 ms before settling near 1.5 ms.
 The captures show the intended lighting but also the large, low-resolution
 freestanding bookcase and green display-case game objects. They dominate fixed
 and free views. Claude's walk found two blocked waypoints behind them for
-both characters. The room is therefore **not signed off**, and the profile
-and cache are not installed. The remaining lighting gates are main-build
-performance, Jill and return-room play, and a
+both characters. A separate active-SMAA run with this branch's Windows build
+completed 24/24 steps, but its fixed views held only 47.1 and 57.2 FPS after
+warmup (minima 46.9 and 56.8), versus 60.1 and 60.15 FPS with the separately
+optimized renderer candidate. This is a failed production performance gate.
+The room is therefore **not signed off**, and the profile and cache are not
+installed. The remaining lighting gates are published-renderer performance,
+Jill and return-room play, and a
 repeat review after the prop and navigation work. No renderer or geometry
 change is included in this lighting candidate.

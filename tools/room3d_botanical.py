@@ -57,6 +57,24 @@ def sword_plant(mesh, o, floor, use):
 
 
 def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thickness):
+    # Keep the vein pattern attached to the leaf as it turns from a wall onto
+    # a ceiling. Mesh.emit honours this continuous frame across every face.
+    # Geometry-only audit surfaces have no palette or UV stream.
+    spec = getattr(mesh, 'materials', {}).get(material)
+    if spec is None:
+        return _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness)
+    had_frame, previous = 'leaf' in spec, spec.get('leaf')
+    spec['leaf'] = (root - side * width, side, along, width * 2, length)
+    try:
+        _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness)
+    finally:
+        if had_frame:
+            spec['leaf'] = previous
+        else:
+            spec.pop('leaf', None)
+
+
+def _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness):
     # Star-shaped ivy outline: a fan from the interior ridge triangulates the
     # concave sinuses without overlapping triangles across the leaf boundary.
     outline = [(0., 0.), (-.65, .08), (-1., .36), (-.45, .37),
@@ -80,6 +98,8 @@ def ivy_trail(mesh, o, floor, use):
 
     `normal` points away from the supporting wall or ceiling. `spacing` and
     `leaf_length` control density independently, so the vine remains visible.
+    Each leaf uses a complete local texture frame; the vine keeps its existing
+    material mapping. Leaf frames follow storey translation and orientation.
     """
     points = np.asarray(o['points'], float)
     if points.ndim != 2 or points.shape[1:] != (3,) or len(points) < 2 or not np.isfinite(points).all():

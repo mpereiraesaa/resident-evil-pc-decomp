@@ -3066,6 +3066,9 @@ class Builder:
                 furniture.spotlight(mesh, o, self.use)
             elif kind == "bust":
                 furniture.bust(mesh, o, floor, self.use)
+            elif kind == "library_mesh":
+                from room3d_mesh_assets import library_mesh
+                library_mesh(mesh, o, floor, self.use)
             elif kind == "drape":
                 furniture.drape(mesh, o, floor, self.use)
             elif kind == "statue" and o.get("style") == "vase_bearer":

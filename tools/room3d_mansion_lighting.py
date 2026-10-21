@@ -75,6 +75,41 @@ def sphere_samples(sphere,count=16):
     return result
 
 
+def window_rectangle(entry, wall_point, inward):
+    """The actual rect-window glass plane, eight units towards its room.
+
+    Match Builder.windows: recessed glazing is at -recess+40; flush glazing
+    is at +30. The legacy point source at +400 remains the default.
+    """
+    if entry.get('kind') != 'rect':
+        return None
+    half = float(entry.get('half', 1200))
+    height = float(entry.get('height', 2400))
+    depth = float(entry.get('recess', 0))
+    if not all(math.isfinite(v) for v in (half, height, depth)) or half <= 0 or height <= 0 or depth < 0:
+        raise ValueError('invalid rectangular window dimensions')
+    offset = 48 - depth if depth else 38
+    return dict(centre=[float(v)+float(d)*offset for v,d in zip(wall_point,inward)],
+                across=[float(inward[2]),0.0,-float(inward[0])],
+                up=[0.0,-1.0,0.0],half_width=half,half_height=height/2)
+
+
+def rectangle_samples(rectangle, count=16):
+    """Equal-area midpoint quadrature, with one conserved parent energy."""
+    if not isinstance(count, int) or not 1 <= count <= MAX_LIGHTS or math.isqrt(count)**2 != count:
+        raise ValueError('rectangle sample count must be a square in 1..64')
+    c, u, v = (rectangle[key] for key in ('centre','across','up'))
+    hw, hh = rectangle['half_width'], rectangle['half_height']
+    if (any(len(axis) != 3 for axis in (c,u,v)) or
+        not all(math.isfinite(x) for x in (*c,*u,*v,hw,hh)) or hw <= 0 or hh <= 0 or
+        abs(sum(x*x for x in u)-1) > 1e-5 or abs(sum(x*x for x in v)-1) > 1e-5 or
+        abs(sum(a*b for a,b in zip(u,v))) > 1e-5):
+        raise ValueError('invalid rectangular emitter frame')
+    side = math.isqrt(count)
+    return [[c[k]+u[k]*hw*(2*(x+.5)/side-1)+v[k]*hh*(2*(y+.5)/side-1)
+             for k in range(3)] for y in range(side) for x in range(side)]
+
+
 def collect_sources(reading, rdt, chandelier_sources="legacy"):
     if chandelier_sources not in ("legacy", "geometry"):
         raise ValueError("unknown chandelier source mode")
@@ -115,6 +150,10 @@ def collect_sources(reading, rdt, chandelier_sources="legacy"):
             source['at']=[x+inward[0]*offset,y+(150 if kind=='wall_lamp' else 0),z+inward[2]*offset]
             source['inward']=list(inward)
             source['wall_plane']=[x,y,z]
+            if kind=='window' and entry.get('kind')=='rect':
+                rect_centre=(entry['sill']-entry.get('height',2400)/2,entry['at'])
+                point=builder._wall_point(side,rect_centre,entry.get('line'))
+                source['emitter_rectangle']=window_rectangle(entry,point,inward)
             if kind=='wall_lamp' and entry.get('style')=='gas_globe':
                 scale=float(entry.get('scale',1))
                 source['emitter_sphere']=[x+inward[0]*208*scale,y-186*scale,
@@ -179,10 +218,14 @@ def calibrate(profile, sources):
         if 'direction' in settings:
             light['direction']=settings['direction'];light['cone']=settings.get('cone',.2)
         mode=settings.get('emitters','point')
-        if mode not in ('point','geometry','sphere'):
+        if mode not in ('point','geometry','sphere','rectangle'):
             raise ValueError(f'unknown emitter mode for {ref}: {mode}')
         if mode!='point':
-            if mode=='sphere':
+            if mode=='rectangle':
+                if 'emitter_rectangle' not in source:
+                    raise ValueError(f'no rectangular window geometry for {ref}')
+                positions=rectangle_samples(source['emitter_rectangle'],settings.get('samples',16))
+            elif mode=='sphere':
                 if 'emitter_sphere' not in source:
                     raise ValueError(f'no emitter sphere geometry for {ref}')
                 positions=sphere_samples(source['emitter_sphere'],settings.get('samples',16))
@@ -191,7 +234,7 @@ def calibrate(profile, sources):
                 raise ValueError(f'no physical emitter geometry for {ref}')
             for index,position in enumerate(positions):
                 child=copy.deepcopy(light)
-                child.update(ref=f'{ref}.sample.{index}' if mode=='sphere' else f'{ref}.bulb.{index}',fixture_ref=ref,
+                child.update(ref=f'{ref}.sample.{index}' if mode in ('sphere','rectangle') else f'{ref}.bulb.{index}',fixture_ref=ref,
                              at=[float(v)+float(d) for v,d in zip(position,offset)],
                              intensity=light['intensity']/len(positions))
                 result.append(child)

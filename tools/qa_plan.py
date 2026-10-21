@@ -177,6 +177,17 @@ def plan(mesh, rdt, start, spacing=1200.0):
                 points = [tuple(min(open_points, key=lambda q: np.hypot(*(q - centre))))]
                 break
 
+    # Only ground inside the room's own collision: floor the mesh shows beyond
+    # the outermost boxes (woods behind a parapet at the room's edge) is
+    # scenery, and the autopilot would be warped into it.
+    if collision:
+        edge = np.array([b[:4] for b in collision], float)
+        x0, z0 = edge[:, 0].min(), edge[:, 1].min()
+        x1, z1 = edge[:, 2].max(), edge[:, 3].max()
+        inside = [p for p in points if x0 <= p[0] <= x1 and z0 <= p[1] <= z1]
+        if inside:
+            points = inside
+
     # Mesh inside the player's body at each walkable point.
     findings = []
     solid = ~floor
@@ -201,6 +212,8 @@ def plan(mesh, rdt, start, spacing=1200.0):
         size = max(x1 - x0, z1 - z0)
         if size > 8000:
             continue   # room-edge strips: the shell's walls stand at their edges
+        if not inside_triangles_xz(centre, triangles[floor]).any():
+            continue   # over a sunken floor (a basin, a pit): the player never meets it at ground level
         inside = distance_xz(centre, body_tris)[0] < max(size / 2, PLAYER_RADIUS)
         if not inside.any():
             findings.append({"kind": "invisible-wall", "box": index,

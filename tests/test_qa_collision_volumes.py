@@ -39,6 +39,42 @@ class QaCollisionVolumeTests(unittest.TestCase):
         self.assertEqual(len(collision), 1)
         self.assertTrue(all(not qa_plan.in_box(x, z, collision[0], qa_plan.CLEARANCE) for x, z in points))
 
+    @staticmethod
+    def quad(x0, z0, x1, z1, y=0):
+        return [[[x0, y, z0], [x1, y, z0], [x1, y, z1]], [[x0, y, z0], [x1, y, z1], [x0, y, z1]]]
+
+    def planned(self, tris, records, start):
+        tris = np.array(tris, float)
+        names = np.array(["floor"] * len(tris))
+        with patch.object(qa_plan, "survey", return_value={"boundaries": records}), \
+             patch.object(qa_plan, "load_mesh", return_value=(tris, names, np.array(["stone"] * len(tris)))):
+            return qa_plan.plan("mesh.obj", "dummy.rdt", start, 1000)
+
+    def test_floor_beyond_the_rooms_collision_edge_is_not_planned(self):
+        # Ground runs on past the room's west wall box (woods behind a parapet
+        # at the room's edge): no waypoint out there, wherever the walk starts.
+        tris = self.quad(-9000, -3000, 6000, 3000)
+        west = boundary(0, 1, (-3600, -3500, -3000, 3500), 768)
+        east = boundary(1, 1, (5000, -3500, 5600, 3500), 768)
+        for start in ((-8000, 0), (0, 0)):
+            points, findings, _, _ = self.planned(tris, [west, east], start)
+            self.assertTrue(points)
+            self.assertTrue(all(x > -3000 for x, _ in points))
+            self.assertTrue(any(x < 0 for x, _ in points))
+            self.assertFalse([f for f in findings if f["kind"] == "walk-through"])
+
+    def test_a_box_over_a_sunken_floor_is_not_an_invisible_wall(self):
+        # Ground floor all round a basin whose own floor lies 2700 down; one
+        # box stands in the basin, one on the ground with nothing built in it.
+        tris = (self.quad(-6000, -6000, 6000, -2000) + self.quad(-6000, 2000, 6000, 6000)
+                + self.quad(-6000, -2000, -2000, 2000) + self.quad(2000, -2000, 6000, 2000)
+                + self.quad(-2000, -2000, 2000, 2000, y=2700))
+        sunken = boundary(0, 1, (-500, -500, 500, 500), 768)
+        bare = boundary(1, 1, (-5000, 4000, -4000, 5000), 768)
+        _, findings, _, _ = self.planned(tris, [sunken, bare], (4000, -4000))
+        walls = [f["box"] for f in findings if f["kind"] == "invisible-wall"]
+        self.assertEqual(walls, [1])
+
 
 if __name__ == "__main__":
     unittest.main()

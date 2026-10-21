@@ -69,11 +69,13 @@ contrast = 0.8
 material = "glass_dark.case"
 texture = "tarnished-mirror"
 tile = 1200
+texture_size = 1024
 gain = 0.55
 [[exemplar]]        # the green liquid in their jars (cam3)
 material = "glass_dark.green"
 texture = "jar-liquid-green"
 tile = 400
+texture_size = 512      # small jars: a 4K stream for them stalls room entry
 [[exemplar]]        # the small round-headed windows (cams 1, 2): drawn from their design (6 panes,
 material = "glass_dark.tracery"   # a sunburst head, dark violet glass), the art has them ~40 px wide;
 texture = "r1080-tracery-window-s"   # one picture over the window's face: south wall, x 22050 +- 500
@@ -96,16 +98,19 @@ gain = 1.0
 material = "porcelain"
 texture = "marble-cream-brown-veins"
 tile = 350
+texture_size = 1024
 gain = 0.8
 [[exemplar]]        # the tall arched windows' near-black glass (cams 0, 2, 3): a faint night sheen, not a void
 material = "glass_dark"
 texture = "night-glass"
 tile = 1500
+texture_size = 1024
 gain = 1.2
 [[exemplar]]        # the olive-painted cornice (cams 0, 1)
 material = "plaster.cornice"
 texture = "corridor-plaster-green"
 tile = 1600
+texture_size = 2048     # a narrow band
 gain = 0.55
 
 [shell]

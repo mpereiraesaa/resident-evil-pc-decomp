@@ -150,6 +150,13 @@ and phase apply to every node; provenance uses `wall_lamp.N.sample.K` plus
 default and ignores this optional geometric metadata. This samples a finite
 emitter; room ambient remains an authored approximation of indirect bounce.
 
+Candle chandeliers with frosted hexagonal shades can combine
+`chandelier_sources = "geometry"` with `[kind.chandelier] emitters = "sphere"`.
+Each shade then exposes a 64-unit inscribed emission volume at its actual
+centre (`y + 23`), bounded against the generated shade faces in the tests.
+Eight samples per shade keeps an eight-arm fixture within the 64-source limit.
+Unshaded candles and default point-mode exports are unchanged.
+
 Each source still has a point/spot shadow map. `radius` controls optical glow;
 it does not make that shadow map an area emitter. Expanding lamps must be
 measured before adopting it in a room. The private 64-source main-hall experiment

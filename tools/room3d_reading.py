@@ -908,6 +908,60 @@ def closed_string(mesh, steps, plane, inward, thickness, along_x, material):
                 mesh.poly_away([P(a, sf, 0), P(a, n, 0), P(a, n, thickness), P(a, sf, thickness)], material, inside)
 
 
+def ear_clip(outline):
+    """Triangles [(i, j, k), ...] of a simple 2D polygon (any winding),
+    by clipping ears: a concave outline's fan would cross its own edges."""
+    pts = [tuple(map(float, p)) for p in outline]
+    area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    sign = 1.0 if area > 0 else -1.0
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    def inside(p, a, b, c):
+        return sign * cross(a, b, p) >= 0 and sign * cross(b, c, p) >= 0 and sign * cross(c, a, p) >= 0
+    left, tris = list(range(len(pts))), []
+    while len(left) > 3:
+        for n in range(len(left)):
+            i, j, k = left[n - 1], left[n], left[(n + 1) % len(left)]
+            if sign * cross(pts[i], pts[j], pts[k]) <= 0:
+                continue                                    # a reflex corner is no ear
+            if any(inside(pts[m], pts[i], pts[j], pts[k]) for m in left if m not in (i, j, k)):
+                continue
+            tris.append((i, j, k))
+            left.pop(n)
+            break
+        else:
+            raise ValueError("outline is not a simple polygon")
+    tris.append(tuple(left))
+    return tris
+
+
+def wall_cutout(mesh, side, front, depth, outline, face, body):
+    """A flat thing hanging on a wall with an irregular outline [(along, y),
+    ...] (ROOM20A0's coat): its front at wall coordinate `front` in `face`,
+    a back `depth` nearer the wall and the edges between in `body`."""
+    d = SIDES[side]
+    n = d[0] + d[2]                                         # +1 when the room lies at larger coordinates
+    back = front - n * depth
+
+    def P(along, y, w):
+        return (w, y, along) if side in ("west", "east") else (along, y, w)
+    pts = [tuple(map(float, p)) for p in outline]
+    for i, j, k in ear_clip(pts):
+        cx, cy = (pts[i][0] + pts[j][0] + pts[k][0]) / 3, (pts[i][1] + pts[j][1] + pts[k][1]) / 3
+        mesh.poly_away([P(*pts[m], front) for m in (i, j, k)], face, P(cx, cy, front - n))
+        mesh.poly_away([P(*pts[m], back) for m in (i, j, k)], body, P(cx, cy, back + n))
+    area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    for i in range(len(pts)):
+        (a0, y0), (a1, y1) = pts[i], pts[(i + 1) % len(pts)]
+        length = math.hypot(a1 - a0, y1 - y0) or 1.0
+        # The edge's inward side: left of it for a counter-clockwise outline.
+        ia, iy = (-(y1 - y0), a1 - a0) if area > 0 else (y1 - y0, -(a1 - a0))
+        mid = ((a0 + a1) / 2 + ia / length, (y0 + y1) / 2 + iy / length, (front + back) / 2)
+        mesh.poly_away([P(a0, y0, front), P(a1, y1, front), P(a1, y1, back), P(a0, y0, back)], body, P(*mid))
+
+
 def wall_quad(mesh, side, fixed, a, b, ends_a, ends_b, material, piece=900):
     """A band on a zone edge (facing into the zone, like wall_rect) whose
     bottom and top run straight from (bottom, top) = ends_a at `a` to ends_b
@@ -2793,6 +2847,22 @@ class Builder:
                     mesh.rect((x0 - bw, floor - 12, z1), (1, 0, 0), (0, 0, 1), x1 - x0 + 2 * bw, bw, bm)
                     mesh.rect((x0 - bw, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
                     mesh.rect((x1, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
+            elif kind == "cutout":
+                # A flat thing on a wall that is not a rectangle (ROOM20A0's
+                # coat on its rack): its front cut to `outline` [[along, y],
+                # ...] and painted from the art, `standoff` off the wall and
+                # `depth` thick, its edges and back `material`.
+                side, outline = o["wall"], o["outline"]
+                a, b = min(p[0] for p in outline), max(p[0] for p in outline)
+                top, bottom = min(p[1] for p in outline), max(p[1] for p in outline)
+                line = o.get("line", self._wall_line(side, (a + b) / 2))
+                d = SIDES[side]
+                front = line + (d[0] + d[2]) * (o.get("standoff", 60) + o.get("depth", 50))
+                body = self.use(o.get("material", "linen"))
+                face = body
+                if self.reading.get("static_paint") and o.get("art", True):
+                    face = self._wall_art(side, front, a, b, bottom, top, o, o.get("material", "linen"))
+                wall_cutout(mesh, side, front, o.get("depth", 50), outline, face, body)
             elif kind == "wall_band":
                 side = o["wall"]
                 a, b = o["span"]

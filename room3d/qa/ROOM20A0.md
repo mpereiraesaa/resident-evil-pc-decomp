@@ -7,17 +7,21 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object | kind | audit | paint | orbit viewed | in-game viewed | status | evidence |
 |---|---|---|---|---|---|---|---|
 | chandelier.0 | chandelier | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20a0/orbit/chandelier.0/close-00.png |
-| door.0 | door | pass | FAIL fallback | 5/5 | - | accepted: the casing/jambs are deliberately dark procedural wood; the leaf is the library walnut picture or the art | build/qa-all/gate/room20a0/orbit/door.0/close-00.png |
-| object.0 | box | pass | FAIL fallback | 9/9 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/object.0/close-00.png |
+| door.0 | door | pass | pass | 5/5 | - | accepted: the casing/jambs are deliberately dark procedural wood; the leaf is the library walnut picture or the art | build/qa-all/gate/room20a0/orbit/door.0/close-00.png |
+| object.0 | box | pass | pass | 9/9 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/object.0/close-00.png |
 | object.1 | lamp | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room20a0/orbit/object.1/close-00.png |
 | object.2 | chair | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room20a0/orbit/object.2/close-00.png |
-| object.3 | box | pass | FAIL fallback | 9/9 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/object.3/close-00.png |
-| object.4 | box | pass | FAIL stretched | 8/8 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/object.4/close-00.png |
-| painting.0 | painting | pass | FAIL fallback | 9/9 | - | accepted: the plain dark frame is procedural; the canvas is the art or a library picture | build/qa-all/gate/room20a0/orbit/painting.0/close-00.png |
-| painting.1 | painting | pass | FAIL fallback | 9/9 | - | accepted: the plain dark frame is procedural; the canvas is the art or a library picture | build/qa-all/gate/room20a0/orbit/painting.1/close-00.png |
-| painting.2 | painting | pass | FAIL fallback | 9/9 | - | accepted: the plain dark frame is procedural; the canvas is the art or a library picture | build/qa-all/gate/room20a0/orbit/painting.2/close-00.png |
-| wall.0 | wall-west | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20a0/orbit/wall.0/close-00.png |
+| object.3 | box | pass | pass | 8/8 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/object.3/close-00.png |
+| object.4 | box | pass | pass | 8/8 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/object.4/close-00.png |
+| object.5 | box | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20a0/orbit/object.5/close-00.png |
+| object.6 | box | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20a0/orbit/object.6/close-00.png |
+| object.7 | lathe | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20a0/orbit/object.7/close-00.png |
+| object.8 | cutout | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20a0/orbit/object.8/close-00.png |
+| painting.0 | painting | pass | pass | 9/9 | - | accepted: the plain dark frame is procedural; the canvas is the art or a library picture | build/qa-all/gate/room20a0/orbit/painting.0/close-00.png |
+| painting.1 | painting | pass | pass | 9/9 | - | accepted: the plain dark frame is procedural; the canvas is the art or a library picture | build/qa-all/gate/room20a0/orbit/painting.1/close-00.png |
+| painting.2 | painting | pass | pass | 9/9 | - | accepted: the insect case: a plain warm brass frame round a library picture of cam2's back panel, perspective-corrected (r20a0-insect-case); reviewed square on and in all orbit views | build/qa-all/gate/room20a0/orbit/painting.2/close-00.png |
+| wall.0 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20a0/orbit/wall.0/close-00.png |
 | wall.1 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room20a0/orbit/wall.1/close-00.png |
-| wall.2 | wall-south | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20a0/orbit/wall.2/close-00.png |
+| wall.2 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room20a0/orbit/wall.2/close-00.png |
 | wall.3 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room20a0/orbit/wall.3/close-00.png |
-| zone.0 | floor | pass | FAIL fallback | 13/13 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/zone.0/close-00.png |
+| zone.0 | floor | pass | pass | 13/13 | - | accepted: its own unpainted material by design (lamp, brass, iron, linen) | build/qa-all/gate/room20a0/orbit/zone.0/close-00.png |

@@ -14,6 +14,7 @@
 #include "ModernLightingShader.h"
 #include "ModernLightingBytecode.h"
 #include "ModernPostShader.h"
+#include "ModernFogShader.h"
 #include "ModernProjectedShader.h"
 #include "MarniMips.h"
 #include "../DebugPrint.h"
@@ -329,6 +330,13 @@ struct MarniDX::Impl {
     ID3D11Buffer* modernPostCB=nullptr;
     DWORD modernW=0,modernH=0;
     bool modernWorld=false;
+    ID3D11Texture2D *fogDepth=nullptr,*fogColor=nullptr,*fogCompositeColor=nullptr;
+    ID3D11DepthStencilView* fogDepthDSV=nullptr;
+    ID3D11ShaderResourceView *fogDepthSRV=nullptr,*fogSRV=nullptr,*fogCompositeSRV=nullptr;
+    ID3D11RenderTargetView *fogRT=nullptr,*fogCompositeRT=nullptr;
+    ID3D11PixelShader *fogPS=nullptr,*fogCompositePS=nullptr;
+    DWORD fogW=0,fogH=0;
+    bool fogTried=false,fogReady=false,fogReported=false;
     ID3D11RasterizerState*   rasterCullBack = nullptr;
     ID3D11Buffer*            meshBuffers[64] = {};   // id - 1
 
@@ -1091,6 +1099,12 @@ void MarniDX::Impl::ReleaseAllState()
     if(modernPostVS){modernPostVS->Release();modernPostVS=nullptr;}
     if(modernPostPS){modernPostPS->Release();modernPostPS=nullptr;}
     if(modernPostCB){modernPostCB->Release();modernPostCB=nullptr;}
+    if(fogPS){fogPS->Release();fogPS=nullptr;}if(fogCompositePS){fogCompositePS->Release();fogCompositePS=nullptr;}
+    if(fogDepthDSV){fogDepthDSV->Release();fogDepthDSV=nullptr;}
+    for(auto* texture:{fogDepth,fogColor,fogCompositeColor})if(texture)texture->Release();fogDepth=fogColor=fogCompositeColor=nullptr;
+    for(auto* view:{fogDepthSRV,fogSRV,fogCompositeSRV})if(view)view->Release();fogDepthSRV=fogSRV=fogCompositeSRV=nullptr;
+    if(fogRT){fogRT->Release();fogRT=nullptr;}if(fogCompositeRT){fogCompositeRT->Release();fogCompositeRT=nullptr;}
+    fogW=fogH=0;fogTried=fogReady=fogReported=false;
     modernWorld=false;modernW=modernH=0;
     if (modernCB) { modernCB->Release(); modernCB=nullptr; }
     if (meshDrawCB)    { meshDrawCB->Release();    meshDrawCB    = nullptr; }
@@ -2910,8 +2924,43 @@ int  MarniDX::FontTextureHeight() const { return m_pImpl ? m_pImpl->fontH : 0; }
 // Port addition: room-scoped state, reset explicitly on every scene draw.
 void MarniDX::SetModernLighting(const ModernLight::Frame& frame, MarniHandle shadows) { if(m_pImpl){m_pImpl->modernFrame=ModernLight::animatedFrame(frame);m_pImpl->modernShadows=shadows;
 float m[16];BuildPresentationMatrix(m,m_pImpl);auto& f=m_pImpl->modernFrame;float sx=m[0]*m_pImpl->width*.5f,sy=-m[5]*m_pImpl->height*.5f;
-f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;} }
+f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;ModernLight::configureFogPipeline(f,m_pImpl->fogReady&&m_pImpl->modernCB,m_pImpl->modernWorld,m_pImpl->width,m_pImpl->height);} }
 
+// Port-only optional fog resources. Classic depth is untouched; allocation or
+// compilation failure keeps the existing forward fog for the complete frame.
+static void PrepareModernFog(MarniDX::Impl* p){
+ static const bool forward=[](){const char* v=std::getenv("RE1_TEST_FORWARD_FOG");return v&&v[0]=='1';}();
+ if(forward){p->fogReady=false;return;}
+ if(!p->fogTried){
+  p->fogTried=true;
+  auto compile=[&](const std::string& source,const unsigned char* cached,size_t bytes,ID3D11PixelShader** shader){
+   ID3DBlob *blob=nullptr,*error=nullptr;HRESULT hr=D3DCompile(source.data(),source.size(),"ModernFog",nullptr,nullptr,"main","ps_4_0",0,0,&blob,&error);if(error)error->Release();
+   if(FAILED(hr))hr=CachedModernShader(cached,bytes,&blob);
+   if(SUCCEEDED(hr))hr=p->device->CreatePixelShader(blob->GetBufferPointer(),blob->GetBufferSize(),nullptr,shader);
+   if(blob)blob->Release();return SUCCEEDED(hr);
+  };
+  compile(ModernFogPS(false),kModernFogPS,sizeof(kModernFogPS),&p->fogPS);
+  compile(ModernFogCompositePS(false),kModernFogCompositePS,sizeof(kModernFogCompositePS),&p->fogCompositePS);
+ }
+ if(!p->fogPS||!p->fogCompositePS)return;
+ if(p->fogW==(DWORD)p->width&&p->fogH==(DWORD)p->height)return;
+ p->fogW=p->width;p->fogH=p->height;p->fogReady=false;
+ auto release=[](auto*& resource){if(resource)resource->Release();resource=nullptr;};
+ release(p->fogDepthDSV);release(p->fogDepthSRV);release(p->fogDepth);
+ release(p->fogRT);release(p->fogSRV);release(p->fogColor);release(p->fogCompositeRT);release(p->fogCompositeSRV);release(p->fogCompositeColor);
+ D3D11_TEXTURE2D_DESC td={};td.Width=p->width;td.Height=p->height;td.MipLevels=td.ArraySize=1;td.SampleDesc.Count=1;
+ td.Format=DXGI_FORMAT_R24G8_TYPELESS;td.BindFlags=D3D11_BIND_DEPTH_STENCIL|D3D11_BIND_SHADER_RESOURCE;
+ if(FAILED(p->device->CreateTexture2D(&td,nullptr,&p->fogDepth)))return;
+ D3D11_DEPTH_STENCIL_VIEW_DESC dd={};dd.Format=DXGI_FORMAT_D24_UNORM_S8_UINT;dd.ViewDimension=D3D11_DSV_DIMENSION_TEXTURE2D;
+ if(FAILED(p->device->CreateDepthStencilView(p->fogDepth,&dd,&p->fogDepthDSV)))return;
+ D3D11_SHADER_RESOURCE_VIEW_DESC sd={};sd.Format=DXGI_FORMAT_R24_UNORM_X8_TYPELESS;sd.ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2D;sd.Texture2D.MipLevels=1;
+ if(FAILED(p->device->CreateShaderResourceView(p->fogDepth,&sd,&p->fogDepthSRV)))return;
+ auto color=[&](int width,int height,ID3D11Texture2D** texture,ID3D11RenderTargetView** rt,ID3D11ShaderResourceView** srv){
+  td.Width=width;td.Height=height;td.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;td.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE;
+  return SUCCEEDED(p->device->CreateTexture2D(&td,nullptr,texture))&&SUCCEEDED(p->device->CreateRenderTargetView(*texture,nullptr,rt))&&SUCCEEDED(p->device->CreateShaderResourceView(*texture,nullptr,srv));
+ };
+ p->fogReady=color((p->width+3)/4,(p->height+3)/4,&p->fogColor,&p->fogRT,&p->fogSRV)&&color(p->width,p->height,&p->fogCompositeColor,&p->fogCompositeRT,&p->fogCompositeSRV);
+}
 // Port addition: HDR world pass. UI, inventory, movies and fades stay outside it.
 bool MarniDX::BeginModernWorld(){
  Impl*p=m_pImpl;if(!p||!p->ready||p->modernFrame.env[0]<.5f)return false;
@@ -2936,16 +2985,39 @@ bool MarniDX::BeginModernWorld(){
   p->modernW=p->width;p->modernH=p->height;
  }
  ID3D11ShaderResourceView* none=nullptr;p->context->PSSetShaderResources(0,1,&none);
- p->context->OMSetRenderTargets(1,&p->modernRT,p->depthStencilView);float clear[4]={0,0,0,1};if(std::getenv("RE1_QA") && std::getenv("RE1_QA")[0]=='1'){clear[0]=clear[2]=64;}p->context->ClearRenderTargetView(p->modernRT,clear);
- if(p->depthStencilView)p->context->ClearDepthStencilView(p->depthStencilView,D3D11_CLEAR_DEPTH,1,0);
+ if(p->modernFrame.env[2]>0&&p->modernFrame.fog[3]>0)PrepareModernFog(p);
+ ModernLight::configureFogPipeline(p->modernFrame,p->fogReady&&p->modernCB,true,p->width,p->height);
+ ID3D11DepthStencilView* depth=p->modernFrame.pipeline[0]>.5f?p->fogDepthDSV:p->depthStencilView;
+ p->context->OMSetRenderTargets(1,&p->modernRT,depth);float clear[4]={0,0,0,1};if(std::getenv("RE1_QA") && std::getenv("RE1_QA")[0]=='1'){clear[0]=clear[2]=64;}p->context->ClearRenderTargetView(p->modernRT,clear);
+ if(depth)p->context->ClearDepthStencilView(depth,D3D11_CLEAR_DEPTH,1,0);
  p->modernWorld=true;return true;
 }
 void MarniDX::EndModernWorld(){
  Impl*p=m_pImpl;if(!p||!p->modernWorld)return;p->modernWorld=false;
- ID3D11RenderTargetView* target=p->smaaEnabled?p->smaaSceneRTV:p->rtv;p->context->OMSetRenderTargets(1,&target,nullptr);
+ ID3D11RenderTargetView* target=p->smaaEnabled?p->smaaSceneRTV:p->rtv;ID3D11ShaderResourceView* scene=p->modernSRV;
+ p->context->OMSetRenderTargets(0,nullptr,nullptr);
+ p->context->VSSetShader(p->modernPostVS,nullptr,0);p->context->IASetInputLayout(nullptr);p->context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+ float blend[4]={1,1,1,1};p->context->OMSetBlendState(p->blendDisabled,blend,0xffffffff);p->context->OMSetDepthStencilState(p->depthDisabled,0);p->context->RSSetState(p->rasterScissor);
+ if(p->modernFrame.pipeline[0]>.5f){
+  if(!p->fogReported){dbg_printf("[modern-fog] composite active backend=d3d11 full=%dx%d low=%dx%d\n",p->width,p->height,(p->width+3)/4,(p->height+3)/4);p->fogReported=true;}
+  D3D11_MAPPED_SUBRESOURCE data={};
+  if(SUCCEEDED(p->context->Map(p->modernCB,0,D3D11_MAP_WRITE_DISCARD,0,&data))){memcpy(data.pData,&p->modernFrame,sizeof(p->modernFrame));p->context->Unmap(p->modernCB,0);}
+  p->context->PSSetConstantBuffers(2,1,&p->modernCB);
+  UINT viewportCount=1,scissorCount=1;D3D11_VIEWPORT savedViewport={};D3D11_RECT savedScissor={};p->context->RSGetViewports(&viewportCount,&savedViewport);p->context->RSGetScissorRects(&scissorCount,&savedScissor);
+  D3D11_VIEWPORT viewport={0,0,(float)((p->width+3)/4),(float)((p->height+3)/4),0,1};D3D11_RECT scissor={0,0,(LONG)((p->width+3)/4),(LONG)((p->height+3)/4)};
+  p->context->RSSetViewports(1,&viewport);p->context->RSSetScissorRects(1,&scissor);
+  p->context->OMSetRenderTargets(1,&p->fogRT,nullptr);p->context->PSSetShader(p->fogPS,nullptr,0);
+  ID3D11ShaderResourceView* shadow=p->modernShadows>0&&p->modernShadows<MARNI_MAX_TEXTURES?p->slots[p->modernShadows].srv:p->whiteSRV;
+  ID3D11ShaderResourceView* inputs[]={p->fogDepthSRV,shadow};p->context->PSSetShaderResources(0,2,inputs);p->context->PSSetSamplers(0,1,&p->sampPoint);p->context->PSSetSamplers(1,1,&p->sampPoint);p->context->Draw(3,0);
+  p->context->OMSetRenderTargets(1,&p->fogCompositeRT,nullptr);viewport.Width=(float)p->width;viewport.Height=(float)p->height;scissor.right=p->width;scissor.bottom=p->height;p->context->RSSetViewports(1,&viewport);p->context->RSSetScissorRects(1,&scissor);
+  p->context->PSSetShader(p->fogCompositePS,nullptr,0);ID3D11ShaderResourceView* composite[]={p->modernSRV,shadow,p->fogDepthSRV,p->fogSRV};p->context->PSSetShaderResources(0,4,composite);p->context->Draw(3,0);
+  ID3D11ShaderResourceView* none[4]={};p->context->PSSetShaderResources(0,4,none);p->context->OMSetRenderTargets(0,nullptr,nullptr);
+  p->context->RSSetViewports(viewportCount,&savedViewport);p->context->RSSetScissorRects(scissorCount,&savedScissor);scene=p->fogCompositeSRV;
+ }
+ p->context->OMSetRenderTargets(1,&target,nullptr);
  float values[]={1.f/p->width,1.f/p->height,p->modernFrame.env[1],p->modernFrame.effects[0]};D3D11_MAPPED_SUBRESOURCE m={};
  if(SUCCEEDED(p->context->Map(p->modernPostCB,0,D3D11_MAP_WRITE_DISCARD,0,&m))){memcpy(m.pData,values,sizeof(values));p->context->Unmap(p->modernPostCB,0);}
- p->context->VSSetShader(p->modernPostVS,nullptr,0);p->context->PSSetShader(p->modernPostPS,nullptr,0);p->context->PSSetConstantBuffers(0,1,&p->modernPostCB);p->context->PSSetShaderResources(0,1,&p->modernSRV);p->context->PSSetSamplers(0,1,&p->sampLinear);
- p->context->IASetInputLayout(nullptr);p->context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);float f[4]={1,1,1,1};p->context->OMSetBlendState(p->blendDisabled,f,0xffffffff);p->context->OMSetDepthStencilState(p->depthDisabled,0);p->context->RSSetState(p->rasterScissor);p->context->Draw(3,0);
+ p->context->PSSetShader(p->modernPostPS,nullptr,0);p->context->PSSetConstantBuffers(0,1,&p->modernPostCB);p->context->PSSetShaderResources(0,1,&scene);p->context->PSSetSamplers(0,1,&p->sampLinear);p->context->Draw(3,0);
  ID3D11ShaderResourceView* none=nullptr;p->context->PSSetShaderResources(0,1,&none);p->context->OMSetRenderTargets(1,&target,p->depthStencilView);
+ ModernLight::configureFogPipeline(p->modernFrame,p->fogReady,false,p->width,p->height);
 }

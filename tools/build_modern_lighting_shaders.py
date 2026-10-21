@@ -10,7 +10,7 @@ import argparse, hashlib, json, os, re, subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
 INPUTS=['src/marni/ModernLightingShader.h','src/marni/ModernPostShader.h','src/marni/MarniDX.cpp']
-SYMBOLS={'room-vs':'kModernRoomVS','room-ps':'kModernRoomPS','model-vs':'kModernModelVS','model-ps':'kModernModelPS','post-vs':'kModernPostVS','post-ps':'kModernPostPS','projected-ps':'kModernProjectedPS'}
+SYMBOLS={'room-vs':'kModernRoomVS','room-ps':'kModernRoomPS','model-vs':'kModernModelVS','model-ps':'kModernModelPS','post-vs':'kModernPostVS','post-ps':'kModernPostPS','projected-ps':'kModernProjectedPS','fog-ps':'kModernFogPS','fog-composite-ps':'kModernFogCompositePS'}
 
 
 def source_fingerprint():
@@ -18,7 +18,7 @@ def source_fingerprint():
     # invalidate the cached bytecode, while every shader edit does.
     cpp=(ROOT/INPUTS[2]).read_text()
     raw=lambda name:re.search(r'const char\* '+name+r' = R"\((.*?)\)";',cpp,re.S)[1]
-    pieces=[(ROOT/p).read_bytes() for p in INPUTS[:2]+['src/marni/ModernProjectedShader.h','src/marni/ModernLighting.h']]
+    pieces=[(ROOT/p).read_bytes() for p in INPUTS[:2]+['src/marni/ModernProjectedShader.h','src/marni/ModernLighting.h','src/marni/ModernFogShader.h']]
     pieces.extend(raw(n).encode() for n in ['g_MeshCB_Source','g_MeshVS_Source','g_MeshPS_Source','kDenseModelShader'])
     pieces.append(re.search(r'const std::string pixel=ModernLightingShader\(false\)\+R"\((.*?)\)";',cpp,re.S)[1].encode())
     return hashlib.sha256(b'\0'.join(pieces)).hexdigest()
@@ -35,11 +35,11 @@ def main():
         if record['source_sha256']!=source_fingerprint():raise SystemExit('Lighting bytecode is stale: regenerate it.')
         data=(ROOT/'src/marni/ModernLightingBytecode.h').read_bytes()
         if hashlib.sha256(data).hexdigest()!=record['header_sha256']:raise SystemExit('Lighting bytecode header checksum mismatch')
-        print('Lighting shader sources and seven DXBC caches match.');return
+        print('Lighting shader sources and nine DXBC caches match.');return
     work=args.build_dir.resolve();work.mkdir(parents=True,exist_ok=True)
     if not args.wine_prefix:parser.error('--wine-prefix is required for regeneration')
     exporter=work/'export_light_shader.cpp'
-    exporter.write_text('#include "'+str(ROOT/'src/marni/ModernLightingShader.h')+'"\n#include "'+str(ROOT/'src/marni/ModernPostShader.h')+'"\n#include "'+str(ROOT/'src/marni/ModernProjectedShader.h')+'"\n#include <fstream>\nint main(){std::ofstream("lighting-hlsl.txt")<<ModernLightingShader(false);std::ofstream("post-vs.hlsl")<<ModernPostVS(false);std::ofstream("post-ps.hlsl")<<ModernPostPS(false);std::ofstream("projected-ps.hlsl")<<ModernProjectedPS(false);}\n')
+    exporter.write_text('#include "'+str(ROOT/'src/marni/ModernLightingShader.h')+'"\n#include "'+str(ROOT/'src/marni/ModernPostShader.h')+'"\n#include "'+str(ROOT/'src/marni/ModernProjectedShader.h')+'"\n#include "'+str(ROOT/'src/marni/ModernFogShader.h')+'"\n#include <fstream>\nint main(){std::ofstream("lighting-hlsl.txt")<<ModernLightingShader(false);std::ofstream("post-vs.hlsl")<<ModernPostVS(false);std::ofstream("post-ps.hlsl")<<ModernPostPS(false);std::ofstream("projected-ps.hlsl")<<ModernProjectedPS(false);std::ofstream("fog-ps.hlsl")<<ModernFogPS(false);std::ofstream("fog-composite-ps.hlsl")<<ModernFogCompositePS(false);}\n')
     subprocess.run(['g++','-std=c++17',str(exporter),'-o',str(work/'export_light_shader')],check=True)
     subprocess.run([str(work/'export_light_shader')],cwd=work,check=True)
     cpp=(ROOT/INPUTS[2]).read_text();h=(work/'lighting-hlsl.txt').read_text()

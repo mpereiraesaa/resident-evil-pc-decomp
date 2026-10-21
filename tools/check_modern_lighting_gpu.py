@@ -85,7 +85,7 @@ def main():
     uboshared=(work/'lighting-ubo.txt').read_text()
     ubo=ctx.program(vertex_shader=vs,fragment_shader=fs.replace(shared,uboshared,1))
     ubo['ModernLighting'].binding=2
-    packed=np.zeros((4+LIGHTS*4+8+4+1+8,4),np.float32)
+    packed=np.zeros((4+LIGHTS*4+8+4+1+8+1,4),np.float32)
     assert packed.nbytes==int((work/'frame-size.txt').read_text())
     packed[0]=(1,2,0,0);packed[1]=(.015,.02,.03,1);packed[3]=(0,0,LIGHTS,0)
     packed[4:4+LIGHTS]=pos;packed[4+LIGHTS:4+2*LIGHTS]=lc;packed[4+2*LIGHTS:4+3*LIGHTS]=ld

@@ -73,9 +73,15 @@ struct Frame
     float camera[4][4] = {};                     // from, right, down, forward (room basis)
     float screen[4] = {};                        // focal*scaleX, focal*scaleY, centerX, centerY
     float height[MaxActors][4] = {};             // vertical capsule half-height
+    float pipeline[4] = {};                     // deferred fog, framebuffer width/height, reserved
 };
-static_assert(sizeof(Frame) == (9 + MaxLights * 4 + MaxActors * 2) * 16, "shader lighting layout");
+static_assert(sizeof(Frame) == (10 + MaxLights * 4 + MaxActors * 2) * 16, "shader lighting layout");
 static_assert(sizeof(Frame)<=16384,"GL3.3 minimum uniform block capacity");
+// Backend-only state: scene profiles and bake fingerprints never own it.
+inline void configureFogPipeline(Frame& frame,bool resources,bool world,int width,int height){
+    frame.pipeline[0]=resources && world && frame.env[0]>.5f && frame.env[2]>0 && frame.fog[3]>0 ? 1.f : 0.f;
+    frame.pipeline[1]=(float)width;frame.pipeline[2]=(float)height;frame.pipeline[3]=0;
+}
 // Precompute fixture flicker once per frame rather than per pixel. The shared
 // shader retains its standalone animation path for offline validation tools.
 inline Frame animatedFrame(const Frame &source)

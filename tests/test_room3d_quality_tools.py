@@ -1797,6 +1797,60 @@ class GalleryFloorDetailTests(unittest.TestCase):
         self.assertGreaterEqual(len(feet), 10 * 8)
         self.assertFalse(any(covers(f, 3000 + 90 + (1000 - 90 - 35) * 1 / 5, -2000) for f in faces))
 
+    def test_arcade_is_closed_and_open_only_through_its_arches(self):
+        arcade = ('[[object]]\nkind = "arcade"\nwall = "west"\nline = 3000\nspan = [3000, 7000]\n'
+                  'top = -1900\nspring = -350\nsill = -150\nbays = 2\npier = 450\ndepth = 400\nmaterial = "stone"\n')
+        _, mesh = build(arcade)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        faces = [f for f in FireboxTests.faces_by_material(mesh)['stone']
+                 if all(2600 - 1 <= p[0] <= 3000 + 1 and 3000 - 1 <= p[2] <= 7000 + 1 for p in f)]
+        pts = [p for f in faces for p in f]
+        # The wall's back is `depth` away from the room side of `line`.
+        self.assertEqual((min(p[0] for p in pts), max(p[0] for p in pts)), (2600, 3000))
+        self.assertEqual((min(p[1] for p in pts), max(p[1] for p in pts)), (-1900, 0))
+        front = [[(p[2], p[1]) for p in f] for f in faces if all(p[0] == 3000 for p in f)]
+
+        def solid(z, y):
+            return any(in_triangle((z, y), (f[0], f[i], f[i + 1])) for f in front for i in range(1, len(f) - 1))
+        # Bays of 2000, piers 225 each side: openings 3225-4775 and 5225-6775,
+        # each an equilateral arch of radius 1550 springing at -350, apex -1692.
+        for mid in (4000, 6000):
+            self.assertFalse(solid(mid, -500))                  # through the opening
+            self.assertFalse(solid(mid, -1650))                 # just under the apex
+            self.assertTrue(solid(mid, -75))                    # the course under the sill
+            self.assertTrue(solid(mid, -1750))                  # the spandrel over the apex
+        self.assertTrue(solid(3100, -500))                      # the end pier
+        self.assertTrue(solid(5000, -500))                      # the pier between the bays
+        # 275 into the opening the curve (centre z 4775) is up at -350 - 881.
+        self.assertFalse(solid(3500, -1150))
+        self.assertTrue(solid(3500, -1310))
+        with self.assertRaisesRegex(ValueError, 'rises above its cap'):
+            build(arcade.replace('top = -1900', 'top = -1600'))
+
+    def test_post_fence_posts_rails_and_pickets_follow_its_path(self):
+        fence = ('[[object]]\nkind = "post_fence"\npath = [[3000, 3000], [3000, 6000], [6000, 6000]]\n'
+                 'every = 1800\npost = 140\nheight = 1100\nrails = [[1150, 140], [600, 90]]\n'
+                 'pickets = 300\npicket = 40\nmaterial = "wood"\npost_material = "stone"\n')
+        _, mesh = build(fence)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        by = FireboxTests.faces_by_material(mesh)
+        # Each 3000 leg needs two bays of at most 1800: posts at both ends and halfway.
+        tops = {(round((min(p[0] for p in f) + max(p[0] for p in f)) / 2), round((min(p[2] for p in f) + max(p[2] for p in f)) / 2))
+                for f in by['stone'] if all(p[1] == -1100 for p in f)}
+        self.assertEqual(tops, {(3000, 3000), (3000, 4500), (3000, 6000), (4500, 6000), (6000, 6000)})
+        wood = [f for f in by['wood'] if all(2900 <= p[0] <= 6100 and 2900 <= p[2] <= 6100 for p in f)]
+        ys = {p[1] for f in wood for p in f}
+        self.assertTrue({-1150, -1010, -600, -510} <= ys)      # both rails' tops and undersides
+        # Rails run post face to post face, never through a post.
+        self.assertFalse([p for f in wood for p in f if p[0] == 3000 and abs(p[2] - 4500) < 70 and p[1] in (-1150, -600)])
+        # Pickets stand between the lower rail's top and the upper rail's underside.
+        pickets = [f for f in wood if all(-1010 <= p[1] <= -600 for p in f) and
+                   max(p[1] for p in f) - min(p[1] for p in f) > 0 and abs(max(p[0] for p in f) - min(p[0] for p in f)) <= 40]
+        self.assertTrue(pickets)
+        for bad, message in (('[[3000, 3000], [4000, 4000]]', 'along x or z'), ('[[3000, 3000]]', 'two points')):
+            with self.assertRaisesRegex(ValueError, message):
+                build(fence.replace('[[3000, 3000], [3000, 6000], [6000, 6000]]', bad))
+
     def test_ear_clip_covers_a_concave_outline_exactly(self):
         from room3d_reading import ear_clip
         ell = [(0, 0), (300, 0), (300, 100), (100, 100), (100, 300), (0, 300)]   # an L: one reflex corner

@@ -157,6 +157,11 @@ centre (`y + 23`), bounded against the generated shade faces in the tests.
 Eight samples per shade keeps an eight-arm fixture within the 64-source limit.
 Unshaded candles and default point-mode exports are unchanged.
 
+Table-style lamps also expose their actual 40-unit bulb sphere, centred at
+`base - height + 210`. `[kind.object] emitters = "sphere"` opts into finite
+sampling; tests bound the samples against the generated bulb faces and verify
+fixture power is conserved. Existing point positions and rig bytes are unchanged.
+
 Each source still has a point/spot shadow map. `radius` controls optical glow;
 it does not make that shadow map an area emitter. Expanding lamps must be
 measured before adopting it in a room. The private 64-source main-hall experiment

@@ -62,6 +62,9 @@ struct MarniDX::Impl {
     std::vector<GLuint> modernUniformPrograms;
     MarniHandle modernShadows=0;
     GLuint modernFbo=0,modernColor=0,modernDepth=0,modernPost=0;
+    GLuint roomOcclusionFbo=0,roomOcclusion=0,roomOcclusionDepth=0;
+    int roomOcclusionW=0,roomOcclusionH=0;
+    bool roomOcclusionReady=false,roomOcclusionReported=false;
     int modernW=0,modernH=0;
     bool modernWorld=false;
     GLuint fogFbo=0,fogColor=0,fogCompositeFbo=0,fogCompositeColor=0;
@@ -122,6 +125,10 @@ struct MarniDX::Impl {
         if(modernFbo)glDeleteFramebuffers(1,&modernFbo);modernFbo=0;
         if(modernColor)glDeleteTextures(1,&modernColor);modernColor=0;
         if(modernDepth)glDeleteTextures(1,&modernDepth);modernDepth=0;
+        if(roomOcclusionFbo)glDeleteFramebuffers(1,&roomOcclusionFbo);roomOcclusionFbo=0;
+        if(roomOcclusion)glDeleteTextures(1,&roomOcclusion);roomOcclusion=0;
+        if(roomOcclusionDepth)glDeleteTextures(1,&roomOcclusionDepth);roomOcclusionDepth=0;
+        roomOcclusionW=roomOcclusionH=0;roomOcclusionReady=roomOcclusionReported=false;
         if(modernPost)glDeleteProgram(modernPost);modernPost=0;
         for(GLuint* f:{&fogFbo,&fogCompositeFbo}){if(*f)glDeleteFramebuffers(1,f);*f=0;}
         for(GLuint* t:{&fogColor,&fogCompositeColor}){if(*t)glDeleteTextures(1,t);*t=0;}
@@ -1337,16 +1344,22 @@ F3 mlBump(F3 p,F3 n,float height){
  return normalize(n-grad);
 }
 
- uniform sampler2D image;uniform vec4 eye,projection,center,draw,surface;
+ uniform sampler2D image,roomOcclusion;uniform vec4 eye,projection,center,draw,surface;
  in vec2 vUV;in vec4 vColor;in vec3 vView,vWorld,vNormal;in float vAO,vEmission,vDensity;out vec4 outputColor;
- void main(){float mode=draw.x;float z=max(vView.z,1.0);vec2 frame=vView.xy/z;
+ void main(){gl_FragDepth=clamp(vView.z*center.z+center.w,0,1);
+ if(draw.w>.5){outputColor=vec4(gl_FragDepth,0,0,1);return;}
+ float mode=draw.x;float z=max(vView.z,1.0);vec2 frame=vView.xy/z;
  float screen=step(1.5,mode)*step(mode,3.5);vec2 uv=mix(vUV,(frame+vec2(160,120))/vec2(320,240),screen);
  vec4 texel=texture(image,uv);vec3 rgb=mix(vColor.rgb,vec3(1),step(.5,mode));rgb*=mix(draw.z,1.0,step(1.5,mode));
  float feather=clamp((160.0-abs(frame.x))/12.0,0,1);float alpha=mix(vColor.a,feather,step(2.5,mode));
  float s=clamp((projection.x*projection.z/z/max(vDensity,.0001)-1.5)/3.0,0,1)*.3;
  outputColor=texel*mix(vec4(rgb,alpha),vec4(vec3(2.0*s),s),step(3.5,mode));
- if(mlEnv.x>.5 && mode<1.5){float height=dot(texel.rgb,vec3(.2126,.7152,.0722))*surface.z*25.0;vec3 normal=mlBump(vWorld,normalize(vNormal),height);outputColor.rgb=mlShadeSurface(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y);}
- gl_FragDepth=clamp(vView.z*center.z+center.w,0,1);
+ bool lit=mlEnv.x>.5 && mode<1.5;vec3 normal=vec3(0,1,0),receiver=normal;
+ if(lit){float height=dot(texel.rgb,vec3(.2126,.7152,.0722))*surface.z*25.0;normal=normalize(mlBump(vWorld,normalize(vNormal),height));receiver=mlReceiverNormal(vWorld,normal);}
+ // All derivatives precede this per-fragment branch. Preserve the original
+ // depth output and test, including D24 ties; skip only hidden lighting work.
+ if(draw.w<-.5 && gl_FragDepth>texelFetch(roomOcclusion,ivec2(gl_FragCoord.xy),0).r+.0000004){outputColor=vec4(0);return;}
+ if(lit)outputColor.rgb=mlShadeSurfacePrepared(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y,receiver);
  })";
  GLuint a=CompileShader(GL_VERTEX_SHADER,vs),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());
  if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return false;}
@@ -1361,6 +1374,29 @@ int MarniDX::CreateMeshBuffer(const void* data,unsigned int bytes,bool indices) 
  glBindBuffer(GL_ARRAY_BUFFER,buffer);glBufferData(GL_ARRAY_BUFFER,bytes,data,GL_STATIC_DRAW);glBindBuffer(GL_ARRAY_BUFFER,0);p->roomBuffers[i]=buffer;return i+1;
 }
 void MarniDX::DestroyMeshBuffer(int handle){if(m_pImpl&&handle>0&&handle<=64){GLuint& b=m_pImpl->roomBuffers[handle-1];if(b)glDeleteBuffers(1,&b);b=0;}}
+// Optional room visibility snapshot, with independent depth so original
+// frame depth/draw-order behavior is untouched. Failed allocation falls back.
+static bool PrepareRoomOcclusion(MarniDX::Impl* p){
+ if(p->roomOcclusionW!=p->width || p->roomOcclusionH!=p->height){
+  p->roomOcclusionW=p->width;p->roomOcclusionH=p->height;p->roomOcclusionReady=p->roomOcclusionReported=false;
+  GLint previous=0;glGetIntegerv(GL_FRAMEBUFFER_BINDING,&previous);
+  if(!p->roomOcclusionFbo)glGenFramebuffers(1,&p->roomOcclusionFbo);
+  if(!p->roomOcclusion)glGenTextures(1,&p->roomOcclusion);
+  if(!p->roomOcclusionDepth)glGenTextures(1,&p->roomOcclusionDepth);
+  glActiveTexture(GL_TEXTURE2);
+  glBindTexture(GL_TEXTURE_2D,p->roomOcclusion);glTexImage2D(GL_TEXTURE_2D,0,GL_R32F,p->width,p->height,0,GL_RED,GL_FLOAT,nullptr);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+  glBindTexture(GL_TEXTURE_2D,p->roomOcclusionDepth);glTexImage2D(GL_TEXTURE_2D,0,GL_DEPTH_COMPONENT24,p->width,p->height,0,GL_DEPTH_COMPONENT,GL_UNSIGNED_INT,nullptr);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+  glBindTexture(GL_TEXTURE_2D,0);glActiveTexture(GL_TEXTURE0);
+  glBindFramebuffer(GL_FRAMEBUFFER,p->roomOcclusionFbo);
+  glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,p->roomOcclusion,0);
+  glFramebufferTexture2D(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_TEXTURE_2D,p->roomOcclusionDepth,0);
+  p->roomOcclusionReady=glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE;
+  glBindFramebuffer(GL_FRAMEBUFFER,(GLuint)previous);
+ }return p->roomOcclusionReady;
+}
 bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const MarniMeshDraw* draws,int count){
  Impl*p=m_pImpl;if(!p||!p->ready||vertices<1||vertices>64||indices<1||indices>64||!p->roomProgram||!p->roomBuffers[vertices-1]||!p->roomBuffers[indices-1])return false;
  GLuint program=p->roomProgram;glUseProgram(program);float present[16]={};present[0]=2.f/p->width;present[5]=-2.f/p->height;present[10]=1;present[12]=-1;present[13]=1;present[15]=1;
@@ -1373,11 +1409,28 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
  const int sizes[]={3,2,2,2,4,3,1,1,1};const int offsets[]={0,12,20,28,36,52,64,68,72};
  for(int i=0;i<9;++i){glEnableVertexAttribArray(i);glVertexAttribPointer(i,sizes[i],GL_FLOAT,GL_FALSE,sizeof(MarniMeshVertex),(void*)(uintptr_t)offsets[i]);}
  glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);
- for(int i=0;i<count;++i){const auto&d=draws[i];vec("draw",(float)d.shading,(float)d.uvSet,v.shade,0);vec("surface",d.surface[0],d.surface[1],d.surface[2],d.surface[3]);MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
+ static const bool forward=[](){const char* e=std::getenv("RE1_TEST_FORWARD_ROOM");return e&&e[0]=='1';}();
+ bool occlusion=p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
+ glUniform1i(glGetUniformLocation(program,"roomOcclusion"),2);
+ if(occlusion){
+  GLint previous=0,scissor=0;glGetIntegerv(GL_FRAMEBUFFER_BINDING,&previous);glGetIntegerv(GL_SCISSOR_TEST,&scissor);
+  glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,0);
+  glBindFramebuffer(GL_FRAMEBUFFER,p->roomOcclusionFbo);glDepthMask(GL_TRUE);
+  glDisable(GL_SCISSOR_TEST);const float clear[4]={1,0,0,1};glClearBufferfv(GL_COLOR,0,clear);glClear(GL_DEPTH_BUFFER_BIT);if(scissor)glEnable(GL_SCISSOR_TEST);
+  ApplyBlend(MARNI_BLEND_DISABLE);vec("draw",0,0,v.shade,1);
+  for(int i=0;i<count;++i){const auto&d=draws[i];if(!d.depthWrite || d.blend!=MARNI_BLEND_DISABLE)continue;
+   if(d.cullBack){glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
+   glDrawElements(GL_TRIANGLES,(GLsizei)d.count,GL_UNSIGNED_INT,(void*)(uintptr_t)(d.first*sizeof(unsigned int)));
+  }
+  glBindFramebuffer(GL_FRAMEBUFFER,(GLuint)previous);glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,p->roomOcclusion);glActiveTexture(GL_TEXTURE0);
+  if(!p->roomOcclusionReported){dbg_printf("[modern-room] opaque depth prepass %dx%d\n",p->width,p->height);p->roomOcclusionReported=true;}
+ }
+ for(int i=0;i<count;++i){const auto&d=draws[i];vec("draw",(float)d.shading,(float)d.uvSet,v.shade,occlusion?-1.0f:0.0f);vec("surface",d.surface[0],d.surface[1],d.surface[2],d.surface[3]);MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->slots[h].tex);ApplySampler(d.sampler,p->slots[h].mipmapped);ApplyBlend(d.blend);
  glDepthMask(d.depthWrite?GL_TRUE:GL_FALSE);if(d.cullBack){glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
  glDrawElements(GL_TRIANGLES,(GLsizei)d.count,GL_UNSIGNED_INT,(void*)(uintptr_t)(d.first*sizeof(unsigned int)));
  }
+ glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,0);glActiveTexture(GL_TEXTURE0);
  glBindVertexArray(0);glDisable(GL_CULL_FACE);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);return true;
 }
 void MarniDX::SetModernLighting(const ModernLight::Frame& frame,MarniHandle shadows){if(m_pImpl){m_pImpl->modernFrame=ModernLight::animatedFrame(frame);m_pImpl->modernShadows=shadows;m_pImpl->modernUniformDirty=true;

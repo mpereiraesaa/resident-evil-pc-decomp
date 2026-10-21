@@ -99,3 +99,80 @@ class FixtureEmitterTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'profile has 0 sources'):calibrate(p,[source])
   p['override']['wall_lamp.0']['enabled']=True;source.pop('emitter_sphere')
   with self.assertRaisesRegex(ValueError,'no emitter sphere geometry'):calibrate(p,[source])
+
+ def test_frosted_chandelier_samples_stay_inside_actual_shade_mesh(self):
+  import math,numpy as np
+  from room3d_reading import load_reading
+  from room3d_mansion_lighting import collect_sources,sphere_samples
+  from room3d_furniture import candle_chandelier
+  from room3d_handmade import Mesh
+  root=Path(__file__).resolve().parents[1]
+  assets=next((p/'assets/USA' for p in(root,*root.parents) if(p/'assets/USA/Stage2').is_dir()),None)
+  if assets is None:self.skipTest('original USA assets unavailable')
+  reading=load_reading(root/'room3d/readings/ROOM2080.toml');sources=collect_sources(reading,assets/'Stage2/ROOM2080.RDT','geometry')
+  self.assertEqual(len(sources),8)
+  source=sources[0];centre=np.array(source['at']);self.assertEqual(source['emitter_sphere'][:3],source['at'])
+  mesh=Mesh('fixture',{m:{} for m in('brass','paper','glow','shade')},lambda p,n:(1,1,1),cell=100000)
+  candle_chandelier(mesh,reading['chandelier'][0],lambda m:m)
+  vertices=[];planes=[];material=None
+  for line in mesh.lines:
+   a=line.split()
+   if not a:continue
+   if a[0]=='v':vertices.append(np.array(list(map(float,a[1:4]))))
+   elif a[0]=='usemtl':material=a[1]
+   elif a[0]=='f' and material=='shade':
+    face=[vertices[int(v.split('/')[0])-1] for v in a[1:]]
+    if any(np.linalg.norm((v-centre)[[0,2]])>150 for v in face):continue
+    normal=np.cross(face[1]-face[0],face[2]-face[0]);length=np.linalg.norm(normal)
+    if length<1e-8:continue
+    normal/=length
+    if np.dot(centre-face[0],normal)>0:normal=-normal
+    planes.append((face[0],normal))
+  self.assertGreater(len(planes),12)
+  self.assertTrue(all(-np.dot(centre-v,n)>=64.0 for v,n in planes))
+  points=sphere_samples(source['emitter_sphere'],8)
+  for point in points:
+   self.assertTrue(all(np.dot(np.array(point)-v,n)<-.1 for v,n in planes))
+  profile=self.profile();point=calibrate(profile,sources);profile['kind']={'chandelier':dict(emitters='sphere',samples=8)}
+  expanded=calibrate(profile,sources);self.assertEqual(len(expanded),64)
+  self.assertAlmostEqual(sum(v['intensity'] for v in point),sum(v['intensity'] for v in expanded))
+
+ def test_table_lamp_samples_fit_actual_bulb_and_preserve_point_defaults(self):
+  import numpy as np
+  from room3d_reading import load_reading
+  from room3d_mansion_lighting import collect_sources,sphere_samples
+  from room3d_furniture import table_lamp
+  from room3d_handmade import Mesh
+  root=Path(__file__).resolve().parents[1]
+  assets=next((p/'assets/USA' for p in(root,*root.parents) if(p/'assets/USA/Stage2').is_dir()),None)
+  if assets is None:self.skipTest('original USA assets unavailable')
+  reading=load_reading(root/'room3d/readings/ROOM20A0.toml')
+  sources=collect_sources(reading,assets/'Stage2/ROOM20A0.RDT','geometry')
+  source=next(s for s in sources if s['ref']=='object.1')
+  lamp=reading['object'][1];self.assertEqual(lamp['style'],'table')
+  centre=np.array([*lamp['at'][:1],lamp['base']-lamp['height']+210,lamp['at'][1]])
+  self.assertEqual(source['emitter_sphere'],[*centre,40.0])
+  self.assertEqual(source['at'][1],lamp['base']-lamp['height']+100)
+  mesh=Mesh('lamp',{m:{} for m in('brass','linen.shade','lacquer.black','glow')},lambda p,n:(1,1,1),cell=100000)
+  table_lamp(mesh,lamp,lamp['base'],lambda m:m)
+  vertices=[];planes=[];material=None
+  for line in mesh.lines:
+   a=line.split()
+   if not a:continue
+   if a[0]=='v':vertices.append(np.array(list(map(float,a[1:4]))))
+   elif a[0]=='usemtl':material=a[1]
+   elif a[0]=='f' and material=='glow':
+    face=[vertices[int(v.split('/')[0])-1] for v in a[1:]]
+    normal=np.cross(face[1]-face[0],face[2]-face[0]);length=np.linalg.norm(normal)
+    if length<1e-8:continue
+    normal/=length
+    if np.dot(centre-face[0],normal)>0:normal=-normal
+    planes.append((face[0],normal))
+  self.assertGreater(len(planes),24)
+  for point in sphere_samples(source['emitter_sphere'],16):
+   self.assertTrue(all(np.dot(np.array(point)-v,n)<-.01 for v,n in planes))
+  profile=self.profile();legacy=copy.deepcopy(source);legacy.pop('emitter_sphere')
+  self.assertEqual(encode_resolved(profile,calibrate(profile,[source])),encode_resolved(profile,calibrate(profile,[legacy])))
+  point=calibrate(profile,[source]);profile['kind']={'object':dict(emitters='sphere',samples=16)}
+  area=calibrate(profile,[source]);self.assertEqual(len(area),16)
+  self.assertAlmostEqual(sum(p['intensity'] for p in area),point[0]['intensity'])

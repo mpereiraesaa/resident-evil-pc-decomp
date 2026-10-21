@@ -101,6 +101,8 @@ def collect_sources(reading, rdt, chandelier_sources="legacy"):
         if kind == 'object':
             builder._level=entry.get('level',0)
             source['at'][1]=entry.get('base',builder._level_floor())-entry.get('height',650)+100
+            if entry.get('style')=='table':
+                source['emitter_sphere']=[source['at'][0],entry.get('base',builder._level_floor())-entry.get('height',500)+210,source['at'][2],40.0]
         if kind in ['sconce','wall_lamp','window']:
             # Geometry honours each fixture's level; the old baked-light loop
             # always resolved implicit wall lines on level zero. Resolve the
@@ -143,6 +145,10 @@ def collect_sources(reading, rdt, chandelier_sources="legacy"):
                 source.update(ref=f'chandelier.{index}.bulb.{arm}',
                               at=[cx+radius*math.cos(angle),y,cz+radius*math.sin(angle)],
                               strength=energy/count,placement='candle_chandelier geometry')
+                if entry.get('shades'):
+                    # Inside candle_chandelier's frosted hexagonal frustum.
+                    # Its centre is y+23; 64 units fits within every face.
+                    source['emitter_sphere']=[*source['at'],64.0]
                 replacements.append(source)
             first=sources.index(group[0]);sources[first:first+len(group)]=replacements
     return sources

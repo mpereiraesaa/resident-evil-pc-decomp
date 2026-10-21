@@ -13,6 +13,7 @@ inline std::string ModernLightingShader(bool gl, bool uniformBlock=false) {
 #define ML_SAMPLE(uv) textureLod(mlShadow,uv,0.0)
 #define ML_DDX(p) dFdx(p)
 #define ML_DDY(p) dFdy(p)
+#define ML_UNROLL
 uniform sampler2D mlShadow;
 #ifdef ML_UNIFORM_BLOCK
 // std140 vec4 members match the shared CPU/D3D constant buffer exactly.
@@ -33,6 +34,7 @@ uniform vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],ml
 #define ML_SAMPLE(uv) mlShadow.SampleLevel(mlShadowSampler,uv,0)
 #define ML_DDX(p) ddx(p)
 #define ML_DDY(p) ddy(p)
+#define ML_UNROLL [unroll]
 Texture2D mlShadow : register(t1);
 SamplerState mlShadowSampler : register(s1);
 cbuffer ModernLighting : register(b2) {
@@ -53,7 +55,7 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
  else {if(d.z>0.0){face=4.0;uv=F2(d.x,d.y)/a.z;}else{face=5.0;uv=F2(-d.x,d.y)/a.z;}}
  uv=uv*.5+.5;float visibility=0.0;
  F2 fraction=uv*128.0-.5;fraction-=floor(fraction);
- for(int tap=0;tap<4;++tap){F2 off=F2(float(tap%2)-.5,float(tap/2)-.5)/128.0;
+ ML_UNROLL for(int tap=0;tap<4;++tap){F2 off=F2(float(tap&1)-.5,float(tap>>1)-.5)/128.0;
   F2 cell=clamp(uv+off,F2(.5/128.0,.5/128.0),F2(127.5/128.0,127.5/128.0));
   cell=(floor(cell*128.0)+.5)/128.0;
   F2 atlas=(F2(face,float(l))+cell)/F2(6,float(ML_MAX_LIGHTS));F4 z=ML_SAMPLE(atlas);
@@ -66,7 +68,7 @@ float mlVisibilitySurface(F3 p,F3 n,int l) {
   float bias=dot(n,n)>.5?30.0:max(40.0,r*(2.0/128.0));
   // Bilinear PCF interpolates comparison results, never encoded depth.
   // Equal tap weights quantized visibility into four broad shadow bands.
-  F2 weight=mix3(F2(1,1)-fraction,fraction,F2(float(tap%2),float(tap/2)));
+  F2 weight=mix3(F2(1,1)-fraction,fraction,F2(float(tap&1),float(tap>>1)));
   visibility+=step(expected-bias,hit)*weight.x*weight.y;
  }return visibility;
 }
@@ -74,8 +76,14 @@ float mlVisibility(F3 p,int l){return mlVisibilitySurface(p,F3(0,0,0),l);}
 // Soft analytic capsule shadows supplement the static geometry shadow atlas.
 // Models use self=1 to omit their own capsule, but retain other actors' shadows.
 float mlActorShadow(F3 p,F3 lamp,float self) {
- F3 ray=lamp-p;float len=length(ray);ray/=max(len,1.0);float visibility=1.0;
+ F3 ray=lamp-p;F2 horizontal=ray.xz;float invHorizontal=1.0/max(dot(horizontal,horizontal),.0001);float len=length(ray);ray/=max(len,1.0);float visibility=1.0;
  for(int j=0;j<8;++j){if(float(j)>=mlEffects.w)break;F3 c=mlActor[j].xyz;float rad=mlActor[j].w;
+  // The vertical capsule lies inside this horizontal cylinder. Its radius
+  // includes the largest possible penumbra on the finite light ray. Reject
+  // only rays that cannot touch it; keep the original shadow at every edge.
+  F2 offset=p.xz-c.xz;float along=clamp(-dot(offset,horizontal)*invHorizontal,0.0,1.0);
+  F2 gap=offset+horizontal*along;float bound=rad*1.3+len*.015+1.0;
+  if(dot(gap,gap)>bound*bound)continue;
   if(self>0.5 && length(p-c)<mlHeight[j].x+rad*2.0)continue;
   // Alternate closest points on finite light ray and vertical capsule segment.
   float t=clamp(dot(c-p,ray),0.0,len);F3 q=p+ray*t;
@@ -93,8 +101,9 @@ F3 mlReceiverNormal(F3 p,F3 shadingNormal){
  if(squared<1e-12)return shadingNormal;
  geometric/=sqrt(squared);return dot(geometric,shadingNormal)<0.0?-geometric:geometric;
 }
-F3 mlRadiance(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 camera){
- F3 light=base*mlAmbient.xyz*mix3(1.0,ao,mlAmbient.w);F3 V=normalize(camera-p);F3 F0=mix3(F3(.04,.04,.04),base,metal);F3 receiverNormal=mlReceiverNormal(p,n);
+// Receiver derivatives are prepared before any per-fragment occlusion branch.
+F3 mlRadiancePrepared(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 camera,F3 receiverNormal){
+ F3 light=base*mlAmbient.xyz*mix3(1.0,ao,mlAmbient.w);F3 V=normalize(camera-p);F3 F0=mix3(F3(.04,.04,.04),base,metal);
  for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-p;float d=length(delta);if(d>=mlPos[l].w)continue;F3 L=delta/max(d,1.0);
   float fall=sat(1.0-d/mlPos[l].w);fall=fall*fall;
   float cone=1.0;if(mlDir[l].w>-.999)cone=smoothstep(mlDir[l].w,min(mlDir[l].w+.15,1.0),dot(-L,mlDir[l].xyz));
@@ -112,6 +121,7 @@ F3 mlRadiance(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 c
   light+=mlColor[l].xyz*(mlColor[l].w*mlFlicker(l)*fall*cone*diffuse*shadow)*(diffuseColor+spec);
  }return light;
 }
+F3 mlRadiance(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 camera){return mlRadiancePrepared(p,n,ao,self,base,rough,metal,camera,mlReceiverNormal(p,n));}
 F3 mlTone(F3 radiance){radiance=max(radiance*mlEnv.y,F3(0,0,0));return pow(radiance/(F3(1,1,1)+radiance),F3(1.0/2.2,1.0/2.2,1.0/2.2));}
 F3 mlSourceScatter(F3 p,F3 camera,float trans){
  F3 sourceScatter=F3(0,0,0);
@@ -139,10 +149,13 @@ F3 mlFinish(F3 radiance,F3 p,F3 camera){
  }
  return radiance*trans+scatter;
 }
-F3 mlShadeSurface(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal){
+F3 mlShadeSurfacePrepared(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal,F3 receiverNormal){
  F3 base=pow(max(albedo,F3(0,0,0)),F3(2.2,2.2,2.2));
- F3 radiance=mlRadiance(p,normalize(n),ao,self,base,rough,metal,camera)+base*emission;
+ F3 radiance=mlRadiancePrepared(p,n,ao,self,base,rough,metal,camera,receiverNormal)+base*emission;
  return mlFinish(radiance,p,camera);
+}
+F3 mlShadeSurface(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self,float rough,float metal){
+ n=normalize(n);return mlShadeSurfacePrepared(albedo,p,n,ao,emission,camera,self,rough,metal,mlReceiverNormal(p,n));
 }
 F3 mlShade(F3 albedo,F3 p,F3 n,float ao,float emission,F3 camera,float self){return mlShadeSurface(albedo,p,n,ao,emission,camera,self,.75,0.0);}
 )";return s;

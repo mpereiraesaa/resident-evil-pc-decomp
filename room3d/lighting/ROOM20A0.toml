@@ -1,3 +1,31 @@
-# Study: authored fixture/window sources from its room reading.
+# Teal study: three frosted chandelier shades and the real desk-lamp bulb.
 inherit = "_MANSION"
 source = "ROOM20A0"
+chandelier_sources = "geometry"
+ambient = [0.075, 0.095, 0.105]
+exposure = 1.35
+effects = [0.0, 0.0008]
+
+[kind.chandelier]
+color = [1.0, 0.90, 0.72]
+tint = [1.0, 1.0, 1.0]
+fixture_intensity = 2.5
+range = 9000
+radius = 90
+flicker = 0.012
+emitters = "sphere"
+samples = 8
+
+[kind.object]
+color = [1.0, 0.91, 0.76]
+tint = [1.0, 1.0, 1.0]
+fixture_intensity = 2.5
+range = 5000
+radius = 40
+flicker = 0.0
+emitters = "sphere"
+samples = 16
+
+# This legacy fill duplicates the real desk lamp rather than a visible fixture.
+[override."light.0"]
+enabled = false

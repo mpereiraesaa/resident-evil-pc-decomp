@@ -61,11 +61,10 @@ static bool ReadCache(const std::string& directory,TextureCacheKey key,
     if(!allMips)decoded.resize((size_t)h[5]*h[6]*4);
     rgba.swap(decoded);width=h[5];height=h[6];return true;
 }
-static bool WriteCache(const std::string& directory,TextureCacheKey key,
-                       const std::vector<unsigned char>& rgba,int width,int height){
+static bool WriteCachePacked(const std::string& directory,TextureCacheKey key,
+                             const std::vector<unsigned char>& payload,int width,int height){
     const auto path=TextureCachePath(directory,key);const auto layout=TextureCacheMipLayout(width,height);
-    if(path.empty() || layout.empty() || rgba.size()!=layout.front().bytes)return false;
-    const auto payload=packedMips(rgba,width,height);
+    if(path.empty() || layout.empty() || payload.size()!=layout.back().offset+layout.back().bytes)return false;
     std::vector<char> compressed(LZ4_compressBound((int)payload.size()));
     const int count=LZ4_compress_default((const char*)payload.data(),compressed.data(),(int)payload.size(),(int)compressed.size());
     if(count<=0)return false;
@@ -78,7 +77,7 @@ static bool WriteCache(const std::string& directory,TextureCacheKey key,
     // a complete file; readers can always fall back to the original PNG.
     static std::atomic<unsigned int> serial{0};
     const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();
-    char suffix[96];snprintf(suffix,sizeof(suffix),".tmp-%08x-%08x-%p",(unsigned int)stamp,++serial,(const void*)&rgba);
+    char suffix[96];snprintf(suffix,sizeof(suffix),".tmp-%08x-%08x-%p",(unsigned int)stamp,++serial,(const void*)&payload);
     const std::string temporary=path+suffix;File f(fopen(temporary.c_str(),"wb"),fclose);if(!f)return false;
     bool ok=fwrite(h,sizeof(h),1,f.get())==1 && fwrite(preview,1,thumbnail->bytes,f.get())==thumbnail->bytes && fwrite(compressed.data(),1,count,f.get())==(size_t)count;
     FILE* raw=f.release();if(fclose(raw)!=0)ok=false;
@@ -97,7 +96,11 @@ bool TextureCacheRead(const std::string& directory,TextureCacheKey key,std::vect
     try{return ReadCache(directory,key,rgba,width,height,false,nullptr);}catch(...){return false;}
 }
 bool TextureCacheWrite(const std::string& directory,TextureCacheKey key,const std::vector<unsigned char>& rgba,int width,int height){
-    try{return WriteCache(directory,key,rgba,width,height);}catch(...){return false;}
+    try{
+        const auto layout=TextureCacheMipLayout(width,height);
+        if(directory.empty() || layout.empty() || rgba.size()!=layout.front().bytes)return false;
+        return WriteCachePacked(directory,key,packedMips(rgba,width,height),width,height);
+    }catch(...){return false;}
 }
 
 bool TextureCacheReadPreview(const std::string& directory,TextureCacheKey key,std::vector<unsigned char>& rgba,int& width,int& height,bool& reduced){
@@ -117,8 +120,10 @@ PreparedRoomTexture PrepareRoomTexture(const std::string& path,const std::string
     if(preview){result.cached=TextureCacheReadPreview(cacheDirectory,key,result.rgba,result.width,result.height,result.reduced);}
     else if(ReadCache(cacheDirectory,key,result.rgba,result.width,result.height,false,nullptr,true))result.cached=true;
     else if(PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height)){
-        TextureCacheWrite(cacheDirectory,key,result.rgba,result.width,result.height);
+        // Build once for both upload and disk publication. A failed optional
+        // cache write must still return the complete decoded mip chain.
         result.rgba=packedMips(result.rgba,result.width,result.height);
+        try{WriteCachePacked(cacheDirectory,key,result.rgba,result.width,result.height);}catch(...){/* use decoded pixels */}
     }
     if(!preview && !result.rgba.empty())result.mips=TextureCacheMipLayout(result.width,result.height);
     result.decodeMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-readEnd).count();return result;

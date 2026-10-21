@@ -23,6 +23,12 @@ int s_createdTextures = 0;
 int s_destroyedTextures = 0;
 bool s_invalidVertex = false;
 char s_requestedAssetPath[512] = {};
+int s_assetResolveCalls = 0;
+bool s_captureDraws = false, s_fakeGpu = false;
+bool s_glassFixture = false;
+struct ObservedDraw { MarniHandle texture; MarniBlend blend; bool depthWrite; float alpha; };
+std::vector<ObservedDraw> s_observedDraws;
+std::vector<MarniMeshVertex> s_observedMeshVertices;
 
 } // namespace
 
@@ -54,8 +60,9 @@ void MarniDX::DestroyTexture(MarniHandle texture)
 }
 
 void MarniDX::DrawTriangles3D(const float* vertices, int triCount, MarniHandle texture,
-                              MarniSampler, MarniBlend, bool, bool)
+                              MarniSampler, MarniBlend blend, bool depthWrite, bool)
 {
+    if (s_captureDraws) s_observedDraws.push_back({texture, blend, depthWrite, vertices[9]});
     if (vertices == NULL || triCount <= 0) {
         s_invalidVertex = true;
         return;
@@ -100,11 +107,12 @@ float TmdViewZToNdc(float viewZ)
 
 extern "C" const char* ResolveAssetRoot(const char* requested, char* out, size_t size)
 {
+    ++s_assetResolveCalls;
     // Keep the path passed by the room loader so tests can verify stage/room/
     // character naming without requiring a configured asset root.
     strncpy(s_requestedAssetPath, requested, sizeof(s_requestedAssetPath) - 1);
     s_requestedAssetPath[sizeof(s_requestedAssetPath) - 1] = '\0';
-    const char* path = strstr(requested, "room1181.obj")
+    const char* path = s_glassFixture ? "tests/fixtures/room3d-glass/objects.obj" : strstr(requested, "room1181.obj")
         ? "tests/fixtures/room3d/Stage1/room1181.obj"
         : "tests/fixtures/room3d/Stage1/room1180.obj";
     if (strlen(path) + 1 > size) return "";
@@ -137,9 +145,19 @@ Entity g_EnemiesList[30] = {};
 char g_hexCharTable[17] = "0123456789abcdef";
 char g_bgPathTemplate[40] = "";
 int unpack_pakfile_(void*, void*) { return 0; }
-int MarniDX::CreateMeshBuffer(const void*, unsigned int, bool) { return 0; }
+int MarniDX::CreateMeshBuffer(const void* data, unsigned int bytes, bool indices) {
+    if (!s_fakeGpu) return 0;
+    if (!indices) s_observedMeshVertices.assign((const MarniMeshVertex*)data,
+                                               (const MarniMeshVertex*)data+bytes/sizeof(MarniMeshVertex));
+    return indices ? 2 : 1;
+}
 void MarniDX::DestroyMeshBuffer(int) {}
-bool MarniDX::DrawMesh(int, int, const MarniMeshView&, const MarniMeshDraw*, int) { return false; }
+bool MarniDX::DrawMesh(int, int, const MarniMeshView&, const MarniMeshDraw* draws, int count) {
+    if (!s_fakeGpu) return false;
+    if (s_captureDraws) for (int i=0; i<count; ++i)
+        s_observedDraws.push_back({draws[i].tex, draws[i].blend, draws[i].depthWrite, -1});
+    return true;
+}
 MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* pixels)
 {
     return CreateTexture(width, height, 32, pixels, NULL, NULL);
@@ -176,6 +194,28 @@ void plat_webp_free(void* pixels) { free(pixels); }
 
 int main()
 {
+    MarniMeshDraw prepass[2] = {};
+    prepass[0].count=3;prepass[0].depthWrite=false;prepass[0].blend=MARNI_BLEND_ALPHA;
+    assert(!MarniMeshHasOpaqueDepthWrites(prepass,2));
+    prepass[1].depthWrite=true;prepass[1].blend=MARNI_BLEND_DISABLE;
+    assert(!MarniMeshHasOpaqueDepthWrites(prepass,2)); // Empty opaque range.
+    prepass[1].count=3;
+    assert(MarniMeshHasOpaqueDepthWrites(prepass,2));
+    assert(!MarniMeshHasOpaqueDepthWrites(prepass,0));
+    assert(!MarniMeshHasOpaqueDepthWrites(NULL,2));
+    // Material dissolve is opt-in. Invalid tokens retain the last valid value,
+    // including the opaque default; duplicate newmtl names reuse their entry.
+    std::vector<Material> opacityMaterials;
+    LoadMaterialLibrary("tests/fixtures/room3d-glass/opacity.mtl", &opacityMaterials);
+    assert(opacityMaterials.size() == 7);
+    const float expectedOpacity[] = {1.0f, 0.0f, .25f, 1.0f, 1.0f, .4f, .3f};
+    for (size_t i = 0; i < opacityMaterials.size(); ++i)
+        assert(opacityMaterials[i].opacity == expectedOpacity[i]);
+    const char* fallbackName = "undeclared";
+    TextToken fallbackToken = {fallbackName, strlen(fallbackName)};
+    const int fallback = GetMaterialIndex(fallbackToken, &opacityMaterials);
+    assert(fallback == 7 && opacityMaterials[fallback].opacity == 1.0f);
+
     const char* colorInputs[] = {"", "1", "0.25 0.5 0.75", "0 1", "nan 0 1",
                                  "0 0 1.1", "0 0 -0.1", "0 0 1 1"};
     for (size_t i = 0; i < sizeof(colorInputs)/sizeof(colorInputs[0]); ++i) {
@@ -284,8 +324,7 @@ int main()
     assert(strstr(s_requestedAssetPath, "Stage2/room2051.obj") != NULL);
     assert(s_createdTextures > createdBeforeDoor &&
            s_createdTextures - s_destroyedTextures == 2);
-    const int createdAfterDoor = s_createdTextures;
-    const int destroyedAfterDoor = s_destroyedTextures;
+    const int resolvesAfterDoor = s_assetResolveCalls;
     const int beforeDoor = s_drawnTriangles;
     g_main_state_flags |= MSF_ROOM_TRANSITION;
     assert(!Room3D_IsActive());
@@ -304,7 +343,77 @@ int main()
         Room3D_Render();
         assert(s_drawnTriangles > beforeMenu);
     }
-    // UI transitions keep the cached room.
-    assert(s_createdTextures == createdAfterDoor && s_destroyedTextures == destroyedAfterDoor);
+    // UI transitions keep the cached room. Background texture publication may
+    // legitimately replace preview handles while these frames render, so count
+    // actual room asset resolutions rather than asynchronous texture changes.
+    assert(s_assetResolveCalls == resolvesAfterDoor);
+    assert(!s_hasTransparency);
+
+    // Exercise opaque/late separation through both production draw paths.
+    // The near pane crosses the near plane; two materials share the far object.
+    CancelTextureStreaming(&s_fakeDx);
+    s_materials.clear(); s_triangles.clear();
+    for (int i=0; i<5; ++i) {
+        Material m = {}; m.opacity = i==0 ? 1.f : i==4 ? 0.f : .25f;
+        m.texture = (i+1)*11; m.r=m.g=m.b=1;
+        s_materials.push_back(m);
+    }
+    const auto triangle = [](float z, int material, unsigned int object) {
+        Triangle t = {}; t.material=material; t.object=object; t.projection=t.patch=t.detail=-1;
+        t.v[0].x=-100; t.v[0].y=-100;
+        t.v[1].x=100; t.v[1].y=-100;
+        t.v[2].x=0; t.v[2].y=100;
+        for (Vertex& v:t.v) {v.z=z;v.r=v.g=v.b=1;v.a=.5f;}
+        return t;
+    };
+    s_triangles.push_back(triangle(1500,0,1));
+    s_triangles.push_back(triangle(1000,1,10)); s_triangles.back().v[0].z=100;
+    s_triangles.push_back(triangle(2000,2,20));
+    s_triangles.push_back(triangle(2000,3,20)); s_triangles.back().hiddenCameras=2;
+    s_triangles.push_back(triangle(2500,4,30));
+    for (int i=0;i<2;++i) {
+        data.cameras[i].cam_from_x=data.cameras[i].cam_from_y=data.cameras[i].cam_from_z=0;
+        data.cameras[i].cam_to_x=data.cameras[i].cam_to_y=0;data.cameras[i].cam_to_z=1000;
+    }
+    g_roomCameraId=0; s_hasProjection=false; s_lighting.valid=false; s_meshFailed=false;
+    s_meshVertices=0; s_captureDraws=s_fakeGpu=s_hasTransparency=true;
+    for (auto& view:s_meshViews) {view.built=false;view.indices=0;view.draws.clear();view.transparent.clear();}
+    Room3D_Render();
+    assert(s_observedDraws.size()==1 && s_observedDraws[0].texture==11);
+    assert(s_observedDraws[0].blend==MARNI_BLEND_DISABLE && s_observedDraws[0].depthWrite);
+    // Near material opacity multiplies its existing per-vertex alpha.
+    assert(s_observedMeshVertices[3].a==.125f);
+    Room3D_RenderTransparent();
+    assert(s_observedDraws.size()==4);
+    assert(s_observedDraws[1].texture==33 && s_observedDraws[2].texture==44 && s_observedDraws[3].texture==22);
+    for (size_t i=1;i<4;++i) assert(s_observedDraws[i].blend==MARNI_BLEND_ALPHA && !s_observedDraws[i].depthWrite);
+    s_observedDraws.clear(); g_roomCameraId=1;
+    Room3D_Render(); Room3D_RenderTransparent();
+    assert(s_observedDraws.size()==3 && s_observedDraws[1].texture==33 && s_observedDraws[2].texture==22);
+    s_fakeGpu=false; s_meshFailed=true; g_roomCameraId=0; s_observedDraws.clear();
+    Room3D_Render();
+    assert(s_observedDraws.size()==1 && s_observedDraws[0].texture==11);
+    Room3D_RenderTransparent();
+    assert(s_observedDraws.size()==5); // Far pair, then the near pane's two clipped fans.
+    assert(s_observedDraws[1].texture==33 && s_observedDraws[2].texture==44);
+    for (size_t i=1;i<5;++i) {
+        assert(s_observedDraws[i].blend==MARNI_BLEND_ALPHA && !s_observedDraws[i].depthWrite);
+        assert(s_observedDraws[i].alpha==.125f);
+    }
+    const size_t beforeMenu=s_observedDraws.size();
+    g_main_state_flags|=MSF_MENU_ACTIVE; Room3D_RenderTransparent();
+    assert(s_observedDraws.size()==beforeMenu);
+    g_main_state_flags&=~MSF_MENU_ACTIVE;
+    assert(!s_invalidVertex);
+    s_glassFixture=true; s_captureDraws=false; ++g_roomId;
+    assert(Room3D_IsActive());
+    assert(s_triangles.size()==11);
+    assert(s_triangles[0].object==s_triangles[1].object);
+    assert(s_triangles[2].object==s_triangles[3].object);
+    assert(s_triangles[0].object!=s_triangles[2].object);
+    assert(s_triangles[3].object!=s_triangles[4].object);
+    assert(s_materials[s_triangles[0].material].opacity==.25f);
+    assert(s_materials[s_triangles[4].material].opacity==1.f);
+    assert(s_hasTransparency);
     return 0;
 }

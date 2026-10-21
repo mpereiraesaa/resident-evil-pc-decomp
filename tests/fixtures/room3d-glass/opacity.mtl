@@ -1,0 +1,26 @@
+# Parser fixture: dissolve is opt-in and malformed values never make a hole.
+newmtl default
+Kd 0.2 0.3 0.4
+newmtl clear
+d 0
+newmtl glass
+d 0.25 # trailing comments are valid
+newmtl opaque
+d 1
+newmtl invalid
+d nan
+d inf
+d -0.01
+d 1.01
+d 0.5 extra
+d
+d -halo 0.5
+d nope
+newmtl retained
+d 0.4
+d nan
+d 2
+newmtl repeated
+d 0.6
+newmtl repeated
+d 0.3

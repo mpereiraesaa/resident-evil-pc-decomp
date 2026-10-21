@@ -1,0 +1,36 @@
+# Loader/classification fixture only; coincident faces intentionally share geometry.
+mtllib opacity.mtl
+v -100 -100 1000
+v 100 -100 1000
+v 100 100 1000
+v -100 100 1000
+  # obj first pane
+g pane
+usemtl glass
+f 1 2 3
+f 1 3 4
+# obj second pane
+g pane
+f 1 2 3
+f 1 3 4
+o undeclared_material
+usemtl undeclared
+f 1 2 3
+g default_material
+usemtl default
+f 1 2 3
+g clear_material
+usemtl clear
+f 1 2 3
+g opaque_material
+usemtl opaque
+f 1 2 3
+g invalid_material
+usemtl invalid
+f 1 2 3
+g retained_material
+usemtl retained
+f 1 2 3
+g repeated_material
+usemtl repeated
+f 1 2 3

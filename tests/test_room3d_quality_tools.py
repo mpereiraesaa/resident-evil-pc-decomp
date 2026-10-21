@@ -42,6 +42,14 @@ def build(extra, top=''):
     return builder, builder.build()
 
 
+def in_triangle(p, tri):
+    (ax, ay), (bx, by), (cx, cy) = tri
+    d1 = (p[0] - bx) * (ay - by) - (ax - bx) * (p[1] - by)
+    d2 = (p[0] - cx) * (by - cy) - (bx - cx) * (p[1] - cy)
+    d3 = (p[0] - ax) * (cy - ay) - (cx - ax) * (p[1] - ay)
+    return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
+
+
 def write_obj(path, text):
     Path(path).write_text(text)
     return Path(path)
@@ -1727,6 +1735,71 @@ class GalleryFloorDetailTests(unittest.TestCase):
                 _, mesh = build(extra)
                 self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
 
+    def test_ear_clip_covers_a_concave_outline_exactly(self):
+        from room3d_reading import ear_clip
+        ell = [(0, 0), (300, 0), (300, 100), (100, 100), (100, 300), (0, 300)]   # an L: one reflex corner
+        for outline in (ell, ell[::-1]):
+            tris = ear_clip(outline)
+            self.assertEqual(len(tris), len(outline) - 2)
+            area = sum(abs((outline[j][0] - outline[i][0]) * (outline[k][1] - outline[i][1])
+                           - (outline[k][0] - outline[i][0]) * (outline[j][1] - outline[i][1])) / 2 for i, j, k in tris)
+            self.assertAlmostEqual(area, 300 * 100 + 100 * 200)
+
+    def test_wall_cutout_is_closed_and_stands_off_the_wall(self):
+        coat = ('[[object]]\nkind = "cutout"\nwall = "west"\nstandoff = 40\ndepth = 50\n'
+                'outline = [[4000, -2900], [4300, -2900], [4300, -1000], [4180, -1000], [4180, -2000], '
+                '[4120, -2000], [4120, -1000], [4000, -1000]]\n')
+        _, mesh = build(coat)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        xs = {x for f in FireboxTests.faces_by_material(mesh)['linen'] for x, y, z in f}
+        self.assertEqual((min(xs), max(xs)), (1764 + 40, 1764 + 40 + 50))
+        # The gap between its two legs stays open: no face covers its middle.
+        faces = FireboxTests.faces_by_material(mesh)['linen']
+        def covers(f, z, y):
+            zs, ys = [p[2] for p in f], [p[1] for p in f]
+            return all(p[0] == f[0][0] for p in f) and min(zs) < z < max(zs) and min(ys) < y < max(ys) and len(f) == 3 \
+                and in_triangle((z, y), [(p[2], p[1]) for p in f])
+        self.assertFalse(any(covers(f, 4150, -1500) for f in faces))
+        self.assertTrue(any(covers(f, 4050, -1500) for f in faces))
+
+    def test_ladder_back_chair_has_slats_and_finials_and_is_closed(self):
+        chair = '[[object]]\nkind = "chair"\nstyle = "splat"\nat = [4000, 4000]\nfacing = "south"\n'
+        _, board = build(chair)
+        _, ladder = build(chair + 'slats = 2\nfinials = true\n')
+        for mesh in (board, ladder):
+            self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        ys = [y for x, y, z in HallCarvingTests.verts(ladder)
+              if abs(x - 4000) < 300 and abs(z - 4000) < 300 and -2000 < y < 0]   # the chair, not the shell
+        # The finials rise above the posts' tops (back -1050 + 20) by their 78.
+        self.assertAlmostEqual(min(ys), -1030 - 78, delta=1)
+        # Two rails 92.5 tall in the 390 back (seat -480, 180 gap, top -1050): the lower one's
+        # ends sit 92.5 up from the back's foot (-660), where the solid board has no edge.
+        def rail_foot(mesh):
+            return [p for p in HallCarvingTests.verts(mesh) if abs(p[2] - 4000) < 300 and abs(p[1] + 752.5) < 0.6]
+        self.assertTrue(rail_foot(ladder))
+        self.assertFalse(rail_foot(board))
+
+    def test_table_lamp_stem_and_shade_options(self):
+        lamp = ('[[object]]\nkind = "lamp"\nstyle = "table"\nat = [4000, 4000]\nbase = -1300\nheight = 900\n'
+                'shade_radius = 320\npleats = 0\n')
+        _, plain = build(lamp)
+        _, study = build(lamp + 'stem = "iron"\nstem_scale = 2.2\nshade_height = 480\nshade_top = 0.6\n')
+        faces = FireboxTests.faces_by_material(study)
+        self.assertNotIn('iron', FireboxTests.faces_by_material(plain))
+        stem_y = [y for f in faces['iron'] for x, y, z in f]
+        foot_y = [y for f in faces['brass'] for x, y, z in f]
+        # The brass foot stops where the dark stem starts, 50 above the base.
+        self.assertEqual((max(stem_y), min(stem_y)), (-1350, -1300 - 900 + 140))
+        self.assertEqual((max(foot_y), min(foot_y)), (-1300, -1350))
+        girth = max(math.hypot(x - 4000, z - 4000) for f in faces['iron'] for x, y, z in f)
+        self.assertAlmostEqual(girth, 30 * 2.2, delta=1)
+        shade = [(x, y, z) for f in faces['shade'] for x, y, z in f]
+        self.assertEqual((max(y for _, y, _ in shade), min(y for _, y, _ in shade)), (-1300 - 900 + 480, -2200))
+        top_r = max(math.hypot(x - 4000, z - 4000) for x, y, z in shade if y == -2200)
+        self.assertAlmostEqual(top_r, 320 * 0.6 * 1.04, delta=1)   # the rim's 4% pleat swell, even unpleated
+        for mesh in (plain, study):
+            self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+
     def test_deer_antler_rise_lowers_only_the_antlers(self):
         deer = '[[object]]\nkind = "trophy"\nstyle = "deer"\nwall = "south"\nat = [-3000, 4500]\nscale = 1.8\n'
         verts = {}
@@ -1740,3 +1813,4 @@ class GalleryFloorDetailTests(unittest.TestCase):
         # Full rise: tips some 2400 above the plaque (y -3000); at 0.4 they stay ~1150 above it.
         self.assertLess(min(y for x, y, z in full), -3000 - 2300)
         self.assertGreater(min(y for x, y, z in low), -3000 - 1300)
+

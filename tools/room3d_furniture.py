@@ -241,10 +241,36 @@ def prism(mesh, outline, origin, eu, ev, depth, material):
         mesh.poly_away([front[i], front[j], back[j], back[i]], material, inside)
 
 
+def ladder_slat(mesh, origin, ew, up, length, v0, v1, rise, depth, material, segments=8):
+    """One arched rail of a ladder-back: from v0 to v1 above `origin`, bowed
+    up by `rise` at its middle along `length`, `depth` thick behind the
+    plane; built from quads so the bowed outline stays closed and convex
+    piece by piece."""
+    o, ew, up = (np.array(p, float) for p in (origin, ew, up))
+    n = np.cross(ew, up)
+    pts = []
+    for k in range(segments + 1):
+        s_ = k / segments
+        lift = rise * math.sin(math.pi * s_)
+        pts.append((o + ew * length * s_ + up * (v0 + lift), o + ew * length * s_ + up * (v1 + lift)))
+    inside = tuple(o + ew * length / 2 + up * ((v0 + v1) / 2 + rise * 0.8) - n * depth / 2)
+    for k in range(segments):
+        (b0, t0), (b1, t1) = pts[k], pts[k + 1]
+        mid = tuple((b0 + t0 + b1 + t1) / 4 - n * depth / 2)
+        for a, b, c, d in ((b0, b1, t1, t0), (b0 - n * depth, b1 - n * depth, t1 - n * depth, t0 - n * depth),
+                           (t0, t1, t1 - n * depth, t0 - n * depth), (b0, b1, b1 - n * depth, b0 - n * depth)):
+            mesh.poly_away([tuple(a), tuple(b), tuple(c), tuple(d)], material, mid)
+    for b, t in (pts[0], pts[-1]):
+        mesh.poly_away([tuple(b), tuple(t), tuple(t - n * depth), tuple(b - n * depth)], material, inside)
+
+
 def splat_chair(mesh, o, floor, use):
     """A plain wooden side chair: square legs, a seat board, back posts
     rising from the back legs and a wide back board with a curved top and
-    rounded ears (ROOM1000's desk chair), low side stretchers."""
+    rounded ears (ROOM1000's desk chair), low side stretchers. `slats` N
+    makes it a ladder-back instead: N arched rails between the posts, the
+    top one under the posts' tops, and `finials` turns a knob on each back
+    post (ROOM20A0's honey desk chair)."""
     x, z = o["at"]
     half = o.get("half", 240)
     facing = o.get("facing", "north")
@@ -280,6 +306,20 @@ def splat_chair(mesh, o, floor, use):
         outline.append((ear + ear * math.cos(t), h - ear + ear * math.sin(t)))
     outline.append((0.0, h - ear))
     origin = frame.at(10 + 35, lo, 0)
+    if o.get("finials"):
+        for w in (10, S - 10 - leg):
+            cx, _, cz = frame.at(10 + leg / 2, 0, w + leg / 2)
+            t = back_top + 20
+            mesh.lathe(cx, cz, [(leg * 0.6, t), (leg * 0.6, t - 12), (leg * 0.3, t - 30), (leg * 0.38, t - 50),
+                                (leg * 0.2, t - 70), (0, t - 78)], wood, segments=12)
+    if o.get("slats"):
+        n = int(o["slats"])
+        top = h - 20                                  # the top rail stops just under the posts' tops
+        tall = min(150.0, top / (2 * n))
+        for i in range(n):
+            v1 = top - i * top / n
+            ladder_slat(mesh, origin, tuple(frame.ew), (0.0, -1.0, 0.0), S, v1 - tall, v1, rise * 0.6, 30, wood)
+        return
     if not o.get("splat_width"):
         prism(mesh, outline, origin, tuple(frame.ew), (0, -1, 0), 30, wood)
         return
@@ -1704,15 +1744,25 @@ def skull(mesh, base, r, f, side, bone, hollow):
 def table_lamp(mesh, o, base, use):
     """A small table lamp (ROOM1080's cases): a round brass foot, a turned
     stem and a flared shade, its rim pleated in `pleats` soft points,
-    `height` tall from `base`; a glowing bulb inside the shade."""
+    `height` tall from `base`; a glowing bulb inside the shade. The shade
+    is `shade_height` deep (230) with its top `shade_top` (0.45) of its rim's
+    radius; a `stem` material other than the foot's turns the stem apart
+    (ROOM20A0: a dark baluster on a brass foot), `stem_scale` (1) its girth."""
     x, z = o["at"]
     h, r = o.get("height", 500), o.get("shade_radius", 170)
     brass, shade = use(o.get("material", "brass")), use(o.get("shade", "shade"))
-    mesh.lathe(x, z, [(80, base), (80, base - 15), (55, base - 30), (18, base - 50), (14, base - h * 0.45),
-                      (30, base - h * 0.5), (12, base - h * 0.55), (10, base - h + 150), (0, base - h + 140)], brass, segments=16)
+    k = o.get("stem_scale", 1.0)
+    stem = [(18 * k, base - 50), (14 * k, base - h * 0.45), (30 * k, base - h * 0.5), (12 * k, base - h * 0.55),
+            (10 * k, base - h + 150), (0, base - h + 140)]
+    foot = [(80, base), (80, base - 15), (55, base - 30)]
+    if "stem" in o:
+        mesh.lathe(x, z, foot + [(18 * k, base - 50), (0, base - 50)], brass, segments=16)
+        mesh.lathe(x, z, [(0, base - 50)] + stem, use(o["stem"]), segments=16)
+    else:
+        mesh.lathe(x, z, foot + stem, brass, segments=16)
     mesh.sphere((x, base - h + 210, z), 40, use("glow"), rings=4, segments=8)
     n, pleats = 24, o.get("pleats", 12)
-    top_r, bottom_y, top_y = r * 0.45, base - h + 230, base - h
+    top_r, bottom_y, top_y = r * o.get("shade_top", 0.45), base - h + o.get("shade_height", 230), base - h
 
     def ring(radius, y, wave):
         pts = []

@@ -67,6 +67,34 @@ class DeploymentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'layout'):
                 installer.verified_texture_caches(verified, manifest_path)
 
+    def test_raw_and_compact_lighting_cache_layouts(self):
+        import struct
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);name='room-v1-12345678-9abcdef0.bin';cache=root/name
+            verified=dict(snapshot_sha256='frozen',pairs=[dict(source='room1000')],
+                          files={'mods/Stage1/room1000.obj':'mesh','mods/Stage1/room1000.lights':'rig'})
+            row=dict(room='ROOM1000',mesh_sha256='mesh',rig_sha256='rig',cache=name,triangles=1)
+            manifest=root/'caches.json';light_bytes=6*128*128*4
+            def publish(version,stored):
+                header=struct.pack('<8I',0x424c3152,version,0x12345678,0x9abcdef0,3,stored,0,0)
+                # Layout validation is separate from the runtime payload checksum.
+                with cache.open('wb') as f:
+                    f.write(header+bytes(3*16))
+                    if stored:f.seek(32+3*16+stored-1);f.write(b'0')
+                row['sha256']=sha(cache)
+                manifest.write_text(json.dumps(dict(snapshot_sha256='frozen',rooms=[row])))
+            for version,stored in ((1,32*light_bytes),(1,64*light_bytes),(2,0),(2,3*light_bytes),(2,64*light_bytes)):
+                with self.subTest(version=version,stored=stored):
+                    publish(version,stored)
+                    self.assertEqual(list(installer.verified_caches(verified,manifest)),['lighting-cache/'+name])
+            for version,stored in ((1,3*light_bytes),(2,1),(2,65*light_bytes),(3,3*light_bytes)):
+                with self.subTest(version=version,stored=stored):
+                    publish(version,stored)
+                    with self.assertRaisesRegex(ValueError,'layout'):installer.verified_caches(verified,manifest)
+            cache.write_bytes(b'truncated');row['sha256']=sha(cache)
+            manifest.write_text(json.dumps(dict(snapshot_sha256='frozen',rooms=[row])))
+            with self.assertRaisesRegex(ValueError,'layout'):installer.verified_caches(verified,manifest)
+
     def test_offline_cache_rejects_changed_rig_and_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

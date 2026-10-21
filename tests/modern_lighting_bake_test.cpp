@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <unistd.h>
+#include <sys/stat.h>
 using namespace ModernLight;
 int main(){
     static_assert(sizeof(void*)==4,"game bake tests are 32-bit");
@@ -18,6 +19,10 @@ int main(){
     const BakeKey key=bakeKey(input);std::string path="/tmp/re1-bake-test-"+std::to_string(getpid())+".bin";
     writeBakeCache(path,key,direct);BakeResult cached;assert(readBakeCache(path,key,6,cached));
     assert(cached.cached && cached.atlas==direct.atlas);
+    {std::ifstream small(path,std::ios::binary|std::ios::ate);assert(small.tellg()<1024*1024);}
+    {std::fstream f(path,std::ios::in|std::ios::out|std::ios::binary);f.seekp(20);f.put(1);}
+    assert(!readBakeCache(path,key,6,cached)); // compact payload must contain whole light rows
+    writeBakeCache(path,key,direct);
     assert(!readBakeCache(path,key,3,cached));
     BakeInput changed=input;changed.frame.pos[0][0]=123;auto other=bakeKey(changed);assert(other.a!=key.a || other.b!=key.b);assert(!readBakeCache(path,other,6,cached));
     {std::fstream f(path,std::ios::in|std::ios::out|std::ios::binary);f.seekp(40);f.put('X');}
@@ -25,6 +30,28 @@ int main(){
     writeBakeCache(path,key,direct);assert(readBakeCache(path,key,6,cached));
     {std::ofstream f(path,std::ios::binary|std::ios::trunc);f<<"truncated";}
     assert(!readBakeCache(path,key,6,cached));std::remove(path.c_str());
+    // A valid pre-upgrade 32-light cache must migrate without rebaking AO or
+    // changing any existing depth sample, and its original file is preserved.
+    const std::string folder="/tmp/re1-bake-migrate-"+std::to_string(getpid());assert(mkdir(folder.c_str(),0700)==0);
+    BakeInput migration=input;migration.cacheDirectory=folder;
+    BakeResult legacy=direct;legacy.atlas.resize(6u*ShadowSize*32u*ShadowSize*4u);
+    const BakeKey legacyKey=legacyBakeKey32(migration);const auto legacyPath=bakeCachePath(migration,legacyKey);
+    const auto upgradedPath=bakeCachePath(migration,bakeKey(migration));assert(legacyPath!=upgradedPath);
+    // Genuine historical raw-v1 header/payload, not the new compact writer.
+    {BakeKey sum;sum.bytes(legacy.corners.data(),legacy.corners.size()*sizeof(BakeCorner));sum.bytes(legacy.atlas.data(),legacy.atlas.size());
+     unsigned int h[8]={0x424c3152u,1,legacyKey.a,legacyKey.b,(unsigned int)legacy.corners.size(),(unsigned int)legacy.atlas.size(),sum.a,sum.b};
+     std::ofstream old(legacyPath,std::ios::binary);old.write((const char*)h,sizeof(h));old.write((const char*)legacy.corners.data(),legacy.corners.size()*sizeof(BakeCorner));old.write((const char*)legacy.atlas.data(),legacy.atlas.size());assert(old.good());}
+    {std::ifstream large(legacyPath,std::ios::binary|std::ios::ate);assert(large.tellg()>12*1024*1024);}
+    BakeResult migrated;assert(bakeLighting(migration,generation,1,migrated));
+    assert(migrated.cached && migrated.atlas==direct.atlas);
+    for(size_t i=0;i<direct.corners.size();++i){assert(migrated.corners[i].ao==direct.corners[i].ao);assert(migrated.corners[i].normal.dot(direct.corners[i].normal)>.9999f);}
+    BakeResult retained;assert(readBakeCache(legacyPath,legacyKey,6,retained,32));assert(retained.atlas==legacy.atlas);
+    BakeResult upgraded;assert(readBakeCache(upgradedPath,bakeKey(migration),6,upgraded));assert(upgraded.atlas==direct.atlas);
+    {std::ifstream small(upgradedPath,std::ios::binary|std::ios::ate);assert(small.tellg()<1024*1024);}
+    std::remove(upgradedPath.c_str());
+    {std::fstream f(legacyPath,std::ios::in|std::ios::out|std::ios::binary);f.seekp(40);f.put('X');}
+    BakeResult badLegacy;assert(bakeLighting(migration,generation,1,badLegacy));assert(!badLegacy.cached);
+    std::remove(legacyPath.c_str());std::remove(upgradedPath.c_str());assert(rmdir(folder.c_str())==0);
     generation=2;BakeResult cancelled;assert(!bakeLighting(input,generation,1,cancelled));
     {
         BakeWorker worker;

@@ -31,6 +31,16 @@ scripts, scheduler stacks, input state or renderer objects.
   change supersedes old jobs without joining on the game thread. Large consumed
   buffers are also freed on workers. GPU resources remain render-thread owned.
   The optional GL 4.2 immutable-storage path retains a GL 3.3 fallback.
+- Unchanged rigs with up to 32 sources can migrate a valid old 32-source cache.
+  The reader verifies the old geometry/source key, checksum and corner data,
+  retains all existing samples and adds unused white atlas rows for the 64-source
+  layout. Compact storage omits those unused rows on disk and checks the
+  reconstructed payload on read. It writes a distinct new cache and leaves the old file intact. A
+  corrupt/mismatched old cache follows the normal worker bake path.
+- OpenGL uploads one std140 lighting frame after each lighting update and
+  reuses it across room/model draws, avoiding repeated large uniform arrays.
+- Fully occluded direct sources skip their capsule/BRDF work. Disabled source
+  scattering or zero extinction skips all four volumetric shadow marches.
 - Disabled optical coronas skip their GPU shadow samples entirely. Per-frame
   lighting, shadow lookup, materials and HDR bloom already execute on the GPU.
 - No room graphics load before a valid RDT camera or during FMV presentation.
@@ -186,3 +196,10 @@ Completed executable SHA256:
 `3346474a45b3687fa710ad15480e773cb0f4243d3d1e3f3e1bb65328b02b1159`.
 Generated experiment caches were pruned after verification; current source and
 installed cache files share storage. Authored assets, WIP and captures remain.
+
+## 2026-10-21 renderer component evidence
+
+See `room3d/qa/PHYSICAL_EMITTERS_20261021.md` for measured gallery frame times,
+verified32-source cache migration and the rejected64-emitter hall experiment.
+These checks preserve the selected B profile and do not constitute a room
+visual or gameplay sign-off.

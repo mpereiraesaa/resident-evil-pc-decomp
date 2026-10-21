@@ -8,6 +8,8 @@ from pathlib import Path
 import argparse, math, tomllib
 
 
+MAX_LIGHTS = 64
+
 def encode(profile, reading, dy=0):
     def numbers(values):
         values=list(values)
@@ -24,8 +26,8 @@ def encode(profile, reading, dy=0):
             intensity=light['strength']*profile['fixture_intensity'],
             radius=profile['fixture_radius'], flicker=profile['fixture_flicker'], phase=i*1.618))
     lights.extend(profile.get('light', []))
-    if not 1 <= len(lights) <= 32:
-        raise ValueError('a rig requires 1..32 lights; split the rig deliberately')
+    if not 1 <= len(lights) <= MAX_LIGHTS:
+        raise ValueError(f'a rig requires 1..{MAX_LIGHTS} lights; split the rig deliberately')
     for i,light in enumerate(lights):
         x,y,z=light['at']
         lines.append('light '+numbers([x,y+dy,z,light['range'],*light['color'],

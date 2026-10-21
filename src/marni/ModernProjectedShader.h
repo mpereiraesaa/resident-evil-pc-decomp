@@ -2,7 +2,7 @@
 // from the existing linear-depth ramp; face normals use screen derivatives.
 #pragma once
 #include "ModernLightingShader.h"
-inline std::string ModernProjectedPS(bool gl){std::string s=(gl?std::string("#version 330 core\n"):std::string())+ModernLightingShader(gl);
+inline std::string ModernProjectedPS(bool gl, bool uniformBlock=false){std::string s=(gl?std::string("#version 330 core\n"):std::string())+ModernLightingShader(gl,uniformBlock);
 s+=gl?R"(
 uniform sampler2D uTex;in vec2 vUV;in vec4 vCol;in float vDepth;out vec4 oCol;
 void main(){vec2 screen=vec2(gl_FragCoord.x,mlCamera[0].w-gl_FragCoord.y);float depth=vDepth;vec4 texel=texture(uTex,vUV);vec4 tint=vCol;

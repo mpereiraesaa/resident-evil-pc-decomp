@@ -55,6 +55,9 @@
     X(PFNGLGENVERTEXARRAYSPROC,        glGenVertexArrays)                      \
     X(PFNGLBINDVERTEXARRAYPROC,        glBindVertexArray)                      \
     X(PFNGLDELETEVERTEXARRAYSPROC,     glDeleteVertexArrays)                   \
+    X(PFNGLBINDBUFFERBASEPROC,         glBindBufferBase)                       \
+    X(PFNGLGETUNIFORMBLOCKINDEXPROC,   glGetUniformBlockIndex)                 \
+    X(PFNGLUNIFORMBLOCKBINDINGPROC,    glUniformBlockBinding)                  \
     X(PFNGLGENBUFFERSPROC,             glGenBuffers)                           \
     X(PFNGLBINDBUFFERPROC,             glBindBuffer)                           \
     X(PFNGLBUFFERDATAPROC,             glBufferData)                           \

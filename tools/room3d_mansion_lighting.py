@@ -11,7 +11,7 @@ import json
 import math
 import tomllib
 
-MAX_LIGHTS = 32
+from room3d_modern_lighting import MAX_LIGHTS
 
 
 def deep_merge(base, overlay):
@@ -44,7 +44,23 @@ def profile_path(directory, room):
     return Path(directory)/(room[:-1]+'0.toml')
 
 
-def collect_sources(reading, rdt):
+def sconce_emitters(entry, wall_point, inward):
+    """Actual bulb/flame centres for supported built fixtures, in world units."""
+    x,y,z=wall_point;dx,_,dz=inward
+    if entry.get('style')=='twin_globe':
+        scale=float(entry.get('scale',1))
+        return [[x+(dx*270-dz*side*270)*scale,y-228*scale,
+                 z+(dz*270+dx*side*270)*scale] for side in (-1,1)]
+    if entry.get('style') not in (None,''):
+        return None
+    sides=(-1,0,1) if entry.get('candles',3)==3 else (0,)
+    return [[x+dx*300-dz*side*240,y-(340 if side==0 else 220),
+             z+dz*300+dx*side*240] for side in sides]
+
+
+def collect_sources(reading, rdt, chandelier_sources="legacy"):
+    if chandelier_sources not in ("legacy", "geometry"):
+        raise ValueError("unknown chandelier source mode")
     # Use the actual builder's wall resolver and fixture placements. Building
     # the geometry/textures is unnecessary, and the caller's reading is untouched.
     from room3d_reading import Builder, SIDES
@@ -80,12 +96,39 @@ def collect_sources(reading, rdt):
             source['at']=[x+inward[0]*offset,y+(150 if kind=='wall_lamp' else 0),z+inward[2]*offset]
             source['inward']=list(inward)
             source['wall_plane']=[x,y,z]
+            if kind=='sconce':
+                positions=sconce_emitters(entry,[x,y,z],inward)
+                if positions is not None:source['emitter_positions']=positions
         sources.append(source)
+    if chandelier_sources == "geometry":
+        for index,entry in enumerate(reading.get('chandelier',[])):
+            if entry.get('style') != 'candle':
+                continue
+            group=[source for source in sources if source['ref'].startswith(f'chandelier.{index}.bulb.')]
+            if not group:
+                raise ValueError('candle chandelier has no legacy energy reference')
+            count=entry.get('arms',entry.get('globes',5))
+            if not isinstance(count,int) or count < 1 or count > MAX_LIGHTS:
+                raise ValueError('invalid candle chandelier arm count')
+            # Match candle_chandelier: half-step arm angles; flame centre y-22.
+            # Frosted shades sit on the pan at y+160 and reach y-102.
+            y=entry['y']+(23 if entry.get('shades') else -22)
+            radius=entry.get('radius',260);cx,cz=entry['at']
+            energy=sum(source['strength'] for source in group)
+            replacements=[]
+            for arm in range(count):
+                angle=math.tau*(arm+.5)/count+entry.get('phase',0)
+                source=copy.deepcopy(group[0])
+                source.update(ref=f'chandelier.{index}.bulb.{arm}',
+                              at=[cx+radius*math.cos(angle),y,cz+radius*math.sin(angle)],
+                              strength=energy/count,placement='candle_chandelier geometry')
+                replacements.append(source)
+            first=sources.index(group[0]);sources[first:first+len(group)]=replacements
     return sources
 
 
 def calibrate(profile, sources):
-    result=[]
+    result=[];fixture_index=0
     for source in sources:
         ref=source['ref'];kind=source['kind']
         settings=deep_merge(profile,profile.get('kind',{}).get(kind,{}))
@@ -102,13 +145,28 @@ def calibrate(profile, sources):
                    intensity=float(settings.get('intensity',source['strength']*settings['fixture_intensity'])),
                    radius=float(settings.get('radius',settings['fixture_radius'])),
                    flicker=float(settings.get('flicker',settings['fixture_flicker'])),
-                   phase=float(settings.get('phase',len(result)*1.618)))
+                   phase=float(settings.get('phase',fixture_index*1.618)))
         if kind=='window' and 'inward' in source and settings.get('spot',True):
             light['direction']=[source['inward'][0],settings.get('downward',.35),source['inward'][2]]
             light['cone']=settings.get('cone',.2)
         if 'direction' in settings:
             light['direction']=settings['direction'];light['cone']=settings.get('cone',.2)
-        result.append(light)
+        mode=settings.get('emitters','point')
+        if mode not in ('point','geometry'):
+            raise ValueError(f'unknown emitter mode for {ref}: {mode}')
+        if mode=='geometry':
+            positions=source.get('emitter_positions')
+            if not positions:
+                raise ValueError(f'no physical emitter geometry for {ref}')
+            for index,position in enumerate(positions):
+                child=copy.deepcopy(light)
+                child.update(ref=f'{ref}.bulb.{index}',fixture_ref=ref,
+                             at=[float(v)+float(d) for v,d in zip(position,offset)],
+                             intensity=light['intensity']/len(positions))
+                result.append(child)
+        else:
+            result.append(light)
+        fixture_index+=1
     unknown=set(profile.get('override',{}))-{s['ref']for s in sources}
     if unknown:
         raise ValueError(f'unknown fixture overrides: {sorted(unknown)}')
@@ -131,7 +189,7 @@ def resolve_profile(path, readings, assets):
     profile=load_profile(path);source=profile['source']
     reading=load_reading(Path(readings)/(source+'.toml'))
     rdt=Path(assets)/'USA'/f'Stage{source[4]}'/(source+'.RDT')
-    sources=collect_sources(reading,rdt)
+    sources=collect_sources(reading,rdt,profile.get("chandelier_sources","legacy"))
     return profile,sources,calibrate(profile,sources)
 
 

@@ -235,6 +235,7 @@ character models and the caches; unset means the default.
 | `RE1_TEXTURE_CACHE_DIR`, `RE1_LIGHTING_CACHE_DIR` | `texture-cache/`, `lighting-cache/` beside the executable | Cache folders. |
 | `RE1_ROOM3D_KEEP_MASKS` | off | Set to keep the original mask sprites over a 3D room. |
 | `RE1_PROFILE` | off | `1` logs frame timings. |
+| `RE1_GPU_PROFILE` | off | `1` logs asynchronous D3D11 GPU timestamp intervals for modern room rendering, fog, tone mapping and SMAA. Windows backend only; diagnostic measurements, not display scanout timings. |
 
 The rest drive tools: `RE1_MODEL_VIEW*` and `RE1_ENTITY_OBJ_EXPORT_*` the model
 viewer (`docs/MODEL_VIEWER.md`); `RE1_QA*` the QA autopilot

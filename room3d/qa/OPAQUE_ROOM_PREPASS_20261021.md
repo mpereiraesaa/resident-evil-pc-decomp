@@ -82,6 +82,11 @@ separates verified blocked texture generators from active competing work.
 Actual-settings evidence is under the sibling `room208-lighting-play-960/`.
 The owner's cloth/head limitations remain explicit.
 
+Later timestamp profiling found that both the play folder and private fixture
+request SMAA1 but lack its supporting HLSL asset, so effective SMAA is off in
+both. These results match that present install, not an active-SMAA target.
+See GPU_PASS_TIMING_20261021.md for the diagnostic and remaining scope.
+
 The corrected actual-settings repeat completed 11/11 commands with zero active
 competing-workload observations. It explicitly loaded HD skin/misc overrides and
 logged a 1280x960 prepass. Camera 0/1 medians were 59.4/55.0 FPS, minima

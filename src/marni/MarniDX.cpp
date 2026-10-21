@@ -241,7 +241,98 @@ struct TexSlot {
 // ============================================================================
 // MarniDX::Impl - all D3D11 ownership lives here.
 // ============================================================================
+// Port-only diagnostic. Timestamp queries are polled without flushing or waiting;
+// a busy ring drops a measurement rather than stalling the game. Disabled by default.
+struct ModernGpuProfile {
+    enum { Count = 10, Ring = 8 };
+    struct Slot {
+        ID3D11Query* disjoint = nullptr;
+        ID3D11Query* stamp[Count] = {};
+        unsigned mask = 0;
+        bool pending = false;
+    } slots[Ring];
+    int active = -1, samples = 0;
+    bool tried = false, ready = false;
+    double sums[Count] = {}, peaks[Count] = {};
+
+    void release() {
+        for (auto& slot : slots) {
+            if (slot.disjoint) slot.disjoint->Release();
+            for (auto* query : slot.stamp) if (query) query->Release();
+            slot = Slot();
+        }
+        active = -1; tried = ready = false; samples = 0;
+        for (int i = 0; i < Count; ++i) sums[i] = peaks[i] = 0;
+    }
+    void poll(ID3D11DeviceContext* context) {
+        for (auto& slot : slots) {
+            if (!slot.pending) continue;
+            D3D11_QUERY_DATA_TIMESTAMP_DISJOINT clock = {};
+            HRESULT result = context->GetData(slot.disjoint, &clock, sizeof(clock), D3D11_ASYNC_GETDATA_DONOTFLUSH);
+            if (result == S_FALSE) continue;
+            if (FAILED(result) || clock.Disjoint || !clock.Frequency) { slot.pending = false; continue; }
+            UINT64 ticks[Count] = {};
+            bool available = true;
+            for (int i = 0; i < Count; ++i) {
+                if (!(slot.mask & (1u << i))) continue;
+                result = context->GetData(slot.stamp[i], &ticks[i], sizeof(ticks[i]), D3D11_ASYNC_GETDATA_DONOTFLUSH);
+                if (result != S_OK) { available = false; break; }
+            }
+            if (!available) continue;
+            slot.pending = false;
+            for (int i = 1; i < Count; ++i) if (!(slot.mask & (1u << i))) ticks[i] = ticks[i - 1];
+            bool ordered = true;
+            for (int i = 1; i < Count; ++i) if (ticks[i] < ticks[i - 1]) ordered = false;
+            if (!ordered) continue;
+            for (int i = 0; i < Count; ++i) {
+                double ms = (double)(ticks[i ? i : Count - 1] - ticks[i ? i - 1 : 0]) * 1000.0 / (double)clock.Frequency;
+                sums[i] += ms; if (ms > peaks[i]) peaks[i] = ms;
+            }
+            if (++samples == 60) {
+                dbg_printf("[gpu-profile] samples=%d total %.3f max %.3f ms; setup %.3f prepass %.3f room %.3f models %.3f fog-low %.3f fog-composite %.3f tone %.3f ui %.3f smaa %.3f\n",
+                    samples, sums[0]/samples, peaks[0], sums[1]/samples, sums[2]/samples,
+                    sums[3]/samples, sums[4]/samples, sums[5]/samples, sums[6]/samples,
+                    sums[7]/samples, sums[8]/samples, sums[9]/samples);
+                samples = 0;
+                for (int i = 0; i < Count; ++i) sums[i] = peaks[i] = 0;
+            }
+        }
+    }
+    void begin(ID3D11Device* device, ID3D11DeviceContext* context) {
+        static const bool enabled = [](){ const char* v = std::getenv("RE1_GPU_PROFILE"); return v && v[0] == '1'; }();
+        if (!enabled || active >= 0) return;
+        if (!tried) {
+            tried = true; ready = true;
+            for (auto& slot : slots) {
+                D3D11_QUERY_DESC desc = {D3D11_QUERY_TIMESTAMP_DISJOINT, 0};
+                if (FAILED(device->CreateQuery(&desc, &slot.disjoint))) { ready = false; break; }
+                desc.Query = D3D11_QUERY_TIMESTAMP;
+                for (auto& query : slot.stamp) if (FAILED(device->CreateQuery(&desc, &query))) { ready = false; break; }
+                if (!ready) break;
+            }
+            dbg_printf("[gpu-profile] asynchronous D3D11 timestamp ring %s\n", ready ? "ready" : "unavailable");
+        }
+        if (!ready) return;
+        poll(context);
+        for (int i = 0; i < Ring; ++i) if (!slots[i].pending) {
+            active = i; slots[i].mask = 0;
+            context->Begin(slots[i].disjoint); mark(context, 0); break;
+        }
+    }
+    void mark(ID3D11DeviceContext* context, int index, bool first = false) {
+        if (active < 0) return;
+        auto& slot = slots[active];
+        if (first && (slot.mask & (1u << index))) return;
+        context->End(slot.stamp[index]); slot.mask |= 1u << index;
+    }
+    void end(ID3D11DeviceContext* context) {
+        if (active < 0) return;
+        context->End(slots[active].disjoint); slots[active].pending = true; active = -1;
+    }
+};
+
 struct MarniDX::Impl {
+    ModernGpuProfile gpuProfile;
     // core device
     ID3D11Device*           device    = nullptr;
     ID3D11DeviceContext*    context   = nullptr;
@@ -1072,6 +1163,7 @@ void MarniDX::Impl::ReleaseAllTextures()
 
 void MarniDX::Impl::ReleaseAllState()
 {
+    gpuProfile.release();
     if (context) context->ClearState();
     ReleaseFrameInterpolation();
     ReleaseSmaa();
@@ -1750,7 +1842,10 @@ void MarniDX::Present()
     Impl* p = m_pImpl;
     if (!p || !p->swapChain) return;
 
+    p->gpuProfile.mark(p->context, 8);
     if (p->smaaEnabled) p->RenderSmaa();
+    p->gpuProfile.mark(p->context, 9);
+    p->gpuProfile.end(p->context);
     SaveTestShot(this);
     // Opt-in (RE1_TEST_FPS=1): log presented frames per second every 2 s.
     static const bool fpsLog = std::getenv("RE1_TEST_FPS") != nullptr;
@@ -2648,6 +2743,8 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
     if (!vb || !ib || !p->meshVS || !p->meshPS || !p->meshViewCB || !p->meshDrawCB)
         return false;
 
+    p->gpuProfile.mark(p->context, 1, true);
+
     float cb[16 + 24] = {};
     BuildPresentationMatrix(cb, p);
     for (int i = 0; i < 3; ++i) {
@@ -2706,6 +2803,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
         }
         if(target)target->Release();if(depth)depth->Release();
     }
+    p->gpuProfile.mark(p->context, 2);
     for (int d = 0; d < drawCount; ++d) {
         const MarniMeshDraw& draw = draws[d];
         if (draw.count == 0) continue;
@@ -2733,6 +2831,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
         p->context->DrawIndexed(draw.count, draw.first, 0);
     }
 
+    p->gpuProfile.mark(p->context, 3);
     ID3D11ShaderResourceView* noOcclusion=nullptr;p->context->PSSetShaderResources(2,1,&noOcclusion);
     // Leave the pipeline in the 2D state the rest of the renderer expects.
     ID3D11Buffer* none[2] = { nullptr, nullptr };
@@ -3053,6 +3152,7 @@ bool MarniDX::BeginModernWorld(){
   if(FAILED(p->device->CreateTexture2D(&td,nullptr,&p->modernScene))||FAILED(p->device->CreateRenderTargetView(p->modernScene,nullptr,&p->modernRT))||FAILED(p->device->CreateShaderResourceView(p->modernScene,nullptr,&p->modernSRV)))return false;
   p->modernW=p->width;p->modernH=p->height;
  }
+ p->gpuProfile.begin(p->device,p->context);
  ID3D11ShaderResourceView* none=nullptr;p->context->PSSetShaderResources(0,1,&none);
  if(p->modernFrame.env[2]>0&&p->modernFrame.fog[3]>0)PrepareModernFog(p);
  ModernLight::configureFogPipeline(p->modernFrame,p->fogReady&&p->modernCB,true,p->width,p->height);
@@ -3063,6 +3163,7 @@ bool MarniDX::BeginModernWorld(){
 }
 void MarniDX::EndModernWorld(){
  Impl*p=m_pImpl;if(!p||!p->modernWorld)return;p->modernWorld=false;
+ p->gpuProfile.mark(p->context,4);
  ID3D11RenderTargetView* target=p->smaaEnabled?p->smaaSceneRTV:p->rtv;ID3D11ShaderResourceView* scene=p->modernSRV;
  p->context->OMSetRenderTargets(0,nullptr,nullptr);
  p->context->VSSetShader(p->modernPostVS,nullptr,0);p->context->IASetInputLayout(nullptr);p->context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -3078,15 +3179,18 @@ void MarniDX::EndModernWorld(){
   p->context->OMSetRenderTargets(1,&p->fogRT,nullptr);p->context->PSSetShader(p->fogPS,nullptr,0);
   ID3D11ShaderResourceView* shadow=p->modernShadows>0&&p->modernShadows<MARNI_MAX_TEXTURES?p->slots[p->modernShadows].srv:p->whiteSRV;
   ID3D11ShaderResourceView* inputs[]={p->fogDepthSRV,shadow};p->context->PSSetShaderResources(0,2,inputs);p->context->PSSetSamplers(0,1,&p->sampPoint);p->context->PSSetSamplers(1,1,&p->sampPoint);p->context->Draw(3,0);
+  p->gpuProfile.mark(p->context,5);
   p->context->OMSetRenderTargets(1,&p->fogCompositeRT,nullptr);viewport.Width=(float)p->width;viewport.Height=(float)p->height;scissor.right=p->width;scissor.bottom=p->height;p->context->RSSetViewports(1,&viewport);p->context->RSSetScissorRects(1,&scissor);
   p->context->PSSetShader(p->fogCompositePS,nullptr,0);ID3D11ShaderResourceView* composite[]={p->modernSRV,shadow,p->fogDepthSRV,p->fogSRV};p->context->PSSetShaderResources(0,4,composite);p->context->Draw(3,0);
   ID3D11ShaderResourceView* none[4]={};p->context->PSSetShaderResources(0,4,none);p->context->OMSetRenderTargets(0,nullptr,nullptr);
   p->context->RSSetViewports(viewportCount,&savedViewport);p->context->RSSetScissorRects(scissorCount,&savedScissor);scene=p->fogCompositeSRV;
  }
+ p->gpuProfile.mark(p->context,6);
  p->context->OMSetRenderTargets(1,&target,nullptr);
  float values[]={1.f/p->width,1.f/p->height,p->modernFrame.env[1],p->modernFrame.effects[0]};D3D11_MAPPED_SUBRESOURCE m={};
  if(SUCCEEDED(p->context->Map(p->modernPostCB,0,D3D11_MAP_WRITE_DISCARD,0,&m))){memcpy(m.pData,values,sizeof(values));p->context->Unmap(p->modernPostCB,0);}
  p->context->PSSetShader(p->modernPostPS,nullptr,0);p->context->PSSetConstantBuffers(0,1,&p->modernPostCB);p->context->PSSetShaderResources(0,1,&scene);p->context->PSSetSamplers(0,1,&p->sampLinear);p->context->Draw(3,0);
  ID3D11ShaderResourceView* none=nullptr;p->context->PSSetShaderResources(0,1,&none);p->context->OMSetRenderTargets(1,&target,p->depthStencilView);
  ModernLight::configureFogPipeline(p->modernFrame,p->fogReady,false,p->width,p->height);
+ p->gpuProfile.mark(p->context,7);
 }

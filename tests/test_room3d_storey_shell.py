@@ -38,6 +38,34 @@ class StoreyShellTests(unittest.TestCase):
                         boundary.append(points)
             self.assertEqual(bool(boundary), not is_open)
 
+    def test_shell_open_ceiling_is_every_zones_default(self):
+        def lids(shell_open, zone_open):
+            original, _ = build('[[zone]]\nbox=[7074,2250,10000,8136]\n')
+            reading = original.reading
+            reading['shell'].update(auto_ceiling=False, cornice=0, skirting=0)
+            if shell_open is not None:
+                reading['shell']['open_ceiling'] = shell_open
+            if zone_open is not None:
+                reading['zone'][1]['open_ceiling'] = zone_open
+            builder = Builder(reading, ASSETS/'Stage4/ROOM4020.RDT')
+            builder.shell()
+            vs, xs = [], []
+            for line in builder.mesh.lines:
+                if line.startswith('v '):
+                    vs.append(tuple(map(float, line.split()[1:4])))
+                elif line.startswith('f '):
+                    points = [vs[int(ref.split('/')[0])-1] for ref in line.split()[1:]]
+                    # a lid: level and above the floor (the first zone's
+                    # ceiling comes from the room, the second's from the shell)
+                    if len({p[1] for p in points}) == 1 and points[0][1] < 0:
+                        xs += [p[0] for p in points]
+            return (min(xs), max(xs)) if xs else None
+        self.assertEqual(lids(None, None), (1764, 10000))
+        self.assertIsNone(lids(True, None))
+        # A zone still overrides the shell, either way.
+        self.assertEqual(lids(True, False), (7074, 10000))
+        self.assertEqual(lids(False, True), (1764, 7074))
+
     def test_explicit_stair_fill_translates_with_its_treads(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

@@ -1410,8 +1410,9 @@ class Builder:
                 mesh.rect((x0, floor, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, fm)
             ceiling = zone.get("ceiling", shell.get("ceiling", -6000))
             # `open_ceiling`: its walls stop at `ceiling`, nothing closes it
-            # (a lower level open to the level above over a void).
-            if ceiling is not None and not zone.get("open_ceiling"):
+            # (a lower level open to the level above over a void, or a yard
+            # open to the sky: [shell] open_ceiling sets every zone's default).
+            if ceiling is not None and not zone.get("open_ceiling", shell.get("open_ceiling", False)):
                 group = zone.get("ceiling_group", "ceiling")
                 above = self._cameras_above(zone, ceiling)
                 if above and "ceiling_group" not in zone:
@@ -1547,7 +1548,7 @@ class Builder:
                 # An open lower ceiling is a wall-height limit, not a
                 # ceiling edge: there is no soffit to close up to its neighbour.
                 lower = zone if ci > cj else other
-                if lower.get("open_ceiling"):
+                if lower.get("open_ceiling", shell.get("open_ceiling", False)):
                     continue
                 ox0, oz0, ox1, oz1 = other["box"]
                 lo, hi = (ci, cj) if ci > cj else (cj, ci)  # lo is the lower ceiling (less negative)

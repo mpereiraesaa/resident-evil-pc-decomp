@@ -1,7 +1,8 @@
-# ROOM10A0 / ROOM60A0 finite-globe lighting candidate
+# ROOM10A0 / ROOM60A0 finite-globe lighting handoff
 
-Status: native visual component reviewed; performance, publication and install
-remain pending. This is not whole-room acceptance.
+Status: lighting handoff #84 installed and verified from main 8a1a83f.
+This is not whole-room acceptance; painting geometry and global performance
+work remain open.
 
 The four visible opal gas globes are the only fixtures. Their physical centres
 and radii come from the built `globe_lamp` geometry. Sixteen interior samples per
@@ -39,9 +40,42 @@ Evidence (private worktree build directory):
 `*-native-area-candidate-2`, `review-candidate-2.json`, ray audit, bake logs and
 receipts. Candidate executable SHA256:
 `003207a336ba5f7215fae0c36805ff2b658aa5066be5bbca3059f44bb2be0e53`.
-This includes the privately validated deferred-source-fog renderer; the lighting
-must not be installed until its performance and publication gates pass.
+The installed current-main renderer is SHA256
+`5ff5681dc9b548c17288ef367049936d5d6e7aeb7d7f58201ea8141f4a22d71b`,
+separately checked on both hall storeys (9/9 each, all four full images reviewed).
+Its code sections match the final repeat build; the earlier prototype remains
+identified above for historical evidence.
 
 Still wrong: painting hangs flat and a little smaller than the original art's
 forward-tilted painting (geometry owner's known limitation). No geometry,
 material, collision, story or full gameplay sign-off is claimed by this report.
+
+
+Final fixed-view measurements (first two profiling windows discarded):
+
+| Camera | Median FPS | Maximum CPU entry-to-Present interval |
+|---|---:|---:|
+| 0 | 60.2 | 33.51 ms |
+| 1 | 60.1 | 32.06 ms |
+| 2 | 60.2 | 34.31 ms |
+| 3 | 60.1 | 25.28 ms |
+| 4 | 60.2 | 34.46 ms |
+
+All measured holds have clear competing-workload audits. The final two-view
+repeat had a deer unit subset during startup, ending 19.04 seconds before its
+first capture; the complete measured interval plus a two-second guard was clear.
+Its full session is not called quiet. Earlier contaminated view samples remain
+excluded. These are frozen-actor fixed-camera component measurements, not display
+scanout timestamps or whole-room gameplay/performance sign-off.
+
+Installation: four lighting/provenance aliases (10a0/1, 60a0/1), matching baked
+cache. Backup `backup-20261021-030028-fog-lighting-10a0`; nine files changed,
+already-installed current-main executable verified and retained. Separate
+executable backup `backup-20261021-025637-exe-fog-8a1a83f`. All ten plan hashes
+and 38 geometry/material preimages verified afterward. Hall B remains unchanged.
+No room geometry, materials, configuration or other room lighting was installed.
+Receipts and final `performance-review.json` are with the private evidence above.
+
+Validation: 804 tests from clean committed snapshot 4557abe, 25 affected
+lighting/deployment tests, platform boundary, Windows and Linux builds, nine
+DXBC cache checks, C++ layout/cache checks and both GPU/native renderer gates.

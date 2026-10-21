@@ -1,7 +1,8 @@
 # Deferred source fog: renderer validation
 
-Status: renderer validation passed, including the full committed-snapshot
-suite and Windows build. Final corridor timing and installation remain pending.
+Status: renderer published on main 8a1a83f and installed with backup after
+fresh current-main native checks. Corridor lighting handoff #84 is installed;
+whole-game pacing and hall shadow fixes remain open.
 
 The four source-scattering marches now run in a quarter-width/height RGBA16F
 pass after opaque room geometry and actors. Depth-aware reconstruction rejects
@@ -74,6 +75,15 @@ Committed snapshot 4557abe passed 804 Room3D tests in 392.688 seconds,
 25 affected lighting/deployment tests, platform-boundary checks and the Windows
 build. Linux and Windows runtime code is unchanged by this report. Publication
 follows the latest-main merge and these gates; installation is recorded separately.
-ROOM10A timing views 1/2 overlapped another unit subset and are being repeated;
-views 0/3/4 were clear, median 60.2/60.1/60.2 FPS, maximum CPU present intervals
-33.51/25.28/34.46 ms. No whole-room performance acceptance is claimed yet.
+ROOM10A timing views 1/2 were repeated after overlapping runs were excluded.
+All five measured views now hold median 60.1–60.2 FPS, maximum CPU presentation
+intervals 25.28–34.46 ms. Details and startup-versus-measurement audit are in
+ROOM10A0_LIGHTING_20261021.md. Whole-room gameplay/performance remains open.
+
+Fresh current-main Windows build SHA256:
+`5ff5681dc9b548c17288ef367049936d5d6e7aeb7d7f58201ea8141f4a22d71b`.
+This exact file passed both selected-B hall storeys, 9/9 commands each; all
+four full images were reviewed before executable-only installation. Backup:
+`backup-20261021-025637-exe-fog-8a1a83f`. Eight hall rig hashes remained identical.
+The lighting transaction afterward retained that executable and installed only
+10A/60A aliases/cache. Receipts are in the private evidence directories above.

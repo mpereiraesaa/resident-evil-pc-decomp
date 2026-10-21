@@ -18,6 +18,7 @@
 #include "TmdRenderer.h"
 #include "dc/ArrangeStages.h"
 #include <chrono>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -59,6 +60,7 @@ struct Vertex {
 struct Triangle {
     Vertex v[3];
     int material;
+    unsigned int object; // Port-only authored OBJ object/group identity for alpha sorting.
     unsigned int hiddenCameras;
     bool shell;   // wall/floor/ceiling/door/gallery/stair geometry (camera collision)
     bool walkSurface; // Port-only support category; upward normal checked at query time.
@@ -170,9 +172,15 @@ int MeshViewKey(bool roomMaterials, bool followCamera, unsigned int camera)
     return camera < 32 ? (int)camera : kFixedNoSlot;
 }
 struct MeshView {
+    struct TransparentDraw {
+        MarniMeshDraw draw;
+        unsigned int object;
+        float center[3];
+    };
     bool built;
     int indices;
     std::vector<MarniMeshDraw> draws;
+    std::vector<TransparentDraw> transparent;
 };
 int s_meshVertices = 0;
 // Port-only modern scene data; ordinary owned state, outside original wipe block.
@@ -187,6 +195,11 @@ RoomCameraBasis s_lightingCamera;
 float s_lightingTime=0;
 bool s_meshFailed = false;
 MeshView s_meshViews[kMeshViews];
+// Port-only state for the second room pass, consumed in the same scene replay.
+bool s_roomPassReady = false, s_roomPassGpu = false;
+RoomCameraBasis s_roomPassCamera;
+MarniMeshView s_roomPassView;
+int s_roomPassKey = 0;
 // Room3D_Raycast's grid over the floor plan: per cell, the triangles whose
 // XZ bounds touch it (start[c]..start[c + 1] in items); stamp marks the
 // triangles one ray has already tested.
@@ -1246,6 +1259,7 @@ bool LoadRoomMesh()
             s_meshViews[k].built = false;
             s_meshViews[k].indices = 0;
             s_meshViews[k].draws.clear();
+            s_meshViews[k].transparent.clear();
         }
         s_hasProjection = false;
         s_triangles.clear();
@@ -1320,6 +1334,7 @@ bool LoadRoomMesh()
     size_t cornerBase = 0;
     size_t faceIndex = 0;
     unsigned int hiddenCameras = 0;
+    unsigned int currentObject = 0;
     bool currentShell = true;   // geometry before any group line is the shell
     bool currentWalkSurface = true;
     static const char kDefaultMaterial[] = "default";
@@ -1334,9 +1349,22 @@ bool LoadRoomMesh()
         ++lineNumber;
         size_t tokenOffset = 0;
         TextToken kind;
+        // Builder object labels are comments, so inspect them before the
+        // ordinary token reader (which deliberately stops at '#'). Standard
+        // OBJ o/g boundaries below provide an equivalent fallback identity.
+        while (tokenOffset < line.size && (line.data[tokenOffset] == ' ' ||
+               line.data[tokenOffset] == '\t')) ++tokenOffset;
+        if (tokenOffset < line.size && line.data[tokenOffset] == '#') {
+            ++tokenOffset;
+            if (NextToken(line, &tokenOffset, &kind) && TokenEquals(kind, "obj"))
+                ++currentObject;
+            continue;
+        }
         if (!NextToken(line, &tokenOffset, &kind)) continue;
 
+        if (TokenEquals(kind, "o")) { ++currentObject; continue; }
         if (TokenEquals(kind, "g")) {
+            ++currentObject;
             hiddenCameras = 0;
             currentShell = false;
             currentWalkSurface = false;
@@ -1446,6 +1474,7 @@ bool LoadRoomMesh()
                     }
                 }
                 tri.material = materialIndex;
+                tri.object = currentObject;
                 tri.hiddenCameras = hiddenCameras;
                 tri.shell = currentShell;
                 tri.walkSurface = currentWalkSurface;
@@ -1914,7 +1943,7 @@ bool UploadMeshVertices(bool lit)
             for(const auto& t:s_triangles){
                 const Material& m=s_materials[t.material];ModernLight::BakeTriangle item;
                 item.material=(unsigned int)t.material;
-                item.caster=!(strstr(m.name,"glass") || strstr(m.name,"glow") || m.surface[3]>0);
+                item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || m.surface[3]>0);
                 for(int k=0;k<3;++k)item.p[k]={t.v[k].x,t.v[k].y,t.v[k].z};
                 input.triangles.push_back(item);
             }
@@ -1951,7 +1980,7 @@ bool UploadMeshVertices(bool lit)
             const float r=lit?(m.diffuseMap[0]?1:m.r):v.r;
             const float g=lit?(m.diffuseMap[0]?1:m.g):v.g;
             const float blue=lit?(m.diffuseMap[0]?1:m.b):v.b;
-            vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,v.tu,v.tv,v.du,v.dv,r,g,blue,v.a,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
+            vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,v.tu,v.tv,v.du,v.dv,r,g,blue,v.a*m.opacity,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
         }
     }
     MarniHandle atlas=0;
@@ -1989,6 +2018,9 @@ bool BuildMeshView(int key, MeshView* view)
 
     struct Group { MarniMeshDraw draw; std::vector<unsigned int> indices; };
     std::map<unsigned long long, Group> groups;   // ordered by pass, then state
+    std::map<std::pair<unsigned int, unsigned int>, Group> transparent;
+    struct Center { double sum[3] = {}; size_t corners = 0; };
+    std::map<unsigned int, Center> centers;
     const auto add = [&](unsigned int pass, size_t tri, MarniHandle tex, MarniSampler sampler,
                          MarniBlend blend, MarniMeshShading shading, int uvSet, bool cull) {
         const unsigned long long id = ((unsigned long long)pass << 40) |
@@ -2009,6 +2041,26 @@ bool BuildMeshView(int key, MeshView* view)
         // The free camera drops shell faces turned away from it (rasterizer
         // culling); props stay two-sided.
         const bool cull = modern && tri.shell;
+        const Material& material = s_materials[tri.material];
+        if (material.opacity < 1.0f) {
+            if (material.opacity <= 0.0f) continue;
+            const auto key = std::make_pair(tri.object, (unsigned int)tri.material * 2 + (cull ? 1u : 0u));
+            Group& group = transparent[key];
+            if (group.indices.empty()) {
+                group.draw = {0, 0, material.texture, material.sampler,
+                              MARNI_BLEND_ALPHA, MARNI_MESH_TINTED, 0, false, cull};
+                memcpy(group.draw.surface, material.surface, sizeof(group.draw.surface));
+            }
+            Center& center = centers[tri.object];
+            for (unsigned int k = 0; k < 3; ++k) {
+                group.indices.push_back((unsigned int)i * 3 + k);
+                center.sum[0] += tri.v[k].x;
+                center.sum[1] += tri.v[k].y;
+                center.sum[2] += tri.v[k].z;
+                ++center.corners;
+            }
+            continue; // No opaque, projected-background or detail overlay for glass.
+        }
         const int projection = tri.projection;
         if (reconstructed && projection >= 0 &&
                 s_projectionTextures[projection] != MARNI_NULL_HANDLE) {
@@ -2041,12 +2093,24 @@ bool BuildMeshView(int key, MeshView* view)
 
     std::vector<unsigned int> indices;
     view->draws.clear();
+    view->transparent.clear();
     for (auto& entry : groups) {
         MarniMeshDraw draw = entry.second.draw;
         draw.first = (unsigned int)indices.size();
         draw.count = (unsigned int)entry.second.indices.size();
         indices.insert(indices.end(), entry.second.indices.begin(), entry.second.indices.end());
         view->draws.push_back(draw);
+    }
+    for (auto& entry : transparent) {
+        MeshView::TransparentDraw item = {};
+        item.object = entry.first.first;
+        item.draw = entry.second.draw;
+        item.draw.first = (unsigned int)indices.size();
+        item.draw.count = (unsigned int)entry.second.indices.size();
+        indices.insert(indices.end(), entry.second.indices.begin(), entry.second.indices.end());
+        const Center& center = centers[item.object];
+        for (int k = 0; k < 3; ++k) item.center[k] = (float)(center.sum[k] / center.corners);
+        view->transparent.push_back(item);
     }
     view->built = true;
     view->indices = indices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
@@ -2073,8 +2137,6 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
         s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
         return false;
     }
-    if (view.draws.empty()) return true;
-
     MarniMeshView params;
     for (int i = 0; i < 3; ++i) {
         params.from[i] = camera.from[i];
@@ -2092,9 +2154,12 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
     params.depthScale = (DepthNdc(2000.0f) - DepthNdc(1000.0f)) / 1000.0f;
     params.depthOffset = DepthNdc(1000.0f) - 1000.0f * params.depthScale;
     params.shade = s_activeShade;
+    s_roomPassView = params;
+    s_roomPassKey = key;
     s_lighting.frame.screen[0]=focal*scaleX;s_lighting.frame.screen[1]=focal*scaleY;s_lighting.frame.screen[2]=centerX;s_lighting.frame.screen[3]=centerY;
     DWORD width=0,height=0;Marni_DX()->GetBackBufferSize(&width,&height);s_lighting.frame.camera[0][3]=(float)height;
     if(s_modernLit){Marni_DX()->SetModernLighting(s_lighting.frame,s_shadowAtlas);if(!Marni_DX()->BeginModernWorld()){s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}}
+    if (view.draws.empty()) return true; // Glass-only views still establish the lit world target.
     const bool drawn=Marni_DX()->DrawMesh(vertices, view.indices, params,
                                 view.draws.data(), (int)view.draws.size());
     if(!drawn && s_modernLit){Marni_DX()->EndModernWorld();s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);}
@@ -2227,6 +2292,7 @@ bool Room3D_SuppressRoomMasks(void)
 
 void Room3D_Render(void)
 {
+    s_roomPassReady = s_roomPassGpu = false;
     s_modernLit=false;
     if(Marni_DX()) Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
     if (!Room3D_IsActive()) return;
@@ -2267,7 +2333,16 @@ void Room3D_Render(void)
     // than that wall is cut away so the shot always reaches the player.
     const float wallClip = ModernCamera_WallClipDepth();
     if (wallClip > nearZ) nearZ = wallClip;
-    if (RenderMesh(camera, modern, scaleX, scaleY, centerX, centerY, focal, nearZ)) {RenderModernDust(camera,scaleX,scaleY,centerX,centerY,focal,nearZ);return;}
+    s_roomPassCamera = camera;
+    s_roomPassReady = true;
+    s_roomPassView.focal = focal;
+    s_roomPassView.scaleX = scaleX; s_roomPassView.scaleY = scaleY;
+    s_roomPassView.centerX = centerX; s_roomPassView.centerY = centerY;
+    s_roomPassView.nearZ = nearZ;
+    if (RenderMesh(camera, modern, scaleX, scaleY, centerX, centerY, focal, nearZ)) {
+        s_roomPassGpu = true;
+        RenderModernDust(camera,scaleX,scaleY,centerX,centerY,focal,nearZ);return;
+    }
 
     // A fixed camera with its background loaded draws every face with that
     // background, mapped by the face's own screen position: the original
@@ -2335,6 +2410,7 @@ void Room3D_Render(void)
 
     std::vector<size_t> fading, detailed, framed;
     for (size_t i = 0; i < s_triangles.size(); ++i) {
+        if (!s_sourceView && s_materials[s_triangles[i].material].opacity < 1.0f) continue;
         // Per-camera hides were authored for the fixed cameras; a free
         // camera sees the whole room.
         if (!followCamera && (unsigned int)g_roomCameraId < 32 &&
@@ -2511,6 +2587,97 @@ void Room3D_Render(void)
              });
     }
     flush();
+}
+
+// Port-only late material pass: actors have already populated the shared depth
+// buffer, and HDR composition has not yet consumed the physical room target.
+// Explicit dissolve applies to static material UVs, never to an art overlay.
+void Room3D_RenderTransparent(void)
+{
+    if (!s_roomPassReady || s_sourceView || !Room3D_IsActive()) return;
+    const RoomCameraBasis& camera = s_roomPassCamera;
+    const auto depth = [&](const float* center) {
+        return (center[0]-camera.from[0])*camera.forward[0] +
+               (center[1]-camera.from[1])*camera.forward[1] +
+               (center[2]-camera.from[2])*camera.forward[2];
+    };
+    if (s_roomPassGpu) {
+        const MeshView& view = s_meshViews[s_roomPassKey];
+        if (view.transparent.empty()) return;
+        std::vector<MeshView::TransparentDraw> ordered = view.transparent;
+        std::stable_sort(ordered.begin(), ordered.end(), [&](const MeshView::TransparentDraw& a,
+                                                           const MeshView::TransparentDraw& b) {
+            const float da = depth(a.center), db = depth(b.center);
+            return da != db ? da > db : a.object < b.object;
+        });
+        std::vector<MarniMeshDraw> draws;
+        draws.reserve(ordered.size());
+        for (const auto& item : ordered) draws.push_back(item.draw);
+        if (s_modernLit) Marni_DX()->SetModernLighting(s_lighting.frame, s_shadowAtlas);
+        const int vertices = s_modernLit ? s_modernVertices : s_meshVertices;
+        if (Marni_DX()->DrawMesh(vertices, view.indices, s_roomPassView,
+                               draws.data(), (int)draws.size())) return;
+        // A backend allocation/draw failure still leaves the complete clipped
+        // alpha geometry available through the same CPU reference as the room.
+    }
+
+    struct Object {
+        unsigned int id;
+        float center[3] = {};
+        double sum[3] = {};
+        std::vector<size_t> triangles;
+    };
+    std::map<unsigned int, Object> objects;
+    for (size_t i = 0; i < s_triangles.size(); ++i) {
+        const Triangle& tri = s_triangles[i];
+        const float opacity = s_materials[tri.material].opacity;
+        if (opacity <= 0 || opacity >= 1) continue;
+        if (!ModernCamera_Active() && (unsigned int)g_roomCameraId < 32 &&
+            (tri.hiddenCameras & (1u << g_roomCameraId))) continue;
+        if (ModernCamera_Enabled() && tri.shell) {
+            const Vertex* t = tri.v;
+            const float a[3] = {t[1].x-t[0].x,t[1].y-t[0].y,t[1].z-t[0].z};
+            const float b[3] = {t[2].x-t[0].x,t[2].y-t[0].y,t[2].z-t[0].z};
+            const float facing = (a[1]*b[2]-a[2]*b[1])*(camera.from[0]-t[0].x) +
+                                 (a[2]*b[0]-a[0]*b[2])*(camera.from[1]-t[0].y) +
+                                 (a[0]*b[1]-a[1]*b[0])*(camera.from[2]-t[0].z);
+            if (facing < 0) continue;
+        }
+        Object& object = objects[tri.object]; object.id = tri.object;
+        object.triangles.push_back(i);
+        for (const Vertex& v : tri.v) {
+            object.sum[0] += v.x; object.sum[1] += v.y; object.sum[2] += v.z;
+        }
+    }
+    std::vector<Object*> ordered;
+    for (auto& entry : objects) {
+        Object& object = entry.second;
+        for (int k=0;k<3;++k) object.center[k] = (float)(object.sum[k]/(object.triangles.size()*3));
+        ordered.push_back(&object);
+    }
+    std::stable_sort(ordered.begin(), ordered.end(), [&](const Object* a, const Object* b) {
+        const float da = depth(a->center), db = depth(b->center);
+        return da != db ? da > db : a->id < b->id;
+    });
+    const MarniMeshView& params = s_roomPassView;
+    for (const Object* object : ordered) for (size_t i : object->triangles) {
+        const Triangle& tri = s_triangles[i];
+        const Material& material = s_materials[tri.material];
+        Vertex source[3];
+        for (int k = 0; k < 3; ++k) { source[k] = tri.v[k]; source[k].a *= material.opacity; }
+        Vertex clipped[4];
+        const int count = ClipTriangleToNearPlane(source, camera, params.nearZ, clipped);
+        for (int fan = 1; fan+1 < count; ++fan) {
+            const Vertex* corners[3] = {&clipped[0], &clipped[fan], &clipped[fan+1]};
+            float vertices[30]; bool valid = true;
+            for (int k = 0; k < 3; ++k)
+                valid = Project(*corners[k], camera, params.scaleX, params.scaleY,
+                                params.centerX, params.centerY, params.focal,
+                                params.nearZ, vertices+k*10) && valid;
+            if (valid) Marni_DX()->DrawTriangles3D(vertices, 1, material.texture, material.sampler,
+                                                 MARNI_BLEND_ALPHA, false, s_modernLit);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

@@ -6,8 +6,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <iostream>
+#include <cstdlib>
 using namespace ModernLight;
-struct Material {std::string name;bool emissive=false;};
+struct Material {std::string name;bool emissive=false;float opacity=1;};
 static std::string parent(const std::string& p){auto i=p.find_last_of("/\\");return i==std::string::npos?"":p.substr(0,i+1);}
 static size_t materialIndex(std::vector<Material>& materials,const std::string& name,bool defined=false){
     for(size_t i=0;i<materials.size();++i)if(materials[i].name==name)return i;
@@ -23,7 +24,18 @@ static BakeInput load(const std::string& path,const std::string& rig,const std::
         if(command=="mtllib"){
             std::string name;row>>name;if(name.find_first_of("/\\")!=std::string::npos)throw std::runtime_error("unsafe MTL");
             std::ifstream mtl(parent(path)+name);if(!mtl)throw std::runtime_error("missing MTL");
-            std::string entry;while(std::getline(mtl,entry)){std::istringstream r(entry);std::string cmd,n;r>>cmd>>n;if(cmd=="newmtl")materialIndex(materials,n,true);}
+            int active=-1;
+            std::string entry;
+            while(std::getline(mtl,entry)){
+                entry=entry.substr(0,entry.find('#'));
+                std::istringstream r(entry);std::string cmd,n,extra;r>>cmd>>n;
+                if(cmd=="newmtl")active=(int)materialIndex(materials,n,true);
+                else if(cmd=="d" && active>=0 && !n.empty() && !(r>>extra)){
+                    char* end=nullptr;const float value=std::strtof(n.c_str(),&end);
+                    if(end!=n.c_str() && *end=='\0' && std::isfinite(value) && value>=0 && value<=1)
+                        materials[active].opacity=value;
+                }
+            }
         }else if(command=="v"){
             V p;if(!(row>>p.x>>p.y>>p.z)||!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z))throw std::runtime_error("invalid position");
             if(positions.size()>=400000)throw std::runtime_error("vertex limit");positions.push_back(p);
@@ -32,7 +44,7 @@ static BakeInput load(const std::string& path,const std::string& rig,const std::
             std::vector<size_t> face;std::string token;
             while(row>>token){long v=std::stol(token.substr(0,token.find('/')));long index=v>0?v-1:(long)positions.size()+v;if(!v||index<0||(size_t)index>=positions.size())throw std::runtime_error("invalid face index");face.push_back((size_t)index);}
             if(face.size()<3)throw std::runtime_error("short face");unsigned int index=(unsigned int)materialIndex(materials,current);
-            const bool caster=current.find("glass")==std::string::npos && current.find("glow")==std::string::npos && !materials[index].emissive;
+            const bool caster=materials[index].opacity>=1 && current.find("glass")==std::string::npos && current.find("glow")==std::string::npos && !materials[index].emissive;
             for(size_t i=1;i+1<face.size();++i){if(input.triangles.size()>=200000)throw std::runtime_error("triangle limit");input.triangles.push_back({{positions[face[0]],positions[face[i]],positions[face[i+1]]},index,caster});}
         }
     }
@@ -49,4 +61,5 @@ int main(int argc,char** argv){
         if(!readBakeCache(path,key,input.triangles.size()*3,check))throw std::runtime_error("cache write/read verification failed");
         std::cout<<"{\"triangles\":"<<input.triangles.size()<<",\"cache_hit\":"<<(result.cached?"true":"false")<<",\"milliseconds\":"<<result.milliseconds[3]<<",\"cache\":\""<<path<<"\"}\n";
     }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}
+    return 0;
 }

@@ -27,6 +27,7 @@ extern void rearrange_item_slots(void);
 extern bool Room3D_IsActive(void);
 extern bool ModernCamera_Active(void);   // ModernCamera.cpp
 extern void Room3D_Render(void);
+extern void Room3D_RenderTransparent(void); // Port-only late room materials.
 
 // ============================================================================
 // Pending sprite queue (filled by AddTintSprite / draw_rect / OT_InsertPrimitive,
@@ -578,6 +579,7 @@ void FrameRateGovernor(void)
                 // geometry in both passes so actors occlude them consistently.
                 CollisionDebug_Draw();
                 { ProfileScope scope(PROFILE_TMD); FlushTmdObjects(poseAlpha); }
+                { ProfileScope scope(PROFILE_ROOM3D); Room3D_RenderTransparent(); }
                 // Port-only HDR composition finishes before interface sprites/fades.
                 if(Marni_DX())Marni_DX()->EndModernWorld();
 

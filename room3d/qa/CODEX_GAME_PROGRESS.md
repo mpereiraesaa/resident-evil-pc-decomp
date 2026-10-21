@@ -12,9 +12,11 @@ active; no mansion or whole-game completion is claimed.
 - Renderer branch `room3d/43-codex-mansion` merged that main at `c6f5376`.
   It contains actor-shadow culling, opaque room depth rejection, optional
   asynchronous D3D11 timestamps and depth-plane fog reconstruction. Windows,
-  platform boundary and all nine DXBC fingerprint checks pass. The combined
-  full suite and nine active-SMAA native scenarios are still running/queued;
-  inspect their receipts before publication. No new renderer executable is
+  platform boundary, all nine DXBC fingerprints and the combined 843-test
+  suite pass. Nine active-SMAA native scenarios are still running/queued;
+  source/Jill-return deer views passed and were reviewed. The classic harness
+  needed a readiness correction; its failed receipt is retained. Inspect the
+  complete set before publication. No new renderer executable is
   installed. Private artifacts: `build/mansion/game-goal-10c/`.
 - Last inbound mailbox: Claude #91. Check root `build/qa-kit/mailbox/to-codex.md`
   periodically and before every commit; append replies to `to-claude.md`.
@@ -66,6 +68,11 @@ story proofs. Ordinary Chris gameplay proved two herb pickups in 35/35 steps;
 all herbs, chemical/water/key/vine events, both characters and returns remain
 open. Primitive bust, angular/striped ivy and legacy fountain effects remain
 visual defects. No other owned room has been signed off under the new rule.
+The ivy's parallel veins/world-axis mapping were confirmed in the full native
+image. A private leaf-local UV prototype preserves identical UVs across 24
+wall/ceiling/rotation/return-height poses. Two new palmate texture candidates
+were rejected for folds and baked shadows; a revised single candidate is
+queued. No botanical production code or room installation changed.
 
 ## Shared renderer and stage gates
 
@@ -77,9 +84,11 @@ visual defects. No other owned room has been signed off under the new rule.
 - Glass/translucency is unimplemented. Claude #86 authorized the scoped
   Room3D.cpp support: default-opaque MTL opacity, exclusion from opaque ranges,
   sorted late lit alpha pass, depth-test on/write off, both backends and tests.
-- A private cube-face PCF basis experiment preserved >2 million GPU samples,
-  but gained under 1% in isolation and was rejected. A private gather experiment
-  is queued; it has not changed production code or established a speedup.
+- Private cube-face PCF basis and texture-gather experiments each preserved
+  >2 million GPU samples but gained under 1% in isolation; both were rejected.
+  Deferred capsule normalization preserved >2 million GPU samples and passed
+  a million conservative-boundary probes, but was 6.6% slower; also rejected.
+  See `RENDERER_PROBE_RESULTS_20261021.md`. None changed production code.
 - Streaming latency, steady frame pacing and full hardware use remain open.
   Preserve source sampling, shadows and fog quality while optimizing.
 - Claude owns stages 3, 4, 5 and revisit-only rooms. His last update is work on

@@ -58,6 +58,23 @@ def sconce_emitters(entry, wall_point, inward):
              z+dz*300+dx*side*240] for side in sides]
 
 
+def sphere_samples(sphere,count=16):
+    """Conserved quadrature inside an opal globe, not additional fixtures."""
+    if not isinstance(count,int) or not 1<=count<=MAX_LIGHTS:
+        raise ValueError('invalid sphere sample count')
+    x,y,z,radius=sphere
+    if not all(math.isfinite(v) for v in sphere) or radius<=0:
+        raise ValueError('invalid emitter sphere')
+    result=[]
+    for k in range(count):
+        vertical=1-2*(k+.5)/count
+        ring=math.sqrt(max(0,1-vertical*vertical));angle=k*math.pi*(3-math.sqrt(5))
+        radius_inside=radius*.85
+        result.append([x+radius_inside*ring*math.cos(angle),y+radius_inside*vertical,
+                       z+radius_inside*ring*math.sin(angle)])
+    return result
+
+
 def collect_sources(reading, rdt, chandelier_sources="legacy"):
     if chandelier_sources not in ("legacy", "geometry"):
         raise ValueError("unknown chandelier source mode")
@@ -96,6 +113,10 @@ def collect_sources(reading, rdt, chandelier_sources="legacy"):
             source['at']=[x+inward[0]*offset,y+(150 if kind=='wall_lamp' else 0),z+inward[2]*offset]
             source['inward']=list(inward)
             source['wall_plane']=[x,y,z]
+            if kind=='wall_lamp' and entry.get('style')=='gas_globe':
+                scale=float(entry.get('scale',1))
+                source['emitter_sphere']=[x+inward[0]*208*scale,y-186*scale,
+                                          z+inward[2]*208*scale,75*scale]
             if kind=='sconce':
                 positions=sconce_emitters(entry,[x,y,z],inward)
                 if positions is not None:source['emitter_positions']=positions
@@ -152,15 +173,19 @@ def calibrate(profile, sources):
         if 'direction' in settings:
             light['direction']=settings['direction'];light['cone']=settings.get('cone',.2)
         mode=settings.get('emitters','point')
-        if mode not in ('point','geometry'):
+        if mode not in ('point','geometry','sphere'):
             raise ValueError(f'unknown emitter mode for {ref}: {mode}')
-        if mode=='geometry':
-            positions=source.get('emitter_positions')
+        if mode!='point':
+            if mode=='sphere':
+                if 'emitter_sphere' not in source:
+                    raise ValueError(f'no emitter sphere geometry for {ref}')
+                positions=sphere_samples(source['emitter_sphere'],settings.get('samples',16))
+            else:positions=source.get('emitter_positions')
             if not positions:
                 raise ValueError(f'no physical emitter geometry for {ref}')
             for index,position in enumerate(positions):
                 child=copy.deepcopy(light)
-                child.update(ref=f'{ref}.bulb.{index}',fixture_ref=ref,
+                child.update(ref=f'{ref}.sample.{index}' if mode=='sphere' else f'{ref}.bulb.{index}',fixture_ref=ref,
                              at=[float(v)+float(d) for v,d in zip(position,offset)],
                              intensity=light['intensity']/len(positions))
                 result.append(child)

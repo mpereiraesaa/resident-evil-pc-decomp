@@ -131,6 +131,25 @@ provenance names children `sconce.N.bulb.K` and retains `fixture_ref`. A parent
 rejected in this mode; a per-fixture `emitters = "point"` override retains its
 single source. Exported rigs remain bounded to 64 sources.
 
+Opal `gas_globe` wall lamps can instead distribute their existing energy
+inside the built globe:
+
+```toml
+[kind.wall_lamp]
+emitters = "sphere"
+samples = 16
+```
+
+The exporter resolves the globe centre and radius from `globe_lamp` geometry
+(including wall orientation, fixture level and scale). Fibonacci nodes lie at
+85% of its physical radius, inside the glass; the fixture intensity is divided
+equally between them. `samples` must be an integer from 1 to 64, and the complete
+room must still fit the 64-source limit. Parent offsets, colour, range, flicker
+and phase apply to every node; provenance uses `wall_lamp.N.sample.K` plus
+`fixture_ref`. Unsupported fixture shapes are rejected. Point mode remains the
+default and ignores this optional geometric metadata. This samples a finite
+emitter; room ambient remains an authored approximation of indirect bounce.
+
 Each source still has a point/spot shadow map. `radius` controls optical glow;
 it does not make that shadow map an area emitter. Expanding lamps must be
 measured before adopting it in a room. The private 64-source main-hall experiment

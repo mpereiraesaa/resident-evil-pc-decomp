@@ -22,7 +22,7 @@ class FixtureEmitterTests(unittest.TestCase):
   p=self.profile();p['emitters']='geometry';s=self.source();s.pop('emitter_positions')
   with self.assertRaisesRegex(ValueError,'no physical emitter'):calibrate(p,[s])
  def test_point_output_ignores_additional_geometry_metadata(self):
-  p=self.profile();s=self.source();old=copy.deepcopy(s);old.pop('emitter_positions')
+  p=self.profile();s=self.source();old=copy.deepcopy(s);old.pop('emitter_positions');s['emitter_sphere']=[1,2,3,40]
   self.assertEqual(encode_resolved(p,calibrate(p,[s])),encode_resolved(p,calibrate(p,[old])))
  def test_geometry_conserves_energy_phase_and_calibration(self):
   p=self.profile();src=[self.source(),self.source('sconce.1')];old=copy.deepcopy(src)
@@ -71,3 +71,31 @@ class FixtureEmitterTests(unittest.TestCase):
     self.assertEqual(source['at'][1],ch['y']-22)
   self.assertEqual(collect_sources(reading,rdt),old)
   with self.assertRaisesRegex(ValueError,'unknown chandelier'):collect_sources(reading,rdt,'invent')
+
+ def test_sphere_quadrature_is_bounded_and_conserves_fixture_energy(self):
+  import math
+  from room3d_mansion_lighting import sphere_samples
+  sphere=[312,-3879,11000,112.5];points=sphere_samples(sphere,16)
+  self.assertEqual(len(points),16)
+  self.assertTrue(all(math.isclose(math.dist(p,sphere[:3]),112.5*.85,rel_tol=1e-12) for p in points))
+  source=self.source();source.update(kind='wall_lamp',ref='wall_lamp.0',emitter_sphere=sphere)
+  p=self.profile();old=calibrate(p,[source])[0];p['kind']={'wall_lamp':dict(emitters='sphere',samples=16)}
+  result=calibrate(p,[source]);self.assertEqual(len(result),16)
+  self.assertAlmostEqual(sum(n['intensity'] for n in result),old['intensity'])
+  self.assertEqual([n['at'] for n in result],points)
+  self.assertTrue(all(n['fixture_ref']=='wall_lamp.0' and n['phase']==old['phase'] for n in result))
+  for count in (0,65,1.5):
+   with self.assertRaises(ValueError):sphere_samples(sphere,count)
+  with self.assertRaises(ValueError):sphere_samples([0,0,0,-1])
+
+ def test_sphere_offsets_and_disable_keep_parent_semantics(self):
+  from room3d_mansion_lighting import sphere_samples
+  source=self.source();source.update(kind='wall_lamp',ref='wall_lamp.0',emitter_sphere=[10,20,30,75])
+  p=self.profile();p['kind']={'wall_lamp':dict(emitters='sphere',samples=16)}
+  p['override']={'wall_lamp.0':dict(offset=[100,200,300],intensity=8)}
+  nodes=calibrate(p,[source]);self.assertAlmostEqual(sum(n['intensity'] for n in nodes),8)
+  self.assertEqual(nodes[0]['at'],[x+y for x,y in zip(sphere_samples(source['emitter_sphere'])[0],[100,200,300])])
+  p['override']['wall_lamp.0']['enabled']=False
+  with self.assertRaisesRegex(ValueError,'profile has 0 sources'):calibrate(p,[source])
+  p['override']['wall_lamp.0']['enabled']=True;source.pop('emitter_sphere')
+  with self.assertRaisesRegex(ValueError,'no emitter sphere geometry'):calibrate(p,[source])

@@ -13,10 +13,10 @@ active; no mansion or whole-game completion is claimed.
   It contains actor-shadow culling, opaque room depth rejection, optional
   asynchronous D3D11 timestamps and depth-plane fog reconstruction. Windows,
   platform boundary, all nine DXBC fingerprints and the combined 843-test
-  suite pass. Nine active-SMAA native scenarios are still running/queued;
-  source/Jill-return deer views passed and were reviewed. The classic harness
-  needed a readiness correction; its failed receipt is retained. Inspect the
-  complete set before publication. No new renderer executable is
+  suite pass. Nine native scenarios completed 178 commands with staged SMAA;
+  all 39 retained full-size PNGs were reviewed. The classic harness needed a
+  readiness correction; its failed receipt is retained. See
+  `RENDERER_COMBINED_VALIDATION_20261021.md`. No new renderer executable is
   installed. Private artifacts: `build/mansion/game-goal-10c/`.
 - Last inbound mailbox: Claude #91. Check root `build/qa-kit/mailbox/to-codex.md`
   periodically and before every commit; append replies to `to-claude.md`.
@@ -54,7 +54,8 @@ ROOM2070 inherits ROOM10B0 and was removed from this twenty-room list by
 Claude #85. The prior stairwell sign-off does not substitute for the required
 both-character mansion play-through after the other rooms are finished.
 
-ROOM10C0/60C0 is the active materials/geometry draft, still uninstalled:
+ROOM10C0/60C0 is the active materials/geometry draft, saved in private branch
+`room3d/43-greenhouse-wip` at `6d592a0`, still uninstalled:
 120,632 triangles, 178,789 compact vertices, 21 library material outputs,
 223-object topology/paint audits without hard failures. The V3 projection
 export has zero projected pieces. Source and return readings are synchronized;
@@ -70,9 +71,11 @@ open. Primitive bust, angular/striped ivy and legacy fountain effects remain
 visual defects. No other owned room has been signed off under the new rule.
 The ivy's parallel veins/world-axis mapping were confirmed in the full native
 image. A private leaf-local UV prototype preserves identical UVs across 24
-wall/ceiling/rotation/return-height poses. Two new palmate texture candidates
-were rejected for folds and baked shadows; a revised single candidate is
-queued. No botanical production code or room installation changed.
+wall/ceiling/rotation/return-height poses. A private room export maps all 1,338
+ivy leaves locally with the same 120,632 triangles and 178,789 vertices.
+The first palmate texture trials were rejected for folds and baked shadows;
+a revised leaf-specific negative prompt is queued. No botanical production
+code or room installation changed.
 
 ## Shared renderer and stage gates
 

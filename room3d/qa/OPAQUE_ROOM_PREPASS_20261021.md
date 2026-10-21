@@ -1,8 +1,9 @@
 # Opaque room visibility prepass candidate
 
-Status: private, not on main and not installed. The deer room's second view
-still fails the frame-rate gate. Final shader tuning and clean-snapshot
-publication checks remain pending; the lighting handoff remains open.
+Status: private, not on main and not installed. The combined prepass and
+four-tap HLSL unroll now pass the deer-room fixed-view gate at 60.1 FPS in
+both cameras. Final merged-main regressions and publication checks remain
+pending; the lighting handoff remains open.
 
 The room shader outputs the game's linear view-depth itself. Hidden surfaces
 can consequently execute the complete lighting calculation before the late
@@ -51,12 +52,17 @@ covered 2,097,152 shadow samples with zero differences. Its Windows build passes
 the latest production-room GPU gate also verifies D24 attachments and matches
 all seven images exactly. Its first native timing run overlapped another full
 test suite and is excluded.
-An isolated native performance result remains pending. The shader compiler
+A subsequent isolated repeat completed 11/11 commands with zero competing
+workloads: camera 0/1 medians 60.1/60.1 FPS, minima 60.1/60.0 FPS, maximum CPU
+entry-to-Present intervals 31.86/33.16 ms. This passes the fixed-view component,
+not whole-room gameplay or global frame-pacing sign-off. The shader compiler
 emits different bytecode, so performance is being measured rather than assumed.
 
 A same-executable control run completed its commands but overlapped another
 GPU job during the second timing hold; that timing is excluded. A no-source-fog
-diagnostic is queued only to isolate cost and must never be installed. A stencil
+cost diagnostic subsequently ran clean at 60.25/60.1 FPS with the base prepass;
+it remains diagnostic only and must never be installed. The accepted unroll
+repeat retains the full fog. A stencil
 classification prototype was rejected because it did not reduce shading cost.
 
 Evidence is private under `build/mansion/game-goal-10c/room208-lighting/`:

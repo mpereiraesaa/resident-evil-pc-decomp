@@ -2,7 +2,8 @@
 
 Status: private renderer candidate, not on main or installed. It improves the
 ROOM2080 fixed-view measurement by about 5%, but that room still fails its
-steady-frame gate. This is not the complete deer-room performance fix.
+steady-frame gate. This was not the complete deer-room performance fix. The later prepass plus
+HLSL unroll reaches 60.1 FPS in both views; see OPAQUE_ROOM_PREPASS_20261021.md.
 
 The original soft capsule shadow remains unchanged wherever an actor could
 intersect a light ray. Before evaluating it, project the finite light segment

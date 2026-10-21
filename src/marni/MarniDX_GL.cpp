@@ -17,6 +17,8 @@
 #include "MarniMips.h"
 #include "ModernLightingShader.h"
 #include "ModernPostShader.h"
+#include "ModernFogShader.h"
+#include "../DebugPrint.h"
 #include "ModernProjectedShader.h"
 
 #include <SDL2/SDL.h>
@@ -62,6 +64,10 @@ struct MarniDX::Impl {
     GLuint modernFbo=0,modernColor=0,modernDepth=0,modernPost=0;
     int modernW=0,modernH=0;
     bool modernWorld=false;
+    GLuint fogFbo=0,fogColor=0,fogCompositeFbo=0,fogCompositeColor=0;
+    GLuint fogProgram=0,fogCompositeProgram=0;
+    int fogW=0,fogH=0;
+    bool fogTried=false,fogReady=false,fogReported=false;
     MarniPresentationMode presentation=MARNI_PRESENT_STRETCH;float verticalPan=0;
     MarniHandle poseTexture=0;
     GLuint denseProgram = 0;
@@ -117,6 +123,10 @@ struct MarniDX::Impl {
         if(modernColor)glDeleteTextures(1,&modernColor);modernColor=0;
         if(modernDepth)glDeleteTextures(1,&modernDepth);modernDepth=0;
         if(modernPost)glDeleteProgram(modernPost);modernPost=0;
+        for(GLuint* f:{&fogFbo,&fogCompositeFbo}){if(*f)glDeleteFramebuffers(1,f);*f=0;}
+        for(GLuint* t:{&fogColor,&fogCompositeColor}){if(*t)glDeleteTextures(1,t);*t=0;}
+        for(GLuint* program:{&fogProgram,&fogCompositeProgram}){if(*program)glDeleteProgram(*program);*program=0;}
+        fogW=fogH=0;fogTried=fogReady=fogReported=false;
         modernW=modernH=0;modernWorld=false;poseTexture=0;
         for(GLuint& b:roomBuffers){if(b)glDeleteBuffers(1,&b);b=0;}
         if(modernProjected)glDeleteProgram(modernProjected);modernProjected=0;
@@ -1372,7 +1382,7 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
 }
 void MarniDX::SetModernLighting(const ModernLight::Frame& frame,MarniHandle shadows){if(m_pImpl){m_pImpl->modernFrame=ModernLight::animatedFrame(frame);m_pImpl->modernShadows=shadows;m_pImpl->modernUniformDirty=true;
 float m[16];BuildPresentationMatrix(m,m_pImpl);auto& f=m_pImpl->modernFrame;float sx=m[0]*m_pImpl->width*.5f,sy=-m[5]*m_pImpl->height*.5f;
-f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;}}
+f.screen[0]*=sx;f.screen[1]*=sy;f.screen[2]=f.screen[2]*sx+(m[12]+1)*m_pImpl->width*.5f;f.screen[3]=f.screen[3]*sy+(1-m[13])*m_pImpl->height*.5f;ModernLight::configureFogPipeline(f,m_pImpl->fogReady,m_pImpl->modernWorld,m_pImpl->width,m_pImpl->height);}}
 
 void MarniDX::DrawTriangles3D(const float* verts, int triCount, MarniHandle tex,
                               MarniSampler sampler, MarniBlend blend,
@@ -1480,6 +1490,33 @@ void MarniDX_DestroyGlobal()
     }
 }
 
+// Fog resources are optional: failure retains the original forward shader path.
+static GLuint CompileFogProgram(const std::string& pixel){
+ auto vertex=ModernPostVS(true);GLuint a=CompileShader(GL_VERTEX_SHADER,vertex.c_str()),b=CompileShader(GL_FRAGMENT_SHADER,pixel.c_str());
+ if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return 0;}
+ GLuint program=glCreateProgram();glAttachShader(program,a);glAttachShader(program,b);glLinkProgram(program);glDeleteShader(a);glDeleteShader(b);
+ GLint ok=0;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok){glDeleteProgram(program);return 0;}return program;
+}
+static void PrepareFogTargets(MarniDX::Impl* p){
+ static const bool forward=[](){const char* v=std::getenv("RE1_TEST_FORWARD_FOG");return v&&v[0]=='1';}();
+ if(forward){p->fogReady=false;return;}
+ if(!p->fogTried){p->fogTried=true;p->fogProgram=CompileFogProgram(ModernFogPS(true,true));p->fogCompositeProgram=CompileFogProgram(ModernFogCompositePS(true,true));}
+ if(!p->fogProgram||!p->fogCompositeProgram)return;
+ if(p->fogW==p->width&&p->fogH==p->height)return;
+ p->fogW=p->width;p->fogH=p->height;p->fogReady=false;
+ const int sizes[2][2]={{(p->width+3)/4,(p->height+3)/4},{p->width,p->height}};
+ GLuint* textures[]={&p->fogColor,&p->fogCompositeColor};GLuint* fbos[]={&p->fogFbo,&p->fogCompositeFbo};
+ bool complete=true;
+ for(int i=0;i<2;++i){
+  if(!*textures[i])glGenTextures(1,textures[i]);glBindTexture(GL_TEXTURE_2D,*textures[i]);
+  glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA16F,sizes[i][0],sizes[i][1],0,GL_RGBA,GL_FLOAT,nullptr);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,i==1?GL_LINEAR:GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,i==1?GL_LINEAR:GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+  if(!*fbos[i])glGenFramebuffers(1,fbos[i]);glBindFramebuffer(GL_FRAMEBUFFER,*fbos[i]);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,*textures[i],0);
+  complete=glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&complete;
+ }
+ glBindFramebuffer(GL_FRAMEBUFFER,0);p->fogReady=complete;
+}
 bool MarniDX::BeginModernWorld(){
  Impl*p=m_pImpl;if(!p||!p->ready||p->modernFrame.env[0]<.5f)return false;if(p->modernWorld)return true;
  if(!p->modernPost){auto vs=ModernPostVS(true),fs=ModernPostPS(true);GLuint a=CompileShader(GL_VERTEX_SHADER,vs.c_str()),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return false;}
@@ -1489,15 +1526,32 @@ bool MarniDX::BeginModernWorld(){
   if(!p->modernFbo)glGenFramebuffers(1,&p->modernFbo);if(!p->modernColor)glGenTextures(1,&p->modernColor);if(!p->modernDepth)glGenTextures(1,&p->modernDepth);
   glBindTexture(GL_TEXTURE_2D,p->modernColor);glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA16F,p->width,p->height,0,GL_RGBA,GL_FLOAT,nullptr);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
   glBindTexture(GL_TEXTURE_2D,p->modernDepth);glTexImage2D(GL_TEXTURE_2D,0,GL_DEPTH_COMPONENT24,p->width,p->height,0,GL_DEPTH_COMPONENT,GL_UNSIGNED_INT,nullptr);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_MODE,GL_NONE);
   glBindFramebuffer(GL_FRAMEBUFFER,p->modernFbo);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,p->modernColor,0);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_TEXTURE_2D,p->modernDepth,0);
   if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE){glBindFramebuffer(GL_FRAMEBUFFER,0);return false;}p->modernW=p->width;p->modernH=p->height;
  }
+ if(p->modernFrame.env[2]>0&&p->modernFrame.fog[3]>0)PrepareFogTargets(p);
+ ModernLight::configureFogPipeline(p->modernFrame,p->fogReady,true,p->width,p->height);p->modernUniformDirty=true;
  glBindFramebuffer(GL_FRAMEBUFFER,p->modernFbo);glDepthMask(GL_TRUE);if(std::getenv("RE1_QA") && std::getenv("RE1_QA")[0]=='1')glClearColor(64,0,64,1);else glClearColor(0,0,0,1);glDisable(GL_SCISSOR_TEST);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);SetPresentation(p->presentation,p->verticalPan);p->modernWorld=true;return true;
 }
 void MarniDX::EndModernWorld(){
- Impl*p=m_pImpl;if(!p||!p->modernWorld)return;p->modernWorld=false;glBindFramebuffer(GL_FRAMEBUFFER,0);glUseProgram(p->modernPost);
+ Impl*p=m_pImpl;if(!p||!p->modernWorld)return;p->modernWorld=false;
+ GLuint scene=p->modernColor;
+ if(p->modernFrame.pipeline[0]>.5f){
+  if(!p->fogReported){dbg_printf("[modern-fog] composite active backend=gl full=%dx%d low=%dx%d\n",p->width,p->height,(p->width+3)/4,(p->height+3)/4);p->fogReported=true;}
+  glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glBindVertexArray(p->roomVao);
+  glBindFramebuffer(GL_FRAMEBUFFER,p->fogFbo);glViewport(0,0,(p->width+3)/4,(p->height+3)/4);glUseProgram(p->fogProgram);UploadModernUniforms(p,p->fogProgram);
+  glUniform1i(glGetUniformLocation(p->fogProgram,"fogDepth"),0);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->modernDepth);glDrawArrays(GL_TRIANGLES,0,3);
+  glBindFramebuffer(GL_FRAMEBUFFER,p->fogCompositeFbo);glViewport(0,0,p->width,p->height);glUseProgram(p->fogCompositeProgram);UploadModernUniforms(p,p->fogCompositeProgram);
+  glUniform1i(glGetUniformLocation(p->fogCompositeProgram,"fogScene"),0);glUniform1i(glGetUniformLocation(p->fogCompositeProgram,"fogDepth"),2);glUniform1i(glGetUniformLocation(p->fogCompositeProgram,"fogImage"),3);
+  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->modernColor);glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,p->modernDepth);glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,p->fogColor);glDrawArrays(GL_TRIANGLES,0,3);
+  scene=p->fogCompositeColor;
+ }
+ glBindFramebuffer(GL_FRAMEBUFFER,0);glViewport(0,0,p->width,p->height);SetPresentation(p->presentation,p->verticalPan);glUseProgram(p->modernPost);
  float values[]={1.f/p->width,1.f/p->height,p->modernFrame.env[1],p->modernFrame.effects[0]};glUniform4fv(glGetUniformLocation(p->modernPost,"post"),1,values);glUniform1i(glGetUniformLocation(p->modernPost,"scene"),0);
- glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->modernColor);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glBindVertexArray(p->roomVao);glDrawArrays(GL_TRIANGLES,0,3);glBindVertexArray(0);
+ glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,scene);glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glBindVertexArray(p->roomVao);glDrawArrays(GL_TRIANGLES,0,3);glBindVertexArray(0);
+ ModernLight::configureFogPipeline(p->modernFrame,p->fogReady,false,p->width,p->height);p->modernUniformDirty=true;
 }
 
 // Port addition: the modern room pass needs the same presentation transform as

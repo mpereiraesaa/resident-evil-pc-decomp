@@ -18,11 +18,11 @@ uniform sampler2D mlShadow;
 // std140 vec4 members match the shared CPU/D3D constant buffer exactly.
 layout(std140) uniform ModernLighting {
  vec4 mlEnv,mlAmbient,mlFog,mlEffects;
- vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+ vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8],mlPipeline;
 };
 #else
 uniform vec4 mlEnv,mlAmbient,mlFog,mlEffects;
-uniform vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+uniform vec4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8],mlPipeline;
 #endif
 )":R"(
 #define F2 float2
@@ -37,7 +37,7 @@ Texture2D mlShadow : register(t1);
 SamplerState mlShadowSampler : register(s1);
 cbuffer ModernLighting : register(b2) {
  float4 mlEnv,mlAmbient,mlFog,mlEffects;
- float4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8];
+ float4 mlPos[ML_MAX_LIGHTS],mlColor[ML_MAX_LIGHTS],mlDir[ML_MAX_LIGHTS],mlShape[ML_MAX_LIGHTS],mlActor[8],mlCamera[4],mlScreen,mlHeight[8],mlPipeline;
 };
 )";
  s=std::string("#define ML_MAX_LIGHTS ")+std::to_string(ModernLight::MaxLights)+"\n"+(gl && uniformBlock?"#define ML_UNIFORM_BLOCK\n":"")+s;
@@ -113,17 +113,22 @@ F3 mlRadiance(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 c
  }return light;
 }
 F3 mlTone(F3 radiance){radiance=max(radiance*mlEnv.y,F3(0,0,0));return pow(radiance/(F3(1,1,1)+radiance),F3(1.0/2.2,1.0/2.2,1.0/2.2));}
-F3 mlFinish(F3 radiance,F3 p,F3 camera){
- float distanceToEye=length(p-camera);float trans=exp(-mlEnv.z*distanceToEye);
- F3 scatter=mlFog.xyz*(1.0-trans);
+F3 mlSourceScatter(F3 p,F3 camera,float trans){
+ F3 sourceScatter=F3(0,0,0);
  // Sparse, shadowed single-scattering samples: a beam stops at real geometry.
  // Disabled scattering contributes zero; avoid all four shadow marches.
  if(mlFog.w>0.0 && mlEnv.z>0.0)for(int k=0;k<4;++k){F3 q=mix3(camera,p,(float(k)+.5)/4.0);
   for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=q-mlPos[l].xyz;float d=length(delta);if(d>=mlPos[l].w)continue;float f=sat(1.0-d/mlPos[l].w);float cone=1.0;
    if(mlDir[l].w>-.999)cone=smoothstep(mlDir[l].w,min(mlDir[l].w+.15,1.0),dot(delta/max(d,.001),mlDir[l].xyz));
-   if(cone<=0.0)continue;scatter+=mlColor[l].xyz*(mlColor[l].w*mlFlicker(l)*f*f*cone*mlVisibility(q,l)*mlFog.w*(1.0-trans)*.25);
+   if(cone<=0.0)continue;sourceScatter+=mlColor[l].xyz*(mlColor[l].w*mlFlicker(l)*f*f*cone*mlVisibility(q,l)*mlFog.w*(1.0-trans)*.25);
   }
  }
+ return sourceScatter;
+}
+F3 mlFinish(F3 radiance,F3 p,F3 camera){
+ float distanceToEye=length(p-camera);float trans=exp(-mlEnv.z*distanceToEye);
+ F3 scatter=mlFog.xyz*(1.0-trans);
+ if(mlPipeline.x<.5)scatter+=mlSourceScatter(p,camera,trans);
  // Emissive-source optical glow: occluded by geometry, independent of exposure.
  F3 ray=normalize(p-camera);
  // Mansion profiles use material bloom. Avoid all corona/shadow samples when

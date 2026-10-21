@@ -47,6 +47,30 @@ OpenGL uploads the shared vec4 lighting frame through a std140 uniform block;
 the dense vertex path has a separate small camera uniform. Disabled scattering
 and completely shadowed direct sources skip their unused shader work.
 
+Source scattering uses a quarter-width/height GPU pass after room and model
+depth are complete. A depth-aware full-resolution composite adds it to HDR
+before the existing bloom/tone pass. Extinction, ambient fog, direct lighting
+and optical coronas retain their forward equations. A thin surface absent from
+the reduced depth samples runs the original four marches at that pixel instead
+of borrowing background fog. The reduced buffer stores RGB scattering and
+normalized depth in RGBA16F; no temporal history is needed.
+
+The optional resources and shaders must be ready before a frame defers its
+source scattering. Allocation or compilation failure retains forward fog for
+that complete frame. The HDR world owns a sampleable depth resource; classic
+depth, interface sprites and source-art rendering keep their existing paths.
+The shared Frame is 4512 bytes, with a backend-owned final vec4 for this pipeline
+state and framebuffer dimensions. That transient state is excluded from both
+current and historical lighting-cache keys.
+
+For deterministic backend comparison only, `RE1_TEST_FORWARD_FOG=1` selects the
+original forward path for the process. Normal play chooses the GPU path when
+available. With debug logging, a one-time `[modern-fog] composite active` record
+confirms that the deferred path actually ran. The additional real-driver gate
+is `python tools/check_modern_fog_gpu.py --out <private-output>`; it checks
+foreground/clear-depth preservation, shadowed spot/point sources, HDR bloom,
+RGBA16F low depth, alpha and scalar/std140 parity. Native checks remain required.
+
 The modern room path replaces baked vertex illumination with material colour
 (or white for textured albedo). Art-derived textures can still contain baked
 shading; they are not measured PBR scans. Physically neutral generated albedo
@@ -106,6 +130,25 @@ provenance names children `sconce.N.bulb.K` and retains `fixture_ref`. A parent
 `enabled = false` removes all its children. Unsupported sconce geometry is
 rejected in this mode; a per-fixture `emitters = "point"` override retains its
 single source. Exported rigs remain bounded to 64 sources.
+
+Opal `gas_globe` wall lamps can instead distribute their existing energy
+inside the built globe:
+
+```toml
+[kind.wall_lamp]
+emitters = "sphere"
+samples = 16
+```
+
+The exporter resolves the globe centre and radius from `globe_lamp` geometry
+(including wall orientation, fixture level and scale). Fibonacci nodes lie at
+85% of its physical radius, inside the glass; the fixture intensity is divided
+equally between them. `samples` must be an integer from 1 to 64, and the complete
+room must still fit the 64-source limit. Parent offsets, colour, range, flicker
+and phase apply to every node; provenance uses `wall_lamp.N.sample.K` plus
+`fixture_ref`. Unsupported fixture shapes are rejected. Point mode remains the
+default and ignores this optional geometric metadata. This samples a finite
+emitter; room ambient remains an authored approximation of indirect bounce.
 
 Each source still has a point/spot shadow map. `radius` controls optical glow;
 it does not make that shadow map an area emitter. Expanding lamps must be
@@ -185,7 +228,7 @@ Run native Windows and Linux game tests as well; shader/unit checks alone do
 not establish room quality, visibility during combat or traversal safety.
 
 Wine 8's bundled HLSL compiler does not support the required control flow.
-`ModernLightingBytecode.h` contains seven matching DXBC programs, used when
+`ModernLightingBytecode.h` contains nine matching DXBC programs, used when
 runtime compilation fails. These are compiled versions of this project's own
 shader sources, not Microsoft's DLL. The JSON manifest binds exact sources and
 header bytes, so `--verify` rejects a stale cache.

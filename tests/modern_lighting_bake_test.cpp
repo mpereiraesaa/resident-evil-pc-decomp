@@ -11,6 +11,11 @@ int main(){
     BakeInput input;input.frame.effects[2]=1;input.frame.pos[0][1]=-200;input.frame.pos[0][3]=2000;
     input.triangles.push_back({{{-300,0,-300},{300,0,-300},{300,0,300}},0,true});
     input.triangles.push_back({{{-300,0,-300},{300,0,300},{-300,0,300}},0,true});
+    const BakeKey beforePipeline=bakeKey(input);const BakeKey legacyBefore=legacyBakeKey32(input);
+    configureFogPipeline(input.frame,true,true,1280,720);
+    const BakeKey afterPipeline=bakeKey(input);const BakeKey legacyAfter=legacyBakeKey32(input);
+    assert(beforePipeline.a==afterPipeline.a && beforePipeline.b==afterPipeline.b);
+    assert(legacyBefore.a==legacyAfter.a && legacyBefore.b==legacyAfter.b);
     std::atomic<unsigned int> generation{1};BakeResult direct;
     assert(bakeLighting(input,generation,1,direct));assert(direct.corners.size()==6 && !direct.cached);
     Scene original;original.frame=input.frame;original.geometry({{{-300,0,-300},{300,0,-300},{300,0,300}},{{-300,0,-300},{300,0,300},{-300,0,300}}});

@@ -5,6 +5,15 @@
 #include <iostream>
 using namespace ModernLight;
 int main() {
+  static_assert(sizeof(Frame)==4512,"shared fog pipeline constant-buffer layout");
+  Frame pipeline;pipeline.env[0]=1;
+  configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==1);
+  assert(pipeline.pipeline[1]==1280 && pipeline.pipeline[2]==720);
+  configureFogPipeline(pipeline,false,true,1280,720);assert(pipeline.pipeline[0]==0);
+  configureFogPipeline(pipeline,true,false,1280,720);assert(pipeline.pipeline[0]==0);
+  pipeline.fog[3]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==0);
+  pipeline.fog[3]=.02f;pipeline.env[2]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==0);
+  pipeline.env[2]=.00001f;pipeline.env[0]=0;configureFogPipeline(pipeline,true,true,1280,720);assert(pipeline.pipeline[0]==0);
   Scene s;
   std::string rig =
       "modern_lighting 1\nambient .01 .02 .03\nexposure 2\nfog .00001 .05 .06 "

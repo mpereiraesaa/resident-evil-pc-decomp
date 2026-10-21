@@ -11,23 +11,54 @@ title = "1F east corridor (return)"
 door_art = true    # doors in real openings with their leaves
 door_light = 0.75   # a dim corridor: brighter leaves read washed out
 seed = 100
-# No tile was cut automatically (the art is too dark and uneven for the
-# automatic choice), so every unseen wall showed procedural dots: named
-# squares from the cleanest lit stretches instead. Lamp irons and trim stay
-# dark procedural (thin, painted they pick up the paper beside them).
-unpainted = ["brass", "wood", "iron", "glow", "wood.frame"]   # the lamps: their own iron and opal glass (projected, they took the wall)
-[[exemplar]]        # olive damask, cam0's north wall
-material = "wallpaper"
-camera = 0
-at = [9626, -2603, 5708]
-side = 900
-a = [10526, -2603, 5708]
-b = [9626, -3503, 5708]
-[[exemplar]]        # floorboards, cam2
-material = "planks"
-camera = 2
-at = [4392, 0, 3242]
-side = 900
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made from
+# this room's art; the painting and the pale door keep their own pictures.
+static_paint = true
+static_gain = 1.6
+unpainted = ["brass", "iron", "glow"]   # the lamps: their own iron and opal glass
+[[exemplar]]        # olive damask, a half-drop repeat 1412 across x 1108 up (a second motif at
+material = "wallpaper"   # +706, +554), recovered from cam0's north wall with the light divided out
+texture = "r10a0-damask"
+tile = [1412, 1108]
+contrast = 0.4      # the art's motif is only a shade darker than the ground
+[[exemplar]]        # the floor's amber-brown boards (cams 1, 2): varied tones, staggered butt joints,
+material = "planks"  # running along each leg (north leg: along z)
+texture = "red-floorboards-warm"
+tile = 2400
+gain = 0.55
+contrast = 0.8
+grout = { width = 7, color = [14, 8, 5], every = 200, boards = true, butts = 2, tones = 0.22 }
+[[exemplar]]        # the east-west passage: the same boards turned to run along x
+material = "planks.x"
+texture = "red-floorboards-warm"
+tile = 2400
+side = 2400
+gain = 0.55
+contrast = 0.8
+grout = { width = 7, color = [14, 8, 5], every = 200, boards = true, butts = 2, tones = 0.22 }
+uv_origin = [1386, 0, 1548]
+uv_axes = "zx"
+uv_period = [2400, 2400]
+[[exemplar]]        # the ceiling: dark reddish wood (cam3)
+material = "plaster"
+texture = "mahogany"
+tile = 1600
+gain = 0.55
+[[exemplar]]        # the dark mottled green plaster of the west walls (cams 1-3)
+material = "plaster.green"
+texture = "corridor-plaster-green"
+tile = 2400
+gain = 0.45
+[[exemplar]]        # skirting, door casings, trim: dark polished wood
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the painting's frame: warm golden wood (cam2)
+material = "wood.frame"
+texture = "golden-walnut"
+tile = 800
+texture_size = 1024
 
 [shell]
 floor = 0
@@ -43,7 +74,9 @@ cell = 700
 iron = [0.08, 0.07, 0.06]
 wallpaper = { color = [0.27, 0.28, 0.15], motif = [0.56, 0.42, 0.22], repeats = 2 }
 planks = [0.30, 0.17, 0.10]
-plaster = [0.10, 0.07, 0.05]   # the ceiling reads as dark wood in cam3
+"planks.x" = [0.30, 0.17, 0.10]
+plaster = [0.10, 0.07, 0.05]
+"plaster.green" = [0.16, 0.18, 0.11]   # the ceiling reads as dark wood in cam3
 wood = [0.10, 0.06, 0.04]
 brass = [0.06, 0.05, 0.04]
 "wood.frame" = [0.30, 0.20, 0.10]
@@ -56,8 +89,11 @@ ambient = [0.13, 0.12, 0.08]
 [[zone]]            # east-west passage
 box = [1386, 1548, 16452, 5708]
 floor_along = "x"
+floor_material = "planks.x"
+wall_materials = { west = "plaster.green" }   # the west end is dark mottled green plaster, not paper (cams 1, 2)
 [[zone]]            # north leg
 box = [1386, 5708, 4041, 13698]
+wall_materials = { west = "plaster.green" }   # its west wall too (cam3)
 
 [[door]]            # cam1 near right: dark door with a plaque, north wall
 wall = "north"
@@ -117,11 +153,12 @@ leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43
 leaf_thickness = 70
 knob = { at = [[0.065, 0.535]] }
 
-[[painting]]        # cam2: large painting on the south wall (cam2 sees only its east
-wall = "south"      # part, hung forward; a flat canvas keeps the art on the canvas)
-span = [4400, 6700]
-y = [-4300, -2200]
+[[painting]]        # cam2: the cypress landscape on the south wall. Its frame's outer edge measured
+wall = "south"      # on cam2's straight-on view (x 4410-6170, y -4120..-2540), the canvas inside the
+span = [4520, 6060] # 110 frame; the picture is that canvas cut from cam2 and upscaled (projected, the
+y = [-4010, -2650]  # old, larger span stretched the wall beside it into streaks)
 frame = "wood.frame"
+picture = "r10a0-painting-cypress"
 
 [[wall_lamp]]
 wall = "south"

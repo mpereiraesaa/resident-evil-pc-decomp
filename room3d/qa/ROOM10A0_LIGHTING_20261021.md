@@ -22,8 +22,8 @@ Final source and actual Jill return each completed 39/39 native commands. All
 five fixed views, both free views, and the diagnostic/modern switchback images
 were reviewed at 1280x720. Jill and `room60A1.obj` were explicitly confirmed.
 `room-source` selects the CPU material/projection diagnostic, not original art;
-its flat grey faces are expected here. A separate actual classic-camera run is
-pending. The real Z/V inventory regression completed 7/7 and its menu and return
+its flat grey faces are expected here. A separate actual ModernCamera=0 classic-camera run passed 30/30;
+all five art views and the restored frame were reviewed. The real Z/V inventory regression completed 7/7 and its menu and return
 world frames were reviewed without fog/bloom leakage (earlier point fixture).
 
 Bake: 11,510 triangles, 51.14 seconds cold; source/return share the compact

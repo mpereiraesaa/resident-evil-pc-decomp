@@ -55,3 +55,15 @@ play-through remain open. Publishing these tested renderer improvements does
 not mark any of those requirements complete. Lighting installation and exact
 current-main executable installation retain their own backup and verification
 steps.
+
+## Installed checkpoint
+
+Root main `b70815c` was rebuilt separately. Executable SHA-256
+`1c9a3e96765cb6c7f9684736ccc12c27d2cd039d2361152065ba01717670e7db`
+completed an additional quiet study check: 24/24 commands, five full-size
+captures reviewed, no competing observations, fixed medians 60.2/60.1 FPS,
+maximum frame intervals 35.82/34.53 ms. It and the SMAA support asset are
+installed with backup `build/room3d-playtest/backup-20261021-103357-renderer-b70815c`.
+The play config hash is unchanged. The study lighting component was installed
+separately after matching all frozen geometry/material preimages; its report
+records the backup and remaining room gates. The deer lighting is still pending.

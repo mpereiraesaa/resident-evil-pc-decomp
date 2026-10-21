@@ -1,4 +1,4 @@
-# ROOM20A0 / ROOM70A0 study lighting candidate (2026-10-21)
+# ROOM20A0 / ROOM70A0 study lighting component (2026-10-21)
 
 The profile in `room3d/lighting/ROOM20A0.toml` uses the three frosted chandelier
 shades (eight bounded samples each) and the desk lamp's actual bulb (sixteen
@@ -28,9 +28,20 @@ and free views. Claude's walk found two blocked waypoints behind them for
 both characters. A separate active-SMAA run with this branch's Windows build
 completed 24/24 steps, but its fixed views held only 47.1 and 57.2 FPS after
 warmup (minima 46.9 and 56.8), versus 60.1 and 60.15 FPS with the separately
-optimized renderer candidate. This is a failed production performance gate.
-The room is therefore **not signed off**, and the profile and cache are not
-installed. The remaining lighting gates are published-renderer performance,
-Jill and return-room play, and a
-repeat review after the prop and navigation work. No renderer or geometry
-change is included in this lighting candidate.
+optimized renderer candidate. That older renderer failed the production
+performance gate; it was not used to install the lighting.
+
+After the combined renderer reached main `b70815c`, a separate root-main
+Windows build completed 24/24 commands and five reviewed views with no
+competing workload observations. Its two holds had median 60.2/60.1 FPS,
+minimum 59.9/60.1, maximum frame intervals 35.82/34.53 ms. Transient long
+intervals remain a smooth-play issue. The Jill return renderer check also
+completed 24/24 commands and five reviewed views; it is not a full walk or
+story proof.
+
+The lighting component is now installed for ROOM20A0/20A1/70A0/70A1, with
+the validated 40-source cache. Both offline bakes confirm the same cache key.
+All 50 frozen installed geometry/material hashes stayed unchanged. Backup:
+`build/room3d-playtest/backup-20261021-104008-study-lighting`. Only rigs,
+provenance and the cache changed; the room is **not signed off**. Legacy props,
+blocked waypoints, both-character gameplay and frame pacing remain open.

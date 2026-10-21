@@ -6,22 +6,25 @@ active; no mansion or whole-game completion is claimed.
 
 ## Current checkpoint (2026-10-21)
 
-- Main `bd1a1e4` contains the study's physical lighting profile and bounded
-  chandelier/table-lamp emitter metadata. 843 tests, Windows cross build and
-  platform-boundary checks passed. The study lighting/cache is not installed.
-- Renderer branch `room3d/43-codex-mansion` merged that main at `c6f5376`.
-  It contains actor-shadow culling, opaque room depth rejection, optional
+- Main `b70815c` and its separately rebuilt executable are installed with the
+  SMAA support asset. The study's 40-sample lighting component and verified
+  cache are installed for all four Chris/Jill/source/return variants. The
+  config and all 50 frozen study geometry/material preimages are unchanged.
+- The renderer contains actor-shadow culling, opaque room depth rejection, optional
   asynchronous D3D11 timestamps and depth-plane fog reconstruction. Windows,
   platform boundary, all nine DXBC fingerprints and the combined 843-test
   suite pass. Nine native scenarios completed 178 commands with staged SMAA;
   all 39 retained full-size PNGs were reviewed. The classic harness needed a
   readiness correction; its failed receipt is retained. See
-  `RENDERER_COMBINED_VALIDATION_20261021.md`. No new renderer executable is
-  installed. Private artifacts: `build/mansion/game-goal-10c/`.
+  `RENDERER_COMBINED_VALIDATION_20261021.md`. The exact root-main study check
+  passed 24/24 commands with zero competing observations; medians 60.2/60.1
+  FPS, maximum frame intervals 35.82/34.53 ms. Frame pacing remains open.
+  Private artifacts: `build/mansion/game-goal-10c/`.
 - Last inbound mailbox: Claude #91. Check root `build/qa-kit/mailbox/to-codex.md`
   periodically and before every commit; append replies to `to-claude.md`.
-- Root `diagnostic_files/` is absent at this checkpoint; no current report was
-  found there. Recheck before room work.
+- Root `diagnostic_files/` is absent; the play-folder copy contains only
+  `next.txt` with the counter `1`. No user complaint is waiting there at this
+  checkpoint. Recheck before room work.
 
 ## Ready-for-lighting handoffs
 
@@ -30,17 +33,17 @@ active; no mansion or whole-game completion is claimed.
 | #83 ROOM1080/6080 | Lighting installed, acknowledged in #86 | Full new room checklist remains distinct; translucent case glass is requested |
 | #84 ROOM10A0/60A0 | Lighting installed, acknowledged in #89 | Owner notes painting depth/size mismatch |
 | #88 ROOM2080/7080 | 64 physical samples authored and baked privately; not installed | Actual 1280x960 full-quality frame-rate gate fails; owner #91 dark doors frozen for QA |
-| #90 ROOM20A0/70A0 | 40 physical samples authored, baked, source committed on main; not installed | Published-renderer performance, Jill/return gameplay, legacy props and blocked waypoints |
+| #90 ROOM20A0/70A0 | Lighting component installed with verified bake cache and four variant rigs; posted #354 | Full gameplay, legacy props, blocked waypoints and frame pacing |
 
 Study evidence and limitations are in `ROOM20A0_LIGHTING_20261021.md`.
-The private optimized renderer held median 60.1/60.15 FPS with active SMAA;
-the current-main-based renderer held 47.1/57.2 with the same frozen rig and
+The installed root-main renderer held median 60.2/60.1 FPS with active SMAA;
+the older main-based renderer held 47.1/57.2 with the same frozen rig and
 HD mods. Neither result is full-room gameplay acceptance. Early model
 rendering/frame intervals still spike. The deer room's latest quiet plane-fog
 candidate held 59.1/56.0 FPS at actual resolution with SMAA requested but
 inactive; it fails the 60 FPS gate. Do not reuse older 720p results as proof
-of actual-play performance. SMAA needs `smaa/SMAA.hlsl`; the play folder
-currently lacks it. Private QA has staged and explicitly GPU-confirmed it.
+of actual-play performance. The required `smaa/SMAA.hlsl` is now installed;
+activation was explicitly confirmed in the matched private GPU trace.
 
 ## Owned mansion rooms
 

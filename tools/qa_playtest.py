@@ -48,6 +48,18 @@ def room_name(stage, room):
     return f"room{stage}{room:02x}0"
 
 
+def walk_mesh(plan, character, mods):
+    """The mesh the walk loads: the plan's (Chris's, variant 0) for Chris;
+    for Jill her variant-1 file from `mods` when the room has one (the plan
+    walks Chris's geometry, which the variants share; the game loads Jill's own
+    file, with her doors and pickups)."""
+    if character == "jill":
+        variant = Path(mods) / f"Stage{plan['stage']}" / f"{plan['name'][:-1]}1.obj"
+        if variant.exists():
+            return variant
+    return plan["mesh"]
+
+
 def plan_rooms(rooms, built, assets, out, spacing, inspect=False, readings=None, inspect_only=False):
     plans = []
     for stage, room in rooms:
@@ -181,6 +193,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rooms", nargs="+", required=True, help="stage:room, e.g. 1:06")
+    parser.add_argument("--character", choices=("chris", "jill"), default="chris",
+                        help="who walks: Jill loads each room's variant-1 mesh (roomSRR1) from --mods when it has one")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--spacing", type=float, default=2000.0)
     parser.add_argument("--exe", type=Path, default=ROOT / "build/windows-cross/residentevil.exe")
@@ -236,8 +250,8 @@ def main():
         if session.exists():
             shutil.rmtree(session)
         check_room3d_runtime.run(
-            args.exe, args.assets, first["mesh"], session, timeout=budget,
-            target_room=first["room"], stage=first["stage"],
+            args.exe, args.assets, walk_mesh(first, args.character, args.mods), session, timeout=budget,
+            target_room=first["room"], stage=first["stage"], character=args.character,
             extra_mods=[args.mods] + args.extra_mod, hold_until="[qa] done",
             extra_env=extra_env)
     log_path = session / "re1_debug.log"

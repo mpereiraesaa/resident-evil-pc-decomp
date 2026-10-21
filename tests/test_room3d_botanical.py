@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from room3d_botanical import sword_plant, ivy_trail, _ivy_leaf
+from room3d_botanical import planting, sword_plant, ivy_trail, tree, _ivy_leaf
 
 
 class Surface:
@@ -50,6 +50,49 @@ class BotanicalTests(unittest.TestCase):
         self.assertLess(vertices[:,1].min(), -2500)
         self.assertGreater(np.ptp(vertices[:,0]), 300)
         self.assertGreater(np.ptp(vertices[:,2]), 300)
+
+    def test_planting_fills_its_bed_with_closed_clumps_inside_the_margin(self):
+        bed = dict(box=[1000, 2000, 3600, 3200], base=-450, spacing=520, margin=150, height=700, spread=300)
+        with patch('room3d_botanical.sword_plant', wraps=sword_plant) as clump:
+            mesh = Surface()
+            planting(mesh, bed, 0, lambda x: x)
+        self.assert_closed(mesh)
+        # 2300 x 900 inside the margin at 520 apart: a 4 x 2 grid of clumps.
+        roots = [call.args[1]['at'] for call in clump.call_args_list]
+        self.assertEqual(len(roots), 8)
+        for x, z in roots:
+            self.assertTrue(1150 <= x <= 3450 and 2150 <= z <= 3050)
+        heights = [call.args[1]['height'] for call in clump.call_args_list]
+        self.assertTrue(all(700 * 0.75 <= h <= 700 * 1.25 for h in heights))
+        self.assertGreater(max(heights) - min(heights), 50)
+        self.assertAlmostEqual(np.vstack(mesh.faces)[:, 1].max(), -450)
+        # Seeded by its box: the same bed builds the same leaves.
+        again = Surface()
+        planting(again, bed, 0, lambda x: x)
+        self.assertTrue(all(np.array_equal(a, b) for a, b in zip(mesh.faces, again.faces)))
+
+    def test_tree_leans_tapers_and_carries_a_closed_crown(self):
+        mesh = Surface()
+        tree(mesh, dict(at=[1000, 2000], base=-500, height=4000, radius=150, lean=[1, 0], tilt=20,
+                        crown=[2400, 1800], leaves=120, leaf_length=150), 0, lambda x: x)
+        self.assert_closed(mesh)
+        v = np.vstack(mesh.faces)
+        # Rooted in the soil: the tilted foot ring dips at most its radius x sin(tilt) into it.
+        self.assertTrue(-500 <= v[:, 1].max() <= -500 + 150 * np.sin(np.radians(25)))   # + the trunk's slight bow
+        # Leaning east by 20 degrees: the trunk's top is 4000 sin 20 east of its foot, the crown round it.
+        top_x = 1000 + 4000 * np.sin(np.radians(20))
+        self.assertAlmostEqual((v[:, 0].min() + v[:, 0].max()) / 2, top_x, delta=500)
+        self.assertLess(v[:, 1].min(), -500 - 4000 * np.cos(np.radians(20)))
+        again = Surface()
+        tree(again, dict(at=[1000, 2000], base=-500, height=4000, radius=150, leaves=120), 0, lambda x: x)
+        third = Surface()
+        tree(third, dict(at=[1000, 2000], base=-500, height=4000, radius=150, leaves=120), 0, lambda x: x)
+        self.assertTrue(all(np.array_equal(a, b) for a, b in zip(again.faces, third.faces)))
+
+    def test_planting_rejects_an_empty_bed(self):
+        for bad in (dict(box=[0, 0, 0, 100]), dict(box=[0, 0, 200, 200], margin=150), dict(box=[0, 0, 900, 900], vary=1.0)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                planting(Surface(), bad, 0, lambda x: x)
 
     def test_every_supported_leaf_count_keeps_a_range_of_leaf_heights(self):
         for count in range(3,25):

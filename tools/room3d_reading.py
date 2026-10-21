@@ -2740,6 +2740,14 @@ class Builder:
                 faces = tuple(o.get("art_faces", ())) if self.reading.get("static_paint") else ()
                 mesh.box((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), self.use(o.get("material", "crate")),
                          omit=tuple(o.get("omit", ("bottom",))) + faces)
+                # More boxes of the same part (a door's plank grooves, a row of posts):
+                # [[x0, z0, x1, z1, top, bottom], ...], same material and omit.
+                for extra in o.get("boxes", []):
+                    if len(extra) != 6:
+                        raise ValueError("box boxes entries need [x0, z0, x1, z1, top, bottom]")
+                    ex0, ez0, ex1, ez1, etop, ebottom = extra
+                    mesh.box((ex0, etop, ez0), (ex1, ebottom, ez1), self.use(o.get("material", "crate")),
+                             omit=tuple(o.get("omit", ("bottom",))))
                 for face in faces:     # pictures from the art on named faces (a keypad's front)
                     self._art_faces((x0, o["top"], z0), (x1, o.get("bottom", floor), z1), [face], o, o.get("material", "crate"))
             elif kind == "panel":
@@ -3267,6 +3275,16 @@ class Builder:
                                (x + r_out * math.cos(b), y, z + r_out * math.sin(b)),
                                (x + r_out * math.cos(b), y + rise + 120, z + r_out * math.sin(b)),
                                (x + r_out * math.cos(a), y + rise + 120, z + r_out * math.sin(a))], tread)
+            elif kind == "wire_fence":
+                furniture.wire_fence(mesh, o, floor, self.use)
+            elif kind == "garden_gate":
+                furniture.garden_gate(mesh, o, floor, self.use)
+            elif kind == "tree":
+                from room3d_botanical import tree
+                tree(mesh, o, floor, self.use)
+            elif kind == "planting":
+                from room3d_botanical import planting
+                planting(mesh, o, floor, self.use)
             elif kind == "plant" and o.get("style") == "sword":
                 from room3d_botanical import sword_plant
                 sword_plant(mesh, o, floor, self.use)

@@ -6,7 +6,7 @@ active; no mansion or whole-game completion is claimed.
 
 ## Current checkpoint (2026-10-21)
 
-- Main `b70815c` and its separately rebuilt executable are installed with the
+- The separately rebuilt executable from main `b70815c` is installed with the
   SMAA support asset. The study's 40-sample lighting component and verified
   cache are installed for all four Chris/Jill/source/return variants. The
   config and all 50 frozen study geometry/material preimages are unchanged.
@@ -20,7 +20,7 @@ active; no mansion or whole-game completion is claimed.
   passed 24/24 commands with zero competing observations; medians 60.2/60.1
   FPS, maximum frame intervals 35.82/34.53 ms. Frame pacing remains open.
   Private artifacts: `build/mansion/game-goal-10c/`.
-- Last inbound mailbox: Claude #91. Check root `build/qa-kit/mailbox/to-codex.md`
+- Last inbound mailbox: Claude #93. Check root `build/qa-kit/mailbox/to-codex.md`
   periodically and before every commit; append replies to `to-claude.md`.
 - Root `diagnostic_files/` is absent; the play-folder copy contains only
   `next.txt` with the counter `1`. No user complaint is waiting there at this
@@ -34,6 +34,7 @@ active; no mansion or whole-game completion is claimed.
 | #84 ROOM10A0/60A0 | Lighting installed, acknowledged in #89 | Owner notes painting depth/size mismatch |
 | #88 ROOM2080/7080 | 64 physical samples authored and baked privately; not installed | Actual 1280x960 full-quality frame-rate gate fails; owner #91 dark doors frozen for QA |
 | #90 ROOM20A0/70A0 | Lighting component installed with verified bake cache and four variant rigs; posted #354 | Full gameplay, legacy props, blocked waypoints and frame pacing |
+| #92 ROOM3000 | Accepted in #356; private 16-source moon/sky profile exported | Opaque sky lid blocks outdoor lights; requested owner open-ceiling correction in #357. Bake, native review, performance and installation pending |
 
 Study evidence and limitations are in `ROOM20A0_LIGHTING_20261021.md`.
 The installed root-main renderer held median 60.2/60.1 FPS with active SMAA;
@@ -58,7 +59,7 @@ Claude #85. The prior stairwell sign-off does not substitute for the required
 both-character mansion play-through after the other rooms are finished.
 
 ROOM10C0/60C0 is the active materials/geometry draft, saved in private branch
-`room3d/43-greenhouse-wip` at `6d592a0`, still uninstalled:
+`room3d/43-greenhouse-wip` at `febb768`, still uninstalled:
 120,632 triangles, 178,789 compact vertices, 21 library material outputs,
 223-object topology/paint audits without hard failures. The V3 projection
 export has zero projected pieces. Source and return readings are synchronized;
@@ -73,12 +74,22 @@ all herbs, chemical/water/key/vine events, both characters and returns remain
 open. Primitive bust, angular/striped ivy and legacy fountain effects remain
 visual defects. No other owned room has been signed off under the new rule.
 The ivy's parallel veins/world-axis mapping were confirmed in the full native
-image. A private leaf-local UV prototype preserves identical UVs across 24
-wall/ceiling/rotation/return-height poses. A private room export maps all 1,338
-ivy leaves locally with the same 120,632 triangles and 178,789 vertices.
-The first palmate texture trials were rejected for folds and baked shadows;
-a revised leaf-specific negative prompt is queued. No botanical production
-code or room installation changed.
+image. Production helper `6013f3b` now assigns a complete local UV frame per
+leaf and restores material state even after emission errors. Nine targeted
+tests, Windows build, platform boundary, the pre-courtyard 846-test suite and
+the merged courtyard/ivy 853-test suite pass (223.943 seconds). The helper
+is ready for main publication; greenhouse room installation remains separate.
+
+The reviewed 4K candidate `codex-greenhouse-ivy-palmate-v3` is saved with full
+local texgen provenance. Tile edges remain visible: it is used only once per
+separate closed ivy leaf, never as a seamless repeating surface. Source and
+return export geometry, materials and rigs match after room names/title
+comments are normalized. Source geometry and vertex colours exactly match
+the prior UV proof (120,632 triangles / 178,789 compact vertices). Twenty-one
+byte-identical return textures share 327,563,613 bytes in the owned immutable
+candidate. Private artifacts: `qa-ivy-palmate-v3`; topology/paint audits and
+actual 1280x960/SMAA native inspections are queued. The material is not yet
+accepted from gameplay images or installed.
 
 ## Shared renderer and stage gates
 
@@ -97,8 +108,10 @@ code or room installation changed.
   See `RENDERER_PROBE_RESULTS_20261021.md`. None changed production code.
 - Streaming latency, steady frame pacing and full hardware use remain open.
   Preserve source sampling, shadows and fog quality while optimizing.
-- Claude owns stages 3, 4, 5 and revisit-only rooms. His last update is work on
-  ROOM3000; no new ready-for-lighting handoff has been received after #90.
+- Claude owns stages 3, 4, 5 and revisit-only rooms. ROOM3000 was handed off
+  in #92 and is being served; he continues ROOM3010. Study bookcase/case
+  remain original RDT prop models: #93 confirms there is no override path.
+  Replacing them needs renderer work, not a reading-only material change.
 - Mansion play-through with Chris and Jill is still required after the owned
   rooms pass. Storey/door inventory: `owned-stair-inventory.json` in the private
   goal artifacts; per-room connection acceptance remains open.

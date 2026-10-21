@@ -1,8 +1,10 @@
 # Opaque room visibility prepass candidate
 
 Status: private, not on main and not installed. The combined prepass and
-four-tap HLSL unroll now pass the deer-room fixed-view gate at 60.1 FPS in
-both cameras. Final merged-main regressions and publication checks remain
+four-tap HLSL unroll reach 60.1 FPS in both deer-room fixed views at 1280x720.
+That is a component result only. The actual play setup is 1280x960 with SMAA,
+frame interpolation and the optional HD graphics pack; its clean performance
+repeat is pending. Final merged-main regressions and publication checks remain
 pending; the lighting handoff remains open.
 
 The room shader outputs the game's linear view-depth itself. Hidden surfaces
@@ -62,12 +64,20 @@ A same-executable control run completed its commands but overlapped another
 GPU job during the second timing hold; that timing is excluded. A no-source-fog
 cost diagnostic subsequently ran clean at 60.25/60.1 FPS with the base prepass;
 it remains diagnostic only and must never be installed. The accepted unroll
-repeat retains the full fog. A stencil
+repeat retains the full fog. All timings in this report are 1280x720 and omit
+the play folder's optional `build/hd-graphics` mod path. They do not establish
+performance at the user's actual settings. A stencil
 classification prototype was rejected because it did not reduce shading cost.
 
 Evidence is private under `build/mansion/game-goal-10c/room208-lighting/`:
 `prepass-build.json`, `prepass-performance-review.json`, production GPU results,
 full PNGs, native receipts and build logs. Both frozen base-prepass binaries are
 retained independently of mutable build outputs. No geometry or materials were
-changed; the owner's deer-room cloth/head limitations and pending door tint
-remain explicit.
+changed by this renderer work. The owner subsequently darkened the door
+material in main 70f47f8 (#91); the actual-settings fixture was refrozen from
+that install. Its first run completed 11/11 commands and both 1280x960 images
+were reviewed, but its workload audit did not distinguish queued GPU jobs, so
+its timing is excluded. The repeat records kernel lock owners/waiters and
+separates verified blocked texture generators from active competing work.
+Actual-settings evidence is under the sibling `room208-lighting-play-960/`.
+The owner's cloth/head limitations remain explicit.

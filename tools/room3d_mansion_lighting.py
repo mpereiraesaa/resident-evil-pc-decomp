@@ -143,6 +143,10 @@ def collect_sources(reading, rdt, chandelier_sources="legacy"):
                 source.update(ref=f'chandelier.{index}.bulb.{arm}',
                               at=[cx+radius*math.cos(angle),y,cz+radius*math.sin(angle)],
                               strength=energy/count,placement='candle_chandelier geometry')
+                if entry.get('shades'):
+                    # Inside candle_chandelier's frosted hexagonal frustum.
+                    # Its centre is y+23; 64 units fits within every face.
+                    source['emitter_sphere']=[*source['at'],64.0]
                 replacements.append(source)
             first=sources.index(group[0]);sources[first:first+len(group)]=replacements
     return sources

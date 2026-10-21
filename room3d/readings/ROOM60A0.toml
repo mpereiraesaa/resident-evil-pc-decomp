@@ -44,16 +44,19 @@ material = "plaster"
 texture = "mahogany"
 tile = 1600
 gain = 0.55
+texture_size = 2048
 [[exemplar]]        # the dark mottled green plaster of the west walls (cams 1-3)
 material = "plaster.green"
 texture = "corridor-plaster-green"
 tile = 2400
 gain = 0.45
+texture_size = 2048
 [[exemplar]]        # skirting, door casings, trim: dark polished wood
 material = "wood"
 texture = "mahogany"
 tile = 1600
 gain = 0.6
+texture_size = 2048
 [[exemplar]]        # the painting's frame: warm golden wood (cam2)
 material = "wood.frame"
 texture = "golden-walnut"

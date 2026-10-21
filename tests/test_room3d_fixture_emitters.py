@@ -46,3 +46,28 @@ class FixtureEmitterTests(unittest.TestCase):
  def test_disabled_fixture_preserves_remaining_phase(self):
   p=self.profile();src=[self.source(),self.source('sconce.1')];p['emitters']='geometry';p['override']={'sconce.0':dict(enabled=False)}
   out=calibrate(p,src);self.assertEqual(len(out),3);self.assertTrue(all(l['phase']==0 for l in out))
+
+ def test_candle_sources_match_actual_arms_and_conserve_fixture_energy(self):
+  import math
+  from room3d_reading import load_reading
+  from room3d_mansion_lighting import collect_sources
+  root=Path(__file__).resolve().parents[1]
+  reading=load_reading(root/'room3d/readings/ROOM1080.toml')
+  assets=next((p/'assets/USA' for p in (root,*root.parents) if (p/'assets/USA/Stage1').is_dir()),None)
+  if assets is None:self.skipTest('original USA assets unavailable')
+  rdt=assets/'Stage1/ROOM1080.RDT'
+  old=collect_sources(reading,rdt);new=collect_sources(reading,rdt,'geometry')
+  self.assertEqual(len(new),len(old)+3)
+  self.assertEqual(sum(s['kind']=='object' for s in new),6)
+  for i,ch in enumerate(reading['chandelier']):
+   a=[s for s in old if s['ref'].startswith(f'chandelier.{i}.bulb.')]
+   b=[s for s in new if s['ref'].startswith(f'chandelier.{i}.bulb.')]
+   self.assertEqual((len(a),len(b)),(4,5))
+   self.assertAlmostEqual(sum(s['strength'] for s in a),sum(s['strength'] for s in b))
+   for arm,source in enumerate(b):
+    angle=math.tau*(arm+.5)/5+ch.get('phase',0)
+    self.assertAlmostEqual(source['at'][0],ch['at'][0]+300*math.cos(angle))
+    self.assertAlmostEqual(source['at'][2],ch['at'][1]+300*math.sin(angle))
+    self.assertEqual(source['at'][1],ch['y']-22)
+  self.assertEqual(collect_sources(reading,rdt),old)
+  with self.assertRaisesRegex(ValueError,'unknown chandelier'):collect_sources(reading,rdt,'invent')

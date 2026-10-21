@@ -225,3 +225,11 @@ The DLL/CAB remain local build dependencies and are not shipped or committed.
 Keep native runs, dependency fingerprints, reviewed full-size images and honest
 unmet conditions under the local QA evidence directory. Room art direction and
 whole-room acceptance are separate from renderer correctness.
+
+Candle chandeliers can opt into `chandelier_sources = "geometry"` at room-profile
+level. This matches the furniture builder's arm count, half-step angle and flame
+centre (`y - 22`), or the vertical centre of a frosted shade. Each fixture keeps
+its summed legacy source strength when its arm count differs. The default
+`"legacy"` retains existing rigs. ROOM1080 uses this mode for its three
+five-candle chandeliers; its six table lamps and eight windows remain separate
+visible sources. This option changes lighting only, never the room model.

@@ -58,7 +58,9 @@ def sconce_emitters(entry, wall_point, inward):
              z+dz*300+dx*side*240] for side in sides]
 
 
-def collect_sources(reading, rdt):
+def collect_sources(reading, rdt, chandelier_sources="legacy"):
+    if chandelier_sources not in ("legacy", "geometry"):
+        raise ValueError("unknown chandelier source mode")
     # Use the actual builder's wall resolver and fixture placements. Building
     # the geometry/textures is unnecessary, and the caller's reading is untouched.
     from room3d_reading import Builder, SIDES
@@ -98,6 +100,30 @@ def collect_sources(reading, rdt):
                 positions=sconce_emitters(entry,[x,y,z],inward)
                 if positions is not None:source['emitter_positions']=positions
         sources.append(source)
+    if chandelier_sources == "geometry":
+        for index,entry in enumerate(reading.get('chandelier',[])):
+            if entry.get('style') != 'candle':
+                continue
+            group=[source for source in sources if source['ref'].startswith(f'chandelier.{index}.bulb.')]
+            if not group:
+                raise ValueError('candle chandelier has no legacy energy reference')
+            count=entry.get('arms',entry.get('globes',5))
+            if not isinstance(count,int) or count < 1 or count > MAX_LIGHTS:
+                raise ValueError('invalid candle chandelier arm count')
+            # Match candle_chandelier: half-step arm angles; flame centre y-22.
+            # Frosted shades sit on the pan at y+160 and reach y-102.
+            y=entry['y']+(23 if entry.get('shades') else -22)
+            radius=entry.get('radius',260);cx,cz=entry['at']
+            energy=sum(source['strength'] for source in group)
+            replacements=[]
+            for arm in range(count):
+                angle=math.tau*(arm+.5)/count+entry.get('phase',0)
+                source=copy.deepcopy(group[0])
+                source.update(ref=f'chandelier.{index}.bulb.{arm}',
+                              at=[cx+radius*math.cos(angle),y,cz+radius*math.sin(angle)],
+                              strength=energy/count,placement='candle_chandelier geometry')
+                replacements.append(source)
+            first=sources.index(group[0]);sources[first:first+len(group)]=replacements
     return sources
 
 
@@ -163,7 +189,7 @@ def resolve_profile(path, readings, assets):
     profile=load_profile(path);source=profile['source']
     reading=load_reading(Path(readings)/(source+'.toml'))
     rdt=Path(assets)/'USA'/f'Stage{source[4]}'/(source+'.RDT')
-    sources=collect_sources(reading,rdt)
+    sources=collect_sources(reading,rdt,profile.get("chandelier_sources","legacy"))
     return profile,sources,calibrate(profile,sources)
 
 

@@ -74,8 +74,14 @@ float mlVisibility(F3 p,int l){return mlVisibilitySurface(p,F3(0,0,0),l);}
 // Soft analytic capsule shadows supplement the static geometry shadow atlas.
 // Models use self=1 to omit their own capsule, but retain other actors' shadows.
 float mlActorShadow(F3 p,F3 lamp,float self) {
- F3 ray=lamp-p;float len=length(ray);ray/=max(len,1.0);float visibility=1.0;
+ F3 ray=lamp-p;F2 horizontal=ray.xz;float invHorizontal=1.0/max(dot(horizontal,horizontal),.0001);float len=length(ray);ray/=max(len,1.0);float visibility=1.0;
  for(int j=0;j<8;++j){if(float(j)>=mlEffects.w)break;F3 c=mlActor[j].xyz;float rad=mlActor[j].w;
+  // The vertical capsule lies inside this horizontal cylinder. Its radius
+  // includes the largest possible penumbra on the finite light ray. Reject
+  // only rays that cannot touch it; keep the original shadow at every edge.
+  F2 offset=p.xz-c.xz;float along=clamp(-dot(offset,horizontal)*invHorizontal,0.0,1.0);
+  F2 gap=offset+horizontal*along;float bound=rad*1.3+len*.015+1.0;
+  if(dot(gap,gap)>bound*bound)continue;
   if(self>0.5 && length(p-c)<mlHeight[j].x+rad*2.0)continue;
   // Alternate closest points on finite light ray and vertical capsule segment.
   float t=clamp(dot(c-p,ray),0.0,len);F3 q=p+ray*t;

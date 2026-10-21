@@ -99,6 +99,17 @@ struct MarniMeshDraw {
     float surface[4];              // modern roughness, metallic, bump, emission
 };
 
+// Port-only: the late alpha pass shares DrawMesh but has no opaque work for
+// the optional depth prepass. Empty ranges do not establish an opaque stage.
+inline bool MarniMeshHasOpaqueDepthWrites(const MarniMeshDraw* draws, int count)
+{
+    if (!draws) return false;
+    for (int i=0; i<count; ++i)
+        if (draws[i].count && draws[i].depthWrite && draws[i].blend==MARNI_BLEND_DISABLE)
+            return true;
+    return false;
+}
+
 // Port addition: rigid animated model parts keep their original local geometry
 // on the GPU. Only the interpolated joint matrix and latched lights change.
 struct MarniModelView {

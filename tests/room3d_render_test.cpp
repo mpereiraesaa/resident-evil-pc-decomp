@@ -194,6 +194,15 @@ void plat_webp_free(void* pixels) { free(pixels); }
 
 int main()
 {
+    MarniMeshDraw prepass[2] = {};
+    prepass[0].count=3;prepass[0].depthWrite=false;prepass[0].blend=MARNI_BLEND_ALPHA;
+    assert(!MarniMeshHasOpaqueDepthWrites(prepass,2));
+    prepass[1].depthWrite=true;prepass[1].blend=MARNI_BLEND_DISABLE;
+    assert(!MarniMeshHasOpaqueDepthWrites(prepass,2)); // Empty opaque range.
+    prepass[1].count=3;
+    assert(MarniMeshHasOpaqueDepthWrites(prepass,2));
+    assert(!MarniMeshHasOpaqueDepthWrites(prepass,0));
+    assert(!MarniMeshHasOpaqueDepthWrites(NULL,2));
     // Material dissolve is opt-in. Invalid tokens retain the last valid value,
     // including the opaque default; duplicate newmtl names reuse their entry.
     std::vector<Material> opacityMaterials;
@@ -338,6 +347,7 @@ int main()
     // legitimately replace preview handles while these frames render, so count
     // actual room asset resolutions rather than asynchronous texture changes.
     assert(s_assetResolveCalls == resolvesAfterDoor);
+    assert(!s_hasTransparency);
 
     // Exercise opaque/late separation through both production draw paths.
     // The near pane crosses the near plane; two materials share the far object.
@@ -366,7 +376,7 @@ int main()
         data.cameras[i].cam_to_x=data.cameras[i].cam_to_y=0;data.cameras[i].cam_to_z=1000;
     }
     g_roomCameraId=0; s_hasProjection=false; s_lighting.valid=false; s_meshFailed=false;
-    s_meshVertices=0; s_captureDraws=s_fakeGpu=true;
+    s_meshVertices=0; s_captureDraws=s_fakeGpu=s_hasTransparency=true;
     for (auto& view:s_meshViews) {view.built=false;view.indices=0;view.draws.clear();view.transparent.clear();}
     Room3D_Render();
     assert(s_observedDraws.size()==1 && s_observedDraws[0].texture==11);
@@ -404,5 +414,6 @@ int main()
     assert(s_triangles[3].object!=s_triangles[4].object);
     assert(s_materials[s_triangles[0].material].opacity==.25f);
     assert(s_materials[s_triangles[4].material].opacity==1.f);
+    assert(s_hasTransparency);
     return 0;
 }

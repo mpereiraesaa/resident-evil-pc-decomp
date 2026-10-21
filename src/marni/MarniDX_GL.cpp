@@ -1410,7 +1410,7 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
  for(int i=0;i<9;++i){glEnableVertexAttribArray(i);glVertexAttribPointer(i,sizes[i],GL_FLOAT,GL_FALSE,sizeof(MarniMeshVertex),(void*)(uintptr_t)offsets[i]);}
  glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);
  static const bool forward=[](){const char* e=std::getenv("RE1_TEST_FORWARD_ROOM");return e&&e[0]=='1';}();
- bool occlusion=p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
+ bool occlusion=MarniMeshHasOpaqueDepthWrites(draws,count) && p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
  glUniform1i(glGetUniformLocation(program,"roomOcclusion"),2);
  if(occlusion){
   GLint previous=0,scissor=0;glGetIntegerv(GL_FRAMEBUFFER_BINDING,&previous);glGetIntegerv(GL_SCISSOR_TEST,&scissor);

@@ -197,6 +197,7 @@ bool s_meshFailed = false;
 MeshView s_meshViews[kMeshViews];
 // Port-only state for the second room pass, consumed in the same scene replay.
 bool s_roomPassReady = false, s_roomPassGpu = false;
+bool s_hasTransparency = false; // Opaque-only rooms bypass all late-pass setup.
 RoomCameraBasis s_roomPassCamera;
 MarniMeshView s_roomPassView;
 int s_roomPassKey = 0;
@@ -1254,6 +1255,7 @@ bool LoadRoomMesh()
         if(s_bakeTicket){LightingWorker().cancel();s_bakeTicket=0;s_bakeRenderCalls=0;}
         s_modernVertices=0; s_shadowAtlas=0; s_dustTexture=0; s_lighting=ModernLight::Scene(); s_lightingBuilt=false; s_modernLit=false;
         s_meshFailed = false;
+        s_hasTransparency = false;
         s_rayGrid.built = false;
         for (int k = 0; k < kMeshViews; ++k) {
             s_meshViews[k].built = false;
@@ -1670,6 +1672,9 @@ bool LoadRoomMesh()
 
     s_triangles.swap(triangles);
     s_materials.swap(materials);
+    for (const Material& material : s_materials)
+        if (material.used && material.opacity > 0 && material.opacity < 1)
+            s_hasTransparency = true;
     std::string rig;
     if(ReadTextFile(std::string(path).substr(0,strlen(path)-4)+".lights",32768,&rig)) {
         if(!s_lighting.parse(rig)) dbg_printf("[modern-light] rejected rig: %s\n",s_lighting.error.c_str());
@@ -2594,7 +2599,7 @@ void Room3D_Render(void)
 // Explicit dissolve applies to static material UVs, never to an art overlay.
 void Room3D_RenderTransparent(void)
 {
-    if (!s_roomPassReady || s_sourceView || !Room3D_IsActive()) return;
+    if (!s_hasTransparency || !s_roomPassReady || s_sourceView || !Room3D_IsActive()) return;
     const RoomCameraBasis& camera = s_roomPassCamera;
     const auto depth = [&](const float* center) {
         return (center[0]-camera.from[0])*camera.forward[0] +

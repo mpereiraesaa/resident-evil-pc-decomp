@@ -2743,7 +2743,8 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
     if (!vb || !ib || !p->meshVS || !p->meshPS || !p->meshViewCB || !p->meshDrawCB)
         return false;
 
-    p->gpuProfile.mark(p->context, 1, true);
+    const bool opaqueDepth = MarniMeshHasOpaqueDepthWrites(draws, drawCount);
+    if (opaqueDepth) p->gpuProfile.mark(p->context, 1, true);
 
     float cb[16 + 24] = {};
     BuildPresentationMatrix(cb, p);
@@ -2779,7 +2780,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
 
     const float bf[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     static const bool forward=[](){const char* v=std::getenv("RE1_TEST_FORWARD_ROOM");return v&&v[0]=='1';}();
-    bool occlusion=p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
+    bool occlusion=opaqueDepth && p->modernWorld && p->modernFrame.effects[2]>=16 && !forward && PrepareRoomOcclusion(p);
     if(occlusion){
         ID3D11RenderTargetView* target=nullptr;ID3D11DepthStencilView* depth=nullptr;
         p->context->OMGetRenderTargets(1,&target,&depth);
@@ -2803,7 +2804,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
         }
         if(target)target->Release();if(depth)depth->Release();
     }
-    p->gpuProfile.mark(p->context, 2);
+    if (opaqueDepth) p->gpuProfile.mark(p->context, 2);
     for (int d = 0; d < drawCount; ++d) {
         const MarniMeshDraw& draw = draws[d];
         if (draw.count == 0) continue;
@@ -2831,7 +2832,9 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
         p->context->DrawIndexed(draw.count, draw.first, 0);
     }
 
-    p->gpuProfile.mark(p->context, 3);
+    // Late alpha is part of the post-opaque world interval. Keep the original
+    // opaque prepass/room timestamps instead of relabelling actor work.
+    if (opaqueDepth) p->gpuProfile.mark(p->context, 3);
     ID3D11ShaderResourceView* noOcclusion=nullptr;p->context->PSSetShaderResources(2,1,&noOcclusion);
     // Leave the pipeline in the 2D state the rest of the renderer expects.
     ID3D11Buffer* none[2] = { nullptr, nullptr };

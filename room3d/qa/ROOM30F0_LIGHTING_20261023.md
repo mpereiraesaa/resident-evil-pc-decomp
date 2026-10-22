@@ -34,9 +34,12 @@ Existing asynchronous D3D11 timestamps enabled for walks, with no renderer
 change. Each actor returned65 windows/3900 samples after target load. Measured
 GPU mean2.920/2.885ms, sampled max6.958/4.013ms Chris/Jill. Mean room pass
 1.559/1.562ms and SMAA0.532/0.532ms. Queries exclude CPU, presentation/vblank
-wait and asset preparation, and do not measure every frame. QA staging reduces
-most textures to512px (doors256x512);1280x960 is capture resolution. These GPU
-numbers do not prove production4K-texture performance or full-room smoothness.
+wait and asset preparation, and do not measure every frame. Four staged material
+maps per session are4096x4096 and byte-identical to frozen installed inputs.
+Full-resolution streaming finishes without failures before the reviewed holds.
+Earlier512px log entries describe startup previews, not reduced QA assets.
+These measurements cover the streamed4K maps, but do not prove strict16.7ms
+pacing or full-room/story acceptance.
 
 Actual source/return variants, executable hashes and exact staged geometry,
 rig, camera and projection files bound to reviewed evidence. Nineteen focused
@@ -52,4 +55,5 @@ lighting component, not those unresolved requirements.
 
 Evidence: build/room3d-publication/43/build/mansion/game-goal-10c/
 room30f-lighting-v1/{installation.json,preflight.json,native-reviewed.json,
-native-variants.json,performance.json,gpu-profile.json,validation.json}.
+native-variants.json,performance.json,gpu-profile.json,validation.json,
+full-resolution-texture-verification.json}.

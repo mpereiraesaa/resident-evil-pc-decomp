@@ -1,0 +1,20 @@
+# Guardhouse entry: five existing bare bulbs; warm pools, dark timber corners.
+inherit = "_MANSION"
+source = "ROOM4000"
+ambient = [0.025, 0.022, 0.016]
+exposure = 1.5
+fog = [0.000001, 0.028, 0.023, 0.016, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 3.5
+fixture_min_reach = 6500
+fixture_reach_scale = 1.0
+fixture_radius = 52.5
+fixture_flicker = 0.002
+tint = [1.0, 1.0, 1.0]
+
+[kind.wall_lamp]
+color = [1.0, 0.87, 0.66]
+
+# Four conserved samples inside each existing opal globe.
+emitters = "sphere"
+samples = 4

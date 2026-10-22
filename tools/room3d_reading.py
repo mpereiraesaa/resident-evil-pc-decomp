@@ -3293,6 +3293,11 @@ class Builder:
                                (x + inner * math.cos(b), top, z + inner * math.sin(b)),
                                (x + outer * math.cos(b), top, z + outer * math.sin(b)),
                                (x + outer * math.cos(a), top, z + outer * math.sin(a))], mat)
+                    if o.get("closed"):  # its underside too (a rim standing on a step, not the floor)
+                        mesh.poly([(x + outer * math.cos(a), bottom, z + outer * math.sin(a)),
+                                   (x + outer * math.cos(b), bottom, z + outer * math.sin(b)),
+                                   (x + inner * math.cos(b), bottom, z + inner * math.sin(b)),
+                                   (x + inner * math.cos(a), bottom, z + inner * math.sin(a))], mat)
                 if o.get("fill"):  # water or soil inside the ring
                     fy = o.get("fill_y", top + 120)
                     mesh.poly([(x + inner * math.cos(a), fy, z + inner * math.sin(a)) for a in ang], self.use(o["fill"]))

@@ -11,22 +11,72 @@
 room = "ROOM3050"
 title = "Fountain"
 seed = 3050
-backdrop = [5]
-unpainted = ["stone.basin"]
-
-# Camera 1 sees the complete shed door; camera 0 has deep machinery shadows.
-[projection_cameras]
-door = [1]
-
-[projection_sharpness]
-door = 0.0
-
-[projection_fade]
-door = 0.0
+backdrop = [5]      # the drained-fountain cutscene shot keeps its original background (fixed camera only)
+unpainted = ["water"]
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials matched to
+# this court's art (cams 0-4, 6, 7).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 0.4
+[[exemplar]]        # the paving: big irregular dark slabs, dark joints (cams 1, 2, 4, 7)
+material = "rock.flag"
+texture = "courtyard-flagstone"
+tile = 4800
+gain = 0.42
+[[exemplar]]        # the shed wall: pale grey render, damp stains (cams 0, 1)
+material = "plaster.shed"
+texture = "courtyard-render"
+tile = 3000
+gain = 0.7
+[[exemplar]]        # balustrades, posts, pedestals: dark weathered stone (cams 1, 2, 3, 4)
+material = "stone"
+texture = "heli-panel"
+tile = 1600
+gain = 0.2
+[[exemplar]]        # the fountain's steps and rim: the same dark dressed stone (cams 2, 3, 4)
+material = "stone.basin"
+texture = "watergate-coping"
+tile = 2400
+gain = 0.75
+[[exemplar]]        # the lift deck west of the beds: rust-red stained steel plate (cam 0)
+material = "concrete.lift"
+texture = "rusted-iron"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the lift machinery: dark iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+[[exemplar]]        # shrubs and tree crowns (cams 0-4)
+material = "leaves"
+texture = "leaf-green-veined"
+tile = 600
+gain = 0.6
+[[exemplar]]        # the undergrowth down in the drops beyond the balustrades (cams 3, 4, 7)
+material = "leaves.drop"
+texture = "leaf-green-veined"
+tile = 1200
+gain = 0.25
+[[exemplar]]
+material = "leaves.tree"
+texture = "leaf-green-veined"
+tile = 600
+gain = 0.6
+[[exemplar]]
+material = "wood.bark"
+texture = "courtyard-bark"
+tile = 900
+gain = 0.5
+[[exemplar]]
+material = "forest"
+texture = "courtyard-treeline"
+tile = [10000, 18000]
 
 [shell]
 floor = 0
 ceiling = -14000
+open_ceiling = true  # open to the night sky
 floor_material = "rock.flag"
 wall_material = "forest"
 dado = 0
@@ -41,6 +91,9 @@ cell = 1500
 "concrete.lift" = { color = [0.34, 0.13, 0.09], stains = 0.5 }
 forest = { color = [0.14, 0.22, 0.12] }
 leaves = { color = [0.12, 0.22, 0.10] }
+"leaves.tree" = [0.14, 0.24, 0.12]
+"leaves.drop" = [0.06, 0.10, 0.05]
+"wood.bark" = [0.30, 0.28, 0.24]
 stone = [0.22, 0.23, 0.25]
 "stone.basin" = [0.22, 0.23, 0.25]
 wood = [0.26, 0.14, 0.10]
@@ -62,19 +115,32 @@ floor_material = "concrete.lift"
 box = [10440, -2500, 32000, 2070]
 open_floor = true
 depth = 4000
-shaft_material = "leaves"
+shaft_material = "leaves.drop"
 [[zone]]            # drop beyond the east balustrade
 box = [30420, 2070, 32000, 19935]
 open_floor = true
 depth = 4000
-shaft_material = "leaves"
+shaft_material = "leaves.drop"
 
-[[object]]          # white shed wall along the west court (stands proud of the hedge wall)
-kind = "box"
-box = [2000, 12132, 2500, 23220]
+[[object]]          # white shed wall along the west court (stands proud of the hedge wall),
+kind = "box"        # in three parts round the door opening
+box = [2000, 12132, 2500, 15200]
 top = -6200
 material = "plaster.shed"
 omit = ["bottom", "west"]
+[[object]]
+kind = "box"
+box = [2000, 19000, 2500, 23220]
+top = -6200
+material = "plaster.shed"
+omit = ["bottom", "west"]
+[[object]]
+kind = "box"
+box = [2000, 15200, 2500, 19000]
+top = -6200
+bottom = -3800
+material = "plaster.shed"
+omit = ["west"]
 [[door]]
 wall = "west"
 line = 2500
@@ -82,6 +148,8 @@ span = [15200, 19000]
 top = -3800
 material = "door"
 frame = "stone"
+art_picture = "fountain-shed-door"   # X-braced brown boards (cams 0, 1; texgen/door3050.py)
+leaf_recess = 60
 [[object]]          # lift machinery beside the shed (block 14)
 kind = "box"
 box = [2592, 12600, 4000, 14300]
@@ -129,6 +197,7 @@ material = "stone.basin"
 fill = "water"
 fill_y = -950
 group = "fountain"
+closed = true       # it stands on the step: closed below
 [[object]]
 kind = "cylinder"
 at = [21618, 11088]
@@ -147,13 +216,15 @@ box = [25500, 10450, 27000, 11550]
 top = -1500
 bottom = -600
 material = "stone.basin"
+omit = []
 group = "fountain"
 [[object]]
 kind = "box"
 box = [25420, 10370, 27080, 11630]
 top = -1570
-bottom = -1450
+bottom = -1500
 material = "stone.basin"
+omit = []
 group = "fountain"
 [[object]]
 kind = "pipe"
@@ -167,36 +238,58 @@ group = "fountain"
 # Hedge beds and planters
 [[object]]
 kind = "box"
-box = [6390, 2070, 12672, 12132]
-top = -1600
-material = "leaves"
-omit = ["bottom"]
+box = [10440, 2070, 12672, 12132]
+top = -500
+material = "stone"
+omit = []
 [[object]]
 kind = "box"
 box = [17800, 19935, 30420, 23220]
 top = -500
-material = "leaves"
-omit = ["bottom"]
+material = "stone"
+omit = []
 
+# The beds are stone planters full of shrubs (cams 0, 2, 3); the tall trees
+# stand beyond the balustrades: the treeline lining the drops (cams 0, 3, 4, 7).
+[[object]]
+kind = "planting"
+box = [11000, 2600, 12150, 11600]
+base = -500
+spacing = 800
+height = 1800
+spread = 1000
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]
+kind = "planting"
+box = [18300, 20450, 29900, 22700]
+base = -500
+spacing = 800
+height = 1400
+spread = 900
+width = 160
+leaves = 6
+material = "leaves"
 # Stone pedestals (blocks 13, 17, 25)
 [[object]]
 kind = "box"
 box = [7200, 13950, 8260, 15010]
 top = -1500
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [12100, 13920, 13190, 15010]
 top = -1500
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [12030, 8100, 13100, 9180]
 top = -1500
 material = "stone"
-omit = ["bottom"]
+omit = []
 
 # Balustrades: south edge, east edge, and around the north-east hedge bed
 [[object]]
@@ -223,7 +316,7 @@ material = "stone"
 [[object]]
 kind = "rail"
 from = [17973, 19935]
-to = [17800, 23220]
+to = [17800, 22950]
 height = 1000
 spacing = 400
 material = "stone"
@@ -232,44 +325,175 @@ kind = "box"
 box = [12297, 1686, 12957, 2346]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [21396, 1660, 22056, 2320]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [30099, 1659, 30759, 2319]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [30170, 10479, 30830, 11139]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [30170, 19065, 30830, 19725]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
 box = [17643, 19605, 18303, 20265]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 [[object]]
 kind = "box"
-box = [17470, 22670, 18130, 23330]
+box = [17470, 22490, 18130, 23150]
 top = -1400
 material = "stone"
-omit = ["bottom"]
+omit = []
 
+# Caps and plinths on every post and pedestal (cams 0-4: moulded square tops)
+[[object]]
+kind = "box"
+box = [7120, 13870, 8340, 15090]
+top = -1650
+bottom = -1500
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [7140, 13890, 8320, 15070]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [12020, 13840, 13270, 15090]
+top = -1650
+bottom = -1500
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [12040, 13860, 13250, 15070]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [11950, 8020, 13180, 9260]
+top = -1650
+bottom = -1500
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [11970, 8040, 13160, 9240]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [12217, 1606, 13037, 2426]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [12237, 1626, 13017, 2406]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [21316, 1580, 22136, 2400]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [21336, 1600, 22116, 2380]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [30019, 1579, 30839, 2399]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [30039, 1599, 30819, 2379]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [30090, 10399, 30910, 11219]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [30110, 10419, 30890, 11199]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [30090, 18985, 30910, 19805]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [30110, 19005, 30890, 19785]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [17563, 19525, 18383, 20345]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [17583, 19545, 18363, 20325]
+top = -200
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [17390, 22410, 18210, 23070]
+top = -1550
+bottom = -1400
+material = "stone"
+omit = []
+[[object]]
+kind = "box"
+box = [17410, 22430, 18190, 23090]
+top = -200
+material = "stone"
+omit = []
 [[light]]
 at = [21618, -4000, 11088]
 color = [0.75, 0.85, 1.0]
@@ -285,12 +509,3 @@ at = [14000, -4000, 18000]
 color = [0.75, 0.85, 1.0]
 strength = 0.3
 reach = 9000
-
-# Native rim's clean stone face; avoid projecting the dark water onto masonry.
-[[exemplar]]
-material = "stone.basin"
-camera = 3
-at = [25500, -700, 8500]
-a = [25500, -700, 9000]
-b = [25500, -1200, 8500]
-side = 500

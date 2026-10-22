@@ -1827,6 +1827,16 @@ class GalleryFloorDetailTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'rises above its cap'):
             build(arcade.replace('top = -1900', 'top = -1600'))
 
+    def test_closed_ring_has_no_open_edges_and_default_ring_is_unchanged(self):
+        ring = ('[[object]]\nkind = "ring"\nat = [4000, 5000]\ninner = 800\nouter = 1000\n'
+                'top = -900\nbottom = -300\nsegments = 24\nmaterial = "stone"\n')
+        _, open_ring = build(ring)
+        self.assertIn('open-edges', HallCarvingTests.audit_mesh(self, open_ring)['object.0']['failures'])
+        _, closed = build(ring + 'closed = true\n')
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, closed)['object.0']['failures'])
+        under = [f for f in FireboxTests.faces_by_material(closed)['stone'] if all(p[1] == -300 for p in f)]
+        self.assertEqual(len(under), 24)
+
     def test_round_arcade_without_piers_is_one_closed_arched_wall(self):
         # ROOM3020's culvert: a semicircle of radius 1000 springing from the
         # floor fills the whole span, with the wall up to -1500 over it.

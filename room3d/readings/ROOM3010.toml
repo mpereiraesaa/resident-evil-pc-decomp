@@ -445,6 +445,11 @@ box = [12030, 17140, 12570, 17200]
 top = -2650
 bottom = -1850
 material = "steel.sign"
+art_faces = ["south"]   # its crescent-moon emblem in a framed copper panel: a one-of-a-kind
+art_camera = 3          # detail seen only in cam 3's original background (~30x40 px there),
+art_exclusive = true    # so rebuilt at 4K: texgen/moonsign3010.py
+picture = "watergate-moon-sign"
+omit = []
 [[object]]          # grey stone stele beside it
 kind = "box"
 box = [9900, 17900, 10500, 18300]

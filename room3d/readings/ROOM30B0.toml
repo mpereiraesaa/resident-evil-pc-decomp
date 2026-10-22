@@ -40,6 +40,11 @@ material = "door.red"
 texture = "mahogany-warm"
 tile = 1600
 gain = 0.8
+[[exemplar]]        # the hatch's dark opening
+material = "soot"
+texture = "black-enamel"
+tile = 1600
+gain = 0.4
 
 [shell]
 floor = 0

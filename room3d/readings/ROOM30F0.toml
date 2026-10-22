@@ -5,10 +5,39 @@
 room = "ROOM30F0"
 title = "Boulder 2 passage"
 seed = 3150
-unpainted = ["door.red"]
-# Rough rock seen down long corridors: tile it from the sharp near walls
-# rather than smear the far ones.
-projection = { min_sharpness = 0.02, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
+# Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
+# materials (olive). No HD art: matched to the original backgrounds (dry-
+# stacked yellow-green stone, rubble floor, red studded doors) and to the HD
+# art of the caves before it.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses
+material = "rock.cave"
+texture = "cave-stack"
+tile = 8000
+gain = 1.25
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
+material = "rock.floor"
+texture = "cave-rubble"
+tile = 5000
+gain = 1.25
+[[exemplar]]
+material = "stone"
+texture = "cave-stack"
+tile = 8000
+gain = 1.0
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings
+material = "door.red"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the ceiling: the same stacked stone
+material = "rock.ceiling"
+texture = "cave-stack"
+tile = 8000
+gain = 1.0
 
 [shell]
 floor = 0
@@ -21,8 +50,8 @@ trim = "stone"
 cell = 900
 
 [materials]
-"rock.cave" = { color = [0.518, 0.49, 0.302], tile = [2200, 2200], slabs = 20, moss = 0.9 }
-"rock.floor" = { color = [0.518, 0.49, 0.302], tile = [2200, 2200], slabs = 20, moss = 0.9 }
+"rock.cave" = [0.518, 0.49, 0.302]
+"rock.floor" = [0.518, 0.49, 0.302]
 "rock.ceiling" = { color = [0.518, 0.49, 0.302], tile = [2200, 2200], slabs = 20, moss = 0.9 }
 stone = [0.638, 0.667, 0.435]
 "door.red" = [0.48, 0.12, 0.08]
@@ -57,14 +86,16 @@ wall = "west"
 span = [14778, 17000]
 top = -3300
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]
 wall = "east"
 span = [14500, 16500]
 top = -4500
 bottom = -1000
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
 [[door]]            # red door closing the south end of the corridor (camera 1)
 wall = "south"
@@ -72,37 +103,7 @@ span = [23300, 25300]
 line = 2484
 top = -3800
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
 # Stone-face grain from the overhead view: no joints to mirror into stripes.
-[[exemplar]]
-material = "rock.cave"
-camera = 0
-at = [24600, 0, 14800]
-a = [25000, 0, 14800]
-b = [24600, 0, 15200]
-side = 800
-
-# The overhead view gives a sharp, unobstructed square of the bay floor.
-[[exemplar]]
-material = "rock.floor"
-camera = 0
-at = [26300, 0, 14100]
-side = 2400
-
-[[exemplar]]
-material = "rock.ceiling"
-like = "rock.cave"
-
-# Red metal from the east panel, replacing the procedural wooden door art.
-[[exemplar]]
-material = "door.red"
-camera = 0
-at = [29340, -2800, 15000]
-a = [29340, -2800, 16000]
-b = [29340, -3800, 15000]
-side = 1000
-
-[[exemplar]]
-material = "stone"
-like = "rock.cave"

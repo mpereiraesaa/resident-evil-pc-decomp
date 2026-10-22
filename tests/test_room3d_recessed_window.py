@@ -91,7 +91,7 @@ class RecessedWindowTests(unittest.TestCase):
    labels=np.array([m.labels[i][0] if i>=0 else '' for i in m.label])
    self.assertTrue(m.shell[labels=='window.0'].all())
  def test_bad_dimensions_are_rejected_before_geometry_is_emitted(self):
-  bad=[dict(half=True),dict(outer_border=900),dict(recess=0),dict(frame_depth=float('nan')),dict(sash_width=2000),dict(height=500),dict(frame_rise=100),dict(transoms=[0]),dict(transoms=[1]),dict(transoms=[float('inf')])]
+  bad=[dict(half=True),dict(outer_border=900),dict(frame_drop=100),dict(frame_rise=1000),dict(mullion_width=3000),dict(transom_width=4000),dict(recess=0),dict(frame_depth=float('nan')),dict(sash_width=2000),dict(height=500),dict(frame_rise=100),dict(transoms=[0]),dict(transoms=[1]),dict(transoms=[float('inf')])]
   for w in bad:
    with self.subTest(window=w),self.assertRaises(ValueError):proposal.dimensions(w)
 

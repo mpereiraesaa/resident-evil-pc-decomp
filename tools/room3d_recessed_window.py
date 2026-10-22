@@ -23,8 +23,11 @@ def dimensions(window):
         raise ValueError('recessed arch rise must be less than height')
     if values['frame_rise'] < values['arch_rise']:
         raise ValueError('recessed arch outer rise cannot be smaller than inner rise')
-    if values['outer_border'] >= values['frame_width']:
-        raise ValueError('recessed arch outer border must leave a stone surround')
+    clearance = min(values['frame_width'], values['frame_rise']-values['arch_rise'], values['frame_drop'])
+    if values['outer_border'] >= clearance:
+        raise ValueError('recessed arch outer border must leave positive stone lining on every side')
+    if values['mullion_width'] >= 2*values['half'] or values['transom_width'] >= values['height']:
+        raise ValueError('recessed arch glazing bars must fit inside the aperture')
     if values['sash_width'] >= min(values['half'], values['arch_rise']):
         raise ValueError('recessed arch sash must fit the aperture')
     transoms = window.get('transoms', [.244, .432, .626, .817])

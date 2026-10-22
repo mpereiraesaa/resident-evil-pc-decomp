@@ -187,3 +187,62 @@ Next causal lighting check: the same V1 geometry with actual geometric
 bulb/candle centres and conserved warm B per-fixture energy, comparing the
 existing64source option with this26source native baseline. This does not
 re-open generic shadow blur work or remove architectural casters.
+
+## Matched aperture and full proposal controls
+
+Private `glazing-adapter-v3` cuts the same32-segment clear aperture used by
+the adapter, with0.001unit diagnostic vertex precision. All three CPU views
+were explicitly reviewed: the V2 exposed-plaster seam is gone. Its15exact
+shell-only rays validate glass, opaque bars, stone, wood and unchanged wall.
+All1239new assembly triangles are nondegenerate and classified as shell;
+total161537triangles. All159249triangles outside the window/north plane
+remain identical in positions/colours/UVs/alpha/materials/groups/labels.
+
+`integration-proposal/integration-proposal.patch` is reviewable and passes
+`git apply --check`. It has NOT been applied. Proposed source was executed
+only in memory. Existing1060/2030/10C0/3070raw builds remain byte-identical.
+The new window's2093vertices match between storeys after6800Y translation,
+and the full pair retains identical UV lines and correct picture/opacity/
+surface metadata. These are raw builder controls, not a complete export,
+gate, stair-navigation refresh or installed-game acceptance.
+
+The initial full-pair assertion failed. Diagnosis found160existing stair
+vertices (40each in stair.0–3) differ by one unit between storeys. The current
+unmodified main pair has exactly the same object/coordinate/multiplicity
+signature as the proposal. The window introduces no discrepancy. Only IEEE
+subtraction epsilon was normalized at0.001unit; real one-unit differences
+were kept and reported. The initial failure log and independent baseline
+comparison are retained. The full-room exact-identity requirement remains
+unproven; the pre-existing stair rounding was not edited.
+
+The general adapter validation additionally rejects outer borders that leave
+no stone lining at the arch/sill, and bars wider than the aperture. Defaults
+retain their existing geometry; focused checks are rerun after this guard.
+
+## Actual-source native comparison remains unaccepted
+
+The64source case completed18/18in127.75s, same V1 geometry/materials/camera
+poses/executable and conserved fixture energy. All four PNGs explicitly
+reviewed. The upward arm shadows move downward but remain broad hard cones;
+this does not solve the final hall shadow quality. Stationary profile samples
+span56.2–60.6fps.22textures streamed,0failures,3774.6ms/max texture tick6.97ms;
+BVH132.3ms,shadow55296.7ms,normals/AO7893.9ms,total63415.6ms. Mesh uploads
+94.6/79.2ms remain hitches to address. Cache warmth differs from baseline, so
+these totals do not establish a loading speedup. No walking/whole-frame max
+or teaser readiness claim is made.
+
+A focused143point CPU centre-ray grid was corrected to an87point actual
+visible-plaster subset;56hidden/non-plaster receivers are excluded. Three
+valid legacy rays hit this fixture's brass, while both actual bulb rays are
+clear at those points. That explains the upward-wing change, not area softness.
+The full-grid data is diagnostic; only the validated subset supports that claim.
+
+Current documented radius is optical glow, not an area-shadow parameter.
+`mlVisibilitySurface` retains point-atlas PCF. Next test is blocker-distance
+aware filtering against a finite-emitter reference; it must retain contacts
+and every caster. [NVIDIA's PCSS integration notes](https://developer.download.nvidia.com/assets/gamedev/docs/PCSS_Integration.pdf)
+are an algorithm reference, not evidence that our renderer already implements
+it. No runtime shader, radius semantics or production cache format changed.
+The64source native cache was read/exported through the production32-bit
+key/payload verifier:483255corners,25165824atlas bytes,4512frame bytes.
+`soft-shadow-control/inputs.json` binds the upcoming test to those hashes.

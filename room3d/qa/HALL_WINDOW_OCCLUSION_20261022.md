@@ -90,3 +90,39 @@ floating-point precision. These are focused controls, not a manifold gate.
 Evidence scripts and outputs: `prepare_measured_assembly_control.py`,
 `inspect_measured_assembly.py`, `check_assembly_aperture.py`, and
 `measured-assembly-control/` beneath the ignored evidence directory above.
+
+## Glazing and reusable builder proposal
+
+`tools/room3d_recessed_window.py` is a new adapter, deliberately not imported
+by the production Builder. `tests/test_room3d_recessed_window.py` supplies
+the two proposed hooks only in a private subclass. The five focused tests
+pass: all four wall orientations show the recessed pane and opaque frame at
+the expected depths; arch spandrels restore the shell around the aperture;
+a base/storey pair retains geometry and UV identity after 6800Y translation;
+no new degenerate triangles are emitted; bad dimensions are rejected.
+New heights and transoms are relative except the existing sill key, so no
+new storey-shift key is required. Existing tools/readings remain untouched.
+
+A private glass-only image was reconstructed with built-in image_gen using
+only the direct Capcom-original inspection pane as reference. It is an
+approximate generative reconstruction of the colored fragments, not a literal
+trace. The result omits the depicted wall/casing and heavy straight bars.
+The complete exact prompt is saved as `imagegen-prompt.txt`, with input/output
+hashes and mode in `provenance.json`, in the ignored evidence directory
+`hall-glass-authoring/glazing-candidate/`. The native generation is 1024x1536;
+the existing `build/texgen/make_texture.py` RealESRGAN upscaler produced
+2730x4095, not native 4K detail. Files are `hall-stained-glass-v1-1024.png`
+and `hall-stained-glass-v1-4k.png`. Generated files are copied into the
+workspace; no project reference relies only on the default image_gen folder.
+
+`glazing-assembly-v1` adds closed opaque central stile, four horizontal bars
+and curved perimeter sash with the existing black-enamel library material.
+There are 161085 triangles (+695 against installed 160390). Glass trial
+metadata is roughness .18, metal .02, height .04, emission .025, opacity .88.
+This is a private candidate, not selected final material: close-up and native
+views must be explicitly inspected before any appearance acceptance.
+The existing warm B rig is unchanged. A stationary modern-camera ROOM2030
+appearance run is queued in `native-glazing-v1`, using the current installed
+executable and private Wine prefix; this does not test stair navigation or
+constitute a backed-up installation or teaser readiness. No native result
+is claimed while that wrapper remains queued/live.

@@ -12,12 +12,12 @@ door_art = true
 door_light = 0.6
 [[exemplar]]        # walls, floor and ceiling: rough squarish green mossy stones, deep dark gaps (cams 0, 1, 3)
 material = "rock.cave"
-texture = "moss-block-olive"
+texture = "moss-block-olive-v2"
 tile = 3400
 gain = 0.75
 [[exemplar]]        # the door frame and the hatch's border: dark red-brown wood
 material = "stone"
-texture = "moss-block-olive"
+texture = "moss-block-olive-v2"
 tile = 3400
 gain = 0.6
 [[exemplar]]

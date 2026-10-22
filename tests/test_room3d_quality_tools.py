@@ -1840,6 +1840,18 @@ class GalleryFloorDetailTests(unittest.TestCase):
                 self.assertAlmostEqual(abs(mid - line), 300, delta=40)
                 self.assertTrue(all(-2800 <= p[1] <= -2200 for p in pts))
 
+    def test_typewriter_paper_is_one_closed_leaf_not_coincident_quads(self):
+        # Codex #519: the sheet was two opposite-winding quads at the same
+        # place, which stippled white in two-sided draws.
+        _, mesh = build('[[object]]\nkind = "table"\nbox = [4000, 4000, 6000, 6000]\ntop = -1250\n'
+                        'thickness = 120\nwith = "typewriter"\ntypewriter_at = [5000, 5000]\n')
+        paper = FireboxTests.faces_by_material(mesh)['paper']
+        keys = [frozenset(tuple(round(c, 3) for c in p) for p in f) for f in paper]
+        self.assertEqual(len(keys), len(set(keys)))
+        leaf = [f for f in paper if any(p[1] <= -1250 - 500 for p in f)]
+        self.assertTrue(leaf)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+
     def test_closed_ring_has_no_open_edges_and_default_ring_is_unchanged(self):
         ring = ('[[object]]\nkind = "ring"\nat = [4000, 5000]\ninner = 800\nouter = 1000\n'
                 'top = -900\nbottom = -300\nsegments = 24\nmaterial = "stone"\n')

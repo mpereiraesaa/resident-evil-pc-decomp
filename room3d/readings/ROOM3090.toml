@@ -17,7 +17,7 @@ door_art = true
 door_light = 1.0
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses (cams 0-6)
 material = "rock.cave"
-texture = "cave-stack-green"
+texture = "cave-stack-green-v2"
 tile = 8000
 gain = 0.9
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
@@ -27,7 +27,7 @@ tile = 5000
 gain = 0.9
 [[exemplar]]
 material = "stone"
-texture = "cave-stack-green"
+texture = "cave-stack-green-v2"
 tile = 8000
 gain = 0.8
 [[exemplar]]        # the doors: red-brown studded mahogany in wooden casings (cams 0, 1, 5)

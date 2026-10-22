@@ -13,5 +13,9 @@ fixture_radius = 45
 fixture_flicker = 0.003
 tint = [1.0, 1.0, 1.0]
 
+# Sample the room-facing surface of each existing radius-150 glass globe.
+# Same three point sources/shader; avoid projecting the front cage bars across
+# the whole opposite wall. Near-fixture ceiling shadows still require review.
 [kind.light]
+offset = [0, 0, 150]
 color = [1.0, 0.96, 0.83]

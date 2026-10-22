@@ -1,0 +1,32 @@
+# Underground entry: lantern pools on yellow-green stone, dark between them.
+# Reference: original RC3070..6; this room has no HD replacement.
+inherit = "_MANSION"
+source = "ROOM3070"
+ambient = [0.045, 0.050, 0.025]
+exposure = 1.55
+fog = [0.000001, 0.030, 0.035, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 3.2
+fixture_min_reach = 6000
+fixture_reach_scale = 1.2
+fixture_radius = 35
+fixture_flicker = 0.006
+tint = [1.0, 1.0, 1.0]
+
+[kind.wall_lamp]
+color = [1.0, 0.93, 0.76]
+
+# No fixture is visible beside the ladder: represent weak reflected light,
+# not another glowing lamp in the south recess.
+[override."light.0"]
+enabled = false
+
+[[light]]
+ref = "south-recess.bounce"
+kind = "bounce"
+at = [12800, -2800, 1800]
+color = [0.65, 0.70, 0.45]
+range = 6500
+intensity = 0.45
+radius = 1
+flicker = 0

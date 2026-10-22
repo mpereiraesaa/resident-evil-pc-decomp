@@ -95,7 +95,7 @@ Evidence scripts and outputs: `prepare_measured_assembly_control.py`,
 
 `tools/room3d_recessed_window.py` is a new adapter, deliberately not imported
 by the production Builder. `tests/test_room3d_recessed_window.py` supplies
-the two proposed hooks only in a private subclass. The five focused tests
+the two proposed hooks only in a private subclass. The initial five focused tests
 pass: all four wall orientations show the recessed pane and opaque frame at
 the expected depths; arch spandrels restore the shell around the aperture;
 a base/storey pair retains geometry and UV identity after 6800Y translation;
@@ -126,3 +126,15 @@ appearance run is queued in `native-glazing-v1`, using the current installed
 executable and private Wine prefix; this does not test stair navigation or
 constitute a backed-up installation or teaser readiness. No native result
 is claimed while that wrapper remains queued/live.
+
+The adapter now explicitly groups the complete assembly as `wall_window`,
+then restores the previous group. Runtime camera collision casts shell-only
+rays, and both the runtime parser and offline parser recognize `wall*` as
+shell. Merely grouping the new pane as `window` would let those camera rays
+pass through the freshly cut aperture. A sixth focused test checks that
+panes and reveals remain in the shell for all four wall directions. All six
+focused tests pass (6.912s); this source inspection and offline classification
+check is not a native camera-collision acceptance test. The earlier private
+OBJ appearance candidate still uses `window` grouping and is therefore not
+a final navigation/camera candidate. Its stationary poses avoid that aperture
+from behind; its captures can support appearance review only.

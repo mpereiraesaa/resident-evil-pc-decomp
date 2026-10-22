@@ -48,6 +48,10 @@ def build(builder, window):
     line = window.get('line', builder._wall_line(side, along))
     normal = np.asarray(SIDES[side], float)
     mesh = builder.mesh
+    previous_group = mesh.group
+    # Camera collision casts shell-only rays. The real opening must remain
+    # solid to the camera even when its glazing is visually translucent.
+    mesh.set_group("wall_window")
     frame = builder.use(window.get('frame', 'stone'))
     reveal = builder.use(window.get('reveal', window.get('frame', 'stone')))
     plaster = builder.use(window.get('wall_material', builder.reading.get('shell', {}).get('wall_material', 'plaster')))
@@ -134,3 +138,5 @@ def build(builder, window):
             mesh.poly_away([tuple(pt)for pt in pts],sash,tuple(inside))
         if i==0:mesh.poly_away([tuple(pt)for pt in [a[0],a[3],b[3],b[0]]],sash,tuple(inside))
         if i==19:mesh.poly_away([tuple(pt)for pt in [a[1],b[1],b[2],a[2]]],sash,tuple(inside))
+
+    mesh.set_group(previous_group)

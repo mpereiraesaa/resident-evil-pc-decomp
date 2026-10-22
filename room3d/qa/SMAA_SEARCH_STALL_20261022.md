@@ -44,6 +44,12 @@ Evidence lives privately in
 `build/room3d-publication/43/build/mansion/game-goal-10c/room307-lighting-v1/`:
 failed walks, `jill-hang-symbolized.txt`, private watchdog source/disassembly,
 normal/no-interpolation/no-SMAA controls, `walk-jill-bounded-smaa`, and
-`verify_smaa_bounds.json`. Both-character turbo repeats, visual review and
-post-change repository/build checks remain promotion gates. Nothing from
-this candidate has been installed at the time of this checkpoint.
+`verify_smaa_bounds.json`. Both-character turbo repeats completed with
+SMAA confirmed active (60.48/64.59 seconds); six native old/bounded/late
+views were reviewed without obvious quality loss. The post-change suite
+passed all 901 tests, Windows build and platform-boundary checks passed.
+A private copy of the accepted installed executable also completed Jill's
+normal-paced walk in 128.74 seconds with the corrected shader and SMAA active.
+That verifies a shader-only runtime update without replacing the accepted
+executable, configuration or hall lighting. Installation receipts are kept
+privately, with a backup of the original shader.

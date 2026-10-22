@@ -130,27 +130,35 @@ color = [1.0, 0.95, 0.75]
 strength = 0.5
 reach = 4500
 
-[[sconce]]
+[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
+style = "globe"
+glass = "glow"
+arm = "iron"
 wall = "west"
 at = [-3200, 8000]
-candles = 1
 strength = 0.5
 reach = 3600
-[[sconce]]
+[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
+style = "globe"
+glass = "glow"
+arm = "iron"
 wall = "east"
 at = [-3200, 14000]
-candles = 1
 strength = 0.5
 reach = 3600
-[[sconce]]
+[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
+style = "globe"
+glass = "glow"
+arm = "iron"
 wall = "north"
 at = [-3200, 8000]
-candles = 1
 strength = 0.5
 reach = 3600
-[[sconce]]
+[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
+style = "globe"
+glass = "glow"
+arm = "iron"
 wall = "west"
 at = [-3200, 20000]
-candles = 1
 strength = 0.5
 reach = 3600

@@ -1827,6 +1827,25 @@ class GalleryFloorDetailTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'rises above its cap'):
             build(arcade.replace('top = -1900', 'top = -1600'))
 
+    def test_round_arcade_without_piers_is_one_closed_arched_wall(self):
+        # ROOM3020's culvert: a semicircle of radius 1000 springing from the
+        # floor fills the whole span, with the wall up to -1500 over it.
+        _, mesh = build('[[object]]\nkind = "arcade"\nwall = "north"\nline = 7000\nspan = [3000, 5000]\n'
+                        'top = -1500\nspring = 0\nbays = 1\npier = 0\ndepth = 100\nround = true\nmaterial = "stone"\n')
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+        faces = [f for f in FireboxTests.faces_by_material(mesh)['stone']
+                 if all(6899 <= p[2] <= 7001 and 2999 <= p[0] <= 5001 for p in f)]
+        front = [[(p[0], p[1]) for p in f] for f in faces if all(p[2] == 7000 for p in f)]
+
+        def solid(x, y):
+            return any(in_triangle((x, y), (f[0], f[i], f[i + 1])) for f in front for i in range(1, len(f) - 1))
+        self.assertFalse(solid(4000, -900))          # under the crown
+        self.assertFalse(solid(3200, -300))          # low at the side, inside the circle
+        self.assertTrue(solid(3100, -900))           # outside the circle near the springing
+        self.assertTrue(solid(4000, -1100))          # over the crown
+        ys = [p[1] for f in front for p in f]
+        self.assertEqual((min(ys), max(ys)), (-1500, 0))
+
     def test_post_fence_posts_rails_and_pickets_follow_its_path(self):
         fence = ('[[object]]\nkind = "post_fence"\npath = [[3000, 3000], [3000, 6000], [6000, 6000]]\n'
                  'every = 1800\npost = 140\nheight = 1100\nrails = [[1150, 140], [600, 90]]\n'

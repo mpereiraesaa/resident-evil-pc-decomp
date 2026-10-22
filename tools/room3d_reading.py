@@ -2877,7 +2877,9 @@ class Builder:
                 # (ROOM3010's west path): `bays` equal bays along `span` on the
                 # plane `line` (facing `wall`, both faces alike), each a pier
                 # `pier` wide either side of an opening from `sill` up to its
-                # springing `spring` and a pointed head under the cap `top`.
+                # springing `spring` and a pointed head under the cap `top`;
+                # `round = true` gives a semicircular head instead (ROOM3020's
+                # culvert), and `pier = 0` lets the opening fill the bay.
                 side = o["wall"]
                 a, b = o["span"]
                 base, top = o.get("base", floor), o["top"]
@@ -2892,20 +2894,29 @@ class Builder:
                     half = (r - l) / 2
                     # Two circular arcs of radius = the opening's width,
                     # meeting at the apex (an equilateral pointed arch).
-                    arch = []
-                    steps = 8
-                    for i in range(steps + 1):
-                        t = math.radians(60) * i / steps
-                        arch.append((l + 2 * half * (1 - math.cos(t)), spring - 2 * half * math.sin(t)))
-                    apex = arch[-1]
+                    if o.get("round"):
+                        steps = 24
+                        head = [(l + half * (1 - math.cos(math.pi * i / steps)),
+                                 spring - half * math.sin(math.pi * i / steps)) for i in range(steps + 1)]
+                        apex = (l + half, spring - half)
+                    else:
+                        arch = []
+                        steps = 8
+                        for i in range(steps + 1):
+                            t = math.radians(60) * i / steps
+                            arch.append((l + 2 * half * (1 - math.cos(t)), spring - 2 * half * math.sin(t)))
+                        apex = arch[-1]
+                        head = arch + [(r - (x - l), y) for x, y in reversed(arch[:-1])]
                     if apex[1] <= top:
                         raise ValueError("arcade arch rises above its cap")
-                    right = [(r - (x - l), y) for x, y in reversed(arch[:-1])]
                     if sill != base:   # a solid course under the whole bay
                         wall_cutout(mesh, side, o["line"], depth, [(u0, base), (u1, base), (u1, sill), (u0, sill)],
                                     material, material)
-                    outline = [(u0, sill), (l, sill), (l, spring)] + arch[1:] + right + \
-                        [(r, sill), (u1, sill), (u1, top), (u0, top)]
+                    outline = [(u0, sill), (l, sill), (l, spring)] + head[1:-1] + \
+                        [(r, spring), (r, sill), (u1, sill), (u1, top), (u0, top)]
+                    # Without piers (or with the springing at the sill) some
+                    # corners coincide: an outline must not repeat a point.
+                    outline = [p for i, p in enumerate(outline) if p != outline[i - 1]]
                     wall_cutout(mesh, side, o["line"], depth, outline, material, material)
             elif kind == "wall_band":
                 side = o["wall"]

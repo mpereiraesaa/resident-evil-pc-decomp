@@ -23,7 +23,7 @@ door_light = 0.4
 material = "rock.flag"
 texture = "courtyard-flagstone"
 tile = 4800
-gain = 0.42
+gain = 0.70
 [[exemplar]]        # the shed wall: pale grey render, damp stains (cams 0, 1)
 material = "plaster.shed"
 texture = "courtyard-render"
@@ -33,7 +33,7 @@ gain = 0.7
 material = "stone"
 texture = "heli-panel"
 tile = 1600
-gain = 0.2
+gain = 0.40
 [[exemplar]]        # the fountain's steps and rim: the same dark dressed stone (cams 2, 3, 4)
 material = "stone.basin"
 texture = "watergate-coping"

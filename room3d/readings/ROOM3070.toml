@@ -9,12 +9,51 @@
 room = "ROOM3070"
 title = "Underground entry"
 seed = 3070
-projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
+# Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
+# materials. This room has no HD art: matched to its original backgrounds
+# (cams 0-6: craggy grey-green rock with yellow moss, broken slab floor).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and ceiling: craggy fractured rock with moss (cams 0-6)
+material = "rock.cave"
+texture = "cave-rock-olive"
+tile = 4800
+gain = 1.25
+[[exemplar]]        # the floor: broken mossy rock slabs (cams 0, 1, 3, 4)
+material = "rock.floor"
+texture = "cave-floor-olive"
+tile = 4000
+gain = 1.2
+[[exemplar]]        # door frames
+material = "stone"
+texture = "cave-rock-olive"
+tile = 4800
+gain = 1.0
+[[exemplar]]        # the dressed-stone pillar in the east leg (cam 2): pale ashlar
+material = "brick.pillar"
+texture = "cave-pillar-cream"
+tile = 2400
+gain = 1.6
+[[exemplar]]        # the iron doors: dark red, worn (cams 0, 4, 5, 6)
+material = "door.red"
+texture = "rusted-iron"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the desk (cam 3): red-brown wood
+material = "wood"
+texture = "mahogany"
+tile = 1200
+[[exemplar]]        # the ladder (cam 0): red rust
+material = "rust"
+texture = "rusted-iron"
+tile = 800
 
 [shell]
 floor = 0
 ceiling = -4200
-floor_material = "rock.cave"
+floor_material = "rock.floor"
 wall_material = "rock.cave"
 ceiling_material = "rock.cave"
 skirting = 0
@@ -22,10 +61,11 @@ trim = "stone"
 cell = 800
 
 [materials]
-"rock.cave" = { color = [0.475, 0.446, 0.288], tile = [2200, 2200] }
+"rock.cave" = [0.475, 0.446, 0.288]
+"rock.floor" = [0.475, 0.446, 0.288]
 stone = [0.638, 0.667, 0.435]
 "door.red" = [0.48, 0.12, 0.08]
-"brick.pillar" = { color = [0.62, 0.60, 0.48], rows = 6, per_row = 2, stains = 0.5 }
+"brick.pillar" = [0.62, 0.60, 0.48]
 rust = [0.42, 0.16, 0.10]
 wood = [0.46, 0.20, 0.12]
 
@@ -50,12 +90,14 @@ span = [2400, 5200]
 top = -3300
 material = "door.red"
 frame = "stone"
+art_picture = "cave-iron-door"   # a flat iron plate, red paint worn to rust (texgen/irondoor.py)
 [[door]]
 wall = "south"
 span = [15700, 17200]
 top = -3300
 material = "door.red"
 frame = "stone"
+art_picture = "cave-iron-door"   # a flat iron plate, red paint worn to rust (texgen/irondoor.py)
 
 [[column]]          # rock pillar at the north-east corner of the rock mass
 at = [10017, 17901]
@@ -63,10 +105,10 @@ top = -4200
 radius = 900
 material = "rock.cave"
 square = true
-[[column]]          # pale dressed-stone pillar in the east leg (camera 2, base cast at z~16250)
-at = [11250, 16350]
+[[column]]          # pale dressed-stone pillar against the rock mass's east face (camera 2:
+at = [10780, 16480] # it spans the original's x 130-190; its face on collision box 5's edge, x 11052)
 top = -4200
-radius = 450
+radius = 280
 material = "brick.pillar"
 square = true
 
@@ -112,16 +154,3 @@ at = [-3200, 20000]
 candles = 1
 strength = 0.5
 reach = 3600
-
-[[exemplar]]
-# Camera 4 floor stones keep the unseen cave faces from stretching edge-on art.
-material = "rock.cave"
-camera = 4
-at = [2341.5, 0, 18710.2]
-a = [3241.5, 0, 18710.2]
-b = [2341.5, 0, 19610.2]
-side = 2400
-
-[[exemplar]]
-material = "stone"
-like = "rock.cave"

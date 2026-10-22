@@ -6963,6 +6963,7 @@ int check_door(unsigned char* entry)
 // ============================================================================
 
 extern void ScdEventEntry_Create(unsigned int slot, int scriptIndex);  // RoomEvents.cpp 0x0041d650
+bool QaMode_NoEvents(void);   // QaMode.cpp
 
 // ============================================================================
 // display_msg_room_action (0x0041b630) — room_check_actions[2]
@@ -7122,6 +7123,10 @@ int open_itembox(unsigned char* entry)
 // ============================================================================
 int create_room_event(unsigned char* entry)
 {
+    // Port addition: RE1_QA play-test sessions run without room events, and an
+    // event zone the walk crosses (ROOM30A0's Enrico scene) starts one here,
+    // not through cmd_scd_event_create.
+    if (QaMode_NoEvents()) return 0;
     ScdEventEntry_Create(*(unsigned char*)(entry + 2), *(unsigned char*)(entry + 4));
     return 0;
 }

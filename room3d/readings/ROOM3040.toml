@@ -27,11 +27,11 @@ material = "rock.flag"
 texture = "guard-flags"
 tile = 3000
 gain = 0.75
-[[exemplar]]        # the strip of small stone setts at the entry's south end (cam 0)
-material = "rock.setts"
-texture = "guard-block"
-tile = 1000
-gain = 0.7
+[[exemplar]]        # the east entry's floor: big rounded stones with moss between (cam 0, from above)
+material = "rock.rubble"
+texture = "watergate-rubble"
+tile = 2400
+gain = 2.0
 [[exemplar]]        # the guardhouse front, its posts and the door frame: weathered grey timber (cam 5)
 material = "wood.boards"
 texture = "guard-boards"
@@ -81,12 +81,9 @@ door = [0.34, 0.20, 0.12]
 [lighting]
 ambient = [0.198, 0.247, 0.222]
 
-[[zone]]            # setts at the entry's south end (cam 0: floor, not a wall, runs on south)
-box = [23904, 1000, 29574, 2286]
-floor_material = "rock.setts"
-floor_along = "x"
-[[zone]]            # east entry strip
-box = [23904, 2286, 29574, 5616]
+[[zone]]            # east entry strip: floored with big rounded mossy rubble (cam 0 looks
+box = [23904, 2286, 29574, 5616]   # almost straight down on it)
+floor_material = "rock.rubble"
 floor_along = "x"
 [[zone]]            # east leg
 box = [23904, 5616, 27324, 14886]

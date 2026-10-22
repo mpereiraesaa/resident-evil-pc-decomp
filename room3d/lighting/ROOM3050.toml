@@ -1,0 +1,185 @@
+# Fountain court: cool moon/sky, warm offscreen wash on the shed wall.
+# No invented visible lamp; source art shows only its offscreen wash.
+inherit = "_MANSION"
+source = "ROOM3050"
+ambient = [0.09, 0.105, 0.095]
+exposure = 1.8
+fog = [0.0000015, 0.028, 0.040, 0.038, 0.0]
+effects = [0.0, 0.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[[light]]
+ref = "moon.disc.0"
+kind = "moon"
+at = [-19968.750000, -50000, 45000.000000]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.1"
+kind = "moon"
+at = [-20039.911261, -50000, 45036.561985]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.2"
+kind = "moon"
+at = [-19993.890942, -50000, 44930.390432]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.3"
+kind = "moon"
+at = [-19949.694440, -50000, 45065.614695]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.4"
+kind = "moon"
+at = [-20092.316889, -50000, 44983.670442]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.5"
+kind = "moon"
+at = [-19912.549384, -50000, 44944.371076]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.6"
+kind = "moon"
+at = [-20029.250520, -50000, 45108.810476]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "moon.disc.7"
+kind = "moon"
+at = [-20055.783913, -50000, 44892.591469]
+color = [0.65, 0.75, 0.78]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "sky.diffuse.0"
+kind = "sky"
+at = [-11000, -45000, -5000]
+color = [0.45, 0.58, 0.65]
+range = 100000
+intensity = 1.4
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "sky.diffuse.1"
+kind = "sky"
+at = [41000, -45000, -5000]
+color = [0.45, 0.58, 0.65]
+range = 100000
+intensity = 1.4
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "sky.diffuse.2"
+kind = "sky"
+at = [-11000, -45000, 31000]
+color = [0.45, 0.58, 0.65]
+range = 100000
+intensity = 1.4
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "sky.diffuse.3"
+kind = "sky"
+at = [41000, -45000, 31000]
+color = [0.45, 0.58, 0.65]
+range = 100000
+intensity = 1.4
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "offscreen.shed.wash.0"
+kind = "wash"
+at = [6500, -7000, 15000]
+direction = [-1, 0.15, 0]
+cone = 0.6
+color = [1.0, 0.86, 0.68]
+range = 10000
+intensity = 0.75
+radius = 140
+flicker = 0
+
+[[light]]
+ref = "offscreen.shed.wash.1"
+kind = "wash"
+at = [6500, -7000, 17000]
+direction = [-1, 0.15, 0]
+cone = 0.6
+color = [1.0, 0.86, 0.68]
+range = 10000
+intensity = 0.75
+radius = 140
+flicker = 0
+
+[[light]]
+ref = "offscreen.shed.wash.2"
+kind = "wash"
+at = [6500, -7000, 19000]
+direction = [-1, 0.15, 0]
+cone = 0.6
+color = [1.0, 0.86, 0.68]
+range = 10000
+intensity = 0.75
+radius = 140
+flicker = 0
+
+[[light]]
+ref = "offscreen.shed.wash.3"
+kind = "wash"
+at = [6500, -7000, 21000]
+direction = [-1, 0.15, 0]
+cone = 0.6
+color = [1.0, 0.86, 0.68]
+range = 10000
+intensity = 0.75
+radius = 140
+flicker = 0

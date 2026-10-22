@@ -5,9 +5,30 @@
 void plat_debug_output(const char*) {}
 BOOL plat_is_debugger_present(void) { return FALSE; }
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+DWORD g_MainStateFlagBank[2] = {}; // 0x00be41c0, isolated test storage
 int main()
 {
     static_assert(sizeof(void*) == 4, "QA parser regression is 32-bit");
+    // Manual fixed-view commands must survive the next QA update; an active
+    // autopilot must still release an event's lock even with boot commands.
+    unsetenv("RE1_GAMEPLAY_TEST_FILE");
+    g_MainStateFlagBank[1] = 0xa55a55aau;
+    g_main_state_flags = MSF_CAMERA_LOCK | MSF_INTENSITY_RAMP;
+    ReleaseInitCameraLock(false);
+    assert(g_main_state_flags == MSF_INTENSITY_RAMP);
+    setenv("RE1_GAMEPLAY_TEST_FILE", "", 1);
+    g_main_state_flags |= MSF_CAMERA_LOCK;
+    ReleaseInitCameraLock(false);
+    assert(g_main_state_flags == MSF_INTENSITY_RAMP);
+    setenv("RE1_GAMEPLAY_TEST_FILE", "observation-commands.txt", 1);
+    g_main_state_flags |= MSF_CAMERA_LOCK;
+    ReleaseInitCameraLock(false);
+    ReleaseInitCameraLock(false);
+    assert(g_main_state_flags == (MSF_CAMERA_LOCK | MSF_INTENSITY_RAMP));
+    ReleaseInitCameraLock(true);
+    assert(g_main_state_flags == MSF_INTENSITY_RAMP);
+    assert(g_MainStateFlagBank[1] == 0xa55a55aau);
+    unsetenv("RE1_GAMEPLAY_TEST_FILE");
     Waypoint w = {};
     assert(ParseLook("look 100 200 300 -400 500 1500 -0.25 # below\n", w));
     assert(w.x == 100 && w.z == 200 && w.tx == 300 && w.ty == -400 &&

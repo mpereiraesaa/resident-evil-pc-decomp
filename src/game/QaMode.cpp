@@ -104,6 +104,15 @@ bool QaEnabled(void)
     return value != NULL && value[0] == '1';
 }
 
+// Port-only observation fixtures own their scripted-camera lock when no
+// autopilot is running. Ordinary QA still releases locks left by quieted events.
+void ReleaseInitCameraLock(bool hasAutopilot)
+{
+    const char* commands = std::getenv("RE1_GAMEPLAY_TEST_FILE");
+    if (hasAutopilot || commands == NULL || commands[0] == '\0')
+        g_main_state_flags &= ~MSF_CAMERA_LOCK;
+}
+
 // Shared with the 32-bit headless parser regression; reject malformed or
 // non-finite fields rather than letting an incomplete pose reach the renderer.
 bool ParseLook(const char* line, Waypoint& point)
@@ -295,8 +304,8 @@ void QaMode_Update(void)
     if (!QaEnabled()) return;
     // Room init scripts lock the camera for the events they start (the main
     // hall's opening); with events off nothing would release it.
-    g_main_state_flags &= ~MSF_CAMERA_LOCK;
     if (!s_loaded) LoadPlan();
+    ReleaseInitCameraLock(!s_rooms.empty());
     if (s_rooms.empty() || s_phase == kDone) return;
     // The test driver reaches the first room through the debug menu and may
     // leave it open (it pauses the game and covers every frame); once the

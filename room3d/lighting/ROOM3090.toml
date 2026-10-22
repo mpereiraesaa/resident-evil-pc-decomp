@@ -1,0 +1,37 @@
+# Underground generator: HD RC3090–7 keeps green stone/cable corridors dark,
+# with warm frontal spill on the east workbench and grey cabinet. Existing
+# modeled lanterns are weak accents; the art shows no directly visible lamps.
+inherit = "_MANSION"
+source = "ROOM3090"
+ambient = [0.050, 0.065, 0.040]
+exposure = 1.45
+fog = [0.000001, 0.020, 0.030, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 2.0
+fixture_min_reach = 6000
+fixture_reach_scale = 1.2
+fixture_radius = 45
+fixture_flicker = 0.004
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+color = [1.0, 0.86, 0.63]
+intensity = 1.6
+range = 7500
+flicker = 0
+
+[override."light.1"]
+color = [0.73, 0.87, 0.66]
+intensity = 0.8
+range = 9000
+flicker = 0
+
+# Broad weak reflected fill for the cable patch, visible in HD cams 3–5;
+# a lighting approximation, not an additional physical lantern.
+[[light]]
+at = [10000, -3500, 22500]
+color = [0.62, 0.72, 0.50]
+intensity = 0.65
+range = 12000
+radius = 45
+flicker = 0

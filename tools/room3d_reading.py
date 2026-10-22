@@ -1303,6 +1303,11 @@ class Builder:
                 line = d.get("line", self._wall_line(side, (a + b) / 2))
                 self._door_openings.append((side, line, a, b, d.get("bottom", self._level_floor()), d.get("top", -3300)))
             for w in self.reading.get("window", []):
+                if w.get("kind") == "recessed_arch":
+                    from room3d_recessed_window import opening
+                    self._level = w.get("level", 0)
+                    self._door_openings.append(opening(self, w))
+                    continue
                 # A recessed window is an opening too: the wall goes round it.
                 if w.get("kind") != "rect" or not w.get("recess"):
                     continue
@@ -1915,6 +1920,10 @@ class Builder:
             along = w["at"]
             line = w.get("line", self._wall_line(side, along))
             d = SIDES[side]
+            if kind == "recessed_arch":
+                from room3d_recessed_window import build
+                build(self, w)
+                continue
             stone = self.use(w.get("frame", "stone"))
             if kind == "fanlight":
                 glass = self.use(w.get("glass", "fanlight"))

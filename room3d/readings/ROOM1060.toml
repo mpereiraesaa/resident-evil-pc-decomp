@@ -73,6 +73,8 @@ cornice = 0
 cell = 1800
 
 [materials]
+"glass.hall-stained" = { color = [1,1,1], surface = [0.18,0.02,0.04,0.025], opacity = 0.88 }
+"iron.window" = { color = [1,1,1], surface = [0.4,0.1,0.03,0] }
 plaster = [0.70, 0.60, 0.46]
 marble = [0.80, 0.78, 0.75]
 stone = [0.80, 0.80, 0.78]
@@ -508,21 +510,31 @@ art_occlusion = false
 frame = "wood"
 strength = 0.30
 reach = 11000
-# The stained glass over the stair's landing: ROOM2030 camera 0 sees it
-# close, from the landing's wainscot (sill 2250 above the landing) to the
-# arch at -11950, 3600 wide with its frame.
+# North gallery window: approximate Capcom camera-0 silhouette; a real
+# shallow casing, recessed glazing and opaque mullions, not a wall photograph.
+# Recess depth is an authoring hypothesis, not triangulated from one view.
 [[window]]
 wall = "north"
-kind = "arch"
+kind = "recessed_arch"
 at = 17120
-half = 1650
-sill = -6550
-height = 5400
+half = 1300
+sill = -7250
+height = 3875
+arch_rise = 900
+recess = 250
+frame_width = 800
+frame_rise = 1700
+frame_drop = 450
+frame_depth = 20
+outer_border = 220
+frame = "stone"
+outer_frame = "wood"
+glass = "glass.hall-stained"
+sash = "iron.window"
+art = true
+picture = "hall-stained-glass-v1-4k"
 strength = 0.30
 reach = 9000
-art = true               # static paint: the stained glass rectified from ROOM2030 camera 0's close view
-art_room = "ROOM2030"
-art_dy = -6800
 
 # Gallery-level wainscot on every wall, its chair rail 2600 above the
 # gallery floor (ROOM2030 cameras 1 and 3); on the north wall it rakes down
@@ -1128,3 +1140,10 @@ at = [30825, 23920]   # its plinth (1280) against the east wall
 top = -4825
 radius = 1100
 square = "pier"
+
+# Opaque glazing sash: reuse the existing 4K black enamel library material.
+[[exemplar]]
+material = "iron.window"
+texture = "black-enamel"
+tile = 800
+side = 400

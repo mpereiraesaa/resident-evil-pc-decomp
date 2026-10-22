@@ -1,4 +1,4 @@
-"""Proposed recessed-window builder adapter; not imported by production tools.
+"""Opt-in recessed arched windows with real casing, reveals and glazing.
 Port-only authoring feature; no original binary counterpart. All heights except
 `sill` are relative so existing storey inheritance moves the complete assembly.
 """

@@ -1,8 +1,4 @@
-"""Private recessed-window adapter controls, using real shell clipping.
-
-Production Builder does not import this adapter yet; CandidateBuilder supplies
-only the proposed hooks in this test process.
-"""
+"""Recessed-window geometry through the real Builder hooks and shell clipping."""
 from pathlib import Path
 import sys,tempfile,unittest,copy
 import numpy as np
@@ -13,12 +9,6 @@ sys.path.insert(0,str(ROOT/'tools'))
 import room3d_recessed_window as proposal
 from room3d_reading import Builder,SIDES,load_reading
 from room3d_render import read_obj
-
-class CandidateBuilder(Builder):
- def _openings(self):
-  return list(super()._openings())+[proposal.opening(self,w)for w in self.reading.get('window',[])if w.get('kind')=='recessed_arch']
- def windows(self):
-  for w in self.items('window'):proposal.build(self,w)
 
 TEXT='''room="ROOM1060"
 seed=1
@@ -44,7 +34,7 @@ def mesh(side='north',dy=0):
   path=p/'ROOM1060.toml'
   if dy:
    path=p/'ROOM2030.toml';path.write_text(f'room="ROOM2030"\nbase={{reading="ROOM1060",y={dy}}}\n')
-  b=CandidateBuilder(load_reading(path),r/'assets/USA/Stage1/ROOM1060.RDT');result=b.build();obj=p/'room1060.obj';obj.write_text('\n'.join(result.lines)+'\n');return b,read_obj(obj)
+  b=Builder(load_reading(path),r/'assets/USA/Stage1/ROOM1060.RDT');result=b.build();obj=p/'room1060.obj';obj.write_text('\n'.join(result.lines)+'\n');return b,read_obj(obj)
 
 def hits(m,origin,direction,material=None):
  p=m.positions.astype(float);a=p[:,0];e1=p[:,1]-a;e2=p[:,2]-a;h=np.cross(direction,e2);det=np.einsum('ij,ij->i',e1,h);inv=np.divide(1,det,out=np.zeros_like(det),where=abs(det)>1e-8);s=origin-a;u=inv*np.einsum('ij,ij->i',s,h);c=np.cross(s,e1);v=inv*(c@direction);t=inv*np.einsum('ij,ij->i',e2,c);mask=(abs(det)>1e-8)&(u>=-1e-7)&(v>=-1e-7)&(u+v<=1+1e-7)&(t>1e-6)

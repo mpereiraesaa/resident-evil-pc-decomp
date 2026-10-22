@@ -10,7 +10,10 @@ variant. No added fixture, owner geometry/material/collision/navigation edit,
 executable or hall change. Existing accepted point-light renderer only.
 
 Owner inputs frozen: 32 variant entries / 19 unique files. Paired rigs exported
-from canonical profile; offline bake and native sessions queued under shared
+from canonical profile; paired offline bake passed: 4,180 triangles, three lights, cold 2323.31 ms,
+variant cache hit 58.0952 ms; cache 3642a45e-0b184a0c. Finite corners and frozen
+owner hashes verified. Nineteen focused lighting/export/deployment tests plus
+platform boundary/diff check passed. Native sessions are waiting under the shared
 GPU lease. Native plan per actor: five fixed mesh-camera views, six free lamp,
 board, door and corridor views. These must be inspected before acceptance.
 Both-character normal-paced walks, timing review, final tests/Windows build

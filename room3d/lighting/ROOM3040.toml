@@ -1,0 +1,189 @@
+# Guardhouse gate: broad night sky with restrained reflected sky on stone.
+# Bounce nodes approximate indirect sky; they are not lamp fixtures.
+inherit = "_MANSION"
+source = "ROOM3040"
+ambient = [0.22, 0.25, 0.22]
+exposure = 1.8
+fog = [0.000001, 0.028, 0.040, 0.035, 0.0]
+effects = [0.0, 0.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[[light]]
+ref = "cloud.sky.0"
+kind = "sky"
+at = [21000.000000, -40000, 16500.000000]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.1"
+kind = "sky"
+at = [7337.037835, -40000, 23519.901058]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.2"
+kind = "sky"
+at = [16172.939181, -40000, 3134.963012]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.3"
+kind = "sky"
+at = [24658.667485, -40000, 29098.021369]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.4"
+kind = "sky"
+at = [-2724.842736, -40000, 13364.724893]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.5"
+kind = "sky"
+at = [31790.518367, -40000, 5819.246610]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.6"
+kind = "sky"
+at = [9383.900204, -40000, 37391.611309]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.7"
+kind = "sky"
+at = [4289.488615, -40000, -4122.437923]
+color = [0.58, 0.69, 0.66]
+range = 100000
+intensity = 2.25
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "east.entry.sky.0"
+kind = "sky"
+at = [28500, -24000, 3000]
+color = [0.62, 0.74, 0.76]
+range = 70000
+intensity = 1.4
+radius = 140
+flicker = 0
+
+[[light]]
+ref = "east.entry.sky.1"
+kind = "sky"
+at = [28500, -24000, 5500]
+color = [0.62, 0.74, 0.76]
+range = 70000
+intensity = 1.4
+radius = 140
+flicker = 0
+
+[[light]]
+ref = "east.sky.bounce.0"
+kind = "bounce"
+at = [25614, -3000, 10000]
+direction = [1, 0.1, 0]
+cone = 0.55
+color = [0.50, 0.60, 0.53]
+range = 8500
+intensity = 0.65
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "east.sky.bounce.1"
+kind = "bounce"
+at = [25614, -3000, 10000]
+direction = [-1, 0.1, 0]
+cone = 0.55
+color = [0.50, 0.60, 0.53]
+range = 8500
+intensity = 0.65
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "middle.sky.bounce.0"
+kind = "bounce"
+at = [15000, -3000, 16488]
+direction = [0, 0.1, 1]
+cone = 0.55
+color = [0.50, 0.60, 0.53]
+range = 8500
+intensity = 0.65
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "middle.sky.bounce.1"
+kind = "bounce"
+at = [15000, -3000, 16488]
+direction = [0, 0.1, -1]
+cone = 0.55
+color = [0.50, 0.60, 0.53]
+range = 8500
+intensity = 0.65
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "west.sky.bounce.0"
+kind = "bounce"
+at = [4005, -3000, 25000]
+direction = [1, 0.1, 0]
+cone = 0.55
+color = [0.50, 0.60, 0.53]
+range = 8500
+intensity = 0.65
+radius = 160
+flicker = 0
+
+[[light]]
+ref = "west.sky.bounce.1"
+kind = "bounce"
+at = [4005, -3000, 25000]
+direction = [-1, 0.1, 0]
+cone = 0.55
+color = [0.50, 0.60, 0.53]
+range = 8500
+intensity = 0.65
+radius = 160
+flicker = 0

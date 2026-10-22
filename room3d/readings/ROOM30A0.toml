@@ -7,12 +7,43 @@
 room = "ROOM30A0"
 title = "Enrico room"
 seed = 3100
-projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
+
+# Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
+# materials (olive); no HD art, matched to the original backgrounds.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and ceiling: craggy fractured mossy rock
+material = "rock.cave"
+texture = "cave-rock-olive"
+tile = 4800
+gain = 1.25
+[[exemplar]]        # the floor: broken mossy slabs
+material = "rock.floor"
+texture = "cave-floor-olive"
+tile = 4000
+gain = 1.25
+[[exemplar]]
+material = "stone"
+texture = "cave-rock-olive"
+tile = 4800
+gain = 1.0
+[[exemplar]]        # the iron doors: red paint worn to rust
+material = "door.red"
+texture = "rusted-iron"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # lantern and fittings
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
 ceiling = -4200
-floor_material = "rock.cave"
+floor_material = "rock.floor"
 wall_material = "rock.cave"
 ceiling_material = "rock.cave"
 skirting = 0
@@ -20,7 +51,8 @@ trim = "stone"
 cell = 800
 
 [materials]
-"rock.cave" = { color = [0.40, 0.38, 0.25], tile = [1600, 1600] }
+"rock.floor" = [0.42, 0.42, 0.30]
+"rock.cave" = [0.40, 0.38, 0.25]
 stone = [0.638, 0.667, 0.435]
 "door.red" = [0.48, 0.12, 0.08]
 wood = [0.26, 0.14, 0.10]
@@ -44,46 +76,36 @@ span = [3400, 4900]
 top = -3300
 material = "door.red"
 frame = "stone"
+art_picture = "cave-iron-door"
 
-[[sconce]]          # lantern beside the door (camera 0)
+[[wall_lamp]]          # lantern beside the door (camera 0)
+style = "lantern"
 wall = "north"
 line = 20664
 at = [-3400, 5600]
-candles = 1
 strength = 0.5
 reach = 3600
 
-[[sconce]]          # corridor lantern (camera 1)
+[[wall_lamp]]          # corridor lantern (camera 1)
+style = "lantern"
 wall = "east"
 line = 6462
 at = [-3400, 8500]
-candles = 1
 strength = 0.5
 reach = 3600
 
-[[sconce]]          # link lantern (camera 2)
+[[wall_lamp]]          # link lantern (camera 2)
+style = "lantern"
 wall = "south"
 line = 2000
 at = [-3400, 10000]
-candles = 1
 strength = 0.5
 reach = 3600
-[[sconce]]          # lantern on the hall's south wall (camera 3)
+[[wall_lamp]]          # lantern on the hall's south wall (camera 3)
+style = "lantern"
 wall = "south"
 line = 9342
 at = [-3400, 9700]
-candles = 1
 strength = 0.5
 reach = 3600
 
-[[exemplar]]
-material = "rock.cave"
-camera = 6
-at = [16164, -3150, 14350]
-a = [16164, -3150, 13450]
-b = [16164, -4050, 14350]
-side = 1600
-
-[[exemplar]]
-material = "stone"
-like = "rock.cave"

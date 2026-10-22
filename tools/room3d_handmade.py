@@ -499,12 +499,25 @@ def material_opacity(value):
     return float(value)
 
 
+def validate_surface(value):
+    """Optional runtime PBR tuple; absent values preserve existing exports."""
+    bounds = ((0.08, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 20.0))
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise ValueError("surface must contain roughness, metallic, height, emission")
+    if any(type(v) not in (int, float) or not math.isfinite(v) or not lo <= v <= hi
+           for v, (lo, hi) in zip(value, bounds)):
+        raise ValueError("surface values exceed runtime bounds")
+    return tuple(float(v) for v in value)
+
+
 def write_mtl(out, name, materials):
     lines = [f"# Materials for the hand-authored {name} mesh."]
     for material, spec in materials.items():
         kd = spec.get("kd", (1, 1, 1))
         lines.append(f"newmtl {material}")
         lines.append("Kd %.3f %.3f %.3f" % kd)
+        if "surface" in spec:
+            lines.append("re1_surface " + " ".join("%.9g" % v for v in validate_surface(spec["surface"])))
         if "opacity" in spec:
             lines.append("d %.9g" % material_opacity(spec["opacity"]))
         if "map" in spec:

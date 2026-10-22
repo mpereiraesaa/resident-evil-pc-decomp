@@ -39,6 +39,7 @@ from room3d_handmade import (  # noqa: E402
     value_noise,
     write_mtl,
     material_opacity,
+    validate_surface,
 )
 from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
@@ -574,6 +575,7 @@ class Palette:
         self.spec = dict(SOLIDS)
         self.tints = {}
         self.opacities = {}
+        self.surfaces = {}
         self.extra = {}
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
         self.static_frames = {}  # optional continuous UV frame, independent of face normals
@@ -585,6 +587,11 @@ class Palette:
                 continue
             if isinstance(value, dict):
                 value = dict(value)
+                if "surface" in value:
+                    self.surfaces[name] = validate_surface(value.pop("surface"))
+                    # A solid's explicit surface dictionary retains its colour-list Kd.
+                    if name in SOLIDS and "color" in value:
+                        self.spec[name] = dict(self.spec[name], kd=tuple(value["color"]))
                 if "opacity" in value:
                     self.opacities[name] = material_opacity(value.pop("opacity"))
                 if "color" in value:
@@ -599,6 +606,9 @@ class Palette:
         if opacity is not None:
             # SOLIDS is shared process-wide; never attach metadata in place.
             self.spec[result] = dict(self.spec[result], opacity=opacity)
+        surface = self.surfaces.get(name, self.surfaces.get(name.split(".")[0]))
+        if surface is not None:
+            self.spec[result] = dict(self.spec[result], surface=surface)
         return result
 
     def _use(self, name):
@@ -1728,6 +1738,9 @@ class Builder:
         opacity = self.palette.opacities.get(tint_of, self.palette.opacities.get(family))
         if opacity is not None:
             self.palette.spec[name]["opacity"] = opacity
+        surface = self.palette.surfaces.get(tint_of, self.palette.surfaces.get(family))
+        if surface is not None:
+            self.palette.spec[name]["surface"] = surface
         self.palette.spec[name].update(emissive=True, sampler="linear", leaf=(origin, eu, ev, lu, lv))
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),

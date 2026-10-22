@@ -814,6 +814,36 @@ def tulip_lamp(mesh, wall_point, out_dir, use, glass="glow", metal="iron", plate
     mesh.lathe(cx, cz, profile, bowl, segments=18)
 
 
+def hurricane_lantern(mesh, wall_point, out_dir, use, glass="glow", metal="iron"):
+    """A caged hurricane lantern on a wall bracket (the caves of stage 3):
+    a short square plate on the wall, an iron arm out and up to a hook,
+    the lantern hanging under it: a domed cap with a ring, a bulging glass
+    chimney inside four cage wires, a round base. `wall_point` is the
+    plate's centre on the wall's line (y the lantern's middle); `out_dir`
+    the unit (dx, dz) into the room. Every part closed, 16+ sides."""
+    x, y, z = wall_point
+    dx, dz = out_dir
+    iron, lit = use(metal), use(glass)
+
+    def P(out, up, side=0.0):
+        return (x + dx * out - dz * side, y - up, z + dz * out + dx * side)
+    axis_lathe(mesh, P(0, 300), (dx, 0, dz), [(70, 0), (70, 20), (30, 30)], iron, segments=16)
+    polyline_tube(mesh, [P(20, 300), P(150, 320), P(260, 380), P(300, 420)], 22, iron, segments=16)
+    cx, cz = x + dx * 300, z + dz * 300
+    top, bottom = y - 230, y + 230                       # the chimney (room y grows down)
+    mesh.lathe(cx, cz, [(0, top - 160), (40, top - 159), (40, top - 120), (130, top - 70),
+                        (170, top - 10), (170, top), (0, top + 1)][::-1], iron, segments=24)
+    h = bottom - top
+    mesh.lathe(cx, cz, [(70, bottom), (125, bottom - h * 0.2), (145, bottom - h * 0.5),
+                        (120, bottom - h * 0.8), (70, top)], lit, segments=24)
+    mesh.lathe(cx, cz, [(0, bottom + 90), (150, bottom + 89), (160, bottom + 40), (120, bottom + 1),
+                        (0, bottom)], iron, segments=24)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        wx, wz = cx + 160 * math.cos(a), cz + 160 * math.sin(a)
+        mesh.tube((wx, bottom + 30, wz), (wx, top - 20, wz), 12, iron, segments=16)
+
+
 def pendant(mesh, o, use):
     """A ceiling light (ROOM1040's corridor): a rod from the ceiling to a
     small brass body with `arms` curved arms, each hanging a frosted glass

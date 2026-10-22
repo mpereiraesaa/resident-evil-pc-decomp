@@ -1,7 +1,7 @@
 # Underground entry: a rough cave U around a rock mass, yellow-green rock,
-# lanterns. A red iron door closes the south end of the west leg; the east
+# lanterns. A red studded door closes the south end of the west leg; the east
 # leg runs on past its collision line to an end wall with a rusty ladder, and
-# a second iron door sits in a recess to its east (both cast from camera 0).
+# a second door sits in a recess to its east (both cast from camera 0).
 # A pale dressed-stone pillar stands in the east leg near its north end;
 # a wooden desk with a typewriter sits in a niche at the north-west corner
 # of the rock mass (cast from camera 3; collision circle 6 is the desk, not
@@ -11,34 +11,35 @@ title = "Underground entry"
 seed = 3070
 # Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
 # materials. This room has no HD art: matched to its original backgrounds
-# (cams 0-6: craggy grey-green rock with yellow moss, broken slab floor).
+# (cams 0-6: dry-stacked grey-green stone with yellow moss, broken slab
+# floor, red studded doors) and to the HD art of the caves after it.
 static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
-[[exemplar]]        # walls and ceiling: craggy fractured rock with moss (cams 0-6)
+[[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses (cams 0-6)
 material = "rock.cave"
-texture = "cave-rock-olive"
-tile = 4800
+texture = "cave-stack"
+tile = 8000
 gain = 1.25
-[[exemplar]]        # the floor: broken mossy rock slabs (cams 0, 1, 3, 4)
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
-texture = "cave-floor-olive"
-tile = 4000
+texture = "cave-rubble"
+tile = 5000
 gain = 1.2
 [[exemplar]]        # door frames
 material = "stone"
-texture = "cave-rock-olive"
-tile = 4800
+texture = "cave-stack"
+tile = 8000
 gain = 1.0
 [[exemplar]]        # the dressed-stone pillar in the east leg (cam 2): pale ashlar
 material = "brick.pillar"
 texture = "cave-pillar-cream"
 tile = 2400
 gain = 1.6
-[[exemplar]]        # the iron doors: dark red, worn (cams 0, 4, 5, 6)
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings (cams 0, 4, 5, 6)
 material = "door.red"
-texture = "rusted-iron"
+texture = "mahogany-warm"
 tile = 1600
 gain = 0.8
 [[exemplar]]        # the desk (cam 3): red-brown wood
@@ -76,7 +77,7 @@ ambient = [0.147, 0.147, 0.105]
 box = [2052, 2826, 5692, 22734]
 [[zone]]            # east leg (camera 0 shows its floor running on to z~500, past the collision line)
 box = [10500, 500, 14364, 22734]
-[[zone]]            # recess east of the south end, holding the iron door (camera 0, left)
+[[zone]]            # recess east of the south end, holding the door (camera 0, left)
 box = [14364, 500, 17600, 2826]
 [[zone]]            # niche cut into the rock mass at the north-west corner, holding the desk
 box = [5692, 16200, 9000, 18936]
@@ -89,15 +90,15 @@ wall = "south"
 span = [2400, 5200]
 top = -3300
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"   # a flat iron plate, red paint worn to rust (texgen/irondoor.py)
+frame = "door.red"
+art_picture = "cave-wood-door"   # a flat iron plate, red paint worn to rust (texgen/irondoor.py)
 [[door]]
 wall = "south"
 span = [15700, 17200]
 top = -3300
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"   # a flat iron plate, red paint worn to rust (texgen/irondoor.py)
+frame = "door.red"
+art_picture = "cave-wood-door"   # a flat iron plate, red paint worn to rust (texgen/irondoor.py)
 
 [[column]]          # rock pillar at the north-east corner of the rock mass
 at = [10017, 17901]
@@ -130,34 +131,26 @@ color = [1.0, 0.95, 0.75]
 strength = 0.5
 reach = 4500
 
-[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
-style = "globe"
-glass = "glow"
-arm = "iron"
+[[wall_lamp]]       # a caged lantern on a bracket: the originals' bright lamp (cams 1, 6), as the HD art of the caves after it shows
+style = "lantern"
 wall = "west"
 at = [-3200, 8000]
 strength = 0.5
 reach = 3600
-[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
-style = "globe"
-glass = "glow"
-arm = "iron"
+[[wall_lamp]]       # a caged lantern on a bracket: the originals' bright lamp (cams 1, 6), as the HD art of the caves after it shows
+style = "lantern"
 wall = "east"
 at = [-3200, 14000]
 strength = 0.5
 reach = 3600
-[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
-style = "globe"
-glass = "glow"
-arm = "iron"
+[[wall_lamp]]       # a caged lantern on a bracket: the originals' bright lamp (cams 1, 6), as the HD art of the caves after it shows
+style = "lantern"
 wall = "north"
 at = [-3200, 8000]
 strength = 0.5
 reach = 3600
-[[wall_lamp]]       # a bright bulb on an iron arm, as the originals show (cams 1, 6)
-style = "globe"
-glass = "glow"
-arm = "iron"
+[[wall_lamp]]       # a caged lantern on a bracket: the originals' bright lamp (cams 1, 6), as the HD art of the caves after it shows
+style = "lantern"
 wall = "west"
 at = [-3200, 20000]
 strength = 0.5

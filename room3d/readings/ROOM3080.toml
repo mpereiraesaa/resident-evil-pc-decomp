@@ -8,38 +8,33 @@ room = "ROOM3080"
 title = "Branched passage"
 seed = 3080
 # Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
-# materials (made for ROOM3070). No HD art: matched to the original
-# backgrounds (cams 0-5: yellow-olive mossy rock, broken slab floor).
+# materials matched to the HD art (cams 0-5): dry-stacked yellow-olive
+# stone, broken slab floor, studded wooden doors, a mahogany plaque.
 static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
 [[exemplar]]
 material = "rock.cave"
-texture = "cave-rock-olive"
-tile = 4800
+texture = "cave-stack"
+tile = 8000
 gain = 1.25
-[[exemplar]]
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
-texture = "cave-floor-olive"
-tile = 4000
+texture = "cave-rubble"
+tile = 5000
 gain = 1.2
 [[exemplar]]
 material = "stone"
-texture = "cave-rock-olive"
-tile = 4800
+texture = "cave-stack"
+tile = 8000
 gain = 1.0
-[[exemplar]]        # the iron doors (cams 0, 3, 4, 5): red paint worn to rust
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings (cams 0, 3, 4, 5)
 material = "door.red"
-texture = "rusted-iron"
+texture = "mahogany-warm"
 tile = 1600
 gain = 0.8
-[[exemplar]]        # the red plaque in the west branch (cams 0, 1)
-material = "panel.red"
-texture = "rusted-iron"
-tile = 800
-gain = 1.5
-[[exemplar]]        # lantern fittings and the plaque's frame
+[[exemplar]]        # lantern fittings
 material = "iron"
 texture = "black-enamel"
 tile = 800
@@ -60,7 +55,6 @@ cell = 800
 "rock.floor" = [0.46, 0.44, 0.24]
 stone = [0.46, 0.46, 0.30]
 "door.red" = [0.46, 0.14, 0.12]
-"panel.red" = [0.46, 0.16, 0.12]
 wood = [0.26, 0.14, 0.10]
 
 [lighting]
@@ -80,23 +74,23 @@ span = [15350, 17900]
 bottom = -800
 top = -4200
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]            # east pocket end, raised sill
 wall = "east"
 span = [26750, 28600]
 bottom = -750
 top = -3950
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]            # south-east door
 wall = "east"
 span = [2800, 4450]
 top = -3800
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
 # rubble thresholds under the raised doors
 [[object]]
@@ -113,13 +107,13 @@ top = -750
 material = "rock.floor"
 omit = ["bottom", "east"]
 
-[[painting]]        # red plaque on the branch's north wall
-wall = "north"
-line = 18594
-span = [5150, 6100]
-y = [-2600, -1850]
-material = "panel.red"
-frame = "iron"
+[[object]]          # the plaque on the branch's north wall: a red-brown board
+kind = "box"
+box = [5150, 18524, 6100, 18594]
+top = -2600
+bottom = -1850
+material = "door.red"
+omit = ["north"]
 
 # lanterns (triangulated from camera pairs 4/5, 2/3 and 0/1): a glowing
 # glass body under an iron cap, each a point light

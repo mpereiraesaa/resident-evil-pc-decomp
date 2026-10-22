@@ -9,30 +9,30 @@ room = "ROOM3090"
 title = "Underground generator"
 seed = 3090
 # Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
-# materials, toned to this room's darker green (no HD art: matched to the
-# original backgrounds, cams 0-7).
+# materials in this room's darker green, matched to the HD art (cams 0-7):
+# dry-stacked stone, studded wooden doors.
 static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.0
-[[exemplar]]        # walls and ceiling: craggy dark green mossy rock (cams 0-6)
+[[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses (cams 0-6)
 material = "rock.cave"
-texture = "cave-rock-green"
-tile = 4800
+texture = "cave-stack-green"
+tile = 8000
 gain = 0.9
-[[exemplar]]        # the floor: broken mossy slabs (cams 0-5)
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
-texture = "cave-floor-green"
-tile = 4000
+texture = "cave-rubble-green"
+tile = 5000
 gain = 0.9
 [[exemplar]]
 material = "stone"
-texture = "cave-rock-green"
-tile = 4800
+texture = "cave-stack-green"
+tile = 8000
 gain = 0.8
-[[exemplar]]        # the iron doors: dark red, worn (cams 0, 1, 5)
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings (cams 0, 1, 5)
 material = "door.red"
-texture = "rusted-iron"
+texture = "mahogany-warm"
 tile = 1600
 gain = 0.6
 [[exemplar]]        # the cabinet (cam 7): pale grey sheet steel
@@ -109,22 +109,22 @@ wall = "west"
 span = [25800, 27700]
 top = -3300
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]
 wall = "west"
 span = [3500, 5400]
 top = -3300
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]
 wall = "south"
 span = [13900, 16000]
 top = -3300
 material = "door.red"
-frame = "stone"
-art_picture = "cave-iron-door"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
 [[object]]          # grey cabinet at the back of the east room (camera 7, left)
 kind = "box"
@@ -255,18 +255,14 @@ top = -4200
 bottom = -2000
 material = "iron"
 
-[[wall_lamp]]       # a bulb on an iron arm (cave fixtures)
-style = "globe"
-glass = "glow"
-arm = "iron"
+[[wall_lamp]]       # a caged lantern on a bracket, the caves' fixture (none shows in this room's HD art)
+style = "lantern"
 wall = "west"
 at = [-3200, 20000]
 strength = 0.45
 reach = 4000
-[[wall_lamp]]       # a bulb on an iron arm (cave fixtures)
-style = "globe"
-glass = "glow"
-arm = "iron"
+[[wall_lamp]]       # a caged lantern on a bracket, the caves' fixture (none shows in this room's HD art)
+style = "lantern"
 wall = "east"
 at = [-3200, 10000]
 strength = 0.45

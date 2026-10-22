@@ -1,0 +1,42 @@
+# Boulder passage 1: original USA RC30B0-7, no visible lamps and no HD art.
+# Broad diffuse cave fill approximates the art's yellow-green illumination.
+# Explicit helpers are not new physical fixtures; owner geometry stays intact.
+inherit = "_MANSION"
+source = "ROOM30B0"
+ambient = [0.085, 0.085, 0.060]
+exposure = 1.45
+fog = [0.000001, 0.025, 0.027, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+
+[[light]]
+at = [6000, -3000, 14000]
+color = [0.88, 0.90, 0.67]
+intensity = 1.8
+range = 11500
+radius = 45
+flicker = 0.0
+
+[[light]]
+at = [19200, -3000, 14500]
+color = [0.88, 0.90, 0.67]
+intensity = 1.8
+range = 11000
+radius = 45
+flicker = 0.0
+
+[[light]]
+at = [28100, -5200, 13200]
+color = [0.88, 0.90, 0.67]
+intensity = 2.0
+range = 12500
+radius = 45
+flicker = 0.0
+
+[[light]]
+at = [28000, -2800, 5500]
+color = [0.88, 0.90, 0.67]
+intensity = 1.5
+range = 9000
+radius = 45
+flicker = 0.0

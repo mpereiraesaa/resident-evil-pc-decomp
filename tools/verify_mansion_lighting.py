@@ -38,6 +38,13 @@ def material_identity(mesh):
     return hashlib.sha256('\n'.join(lines).encode()).hexdigest()
 
 
+def room_variants(room):
+    """Character copies, plus mansion returns only for stage1/2 sources."""
+    stages = (0, 5) if room[4] in '12' else (0,)
+    return [room[:4] + str(int(room[4]) + delta) + room[5:-1] + str(character)
+            for delta in stages for character in (0, 1)]
+
+
 def verify(snapshot, profiles):
     root = Path(snapshot).resolve()
     manifest = json.loads((root / 'snapshot.json').read_text())
@@ -45,8 +52,7 @@ def verify(snapshot, profiles):
     if len(records) != len(manifest['rooms']):
         raise ValueError('duplicate room records')
     sources = sorted(path.stem.lower() for path in Path(profiles).glob('ROOM*.toml'))
-    expected = {room[:4] + str(int(room[4]) + delta) + room[5:-1] + str(character)
-                for room in sources for delta in (0, 5) for character in (0, 1)}
+    expected = {name for room in sources for name in room_variants(room)}
     if set(records) != expected:
         raise ValueError(f'variant coverage mismatch: missing={sorted(expected-set(records))}, '
                          f'extra={sorted(set(records)-expected)}')
@@ -64,8 +70,7 @@ def verify(snapshot, profiles):
             raise ValueError(f'light count mismatch: {name}')
     pairs = []
     for room in sources:
-        names = [room[:4] + str(int(room[4]) + delta) + room[5:-1] + str(character)
-                 for delta in (0, 5) for character in (0, 1)]
+        names = room_variants(room)
         paths = [root / 'mods' / ('Stage' + name[4]) / (name + '.obj') for name in names]
         identities = [dict(geometry=mesh_identity(path), materials=material_identity(path),
                            lighting=sha(path.with_suffix('.lights'))) for path in paths]

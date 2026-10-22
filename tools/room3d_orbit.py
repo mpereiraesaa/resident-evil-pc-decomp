@@ -41,6 +41,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_render import (Renderer, default_hd_root, evidence_dir,  # noqa: E402
                            load_scene)
+from room3d_ray_index import RayIndex  # noqa: E402
 
 RING = 1500.0          # plan 3.1: 1.5 m from the bounding box
 EYE = 1500.0           # eye height above the object's base
@@ -109,6 +110,9 @@ class Room:
         self.floors = tri[flat & ~void]
         self.solid = tri[~void]
         self.solid_normals = np.cross(self.solid[:, 1] - self.solid[:, 0], self.solid[:, 2] - self.solid[:, 0])
+        self._solid_index = RayIndex(self.solid)
+        self._floor_index = RayIndex(self.floors)
+        self._shell_index = RayIndex(self.shell, labels=self.shell_labels)
 
     def inside_solid(self, point):
         """True when `point` is inside a closed object: the first face above
@@ -116,12 +120,12 @@ class Room:
         most of the first faces along the six axes do."""
         point = np.asarray(point, float)
         up = np.array([0.0, -1.0, 0.0])
-        _, index = first_hit(point, up, self.solid, 40000.0)
+        _, index = self._solid_index.first_hit(point, up, 40000.0)
         if index >= 0 and self.solid_normals[index] @ up > 0:
             return True
         backs = hits = 0
         for direction in np.vstack([np.eye(3), -np.eye(3)]):
-            distance, index = first_hit(point, direction, self.solid, 40000.0)
+            distance, index = self._solid_index.first_hit(point, direction, 40000.0)
             if index < 0:
                 continue
             hits += 1
@@ -131,7 +135,7 @@ class Room:
 
     def floor_below(self, point, reach=6000.0):
         """Height (room y) of the first walkable-ish face under `point`."""
-        d = ray_hits(np.asarray(point, float), np.array([0.0, 1.0, 0.0]), self.floors, reach)
+        d, _ = self._floor_index.first_hit(np.asarray(point, float), np.array([0.0, 1.0, 0.0]), reach)
         return None if not np.isfinite(d) else point[1] + d
 
     def clear_pose(self, target, eye, own=None):
@@ -144,8 +148,7 @@ class Room:
         if distance < 1:
             return None
         direction = offset / distance
-        shell = self.shell if own is None else self.shell[self.shell_labels != own]
-        hit = ray_hits(target, direction, shell, distance)
+        hit, _ = self._shell_index.first_hit(target, direction, distance, exclude=own)
         if np.isfinite(hit):
             distance = hit - 100.0
             eye = target + direction * distance

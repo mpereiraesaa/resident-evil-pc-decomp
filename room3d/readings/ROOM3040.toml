@@ -1,13 +1,67 @@
-# Guardhouse gate: a U of narrow grey brick passages between walls that rise
-# past the top of every view, planted beds against the walls; the courtyard door at the east
-# end and the guardhouse door at the north end of the west leg.
+# Guardhouse gate: a U of narrow passages between walls of big squared grey
+# stone blocks that rise past the top of every view, floored with broken pale
+# flagstones on dark earth, open to the night sky; the gate at the east end
+# (door 0) behind the red wheel of its crank mechanism under a pale stone
+# beam, and the guardhouse at the north end of the west leg (door 1): a
+# weathered timber-clad front between corner posts, a two-leaf door under a
+# moulded lintel, a stone step (camera 5). Camera 4 has no HD art (its
+# original background is the reference). The earlier reading's hedge beds are
+# in no view and are gone.
 room = "ROOM3040"
 title = "Guardhouse gate"
 seed = 3040
+backdrop = []
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse family of
+# library materials, made from this room's art (cams 0, 1, 2, 5).
+static_paint = true
+static_gain = 2.0
+door_art = true    # doors in real openings with their leaves
+door_light = 0.85
+[[exemplar]]        # the walls: big squared grey stone blocks, damp, moss in the joints (cams 1, 2, 4)
+material = "brick.grey"
+texture = "guard-block"
+tile = 2700
+gain = 0.8
+[[exemplar]]        # the floor: broken pale flagstones on dark earth (cams 0, 1, 2, 4)
+material = "rock.flag"
+texture = "guard-flags"
+tile = 3000
+gain = 0.75
+[[exemplar]]        # the strip of small stone setts at the entry's south end (cam 0)
+material = "rock.setts"
+texture = "guard-block"
+tile = 1000
+gain = 0.7
+[[exemplar]]        # the guardhouse front, its posts and the door frame: weathered grey timber (cam 5)
+material = "wood.boards"
+texture = "guard-boards"
+tile = 1600
+gain = 0.75
+[[exemplar]]        # the gate's stone beam and jambs, the step: pale weathered stone (cams 0, 5)
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the crank wheel: dark red iron (cam 0)
+material = "rust.red"
+texture = "rusted-iron"
+tile = 800
+gain = 0.8
+[[exemplar]]        # the guardhouse door: dark brown wood (cam 5)
+material = "door"
+texture = "mahogany"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the gate behind the wheel: dark
+material = "door.gate"
+texture = "black-enamel"
+tile = 1600
+gain = 0.5
 
 [shell]
 floor = 0
 ceiling = -14000
+open_ceiling = true  # open to the night sky
 floor_material = "rock.flag"
 wall_material = "brick.grey"
 ceiling_material = "sky"
@@ -27,6 +81,10 @@ door = [0.34, 0.20, 0.12]
 [lighting]
 ambient = [0.198, 0.247, 0.222]
 
+[[zone]]            # setts at the entry's south end (cam 0: floor, not a wall, runs on south)
+box = [23904, 1000, 29574, 2286]
+floor_material = "rock.setts"
+floor_along = "x"
 [[zone]]            # east entry strip
 box = [23904, 2286, 29574, 5616]
 floor_along = "x"
@@ -44,12 +102,17 @@ span = [2600, 5200]
 top = -3800
 material = "door.gate"
 frame = "stone"
-[[door]]
+[[door]]            # the guardhouse door: two leaves (cam 5 at x 485-745)
 wall = "north"
-span = [3500, 5000]
-top = -3400
+span = [2750, 4960]
+top = -4400
 material = "door"
-frame = "stone"
+frame = "wood.boards"
+art_picture = "guard-door"   # two narrow dark leaves, one tall panel each (texgen/door3040.py)
+leaf_panels = [{ outer = [0.08, 0.06, 0.46, 0.94], inner = [0.11, 0.08, 0.43, 0.92], depth = 24 },
+               { outer = [0.54, 0.06, 0.92, 0.94], inner = [0.57, 0.08, 0.89, 0.92], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.94, 0.56]] }
 
 # Red iron wheel of the gate's crank mechanism over the doorway (camera 0),
 # between pale stone jambs standing out from the wall
@@ -60,40 +123,41 @@ via = [[29470, -1803, 5101], [29470, -1381, 4819], [29470, -1099, 4397], [29470,
 to = [29470, -2300, 5200]
 radius = 70
 material = "rust.red"
-segments = 6
+segments = 16
 [[object]]
 kind = "pipe"
 from = [29470, -2300, 5200]
 to = [29470, -2300, 2600]
 radius = 45
 material = "rust.red"
-segments = 6
+segments = 16
 [[object]]
 kind = "pipe"
 from = [29470, -1381, 4819]
 to = [29470, -3219, 2981]
 radius = 45
 material = "rust.red"
-segments = 6
+segments = 16
 [[object]]
 kind = "pipe"
 from = [29470, -1000, 3900]
 to = [29470, -3600, 3900]
 radius = 45
 material = "rust.red"
-segments = 6
+segments = 16
 [[object]]
 kind = "pipe"
 from = [29470, -1381, 2981]
 to = [29470, -3219, 4819]
 radius = 45
 material = "rust.red"
-segments = 6
+segments = 16
 [[object]]          # hub and axle
 kind = "pipe"
 from = [29574, -2300, 3900]
 to = [29300, -2300, 3900]
 radius = 220
+segments = 16
 material = "rust.red"
 [[object]]
 kind = "box"
@@ -111,19 +175,60 @@ box = [29150, 2286, 29574, 5616]
 top = -4600
 bottom = -4200
 material = "stone"
-[[object]]          # hedge bed along the middle passage's south wall
+omit = []
+# The guardhouse front (cam 5): timber cladding over the end wall round the
+# door, corner posts, a moulded lintel and a stone step.
+[[object]]
 kind = "box"
-box = [2376, 14886, 23904, 15500]
-top = -800
-material = "leaves"
+box = [2376, 30694, 2750, 30744]
+top = -7000
+material = "wood.boards"
 omit = ["bottom"]
 [[object]]
 kind = "box"
-box = [23904, 2286, 24400, 14886]
-top = -800
-material = "leaves"
+box = [4960, 30694, 5634, 30744]
+top = -7000
+material = "wood.boards"
 omit = ["bottom"]
-
+[[object]]
+kind = "box"
+box = [2750, 30694, 4960, 30744]
+top = -7000
+bottom = -4400
+material = "wood.boards"
+omit = []
+[[object]]          # corner posts
+kind = "box"
+box = [2376, 30494, 2626, 30694]
+top = -7000
+material = "wood.boards"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [5384, 30494, 5634, 30694]
+top = -7000
+material = "wood.boards"
+omit = ["bottom"]
+[[object]]          # the lintel's head board and its projecting cornice
+kind = "box"
+box = [2620, 30594, 5090, 30694]
+top = -4950
+bottom = -4400
+material = "wood.boards"
+omit = []
+[[object]]
+kind = "box"
+box = [2520, 30494, 5190, 30694]
+top = -5150
+bottom = -4950
+material = "wood.boards"
+omit = []
+[[object]]          # the stone step
+kind = "box"
+box = [2900, 29900, 4850, 30694]
+top = -150
+material = "stone"
+omit = ["bottom"]
 [[light]]
 at = [26000, -3500, 4000]
 color = [0.80, 0.90, 1.0]

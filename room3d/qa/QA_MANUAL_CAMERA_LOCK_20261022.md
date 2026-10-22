@@ -23,11 +23,15 @@ flag bits and the adjacent original flag-bank word remain intact. The existing
 look parser/plan checks also pass. Thirty-three focused QA/lighting tests,
 Windows cross build, platform boundary and diff checks pass.
 
-Native correction remains pending: repeat both actors with sixteen fixed-view
-inspections required to show `lock=1`, followed by four free-view inspections
-showing `lock=0`; review the actual source images against the reference art, then
-complete both normal-paced autopilot walks. Command completion alone is not a
-visual acceptance gate. No ROOM30A0 lighting or executable has been installed.
+Native correction verified with both actors: sixteen fixed-view inspections
+show `lock=1`, followed by four free-view inspections showing `lock=0`. Capture
+diagnostics also retain the intended locks (24 fixed and eight free diagnostic
+rows including inspections and captures). All 24 manual images were reviewed
+against the reference art, followed by eleven selected walk images per actor.
+Both normal-paced autopilots completed all 21 sampled waypoints in each camera
+mode, zero findings or void, with SMAA active and the same executable hash.
+Command completion alone is not a visual acceptance gate. The existing installed
+gameplay executable is preserved; a later main build includes this QA correction.
 
 Private evidence: build/room3d-publication/43/build/mansion/game-goal-10c/
 room30a-lighting-v1/{native-v1-rejected.json,qa-camera-focused-tests.log,

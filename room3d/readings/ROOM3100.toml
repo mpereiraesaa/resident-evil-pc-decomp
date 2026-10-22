@@ -35,6 +35,58 @@ title = "Lift shaft"
 seed = 3100
 backdrop = [0]
 
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials matched to
+# the HD art (RC3100): pale grey rock with dark branching cracks (save-rock,
+# the same stone as the save room), dark red-brown timber (mahogany-warm) with lighter brackets (golden-walnut),
+# worn grey stone stair and floor (save-floor), a rusty iron railing.
+static_paint = true
+static_gain = 1.8
+[[exemplar]]        # the well's rock
+material = "rock.well"
+texture = "save-rock"
+tile = 6000
+gain = 1.6
+[[exemplar]]        # the dark lower well: the same rock, dim
+material = "rock.deep"
+texture = "save-rock"
+tile = 6000
+gain = 0.3
+[[exemplar]]        # the basin floor
+material = "stone.floor"
+texture = "save-floor"
+tile = 4000
+gain = 1.6
+[[exemplar]]        # the stair round the east wall
+material = "stone.stair"
+texture = "save-floor"
+tile = 3000
+gain = 1.5
+[[exemplar]]        # the lift's guide frame: dark red-brown timber
+material = "wood"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.7
+[[exemplar]]
+material = "wood.dark"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.45
+[[exemplar]]
+material = "wood.plain"
+texture = "golden-walnut"
+tile = 1600
+gain = 0.9
+[[exemplar]]        # the black water far below
+material = "water"
+texture = "black-enamel"
+tile = 2000
+gain = 0.5
+[[exemplar]]        # the broken railing
+material = "iron.rail"
+texture = "rusted-iron"
+tile = 800
+gain = 1.0
+
 [shell]
 floor = 4320
 ceiling = -14000
@@ -45,8 +97,8 @@ skirting = 0
 cornice = 0
 
 [materials]
-"rock.well" = { color = [0.34, 0.34, 0.34], tile = [2400, 2400], moss = 0.0 }
-"rock.deep" = { color = [0.10, 0.11, 0.12], tile = [2400, 2400], moss = 0.0 }
+"rock.well" = [0.34, 0.34, 0.34]
+"rock.deep" = [0.10, 0.11, 0.12]
 forest = { color = [0.14, 0.22, 0.12] }
 "stone.floor" = [0.40, 0.40, 0.39]
 "stone.stair" = [0.38, 0.38, 0.37]
@@ -213,6 +265,7 @@ top = 16700
 bottom = 17600
 segments = 24
 material = "rock.deep"
+closed = true
 [[object]]          # still black water at the bottom
 kind = "cylinder"
 at = [22878, 11358]
@@ -232,12 +285,14 @@ box = [23100, 9600, 24700, 15300]
 top = 4320
 bottom = 4720
 material = "stone.floor"
+omit = []
 [[object]]
 kind = "box"
 box = [24700, 12300, 27000, 15300]
 top = 4320
 bottom = 4720
 material = "stone.floor"
+omit = []
 
 
 # The lower stair: wedge treads winding down the east wall from the floor
@@ -488,54 +543,63 @@ box = [20380, 12300, 20520, 12500]
 top = -1500
 bottom = 17600
 material = "wood"
+omit = []
 [[object]]
 kind = "box"
 box = [21950, 12300, 22060, 12500]
 top = -1500
 bottom = 17600
 material = "wood"
+omit = []
 [[object]]
 kind = "box"
 box = [20380, 13900, 20520, 14100]
 top = -1500
 bottom = 17600
 material = "wood.dark"
+omit = []
 [[object]]
 kind = "box"
 box = [21950, 13900, 22060, 14100]
 top = -1500
 bottom = 17600
 material = "wood.dark"
+omit = []
 [[object]]          # head beams of the frame
 kind = "box"
 box = [20380, 12300, 22060, 12500]
 top = -1500
 bottom = -1300
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20380, 13900, 22060, 14100]
 top = -1500
 bottom = -1300
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20380, 12500, 20520, 13900]
 top = -1500
 bottom = -1300
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21950, 12500, 22060, 13900]
 top = -1500
 bottom = -1300
 material = "wood.plain"
+omit = []
 [[object]]          # the fluted centre column, set back behind the posts
 kind = "box"
 box = [21040, 12450, 21515, 12750]
 top = -1300
 bottom = 17600
 material = "wood"
+omit = []
 
 # Guide brackets: thin plates on the column's flanks, staggered
 [[object]]
@@ -544,156 +608,182 @@ box = [20660, 12300, 21040, 12460]
 top = 1300
 bottom = 1380
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 650
 bottom = 730
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 2600
 bottom = 2680
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 1950
 bottom = 2030
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 3900
 bottom = 3980
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 3250
 bottom = 3330
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 5200
 bottom = 5280
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 4550
 bottom = 4630
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 6500
 bottom = 6580
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 5850
 bottom = 5930
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 7800
 bottom = 7880
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 7150
 bottom = 7230
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 9100
 bottom = 9180
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 8450
 bottom = 8530
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 10400
 bottom = 10480
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 9750
 bottom = 9830
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 11700
 bottom = 11780
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 11050
 bottom = 11130
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 13000
 bottom = 13080
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 12350
 bottom = 12430
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 14300
 bottom = 14380
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 13650
 bottom = 13730
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 15600
 bottom = 15680
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 14950
 bottom = 15030
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [20660, 12300, 21040, 12460]
 top = 16900
 bottom = 16980
 material = "wood.plain"
+omit = []
 [[object]]
 kind = "box"
 box = [21515, 12300, 21830, 12460]
 top = 16250
 bottom = 16330
 material = "wood.plain"
+omit = []
 
 # The rusty iron railing on the floor's inner edge: a leaning frame in the
 # art (its far post stands taller, the rail slopes toward the camera)
@@ -703,30 +793,35 @@ from = [23800, 4320, 14630]
 to = [23800, 2820, 14630]
 radius = 40
 material = "iron.rail"
+segments = 16
 [[object]]
 kind = "pipe"
 from = [24170, 4320, 11600]
 to = [24170, 3320, 11600]
 radius = 40
 material = "iron.rail"
+segments = 16
 [[object]]          # top rail
 kind = "pipe"
 from = [23800, 2820, 14630]
 to = [24170, 3320, 11600]
 radius = 40
 material = "iron.rail"
+segments = 16
 [[object]]          # lower rail
 kind = "pipe"
 from = [23800, 3570, 14630]
 to = [24170, 3820, 11600]
 radius = 35
 material = "iron.rail"
+segments = 16
 [[object]]          # diagonal brace
 kind = "pipe"
 from = [23800, 2820, 14630]
 to = [24170, 4270, 11600]
 radius = 30
 material = "iron.rail"
+segments = 16
 
 
 [[light]]           # daylight down the shaft, over the court side of the frame
@@ -739,37 +834,3 @@ at = [24600, 1500, 13500]
 color = [0.85, 0.86, 0.90]
 strength = 0.45
 reach = 6000
-
-# Squares of camera 0's art: the rock of the near west wall (a square on the
-# wall's tangent plane round frame pixel 240, 250 of the HD art, where the
-# joints are fewest: the game mirrors a tile, and strong joints crossing its
-# edges turned into diamonds), the fluted centre column's face (on the posts
-# and column only: its flutes laid along a beam read as a barcode), and one
-# lit tread of the lower stair.
-[[exemplar]]
-material = "rock.well"
-camera = 0
-at = [20042, 1364, 13957]
-a = [19379, 1364, 12957]
-b = [20042, 2564, 13957]
-side = 1200
-[[exemplar]]
-material = "wood"
-camera = 0
-at = [21040, 520, 12450]
-a = [21515, 520, 12450]
-b = [21040, 995, 12450]
-side = 475
-[[exemplar]]
-material = "wood.dark"
-like = "wood"
-[[exemplar]]
-material = "stone.stair"
-camera = 0
-at = [25682, 5620, 10878]
-a = [26000, 5620, 10841]
-b = [25718, 5620, 11195]
-side = 320
-[[exemplar]]
-material = "stone.floor"
-like = "stone.stair"

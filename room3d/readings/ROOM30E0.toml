@@ -1,12 +1,55 @@
-# Underground save room: dark rough grey rock walls with moss streaks, a
+# Underground save room: pale grey cracked rock walls with moss streaks, a
 # desk with the typewriter and a chair, a chest against the west wall, a
-# cabinet in the north-west, the door in the south wall. Camera 3 is the
-# typewriter close-up and keeps the original background.
+# cabinet in the north-west, the door in the south wall, a black desk lamp.
+# Camera 3 is the typewriter close-up and keeps the original background.
 room = "ROOM30E0"
 title = "Underground save room"
 seed = 3140
 backdrop = [3]
-projection = { tile_fade = 1600 }
+
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials matched to
+# the HD art (cams 0-2): pale grey rock in broad faces with branching cracks
+# (save-rock), a worn floor of big cracked slabs (save-floor), a plank-top
+# desk, a walnut item box, a plain brown door; the black desk lamp.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and ceiling: pale grey cracked rock (cams 0-2)
+material = "rock.grey"
+texture = "save-rock"
+tile = 6000
+gain = 1.0
+[[exemplar]]        # the floor: big worn cracked slabs (cams 1, 2)
+material = "rock.floor"
+texture = "save-floor"
+tile = 5000
+gain = 1.0
+[[exemplar]]
+material = "stone"
+texture = "save-rock"
+tile = 6000
+gain = 0.9
+[[exemplar]]        # the desk, chair and cabinet: red-brown planks (cam 1)
+material = "wood"
+texture = "red-floorboards-warm"
+tile = 1600
+gain = 1.0
+[[exemplar]]        # the item box (cams 1, 2): red-brown boards
+material = "chest"
+texture = "mahogany-warm"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the door's casing (cam 0): brown wood
+material = "door"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the desk lamp: black enamel
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
@@ -19,12 +62,13 @@ trim = "stone"
 cell = 600
 
 [materials]
-"rock.grey" = { color = [0.36, 0.36, 0.37], tile = [2400, 2400], slabs = 14, moss = 0.3 }
-"rock.floor" = { color = [0.30, 0.30, 0.31], tile = [1800, 1800], slabs = 24, moss = 0.1 }
+"rock.grey" = [0.36, 0.36, 0.37]
+"rock.floor" = [0.30, 0.30, 0.31]
 stone = [0.725, 0.725, 0.696]
 wood = [0.30, 0.16, 0.10]
 door = [0.30, 0.17, 0.10]
 chest = [0.30, 0.14, 0.09]
+iron = [0.10, 0.10, 0.10]
 
 [lighting]
 ambient = [0.169, 0.169, 0.169]
@@ -37,19 +81,21 @@ wall = "south"
 span = [3700, 5300]
 top = -3300
 material = "door"
-frame = "stone"
+frame = "door"
+art_picture = "cave-plain-door"
 
 [[object]]
 kind = "table"
-box = [4338, 4428, 6354, 8244]
-top = -1500
+box = [4480, 4550, 6320, 8244]   # fitted to cams 0 and 1 (top edge within ~30 px in both)
+top = -1250
 thickness = 120
 with = "typewriter"
-typewriter_at = [5346, 6900]
+typewriter_at = [4950, 5600]
 [[object]]
 kind = "chair"
 at = [7000, 6400]
 facing = "west"
+seat = "wood"           # a plain wooden chair (HD art cams 0, 1), no velvet
 [[object]]
 kind = "chest"
 box = [1962, 9180, 4302, 10728]
@@ -62,18 +108,49 @@ top = -1200
 material = "wood"
 omit = ["bottom", "north", "east"]
 
+# The desk lamp (HD art cams 0, 1): a black lamp beside the typewriter,
+# its foot triangulated from both cameras at (5500, 6000) on the desk, an
+# upright stem and a long hood laid diagonally over the typewriter (fitted
+# to camera 1's hood ends), its underside lit.
+[[object]]
+kind = "box"
+box = [5400, 5900, 5600, 6100]
+top = -1310
+bottom = -1250
+material = "iron"
+omit = []
+[[object]]
+kind = "pipe"
+from = [5500, -1310, 6000]
+to = [5450, -1960, 6050]
+radius = 18
+segments = 16
+material = "iron"
+[[object]]          # the hood
+kind = "pipe"
+from = [4950, -2000, 6450]
+to = [5750, -2000, 5850]
+radius = 80
+segments = 16
+material = "iron"
+[[object]]          # its lit underside
+kind = "pipe"
+from = [5000, -1925, 6410]
+to = [5700, -1925, 5890]
+radius = 30
+segments = 16
+material = "glow"
+[[light]]           # the desk lamp's pool on the typewriter
+at = [5350, -1800, 6150]
+color = [1.0, 0.92, 0.78]
+strength = 0.3
+reach = 2500
 [[light]]
 at = [5400, -3200, 6400]
 color = [1.0, 0.98, 0.92]
 strength = 0.45
 reach = 5000
 
-# Single grey rock face in camera 2; the automatic wall sample repeats
-# a dark seam into conspicuous mirrored diamonds on the side walls.
-[[exemplar]]
-material = "rock.grey"
-camera = 2
-at = [1962, -2200, 5600]
-a = [1962, -2200, 6200]
-b = [1962, -2800, 5600]
-side = 800
+[[hide]]            # camera 1 stands in the south doorway: its door leaf fills the view
+camera = 1
+groups = ["door_0"]

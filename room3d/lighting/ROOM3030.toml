@@ -1,8 +1,8 @@
 # Heliport: cloudy open night sky, no invented roof lamps.
 inherit = "_MANSION"
 source = "ROOM3030"
-ambient = [0.065, 0.080, 0.090]
-exposure = 1.5
+ambient = [0.11, 0.125, 0.13]
+exposure = 1.7
 fog = [0.000001, 0.035, 0.045, 0.055, 0.0]
 effects = [0.0, 0.0]
 
@@ -12,7 +12,7 @@ kind = "sky"
 at = [22429.910575, -45000, 16000.0]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -22,7 +22,7 @@ kind = "sky"
 at = [7787.973091, -45000, 23522.889341500002]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -32,7 +32,7 @@ kind = "sky"
 at = [17256.9823405, -45000, 1677.3345565000018]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -42,7 +42,7 @@ kind = "sky"
 at = [26350.72803325, -45000, 29500.69180375]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -52,7 +52,7 @@ kind = "sky"
 at = [-2994.8589575000005, -45000, 12640.07690575]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -62,7 +62,7 @@ kind = "sky"
 at = [33993.58860025, -45000, 4553.951805250001]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -72,7 +72,7 @@ kind = "sky"
 at = [9981.49675525, -45000, 38388.53208025]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -82,7 +82,7 @@ kind = "sky"
 at = [4522.0615975, -45000, -6100.071946249998]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -92,7 +92,7 @@ kind = "sky"
 at = [40902.535186, -45000, 25094.36590975]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -102,7 +102,7 @@ kind = "sky"
 at = [-9906.9383165, -45000, 26694.007531]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -112,7 +112,7 @@ kind = "sky"
 at = [28488.85617325, -45000, -10687.96023425]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 
@@ -122,7 +122,7 @@ kind = "sky"
 at = [25228.94704225, -45000, 45423.33744625]
 color = [0.60, 0.68, 0.73]
 range = 100000
-intensity = 1.166666667
+intensity = 1.7
 radius = 125
 flicker = 0
 

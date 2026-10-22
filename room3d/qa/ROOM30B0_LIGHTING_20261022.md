@@ -16,11 +16,28 @@ collision, navigation, executable or hall changes.
 
 Final installed inputs frozen: 26 variant entries / 16 unique owner files;
 eight RDT cameras per character variant. Both rigs exported from this canonical
-profile. Offline paired bake and native sessions queued under shared GPU lock.
+profile. Paired offline bake passed: 3,280 triangles, four lights, cold 1526.95 ms,
+variant cache hit 55.2985 ms. Cache d3e8ee8f-8416ff3b; finite corner values
+and unchanged frozen owner files verified.
 Native plan: eight fixed mesh-camera views and four free views (north plaque,
-west hatch, double door, tall junction) per character. Actual captures must be
-reviewed before acceptance. Normal-paced both-character walks, performance,
-final tests/Windows build and guarded installation remain pending.
+west hatch, double door, tall junction) per character. Both characters completed 52/52 manual commands; 24 native captures reviewed.
+Diagnostics: 24 fixed-camera lock rows and eight unlocked free rows per actor.
+Plaque and double door readable; hatch partly obscured by actor. Last free view
+is a ceiling close-up, not a full tall-junction orbit. Visible coarse stone
+repetition, flat rock silhouettes and ceiling/door texture seams remain owner
+polish limits. Actual loaded variants and executable hashes recorded.
+
+Settled manual final intervals: Chris/Jill 60.1–60.6 FPS, maximum frame ticks
+33.56/33.32 ms. Whole-session maxima 3907.54/3918.67 ms; intervals emitted after
+texture readiness max 83.39/226.58 ms; texture upload ticks 4.83/6.05 ms. Boot,
+capture, loading and forced switches are included in whole-session measurements;
+first emitted interval after readiness can overlap loading. These are not
+GPU-time or strict 16.7-ms claims. Fixed holds are capture-to-delayed-inspect;
+free holds are inspect-to-delayed-capture (Driver.after delays before command).
+
+Nineteen focused lighting/export/deployment tests, boundary and diff check pass.
+Normal-paced both-character walks are running. Windows build, final walk review
+and guarded installation remain pending. No play-folder lighting installed.
 
 Known owner limits: flat rock walls and plaque fit about 70 px short at the
 north edge in original camera 2. Previous owner walks 31/32 both passes with one

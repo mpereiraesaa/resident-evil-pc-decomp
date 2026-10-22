@@ -2143,8 +2143,11 @@ def post_fence(mesh, o, floor, use):
         n = max(1, math.ceil(math.hypot(x1 - x0, z1 - z0) / every))
         posts += [(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
     top = base - height - o.get("post_top", 0)
+    # On the floor the ground closes the posts; raised (a wall-top railing)
+    # they are closed below too.
+    feet = ("bottom",) if base == floor else ()
     for x, z in posts:
-        mesh.box((x - post, top, z - post), (x + post, base, z + post), post_mat, omit=("bottom",))
+        mesh.box((x - post, top, z - post), (x + post, base, z + post), post_mat, omit=feet)
 
     def bar(a, b, y0, y1, half):
         """A closed bar from post a to post b between heights y0 (top) and y1."""

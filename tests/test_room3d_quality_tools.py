@@ -1866,6 +1866,9 @@ class GalleryFloorDetailTests(unittest.TestCase):
         pickets = [f for f in wood if all(-1010 <= p[1] <= -600 for p in f) and
                    max(p[1] for p in f) - min(p[1] for p in f) > 0 and abs(max(p[0] for p in f) - min(p[0] for p in f)) <= 40]
         self.assertTrue(pickets)
+        # Raised on a wall top, the posts are closed below as well.
+        _, raised = build(fence.replace('every = 1800', 'every = 1800\nbase = -2000'))
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, raised)['object.0']['failures'])
         for bad, message in (('[[3000, 3000], [4000, 4000]]', 'along x or z'), ('[[3000, 3000]]', 'two points')):
             with self.assertRaisesRegex(ValueError, message):
                 build(fence.replace('[[3000, 3000], [3000, 6000], [6000, 6000]]', bad))

@@ -1,0 +1,26 @@
+# Underground save room, HD RC30E0–1 and original cam 2: the desk lamp
+# supplies a warm pool on the typewriter; cool dim reflected fill on grey rock.
+# The existing overhead helper approximates diffuse spill, not another fixture.
+inherit = "_MANSION"
+source = "ROOM30E0"
+ambient = [0.040, 0.045, 0.055]
+exposure = 1.4
+fog = [0.000001, 0.025, 0.030, 0.040, 0.0]
+effects = [0.0, 0.002]
+fixture_radius = 45
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+color = [1.0, 0.88, 0.67]
+intensity = 2.1
+range = 3500
+direction = [-0.5, 1.0, -0.65]
+cone = 0.0
+flicker = 0
+
+[override."light.1"]
+color = [0.48, 0.58, 0.75]
+intensity = 0.55
+range = 7000
+flicker = 0

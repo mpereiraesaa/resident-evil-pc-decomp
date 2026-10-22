@@ -1,4 +1,8 @@
-# Heliport lighting candidate (not accepted or installed)
+# Heliport lighting review
+
+Selected lighting component: V2, with final validation below. Installation state
+is recorded in worktree43 room303-lighting-v2/installation.json; this report
+does not sign off the owner geometry, story states or steady gameplay pacing.
 
 Owner handoff #100, geometry bbeea83, latest isolated branch base main 5faae73.
 Frozen installed ROOM3030 and ROOM3031 OBJ/MTL/textures/camera/projection inputs;
@@ -88,3 +92,39 @@ Evidence: worktree43 build/mansion/game-goal-10c/room303-lighting-v1 and-v2,
 all original inputs, failure/success logs, captured PNGs, runtime metrics,
 provenance and exact profile copies. V2 wrapper76757 terminal0; no v1/v2 native
 job remains running. Gate follow-up and full suite are separate jobs.
+
+
+## Final validation for publication
+
+V2 selected after all26full-size1280x960PNG reviews: eight fixed cameras and
+four initial contacts per character, plus the corrected wooden gate contact
+with both characters. Both primary jobs52/52, both corrected contacts7/7;
+all contact actor positions match their requests. The z20000 view is an east
+wall check, not a gate check. Corrected gate at[27000,0,5150] shows readable
+timber, pale surrounding walls and no visible lighting artifacts.
+
+Latest main a1a98de merged into the isolated branch as437c527. Full suite
+882tests passed in223.875s under the root GPU lease; wrapper records227.159s,
+exit0, exact tested head437c527. Windows cross-build passed after that merge;
+platform boundary/diff checks pass. The later report-only change does not alter
+any tested source/profile. Held Falls/BC7/source-scan work is excluded.
+
+Chris/Jill:18full textures,0failures, streams3222.4/3031.5ms, max upload ticks
+6.68/5.66ms, lighting cache64.1/63.8ms. Whole instrumented session maximum frame
+3917.39/3920.45ms includes entry/menu/camera/capture work; these fixtures do not
+prove steady movement/presentation performance. No smooth-frame claim is made.
+
+Installation plan binds26current mesh/material/sidecar preimages plus executable
+and config hashes. Exactly five outputs:3030/3031lights and provenance, plus
+room-v1-a0b76348-e25cfd6d.bin (14shadow lights,36700triangles,7266656bytes).
+Installer requires tested-head ancestry with report-only differences, gate
+reviews, unchanged frozen inputs, no play-folder game, matching root profile,
+backup preimages and rollback. The installation receipt, when present, is the
+actual applied-state evidence; nothing else in the play folder is authorized.
+
+Removed1,835,127,888logical bytes of terminal duplicate staging after exact
+canonical input/archive and losslessPNG proofs. Rejected V1 keeps every PNG
+but only three views were explicitly reviewed; V2 retains all26reviewed PNGs.
+All frozen inputs, bindings, logs, caches, profiles and exact executable archive
+remain; staged case mods are no longer directly runnable. Receipts:
+room303-lighting-v1/terminal-duplicate-cleanup.json and-v2 counterpart.

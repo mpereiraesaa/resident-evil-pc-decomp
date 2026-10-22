@@ -42,3 +42,22 @@ No install/publication/full-room/story or steady-frame sign-off. Full suite,
 Windows build, final image review and latest-main merge still required before
 root main advances. Next handoff3050, then user's hall shadows/glass priority;
 3060 queued after the hall, per mailbox445. Falls shared exporter ACK432 pending.
+
+## V2 visual selection
+
+V2 wrapper57447 terminal0: both characters44/44, six fixed cameras and four
+contacts each. All20full1280x960PNGs explicitly reviewed. Actual actor positions
+match all requests. The passage walls are more readable without lifting the
+doorway into a bright pool. No visible lighting band/leak/texture failure in
+these views. Reflected-sky helpers remain an approximation, not physical lamps.
+The crank's rust material remains very dark and the timber cladding/stone
+textures visibly repeat; these source material properties were not changed.
+Owner geometry/navigation/story and steady movement acceptance are separate.
+
+7full textures each,0failures. Chris stream1901.9ms,max upload tick7.47ms,
+lighting cache88.9ms; Jill1458.9ms,max7.84ms,cache63.4ms. Whole instrumented
+entry/menu/camera/capture maximum3918.45/3917.12ms is retained; no steady-frame
+claim. Cold bake3050.31ms for7520triangles; return hit, same
+room-v1-980952aa-98605459.bin key. Complete profiling strings and20reviewed image
+hashes in-v2/native-reviewed.json. Windows cross-build passed at branchb7226a5.
+Latest main is stillaeb1798; full publication suite is the remaining check.

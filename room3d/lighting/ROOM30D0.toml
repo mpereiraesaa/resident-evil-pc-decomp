@@ -1,0 +1,17 @@
+# Straight underground passage: HD RC30D0-4, three existing caged lanterns.
+# Near-white lamp pools reveal olive stone; dim neutral fill between fixtures.
+inherit = "_MANSION"
+source = "ROOM30D0"
+ambient = [0.065, 0.065, 0.045]
+exposure = 1.45
+fog = [0.000001, 0.025, 0.027, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 4.0
+fixture_min_reach = 11500
+fixture_reach_scale = 1.0
+fixture_radius = 45
+fixture_flicker = 0.003
+tint = [1.0, 1.0, 1.0]
+
+[kind.light]
+color = [1.0, 0.96, 0.83]

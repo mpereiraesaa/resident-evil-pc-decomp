@@ -1,0 +1,24 @@
+# Straight underground passage lighting candidate — 2026-10-22
+
+Private ROOM30D0/30D1 candidate, not installed or accepted. Owner handoffs
+#122/#130, final cave-stack-v2 materials, baseline main 3e31b17.
+
+All five HD RC30D0–4 references inspected at native 1280×960. Three existing
+hand-built caged lanterns provide near-white warm pools on olive stone; dim
+neutral ambient retains readability between them. Five real RDT cameras per
+variant. No added fixture, owner geometry/material/collision/navigation edit,
+executable or hall change. Existing accepted point-light renderer only.
+
+Owner inputs frozen: 32 variant entries / 19 unique files. Paired rigs exported
+from canonical profile; offline bake and native sessions queued under shared
+GPU lease. Native plan per actor: five fixed mesh-camera views, six free lamp,
+board, door and corridor views. These must be inspected before acceptance.
+Both-character normal-paced walks, timing review, final tests/Windows build
+and guarded lighting-only installation remain pending.
+
+Known owner limits: flat rock walls, stone less mossy than reference. Actual
+story, door/item interaction and full-room DoD remain unverified.
+
+Evidence root: build/room3d-publication/43/build/mansion/game-goal-10c/
+room30d-lighting-v1/{frozen-inputs.json,source-camera-evidence.json,
+reading-sources.json,hd-review-00.png,hd-review-04.png,active-job.json}.

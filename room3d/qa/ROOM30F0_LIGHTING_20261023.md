@@ -1,33 +1,55 @@
-# Second boulder passage lighting candidate — 2026-10-23
+# Second boulder passage lighting component — 2026-10-23
 
-Private ROOM30F0/30F1 candidate, not installed or accepted. Owner handoffs
-#124/#130, final cave-stack-v2 materials; baseline main 4cf7b1d.
+ROOM30F0/30F1: reviewed diffuse cave lighting on owner handoffs #124/#130,
+final cave-stack-v2 materials. Five diffuse yellow-green helpers cover the
+north/south corridors, item-door pocket and east bay. All eight original USA
+backgrounds were inspected through the inset-aware loader; no HD replacements,
+visible lamps or reading fixtures. Helpers represent diffuse illumination;
+no physical lamps were added. Existing renderer/shader; hall unchanged.
 
-All eight original USA reference backgrounds inspected at their native 320×240
-source size using the inset-aware batch background loader. No HD replacements
-or visible lamps; the reading has no physical fixture sources. Both RDT
-variants expose eight real camera views.
+Frozen inputs: 24 variant entries / 15 unique owner files. Paired canonical
+rigs match; cache d41b904f-d5101194, 5286 triangles, five lights, 2219840 bytes.
+CPU cold bake 2144.50 ms; paired warm read 55.4976 ms. Finite normal/AO payload
+and owner preimages checked. Full logical atlas checksum is guarded by installer
+(active five lights, capacity64; omitted trailing rows reconstructed white).
 
-Five diffuse yellow-green helpers cover the long north/south corridors,
-item-door pocket and east bay. Ambient/exposure/tint match the first boulder
-passage's approach. These represent diffuse illumination, not new physical
-fixtures. Existing point-light renderer; no owner geometry/material/collision/
-navigation, executable, hall or shader change.
+Both-character manual inspections passed 52/52 commands each. Eight fixed
+mesh-camera and four free views each; 24 locked fixed diagnostics and eight
+unlocked free diagnostics each. All24 images actually reviewed. The final free
+pose faces a stone corner: boulder appearance is reviewed in fixed views only.
+Both normal-paced walks: 23 targets each, 21/23 fixed and22/23 modern; target0
+blocked in both, target22 blocked only in fixed mode. Both have zero findings,
+void frames, missing modern cameras or mesh errors. This is not full movement
+acceptance. Eleven selected walk images per actor reviewed, including all
+blocked-target observations:46 reviewed native images in total.
 
-Frozen inputs: 24 variant entries / 15 unique owner files. Paired rigs exported
-from canonical profile. Paired offline bake passed: 5286 triangles, key d41b904f-d5101194;
-cold 2144.50 ms, paired warm hit 55.4976 ms. Frozen inputs and finite normal/AO
-payload validated. Nineteen focused tests and platform boundary passed. Native
-review running and both normal-paced walks queued. Plan per actor:
-eight fixed mesh-camera views plus four free views of the item chamber door,
-raised east doorway, south door and north boulder end. Actual images and normal-
-paced walks must be reviewed; tests/build and guarded installation pending.
+Manual stationary late intervals:60.1–60.6FPS both; max tick37.61ms Chris,
+33.45ms Jill. Whole-session maxima3916.93/3918.54ms; emitted-after-ready maxima
+131.58/131.89ms; upload maximum tick7.00/7.17ms. Walk whole-session maxima
+941.11/917.70ms; emitted-after-ready197.88/284.26ms; upload7.42/4.45ms;
+walk duration130.61/134.94s. Boot/video/loading/capture/switch overhead remains
+in those broad maxima; no strict16.7ms budget claim.
 
-Known owner limits: flat rock wall outlines, two fixed/one modern blocked
-waypoints in its 41-target baseline walk (sampling may differ here). Raised
-north/east doorway fit needs observation; boulder events are disabled in QA,
-so the real dodge/traversal/story and full-room DoD are unverified.
+Existing asynchronous D3D11 timestamps enabled for walks, with no renderer
+change. Each actor returned65 windows/3900 samples after target load. Measured
+GPU mean2.920/2.885ms, sampled max6.958/4.013ms Chris/Jill. Mean room pass
+1.559/1.562ms and SMAA0.532/0.532ms. Queries exclude CPU, presentation/vblank
+wait and asset preparation, and do not measure every frame. QA staging reduces
+most textures to512px (doors256x512);1280x960 is capture resolution. These GPU
+numbers do not prove production4K-texture performance or full-room smoothness.
+
+Actual source/return variants, executable hashes and exact staged geometry,
+rig, camera and projection files bound to reviewed evidence. Nineteen focused
+lighting/export/deployment tests, platform boundary, diff check and Windows
+cross-build passed after merging main a59e901. Installation is lighting-only:
+two rigs, two provenance files and one shared cache, guarded owner hashes and
+backup; executable/config/materials/hall stay unchanged.
+
+Remaining: flat/repeated stone and coarse legacy dynamic boulder/door-slab
+textures; raised east threshold; blocked routes; actual boulder dodge/traversal,
+door/item/story interactions and full room DoD. This completes only the reviewed
+lighting component, not those unresolved requirements.
 
 Evidence: build/room3d-publication/43/build/mansion/game-goal-10c/
-room30f-lighting-v1/{source-camera-evidence.json,original-reference-board.png,
-reading-sources.json,frozen-inputs.json,active-job.json}.
+room30f-lighting-v1/{installation.json,preflight.json,native-reviewed.json,
+native-variants.json,performance.json,gpu-profile.json,validation.json}.

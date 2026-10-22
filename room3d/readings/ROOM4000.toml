@@ -4,18 +4,66 @@
 room = "ROOM4000"
 title = "Guardhouse entry"
 seed = 4000
-# Each door painted whole by the camera that faces it (flat dark doors fail
-# the sharpness gate and fell back to the procedural panels).
-projection_cameras = { door = [0], "door.north" = [3], "door.cream" = [3], "door.leg" = [4], "double_door.red" = [3], "wood.shelf" = [1] }
-projection_sharpness = { "wood.shelf" = 0.0, door = 0.0, "door.north" = 0.0, "door.cream" = 0.0, "door.leg" = 0.0, "double_door.red" = 0.0 }
-projection_facing = { "door.north" = 0.1, "wood.shelf" = 0.1 }
-projection_edge_exempt = ["wood.shelf", "door", "door.north", "door.cream", "door.leg", "double_door.red"]
-
-# The art's planks run the same above and below the chair rail: the dado
-# tiles from the wall's square (it had a procedural look of its own).
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family of library materials matched to the HD art (cams 0-5): weathered
+# dark vertical boards on the walls above and below the chair rail and on
+# the ceiling (gh-wall), warm worn floorboards (gh-floor), and each door its
+# own picture (gh-ledged-door, gh-red-double-door, gh-diamond-door,
+# gh-oak-door); bare bulbs on brass plates.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: weathered dark vertical boards (cams 0-5)
+material = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # below the chair rail: the same boards
 material = "planks.dado"
-like = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 0.9
+[[exemplar]]        # the ceiling: the same boards, darker (cam 2)
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the floor: warm worn boards (cams 0-5)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 1.1
+[[exemplar]]        # the two north-south legs: the same boards turned to run along them
+material = "planks.along"
+texture = "gh-floor-z"
+tile = 4500
+gain = 1.1
+[[exemplar]]        # chair rail, skirting, door casings: dark timber like the boards
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the plant stand's shelves (cam 1): grey weathered boards
+material = "wood.shelf"
+texture = "watergate-wood"
+tile = 1000
+gain = 2.2
+[[exemplar]]        # its white-painted metal frame
+material = "steel"
+texture = "armour-steel"
+tile = 800
+gain = 1.8
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the lamps' plates and sockets
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
 
 [shell]
 floor = 0
@@ -30,29 +78,30 @@ skirting = 160
 cell = 800
 
 [materials]
-"planks.floor" = { color = [0.36, 0.20, 0.10], count = 8 }
-"planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.dado" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
+"planks.along" = [0.36, 0.20, 0.10]
+"planks.floor" = [0.36, 0.20, 0.10]
+"planks.wall" = [0.30, 0.20, 0.13]
+"planks.dado" = [0.26, 0.17, 0.11]
+"planks.ceiling" = [0.24, 0.15, 0.09]
 wood = [0.50, 0.32, 0.16]
+brass = [0.62, 0.48, 0.20]
+steel = [0.80, 0.80, 0.78]
 "wood.shelf" = [0.46, 0.42, 0.36]
 door = [0.34, 0.22, 0.12]
-"double_door.red" = [0.46, 0.08, 0.08]
 
-"door.cream" = [0.60, 0.56, 0.44]
-"door.north" = [0.34, 0.22, 0.12]
-"door.leg" = [0.34, 0.22, 0.12]
 
 [lighting]
 ambient = [0.169, 0.143, 0.104]
 
 [[zone]]            # north-south corridor from the entrance (block 8 closes its south end)
 box = [1968, 9180, 5094, 17928]
+floor_material = "planks.along"   # boards run along the leg (north-south), as the art shows
 [[zone]]            # east-west corridor
 box = [5094, 10926, 21366, 14328]
 floor_along = "x"
 [[zone]]            # leg down to the south door: cams 4 and 5 put its walls
 box = [14450, 1750, 17850, 10926]   # ~300 beyond the collision (14724-17604, z 2034)
+floor_material = "planks.along"   # boards run along the leg (north-south), as the art shows
 
 # Doors from the RDT's door trigger zones.
 [[door]]            # entrance, south end of the north-south corridor
@@ -60,29 +109,39 @@ wall = "south"
 span = [2550, 4500]  # cam0's art
 top = -3830
 material = "door"
+frame = "wood"
+art_picture = "gh-ledged-door"
 [[door]]            # red double door at the east end
 wall = "east"
 span = [11250, 14000] # cams 2 and 3
 top = -3600
-material = "double_door.red"
+material = "door"
+frame = "wood"
 frame_depth = 160
+art_picture = "gh-red-double-door"
 [[door]]            # north wall of the east-west corridor
 wall = "north"
 line = 14328
 span = [12150, 13950] # cams 2 and 3
 top = -3650
-material = "door.north"
+material = "door"
+frame = "wood"
+art_picture = "gh-ledged-door"
 [[door]]            # south wall of the east-west corridor (cream door)
 wall = "south"
 line = 10926
 span = [10500, 12250] # cam3: the tall diamond-panelled door
 top = -3950
-material = "door.cream"
+material = "door"
+frame = "wood"
+art_picture = "gh-diamond-door"
 [[door]]            # south end of the leg
 wall = "south"
 span = [15350, 17050] # cam4
 top = -3950
-material = "door.leg"
+material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"
 
 # Three-tier plant stand (block 4) against the west wall, as cam1 shows:
 # shelves step down away from the wall on a white metal frame.
@@ -92,18 +151,21 @@ box = [1990, 15700, 2400, 17850]
 top = -900
 bottom = -850
 material = "wood.shelf"
+omit = []
 [[object]]
 kind = "box"
 box = [2350, 15620, 2750, 17800]
 top = -640
 bottom = -590
 material = "wood.shelf"
+omit = []
 [[object]]
 kind = "box"
 box = [2700, 15540, 3100, 17700]
 top = -380
 bottom = -330
 material = "wood.shelf"
+omit = []
 [[object]]
 kind = "box"
 box = [1990, 15680, 2030, 15720]
@@ -125,35 +187,62 @@ box = [1990, 17830, 2660, 17870]
 top = -40
 material = "steel"
 
-# Bare bulbs on brass plates, where the art hangs them (high, under the ceiling).
-[[sconce]]          # west wall of the entrance corridor (cams 0, 1)
+[[object]]          # front leg of the stand's lower shelves (cam 1)
+kind = "box"
+box = [2690, 15640, 2730, 15680]
+top = -590
+material = "steel"
+[[object]]          # front leg of the stand's lower shelves (cam 1)
+kind = "box"
+box = [2690, 17740, 2730, 17780]
+top = -590
+material = "steel"
+[[object]]          # front leg of the stand's lower shelves (cam 1)
+kind = "box"
+box = [3050, 15560, 3090, 15600]
+top = -330
+material = "steel"
+[[object]]          # front leg of the stand's lower shelves (cam 1)
+kind = "box"
+box = [3050, 17640, 3090, 17680]
+top = -330
+material = "steel"
+
+# Bare bulbs on brass plates, where the art hangs them (high, under the ceiling):
+# the gas_globe lamp at 0.7 scale is the nearest fitting.
+[[wall_lamp]]          # west wall of the entrance corridor (cams 0, 1)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "west"
 at = [-3900, 12600]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # north wall of the long corridor (cam2)
+[[wall_lamp]]          # north wall of the long corridor (cam2)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "north"
 at = [-3650, 9000]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # north wall near the red doors (cams 2, 3)
+[[wall_lamp]]          # north wall near the red doors (cams 2, 3)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "north"
 at = [-3800, 17800]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # beside the south door of the leg (cam4)
+[[wall_lamp]]          # beside the south door of the leg (cam4)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "south"
 at = [-2950, 14700]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # west wall of the leg near its south end (cam5)
+[[wall_lamp]]          # west wall of the leg near its south end (cam5)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "west"
 line = 14450
 at = [-4050, 6150]
-candles = 1
 strength = 0.42
 reach = 3600

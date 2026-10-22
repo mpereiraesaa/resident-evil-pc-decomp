@@ -1,4 +1,8 @@
-# Guardhouse gate lighting candidate (uninstalled, review pending)
+# Guardhouse gate lighting review
+
+Selected lighting component: V2. Final validation is below; actual installation
+state is recorded in worktree43 room304-lighting-v2/installation.json. Earlier
+sections retain rejected-trial history, not current pending native work.
 
 Lighting-only work for owner #101/#102, corrected geometry fd66f96. Branch
 base main aeb1798. Frozen installed ROOM3040+3041 meshes/materials/camera and
@@ -61,3 +65,23 @@ claim. Cold bake3050.31ms for7520triangles; return hit, same
 room-v1-980952aa-98605459.bin key. Complete profiling strings and20reviewed image
 hashes in-v2/native-reviewed.json. Windows cross-build passed at branchb7226a5.
 Latest main is stillaeb1798; full publication suite is the remaining check.
+
+
+## Publication validation
+
+Latest main aeb1798 present in branch c1ec9d3 (explicit merge check up to date).
+Full suite882tests passed in248.047s under root GPU lease; wrapper exit0 in
+250.548s, bound to exact tested headc1ec9d3. Windows cross-build, platform
+boundary and diff checks pass. This final report-only commit does not change
+the tested profile or code. Both native jobs are terminal44/44; all20full-size
+images reviewed and all four actor positions per character verified exactly.
+
+The installation plan changes only3040/3041rigs+provenance and the compact
+room-v1-980952aa-98605459.bin cache (16lights,7520triangles,6652448bytes).
+Eighteen current mesh/material/sidecar preimages plus executable/config hashes
+are bound, and the installer requires backup/rollback, no play-folder game,
+tested-head ancestry with report-only differences and identical root profile.
+See installation.json for actual applied state. This is a lighting component
+handoff, not a new geometry/navigation/story/combat or smooth-pacing sign-off.
+Source material repetition and the very dark rust crank remain unchanged;
+no alteration to the corrected east rubble floor or other owner geometry.

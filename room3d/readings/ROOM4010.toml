@@ -7,30 +7,79 @@ room = "ROOM4010"
 title = "Room 001"
 backdrop = [3]  # camera 3 is a close-up of the desk drawer
 seed = 4010
-# cam2 sees the wardrobe's front square on and its south side edge-on (the
-# side smeared the doors' art into streaks); the bed's sides likewise.
-projection_cameras = { "wood.wardrobe" = [2] }
-projection_facing = { "wood.wardrobe" = 0.5, linen = 0.35 }
-# Unseen walls tile from cam0's vertical planks on the corridor's west wall
-# (the procedural boards ran horizontally); wood (window frame, doors' frames,
-# bed, desk) from the wardrobe's door (its automatic tile came out teal).
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family (gh-wall, gh-floor, gh-felt, gh-rail-door, gh-oak-door) and two
+# pictures drawn for this room from its HD art (cams 2, 4): the honey-oak
+# wardrobe's front (gh-wardrobe) and the bordered tan rug (gh-rug).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: weathered dark vertical boards (cams 0-4)
 material = "planks.wall"
-camera = 0
-at = [8460, -2400, 4500]
-side = 1000
-a = [8460, -2400, 5500]
-b = [8460, -3400, 4500]
-[[exemplar]]
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the ceiling: the same boards, darker
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the bedroom floor: warm worn boards (cams 1, 2, 4)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 1.1
+[[exemplar]]        # the corridor from the south door: pale tan felt (cams 0, 1)
+material = "carpet.felt"
+texture = "gh-felt"
+tile = 3000
+gain = 1.0
+[[exemplar]]        # desk, nightstand, door casings, window frame: dark timber
 material = "wood"
-camera = 2
-at = [2862, -1000, 11000]
-side = 700
-a = [2862, -1000, 11700]
-b = [2862, -1700, 11000]
-[[exemplar]]
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the wardrobe's sides and top: honey oak like its front
 material = "wood.wardrobe"
-like = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the bedspread: olive-tan cloth (cams 1, 2)
+material = "linen"
+texture = "gh-bedspread"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # the curtains: pale green-cream cloth (cam 2)
+material = "linen.curtain"
+texture = "gh-curtain"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # the bed head: black iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # the desk lamp's shade: pale cloth
+material = "shade"
+texture = "linen-twill-pale"
+tile = 600
+gain = 0.8
+[[exemplar]]        # its foot and stem
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
+[[exemplar]]        # the night outside the window: near black
+material = "night"
+texture = "black-enamel"
+tile = 2000
+gain = 0.25
 
 [shell]
 floor = 0
@@ -42,15 +91,21 @@ skirting = 160
 cell = 700
 
 [materials]
-"planks.floor" = { color = [0.34, 0.20, 0.10], count = 8 }
-"planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
+"carpet.felt" = [0.58, 0.46, 0.30]
+"linen.curtain" = [0.62, 0.62, 0.48]
+"planks.floor" = [0.34, 0.20, 0.10]
+"planks.wall" = [0.30, 0.20, 0.13]
+"planks.ceiling" = [0.24, 0.15, 0.09]
 wood = [0.40, 0.26, 0.13]
 "wood.wardrobe" = [0.50, 0.32, 0.16]
 door = [0.36, 0.24, 0.12]
 linen = [0.52, 0.44, 0.30]
 carpet = { color = [0.56, 0.40, 0.26], motif = [0.66, 0.52, 0.34] }
 glass = [0.62, 0.62, 0.56]
+night = [0.02, 0.03, 0.04]
+brass = [0.62, 0.48, 0.20]
+shade = [0.80, 0.74, 0.60]
+iron = [0.10, 0.10, 0.10]
 
 "carpet.plain" = { color = [0.34, 0.22, 0.12], motif = [0.34, 0.22, 0.12] }
 "border.plain" = { color = [0.24, 0.15, 0.08], motif = [0.24, 0.15, 0.08] }
@@ -60,7 +115,7 @@ ambient = [0.192, 0.16, 0.112]
 
 [[zone]]            # corridor from the south door (the south-west quarter is solid)
 box = [8460, 1700, 10782, 9594]   # cam0: the south wall stands ~260 beyond the collision
-floor_along = "z"
+floor_material = "carpet.felt"   # cams 0, 1: a smooth pale tan floor covering
 [[zone]]            # the bedroom
 box = [1944, 9594, 10782, 15030]
 
@@ -69,12 +124,16 @@ wall = "south"
 span = [8775, 10475]   # cam0's art
 top = -3540
 material = "door"
+frame = "wood"
+art_picture = "gh-rail-door"   # cam 0: a smooth dark leaf with three raised bars
 [[door]]            # second door on the corridor's west wall
 wall = "west"
 line = 8460
 span = [2400, 4200]
 top = -3300
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"
 
 # Furniture placed by projecting the collision blocks into the five views.
 [[object]]          # iron bed in the north-east (block 4)
@@ -98,12 +157,14 @@ box = [6860, 12900, 6920, 14980]
 top = -1800
 bottom = -1740
 material = "iron"
+omit = []
 [[object]]
 kind = "box"
 box = [6860, 12900, 6920, 14980]
 top = -1100
 bottom = -1060
 material = "iron"
+omit = []
 [[object]]
 kind = "box"
 box = [6875, 13300, 6905, 13330]
@@ -135,6 +196,7 @@ top = -1300
 thickness = 100
 [[object]]
 kind = "lamp"
+style = "table"      # a small shaded table lamp (cam 1)
 at = [10200, 10600]
 base = -1300
 height = 600
@@ -142,12 +204,15 @@ height = 600
 kind = "chair"
 at = [9549, 11457]
 facing = "east"
+seat = "wood"      # a plain wooden chair (cam 1), no velvet
 [[object]]          # wardrobe on the west wall (block 7)
 kind = "box"
 box = [1944, 10548, 2862, 12700]   # cam2: front 10550-12700, top -3640
 top = -3600
 material = "wood.wardrobe"
 omit = ["bottom", "west"]
+art_faces = ["east"]   # its front: the gh-wardrobe picture drawn from cam 2
+picture = "gh-wardrobe"
 [[object]]          # nightstand in the north-west (block 8)
 kind = "box"
 box = [1944, 14166, 3150, 15030]
@@ -160,6 +225,7 @@ box = [3400, 10300, 7000, 13700]   # corners from cam2
 material = "carpet.plain"
 border = 450
 border_material = "border.plain"
+picture = "gh-rug"      # drawn from cams 2 and 4
 [[window]]          # curtained window on the north wall
 kind = "rect"
 wall = "north"
@@ -174,13 +240,13 @@ kind = "box"
 box = [4770, 14850, 5580, 15030]   # cam2
 top = -3900
 bottom = -1000
-material = "linen"
+material = "linen.curtain"
 [[object]]
 kind = "box"
 box = [6530, 14850, 7710, 15030]   # cam2: drawn across the window's right half
 top = -3900
 bottom = -1000
-material = "linen"
+material = "linen.curtain"
 
 [[light]]
 at = [6000, -3200, 8000]

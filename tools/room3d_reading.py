@@ -2088,6 +2088,16 @@ class Builder:
             furniture.polyline_tube(mesh, [(bx, spring, along), (bx, (spring + tip[1]) / 2 - 60, along + sgn * half * 0.35),
                                            (bx, tip[1], tip[0])], bar / 2, casing, segments=6)
 
+    def _paper_leaf(self, foot, head, width, paper):
+        """A typewriter's sheet: a closed leaf six thick from `foot` (its
+        lower left corner, in the roller) up to `head`, `width` along +x.
+        Two coincident opposite-winding quads fought in two-sided draws
+        (white stippling, Codex #519)."""
+        foot, head = np.array(foot, float), np.array(head, float)
+        rise = np.linalg.norm(head - foot)
+        furniture.prism(self.mesh, [(0, 0), (width, 0), (width, rise), (0, rise)],
+                        tuple(foot), (1, 0, 0), tuple((head - foot) / rise), 6, paper)
+
     def paintings(self):
         for p in self.items("painting"):
             side = p["wall"]
@@ -3019,9 +3029,7 @@ class Builder:
                         for column in range(9):
                             mesh.cylinder(tx - 230 + column * 55 + (row % 2) * 14, tz - 230 + row * 70, 18, top - 115 - row * 12, top - 90, paper, segments=6)
                     mesh.box((tx - 300, top - 250, tz + 90), (tx + 300, top - 195, tz + 160), self.use("wood"))
-                    sheet = [(tx - 190, top - 180, tz + 40), (tx - 190, top - 560, tz + 80), (tx + 160, top - 560, tz + 80), (tx + 160, top - 180, tz + 40)]
-                    mesh.poly(sheet, paper)
-                    mesh.poly(list(reversed(sheet)), paper)   # a sheet: both sides
+                    self._paper_leaf((tx - 190, top - 180, tz + 40), (tx - 190, top - 560, tz + 80), 350, paper)
             elif kind == "chair" and o.get("style") == "dining":
                 furniture.dining_chair(mesh, o, floor, self.use)
             elif kind == "chair" and o.get("style") == "splat":
@@ -3596,9 +3604,7 @@ class Builder:
             mesh.box((x - 300, top - 250, z + 90), (x + 300, top - 195, z + 160), wood)
             for kx in (x - 340, x + 300):
                 mesh.box((kx, top - 258, z + 80), (kx + 40, top - 187, z + 170), iron)
-            sheet = [(x - 190, top - 180, z + 40), (x - 190, top - 560, z + 80), (x + 160, top - 560, z + 80), (x + 160, top - 180, z + 40)]
-            mesh.poly(sheet, paper)
-            mesh.poly(list(reversed(sheet)), paper)   # a sheet: both sides
+            self._paper_leaf((x - 190, top - 180, z + 40), (x - 190, top - 560, z + 80), 350, paper)
 
     def _lamp_post(self, o):
         mesh, floor = self.mesh, self.floor

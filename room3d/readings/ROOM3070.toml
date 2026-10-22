@@ -19,7 +19,7 @@ door_art = true
 door_light = 1.2
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses (cams 0-6)
 material = "rock.cave"
-texture = "cave-stack"
+texture = "cave-stack-v2"
 tile = 8000
 gain = 1.25
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
@@ -29,7 +29,7 @@ tile = 5000
 gain = 1.2
 [[exemplar]]        # door frames
 material = "stone"
-texture = "cave-stack"
+texture = "cave-stack-v2"
 tile = 8000
 gain = 1.0
 [[exemplar]]        # the dressed-stone pillar in the east leg (cam 2): pale ashlar

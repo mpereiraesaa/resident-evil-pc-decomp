@@ -59,7 +59,7 @@ class RecessedWindowTests(unittest.TestCase):
   for side in SIDES:
    with self.subTest(side=side):
     b,m=mesh(side);normal=np.array(SIDES[side],float);line=b._wall_line(side,15000)
-    for u,y,material,distance in [(500,-9000,'glass',750),(1700,-9000,'stone',480)]:
+    for u,y,material,distance in [(500,-9000,'glass',750),(1700,-9000,'stone',490),(2020,-9000,'wood',480)]:
      origin=np.array(b._wall_point(side,(y,15000+u),line))+normal*500
      result=hits(m,origin,-normal);self.assertIsNotNone(result);self.assertEqual(result[0],material);self.assertAlmostEqual(result[1],distance,places=4)
  @unittest.skipUnless(HAS_ASSETS,"requires original game assets")
@@ -91,7 +91,7 @@ class RecessedWindowTests(unittest.TestCase):
    labels=np.array([m.labels[i][0] if i>=0 else '' for i in m.label])
    self.assertTrue(m.shell[labels=='window.0'].all())
  def test_bad_dimensions_are_rejected_before_geometry_is_emitted(self):
-  bad=[dict(half=True),dict(recess=0),dict(frame_depth=float('nan')),dict(sash_width=2000),dict(height=500),dict(frame_rise=100),dict(transoms=[0]),dict(transoms=[1]),dict(transoms=[float('inf')])]
+  bad=[dict(half=True),dict(outer_border=900),dict(recess=0),dict(frame_depth=float('nan')),dict(sash_width=2000),dict(height=500),dict(frame_rise=100),dict(transoms=[0]),dict(transoms=[1]),dict(transoms=[float('inf')])]
   for w in bad:
    with self.subTest(window=w),self.assertRaises(ValueError):proposal.dimensions(w)
 

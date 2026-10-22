@@ -9,7 +9,7 @@ import numpy as np
 def dimensions(window):
     defaults = dict(half=1300, sill=-7250, height=3875, arch_rise=900,
                     recess=250, frame_width=800, frame_rise=1700,
-                    frame_drop=450, frame_depth=20, sash_width=70,
+                    frame_drop=450, frame_depth=20, outer_border=220, sash_width=70,
                     mullion_width=110, transom_width=80, sash_depth=65)
     values = {}
     for key, default in defaults.items():
@@ -23,6 +23,8 @@ def dimensions(window):
         raise ValueError('recessed arch rise must be less than height')
     if values['frame_rise'] < values['arch_rise']:
         raise ValueError('recessed arch outer rise cannot be smaller than inner rise')
+    if values['outer_border'] >= values['frame_width']:
+        raise ValueError('recessed arch outer border must leave a stone surround')
     if values['sash_width'] >= min(values['half'], values['arch_rise']):
         raise ValueError('recessed arch sash must fit the aperture')
     transoms = window.get('transoms', [.244, .432, .626, .817])
@@ -57,6 +59,7 @@ def build(builder, window):
     plaster = builder.use(window.get('wall_material', builder.reading.get('shell', {}).get('wall_material', 'plaster')))
     glass = builder.use(window.get('glass', 'glass'))
     sash = builder.use(window.get('sash', 'wood'))
+    outer_material = builder.use(window.get('outer_frame', 'wood'))
     half, sill, height = p['half'], p['sill'], p['height']
     top, spring = sill-height, sill-height+p['arch_rise']
     front, back = p['frame_depth'], -p['recess']
@@ -82,35 +85,41 @@ def build(builder, window):
             clean.reverse()
         mesh.poly([tuple(pt) for pt in clean], material)
 
+    segments = 32  # The broad casing's silhouette stays smooth at close camera distance.
     def curve(rx, ry):
-        return [(rx*math.cos(math.pi*i/20), spring-ry*math.sin(math.pi*i/20)) for i in range(21)]
+        return [(rx*math.cos(math.pi*i/segments), spring-ry*math.sin(math.pi*i/segments)) for i in range(segments+1)]
 
-    inner, outer = curve(half, p['arch_rise']), curve(outer_half, p['frame_rise'])
-    for i in range(20):
-        (u0,y0),(u1,y1) = inner[i:i+2]
-        (v0,z0),(v1,z1) = outer[i:i+2]
-        # Restore only the rectangle-minus-ellipse spandrel left by the shell's
-        # rectangular opening. This prevents a black gap around the arch.
-        face([point(u0,top,0),point(u1,top,0),point(u1,y1,0),point(u0,y0,0)], plaster, normal)
-        face([point(u0,y0,front),point(u1,y1,front),point(v1,z1,front),point(v0,z0,front)], frame, normal)
-        mid = point((u0+u1)/2, (y0+y1)/2, (front+back)/2)
-        toward = point(0,(spring+sill)/2,(front+back)/2)-mid
-        face([point(u0,y0,front),point(u1,y1,front),point(u1,y1,back),point(u0,y0,back)], reveal, toward)
-        away = point((v0+v1)/2,(z0+z1)/2,0)-point(0,spring,0)
-        face([point(v0,z0,front),point(v1,z1,front),point(v1,z1,0),point(v0,z0,0)], frame, away)
-    for sign in [-1,1]:
-        a,b = sign*half, sign*outer_half
-        face([point(a,spring,front),point(b,spring,front),point(b,outer_sill,front),point(a,sill,front)], frame, normal)
-        face([point(a,spring,front),point(a,sill,front),point(a,sill,back),point(a,spring,back)], reveal, point(0,sill,0)-point(a,sill,0))
-        face([point(b,spring,front),point(b,outer_sill,front),point(b,outer_sill,0),point(b,spring,0)], frame, point(b,sill,0)-point(0,sill,0))
-    face([point(-half,sill,front),point(half,sill,front),point(outer_half,outer_sill,front),point(-outer_half,outer_sill,front)], frame, normal)
-    face([point(-half,sill,front),point(-half,sill,back),point(half,sill,back),point(half,sill,front)], reveal, np.array([0,-1,0]))
-    face([point(-outer_half,outer_sill,front),point(outer_half,outer_sill,front),point(outer_half,outer_sill,0),point(-outer_half,outer_sill,0)], frame, np.array([0,1,0]))
+    inner = curve(half, p['arch_rise'])
+    # The original has a dark outer moulding around the pale stone lining.
+    # Keep its relief shallow and model the bevels instead of painting a
+    # broad dark arch/shadow into the glazing image.
+    def outline(rx, ry, bottom):
+        return [(-rx,bottom),(rx,bottom),*curve(rx,ry)]
+    aperture = outline(half,p['arch_rise'],sill)
+    border = p['outer_border']
+    bevel = min(30., border/4)
+    profile = [(0.,0.),(bevel,front),(border-bevel,front),(border,front/2)]
+    rings = [([point(u,y,depth)for u,y in outline(outer_half-inset,p['frame_rise']-inset,outer_sill-inset)],depth)
+             for inset,depth in profile]
+    for (a,_),(b,_) in zip(rings,rings[1:]):
+        for i in range(len(a)):
+            j=(i+1)%len(a)
+            face([a[i],a[j],b[j],b[i]],outer_material,normal)
+    stone_ring = [point(u,y,front/2)for u,y in aperture]
+    outer_ring = rings[-1][0]
+    for i in range(len(aperture)):
+        j=(i+1)%len(aperture)
+        face([outer_ring[i],outer_ring[j],stone_ring[j],stone_ring[i]],frame,normal)
+        u0,y0=aperture[i];u1,y1=aperture[j]
+        toward=point(0,(spring+sill)/2,back)-point((u0+u1)/2,(y0+y1)/2,back)
+        face([stone_ring[i],stone_ring[j],point(u1,y1,back),point(u0,y0,back)],reveal,toward)
+    # Restore the rectangle-minus-ellipse shell spandrels at the wall plane.
+    for (u0,y0),(u1,y1) in zip(inner,inner[1:]):
+        face([point(u0,top,0),point(u1,top,0),point(u1,y1,0),point(u0,y0,0)],plaster,normal)
 
     if builder.reading.get('static_paint') and window.get('art'):
         eu = (1,0,0) if side in ('north','south') else (0,0,1)
         glass = builder._art_leaf(tuple(point(-half,sill,back)), eu, (0,-1,0), 2*half, height, window, window.get('glass','glass'))
-    aperture = [(-half,sill),(half,sill),*inner]
     face([point(u,y,back) for u,y in aperture], glass, normal)
     sash_front, sash_back = back+50, back+50-p['sash_depth']
     def box(u0,u1,y0,y1):
@@ -129,7 +138,7 @@ def build(builder, window):
         if rx > 0:
             box(-rx,rx,max(top,y0),min(sill,y1))
     rim = curve(half-w,p['arch_rise']-w)
-    for i in range(20):
+    for i in range(segments):
         ends=[]
         for depth in [sash_front,sash_back]:
             ends.append([point(*inner[i],depth),point(*inner[i+1],depth),point(*rim[i+1],depth),point(*rim[i],depth)])
@@ -137,6 +146,6 @@ def build(builder, window):
         for pts in [a,b,[a[0],b[0],b[1],a[1]],[a[3],a[2],b[2],b[3]]]:
             mesh.poly_away([tuple(pt)for pt in pts],sash,tuple(inside))
         if i==0:mesh.poly_away([tuple(pt)for pt in [a[0],a[3],b[3],b[0]]],sash,tuple(inside))
-        if i==19:mesh.poly_away([tuple(pt)for pt in [a[1],b[1],b[2],a[2]]],sash,tuple(inside))
+        if i==segments-1:mesh.poly_away([tuple(pt)for pt in [a[1],b[1],b[2],a[2]]],sash,tuple(inside))
 
     mesh.set_group(previous_group)

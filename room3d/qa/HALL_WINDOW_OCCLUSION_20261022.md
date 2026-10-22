@@ -138,3 +138,52 @@ check is not a native camera-collision acceptance test. The earlier private
 OBJ appearance candidate still uses `window` grouping and is therefore not
 a final navigation/camera candidate. Its stationary poses avoid that aperture
 from behind; its captures can support appearance review only.
+
+## Explicitly reviewed appearance controls
+
+CPU-only llvmpipe previews of `glazing-assembly-v1` and
+`glazing-adapter-v2` were completed and all three views of each explicitly
+reviewed. The first software-context attempt crashed because EGL selected a
+hardware device while software rendering was forced. The corrected script
+queries EGL device extensions, selects the advertised software device (2 on
+this host), and asserts llvmpipe before loading images. This CPU-only control
+did not use the shared GPU. The obsolete queued GPU offline render was
+cancelled by its exact verified own PID; no failed/cancelled view is accepted.
+
+The native stationary V1 check then completed, 18/18 transport steps in97.65s.
+All four1280x960 captures were converted losslessly and explicitly reviewed.
+The large central window wedge is reduced and the new glass is sharp, but
+large lamp-arm wing shadows, coarse contact shadows around the casing and
+a glass glint remain. This is NOT hall lighting sign-off or a teaser shot.
+The original Chris model/fixture idle pose is not a final HD-character take.
+The newer adapter's dark outer moulding and camera-shell change were not in
+that native V1 case.
+
+Observed:33full textures/0failures; cold stream13596.2ms,max texture tick5.41ms;
+lighting BVH178.7ms, shadow25739.0ms,normals/AO7592.5ms,total33598.6ms.
+Render-thread mesh uploads were65.7/56.1ms. After preparation the stationary
+profile reports approximately60fps, but this is not a walking performance or
+whole-frame maximum check. These load/upload costs remain open performance
+work. Exact review and FPS range are in `native-glazing-v1/chris-modern-1/`
+`review.json`; native executable SHA e0714d47... was the installed main build.
+
+Ten original camera0 landmarks compared with the trial aperture/casing give
+1.771px RMS/2.631px maximum distance in the320x240 original. The manual
+observations themselves are uncertain by about1–2px. This supports the
+approximate silhouette, not triangulated depth or full fidelity acceptance.
+The original dark outer moulding is now represented by a shallow beveled
+wood annulus around the pale stone in the proposed adapter. A third-party
+HD image was viewed for shape reference only, never used as an asset source.
+The adapter uses32arc segments to avoid the visible10segment silhouette of
+the first private OBJ. All six focused adapter tests still pass (7.186s),
+including correct glass/stone/wood depths in every wall orientation.
+
+The adapter V2 appearance splice still sits on the earlier10segment shell
+cut, causing a thin exposed-plaster seam around the32segment head. This is
+explicitly rejected as a final assembly. The proposed Builder hooks restore
+matching32segment spandrels; the hooked build must be rendered and gated.
+
+Next causal lighting check: the same V1 geometry with actual geometric
+bulb/candle centres and conserved warm B per-fixture energy, comparing the
+existing64source option with this26source native baseline. This does not
+re-open generic shadow blur work or remove architectural casters.

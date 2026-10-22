@@ -144,6 +144,26 @@ def read_mtl(path):
     return materials
 
 
+def read_opacities(path):
+    """Match runtime MTL d parsing: invalid records retain the last valid value."""
+    result, current = {}, None
+    if not path.exists():
+        return result
+    for line in path.read_text().splitlines():
+        words = line.split("#", 1)[0].split()
+        if words and words[0] == "newmtl" and len(words) >= 2:
+            current = words[1]
+            result[current] = 1.0
+        elif current is not None and words and words[0] == "d" and len(words) == 2:
+            try:
+                value = float(words[1])
+            except ValueError:
+                continue
+            if math.isfinite(value) and 0 <= value <= 1:
+                result[current] = value
+    return result
+
+
 def read_backdrops(obj_path):
     sidecar = Path(obj_path).with_suffix(".cameras")
     out = set()
@@ -363,6 +383,7 @@ class Draw:
     labels: np.ndarray             # (N,)
     shell: np.ndarray              # (N,)
     materials: np.ndarray = None   # (N,) index into Scene.material_names
+    dissolve: bool = False         # material alpha, separate from projected-art fades
     paint: int = 0                 # 1 + camera for art, 64 + patch for tiles, 200 procedural
 
 
@@ -389,6 +410,7 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
     proj = read_projection(obj_path.with_suffix(".proj"))
     valid = bool(proj.faces) and len(proj.faces) == mesh.face_count
     materials = read_mtl(obj_path.with_suffix(".mtl"))
+    opacities = read_opacities(obj_path.with_suffix(".mtl"))
     cameras = {c["index"]: c for c in art_cameras(rdt_path, obj_path)}
     backdrops = read_backdrops(obj_path)
     textures = {}
@@ -448,7 +470,12 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
     def add(key, mask, uvs, colors, wrap, linear, blend, order, source):
         if not mask.any():
             return
-        k = (key, order)
+        # Dissolved geometry is split per object so panes can sort from either side.
+        if order == 2 and len(np.unique(mesh.label[mask])) > 1:
+            for label in np.unique(mesh.label[mask]):
+                add(key, mask & (mesh.label == label), uvs, colors, wrap, linear, blend, order, source)
+            return
+        k = (key, order, int(mesh.label[mask][0]) if order == 2 else -1)
         paint = (1 + int(key[3:]) if key.startswith("art") else 64 + int(key[5:]) if key.startswith("patch") else 200)
         entry = groups.setdefault(k, dict(key=key, wrap=wrap, linear=linear, blend=blend,
                                           order=order, source=source, paint=paint, parts=[]))
@@ -508,13 +535,17 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
         # A door leaf's own texture is rectified art (room3d_door_art).
         source = (SOURCE_ART if name.split(".")[0] in ("doorart", "flatart")
                   else SOURCE_TILE if name in static else SOURCE_PROCEDURAL)
-        add(key, sub, mesh.uvs, colors, True, source != SOURCE_PROCEDURAL, False, 0, source)
+        opacity = opacities.get(name, 1.0)
+        if opacity < 1:
+            colors[..., 3] *= opacity
+        add(key, sub, mesh.uvs, colors, True, source != SOURCE_PROCEDURAL,
+            opacity < 1, 2 if opacity < 1 else 0, source)
 
     draws = []
     for entry in sorted(groups.values(), key=lambda e: e["order"]):
         parts = entry.pop("parts")
         draws.append(Draw(texture=entry["key"], wrap=entry["wrap"], linear=entry["linear"],
-                          blend=entry["blend"], order=entry["order"],
+                          blend=entry["blend"], order=entry["order"], dissolve=entry["order"] == 2,
                           positions=np.concatenate([p[0] for p in parts]),
                           uvs=np.concatenate([p[1] for p in parts]),
                           colors=np.concatenate([p[2] for p in parts]),
@@ -571,6 +602,7 @@ uniform int mode;          // 0 colour, 1 ids, 2 normals
 uniform float source;
 uniform float paint;
 uniform int alpha_blend;
+uniform int material_dissolve;
 in vec2 uv;
 in vec4 color;
 in vec3 world;
@@ -582,18 +614,18 @@ out vec4 fragment;
 void main() {
     if (shell > 0.5 && dot(normal, eye - world) < 0.0) discard;
     if (mode == 3) {
-        if (alpha_blend == 1) discard;
+        if (alpha_blend == 1 && material_dissolve == 0) discard;
         float m = mat + 1.0;
         fragment = vec4(mod(m, 256.0) / 255.0, floor(m / 256.0) / 255.0, 0.0, 1.0);
         return;
     }
     if (mode == 2) {
-        if (alpha_blend == 1) discard;
+        if (alpha_blend == 1 && material_dissolve == 0) discard;
         fragment = vec4(normalize(normal) * 0.5 + 0.5, 1.0);
         return;
     }
     if (mode == 1) {
-        if (alpha_blend == 1 && color.a < 0.5) discard;
+        if (alpha_blend == 1 && material_dissolve == 0 && color.a < 0.5) discard;
         float id = label + 1.0;
         fragment = vec4(mod(id, 256.0) / 255.0, floor(id / 256.0) / 255.0, source / 255.0, paint / 255.0);
         return;
@@ -674,11 +706,12 @@ class Renderer:
                                         depth_attachment=self.depth)
         self.fbo.use()
 
-    def _pass(self, mvp, eye, mode):
+    def _pass(self, mvp, eye, mode, forward):
         import moderngl
         ctx = self.ctx
         self.fbo.use()
         clear = (1.0, 0.0, 1.0, 1.0) if mode == 0 else (0.0, 0.0, 0.0, 0.0)
+        self.fbo.depth_mask = True
         ctx.clear(*clear, depth=1.0)
         ctx.enable(moderngl.DEPTH_TEST)
         ctx.disable(moderngl.CULL_FACE)
@@ -686,7 +719,15 @@ class Renderer:
         self.program["mvp"].write(mvp.T.tobytes())
         self.program["eye"].value = tuple(float(v) for v in eye)
         self.program["mode"].value = mode
-        for draw, vao, count in self.vaos:
+        ordered = [v for v in self.vaos if not v[0].dissolve]
+        transparent = [v for v in self.vaos if v[0].dissolve]
+        if mode == 0:
+            transparent.sort(key=lambda v: float(np.dot(v[0].positions.mean(axis=(0, 1)) - eye, forward)), reverse=True)
+        ordered += transparent
+        for draw, vao, count in ordered:
+            if mode == 0 and draw.dissolve and not np.any(draw.colors[..., 3] > 0):
+                continue
+            self.fbo.depth_mask = not (mode == 0 and draw.dissolve)
             tex = self.textures[draw.texture]
             tex.repeat_x = tex.repeat_y = draw.wrap
             filt = moderngl.LINEAR if draw.linear else moderngl.NEAREST
@@ -697,6 +738,7 @@ class Renderer:
             self.program["source"].value = float(draw.source)
             self.program["paint"].value = float(draw.paint)
             self.program["alpha_blend"].value = 1 if draw.blend else 0
+            self.program["material_dissolve"].value = 1 if draw.dissolve else 0
             if draw.blend and mode == 0:
                 ctx.enable(moderngl.BLEND)
                 ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
@@ -704,6 +746,7 @@ class Renderer:
                 ctx.disable(moderngl.BLEND)
             vao.render(moderngl.TRIANGLES)
         ctx.disable(moderngl.BLEND)
+        self.fbo.depth_mask = True
         raw = self.fbo.read(components=4)
         return np.frombuffer(raw, dtype="u1").reshape(self.height, self.width, 4)[::-1]
 
@@ -712,19 +755,20 @@ class Renderer:
         none, sources (H, W) SOURCE_*, paints (H, W): 1 + camera for art, 64 +
         patch for tiles, 200 procedural, 0 void)."""
         mvp = look_at(eye, target, focal, self.width, self.height)
-        color = self._pass(mvp, eye, 0)[..., :3].copy()
+        forward = np.asarray(target, dtype=float) - np.asarray(eye, dtype=float)
+        color = self._pass(mvp, eye, 0, forward)[..., :3].copy()
         if not ids:
             return color
-        raw = self._pass(mvp, eye, 1).astype(np.int32)
+        raw = self._pass(mvp, eye, 1, forward).astype(np.int32)
         labels = raw[..., 0] + raw[..., 1] * 256 - 1
         sources = raw[..., 2]
         self.last_paint = raw[..., 3]
-        normal = self._pass(mvp, eye, 2)[..., :3].astype(np.float32) / 127.5 - 1.0
+        normal = self._pass(mvp, eye, 2, forward)[..., :3].astype(np.float32) / 127.5 - 1.0
         self.last_normal = normal
         d = np.frombuffer(self.depth.read(), dtype='f4').reshape(self.height, self.width)[::-1]
         near, far = 20.0, 200000.0
         self.last_depth = 2 * far * near / (far + near - (d * 2 - 1) * (far - near))
-        m = self._pass(mvp, eye, 3).astype(np.int32)
+        m = self._pass(mvp, eye, 3, forward).astype(np.int32)
         self.last_material = m[..., 0] + m[..., 1] * 256 - 1
         return color, labels, sources
 

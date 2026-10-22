@@ -492,12 +492,21 @@ def tint(mask, base, color):
     return base * (1 - mask[..., None]) + np.array(color) * mask[..., None]
 
 
+def material_opacity(value):
+    """Explicit material dissolve; reject malformed authoring before exporting."""
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+        raise ValueError("material opacity must be a finite number in [0, 1]")
+    return float(value)
+
+
 def write_mtl(out, name, materials):
     lines = [f"# Materials for the hand-authored {name} mesh."]
     for material, spec in materials.items():
         kd = spec.get("kd", (1, 1, 1))
         lines.append(f"newmtl {material}")
         lines.append("Kd %.3f %.3f %.3f" % kd)
+        if "opacity" in spec:
+            lines.append("d %.9g" % material_opacity(spec["opacity"]))
         if "map" in spec:
             lines.append(f"map_Kd {spec['map']}")
         if spec.get("sampler"):

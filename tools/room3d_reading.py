@@ -38,6 +38,7 @@ from room3d_handmade import (  # noqa: E402
     to_image,
     value_noise,
     write_mtl,
+    material_opacity,
 )
 from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
@@ -572,6 +573,7 @@ class Palette:
     def __init__(self, reading):
         self.spec = dict(SOLIDS)
         self.tints = {}
+        self.opacities = {}
         self.extra = {}
         self.static = {}    # material -> brightness, tiles cut from the art (static paint)
         self.static_frames = {}  # optional continuous UV frame, independent of face normals
@@ -583,6 +585,8 @@ class Palette:
                 continue
             if isinstance(value, dict):
                 value = dict(value)
+                if "opacity" in value:
+                    self.opacities[name] = material_opacity(value.pop("opacity"))
                 if "color" in value:
                     self.tints[name] = value.pop("color")
                 self.extra[name] = value
@@ -590,6 +594,14 @@ class Palette:
                 self.tints[name] = value
 
     def use(self, name):
+        result = self._use(name)
+        opacity = self.opacities.get(name, self.opacities.get(name.split(".")[0]))
+        if opacity is not None:
+            # SOLIDS is shared process-wide; never attach metadata in place.
+            self.spec[result] = dict(self.spec[result], opacity=opacity)
+        return result
+
+    def _use(self, name):
         """Register `name` (family or family.variant) and return the material id."""
         family = name.split(".")[0]
         if name in self.static and family in SOLIDS:
@@ -1713,6 +1725,9 @@ class Builder:
         if tint_ is not None:
             self.palette.tints[name] = tint_
         self.use(name)
+        opacity = self.palette.opacities.get(tint_of, self.palette.opacities.get(family))
+        if opacity is not None:
+            self.palette.spec[name]["opacity"] = opacity
         self.palette.spec[name].update(emissive=True, sampler="linear", leaf=(origin, eu, ev, lu, lv))
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),

@@ -17,7 +17,7 @@ door_art = true
 door_light = 1.2
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses
 material = "rock.cave"
-texture = "cave-stack"
+texture = "cave-stack-v2"
 tile = 8000
 gain = 1.25
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
@@ -27,7 +27,7 @@ tile = 5000
 gain = 1.25
 [[exemplar]]
 material = "stone"
-texture = "cave-stack"
+texture = "cave-stack-v2"
 tile = 8000
 gain = 1.0
 [[exemplar]]        # the plaque (cams 0, 2): pale grey sheet steel

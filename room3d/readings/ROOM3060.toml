@@ -4,16 +4,37 @@
 room = "ROOM3060"
 title = "Item chamber"
 seed = 3060
-projection = { min_sharpness = 0.012, tile_max_variation = 0.55, tile_shape_variation = 0.7, tile_max_slope = 0.25, tile_fade = 1600 }
-
-# The HD camera 2 replacement duplicates camera 3. Use the consistent
-# views for projected art; the wall tile also comes from camera 0.
-[projection_cameras]
-"door.red" = [0]
-"rock.cave" = [0, 1, 3]
-stone = [0, 1, 3]
-"panel.red" = [0, 1, 3]
-soot = [0, 1]
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made from
+# this cell's art (cams 0, 1, 3). Camera 2's HD art duplicates camera 3.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 0.6
+[[exemplar]]        # walls, floor and ceiling: rough squarish green mossy stones, deep dark gaps (cams 0, 1, 3)
+material = "rock.cave"
+texture = "moss-block-olive"
+tile = 3400
+gain = 0.75
+[[exemplar]]        # the door frame and the hatch's border: dark red-brown wood
+material = "stone"
+texture = "moss-block-olive"
+tile = 3400
+gain = 0.6
+[[exemplar]]
+material = "door.red"
+texture = "mahogany"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the plaque and the hatch frame: red-brown painted metal (cams 0, 1)
+material = "panel.red"
+texture = "rusted-iron"
+tile = 800
+gain = 1.5
+[[exemplar]]        # the hatch's dark recess
+material = "soot"
+texture = "black-enamel"
+tile = 800
+gain = 0.5
 
 [shell]
 floor = 0
@@ -43,7 +64,12 @@ wall = "east"
 span = [5200, 7400]
 top = -4000
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "item-chamber-door"   # one flush dark red-brown leaf (texgen/door3060.py)
+leaf_panels = [{ outer = [0.07, 0.04, 0.93, 0.96], inner = [0.10, 0.055, 0.90, 0.945], depth = 16 }]
+leaf_thickness = 70
+knob = { at = [[0.92, 0.52]] }
+group = "panel"     # hidden from camera 3, which stands behind the east wall
 
 [[object]]          # plaque on the north wall
 kind = "wall_band"
@@ -70,16 +96,3 @@ at = [6000, -3200, 6000]
 color = [0.85, 0.95, 0.80]
 strength = 0.45
 reach = 5000
-
-[[exemplar]]
-# Clear stone left of the door, matching both native and HD camera 0.
-material = "rock.cave"
-camera = 0
-at = [10368, -1200, 8300]
-a = [10368, -1200, 9600]
-b = [10368, -2500, 8300]
-side = 1300
-
-[[exemplar]]
-material = "stone"
-like = "rock.cave"

@@ -1,6 +1,7 @@
-# Boulder passage 1 lighting candidate — 2026-10-22
+# Boulder passage 1 lighting component — 2026-10-22
 
-Private ROOM30B0/30B1 candidate, not installed or accepted. Owner handoffs
+ROOM30B0/30B1 lighting review; installation is separately receipted.
+This does not accept the full room or boulder/story gameplay. Owner handoffs
 #119/#121/#130, final cave-stack-v2 materials, baseline b1cc445.
 
 All eight original USA camera backgrounds were decoded with the existing
@@ -36,8 +37,21 @@ GPU-time or strict 16.7-ms claims. Fixed holds are capture-to-delayed-inspect;
 free holds are inspect-to-delayed-capture (Driver.after delays before command).
 
 Nineteen focused lighting/export/deployment tests, boundary and diff check pass.
-Normal-paced both-character walks are running. Windows build, final walk review
-and guarded installation remain pending. No play-folder lighting installed.
+Windows build passed. Both normal-paced walks finished: 24 targets per actor,
+23/24 reached in each camera mode, one blocked route leg and diverged targets
+19/20. Zero findings, void frames, missing modern camera or mesh-loader errors.
+Twenty-eight selected walk captures reviewed, including blocked targets 19/20
+in forward/reverse views: 52 native images reviewed in total. The blocked route
+remains unresolved; no full movement acceptance. Actual loaded variants and
+executable hashes are bound to the reviewed terminal sessions.
+
+Walk durations Chris/Jill 127.60/136.85 seconds; whole-session max frame ticks
+918.77/944.59 ms, emitted-after-ready maxima 132.09/197.98 ms, texture upload
+ticks 6.30/4.56 ms. These sessions include boot, camera switches and captures.
+The guarded lighting-only installer requires exact owner preimages, reviewed
+image/report hashes, current clean main and passing tests/build; preserves
+geometry/materials, executable, config and hall with backup. Installation status
+is recorded in installation.json.
 
 Known owner limits: flat rock walls and plaque fit about 70 px short at the
 north edge in original camera 2. Previous owner walks 31/32 both passes with one
@@ -46,4 +60,5 @@ no boulder traversal or full-room gameplay acceptance is claimed.
 
 Evidence root: build/room3d-publication/43/build/mansion/game-goal-10c/
 room30b-lighting-v1/{frozen-inputs.json,source-camera-evidence.json,
-reading-sources.json,original-camera-board-corrected.png,active-job.json}.
+reading-sources.json,original-camera-board-corrected.png,native-reviewed.json,
+native-variant-evidence.json,performance.json,validation.json,installation.json}.

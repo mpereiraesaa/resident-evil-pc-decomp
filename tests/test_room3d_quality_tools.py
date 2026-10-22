@@ -1827,6 +1827,19 @@ class GalleryFloorDetailTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'rises above its cap'):
             build(arcade.replace('top = -1900', 'top = -1600'))
 
+    def test_lantern_wall_lamp_is_closed_and_hangs_off_its_wall(self):
+        for wall, line in (('west', 1764), ('east', 7074), ('north', 8136), ('south', 2250)):
+            _, mesh = build(f'[[wall_lamp]]\nwall = "{wall}"\nat = [-2500, 5000]\nstyle = "lantern"\n')
+            with self.subTest(wall=wall):
+                self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['wall_lamp.0']['failures'])
+                faces = FireboxTests.faces_by_material(mesh)
+                pts = [p for f in faces['glow'] for p in f]
+                # the chimney hangs ~300 out from the wall, around the lamp's height
+                axis = 0 if wall in ('west', 'east') else 2
+                mid = sum(p[axis] for p in pts) / len(pts)
+                self.assertAlmostEqual(abs(mid - line), 300, delta=40)
+                self.assertTrue(all(-2800 <= p[1] <= -2200 for p in pts))
+
     def test_closed_ring_has_no_open_edges_and_default_ring_is_unchanged(self):
         ring = ('[[object]]\nkind = "ring"\nat = [4000, 5000]\ninner = 800\nouter = 1000\n'
                 'top = -900\nbottom = -300\nsegments = 24\nmaterial = "stone"\n')

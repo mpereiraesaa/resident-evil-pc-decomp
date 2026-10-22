@@ -13,8 +13,12 @@ Owner inputs frozen: 32 variant entries / 19 unique files. Paired rigs exported
 from canonical profile; paired offline bake passed: 4,180 triangles, three lights, cold 2323.31 ms,
 variant cache hit 58.0952 ms; cache 3642a45e-0b184a0c. Finite corners and frozen
 owner hashes verified. Nineteen focused lighting/export/deployment tests plus
-platform boundary/diff check passed. Native sessions are waiting under the shared
-GPU lease. Native plan per actor: five fixed mesh-camera views, six free lamp,
+platform boundary/diff check passed. Chris completed 48/48 commands; eleven native images inspected (five fixed
+mesh-camera plus six free views). Fifteen fixed-camera diagnostics are locked,
+twelve free diagnostics unlocked. Lamps, board, doors and corridor readable;
+large hard lantern-cage shadows on wall/ceiling remain an open lighting issue.
+This is not an artifact-free lighting sign-off. Jill native session and both
+normal-paced walks remain queued/running under the shared GPU lease. Native plan per actor: five fixed mesh-camera views, six free lamp,
 board, door and corridor views. These must be inspected before acceptance.
 Both-character normal-paced walks, timing review, final tests/Windows build
 and guarded lighting-only installation remain pending.

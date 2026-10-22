@@ -3,7 +3,7 @@
 # The existing overhead helper approximates diffuse spill, not another fixture.
 inherit = "_MANSION"
 source = "ROOM30E0"
-ambient = [0.040, 0.045, 0.055]
+ambient = [0.085, 0.080, 0.075]
 exposure = 1.4
 fog = [0.000001, 0.025, 0.030, 0.040, 0.0]
 effects = [0.0, 0.002]
@@ -20,7 +20,7 @@ cone = 0.0
 flicker = 0
 
 [override."light.1"]
-color = [0.48, 0.58, 0.75]
-intensity = 0.55
+color = [0.60, 0.65, 0.72]
+intensity = 0.8
 range = 7000
 flicker = 0

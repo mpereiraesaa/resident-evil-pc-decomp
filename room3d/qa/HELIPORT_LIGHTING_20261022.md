@@ -13,7 +13,7 @@ no roof lamps were added. Event-24 floor breach is an owner geometry limitation,
 not repaired by this profile. No third-party image pixels used in this work.
 
 First candidate ROOM3030 profile has twelve distributed distant cloud-sky nodes,
-neutral/cool colour .60/.68/.73, total intensity 14 and range 125000; small red
+neutral/cool colour .60/.68/.73, total intensity 14 and range 100000 (sky height -45000); small red
 alarm and panel nodes bring the total to 14. Ambient .065/.080/.090, exposure 1.5,
 no volumetric scattering or source glow. Coordinates follow the existing lift
 alarm and panel. No legacy reading fixtures exist in the current reading's
@@ -23,7 +23,7 @@ Both variant rigs exported successfully with 14 sources. The current 32-bit
 offline baker compiled from this worktree. Bake plus Chris/Jill native review
 (eight fixed cameras and four contact views per character, 1280x960 with SMAA
 and interpolation) is queued behind the root GPU lease. Authoritative live
-wrapper PID 1379200, tool session 6031 at this checkpoint; inspect the existing
+wrapper PID 1380492, tool session 71505 at this checkpoint; inspect the existing
 handle/process and review.log, never start a duplicate just because a poll times
 out. No bake, runtime image or pacing acceptance is claimed yet.
 
@@ -33,3 +33,14 @@ Falls canonical water export still awaits shared-tool ACK432. Private BC7 and
 source-scan experiments are on another held branch and do not enter this one.
 No publication, installation or whole-room/story sign-off. Full suite and Windows
 build are still required before a main fast-forward.
+
+Initial bake rejected range 125000 above runtime limit 100000, before any
+native run. Corrected sky nodes use range 100000 and a proportionately closer
+dome (-45000 height, 31500 radial extent); all fourteen exported rig entries
+will be validated by the same runtime parser before baking. Initial failure
+logs retained; the first wrapper is terminal, retry starts only after correction.
+
+Corrected rigs for both variants passed a focused 32-bit component calling the
+actual ModernLight::Scene parser (validate_rig.cpp/validate_rig). New wrapper
+71505 is live waiting for the root lease; first wrapper6031 is terminal exit1.
+No native captures exist yet, so no image or pacing acceptance is claimed.

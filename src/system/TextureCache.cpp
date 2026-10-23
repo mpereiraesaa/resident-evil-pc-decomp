@@ -1,7 +1,6 @@
 // Port addition: bounded LZ4 RGBA cache; source PNG remains authoritative.
 #include "TextureCache.h"
 #include "PngImage.h"
-#include "../marni/MarniMips.h"
 #include "../third_party/lz4/lz4.h"
 #define XXH_INLINE_ALL
 #define XXH_NO_STREAM
@@ -31,8 +30,38 @@ bool dimensions(unsigned int w,unsigned int h,unsigned int bytes){
     return bytes==total;
 }
 std::vector<unsigned char> packedMips(const std::vector<unsigned char>& rgba,int w,int h){
-    const auto levels=MarniBuildMipChain(w,h,rgba.data());size_t count=0;for(const auto& level:levels)count+=level.rgba.size();
-    std::vector<unsigned char> packed;packed.reserve(count);for(const auto& level:levels)packed.insert(packed.end(),level.rgba.begin(),level.rgba.end());return packed;
+    const auto layout=TextureCacheMipLayout(w,h);
+    if(layout.empty() || rgba.size()!=layout.front().bytes)return {};
+    // Write directly into the eventual upload/cache payload. Keeping an
+    // additional vector-of-levels used to duplicate the entire mip chain
+    // while the decoded PNG and packed payload were also alive.
+    std::vector<unsigned char> packed;
+    packed.reserve(layout.back().offset+layout.back().bytes);
+    packed.insert(packed.end(),rgba.begin(),rgba.end());
+    packed.resize(layout.back().offset+layout.back().bytes);
+    for(size_t level=1;level<layout.size();++level){
+        const auto& up=layout[level-1];const auto& down=layout[level];
+        const unsigned char* source=packed.data()+up.offset;
+        unsigned char* target=packed.data()+down.offset;
+        // Preserve the reference box filter exactly, including odd sizes,
+        // single-pixel axes and its integer rounding. Levels do not overlap.
+        for(int y=0;y<down.height;++y){
+            const int y0=up.height>1?2*y:0;
+            const int y1=up.height>1 && y0+1<up.height?y0+1:y0;
+            for(int x=0;x<down.width;++x){
+                const int x0=up.width>1?2*x:0;
+                const int x1=up.width>1 && x0+1<up.width?x0+1:x0;
+                for(int c=0;c<4;++c){
+                    const unsigned sum=source[((size_t)y0*up.width+x0)*4+c]+
+                        source[((size_t)y0*up.width+x1)*4+c]+
+                        source[((size_t)y1*up.width+x0)*4+c]+
+                        source[((size_t)y1*up.width+x1)*4+c];
+                    target[((size_t)y*down.width+x)*4+c]=(unsigned char)((sum+2)/4);
+                }
+            }
+        }
+    }
+    return packed;
 }
 }
 std::vector<TextureMipSlice> TextureCacheMipLayout(int width,int height){

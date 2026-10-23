@@ -33,7 +33,7 @@ class TexturePreparationTests(unittest.TestCase):
                        'src/system/TextureCache.cpp', 'src/system/TextureLz4.cpp']
             subprocess.run(['g++', '-m32', '-std=c++17', '-O2', *[str(ROOT / p) for p in sources],
                             '-o', str(binary)], check=True)
-            for width, height in [(1, 1), (67, 39), (1031, 769)]:
+            for width, height in [(1, 1), (1, 137), (137, 1), (3, 1), (67, 39), (1031, 769)]:
                 with self.subTest(size=(width, height)):
                     source = root / f'{width}x{height}.png'
                     source.write_bytes(png(width, height))

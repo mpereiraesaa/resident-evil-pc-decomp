@@ -56,13 +56,13 @@ def head_and_neck(s, style):
     s.add(*loft(secs), "fur", "head")
     # Brow and jaw: the skull dome over the eyes, the lower jaw under the muzzle.
     s.add(*ellipsoid((0, 110, 440), (150, 110, 170), 10, 20), "fur", "brow")
-    s.add(*ellipsoid((0, -280, 690), (92, 70, 160), 8, 16), "fur", "jaw")
+    s.add(*ellipsoid((0, -240, 650), (98, 56, 150), 8, 16), "fur", "jaw")
     # Nose pad and nostrils.
     s.add(*ellipsoid((0, -330, 856), (50, 38, 34), 6, 12), "dark", "nose")
     # Eyes: dark almonds on the head's sides, just forward of the brow.
     for side in (-1, 1):
-        s.add(*ellipsoid((side * 140, 10, 560), (18, 32, 44), 5, 10), "dark", f"eye{side}")
-        s.add(*ellipsoid((side * 134, 10, 560), (24, 40, 54), 5, 10), "fur", f"lid{side}")
+        s.add(*ellipsoid((side * 146, 20, 556), (30, 30, 36), 6, 12), "dark", f"eye{side}")
+        s.add(*ellipsoid((side * 138, 22, 556), (34, 40, 50), 6, 12), "fur", f"lid{side}")
     # Ears: flattened cones laid out and back from behind the antlers.
     for side in (-1, 1):
         base = np.array([side * 150, 150, 330])
@@ -80,7 +80,7 @@ def antler(s, side, style):
     if big:
         beam_ctrl = [(side * 90, 190, 300), (side * 230, 340, 340), (side * 480, 460, 440), (side * 800, 520, 600),
                      (side * 1100, 540, 780), (side * 1340, 580, 980), (side * 1480, 660, 1160)]
-        radii = np.interp(np.linspace(0, 1, 24), [0, 0.1, 0.5, 0.9, 1.0], [78, 66, 50, 30, 0])
+        radii = np.interp(np.linspace(0, 1, 24), [0, 0.1, 0.5, 0.9, 1.0], [96, 84, 64, 36, 0])
     else:
         beam_ctrl = [(side * 80, 180, 300), (side * 170, 380, 250), (side * 300, 560, 160), (side * 470, 760, 60),
                      (side * 610, 950, 40), (side * 690, 1130, 120), (side * 710, 1280, 260)]
@@ -99,12 +99,12 @@ def antler(s, side, style):
         s.add(V, F, "bone", f"{name}{side}")
 
     if big:
-        tine(0.1, (side * 0.2, 0.25, 1.0), 460, 40, "brow")            # brow tines forward over the face
-        tine(0.22, (side * 0.3, 0.4, 1.0), 440, 36, "bez")
-        tine(0.4, (side * 0.3, 0.75, 0.65), 400, 34, "trez")           # up and forward from the beam
-        tine(0.58, (side * 0.2, 0.8, 0.6), 420, 32, "royal")
-        tine(0.75, (side * 0.1, 0.85, 0.2), 380, 28, "crown-a")
-        tine(0.88, (side * 0.6, 0.6, 0.5), 320, 24, "crown-b")
+        tine(0.1, (side * 0.2, 0.25, 1.0), 500, 50, "brow")            # brow tines forward over the face
+        tine(0.22, (side * 0.3, 0.4, 1.0), 480, 46, "bez")
+        tine(0.4, (side * 0.3, 0.75, 0.65), 440, 42, "trez")           # up and forward from the beam
+        tine(0.58, (side * 0.2, 0.8, 0.6), 460, 40, "royal")
+        tine(0.75, (side * 0.1, 0.85, 0.2), 420, 34, "crown-a")
+        tine(0.88, (side * 0.6, 0.6, 0.5), 360, 30, "crown-b")
     else:
         tine(0.12, (side * 0.3, 0.55, 1.0), 300, 24, "brow")
         tine(0.3, (side * 0.4, 0.7, 0.85), 260, 22, "bez")

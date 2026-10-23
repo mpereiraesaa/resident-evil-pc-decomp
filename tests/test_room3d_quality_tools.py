@@ -1856,6 +1856,20 @@ class GalleryFloorDetailTests(unittest.TestCase):
                 want = source.transpose(Image.FLIP_LEFT_RIGHT) if mirror else source
                 self.assertEqual(got.tobytes(), want.tobytes())
 
+    def test_turned_picture_rug_rotates_about_its_centre_and_must_be_flat(self):
+        rug = '[[object]]\nkind = "rug"\nbox = [3000, 4000, 5000, 5000]\n'
+        def corners(mesh):      # the rug's extent on the floor
+            pts = [p for f in FireboxTests.faces_by_material(mesh)['flatart.0'] for p in f]
+            return [round(min(p[0] for p in pts)), round(min(p[2] for p in pts)),
+                    round(max(p[0] for p in pts)), round(max(p[2] for p in pts))]
+        _, square = build(rug, top="static_paint = true\n")
+        self.assertEqual(corners(square), [3000, 4000, 5000, 5000])
+        _, turned = build(rug + 'angle = 90\n', top="static_paint = true\n")
+        # a quarter turn about (4000, 4500): 2000 along z, 1000 along x
+        self.assertEqual(corners(turned), [3500, 3500, 4500, 5500])
+        with self.assertRaises(ValueError):
+            build(rug + 'angle = 10\nthickness = 20\n', top="static_paint = true\n")
+
     def test_globe_chandelier_is_closed_and_in_one_piece(self):
         _, mesh = build('[[chandelier]]\nstyle = "globes"\nat = [5000, 5000]\ny = -3800\nradius = 420\n'
                         'globes = 4\nglobe_radius = 90\nceiling = -4400\n')

@@ -1012,5 +1012,50 @@
         ]
       }
     }
+  },
+  "capacity_visual_review": {
+    "scope": "Root viewed all8 actual1280x960capacity captures:raw/BC7 \u00d7Chris/Jill \u00d7camera2/5. No gross texture corruption seen in these fixed3Dviews. Original pixelated water sprites differ in animation phase and occlude centre, preventing whole-frame pixel-parity claims. No close-up/full-orbit/room-quality acceptance implied.",
+    "remaining_findings": [
+      "Repeated foliage and old shield field fixture are known quality holds; these performance fixtures are intentionally immutable and superseded for sculpt work.",
+      "Compressed format correctly active in both actors; memory regression remains unresolved."
+    ]
+  },
+  "reviewed_capture_cleanup": {
+    "removed": [
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-0-chris/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-0-chris/gameplay-0006.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-0-jill/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-0-jill/gameplay-0006.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-1-chris/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-1-chris/gameplay-0006.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-1-jill/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-capacity-v1-bc7-1-jill/gameplay-0006.ppm",
+        "bytes": 3686416
+      }
+    ],
+    "bytes": 29491328,
+    "scope": "Only the8reviewed capacity screenshots removed. Current small memory samples/telemetry and unreviewed raw-baseline captures retained for active investigation. Immutable source fixture unchanged."
   }
 }

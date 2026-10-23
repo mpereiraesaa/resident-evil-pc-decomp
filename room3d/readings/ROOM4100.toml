@@ -16,68 +16,100 @@
 room = "ROOM4100"
 title = "Arms storehouse"
 seed = 4160
-projection = { tile_fade = 1200 }
-projection_cameras = { "wood.shelf.south" = [1], "wood.shelf.west" = [1], plaster = [0, 1] }
-unpainted = ["wood.shelf.north", "wood.shelf.side", "crate"]   # the crate stack is black in both views
+# Materials first (build/qa-kit/GAME_GOAL.md): the security room's plaster
+# family (gh-sec-wall, gh-sec-low, gh-sec-floor: the same pale green paint
+# with white bloom and dark drips, the same green-grey floor), the poster
+# and the door rectified from cam 0, the crates' faces from cam 0's big
+# labelled crate (gh-crate-label, gh-crate-slats; build/texgen/room4100.py).
+# The shelves, which were solid boxes carrying the art of their crates, are
+# open shelving: two boards on posts per run (boards -1350 and -2650; cams 0
+# and 1 put the top board at -2620..-2790 and the crates' tops at
+# -3450..-3530), crates on the top boards, boxes and jerrycans below.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: pale green plaster with the white bloom band (cams 0, 1)
+material = "plaster"
+texture = "gh-sec-wall"
+tile = [4000, 5400]
+gain = 0.85
+[[exemplar]]        # the darker foot of the walls
+material = "plaster.low"
+texture = "gh-sec-low"
+tile = [3000, 1500]
+gain = 1.0
+[[exemplar]]        # the floor: green-grey cracked concrete (cams 0, 1)
+material = "stone.floor"
+texture = "gh-sec-floor"
+tile = 3000
+gain = 0.7
+[[exemplar]]        # the ceiling
+material = "plaster.dark"
+texture = "gh-sec-low"
+tile = 3000
+gain = 0.8
+contrast = 0.5
+[[exemplar]]        # the timber frame, shelf boards and posts: dark stained wood
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.45
+[[exemplar]]
+material = "wood.shelf"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.5
+[[exemplar]]        # the crates: reddish-brown slats (cam 0)
+material = "crate"
+texture = "gh-crate-slats"
+tile = 900
+gain = 0.45
+[[exemplar]]        # jerrycans and the chest: off-white plastic (cams 0, 1)
+material = "paper"
+texture = "linen-twill-pale"
+tile = 900
+gain = 0.9
+[[exemplar]]        # cardboard boxes
+material = "crate.card"
+texture = "golden-walnut"
+tile = 900
+gain = 0.75
+[[exemplar]]        # door leaf behind its picture
+material = "door"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+
 [[hide]]
 camera = 0
 groups = ["header"]
-[[exemplar]]
-material = "wood.shelf.north"
+[[hide]]            # cam 1 stands just outside the east wall (x 10026): the poster on it would fill its view
 camera = 1
-at = [3156, -1900, 3400]
-side = 1500
-a = [3156, -1900, 4900]
-b = [3156, -3400, 3400]
-[[exemplar]]
-material = "wood.shelf.side"
-like = "wood.shelf.north"
-[[exemplar]]             # the crate stack: a labelled crate front on the south run (cam0)
-material = "crate"
-camera = 0
-at = [4900, -2600, 2862]
-side = 600
-a = [5500, -2600, 2862]
-b = [4900, -3200, 2862]
-[[exemplar]]
-material = "plaster"
-camera = 0
-at = [10008, -3400, 3600]
-side = 1000
-a = [10008, -3400, 4400]
-b = [10008, -4400, 3600]
-[[exemplar]]
-material = "stone.floor"
-camera = 1
-at = [4300, 0, 4100]
-side = 1000
-[[exemplar]]
-material = "plaster.dark"
-camera = 0
-at = [7500, -5400, 3200]
-side = 1000
-
+groups = ["eastwall"]
 [shell]
 floor = 0
 ceiling = -5400
 floor_material = "stone.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
+dado = 1500
+dado_material = "plaster.low"
+chair_rail = false
 skirting = 120
 cell = 600
 
 [materials]
-plaster = { color = [0.64, 0.68, 0.52], stains = 0.4 }
+plaster = [0.64, 0.68, 0.52]
+"plaster.low" = [0.44, 0.50, 0.40]
 "plaster.dark" = [0.40, 0.42, 0.34]
-"stone.floor" = { color = [0.40, 0.42, 0.36], tile = [2000, 2000] }
+"stone.floor" = [0.40, 0.42, 0.36]
 wood = [0.42, 0.26, 0.12]
-"wood.shelf.south" = [0.36, 0.24, 0.12]
-"wood.shelf.west" = [0.36, 0.24, 0.12]
-"wood.shelf.north" = [0.36, 0.24, 0.12]
-"wood.shelf.side" = [0.36, 0.24, 0.12]
+"wood.shelf" = [0.36, 0.24, 0.12]
 door = [0.56, 0.58, 0.54]
 crate = [0.44, 0.30, 0.16]
-paper = [0.62, 0.62, 0.58]
+"crate.card" = [0.56, 0.42, 0.24]
+paper = [0.70, 0.70, 0.66]
 
 [lighting]
 ambient = [0.16, 0.17, 0.13]
@@ -94,46 +126,335 @@ wall = "east"
 span = [1860, 4080]
 top = -3750
 material = "door"
+frame = "wood"
+art_picture = "gh-door-4100"   # cam 0: a pale X-braced plank door
 
-# Shelf units (collision blocks 6, 0 and 2), tops at -3450.
-[[object]]          # south run
+# Shelving (collision blocks 6, 0 and 2): boards on posts, crates on top.
+[[object]]          # south run: board at -2650
 kind = "box"
 box = [2556, 2358, 6930, 2862]
-top = -3450
-material = "wood.shelf.south"
-[[object]]          # its east end, under the crates by the frame (block 4)
+top = -2650
+bottom = -2590
+material = "wood.shelf"
+omit = []
+[[object]]
 kind = "box"
-box = [6930, 2358, 8172, 2600]
+box = [2556, 2358, 6930, 2862]
+top = -1350
+bottom = -1290
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2556, 2358, 2636, 2438]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2556, 2782, 2636, 2862]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [4700, 2358, 4780, 2438]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [4700, 2782, 4780, 2862]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [6850, 2358, 6930, 2438]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [6850, 2782, 6930, 2862]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2800, 2420, 3700, 2820]
+top = -3300
+bottom = -2650
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [3800, 2420, 4800, 2820]
 top = -3450
-material = "wood.shelf.side"
-[[object]]          # north run
+bottom = -2650
+material = "crate"
+omit = []
+art_faces = ["north"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [4900, 2420, 5900, 2820]
+top = -3500
+bottom = -2650
+material = "crate"
+omit = []
+art_faces = ["north"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [6000, 2420, 6800, 2820]
+top = -3150
+bottom = -2650
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [3000, 2440, 3700, 2800]
+top = -1800
+bottom = -1350
+material = "crate.card"
+omit = []
+[[object]]
+kind = "box"
+box = [5100, 2460, 5450, 2760]
+top = -620
+bottom = 0
+material = "paper"
+omit = []
+[[object]]
+kind = "box"
+box = [5550, 2460, 5900, 2760]
+top = -620
+bottom = 0
+material = "paper"
+omit = []
+[[object]]
+kind = "box"
+box = [6950, 2380, 8150, 2590]
+top = -1700
+bottom = 0
+material = "crate"
+omit = []
+art_faces = ["north"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [7050, 2380, 8050, 2590]
+top = -3200
+bottom = -1700
+material = "crate"
+omit = []
+[[object]]          # north run: board at -2650
 kind = "box"
 box = [2556, 6116, 9400, 6716]
+top = -2650
+bottom = -2590
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2556, 6116, 9400, 6716]
+top = -1350
+bottom = -1290
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2556, 6116, 2636, 6196]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2556, 6636, 2636, 6716]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [4800, 6116, 4880, 6196]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [4800, 6636, 4880, 6716]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [7100, 6116, 7180, 6196]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [7100, 6636, 7180, 6716]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [9320, 6116, 9400, 6196]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [9320, 6636, 9400, 6716]
+top = -1350
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2800, 6160, 3800, 6660]
+top = -3400
+bottom = -2650
+material = "crate"
+omit = []
+art_faces = ["south"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [4000, 6160, 5000, 6660]
+top = -3500
+bottom = -2650
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [7300, 6160, 8300, 6660]
+top = -3700
+bottom = -2650
+material = "crate"
+omit = []
+art_faces = ["south"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [8400, 6160, 9300, 6660]
 top = -3450
-material = "wood.shelf.north"
-[[object]]          # west rack (block 2) in the alcove: boards from -1600 up to
-kind = "box"        # -3450, open below (cam1 sees the floor under it to x ~800)
+bottom = -2650
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [3200, 6200, 4000, 6640]
+top = -1850
+bottom = -1350
+material = "crate.card"
+omit = []
+[[object]]
+kind = "box"
+box = [7600, 6200, 8600, 6640]
+top = -2000
+bottom = -1350
+material = "crate"
+omit = []
+art_faces = ["south"]
+picture = "gh-crate-label"
+[[object]]          # west rack: board at -2600
+kind = "box"
 box = [792, 2358, 2556, 6716]
-top = -3450
-bottom = -1600
-material = "wood.shelf.west"
-[[object]]          # the plaque wall above the rack stands at x 2556 (cam1's frame
-kind = "box"        # posts and wall edges sit on that line); cam0, behind it, hides it
-box = [2500, 2358, 2556, 6716]
-top = -5400
-bottom = -3450
-material = "plaster"
-group = "header"
+top = -2600
+bottom = -2540
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [792, 2358, 2556, 6716]
+top = -1550
+bottom = -1490
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [792, 2358, 872, 2438]
+top = -1550
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2476, 2358, 2556, 2438]
+top = -1550
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [792, 4500, 872, 4580]
+top = -1550
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2476, 4500, 2556, 4580]
+top = -1550
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [792, 6636, 872, 6716]
+top = -1550
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [2476, 6636, 2556, 6716]
+top = -1550
+material = "wood.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [900, 2500, 2500, 3400]
+top = -3233
+bottom = -2600
+material = "crate"
+omit = []
+art_faces = ["east"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [900, 3500, 2500, 4400]
+top = -3250
+bottom = -2600
+material = "crate"
+omit = []
+[[object]]
+kind = "box"
+box = [900, 4600, 2500, 5500]
+top = -3233
+bottom = -2600
+material = "crate"
+omit = []
+art_faces = ["east"]
+picture = "gh-crate-label"
+[[object]]
+kind = "box"
+box = [900, 5600, 2500, 6600]
+top = -3150
+bottom = -2600
+material = "crate"
+omit = []
 [[object]]          # white chest on the floor under it (cam1: top -500, x 870-1700)
 kind = "box"
 box = [900, 4100, 1700, 5000]
 top = -500
 material = "paper"
+omit = []
 [[object]]          # crate stack by the north shelves (block 3)
 kind = "box"
 box = [5652, 5832, 6696, 6116]
 top = -1800
 material = "crate"
+omit = []
+art_faces = ["south"]
+picture = "gh-crate-label"
 
 # Timber frame across the middle (cam0's posts, beam bottom -4850).
 [[object]]
@@ -141,22 +462,35 @@ kind = "box"
 box = [6100, 2862, 6340, 2980]
 top = -4850
 material = "wood"
+omit = []
 [[object]]
 kind = "box"
 box = [6100, 6260, 6340, 6380]
 top = -4850
 material = "wood"
+omit = []
 [[object]]
 kind = "box"
 box = [6100, 2358, 6340, 6716]
 top = -5400
 bottom = -4850
 material = "wood"
+omit = []
 
 [[object]]          # ceiling strip light
 kind = "strip"
 at = [6300, 4450]
 length = 1600
+
+[[painting]]        # the PELIGRO radiation poster on the east wall (cam 0)
+wall = "east"
+span = [4430, 6300]
+y = [-3870, -2050]
+material = "paper"
+frame = "wood"
+picture = "gh-poster-4100"
+picture_mirror = true
+group = "eastwall"
 
 [[light]]
 at = [6300, -5000, 4450]

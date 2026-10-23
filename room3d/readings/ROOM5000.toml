@@ -110,6 +110,7 @@ trim = "steel"
 cell = 800
 
 [materials]
+"steel.plate" = [0.72, 0.72, 0.70]   # the bulb's pale wall plate (cam 2)
 concrete = [0.62, 0.62, 0.60]
 "concrete.floor" = [0.52, 0.52, 0.50]
 "concrete.ceiling" = [0.36, 0.36, 0.34]
@@ -144,7 +145,7 @@ wall_materials = { west = "rust" }
 [[door]]            # grey double door
 wall = "west"
 span = [8670, 11280]
-top = -4300
+top = -3720         # cam 2's leaves end at -3720 (onz.py on the art's top edge); the utility bulb sits above
 material = "double_door.lab"
 frame = "steel"
 art_picture = "gh-labdoor-5000"   # cam 2: grey X-braced leaves, a bar handle
@@ -519,3 +520,29 @@ at = [9800, -5000, 3800]
 color = [0.95, 0.98, 1.0]
 strength = 0.4
 reach = 6000
+
+# The small utility bulb on the wall over the double door's north leaf
+# (cam 2, Codex's lighting review): a pale square wall plate (art: ~300 x
+# 260, its foot at the door's top) and a round lit bulb on a short collar,
+# placed from the art (onz.py: x 2188, z 10590, -3930), lifted 150 clear of
+# the door frame. Kept last so the objects Codex's lighting names keep their numbers.
+[[object]]
+kind = "box"
+box = [2188, 10440, 2220, 10740]
+top = -4210
+bottom = -3950
+material = "steel.plate"
+omit = []
+[[object]]
+kind = "box"
+box = [2220, 10560, 2260, 10620]
+top = -4110
+bottom = -4050
+material = "steel"
+omit = []
+[[object]]
+kind = "lathe"
+at = [2320, 10590]
+segments = 16
+material = "glow"
+profile = [[0, -4015], [34, -4020], [54, -4038], [62, -4080], [54, -4122], [34, -4140], [0, -4145]]

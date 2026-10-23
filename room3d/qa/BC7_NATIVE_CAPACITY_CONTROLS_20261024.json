@@ -1,5 +1,5 @@
 {
-  "scope": "Frozen initial greenhouse fixture only. Native command completion/telemetry and API-domain capacity observations; images not yet reviewed for these cases. No movement/story/reentry, no room or BC7 acceptance. Observed address-space regression prevents activation. Memory observer runs separate from timing controls.",
+  "scope": "Frozen initial greenhouse fixture only. Completed command/telemetry and API-domain capacity observations. All16raw-baseline/capacity screenshots have now been viewed, without broad quality acceptance. No movement/story/reentry or room/BC7 acceptance. Observed address-space regression prevents activation.",
   "candidate_pe_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
   "cases": {
     "room10c0-native-capacity-v1-bc7-0-chris": {
@@ -1057,5 +1057,43 @@
     ],
     "bytes": 29491328,
     "scope": "Only the8reviewed capacity screenshots removed. Current small memory samples/telemetry and unreviewed raw-baseline captures retained for active investigation. Immutable source fixture unchanged."
+  },
+  "raw_baseline_visual_review": "Root viewed all8 actual1280x960raw-baseline captures,main/candidate \u00d7Chris/Jill \u00d7camera2/5. No gross new texture corruption or fixture-layout difference. Original pixelated water sprites vary in animation phase and block centre; no whole-frame parity or whole-room-quality claim. Single samples are not ABBA or a frame-pacing regression proof.",
+  "raw_baseline_capture_cleanup": {
+    "removed": [
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-candidate-chris/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-candidate-chris/gameplay-0006.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-candidate-jill/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-candidate-jill/gameplay-0006.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-main-chris/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-main-chris/gameplay-0006.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-main-jill/gameplay-0010.ppm",
+        "bytes": 3686416
+      },
+      {
+        "path": "build/bc7-native-current/room10c0-native-raw-baseline-v3-main-jill/gameplay-0006.ppm",
+        "bytes": 3686416
+      }
+    ],
+    "bytes": 29491328
   }
 }

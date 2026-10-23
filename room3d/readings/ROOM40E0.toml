@@ -18,63 +18,70 @@
 room = "ROOM40E0"
 title = "Water tank"
 seed = 4140
-projection = { tile_fade = 1200 }
-projection_cameras = { "tank.south" = [5, 4], "tank.north" = [2, 3] }
-# The recesses' side jambs are only ever seen edge-on (cam0's widened view
-# showed them as jagged steps of art and tile): tiled, not painted. The
-# parapets are seen only through the rails, whose shadows striped them from
-# other angles: they tile from an even, lit square of cam2's.
-unpainted = ["concrete.jamb", "concrete.parapet"]
-# The tank planes take art only where their camera sees them fairly
-# squarely (cam5's grazing view of the south one smeared the lit water into
-# a band); the rest tiles from the black inside of cam5's opening and the
-# teal of cam3's. The ceiling tiles from cam5's over the south walk.
-projection_facing = { "tank.south" = 0.5, "tank.north" = 0.5 }
-[[exemplar]]
-material = "tank.south"
-camera = 5
-at = [16000, -4400, 8900]
-side = 1000
-a = [17000, -4400, 8900]
-b = [16000, -5400, 8900]
-[[exemplar]]
-material = "tank.north"
-camera = 3
-at = [13600, -4400, 23800]
-side = 1000
-a = [14600, -4400, 23800]
-b = [13600, -5400, 23800]
-# The west doors are brown wood (cam2), the east ones grey metal (cams 0
-# and 3): each tiles from its own kind (the wood had spread to the east).
-[[exemplar]]
-material = "door.metal"
-camera = 3
-at = [30330, -1200, 29900]
-side = 1000
-a = [30330, -1200, 28900]
-b = [30330, -2200, 29900]
-[[exemplar]]
-material = "door.wood"
-camera = 2
-at = [2052, -1200, 22700]
-side = 1000
-a = [2052, -1200, 23700]
-b = [2052, -2200, 22700]
-[[exemplar]]
-material = "concrete.parapet"
-camera = 2
-at = [8300, -300, 23800]
-side = 500
-a = [8800, -300, 23800]
-b = [8300, -800, 23800]
+# Materials first (build/qa-kit/GAME_GOAL.md): a pale concrete family
+# made with texgen for this hall (build/texgen/tank40e0.py): gh-tank-wall
+# (smooth poured concrete with brown damp stains, from the tank's east face
+# rectified frontally in cam 0), gh-tank-plinth (the 2200-high darker base
+# with moss and weeds along its top) and gh-tank-floor (polished mottled
+# concrete); the doors rectified from cams 2 and 0 (gh-xdoor-40e0,
+# gh-metaldoor-40e0) and the tank's water above the parapets (gh-tankwater-40e0,
+# joined from cams 2 and 3; cams 4 and 5 see the south side only through
+# structures in the tank).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and recess jambs: smooth pale concrete with damp stains (cams 0-5)
+material = "concrete.raw"
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.85
+contrast = 0.45
 [[exemplar]]
 material = "concrete.jamb"
-like = "concrete.raw"
-[[exemplar]]
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.85
+contrast = 0.45
+[[exemplar]]        # the parapets: the same concrete, lit
+material = "concrete.parapet"
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.95
+contrast = 0.45
+[[exemplar]]        # the plinth: darker damp concrete, moss along its top (cams 0, 1, 4)
+material = "concrete.moss"
+texture = "gh-tank-plinth"
+tile = [3000, 2200]
+gain = 0.85
+contrast = 0.7
+[[exemplar]]        # the floor: polished grey concrete (cams 2, 3, 5)
+material = "concrete.floor"
+texture = "gh-tank-floor"
+tile = 3000
+gain = 0.8
+contrast = 0.4
+[[exemplar]]        # the ceiling: pale concrete, a shade darker than the walls (cams 0, 1, 4)
 material = "stone.dark"
-camera = 5
-at = [4000, -5400, 4000]
-side = 1500
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.6
+contrast = 0.35
+[[exemplar]]        # rails, pipes, light housings: brushed steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # door leaves behind their pictures
+material = "door.metal"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]
+material = "door.wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
 
 [shell]
 floor = 0
@@ -82,24 +89,24 @@ ceiling = -5400
 floor_material = "concrete.floor"
 wall_material = "concrete.raw"
 ceiling_material = "stone.dark"
-dado = 900
+dado = 2200          # cams 0, 1: the darker base band with moss along its top
 dado_material = "concrete.moss"
 skirting = 0
 trim = "concrete"
 cell = 1200
 
 [materials]
-"concrete.raw" = { color = [0.55, 0.56, 0.54], stains = 0.25, panels = 1, tile = [3000, 3000] }
-"concrete.moss" = { color = [0.36, 0.40, 0.34], stains = 0.6, panels = 1, tile = [3000, 900] }
-"concrete.floor" = { color = [0.26, 0.27, 0.27], stains = 0.2, panels = 1 }
+"concrete.raw" = [0.62, 0.62, 0.59]
+"concrete.moss" = [0.50, 0.52, 0.48]
+"concrete.floor" = [0.40, 0.41, 0.41]
 "tank.south" = [0.03, 0.05, 0.05]
 "tank.north" = [0.03, 0.06, 0.06]
-"concrete.jamb" = { color = [0.55, 0.56, 0.54], stains = 0.25, tile = [3000, 3000] }
-"concrete.parapet" = { color = [0.55, 0.56, 0.54], stains = 0.25, tile = [3000, 3000] }
-"stone.dark" = { color = [0.20, 0.20, 0.20], tile = [2400, 2400] }
-stone = [0.52, 0.54, 0.50]
-"door.metal" = [0.50, 0.52, 0.54]
-"door.wood" = [0.36, 0.20, 0.12]
+"concrete.jamb" = [0.62, 0.62, 0.59]
+"concrete.parapet" = [0.62, 0.62, 0.59]
+"stone.dark" = [0.20, 0.20, 0.20]
+steel = [0.62, 0.64, 0.64]
+"door.metal" = [0.62, 0.62, 0.58]
+"door.wood" = [0.46, 0.24, 0.14]
 wood = [0.62, 0.64, 0.64]
 
 [lighting]
@@ -135,6 +142,8 @@ y = [-5400, -2600]
 inset = 0
 material = "tank.south"
 rail = false
+art = true
+picture = "gh-tankwater-40e0"   # the dark teal water with two pools of light (cams 2 and 3, joined)
 # its rail: two tubes, the ends turning back into the jambs (cam2)
 [[object]]
 kind = "pipe"
@@ -142,6 +151,7 @@ from = [7100, -2250, 8172]
 via = [[7250, -2250, 8460], [21150, -2250, 8460]]
 to = [21300, -2250, 8172]
 radius = 55
+segments = 16
 material = "steel"
 [[object]]
 kind = "pipe"
@@ -149,6 +159,7 @@ from = [7100, -1720, 8172]
 via = [[7250, -1720, 8460], [21150, -1720, 8460]]
 to = [21300, -1720, 8172]
 radius = 50
+segments = 16
 material = "steel"
 [[object]]
 kind = "cylinder"
@@ -156,49 +167,49 @@ at = [8200, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [10300, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [12400, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [14500, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [16600, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [18700, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [20800, 8460]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[zone]]            # recess of the north opening, up to its parapet
 box = [7100, 23800, 19900, 24714]
 wall_material = "concrete.jamb"
@@ -217,6 +228,9 @@ y = [-5400, -2600]
 inset = 0
 material = "tank.north"
 rail = false
+art = true
+picture = "gh-tankwater-40e0"
+picture_mirror = true   # seen from the north walk
 # its rail: two tubes, the ends turning back into the jambs (cam2)
 [[object]]
 kind = "pipe"
@@ -224,6 +238,7 @@ from = [7100, -2250, 24714]
 via = [[7250, -2250, 24280], [19750, -2250, 24280]]
 to = [19900, -2250, 24714]
 radius = 55
+segments = 16
 material = "steel"
 [[object]]
 kind = "pipe"
@@ -231,6 +246,7 @@ from = [7100, -1720, 24714]
 via = [[7250, -1720, 24280], [19750, -1720, 24280]]
 to = [19900, -1720, 24714]
 radius = 50
+segments = 16
 material = "steel"
 [[object]]
 kind = "cylinder"
@@ -238,67 +254,132 @@ at = [8480, 24280]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [10560, 24280]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [12640, 24280]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [14720, 24280]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [16800, 24280]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [18880, 24280]
 radius = 40
 top = -2250
 material = "steel"
-segments = 6
+segments = 16
+
+# Rectangular strip lights on the end walls (cam 1: two on the north wall,
+# cam 0: two on the south wall, all at about -4970): a steel housing with a
+# glowing lens. The side walls' round lamps (cams 2-5) are not placed: cam 4's
+# art puts them above the RDT camera's ceiling, so its art camera differs.
+[[object]]
+kind = "box"
+box = [17770, 30608, 18770, 30708]
+top = -5100
+bottom = -4840
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [17830, 30590, 18710, 30608]
+top = -5050
+bottom = -4890
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [25185, 30608, 26185, 30708]
+top = -5100
+bottom = -4840
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [25245, 30590, 26125, 30608]
+top = -5050
+bottom = -4890
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [18613, 2124, 19613, 2224]
+top = -5100
+bottom = -4840
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [18673, 2224, 19553, 2242]
+top = -5050
+bottom = -4890
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [24799, 2124, 25799, 2224]
+top = -5100
+bottom = -4840
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [24859, 2224, 25739, 2242]
+top = -5050
+bottom = -4890
+material = "glow"
+omit = []
 
 [[door]]
 wall = "east"
 span = [16050, 19250]   # cam0
 top = -3880
 material = "door.metal"
-frame = "concrete"
+frame = "concrete.raw"
+art_picture = "gh-metaldoor-40e0"
 [[door]]
 wall = "east"
 span = [28420, 30150]   # cam3
 top = -3600
 material = "door.metal"
-frame = "concrete"
+frame = "concrete.raw"
+art_picture = "gh-metaldoor-40e0"
 [[door]]
 wall = "west"
 span = [25800, 27770]   # cam2
 top = -3870
 material = "door.wood"
-frame = "concrete"
+frame = "concrete.raw"
+art_picture = "gh-xdoor-40e0"
 [[door]]
 wall = "west"
 span = [22400, 24280]   # cam2
 top = -3690
 material = "door.wood"
-frame = "concrete"
+frame = "concrete.raw"
+art_picture = "gh-xdoor-40e0"
 
 [[light]]
 at = [16000, -4800, 5000]

@@ -4392,8 +4392,45 @@ def _library_grout_sizes(e):
         raise ValueError("library grout butts must be an integer in 1..256")
     if isinstance(tones, bool) or not isinstance(tones, (int, float)) or not math.isfinite(tones) or not 0 <= tones <= 1:
         raise ValueError("library grout tones must be finite in 0..1")
+    if "source_joint" in g:
+        joint = g["source_joint"]
+        if (not isinstance(joint, (list, tuple)) or len(joint) != 2
+                or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                       or not math.isfinite(v) or not 0 < v < 1 for v in joint)):
+            raise ValueError("library grout source_joint needs normalized interior [u, v]")
+        if "color" in g or g.get("boards") or g.get("butts", 1) != 1 or g.get("tones", 0):
+            raise ValueError("source_joint copies source pixels; omit color, boards, butts and tones")
+        if every != tile:
+            raise ValueError("source_joint only supports one wrapped joint per tile")
     return tile, width, every, color
 
+
+
+def _source_joint_grout(pixels, e, tile, width):
+    """Copy a body's existing joint and weathered shoulders to its wrap.
+    source_joint=[u,v] locates the interior vertical/horizontal cross.
+    width is the complete copied weathering band in room units, not just
+    the narrow dark core. No resampling or generative pixels are used.
+    """
+    source = np.asarray(pixels)
+    if source.ndim != 3 or source.shape[2] != 3 or not min(source.shape[:2]):
+        raise ValueError("source_joint needs a nonempty RGB image")
+    height, across = source.shape[:2]
+    hx = max(1, int(round(width[0] / tile[0] * across / 2)))
+    hy = max(1, int(round(width[1] / tile[1] * height / 2)))
+    u, v = e["grout"]["source_joint"]
+    cx, cy = int(round(u * across)), int(round(v * height))
+    if cx - hx < 0 or cx + hx > across or cy - hy < 0 or cy + hy > height:
+        raise ValueError("source_joint weathering band extends outside the source image")
+    dx, dy = np.arange(-hx, hx), np.arange(-hy, hy)
+    tx, ty = dx % across, dy % height
+    sx, sy = cx + dx, cy + dy
+    out = source.copy()
+    out[:, tx] = source[:, sx]
+    out[ty, :] = source[sy, :]
+    # All four wrap-corner quadrants meet as the actual source cross.
+    out[np.ix_(ty, tx)] = source[np.ix_(sy, sx)]
+    return out.astype(np.uint8)
 
 def _library_grout(pixels, e):
     """World-unit grout, including rectangular periods and per-axis width.
@@ -4402,6 +4439,8 @@ def _library_grout(pixels, e):
     """
     tile, width, every, color = _library_grout_sizes(e)
     g = e["grout"]
+    if "source_joint" in g:
+        return _source_joint_grout(pixels, e, tile, width)
     if not any(isinstance(v, (list, tuple)) for v in (e["tile"], g["width"], g.get("every", e["tile"]))):
         return _scalar_library_grout(pixels, e)
     out = np.asarray(pixels, np.float32).copy()

@@ -1,0 +1,152 @@
+# Water-tank entry: warm-neutral fluorescent spill (HD0-4,6-7).
+# Follow the four actual modeled strip rectangles; source/geometry mismatch
+# against HD3's three north-passage fittings is recorded in the QA ledger.
+# The exit sign is not modeled and its cropped centre is not inferred.
+inherit = "_MANSION"
+source = "ROOM40D0"
+ambient = [0.065, 0.065, 0.055]
+exposure = 1.45
+fog = [0.000001, 0.026, 0.027, 0.022, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[override."light.3"]
+enabled = false
+
+# object.4: three equal midpoints along the luminous underside, total2.4.
+[[light]]
+ref = "object.4.strip.sample.0"
+fixture_ref = "object.4"
+kind = "strip"
+at = [2466.666667, -4128, 25500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.4.strip.sample.1"
+fixture_ref = "object.4"
+kind = "strip"
+at = [3000.000000, -4128, 25500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.4.strip.sample.2"
+fixture_ref = "object.4"
+kind = "strip"
+at = [3533.333333, -4128, 25500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+
+# object.5: three equal midpoints along the luminous underside, total2.4.
+[[light]]
+ref = "object.5.strip.sample.0"
+fixture_ref = "object.5"
+kind = "strip"
+at = [11466.666667, -4128, 20500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.5.strip.sample.1"
+fixture_ref = "object.5"
+kind = "strip"
+at = [12000.000000, -4128, 20500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.5.strip.sample.2"
+fixture_ref = "object.5"
+kind = "strip"
+at = [12533.333333, -4128, 20500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+
+# object.6: three equal midpoints along the luminous underside, total2.4.
+[[light]]
+ref = "object.6.strip.sample.0"
+fixture_ref = "object.6"
+kind = "strip"
+at = [21466.666667, -4128, 3500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.6.strip.sample.1"
+fixture_ref = "object.6"
+kind = "strip"
+at = [22000.000000, -4128, 3500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.6.strip.sample.2"
+fixture_ref = "object.6"
+kind = "strip"
+at = [22533.333333, -4128, 3500]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+
+# object.7: three equal midpoints along the luminous underside, total2.4.
+[[light]]
+ref = "object.7.strip.sample.0"
+fixture_ref = "object.7"
+kind = "strip"
+at = [27400.000000, -4128, 17000]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.7.strip.sample.1"
+fixture_ref = "object.7"
+kind = "strip"
+at = [27800.000000, -4128, 17000]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.7.strip.sample.2"
+fixture_ref = "object.7"
+kind = "strip"
+at = [28200.000000, -4128, 17000]
+color = [1.0, 0.96, 0.84]
+intensity = 0.8
+range = 10000
+radius = 60
+flicker = 0.0

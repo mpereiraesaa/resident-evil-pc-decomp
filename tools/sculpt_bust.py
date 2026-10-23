@@ -41,28 +41,33 @@ def socle(s):
 
 def chest(s, style):
     # Truncated chest, wider than deep, the cut flat and slightly convex.
-    spec = [(236, 250, 120, 0, 0), (300, 300, 170, 0, 0), (420, 330, 192, 0, 6), (540, 340, 196, 0, 10), (640, 320, 180, 0, 8),
-            (720, 240, 150, 0, 6), (780, 150, 120, 0, 10)]
+    # RC10F4: a broad flat chest cut square at the shoulders, not an egg.
+    spec = [(236, 250, 110, 0, 0), (300, 320, 140, 0, 0), (420, 390, 160, 0, 6), (540, 430, 172, 0, 10), (640, 440, 172, 0, 8),
+            (700, 420, 164, 0, 6), (740, 320, 140, 0, 8), (770, 170, 110, 0, 10)]
     a = np.linspace(0, 2 * math.pi, 24, endpoint=False)
     secs = []
     for y, rx, rz, cx, cz in spec:
-        f = 1 + 0.18 * np.clip(np.sin(a), 0, 1) ** 2          # a fuller chest in front
+        f = 1 + 0.08 * np.clip(np.sin(a), 0, 1) ** 2          # a slightly fuller chest in front
         secs.append(np.column_stack([cx + rx * np.cos(a), np.full(24, float(y)), cz + rz * f * np.sin(a)]))
     s.add(*loft(secs), STONE, "chest")
     for side in (-1, 1):                                       # arm stumps
-        s.add(*ellipsoid((side * 300, 560, 0), (90, 120, 150), 6, 12), STONE, f"stump{side}")
+        s.add(*ellipsoid((side * 410, 610, 0), (70, 100, 150), 6, 12), STONE, f"stump{side}")
     if style in ("curls", "woman"):
         s.add(*ellipsoid((0, 560, 110), (230, 110, 120), 6, 14), STONE, "bodice")
     # Mantle: a draped sash from the left shoulder across the chest, with folds.
-    u = np.linspace(0, 1, 13)
+    # Mantle: a broad drape from the right shoulder across the chest to the
+    # left side, with folds running with it.
+    u = np.linspace(0, 1, 15)
     v = np.linspace(0, 1, 7)
     U, Vv = np.meshgrid(u, v, indexing="ij")
-    ang = -0.9 + U * 2.6
-    r = 215 + 20 * Vv
-    x = r * np.sin(ang) * (1.4 - 0.3 * U)
-    y = 690 - 320 * U ** 1.3 - 70 * Vv
-    z = r * np.cos(ang) * (0.85 + 0.25 * np.clip(np.cos(ang), 0, 1)) + 24 * np.cos(U * 18) * (0.5 + 0.5 * Vv)
-    s.add(*plate(np.stack([x, y, z], -1), 26), STONE, "mantle")
+    ang = -1.0 + U * 2.7
+    # the band hugs the chest's own ellipse (rx ~430, rz ~172 at the shoulders)
+    rx = 420 + 24 * Vv
+    rz = 168 + 24 * Vv
+    x = rx * np.sin(ang) * (1.0 - 0.1 * U)
+    y = 700 - 300 * U ** 1.2 - 150 * Vv
+    z = rz * np.cos(ang) + 14 * np.cos(U * 16 + Vv * 2) * (0.4 + 0.6 * Vv)
+    s.add(*plate(np.stack([x, y, z], -1), 22), STONE, "mantle")
 
 
 def head(s, style):
@@ -121,19 +126,19 @@ def head(s, style):
         s.add(*tube(path, [30, 42, 44, 36, 0], 8, ellipse=(1.0, 0.65)), STONE, f"fringe{side}")
     if style in ("long-hair", "woman"):
         rng = np.random.default_rng(7)
-        for k in range(14):
-            a = -0.55 + k * 1.1 / 13                          # round the head, front-left to front-right via the back
+        for k in range(20):
+            a = -0.56 + k * 1.12 / 19                         # round the head, front-left to front-right via the back
             ang = math.pi * (0.5 + a)                          # 0.5 pi = front
             sx, sz = math.cos(ang), -math.sin(ang)
             top = c + np.array([sx * 140, 60, sz * 150 - 20])
-            drop = 520 + 120 * abs(a) + rng.uniform(-40, 40)
+            drop = 470 + 80 * abs(a) + rng.uniform(-30, 30)
             mid = top + np.array([sx * 60, -drop * 0.5, sz * 50 + 20 * math.sin(k)])
             end = top + np.array([sx * 95, -drop, sz * 70])
             path = catmull_rom([top, mid, end], 9)
             wave = np.sin(np.linspace(0, 7, 9) + k)
             path[:, 0] += 22 * wave * (1 - abs(sx))
             path[:, 2] += 22 * wave * (1 - abs(sz))
-            s.add(*tube(path, [44, 46, 44, 40, 36, 32, 26, 18, 0], 8, ellipse=(1.0, 0.7)), STONE, f"lock{k}")
+            s.add(*tube(path, [54, 58, 56, 52, 46, 40, 32, 22, 0], 8, ellipse=(1.0, 0.75)), STONE, f"lock{k}")
     else:
         for k in range(10):
             ang = math.pi * (0.55 + k * 0.9 / 9)

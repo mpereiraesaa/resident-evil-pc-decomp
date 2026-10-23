@@ -110,7 +110,7 @@ class AuthoredSculptTests(unittest.TestCase):
 
     def test_the_other_sculpts_build(self):
         for module, args in (('sculpt_vase_bearer', ()), ('sculpt_eagle_stand', ()), ('sculpt_birds', ()),
-                             ('sculpt_medallion', ()), ('sculpt_shield', ()), ('sculpt_bust', ('long-hair',)),
+                             ('sculpt_medallion', ()), ('sculpt_shield', ()), ('sculpt_crest', ()), ('sculpt_bust', ('long-hair',)),
                              ('sculpt_bust', ('curls',)), ('sculpt_bust', ('bald',)), ('sculpt_bust', ('short-hair',))):
             with self.subTest(module=module, args=args):
                 s, lo, hi = self.build(module, *args)

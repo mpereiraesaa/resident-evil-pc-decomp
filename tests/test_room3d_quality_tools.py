@@ -1832,6 +1832,7 @@ class GalleryFloorDetailTests(unittest.TestCase):
 
     def test_picture_mirror_flips_a_library_picture_only_when_asked(self):
         import room3d_reading
+        import room3d_mansion_lighting
         from room3d_reading import build_reading
         from PIL import Image
         reading = ('room = "ROOM4050"\nseed = 1\nstatic_paint = true\ndoor_art = true\n[shell]\nfloor = 0\n'
@@ -1842,7 +1843,11 @@ class GalleryFloorDetailTests(unittest.TestCase):
         source.paste((255, 255, 255), (0, 0, 16, 32))            # white on the left only
         for mirror in (False, True):
             with tempfile.TemporaryDirectory() as tmp, self.subTest(mirror=mirror), \
-                    mock.patch.object(room3d_reading, 'TEXTURE_LIBRARY', Path(tmp)):
+                    mock.patch.object(room3d_reading, 'TEXTURE_LIBRARY', Path(tmp)), \
+                    mock.patch.object(room3d_mansion_lighting, 'profile_path',
+                                      return_value=Path(tmp) / 'no-lighting.toml'):
+                # This lamp-free picture fixture must not inherit the actual
+                # ROOM4050 profile when production lighting is added later.
                 source.save(Path(tmp) / 'gh-plate-002.png')
                 path = Path(tmp) / 'ROOM4050.toml'
                 path.write_text(reading + ('picture_mirror = true\n' if mirror else ''))

@@ -49,7 +49,13 @@ Broad overlapping translucent water boundaries and coarse fixture/door
 shadows remain. Frozen actors, cleared events and fixed cameras provide
 no gameplay or full-room DoD acceptance. ROOM40E0 lighting remains private.
 
-Clean production-candidate suite and native menu smoke are pending before
+Clean production-candidate full suite passed: 912 tests in575.991s on
+explicit llvmpipe (LLVM20.1.2,256bits), with platform boundary, diff and
+nine-cache verification passed. Complete private Windows cross-link passed;
+root PE remained unchanged. A relink changed only PE headers: every section
+is byte-identical between candidate81d2c34ec216fad8da1bb85bb0c89dd4ba83ab6817db5a29b3e37093986dd67f
+and a513cb47d5f193105065a9343efedd3b63aff34d6e0c93f5eb8880ee901950ad.
+Clean native menu smoke is still pending on the shared GPU queue before
 publication. First menu smoke completed20/20 commands and four reviewed
 water views but failed the menu assertion because the harness sent C
 (action) instead of Z (inventory). It is not counted as a menu pass; corrected
@@ -79,3 +85,29 @@ abi-fixed-jill:
 - gameplay-0014.ppm: `7cc0076bb0d1375fa3192448aa8316dfb86b3ff57287054d4d6314a8dd128127`
 
 Completed four diagnostic output folders pruned: 497596223 bytes. Tools retained.
+
+## Clean production candidate native smoke
+
+Chris20/20 in96.60s on candidate
+a513cb47d5f193105065a9343efedd3b63aff34d6e0c93f5eb8880ee901950ad.
+Actual room-events include menu=1 followed by menu=0; normal Z/V inventory
+open/close assertions pass. All four water captures reviewed (fixed0/1/3
+and restored room after inventory): regular stripes remain absent, modern
+lighting retained. Menu transport is checked, not a pixel review of inventory.
+The repeated legacy translucent boundaries remain. A clean Jill confirmation
+is queued behind other GPU jobs; it is not counted as passed. Both actors
+already passed the same shader interfaces in the private diagnostic build;
+production excludes only its test/audit hooks. No room/gameplay sign-off.
+
+Whole max 3917.66ms; after-ready emitted max 449.53ms; eight-second idle max excluding first rolling window 20.02ms; GPU weighted mean 3.355ms and max 20.309ms. No FPS improvement claim.
+
+Reviewed PPM capture SHA256:
+
+- gameplay-0006.ppm: `4fd0123de4af9f78392a471218550fdb6fde9583c374cec389f231640356152a`
+- gameplay-0010.ppm: `834410eba937f8de92b4365aa6744b4f0c40debf2497bd9c31e14b30d2c3f84c`
+- gameplay-0014.ppm: `9d71da4d2b0fd028d11fa1605a1149848f73b5aefce9ec301acfc602412a59ce`
+- gameplay-0018.ppm: `68ef42fea7aadb8638ed78a6a58cec5aa31c4ce53eeab5f9faa0df5782f42327`
+
+The completed full suite, Windows link, native clean Chris smoke and both-actor
+shader isolation clear this specific renderer interface fix for publication.
+Room40E0 profile installation and whole-room fidelity are separate pending work.

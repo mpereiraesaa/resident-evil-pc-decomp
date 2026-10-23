@@ -1717,6 +1717,37 @@ def spotlight(mesh, o, use):
     mesh.tube((x, y - 120, z), tuple(np.array((x, y, z)) - d * 20), 18, metal, segments=6)  # yoke
 
 
+def globe_chandelier(mesh, ch, use):
+    """A pendant of `globes` (4) egg-shaped glass globes on curved arms
+    (ROOM4030's, HD cam 0): a ceiling rose at `ceiling`, a stem down to a
+    turned hub at `y`, from the hub an arm to each globe's cup at `radius`,
+    every part overlapping the next so nothing floats; all closed and at
+    least 16-sided."""
+    cx, cz = ch["at"]
+    ceiling, gy = ch["ceiling"], ch["y"]
+    iron, brass, glow = use(ch.get("material", "iron")), use(ch.get("fitting", "brass")), use("glow")
+    count, radius = ch.get("globes", 4), ch.get("radius", 420)
+    gr = ch.get("globe_radius", 90)
+    mesh.lathe(cx, cz, [(150, ceiling + 50), (150, ceiling + 10), (60, ceiling - 5), (0, ceiling - 6)][::-1], brass,
+               segments=16)
+    mesh.cylinder(cx, cz, 16, ceiling - 4, gy - 80, iron, segments=16)
+    mesh.lathe(cx, cz, [(0, gy + 60), (55, gy + 40), (80, gy - 10), (45, gy - 70), (24, gy - 100), (0, gy - 101)], brass,
+               segments=16)
+    for k in range(count):
+        a = 2 * math.pi * (k + 0.5) / count
+        ex, ez = cx + radius * math.cos(a), cz + radius * math.sin(a)
+        cup = gy + 40                                    # cups sit a little below the hub
+        path = [(cx + 40 * math.cos(a), gy, cz + 40 * math.sin(a)),
+                (cx + radius * 0.55 * math.cos(a), gy + 90, cz + radius * 0.55 * math.sin(a)),
+                (ex, cup + 10, ez)]
+        polyline_tube(mesh, path, 14, iron, segments=16)
+        mesh.lathe(ex, ez, [(0, cup + 40), (40, cup + 30), (60, cup), (0, cup - 1)], brass, segments=16)
+        # an egg: wider below, narrowing to a rounded top
+        prof = [(0, cup + 1)] + [(gr * math.sin(math.pi * t / 10) * (1.0 + 0.15 * math.cos(math.pi * t / 10)),
+                                  cup - gr * 2.3 * t / 10) for t in range(1, 10)] + [(0, cup - gr * 2.3)]
+        mesh.lathe(ex, ez, prof, glow, segments=16)
+
+
 def candle_chandelier(mesh, ch, use):
     """A brass candle chandelier (ROOM1080's): a chain rod from the
     ceiling, a turned baluster stem ending in a ball, `arms` S-curved arms

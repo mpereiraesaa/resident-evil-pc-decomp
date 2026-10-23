@@ -1829,6 +1829,20 @@ class GalleryFloorDetailTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'rises above its cap'):
             build(arcade.replace('top = -1900', 'top = -1600'))
 
+    def test_globe_chandelier_is_closed_and_in_one_piece(self):
+        _, mesh = build('[[chandelier]]\nstyle = "globes"\nat = [5000, 5000]\ny = -3800\nradius = 420\n'
+                        'globes = 4\nglobe_radius = 90\nceiling = -4400\n')
+        failures = HallCarvingTests.audit_mesh(self, mesh)['chandelier.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        self.assertNotIn('floating', failures)
+        self.assertNotIn('primitive', failures)
+        glow = FireboxTests.faces_by_material(mesh)['glow']
+        pts = [p for f in glow for p in f]
+        # four globes, one per quadrant round the hub, below the ceiling
+        quadrants = {(p[0] > 5000, p[2] > 5000) for p in pts}
+        self.assertEqual(len(quadrants), 4)
+        self.assertTrue(all(p[1] > -4400 for p in pts))
+
     def test_lantern_wall_lamp_is_closed_and_hangs_off_its_wall(self):
         for wall, line in (('west', 1764), ('east', 7074), ('north', 8136), ('south', 2250)):
             _, mesh = build(f'[[wall_lamp]]\nwall = "{wall}"\nat = [-2500, 5000]\nstyle = "lantern"\n')

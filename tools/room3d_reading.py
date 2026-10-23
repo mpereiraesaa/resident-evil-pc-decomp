@@ -2289,6 +2289,9 @@ class Builder:
             if ch.get("style") == "candle":
                 furniture.candle_chandelier(mesh, ch, self.use)
                 continue
+            if ch.get("style") == "globes":
+                furniture.globe_chandelier(mesh, ch, self.use)
+                continue
             mesh.cylinder(cx, cz, 22, ceiling, gy - 700, iron, segments=6, caps=False)
             mesh.cylinder(cx, cz, 180, ceiling, ceiling + 60, iron, segments=10)
             hub_top, hub_bottom = gy - 700, gy - 420

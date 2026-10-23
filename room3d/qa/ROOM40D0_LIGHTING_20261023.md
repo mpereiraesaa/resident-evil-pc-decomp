@@ -88,3 +88,19 @@ After merging main 6f53132 and selecting only the reviewed basement
 profile/QA commits, 215 relevant checks passed in 69.881 s; Windows
 cross-build, platform boundary and diff checks passed. No src or build-list
 change from the current installed packed-mip runtime.
+
+## Installation and cleanup
+
+Verified five-file lighting-only install from main def11ef5630814bc14d81e62cb706d2881d2064b.
+Sixteen owner inputs unchanged. Variant exact-cache check: 60.918 ms.
+Installed SHA256:
+
+- `mods/Stage4/room40d0.lights`: `311cde6f875f5c9fcc344c6dc9c37bd04561b0f62029ab0556ad16d99edb74bb`
+- `mods/Stage4/room40d1.lights`: `311cde6f875f5c9fcc344c6dc9c37bd04561b0f62029ab0556ad16d99edb74bb`
+- `mods/Stage4/room40d0.lighting.json`: `9aa3345497ed5fc94aee1bcf2c2cdc97662b351ead8c32046f362b4cc28b4a9d`
+- `mods/Stage4/room40d1.lighting.json`: `9aa3345497ed5fc94aee1bcf2c2cdc97662b351ead8c32046f362b4cc28b4a9d`
+- `lighting-cache/room-v1-1037e840-c6345b30.bin`: `65e35c74f66c6669c18c3a922ad6d12df991beab96c282331f04b5f0d8ee035d`
+
+Rollback preimages existed only in memory; no retained backup. Completed
+review staging, captures, logs and copied fixtures removed (285068018 bytes).
+Canonical assets, installed cache and reusable QA tools retained.

@@ -11,102 +11,93 @@ room = "ROOM5000"
 title = "Laboratory entry"
 seed = 5000
 backdrop = [4]
-# Bare concrete, braces and rails sample their own grain so nearby silhouettes
-# do not land on them. Doors, grating and the tank retain their projected art.
-unpainted = ["concrete", "concrete.ceiling", "iron.brace", "rust", "rust.tank.side", "rust.tank.lower", "steel", "steel.dark", "steel.handtruck", "steel.vent"]
-projection = { min_sharpness = 0.008, tile_fade = 800 }
-# Camera 3's overhead art shifts these doors relative to camera 2's frontal
-# view. Keep each panel coherent instead of splicing two door/sign positions.
-projection_cameras = { "double_door.lab" = [2], "grating.mesh" = [2], "rust.tank" = [3] }
-
-[[exemplar]]
-material = "iron.brace"
-camera = 1
-at = [10990, -2975, 7900]
-a = [10990, -2975, 7950]
-b = [10990, -3025, 7900]
-side = 400
-
-[[exemplar]]
-material = "steel.handtruck"
-camera = 3
-at = [3300, -1400, 6100]
-a = [3700, -1400, 6100]
-b = [3300, -1800, 6100]
-side = 600
-
-[[exemplar]]
-material = "concrete.floor"
-camera = 2
-at = [5000, 0, 9000]
-side = 2400
-
-
-
-# Bare concrete and metal surfaces must not inherit braces, signs or handles
-# painted into another camera's background. These donors contain only grain.
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family, made
+# with texgen from this room's HD art (build/texgen/lab5000.py): lab-wall
+# (smooth pale poured concrete with hairline scribbles, from cam 1's east
+# wall rectified frontally), lab-floor (scuffed grey concrete, top-down from
+# cam 2), lab-rust (rust-orange painted steel) and lab-mesh (the orange
+# expanded-metal grilles). The one-of-a-kind details come from the HD art
+# (build/texgen/room5000.py): the X-braced double door and the two mesh
+# panels with their plaques (cam 2), the tank's lettered front (cam 3, its
+# hidden X redrawn), the lift's floor plate (cam 0), the vent (cam 2).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: smooth pale concrete (cams 0-3)
 material = "concrete"
-camera = 1
-at = [11046, -3100, 11000]
-a = [11046, -3100, 11300]
-b = [11046, -3400, 11000]
-side = 1000
-[[exemplar]]
+texture = "lab-wall"
+tile = 3000
+gain = 0.85
+contrast = 0.5
+[[exemplar]]        # the ceiling
 material = "concrete.ceiling"
-like = "concrete"
-[[exemplar]]
-material = "steel"
-like = "steel.handtruck"
-[[exemplar]]
-material = "steel.dark"
-like = "steel.handtruck"
-[[exemplar]]
-material = "double_door.lab"
-camera = 3
-at = [3300, -1400, 6100]
-a = [3700, -1400, 6100]
-b = [3300, -1800, 6100]
-side = 600
-[[exemplar]]
-material = "grating.mesh"
-camera = 2
-at = [2258, -3007, 7021]
-a = [2258, -3007, 7607]
-b = [2258, -3514, 7021]
-side = 550
-[[exemplar]]
-material = "rust.tank"
-camera = 3
-at = [5801, -4378, 5881]
-a = [5541, -4378, 5732]
-b = [5801, -4678, 5881]
-side = 600
+texture = "lab-wall"
+tile = 3000
+gain = 0.5
+contrast = 0.5
+[[exemplar]]        # the floor: scuffed grey concrete (cams 1, 2)
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 3000
+gain = 0.8
+contrast = 0.45
+[[exemplar]]        # posts, the lift cage, the tank's sides: rust-orange painted steel
+material = "rust"
+texture = "lab-rust"
+tile = 1500
+gain = 0.85
 [[exemplar]]
 material = "rust.tank.side"
-like = "rust.tank"
-[[exemplar]]
+texture = "lab-rust"
+tile = 2000
+gain = 0.7
+[[exemplar]]        # the tank's dark lower coating (cams 2, 3)
 material = "rust.tank.lower"
-camera = 3
-at = [7468, -1223, 5901]
-a = [7204, -1223, 6044]
-b = [7468, -1523, 5901]
-side = 600
+texture = "lab-rust"
+tile = 2000
+gain = 0.3
+[[exemplar]]        # the red rail on the west and south walls
+material = "rust.red"
+texture = "lab-rust"
+tile = 1500
+gain = 0.6
+[[exemplar]]        # X-braces: dark iron (cam 1)
+material = "iron.brace"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # pipes, door frames, trims: pale steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the pipes: pale grey paint (cam 1)
+material = "steel.pipe"
+texture = "lab-wall"
+tile = 1200
+gain = 1.05
+contrast = 0.3
+[[exemplar]]        # the cabinet and the hand truck: dark grey steel
+material = "steel.dark"
+texture = "armour-steel"
+tile = 1200
+gain = 0.4
 [[exemplar]]
-material = "rust"
-camera = 1
-at = [10930, -2600, 11600]
-a = [10930, -2600, 11700]
-b = [10930, -2700, 11600]
-side = 600
-
+material = "steel.handtruck"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # door leaves behind their pictures
+material = "double_door.lab"
+texture = "armour-steel"
+tile = 1200
+gain = 0.7
 [[exemplar]]
-material = "steel.vent"
-camera = 2
-at = [4500, -1200, 5550]
-a = [5100, -1200, 5550]
-b = [4500, -1800, 5550]
-side = 600
+material = "grating.mesh"
+texture = "lab-mesh"
+tile = 800
+gain = 0.9
 
 [shell]
 floor = 0
@@ -119,13 +110,14 @@ trim = "steel"
 cell = 800
 
 [materials]
-concrete = { color = [0.62, 0.62, 0.60], stains = 0.5 }
-"concrete.floor" = { color = [0.52, 0.52, 0.50], stains = 0.5 }
-"concrete.ceiling" = { color = [0.36, 0.36, 0.34], stains = 0.3 }
+concrete = [0.62, 0.62, 0.60]
+"concrete.floor" = [0.52, 0.52, 0.50]
+"concrete.ceiling" = [0.36, 0.36, 0.34]
 "double_door.lab" = [0.46, 0.42, 0.40]
 "grating.mesh" = [0.66, 0.32, 0.10]
 "grating.plate" = [0.58, 0.58, 0.56]
 steel = [0.56, 0.58, 0.60]
+"steel.pipe" = [0.70, 0.70, 0.68]
 "steel.handtruck" = [0.26, 0.27, 0.25]
 "steel.vent" = [0.12, 0.12, 0.12]
 "steel.dark" = [0.22, 0.22, 0.22]
@@ -145,6 +137,8 @@ ambient = [0.17, 0.17, 0.16]
 box = [2188, 5454, 11046, 13714]
 [[zone]]            # lift bay
 box = [8676, 2030, 11046, 5454]
+[[zone]]            # the tank's niche south of the hall: the tank (collision circle 5, centre z 4400) stands half behind the hall's south line (cams 2, 3 see the wall behind it)
+box = [4850, 2600, 8676, 5454]
 wall_materials = { west = "rust" }
 
 [[door]]            # grey double door
@@ -153,18 +147,21 @@ span = [8670, 11280]
 top = -4300
 material = "double_door.lab"
 frame = "steel"
+art_picture = "gh-labdoor-5000"   # cam 2: grey X-braced leaves, a bar handle
 [[door]]            # orange mesh panel (XD-R B.1 plaque)
 wall = "west"
 span = [6480, 8560]
 top = -4600
 material = "grating.mesh"
 frame = "rust"
+art_picture = "gh-mesh-xdr-5000"   # cam 2: orange mesh, the XD-R B.1 plaque
 [[door]]            # orange mesh panel (emergency exit)
 wall = "west"
 span = [11490, 13450]
 top = -4600
 material = "grating.mesh"
 frame = "rust"
+art_picture = "gh-mesh-exit-5000"   # cam 2: orange mesh, the emergency exit sign
 
 [[object]]          # red rail along the west and south walls
 kind = "wall_band"
@@ -177,44 +174,22 @@ rail = false
 kind = "wall_band"
 wall = "south"
 line = 5454
-span = [2188, 8676]
+span = [2188, 4850]   # to the tank's niche
 y = [-4450, -4330]
 material = "rust.red"
 rail = false
 
-[[object]]          # the XD-R B.1 tank (collision circle 5)
+[[object]]          # the XD-R B.1 tank (collision circle 5): its lettered front a picture (cam 3)
 kind = "cylinder"
 at = [6652, 4400]
 radius = 1708
 top = -6000
 bottom = -1700
 material = "rust.tank.side"
-segments = 20
-[[object]]
-kind = "cylinder"
-at = [6652, 4400]
-radius = 1714
-top = -6000
-bottom = -1700
-material = "rust.tank"
-segments = 20
-group = "tank.art"
-# The frontal facets carry the printed labels. Adjacent curved sides keep
-# clean tank rust from native camera 3 x87..102/y16..32, without text fragments.
-art_arc = [54, 126]
+segments = 24
+art_arc = [46, 124]
 side_material = "rust.tank.side"
-# Cameras 1/2 place the printed labels at different heights in their art.
-# Their original fixed frame paints the clean base; the free view keeps this
-# six-unit offset skin, so labels do not duplicate in the wide side margins.
-[[hide]]
-camera = 0
-groups = ["tank.art"]
-[[hide]]
-camera = 1
-groups = ["tank.art"]
-[[hide]]
-camera = 2
-groups = ["tank.art"]
+picture = "gh-tank-5000"
 # The lower dark coating begins below the printed placard in all three views.
 # The wire stays in the artwork; guessed hoops cross it differently per view.
 [[object]]
@@ -223,7 +198,7 @@ at = [6652, 4400]
 radius = 1708
 top = -1700
 material = "rust.tank.lower"
-segments = 20
+segments = 24
 # The narrow black vent housing is visible beside the tank in camera 2.
 # Its front projects to x45..60, y100..149 in the original 320x240 art.
 [[object]]
@@ -239,6 +214,7 @@ span = [4450, 5100]
 y = [-2350, -100]
 material = "steel.vent"
 frame = "iron.brace"
+picture = "gh-vent-5000"
 
 [[object]]          # grey cabinet west of the tank (placed from cameras 2 and 3)
 kind = "box"
@@ -251,6 +227,7 @@ omit = ["bottom", "south"]
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, 0, 6200]
 to = [3900, -600, 6200]
 radius = 60
@@ -258,6 +235,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, -600, 6200]
 to = [3900, -740, 6270]
 radius = 60
@@ -265,6 +243,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, -740, 6270]
 to = [3900, -800, 6400]
 radius = 60
@@ -272,6 +251,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, -800, 6400]
 to = [3900, -800, 6600]
 radius = 60
@@ -279,6 +259,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, -800, 6600]
 to = [3900, -740, 6730]
 radius = 60
@@ -286,6 +267,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, -740, 6730]
 to = [3900, -600, 6800]
 radius = 60
@@ -293,6 +275,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3900, -600, 6800]
 to = [3900, 0, 6800]
 radius = 60
@@ -300,6 +283,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, 0, 6200]
 to = [4700, -600, 6200]
 radius = 60
@@ -307,6 +291,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, -600, 6200]
 to = [4700, -740, 6270]
 radius = 60
@@ -314,6 +299,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, -740, 6270]
 to = [4700, -800, 6400]
 radius = 60
@@ -321,6 +307,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, -800, 6400]
 to = [4700, -800, 6600]
 radius = 60
@@ -328,6 +315,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, -800, 6600]
 to = [4700, -740, 6730]
 radius = 60
@@ -335,6 +323,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, -740, 6730]
 to = [4700, -600, 6800]
 radius = 60
@@ -342,6 +331,7 @@ material = "steel.handtruck"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4700, -600, 6800]
 to = [4700, 0, 6800]
 radius = 60
@@ -351,12 +341,21 @@ material = "steel.handtruck"
 kind = "rug"
 box = [8800, 2150, 10950, 4450]
 material = "grating.plate"
-[[object]]          # pipe along the top of the east wall
+picture = "gh-liftplate-5000"   # cam 0: two bolted plates with diamond-grid panels
+[[object]]          # two pale painted pipes along the top of the east wall, under the ceiling (cam 1)
 kind = "pipe"
-from = [10850, -5650, 13714]
-to = [10850, -5650, 3600]
-radius = 160
-material = "steel"
+from = [10820, -5800, 13714]
+to = [10820, -5800, 3600]
+radius = 170
+segments = 16
+material = "steel.pipe"
+[[object]]
+kind = "pipe"
+from = [10450, -5830, 13714]
+to = [10450, -5830, 3600]
+radius = 150
+segments = 16
+material = "steel.pipe"
 [[column]]
 at = [10930, 2150]
 top = -6000
@@ -395,60 +394,70 @@ material = "rust"
 square = true
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 2030]
 to = [10990, -5500, 4800]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 4800]
 to = [10990, -5500, 2030]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 4800]
 to = [10990, -5500, 6900]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 6900]
 to = [10990, -5500, 4800]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 6900]
 to = [10990, -5500, 9400]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 9400]
 to = [10990, -5500, 6900]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 9400]
 to = [10990, -5500, 11600]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 11600]
 to = [10990, -5500, 9400]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 11600]
 to = [10990, -5500, 13714]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 13714]
 to = [10990, -5500, 11600]
 radius = 45
@@ -467,24 +476,28 @@ material = "rust"
 square = true
 [[object]]
 kind = "pipe"
+segments = 16
 from = [8676, 0, 2090]
 to = [9860, -5500, 2090]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [9860, 0, 2090]
 to = [8676, -5500, 2090]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [9860, 0, 2090]
 to = [11046, -5500, 2090]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [11046, 0, 2090]
 to = [9860, -5500, 2090]
 radius = 45

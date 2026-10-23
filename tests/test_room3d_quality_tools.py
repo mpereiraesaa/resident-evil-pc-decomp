@@ -1066,16 +1066,17 @@ class StretchTests(unittest.TestCase):
         self.assertEqual(leaf['origin'][0], 7074 - 140)     # painted where the cameras saw the door, before its casing
 
     def test_layout_sidecar_written(self):
+        # Synthetic geometry must not discover a production lighting profile.
         with tempfile.TemporaryDirectory() as tmp:
-            reading = Path(tmp) / 'ROOM4020.toml'
-            reading.write_text('room = "ROOM4020"\nseed = 1\nstretch_x = [[7000, 1000]]\n[shell]\nfloor = 0\n'
+            reading = Path(tmp) / 'ROOMTEST.toml'
+            reading.write_text('room = "ROOMTEST"\nseed = 1\nstretch_x = [[7000, 1000]]\n[shell]\nfloor = 0\n'
                                'ceiling = -4200\n[[zone]]\nbox = [1764, 2250, 7074, 8136]\n')
             from room3d_reading import build_reading
             try:
                 build_reading(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT', Path(tmp) / 'out')
             except SystemExit:
                 pass
-            self.assertEqual((Path(tmp) / 'out' / 'room4020.layout').read_text(), 'RE1LAYOUT 1\nstretch_x 7000 1000\n')
+            self.assertEqual((Path(tmp) / 'out' / 'roomtest.layout').read_text(), 'RE1LAYOUT 1\nstretch_x 7000 1000\n')
 
     def test_action_zones_go_to_the_layout_in_original_coordinates(self):
         from room3d_reading import action_zone_lines
@@ -1096,16 +1097,16 @@ class StretchTests(unittest.TestCase):
     def test_action_zone_layout_without_widening_and_not_inherited(self):
         from room3d_reading import build_reading, load_reading
         with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp) / 'ROOM4020.toml'
-            base.write_text('room = "ROOM4020"\nseed = 1\n[[action_zone]]\nslot = 3\nx = 2000\nz = 3000\nwidth = 800\n'
+            base = Path(tmp) / 'ROOMTEST.toml'
+            base.write_text('room = "ROOMTEST"\nseed = 1\n[[action_zone]]\nslot = 3\nx = 2000\nz = 3000\nwidth = 800\n'
                             'depth = 400\n[shell]\nfloor = 0\nceiling = -4200\n[[zone]]\nbox = [1764, 2250, 7074, 8136]\n')
             try:
                 build_reading(base, ASSETS / 'Stage4' / 'ROOM4020.RDT', Path(tmp) / 'out')
             except SystemExit:
                 pass
-            self.assertEqual((Path(tmp) / 'out' / 'room4020.layout').read_text(), 'RE1LAYOUT 1\nzone 3 2000 3000 800 400\n')
-            upper = Path(tmp) / 'ROOM4030.toml'
-            upper.write_text('room = "ROOM4030"\nbase = { reading = "ROOM4020", y = 6800 }\n')
+            self.assertEqual((Path(tmp) / 'out' / 'roomtest.layout').read_text(), 'RE1LAYOUT 1\nzone 3 2000 3000 800 400\n')
+            upper = Path(tmp) / 'ROOMUPPR.toml'
+            upper.write_text('room = "ROOMUPPR"\nbase = { reading = "ROOMTEST", y = 6800 }\n')
             self.assertNotIn('action_zone', load_reading(upper))   # slots belong to one RDT room
 
 
@@ -1252,7 +1253,8 @@ class BellLampTests(unittest.TestCase):
 class CompactObjTests(unittest.TestCase):
     """`compact_obj = true` (Codex #226): a lossless indexed OBJ export."""
 
-    ROOM = ('room = "ROOM4020"\nseed = 1\n{extra}[shell]\nfloor = 0\nceiling = -4200\n[[zone]]\n'
+    # Reserve a synthetic name; the RDT below still supplies real geometry.
+    ROOM = ('room = "ROOMTEST"\nseed = 1\n{extra}[shell]\nfloor = 0\nceiling = -4200\n[[zone]]\n'
             'box = [1764, 2250, 7074, 8136]\n[[object]]\nkind = "box"\nbox = [3000, 4000, 3600, 4600]\ntop = -800\n')
 
     @staticmethod
@@ -1278,10 +1280,10 @@ class CompactObjTests(unittest.TestCase):
     def build_text(self, tmp, extra):
         from room3d_reading import build_reading
         Path(tmp).mkdir(exist_ok=True)
-        reading = Path(tmp) / 'ROOM4020.toml'
+        reading = Path(tmp) / 'ROOMTEST.toml'
         reading.write_text(self.ROOM.format(extra=extra))
         build_reading(reading, ASSETS / 'Stage4' / 'ROOM4020.RDT', Path(tmp) / 'out')
-        return (Path(tmp) / 'out' / 'room4020.obj').read_text()
+        return (Path(tmp) / 'out' / 'roomtest.obj').read_text()
 
     def test_lines_interned_and_faces_remapped_in_order(self):
         from room3d_reading import compact_obj_lines
@@ -1319,9 +1321,9 @@ class CompactObjTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
                 self.build_text(tmp, 'compact_obj = 1\n')
-            (Path(tmp) / 'ROOM4020.toml').write_text(self.ROOM.format(extra='compact_obj = true\n'))
-            (Path(tmp) / 'ROOM4030.toml').write_text('room = "ROOM4030"\nbase = { reading = "ROOM4020", y = 0 }\n')
-            self.assertIs(load_reading(Path(tmp) / 'ROOM4030.toml')['compact_obj'], True)
+            (Path(tmp) / 'ROOMTEST.toml').write_text(self.ROOM.format(extra='compact_obj = true\n'))
+            (Path(tmp) / 'ROOMUPPR.toml').write_text('room = "ROOMUPPR"\nbase = { reading = "ROOMTEST", y = 0 }\n')
+            self.assertIs(load_reading(Path(tmp) / 'ROOMUPPR.toml')['compact_obj'], True)
 
 
 class RealDoorTests(unittest.TestCase):

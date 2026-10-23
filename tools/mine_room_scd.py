@@ -59,7 +59,7 @@ CMDS = {
     0x1c: ('room_light_fade_set', 5, ""),
     0x1d: ('equipped_item_test', 1, ""),
     0x1e: ('voice_play', 3, ""),
-    0x1f: ('omodel_set', 3, ""),
+    0x1f: ('omodel_set', 27, "28 bytes total - cmd_omodel_set (0x00461ac0) adds0x1c"),
     0x20: ('player_pos_set', 13, ""),
     0x21: ('enemy_pos_set', 13, ""),
     0x22: ('item_count_test', 3, ""),

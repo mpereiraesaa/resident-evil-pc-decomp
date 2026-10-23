@@ -2,13 +2,13 @@
 # RC4046 is a close-up of that same machine, not another room or camera volume.
 inherit = "_MANSION"
 source = "ROOM4040"
-ambient = [0.055, 0.047, 0.034]
-exposure = 1.45
+ambient = [0.075, 0.065, 0.048]
+exposure = 1.5
 fog = [0.000001, 0.030, 0.025, 0.018, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
-fixture_intensity = 3.2
-fixture_min_reach = 8500
+fixture_intensity = 4.8
+fixture_min_reach = 9500
 fixture_reach_scale = 1.15
 fixture_radius = 100
 tint = [1.0, 1.0, 1.0]

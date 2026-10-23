@@ -1,0 +1,141 @@
+{
+  "scope": "Original-PC-background decoder correction, not runtime/gameplay acceptance",
+  "source_evidence": [
+    "src/game/Room3D.cpp: background fallback reads w*h words from offset20",
+    "src/game/Room.cpp: full320x240 display bitmap"
+  ],
+  "cases": [
+    {
+      "pak": "assets/USA/Stage1/RC1110.pak",
+      "pak_sha256": "d0550b8c0975fbd53aaca310ec2ef78a9f9688a4194de0f77b883a776787fb4d",
+      "decoded_sha256": "291dce365f99b5bbdb8bb296943328dd4f90ad9f76f38fd9a1125c9b2906bf76",
+      "pixels": 76800,
+      "dimensions": [
+        320,
+        240
+      ],
+      "consumed_bytes": 153620,
+      "rgb_sha256": "4dab0264984e07c036451e098ee5c384e9994bddd79045845e2c974bd87ed3fc",
+      "tail_six_rgb": [
+        [
+          16,
+          8,
+          8
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          16,
+          8,
+          0
+        ],
+        [
+          0,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          8
+        ]
+      ]
+    },
+    {
+      "pak": "assets/USA/Stage1/RC10C5.pak",
+      "pak_sha256": "ac9379e6cd6a75dfa4036390f9d36c8fb2af0bd4d0347edb54f3293a6ca1c45b",
+      "decoded_sha256": "489a569acfb89ca68478303b4bdefb8142ae727e7fa33714c5e21e01daf15dec",
+      "pixels": 76800,
+      "dimensions": [
+        320,
+        240
+      ],
+      "consumed_bytes": 153620,
+      "rgb_sha256": "72d356827bf4ad98b8d73db12e39a56061ad84298e9b5fae64a3cc051010cc03",
+      "tail_six_rgb": [
+        [
+          41,
+          41,
+          32
+        ],
+        [
+          24,
+          24,
+          16
+        ],
+        [
+          32,
+          32,
+          24
+        ],
+        [
+          49,
+          49,
+          41
+        ],
+        [
+          41,
+          41,
+          32
+        ],
+        [
+          41,
+          41,
+          32
+        ]
+      ]
+    },
+    {
+      "pak": "assets/USA/Stage2/RC2030.pak",
+      "pak_sha256": "b433edefe0772b7e423ecbd5661eeb79cf0a77a5d2c7bbdc9b4a643149ec1056",
+      "decoded_sha256": "9728e14995131b111d1c079c87d31c0dca874c28ec3c922270ad15cdf7e926fb",
+      "pixels": 76800,
+      "dimensions": [
+        320,
+        240
+      ],
+      "consumed_bytes": 153620,
+      "rgb_sha256": "e655437a42321c84e25a6e0c4b81893173b5db29a57f29617d8e9b401de81b66",
+      "tail_six_rgb": [
+        [
+          65,
+          74,
+          65
+        ],
+        [
+          65,
+          65,
+          65
+        ],
+        [
+          57,
+          65,
+          57
+        ],
+        [
+          74,
+          82,
+          74
+        ],
+        [
+          57,
+          65,
+          57
+        ],
+        [
+          65,
+          74,
+          74
+        ]
+      ]
+    }
+  ]
+}

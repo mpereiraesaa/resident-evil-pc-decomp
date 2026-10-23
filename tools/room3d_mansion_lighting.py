@@ -54,7 +54,7 @@ def sconce_emitters(entry, wall_point, inward):
         scale=float(entry.get('scale',1))
         return [[x+(dx*270-dz*side*270)*scale,y-228*scale,
                  z+(dz*270+dx*side*270)*scale] for side in (-1,1)]
-    if entry.get('style') not in (None,''):
+    if entry.get('style') not in (None,'','bare_candles'):
         return None
     sides=(-1,0,1) if entry.get('candles',3)==3 else (0,)
     return [[x+dx*300-dz*side*240,y-(340 if side==0 else 220),

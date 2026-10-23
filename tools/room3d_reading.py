@@ -1121,8 +1121,17 @@ def skirting_box(mesh, side, fixed, a, b, height, depth, material, floor=0, rais
 
 
 # ------------------------------------------------------------------- kinds --
+def art_source_mode(reading):
+    """Explicit source selection; legacy readings retain the HD path."""
+    mode = reading.get("art_source", "hd")
+    if not isinstance(mode, str) or mode not in ("hd", "original"):
+        raise ValueError("art_source must be hd or original")
+    return mode
+
+
 class Builder:
     def __init__(self, reading, rdt):
+        art_source_mode(reading)
         self.rdt_path = Path(rdt)
         self.reading = reading
         self.room = survey(rdt)
@@ -1187,7 +1196,7 @@ class Builder:
                                                or not math.isfinite(v) or v <= 0 for v in e["tile"])):
                     raise ValueError("exemplar tile needs one size or two finite positive sizes [across, up]")
                 if "grout" in e:
-                    raise ValueError("exemplar grout needs a single square tile size")
+                    _library_grout_sizes(e)
                 tile = tuple(float(v) for v in e["tile"])
                 side = tile[0]
             else:
@@ -2231,6 +2240,28 @@ class Builder:
                 details.emit_twin_globe_lamp(mesh, (x, y, z), (float(dx), float(dz)), self.use,
                                              glass=s.get("glass", "glow"), scale=s.get("scale", 1.0))
                 continue
+            if s.get("style") == "bare_candles":
+                # Original tiger-alcove fixture: bare wax candles, no shade.
+                if (isinstance(s.get("candles", 3), bool) or not isinstance(s.get("candles", 3), int)
+                        or s.get("candles", 3) not in (1, 3)):
+                    raise ValueError("bare_candles requires one or three candles")
+                wax, wick = self.use(s.get("wax", "paper")), self.use(s.get("wick", "iron"))
+                mesh.tube((x, y, z), (x + dx * 24, y, z + dz * 24), 100, brass, segments=16)
+                hub = (x + dx * 110, y + 120, z + dz * 110)
+                mesh.tube((x + dx * 24, y + 80, z + dz * 24), hub, 24, brass, segments=16)
+                for side in ((-1, 0, 1) if s.get("candles", 3) == 3 else (0,)):
+                    ax, az = x + dx * 300 - dz * side * 240, z + dz * 300 + dx * side * 240
+                    cup_y = y - (120 if side == 0 else 0)
+                    elbow = (ax, y + 120, az)
+                    mesh.tube(hub, elbow, 18, brass, segments=16)
+                    mesh.tube(elbow, (ax, cup_y + 10, az), 18, brass, segments=16)
+                    mesh.lathe(ax, az, [(20, cup_y + 25), (58, cup_y - 5),
+                               (58, cup_y - 25), (22, cup_y - 30)], brass, segments=16)
+                    mesh.cylinder(ax, az, 20, cup_y - 180, cup_y - 30, wax, segments=16)
+                    mesh.cylinder(ax, az, 4, cup_y - 200, cup_y - 175, wick, segments=16)
+                    mesh.sphere((ax, cup_y - 220, az), 18, glow,
+                                rings=8, segments=16, stretch=1.5, precision=2)
+                continue
             candles = s.get("candles", 3)
             # Brass backplate on the wall, an arm from it to each candle cup
             # (the arms connect: a cup never floats), a candle in each cup
@@ -2294,6 +2325,18 @@ class Builder:
             if ch.get("style") == "globes":
                 furniture.globe_chandelier(mesh, ch, self.use)
                 continue
+            # Port addition: a fixture may have its own orb material/density.
+            # Defaults retain the old mesh bytes; this never changes the rig.
+            globe_name = ch.get("globe_material", "glow")
+            globe_rings = ch.get("globe_rings", 6)
+            globe_segments = ch.get("globe_segments", 10)
+            if not isinstance(globe_name, str) or not globe_name:
+                raise ValueError("globe_material must name a room material")
+            for key, value, minimum, maximum in (("globe_rings", globe_rings, 2, 128),
+                                                  ("globe_segments", globe_segments, 3, 256)):
+                if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+                    raise ValueError(f"{key} must be an integer in {minimum}..{maximum}")
+            globe_material = self.use(globe_name)
             mesh.cylinder(cx, cz, 22, ceiling, gy - 700, iron, segments=6, caps=False)
             mesh.cylinder(cx, cz, 180, ceiling, ceiling + 60, iron, segments=10)
             hub_top, hub_bottom = gy - 700, gy - 420
@@ -2310,7 +2353,8 @@ class Builder:
                     mesh.box((min(a[0], b[0]) - 18, min(a[1], b[1]) - 18, min(a[2], b[2]) - 18),
                              (max(a[0], b[0]) + 18, max(a[1], b[1]) + 18, max(a[2], b[2]) + 18), iron)
                 mesh.cylinder(gx, gz, 70, gy + 180, gy + 300, brass, segments=8)
-                mesh.sphere((gx, gy, gz), ch.get("globe_radius", 230), glow, rings=6, segments=10)
+                mesh.sphere((gx, gy, gz), ch.get("globe_radius", 230), globe_material,
+                            rings=globe_rings, segments=globe_segments)
 
     def column(self, x, z, top, base=None, radius=520, material="stone", square=False,
                pedestal=None, capital="tuscan", recess=None):
@@ -4139,7 +4183,9 @@ class ArtSource:
 
     def __init__(self, builder, rdt):
         from room3d_render import default_hd_root
-        self.builder, self.rdt, self.hd_root = builder, Path(rdt), default_hd_root()
+        self.mode = art_source_mode(builder.reading)
+        self.builder, self.rdt = builder, Path(rdt)
+        self.hd_root = default_hd_root() if self.mode == "hd" else None
         self.own = builder.reading["room"]
         self.art = {}
 
@@ -4162,9 +4208,32 @@ class ArtSource:
     def image(self, room, index):
         from room3d_render import art_path, load_rgb
         room = room or self.own
+        if self.mode == "original" and (
+                not isinstance(room, str) or not re.fullmatch(r"ROOM[1-7][0-9A-F]{3}", room)
+                or isinstance(index, bool) or not isinstance(index, (int, np.integer))
+                or not 0 <= index <= 255):
+            raise ValueError("original art needs a room identity and integer camera index")
         if (room, index) not in self.art:
-            path = art_path(int(room[4]), int(room[5:7], 16), index, self.hd_root, None)
-            self.art[(room, index)] = load_rgb(path) if path else None
+            if self.mode == "original":
+                from pak_view import PakDecoder, parse_tim
+                stage = int(room[4])
+                file_stage = stage - 5 if stage > 5 else stage
+                path = self.rdt.parents[1] / f"Stage{file_stage}" / f"RC{file_stage}{room[5:7]}{index:X}.pak"
+                if path.is_file():
+                    raw = path.read_bytes()
+                    if raw[:4] != b'\x10\x00\x00\x00':
+                        raw = PakDecoder(raw).run()
+                    pixels, width, height, _, _ = parse_tim(raw, 0)
+                    if width <= 0 or height <= 0 or len(pixels) != width * height:
+                        raise ValueError("incomplete original background")
+                    # Preserve native pixels and dimensions. Sampling already
+                    # maps image dimensions onto the logical camera viewport.
+                    self.art[(room, index)] = np.asarray([p[:3] for p in pixels], dtype=np.float32).reshape(height, width, 3)
+                else:
+                    self.art[(room, index)] = None
+            else:
+                path = art_path(int(room[4]), int(room[5:7], 16), index, self.hd_root, None)
+                self.art[(room, index)] = load_rgb(path) if path else None
         return self.art[(room, index)]
 
 
@@ -4254,7 +4323,7 @@ def _checker_tile(tile, e, source, cameras, build_patch_texture, namespace):
     return np.concatenate([top, bottom], axis=0)
 
 
-def _library_grout(pixels, e):
+def _scalar_library_grout(pixels, e):
     """Joints on a library texture (exemplar `grout = {width, color,
     every}`): one slab per texture, its joint round the edge (half on each
     side as it wraps); with `every` (room units) the texture holds
@@ -4290,6 +4359,81 @@ def _library_grout(pixels, e):
                 out[np.ix_(rows, cols)] *= 1.0 + tones * rng.uniform(-1.0, 1.0)
         for y in starts:
             rows = [(y + i) % n for i in range(-half, half)]
+            out[np.ix_(rows, cols)] = color
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+
+def _library_grout_sizes(e):
+    """Validate physical [across, up] periods and optional per-axis widths."""
+    def pair(value, name):
+        values = value if isinstance(value, (list, tuple)) else [value, value]
+        if (len(values) != 2 or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                                  or not math.isfinite(v) or v <= 0 for v in values)):
+            raise ValueError(f"library grout {name} needs one or two finite positive numbers")
+        return tuple(float(v) for v in values)
+    g = e.get("grout")
+    if not isinstance(g, dict) or "width" not in g:
+        raise ValueError("library grout needs {width, color}")
+    tile = pair(e.get("tile"), "tile")
+    width = pair(g["width"], "width")
+    every = pair(g.get("every", tile), "every")
+    if any(w >= min(t, step) for w, t, step in zip(width, tile, every)):
+        raise ValueError("library grout width must be smaller than its tile and joint spacing")
+    color = g.get("color", (30, 30, 30))
+    if (not isinstance(color, (list, tuple)) or len(color) != 3
+            or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                   or not math.isfinite(v) or not 0 <= v <= 255 for v in color)):
+        raise ValueError("library grout color needs three finite 0..255 values")
+    if not isinstance(g.get("boards", False), bool):
+        raise ValueError("library grout boards must be boolean")
+    butts, tones = g.get("butts", 1), g.get("tones", 0.0)
+    if isinstance(butts, bool) or not isinstance(butts, int) or not 1 <= butts <= 256:
+        raise ValueError("library grout butts must be an integer in 1..256")
+    if isinstance(tones, bool) or not isinstance(tones, (int, float)) or not math.isfinite(tones) or not 0 <= tones <= 1:
+        raise ValueError("library grout tones must be finite in 0..1")
+    return tile, width, every, color
+
+
+def _library_grout(pixels, e):
+    """World-unit grout, including rectangular periods and per-axis width.
+    Existing scalar cases retain the original computation byte-for-byte.
+    Width is the full joint: half is placed at each side of a wrap boundary.
+    """
+    tile, width, every, color = _library_grout_sizes(e)
+    g = e["grout"]
+    if not any(isinstance(v, (list, tuple)) for v in (e["tile"], g["width"], g.get("every", e["tile"]))):
+        return _scalar_library_grout(pixels, e)
+    out = np.asarray(pixels, np.float32).copy()
+    if out.ndim != 3 or out.shape[2] != 3 or not min(out.shape[:2]):
+        raise ValueError("library grout pixels must be a nonempty RGB image")
+    height, across = out.shape[:2]
+    hx = max(1, int(round(width[0] / tile[0] * across / 2)))
+    hy = max(1, int(round(width[1] / tile[1] * height / 2)))
+    ratios = [t / step for t, step in zip(tile, every)]
+    if any(not math.isfinite(ratio) or ratio > resolution
+           for ratio, resolution in zip(ratios, (across, height))):
+        raise ValueError("library grout spacing is finer than the image can represent")
+    nx, ny = (max(1, int(round(ratio))) for ratio in ratios)
+    xs = sorted({(k * across // nx + i) % across for k in range(nx) for i in range(-hx, hx)})
+    out[:, xs] = color
+    if not g.get("boards"):
+        ys = sorted({(k * height // ny + i) % height for k in range(ny) for i in range(-hy, hy)})
+        out[ys, :] = color
+        return out.astype(np.uint8)
+    butts, tones = g.get("butts", 1), g.get("tones", 0.0)
+    rng = np.random.default_rng(nx * 7919 + butts)
+    for k in range(nx):
+        cols = range(k * across // nx + hx, (k + 1) * across // nx - hx)
+        starts = sorted(int(((k * 0.618 + 0.21) % 1.0 + m / butts + (rng.uniform(-0.12, 0.12) / butts if butts > 1 else 0.0)) % 1.0 * height)
+                        for m in range(butts))
+        if tones:
+            for m, y0 in enumerate(starts):
+                y1 = starts[(m + 1) % butts] + (height if m + 1 == butts else 0)
+                rows = [(y0 + i) % height for i in range(y1 - y0)]
+                out[np.ix_(rows, cols)] *= 1.0 + tones * rng.uniform(-1.0, 1.0)
+        for y in starts:
+            rows = [(y + i) % height for i in range(-hy, hy)]
             out[np.ix_(rows, cols)] = color
     return np.clip(out, 0, 255).astype(np.uint8)
 

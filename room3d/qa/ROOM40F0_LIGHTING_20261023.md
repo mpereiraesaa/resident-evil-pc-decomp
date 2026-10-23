@@ -105,3 +105,20 @@ The relinked main PE is b8c737da0801316f184a477f479b2fc99d039d52e9cfd42e273e6418
 all PE section hashes match the native929ec8c... runtime exactly (header
 timestamp differs). No executable replacement is part of this data-only
 lighting publication.
+
+## Verified installation and cleanup
+
+Five lighting files installed from main 16be3550338e54576ad3fe2474b54125cdcfe548.
+All23 frozen owner geometry/material inputs unchanged; no executable
+replacement. Paired exact-cache check hit in55.4228ms. Installed SHA256:
+
+- `mods/Stage4/room40f0.lights`: `399123aa9c3905509048aed1ff7d2596a0ef30da2255924235c62242b5393cba`
+- `mods/Stage4/room40f1.lights`: `399123aa9c3905509048aed1ff7d2596a0ef30da2255924235c62242b5393cba`
+- `mods/Stage4/room40f0.lighting.json`: `f804e4c7419d2befd4df92131be2fa09dcede4df1b1458f8bc0e9e3ffaf7fd65`
+- `mods/Stage4/room40f1.lighting.json`: `f804e4c7419d2befd4df92131be2fa09dcede4df1b1458f8bc0e9e3ffaf7fd65`
+- `lighting-cache/room-v1-b09792bf-924449e4.bin`: `c824f1998ac0768f7cbc84e763b93488a8fb4daef3d30b313c6972b071eb6eb4`
+
+Rollback preimages existed in memory only; no retained backup. Completed
+review staging/captures/logs removed (368101947 bytes); reusable native,
+preflight, measurement and install tools retained. This is source-profile
+component installation only; renderer and full-room limits remain above.

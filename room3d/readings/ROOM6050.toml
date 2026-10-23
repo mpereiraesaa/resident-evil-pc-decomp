@@ -351,14 +351,16 @@ marble = "marble.fire"
 
 # Shield and tapestries where cam3's art has them (its pixels cast back
 # onto the wall); the crossed swords are left to the art.
-[[object]]          # shield over the fireplace
-kind = "wall_band"
-wall = "west"
-span = [7780, 8715]
-y = [-4630, -3150]
+[[object]]          # sculpted fireplace crest: the shield (its art kept on the field), crossed swords, scroll cartouche
+kind = "library_mesh"
+asset = "sculpt-dining-crest"
+at = [2100, 8247]
+origin = "back"
+facing = "east"
+base = -1614
+height = 3042        # 1.3 x the asset: its shield lands on the art's span z 7780-8715, y -4630..-3150
 material = "wallpaper.shield"
-rail = false
-art = true          # static paint: the shield rectified from the art
+materials = { shield = "wallpaper.shield", border = "brass", steel = "iron", wood = "wood", scroll = "plaster.upper", small = "wood" }
 [[object]]          # red tapestries either side
 kind = "wall_band"
 wall = "west"

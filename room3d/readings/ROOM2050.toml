@@ -12,7 +12,7 @@ unpainted = ["iron", "lacquer.red", "shade", "brass"]
 static_paint = true   # one texture per material: projected, the art's armour smeared over the suits
 door_art = true
 static_gain = 1.6
-static_brightness = { "armor" = 0.5, "armor.dark" = 0.4 }
+static_brightness = { "armor" = 1.0, "armor.dark" = 0.4, "lacquer.leather" = 0.8 }
 vertex_headroom = true
 door_light = 1.0
 [[exemplar]]          # the grey brick, running bond (build/texgen/library/grey-brick-wall.png, cam2's colours;
@@ -32,11 +32,23 @@ tile = 3200
 side = 1600
 gain = 0.5
 grout = { width = 30, color = [24, 26, 24], every = 1600 }
-[[exemplar]]          # the suits' dark steel (build/texgen/library/armour-steel.png)
+[[exemplar]]          # the suits' polished steel (build/texgen/library/armour-steel.png), lit to the art's grey
 material = "armor"
 texture = "armour-steel"
 tile = 1200
 side = 600
+gain = 1.0
+[[exemplar]]          # the gloves' black leather (build/texgen/library/black-leather.png)
+material = "lacquer.leather"
+texture = "black-leather"
+tile = 600
+side = 300
+[[exemplar]]          # the carved medallions' grey stone (build/texgen/library/dining-marble-grey.png)
+material = "stone.medallion"
+texture = "dining-marble-grey"
+tile = 1100
+side = 550
+gain = 0.8
 [[exemplar]]
 material = "armor.dark"
 texture = "armour-steel"
@@ -76,6 +88,8 @@ trim = "stone"
 cell = 700
 
 [materials]
+"lacquer.leather" = [0.05, 0.045, 0.045]
+"stone.medallion" = [0.5, 0.5, 0.48]
 "brick.grey" = { color = [0.34, 0.38, 0.30], rows = 10, per_row = 4, stains = 0.4, tile = [2000, 1400] }
 "brick.back" = { color = [0.34, 0.38, 0.30], rows = 10, per_row = 4, stains = 0.4, tile = [2000, 1400] }
 "stone.tiles" = { color = [0.30, 0.32, 0.30], tile = [1600, 1600] }
@@ -168,150 +182,169 @@ art_camera = 2
 art_exclusive = true
 
 # The suits, one per block (helmet tops measured 3350-3750 over the plinth)
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [2980, 3700]
+height = 5000
 base = -530
-height = 3500
 facing = "north"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd-sallet"
 at = [2980, 10590]
+height = 5320
 base = -530
-height = 3500
 facing = "south"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd"
 at = [4760, 3700]
+height = 5320
 base = -530
-height = 3500
 facing = "north"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [4760, 10590]
+height = 5000
 base = -530
-height = 3500
 facing = "south"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [6540, 3700]
+height = 5000
 base = -530
-height = 3500
 facing = "north"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd-sallet"
 at = [6540, 10590]
+height = 5320
 base = -530
-height = 3500
 facing = "south"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd"
 at = [8320, 3700]
+height = 5320
 base = -530
-height = 3500
 facing = "north"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [8320, 10590]
+height = 5000
 base = -530
-height = 3500
 facing = "south"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [10100, 3700]
+height = 5000
 base = -530
-height = 3500
 facing = "north"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd-sallet"
 at = [10100, 10590]
+height = 5320
 base = -530
-height = 3500
 facing = "south"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd"
 at = [11880, 3700]
+height = 5320
 base = -530
-height = 3500
 facing = "north"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [11880, 10590]
+height = 5000
 base = -530
-height = 3500
 facing = "south"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [13660, 3700]
+height = 5000
 base = -530
-height = 3500
 facing = "north"
-weapon = "lance"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, sallet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd-sallet"
 at = [13660, 10590]
+height = 5320
 base = -530
-height = 3500
 facing = "south"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted halberd suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-halberd"
 at = [15440, 3700]
+height = 5320
 base = -530
-height = 3500
 facing = "north"
-weapon = "halberd"
-[[object]]
-kind = "armor"
-style = "plate"   # turned plate armour (cams 0-2)
-trim = "armor.dark"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+[[object]]          # sculpted lance suit, close helmet; helmet top 3500 over the plinth
+kind = "library_mesh"
+asset = "sculpt-plate-armour-lance"
 at = [15440, 10590]
+height = 5000
 base = -530
-height = 3500
 facing = "south"
-weapon = "lance"
+material = "armor"
+materials = { steel = "armor", dark = "armor.dark", leather = "lacquer.leather", wood = "wood" }
+
+[[object]]          # carved round medallion, west wall, south of centre (RC2051 left)
+kind = "library_mesh"
+asset = "sculpt-medallion-knight"
+at = [2236, 4900]
+origin = "back"
+facing = "east"
+base = -4050
+height = 1100
+material = "stone.medallion"
+[[object]]          # carved round medallion, west wall, north of centre (RC2051 right)
+kind = "library_mesh"
+asset = "sculpt-medallion-knight"
+at = [2236, 9400]
+origin = "back"
+facing = "east"
+base = -4050
+height = 1100
+material = "stone.medallion"
 
 [[chandelier]]
 at = [9560, 7480]

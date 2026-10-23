@@ -76,19 +76,24 @@ def head(s):
     s.add(V @ R.T + c, F, JADE, "lips")
     V, F = ellipsoid((0, -140, 86), (46, 32, 40), 6, 12)
     s.add(V @ R.T + c, F, JADE, "chin")
-    # Hood: a draped cowl hugging the skull, open round the face, its hem
-    # falling to the shoulders behind.
-    u = np.linspace(-1, 1, 19)          # round the head from one cheek, over the back, to the other
-    v = np.linspace(0, 1, 9)            # crown .. hem
-    U, Vv = np.meshgrid(u, v, indexing="ij")
-    ang = math.pi * 0.5 + U * math.pi * 0.72          # opening of +-50 deg about the face
-    lat = (1 - Vv) * 1.35 - 0.25                       # from above the crown down to the hem
-    r = 172 + 18 * Vv + 28 * (1 - Vv) ** 3
-    x = r * np.cos(ang) * np.cos(lat) * (1 + 0.12 * Vv)
-    z = -r * np.sin(ang) * np.cos(lat) * 0.95 + 20
-    y = r * np.sin(lat) + 40 - 120 * Vv ** 2 * (0.5 - 0.5 * np.cos(U * math.pi))
-    grid = np.stack([x, y, z], -1).reshape(-1, 3) @ R.T + c
-    s.add(*plate(grid.reshape(19, 9, 3), 24), JADE, "hood")
+    # Hood: a draped cowl as one closed shell round the head, a little larger
+    # than the skull, flaring down to the shoulders behind; at the face the
+    # section is drawn in under the face mask so the features emerge from it.
+    n = 28
+    a = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    secs = [np.array([[0, 200, -20]])]
+    for y, rx, rz, cz, open_ in ((176, 90, 90, -20, 0.0), (120, 160, 150, -24, 0.0), (40, 192, 176, -30, 0.55),
+                                 (-60, 200, 182, -36, 0.8), (-160, 206, 190, -50, 0.85), (-270, 226, 206, -80, 0.7),
+                                 (-380, 262, 230, -120, 0.45), (-440, 280, 236, -140, 0.2)):
+        x = rx * np.cos(a)
+        z = cz + rz * np.sin(a)
+        front = np.clip(np.sin(a), 0, 1) ** 2 * open_        # 1 straight ahead
+        x = x * (1 - 0.35 * front)
+        z = np.where(np.sin(a) > 0, z - front * (rz * 0.55), z)
+        secs.append(np.column_stack([x, np.full(n, float(y)), z]))
+    secs.append(np.array([[0, -450, -120]]))
+    V, F = loft(secs)
+    s.add(V @ R.T + c, F, JADE, "hood")
 
 
 def arm(s, side, shoulder, elbow, wrist, hand_dir, palm_up):

@@ -1,4 +1,4 @@
-# Packed mip generation: private candidate — 2026-10-23
+# Packed mip generation: memory and native verification — 2026-10-23
 
 The cache-miss path previously held decoded PNG pixels, a vector of all mip
 levels and the packed upload/cache payload simultaneously. The candidate
@@ -7,8 +7,8 @@ full-chain copy. The legacy MarniBuildMipChain reference remains unchanged.
 No cache format, filter rounding, source identity, worker count, upload budget
 or graphics API change. Existing warm-cache reading is unchanged.
 
-Private branch room3d/43-packed-mips, based on main74a6c4e. Not activated on
-main or installed into the play folder. Complete Windows link uses unchanged
+Validated privately on room3d/43-packed-mips, based on main74a6c4e.
+The activation receipt is below. The private complete Windows link uses unchanged
 main objects plus the private TextureCache.cpp object; the helper asserts
 that it is the sole production source difference and leaves root PE unchanged.
 Candidate PE SHA256 `d49404c579185fbd8e9d5870be8c76c1111e0d80463bdd666fe79d933cbddb34`.
@@ -55,7 +55,8 @@ Keep two production workers; this does not establish safe four-worker usage.
 Reusable probe/measurement/build helpers in
 build/local-qa-tools/packed-mips-current. Completed per-run outputs, temporary
 cache files and harness executables removed after recording this evidence.
-Only the candidate PE remains as the active input for the next native check.
+The private candidate PE was retained only through the native check below
+and removed with the completed staging afterwards.
 
 ## Native cold-cache check
 
@@ -108,3 +109,19 @@ Cache-file SHA256 values verified for both actors and installed cache:
 - `rgba-v3-d1611d65-a89aa3e3-00a48dba.bin`: `7a5688a25aeb12d6cdf0f574f0a9c9730415b2497a402854124aaf5475680907`
 - `rgba-v3-d7cfc414-44216852-00131652.bin`: `9fadcba57ce4199a0eb3c15d1259df1c1f54c8acd60fdec35dbe5f259a30ff1a`
 - `rgba-v3-dddd5826-3d862b3b-00bdef6e.bin`: `8bfa2f5c2ee6330e73c4d35ce42410886eb0061bc6aca422d563c3b5a237c011`
+
+## Main activation and installed executable
+
+Fast-forwarded main to8b38935 after checks, private Windows link and native
+cold-cache verification. Rebuilt the complete Windows executable from that
+current main and atomically replaced only the installed executable, with
+an in-memory rollback preimage. No backup folder retained. Source parity
+with the tested private build was checked; PE hashes differ because the
+Windows rebuild has a new timestamp.
+
+Installed executable SHA256 `2debec6e6801bf404ca27047c3dd542fdce37437a210e2c1d639aede83ec4fb1`.
+
+Completed native outputs, private caches, captures/logs, staged asset links
+and private PE removed after recording this receipt. Installed game/cache,
+canonical assets and reusable tools retained. This is a cache-miss memory
+reduction, not completion of room loading, GPU residency or pacing work.

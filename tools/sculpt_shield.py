@@ -132,34 +132,52 @@ def leaf_outline(length, width, lobes=4):
     return pts
 
 
-def leaf(s, base, angle_deg, length, width, name, thick=18, rise=12, group="field"):
-    """A thick leaf plate on the field: `base` (x, y) at its stalk, pointing
-    `angle_deg` (0 = +x, 90 = up the shield), curling off the field towards
-    its tip by `rise`. Clamped inside the outline; seated on the field."""
+def leaf(s, base, angle_deg, length, width, name, thick=None, rise=14, group="field", lobes=4):
+    """A carved acanthus leaf as ONE lofted shell: cross-sections along its
+    length are lenses (a domed top with a central ridge, a flat underside
+    sunk into the field), their width scalloped into lobes, their height
+    fullest at mid-length and thinning to nothing at the edges and tip, the
+    tip curling off the field by `rise`. `base` (x, y) is the stalk; the
+    leaf points `angle_deg` (0 = +x, 90 = up the shield). Kept inside the
+    outline and seated on the cambered field."""
     a = math.radians(angle_deg)
     ex = np.array([math.cos(a), math.sin(a), 0.0])
     ey = np.array([-math.sin(a), math.cos(a), 0.0])
-    pts = leaf_outline(length, width)
-    # clamp: pull the base inside the outline, then scale the leaf if its tip would leave it
     bx, by = inside(*base, 0.93)
     tip = (bx + ex[0] * length, by + ex[1] * length)
-    t = radial_fraction(*tip)
-    if t > 0.93:
-        f = max(0.4, 0.93 / t)
-        pts = [(x * f, y * f) for x, y in pts]
+    t_tip = radial_fraction(*tip)
+    if t_tip > 0.93:
+        f = max(0.4, 0.93 / t_tip)
         length *= f
-    z0 = field_z(bx, by) - 6
-    V, F = prism(pts, (bx, by, z0), ex, ey, thick, centred=False)
-    # curl: raise the far half of the plate off the field a little (both faces), keeping it closed
-    along = (V - np.array([bx, by, z0])) @ ex
-    V = V + np.outer(np.clip(along / max(length, 1), 0, 1) ** 2 * rise, [0, 0, 1.0])
-    # every vertex inside the outline (the lobes can poke past the rim): pull
-    # strays towards the centre, and re-seat them on the field there
+        width *= f
+    k = 10                      # sections along the leaf
+    m = 12                      # points round each lens
+    secs = [np.array([[bx, by, field_z(bx, by) + 2.0]])]
+    for i in range(1, k):
+        t = i / k
+        w = width * (0.3 + 0.7 * math.sin(math.pi * min(1.0, t * 1.1))) * (1 - 0.3 * t)
+        scallop = 1 - 0.3 * (0.5 - 0.5 * math.cos(2 * math.pi * lobes * t))
+        w *= scallop
+        h = (thick or 0.24 * width) * math.sin(math.pi * t) ** 0.6 * (0.7 + 0.3 * scallop)   # thickest mid-leaf, at the lobes
+        cx, cy = bx + ex[0] * length * t, by + ex[1] * length * t
+        z0 = field_z(cx, cy) - 5 + rise * t * t
+        ring_pts = []
+        for j in range(m):
+            u = j / m * 2 * math.pi
+            # a lens: x across = w cos u; the top (sin u > 0) is a dome with a ridge, the bottom flat
+            across = w * math.cos(u)
+            if math.sin(u) >= 0:
+                up = h * (0.55 * math.sin(u) + 0.45 * math.sin(u) ** 3)     # ridge: fuller in the middle
+            else:
+                up = 2.0 * math.sin(u)                                      # the underside, almost flat, sunk in the field
+            ring_pts.append([cx + ey[0] * across, cy + ey[1] * across, z0 + up])
+        secs.append(np.array(ring_pts))
+    tx, ty = bx + ex[0] * length, by + ex[1] * length
+    secs.append(np.array([[tx, ty, field_z(tx, ty) + rise - 2.0]]))
+    V, F = loft(secs)
     for i in range(len(V)):
-        t = radial_fraction(V[i, 0], V[i, 1])
-        if t > 0.95:
-            x, y = inside(V[i, 0], V[i, 1], 0.95)
-            V[i, 0], V[i, 1] = x, y
+        if radial_fraction(V[i, 0], V[i, 1]) > 0.95:
+            V[i, 0], V[i, 1] = inside(V[i, 0], V[i, 1], 0.95)
     s.add(V, F, group, name)
 
 
@@ -170,7 +188,7 @@ def scroll(s, centre, r0, turns, sign, name, r_tube=(10, 4), z_extra=0.0, group=
         r = r0 * (1 - 0.78 * t / (turns * 2 * math.pi))
         pts.append([centre[0] + sign * r * math.cos(t), centre[1] + r * math.sin(t), 0.0])
     radii = np.linspace(r_tube[0], r_tube[1], k)
-    s.add(*tube(on_field(np.array(pts), radii), radii, 6), group, name)
+    s.add(*tube(on_field(np.array(pts), radii, sink=0.45), radii, 8, ellipse=(1.0, 0.7)), group, name)
 
 
 def vines(s):
@@ -182,20 +200,20 @@ def vines(s):
     # central stem, plaque foot (y ~600) to the tip
     stem = catmull_rom([(0, 600), (0, 450), (0, 300), (0, 150), (0, 60)], 24)
     radii = np.linspace(16, 7, 24)
-    s.add(*tube(on_field(np.column_stack([stem, np.zeros(24)]), radii), radii, 7), "field", "stem-centre")
+    s.add(*tube(on_field(np.column_stack([stem, np.zeros(24)]), radii), radii, 8, ellipse=(1.0, 0.7)), "field", "stem-centre")
     # lower leaves off the stem, alternating, broad, sweeping down and out
-    for i, (y, L, W) in enumerate(((560, 230, 86), (470, 210, 80), (380, 180, 70), (290, 150, 60), (200, 110, 46))):
+    for i, (y, L, W) in enumerate(((560, 270, 130), (470, 250, 118), (380, 215, 100), (290, 175, 80), (200, 125, 58))):
         for side in (-1, 1):
             leaf(s, (side * 14, y), 90 + side * (118 + 8 * i), L, W, f"lower-leaf{i}{side}")
     # paired side stems from the plaque's shoulders up and out to the top corners, with volutes and leaves
     for side in (-1, 1):
         ctrl = [(side * 200, 760), (side * 300, 900), (side * 360, 1060), (side * 330, 1230), (side * 230, 1360)]
         path2 = catmull_rom(ctrl, 30)
-        radii = np.linspace(13, 6, 30)
-        s.add(*tube(on_field(np.column_stack([path2, np.zeros(30)]), radii), radii, 7), "field", f"stem-side{side}")
-        scroll(s, (side * 300, 1400), 80, 1.3, side, f"volute-top{side}", (10, 4))
-        scroll(s, (side * 390, 1000), 70, 1.3, -side, f"volute-mid{side}", (10, 4))
-        scroll(s, (side * 250, 650), 60, 1.2, side, f"volute-low{side}", (9, 4))
+        radii = np.linspace(16, 7, 30)
+        s.add(*tube(on_field(np.column_stack([path2, np.zeros(30)]), radii), radii, 8, ellipse=(1.0, 0.7)), "field", f"stem-side{side}")
+        scroll(s, (side * 300, 1400), 90, 1.4, side, f"volute-top{side}", (16, 5))
+        scroll(s, (side * 390, 1000), 80, 1.4, -side, f"volute-mid{side}", (15, 5))
+        scroll(s, (side * 250, 650), 70, 1.3, side, f"volute-low{side}", (13, 4))
         # leaf clusters along the side stems
         for j, (x, y, ang, L, W) in enumerate(((330, 850, 10, 170, 64), (380, 1120, 70, 180, 66), (300, 1300, 120, 170, 62),
                                                 (240, 1440, 165, 150, 56), (330, 980, -30, 150, 58), (200, 760, -60, 130, 50))):
@@ -215,14 +233,14 @@ def vines(s):
     centres = [(300, 1400), (-300, 1400), (390, 1000), (-390, 1000), (250, 650), (-250, 650), (0, 200)]
     rng = np.random.default_rng(9)
     k = 0
-    for row, y in enumerate(np.arange(120, 1480, 105)):
-        for x in np.arange(-430 + (row % 2) * 52, 431, 105):
+    for row, y in enumerate(np.arange(120, 1480, 115)):
+        for x in np.arange(-430 + (row % 2) * 57, 431, 115):
             if radial_fraction(x, y) > 0.86 or np.hypot(x, y - CENTRE[1]) < 265:
                 continue
             cx, cy = min(centres, key=lambda c: np.hypot(x - c[0], y - c[1]))
-            ang = math.degrees(math.atan2(y - cy, x - cx)) + 90 * (1 if x >= 0 else -1) + rng.uniform(-18, 18)
-            L = rng.uniform(110, 160); W = rng.uniform(44, 62)
-            leaf(s, (x, y), ang, L, W, f"fill{k}", thick=16, rise=10)
+            ang = math.degrees(math.atan2(y - cy, x - cx)) + 90 * (1 if x >= 0 else -1) + rng.uniform(-12, 12)
+            L = rng.uniform(140, 190); W = rng.uniform(60, 80)
+            leaf(s, (x, y), ang, L, W, f"fill{k}", rise=8, lobes=3)
             k += 1
     # perimeter band
     out = np.array(outline_shield(12))
@@ -258,7 +276,7 @@ def plaque(s):
             t = i / (n - 1) - 0.5
             pts.append([c[0] + math.cos(a + math.pi / 2) * t * ln - math.sin(a + math.pi / 2) * bend * (t * t - 0.25) * ln,
                         c[1] + math.sin(a + math.pi / 2) * t * ln + math.cos(a + math.pi / 2) * bend * (t * t - 0.25) * ln, c[2]])
-        s.add(*tube(np.array(pts), [5, 6, 6, 5], 5), "wreath", f"mark{k}")
+        s.add(*tube(np.array(pts), [5, 8, 8, 5], 7), "wreath", f"mark{k}")
 
 
 def build():
@@ -272,7 +290,7 @@ def build():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--name", default="sculpt-greenhouse-shield-v3")
+    ap.add_argument("--name", default="sculpt-greenhouse-shield-v4")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()

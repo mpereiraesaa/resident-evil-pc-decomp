@@ -27,28 +27,70 @@ room = "ROOM4080"
 title = "Beehive passage"
 seed = 4080
 backdrop = [5]  # camera 5 is a close-up of the wall keypad
-projection_cameras = { "door.hall" = [0] }
-projection_sharpness = { "door.hall" = 0.0 }
-[[exemplar]]        # cam0: clean pale planks low on the west end wall (higher
-material = "planks.vine"   # squares held a vine, which repeated as a grid)
-camera = 0
-at = [2538, -250, 7300]
-side = 700
-a = [2538, -250, 8000]
-b = [2538, -950, 7300]
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials matched to
+# the HD art (cams 0-2, 4, 6, 7): gh-vine (pale cream-green boards hung with
+# ivy strands, a generated layout toned to the HD), gh-greyfloor (worn
+# grey-green boards, texgen), the guardhouse doors (gh-diamond-door,
+# gh-rail-door, gh-door-002 for 003, gh-red-double-door), the nest grey.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: pale cream-green boards hung with ivy (cams 0-2, 7)
+material = "planks.vine"
+texture = "gh-vine"
+tile = 3200
+gain = 1.6
+[[exemplar]]        # the skirting band
+material = "planks.dado"
+texture = "gh-wall"
+tile = 4000
+gain = 0.8
+[[exemplar]]        # the ceiling: dark boards (cams 0, 1)
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.6
+[[exemplar]]        # the floor: worn grey-green boards (cams 0-2, 7)
+material = "planks.floor"
+texture = "gh-greyfloor"
+tile = 4500
+gain = 1.25
+[[exemplar]]        # the hall's red-brown walls (cam 0)
+material = "planks.red"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # table, casings: dark timber
 material = "wood"
-like = "planks.vine"
-[[exemplar]]        # the lamps' brackets are dark iron in the art
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]
+material = "door.hall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]
+material = "door.red"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the wasp nest: grey papery comb (cam 3)
+material = "plaster.nest"
+texture = "dining-marble-grey"
+tile = 2000
+gain = 0.6
+[[exemplar]]        # the lamps
 material = "brass"
-like = "planks.vine"
-[[exemplar]]        # cam2: a panel of the red double door (its unseen frame
-material = "door.red"      # parts showed plain procedural red)
-camera = 2
-at = [28386, -1200, 4700]
-side = 600
-a = [28386, -1200, 5300]
-b = [28386, -1800, 4700]
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
 
 [shell]
 floor = 0
@@ -60,16 +102,17 @@ skirting = 160
 cell = 800
 
 [materials]
-"planks.floor" = { color = [0.36, 0.24, 0.13], count = 8 }
-"planks.vine" = { color = [0.22, 0.20, 0.12], count = 14 }
-"planks.dado" = { color = [0.22, 0.14, 0.10], count = 14 }
-"planks.ceiling" = { color = [0.22, 0.14, 0.09], count = 10 }
+"planks.floor" = [0.36, 0.24, 0.13]
+"planks.vine" = [0.22, 0.20, 0.12]
+"planks.dado" = [0.22, 0.14, 0.10]
+"planks.ceiling" = [0.22, 0.14, 0.09]
 wood = [0.40, 0.26, 0.13]
+brass = [0.62, 0.48, 0.20]
 door = [0.36, 0.24, 0.12]
 "door.red" = [0.42, 0.10, 0.10]
 "door.hall" = [0.30, 0.14, 0.10]
-"planks.red" = { color = [0.20, 0.09, 0.06], count = 14 }
-"plaster.nest" = { color = [0.62, 0.60, 0.46], stains = 0.5 }
+"planks.red" = [0.20, 0.09, 0.06]
+"plaster.nest" = [0.62, 0.60, 0.46]
 
 [lighting]
 ambient = [0.20, 0.19, 0.13]
@@ -98,23 +141,33 @@ wall = "west"
 span = [2400, 4350]
 top = -4050
 material = "door"
+frame = "wood"
+art_picture = "gh-diamond-door"   # cam 0: the pale panelled door
 [[door]]            # hall door (cam0: z 9450-10940, top -3560)
 wall = "west"
 line = 7974
 span = [9450, 10940]
 top = -3560
 material = "door.hall"
-[[door]]            # 003 on the east leg (cam1: z 6930-8390, top -3740)
+frame = "wood"
+art_picture = "gh-rail-door"   # cam 0: a dark red-brown leaf
+[[door]]            # 003 on the east leg (cam1: z 6930-8390, top -3740; its "003" plate not drawn)
 wall = "east"
 line = 18594
 span = [6930, 8390]
 top = -3740
 material = "door"
+frame = "wood"
+art_picture = "gh-door-002"   # 003: the same painted door as 002 (cam 1)
+picture_mirror = true
 [[door]]            # east end double door (cams 1 and 2: top -4000)
 wall = "east"
 span = [2200, 5850]
 top = -4000
 material = "door.red"
+frame = "wood"
+art_picture = "gh-red-double-door"
+picture_mirror = true
 
 [[object]]          # pedestal table in the alcove (collision 3, low)
 kind = "table_round"
@@ -135,6 +188,8 @@ y = -4350
 radius = 1000
 stretch = 1.45
 material = "plaster.nest"
+rings = 16
+segments = 24
 [[object]]          # its stalk to the ceiling
 kind = "cylinder"
 at = [17600, 21300]
@@ -142,48 +197,54 @@ radius = 220
 top = -5800
 bottom = -5600
 material = "plaster.nest"
-segments = 10
+segments = 16
 # Wall lamps where the art shows them (bulb height -3400..-3620): `at` is the
 # bracket, the bulb hangs 280 below it.
-[[sconce]]          # west end wall right of the door (cam0)
+[[wall_lamp]]          # west end wall right of the door (cam0)
+style = "gas_globe"     # a bulb in a small glass shade on a brass bracket
+scale = 0.7
 wall = "west"
 line = 2538
 at = [-3220, 5500]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # hall wall right of the hall door (cams 0+6 triangulate, gap 53)
+[[wall_lamp]]          # hall wall right of the hall door (cams 0+6 triangulate, gap 53)
+style = "gas_globe"     # a bulb in a small glass shade on a brass bracket
+scale = 0.7
 wall = "west"
 line = 7974
 at = [-3220, 12050]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # hall's north wall (cam1 alone; approximate)
+[[wall_lamp]]          # hall's north wall (cam1 alone; approximate)
+style = "gas_globe"     # a bulb in a small glass shade on a brass bracket
+scale = 0.7
 wall = "north"
 line = 14022
 at = [-3190, 12570]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # corridor's south wall, west part (cam1)
+[[wall_lamp]]          # corridor's south wall, west part (cam1)
+style = "gas_globe"     # a bulb in a small glass shade on a brass bracket
+scale = 0.7
 wall = "south"
 line = 2016
 at = [-3210, 11860]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # corridor's south wall, east part (cam2)
+[[wall_lamp]]          # corridor's south wall, east part (cam2)
+style = "gas_globe"     # a bulb in a small glass shade on a brass bracket
+scale = 0.7
 wall = "south"
 line = 2016
 at = [-3230, 19790]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # corridor's north wall east of the leg (cams 2+7 triangulate, gap 48)
+[[wall_lamp]]          # corridor's north wall east of the leg (cams 2+7 triangulate, gap 48)
+style = "gas_globe"     # a bulb in a small glass shade on a brass bracket
+scale = 0.7
 wall = "north"
 line = 6030
 at = [-3260, 20040]
-candles = 1
 strength = 0.42
 reach = 3600

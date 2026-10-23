@@ -175,7 +175,9 @@ def arm(s, side, shoulder, elbow, wrist, grip=None):
 
 
 # ----------------------------------------------------------------- helmet --
-def helmet(s):
+def helmet(s, style="close"):
+    if style == "sallet":
+        return sallet(s)
     cy = HELMET_TOP
     # Skull: a rounded dome, slightly longer front to back than across.
     prof = [(196, cy - 560), (244, cy - 500), (272, cy - 400), (280, cy - 280), (272, cy - 170), (244, cy - 84),
@@ -204,6 +206,33 @@ def helmet(s):
     s.add(*tube(np.array([[0, cy - 130, -250], [0, cy - 70, -300], [0, cy + 10, -330]]), [24, 20, 12], 6), "dark", "plume")
 
 
+def sallet(s):
+    """The other helmet in RC2052: a rounded sallet whose skull sweeps back
+    into a tail, a single eye slot cut across the brow, a short pivoted
+    visor plate below it, and a bevor rising from the gorget to the chin."""
+    cy = HELMET_TOP
+    # Skull: an egg lengthened backwards (the tail), slightly flattened on top.
+    secs = []
+    for y, rx, rz, cz in ((cy - 560, 204, 236, -20), (cy - 470, 250, 300, -40), (cy - 360, 272, 330, -60),
+                          (cy - 240, 276, 320, -70), (cy - 130, 258, 280, -60), (cy - 50, 200, 210, -40)):
+        secs.append(ring((0, y, cz), rx, rz, 20))
+    secs.append(np.array([[0, cy, -20]]))
+    s.add(*loft(secs), "steel", "sallet-skull")
+    # Eye slot: a dark bar across the brow.
+    s.add(*prism([(-170, -14), (170, -14), (170, 14), (-170, 14)], (0, cy - 250, 236), (1, 0, 0), (0, 1, 0), 24), "dark", "eyeslot")
+    # Visor plate: a curved band under the slot, proud of the face.
+    s.add(*revolve_loop([(286, cy - 420), (292, cy - 330), (280, cy - 280), (266, cy - 280), (278, cy - 330), (272, cy - 420)], 20,
+                        axis_scale=(0.95, 1.0), squash=(1.0, 1.05)), "steel", "visor-plate")
+    for side in (-1, 1):
+        s.add(*tube(np.array([[side * 262, cy - 300, 30], [side * 288, cy - 300, 30]]), [34, 34], 8), "dark", f"pivot{side}")
+    # Bevor: a chin plate rising from the gorget, pointed at the chin.
+    secs = [ring((0, cy - 640, 60), 226, 150, 16, tilt=(math.radians(0), 0), squash=(1.0, 1.25)),
+            ring((0, cy - 540, 90), 232, 150, 16, squash=(1.0, 1.3)),
+            ring((0, cy - 440, 100), 210, 130, 16, squash=(1.0, 1.35)),
+            ring((0, cy - 400, 110), 150, 90, 16, squash=(1.0, 1.4)), np.array([[0, cy - 390, 190]])]
+    s.add(*loft(secs), "steel", "bevor")
+
+
 # ---------------------------------------------------------------- weapons --
 def lance(s, foot):
     fx, fz = foot
@@ -230,14 +259,14 @@ def halberd(s, foot):
 
 
 # ------------------------------------------------------------------ build --
-def build(weapon="halberd"):
+def build(weapon="halberd", helmet_style="close"):
     s = Sculpt()
     for side in (-1, 1):
         leg(s, side)
     torso(s)
     for side in (-1, 1):
         pauldron(s, side)
-    helmet(s)
+    helmet(s, helmet_style)
     foot = (-440.0, 330.0)
     # Right arm: forward and down to grip the shaft; left arm hangs, hand at the hip.
     arm(s, -1, (-440, 2640, 0), (-500, 2160, 90), (-452, 1850, 240))
@@ -252,6 +281,7 @@ def build(weapon="halberd"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--weapon", default="halberd", choices=["halberd", "lance", "none"])
+    ap.add_argument("--helmet", default="close", choices=["close", "sallet"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", default=None)
     ap.add_argument("--preview", action="store_true")
@@ -259,8 +289,8 @@ def main():
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    name = args.name or f"sculpt-plate-armour-{args.weapon}"
-    s = build(args.weapon).validate()
+    name = args.name or f"sculpt-plate-armour-{args.weapon}" + ("-sallet" if args.helmet == "sallet" else "")
+    s = build(args.weapon, args.helmet).validate()
     HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"
     EV = Path(__file__).resolve().parents[3] / "room3d-readings-final/evidence"
     s.save_bundle(out, name, [f'{HD}/Stage2/RC205{c}.webp' for c in '012'], "tools/sculpt_plate_armour.py", args.notes)

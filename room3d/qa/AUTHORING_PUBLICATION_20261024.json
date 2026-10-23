@@ -1,0 +1,21 @@
+{
+  "scope": "Publication verification for source-art mode, globe controls, bare-candle sconces, rectangular grout, checkpointed canonical paint audits and address coverage consumer. No private room candidate or compressed runtime/default activation.",
+  "full_software_suite": {
+    "tests": 944,
+    "seconds": 1045.835,
+    "passed": true,
+    "renderer": "verified llvmpipe",
+    "log_sha256": "483cfb6f0004b9aac493707a5a266b273089ee8c9295e0317e6ecddb4fd631a1"
+  },
+  "windows_build": {
+    "passed": true,
+    "log_sha256": "fdee823d9ab16e31394b8c72c30b0724db757b065f0dd95381a426a0f89d9b28",
+    "note": "Existing MinGW duplicate-section/drectve warnings, successful PE output."
+  },
+  "platform_boundary": "passed",
+  "diff_check": "passed",
+  "main_before": "476ae6f",
+  "code_source": "88a17d8",
+  "test_contract_fix": "daa8a64",
+  "prior_failure": "Full943 suite failed only obsolete square-grout rejection. Corrected to accept explicitly approved rectangular grout while rejecting malformed widths;13focused tests passed before fresh full944 suite. Legacy scalar bytes independently checked against Git476 source."
+}

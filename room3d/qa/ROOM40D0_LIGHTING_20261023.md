@@ -51,3 +51,35 @@ v1 captures, logs and copied fixtures removed; reusable tools retained.
 V2 bake: `room-v1-1037e840-c6345b30.bin`, 8144 triangles, 7684.81 ms
 cold offline; SHA256 `65e35c74f66c6669c18c3a922ad6d12df991beab96c282331f04b5f0d8ee035d`.
 Ten focused checks, platform boundary and diff checks passed after retuning.
+
+## V2 native source-profile review
+
+Both actors passed 62/62 observations (Chris 211.33 s, Jill 211.32 s).
+All 28 captures were inspected: eight fixed views and six attempted free
+poses per actor. The reduced fill retains darker inter-fixture gaps and
+readable floor, closer to the reference. Approved as an installed source-
+profile component, not DoD 10 or full-room acceptance. Missing/misaligned
+north fixtures and exit sign remain; concrete has overlarge repeated pits,
+reported to the owner. Plain glow boxes lack tube/housing detail. Door and
+stair close-ups are partly obscured by the actor, so do not establish
+complete asset or camera-safety coverage. No crate push, ladder, stairs,
+ordinary walk, door transition, story or puzzle acceptance.
+
+Runtime SHA256:
+`0c687e8420544ede21b2305eeeea221241c6c45d1063828de57aa0a5866b631d`.
+Mesh SHA256 both actors:
+`08f08536e4ad40ffe402deef5382205d3e47cab1f5371bd57bdfc5cb5815299c`.
+NVIDIA 1280x960, SMAA/interpolation, canonical cache, no turbo.
+
+chris: whole-run max 3919.12 ms; maximum emitted after lighting-ready 98.78 ms; idle max excluding first overlapping window 18.3 ms. GPU mean/max 3.101/12.889 ms (10320 samples). Mesh/material preparation 284.7 ms.
+`[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=64.7 ms render_calls=3`
+`[room3d] texture stream ready: 7 full textures, failures=0 render_calls=49 elapsed=1194.3 max_tick=4.58 allocate=0.01 rows=2.74 publish=0.01 ms`
+
+jill: whole-run max 3918.69 ms; maximum emitted after lighting-ready 554.91 ms; idle max excluding first overlapping window 22.15 ms. GPU mean/max 3.116/13.457 ms (10320 samples). Mesh/material preparation 316.1 ms.
+`[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=61.6 ms render_calls=3`
+`[room3d] texture stream ready: 7 full textures, failures=0 render_calls=49 elapsed=1223.2 max_tick=6.27 allocate=0.01 rows=3.73 publish=0.01 ms`
+
+Whole/post-ready windows include boot, streaming, switches and captures.
+Idle is a twelve-second observation, not a walking guarantee or speedup
+claim. Seven full textures and zero failures per actor. Owner inputs
+remain frozen; no geometry/material or executable installation planned.

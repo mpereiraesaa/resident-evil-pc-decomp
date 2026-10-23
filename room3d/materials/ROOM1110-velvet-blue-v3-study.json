@@ -1,0 +1,13 @@
+{
+  "scope": "Private plain-pile velvet material study. Generated fine structure is inferred, original source guides color only; no final room/native/material acceptance.",
+  "tool": "Built-in image_gen, no CLI/API fallback.",
+  "prompt": "Use case: photorealistic-natural. Asset type: seamless unlit game material albedo. Generate a square, edge-to-edge, completely plain dark navy-blue SHORT-PILE VELVET upholstery swatch, seen exactly perpendicular at macro scale. Finely cut upright dense velvet fibers, softly random microscopic nap flecks; a soft matte fine suede-like hand. Uniform diffuse base color approximately RGB(40,49,69), extremely subtle low-contrast tonal variation only. Entire image is one continuous homogeneous material with no objects. Neutral flat illumination, no shading gradient or directional light, no highlights, no folds. No woven threads, twill, diagonal ribs, scratches, stripes, flowing hairlike ridges, corduroy, leather pores, camouflage, islands, graphic patterns, geometry, borders, text, seams or frame. Physically believable tiny pile grain evenly distributed at all positions. All four edges should continue seamlessly when tiled. The original game palette guides only the dark blue color; do not invent an ornament.",
+  "reference": "Original Capcom crop build/eagle-materials-current/refs/velvet-capcom-1.png, viewed directly; not used as generated-image pixel input.",
+  "candidate": "build/eagle-materials-current/materials/r1110-velvet-blue-v3-imagegen-init.png",
+  "candidate_sha256": "46ff98e158cadd0630861a2d1e5d6554cc60ece945a522a81246f5d338100027",
+  "upscale": {
+    "command": "build/texgen-venv/bin/python build/texgen/make_texture.py upscale build/eagle-materials-current/materials/r1110-velvet-blue-v3-imagegen-init.png --out assets/room3d-textures/r1110-velvet-blue-v3.png",
+    "method": "Existing wrapped RealESRGANx4, final4096. Pending actual4K/native/tile/color review."
+  },
+  "review": "Root viewed native generated1254 and2x2tile. Homogeneous tiny blue pile, no big camouflage islands, strong twill or flowing ribs. Broad faint nap variation repeats and needs in-room scale inspection. Edge MADx12.34/y11.04 vs adjacent9.69/10.50: not proof of perfect seamlessness."
+}

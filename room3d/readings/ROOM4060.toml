@@ -18,38 +18,88 @@
 # from cams 0 and 3; its rails' tops triangulate (cams 0+3) at -900..-960.
 # In the game state the walk sees, two tall cabinets (entities, not mesh)
 # stand over the hatch.
-# The HD pack's RC4065.webp is a copy of RC4062 (camera 2's picture), so
-# camera 5 paints nothing here ("shade" 1.0 leaves it out of the projection
-# without changing its lighting); its fixed view still shows the wrong
-# picture, which only a corrected HD file can fix.
-# The east part's west wall (x 9050, facing the room) is painted by cams 0
-# and 2 only: cam4 sees it near its image edge, puts its foot 100-400
-# further east, and its pieces stepped the planks against cam2's. The
-# chair is plain wood (the art's chair has a wooden seat); the desk and
-# chair, seen too small to paint, share the dark plank tile (their
-# procedural grain read pale against the art). Unseen walls tile from a
-# named square of cam2's lit planks on the jog wall: the automatic choice
-# left the east wall's unseen parts (round the window, behind the bed)
-# procedural, as horizontal boards.
+# The HD pack's RC4065.webp is a copy of RC4062 (camera 2's picture): camera
+# 5's fixed view still shows the wrong picture, which only a corrected HD
+# file can fix (the mesh is now painted from library materials, not the art).
 room = "ROOM4060"
 title = "Room 002"
 seed = 4060
 backdrop = [6]
-shade = { "5" = 1.0 }
-projection_cameras = { "planks.wall.jog" = [0, 2] }
-[[exemplar]]        # cam2's planks on the jog wall
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family matched to the HD art (cams 0-5): gh-wall, gh-floor, gh-rail-door
+# and gh-oak-door, and the room-001 furnishings it shares (gh-rug,
+# gh-bedspread, gh-curtain); the hatch plate and bed frame armour-steel.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls
 material = "planks.wall"
-camera = 2
-at = [9050, -2000, 5000]
-side = 1000
-a = [9050, -2000, 6000]
-b = [9050, -3000, 5000]
-[[exemplar]]
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the jog wall
 material = "planks.wall.jog"
-like = "planks.wall"
-[[exemplar]]
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the floor (cams 0-4)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 0.85
+[[exemplar]]        # desk, chair, window frame, casings: dark timber
 material = "wood"
-like = "planks.wall"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the bedspread: olive-tan (cams 3, 4)
+material = "linen"
+texture = "gh-bedspread"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # the curtains: pale green-cream (cam 3)
+material = "linen.curtain"
+texture = "gh-curtain"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # the bed frame: pale painted iron (cams 3, 4)
+material = "steel.bed"
+omit = []
+texture = "armour-steel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # the hatch's plate: grey steel (cams 0, 3)
+material = "steel.plate"
+omit = []
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the lamp: pale shade on a brass foot
+material = "shade"
+texture = "linen-twill-pale"
+tile = 600
+gain = 1.2
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
+[[exemplar]]        # the night outside the window
+material = "night"
+texture = "black-enamel"
+tile = 2000
+gain = 0.25
 
 [shell]
 floor = 0
@@ -61,10 +111,10 @@ skirting = 160
 cell = 700
 
 [materials]
-"planks.floor" = { color = [0.30, 0.17, 0.09], count = 8 }
-"planks.wall" = { color = [0.28, 0.18, 0.12], count = 14 }
-"planks.wall.jog" = { color = [0.28, 0.18, 0.12], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
+"planks.floor" = [0.30, 0.17, 0.09]
+"planks.wall" = [0.28, 0.18, 0.12]
+"planks.wall.jog" = [0.28, 0.18, 0.12]
+"planks.ceiling" = [0.24, 0.15, 0.09]
 wood = [0.38, 0.24, 0.12]
 door = [0.36, 0.24, 0.12]
 linen = [0.55, 0.42, 0.24]
@@ -74,6 +124,7 @@ border = [0.42, 0.30, 0.18]
 "steel.bed" = [0.62, 0.60, 0.50]
 "steel.plate" = [0.46, 0.46, 0.44]
 night = [0.10, 0.12, 0.10]
+brass = [0.62, 0.48, 0.20]
 
 [lighting]
 ambient = [0.24, 0.20, 0.14]
@@ -94,12 +145,16 @@ wall = "west"
 span = [2060, 3800]
 top = -3640
 material = "door"
+frame = "wood"
+art_picture = "gh-rail-door"   # cams 1, 2: a dark leaf with raised bars
 [[door]]            # passage's north wall by the end (cam1; knob at x 3476)
 wall = "north"
 line = 4300
 span = [2100, 3700]
 top = -3600
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"
 
 [[window]]          # east wall (cam3: frame z 4970-6420, sill about -2100)
 kind = "rect"
@@ -137,45 +192,53 @@ kind = "box"
 box = [12900, 5560, 12960, 5620]
 top = -1880
 material = "steel.bed"
+omit = []
 [[object]]
 kind = "box"
 box = [14700, 5560, 14760, 5620]
 top = -1880
 material = "steel.bed"
+omit = []
 [[object]]
 kind = "box"
 box = [12930, 5570, 14730, 5610]
 top = -1450
 bottom = -1400
 material = "steel.bed"
+omit = []
 [[object]]
 kind = "box"
 box = [12930, 5570, 14730, 5610]
 top = -900
 bottom = -860
 material = "steel.bed"
+omit = []
 [[object]]          # head end
 kind = "box"
 box = [12900, 1820, 12960, 1880]
 top = -1880
 material = "steel.bed"
+omit = []
 [[object]]
 kind = "box"
 box = [14700, 1820, 14760, 1880]
 top = -1880
 material = "steel.bed"
+omit = []
 [[object]]
 kind = "box"
 box = [12930, 1830, 14730, 1870]
 top = -1350
 bottom = -1300
 material = "steel.bed"
+omit = []
 [[object]]
 kind = "box"
 box = [12930, 1830, 14730, 1870]
 top = -900
 bottom = -860
 material = "steel.bed"
+omit = []
 
 # Desk on the south wall (block 7, top from cam4) with its lamp, and chair
 [[object]]
@@ -185,6 +248,7 @@ top = -1210
 thickness = 90
 [[object]]
 kind = "lamp"
+style = "table"
 at = [11050, 2050]
 base = -1210
 height = 450
@@ -199,6 +263,7 @@ kind = "rug"
 box = [10500, 5220, 12560, 8580]
 border = 200
 border_material = "border"
+picture = "gh-rug"      # the bordered tan rug (cams 3, 4), as in room 001
 
 # Floor hatch by the north wall: steel plate, dark opening, two ladder rails
 [[object]]
@@ -206,6 +271,7 @@ kind = "box"
 box = [11150, 8950, 13320, 10890]
 top = -25
 material = "steel.plate"
+omit = []
 [[object]]
 kind = "box"
 box = [11280, 9080, 12980, 10680]
@@ -218,36 +284,48 @@ from = [11700, 0, 9150]
 to = [11700, -900, 9150]
 radius = 45
 material = "steel.bed"
+segments = 16
+omit = []
 [[object]]
 kind = "pipe"
 from = [11700, -900, 9150]
 to = [11700, -900, 9750]
 radius = 45
 material = "steel.bed"
+segments = 16
+omit = []
 [[object]]
 kind = "pipe"
 from = [11700, -900, 9750]
 to = [11700, 0, 9750]
 radius = 45
 material = "steel.bed"
+segments = 16
+omit = []
 [[object]]
 kind = "pipe"
 from = [12700, 0, 9150]
 to = [12700, -900, 9150]
 radius = 45
 material = "steel.bed"
+segments = 16
+omit = []
 [[object]]
 kind = "pipe"
 from = [12700, -900, 9150]
 to = [12700, -900, 9750]
 radius = 45
 material = "steel.bed"
+segments = 16
+omit = []
 [[object]]
 kind = "pipe"
 from = [12700, -900, 9750]
 to = [12700, 0, 9750]
 radius = 45
 material = "steel.bed"
+segments = 16
+omit = []
 
 [[light]]
 at = [8000, -4200, 5500]

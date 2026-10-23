@@ -124,14 +124,17 @@ def cushion(mesh, frame, u0, u1, w0, w1, bottom, height, material, n=8, puff=0.3
     mesh.poly_away([top(*k) for k in ring], material, middle)
 
 
-def bed_sheet(mesh, frame, u0, u1, w0, w1, top, hang, material, fold=26, thick=8, step=70, foot=70, bend=75.0, pleat=340.0):
+def bed_sheet(mesh, frame, u0, u1, w0, w1, top, hang, material, fold=26, thick=8, step=70, foot=70, bend=75.0, pleat=340.0,
+              bands=()):
     """A sheet thrown over a mattress (u0-u1 by w0-w1, its top at `top`),
     laid like a tablecloth: every point of a cloth `hang` wider on both
     long sides (`foot` past the foot end, u0, where it tucks inside the
     bedstead's rail) lies on the top in shallow diagonal folds
     or falls over the nearest edge, round the edge's curve and straight
     down, the corners dropping in cones. The hanging part swings out in
-    loose pleats that deepen toward the hem. One closed shell."""
+    loose pleats that deepen toward the hem. One closed shell. `bands`
+    [(u, material), ...] (ascending u) colour the cloth from each u to the
+    head: a sheet turned down over a blanket (ROOM40A0)."""
     arc = math.pi / 2 * bend
 
     def place(u, w, inner):
@@ -163,19 +166,23 @@ def bed_sheet(mesh, frame, u0, u1, w0, w1, top, hang, material, fold=26, thick=8
     grid = {(i, j, k): tuple(place(u, w, k == 1)) for i, u in enumerate(us) for j, w in enumerate(ws)
             for k in (0, 1)}
     ni, nj = len(us) - 1, len(ws) - 1
+
+    def row_material(i):
+        mid = (us[min(i, ni - 1)] + us[min(i, ni - 1) + 1]) / 2
+        return next((m for u, m in reversed(bands) if mid >= u), material)
     for i in range(ni):
         for j in range(nj):
             o = [grid[i, j, 0], grid[i + 1, j, 0], grid[i + 1, j + 1, 0], grid[i, j + 1, 0]]
             n = [grid[i, j, 1], grid[i + 1, j, 1], grid[i + 1, j + 1, 1], grid[i, j + 1, 1]]
             mo, mn = np.mean(np.array(o), axis=0), np.mean(np.array(n), axis=0)
-            mesh.poly_away(o, material, tuple(mn))
-            mesh.poly_away(n, material, tuple(mo))
+            mesh.poly_away(o, row_material(i), tuple(mn))
+            mesh.poly_away(n, row_material(i), tuple(mo))
     rim = [(i, 0) for i in range(ni)] + [(ni, j) for j in range(nj)] + \
         [(i, nj) for i in range(ni, 0, -1)] + [(0, j) for j in range(nj, 0, -1)]
     for a, b in zip(rim, rim[1:] + rim[:1]):     # hems and the head edge close the shell
         q = [grid[a + (0,)], grid[b + (0,)], grid[b + (1,)], grid[a + (1,)]]
         mid = np.mean(np.array(q), axis=0)
-        mesh.poly_away(q, material, tuple(mid + _rim_inside(grid, a, ni, nj)))
+        mesh.poly_away(q, row_material(a[0]), tuple(mid + _rim_inside(grid, a, ni, nj)))
 
 
 def _rim_inside(grid, a, ni, nj):
@@ -202,8 +209,10 @@ def iron_bed(mesh, o, floor, use):
     inset = r + 10
     soft_box(mesh, frame, inset + 20, L - inset - 20, top, base, inset + 10, W - inset - 10, 60, linen)
     if o.get("sheet"):    # a loose sheet over the mattress, hanging `sheet` down the sides and foot
+        # `sheet_bands` [[fraction of the length from the foot, material], ...]
+        bands = [(inset + 20 + f * (L - 2 * inset - 40), use(m)) for f, m in o.get("sheet_bands", [])]
         bed_sheet(mesh, frame, inset + 20, L - inset - 20, inset + 10, W - inset - 10, top - 4, o["sheet"],
-                  use(o.get("sheet_material", o.get("material", "linen"))), fold=o.get("sheet_fold", 26))
+                  use(o.get("sheet_material", o.get("material", "linen"))), fold=o.get("sheet_fold", 26), bands=bands)
     cushion(mesh, frame, L - inset - 580, L - inset - 60, W * 0.18, W * 0.82, top + 5, 190, pillow,
             puff=o.get("pillow_puff", 0.35))
     frame.box(mesh, inset, L - inset, base, base + 40, inset, W - inset, iron, omit=())      # spring base
@@ -223,6 +232,16 @@ def iron_bed(mesh, o, floor, use):
                 mesh.tube(frame.at(u, low, w), frame.at(u, y + corner * 0.15, w), r * 0.45, iron, segments=6)
     for w in (0.0, W):    # side irons along the length, under the mattress edge
         mesh.tube(frame.at(0, base + 20, w), frame.at(L, base + 20, w), r * 0.8, iron, segments=8)
+    if "posts" in o:      # corner posts standing up to `posts` past the rails, a `ring` finial on each (ROOM40A0)
+        ring = o.get("ring", 0)
+        for u in (0.0, L):
+            for w in (0.0, W):
+                mesh.tube(frame.at(u, floor, w), frame.at(u, o["posts"], w), r * 1.2, iron, segments=12)
+                if ring:      # an upright loop across the bed's end, sitting on the post's top
+                    c = o["posts"] - ring
+                    loop = [frame.at(u, c + ring * math.cos(t), w + ring * math.sin(t))
+                            for t in np.linspace(0, math.tau, 17)]
+                    polyline_tube(mesh, loop, r * 0.6, iron)
 
 
 def prism(mesh, outline, origin, eu, ev, depth, material):

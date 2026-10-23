@@ -1,52 +1,113 @@
 # Room 003: plank bedroom off a corridor (the north-west quarter is solid):
-# an iron bed in the middle with its head north, a bookcase on drawers and a
-# nightstand against the north wall, a desk with a lamp in the south, framed
-# prints; doors at the corridor's west end, on its north wall, and on the
-# bedroom's east wall. Measured from the HD art (2026-10-16): the east wall
-# at x 14958 (cams 3 and 5 floor lines); its door z 4400-5810, top -3200
-# (cam5, cam2 within 100); its print at z 8040-9800, y -1950..-3260 (cams 3
-# and 5 within 130), and no print on the north wall (cam3 sees that wall
-# bare). The bookcase's front at z 10900 (cam3's base line), x 11270-13700,
-# top -3300 (two points within 5), on a drawer base; the north wall behind
-# it at 11250 (hidden; approximate). The nightstand x 13660-14958, front
-# 10000, top -1000 (cam3). The bed x 9400-11250, z 4700-8420 (the foot's
-# east knob triangulated cams 2+3 at (11250, -1821, 4697), gap 31; the head
-# knobs at the same height from cam3), its ends tall tubular iron with
-# knobs at -1820, the mattress at -800; the reading had it on its wider
-# collision footprint. No camera shows a rug: it is gone. The ceiling is
-# -5300 (cam3 -5220 on the north wall, cam5 -5390 on the east wall).
-# Unseen walls tile from cam5's vertical planks on the east wall (the
-# automatic tile ran horizontal boards along the south wall), the blanket
-# from a plain patch of cam2's blanket, wood (desk, chair, drawer base) from the planks. The
-# print is painted by cam3 alone: cams 2, 4 and 5 each painted a piece of it
-# a little off, and it broke into steps.
+# an iron bed in the middle with its head north, a bookcase on an open base
+# and a nightstand against the north wall, a desk with a lamp in the south,
+# a framed plate print; doors at the corridor's west end, on its north wall,
+# and on the bedroom's east wall. Measured from the HD art (2026-10-16): the
+# east wall at x 14958 (cams 3 and 5 floor lines); its door z 4400-5810, top
+# -3200 (cam5, cam2 within 100); its print at z 8040-9800, y -1950..-3260
+# (cams 3 and 5 within 130; its corners project within 7 px of the art), and
+# no print on the north wall (cam3 sees that wall bare). The bookcase's front
+# at z 10900 (cam3's base line), x 11270-13700, top -3300 (two points within
+# 5); the north wall behind it at 11250 (hidden; approximate). The
+# nightstand x 13660-14958, front 10000, top -1000 (cam3). The bed x
+# 9400-11250, z 4700-8420 (the foot's east knob triangulated cams 2+3 at
+# (11250, -1821, 4697), gap 31): tall iron posts with ring finials to -1820
+# (cam3 within 40 at all four), the head's bent rail at -1520 and the
+# foot's at -1350 (cams 2, 3), the mattress at -800 under a loose tan
+# blanket. The ceiling is -5300 (cam3 -5220 on the north wall, cam5 -5390
+# on the east wall).
+# Floors (2026-10-23): the bedroom is smooth honey oak boards along x with a
+# darker board here and there (cams 2, 3, 5), not the corridor's rough
+# planks; the corridor is worn olive linoleum in squares with a pale edge
+# strip (cams 0, 1). A plain russet rug lies between the bed and the east
+# door, x 11450-14300, z 3450-6150 (cam2's outline over the art; cam5 sees
+# its west edge): an earlier note that no camera shows a rug was wrong.
 # In the walked game state a tall cabinet (an entity) stands in front of the
 # east door, holding the player at x 13540 there.
-# Remaining: the desk's top (too dark in every view to cut) shows the wall's
-# planks as broad slats; close views show a dark strip under the bookcase's
-# top board; the walk's stops in front of the east door are blocked by
-# that cabinet.
 room = "ROOM40A0"
 title = "Room 003"
 backdrop = [6]  # camera 6 is a close-up of the desk drawer
 seed = 4100
-projection_cameras = { paper = [3], "wood.frame" = [3] }
-projection_sharpness = { paper = 0.0, "wood.frame" = 0.0 }
-[[exemplar]]        # cam5: planks on the east wall between the door and the print
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family (gh-wall, gh-bedspread) with two floors made for this room
+# (gh-honeyfloor, gh-lino), and its one-of-a-kind pictures from the HD art
+# (build/texgen/room40a0.py): the plate print and the bookcase rectified from
+# cam 3, the three doors' leaf rectified from cam 5 (gh-door-003; cam 0 shows
+# the corridor's doors with the same rails), and the rug (gh-rug-003).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls
 material = "planks.wall"
-camera = 5
-at = [14958, -2000, 6100]
-side = 1000
-a = [14958, -2000, 7100]
-b = [14958, -3000, 6100]
-[[exemplar]]        # cam2: plain lit blanket between two bars of the foot end
-material = "linen"  # (cam3's squares held its folds or the foot rail's bars,
-camera = 2          # which repeated as blotches and diamonds)
-at = [10660, -800, 5240]
-side = 130
-[[exemplar]]
+texture = "gh-wall"
+tile = 4000
+gain = 0.9
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.6
+[[exemplar]]        # the bedroom's floor: honey oak boards along x
+material = "planks.floor"
+texture = "gh-honeyfloor"
+tile = 3000
+gain = 0.8
+[[exemplar]]        # the corridor's floor: olive linoleum squares
+material = "carpet.lino"
+texture = "gh-lino"
+tile = 2000
+gain = 0.8
+[[exemplar]]        # desk, nightstand, casings: dark timber
 material = "wood"
-like = "planks.wall"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the blanket: tan (cams 2, 3)
+material = "linen"
+texture = "gh-bedspread"
+tile = 1200
+gain = 0.38
+[[exemplar]]        # the sheet turned down over it: grey-green (cam 3)
+material = "linen.turn"
+texture = "linen-twill-greige"
+tile = 900
+gain = 0.36
+[[exemplar]]        # the desk and its chair: near-black walnut (cams 1, 2, 5)
+material = "wood.dark"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.28
+[[exemplar]]        # the sheet's dark hem
+material = "linen.band"
+texture = "linen-twill"
+tile = 900
+gain = 1.2
+[[exemplar]]        # the bed frame: dark iron
+material = "steel.bed"
+texture = "black-enamel"
+tile = 800
+gain = 1.6
+[[exemplar]]        # the print's frame: pale wood
+material = "wood.frame"
+texture = "golden-walnut"
+tile = 600
+gain = 0.9
+[[exemplar]]        # the lamp: pale shade on a brass foot
+material = "shade"
+texture = "linen-twill-pale"
+tile = 600
+gain = 0.9
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
 
 [shell]
 floor = 0
@@ -58,129 +119,141 @@ skirting = 160
 cell = 700
 
 [materials]
-"planks.floor" = { color = [0.32, 0.19, 0.10], count = 8 }
-"planks.wall" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.ceiling" = { color = [0.22, 0.14, 0.09], count = 10 }
+"planks.floor" = [0.32, 0.19, 0.10]
+"planks.wall" = [0.26, 0.17, 0.11]
+"planks.ceiling" = [0.22, 0.14, 0.09]
 wood = [0.38, 0.24, 0.12]
 door = [0.36, 0.24, 0.12]
 linen = [0.52, 0.44, 0.32]
+"linen.turn" = [0.40, 0.40, 0.32]
+"linen.band" = [0.22, 0.22, 0.17]
+"wood.dark" = [0.16, 0.10, 0.06]
 carpet = { color = [0.50, 0.36, 0.24], motif = [0.64, 0.50, 0.32] }
 
 "carpet.plain" = { color = [0.34, 0.22, 0.12], motif = [0.34, 0.22, 0.12] }
+"carpet.lino" = [0.40, 0.36, 0.18]
+"porcelain.pot" = [0.34, 0.50, 0.38]
 "border.plain" = { color = [0.24, 0.15, 0.08], motif = [0.24, 0.15, 0.08] }
 "steel.bed" = [0.20, 0.18, 0.16]
 "wood.frame" = [0.62, 0.56, 0.44]
 paper = [0.66, 0.64, 0.56]
+brass = [0.62, 0.48, 0.20]
+shade = [0.86, 0.80, 0.66]
 
 [lighting]
 ambient = [0.28, 0.24, 0.17]
 
-[[zone]]
-box = [1890, 1962, 14958, 4194]
-floor_along = "x"
+[[zone]]            # the corridor: olive linoleum (cams 0, 1)
+box = [1890, 1962, 9324, 4194]
+floor_material = "carpet.lino"
+[[zone]]            # the bedroom's south strip, on its boards
+box = [9324, 1962, 14958, 4194]
 [[zone]]
 box = [9324, 4194, 14958, 11250]
 
 [[door]]            # end of the corridor (west)
 wall = "west"
 span = [2100, 3700]
+frame = "wood"
+art_picture = "gh-door-003"    # cam 0: the leaf's three rails, as on the east door
 top = -3300
 material = "door"
 [[door]]            # corridor's north wall
 wall = "north"
 line = 4194
 span = [2400, 4200]
+frame = "wood"
+art_picture = "gh-door-003"
 top = -3300
 material = "door"
 [[door]]            # east wall of the bedroom
 wall = "east"
 span = [4400, 5810]
+frame = "wood"
+art_picture = "gh-door-003"   # cam 5: oak, a tall top panel over two, a brass knob
+picture_mirror = true
 top = -3200
 material = "door"
 
-# Iron bed, head to the north (cams 2, 3, 5)
+# Iron bed, head to the north (cams 2, 3, 5): bent tube ends, bars at the
+# head, tall corner posts with ring finials, a loose blanket over the sides
 [[object]]
 kind = "bed"
+style = "iron"
 box = [9400, 4700, 11250, 8420]
 top = -800
+mattress = 260
 head = "north"
-headboard = -800
+headboard = -1520
+foot = -1350
+bars = 9
+foot_bars = 7
+posts = -1720
+ring = 50
+tube = 20
 frame = "steel.bed"
-[[object]]
+sheet = 320          # cam3: the blanket falls well down both sides
+sheet_fold = 60      # cam3: rucked along the bed
+sheet_bands = [[0.45, "linen.band"], [0.53, "linen.turn"]]
+pillow = "linen.turn"      # cam3: the pillow is under the turned-down sheet
+pillow_puff = 0.2   # cam3: a grey sheet turned down over the head half, its dark hem first
+[[object]]          # bookcase against the north wall (cam3), on an open base
 kind = "box"
-box = [9400, 4700, 9460, 4760]
-top = -1820
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [9400, 8360, 9460, 8420]
-top = -1820
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [11190, 4700, 11250, 4760]
-top = -1820
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [11190, 8360, 11250, 8420]
-top = -1820
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [9430, 4710, 11220, 4750]
-top = -1500
-bottom = -1460
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [9430, 4710, 11220, 4750]
-top = -900
-bottom = -860
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [9430, 8370, 11220, 8410]
-top = -1500
-bottom = -1460
-material = "steel.bed"
-[[object]]
-kind = "box"
-box = [9430, 8370, 11220, 8410]
-top = -900
-bottom = -860
-material = "steel.bed"
-[[object]]          # bookcase against the north wall (cam3), on a drawer base
-kind = "bookcase"
 box = [11270, 10900, 13700, 11250]
-top = -3300
-front = "south"
-[[object]]
-kind = "box"
-box = [11270, 10880, 13700, 11250]
-top = -750
 material = "wood"
 omit = ["bottom", "north"]
+art_faces = ["south"]   # its front: gh-bookcase-003 (three shelves over an open base of stacked boxes, cam 3)
+picture = "gh-bookcase-003"
+picture_mirror = true
+top = -3300
+front = "south"
 [[object]]          # nightstand east of it (cam3)
 kind = "table"
 box = [13660, 10000, 14958, 10880]
 top = -1000
 thickness = 90
-[[object]]          # desk with a lamp on the south wall (block 7)
+[[object]]          # desk on the south wall (cams 1, 2, 5): a dark top on square legs
 kind = "table"
+style = "desk"
 box = [9900, 1962, 11600, 2790]
 top = -1300
-thickness = 100
-[[object]]
+thickness = 80
+apron = 220
+material = "wood.dark"
+[[object]]          # its lamp: a white glass dome on a short brass stem (cams 1, 2)
 kind = "lamp"
-at = [11300, 2300]
+style = "table"
+at = [10850, 2050]  # its foot from cams 1 and 2 within 5 px
 base = -1300
-height = 600
+height = 430
+shade_radius = 150
+shade_top = 0.5
+shade_height = 150
+pleats = 0
+[[object]]          # a green glazed pot of pens east of it (cams 1, 2, 5)
+kind = "box"
+box = [11210, 2240, 11390, 2420]
+top = -1560
+bottom = -1300
+material = "porcelain.pot"
+omit = ["bottom"]
+[[object]]          # a sheet of paper in front of the pot (cam2)
+kind = "box"
+box = [10950, 2440, 11400, 2720]
+top = -1306
+bottom = -1300
+material = "paper"
+omit = ["bottom"]
+[[object]]          # the rug between the bed and the east door (cams 2, 3, 5)
+kind = "rug"
+box = [11450, 3450, 14300, 6150]
+picture = "gh-rug-003"
 [[object]]
 kind = "chair"
 at = [10900, 3300]
 facing = "south"
-seat = "wood"
+seat = "wood.dark"
+material = "wood.dark"
 
 [[painting]]        # framed print on the east wall (cams 3 and 5)
 wall = "east"
@@ -188,6 +261,8 @@ span = [8040, 9800]
 y = [-3260, -1950]
 material = "paper"
 frame = "wood.frame"
+picture = "gh-print-plate"   # a decorated plate in a cream mount (cams 3, 5)
+picture_mirror = true
 
 [[light]]
 at = [11000, -3200, 6500]

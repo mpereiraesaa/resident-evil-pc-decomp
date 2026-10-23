@@ -946,6 +946,17 @@ class HallCarvingTests(unittest.TestCase):
         failures = [f for name, row in self.audit_mesh(turned).items() for f in row['failures']]
         self.assertNotIn('open-edges', failures)
 
+    def test_a_wrought_screen_replaces_the_balusters_only_when_asked(self):
+        rail = '[[object]]\nkind = "rail"\nfrom = [3000, 4000]\nto = [6000, 4000]\nheight = 2600\nmaterial = "iron"%s\n'
+        _, plain = build(rail % '')
+        _, wrought = build(rail % '\nbaluster = "wrought"\nspacing = 200')
+        self.assertGreater(len(wrought.lines), len(plain.lines))
+        verts = set(self.verts(wrought)) - set(self.verts(plain))
+        self.assertAlmostEqual(min(y for _, y, _ in verts), -2600 + 2, delta=20)   # the top rail at its height
+        self.assertTrue(all(abs(z - 4000) < 60 for _, _, z in verts))              # a flat screen on its line
+        failures = [f for name, row in self.audit_mesh(wrought).items() for f in row['failures']]
+        self.assertNotIn('open-edges', failures)
+
     def test_a_panelled_newel_has_raised_panels_and_a_ball(self):
         _, mesh = build('[[object]]\nkind = "newel"\nstyle = "panelled"\nat = [4000, 5000]\nsize = 300\ntop = -1500\n')
         verts = self.verts(mesh)

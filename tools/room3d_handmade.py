@@ -408,6 +408,11 @@ def balustrade(mesh, start, end, side=None, newels=(True, True), height=950, mat
     length = math.hypot(ex - sx, ez - sz)
     if length < 1:
         return
+    if style == "wrought":
+        # Opt-in iron screen (room3d_furniture): bars, spears, chevrons, scrolls; no newels.
+        import room3d_furniture
+        room3d_furniture.wrought_grille(mesh, start, end, height, material, spacing=min(spacing, 260))
+        return
     count = max(2, int(length // spacing))
     scale = max(0.7, min(1.4, height / 950.0))
     rail_h = 80 * scale

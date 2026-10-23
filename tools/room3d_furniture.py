@@ -1371,6 +1371,81 @@ def vase_baluster(mesh, x, y, z, height, material, scale=1.0):
     mesh.lathe(x, z, [(r * s, lo - span * f) for f, r in shape], material, segments=10)
 
 
+def _square_bar(mesh, p, q, half, material):
+    """A closed bar of square section `2 * half` from point p to point q."""
+    p, q = np.asarray(p, float), np.asarray(q, float)
+    u = q - p
+    if np.linalg.norm(u) < 1e-6:
+        return
+    u /= np.linalg.norm(u)
+    v = np.cross(u, (0.0, 1.0, 0.0))
+    if np.linalg.norm(v) < 1e-6:                     # a vertical bar: square to the axes
+        v = np.array((1.0, 0.0, 0.0))
+    v /= np.linalg.norm(v)
+    w = np.cross(u, v)
+    ring = [(v * a + w * b) * half for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    lo, hi = [tuple(p + r) for r in ring], [tuple(q + r) for r in ring]
+    inside = tuple((p + q) / 2)
+    for i in range(4):
+        j = (i + 1) % 4
+        mesh.poly_away([lo[i], lo[j], hi[j], hi[i]], material, inside)
+    mesh.poly_away(lo, material, inside)
+    mesh.poly_away(hi, material, inside)
+
+
+def wrought_grille(mesh, start, end, height, material, spacing=180, scale=1.0):
+    """A wrought-iron screen from `start` to `end` (3D, may slope; `y` is its
+    foot), `height` tall (ROOM6100's stairwell, cams 2-4): square bars at
+    `spacing` between a bottom, a low and a top rail, a spear head on every
+    other bar, five small stacked chevrons in each gap and a pair of C-scrolls in
+    the low band. Every piece is a closed bar or bipyramid."""
+    s = scale
+    a, b = np.asarray(start, float), np.asarray(end, float)
+    run = math.hypot(b[0] - a[0], b[2] - a[2])
+    if run < 1:
+        return
+    count = max(2, int(round(run / spacing)))
+    up = np.array((0.0, -1.0, 0.0))
+    along = (b - a) / count
+
+    def at(f, h):
+        return a + (b - a) * f + up * h
+
+    for h, half in ((40 * s, 16 * s), (0.22 * height, 12 * s), (height - 20 * s, 18 * s)):
+        _square_bar(mesh, at(0, h), at(1, h), half, material)
+    for i in range(count + 1):
+        f = i / count
+        _square_bar(mesh, at(f, 40 * s), at(f, height - 20 * s), 15 * s, material)
+        if i % 2 == 0 and 0 < i < count:
+            # a spear head on the bar: a four-sided bipyramid round it
+            c = at(f, 0.82 * height)
+            r, tall = 34 * s, 120 * s
+            tip, foot = c + up * tall, c - up * tall * 0.45
+            ring = [c + np.array((r, 0, 0)), c + np.array((0, 0, r)), c - np.array((r, 0, 0)), c - np.array((0, 0, r))]
+            for k in range(4):
+                for apex in (tip, foot):
+                    mesh.poly_away([tuple(ring[k]), tuple(ring[(k + 1) % 4]), tuple(apex)], material, tuple(c))
+        if i == count:
+            break
+        g0, g1, gm = f, (i + 1) / count, (i + 0.5) / count
+        dip = np.linalg.norm(along) * 0.45
+        for k in range(5):                                         # small chevrons pointing down
+            y0 = (0.36 + 0.09 * k) * height
+            _square_bar(mesh, at(g0, y0), at(gm, y0 - dip), 9 * s, material)
+            _square_bar(mesh, at(gm, y0 - dip), at(g1, y0), 9 * s, material)
+        # C-scroll pair in the low band: two arcs back to back, curling outwards
+        lo, hi = 40 * s, 0.22 * height
+        r = min((hi - lo) / 2, np.linalg.norm(along) * 0.25)
+        mid_h = (lo + hi) / 2
+        for side in (-1, 1):
+            centre = at(gm, mid_h) + along / np.linalg.norm(along) * side * r
+            pts = []
+            for t in np.linspace(-0.5 * math.pi, 0.5 * math.pi, 9):
+                pts.append(centre - along / np.linalg.norm(along) * side * r * math.cos(t) + up * r * math.sin(t))
+            for p, q in zip(pts, pts[1:]):
+                _square_bar(mesh, p, q, 8 * s, material)
+
+
 def panelled_newel(mesh, x, y, z, height, material, size=150, finial="ball"):
     """A square newel post (the hall's, cams 1, 2): a moulded plinth, a shaft
     with a sunk panel on every face, a capped head with a frieze and a

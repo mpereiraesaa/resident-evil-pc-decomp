@@ -2,61 +2,167 @@
 # damp, dark wood trim, worn planks. A low west corridor ends at a door; a
 # narrow wooden stair climbs east along the corridor to an upper landing about
 # a storey higher (camera heights put that floor near -6600), where a carved
-# grandfather clock stands behind a wrought balustrade; the upper floor turns
-# south down an east leg and west to a panelled door. Upper floors are slabs
-# over open zones. From ROOM6100.RDT collision and its five backgrounds.
+# grandfather clock stands against the north wall; the upper floor turns
+# south down an east leg and west along a south passage to a panelled double
+# door. Those three upper floors ring a stairwell (cams 2-4 look across and
+# down into it through a full-height wrought-iron screen under a wooden
+# header): collision block 0 is solid on the ground floor and open above.
+# Upper floors are slabs over open zones. From ROOM6100.RDT collision and its
+# five backgrounds.
 room = "ROOM6100"
 title = "Clock stair passage"
 seed = 6100
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 6 has no HD art: the
+# references are the five originals and the twin first-visit corridor, the
+# tea-room passage ROOM1040 (6100's door leads to its return, 6040), whose
+# grey-green plaster, boards and lamps are the same. Library: the twin's
+# corridor-plaster-green with the dark drips the originals show hanging down
+# these walls (corridor-plaster-green-drips, build/texgen/drips6100.py),
+# dark-floorboards-warm (cams 0, 2: worn brown boards, less red than 1040's),
+# mahogany trim, stained-ceiling-grey, rusted-iron for the screen, the
+# mansion's four-panel walnut door and gh-double-40c0 (two dark four-panel
+# leaves) for the upper double door, the clock's dial redrawn at 2K
+# (clock-dial-6100, build/texgen/clock6100.py).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: grey-green plaster with long dark drips (cams 0-4)
+material = "plaster"
+texture = "corridor-plaster-green-drips"
+tile = 3000
+gain = 0.9
+[[exemplar]]        # the stairwell's walls, seen deep in shadow through the screen (cam 2)
+material = "plaster.well"
+texture = "corridor-plaster-green"
+tile = 3000
+gain = 0.55
+[[exemplar]]        # ceilings: stained grey-brown plaster (cam 1 over the stair)
+material = "plaster.ceiling"
+texture = "stained-ceiling-grey"
+tile = 3000
+gain = 1.0
+[[exemplar]]        # floors and treads: worn brown boards, narrow, along x (cams 0, 2, 4)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2400
+side = 1200
+gain = 0.9
+uv_origin = [0, 0, 0]
+uv_axes = "zx"
+[[exemplar]]        # the stair's treads, risers and sides: the same boards, box-mapped
+material = "wood.tread"   # (its grain runs across the treads as cam 1 shows; calmed, the risers read plain)
+texture = "dark-floorboards-warm"
+tile = 1200
+gain = 0.8
+contrast = 0.45
+[[exemplar]]        # the stairwell's floor far below, unlit
+material = "planks.well"
+texture = "dark-floorboards"
+tile = 2400
+gain = 0.6
+[[exemplar]]        # trim, skirting, cornice, the screen's header and posts: dark red-brown wood (cam 1's bands)
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 1.1
+[[exemplar]]        # the upper floors' dado: dark panelled wood (cams 2, 3)
+material = "wood.dado"
+texture = "mahogany"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # the clock's case: the same polished dark wood, a little warmer (cam 2)
+material = "wood.clock"
+texture = "mahogany"
+tile = 1200
+gain = 1.2
+[[exemplar]]        # the screen: rusty red-brown wrought iron (cams 2-4)
+material = "rust"
+texture = "rusted-iron-red"   # rusted-iron toned to the art's red-brown (texgen/tone.py 0.46,0.22,0.12 0.85, then x4.2)
+tile = 800
+gain = 1.0
+[[exemplar]]        # door leaves behind their pictures, lamp plates
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.8
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 800
+gain = 0.8
 
 [shell]
 floor = 0
 ceiling = -4400
+auto_ceiling = false
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
 skirting = 260
 trim = "wood"
-cornice = 200
+cornice = 300
+cornice_steps = [[90, 60], [210, 130]]   # cam 1: a heavy red-wood moulding along both stair walls
 cell = 800
 
 [materials]
-plaster = { color = [0.46, 0.48, 0.42], stains = 0.6 }
+plaster = [0.46, 0.48, 0.42]
+"plaster.well" = [0.30, 0.34, 0.32]
 "plaster.ceiling" = [0.30, 0.30, 0.27]
-planks = { color = [0.30, 0.20, 0.13], tile = [1400, 1400] }
+planks = [0.30, 0.20, 0.13]
+"planks.well" = [0.18, 0.15, 0.12]
 wood = [0.30, 0.16, 0.08]
+"wood.dado" = [0.20, 0.11, 0.06]
+"wood.tread" = [0.30, 0.20, 0.13]
+"wood.clock" = [0.32, 0.17, 0.09]
 door = [0.24, 0.15, 0.09]
-porcelain = [0.70, 0.68, 0.56]
+rust = [0.34, 0.17, 0.09]
+brass = [0.55, 0.42, 0.20]
 
 [lighting]
 ambient = [0.13, 0.13, 0.12]
 
-[[zone]]            # low west corridor
-box = [2106, 9627, 6354, 11322]
-floor_along = "x"
+[[zone]]            # west corridor: as tall as the stair's foot (cam 0 stands at -6174 and sees
+box = [2106, 9627, 6354, 11322]   # no ceiling over the door, only the walls rising past it)
+ceiling = -7000
 [[zone]]            # stair run, foot: a flat ceiling close over camera 1, whose far
                     # edge is the soffit line across the top of that view. South wall
                     # 330 behind collision (9627) so camera 1 (z 9846) does not
                     # near-clip it, and the stair centres in that view
 box = [6354, 9300, 9630, 11322]
-floor_along = "x"
 ceiling = -7000
 [[zone]]            # stair run, upper part open to the landing ceiling
 box = [9630, 9300, 13266, 11322]
-floor_along = "x"
 ceiling = -10800
 [[zone]]            # upper landing
 box = [13266, 9627, 18252, 11322]
 open_floor = true
+floor = -6600       # walls, skirting and dado stand on the slab
 ceiling = -10800
+dado = 950          # cams 2, 3: a dark panelled wood dado under a pale rail on these walls
+dado_material = "wood.dado"
+dado_panels = { width = 1200, gap = 120, depth = 25, bevel = 40, margin = 60 }
+chair_rail = [[50, 45]]
 [[zone]]            # upper east leg
 box = [16293, 2016, 18252, 9627]
 open_floor = true
+floor = -6600       # walls, skirting and dado stand on the slab
 ceiling = -10800
+dado = 950          # cams 2, 3: a dark panelled wood dado under a pale rail on these walls
+dado_material = "wood.dado"
+dado_panels = { width = 1200, gap = 120, depth = 25, bevel = 40, margin = 60 }
+chair_rail = [[50, 45]]
 [[zone]]            # upper south passage
 box = [11952, 2016, 16293, 4484]
 open_floor = true
+floor = -6600       # walls, skirting and dado stand on the slab
 ceiling = -10800
+[[zone]]            # the stairwell the three upper floors ring (cams 2-4 look down into it)
+box = [13266, 4484, 16293, 9627]
+floor_material = "planks.well"
+wall_material = "plaster.well"
+ceiling = -10800
+skirting = 0
 
 [[slab]]
 box = [13266, 9627, 18252, 11322]
@@ -64,7 +170,7 @@ top = -6600
 thickness = 300
 top_material = "planks"
 bottom_material = "plaster"
-edges = ["west"]
+edges = ["west", "south"]
 edge_material = "wood"
 [[slab]]
 box = [16293, 2016, 18252, 9627]
@@ -72,12 +178,37 @@ top = -6600
 thickness = 300
 top_material = "planks"
 bottom_material = "plaster"
+edges = ["west"]
+edge_material = "wood"
 [[slab]]
 box = [11952, 2016, 16293, 4484]
 top = -6600
 thickness = 300
 top_material = "planks"
 bottom_material = "plaster"
+edges = ["north"]
+edge_material = "wood"
+
+# The stairwell's sides under the three upper floors: plaster from the well's
+# floor up to the slabs (only the face toward the well is built).
+[[object]]
+kind = "box"
+box = [13266, 9627, 18252, 11322]
+top = -6300
+material = "plaster.well"
+omit = ["top", "bottom", "north", "east", "west"]
+[[object]]
+kind = "box"
+box = [16293, 2016, 18252, 9627]
+top = -6300
+material = "plaster.well"
+omit = ["top", "bottom", "north", "south", "east"]
+[[object]]
+kind = "box"
+box = [13266, 2016, 16293, 4484]
+top = -6300
+material = "plaster.well"
+omit = ["top", "bottom", "south", "east", "west"]
 
 [[stair]]
 x = [6354, 13266]
@@ -85,48 +216,131 @@ z = [9300, 11322]
 direction = "east"
 top = -6600
 steps = 22
-tread_material = "wood"
+tread_material = "wood.tread"   # box-mapped: the floor's along-x boards streaked the risers
 rails = []  # walled both sides in camera 1
 
-[[door]]
+[[door]]            # the low corridor's west door (cam 0): the mansion's four-panel walnut door
 wall = "west"
 span = [9800, 11200]
 top = -3300
 material = "door"
-[[door]]            # upper floor door at the west end of the south passage
-wall = "west"
+art_picture = "door-walnut-4p-v4"   # cam 0 shows a dark four-panel leaf, too small in the 320x240 original to rectify
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
+[[door]]            # upper floor double door at the west end of the south passage (cam 4: two dark
+wall = "west"       # four-panel leaves with brass knobs)
 line = 11952
 span = [2200, 4300]
 bottom = -6600
 top = -9900
 material = "door"
+art_picture = "gh-double-40c0"
 
-[[object]]          # grandfather clock on the landing
-kind = "box"
-box = [13400, 10500, 14300, 11322]
-top = -9600
-bottom = -6600
-material = "wood"
-omit = ["bottom", "north"]
-[[object]]
-kind = "box"
-box = [13500, 10440, 14200, 10500]
-top = -9300
-bottom = -8600
-material = "porcelain"
-[[object]]          # wrought balustrade at the landing edge over the stair
+# Wrought-iron screen round the stairwell, floor to a wooden header under the
+# ceiling (cam 3's screen rises past the top of its view, 3600 over the floor).
+[[object]]          # along the landing's south edge
 kind = "rail"
-from = [13300, 9700]
-to = [13300, 10450]
+from = [13266, 9627]
+to = [16293, 9627]
 y = -6600
-material = "iron"
-
-[[object]]          # wrought railing along the west side of the upper east leg
-kind = "rail"
-from = [16380, 4550]
-to = [16380, 9600]
-y = -6600
+height = 3900
+baluster = "wrought"
+spacing = 180
 material = "rust"
+[[object]]          # along the east leg's west edge
+kind = "rail"
+from = [16293, 4484]
+to = [16293, 9627]
+y = -6600
+height = 3900
+baluster = "wrought"
+spacing = 180
+material = "rust"
+[[object]]          # along the south passage's north edge
+kind = "rail"
+from = [13266, 4484]
+to = [16293, 4484]
+y = -6600
+height = 3900
+baluster = "wrought"
+spacing = 180
+material = "rust"
+[[object]]          # the screen's wooden header over all three runs, and its posts
+kind = "box"
+box = [13266, 9567, 16353, 9687]
+top = -10800
+bottom = -10500
+material = "wood"
+omit = ["top"]
+boxes = [[16233, 4424, 16353, 9567, -10800, -10500],
+         [13266, 4424, 16233, 4544, -10800, -10500],
+         [16233, 9567, 16353, 9687, -10500, -6600],
+         [16233, 4424, 16353, 4544, -10500, -6600],
+         [16233, 6986, 16353, 7126, -10500, -6600],
+         [14720, 9567, 14860, 9687, -10500, -6600],
+         [14720, 4424, 14860, 4544, -10500, -6600]]
+
+# Grandfather clock against the landing's north wall (cam 2: a carved crest
+# over a round silvered dial, a tall case on a plinth).
+[[object]]          # plinth
+kind = "box"
+box = [13380, 10620, 14320, 11322]
+top = -7100
+bottom = -6600
+material = "wood.clock"
+omit = ["bottom", "north"]
+[[object]]          # trunk
+kind = "box"
+box = [13480, 10720, 14220, 11322]
+top = -8350
+bottom = -7100
+material = "wood.clock"
+omit = ["bottom", "north"]
+[[object]]          # hood: the dial on its front
+kind = "box"
+box = [13400, 10600, 14300, 11322]
+top = -9300
+bottom = -8350
+material = "wood.clock"
+omit = ["north"]   # closed underneath: it overhangs the trunk
+art_faces = ["south"]
+picture = "clock-dial-6100"
+[[object]]          # cornice over the hood
+kind = "box"
+box = [13340, 10540, 14360, 11322]
+top = -9420
+bottom = -9300
+material = "wood.clock"
+omit = ["north"]
+[[object]]          # crest: a stepped pediment block
+kind = "box"
+box = [13520, 10620, 14180, 11322]
+top = -9680
+bottom = -9420
+material = "wood.clock"
+omit = ["bottom", "north"]
+[[object]]          # turned finials on the crest and the cornice's ends
+kind = "lathe"
+at = [13850, 10800]
+profile = [[0, -9680], [70, -9690], [55, -9740], [90, -9820], [40, -9900], [0, -9930]]
+material = "wood.clock"
+segments = 16
+[[object]]
+kind = "lathe"
+at = [13420, 10640]
+profile = [[0, -9420], [50, -9430], [40, -9470], [60, -9530], [25, -9590], [0, -9610]]
+material = "wood.clock"
+segments = 16
+[[object]]
+kind = "lathe"
+at = [14280, 10640]
+profile = [[0, -9420], [50, -9430], [40, -9470], [60, -9530], [25, -9590], [0, -9610]]
+material = "wood.clock"
+segments = 16
 
 [[light]]           # light over the stair (camera 1 sees the steps lit from above)
 at = [9500, -6400, 10300]
@@ -134,15 +348,13 @@ color = [1.0, 0.92, 0.78]
 strength = 0.6
 reach = 6000
 
-[[wall_lamp]]
+[[wall_lamp]]       # small opal globes on curved brass arms (cams 3, 4)
+style = "gas_globe"
 wall = "east"
 at = [-9200, 6000]
 strength = 0.6
 [[wall_lamp]]
+style = "gas_globe"
 wall = "south"
 at = [-9200, 14500]
 strength = 0.6
-[[wall_lamp]]
-wall = "north"
-at = [-2800, 3500]
-strength = 0.5

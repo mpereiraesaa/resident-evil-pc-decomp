@@ -48,3 +48,18 @@ jill: idle maxima[33.19, 23.15, 21.26, 20.22, 20.27, 18.71]; GPU samples4860; me
 [room3d] texture stream ready: 12 full textures, failures=0 render_calls=89 elapsed=1653.7 max_tick=8.77 allocate=0.01 rows=6.05 publish=0.01 ms
 
 Cache 792992bytes, SHA256 `b9b7608af9efc3b23bcf39835c4a7d52ebed95d35dab164146a5de0cf46175ca`. All21 frozen owner inputs guarded at installation.
+
+## Installed receipt
+
+Exactly five lighting files installed against main51dd146; all21 owner
+inputs remain hash-identical. Final warm verification56.9505ms. Atomic
+replacement with in-memory rollback, no retained backup.
+
+- `mods/Stage4/room40b0.lights`: `411640ef929f831a58685091049f77f3cc2cc3ddd3e0e88ec57f5269a98451a2`
+- `mods/Stage4/room40b1.lights`: `411640ef929f831a58685091049f77f3cc2cc3ddd3e0e88ec57f5269a98451a2`
+- `mods/Stage4/room40b0.lighting.json`: `1f4c16362a124f7d647512e8eb1c447e51725457850b58dcd8e8e5648ce73931`
+- `mods/Stage4/room40b1.lighting.json`: `1f4c16362a124f7d647512e8eb1c447e51725457850b58dcd8e8e5648ce73931`
+- `lighting-cache/room-v1-c6eb60f4-806d7d05.bin`: `b9b7608af9efc3b23bcf39835c4a7d52ebed95d35dab164146a5de0cf46175ca`
+
+Completed native captures/logs/session copies and bake staging pruned;
+installed assets/cache and reusable local QA tools retained.

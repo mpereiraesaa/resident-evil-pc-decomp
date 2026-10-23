@@ -4559,11 +4559,17 @@ def action_zone_lines(reading):
     index) replaced on its loaded copy, in the original room's coordinates
     (ModernLayout then widens it like any other zone); its lock, destination
     and type stay as the RDT has them. For a door the art makes wider than
-    the original zone. Lines of the .layout file."""
-    lines, slots = [], set()
+    the original zone. Optional `modern_only = true` emits a separate scoped
+    directive; absent/false preserves the exact legacy line. Lines of .layout."""
+    lines, slots, modern_count = [], set(), 0
     for z in reading.get("action_zone", []):
+        if not isinstance(z, dict):
+            raise ValueError("action_zone must contain tables")
+        modern_only = z.get("modern_only", False)
+        if not isinstance(modern_only, bool):
+            raise ValueError("action_zone modern_only must be true or false")
         values = [z.get(k) for k in ("slot", "x", "z", "width", "depth")]
-        if (set(z) - {"slot", "x", "z", "width", "depth"}
+        if (set(z) - {"slot", "x", "z", "width", "depth", "modern_only"}
                 or any(isinstance(v, bool) or not isinstance(v, int) for v in values)):
             raise ValueError("action_zone needs integer slot, x, z, width and depth")
         slot, x, zz, w, d = values
@@ -4572,7 +4578,12 @@ def action_zone_lines(reading):
         if x < 0 or zz < 0 or w < 1 or d < 1 or x + w > 32767 or zz + d > 32767:
             raise ValueError("action_zone must lie within 0..32767 and have a size")
         slots.add(slot)
-        lines.append(f"zone {slot} {x} {zz} {w} {d}\n")
+        if modern_only:
+            modern_count += 1
+            if modern_count > 8:
+                raise ValueError("action_zone allows at most eight modern-only slots")
+        directive = "zone_modern" if modern_only else "zone"
+        lines.append(f"{directive} {slot} {x} {zz} {w} {d}\n")
     return lines
 
 

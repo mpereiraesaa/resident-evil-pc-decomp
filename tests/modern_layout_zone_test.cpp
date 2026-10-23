@@ -11,6 +11,7 @@ DWORD g_MainStateFlagBank[2];
 BioCardLayout g_BioCard;
 RDT* g_RdtPointer;
 static std::string s_layoutPath;
+bool ModernCamera_Enabled() { return false; }
 unsigned char room_file_stage(void) { return 3; }
 unsigned int Flg_ck(int, unsigned int) { return 0; }
 const char* ResolveAssetRoot(const char*, char*, size_t) { return s_layoutPath.c_str(); }

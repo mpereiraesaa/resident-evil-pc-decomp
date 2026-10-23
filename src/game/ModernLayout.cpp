@@ -4,15 +4,20 @@
 // and scripts keep the original data. A reading's [[action_zone]] (`zone`
 // lines) also redraws one action slot's zone on that copy, for a door whose
 // art is wider than its original zone (tests/modern_layout_zone_test.cpp).
+// Explicit modern_only rules use a separate zone_modern directive and only
+// select configured modern world mode; legacy layout behavior is unchanged.
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "Types.h"
 #include "ModernLayout.h"
+#include <cstdint>
 #include "dc/ArrangeStages.h"
 #include <cstdio>
 #include <cstring>
+// Port-only stable configuration query, also used during room loading.
+extern bool ModernCamera_Enabled(void);
 namespace {
 const int kMaxRules = 4;
 const int kMaxZones = 8;
@@ -25,6 +30,8 @@ struct Layout {
     int lo[kMaxRules], hi[kMaxRules], shift[kMaxRules];
     int zones;                   // zone: an action slot's zone redrawn (x, z, width, depth)
     int slot[kMaxZones], zone[kMaxZones][4];
+    int modernZones;              // zone_modern: configured modern world mode only
+    int modernSlot[kMaxZones], modernZone[kMaxZones][4];
 };
 // The current room's layout and the last destination looked up (doors into a
 // widened room are set one room before it loads).
@@ -32,6 +39,29 @@ Layout s_current = {-1, 0, {0}, {0}, 0, {0}, {0}, {0}};
 Layout s_destination = {-1, 0, {0}, {0}, 0, {0}, {0}, {0}};
 // Stretched copies of the action records, one per room action slot.
 unsigned char s_records[24][32];
+
+// Strict new directive: bounded decimal fields and no extra tokens. Keep the
+// legacy directives/parser unchanged, including their established behavior.
+bool ModernZone(const char* line,int& slot,int (&zone)[4]) {
+    const char* p=line+11; // "zone_modern"
+    int values[5]={};
+    for(int i=0;i<5;++i){
+        if(*p!=' '&&*p!='\t')return false;
+        while(*p==' '||*p=='\t')++p;
+        if(*p<'0'||*p>'9')return false;
+        unsigned value=0;
+        while(*p>='0'&&*p<='9'){
+            const unsigned digit=(unsigned)(*p++-'0');
+            if(value>(32767u-digit)/10u)return false;
+            value=value*10u+digit;
+        }
+        values[i]=(int)value;
+    }
+    while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n')++p;
+    if(*p || values[0]>=24 || values[3]<1 || values[4]<1 ||
+       values[1]+values[3]>32767 || values[2]+values[4]>32767)return false;
+    slot=values[0];for(int i=0;i<4;++i)zone[i]=values[i+1];return true;
+}
 
 // The room is as wide as its mesh whichever camera looks at it: a layout
 // that followed the camera mode would move walls under the player's feet.
@@ -42,6 +72,7 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     layout->count = 0;
     layout->bands = 0;
     layout->zones = 0;
+    layout->modernZones = 0;
     char relative[128], resolved[520], normalized[520];
     snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.layout",
              stage + 1, stage + 1, room, variant);
@@ -58,6 +89,25 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     while (fgets(line, sizeof(line), f)) {
         int at = 0, delta = 0, lo = 0, hi = 0;
         int slot = 0, x = 0, z = 0, w = 0, d = 0;
+        if (!strncmp(line,"zone_modern",11)) {
+            // A truncated line must never validate a prefix of a new rule.
+            // Consume its remainder only for this new directive; legacy line
+            // handling is preserved byte/behavior for existing sidecars.
+            if(!strchr(line,'\n')&&!feof(f)){
+                int next=fgetc(f);
+                if(next!=EOF){while(next!=EOF&&next!='\n')next=fgetc(f);continue;}
+                if(ferror(f))continue;
+            }
+            int rectangle[4];
+            if(layout->modernZones>=kMaxZones || !ModernZone(line,slot,rectangle))continue;
+            bool duplicate=false;
+            for(int i=0;i<layout->modernZones;++i)if(layout->modernSlot[i]==slot)duplicate=true;
+            if(duplicate)continue; // first valid scoped rule wins; authoring rejects duplicates
+            const int index=layout->modernZones++;
+            layout->modernSlot[index]=slot;
+            for(int i=0;i<4;++i)layout->modernZone[index][i]=rectangle[i];
+            continue;
+        }
         if (sscanf(line, "zone %d %d %d %d %d", &slot, &x, &z, &w, &d) == 5 && layout->zones < kMaxZones &&
                 slot >= 0 && slot < 24 && x >= 0 && z >= 0 && w > 0 && d > 0 && x + w <= 32767 && z + d <= 32767) {
             layout->slot[layout->zones] = slot;
@@ -87,6 +137,7 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     fclose(f);
     dbg_printf("[layout] Stage%X room %02X: %d stretch rule(s), %d shifted band(s), %d action zone(s)\n",
                stage + 1, room, layout->count, layout->bands, layout->zones);
+    if(layout->modernZones)dbg_printf("[layout] %d modern-only action zone(s) available\n",layout->modernZones);
 }
 
 int Stretch(const Layout& layout, int x) {
@@ -140,8 +191,10 @@ void ModernLayout_OnRoomLoaded(void)
 
 void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
 {
-    if (entry == NULL || recordSize > (int)sizeof(s_records[0])) return;
-    const unsigned int slot = (unsigned int)(entry - g_RoomActionTable) / 12u;
+    if (entry == NULL || recordSize < 8 || recordSize > (int)sizeof(s_records[0])) return;
+    const uintptr_t address=(uintptr_t)entry,base=(uintptr_t)g_RoomActionTable;
+    if(address<base || address-base>=sizeof(g_RoomActionTable) || (address-base)%12u)return;
+    const unsigned int slot = (unsigned int)(address-base) / 12u;
     if (slot >= sizeof(s_records) / sizeof(s_records[0])) return;
     const unsigned char* record = *(unsigned char**)(entry + 8);
     if (record == NULL) return;
@@ -156,6 +209,16 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
         if ((unsigned int)s_current.slot[i] != slot) continue;
         for (int k = 0; k < 4; ++k) *(unsigned short*)(copy + 2 * k) = (unsigned short)s_current.zone[i][k];
         changed = true;
+    }
+    // Stable configured mode is available during room loading/door rendering;
+    // transient ModernCamera_Active would drop a rule while the view is paused.
+    // Parse/cache both scopes regardless mode, and select only at patch time.
+    if (s_current.modernZones && ModernCamera_Enabled()) {
+        for(int i=0;i<s_current.modernZones;++i){
+            if((unsigned)s_current.modernSlot[i]!=slot)continue;
+            for(int k=0;k<4;++k)*(unsigned short*)(copy+2*k)=(unsigned short)s_current.modernZone[i][k];
+            changed=true;
+        }
     }
     // The zone (u16 x, z, width, depth): both X ends stretched, so a zone at a
     // moved wall reaches from where it was to where the wall is now.

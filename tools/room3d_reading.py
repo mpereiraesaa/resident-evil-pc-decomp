@@ -2892,12 +2892,23 @@ class Builder:
                 bw = o.get("border", 0)
                 origin = (x0 - bw, floor - 12, z0 - bw)
                 lu, lv = x1 - x0 + 2 * bw, z1 - z0 + 2 * bw
-                name = self._art_leaf(origin, (1, 0, 0), (0, 0, 1), lu, lv, o, o.get("material", "carpet"))
-                mesh.rect(origin, (1, 0, 0), (0, 0, 1), lu, lv, name)
                 thickness = o.get("thickness", 0)
                 if (isinstance(thickness, bool) or not isinstance(thickness, (int, float))
                         or not math.isfinite(thickness) or thickness < 0):
                     raise ValueError("rug thickness must be a finite nonnegative number")
+                # `angle` (degrees, +x toward +z) turns a flat rug about its box's
+                # centre: one lying askew (ROOM40B0).
+                turn = math.radians(o.get("angle", 0))
+                eu, ev = (1, 0, 0), (0, 0, 1)
+                if turn:
+                    if thickness:
+                        raise ValueError("a turned rug must be flat (thickness 0)")
+                    c, s_ = math.cos(turn), math.sin(turn)
+                    eu, ev = (c, 0, s_), (-s_, 0, c)
+                    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+                    origin = (cx - (eu[0] * lu + ev[0] * lv) / 2, floor - 12, cz - (eu[2] * lu + ev[2] * lv) / 2)
+                name = self._art_leaf(origin, eu, ev, lu, lv, o, o.get("material", "carpet"))
+                mesh.rect(origin, eu, ev, lu, lv, name)
                 if thickness:
                     mesh.box(origin, (x1 + bw, floor - 12 + thickness, z1 + bw),
                              self.use(o.get("edge_material", o.get("material", "carpet"))), omit=("top",))

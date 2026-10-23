@@ -26,3 +26,25 @@ is claimed by this draft receipt. Installed owner inputs are frozen for
 review; no geometry/material changes. Native results follow after inspection.
 
 Cache SHA256 `68d6ebc9a372cd0270c03a5676e170c5763516dc3583ba7c85214057f34e16a6`.
+
+## First native draft rejected
+
+Both actors completed54/54 observation commands on v1, but visual inspection
+of all12Chris images and the first3Jill fixed views showed broad, even wall
+fill that loses the reference's localized warmth/dark edges. Remaining9Jill
+captures were not treated as visual acceptance and were discarded with the
+rejected draft. Metal-like root highlights and coarse root shadow edges are
+also visible; iron.root receives roughness.3/metallic.8 from the current
+Room3D material-name classifier. Reported to the room owner; geometry and
+material inputs left untouched. No installation from this draft.
+
+V2 reduces ambient to[.03,.028,.022], exposure1.45; upper diffuse helper
+intensity.35/range14000. Lower helper shifts[0,500,7000] to[10500,-3000,16000],
+intensity2/range10000, concentrating the warm wall/fireplace pool. This is
+an authored diffuse approximation, not a newly invented fitting or fire.
+Corridor source is unchanged. Native review pending for the new exact rig.
+
+V2 exact-runtime bake: cacheda452e86-53b1218f,12950triangles,2186.37ms
+cold offline; SHA256 `9269a5d61827b5fa8e8445da4576c9209398c7aede4b5599dd62781d203b8f0e`.
+Ten focused lighting checks passed after retuning. New native runner queued;
+only its completion and inspection can establish the new review result.

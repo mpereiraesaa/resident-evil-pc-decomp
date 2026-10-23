@@ -2,8 +2,8 @@
 # fitting or lit fire (HD0-6). HD7 shows one warm lamp in the 003 corridor.
 inherit = "_MANSION"
 source = "ROOM40C0"
-ambient = [0.050, 0.045, 0.035]
-exposure = 1.50
+ambient = [0.030, 0.028, 0.022]
+exposure = 1.45
 fog = [0.000001, 0.028, 0.026, 0.020, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
@@ -12,15 +12,17 @@ tint = [1.0, 1.0, 1.0]
 [override."light.0"]
 # Existing upper diffuse helper, not an invented ceiling fitting.
 color = [1.0, 0.94, 0.84]
-intensity = 0.65
-range = 15000
+intensity = 0.35
+range = 14000
 radius = 200
 flicker = 0.0
 
 [override."light.1"]
+# Concentrate the reference warm wall/fireplace pool, not a visible fitting.
+offset = [0, 500, 7000]
 color = [1.0, 0.94, 0.84]
-intensity = 1.5
-range = 13500
+intensity = 2.0
+range = 10000
 radius = 150
 flicker = 0.0
 

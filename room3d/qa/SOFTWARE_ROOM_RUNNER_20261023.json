@@ -56,5 +56,16 @@
     "review": "Image explicitly viewed; same subdued thin shield scroll detail and repeat foliage limitations as prior component review; output removed after review.",
     "gpu_lease": false
   },
-  "limits": "Software output is authoring evidence only. Keep native game, GPU timing and texture inference under gpu.lock. Parallel CPU checks consume host RAM/CPU and should be bounded."
+  "limits": "Software output is authoring evidence only. Keep native game, GPU timing and texture inference under gpu.lock. Parallel CPU checks consume host RAM/CPU and should be bounded.",
+  "validation": {
+    "full_suite": {
+      "tests": 935,
+      "seconds": 832.686,
+      "result": "OK",
+      "renderer": "asserted llvmpipe"
+    },
+    "windows_build": "incremental current private build passed; no C++ translation unit changed",
+    "platform_boundary": "pass",
+    "whitespace": "pass"
+  }
 }

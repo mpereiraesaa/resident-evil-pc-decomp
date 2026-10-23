@@ -1,0 +1,81 @@
+# Projected UV/depth shader interface — 2026-10-23
+
+## Problem and change
+
+The Wine runtime-compiled projected-model VS wrote TEXCOORD1 linear depth
+to register3.x; our native cached modern projected PS read register1.z.
+Actual binding audits confirmed the shadow SRV and lighting CB were present;
+this is a compiled shader interface mismatch, found in our own source and
+shader outputs. No original executable reverse engineering was required.
+It produced repeated vertical stripes on ROOM40E0's translucent water.
+
+UV.xy and linear depth.z now share one float3 TEXCOORD0 varying in the
+quad/model vertex shaders and their legacy/modern pixel shaders. Cached
+projected PS, actual runtime Wine VS and runtime legacy PS now agree on
+register1 mask7 float32 for TEXCOORD0, register2 mask15 for COLOR0.
+Quad depth stays zero; projected-model depth remains input.pos.z.
+The OpenGL branch, vertex data, geometry, light algorithm and defaults are
+unchanged. Production contains no diagnostic shader bypass/audit hooks.
+
+Only kModernProjectedPS was regenerated. The other eight arrays remain
+byte-identical and their exact source dependencies unchanged. Generator
+--verify validates the updated nine-cache manifest. The installed native x32
+Lutris d3dcompiler_47.dll was used without downloading/redistributing it:
+SHA256 b35b96b1eb5539a3748b98643172681f9b74d0ec726b05f8c2c248c10888e9a5.
+Three regression checks verify the compiled cached signature and both
+shader interfaces. The private complete Windows cross-link passes.
+
+## Native diagnostic evidence
+
+Four 17/17-command trials, three fixed views 0/1/3 each, all 12 images
+reviewed. Original TIM selected only for water CRC FB97FC68; mesh unchanged
+f9e40e80e610ee8bc23488082dd058aa8d4313840b5a1304b57922a377e9fec2.
+Unchanged modern shading reproduces stripes. Legacy-only projected shading
+removes stripes but changes water brightness (diagnostic only). Actual ABI
+fix removes stripes for both actors while retaining modern lighting.
+Fixed private PE: e9c75a47bb12edb67a5245bb90483ad633018a0d2faf0194a4c4753ae724bc7f.
+Chris17/17 in88.61s, Jill17/17 in86.10s.
+
+| Trial | Whole max ms | After-ready max ms | Eight-second idle max ms | GPU mean/max ms |
+|---|---:|---:|---:|---:|
+| audit-modern-chris | 3918.45 | 138.01 | 21.44 | 3.184/21.572 |
+| legacy-projected-chris | 3918.46 | 110.96 | 20.87 | 3.000/16.255 |
+| abi-fixed-chris | 3920.04 | 261.66 | 21.20 | 3.388/195.917 |
+| abi-fixed-jill | 3917.97 | 610.37 | 20.99 | 3.280/18.793 |
+
+Whole/after-ready/GPU windows include boot, streaming and captures. Idle
+excludes the first overlapping rolling window. No matched speedup claim.
+Broad overlapping translucent water boundaries and coarse fixture/door
+shadows remain. Frozen actors, cleared events and fixed cameras provide
+no gameplay or full-room DoD acceptance. ROOM40E0 lighting remains private.
+
+Clean production-candidate suite and native menu smoke are pending before
+publication. First menu smoke completed20/20 commands and four reviewed
+water views but failed the menu assertion because the harness sent C
+(action) instead of Z (inventory). It is not counted as a menu pass; corrected
+Z/V native trials are queued. No runtime change was made for this harness
+error. Neither main nor the installed executable has changed at this checkpoint.
+
+Reviewed diagnostic capture SHA256 receipts:
+
+audit-modern-chris:
+- gameplay-0006.ppm: `a3881c786257dee9f9a3478ad1dfd24ed37ee474ab4b518bc2f1f7cb2ac1c582`
+- gameplay-0010.ppm: `1f2097ff6c36eb30b272b94b357d0c8da69b39cdd9b5b4d83d447ed25ab9495c`
+- gameplay-0014.ppm: `f5668fa0ff30c88f4a9b679612ca7fe7465149e0dae6fb19a84102093eaae63b`
+
+legacy-projected-chris:
+- gameplay-0006.ppm: `885ac7ba7ab47b3299cef7737e7be4223cd0d6affe4e101f8b94894016f066bf`
+- gameplay-0010.ppm: `cffaa240aa49e908e9f6370fc69dcd4e6176f9f206cbf387195212afd8bee429`
+- gameplay-0014.ppm: `a5f0eae09053b5500aaee4ef8505b4ce48b3f7bd7199b884d1f9086966a726e6`
+
+abi-fixed-chris:
+- gameplay-0006.ppm: `6dd3b40f29eda10da704c60d1107257562431d4d527cd2eac303242652106d8d`
+- gameplay-0010.ppm: `102328306648a2d7965fab45cbadaff182f6087cd49835a8b42ad71e30b35dd0`
+- gameplay-0014.ppm: `7f632813901f974efee2339804bd5b47f53e23354dda60b89c96e7891f592a28`
+
+abi-fixed-jill:
+- gameplay-0006.ppm: `0fc1e7637687db835e15c59b01e25b3f037373c9af0407fc4d25c105948e4ac6`
+- gameplay-0010.ppm: `1ab3b788b24fbb2bd731f4c762ffbb7398b21cd2921977dbb343cbc3b3d68a38`
+- gameplay-0014.ppm: `7cc0076bb0d1375fa3192448aa8316dfb86b3ff57287054d4d6314a8dd128127`
+
+Completed four diagnostic output folders pruned: 497596223 bytes. Tools retained.

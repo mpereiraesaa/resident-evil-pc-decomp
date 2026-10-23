@@ -8,9 +8,11 @@ uniform sampler2D uTex;in vec2 vUV;in vec4 vCol;in float vDepth;out vec4 oCol;
 void main(){vec2 screen=vec2(gl_FragCoord.x,mlCamera[0].w-gl_FragCoord.y);float depth=vDepth;vec4 texel=texture(uTex,vUV);vec4 tint=vCol;
 )":R"(
 Texture2D image:register(t0);SamplerState imageSampler:register(s0);
-struct In{float4 pos:SV_Position;float2 tex:TEXCOORD0;float4 col:COLOR0;float depth:TEXCOORD1;};
+// Keep UV and linear depth in one varying: Wine's runtime compiler and the
+// native DXBC compiler otherwise pack the scalar depth into different slots.
+struct In{float4 pos:SV_Position;float3 texDepth:TEXCOORD0;float4 col:COLOR0;};
 struct Out{float4 color:SV_Target;float depth:SV_Depth;};
-Out main(In i){float2 screen=i.pos.xy;float depth=i.depth;float4 texel=image.Sample(imageSampler,i.tex);float4 tint=i.col;
+Out main(In i){float2 screen=i.pos.xy;float depth=i.texDepth.z;float4 texel=image.Sample(imageSampler,i.texDepth.xy);float4 tint=i.col;
 )";
 s+=R"(
  float z=depth*131071.0+1.0;F2 xy=(screen-mlScreen.zw)*z/mlScreen.xy;

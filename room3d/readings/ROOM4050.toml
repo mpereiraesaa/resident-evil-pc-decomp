@@ -31,53 +31,107 @@
 room = "ROOM4050"
 title = "GH centre passage"
 seed = 4050
-projection_cameras = { "planks.wall" = [0, 1, 2, 3], "planks.dado" = [0, 1, 2, 3], "planks.floor" = [0, 1, 2, 7], "planks.floor.leg" = [3, 4], "planks.floor.bay" = [5], "planks.floor.pocket" = [6], "planks.wall.leg" = [3, 4], "planks.dado.leg" = [3, 4], "planks.wall.bay" = [5], "planks.dado.bay" = [5], "planks.wall.pocket" = [6], "planks.dado.pocket" = [6] }
-# Unseen walls tiled from clean planks on the east leg's west wall in cam3
-# (the automatic squares held roots, mirrored into a pattern).
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family matched to the HD art (cams 0-7): gh-wall on every wall, dado and
+# the ceiling, gh-floor in the west leg (boards along x) and gh-floor-z in
+# the east leg, bay and pocket (boards along z; static paint maps floors by
+# world x/z), gh-oak-door on the two plain doors, and door 002 with its plate
+# drawn for this room (gh-door-002, gh-plate-002; "002" as on the USA
+# original). Bare bulbs as small brass gas_globe lamps.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
 [[exemplar]]
 material = "planks.wall"
-camera = 3
-at = [20200, -2000, 10500]
-side = 1000
-a = [20200, -2000, 11500]
-b = [20200, -3000, 10500]
-[[exemplar]]
-material = "planks.dado"
-like = "planks.wall"
-[[exemplar]]        # evenly lit boards near the west end, cam0 (the brighter
-material = "planks.floor"   # square at 3600, 1800 tiled into light and dark bands
-camera = 0                  # that read as steps)
-at = [5200, 0, 3400]
-side = 800
-[[exemplar]]        # boards in the east leg, cam3
-material = "planks.floor.leg"
-camera = 3
-at = [21400, 0, 8000]
-side = 1000
-[[exemplar]]
-material = "planks.floor.bay"
-like = "planks.floor.leg"
-[[exemplar]]
-material = "planks.floor.pocket"
-like = "planks.floor.leg"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
 [[exemplar]]
 material = "planks.wall.leg"
-like = "planks.wall"
-[[exemplar]]
-material = "planks.dado.leg"
-like = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
 [[exemplar]]
 material = "planks.wall.bay"
-like = "planks.wall"
-[[exemplar]]
-material = "planks.dado.bay"
-like = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
 [[exemplar]]
 material = "planks.wall.pocket"
-like = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]
+material = "planks.dado"
+texture = "gh-wall"
+tile = 4000
+gain = 0.9
+[[exemplar]]
+material = "planks.dado.leg"
+texture = "gh-wall"
+tile = 4000
+gain = 0.9
+[[exemplar]]
+material = "planks.dado.bay"
+texture = "gh-wall"
+tile = 4000
+gain = 0.9
 [[exemplar]]
 material = "planks.dado.pocket"
-like = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 0.9
+[[exemplar]]
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 1.0
+[[exemplar]]
+material = "planks.floor.leg"
+texture = "gh-floor-z"
+tile = 4500
+gain = 1.0
+[[exemplar]]
+material = "planks.floor.bay"
+texture = "gh-floor-z"
+tile = 4500
+gain = 1.0
+[[exemplar]]
+material = "planks.floor.pocket"
+texture = "gh-floor-z"
+tile = 4500
+gain = 1.0
+[[exemplar]]
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]
+material = "door.green"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
+[[exemplar]]
+material = "wood.plate"
+texture = "golden-walnut"
+tile = 600
+gain = 0.5
 
 [shell]
 floor = 0
@@ -92,22 +146,24 @@ skirting = 160
 cell = 800
 
 [materials]
-"planks.floor" = { color = [0.50, 0.30, 0.15], count = 8 }
-"planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.dado" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.floor.leg" = { color = [0.50, 0.30, 0.15], count = 8 }
-"planks.floor.bay" = { color = [0.50, 0.30, 0.15], count = 8 }
-"planks.floor.pocket" = { color = [0.50, 0.30, 0.15], count = 8 }
-"planks.wall.leg" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.dado.leg" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.wall.bay" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.dado.bay" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.wall.pocket" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.dado.pocket" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
+"planks.floor" = [0.50, 0.30, 0.15]
+"planks.wall" = [0.30, 0.20, 0.13]
+"planks.dado" = [0.26, 0.17, 0.11]
+"planks.floor.leg" = [0.50, 0.30, 0.15]
+"planks.floor.bay" = [0.50, 0.30, 0.15]
+"planks.floor.pocket" = [0.50, 0.30, 0.15]
+"planks.wall.leg" = [0.30, 0.20, 0.13]
+"planks.dado.leg" = [0.26, 0.17, 0.11]
+"planks.wall.bay" = [0.30, 0.20, 0.13]
+"planks.dado.bay" = [0.26, 0.17, 0.11]
+"planks.wall.pocket" = [0.30, 0.20, 0.13]
+"planks.dado.pocket" = [0.26, 0.17, 0.11]
+"planks.ceiling" = [0.24, 0.15, 0.09]
 wood = [0.46, 0.30, 0.15]
 door = [0.36, 0.24, 0.12]
 "door.green" = [0.40, 0.42, 0.30]
+brass = [0.62, 0.48, 0.20]
+"wood.plate" = [0.20, 0.13, 0.08]
 
 [lighting]
 ambient = [0.22, 0.18, 0.13]
@@ -137,66 +193,89 @@ line = 5400
 span = [2950, 4450]
 top = -3950
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"
 [[door]]            # east leg's east wall (cam3 base z 7784-9652, top -3700)
 wall = "east"
 line = 24110
 span = [7800, 9650]
 top = -3700
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"
 [[door]]            # 002 (cam5 base z 20313-21531, top -3450, its plate above)
 wall = "east"
 line = 25350
 span = [20300, 21550]
 top = -3450
 material = "door.green"
+frame = "wood"
+art_picture = "gh-door-002"
+picture_mirror = true   # an east-wall leaf reads mirrored: the lever belongs on the left (cam 5)
 
 # Bare bulbs on small brackets: `at` is the bracket, the bulb hangs 280 below
-[[sconce]]          # south wall, west part (cams 0+1: 5545, -3977)
+[[wall_lamp]]          # south wall, west part (cams 0+1: 5545, -3977)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "south"
 line = 1650
 at = [-3700, 5545]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # south wall, east part (cams 2+7: 18930, -3956)
+[[wall_lamp]]          # south wall, east part (cams 2+7: 18930, -3956)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "south"
 line = 1650
 at = [-3680, 18930]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # north wall (cam1: 12580, -3944)
+[[wall_lamp]]          # north wall (cam1: 12580, -3944)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "north"
 line = 5400
 at = [-3670, 12500]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # east leg, west wall at the corner (cam3: z 6143, -4258)
+[[wall_lamp]]          # east leg, west wall at the corner (cam3: z 6143, -4258)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "west"
 line = 20200
 at = [-3980, 6150]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # east leg, east wall (cam4: z 16065, -4371)
+[[wall_lamp]]          # east leg, east wall (cam4: z 16065, -4371)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "east"
 line = 24110
 at = [-4090, 16065]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # east leg, west wall far north (cam4: z 23028, -4407; approximate)
+[[wall_lamp]]          # east leg, west wall far north (cam4: z 23028, -4407; approximate)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "west"
 line = 20200
 at = [-4130, 23030]
-candles = 1
 strength = 0.42
 reach = 3600
-[[sconce]]          # pocket's end wall (cam6: x 24234, -3996; cam4 sees it too)
+[[wall_lamp]]          # pocket's end wall (cam6: x 24234, -3996; cam4 sees it too)
+style = "gas_globe"     # a bare bulb in a brass socket on a round brass plate
+scale = 0.7
 wall = "north"
 line = 28854
 at = [-3720, 24234]
-candles = 1
 strength = 0.42
 reach = 3600
+
+[[painting]]        # door 002's plate above it (cam 5): "002" on a dark brown plate
+wall = "east"
+line = 25350
+span = [20600, 21250]
+y = [-3940, -3680]
+frame = "wood.plate"
+picture = "gh-plate-002"
+picture_mirror = true   # an east-wall leaf reads mirrored

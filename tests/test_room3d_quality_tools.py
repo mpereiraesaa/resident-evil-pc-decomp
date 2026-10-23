@@ -6,6 +6,7 @@ import math
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -1828,6 +1829,32 @@ class GalleryFloorDetailTests(unittest.TestCase):
         self.assertTrue(solid(3500, -1310))
         with self.assertRaisesRegex(ValueError, 'rises above its cap'):
             build(arcade.replace('top = -1900', 'top = -1600'))
+
+    def test_picture_mirror_flips_a_library_picture_only_when_asked(self):
+        import room3d_reading
+        from room3d_reading import build_reading
+        from PIL import Image
+        reading = ('room = "ROOM4050"\nseed = 1\nstatic_paint = true\ndoor_art = true\n[shell]\nfloor = 0\n'
+                   'ceiling = -4200\n[[zone]]\nbox = [20200, 5400, 25350, 24174]\n'
+                   '[[painting]]\nwall = "east"\nline = 25350\nspan = [20600, 21250]\ny = [-3940, -3680]\n'
+                   'frame = "wood"\npicture = "gh-plate-002"\n')
+        source = Image.new('RGB', (64, 32), (0, 0, 0))
+        source.paste((255, 255, 255), (0, 0, 16, 32))            # white on the left only
+        for mirror in (False, True):
+            with tempfile.TemporaryDirectory() as tmp, self.subTest(mirror=mirror), \
+                    mock.patch.object(room3d_reading, 'TEXTURE_LIBRARY', Path(tmp)):
+                source.save(Path(tmp) / 'gh-plate-002.png')
+                path = Path(tmp) / 'ROOM4050.toml'
+                path.write_text(reading + ('picture_mirror = true\n' if mirror else ''))
+                try:
+                    build_reading(path, ASSETS / 'Stage4' / 'ROOM4050.RDT', Path(tmp) / 'out')
+                except SystemExit:
+                    pass
+                built = [f for f in (Path(tmp) / 'out').glob('*flatart*.png')]
+                self.assertEqual(len(built), 1)
+                got = Image.open(built[0]).convert('RGB')
+                want = source.transpose(Image.FLIP_LEFT_RIGHT) if mirror else source
+                self.assertEqual(got.tobytes(), want.tobytes())
 
     def test_globe_chandelier_is_closed_and_in_one_piece(self):
         _, mesh = build('[[chandelier]]\nstyle = "globes"\nat = [5000, 5000]\ny = -3800\nradius = 420\n'

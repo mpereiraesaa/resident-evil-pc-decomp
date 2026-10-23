@@ -1754,7 +1754,8 @@ class Builder:
                                      margin=spec.get("art_margin", 400), occlusion=spec.get("art_occlusion", True),
                                      art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1),
                                      preserve_light=spec.get("art_preserve_light"),
-                                     repairs=spec.get("art_repairs", []), picture=spec.get("picture")))
+                                     repairs=spec.get("art_repairs", []), picture=spec.get("picture"),
+                                     picture_mirror=spec.get("picture_mirror", False)))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -1853,6 +1854,7 @@ class Builder:
             # its art at 2K x 4K, its black lower half and photographed seams
             # gone), mapped once over the leaf.
             self.door_leaves[-1]["picture"] = d["art_picture"]
+            self.door_leaves[-1]["picture_mirror"] = d.get("picture_mirror", False)
         return name
 
     def _sample_door(self, spec):
@@ -4150,7 +4152,13 @@ def paint_door_leaves(builder, rdt, out, path=None):
         library = TEXTURE_LIBRARY / f"{leaf['picture']}.png"
         if not library.exists():
             raise ValueError(f"{leaf['material']}: no library picture {library}")
-        Image.open(library).convert("RGB").save(out / leaf["map"])
+        picture = Image.open(library).convert("RGB")
+        if leaf.get("picture_mirror"):
+            # A library picture's leaf runs along +x or +z whatever way the wall
+            # faces, so on a south or east wall it reads mirrored; opt-in so the
+            # pictures already authored for that (or symmetric) stay as they are.
+            picture = picture.transpose(Image.FLIP_LEFT_RIGHT)
+        picture.save(out / leaf["map"])
         print(f"{leaf['material']}: library picture {leaf['picture']}")
     leaves = [leaf for leaf in builder.door_leaves if not leaf.get("picture")]
     if not leaves:

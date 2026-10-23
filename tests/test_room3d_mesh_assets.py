@@ -116,6 +116,16 @@ class MeshAssetTests(unittest.TestCase):
                 with self.subTest(table=table),self.assertRaises(ValueError):
                     library_mesh(Surface(),dict(asset='portrait',at=[0,0],height=600,materials=table),0,lambda m:m,root)
 
+    def test_byte_string_group_names_decode_as_ascii(self):
+        with tempfile.TemporaryDirectory() as root:
+            np.savez(Path(root)/'portrait.npz',vertices=self.vertices,faces=self.faces,
+                     groups=np.array([0,1,1,0],np.int32),group_names=np.array([b'steel',b'leather']))
+            self.assertEqual(load_asset(root,'portrait')[3],['steel','leather'])
+            np.savez(Path(root)/'portrait.npz',vertices=self.vertices,faces=self.faces,
+                     groups=np.array([0,0,0,0],np.int32),group_names=np.array(['st\xe9el'.encode('latin-1')]))
+            with self.assertRaises(ValueError):
+                load_asset(root,'portrait')
+
     def test_malformed_material_groups_are_rejected(self):
         with tempfile.TemporaryDirectory() as root:
             cases=[dict(groups=np.array([0,1,1],np.int32),group_names=np.array(['a','b'])),

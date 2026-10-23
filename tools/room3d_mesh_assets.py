@@ -66,7 +66,10 @@ def load_asset(library, name):
         groups.dtype.kind not in 'iu' or names.ndim != 1 or names.dtype.kind not in 'US' or
         not 1 <= len(names) <= 64 or groups.min() < 0 or groups.max() >= len(names)):
         raise ValueError('invalid mesh asset material groups')
-    names = [str(n) for n in names]
+    try:
+        names = [n.decode('ascii') if isinstance(n, bytes) else str(n) for n in names]
+    except UnicodeDecodeError:
+        raise ValueError('invalid mesh asset group names') from None
     if len(set(names)) != len(names) or not all(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,31}', n) for n in names):
         raise ValueError('invalid mesh asset group names')
     return vertices, faces, groups.astype(int), names

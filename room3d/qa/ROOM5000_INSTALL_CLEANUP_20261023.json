@@ -1,0 +1,268 @@
+{
+  "scope": "Lighting component installation and completed-review cleanup; no full-room/story/steady-FPS acceptance",
+  "installation": {
+    "status": "installed_verified",
+    "main": "8fda41b4ddae853c3900e38210b83b82d2d7ada1",
+    "files": {
+      "mods/Stage5/room5000.lights": "a2238399b0bf7cd61c7fc25ca1cdbec09c0a3705605a217c4f8ebefd60f261d5",
+      "mods/Stage5/room5001.lights": "a2238399b0bf7cd61c7fc25ca1cdbec09c0a3705605a217c4f8ebefd60f261d5",
+      "mods/Stage5/room5000.lighting.json": "d5c85b14f8b5b36e198a28652773386a84714aa9adb82bd6b5894bfec77f69d4",
+      "mods/Stage5/room5001.lighting.json": "d5c85b14f8b5b36e198a28652773386a84714aa9adb82bd6b5894bfec77f69d4",
+      "lighting-cache/room-v1-b742d8d2-c9d856b0.bin": "bc485f3e0959636328f9b28ebe232c5e3e8baf329ef135c8a763339afc5665aa"
+    },
+    "owner_inputs_unchanged": 28,
+    "warm_bake": {
+      "triangles": 5738,
+      "cache_hit": true,
+      "milliseconds": 57.1193,
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-lab-entry-current/lighting-cache/room-v1-b742d8d2-c9d856b0.bin"
+    },
+    "rollback": "Exact preimages in RAM; no retained backup",
+    "executable_unchanged": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f"
+  },
+  "native_measurements": {
+    "build/lighting-lab-entry-current/room5000-native-fluorescent-v1-chris": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "build/lighting-lab-entry-current/room5000-native-fluorescent-v1-chris",
+      "result": {
+        "room_events": [
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            5,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 4,
+        "mesh_sha256": "ebd6d661e299188b0de03178c388905d049f9d4ae3bcea6ba6638bc16b385b39",
+        "executable_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 155.36,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "ROOM5000 private fluorescent source-profile review: four fixed views and four free lens/tank/door views. Missing door utility bulb and coarse lens boxes remain owner limits. Canonical texture cache reused. Twelve-second idle observation follows captures. Control fixture and frozen actor; no gameplay or full-room acceptance.",
+        "stage": 5,
+        "requested_gpu": "nvidia",
+        "steps": 38,
+        "total": 38
+      },
+      "whole_max_ms": 3913.32,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 1348.27,
+      "idle_emitted_maxima_ms": [
+        31.02,
+        19.72,
+        19.86,
+        18.94,
+        18.6,
+        19.64
+      ],
+      "idle_max_excluding_first_ms": 19.86,
+      "gpu_samples": 6420,
+      "gpu_weighted_mean_ms": 3.2609439252336445,
+      "gpu_max_ms": 29.416,
+      "mesh_preparation_ms": [
+        "766.0"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=169.2 ms render_calls=3",
+        "[room3d] texture stream ready: 18 full textures, failures=0 render_calls=247 elapsed=5911.2 max_tick=16.47 allocate=0.03 rows=13.05 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "ac5cf2bc4a053fa2ae7d173e5d85732318f23029d762563be060d35bb3599419",
+        "gameplay-0010.ppm": "886deea431dfc786f8710fb397df2fe0080010e59ef1d8f863dd8a3d12e81aa9",
+        "gameplay-0014.ppm": "fe90d316f9a2889d9f14d25c6f5fb8d85568ea649b106bdb34302d67fb70dd6e",
+        "gameplay-0018.ppm": "d72f43a226808ddb12594ae02a84a3a0b5f40e183abfcacfbf6c2e50d3974b74",
+        "gameplay-0024.ppm": "67a555841627df5c4000b78a86bf3817215d2e1fef7bf24f13936cfa307030a2",
+        "gameplay-0028.ppm": "62018790f8495ec81fd838effb07dd04d50a1d68c0da2e251fdc0b1eb58398a0",
+        "gameplay-0032.ppm": "01cb7011f8d7e24a68426b049a7fced866cac893af7eadf0512299b77db945e7",
+        "gameplay-0036.ppm": "177c3f08613c98620d9d27f23aa28b39b471a5fa7085c5ecd018efac9b06e75c"
+      }
+    },
+    "build/lighting-lab-entry-current/room5000-native-fluorescent-v1-jill": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "build/lighting-lab-entry-current/room5000-native-fluorescent-v1-jill",
+      "result": {
+        "room_events": [
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            5,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 4,
+        "mesh_sha256": "ebd6d661e299188b0de03178c388905d049f9d4ae3bcea6ba6638bc16b385b39",
+        "executable_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 147.81,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "ROOM5000 private fluorescent source-profile review: four fixed views and four free lens/tank/door views. Missing door utility bulb and coarse lens boxes remain owner limits. Canonical texture cache reused. Twelve-second idle observation follows captures. Control fixture and frozen actor; no gameplay or full-room acceptance.",
+        "stage": 5,
+        "requested_gpu": "nvidia",
+        "steps": 38,
+        "total": 38
+      },
+      "whole_max_ms": 3918.26,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 946.64,
+      "idle_emitted_maxima_ms": [
+        33.22,
+        33.23,
+        25.99,
+        19.44,
+        19.65,
+        19.12
+      ],
+      "idle_max_excluding_first_ms": 33.23,
+      "gpu_samples": 6360,
+      "gpu_weighted_mean_ms": 3.3530188679245283,
+      "gpu_max_ms": 29.235,
+      "mesh_preparation_ms": [
+        "492.4"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=109.4 ms render_calls=3",
+        "[room3d] texture stream ready: 18 full textures, failures=0 render_calls=188 elapsed=4501.5 max_tick=10.04 allocate=0.02 rows=8.83 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "ac5cf2bc4a053fa2ae7d173e5d85732318f23029d762563be060d35bb3599419",
+        "gameplay-0010.ppm": "910c52a6d74e9f3fab8c525bd18a10a35a4d173abf29cdcca18969c57700d4b6",
+        "gameplay-0014.ppm": "066dc3812858fddaa3d3579c600f2f15f31d1233340fc999069b06338d6385b2",
+        "gameplay-0018.ppm": "897a22799b91ac6a4609ee86888e194f0d8b57bb0b62a7637d81c613a0d609e0",
+        "gameplay-0024.ppm": "7fde7d59a6db507437125552d5ca0d0a646ff273df82a53b2fb89819a6f6d42d",
+        "gameplay-0028.ppm": "19270087dce2192e00a57115823c6ac751ef0af2de3198b261438b5391c77d76",
+        "gameplay-0032.ppm": "112012b9d9901f9e435a7d24d6cea1ecb096eaac8153fd2a063f63e6ad5e485b",
+        "gameplay-0036.ppm": "bceb04b87a30b8eb2eb8cb38c80cddeb8de3b5c0652b93a33a0bb150be0d6d82"
+      }
+    }
+  },
+  "removed_completed_native": [
+    {
+      "path": "build/lighting-lab-entry-current/room5000-native-fluorescent-v1-chris",
+      "files": 52,
+      "bytes": 199709862
+    },
+    {
+      "path": "build/lighting-lab-entry-current/room5000-native-fluorescent-v1-jill",
+      "files": 56,
+      "bytes": 200470701
+    }
+  ],
+  "preserved_tools": "build/local-qa-tools/lighting-lab-entry-current",
+  "backup": "RAM preimages only; none retained",
+  "removed_staging": {
+    "path": "build/lighting-lab-entry-current",
+    "files": 7,
+    "bytes": 3440236
+  }
+}

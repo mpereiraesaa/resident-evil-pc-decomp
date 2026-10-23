@@ -88,6 +88,17 @@ def wing(s, side):
               for i, t in enumerate(np.linspace(-0.1, 1.4, 5))]
     V, F = prism(inner2 + outer2[::-1], (0, 0, -150), (1, 0, 0), (0, 1, 0), 110)
     s.add(V @ R.T, F, STONE, f"wing-back{side}")
+    # Feather ridges: raised quills radiating from the wing root to each tip,
+    # on the front face of the main blade.
+    for i, t in enumerate(tips):
+        if i % 2:
+            continue
+        r_tip = GLOBE_R + 250 + 90 * 0 - 10
+        root = np.array([side * (GLOBE_R + 120) * math.sin(t * 0.9 + 0.05), GLOBE_C[1] - (GLOBE_R + 120) * math.cos(t * 0.9 + 0.05), 68.0])
+        tip = np.array([side * r_tip * math.sin(t), GLOBE_C[1] - r_tip * math.cos(t), 68.0])
+        path = np.array([root, (root + tip) / 2 + np.array([0, 0, 10]), tip])
+        V, F = tube(path, [22, 18, 0], 6, ellipse=(1.0, 0.5))
+        s.add(V @ R.T, F, STONE, f"quill{side}{i}")
 
 
 def build():

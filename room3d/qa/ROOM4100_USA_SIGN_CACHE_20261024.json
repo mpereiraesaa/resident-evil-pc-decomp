@@ -1,0 +1,19 @@
+{
+  "scope": "Claude162 texture-only USA-sign change; exact installed lighting cache revalidated. No mesh/material/rig/profile/provenance/installed exe changed by root.",
+  "changed_texture": {
+    "path": "build/room3d-playtest/mods/Stage4/room4100-flatart-1.png",
+    "md5": "584547f9968c905473f5a00ba2df254e",
+    "sha256": "3d46b1c552e10e2d137cc19205eb2477396ac8308e2f024bf56f11a715a943ff"
+  },
+  "bake": {
+    "triangles": 5868,
+    "cache_hit": true,
+    "milliseconds": 106.568,
+    "cache": "build/room3d-playtest/lighting-cache/room-v1-45e99ba0-54aa67fb.bin"
+  },
+  "cache_sha256": "967324995133ef196ef375b4bfcea13e1934bebf2d4f8f4cc5f6b60fe317eebb",
+  "lighting_profile_sha256": "33633231175a89e0060e0d33f4220458d8c9d3559a54d08c78feede9a9046275",
+  "provenance_sha256": "0e00da7387f5f6bd887b07d37508aec4656bab1f78bebc5b4051d5502fd00233",
+  "interpretation": "Current exact-runtime bake key hits and verifies successfully; sign albedo-only edit does not invalidate geometry/rig lighting cache. Updated texture cache already baked by owner. Initial wrong input .lighting.json was rejected as invalid rig with no cache change; corrected .lights input succeeded.",
+  "own_notice_audit": "Current private greenhouse notice explicitly derives worn unreadable marks from original USA camera4; no translated HD wording. Other room labels remain part of final source-art audit."
+}

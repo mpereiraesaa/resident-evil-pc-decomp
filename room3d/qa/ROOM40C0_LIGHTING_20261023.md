@@ -48,3 +48,33 @@ V2 exact-runtime bake: cacheda452e86-53b1218f,12950triangles,2186.37ms
 cold offline; SHA256 `9269a5d61827b5fa8e8445da4576c9209398c7aede4b5599dd62781d203b8f0e`.
 Ten focused lighting checks passed after retuning. New native runner queued;
 only its completion and inspection can establish the new review result.
+
+## V2 source-profile review completed
+
+All 24 v2 captures were visually inspected: eight fixed 3D views and four
+free poses per actor. Both actors passed 54/54 observation commands
+(Chris 194.81 s, Jill 193.27 s). The focused north-wall/fireplace pool is
+closer to the reference mood than v1, retaining readable floor and panels.
+Approved for source-profile installation only. Coarse stair-stepped fireplace
+and root shadows remain; roots still look metallic, panels have printed
+relief, the fireplace differs from the art, plants and corridor lamp geometry
+are missing. This is not DoD 10 or full room acceptance. No boss fight,
+puzzle, story, ordinary walking, door or camera-safety acceptance was tested.
+
+Native runtime SHA256:
+`2debec6e6801bf404ca27047c3dd542fdce37437a210e2c1d639aede83ec4fb1`.
+Both mesh hashes: `cbc34b57ae59fff3224573b1afb8a45c083a0b12f07327ba3e4ce56e960d516d`.
+Current main Windows cross-build passed after merging main 8194ef1; source
+matches the already installed runtime (no src/build-list changes).
+
+1280x960 NVIDIA, canonical texture cache, SMAA/interpolation, no turbo.
+Chris/Jill whole-run maximum ticks: 3918.72 / 3919.14 ms, including startup.
+Maximum emitted after lighting-ready: 97.70 / 371.70 ms, including texture
+streaming, captures and switches; not steady gameplay measurements.
+Twelve-second idle maxima after excluding the first overlapping rolling
+window: 20.53 / 20.76 ms. GPU weighted mean 2.851 / 2.834 ms, maxima
+12.401 / 8.900 ms (9240 samples each after lighting-ready).
+Mesh/material preparation: 409.6 / 304.0 ms. Lighting warm-ready:
+51.1 / 55.4 ms. Texture-ready: 2908.6 / 2811.3 ms, 17 full textures,
+zero failures; max upload tick 6.96 / 7.29 ms. No speedup claim or
+frame-rate guarantee follows from these idle observations.

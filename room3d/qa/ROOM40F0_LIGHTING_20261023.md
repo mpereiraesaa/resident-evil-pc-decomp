@@ -25,3 +25,16 @@ Exact-runtime offline bake: 5272 triangles, 3898.15 ms cold; cache
 `room-v1-b09792bf-924449e4.bin`, SHA256
 `c824f1998ac0768f7cbc84e763b93488a8fb4daef3d30b313c6972b071eb6eb4`.
 All 23 installed owner inputs were unchanged across the bake.
+
+## Native fixture preflight correction
+
+The first queued review failed before launching the game: the private
+fixture linked OBJ/MTL sidecars but omitted texture filenames with a material
+suffix, including room40f0-iron-shade.png. This is test-fixture failure, not
+a game/lighting result. No gameplay observations or captures were emitted;
+partial copied outputs were removed. Both fixture directories now link the
+complete 23-file frozen owner manifest, and each OBJ's actual mtllib plus
+every map_Kd dependency is checked before acquiring the GPU lease.
+All owner hashes still match. A fresh review is queued under the same
+source-v1 tag after clearing the never-launched partial directory; no stale
+results are reused. Native acceptance remains pending.

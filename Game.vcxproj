@@ -151,6 +151,7 @@
     <ClCompile Include="src\game\TaskScheduler.cpp" />
     <ClCompile Include="src\game\PlayerAnimations.cpp" />
     <ClCompile Include="src\game\ObjectManager.cpp" />
+    <ClCompile Include="src\game\RoomObjectMeshSource.cpp" />
     <ClCompile Include="src\game\TmdAnimation.cpp" />
     <ClCompile Include="src\game\TmdRenderer.cpp" />
     <ClCompile Include="src\game\EntityModelLoader.cpp" />
@@ -250,6 +251,7 @@
     <ClInclude Include="src\game\entities\EntityCommon.h" />
     <ClInclude Include="src\game\entities\Zombie.h" />
     <ClInclude Include="src\system\TextureStreamWorker.h" />
+    <ClInclude Include="src\game\RoomObjectMeshSource.h" />
     <ClInclude Include="src\system\TextureCache.h" />
     <ClInclude Include="src\system\PngImage.h" />
   </ItemGroup>

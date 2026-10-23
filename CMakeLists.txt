@@ -102,6 +102,7 @@ set(RE1_SOURCES
     src/game/TextureLoader.cpp
     src/game/TranslationBank.cpp
     src/game/TitleScreen.cpp
+    src/game/RoomObjectMeshSource.cpp
     src/game/TmdAnimation.cpp
     src/game/TmdRenderer.cpp
     src/game/WeaponDamage.cpp

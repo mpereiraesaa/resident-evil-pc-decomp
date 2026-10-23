@@ -1,0 +1,119 @@
+{
+  "scope": "Actual main/Chris raw fixture only. Game smoke and13 command steps completed; MEMORY GATE FAILED. No candidate comparison, speedup, memory capacity or room acceptance. Retain raw CSV until corrected sampler review.",
+  "exe_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+  "result": {
+    "room_events": [
+      [
+        1,
+        12,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        12,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        12,
+        5,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 3,
+    "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+    "executable_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 97.82,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM10C0 smoke test: mesh_loaded; no visual fidelity, item transfer or save assertions",
+    "stage": 1,
+    "requested_gpu": "nvidia"
+  },
+  "game_command_sequences": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "captures_reviewed": {
+    "gameplay-0006.png": "798d99f5fb63113862517dab794ec50ee1a38098e1002bf5db6bab105edbd4a8",
+    "gameplay-0010.png": "dceb1ec1651b7141e2bd8d06176d284ec52cd26320737967331dbd717821102a"
+  },
+  "visual_findings": "Both1280x960 original3Dviews reviewed: frozen old greenhouse fixture remains intact, including old printed shield/boss, coarse original fountain sprites and repeated foliage. This is an immutable performance control, not the new shield candidate or room sign-off.",
+  "memory": {
+    "rows": 965,
+    "live_rows": 964,
+    "complete_live_rows": 0,
+    "live_query_errors": [
+      "87"
+    ],
+    "live_observed_byte_counts": [
+      "2147418112"
+    ],
+    "live_unobserved_byte_counts": [
+      "65536"
+    ],
+    "exit_rows": 1,
+    "csv_sha256": "d87abb0c8714945c77b2500eefeb718ba6a1d110a7f8afa3c6de59d52bfc563b",
+    "no_capacity_claim": true
+  },
+  "timing_observations": {
+    "whole_max_ms": 3922.97,
+    "idle_emitted_maxima_ms": [
+      23.74,
+      26.2,
+      24.42,
+      27.37,
+      36.18,
+      39.14
+    ],
+    "idle_max_excluding_first_ms": 39.14,
+    "gpu_weighted_mean_ms": 10.5441875,
+    "gpu_max_ms": 119.575,
+    "ready_lines": [
+      "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=320.6 ms render_calls=3",
+      "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=398 elapsed=9913.1 max_tick=14.37 allocate=0.04 rows=12.99 publish=0.02 ms"
+    ],
+    "limitations": "100ms VQE observer may perturb load/frame timing; other CPU authoring checks running. Startup/capture/streaming contaminate whole/post-ready metrics. Do not compare this against earlier cap runs. Future timing cases explicitly disable memory observer."
+  },
+  "helper_fix": {
+    "native_helper_sha256": "3ad3bf475e3166fbd12f916e639260c927d8bd07661ec545dbb704e361963757",
+    "base_game_result_retained_on_memory_failure": true,
+    "actual_incomplete_csv_replay_gate_rejected": true,
+    "observer_disabled_path_uses_no_sampler": true,
+    "next_tags": "raw-baseline-v3-*",
+    "memory_interval_if_enabled_ms": 250
+  }
+}

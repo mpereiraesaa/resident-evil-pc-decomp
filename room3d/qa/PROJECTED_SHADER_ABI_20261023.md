@@ -138,3 +138,23 @@ Completed reviewed production-abi-ui-chris output removed: 128784847 bytes.
 
 Clean Jill follow-up remains live on the shared queue; its active fixture,
 cache, candidate and reusable tools remain until that result is reviewed.
+
+## Clean Jill follow-up completed
+
+Jill20/20 in98.11s on the same clean candidate
+a513cb47d5f193105065a9343efedd3b63aff34d6e0c93f5eb8880ee901950ad.
+Normal Z/V inventory open/close assertions pass. All four fixed0/1/3 and
+post-inventory water captures reviewed: regular stripes absent, modern
+lighting retained, broad legacy overlap boundaries still visible. Mesh
+SHA remains f9e40e80e610ee8bc23488082dd058aa8d4313840b5a1304b57922a377e9fec2.
+This completes the clean production both-actor smoke; no full-room or
+gameplay acceptance, and no matched FPS improvement is claimed.
+
+Whole max 3918.71ms; after-ready emitted max 504.55ms; eight-second idle excluding the first rolling window 20.66ms; GPU mean/max 3.310/16.398ms.
+
+Reviewed PPM SHA256:
+
+- gameplay-0006.ppm: `4fd0123de4af9f78392a471218550fdb6fde9583c374cec389f231640356152a`
+- gameplay-0010.ppm: `834410eba937f8de92b4365aa6744b4f0c40debf2497bd9c31e14b30d2c3f84c`
+- gameplay-0014.ppm: `9d71da4d2b0fd028d11fa1605a1149848f73b5aefce9ec301acfc602412a59ce`
+- gameplay-0018.ppm: `1f7d477d5877d4e118ef65b065b978145ce211cde20b57ff45ea4fe7c931eeb4`

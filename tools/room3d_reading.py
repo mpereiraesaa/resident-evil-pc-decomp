@@ -2856,8 +2856,24 @@ class Builder:
                     if not 0 <= start < end <= 360:
                         raise ValueError("cylinder art_arc must ascend within 0..360 degrees")
                     cap = self.use(o["side_material"])
+                    arc = material
+                    if o.get("picture") and self.reading.get("static_paint"):
+                        # A library picture across the arc (ROOM5000's tank
+                        # lettering): planar on the arc's chord, read from
+                        # outside, its frame from the foot up as every leaf's
+                        # (start to end angle runs the picture's left to right
+                        # for an arc facing +z); picture_mirror flips it.
+                        a0, a1 = math.radians(start), math.radians(end)
+                        r = o["radius"]
+                        p0 = (x + r * math.cos(a0), z + r * math.sin(a0))
+                        p1 = (x + r * math.cos(a1), z + r * math.sin(a1))
+                        lu = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+                        eu = ((p1[0] - p0[0]) / lu, 0, (p1[1] - p0[1]) / lu)
+                        lv = o.get("bottom", floor) - o["top"]
+                        arc = self._art_leaf((p0[0], o.get("bottom", floor), p0[1]), eu, (0, -1, 0), lu, lv,
+                                             dict(o, mirror=False), o.get("material", "drum"))
                     # Angle zero points +x, 90 points +z; use each facet's centre.
-                    sides = [material if start <= (i + 0.5) * 360 / segments <= end else cap
+                    sides = [arc if start <= (i + 0.5) * 360 / segments <= end else cap
                              for i in range(segments)]
                 mesh.cylinder(x, z, o["radius"], o["top"], o.get("bottom", floor), material,
                               segments=segments, side_materials=sides, cap_material=cap)

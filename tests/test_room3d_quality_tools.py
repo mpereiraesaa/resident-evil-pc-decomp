@@ -1861,6 +1861,20 @@ class GalleryFloorDetailTests(unittest.TestCase):
                 want = source.transpose(Image.FLIP_LEFT_RIGHT) if mirror else source
                 self.assertEqual(got.tobytes(), want.tobytes())
 
+    def test_cylinder_arc_picture_covers_only_the_arc_facets(self):
+        tank = ('[[object]]\nkind = "cylinder"\nat = [5000, 5000]\nradius = 1000\ntop = -3000\nsegments = 20\n'
+                'material = "rust"\nart_arc = [54, 126]\nside_material = "rust.side"\n')
+        _, plain = build(tank, top="static_paint = true\n")
+        self.assertNotIn('flatart.0', FireboxTests.faces_by_material(plain))
+        _, pictured = build(tank + 'picture = "gh-anything"\n', top="static_paint = true\n")
+        faces = FireboxTests.faces_by_material(pictured)
+        art = [f for f in faces['flatart.0'] if len({round(p[1]) for p in f}) > 1]   # the upright facets
+        self.assertEqual(len(art), 4)                                    # 72 degrees of 18-degree facets
+        for f in art:                                                    # all on the +z front
+            self.assertTrue(all(p[2] > 5500 for p in f))
+        upright = [f for f in faces['rust.side'] if len({round(p[1]) for p in f}) > 1]
+        self.assertEqual(len(upright), 16)                               # the rest of the shell (caps aside)
+
     def test_turned_picture_rug_rotates_about_its_centre_and_must_be_flat(self):
         rug = '[[object]]\nkind = "rug"\nbox = [3000, 4000, 5000, 5000]\n'
         def corners(mesh):      # the rug's extent on the floor

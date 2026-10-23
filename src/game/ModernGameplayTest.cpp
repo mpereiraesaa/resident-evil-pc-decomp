@@ -23,7 +23,19 @@ extern void Flg_on(int baseAddr,unsigned int bitIndex); // 0x00473ef0
 namespace { bool s_freezeEnemies=false; bool s_turnOnLaunch=false;
 bool s_releaseAim=false;float s_launchYaw=0,s_launchPitch=0;
 int s_turnSequence=0,s_turnHeading=0;
-int s_impactTick=-1;unsigned int s_impactWeapon=0;bool s_capturedImpact=false; }
+int s_impactTick=-1;unsigned int s_impactWeapon=0;bool s_capturedImpact=false;
+// Port-only fixture: camera numbers and switch-zone headers are one state.
+// Unlike the original script walk, a QA request may name a camera that has
+// no switch group (for example an item UI view). Reject it at the sentinel.
+CAM_SWITCH_ZONE* FindFixtureCameraZone(CAM_SWITCH_ZONE* zone, unsigned int camera) {
+    if (!zone) return nullptr;
+    while ((unsigned short)zone->camFrom != 0xffff) {
+        if ((unsigned short)zone->camFrom == camera) return zone;
+        ++zone;
+    }
+    return nullptr;
+}
+}
 void ModernGameplayTest_OnProjectileImpact(unsigned int weaponId) {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE") || s_capturedImpact) return;
     s_capturedImpact=true;s_impactTick=0;s_impactWeapon=weaponId;
@@ -161,9 +173,16 @@ void ModernGameplayTest_Update(void) {
                a>=0 && a<g_RdtPointer->cameras_count && a==(int)a) {
         // Port-only camera fixture: exercise the normal scripted-camera
         // rendering path and authored cutaways without replacing the room.
+        CAM_SWITCH_ZONE* zone=FindFixtureCameraZone(
+            (CAM_SWITCH_ZONE*)g_RdtPointer->cam_switch_zones,(unsigned int)a);
+        if (!zone) {
+            dbg_printf("[gameplay-test] rejected seq=%d op=%s no camera switch group\n",sequence,op);
+            return;
+        }
         ModernCamera_SetQaLook(false,0,0,0,0,0);
         g_main_state_flags|=MSF_CAMERA_LOCK;
         g_roomCameraId=(unsigned char)a;
+        g_CurrentRdtDataTypePtr=zone;
         Room_SetupCamera();
     } else if (!strcmp(op,"equip") && fields>=5) {
         int id=(int)a;

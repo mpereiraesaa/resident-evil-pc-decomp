@@ -54,17 +54,18 @@ struct D3DRendererInfo;
 // ============================================================================
 // Shader sources (compiled at runtime via D3DCompile).
 // ============================================================================
+// UV and linear depth share one float3 varying. Runtime Wine and cached
+// native shaders otherwise assign a separate scalar depth to different slots.
 static const char* g_QuadVS_Source = R"(
 cbuffer SpriteCB : register(b0) { row_major float4x4 g_MVP; };
 struct VS_INPUT  { float2 pos:POSITION; float2 tex:TEXCOORD0; float4 col:COLOR0; };
-struct VS_OUTPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
+struct VS_OUTPUT { float4 pos:SV_Position; float3 texDepth:TEXCOORD0; float4 col:COLOR0; };
 VS_OUTPUT main(VS_INPUT input)
 {
     VS_OUTPUT o;
     o.pos = mul(float4(input.pos.x, input.pos.y, 0.0f, 1.0f), g_MVP);
-    o.tex = input.tex;
+    o.texDepth = float3(input.tex, 0.0f);
     o.col = input.col;
-    o.depth = 0.0f;
     return o;
 }
 )";
@@ -86,16 +87,15 @@ VS_OUTPUT main(VS_INPUT input)
 static const char* g_Model3DVS_Source = R"(
 cbuffer SpriteCB : register(b0) { row_major float4x4 g_MVP; };
 struct VS_INPUT  { float4 pos:POSITION; float2 tex:TEXCOORD0; float4 col:COLOR0; };
-struct VS_OUTPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
+struct VS_OUTPUT { float4 pos:SV_Position; float3 texDepth:TEXCOORD0; float4 col:COLOR0; };
 VS_OUTPUT main(VS_INPUT input)
 {
     VS_OUTPUT o;
     float4 p = mul(float4(input.pos.x, input.pos.y, 0.0f, 1.0f), g_MVP);
     float w = max(input.pos.w, 1e-4f);
     o.pos = float4(p.x * w, p.y * w, input.pos.z * w, w);
-    o.tex = input.tex;
+    o.texDepth = float3(input.tex, input.pos.z);
     o.col = input.col;
-    o.depth = input.pos.z;
     return o;
 }
 )";
@@ -107,13 +107,13 @@ VS_OUTPUT main(VS_INPUT input)
 static const char* g_QuadPS_Source = R"(
 Texture2D    g_Texture : register(t0);
 SamplerState g_Sampler  : register(s0);
-struct PS_INPUT { float4 pos:SV_Position; float2 tex:TEXCOORD0; float4 col:COLOR0; float depth:TEXCOORD1; };
+struct PS_INPUT { float4 pos:SV_Position; float3 texDepth:TEXCOORD0; float4 col:COLOR0; };
 struct PS_OUTPUT { float4 color:SV_Target; float depth:SV_Depth; };
 PS_OUTPUT main(PS_INPUT i)
 {
     PS_OUTPUT o;
-    o.color = g_Texture.Sample(g_Sampler, i.tex) * i.col;
-    o.depth = i.depth;
+    o.color = g_Texture.Sample(g_Sampler, i.texDepth.xy) * i.col;
+    o.depth = i.texDepth.z;
     return o;
 }
 )";

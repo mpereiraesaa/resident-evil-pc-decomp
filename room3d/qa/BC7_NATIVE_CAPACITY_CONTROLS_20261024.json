@@ -1,0 +1,1016 @@
+{
+  "scope": "Frozen initial greenhouse fixture only. Native command completion/telemetry and API-domain capacity observations; images not yet reviewed for these cases. No movement/story/reentry, no room or BC7 acceptance. Observed address-space regression prevents activation. Memory observer runs separate from timing controls.",
+  "candidate_pe_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+  "cases": {
+    "room10c0-native-capacity-v1-bc7-0-chris": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-capacity-v1-bc7-0-chris",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 90.13,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Separate250ms read-only API-domain capacity control. Frozen greenhouse initial state,2fixed3Dviews/12secidle. Memory observer remains active, so this case does not establish timing or frame-pacing benefits; explicit excluded upper tail stays unobserved. No story/movement/room acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": true,
+        "memory_gate_passed": true,
+        "memory_observation": {
+          "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+          "rows": 361,
+          "live_rows": 361,
+          "exit_rows": 0,
+          "pid": "496",
+          "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-0-chris\\residentevil.exe",
+          "domain_complete_live_rows": 361,
+          "literal_full_lower2g_complete_live_rows": 0,
+          "query_limits_exclusive": [
+            2147418112
+          ],
+          "excluded_tail_bytes": [
+            65536
+          ],
+          "memory_gate_passed": true,
+          "failures": [],
+          "min_largest_free_bytes": 14548992,
+          "min_free_bytes": 43032576,
+          "max_committed_bytes": 724590592,
+          "max_working_set_bytes": 863944704,
+          "max_reported_private_bytes": 0,
+          "memory_counter_failures": 0,
+          "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+          "max_scan_ms": 41
+        },
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3919.22,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 167.98,
+      "idle_emitted_maxima_ms": [
+        19.03,
+        19.24,
+        19.86,
+        19.65,
+        20.34,
+        30.96,
+        28.91
+      ],
+      "idle_max_excluding_first_ms": 30.96,
+      "gpu_samples": 2760,
+      "gpu_weighted_mean_ms": 10.585739130434783,
+      "gpu_max_ms": 79.926,
+      "mesh_preparation_ms": [
+        "965.7"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=119.0 ms render_calls=2",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=259 elapsed=6685.9 max_tick=12.51 allocate=0.02 rows=9.21 publish=0.01 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "e7ac4ad7ec11816492fcf77aaf8ba754e6a5608730eb8903472be7c2a21905f7",
+        "gameplay-0010.ppm": "c2ffe0bb3479e2e32b4dcd4df5609a2ab62e736ee17ab04fd0af0a3030cf17b8"
+      },
+      "texture_format_lines": [
+        "[room3d] texture stream formats: bc7=0 raw_retries=0 uploaded_bytes=1909801856"
+      ],
+      "debug_log_sha256": "53a1593136ba4699ad4abd0f0c9e896c1d46fd4831bc49724bb73dc95878719e",
+      "memory": {
+        "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+        "rows": 361,
+        "live_rows": 361,
+        "exit_rows": 0,
+        "pid": "496",
+        "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-0-chris\\residentevil.exe",
+        "domain_complete_live_rows": 361,
+        "literal_full_lower2g_complete_live_rows": 0,
+        "query_limits_exclusive": [
+          2147418112
+        ],
+        "excluded_tail_bytes": [
+          65536
+        ],
+        "memory_gate_passed": true,
+        "failures": [],
+        "min_largest_free_bytes": 14548992,
+        "min_free_bytes": 43032576,
+        "max_committed_bytes": 724590592,
+        "max_working_set_bytes": 863944704,
+        "max_reported_private_bytes": 0,
+        "memory_counter_failures": 0,
+        "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+        "max_scan_ms": 41
+      },
+      "csv_sha256": "98a69c0864b77c5bce73d767d342d3623f11ba6a8d53939a67afb885f49ac8a7"
+    },
+    "room10c0-native-capacity-v1-bc7-0-jill": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-capacity-v1-bc7-0-jill",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 92.18,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Separate250ms read-only API-domain capacity control. Frozen greenhouse initial state,2fixed3Dviews/12secidle. Memory observer remains active, so this case does not establish timing or frame-pacing benefits; explicit excluded upper tail stays unobserved. No story/movement/room acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": true,
+        "memory_gate_passed": true,
+        "memory_observation": {
+          "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+          "rows": 366,
+          "live_rows": 366,
+          "exit_rows": 0,
+          "pid": "40",
+          "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-0-jill\\residentevil.exe",
+          "domain_complete_live_rows": 366,
+          "literal_full_lower2g_complete_live_rows": 0,
+          "query_limits_exclusive": [
+            2147418112
+          ],
+          "excluded_tail_bytes": [
+            65536
+          ],
+          "memory_gate_passed": true,
+          "failures": [],
+          "min_largest_free_bytes": 38207488,
+          "min_free_bytes": 113442816,
+          "max_committed_bytes": 722075648,
+          "max_working_set_bytes": 847331328,
+          "max_reported_private_bytes": 0,
+          "memory_counter_failures": 0,
+          "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+          "max_scan_ms": 108
+        },
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3917.04,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 1011.8,
+      "idle_emitted_maxima_ms": [
+        18.68,
+        30.04,
+        26.81,
+        30.81,
+        26.19,
+        19.53
+      ],
+      "idle_max_excluding_first_ms": 30.81,
+      "gpu_samples": 2820,
+      "gpu_weighted_mean_ms": 10.219361702127658,
+      "gpu_max_ms": 97.18,
+      "mesh_preparation_ms": [
+        "840.5"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=158.5 ms render_calls=3",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=293 elapsed=7610.8 max_tick=11.62 allocate=0.09 rows=8.56 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "9a0afcb44a117d7473e6ac773e6b24c8219d805c95b1e0e2afe2e892f62d906a",
+        "gameplay-0010.ppm": "f317c2d69f476c62cb2131ae2d929297658594e07e37d65ff89662063729ec15"
+      },
+      "texture_format_lines": [
+        "[room3d] texture stream formats: bc7=0 raw_retries=0 uploaded_bytes=1909801856"
+      ],
+      "debug_log_sha256": "0e03d1e24578cd2c8d1dc647b41252e62f729928ca09dc3371a9643e1fe44494",
+      "memory": {
+        "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+        "rows": 366,
+        "live_rows": 366,
+        "exit_rows": 0,
+        "pid": "40",
+        "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-0-jill\\residentevil.exe",
+        "domain_complete_live_rows": 366,
+        "literal_full_lower2g_complete_live_rows": 0,
+        "query_limits_exclusive": [
+          2147418112
+        ],
+        "excluded_tail_bytes": [
+          65536
+        ],
+        "memory_gate_passed": true,
+        "failures": [],
+        "min_largest_free_bytes": 38207488,
+        "min_free_bytes": 113442816,
+        "max_committed_bytes": 722075648,
+        "max_working_set_bytes": 847331328,
+        "max_reported_private_bytes": 0,
+        "memory_counter_failures": 0,
+        "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+        "max_scan_ms": 108
+      },
+      "csv_sha256": "a43495f3351e1c61eba125edde123ba8af629dc3c2e1b64324db5c9f27bd5de5"
+    },
+    "room10c0-native-capacity-v1-bc7-1-chris": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-capacity-v1-bc7-1-chris",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 89.2,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Separate250ms read-only API-domain capacity control. Frozen greenhouse initial state,2fixed3Dviews/12secidle. Memory observer remains active, so this case does not establish timing or frame-pacing benefits; explicit excluded upper tail stays unobserved. No story/movement/room acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": true,
+        "memory_gate_passed": true,
+        "memory_observation": {
+          "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+          "rows": 352,
+          "live_rows": 352,
+          "exit_rows": 0,
+          "pid": "32",
+          "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-1-chris\\residentevil.exe",
+          "domain_complete_live_rows": 352,
+          "literal_full_lower2g_complete_live_rows": 0,
+          "query_limits_exclusive": [
+            2147418112
+          ],
+          "excluded_tail_bytes": [
+            65536
+          ],
+          "memory_gate_passed": true,
+          "failures": [],
+          "min_largest_free_bytes": 14548992,
+          "min_free_bytes": 52584448,
+          "max_committed_bytes": 755736576,
+          "max_working_set_bytes": 852959232,
+          "max_reported_private_bytes": 0,
+          "memory_counter_failures": 0,
+          "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+          "max_scan_ms": 50
+        },
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3908.64,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 1359.78,
+      "idle_emitted_maxima_ms": [
+        27.3,
+        19.41,
+        19.35,
+        19.05,
+        19.07,
+        18.7,
+        19.38
+      ],
+      "idle_max_excluding_first_ms": 19.41,
+      "gpu_samples": 2580,
+      "gpu_weighted_mean_ms": 10.433744186046512,
+      "gpu_max_ms": 83.867,
+      "mesh_preparation_ms": [
+        "1135.5"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=225.8 ms render_calls=3",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=107 elapsed=3143.7 max_tick=7.16 allocate=0.12 rows=3.88 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "941828b70371efc34ed779c665e246426623378f9e81509f75206a74a518d5aa",
+        "gameplay-0010.ppm": "1c3bfcc43f9ae4d1c6a89cbfbb3b2786c360d1d3a5900cd3d965417a2c828feb"
+      },
+      "texture_format_lines": [
+        "[room3d] texture stream formats: bc7=21 raw_retries=0 uploaded_bytes=550847948"
+      ],
+      "debug_log_sha256": "fc5c8e3d592d7b7b75768fa9109ec5df5ae0fb621ef269d529f280fcb41a49b0",
+      "memory": {
+        "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+        "rows": 352,
+        "live_rows": 352,
+        "exit_rows": 0,
+        "pid": "32",
+        "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-1-chris\\residentevil.exe",
+        "domain_complete_live_rows": 352,
+        "literal_full_lower2g_complete_live_rows": 0,
+        "query_limits_exclusive": [
+          2147418112
+        ],
+        "excluded_tail_bytes": [
+          65536
+        ],
+        "memory_gate_passed": true,
+        "failures": [],
+        "min_largest_free_bytes": 14548992,
+        "min_free_bytes": 52584448,
+        "max_committed_bytes": 755736576,
+        "max_working_set_bytes": 852959232,
+        "max_reported_private_bytes": 0,
+        "memory_counter_failures": 0,
+        "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+        "max_scan_ms": 50
+      },
+      "csv_sha256": "8ad0f7ffdb8c50a4dce9bf999db3aadfe43efc9924dca9b05d09c0676f24a958"
+    },
+    "room10c0-native-capacity-v1-bc7-1-jill": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-capacity-v1-bc7-1-jill",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 87.68,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Separate250ms read-only API-domain capacity control. Frozen greenhouse initial state,2fixed3Dviews/12secidle. Memory observer remains active, so this case does not establish timing or frame-pacing benefits; explicit excluded upper tail stays unobserved. No story/movement/room acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": true,
+        "memory_gate_passed": true,
+        "memory_observation": {
+          "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+          "rows": 351,
+          "live_rows": 351,
+          "exit_rows": 0,
+          "pid": "500",
+          "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-1-jill\\residentevil.exe",
+          "domain_complete_live_rows": 351,
+          "literal_full_lower2g_complete_live_rows": 0,
+          "query_limits_exclusive": [
+            2147418112
+          ],
+          "excluded_tail_bytes": [
+            65536
+          ],
+          "memory_gate_passed": true,
+          "failures": [],
+          "min_largest_free_bytes": 15269888,
+          "min_free_bytes": 95313920,
+          "max_committed_bytes": 808820736,
+          "max_working_set_bytes": 913518592,
+          "max_reported_private_bytes": 0,
+          "memory_counter_failures": 0,
+          "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+          "max_scan_ms": 100
+        },
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3919.77,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 336.49,
+      "idle_emitted_maxima_ms": [
+        25.91,
+        23.13,
+        18.54,
+        19.89,
+        24.93,
+        19.84
+      ],
+      "idle_max_excluding_first_ms": 24.93,
+      "gpu_samples": 2640,
+      "gpu_weighted_mean_ms": 10.226045454545455,
+      "gpu_max_ms": 102.995,
+      "mesh_preparation_ms": [
+        "1242.5"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=200.3 ms render_calls=3",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=96 elapsed=2881.5 max_tick=7.18 allocate=0.03 rows=4.50 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "f308499dedfd5518796c3a0a0b67d1ca2462e82edd3f2605c0fa9797a1738dec",
+        "gameplay-0010.ppm": "ac1d60b50b85bfdd21948aa2935cb6a179c39eb59dec2510ee76c91684012605"
+      },
+      "texture_format_lines": [
+        "[room3d] texture stream formats: bc7=21 raw_retries=0 uploaded_bytes=550847948"
+      ],
+      "debug_log_sha256": "07222fbc49b975b63d92d4bbaedbeb0148e26ccdd122c12fe598e11f644d415d",
+      "memory": {
+        "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+        "rows": 351,
+        "live_rows": 351,
+        "exit_rows": 0,
+        "pid": "500",
+        "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\bc7-native-current\\room10c0-native-capacity-v1-bc7-1-jill\\residentevil.exe",
+        "domain_complete_live_rows": 351,
+        "literal_full_lower2g_complete_live_rows": 0,
+        "query_limits_exclusive": [
+          2147418112
+        ],
+        "excluded_tail_bytes": [
+          65536
+        ],
+        "memory_gate_passed": true,
+        "failures": [],
+        "min_largest_free_bytes": 15269888,
+        "min_free_bytes": 95313920,
+        "max_committed_bytes": 808820736,
+        "max_working_set_bytes": 913518592,
+        "max_reported_private_bytes": 0,
+        "memory_counter_failures": 0,
+        "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+        "max_scan_ms": 100
+      },
+      "csv_sha256": "da7899624277b4cbc47e2f2f9c4b74bc4a4725739b1e17a65062201efd566e04"
+    },
+    "room10c0-native-raw-baseline-v3-candidate-chris": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-raw-baseline-v3-candidate-chris",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 99.31,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Private frozen greenhouse performance/memory control: original3Dviews2/5, same8MiB/4ms budget. Initial puzzle state; no chemical use, key pickup, story or room acceptance. Canonical texture cache reused. Twelve-second idle observation follows captures. Opening control fixture clears event slots; per-frame room scripts continue. Frozen actor, no gameplay acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": false,
+        "memory_gate_passed": null,
+        "memory_observation": null,
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3919.39,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 511.45,
+      "idle_emitted_maxima_ms": [
+        23.69,
+        28.14,
+        23.93,
+        19.92,
+        21.83,
+        22.01,
+        20.07
+      ],
+      "idle_max_excluding_first_ms": 28.14,
+      "gpu_samples": 2940,
+      "gpu_weighted_mean_ms": 10.513857142857143,
+      "gpu_max_ms": 113.471,
+      "mesh_preparation_ms": [
+        "1587.9"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=347.7 ms render_calls=3",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=456 elapsed=11057.0 max_tick=15.19 allocate=0.03 rows=13.14 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "fddd65d6b95a8f8a9ec73f97a15587c0bd4bb209a23edda76d26ba9d457d5f13",
+        "gameplay-0010.ppm": "d7697050fb47b6cce1cb0dd30a0044308d11a7264fcb58e518e6f3f1093154b8"
+      },
+      "texture_format_lines": [
+        "[room3d] texture stream formats: bc7=0 raw_retries=0 uploaded_bytes=1909801856"
+      ],
+      "debug_log_sha256": "41bb4952abf648c8ece457a64f72928bfcf867521589d8b56ed7ce36f94f0332"
+    },
+    "room10c0-native-raw-baseline-v3-candidate-jill": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-raw-baseline-v3-candidate-jill",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "4f01b76bcded060e0b3778225be6bba178b120fe95c76c6eacfe5fecd4f894cd",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 98.27,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Private frozen greenhouse performance/memory control: original3Dviews2/5, same8MiB/4ms budget. Initial puzzle state; no chemical use, key pickup, story or room acceptance. Canonical texture cache reused. Twelve-second idle observation follows captures. Opening control fixture clears event slots; per-frame room scripts continue. Frozen actor, no gameplay acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": false,
+        "memory_gate_passed": null,
+        "memory_observation": null,
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3916.48,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 434.22,
+      "idle_emitted_maxima_ms": [
+        20.14,
+        23.77,
+        19.99,
+        20.65,
+        18.64,
+        19.2,
+        22.12
+      ],
+      "idle_max_excluding_first_ms": 23.77,
+      "gpu_samples": 2940,
+      "gpu_weighted_mean_ms": 10.288428571428572,
+      "gpu_max_ms": 101.489,
+      "mesh_preparation_ms": [
+        "1822.8"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=262.0 ms render_calls=3",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=450 elapsed=10878.5 max_tick=15.45 allocate=0.06 rows=11.81 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "2d4c5b8a5639ada3d40090d355c3079fe979e46af936610e55a39cdeefdab67b",
+        "gameplay-0010.ppm": "e1d889e404fa2e6975e72640c3a53d67b6da7a539e2755fbdf81d6d2b1eb6388"
+      },
+      "texture_format_lines": [
+        "[room3d] texture stream formats: bc7=0 raw_retries=0 uploaded_bytes=1909801856"
+      ],
+      "debug_log_sha256": "3516d4a4589d776fc31a97cf26e08c7b40b9db84cb4aba6283109630625cf542"
+    },
+    "room10c0-native-raw-baseline-v3-main-chris": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-raw-baseline-v3-main-chris",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 93.67,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Private frozen greenhouse performance/memory control: original3Dviews2/5, same8MiB/4ms budget. Initial puzzle state; no chemical use, key pickup, story or room acceptance. Canonical texture cache reused. Twelve-second idle observation follows captures. Opening control fixture clears event slots; per-frame room scripts continue. Frozen actor, no gameplay acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": false,
+        "memory_gate_passed": null,
+        "memory_observation": null,
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3918.27,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 1390.5,
+      "idle_emitted_maxima_ms": [
+        20.35,
+        19.98,
+        24.51,
+        21.35,
+        20.13,
+        20.26
+      ],
+      "idle_max_excluding_first_ms": 24.51,
+      "gpu_samples": 2820,
+      "gpu_weighted_mean_ms": 10.412872340425531,
+      "gpu_max_ms": 82.352,
+      "mesh_preparation_ms": [
+        "1180.9"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=229.9 ms render_calls=3",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=350 elapsed=8363.5 max_tick=9.95 allocate=0.02 rows=7.68 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "e4eaf7f55fc383bb452bdde3edc9c30eaf3e39762385832861ed1573fd881210",
+        "gameplay-0010.ppm": "1b6d69a8ad1fd60871cd005ae2148a64c38e86d923705f2eb6f29b4366151142"
+      },
+      "texture_format_lines": [],
+      "debug_log_sha256": "052b2dd177a94e7d687038c5107368bd8dd049690b3669e979aee29ee3856764"
+    },
+    "room10c0-native-raw-baseline-v3-main-jill": {
+      "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/bc7-native-current/room10c0-native-raw-baseline-v3-main-jill",
+      "result": {
+        "room_events": [
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            12,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            12,
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "1764f4545f661d115c33578f276d79c16cc97991017c244257d4d1dca8e375a4",
+        "executable_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 93.18,
+        "process_exit_before_cleanup": null,
+        "passed": true,
+        "scope": "Private frozen greenhouse performance/memory control: original3Dviews2/5, same8MiB/4ms budget. Initial puzzle state; no chemical use, key pickup, story or room acceptance. Canonical texture cache reused. Twelve-second idle observation follows captures. Opening control fixture clears event slots; per-frame room scripts continue. Frozen actor, no gameplay acceptance.",
+        "stage": 1,
+        "requested_gpu": "nvidia",
+        "runtime_smoke_passed": true,
+        "memory_observer_requested": false,
+        "memory_gate_passed": null,
+        "memory_observation": null,
+        "memory_error": null,
+        "steps": 13,
+        "total": 13
+      },
+      "whole_max_ms": 3928.01,
+      "modern_ready_seen": true,
+      "after_ready_emitted_max_ms": 135.12,
+      "idle_emitted_maxima_ms": [
+        19.19,
+        20.0,
+        19.69,
+        20.78,
+        18.95,
+        18.99
+      ],
+      "idle_max_excluding_first_ms": 20.78,
+      "gpu_samples": 2820,
+      "gpu_weighted_mean_ms": 10.152617021276596,
+      "gpu_max_ms": 76.587,
+      "mesh_preparation_ms": [
+        "909.5"
+      ],
+      "ready_lines": [
+        "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=131.5 ms render_calls=2",
+        "[room3d] texture stream ready: 23 full textures, failures=0 render_calls=317 elapsed=7569.5 max_tick=11.41 allocate=0.02 rows=9.11 publish=0.02 ms"
+      ],
+      "captures": {
+        "gameplay-0006.ppm": "5f49c9ead9202f00d37625d00d2b7de7c8675a0f70f178ab73809f427a9783cc",
+        "gameplay-0010.ppm": "6712c787b44e33449c5017671bb99f2311b8a9182fd51c238ef9db609e5ed1ef"
+      },
+      "texture_format_lines": [],
+      "debug_log_sha256": "b2e9acad51deabec10a992352a52831bc0f8023a272509297ee6ade3293d1801"
+    }
+  },
+  "approximate_post_capture": {
+    "room10c0-native-capacity-v1-bc7-0-chris": {
+      "scope": "Approximate post-last-capture+3s capacity window from filesystem timestamps. Native sample origin estimated from final CSV append minus elapsed and scan time; not exact phase instrumentation or whole-load headroom.",
+      "sample_rows": 84,
+      "cutoff_elapsed_ms": 69117.6,
+      "last_elapsed_ms": 89990,
+      "post_capture_min_largest_free_bytes": 268038144,
+      "post_capture_min_free_bytes": 369008640,
+      "post_capture_max_committed_bytes": 190668800,
+      "post_capture_max_working_set_bytes": 389959680
+    },
+    "room10c0-native-capacity-v1-bc7-0-jill": {
+      "scope": "Approximate post-last-capture+3s capacity window from filesystem timestamps. Native sample origin estimated from final CSV append minus elapsed and scan time; not exact phase instrumentation or whole-load headroom.",
+      "sample_rows": 84,
+      "cutoff_elapsed_ms": 70427.8,
+      "last_elapsed_ms": 91249,
+      "post_capture_min_largest_free_bytes": 268038144,
+      "post_capture_min_free_bytes": 352452608,
+      "post_capture_max_committed_bytes": 190382080,
+      "post_capture_max_working_set_bytes": 387371008
+    },
+    "room10c0-native-capacity-v1-bc7-1-chris": {
+      "scope": "Approximate post-last-capture+3s capacity window from filesystem timestamps. Native sample origin estimated from final CSV append minus elapsed and scan time; not exact phase instrumentation or whole-load headroom.",
+      "sample_rows": 84,
+      "cutoff_elapsed_ms": 66916.8,
+      "last_elapsed_ms": 87747,
+      "post_capture_min_largest_free_bytes": 22413312,
+      "post_capture_min_free_bytes": 77815808,
+      "post_capture_max_committed_bytes": 644325376,
+      "post_capture_max_working_set_bytes": 813875200
+    },
+    "room10c0-native-capacity-v1-bc7-1-jill": {
+      "scope": "Approximate post-last-capture+3s capacity window from filesystem timestamps. Native sample origin estimated from final CSV append minus elapsed and scan time; not exact phase instrumentation or whole-load headroom.",
+      "sample_rows": 84,
+      "cutoff_elapsed_ms": 66644.7,
+      "last_elapsed_ms": 87492,
+      "post_capture_min_largest_free_bytes": 22474752,
+      "post_capture_min_free_bytes": 122773504,
+      "post_capture_max_committed_bytes": 644259840,
+      "post_capture_max_working_set_bytes": 809869312
+    }
+  },
+  "interpretation": [
+    "Compressed format actually active:21 BC7 textures, zero raw retries,550847948 bytes uploaded.",
+    "Post-capture phase estimated from timestamps, not exact instrumentation. Compressed runs retain much more committed address space than raw runs in both actors. This contradicts a claim of proven memory savings in the game.",
+    "CPU result ownership retires both raw/compressed vectors off render thread. finished() excludes retired destruction; a stream-ready line alone does not prove CPU payload release. No retention cause established yet.",
+    "Literal lower2GiB coverage remains incomplete:Wine excludes65536 bytes. API-domain coverage is distinct from capacity safety."
+  ],
+  "cpu_only_release_probe": {
+    "scope": "Actual32-bit worker header with synthetic payloads in separate fresh Wine prefix2 processes; no actual GPU/game/cache I/O. Cannot prove native driver lifetime.",
+    "exe_sha256": "c5a2d84cc72948f5f9fad0a03ec6b51b8e8e1622ff88945614d330ad727e03c8",
+    "observations": {
+      "raw": {
+        "log_sha256": "fd98cf733e35befc1409c6b94c317943d2d91bfd25c7ea9a8ec83d72fd8c1984",
+        "phase_lines": [
+          "phase=baseline allocated=0 released=0 live=0 peak=0 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=14503936 reserved=1592197120 free=540717056 largest_free=524156928 memory_ok=1 private=0 working=7319552",
+          "phase=finished allocated=1879048164 released=1789569680 live=89478484 peak=268435452 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=23023616 reserved=1592066048 free=532328448 largest_free=515768320 memory_ok=1 private=0 working=9428992",
+          "phase=retired-drained allocated=1879048164 released=1879048164 live=0 peak=268435452 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=23023616 reserved=1592066048 free=532328448 largest_free=515768320 memory_ok=1 private=0 working=9428992",
+          "phase=idle-3s allocated=1879048164 released=1879048164 live=0 peak=268435452 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=23023616 reserved=1592066048 free=532328448 largest_free=515768320 memory_ok=1 private=0 working=9428992",
+          "phase=worker-destroyed allocated=1879048164 released=1879048164 live=0 peak=268435452 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=18829312 reserved=1592066048 free=536522752 largest_free=515768320 memory_ok=1 private=0 working=8908800"
+        ]
+      },
+      "bc7": {
+        "log_sha256": "bb437d3ba536fafa05846916fd1ff1f43f2cd57f23e6fdea1ba757320f3f020b",
+        "phase_lines": [
+          "phase=baseline allocated=0 released=0 live=0 peak=0 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=14524416 reserved=1592197120 free=540696576 largest_free=524156928 memory_ok=1 private=0 working=7307264",
+          "phase=finished allocated=469762608 released=447392960 live=22369648 peak=67108944 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=23044096 reserved=1592066048 free=532307968 largest_free=515768320 memory_ok=1 private=0 working=9379840",
+          "phase=retired-drained allocated=469762608 released=469762608 live=0 peak=67108944 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=23044096 reserved=1592066048 free=532307968 largest_free=515768320 memory_ok=1 private=0 working=9379840",
+          "phase=idle-3s allocated=469762608 released=469762608 live=0 peak=67108944 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=23044096 reserved=1592066048 free=532307968 largest_free=515768320 memory_ok=1 private=0 working=9379840",
+          "phase=worker-destroyed allocated=469762608 released=469762608 live=0 peak=67108944 api_max=0x7ffeffff query_end=0x7fff0000 observed=0x7fff0000 query_error=0 committed=18849792 reserved=1592066048 free=536502272 largest_free=519962624 memory_ok=1 private=0 working=8867840"
+        ]
+      }
+    }
+  }
+}

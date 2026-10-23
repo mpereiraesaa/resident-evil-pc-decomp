@@ -3278,9 +3278,10 @@ class Builder:
                 d = SIDES[back]  # points into the room from that wall
                 k = o.get("scale", 1.0)
                 p = self.use(o.get("material", "porcelain"))
-                mesh.cylinder(x, z, 200 * k, -350 * k, floor, p, segments=10)
-                mesh.cylinder(x, z, 330 * k, -480 * k, -350 * k, p, segments=12)
-                mesh.cylinder(x, z, 350 * k, -520 * k, -480 * k, self.use(o.get("seat", "wood")), segments=12)
+                n = o.get("segments")          # opt-in: rooms that pass the >= 16-sided gate
+                mesh.cylinder(x, z, 200 * k, -350 * k, floor, p, segments=n or 10)
+                mesh.cylinder(x, z, 330 * k, -480 * k, -350 * k, p, segments=n or 12)
+                mesh.cylinder(x, z, 350 * k, -520 * k, -480 * k, self.use(o.get("seat", "wood")), segments=n or 12)
                 tx, tz = x - d[0] * 380 * k, z - d[2] * 380 * k
                 hw, hd = 380 * k, 140 * k
                 if back in ("north", "south"):

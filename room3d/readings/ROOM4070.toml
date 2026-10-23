@@ -22,29 +22,104 @@
 room = "ROOM4070"
 title = "002 bathroom"
 seed = 4070
-projection_facing = { "planks.wall" = 0.35, "plaster.stain" = 0.35, "wood.rail" = 0.35, porcelain = 0.45, "iron.toilet" = 0.45 }
-projection_cameras = { "planks.wall" = [0], "plaster.stain" = [0], "wood.rail" = [0], "planks.wall.north" = [1], "plaster.stain.north" = [1], "wood.rail.north" = [1] }
-[[exemplar]]        # cam1: planks on the north wall above the toilet's left
+# Materials first (build/qa-kit/GAME_GOAL.md): the same library materials as
+# the 001 bathroom (4020), matched to this room's HD art (cam 0 straight
+# down) and original (cam 1): gh-wall, gh-floor, gh-dado, gh-enamel, the
+# roll-top tub, gh-oak-door, gh-bathmat.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls above the board
 material = "planks.wall"
-camera = 1
-at = [4500, -2600, 10818]
-side = 1000
-a = [5500, -2600, 10818]
-b = [4500, -3600, 10818]
-[[exemplar]]        # cam0: enamel inside the tub
-material = "porcelain"
-camera = 0
-at = [3700, -330, 9800]
-side = 500
-[[exemplar]]
-material = "wood.rail"
-like = "planks.wall"
-[[exemplar]]
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the north wall
 material = "planks.wall.north"
-like = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the floor: plain worn boards (cams 0, 1)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 0.9
+[[exemplar]]        # the dado: damp ochre-green plaster (cam 1)
+material = "plaster.stain"
+texture = "gh-dado"
+tile = 2000
+gain = 1.0
+[[exemplar]]
+material = "plaster.stain.north"
+texture = "gh-dado"
+tile = 2000
+gain = 1.0
+[[exemplar]]        # the broad board capping the dado
+material = "wood.rail"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
 [[exemplar]]
 material = "wood.rail.north"
-like = "planks.wall"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # shelf, casings: dark timber
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the slatted wooden mat by the toilet (cam 0)
+material = "wood.mat"
+texture = "guard-boards"
+tile = 600
+gain = 1.0
+[[exemplar]]        # door leaf behind its picture
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # enamel: tub inside, basin
+material = "porcelain"
+texture = "gh-enamel"
+tile = 1200
+gain = 0.72
+[[exemplar]]        # the tub's iron outside
+material = "iron.tub"
+texture = "black-enamel"
+tile = 1200
+gain = 1.2
+[[exemplar]]        # the toilet: dark grey (cams 0, 1)
+material = "iron.toilet"
+texture = "black-enamel"
+tile = 800
+gain = 1.6
+[[exemplar]]        # towel and radiator cover
+material = "linen"
+texture = "gh-bedspread"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # basin legs
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # the tap
+material = "steel"
+texture = "armour-steel"
+tile = 600
+gain = 1.2
+[[exemplar]]        # the mirror
+material = "mirror"
+texture = "armour-steel"
+tile = 600
+gain = 1.6
 
 [shell]
 floor = 0
@@ -59,12 +134,12 @@ skirting = 120
 cell = 600
 
 [materials]
-"planks.floor" = { color = [0.40, 0.26, 0.14], count = 8 }
-"planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
-"plaster.stain" = { color = [0.44, 0.40, 0.22], stains = 0.6 }
-"plaster.stain.north" = { color = [0.44, 0.40, 0.22], stains = 0.6 }
-"planks.wall.north" = { color = [0.30, 0.20, 0.13], count = 14 }
+"planks.floor" = [0.40, 0.26, 0.14]
+"planks.wall" = [0.30, 0.20, 0.13]
+"planks.ceiling" = [0.24, 0.15, 0.09]
+"plaster.stain" = [0.44, 0.40, 0.22]
+"plaster.stain.north" = [0.44, 0.40, 0.22]
+"planks.wall.north" = [0.30, 0.20, 0.13]
 "iron.toilet" = [0.20, 0.20, 0.20]
 wood = [0.32, 0.20, 0.11]
 "wood.rail" = [0.34, 0.22, 0.12]
@@ -76,6 +151,9 @@ carpet = { color = [0.44, 0.30, 0.20], motif = [0.56, 0.46, 0.30] }
 linen = [0.56, 0.52, 0.44]
 
 porcelain = [0.60, 0.66, 0.52]
+steel = [0.70, 0.70, 0.68]
+iron = [0.10, 0.10, 0.10]
+"iron.tub" = [0.10, 0.11, 0.10]
 
 [lighting]
 ambient = [0.144, 0.132, 0.096]
@@ -92,22 +170,31 @@ wall = "south"
 span = [1900, 3700]
 top = -3200
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"
+picture_mirror = true   # a south-wall leaf
 
 [[object]]          # roll-top tub on the north wall (collision block 4), towel on its rim
 kind = "tub"
-box = [1900, 9200, 5100, 10818]
+style = "rolltop"   # as in 001 bathroom
+box = [1950, 9250, 5100, 10760]   # inset from the north and west walls it touched
 top = -1150
+material = "iron.tub"
+inside = "porcelain"
+feet = "iron.tub"
 [[object]]          # towel over the tub's front (cam1: x 3510-4610)
 kind = "box"
 box = [3500, 9060, 4600, 9200]
 top = -1150
 bottom = -100
 material = "linen"
+omit = []
 [[object]]          # toilet in the north-east (block 7)
 kind = "toilet"
 scale = 1.3
 material = "iron.toilet"
-at = [7600, 10300]
+segments = 16
+at = [7600, 10140]   # the cistern's back against the north wall (it crossed it by 158)
 back = "north"
 [[object]]          # wall basin in the south-east (block 5)
 kind = "sink"
@@ -120,19 +207,23 @@ box = [1872, 9800, 2050, 10700]
 top = -900
 bottom = -150
 material = "linen"
+omit = []
 [[object]]          # rug (cam0's corners)
 kind = "rug"
 box = [2650, 7330, 4840, 8680]
+picture = "gh-bathmat"   # as in 001 bathroom (cam 0)
 [[object]]          # wooden mat by the toilet (cams 0 and 1)
 kind = "rug"
 box = [6600, 8500, 7700, 9750]
 material = "wood.mat"
+picture = "gh-slatmat"   # pale slats on two rails (cam 0)
 [[object]]          # shelf over the tub (cam1: x 2780-3850, top -2240)
 kind = "box"
 box = [2780, 10580, 3850, 10818]
 top = -2240
 bottom = -2160
 material = "wood"
+omit = []
 # The broad board capping the dado, round the room (cam1: -1000..-1800)
 [[object]]
 kind = "wall_band"

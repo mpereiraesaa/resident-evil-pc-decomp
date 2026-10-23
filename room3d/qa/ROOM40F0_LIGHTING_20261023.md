@@ -96,3 +96,12 @@ All15 full maps finish with zero failures; no residency/upload improvement
 or strict16.7ms guarantee is claimed. All23 frozen owner inputs still
 hash-match. Completed captures/results retained only until guarded install,
 then removed under the user's cleanup instruction. Reusable helpers kept.
+
+Publication checks: all215 relevant lighting/deployment/geometry checks
+passed in72.667s on explicitly selected llvmpipe (no game-GPU lease).
+Windows cross-build succeeded from current main a7ba6d0; src and both build
+lists are identical to the tested packed-mip runtime. Boundary/diff passed.
+The relinked main PE is b8c737da0801316f184a477f479b2fc99d039d52e9cfd42e273e64183a23847d;
+all PE section hashes match the native929ec8c... runtime exactly (header
+timestamp differs). No executable replacement is part of this data-only
+lighting publication.

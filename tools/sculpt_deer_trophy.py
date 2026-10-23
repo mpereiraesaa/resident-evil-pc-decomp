@@ -29,13 +29,20 @@ from room3d_sculpt import (Sculpt, catmull_rom, ellipsoid, loft, plate, prism, r
                            rot_z, tube)
 
 
+DETAIL = 1.0      # 1 = the delivered v1 density; 2 = arm's-length v2
+
+
+def D(n):
+    return int(round(n * DETAIL))
+
+
 def head_and_neck(s, style):
     # One swept loft from the plaque out and down to the nose: elliptical
     # sections (wider than tall at the neck, taller than wide at the muzzle).
     big = style == "elk"
     ctrl = [(0, 0, -40), (0, 70, 150), (0, 90, 320), (0, 30, 470), (0, -110, 610), (0, -250, 740), (0, -330, 820)]
-    path = catmull_rom(ctrl, 30)
-    t = np.linspace(0, 1, 30)
+    path = catmull_rom(ctrl, D(30))
+    t = np.linspace(0, 1, D(30))
     rx = np.interp(t, [0, 0.2, 0.42, 0.55, 0.7, 0.9, 1.0], [205, 230, 200, 150, 112, 80, 48])
     ry = np.interp(t, [0, 0.2, 0.42, 0.55, 0.7, 0.9, 1.0], [250, 280, 240, 170, 128, 96, 56])
     if big:
@@ -44,7 +51,7 @@ def head_and_neck(s, style):
     secs = []
     tang = np.gradient(path, axis=0)
     tang /= np.linalg.norm(tang, axis=1, keepdims=True)
-    a = np.linspace(0, 2 * math.pi, 28, endpoint=False)
+    a = np.linspace(0, 2 * math.pi, D(28), endpoint=False)
     for i in range(len(path)):
         side = np.array([1.0, 0, 0])
         up = np.cross(side, tang[i])
@@ -55,20 +62,20 @@ def head_and_neck(s, style):
     secs.append(path[-1][None] + np.array([[0, -8, 50]]))
     s.add(*loft(secs), "fur", "head")
     # Brow and jaw: the skull dome over the eyes, the lower jaw under the muzzle.
-    s.add(*ellipsoid((0, 110, 440), (150, 110, 170), 10, 20), "fur", "brow")
-    s.add(*ellipsoid((0, -240, 650), (98, 56, 150), 8, 16), "fur", "jaw")
+    s.add(*ellipsoid((0, 110, 440), (150, 110, 170), D(10), D(20)), "fur", "brow")
+    s.add(*ellipsoid((0, -240, 650), (98, 56, 150), D(8), D(16)), "fur", "jaw")
     # Nose pad and nostrils.
-    s.add(*ellipsoid((0, -330, 856), (50, 38, 34), 6, 12), "dark", "nose")
+    s.add(*ellipsoid((0, -330, 856), (50, 38, 34), D(6), D(12)), "dark", "nose")
     # Eyes: dark almonds on the head's sides, just forward of the brow.
     for side in (-1, 1):
-        s.add(*ellipsoid((side * 146, 20, 556), (30, 30, 36), 6, 12), "dark", f"eye{side}")
-        s.add(*ellipsoid((side * 138, 22, 556), (34, 40, 50), 6, 12), "fur", f"lid{side}")
+        s.add(*ellipsoid((side * 146, 20, 556), (30, 30, 36), D(6), D(12)), "dark", f"eye{side}")
+        s.add(*ellipsoid((side * 138, 22, 556), (34, 40, 50), D(6), D(12)), "fur", f"lid{side}")
     # Ears: flattened cones laid out and back from behind the antlers.
     for side in (-1, 1):
         base = np.array([side * 150, 150, 330])
         tip = base + np.array([side * 260, 120, -170])
         path_e = np.array([base, base + (tip - base) * 0.35, base + (tip - base) * 0.7, tip])
-        V, F = tube(path_e, [40, 58, 44, 0], 10, ellipse=(1.0, 0.45))
+        V, F = tube(path_e, [40, 58, 44, 0], D(10), ellipse=(1.0, 0.45))
         s.add(V, F, "fur", f"ear{side}")
 
 
@@ -80,13 +87,13 @@ def antler(s, side, style):
     if big:
         beam_ctrl = [(side * 90, 190, 300), (side * 230, 340, 340), (side * 480, 460, 440), (side * 800, 520, 600),
                      (side * 1100, 540, 780), (side * 1340, 580, 980), (side * 1480, 660, 1160)]
-        radii = np.interp(np.linspace(0, 1, 24), [0, 0.1, 0.5, 0.9, 1.0], [96, 84, 64, 36, 0])
+        radii = np.interp(np.linspace(0, 1, D(24)), [0, 0.1, 0.5, 0.9, 1.0], [96, 84, 64, 36, 0])
     else:
         beam_ctrl = [(side * 80, 180, 300), (side * 170, 380, 250), (side * 300, 560, 160), (side * 470, 760, 60),
                      (side * 610, 950, 40), (side * 690, 1130, 120), (side * 710, 1280, 260)]
-        radii = np.interp(np.linspace(0, 1, 24), [0, 0.1, 0.5, 0.9, 1.0], [50, 42, 32, 20, 0])
-    beam = catmull_rom(beam_ctrl, 24)
-    s.add(*tube(beam, radii, 12), "bone", f"beam{side}")
+        radii = np.interp(np.linspace(0, 1, D(24)), [0, 0.1, 0.5, 0.9, 1.0], [50, 42, 32, 20, 0])
+    beam = catmull_rom(beam_ctrl, D(24))
+    s.add(*tube(beam, radii, D(12)), "bone", f"beam{side}")
     s.add(*revolve([(0, 150), (66, 158), (72, 194), (0, 204)], 12, centre=(side * 80, 0, 300)), "bone", f"burr{side}")
 
     def tine(t_along, direction, length, r0=22, name="tine"):
@@ -95,7 +102,7 @@ def antler(s, side, style):
         d = np.asarray(direction, float)
         d /= np.linalg.norm(d)
         pts = [root - d * 20, root + d * length * 0.35, root + d * length * 0.7 + np.array([0, length * 0.08, 0]), root + d * length]
-        V, F = tube(np.array(pts), [r0, r0 * 0.8, r0 * 0.5, 0], 10)
+        V, F = tube(catmull_rom(pts, D(6)), np.interp(np.linspace(0, 1, D(6)), [0, 0.35, 0.7, 1], [r0, r0 * 0.8, r0 * 0.5, 0]), D(10))
         s.add(V, F, "bone", f"{name}{side}")
 
     if big:
@@ -149,10 +156,13 @@ def main():
     ap.add_argument("--name", default=None)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--detail", type=float, default=1.0, help="mesh density factor (2 for the v2 assets)")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    name = args.name or f"sculpt-deer-trophy-{args.style}" + ("-draped" if args.drape else "")
+    global DETAIL
+    DETAIL = args.detail
+    name = args.name or f"sculpt-deer-trophy-{args.style}" + ("-draped" if args.drape else "") + ("-v2" if args.detail != 1.0 else "")
     s = build(args.style, args.drape).validate()
     HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"
     EV = Path(__file__).resolve().parents[3] / "room3d-readings-final/evidence"

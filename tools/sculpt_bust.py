@@ -26,6 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_sculpt import Sculpt, catmull_rom, ellipsoid, loft, plate, prism, revolve, ring, rot_x, rot_y, tube  # noqa: E402
 
 STONE = "stone"
+DETAIL = 1.0
+
+
+def D(n):
+    return int(round(n * DETAIL))
 
 
 def gauss(x, y, cx, cy, sx, sy):
@@ -44,21 +49,21 @@ def chest(s, style):
     # RC10F4: a broad flat chest cut square at the shoulders, not an egg.
     spec = [(236, 250, 110, 0, 0), (300, 320, 140, 0, 0), (420, 390, 160, 0, 6), (540, 430, 172, 0, 10), (640, 440, 172, 0, 8),
             (700, 420, 164, 0, 6), (740, 320, 140, 0, 8), (770, 170, 110, 0, 10)]
-    a = np.linspace(0, 2 * math.pi, 24, endpoint=False)
+    a = np.linspace(0, 2 * math.pi, D(24), endpoint=False)
     secs = []
     for y, rx, rz, cx, cz in spec:
         f = 1 + 0.08 * np.clip(np.sin(a), 0, 1) ** 2          # a slightly fuller chest in front
-        secs.append(np.column_stack([cx + rx * np.cos(a), np.full(24, float(y)), cz + rz * f * np.sin(a)]))
+        secs.append(np.column_stack([cx + rx * np.cos(a), np.full(D(24), float(y)), cz + rz * f * np.sin(a)]))
     s.add(*loft(secs), STONE, "chest")
     for side in (-1, 1):                                       # arm stumps
-        s.add(*ellipsoid((side * 410, 610, 0), (70, 100, 150), 6, 12), STONE, f"stump{side}")
+        s.add(*ellipsoid((side * 410, 610, 0), (70, 100, 150), D(6), D(12)), STONE, f"stump{side}")
     if style in ("curls", "woman"):
         s.add(*ellipsoid((0, 560, 110), (230, 110, 120), 6, 14), STONE, "bodice")
     # Mantle: a draped sash from the left shoulder across the chest, with folds.
     # Mantle: a broad drape from the right shoulder across the chest to the
     # left side, with folds running with it.
-    u = np.linspace(0, 1, 15)
-    v = np.linspace(0, 1, 7)
+    u = np.linspace(0, 1, D(15))
+    v = np.linspace(0, 1, D(7))
     U, Vv = np.meshgrid(u, v, indexing="ij")
     ang = -1.0 + U * 2.7
     # the band hugs the chest's own ellipse (rx ~430, rz ~172 at the shoulders)
@@ -72,14 +77,14 @@ def chest(s, style):
 
 def head(s, style):
     neck = np.array([[0, 700, 10], [0, 800, 14], [0, 900, 20]])
-    s.add(*tube(neck, [118, 108, 112], 14), STONE, "neck")
+    s.add(*tube(neck, [118, 108, 112], D(14)), STONE, "neck")
     c = np.array([0.0, 1060.0, 0.0])
-    s.add(*ellipsoid(c, (128, 162, 142), 10, 20), STONE, "skull")
+    s.add(*ellipsoid(c, (128, 162, 142), D(10), D(20)), STONE, "skull")
     # Face: a relief plate over the front of the skull. u across (-1 left ..
     # +1 right), v down (0 brow line .. 1 chin); the height field is the
     # forward depth over an ellipsoidal base.
-    u = np.linspace(-1, 1, 23)
-    v = np.linspace(-0.15, 1.05, 27)
+    u = np.linspace(-1, 1, D(23))
+    v = np.linspace(-0.15, 1.05, D(27))
     U, Vv = np.meshgrid(u, v, indexing="ij")
     x = U * 112 * (1 - 0.22 * np.clip(Vv - 0.55, 0, 1))        # the jaw narrows
     y = 1180 - Vv * 300
@@ -98,7 +103,7 @@ def head(s, style):
     # Hair: a cap over the crown and back, parted; locks falling to the shoulders.
     if style == "bald":
         return
-    s.add(*ellipsoid(c + np.array([0, 30, -34]), (150, 166, 156), 10, 20), STONE, "hair-cap")
+    s.add(*ellipsoid(c + np.array([0, 30, -34]), (150, 166, 156), D(10), D(20)), STONE, "hair-cap")
     if style == "curls":
         # Short curly hair: a cap of knobbly curls over the crown, temples and nape,
         # laid on a grid round the head above the brow line.
@@ -117,13 +122,13 @@ def head(s, style):
                 z = -r * math.sin(ang) * math.cos(la) * 0.95 - 26
                 y = 24 + r * math.sin(la)
                 rad = rng.uniform(34, 48)
-                s.add(*ellipsoid(c + np.array([x, y, z]), (rad, rad * 0.75, rad), 4, 8), STONE, f"curl{k}")
+                s.add(*ellipsoid(c + np.array([x, y, z]), (rad, rad * 0.75, rad), D(4), D(8)), STONE, f"curl{k}")
                 k += 1
         return
     # the fringe: a thick wave over the brow, parted in the middle
     for side in (-1, 1):
         path = np.array([[0, 1236, 118], [side * 60, 1226, 126], [side * 112, 1200, 104], [side * 146, 1150, 66], [side * 158, 1080, 30]])
-        s.add(*tube(path, [30, 42, 44, 36, 0], 8, ellipse=(1.0, 0.65)), STONE, f"fringe{side}")
+        s.add(*tube(catmull_rom(path, D(5)), np.interp(np.linspace(0, 1, D(5)), [0, .25, .5, .75, 1], [30, 42, 44, 36, 0]), D(8), ellipse=(1.0, 0.65)), STONE, f"fringe{side}")
     if style in ("long-hair", "woman"):
         rng = np.random.default_rng(7)
         for k in range(20):
@@ -134,18 +139,18 @@ def head(s, style):
             drop = 470 + 80 * abs(a) + rng.uniform(-30, 30)
             mid = top + np.array([sx * 60, -drop * 0.5, sz * 50 + 20 * math.sin(k)])
             end = top + np.array([sx * 95, -drop, sz * 70])
-            path = catmull_rom([top, mid, end], 9)
-            wave = np.sin(np.linspace(0, 7, 9) + k)
+            path = catmull_rom([top, mid, end], D(9))
+            wave = np.sin(np.linspace(0, 7, D(9)) + k)
             path[:, 0] += 22 * wave * (1 - abs(sx))
             path[:, 2] += 22 * wave * (1 - abs(sz))
-            s.add(*tube(path, [54, 58, 56, 52, 46, 40, 32, 22, 0], 8, ellipse=(1.0, 0.75)), STONE, f"lock{k}")
+            s.add(*tube(path, np.interp(np.linspace(0, 1, D(9)), np.linspace(0, 1, 9), [54, 58, 56, 52, 46, 40, 32, 22, 0]), D(8), ellipse=(1.0, 0.75)), STONE, f"lock{k}")
     else:
         for k in range(10):
             ang = math.pi * (0.55 + k * 0.9 / 9)
             sx, sz = math.cos(ang), -math.sin(ang)
             top = c + np.array([sx * 140, 50, sz * 150 - 20])
             end = top + np.array([sx * 40, -200, sz * 30])
-            s.add(*tube(np.array([top, (top + end) / 2, end]), [40, 36, 0], 7), STONE, f"lock{k}")
+            s.add(*tube(np.array([top, (top + end) / 2, end]), [40, 36, 0], D(7)), STONE, f"lock{k}")
 
 
 def build(style="long-hair"):
@@ -163,9 +168,12 @@ def main():
     ap.add_argument("--name", default=None)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--detail", type=float, default=1.0)
     args = ap.parse_args()
     out = Path(args.out)
-    name = args.name or f"sculpt-bust-{args.style}"
+    global DETAIL
+    DETAIL = args.detail
+    name = args.name or f"sculpt-bust-{args.style}" + ("-v2" if args.detail != 1.0 else "")
     s = build(args.style).validate()
     HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"
     EV = Path(__file__).resolve().parents[3] / "room3d-readings-final/evidence"

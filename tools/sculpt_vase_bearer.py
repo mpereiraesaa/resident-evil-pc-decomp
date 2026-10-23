@@ -26,9 +26,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_sculpt import Sculpt, catmull_rom, ellipsoid, loft, plate, revolve, revolve_loop, ring, rot_x, rot_y, rot_z, tube  # noqa: E402
 
 JADE = "jade"
+DETAIL = 1.0
+
+
+def D(n):
+    return int(round(n * DETAIL))
 
 
 def sections(spec, n=28):
+    n = D(n)
     """Loft of elliptical rings: [(y, rx, rz, cx, cz, front_bulge), ...]; a
     positive bulge pushes the +z half out (a chest), negative the -z half."""
     secs = []
@@ -43,7 +49,7 @@ def socle(s):
     # Turned base: a flared foot, a waist, the thick ring, a shoulder.
     prof = [(0, 0), (330, 0), (336, 40), (300, 90), (230, 150), (170, 240), (150, 330), (158, 400), (190, 450),
             (215, 490), (205, 540), (0, 560)]
-    s.add(*revolve(prof, 36), JADE, "socle")
+    s.add(*revolve(prof, D(36)), JADE, "socle")
     s.add(*revolve_loop([(250, 410), (262, 440), (250, 470), (226, 470), (216, 440), (226, 410)], 32), JADE, "ring-big")
     s.add(*revolve_loop([(214, 330), (222, 348), (214, 366), (196, 366), (190, 348), (196, 330)], 28), JADE, "ring-small")
 
@@ -58,17 +64,17 @@ def torso(s):
             (1640, 124, 112, 0, 44, 0.0)]
     s.add(*sections(spec, 32), JADE, "torso")
     for side in (-1, 1):
-        s.add(*ellipsoid((side * 330, 1330, 10), (170, 130, 150), 8, 14), JADE, f"shoulder{side}")
+        s.add(*ellipsoid((side * 330, 1330, 10), (170, 130, 150), D(8), D(14)), JADE, f"shoulder{side}")
 
 
 def head(s):
     # Bowed head: the skull tilted forward, the face a shallower loft under the hood.
     c = np.array([0, 1760, 70])
     R = rot_x(math.radians(28))
-    V, F = ellipsoid((0, 0, 0), (150, 176, 158), 10, 20)
+    V, F = ellipsoid((0, 0, 0), (150, 176, 158), D(10), D(20))
     s.add(V @ R.T + c, F, JADE, "skull")
     # Face mask: brow, cheekbones, nose, chin, projected forward of the skull.
-    V, F = ellipsoid((0, -30, 84), (112, 126, 80), 8, 16)
+    V, F = ellipsoid((0, -30, 84), (112, 126, 80), D(8), D(16))
     s.add(V @ R.T + c, F, JADE, "face")
     nose = np.array([[0, 20, 120], [0, -30, 150], [0, -58, 150]]) @ R.T + c
     s.add(*tube(nose, [20, 24, 0], 8), JADE, "nose")
@@ -79,7 +85,7 @@ def head(s):
     # Hood: a draped cowl as one closed shell round the head, a little larger
     # than the skull, flaring down to the shoulders behind; at the face the
     # section is drawn in under the face mask so the features emerge from it.
-    n = 28
+    n = D(28)
     a = np.linspace(0, 2 * math.pi, n, endpoint=False)
     secs = [np.array([[0, 200, -20]])]
     for y, rx, rz, cz, open_ in ((176, 90, 90, -20, 0.0), (120, 160, 150, -24, 0.0), (40, 192, 176, -30, 0.55),
@@ -99,10 +105,10 @@ def head(s):
 def arm(s, side, shoulder, elbow, wrist, hand_dir, palm_up):
     shoulder, elbow, wrist = (np.asarray(p, float) for p in (shoulder, elbow, wrist))
     path = catmull_rom([shoulder, shoulder + (elbow - shoulder) * 0.5 + np.array([side * 20, 0, 0]), elbow,
-                        elbow + (wrist - elbow) * 0.5, wrist], 14)
-    radii = np.interp(np.linspace(0, 1, 14), [0, 0.15, 0.5, 0.55, 0.85, 1.0], [136, 124, 108, 104, 84, 70])
-    s.add(*tube(path, radii, 14, ellipse=(1.0, 0.92)), JADE, f"arm{side}")
-    s.add(*ellipsoid(elbow, (112, 116, 112), 6, 12), JADE, f"elbow{side}")
+                        elbow + (wrist - elbow) * 0.5, wrist], D(14))
+    radii = np.interp(np.linspace(0, 1, D(14)), [0, 0.15, 0.5, 0.55, 0.85, 1.0], [136, 124, 108, 104, 84, 70])
+    s.add(*tube(path, radii, D(14), ellipse=(1.0, 0.92)), JADE, f"arm{side}")
+    s.add(*ellipsoid(elbow, (112, 116, 112), D(6), D(12)), JADE, f"elbow{side}")
     # Hand: a palm plate in the hand's frame, four fingers and a thumb.
     d = np.asarray(hand_dir, float)
     d /= np.linalg.norm(d)
@@ -111,7 +117,7 @@ def arm(s, side, shoulder, elbow, wrist, hand_dir, palm_up):
     up /= np.linalg.norm(up)
     sidev = np.cross(d, up)
     Rh = np.column_stack([sidev, up, d])
-    V, F = ellipsoid((0, 0, 52), (74, 30, 92), 6, 12)
+    V, F = ellipsoid((0, 0, 52), (74, 30, 92), D(6), D(12))
     s.add(V @ Rh.T + wrist, F, JADE, f"palm{side}")
     for k, (off, length, bend) in enumerate(((-45, 86, 0.9), (-15, 102, 1.0), (15, 98, 1.0), (44, 80, 0.9))):
         base = np.array([off, 6, 100])
@@ -119,10 +125,10 @@ def arm(s, side, shoulder, elbow, wrist, hand_dir, palm_up):
         p2 = p1 + np.array([0, -34 * bend, 36])
         p3 = p2 + np.array([0, -30 * bend, 20])
         pts = np.array([base, p1, p2, p3]) * (length / 100)
-        V, F = tube(pts * 1.25, [22, 20, 17, 0], 8)
+        V, F = tube(catmull_rom(pts * 1.25, D(5)), np.interp(np.linspace(0, 1, D(5)), [0, 0.33, 0.66, 1], [22, 20, 17, 0]), D(8))
         s.add(V @ Rh.T + wrist, F, JADE, f"finger{side}{k}")
     pts = np.array([[-50, -4, 30], [-78, -18, 60], [-90, -34, 86], [-92, -44, 104]]) * np.array([side * -1 if side > 0 else 1, 1, 1])
-    V, F = tube(pts * 1.2, [24, 22, 18, 0], 8)
+    V, F = tube(catmull_rom(pts * 1.2, D(5)), np.interp(np.linspace(0, 1, D(5)), [0, 0.33, 0.66, 1], [24, 22, 18, 0]), D(8))
     s.add(V @ Rh.T + wrist, F, JADE, f"thumb{side}")
 
 
@@ -131,7 +137,7 @@ def urn(s):
     # One closed lathe: up the outside, over the lip and down into the bowl.
     prof = [(0, 0), (120, 0), (128, 30), (260, 120), (336, 250), (340, 330), (300, 440), (248, 500), (238, 540),
             (266, 560), (296, 584), (300, 602), (286, 612), (262, 606), (238, 560), (218, 500), (190, 440), (0, 410)]
-    V, F = revolve(prof, 40)
+    V, F = revolve(prof, D(40))
     V = V * 1.15
     R = rot_z(math.radians(-26)) @ rot_x(math.radians(-10))
     c = np.array([90, 1900, 140])
@@ -139,7 +145,7 @@ def urn(s):
     for side in (-1, 1):                    # small handles on the shoulders
         pts = np.array([[side * 250, 250, 60], [side * 330, 270, 110], [side * 360, 330, 120], [side * 330, 380, 110],
                         [side * 260, 400, 60]])
-        V, F = tube(pts * 1.15, [28, 30, 30, 30, 28], 10)
+        V, F = tube(catmull_rom(pts * 1.15, D(8)), 29, D(10))
         s.add(V @ R.T + c, F, JADE, f"handle{side}")
 
 
@@ -162,8 +168,13 @@ def main():
     ap.add_argument("--name", default="sculpt-vase-bearer")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--detail", type=float, default=1.0)
     args = ap.parse_args()
     out = Path(args.out)
+    global DETAIL
+    DETAIL = args.detail
+    if args.detail != 1.0 and args.name == "sculpt-vase-bearer":
+        args.name = "sculpt-vase-bearer-v2"
     s = build().validate()
     HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"
     s.save_bundle(out, args.name, [HD / f"Stage1/RC107{c}.webp" for c in "012"], "tools/sculpt_vase_bearer.py", args.notes)

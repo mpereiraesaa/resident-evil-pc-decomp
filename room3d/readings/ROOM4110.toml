@@ -15,15 +15,71 @@
 room = "ROOM4110"
 title = "Control room"
 seed = 4170
-projection = { tile_fade = 1200 }
-unpainted = ["velvet.wheel"]
+# Materials first (build/qa-kit/GAME_GOAL.md): the security room's plaster
+# family (gh-sec-wall, gh-sec-low, gh-sec-floor: the same pale green paint
+# with white bloom over a dark green dado); the console's face, the
+# cabinet's front and the picture resampled from the HD art onto their
+# planes (build/texgen/room4110.py). The console is a wall-mounted unit from
+# -3000 to -1365 (cam 3 shows the dado and skirting under it, not a plinth);
+# the bottle shelf in the north-west corner is open shelving with bottles
+# and jars on its boards (cam 0).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: pale green plaster with the white bloom band (cams 0-4)
+material = "plaster"
+texture = "gh-sec-wall"
+tile = [4000, 5300]
+gain = 0.85
+[[exemplar]]        # the dado
+material = "plaster.low"
+texture = "gh-sec-low"
+tile = [3000, 1900]
+gain = 0.9
+[[exemplar]]        # the floor: green-grey concrete (cams 0, 1)
+material = "stone.floor"
+texture = "gh-sec-floor"
+tile = 3000
+gain = 0.8
+contrast = 0.3
+[[exemplar]]        # the ceiling
+material = "plaster.dark"
+texture = "gh-sec-low"
+tile = 3000
+gain = 0.8
+contrast = 0.5
+[[exemplar]]        # cabinet carcasses, shelves, frames: dark stained wood
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.35
+[[exemplar]]        # the console's casing: brown-bronze painted steel (cam 3)
+material = "iron"
+texture = "armour-steel"
+tile = 1200
+gain = 0.55
 [[exemplar]]
-material = "velvet.wheel"
-camera = 3
-at = [8420, -2900, 5850]
-side = 300
-a = [8420, -2900, 6150]
-b = [8420, -2600, 5850]
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the case's glass: clear, a faint pale sheen
+material = "glass.case"
+texture = "linen-twill-pale"
+tile = 2000
+gain = 1.1
+contrast = 0.08
+[[exemplar]]        # bottles and jars (cam 0)
+material = "porcelain.jar"
+texture = "golden-walnut"
+tile = 400
+gain = 1.4
+[[exemplar]]        # door leaf behind its picture
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = 2000
+gain = 1.0
 
 [shell]
 floor = 0
@@ -38,16 +94,18 @@ skirting = 120
 cell = 600
 
 [materials]
-plaster = { color = [0.66, 0.70, 0.54], stains = 0.4 }
+plaster = [0.66, 0.70, 0.54]
 "plaster.low" = [0.42, 0.48, 0.38]
 "plaster.dark" = [0.40, 0.42, 0.34]
-"stone.floor" = { color = [0.42, 0.44, 0.36], tile = [2000, 2000] }
+"stone.floor" = [0.42, 0.44, 0.36]
 wood = [0.24, 0.13, 0.08]
-velvet = [0.60, 0.08, 0.06]
-"velvet.wheel" = [0.60, 0.08, 0.06]
+iron = [0.30, 0.26, 0.20]
 steel = [0.46, 0.46, 0.42]
 glass_dark = [0.30, 0.38, 0.36]
-door = [0.56, 0.58, 0.54]
+"glass.case" = { color = [0.80, 0.86, 0.84], opacity = 0.18 }
+"porcelain.jar" = [0.70, 0.40, 0.12]
+door = [0.36, 0.22, 0.14]
+paper = [0.70, 0.70, 0.66]
 
 [lighting]
 ambient = [0.15, 0.16, 0.12]
@@ -63,54 +121,264 @@ line = 8838
 span = [9000, 12000]
 top = -3300
 material = "door"
+frame = "wood"
+art_picture = "door-walnut-4p-v4-dark"   # cam 0: a dark brown panelled door
 
-[[object]]          # console on the east wall: face at x 8568, top -3000
+[[object]]          # console on the east wall: a wall-mounted unit, face at x 8568 (cam 3)
 kind = "box"
 box = [8568, 2178, 9050, 7434]
 top = -3000
-bottom = -300
+bottom = -1365
 material = "iron"
-[[object]]          # its plinth, set back
+omit = []
+art_faces = ["west"]
+picture = "gh-console-4110"   # gauges, keypads, the caged red lamp, rotary handles (cams 3, 0)
+[[object]]          # its dark top slab, overhanging the face
 kind = "box"
-box = [8700, 2178, 9050, 7434]
-top = -300
-material = "iron"
-[[object]]          # the red valve wheel standing out of its face
-kind = "globe"
-at = [8460, 6005]
-y = -2740
-radius = 260
-material = "velvet.wheel"
-[[object]]          # bottle shelf in the north-west corner (cam0: to -3450)
+box = [8520, 2178, 9050, 7434]
+top = -3060
+bottom = -3000
+material = "wood"
+omit = []
+[[object]]          # bottle shelf in the north-west corner (cam 0: to -3450): sides, back and five boards
 kind = "box"
-box = [2040, 9738, 2700, 12168]
+box = [2040, 9738, 2700, 9798]
 top = -3450
 material = "wood"
-omit = ["bottom", "west", "north"]
+omit = []
+[[object]]
+kind = "box"
+box = [2040, 12108, 2700, 12168]
+top = -3450
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 9798, 2700, 12108]
+top = -60
+bottom = 0
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 9798, 2700, 12108]
+top = -850
+bottom = -790
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 9798, 2700, 12108]
+top = -1700
+bottom = -1640
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 9798, 2700, 12108]
+top = -2550
+bottom = -2490
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 9798, 2700, 12108]
+top = -3390
+bottom = -3330
+material = "wood"
+omit = []
+[[object]]
+kind = "bottle"
+at = [2400, 10050]
+radius = 70
+bottom = -850
+top = -1150
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 10350]
+radius = 90
+bottom = -850
+top = -1110
+material = "porcelain.jar"
+[[object]]
+kind = "bottle"
+at = [2400, 10700]
+radius = 70
+bottom = -850
+top = -1170
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 11100]
+radius = 100
+bottom = -850
+top = -1090
+material = "porcelain.jar"
+[[object]]
+kind = "bottle"
+at = [2400, 11500]
+radius = 60
+bottom = -850
+top = -1150
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 10000]
+radius = 100
+bottom = -1700
+top = -1960
+material = "porcelain.jar"
+[[object]]
+kind = "bottle"
+at = [2400, 10400]
+radius = 100
+bottom = -1700
+top = -1960
+material = "porcelain.jar"
+[[object]]
+kind = "bottle"
+at = [2400, 10850]
+radius = 70
+bottom = -1700
+top = -2030
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 11300]
+radius = 90
+bottom = -1700
+top = -1980
+material = "porcelain.jar"
+[[object]]
+kind = "bottle"
+at = [2400, 11750]
+radius = 70
+bottom = -1700
+top = -2000
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 10100]
+radius = 65
+bottom = -2550
+top = -2850
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 10500]
+radius = 65
+bottom = -2550
+top = -2890
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [2400, 11000]
+radius = 90
+bottom = -2550
+top = -2810
+material = "porcelain.jar"
+[[object]]
+kind = "bottle"
+at = [2400, 11500]
+radius = 65
+bottom = -2550
+top = -2850
+material = "glass_dark"
 [[object]]          # low wooden cabinet on the west wall with a glass display case on it
 kind = "box"
 box = [2040, 2178, 3582, 7416]
 top = -2000
 material = "wood"
 omit = ["bottom", "west", "south"]
+art_faces = ["east"]
+picture = "gh-cabinet-4110"   # cam 2: plain dark wooden doors
+[[object]]          # the glass case on the cabinet (cams 1, 2): clear panes in a thin steel frame
+kind = "box"
+box = [2130, 2270, 3490, 7320]
+top = -3000
+bottom = -2000
+material = "glass.case"
+omit = []
 [[object]]
 kind = "box"
-box = [2100, 2240, 3520, 7350]
+box = [2100, 2240, 2130, 2270]
 top = -3030
 bottom = -2000
-material = "glass_dark"
-[[object]]          # display case frame top
-kind = "box"
-box = [2040, 2178, 3582, 7416]
-top = -3070
-bottom = -3030
 material = "steel"
-[[object]]          # air vent under the ceiling on the south wall
+omit = []
+[[object]]
 kind = "box"
-box = [4000, 2178, 6000, 2260]
-top = -4500
-bottom = -4200
-material = "grating"
+box = [3490, 2240, 3520, 2270]
+top = -3030
+bottom = -2000
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 7320, 2130, 7350]
+top = -3030
+bottom = -2000
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3490, 7320, 3520, 7350]
+top = -3030
+bottom = -2000
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 2240, 3520, 2270]
+top = -3030
+bottom = -3000
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 7320, 3520, 7350]
+top = -3030
+bottom = -3000
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2100, 2270, 2130, 7320]
+top = -3030
+bottom = -3000
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3490, 2270, 3520, 7320]
+top = -3030
+bottom = -3000
+material = "steel"
+omit = []
+[[object]]          # a steel pipe down the west wall into the case's corner, and its junction box (cams 1, 2)
+kind = "pipe"
+from = [2200, -5300, 7050]
+to = [2200, -3070, 7050]
+radius = 70
+segments = 16
+material = "steel"
+[[object]]
+kind = "box"
+box = [2040, 6450, 2240, 6950]
+top = -3950
+bottom = -3550
+material = "steel"
+omit = []
+[[object]]          # air vent under the ceiling on the south wall (x from cam 2; its height there does not register, mounted under the ceiling)
+kind = "box"
+box = [3950, 2178, 6260, 2240]
+top = -5180
+bottom = -4830
+material = "steel"
+omit = []
+art_faces = ["north"]
+picture = "gh-vent-4110"   # cam 2: a white louvred grille
 
 [[painting]]        # framed picture over the console
 wall = "east"
@@ -119,6 +387,7 @@ span = [5730, 6650]
 y = [-4300, -3610]
 material = "paper"
 frame = "wood"
+picture = "gh-picture-4110"   # cams 0, 3: a dark star-like print in a pale mount
 
 [[light]]
 at = [6000, -3600, 7000]

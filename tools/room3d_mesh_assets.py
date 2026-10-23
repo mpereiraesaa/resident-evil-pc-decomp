@@ -99,10 +99,11 @@ def library_mesh(mesh, entry, floor, use, library=None):
     vertices, faces = loaded[0], loaded[1]
     at = np.asarray(entry['at'], float)
     height, base, turn = float(entry['height']), float(entry.get('base',floor)), float(entry.get('turn',0))
+    pitch = float(entry.get('pitch',0))
     facing = entry.get('facing','north')
     origin = entry.get('origin','centre')
     if (at.shape != (2,) or not np.isfinite(at).all() or
-        not all(math.isfinite(v) for v in (height,base,turn)) or height <= 0 or
+        not all(math.isfinite(v) for v in (height,base,turn,pitch)) or height <= 0 or
         facing not in ('north','east','south','west') or origin not in ('centre','back')):
         raise ValueError('invalid library mesh placement')
     lo, hi = vertices.min(0), vertices.max(0)
@@ -110,6 +111,13 @@ def library_mesh(mesh, entry, floor, use, library=None):
     # plaque) stands on `at` instead of its footprint centre.
     local = vertices - np.array([(lo[0]+hi[0])/2,lo[1],lo[2] if origin == 'back' else (lo[2]+hi[2])/2])
     local *= height / (hi[1]-lo[1])
+    if pitch:
+        # Opt-in tilt about the asset's own x axis (degrees, Y-up frame,
+        # right-handed: positive leans the top towards +z, the front). The
+        # origin (the foot's centre, or the back plane's foot with
+        # origin = "back") stays put; `height` remains the asset's own.
+        cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+        local = np.column_stack((local[:,0], local[:,1]*cp-local[:,2]*sp, local[:,1]*sp+local[:,2]*cp))
     angle = math.radians(dict(north=0,east=90,south=180,west=270)[facing]+turn)
     s, c = math.sin(angle), math.cos(angle)
     world = np.column_stack((at[0]+local[:,0]*c+local[:,2]*s,

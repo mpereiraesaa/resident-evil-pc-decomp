@@ -71,6 +71,28 @@ class MeshAssetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 library_mesh(Surface(),dict(asset='portrait',at=[0,0],height=600,origin='front'),0,lambda m:m,root)
 
+    def test_pitch_tilts_about_the_asset_x_axis_keeping_the_foot_anchor(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.save(root)
+            # the tetrahedron's apex (local y 600 after scaling, z 0) leans forward by sin(pitch)
+            for facing,d in [('north',(0,1)),('east',(1,0)),('south',(0,-1)),('west',(-1,0))]:
+                mesh=Surface();library_mesh(mesh,dict(asset='portrait',at=[10,20],height=600,base=-100,facing=facing,
+                                                      origin='back',pitch=-30),0,lambda m:m,root)
+                p=np.concatenate(mesh.faces)
+                top=p[np.argmin(p[:,1])]        # game y is negative up
+                with self.subTest(facing=facing):
+                    self.assertAlmostEqual(-top[1]-100,600*np.cos(np.radians(30)),places=6)
+                    along=(top[0]-10)*d[0]+(top[2]-20)*d[1]
+                    self.assertAlmostEqual(along,-600*np.sin(np.radians(30)),places=6)   # leans back, away from the front
+                    # the back plane's foot stays on `at`
+                    self.assertAlmostEqual(min((p[:,0]-10)*d[0]+(p[:,2]-20)*d[1]+0*p[:,1]),-600*np.sin(np.radians(30)),places=6)
+            mesh=Surface();library_mesh(mesh,dict(asset='portrait',at=[10,20],height=600,origin='back'),0,lambda m:m,root)
+            p0=np.concatenate(mesh.faces)
+            mesh=Surface();library_mesh(mesh,dict(asset='portrait',at=[10,20],height=600,origin='back',pitch=0),0,lambda m:m,root)
+            np.testing.assert_allclose(np.concatenate(mesh.faces),p0)
+            with self.assertRaises(ValueError):
+                library_mesh(Surface(),dict(asset='portrait',at=[0,0],height=600,pitch=float('nan')),0,lambda m:m,root)
+
     def test_malformed_or_open_asset_is_rejected_before_emission(self):
         with tempfile.TemporaryDirectory() as root:
             cases=[(self.vertices,self.faces[:-1]),(self.vertices,self.faces[:,::-1]),

@@ -42,6 +42,57 @@ def outline_shield(n=12):
 
 
 CENTRE = np.array([0.0, 830.0])          # the plaque's centre up the face
+CORNERS = np.array([(0, 0), (350, 391.312), (450, 559.017), (450, 1509.346), (-450, 1509.346), (-450, 559.017), (-350, 391.312)], float)
+RIM_Z = 26.0
+DOME_Z = 30.0
+
+
+def radial_fraction(x, y):
+    """|p - CENTRE| / |edge - CENTRE| along the ray from CENTRE through p:
+    0 at the centre, 1 on the outline, > 1 outside."""
+    p = np.array([x, y], float) - CENTRE
+    d = np.linalg.norm(p)
+    if d < 1e-9:
+        return 0.0
+    u = p / d
+    best = None
+    for i in range(len(CORNERS)):
+        a, b = CORNERS[i] - CENTRE, CORNERS[(i + 1) % len(CORNERS)] - CENTRE
+        e = b - a
+        den = u[0] * e[1] - u[1] * e[0]
+        if abs(den) < 1e-12:
+            continue
+        tt = (a[0] * e[1] - a[1] * e[0]) / den          # along the ray
+        ss = (a[0] * u[1] - a[1] * u[0]) / den          # along the edge
+        if tt > 0 and -1e-9 <= ss <= 1 + 1e-9:
+            best = tt if best is None else min(best, tt)
+    return d / best if best else 10.0
+
+
+def field_z(x, y):
+    """The cambered field's front surface at (x, y) (flat RIM_Z at the rim)."""
+    t = min(1.0, radial_fraction(x, y))
+    return RIM_Z + DOME_Z * (1 - t ** 2)
+
+
+def inside(x, y, limit=0.94):
+    """Pull a point inside the outline (at radial fraction `limit` at most)."""
+    t = radial_fraction(x, y)
+    if t <= limit:
+        return x, y
+    p = (np.array([x, y]) - CENTRE) * (limit / t) + CENTRE
+    return float(p[0]), float(p[1])
+
+
+def on_field(points, radius, sink=0.4):
+    """Relief points clamped inside the outline and seated on the field:
+    the tube's centre sits (1 - sink) * radius above the surface, so it
+    overlaps the plate by `sink` of its radius instead of floating."""
+    out = []
+    for (x, y, _), r in zip(points, np.broadcast_to(radius, (len(points),))):
+        x, y = inside(x, y)
+        out.append([x, y, field_z(x, y) + (1 - sink) * r])
+    return np.array(out)
 
 
 def field(s):
@@ -55,9 +106,9 @@ def field(s):
     for i in range(rings):
         t = 1 - i / rings                     # 1 at the rim, 0 at the centre
         ring_pts = CENTRE + (out - CENTRE) * t
-        z = 26 + 30 * (1 - t ** 2)
+        z = RIM_Z + DOME_Z * (1 - t ** 2)
         secs.append(np.column_stack([ring_pts[:, 0], ring_pts[:, 1], np.full(m, z)]))
-    secs.append(np.array([[CENTRE[0], CENTRE[1], 58.0]]))
+    secs.append(np.array([[CENTRE[0], CENTRE[1], RIM_Z + DOME_Z + 2.0]]))
     V, F = loft(secs, cap_start=True, cap_end=False)
     s.add(V, F, "field", "field")
 
@@ -78,8 +129,9 @@ def vines(s):
         ctrl = [(side * 400, 1380), (side * 330, 1180), (side * 380, 980), (side * 330, 800), (side * 250, 640),
                 (side * 190, 480), (side * 110, 300), (side * 40, 120)]
         path2 = catmull_rom(ctrl, 40)
-        path = np.column_stack([path2[:, 0], path2[:, 1], np.full(len(path2), 50.0)])
-        s.add(*tube(path, np.linspace(13, 6, 40), 7), "field", f"stem{side}")
+        radii = np.linspace(13, 6, 40)
+        path = on_field(np.column_stack([path2, np.zeros(40)]), radii)
+        s.add(*tube(path, radii, 7), "field", f"stem{side}")
         for k, (t0, sgn, rad) in enumerate(((0.08, 1, 70), (0.2, -1, 60), (0.34, 1, 64), (0.48, -1, 54), (0.62, 1, 50),
                                              (0.76, -1, 42), (0.88, 1, 34))):
             i = int(t0 * 39)
@@ -90,18 +142,20 @@ def vines(s):
             c = p + nrm * (rad + 10) + d * 20
             sp = spiral(c[:2], rad, 1.4, side * sgn, 50)
             sp = np.vstack([p, sp])
-            s.add(*tube(sp, np.linspace(9, 3, len(sp)), 6), "field", f"scroll{side}{k}")
-            leaf = p + nrm * (rad * 0.6) - d * 30
+            radii = np.linspace(9, 3, len(sp))
+            s.add(*tube(on_field(sp, radii), radii, 6), "field", f"scroll{side}{k}")
+            lx, ly = inside(*(p + nrm * (rad * 0.6) - d * 30)[:2], 0.9)
             V, F = ellipsoid((0, 0, 0), (26, 12, 7), 4, 8)
             ang = math.atan2(nrm[1], nrm[0])
             Rz = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
-            s.add(V @ Rz.T + leaf + np.array([0, 0, 52]), F, "field", f"leaf{side}{k}")
+            s.add(V @ Rz.T + np.array([lx, ly, field_z(lx, ly) + 3.0]), F, "field", f"leaf{side}{k}")
         # inner scroll above the plaque
         sp = spiral((side * 150, 1180), 90, 1.6, side, 50)
-        s.add(*tube(sp, np.linspace(10, 3, len(sp)), 6), "field", f"inner{side}")
+        radii = np.linspace(10, 3, len(sp))
+        s.add(*tube(on_field(sp, radii), radii, 6), "field", f"inner{side}")
     out = np.array(outline_shield(12))
     rim = CENTRE + (out - CENTRE) * 0.965
-    path = np.column_stack([rim[:, 0], rim[:, 1], np.full(len(rim), 34.0)])
+    path = on_field(np.column_stack([rim, np.zeros(len(rim))]), 9, sink=0.5)
     path = np.vstack([path, path[:1]])
     s.add(*tube(path, 9, 6), "field", "bead")
 
@@ -111,13 +165,15 @@ def plaque(s):
     and a delicate leaf-and-scroll border on it: a ring of small leaves
     inside the octagon's edge, not a thick wreath."""
     oct_ = [(220 * math.cos(k * math.pi / 4 + math.pi / 8), 220 * math.sin(k * math.pi / 4 + math.pi / 8)) for k in range(8)]
-    s.add(*prism(oct_, (CENTRE[0], CENTRE[1], 50), (1, 0, 0), (0, 1, 0), 22, centred=False), "plaque", "plaque")
+    z0 = field_z(CENTRE[0] + 220, CENTRE[1]) - 8          # sunk into the dome at the octagon's edge
+    s.add(*prism(oct_, (CENTRE[0], CENTRE[1], z0), (1, 0, 0), (0, 1, 0), RIM_Z + DOME_Z + 14 - z0, centred=False), "plaque", "plaque")
     inner = [(190 * math.cos(k * math.pi / 4 + math.pi / 8), 190 * math.sin(k * math.pi / 4 + math.pi / 8)) for k in range(8)]
-    s.add(*prism(inner, (CENTRE[0], CENTRE[1], 72), (1, 0, 0), (0, 1, 0), 6, centred=False), "plaque", "plaque-face")
+    top = RIM_Z + DOME_Z + 14
+    s.add(*prism(inner, (CENTRE[0], CENTRE[1], top), (1, 0, 0), (0, 1, 0), 6, centred=False), "plaque", "plaque-face")
     for k in range(16):
         a = k * 2 * math.pi / 16 + math.pi / 16
         r = 165
-        c = np.array([CENTRE[0] + r * math.cos(a), CENTRE[1] + r * math.sin(a), 80])
+        c = np.array([CENTRE[0] + r * math.cos(a), CENTRE[1] + r * math.sin(a), top + 6 + 3])
         V, F = ellipsoid((0, 0, 0), (20, 8, 5), 4, 8)
         Rz = np.array([[math.cos(a + 0.5), -math.sin(a + 0.5), 0], [math.sin(a + 0.5), math.cos(a + 0.5), 0], [0, 0, 1]])
         s.add(V @ Rz.T + c, F, "wreath", f"plaque-leaf{k}")
@@ -134,7 +190,7 @@ def build():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--name", default="sculpt-greenhouse-shield")
+    ap.add_argument("--name", default="sculpt-greenhouse-shield-v2")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()

@@ -1,0 +1,30 @@
+# Room 002: warm desk lamp, almost-black curtained night window (RC4060-4,
+# original camera5). Camera6 is the drawer close-up, not an additional source.
+inherit = "_MANSION"
+source = "ROOM4060"
+ambient = [0.055, 0.046, 0.032]
+exposure = 1.45
+fog = [0.000001, 0.028, 0.024, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+# The old room-centre helper is replaced by the actual table lamp.
+enabled = false
+
+[override."object.12"]
+color = [1.0, 0.90, 0.70]
+intensity = 1.7
+range = 6500
+radius = 80
+flicker = 0.0
+emitters = "sphere"
+samples = 4
+
+[kind.window]
+color = [0.30, 0.40, 0.58]
+intensity = 0.25
+range = 8500
+radius = 200
+flicker = 0.0

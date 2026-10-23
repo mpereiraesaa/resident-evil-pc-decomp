@@ -1,0 +1,60 @@
+{
+  "scope": "Offline software authoring helper only; no native gameplay/performance/room acceptance. Does not edit existing authoring tools, audit thresholds or acceptance states.",
+  "tool_sha256": "1c59bc533fd9bda06dfbd7671103ae4d77211c83726b16dc37d4ea3b79301c7d",
+  "positive_probe": "llvmpipe (LLVM 20.1.2, 256 bits), explicitly enumerated software EGL device 3",
+  "cli_controls": [
+    {
+      "arguments": [
+        "--root",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-greenhouse",
+        "/etc/passwd"
+      ],
+      "exit": 2,
+      "expected": 2
+    },
+    {
+      "arguments": [
+        "--root",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-greenhouse",
+        "tools/room3d_render.py",
+        "--invalid"
+      ],
+      "exit": 2,
+      "expected": 2
+    },
+    {
+      "arguments": [
+        "--root",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-greenhouse",
+        "tools/room3d_render.py",
+        "--help"
+      ],
+      "exit": 0,
+      "expected": 0
+    }
+  ],
+  "real_scene": {
+    "tool": "tools/room3d_render.py",
+    "root": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-greenhouse",
+    "source_mesh_sha256": "62fb569b6e0e4603c87cab72864f8edf9482915a81aeb12fb9d59ff60596e5c0",
+    "image_sha256": "225f4092140ab2fb1d05b098f27a5f53d966a4de5337a66fdd434d1d4abe607f",
+    "size": [
+      854,
+      480
+    ],
+    "eye": [
+      8500,
+      -3300,
+      5500
+    ],
+    "target": [
+      5790,
+      -3100,
+      5500
+    ],
+    "focal": 220,
+    "review": "Image explicitly viewed; same subdued thin shield scroll detail and repeat foliage limitations as prior component review; output removed after review.",
+    "gpu_lease": false
+  },
+  "limits": "Software output is authoring evidence only. Keep native game, GPU timing and texture inference under gpu.lock. Parallel CPU checks consume host RAM/CPU and should be bounded."
+}

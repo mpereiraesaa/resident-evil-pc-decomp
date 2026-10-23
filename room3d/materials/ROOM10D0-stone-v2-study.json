@@ -1,0 +1,42 @@
+{
+  "status": "Draft init only; root viewed full image; child material review, seam treatment, local texgen and 4K/in-room acceptance pending",
+  "mode": "built-in image_gen; recovered saved result without repeating generation",
+  "input_roles": {
+    "edit_target": "original-brown-stone-ref.png",
+    "context_reference": "RC10D0.png"
+  },
+  "source": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-329dccb6-030d-4606-98ae-c50fe01245b3.png",
+  "saved_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/tiger-materials-current/tiger-mottled-stone-imagegen-v2-init.png",
+  "sha256": "fad78c67046db71c0eb9b88b4065c0654a5f3b2bcc1506343224d091d35bad2e",
+  "size": [
+    1254,
+    1254
+  ],
+  "requested_material_specification": "Seamless 4096 square neutral diffuse ALBEDO material for the small original Resident Evil tiger alcove. The supplied ORIGINAL USA Capcom background/crop is the sole source reference. Reconstruct the warm muted olive-brown mottled stone/plaster-like marble surface seen on its walls, floor and cylindrical recess. Fine irregular dusty mineral grains with broad softly bounded brown/ochre/olive cloud mottling and restrained scuffed patches; irregular scale approximately 20\u201360 cm per broad patch. Midtone warm brown-grey/olive, approximately sRGB #796747, darker cloud islands #50472f and subdued lighter mineral patches #9b895e, no yellow-gold illumination cast. NO fabric, canvas weave, diagonal crosshatching, brush strokes, directional grain, fine parallel streaks, or bold linear marble veins, black cracks, grout, brick or tile joints, rows, symmetry, panel edges, writing, figures, handles, candles, statue, room objects, cast shadows, spotlights, reflections, baked ambient occlusion, perspective or vignettes. Flat even neutral albedo with all fine structure readable at arm length. Seamless across all four edges with no obvious repeated landmark. This is a newly synthesized material from original Capcom reference; no third-party or HD-pack source pixels. Target 4K without copying the source image lighting. The same material family covers wall/floor/round alcove at real-world tile scale, with geometry and runtime lights supplying relief and shading.",
+  "prompt_summary": "Separate opaque seamless square diffuse albedo; original Capcom crop edit target and original room context; soft broad olive/brown/ochre mineral cloud mottles on 2.6m tile; mid #796747, dark #50472f, pale #9b895e; no room, statue, lamps, lighting gradients, threads, crosshatch, brush/wood grain, linear veins, joints, cracks or baked shadows/reflections.",
+  "edge_mean_absolute_rgb_delta": {
+    "horizontal": 12.024720893141946,
+    "vertical": 12.14354066985646
+  },
+  "interior_adjacent_rgb_delta_percentile95": {
+    "horizontal": 9.832163742690058,
+    "vertical": 9.420574162679422
+  },
+  "note": "Edge statistics are a seam diagnostic, not proof of visual tile acceptance. No third-party pixels or installed assets used.",
+  "local_conditioning": {
+    "tool": "build/texgen/make_texture.py",
+    "command": "generate",
+    "name": "codex-tiger-mottled-brown-stone-v2",
+    "init": "build/tiger-materials-current/tiger-mottled-stone-imagegen-v2-init.png",
+    "wrapped_init": true,
+    "strength": 0.28,
+    "ref": "build/room3d-publication/43-tiger-integration/build/tiger-study/references/original-brown-stone-ref.png",
+    "lift": 8,
+    "seed": 101320,
+    "seeds": 1,
+    "prompt": "soft olive brown mottled mineral stone albedo, broad irregular cloudy ochre patches, quiet fine dusty mineral grains, nondirectional soft mottling, subtle worn marble, no veins, neutral diffuse surface",
+    "negative_suffix": ", canvas, fabric, threads, crosshatching, brush strokes, parallel lines, diagonal bands, stripes, linear veins, harsh grit, cast shadows, highlights, joints, cracks",
+    "status": "Queued; no result or material acceptance claimed"
+  },
+  "independent_review": "Tiger-room agent also viewed native draft: much closer, retains mineral clouds/no canvas; still strong diagonal runs and busy grit versus softer source. Approves init only; final local output must suppress these, tile and preserve palette before 4K/native review."
+}

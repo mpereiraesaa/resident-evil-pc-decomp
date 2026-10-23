@@ -1915,6 +1915,43 @@ class GalleryFloorDetailTests(unittest.TestCase):
         _, plain = build('[[object]]\nkind = "tub"\nbox = [4000, 4000, 5200, 7400]\ntop = -900\n')
         self.assertNotIn('drum', FireboxTests.faces_by_material(plain))   # the default tub is unchanged
 
+    def test_iron_bed_posts_stand_past_the_rails_with_ring_finials(self):
+        spec = ('[[object]]\nkind = "bed"\nstyle = "iron"\nbox = [9400, 4700, 11250, 8420]\ntop = -800\n'
+                'head = "north"\nheadboard = -1500\nfoot = -1350\nframe = "steel"\n')
+        _, plain = build(spec)
+        _, posted = build(spec + 'posts = -1700\nring = 50\n')
+        top = lambda mesh: min(p[1] for f in FireboxTests.faces_by_material(mesh)['steel'] for p in f)
+        self.assertGreater(top(plain), -1500 - 40)                 # the rails are the plain bed's top
+        self.assertAlmostEqual(top(posted), -1813, delta=2)        # a 50 ring of 13 tube on the posts at -1700
+        steel = [p for f in FireboxTests.faces_by_material(posted)['steel'] for p in f]
+        high = [p for p in steel if p[1] < -1720]
+        # four rings, one over each corner, upright across the bed's ends (no reach along z)
+        for x, z in ((9400, 4700), (11250, 4700), (9400, 8420), (11250, 8420)):
+            near = [p for p in high if abs(p[0] - x) < 80 and abs(p[2] - z) < 80]
+            self.assertTrue(near)
+            self.assertLess(max(abs(p[2] - z) for p in near), 30)
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, posted)['object.0']['failures'])
+
+    def test_iron_bed_sheet_bands_colour_the_head_end_only(self):
+        spec = ('[[object]]\nkind = "bed"\nstyle = "iron"\nbox = [9400, 4700, 11250, 8420]\ntop = -800\n'
+                'head = "north"\nsheet = 300\nsheet_material = "linen.sheet"\n')
+        _, plain = build(spec)
+        _, banded = build(spec + 'sheet_bands = [[0.5, "linen.band"], [0.6, "linen.turn"]]\n')
+        faces = FireboxTests.faces_by_material(banded)
+        self.assertNotIn('linen.band', FireboxTests.faces_by_material(plain))
+        # the cloth's length runs 4752..8368 along z with the head north: the band
+        # covers 6560..6922, the turned-down sheet the rest to the head
+        mid_z = lambda f: sum(p[2] for p in f) / len(f)
+        self.assertTrue(faces['linen.band'] and faces['linen.turn'])
+        self.assertGreater(min(mid_z(f) for f in faces['linen.band']), 6450)   # to within a 70 row
+        self.assertLess(max(mid_z(f) for f in faces['linen.band']), 7000)
+        self.assertGreater(min(mid_z(f) for f in faces['linen.turn']), 6800)
+        self.assertLess(max(mid_z(f) for f in faces['linen.sheet']), 6650)
+        # same cloth, only recoloured
+        self.assertEqual(sum(map(len, FireboxTests.faces_by_material(plain).values())),
+                         sum(map(len, faces.values())))
+        self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, banded)['object.0']['failures'])
+
     def test_closed_ring_has_no_open_edges_and_default_ring_is_unchanged(self):
         ring = ('[[object]]\nkind = "ring"\nat = [4000, 5000]\ninner = 800\nouter = 1000\n'
                 'top = -900\nbottom = -300\nsegments = 24\nmaterial = "stone"\n')

@@ -1,0 +1,19 @@
+{
+  "scope": "Source-joint authoring publication only, plus study/control receipts. No private room candidate, pending ROOM5000 utility lighting or compressed runtime activation.",
+  "source_commit": "e1d225a",
+  "full_software": {
+    "passed": true,
+    "tests": 948,
+    "seconds": 832.862,
+    "renderer": "verified llvmpipe",
+    "log_sha256": "935d59a61aa98bf8f5b97665ffec0f4297a3f5feafdf67b676b50b23e931c844"
+  },
+  "windows": {
+    "passed": true,
+    "log_sha256": "fdee823d9ab16e31394b8c72c30b0724db757b065f0dd95381a426a0f89d9b28"
+  },
+  "legacy_exemplar_byte_parity": 32,
+  "platform_boundary": "passed",
+  "diff_check": "passed",
+  "pending_profile_exclusion": "ROOM5000.toml utility source is an unstaged private candidate, intentionally excluded until native review."
+}

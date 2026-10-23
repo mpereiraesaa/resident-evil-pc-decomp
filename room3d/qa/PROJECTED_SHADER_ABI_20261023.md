@@ -111,3 +111,30 @@ Reviewed PPM capture SHA256:
 The completed full suite, Windows link, native clean Chris smoke and both-actor
 shader isolation clear this specific renderer interface fix for publication.
 Room40E0 profile installation and whole-room fidelity are separate pending work.
+
+## Main build, installation and reviewed-output cleanup
+
+Root main fast-forwarded to db6ac50 after the recorded checks. The actual
+current-main complete Windows build passed. Every PE section is identical
+to the native-tested clean candidate a513cb47d5f193105065a9343efedd3b63aff34d6e0c93f5eb8880ee901950ad;
+only PE header bytes differ. Root build/installed executable SHA256:
+`6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f`.
+It replaced the previously installed packed-mip executable
+`2debec6e6801bf404ca27047c3dd542fdce37437a210e2c1d639aede83ec4fb1`.
+Installed only the executable, from current main, verified by readback;
+in-memory rollback, no retained backup/copy and no room data edit. Canonical
+installer tool: build/local-qa-tools/install_projected_abi.py.
+
+First C/V harness attempt failed the inventory assertion (not a menu pass). Its four reviewed water captures SHA256:
+
+- gameplay-0006.ppm: `7d93bcd0bd168d315ee697fcf50b242cbc98fec12e8e793df653787b45ac6c75`
+- gameplay-0010.ppm: `920c8d58f3c96f51f8609c765706f94d2511553fc0a4710937e894d9b85fd576`
+- gameplay-0014.ppm: `59d2f79f2b7652e9873584726dff1c3db9278c43237f95c15cf567e50dc172a4`
+- gameplay-0018.ppm: `5e5050ed8f08cd7c08d767d56a4432bee0be3a5c45dafccf848c515dc8cdfed9`
+
+Completed reviewed production-abi-chris output removed: 128786225 bytes.
+
+Completed reviewed production-abi-ui-chris output removed: 128784847 bytes.
+
+Clean Jill follow-up remains live on the shared queue; its active fixture,
+cache, candidate and reusable tools remain until that result is reviewed.

@@ -16,25 +16,52 @@
 room = "ROOM40D0"
 title = "Water tank entry"
 seed = 4130
-projection = { tile_fade = 1200 }
-projection_cameras = { "concrete.floor.se" = [6] }
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): a new concrete family for
+# the guardhouse's basement made with texgen from this room's HD art
+# (build/texgen/concrete40d0.py): gh-concrete (rough cast walls, pale
+# grey-beige with small dark pits and a few big holes, laid out from cam 2's
+# north-passage wall rectified frontally) and gh-concrete-floor (smooth dull
+# concrete); the green metal double doors rectified from cam 7
+# (gh-tankdoor), and the passage's hazard-striped kerbs (gh-hazard, drawn).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and ceiling: rough cast concrete (cams 0-7)
 material = "concrete.raw"
-camera = 2
-at = [9500, -1000, 22032]
-side = 2000
-a = [11500, -1000, 22032]
-b = [9500, -3000, 22032]
-[[exemplar]]
+texture = "gh-concrete"
+tile = 2400
+gain = 0.6
+[[exemplar]]        # the floor: smooth dull concrete (cams 0, 1, 6, 7)
 material = "concrete.floor"
-camera = 1          # an evenly lit, neutral square of the north passage
-at = [8172, 0, 20152]
-side = 1000
-[[exemplar]]
-material = "concrete.floor.se"
-camera = 6          # its own camera's floor between the rails
-at = [20000, 0, 2600]
-side = 1200
+texture = "gh-concrete-floor"
+tile = 2400
+gain = 0.8
+[[exemplar]]        # door casings and the hatch frame: pale painted steel (cam 7)
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the kerbs along the south-east passage: black and white hazard stripes (cams 6, 7)
+material = "steel.hazard"
+texture = "gh-hazard"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the ladder, rails, pipe brackets: dark iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # the hatch: black
+material = "soot"
+texture = "black-enamel"
+tile = 1200
+gain = 0.4
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
 
 [shell]
 floor = 0
@@ -47,13 +74,15 @@ trim = "concrete"
 cell = 900
 
 [materials]
-"concrete.raw" = { color = [0.33, 0.31, 0.28], stains = 0.45, tile = [1800, 1800] }
-"concrete.floor" = { color = [0.30, 0.28, 0.25], stains = 0.45, tile = [1800, 1800] }
-"concrete.floor.se" = { color = [0.30, 0.28, 0.25], stains = 0.45, tile = [1800, 1800] }
+"concrete.raw" = [0.33, 0.31, 0.28]
+"concrete.floor" = [0.30, 0.28, 0.25]
 stone = [0.48, 0.48, 0.44]
 "door.metal" = [0.46, 0.52, 0.48]
-rust = [0.30, 0.24, 0.20]
-double_door = [0.50, 0.56, 0.52]
+door = [0.50, 0.56, 0.52]
+steel = [0.50, 0.52, 0.48]
+"steel.hazard" = [0.40, 0.40, 0.38]
+iron = [0.12, 0.12, 0.12]
+soot = [0.05, 0.05, 0.04]
 wood = [0.60, 0.60, 0.58]
 
 [lighting]
@@ -62,7 +91,6 @@ ambient = [0.14, 0.14, 0.13]
 [[zone]]            # south-east passage
 box = [16578, 1926, 28458, 5024]
 floor_along = "x"
-floor_material = "concrete.floor.se"
 [[zone]]            # east leg, east strip
 box = [27072, 5024, 28458, 18952]
 [[zone]]            # east leg beside the well, south
@@ -85,21 +113,23 @@ wall = "west"
 line = 16578
 span = [2100, 4900]
 top = -3400
-material = "double_door"
-frame = "concrete"
+material = "door"
+frame = "steel"
+art_picture = "gh-tankdoor"   # cam 7: pale green-grey metal leaves, a cam-lock handle, louvres
 frame_depth = 160
 
 [[object]]          # iron ladder at the north end of the pocket
 kind = "ladder"
 box = [2400, 29060, 3600, 29232]
 top = -4200
+material = "steel"   # cam 0: pale grey steel rails and rungs
 [[object]]          # hatch in the ceiling above it
 kind = "box"
 box = [2000, 27800, 4000, 29232]
 top = -4220
 bottom = -4200
 material = "soot"
-omit = ["top"]
+omit = []
 [[object]]          # railing round the stairwell
 kind = "rail"
 from = [27072, 9000]
@@ -130,6 +160,213 @@ length = 1600
 kind = "strip"
 at = [27800, 17000]
 length = 1200
+
+
+# Along both walls of the south-east passage (cams 6, 7): a low kerb painted
+# in black and white hazard stripes and a steel pipe rail on the wall above
+# it on brackets, from the doors to the east leg.
+[[object]]
+kind = "box"
+box = [16700, 1926, 25400, 2126]
+top = -250
+material = "steel.hazard"
+omit = ["bottom"]
+[[object]]
+kind = "pipe"
+from = [16700, -800, 2006]
+to = [25400, -800, 2006]
+radius = 40
+segments = 16
+material = "steel"
+[[object]]
+kind = "box"
+box = [17375, 1926, 17425, 2006]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [18975, 1926, 19025, 2006]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [20575, 1926, 20625, 2006]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [22175, 1926, 22225, 2006]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [23775, 1926, 23825, 2006]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [16700, 4824, 25400, 5024]
+top = -250
+material = "steel.hazard"
+omit = ["bottom"]
+[[object]]
+kind = "pipe"
+from = [16700, -800, 4944]
+to = [25400, -800, 4944]
+radius = 40
+segments = 16
+material = "steel"
+[[object]]
+kind = "box"
+box = [17375, 4944, 17425, 5024]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [18975, 4944, 19025, 5024]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [20575, 4944, 20625, 5024]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [22175, 4944, 22225, 5024]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [23775, 4944, 23825, 5024]
+top = -830
+bottom = -770
+material = "iron"
+omit = []
+# A pipe along the ceiling in two runs, each turning up into the slab at its
+# open end: along the pocket's east wall toward the ladder (cam 0: right
+# top), and along the north passage's north wall east of x 16000 (cam 3:
+# right top; cam 2 sees no pipe in the passage's west half).
+[[object]]
+kind = "pipe"
+from = [4850, -4300, 22300]
+via = [[4850, -4100, 22500]]
+to = [4850, -4100, 29100]
+radius = 90
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [16000, -4300, 21850]
+via = [[16200, -4100, 21850]]
+to = [28350, -4100, 21850]
+radius = 90
+segments = 16
+material = "steel"
+
+# Its hangers: straps from the slab round the pipe every 1500.
+[[object]]
+kind = "box"
+box = [4740, 23470, 4960, 23530]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [4740, 24970, 4960, 25030]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [4740, 26470, 4960, 26530]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [4740, 27970, 4960, 28030]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [17470, 21740, 17530, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [18970, 21740, 19030, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [20470, 21740, 20530, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [21970, 21740, 22030, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [23470, 21740, 23530, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [24970, 21740, 25030, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [26470, 21740, 26530, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [27970, 21740, 28030, 21960]
+top = -4200
+bottom = -4150
+material = "iron"
+omit = []
 
 [[light]]
 at = [14000, -3800, 3500]

@@ -78,3 +78,20 @@ Mesh/material preparation: 409.6 / 304.0 ms. Lighting warm-ready:
 51.1 / 55.4 ms. Texture-ready: 2908.6 / 2811.3 ms, 17 full textures,
 zero failures; max upload tick 6.96 / 7.29 ms. No speedup claim or
 frame-rate guarantee follows from these idle observations.
+
+## Installation and cleanup
+
+Verified lighting-only installation from main e279bb7be9542dbdcc76a65b4febdd918d743a84.
+All 25 owner geometry/material inputs remained unchanged. Variant bake
+reused the exact cache in 57.94 ms. Installed file SHA256:
+
+- `mods/Stage4/room40c0.lights`: `0e6af2f9b8e800e875e8e46d0f7e47b3b7d3bf9444196e5de49d15be0997a22c`
+- `mods/Stage4/room40c1.lights`: `0e6af2f9b8e800e875e8e46d0f7e47b3b7d3bf9444196e5de49d15be0997a22c`
+- `mods/Stage4/room40c0.lighting.json`: `73b8d0c7406b85f0a26c73138850f35633662c3c54cf6843228b4a10a15f217e`
+- `mods/Stage4/room40c1.lighting.json`: `73b8d0c7406b85f0a26c73138850f35633662c3c54cf6843228b4a10a15f217e`
+- `lighting-cache/room-v1-da452e86-53b1218f.bin`: `9269a5d61827b5fa8e8445da4576c9209398c7aede4b5599dd62781d203b8f0e`
+
+Only these five lighting files were installed; rollback preimages existed
+in memory only. Completed staging, captures, logs and copied review inputs
+were removed (822437556 bytes). Canonical assets, installed cache and
+reusable QA tools remain. No retained backup.

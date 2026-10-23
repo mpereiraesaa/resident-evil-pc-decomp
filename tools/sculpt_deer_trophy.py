@@ -34,8 +34,8 @@ def head_and_neck(s, style):
     # sections (wider than tall at the neck, taller than wide at the muzzle).
     big = style == "elk"
     ctrl = [(0, 0, -40), (0, 70, 150), (0, 90, 320), (0, 30, 470), (0, -110, 610), (0, -250, 740), (0, -330, 820)]
-    path = catmull_rom(ctrl, 22)
-    t = np.linspace(0, 1, 22)
+    path = catmull_rom(ctrl, 30)
+    t = np.linspace(0, 1, 30)
     rx = np.interp(t, [0, 0.2, 0.42, 0.55, 0.7, 0.9, 1.0], [205, 230, 200, 150, 112, 80, 48])
     ry = np.interp(t, [0, 0.2, 0.42, 0.55, 0.7, 0.9, 1.0], [250, 280, 240, 170, 128, 96, 56])
     if big:
@@ -44,7 +44,7 @@ def head_and_neck(s, style):
     secs = []
     tang = np.gradient(path, axis=0)
     tang /= np.linalg.norm(tang, axis=1, keepdims=True)
-    a = np.linspace(0, 2 * math.pi, 20, endpoint=False)
+    a = np.linspace(0, 2 * math.pi, 28, endpoint=False)
     for i in range(len(path)):
         side = np.array([1.0, 0, 0])
         up = np.cross(side, tang[i])
@@ -55,8 +55,8 @@ def head_and_neck(s, style):
     secs.append(path[-1][None] + np.array([[0, -8, 50]]))
     s.add(*loft(secs), "fur", "head")
     # Brow and jaw: the skull dome over the eyes, the lower jaw under the muzzle.
-    s.add(*ellipsoid((0, 110, 440), (150, 110, 170), 8, 16), "fur", "brow")
-    s.add(*ellipsoid((0, -280, 690), (92, 70, 160), 6, 12), "fur", "jaw")
+    s.add(*ellipsoid((0, 110, 440), (150, 110, 170), 10, 20), "fur", "brow")
+    s.add(*ellipsoid((0, -280, 690), (92, 70, 160), 8, 16), "fur", "jaw")
     # Nose pad and nostrils.
     s.add(*ellipsoid((0, -330, 856), (50, 38, 34), 6, 12), "dark", "nose")
     # Eyes: dark almonds on the head's sides, just forward of the brow.
@@ -86,7 +86,7 @@ def antler(s, side, style):
                      (side * 610, 950, 40), (side * 690, 1130, 120), (side * 710, 1280, 260)]
         radii = np.interp(np.linspace(0, 1, 24), [0, 0.1, 0.5, 0.9, 1.0], [50, 42, 32, 20, 0])
     beam = catmull_rom(beam_ctrl, 24)
-    s.add(*tube(beam, radii, 10), "bone", f"beam{side}")
+    s.add(*tube(beam, radii, 12), "bone", f"beam{side}")
     s.add(*revolve([(0, 150), (66, 158), (72, 194), (0, 204)], 12, centre=(side * 80, 0, 300)), "bone", f"burr{side}")
 
     def tine(t_along, direction, length, r0=22, name="tine"):
@@ -95,7 +95,7 @@ def antler(s, side, style):
         d = np.asarray(direction, float)
         d /= np.linalg.norm(d)
         pts = [root - d * 20, root + d * length * 0.35, root + d * length * 0.7 + np.array([0, length * 0.08, 0]), root + d * length]
-        V, F = tube(np.array(pts), [r0, r0 * 0.8, r0 * 0.5, 0], 8)
+        V, F = tube(np.array(pts), [r0, r0 * 0.8, r0 * 0.5, 0], 10)
         s.add(V, F, "bone", f"{name}{side}")
 
     if big:

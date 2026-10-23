@@ -55,7 +55,7 @@ def field(s):
                   + 18 * g(x, y, 0.42, 0.46, 0.12, 0.09, 0.2) + 20 * g(x, y, -0.08, 0.3, 0.12, 0.2)
                   + 16 * g(x, y, -0.06, 0.56, 0.09, 0.09) + 12 * g(x, y, -0.4, -0.3, 0.14, 0.3, 0.4)
                   + 12 * g(x, y, 0.25, -0.48, 0.12, 0.24, -0.4) + 10 * g(x, y, 0, -0.72, 0.7, 0.08))
-        return 95 + 28 * (1 - rr ** 2) + relief * np.sqrt(np.clip(1 - rr, 0, 1))
+        return 95 + 28 * (1 - rr ** 2) + 2.2 * relief * np.sqrt(np.clip(1 - rr, 0, 1))
 
     a = np.linspace(0, 2 * math.pi, n, endpoint=False)
     secs = [np.array([[0, 0, float(height(np.zeros(1), np.zeros(1))[0])]])]

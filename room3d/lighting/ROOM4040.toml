@@ -1,0 +1,29 @@
+# Guardhouse bar: RC4040-5 show warm pendant pools and cool pinball spill.
+# RC4046 is a close-up of that same machine, not another room or camera volume.
+inherit = "_MANSION"
+source = "ROOM4040"
+ambient = [0.055, 0.047, 0.034]
+exposure = 1.45
+fog = [0.000001, 0.030, 0.025, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+fixture_intensity = 3.2
+fixture_min_reach = 8500
+fixture_reach_scale = 1.15
+fixture_radius = 100
+tint = [1.0, 1.0, 1.0]
+
+# The reading's seven light entries sit directly below the pendant shades.
+[kind.light]
+color = [1.0, 0.92, 0.74]
+flicker = 0.0
+
+[[light]]
+# Pinball backglass south face: 30 units into the niche from its visible glass.
+# This represents its visible screen glow; it invents no additional fixture.
+at = [11800, -1800, 29860]
+color = [0.48, 0.68, 1.0]
+range = 4000
+intensity = 1.2
+radius = 150
+flicker = 0.0

@@ -83,3 +83,8 @@ Whole/post-ready windows include boot, streaming, switches and captures.
 Idle is a twelve-second observation, not a walking guarantee or speedup
 claim. Seven full textures and zero failures per actor. Owner inputs
 remain frozen; no geometry/material or executable installation planned.
+
+After merging main 6f53132 and selecting only the reviewed basement
+profile/QA commits, 215 relevant checks passed in 69.881 s; Windows
+cross-build, platform boundary and diff checks passed. No src or build-list
+change from the current installed packed-mip runtime.

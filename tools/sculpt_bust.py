@@ -51,6 +51,8 @@ def chest(s, style):
     s.add(*loft(secs), STONE, "chest")
     for side in (-1, 1):                                       # arm stumps
         s.add(*ellipsoid((side * 300, 560, 0), (90, 120, 150), 6, 12), STONE, f"stump{side}")
+    if style in ("curls", "woman"):
+        s.add(*ellipsoid((0, 560, 110), (230, 110, 120), 6, 14), STONE, "bodice")
     # Mantle: a draped sash from the left shoulder across the chest, with folds.
     u = np.linspace(0, 1, 13)
     v = np.linspace(0, 1, 7)
@@ -89,11 +91,34 @@ def head(s, style):
     z = 10 + base + relief
     s.add(*plate(np.stack([x, y, z], -1), 30), STONE, "face")
     # Hair: a cap over the crown and back, parted; locks falling to the shoulders.
+    if style == "bald":
+        return
     s.add(*ellipsoid(c + np.array([0, 30, -34]), (150, 166, 156), 10, 20), STONE, "hair-cap")
+    if style == "curls":
+        # Short curly hair: a cap of knobbly curls over the crown, temples and nape,
+        # laid on a grid round the head above the brow line.
+        rng = np.random.default_rng(3)
+        k = 0
+        for lat in (0.1, 0.4, 0.7, 1.0):
+            n = {0.1: 12, 0.4: 10, 0.7: 7, 1.0: 3}[lat]
+            for j in range(n):
+                ang = math.pi / 2 + (j + 0.5) / n * 2 * math.pi + rng.uniform(-0.1, 0.1)
+                front = abs(((ang - 3 * math.pi / 2 + math.pi) % (2 * math.pi)) - math.pi)   # 0 at the face
+                if lat < 0.55 and front < 0.9:
+                    continue                                # leave the face open below the hairline
+                la = lat * 1.2 - 0.1 + rng.uniform(-0.05, 0.05)
+                r = 150 + (22 if front < 1.3 else 0)        # the front curls stand proud of the brow
+                x = r * math.cos(ang) * math.cos(la)
+                z = -r * math.sin(ang) * math.cos(la) * 0.95 - 26
+                y = 24 + r * math.sin(la)
+                rad = rng.uniform(34, 48)
+                s.add(*ellipsoid(c + np.array([x, y, z]), (rad, rad * 0.75, rad), 4, 8), STONE, f"curl{k}")
+                k += 1
+        return
     # the fringe: a thick wave over the brow, parted in the middle
     for side in (-1, 1):
-        path = np.array([[0, 1290, 110], [side * 70, 1270, 140], [side * 130, 1220, 120], [side * 160, 1150, 90]])
-        s.add(*tube(path, [34, 44, 40, 0], 8, ellipse=(1.0, 0.7)), STONE, f"fringe{side}")
+        path = np.array([[0, 1236, 118], [side * 60, 1226, 126], [side * 112, 1200, 104], [side * 146, 1150, 66], [side * 158, 1080, 30]])
+        s.add(*tube(path, [30, 42, 44, 36, 0], 8, ellipse=(1.0, 0.65)), STONE, f"fringe{side}")
     if style in ("long-hair", "woman"):
         rng = np.random.default_rng(7)
         for k in range(14):
@@ -128,7 +153,7 @@ def build(style="long-hair"):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--style", default="long-hair", choices=["long-hair", "short-hair", "woman"])
+    ap.add_argument("--style", default="long-hair", choices=["long-hair", "short-hair", "woman", "curls", "bald"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", default=None)
     ap.add_argument("--preview", action="store_true")

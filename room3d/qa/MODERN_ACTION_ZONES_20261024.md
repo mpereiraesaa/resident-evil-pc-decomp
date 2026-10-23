@@ -49,8 +49,19 @@ transient camera flags, collision/stretch invariance, strict malformed cases,
 exact record/entry retention, distinct stage/variant cache probes, real four-RDT
 records, geometry/texture export byte parity and original StretchTests. The
 immutable main baseline's action serialization also matched all 160 current
-readings / 2 legacy action zones byte-for-byte. Final source_joint synchronization,
-full checks and private Windows build results follow in the final receipt.
+readings / 2 legacy action zones byte-for-byte. Exact parent source checkpoint `e1d225a` was then merged without action-code
+changes. Merged targeted checks passed 24 tests in 15.763 seconds plus all 4
+source_joint checks in 0.025 seconds. The final full suite passed **954 tests in
+791.706 seconds**, exit 0, on explicitly verified llvmpipe. Current main `e69c2be`
+is included; its post-source changes were only QA/material-study receipts.
+
+The private Win32 build freshly compiled all **114** translation units and passed
+its dependency-aware post-main-sync rerun. PE SHA-256:
+`ccf5e8556ea1d71414cefd1ae5433e514ce84f936a1063502e8d68165c426bf6`.
+The shared FFmpeg prefix was reused by symlink. Platform and whitespace checks
+pass. No new translation unit/source-list entry or /GL/LTCG was introduced.
+`MODERN_ACTION_ZONE_VALIDATION_20261024.json` records exact source, log and PE
+hashes. The combined BC7/runtime worktree remains frozen and unchanged.
 
 Native configured/classic comparison, real facing, locks/keys, destination/arrival,
 adjacent live action states and both actors still require primary-owned validation.

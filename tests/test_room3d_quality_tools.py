@@ -1852,6 +1852,26 @@ class GalleryFloorDetailTests(unittest.TestCase):
         self.assertTrue(leaf)
         self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
 
+    def test_rolltop_tub_is_closed_hollow_and_inside_its_box(self):
+        for box in ([4000, 4000, 5200, 7400], [4000, 4000, 7400, 5200]):    # long along z, then along x
+            spec = (f'[[object]]\nkind = "tub"\nstyle = "rolltop"\nbox = {box}\ntop = -900\n'
+                    'material = "drum"\ninside = "porcelain"\nfeet = "iron"\n')
+            _, mesh = build(spec)
+            with self.subTest(box=box):
+                self.assertNotIn('open-edges', HallCarvingTests.audit_mesh(self, mesh)['object.0']['failures'])
+                faces = FireboxTests.faces_by_material(mesh)
+                pts = [p for f in faces['drum'] + faces['porcelain'] for p in f]
+                # the rolled rim may bulge 3.5 % past the box, no more
+                for axis, lo, hi in ((0, box[0], box[2]), (2, box[1], box[3])):
+                    pad = (hi - lo) * 0.02
+                    self.assertGreaterEqual(min(p[axis] for p in pts), lo - pad)
+                    self.assertLessEqual(max(p[axis] for p in pts), hi + pad)
+                # hollow: the enamel inner floor sits above the iron foot
+                self.assertLess(min(p[1] for f in faces['porcelain'] for p in f), -899)
+                self.assertTrue(any(all(abs(p[1] + 310) < 1 for p in f) for f in faces['porcelain']))
+        _, plain = build('[[object]]\nkind = "tub"\nbox = [4000, 4000, 5200, 7400]\ntop = -900\n')
+        self.assertNotIn('drum', FireboxTests.faces_by_material(plain))   # the default tub is unchanged
+
     def test_closed_ring_has_no_open_edges_and_default_ring_is_unchanged(self):
         ring = ('[[object]]\nkind = "ring"\nat = [4000, 5000]\ninner = 800\nouter = 1000\n'
                 'top = -900\nbottom = -300\nsegments = 24\nmaterial = "stone"\n')

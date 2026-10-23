@@ -3243,6 +3243,8 @@ class Builder:
                 ball = max(110, half * 0.6)
                 mesh.lathe(x, z, [(half * 0.5, top), (half * 0.3, top - 60), (half * 0.35, top - 90)], wood, segments=12)
                 mesh.sphere((x, top - 90 - ball, z), ball, wood, rings=6, segments=12)
+            elif kind == "tub" and o.get("style") == "rolltop":
+                furniture.rolltop_tub(mesh, o, floor, self.use)
             elif kind == "tub":
                 # Free-standing roll-top bath: hollow basin with a rounded rim
                 # on four feet, its inside the same enamel a little darker.

@@ -653,6 +653,86 @@ def writing_desk(mesh, o, floor, use):
         frame.box(mesh, L, L + 10, mid_y - 30, mid_y + 30, w - 25, w + 25, brass, omit=(B,))
 
 
+def rolltop_tub(mesh, o, floor, use):
+    """A free-standing roll-top bath (ROOM4020's, HD cams 0, 1): one closed
+    shell of stadium-shaped rings (straight sides, round ends) in plan over
+    `box`, its long axis along the box's longer side. The outside (`material`,
+    cast iron) flares from a narrow foot up to a rolled rim at `top`; the roll
+    and the inside (`inside`, enamel) curve back down to an inner floor; both
+    ends capped. Four turned feet (`feet`) carry it. All faces closed."""
+    x0, z0, x1, z1 = o["box"]
+    top = o.get("top", -900)
+    shell, inside, feet = use(o.get("material", "porcelain")), use(o.get("inside", "porcelain")), use(o.get("feet", "iron"))
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    along_z = (z1 - z0) >= (x1 - x0)
+    half_w = ((x1 - x0) if along_z else (z1 - z0)) / 2
+    half_l = ((z1 - z0) if along_z else (x1 - x0)) / 2
+    n = o.get("segments", 40)
+    base = floor - 220                                     # the shell stands on its feet
+
+    def stadium(scale):
+        """n points round the outline scaled about the centre, counter-clockwise from above."""
+        straight = max(0.0, half_l - half_w)
+        perim = 4 * straight + 2 * math.pi * half_w        # two straights (each 2*straight) and two half circles
+        pts = []
+        for i in range(n):
+            t = perim * i / n
+            if t < 2 * straight:                            # +w side, along the axis
+                a, b = half_w, -straight + t
+            elif t < 2 * straight + math.pi * half_w:       # far end
+                ang = (t - 2 * straight) / half_w
+                a, b = half_w * math.cos(ang), straight + half_w * math.sin(ang)
+            elif t < 4 * straight + math.pi * half_w:       # -w side, back
+                a, b = -half_w, straight - (t - 2 * straight - math.pi * half_w)
+            else:                                           # near end
+                ang = (t - 4 * straight - math.pi * half_w) / half_w
+                a, b = -half_w * math.cos(ang), -straight - half_w * math.sin(ang)
+            a, b = a * scale, b * scale
+            pts.append((cx + a, cz + b) if along_z else (cx + b, cz + a))
+        return pts
+
+    def ring(scale, y):
+        return [(px, y, pz) for px, pz in stadium(scale)]
+
+    def face(pts, material, want):
+        """Emit a polygon whose normal points along `want` (a direction)."""
+        e1 = [pts[1][k] - pts[0][k] for k in range(3)]
+        e2 = [pts[-1][k] - pts[0][k] for k in range(3)]
+        nrm = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+        if sum(nrm[k] * want[k] for k in range(3)) < 0:
+            pts = list(reversed(pts))
+        mesh.poly(pts, material)
+
+    # (scale, y, material of the band above this ring, facing outward?)
+    profile = [(0.86, base, shell, True), (0.94, top + 380, shell, True), (0.99, top + 90, inside, True),
+               (1.035, top + 35, inside, True), (1.0, top, inside, None), (0.93, top, inside, False),
+               (0.91, top + 70, inside, False), (0.85, top + 420, inside, False), (0.76, base - 90, None, False)]
+    rings = [ring(sc, y) for sc, y, _, _ in profile]
+    for k in range(len(profile) - 1):
+        _, y0, material, outward = profile[k]
+        _, y1, _, outward1 = profile[k + 1]
+        for i in range(n):
+            j = (i + 1) % n
+            quad = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+            mx = sum(q[0] for q in quad) / 4 - cx
+            mz = sum(q[2] for q in quad) / 4 - cz
+            if outward is None:                             # the rim's flat top
+                want = (0, -1, 0)
+            else:
+                sign = 1 if (outward if outward is not None else outward1) else -1
+                want = (sign * mx, 0, sign * mz)
+            face(quad, material, want)
+    for r, want, material in ((rings[0], (0, 1, 0), shell), (rings[-1], (0, -1, 0), inside)):   # foot and inner floor
+        centre = (cx, r[0][1], cz)
+        for i in range(n):
+            face([centre, r[i], r[(i + 1) % n]], material, want)
+    fx, fz = (half_w * 0.62, half_l - half_w * 0.5)
+    for a, b in ((fx, fz), (-fx, fz), (fx, -fz), (-fx, -fz)):
+        px, pz = (cx + a, cz + b) if along_z else (cx + b, cz + a)
+        mesh.lathe(px, pz, [(55, floor), (70, floor - 40), (40, floor - 120), (60, base + 10), (0, base)], feet,
+                   segments=16)
+
+
 def axis_lathe(mesh, start, axis, profile, material, segments=16):
     """A closed surface of revolution about the line from `start` along
     unit `axis`: `profile` is [(radius, distance), ...]; non-zero first and

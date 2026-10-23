@@ -5,44 +5,59 @@
 room = "ROOM4020"
 title = "001 bathroom"
 seed = 4020
-# Art fades into the tiles over 1200 (the edges stepped light/dark beside
-# the tub and toilet).
-projection = { tile_fade = 1200 }
-# The round enamel pieces (a box tub, cylinder toilet) never register with
-# the art: painted, they were a patchwork of art scraps and pale procedural
-# blocks. No camera paints them; enamel (toilet, basin, the tub's inside)
-# tiles from the tub's speckled inside in cam1, the tub's outside from its
-# black side.
-unpainted = ["porcelain", "iron.tub"]
-[[exemplar]]
-material = "porcelain"
-camera = 1
-at = [2100, -700, 3700]   # clean of the towel in the HD art too
-side = 400
-a = [2100, -700, 4100]
-b = [2500, -700, 3700]
-[[exemplar]]
-material = "iron.tub"
-camera = 1
-at = [3150, -300, 4500]
-side = 500
-a = [3150, -300, 5000]
-b = [3150, -800, 4500]
-# The stained dado and the parquet floor showed procedural tiles beside
-# their art (steps of light and dark): cam1's north-wall dado and a square
-# of its floor checker.
-[[exemplar]]
-material = "plaster.stain"
-camera = 1
-at = [3200, -200, 8130]
-side = 1000
-a = [4200, -200, 8130]
-b = [3200, -1000, 8130]
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family (gh-wall, gh-oak-door) and three new library materials matched to
+# this room's HD art (cams 0, 1): the lattice parquet floor (gh-parquet), the
+# damp ochre-green dado (gh-dado), and the bath mat's picture (gh-bathmat).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls above the rail: weathered dark vertical boards (cams 0, 1)
+material = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the floor: lattice parquet, dark tiles in lighter strips (cams 0, 1)
 material = "planks.floor"
-camera = 1
-at = [4000, 0, 5000]
-side = 1000
+texture = "gh-parquet"
+tile = 1300
+gain = 0.8
+[[exemplar]]        # the dado: damp-stained ochre-green plaster (cam 1)
+material = "plaster.stain"
+texture = "gh-dado"
+tile = 2000
+gain = 1.0
+[[exemplar]]        # chair rail, skirting, casings: dark timber
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # enamel: the tub inside, toilet, basin, shelf: pale green-grey (cams 0, 1)
+material = "porcelain"
+texture = "gh-enamel"
+tile = 1200
+gain = 0.72
+[[exemplar]]        # the tub's cast-iron outside: black enamel
+material = "iron.tub"
+texture = "black-enamel"
+tile = 1200
+gain = 1.2
+[[exemplar]]        # the towel and radiator cover: dull greige cloth
+material = "linen"
+texture = "gh-bedspread"
+tile = 1200
+gain = 0.6
 
 [shell]
 floor = 0
@@ -57,10 +72,10 @@ skirting = 120
 cell = 600
 
 [materials]
-"planks.floor" = { color = [0.40, 0.26, 0.14], count = 8 }
-"planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
-"plaster.stain" = { color = [0.44, 0.40, 0.22], stains = 0.6 }
+"planks.floor" = [0.40, 0.26, 0.14]
+"planks.wall" = [0.30, 0.20, 0.13]
+"planks.ceiling" = [0.24, 0.15, 0.09]
+"plaster.stain" = [0.44, 0.40, 0.22]
 wood = [0.32, 0.20, 0.11]
 door = [0.36, 0.24, 0.12]
 porcelain = [0.60, 0.66, 0.52]
@@ -79,45 +94,24 @@ wall = "east"
 span = [2400, 4200]
 top = -3200
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"   # cams 0, 1: a plain four-panel oak door
 
 [[object]]          # roll-top tub along the west wall (collision block 4), towel over its side
 kind = "tub"
-box = [2080, 2050, 3300, 5450]   # cams 0 and 1: a rounded rim at about -900
+feet = "iron.tub"
+style = "rolltop"   # a closed roll-top shell with rounded ends on four turned feet
+box = [2110, 2280, 3300, 5450]   # cams 0 and 1: a rounded rim at about -900; inset from the west and south walls
 top = -900
 material = "iron.tub"      # a black cast-iron tub, pale enamel inside
 inside = "porcelain"
-# The roll top is white enamel over the black iron (the tub kind draws its
-# rim in the outside's material).
-[[object]]
-kind = "box"
-box = [2070, 2040, 3310, 2170]
-top = -915
-bottom = -895
-material = "porcelain"
-[[object]]
-kind = "box"
-box = [2070, 5330, 3310, 5460]
-top = -915
-bottom = -895
-material = "porcelain"
-[[object]]
-kind = "box"
-box = [2070, 2040, 2200, 5460]
-top = -915
-bottom = -895
-material = "porcelain"
-[[object]]
-kind = "box"
-box = [3180, 2040, 3310, 5460]
-top = -915
-bottom = -895
-material = "porcelain"
 [[object]]
 kind = "box"
 box = [3300, 2900, 3420, 4300]
 top = -850
 bottom = -150
 material = "linen"
+omit = []
 [[object]]          # toilet in the north-west (block 3)
 kind = "toilet"
 scale = 1.3         # cam1: cistern on the west wall beside the north corner
@@ -129,27 +123,32 @@ box = [5900, 7200, 6850, 7850]
 top = -1100
 bottom = -850
 material = "porcelain"
+omit = []
 [[object]]
 kind = "cylinder"
 at = [6350, 7600]
 radius = 180
 top = -850
 material = "porcelain"
+segments = 24
 [[object]]          # its tray against the north wall, a cup on it
 kind = "box"
 box = [5980, 7850, 6780, 8130]
 top = -1150
 bottom = -1100
 material = "porcelain"
+omit = []
 [[object]]          # radiator on the south wall beside the door
 kind = "box"
 box = [5000, 2250, 6400, 2420]
 top = -900
 bottom = -150
 material = "linen"
+omit = []
 [[object]]
 kind = "rug"
 box = [3700, 2550, 4880, 4760]   # cam0
+picture = "gh-bathmat"   # faded rose-brown, pale wreath and worn corner scrolls (cam 0)
 [[object]]          # shelf with a bottle on the west wall above the tub
 kind = "wall_band"
 wall = "west"

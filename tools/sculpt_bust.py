@@ -153,7 +153,96 @@ def head(s, style):
             s.add(*tube(np.array([top, (top + end) / 2, end]), [40, 36, 0], D(7)), STONE, f"lock{k}")
 
 
+def face_relief(U, Vv):
+    """Height field of a classical face over (u across, v down the face)."""
+    return (18 * gauss(U, Vv, 0, 0.05, 0.9, 0.12)
+            - 12 * (gauss(U, Vv, -0.4, 0.22, 0.24, 0.12) + gauss(U, Vv, 0.4, 0.22, 0.24, 0.12))
+            + 11 * (gauss(U, Vv, -0.4, 0.24, 0.16, 0.07) + gauss(U, Vv, 0.4, 0.24, 0.16, 0.07))
+            + 40 * gauss(U, Vv, 0, 0.42, 0.14, 0.24) * (0.4 + 0.6 * Vv)
+            + 15 * (gauss(U, Vv, -0.16, 0.56, 0.1, 0.07) + gauss(U, Vv, 0.16, 0.56, 0.1, 0.07))
+            + 12 * gauss(U, Vv, 0, 0.72, 0.3, 0.05) + 10 * gauss(U, Vv, 0, 0.82, 0.26, 0.05)
+            - 8 * gauss(U, Vv, 0, 0.77, 0.3, 0.025)
+            + 18 * gauss(U, Vv, 0, 0.98, 0.3, 0.1)
+            + 12 * (gauss(U, Vv, -0.6, 0.45, 0.25, 0.2) + gauss(U, Vv, 0.6, 0.45, 0.25, 0.2)))
+
+
+def build_10f0():
+    """ROOM10F0's niche bust (RC10F4), as connected shells: square socle;
+    ONE chest loft (truncated chest flaring to broad square shoulders, the
+    top narrowing into a short wide neck); the mantle as a diagonal fold
+    seated on the chest; ONE hair-and-head loft (a lofted shell whose rings
+    hug the neck in front below the chin, spread wide on the shoulders at
+    the sides and back, and carry wave relief), with a compact face plate
+    in front of it. 1256 tall."""
+    s = Sculpt()
+    socle(s)
+    n = D(28)
+    a = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    front = np.clip(np.sin(a), 0, 1)                     # 1 at the front (+z)
+    # --- chest + shoulders + neck, one shell
+    spec = [(250, 150, 90), (290, 330, 118), (360, 405, 132), (480, 432, 140), (620, 442, 144), (715, 446, 144),
+            (745, 430, 138), (765, 330, 124), (785, 160, 110), (815, 112, 100), (870, 108, 96), (905, 120, 106)]
+    secs = []
+    for y, rx, rz in spec:
+        f = 1 + 0.06 * front ** 2                          # a touch fuller in front
+        secs.append(np.column_stack([rx * np.cos(a), np.full(n, float(y)), rz * f * np.sin(a)]))
+    s.add(*loft(secs), STONE, "chest")
+
+    def chest_radius(y, ang):
+        ys = [t[0] for t in spec]
+        rx = np.interp(y, ys, [t[1] for t in spec]); rz = np.interp(y, ys, [t[2] for t in spec])
+        return rx * math.cos(ang), rz * math.sin(ang)
+    # --- mantle: a broad fold from the right shoulder across the chest to the left hip, on the surface
+    pts = []
+    for t in np.linspace(0, 1, D(16)):
+        y = 690 - 330 * t
+        ang = math.radians(18 + 144 * t)                  # from the right shoulder (+x) across the front (+z) to the left side
+        x, z = chest_radius(y, ang)
+        pts.append([x * 0.97, y, z * 0.97 + 2])
+    pts = np.array(pts)
+    s.add(*tube(pts, np.interp(np.linspace(0, 1, len(pts)), [0, 0.5, 1], [40, 52, 36]), D(10), ellipse=(1.0, 0.42)), STONE, "mantle-fold")
+    for k, off in enumerate((-85, 85, -150)):             # softer parallel folds across the chest
+        q = pts.copy(); q[:, 1] += off; q[:, 0] *= 0.985; q[:, 2] *= 0.985
+        s.add(*tube(q, np.interp(np.linspace(0, 1, len(q)), [0, 0.5, 1], [20, 28, 16]), D(8), ellipse=(1.0, 0.45)), STONE, f"mantle-fold{k}")
+    # --- hair + head, one shell: rings from the hem on the shoulders to the crown
+    c_y = 1040.0
+    secs = [np.array([[0, 700, -20]])]
+    for y in np.linspace(705, 1245, D(24)):
+        t_head = (y - c_y) / 215.0
+        skull = 140 * math.sqrt(max(0.0, 1 - t_head * t_head))      # the skull's radius at this height
+        hair_depth = 0.0 if y > 1200 else min(1.0, (1200 - y) / 220)
+        below_chin = max(0.0, (880 - y) / 180)                       # 0 at the chin, 1 at the hem
+        r = np.full(n, max(skull, 20.0))
+        # at the back and sides the hair stands off the skull and spreads down to the shoulders
+        side_back = 1 - front
+        r = r + side_back * (34 + 80 * hair_depth * (0.6 + 0.4 * side_back)) + side_back * below_chin * 90
+        # in front, below the chin, the ring hugs the neck; above it, the face plate stands proud
+        neck = 108 + 10 * below_chin
+        r = np.where(front > 0.15, r * (1 - front * below_chin) + neck * front * below_chin, r)
+        locks = (14 * np.sin(7 * a + 0.4 * np.sin(y / 60.0)) + 7 * np.sin(13 * a + y / 45.0)) * (0.25 + 0.75 * side_back)
+        parting = -16 * np.exp(-((a - math.pi / 2) / 0.25) ** 2) * max(0.0, (y - 1100) / 150)   # parted at the crown, front
+        r = r + (locks + parting) * (0.25 + 0.75 * hair_depth)
+        rz = r * (1.04 if y > 880 else 1.0)
+        secs.append(np.column_stack([r * np.cos(a), np.full(n, float(y)), -20 + rz * np.sin(a)]))
+    secs.append(np.array([[0, 1256, -20]]))
+    s.add(*loft(secs), STONE, "hair-head")
+    # --- face plate over the front of the head
+    u = np.linspace(-1, 1, D(23)); v = np.linspace(-0.12, 1.05, D(27))
+    U, Vv = np.meshgrid(u, v, indexing="ij")
+    x = U * 128 * (1 - 0.2 * np.clip(Vv - 0.55, 0, 1))
+    y = 1178 - Vv * 320
+    base = np.sqrt(np.clip(1 - (U * 0.9) ** 2 - ((Vv - 0.45) / 0.9) ** 2, 0, 1)) * 140
+    z = -20 + 6 + base + 1.15 * face_relief(U, Vv)
+    s.add(*plate(np.stack([x, y, z], -1), 40), STONE, "face")
+    # ears tucked into the hair
+    for side in (-1, 1):
+        s.add(*ellipsoid((side * 150, 1030, -10), (16, 40, 28), D(4), D(8)), STONE, f"ear{side}")
+    return s
+
+
 def build(style="long-hair"):
+    if style == "10f0":
+        return build_10f0()
     s = Sculpt()
     socle(s)
     chest(s, style)
@@ -163,7 +252,7 @@ def build(style="long-hair"):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--style", default="long-hair", choices=["long-hair", "short-hair", "woman", "curls", "bald"])
+    ap.add_argument("--style", default="long-hair", choices=["long-hair", "short-hair", "woman", "curls", "bald", "10f0"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", default=None)
     ap.add_argument("--preview", action="store_true")
@@ -173,7 +262,7 @@ def main():
     out = Path(args.out)
     global DETAIL
     DETAIL = args.detail
-    name = args.name or f"sculpt-bust-{args.style}" + ("-v2" if args.detail != 1.0 else "")
+    name = args.name or (f"sculpt-bust-10f0-v3" if args.style == "10f0" else f"sculpt-bust-{args.style}" + ("-v2" if args.detail != 1.0 else ""))
     s = build(args.style).validate()
     HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"
     EV = Path(__file__).resolve().parents[3] / "room3d-readings-final/evidence"

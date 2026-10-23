@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -36,64 +37,111 @@ def frame_x(forward=(1, 0, 0)):
     return rot_y(math.radians(90))
 
 
+EYES = [np.array([510.0, 2300.0, 130.0]), np.array([510.0, 2310.0, -110.0])]
+EYE_R = 65.0          # each eye model's half extent
+EYE_CLEAR = 20.0      # required gap between the eye model and the socket
+
+
+def arc(a0, a1, r, n):
+    return [(r * math.cos(math.radians(t)), r * math.sin(math.radians(t))) for t in np.linspace(a0, a1, n)]
+
+
 def pedestal(s):
-    """The source's structure (Codex's reference-room10d0-object0.npz): a
-    16-sided foot (radius 876) with moulding rings at y 375, a drum to y 1456
-    (radius 826, a slightly wider ring at its top), and a curved rear niche
-    panel (x <= 56, radius 826, moulded sides) rising to y 2912 behind the
-    tiger."""
+    """The source cabinet (Codex, ROOM10D0_TIGER_V3_CONSTRAINTS_20261023.md):
+    foot radius 876 to the moulding at y 375, drum radius 826 to the pocket
+    floor at y 1456; above it two rear reward pockets, OPEN on their outer
+    arcs (100..170 deg either side), bounded by the central spine (|z| <= 146,
+    x -146..-826), the inner back wall (x -146..56, the block the tiger sits
+    against), the floor (the drum top) and the half-disc moulding from 2765
+    to 2912 over the rear half (x <= 56). Thin moulded strips line the open
+    arcs' floor and ceiling edges. Nothing closes the pockets."""
     s.add(*revolve([(0, 0), (876, 0), (876, 370), (836, 376), (826, 380), (826, 1420), (875, 1430), (875, 1456), (0, 1456)], 16),
           CABINET, "drum")
     s.add(*revolve([(0, 362), (870, 364), (876, 386), (0, 388)], 16), TRIM, "moulding-ring")
-    s.add(*revolve([(0, 1428), (870, 1430), (876, 1458), (0, 1460)], 16), TRIM, "drum-cap-ring")
-    # Rear panel: the segment of a cylinder (radius 826) over the back half,
-    # 90 thick, from the drum top to y 2912, with a moulded lip on its front edges.
-    a = np.linspace(math.radians(96), math.radians(264), 14)      # the back half, x <= 56 (cos 96 deg * 826 = -86)
-    outer = np.column_stack([826 * np.cos(a), 826 * np.sin(a)])
-    inner = np.column_stack([736 * np.cos(a), 736 * np.sin(a)])
-    outline = [(x, z) for x, z in outer] + [(x, z) for x, z in inner[::-1]]
-    V, F = prism(outline, (0, 1456, 0), (1, 0, 0), (0, 0, -1), 2912 - 1456, centred=False)      # eu x ev = +y: extrude up
-    s.add(V, F, CABINET, "panel")
-    for sign in (-1, 1):                                             # moulded side lips
-        s.add(*prism([(-40, -40), (40, -40), (40, 40), (-40, 40)], (56 - 40, 1456, sign * 790), (1, 0, 0), (0, 0, -1), 2912 - 1456 - 60, centred=False),
-              TRIM, f"lip{sign}")
-    s.add(*prism([(x, z) for x, z in (826 * np.column_stack([np.cos(a), np.sin(a)]))] + [(56, 826), (56, -826)][::-1],
-                 (0, 2852, 0), (1, 0, 0), (0, 0, -1), 60, centred=False), TRIM, "panel-cap")
+    up = (1, 0, 0), (0, 0, -1)                                   # eu x ev = +y
+    h = 2765 - 1456
+    s.add(*prism([(-146, -146), (-795, -146), (-826, 0), (-796, 146), (-146, 146)], (0, 1456, 0), *up, h, centred=False), CABINET, "spine")
+    s.add(*prism([(-146, -797), (56, -765), (56, 765), (-146, 797)], (0, 1456, 0), *up, h, centred=False), CABINET, "back-wall")
+    s.add(*prism(arc(86, 274, 826, 24) + [(56, -765), (56, 765)][::-1], (0, 2765, 0), *up, 2912 - 2765, centred=False), CABINET, "top-moulding")
+    s.add(*prism(arc(86, 274, 840, 24) + [(56, -780)] + [(56, 780)] if False else
+                 arc(86, 274, 840, 24) + [(56, -780), (56, 780)][::-1], (0, 2880, 0), *up, 32, centred=False), TRIM, "top-lip")
+    for a0, a1 in ((100, 170), (190, 260)):                      # moulded strips on the open arcs' edges
+        ring_ = arc(a0, a1, 826, 10) + arc(a1, a0, 796, 10)
+        s.add(*prism(ring_, (0, 1456, 0), *up, 34, centred=False), TRIM, f"floor-strip{a0}")
+        s.add(*prism(ring_, (0, 2731, 0), *up, 34, centred=False), TRIM, f"ceiling-strip{a0}")
 
 
 def body(s):
-    """The tiger's forequarters on the drum, facing +X: a broad chest from
-    the drum top, short forelegs with paws forward, a thick neck, the head
-    with an open snarling mouth (upper muzzle, bared teeth, lower jaw),
-    small rounded ears, open eye sockets at the source anchors. Envelope per
-    the source: x 84..738, y 1456..2549, z within +-464."""
+    """The tiger's forequarters on the block's front (x >= 56), facing +X,
+    within the source envelope (x 84..738, y 1456..2549, |z| <= 464): angular
+    chest and shoulders, short forelegs with the paws forward, thick neck,
+    the head with its brow, cheeks, nose bridge, muzzle and a deep open
+    snarl (lower jaw dropped, four fangs). The eye models (radius ~65 about
+    EYES) sit in OPEN sockets between brow, cheek and nose bridge: no shell
+    comes within EYE_R + EYE_CLEAR of an eye centre (checked in main)."""
     parts = Sculpt()
-    # Chest/shoulders: a loft rising from a wide base on the drum to the neck.
-    secs = [ring((300, 1460, 0), 290, 450, 20), ring((330, 1600, 0), 300, 440, 20), ring((360, 1800, 0), 290, 380, 20),
-            ring((390, 1960, 0), 250, 300, 20), ring((420, 2080, 0), 190, 220, 20)]
-    secs = [sec @ rot_y(0).T for sec in secs]
+    secs = [ring((300, 1460, 0), 250, 440, 12), ring((320, 1600, 0), 260, 430, 12), ring((340, 1800, 0), 250, 370, 12),
+            ring((360, 1960, 0), 220, 290, 12), ring((380, 2060, 0), 170, 200, 12)]
     V, F = loft([np.array([[300, 1456, 0]])] + secs)
     parts.add(V, F, STONE, "chest")
-    for side in (-1, 1):                                             # short forelegs and paws, forward
-        parts.add(*tube(np.array([[400, 1900, side * 300], [520, 1700, side * 320], [600, 1500, side * 330]]), [120, 110, 100], 12), STONE, f"leg{side}")
-        parts.add(*ellipsoid((660, 1500, side * 330), (120, 50, 110), 5, 10), STONE, f"paw{side}")
-        parts.add(*ellipsoid((330, 1800, side * 420), (150, 260, 120), 7, 12), STONE, f"shoulder{side}")
-    # Neck and head.
-    parts.add(*tube(np.array([[420, 2060, 0], [470, 2180, 0], [520, 2280, 0]]), [200, 210, 200], 16), STONE, "neck")
-    parts.add(*ellipsoid((490, 2340, 0), (250, 200, 280), 10, 18), STONE, "skull")
-    # Muzzle: upper jaw forward with the open mouth below it.
-    parts.add(*ellipsoid((680, 2340, 0), (150, 85, 170), 8, 14), STONE, "muzzle")
-    parts.add(*ellipsoid((800, 2330, 0), (46, 34, 48), 5, 10), STONE, "nose")
-    parts.add(*ellipsoid((640, 2130, 0), (130, 45, 150), 6, 12), STONE, "lower-jaw")
-    parts.add(*ellipsoid((560, 2200, 0), (120, 90, 150), 6, 12), STONE, "throat")
     for side in (-1, 1):
-        parts.add(*tube(np.array([[760, 2280, side * 100], [770, 2200, side * 90]]), [24, 0], 6), STONE, f"fang-up{side}")
-        parts.add(*tube(np.array([[740, 2150, side * 80], [750, 2215, side * 75]]), [20, 0], 6), STONE, f"fang-low{side}")
-        parts.add(*ellipsoid((430, 2500, side * 200), (60, 50, 45), 5, 8), STONE, f"ear{side}")
-        parts.add(*ellipsoid((610, 2330, side * 150), (80, 70, 70), 5, 10), STONE, f"cheek{side}")
-        parts.add(*tube(np.array([[560, 2380, side * 60], [600, 2400, side * 130], [620, 2360, side * 190]]), [34, 40, 30], 8), STONE, f"brow{side}")
+        parts.add(*tube(np.array([[380, 1900, side * 300], [500, 1700, side * 320], [580, 1500, side * 330]]), [115, 105, 95], 10), STONE, f"leg{side}")
+        parts.add(*ellipsoid((640, 1500, side * 330), (110, 44, 100), 5, 10), STONE, f"paw{side}")
+        parts.add(*ellipsoid((310, 1800, side * 410), (140, 250, 110), 6, 10), STONE, f"shoulder{side}")
+    parts.add(*tube(np.array([[370, 2040, 0], [380, 2150, 0], [388, 2225, 0]]), [180, 178, 158], 12), STONE, "neck")
+    parts.add(*ellipsoid((274, 2345, 10), (150, 185, 232), 10, 16), STONE, "skull")
+    parts.add(*ellipsoid((705, 2335, 0), (150, 88, 115), 8, 14), STONE, "muzzle")
+    parts.add(*tube(np.array([[430, 2372, 0], [500, 2378, 0], [570, 2366, 0]]), [32, 36, 42], 8), STONE, "nose-bridge")
+    parts.add(*ellipsoid((815, 2335, 0), (44, 32, 46), 5, 10), STONE, "nose")
+    parts.add(*ellipsoid((650, 2125, 0), (140, 44, 130), 6, 12), STONE, "lower-jaw")
+    parts.add(*ellipsoid((530, 2185, 0), (95, 66, 88), 6, 12), STONE, "throat")
+    for side in (-1, 1):
+        parts.add(*tube(np.array([[760, 2280, side * 95], [770, 2200, side * 85]]), [24, 0], 6), STONE, f"fang-up{side}")
+        parts.add(*tube(np.array([[735, 2160, side * 75], [745, 2225, side * 70]]), [20, 0], 6), STONE, f"fang-low{side}")
+        parts.add(*ellipsoid((360, 2520, side * 200), (60, 55, 45), 5, 8), STONE, f"ear{side}")
+        parts.add(*ellipsoid((575, 2110, side * 190), (100, 60, 95), 5, 10), STONE, f"cheek{side}")
+        parts.add(*tube(np.array([[400, 2450, side * 30], [470, 2455, side * 130], [540, 2425, side * 225]]), [44, 48, 36], 8), STONE, f"brow{side}")
     V, F, G = parts.arrays()
     s.add(V, F, STONE, "tiger")
+
+
+def eye_clearance(V, F):
+    """Minimum distance from each eye centre to any triangle of the asset."""
+    out = []
+    for e in EYES:
+        best = 1e9
+        for tri in V[F]:
+            a, b, c = tri
+            ab, ac, ap = b - a, c - a, e - a
+            d1, d2 = ab @ ap, ac @ ap
+            if d1 <= 0 and d2 <= 0:
+                q = a
+            else:
+                bp = e - b; d3, d4 = ab @ bp, ac @ bp
+                if d3 >= 0 and d4 <= d3:
+                    q = b
+                else:
+                    vc = d1 * d4 - d3 * d2
+                    if vc <= 0 and d1 >= 0 and d3 <= 0:
+                        q = a + ab * (d1 / (d1 - d3))
+                    else:
+                        cp = e - c; d5, d6 = ab @ cp, ac @ cp
+                        if d6 >= 0 and d5 <= d6:
+                            q = c
+                        else:
+                            vb = d5 * d2 - d1 * d6
+                            if vb <= 0 and d2 >= 0 and d6 <= 0:
+                                q = a + ac * (d2 / (d2 - d6))
+                            else:
+                                va = d3 * d6 - d5 * d4
+                                if va <= 0 and (d4 - d3) >= 0 and (d5 - d6) >= 0:
+                                    q = b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)))
+                                else:
+                                    n = np.cross(ab, ac); n /= np.linalg.norm(n)
+                                    q = e - n * (n @ ap)
+            best = min(best, float(np.linalg.norm(e - q)))
+        out.append(best)
+    return out
 
 
 def build():
@@ -106,14 +154,18 @@ def build():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--name", default="sculpt-tiger-statue-v2")
+    ap.add_argument("--name", default="sculpt-tiger-statue-v3")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()
     out = Path(args.out)
     s = build().validate()
-    V = s.arrays()[0]
-    eyes = np.array([[510, 2300, 130], [510, 2310, -110]], float)
+    V, F, _ = s.arrays()
+    clear = eye_clearance(V, F)
+    if os.environ.get("TIGER_PARTS"):
+        for name, group, first, count in s.parts:
+            pass
+    print("eye clearance (triangle distance from each eye centre):", [round(c, 1) for c in clear], "need >=", EYE_R + EYE_CLEAR)
     V = s.arrays()[0]
     lo, hi = V.min(0), V.max(0)
     print("bounds", lo.round(), hi.round(), "(source frame bounds [-876,0,-876]..[876,2912,876])")

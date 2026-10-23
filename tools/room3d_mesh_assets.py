@@ -34,6 +34,8 @@ def load_asset(library, name):
             raise ValueError('mesh asset exceeds array storage limit')
     with np.load(path, allow_pickle=False) as data:
         vertices, faces = data['vertices'], data['faces']
+        groups = data['groups'] if 'groups' in data.files else None
+        names = data['group_names'] if 'group_names' in data.files else None
     if (vertices.ndim != 2 or vertices.shape[1:] != (3,) or
         not 4 <= len(vertices) <= 100000 or vertices.dtype.kind not in 'fiu' or
         not np.isfinite(vertices).all()):
@@ -56,20 +58,54 @@ def load_asset(library, name):
     volume = np.einsum('ij,ij->i',centred[:,0],np.cross(centred[:,1],centred[:,2])).sum()/6
     if not math.isfinite(volume) or volume <= 1e-12:
         raise ValueError('mesh asset winding must face outward')
-    return vertices, faces
+    if groups is None and names is None:
+        return vertices, faces
+    # Optional per-face material groups: `groups` names a group index per
+    # face, `group_names` the group names a reading maps to its materials.
+    if (groups is None or names is None or groups.ndim != 1 or len(groups) != len(faces) or
+        groups.dtype.kind not in 'iu' or names.ndim != 1 or names.dtype.kind not in 'US' or
+        not 1 <= len(names) <= 64 or groups.min() < 0 or groups.max() >= len(names)):
+        raise ValueError('invalid mesh asset material groups')
+    names = [str(n) for n in names]
+    if len(set(names)) != len(names) or not all(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,31}', n) for n in names):
+        raise ValueError('invalid mesh asset group names')
+    return vertices, faces, groups.astype(int), names
+
+
+def face_materials(loaded, entry, use):
+    """One material per face: the reading's `material` for every face, or
+    for a grouped asset its `materials = { group = "material" }` table
+    (groups it leaves out fall back to `material`; names the asset lacks
+    are ignored)."""
+    faces = loaded[1]
+    default = entry.get('material', 'stone')
+    if len(loaded) == 2:
+        return [use(default)] * len(faces)
+    groups, names = loaded[2], loaded[3]
+    table = entry.get('materials', {})
+    if not isinstance(table, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in table.items()):
+        raise ValueError('library mesh materials must map group names to materials')
+    # Names the asset lacks are allowed: one table serves every variant of an
+    # object (a lance suit has no wooden shaft).
+    per_group = [use(table.get(n, default)) for n in names]
+    return [per_group[g] for g in groups]
 
 
 def library_mesh(mesh, entry, floor, use, library=None):
-    vertices, faces = load_asset(model_library() if library is None else library, entry['asset'])
+    loaded = load_asset(model_library() if library is None else library, entry['asset'])
+    vertices, faces = loaded[0], loaded[1]
     at = np.asarray(entry['at'], float)
     height, base, turn = float(entry['height']), float(entry.get('base',floor)), float(entry.get('turn',0))
     facing = entry.get('facing','north')
+    origin = entry.get('origin','centre')
     if (at.shape != (2,) or not np.isfinite(at).all() or
         not all(math.isfinite(v) for v in (height,base,turn)) or height <= 0 or
-        facing not in ('north','east','south','west')):
+        facing not in ('north','east','south','west') or origin not in ('centre','back')):
         raise ValueError('invalid library mesh placement')
     lo, hi = vertices.min(0), vertices.max(0)
-    local = vertices - np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])
+    # `origin = "back"`: the asset's back plane (its least z, a wall trophy's
+    # plaque) stands on `at` instead of its footprint centre.
+    local = vertices - np.array([(lo[0]+hi[0])/2,lo[1],lo[2] if origin == 'back' else (lo[2]+hi[2])/2])
     local *= height / (hi[1]-lo[1])
     angle = math.radians(dict(north=0,east=90,south=180,west=270)[facing]+turn)
     s, c = math.sin(angle), math.cos(angle)
@@ -78,11 +114,11 @@ def library_mesh(mesh, entry, floor, use, library=None):
                              at[1]-local[:,0]*s+local[:,2]*c))
     if not np.isfinite(world).all() or np.max(np.abs(world)) > np.finfo(np.float32).max:
         raise ValueError('library mesh placement exceeds game float coordinates')
-    material = use(entry.get('material','stone'))
+    materials = face_materials(loaded, entry, use)
     previous = mesh._vertex_precision
     mesh._vertex_precision = max(previous,5)
     try:
-        for face in faces:
+        for face, material in zip(faces, materials):
             # Y reflection reverses orientation; keep normals outward even at
             # concave facial/clothing detail, without a guessed interior point.
             mesh.poly(world[face[[0,2,1]]],material)

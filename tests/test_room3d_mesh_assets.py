@@ -57,6 +57,20 @@ class MeshAssetTests(unittest.TestCase):
                 np.testing.assert_allclose(np.ptp(p[:,[0,2]],axis=0),[width,depth],atol=1e-9)
                 np.testing.assert_allclose((p[:,[0,2]].min(0)+p[:,[0,2]].max(0))/2,[10,20])
 
+    def test_back_origin_puts_the_asset_back_plane_on_at(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.save(root)
+            for facing,expect in [('north',(10,20)),('south',(10,20)),('east',(10,20)),('west',(10,20))]:
+                mesh=Surface();library_mesh(mesh,dict(asset='portrait',at=[10,20],height=600,facing=facing,origin='back'),0,lambda m:m,root)
+                p=np.concatenate(mesh.faces)
+                # the tetrahedron's back (local z 0) lands on `at`; its depth (200) runs away along the facing
+                d={'north':(0,1),'south':(0,-1),'east':(1,0),'west':(-1,0)}[facing]
+                along=(p[:,0]-10)*d[0]+(p[:,2]-20)*d[1]
+                with self.subTest(facing=facing):
+                    self.assertAlmostEqual(along.min(),0);self.assertAlmostEqual(along.max(),200)
+            with self.assertRaises(ValueError):
+                library_mesh(Surface(),dict(asset='portrait',at=[0,0],height=600,origin='front'),0,lambda m:m,root)
+
     def test_malformed_or_open_asset_is_rejected_before_emission(self):
         with tempfile.TemporaryDirectory() as root:
             cases=[(self.vertices,self.faces[:-1]),(self.vertices,self.faces[:,::-1]),
@@ -78,6 +92,43 @@ class MeshAssetTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,'emit failed'):
                     library_mesh(mesh,dict(asset='portrait',at=[0,0],height=600),0,lambda m:m,root)
             self.assertEqual(mesh._vertex_precision,0)
+
+    def test_material_groups_map_faces_to_reading_materials(self):
+        with tempfile.TemporaryDirectory() as root:
+            np.savez(Path(root)/'portrait.npz',vertices=self.vertices,faces=self.faces,
+                     groups=np.array([0,1,1,0],np.int32),group_names=np.array(['steel','leather']))
+            self.assertEqual(len(load_asset(root,'portrait')),4)
+            used=[]
+            class Recording(Surface):
+                def poly(self,points,material):
+                    used.append(material);super().poly(points,material)
+            mesh=Recording()
+            entry=dict(asset='portrait',at=[0,0],height=600,material='armor',materials={'leather':'black.leather'})
+            library_mesh(mesh,entry,0,lambda m:'use:'+m,root)
+            self.assertEqual(used,['use:armor','use:black.leather','use:black.leather','use:armor'])
+            # A group the reading does not map falls back to `material`; a name
+            # the asset lacks is ignored (one table serves every variant); a
+            # non-string table is an error.
+            mesh=Recording();used.clear()
+            library_mesh(mesh,dict(asset='portrait',at=[0,0],height=600,material='armor',materials={'wood':'oak'}),0,lambda m:m,root)
+            self.assertEqual(used,['armor']*4)
+            for table in [{'steel':3},['steel']]:
+                with self.subTest(table=table),self.assertRaises(ValueError):
+                    library_mesh(Surface(),dict(asset='portrait',at=[0,0],height=600,materials=table),0,lambda m:m,root)
+
+    def test_malformed_material_groups_are_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            cases=[dict(groups=np.array([0,1,1],np.int32),group_names=np.array(['a','b'])),
+                   dict(groups=np.array([0,2,1,0],np.int32),group_names=np.array(['a','b'])),
+                   dict(groups=np.array([0,1,1,0],float),group_names=np.array(['a','b'])),
+                   dict(groups=np.array([0,1,1,0],np.int32)),
+                   dict(group_names=np.array(['a','b'])),
+                   dict(groups=np.array([0,0,0,0],np.int32),group_names=np.array(['a','a'])),
+                   dict(groups=np.array([0,0,0,0],np.int32),group_names=np.array(['../x']))]
+            for extra in cases:
+                np.savez(Path(root)/'portrait.npz',vertices=self.vertices,faces=self.faces,**extra)
+                with self.subTest(extra=list(extra)),self.assertRaises(ValueError):
+                    load_asset(root,'portrait')
 
     def test_asset_paths_and_invalid_placement_are_rejected(self):
         with tempfile.TemporaryDirectory() as root:

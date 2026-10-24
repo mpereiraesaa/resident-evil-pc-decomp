@@ -621,9 +621,12 @@ MODEL_CONFIG = {
                    body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,), no_blend=((0, 1),)),
     # Chris: torso is the root; legs hang from the pelvis (2); arms hang at the
     # sides in the rest pose, so the bind pose lifts them ~80 degrees. Joint 14
-    # (the weapon hand, swapped by the weapon file) stays a rigid part.
+    # (the weapon hand, swapped by the weapon file) stays a rigid part. The
+    # head and the free hand (11) stay out of the weld: tools/sculpt_chris.py
+    # replaces them with a modelled face and a hand with fingers.
     "char10": dict(hem_part=None, head=1, round_sigma=2.0, head_round=0.0, body_tris=11000, hem_tris=0,
-                   spread={3: 160, 6: 160, 9: 900, 12: 900}, rigid=(14,), keep=(1,)),
+                   spread={3: 160, 6: 160, 9: 900, 12: 900}, rigid=(14,), keep=(1, 11),
+                   limb_round={9: 0.1, 10: 0.1, 12: 0.1, 13: 0.1}, limb_inflate={9: 5.0, 10: 5.0, 12: 5.0, 13: 5.0}),
 }
 
 
@@ -715,6 +718,8 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
         body_parts[hem] = np.maximum(sdf[hem], Y - (cut + 60.0))
         inset = 6.0 * np.clip(1.0 - (Y - (cut + 50.0)) / 10.0, 0.0, 1.0)   # flush from cut+60, where the body ends
         hem_d = np.maximum(sdf[hem] + inset, (cut - ov) - Y)
+    for j, grow in cfg.get("limb_inflate", {}).items():
+        body_parts[j] = body_parts[j] - grow
     d = np.min(np.stack(body_parts), 0)
     for j in range(1, emd.joint_count):
         # (a joint whose join hides under a cloth layer gets no fillet: the
@@ -726,6 +731,12 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     sm = gaussian_filter(d, cfg["round_sigma"])
     head_w = np.clip((sdf[cfg["head"]] + 20.0) / 60.0, 0.0, 1.0) if cfg["head"] not in keep else 1.0
     k = cfg["head_round"] + (1 - cfg["head_round"]) * head_w
+    # Limbs built from thin boxes lose much more of their section to the
+    # rounding than the torso does (Chris's arms kept 85-95% of their area,
+    # the chest 99-101%, so the arms read skinny next to the back): they get
+    # their own, lighter rounding.
+    for j, r in cfg.get("limb_round", {}).items():
+        k = np.minimum(k, r + (1 - r) * np.clip((sdf[j] + 20.0) / 60.0, 0.0, 1.0))
     if hem is not None:
         # The hem layer cannot be rounded (blurring erases its thin flap), so the
         # body is not rounded around it either: exact below cut-60 (where the two

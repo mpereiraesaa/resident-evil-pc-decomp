@@ -278,6 +278,8 @@ extern void TmdProcessingCallback(void);
 extern void ProcessTmdAsync(unsigned int param1);
 extern void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
                                           const char* emdPath);
+extern void RegisterWeaponMeshSourceRange(unsigned int begin, unsigned int end,
+                                          const char* emwPath);
 
 // ============================================================================
 // FUN_00462790 (0x00462790) - Adjust weapon animation positions
@@ -659,6 +661,10 @@ void LoadEquippedWeaponAnimation(unsigned char weapon_id, unsigned char param_2,
     if (getenv("RE1_GAMEPLAY_TEST_FILE"))
         dbg_printf("[gameplay-test] weapon load player=%u weapon=%u equipped=%u path=%s\n",g_playerEntity.id,weapon_id,g_EquippedItemId,FILE_PATH);
     unsigned int fileSize = LoadFile(FILE_PATH, (void*)anim_buffer, 32);
+    // Port-only: lets the weapon-hand part take an authored replacement.
+    RegisterWeaponMeshSourceRange((unsigned int)anim_buffer, (unsigned int)anim_buffer + fileSize,
+                                  weaponModel != 0 ? weaponModel
+                                                   : g_weaponPathTable[g_playerEntity.id & 3][weapon_id]);
     g_playerEntity.jointMoveData0 = anim_buffer;
 
     unsigned int* puVar1 = (unsigned int*)(((fileSize & 0xFFFFFFFC) - 8) + (int)anim_buffer);

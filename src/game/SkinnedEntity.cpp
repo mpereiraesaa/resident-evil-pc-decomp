@@ -54,7 +54,8 @@ std::string StemOf(const char* emdPath)
     base = base ? base + 1 : emdPath;
     std::string stem(base);
     if (stem.size() > 4 && (stem.compare(stem.size() - 4, 4, ".emd") == 0 ||
-                            stem.compare(stem.size() - 4, 4, ".EMD") == 0))
+                            stem.compare(stem.size() - 4, 4, ".EMD") == 0 ||
+                            stem.compare(stem.size() - 4, 4, ".emw") == 0))
         stem.resize(stem.size() - 4);
     for (char& c : stem) c = (char)((c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
     return stem;

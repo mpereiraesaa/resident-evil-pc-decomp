@@ -73,8 +73,8 @@ bool EntityMeshSourceInfo(unsigned int address, const char** path,
     return false;
 }
 
-void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
-                                   const char* emdPath)
+static void RegisterMeshSourceRange(unsigned int begin, unsigned int end,
+                                    const char* emdPath, bool allowRefine)
 {
     for (size_t i = 0; i < g_entityMeshSources.size();) {
         const EntityMeshSource& source = g_entityMeshSources[i];
@@ -88,7 +88,7 @@ void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
     // Player-facing switch: the authored HD model set uses the full curved
     // subdivision.
     const char* hdSetting = getenv("RE1_HD_MODELS");
-    const bool refine = hdSetting && strcmp(hdSetting, "1") == 0;
+    const bool refine = allowRefine && hdSetting && strcmp(hdSetting, "1") == 0;
     if (!refine && getenv("RE1_ENTITY_OBJ_EXPORT_DIR") == NULL &&
         getenv("RE1_HD_MODELS_DIR") == NULL)
         return;
@@ -96,6 +96,21 @@ void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
         g_entityMeshSources.erase(g_entityMeshSources.begin());
     EntityMeshSource source = {begin, end, refine, chris, emdPath ? emdPath : "unknown"};
     g_entityMeshSources.push_back(source);
+}
+
+void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
+                                   const char* emdPath)
+{
+    RegisterMeshSourceRange(begin, end, emdPath, true);
+}
+
+// Port-only: the player's weapon file (EMW) swaps the weapon-hand part. Its
+// range is registered so that part can be exported and replaced (.r1mesh)
+// like an EMD part; the HD refinement stays off for weapons.
+void RegisterWeaponMeshSourceRange(unsigned int begin, unsigned int end,
+                                   const char* emwPath)
+{
+    RegisterMeshSourceRange(begin, end, emwPath, false);
 }
 
 static void ExportEntityTmdObj(CMarniDirect3DTMD* object,
@@ -112,7 +127,8 @@ static void ExportEntityTmdObj(CMarniDirect3DTMD* object,
     base = base ? base + 1 : source.path.c_str();
     char stem[64];
     size_t length = strlen(base);
-    if (length >= 4 && strcmp(base + length - 4, ".emd") == 0)
+    if (length >= 4 && (strcmp(base + length - 4, ".emd") == 0 ||
+                        strcmp(base + length - 4, ".emw") == 0))
         length -= 4;
     if (length >= sizeof(stem)) length = sizeof(stem) - 1;
     for (size_t i = 0; i < length; ++i) {
@@ -204,7 +220,8 @@ static void ApplyEntityTmdDelta(CMarniDirect3DTMD* object,
     const char* base = strrchr(source.path.c_str(), '/');
     base = base ? base + 1 : source.path.c_str();
     size_t length = strlen(base);
-    if (length >= 4 && strcmp(base + length - 4, ".emd") == 0) length -= 4;
+    if (length >= 4 && (strcmp(base + length - 4, ".emd") == 0 ||
+                        strcmp(base + length - 4, ".emw") == 0)) length -= 4;
     char filename[1024];
     const int pathLength = snprintf(filename, sizeof(filename),
                                     "%s/%.*s_%08x.r1delta", directory,
@@ -291,7 +308,8 @@ static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
     const char* base = strrchr(source.path.c_str(), '/');
     base = base ? base + 1 : source.path.c_str();
     size_t length = strlen(base);
-    if (length >= 4 && strcmp(base + length - 4, ".emd") == 0) length -= 4;
+    if (length >= 4 && (strcmp(base + length - 4, ".emd") == 0 ||
+                        strcmp(base + length - 4, ".emw") == 0)) length -= 4;
     char filename[1024];
     const int pathLength = snprintf(filename, sizeof(filename),
                                     "%s/%.*s_%08x.r1mesh", directory,

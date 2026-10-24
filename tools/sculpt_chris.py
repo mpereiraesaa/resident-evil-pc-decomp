@@ -634,6 +634,444 @@ def smooth_normals(V, F, carried):
     return N
 
 
+# --------------------------------------------------------------- the hands --
+LEFT_HAND, RIGHT_HAND = 11, 14
+# original part -> (reference hand mesh group, reference wrist joint), same side
+# (the original arm 9-11 is on the character's left: PSX +z = reference +x)
+HAND_REFERENCE = {LEFT_HAND: ("Group[30]", 14), RIGHT_HAND: ("Group[10]", 9)}
+
+
+def reference_joint(glb, k):
+    import render_hd_reference as hdref
+    g = hdref.Gltf(glb)
+    return g.world({})[g.j["skins"][0]["joints"][k]][:3, 3]
+
+
+def hand_frame(P, wrist):
+    """Rows (finger axis, palm normal, f x p) of a hand: the finger axis is
+    the principal direction away from the wrist; the palm normal is the
+    hand's thinnest direction, signed toward the side the fingertips curl to
+    (the farthest 15% along the axis), measured from the axis line through
+    the wrist (the thumb pulls the centroid sideways, not the axis)."""
+    X = P - wrist
+    _, _, Vt = np.linalg.svd(X - X.mean(0))
+    f = Vt[0] if (X @ Vt[0]).max() > -(X @ Vt[0]).min() else -Vt[0]
+    n3 = Vt[2] - (Vt[2] @ f) * f
+    n3 /= np.linalg.norm(n3)
+    along = X @ f
+    tip = X[along >= np.quantile(along, 0.85)].mean(0)
+    p = n3 if tip @ n3 > 0 else -n3
+    return np.stack([f, p, np.cross(f, p)])
+
+
+# Chris's hand paint on page row 0 (page pixels): the original design is a
+# fingerless glove. Four finger columns (dark gaps between them) from the
+# knuckles (v0) to the tips (v1), the thumb patch, and the skin opening on
+# the back of the glove; everything else on the block is glove.
+HAND_PAINT = dict(columns=[(400, 418), (418, 437), (437, 457), (457, 475)], finger_v=(692, 774),
+                  thumb=(481, 499, 662, 688), back=(415, 472, 588, 642))
+
+
+def cut_at_level(V, F, val, level, attrs=()):
+    """Split every triangle crossed by the level set val == level so the
+    mesh has an exact edge loop there (new vertices interpolate V and the
+    per-vertex attrs). Keeps each triangle's winding."""
+    d = val - level
+    newV, new_attr, new_val = [V], [[a] for a in attrs], [val]
+    n = len(V)
+    cache = {}
+
+    def point(a, b):
+        nonlocal n
+        key = (min(a, b), max(a, b))
+        if key not in cache:
+            t = d[a] / (d[a] - d[b])
+            newV.append((V[a] + t * (V[b] - V[a]))[None])
+            for lst, arr in zip(new_attr, attrs):
+                lst.append((arr[a] + t * (arr[b] - arr[a]))[None])
+            new_val.append(np.array([level]))
+            cache[key] = n
+            n += 1
+        return cache[key]
+    out, parent = [], []
+    for fi, tri in enumerate(F):
+        s = np.sign(d[tri])
+        if not ((s > 0).any() and (s < 0).any()):
+            out.append(tuple(tri))
+            parent.append(fi)
+            continue
+        # rotate so the lone vertex (the one whose side differs) comes first
+        for r in range(3):
+            a, b, c = tri[r], tri[(r + 1) % 3], tri[(r + 2) % 3]
+            if s[r] != 0 and np.sign(d[b]) != s[r] and np.sign(d[c]) != s[r]:
+                break
+        else:
+            out.append(tuple(tri))
+            parent.append(fi)
+            continue
+        if d[b] == 0 or d[c] == 0:                  # passes through a vertex: one split
+            o = c if d[b] == 0 else b
+            pa = point(a, o)
+            if d[b] == 0:                           # keep the winding: a, b, c order
+                tris = [(a, b, pa), (pa, b, c)]
+            else:
+                tris = [(a, pa, c), (pa, b, c)]
+        else:
+            pab, pac = point(a, b), point(a, c)
+            tris = [(a, pab, pac), (pab, b, c), (pab, c, pac)]
+        out += tris
+        parent += [fi] * len(tris)
+    return (np.vstack(newV), np.array(out, np.int64), [np.vstack(l) if l[0].ndim > 1 else np.concatenate(l) for l in new_attr],
+            np.concatenate(new_val), np.array(parent))
+
+
+def face_components(F, sel):
+    """Connected components (by shared vertices) of the selected faces."""
+    idx = np.flatnonzero(sel)
+    parent = {int(f): int(f) for f in idx}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    by_v = defaultdict(list)
+    for f in idx:
+        for v in F[f]:
+            by_v[int(v)].append(int(f))
+    for fs in by_v.values():
+        r0 = find(fs[0])
+        for f in fs[1:]:
+            r = find(f)
+            if r != r0:
+                parent[r] = r0
+    comps = defaultdict(list)
+    for f in idx:
+        comps[find(int(f))].append(int(f))
+    return sorted(comps.values(), key=len, reverse=True)
+
+
+RIGHT_GRIPS = [f"Group[{k}]" for k in (10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24)]
+WRIST_OF_SIDE = {"L": 14, "R": 9}
+
+
+def reference_hand(reference, group):
+    """A reference hand mesh (bind pose, welded) and which faces are bare skin."""
+    parts = reference_bind(reference, group, {"hand_leather", "hand_skin"})
+    Vs, Fs, skin = [], [], []
+    off = 0
+    for name, (V_, F_) in parts.items():
+        Vs.append(V_)
+        Fs.append(F_ + off)
+        skin.append(np.full(len(F_), name == "hand_skin"))
+        off += len(V_)
+    V, F = weld(np.vstack(Vs), np.vstack(Fs))
+    return V, F, np.concatenate(skin)
+
+
+def surface_samples(tris, n=3000, seed=0):
+    rng = np.random.default_rng(seed)
+    a = 0.5 * np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1)
+    t = rng.choice(len(tris), n, p=a / a.sum())
+    r1, r2 = rng.random(n), rng.random(n)
+    s = np.sqrt(r1)
+    return (1 - s)[:, None] * tris[t, 0] + (s * (1 - r2))[:, None] * tris[t, 1] + (s * r2)[:, None] * tris[t, 2]
+
+
+def place_reference_hand(hV, wrist, A_hd, A_og, O):
+    """Reference hand vertices in the block's frame coordinates (along, palm,
+    side): length exact, width/thickness following the block within 15%,
+    centred across it."""
+    Q = (hV - wrist) @ A_hd.T
+    sf = O[:, 0].max() / Q[:, 0].max()
+    scale = np.array([sf, sf, sf])
+    for k in (1, 2):
+        ratio = np.ptp(O[:, k]) / (np.ptp(Q[:, k]) * sf)
+        scale[k] = sf * float(np.clip(ratio, 0.85, 1.15))
+    Q = Q * scale
+    for k in (1, 2):
+        Q[:, k] += 0.5 * (O[:, k].min() + O[:, k].max()) - 0.5 * (Q[:, k].min() + Q[:, k].max())
+    return Q, scale
+
+
+def fit_and_paint_hand(otris, ouv, orow, oel, side, reference, page, log, key, groups, finger_layout=None):
+    """A hand with fingers replacing an original hand block (otris: its
+    triangles in joint-local PSX coordinates, ouv: engine UVs on page row 0).
+
+    The block's frame: finger axis by PCA; palm side from the paint (the
+    fingerless glove's opening is on the back of the hand). The reference
+    hand of the same side (one of `groups`; several = pick the best surface
+    fit, e.g. the grip that matches a weapon fist) is oriented so its thumb
+    sits on the block's thumb side (the thumb patch when painted, else the
+    better fit), scaled to the block and painted as the original design:
+    glove from the block's glove faces (box mapped), each finger from its own
+    painted finger column, the thumb from the thumb patch. Returns the mesh
+    (joint-local PSX) and the finger layout used (for fists without finger
+    texels, pass the open hand's layout)."""
+    hp = HAND_PAINT
+    oV, oF = weld(otris.reshape(-1, 3), np.arange(len(otris) * 3).reshape(-1, 3), 3)
+    cpx = ouv.mean(1) * PAGE
+    in_box = lambda x0, x1, y0, y1: (cpx[:, 0] >= x0) & (cpx[:, 0] <= x1) & (cpx[:, 1] >= y0) & (cpx[:, 1] <= y1)
+    og_finger = in_box(hp["columns"][0][0], hp["columns"][-1][1], hp["finger_v"][0] - 4, hp["finger_v"][1] + 4)
+    og_thumb = in_box(*hp["thumb"])
+    og_back = in_box(*hp["back"])
+    # glove faces: dark paint or the back opening (fists paint their curled
+    # fingers elsewhere on the page, in skin tones)
+    lum = np.array([page[int(np.clip(c[1], 0, page.shape[0] - 1)), int(np.clip(c[0], 0, page.shape[1] - 1))].mean()
+                    for c in cpx]) / 255.0
+    og_glove = ((lum < 0.3) | og_back) & ~og_finger & ~og_thumb
+    A_og = hand_frame(oV, np.zeros(3))
+    if og_back.any():
+        tn = np.cross(otris[:, 1] - otris[:, 0], otris[:, 2] - otris[:, 0])
+        tn *= 1.0 if (tn * (otris.mean(1) - oV.mean(0))).sum() > 0 else -1.0
+        pb = -tn[og_back].sum(0)
+        pb -= (pb @ A_og[0]) * A_og[0]
+        pb /= np.linalg.norm(pb)
+        A_og = np.stack([A_og[0], pb, np.cross(A_og[0], pb)])
+    O = oV @ A_og.T
+    samples = surface_samples(otris) @ A_og.T
+    tree_o = cKDTree(samples)
+    wrist = reference_joint(reference, WRIST_OF_SIDE[side])
+    best = None
+    for group in groups:
+        hV, hF, skin = reference_hand(reference, group)
+        A0 = hand_frame(hV, wrist)
+        comps0 = face_components(hF, skin)[:5]
+        if len(comps0) < 5:                            # (one pose has no bare fingertips to paint by)
+            continue
+        for flip in (False, True):
+            A_hd = np.stack([A0[0], -A0[1], -A0[2]]) if flip else A0
+            Qr = (hV - wrist) @ A_hd.T
+            r_thumb = min([Qr[np.unique(hF[c])] for c in comps0], key=lambda m: m[:, 0].mean()).mean(0)
+            if og_thumb.any():
+                og_side = (oV[np.unique(oF[og_thumb])].mean(0) - oV.mean(0)) @ A_og[2]
+                if np.sign(r_thumb[2] - Qr[:, 2].mean()) != np.sign(og_side):
+                    continue
+            Q, scale = place_reference_hand(hV, wrist, A_hd, A_og, O)
+            d1 = tree_o.query(Q)[0].mean()
+            d2 = cKDTree(Q).query(samples)[0].mean()
+            score = d1 + d2
+            if best is None or score < best[0]:
+                best = (score, group, hV, hF, skin, Q, scale)
+    score, group, hV, hF, skin, Q, scale = best
+    V = Q @ A_og
+    F = hF
+    c = V.mean(0)
+    if np.einsum("ij,ij->i", V[F[:, 0]] - c, np.cross(V[F[:, 1]] - c, V[F[:, 2]] - c)).sum() < 0:
+        F = F[:, [0, 2, 1]]
+    # --- the knuckle line and the finger columns
+    if og_finger.any():
+        knuckle_frac = O[np.unique(oF[og_finger])][:, 0].min() / O[:, 0].max()
+    else:
+        knuckle_frac = finger_layout["knuckle_frac"]
+    comps = face_components(F, skin)[:5]
+    means = [Q[np.unique(F[cf])].mean(0) for cf in comps]
+    thumb_c = int(np.argmin([m[0] for m in means]))
+    fingers = [k for k in range(len(comps)) if k != thumb_c]
+    thumb_side = np.sign(means[thumb_c][2] - Q[:, 2].mean())
+    fingers.sort(key=lambda k: -thumb_side * means[k][2])          # index finger first
+    if og_finger.any():
+        side_of_col = []
+        for x0, x1 in hp["columns"]:
+            pts = texel_to_surface(otris, ouv, (0.5 * (x0 + x1), 0.5 * sum(hp["finger_v"])))
+            side_of_col.append(float(np.mean([p @ A_og[2] for p in pts])) if pts else 0.0)
+        col_order = sorted(range(len(hp["columns"])), key=lambda k: -thumb_side * side_of_col[k])
+    else:
+        col_order = finger_layout["col_order"]
+    knuckle = knuckle_frac * Q[:, 0].max()
+    comp_of = np.full(len(F), -1)
+    for k in fingers + [thumb_c]:
+        comp_of[comps[k]] = 4 if k == thumb_c else fingers.index(k)
+    V, F, (Q,), _, parent = cut_at_level(V, F, Q[:, 0].copy(), knuckle, (Q,))
+    comp_of = comp_of[parent]
+    fmeans = np.array([means[k][2] for k in fingers])
+    fc = Q[F].mean(1)
+    flab = np.where(fc[:, 0] >= knuckle, np.abs(fc[:, 2][:, None] - fmeans[None]).argmin(1), -1)
+    flab = np.where(comp_of == 4, 4, np.where(comp_of >= 0, comp_of, flab))
+    # --- glove: box mapped onto the block's glove faces
+    N0 = proto.vertex_normals(V, F)
+    Nsm = proto.vertex_normals(proto.taubin(V.copy(), F, 10), F)
+    axes = np.vstack([A_og, -A_og])
+    Ns = axes[(Nsm @ axes.T).argmax(1)]
+    gsrc = np.flatnonzero(og_glove)
+    gV, gF = weld(otris[gsrc].reshape(-1, 3), np.arange(len(gsrc) * 3).reshape(-1, 3), 3)
+    ps = PaintSource(otris[gsrc], ouv[gsrc], uv_islands(ouv[gsrc], gF), reach=150.0)
+    for _ in range(2):
+        vt, _ = ps.cast(V, Ns)
+        isl = ps.islands[vt][F]
+        mark = (flab < 0) & ~((isl[:, 0] == isl[:, 1]) & (isl[:, 1] == isl[:, 2]))
+        if not mark.any():
+            break
+        V, F, (Q, Nsm, N0), parent = refine(V, F, mark, (Q, Nsm, N0))
+        Ns = axes[(Nsm @ axes.T).argmax(1)]
+        flab = flab[parent]
+    uv = np.zeros((len(F), 3, 2))
+    src = np.zeros(len(F), np.int64)
+    vt, vb = ps.cast(V, Ns)
+    for f in np.flatnonzero(flab < 0):
+        t0 = vt[F[f, 0]]
+        same = all(ps.islands[vt[v]] == ps.islands[t0] for v in F[f])
+        for cc in range(3):
+            v = F[f, cc]
+            if same:
+                uv[f, cc] = vb[v] @ ps.uv[vt[v]]
+            else:
+                b = np.maximum(ps.plane_bary(t0, V[v], Ns[v]), -0.6)
+                uv[f, cc] = (b / b.sum()) @ ps.uv[t0]
+        src[f] = gsrc[t0]
+    # --- fingers and thumb: their painted columns, light middle, shaded sides
+    for lab in range(5):
+        fl = np.flatnonzero(flab == lab)
+        if not len(fl):
+            continue
+        vs = np.unique(F[fl])
+        P = Q[vs]
+        if lab < 4:
+            x0, x1 = hp["columns"][col_order[lab]]
+            y0, y1 = hp["finger_v"]
+        else:
+            x0, x1, y0, y1 = hp["thumb"]
+        base = P[P[:, 0] <= np.quantile(P[:, 0], 0.1)].mean(0)
+        dist = np.linalg.norm(P - base, axis=1)
+        t = dist / max(dist.max(), 1e-9)
+        bins = np.minimum((t * 6).astype(int), 5)
+        cen = np.array([P[bins == b].mean(0) if (bins == b).any() else base for b in range(6)])
+        lat = P[:, 2] - cen[bins, 2]
+        r = max(np.abs(lat).max(), 1e-6)
+        u_px = 0.5 * (x0 + x1) + 0.5 * (x1 - x0 - 3) * np.clip(lat / r, -1, 1)
+        v_px = y0 + 2 + (y1 - y0 - 4) * t
+        vuv = dict(zip(vs.tolist(), np.stack([u_px, v_px], 1) / PAGE))
+        for f in fl:
+            for cc in range(3):
+                uv[f, cc] = vuv[int(F[f, cc])]
+            src[f] = gsrc[0]
+    N = smooth_normals(V, F, N0)
+    log[key] = dict(reference=group, fit=round(float(score), 1), scale=np.round(scale, 1).tolist(), tris=int(len(F)),
+                    knuckle_frac=round(float(knuckle_frac), 3), labels={str(k): int((flab == k).sum()) for k in range(-1, 5)})
+    return (dict(V_local=V, F=F, N_local=N, corner_uv=uv, face_row=orow[src], face_elem=oel[src]),
+            dict(knuckle_frac=knuckle_frac, col_order=col_order))
+
+
+def sculpt_hand(emd, part_j, uvs, reference, page, log):
+    part = emd.parts[part_j]
+    otris = part["V"].astype(float)[part["F"]]
+    ouv = np.array([x[1] for x in uvs[part_j]])
+    orow = np.array([x[2] for x in uvs[part_j]])
+    oel = np.array([x[0] for x in uvs[part_j]])
+    side = "L" if part_j == LEFT_HAND else "R"
+    return fit_and_paint_hand(otris, ouv, orow, oel, side, reference, page, log, f"hand{part_j}",
+                              [HAND_REFERENCE[part_j][0]])
+
+
+def load_engine_obj(path):
+    """An engine OBJ export (RE1_ENTITY_OBJ_EXPORT_DIR): per element, the
+    triangles in joint-local PSX coordinates (y flipped back), their engine
+    UVs and normals, in TMD order."""
+    V, T, N, F, el, cur = [], [], [], [], [], -1
+    for ln in Path(path).read_text().splitlines():
+        if ln.startswith("g element_"):
+            cur = int(ln.split("_")[1])
+        elif ln.startswith("v "):
+            V.append([float(x) for x in ln.split()[1:4]])
+        elif ln.startswith("vt "):
+            a, b = map(float, ln.split()[1:3])
+            T.append([a, 1.0 - b])
+        elif ln.startswith("vn "):
+            N.append([float(x) for x in ln.split()[1:4]])
+        elif ln.startswith("f "):
+            F.append([int(x.split("/")[0]) - 1 for x in ln.split()[1:4]])
+            el.append(cur)
+    flip = np.array([1.0, -1.0, 1.0])
+    V, T, N, F = np.array(V) * flip, np.array(T), np.array(N) * flip, np.array(F)
+    elements = sum(1 for ln in Path(path).read_text().splitlines() if ln.startswith("# re1_element "))
+    return dict(tris=V[F], uv=T[F], nrm=N[F], elem=np.array(el), elements=elements)
+
+
+def weapon_hand_faces(o):
+    """The fist of a weapon part: the connected piece (welded positions)
+    whose triangles are mostly painted from the hand texels (the weapon is
+    separate pieces; a few of its faces reuse hand texels, and the fist
+    reuses a few weapon texels, so whole pieces decide)."""
+    t = o["tris"]
+    V, F = weld(t.reshape(-1, 3), np.arange(len(t) * 3).reshape(-1, 3), 2)
+    cpx = o["uv"].mean(1) * PAGE
+    tex = (cpx[:, 0] >= 395) & (cpx[:, 1] >= 120) & (cpx[:, 1] <= 780)
+    hand = np.zeros(len(t), bool)
+    for c in face_components(F, np.ones(len(F), bool)):
+        if tex[c].mean() >= 0.6:
+            hand[c] = True
+    return hand
+
+
+def sculpt_weapon_hand(obj_path, reference, page, finger_layout, log):
+    """A weapon file's hand part (a fist on the weapon): the weapon's own
+    triangles stay exactly as they are; the fist becomes the best-fitting
+    gripping reference hand, painted like the free hands."""
+    o = load_engine_obj(obj_path)
+    hand = weapon_hand_faces(o)
+    key = Path(obj_path).name.split("_source")[0]
+    h, _ = fit_and_paint_hand(o["tris"][hand], o["uv"][hand], np.zeros(hand.sum(), np.int64), o["elem"][hand], "R",
+                              reference, page, log, key, RIGHT_GRIPS, finger_layout)
+    wt = o["tris"][~hand][:, ::-1]                       # to the writer's order (it reverses back to TMD order)
+    wn = o["nrm"][~hand][:, ::-1]
+    wu = o["uv"][~hand][:, ::-1]
+    n0 = len(h["V_local"])
+    V = np.vstack([h["V_local"], wt.reshape(-1, 3)])
+    N = np.vstack([h["N_local"], wn.reshape(-1, 3)])
+    F = np.vstack([h["F"], n0 + np.arange(len(wt) * 3).reshape(-1, 3)])
+    uv = np.concatenate([h["corner_uv"], wu])
+    elems = np.concatenate([h["face_elem"], o["elem"][~hand]])
+    log[key]["weapon_tris"] = int((~hand).sum())
+    return dict(V_local=V, F=F, N_local=N, corner_uv=uv, face_row=np.zeros(len(F), np.int64), face_elem=elems), o["elements"]
+
+
+def hand_skin_mesh(h, gr, part_j):
+    R, T = gr["bindR"][part_j], gr["bindT"][part_j]
+    V = h["V_local"] @ R.T + T
+    N = h["N_local"] @ R.T
+    n = len(V)
+    J = np.zeros((n, 4), np.int64)
+    J[:, 0] = part_j
+    W = np.zeros((n, 4))
+    W[:, 0] = 1.0
+    return dict(name=f"hand{part_j}", V=V, F=h["F"], N=N, corner_uv=h["corner_uv"], face_row=h["face_row"],
+                face_elem=h["face_elem"], face_part=np.full(len(h["F"]), part_j), J=J, W=W)
+
+
+def write_r1mesh(h, path, elements=1):
+    """Rigid replacement for one original TMD object (TmdAnimation.cpp
+    ApplyEntityTmdReplacement): per element u32 vertices, u32 triangles,
+    vertices of 11 floats (engine-local position (PSX y flipped), normal,
+    colour 1,1,1, engine uv), u16 indices in TMD order."""
+    import struct as st
+    flip = np.array([1.0, -1.0, 1.0])
+    with open(path, "wb") as f:
+        f.write(st.pack("<8sII", b"R1MESH01", 0, elements))
+        for e in range(elements):
+            sel = np.flatnonzero(h["face_elem"] == e)
+            verts, index, remap = [], [], {}
+            for fi in sel:
+                tri = []
+                for c in range(3):
+                    vi = int(h["F"][fi, c])
+                    uvk = tuple(np.round(h["corner_uv"][fi, c], 5))
+                    key = (vi, uvk)
+                    if key not in remap:
+                        remap[key] = len(verts)
+                        verts.append((vi, uvk))
+                    tri.append(remap[key])
+                index.append(tri[::-1])          # TMD order (positive volume once y is flipped)
+            if len(verts) > 65535:
+                raise ValueError("element too large")
+            f.write(st.pack("<II", len(verts), len(index)))
+            buf = bytearray()
+            for vi, uvk in verts:
+                buf += np.asarray(list(h["V_local"][vi] * flip) + list(h["N_local"][vi] * flip) + [1.0, 1.0, 1.0] + list(uvk),
+                                  "<f4").tobytes()
+            f.write(bytes(buf))
+            f.write(np.asarray(index, "<u2").tobytes())
+
+
 # ---------------------------------------------------------------- preview --
 def page_atlas(emd, pages_dir):
     tex, rows, _ = proto.atlas(emd, [Path(pages_dir)])
@@ -696,6 +1134,55 @@ def preview_head(emd, gr, sculpt_face_mesh, uvs, pages, path):
     Image.fromarray(np.vstack(rows_img)).save(path)
 
 
+def preview_hands(emd, uvs, hands, pages, path):
+    from PIL import Image, ImageDraw
+    tex, rows = page_atlas(emd, pages)
+    r = proto.Renderer(360, 360, tex)
+    out = []
+    for j, h in hands.items():
+        part = emd.parts[j]
+        tris = proto.to_view(part["V"].astype(float)[part["F"]])
+        e = np.array([x[1] for x in uvs[j]])
+        rw = np.array([x[2] for x in uvs[j]])
+        uv = np.stack([(e[..., 0] + rw[:, None]) / rows, e[..., 1]], -1)
+        m = dict(V=h["V_local"], F=h["F"], N=h["N_local"], corner_uv=h["corner_uv"], face_row=h["face_row"])
+        ctr = proto.to_view(h["V_local"]).mean(0)
+        for clay in (None, (0.66, 0.64, 0.61)):
+            og = (tris, proto.flat_normals(tris), uv, np.broadcast_to(np.array(clay or (0, 0, 0), float), tris.shape).copy(),
+                  clay is None)
+            tiles = []
+            for vname, offv in (("x+", (520, 0, 0)), ("x-", (-520, 0, 0)), ("z+", (0, 0, 520)), ("z-", (0, 0, -520)),
+                                ("3/4", (370, 120, 370))):
+                for name, items in (("original", [og]), ("sculpted", mesh_items([m], rows, clay))):
+                    im = Image.fromarray(r.frame(items, ctr + np.array(offv), ctr))
+                    ImageDraw.Draw(im).text((5, 5), f"part {j} {name} {vname}", fill=(240, 240, 120))
+                    tiles.append(np.asarray(im))
+            out.append(np.hstack(tiles))
+    Image.fromarray(np.vstack(out)).save(path)
+
+
+def preview_weapons(export_dir, weapons, emd, pages, path):
+    from PIL import Image, ImageDraw
+    tex, rows = page_atlas(emd, pages)
+    r = proto.Renderer(300, 300, tex)
+    out = []
+    for name, m in weapons.items():
+        o = load_engine_obj(Path(export_dir) / f"{name}_source.obj")
+        tris = proto.to_view(o["tris"])
+        uv = np.stack([o["uv"][..., 0] / rows, o["uv"][..., 1]], -1)
+        og = (tris, proto.flat_normals(tris), uv, np.zeros_like(tris), True)
+        mm = dict(V=m["V_local"], F=m["F"], N=m["N_local"], corner_uv=m["corner_uv"], face_row=m["face_row"])
+        ctr = proto.to_view(o["tris"][weapon_hand_faces(o)]).reshape(-1, 3).mean(0)
+        tiles = []
+        for vname, offv in (("front", (0, 0, 520)), ("back", (0, 0, -520)), ("side", (520, 0, 0)), ("3/4", (370, 120, 370))):
+            for label, items in (("original", [og]), ("sculpted", mesh_items([mm], rows))):
+                im = Image.fromarray(r.frame(items, ctr + np.array(offv), ctr))
+                ImageDraw.Draw(im).text((4, 4), f"{name} {label} {vname}", fill=(240, 240, 120))
+                tiles.append(np.asarray(im))
+        out.append(np.hstack(tiles))
+    Image.fromarray(np.vstack(out)).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--emd", required=True)
@@ -705,6 +1192,7 @@ def main():
     ap.add_argument("--pages", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--stage", default="all", choices=["face", "all"])
+    ap.add_argument("--weapon-export", help="engine OBJ exports of the weapon files' hand parts (w*_source.obj)")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -713,14 +1201,37 @@ def main():
     uvs = proto.engine_uvs(emd, args.export_dir)
     log = {}
     face = sculpt_face(emd, gr, uvs, args.reference, log)
-    meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face]
-    sculpt = dict(gr, meshes=meshes)
+    from PIL import Image
+    tex, rows = page_atlas(emd, args.pages)
+    page0 = (np.clip(tex[:, : tex.shape[1] // rows, :3], 0, 1) * 255).astype(np.uint8)
+    page0 = np.asarray(Image.fromarray(page0).resize((int(PAGE), int(PAGE))))
+    hands, layout = {}, {}
+    for j in (LEFT_HAND, RIGHT_HAND):
+        hands[j], layout[j] = sculpt_hand(emd, j, uvs, args.reference, page0, log)
     stem = emd.path.stem.lower()
+    # the weapon files' hand parts (exported by the game with
+    # RE1_ENTITY_OBJ_EXPORT_DIR while each weapon was equipped)
+    weapons = {}
+    if args.weapon_export:
+        for f in sorted(Path(args.weapon_export).glob("w*_source.obj")):
+            mesh, elements = sculpt_weapon_hand(f, args.reference, page0, layout[RIGHT_HAND], log)
+            name = f.name.split("_source")[0]
+            write_r1mesh(mesh, out / f"{name}.r1mesh", elements)
+            weapons[name] = mesh
+    # the free hand joins the skin; the weapon hand stays a rigid TMD part
+    # (the weapon file swaps it), so it ships as that object's replacement
+    write_r1mesh(hands[RIGHT_HAND], out / f"{stem}_{emd.tmd + 12 + RIGHT_HAND * 28:08x}.r1mesh")
+    meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}")] + \
+        [face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
+    sculpt = dict(gr, meshes=meshes)
     (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
     log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")
     log["total_tris"] = int(sum(len(m["F"]) for m in meshes))
     (out / f"{stem}-sculpt.json").write_text(json.dumps(log, indent=2))
     preview_head(emd, gr, face, uvs, args.pages, out / f"{stem}-face.png")
+    preview_hands(emd, uvs, hands, args.pages, out / f"{stem}-hands.png")
+    if weapons:
+        preview_weapons(args.weapon_export, weapons, emd, args.pages, out / f"{stem}-weapon-hands.png")
     print(json.dumps({k: v for k, v in log.items() if k != "skin"}, indent=2)[:2000])
 
 

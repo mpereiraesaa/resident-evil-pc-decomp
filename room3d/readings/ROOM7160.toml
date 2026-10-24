@@ -2,7 +2,7 @@
 # with thin dark pilasters, a dark beamed ceiling, large grey-green stone
 # tiles. Tall dark bookcases: a long double-sided island in the middle, one
 # along the west wall, two spurs off the west wall, one against the north
-# wall; a reading desk in the north-east corner and a small red stool (the side
+# wall; a reading desk in the north-east corner, two pendant lamps on long rods and a small red stool (the side
 # table the art shows by the desk is folded into the desk: it had no collision). Blue panelled door on the east wall, dark doors on the west wall
 # (south end) and the north wall. From ROOM7160.RDT collision and its seven
 # backgrounds.
@@ -53,6 +53,16 @@ material = "velvet"
 texture = "velvet-crimson"
 tile = 400
 gain = 0.8
+[[exemplar]]        # the pendants' dark iron and frosted shades
+material = "lacquer"
+texture = "black-enamel"
+tile = 400
+gain = 1.0
+[[exemplar]]
+material = "glass.lamp"
+texture = "opal-glass"
+tile = 400
+gain = 1.0
 [[exemplar]]
 material = "door"
 texture = "mahogany"
@@ -79,6 +89,8 @@ books = [0.18, 0.11, 0.07]
 "door.blue" = [0.16, 0.24, 0.52]
 door = [0.22, 0.10, 0.07]
 velvet = [0.48, 0.10, 0.10]
+lacquer = [0.06, 0.06, 0.06]
+"glass.lamp" = [0.85, 0.85, 0.82]
 
 [lighting]
 ambient = [0.17, 0.16, 0.14]
@@ -203,13 +215,30 @@ material = "wood"
 omit = ["east"]
 boxes = [[13992, 8600, 14112, 8700, -5400, 0], [13992, 12300, 14112, 12400, -5400, 0], [1962, 6000, 2082, 6100, -5400, 0], [1962, 10000, 2082, 10100, -5400, 0], [5300, 15684, 5400, 15804, -5400, 0], [9900, 15684, 10000, 15804, -5400, 0]]
 
-[[light]]
-at = [10000, -4600, 9000]
-color = [1.0, 0.94, 0.82]
-strength = 0.4
-reach = 9000
-[[light]]
-at = [4000, -4600, 9000]
-color = [1.0, 0.94, 0.82]
+# The two pendant lamps the sources show hanging under the beams.
+[[chandelier]]       # a pendant lamp on a long rod (cam 0: the rod cast from ceiling to its foot, x 8550 z 5550)
+style = "candle"
+at = [8550, 5550]
+y = -4350
+radius = 200
+arms = 3
+shades = true
+material = "lacquer"
+wax = "glass.lamp"
+ceiling = -5400
 strength = 0.3
 reach = 7000
+
+[[chandelier]]       # a pendant lamp on a long rod (cam 0: the rod cast from ceiling to its foot, x 6000 z 5600)
+style = "candle"
+at = [6000, 5600]
+y = -4350
+radius = 200
+arms = 3
+shades = true
+material = "lacquer"
+wax = "glass.lamp"
+ceiling = -5400
+strength = 0.3
+reach = 7000
+

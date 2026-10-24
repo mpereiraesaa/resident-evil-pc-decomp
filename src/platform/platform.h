@@ -39,6 +39,13 @@ void plat_key_flush(void);
 // Milliseconds since boot, monotonic. Replaces timeGetTime().
 DWORD plat_time_ms(void);
 
+// Port-only profiling clock: fractional monotonic milliseconds from a fixed
+// process-local origin. Does not wrap at DWORD uptime or use calendar time.
+// Returns NaN if the native counter is unavailable; never mixes clock bases.
+// Native wide counters stay inside the platform layer. Result is normalized
+// to binary64 so x87 register/storage precision cannot manufacture reversals.
+double plat_monotonic_ms(void);
+
 // ---------------------------------------------------------------------------
 // Filesystem
 // ---------------------------------------------------------------------------

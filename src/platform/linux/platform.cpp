@@ -20,9 +20,11 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <time.h>
 
 #include <string>
 #include <unordered_map>
+#include <limits>
 
 // ---------------------------------------------------------------------------
 // Keyboard
@@ -168,6 +170,30 @@ void plat_key_flush(void)
 DWORD plat_time_ms(void)
 {
     return (DWORD)SDL_GetTicks();
+}
+
+// Port-only native profiling clock, independent of SDL initialization,
+// calendar adjustments and DWORD uptime wrap. POSIX reports failure explicitly.
+double plat_monotonic_ms(void)
+{
+    struct Clock {
+        timespec origin = {};
+        bool valid;
+        Clock() : valid(clock_gettime(CLOCK_MONOTONIC, &origin) == 0) {}
+    };
+    static const Clock clock;
+    timespec now;
+    if (!clock.valid || clock_gettime(CLOCK_MONOTONIC, &now) != 0 ||
+        now.tv_sec < clock.origin.tv_sec ||
+        (now.tv_sec == clock.origin.tv_sec && now.tv_nsec < clock.origin.tv_nsec))
+        return std::numeric_limits<double>::quiet_NaN();
+    // Native seconds/nanoseconds are subtracted before conversion; no wall
+    // epoch, wide-counter ABI or clock-source fallback reaches game code.
+    const auto seconds = now.tv_sec - clock.origin.tv_sec;
+    const long nanoseconds = now.tv_nsec - clock.origin.tv_nsec;
+    const volatile double milliseconds = static_cast<double>(seconds) * 1000.0 +
+                                         static_cast<double>(nanoseconds) / 1000000.0;
+    return milliseconds;
 }
 
 // ---------------------------------------------------------------------------

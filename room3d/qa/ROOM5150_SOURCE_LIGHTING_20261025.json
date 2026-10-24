@@ -1,0 +1,15 @@
+{
+  "status": "private offscreen-shaft-light candidate; native review pending",
+  "owner_obj_sha256": "19cbd43f67b63137b5ce010ba7f9d11eee9e8a6eb61e588a18b708348febf703",
+  "owner_cameras_sha256": "d56006ad19e7fe6935831f67d6e0e63558d554e5d696ba4ca5a4d1dc274f0f98",
+  "owner_reading_sha256": "fda98d7149b995651515a8d1b920557d7e18ddce5ff40b17504ea3144817a0fe",
+  "profile_sha256": "0444f3f54dbc61a1928c5dc0448588141415f3731aa55746273a9b75e3eb2d97",
+  "lights_sha256": "a871618a210aae2d02b3f11d7639f249ada09ebe2d15a05044f77440f65985d8",
+  "source_proof": "Original RC5150/1 warm overhead wash; the cage is open above and no fixture is visible. Retains the owner's one light.0 source at [4700,-3600,4500].",
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC5150.pak",
+      "sha256": "d6be79cfd492089576bdb0236a082953c7007c8885b9b855b04090fb1fcf690e"
+    }
+  ]
+}

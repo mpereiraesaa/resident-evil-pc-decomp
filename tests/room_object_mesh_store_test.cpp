@@ -5,6 +5,8 @@
 #include <fstream>
 #include <iterator>
 #include <iostream>
+// This isolated Store round trip never creates a skinned rig.
+void SkinnedEntity_RegisterSlot(void*,const char*,unsigned int) {}
 void* operator_new(size_t n) { return malloc(n); }
 void operator_delete(void* p) { free(p); }
 void TmdForgetModelGeometry(const void*) {}

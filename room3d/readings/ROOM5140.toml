@@ -6,28 +6,80 @@
 # (biohazard mat in front); an electrical panel over a low cabinet on the
 # leg's east wall, a low vented unit on the corridor wall east of the corner. Louvred vents high on the walls, a pipe
 # run along the top of the north wall, strip lights. Walls follow the
-# collision blocks (they line up with the skirtings in the block overlay);
-# the B.4 stencil is not modelled.
+# collision blocks (they line up with the skirtings in the block overlay).
 room = "ROOM5140"
 title = "Main lab entry"
 seed = 5200
 
-# Each door has one complete, unobstructed native view. Avoid mixing the
-# close-up/event angles across a single flat leaf or fading its lower edge.
-[projection_cameras]
-# Cameras 5/6 are doorway close-ups; their foreground door paints false dark
-# rectangles onto the corridor walls. The five room views cover the shell.
-concrete = [0, 1, 2, 3, 4]
-"double_door.lab" = [2]
-"grating.lift" = [0]
-
-[projection_sharpness]
-"double_door.lab" = 0.0
-"grating.lift" = 0.0
-
-[projection_fade]
-"double_door.lab" = 0.0
-"grating.lift" = 0.0
+# Materials first (build/qa-kit/GAME_GOAL.md): dark grey bolted wall panels
+# (lab-wall, panel seams drawn by the exemplar's grout), big grey floor
+# plates (lab-floor), a black ceiling, black enamel skirting and pipes.
+# Pictures (build/texgen/room5140.py): the XDR B4 lift gate (cam 0) and the
+# double door (cams 2, 4) rectified, the B.4 stencil (cam 0, lit like the
+# wall), the louvred vents and the biohazard mat drawn.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls: dark grey panels, seams (cams 0-6)
+material = "concrete"
+texture = "lab-wall"
+tile = 3200
+gain = 0.40
+contrast = 0.6
+grout = { width = 12, color = [18, 19, 21], every = 1600, tones = 0.06 }
+[[exemplar]]        # the floor: big grey plates (cams 0-4)
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 4800
+gain = 0.52
+contrast = 0.7
+grout = { width = 20, color = [30, 31, 34], every = 2400, tones = 0.04 }
+[[exemplar]]        # the ceiling, near black
+material = "concrete.ceiling"
+texture = "lab-wall-cool"
+tile = 3000
+gain = 0.12
+[[exemplar]]        # skirting, pipes
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the grating patches before the lift (cams 0, 1)
+material = "grating"
+texture = "lab-cage-pale"   # pale wire diamonds over the dark pit (cams 0, 1)
+tile = 700
+gain = 0.8
+[[exemplar]]        # frames, the electrical panel, the cabinet
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]
+material = "steel.panel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]
+material = "steel.vent"
+texture = "armour-steel"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # the call button's red housing
+material = "enamel.red"
+texture = "velvet-crimson"
+tile = 800
+gain = 0.9
+[[exemplar]]        # behind the door pictures
+material = "double_door.lab"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.4
+[[exemplar]]
+material = "grating.lift"
+texture = "lab-mesh"
+tile = 600
+gain = 0.5
 
 [shell]
 floor = 0
@@ -40,9 +92,9 @@ trim = "iron"
 cell = 800
 
 [materials]
-concrete = { color = [0.30, 0.30, 0.32], stains = 0.4, panels = 4 }
-"concrete.floor" = { color = [0.36, 0.36, 0.38], stains = 0.3, panels = 3 }
-"concrete.ceiling" = { color = [0.08, 0.08, 0.09], stains = 0.2 }
+concrete = [0.30, 0.30, 0.32]
+"concrete.floor" = [0.36, 0.36, 0.38]
+"concrete.ceiling" = [0.08, 0.08, 0.09]
 "double_door.lab" = [0.20, 0.20, 0.22]
 steel = [0.50, 0.50, 0.52]
 iron = [0.12, 0.12, 0.13]
@@ -65,16 +117,18 @@ floor_along = "x"
 
 [[door]]            # mesh lift gate, east end
 wall = "east"
-span = [8600, 11400]
-top = -3900
+span = [8450, 11550]
+top = -3950
 material = "grating.lift"
-frame = "steel"
+frame = "iron"
+art_picture = "gh-liftgate-5140"   # cam 0: X-braced frame over the mesh, the XDR B4 plate
 [[door]]            # red-lit double door, south wall of the leg
 wall = "south"
-span = [2600, 4600]
-top = -3400
+span = [2050, 5170]
+top = -3550
 material = "double_door.lab"
-frame = "steel"
+frame = "iron"
+art_picture = "gh-door-5140"   # cams 2, 4: two windows, the angled panel
 
 [[object]]          # light box over the lift gate
 kind = "wall_band"
@@ -86,8 +140,8 @@ rail = false
 [[object]]          # call button panel beside the gate
 kind = "wall_band"
 wall = "east"
-span = [7900, 8350]
-y = [-2600, -2000]
+span = [7660, 8160]
+y = [-3230, -2830]
 material = "enamel.red"
 rail = false
 [[object]]          # grating patches in the floor before the lift
@@ -113,14 +167,14 @@ material = "grating"
 kind = "wall_band"
 wall = "south"
 span = [3200, 4000]
-y = [-3800, -3550]
+y = [-4000, -3780]
 material = "glow.red"
 rail = false
-[[object]]          # biohazard mat before it
-kind = "box"
-box = [2900, 1926, 4300, 2900]
-top = -10
-bottom = 0
+[[object]]          # biohazard mat before it (cams 2, 4)
+kind = "rug"
+box = [2700, 1926, 4500, 3200]
+picture = "gh-mat-5140"
+art_light = true      # lit as the floor round it
 material = "enamel.red"
 [[object]]          # low cabinet on the leg's east wall
 kind = "box"
@@ -151,6 +205,8 @@ span = [8400, 9600]
 y = [-3500, -3000]
 material = "steel.vent"
 rail = false
+art = true
+picture = "gh-louvre-5140"
 [[object]]
 kind = "wall_band"
 wall = "west"
@@ -158,6 +214,8 @@ span = [10300, 11700]
 y = [-3500, -3000]
 material = "steel.vent"
 rail = false
+art = true
+picture = "gh-louvre-5140"
 [[object]]
 kind = "wall_band"
 wall = "north"
@@ -165,6 +223,8 @@ span = [2700, 4500]
 y = [-3300, -2900]
 material = "steel.vent"
 rail = false
+art = true
+picture = "gh-louvre-5140"
 [[object]]
 kind = "wall_band"
 wall = "west"
@@ -172,14 +232,30 @@ span = [3500, 5500]
 y = [-3800, -3000]
 material = "steel.vent"
 rail = false
+art = true
+picture = "gh-louvre-5140"
+[[object]]          # the B.4 stencil on the corridor's south wall (cam 0)
+kind = "wall_band"
+wall = "south"
+line = 7632
+span = [9600, 12800]          # its edges on the panel seams (every 1600) and the skirting top
+y = [-3200, -200]
+material = "concrete"
+rail = false
+art = true
+picture = "gh-b4-5140"
+picture_mirror = true         # a south wall
+art_light = true
 [[object]]          # pipes along the top of the north wall
 kind = "pipe"
+segments = 16
 from = [1986, -3700, 12300]
 to = [13950, -3700, 12300]
 radius = 110
 material = "iron"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [1986, -3950, 12150]
 to = [13950, -3950, 12150]
 radius = 90

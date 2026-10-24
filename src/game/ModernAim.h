@@ -1,6 +1,7 @@
 // Port addition; no original executable addresses.
 #pragma once
 struct Entity;
+struct HitShot;
 bool ModernAim_Active(void);
 void ModernAim_PrepareInput(void);
 void ModernAim_ApplyPose(void);
@@ -15,3 +16,6 @@ bool ModernAim_HasDamageOverride(void);
 bool ModernAim_HasShotgunBlast(unsigned int weaponId);
 // -1 classic effect, 0 flying, 1 world impact, 2 actor impact.
 int ModernAim_StepEffect(int slot, unsigned int weaponId);
+// The ray hit that selected `enemy` for the damage call in progress (point,
+// direction, joint). False when the last selection was another enemy.
+bool ModernAim_LastShot(Entity* enemy, HitShot* out);

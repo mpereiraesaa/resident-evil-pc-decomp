@@ -6,6 +6,9 @@
 #include "ModernGameplayTest.h"
 #include "TmdRenderer.h"
 #include "Profile.h"
+#include "ModernFx.h"
+#include "HitReaction.h"
+#include "Entities.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -196,6 +199,55 @@ void ModernGameplayTest_Update(void) {
             LoadEquippedWeaponAnimation((unsigned char)id,14,(unsigned int)g_animationBuffer,(unsigned int)g_animObjectBuffer);
             ENTITY=saved;
         }
+    } else if (!strcmp(op,"hit") && fields>=7) {
+        // Port-only visual fixture: the hit response (flinch, hit-stop,
+        // blood, wound) for enemy a at joint b with weapon slot c, shot from
+        // the player's chest. No damage, no AI change.
+        int index=(int)a,joint=(int)b;
+        if (index>=0 && index<30 && g_EnemiesList[index].status_flags && g_EnemiesList[index].jointsStructs &&
+            joint>=0 && joint<g_EnemiesList[index].jointCount) {
+            Entity& e=g_EnemiesList[index];
+            Entity* saved=ENTITY;ENTITY=&e;EntityComputeJointWorldMatrices(*(unsigned short*)&e.pad_ca);ENTITY=saved;
+            const int* jt=e.jointsStructs[joint].world.t;
+            const int* pt=g_playerEntity.scaMatrixData.localMatrix.t;
+            float from[3]={(float)pt[0],(float)pt[1]-1350.0f,(float)pt[2]};
+            HitShot shot={};
+            shot.valid=true;shot.precise=true;shot.joint=joint;
+            float d[3]={jt[0]-from[0],jt[1]-from[1],jt[2]-from[2]};
+            float len=std::sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
+            for (int k=0;k<3;++k) {shot.dir[k]=d[k]/(len>1?len:1);shot.point[k]=jt[k]-shot.dir[k]*60.0f;}
+            shot.distance=len;
+            HitReaction_Impact(&e,(unsigned int)c,shot,false,false);
+            dbg_printf("[gameplay-test] hit enemy=%d joint=%d weapon=%d at=(%d,%d,%d)\n",index,joint,(int)c,jt[0],jt[1],jt[2]);
+        }
+    } else if (!strcmp(op,"fx") && fields>=8) {
+        // Port-only effect fixture: kind a at (forward b, height c, right d)
+        // from the player, along the player's facing.
+        const int* t=g_playerEntity.scaMatrixData.localMatrix.t;
+        float yaw=(g_playerEntity.directionAngle&4095)*(6.2831853f/4096.0f);
+        float fwd[3]={std::cos(yaw),0,-std::sin(yaw)}, right[3]={std::sin(yaw),0,std::cos(yaw)};
+        float p[3]={t[0]+fwd[0]*b+right[0]*d,t[1]-c,t[2]+fwd[2]*b+right[2]*d};
+        float back[3]={-fwd[0],0,-fwd[2]},up[3]={0,-1,0};
+        float floorY=(float)t[1];
+        switch ((int)a) {
+        case 1: ModernFx::BloodHit(p,back,1.0f,ModernFx::kBloodRed,floorY); break;
+        case 2: ModernFx::BloodBurst(p,3.0f,ModernFx::kBloodRed,floorY); break;
+        case 3: ModernFx::Sparks(p,back,2.0f,floorY); break;
+        case 4: ModernFx::Smoke(p,300.0f,1.0f,3.0f); break;
+        case 5: ModernFx::Fire(p,220.0f,6.0f,floorY); break;
+        case 6: ModernFx::Explosion(p,1.0f,floorY); break;
+        case 7: ModernFx::BloodHit(p,back,3.0f,ModernFx::kBloodGreen,floorY); break;
+        case 8: {   // projection check: a glow marker on the player's head joint
+            if (g_playerEntity.jointsStructs && g_playerEntity.jointCount>1) {
+                const int* h=g_playerEntity.jointsStructs[1].world.t;
+                float hp[3]={(float)h[0],(float)h[1],(float)h[2]};
+                ModernFx::MuzzleFlash(hp,back,3.0f);
+                p[0]=hp[0];p[1]=hp[1];p[2]=hp[2];
+            }
+            break;
+        }
+        }
+        dbg_printf("[gameplay-test] fx kind=%d at=(%.0f,%.0f,%.0f)\n",(int)a,p[0],p[1],p[2]);
     } else if (!strcmp(op,"room-source") && fields>=5) {
         Room3D_SetSourceView(a!=0);
     } else if (!strcmp(op,"capture")) {

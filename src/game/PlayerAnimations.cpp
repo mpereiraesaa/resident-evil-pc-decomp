@@ -1328,10 +1328,16 @@ unsigned int Joint_move(char reverse, unsigned int animHeader, unsigned int anim
 // one slot per frame (each gets a progressively earlier frame).
 // Returns: slot index (0-63) on success, 0xFF on failure.
 // ============================================================================
+// Port addition: set by apply_weapon_damage around the post-hit callbacks
+// while ModernFx draws the blood, so the original blood billboards are
+// replaced rather than doubled.
+bool g_modernFxSuppressBillboards = false;
+
 unsigned char Effect_CreateBillboard(
     unsigned char type, unsigned char depthGroup, short yaw,
     void* spriteInfo, void* pos, char lightFactor)
 {
+    if (g_modernFxSuppressBillboards) return type;
     if (g_freeEffectSlots == 0) return type;
 
     bool needAnimLookup = true;

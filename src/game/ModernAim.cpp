@@ -2,6 +2,7 @@
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "ModernAim.h"
+#include "HitReaction.h"
 #include "ModernGameplayTest.h"
 #include "entities/EntityCommon.h"
 #include "ModernGameplayMath.h"
@@ -90,6 +91,18 @@ struct ShotgunBlast {bool active;int stage,room;Vec3 muzzle,direction;float rang
 ShotgunBlast s_shotgun={};
 bool s_damageOverride=false;
 Hit s_damageHit={NULL,0,-1};
+// The ray that selected the current damage target (HitReaction reads it).
+HitShot s_lastShot={};
+void RememberShot(const Hit& hit,Vec3 origin,Vec3 dir) {
+    s_lastShot={};
+    if (!hit.enemy) return;
+    Vec3 p=origin+dir*hit.distance;
+    s_lastShot.valid=true;s_lastShot.precise=hit.part>=0;s_lastShot.joint=hit.part<0?0:hit.part;
+    s_lastShot.point[0]=p.x;s_lastShot.point[1]=p.y;s_lastShot.point[2]=p.z;
+    s_lastShot.dir[0]=dir.x;s_lastShot.dir[1]=dir.y;s_lastShot.dir[2]=dir.z;
+    s_lastShot.distance=hit.distance;
+}
+Entity* s_lastShotEnemy=NULL;
 Hit Trace(Vec3 origin, Vec3 dir, float limit) {
     Hit result={NULL,WorldHit(origin,dir,limit),-1};
     for (int i=0;i<30;++i) {
@@ -208,13 +221,18 @@ void HitFlags(const Hit& hit) {
 }
 }
 bool ModernAim_HasDamageOverride(void) {return s_damageOverride;}
+bool ModernAim_LastShot(Entity* enemy,HitShot* out) {
+    if (!enemy || enemy!=s_lastShotEnemy || !s_lastShot.valid) return false;
+    *out=s_lastShot;
+    return true;
+}
 bool ModernAim_HasShotgunBlast(unsigned int weaponId) {
     unsigned int frame=g_playerEntity.animation_frame_id;
     return PlayerControlsAim() && weaponId==3 && s_shotgun.active && s_shotgun.stage==g_stageId && s_shotgun.room==g_roomId &&
         g_playerEntity.equippedWeaponId==3 && g_playerEntity.action_behavior==0x14 && (frame==7 || frame==9);
 }
 Entity* ModernAim_SelectTarget(unsigned int weaponId) {
-    if (s_damageOverride) {HitFlags(s_damageHit);return s_damageHit.enemy;}
+    if (s_damageOverride) {HitFlags(s_damageHit);s_lastShotEnemy=s_damageHit.enemy;return s_damageHit.enemy;}
     Vec3 muzzle,direction;
     float range;
     if (ModernAim_HasShotgunBlast(weaponId)) {
@@ -227,6 +245,7 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
         }
     }
     Hit hit={NULL,range,-1};
+    Vec3 hitDir=direction;
     if (weaponId!=3) hit=Trace(muzzle,direction,range);
     if (weaponId==3) {
         // The original blast has three damage passes (frames 5, 7, 9).
@@ -237,20 +256,28 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
                      g_playerEntity.animation_frame_id==9?0.07f:0.0f;
         Vec3 side=Unit(Cross(direction,{0,1,0})),vertical=Unit(Cross(side,direction));
         Hit selected={NULL,range,-1};bool selectedDamageable=false;
+        Vec3 selectedDir=direction;
         for (int pellet=-1;pellet<=1;++pellet) {
-            Hit sample=Trace(muzzle,Unit(direction+side*spread+vertical*(pellet*0.026f)),range);
+            Vec3 pelletDir=Unit(direction+side*spread+vertical*(pellet*0.026f));
+            Hit sample=Trace(muzzle,pelletDir,range);
             bool damageable=sample.enemy && sample.enemy->hit_state==0;
+            if (sample.enemy) {
+                // every pellet that lands bleeds, whichever one deals the damage
+                RememberShot(sample,muzzle,pelletDir);
+                HitReaction_PelletBlood(sample.enemy,s_lastShot);
+            }
             // Every pellet stops at its nearest obstruction. Another pellet
             // can pass beside a reacting actor and strike a different target.
             if (sample.enemy && ((!selected.enemy) || (damageable && !selectedDamageable) ||
                 (damageable==selectedDamageable && sample.distance<selected.distance))) {
-                selected=sample;selectedDamageable=damageable;
+                selected=sample;selectedDamageable=damageable;selectedDir=pelletDir;
             }
         }
-        hit=selected;
+        hit=selected;hitDir=selectedDir;
         dbg_printf("[modern-aim] shotgun frame=%u strip=%.2f rays=3\n",g_playerEntity.animation_frame_id,spread);
     }
     HitFlags(hit);
+    RememberShot(hit,muzzle,hitDir);s_lastShotEnemy=hit.enemy;
     dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f flags=%02X\n",
         weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance,g_playerEntity.flags);
     return hit.enemy;
@@ -327,6 +354,7 @@ int ModernAim_StepEffect(int slot,unsigned int weaponId) {
     flight.active=false;
     if (hit.enemy) {
         unsigned char flags=g_playerEntity.flags;
+        RememberShot(hit,flight.previous,direction);
         s_damageOverride=true;s_damageHit=hit;
         apply_weapon_damage(weaponId);
         s_damageOverride=false;g_playerEntity.flags=flags;

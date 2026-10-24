@@ -165,6 +165,8 @@
     <ClCompile Include="src\game\QaReport.cpp" />
     <ClCompile Include="src\game\Profile.cpp" />
     <ClCompile Include="src\game\ModernAim.cpp" />
+    <ClCompile Include="src\game\ModernFx.cpp" />
+    <ClCompile Include="src\game\HitReaction.cpp" />
     <ClCompile Include="src\game\ModernStairs.cpp" />
     <ClCompile Include="src\game\ModernLayout.cpp" />
     <ClCompile Include="src\game\ModernGameplayTest.cpp" />

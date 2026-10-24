@@ -1,0 +1,792 @@
+// Port addition; no original executable addresses. See ModernFx.h.
+#include "ModernFx.h"
+#include "../Globals.h"
+#include "Entities.h"
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <cstdint>
+
+extern float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistance, int which);
+
+namespace ModernFx {
+namespace {
+
+// ---------------------------------------------------------------- helpers --
+struct V3 { float x, y, z; };
+inline V3 operator+(V3 a, V3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+inline V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+inline V3 operator*(V3 a, float s) { return {a.x * s, a.y * s, a.z * s}; }
+inline float Dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline V3 Cross(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+inline float Len(V3 a) { return std::sqrt(Dot(a, a)); }
+inline V3 Unit(V3 a) { float l = Len(a); return l > 1e-6f ? a * (1.0f / l) : V3{0, 0, 1}; }
+inline V3 Load(const float p[3]) { return {p[0], p[1], p[2]}; }
+
+// Own generator: the original logic's rand() sequence must stay untouched.
+uint32_t s_seed = 0x9E3779B9u;
+inline float Rnd() {
+    s_seed ^= s_seed << 13; s_seed ^= s_seed >> 17; s_seed ^= s_seed << 5;
+    return (s_seed & 0xFFFFFF) / 16777216.0f;
+}
+inline float Rnd(float a, float b) { return a + (b - a) * Rnd(); }
+V3 RandomUnit() {
+    float z = Rnd(-1, 1), a = Rnd(0, 6.2831853f), r = std::sqrt(1 - z * z);
+    return {r * std::cos(a), r * std::sin(a), z};
+}
+// A direction within `spread` (radians-ish) of d.
+V3 Cone(V3 d, float spread) { return Unit(d + RandomUnit() * std::tan(std::fmin(spread, 1.4f))); }
+
+const float kGravity = 15000.0f;   // units/s^2, Y down (~9.4 m/s^2)
+
+// Atlas cells (4x4 of 64 px in a 256 px texture).
+enum Cell {
+    kDroplet = 0, kStreak = 1, kMist = 2, kSplatA = 3, kSplatB = 4, kSplatC = 5, kWound = 6, kPool = 7,
+    kSpark = 8, kSmoke = 9, kFlame0 = 10, kFireball = 14, kGlow = 15
+};
+
+const float kBloodRGB[4][3] = {
+    {0.55f, 0.035f, 0.03f},  // red
+    {0.30f, 0.02f, 0.015f},  // dark red
+    {0.20f, 0.33f, 0.06f},   // green (hunter)
+    {0.42f, 0.36f, 0.08f},   // yellow (insects, plants)
+};
+
+enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32 };
+
+struct Particle {
+    V3 p, v;
+    float age, life;
+    float size0, size1;
+    float rot, spin;
+    float c0[3], c1[3];
+    float a0, a1;
+    float drag, gravity;
+    float floorY;
+    int cell, blend, flags, color;
+    bool alive;
+};
+
+struct Decal {
+    V3 p, n, u, w;           // centre, normal, half-axes (world)
+    float age, life, grow;   // grow: seconds to reach full size (0 = instant)
+    float rgb[3], alpha;
+    int cell, blend;
+    // attachment (wounds): joint-local point and normal
+    Entity* ent; int joint; V3 local, localN;
+    V3 prevP, curP; bool attached, hasPrev;
+    bool alive;
+};
+
+struct Emitter {          // continuous fire
+    V3 p; float size, until, accum, floorY; bool alive;
+};
+
+const int kMaxParticles = 2048, kMaxDecals = 400, kMaxEmitters = 16;
+Particle s_parts[kMaxParticles];
+Decal s_decals[kMaxDecals];
+Emitter s_emit[kMaxEmitters];
+int s_partCursor = 0, s_decalCursor = 0;
+float s_time = 0;
+float s_ambient[3] = {1, 1, 1};
+Stats s_stats = {};
+
+struct PendingPool { Entity* ent; int color; float floorY, at; bool alive; };
+PendingPool s_pools[16];
+
+Particle& NewParticle() {
+    // Reuse a dead slot near the cursor; else overwrite the oldest-ish one.
+    for (int k = 0; k < kMaxParticles; ++k) {
+        Particle& q = s_parts[(s_partCursor + k) % kMaxParticles];
+        if (!q.alive) { s_partCursor = (s_partCursor + k + 1) % kMaxParticles; std::memset(&q, 0, sizeof q); q.alive = true; return q; }
+    }
+    Particle& q = s_parts[s_partCursor];
+    s_partCursor = (s_partCursor + 1) % kMaxParticles;
+    std::memset(&q, 0, sizeof q); q.alive = true;
+    return q;
+}
+
+Decal& NewDecal() {
+    for (int k = 0; k < kMaxDecals; ++k) {
+        Decal& d = s_decals[(s_decalCursor + k) % kMaxDecals];
+        if (!d.alive) { s_decalCursor = (s_decalCursor + k + 1) % kMaxDecals; std::memset(&d, 0, sizeof d); d.alive = true; return d; }
+    }
+    // Full: recycle the oldest unattached decal.
+    int oldest = -1; float best = -1;
+    for (int k = 0; k < kMaxDecals; ++k)
+        if (!s_decals[k].attached && s_decals[k].age > best) { best = s_decals[k].age; oldest = k; }
+    Decal& d = s_decals[oldest < 0 ? 0 : oldest];
+    std::memset(&d, 0, sizeof d); d.alive = true;
+    return d;
+}
+
+void SetColor(float out[3], const float in[3], float scale) {
+    out[0] = in[0] * scale; out[1] = in[1] * scale; out[2] = in[2] * scale;
+}
+
+// Tangent half-axes for a decal of half-size s on plane n, rotated by a,
+// stretched by `stretch` along the in-plane direction of `along`.
+void DecalAxes(Decal& d, V3 n, float s, float a, V3 along, float stretch) {
+    V3 ref = std::fabs(n.y) < 0.9f ? V3{0, 1, 0} : V3{1, 0, 0};
+    V3 t = Unit(Cross(n, ref));
+    V3 b = Cross(n, t);
+    V3 inPlane = along - n * Dot(along, n);
+    if (Len(inPlane) > 1e-3f && stretch > 1.0f) {
+        t = Unit(inPlane); b = Cross(n, t);
+        d.u = t * (s * stretch); d.w = b * s;
+        return;
+    }
+    float c = std::cos(a), sn = std::sin(a);
+    d.u = (t * c + b * sn) * s;
+    d.w = (b * c - t * sn) * s;
+}
+
+void Splat(V3 at, V3 n, float size, V3 vel, int color, int cellHint) {
+    Decal& d = NewDecal();
+    d.n = Unit(n);
+    d.p = at + d.n * 1.5f;
+    float speed = Len(vel);
+    DecalAxes(d, d.n, size, Rnd(0, 6.2831853f), vel, 1.0f + speed / 4000.0f);
+    d.life = Rnd(40, 55);
+    d.grow = 0.06f;
+    int shade = color == kBloodRed ? 1 : color;     // dried blood darker on the floor
+    SetColor(d.rgb, kBloodRGB[shade], Rnd(0.8f, 1.0f));
+    d.alpha = Rnd(0.82f, 0.95f);
+    d.cell = cellHint >= 0 ? cellHint : kSplatA + (int)(Rnd() * 2.99f);
+    d.blend = kAlpha;
+    s_stats.landed++;
+}
+
+// Find the surface normal around a ray hit by casting two neighbouring rays.
+V3 SurfaceNormal(V3 origin, V3 dir, float t) {
+    V3 hit = origin + dir * t;
+    V3 a = Unit(Cross(dir, std::fabs(dir.y) < 0.9f ? V3{0, 1, 0} : V3{1, 0, 0}));
+    V3 b = Cross(dir, a);
+    float o1[3] = {origin.x + a.x * 6, origin.y + a.y * 6, origin.z + a.z * 6};
+    float o2[3] = {origin.x + b.x * 6, origin.y + b.y * 6, origin.z + b.z * 6};
+    float dd[3] = {dir.x, dir.y, dir.z};
+    float t1 = Room3D_Raycast(o1, dd, t + 200.0f, 1);
+    float t2 = Room3D_Raycast(o2, dd, t + 200.0f, 1);
+    V3 n = dir * -1.0f;
+    if (t1 < t + 200.0f && t2 < t + 200.0f) {
+        V3 h1 = Load(o1) + dir * t1, h2 = Load(o2) + dir * t2;
+        V3 c = Cross(h1 - hit, h2 - hit);
+        if (Len(c) > 1e-3f) n = Unit(c);
+    }
+    if (Dot(n, dir) > 0) n = n * -1.0f;
+    return n;
+}
+
+// ----------------------------------------------------------------- atlas --
+unsigned char s_atlas[256 * 256 * 4];
+bool s_atlasBuilt = false;
+
+float Hash2(int x, int y, int seed) {
+    uint32_t h = (uint32_t)(x * 374761393 + y * 668265263 + seed * 2147483647u);
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0f;
+}
+float ValueNoise(float x, float y, int seed) {
+    int xi = (int)std::floor(x), yi = (int)std::floor(y);
+    float fx = x - xi, fy = y - yi;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    float a = Hash2(xi, yi, seed), b = Hash2(xi + 1, yi, seed), c = Hash2(xi, yi + 1, seed), d = Hash2(xi + 1, yi + 1, seed);
+    return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+}
+float Fbm(float x, float y, int seed, int oct = 4) {
+    float s = 0, amp = 0.5f, f = 1;
+    for (int i = 0; i < oct; ++i) { s += ValueNoise(x * f, y * f, seed + i * 17) * amp; f *= 2; amp *= 0.5f; }
+    return s;
+}
+inline float Smooth(float e0, float e1, float x) {
+    float t = (x - e0) / (e1 - e0); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t);
+}
+
+void Put(int cell, int x, int y, float r, float g, float b, float a) {
+    int cx = (cell % 4) * 64 + x, cy = (cell / 4) * 64 + y;
+    unsigned char* p = s_atlas + (cy * 256 + cx) * 4;
+    auto q = [](float v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return (unsigned char)(v * 255.0f + 0.5f); };
+    p[0] = q(r); p[1] = q(g); p[2] = q(b); p[3] = q(a);
+}
+
+// Irregular splat: noisy outline, spikes, satellite drops; glossy centre.
+void BuildSplat(int cell, int seed, float radius, float spikes) {
+    float sat[6][3];
+    for (int i = 0; i < 6; ++i) {
+        float a = Hash2(i, 1, seed) * 6.2831853f, d = 0.62f + 0.3f * Hash2(i, 2, seed);
+        sat[i][0] = std::cos(a) * d; sat[i][1] = std::sin(a) * d; sat[i][2] = 0.04f + 0.06f * Hash2(i, 3, seed);
+    }
+    for (int y = 0; y < 64; ++y)
+        for (int x = 0; x < 64; ++x) {
+            float u = (x + 0.5f) / 32.0f - 1, v = (y + 0.5f) / 32.0f - 1;
+            float r = std::sqrt(u * u + v * v), ang = std::atan2(v, u);
+            float edge = radius * (0.82f + 0.3f * Fbm(std::cos(ang) * 2 + 3, std::sin(ang) * 2 + 3, seed, 3));
+            float spike = std::pow(std::fabs(std::sin(ang * 5 + seed)), 18.0f) * spikes;
+            float inside = 1 - Smooth(edge + spike - 0.03f, edge + spike + 0.03f, r);
+            for (int i = 0; i < 6; ++i) {
+                float dx = u - sat[i][0], dy = v - sat[i][1];
+                inside = std::fmax(inside, 1 - Smooth(sat[i][2] - 0.02f, sat[i][2] + 0.02f, std::sqrt(dx * dx + dy * dy)));
+            }
+            float shade = 0.72f + 0.28f * (1 - Smooth(0, edge, r)) + 0.08f * (Fbm(u * 4, v * 4, seed + 9) - 0.5f);
+            float rim = Smooth(edge - 0.12f, edge, r) * 0.25f;          // darker dried rim
+            Put(cell, x, y, shade - rim, shade - rim, shade - rim, inside);
+        }
+}
+
+void BuildAtlas() {
+    std::memset(s_atlas, 0, sizeof s_atlas);
+    for (int y = 0; y < 64; ++y)
+        for (int x = 0; x < 64; ++x) {
+            float u = (x + 0.5f) / 32.0f - 1, v = (y + 0.5f) / 32.0f - 1;
+            float r = std::sqrt(u * u + v * v);
+            // droplet: round, a small specular glint
+            float hl = std::exp(-((u + 0.3f) * (u + 0.3f) + (v + 0.3f) * (v + 0.3f)) * 18.0f);
+            Put(kDroplet, x, y, 0.8f + hl, 0.8f + hl, 0.8f + hl, 1 - Smooth(0.55f, 0.85f, r));
+            // streak: tapered capsule along u
+            float sv = std::fabs(v) / (0.42f * (1 - 0.6f * Smooth(-1, 1, u)));
+            Put(kStreak, x, y, 0.85f, 0.85f, 0.85f, (1 - Smooth(0.5f, 1.0f, sv)) * (1 - Smooth(0.8f, 1.0f, std::fabs(u))));
+            // mist: broken clumps of atomised drops, not a smooth ball
+            float n = Fbm(u * 3.5f + 7, v * 3.5f + 7, 11, 5);
+            float speck = Smooth(0.78f, 0.86f, Hash2(x, y, 5)) * 0.6f;
+            float clump = Smooth(0.42f, 0.72f, n + 0.25f * (1 - r));
+            Put(kMist, x, y, 0.65f + 0.35f * n, 0.65f + 0.35f * n, 0.65f + 0.35f * n,
+                std::exp(-r * r * 3.2f) * std::fmax(clump, speck * (1 - Smooth(0.5f, 0.9f, r))));
+            // wound: dark core, ragged red rim
+            float wr = r * (0.9f + 0.25f * Fbm(u * 5, v * 5, 23));
+            float core = 1 - Smooth(0.18f, 0.32f, wr);
+            Put(kWound, x, y, 0.85f - 0.75f * core, 0.85f - 0.75f * core, 0.85f - 0.75f * core, 1 - Smooth(0.55f, 0.75f, wr));
+            // pool: big smooth irregular blob, glossy
+            float ang = std::atan2(v, u);
+            float pe = 0.78f + 0.18f * Fbm(std::cos(ang) * 1.3f + 2, std::sin(ang) * 1.3f + 2, 31, 3);
+            float gloss = 0.15f * std::exp(-((u + 0.25f) * (u + 0.25f) + (v + 0.35f) * (v + 0.35f)) * 6.0f);
+            Put(kPool, x, y, 0.8f + gloss, 0.8f + gloss, 0.8f + gloss, 1 - Smooth(pe - 0.04f, pe + 0.02f, r));
+            // spark: hot core (premultiplied for additive)
+            float g = std::exp(-r * r * 14.0f) + 0.25f * std::exp(-r * r * 3.0f);
+            Put(kSpark, x, y, g, g, g, g);
+            // smoke: soft billowy puff
+            float sn2 = Fbm(u * 2.0f + 13, v * 2.0f + 5, 41, 5);
+            float sm = std::exp(-r * r * 2.2f) * Smooth(0.25f, 0.75f, sn2 + 0.35f * (1 - r));
+            Put(kSmoke, x, y, 0.55f + 0.45f * sn2, 0.55f + 0.45f * sn2, 0.55f + 0.45f * sn2, sm);
+            // fireball: noisy bright ball, colours baked (additive)
+            float fn = Fbm(u * 3 + 3, v * 3 + 9, 53, 5);
+            float fb = Smooth(1.0f, 0.2f, r + (0.5f - fn) * 0.5f);
+            Put(kFireball, x, y, fb * 1.0f, fb * (0.55f + 0.4f * fn), fb * 0.18f * fn, fb);
+            // glow: soft radial
+            float gl = std::exp(-r * r * 4.0f);
+            Put(kGlow, x, y, gl, gl, gl, gl);
+        }
+    BuildSplat(kSplatA, 101, 0.42f, 0.35f);
+    BuildSplat(kSplatB, 202, 0.36f, 0.5f);
+    BuildSplat(kSplatC, 303, 0.48f, 0.15f);
+    // flame frames: noise-distorted rising tongues, white-yellow core to red
+    for (int f = 0; f < 4; ++f)
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x) {
+                float u = (x + 0.5f) / 32.0f - 1, v = (y + 0.5f) / 32.0f - 1;   // v: -1 top .. 1 bottom
+                float rise = (1 - v) * 0.5f;                                   // 0 bottom .. 1 top
+                float n = Fbm(u * 3 + f * 1.7f, v * 2.2f + f * 2.3f, 61, 4);
+                float width = 0.55f * (1 - rise) + 0.08f;
+                float d = std::fabs(u + (n - 0.5f) * 0.6f * rise) / width;
+                float body = (1 - Smooth(0.55f, 1.0f, d)) * Smooth(1.0f, 0.75f, v) * (1 - Smooth(0.75f, 1.0f, rise + (n - 0.5f) * 0.4f));
+                float heat = body * (1 - rise * 0.7f);
+                Put(kFlame0 + f, x, y, body, body * (0.35f + 0.6f * heat), body * 0.15f * heat * heat, body);
+            }
+    s_atlasBuilt = true;
+}
+
+void CellUV(int cell, float uv[4][2]) {
+    const float inset = 0.5f / 256.0f;
+    float u0 = (cell % 4) * 0.25f + inset, v0 = (cell / 4) * 0.25f + inset;
+    float u1 = u0 + 0.25f - 2 * inset, v1 = v0 + 0.25f - 2 * inset;
+    uv[0][0] = u0; uv[0][1] = v0; uv[1][0] = u1; uv[1][1] = v0;
+    uv[2][0] = u1; uv[2][1] = v1; uv[3][0] = u0; uv[3][1] = v1;
+}
+
+// Joint frame convention of ModernAim's EntityHit: loaded vertices carry a
+// negated local Y; columns of the world matrix are (m0c, -m1c, m2c)/4096.
+void JointColumns(const MATRIX& m, V3 c[3]) {
+    for (int k = 0; k < 3; ++k) c[k] = {m.m[0][k] / 4096.0f, -m.m[1][k] / 4096.0f, m.m[2][k] / 4096.0f};
+}
+bool WorldToJoint(const MATRIX& m, V3 p, V3* local) {
+    V3 c[3]; JointColumns(m, c);
+    float det = Dot(c[0], Cross(c[1], c[2]));
+    if (std::fabs(det) < 1e-5f) return false;
+    V3 r[3] = {Cross(c[1], c[2]) * (1 / det), Cross(c[2], c[0]) * (1 / det), Cross(c[0], c[1]) * (1 / det)};
+    V3 d = p - V3{(float)m.t[0], (float)m.t[1], (float)m.t[2]};
+    *local = {Dot(r[0], d), Dot(r[1], d), Dot(r[2], d)};
+    return true;
+}
+V3 JointToWorld(const MATRIX& m, V3 l, bool vector) {
+    V3 c[3]; JointColumns(m, c);
+    V3 w = c[0] * l.x + c[1] * l.y + c[2] * l.z;
+    if (!vector) w = w + V3{(float)m.t[0], (float)m.t[1], (float)m.t[2]};
+    return w;
+}
+
+}  // namespace
+
+// =============================================================================
+int BloodColorFor(int id) {
+    switch (id) {
+    case 0x06: case 0x09: case 0x08: case 0x0E: case 0x0F: return kBloodGreen;   // hunter, chimera, plants
+    case 0x03: case 0x04: case 0x07: case 0x13: return kBloodYellow;             // spiders, wasp
+    case 0x0C: case 0x10: return kBloodDark;                                     // tyrant
+    default: return kBloodRed;
+    }
+}
+
+double Clock() {
+    // RE1_FX_TIMESCALE (tests and review captures only) slows the effects and
+    // hit reactions down so single frames show them mid-flight.
+    static double scale = -1, origin = 0;
+    using namespace std::chrono;
+    const double now = duration<double>(steady_clock::now().time_since_epoch()).count();
+    if (scale < 0) {
+        const char* e = std::getenv("RE1_FX_TIMESCALE");
+        scale = e ? std::atof(e) : 1.0;
+        if (!(scale > 0.001 && scale <= 1.0)) scale = 1.0;
+        origin = now;
+    }
+    return (now - origin) * scale;
+}
+
+bool Enabled() {
+    static int enabled = -1;
+    if (enabled < 0) {
+        const char* e = std::getenv("RE1_MODERN_FX");
+        enabled = (e && e[0] == '0') ? 0 : 1;
+    }
+    return enabled != 0;
+}
+
+void SetAmbient(float r, float g, float b) {
+    s_ambient[0] = 0.4f + 0.6f * std::fmin(r, 1.0f);
+    s_ambient[1] = 0.4f + 0.6f * std::fmin(g, 1.0f);
+    s_ambient[2] = 0.4f + 0.6f * std::fmin(b, 1.0f);
+}
+
+void ClearAll() {
+    for (auto& p : s_parts) p.alive = false;
+    for (auto& d : s_decals) d.alive = false;
+    for (auto& e : s_emit) e.alive = false;
+    for (auto& q : s_pools) q.alive = false;
+}
+
+Stats GetStats() {
+    Stats s = s_stats; s.particles = 0; s.decals = 0;
+    for (auto& p : s_parts) s.particles += p.alive;
+    for (auto& d : s_decals) s.decals += d.alive;
+    return s;
+}
+
+const unsigned char* AtlasPixels(int* w, int* h) {
+    if (!s_atlasBuilt) BuildAtlas();
+    *w = 256; *h = 256;
+    return s_atlas;
+}
+
+// ------------------------------------------------------------------- blood --
+void BloodHit(const float pp[3], const float dd[3], float power, int color, float floorY) {
+    if (!Enabled()) return;
+    V3 p = Load(pp), d = Unit(Load(dd));
+    const float* rgb = kBloodRGB[color & 3];
+    float k = std::fmax(0.5f, power);
+    // exit spray: fast, along the shot
+    int exitN = (int)(14 * k);
+    for (int i = 0; i < exitN; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + d * 15.0f; q.v = Cone(d, 0.38f) * (Rnd(2200, 5600) * (0.85f + 0.15f * k));
+        q.life = Rnd(0.5f, 1.1f); q.size0 = q.size1 = Rnd(14.0f, 30.0f) * (1 + 0.08f * k);
+        SetColor(q.c0, rgb, Rnd(0.75f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
+        q.a0 = q.a1 = Rnd(0.85f, 1.0f); q.drag = 0.6f; q.gravity = 1;
+        q.floorY = floorY; q.cell = kStreak; q.blend = kAlpha; q.flags = kStretch | kSplat; q.color = color;
+    }
+    // back spray toward the shooter: slower, smaller
+    int backN = (int)(12 * k);
+    for (int i = 0; i < backN; ++i) {
+        Particle& q = NewParticle();
+        q.p = p; q.v = Cone(d * -1.0f, 0.7f) * Rnd(900, 2800);
+        q.life = Rnd(0.35f, 0.8f); q.size0 = q.size1 = Rnd(12.0f, 24.0f);
+        SetColor(q.c0, rgb, Rnd(0.8f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
+        q.a0 = q.a1 = 0.9f; q.drag = 1.0f; q.gravity = 1;
+        q.floorY = floorY; q.cell = kStreak; q.blend = kAlpha; q.flags = kStretch | kSplat; q.color = color;
+    }
+    // heavy drops that fall close by
+    int dropN = (int)(3 * k);
+    for (int i = 0; i < dropN; ++i) {
+        Particle& q = NewParticle();
+        q.p = p; q.v = Cone(d, 1.0f) * Rnd(200, 900);
+        q.life = 1.5f; q.size0 = q.size1 = Rnd(22, 38);
+        SetColor(q.c0, rgb, 0.9f); SetColor(q.c1, rgb, 0.85f);
+        q.a0 = q.a1 = 1; q.drag = 0.3f; q.gravity = 1;
+        q.floorY = floorY; q.cell = kDroplet; q.blend = kAlpha; q.flags = kSplat; q.color = color;
+    }
+    // mist: a short-lived cloud of atomised blood
+    int mistN = 2 + (int)(1.5f * k);
+    for (int i = 0; i < mistN; ++i) {
+        Particle& q = NewParticle();
+        q.p = p - d * Rnd(15, 45); q.v = Cone(d * (i & 1 ? -1.0f : 1.0f), 0.7f) * Rnd(150, 500) + RandomUnit() * 80.0f;
+        q.life = Rnd(0.18f, 0.32f); q.size0 = Rnd(70, 120); q.size1 = Rnd(300, 440) * (0.8f + 0.25f * k);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-2, 2);
+        SetColor(q.c0, rgb, 0.8f); SetColor(q.c1, rgb, 0.5f);
+        q.a0 = Rnd(0.65f, 0.8f); q.a1 = 0; q.drag = 3.0f; q.gravity = 0.05f;
+        q.floorY = floorY; q.cell = kMist; q.blend = kAlpha; q.flags = kGrow; q.color = color;
+    }
+    // the impact splash: a burst of blood facing the camera at the entry,
+    // on the shooter's side so the target's own body does not hide it
+    for (int i = 0; i < 2; ++i) {
+        Particle& q = NewParticle();
+        q.p = p - d * 30.0f; q.v = d * -120.0f;
+        q.life = Rnd(0.12f, 0.2f); q.size0 = Rnd(90, 140) * (0.8f + 0.2f * k); q.size1 = q.size0 * Rnd(1.8f, 2.4f);
+        q.rot = Rnd(0, 6.28f);
+        SetColor(q.c0, rgb, 1.05f); SetColor(q.c1, rgb, 0.8f);
+        q.a0 = 0.95f; q.a1 = 0.0f; q.cell = kSplatA + i; q.blend = kAlpha; q.flags = kGrow; q.floorY = 1e9f; q.color = color;
+    }
+    s_stats.spawned += exitN + backN + dropN + mistN + 2;
+}
+
+void BloodBurst(const float pp[3], float power, int color, float floorY) {
+    if (!Enabled()) return;
+    V3 p = Load(pp);
+    const float* rgb = kBloodRGB[color & 3];
+    int n = (int)(40 * power);
+    for (int i = 0; i < n; ++i) {
+        Particle& q = NewParticle();
+        V3 dir = RandomUnit(); dir.y = dir.y * 0.6f - 0.35f;                 // mostly outwards and up
+        q.p = p; q.v = Unit(dir) * Rnd(1200, 6500);
+        q.life = Rnd(0.6f, 1.4f); q.size0 = q.size1 = Rnd(4, 14);
+        SetColor(q.c0, rgb, Rnd(0.75f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
+        q.a0 = q.a1 = 1; q.drag = 0.5f; q.gravity = 1;
+        q.floorY = floorY; q.cell = i % 3 ? kStreak : kDroplet; q.blend = kAlpha; q.flags = (i % 3 ? kStretch : 0) | kSplat; q.color = color;
+    }
+    for (int i = 0; i < 6; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + RandomUnit() * 30.0f; q.v = RandomUnit() * Rnd(200, 700);
+        q.life = Rnd(0.35f, 0.7f); q.size0 = 60; q.size1 = Rnd(220, 340);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-1.5f, 1.5f);
+        SetColor(q.c0, rgb, 1.0f); SetColor(q.c1, rgb, 0.6f);
+        q.a0 = 0.65f; q.a1 = 0; q.drag = 2.5f; q.gravity = 0.05f;
+        q.floorY = floorY; q.cell = kMist; q.blend = kAlpha; q.flags = kGrow; q.color = color;
+    }
+    s_stats.spawned += n + 6;
+}
+
+void Wound(Entity* ent, int joint, const float pp[3], const float dd[3], int color) {
+    if (!Enabled() || !ent || !ent->jointsStructs || joint < 0 || joint >= ent->jointCount) return;
+    const MATRIX& m = ent->jointsStructs[joint].world;
+    V3 local, ln;
+    V3 n = Unit(Load(dd)) * -1.0f;                  // the entry faces the shooter
+    if (!WorldToJoint(m, Load(pp) + n * 3.0f, &local)) return;
+    V3 c[3]; JointColumns(m, c);
+    // normal into joint space (columns are orthonormal up to scale)
+    ln = {Dot(c[0], n), Dot(c[1], n), Dot(c[2], n)};
+    int count = 0;
+    for (auto& d : s_decals) if (d.alive && d.attached && d.ent == ent) ++count;
+    if (count >= 12) return;
+    Decal& d = NewDecal();
+    d.attached = true; d.ent = ent; d.joint = joint; d.local = local; d.localN = Unit(ln);
+    d.n = n; d.p = d.curP = d.prevP = Load(pp);
+    float s = Rnd(18, 26);
+    DecalAxes(d, n, s, Rnd(0, 6.28f), {0, 0, 0}, 1);
+    d.life = 1e9f; d.grow = 0.05f;
+    SetColor(d.rgb, kBloodRGB[color & 3], 0.75f);
+    d.alpha = 1.0f; d.cell = kWound; d.blend = kAlpha;
+}
+
+void Pool(Entity* ent, int color, float floorY, float delay) {
+    if (!Enabled() || !ent) return;
+    for (auto& q : s_pools) if (q.alive && q.ent == ent) return;
+    for (auto& q : s_pools)
+        if (!q.alive) { q = {ent, color, floorY, s_time + delay, true}; return; }
+}
+
+void UpdateAttachments(Entity* ent) {
+    if (!ent || !ent->jointsStructs) return;
+    for (auto& d : s_decals) {
+        if (!d.alive || !d.attached || d.ent != ent || d.joint >= ent->jointCount) continue;
+        const MATRIX& m = ent->jointsStructs[d.joint].world;
+        d.prevP = d.hasPrev ? d.curP : JointToWorld(m, d.local, false);
+        d.curP = JointToWorld(m, d.local, false);
+        d.n = Unit(JointToWorld(m, d.localN, true));
+        d.hasPrev = true;
+    }
+}
+
+void ForgetEntity(Entity* ent) {
+    for (auto& d : s_decals) if (d.alive && d.attached && d.ent == ent) d.alive = false;
+    for (auto& q : s_pools) if (q.alive && q.ent == ent) q.alive = false;
+}
+
+// ---------------------------------------------------------- general effects --
+void Sparks(const float pp[3], const float nn[3], float power, float floorY) {
+    if (!Enabled()) return;
+    V3 p = Load(pp), n = Unit(Load(nn));
+    int count = (int)(10 * std::fmax(0.5f, power));
+    for (int i = 0; i < count; ++i) {
+        Particle& q = NewParticle();
+        q.p = p; q.v = Cone(n, 0.9f) * Rnd(1800, 6000);
+        q.life = Rnd(0.12f, 0.45f); q.size0 = Rnd(2.5f, 5); q.size1 = q.size0 * 0.5f;
+        q.c0[0] = 1.0f; q.c0[1] = 0.95f; q.c0[2] = 0.75f;
+        q.c1[0] = 1.0f; q.c1[1] = 0.35f; q.c1[2] = 0.05f;
+        q.a0 = 1; q.a1 = 0.2f; q.drag = 1.5f; q.gravity = 0.7f;
+        q.floorY = floorY; q.cell = kSpark; q.blend = kAdd; q.flags = kStretch | kBounce | kHot;
+    }
+    Particle& f = NewParticle();                     // flash
+    f.p = p + n * 6.0f; f.life = 0.07f; f.size0 = 40 * power; f.size1 = 70 * power;
+    f.c0[0] = 1; f.c0[1] = 0.85f; f.c0[2] = 0.55f; std::memcpy(f.c1, f.c0, sizeof f.c1);
+    f.a0 = 1; f.a1 = 0; f.cell = kGlow; f.blend = kAdd; f.flags = kGrow; f.floorY = floorY;
+    s_stats.spawned += count + 1;
+}
+
+void Smoke(const float pp[3], float size, float density, float life) {
+    if (!Enabled()) return;
+    V3 p = Load(pp);
+    int count = (int)(3 + 6 * density);
+    for (int i = 0; i < count; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + RandomUnit() * (size * 0.3f);
+        q.v = V3{0, -1, 0} * Rnd(120, 380) + RandomUnit() * Rnd(40, 160);
+        q.life = life * Rnd(0.7f, 1.2f); q.size0 = size * Rnd(0.4f, 0.7f); q.size1 = size * Rnd(1.6f, 2.6f);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-0.6f, 0.6f);
+        float g = Rnd(0.45f, 0.62f);
+        q.c0[0] = q.c0[1] = q.c0[2] = g; q.c1[0] = q.c1[1] = q.c1[2] = g * 0.85f;
+        q.a0 = Rnd(0.35f, 0.55f) * std::fmin(1.0f, density); q.a1 = 0; q.drag = 1.2f; q.gravity = -0.01f;
+        q.floorY = 1e9f; q.cell = kSmoke; q.blend = kAlpha; q.flags = kGrow;
+    }
+    s_stats.spawned += count;
+}
+
+void Fire(const float pp[3], float size, float seconds, float floorY) {
+    if (!Enabled()) return;
+    for (auto& e : s_emit)
+        if (!e.alive) { e = {Load(pp), size, s_time + seconds, 0, floorY, true}; return; }
+}
+
+void Explosion(const float pp[3], float power, float floorY) {
+    if (!Enabled()) return;
+    V3 p = Load(pp);
+    Particle& f = NewParticle();                     // white flash
+    f.p = p; f.life = 0.12f; f.size0 = 300 * power; f.size1 = 650 * power;
+    f.c0[0] = 1; f.c0[1] = 0.9f; f.c0[2] = 0.7f; std::memcpy(f.c1, f.c0, sizeof f.c1);
+    f.a0 = 1; f.a1 = 0; f.cell = kGlow; f.blend = kAdd; f.flags = kGrow; f.floorY = 1e9f;
+    int balls = (int)(14 * power);
+    for (int i = 0; i < balls; ++i) {               // fireball
+        Particle& q = NewParticle();
+        V3 dir = RandomUnit(); dir.y = -std::fabs(dir.y) * 0.8f;
+        q.p = p + dir * Rnd(0, 60 * power); q.v = dir * Rnd(500, 2200) * power;
+        q.life = Rnd(0.35f, 0.75f); q.size0 = Rnd(90, 170) * power; q.size1 = q.size0 * Rnd(1.8f, 2.8f);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-3, 3);
+        q.c0[0] = 1; q.c0[1] = 0.95f; q.c0[2] = 0.8f; q.c1[0] = 0.7f; q.c1[1] = 0.15f; q.c1[2] = 0.02f;
+        q.a0 = 1; q.a1 = 0; q.drag = 3.5f; q.gravity = -0.03f;
+        q.floorY = 1e9f; q.cell = kFireball; q.blend = kAdd; q.flags = kGrow | kHot;
+    }
+    const float up[3] = {0, -1, 0};
+    Sparks(pp, up, 2.5f * power, floorY);
+    for (int i = 0; i < 3; ++i) {                    // rising dark smoke
+        float sp[3] = {p.x + Rnd(-80, 80) * power, p.y - Rnd(0, 120) * power, p.z + Rnd(-80, 80) * power};
+        Smoke(sp, 260 * power, 1.0f, Rnd(1.8f, 3.2f));
+    }
+    if (floorY < 1e8f) {                             // scorch mark
+        Decal& d = NewDecal();
+        d.n = {0, -1, 0}; d.p = {p.x, floorY - 2, p.z};
+        DecalAxes(d, d.n, 320 * power, Rnd(0, 6.28f), {0, 0, 0}, 1);
+        d.life = 60; d.grow = 0.1f; d.rgb[0] = 0.06f; d.rgb[1] = 0.05f; d.rgb[2] = 0.045f;
+        d.alpha = 0.85f; d.cell = kSplatC; d.blend = kAlpha;
+    }
+    s_stats.spawned += balls + 1;
+}
+
+void MuzzleFlash(const float pp[3], const float dd[3], float power) {
+    if (!Enabled()) return;
+    V3 p = Load(pp), d = Unit(Load(dd));
+    for (int i = 0; i < 3; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + d * (i * 25.0f * power); q.life = 0.05f;
+        q.size0 = (60 - i * 14) * power; q.size1 = q.size0 * 1.3f; q.rot = Rnd(0, 6.28f);
+        q.c0[0] = 1; q.c0[1] = 0.85f; q.c0[2] = 0.5f; std::memcpy(q.c1, q.c0, sizeof q.c1);
+        q.a0 = 1; q.a1 = 0.3f; q.cell = i == 0 ? kGlow : kFireball; q.blend = kAdd; q.flags = kGrow; q.floorY = 1e9f;
+    }
+}
+
+// ------------------------------------------------------------------- frame --
+void Frame(float dt) {
+    if (!Enabled() || dt <= 0) return;
+    if (dt > 0.05f) dt = 0.05f;
+    s_time += dt;
+    // pending pools: a body has fallen
+    for (auto& q : s_pools) {
+        if (!q.alive || s_time < q.at) continue;
+        q.alive = false;
+        Entity* e = q.ent;
+        if (!e || !e->jointsStructs) continue;
+        const MATRIX& m = e->jointsStructs[0].world;
+        Decal& d = NewDecal();
+        d.n = {0, -1, 0}; d.p = {(float)m.t[0], q.floorY - 1.0f, (float)m.t[2]};
+        DecalAxes(d, d.n, Rnd(300, 420), Rnd(0, 6.28f), {0, 0, 0}, 1);
+        d.life = 1e9f; d.grow = 6.0f;
+        SetColor(d.rgb, kBloodRGB[q.color == kBloodRed ? kBloodDark : q.color], 0.7f);
+        d.alpha = 0.9f; d.cell = kPool; d.blend = kAlpha;
+    }
+    // fire emitters
+    for (auto& e : s_emit) {
+        if (!e.alive) continue;
+        if (s_time > e.until) { e.alive = false; continue; }
+        e.accum += dt * 40.0f;
+        while (e.accum >= 1) {
+            e.accum -= 1;
+            Particle& q = NewParticle();
+            q.p = e.p + V3{Rnd(-0.35f, 0.35f) * e.size, 0, Rnd(-0.35f, 0.35f) * e.size};
+            q.v = V3{Rnd(-60, 60), -Rnd(500, 900), Rnd(-60, 60)};
+            q.life = Rnd(0.35f, 0.7f); q.size0 = e.size * Rnd(0.5f, 0.8f); q.size1 = e.size * 0.2f;
+            q.c0[0] = 1; q.c0[1] = 0.9f; q.c0[2] = 0.6f; q.c1[0] = 0.9f; q.c1[1] = 0.25f; q.c1[2] = 0.05f;
+            q.a0 = 1; q.a1 = 0; q.drag = 0.8f; q.gravity = -0.02f;
+            q.floorY = 1e9f; q.cell = kFlame0; q.blend = kAdd; q.flags = kGrow | kAnim | kHot;
+            if (Rnd() < 0.12f) {
+                float sp[3] = {q.p.x, q.p.y - e.size * 0.8f, q.p.z};
+                Smoke(sp, e.size * 0.9f, 0.4f, 1.6f);
+            }
+            if (Rnd() < 0.08f) {
+                Particle& s = NewParticle();
+                s.p = q.p; s.v = V3{Rnd(-300, 300), -Rnd(600, 1600), Rnd(-300, 300)};
+                s.life = Rnd(0.4f, 1.0f); s.size0 = 3; s.size1 = 1.5f;
+                s.c0[0] = 1; s.c0[1] = 0.7f; s.c0[2] = 0.2f; s.c1[0] = 0.8f; s.c1[1] = 0.2f; s.c1[2] = 0.0f;
+                s.a0 = 1; s.a1 = 0; s.drag = 0.6f; s.gravity = 0.15f;
+                s.floorY = e.floorY; s.cell = kSpark; s.blend = kAdd; s.flags = kStretch | kHot;
+            }
+        }
+    }
+    for (auto& q : s_parts) {
+        if (!q.alive) continue;
+        q.age += dt;
+        if (q.age >= q.life) { q.alive = false; continue; }
+        V3 prev = q.p;
+        q.v.y += kGravity * q.gravity * dt;
+        q.v = q.v * std::exp(-q.drag * dt);
+        q.p = q.p + q.v * dt;
+        q.rot += q.spin * dt;
+        if (!(q.flags & (kSplat | kBounce))) continue;
+        // surfaces: modern room mesh first, then the floor plane
+        V3 step = q.p - prev;
+        float len = Len(step);
+        if (len > 0.5f) {
+            V3 dir = step * (1.0f / len);
+            float o[3] = {prev.x, prev.y, prev.z}, dd[3] = {dir.x, dir.y, dir.z};
+            float t = Room3D_Raycast(o, dd, len, 0);
+            if (t < len) {
+                V3 hit = prev + dir * t;
+                if (q.flags & kSplat) {
+                    V3 n = SurfaceNormal(prev, dir, t);
+                    Splat(hit, n, q.size0 * Rnd(4.0f, 8.0f), q.v, q.color, -1);
+                    q.alive = false;
+                } else {
+                    q.p = hit; q.v = q.v * -0.3f;
+                    q.flags &= ~kBounce;
+                }
+                continue;
+            }
+        }
+        if (q.p.y >= q.floorY) {
+            if (q.flags & kSplat) {
+                Splat({q.p.x, q.floorY, q.p.z}, {0, -1, 0}, q.size0 * Rnd(4.0f, 9.0f), q.v, q.color, -1);
+                q.alive = false;
+            } else {
+                q.p.y = q.floorY - 1; q.v.y = -q.v.y * 0.35f; q.v.x *= 0.6f; q.v.z *= 0.6f;
+                q.flags &= ~kBounce;
+            }
+        }
+    }
+    for (auto& d : s_decals) {
+        if (!d.alive) continue;
+        d.age += dt;
+        if (d.age >= d.life) d.alive = false;
+    }
+}
+
+// ----------------------------------------------------------------- collect --
+void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
+    if (!Enabled()) return;
+    auto view = [&](V3 p) { return V3{A[0] * p.x + A[1] * p.y + A[2] * p.z + b[0],
+                                      A[3] * p.x + A[4] * p.y + A[5] * p.z + b[1],
+                                      A[6] * p.x + A[7] * p.y + A[8] * p.z + b[2]}; };
+    auto viewDir = [&](V3 v) { return V3{A[0] * v.x + A[1] * v.y + A[2] * v.z,
+                                         A[3] * v.x + A[4] * v.y + A[5] * v.z,
+                                         A[6] * v.x + A[7] * v.y + A[8] * v.z}; };
+    for (const auto& q : s_parts) {
+        if (!q.alive) continue;
+        float t = q.age / q.life;
+        float size = q.size0 + (q.size1 - q.size0) * ((q.flags & kGrow) ? std::sqrt(t) : t);
+        float a = q.a0 + (q.a1 - q.a0) * t;
+        if (a <= 0.003f || size <= 0.1f) continue;
+        ViewQuad vq;
+        V3 c = view(q.p);
+        int cell = q.cell;
+        if (q.flags & kAnim) cell = kFlame0 + ((int)(q.age * 18.0f) & 3);
+        CellUV(cell, vq.uv);
+        V3 axisU, axisV;
+        V3 vv = viewDir(q.v);
+        float sp = std::sqrt(vv.x * vv.x + vv.y * vv.y);
+        if ((q.flags & kStretch) && sp > 1.0f) {
+            V3 dir = {vv.x / sp, vv.y / sp, 0};
+            // motion blur over ~1/45 s for sparks; liquid reads as drops with short tails
+            float length = q.blend == kAdd ? size + sp * 0.022f : size * 1.4f + sp * 0.009f;
+            axisU = dir * (length * 0.5f);
+            axisV = V3{-dir.y, dir.x, 0} * (size * 0.5f);
+            c = c - dir * (length * 0.5f - size * 0.5f);   // centre behind the head
+        } else {
+            // Soft volumes (mist, smoke) would cut a hard line through the body
+            // or wall they start in; pull them toward the eye by their radius
+            // and shrink them to keep the same screen footprint.
+            if ((q.flags & kGrow) && c.z > 1.0f) {
+                float f = (c.z - std::fmin(size * 0.5f, c.z * 0.5f)) / c.z;
+                c = c * f; size *= f;
+            }
+            float cs = std::cos(q.rot), sn = std::sin(q.rot);
+            axisU = V3{cs, sn, 0} * (size * 0.5f);
+            axisV = V3{-sn, cs, 0} * (size * 0.5f);
+        }
+        V3 corners[4] = {c - axisU - axisV, c + axisU - axisV, c + axisU + axisV, c - axisU + axisV};
+        for (int k = 0; k < 4; ++k) { vq.v[k][0] = corners[k].x; vq.v[k][1] = corners[k].y; vq.v[k][2] = corners[k].z; }
+        float col[3] = {q.c0[0] + (q.c1[0] - q.c0[0]) * t, q.c0[1] + (q.c1[1] - q.c0[1]) * t, q.c0[2] + (q.c1[2] - q.c0[2]) * t};
+        if (q.blend == kAdd) {                         // premultiplied for additive blending
+            vq.rgba[0] = col[0] * a; vq.rgba[1] = col[1] * a; vq.rgba[2] = col[2] * a; vq.rgba[3] = a;
+        } else {
+            vq.rgba[0] = col[0] * s_ambient[0]; vq.rgba[1] = col[1] * s_ambient[1]; vq.rgba[2] = col[2] * s_ambient[2]; vq.rgba[3] = a;
+        }
+        vq.blend = q.blend;
+        out.push_back(vq);
+    }
+    for (const auto& d : s_decals) {
+        if (!d.alive) continue;
+        float grow = d.grow > 0 ? std::fmin(1.0f, d.age / d.grow) : 1.0f;
+        grow = d.cell == kPool ? std::sqrt(grow) : grow;
+        float fade = d.life < 1e8f ? std::fmin(1.0f, (d.life - d.age) / 8.0f) : 1.0f;
+        float a = d.alpha * fade;
+        if (a <= 0.003f) continue;
+        V3 centre = d.attached ? d.curP : d.p;
+        V3 u = d.u * (0.35f + 0.65f * grow), w = d.w * (0.35f + 0.65f * grow);
+        if (d.cell == kPool) { u = d.u * grow; w = d.w * grow; }
+        ViewQuad vq;
+        CellUV(d.cell, vq.uv);
+        if (d.attached) {
+            // wounds face the camera when their surface does; hidden otherwise
+            V3 c = view(centre);
+            V3 nv = viewDir(d.n);
+            if (nv.z > 0.15f) continue;                // pointing away from the camera
+            c.z -= 2.0f;                               // just in front of the skin
+            float s = Len(d.u) * (0.35f + 0.65f * grow);
+            V3 au = {s, 0, 0}, av = {0, s, 0};
+            V3 corners[4] = {c - au - av, c + au - av, c + au + av, c - au + av};
+            for (int k = 0; k < 4; ++k) { vq.v[k][0] = corners[k].x; vq.v[k][1] = corners[k].y; vq.v[k][2] = corners[k].z; }
+        } else {
+            V3 corners[4] = {centre - u - w, centre + u - w, centre + u + w, centre - u + w};
+            for (int k = 0; k < 4; ++k) { V3 c = view(corners[k]); vq.v[k][0] = c.x; vq.v[k][1] = c.y; vq.v[k][2] = c.z; }
+        }
+        vq.rgba[0] = d.rgb[0] * s_ambient[0]; vq.rgba[1] = d.rgb[1] * s_ambient[1]; vq.rgba[2] = d.rgb[2] * s_ambient[2];
+        vq.rgba[3] = a;
+        vq.blend = d.blend;
+        out.push_back(vq);
+    }
+}
+
+}  // namespace ModernFx

@@ -1,0 +1,71 @@
+// Port addition; no original executable addresses.
+//
+// ModernFx: real-time particles and decals drawn inside the 3D model pass
+// (TmdRenderer's sorted, depth-tested triangle list): blood sprays, mist,
+// droplets that land as floor/wall splats, wounds that stay on a body, pools
+// under corpses, and the general effects (sparks, fire, smoke, explosions).
+// It replaces the original flat billboard sprites where it is wired in.
+//
+// Coordinates are the game's world space (Y down, ~1600 units per metre).
+// Simulation runs once per presented frame on real time; nothing here
+// touches game state, timing or randomness of the original logic.
+#pragma once
+#include <vector>
+
+struct Entity;
+
+namespace ModernFx {
+
+enum Blend { kAlpha = 0, kAdd = 1 };
+
+// A quad already in the renderer's view space (x right, y up, z forward).
+struct ViewQuad {
+    float v[4][3];
+    float uv[4][2];
+    float rgba[4];
+    int blend;
+};
+
+// Blood colours by enemy type (red, green hunter ichor, yellow insect...).
+enum BloodColor { kBloodRed = 0, kBloodDark = 1, kBloodGreen = 2, kBloodYellow = 3 };
+int BloodColorFor(int enemyId);
+
+bool Enabled();
+// Effect clock in seconds (real time, scaled by RE1_FX_TIMESCALE for captures).
+double Clock();
+void Frame(float dt);                       // advance; dt in seconds (0 = paused)
+void ClearAll();                            // room change / reload
+void SetAmbient(float r, float g, float b);  // scene light for alpha-blended effects
+
+// --- blood ------------------------------------------------------------------
+// A bullet-type hit at p travelling along dir (unit). power: 1 handgun,
+// ~2 shotgun pellet group, ~3 magnum, more for explosives.
+void BloodHit(const float p[3], const float dir[3], float power, int color, float floorY);
+// Radial gore burst (head explosion, rocket).
+void BloodBurst(const float p[3], float power, int color, float floorY);
+// A wound decal riding on an entity joint (world hit point, shot direction).
+void Wound(Entity* ent, int joint, const float p[3], const float dir[3], int color);
+// A pool spreading under a body after a delay (seconds).
+void Pool(Entity* ent, int color, float floorY, float delay);
+// Re-evaluate attached decals from the entity's current (posed) joints.
+void UpdateAttachments(Entity* ent);
+void ForgetEntity(Entity* ent);
+
+// --- general effects ----------------------------------------------------------
+void Sparks(const float p[3], const float normal[3], float power, float floorY);
+void Smoke(const float p[3], float size, float density, float life);
+void Fire(const float p[3], float size, float seconds, float floorY);
+void Explosion(const float p[3], float power, float floorY);
+void MuzzleFlash(const float p[3], const float dir[3], float power);
+
+// Visible geometry for this frame. view = A * world + b (A row-major 3x3).
+void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out);
+
+// RGBA8 atlas (256x256, 4x4 cells) built procedurally on first use.
+const unsigned char* AtlasPixels(int* width, int* height);
+
+// Counters for logs and tests.
+struct Stats { int particles, decals, spawned, landed; };
+Stats GetStats();
+
+}  // namespace ModernFx

@@ -1,0 +1,130 @@
+{
+ "status": "ROOM7130/7131 lighting installed by revisit (user-directed split, Codex ACK 2026-10-24T19:33Z)",
+ "room": "ROOM7130/7131",
+ "profile": "room3d/lighting/ROOM7130.toml",
+ "profile_sha256": "a27b75aa32bdc7df16fbd7490b61a5f8ecd0ed04cb0b18cacbe9d83dd9d5d55d",
+ "sources": 24,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7130.lights": "2add1cd9da44a20af2d6c862d7c21b6cdb40b5149b2813642e0be9b9df08662c",
+  "build/room3d-playtest/mods/Stage7/room7131.lights": "2add1cd9da44a20af2d6c862d7c21b6cdb40b5149b2813642e0be9b9df08662c",
+  "build/room3d-playtest/mods/Stage7/room7130.lighting.json": "251481190fab063fc9f711692e85e23d0bee41a93a914098a465c2cbfb3d1c2e",
+  "build/room3d-playtest/mods/Stage7/room7131.lighting.json": "251481190fab063fc9f711692e85e23d0bee41a93a914098a465c2cbfb3d1c2e",
+  "build/room3d-playtest/lighting-cache/room-v1-9ecaf704-82c7fbc9.bin": "21866ccf14fb3c44f804a25d185d85a8a4859faa30d5b3f7dd6f2820497e2592"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7130/7131; cache file new",
+ "owner_obj_sha256": "bf0e422191df5cddb78e163fa7028287bd92d2e5d20b51b3dd8f12c10561a77f",
+ "executable_sha256": "46380ab5fdfca6d66232fa6a3745e17a260d2daabd3de6fc1ec9bded825b683a",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..6 each inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "23/23",
+   "cameras_seen": 7,
+   "final_presented": "p50 16.58 p95 18.25 p99 18.86 max 19.65, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "23/23",
+   "cameras_seen": 7,
+   "final_presented": "p50 16.72 p95 19.44 p99 20.41 max 21.07, over25ms 0/121"
+  },
+  "settled_note": "windows straight after a forced camera switch reach 25-45 ms; settled windows stay under 22 ms"
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    40.7,
+    35.2,
+    33.1
+   ],
+   "original_RC2130": [
+    42.0,
+    41.7,
+    36.6
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    49.2,
+    42.3,
+    41.1
+   ],
+   "original_RC2131": [
+    54.2,
+    53.0,
+    48.9
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    31.1,
+    29.2,
+    26.1
+   ],
+   "original_RC2132": [
+    37.6,
+    32.4,
+    23.9
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    59.1,
+    58.1,
+    56.1
+   ],
+   "original_RC2133": [
+    44.0,
+    41.2,
+    36.8
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    60.9,
+    59.8,
+    57.7
+   ],
+   "original_RC2134": [
+    52.6,
+    49.0,
+    44.1
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    49.3,
+    47.8,
+    45.7
+   ],
+   "original_RC2135": [
+    59.7,
+    58.5,
+    54.8
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    43.8,
+    41.9,
+    39.1
+   ],
+   "original_RC2136": [
+    56.5,
+    56.3,
+    53.6
+   ]
+  }
+ ],
+ "walks": {
+  "chris": "21 wps; fixed 20/21 (wp18 blocked: the fixed pass's 11336-unit jump from the west end, same unlit), modern 21/21; findings 0; void 0",
+  "jill": "21 wps; fixed 20/21 (same wp18), modern 21/21; findings 0; void 0"
+ },
+ "review": "Cool white pools round each lantern on pale plaster, cream between, dark boards, far walls lit: the art's structure. Iterations v1-v10 rejected: a single point in the cage throws hard wedges from the solid cap/base (v1), blots on the boards (v3) or a jagged line on the far wall (v5); a passage source behind the lantern prints its silhouette (v6/v7); one wall source under the bracket arm throws an arm wedge (v9/v10). v11: per lantern a 1000-out spot facing away from its own wall plus two wall sources 80 out, at the glass and just over the arm.",
+ "limits": "Curtain folds throw a stepped (128-square shadow map) edge on the east wall in cam 1; faint arm-shadow trace above the lift lantern (cam 3); the built lanterns are about twice the art's size and their glass reads flat white (geometry, not lighting); whole-frame means include the actor."
+}

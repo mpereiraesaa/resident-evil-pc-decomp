@@ -14,7 +14,7 @@ seed = 1200
 backdrop = [5]
 # The planter's tall blades in cameras 2 and 3 painted flat onto its top as
 # yellow-black streaks; it tiles from the ivy on the pond curb instead.
-unpainted = ["leaves.bed"]
+unpainted = ["leaves.bed", "panel.shield", "stone.shieldboss"]
 
 [shell]
 floor = 0
@@ -43,6 +43,7 @@ iron = [0.12, 0.12, 0.10]
 steel = [0.30, 0.34, 0.36]
 copper = [0.56, 0.30, 0.18]
 "panel.shield" = [0.16, 0.30, 0.26]
+"stone.shieldboss" = [0.72, 0.71, 0.65]
 leaves = { color = [0.16, 0.30, 0.12] }
 "leaves.bed" = [0.16, 0.30, 0.12]
 
@@ -115,15 +116,19 @@ y = [-4250, -400]
 material = "glass_dark"
 rail = false
 inset = 30
-[[object]]          # the shield hanging behind the glass
-kind = "wall_band"
-wall = "west"
+# The V4 shield follows the original inclined source plane behind the glass.
+[[object]]
+kind = "library_mesh"
+asset = "sculpt-greenhouse-shield-v4"
 group = "aquarium"
-span = [5050, 5950]
-y = [-3700, -2350]
+at = [6135, 5500]
+base = -2350
+height = 1509.345947265625
+facing = "east"
+pitch = -26.56505117707799
+origin = "back"
 material = "panel.shield"
-rail = false
-inset = 45
+materials = { plaque = "stone.shieldboss", wreath = "stone.shieldboss" }
 
 [[object]]          # pond: low ivy-stone curb round the water
 kind = "box"

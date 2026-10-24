@@ -1,0 +1,127 @@
+{
+ "status": "ROOM7160/7161 lighting installed by revisit (user-directed split, Codex ACK 2026-10-24T19:33Z)",
+ "room": "ROOM7160/7161",
+ "profile": "room3d/lighting/ROOM7160.toml",
+ "profile_sha256": "afc82ef6fce26a2f7fef0a62b538ec9813e7454b550a448b8cb47a13816d6589",
+ "sources": 8,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7160.lights": "11b3f2fe8b2ac1b13c993ab7c91aecf095780e7b370fc08db3c42cfb1cdc884b",
+  "build/room3d-playtest/mods/Stage7/room7161.lights": "11b3f2fe8b2ac1b13c993ab7c91aecf095780e7b370fc08db3c42cfb1cdc884b",
+  "build/room3d-playtest/mods/Stage7/room7160.lighting.json": "865022e5d52c2d1698558581c8cb8533403ec894835af5d9714ffd4c4f5be86c",
+  "build/room3d-playtest/mods/Stage7/room7161.lighting.json": "865022e5d52c2d1698558581c8cb8533403ec894835af5d9714ffd4c4f5be86c",
+  "build/room3d-playtest/lighting-cache/room-v1-3ee25d50-24be77c2.bin": "a1b540cd8ede9ddd9d80a2260e1686a0e483af265d8006936e355f372085caa4"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7160/7161; cache file new",
+ "owner_obj_sha256": "e2eb02ac0cb57998f18b9089f48a5f08aebd6d72f8818fade7b631da82653da5",
+ "executable_sha256": "46380ab5fdfca6d66232fa6a3745e17a260d2daabd3de6fc1ec9bded825b683a",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..6 inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "23/23",
+   "final_presented": "p50 16.45 p95 22.09 p99 23.63 max 25.04, over25ms 1/121 (owner publication suite running on the CPU at the time)"
+  },
+  "jill": {
+   "commands": "23/23",
+   "final_presented": "p50 16.80 p95 18.85 p99 20.16 max 21.84, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    47.0,
+    40.2,
+    29.2
+   ],
+   "original_RC2160": [
+    42.5,
+    39.3,
+    29.3
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    45.5,
+    38.3,
+    26.5
+   ],
+   "original_RC2161": [
+    55.7,
+    52.6,
+    39.8
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    44.6,
+    36.3,
+    24.7
+   ],
+   "original_RC2162": [
+    46.4,
+    42.9,
+    31.0
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    39.3,
+    30.1,
+    20.0
+   ],
+   "original_RC2163": [
+    57.5,
+    52.9,
+    38.2
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    41.1,
+    32.0,
+    22.8
+   ],
+   "original_RC2164": [
+    32.4,
+    27.7,
+    19.5
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    56.6,
+    46.9,
+    32.6
+   ],
+   "original_RC2165": [
+    26.6,
+    23.2,
+    15.8
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    34.9,
+    29.1,
+    19.8
+   ],
+   "original_RC2166": [
+    16.5,
+    8.7,
+    4.4
+   ]
+  }
+ ],
+ "walks": {
+  "chris": "21 wps; fixed 20/21, modern 19/21: wp19 (3982,14802) stops 365 short in the north-west corner (collision), wp18 then starts from there; findings 0; void 0",
+  "jill": "same wp19/wp18; findings 0; void 0"
+ },
+ "review": "The art lights the library evenly in warm neutral light; the profile is ambient-led ([0.30,0.26,0.18]) with the two shaded pendants' eight bulbs steady and soft (0.36 each, range 10000). v1-v3 rejected: pendant-led balance left cams 1-3 at 35-60% of the art and over-lit the pendant side.",
+ "limits": "Native fixed views frame wider than the art, so means compare tone, not layout; cams 5/6 are close views of shelf tops/desk whose built content differs from the art; the converted floor and marble albedo are darker and the marble veins fainter than the art (cams 1/3 stay at 55-80%); bookcases are book-textured boxes, not open shelves. These are conversion items, not lighting."
+}

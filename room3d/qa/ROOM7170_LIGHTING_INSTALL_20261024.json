@@ -1,0 +1,116 @@
+{
+ "status": "ROOM7170/7171 lighting installed by revisit (user-directed split, Codex ACK 2026-10-24T19:33Z)",
+ "room": "ROOM7170/7171",
+ "profile": "room3d/lighting/ROOM7170.toml",
+ "profile_sha256": "c8398c5da411f721c7ad41ef5fdcaf8db4c639be5cb0df0e29511bdb8fc4e693",
+ "sources": 6,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7170.lights": "0a946f0a2d2721136f0bf396e91404c12b2ff4441c6d95ba4191feeacec174e5",
+  "build/room3d-playtest/mods/Stage7/room7171.lights": "0a946f0a2d2721136f0bf396e91404c12b2ff4441c6d95ba4191feeacec174e5",
+  "build/room3d-playtest/mods/Stage7/room7170.lighting.json": "d19c2e3995d90c8ca73adf4526897e8f0eefcbce017622aaae6cb46ee026bf18",
+  "build/room3d-playtest/mods/Stage7/room7171.lighting.json": "d19c2e3995d90c8ca73adf4526897e8f0eefcbce017622aaae6cb46ee026bf18",
+  "build/room3d-playtest/lighting-cache/room-v1-218ad80e-b37f65b9.bin": "daa823944f82e8d6de9276aed3ba02432a03062369a67010d5733499e26b101c"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7170/7171; cache file new",
+ "owner_obj_sha256": "71dfd41b22a9db7bb91c8289ab37d81b59fee3604d8ca01409cb662f4dec0a04",
+ "executable_sha256": "46380ab5fdfca6d66232fa6a3745e17a260d2daabd3de6fc1ec9bded825b683a",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..5 inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "20/20",
+   "final_presented": "p50 16.53 p95 17.96 p99 18.39 max 18.80, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "20/20",
+   "final_presented": "p50 16.66 p95 23.41 p99 24.26 max 25.42, over25ms 1/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    40.7,
+    32.5,
+    19.6
+   ],
+   "original_RC2170": [
+    39.9,
+    33.1,
+    15.6
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    24.2,
+    20.2,
+    11.8
+   ],
+   "original_RC2171": [
+    19.1,
+    15.5,
+    7.0
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    23.2,
+    18.7,
+    11.1
+   ],
+   "original_RC2172": [
+    20.9,
+    15.6,
+    6.5
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    34.7,
+    27.3,
+    16.0
+   ],
+   "original_RC2173": [
+    34.2,
+    27.8,
+    12.2
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    21.1,
+    17.1,
+    10.5
+   ],
+   "original_RC2174": [
+    30.2,
+    22.3,
+    11.7
+   ],
+   "note": "camera above the -5000 ceiling: native fixed view is moved into the room; not comparable"
+  },
+  {
+   "camera": 5,
+   "native": [
+    16.4,
+    11.2,
+    6.3
+   ],
+   "original_RC2175": [
+    22.1,
+    17.4,
+    7.5
+   ],
+   "note": "camera above the ceiling, as cam 4; the CPU projection preview shows the desk framing"
+  }
+ ],
+ "walks": {
+  "chris": "15 wps; fixed 14/15, modern 14/15: wp3 (5238,3846) stops ~2190 short west of the island bookcase (collision), same both passes; findings 0; void 0",
+  "jill": "same wp3; findings 0; void 0"
+ },
+ "review": "Warm olive-yellow light, dark stacks, readable tiles, as in the art. Two frosted-globe pendants (steady), the east sconce and the desk lamp; ambient [0.085,0.068,0.024], fixture_intensity 5, tint [1,0.86,0.50]. v1 rejected (grey-green, cams 4/5 at 50%), v2 too blue.",
+ "limits": "Blue stays 25-70% above the art's very yellow frames; native fixed views frame wider than the art; cams 4/5 sit above the ceiling (see above); bookcases are book-textured boxes. Whole-frame means include the actor."
+}

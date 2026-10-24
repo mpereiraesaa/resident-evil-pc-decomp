@@ -1,0 +1,74 @@
+{
+  "status": "V4 component source and exact projected native views passed; staged for main and install; full-room gates remain open",
+  "branch": "room3d/10f0-sculpt-promote",
+  "parent_main_sha": "c6f4b8105a61a24e0a50a76b74b6dbdaf9c1cf6e",
+  "asset": "assets/room3d-models/sculpt-bust-10f0-v4.npz",
+  "asset_sha256": "fc87d98baf3a44b76846375494ec6cc139fc91f8010b0975f654ef58279e1fb1",
+  "reading_sha256": {
+    "ROOM10F0": "bf887fefc3bea28c9a05a4beaad52ea4b7cb7c5aeb4a5ae09757084fd9348670",
+    "ROOM60F0": "ea755a35e81d0f1977ad8d6b56994cbff3f48bbb79e3445097f3d37f084488fc"
+  },
+  "fixed_camera_source": "assets/USA/Stage1/RC10F4.pak",
+  "fixed_camera_source_sha256": "26477d063456f0ac84e2427bb24598cc7fbe15f4a2d7d68e03d8b4492f859a3f",
+  "built_room10f0_obj_sha256": "57d8c5118139e296d3abb76d9d4880d203cb81126de2ea909344f423b71d0a87",
+  "new_object_audit": {
+    "object.25": {
+      "kind": "box",
+      "failures": {}
+    },
+    "object.26": {
+      "kind": "box",
+      "failures": {}
+    },
+    "object.27": {
+      "kind": "box",
+      "failures": {}
+    },
+    "object.28": {
+      "kind": "library_mesh",
+      "failures": {}
+    }
+  },
+  "visual_review": "Fixed camera 4 preview inspected against RC10F4: V4 sculpt and stepped pale plinth are visible in the existing passage, facing toward the camera. Extending the niche to the private full-room z20500 frame exposed an occluding wall on current main; this component binding leaves the current main passage unchanged.",
+  "native_chris_first_visit": {
+    "result": "passed 18 of 18 scripted steps; original fixed camera 4 and two close free views captured and inspected",
+    "loaded_mesh_sha256": "57d8c5118139e296d3abb76d9d4880d203cb81126de2ea909344f423b71d0a87",
+    "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
+    "visual_note": "The pale V4 bust and stepped plinth render in the live niche. Chris occludes part of the sculpture from this test's close starting position; the unobstructed fixed-camera export establishes the component placement."
+  },
+  "native_jill_return": {
+    "result": "passed 18 of 18 scripted steps after cached-texture driver correction; original fixed camera 4 and two close free views captured and inspected",
+    "loaded_mesh_sha256": "2402c5b8f24cbc8938154ee885bfdd36f92d6738dd77e8e3a8c6d6dee44e0ff1",
+    "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
+    "visual_note": "Jill stands clear of the niche in fixed camera 4; pale bust, bowl and stepped plinth render in front of the rear wall."
+  },
+  "projection_gate": "The initial native fixtures were unprojected builder meshes. The installed rooms contain projected OBJ/proj pairs; exact projected fixtures are being generated and must be rechecked before installation.",
+  "other_room_objects_audit_failing": 15,
+  "remaining": [
+    "Install exact four projected room aliases and prebuilt lighting cache with verified readback.",
+    "Full-room materials, old-object geometry findings, story collision and all-actor/visit checks remain separate from the sculpt component."
+  ],
+  "projected_obj_sha256": {
+    "ROOM10F0": "22586c96e4145beb9be630a35c19d7c2ca1072241d6fc3592cdc0e7a9c5b5b75",
+    "ROOM60F0": "91ee51fe0f5d4b5fc2fada20639864dd43381a769fc52a51231264cb921ad035"
+  },
+  "lighting_cache": "room-v1-bbc72f37-fa7b93a4.bin",
+  "projected_native": {
+    "ROOM10F0": {
+      "mesh_sha256": "22586c96e4145beb9be630a35c19d7c2ca1072241d6fc3592cdc0e7a9c5b5b75",
+      "passed": true
+    },
+    "ROOM60F0": {
+      "mesh_sha256": "91ee51fe0f5d4b5fc2fada20639864dd43381a769fc52a51231264cb921ad035",
+      "passed": true
+    },
+    "executable_sha256": "9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208",
+    "visual_note": "Final projected fixed and free views checked with Chris first visit and Jill return. The new bust and plinth stay uniformly pale; source art remains on the surrounding walls."
+  },
+  "verification": {
+    "focused_tests": "68 passed after the final reading changes",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed; executable sha256 9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208",
+    "full_suite": "1004 run; one transient return-copy failure during edit now resolved; one unrelated SkinnedEntity_RegisterSlot test-harness linker error reported to owner"
+  }
+}

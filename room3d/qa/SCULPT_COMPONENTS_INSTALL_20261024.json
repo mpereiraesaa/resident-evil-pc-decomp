@@ -1,0 +1,201 @@
+{
+  "status": "installed exact projected V4 bust and eagle room components",
+  "main_sha": "ffec7782",
+  "files": [
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f0-stone-bust.png",
+      "old_sha256": null,
+      "new_sha256": "487007bf07c2464ce73eabec8885437e27617776131c5e38ee08704fb9e183d6"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f0.cameras",
+      "old_sha256": "d4cf536e842e805e401bf6e6d4ef30e5ac9b87b1af347ec459716b4539c59ad6",
+      "new_sha256": "652002137caee0f5d8344f38f1899655af0c05550ad49167e644cea6cf2e5ebb"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f0.lighting.json",
+      "old_sha256": "34995315fb45e4a7cf39415699e6e55c1b554b29c5d9fe9e8cd2bbfeca68166a",
+      "new_sha256": "81f1fec20a80f0f23b1efbf03d92c74bfd356d9c0dfd4a0baf2e5028004a9cdd"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f0.mtl",
+      "old_sha256": "84a8e81623c442d78897e1df1efdb94900338b0b44cde88f6d4d7b4da8e7c4a2",
+      "new_sha256": "5aa5d51dd40bd373cf9d51ca5baace52fa568be1e4f46b7803808399d80ed985"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f0.obj",
+      "old_sha256": "1731bf550c033b1f95d74f3bcb8127d819162d50e3ba5986246b2079f8745e9c",
+      "new_sha256": "22586c96e4145beb9be630a35c19d7c2ca1072241d6fc3592cdc0e7a9c5b5b75"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f0.proj",
+      "old_sha256": "3b337783fe3780dd2b076963e7f19ca397afa5ad70bfa70332af7e702b3ab1ec",
+      "new_sha256": "e939858c0a48755296e775c2ef8c5f5b64cfe5f8060188ad4faec17479c8a250"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f1.cameras",
+      "old_sha256": "d4cf536e842e805e401bf6e6d4ef30e5ac9b87b1af347ec459716b4539c59ad6",
+      "new_sha256": "652002137caee0f5d8344f38f1899655af0c05550ad49167e644cea6cf2e5ebb"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f1.lighting.json",
+      "old_sha256": "34995315fb45e4a7cf39415699e6e55c1b554b29c5d9fe9e8cd2bbfeca68166a",
+      "new_sha256": "81f1fec20a80f0f23b1efbf03d92c74bfd356d9c0dfd4a0baf2e5028004a9cdd"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f1.obj",
+      "old_sha256": "1731bf550c033b1f95d74f3bcb8127d819162d50e3ba5986246b2079f8745e9c",
+      "new_sha256": "22586c96e4145beb9be630a35c19d7c2ca1072241d6fc3592cdc0e7a9c5b5b75"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room10f1.proj",
+      "old_sha256": "3b337783fe3780dd2b076963e7f19ca397afa5ad70bfa70332af7e702b3ab1ec",
+      "new_sha256": "e939858c0a48755296e775c2ef8c5f5b64cfe5f8060188ad4faec17479c8a250"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1110.cameras",
+      "old_sha256": "9affd7e6fd83b65476c69b1847f4b7d9315ed71847524e1908ab5ace48b9e372",
+      "new_sha256": "2f6b7ff81b9b086e298a280e185511509b84310fbfe82aec01e3aab023403aa6"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1110.lighting.json",
+      "old_sha256": "6fd31beb40c32e2842e96db37d3e628043ab866982f2618ed0f567ac3d0f68ff",
+      "new_sha256": "363c5064f15d6b9e5d05486c5e10344204014cb2303e64dcdf764a4168e97dba"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1110.obj",
+      "old_sha256": "15e164bf0d9c2164965c194bd733e35247d521857ed45d3a1548ef87647c2fa1",
+      "new_sha256": "d5810d167d827e1bf5e692f95e45b8b5e3c968751486d00fc3934c432b1e5a70"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1110.proj",
+      "old_sha256": "63eccca48dd989cff8e2f04c548c476774447a361905fb4cd42dba41eb7e9cef",
+      "new_sha256": "9c9d4fcf1c5a0db55bb4a01b858469aaa5c9e04ffd623a336b5ed22a5c158731"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1111.cameras",
+      "old_sha256": "9affd7e6fd83b65476c69b1847f4b7d9315ed71847524e1908ab5ace48b9e372",
+      "new_sha256": "2f6b7ff81b9b086e298a280e185511509b84310fbfe82aec01e3aab023403aa6"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1111.lighting.json",
+      "old_sha256": "6fd31beb40c32e2842e96db37d3e628043ab866982f2618ed0f567ac3d0f68ff",
+      "new_sha256": "363c5064f15d6b9e5d05486c5e10344204014cb2303e64dcdf764a4168e97dba"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1111.obj",
+      "old_sha256": "15e164bf0d9c2164965c194bd733e35247d521857ed45d3a1548ef87647c2fa1",
+      "new_sha256": "d5810d167d827e1bf5e692f95e45b8b5e3c968751486d00fc3934c432b1e5a70"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage1/room1111.proj",
+      "old_sha256": "63eccca48dd989cff8e2f04c548c476774447a361905fb4cd42dba41eb7e9cef",
+      "new_sha256": "9c9d4fcf1c5a0db55bb4a01b858469aaa5c9e04ffd623a336b5ed22a5c158731"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f0-stone-bust.png",
+      "old_sha256": null,
+      "new_sha256": "487007bf07c2464ce73eabec8885437e27617776131c5e38ee08704fb9e183d6"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f0.cameras",
+      "old_sha256": "d4cf536e842e805e401bf6e6d4ef30e5ac9b87b1af347ec459716b4539c59ad6",
+      "new_sha256": "652002137caee0f5d8344f38f1899655af0c05550ad49167e644cea6cf2e5ebb"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f0.lighting.json",
+      "old_sha256": "34995315fb45e4a7cf39415699e6e55c1b554b29c5d9fe9e8cd2bbfeca68166a",
+      "new_sha256": "81f1fec20a80f0f23b1efbf03d92c74bfd356d9c0dfd4a0baf2e5028004a9cdd"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f0.mtl",
+      "old_sha256": "1b703438512726b560d9dc97ef3a52908bbd013b74e9273f9a5995d0cd4395f2",
+      "new_sha256": "c24c90591565b863e1bd7c8e2505f992a504db45495c8c6247a9f34522b0c130"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f0.obj",
+      "old_sha256": "f830997cb2f397bbf277abf41a447975f9511a01435a1cf88ae6ee31856b619d",
+      "new_sha256": "91ee51fe0f5d4b5fc2fada20639864dd43381a769fc52a51231264cb921ad035"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f0.proj",
+      "old_sha256": "3b337783fe3780dd2b076963e7f19ca397afa5ad70bfa70332af7e702b3ab1ec",
+      "new_sha256": "e939858c0a48755296e775c2ef8c5f5b64cfe5f8060188ad4faec17479c8a250"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f1.cameras",
+      "old_sha256": "d4cf536e842e805e401bf6e6d4ef30e5ac9b87b1af347ec459716b4539c59ad6",
+      "new_sha256": "652002137caee0f5d8344f38f1899655af0c05550ad49167e644cea6cf2e5ebb"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f1.lighting.json",
+      "old_sha256": "34995315fb45e4a7cf39415699e6e55c1b554b29c5d9fe9e8cd2bbfeca68166a",
+      "new_sha256": "81f1fec20a80f0f23b1efbf03d92c74bfd356d9c0dfd4a0baf2e5028004a9cdd"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f1.obj",
+      "old_sha256": "f830997cb2f397bbf277abf41a447975f9511a01435a1cf88ae6ee31856b619d",
+      "new_sha256": "91ee51fe0f5d4b5fc2fada20639864dd43381a769fc52a51231264cb921ad035"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room60f1.proj",
+      "old_sha256": "3b337783fe3780dd2b076963e7f19ca397afa5ad70bfa70332af7e702b3ab1ec",
+      "new_sha256": "e939858c0a48755296e775c2ef8c5f5b64cfe5f8060188ad4faec17479c8a250"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6110.cameras",
+      "old_sha256": "9affd7e6fd83b65476c69b1847f4b7d9315ed71847524e1908ab5ace48b9e372",
+      "new_sha256": "2f6b7ff81b9b086e298a280e185511509b84310fbfe82aec01e3aab023403aa6"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6110.lighting.json",
+      "old_sha256": "6fd31beb40c32e2842e96db37d3e628043ab866982f2618ed0f567ac3d0f68ff",
+      "new_sha256": "363c5064f15d6b9e5d05486c5e10344204014cb2303e64dcdf764a4168e97dba"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6110.obj",
+      "old_sha256": "91febbafb13258d84e5beab3fd6af977250f36e5a66dc3d4d98d2b00bda7977d",
+      "new_sha256": "c56874cec35560a00fe99dcdbef3fd2a69a075a748c50758cb5e80f9fdcc5393"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6110.proj",
+      "old_sha256": "63eccca48dd989cff8e2f04c548c476774447a361905fb4cd42dba41eb7e9cef",
+      "new_sha256": "9c9d4fcf1c5a0db55bb4a01b858469aaa5c9e04ffd623a336b5ed22a5c158731"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6111.cameras",
+      "old_sha256": "9affd7e6fd83b65476c69b1847f4b7d9315ed71847524e1908ab5ace48b9e372",
+      "new_sha256": "2f6b7ff81b9b086e298a280e185511509b84310fbfe82aec01e3aab023403aa6"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6111.lighting.json",
+      "old_sha256": "6fd31beb40c32e2842e96db37d3e628043ab866982f2618ed0f567ac3d0f68ff",
+      "new_sha256": "363c5064f15d6b9e5d05486c5e10344204014cb2303e64dcdf764a4168e97dba"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6111.obj",
+      "old_sha256": "91febbafb13258d84e5beab3fd6af977250f36e5a66dc3d4d98d2b00bda7977d",
+      "new_sha256": "c56874cec35560a00fe99dcdbef3fd2a69a075a748c50758cb5e80f9fdcc5393"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage6/room6111.proj",
+      "old_sha256": "63eccca48dd989cff8e2f04c548c476774447a361905fb4cd42dba41eb7e9cef",
+      "new_sha256": "9c9d4fcf1c5a0db55bb4a01b858469aaa5c9e04ffd623a336b5ed22a5c158731"
+    },
+    {
+      "path": "build/room3d-playtest/lighting-cache/room-v1-7f9f0337-21cb3ecf.bin",
+      "old_sha256": null,
+      "new_sha256": "6ca03510cdba9cc00d8a9f957dcad9d3c7334160139e9036d923b8d1722486e1"
+    },
+    {
+      "path": "build/room3d-playtest/lighting-cache/room-v1-bbc72f37-fa7b93a4.bin",
+      "old_sha256": null,
+      "new_sha256": "d36c2cde674c2a5eebeaad39a003f25385785f7fe82ef777e250d5ae56e8487c"
+    }
+  ],
+  "backup_removed_after_readback": true,
+  "new_lighting_caches": [
+    "room-v1-7f9f0337-21cb3ecf.bin",
+    "room-v1-bbc72f37-fa7b93a4.bin"
+  ]
+}

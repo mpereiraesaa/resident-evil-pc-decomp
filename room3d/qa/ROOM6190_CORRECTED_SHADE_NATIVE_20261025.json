@@ -1,5 +1,5 @@
 {
-  "status": "corrected-shade Chris and Jill cameras 0-3 passed; Chris three free source views passed; moving and owner main pending",
+  "status": "corrected-shade Chris and Jill cameras 0-3 and three Chris free sources passed; moving route passed but settled pacing exceeded 25 ms under concurrent owner suites; owner main pending",
   "room": "ROOM6190/6191",
   "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
   "owner_cameras_sha256": "e5989bbb6a064183c89c5a79eddd0d3a791990e6f179330a441bc35a96285d39",
@@ -20,6 +20,16 @@
     "views_seen": 3,
     "final_presented": "[profile-frames] ms: p50 16.61 p95 17.96 p99 18.23 max 18.81, over25ms 0/121",
     "contact_sha256": "f33a6b7227a2768ae15ebf095963eb0a91759669678017b627e005eed978a56a"
+  },
+  "native_chris_moving": {
+    "commands": "13/13",
+    "start": [3500, 0, 3000],
+    "end": [3500, 0, 6922],
+    "distance_units": 3922,
+    "final_presented": "[profile-frames] ms: p50 16.63 p95 28.38 p99 29.44 max 29.87, over25ms 38/121",
+    "final_complete_tick_max_ms": 38.495,
+    "final_gpu_max_ms": 4.154,
+    "review": "The route reaches the north half of the room. The late 25-30 ms presented interval is mostly governor/render-present pacing while two owner publication suites ran concurrently; the cause is not proven. Repeat in a quiet native window before smoothness approval."
   },
   "camera_means": [
     {

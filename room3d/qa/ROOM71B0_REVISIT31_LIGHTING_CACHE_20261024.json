@@ -20,5 +20,6 @@
   },
   "visual_review": "Corrected door panel is continuous dark rust-brown with dark frame; plaster no longer has heavy long drips. Full-size camera4 checked against RC21B4 original. Lamp/floor pool and no new hard band retained.",
   "rig_and_provenance_unchanged": true,
-  "remaining": "Owner reading/source commit must reach main; full story route remains open."
+  "source_main_commit": "d9ba04f7",
+  "remaining": "Full story route remains open."
 }

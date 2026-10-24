@@ -1,5 +1,5 @@
 {
-  "status": "30-light operating-lens revision baked; Chris and Jill six fixed cameras, Chris three source-close views and 9176-unit capture-free movement passed; owner main/install pending",
+  "status": "source-bound operating-lens revision; native reviewed; installation pending",
   "owner_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
   "profile_sha256": "da2ccccc4765277af0bfcf093a4d885fae1218d7a2534ffc5f51f5cd02c3e742",
   "source_proof": [
@@ -297,12 +297,32 @@
   },
   "native_chris_moving": {
     "commands": "13/13",
-    "start": [5000, 0, 6500],
-    "end": [14176, 0, 6500],
+    "start": [
+      5000,
+      0,
+      6500
+    ],
+    "end": [
+      14176,
+      0,
+      6500
+    ],
     "distance_units": 9176,
     "final_presented": "[profile-frames] ms: p50 16.38 p95 18.33 p99 18.87 max 19.18, over25ms 0/121",
     "final_complete_tick_max_ms": 34.324,
     "final_gpu_max_ms": 3.656,
     "review": "Open bunk-room aisle traversed to the east wall with three camera transitions. The first attempted start at (6000,5000) was outside the modeled bunk zone and did not move; that result is rejected. The accepted path started inside the zone at (5000,6500). Complete-tick maximum is dominated by the governor/presentation pacing segment."
+  },
+  "publication_checks": {
+    "owner_source_main": "563e196e",
+    "installed_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
+    "owner_reading_sha256": "f2fb24167dedcc6e222e224df9204e1c82a3ec3c449cdd2bd91f306b8f237816",
+    "reexported_alias_lights_sha256": "8e412f41e53951e83829d1a5620dceeea7b6bbd84ab9db5f1643313e6f9371d7",
+    "alias_provenance_sha256": "14ea3508401501cb669ca33cdb5c45d2b79d28f23bc238c7b7fb704e1a25ec0c",
+    "cache_sha256": "bb51ced7aac1e400b0ef1164232600b51ef186d031fce2c81732b326d3c1ea21",
+    "focused_tests": "25 passed",
+    "platform_boundary": "passed",
+    "windows_build": "passed on current main 563e196e; no C++ or build-list delta in this source-profile branch",
+    "limits": "Whole stage-story route and owner geometry acceptance remain open."
   }
 }

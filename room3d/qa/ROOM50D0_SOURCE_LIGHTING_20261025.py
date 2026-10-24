@@ -34,9 +34,9 @@ def main():
  profile.write_text("\n".join([
   "# Escape elevator: warm shaft light enters from above the open cage; no fixture is visible in the owner's original-camera reading.",
   'inherit = "_MANSION"','source = "ROOM50D0"',
-  'ambient = [0.160, 0.150, 0.135]','exposure = 1.65',
+  'ambient = [0.090, 0.075, 0.055]','exposure = 1.55',
   'fog = [0.000001, 0.023, 0.024, 0.026, 0.0]',
-  'effects = [0.0, 0.001]','fixture_flicker = 0.0','tint = [1.0, 1.0, 1.0]',
+  'effects = [0.0, 0.001]','fixture_flicker = 0.0','tint = [1.0, 0.94, 0.86]',
  ])+"\n")
  assert profile_path(profile.parent,"ROOM50D0")==profile_path(profile.parent,"ROOM50D1")==profile
  lab=R/"build/lighting-lab-50d0-current"

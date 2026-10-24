@@ -41,6 +41,8 @@ void SetAmbient(float r, float g, float b);  // scene light for alpha-blended ef
 // A bullet-type hit at p travelling along dir (unit). power: 1 handgun,
 // ~2 shotgun pellet group, ~3 magnum, more for explosives.
 void BloodHit(const float p[3], const float dir[3], float power, int color, float floorY);
+// A slow spurt with no bullet behind it (a bite, a scripted wound).
+void BloodSpurt(const float p[3], const float dir[3], float amount, int color, float floorY);
 // Radial gore burst (head explosion, rocket).
 void BloodBurst(const float p[3], float power, int color, float floorY);
 // A wound decal riding on an entity joint (world hit point, shot direction).
@@ -57,6 +59,11 @@ void Smoke(const float p[3], float size, float density, float life);
 void Fire(const float p[3], float size, float seconds, float floorY);
 void Explosion(const float p[3], float power, float floorY);
 void MuzzleFlash(const float p[3], const float dir[3], float power);
+// A hot point light sprite for one frame (rocket motor, grenade tracer).
+void Glow(const float p[3], float size, float r, float g, float b);
+// One tongue of a moving flame (flamethrower stream, burning debris) at p
+// travelling with v (units/s); call every frame the source exists.
+void FlameAt(const float p[3], const float v[3], float size, float floorY);
 
 // Visible geometry for this frame. view = A * world + b (A row-major 3x3).
 void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out);

@@ -21,6 +21,7 @@
 // for the table dumps).
 #include "../Globals.h"
 #include "ModernAim.h"
+#include "ModernFxEffects.h"
 #include "SpriteRenderer.h"
 #include "Entities.h"
 #include "BioCard.h"
@@ -1278,6 +1279,7 @@ static void effect_behavior_clone(void)
         dst->animDataFrame = eff->animDataFrame;
         dst->animDataFrame += 0x18;
         effect_copy_header_block(dst, (const unsigned char*)dst->animDataFrame);
+        ModernFxEffects_OnClone(slot, g_activeEffectIndex);
         eff->animId = 1;
         return;
     }
@@ -1497,7 +1499,14 @@ static void effect_behavior_kill(void)
 // anything else = just the kill. The smoke billboard (type 9) is patched into
 // its resting pose when it spawns.
 // ============================================================================
+static void effect_shot_impact_original(int hit);
 static void effect_shot_impact(int hit)
+{
+    effect_shot_impact_original(hit);
+    ModernFxEffects_EndEvent();
+}
+
+static void effect_shot_impact_original(int hit)
 {
     Effect* eff = &g_effectPool[g_activeEffectIndex];
 
@@ -1510,6 +1519,7 @@ static void effect_shot_impact(int hit)
         Play3DSnd(1, 0xc, 4, (int)&g_playerPosScratch);
         Play3DSnd(1, 0xc, 0, (int)&g_playerPosScratch);
         if (hit != 0) {
+            ModernFxEffects_BeginEvent(kFxEventExplosiveRound, eff->posX, eff->posY, eff->posZ);
             g_playerPosScratch.y -= 0x96;
             Effect_CreateBillboard(0xe, 3, eff->yaw, NULL, &g_playerPosScratch, 0x19);
             g_playerPosScratch.y += 0x96;
@@ -1573,6 +1583,7 @@ static void effect_shot_impact(int hit)
         Play3DSnd(1, 0xe, 4, (int)&g_playerPosScratch);
         Play3DSnd(1, 0xe, 0, (int)&g_playerPosScratch);
         if (hit != 0) {
+            ModernFxEffects_BeginEvent(kFxEventFlameRound, eff->posX, eff->posY, eff->posZ);
             Effect_CreateBillboard(0xe, 5, eff->yaw, NULL, &g_playerPosScratch, 0x1b);
             g_playerPosScratch.x -= 0xb4;
             Effect_CreateBillboard(0xe, 4, eff->yaw, NULL, &g_playerPosScratch, 0x17);
@@ -1607,12 +1618,14 @@ static void effect_rocket_explode(void)
 
     Play3DSnd(1, 0xf, 4, (int)&g_playerPosScratch);
     Play3DSnd(1, 0xf, 0, (int)&g_playerPosScratch);
+    ModernFxEffects_BeginEvent(kFxEventRocket, eff->posX, eff->posY, eff->posZ);
     Effect_CreateBillboard(0xe, 3, eff->yaw, NULL, &g_playerPosScratch, 0x1c);
     Effect_CreateBillboard(0xe, 3, eff->yaw, NULL, &g_playerPosScratch, 0x19);
 
     g_playerPosScratch.y -= 200;
     unsigned char smoke = Effect_CreateBillboard(9, 0xd, eff->yaw, NULL,
                                                  &g_playerPosScratch, 0x13);
+    ModernFxEffects_EndEvent();
     if (smoke == 0xFF) {
         FUN_0047cf80(7, (unsigned int)eff->effectType, (unsigned int)eff->depthGroup,
                      (unsigned int)eff->animHeader[2], NULL);
@@ -2031,6 +2044,10 @@ static void effect_behavior_rocket(void)
         g_playerPosScratch.z = (int)eff->posZ;
         Play3DSnd(1, 0xf, 4, (int)&g_playerPosScratch);
         Play3DSnd(1, 0xf, 0, (int)&g_playerPosScratch);
+        // Port addition: the original shows no blast when the rocket strikes
+        // an enemy (only the sound); ModernFx draws one.
+        ModernFxEffects_BeginEvent(kFxEventRocket, eff->posX, eff->posY, eff->posZ);
+        ModernFxEffects_EndEvent();
         FUN_0047cf80(7, (unsigned int)eff->effectType, (unsigned int)eff->depthGroup,
                      (unsigned int)eff->animHeader[2], NULL);
         return;
@@ -2864,6 +2881,10 @@ void EffectActor_UpdateAndRender(void)
 
     if (is_entity_in_switch_zone(&local_10, g_CurrentRdtDataTypePtr) == 0) return;
 
+    // Port addition: ModernFx draws this slot instead of its sprite.
+    if (ModernFxEffects_Draw(g_activeEffectIndex, local_10.x, local_10.y, local_10.z,
+                             (eff->animHeader[10] & 2) != 0, (g_message_flags & 8) != 0)) return;
+
     effect_submit_sprite(eff, local_1c.x, local_1c.y,
                          (int)(unsigned short)eff->depthScaled + 1,
                          (unsigned int)eff->projDepth, 1, 1);
@@ -2946,7 +2967,9 @@ void update_2d_effects(void)
             Effect* eff = &g_effectPool[g_activeEffectIndex];
             if (eff->animId != 0) {
                 g_matrixScratch = g_identityMatrixData;
+                ModernFxEffects_SetUpdating(g_activeEffectIndex);
                 EffectActor_UpdateAndRender();
+                ModernFxEffects_SetUpdating(-1);
 
                 if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
                     int* camera = (int*)((char*)g_RdtPointer + 0x9c
@@ -2960,7 +2983,7 @@ void update_2d_effects(void)
                     g_matrixScratch.m[0][0] = -g_matrixScratch.m[0][0];
                     Matrix_MulMatrix(&g_matrixScratch, &g_RoomCameraData);
 
-                    effect_draw_mirror_reflection();
+                    if (!ModernFxEffects_Owns(g_activeEffectIndex)) effect_draw_mirror_reflection();
 
                     MatrixToCamera((MATRIX*)camera);
                 }
@@ -2976,7 +2999,9 @@ void update_2d_effects(void)
         Effect* eff = &g_effectPool[g_activeEffectIndex];
         if (eff->animId != 0) {
             g_matrixScratch = g_identityMatrixData;
+            ModernFxEffects_SetUpdating(g_activeEffectIndex);
             EffectActor_UpdateAndRender();
+            ModernFxEffects_SetUpdating(-1);
 
             if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
                 int* camera = (int*)((char*)g_RdtPointer + 0x9c
@@ -2990,7 +3015,7 @@ void update_2d_effects(void)
                 g_matrixScratch.m[0][0] = -g_matrixScratch.m[0][0];
                 Matrix_MulMatrix(&g_matrixScratch, &g_RoomCameraData);
 
-                effect_draw_mirror_reflection();
+                if (!ModernFxEffects_Owns(g_activeEffectIndex)) effect_draw_mirror_reflection();
 
                 MatrixToCamera((MATRIX*)camera);
             }

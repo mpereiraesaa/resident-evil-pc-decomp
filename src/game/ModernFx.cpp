@@ -2,6 +2,7 @@
 #include "ModernFx.h"
 #include "../Globals.h"
 #include "Entities.h"
+#include "entities/EntityCommon.h"
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -183,7 +184,7 @@ unsigned char s_atlas[256 * 256 * 4];
 bool s_atlasBuilt = false;
 
 float Hash2(int x, int y, int seed) {
-    uint32_t h = (uint32_t)(x * 374761393 + y * 668265263 + seed * 2147483647u);
+    uint32_t h = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u + (uint32_t)seed * 2147483647u;
     h = (h ^ (h >> 13)) * 1274126177u;
     return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0f;
 }
@@ -329,10 +330,14 @@ V3 JointToWorld(const MATRIX& m, V3 l, bool vector) {
 // =============================================================================
 int BloodColorFor(int id) {
     switch (id) {
-    case 0x06: case 0x09: case 0x08: case 0x0E: case 0x0F: return kBloodGreen;   // hunter, chimera, plants
-    case 0x03: case 0x04: case 0x07: case 0x13: return kBloodYellow;             // spiders, wasp
-    case 0x0C: case 0x10: return kBloodDark;                                     // tyrant
-    default: return kBloodRed;
+    case ENEMY_HUNTER: case ENEMY_CHIMERA: case ENEMY_PLANT42: case ENEMY_PLANT42_ROOTS: case ENEMY_MONSTER_PLANT:
+        return kBloodGreen;
+    case ENEMY_WEB_SPINNER: case ENEMY_BLACK_TIGER: case ENEMY_WASP: case ENEMY_SPIDER_WEB:
+        return kBloodYellow;
+    case ENEMY_TYRANT_1: case ENEMY_TYRANT_2:
+        return kBloodDark;
+    default:
+        return kBloodRed;
     }
 }
 
@@ -371,6 +376,7 @@ void ClearAll() {
     for (auto& d : s_decals) d.alive = false;
     for (auto& e : s_emit) e.alive = false;
     for (auto& q : s_pools) q.alive = false;
+    s_stats = {};
 }
 
 Stats GetStats() {
@@ -444,6 +450,30 @@ void BloodHit(const float pp[3], const float dd[3], float power, int color, floa
         q.a0 = 0.95f; q.a1 = 0.0f; q.cell = kSplatA + i; q.blend = kAlpha; q.flags = kGrow; q.floorY = 1e9f; q.color = color;
     }
     s_stats.spawned += exitN + backN + dropN + mistN + 2;
+}
+
+void BloodSpurt(const float pp[3], const float dd[3], float amount, int color, float floorY) {
+    if (!Enabled()) return;
+    V3 p = Load(pp), d = Unit(Load(dd));
+    const float* rgb = kBloodRGB[color & 3];
+    int n = 4 + (int)(7 * amount);
+    for (int i = 0; i < n; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + RandomUnit() * 10.0f; q.v = Cone(d, 0.55f) * Rnd(350, 1300);
+        q.life = Rnd(0.6f, 1.2f); q.size0 = q.size1 = Rnd(14.0f, 26.0f);
+        SetColor(q.c0, rgb, Rnd(0.7f, 1.0f)); SetColor(q.c1, rgb, 0.75f);
+        q.a0 = q.a1 = 0.95f; q.drag = 0.4f; q.gravity = 1;
+        q.floorY = floorY; q.cell = i & 1 ? kDroplet : kStreak; q.blend = kAlpha;
+        q.flags = (i & 1 ? 0 : kStretch) | kSplat; q.color = color;
+    }
+    Particle& m = NewParticle();
+    m.p = p; m.v = d * 150.0f;
+    m.life = Rnd(0.22f, 0.32f); m.size0 = 60; m.size1 = Rnd(200, 280);
+    m.rot = Rnd(0, 6.28f); m.spin = Rnd(-2, 2);
+    SetColor(m.c0, rgb, 0.8f); SetColor(m.c1, rgb, 0.5f);
+    m.a0 = 0.7f; m.a1 = 0; m.drag = 3.0f; m.gravity = 0.05f;
+    m.floorY = floorY; m.cell = kMist; m.blend = kAlpha; m.flags = kGrow; m.color = color;
+    s_stats.spawned += n + 1;
 }
 
 void BloodBurst(const float pp[3], float power, int color, float floorY) {
@@ -526,7 +556,7 @@ void Sparks(const float pp[3], const float nn[3], float power, float floorY) {
     for (int i = 0; i < count; ++i) {
         Particle& q = NewParticle();
         q.p = p; q.v = Cone(n, 0.9f) * Rnd(1800, 6000);
-        q.life = Rnd(0.12f, 0.45f); q.size0 = Rnd(2.5f, 5); q.size1 = q.size0 * 0.5f;
+        q.life = Rnd(0.12f, 0.45f); q.size0 = Rnd(7, 13); q.size1 = q.size0 * 0.5f;
         q.c0[0] = 1.0f; q.c0[1] = 0.95f; q.c0[2] = 0.75f;
         q.c1[0] = 1.0f; q.c1[1] = 0.35f; q.c1[2] = 0.05f;
         q.a0 = 1; q.a1 = 0.2f; q.drag = 1.5f; q.gravity = 0.7f;
@@ -549,9 +579,9 @@ void Smoke(const float pp[3], float size, float density, float life) {
         q.v = V3{0, -1, 0} * Rnd(120, 380) + RandomUnit() * Rnd(40, 160);
         q.life = life * Rnd(0.7f, 1.2f); q.size0 = size * Rnd(0.4f, 0.7f); q.size1 = size * Rnd(1.6f, 2.6f);
         q.rot = Rnd(0, 6.28f); q.spin = Rnd(-0.6f, 0.6f);
-        float g = Rnd(0.45f, 0.62f);
-        q.c0[0] = q.c0[1] = q.c0[2] = g; q.c1[0] = q.c1[1] = q.c1[2] = g * 0.85f;
-        q.a0 = Rnd(0.35f, 0.55f) * std::fmin(1.0f, density); q.a1 = 0; q.drag = 1.2f; q.gravity = -0.01f;
+        float g = Rnd(0.30f, 0.42f);
+        q.c0[0] = q.c0[1] = q.c0[2] = g; q.c1[0] = q.c1[1] = q.c1[2] = g * 0.8f;
+        q.a0 = Rnd(0.22f, 0.38f) * std::fmin(1.0f, density); q.a1 = 0; q.drag = 1.2f; q.gravity = -0.01f;
         q.floorY = 1e9f; q.cell = kSmoke; q.blend = kAlpha; q.flags = kGrow;
     }
     s_stats.spawned += count;
@@ -607,6 +637,44 @@ void MuzzleFlash(const float pp[3], const float dd[3], float power) {
         q.c0[0] = 1; q.c0[1] = 0.85f; q.c0[2] = 0.5f; std::memcpy(q.c1, q.c0, sizeof q.c1);
         q.a0 = 1; q.a1 = 0.3f; q.cell = i == 0 ? kGlow : kFireball; q.blend = kAdd; q.flags = kGrow; q.floorY = 1e9f;
     }
+    s_stats.spawned += 3;
+}
+
+void Glow(const float pp[3], float size, float r, float g, float b) {
+    if (!Enabled()) return;
+    Particle& q = NewParticle();
+    q.p = Load(pp); q.life = 0.06f; q.size0 = size; q.size1 = size * 0.8f; q.rot = Rnd(0, 6.28f);
+    q.c0[0] = r; q.c0[1] = g; q.c0[2] = b; std::memcpy(q.c1, q.c0, sizeof q.c1);
+    q.a0 = 1; q.a1 = 0.6f; q.cell = kGlow; q.blend = kAdd; q.flags = kGrow | kHot; q.floorY = 1e9f;
+    s_stats.spawned += 1;
+}
+
+void FlameAt(const float pp[3], const float vv[3], float size, float floorY) {
+    if (!Enabled()) return;
+    V3 p = Load(pp), v = Load(vv);
+    for (int i = 0; i < 2; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + RandomUnit() * (size * 0.2f);
+        q.v = v * Rnd(0.6f, 0.9f) + V3{Rnd(-80, 80), -Rnd(250, 600), Rnd(-80, 80)};
+        q.life = Rnd(0.25f, 0.5f); q.size0 = size * Rnd(0.6f, 0.9f); q.size1 = size * Rnd(1.3f, 1.8f);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-2, 2);
+        q.c0[0] = 1; q.c0[1] = 0.85f; q.c0[2] = 0.5f; q.c1[0] = 0.85f; q.c1[1] = 0.22f; q.c1[2] = 0.04f;
+        q.a0 = 0.9f; q.a1 = 0; q.drag = 2.0f; q.gravity = -0.03f;
+        q.floorY = 1e9f; q.cell = i ? kFireball : kFlame0; q.blend = kAdd; q.flags = kGrow | kHot | (i ? 0 : kAnim);
+    }
+    if (Rnd() < 0.25f) {
+        float sp[3] = {p.x, p.y - size * 0.6f, p.z};
+        Smoke(sp, size * 0.8f, 0.3f, 1.2f);
+    }
+    if (Rnd() < 0.3f) {
+        Particle& s = NewParticle();
+        s.p = p; s.v = v * 0.5f + V3{Rnd(-400, 400), -Rnd(300, 1200), Rnd(-400, 400)};
+        s.life = Rnd(0.4f, 0.9f); s.size0 = 6; s.size1 = 3;
+        s.c0[0] = 1; s.c0[1] = 0.75f; s.c0[2] = 0.3f; s.c1[0] = 0.9f; s.c1[1] = 0.2f; s.c1[2] = 0.0f;
+        s.a0 = 1; s.a1 = 0; s.drag = 0.6f; s.gravity = 0.15f;
+        s.floorY = floorY; s.cell = kSpark; s.blend = kAdd; s.flags = kStretch | kHot | kBounce;
+    }
+    s_stats.spawned += 2;
 }
 
 // ------------------------------------------------------------------- frame --

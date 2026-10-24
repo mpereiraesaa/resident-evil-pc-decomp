@@ -1192,45 +1192,15 @@ void FlushTmdObjects(float poseAlpha)
             if (s_fxTex[0] != MARNI_NULL_HANDLE && s_fxTex[1] != MARNI_NULL_HANDLE) {
                 float A[9], b[3];
                 TmdWorldViewAffine(A, b);
-                if (std::getenv("RE1_GAMEPLAY_TEST_FILE")) {
-                    static int camLog = 0;
-                    if ((camLog++ % 120) == 0)
-                        dbg_printf("[modern-fx] camera flush b=(%.0f,%.0f,%.0f) A1=(%.2f,%.2f,%.2f) queue b=(%.0f,%.0f,%.0f) A1=(%.2f,%.2f,%.2f) valid=%d\n",
-                                   b[0], b[1], b[2], A[3], A[4], A[5], s_fxQueueB[0], s_fxQueueB[1], s_fxQueueB[2],
-                                   s_fxQueueA[3], s_fxQueueA[4], s_fxQueueA[5], s_fxQueueValid ? 1 : 0);
-                }
                 if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
-                if (std::getenv("RE1_GAMEPLAY_TEST_FILE") && g_playerEntity.jointsStructs) {
-                    static int cmpLog = 0;
-                    if ((cmpLog++ % 120) == 0) {
-                        for (int jj = 0; jj < 2; ++jj) {
-                            unsigned int* object = (unsigned int*)g_playerEntity.jointsStructs[jj].anim_object;
-                            if (!object) continue;
-                            BYTE* slot = (BYTE*)(uintptr_t)object[8];
-                            for (int i = 0; i < queued; ++i) {
-                                if (g_tmdQueue[i].slot != slot) continue;
-                                const float* Mq = (const float*)(g_tmdQueue[i].objData + 0x08);
-                                const int* wt = g_playerEntity.jointsStructs[jj].world.t;
-                                float v[3];
-                                for (int r = 0; r < 3; ++r) v[r] = A[r*3]*wt[0] + A[r*3+1]*wt[1] + A[r*3+2]*wt[2] + b[r];
-                                dbg_printf("[modern-fx] check joint %d world=(%d,%d,%d) queued view=(%.0f,%.0f,%.0f) mapped=(%.0f,%.0f,%.0f)\n",
-                                           jj, wt[0], wt[1], wt[2], Mq[12], Mq[13], Mq[14], v[0], v[1], v[2]);
-                                break;
-                            }
-                        }
-                    }
-                }
                 ModernFx::Collect(A, b, quads);
             }
             if (std::getenv("RE1_GAMEPLAY_TEST_FILE") && !quads.empty()) {
                 static int fxLog = 0;
                 if ((fxLog++ % 15) == 0) {
                     const ModernFx::Stats st = ModernFx::GetStats();
-                    const ModernFx::ViewQuad& q = quads[0];
-                    dbg_printf("[modern-fx] quads=%d particles=%d decals=%d spawned=%d landed=%d first=(%.0f,%.0f,%.0f) rgba=(%.2f,%.2f,%.2f,%.2f) fg=%.0f near=%.0f tex=%u/%u\n",
-                               (int)quads.size(), st.particles, st.decals, st.spawned, st.landed,
-                               q.v[0][0], q.v[0][1], q.v[0][2], q.rgba[0], q.rgba[1], q.rgba[2], q.rgba[3], fg, nearZ,
-                               (unsigned)s_fxTex[0], (unsigned)s_fxTex[1]);
+                    dbg_printf("[modern-fx] quads=%d particles=%d decals=%d spawned=%d landed=%d\n",
+                               (int)quads.size(), st.particles, st.decals, st.spawned, st.landed);
                 }
             }
             for (const ModernFx::ViewQuad& q : quads) {

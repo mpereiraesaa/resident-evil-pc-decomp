@@ -1,5 +1,6 @@
 #include "ModernStairs.h"
 #include "ModernAim.h"
+#include "ModernFxEffects.h"
 // PlayerAnimations.cpp - Player animation state machines (decompiled from Ghidra)
 #include "../Globals.h"
 #include "../marni/MarniSystem.h"
@@ -1482,6 +1483,7 @@ unsigned char Effect_CreateBillboard(
         }
 
         ModernAim_RegisterEffect(slotIdx,(const unsigned char*)(pFrame+1),*pFrame);
+        ModernFxEffects_OnSpawn(slotIdx, type, depthGroup);
 
         // If no more frames remain, return this slot
         if (frameCount == 0) return slotIdx;

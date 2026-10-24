@@ -1,0 +1,965 @@
+{
+  "scope": "Failed QA reporting/capture artifact; no visual or whole-walk acceptance",
+  "raw_waypoint_counts": {
+    "0": {
+      "reached": 37,
+      "blocked": 0
+    },
+    "1": {
+      "reached": 37,
+      "blocked": 0
+    }
+  },
+  "qa_done": true,
+  "capture_files": {
+    "qa-s5-r01-w00-v0.ppm": {
+      "sha256": "2b3f26be32f34fe9d79ffb49de37f5f208a082a7438b8bf0173e7bf032ee7a54",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w00-v1.ppm": {
+      "sha256": "726bfecb874867a6257030bd4e22251086b792e7dacb79497f7c36763008876b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w00-v2.ppm": {
+      "sha256": "40475f623660ed984f671eef349c8ebc4a9cdba9e003c1e460ae19a904aef790",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w00-v3.ppm": {
+      "sha256": "32b888b7b2633a6980826895a3325b2379b3e3091dca489fadcabeca518874aa",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w00-vf.ppm": {
+      "sha256": "fbffc4b89d2b703e513d80827f0b6ab87fc06f65635fbf5dc7fe3f5dcabfb1e1",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w01-v0.ppm": {
+      "sha256": "3a848bbbb91535be194e00797d27628bd4610977def9dfc4b48083e98008b5f6",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w01-v1.ppm": {
+      "sha256": "7f9142ddf4fd39f34e13460a48b1618198b71b1e9ec117a7643ac9cd803c7d15",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w01-v2.ppm": {
+      "sha256": "ff01677cf16415750783d44ce7618a30f1806e5819aabd49efadb331c900c3af",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w01-v3.ppm": {
+      "sha256": "b932a530e6c47039adfce51ea288a3e7fa58cea0b133d9e56e8d707b67788af5",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w01-vf.ppm": {
+      "sha256": "df51459f98fb09da0f2f5c89e41e61a6a442716dc9b3e46f7ef5e68df8d8c98f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w02-v0.ppm": {
+      "sha256": "781ac7bb51563b03dff4e2885e121c0bfd7089946adf8af017d412d992f50fc6",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w02-v1.ppm": {
+      "sha256": "8f557985482223c19438c1b71d465c1c63d373628b0a2be901417d7978aee1fc",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w02-v2.ppm": {
+      "sha256": "c5db0e80dfcfcd900c426ee3d94e6ca25169150dba021b965d22048e3a0c9fe2",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w02-v3.ppm": {
+      "sha256": "be73938ddb30f0a8f6a90fd007b00782e0b608e5975b092860ca59bc5f2e9dc7",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w02-vf.ppm": {
+      "sha256": "28b956519d86acddf15731690904b99ccce01fd49c835ef35f48ed2cf789c12e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w03-v0.ppm": {
+      "sha256": "2390a4214d721c4d6464446fda8848885c50ed33652d289e096c93597e3beb1c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w03-v1.ppm": {
+      "sha256": "4f4a94dd45a164d8beaabbac4be9ebd8d38c8924cb61a7947e0a705cfd62e040",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w03-v2.ppm": {
+      "sha256": "5608e099155664c8b7ea3fa3221543d0691e5846f2efe3e7761899bcdc77da67",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w03-v3.ppm": {
+      "sha256": "5a6736076c9f1ec3000486fff7738ca570ed8ade67e7ffc04b5cc9d100ae3108",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w03-vf.ppm": {
+      "sha256": "bf5ec8b80041320c15faf2a82ffba8d3cfb0e78abc606467cc831d2c26304957",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w04-v0.ppm": {
+      "sha256": "c49c6ede25ea0d5a07d917cb3d8859193fa008e4da2f7012ba6d27ca46c872bc",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w04-v1.ppm": {
+      "sha256": "f2fb4e435d8ae2a1609633a8a269ff2374ab166a76cc8f3a7955ebc9c34498ad",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w04-v2.ppm": {
+      "sha256": "e9f1656e38b6ede5c27dba56d711293075edcc360646d8c3d74424c63f936f5a",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w04-v3.ppm": {
+      "sha256": "2c4c9dc8fa247f89d155accfe2c7e9945a81e112390b08b61a2738c37b7d051d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w04-vf.ppm": {
+      "sha256": "533aefaf9a0c22453d01ca27d190f02e96fabded0a472ee3abaa5c993e59397f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w05-v0.ppm": {
+      "sha256": "918a8bda70b262bca826895433be12bef9a3db11cf35adadca3768b12debdb8b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w05-v1.ppm": {
+      "sha256": "d5dffb601cd1427b8e5df73674c02fc59468e6286ebf2a541162b30f7de4ec52",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w05-v2.ppm": {
+      "sha256": "4f65dd791b12d8109015c6378cd8044d525edb0c28d47fca14b4873e0766bd38",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w05-v3.ppm": {
+      "sha256": "3ac109d96671333210afcec7b96014d059a340fe880ca5a792758765b6d0f60a",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w05-vf.ppm": {
+      "sha256": "a8967059e7209895fdf0a15e095f99271555cd720886130cbb01605751a12817",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w06-v0.ppm": {
+      "sha256": "97998248d48135451725e350e5f94279c5306b98e91bffaec3a6c96176b50317",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w06-v1.ppm": {
+      "sha256": "949d675a77c6043898180af37f614ff727351e13894382ac4d83cbf32b4f981a",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w06-v2.ppm": {
+      "sha256": "c512e99c623e1b1e75df37dc2ad806e4e9a6c2e0900463fb5fda28b0fc629aa1",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w06-v3.ppm": {
+      "sha256": "c8aa83361a0d679a52d1e43a601478876b8dceee8a80503db0f216d41ef1c4fd",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w06-vf.ppm": {
+      "sha256": "47535717070003b05432db52b9c7f10b2a06954c126c3423c5b57765a2a7267f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w07-v0.ppm": {
+      "sha256": "03d208f51612e52de80f3769fda3b7d64dd98911be965fb5a24e762772949f14",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w07-v1.ppm": {
+      "sha256": "ac46803a8148c67c5400ef3da6d70244fe7da577aec69fdd653ea456259eb2d2",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w07-v2.ppm": {
+      "sha256": "00536b1293aced3d09dcd8079d2bb721ceec5cc0e7d7c9910b5afbeb48098d6e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w07-v3.ppm": {
+      "sha256": "4f40bc36e71fb225de9c6718dd223eebce8837bf7a3ab88e008ff973dea8b85f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w07-vf.ppm": {
+      "sha256": "8b5f159d35c92960f470061d5c40f17eb0ce30e78c34e05217d055f80ac9f35a",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w08-v0.ppm": {
+      "sha256": "c1ff4e5ec5b8f4f4ffb72cec702499119f761627bdf9b7f5f56719a602ccb1ad",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w08-v1.ppm": {
+      "sha256": "87754e0f6a076ff9524a68dc6c0151ff81fa23ff8e6ce1542d1b3017efa4cd99",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w08-v2.ppm": {
+      "sha256": "ccbe1f9dca975ad6ab7cadb9e895311cc14753f2d7fcbab839dd8bdfd95501bb",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w08-v3.ppm": {
+      "sha256": "66206a75cd905db00a6518c2eac7ef56be626e485fa23a0e87f489144604e61e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w08-vf.ppm": {
+      "sha256": "d753688870a4f20a32f15ecce02d6ffadb7e75f7a16bd6cd88358c1091cf183c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w09-v0.ppm": {
+      "sha256": "c14635c183b26290d1dbad175d425b99ac57bd6a7199d22b0cd3e8d4efcee684",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w09-v1.ppm": {
+      "sha256": "679aa88209a65b34d45e2993b5b7ebffe461ffee29c89c01802d0263e8265e97",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w09-v2.ppm": {
+      "sha256": "af16e12e1d8a3d31a118b8b43915ce3bd6f6ec52630695f9ca18fc52e5572ada",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w09-v3.ppm": {
+      "sha256": "e3dd2043f752ab7ca7b641ae420fc29b22267601ab41be661543af373073d623",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w09-vf.ppm": {
+      "sha256": "5c86e72a639ef25049eb31a41373f864862f4087c7cd5976e871206d80c737a9",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w10-v0.ppm": {
+      "sha256": "6cd6187c7bbc64f98ddd9bb549a14ea7fdc98a97e559dce885a0850833d83f87",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w10-v1.ppm": {
+      "sha256": "6639310f723b8dda495e3146e9b7b08b8bacc2c3e5547ec1cc9ae1186453c209",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w10-v2.ppm": {
+      "sha256": "b9f7942b2084bb3324f1c8bac628f0e321895881e07286668c349bad381f0d4b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w10-v3.ppm": {
+      "sha256": "b837ac6be8dfbfc85fdec23a481bbf1e017f490b5c2b2ae96eb7066175c75891",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w10-vf.ppm": {
+      "sha256": "6056d56ada30b90d711488f23fefcd9dbec7d910cf2f8b4016467728b90da811",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w11-v0.ppm": {
+      "sha256": "d991739d61de2988fe03d66fedeff81b03d47ba69947df0bffdf6b115ba1bb02",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w11-v1.ppm": {
+      "sha256": "cd74c8bdb6fe67792a8e6ee116c485e0ce89ffac406d48a592c39b087b689acc",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w11-v2.ppm": {
+      "sha256": "8489f3f16ab69af732fe6dc6ce70335895fb7138e15bfa84f066dadbcfc1c0f8",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w11-v3.ppm": {
+      "sha256": "b64f0ef8622ee559ee0315adaa98170642710ca7e0d30b2271ac5e97c9069fdb",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w11-vf.ppm": {
+      "sha256": "5ca293074355136e272ca4d07cf032839a59fcce40ac8ce6fac806d9a65a093d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w12-v0.ppm": {
+      "sha256": "efba1469a1320b743d343afaeb12aad176379d4daadfd979e370e960cf48bce2",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w12-v1.ppm": {
+      "sha256": "03856779c2e7372c580b8fa7fdfc0f4bdc16fbd8210c216e0325a10682070144",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w12-v2.ppm": {
+      "sha256": "cb98783eb4632c0d965b2bd143671a88b7df0bd592ff4c1fee4237c4ec038f6d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w12-v3.ppm": {
+      "sha256": "1e8afde5a7c90b88052b3f65565480f5ff25d45b6ba207679f1bdc61a593e6ac",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w12-vf.ppm": {
+      "sha256": "0169186cc30692c708b761fdbf758099aef917fc4e1162860ee4c3c98bd1505f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w13-v0.ppm": {
+      "sha256": "b426dc4cfa72b99a5016775830540dc7523004bfce879efb1a3732434bbc0a74",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w13-v1.ppm": {
+      "sha256": "88232d8bc53e667ab6cb57d0255eb302cd59efee0adfc165814cab0c1e7fb961",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w13-v2.ppm": {
+      "sha256": "f7cad73be00b2e0eb2db9f8278cb2bb97f73f6cd54f8c5330adaa720dbc5f50d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w13-v3.ppm": {
+      "sha256": "4c283cf4691f64a4afcbbf17bdcee87502c55a327a8f2923a3a6dec03a947990",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w13-vf.ppm": {
+      "sha256": "1ba35f3ea2af9ed3175e14175e35455a27b3a5aff8d5a4e547caab55961428ba",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w14-v0.ppm": {
+      "sha256": "4475238ecc53fa4e394119a59b6266460e39e363904dc267bb6f51bf59fd21f6",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w14-v1.ppm": {
+      "sha256": "79f5578b3d7af04acbabad351b3b6275fa8152865e691a570a08e134bfabf478",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w14-v2.ppm": {
+      "sha256": "64968c4131e03491e6f39f6cb26fa145a5009da621803accefc9e4482c234a0e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w14-v3.ppm": {
+      "sha256": "7dbe3a446bec666ccbb44339018f55a404fd93ebd6f94dfbf576c3c37e634ace",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w14-vf.ppm": {
+      "sha256": "4582bd9ed619778b7d96b55b8113ef19fd0886db531c8167e3e023e5b7cc0f21",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w15-v0.ppm": {
+      "sha256": "7872a36af6b9c49b679dd625a266e870d8147d19e00a8187eb331314b3666163",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w15-v1.ppm": {
+      "sha256": "7aec17ac1644a30e97c77cb1eb6781c35c847a41d1b74e298ed034626032d4b3",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w15-v2.ppm": {
+      "sha256": "7fd38d1efb11df28e6be8a90e661b91b96a868d829d9c9543584cae3f3553d06",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w15-v3.ppm": {
+      "sha256": "c4df76c0b669f895e5babcaf983a39405ea5779928c9bc00ce2b51bb759dd80d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w15-vf.ppm": {
+      "sha256": "7978565ce371c1273256142b790b93e607c25ab5d3a0c261ce281012dee679d1",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w16-v0.ppm": {
+      "sha256": "c3d1b4cf90fc3be09183654866f2a85c8379e8811c41e244d86de2d9a4075708",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w16-v1.ppm": {
+      "sha256": "fb1129ec4cb1dd1b18d11f149137e253bd65331fc2e419465fd78b8ca7b0bb63",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w16-v2.ppm": {
+      "sha256": "8124c12d935bc585b51f53031d89d920b89b7e94da9fdd242b8b0ba7b72d5a5e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w16-v3.ppm": {
+      "sha256": "5f9112667305263090de32c67b386614d05ba2c6e60973ebaadf2ab51e1b8855",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w16-vf.ppm": {
+      "sha256": "0a229089ce293cc4d4d79a2ad0b93405c33e3c2054b4f47e93271a65c4b891a2",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w17-v0.ppm": {
+      "sha256": "b6c1e57ddbd359b0b342a07330bdfaa0ffe7de3d65aba40562b56d0f8cc24a53",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w17-v1.ppm": {
+      "sha256": "a619cfe5e7a743026987c2eff9e7526f4a6bd5a3be666374143ce62d048231db",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w17-v2.ppm": {
+      "sha256": "86c644e0bb5ebc858297714308048393a5656d23085e3fbade424639ceb741cc",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w17-v3.ppm": {
+      "sha256": "d53a240cbf779a1cd93380e7cc75c6616596baa96c844268bf63607cfc12796d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w17-vf.ppm": {
+      "sha256": "1af81a996f9e4f764fdb3cd55af0508a7e748b8ab086f5e09eb0c0adb5e5bb06",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w18-v0.ppm": {
+      "sha256": "eac80fd52fad11f1f0356db917b7d6cf2fdc70c44415e40a1c3bcb3dbde02eb5",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w18-v1.ppm": {
+      "sha256": "59b22990b2fe6ffd9111b560ed6b09afb6808f44c1675269cfa55404984518a8",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w18-v2.ppm": {
+      "sha256": "0da34402f6a3f6d47875877a754e5041fa33f42d8cb80972d2cc3939deb68863",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w18-v3.ppm": {
+      "sha256": "cc27c7af4ea8b239fc467230dc5094328161fb7d7d0940774e0b1e0cc463d30c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w18-vf.ppm": {
+      "sha256": "f0ea0bc06f04fcd885b19c8d13c27cb7fee720642ea8b3ae4e575e10b0bfea7b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w19-v0.ppm": {
+      "sha256": "c23575ad1daf328ac8ab8d740cc1af51c2fe1989dd88591951124653b8eb107c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w19-v1.ppm": {
+      "sha256": "2f434e0201dd901d0dcbea456a507ae7f870bf877ef773da62126729119c8571",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w19-v2.ppm": {
+      "sha256": "4ded9cefde8d51edcd027ad485eda2d8bcf0b3f9d40e06cbd19f5e027410926d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w19-v3.ppm": {
+      "sha256": "46fdfd08b38ef6964627263601ce7642bfb15206e2afdd63399ce61f6dd8b08c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w19-vf.ppm": {
+      "sha256": "152017ea3c1d1ab55334ec57a9d36078395bb1d966495dd59e5bdaa25eef8c7b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w20-v0.ppm": {
+      "sha256": "3223a231386ad7192d42b5f006e1b5c62b992b39361f9c4438e3f8ead78f4dac",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w20-v1.ppm": {
+      "sha256": "0b89d2f697b2d58cab448df9ac9aec2b921fc222035c07309b86d46d302d21a9",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w20-v2.ppm": {
+      "sha256": "70cc2bddf5ccb91e2b10c5a7c5123aff5a03fa20007592673f256cdadb632fca",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w20-v3.ppm": {
+      "sha256": "e5215bbaf10c9258ad8b2b78a461a23544ce31c76523d8ede4d27c562b63e982",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w20-vf.ppm": {
+      "sha256": "127e7d86ee6767bf73cf94c7cbb067e0aba5c8e8418ba6f5a6f5769aeb04d76f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w21-v0.ppm": {
+      "sha256": "1352179bd9fede33e1a9f4db8f6184f0592f1c664acd4b1266efd1a1bf1ef1bf",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w21-v1.ppm": {
+      "sha256": "d31c4b1c2b2d2f687499e34e044893d9c0f53406effa122515b2b05d5fc1d3f7",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w21-v2.ppm": {
+      "sha256": "242ee779821793978eff268bb63bb3fce8fb8a76b0a72048885cef97eda8a81a",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w21-v3.ppm": {
+      "sha256": "7d0e6bc9a49e03b8836adda2c4f11bc07636fb20d55a387ebfb1a335c528cd90",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w21-vf.ppm": {
+      "sha256": "a5d6b6f5a32943a134e224079883f596a4fe3ab137cead72fab87b844ec72c0b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w22-v0.ppm": {
+      "sha256": "b3acdcedb2e042f5b0ae2e6e90c6fdd55ca3fbd5ad0d197df04a3ce379a15cb0",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w22-v1.ppm": {
+      "sha256": "1257f64f83f7ff1bd67d4aada9bcb000d877c5f75849580d9cf43523de75da6b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w22-v2.ppm": {
+      "sha256": "10fc76d7a4cb211f4add540c7bb83f8d585bed7526b708990170f50fb49fee54",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w22-v3.ppm": {
+      "sha256": "80cb9253fdd025cea31b373fb4f86207d8aa6d628a1bfb3f96c142b9f41881b7",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w22-vf.ppm": {
+      "sha256": "6ed5ca1c8078a640e9ff27d69f8d27d9e95b6c4da79d8fc08e29f021a0ca71f0",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w23-v0.ppm": {
+      "sha256": "121372630eae2ac4fc42728246669d703746b39e9df5e647164cad179324dd3f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w23-v1.ppm": {
+      "sha256": "992494a354904f2a7ede8340361cc1c2b754bdbac683df1af8729cdac989f711",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w23-v2.ppm": {
+      "sha256": "8b8b13ca7ba2532beb7982c7ed8e92c27534a2846eaa2553b7e657a243af977b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w23-v3.ppm": {
+      "sha256": "b01ec74dc4afcacea703af0a3d11bc5c7278e22ff15f6f1a5f8cc7730197381d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w23-vf.ppm": {
+      "sha256": "f2a19a56f7f2fedac908aaf11231412f872b5c170c44d149a2f22d4f86424936",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w24-v0.ppm": {
+      "sha256": "1b4f6af9adacd9d12a24a300f2e092406eace000b2fc662262d759f8098de779",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w24-v1.ppm": {
+      "sha256": "fec4bc8f490691791e86c9fc3ceff56c259ae698d56c0ca169c8adcee676263f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w24-v2.ppm": {
+      "sha256": "2a172323ce763511c4b4a7b426b578cde9b0453bc13864ddda66a4d42921d872",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w24-v3.ppm": {
+      "sha256": "6f1953a93c0c2afd8ff43c92a6cf9ccae7a8b515d8ce635bee68278a95449d26",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w24-vf.ppm": {
+      "sha256": "53d7732d002a9d843b5fa45bb5ea3596805db5b27b0e3d81ff659e8aea812bf5",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w25-v0.ppm": {
+      "sha256": "d7cdc4325661a1f5002332d0ef4e088e3addfb7a4a1c3aa1a26e640ec3d96383",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w25-v1.ppm": {
+      "sha256": "1e2a817428da57871a879c5ff66eca0c0f97f92be5c1669fc35cf3671dd7bc29",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w25-v2.ppm": {
+      "sha256": "fcb80569420c38f849a63778cb5b404bf681d843f6efc2962938da64a8cbe545",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w25-v3.ppm": {
+      "sha256": "137337764b0d856734c7623fea1b88352acc5eebf6f1d096dbbaf31de3114616",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w25-vf.ppm": {
+      "sha256": "1e04f31d6738af56a1a74436bacda5eec11d7f3f93ab5d24a4024a4f28e8cb65",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w26-v0.ppm": {
+      "sha256": "1b2d617aadb54037af16b59f8f87abe0832863630611305ccd5c87ce23dd3dad",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w26-v1.ppm": {
+      "sha256": "47a5b56cf5c52bc1763565ea59613a5b5969e4cf91e8746613610c47a30309e8",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w26-v2.ppm": {
+      "sha256": "a93f0c4465ce3bd3af174b3b718a7112e680666e47f1bb98941b7e3b18a72a72",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w26-v3.ppm": {
+      "sha256": "f4360c9b4dddf52338f298870c19b75c2c8f6835cac0319207ffc29f92e48be7",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w26-vf.ppm": {
+      "sha256": "4c46961c2b98b5210aa2459c78a787c9db9adca302ad5c68b44877c4e1a67e17",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w27-v0.ppm": {
+      "sha256": "9d208400e2896b03349543dadb6d294e2a6025d880fa4b1eaebdadce00c01268",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w27-v1.ppm": {
+      "sha256": "0c78dd030514c8be8935c4a0a868be37696bc867dbe39026bcb95167ee06f550",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w27-v2.ppm": {
+      "sha256": "671223191eed46fc843efadf2fda08f023fb2d686c4dccc30a519ae449c6800c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w27-v3.ppm": {
+      "sha256": "0068a04d875e4982970fc13b36e96150917c7a955a69df4fe0e956ef8271c6f7",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w27-vf.ppm": {
+      "sha256": "654d53324f88dbd76ff98fd5ffd3ed408169b8c31e88df1abe526a82869b2fee",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w28-v0.ppm": {
+      "sha256": "28880c833a87638a3d517e754e445128da41bf06780ffe2cfd135bcf65d4c415",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w28-v1.ppm": {
+      "sha256": "0215ec7dfaad8e37052cfdb3672f626122a4051499426d6961cfe0867994029c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w28-v2.ppm": {
+      "sha256": "d2ad819f86c2680ad89bc6c992b1042ce11203e2cdddcf0279a57e91955c4317",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w28-v3.ppm": {
+      "sha256": "d1fdfc7b5d14319b5ca66fb43fc384daf51c01c3fcb681b74dfdbd3b3dd0483c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w28-vf.ppm": {
+      "sha256": "c3724660ce1e7f2bb55f75421838b40f40df3b589ecfd20d619a885f1799a9b6",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w29-v0.ppm": {
+      "sha256": "214d5b9fce93fcc100557111d8d096e9f36fecd8e1bc8f62ba85f4759cde395e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w29-v1.ppm": {
+      "sha256": "e95923d56c408c248f8ca1ce537f008abdb29b93e8b2a973af546e4bf55bc53d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w29-v2.ppm": {
+      "sha256": "459e1437895c3029b77edf1a97f405fdca95971218a3a6000d9450fd73308e5e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w29-v3.ppm": {
+      "sha256": "ee70b78cc05c6841c7aecc0cc3fc7b9576cf96b6c5686a97c4cdff9f301ad3e6",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w29-vf.ppm": {
+      "sha256": "359091e2d2ec2fb0251b7afe4ea01504e31d34fe3c3942a9e681560092a70d6b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w30-v0.ppm": {
+      "sha256": "4788213e49f424306b5521aec925f2cdc7c0f814b98c5f6454d3634c5e5df054",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w30-v1.ppm": {
+      "sha256": "641da7b60d9eaf106421a9bd77aeb8af54e03ae4709209072f28f87e473fd296",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w30-v2.ppm": {
+      "sha256": "303fb907135b5e5a5d5d09fe8581c56545267e2295ca7bd4b9229c3f289ccf66",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w30-v3.ppm": {
+      "sha256": "3ee5b5a3f1fcf38810a003ff6571811adfb8466d6e82811ca0b48deded8385b5",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w30-vf.ppm": {
+      "sha256": "c9ae3eb3dc6118e3885fcf4256e874b34b2258959786f1ed3269389773e1ab6e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w31-v0.ppm": {
+      "sha256": "c01815ef69d55ced2cc3260937f8f7fbefa53009c02f3907b38649568f0dcc7c",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w31-v1.ppm": {
+      "sha256": "8051e17b41d1ce28e8f76d6b66f102489cd1bb750a8239d4215e6886e9da14c4",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w31-v2.ppm": {
+      "sha256": "6dd2a164161a041aff246fad0644c099eb281fffff886d614a2aea5500e8a4ee",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w31-v3.ppm": {
+      "sha256": "8a5b39c8750804e1f86ab4cc2be395dccd017b9ef4ba453f736c8e5ccb625f2d",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w31-vf.ppm": {
+      "sha256": "2a09024d4a3a6de20750cf836183dc3c252b0eaf537ea9278915d7eff47f6109",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w32-v0.ppm": {
+      "sha256": "77f89dbfc6ee80ff2f07587e94caaafbb39b0177b136d0449b16390a7ca8aa91",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w32-v1.ppm": {
+      "sha256": "e8a8e108e6eb09f3ab551c5bc3b2aad7bf25577218520d10d8df73d027691558",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w32-v2.ppm": {
+      "sha256": "ae6d57de6429585dde4066d10136a5c79e36aaebb69b6f6c8c86b035440dadd0",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w32-v3.ppm": {
+      "sha256": "a1c49b39bffb56d27d244380c11f22fce6e587cfcaaf8852e00ab3f1d44fdcc2",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w32-vf.ppm": {
+      "sha256": "52d37253410e6d9b3d62998c4678af2d2d847265be5d327048e0dfea04f7f8fb",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w33-v0.ppm": {
+      "sha256": "52732ab20fb55eda27c7679561e587deaf852556ab804cb8931452d19589fc4e",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w33-v1.ppm": {
+      "sha256": "cc176846c7b856632b5261fdaeeb04f5a42442315b912c13b9eb13cbbd42041a",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w33-v2.ppm": {
+      "sha256": "4022810ecbfb8ba5b5e5d987a6860ee15f7f1e27478d8a1cac76bdc7a04148ed",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w33-v3.ppm": {
+      "sha256": "6de12629e8c480ef3c8e6f30ea5a557e454bcd247c76f0bbeea8f5ca2b8712e3",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w33-vf.ppm": {
+      "sha256": "1a0468da8c23d0be335633929927561478a27baf9e063734f56a04b0bb82977f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w34-v0.ppm": {
+      "sha256": "b6c25e3ea0263212a7170b855aed7b8ac8d9c705fbcfda0924f6c3e3a77c6f54",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w34-v1.ppm": {
+      "sha256": "5ca19f855b1f76cb6d62b41189cca2a0613b5992683029b39b45af951596259b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w34-v2.ppm": {
+      "sha256": "23c16c1792295d4e16302ed1ac009de459faecacfdc723b26e531300f79c55a8",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w34-v3.ppm": {
+      "sha256": "597a769f8bae33e87110de394642c2d24cb89a887dd87b283a3a2629d547ee22",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w34-vf.ppm": {
+      "sha256": "de167593f30eceb57294c5a55590c454323735ee08ad6b8ae3b700cb90da88f7",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w35-v0.ppm": {
+      "sha256": "8451e2889862325b99a64df6cd2b1b5a8e6f2d1f6a64fe9a9f93f2669a145c97",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w35-v1.ppm": {
+      "sha256": "7aa425e781902f63912efb8dc9a5b77c693919dc0ebf5c5f000876c67ee298fb",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w35-v2.ppm": {
+      "sha256": "4d544ca1c7ec8b0afba26f8feb19575263efb954318f60ad366cb6ead29b0443",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w35-v3.ppm": {
+      "sha256": "cfe4fb040050576c9d9e5489779971511092267ca0359c85fdced1cfeeb62100",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w35-vf.ppm": {
+      "sha256": "a71e98beaeb5411525908e04f36982590b5170fb1317989e9e38a556b19e9265",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w36-v0.ppm": {
+      "sha256": "0bd590c2f42a49233948538228a99e3ccb7b47419f47130d3c612fff2d10ea6b",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w36-v1.ppm": {
+      "sha256": "7d67bb333a04c7153defe36b03842feb2192a2cbf1abcf696cdc366b0ec194c9",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w36-v2.ppm": {
+      "sha256": "556ac7162d37dd5e628e01269a9954c13550d3a00fc459ab3e51c878c85d4414",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w36-v3.ppm": {
+      "sha256": "aaee69b8c709b7df105c815f1b359be91690818bc929331da2122686a258eb4f",
+      "bytes": 1974288,
+      "expected_bytes": 3686416
+    },
+    "qa-s5-r01-w36-vf.ppm": {
+      "sha256": "edfe154ef5cc2c95ae0f65cab0bd4be376948d14a0aaf48b051ba8bb5f3cf75f",
+      "bytes": 3686416,
+      "expected_bytes": 3686416
+    }
+  },
+  "invalid": [
+    "qa-s5-r01-w36-v3.ppm"
+  ],
+  "cause": "Runtime harness exits on qa-done before final capture finishes; exact capture-completion handshake required before fresh validation.",
+  "manager": {
+    "manager": {
+      "pid": 3429579,
+      "start_ticks": 72046122,
+      "pgid": 3429579
+    },
+    "status": "terminal",
+    "actor": "chris",
+    "started": 1792813964.127728,
+    "scope": "ONE real-time, installed-lighting QA walk. No retries or room installation.\n\nUses the standard geometry planner and both fixed/modern passes at the actual\n1280x960 SMAA/interpolated play settings. Screenshot stalls remain explicit in\nframe telemetry; this is not a claim of normal combat/story performance.\n",
+    "mem_available_before_launch": 17176424448,
+    "inputs": {
+      "exe_sha256": "d7a6e132722a04816c579ce6ce43f911fb9cb83c00118754a755a8d38387ee46",
+      "rig_sha256": "8bf4ab29a0c338a7d851664e1c3ff96fa627df87899338c8b70d200a273433d7",
+      "owner_input_manifest_sha256": "e8e6b707a372436fd8b535252b11db1824e46e4b074412b763c6d17f92c87c75"
+    },
+    "exit_code": 1,
+    "error": "OSError('image file is truncated (512 bytes not processed)')",
+    "finished": 1792814271.2452397
+  }
+}

@@ -25,6 +25,49 @@ PATTERN = re.compile(
 )
 
 
+def complete_qa_ppm(path):
+    """Check the writer's P6 header and full RGB payload without decoding it."""
+    try:
+        with path.open("rb") as stream:
+            header = re.match(rb"P6\s+(\d+)\s+(\d+)\s+255\s", stream.read(256))
+            if header is None:
+                return False
+            width, height = map(int, header.groups())
+            return (0 < width <= 16384 and 0 < height <= 16384
+                    and os.fstat(stream.fileno()).st_size == header.end() + width * height * 3)
+    except OSError:
+        return False
+
+
+def pending_qa_captures(output, log, source_shots=False):
+    """Derive expected frames from QaMode's photographed stops, including missing files.
+
+    Reached/blocked walking stops are both photographed; blocked inspect looks
+    are skipped. A no-modern-camera stop writes vx instead of the normal views.
+    This list must match RequestShot/kShooting in src/game/QaMode.cpp.
+    """
+    stops = re.findall(
+        r"\[qa\] room (\d+) ([0-9A-F]+) pass ([012]) (wp|look) (\d+) (reached|blocked)\b",
+        log)
+    expected = set()
+    for stage, room, pass_id, kind, stop, outcome in stops:
+        if pass_id == "2" and outcome == "blocked":
+            continue
+        prefix = f"qa-s{int(stage)}-r{int(room, 16):02X}-{'l' if kind == 'look' else 'w'}{int(stop):02d}-v"
+        if pass_id == "0":
+            views = ["f"]
+        elif (output / (prefix + "x.ppm")).exists():
+            views = ["x"]
+        else:
+            views = [str(i) for i in range(1 if pass_id == "2" else 4)]
+            if source_shots:
+                views += ["s" + v for v in views.copy()]
+        expected.update(prefix + view + ".ppm" for view in views)
+    if not expected:
+        return ["<no photographed QA stops logged>"]
+    return sorted(name for name in expected if not complete_qa_ppm(output / name))
+
+
 def observations(log, room, stage=1, variant=0):
     events = [
         tuple(int(v, 16 if i == 1 else 10) for i, v in enumerate(m.groups()))
@@ -249,6 +292,10 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     placements_seen = 0
     rearmed = 0
     jill_chosen = False
+    qa_capture_guard = hold_until == "[qa] done"
+    qa_capture_complete = False
+    qa_capture_deadline = None
+    qa_capture_pending = []
 
     result = {}
     with (output / "wine.log").open("w") as stream:
@@ -356,7 +403,21 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                 driver_done = gameplay_driver(output, log, send_keys) if gameplay_driver is not None and phase == "interaction" else False
                 if hold_until:
                     if hold_until in log:
-                        break
+                        if not qa_capture_guard:
+                            break
+                        # QaMode can log done in the update that requests its
+                        # final shot. Let the renderer finish before cleanup
+                        # terminates Wine; an absent/truncated frame is a failure.
+                        qa_capture_pending = pending_qa_captures(
+                            output, log, env.get("RE1_QA_SOURCE", "")[:1] in ("1", "2"))
+                        if not qa_capture_pending:
+                            qa_capture_complete = True
+                            break
+                        if qa_capture_deadline is None:
+                            qa_capture_deadline = time.monotonic() + 15
+                        elif time.monotonic() >= qa_capture_deadline:
+                            result["error"] = "QA captures incomplete 15 s after done"
+                            break
                     # A hung or crashed game (Wine holds a faulted process
                     # for its debugger) stops writing its log: give up after
                     # three quiet minutes instead of the whole budget.
@@ -391,7 +452,13 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             result["driver_phase"] = phase
             result["elapsed_seconds"] = round(time.monotonic() - start, 2)
             result["process_exit_before_cleanup"] = process.poll()
-            result["passed"] = not result.get("fatal_exception") and all(result.get(k, False) for k in required) and (gameplay_driver is None or driver_done)
+            if qa_capture_guard:
+                result["qa_capture_complete"] = qa_capture_complete
+                result["qa_capture_pending"] = qa_capture_pending
+            result["passed"] = (not result.get("fatal_exception") and not result.get("error")
+                                and all(result.get(k, False) for k in required)
+                                and (gameplay_driver is None or driver_done)
+                                and (not qa_capture_guard or qa_capture_complete))
             result["scope"] = (
                 f"{mesh_name.upper()} smoke test: {', '.join(required)}; no visual fidelity, item transfer or save assertions"
             )

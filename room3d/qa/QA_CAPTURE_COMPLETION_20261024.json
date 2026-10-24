@@ -1,0 +1,23 @@
+{
+  "scope": "QA final-capture completion guard; no game or lighting change",
+  "failure_receipt": "ROOM5010_WALK_CAPTURE_FAILURE_20261024.json",
+  "failure_receipt_sha256": "ab74cd2cfc51d0d3b898477f56c4eaeadfdc3dab74d30bd15bcba3c8ee952ea4",
+  "failed_case_guard_result": [
+    "qa-s5-r01-w36-v3.ppm"
+  ],
+  "validation": {
+    "capture_tests": {
+      "passed": 9,
+      "seconds": 0.044
+    },
+    "platform_boundary": "passed",
+    "windows_build": "tools/build_windows_cross.py -j2 passed; PE32 i386; existing linker warnings",
+    "latest_main": "ae1b7c6",
+    "quality_tests": {
+      "passed": 155,
+      "seconds": 65.795
+    }
+  },
+  "behavior": "For standard [qa] done, require all logged photographed stops to have complete P6 RGB payloads; allow up to 15 seconds after marker, fail incomplete captures. Other hold markers retain their stop behavior.",
+  "native_followup": "Fresh uniquely tagged ROOM5010 walk pending; failed v1 remains a failure."
+}

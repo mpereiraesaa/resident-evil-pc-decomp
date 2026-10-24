@@ -33,3 +33,10 @@ bool ModernFxEffects_Owns(int slot);
 enum { kFxEventExplosiveRound = 0, kFxEventFlameRound = 1, kFxEventRocket = 2 };
 void ModernFxEffects_BeginEvent(int event, int x, int y, int z);
 void ModernFxEffects_EndEvent(void);
+
+// The shotgun's shell-rack frame (the original plays the pump sound there):
+// the spent hull leaves the ejection port now, not with the shot.
+void ModernFxEffects_ShotgunPump(void);
+// The player's fire frame (the original plays the shot there): a pistol's
+// spent case leaves the port, once per shot.
+void ModernFxEffects_PlayerFired(void);

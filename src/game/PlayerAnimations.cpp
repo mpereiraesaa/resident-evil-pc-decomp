@@ -4769,6 +4769,7 @@ static void player_behavior_14_autoaim_fire(void)
                   (int)&g_playerEntity.scaMatrixData.localMatrix.t);
         Play3DSnd(1, g_weaponFireData[weaponIdx].sfx2, 0,
                   (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+        ModernFxEffects_PlayerFired();   // port addition: the spent case ejects
     }
 
     // ---- big muzzle flash
@@ -4842,6 +4843,7 @@ static void player_behavior_14_autoaim_fire(void)
     if ((unsigned char)(g_weaponFireEndFrame[weaponIdx] - g_playerEntity.animation_frame_id) == 2
         && weaponIdx == 1) {
         Play3DSnd(1, 0x0b, 0, (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+        ModernFxEffects_ShotgunPump();   // port addition: the spent hull ejects
     }
 
     // ---- shotgun: released fire direction -> neutral hold
@@ -4944,6 +4946,7 @@ static void player_behavior_14_autoaim_holdfire(void)
                       (int)&g_playerEntity.scaMatrixData.localMatrix.t);
             Play3DSnd(1, g_weaponFireData[idx].sfx2, 0,
                       (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+            ModernFxEffects_PlayerFired();   // port addition: the spent case ejects
         }
         if (frame % g_weaponFireIntervals[1] == 0) {
             g_playerPosScratch.x = g_weaponMuzzleFlash[idx].x;

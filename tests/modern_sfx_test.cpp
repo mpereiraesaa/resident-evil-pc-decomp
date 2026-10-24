@@ -23,7 +23,7 @@ void PortSfx_Play(const short* pcm, unsigned int frames, int rate, float gain, f
 }
 
 static const char* kNames[ModernSfx::kSoundCount] = {
-    "flesh", "flesh_heavy", "headshot", "splatter", "wall_hit", "ricochet", "casing", "shell", "debris"};
+    "flesh", "flesh_heavy", "headshot", "splatter", "wall_hit", "ricochet", "casing", "shell", "debris", "body_fall", "limb_thud"};
 
 // Camera at the origin looking down +Z, x right (identity view).
 static const float kA[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1}, kB[3] = {0, 0, 0};

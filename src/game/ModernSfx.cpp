@@ -267,6 +267,26 @@ Buf Synth(Sound s, int variant) {
         }
         break;
     }
+    case kBodyFall: {
+        // the weight landing, flesh and clothes slapping, limbs settling after
+        o.assign((size_t)(0.7f * kRate), 0);
+        Thump(o, 0, r.R(85, 100), r.R(40, 48), 0.03f, 0.13f, 1.0f, 2.2f);
+        NoiseBand(o, r, 0, 0.12f, 700, 220, 0.9f, 0.002f, 0.045f, 0.8f);
+        NoiseBand(o, r, 0.004f, 0.08f, 2600, 1400, 1.2f, 0.002f, 0.02f, 0.25f);   // cloth
+        const int knocks = 3 + (int)(r.U() * 3);
+        for (int i = 0; i < knocks; ++i) {
+            const float t = r.R(0.05f, 0.32f), a = r.R(0.25f, 0.5f) * (1 - t);
+            Thump(o, t, r.R(120, 160), r.R(70, 90), 0.01f, 0.035f, a, 1.6f);
+            NoiseBand(o, r, t, 0.04f, 900, 400, 1.2f, 0.001f, 0.012f, a * 0.7f);
+        }
+        break;
+    }
+    case kLimbThud: {
+        o.assign((size_t)(0.25f * kRate), 0);
+        Thump(o, 0, r.R(120, 150), r.R(65, 80), 0.012f, 0.04f, 0.9f, 1.8f);
+        NoiseBand(o, r, 0, 0.05f, 1000, 450, 1.1f, 0.001f, 0.015f, 0.6f);
+        break;
+    }
     default:
         o.assign(16, 0);
         break;
@@ -319,6 +339,8 @@ const float kGain[kSoundCount] = {
     0.30f,   // casing
     0.36f,   // shell
     0.65f,   // debris
+    0.85f,   // body fall
+    0.50f,   // limb thud
 };
 
 struct Pending { Sound s; float p[3]; bool positioned; float volume; double at; bool alive; };

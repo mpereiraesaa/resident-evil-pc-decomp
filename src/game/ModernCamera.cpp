@@ -85,6 +85,11 @@ bool  s_bodyFit = false;
 int   s_bodyClearTicks = 0;
 float s_bodyYaw = 0.0f, s_bodyDistance = kDistance;
 bool  s_snapSide = true;
+// Port addition: weapon recoil. A shot drives the view up (and a little to
+// the side) over a couple of ticks; it then settles back to where the player
+// aimed. Only the view moves, so a quick follow-up shot fires from the kick.
+float s_recoilPitch = 0.0f, s_recoilYaw = 0.0f;       // current offset (radians)
+float s_kickPitch = 0.0f, s_kickYaw = 0.0f;           // where the offset is heading
 int   s_entryTick = 0;
 int   s_lastLoggedRoom = -1;
 
@@ -506,9 +511,14 @@ void ModernCamera_Update(void)
         ViewBaseHeight() - ViewEyeHeight(),
         (float)g_playerEntity.position.z,
     };
-    const float pitch = s_pitch;
+    // recoil: rise fast toward the kick, the kick itself decays (~0.2 s)
+    s_recoilPitch += (s_kickPitch - s_recoilPitch) * 0.6f;
+    s_recoilYaw += (s_kickYaw - s_recoilYaw) * 0.6f;
+    s_kickPitch *= 0.84f; s_kickYaw *= 0.84f;
+    if (!aiming) s_recoilPitch = s_recoilYaw = s_kickPitch = s_kickYaw = 0.0f;
+    const float pitch = s_pitch - s_recoilPitch;
     const float cosP = cosf(pitch), sinP = sinf(pitch);
-    float viewYaw = s_yaw;
+    float viewYaw = WrapAngle(s_yaw + s_recoilYaw);
     float fwd[3] = { cosP * cosf(viewYaw), sinP, -cosP * sinf(viewYaw) };
     const float h = sqrtf(fwd[0] * fwd[0] + fwd[2] * fwd[2]);
     const float right[3] = { fwd[2] / h, 0.0f, -fwd[0] / h };
@@ -756,6 +766,14 @@ void ModernCamera_Update(void)
 }
 
 // Explicit test-only view setup; production input still drives firing.
+void ModernCamera_Kick(float up, float side)
+{
+    if (!s_active) return;
+    s_kickPitch += up;
+    s_kickYaw += side;
+    if (s_kickPitch > 0.25f) s_kickPitch = 0.25f;
+}
+
 void ModernCamera_TestAim(float yaw, float pitch)
 {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;

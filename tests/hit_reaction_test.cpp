@@ -23,6 +23,11 @@ BOOL plat_is_debugger_present() { return TRUE; }
 void plat_debug_output(const char*) {}
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
 static int s_sfxPlays = 0;
+// ModernPose has its own test; here only that a killing hit hands it the body.
+static int s_kills = 0, s_killJoint = -1;
+static bool s_ragdolled = false;
+void ModernPose_Kill(Entity*, int joint, const float*, const float*, float) { ++s_kills; s_killJoint = joint; }
+bool ModernPose_Ragdolled(const Entity*) { return s_ragdolled; }
 void PortSfx_Play(const short*, unsigned int, int, float, float) { ++s_sfxPlays; }
 
 static JointStruct s_joints[15];
@@ -158,6 +163,24 @@ static void TestOneImpactSoundPerShot() {
     ModernSfx::Clear();
 }
 
+static void TestKillHandsBodyToRagdoll() {
+    HitReaction_Reset();
+    Entity* e = Zombie(0, 400);
+    s_kills = 0;
+    HitReaction_Impact(e, kHandgun, Shot(1, true), false, false);
+    assert(s_kills == 0);                                   // alive: no ragdoll
+    e->health = -5;
+    HitReaction_Impact(e, kHandgun, Shot(2, true), false, false);
+    assert(s_kills == 1 && s_killJoint == 2);
+    // once ragdolled, the flinch leaves the pose alone
+    s_ragdolled = true;
+    const MATRIX before = s_joints[2].world;
+    HitReaction_PushPose(e);
+    assert(std::memcmp(&before, &s_joints[2].world, sizeof before) == 0);
+    HitReaction_PopPose(e);
+    s_ragdolled = false;
+}
+
 int main() {
     TestZoneDamage();
     TestHeadshotStaggers();
@@ -166,6 +189,7 @@ int main() {
     TestOriginalOwnsLethalGrabbedAndOthers();
     TestFlinchPoseIsRestored();
     TestOneImpactSoundPerShot();
+    TestKillHandsBodyToRagdoll();
     std::printf("hit_reaction_test: ok\n");
     return 0;
 }

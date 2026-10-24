@@ -22,6 +22,8 @@ enum Sound {
     kCasing,         // brass pistol casing bounce
     kShell,          // plastic shotgun shell bounce
     kDebris,         // explosion aftermath: rumble and falling debris
+    kBodyFall,       // a body hitting the floor
+    kLimbThud,       // an arm, leg or head knocking the floor
     kSoundCount
 };
 

@@ -30,6 +30,7 @@
 #include "ModernFx.h"
 #include "ModernSfx.h"
 #include "ModernReticle.h"
+#include "ModernPose.h"
 #include "HitReaction.h"
 #include <cstdint>
 extern bool Room3D_ModernLightingActive();
@@ -1513,17 +1514,20 @@ void update_entity_lighting(VECTOR* entityPos)
 // The menu-side twin is options_render_entity (0x004775b0).
 static void render_entity_original(Entity* ent);
 
-// Port addition: HitReaction poses the queued model (flinch, hit-stop) and
-// the game's joint matrices are restored once the parts are queued.
+// Port addition: ModernPose (crossfade, ragdoll) and HitReaction (flinch,
+// hit-stop) pose the queued model; the game's joint matrices are restored
+// once the parts are queued.
 void render_entity(Entity* ent)
 {
     // The camera matrix is the one the actors are queued with right here;
     // FlushTmdObjects draws later, after other passes may have reloaded it.
     TmdWorldViewAffine(s_fxQueueA, s_fxQueueB);
     s_fxQueueValid = true;
+    ModernPose_Push(ent);
     HitReaction_PushPose(ent);
     render_entity_original(ent);
     HitReaction_PopPose(ent);
+    ModernPose_Pop(ent);
 }
 
 static void render_entity_original(Entity* ent)

@@ -137,34 +137,41 @@ static int PendingSounds(ModernSfx::Sound which) {
     return n;
 }
 
-// The player's muzzle flash throws a casing for the guns that eject one.
-static void TestMuzzleEjectsCasings() {
-    g_playerEntity.scaMatrixData.localMatrix.t[0] = 1000;
-    g_playerEntity.scaMatrixData.localMatrix.t[2] = 4000;
-    const struct { unsigned int weapon; int casings; } cases[] = {{2, 1}, {3, 1}, {4, 0}, {5, 0}, {7, 0}, {0x6f, 1}};
+// A pistol throws its case on the fire frame, once; the shotgun keeps its
+// hull for the pump; revolvers and launchers keep theirs.
+static void TestCasingsEject() {
+    static JointStruct joints[15] = {};
+    g_playerEntity.jointsStructs = joints;
+    g_playerEntity.jointCount = 15;
+    joints[14].world.t[0] = 1000; joints[14].world.t[1] = -1300; joints[14].world.t[2] = 4000;
+    auto count = [](int flag) { int n = 0; for (auto& q : ModernFx::s_parts) n += q.alive && (q.flags & flag); return n; };
+    const struct { unsigned int weapon; int casings; } cases[] = {{2, 1}, {3, 0}, {4, 0}, {5, 0}, {7, 0}, {0x6f, 1}};
     for (auto& c : cases) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));   // the next shot
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
         ModernFx::ClearAll();
         g_playerEntity.equippedWeaponId = c.weapon;
-        Spawn(2, 0x05, 9);
-        Spawn(3, 0x0B, 9);                       // one shot lights two flash billboards
-        const int before = Spawned();
-        Draw(2);
-        Draw(3);
-        int casings = 0;
-        for (auto& q : ModernFx::s_parts) casings += q.alive && (q.flags & ModernFx::kRest);
-        assert(casings == c.casings && Spawned() > before);
+        ModernFxEffects_PlayerFired();
+        ModernFxEffects_PlayerFired();          // the fire frame held for a second tick
+        assert(count(ModernFx::kRest) == c.casings);
     }
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    // a flash away from the player (a cutscene shooter) throws nothing
+    // muzzle flashes no longer throw anything
     ModernFx::ClearAll();
     g_playerEntity.equippedWeaponId = 2;
-    g_playerEntity.scaMatrixData.localMatrix.t[0] = 9000;
     Spawn(2, 0x05, 9);
     Draw(2);
-    for (auto& q : ModernFx::s_parts) assert(!(q.alive && (q.flags & ModernFx::kRest)));
-    g_playerEntity.scaMatrixData.localMatrix.t[0] = 0;
-    g_playerEntity.scaMatrixData.localMatrix.t[2] = 0;
+    assert(count(ModernFx::kRest) == 0);
+    // the shotgun's hull leaves on the pump, once however long the frame holds
+    ModernFx::ClearAll();
+    g_playerEntity.equippedWeaponId = 3;
+    ModernFxEffects_ShotgunPump();
+    ModernFxEffects_ShotgunPump();
+    assert(count(ModernFx::kShell) == 1);
+    g_playerEntity.equippedWeaponId = 2;                 // a pistol never pumps a hull out
+    std::this_thread::sleep_for(std::chrono::milliseconds(350));
+    ModernFxEffects_ShotgunPump();
+    assert(count(ModernFx::kRest) == 1);
+    g_playerEntity.jointsStructs = nullptr;
+    g_playerEntity.jointCount = 0;
 }
 
 static void TestExplosionsQueueDebris() {
@@ -188,7 +195,7 @@ int main() {
     TestTrailsAndProjectiles();
     TestCloneDrawsLikeSource();
     TestBiteSpurtsAreRateLimited();
-    TestMuzzleEjectsCasings();
+    TestCasingsEject();
     TestExplosionsQueueDebris();
     std::printf("modern_fx_effects_test: ok\n");
     return 0;

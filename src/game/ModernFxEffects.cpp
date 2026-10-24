@@ -98,15 +98,18 @@ void CasingLanded(const float p[3], bool shell, float speed) {
 // The player's guns that throw a casing: the pistols (Beretta, the bonus
 // guns) eject brass at once, the shotgun its hull on the pump. Revolvers,
 // launchers and the flamethrower keep theirs.
-void EjectCasing(const float muzzle[3]) {
+void EjectCasing(const float muzzle[3], bool pump) {
     const unsigned int w = g_playerEntity.equippedWeaponId;
     const bool shell = w == 3;
-    if (!(w == 2 || w == 3 || w == 0x6f || w == 0x70)) return;
-    // one shot lights several flash billboards; one casing per shot
-    static double lastEject = -1;
+    // the shotgun's hull leaves on the pump (ModernFxEffects_ShotgunPump)
+    if (shell != pump || !(w == 2 || w == 3 || w == 0x6f || w == 0x70)) return;
+    // one shot lights several flash billboards (and the rack frame can hold
+    // for two ticks): one casing per shot
+    static double lastEject[2] = {-1, -1};
+    double& last = lastEject[pump ? 1 : 0];
     const double now = ModernFx::Clock();
-    if (lastEject >= 0 && now >= lastEject && now - lastEject < 0.08) return;
-    lastEject = now;
+    if (last >= 0 && now >= last && now - last < (pump ? 0.3 : 0.03)) return;
+    last = now;
     ModernFx::SetCasingLanded(CasingLanded);
     float f[3]; PlayerForward(f);
     const float right[3] = {f[2], 0, -f[0]};
@@ -137,10 +140,6 @@ void EmitOnce(Kind kind, const float p[3]) {
     case kMuzzle: {
         float d[3]; PlayerForward(d);
         ModernFx::MuzzleFlash(p, d, 1.2f);
-        // only the player's own flash (cutscene shooters stand elsewhere)
-        const int* at = g_playerEntity.scaMatrixData.localMatrix.t;
-        const float dx = p[0] - at[0], dz = p[2] - at[2];
-        if (dx * dx + dz * dz < 2500.0f * 2500.0f) EjectCasing(p);
         break;
     }
     case kGunSmoke: ModernFx::Smoke(p, 70.0f, 0.45f, 1.1f); break;
@@ -233,6 +232,24 @@ void ModernFxEffects_BeginEvent(int event, int x, int y, int z) {
     default: break;
     }
     dbg_printf("[modern-effects] event=%d at=(%d,%d,%d)\n", event, x, y, z);
+}
+
+void ModernFxEffects_PlayerFired(void) {
+    if (!Active() || !g_playerEntity.jointsStructs || g_playerEntity.jointCount <= 14) return;
+    // the ejection port, just ahead of the gun hand
+    const int* t = g_playerEntity.jointsStructs[14].world.t;
+    float f[3]; PlayerForward(f);
+    const float p[3] = {t[0] + f[0] * 140.0f, (float)t[1] - 70.0f, t[2] + f[2] * 140.0f};
+    EjectCasing(p, false);
+}
+
+void ModernFxEffects_ShotgunPump(void) {
+    if (!Active() || !g_playerEntity.jointsStructs || g_playerEntity.jointCount <= 14) return;
+    // the port sits on the receiver, by the right hand
+    const int* t = g_playerEntity.jointsStructs[14].world.t;
+    float f[3]; PlayerForward(f);
+    const float p[3] = {t[0] + f[0] * 120.0f, (float)t[1] - 60.0f, t[2] + f[2] * 120.0f};
+    EjectCasing(p, true);
 }
 
 void ModernFxEffects_EndEvent(void) { s_event = -1; s_scope = kOriginal; }

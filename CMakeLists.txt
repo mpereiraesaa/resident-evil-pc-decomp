@@ -88,6 +88,7 @@ set(RE1_SOURCES
     src/game/ModernAim.cpp
     src/game/ModernFx.cpp
     src/game/ModernFxEffects.cpp
+    src/game/ModernPose.cpp
     src/game/ModernReticle.cpp
     src/game/ModernSfx.cpp
     src/game/HitReaction.cpp

@@ -52,6 +52,9 @@ void Pool(Entity* ent, int color, float floorY, float delay);
 // Re-evaluate attached decals from the entity's current (posed) joints.
 void UpdateAttachments(Entity* ent);
 void ForgetEntity(Entity* ent);
+// Where a body actually lies when something other than its joints decides
+// (ModernPose's ragdoll): the pool spreads there.
+void SetBodyLocator(bool (*fn)(Entity* ent, float p[3]));
 
 // --- general effects ----------------------------------------------------------
 void Sparks(const float p[3], const float normal[3], float power, float floorY);
@@ -71,6 +74,10 @@ void Casing(const float p[3], const float v[3], bool shell, float floorY);
 // Called once when a casing first strikes a surface (ModernSfx plays the
 // bounce). speed: units/s at impact.
 void SetCasingLanded(void (*fn)(const float p[3], bool shell, float speed));
+// A bullet hole where a round struck the room (p on the surface, dir the
+// shot). It stays for the rest of the visit (the oldest go past 80); power
+// scales it (pellet 0.6, pistol 1, magnum 1.4).
+void BulletHole(const float p[3], const float dir[3], float power);
 // Plaster dust kicked off a wall where a round struck it (n: surface normal
 // or the reversed shot direction).
 void Dust(const float p[3], const float n[3], float power);

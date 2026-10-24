@@ -121,12 +121,13 @@ struct Painter {
 };
 
 // The reticle's strokes, painted twice: a dark outline pass, then the colour.
-void Shape(Painter& p, Style style, float bloom, float focalPx, bool outline, bool laser) {
+// spreadPx: the real shot spread (SpreadRadians) on screen, reference px.
+void Shape(Painter& p, Style style, float bloom, float spreadPx, float focalPx, bool outline, bool laser) {
     const float o = outline ? 2.0f : 0.0f;   // outline widens every stroke
     switch (style) {
     case kTicks: case kHeavyTicks: {
         const bool heavy = style == kHeavyTicks;
-        const float g = 8 + 30 * bloom, l = heavy ? 16.0f : 14.0f, w = (heavy ? 3.5f : 2.5f) + o;
+        const float g = 8 + spreadPx, l = heavy ? 16.0f : 14.0f, w = (heavy ? 3.5f : 2.5f) + o;
         p.Bar(g, 0, g + l, 0, w); p.Bar(-g, 0, -g - l, 0, w);
         p.Bar(0, g, 0, g + l, w); p.Bar(0, -g, 0, -g - l, w);
         if (!laser) p.Dot(0, 0, 4 + o);
@@ -134,7 +135,7 @@ void Shape(Painter& p, Style style, float bloom, float focalPx, bool outline, bo
     }
     case kCone: {
         // ModernAim's pellet strips reach ~0.075 rad off the centre line
-        const float r = std::tan(0.075f) * focalPx / p.px + 16 * bloom, w = 2.5f + o;
+        const float r = std::tan(0.075f) * focalPx / p.px + spreadPx, w = 2.5f + o;
         for (int q = 0; q < 4; ++q) {
             const float c = q * kPi / 2 + kPi / 4;
             p.Arc(r, c - 0.55f, c + 0.55f, 8, w);
@@ -147,7 +148,7 @@ void Shape(Painter& p, Style style, float bloom, float focalPx, bool outline, bo
         break;
     }
     case kLadder: {
-        const float g = 12 + 24 * bloom, w = 2.5f + o;
+        const float g = 12 + spreadPx, w = 2.5f + o;
         p.Bar(g, 0, g + 16, 0, w); p.Bar(-g, 0, -g - 16, 0, w);
         p.Bar(0, g, 0, g + 14, w);
         // range marks below for the arcing rounds
@@ -233,6 +234,13 @@ bool Visible(float point[3]) {
 
 float Bloom() { return s_bloom; }
 
+float SpreadRadians(unsigned int weapon) {
+    // Widest stray (radians) at full bloom; nothing once the aim has settled.
+    static const float kMax[5] = {0.03f, 0.04f, 0.02f, 0.03f, 0.0f};   // by Style
+    const float b = s_bloom < 0.02f ? 0.0f : std::fmin(s_bloom, 1.3f);
+    return kMax[StyleOf(weapon)] * b;
+}
+
 void Reset() {
     s_lastAim = s_aimStart = s_lastCollect = s_hitAt = -1;
     s_framesSinceAim = 1000;
@@ -256,11 +264,12 @@ void Collect(float pixel, float focalPx, std::vector<ScreenQuad>& out) {
     const Style style = StyleOf(s_weapon);
     const bool laser = LaserEnabled() && style != kRing;
     Painter p{out, pixel, {0, 0, 0, 0.45f * fadeIn}};
-    Shape(p, style, s_bloom, focalPx, true, laser);
+    const float spreadPx = std::tan(SpreadRadians(s_weapon)) * focalPx / pixel;
+    Shape(p, style, s_bloom, spreadPx, focalPx, true, laser);
     const float white[3] = {0.95f, 0.95f, 0.92f}, red[3] = {1.0f, 0.26f, 0.2f};
     for (int k = 0; k < 3; ++k) p.rgba[k] = white[k] + (red[k] - white[k]) * s_redness;
     p.rgba[3] = 0.92f * fadeIn;
-    Shape(p, style, s_bloom, focalPx, false, laser);
+    Shape(p, style, s_bloom, spreadPx, focalPx, false, laser);
     // hit marker
     const float age = s_hitAt < 0 ? -1 : (float)(now - s_hitAt);
     const float life = s_hitKill ? 0.4f : 0.2f;

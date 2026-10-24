@@ -141,11 +141,20 @@ static void TestCasingBouncesAndSettles() {
     std::vector<ModernFx::ViewQuad> later = Quads();
     float c2[3]; QuadCentre(later[0], c2);
     assert(std::fabs(c2[0] - c[0]) < 0.01f && std::fabs(c2[1] - c[1]) < 0.01f && c[1] > -3);   // at rest on the floor
-    assert(q[0].rgba[0] > q[0].rgba[2]);                    // brass
+    float uv[4][2]; ModernFx::CellUV(ModernFx::kCasingCell, uv);
+    assert(q[0].uv[0][1] == uv[0][1] && q[0].uv[0][0] == uv[0][0]);   // the brass case art
+    const float len = std::hypot(q[0].v[1][0] - q[0].v[0][0], q[0].v[1][1] - q[0].v[0][1]);
+    const float wid = std::hypot(q[0].v[3][0] - q[0].v[0][0], q[0].v[3][1] - q[0].v[0][1]);
+    assert(len > 2 * wid);                                   // a case, not a dot
+    int w = 0, h = 0;
+    const unsigned char* px = ModernFx::AtlasPixels(&w, &h);
+    assert(w == 256 && h == 512);
+    const unsigned char* mid = px + (((ModernFx::kCasingCell / 4) * 64 + 26) * 256 + (ModernFx::kCasingCell % 4) * 64 + 32) * 4;
+    assert(mid[3] > 200 && mid[0] > mid[2]);                 // opaque, brass coloured
     ModernFx::Casing(p, v, true, 0.0f);
     Run(3.0f);
     assert(s_landedCalls == 2 && s_landedShell);
-    Run(4.0f);
+    Run(10.0f);
     assert(Quads().empty());                                 // they do not stay forever
     ModernFx::SetCasingLanded(nullptr);
 }
@@ -173,6 +182,24 @@ static void TestLaserDrawsOneFrame() {
     assert(q.size() == 3 && q[0].v[0][2] >= 10.0f);
 }
 
+static void TestBulletHolesStay() {
+    ModernFx::ClearAll();
+    s_wall = true; s_wallX = 3000;
+    const float p[3] = {3000, -1500, 5000}, d[3] = {1, 0, 0};
+    ModernFx::BulletHole(p, d, 1.0f);
+    Run(120.0f);                                            // blood would be long gone
+    std::vector<ModernFx::ViewQuad> q = Quads();
+    assert(q.size() == 1);
+    float c[3]; QuadCentre(q[0], c);
+    assert(c[0] < 3000 && c[0] > 2995);                     // on the wall, just in front of it
+    for (int k = 0; k < 4; ++k) assert(std::fabs(q[0].v[k][0] - c[0]) < 0.01f);   // flat on the wall plane
+    for (int i = 0; i < 100; ++i) ModernFx::BulletHole(p, d, 1.0f);
+    assert(Quads().size() == 80);                           // the oldest make way
+    ModernFx::ClearAll();                                   // a new room
+    assert(Quads().empty());
+    s_wall = false;
+}
+
 static void TestWallDust() {
     ModernFx::ClearAll();
     const float p[3] = {0, -1500, 5000}, n[3] = {0, 0, -1};
@@ -192,6 +219,7 @@ int main() {
     TestCasingBouncesAndSettles();
     TestLaserDrawsOneFrame();
     TestWallDust();
+    TestBulletHolesStay();
     std::printf("modern_fx_test: ok\n");
     return 0;
 }

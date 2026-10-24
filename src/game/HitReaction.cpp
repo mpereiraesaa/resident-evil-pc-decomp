@@ -3,6 +3,7 @@
 #include "ModernFx.h"
 #include "ModernSfx.h"
 #include "ModernReticle.h"
+#include "ModernPose.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "Entities.h"
@@ -291,6 +292,9 @@ void HitReaction_Impact(Entity* e, unsigned int weaponAdj, const HitShot& shot, 
         }
         if (e->health < 0) ModernFx::Pool(e, color, floorY, 1.6f);
     }
+    // a killing hit throws the body (ModernPose ragdoll)
+    if (e->health < 0)
+        ModernPose_Kill(e, shot.joint, shot.point, shot.dir, kBlood[weaponAdj] * (zone == kHead ? 1.4f : 1.0f));
     // hit marker on the reticle (fire burns continuously; no marker)
     if (weaponAdj != 0 && weaponAdj != 5 && weaponAdj != 8) ModernReticle::Hit(zone == kHead, e->health < 0);
     // sound: the round going in, then the blood landing behind the target.
@@ -332,6 +336,8 @@ void HitReaction_PushPose(Entity* e) {
     if (i < 0 || i >= 30) return;
     Feel* f = FeelOf(e);
     if (!f) return;
+    // a ragdoll moves on its own (the killing push is in it)
+    if (ModernPose_Ragdolled(e)) { ModernFx::UpdateAttachments(e); return; }
     int n = e->jointCount > 32 ? 32 : e->jointCount;
     double now = Now();
     bool active = now < f->freezeUntil;

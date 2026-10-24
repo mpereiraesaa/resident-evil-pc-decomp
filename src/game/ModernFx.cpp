@@ -41,10 +41,11 @@ V3 Cone(V3 d, float spread) { return Unit(d + RandomUnit() * std::tan(std::fmin(
 
 const float kGravity = 15000.0f;   // units/s^2, Y down (~9.4 m/s^2)
 
-// Atlas cells (4x4 of 64 px in a 256 px texture).
+// Atlas cells (4 columns x 8 rows of 64 px in a 256x512 texture).
 enum Cell {
     kDroplet = 0, kStreak = 1, kMist = 2, kSplatA = 3, kSplatB = 4, kSplatC = 5, kWound = 6, kPool = 7,
-    kSpark = 8, kSmoke = 9, kFlame0 = 10, kFireball = 14, kGlow = 15
+    kSpark = 8, kSmoke = 9, kFlame0 = 10, kFireball = 14, kGlow = 15,
+    kBulletHole = 16, kBulletHoleB = 17, kCasingCell = 18, kShellCell = 19
 };
 
 const float kBloodRGB[4][3] = {
@@ -54,7 +55,7 @@ const float kBloodRGB[4][3] = {
     {0.42f, 0.36f, 0.08f},   // yellow (insects, plants)
 };
 
-enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32, kRest = 64, kShell = 128, kLanded = 256 };
+enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32, kRest = 64, kShell = 128, kLanded = 256, kElong = 512 };
 
 struct Particle {
     V3 p, v;
@@ -94,6 +95,7 @@ float s_ambient[3] = {1, 1, 1};
 Stats s_stats = {};
 
 void (*s_casingLanded)(const float p[3], bool shell, float speed) = nullptr;
+bool (*s_bodyLocator)(Entity* ent, float p[3]) = nullptr;
 
 struct Beam { V3 a, b; bool alive; };
 Beam s_beam = {};
@@ -186,7 +188,8 @@ V3 SurfaceNormal(V3 origin, V3 dir, float t) {
 }
 
 // ----------------------------------------------------------------- atlas --
-unsigned char s_atlas[256 * 256 * 4];
+const int kAtlasH = 512;
+unsigned char s_atlas[256 * kAtlasH * 4];
 bool s_atlasBuilt = false;
 
 float Hash2(int x, int y, int seed) {
@@ -286,6 +289,39 @@ void BuildAtlas() {
     BuildSplat(kSplatA, 101, 0.42f, 0.35f);
     BuildSplat(kSplatB, 202, 0.36f, 0.5f);
     BuildSplat(kSplatC, 303, 0.48f, 0.15f);
+    // bullet holes: black bore, torn dark rim, lighter chipped plaster around
+    for (int h = 0; h < 2; ++h)
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x) {
+                float u = (x + 0.5f) / 32.0f - 1, v = (y + 0.5f) / 32.0f - 1;
+                float ang = std::atan2(v, u), r = std::sqrt(u * u + v * v);
+                float rough = 0.85f + 0.3f * Fbm(std::cos(ang) * 2 + h * 5, std::sin(ang) * 2 + 3, 71 + h, 3);
+                float rr = r / rough;
+                float crack = Smooth(0.82f, 0.95f, Fbm(ang * 3.0f + h * 7, r * 2.0f, 91 + h, 2)) * (1 - Smooth(0.3f, 0.7f, r));
+                float bore = 1 - Smooth(0.12f, 0.2f, rr);
+                float rim = 1 - Smooth(0.2f, 0.36f, rr);
+                float chip = 1 - Smooth(0.36f, 0.62f, rr + 0.12f * Fbm(u * 6, v * 6, 83 + h, 3));
+                float shade = bore > 0.5f ? 0.03f : rim > 0.0f ? 0.1f + 0.25f * (1 - rim) : 0.62f;
+                shade = std::fmin(shade, 1 - 0.75f * crack);
+                float a = std::fmax(std::fmax(bore, rim * 0.95f), std::fmax(chip * 0.3f, crack * 0.75f));
+                Put(kBulletHole + h, x, y, shade, shade, shade, a);
+            }
+    // casings: side views, colours baked (tinted white); u runs along the case
+    for (int y = 0; y < 64; ++y)
+        for (int x = 0; x < 64; ++x) {
+            float u = (x + 0.5f) / 32.0f - 1, v = (y + 0.5f) / 32.0f - 1;
+            float body = (1 - Smooth(0.36f, 0.44f, std::fabs(v))) * (1 - Smooth(0.9f, 0.98f, std::fabs(u)));
+            float shine = 0.55f + 0.45f * std::cos((v + 0.15f) * 3.4f) + 0.6f * std::exp(-(v + 0.16f) * (v + 0.16f) * 60.0f);
+            float groove = u > 0.62f && u < 0.7f ? 0.55f : 1.0f;            // extractor groove by the base
+            float mouth = u < -0.86f ? 0.6f : 1.0f;
+            float k = shine * groove * mouth;
+            Put(kCasingCell, x, y, 0.95f * k, 0.72f * k, 0.32f * k, body);
+            bool brass = u > 0.45f;
+            float ks = brass ? shine : 0.55f + 0.35f * std::cos((v + 0.1f) * 3.2f);
+            float rib = brass ? 1.0f : 0.9f + 0.1f * std::cos(u * 60.0f);
+            if (brass) Put(kShellCell, x, y, 0.92f * ks * groove, 0.7f * ks * groove, 0.3f * ks * groove, body);
+            else Put(kShellCell, x, y, 0.62f * ks * rib, 0.08f * ks * rib, 0.06f * ks * rib, body);
+        }
     // flame frames: noise-distorted rising tongues, white-yellow core to red
     for (int f = 0; f < 4; ++f)
         for (int y = 0; y < 64; ++y)
@@ -303,9 +339,9 @@ void BuildAtlas() {
 }
 
 void CellUV(int cell, float uv[4][2]) {
-    const float inset = 0.5f / 256.0f;
-    float u0 = (cell % 4) * 0.25f + inset, v0 = (cell / 4) * 0.25f + inset;
-    float u1 = u0 + 0.25f - 2 * inset, v1 = v0 + 0.25f - 2 * inset;
+    const float insetU = 0.5f / 256.0f, insetV = 0.5f / kAtlasH, cellV = 64.0f / kAtlasH;
+    float u0 = (cell % 4) * 0.25f + insetU, v0 = (cell / 4) * cellV + insetV;
+    float u1 = u0 + 0.25f - 2 * insetU, v1 = v0 + cellV - 2 * insetV;
     uv[0][0] = u0; uv[0][1] = v0; uv[1][0] = u1; uv[1][1] = v0;
     uv[2][0] = u1; uv[2][1] = v1; uv[3][0] = u0; uv[3][1] = v1;
 }
@@ -395,7 +431,7 @@ Stats GetStats() {
 
 const unsigned char* AtlasPixels(int* w, int* h) {
     if (!s_atlasBuilt) BuildAtlas();
-    *w = 256; *h = 256;
+    *w = 256; *h = kAtlasH;
     return s_atlas;
 }
 
@@ -550,6 +586,8 @@ void UpdateAttachments(Entity* ent) {
     }
 }
 
+void SetBodyLocator(bool (*fn)(Entity* ent, float p[3])) { s_bodyLocator = fn; }
+
 void ForgetEntity(Entity* ent) {
     for (auto& d : s_decals) if (d.alive && d.attached && d.ent == ent) d.alive = false;
     for (auto& q : s_pools) if (q.alive && q.ent == ent) q.alive = false;
@@ -696,8 +734,10 @@ void Frame(float dt) {
         Entity* e = q.ent;
         if (!e || !e->jointsStructs) continue;
         const MATRIX& m = e->jointsStructs[0].world;
+        float body[3] = {(float)m.t[0], (float)m.t[1], (float)m.t[2]};
+        if (s_bodyLocator) s_bodyLocator(e, body);
         Decal& d = NewDecal();
-        d.n = {0, -1, 0}; d.p = {(float)m.t[0], q.floorY - 1.0f, (float)m.t[2]};
+        d.n = {0, -1, 0}; d.p = {body[0], q.floorY - 1.0f, body[2]};
         DecalAxes(d, d.n, Rnd(300, 420), Rnd(0, 6.28f), {0, 0, 0}, 1);
         d.life = 1e9f; d.grow = 6.0f;
         SetColor(d.rgb, kBloodRGB[q.color == kBloodRed ? kBloodDark : q.color], 0.7f);
@@ -806,13 +846,44 @@ void Casing(const float p[3], const float v[3], bool shell, float floorY) {
     if (!Enabled()) return;
     Particle& q = NewParticle();
     q.p = {p[0], p[1], p[2]}; q.v = {v[0], v[1], v[2]};
-    q.life = 6.0f; q.size0 = q.size1 = shell ? 30.0f : 18.0f;
-    q.rot = Rnd(0, 6.28f); q.spin = Rnd(-25, 25);
-    const float brass[3] = {0.95f, 0.72f, 0.32f}, hull[3] = {0.62f, 0.09f, 0.07f};
-    SetColor(q.c0, shell ? hull : brass, 1); SetColor(q.c1, shell ? hull : brass, 1);
+    // a little larger than life (a 9 mm case is ~30 x 16 units) so it reads at play distance
+    q.life = 12.0f; q.size0 = q.size1 = shell ? 36.0f : 24.0f;
+    q.rot = Rnd(0, 6.28f); q.spin = Rnd(-28, 28);
+    const float white[3] = {1.25f, 1.25f, 1.25f};        // colours are baked in the cell; lift for the dim ambient
+    SetColor(q.c0, white, 1); SetColor(q.c1, white, 1);
     q.a0 = q.a1 = 1; q.drag = 0.15f; q.gravity = 1;
-    q.floorY = floorY; q.cell = kDroplet; q.blend = kAlpha; q.flags = kBounce | kRest | (shell ? kShell : 0);
+    q.floorY = floorY; q.cell = shell ? kShellCell : kCasingCell; q.blend = kAlpha;
+    q.flags = kBounce | kRest | kElong | (shell ? kShell : 0);
     s_stats.spawned++;
+}
+
+void BulletHole(const float pp[3], const float dd[3], float power) {
+    if (!Enabled()) return;
+    V3 p = {pp[0], pp[1], pp[2]}, dir = Unit(V3{dd[0], dd[1], dd[2]});
+    if (Len(dir) < 0.5f) return;
+    // keep the 80 newest holes
+    int holes = 0, oldest = -1; float oldestAge = -1;
+    for (int k = 0; k < kMaxDecals; ++k) {
+        const Decal& d = s_decals[k];
+        if (!d.alive || (d.cell != kBulletHole && d.cell != kBulletHoleB)) continue;
+        ++holes;
+        if (d.age > oldestAge) { oldestAge = d.age; oldest = k; }
+    }
+    if (holes >= 80 && oldest >= 0) s_decals[oldest].alive = false;
+    V3 n = SurfaceNormal(p - dir * 60.0f, dir, 60.0f);
+    Decal& d = NewDecal();
+    d.n = n;
+    d.p = p + n * 1.2f;
+    // a glancing round tears an oval
+    const float graze = 1.0f / std::fmax(0.35f, std::fabs(Dot(dir, n)));
+    DecalAxes(d, n, 55.0f * power * Rnd(0.9f, 1.1f), Rnd(0, 6.2831853f), dir, std::fmin(graze, 2.0f));
+    d.life = 1e9f;
+    d.grow = 0;
+    const float white[3] = {1, 1, 1};
+    SetColor(d.rgb, white, 1);
+    d.alpha = 1;
+    d.cell = Rnd() < 0.5f ? kBulletHole : kBulletHoleB;
+    d.blend = kAlpha;
 }
 
 void SetCasingLanded(void (*fn)(const float p[3], bool shell, float speed)) { s_casingLanded = fn; }
@@ -930,8 +1001,24 @@ void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
                 c = c * f; size *= f;
             }
             float cs = std::cos(q.rot), sn = std::sin(q.rot);
-            axisU = V3{cs, sn, 0} * (size * 0.5f);
+            const float aspect = (q.flags & kElong) ? ((q.flags & kShell) ? 3.2f : 2.3f) : 1.0f;
+            axisU = V3{cs, sn, 0} * (size * 0.5f * aspect);
             axisV = V3{-sn, cs, 0} * (size * 0.5f);
+            // a spinning case flashes as it catches the light
+            if ((q.flags & kElong) && q.spin != 0) {
+                const float flash = std::pow(std::fabs(std::sin(q.rot * 1.7f)), 12.0f);
+                if (flash > 0.05f) {
+                    ViewQuad g;
+                    CellUV(kSpark, g.uv);
+                    const float h = size * 0.9f;
+                    const V3 gc = c - V3{0, 0, 2};
+                    const V3 gq[4] = {gc + V3{-h, -h, 0}, gc + V3{h, -h, 0}, gc + V3{h, h, 0}, gc + V3{-h, h, 0}};
+                    for (int k = 0; k < 4; ++k) { g.v[k][0] = gq[k].x; g.v[k][1] = gq[k].y; g.v[k][2] = gq[k].z; }
+                    g.rgba[0] = flash; g.rgba[1] = 0.85f * flash; g.rgba[2] = 0.55f * flash; g.rgba[3] = flash;
+                    g.blend = kAdd;
+                    out.push_back(g);
+                }
+            }
         }
         V3 corners[4] = {c - axisU - axisV, c + axisU - axisV, c + axisU + axisV, c - axisU + axisV};
         for (int k = 0; k < 4; ++k) { vq.v[k][0] = corners[k].x; vq.v[k][1] = corners[k].y; vq.v[k][2] = corners[k].z; }

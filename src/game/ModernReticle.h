@@ -39,6 +39,10 @@ void Collect(float pixel, float focalPx, std::vector<ScreenQuad>& out);
 // RGBA8 atlas (128x128, 2x2 cells) built on first use.
 const unsigned char* AtlasPixels(int* width, int* height);
 
+// How far a shot fired now may stray from the reticle centre (radians):
+// the reticle's open gap, 0 when fully focused. ModernAim applies it.
+float SpreadRadians(unsigned int weapon);
+
 // For tests: the current bloom (0 steady .. ~1.3 just fired).
 float Bloom();
 void Reset();

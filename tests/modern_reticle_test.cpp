@@ -62,6 +62,27 @@ static void TestFocusAndKick() {
     assert(ModernReticle::Bloom() > 0.6f);
 }
 
+// Focus is real: the stray a shot may take follows the drawn gap and is
+// exactly zero once the reticle has settled (the round lands on the dot).
+static void TestSpreadFollowsFocus() {
+    ModernReticle::Reset();
+    Frame(2);
+    const float open = ModernReticle::SpreadRadians(2);
+    assert(open > 0.025f && open < 0.035f);
+    assert(ModernReticle::SpreadRadians(4) > open);            // magnum strays more
+    assert(ModernReticle::SpreadRadians(6) == 0);              // flamethrower: no stray
+    for (int i = 0; i < 120; ++i) Frame(2);
+    assert(ModernReticle::SpreadRadians(2) == 0.0f);
+    // the drawn gap is the spread on screen: 8 px + tan(spread) * focal
+    ModernReticle::Fired(2);
+    const float spread = ModernReticle::SpreadRadians(2);
+    ModernReticle::Collect(1.0f, 1000.0f, s_quads);
+    float inner = 1e9f;
+    for (auto& q : s_quads)
+        for (auto& p : q.p) if (std::fabs(p[1]) < 3) inner = std::fmin(inner, std::fabs(p[0]));
+    assert(std::fabs(inner - (8 + std::tan(spread) * 1000.0f - 0.75f - 0.5f)) < 2.5f);
+}
+
 static void TestShapes() {
     // pistol with the laser: 4 ticks, outline + colour, no centre dot
     ModernReticle::Reset();
@@ -118,6 +139,7 @@ static void TestAtlas() {
 int main() {
     TestVisibility();
     TestFocusAndKick();
+    TestSpreadFollowsFocus();
     TestShapes();
     TestEnemyTintAndHitMarkers();
     TestAtlas();

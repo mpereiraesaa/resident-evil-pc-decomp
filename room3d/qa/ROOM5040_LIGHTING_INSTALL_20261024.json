@@ -1,0 +1,67 @@
+{
+  "room_pair": [
+    "ROOM5040",
+    "ROOM5041"
+  ],
+  "status": "installed exact source-bound lighting component",
+  "source_branch": "room3d/43-upload-cap-study",
+  "source_profile_sha256": "f903946f614ce85acb35b547dfe55a35546d504e69bdaabd9f842537506943a2",
+  "source_lights_sha256": "8864ffb820acaa3450bf3852b07fdc60c440549b338a09a0fd42c437bd8c092f",
+  "source_cache_sha256": "0d8cd97b7e487238b90b063eeaaa5e6207dda0d52e08407cca7f45f701025062",
+  "installed": {
+    "build/room3d-playtest/mods/Stage5/room5040.lights": "8864ffb820acaa3450bf3852b07fdc60c440549b338a09a0fd42c437bd8c092f",
+    "build/room3d-playtest/mods/Stage5/room5040.lighting.json": "2f9075f58421020009d93b46d6d772a6c2a78120ed35e7eaf243973cccb14872",
+    "build/room3d-playtest/mods/Stage5/room5041.lights": "8864ffb820acaa3450bf3852b07fdc60c440549b338a09a0fd42c437bd8c092f",
+    "build/room3d-playtest/mods/Stage5/room5041.lighting.json": "2f9075f58421020009d93b46d6d772a6c2a78120ed35e7eaf243973cccb14872",
+    "build/room3d-playtest/lighting-cache/room-v1-97adc2d8-a82f8fdd.bin": "0d8cd97b7e487238b90b063eeaaa5e6207dda0d52e08407cca7f45f701025062"
+  },
+  "owner_inputs_unchanged": true,
+  "alias_lights_equal": true,
+  "alias_lighting_json_equal": true,
+  "native_component": [
+    "Chris 40/40, five original + three free, zero invalid ticks",
+    "Jill 40/40, five original + three free, zero invalid ticks"
+  ],
+  "remaining": [
+    "Owner fixed-mode waypoint 9",
+    "Camera 4 projector hotspot art",
+    "Capture-free moving max tick and full room DoD"
+  ],
+  "backup_retained": false,
+  "rollback": "Five paths were absent before install; transactional failure removes only newly created paths.",
+  "installed_cache_readbacks": [
+    {
+      "room": "room5040",
+      "available_bytes": 16885063680,
+      "result": {
+        "triangles": 6734,
+        "cache_hit": true,
+        "milliseconds": 59.9138,
+        "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-97adc2d8-a82f8fdd.bin"
+      }
+    },
+    {
+      "room": "room5041",
+      "available_bytes": 16838955008,
+      "result": {
+        "triangles": 6734,
+        "cache_hit": true,
+        "milliseconds": 63.4556,
+        "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-97adc2d8-a82f8fdd.bin"
+      }
+    }
+  ],
+  "committed_profile": "room3d/lighting/ROOM5040.toml",
+  "committed_profile_sha256": "f903946f614ce85acb35b547dfe55a35546d504e69bdaabd9f842537506943a2",
+  "validation": {
+    "native_chris": "40/40 component; zero invalid ticks",
+    "native_jill": "40/40 component; zero invalid ticks",
+    "installed_cache_readbacks": "room5040 and room5041 cache hits",
+    "windows_cross_build": "python3 tools/build_windows_cross.py -j2 exit 0",
+    "windows_build_exe_sha256": "46d549cf3ff2c0d638c450d661a2bb9e5918eb23ae65afaa3ffb624fb29ab618",
+    "installed_native_exe_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+    "profile_and_alias": "51 source records and paired ROOM5040/5041 path checked",
+    "platform_boundary": "python3 tests/check_platform_boundary.py OK",
+    "focused_lighting_tests": "7/7 in room3d-tools-venv"
+  }
+}

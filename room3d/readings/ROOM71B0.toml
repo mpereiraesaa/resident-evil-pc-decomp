@@ -11,7 +11,7 @@ seed = 7111
 # six originals are the reference; the family is ROOM71A0's (its twin):
 # plaster-slate-mottle-71a0 walls (texgen/mottle71a0.py), stained-grey-plaster skirting, ceiling and
 # grouted floor tiles, the single-bulb lamps. New: door-iron-rust-71b0 (the
-# riveted rust-brown metal door of cam 4, cave-iron-door toned). Reused:
+# dark rust-brown metal door of cam 4, drawn: texgen/door71b0.py). Reused:
 # gh-door-003 (the honey oak door of cam 0).
 static_paint = true
 static_gain = 1.8
@@ -19,7 +19,7 @@ door_art = true
 door_light = 1.2
 [[exemplar]]        # walls: dark navy plaster with dark streaks (cams 0-5)
 material = "plaster"
-texture = "plaster-slate-mottle-71a0"   # dark slate-teal with soft rust blotches (texgen/mottle71a0.py; the streaked plaster read as long blue streaks, codex 12:51Z)
+texture = "plaster-slate-mottle-71b0"   # 71A0's mottled slate without its drips (texgen/mottle71a0.py --no-drips; codex: they read as long dark streaks)
 tile = 3000
 gain = 0.45
 [[exemplar]]        # the pale skirting and cornice
@@ -58,6 +58,11 @@ material = "door"
 texture = "mahogany"
 tile = 1200
 gain = 0.8
+[[exemplar]]        # the metal door's dark frame (RC21B4)
+material = "wood.dark"
+texture = "mahogany"
+tile = 900
+gain = 0.35
 [[exemplar]]
 material = "door.red"
 texture = "door-iron-rust-71b0"
@@ -82,6 +87,7 @@ plaster = [0.24, 0.30, 0.38]
 "stone.floor" = [0.38, 0.42, 0.44]
 "glass.glow" = [0.85, 0.85, 0.82]
 brass = [0.60, 0.46, 0.20]
+"wood.dark" = [0.12, 0.08, 0.06]
 door = [0.44, 0.28, 0.13]
 "door.red" = [0.42, 0.18, 0.10]
 wood = [0.40, 0.26, 0.13]
@@ -111,7 +117,8 @@ wall = "north"
 span = [3700, 5100]
 top = -3000
 material = "door.red"
-art_picture = "door-iron-rust-71b0"
+art_picture = "door-iron-rust-71b0"   # one continuous dark rust-brown sheet, soft mottle (texgen/door71b0.py; codex: read orange with black blotches)
+frame = "wood.dark"
 [[door]]            # the honey oak door at the east end of the north leg (cam 0): three panels
 wall = "east"
 span = [11900, 13300]

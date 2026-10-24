@@ -1,5 +1,5 @@
 {
-  "status": "private source-bound 46-sample candidate; native review pending",
+  "status": "private source-bound 46-light profile; canonical fixed/free reviewed, capture-free moving/performance pending",
   "owner_obj_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
   "owner_cameras_sha256": "46fb209ab6b3b6466c936648cb805c9c5faad29c91a452381a5a03fc40f282d4",
   "owner_reading_sha256": "432b872f4d6d29185d1db4dc5cd7bc9b1d3f82afae69e57e163fc6452ae98bb9",
@@ -594,5 +594,129 @@
       "path": "assets/USA/Stage5/RC5057.pak",
       "sha256": "98c512926fee115c011739b317b4bb8712e75c371899117ffe0638525b8465d1"
     }
+  ],
+  "cache_name": "room-v1-22a05f39-c838d213.bin",
+  "cache_sha256": "b67d48ea07ab620493e433a2693c8ad6418ee4a6f9567f0ac1405c0bcbbdb62b",
+  "cache_triangles": 10890,
+  "alias_cache_readback_ms": 60.9887,
+  "alias_lights_equal": true,
+  "alias_provenance_sha256": "2c875a09d89b42333348e53b85fe09aea2f70387837b77461755ed3c8a1a0777",
+  "canonical_executable_sha256": "533293a84ee673d01b117f06d9260bc6b901584684e1d909b362dfe313c41dde",
+  "original_camera_mean_rgb": [
+    [
+      43.4,
+      51.37,
+      59.21
+    ],
+    [
+      42.92,
+      51.54,
+      58.45
+    ],
+    [
+      43.05,
+      52.26,
+      59.59
+    ],
+    [
+      45.93,
+      55.69,
+      61.94
+    ],
+    [
+      54.8,
+      63.83,
+      66.83
+    ],
+    [
+      45.44,
+      47.39,
+      49.71
+    ],
+    [
+      33.07,
+      41.41,
+      45.98
+    ],
+    [
+      34.1,
+      40.94,
+      45.84
+    ]
+  ],
+  "canonical_chris_fixed": {
+    "passed": true,
+    "commands": "38/38",
+    "cameras_seen": 8,
+    "mesh_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
+    "executable_sha256": "533293a84ee673d01b117f06d9260bc6b901584684e1d909b362dfe313c41dde",
+    "final_presented": "[profile-frames] ms: p50 16.45 p95 18.81 p99 18.88 max 20.64, over25ms 0/121",
+    "final_gpu": "[gpu-profile] samples=60 total 2.808 max 6.032 ms; setup 0.019 prepass 0.205 room 1.119 models 1.119 fog-low 0.000 fog-composite 0.070 tone 0.132 ui 0.002 smaa 0.142",
+    "final_tick": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:05 game:1 eligible:1 flags:80000000) end=(stage:5 room:05 game:1 eligible:1 flags:80000000) pre_governor_ms=0.425/1.120 governor_render_present_pacing_ms=32.147/34.602 post_governor_tail_ms=0.001/0.001 whole_tick_ms=32.573/34.920 session_class_count=408 session_count_saturated=0 session_class_max_ms=(1.120,77.273,0.002,77.748)"
+  },
+  "canonical_jill_fixed": {
+    "passed": true,
+    "commands": "38/38",
+    "cameras_seen": 8,
+    "mesh_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
+    "executable_sha256": "533293a84ee673d01b117f06d9260bc6b901584684e1d909b362dfe313c41dde",
+    "final_presented": "[profile-frames] ms: p50 17.22 p95 50.04 p99 55.42 max 66.22, over25ms 22/104",
+    "final_gpu": "[gpu-profile] samples=60 total 3.027 max 4.458 ms; setup 0.034 prepass 0.490 room 1.563 models 0.467 fog-low 0.000 fog-composite 0.011 tone 0.209 ui 0.001 smaa 0.251",
+    "final_tick": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=53 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:05 game:1 eligible:1 flags:80800000) end=(stage:5 room:05 game:1 eligible:1 flags:80800000) pre_governor_ms=0.374/1.110 governor_render_present_pacing_ms=10.041/82.734 post_governor_tail_ms=0.001/0.004 whole_tick_ms=10.416/83.409 session_class_count=407 session_count_saturated=0 session_class_max_ms=(1.292,85.347,0.007,86.047)"
+  },
+  "canonical_chris_camera_mean_rgb": [
+    [
+      39.76,
+      47.82,
+      53.24
+    ],
+    [
+      41.25,
+      49.69,
+      55.34
+    ],
+    [
+      41.54,
+      49.66,
+      55.29
+    ],
+    [
+      39.64,
+      47.38,
+      52.54
+    ],
+    [
+      53.2,
+      62.79,
+      61.18
+    ],
+    [
+      40.31,
+      43.47,
+      46.09
+    ],
+    [
+      40.67,
+      47.97,
+      52.13
+    ],
+    [
+      43.99,
+      52.11,
+      57.2
+    ]
+  ],
+  "canonical_chris_free": {
+    "passed": true,
+    "commands": "26/26",
+    "source_views": 5,
+    "executable_sha256": "533293a84ee673d01b117f06d9260bc6b901584684e1d909b362dfe313c41dde",
+    "final_presented": "[profile-frames] ms: p50 16.39 p95 25.09 p99 26.04 max 26.88, over25ms 7/121",
+    "review": "Five close free-camera views of wall panels, aisle and EXIT lens: physical emitters align with geometry; no black corner or light leak seen. The third view shows the dark overhead duct and red pipe, not a rendering void."
+  },
+  "visual_review": "Compared full-size canonical fixed cameras 0-7 against original RC5050-7 art. Cool blue-grey passage is readable; panel sources line up; a source-visible left bounce reproduces the green/yellow EXIT wall pool. Camera6/7 are somewhat brighter than original but preserve the cool industrial mood. Owner geometry/material fidelity and story route are outside this lighting handoff.",
+  "remaining": [
+    "Capture-free walked corridor and quiet performance repeat after concurrent owner suite finishes.",
+    "Whole-stage story route and owner full-room acceptance remain open."
   ]
 }

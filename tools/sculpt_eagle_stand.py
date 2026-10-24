@@ -55,15 +55,19 @@ def stem(s):
 
 def body(s):
     # Faceted breast and shoulders, rising to a hooded head under the globe.
-    spec = [(1760, 300, 230, 0), (1900, 360, 270, 0.5), (2060, 400, 290, 0), (2200, 360, 270, 0.5),
-            (2340, 250, 210, 0), (2440, 150, 150, 0.5)]
+    # The globe (centre y 2720, radius 560) hangs down to y 2160: the body's
+    # shoulders stop under it and the small head sits below its south pole,
+    # visible, its crown just touching the sphere (Codex, eagle contact).
+    spec = [(1760, 300, 230, 0), (1860, 360, 270, 0.5), (1960, 400, 290, 0), (2040, 360, 270, 0.5),
+            (2100, 260, 210, 0), (2140, 150, 150, 0.5)]
     secs = [ring((0, y, 20), rx, rz, 8, phase=ph * math.pi / 4) for y, rx, rz, ph in spec]
     s.add(*loft(secs), STONE, "body")
-    # Head: a faceted hood with a hooked beak forward, under the globe's south pole.
-    secs = [ring((0, 2400, 40), 120, 120, 6), ring((0, 2520, 60), 150, 140, 6, phase=math.pi / 6),
-            ring((0, 2620, 40), 110, 110, 6), np.array([[0, 2660, 20]])]
+    # Head: a faceted hood forward of the shoulders, with a hooked beak,
+    # under and in front of the globe's south pole.
+    secs = [ring((0, 1900, 180), 120, 120, 6), ring((0, 2000, 200), 150, 140, 6, phase=math.pi / 6),
+            ring((0, 2090, 180), 110, 110, 6), np.array([[0, 2140, 160]])]
     s.add(*loft(secs), STONE, "head")
-    beak = np.array([[0, 2560, 160], [0, 2500, 250], [0, 2420, 290]])
+    beak = np.array([[0, 2040, 300], [0, 1980, 390], [0, 1900, 430]])
     s.add(*tube(beak, [60, 42, 0], 6), STONE, "beak")
 
 
@@ -114,7 +118,7 @@ def build():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--name", default="sculpt-eagle-stand")
+    ap.add_argument("--name", default="sculpt-eagle-stand-v2")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()

@@ -34,6 +34,7 @@ cornice_steps = [[100, 40], [110, 85], [110, 130]]
 cell = 600
 
 [materials]
+"linen.drape" = [0.62, 0.52, 0.38]
 "paper.antler" = [0.86, 0.80, 0.70]
 brass = [0.62, 0.48, 0.22]
 shade = [0.95, 0.90, 0.80]
@@ -109,15 +110,16 @@ picture = "r2080-rug"   # drawn from its design (cams 0, 1): too dark and half h
 # below y -2700). Camera 0, the overhead close-up that drew it huge, is a
 # backdrop; its art disagrees with camera 1 by ~2000 in height, so it only
 # gives the shape: antlers sweeping wide and forward under the ceiling.
-[[object]]
-kind = "trophy"
-style = "deer"      # sculpted head, curved branching antlers on a shield plaque (cams 0, 1)
-wall = "south"
-at = [-3100, 6550]
-scale = 1.8
-antler_rise = 0.40  # the antlers sweep out under the ceiling (-4400), as cam0 shows; at full rise they pierced it
+[[object]]          # sculpted elk head with the tan drape behind its plaque; plaque centre y -3100 on the south wall
+kind = "library_mesh"
+asset = "sculpt-deer-trophy-elk-draped-v2"
+at = [6550, 2034]
+origin = "back"
+facing = "north"
+height = 2619        # 1.35 x the asset span 1940 (drape hem to crown); crown at -4396 under the -4400 ceiling
+base = -1777         # -3100 + 1.35 x 980 (plaque centre to the hem)
 material = "rust.deer"
-antler = "paper.antler"
+materials = { fur = "rust.deer", bone = "paper.antler", wood = "wood", dark = "soot", cloth = "linen.drape" }
 
 [[chandelier]]
 at = [7500, 6100]
@@ -142,6 +144,12 @@ texture = "dark-floorboards-warm"
 tile = 2000
 gain = 0.6
 grout = { width = 7, color = [14, 10, 7], every = 222, boards = true, butts = 2, tones = 0.2 }
+[[exemplar]]        # the tan satin drape behind the plaque (cam0): library twill, warmed
+material = "linen.drape"
+texture = "linen-twill-greige"
+tile = 900
+side = 450
+gain = 0.9
 [[exemplar]]        # the stag's short tan hide (cam0), made for it (build/texgen)
 material = "rust.deer"
 texture = "r2080-fur"

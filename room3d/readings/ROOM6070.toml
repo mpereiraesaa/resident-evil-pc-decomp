@@ -253,13 +253,13 @@ material = "marble.green"
 # arms raised to steady the round vase she carries on her head, tilted to
 # the north (her right; cams 0 and 1 agree) with its mouth up and out. She
 # faces cam1 (west). Base on the pedestal top, top of the vase at -4450.
-[[object]]
-kind = "statue"
-style = "vase_bearer"
+[[object]]          # sculpted jade vase-bearer (RC1070-1072): hooded figure, both arms up to the tilted urn
+kind = "library_mesh"
+asset = "sculpt-vase-bearer-v2"
 at = [9005, 6525]
 base = -2060
 facing = "west"
-height = 2390
+height = 2390        # urn lip at -4450, as the art
 material = "statue"
 
 # Paintings fitted to their outer frames on the cameras that show them
@@ -317,16 +317,24 @@ shelves = [1500, 2450]
 pieces = [[2, 0.12, "bowl"], [2, 0.3, "vase"], [2, 0.45, "goblet"], [2, 0.72, "goblet"], [2, 0.88, "bowl"],
           [1, 0.35, "goblet"], [1, 0.6, "vase"]]
 material = "wood"
-[[object]]          # white marble bust on a round column in front of the cabinet (cam6)
-kind = "bust"
+[[object]]          # the round column under the storeroom bust (cam6)
+kind = "cylinder"
 at = [14700, 12600]
-pedestal = 200
-pedestal_top = -1800
+radius = 200
+top = -1800
+segments = 24
+material = "porcelain"
+[[object]]          # sculpted white marble bust: a woman with short curls, on the column (cam6)
+kind = "library_mesh"
+asset = "sculpt-bust-curls-v2"
+at = [14700, 12600]
+base = -1800
 height = 900
 facing = "east"
 material = "porcelain"
-[[object]]          # another standing on the floor by the cabinet's south end (cam6)
-kind = "bust"
+[[object]]          # sculpted bald bust on the floor by the cabinet's south end (cam6)
+kind = "library_mesh"
+asset = "sculpt-bust-bald-v2"
 at = [13700, 15000]
 height = 760
 facing = "east"

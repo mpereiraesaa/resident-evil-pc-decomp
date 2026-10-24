@@ -1,0 +1,251 @@
+# L-shaped 2F corridor on the return visit: the eight white wall lanterns of
+# its reading (cams 0, 3, 4, 6). The original art lights pale plaster in cool
+# white pools all round each lantern over dark boards, warm cream between.
+inherit = "_CORRIDOR"
+source = "ROOM7130"
+ambient = [0.030, 0.027, 0.021]
+exposure = 1.35
+fog = [0.000002, 0.030, 0.035, 0.045, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1, 1, 1]
+
+# The built lantern hangs its glass 300 out inside a solid cap and base, and
+# the 128-square shadow maps turn those into hard wedges (on its own wall) or
+# blots (on the boards and the far wall) from any single point near it. So
+# each lantern has two sources at the glass's middle height:
+# - its own source moved 1000 out, a wide spot facing away from its wall: it
+#   lights the boards and the far wall with nothing of the lantern between,
+#   and never its own wall, where the lantern would print a silhouette (no
+#   optical glow there);
+# - a pair of short "wall" sources 80 from the wall, behind the cage: one at
+#   the glass's middle, one 380 higher just over the bracket arm. They give the
+#   pool the art shows round each lantern and each fills the other's arm
+#   shadow (up the wall from the lower, down behind the lantern from the
+#   upper); their 1900 reach stops short of the boards and the far wall, so
+#   the cage throws nothing visible.
+[kind.wall_lamp]
+color = [0.94, 0.96, 1.0]
+intensity = 2.2
+range = 4500
+radius = 1
+
+[override."wall_lamp.0"]
+offset = [740, -150, 0]
+direction = [1, 0, 0]
+cone = -0.2
+
+[override."wall_lamp.1"]
+offset = [740, -150, 0]
+direction = [1, 0, 0]
+cone = -0.2
+
+# The two beside the lift light its bay and the opposite wall less (cam 3).
+[override."wall_lamp.2"]
+intensity = 1.5
+offset = [740, -150, 0]
+direction = [1, 0, 0]
+cone = -0.2
+
+[override."wall_lamp.3"]
+intensity = 1.5
+offset = [740, -150, 0]
+direction = [1, 0, 0]
+cone = -0.2
+
+[override."wall_lamp.4"]
+offset = [0, -150, 740]
+direction = [0, 0, 1]
+cone = -0.2
+
+[override."wall_lamp.5"]
+offset = [0, -150, 740]
+direction = [0, 0, 1]
+cone = -0.2
+
+[override."wall_lamp.6"]
+offset = [0, -150, -740]
+direction = [0, 0, -1]
+cone = -0.2
+
+[override."wall_lamp.7"]
+offset = [0, -150, -740]
+direction = [0, 0, -1]
+cone = -0.2
+
+
+[[light]]
+ref = "wall_lamp.0.wall.0"
+fixture_ref = "wall_lamp.0"
+kind = "wall_lamp"
+at = [15578, -3390, 14087]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.0.wall.1"
+fixture_ref = "wall_lamp.0"
+kind = "wall_lamp"
+at = [15578, -3770, 14087]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.wall.0"
+fixture_ref = "wall_lamp.1"
+kind = "wall_lamp"
+at = [15578, -3390, 17097]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.wall.1"
+fixture_ref = "wall_lamp.1"
+kind = "wall_lamp"
+at = [15578, -3770, 17097]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.wall.0"
+fixture_ref = "wall_lamp.2"
+kind = "wall_lamp"
+at = [15578, -3750, 6231]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.wall.1"
+fixture_ref = "wall_lamp.2"
+kind = "wall_lamp"
+at = [15578, -4130, 6231]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.wall.0"
+fixture_ref = "wall_lamp.3"
+kind = "wall_lamp"
+at = [15578, -3730, 9850]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.wall.1"
+fixture_ref = "wall_lamp.3"
+kind = "wall_lamp"
+at = [15578, -4110, 9850]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.wall.0"
+fixture_ref = "wall_lamp.4"
+kind = "wall_lamp"
+at = [15564, -3440, 2078]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.wall.1"
+fixture_ref = "wall_lamp.4"
+kind = "wall_lamp"
+at = [15564, -3820, 2078]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.5.wall.0"
+fixture_ref = "wall_lamp.5"
+kind = "wall_lamp"
+at = [13727, -3440, 2078]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.5.wall.1"
+fixture_ref = "wall_lamp.5"
+kind = "wall_lamp"
+at = [13727, -3820, 2078]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.6.wall.0"
+fixture_ref = "wall_lamp.6"
+kind = "wall_lamp"
+at = [5239, -3490, 7894]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.6.wall.1"
+fixture_ref = "wall_lamp.6"
+kind = "wall_lamp"
+at = [5239, -3870, 7894]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.7.wall.0"
+fixture_ref = "wall_lamp.7"
+kind = "wall_lamp"
+at = [8278, -3280, 7894]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.7.wall.1"
+fixture_ref = "wall_lamp.7"
+kind = "wall_lamp"
+at = [8278, -3660, 7894]
+color = [0.94, 0.96, 1.0]
+intensity = 1.6
+range = 1900
+radius = 80
+flicker = 0.0

@@ -1,5 +1,5 @@
 {
-  "status": "private isolated V4 shield binding; native and full-room gates open",
+  "status": "isolated V4 shield component; exact projected Chris first-visit and Jill return native views passed; ready for current-main source and installed-artifact gates",
   "branch": "room3d/10c0-shield-v4-promote",
   "parent_main_sha": "907c7e77",
   "asset": "assets/room3d-models/sculpt-greenhouse-shield-v4.npz",
@@ -16,9 +16,22 @@
   "geometry_review": "27,904 base triangles per visit, below the Room3D limit. Original camera 3 and shield close camera 5 previews show the V4 shield behind the aquarium; its pale boss and pointed outline read. New object.2 library_mesh passes every geometry audit check. Five older greenhouse objects fail the full-room audit.",
   "lighting_cache": "room-v1-e014a241-73789c81.bin",
   "remaining": [
-    "Review native fixed camera 3 and 5, free aquarium views, both visits and actors.",
-    "Verify the glass layer and gameplay armor-key interaction remain visible and functional.",
-    "Full-room material and five old-object geometry findings remain separate from this sculpt component.",
-    "Merge to current main only after tests, Windows build and exact install verification."
-  ]
+    "Run focused tests, platform boundary and Windows build on the final branch, then fast-forward current main and install only ROOM10C0/60C0 variants plus cache.",
+    "The older greenhouse fountain/table audit findings and full story/item pickup playthrough are still open for full-room acceptance."
+  ],
+  "native": {
+    "ROOM10C0": {
+      "passed": true,
+      "steps": "22/22",
+      "mesh_sha256": "df6a0281771d9a244e796a1c79be8c147993f0e13dbd2e965c258bf693568468",
+      "executable_sha256": "9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208"
+    },
+    "ROOM60C0": {
+      "passed": true,
+      "steps": "18/18",
+      "mesh_sha256": "4de56785e9f731bc59b69590f975127c51e73301fe789c38f5da371c68707cb0",
+      "executable_sha256": "5e35b3dadcdb49b92ec861143a2fc6c7c796654cebf65d3d8d9fb846027d3371"
+    },
+    "visual_note": "Original fixed aquarium camera 3 and close camera 5 show the green V4 shield and pale boss behind the glass; free aquarium views and Jill return captured. Existing fountain sprites cross the foreground in normal gameplay."
+  }
 }

@@ -5,7 +5,7 @@
 # splits off the north corridor (small writing table at its west end under a
 # sconce) and the passage east. Placements come from the collision blocks
 # (statue = circle 8, sofa = 9, dresser = 4, cabinet = 3, table = 6). The
-# statue is cylinders plus a one-globe "chandelier" standing in for the globe.
+# eagle stand uses the V4 sculpt, with the one-globe "chandelier" as its orb.
 # Camera 4 is a close-up of the table drawer and keeps the original.
 room = "ROOM1110"
 title = "Dressing room"
@@ -59,39 +59,14 @@ span = [10407, 12249]
 top = -3300
 material = "door"
 
-# Eagle-and-globe statue (collision circle 8): octagonal plinth, shaft,
-# spread wings cupping the glowing globe.
+# Eagle-and-globe stand (collision circle 8), facing east as in the source art.
 [[object]]
-kind = "cylinder"
+kind = "library_mesh"
+asset = "sculpt-eagle-stand-v4"
 at = [7281, 5461]
-radius = 740
-top = -260
+height = 2380
+facing = "east"
 material = "statue"
-segments = 8
-[[object]]
-kind = "cylinder"
-at = [7281, 5461]
-radius = 520
-top = -520
-bottom = -260
-material = "statue"
-segments = 8
-[[object]]
-kind = "cylinder"
-at = [7281, 5461]
-radius = 200
-top = -1500
-bottom = -520
-material = "statue"
-segments = 8
-[[object]]
-kind = "cylinder"
-at = [7281, 5461]
-radius = 520
-top = -2350
-bottom = -1500
-material = "statue"
-segments = 8
 [[chandelier]]      # the globe itself (one globe, no arms)
 at = [7281, 5461]
 y = -2720

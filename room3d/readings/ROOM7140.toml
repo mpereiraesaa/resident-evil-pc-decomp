@@ -55,7 +55,7 @@ texture = "mahogany"
 tile = 1200
 gain = 0.6
 [[exemplar]]        # the lamps' white glass
-material = "glass.lamp"
+material = "glass.glow"   # the bulbs self-lit (a name with "glow": the emissive rule, codex 11:52Z)
 texture = "opal-glass"
 tile = 400
 gain = 1.2
@@ -81,7 +81,7 @@ plaster = [0.40, 0.48, 0.50]
 "plaster.pier" = [0.40, 0.48, 0.50]
 "plaster.ceiling" = [0.32, 0.38, 0.40]
 "concrete.floor" = [0.30, 0.32, 0.40]
-"glass.lamp" = [0.85, 0.85, 0.82]
+"glass.glow" = [0.85, 0.85, 0.82]
 "brass.iron" = [0.10, 0.10, 0.10]
 wood = [0.10, 0.06, 0.05]
 door = [0.30, 0.18, 0.08]
@@ -195,7 +195,7 @@ omit = []
 # (cam 4, bases cast at x 1716-1776, z 27343 / 29464).
 [[wall_lamp]]       # on west pier 1's inner face
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass.iron"
 wall = "west"
 line = 13500
@@ -203,7 +203,7 @@ at = [-3600, 16450]
 strength = 0.5
 [[wall_lamp]]       # on west pier 2's inner face
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass.iron"
 wall = "west"
 line = 13356
@@ -211,7 +211,7 @@ at = [-3600, 20300]
 strength = 0.5
 [[wall_lamp]]       # on west pier 3's inner face
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass.iron"
 wall = "west"
 line = 13536
@@ -219,7 +219,7 @@ at = [-3600, 23517]
 strength = 0.5
 [[wall_lamp]]       # on east pier 1's inner face
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass.iron"
 wall = "east"
 line = 16092
@@ -227,7 +227,7 @@ at = [-3600, 16450]
 strength = 0.5
 [[wall_lamp]]       # on east pier 2's inner face
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass.iron"
 wall = "east"
 line = 16092
@@ -235,7 +235,7 @@ at = [-3600, 20300]
 strength = 0.5
 [[wall_lamp]]       # on east pier 3's inner face
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass.iron"
 wall = "east"
 line = 15930
@@ -249,7 +249,7 @@ base = 0
 height = 3450
 shade_radius = 130
 shade_height = 170
-shade = "glass.lamp"
+shade = "glass.glow"
 stem = "brass.iron"
 pleats = 0
 [[object]]          # a tall standing lamp in the west end's corner (cam 4)
@@ -260,6 +260,6 @@ base = 0
 height = 3450
 shade_radius = 130
 shade_height = 170
-shade = "glass.lamp"
+shade = "glass.glow"
 stem = "brass.iron"
 pleats = 0

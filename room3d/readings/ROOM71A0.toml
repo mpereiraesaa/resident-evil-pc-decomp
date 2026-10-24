@@ -8,8 +8,8 @@ title = "B1 ladder passage"
 seed = 7110
 
 # Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
-# six originals are the reference. New: plaster-navy-71a0 (ROOM7140's
-# streaked plaster toned dark navy, texgen/tone.py 0.20,0.24,0.30 0.85).
+# six originals are the reference. New: plaster-slate-mottle-71a0 (texgen/mottle71a0.py; it replaced a navy-toned
+# copy of ROOM7140's streaked plaster, which read as long blue streaks).
 # Reused: stained-grey-plaster (the pale skirting and cornice, the grey
 # concrete floor tiles grouted), stained-grey-plaster (also the pale ceiling),
 # gh-door-003 (the honey oak door with three panels), rusted-iron-red (the
@@ -20,11 +20,9 @@ door_art = true
 door_light = 1.2
 [[exemplar]]        # walls: dark navy plaster with dark streaks (cams 0-5)
 material = "plaster"
-texture = "plaster-navy-71a0"
+texture = "plaster-slate-mottle-71a0"   # dark slate-teal with soft rust blotches (texgen/mottle71a0.py; the streaked plaster read as long blue streaks, codex 12:51Z)
 tile = 3000
-uv_box_frame = { origin = [0, 0, 0], x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1] }
-gain = 0.32
-contrast = 0.55
+gain = 0.45
 [[exemplar]]        # the pale skirting and cornice
 material = "plaster.trim"
 texture = "stained-grey-plaster"
@@ -34,12 +32,12 @@ gain = 0.65
 material = "plaster.ceiling"
 texture = "stained-grey-plaster"
 tile = 3000
-gain = 0.75
+gain = 0.5          # the sources' ceiling is dim grey, lit only near the bulbs (codex 12:51Z: read broadly pale)
 [[exemplar]]        # grey concrete tiles
 material = "stone.floor"
 texture = "stained-grey-plaster"
 tile = 3000
-gain = 0.55
+gain = 0.42
 grout = { width = 12, color = [40, 44, 46], every = 1500 }
 [[exemplar]]        # the iron ladder
 material = "rust"
@@ -143,49 +141,55 @@ boxes = [[28440, 4200, 29358, 4260, -4850, -4790], [28440, 3000, 28500, 4200, -4
 # The bulbs where the sources show them: each bulb's bright centroid in its
 # original cast onto the wall plane it hangs on (wallcast via room3d_evidence).
 [[wall_lamp]]       # cam 3: the north leg's north wall
-style = "globe"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
 glass = "glass.glow"
-arm = "brass"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "north"
 line = 14508
 at = [-4020, 24684]
 [[wall_lamp]]       # cam 0: the ladder bay's north wall, left of the ladder
-style = "globe"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
 glass = "glass.glow"
-arm = "brass"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "north"
 line = 5364
 at = [-3860, 28463]
 [[wall_lamp]]       # cam 1: the south leg's south wall
-style = "globe"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
 glass = "glass.glow"
-arm = "brass"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
 line = 1908
 at = [-4030, 22181]
 [[wall_lamp]]       # cam 4: the south leg's north wall
-style = "globe"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
 glass = "glass.glow"
-arm = "brass"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "north"
 line = 5112
 at = [-3680, 13131]
 [[wall_lamp]]       # cam 5 (and cam 4): near the west door
-style = "globe"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
 glass = "glass.glow"
-arm = "brass"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
 line = 1908
 at = [-3820, 4508]
 [[wall_lamp]]       # cam 2: the cross leg's west wall
-style = "globe"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
 glass = "glass.glow"
-arm = "brass"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "west"
 line = 20070

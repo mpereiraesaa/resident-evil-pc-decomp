@@ -9,7 +9,7 @@ seed = 7111
 
 # Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
 # six originals are the reference; the family is ROOM71A0's (its twin):
-# plaster-navy-71a0 walls, stained-grey-plaster skirting, ceiling and
+# plaster-slate-mottle-71a0 walls (texgen/mottle71a0.py), stained-grey-plaster skirting, ceiling and
 # grouted floor tiles, the single-bulb lamps. New: door-iron-rust-71b0 (the
 # riveted rust-brown metal door of cam 4, cave-iron-door toned). Reused:
 # gh-door-003 (the honey oak door of cam 0).
@@ -19,11 +19,9 @@ door_art = true
 door_light = 1.2
 [[exemplar]]        # walls: dark navy plaster with dark streaks (cams 0-5)
 material = "plaster"
-texture = "plaster-navy-71a0"
+texture = "plaster-slate-mottle-71a0"   # dark slate-teal with soft rust blotches (texgen/mottle71a0.py; the streaked plaster read as long blue streaks, codex 12:51Z)
 tile = 3000
-uv_box_frame = { origin = [0, 0, 0], x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1] }
-gain = 0.32
-contrast = 0.55
+gain = 0.45
 [[exemplar]]        # the pale skirting and cornice
 material = "plaster.trim"
 texture = "stained-grey-plaster"
@@ -33,15 +31,15 @@ gain = 0.65
 material = "plaster.ceiling"
 texture = "stained-grey-plaster"
 tile = 3000
-gain = 0.75
+gain = 0.5          # the sources' ceiling is dim grey, lit only near the bulbs (codex 12:51Z: read broadly pale)
 [[exemplar]]        # grey concrete tiles
 material = "stone.floor"
 texture = "stained-grey-plaster"
 tile = 3000
-gain = 0.55
+gain = 0.42
 grout = { width = 12, color = [40, 44, 46], every = 1500 }
 [[exemplar]]        # the lamps' bulbs and brass
-material = "glass.lamp"
+material = "glass.glow"   # the bulbs self-lit (a name with "glow": the emissive rule, codex 11:52Z)
 texture = "opal-glass"
 tile = 400
 gain = 1.2
@@ -82,7 +80,7 @@ plaster = [0.24, 0.30, 0.38]
 "plaster.ceiling" = [0.34, 0.34, 0.32]
 "plaster.trim" = [0.50, 0.52, 0.48]
 "stone.floor" = [0.38, 0.42, 0.44]
-"glass.lamp" = [0.85, 0.85, 0.82]
+"glass.glow" = [0.85, 0.85, 0.82]
 brass = [0.60, 0.46, 0.20]
 door = [0.44, 0.28, 0.13]
 "door.red" = [0.42, 0.18, 0.10]
@@ -123,37 +121,42 @@ art_picture = "gh-door-003"
 knob = { at = [[0.935, 0.52]] }
 
 [[wall_lamp]]       # single frosted bulbs on small brass brackets
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
 at = [-2500, 6500]
 [[wall_lamp]]       # single frosted bulbs on small brass brackets
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
 at = [-2500, 15500]
 [[wall_lamp]]       # single frosted bulbs on small brass brackets
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
 at = [-2500, 25500]
 [[wall_lamp]]       # single frosted bulbs on small brass brackets
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "west"
 at = [-2500, 8000]
 [[wall_lamp]]       # single frosted bulbs on small brass brackets
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "north"
 at = [-2500, 25500]

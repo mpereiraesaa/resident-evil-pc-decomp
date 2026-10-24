@@ -1,5 +1,5 @@
 {
-  "status": "11-light lens revision baked; Chris fixed cameras passed; paired/free/moving review pending",
+  "status": "11-light lens revision baked; Chris and Jill fixed cameras passed; free/moving review pending",
   "owner_obj_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
   "profile_sha256": "432553221e8b034be7e4d9a17d0ccbd5ee77b0277646ae108e3d9619a391e5a3",
   "source_proof": [
@@ -108,5 +108,11 @@
     "mesh_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
     "final_presented": "[profile-frames] ms: p50 16.64 p95 18.44 p99 19.25 max 20.18, over25ms 0/121",
     "contact_sha256": "06dfa36803cfe286b14c18887a0a601152aeb683f28afc1cbc1bfaf9e457dc19"
+  },
+  "native_jill_fixed": {
+    "commands": "22/22",
+    "cameras_seen": 4,
+    "mesh_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+    "final_presented": "[profile-frames] ms: p50 16.68 p95 21.01 p99 23.79 max 24.26, over25ms 0/121"
   }
 }

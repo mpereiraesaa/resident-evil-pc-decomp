@@ -1,0 +1,82 @@
+{
+  "scope": "Windows rebuild after merging latest main7180/7190 data; no old PE disk copy retained",
+  "head": "63306b1102ba04b95e37ee408e6657e84497b45d",
+  "old_tested_exe_sha256": "56a421c7574a97b23deb2a9272b151f92b44614cc8f211b71988b5a806946672",
+  "new_exe_sha256": "0837773f427c70122da336bf00444d77f34c3e63167396f0a3305d86b369c723",
+  "all_section_payloads_identical": true,
+  "only_timestamp_checksum_header_differences": true,
+  "sections": {
+    ".text": {
+      "raw_size": 4825600,
+      "sha256": "15b28e1d435fb353bfeb76c9fc01f8a60d96a4d02361866a4fa9f0fd920acb5d"
+    },
+    ".data": {
+      "raw_size": 62976,
+      "sha256": "d5b572dbf568da8670d206fe044a2a61dd5a43510114d11ba11f72073f123b3a"
+    },
+    ".rdata": {
+      "raw_size": 970240,
+      "sha256": "6ae29bc42f71ac3b024b10cc6dc1398b24b5bf65fed6625f2c18de4082758ca1"
+    },
+    "/4": {
+      "raw_size": 710144,
+      "sha256": "38b2ad4325f9e7dd81628fb650245b82e3f7a39e5238774073eca6a8f6d366d8"
+    },
+    ".bss": {
+      "raw_size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".idata": {
+      "raw_size": 9728,
+      "sha256": "4abaa5c59919cc33b44de77791b591308badaa129e2a94b9632c2d748392f5e5"
+    },
+    ".CRT": {
+      "raw_size": 512,
+      "sha256": "25860427396e33dc1718e1ef2603dfe9a9801aaa29bf755932838ca3619422d7"
+    },
+    ".tls": {
+      "raw_size": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    ".reloc": {
+      "raw_size": 142336,
+      "sha256": "030699f897a5cb15c8a2d71307002bead2b582d8da7348c5eccf8d000d963aee"
+    },
+    "/14": {
+      "raw_size": 3584,
+      "sha256": "bea5781bb3e1e2ea956e68c180fade93341e75afde123ea8221bfd1d5ab4d39a"
+    },
+    "/29": {
+      "raw_size": 214528,
+      "sha256": "9b2e12042e721e577740b7119ce537b2bb595c84d47d970d8e45ee52c730fb42"
+    },
+    "/41": {
+      "raw_size": 39936,
+      "sha256": "4ba79f3f441fc50365869c7dd3bef37e3a59f63628440044d2e06313c650647f"
+    },
+    "/55": {
+      "raw_size": 91136,
+      "sha256": "97d05297e4316c993a1f3f03548d06c0141dc8d94d8eb3f9d07278b36b077a39"
+    },
+    "/67": {
+      "raw_size": 2560,
+      "sha256": "7ddf8563077028a1f32da79761b26fade5206f5bd06db94b6ed629894a095fcf"
+    },
+    "/78": {
+      "raw_size": 25088,
+      "sha256": "5427e24045707aa43a48a8e39d4c342a2f89d2b373f1d00c77993190b48fa24c"
+    },
+    "/94": {
+      "raw_size": 91136,
+      "sha256": "86f47fe8ae91defbd73c9492a37a16ff5ec6aa4e0d5c37077f82ca940d518a7f"
+    },
+    "/110": {
+      "raw_size": 4608,
+      "sha256": "6a5c90a98c771e4626df805097d45c1e8f64c80f4e93b35dd791d7345c7a7597"
+    }
+  },
+  "mem_available_before_build_bytes": 20228132864,
+  "windows_build": "passed; existing MinGW .drectve warnings",
+  "source_diff_since_tested_code": "",
+  "native": "Old exact PE clean smoke passed; compare actual code/data payload before claiming equivalence. New PE will be used for7190Jill component."
+}

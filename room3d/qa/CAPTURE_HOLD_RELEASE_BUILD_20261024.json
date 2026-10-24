@@ -1,8 +1,8 @@
 {
   "scope": "Clean QA-only release candidate; no diagnostic renderer/near instrumentation",
-  "base_main": "4e3e3226ef4c50500e08c76a69f6c50893a214ce",
+  "base_main": "7da8c46",
   "exe": "build/room3d-publication/43-packed-mips/build/windows-cross/residentevil.exe",
-  "exe_sha256": "56a421c7574a97b23deb2a9272b151f92b44614cc8f211b71988b5a806946672",
+  "exe_sha256": "0837773f427c70122da336bf00444d77f34c3e63167396f0a3305d86b369c723",
   "installed_exe_sha256": "d7a6e132722a04816c579ce6ce43f911fb9cb83c00118754a755a8d38387ee46",
   "source_hashes": {
     "src/game/QaMode.cpp": "a4add43bfe55b1a6e65b0f4b7f7ade2e1440a4398c59b0a1115b1ad9b419c81a",
@@ -18,7 +18,11 @@
     "parser": "Actual32bit qa_look_test compiled/executed successfully",
     "platform_boundary": "passed",
     "diff_check": "passed",
-    "windows": "incremental cross build passed, existing .drectve warnings"
+    "windows": "incremental cross build passed, existing .drectve warnings",
+    "post_main_qa_tests": 26,
+    "post_main_qa_character_tests": 1,
+    "post_main_parser_boundary_windows": "passed"
   },
-  "native": "New clean candidate smoke pending; earlier same-QA-change full37-stop Chris/Jill runs terminal0 with intact root-viewed target."
+  "native": "Clean smoke46.06s/15captures passed on56a421c7. Post-main relink0837773f has identical section payloads; only timestamp/checksum header fields differ, proved inCAPTURE_HOLD_POST_MAIN_BUILD_20261024.json. Both full actor target regressions passed with same runtime source.",
+  "post_main_equivalence": "CAPTURE_HOLD_POST_MAIN_BUILD_20261024.json"
 }

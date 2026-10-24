@@ -1,0 +1,57 @@
+{
+  "status": "private lighting candidate; moving Chris and publication pending",
+  "owner_obj_sha256": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
+  "profile_sha256": "b6146509fd65743ed135c26ad2346258a07b573f85b26ad748a3045dd38a3d69",
+  "rig_sha256": "1bbcdc14d47fa4762a7f85d8eb606bb9dc6d5345b3638d09f45dd85baeb2b489",
+  "provenance_sha256": "52f3722be09f7d5d693cda11e0463c5a258e2a957bd7a46437bc91075d269a0c",
+  "cache": "room-v1-0b20ccd6-da6a0da5.bin",
+  "cache_sha256": "8ab9f0a2f933775a1d1d0f04ea0923b559e51005910ab754ee3f6d9219e5bd0e",
+  "aliases_equal": true,
+  "native_cases": {
+    "small-globe-v1-cams": {
+      "passed": true,
+      "steps": 30,
+      "total": 30,
+      "frame_sha256": {
+        "gameplay-0006.ppm": "c4f69787ad15068ab4bc2da43d2273e265f443e950418426079bf1b11728b44d",
+        "gameplay-0010.ppm": "742949d4929c1a46e0682853eea486c7e8c402f8682a934a830d14f9753edd70",
+        "gameplay-0014.ppm": "6602c36bfb5635a12f09c232069e272f65cc6d29d38937d5d20b9aee9bd5e72b",
+        "gameplay-0018.ppm": "289b16671d3b7f2b2508b5810921f8e3a0562061cf7153e92df298a6915527e4",
+        "gameplay-0022.ppm": "b1397068ec4cd18045477fd537cef9fe0db0d1b9f56b00fe8341c732a421399b",
+        "gameplay-0026.ppm": "1b891317f8f759084ecb7b38c5857f37443cac476ebab4461b91da1a0b8b5bd3"
+      },
+      "final_presented_frame_max_ms": 19.88,
+      "final_presented_over25": [
+        0,
+        121
+      ],
+      "final_gpu_max_ms": 3.567
+    },
+    "small-globe-v1-jill-all": {
+      "passed": true,
+      "steps": 46,
+      "total": 46,
+      "frame_sha256": {
+        "gameplay-0006.ppm": "c7a8fdf70dc3742ddea50e68ad78647bfb94819113f6de323665c7af5ae3a448",
+        "gameplay-0010.ppm": "44c1f49bc960c2ce918003ef8c23c0911c5b4a5fc94421930893a260d7e226b9",
+        "gameplay-0014.ppm": "eb4776eb66ea8f881f566e47da1cd702ef68cfe2ae40446717506cec4eab410f",
+        "gameplay-0018.ppm": "7d34f6b24e45d62e705011cb2870871e8566b2ea3453c44a48135a1a8b869eac",
+        "gameplay-0022.ppm": "acabc95defecd371b7ab5bb5268932c591fc22c3abe2920a1f32fefb9880a962",
+        "gameplay-0026.ppm": "b41aca8692bd9635cadb093a4c30d37c9906928ff0bd25e6587ae0b6746765ef",
+        "gameplay-0032.ppm": "04d0f92e0b7f5b3342f65f7bf147d5d8d40c75a32717051fdd44ae89ee7c1196",
+        "gameplay-0036.ppm": "bd0b17a5601647755a2e1d971b0728b4913f818ec1a553fa75303469787dc388",
+        "gameplay-0040.ppm": "197f68ebba5fbb1421c4efd88ee20ec00917bb1184b14783ae2df4f5755cd714",
+        "gameplay-0044.ppm": "1eeb790abb59a6514a4889adb2541d781986808eacbbc62e8bd3a8b7470bf67e"
+      },
+      "final_presented_frame_max_ms": 21.73,
+      "final_presented_over25": [
+        0,
+        121
+      ],
+      "final_gpu_max_ms": 3.193
+    }
+  },
+  "visual_review": "Six original Chris cameras and Jill original plus four fixture close views inspected against RC21B0..5. Floor remains readable, source-linked pools are local, no new obvious hard band in these views.",
+  "owner_source_hold": "Cam4 rust door panel black blotches and long wall streaks sent to revisit owner; source finish correction is separate from lighting component.",
+  "owner_walk_report": "Revisit #29: Chris and Jill 33/33, zero findings on owner geometry."
+}

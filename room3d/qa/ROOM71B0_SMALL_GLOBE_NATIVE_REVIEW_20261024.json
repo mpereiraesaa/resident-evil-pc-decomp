@@ -1,5 +1,5 @@
 {
-  "status": "private lighting candidate; moving Chris and publication pending",
+  "status": "lighting component accepted for publication; not yet installed",
   "owner_obj_sha256": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
   "profile_sha256": "b6146509fd65743ed135c26ad2346258a07b573f85b26ad748a3045dd38a3d69",
   "rig_sha256": "1bbcdc14d47fa4762a7f85d8eb606bb9dc6d5345b3638d09f45dd85baeb2b489",
@@ -49,9 +49,53 @@
         121
       ],
       "final_gpu_max_ms": 3.193
+    },
+    "small-globe-v1-move-chris": {
+      "passed": true,
+      "steps": 15,
+      "total": 15,
+      "frame_sha256": {
+        "gameplay-0006.ppm": "317345f1f6fb5e2ce66001c31a34a40984e9509acf777810830c8cb917c1e062",
+        "gameplay-0012.ppm": "b6419b256fc512960863195bdaa38c449bc0f1f43604565ce0431c76d666b52b"
+      },
+      "final_presented_frame_max_ms": 20.18,
+      "final_presented_over25": [
+        0,
+        121
+      ]
+    },
+    "small-globe-v1-move-nocap": {
+      "passed": true,
+      "steps": 14,
+      "total": 14,
+      "frame_sha256": {
+        "gameplay-0006.ppm": "777eeea7f57ee6dc7200b3202ac3a4d3604856a56d0c08332dfbef8f242d28d9"
+      },
+      "final_presented_frame_max_ms": 20.5,
+      "final_presented_over25": [
+        0,
+        121
+      ]
     }
   },
   "visual_review": "Six original Chris cameras and Jill original plus four fixture close views inspected against RC21B0..5. Floor remains readable, source-linked pools are local, no new obvious hard band in these views.",
   "owner_source_hold": "Cam4 rust door panel black blotches and long wall streaks sent to revisit owner; source finish correction is separate from lighting component.",
-  "owner_walk_report": "Revisit #29: Chris and Jill 33/33, zero findings on owner geometry."
+  "owner_walk_report": "Revisit #29: Chris and Jill 33/33, zero findings on owner geometry.",
+  "moving_chris": {
+    "start": [
+      22000,
+      0,
+      3500
+    ],
+    "last_observed": [
+      22000,
+      0,
+      13870
+    ],
+    "capture_free_movement_max_tick_ms": 35.07,
+    "repeat_capture_free_final_presented_max_ms": 20.5,
+    "first_run_post_capture_cpu_spike_ms": 91.952,
+    "repeat_observation": "The run with an in-motion screenshot had a 91.952 ms pre-governor tick one period after capture. A separate run with no in-motion capture reached the same endpoint and did not repeat that spike; its movement window peaked at 35.070 ms. Cause of first spike is unproven."
+  },
+  "scope_limit": "Lighting component only; whole story playthrough and owner source finish holds remain open."
 }

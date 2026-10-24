@@ -616,9 +616,9 @@ def welded_item(weld, R, T, colours=None):
 # the joints the hem may follow, the head part (rounded more gently).
 MODEL_CONFIG = {
     "em1000": dict(hem_part=1, hem_cut=-1770.0, hem_follow=(9, 12), head=2, round_sigma=2.2, head_round=0.35,
-                   body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,)),
+                   body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,), no_blend=((0, 1),)),
     "em1011": dict(hem_part=1, hem_cut=-1770.0, hem_follow=(9, 12), head=2, round_sigma=2.2, head_round=0.35,
-                   body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,)),
+                   body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,), no_blend=((0, 1),)),
     # Chris: torso is the root; legs hang from the pelvis (2); arms hang at the
     # sides in the rest pose, so the bind pose lifts them ~80 degrees. Joint 14
     # (the weapon hand, swapped by the weapon file) stays a rigid part.
@@ -713,16 +713,25 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
         # cut-40, inset 6 units (hidden inside the body) until cut+20 and
         # full size from cut+40. No groove, no coplanar surfaces.
         body_parts[hem] = np.maximum(sdf[hem], Y - (cut + 60.0))
-        inset = 6.0 * np.clip(1.0 - (Y - (cut + 20.0)) / 20.0, 0.0, 1.0)
+        inset = 6.0 * np.clip(1.0 - (Y - (cut + 50.0)) / 10.0, 0.0, 1.0)   # flush from cut+60, where the body ends
         hem_d = np.maximum(sdf[hem] + inset, (cut - ov) - Y)
     d = np.min(np.stack(body_parts), 0)
     for j in range(1, emd.joint_count):
-        if j in skinned and emd.parent[j] in skinned and j not in keep and emd.parent[j] not in keep:
+        # (a joint whose join hides under a cloth layer gets no fillet: the
+        # zombie's torso/pelvis fillet flared out at the hem seam)
+        if (j in skinned and emd.parent[j] in skinned and j not in keep and emd.parent[j] not in keep
+                and (emd.parent[j], j) not in cfg.get("no_blend", ())):
             d = np.minimum(d, smin(body_parts[emd.parent[j]], body_parts[j], blend))
     # rounding: strong on the body, gentle on the head (keeps the face planes)
     sm = gaussian_filter(d, cfg["round_sigma"])
     head_w = np.clip((sdf[cfg["head"]] + 20.0) / 60.0, 0.0, 1.0) if cfg["head"] not in keep else 1.0
     k = cfg["head_round"] + (1 - cfg["head_round"]) * head_w
+    if hem is not None:
+        # The hem layer cannot be rounded (blurring erases its thin flap), so the
+        # body is not rounded around it either: exact below cut-60 (where the two
+        # layers meet on the same exact surface), the rounding fading back in
+        # over the 150 units above. A rounded body over an exact hem left a step.
+        k = k * np.clip(((cfg["hem_cut"] - 60.0) - Y) / 150.0, 0.0, 1.0)
     d = d + (sm - d) * k
     meshes = []
     Vb, Fb, _, _ = marching_cubes(d, level=0.0, spacing=(h, h, h))

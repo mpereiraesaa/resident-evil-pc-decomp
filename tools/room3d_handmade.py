@@ -73,7 +73,7 @@ class Mesh:
 
     rewound = 0
 
-    def emit(self, points, uvs, material, normal):
+    def emit(self, points, uvs, material, normal, authored_uv=False):
         spec = self.materials[material]
         # The runtime culls shell faces by their winding (the side their
         # cross(e1, e2) points to faces the viewer): keep the winding on the
@@ -89,13 +89,13 @@ class Mesh:
         if gx * normal[0] + gy * normal[1] + gz * normal[2] < 0:
             points, uvs = list(reversed(points)), list(reversed(uvs))
             Mesh.rewound += 1
-        if spec.get("leaf"):
+        if not authored_uv and spec.get("leaf"):
             # One picture over several faces (an arched window's rectangle and
             # its half disc): UVs from the leaf's frame, not per face.
             o, eu, ev, lu, lv = spec["leaf"]
             uvs = [(sum((p[k] - o[k]) * eu[k] for k in range(3)) / lu,
                     sum((p[k] - o[k]) * ev[k] for k in range(3)) / lv) for p in points]
-        elif spec.get("static_light") is not None and spec.get("tile") and spec.get("sampler") == "linear_wrap":
+        elif not authored_uv and spec.get("static_light") is not None and spec.get("tile") and spec.get("sampler") == "linear_wrap":
             # A square of art tiled the way the runtime tiles its squares
             # (room3d_render.tile_uvs): box-mapped on world axes by the face's
             # facing, a mirrored repeat of the tile (the material's 2 * side),
@@ -205,7 +205,7 @@ class Mesh:
                     uvs.reverse()
                 self.emit(corners, uvs, material, normal)
 
-    def poly(self, points, material, flip=False):
+    def poly(self, points, material, flip=False, authored_uvs=None):
         """Arbitrary planar polygon; the whole texture is stretched across it."""
         p0, p1, p2 = points[0], points[1], points[-1]
         normal = unit(cross(tuple(p1[k] - p0[k] for k in range(3)),
@@ -219,7 +219,16 @@ class Mesh:
         du = (max(us) - min(us)) or 1.0
         dv = (max(vs) - min(vs)) or 1.0
         uvs = [((u - min(us)) / du, (v - min(vs)) / dv) for u, v in zip(us, vs)]
-        self.emit(points, uvs, material, normal)
+        if authored_uvs is not None:
+            if (len(authored_uvs) != len(points) or
+                any(len(uv) != 2 or any(not math.isfinite(v) or abs(v) > 65536 for v in uv)
+                    for uv in authored_uvs)):
+                raise ValueError('invalid authored polygon UVs')
+            # Keep authored seam/corner coordinates paired with winding in emit.
+            self.emit(points, [tuple(float(v) for v in uv) for uv in authored_uvs],
+                      material, normal, authored_uv=True)
+        else:
+            self.emit(points, uvs, material, normal)
 
     def poly_away(self, points, material, inside):
         """A planar polygon facing away from `inside`, a point within the

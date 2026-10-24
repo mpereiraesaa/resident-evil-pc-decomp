@@ -94,9 +94,43 @@ def face_materials(loaded, entry, use):
     return [per_group[g] for g in groups]
 
 
+def load_authored_uvs(library, name, loaded, requested):
+    """Validate optional per-corner charts before emitting any asset geometry.
+
+    load_asset's established return tuple and default output stay unchanged.
+    Only groups explicitly selected by a reading bypass world/leaf mapping.
+    """
+    if requested is None:
+        return None
+    if not isinstance(requested, list) or not requested or len(requested) > 32 or len(loaded) != 4:
+        raise ValueError('authored_uv_groups needs nonempty named asset groups')
+    names = loaded[3]
+    if (any(not isinstance(n, str) or n not in names for n in requested) or
+        len(set(requested)) != len(requested)):
+        raise ValueError('unknown/duplicate authored UV group')
+    root = Path(library).resolve()
+    path = (root / (name if name.endswith('.npz') else name + '.npz')).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError('mesh asset leaves its library')
+    with zipfile.ZipFile(path) as archive:
+        if sum(entry.file_size for entry in archive.infolist()) > 32 * 1024 * 1024:
+            raise ValueError('mesh asset exceeds array storage limit')
+    with np.load(path, allow_pickle=False) as data:
+        if 'face_uv' not in data.files:
+            raise ValueError('authored UV array missing')
+        uv = data['face_uv']
+    if (uv.shape != (len(loaded[1]), 3, 2) or uv.dtype.kind not in 'fiu' or
+        not np.isfinite(uv).all() or np.abs(uv.astype(float)).max() > 65536):
+        raise ValueError('invalid authored face UV array')
+    mask = np.array([names[g] in requested for g in loaded[2]], bool)
+    return uv.astype(float), mask
+
+
 def library_mesh(mesh, entry, floor, use, library=None):
     loaded = load_asset(model_library() if library is None else library, entry['asset'])
     vertices, faces = loaded[0], loaded[1]
+    authored = load_authored_uvs(model_library() if library is None else library,
+                                 entry['asset'], loaded, entry.get('authored_uv_groups'))
     at = np.asarray(entry['at'], float)
     height, base, turn = float(entry['height']), float(entry.get('base',floor)), float(entry.get('turn',0))
     pitch = float(entry.get('pitch',0))
@@ -129,9 +163,13 @@ def library_mesh(mesh, entry, floor, use, library=None):
     previous = mesh._vertex_precision
     mesh._vertex_precision = max(previous,5)
     try:
-        for face, material in zip(faces, materials):
+        for index, (face, material) in enumerate(zip(faces, materials)):
             # Y reflection reverses orientation; keep normals outward even at
             # concave facial/clothing detail, without a guessed interior point.
-            mesh.poly(world[face[[0,2,1]]],material)
+            if authored is not None and authored[1][index]:
+                mesh.poly(world[face[[0,2,1]]], material,
+                          authored_uvs=authored[0][index][[0,2,1]])
+            else:
+                mesh.poly(world[face[[0,2,1]]],material)
     finally:
         mesh._vertex_precision = previous

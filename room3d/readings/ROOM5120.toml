@@ -1,38 +1,126 @@
 # Cell: a small dark blue-grey concrete cell. The iron-framed bed stands in
-# the south-east (foot rail facing north, block 4), the toilet against the
-# south wall near the south-west corner with the wall basin and mirror on the
-# west wall beside it (blocks 5/6), two pipes run high along the south wall,
-# the barred steel door is in the north wall with a call box beside it and a
-# security camera high in the north-west corner. Walls from floor picks; the
-# east wall is pushed out to x 9300 so cam 2 (x 9090) stands inside.
+# the south-east (head rail and pillow at its north end, block 4), the toilet
+# against the south wall near the south-west corner with the wall basin and
+# mirror on the west wall beside it (blocks 5/6), two pipes run high along the
+# south wall with a vent at its west end, the pale steel cell door is in the
+# north wall with a call box beside it and a security camera high in the
+# north-west corner, a louvred light fitting in the ceiling. Walls from floor
+# picks; the east wall is pushed out to x 9300 so cam 2 (x 9090) stands
+# inside. Cams 0 and 1 see the walls' tops at -4600..-4700.
 room = "ROOM5120"
 title = "Cell"
 seed = 5180
 
+# Materials first (build/qa-kit/GAME_GOAL.md): the same dark blue-green
+# streaked plaster as the B3 passage (lab-wall-teal; the HD walls measure
+# [0.82, 1.09, 1.09] relative to grey), lab-floor-cool, a near-black ceiling,
+# a pale skirting, dark iron bed frame, grey-blue twill mattress, porcelain,
+# the tarnished mirror. Pictures (build/texgen/room5120.py): the cell door
+# rectified from cam 2, the call box drawn.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls: dark blue-green plaster, blotched, drip streaks (cams 0-2)
+material = "concrete"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.30
+contrast = 0.9
+[[exemplar]]        # the floor: dark scuffed concrete (cams 0-2)
+material = "concrete.floor"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.32
+contrast = 0.8
+[[exemplar]]        # the ceiling, near black
+material = "concrete.ceiling"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.12
+contrast = 0.5
+[[exemplar]]        # the pale skirting (cams 0-2)
+material = "steel.skirt"
+texture = "lab-wall"
+tile = 1500
+gain = 1.0
+contrast = 0.2
+[[exemplar]]        # the bed frame, pipes: dark brown-black iron (cams 0, 1)
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]        # the old pipes high on the south wall
+material = "rust.pipe"
+texture = "black-enamel"
+tile = 800
+gain = 1.1
+[[exemplar]]        # the mattress and pillow: grey-blue twill (cams 0, 1)
+material = "linen"
+texture = "linen-twill"
+tile = 900
+gain = 0.75         # cam 0's pale grey mattress
+[[exemplar]]        # toilet and basin: white porcelain (cam 1)
+material = "porcelain"
+texture = "lab-wall"
+tile = 1500
+gain = 1.5
+contrast = 0.15
+[[exemplar]]        # the mirror over the basin: dark tarnished glass (cam 1)
+material = "mirror"
+texture = "tarnished-mirror"
+tile = 1200
+gain = 0.35
+[[exemplar]]        # steel: the camera's arm, the drain pipe, the vent frame
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the security camera's housing: off-white plastic (cams 0, 2)
+material = "paper.box"
+texture = "lab-wall"
+tile = 1500
+gain = 1.3
+contrast = 0.15
+[[exemplar]]        # behind the door picture
+material = "door.cell"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.9
+contrast = 0.3
+[[exemplar]]        # the light fitting's tray
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
-ceiling = -4200
+ceiling = -4700
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
+cornice = 0         # no moulding where the walls meet the ceiling (the art)
 skirting = 150
 trim = "steel.skirt"
 cell = 600
 
 [materials]
-concrete = { color = [0.24, 0.30, 0.33], stains = 0.6 }
-"concrete.floor" = { color = [0.22, 0.25, 0.27], stains = 0.5 }
-"concrete.ceiling" = { color = [0.06, 0.07, 0.08], stains = 0.2 }
-"steel.skirt" = [0.40, 0.46, 0.38]
-"door.cell" = [0.42, 0.44, 0.46]
+concrete = [0.22, 0.30, 0.31]
+"concrete.floor" = [0.22, 0.25, 0.27]
+"concrete.ceiling" = [0.06, 0.07, 0.08]
+"steel.skirt" = [0.52, 0.55, 0.52]
+"door.cell" = [0.52, 0.54, 0.54]
+"steel.fitting" = [0.40, 0.41, 0.42]
 steel = [0.50, 0.52, 0.54]
-iron = [0.12, 0.13, 0.14]
+iron = [0.12, 0.10, 0.09]
 wood = [0.50, 0.52, 0.54]
-linen = [0.36, 0.40, 0.42]
+linen = [0.36, 0.40, 0.44]
 porcelain = [0.70, 0.74, 0.76]
-"rust.pipe" = [0.30, 0.20, 0.18]
-"paper.box" = [0.60, 0.60, 0.56]
+"rust.pipe" = [0.16, 0.14, 0.13]
+"paper.box" = [0.62, 0.62, 0.58]
 mirror = [0.10, 0.11, 0.12]
+glass_dark = [0.08, 0.09, 0.10]
 
 [lighting]
 ambient = [0.10, 0.12, 0.14]
@@ -40,189 +128,329 @@ ambient = [0.10, 0.12, 0.14]
 [[zone]]
 box = [1750, 1850, 9300, 10836]
 
-[[door]]            # barred steel door in the north wall
+[[door]]            # the pale steel cell door in the north wall (cams 0, 2)
 wall = "north"
-span = [5000, 6300]
-top = -3500
+span = [4830, 6250]
+top = -3570
 material = "door.cell"
-frame = "steel"
-[[object]]          # its barred window
+frame = "steel.skirt"   # a thin pale edge round it, as cam 2's
+frame_width = 50
+frame_depth = 30
+art_picture = "gh-door-5120"   # cam 2: barred window, angled panel, food slot
+[[object]]          # the handle bar on the wall beside it (cam 2)
 kind = "box"
-box = [5300, 10760, 6000, 10836]
-top = -3100
-bottom = -2650
+box = [4700, 10800, 4760, 10836]
+top = -2100
+bottom = -1500
 material = "iron"
-[[object]]          # call box beside the door
-kind = "wall_band"
-wall = "north"
-span = [4200, 4600]
-y = [-2300, -1800]
+omit = []
+[[object]]          # call box west of the door (cams 0, 2)
+kind = "box"
+box = [3860, 10780, 4290, 10836]
+top = -2650
+bottom = -2200
 material = "paper.box"
-rail = false
-[[object]]          # security camera high in the north-west corner
+omit = []
+art_faces = ["south"]
+picture = "gh-callbox-5120"
+[[object]]          # security camera high in the north-west corner (cams 0, 2): a wall arm and an off-white housing
 kind = "box"
-box = [2100, 10400, 2600, 10836]
-top = -3700
-bottom = -3300
+box = [2050, 10700, 2150, 10836]
+top = -4450
+bottom = -4350
 material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [1940, 10380, 2260, 10700]
+top = -4420
+bottom = -4180
+material = "paper.box"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2100, -4300, 10380]
+to = [2100, -4300, 10330]
+radius = 80
+material = "glass_dark"
 
-[[object]]          # iron-framed bed, south-east, head to the south wall
+[[object]]          # bed: the mattress (block 4), its pillow at the north end (cam 0)
 kind = "box"
-box = [7200, 1980, 9200, 5050]
-top = -800
-bottom = -550
+box = [7050, 2000, 8800, 5550]
+top = -820
+bottom = -620
 material = "linen"
-[[object]]          # foot rail: top and lower bars, posts, uprights
-kind = "box"
-box = [7150, 5050, 9250, 5130]
-top = -1400
-bottom = -1300
-material = "iron"
+omit = []
 [[object]]
 kind = "box"
-box = [7150, 5050, 9250, 5130]
-top = -700
-bottom = -600
+box = [7350, 4850, 8500, 5450]
+top = -980
+bottom = -820
+material = "linen"
+omit = []
+[[object]]          # the frame's side rails under the mattress
+kind = "pipe"
+segments = 16
+from = [7050, -600, 1990]
+to = [7050, -600, 5600]
+radius = 35
 material = "iron"
 [[object]]
-kind = "box"
-box = [7150, 5050, 7250, 5130]
-top = -1400
-bottom = 0
+kind = "pipe"
+segments = 16
+from = [8800, -600, 1990]
+to = [8800, -600, 5600]
+radius = 35
+material = "iron"
+[[object]]          # head rail at the north end (cams 0, 1): posts and a rounded top rail of tube
+kind = "pipe"
+segments = 16
+from = [7050, 0, 5600]
+to = [8800, 0, 5600]
+via = [[7050, -1200, 5600], [7200, -1350, 5600], [8650, -1350, 5600], [8800, -1200, 5600]]
+radius = 40
 material = "iron"
 [[object]]
-kind = "box"
-box = [9150, 5050, 9250, 5130]
-top = -1400
-bottom = 0
+kind = "pipe"
+segments = 16
+from = [7050, -700, 5600]
+to = [8800, -700, 5600]
+radius = 28
 material = "iron"
 [[object]]
-kind = "box"
-box = [7550, 5070, 7600, 5110]
-top = -1300
-bottom = -700
+kind = "pipe"
+segments = 16
+from = [7400, -700, 5600]
+to = [7400, -1330, 5600]
+radius = 22
 material = "iron"
 [[object]]
-kind = "box"
-box = [7900, 5070, 7950, 5110]
-top = -1300
-bottom = -700
+kind = "pipe"
+segments = 16
+from = [7750, -700, 5600]
+to = [7750, -1330, 5600]
+radius = 22
 material = "iron"
 [[object]]
-kind = "box"
-box = [8250, 5070, 8300, 5110]
-top = -1300
-bottom = -700
+kind = "pipe"
+segments = 16
+from = [8100, -700, 5600]
+to = [8100, -1330, 5600]
+radius = 22
 material = "iron"
 [[object]]
-kind = "box"
-box = [8600, 5070, 8650, 5110]
-top = -1300
-bottom = -700
+kind = "pipe"
+segments = 16
+from = [8450, -700, 5600]
+to = [8450, -1330, 5600]
+radius = 22
+material = "iron"
+[[object]]          # foot rail against the south wall: posts and a rounded top rail of tube
+kind = "pipe"
+segments = 16
+from = [7050, 0, 1990]
+to = [8800, 0, 1990]
+via = [[7050, -1100, 1990], [7200, -1250, 1990], [8650, -1250, 1990], [8800, -1100, 1990]]
+radius = 40
 material = "iron"
 [[object]]
-kind = "box"
-box = [8950, 5070, 9000, 5110]
-top = -1300
-bottom = -700
-material = "iron"
-[[object]]          # head rail
-kind = "box"
-box = [7150, 1900, 9250, 1980]
-top = -1500
-bottom = -1400
+kind = "pipe"
+segments = 16
+from = [7050, -700, 1990]
+to = [8800, -700, 1990]
+radius = 28
 material = "iron"
 [[object]]
-kind = "box"
-box = [7150, 1900, 9250, 1980]
-top = -700
-bottom = -600
+kind = "pipe"
+segments = 16
+from = [7400, -700, 1990]
+to = [7400, -1230, 1990]
+radius = 22
 material = "iron"
 [[object]]
-kind = "box"
-box = [7150, 1900, 7250, 1980]
-top = -1500
-bottom = 0
+kind = "pipe"
+segments = 16
+from = [7750, -700, 1990]
+to = [7750, -1230, 1990]
+radius = 22
 material = "iron"
 [[object]]
-kind = "box"
-box = [9150, 1900, 9250, 1980]
-top = -1500
-bottom = 0
+kind = "pipe"
+segments = 16
+from = [8100, -700, 1990]
+to = [8100, -1230, 1990]
+radius = 22
 material = "iron"
 [[object]]
-kind = "box"
-box = [7550, 1920, 7600, 1960]
-top = -1400
-bottom = -700
+kind = "pipe"
+segments = 16
+from = [8450, -700, 1990]
+to = [8450, -1230, 1990]
+radius = 22
 material = "iron"
-[[object]]
-kind = "box"
-box = [7900, 1920, 7950, 1960]
-top = -1400
-bottom = -700
-material = "iron"
-[[object]]
-kind = "box"
-box = [8250, 1920, 8300, 1960]
-top = -1400
-bottom = -700
-material = "iron"
-[[object]]
-kind = "box"
-box = [8600, 1920, 8650, 1960]
-top = -1400
-bottom = -700
-material = "iron"
-[[object]]
-kind = "box"
-box = [8950, 1920, 9000, 1960]
-top = -1400
-bottom = -700
-material = "iron"
-[[object]]          # toilet against the south wall near the south-west corner
+[[object]]          # toilet against the south wall near the south-west corner (cam 1)
 kind = "toilet"
-at = [2700, 2300]
+at = [2650, 2300]
 back = "south"
-[[object]]          # wall basin and mirror on the west wall
+seat = "porcelain"   # all white porcelain (cam 1)
+segments = 16
+[[object]]          # its paper holder on the south wall (cam 1)
+kind = "cylinder"
+segments = 16
+at = [3500, 1930]
+radius = 70
+top = -1300
+bottom = -1220
+material = "porcelain"
+[[object]]          # wall basin under the mirror on the west wall (cam 1)
 kind = "sink"
 wall = "west"
-at = 3300
-top = -1100
+at = 3600
+top = -1450
 [[object]]
 kind = "wall_band"
 wall = "west"
-span = [2900, 3700]
-y = [-2400, -1600]
+span = [3180, 4040]
+y = [-3380, -2510]
 material = "mirror"
 rail = false
-[[object]]          # pipes high along the south wall
+[[object]]          # the drain pipe down the west wall by the basin (cam 1)
 kind = "pipe"
-from = [1750, -3000, 1950]
-to = [6200, -3000, 1950]
+segments = 16
+from = [1830, -4700, 2350]
+to = [1830, -3450, 2350]
+radius = 55
+material = "steel"
+[[object]]          # two old pipes high along the south wall, on brackets (cam 1)
+kind = "pipe"
+segments = 16
+from = [4400, -4300, 1950]
+to = [9300, -4300, 1950]
 radius = 70
 material = "rust.pipe"
 [[object]]
 kind = "pipe"
-from = [1750, -2750, 1950]
-to = [5200, -2750, 1950]
+segments = 16
+from = [4400, -4040, 1950]
+to = [9300, -4040, 1950]
 radius = 70
 material = "rust.pipe"
-[[object]]          # drain pipe down the west wall over the basin
-kind = "pipe"
-from = [1830, -4200, 3800]
-to = [1830, -2600, 3800]
-radius = 60
-material = "steel"
-[[object]]          # ceiling light panel
+[[object]]
 kind = "box"
-box = [5300, 5700, 6100, 6300]
-top = -4200
-bottom = -4120
+box = [4970, 1850, 5030, 2030]
+top = -4380
+bottom = -3960
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [6570, 1850, 6630, 2030]
+top = -4380
+bottom = -3960
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [8170, 1850, 8230, 2030]
+top = -4380
+bottom = -3960
+material = "iron"
+omit = []
+[[object]]          # the vent high on the south wall at its west end (cam 1)
+kind = "box"
+box = [2085, 1850, 2930, 1880]
+top = -4260
+bottom = -3980
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2135, 1880, 2880, 1886]
+top = -4220
+bottom = -4020
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "box"
+box = [2180, 1880, 2220, 1900]
+top = -4220
+bottom = -4020
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2300, 1880, 2340, 1900]
+top = -4220
+bottom = -4020
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2420, 1880, 2460, 1900]
+top = -4220
+bottom = -4020
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2540, 1880, 2580, 1900]
+top = -4220
+bottom = -4020
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2660, 1880, 2700, 1900]
+top = -4220
+bottom = -4020
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2780, 1880, 2820, 1900]
+top = -4220
+bottom = -4020
+material = "steel"
+omit = []
+[[object]]          # the louvred light fitting in the ceiling (cams 0, 1): a tray, its lit diffuser, cross louvres
+kind = "box"
+box = [4600, 6250, 5600, 6950]
+top = -4700
+bottom = -4620
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [4650, 6300, 5550, 6900]
+top = -4620
+bottom = -4612
 material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [4888, 6300, 4912, 6900]
+top = -4612
+bottom = -4560
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [5088, 6300, 5112, 6900]
+top = -4612
+bottom = -4560
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [5288, 6300, 5312, 6900]
+top = -4612
+bottom = -4560
+material = "steel.fitting"
+omit = []
 
 [[light]]
-at = [5800, -3900, 6000]
+at = [5100, -4400, 6600]
 color = [0.85, 0.92, 1.0]
 strength = 0.45
 reach = 6500

@@ -1,5 +1,5 @@
 {
-  "status": "private current-main bust V4 component binding; Chris first-visit and Jill return native views passed, full-room gates open",
+  "status": "component binding; unprojected Chris first-visit and Jill return native views passed, projected install-artifact review and full-room gates open",
   "branch": "room3d/10f0-sculpt-promote",
   "parent_main_sha": "c6f4b8105a61a24e0a50a76b74b6dbdaf9c1cf6e",
   "asset": "assets/room3d-models/sculpt-bust-10f0-v4.npz",
@@ -42,8 +42,10 @@
     "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
     "visual_note": "Jill stands clear of the niche in fixed camera 4; pale bust, bowl and stepped plinth render in front of the rear wall."
   },
+  "projection_gate": "The initial native fixtures were unprojected builder meshes. The installed rooms contain projected OBJ/proj pairs; exact projected fixtures are being generated and must be rechecked before installation.",
   "other_room_objects_audit_failing": 15,
   "remaining": [
+    "Check exact projected install artifacts in native fixed and free cameras for both visits.",
     "Additional actor/visit variants and story collision clearance remain for full-room acceptance.",
     "Both variants and source collision/action clearance.",
     "The full material/room gate remains open (15 other-object audit failures).",

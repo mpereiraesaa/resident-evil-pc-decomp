@@ -1,5 +1,5 @@
 {
-  "status": "private component binding; Chris first-visit native views passed, Jill return and room acceptance open",
+  "status": "component binding; unprojected Chris first-visit and Jill return native views passed, projected install-artifact review and full-room gates open",
   "branch": "room3d/1110-eagle-v4-promote",
   "parent_main_sha": "2d31c24f",
   "asset": "assets/room3d-models/sculpt-eagle-stand-v4.npz",
@@ -19,13 +19,20 @@
     "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
     "visual_note": "The closed eagle body and wings are present in the live room beneath the original separate glowing orb; no duplicate pedestal or visible wall intrusion in these views. The orb is very bright and the dark eagle relief is subdued, both presentation points for the full-room pass."
   },
+  "native_jill_return": {
+    "result": "passed 18 of 18 scripted steps; original fixed cameras 0 and 1 and one close free view captured and inspected",
+    "loaded_mesh_sha256": "56445255599a91f20cdfbc104497c097267db75cfa2ef85174b69e4abf8d7865",
+    "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
+    "visual_note": "Eagle, orb, actor and surrounding room render in the return fixed cameras without duplicate geometry or visible placement fault."
+  },
+  "projection_gate": "The initial native fixtures were unprojected builder meshes. The installed rooms contain projected OBJ/proj pairs; exact projected fixtures are being generated and must be rechecked before installation.",
   "geometry_audit": {
     "ROOM1110_objects": 26,
     "new_eagle_object": "object.0: all checks pass",
     "other_failing_objects": ["object.3: lamp open edges", "object.4: lamp open edges"]
   },
   "remaining": [
-    "Native fixed and free-camera views with Chris and Jill for ROOM1110 and ROOM6110.",
+    "Native fixed and free-camera views with the exact projected install artifacts for ROOM1110 and ROOM6110.",
     "Verify collision, walk clearance and transition behavior.",
     "Resolve or accept the two pre-existing lamp mesh audit failures in the full room gate.",
     "Run focused tests and Windows build on the final current-main branch before main/install."

@@ -1,0 +1,101 @@
+{
+  "status": "source-bound lens revision; bake/native review pending",
+  "owner_obj_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+  "profile_sha256": "432553221e8b034be7e4d9a17d0ccbd5ee77b0277646ae108e3d9619a391e5a3",
+  "source_proof": [
+    {
+      "old_ref": "object.38.tube.0.0",
+      "new_ref": "object.41.tube.0.0",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.0.1",
+      "new_ref": "object.41.tube.0.1",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.0.2",
+      "new_ref": "object.41.tube.0.2",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.1.0",
+      "new_ref": "object.41.tube.1.0",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.1.1",
+      "new_ref": "object.41.tube.1.1",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.1.2",
+      "new_ref": "object.41.tube.1.2",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.8.underside.0",
+      "new_ref": "object.11.lens.0",
+      "object": "object.11",
+      "material": "glow",
+      "surface": [
+        11640.0,
+        -1470.0,
+        2808.8115942028985
+      ],
+      "at": [
+        11640.0,
+        -1470.0,
+        2810.8115234375
+      ],
+      "source_offset": 1.9999292346014492
+    },
+    {
+      "old_ref": "object.8.underside.1",
+      "new_ref": "object.11.lens.1",
+      "object": "object.11",
+      "material": "glow",
+      "surface": [
+        11680.0,
+        -1470.0,
+        2812.144927536232
+      ],
+      "at": [
+        11680.0,
+        -1470.0,
+        2814.14501953125
+      ],
+      "source_offset": 2.000091995018116
+    },
+    {
+      "old_ref": "object.8.underside.2",
+      "new_ref": "object.11.lens.2",
+      "object": "object.11",
+      "material": "glow",
+      "surface": [
+        11720.0,
+        -1470.0,
+        2815.478260869565
+      ],
+      "at": [
+        11720.0,
+        -1470.0,
+        2817.478271484375
+      ],
+      "source_offset": 2.0000106148097827
+    }
+  ],
+  "lights": 11
+}

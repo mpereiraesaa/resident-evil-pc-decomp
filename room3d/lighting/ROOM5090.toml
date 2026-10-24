@@ -1,4 +1,4 @@
-# Private B3 office V3 warm source balance; native review pending.
+# B3 office source revision: real desk lens and shifted fixture IDs.
 inherit = "_MANSION"
 source = "ROOM5090"
 ambient = [0.105, 0.095, 0.079]
@@ -15,8 +15,8 @@ enabled = false
 enabled = false
 
 [[light]]
-ref = "object.38.tube.0.0"
-fixture_ref = "object.38"
+ref = "object.41.tube.0.0"
+fixture_ref = "object.41"
 kind = "strip"
 at = [6466.6669921875, -5682.0, 5895.0]
 color = [1.0, 0.94, 0.79]
@@ -26,8 +26,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.38.tube.0.1"
-fixture_ref = "object.38"
+ref = "object.41.tube.0.1"
+fixture_ref = "object.41"
 kind = "strip"
 at = [7000.0, -5682.0, 5895.0]
 color = [1.0, 0.94, 0.79]
@@ -37,8 +37,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.38.tube.0.2"
-fixture_ref = "object.38"
+ref = "object.41.tube.0.2"
+fixture_ref = "object.41"
 kind = "strip"
 at = [7533.3330078125, -5682.0, 5895.0]
 color = [1.0, 0.94, 0.79]
@@ -48,8 +48,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.38.tube.1.0"
-fixture_ref = "object.38"
+ref = "object.41.tube.1.0"
+fixture_ref = "object.41"
 kind = "strip"
 at = [6466.6669921875, -5682.0, 6105.0]
 color = [1.0, 0.94, 0.79]
@@ -59,8 +59,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.38.tube.1.1"
-fixture_ref = "object.38"
+ref = "object.41.tube.1.1"
+fixture_ref = "object.41"
 kind = "strip"
 at = [7000.0, -5682.0, 6105.0]
 color = [1.0, 0.94, 0.79]
@@ -70,8 +70,8 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.38.tube.1.2"
-fixture_ref = "object.38"
+ref = "object.41.tube.1.2"
+fixture_ref = "object.41"
 kind = "strip"
 at = [7533.3330078125, -5682.0, 6105.0]
 color = [1.0, 0.94, 0.79]
@@ -81,10 +81,10 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.8.underside.0"
-fixture_ref = "object.8"
+ref = "object.11.lens.0"
+fixture_ref = "object.11"
 kind = "lamp"
-at = [11645.0, -1495.5255126953125, 2800.0]
+at = [11640.0, -1470.0, 2810.8115234375]
 color = [1.0, 0.83, 0.59]
 intensity = 0.7
 range = 3400
@@ -92,10 +92,10 @@ radius = 55
 flicker = 0.0
 
 [[light]]
-ref = "object.8.underside.1"
-fixture_ref = "object.8"
+ref = "object.11.lens.1"
+fixture_ref = "object.11"
 kind = "lamp"
-at = [11680.0, -1468.0, 2800.0]
+at = [11680.0, -1470.0, 2814.14501953125]
 color = [1.0, 0.83, 0.59]
 intensity = 0.7
 range = 3400
@@ -103,10 +103,10 @@ radius = 55
 flicker = 0.0
 
 [[light]]
-ref = "object.8.underside.2"
-fixture_ref = "object.8"
+ref = "object.11.lens.2"
+fixture_ref = "object.11"
 kind = "lamp"
-at = [11715.0, -1440.5093994140625, 2800.0]
+at = [11720.0, -1470.0, 2817.478271484375]
 color = [1.0, 0.83, 0.59]
 intensity = 0.7
 range = 3400
@@ -114,8 +114,8 @@ radius = 55
 flicker = 0.0
 
 [[light]]
-ref = "object.38.roomwash.0"
-fixture_ref = "object.38"
+ref = "object.41.roomwash.0"
+fixture_ref = "object.41"
 kind = "strip"
 at = [7000, -5400, 5895]
 color = [1.0, 0.94, 0.79]
@@ -125,8 +125,8 @@ radius = 160
 flicker = 0.0
 
 [[light]]
-ref = "object.38.roomwash.1"
-fixture_ref = "object.38"
+ref = "object.41.roomwash.1"
+fixture_ref = "object.41"
 kind = "strip"
 at = [7000, -5400, 6105]
 color = [1.0, 0.94, 0.79]

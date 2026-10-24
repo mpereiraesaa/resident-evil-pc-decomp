@@ -47,6 +47,10 @@ bool HitReaction_Decide(Entity* enemy, unsigned int weaponAdj, const HitShot& sh
 void HitReaction_Impact(Entity* enemy, unsigned int weaponAdj, const HitShot& shot,
                         bool reacted, bool headExploded);
 
+// A precise (crosshair ray) hit on the head joint of its rig. The original
+// blows heads off by aim height; with real hit points only a head hit does.
+bool HitReaction_IsHeadShot(const Entity* enemy, const HitShot& shot);
+
 // Extra shotgun pellets that struck an enemy (visual only).
 void HitReaction_PelletBlood(Entity* enemy, const HitShot& shot);
 

@@ -189,52 +189,77 @@ material = "wood"
 group = "beams"
 omit = []
 
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
+# The lamps as the sources show them (codex #567 flagged the old ones off
+# source): white bell lamps on the piers' inner faces near their tops, three a
+# side (cam 2), each off its beam's line, and two tall standing lamps in the north leg's west corners
+# (cam 4, bases cast at x 1716-1776, z 27343 / 29464).
+[[wall_lamp]]       # on west pier 1's inner face
 style = "globe"
 glass = "glass.lamp"
 arm = "brass.iron"
 wall = "west"
-at = [-2600, 12000]
-strength = 0.6
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass.iron"
-wall = "east"
-at = [-2600, 12000]
-strength = 0.6
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
+line = 13500
+at = [-3600, 16450]
+strength = 0.5
+[[wall_lamp]]       # on west pier 2's inner face
 style = "globe"
 glass = "glass.lamp"
 arm = "brass.iron"
 wall = "west"
-at = [-2600, 26500]
-strength = 0.6
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
+line = 13356
+at = [-3600, 20300]
+strength = 0.5
+[[wall_lamp]]       # on west pier 3's inner face
+style = "globe"
+glass = "glass.lamp"
+arm = "brass.iron"
+wall = "west"
+line = 13536
+at = [-3600, 23517]
+strength = 0.5
+[[wall_lamp]]       # on east pier 1's inner face
 style = "globe"
 glass = "glass.lamp"
 arm = "brass.iron"
 wall = "east"
-at = [-2600, 21500]
-strength = 0.6
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
+line = 16092
+at = [-3600, 16450]
+strength = 0.5
+[[wall_lamp]]       # on east pier 2's inner face
 style = "globe"
 glass = "glass.lamp"
 arm = "brass.iron"
-wall = "north"
-at = [-2600, 9000]
-strength = 0.6
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
+wall = "east"
+line = 16092
+at = [-3600, 20300]
+strength = 0.5
+[[wall_lamp]]       # on east pier 3's inner face
 style = "globe"
 glass = "glass.lamp"
 arm = "brass.iron"
-wall = "north"
-at = [-2600, 5000]
-strength = 0.6
-[[wall_lamp]]       # white glass bells under black iron caps on scroll arms (cams 3, 4)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass.iron"
-wall = "south"
-at = [-2600, 20500]
-strength = 0.6
+wall = "east"
+line = 15930
+at = [-3600, 23562]
+strength = 0.5
+[[object]]          # a tall standing lamp in the west end's corner (cam 4)
+kind = "lamp"
+style = "table"
+at = [2350, 27450]
+base = 0
+height = 3450
+shade_radius = 130
+shade_height = 170
+shade = "glass.lamp"
+stem = "brass.iron"
+pleats = 0
+[[object]]          # a tall standing lamp in the west end's corner (cam 4)
+kind = "lamp"
+style = "table"
+at = [2350, 29380]
+base = 0
+height = 3450
+shade_radius = 130
+shade_height = 170
+shade = "glass.lamp"
+stem = "brass.iron"
+pleats = 0

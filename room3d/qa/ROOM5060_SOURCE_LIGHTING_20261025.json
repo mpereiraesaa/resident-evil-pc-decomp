@@ -3,8 +3,8 @@
   "owner_obj_sha256": "6513f0948fc7192077d4add49436de0e70ccfbdacd0f7710c9b200fbb507ed0c",
   "owner_cameras_sha256": "3558310c14b359ed3d1d12230eb5dc8689e9ef71dad4de140beb657557345654",
   "owner_reading_sha256": "68c06e5dd415cb238191bb699545d720208bb0fbc48b1a8ac0453e231ad15aac",
-  "profile_sha256": "60782632c5e3476c62ac2ab288d9251fb58e037ac7b0a877aef6aa8ed27669d6",
-  "lights_sha256": "32485c200ce1906a6bb661cfd6b1b427d695d0bf110282f3262f5e6fb722066e",
+  "profile_sha256": "3ff2e1041a9349c5a003347cbb52ab420c06f8c28780bdd53386a8aea719cf61",
+  "lights_sha256": "dfc04702c7ed8291feeb2588fab00ea24a6130b05666ba45180fb6a0a1bf73b5",
   "source_proof": [
     {
       "ref": "object.20.display.0.0",

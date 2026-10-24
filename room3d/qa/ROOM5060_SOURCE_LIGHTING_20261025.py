@@ -61,7 +61,7 @@ def main():
         for column, x in enumerate((3400, 5000, 6600, 8200)):
             add(f"object.20.display.{row}.{column}", "object.20", "panel",
                 [x, y, 11178], [0, 0, 1], "glow.display",
-                [.68, .92, .76], .17, 6000, 85)
+                [.68, .92, .76], .22, 6000, 85)
 
     # The long bright cryo cylinder is the visible source in cameras 0/1.
     # Both exposed sides contribute a bounded cool-green wash into the room.
@@ -73,14 +73,14 @@ def main():
             assert owners[hit] == "object.5" and materials[hit] == "steel.cryo"
             at = np.asarray(surface - ray * 2, np.float32).astype(float)
             add(f"object.5.cryo.{side}.{column}", "object.5", "tube",
-                at, ray, "steel.cryo", [.70, 1.0, .82], .16, 5500, 90)
+                at, ray, "steel.cryo", [.70, 1.0, .82], .20, 5500, 90)
 
     # The broad pendant shade has a real bottom face, above the west aisle.
     for index, (x, z) in enumerate(((7650, 8150), (8150, 8150),
                                    (7900, 7900), (7900, 8400))):
         add(f"object.38.pendant.{index}", "object.38", "pendant",
             [x, -4998, z], [0, -1, 0], "plastic.lamp",
-            [.90, 1.0, .93], .16, 7000, 100)
+            [.90, 1.0, .93], .20, 7000, 100)
 
     # Green EXIT lens on the north face of the southeast jut.
     for index, x in enumerate((15050, 15550)):

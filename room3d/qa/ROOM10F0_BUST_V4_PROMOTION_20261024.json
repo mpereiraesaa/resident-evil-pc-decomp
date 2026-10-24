@@ -1,5 +1,5 @@
 {
-  "status": "private current-main bust V4 component binding; Chris first-visit native views passed, return and full-room gates open",
+  "status": "private current-main bust V4 component binding; Chris first-visit and Jill return native views passed, full-room gates open",
   "branch": "room3d/10f0-sculpt-promote",
   "parent_main_sha": "c6f4b8105a61a24e0a50a76b74b6dbdaf9c1cf6e",
   "asset": "assets/room3d-models/sculpt-bust-10f0-v4.npz",
@@ -36,9 +36,15 @@
     "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
     "visual_note": "The pale V4 bust and stepped plinth render in the live niche. Chris occludes part of the sculpture from this test's close starting position; the unobstructed fixed-camera export establishes the component placement."
   },
+  "native_jill_return": {
+    "result": "passed 18 of 18 scripted steps after cached-texture driver correction; original fixed camera 4 and two close free views captured and inspected",
+    "loaded_mesh_sha256": "2402c5b8f24cbc8938154ee885bfdd36f92d6738dd77e8e3a8c6d6dee44e0ff1",
+    "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
+    "visual_note": "Jill stands clear of the niche in fixed camera 4; pale bust, bowl and stepped plinth render in front of the rear wall."
+  },
   "other_room_objects_audit_failing": 15,
   "remaining": [
-    "Native fixed and free-camera views for Chris and Jill.",
+    "Additional actor/visit variants and story collision clearance remain for full-room acceptance.",
     "Both variants and source collision/action clearance.",
     "The full material/room gate remains open (15 other-object audit failures).",
     "Install only after tests and Windows build on merged branch."

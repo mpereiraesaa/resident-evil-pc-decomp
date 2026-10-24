@@ -1,5 +1,5 @@
 {
-  "status": "11-light lens revision baked; both actors fixed and Chris source-close views passed; movement/main publication pending",
+  "status": "ROOM5090/5091 revised source lighting accepted; owner source publication and install pending",
   "owner_obj_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
   "profile_sha256": "432553221e8b034be7e4d9a17d0ccbd5ee77b0277646ae108e3d9619a391e5a3",
   "source_proof": [
@@ -128,5 +128,24 @@
     "commands": "10/10",
     "review": "New small round lens is lit on actual lamp, with a local pool on the black desk; no lens/iron hard band in this view.",
     "image_sha256": "46d786bcb62b0fe3d822351107b450d46560ef4dc99435b1f8633b7a66e00548"
-  }
+  },
+  "capture_free_open_floor_movement": {
+    "commands": "13/13",
+    "start_player": [
+      3000,
+      0,
+      7500
+    ],
+    "end_player": [
+      12034,
+      0,
+      7500
+    ],
+    "distance": 9034,
+    "last_presented": "[profile-frames] ms: p50 16.64 p95 19.10 p99 19.65 max 20.11, over25ms 0/121",
+    "max_stable_tick": "[profile-tick-wall] reason=explicit_completed class=stable_room values=avg/max named_capture=not_observed count=12 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:09 game:1 eligible:1 flags:80000000) end=(stage:5 room:09 game:1 eligible:1 flags:80000000) pre_governor_ms=0.665/1.170 governor_render_present_pacing_ms=32.170/34.147 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.835/35.041 session_class_count=1146 session_count_saturated=0 session_class_max_ms=(3.843,127.052,0.005,127.605)",
+    "last_gpu": "[gpu-profile] samples=60 total 3.533 max 4.167 ms; setup 0.025 prepass 0.014 room 2.696 models 0.412 fog-low 0.000 fog-composite 0.007 tone 0.168 ui 0.002 smaa 0.209",
+    "capture": false
+  },
+  "remaining": "Owner source commit to main, lighting publication/install, full story route and whole-room DoD."
 }

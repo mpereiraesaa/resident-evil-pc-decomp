@@ -47,7 +47,7 @@ tile = 400
 gain = 1.2
 [[exemplar]]
 material = "brass"
-texture = "brass-plain-warm"
+texture = "brass-warm-4k"   # brass-plain-warm at 4K density (texgen/brass4k.py)
 tile = 400
 gain = 1.0
 [[exemplar]]        # the door frames: honey oak

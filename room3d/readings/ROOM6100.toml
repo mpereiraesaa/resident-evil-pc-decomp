@@ -88,7 +88,7 @@ tile = 1200
 gain = 0.8
 [[exemplar]]
 material = "brass"
-texture = "brass-plain-warm"
+texture = "brass-warm-4k"   # brass-plain-warm at 4K density (texgen/brass4k.py)
 tile = 800
 gain = 0.8
 

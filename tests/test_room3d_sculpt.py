@@ -129,6 +129,23 @@ class AuthoredSculptTests(unittest.TestCase):
         self.assertLess(beak[:, 1].min(), 2000)                      # the hook's tip points down, below the cere
         self.assertLess(s.stats()['faces'], 16000)
 
+    def test_tiger_v4_is_the_closed_source_surface_on_the_v3_cabinet(self):
+        m = importlib.import_module('sculpt_tiger')
+        if not Path(m.SOURCE_DEFAULT).exists():
+            self.skipTest('private source export not present')
+        s = m.build_v4().validate()
+        V, F, _ = s.arrays()
+        self.assertEqual(V.min(0).tolist(), [-876, 0, -876])
+        self.assertEqual(V.max(0).tolist(), [876, 2912, 876])
+        names = [n for n, g, f, c in s.parts]
+        self.assertEqual(sum(n.startswith('tooth') for n in names), 6)
+        self.assertEqual(sum(n.startswith('fang') for n in names), 4)
+        v3 = m.Sculpt()
+        m.pedestal(v3)                                   # the cabinet is V3's, face for face
+        cab = len(v3.arrays()[1])
+        self.assertTrue(np.array_equal(F[:cab], v3.arrays()[1]))
+        self.assertTrue(np.allclose(V[:len(v3.arrays()[0])], v3.arrays()[0]))
+
     def test_the_other_sculpts_build(self):
         for module, args in (('sculpt_vase_bearer', ()), ('sculpt_eagle_stand', ()), ('sculpt_birds', ()),
                              ('sculpt_medallion', ()), ('sculpt_shield', ()), ('sculpt_crest', ()), ('sculpt_bust', ('long-hair',)),

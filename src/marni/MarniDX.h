@@ -120,6 +120,14 @@ struct MarniModelView {
     int unlit;
 };
 
+// Port addition: one vertex of a smooth skinned character mesh (SkinnedEntity).
+// Position/normal are in the skin's bind pose; joints index the bone palette.
+struct MarniSkinVertex {
+    float pos[3], normal[3], uv[2];
+    float joints[4], weights[4];
+};
+#define MARNI_MAX_SKIN_BONES 32
+
 // ============================================================================
 // MarniDX - Singleton D3D11 backend owner.
 //
@@ -146,6 +154,16 @@ public:
     bool HasModelMesh(int handle) const;
     bool DrawModelMesh(int handle, const MarniModelView& view, MarniHandle tex,
                        MarniSampler sampler, float bandMin, float bandMax);
+    // Port addition: smooth skinned meshes. `bones` holds `boneCount`
+    // column-major 4x4 matrices (bind pose -> view), like MarniModelView::matrix;
+    // view.matrix is unused. Same lighting, clipping and depth bands as
+    // DrawModelMesh, evaluated per skinned triangle.
+    int CreateSkinnedMesh(const MarniSkinVertex* vertices, unsigned int vertexCount,
+                          const WORD* indices, unsigned int indexCount);
+    void ReleaseSkinnedMesh(int handle);
+    bool HasSkinnedMesh(int handle) const;
+    bool DrawSkinnedMesh(int handle, const MarniModelView& view, const float* bones, int boneCount,
+                         MarniHandle tex, MarniSampler sampler, float bandMin, float bandMax);
     MarniDX();
     ~MarniDX();
 

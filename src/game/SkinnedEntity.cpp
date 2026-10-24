@@ -1,0 +1,217 @@
+// SkinnedEntity.cpp - port-only smooth skinned replacements (see SkinnedEntity.h).
+#include "SkinnedEntity.h"
+#include "../marni/MarniDX.h"
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace {
+
+const int kMaxJoints = 32;
+
+struct Submesh {
+    unsigned int part = 0, element = 0;
+    std::vector<MarniSkinVertex> vertices;
+    std::vector<WORD> indices;
+    int handle = 0;
+    bool failed = false;
+};
+
+struct Asset {
+    std::string stem;
+    unsigned int joints = 0, tableOffset = 0;
+    float bindToLocal[kMaxJoints][12] = {};
+    std::vector<Submesh> submeshes;
+    unsigned int required = 0;
+    float radius = 0.0f;
+    // registration state: consecutive joints of one entity share a group
+    unsigned int seen = 0;
+    int group = 0;
+};
+
+std::vector<Asset> g_assets;
+std::map<std::string, int> g_assetByStem;     // -1 = looked up, absent/invalid
+std::map<const void*, SkinnedMember> g_slots;
+int g_nextGroup = 1;
+
+bool Enabled()
+{
+    const char* hd = getenv("RE1_HD_MODELS");
+    if (hd && strcmp(hd, "0") == 0) return false;
+    const char* skin = getenv("RE1_SKINNED_MODELS");
+    if (skin && strcmp(skin, "0") == 0) return false;
+    const char* dir = getenv("RE1_HD_MODELS_DIR");
+    return dir && dir[0];
+}
+
+std::string StemOf(const char* emdPath)
+{
+    const char* base = strrchr(emdPath, '/');
+    base = base ? base + 1 : emdPath;
+    std::string stem(base);
+    if (stem.size() > 4 && (stem.compare(stem.size() - 4, 4, ".emd") == 0 ||
+                            stem.compare(stem.size() - 4, 4, ".EMD") == 0))
+        stem.resize(stem.size() - 4);
+    for (char& c : stem) c = (char)((c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
+    return stem;
+}
+
+template <typename T> bool Read(FILE* f, T* out, size_t n = 1)
+{
+    return fread(out, sizeof(T), n, f) == n;
+}
+
+// Validate the whole file before keeping anything (a corrupt or mismatched
+// file leaves the original rigid model in place).
+int LoadAsset(const std::string& stem)
+{
+    auto known = g_assetByStem.find(stem);
+    if (known != g_assetByStem.end()) return known->second;
+    g_assetByStem[stem] = -1;
+    char path[1024];
+    if (snprintf(path, sizeof(path), "%s/%s.r1skin", getenv("RE1_HD_MODELS_DIR"), stem.c_str()) >= (int)sizeof(path))
+        return -1;
+    FILE* f = fopen(path, "rb");
+    if (!f) return -1;
+    Asset a;
+    a.stem = stem;
+    char magic[8];
+    unsigned int subCount = 0;
+    bool ok = Read(f, magic, 8) && memcmp(magic, "R1SKIN01", 8) == 0 &&
+              Read(f, &a.joints) && Read(f, &a.tableOffset) && Read(f, &subCount) &&
+              a.joints > 0 && a.joints <= (unsigned)kMaxJoints && subCount > 0 && subCount <= 16;
+    for (unsigned int j = 0; ok && j < a.joints; ++j) {
+        ok = Read(f, a.bindToLocal[j], 12);
+        for (int k = 0; ok && k < 12; ++k) ok = std::isfinite(a.bindToLocal[j][k]);
+    }
+    for (unsigned int s = 0; ok && s < subCount; ++s) {
+        Submesh sm;
+        unsigned int vcount = 0, tcount = 0;
+        ok = Read(f, &sm.part) && Read(f, &sm.element) && Read(f, &vcount) && Read(f, &tcount) &&
+             sm.part < a.joints && sm.element < 16 && vcount >= 3 && vcount <= 65535 && tcount >= 1 && tcount <= 131072;
+        if (!ok) break;
+        sm.vertices.resize(vcount);
+        for (unsigned int v = 0; ok && v < vcount; ++v) {
+            MarniSkinVertex& out = sm.vertices[v];
+            float pnu[8];
+            unsigned char joints[4];
+            float weights[4];
+            ok = Read(f, pnu, 8) && Read(f, joints, 4) && Read(f, weights, 4);
+            float total = 0.0f;
+            for (int k = 0; ok && k < 8; ++k) ok = std::isfinite(pnu[k]);
+            for (int k = 0; ok && k < 4; ++k) {
+                ok = joints[k] < a.joints && std::isfinite(weights[k]) && weights[k] >= 0.0f;
+                total += weights[k];
+            }
+            if (!ok || total < 0.5f || total > 1.5f) { ok = false; break; }
+            memcpy(out.pos, pnu, 12);
+            memcpy(out.normal, pnu + 3, 12);
+            memcpy(out.uv, pnu + 6, 8);
+            int dominant = 0;
+            for (int k = 0; k < 4; ++k) {
+                out.joints[k] = (float)joints[k];
+                out.weights[k] = weights[k] / total;
+                if (weights[k] > 0.0f) a.required |= 1u << joints[k];
+                if (weights[k] > weights[dominant]) dominant = k;
+            }
+            // distance from the dominant joint's origin (bind pose): the
+            // origin solves A*p + b = 0, A orthonormal, so p = -A^T b.
+            const float* L = a.bindToLocal[joints[dominant]];
+            float origin[3];
+            for (int r = 0; r < 3; ++r)
+                origin[r] = -(L[0 * 4 + r] * L[3] + L[1 * 4 + r] * L[7] + L[2 * 4 + r] * L[11]);
+            float dx = out.pos[0] - origin[0], dy = out.pos[1] - origin[1], dz = out.pos[2] - origin[2];
+            float dist = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (dist > a.radius) a.radius = dist;
+        }
+        if (!ok) break;
+        sm.indices.resize((size_t)tcount * 3);
+        ok = Read(f, sm.indices.data(), sm.indices.size());
+        for (size_t i = 0; ok && i < sm.indices.size(); ++i) ok = sm.indices[i] < vcount;
+        if (ok) a.submeshes.push_back(std::move(sm));
+    }
+    if (ok) ok = fgetc(f) == EOF;
+    fclose(f);
+    if (!ok) {
+        fprintf(stderr, "RE1_SKINNED_MODEL: rejected %s (format mismatch)\n", path);
+        return -1;
+    }
+    size_t vertices = 0, triangles = 0;
+    for (const Submesh& sm : a.submeshes) { vertices += sm.vertices.size(); triangles += sm.indices.size() / 3; }
+    fprintf(stderr, "RE1_SKINNED_MODEL: loaded %s (%u joints, %u submeshes, %u vertices, %u triangles)\n",
+            path, a.joints, (unsigned)a.submeshes.size(), (unsigned)vertices, (unsigned)triangles);
+    g_assets.push_back(std::move(a));
+    g_assetByStem[stem] = (int)g_assets.size() - 1;
+    return (int)g_assets.size() - 1;
+}
+
+} // namespace
+
+void SkinnedEntity_RegisterSlot(void* slot, const char* emdPath, unsigned int sourceOffset)
+{
+    g_slots.erase(slot);
+    if (!slot || !emdPath || !Enabled()) return;
+    const int asset = LoadAsset(StemOf(emdPath));
+    if (asset < 0) return;
+    Asset& a = g_assets[asset];
+    if (sourceOffset < a.tableOffset || (sourceOffset - a.tableOffset) % 28 != 0) return;
+    const unsigned int joint = (sourceOffset - a.tableOffset) / 28;
+    if (joint >= a.joints) return;
+    // An entity builds its joints in order; seeing a joint again starts the
+    // next entity instance of this model.
+    if (a.group == 0 || (a.seen & (1u << joint))) {
+        a.group = g_nextGroup++;
+        a.seen = 0;
+    }
+    a.seen |= 1u << joint;
+    g_slots[slot] = SkinnedMember{asset, (int)joint, a.group};
+}
+
+bool SkinnedEntity_Lookup(const void* slot, SkinnedMember* out)
+{
+    if (g_slots.empty()) return false;
+    auto it = g_slots.find(slot);
+    if (it == g_slots.end()) return false;
+    if (out) *out = it->second;
+    return true;
+}
+
+int SkinnedEntity_JointCount(int asset) { return (int)g_assets[asset].joints; }
+unsigned int SkinnedEntity_RequiredJoints(int asset) { return g_assets[asset].required; }
+const float* SkinnedEntity_BindToLocal(int asset, int joint) { return g_assets[asset].bindToLocal[joint]; }
+float SkinnedEntity_Radius(int asset) { return g_assets[asset].radius; }
+int SkinnedEntity_SubmeshCount(int asset) { return (int)g_assets[asset].submeshes.size(); }
+
+int SkinnedEntity_SubmeshHandle(int asset, int submesh, int* part, int* element)
+{
+    Submesh& sm = g_assets[asset].submeshes[submesh];
+    if (part) *part = (int)sm.part;
+    if (element) *element = (int)sm.element;
+    MarniDX* dx = Marni_DX();
+    if (!dx || sm.failed) return 0;
+    if (sm.handle && dx->HasSkinnedMesh(sm.handle)) return sm.handle;
+    sm.handle = dx->CreateSkinnedMesh(sm.vertices.data(), (unsigned)sm.vertices.size(),
+                                      sm.indices.data(), (unsigned)sm.indices.size());
+    if (!sm.handle) {
+        sm.failed = true;
+        fprintf(stderr, "RE1_SKINNED_MODEL: GPU mesh creation failed for %s; using the rigid model\n",
+                g_assets[asset].stem.c_str());
+    }
+    return sm.handle;
+}
+
+void SkinnedEntity_Bone(const float* view, const float* L, float* out)
+{
+    // L is 3x4 row-major; as a column-major 4x4: Lc[c*4+r] = L[r*4+c].
+    float Lc[16] = {L[0], L[4], L[8], 0, L[1], L[5], L[9], 0, L[2], L[6], L[10], 0, L[3], L[7], L[11], 1};
+    for (int c = 0; c < 4; ++c)
+        for (int r = 0; r < 4; ++r) {
+            float s = 0.0f;
+            for (int k = 0; k < 4; ++k) s += view[k * 4 + r] * Lc[c * 4 + k];
+            out[c * 4 + r] = s;
+        }
+}

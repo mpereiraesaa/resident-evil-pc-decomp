@@ -103,6 +103,7 @@ set(RE1_SOURCES
     src/game/TranslationBank.cpp
     src/game/TitleScreen.cpp
     src/game/TmdAnimation.cpp
+    src/game/SkinnedEntity.cpp
     src/game/TmdRenderer.cpp
     src/game/WeaponDamage.cpp
     src/game/dc/WeaponDamageTables.cpp

@@ -597,6 +597,290 @@ def welded_item(weld, R, T, colours=None):
     return (tris, N[F], np.zeros((len(F), 3, 2)), cols[F], False)
 
 
+# ------------------------------------------------------------- game-ready --
+# Per-model configuration: the hem layer (a part whose lower region hangs over
+# other parts and must stay a separate layer, as in the original, instead of
+# fusing with them), its cut height in the bind pose (PSX y, down positive),
+# the joints the hem may follow, the head part (rounded more gently).
+MODEL_CONFIG = {
+    "em1000": dict(hem_part=1, hem_cut=-1770.0, hem_follow=(9, 12), head=2, round_sigma=2.2, head_round=0.35,
+                   body_tris=9000, hem_tris=1600),
+    "em1011": dict(hem_part=1, hem_cut=-1770.0, hem_follow=(9, 12), head=2, round_sigma=2.2, head_round=0.35,
+                   body_tris=9000, hem_tris=1600),
+    "char10": dict(hem_part=None, head=1, round_sigma=2.0, head_round=0.35, body_tris=11000, hem_tris=0),
+}
+
+
+def engine_uvs(emd, export_dir):
+    """The exact engine-side UVs and element of every original triangle, from
+    the game's own per-joint export (RE1_ENTITY_OBJ_EXPORT_DIR, stage
+    "source"): returns per part a list (element, uv corners (3,2), clut row)."""
+    stem = emd.path.stem.lower()
+    out = []
+    for j, part in enumerate(emd.parts):
+        off = emd.tmd + 12 + j * 28
+        f = Path(export_dir) / f"{stem}_{off:08x}_source.obj"
+        if not f.exists():
+            out.append(None)
+            continue
+        lines = f.read_text().splitlines()
+        V, T, elem_of = [], [], []
+        cur = -1
+        for ln in lines:
+            if ln.startswith("g element_"):
+                cur = int(ln.split("_")[1])
+            elif ln.startswith("v "):
+                V.append(tuple(round(float(x)) for x in ln.split()[1:4]))
+                elem_of.append(cur)
+            elif ln.startswith("vt "):
+                a, b = map(float, ln.split()[1:3])
+                T.append((a, 1.0 - b))
+        table = {}
+        for k in range(0, len(V), 3):
+            key = frozenset(V[k:k + 3])
+            table.setdefault(key, []).append((elem_of[k], {V[k + c]: T[k + c] for c in range(3)}))
+        rows = []
+        for t, tri in enumerate(part["F"]):
+            P = [tuple(int(x) for x in (part["V"][i] * [1, -1, 1])) for i in tri]
+            hit = table.get(frozenset(P))
+            if not hit:
+                rows.append(None)
+                continue
+            e, uvmap = hit[0]
+            rows.append((e, np.array([uvmap[q] for q in P]), int(part["clut"][t] - emd.clut_y0)))
+        out.append(rows)
+    return out
+
+
+def decimate(V, F, target):
+    import fast_simplification
+    if len(F) <= target:
+        return V, F
+    V2, F2 = fast_simplification.simplify(V.astype(np.float64), F.astype(np.int64), 1.0 - target / len(F))
+    return np.asarray(V2, float), np.asarray(F2, np.int64)
+
+
+def orient_outward(V, F):
+    c = V.mean(0)
+    vol = np.einsum("ij,ij->i", V[F[:, 0]] - c, np.cross(V[F[:, 1]] - c, V[F[:, 2]] - c)).sum()
+    return F[:, [0, 2, 1]] if vol < 0 else F
+
+
+def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.0, band=60.0):
+    from scipy.ndimage import gaussian_filter
+    from scipy.spatial import cKDTree
+    from skimage.measure import marching_cubes
+    cfg = MODEL_CONFIG[emd.path.stem.lower()]
+    uvs = engine_uvs(emd, export_dir)
+    brot = bind_rotations(emd, spread)
+    R, T = pose(emd, np.array([0.0, -1856.0, 0.0]), brot)
+    part_tris = [(p["V"] @ R[j].T + T[j])[p["F"]] for j, p in enumerate(emd.parts)]
+    allp = np.vstack([t.reshape(-1, 3) for t in part_tris])
+    origin = allp.min(0) - 6 * h
+    dims = tuple(int(x) for x in np.ceil((allp.max(0) + 6 * h - origin) / h))
+    sdf = [signed_distance(voxelize(t, origin, h, dims), h, t, origin) for t in part_tris]
+    ys = origin[1] + (np.arange(dims[1]) + 0.5) * h
+    Y = ys[None, :, None]
+    hem = cfg.get("hem_part")
+    body_parts = list(sdf)
+    hem_d = None
+    if hem is not None:
+        cut = cfg["hem_cut"]
+        ov = 40.0
+        # The body keeps the hem part down to cut+60, so its rounded lower edge
+        # (cut+40..cut+60) sits under the full-size hem; the hem starts at
+        # cut-40, inset 6 units (hidden inside the body) until cut+20 and
+        # full size from cut+40. No groove, no coplanar surfaces.
+        body_parts[hem] = np.maximum(sdf[hem], Y - (cut + 60.0))
+        inset = 6.0 * np.clip(1.0 - (Y - (cut + 20.0)) / 20.0, 0.0, 1.0)
+        hem_d = np.maximum(sdf[hem] + inset, (cut - ov) - Y)
+    d = np.min(np.stack(body_parts), 0)
+    for j in range(1, emd.joint_count):
+        d = np.minimum(d, smin(body_parts[emd.parent[j]], body_parts[j], blend))
+    # rounding: strong on the body, gentle on the head (keeps the face planes)
+    sm = gaussian_filter(d, cfg["round_sigma"])
+    head_w = np.clip((sdf[cfg["head"]] + 20.0) / 60.0, 0.0, 1.0)          # 0 at/inside the head, 1 away from it
+    k = cfg["head_round"] + (1 - cfg["head_round"]) * head_w
+    d = d + (sm - d) * k
+    meshes = []
+    Vb, Fb, _, _ = marching_cubes(d, level=0.0, spacing=(h, h, h))
+    Vb = Vb + origin
+    Fb = orient_outward(Vb, Fb.astype(np.int64))
+    Vb, Fb = decimate(taubin(Vb, Fb, 4), Fb, cfg["body_tris"])
+    Fb = orient_outward(Vb, Fb)
+    meshes.append(("body", Vb, Fb))
+    if hem_d is not None:
+        hem_d = gaussian_filter(hem_d, cfg["round_sigma"])
+        Vh, Fh, _, _ = marching_cubes(hem_d, level=0.0, spacing=(h, h, h))
+        Vh = Vh + origin
+        Fh = orient_outward(Vh, Fh.astype(np.int64))
+        Vh, Fh = decimate(taubin(Vh, Fh, 3), Fh, cfg["hem_tris"])
+        Fh = orient_outward(Vh, Fh)
+        meshes.append(("hem", Vh, Fh))
+    # nearest original triangle per face (bind pose), from dense samples
+    samp_P, samp_part, samp_tri = [], [], []
+    tri_n = []
+    for j, tri in enumerate(part_tris):
+        for t, q in enumerate(tri):
+            area = 0.5 * np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0]))
+            n = int(np.clip(np.sqrt(area) / 8.0, 1, 40))
+            a, b = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+            m = a + b <= n
+            u, v = a[m] / n, b[m] / n
+            samp_P.append((1 - u - v)[:, None] * q[0] + u[:, None] * q[1] + v[:, None] * q[2])
+            samp_part.append(np.full(len(u), j))
+            samp_tri.append(np.full(len(u), t))
+    samp_P = np.vstack(samp_P)
+    samp_part = np.concatenate(samp_part)
+    samp_tri = np.concatenate(samp_tri)
+    tree_all = cKDTree(samp_P)
+    part_trees = [cKDTree(samp_P[samp_part == j]) for j in range(emd.joint_count)]
+    out_meshes = []
+    for name, V, F in meshes:
+        N = vertex_normals(V, F)
+        fc = V[F].mean(1)
+        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+        fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9)
+        dd, ii = tree_all.query(fc, k=24)
+        face_part = np.zeros(len(F), np.int64)
+        face_tri = np.zeros(len(F), np.int64)
+        for f in range(len(F)):
+            best, bp, bt = None, None, None
+            for dist, s_i in zip(dd[f], ii[f]):
+                j, t = samp_part[s_i], samp_tri[s_i]
+                if name == "hem" and j != hem:
+                    continue
+                if uvs[j] is None or uvs[j][t] is None:
+                    continue
+                q = part_tris[j][t]
+                tn = np.cross(q[1] - q[0], q[2] - q[0])
+                tn /= max(np.linalg.norm(tn), 1e-9)
+                score = dist + 200.0 * max(0.0, 0.3 - float(tn @ fn[f]))
+                if best is None or score < best:
+                    best, bp, bt = score, j, t
+            if bp is None:                                   # fall back to the nearest usable triangle
+                for s_i in tree_all.query(fc[f], k=200)[1]:
+                    j, t = samp_part[s_i], samp_tri[s_i]
+                    if uvs[j] is not None and uvs[j][t] is not None and (name != "hem" or j == hem):
+                        bp, bt = j, t
+                        break
+            face_part[f], face_tri[f] = bp, bt
+        # per-corner engine UV by barycentric extrapolation on the chosen triangle
+        corner_uv = np.zeros((len(F), 3, 2))
+        face_row = np.zeros(len(F), np.int64)
+        face_elem = np.zeros(len(F), np.int64)
+        for f in range(len(F)):
+            j, t = face_part[f], face_tri[f]
+            e, uv3, row = uvs[j][t]
+            q = part_tris[j][t]
+            e1, e2 = q[1] - q[0], q[2] - q[0]
+            G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
+            for c in range(3):
+                w = V[F[f, c]] - q[0]
+                b1, b2 = np.linalg.solve(G, [w @ e1, w @ e2]) if abs(np.linalg.det(G)) > 1e-9 else (0.0, 0.0)
+                b1, b2 = float(np.clip(b1, -0.6, 1.6)), float(np.clip(b2, -0.6, 1.6))
+                corner_uv[f, c] = uv3[0] + b1 * (uv3[1] - uv3[0]) + b2 * (uv3[2] - uv3[0])
+            face_row[f], face_elem[f] = row, e
+        # skin weights per vertex
+        D = np.stack([part_trees[j].query(V)[0] for j in range(emd.joint_count)], 1)
+        J = np.zeros((len(V), 4), np.int64)
+        W = np.zeros((len(V), 4))
+        for vi in range(len(V)):
+            if name == "hem":
+                cut = cfg["hem_cut"]
+                bottom = max(part_tris[hem][..., 1].max(), cut + 1)
+                a = 0.45 * float(np.clip((V[vi, 1] - cut) / (bottom - cut), 0, 1)) ** 1.5
+                follow = min(cfg["hem_follow"], key=lambda q: D[vi, q])
+                pairs = [(1.0 - a, hem), (a, follow)]
+            else:
+                p_ = int(D[vi].argmin())
+                cand = [p_] + ([emd.parent[p_]] if emd.parent[p_] >= 0 else []) + list(emd.children[p_])
+                dmin = D[vi, p_]
+                pairs = sorted([(max(0.0, 1.0 - (D[vi, q] - dmin) / band) ** 2, q) for q in cand], reverse=True)
+            pairs = [x for x in pairs if x[0] > 1e-3][:4]
+            tot = sum(x[0] for x in pairs)
+            for k2, (wv, q) in enumerate(pairs):
+                J[vi, k2], W[vi, k2] = q, wv / tot
+        out_meshes.append(dict(name=name, V=V, F=F, N=N, corner_uv=corner_uv, face_row=face_row,
+                               face_elem=face_elem, face_part=face_part, J=J, W=W))
+    return dict(meshes=out_meshes, bindR=R, bindT=T, bind_rot=brot, config=cfg)
+
+
+def game_ready_item(gr, R, T, rows, clay_colour=None):
+    """Draw item: skinned (LBS with the same joint matrices), textured with the
+    engine UVs mapped onto the prototype atlas (page = clut row)."""
+    tris, nrm, uvs = [], [], []
+    for m in gr["meshes"]:
+        weld = dict(V=m["V"], joints=m["J"], weights=m["W"], bindR=gr["bindR"], bindT=gr["bindT"])
+        P = to_view(skin(weld, R, T))
+        N = vertex_normals(P, m["F"][:, [0, 2, 1]])
+        tris.append(P[m["F"]])
+        nrm.append(N[m["F"]])
+        u = m["corner_uv"][..., 0] - np.where(m["face_row"] == 1, 0.5, 0.0)[:, None]
+        atlas_u = (u + m["face_row"][:, None]) / rows
+        uvs.append(np.stack([atlas_u, m["corner_uv"][..., 1]], -1))
+    tris, nrm, uvs = np.concatenate(tris), np.concatenate(nrm), np.concatenate(uvs)
+    if clay_colour is not None:
+        return (tris, nrm, uvs, np.broadcast_to(np.array(clay_colour), tris.shape).copy(), False)
+    return (tris, nrm, uvs, np.zeros_like(tris), True)
+
+
+def write_r1skin(gr, emd, path):
+    """Binary skinned replacement for the engine (little endian):
+      'R1SKIN01', u32 joints, u32 tmd_table_offset (file offset of the TMD
+      object table: joint j's object entry is at +28*j), u32 submeshes;
+      per joint 12 floats: L_j as a 3x4 row-major matrix mapping bind-pose
+      PSX coordinates to that joint's engine-local coordinates (y flipped);
+      per submesh: u32 part, u32 element (texture source), u32 vertices,
+      u32 triangles; vertices: pos[3] normal[3] (bind PSX), uv[2] (engine
+      convention), joints[4] (u8), weights[4] (float); u16 indices."""
+    import struct as st
+    J = emd.joint_count
+    L = []
+    Fm = np.diag([1.0, -1.0, 1.0])
+    for j in range(J):
+        Rj, Tj = gr["bindR"][j], gr["bindT"][j]
+        A = Fm @ Rj.T
+        L.append(np.hstack([A, (-A @ Tj)[:, None]]))
+    subs = []
+    for m in gr["meshes"]:
+        for row in sorted(set(m["face_row"].tolist())):
+            sel = np.flatnonzero(m["face_row"] == row)
+            # texture source: the most common (part, element) among these faces
+            pe = list(zip(m["face_part"][sel].tolist(), m["face_elem"][sel].tolist()))
+            src = max(set(pe), key=pe.count)
+            verts, index, remap = [], [], {}
+            for f in sel:
+                tri = []
+                for c in range(3):
+                    vi = int(m["F"][f, c])
+                    uv = tuple(np.round(m["corner_uv"][f, c], 5))
+                    key = (vi, uv)
+                    if key not in remap:
+                        remap[key] = len(verts)
+                        verts.append((vi, uv))
+                    tri.append(remap[key])
+                index.append(tri[::-1])           # TMD winding (negative volume in PSX coords; verified in game)
+            subs.append((src, verts, np.array(index, np.uint16), m))
+    with open(path, "wb") as f:
+        f.write(b"R1SKIN01")
+        f.write(st.pack("<III", J, emd.tmd + 12, len(subs)))
+        for j in range(J):
+            f.write(np.asarray(L[j], "<f4").tobytes())
+        for (part, elem), verts, index, m in subs:
+            if len(verts) > 65535:
+                raise ValueError("submesh too large")
+            f.write(st.pack("<IIII", part, elem, len(verts), len(index)))
+            buf = bytearray()
+            for vi, uv in verts:
+                buf += np.asarray(list(m["V"][vi]) + list(m["N"][vi]) + list(uv), "<f4").tobytes()
+                buf += bytes(int(x) for x in m["J"][vi])
+                buf += np.asarray(m["W"][vi], "<f4").tobytes()
+            f.write(bytes(buf))
+            f.write(index.astype("<u2").tobytes())
+    return dict(submeshes=[dict(part=s[0][0], element=s[0][1], vertices=len(s[1]), triangles=len(s[2])) for s in subs])
+
+
 # -------------------------------------------------------------------- main --
 def clay(item, grey=(0.62, 0.6, 0.57)):
     tris, N, uv, cols, textured = item
@@ -694,19 +978,94 @@ def run_all(emd, out, tex, rows, report, args):
     print("wrote", [str(out / n) for n in ("compare-bind.png", "compare-poses.png", "compare-joints.png", "compare-walk.mp4")])
 
 
+def run_gameready(emd, out, tex, rows, args):
+    from PIL import Image
+    import pickle
+    import subprocess
+    stem = emd.path.stem.lower()
+    cache = out / f"{stem}-gameready.pkl"
+    if cache.exists() and not args.rebuild:
+        gr = pickle.loads(cache.read_bytes())
+    else:
+        gr = build_game_ready(emd, tex, rows, args.engine_export, h=args.voxel)
+        cache.write_bytes(pickle.dumps(gr))
+    info = write_r1skin(gr, emd, out / f"{stem}.r1skin")
+    tris = sum(len(m["F"]) for m in gr["meshes"])
+    verts = sum(len(m["V"]) for m in gr["meshes"])
+    infl = np.bincount(np.concatenate([(m["W"] > 0.01).sum(1) for m in gr["meshes"]]), minlength=5)
+    stats = dict(meshes={m["name"]: dict(triangles=int(len(m["F"])), vertices=int(len(m["V"]))) for m in gr["meshes"]},
+                 triangles=int(tris), vertices=int(verts), r1skin=info,
+                 influences={str(k): int(infl[k]) for k in range(1, 5)})
+    (out / f"{stem}-gameready.json").write_text(json.dumps(stats, indent=2))
+    print(json.dumps(stats))
+    r = Renderer(480, 660, tex)
+    eye34, tgt = (4600, 2100, 5600), (0, 1450, 0)
+    clips = emd.clip_table("b")
+
+    def poses_of(c):
+        seq = []
+        for fi, hold in clips[c]:
+            root, rot = emd.frame(fi)
+            seq += [(np.array([0.0, root[1], 0.0]), rot)] * max(1, hold & 0xFF)
+        return seq
+
+    R, T = pose(emd, np.array([0.0, -1856.0, 0.0]), gr["bind_rot"])
+    rig, gam = rigid_item(emd, R, T, rows), game_ready_item(gr, R, T, rows)
+    gcl = game_ready_item(gr, R, T, rows, clay_colour=(0.62, 0.6, 0.57))
+    row1 = [label(r.frame([rig], eye34, tgt), f"original: {len(emd.parts)} rigid parts, {sum(len(q['F']) for q in emd.parts)} tris"),
+            label(r.frame([gam], eye34, tgt), f"game-ready skinned: {tris} tris"),
+            label(r.frame([clay(rig)], eye34, tgt), "original (clay)"), label(r.frame([gcl], eye34, tgt), "game-ready (clay)")]
+    Image.fromarray(np.hstack(row1)).save(out / f"{stem}-gameready-bind.png")
+    # walk poses, front and rear (the hem), textured
+    sheet = []
+    seq = poses_of(args.walk_clip)
+    for frac in (0.0, 0.25, 0.5, 0.75):
+        root, rot = seq[int(frac * (len(seq) - 1))]
+        R, T = pose(emd, root, rot)
+        for eye in (eye34, (-4600, 2100, -5600)):
+            sheet.append(np.hstack([label(r.frame([rigid_item(emd, R, T, rows)], eye, tgt), "original"),
+                                    label(r.frame([game_ready_item(gr, R, T, rows)], eye, tgt), "game-ready")]))
+    Image.fromarray(np.vstack([np.hstack(sheet[i:i + 2]) for i in range(0, len(sheet), 2)])).save(out / f"{stem}-gameready-poses.png")
+    # video: original | game-ready textured | game-ready clay
+    frames_dir = out / "frames"
+    frames_dir.mkdir(exist_ok=True)
+    seq = [x for x in poses_of(args.walk_clip) for _ in (0, 1)] * 3
+    for c in args.extra_clips:
+        seq += [x for x in poses_of(c) for _ in (0, 1)]
+    for k, (root, rot) in enumerate(seq):
+        ang = math.radians(25 + 300 * k / len(seq))
+        eye = (7000 * math.sin(ang), 2000, 7000 * math.cos(ang))
+        R, T = pose(emd, root, rot)
+        img = np.hstack([label(r.frame([rigid_item(emd, R, T, rows)], eye, tgt), "original (rigid parts)"),
+                         label(r.frame([game_ready_item(gr, R, T, rows)], eye, tgt), "game-ready skinned"),
+                         label(r.frame([game_ready_item(gr, R, T, rows, clay_colour=(0.62, 0.6, 0.57))], eye, tgt), "game-ready (clay)")])
+        Image.fromarray(img).save(frames_dir / f"f{k:04d}.png")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(frames_dir / "f%04d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(out / f"{stem}-gameready.mp4")], check=True)
+    for f in frames_dir.glob("f*.png"):
+        f.unlink()
+    frames_dir.rmdir()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--emd", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--stage", default="all", choices=("rigid", "all"))
+    ap.add_argument("--stage", default="all", choices=("rigid", "all", "gameready"))
     ap.add_argument("--voxel", type=float, default=10.0)
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--engine-export", help="RE1_ENTITY_OBJ_EXPORT_DIR output (stage source) for this model")
+    ap.add_argument("--walk-clip", type=int, default=5)
+    ap.add_argument("--extra-clips", type=int, nargs="*", default=[3, 1, 10])
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     emd = Emd(args.emd)
     tex, rows, report = atlas(emd, [REPO.parents[2] / "mods/latino"])
     print("joints", emd.joint_count, "parts", len(emd.parts), "texture pages", json.dumps(report))
+    if args.stage == "gameready":
+        run_gameready(emd, out, tex, rows, args)
+        return
     if args.stage == "all":
         run_all(emd, out, tex, rows, report, args)
         return

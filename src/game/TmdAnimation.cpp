@@ -5,6 +5,7 @@
 #include "../marni/PSXTexture.h"
 #include "FileLoader.h"
 #include "../DebugPrint.h"
+#include "SkinnedEntity.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1096,11 +1097,14 @@ slotFound:
     // FUN_004450e0: parse the TMD into the slot's embedded viewport elements
     // (ECX = objSlot in the original; args: hdr, 0, 1, bankID, texRef)
     PSXObject_Store((CMarniDirect3DTMD*)objSlot, (int*)hdrPtr, 0, bankID, (int)texRef);
+    // Port-only: a rebuilt slot leaves any skinned group until re-registered.
+    SkinnedEntity_RegisterSlot(objSlot, NULL, 0);
     for (size_t i = 0; i < g_entityMeshSources.size(); i++) {
         const EntityMeshSource& source = g_entityMeshSources[i];
         if ((unsigned int)tmdDataPtr >= source.begin &&
             (unsigned int)tmdDataPtr < source.end) {
             const unsigned int sourceOffset = (unsigned int)tmdDataPtr - source.begin;
+            SkinnedEntity_RegisterSlot(objSlot, source.path.c_str(), sourceOffset);
             ExportEntityTmdObj((CMarniDirect3DTMD*)objSlot, source, sourceOffset, "source");
             if (source.refine) {
                 RefineEntityTmd((CMarniDirect3DTMD*)objSlot, true, source.chris);

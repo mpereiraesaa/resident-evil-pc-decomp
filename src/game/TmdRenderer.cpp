@@ -47,6 +47,7 @@ extern void FUN_0048a210(void* joint);                      // 0x0048a210 (PathT
 extern int  is_entity_in_switch_zone(VECTOR* pos, void* zoneData); // 0x00462d90 (Room.cpp)
 extern void FUN_00483580(int* joint, MATRIX* out);          // 0x00483580 item_viewer_compose_matrix (MainMenu.cpp)
 #include "../DebugPrint.h"
+#include "SkinnedEntity.h"
 
 // ============================================================================
 // Tuning constants for the projection. The original DX5 renderer projected
@@ -679,6 +680,96 @@ void FlushTmdObjects(float poseAlpha)
         // buffer resolve the triangles inside it; MarniDX::DrawTriangles carries
         // no Z, so without this the far side of each limb paints over its own
         // near side and the model renders as a dark shell.
+        // Port-only: smooth skinned replacements (SkinnedEntity.h). Gather each
+        // entity group's interpolated joint matrices; a complete, opaque group
+        // skips its rigid parts below and draws its skinned mesh in the band
+        // loop with the same matrices, latched lights, tint and textures.
+        struct SkinDraw {
+            int asset, group, lightEntry;
+            unsigned int have;
+            bool ready, bad;
+            float minZ, maxZ;
+            float view[MARNI_MAX_SKIN_BONES][16];
+            float bones[MARNI_MAX_SKIN_BONES][16];
+            DWORD tex[MARNI_MAX_SKIN_BONES][16];
+            MarniModelView modelView;
+            std::vector<int> entries;
+        };
+        std::vector<SkinDraw> skinDraws;
+        std::vector<char> skinSkip;
+        if (useGpuModels) {
+            for (int i = 0; i < queued; ++i) {
+                TmdDrawEntry* e = &g_tmdQueue[i];
+                SkinnedMember member;
+                if (!e->elem || !e->slot || !SkinnedEntity_Lookup(e->slot, &member)) continue;
+                if (member.joint >= MARNI_MAX_SKIN_BONES) continue;
+                SkinDraw* d = NULL;
+                for (SkinDraw& x : skinDraws)
+                    if (x.asset == member.asset && x.group == member.group) { d = &x; break; }
+                if (!d) {
+                    skinDraws.emplace_back();
+                    d = &skinDraws.back();
+                    d->asset = member.asset; d->group = member.group; d->lightEntry = i;
+                    d->have = 0; d->ready = false; d->bad = false;
+                    memset(d->tex, 0, sizeof(d->tex));
+                }
+                TmdPoseMatrix(e, poseAlpha, d->view[member.joint]);
+                d->have |= 1u << member.joint;
+                if (member.joint == 0) d->lightEntry = i;
+                if (e->objIndex >= 0 && e->objIndex < 16)
+                    d->tex[member.joint][e->objIndex] = *(DWORD*)(e->elem + 0x48) != 0 ? *(DWORD*)(e->objData + 0x58) : 0;
+                if (*(float*)(e->objData + 0x68) != 0.0f) d->bad = true;     // translucent: keep the original
+                d->entries.push_back(i);
+            }
+            if (!skinDraws.empty()) skinSkip.assign(queued, 0);
+            for (SkinDraw& d : skinDraws) {
+                const unsigned int need = SkinnedEntity_RequiredJoints(d.asset);
+                const int joints = SkinnedEntity_JointCount(d.asset);
+                if (d.bad || (d.have & need) != need || joints > MARNI_MAX_SKIN_BONES) continue;
+                bool handles = true;
+                for (int sm = 0; sm < SkinnedEntity_SubmeshCount(d.asset); ++sm)
+                    if (!SkinnedEntity_SubmeshHandle(d.asset, sm, NULL, NULL)) handles = false;
+                if (!handles) continue;
+                const float radius = SkinnedEntity_Radius(d.asset);
+                d.minZ = 1.0e30f; d.maxZ = -1.0e30f;
+                for (int j = 0; j < joints; ++j) {
+                    if (!(d.have & (1u << j))) {
+                        memset(d.bones[j], 0, sizeof(d.bones[j]));
+                        continue;
+                    }
+                    SkinnedEntity_Bone(d.view[j], SkinnedEntity_BindToLocal(d.asset, j), d.bones[j]);
+                    d.minZ = std::min(d.minZ, d.view[j][14] - radius);
+                    d.maxZ = std::max(d.maxZ, d.view[j][14] + radius);
+                }
+                const TmdDrawEntry* le = &g_tmdQueue[d.lightEntry];
+                const TmdLightState& light = g_tmdLight[d.lightEntry];
+                MarniModelView& view = d.modelView;
+                memset(&view, 0, sizeof(view));
+                for (int l = 0; l < 3; ++l)
+                    for (int a = 0; a < 3; ++a) {
+                        view.lightDirection[l][a] = light.dir[l][a];
+                        view.lightColor[l][a] = light.col[l][a];
+                    }
+                view.ambient[0] = ((light.ambient >> 16) & 255) / 255.0f;
+                view.ambient[1] = ((light.ambient >> 8) & 255) / 255.0f;
+                view.ambient[2] = (light.ambient & 255) / 255.0f;
+                view.tint[0] = *(float*)(le->objData + 0x5C);
+                view.tint[1] = *(float*)(le->objData + 0x60);
+                view.tint[2] = *(float*)(le->objData + 0x64);
+                view.flatNormal[2] = 1.0f;
+                view.focal = fg; view.scaleX = scaleX; view.scaleY = scaleY;
+                view.centerX = cx; view.centerY = cy; view.nearZ = nearZ;
+                view.unlit = (*(DWORD*)(le->objData + 0x80) & 2) != 0 ? 1 : 0;
+                d.ready = d.maxZ >= nearZ;
+                for (int i : d.entries) skinSkip[i] = 1;   // even when culled: the rigid parts must not reappear
+                static bool announced = false;
+                if (!announced) {
+                    announced = true;
+                    dbg_printf("[skinned-models] drawing skinned group %d (asset %d, %d joints)\n", d.group, d.asset, joints);
+                }
+            }
+        }
+
         int collected = 0;
         TmdTri* overflowTris = NULL;
         int overflowCount = 0;
@@ -721,6 +812,8 @@ void FlushTmdObjects(float poseAlpha)
                            i, queued, (void*)e->objData, e->objIndex);
                 continue;
             }
+
+            if (!skinSkip.empty() && skinSkip[i]) continue;   // drawn as a skinned mesh
 
             CMarniViewport2* elem = (CMarniViewport2*)e->elem;
 
@@ -1194,6 +1287,21 @@ void FlushTmdObjects(float poseAlpha)
                 else if (!s_gpuModelDrawFailed) {
                     dbg_printf("[gpu-models] draw failed; reverting to CPU models on the next frame\n");
                     s_gpuModelDrawFailed = true;
+                }
+            }
+            for (const SkinDraw& d : skinDraws) {
+                if (!d.ready || d.maxZ < lower || d.minZ >= upper) continue;
+                const int joints = SkinnedEntity_JointCount(d.asset);
+                MarniHandle fallback = MARNI_NULL_HANDLE;
+                for (int j = 0; j < joints && fallback == MARNI_NULL_HANDLE; ++j)
+                    for (int el = 0; el < 16; ++el)
+                        if (d.tex[j][el]) { fallback = (MarniHandle)d.tex[j][el]; break; }
+                for (int sm = 0; sm < SkinnedEntity_SubmeshCount(d.asset); ++sm) {
+                    int part = 0, element = 0;
+                    const int handle = SkinnedEntity_SubmeshHandle(d.asset, sm, &part, &element);
+                    MarniHandle tex = d.tex[part][element] ? (MarniHandle)d.tex[part][element] : fallback;
+                    if (handle && Marni_DX()->DrawSkinnedMesh(handle, d.modelView, &d.bones[0][0], joints, tex,
+                                                              modelSampler, lower, upper)) ++gpuCalls;
                 }
             }
             while (k < collected) {

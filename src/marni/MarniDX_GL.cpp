@@ -54,6 +54,9 @@ struct MarniDX::Impl {
         unsigned int count;
     };
     std::vector<ModelMesh> models;
+    std::vector<ModelMesh> skinMeshes;
+    GLuint skinProgram = 0;
+    bool skinTried = false;
     GLuint modernProjected=0;
     GLuint roomProgram=0,roomVao=0,roomBuffers[64]={};
     ModernLight::Frame modernFrame;
@@ -120,6 +123,10 @@ struct MarniDX::Impl {
             glDeleteBuffers(1,&mesh.vertices); glDeleteBuffers(1,&mesh.indices); glDeleteVertexArrays(1,&mesh.vao);
         }
         models.clear();
+        for (ModelMesh& mesh : skinMeshes) {
+            glDeleteBuffers(1,&mesh.vertices); glDeleteBuffers(1,&mesh.indices); glDeleteVertexArrays(1,&mesh.vao);
+        }
+        skinMeshes.clear();
         if(modernUniformBuffer)glDeleteBuffers(1,&modernUniformBuffer);modernUniformBuffer=0;
         modernUniformDirty=true;modernUniformPrograms.clear();
         if(modernFbo)glDeleteFramebuffers(1,&modernFbo);modernFbo=0;
@@ -141,6 +148,8 @@ struct MarniDX::Impl {
         if(roomVao)glDeleteVertexArrays(1,&roomVao);roomVao=0;
         if (denseProgram) { glDeleteProgram(denseProgram); denseProgram=0; }
         denseTried=false;
+        if (skinProgram) { glDeleteProgram(skinProgram); skinProgram=0; }
+        skinTried=false;
         for (MarniHandle h = 1; h < MARNI_MAX_TEXTURES; ++h) ReleaseSlot(h);
         if (vbo) { glDeleteBuffers(1, &vbo); vbo = 0; }
         if (vao) { glDeleteVertexArrays(1, &vao); vao = 0; }
@@ -1282,6 +1291,203 @@ bool MarniDX::DrawModelMesh(int handle, const MarniModelView& view, MarniHandle 
     {
         texture = p->slots[tex].tex;
     }
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    ApplySampler(sampler, tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex != 0 &&
+                          p->slots[tex].mipmapped);
+    ApplyBlend(MARNI_BLEND_ALPHA);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_TRUE);
+    glBindVertexArray(mesh->vao);
+    s_denseDrawElements(GL_TRIANGLES, (GLsizei)mesh->count, GL_UNSIGNED_INT, nullptr);
+    glBindVertexArray(0);
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    return true;
+}
+
+
+// Port addition: smooth skinned character meshes - GL3.3 twin of the D3D11
+// kSkinnedModelShader (see MarniDX.cpp): per-corner skinning so the whole-
+// triangle rejection runs on the skinned triangle, dense-model lighting.
+static const char* kSkinnedVertexSrc=R"(#version 330 core
+layout(location=0) in vec3 normal;
+layout(location=1) in vec2 uv;
+layout(location=2) in vec3 sel;
+layout(location=3) in vec3 p0; layout(location=4) in vec4 j0; layout(location=5) in vec4 w0;
+layout(location=6) in vec3 p1; layout(location=7) in vec4 j1; layout(location=8) in vec4 w1;
+layout(location=9) in vec3 p2; layout(location=10) in vec4 j2; layout(location=11) in vec4 w2;
+uniform mat4 presentation;
+uniform mat4 bones[32];
+uniform vec4 direction[3],lightColor[3],ambient,tint,flatNormal,projection,clipping,mode;
+uniform vec4 modelCamera[4];
+out vec2 vUV;out vec4 vCol;out float vDepth;out vec3 vWorld,vNormal,vAlbedo;
+mat4 skinOf(vec4 j, vec4 w){return bones[int(j.x)]*w.x+bones[int(j.y)]*w.y+bones[int(j.z)]*w.z+bones[int(j.w)]*w.w;}
+void main() {
+ mat4 m0=skinOf(j0,w0), m1=skinOf(j1,w1), m2=skinOf(j2,w2);
+ vec3 ta=(m0*vec4(p0,1)).xyz, tb=(m1*vec4(p1,1)).xyz, tc=(m2*vec4(p2,1)).xyz;
+ vec3 v=ta*sel.x+tb*sel.y+tc*sel.z;
+ mat4 model=m0*sel.x+m1*sel.y+m2*sel.z;
+ float meanZ=(ta.z+tb.z+tc.z)*(1.0/3.0);
+ float iza=projection.x/max(ta.z,1e-4),izb=projection.x/max(tb.z,1e-4),izc=projection.x/max(tc.z,1e-4);
+ vec2 a=vec2(projection.w+ta.x*iza*projection.y,clipping.x-ta.y*iza*projection.z);
+ vec2 b=vec2(projection.w+tb.x*izb*projection.y,clipping.x-tb.y*izb*projection.z);
+ vec2 c=vec2(projection.w+tc.x*izc*projection.y,clipping.x-tc.y*izc*projection.z);
+ float area=(b.x-a.x)*(c.y-a.y)-(c.x-a.x)*(b.y-a.y);
+ float valid=step(clipping.y,min(ta.z,min(tb.z,tc.z)))*step(clipping.z,meanZ)*(1-step(clipping.w,meanZ))*(1-step(area,0));
+ float z=max(v.z,1e-4);
+ float iz=projection.x/z;
+ float sx=projection.w+v.x*iz*projection.y;
+ float sy=clipping.x-v.y*iz*projection.z;
+ float depth=clamp((v.z-1.0)*(1.0/131071.0),0,1);
+ vec4 p=presentation*vec4(sx,sy,0,1);
+ gl_Position=mix(vec4(0,0,-2,1),vec4(p.xy*z,(depth*2-1)*z,z),valid);
+ vDepth=depth;vUV=uv;
+ vec3 n=mat3(model)*normal;   // unnormalized, exactly like the dense shader
+ vec3 rgb;
+ if(mode.x!=0) rgb=any(notEqual(tint.xyz,vec3(0)))?tint.xyz:vec3(1);
+ else {
+  rgb=ambient.xyz;
+  for(int k=0;k<3;++k) rgb+=max(-dot(n,direction[k].xyz),0)*lightColor[k].xyz;
+  rgb=min(rgb,vec3(1))*tint.xyz;
+ }
+ vCol=vec4(rgb,1);
+ vWorld=modelCamera[0].xyz+modelCamera[1].xyz*v.x-modelCamera[2].xyz*v.y+modelCamera[3].xyz*v.z;
+ vNormal=modelCamera[1].xyz*n.x-modelCamera[2].xyz*n.y+modelCamera[3].xyz*n.z;vAlbedo=tint.xyz;
+}
+)";
+static int s_nextSkinnedHandle = 1;
+static const unsigned int kSkinFloats = 41;
+static bool EnsureSkinnedModelPipeline(MarniDX::Impl* p)
+{
+    if (p->skinTried) return p->skinProgram != 0;
+    p->skinTried = true;
+    if (!EnsureDenseModelPipeline(p)) return false;
+    std::string pixel=std::string("#version 330 core\n")+ModernLightingShader(true,true)+R"(
+uniform sampler2D uTex;in vec2 vUV;in vec4 vCol;in float vDepth;in vec3 vWorld,vNormal,vAlbedo;out vec4 oCol;
+void main(){vec4 t=texture(uTex,vUV);oCol=t*vCol;if(mlEnv.x>.5)oCol.rgb=mlShade(t.rgb*vAlbedo,vWorld,vNormal,1.0,0.0,mlCamera[0].xyz,1.0);gl_FragDepth=vDepth;})";
+    GLuint vs=CompileShader(GL_VERTEX_SHADER,kSkinnedVertexSrc),fs=CompileShader(GL_FRAGMENT_SHADER,pixel.c_str());
+    if (!vs || !fs) { if (vs) glDeleteShader(vs); if (fs) glDeleteShader(fs); return false; }
+    GLuint program = glCreateProgram();
+    glAttachShader(program, vs); glAttachShader(program, fs);
+    glLinkProgram(program);
+    glDeleteShader(vs); glDeleteShader(fs);
+    GLint ok = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        char log[1024]; GLsizei n = 0;
+        glGetProgramInfoLog(program, sizeof(log) - 1, &n, log); log[n] = 0;
+        fprintf(stderr, "[GL] skinned model link failed: %s\n", log);
+        glDeleteProgram(program);
+        return false;
+    }
+    p->skinProgram = program;
+    return true;
+}
+
+int MarniDX::CreateSkinnedMesh(const MarniSkinVertex* vertices, unsigned int vertexCount,
+                               const WORD* indices, unsigned int indexCount)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !vertices || !indices || vertexCount < 3 || indexCount < 3 || indexCount % 3 ||
+        indexCount > 1572864 || !EnsureSkinnedModelPipeline(p)) return 0;
+    for (unsigned int i = 0; i < indexCount; ++i) if (indices[i] >= vertexCount) return 0;
+    std::vector<float> expanded((size_t)indexCount * kSkinFloats);
+    std::vector<unsigned int> order(indexCount);
+    for (unsigned int t = 0; t < indexCount; t += 3)
+        for (unsigned int c = 0; c < 3; ++c) {
+            float* o = &expanded[(size_t)(t + c) * kSkinFloats];
+            const MarniSkinVertex& own = vertices[indices[t + c]];
+            memcpy(o, own.normal, 12); memcpy(o + 3, own.uv, 8);
+            o[5] = c == 0; o[6] = c == 1; o[7] = c == 2;
+            for (unsigned int k = 0; k < 3; ++k) {
+                const MarniSkinVertex& v = vertices[indices[t + k]];
+                memcpy(o + 8 + k * 11, v.pos, 12);
+                memcpy(o + 11 + k * 11, v.joints, 16);
+                memcpy(o + 15 + k * 11, v.weights, 16);
+            }
+            order[t + c] = t + c;
+        }
+    Impl::ModelMesh mesh = {s_nextSkinnedHandle++, 0, 0, 0, indexCount};
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i) {}
+    glGenVertexArrays(1, &mesh.vao);
+    glBindVertexArray(mesh.vao);
+    glGenBuffers(1, &mesh.vertices);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh.vertices);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)expanded.size() * 4, expanded.data(), GL_STATIC_DRAW);
+    glGenBuffers(1, &mesh.indices);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.indices);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)indexCount * sizeof(unsigned int), order.data(), GL_STATIC_DRAW);
+    const int counts[] = {3, 2, 3, 3, 4, 4, 3, 4, 4, 3, 4, 4};
+    const int offsets[] = {0, 12, 20, 32, 44, 60, 76, 88, 104, 120, 132, 148};
+    for (int i = 0; i < 12; ++i) {
+        glVertexAttribPointer(i, counts[i], GL_FLOAT, GL_FALSE, kSkinFloats * 4, (const void*)(uintptr_t)offsets[i]);
+        glEnableVertexAttribArray(i);
+    }
+    bool ok = mesh.vao && mesh.vertices && mesh.indices && glGetError() == GL_NO_ERROR;
+    glBindVertexArray(0);
+    if (!ok) {
+        if (mesh.vertices) glDeleteBuffers(1, &mesh.vertices);
+        if (mesh.indices) glDeleteBuffers(1, &mesh.indices);
+        if (mesh.vao) glDeleteVertexArrays(1, &mesh.vao);
+        return 0;
+    }
+    p->skinMeshes.push_back(mesh);
+    return mesh.handle;
+}
+
+void MarniDX::ReleaseSkinnedMesh(int handle)
+{
+    Impl* p = m_pImpl;
+    if (!p) return;
+    for (auto i = p->skinMeshes.begin(); i != p->skinMeshes.end(); ++i)
+        if (i->handle == handle) {
+            glDeleteBuffers(1, &i->vertices); glDeleteBuffers(1, &i->indices); glDeleteVertexArrays(1, &i->vao);
+            p->skinMeshes.erase(i);
+            return;
+        }
+}
+
+bool MarniDX::HasSkinnedMesh(int handle) const
+{
+    if (!m_pImpl || !m_pImpl->ready) return false;
+    for (const Impl::ModelMesh& mesh : m_pImpl->skinMeshes) if (mesh.handle == handle) return true;
+    return false;
+}
+
+bool MarniDX::DrawSkinnedMesh(int handle, const MarniModelView& view, const float* bones, int boneCount,
+                              MarniHandle tex, MarniSampler sampler, float bandMin, float bandMax)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->ready || !p->skinProgram || !s_denseUniform4fv || !s_denseDrawElements ||
+        !bones || boneCount <= 0 || boneCount > MARNI_MAX_SKIN_BONES) return false;
+    const Impl::ModelMesh* mesh = nullptr;
+    for (const Impl::ModelMesh& m : p->skinMeshes) if (m.handle == handle) { mesh = &m; break; }
+    if (!mesh) return false;
+    float present[16] = {};
+    float projection[] = {view.focal, view.scaleX, view.scaleY, view.centerX};
+    float clip[] = {view.centerY, view.nearZ, bandMin, bandMax};
+    float mode[] = {(float)view.unlit, 0, 0, 0};
+    GLuint prog = p->skinProgram;
+    glUseProgram(prog);
+    UploadModernUniforms(p, prog);
+    glUniform4fv(glGetUniformLocation(prog, "modelCamera"), 4, &p->modernFrame.camera[0][0]);
+    glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
+    BuildPresentationMatrix(present, p);
+    glUniformMatrix4fv(glGetUniformLocation(prog, "presentation"), 1, GL_FALSE, present);
+    glUniformMatrix4fv(glGetUniformLocation(prog, "bones"), boneCount, GL_FALSE, bones);
+    s_denseUniform4fv(glGetUniformLocation(prog, "direction"), 3, &view.lightDirection[0][0]);
+    s_denseUniform4fv(glGetUniformLocation(prog, "lightColor"), 3, &view.lightColor[0][0]);
+    s_denseUniform4fv(glGetUniformLocation(prog, "ambient"), 1, view.ambient);
+    s_denseUniform4fv(glGetUniformLocation(prog, "tint"), 1, view.tint);
+    s_denseUniform4fv(glGetUniformLocation(prog, "flatNormal"), 1, view.flatNormal);
+    s_denseUniform4fv(glGetUniformLocation(prog, "projection"), 1, projection);
+    s_denseUniform4fv(glGetUniformLocation(prog, "clipping"), 1, clip);
+    s_denseUniform4fv(glGetUniformLocation(prog, "mode"), 1, mode);
+    GLuint texture = p->whiteHandle != MARNI_NULL_HANDLE ? p->slots[p->whiteHandle].tex : 0;
+    if (tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex) texture = p->slots[tex].tex;
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
     ApplySampler(sampler, tex != MARNI_NULL_HANDLE && tex < MARNI_MAX_TEXTURES && p->slots[tex].tex != 0 &&

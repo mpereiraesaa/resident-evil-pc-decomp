@@ -52,7 +52,7 @@ texture = "stained-ceiling"
 tile = 1200
 gain = 0.12
 [[exemplar]]        # the lamps' bulbs and brass
-material = "glass.lamp"
+material = "glass.glow"   # the bulbs self-lit (a name with "glow": Room3D/baker emissive rule, codex 12:30Z)
 texture = "opal-glass"
 tile = 400
 gain = 1.2
@@ -89,7 +89,7 @@ plaster = [0.24, 0.30, 0.38]
 "plaster.trim" = [0.50, 0.52, 0.48]
 "stone.floor" = [0.38, 0.42, 0.44]
 soot = [0.05, 0.05, 0.05]
-"glass.lamp" = [0.85, 0.85, 0.82]
+"glass.glow" = [0.85, 0.85, 0.82]
 brass = [0.60, 0.46, 0.20]
 door = [0.44, 0.28, 0.13]
 wood = [0.40, 0.26, 0.13]
@@ -144,7 +144,7 @@ boxes = [[28440, 4200, 29358, 4260, -4850, -4790], [28440, 3000, 28500, 4200, -4
 # original cast onto the wall plane it hangs on (wallcast via room3d_evidence).
 [[wall_lamp]]       # cam 3: the north leg's north wall
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass"
 strength = 0.6
 wall = "north"
@@ -152,7 +152,7 @@ line = 14508
 at = [-4020, 24684]
 [[wall_lamp]]       # cam 0: the ladder bay's north wall, left of the ladder
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass"
 strength = 0.6
 wall = "north"
@@ -160,7 +160,7 @@ line = 5364
 at = [-3860, 28463]
 [[wall_lamp]]       # cam 1: the south leg's south wall
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass"
 strength = 0.6
 wall = "south"
@@ -168,7 +168,7 @@ line = 1908
 at = [-4030, 22181]
 [[wall_lamp]]       # cam 4: the south leg's north wall
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass"
 strength = 0.6
 wall = "north"
@@ -176,7 +176,7 @@ line = 5112
 at = [-3680, 13131]
 [[wall_lamp]]       # cam 5 (and cam 4): near the west door
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass"
 strength = 0.6
 wall = "south"
@@ -184,7 +184,7 @@ line = 1908
 at = [-3820, 4508]
 [[wall_lamp]]       # cam 2: the cross leg's west wall
 style = "globe"
-glass = "glass.lamp"
+glass = "glass.glow"
 arm = "brass"
 strength = 0.6
 wall = "west"

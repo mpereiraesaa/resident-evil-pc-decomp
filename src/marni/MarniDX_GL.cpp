@@ -1359,7 +1359,8 @@ F3 mlBump(F3 p,F3 n,float height){
  // All derivatives precede this per-fragment branch. Preserve the original
  // depth output and test, including D24 ties; skip only hidden lighting work.
  if(draw.w<-.5 && gl_FragDepth>texelFetch(roomOcclusion,ivec2(gl_FragCoord.xy),0).r+.0000004){outputColor=vec4(0);return;}
- if(lit)outputColor.rgb=mlShadeSurfacePrepared(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y,receiver);
+ // Keep authored camera dimming when modern lighting replaces vertex tint.
+ if(lit)outputColor.rgb=mlShadeSurfacePrepared(texel.rgb*vColor.rgb,vWorld,normal,vAO,vEmission,eye.xyz,0.0,surface.x,surface.y,receiver)*draw.z;
  })";
  GLuint a=CompileShader(GL_VERTEX_SHADER,vs),b=CompileShader(GL_FRAGMENT_SHADER,fs.c_str());
  if(!a||!b){if(a)glDeleteShader(a);if(b)glDeleteShader(b);return false;}

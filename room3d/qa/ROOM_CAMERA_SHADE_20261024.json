@@ -1,0 +1,64 @@
+{
+  "scope": "Private room shader correction: honor existing authored camera shade after modern lighting. Not a physical light-state toggle or native room acceptance.",
+  "reference": "a0867a71d12f679e706b5db2279c1e85d315c4d5",
+  "trigger": "ROOM6190 owner handoff retains shade camera2=.17, camera3=.13. Both modern backends replaced the legacy shaded tint with unscaled modern RGB.",
+  "change": "Multiply final modern-lit room RGB by existing draw shade in modes0/1. Default shade1, legacy paths, projected2+ shader code, alpha and depth expressions unchanged.",
+  "software_regression": {
+    "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "cases": 48,
+    "modern_enabled": [
+      0,
+      1
+    ],
+    "modes": [
+      0,
+      1,
+      2
+    ],
+    "emission": [
+      0,
+      1
+    ],
+    "shade": [
+      0,
+      0.13,
+      0.17,
+      0.5
+    ],
+    "reference_default_bit_identical": true,
+    "max_error": 7.450580596923828e-09,
+    "production_lighting_ubo": true,
+    "depth_attachment_readback": ".5 finite invariant within1e-6",
+    "original_shader_reproduced_failure": "modern1 mode0 shade0 emission0 remained nonblack (maxerror .0711130)",
+    "command": "build/room3d-tools-venv/bin/python build/local-qa-tools/run_software_room_tool.py --root build/room3d-publication/43-room-lighting tools/check_room_camera_shade.py --reference a0867a7"
+  },
+  "dxbc": {
+    "changed_symbols": [
+      "room-ps"
+    ],
+    "other_eight_exact": true,
+    "source_cache_verify": "passed",
+    "compiler_sha256": "b35b96b1eb5539a3748b98643172681f9b74d0ec726b05f8c2c248c10888e9a5",
+    "compiler_warning": "Existing shader division-by-zero/integer division diagnostics emitted; all nine compiles HRESULT0. Unrelated cached eight shaders preserved from reference."
+  },
+  "windows_build": "tools/build_windows_cross.py completed; build/windows-cross/residentevil.exe",
+  "windows_pe_sha256": "9fd457eca51f6254dd4d12a9c74603ffa5be9b869f70a73d60640e6f16f78783",
+  "inputs": {
+    "src/marni/MarniDX.cpp": "2f07980a0e2b4b43511cae3f2672518e4a985acf3147582e20e9a243e9c022a7",
+    "src/marni/MarniDX_GL.cpp": "054a1bfa5861d6309d0c58df190cf4e1eb4492c25109f2d2beb521dd24f772fa",
+    "src/marni/ModernLightingBytecode.h": "aae487783e25690bc4dc7bc1a471f277f29086271e0791c4304c491677aee87d",
+    "src/marni/ModernLightingBytecode.json": "a60a9ed344932325be2ee5f0ef9471b54fb0fafe36045d6440a2f889fa49e4e3",
+    "tools/check_room_camera_shade.py": "18a07557ea594e0c9c6e8e10cd0b3bd91909fc9adbf519b99569eaa881ccac2c"
+  },
+  "independent_review": "Child source review and prior default-uniform48case run found no algebra blocker; root then strengthened check to production UBO/depth.",
+  "limits": [
+    "No actual D3D render run; Windows compiler/link and cached source coherence only",
+    "No native ROOM6190 lit/dark pair or moving-camera/actor/effect cohesion review",
+    "Actor shaders, original effect sprites and separate volumetric composite do not receive this room draw multiplier",
+    "Ambient+emission fixture only; no new shadow/direct-light/prepass/hidden-fragment/mode3/4/partial-alpha acceptance claimed"
+  ],
+  "pending": [
+    "Live full llvmpipe suite session59474 result",
+    "Native dark pair and publication checks; installed game unchanged"
+  ]
+}

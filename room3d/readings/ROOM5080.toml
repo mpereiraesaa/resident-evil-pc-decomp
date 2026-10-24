@@ -13,8 +13,10 @@ seed = 5080
 backdrop = [4]
 
 # Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family, dark:
-# lab-wall-cool walls (smooth dark blue-grey plaster, cams 0-3), lab-floor-cool
-# floor, dark ceiling, black enamel skirting and pipes, armour-steel frames.
+# lab-wall-teal walls (new, build/texgen/streak5080.py: the dark blue-green
+# plaster with soft blotches and drip streaks of HD cams 0-3; lab-wall-cool
+# read flat neutral grey in Codex's lit review), lab-floor-cool floor, dark
+# ceiling, black enamel skirting and pipes, armour-steel frames.
 # Pictures (build/texgen/room5080.py): the east double door (cam 1), the
 # X-braced west double door (cam 3), and the battery panel and keypad by the
 # west door, rectified from cam 4's close-up. The red alarm box is modelled
@@ -22,13 +24,13 @@ backdrop = [4]
 static_paint = true
 static_gain = 1.8
 door_art = true
-door_light = 1.2
-[[exemplar]]        # walls: smooth dark blue-grey plaster, faint cracks (cams 0-3)
+door_light = 0.8   # the leaves read brighter than cams 0, 1, 3 at 1.2 (Codex's lit review)
+[[exemplar]]        # walls: dark blue-green plaster, blotched and streaked (cams 0-3)
 material = "concrete"
-texture = "lab-wall-cool"
+texture = "lab-wall-teal"
 tile = 3000
-gain = 0.42
-contrast = 0.8
+gain = 0.34
+contrast = 0.9
 [[exemplar]]        # the floor: grey concrete with pale scuffs (cams 0-3)
 material = "concrete.floor"
 texture = "lab-floor-cool"
@@ -37,7 +39,7 @@ gain = 0.5
 contrast = 0.9
 [[exemplar]]        # the ceiling, very dark
 material = "concrete.ceiling"
-texture = "lab-wall-cool"
+texture = "lab-wall-teal"
 tile = 3000
 gain = 0.22
 contrast = 0.5
@@ -53,13 +55,13 @@ tile = 1200
 gain = 0.9
 [[exemplar]]        # the side doors: plain dark grey leaves (cams 0, 2)
 material = "door.lab"
-texture = "lab-wall-cool"
+texture = "lab-wall-teal"
 tile = 1500
 gain = 0.4
 contrast = 0.3
 [[exemplar]]
 material = "double_door.lab"
-texture = "lab-wall-cool"
+texture = "lab-wall-teal"
 tile = 1500
 gain = 0.4
 contrast = 0.3
@@ -85,7 +87,7 @@ trim = "iron"
 cell = 800
 
 [materials]
-concrete = [0.27, 0.30, 0.33]
+concrete = [0.22, 0.30, 0.31]
 "concrete.floor" = [0.32, 0.35, 0.37]
 "concrete.ceiling" = [0.13, 0.14, 0.16]
 "door.lab" = [0.24, 0.25, 0.27]
@@ -95,7 +97,8 @@ iron = [0.10, 0.11, 0.12]
 wood = [0.50, 0.52, 0.54]
 "enamel.red" = [0.70, 0.12, 0.08]
 "glow.red" = [0.95, 0.20, 0.12]
-"glow.green" = [0.40, 0.85, 0.55]
+"glow.alarm" = [0.42, 0.07, 0.04]   # the housing's face, lit red by its button (cam 0)
+"glow.green" = [0.32, 0.46, 0.37]   # cam 2's dim pale-green face (115, 164, 131) after the 1.4x picture gain
 "brass.panel" = [0.55, 0.45, 0.22]
 
 [lighting]
@@ -157,10 +160,17 @@ top = -2100
 bottom = -1600
 material = "enamel.red"
 omit = []
+[[object]]          # the housing's face, glowing red round the button (cam 0)
+kind = "box"
+box = [16570, 5622, 17230, 5630]
+top = -2080
+bottom = -1620
+material = "glow.alarm"
+omit = []
 [[object]]
 kind = "pipe"
 segments = 16
-from = [16760, -1850, 5630]
+from = [16760, -1850, 5622]
 to = [16760, -1850, 5600]
 radius = 110
 material = "glow.red"

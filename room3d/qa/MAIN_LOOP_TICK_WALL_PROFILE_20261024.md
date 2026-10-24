@@ -30,3 +30,7 @@ No TmdRenderer/Marni/ModernGameplayTest/mirror code, geometry, assets, installed
 ## Canonical integration
 
 The focused profiler was cherry-picked onto current main. ModernGameplayTest now calls Profile_TickFlushCompleted on an explicit inspect command, before its state report. This flushes only already completed ticks; the current platform main_loop token finishes after the governor as usual. A final inspect defines a bounded observation endpoint. Native validation and per-room aggregation are separate from the six fake-clock tests; session class maxima still span rooms and are not per-room maxima.
+
+## Native gate still open
+
+The first production Win32 probe (main527c4d3, ROOM1110 private V4 fixture) completed23/23 steps and exercised explicit completed-only flush, but recorded1190 rejected timing samples. Fake-clock tests do not clear this native failure. Treat valid-only row peaks as diagnostic partial data, never a complete room maximum. The retained small native receipt is EAGLE_V4_NATIVE_V3_REVIEW_20261024.json; temporary frames/logs were pruned after review. Native clock/phase rejection diagnosis is the next profiler task. Existing presentation profiling is separate.

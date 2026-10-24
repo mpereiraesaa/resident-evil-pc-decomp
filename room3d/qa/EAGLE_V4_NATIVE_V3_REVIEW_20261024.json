@@ -1,0 +1,96 @@
+{
+  "scope": "Native V4 eagle detail review and actual profiler integration probe; no full-room/material/performance approval",
+  "main_runtime": "527c4d3",
+  "private_plan_commit": "de91b39 plus pinned profiler PE and final inspect endpoint",
+  "manager": {
+    "manager": {
+      "pid": 3692711,
+      "start_ticks": 73883568,
+      "pgid": 3692711
+    },
+    "status": "terminal",
+    "room": "ROOM1110",
+    "actor": "chris",
+    "tag": "v4-closeup-profile-v3",
+    "child": {
+      "pid": 3692722,
+      "start_ticks": 73883574,
+      "pgid": 3692711
+    },
+    "exit_code": 0
+  },
+  "runtime": {
+    "passed": true,
+    "steps": 23,
+    "total": 23,
+    "elapsed_seconds": 103.69,
+    "executable_sha256": "2615af6a38ca3b3f66eae8dd9ab2a59bd51a7b0f58dc6001230a2126e487fab9",
+    "mesh_sha256": "4730b7cec9e33098fbb3716a1c37c59f2a9c1114c040aa991ba74e8c6eb91dde",
+    "requested_gpu": "nvidia"
+  },
+  "frames": [
+    {
+      "name": "gameplay-0008.ppm",
+      "sha256": "02a0955cf308c6ed529572bbe2afc28513c1bfe5166761d335327d1b000f9e31",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "review": "Front head and chest unobstructed: downturned beak/brow orientation corrected, wings fit. Chest feather facets visibly coarse; finish not approved."
+    },
+    {
+      "name": "gameplay-0012.ppm",
+      "sha256": "e5ded07591e8df1381e9b9ec7d3bc1802f1aec1bf51ebbfec06415cfbff89484",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "review": "Rear wings and tail visible with only a small player arm at lower left. Dark finish and coarse surface remain held."
+    },
+    {
+      "name": "gameplay-0016.ppm",
+      "sha256": "231a7cdefd4cdf21e570b953f0b5425a0077db3ad0870c5fb4992d1c43cf25eb",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "review": "Closer front head/carving: beak curls down; eye/brow placement visible. Feather planes are visibly faceted. Globe top outside close framing, not whole-object view."
+    },
+    {
+      "name": "gameplay-0020.ppm",
+      "sha256": "33d36d9ea8a2041c59c2d1b0cba1cbc7563205f76b15e670bde1ca959668ec6d",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "review": "Plinth/foot/tail seating visible, no gross floating gap or missing ground. Head/globe intentionally outside this detail framing."
+    }
+  ],
+  "geometry_decision": "Prior upside-down beak/head and placement issues are cleared at this bounded native component scope. Chest/wing finish and visibly faceted feather surfaces remain open; no full statue artistic acceptance.",
+  "tick_probe": {
+    "actual_reports": 83,
+    "explicit_completed_flush_seen": true,
+    "invalid_session_count": 1190,
+    "valid_stable_room_not_observed_samples": 1105,
+    "maximum_of_retained_valid_stable_room_samples_ms": {
+      "pre_governor_ms": 4.598,
+      "governor_render_present_pacing_ms": 75.829,
+      "post_governor_tail_ms": 0.006,
+      "whole_tick_ms": 76.294
+    },
+    "decision": "NOT ACCEPTED as room max tick: rejected samples require native clock/sequence diagnosis. Named capture not_observed also does not certify capture-free timing. Session-class maxima were not substituted for per-room data."
+  },
+  "texture_stream": {
+    "full_textures": 20,
+    "failures": 0,
+    "elapsed_ms": 3510.2,
+    "max_upload_tick_ms": 8.04,
+    "limit": "Background texture-stream metrics, not simulation/frame max."
+  },
+  "holds": [
+    "Coarse feather faceting and final stone/orb materials.",
+    "Blank mirror and harsh lamp shadow remain separate renderer/lighting work.",
+    "Both actors/returns, full object orbits and normal gameplay remain open.",
+    "Profiler rejects native samples; no room performance sign-off."
+  ]
+}

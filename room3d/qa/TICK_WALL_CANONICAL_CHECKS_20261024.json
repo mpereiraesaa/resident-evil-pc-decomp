@@ -9,6 +9,6 @@
   "platform_boundary": "pass",
   "windows_build": "pass",
   "exe_sha256": "2615af6a38ca3b3f66eae8dd9ab2a59bd51a7b0f58dc6001230a2126e487fab9",
-  "native": "Not run yet; bounded eagle close-up case will exercise actual logs and inspect flush.",
+  "native": "Actual main527c4d3 probe completed23/23 steps and exercised explicit flush, but recorded1190 rejected samples. Performance gate FAILED/incomplete; see EAGLE_V4_NATIVE_V3_REVIEW_20261024.json. Do not use valid-only peaks as the room max.",
   "limits": "Wall-clock main_loop measurements, not pure CPU/GPU time; aggregate per-room window maxima explicitly, never session_class maxima as room maxima."
 }

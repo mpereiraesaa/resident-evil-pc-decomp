@@ -1,5 +1,5 @@
 {
-  "status": "source-bound operating-lens revision; bake/native review pending",
+  "status": "30-light operating-lens revision baked; native review pending",
   "owner_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
   "profile_sha256": "da2ccccc4765277af0bfcf093a4d885fae1218d7a2534ffc5f51f5cd02c3e742",
   "source_proof": [
@@ -263,5 +263,11 @@
       "source_offset": 2.0
     }
   ],
-  "lights": 30
+  "lights": 30,
+  "lights_sha256": "8e412f41e53951e83829d1a5620dceeea7b6bbd84ab9db5f1643313e6f9371d7",
+  "cache_name": "room-v1-a74ced71-3ee730da.bin",
+  "cache_sha256": "bb51ced7aac1e400b0ef1164232600b51ef186d031fce2c81732b326d3c1ea21",
+  "owner_reading_sha256": "f2fb24167dedcc6e222e224df9204e1c82a3ec3c449cdd2bd91f306b8f237816",
+  "alias_equal": true,
+  "alias_cache_readback_ms": 133.34
 }

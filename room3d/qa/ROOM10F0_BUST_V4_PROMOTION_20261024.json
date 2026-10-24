@@ -1,5 +1,5 @@
 {
-  "status": "private current-main bust V4 component binding; native, full-room materials and story gates open",
+  "status": "private current-main bust V4 component binding; Chris first-visit native views passed, return and full-room gates open",
   "branch": "room3d/10f0-sculpt-promote",
   "parent_main_sha": "c6f4b8105a61a24e0a50a76b74b6dbdaf9c1cf6e",
   "asset": "assets/room3d-models/sculpt-bust-10f0-v4.npz",
@@ -30,6 +30,12 @@
     }
   },
   "visual_review": "Fixed camera 4 preview inspected against RC10F4: V4 sculpt and stepped pale plinth are visible in the existing passage, facing toward the camera. Extending the niche to the private full-room z20500 frame exposed an occluding wall on current main; this component binding leaves the current main passage unchanged.",
+  "native_chris_first_visit": {
+    "result": "passed 18 of 18 scripted steps; original fixed camera 4 and two close free views captured and inspected",
+    "loaded_mesh_sha256": "57d8c5118139e296d3abb76d9d4880d203cb81126de2ea909344f423b71d0a87",
+    "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
+    "visual_note": "The pale V4 bust and stepped plinth render in the live niche. Chris occludes part of the sculpture from this test's close starting position; the unobstructed fixed-camera export establishes the component placement."
+  },
   "other_room_objects_audit_failing": 15,
   "remaining": [
     "Native fixed and free-camera views for Chris and Jill.",

@@ -9,27 +9,84 @@ room = "ROOM7130"
 title = "2F lantern passage"
 seed = 7130
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# seven originals are the reference, the 2F corridors (ROOM20D0, ROOM2040)
+# the family. Drawn for it (build/texgen): plaster-blotched-7130 (the pale
+# plaster with grey smudges and faint ochre stains), ceiling-teal-7130
+# (stained-ceiling-grey toned), door-blue-6p-navy (the stairwell's blue
+# six-panel door toned navy), door-diamond-dark (gh-diamond-door toned and
+# darkened: the carved door at the west leg's end). Reused: red-floorboards-
+# warm, mahogany (the tall polished skirting and the lift gate's frame),
+# velvet-crimson (the curtains), rusted-iron-red (the gate's wrought grille, as
+# ROOM6100's screen), codex-stairwell-black-iron-v1 (the lanterns),
+# door-walnut-4p-v4-dark.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: pale plaster, grey smudges, faint ochre stains (cams 0-6)
+material = "plaster"
+texture = "plaster-blotched-7130"
+tile = 3000
+gain = 0.75
+[[exemplar]]        # the dark teal ceiling (cams 1, 5)
+material = "plaster.ceiling"
+texture = "ceiling-teal-7130"
+tile = 3000
+gain = 0.6
+[[exemplar]]        # dark red boards along the passages
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 2400
+gain = 0.6
+[[exemplar]]        # the tall polished red-brown skirting, cornice, the gate's frame
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the curtains: deep red velvet (cams 0, 1)
+material = "velvet"
+texture = "velvet-crimson"
+tile = 700
+gain = 0.75
+[[exemplar]]        # the lift gate's wrought grille
+material = "rust"
+texture = "rusted-iron-red"
+tile = 800
+gain = 0.8
+[[exemplar]]        # the lanterns' black iron
+material = "brass.iron"
+texture = "codex-stairwell-black-iron-v1"
+tile = 400
+gain = 1.0
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -4400
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
-skirting = 450
+skirting = 900     # the tall polished red-brown band of cams 4, 5
 trim = "wood"
 cornice = 200
 cell = 700
 
 [materials]
-plaster = { color = [0.62, 0.62, 0.60], stains = 0.45 }
+plaster = [0.62, 0.62, 0.60]
 "plaster.ceiling" = [0.10, 0.16, 0.16]
-planks = { color = [0.26, 0.09, 0.06], tile = [1400, 1400] }
+planks = [0.26, 0.09, 0.06]
 wood = [0.36, 0.10, 0.06]
-"door.blue" = [0.12, 0.16, 0.34]
 door = [0.34, 0.20, 0.10]
+"door.blue" = [0.12, 0.16, 0.34]
 "door.carved" = [0.46, 0.28, 0.12]
-"grating.gate" = [0.36, 0.18, 0.08]
 velvet = [0.44, 0.08, 0.07]
+rust = [0.36, 0.14, 0.08]
+"brass.iron" = [0.10, 0.10, 0.10]
 
 [lighting]
 ambient = [0.15, 0.15, 0.15]
@@ -49,81 +106,133 @@ box = [8784, 4572, 11592, 7974]
 box = [1980, 5634, 8784, 7974]
 floor_along = "x"
 
-[[door]]            # blue door on the west side of the long leg
+[[door]]            # blue door on the west side of the long leg (cam 0): navy six panels
 wall = "west"
 span = [14600, 16300]
 top = -3300
 material = "door.blue"
-[[door]]            # ornate lift gate
+art_picture = "door-blue-6p-navy"
+knob = { at = [[0.065, 0.52]] }
+[[door]]            # the lift's opening behind its ornate gate (cam 3): dark, the shaft
 wall = "west"
 line = 15498
 span = [7600, 9600]
 top = -3500
-material = "grating.gate"
-[[door]]
+material = "door"
+[[door]]            # the south leg's west door (cam 4): a dark four-panel leaf
 wall = "west"
 line = 8784
 span = [2200, 3600]
 top = -3200
 material = "door"
-[[door]]
+art_picture = "door-walnut-4p-v4-dark"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.935, 0.535]] }
+[[door]]            # the carved door ending the west leg (cam 6): two diamonds over carving
 wall = "west"
 span = [6100, 7500]
 top = -3200
 material = "door.carved"
+art_picture = "door-diamond-dark"
+knob = { at = [[0.065, 0.54]] }
 
-[[object]]          # red curtains on the east wall
-kind = "box"
+[[object]]          # red velvet curtains on the east wall, tied back (cams 0, 1)
+kind = "drape"
 box = [17770, 12600, 18000, 13300]
 top = -3800
+folds = 4
+gather = { at = 0.45, to = 0.5, side = "max" }
 material = "velvet"
-omit = ["east"]
 [[object]]
-kind = "box"
+kind = "drape"
 box = [17770, 14300, 18000, 15000]
 top = -3800
+folds = 4
+gather = { at = 0.45, to = 0.5, side = "min" }
 material = "velvet"
-omit = ["east"]
 
-[[sconce]]
+# The lift gate (cam 3): a polished wooden frame with a carved crest round a
+# wrought grille of spear bars and scrolls, the dark shaft behind.
+[[object]]          # the frame's posts and header
+kind = "box"
+box = [15498, 7440, 15640, 7600]
+top = -3650
+bottom = 0
+material = "wood"
+omit = ["west", "bottom"]
+boxes = [[15498, 9600, 15640, 9760, -3650, 0], [15498, 7440, 15640, 9760, -3800, -3500]]
+[[object]]          # its carved crest over the header
+kind = "box"
+box = [15520, 8300, 15600, 8900]
+top = -4150
+bottom = -3800
+material = "wood"
+[[object]]          # the grille
+kind = "rail"
+from = [15570, 7620]
+to = [15570, 9580]
+height = 3480
+baluster = "wrought"
+spacing = 160
+material = "rust"
+
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "west"
 at = [-2700, 13900]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[sconce]]
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "west"
 at = [-2700, 17000]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[sconce]]
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "east"
 at = [-2700, 9000]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[sconce]]
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "south"
 at = [-2700, 13500]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[sconce]]
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "east"
 at = [-2700, 6300]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[sconce]]
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "north"
 at = [-2700, 6000]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[sconce]]
+[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+style = "lantern"
 wall = "north"
 at = [-2700, 3600]
-candles = 1
+material = "brass.iron"
+arm = "brass.iron"
 strength = 0.4
 reach = 4500

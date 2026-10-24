@@ -7,6 +7,65 @@ room = "ROOM71B0"
 title = "B1 return passage"
 seed = 7111
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# six originals are the reference; the family is ROOM71A0's (its twin):
+# plaster-navy-71a0 walls, stained-grey-plaster skirting, ceiling and
+# grouted floor tiles, the single-bulb lamps. New: door-iron-rust-71b0 (the
+# riveted rust-brown metal door of cam 4, cave-iron-door toned). Reused:
+# gh-door-003 (the honey oak door of cam 0).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: dark navy plaster with dark streaks (cams 0-5)
+material = "plaster"
+texture = "plaster-navy-71a0"
+tile = 3000
+uv_box_frame = { origin = [0, 0, 0], x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1] }
+gain = 0.32
+contrast = 0.55
+[[exemplar]]        # the pale skirting and cornice
+material = "plaster.trim"
+texture = "stained-grey-plaster"
+tile = 1200
+gain = 0.65
+[[exemplar]]        # the pale ceiling
+material = "plaster.ceiling"
+texture = "stained-grey-plaster"
+tile = 3000
+gain = 0.75
+[[exemplar]]        # grey concrete tiles
+material = "stone.floor"
+texture = "stained-grey-plaster"
+tile = 3000
+gain = 0.55
+grout = { width = 12, color = [40, 44, 46], every = 1500 }
+[[exemplar]]        # the lamps' bulbs and brass
+material = "glass.lamp"
+texture = "opal-glass"
+tile = 400
+gain = 1.2
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 400
+gain = 1.0
+[[exemplar]]        # the door frames: honey oak
+material = "wood"
+texture = "golden-walnut"
+tile = 900
+gain = 0.7
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.8
+[[exemplar]]
+material = "door.red"
+texture = "door-iron-rust-71b0"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -3700
@@ -19,10 +78,12 @@ cornice = 120
 cell = 700
 
 [materials]
-plaster = { color = [0.24, 0.30, 0.38], stains = 0.55 }
+plaster = [0.24, 0.30, 0.38]
 "plaster.ceiling" = [0.34, 0.34, 0.32]
 "plaster.trim" = [0.50, 0.52, 0.48]
-"stone.floor" = { color = [0.38, 0.42, 0.44], tile = [1500, 1500] }
+"stone.floor" = [0.38, 0.42, 0.44]
+"glass.lamp" = [0.85, 0.85, 0.82]
+brass = [0.60, 0.46, 0.20]
 door = [0.44, 0.28, 0.13]
 "door.red" = [0.42, 0.18, 0.10]
 wood = [0.40, 0.26, 0.13]
@@ -47,34 +108,52 @@ floor_along = "z"
 box = [23076, 10944, 28512, 14310]
 floor_along = "x"
 
-[[door]]            # locked door on the north wall of the south leg
+[[door]]            # the locked metal door on the north wall of the south leg (cam 4): rust-brown, riveted
 wall = "north"
 span = [3700, 5100]
 top = -3000
 material = "door.red"
-[[door]]            # door at the east end of the north leg
+art_picture = "door-iron-rust-71b0"
+[[door]]            # the honey oak door at the east end of the north leg (cam 0): three panels
 wall = "east"
 span = [11900, 13300]
 top = -3000
 material = "door"
+art_picture = "gh-door-003"
+knob = { at = [[0.935, 0.52]] }
 
-[[wall_lamp]]
+[[wall_lamp]]       # single frosted bulbs on small brass brackets
+style = "globe"
+glass = "glass.lamp"
+arm = "brass"
 strength = 0.6
 wall = "south"
 at = [-2500, 6500]
-[[wall_lamp]]
+[[wall_lamp]]       # single frosted bulbs on small brass brackets
+style = "globe"
+glass = "glass.lamp"
+arm = "brass"
 strength = 0.6
 wall = "south"
 at = [-2500, 15500]
-[[wall_lamp]]
+[[wall_lamp]]       # single frosted bulbs on small brass brackets
+style = "globe"
+glass = "glass.lamp"
+arm = "brass"
 strength = 0.6
 wall = "south"
 at = [-2500, 25500]
-[[wall_lamp]]
+[[wall_lamp]]       # single frosted bulbs on small brass brackets
+style = "globe"
+glass = "glass.lamp"
+arm = "brass"
 strength = 0.6
 wall = "west"
 at = [-2500, 8000]
-[[wall_lamp]]
+[[wall_lamp]]       # single frosted bulbs on small brass brackets
+style = "globe"
+glass = "glass.lamp"
+arm = "brass"
 strength = 0.6
 wall = "north"
 at = [-2500, 25500]

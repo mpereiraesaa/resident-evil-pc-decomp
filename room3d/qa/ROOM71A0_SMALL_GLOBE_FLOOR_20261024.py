@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add six surface-verified lower globe samples to the B1 light rig."""
+"""Add six globe-linked, softened floor-pool lights to the B1 rig."""
 import hashlib
 import importlib.util
 import json
@@ -23,7 +23,7 @@ def main():
     triangles, owners, materials = module.geometry(obj)
     contents = profile.read_text()
     if contents.count("[[light]]") == 36:
-        contents = contents.split('\n[[light]]\nref = "wall_lamp.0.glass.lower"')[0] + "\n"
+        contents = contents.split('\n[[light]]\nref = "wall_lamp.0.glass.lower"')[0].rstrip() + "\n"
     assert contents.count("[[light]]") == 30
     for old in ("ambient = [0.070, 0.080, 0.090]", "ambient = [0.090, 0.100, 0.110]",
                 "ambient = [0.100, 0.110, 0.120]"):
@@ -37,18 +37,22 @@ def main():
         direction /= np.linalg.norm(direction)
         hit, _, surface = module.first_hit(triangles, center + direction * 120, -direction)
         assert owners[hit] == ref and materials[hit] == "glass.glow"
-        point = np.asarray(surface + direction * 2, np.float32).astype(float)
-        again, gap, _ = module.first_hit(triangles, point, -direction)
-        assert owners[again] == ref and materials[again] == "glass.glow" and abs(gap - 2) < .002
+        outward = np.asarray(normal, float)
+        point = np.asarray(center + outward * 300 + np.asarray([0, 300, 0]),
+                           np.float32).astype(float)
+        toward_globe = center - point
+        toward_globe /= np.linalg.norm(toward_globe)
+        again, gap, linked_surface = module.first_hit(triangles, point, toward_globe)
+        assert owners[again] == ref and materials[again] == "glass.glow"
         light = dict(ref=f"{ref}.glass.lower", fixture_ref=ref, kind="globe",
                      at=point.tolist(), color=[.84, .93, 1.0], intensity=7.5,
-                     range=7000, radius=65, direction=[0, 1, 0], cone=0.50,
+                     range=7000, radius=180, direction=[0, 1, 0], cone=0.50,
                      flicker=0.0)
         contents += "\n[[light]]\n" + "\n".join(
             key + " = " + json.dumps(value) for key, value in light.items()) + "\n"
-        proof.append(dict(ref=ref, triangle=int(hit), material="glass.glow",
-                          sample=point.tolist(), surface=np.asarray(surface).tolist(),
-                          source_offset=float(gap)))
+        proof.append(dict(ref=ref, triangle=int(again), material="glass.glow",
+                          sample=point.tolist(), surface=np.asarray(linked_surface).tolist(),
+                          source_offset=float(gap), source_surface_probe=np.asarray(surface).tolist()))
     assert contents.count("[[light]]") == 36
     profile.write_text(contents)
     for name in ("room71a0", "room71a1"):
@@ -59,8 +63,9 @@ def main():
     assert module.sha(lights) == module.sha(lab / "built/room71a1/room71a1.lights")
     receipt_path = HERE / "ROOM71A0_SMALL_GLOBE_SOURCE_20261024.json"
     receipt = json.loads(receipt_path.read_text())
-    receipt.update(status="private V7 36-source rig exported; native review pending",
-                   floor_surface_samples=proof, profile_sha256=module.sha(profile),
+    receipt.pop("floor_surface_samples", None)
+    receipt.update(status="private V8 36-source rig exported; remaining native review pending",
+                   floor_fixture_linked_samples=proof, profile_sha256=module.sha(profile),
                    lights_sha256=module.sha(lights), aliases_equal=True)
     receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps({"profile_sha256": receipt["profile_sha256"],

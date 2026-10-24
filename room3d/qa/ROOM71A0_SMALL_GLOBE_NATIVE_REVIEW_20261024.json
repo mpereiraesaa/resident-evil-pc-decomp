@@ -1,0 +1,279 @@
+{
+  "status": "private lighting candidate; camera-4 foreground floor shadow edge hold; not installed",
+  "source_profile_sha256": "c2985ff74b20f29614d3d0cb38c913049b0bcf0eb7ddd0cbb7d0ed3083cad4f8",
+  "owner_obj_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
+  "rig_sha256": "5ad97ad18612d17ddf72e4bb6e76e48eee13f5034234b5f44129139721211d07",
+  "provenance_sha256": "7ff434c67b2005f9f29983cdcfcb61896318b8caa8693ff83a5485e865c5dd95",
+  "cache": "room-v1-2db0cc86-83d509f9.bin",
+  "cache_sha256": "9606c5a5640eec8fd71b43ddac638a3137126b0b16d39fa0cd65d9aae1ae99fa",
+  "alias_rig_and_provenance_equal": true,
+  "native_cases": {
+    "v8-cams05": {
+      "passed": true,
+      "steps": 14,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0006.ppm": "8930d9d401ec9cf5308c241f83cae5aa16fe5240feff2079213ef4d2fc3a9d8b",
+        "gameplay-0010.ppm": "aab3742bee17053cf4245339c7d8441be16bf7669226e719d7de98cadbbe8c94"
+      }
+    },
+    "v8-cams12": {
+      "passed": true,
+      "steps": 14,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0006.ppm": "d355ddec9c91d10c7b57734d1554849b3f4b664a2e8c183df347a3e54cdc35fc",
+        "gameplay-0010.ppm": "9bfb6a5b7d093a20d747485b2c039e1f487c51f85d81275689daaa29180f6d90"
+      }
+    },
+    "v8-cams34": {
+      "passed": true,
+      "steps": 14,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          4,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0006.ppm": "f616c1e3fa5f5af4cb16e23034728e85270f8877ff83902b38ed4501fa12a725",
+        "gameplay-0010.ppm": "59e8ca3cda6036f19ac7b12ac1a97687b5b7b68f449859b814bf20d5657d7afc"
+      }
+    },
+    "v8-free0": {
+      "passed": true,
+      "steps": 10,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0008.ppm": "3080f873ae9c5ebcce231467f39aac502b265ee2387c1eb4400e45e1fbe4084c"
+      }
+    },
+    "v8-free12": {
+      "passed": true,
+      "steps": 14,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0008.ppm": "b4e87a44b6b5789183a49867ae2e2e53ab75d2cacd568cfe35a334b533816cfc",
+        "gameplay-0012.ppm": "317c5d483ef1d3b60252c56ee9064ce4754e89a361c47fa5456ed5e450401926"
+      }
+    },
+    "v8-jill-cams05": {
+      "passed": true,
+      "steps": 14,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          26,
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0006.ppm": "83f35b2565c21196243925a340a2152029f2031475d99809724b88e31735e3cf",
+        "gameplay-0010.ppm": "3bf8e7d11be6a42a9b09380a5a250a2eedc1222a8336efde2cfabf5bd5cba0f7"
+      }
+    },
+    "v8-move-chris": {
+      "passed": true,
+      "steps": 11,
+      "room_events": [
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          26,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "frame_sha256": {
+        "gameplay-0008.ppm": "066d6246568b931376eca3b10ca5d5bc2140e84150391098da27c8559c05987a"
+      }
+    }
+  },
+  "moving_chris": {
+    "start": [
+      22000,
+      0,
+      3500
+    ],
+    "last_observed": [
+      22000,
+      0,
+      14068
+    ],
+    "capture_free_segment_max_tick_ms": 35.585,
+    "named_capture_tick_ms": 96.082,
+    "gpu_max_ms_in_run": 3.635
+  },
+  "visual_review": "Six original camera views and three selected free globe views inspected full-size against decoded RC21A0..5 art. Source ambience and floor readability improved; lower-source bracket shadow smoothed. Camera 4 foreground floor shadow boundary is still stair-stepped in close crop.",
+  "owner_walk_report": "Revisit #29: Chris and Jill 43/43, zero findings on owner source/geometry.",
+  "remaining": [
+    "fix camera-4 floor shadow edge without source geometry edit or broad shader regression",
+    "repeat affected native views and bounded moving tick",
+    "Windows cross build and required tests after merging current main",
+    "fast-forward local main, install exact lighting files with temporary backup and hashes, post mailbox done"
+  ]
+}

@@ -108,6 +108,15 @@ class AuthoredSculptTests(unittest.TestCase):
         self.assertTrue((hi <= np.array([876, 2912, 876]) + 1e-6).all())
         self.assertAlmostEqual(lo[1], 0)
 
+    def test_eagle_v3_cradles_the_globe_below_its_equator(self):
+        m = importlib.import_module('sculpt_eagle_stand')
+        s = m.build_v3().validate()
+        V, F, _ = s.arrays()
+        self.assertAlmostEqual(V[:, 1].min(), 0)
+        self.assertEqual(V[:, 1].max(), 2380)                    # wing tips below the globe centre (2720)
+        self.assertGreaterEqual(m.globe_clearance(V, F), 30)    # no triangle within 30 of the sphere
+        self.assertLess(s.stats()['faces'], 12000)
+
     def test_the_other_sculpts_build(self):
         for module, args in (('sculpt_vase_bearer', ()), ('sculpt_eagle_stand', ()), ('sculpt_birds', ()),
                              ('sculpt_medallion', ()), ('sculpt_shield', ()), ('sculpt_crest', ()), ('sculpt_bust', ('long-hair',)),

@@ -1,5 +1,5 @@
 {
-  "status": "30-light operating-lens revision baked; Chris six fixed cameras passed, Jill/free/moving and owner main pending",
+  "status": "30-light operating-lens revision baked; Chris and Jill six fixed cameras and Chris three source-close views passed, moving and owner main pending",
   "owner_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
   "profile_sha256": "da2ccccc4765277af0bfcf093a4d885fae1218d7a2534ffc5f51f5cd02c3e742",
   "source_proof": [
@@ -279,5 +279,20 @@
     "native_contact_sha256": "9db3e191c386136dd8b79ccd2b3354c5d2bbca1cfdacdf1bc2242549268a9348",
     "original_contact_sha256": "aa30dc3d973e4a8e80cc11f60817f656d63ccc6f3f9e70261d417012e42ce67d",
     "visual_review": "All six source camera frames were compared full size with original RC5070..5. The shifted ceiling strips, red sign, green EXIT and pale operating lens light their respective source areas. Owner geometry/detail differences remain outside this lighting revision."
+  },
+  "native_jill_fixed": {
+    "commands": "30/30",
+    "cameras_seen": 6,
+    "mesh_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
+    "final_presented": "[profile-frames] ms: p50 16.71 p95 19.90 p99 20.69 max 23.45, over25ms 0/121",
+    "final_gpu_max_ms": 3.627,
+    "native_contact_sha256": "f29af3ad7380abcfdac8eb4074439996789439f8357a3fd82e3cac01b6486441"
+  },
+  "native_chris_free_sources": {
+    "commands": "18/18",
+    "views_seen": 3,
+    "final_presented": "[profile-frames] ms: p50 16.60 p95 18.78 p99 18.99 max 19.40, over25ms 0/121",
+    "native_contact_sha256": "11894151926731a87814169306a9f965aebcdb4cc6d5a603bdfb6f21f439152b",
+    "visual_review": "Operating lens glows white and lights the head and nearby wall/table; green EXIT face lights its double door; the shifted ceiling tubes remain white from a high free view. No black lighting corner or leak seen in these views."
   }
 }

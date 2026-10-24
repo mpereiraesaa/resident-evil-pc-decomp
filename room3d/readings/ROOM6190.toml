@@ -363,5 +363,5 @@ reach = 7000
 # Lights-off (dimmer) camera set over the same geometry: the runtime scales
 # the baked colours for these cameras (ratio of the originals' brightness).
 [shade]
-"2" = 0.17
-"3" = 0.13
+"2" = 0.008         # the runtime multiplies linear light before gamma: 0.17/0.13 read far brighter than RC1192/3
+"3" = 0.012         # (codex 2026-10-25: cam2 mean 23 vs source 5); these trial values match the near-black originals

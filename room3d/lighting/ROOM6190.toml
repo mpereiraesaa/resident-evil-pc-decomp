@@ -1,0 +1,177 @@
+# Study desk/window source rig; dark-camera shades verified against RC1192/3.
+inherit = "_MANSION"
+source = "ROOM6190"
+ambient = [0.090, 0.090, 0.110]
+exposure = 1.30
+fog = [0.000001, 0.018, 0.022, 0.036, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."window.0"]
+enabled = false
+
+[override."window.1"]
+enabled = false
+
+[override."object.14"]
+enabled = false
+
+[[light]]
+ref = "object.14.bulb.0"
+fixture_ref = "object.14"
+kind = "lamp"
+at = [4850.0, -1168.0, 8750.0]
+color = [1.0, 0.72, 0.45]
+intensity = 0.32
+range = 5200
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.14.bulb.1"
+fixture_ref = "object.14"
+kind = "lamp"
+at = [4879.4140625, -1180.5858154296875, 8750.0]
+color = [1.0, 0.72, 0.45]
+intensity = 0.32
+range = 5200
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.14.bulb.2"
+fixture_ref = "object.14"
+kind = "lamp"
+at = [4820.5859375, -1180.5858154296875, 8750.0]
+color = [1.0, 0.72, 0.45]
+intensity = 0.32
+range = 5200
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.14.bulb.3"
+fixture_ref = "object.14"
+kind = "lamp"
+at = [4850.0, -1180.5858154296875, 8779.4140625]
+color = [1.0, 0.72, 0.45]
+intensity = 0.32
+range = 5200
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.14.bulb.4"
+fixture_ref = "object.14"
+kind = "lamp"
+at = [4850.0, -1180.5858154296875, 8720.5859375]
+color = [1.0, 0.72, 0.45]
+intensity = 0.32
+range = 5200
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "window.0.pane.0"
+fixture_ref = "window.0"
+kind = "window"
+at = [2600.0, -3600.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.0.pane.1"
+fixture_ref = "window.0"
+kind = "window"
+at = [2600.0, -1850.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.0.pane.2"
+fixture_ref = "window.0"
+kind = "window"
+at = [3400.0, -3600.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.0.pane.3"
+fixture_ref = "window.0"
+kind = "window"
+at = [3400.0, -1850.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.0.pane.4"
+fixture_ref = "window.0"
+kind = "window"
+at = [3800.0, -3600.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.0.pane.5"
+fixture_ref = "window.0"
+kind = "window"
+at = [3800.0, -1850.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.1.pane.0"
+fixture_ref = "window.1"
+kind = "window"
+at = [6400.0, -3600.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "window.1.pane.1"
+fixture_ref = "window.1"
+kind = "window"
+at = [6400.0, -1850.0, 9094.0]
+color = [0.5, 0.68, 1.0]
+intensity = 0.16
+range = 6000
+radius = 180
+direction = [0, 0.22, -0.97]
+cone = 0.45
+flicker = 0.0

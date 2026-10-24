@@ -1,0 +1,111 @@
+{
+  "scope": "Shared authored-cloth exporter and QA capture-pose publication; keeper full-room material/native and mirror gates remain open",
+  "code_head": "c36d3270d8e82d4e9742c90f79723e8cc8f78467",
+  "main_merged": "da2aa0da8eee2a976ba93ebd8239ac88c08bfac7",
+  "room3d_suite": {
+    "tests": 911,
+    "seconds": 674.783,
+    "result": "pass",
+    "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "egl_device": 3,
+    "threads": {
+      "LP_NUM_THREADS": 2,
+      "OPENBLAS_NUM_THREADS": 1,
+      "OMP_NUM_THREADS": 1
+    },
+    "log_sha256": "1f9fba716c570ce4bb105634b0f7f0f55727ac1776943a2b88ffded3ad2c1df3",
+    "scope_note": "Started on 25396e7. While live, merged QA-only runtime/receipts and ROOM71C0 data; exporter tools and test code under discovery were unchanged. Post-merge 74 focused tests rechecked reading and QA changes."
+  },
+  "post_merge_tests": {
+    "tests": 74,
+    "result": "pass",
+    "log_sha256": "94cf9850cbe11564d1bb51e762107b1ebbf79204d51a0202a9ddf85ddf2aed7f"
+  },
+  "platform_boundary": "pass",
+  "windows_build": {
+    "result": "pass",
+    "log_sha256": "669d5addfcce177298deb01ded155928b9b191c1f07f2ca24464bf7c003d4d30",
+    "existing_mingw_drectve_warnings": true
+  },
+  "pe": {
+    "exe_sha256": "76e7505552deba5eb90d8de779bc41326f22493b125da7b997508557a4f6b4fe",
+    "sections": {
+      ".text": {
+        "raw_size": 4825600,
+        "sha256": "15b28e1d435fb353bfeb76c9fc01f8a60d96a4d02361866a4fa9f0fd920acb5d"
+      },
+      ".data": {
+        "raw_size": 62976,
+        "sha256": "d5b572dbf568da8670d206fe044a2a61dd5a43510114d11ba11f72073f123b3a"
+      },
+      ".rdata": {
+        "raw_size": 970240,
+        "sha256": "6ae29bc42f71ac3b024b10cc6dc1398b24b5bf65fed6625f2c18de4082758ca1"
+      },
+      "/4": {
+        "raw_size": 710144,
+        "sha256": "38b2ad4325f9e7dd81628fb650245b82e3f7a39e5238774073eca6a8f6d366d8"
+      },
+      ".bss": {
+        "raw_size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      ".idata": {
+        "raw_size": 9728,
+        "sha256": "4abaa5c59919cc33b44de77791b591308badaa129e2a94b9632c2d748392f5e5"
+      },
+      ".CRT": {
+        "raw_size": 512,
+        "sha256": "25860427396e33dc1718e1ef2603dfe9a9801aaa29bf755932838ca3619422d7"
+      },
+      ".tls": {
+        "raw_size": 512,
+        "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+      },
+      ".reloc": {
+        "raw_size": 142336,
+        "sha256": "030699f897a5cb15c8a2d71307002bead2b582d8da7348c5eccf8d000d963aee"
+      },
+      "/14": {
+        "raw_size": 3584,
+        "sha256": "bea5781bb3e1e2ea956e68c180fade93341e75afde123ea8221bfd1d5ab4d39a"
+      },
+      "/29": {
+        "raw_size": 214528,
+        "sha256": "9b2e12042e721e577740b7119ce537b2bb595c84d47d970d8e45ee52c730fb42"
+      },
+      "/41": {
+        "raw_size": 39936,
+        "sha256": "4ba79f3f441fc50365869c7dd3bef37e3a59f63628440044d2e06313c650647f"
+      },
+      "/55": {
+        "raw_size": 91136,
+        "sha256": "97d05297e4316c993a1f3f03548d06c0141dc8d94d8eb3f9d07278b36b077a39"
+      },
+      "/67": {
+        "raw_size": 2560,
+        "sha256": "7ddf8563077028a1f32da79761b26fade5206f5bd06db94b6ed629894a095fcf"
+      },
+      "/78": {
+        "raw_size": 25088,
+        "sha256": "5427e24045707aa43a48a8e39d4c342a2f89d2b373f1d00c77993190b48fa24c"
+      },
+      "/94": {
+        "raw_size": 91136,
+        "sha256": "86f47fe8ae91defbd73c9492a37a16ff5ec6aa4e0d5c37077f82ca940d518a7f"
+      },
+      "/110": {
+        "raw_size": 4608,
+        "sha256": "6a5c90a98c771e4626df805097d45c1e8f64c80f4e93b35dd791d7345c7a7597"
+      }
+    },
+    "all_section_payloads_identical": true
+  },
+  "native_evidence": "All current PE section payloads equal the previously native-reviewed 0837773f capture-fix build; no new native run claimed.",
+  "private_bedding": "Private branch 08adc48 binds both variants and records actual exporter and three transient checker reviews; not yet installed or full-room-approved.",
+  "limitations": [
+    "Mirrors still require runtime integration and native/performance checks.",
+    "Statue V4 native/material/orbit review remains open.",
+    "Default OBJ fixture and malformed-request controls passed; final cloth materials not approved."
+  ]
+}

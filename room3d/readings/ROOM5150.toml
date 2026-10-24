@@ -6,6 +6,40 @@ room = "ROOM5150"
 title = "Heliport lift"
 seed = 5210
 
+# Materials first (build/qa-kit/GAME_GOAL.md): the cage is pale steel
+# chain-link over the dark shaft (lab-cage-pale, new in build/texgen/cage5100.py), the shaft's west wall bare lab-wall concrete, the floor two
+# pale steel plates at the north end and a slatted grate over the rest
+# (build/texgen/room5150.py), armour-steel posts and rails. No HD art: drawn
+# from the USA original's camera 0.
+static_paint = true
+static_gain = 1.8
+[[exemplar]]        # the cage mesh: pale chain-link over the dark shaft
+material = "grating"
+texture = "lab-cage-pale"
+tile = 2400
+gain = 0.9
+[[exemplar]]        # the shaft's west wall: bare pale concrete
+material = "concrete"
+texture = "lab-wall"
+tile = 3000
+gain = 0.75
+[[exemplar]]        # the dark shaft walls
+material = "soot"
+texture = "black-enamel"
+tile = 800
+gain = 0.5
+[[exemplar]]        # the floor plates: pale scuffed steel
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 2200
+gain = 0.8
+grout = { width = 14, color = [60, 58, 54], every = 2250, tones = 0.03 }
+[[exemplar]]        # posts, rails
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+
 [shell]
 floor = 0
 ceiling = -9000
@@ -21,9 +55,10 @@ trim = "steel"
 cell = 600
 
 [materials]
-concrete = { color = [0.42, 0.44, 0.44], stains = 0.5 }
-"concrete.floor" = { color = [0.52, 0.50, 0.46], stains = 0.4 }
-"concrete.ceiling" = { color = [0.26, 0.28, 0.28], stains = 0.3 }
+concrete = [0.42, 0.44, 0.44]
+soot = [0.06, 0.06, 0.06]
+"concrete.floor" = [0.52, 0.50, 0.46]
+"concrete.ceiling" = [0.26, 0.28, 0.28]
 "door.lab" = [0.50, 0.46, 0.40]
 "double_door.lab" = [0.52, 0.50, 0.46]
 steel = [0.60, 0.62, 0.64]
@@ -69,8 +104,26 @@ color = [1.0, 0.94, 0.82]
 strength = 0.8
 reach = 5000
 
-[[object]]          # grated plate in the middle of the floor
+[[object]]          # the slatted grate over the south two thirds of the floor (cam 0)
+kind = "rug"
+box = [2466, 1836, 6984, 5300]
+picture = "gh-slats-5150"
+material = "concrete.floor"
+art_light = true
+[[object]]          # the striped hazard plate on the north mesh near its east end (cam 0)
 kind = "box"
-box = [3100, 2800, 6300, 6300]
-top = -12
-material = "grating"
+box = [5900, 7100, 6700, 7140]
+top = -3200
+bottom = -2500
+material = "steel"
+omit = []
+art_faces = ["south"]
+picture = "gh-hazard-5150"
+[[object]]          # the cage's top rail and mid rail round its four sides
+kind = "pipe"
+segments = 16
+from = [2600, -3400, 2000]
+to = [2600, -3400, 2000]
+via = [[6850, -3400, 2000], [6850, -3400, 7000], [2600, -3400, 7000]]
+radius = 60
+material = "steel"

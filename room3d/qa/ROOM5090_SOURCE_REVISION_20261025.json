@@ -1,5 +1,5 @@
 {
-  "status": "source-bound lens revision; bake/native review pending",
+  "status": "11-light lens revision baked; Chris fixed cameras passed; paired/free/moving review pending",
   "owner_obj_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
   "profile_sha256": "432553221e8b034be7e4d9a17d0ccbd5ee77b0277646ae108e3d9619a391e5a3",
   "source_proof": [
@@ -97,5 +97,16 @@
       "source_offset": 2.0000106148097827
     }
   ],
-  "lights": 11
+  "lights": 11,
+  "lights_sha256": "31462b342a204ef0484c07b811ec215e99cbf32766d4f93249c2418e21b39326",
+  "cache_name": "room-v1-908cf774-9eb69fd6.bin",
+  "cache_sha256": "b5575a2f1ef5a31da4904e1a3505ddd2fbcc9fdefafd642e84be091b195be865",
+  "owner_reading_sha256": "bdbcc44d502b604f84ee09b1b5926ab45fda677b57598cab5c2c8568778ccff0",
+  "native_chris_fixed": {
+    "commands": "22/22",
+    "cameras_seen": 4,
+    "mesh_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+    "final_presented": "[profile-frames] ms: p50 16.64 p95 18.44 p99 19.25 max 20.18, over25ms 0/121",
+    "contact_sha256": "06dfa36803cfe286b14c18887a0a601152aeb683f28afc1cbc1bfaf9e457dc19"
+  }
 }

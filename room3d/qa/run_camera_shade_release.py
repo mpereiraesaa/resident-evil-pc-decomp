@@ -56,6 +56,13 @@ commands = {
 }
 running = {}
 streams = []
+available = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines()
+                     if line.startswith('MemAvailable:'))) * 1024
+record['mem_available_before_children'] = available
+if available < 8 * 1024**3:
+    record.update(status='terminal', exit_code=2, error='Need at least8GiB MemAvailable before heavy validation')
+    save()
+    raise SystemExit(2)
 try:
     for name, command in commands.items():
         log = Q/(name+'.log')
@@ -83,3 +90,5 @@ try:
 finally:
     for stream in streams:
         stream.close()
+
+raise SystemExit(record['exit_code'])

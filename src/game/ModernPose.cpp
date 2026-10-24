@@ -13,6 +13,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
+#include <vector>
 
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
 
@@ -528,6 +530,146 @@ void ApplyRagdoll(Entity* e, const Ragdoll& r) {
 
 bool LocateBody(Entity* e, float out[3]) { return ModernPose_BodyCentre(e, out); }
 
+// ------------------------------------------------------- HD locomotion --
+// <RE1_HD_MODELS_DIR>/char1N.r1anim (tools/hd_locomotion.py): the HD
+// Remaster walk/run as 18 character-frame points per frame. While the
+// original walk or run plays, the drawn player skeleton is bent toward it -
+// original bone lengths, root and speed; only the displayed pose changes.
+enum LocoPoint { kWaist, kNeck, kHead, kLsh, kLelb, kLwr, kRsh, kRelb, kRwr,
+                 kPelvis, kLhip, kLknee, kLank, kLtoe, kRhip, kRknee, kRank, kRtoe, kLocoPoints };
+struct LocoClip { unsigned int anim, ogFrames, frames; float offset; std::vector<float> pts; };
+struct LocoSet { bool loaded; std::vector<LocoClip> clips; };
+LocoSet s_loco[2];                       // Chris, Jill
+float s_locoWeight = 0;
+double s_locoTime = -1;
+
+bool LocoOn() { static int on = -1; if (on < 0) on = Enabled("RE1_HD_LOCOMOTION"); return on != 0; }
+
+const LocoSet& LoadLoco(int who) {
+    LocoSet& set = s_loco[who];
+    if (set.loaded) return set;
+    set.loaded = true;
+    const char* hd = std::getenv("RE1_HD_MODELS");
+    const char* dir = std::getenv("RE1_HD_MODELS_DIR");
+    if (!dir || !dir[0] || (hd && hd[0] == '0')) return set;
+    char path[1024];
+    std::snprintf(path, sizeof path, "%s/char1%d.r1anim", dir, who);
+    FILE* f = std::fopen(path, "rb");
+    if (!f) return set;
+    char magic[8];
+    unsigned int count = 0;
+    bool ok = std::fread(magic, 1, 8, f) == 8 && std::memcmp(magic, "R1ANIM01", 8) == 0 &&
+              std::fread(&count, 4, 1, f) == 1 && count <= 16;
+    for (unsigned int c = 0; ok && c < count; ++c) {
+        unsigned int tag, anim, og, frames, points;
+        float offset;
+        ok = std::fread(&tag, 4, 1, f) == 1 && std::fread(&anim, 4, 1, f) == 1 && std::fread(&og, 4, 1, f) == 1 &&
+             std::fread(&offset, 4, 1, f) == 1 && std::fread(&frames, 4, 1, f) == 1 && std::fread(&points, 4, 1, f) == 1 &&
+             points == kLocoPoints && frames > 1 && frames < 1000 && og > 1 && og < 1000;
+        if (!ok) break;
+        LocoClip clip = {anim, og, frames, offset, std::vector<float>((size_t)frames * points * 3)};
+        ok = std::fread(clip.pts.data(), sizeof(float), clip.pts.size(), f) == clip.pts.size();
+        if (ok) set.clips.push_back(clip);
+    }
+    std::fclose(f);
+    if (!ok) set.clips.clear();
+    std::fprintf(stderr, "RE1_HD_LOCOMOTION: %s %s (%u clips)\n", ok ? "loaded" : "rejected", path, (unsigned)set.clips.size());
+    return set;
+}
+
+// The HD point (x left, y up, z forward) at phase ph of a clip, linearly
+// between frames.
+V3 LocoPointAt(const LocoClip& c, float ph, int point) {
+    const float x = ph * c.frames;
+    const int a = (int)x % (int)c.frames, b = (a + 1) % (int)c.frames;
+    const float t = x - std::floor(x);
+    const float* pa = &c.pts[((size_t)a * kLocoPoints + point) * 3];
+    const float* pb = &c.pts[((size_t)b * kLocoPoints + point) * 3];
+    return {pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t};
+}
+
+// Bend the player's displayed skeleton (player rig: 0 torso, 1 head,
+// 2 pelvis, 3-5 / 6-8 left / right leg, 9-11 / 12-14 left / right arm)
+// toward the HD pose. Returns true when it wrote the matrices.
+bool ApplyLocomotion(Entity* e, double now) {
+    if (!LocoOn() || e->jointCount < 15) return false;
+    const int who = g_playerEntity.id & 1;
+    const LocoSet& set = LoadLoco(who);
+    const LocoClip* clip = nullptr;
+    if (g_playerEntity.animationId == 1)
+        for (const LocoClip& c : set.clips)
+            if (c.anim == g_playerEntity.attackAnim && g_playerEntity.animation_frame_id < c.ogFrames) clip = &c;
+    const float dt = s_locoTime < 0 ? 0.0f : (float)std::fmin(0.1, std::fmax(0.0, now - s_locoTime));
+    s_locoTime = now;
+    s_locoWeight = std::fmin(1.0f, std::fmax(0.0f, s_locoWeight + (clip ? dt : -dt) / 0.15f));
+    if (!clip || s_locoWeight <= 0.0f) { if (!clip) s_locoWeight = 0; return false; }
+    const float w = s_locoWeight * s_locoWeight * (3 - 2 * s_locoWeight);
+    float ph = (float)g_playerEntity.animation_frame_id / clip->ogFrames + clip->offset;
+    ph -= std::floor(ph);
+    // the character's frame in world space (Y down): heading t faces (cos t, -sin t)
+    const float a = (g_playerEntity.directionAngle & 4095) * (6.2831853f / 4096.0f);
+    const V3 fwd = {std::cos(a), 0, -std::sin(a)}, left = {std::sin(a), 0, std::cos(a)}, up = {0, -1, 0};
+    auto world = [&](V3 h) { return left * h.x + up * h.y + fwd * h.z; };
+    auto dir = [&](int from, int to) { return Unit(world(LocoPointAt(*clip, ph, to) - LocoPointAt(*clip, ph, from))); };
+    static const int kParent[15] = {-1, 0, 0, 2, 3, 4, 2, 6, 7, 0, 9, 10, 0, 12, 13};
+    V3 og[15], p[15];
+    M3 C[15];
+    for (int j = 0; j < 15; ++j) { og[j] = T(e->jointsStructs[j].world); C[j] = FlipRows(FromRaw(e->jointsStructs[j].world)); }
+    auto len = [&](int j) { return Len(og[j] - og[kParent[j]]); };
+    p[0] = og[0];
+    p[2] = og[2];
+    p[1] = p[0] + dir(kWaist, kNeck) * len(1);
+    const int armL[4] = {kLsh, kLelb, kLwr, kWaist}, armR[4] = {kRsh, kRelb, kRwr, kWaist};
+    p[9] = p[0] + dir(kWaist, kLsh) * len(9);
+    p[10] = p[9] + dir(armL[0], armL[1]) * len(10);
+    p[11] = p[10] + dir(armL[1], armL[2]) * len(11);
+    p[12] = p[0] + dir(kWaist, kRsh) * len(12);
+    p[13] = p[12] + dir(armR[0], armR[1]) * len(13);
+    p[14] = p[13] + dir(armR[1], armR[2]) * len(14);
+    p[3] = p[2] + dir(kPelvis, kLhip) * len(3);
+    p[4] = p[3] + dir(kLhip, kLknee) * len(4);
+    p[5] = p[4] + dir(kLknee, kLank) * len(5);
+    p[6] = p[2] + dir(kPelvis, kRhip) * len(6);
+    p[7] = p[6] + dir(kRhip, kRknee) * len(7);
+    p[8] = p[7] + dir(kRknee, kRank) * len(8);
+    // keep the feet on the original's ground: the lowest foot lands where the
+    // original's lowest foot is (Y down: lowest = largest y)
+    const float drop = std::fmax(og[5].y, og[8].y) - std::fmax(p[5].y, p[8].y);
+    for (int j = 0; j < 15; ++j) p[j].y += drop;
+    // rotations since the original pose: torso and pelvis from their frames,
+    // limbs from their bones, hands/head with their parents, feet toward the toes
+    M3 Q[15];
+    Q[0] = Mul(Frame(p[9] - p[12], p[1] - p[0]), Transpose(Frame(og[9] - og[12], og[1] - og[0])));
+    Q[1] = Q[0];
+    const V3 hipMid = (p[3] + p[6]) * 0.5f, ogHipMid = (og[3] + og[6]) * 0.5f;
+    Q[2] = Mul(Frame(p[3] - p[6], p[2] - hipMid), Transpose(Frame(og[3] - og[6], og[2] - ogHipMid)));
+    const int chain[12] = {9, 10, 11, 12, 13, 14, 3, 4, 5, 6, 7, 8};
+    for (int j : chain) {
+        const M3 parent = Q[kParent[j]];
+        const bool leaf = j == 11 || j == 14 || j == 5 || j == 8;
+        if (!leaf) {
+            const V3 b0 = MulV(parent, og[j + 1] - og[j]), b = p[j + 1] - p[j];
+            Q[j] = Len(b0) > 1 && Len(b) > 1 ? Mul(Arc(Unit(b0), Unit(b)), parent) : parent;
+        } else if (j == 5 || j == 8) {
+            // the foot's forward (its local x) turned to the HD ankle->toe line
+            const V3 f0 = Unit(MulV(parent, V3{C[j].r[0][0], C[j].r[1][0], C[j].r[2][0]}));
+            const V3 f = j == 5 ? dir(kLank, kLtoe) : dir(kRank, kRtoe);
+            Q[j] = Len(f0) > 0.5f && Len(f) > 0.5f ? Mul(Arc(f0, f), parent) : parent;
+        } else {
+            Q[j] = parent;
+        }
+    }
+    const Q4 id = {1, 0, 0, 0};
+    for (int j = 0; j < 15; ++j) {
+        const M3 q = w >= 1 ? Q[j] : MatOf(Slerp(id, QuatOf(Q[j]), w));
+        MATRIX& m = e->jointsStructs[j].world;
+        ToRaw(FlipRows(Mul(q, C[j])), m);
+        const V3 t = og[j] + (p[j] - og[j]) * w;
+        m.t[0] = (int)std::lrint(t.x); m.t[1] = (int)std::lrint(t.y); m.t[2] = (int)std::lrint(t.z);
+    }
+    return true;
+}
+
 }  // namespace
 
 void ModernPose_Reset(void) {
@@ -626,6 +768,8 @@ void ModernPose_Push(Entity* e) {
             s.shown = game;
         }
     }
+    // the player's walk and run drawn with the HD Remaster cycles
+    if (!enemy && !s.rag.active && ApplyLocomotion(e, now)) s.pushed = true;
     s.prevGame = game;
     for (int j = 0; j < n; ++j) s.prevWorld[j] = T(s.saved[j]);
     s.prevRoot = root.t;

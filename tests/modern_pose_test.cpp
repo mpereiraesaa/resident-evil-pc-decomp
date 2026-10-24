@@ -7,6 +7,8 @@
 #include <cassert>
 #include <cstdio>
 #include <vector>
+#include <string>
+#include <unistd.h>
 
 PlayerEntity g_playerEntity = {};
 BioCardLayout g_BioCard = {};
@@ -195,10 +197,90 @@ static void TestCrossfade() {
     for (int j = 0; j < 15; ++j) assert(std::memcmp(&s_shown[j], &s_joints[j].world, sizeof(MATRIX)) == 0);
 }
 
+// The player's walk drawn with an HD cycle: arms hanging and knees forward
+// in the file, a T-posed original; the drawn pose follows the file with the
+// original's bone lengths and ground, and the game's matrices come back.
+static void TestHdLocomotion() {
+    ModernPose_Reset();
+    static JointStruct pj[15];
+    static const float kP[15][3] = {
+        {0, -1000, 0}, {0, -1400, 0}, {0, -1000, 0},
+        {0, -900, 120}, {0, -500, 120}, {0, -100, 120},
+        {0, -900, -120}, {0, -500, -120}, {0, -100, -120},
+        {0, -1350, 250}, {0, -1350, 500}, {0, -1350, 700},
+        {0, -1350, -250}, {0, -1350, -500}, {0, -1350, -700}};
+    for (int j = 0; j < 15; ++j) {
+        std::memset(&pj[j].world, 0, sizeof(MATRIX));
+        pj[j].world.m[0][0] = pj[j].world.m[1][1] = pj[j].world.m[2][2] = 4096;
+        for (int k = 0; k < 3; ++k) pj[j].world.t[k] = (int)kP[j][k];
+    }
+    // an HD file: one clip for walk (anim 2), every frame the same pose
+    const float pts[18][3] = {
+        {0, 1.0f, 0}, {0, 1.4f, 0}, {0, 1.5f, 0},
+        {0.15f, 1.35f, 0}, {0.17f, 1.05f, 0}, {0.18f, 0.8f, 0.05f},
+        {-0.15f, 1.35f, 0}, {-0.17f, 1.05f, 0}, {-0.18f, 0.8f, 0.05f},
+        {0, 1.0f, 0}, {0.09f, 0.9f, 0}, {0.09f, 0.5f, 0.2f}, {0.09f, 0.1f, 0.1f}, {0.09f, 0.05f, 0.25f},
+        {-0.09f, 0.9f, 0}, {-0.09f, 0.5f, 0.2f}, {-0.09f, 0.1f, 0.1f}, {-0.09f, 0.05f, 0.25f}};
+    char dir[] = "/tmp/r1animXXXXXX";
+    assert(mkdtemp(dir));
+    std::string path = std::string(dir) + "/char10.r1anim";
+    FILE* f = std::fopen(path.c_str(), "wb");
+    const unsigned int head[2] = {0, 1};
+    std::fwrite("R1ANIM01", 1, 8, f); std::fwrite(&head[1], 4, 1, f);
+    const unsigned int tag = 1, anim = 2, og = 10; const float offset = 0; const unsigned int frames = 4, points = 18;
+    std::fwrite(&tag, 4, 1, f); std::fwrite(&anim, 4, 1, f); std::fwrite(&og, 4, 1, f);
+    std::fwrite(&offset, 4, 1, f); std::fwrite(&frames, 4, 1, f); std::fwrite(&points, 4, 1, f);
+    for (unsigned int k = 0; k < frames; ++k) std::fwrite(pts, sizeof pts, 1, f);
+    std::fclose(f);
+    setenv("RE1_HD_MODELS_DIR", dir, 1);
+    Entity* e = (Entity*)&g_playerEntity;
+    g_playerEntity = {};
+    g_playerEntity.jointsStructs = pj;
+    g_playerEntity.jointCount = 15;
+    g_playerEntity.animationId = 1;
+    g_playerEntity.directionAngle = 0;            // facing +x; the left side is +z
+    g_playerEntity.scaMatrixData.localMatrix.m[0][0] = g_playerEntity.scaMatrixData.localMatrix.m[1][1] =
+        g_playerEntity.scaMatrixData.localMatrix.m[2][2] = 4096;
+    MATRIX shown[15];
+    auto draw = [&]() {
+        s_now += 1.0 / 30;
+        ModernPose_Push(e);
+        for (int j = 0; j < 15; ++j) shown[j] = pj[j].world;
+        ModernPose_Pop(e);
+    };
+    g_playerEntity.attackAnim = 0;                // standing: untouched
+    draw();
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&shown[j], &pj[j].world, sizeof(MATRIX)) == 0);
+    g_playerEntity.attackAnim = 2;                // walking
+    for (int i = 0; i < 10; ++i) { g_playerEntity.animation_frame_id = (unsigned char)i; draw(); }
+    auto P = [&](int j) { return V3{(float)shown[j].t[0], (float)shown[j].t[1], (float)shown[j].t[2]}; };
+    // arms hang: elbow straight below the shoulder, bone length kept (250)
+    assert(std::fabs(Len(P(10) - P(9)) - 250) < 3 && P(10).y - P(9).y > 240);
+    // knees forward (+x), left leg on the left (+z), thigh length kept (~403)
+    assert(P(4).x > 150 && P(4).z > 100 && P(7).z < -100);
+    assert(std::fabs(Len(P(4) - P(3)) - Len(V3{0, 400, 120} - V3{0, 0, 120})) < 3);
+    // the lowest foot stays on the original's ground (y -100)
+    assert(std::fabs(std::fmax(P(5).y, P(8).y) - (-100)) < 2);
+    // rotations stay rotations
+    for (int c = 0; c < 3; ++c)
+        assert(std::fabs(std::sqrt((float)shown[10].m[0][c] * shown[10].m[0][c] + (float)shown[10].m[1][c] * shown[10].m[1][c] +
+                                   (float)shown[10].m[2][c] * shown[10].m[2][c]) - 4096) < 40);
+    // the game's own matrices are untouched
+    for (int j = 0; j < 15; ++j) assert(pj[j].world.t[1] == (int)kP[j][1]);
+    // stopping fades back to the original
+    g_playerEntity.attackAnim = 0;
+    for (int i = 0; i < 8; ++i) draw();
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&shown[j], &pj[j].world, sizeof(MATRIX)) == 0);
+    unsetenv("RE1_HD_MODELS_DIR");
+    std::remove(path.c_str());
+    rmdir(dir);
+}
+
 int main() {
     TestRagdollFallsAndSettles();
     TestNoRagdollForOthers();
     TestCrossfade();
+    TestHdLocomotion();
     std::printf("modern_pose_test: ok\n");
     return 0;
 }

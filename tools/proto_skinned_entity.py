@@ -714,6 +714,71 @@ def orient_outward(V, F):
     return F[:, [0, 2, 1]] if vol < 0 else F
 
 
+def uv_islands_of(uvs, j):
+    """Texture island id per original triangle of part j: triangles that share
+    an edge in UV space (same page row) belong together."""
+    rows = uvs[j]
+    parent = list(range(len(rows)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    edges = {}
+    for t, r in enumerate(rows):
+        if r is None:
+            continue
+        e, uv3, row = r
+        key = [tuple(np.round(uv3[c] * 4096).astype(int)) for c in range(3)]
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            k = (e, row, min(key[a], key[b]), max(key[a], key[b]))
+            if k in edges:
+                parent[find(t)] = find(edges[k])
+            else:
+                edges[k] = t
+    return [find(t) for t in range(len(rows))]
+
+
+def clean_texture_sources(F, fc, face_part, face_tri, part_tris, uvs, part_trees, samp_part, samp_tri, skinned,
+                          passes=3):
+    """A face whose source sits on another texture island than most of its
+    neighbours (a stray shirt texel on a shoulder pad, a ragged seam) takes
+    the nearest triangle of the neighbours' island instead."""
+    islands = {j: uv_islands_of(uvs, j) for j in skinned if uvs[j] is not None}
+    label = np.array([(int(face_part[f]), islands[int(face_part[f])][int(face_tri[f])]) for f in range(len(F))])
+    adj = [[] for _ in range(len(F))]
+    owner = {}
+    for f, tri in enumerate(F):
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            k = (min(tri[a], tri[b]), max(tri[a], tri[b]))
+            if k in owner:
+                adj[f].append(owner[k]); adj[owner[k]].append(f)
+            else:
+                owner[k] = f
+    for _ in range(passes):
+        changed = 0
+        for f in range(len(F)):
+            if len(adj[f]) < 2:
+                continue
+            nl = [tuple(label[g]) for g in adj[f]]
+            best = max(set(nl), key=nl.count)
+            if nl.count(best) < 2 or best == tuple(label[f]):
+                continue
+            j, isl = best
+            # nearest triangle of that island
+            tris = [t for t in range(len(part_tris[j])) if islands[j][t] == isl and uvs[j][t] is not None]
+            if not tris:
+                continue
+            cent = part_tris[j][tris].mean(1)
+            t = tris[int(np.argmin(np.linalg.norm(cent - fc[f], axis=1)))]
+            face_part[f], face_tri[f] = j, t
+            label[f] = (j, isl)
+            changed += 1
+        if not changed:
+            break
+
+
 def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.0, band=60.0):
     from scipy.ndimage import gaussian_filter
     from scipy.spatial import cKDTree
@@ -871,6 +936,7 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
                         bp, bt = j, t
                         break
             face_part[f], face_tri[f] = bp, bt
+        clean_texture_sources(F, fc, face_part, face_tri, part_tris, uvs, part_trees, samp_part, samp_tri, skinned)
         # per-corner engine UV: each corner projected along the face normal onto
         # the source triangle's plane, clamped inside it (stays in its island)
         corner_uv = np.zeros((len(F), 3, 2))

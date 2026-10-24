@@ -740,40 +740,105 @@ def uv_islands_of(uvs, j):
     return [find(t) for t in range(len(rows))]
 
 
-def clean_texture_sources(F, fc, face_part, face_tri, part_tris, uvs, part_trees, samp_part, samp_tri, skinned,
-                          passes=3):
-    """A face whose source sits on another texture island than most of its
-    neighbours (a stray shirt texel on a shoulder pad, a ragged seam) takes
-    the nearest triangle of the neighbours' island instead."""
-    islands = {j: uv_islands_of(uvs, j) for j in skinned if uvs[j] is not None}
-    label = np.array([(int(face_part[f]), islands[int(face_part[f])][int(face_tri[f])]) for f in range(len(F))])
-    adj = [[] for _ in range(len(F))]
-    owner = {}
+def island_colours(uvs, islands, tex, rows):
+    """Mean atlas colour of every texture island, {(part, island): rgb}."""
+    H, W = tex.shape[:2]
+    acc = {}
+    for j, isl in islands.items():
+        for t, r in enumerate(uvs[j]):
+            if r is None:
+                continue
+            _, uv3, row = r
+            u, v = uv3.mean(0)
+            x = int(np.clip((row + u) / rows * W, 0, W - 1))
+            y = int(np.clip(v * H, 0, H - 1))
+            acc.setdefault((j, isl[t]), []).append(tex[y, x, :3])
+    return {k: np.mean(c, 0) for k, c in acc.items()}
+
+
+def split_texture_seams(V, F, face_part, face_tri, islands, colour, min_len, min_contrast):
+    """Split the faces on both sides of every border between texture islands
+    of different colour (a shoulder pad on a shirt, a sleeve on an arm; two
+    islands of the same cloth are left alone), edges longer than min_len only:
+    a face with three split edges becomes four, two three, one two, so the
+    mesh stays watertight."""
+    label = [(int(face_part[f]), islands[int(face_part[f])][int(face_tri[f])]) for f in range(len(F))]
+    owner, mark = {}, set()
     for f, tri in enumerate(F):
         for a, b in ((0, 1), (1, 2), (2, 0)):
             k = (min(tri[a], tri[b]), max(tri[a], tri[b]))
-            if k in owner:
-                adj[f].append(owner[k]); adj[owner[k]].append(f)
-            else:
-                owner[k] = f
+            if (k in owner and label[owner[k]] != label[f]
+                    and np.linalg.norm(colour[label[owner[k]]] - colour[label[f]]) > min_contrast):
+                for g in (owner[k], f):
+                    for c, d in ((0, 1), (1, 2), (2, 0)):
+                        e = (min(F[g][c], F[g][d]), max(F[g][c], F[g][d]))
+                        if np.linalg.norm(V[e[0]] - V[e[1]]) > min_len:
+                            mark.add(e)
+            owner.setdefault(k, f)
+    V = list(V)
+    mid = {}
+
+    def m(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in mid:
+            mid[k] = len(V)
+            V.append(0.5 * (V[a] + V[b]))
+        return mid[k]
+    out = []
+    for tri in F:
+        cut = [(min(tri[a], tri[b]), max(tri[a], tri[b])) in mark for a, b in ((0, 1), (1, 2), (2, 0))]
+        n = sum(cut)
+        if n == 0:
+            out.append(tuple(tri))
+            continue
+        if n == 3:
+            a, b, c = tri
+            ab, bc, ca = m(a, b), m(b, c), m(c, a)
+            out += [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]
+            continue
+        # rotate: one split edge to (a, b), or the one kept edge to (c, a)
+        r = cut.index(True) if n == 1 else (cut.index(False) + 1) % 3
+        a, b, c = tri[r], tri[(r + 1) % 3], tri[(r + 2) % 3]
+        if n == 1:
+            ab = m(a, b)
+            out += [(a, ab, c), (ab, b, c)]
+        else:
+            ab, bc = m(a, b), m(b, c)
+            out += [(ab, b, bc), (a, ab, bc), (a, bc, c)]
+    return np.array(V, float), np.array(out, np.int64)
+
+
+def clean_texture_sources(fc, fn, area, face_part, face_tri, part_tris, uvs, islands, radius=28.0, passes=3):
+    """A face whose source sits on another texture island than most of the
+    surface around it (a stray shirt texel on a shoulder pad, the ragged
+    stair-step where the collar meets the neck) takes the nearest triangle of
+    the surrounding island instead. The vote is over the faces within radius
+    that face the same way, weighted by area, so a patch a few faces wide is
+    absorbed and island borders come out smooth; a face only moves when its
+    own island holds less than a third of the vote."""
+    from scipy.spatial import cKDTree
+    keys = [(int(face_part[f]), islands[int(face_part[f])][int(face_tri[f])]) for f in range(len(fc))]
+    near = cKDTree(fc).query_ball_point(fc, radius)
     for _ in range(passes):
         changed = 0
-        for f in range(len(F)):
-            if len(adj[f]) < 2:
-                continue
-            nl = [tuple(label[g]) for g in adj[f]]
-            best = max(set(nl), key=nl.count)
-            if nl.count(best) < 2 or best == tuple(label[f]):
+        for f in range(len(fc)):
+            votes, total = {}, 0.0
+            for g in near[f]:
+                if float(fn[g] @ fn[f]) < 0.3:
+                    continue
+                votes[keys[g]] = votes.get(keys[g], 0.0) + area[g]
+                total += area[g]
+            best = max(votes, key=votes.get)
+            if best == keys[f] or votes.get(keys[f], 0.0) >= total / 3:
                 continue
             j, isl = best
-            # nearest triangle of that island
             tris = [t for t in range(len(part_tris[j])) if islands[j][t] == isl and uvs[j][t] is not None]
             if not tris:
                 continue
             cent = part_tris[j][tris].mean(1)
-            t = tris[int(np.argmin(np.linalg.norm(cent - fc[f], axis=1)))]
-            face_part[f], face_tri[f] = j, t
-            label[f] = (j, isl)
+            face_part[f] = j
+            face_tri[f] = tris[int(np.argmin(np.linalg.norm(cent - fc[f], axis=1)))]
+            keys[f] = best
             changed += 1
         if not changed:
             break
@@ -875,68 +940,84 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     samp_tri = np.concatenate(samp_tri)
     tree_all = cKDTree(samp_P)
     part_trees = [cKDTree(samp_P[samp_part == j]) if j in skinned else None for j in range(emd.joint_count)]
+    islands = {j: uv_islands_of(uvs, j) for j in skinned if uvs[j] is not None}
+    colour = island_colours(uvs, islands, tex, rows)
+    contrast = 0.15 * float(tex[..., :3].max())
     out_meshes = []
     for name, V, F in meshes:
-        N = vertex_normals(V, F)
-        fc = V[F].mean(1)
-        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-        fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9)
-        dd, ii = tree_all.query(fc, k=64)
-        face_part = np.zeros(len(F), np.int64)
-        face_tri = np.zeros(len(F), np.int64)
-        for f in range(len(F)):
-            # Texture source: the original triangle hit by the line through the
-            # face centre along its normal (cage-style projection, as a baker
-            # does); nearest-point picks the adjacent side near box corners.
-            cands = []
-            seen = set()
-            for s_i in ii[f]:
-                j, t = int(samp_part[s_i]), int(samp_tri[s_i])
-                if (j, t) in seen or (name == "hem" and j != hem) or uvs[j] is None or uvs[j][t] is None:
-                    continue
-                seen.add((j, t))
-                cands.append((j, t))
-            best, bp, bt = None, None, None
-            for j, t in cands:
-                q = part_tris[j][t]
-                tn = np.cross(q[1] - q[0], q[2] - q[0])
-                denom = float(tn @ fn[f])
-                if abs(denom) < 1e-9 * max(np.linalg.norm(tn), 1e-9):
-                    continue
-                sdist = float((q[0] - fc[f]) @ tn) / denom
-                if abs(sdist) > 150.0:
-                    continue
-                hit = fc[f] + sdist * fn[f]
-                e1, e2, w = q[1] - q[0], q[2] - q[0], hit - q[0]
-                G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
-                if abs(np.linalg.det(G)) < 1e-9:
-                    continue
-                b1, b2 = np.linalg.solve(G, [w @ e1, w @ e2])
-                if min(b1, b2, 1 - b1 - b2) < -0.02:
-                    continue
-                facing = float(tn @ fn[f]) / max(np.linalg.norm(tn), 1e-9)
-                score = abs(sdist) + (0.0 if facing > 0 else 400.0)
-                if best is None or score < best:
-                    best, bp, bt = score, j, t
-            if bp is None:                                   # no hit: nearest triangle facing the same way
-                for dist, s_i in zip(dd[f], ii[f]):
+        # Texture sources, then the faces along a texture border are split and
+        # their sources picked again: one source per face draws a border as
+        # a zigzag of whole faces (the shoulder pads' edges came out as pale
+        # shirt notches), each round halves its steps.
+        for rnd in range(cfg.get("seam_refine", 2) + 1):
+            fc = V[F].mean(1)
+            fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+            face_area = 0.5 * np.linalg.norm(fn, axis=1)
+            fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9)
+            dd, ii = tree_all.query(fc, k=64)
+            face_part = np.zeros(len(F), np.int64)
+            face_tri = np.zeros(len(F), np.int64)
+            for f in range(len(F)):
+                # Texture source: the original triangle hit by the line through the
+                # face centre along its normal (cage-style projection, as a baker
+                # does); nearest-point picks the adjacent side near box corners.
+                cands = []
+                seen = set()
+                for s_i in ii[f]:
                     j, t = int(samp_part[s_i]), int(samp_tri[s_i])
-                    if (name == "hem" and j != hem) or uvs[j] is None or uvs[j][t] is None:
+                    if (j, t) in seen or (name == "hem" and j != hem) or uvs[j] is None or uvs[j][t] is None:
                         continue
+                    seen.add((j, t))
+                    cands.append((j, t))
+                best, bp, bt = None, None, None
+                for j, t in cands:
                     q = part_tris[j][t]
                     tn = np.cross(q[1] - q[0], q[2] - q[0])
-                    tn /= max(np.linalg.norm(tn), 1e-9)
-                    score = dist + 200.0 * max(0.0, 0.3 - float(tn @ fn[f]))
+                    denom = float(tn @ fn[f])
+                    if abs(denom) < 1e-9 * max(np.linalg.norm(tn), 1e-9):
+                        continue
+                    sdist = float((q[0] - fc[f]) @ tn) / denom
+                    if abs(sdist) > 150.0:
+                        continue
+                    hit = fc[f] + sdist * fn[f]
+                    e1, e2, w = q[1] - q[0], q[2] - q[0], hit - q[0]
+                    G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
+                    if abs(np.linalg.det(G)) < 1e-9:
+                        continue
+                    b1, b2 = np.linalg.solve(G, [w @ e1, w @ e2])
+                    if min(b1, b2, 1 - b1 - b2) < -0.02:
+                        continue
+                    facing = float(tn @ fn[f]) / max(np.linalg.norm(tn), 1e-9)
+                    # a layer under the surface (the shirt under a shoulder pad's
+                    # thin edge, which the rounding pulls the surface below) loses
+                    # to the layer over it unless clearly closer: the outer one is
+                    # what the original shows
+                    score = abs(sdist) + (0.0 if facing > 0 else 400.0) + (cfg.get("under_layer", 20.0) if sdist < 0 else 0.0)
                     if best is None or score < best:
                         best, bp, bt = score, j, t
-            if bp is None:
-                for s_i in tree_all.query(fc[f], k=200)[1]:
-                    j, t = int(samp_part[s_i]), int(samp_tri[s_i])
-                    if uvs[j] is not None and uvs[j][t] is not None and (name != "hem" or j == hem):
-                        bp, bt = j, t
-                        break
-            face_part[f], face_tri[f] = bp, bt
-        clean_texture_sources(F, fc, face_part, face_tri, part_tris, uvs, part_trees, samp_part, samp_tri, skinned)
+                if bp is None:                                   # no hit: nearest triangle facing the same way
+                    for dist, s_i in zip(dd[f], ii[f]):
+                        j, t = int(samp_part[s_i]), int(samp_tri[s_i])
+                        if (name == "hem" and j != hem) or uvs[j] is None or uvs[j][t] is None:
+                            continue
+                        q = part_tris[j][t]
+                        tn = np.cross(q[1] - q[0], q[2] - q[0])
+                        tn /= max(np.linalg.norm(tn), 1e-9)
+                        score = dist + 200.0 * max(0.0, 0.3 - float(tn @ fn[f]))
+                        if best is None or score < best:
+                            best, bp, bt = score, j, t
+                if bp is None:
+                    for s_i in tree_all.query(fc[f], k=200)[1]:
+                        j, t = int(samp_part[s_i]), int(samp_tri[s_i])
+                        if uvs[j] is not None and uvs[j][t] is not None and (name != "hem" or j == hem):
+                            bp, bt = j, t
+                            break
+                face_part[f], face_tri[f] = bp, bt
+            if rnd == cfg.get("seam_refine", 2):
+                break
+            V, F = split_texture_seams(V, F, face_part, face_tri, islands, colour, 0.6 * h, contrast)
+        N = vertex_normals(V, F)
+        clean_texture_sources(fc, fn, face_area, face_part, face_tri, part_tris, uvs, islands)
         # per-corner engine UV: each corner projected along the face normal onto
         # the source triangle's plane, clamped inside it (stays in its island)
         corner_uv = np.zeros((len(F), 3, 2))

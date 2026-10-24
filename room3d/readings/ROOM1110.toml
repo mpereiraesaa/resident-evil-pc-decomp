@@ -11,6 +11,7 @@ room = "ROOM1110"
 title = "Dressing room"
 seed = 1700
 backdrop = [4]
+unpainted = ["glow"]  # keep the orb and bulbs coherent across source-camera projections
 
 [shell]
 floor = 0

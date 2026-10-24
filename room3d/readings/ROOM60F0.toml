@@ -11,7 +11,7 @@ seed = 1500
 # The piano's black body took a x4 tint from its painted lid (the open
 # strings) and read flat grey; it and the potted plants' leaf clumps (lime
 # blobs) keep their own colour.
-unpainted = ["lacquer", "hedge"]
+unpainted = ["lacquer", "hedge", "stone.bust"]
 
 [shell]
 floor = 0

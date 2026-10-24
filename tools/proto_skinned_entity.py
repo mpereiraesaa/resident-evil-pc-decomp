@@ -630,6 +630,35 @@ MODEL_CONFIG = {
 }
 
 
+# Every human model in the game is one of two 15-joint rigs. A model without
+# its own entry above takes its rig's defaults: the player rig (Chris, Jill,
+# Rebecca, Barry, Wesker and the other S.T.A.R.S., CHAR1x / EM102x) keeps the
+# original head exactly and the weapon hand rigid; the zombie rig welds all
+# but the head and has no hem unless configured (the coated EM1000/EM1011).
+# Jill's scenario files (EM11xx) are the same models as Chris's (EM10xx).
+PLAYER_RIG = (-1, 0, 0, 2, 3, 4, 2, 6, 7, 0, 9, 10, 0, 12, 13)
+ZOMBIE_RIG = (-1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13)
+PLAYER_DEFAULT = dict(hem_part=None, head=1, round_sigma=2.0, head_round=0.0, body_tris=11000, hem_tris=0,
+                      spread={3: 160, 6: 160, 9: 900, 12: 900}, rigid=(14,), keep=(1,),
+                      limb_round={9: 0.1, 10: 0.1, 12: 0.1, 13: 0.1}, limb_inflate={9: 5.0, 10: 5.0, 12: 5.0, 13: 5.0})
+ZOMBIE_DEFAULT = dict(hem_part=None, head=2, round_sigma=2.2, head_round=0.35, body_tris=9000, hem_tris=0,
+                      spread={9: 160, 12: 160}, rigid=(), keep=(2,), no_blend=((0, 1),))
+
+
+def model_config(emd):
+    stem = emd.path.stem.lower()
+    if stem in MODEL_CONFIG:
+        return MODEL_CONFIG[stem]
+    if stem.startswith("em11") and "em10" + stem[4:] in MODEL_CONFIG:
+        return MODEL_CONFIG["em10" + stem[4:]]
+    rig = tuple(int(x) for x in emd.parent[:emd.joint_count])
+    if rig == PLAYER_RIG:
+        return PLAYER_DEFAULT
+    if rig == ZOMBIE_RIG:
+        return ZOMBIE_DEFAULT
+    raise ValueError(f"{stem}: no game-ready configuration for rig {rig}")
+
+
 def engine_uvs(emd, export_dir):
     """The exact engine-side UVs and element of every original triangle, from
     the game's own per-joint export (RE1_ENTITY_OBJ_EXPORT_DIR, stage
@@ -689,7 +718,7 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     from scipy.ndimage import gaussian_filter
     from scipy.spatial import cKDTree
     from skimage.measure import marching_cubes
-    cfg = MODEL_CONFIG[emd.path.stem.lower()]
+    cfg = model_config(emd)
     uvs = engine_uvs(emd, export_dir)
     brot = bind_rotations(emd, cfg.get("spread", spread))
     R, T = pose(emd, bind_root(emd), brot)

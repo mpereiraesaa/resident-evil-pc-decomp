@@ -1128,6 +1128,8 @@ def run_all(emd, out, tex, rows, report, args):
 
     def poses_of(c):
         seq = []
+        if c >= len(clips):          # story models with only a few clips
+            c = 0
         for fi, hold in clips[c]:
             root, rot = emd.frame(fi)
             seq += [(np.array([0.0, root[1], 0.0]), rot)] * max(1, hold & 0xFF)
@@ -1224,6 +1226,8 @@ def run_gameready(emd, out, tex, rows, args):
 
     def poses_of(c):
         seq = []
+        if c >= len(clips):          # story models with only a few clips
+            c = 0
         for fi, hold in clips[c]:
             root, rot = emd.frame(fi)
             seq += [(np.array([0.0, root[1], 0.0]), rot)] * max(1, hold & 0xFF)
@@ -1237,6 +1241,8 @@ def run_gameready(emd, out, tex, rows, args):
             label(r.frame(gam, eye34, tgt), f"game-ready skinned: {tris} tris"),
             label(r.frame([clay(rig)], eye34, tgt), "original (clay)"), label(r.frame(gcl, eye34, tgt), "game-ready (clay)")]
     Image.fromarray(np.hstack(row1)).save(out / f"{stem}-gameready-bind.png")
+    if not clips:                    # corpses and scripted story models carry no clips
+        return
     # walk poses, front and rear (the hem), textured
     sheet = []
     seq = poses_of(args.walk_clip)

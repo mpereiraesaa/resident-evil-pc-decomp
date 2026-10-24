@@ -48,6 +48,46 @@ OG_FACE_TEXELS = {
     "mouthL": (165, 286), "mouth": (120, 285), "chin": (120, 345), "ear": (305, 200),
 }
 
+# Every player-rig character (head = part 1) the face sculpt knows: its
+# reference model in the private HD extraction (arc/pl/<reference>), the
+# reference's head and eye materials, the landmarks painted on the
+# character's own page (as OG_FACE_TEXELS) and whether its hands and gear
+# have been mapped (HAND_PAINT / GEAR_REGIONS are Chris's; the others keep the
+# welded hands and plain body until theirs are measured). "eyeR" is the
+# character's right eye (left in the image).
+CHARACTERS = {
+    "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
+                   texels=OG_FACE_TEXELS, hands=True, gear=True),
+    # Jill (player and story model share the page layout)
+    "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False, texels={
+        "eyeR": (90, 105), "eyeL": (225, 105), "nose": (160, 200), "mouthR": (120, 262),
+        "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)}),
+    "em1022": dict(reference="pl02", head_mat="skin_face", inner=(), hands=False, gear=False, texels={   # Barry
+        "eyeR": (104, 288), "eyeL": (232, 288), "nose": (169, 363), "mouthR": (129, 418),
+        "mouthL": (209, 418), "mouth": (169, 418), "chin": (169, 490), "ear": (412, 306)}),
+    "em1023": dict(reference="pl03", head_mat="face", inner=(), hands=False, gear=False, texels={       # Rebecca
+        "eyeR": (85, 311), "eyeL": (224, 311), "nose": (155, 390), "mouthR": (112, 452),
+        "mouthL": (200, 452), "mouth": (155, 452), "chin": (155, 510), "ear": (400, 360)}),
+    "em1024": dict(reference="pl04", head_mat="face", inner=("teeth", "tang", "throat"), hands=False, gear=False, texels={       # Wesker
+        "eyeR": (70, 176), "eyeL": (175, 176), "nose": (122, 246), "mouthR": (82, 283),
+        "mouthL": (165, 283), "mouth": (122, 283), "chin": (122, 351), "ear": (305, 201)}),
+}
+# models that share a page layout with one above (same triangle counts and art)
+CHARACTERS["em1020"] = dict(CHARACTERS["char10"], hands=False, gear=False)   # Chris's story model
+CHARACTERS["em1021"] = CHARACTERS["char11"]   # Jill's story model
+CHARACTERS["char12"] = CHARACTERS["em1022"]   # Barry as a player model
+CHARACTERS["char13"] = CHARACTERS["em1023"]   # Rebecca as a player model
+CHARACTER = CHARACTERS["char10"]
+
+
+def use_character(stem):
+    """Select the character the module-level tables describe."""
+    global CHARACTER
+    if stem not in CHARACTERS:
+        raise SystemExit(f"{stem}: no face landmarks recorded (CHARACTERS)")
+    CHARACTER = CHARACTERS[stem]
+    return CHARACTER
+
 
 # ------------------------------------------------------------------ frames --
 def psx_to_hd(P):
@@ -223,10 +263,31 @@ def reference_face_landmarks(head_V, head_F, eye_V):
     nose = mid[(mid[:, 1] < eye_y - 0.005) & (mid[:, 1] > eye_y - 0.07)]
     lm["nose"] = nose[nose[:, 2].argmax()]
     bv = boundary_vertices(head_F)
-    mouth = head_V[bv][(head_V[bv][:, 1] > lm["nose"][1] - 0.08) & (head_V[bv][:, 1] < lm["nose"][1])]
-    lm["mouthR"] = mouth[mouth[:, 0].argmin()]
-    lm["mouthL"] = mouth[mouth[:, 0].argmax()]
-    lm["mouth"] = mouth.mean(0)
+    mouth = head_V[bv][(head_V[bv][:, 1] > lm["nose"][1] - 0.08) & (head_V[bv][:, 1] < lm["nose"][1])
+                       & (np.abs(head_V[bv][:, 0]) < 0.04) & (head_V[bv][:, 2] > lm["nose"][2] - 0.05)]
+    opening = len(mouth) >= 6
+    if opening:
+        lm["mouthR"] = mouth[mouth[:, 0].argmin()]
+        lm["mouthL"] = mouth[mouth[:, 0].argmax()]
+        lm["mouth"] = mouth.mean(0)
+        # an opening that is really another edge (nostrils, a lip seam) has
+        # its "corners" off the mouth line
+        opening = all(abs(lm[k][1] - lm["mouth"][1]) < 0.009 and abs(lm[k][0]) > 0.012 for k in ("mouthR", "mouthL"))
+    if not opening:
+        # a closed mouth (no opening in the head mesh): the lip crease is the
+        # deepest point of the midline profile below the nose, the corners
+        # sit on the surface at 0.37 of the eye spacing to each side
+        prof = mid[(mid[:, 1] < lm["nose"][1] - 0.012) & (mid[:, 1] > lm["nose"][1] - 0.05)]
+        top = prof[prof[:, 2] > np.quantile(prof[:, 2], 0.5)]
+        lips = top[np.argsort(top[:, 1])]
+        dz = np.diff(lips[:, 2])
+        crease = lips[np.argmin(lips[1:-1, 2]) + 1] if len(lips) > 2 else lips[0]
+        lm["mouth"] = crease
+        half = 0.37 * abs(lm["eyeL"][0] - lm["eyeR"][0])
+        for side, s in (("mouthR", -1), ("mouthL", 1)):
+            band = head_V[(np.abs(head_V[:, 1] - crease[1]) < 0.006) & (np.abs(head_V[:, 0] - s * half) < 0.006)]
+            lm[side] = band[band[:, 2].argmax()] if len(band) else crease + np.array([s * half, 0.0, -0.01])
+        del dz
     front = mid[(mid[:, 2] > lm["mouth"][2] - 0.035) & (mid[:, 1] < lm["mouth"][1])]
     lm["chin"] = front[front[:, 1].argmin()]
     for side, s in (("earR", -1), ("earL", 1)):
@@ -252,10 +313,36 @@ def texel_to_surface(tris, uv, texel):
     return hits
 
 
+def nearest_texel_surface(tris, uv, texel):
+    """The surface point whose engine UV is closest to texel (page px)."""
+    p = np.array(texel, float) / PAGE
+    best, point = np.inf, None
+    for t in range(len(uv)):
+        a, b, c = uv[t]
+        M = np.array([b - a, c - a]).T
+        if abs(np.linalg.det(M)) < 1e-12:
+            continue
+        l1, l2 = np.linalg.solve(M, p - a)
+        l1, l2 = max(l1, 0.0), max(l2, 0.0)
+        k = l1 + l2
+        if k > 1:
+            l1, l2 = l1 / k, l2 / k
+        q = a + l1 * (b - a) + l2 * (c - a)
+        d = np.linalg.norm(q - p)
+        if d < best:
+            best, point = d, (1 - l1 - l2) * tris[t, 0] + l1 * tris[t, 1] + l2 * tris[t, 2]
+    if best * PAGE > 24:
+        raise SystemExit(f"face landmark {texel} is {best * PAGE:.0f} px from the head part's texture")
+    return point
+
+
 def original_face_landmarks(tris_hd, uv):
     lm = {}
-    for name, texel in OG_FACE_TEXELS.items():
+    for name, texel in CHARACTER["texels"].items():
         hits = texel_to_surface(tris_hd, uv, texel)
+        if not hits:
+            # painted in a seam between islands: the nearest textured point
+            hits = [nearest_texel_surface(tris_hd, uv, texel)]
         if name == "ear":
             for side, s in (("earR", -1), ("earL", 1)):
                 lm[side] = next(h for h in hits if h[0] * s > 0)
@@ -490,6 +577,33 @@ def face_masks(V, lm):
     return smooth(face), smooth(ears)
 
 
+def head_main_triangles(uvs):
+    """Mask of the head triangles on its most used (element, texture row)."""
+    keys = [(x[0], x[2]) for x in uvs[HEAD]]
+    main = max(set(keys), key=keys.count)
+    return np.array([k == main for k in keys])
+
+
+def headgear_mesh(emd, gr, uvs, face=None, hang=28.0):
+    """The head's triangles off the face page, and (with the sculpted face)
+    the ones that hang off it - hair locks, bandana tails - kept exactly as
+    the original (one Loop subdivision, on the head joint), or None."""
+    keep = ~head_main_triangles(uvs)
+    part = emd.parts[HEAD]
+    tris = (part["V"] @ gr["bindR"][HEAD].T + gr["bindT"][HEAD])[part["F"]]
+    if face is not None:
+        P = np.vstack([tris.mean(1), tris[:, 0], tris[:, 1], tris[:, 2]])
+        q = closest_on_triangles(P, face["V"][face["F"]])[0]
+        d = np.linalg.norm(P - q, axis=1).reshape(4, -1)
+        keep |= d.max(0) > hang
+    if not keep.any():
+        return None
+    other = np.flatnonzero(keep)
+    m = proto.keep_part_mesh(emd, HEAD, [tris[t] for t in other], [uvs[HEAD][t] for t in other])
+    m["name"] = "headgear"
+    return m
+
+
 def sculpt_face(emd, gr, uvs, reference, log):
     """The head (part 1) rebuilt: original silhouette and hair, reference
     anatomy fitted to the painted landmarks, original paint."""
@@ -497,17 +611,19 @@ def sculpt_face(emd, gr, uvs, reference, log):
     part = emd.parts[HEAD]
     og_tris_psx = (part["V"] @ R[HEAD].T + T[HEAD])[part["F"]]
     og_tris = psx_to_hd(og_tris_psx)
-    og_uv = np.array([x[1] for x in uvs[HEAD]])
-    og_rows = np.array([x[2] for x in uvs[HEAD]])
-    og_elems = np.array([x[0] for x in uvs[HEAD]])
-    if len(set(og_rows.tolist())) != 1 or len(set(og_elems.tolist())) != 1:
-        raise SystemExit("the head is expected to use one texture page")
+    # the face is the head's main texture page; anything else on the head
+    # (Jill's beret, Wesker's second page) stays original (headgear_mesh)
+    main = head_main_triangles(uvs)
+    og_tris, og_tris_psx = og_tris[main], og_tris_psx[main]
+    og_uv = np.array([x[1] for x in uvs[HEAD]])[main]
+    og_rows = np.array([x[2] for x in uvs[HEAD]])[main]
+    og_elems = np.array([x[0] for x in uvs[HEAD]])[main]
     og_V, og_F = weld(og_tris.reshape(-1, 3), np.arange(len(og_tris) * 3).reshape(-1, 3), 3)
     islands = uv_islands(og_uv, og_F)
     lm_og = original_face_landmarks(og_tris, og_uv)
 
-    parts = reference_bind(reference, "Group[0]", {"head", "eye", "teeth00", "teeth01", "tang", "throat"})
-    hV, hF = parts["head"]
+    parts = reference_bind(reference, "Group[0]", {CHARACTER["head_mat"], "eye", *CHARACTER["inner"]})
+    hV, hF = parts[CHARACTER["head_mat"]]
     lm_hd = reference_face_landmarks(hV, hF, parts["eye"][0])
     names = ["eyeR", "eyeL", "nose", "mouthR", "mouthL", "mouth", "chin", "earR", "earL"]
     A = np.array([lm_hd[k] for k in names])
@@ -574,7 +690,7 @@ def sculpt_face(emd, gr, uvs, reference, log):
     # attachments (eyes, mouth interior) ride with the nearest skin
     tree = cKDTree(V)
     att = []
-    for name in ("eye", "teeth00", "teeth01", "tang", "throat"):
+    for name in ("eye",) + tuple(n for n in CHARACTER["inner"] if n in parts):
         aV, aF = parts[name]
         aW = warp(sim(aV))
         d, i = tree.query(aW, k=8)
@@ -1391,10 +1507,25 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     emd = proto.Emd(args.emd)
+    stem = emd.path.stem.lower()
+    character = use_character(stem)
     gr = pickle.loads(Path(args.gameready).read_bytes())
     uvs = proto.engine_uvs(emd, args.export_dir)
     log = {}
     face = sculpt_face(emd, gr, uvs, args.reference, log)
+    if not character["hands"]:
+        # face only: the welded hands, the plain body and the original rigid
+        # weapon hand stay as the game-ready build made them
+        gear = headgear_mesh(emd, gr, uvs, face)
+        meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
+        sculpt = dict(gr, meshes=meshes)
+        (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
+        log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")
+        log["total_tris"] = int(sum(len(m["F"]) for m in meshes))
+        (out / f"{stem}-sculpt.json").write_text(json.dumps(log, indent=2))
+        preview_head(emd, gr, face, uvs, args.pages, out / f"{stem}-face.png")
+        print(json.dumps({k: v for k, v in log.items() if k != "skin"}, indent=2)[:2000])
+        return
     from PIL import Image
     tex, rows = page_atlas(emd, args.pages)
     page0 = (np.clip(tex[:, : tex.shape[1] // rows, :3], 0, 1) * 255).astype(np.uint8)
@@ -1402,7 +1533,6 @@ def main():
     hands, layout = {}, {}
     for j in (LEFT_HAND, RIGHT_HAND):
         hands[j], layout[j] = sculpt_hand(emd, j, uvs, args.reference, page0, log)
-    stem = emd.path.stem.lower()
     # the weapon files' hand parts (exported by the game with
     # RE1_ENTITY_OBJ_EXPORT_DIR while each weapon was equipped)
     weapons = {}
@@ -1415,7 +1545,7 @@ def main():
     # the free hand joins the skin; the weapon hand stays a rigid TMD part
     # (the weapon file swaps it), so it ships as that object's replacement
     write_r1mesh(hands[RIGHT_HAND], out / f"{stem}_{emd.tmd + 12 + RIGHT_HAND * 28:08x}.r1mesh")
-    body = sculpt_gear(emd, gr, uvs, log) if args.gear else next(m for m in gr["meshes"] if m["name"] == "body")
+    body = sculpt_gear(emd, gr, uvs, log) if args.gear and character["gear"] else next(m for m in gr["meshes"] if m["name"] == "body")
     meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}", "body")] + \
         [body, face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
     sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]})

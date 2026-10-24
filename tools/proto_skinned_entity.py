@@ -732,7 +732,9 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     Fb = orient_outward(Vb, Fb)
     meshes.append(("body", Vb, Fb))
     if hem_d is not None:
-        hem_d = gaussian_filter(hem_d, cfg["round_sigma"])
+        # No blur on the hem: it is a thin cloth plate (the back flap is ~2 voxels
+        # thick) and blurring its distance field erased it; the exact narrow-band
+        # distances already give a smooth surface.
         Vh, Fh, _, _ = marching_cubes(hem_d, level=0.0, spacing=(h, h, h))
         Vh = Vh + origin
         Fh = orient_outward(Vh, Fh.astype(np.int64))
@@ -852,7 +854,11 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
             if name == "hem":
                 cut = cfg["hem_cut"]
                 bottom = max(part_tris[hem][..., 1].max(), cut + 1)
-                a = 0.45 * float(np.clip((V[vi, 1] - cut) / (bottom - cut), 0, 1)) ** 1.5
+                # Follow the thigh only at the FRONT of the hem (where a swinging
+                # leg pushes the cloth) and gently; the back stays with the torso
+                # as in the original, so a stride does not hike it up.
+                front = float(np.clip((V[vi, 0] - T[hem][0]) / 150.0 + 0.5, 0.0, 1.0))
+                a = 0.25 * front * float(np.clip((V[vi, 1] - cut) / (bottom - cut), 0, 1)) ** 1.5
                 follow = min(cfg["hem_follow"], key=lambda q: D[vi, q])
                 pairs = [(1.0 - a, hem), (a, follow)]
             else:

@@ -86,5 +86,23 @@ class OriginalModel(unittest.TestCase):
             self.assertGreater(abs(T[foot][2]), abs(T0[foot][2]))
 
 
+SKIN = next((q / "build/skin-proto/hd/em1000.r1skin" for q in (ROOT, *ROOT.parents)
+             if (q / "build/skin-proto/hd/em1000.r1skin").exists()), None)
+
+
+@unittest.skipUnless(EMD.exists() and SKIN is not None, "original assets or built skin not present")
+class GlSkinnedShader(unittest.TestCase):
+    def test_gl_backend_skinned_shader_matches_the_cpu_reference(self):
+        try:
+            import moderngl
+            moderngl.create_standalone_context(backend="egl", require=330).release()
+        except Exception as error:  # no GL 3.3 context here (run it under the software runner)
+            self.skipTest(f"no OpenGL 3.3 context: {error}")
+        r = subprocess.run([sys.executable, str(ROOT / "tools/check_skinned_gl_shader.py"), "--emd", str(EMD),
+                            "--skin", str(SKIN)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("PASS", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

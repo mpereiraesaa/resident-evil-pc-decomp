@@ -1,0 +1,69 @@
+{
+  "status": "corrected-shade Chris cameras 0-3 passed; Jill/free/moving and owner main pending",
+  "room": "ROOM6190/6191",
+  "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
+  "owner_cameras_sha256": "e5989bbb6a064183c89c5a79eddd0d3a791990e6f179330a441bc35a96285d39",
+  "lights_sha256": "fd79fdf5b5fb6dcd5c127f9a76d639b01c4fbf70ead63c3f764f6877f0540fa7",
+  "cache_sha256": "0a7af785f15aabf2df7d8afdd431b5beab844993e5b86e01b45cb78600e88ea4",
+  "native_chris": {
+    "commands": "22/22",
+    "cameras_seen": 4,
+    "final_presented": "[profile-frames] ms: p50 16.85 p95 20.80 p99 22.23 max 22.82, over25ms 0/121"
+  },
+  "camera_means": [
+    {
+      "camera": 0,
+      "original_mean_rgb": [
+        32.5,
+        23.65,
+        20.34
+      ],
+      "native_mean_rgb": [
+        48.46,
+        42.32,
+        43.95
+      ]
+    },
+    {
+      "camera": 1,
+      "original_mean_rgb": [
+        52.84,
+        44.53,
+        39.7
+      ],
+      "native_mean_rgb": [
+        45.71,
+        41.55,
+        42.12
+      ]
+    },
+    {
+      "camera": 2,
+      "original_mean_rgb": [
+        5.2,
+        4.01,
+        4.08
+      ],
+      "native_mean_rgb": [
+        6.8,
+        5.83,
+        5.98
+      ]
+    },
+    {
+      "camera": 3,
+      "original_mean_rgb": [
+        7.44,
+        5.59,
+        4.75
+      ],
+      "native_mean_rgb": [
+        7.64,
+        6.92,
+        6.93
+      ]
+    }
+  ],
+  "contact_sha256": "11b809102e4f6f747f0ab587722d693b54cfed114318a475e1c0bb37df731974",
+  "review": "Lights-off cameras 2/3 now near original mean and visual obscurity; lit cameras remain readable. Whole-frame means include the actor and are diagnostic, not pixel alignment."
+}

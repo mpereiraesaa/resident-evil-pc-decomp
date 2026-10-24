@@ -138,7 +138,7 @@ tile = 400
 gain = 1.0
 [[exemplar]]        # brass: chandelier, lamps, piano candle arms
 material = "brass"
-texture = "brass-plain-warm"
+texture = "brass-warm-4k"   # brass-plain-warm at 4K density (texgen/brass4k.py)
 tile = 600
 gain = 1.0
 [[exemplar]]        # ruined passage walls: cream plaster peeling off ochre brick (cams 4-7)
@@ -646,7 +646,7 @@ picture = "r70c0-rust"
 [[chandelier]]       # brass candle chandelier on a rod (cams 0, 1)
 style = "candle"
 at = [6500, 11500]
-y = -4300
+y = -4950           # hung close under the ceiling: codex's 70C0 source check measures the source frame ending near y 35 in cam 1, ours 20 px lower at -4300
 radius = 600
 arms = 8
 material = "brass"
@@ -655,23 +655,21 @@ ceiling = -5400
 strength = 0.3
 reach = 9000
 
+# The sconces where the sources show them: one bulb sconce on each short
+# wall's central pilaster, high (cam 0's north one cast at x 6397 y -4090,
+# cam 1's south one at x 6515 y -4053; codex #567 flagged the old places).
+# No west sconce: no camera shows one.
 [[sconce]]
 wall = "north"
-at = [-2800, 7400]
+at = [-4070, 6489]
 candles = 1
 strength = 0.35
 reach = 5000
 [[sconce]]
 wall = "south"
-at = [-2800, 4800]
+at = [-4070, 6489]
 candles = 1
 strength = 0.35
-reach = 5000
-[[sconce]]
-wall = "west"
-at = [-2800, 11500]
-candles = 1
-strength = 0.3
 reach = 5000
 
 [[light]]           # dim light leaking into the ruined passage

@@ -6,7 +6,7 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 
 | object | kind | audit | paint | orbit viewed | in-game viewed | status | evidence |
 |---|---|---|---|---|---|---|---|
-| chandelier.0 | chandelier | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/chandelier.0/close-00.png |
+| chandelier.0 | chandelier | pass | pass | 2/2 | - | fixed | build/qa-all/gate/room70c0/orbit/chandelier.0/close-00.png |
 | door.0 | door | pass | pass | 5/5 | - | fixed | build/qa-all/gate/room70c0/orbit/door.0/close-00.png |
 | object.0 | fireplace | pass | pass | 10/10 | - | fixed | build/qa-all/gate/room70c0/orbit/object.0/close-00.png |
 | object.1 | box | pass | pass | 12/12 | - | fixed | build/qa-all/gate/room70c0/orbit/object.1/close-00.png |
@@ -30,9 +30,9 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object.19 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room70c0/orbit/object.19/close-00.png |
 | object.20 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/object.20/close-00.png |
 | object.21 | box | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room70c0/orbit/object.21/close-00.png |
-| object.22 | box | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room70c0/orbit/object.22/close-00.png |
+| object.22 | box | pass | pass | 10/10 | - | fixed | build/qa-all/gate/room70c0/orbit/object.22/close-00.png |
 | object.23 | box | pass | pass | 12/12 | - | fixed | build/qa-all/gate/room70c0/orbit/object.23/close-00.png |
-| object.24 | box | pass | pass | 10/10 | - | fixed | build/qa-all/gate/room70c0/orbit/object.24/close-00.png |
+| object.24 | box | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room70c0/orbit/object.24/close-00.png |
 | object.25 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/object.25/close-00.png |
 | object.26 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/object.26/close-00.png |
 | object.27 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/object.27/close-00.png |
@@ -41,7 +41,6 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | painting.2 | painting | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room70c0/orbit/painting.2/close-00.png |
 | sconce.0 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room70c0/orbit/sconce.0/close-00.png |
 | sconce.1 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room70c0/orbit/sconce.1/close-00.png |
-| sconce.2 | sconce | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room70c0/orbit/sconce.2/close-00.png |
 | slab.0 | slab | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/slab.0/close-00.png |
 | slab.1 | slab | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/slab.1/close-00.png |
 | slab.2 | slab | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room70c0/orbit/slab.2/close-00.png |

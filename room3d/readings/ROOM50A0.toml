@@ -11,24 +11,107 @@ title = "Lab B3 room B"
 seed = 5100
 backdrop = [3, 7]
 
+# Materials first (build/qa-kit/GAME_GOAL.md): the stained beige-grey concrete
+# of the B3 rooms (lab-wall-ochre-mottle, the HD walls' [1.10, 1.07, 0.83]),
+# lab-floor-ochre floor, the same concrete darker on the ceiling and beam,
+# pale galvanised pipes, black enamel desk, porcelain basin, tarnished
+# mirror, cardboard crate, golden-walnut board. Pictures
+# (build/texgen/room50a0.py): the Adam-and-Eve puzzle picture straightened
+# from the close-up cam 7 (lit like the wall), the north door (cam 4).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls: stained beige-grey concrete (cams 4-6)
+material = "concrete"
+texture = "lab-wall-ochre-mottle"
+tile = 3000
+gain = 0.72
+contrast = 0.75
+[[exemplar]]        # the floor: dark scuffed concrete (cams 4-6)
+material = "concrete.floor"
+texture = "lab-floor-ochre"
+tile = 3000
+gain = 0.45
+contrast = 0.9
+[[exemplar]]        # the ceiling, dark
+material = "concrete.ceiling"
+texture = "lab-wall-ochre-mottle"
+tile = 3000
+gain = 0.28
+[[exemplar]]        # the beam
+material = "concrete.beam"
+texture = "lab-wall-ochre-mottle"
+tile = 3000
+gain = 0.5
+[[exemplar]]        # the pale galvanised pipes and duct, the electrical box (cams 4, 6)
+material = "steel"
+texture = "lab-wall"
+tile = 1500
+gain = 1.05
+contrast = 0.3
+[[exemplar]]        # the desk, chair frame
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the chair seat: dark green (cams 4, 5)
+material = "statue"
+texture = "black-leather"
+tile = 600
+gain = 1.4
+[[exemplar]]        # basin, shelf: white porcelain
+material = "porcelain"
+texture = "lab-wall"
+tile = 1500
+gain = 1.5
+contrast = 0.15
+[[exemplar]]        # the mirror over the basin
+material = "mirror"
+texture = "tarnished-mirror"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the cardboard box (cam 6): brown card
+material = "crate"
+texture = "lab-wall-ochre"
+tile = 1500
+gain = 0.75
+contrast = 0.3
+[[exemplar]]        # the board over the desk: warm plywood (cam 5)
+material = "plaster.board"
+texture = "golden-walnut"
+tile = 1500
+gain = 0.8
+[[exemplar]]        # skirting
+material = "rust"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # behind the door picture
+material = "door.lab"
+texture = "lab-wall-ochre-mottle"
+tile = 1500
+gain = 0.5
+
 [shell]
 floor = 0
 ceiling = -5200
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
+cornice = 0         # no moulding where the walls meet the ceiling (the art)
 skirting = 90
 trim = "rust"
 cell = 800
 
 [materials]
-concrete = { color = [0.50, 0.47, 0.40], stains = 0.6, panels = 1, tile = [4000, 5200] }
-"concrete.floor" = { color = [0.38, 0.36, 0.32], stains = 0.7 }
-"concrete.ceiling" = { color = [0.24, 0.23, 0.21], stains = 0.3 }
-"concrete.beam" = { color = [0.42, 0.40, 0.35], stains = 0.4 }
+concrete = [0.50, 0.47, 0.40]
+"concrete.floor" = [0.38, 0.36, 0.32]
+"concrete.ceiling" = [0.24, 0.23, 0.21]
+"concrete.beam" = [0.42, 0.40, 0.35]
 "door.lab" = [0.36, 0.35, 0.32]
 "painting.eden" = [0.40, 0.48, 0.30]
-"plaster.board" = { color = [0.56, 0.38, 0.18], stains = 0.1 }
+"plaster.board" = [0.56, 0.38, 0.18]
 crate = [0.36, 0.22, 0.14]
 rust = [0.36, 0.16, 0.10]
 iron = [0.10, 0.10, 0.10]
@@ -48,13 +131,16 @@ wall = "north"
 span = [9900, 11300]
 top = -3400
 material = "door.lab"
-frame = "iron"
+frame = "steel"
+frame_width = 70
+art_picture = "gh-door-50a0"   # cam 4: grey four-panel leaf, a round knob
 [[object]]          # electrical box over the door
 kind = "box"
 box = [10100, 10700, 11100, 10836]
 top = -4300
 bottom = -3700
 material = "steel"
+omit = []
 
 [[object]]          # wall basin, mirror, light bar and bottle shelf
 kind = "sink"
@@ -69,12 +155,14 @@ material = "mirror"
 rail = false
 [[object]]
 kind = "box"
+omit = []
 box = [6800, 10700, 8000, 10836]
 top = -2950
 bottom = -2850
 material = "glow"
 [[object]]
 kind = "box"
+omit = []
 box = [6800, 10500, 8000, 10836]
 top = -1550
 bottom = -1480
@@ -84,12 +172,18 @@ kind = "box"
 box = [5200, 10000, 6000, 10836]
 top = -700
 material = "crate"
+omit = []
 
-[[painting]]        # the Adam-and-Eve picture on the west wall
-wall = "west"
-span = [5000, 7150]
-y = [-4100, -2300]
+[[object]]          # the Adam-and-Eve puzzle picture on the west wall (cam 6 places it)
+kind = "box"
+box = [1878, 5200, 1938, 7350]
+top = -3940
+bottom = -2250
 material = "painting.eden"
+omit = []
+art_faces = ["east"]
+picture = "gh-eden-50a0"
+art_light = true
 
 [[object]]          # black desk on the east wall (collision block 6)
 kind = "table"
@@ -99,6 +193,7 @@ thickness = 80
 material = "iron"
 [[object]]
 kind = "box"
+omit = []
 box = [11300, 3300, 12500, 4100]
 top = -920
 material = "iron"
@@ -118,16 +213,60 @@ rail = false
 
 [[object]]          # ceiling beam and pipe run
 kind = "box"
+omit = []
 box = [7600, 1944, 8400, 10836]
 top = -5200
 bottom = -4400
 material = "concrete.beam"
-[[object]]
-kind = "box"
-box = [1878, 9900, 12582, 10600]
-top = -5200
-bottom = -4700
+[[object]]          # pale pipes along the top of the north wall (cams 4, 6)
+kind = "pipe"
+segments = 16
+from = [1878, -4850, 10450]
+to = [12582, -4850, 10450]
+radius = 170
 material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [1878, -4600, 10150]
+to = [12582, -4600, 10150]
+radius = 120
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [1878, -4950, 9800]
+to = [12582, -4950, 9800]
+radius = 230
+material = "steel"
+[[object]]          # pale pipes running north-south under the ceiling (cam 6)
+kind = "pipe"
+segments = 16
+from = [3000, -4900, 1944]
+to = [3000, -4900, 10836]
+radius = 200
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [3550, -4950, 1944]
+to = [3550, -4950, 10836]
+radius = 150
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4050, -4980, 1944]
+to = [4050, -4980, 10836]
+radius = 120
+material = "steel"
+[[object]]          # the drain grate under the basin (cam 6)
+kind = "box"
+box = [7200, 9500, 7650, 9750]
+top = -6
+bottom = 0
+material = "iron"
+omit = ["bottom"]
 
 [[object]]
 kind = "strip"

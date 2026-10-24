@@ -99,9 +99,20 @@ ambient = [0.10, 0.12, 0.14]
 [[zone]]            # long south leg, west part
 box = [1800, 1908, 20070, 5112]
 floor_along = "x"
-[[zone]]            # long south leg, east part to the ladder
-box = [20070, 1908, 29358, 5364]
+[[zone]]            # long south leg, east part to the ladder (split round the hatch)
+box = [20070, 1908, 28500, 5364]
 floor_along = "x"
+[[zone]]            # south of the hatch, at the ladder's wall
+box = [28500, 1908, 29358, 3000]
+[[zone]]            # north of the hatch
+box = [28500, 4200, 29358, 5364]
+[[zone]]            # under the open hatch (cam 0): its ceiling rises 900 into a dark shaft
+box = [28500, 3000, 29358, 4200]
+ceiling = -5750
+wall_material = "soot"
+wall_materials = { east = "plaster" }   # the plaster wall the ladder stands against runs on up
+cornice = 0
+ceiling_material = "soot"
 [[zone]]            # cross leg north
 box = [20070, 5364, 23148, 14508]
 floor_along = "z"
@@ -119,18 +130,18 @@ knob = { at = [[0.065, 0.53]] }   # on the low-z side as cam 5 shows (near z 282
 [[object]]          # iron ladder against the east end wall
 kind = "ladder"
 box = [29180, 3050, 29330, 4150]
-top = -4850
+top = -5600         # climbing on up into the shaft (cam 0)
 material = "rust"
-[[object]]          # the open hatch over the ladder (cam 0): a dark square opening in the
-kind = "box"        # ceiling, its frame a shallow rim of the trim
-box = [28500, 3000, 29358, 4200]
-top = -4850
-bottom = -4840
+[[object]]          # the shaft's east face above the ceiling line: soot over the ladder's plaster wall
+kind = "box"
+box = [29340, 3000, 29356, 4200]
+top = -5750
+bottom = -4850
 material = "soot"
-omit = ["top"]
+omit = ["east"]
 [[object]]
 kind = "box"
-box = [28440, 2940, 29358, 3000]
+box = [28440, 2940, 29358, 3000]   # the hatch's trim rim round the opening
 top = -4850
 bottom = -4790
 material = "plaster.trim"

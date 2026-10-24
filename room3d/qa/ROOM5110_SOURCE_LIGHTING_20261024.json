@@ -1,5 +1,5 @@
 {
-  "status": "private 26-source rig; native review pending",
+  "status": "private V2 28-source red-wall-pool rig; native review pending",
   "owner_obj_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
   "original_art": [
     {
@@ -347,7 +347,33 @@
       "source_offset": 2.0
     }
   ],
-  "profile_sha256": "2f5abc3f4af72cede61865b971c8ebeb23978c5b58055485b404a1b4aa070224",
-  "lights_sha256": "5cae6a7f038c155e2a29234cf76cbfe452e1895c6a840300ea3df869312da653",
-  "aliases_equal": true
+  "profile_sha256": "953c573a4087a6b7d4d66f230bff1fbc0e730639406545be430a0ffd6e0551f9",
+  "lights_sha256": "28a2c4d7ec01ae724d8e5953955048d4ae33aeeba403ba2521b4fe13fe8ee961",
+  "aliases_equal": true,
+  "red_wall_pool_samples": [
+    {
+      "ref": "object.68.red.wallwash",
+      "owner": "object.68",
+      "material": "glow.red",
+      "triangle": 13283,
+      "source": [
+        16600.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.71.red.wallwash",
+      "owner": "object.71",
+      "material": "glow.red",
+      "triangle": 13463,
+      "source": [
+        9400.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 1.9999999999999998
+    }
+  ]
 }

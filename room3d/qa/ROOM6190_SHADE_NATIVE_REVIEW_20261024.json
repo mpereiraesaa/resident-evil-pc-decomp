@@ -1,0 +1,59 @@
+{
+  "status": "private camera-shade source correction recommended; no installed/source sidecar changed",
+  "room": "ROOM6190/6191",
+  "lighting_profile_commit": "85e0fe95",
+  "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
+  "original_camera_shades": {
+    "2": 0.17,
+    "3": 0.13
+  },
+  "tested_private_shades": {
+    "2": 0.008,
+    "3": 0.012
+  },
+  "mean_rgb_320x240_or_native_full_frame": {
+    "camera2": {
+      "original": [
+        5.2,
+        4.01,
+        4.08
+      ],
+      "current_native": [
+        23.06,
+        20.02,
+        20.71
+      ],
+      "private_0.016": [
+        8.8,
+        7.6,
+        7.83
+      ],
+      "private_0.008": [
+        6.79,
+        5.83,
+        5.98
+      ]
+    },
+    "camera3": {
+      "original": [
+        7.44,
+        5.59,
+        4.75
+      ],
+      "current_native": [
+        19.56,
+        17.72,
+        17.87
+      ],
+      "private_0.012": [
+        7.63,
+        6.9,
+        6.93
+      ]
+    }
+  },
+  "comparison_image": "build/qa-kit/mailbox/evidence/room6190-dark-shade-comparison.png",
+  "comparison_sha256": "becdccedbce5207f49e89e2f7ae30166dec4a2f25dac0ccb9bd664cb779b83cf",
+  "interpretation": "The room draw shade multiplies linear lit RGB before tone mapping/gamma, so 0.17/0.13 appears much brighter in displayed pixels than those numbers suggest. The tested 0.008/0.012 pair is substantially closer to original RC1192/3. Whole-frame averages include the native actor and different geometry, so visual review governs.",
+  "remaining": "Owner to approve/source-change camera shade; then recheck both actors, free views, moving max tick and full-room story."
+}

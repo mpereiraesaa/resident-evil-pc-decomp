@@ -8,8 +8,8 @@ title = "B1 ladder passage"
 seed = 7110
 
 # Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
-# six originals are the reference. New: plaster-navy-71a0 (ROOM7140's
-# streaked plaster toned dark navy, texgen/tone.py 0.20,0.24,0.30 0.85).
+# six originals are the reference. New: plaster-slate-mottle-71a0 (texgen/mottle71a0.py; it replaced a navy-toned
+# copy of ROOM7140's streaked plaster, which read as long blue streaks).
 # Reused: stained-grey-plaster (the pale skirting and cornice, the grey
 # concrete floor tiles grouted), stained-grey-plaster (also the pale ceiling),
 # gh-door-003 (the honey oak door with three panels), rusted-iron-red (the
@@ -20,11 +20,9 @@ door_art = true
 door_light = 1.2
 [[exemplar]]        # walls: dark navy plaster with dark streaks (cams 0-5)
 material = "plaster"
-texture = "plaster-navy-71a0"
+texture = "plaster-slate-mottle-71a0"   # dark slate-teal with soft rust blotches (texgen/mottle71a0.py; the streaked plaster read as long blue streaks, codex 12:51Z)
 tile = 3000
-uv_box_frame = { origin = [0, 0, 0], x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1] }
-gain = 0.32
-contrast = 0.55
+gain = 0.45
 [[exemplar]]        # the pale skirting and cornice
 material = "plaster.trim"
 texture = "stained-grey-plaster"
@@ -34,12 +32,12 @@ gain = 0.65
 material = "plaster.ceiling"
 texture = "stained-grey-plaster"
 tile = 3000
-gain = 0.75
+gain = 0.5          # the sources' ceiling is dim grey, lit only near the bulbs (codex 12:51Z: read broadly pale)
 [[exemplar]]        # grey concrete tiles
 material = "stone.floor"
 texture = "stained-grey-plaster"
 tile = 3000
-gain = 0.55
+gain = 0.42
 grout = { width = 12, color = [40, 44, 46], every = 1500 }
 [[exemplar]]        # the iron ladder
 material = "rust"
@@ -52,13 +50,13 @@ texture = "stained-ceiling"
 tile = 1200
 gain = 0.12
 [[exemplar]]        # the lamps' bulbs and brass
-material = "glass.lamp"
+material = "glass.glow"   # the bulbs self-lit (a name with "glow": Room3D/baker emissive rule, codex 12:30Z)
 texture = "opal-glass"
 tile = 400
 gain = 1.2
 [[exemplar]]
 material = "brass"
-texture = "brass-plain-warm"
+texture = "brass-warm-4k"   # brass-plain-warm at 4K density (texgen/brass4k.py)
 tile = 400
 gain = 1.0
 [[exemplar]]        # the door frames: honey oak
@@ -74,7 +72,7 @@ gain = 0.8
 
 [shell]
 floor = 0
-ceiling = -3700
+ceiling = -4850     # cast from the sources: cam 0's end-wall crease at about -4850, cam 5 stands at -4374
 floor_material = "stone.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
@@ -89,7 +87,7 @@ plaster = [0.24, 0.30, 0.38]
 "plaster.trim" = [0.50, 0.52, 0.48]
 "stone.floor" = [0.38, 0.42, 0.44]
 soot = [0.05, 0.05, 0.05]
-"glass.lamp" = [0.85, 0.85, 0.82]
+"glass.glow" = [0.85, 0.85, 0.82]
 brass = [0.60, 0.46, 0.20]
 door = [0.44, 0.28, 0.13]
 wood = [0.40, 0.26, 0.13]
@@ -101,9 +99,20 @@ ambient = [0.10, 0.12, 0.14]
 [[zone]]            # long south leg, west part
 box = [1800, 1908, 20070, 5112]
 floor_along = "x"
-[[zone]]            # long south leg, east part to the ladder
-box = [20070, 1908, 29358, 5364]
+[[zone]]            # long south leg, east part to the ladder (split round the hatch)
+box = [20070, 1908, 28500, 5364]
 floor_along = "x"
+[[zone]]            # south of the hatch, at the ladder's wall
+box = [28500, 1908, 29358, 3000]
+[[zone]]            # north of the hatch
+box = [28500, 4200, 29358, 5364]
+[[zone]]            # under the open hatch (cam 0): its ceiling rises 900 into a dark shaft
+box = [28500, 3000, 29358, 4200]
+ceiling = -5750
+wall_material = "soot"
+wall_materials = { east = "plaster" }   # the plaster wall the ladder stands against runs on up
+cornice = 0
+ceiling_material = "soot"
 [[zone]]            # cross leg north
 box = [20070, 5364, 23148, 14508]
 floor_along = "z"
@@ -112,65 +121,87 @@ box = [23148, 11142, 28512, 14508]
 floor_along = "x"
 [[door]]            # the west door (cams 4, 5): honey oak, three horizontal panels
 wall = "west"
-span = [2900, 4300]
-top = -3000
+span = [2720, 4540]   # cast from cam 5's leaf corners (z 2676-4602, top -3527..-3573)
+top = -3550
 material = "door"
 art_picture = "gh-door-003"
-knob = { at = [[0.935, 0.52]] }
+knob = { at = [[0.065, 0.53]] }   # on the low-z side as cam 5 shows (near z 2827, y -1672)
 
 [[object]]          # iron ladder against the east end wall
 kind = "ladder"
 box = [29180, 3050, 29330, 4150]
-top = -3700
+top = -5600         # climbing on up into the shaft (cam 0)
 material = "rust"
-[[object]]          # the open hatch over the ladder (cam 0): a dark square opening in the
-kind = "box"        # ceiling, its frame a shallow rim of the trim
-box = [28500, 3000, 29358, 4200]
-top = -3700
-bottom = -3690
+[[object]]          # the shaft's east face above the ceiling line: soot over the ladder's plaster wall
+kind = "box"
+box = [29340, 3000, 29356, 4200]
+top = -5750
+bottom = -4850
 material = "soot"
-omit = ["top"]
+omit = ["east"]
 [[object]]
 kind = "box"
-box = [28440, 2940, 29358, 3000]
-top = -3700
-bottom = -3640
+box = [28440, 2940, 29358, 3000]   # the hatch's trim rim round the opening
+top = -4850
+bottom = -4790
 material = "plaster.trim"
 omit = ["top"]
-boxes = [[28440, 4200, 29358, 4260, -3700, -3640], [28440, 3000, 28500, 4200, -3700, -3640]]
+boxes = [[28440, 4200, 29358, 4260, -4850, -4790], [28440, 3000, 28500, 4200, -4850, -4790]]
 
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+
+# The bulbs where the sources show them: each bulb's bright centroid in its
+# original cast onto the wall plane it hangs on (wallcast via room3d_evidence).
+[[wall_lamp]]       # cam 3: the north leg's north wall
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "north"
-at = [-2500, 26500]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+line = 14508
+at = [-4020, 24684]
+[[wall_lamp]]       # cam 0: the ladder bay's north wall, left of the ladder
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "north"
-at = [-2500, 17000]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+line = 5364
+at = [-3860, 28463]
+[[wall_lamp]]       # cam 1: the south leg's south wall
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
-at = [-2500, 9500]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+line = 1908
+at = [-4030, 22181]
+[[wall_lamp]]       # cam 4: the south leg's north wall
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
+strength = 0.6
+wall = "north"
+line = 5112
+at = [-3680, 13131]
+[[wall_lamp]]       # cam 5 (and cam 4): near the west door
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "south"
-at = [-2500, 4200]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
-style = "globe"
-glass = "glass.lamp"
-arm = "brass"
+line = 1908
+at = [-3820, 4508]
+[[wall_lamp]]       # cam 2: the cross leg's west wall
+style = "gas_globe"   # a small frosted ball on a slim brass bracket, as the sources show (the bell globe read too large, codex 12:51Z)
+glass = "glass.glow"
+material = "brass"
+scale = 0.6
 strength = 0.6
 wall = "west"
-at = [-2500, 9500]
+line = 20070
+at = [-2940, 6758]

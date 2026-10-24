@@ -1,0 +1,66 @@
+{
+  "scope": "Actual Linux32 production platform/Profile control; supersedes previous missing-SDL execution hold only",
+  "candidate_worktree": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-packed-mips",
+  "candidate_branch": "room3d/43-monotonic-profile-clock",
+  "input_sha256": {
+    "src/game/Profile.cpp": "10caeeca22f6e43b55e7965a44dee878acbc118ac720eabb87db1e1f86a4b353",
+    "src/game/Profile.h": "1c77809d9afd0c0c8b24c014343b3389b27131e04f9f2738e6ec004d58168ab8",
+    "src/platform/platform.h": "e5a521fe299336d767082e9f7a020cced152e6e64c34e491b040bda35e8ee0f7",
+    "src/platform/linux/platform.cpp": "c9a115c7e205d44d3a91933cff2fc18be436ae2c03ad16722ceac9d26bba9d02"
+  },
+  "helper_sha256": "66892ce9aec5edbfb565f5066c1024ba342ee2d3db61b6115cc3a9472fc9ba83",
+  "implementation": "Actual candidate Profile.cpp and entire platform/linux/platform.cpp, compiled unchanged as separate -m32 TUs. GC discarded unrelated SDL services; no copied clock, no SDL counter substitute.",
+  "output": [
+    "layout direct=48,4,16,4,4,8,16,24,32,8,12,14 globals=48,4,16,4,4,8,16,24,32,8,12,14 match=1",
+    "chrono advertised_steady=1 period_num=1 period_den=1000000000",
+    "fail_observer total=0 sequence=0 nonfinite=0 start_gt_end=0 before_gt_end=0 after_gt_end=0 stored_order=0 min_end_minus_after_ms=0",
+    "clock_extent first_ms=0.000202 last_ms=45.180329",
+    "mode=tight attempts=100000 retained=100000 rejected=0 reports=1 raw_reverse=0 raw_equal=0 rounded_reverse=0 reverse_rounds_equal=0 example_before=0 example_rounded_after=0 example_gap_ms=0 reverse_gap_min_ms=0 reverse_gap_max_ms=0 rounded_positive_min_ms=4.2999999998016847e-05 pointer_bits=32 x87_cw=0x037f"
+  ],
+  "elf": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-modern-action-zones/build/profile-clock-linux-final/profile-platform: ELF 32-bit LSB pie executable, Intel 80386, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.2, BuildID[sha1]=de7a145b9a13d2c9d01c8af71aa1db6bbd17841f, for GNU/Linux 3.2.0, not stripped",
+  "dependencies": [
+    "\tlinux-gate.so.1 (0xf7ada000)",
+    "\tlibstdc++.so.6 => /lib/i386-linux-gnu/libstdc++.so.6 (0xf782f000)",
+    "\tlibgcc_s.so.1 => /lib/i386-linux-gnu/libgcc_s.so.1 (0xf77f7000)",
+    "\tlibc.so.6 => /lib/i386-linux-gnu/libc.so.6 (0xf75bc000)",
+    "\tlibm.so.6 => /lib/i386-linux-gnu/libm.so.6 (0xf74b2000)",
+    "\t/lib/ld-linux.so.2 (0xf7adc000)"
+  ],
+  "artifact": {
+    "sha256": "378d944791bac69311e7ec88379b7440d5e1d39c62f5123e7d05f4a947db7e94",
+    "bytes": 22512,
+    "execution_bound": true
+  },
+  "profile_log": {
+    "sha256": "c197383896af106e9069853db5a7e52b0fa801a470cbaa6534d6f19e8f17e880",
+    "bytes": 521,
+    "lines": [
+      "[profile-tick-wall] reason=explicit_completed class=stable_room values=avg/max named_capture=not_observed count=100000 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:1 room:11 game:1 eligible:1 flags:00000000) end=(stage:1 room:11 game:1 eligible:1 flags:00000000) pre_governor_ms=0.000/0.004 governor_render_present_pacing_ms=0.000/0.003 post_governor_tail_ms=0.000/0.003 whole_tick_ms=0.000/0.004 session_class_count=100000 session_count_saturated=0 session_class_max_ms=(0.004,0.003,0.003,0.004)",
+      ""
+    ]
+  },
+  "result": {
+    "attempts": 100000,
+    "retained": 100000,
+    "rejected": 0,
+    "direct_reverse": 0,
+    "stored_reverse": 0,
+    "x87_cw": "0x037f",
+    "first_ms": 0.000202,
+    "last_ms": 45.180329,
+    "minimum_observed_positive_ms": 4.299999999801685e-05
+  },
+  "validation": {
+    "actual_root_32bit_cases": 7,
+    "seconds": 0.501,
+    "genuine_backward_and_nonfinite_guards": "pass",
+    "platform_boundary": "pass",
+    "helper_build_route": "pass",
+    "python_compile": "pass",
+    "whitespace": "pass"
+  },
+  "not_a_game_or_room_performance_claim": true,
+  "gpu_game_wine_used": false,
+  "temporary_artifacts_pruned": true,
+  "production_source_and_frozen_pe_edited": false
+}

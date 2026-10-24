@@ -1,0 +1,641 @@
+// Port addition; no original executable addresses. See ModernPose.h.
+//
+// Matrix convention (as ModernAim/HitReaction): a joint's world point is
+// t + C v with C = F m / 4096, F = diag(1,-1,1) - translations are Y-down
+// world, the raw rotation rows carry the GTE's negated Y.
+#include "ModernPose.h"
+#include "ModernFx.h"
+#include "ModernSfx.h"
+#include "../Globals.h"
+#include "../DebugPrint.h"
+#include "Entities.h"
+#include "entities/EntityCommon.h"
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+
+extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
+
+namespace {
+
+struct V3 { float x, y, z; };
+inline V3 operator+(V3 a, V3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+inline V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+inline V3 operator*(V3 a, float s) { return {a.x * s, a.y * s, a.z * s}; }
+inline float Dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline V3 Cross(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+inline float Len(V3 a) { return std::sqrt(Dot(a, a)); }
+inline V3 Unit(V3 a) { float l = Len(a); return l > 1e-6f ? a * (1 / l) : V3{0, 0, 0}; }
+inline V3 Flip(V3 v) { return {v.x, -v.y, v.z}; }
+inline V3 T(const MATRIX& m) { return {(float)m.t[0], (float)m.t[1], (float)m.t[2]}; }
+
+struct M3 { float r[3][3]; };
+M3 Identity() { M3 a = {}; a.r[0][0] = a.r[1][1] = a.r[2][2] = 1; return a; }
+M3 Mul(const M3& a, const M3& b) {
+    M3 c;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j) c.r[i][j] = a.r[i][0] * b.r[0][j] + a.r[i][1] * b.r[1][j] + a.r[i][2] * b.r[2][j];
+    return c;
+}
+V3 MulV(const M3& a, V3 v) {
+    return {a.r[0][0] * v.x + a.r[0][1] * v.y + a.r[0][2] * v.z,
+            a.r[1][0] * v.x + a.r[1][1] * v.y + a.r[1][2] * v.z,
+            a.r[2][0] * v.x + a.r[2][1] * v.y + a.r[2][2] * v.z};
+}
+M3 Transpose(const M3& a) {
+    M3 b;
+    for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) b.r[i][j] = a.r[j][i];
+    return b;
+}
+bool Inverse(const M3& a, M3* out) {
+    const float (*m)[3] = a.r;
+    const float det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+                      m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    if (std::fabs(det) < 1e-8f) return false;
+    const float k = 1 / det;
+    out->r[0][0] = (m[1][1] * m[2][2] - m[1][2] * m[2][1]) * k;
+    out->r[0][1] = (m[0][2] * m[2][1] - m[0][1] * m[2][2]) * k;
+    out->r[0][2] = (m[0][1] * m[1][2] - m[0][2] * m[1][1]) * k;
+    out->r[1][0] = (m[1][2] * m[2][0] - m[1][0] * m[2][2]) * k;
+    out->r[1][1] = (m[0][0] * m[2][2] - m[0][2] * m[2][0]) * k;
+    out->r[1][2] = (m[0][2] * m[1][0] - m[0][0] * m[1][2]) * k;
+    out->r[2][0] = (m[1][0] * m[2][1] - m[1][1] * m[2][0]) * k;
+    out->r[2][1] = (m[0][1] * m[2][0] - m[0][0] * m[2][1]) * k;
+    out->r[2][2] = (m[0][0] * m[1][1] - m[0][1] * m[1][0]) * k;
+    return true;
+}
+M3 FromRaw(const MATRIX& m) {
+    M3 a;
+    for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) a.r[i][j] = m.m[i][j] / 4096.0f;
+    return a;
+}
+void ToRaw(const M3& a, MATRIX& m) {
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j) {
+            const float v = a.r[i][j] * 4096.0f;
+            m.m[i][j] = (short)(v > 32767 ? 32767 : v < -32768 ? -32768 : std::lrint(v));
+        }
+}
+// F m and back (negate row 1)
+M3 FlipRows(M3 a) { for (int j = 0; j < 3; ++j) a.r[1][j] = -a.r[1][j]; return a; }
+// Rotation about a unit axis.
+M3 AxisAngle(V3 u, float angle) {
+    const float c = std::cos(angle), s = std::sin(angle), k = 1 - c;
+    M3 a;
+    a.r[0][0] = c + u.x * u.x * k;       a.r[0][1] = u.x * u.y * k - u.z * s; a.r[0][2] = u.x * u.z * k + u.y * s;
+    a.r[1][0] = u.y * u.x * k + u.z * s; a.r[1][1] = c + u.y * u.y * k;       a.r[1][2] = u.y * u.z * k - u.x * s;
+    a.r[2][0] = u.z * u.x * k - u.y * s; a.r[2][1] = u.z * u.y * k + u.x * s; a.r[2][2] = c + u.z * u.z * k;
+    return a;
+}
+// Shortest rotation taking unit a onto unit b.
+M3 Arc(V3 a, V3 b) {
+    const float d = Dot(a, b);
+    V3 axis = Cross(a, b);
+    const float s = Len(axis);
+    if (s < 1e-5f) {
+        if (d > 0) return Identity();
+        V3 perp = Unit(Cross(a, std::fabs(a.x) < 0.9f ? V3{1, 0, 0} : V3{0, 1, 0}));
+        return AxisAngle(perp, 3.14159265f);
+    }
+    return AxisAngle(axis * (1 / s), std::atan2(s, d));
+}
+// Orthonormal frame (columns) from a primary and a secondary direction.
+M3 Frame(V3 primary, V3 secondary) {
+    V3 x = Unit(primary);
+    V3 y = Unit(secondary - x * Dot(secondary, x));
+    if (Len(y) < 0.5f) y = Unit(Cross(x, std::fabs(x.y) < 0.9f ? V3{0, 1, 0} : V3{1, 0, 0}));
+    V3 z = Cross(x, y);
+    M3 f;
+    f.r[0][0] = x.x; f.r[1][0] = x.y; f.r[2][0] = x.z;
+    f.r[0][1] = y.x; f.r[1][1] = y.y; f.r[2][1] = y.z;
+    f.r[0][2] = z.x; f.r[1][2] = z.y; f.r[2][2] = z.z;
+    return f;
+}
+
+// ----------------------------------------------------------------- quaternions --
+struct Q4 { float w, x, y, z; };
+Q4 QuatOf(const M3& m) {
+    Q4 q;
+    const float tr = m.r[0][0] + m.r[1][1] + m.r[2][2];
+    if (tr > 0) {
+        const float s = std::sqrt(tr + 1) * 2;
+        q = {0.25f * s, (m.r[2][1] - m.r[1][2]) / s, (m.r[0][2] - m.r[2][0]) / s, (m.r[1][0] - m.r[0][1]) / s};
+    } else if (m.r[0][0] > m.r[1][1] && m.r[0][0] > m.r[2][2]) {
+        const float s = std::sqrt(1 + m.r[0][0] - m.r[1][1] - m.r[2][2]) * 2;
+        q = {(m.r[2][1] - m.r[1][2]) / s, 0.25f * s, (m.r[0][1] + m.r[1][0]) / s, (m.r[0][2] + m.r[2][0]) / s};
+    } else if (m.r[1][1] > m.r[2][2]) {
+        const float s = std::sqrt(1 + m.r[1][1] - m.r[0][0] - m.r[2][2]) * 2;
+        q = {(m.r[0][2] - m.r[2][0]) / s, (m.r[0][1] + m.r[1][0]) / s, 0.25f * s, (m.r[1][2] + m.r[2][1]) / s};
+    } else {
+        const float s = std::sqrt(1 + m.r[2][2] - m.r[0][0] - m.r[1][1]) * 2;
+        q = {(m.r[1][0] - m.r[0][1]) / s, (m.r[0][2] + m.r[2][0]) / s, (m.r[1][2] + m.r[2][1]) / s, 0.25f * s};
+    }
+    const float n = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+    return n > 1e-6f ? Q4{q.w / n, q.x / n, q.y / n, q.z / n} : Q4{1, 0, 0, 0};
+}
+M3 MatOf(Q4 q) {
+    M3 m;
+    m.r[0][0] = 1 - 2 * (q.y * q.y + q.z * q.z); m.r[0][1] = 2 * (q.x * q.y - q.z * q.w); m.r[0][2] = 2 * (q.x * q.z + q.y * q.w);
+    m.r[1][0] = 2 * (q.x * q.y + q.z * q.w); m.r[1][1] = 1 - 2 * (q.x * q.x + q.z * q.z); m.r[1][2] = 2 * (q.y * q.z - q.x * q.w);
+    m.r[2][0] = 2 * (q.x * q.z - q.y * q.w); m.r[2][1] = 2 * (q.y * q.z + q.x * q.w); m.r[2][2] = 1 - 2 * (q.x * q.x + q.y * q.y);
+    return m;
+}
+float QDot(Q4 a, Q4 b) { return a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z; }
+Q4 Slerp(Q4 a, Q4 b, float t) {
+    float d = QDot(a, b);
+    if (d < 0) { b = {-b.w, -b.x, -b.y, -b.z}; d = -d; }
+    float ka = 1 - t, kb = t;
+    if (d < 0.9995f) {
+        const float th = std::acos(d), s = std::sin(th);
+        ka = std::sin((1 - t) * th) / s; kb = std::sin(t * th) / s;
+    }
+    Q4 q = {a.w * ka + b.w * kb, a.x * ka + b.x * kb, a.y * ka + b.y * kb, a.z * ka + b.z * kb};
+    const float n = std::sqrt(QDot(q, q));
+    return {q.w / n, q.x / n, q.y / n, q.z / n};
+}
+
+// ------------------------------------------------------------------- state --
+const int kMaxJoints = 32;
+const int kSlots = 31;            // 30 enemies + the player
+const float kBlendTime = 0.18f;   // crossfade (seconds)
+const float kSnapCos = 0.953f;    // cos(35 deg / 2): a joint turning further than 35 deg in one update
+const float kGravity = 15000.0f;  // units/s^2 (ModernFx)
+
+// A pose in the actor's own frame: per joint a rotation, column scales and
+// an offset from the actor's origin.
+struct Pose {
+    int n;
+    Q4 q[kMaxJoints];
+    V3 s[kMaxJoints];
+    V3 t[kMaxJoints];
+};
+
+// minOnly: a limb may fold but not through itself; tone: only while the
+// dying body still has muscle (it topples on stiff legs, then goes limp).
+struct Con { unsigned char a, b, minOnly, tone; float len, stiff; };
+
+struct Ragdoll {
+    bool active, sleeping;
+    int n, root, chest, sideA, sideB;
+    V3 p[kMaxJoints], prev[kMaxJoints], p0[kMaxJoints];
+    M3 c0[kMaxJoints];                 // world columns C at death
+    M3 rot[kMaxJoints];                // current world rotation since death
+    int parent[kMaxJoints], child[kMaxJoints], order[kMaxJoints];
+    float radius[kMaxJoints];
+    bool torso[kMaxJoints], contact[kMaxJoints], isHead[kMaxJoints], foot[kMaxJoints];
+    float age;
+    Con con[200];
+    int ncon;
+    float floorY, still, acc;
+    double clock, lastThud;
+    bool fell;
+    // pending kick from the killing round
+    bool hasKick;
+    int kickJoint;
+    V3 kickDir;
+    float kickPower;
+};
+
+struct Slot {
+    Entity* ent;
+    int n;
+    bool have, blending, pushed;
+    Pose prevGame, from, shown;
+    V3 prevWorld[kMaxJoints], prevRoot;
+    double prevTime, blendStart;
+    MATRIX saved[kMaxJoints];
+    Ragdoll rag;
+};
+Slot s_slots[kSlots];
+int s_stage = -1, s_room = -1;
+
+bool Enabled(const char* name) {
+    const char* e = std::getenv(name);
+    return !(e && e[0] == '0');
+}
+bool CrossfadeOn() { static int on = -1; if (on < 0) on = Enabled("RE1_CROSSFADE"); return on != 0; }
+bool RagdollOn() { static int on = -1; if (on < 0) on = Enabled("RE1_RAGDOLL"); return on != 0; }
+
+bool IsZombie(const Entity* e) {
+    return e->id == ENEMY_ZOMBIE || e->id == ENEMY_ZOMBIE_NAKED || e->id == ENEMY_ZOMBIE_VARIANT;
+}
+
+Slot* SlotOf(const Entity* e) {
+    if (!e) return nullptr;
+    if ((const void*)e == (const void*)&g_playerEntity) return &s_slots[30];
+    const int i = (int)(e - g_EnemiesList);
+    return i >= 0 && i < 30 ? &s_slots[i] : nullptr;
+}
+
+void ResetIfRoomChanged() {
+    if ((int)g_stageId == s_stage && (int)g_roomId == s_room) return;
+    s_stage = g_stageId; s_room = g_roomId;
+    std::memset(s_slots, 0, sizeof s_slots);
+}
+
+// The actor's frame: its local matrix (rotation and origin).
+struct Root { M3 r, inv; V3 t; };
+Root RootOf(Entity* e) {
+    Root root;
+    root.r = FromRaw(e->scaMatrixData.localMatrix);
+    root.t = T(e->scaMatrixData.localMatrix);
+    if (!Inverse(root.r, &root.inv)) { root.r = Identity(); root.inv = Identity(); }
+    return root;
+}
+
+void Capture(Entity* e, const Root& root, Pose& out) {
+    out.n = e->jointCount > kMaxJoints ? kMaxJoints : e->jointCount;
+    for (int j = 0; j < out.n; ++j) {
+        const MATRIX& m = e->jointsStructs[j].world;
+        M3 rel = Mul(root.inv, FromRaw(m));
+        V3 s;
+        for (int c = 0; c < 3; ++c) {
+            const float l = std::sqrt(rel.r[0][c] * rel.r[0][c] + rel.r[1][c] * rel.r[1][c] + rel.r[2][c] * rel.r[2][c]);
+            (&s.x)[c] = l;
+            if (l > 1e-6f) for (int r = 0; r < 3; ++r) rel.r[r][c] /= l;
+        }
+        out.q[j] = QuatOf(rel);
+        out.s[j] = s;
+        out.t[j] = MulV(root.inv, Flip(T(m) - root.t));
+    }
+}
+
+void Apply(Entity* e, const Root& root, const Pose& pose) {
+    for (int j = 0; j < pose.n && j < e->jointCount; ++j) {
+        MATRIX& m = e->jointsStructs[j].world;
+        M3 rel = MatOf(pose.q[j]);
+        for (int c = 0; c < 3; ++c) for (int r = 0; r < 3; ++r) rel.r[r][c] *= (&pose.s[j].x)[c];
+        ToRaw(Mul(root.r, rel), m);
+        const V3 t = root.t + Flip(MulV(root.r, pose.t[j]));
+        m.t[0] = (int)std::lrint(t.x); m.t[1] = (int)std::lrint(t.y); m.t[2] = (int)std::lrint(t.z);
+    }
+}
+
+void Blend(const Pose& a, const Pose& b, float w, Pose& out) {
+    out.n = b.n;
+    for (int j = 0; j < b.n; ++j) {
+        out.q[j] = Slerp(a.q[j], b.q[j], w);
+        out.s[j] = a.s[j] + (b.s[j] - a.s[j]) * w;
+        out.t[j] = a.t[j] + (b.t[j] - a.t[j]) * w;
+    }
+}
+
+// ------------------------------------------------------------------ ragdoll --
+// Parents from the animation header's child lists (as rotate_entity walks them).
+bool BuildHierarchy(Entity* e, int n, int parent[]) {
+    for (int j = 0; j < kMaxJoints; ++j) parent[j] = -1;
+    if (!e->animHeader) return false;
+    unsigned short* animPtr = (unsigned short*)e->animHeader;
+    unsigned char* base = (unsigned char*)animPtr + (*animPtr & 0xFFFFFFFC);
+    for (int j = 0; j < n; ++j) {
+        unsigned char count = *(unsigned char*)(base + j * 4);
+        unsigned short off = *(unsigned short*)(base + 2 + j * 4);
+        for (int c = 0; c < count && c < 32; ++c) {
+            int child = base[off + c];
+            if (child > 0 && child < n) parent[child] = j;
+        }
+    }
+    return true;
+}
+
+void AddCon(Ragdoll& r, int a, int b, float stiff, bool minOnly = false, float scale = 1, bool tone = false) {
+    if (r.ncon >= 200 || a == b) return;
+    r.con[r.ncon++] = {(unsigned char)a, (unsigned char)b, (unsigned char)(minOnly ? 1 : 0), (unsigned char)(tone ? 1 : 0),
+                       Len(r.p[a] - r.p[b]) * scale, stiff};
+}
+
+int Depth(const Ragdoll& r, int j) { int d = 0; for (int p = r.parent[j]; p >= 0 && d < 40; p = r.parent[p]) ++d; return d; }
+
+bool StartRagdoll(Entity* e, Slot& s, double now) {
+    Ragdoll& r = s.rag;
+    const bool hadKick = r.hasKick;
+    const int kj = r.kickJoint; const V3 kd = r.kickDir; const float kp = r.kickPower;
+    std::memset(&r, 0, sizeof r);
+    const int n = e->jointCount > kMaxJoints ? kMaxJoints : e->jointCount;
+    if (n < 10 || !BuildHierarchy(e, n, r.parent)) return false;
+    r.n = n;
+    r.root = 0;
+    for (int j = 0; j < n; ++j) {
+        r.p[j] = r.p0[j] = T(e->jointsStructs[j].world);
+        r.c0[j] = FlipRows(FromRaw(e->jointsStructs[j].world));
+        r.rot[j] = Identity();
+        r.child[j] = -1;
+    }
+    // first child carries a joint's bone; the chest is the root child with the most children
+    int kids[kMaxJoints] = {};
+    for (int j = n - 1; j > 0; --j) if (r.parent[j] >= 0) { r.child[r.parent[j]] = j; ++kids[r.parent[j]]; }
+    r.chest = -1;
+    for (int j = 1; j < n; ++j)
+        if (r.parent[j] == r.root && (r.chest < 0 || kids[j] > kids[r.chest])) r.chest = j;
+    if (r.chest < 0) return false;
+    // torso: the root, its children (chest, hips) and the chest's children
+    // (shoulders, neck); the head hangs loosely off it
+    int torso[16], nt = 0;
+    r.sideA = r.sideB = -1;
+    for (int j = 0; j < n; ++j) {
+        const bool rootKid = r.parent[j] == r.root, chestKid = r.parent[j] == r.chest;
+        if (j == r.root || rootKid || chestKid) {
+            if (chestKid && kids[j] == 0) { r.isHead[j] = true; continue; }   // a leaf on the chest: the head
+            r.torso[j] = true;
+            if (nt < 16) torso[nt++] = j;
+            if (rootKid && j != r.chest) { if (r.sideA < 0) r.sideA = j; else if (r.sideB < 0) r.sideB = j; }
+        }
+    }
+    if (r.sideA < 0 || r.sideB < 0) {   // no hips: use the shoulders
+        r.sideA = r.sideB = -1;
+        for (int j = 0; j < n; ++j)
+            if (r.parent[j] == r.chest && r.torso[j]) { if (r.sideA < 0) r.sideA = j; else if (r.sideB < 0) r.sideB = j; }
+    }
+    if (r.sideA < 0 || r.sideB < 0) return false;
+    for (int a = 0; a < nt; ++a) for (int b = a + 1; b < nt; ++b) AddCon(r, torso[a], torso[b], 1.0f);
+    for (int j = 0; j < n; ++j) {
+        if (r.isHead[j]) {
+            AddCon(r, j, r.parent[j], 1.0f);
+            for (int k = 0; k < n; ++k) if (r.torso[k] && k != r.parent[j]) AddCon(r, j, k, 0.35f);
+        } else if (!r.torso[j] && r.parent[j] >= 0) {
+            AddCon(r, j, r.parent[j], 1.0f);
+            // limbs fold, but not through themselves
+            const int g = r.parent[r.parent[j]];
+            if (g >= 0 && !r.torso[r.parent[j]] && r.ncon < 200)
+                r.con[r.ncon++] = {(unsigned char)j, (unsigned char)g, 1, 0,
+                    0.55f * (Len(r.p[j] - r.p[r.parent[j]]) + Len(r.p[r.parent[j]] - r.p[g])), 1.0f};
+        }
+    }
+    // the legs (chains from the hips): planted feet, stiff for the first moment
+    if (r.parent[r.sideA] == r.root && r.parent[r.sideB] == r.root)
+        for (int hip : {r.sideA, r.sideB}) {
+            const int knee = r.child[hip], ankle = knee >= 0 ? r.child[knee] : -1;
+            if (ankle < 0) continue;
+            r.foot[ankle] = true;
+            AddCon(r, hip, ankle, 1.0f, true, 0.97f, true);
+            AddCon(r, r.chest, knee, 1.0f, true, 0.95f, true);
+            AddCon(r, r.chest, ankle, 1.0f, true, 0.95f, true);
+        }
+    for (int j = 0; j < n; ++j)
+        r.radius[j] = j == r.root || j == r.chest ? 150.0f : r.torso[j] ? 120.0f : r.isHead[j] ? 130.0f :
+                      r.child[j] < 0 ? 45.0f : 65.0f;
+    // update order: parents before children
+    int k = 0;
+    for (int d = 0; d < 12 && k < n; ++d) for (int j = 0; j < n; ++j) if (Depth(r, j) == d) r.order[k++] = j;
+    for (int j = 0; j < n && k < n; ++j) { bool in = false; for (int i = 0; i < k; ++i) in |= r.order[i] == j; if (!in) r.order[k++] = j; }
+    // the motion it died with, the round's push
+    const float h = 1.0f / 120.0f;
+    const float dt = (float)(now - s.prevTime);
+    V3 v[kMaxJoints];
+    for (int j = 0; j < n; ++j) {
+        v[j] = s.have && dt > 0.005f && dt < 0.2f ? (r.p[j] - s.prevWorld[j]) * (1 / dt) : V3{0, 0, 0};
+        if (Len(v[j]) > 2500) v[j] = Unit(v[j]) * 2500;
+    }
+    if (hadKick && kj >= 0 && kj < n) {
+        const float speed = 500 + 420 * kp;
+        V3 d = Unit(kd);
+        for (int j = 0; j < n; ++j) {
+            // the struck part takes the push; the rest of the torso a little (the
+            // body turns about its planted feet rather than sliding)
+            float share = j == kj ? 1.0f : (r.parent[j] == kj || r.parent[kj] == j) ? 0.35f : r.torso[j] ? 0.15f : 0.05f;
+            v[j] = v[j] + d * (speed * share);
+        }
+    }
+    for (int j = 0; j < n; ++j) r.prev[j] = r.p[j] - v[j] * h;
+    r.floorY = (float)e->scaMatrixData.localMatrix.t[1];
+    // the room mesh's floor under the body when there is one (an actor can
+    // stand on a ledge or be placed above the floor)
+    {
+        float o[3] = {r.p[r.root].x, r.p[r.root].y, r.p[r.root].z}, down[3] = {0, 1, 0};
+        const float t = Room3D_Raycast(o, down, 6000.0f, 0);
+        if (t < 6000.0f) r.floorY = r.p[r.root].y + t;
+    }
+    // already below the floor plane (a crawler): lie where it is
+    for (int j = 0; j < n; ++j) r.floorY = std::fmax(r.floorY, r.p[j].y + std::fmin(r.radius[j], 20.0f));
+    r.clock = now;
+    r.lastThud = -1;
+    r.active = true;
+    dbg_printf("[modern-pose] ragdoll enemy=%d joints=%d chest=%d kick=%d power=%.1f\n",
+               (int)(e - g_EnemiesList), n, r.chest, hadKick ? kj : -1, kp);
+    return true;
+}
+
+void Thud(Ragdoll& r, int j, float speed) {
+    float at[3] = {r.p[j].x, r.p[j].y, r.p[j].z};
+    if (r.torso[j] && !r.fell) {
+        r.fell = true;
+        ModernSfx::Play(ModernSfx::kBodyFall, at, std::fmin(1.0f, std::fmax(0.55f, speed / 2200.0f)), 0);
+        r.lastThud = r.clock;
+        return;
+    }
+    if (r.clock - r.lastThud < 0.09) return;
+    r.lastThud = r.clock;
+    const float k = r.torso[j] ? 0.8f : r.isHead[j] ? 0.75f : 0.5f;
+    ModernSfx::Play(ModernSfx::kLimbThud, at, std::fmin(1.0f, k * speed / 1800.0f), 0);
+}
+
+void Step(Ragdoll& r, float h) {
+    float moved = 0, fall[kMaxJoints];
+    for (int j = 0; j < r.n; ++j) {
+        V3 v = (r.p[j] - r.prev[j]) * 0.998f;
+        r.prev[j] = r.p[j];
+        r.p[j] = r.p[j] + v + V3{0, kGravity * h * h, 0};
+        fall[j] = (r.p[j].y - r.prev[j].y) / h;   // downward speed before anything stops it
+    }
+    r.age += h;
+    // full tone while it topples, gone by 1.1 s
+    const float tone = r.age < 0.7f ? 1.0f : std::fmax(0.0f, 1.0f - (r.age - 0.7f) / 0.4f);
+    for (int it = 0; it < 8; ++it) {
+        for (int c = 0; c < r.ncon; ++c) {
+            const Con& k = r.con[c];
+            if (k.tone && tone <= 0) continue;
+            V3 d = r.p[k.b] - r.p[k.a];
+            const float l = Len(d);
+            if (l < 1e-4f) continue;
+            if (k.minOnly && l >= k.len) continue;
+            const V3 corr = d * (0.5f * k.stiff * (k.tone ? tone : 1.0f) * (l - k.len) / l);
+            r.p[k.a] = r.p[k.a] + corr;
+            r.p[k.b] = r.p[k.b] - corr;
+        }
+        for (int j = 0; j < r.n; ++j) {
+            const float lim = r.floorY - r.radius[j];
+            if (r.p[j].y > lim) r.p[j].y = lim;
+        }
+    }
+    for (int j = 0; j < r.n; ++j) {
+        // walls: never through the room mesh
+        V3 step = r.p[j] - r.prev[j];
+        const float len = Len(step);
+        if (len > 2.0f) {
+            V3 dir = step * (1 / len);
+            float o[3] = {r.prev[j].x, r.prev[j].y, r.prev[j].z}, dd[3] = {dir.x, dir.y, dir.z};
+            const float t = Room3D_Raycast(o, dd, len + r.radius[j] * 0.5f, 0);
+            if (t < len + r.radius[j] * 0.5f) r.p[j] = r.prev[j] + dir * std::fmax(0.0f, t - r.radius[j] * 0.5f);
+        }
+        // floor: contact, friction, the sound of landing
+        const float lim = r.floorY - r.radius[j];
+        const bool touching = r.p[j].y >= lim - 0.5f;
+        if (touching) {
+            // the body's first touch always lands; limbs only knock when they drop
+            if (!r.contact[j] && (fall[j] > 350 || (r.torso[j] && !r.fell && fall[j] > 60))) Thud(r, j, fall[j]);
+            r.contact[j] = true;
+            const float keep = r.foot[j] && tone > 0 ? 0.05f : 0.55f;   // planted feet hold
+            r.prev[j].x = r.p[j].x - (r.p[j].x - r.prev[j].x) * keep;
+            r.prev[j].z = r.p[j].z - (r.p[j].z - r.prev[j].z) * keep;
+        } else if (r.p[j].y < lim - 25.0f) {
+            r.contact[j] = false;
+        }
+        moved = std::fmax(moved, Len(r.p[j] - r.prev[j]));
+    }
+    static const bool trace = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
+    if (trace && (int)(r.age * 120.0f) % 60 == 0) {
+        int fastest = 0; float fm = 0;
+        for (int j = 0; j < r.n; ++j) { const float m = Len(r.p[j] - r.prev[j]); if (m > fm) { fm = m; fastest = j; } }
+        dbg_printf("[modern-pose] ragdoll t=%.2f moved=%.2f joint=%d y=%.0f floor=%.0f r=%.0f\n", r.age, fm, fastest,
+                   r.p[fastest].y, r.floorY, r.radius[fastest]);
+    }
+    r.still = moved < 0.15f ? r.still + h : 0;
+    if (r.still > 0.6f) {
+        r.sleeping = true;
+        float top = 1e9f;
+        for (int j = 0; j < r.n; ++j) top = std::fmin(top, r.p[j].y);
+        dbg_printf("[modern-pose] ragdoll settled after %.2fs pelvis=(%.0f,%.0f,%.0f) floor=%.0f highest=%.0f moved=%.0f\n", r.age,
+                   r.p[r.root].x, r.p[r.root].y, r.p[r.root].z, r.floorY, r.floorY - top, Len(r.p[r.root] - r.p0[r.root]));
+    }
+}
+
+// Each joint's rotation since death: the torso from its frame, limbs from
+// their bones (parent's turn first, then the shortest arc onto the bone).
+void Orient(Ragdoll& r) {
+    const V3 up0 = r.p0[r.chest] - r.p0[r.root], side0 = r.p0[r.sideA] - r.p0[r.sideB];
+    const V3 up = r.p[r.chest] - r.p[r.root], side = r.p[r.sideA] - r.p[r.sideB];
+    // a chest pivot on the root (zero spine) falls back to the side axis alone
+    const M3 torso = Len(up0) > 1 && Len(up) > 1 ? Mul(Frame(side, up), Transpose(Frame(side0, up0)))
+                                                 : Arc(Unit(side0), Unit(side));
+    for (int i = 0; i < r.n; ++i) {
+        const int j = r.order[i];
+        if (j == r.root || j == r.chest) { r.rot[j] = torso; continue; }
+        const M3 parent = r.parent[j] >= 0 ? r.rot[r.parent[j]] : torso;
+        const int c = r.child[j];
+        if (c < 0) { r.rot[j] = parent; continue; }
+        const V3 b0 = MulV(parent, r.p0[c] - r.p0[j]), b = r.p[c] - r.p[j];
+        r.rot[j] = Len(b0) > 1 && Len(b) > 1 ? Mul(Arc(Unit(b0), Unit(b)), parent) : parent;
+    }
+}
+
+void ApplyRagdoll(Entity* e, const Ragdoll& r) {
+    for (int j = 0; j < r.n && j < e->jointCount; ++j) {
+        MATRIX& m = e->jointsStructs[j].world;
+        ToRaw(FlipRows(Mul(r.rot[j], r.c0[j])), m);
+        m.t[0] = (int)std::lrint(r.p[j].x); m.t[1] = (int)std::lrint(r.p[j].y); m.t[2] = (int)std::lrint(r.p[j].z);
+    }
+}
+
+bool LocateBody(Entity* e, float out[3]) { return ModernPose_BodyCentre(e, out); }
+
+}  // namespace
+
+void ModernPose_Reset(void) {
+    std::memset(s_slots, 0, sizeof s_slots);
+    s_stage = g_stageId; s_room = g_roomId;
+}
+
+void ModernPose_Kill(Entity* e, int joint, const float point[3], const float dir[3], float power) {
+    ResetIfRoomChanged();
+    Slot* s = SlotOf(e);
+    if (!s || s->rag.active) return;
+    (void)point;
+    s->rag.hasKick = true;
+    s->rag.kickJoint = joint;
+    s->rag.kickDir = {dir[0], dir[1], dir[2]};
+    s->rag.kickPower = power;
+}
+
+bool ModernPose_Ragdolled(const Entity* e) {
+    const Slot* s = SlotOf(e);
+    return s && s->ent == e && s->rag.active;
+}
+
+bool ModernPose_BodyCentre(const Entity* e, float out[3]) {
+    if (!ModernPose_Ragdolled(e)) return false;
+    const Ragdoll& r = SlotOf(e)->rag;
+    out[0] = r.p[r.root].x; out[1] = r.p[r.root].y; out[2] = r.p[r.root].z;
+    return true;
+}
+
+void ModernPose_Push(Entity* e) {
+    if (!e || !e->jointsStructs || e->jointCount <= 0) return;
+    ResetIfRoomChanged();
+    Slot* sp = SlotOf(e);
+    if (!sp) return;
+    Slot& s = *sp;
+    s.pushed = false;
+    const int n = e->jointCount > kMaxJoints ? kMaxJoints : e->jointCount;
+    if (s.ent != e || s.n != n) {
+        const bool kick = s.rag.hasKick && s.ent == e;
+        Ragdoll keep = s.rag;
+        std::memset(&s, 0, sizeof s);
+        if (kick) { s.rag.hasKick = true; s.rag.kickJoint = keep.kickJoint; s.rag.kickDir = keep.kickDir; s.rag.kickPower = keep.kickPower; }
+        s.ent = e; s.n = n;
+    }
+    const double now = ModernFx::Clock();
+    const bool enemy = (void*)e != (void*)&g_playerEntity;
+    // a slot handed to a living actor drops its corpse
+    if (s.rag.active && (!enemy || e->health >= 0)) std::memset(&s.rag, 0, sizeof s.rag);
+    const Root root = RootOf(e);
+    Pose game;
+    Capture(e, root, game);
+    // teleports (scripted placement) and first sight: no blend
+    const bool jumped = !s.have || Len(root.t - s.prevRoot) > 2000.0f;
+    bool snap = false;
+    if (!jumped)
+        for (int j = 0; j < n && !snap; ++j) snap = std::fabs(QDot(game.q[j], s.prevGame.q[j])) < kSnapCos;
+    for (int j = 0; j < kMaxJoints; ++j) s.saved[j] = j < n ? e->jointsStructs[j].world : MATRIX{};
+    // the dying zombie goes limp
+    if (enemy && RagdollOn() && !s.rag.active && e->health < 0 && IsZombie(e)) {
+        if (StartRagdoll(e, s, now)) ModernFx::SetBodyLocator(LocateBody);
+    }
+    if (s.rag.active) {
+        Ragdoll& r = s.rag;
+        if (!r.sleeping) {
+            r.acc += (float)std::fmin(0.05, std::fmax(0.0, now - r.clock));
+            const float h = 1.0f / 120.0f;
+            int steps = 0;
+            while (r.acc >= h && steps < 12 && !r.sleeping) { r.acc -= h; r.clock += h; Step(r, h); ++steps; }
+            if (steps == 12) r.acc = 0;
+            r.clock = now;
+            Orient(r);
+        }
+        ApplyRagdoll(e, r);
+        s.pushed = true;
+    } else if (CrossfadeOn()) {
+        if (snap) {
+            static const bool log = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
+            if (log) dbg_printf("[modern-pose] crossfade %s %d\n", enemy ? "enemy" : "player",
+                                enemy ? (int)(e - g_EnemiesList) : 0);
+            s.from = s.blending ? s.shown : s.prevGame;
+            s.blending = true;
+            s.blendStart = now;
+        }
+        if (s.blending && !jumped) {
+            float w = (float)((now - s.blendStart) / kBlendTime);
+            if (w >= 1) { s.blending = false; s.shown = game; }
+            else {
+                w = w * w * (3 - 2 * w);
+                Blend(s.from, game, w, s.shown);
+                Apply(e, root, s.shown);
+                s.pushed = true;
+            }
+        } else {
+            s.blending = false;
+            s.shown = game;
+        }
+    }
+    s.prevGame = game;
+    for (int j = 0; j < n; ++j) s.prevWorld[j] = T(s.saved[j]);
+    s.prevRoot = root.t;
+    s.prevTime = now;
+    s.have = true;
+}
+
+void ModernPose_Pop(Entity* e) {
+    Slot* s = SlotOf(e);
+    if (!s || s->ent != e || !s->pushed || !e->jointsStructs) return;
+    for (int j = 0; j < s->n && j < e->jointCount; ++j) e->jointsStructs[j].world = s->saved[j];
+    s->pushed = false;
+}

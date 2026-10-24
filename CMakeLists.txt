@@ -86,6 +86,12 @@ set(RE1_SOURCES
     src/game/QaReport.cpp
     src/game/Profile.cpp
     src/game/ModernAim.cpp
+    src/game/ModernFx.cpp
+    src/game/ModernFxEffects.cpp
+    src/game/ModernPose.cpp
+    src/game/ModernReticle.cpp
+    src/game/ModernSfx.cpp
+    src/game/HitReaction.cpp
     src/game/ModernStairs.cpp
     src/game/ModernLayout.cpp
     src/game/ModernGameplayTest.cpp
@@ -102,6 +108,7 @@ set(RE1_SOURCES
     src/game/TextureLoader.cpp
     src/game/TranslationBank.cpp
     src/game/TitleScreen.cpp
+    src/game/RoomObjectMeshSource.cpp
     src/game/TmdAnimation.cpp
     src/game/SkinnedEntity.cpp
     src/game/TmdRenderer.cpp

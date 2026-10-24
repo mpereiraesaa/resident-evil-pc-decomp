@@ -1,0 +1,364 @@
+# Private B1 small-globe source rig; native review pending.
+inherit = "_MANSION"
+source = "ROOM71B0"
+ambient = [0.090, 0.100, 0.110]
+exposure = 1.40
+fog = [0.000001, 0.025, 0.032, 0.042, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."wall_lamp.0"]
+enabled = false
+
+[override."wall_lamp.1"]
+enabled = false
+
+[override."wall_lamp.2"]
+enabled = false
+
+[override."wall_lamp.3"]
+enabled = false
+
+[override."wall_lamp.4"]
+enabled = false
+
+[[light]]
+ref = "wall_lamp.0.glass.0"
+fixture_ref = "wall_lamp.0"
+kind = "globe"
+at = [6500.0, -2612.0, 2061.0]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.0.glass.1"
+fixture_ref = "wall_lamp.0"
+kind = "globe"
+at = [6532.55224609375, -2612.0, 2047.5521240234375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.0.glass.2"
+fixture_ref = "wall_lamp.0"
+kind = "globe"
+at = [6467.44775390625, -2612.0, 2047.5521240234375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.0.glass.3"
+fixture_ref = "wall_lamp.0"
+kind = "globe"
+at = [6532.6640625, -2612.0, 1982.3358154296875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.0.glass.4"
+fixture_ref = "wall_lamp.0"
+kind = "globe"
+at = [6467.3359375, -2612.0, 1982.3358154296875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.glass.0"
+fixture_ref = "wall_lamp.1"
+kind = "globe"
+at = [15500.0, -2612.0, 1571.0]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.glass.1"
+fixture_ref = "wall_lamp.1"
+kind = "globe"
+at = [15532.5517578125, -2612.0, 1557.5521240234375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.glass.2"
+fixture_ref = "wall_lamp.1"
+kind = "globe"
+at = [15467.4482421875, -2612.0, 1557.5521240234375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.glass.3"
+fixture_ref = "wall_lamp.1"
+kind = "globe"
+at = [15532.6640625, -2612.0, 1492.3358154296875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.glass.4"
+fixture_ref = "wall_lamp.1"
+kind = "globe"
+at = [15467.3359375, -2612.0, 1492.3358154296875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.glass.0"
+fixture_ref = "wall_lamp.2"
+kind = "globe"
+at = [25500.0, -2612.0, 2061.0]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.glass.1"
+fixture_ref = "wall_lamp.2"
+kind = "globe"
+at = [25532.552734375, -2612.0, 2047.5521240234375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.glass.2"
+fixture_ref = "wall_lamp.2"
+kind = "globe"
+at = [25467.447265625, -2612.0, 2047.5521240234375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.glass.3"
+fixture_ref = "wall_lamp.2"
+kind = "globe"
+at = [25532.6640625, -2612.0, 1982.3358154296875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.glass.4"
+fixture_ref = "wall_lamp.2"
+kind = "globe"
+at = [25467.3359375, -2612.0, 1982.3358154296875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.glass.0"
+fixture_ref = "wall_lamp.3"
+kind = "globe"
+at = [20098.0, -2612.0, 8000.0]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.glass.1"
+fixture_ref = "wall_lamp.3"
+kind = "globe"
+at = [20083.525390625, -2612.0, 7967.474609375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.glass.2"
+fixture_ref = "wall_lamp.3"
+kind = "globe"
+at = [20083.525390625, -2612.0, 8032.525390625]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.glass.3"
+fixture_ref = "wall_lamp.3"
+kind = "globe"
+at = [20018.3359375, -2612.0, 7967.3359375]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.glass.4"
+fixture_ref = "wall_lamp.3"
+kind = "globe"
+at = [20018.3359375, -2612.0, 8032.6640625]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.glass.0"
+fixture_ref = "wall_lamp.4"
+kind = "globe"
+at = [25500.0, -2612.0, 14139.0]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.glass.1"
+fixture_ref = "wall_lamp.4"
+kind = "globe"
+at = [25467.447265625, -2612.0, 14152.4482421875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.glass.2"
+fixture_ref = "wall_lamp.4"
+kind = "globe"
+at = [25532.552734375, -2612.0, 14152.4482421875]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.glass.3"
+fixture_ref = "wall_lamp.4"
+kind = "globe"
+at = [25467.3359375, -2612.0, 14217.6640625]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.glass.4"
+fixture_ref = "wall_lamp.4"
+kind = "globe"
+at = [25532.6640625, -2612.0, 14217.6640625]
+color = [0.84, 0.93, 1.0]
+intensity = 0.4
+range = 6500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.0.glass.lower"
+fixture_ref = "wall_lamp.0"
+kind = "globe"
+at = [6500.0, -2312.0, 2315.0]
+color = [0.84, 0.93, 1.0]
+intensity = 7.5
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.1.glass.lower"
+fixture_ref = "wall_lamp.1"
+kind = "globe"
+at = [15500.0, -2312.0, 1825.0]
+color = [0.84, 0.93, 1.0]
+intensity = 7.5
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.2.glass.lower"
+fixture_ref = "wall_lamp.2"
+kind = "globe"
+at = [25500.0, -2312.0, 2315.0]
+color = [0.84, 0.93, 1.0]
+intensity = 7.5
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.3.glass.lower"
+fixture_ref = "wall_lamp.3"
+kind = "globe"
+at = [20351.0, -2312.0, 8000.0]
+color = [0.84, 0.93, 1.0]
+intensity = 7.5
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.4.glass.lower"
+fixture_ref = "wall_lamp.4"
+kind = "globe"
+at = [25500.0, -2312.0, 13885.0]
+color = [0.84, 0.93, 1.0]
+intensity = 7.5
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0

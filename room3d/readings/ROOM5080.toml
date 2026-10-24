@@ -12,6 +12,70 @@ title = "Lab B3 private passage"
 seed = 5080
 backdrop = [4]
 
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family, dark:
+# lab-wall-teal walls (new, build/texgen/streak5080.py: the dark blue-green
+# plaster with soft blotches and drip streaks of HD cams 0-3; lab-wall-cool
+# read flat neutral grey in Codex's lit review), lab-floor-cool floor, dark
+# ceiling, black enamel skirting and pipes, armour-steel frames.
+# Pictures (build/texgen/room5080.py): the east double door (cam 1), the
+# X-braced west double door (cam 3), and the battery panel and keypad by the
+# west door, rectified from cam 4's close-up. The red alarm box is modelled
+# (a housing, a lit button, a knob); the side doors keep plain dark leaves.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 0.8   # the leaves read brighter than cams 0, 1, 3 at 1.2 (Codex's lit review)
+[[exemplar]]        # walls: dark blue-green plaster, blotched and streaked (cams 0-3)
+material = "concrete"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.34
+contrast = 0.9
+[[exemplar]]        # the floor: grey concrete with pale scuffs (cams 0-3)
+material = "concrete.floor"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.5
+contrast = 0.9
+[[exemplar]]        # the ceiling, very dark
+material = "concrete.ceiling"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.22
+contrast = 0.5
+[[exemplar]]        # skirting, pipes
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # door frames, the knob
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the side doors: plain dark grey leaves (cams 0, 2)
+material = "door.lab"
+texture = "lab-wall-teal"
+tile = 1500
+gain = 0.4
+contrast = 0.3
+[[exemplar]]
+material = "double_door.lab"
+texture = "lab-wall-teal"
+tile = 1500
+gain = 0.4
+contrast = 0.3
+[[exemplar]]        # the alarm box and the extinguisher: red enamel (cams 0, 1)
+material = "enamel.red"
+texture = "velvet-crimson"   # a smooth even red, as painted enamel
+tile = 800
+gain = 1.0
+[[exemplar]]        # behind the battery panel picture
+material = "brass.panel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+
 [shell]
 floor = 0
 ceiling = -4600
@@ -23,16 +87,18 @@ trim = "iron"
 cell = 800
 
 [materials]
-concrete = { color = [0.27, 0.30, 0.33], stains = 0.6 }
-"concrete.floor" = { color = [0.32, 0.35, 0.37], stains = 0.4 }
-"concrete.ceiling" = { color = [0.13, 0.14, 0.16], stains = 0.3 }
+concrete = [0.22, 0.30, 0.31]
+"concrete.floor" = [0.32, 0.35, 0.37]
+"concrete.ceiling" = [0.13, 0.14, 0.16]
 "door.lab" = [0.24, 0.25, 0.27]
 "double_door.lab" = [0.26, 0.27, 0.29]
 steel = [0.50, 0.52, 0.54]
 iron = [0.10, 0.11, 0.12]
 wood = [0.50, 0.52, 0.54]
 "enamel.red" = [0.70, 0.12, 0.08]
-"glow.green" = [0.40, 0.85, 0.55]
+"glow.red" = [0.95, 0.20, 0.12]
+"glow.alarm" = [0.42, 0.07, 0.04]   # the housing's face, lit red by its button (cam 0)
+"glow.green" = [0.32, 0.46, 0.37]   # cam 2's dim pale-green face (115, 164, 131) after the 1.4x picture gain
 "brass.panel" = [0.55, 0.45, 0.22]
 
 [lighting]
@@ -47,19 +113,21 @@ wall = "east"
 span = [2100, 5150]
 top = -3600
 material = "double_door.lab"
-frame = "steel"
+frame = "iron"      # thin dark frames (cams 1, 3)
+art_picture = "gh-door-5080-e"   # cam 1: dark grey four-panel leaves, round knobs
 [[door]]            # west end, X-braced (cam 3)
 wall = "west"
 span = [2000, 5150]
 top = -3600
 material = "double_door.lab"
-frame = "steel"
+frame = "iron"      # thin dark frames (cams 1, 3)
+art_picture = "gh-door-5080-w"   # cam 3: dark X-braced leaves, a bar handle
 [[door]]            # north side door, mid corridor (cam 2, standing ajar)
 wall = "north"
 span = [9200, 10900]
 top = -3400
 material = "door.lab"
-frame = "steel"
+frame = "iron"
 [[door]]            # south side door near the east end (cam 0 right)
 wall = "south"
 span = [17400, 19300]
@@ -67,61 +135,91 @@ top = -3400
 material = "door.lab"
 frame = "iron"
 
-[[object]]          # battery panel above the keypad, north wall by the west door
-kind = "wall_band"
-wall = "north"
-span = [2350, 3050]
-y = [-2650, -2250]
+[[object]]          # battery panel above the keypad, north wall by the west door (cam 4's aspect)
+kind = "box"
+box = [2300, 5690, 3100, 5750]
+top = -2620
+bottom = -2250
 material = "brass.panel"
-rail = false
-[[object]]          # keypad
-kind = "wall_band"
-wall = "north"
-span = [2450, 2950]
-y = [-2050, -1450]
+omit = []
+art_faces = ["south"]
+picture = "gh-battery-5080"   # three grey battery sockets, orange collars
+[[object]]          # keypad (cam 4)
+kind = "box"
+box = [2450, 5650, 2950, 5750]
+top = -2050
+bottom = -1440
 material = "steel"
-rail = false
-[[object]]          # red alarm box, north wall near the east end
-kind = "wall_band"
-wall = "north"
-span = [16550, 17250]
-y = [-2100, -1600]
+omit = []
+art_faces = ["south"]
+picture = "gh-keypad-5080"    # its screen, a red arrow, the key grid
+[[object]]          # red alarm box, north wall near the east end (cams 0, 1): a red housing,
+kind = "box"        # a lit red button and a steel knob
+box = [16550, 5630, 17250, 5750]
+top = -2100
+bottom = -1600
 material = "enamel.red"
-rail = false
+omit = []
+[[object]]          # the housing's face, glowing red round the button (cam 0)
+kind = "box"
+box = [16570, 5622, 17230, 5630]
+top = -2080
+bottom = -1620
+material = "glow.alarm"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [16760, -1850, 5622]
+to = [16760, -1850, 5600]
+radius = 110
+material = "glow.red"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17050, -1850, 5630]
+to = [17050, -1850, 5540]
+radius = 50
+material = "steel"
 [[object]]          # fire extinguisher under it
 kind = "cylinder"
+segments = 16
 at = [16900, 5600]
 radius = 110
 top = -800
 bottom = -150
 material = "enamel.red"
-[[object]]          # green exit sign low on the south wall
-kind = "wall_band"
-wall = "south"
-span = [7000, 7400]
-y = [-1100, -600]
+[[object]]          # green exit sign low on the south wall (cam 2): a lit green box
+kind = "box"
+box = [7000, 1500, 7400, 1560]
+top = -1100
+bottom = -600
 material = "glow.green"
-rail = false
+omit = []
 [[object]]          # pipes along the south side of the ceiling
 kind = "pipe"
+segments = 16
 from = [1800, -4380, 2000]
 to = [20400, -4380, 2000]
 radius = 70
 material = "iron"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [1800, -4380, 2200]
 to = [20400, -4380, 2200]
 radius = 70
 material = "iron"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [1800, -4420, 2420]
 to = [20400, -4420, 2420]
 radius = 90
 material = "iron"
 [[object]]          # round ceiling lamps
 kind = "cylinder"
+segments = 16
 at = [6000, 3800]
 radius = 260
 top = -4600
@@ -129,6 +227,7 @@ bottom = -4540
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [10500, 3800]
 radius = 260
 top = -4600
@@ -136,6 +235,7 @@ bottom = -4540
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [15000, 3800]
 radius = 260
 top = -4600
@@ -143,6 +243,7 @@ bottom = -4540
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [19000, 3800]
 radius = 260
 top = -4600

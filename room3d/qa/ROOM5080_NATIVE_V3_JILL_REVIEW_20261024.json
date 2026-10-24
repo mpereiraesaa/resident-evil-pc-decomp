@@ -1,0 +1,133 @@
+{
+  "room": "ROOM5080",
+  "status": "Jill lighting component accepted; owner finish/door holds and full route remain",
+  "case": "balance-v3-jill",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+    "executable_sha256": "59518f576b21886dd8d3a997f20472baaa2220f414622ad6fed52efea2f4fe9e",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 150.31,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Private ROOM5080 V3 27-light source balance: four switchable original cameras and four free source views; cam4 keypad insert source-only. Both actors, source balance, moving max tick and full room DoD pending.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 40,
+    "total": 40
+  },
+  "captures_sha256": {
+    "gameplay-0006": "2ce6fc6c251fd3de98721de5e6b7fcae709204dcf4b6e5beab3159460a1f0758",
+    "gameplay-0010": "c39e6355b90112c17549ad6a827ae17525f3d1de64e720ea60e69e767ceb7967",
+    "gameplay-0014": "e4d69c41cce8ecfaf71c7a1c3e8b3011258046454a5be2b957ccda70609a86c4",
+    "gameplay-0018": "ec1f81dcc82b8c692fa206c5a9b1d6d6c692271b84193421ae15fa0f8e2e7a51",
+    "gameplay-0025": "05d12e5b1c3f366bd42e059f5667d6d0258d5eb28c252d2941f6ce5289b92065",
+    "gameplay-0029": "b29b654b1ddb8b51a76355df045553312dc3a3a28de1941eca11726ba48c97ba",
+    "gameplay-0033": "532d0e80439e1f7ab9d039e6f230f1a368a264e4c1a17610d4a043a317ebc0c3",
+    "gameplay-0037": "3257d978c10cb9c7727e40ea241f49742f68604462619b36703627bb96a65dac"
+  },
+  "visual": [
+    "All four original switchable cameras and four free source views reviewed at full size; source balance matches accepted Chris V3.",
+    "Cool ceiling pools and low green EXIT patch remain stable; no cross-room green leak or hard shadow band in reviewed views.",
+    "Free close positions can place Jill in the foreground; source lights and wall pool remain visible around her.",
+    "Owner surface holds unchanged: plaster too flat/grey and door panels too bright versus original art."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.62,
+      "p95": 17.95,
+      "p99": 18.54,
+      "max": 20.16,
+      "over25": 0,
+      "samples": 121
+    },
+    "texture_stream": [
+      "10",
+      "0",
+      "57",
+      "1432.8",
+      "8.99"
+    ],
+    "note": "Settled idle only; capture-free moving max tick and full route open"
+  },
+  "decision": "Paired lighting component ready for publication after branch tests and Windows build.",
+  "retention": "Raw capture case and temporary contact sheet removed after reviewed hash receipt."
+}

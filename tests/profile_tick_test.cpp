@@ -10,6 +10,10 @@ static char text[65536]={};
 void* operator new(std::size_t n){++allocations;void* p=std::malloc(n);if(!p)throw std::bad_alloc();return p;}
 void operator delete(void* p)noexcept{std::free(p);}
 void operator delete(void* p,std::size_t)noexcept{std::free(p);}
+// Aggregator cases replace s_tickClock; native clock is tested separately.
+static double nativeTime=0.0;
+static unsigned nativeClockReads=0;
+double plat_monotonic_ms(){++nativeClockReads;return nativeTime;}
 BOOL plat_is_debugger_present(){return TRUE;}
 void plat_debug_output(const char* value){assert(std::strlen(text)+std::strlen(value)+1<sizeof(text));std::strcat(text,value);}
 DWORD plat_env_get(const char*,char*,DWORD){return 0;}
@@ -26,7 +30,23 @@ int main(int argc,char** argv){
     if(mode=='0'){
         const unsigned initial=allocations;ProfileTickSample s;
         Profile_TickBegin(s,c);Profile_TickBeforeGovernor(s,c);Profile_TickAfterGovernor(s,c);Profile_TickEnd(s,c);Profile_TickFlushCompleted();
-        assert(!timeIndex&&!s.active&&!s_tickBucketCount&&!text[0]&&allocations==initial);return 0;
+        assert(!timeIndex&&!nativeClockReads&&!s.active&&!s_tickBucketCount&&!text[0]&&allocations==initial);return 0;
+    }
+    if(mode=='6'){
+        nativeTime=std::numeric_limits<double>::quiet_NaN();
+        assert(std::isnan(Profile_Now()));Profile_Frame();
+        assert(s_frames==0 && s_frameTimeCount==0 && s_previousFrame==-1);
+        Profile_Add(PROFILE_CAMERA,nativeTime);
+        Profile_Add(PROFILE_CAMERA,std::numeric_limits<double>::infinity());
+        Profile_Add(PROFILE_CAMERA,-1);assert(s_total[PROFILE_CAMERA]==0);
+        Profile_Add(PROFILE_CAMERA,2.5);assert(s_total[PROFILE_CAMERA]==2.5);
+        nativeTime=1000.125;assert(Profile_Now()==1000.125);Profile_Frame();
+        assert(s_frames==1 && s_previousFrame==1000.125);
+        nativeTime=1000;Profile_Frame();
+        assert(s_frames==1 && s_frameTimeCount==0 && s_previousFrame==1000.125);
+        nativeTime=1001.125;Profile_Frame();
+        assert(s_frames==2 && s_frameTimeCount==1 && s_frameTimes[0]==1);
+        return 0;
     }
     if(mode=='1'){
         Times({100,103,110,111});Complete(c,c,c,c);

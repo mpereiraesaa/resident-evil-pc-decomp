@@ -263,8 +263,8 @@ materials = { fur = "rust.deer", bone = "paper.antler", wood = "wood.plaque", da
 
 [[chandelier]]       # a small dark iron chandelier, four frosted shades (cams 5, 7)
 style = "candle"
-at = [5200, 7000]
-y = -4300
+at = [5450, 6950]   # the source shades cast from cams 5 and 6 (codex's 7150 inventory ROIs): close under the ceiling
+y = -4850
 radius = 380
 arms = 4
 shades = true
@@ -274,17 +274,17 @@ ceiling = -5200
 strength = 0.32
 reach = 6000
 
-[[sconce]]
-wall = "west"
-at = [-2400, 4400]
+[[sconce]]          # the frosted shade on the east wall north of the door (cams 4, 5 agree: z ~6300, y -3600; codex #567)
+wall = "east"
+at = [-3600, 6300]
 candles = 1
 strength = 0.4
 reach = 4500
 
 # Lights-off (dimmer) camera set over the same geometry: the runtime scales
 # the baked colours for these cameras (ratio of the originals' brightness).
-[shade]
-"0" = 0.43
-"1" = 0.37
-"2" = 0.12
-"3" = 0.13
+[shade]             # the originals' displayed brightness ratios (0.43, 0.37, 0.12, 0.13) raised to
+"0" = 0.156         # the power 2.2: the runtime multiplies linear light before gamma (codex's 6190 finding,
+"1" = 0.112         # where 0.17/0.13 needed ~0.008/0.012)
+"2" = 0.0094
+"3" = 0.0112

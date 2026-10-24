@@ -1,0 +1,640 @@
+{
+  "status": "private source-bound 26-light rig baked/alias readback; native review pending",
+  "owner_obj_sha256": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+  "owner_reading_sha256": "9d969dfda1723685c3f02873caf4dfbef2b5c7e8865b2928839da082b65042ad",
+  "owner_inputs": {
+    "room3d/readings/ROOM5080.toml": "9d969dfda1723685c3f02873caf4dfbef2b5c7e8865b2928839da082b65042ad",
+    "room3d/lighting/_MANSION.toml": "bac9f4bc2dc2bd39ac30a2267c076b0eb356b3f88ff57af11ff52dd8faaba980",
+    "assets/USA/Stage5/ROOM5080.RDT": "c66f9b07d6a60d06de09be1567dcced3440285ffd937abcc82b5f157d4bfa886",
+    "assets/USA/Stage5/ROOM5081.RDT": "53acd604f31467f4bb8f416e8b7953d1b18dbf004c03c40ec412c46ce3a25b34",
+    "build/room3d-playtest/mods/Stage5/room5080.mtl": "94e9899846f295a64cb537b06a94dfc3bbd627e9b9567eec0c5279789e7d6034",
+    "build/room3d-playtest/mods/Stage5/room5080.obj": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+    "build/room3d-playtest/mods/Stage5/room5080.cameras": "5b4031eedeb26d842d029b039eee7c959a1e6eac39bf36409240f4f613a7d8d2",
+    "build/room3d-playtest/mods/Stage5/room5080.proj": "c2daa5233759ed62e7e8db9c8684aeedc80bc7d04995d306ea8210d571d2cf84",
+    "build/room3d-playtest/mods/Stage5/room5081.obj": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+    "build/room3d-playtest/mods/Stage5/room5081.cameras": "5b4031eedeb26d842d029b039eee7c959a1e6eac39bf36409240f4f613a7d8d2",
+    "build/room3d-playtest/mods/Stage5/room5081.proj": "c2daa5233759ed62e7e8db9c8684aeedc80bc7d04995d306ea8210d571d2cf84",
+    "build/room3d-playtest/mods/Stage5/room5080-iron.png": "28b2335579ef81ee2de555581cb9d824b8c1edbffa4e20502b5fc9682462a334",
+    "build/room3d-playtest/mods/Stage5/room5080-steel.png": "b112341861ff6768db016e962e07283ddacab03dfeb56266dbfffbc73a97f949",
+    "build/room3d-playtest/mods/Stage5/room5080-concrete-floor.png": "eadab8519b76dcfb7dbc1f3ffd344efa994710390bc1be9556f7ab1f4878b69d",
+    "build/room3d-playtest/mods/Stage5/room5080-concrete-ceiling.png": "78bf85e69cc9a76203da59a88ffb0d6618191fcecd00d8c6d074924f6a2e5915",
+    "build/room3d-playtest/mods/Stage5/room5080-concrete.png": "19424226868704e42fa02857443d30987abb6a1ed5e0234a8d52fccca162b13f",
+    "build/room3d-playtest/mods/Stage5/room5080-wood.png": "583bdb5f8bd0b7906adbf46ce0cee4ec779c55cae66a0fcfecba69aef5112a0a",
+    "build/room3d-playtest/mods/Stage5/room5080-door-lab.png": "3a4c5c71504abe60553b50c1b16561b4cf523bc184032f7f4c78c85704375b3c",
+    "build/room3d-playtest/mods/Stage5/room5080-doorart-0.png": "889a68c3715b923ed781cb7011b1dc793c0a45b8178e108862254f220577538f",
+    "build/room3d-playtest/mods/Stage5/room5080-doorart-1.png": "17ed3f00297c75861cdc314ccbb875c9a4f883c6d35f4fc371d8c2974d392f60",
+    "build/room3d-playtest/mods/Stage5/room5080-doorart-2.png": "4e75bd1620cf7784f01977db398632c055ee59b82ccc444bd20cbba13065d085",
+    "build/room3d-playtest/mods/Stage5/room5080-doorart-3.png": "e92a5680bebec609dd8407550bd6a31a92ed8f4bd60cd0bba0768e5b60160ac2",
+    "build/room3d-playtest/mods/Stage5/room5080-flatart-4.png": "85585780343997b330d16b61f76730820189a9334841e0ff8940c766cafa4c8b",
+    "build/room3d-playtest/mods/Stage5/room5080-flatart-5.png": "f9f344e33e4e3c5fae261590fbad332b2b6e4798061b1ce365ecee666eded34b",
+    "build/room3d-playtest/mods/Stage5/room5080-enamel-red.png": "7dacbe622473544378c30814a52f5671fc715c120eb6941350771a9277848fe5"
+  },
+  "original_art": [
+    {
+      "pak": "assets/USA/Stage5/RC5080.pak",
+      "sha256": "57746a63b2e85d3422f4d1cf26341e929ee2eb9cccbc209bc279df7150c8ca13",
+      "rgb_sha256": "2f28e3416dc25ffee4b67645e962232a5844fd18a9acabc4981ad72dd5a127ed"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5081.pak",
+      "sha256": "b189b163a87a5118430b38b4e19b470a279afcf58669109816b07581d70b1dc6",
+      "rgb_sha256": "8baebd3a1818245e0684b76ebdf0a7f0d7d5b143e6df3c1638e1f2f1598ca34d"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5082.pak",
+      "sha256": "afd831a3fee409deacfd22304d21cfb30fdd730bb65e2a75dec9dbb8e6c9d55e",
+      "rgb_sha256": "e1eb9b0db583231450a1a46fd8581353ceb96aebfd9f320d38f36ec284362959"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5083.pak",
+      "sha256": "e1567b43e99ecad8dd720ba87b24a539c806939c752579bb49a74addbde3c82a",
+      "rgb_sha256": "7080143c39178be6e2cf292c891e8ec652f804618121d1e2e8edcf6a12b601e4"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5084.pak",
+      "sha256": "19522978a7912fdc4255bf0c87aa10c8fa57722b8cc379d9d6b2d86a62211c0e",
+      "rgb_sha256": "f7539240c89449d17b1bc818e6b4426113372d879e9a866bf1bcc56141d4b5db"
+    }
+  ],
+  "surface_samples": [
+    {
+      "object": "object.10",
+      "material": "glow",
+      "hit_triangle": 3185,
+      "probe": [
+        6000,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        6000.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.10",
+      "material": "glow",
+      "hit_triangle": 3186,
+      "probe": [
+        6130,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        6130.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.10",
+      "material": "glow",
+      "hit_triangle": 3184,
+      "probe": [
+        5870,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        5870.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.10",
+      "material": "glow",
+      "hit_triangle": 3186,
+      "probe": [
+        6000,
+        -4300,
+        3930
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        6000.0,
+        -4540.0,
+        3930.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.10",
+      "material": "glow",
+      "hit_triangle": 3182,
+      "probe": [
+        6000,
+        -4300,
+        3670
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        6000.0,
+        -4540.0,
+        3670.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.11",
+      "material": "glow",
+      "hit_triangle": 3245,
+      "probe": [
+        10500,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        10500.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.11",
+      "material": "glow",
+      "hit_triangle": 3246,
+      "probe": [
+        10630,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        10630.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.11",
+      "material": "glow",
+      "hit_triangle": 3244,
+      "probe": [
+        10370,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        10370.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.11",
+      "material": "glow",
+      "hit_triangle": 3246,
+      "probe": [
+        10500,
+        -4300,
+        3930
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        10500.0,
+        -4540.0,
+        3930.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.11",
+      "material": "glow",
+      "hit_triangle": 3242,
+      "probe": [
+        10500,
+        -4300,
+        3670
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        10500.0,
+        -4540.0,
+        3670.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.12",
+      "material": "glow",
+      "hit_triangle": 3305,
+      "probe": [
+        15000,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        15000.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.12",
+      "material": "glow",
+      "hit_triangle": 3306,
+      "probe": [
+        15130,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        15130.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.12",
+      "material": "glow",
+      "hit_triangle": 3304,
+      "probe": [
+        14870,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        14870.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.12",
+      "material": "glow",
+      "hit_triangle": 3306,
+      "probe": [
+        15000,
+        -4300,
+        3930
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        15000.0,
+        -4540.0,
+        3930.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.12",
+      "material": "glow",
+      "hit_triangle": 3302,
+      "probe": [
+        15000,
+        -4300,
+        3670
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        15000.0,
+        -4540.0,
+        3670.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.13",
+      "material": "glow",
+      "hit_triangle": 3365,
+      "probe": [
+        19000,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        19000.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.13",
+      "material": "glow",
+      "hit_triangle": 3366,
+      "probe": [
+        19130,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        19130.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.13",
+      "material": "glow",
+      "hit_triangle": 3364,
+      "probe": [
+        18870,
+        -4300,
+        3800
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        18870.0,
+        -4540.0,
+        3800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.13",
+      "material": "glow",
+      "hit_triangle": 3366,
+      "probe": [
+        19000,
+        -4300,
+        3930
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 239.99999999999997,
+      "surface": [
+        19000.0,
+        -4540.0,
+        3930.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "object": "object.13",
+      "material": "glow",
+      "hit_triangle": 3362,
+      "probe": [
+        19000,
+        -4300,
+        3670
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 240.0,
+      "surface": [
+        19000.0,
+        -4540.0,
+        3670.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.3",
+      "material": "glow.red",
+      "hit_triangle": 2812,
+      "probe": [
+        16710,
+        -1850,
+        5400
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "distance": 200.0,
+      "surface": [
+        16710.0,
+        -1850.0,
+        5600.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.3",
+      "material": "glow.red",
+      "hit_triangle": 2812,
+      "probe": [
+        16760,
+        -1850,
+        5400
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "distance": 200.0,
+      "surface": [
+        16760.0,
+        -1850.0,
+        5600.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.3",
+      "material": "glow.red",
+      "hit_triangle": 2812,
+      "probe": [
+        16810,
+        -1850,
+        5400
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "distance": 200.0,
+      "surface": [
+        16810.0,
+        -1850.0,
+        5600.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.6",
+      "material": "glow.green",
+      "hit_triangle": 2947,
+      "probe": [
+        7080,
+        -850,
+        1800
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "distance": 240.00000000000003,
+      "surface": [
+        7080.0,
+        -850.0,
+        1560.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.6",
+      "material": "glow.green",
+      "hit_triangle": 2946,
+      "probe": [
+        7200,
+        -850,
+        1800
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "distance": 240.00000000000003,
+      "surface": [
+        7200.0,
+        -850.0,
+        1560.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "object": "object.6",
+      "material": "glow.green",
+      "hit_triangle": 2946,
+      "probe": [
+        7320,
+        -850,
+        1800
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "distance": 240.00000000000003,
+      "surface": [
+        7320.0,
+        -850.0,
+        1560.0
+      ],
+      "source_offset": 2.0
+    }
+  ],
+  "profile_sha256": "c69b4fc427229d04259b3c7140f5a561c9646229be85a5f3b18cc2aa59b1558e",
+  "lights_sha256": "66c1c2eb6019b10178413f4c0562f53c316e9eeb9ddbcc6eb772ff52063b3741",
+  "alias_equal": true,
+  "cache_name": "room-v1-88b8d412-ab5a1416.bin",
+  "cache_sha256": "32b26093ffec2724660f7fcc246858d3b9ed982fc8223af0459c4358c6edabfb",
+  "cold_bake_ms": 12346.3,
+  "alias_cache_hit_ms": 68.143
+}

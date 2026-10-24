@@ -17,4 +17,5 @@ class ProfileTickTests(unittest.TestCase):
     def test_invalid_clock_values_and_negative_epoch(self):self.run_case(3)
     def test_bounded_context_capacity_period_flush_and_saturation(self):self.run_case(4)
     def test_explicit_flush_reports_only_completed_samples_and_keeps_session_max(self):self.run_case(5)
+    def test_profile_clock_routes_platform_time_and_rejects_invalid_presentation_samples(self):self.run_case(6)
 if __name__=='__main__':unittest.main()

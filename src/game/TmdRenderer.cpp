@@ -27,6 +27,12 @@
 // (3 per triangle, 4 per quad in PS1 order 0,1,3,2). Both position and normal
 // have Y negated by PSXObject_Store (PS1 +Y is down, D3D +Y is up).
 #include "TmdRenderer.h"
+#include "ModernFx.h"
+#include "ModernSfx.h"
+#include "ModernReticle.h"
+#include "ModernPose.h"
+#include "HitReaction.h"
+#include <cstdint>
 extern bool Room3D_ModernLightingActive();
 #include "SpriteRenderer.h"
 #include <algorithm>
@@ -580,6 +586,77 @@ void TmdInterpolationEndFrame(void)
 }
 
 static int s_auditDraws = 0, s_auditMasks = 0, s_auditTranslucent = 0;
+
+// ============================================================================
+// Port addition: ModernFx particles/decals and HitReaction poses (ModernFx.h,
+// HitReaction.h). The effects are world-space quads projected exactly like
+// the models (camera matrix -> GTE -> FUN_00486190 fold) and sorted with the
+// model triangles, so they are depth-tested and interleave with the masks.
+// ============================================================================
+static void FUN_00486190(float* modelMatrix);
+static MarniHandle s_fxTex[2] = {MARNI_NULL_HANDLE, MARNI_NULL_HANDLE};   // alpha, additive
+static int s_fxStage = -1, s_fxRoom = -1;
+static float s_fxQueueA[9], s_fxQueueB[3];   // world->view as the actors were queued
+static bool s_fxQueueValid = false;
+// Port addition: ModernReticle, drawn last at native resolution (no depth test).
+static MarniHandle s_reticleTex = MARNI_NULL_HANDLE;
+static std::vector<float> s_reticleVerts;
+
+static bool FxTexture(DWORD tex, int* blend)
+{
+    if (tex == 0) return false;
+    if ((MarniHandle)tex == s_fxTex[0]) { if (blend) *blend = 0; return true; }
+    if ((MarniHandle)tex == s_fxTex[1]) { if (blend) *blend = 1; return true; }
+    return false;
+}
+
+// view = A * world + b for world points (Y down), in the frame FlushTmdObjects
+// projects model vertices in. Built from the same functions that place every
+// joint: g_RoomCameraData composed with a translation-only joint matrix, the
+// GTE load (SetRotAndTransMatrix), the float conversion of FUN_00483080 and
+// its FUN_00486190 fold. GTE state is restored afterwards.
+static void TmdWorldViewAffine(float A[9], float b[3])
+{
+    MATRIX savedGte = g_gteRotTransMatrix;
+    auto viewOf = [](int x, int y, int z, float out[3]) {
+        MATRIX w;
+        memset(&w, 0, sizeof w);
+        w.m[0][0] = w.m[1][1] = w.m[2][2] = 4096;
+        w.t[0] = x; w.t[1] = y; w.t[2] = z;
+        MATRIX local;
+        ApplyLVAndMul0Matrix(&g_RoomCameraData, &w, &local);
+        SetRotAndTransMatrix(&local);
+        const float scale = 0.00024414063f;
+        float M[16];
+        M[0]  = (float)g_gteRotTransMatrix.m[0][0] * scale;
+        M[4]  = (float)g_gteRotTransMatrix.m[0][1] * scale;
+        M[8]  = (float)g_gteRotTransMatrix.m[0][2] * scale;
+        M[1]  = (float)g_gteRotTransMatrix.m[1][0] * scale;
+        M[5]  = (float)g_gteRotTransMatrix.m[1][1] * scale;
+        M[9]  = (float)g_gteRotTransMatrix.m[1][2] * scale;
+        M[2]  = (float)g_gteRotTransMatrix.m[2][0] * scale;
+        M[6]  = (float)g_gteRotTransMatrix.m[2][1] * scale;
+        M[10] = (float)g_gteRotTransMatrix.m[2][2] * scale;
+        M[12] = (float)g_gteRotTransMatrix.t[0];
+        M[13] = (float)g_gteRotTransMatrix.t[1];
+        M[14] = (float)g_gteRotTransMatrix.t[2];
+        M[3] = M[7] = M[11] = 0.0f; M[15] = 1.0f;
+        FUN_00486190(M);
+        out[0] = M[12]; out[1] = M[13]; out[2] = M[14];
+    };
+    const int s = 4096;
+    float px[3], py[3], pz[3];
+    viewOf(0, 0, 0, b);
+    viewOf(s, 0, 0, px);
+    viewOf(0, s, 0, py);
+    viewOf(0, 0, s, pz);
+    for (int r = 0; r < 3; ++r) {
+        A[r * 3 + 0] = (px[r] - b[r]) / s;
+        A[r * 3 + 1] = (py[r] - b[r]) / s;
+        A[r * 3 + 2] = (pz[r] - b[r]) / s;
+    }
+    g_gteRotTransMatrix = savedGte;
+}
 
 void FlushTmdObjects(float poseAlpha)
 {
@@ -1189,6 +1266,118 @@ void FlushTmdObjects(float poseAlpha)
             free(sx); free(cr); free(clipped);
         }
 
+        // Port addition: ModernSfx listener and delayed sounds; the reticle,
+        // centred where the aim point projects, in device pixels.
+        s_reticleVerts.clear();
+        {
+            float A[9], b[3];
+            TmdWorldViewAffine(A, b);
+            if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+            const bool running = g_bGameActive != 0 &&
+                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
+            static int sfxStage = -1, sfxRoom = -1;
+            if (g_stageId != sfxStage || g_roomId != sfxRoom) {
+                sfxStage = g_stageId; sfxRoom = g_roomId;
+                ModernSfx::Clear(); ModernReticle::Reset();
+            }
+            ModernSfx::Frame(A, b, running);
+            ModernFx::SetPixelScale(fg > 0 ? 1.0f / (fg * scaleY) : 0.0f, nearZ);
+            float aim[3];
+            if (ModernReticle::Visible(aim) && fg > 0) {
+                const float vx = A[0] * aim[0] + A[1] * aim[1] + A[2] * aim[2] + b[0];
+                const float vy = A[3] * aim[0] + A[4] * aim[1] + A[5] * aim[2] + b[1];
+                const float vz = A[6] * aim[0] + A[7] * aim[1] + A[8] * aim[2] + b[2];
+                if (vz > nearZ) {
+                    const float sx = cx + vx * fg / vz * scaleX, sy = cy - vy * fg / vz * scaleY;
+                    static std::vector<ModernReticle::ScreenQuad> rq;
+                    ModernReticle::Collect(scaleY * 240.0f / 1080.0f, fg * scaleY, rq);
+                    static const int kTri[6] = {0, 1, 2, 0, 2, 3};
+                    for (const ModernReticle::ScreenQuad& q : rq)
+                        for (int k : kTri) {
+                            const float v[10] = {sx + q.p[k][0], sy + q.p[k][1], 0.0f, 1.0f, q.uv[k][0], q.uv[k][1],
+                                                 q.rgba[0], q.rgba[1], q.rgba[2], q.rgba[3]};
+                            s_reticleVerts.insert(s_reticleVerts.end(), v, v + 10);
+                        }
+                }
+            }
+        }
+
+        // Port addition: advance and emit ModernFx (blood, sparks, fire, smoke).
+        if (ModernFx::Enabled()) {
+            static double last = ModernFx::Clock();
+            const double nowT = ModernFx::Clock();
+            float dt = (float)(nowT - last);
+            last = nowT;
+            const bool gameplay = g_bGameActive != 0 &&
+                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
+            if (g_stageId != s_fxStage || g_roomId != s_fxRoom) {
+                s_fxStage = g_stageId; s_fxRoom = g_roomId;
+                HitReaction_Reset();
+            }
+            const TmdLightState& l0 = g_tmdLight[0];
+            // The projected lighting pass shades camera-facing quads from the
+            // backlit side, turning blood black; effects take a fixed level instead.
+            if (Room3D_ModernLightingActive()) ModernFx::SetAmbient(0.62f, 0.6f, 0.58f); else
+            ModernFx::SetAmbient(((l0.ambient >> 16) & 255) / 255.0f + 0.5f * l0.col[0][0],
+                                 ((l0.ambient >> 8) & 255) / 255.0f + 0.5f * l0.col[0][1],
+                                 (l0.ambient & 255) / 255.0f + 0.5f * l0.col[0][2]);
+            ModernFx::Frame(gameplay ? dt : 0.0f);
+            if (s_fxTex[0] == MARNI_NULL_HANDLE) {
+                int w = 0, h = 0;
+                const unsigned char* px = ModernFx::AtlasPixels(&w, &h);
+                s_fxTex[0] = Marni_DX()->CreateTextureMipmapped(w, h, px);
+                s_fxTex[1] = Marni_DX()->CreateTextureMipmapped(w, h, px);
+            }
+            static std::vector<ModernFx::ViewQuad> quads;
+            quads.clear();
+            if (s_fxTex[0] != MARNI_NULL_HANDLE && s_fxTex[1] != MARNI_NULL_HANDLE) {
+                float A[9], b[3];
+                TmdWorldViewAffine(A, b);
+                if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+                ModernFx::Collect(A, b, quads);
+            }
+            if (std::getenv("RE1_GAMEPLAY_TEST_FILE") && !quads.empty()) {
+                static int fxLog = 0;
+                if ((fxLog++ % 15) == 0) {
+                    const ModernFx::Stats st = ModernFx::GetStats();
+                    dbg_printf("[modern-fx] quads=%d particles=%d decals=%d spawned=%d landed=%d\n",
+                               (int)quads.size(), st.particles, st.decals, st.spawned, st.landed);
+                }
+            }
+            for (const ModernFx::ViewQuad& q : quads) {
+                bool visible = true;
+                float qx[4], qy[4];
+                for (int c = 0; c < 4 && visible; ++c) {
+                    const float vz = q.v[c][2];
+                    if (vz < nearZ) { visible = false; break; }
+                    const float iz = fg / vz;
+                    qx[c] = cx + q.v[c][0] * iz * scaleX;
+                    qy[c] = cy - q.v[c][1] * iz * scaleY;
+                }
+                if (!visible) continue;
+                const float meanZ = 0.25f * (q.v[0][2] + q.v[1][2] + q.v[2][2] + q.v[3][2]);
+                static const int kTri[2][3] = {{0, 1, 2}, {0, 2, 3}};
+                for (int t = 0; t < 2; ++t) {
+                    TmdTri* t3 = appendTri();
+                    if (t3 == NULL) break;
+                    float* o = t3->v;
+                    for (int c = 0; c < 3; ++c) {
+                        const int k = kTri[t][c];
+                        float* vo = o + c * TMD_VERT_FLOATS;
+                        vo[0] = qx[k]; vo[1] = qy[k]; vo[2] = TmdDepthNdc(q.v[k][2]); vo[3] = q.v[k][2];
+                        vo[4] = q.uv[k][0]; vo[5] = q.uv[k][1];
+                        vo[6] = q.rgba[0]; vo[7] = q.rgba[1]; vo[8] = q.rgba[2]; vo[9] = q.rgba[3];
+                    }
+                    t3->depth = meanZ;
+                    t3->tex = (DWORD)s_fxTex[q.blend == ModernFx::kAdd ? 1 : 0];
+                    t3->alpha = 0.98f;      // translucent class: tests depth, never writes it
+                    t3->otDepth = 0;
+                    if (collected <= TMD_MAX_TRIS_COLLECT)
+                        g_tmdTriOrder[collected - 1] = collected - 1;
+                }
+            }
+        }
+
         // The depth buffer resolves which face wins, so the sort is no longer
         // load-bearing for opaque geometry - it stays because it keeps the
         // alpha-blended triangles blending back-to-front and it groups runs of
@@ -1321,8 +1510,12 @@ void FlushTmdObjects(float poseAlpha)
                 if ((triCount > 0 && (t3->tex != triTex || triWriteThis != triWrite)) ||
                     triCount >= TMD_MAX_TRIS_FLUSH) {
                     ++s_auditDraws;
+                    int fxBlend = 0;
+                    const bool fx = FxTexture(triTex, &fxBlend);
                     Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                                modelSampler, MARNI_BLEND_ALPHA, triWrite, Room3D_ModernLightingActive());
+                                                fx ? MARNI_SAMPLER_LINEAR_ANISO : modelSampler,
+                                                fx && fxBlend ? MARNI_BLEND_ADD : MARNI_BLEND_ALPHA, triWrite,
+                                                !fx && Room3D_ModernLightingActive());
                     triCount = 0;
                 }
                 triTex = t3->tex;
@@ -1332,8 +1525,12 @@ void FlushTmdObjects(float poseAlpha)
             }
             if (triCount > 0) {
                 ++s_auditDraws;
+                int fxBlend = 0;
+                const bool fx = FxTexture(triTex, &fxBlend);
                 Marni_DX()->DrawTriangles3D(triVerts, triCount, (MarniHandle)triTex,
-                                            modelSampler, MARNI_BLEND_ALPHA, triWrite, Room3D_ModernLightingActive());
+                                            fx ? MARNI_SAMPLER_LINEAR_ANISO : modelSampler,
+                                            fx && fxBlend ? MARNI_BLEND_ADD : MARNI_BLEND_ALPHA, triWrite,
+                                            !fx && Room3D_ModernLightingActive());
                 triCount = 0;
             }
             if (band < maskCount) {
@@ -1363,6 +1560,20 @@ void FlushTmdObjects(float poseAlpha)
     // so this drain is what guarantees they are not silently dropped.
     if (maskIdx < maskCount) {
         FlushSpriteCommandsRange(0, maskCursor, SPRITE_CLASS_SCENE);
+    }
+
+    // Port addition: the aiming reticle above everything in the scene.
+    if (!s_reticleVerts.empty() && Marni_DX() != NULL) {
+        if (s_reticleTex == MARNI_NULL_HANDLE) {
+            int w = 0, h = 0;
+            const unsigned char* px = ModernReticle::AtlasPixels(&w, &h);
+            s_reticleTex = Marni_DX()->CreateTextureMipmapped(w, h, px);
+        }
+        const int tris = (int)(s_reticleVerts.size() / 30);
+        for (int t = 0; s_reticleTex != MARNI_NULL_HANDLE && t < tris; t += 1024)
+            Marni_DX()->DrawTrianglesPersp(s_reticleVerts.data() + (size_t)t * 30, tris - t < 1024 ? tris - t : 1024,
+                                           s_reticleTex, MARNI_SAMPLER_LINEAR_ANISO, MARNI_BLEND_ALPHA, false);
+        s_reticleVerts.clear();
     }
 
 }
@@ -1415,7 +1626,25 @@ void update_entity_lighting(VECTOR* entityPos)
 // ballistic step, and flags 0x74 render only inside the camera switch zone.
 // Skipped for entity types 0x0D/0x12 with sub-type 1 (they render elsewhere).
 // The menu-side twin is options_render_entity (0x004775b0).
+static void render_entity_original(Entity* ent);
+
+// Port addition: ModernPose (crossfade, ragdoll) and HitReaction (flinch,
+// hit-stop) pose the queued model; the game's joint matrices are restored
+// once the parts are queued.
 void render_entity(Entity* ent)
+{
+    // The camera matrix is the one the actors are queued with right here;
+    // FlushTmdObjects draws later, after other passes may have reloaded it.
+    TmdWorldViewAffine(s_fxQueueA, s_fxQueueB);
+    s_fxQueueValid = true;
+    ModernPose_Push(ent);
+    HitReaction_PushPose(ent);
+    render_entity_original(ent);
+    HitReaction_PopPose(ent);
+    ModernPose_Pop(ent);
+}
+
+static void render_entity_original(Entity* ent)
 {
     int param_1 = (int)ent;
     unsigned char* entBytes = (unsigned char*)ENTITY;

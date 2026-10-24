@@ -151,6 +151,7 @@
     <ClCompile Include="src\game\TaskScheduler.cpp" />
     <ClCompile Include="src\game\PlayerAnimations.cpp" />
     <ClCompile Include="src\game\ObjectManager.cpp" />
+    <ClCompile Include="src\game\RoomObjectMeshSource.cpp" />
     <ClCompile Include="src\game\TmdAnimation.cpp" />
     <ClCompile Include="src\game\SkinnedEntity.cpp" />
     <ClCompile Include="src\game\TmdRenderer.cpp" />
@@ -165,6 +166,12 @@
     <ClCompile Include="src\game\QaReport.cpp" />
     <ClCompile Include="src\game\Profile.cpp" />
     <ClCompile Include="src\game\ModernAim.cpp" />
+    <ClCompile Include="src\game\ModernFx.cpp" />
+    <ClCompile Include="src\game\ModernFxEffects.cpp" />
+    <ClCompile Include="src\game\ModernPose.cpp" />
+    <ClCompile Include="src\game\ModernReticle.cpp" />
+    <ClCompile Include="src\game\ModernSfx.cpp" />
+    <ClCompile Include="src\game\HitReaction.cpp" />
     <ClCompile Include="src\game\ModernStairs.cpp" />
     <ClCompile Include="src\game\ModernLayout.cpp" />
     <ClCompile Include="src\game\ModernGameplayTest.cpp" />
@@ -252,6 +259,7 @@
     <ClInclude Include="src\game\entities\EntityCommon.h" />
     <ClInclude Include="src\game\entities\Zombie.h" />
     <ClInclude Include="src\system\TextureStreamWorker.h" />
+    <ClInclude Include="src\game\RoomObjectMeshSource.h" />
     <ClInclude Include="src\system\TextureCache.h" />
     <ClInclude Include="src\system\PngImage.h" />
   </ItemGroup>

@@ -1,0 +1,263 @@
+{
+  "status": "30 source-linked lights, both actors 52/52 native lighting views pass; publication approved",
+  "owner_obj_sha256": "d6dd8ed097c0ecf8e302f6fa1705e8969cd88a806fd803e06be3aadd8c839d60",
+  "reading_sha256": "ad06e1f8f828c721157f2f2ac2bb549199febb770033e62ad691253c1e54c319",
+  "profile_sha256": "5199c999e469145c2b323ce1a020352c1bb7212146ffa37ae0498c7eb9d510e0",
+  "lights_sha256": "25c3cce25a06ee1ed3f8ca70bb3f9e5529e9ca018466e6184da0d40742bd6718",
+  "original_paks": {
+    "assets/USA/Stage5/RC5070.pak": {
+      "sha256": "f336680d834708a38e81126b285dd3feed94c3a6170bccc5f3e2e941763bb51e",
+      "decoded_rgb_sha256": "fe5f2ca1fd6056a79098a135918abd397f1577384f1dc452c8a46f5844069856"
+    },
+    "assets/USA/Stage5/RC5071.pak": {
+      "sha256": "837771d2182e105fe1ce693ecefecc3eb99d7e329fc29be0b0211ebce9757d9f",
+      "decoded_rgb_sha256": "ba4b520df3f40f66dab6882677f8e21643485eb9ac1b913628c7d0ddbadb6e83"
+    },
+    "assets/USA/Stage5/RC5072.pak": {
+      "sha256": "4a8bc5fc81fa5421fe904537080a7cd53a1355ac125849640999b83e8603efe7",
+      "decoded_rgb_sha256": "70c3d3ef0d0e9c0183dd3ccf9fddeafbaac991725f45dffec3fd3807de0e6d20"
+    },
+    "assets/USA/Stage5/RC5073.pak": {
+      "sha256": "01e270d8e9d320b77c63ac14ddf74cc66b8b5c4b74487df23873fa17cac149ff",
+      "decoded_rgb_sha256": "25b273875aec2e51b62a7662439255e245902b969355017a40db5e2e754d5290"
+    },
+    "assets/USA/Stage5/RC5074.pak": {
+      "sha256": "4f65fec53de55b2b8f4dd614718bb161a510749aa099996e17d9718c8f6dc998",
+      "decoded_rgb_sha256": "d44e7f98151d89f3c34b429460a29da8cc28234bfd56f5ec499afbc838be0211"
+    },
+    "assets/USA/Stage5/RC5075.pak": {
+      "sha256": "9361c6ab05706b61212a49307eb2963949b78dcf0d75f1e74fe33e9168b53763",
+      "decoded_rgb_sha256": "040e2519c00e013d89745c582f1a4e9e5151e56f1770ffdbdfd182ff5c977bb4"
+    },
+    "assets/USA/Stage5/RC5076.pak": {
+      "sha256": "a6bd3d722a83a37788e0f8288d8ee80146d5ebb21e73d13bfee016a2571cbe48",
+      "decoded_rgb_sha256": "0f6e206a9b167a17d4769170cb0605bfaf767720bb9fe537b0b0360c2e2d8e0a"
+    },
+    "assets/USA/Stage5/RC5077.pak": {
+      "sha256": "c6b88df92e270fd8b2bdf397406fd51fe99ea388d8773dda49c747b2994460e3",
+      "decoded_rgb_sha256": "7ef91d230f40de2b3209adb11d5e95fcb7799cd974f17cee74e1144b57484699"
+    }
+  },
+  "samples": [
+    {
+      "ref": "object.66.tube.0.0",
+      "first_object": "object.66",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11158
+    },
+    {
+      "ref": "object.66.tube.0.1",
+      "first_object": "object.66",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11158
+    },
+    {
+      "ref": "object.66.tube.0.2",
+      "first_object": "object.66",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11158
+    },
+    {
+      "ref": "object.66.tube.1.0",
+      "first_object": "object.66",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11218
+    },
+    {
+      "ref": "object.66.tube.1.1",
+      "first_object": "object.66",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11218
+    },
+    {
+      "ref": "object.66.tube.1.2",
+      "first_object": "object.66",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11218
+    },
+    {
+      "ref": "object.67.tube.0.0",
+      "first_object": "object.67",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11306
+    },
+    {
+      "ref": "object.67.tube.0.1",
+      "first_object": "object.67",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11306
+    },
+    {
+      "ref": "object.67.tube.0.2",
+      "first_object": "object.67",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11306
+    },
+    {
+      "ref": "object.67.tube.1.0",
+      "first_object": "object.67",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11366
+    },
+    {
+      "ref": "object.67.tube.1.1",
+      "first_object": "object.67",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11366
+    },
+    {
+      "ref": "object.67.tube.1.2",
+      "first_object": "object.67",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 11366
+    },
+    {
+      "ref": "object.80.tube.0.0",
+      "first_object": "object.80",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 12266
+    },
+    {
+      "ref": "object.80.tube.0.1",
+      "first_object": "object.80",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 12266
+    },
+    {
+      "ref": "object.80.tube.0.2",
+      "first_object": "object.80",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 12266
+    },
+    {
+      "ref": "object.80.tube.1.0",
+      "first_object": "object.80",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 12326
+    },
+    {
+      "ref": "object.80.tube.1.1",
+      "first_object": "object.80",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 12326
+    },
+    {
+      "ref": "object.80.tube.1.2",
+      "first_object": "object.80",
+      "first_material": "glow",
+      "first_distance": 2.0,
+      "triangle": 12326
+    },
+    {
+      "ref": "object.1.lens.0",
+      "first_object": "object.1",
+      "first_material": "glow.red",
+      "first_distance": 1.9999999999999998,
+      "triangle": 5381
+    },
+    {
+      "ref": "object.1.lens.1",
+      "first_object": "object.1",
+      "first_material": "glow.red",
+      "first_distance": 1.9999999999999998,
+      "triangle": 5380
+    },
+    {
+      "ref": "object.1.lens.2",
+      "first_object": "object.1",
+      "first_material": "glow.red",
+      "first_distance": 1.9999999999999998,
+      "triangle": 5382
+    },
+    {
+      "ref": "object.3.lens.0",
+      "first_object": "object.3",
+      "first_material": "glow.green",
+      "first_distance": 2.0,
+      "triangle": 5429
+    },
+    {
+      "ref": "object.3.lens.1",
+      "first_object": "object.3",
+      "first_material": "glow.green",
+      "first_distance": 2.0,
+      "triangle": 5428
+    },
+    {
+      "ref": "object.3.lens.2",
+      "first_object": "object.3",
+      "first_material": "glow.green",
+      "first_distance": 2.0,
+      "triangle": 5430
+    },
+    {
+      "ref": "object.70.underside.0",
+      "first_object": "object.70",
+      "first_material": "steel.lamp",
+      "first_distance": 1.9999999999999998,
+      "triangle": 11672
+    },
+    {
+      "ref": "object.70.underside.1",
+      "first_object": "object.70",
+      "first_material": "steel.lamp",
+      "first_distance": 1.9999999999999998,
+      "triangle": 11672
+    },
+    {
+      "ref": "object.70.underside.2",
+      "first_object": "object.70",
+      "first_material": "steel.lamp",
+      "first_distance": 2.0,
+      "triangle": 11674
+    },
+    {
+      "ref": "object.70.underside.3",
+      "first_object": "object.70",
+      "first_material": "steel.lamp",
+      "first_distance": 1.9999999999999998,
+      "triangle": 11669
+    },
+    {
+      "ref": "object.70.underside.4",
+      "first_object": "object.70",
+      "first_material": "steel.lamp",
+      "first_distance": 2.0,
+      "triangle": 11675
+    },
+    {
+      "ref": "object.3.wallwash",
+      "source": "object.3/glow.green",
+      "source_to_proxy_clearance": 10976.0,
+      "proxy_offset_from_lens": 798,
+      "purpose": "original RC5074 green exit wall wash"
+    }
+  ],
+  "bunker_energy": 3.6,
+  "operating_energy": 5.2,
+  "red_exit_energy": 0.75,
+  "green_exit_energy": 2.85,
+  "holds": [
+    "Owner material detail: vivid green EXIT lens and lit operating lamp diffuser",
+    "Capture-free moving max frame tick and full room story route",
+    "Known original collision/zone blocked waypoints from owner report"
+  ],
+  "scope": "30 source-linked lights, both actors 52/52 native lighting views pass; publication approved"
+}

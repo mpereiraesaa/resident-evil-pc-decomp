@@ -1886,6 +1886,23 @@ class GalleryFloorDetailTests(unittest.TestCase):
         upright = [f for f in faces['rust.side'] if len({round(p[1]) for p in f}) > 1]
         self.assertEqual(len(upright), 16)                               # the rest of the shell (caps aside)
 
+    def test_art_light_lights_a_wall_picture_like_the_wall_only_when_asked(self):
+        band = ('[[object]]\nkind = "wall_band"\nwall = "north"\nspan = [3000, 4000]\ny = [-2000, -1000]\n'
+                'material = "concrete"\nrail = false\nart = true\npicture = "gh-anything"\n')
+        top = 'static_paint = true\nstatic_gain = 1.8\n'
+        builder, _ = build(band, top=top)
+        spec = builder.palette.spec['flatart.0']
+        self.assertTrue(spec.get('emissive'))                           # default: the art is lit already (emissive wins)
+        builder, _ = build(band + 'art_light = true\n', top=top)
+        spec = builder.palette.spec['flatart.0']
+        self.assertNotIn('emissive', spec)
+        self.assertEqual(spec['static_light'], 1.8)                     # as the wall's static tiles
+        builder, _ = build(band + 'art_light = 1.2\n', top=top)
+        self.assertEqual(builder.palette.spec['flatart.0']['static_light'], 1.2)
+        for bad in ('0', '-1', '"bright"'):
+            with self.assertRaises(ValueError):
+                build(band + f'art_light = {bad}\n', top=top)
+
     def test_twin_strip_is_a_tray_with_two_lit_tubes_only_when_asked(self):
         strip = '[[object]]\nkind = "strip"\nat = [5000, 6000]\n'
         _, plain = build(strip)

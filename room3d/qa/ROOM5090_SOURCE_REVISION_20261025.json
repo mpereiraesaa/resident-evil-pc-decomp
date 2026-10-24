@@ -1,0 +1,154 @@
+{
+  "status": "ROOM5090/5091 revised source lighting accepted on published source; install pending",
+  "owner_obj_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+  "profile_sha256": "432553221e8b034be7e4d9a17d0ccbd5ee77b0277646ae108e3d9619a391e5a3",
+  "source_proof": [
+    {
+      "old_ref": "object.38.tube.0.0",
+      "new_ref": "object.41.tube.0.0",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.0.1",
+      "new_ref": "object.41.tube.0.1",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.0.2",
+      "new_ref": "object.41.tube.0.2",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.1.0",
+      "new_ref": "object.41.tube.1.0",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.1.1",
+      "new_ref": "object.41.tube.1.1",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.38.tube.1.2",
+      "new_ref": "object.41.tube.1.2",
+      "object": "object.41",
+      "material": "glow",
+      "offset": 2.0
+    },
+    {
+      "old_ref": "object.8.underside.0",
+      "new_ref": "object.11.lens.0",
+      "object": "object.11",
+      "material": "glow",
+      "surface": [
+        11640.0,
+        -1470.0,
+        2808.8115942028985
+      ],
+      "at": [
+        11640.0,
+        -1470.0,
+        2810.8115234375
+      ],
+      "source_offset": 1.9999292346014492
+    },
+    {
+      "old_ref": "object.8.underside.1",
+      "new_ref": "object.11.lens.1",
+      "object": "object.11",
+      "material": "glow",
+      "surface": [
+        11680.0,
+        -1470.0,
+        2812.144927536232
+      ],
+      "at": [
+        11680.0,
+        -1470.0,
+        2814.14501953125
+      ],
+      "source_offset": 2.000091995018116
+    },
+    {
+      "old_ref": "object.8.underside.2",
+      "new_ref": "object.11.lens.2",
+      "object": "object.11",
+      "material": "glow",
+      "surface": [
+        11720.0,
+        -1470.0,
+        2815.478260869565
+      ],
+      "at": [
+        11720.0,
+        -1470.0,
+        2817.478271484375
+      ],
+      "source_offset": 2.0000106148097827
+    }
+  ],
+  "lights": 11,
+  "lights_sha256": "31462b342a204ef0484c07b811ec215e99cbf32766d4f93249c2418e21b39326",
+  "cache_name": "room-v1-908cf774-9eb69fd6.bin",
+  "cache_sha256": "b5575a2f1ef5a31da4904e1a3505ddd2fbcc9fdefafd642e84be091b195be865",
+  "owner_reading_sha256": "bdbcc44d502b604f84ee09b1b5926ab45fda677b57598cab5c2c8568778ccff0",
+  "native_chris_fixed": {
+    "commands": "22/22",
+    "cameras_seen": 4,
+    "mesh_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+    "final_presented": "[profile-frames] ms: p50 16.64 p95 18.44 p99 19.25 max 20.18, over25ms 0/121",
+    "contact_sha256": "06dfa36803cfe286b14c18887a0a601152aeb683f28afc1cbc1bfaf9e457dc19"
+  },
+  "native_jill_fixed": {
+    "commands": "22/22",
+    "cameras_seen": 4,
+    "mesh_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+    "final_presented": "[profile-frames] ms: p50 16.68 p95 21.01 p99 23.79 max 24.26, over25ms 0/121"
+  },
+  "native_chris_free": {
+    "commands": "18/18",
+    "views": [
+      "desk",
+      "twin ceiling fitting",
+      "desk from opposite side"
+    ],
+    "fixture_contact_sha256": "ed2d41223875a017c8adeddaf328afd1ab936331d204cf08ef240e7ae456f83d"
+  },
+  "native_chris_lens_close": {
+    "commands": "10/10",
+    "review": "New small round lens is lit on actual lamp, with a local pool on the black desk; no lens/iron hard band in this view.",
+    "image_sha256": "46d786bcb62b0fe3d822351107b450d46560ef4dc99435b1f8633b7a66e00548"
+  },
+  "capture_free_open_floor_movement": {
+    "commands": "13/13",
+    "start_player": [
+      3000,
+      0,
+      7500
+    ],
+    "end_player": [
+      12034,
+      0,
+      7500
+    ],
+    "distance": 9034,
+    "last_presented": "[profile-frames] ms: p50 16.64 p95 19.10 p99 19.65 max 20.11, over25ms 0/121",
+    "max_stable_tick": "[profile-tick-wall] reason=explicit_completed class=stable_room values=avg/max named_capture=not_observed count=12 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:09 game:1 eligible:1 flags:80000000) end=(stage:5 room:09 game:1 eligible:1 flags:80000000) pre_governor_ms=0.665/1.170 governor_render_present_pacing_ms=32.170/34.147 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.835/35.041 session_class_count=1146 session_count_saturated=0 session_class_max_ms=(3.843,127.052,0.005,127.605)",
+    "last_gpu": "[gpu-profile] samples=60 total 3.533 max 4.167 ms; setup 0.025 prepass 0.014 room 2.696 models 0.412 fog-low 0.000 fog-composite 0.007 tone 0.168 ui 0.002 smaa 0.209",
+    "capture": false
+  },
+  "remaining": "Owner source commit to main, lighting publication/install, full story route and whole-room DoD.",
+  "source_main_commit": "a62f7df7",
+  "postmerge_export_sha256": "31462b342a204ef0484c07b811ec215e99cbf32766d4f93249c2418e21b39326",
+  "postmerge_checks": "7 mansion-lighting, 9 deployment, 8 source-light, 1 bake-cache tests; platform boundary; owner source a62f7df7 Windows build/full suite; no game/project code difference."
+}

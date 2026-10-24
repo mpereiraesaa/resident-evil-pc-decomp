@@ -1,0 +1,330 @@
+# Private source-bound power-room candidate; native review pending.
+inherit = "_MANSION"
+source = "ROOM5110"
+ambient = [0.085, 0.055, 0.048]
+exposure = 1.40
+fog = [0.000001, 0.024, 0.024, 0.026, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[[light]]
+ref = "object.68.red.0"
+fixture_ref = "object.68"
+kind = "lamp"
+at = [16600.0, -7958.0, 4950.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.68.red.1"
+fixture_ref = "object.68"
+kind = "lamp"
+at = [16530.0, -7958.0, 4950.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.68.red.2"
+fixture_ref = "object.68"
+kind = "lamp"
+at = [16670.0, -7958.0, 4950.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.68.red.3"
+fixture_ref = "object.68"
+kind = "lamp"
+at = [16600.0, -7958.0, 4880.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.68.red.4"
+fixture_ref = "object.68"
+kind = "lamp"
+at = [16600.0, -7958.0, 5020.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.71.red.0"
+fixture_ref = "object.71"
+kind = "lamp"
+at = [9400.0, -7958.0, 4950.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.71.red.1"
+fixture_ref = "object.71"
+kind = "lamp"
+at = [9330.0, -7958.0, 4950.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.71.red.2"
+fixture_ref = "object.71"
+kind = "lamp"
+at = [9470.0, -7958.0, 4950.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.71.red.3"
+fixture_ref = "object.71"
+kind = "lamp"
+at = [9400.0, -7958.0, 4880.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.71.red.4"
+fixture_ref = "object.71"
+kind = "lamp"
+at = [9400.0, -7958.0, 5020.0]
+color = [1.0, 0.5, 0.26]
+intensity = 0.35
+range = 12500
+radius = 130
+flicker = 0.0
+
+[[light]]
+ref = "object.1.aqua.0"
+fixture_ref = "object.1"
+kind = "lamp"
+at = [10525.0, -4425.0, 15798.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.75
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.1.aqua.1"
+fixture_ref = "object.1"
+kind = "lamp"
+at = [10600.0, -4425.0, 15798.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.75
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.1.aqua.2"
+fixture_ref = "object.1"
+kind = "lamp"
+at = [10675.0, -4425.0, 15798.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.75
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.3.aqua.0"
+fixture_ref = "object.3"
+kind = "lamp"
+at = [14525.0, -4425.0, 15798.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.75
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.3.aqua.1"
+fixture_ref = "object.3"
+kind = "lamp"
+at = [14600.0, -4425.0, 15798.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.75
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.3.aqua.2"
+fixture_ref = "object.3"
+kind = "lamp"
+at = [14675.0, -4425.0, 15798.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.75
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.5.sign.0"
+fixture_ref = "object.5"
+kind = "lamp"
+at = [12300.0, -4510.0, 16134.0]
+color = [1.0, 0.93, 0.78]
+intensity = 0.3
+range = 4200
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.5.sign.1"
+fixture_ref = "object.5"
+kind = "lamp"
+at = [12550.0, -4510.0, 16134.0]
+color = [1.0, 0.93, 0.78]
+intensity = 0.3
+range = 4200
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.5.sign.2"
+fixture_ref = "object.5"
+kind = "lamp"
+at = [12800.0, -4510.0, 16134.0]
+color = [1.0, 0.93, 0.78]
+intensity = 0.3
+range = 4200
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.7.reader"
+fixture_ref = "object.7"
+kind = "lamp"
+at = [14950.0, -1910.0, 16168.0]
+color = [0.22, 1.0, 0.74]
+intensity = 0.18
+range = 2500
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "object.48.screen.0"
+fixture_ref = "object.48"
+kind = "lamp"
+at = [6800.0, -1750.0, 4558.0]
+color = [0.4, 1.0, 0.84]
+intensity = 0.22
+range = 3300
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.48.screen.1"
+fixture_ref = "object.48"
+kind = "lamp"
+at = [7150.0, -1750.0, 4558.0]
+color = [0.4, 1.0, 0.84]
+intensity = 0.22
+range = 3300
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.48.screen.2"
+fixture_ref = "object.48"
+kind = "lamp"
+at = [7500.0, -1750.0, 4558.0]
+color = [0.4, 1.0, 0.84]
+intensity = 0.22
+range = 3300
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.58.screen.0"
+fixture_ref = "object.58"
+kind = "lamp"
+at = [19100.0, -1640.0, 8572.0]
+color = [0.4, 1.0, 0.84]
+intensity = 0.22
+range = 3300
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.58.screen.1"
+fixture_ref = "object.58"
+kind = "lamp"
+at = [19230.0, -1640.0, 8572.0]
+color = [0.4, 1.0, 0.84]
+intensity = 0.22
+range = 3300
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.58.screen.2"
+fixture_ref = "object.58"
+kind = "lamp"
+at = [19360.0, -1640.0, 8572.0]
+color = [0.4, 1.0, 0.84]
+intensity = 0.22
+range = 3300
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.68.red.wallwash"
+fixture_ref = "object.68"
+kind = "lamp"
+at = [16600.0, -7958.0, 4950.0]
+color = [1.0, 0.55, 0.27]
+intensity = 4.0
+range = 11000
+radius = 150
+direction = [0, 0.72, -0.69]
+cone = 0.45
+flicker = 0.0
+
+[[light]]
+ref = "object.71.red.wallwash"
+fixture_ref = "object.71"
+kind = "lamp"
+at = [9400.0, -7958.0, 4950.0]
+color = [1.0, 0.55, 0.27]
+intensity = 4.0
+range = 11000
+radius = 150
+direction = [0, 0.72, -0.69]
+cone = 0.45
+flicker = 0.0

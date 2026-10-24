@@ -4,6 +4,7 @@
 #include "../marni/Marni3DObject.h"
 #include "../marni/PSXTexture.h"
 #include "FileLoader.h"
+#include "RoomObjectMeshSource.h"
 #include "../DebugPrint.h"
 #include "SkinnedEntity.h"
 #include <cstdio>
@@ -15,6 +16,8 @@
 #include <set>
 #include <string>
 #include <vector>
+#include <memory>
+#include <new>
 
 // Optional geometry pass over the Marni viewport buffers. Register the EMD
 // allocation after LoadEntityEMD (0x00462370); animations and source data stay
@@ -27,6 +30,30 @@ struct EntityMeshSource {
     std::string path;
 };
 static std::vector<EntityMeshSource> g_entityMeshSources;
+
+// Port-only state. Room registration captures pre-relocation bytes; animation
+// tickets are captured before ExecAsync yields and expire on every room load.
+static RoomObjectMesh::Sources g_roomObjectMeshSources;
+static RoomObjectMesh::Ticket g_asyncRoomObjectMeshTicket;
+
+void RoomObjectMesh_BeginLoad()
+{
+    g_roomObjectMeshSources.Invalidate();
+}
+
+void RoomObjectMesh_RegisterRaw(const void* bytes, size_t size, unsigned stage,
+                                unsigned fileStage, unsigned room, unsigned variant)
+{
+    const char* directory = getenv("RE1_ROOM_OBJECT_MESH_DIR");
+    if (directory == NULL || directory[0] == 0) return;
+    g_roomObjectMeshSources.RegisterRaw(bytes, size, (unsigned int)bytes,
+                                       stage, fileStage, room, variant);
+}
+
+void RoomObjectMesh_BindRecord(unsigned slot, const void* record)
+{
+    g_roomObjectMeshSources.BindRecord(slot, (unsigned int)record);
+}
 
 static unsigned int EntityTmdHash(CMarniDirect3DTMD* object)
 {
@@ -297,25 +324,10 @@ static void ApplyEntityTmdDelta(CMarniDirect3DTMD* object,
 // authored detail can be attached to the original rigid animation joint.
 // Validate the entire file and allocate every new buffer before touching the
 // source model, so a corrupt or incompatible replacement cannot erase a part.
-static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
-                                      const EntityMeshSource& source,
-                                      unsigned int sourceOffset)
+static bool ApplyTmdReplacementFile(CMarniDirect3DTMD* object, const char* filename) try
 {
-    const char* hdSetting = getenv("RE1_HD_MODELS");
-    if (hdSetting && strcmp(hdSetting, "0") == 0) return false;
-    const char* directory = getenv("RE1_HD_MODELS_DIR");
-    if (directory == NULL || directory[0] == 0) return false;
-    const char* base = strrchr(source.path.c_str(), '/');
-    base = base ? base + 1 : source.path.c_str();
-    size_t length = strlen(base);
-    if (length >= 4 && (strcmp(base + length - 4, ".emd") == 0 ||
-                        strcmp(base + length - 4, ".emw") == 0)) length -= 4;
-    char filename[1024];
-    const int pathLength = snprintf(filename, sizeof(filename),
-                                    "%s/%.*s_%08x.r1mesh", directory,
-                                    (int)length, base, sourceOffset);
-    if (pathLength < 0 || pathLength >= (int)sizeof(filename)) return false;
-    FILE* in = fopen(filename, "rb");
+    std::unique_ptr<FILE, int(*)(FILE*)> file(fopen(filename, "rb"), fclose);
+    FILE* in = file.get();
     if (in == NULL) return false;
 
     BYTE* slot = (BYTE*)object;
@@ -368,7 +380,7 @@ static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
             valid = data[e].indices[i] < vertexCount;
     }
     if (valid) valid = totalTriangles > 0 && fgetc(in) == EOF;
-    fclose(in);
+    file.reset();
     if (!valid) {
         fprintf(stderr, "RE1_ENTITY_MESH_REPLACE: rejected %s (source or format mismatch)\n",
                 filename);
@@ -412,6 +424,31 @@ static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
     fprintf(stderr, "RE1_ENTITY_MESH_REPLACE: applied %s (%u vertices, %u triangles)\n",
             filename, totalVertices, totalTriangles);
     return true;
+}
+catch (const std::bad_alloc&) {
+    fprintf(stderr, "RE1_ENTITY_MESH_REPLACE: allocation failed %s\n", filename);
+    return false;
+}
+
+static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
+                                      const EntityMeshSource& source,
+                                      unsigned int sourceOffset)
+{
+    const char* hdSetting = getenv("RE1_HD_MODELS");
+    if (hdSetting && strcmp(hdSetting, "0") == 0) return false;
+    const char* directory = getenv("RE1_HD_MODELS_DIR");
+    if (directory == NULL || directory[0] == 0) return false;
+    const char* base = strrchr(source.path.c_str(), '/');
+    base = base ? base + 1 : source.path.c_str();
+    size_t length = strlen(base);
+    if (length >= 4 && (strcmp(base + length - 4, ".emd") == 0 ||
+                        strcmp(base + length - 4, ".emw") == 0)) length -= 4;
+    char filename[1024];
+    const int pathLength = snprintf(filename, sizeof(filename),
+                                    "%s/%.*s_%08x.r1mesh", directory,
+                                    (int)length, base, sourceOffset);
+    if (pathLength < 0 || pathLength >= (int)sizeof(filename)) return false;
+    return ApplyTmdReplacementFile(object, filename);
 }
 
 struct ChrisMeshPosition {
@@ -1054,6 +1091,56 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
     return found;
 }
 
+// Port-only visual preparation shared by newly created TMD slots. Live object
+// transform/state stays outside this function; failures retain the Store result.
+static void ApplyTmdVisualOverrides(CMarniDirect3DTMD* object, int tmdDataPtr,
+                                    int animObjPtr, const RoomObjectMesh::Ticket& roomTicket)
+{
+    // A live room ticket is stronger than an old EMD arena range. The EMD
+    // registry invalidates overlapping EMD loads, not later raw RDT loads.
+    // Check without allocating so memory pressure cannot fall into refinement.
+    const bool roomSource = g_roomObjectMeshSources.IsCurrent(roomTicket,
+                             (unsigned int)animObjPtr, (unsigned int)tmdDataPtr);
+    // Port-only: a rebuilt slot leaves any skinned group until re-registered.
+    SkinnedEntity_RegisterSlot((BYTE*)object, NULL, 0);
+    for (size_t i = 0; !roomSource && i < g_entityMeshSources.size(); i++) {
+        const EntityMeshSource& source = g_entityMeshSources[i];
+        if ((unsigned int)tmdDataPtr >= source.begin &&
+            (unsigned int)tmdDataPtr < source.end) {
+            const unsigned int sourceOffset = (unsigned int)tmdDataPtr - source.begin;
+            SkinnedEntity_RegisterSlot((BYTE*)object, source.path.c_str(), sourceOffset);
+            ExportEntityTmdObj(object, source, sourceOffset, "source");
+            if (source.refine) {
+                RefineEntityTmd(object, true, source.chris);
+                RefineEntityTmd(object, false, source.chris);
+            }
+            ExportEntityTmdObj(object, source, sourceOffset, "refined");
+            if (!ApplyEntityTmdReplacement(object,
+                                           source, sourceOffset))
+                ApplyEntityTmdDelta(object, source, sourceOffset);
+            ExportEntityTmdObj(object, source, sourceOffset, "patched");
+            break;
+        }
+    }
+
+    // Scope the visual replacement to this load's exact raw source identity,
+    // object record and animation request. Never resolve from a reused pointer
+    // at callback time, refine the RDT mesh, or apply entity vertex deltas here.
+    std::string roomKey;
+    if (g_roomObjectMeshSources.Resolve(roomTicket, (unsigned int)animObjPtr,
+                                        (unsigned int)tmdDataPtr, roomKey)) {
+        const char* directory = getenv("RE1_ROOM_OBJECT_MESH_DIR");
+        if (directory != NULL && directory[0] != 0) {
+            char filename[1024];
+            const int length = snprintf(filename, sizeof(filename), "%s/%s.r1mesh",
+                                         directory, roomKey.c_str());
+            if (length >= 0 && length < (int)sizeof(filename))
+                ApplyTmdReplacementFile(object, filename);
+        }
+    }
+
+}
+
 // ============================================================================
 // FUN_00483910 (0x00483910) - Create TMD object (internal)
 // Sets up a TMD object with texture, vertex, and rendering data.
@@ -1062,7 +1149,8 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
 // param_3: animation object pointer
 // Returns: pointer to g_tmdObjectBuffer entry, or NULL on failure
 // ============================================================================
-BYTE* CreateTmdObjectInternal(int depth, int tmdDataPtr, int animObjPtr)
+BYTE* CreateTmdObjectInternal(int depth, int tmdDataPtr, int animObjPtr,
+                              const RoomObjectMesh::Ticket& roomTicket)
 {
     bool hasTransparency = false;
 
@@ -1115,27 +1203,8 @@ slotFound:
     // FUN_004450e0: parse the TMD into the slot's embedded viewport elements
     // (ECX = objSlot in the original; args: hdr, 0, 1, bankID, texRef)
     PSXObject_Store((CMarniDirect3DTMD*)objSlot, (int*)hdrPtr, 0, bankID, (int)texRef);
-    // Port-only: a rebuilt slot leaves any skinned group until re-registered.
-    SkinnedEntity_RegisterSlot(objSlot, NULL, 0);
-    for (size_t i = 0; i < g_entityMeshSources.size(); i++) {
-        const EntityMeshSource& source = g_entityMeshSources[i];
-        if ((unsigned int)tmdDataPtr >= source.begin &&
-            (unsigned int)tmdDataPtr < source.end) {
-            const unsigned int sourceOffset = (unsigned int)tmdDataPtr - source.begin;
-            SkinnedEntity_RegisterSlot(objSlot, source.path.c_str(), sourceOffset);
-            ExportEntityTmdObj((CMarniDirect3DTMD*)objSlot, source, sourceOffset, "source");
-            if (source.refine) {
-                RefineEntityTmd((CMarniDirect3DTMD*)objSlot, true, source.chris);
-                RefineEntityTmd((CMarniDirect3DTMD*)objSlot, false, source.chris);
-            }
-            ExportEntityTmdObj((CMarniDirect3DTMD*)objSlot, source, sourceOffset, "refined");
-            if (!ApplyEntityTmdReplacement((CMarniDirect3DTMD*)objSlot,
-                                           source, sourceOffset))
-                ApplyEntityTmdDelta((CMarniDirect3DTMD*)objSlot, source, sourceOffset);
-            ExportEntityTmdObj((CMarniDirect3DTMD*)objSlot, source, sourceOffset, "patched");
-            break;
-        }
-    }
+    ApplyTmdVisualOverrides((CMarniDirect3DTMD*)objSlot, tmdDataPtr, animObjPtr,
+                            roomTicket);
 
     // Restore header
     hdrPtr[0] = saved0;
@@ -1270,7 +1339,8 @@ void AsyncCreateTmdCallback(void)
     g_asyncTmdResult = (DWORD)CreateTmdObjectInternal(
         (int)g_asyncTmdDepth,
         (int)g_asyncTmdDataPtr,
-        (int)g_asyncTmdObjectPtr
+        (int)g_asyncTmdObjectPtr,
+        g_asyncRoomObjectMeshTicket
     );
 }
 
@@ -1283,6 +1353,7 @@ unsigned int AsyncCreateTmdObject(unsigned int param1, unsigned int param2, unsi
     g_asyncTmdDepth = param1;
     g_asyncTmdDataPtr = param2;
     g_asyncTmdObjectPtr = param3;
+    g_asyncRoomObjectMeshTicket = g_roomObjectMeshSources.Capture(param3, param2);
     ExecAsync((void*)AsyncCreateTmdCallback);
     return g_asyncTmdResult;
 }
@@ -1554,6 +1625,9 @@ unsigned int* CreateAnimObject(int slotPtr, unsigned int* param2)
     param2[4] = 0;
     param2[6] = 0;
     param2[5] = 0;
+    // Invalidate an earlier allocation at this animation address even when
+    // the special complex-object route below bypasses normal TMD creation.
+    g_roomObjectMeshSources.BindAnimation(0, 0, (unsigned int)param2);
 
     if (DAT_004d2bd8 != 0) {
         ComplexTmdObjectSetup((int*)param2);
@@ -1561,6 +1635,8 @@ unsigned int* CreateAnimObject(int slotPtr, unsigned int* param2)
         return param2 + 0x2d;
     }
 
+    g_roomObjectMeshSources.BindAnimation((unsigned int)slotPtr, *param2,
+                                         (unsigned int)param2);
     param2[8] = 0;
     unsigned int uVar2 = AsyncCreateTmdObject(param2[1], *param2, (unsigned int)param2);
     param2[8] = uVar2;

@@ -31,6 +31,7 @@ extern void Room_LoadEnemySoundBanks(void);
 
 #include "dc/ArrangeStages.h"   // room_file_stage()
 #include "ModernLayout.h"
+#include "RoomObjectMeshSource.h"
 
 // Entity model loading functions from EntityModelLoader.cpp
 extern void LoadEntityEMD(Entity* em, unsigned char entity_id);
@@ -350,6 +351,7 @@ void room_set(void)
 {
     Entity* pPrevEntity;
     unsigned int i;
+    RoomObjectMesh_BeginLoad(); // expire room tickets before teardown can yield
 
     // 0x00477720: g_AttractModeIdleTimer = 1
     g_AttractModeIdleTimer = 1;
@@ -572,6 +574,7 @@ void room_set(void)
     if (g_RdtPointer->omodel_slot_count != 0) {
         do {
             g_omodel_table[i] = g_loadDataDestPointer;
+            RoomObjectMesh_BindRecord((unsigned)i, g_loadDataDestPointer);
             *(unsigned char*)g_loadDataDestPointer = 0;
             g_loadDataDestPointer = (char*)g_loadDataDestPointer + 0xa4;
             i++;
@@ -728,6 +731,8 @@ void LoadRoomRdt(void)
 {
     static const char hexDigits[] = "0123456789abcdef";
 
+    RoomObjectMesh_BeginLoad(); // expire tickets before any arena load, including failure
+
     // 0x00477d97: Set g_RdtPointer to the current load buffer
     g_RdtPointer = (RDT*)g_loadDataDestPointer;
 
@@ -769,11 +774,15 @@ void LoadRoomRdt(void)
     // violation a missing RDT produced rather than a clean error. The original
     // never meets one; an overlay can (§0 of the DC port plan calls a
     // half-populated mode tree out as a hazard), so it is checked here.
-    if (LoadFile(FILE_PATH, g_RdtPointer, 1) == (size_t)-1) {
+    const size_t loadedBytes = LoadFile(FILE_PATH, g_RdtPointer, 1);
+    if (loadedBytes == (size_t)-1) {
         dbg_printf("[room] %s could not be loaded - keeping the previous room's"
                    " RDT rather than relocating through it\n", FILE_PATH);
         return;
     }
+
+    RoomObjectMesh_RegisterRaw(g_RdtPointer, loadedBytes, (unsigned)g_stageId,
+                                fileStage, g_roomId, (unsigned)variant);
 
     // 0x00477e2a-0x00477e46: Resolve camera pointers
     // Each camera has 2 relative pointer fields (mask_pointer, tim_mask_pointer)

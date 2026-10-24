@@ -1,0 +1,120 @@
+{
+  "room": "ROOM5090",
+  "status": "V1 held for source-balance revision",
+  "actor": "Chris",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        9,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        3,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "6dfd187b4fecf533bd7a57ca639f9bcd5f781f731313f62e5e9024671861db9d",
+    "executable_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 142.35,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM5090 nine-source lighting component; four fixed original cameras plus four free views, frozen actor; no full-room acceptance.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 38,
+    "total": 38
+  },
+  "captures_sha256": {
+    "gameplay-0006.ppm": "fe4e7c653420316e955cab83f8dfa76d754f52dc294a3922793c4e5b801f089a",
+    "gameplay-0010.ppm": "6b8865d2b301c5222128faaf9a2390406ee140d304722d0809e89b026136c4e1",
+    "gameplay-0014.ppm": "9a4334866e2a59d3785f613c9e02131fecc3e55b2dd095da4e41e8b101aa3a3a",
+    "gameplay-0018.ppm": "244aacb6f8f1d76c305e28b1e5706bb894962e026a2b0363114075963b229598",
+    "gameplay-0024.ppm": "9e840732ef79fb06d0ef5736d49278d00f63c72aa60d0e7548cf006cce5b05c4",
+    "gameplay-0028.ppm": "673634d756528fd8e3fb73b87418f93287cc2fb4190874fb86cf2b853b5d27f5",
+    "gameplay-0032.ppm": "115ba444a08e3e9d8d50c8ea6f7097041cfeca31fb529a73f659c9ee5a99a746",
+    "gameplay-0036.ppm": "ace7bb7dc00f4fd306e1d71f29742aa4c343abdb5ea6336e9cee211e50812a46"
+  },
+  "original_pak_sha256": {
+    "RC5090": "d22bbb8ab0ca3fd70e7cc669cdfebd5db78822dc971f52353d90765bfa8739e5",
+    "RC5091": "9b19bb63eafdde75e041cbdb7a77b3ebe6fe0170f15954b2ed086817070f3298",
+    "RC5092": "9b5982839551bcd0c0e98a8475cc35418dee44d7874d11afd8d7c89bde14877d",
+    "RC5093": "c390e32772410ee266d89f097c861c64985d489843ef0df2f4641349cd2cb293",
+    "RC5094": "76e511f2989e6d84a3588d33f22bec8889f7a120d24e77038f97e021625eb6f3"
+  },
+  "visual": [
+    "Full-size fixed cameras 0-3 and four free views reviewed against decoded RC5090..3; RC5094 is a source-only desk close-up.",
+    "The ceiling tubes are visible, but the wall below them in camera 1 and the desk region in camera 2 are too dark against the original warm wash.",
+    "Owner plaster and furniture detail are separate; this is a lighting balance hold."
+  ],
+  "telemetry": {
+    "idle_emitted_maxima_ms": [
+      34.51,
+      33.08,
+      21.64,
+      19.33,
+      18.37,
+      18.59
+    ],
+    "idle_max_excluding_first_ms": 33.08,
+    "texture_stream": [
+      "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=94.3 ms render_calls=3",
+      "[room3d] texture stream ready: 18 full textures, failures=0 render_calls=185 elapsed=3946.4 max_tick=12.06 allocate=0.02 rows=8.08 publish=0.01 ms"
+    ],
+    "gpu_weighted_mean_ms": 3.2158979591836734
+  },
+  "scope": "Native lighting component only; not full-room or moving max tick approval."
+}

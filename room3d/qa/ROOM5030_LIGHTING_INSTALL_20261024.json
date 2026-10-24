@@ -1,0 +1,59 @@
+{
+  "scope": "Installed cold lighting component for Stage 5 ROOM5030/5031 only; full room definition of done remains open",
+  "source_candidate_commit": "5267fdb",
+  "main_commit_at_install": "d1b2223556a9c0c7817340c11d775845a685aaa4",
+  "installed_exe_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+  "current_owner_geometry_alias_sha256": "5a2af94b42c449c00bf0bb977ed170b170dbcea90b19c77c879a349924f7c5f0",
+  "lighting": {
+    "sources": "Six actual twin-tube ceiling fittings (36 surface-bound samples) and the blue door sign (two front samples); no legacy floating lights",
+    "ambient": [0.035, 0.04, 0.05],
+    "exposure": 1.4,
+    "tube_intensity_per_fitting": 1.2,
+    "source_geometry_limit": "Locations are traced to current installed OBJ faces and original camera 2/3. Brightness, colour, range and radius are authored, not recovered photometry.",
+    "profile_sha256_both_aliases": "9cf9c0c65d1638fb0e65553d5836d9f01f681abd81a55f097848eee77ac202b9",
+    "provenance_json_sha256_both_aliases": "1ec1305f0ed8a7d09c0a06735960f8d36396d3d9210b397288d1d08717fe1496",
+    "cache_name": "room-v1-96c8e00a-7d2818e0.bin",
+    "cache_sha256": "d2eed7fa2e913463be2a305247237e4d86732871c338f99caaafa55fb23559cc",
+    "installed_cache_readback_ms": {"room5030": 62.541, "room5031": 77.8321}
+  },
+  "native_review": {
+    "fixture": "build/eagle-5030-lighting-current/built",
+    "exe": "Current-main installed Win32 game",
+    "chris": {
+      "tag": "corrected-six-source-v1",
+      "steps": "52/52",
+      "elapsed_seconds": 188.53,
+      "original_cameras_seen": 6,
+      "free_views": 5,
+      "stable_room_samples": 2160,
+      "invalid_tick_reports": 0,
+      "last_idle_profile": "60.2 fps; p50 16.47, p95 18.69, p99 19.34, max 20.35 ms; 0/121 over 25 ms",
+      "transient_log_sha256": "0dbf44ade062e18e5f11f4905b5af70c631fc9e2547d03cceb82cf4859f2f6e3"
+    },
+    "jill": {
+      "tag": "corrected-six-source-v1",
+      "steps": "44/44",
+      "elapsed_seconds": 165.88,
+      "original_cameras_seen": 6,
+      "free_views": 3,
+      "stable_room_samples": 1603,
+      "invalid_tick_reports": 0,
+      "last_idle_profile": "60.2 fps; p50 16.72, p95 18.89, p99 19.33, max 19.96 ms; 0/121 over 25 ms",
+      "transient_log_sha256": "f3d4af45270aca39c4c2ca3c231f3600ce0d622ef8e0e62e2dd03f43a04a3405"
+    },
+    "visual_decision": "Original stair camera shows both newly modeled fittings and readable rail/landing against cold dark concrete. Door camera and close view show the blue sign. Reviewed free views show no gross leak or hard shadow artifact. Chris's first four free poses were overly tight tube close-ups; Jill's stair/landing and corridor views supplement them.",
+    "limitations": "Both native cases selected room5030 variant 0; the 5031 alias was verified by equal source geometry/profile bytes and an actual installed-cache readback, not a separate 5031 native game view. The sessions use QA control/freeze and do not prove story events, stair walking or moving frame rate. Their 113.707/109.393 ms class maxima include QA transitions and are not DoD room maxima."
+  },
+  "installation": {
+    "added_files": [
+      "build/room3d-playtest/mods/Stage5/room5030.lights",
+      "build/room3d-playtest/mods/Stage5/room5030.lighting.json",
+      "build/room3d-playtest/mods/Stage5/room5031.lights",
+      "build/room3d-playtest/mods/Stage5/room5031.lighting.json",
+      "build/room3d-playtest/lighting-cache/room-v1-96c8e00a-7d2818e0.bin"
+    ],
+    "method": "Atomic new-file transaction with rollback on failure, exact source/destination SHA verification; no retained backup or copy",
+    "unchanged": "Owner OBJ/MTL/textures/cameras/projection, room scripts and executable"
+  },
+  "remaining": "Normal story and door states, source and material sign-off beyond reviewed views, real stair walk and aiming with both characters, and a capture-free moving max tick per room and variant. This is a lighting handoff, not a room-done claim."
+}

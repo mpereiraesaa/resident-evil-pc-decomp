@@ -1,5 +1,6 @@
 #include "ModernStairs.h"
 #include "ModernAim.h"
+#include "ModernFxEffects.h"
 // PlayerAnimations.cpp - Player animation state machines (decompiled from Ghidra)
 #include "../Globals.h"
 #include "../marni/MarniSystem.h"
@@ -1328,10 +1329,16 @@ unsigned int Joint_move(char reverse, unsigned int animHeader, unsigned int anim
 // one slot per frame (each gets a progressively earlier frame).
 // Returns: slot index (0-63) on success, 0xFF on failure.
 // ============================================================================
+// Port addition: set by apply_weapon_damage around the post-hit callbacks
+// while ModernFx draws the blood, so the original blood billboards are
+// replaced rather than doubled.
+bool g_modernFxSuppressBillboards = false;
+
 unsigned char Effect_CreateBillboard(
     unsigned char type, unsigned char depthGroup, short yaw,
     void* spriteInfo, void* pos, char lightFactor)
 {
+    if (g_modernFxSuppressBillboards) return type;
     if (g_freeEffectSlots == 0) return type;
 
     bool needAnimLookup = true;
@@ -1476,6 +1483,7 @@ unsigned char Effect_CreateBillboard(
         }
 
         ModernAim_RegisterEffect(slotIdx,(const unsigned char*)(pFrame+1),*pFrame);
+        ModernFxEffects_OnSpawn(slotIdx, type, depthGroup);
 
         // If no more frames remain, return this slot
         if (frameCount == 0) return slotIdx;
@@ -4761,6 +4769,7 @@ static void player_behavior_14_autoaim_fire(void)
                   (int)&g_playerEntity.scaMatrixData.localMatrix.t);
         Play3DSnd(1, g_weaponFireData[weaponIdx].sfx2, 0,
                   (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+        ModernFxEffects_PlayerFired();   // port addition: the spent case ejects
     }
 
     // ---- big muzzle flash
@@ -4834,6 +4843,7 @@ static void player_behavior_14_autoaim_fire(void)
     if ((unsigned char)(g_weaponFireEndFrame[weaponIdx] - g_playerEntity.animation_frame_id) == 2
         && weaponIdx == 1) {
         Play3DSnd(1, 0x0b, 0, (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+        ModernFxEffects_ShotgunPump();   // port addition: the spent hull ejects
     }
 
     // ---- shotgun: released fire direction -> neutral hold
@@ -4936,6 +4946,7 @@ static void player_behavior_14_autoaim_holdfire(void)
                       (int)&g_playerEntity.scaMatrixData.localMatrix.t);
             Play3DSnd(1, g_weaponFireData[idx].sfx2, 0,
                       (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+            ModernFxEffects_PlayerFired();   // port addition: the spent case ejects
         }
         if (frame % g_weaponFireIntervals[1] == 0) {
             g_playerPosScratch.x = g_weaponMuzzleFlash[idx].x;

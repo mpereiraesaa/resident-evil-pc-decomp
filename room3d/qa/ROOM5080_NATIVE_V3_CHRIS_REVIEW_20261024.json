@@ -1,0 +1,140 @@
+{
+  "room": "ROOM5080",
+  "status": "Chris lighting component accepted for paired Jill review; owner surface/door detail holds",
+  "case": "balance-v3-chris",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+    "executable_sha256": "59518f576b21886dd8d3a997f20472baaa2220f414622ad6fed52efea2f4fe9e",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 150.78,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Private ROOM5080 V3 27-light source balance: four switchable original cameras and four free source views; cam4 keypad insert source-only. Both actors, source balance, moving max tick and full room DoD pending.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 40,
+    "total": 40
+  },
+  "captures_sha256": {
+    "gameplay-0006": "fd723f2986065b41dca8a9aeda8e44fa0c2e6bc410c6ec56b907a679a13014fe",
+    "gameplay-0010": "b1fdd3f5b2f16452739680bc2deb775af89cf244be7a3b38995e3311695b1f68",
+    "gameplay-0014": "49634bbc5a5930b9beee7af7b168f774ee44748ef45f7d0dc199f02c882343e5",
+    "gameplay-0018": "6ed78888173a3566244c3b8635beeba571c6dfb44ff2657cd2f51b82e6795105",
+    "gameplay-0025": "8224ae53e6e570da98d58fee517367f6cbf748b1a7fb4091b0c0b03de0318026",
+    "gameplay-0029": "9b0e967ff44a9ed1eb7b78f748d8217b9304f3be6fd2e2afc1fd880876bd0dfa",
+    "gameplay-0033": "5d4955caa9584ed45247fb3021b9e6a656a8c01054b0cff86e588d46cd19024a",
+    "gameplay-0037": "43032479b6344851089988626596de967063aace796ba6685f1d518ecec5de07"
+  },
+  "original_pak_sha256": {
+    "RC5080": "57746a63b2e85d3422f4d1cf26341e929ee2eb9cccbc209bc279df7150c8ca13",
+    "RC5081": "b189b163a87a5118430b38b4e19b470a279afcf58669109816b07581d70b1dc6",
+    "RC5082": "afd831a3fee409deacfd22304d21cfb30fdd730bb65e2a75dec9dbb8e6c9d55e",
+    "RC5083": "e1567b43e99ecad8dd720ba87b24a539c806939c752579bb49a74addbde3c82a",
+    "RC5084": "19522978a7912fdc4255bf0c87aa10c8fa57722b8cc379d9d6b2d86a62211c0e"
+  },
+  "visual": [
+    "All four switchable original cameras and four free source views reviewed; full-size camera pairs against decoded RC5080..3. Camera4 is a source-only keypad insert.",
+    "Cool ceiling pools keep the floor readable and dark corridor mood; low EXIT gives a local green patch on floor without a cross-room leak.",
+    "The owner plaster is flatter grey than the original mottled blue-green and the rendered door leaves are brighter than their original art; source material/detail holds separate from this lighting component.",
+    "Red alarm button and white ceiling discs are lit; no new hard shadow band observed."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.65,
+      "p95": 18.01,
+      "p99": 18.36,
+      "max": 18.55,
+      "over25": 0,
+      "samples": 121
+    },
+    "texture_stream": [
+      "10",
+      "0",
+      "55",
+      "1486.9",
+      "7.19"
+    ],
+    "note": "Settled idle only; capture-free moving max tick and full story route remain open"
+  },
+  "decision": "Lighting component ready if Jill and publication gates pass; recheck after owner material change.",
+  "retention": "Raw captures and temporary source pairs removed after view review and hash receipt."
+}

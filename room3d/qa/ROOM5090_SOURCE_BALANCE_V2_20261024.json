@@ -1,0 +1,54 @@
+{
+  "status": "private V2 source balance and 32-bit cache verified; native review pending",
+  "v1_profile_sha256": "92d07fd9851b0866b3e049082327a8db456b667912ce2688c11e24506ae74a11",
+  "profile_sha256": "054bf46aa4f173746ad6bb4a6c6b196dd3d4adaaec23d825cf256c000f253edb",
+  "lights_sha256": "ac1a6cc458c0b34521ada9b7226bdf9fb2b15570cb6f27965e790640df295735",
+  "active_lights": 11,
+  "ceiling_roomwash": [
+    {
+      "at": [
+        7000,
+        -5400,
+        5895
+      ],
+      "source": "object.38/glow",
+      "first_hit_triangle": 3642,
+      "source_distance": 284.0,
+      "source_surface": [
+        7000.0,
+        -5684.0,
+        5895.0
+      ]
+    },
+    {
+      "at": [
+        7000,
+        -5400,
+        6105
+      ],
+      "source": "object.38/glow",
+      "first_hit_triangle": 3702,
+      "source_distance": 284.0,
+      "source_surface": [
+        7000.0,
+        -5684.0,
+        6105.0
+      ]
+    }
+  ],
+  "desk_underside_intensity": 0.3,
+  "ambient": [
+    0.105,
+    0.095,
+    0.079
+  ],
+  "bake": {
+    "triangles": 3752,
+    "cache_key": "3068f578-588e5b2c",
+    "cache_sha256": "b3b549c43da20674caf9890950a8aabebbfd1579de3890907c78660e53160cbe",
+    "cache_bytes": 4505504,
+    "cold_ms": 4824.36,
+    "alias_readback_ms": 65.4206,
+    "baker_elf_class": 32
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "room": "ROOM5090",
+  "status": "V3 Jill lighting component accepted",
+  "actor": "Jill",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        9,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        3,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "6dfd187b4fecf533bd7a57ca639f9bcd5f781f731313f62e5e9024671861db9d",
+    "executable_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 141.8,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM5090 eleven-source warm lighting balance V3 Jill; four fixed original cameras plus four free views, frozen actor; no full-room acceptance.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 38,
+    "total": 38
+  },
+  "captures_sha256": {
+    "gameplay-0006.ppm": "f4817f4448c6b308b3fe4ee684a2cb460d212547e9b4a907d9d431a1b36bbf0d",
+    "gameplay-0010.ppm": "fa43b482c2abd15d47eb5337d16750e70b1ddcd4c49d7113f5cca3e50f4c10e0",
+    "gameplay-0014.ppm": "27b115934e3917a160e272396d511642534843c9192dcd1a8454257c022addc8",
+    "gameplay-0018.ppm": "cd6fe82de6888c3e750dc4af24f4cdabf3ea4aba57062d24a911cb14bef09af3",
+    "gameplay-0024.ppm": "84022ea51b29a070f49601c37177c06f6facfbe2c1b4f41ed416857c52664e50",
+    "gameplay-0028.ppm": "0050f6bf84d295f2385c17e78aec5eff60aa758688cf8da07ae15a736c569061",
+    "gameplay-0032.ppm": "a8273dede2e2263cb2805058237fe6cd8d334f3c597392183b0d720d13d9f1bf",
+    "gameplay-0036.ppm": "bac1c690b23114c4dbd9917d3233551f18d6972ba93ded8bd7017571c1b46240"
+  },
+  "visual": [
+    "All four switchable original cameras and four free source views reviewed full-size. Same warm ceiling and desk pools as Chris, with no lighting leak, black corner or hard band in the reviewed views.",
+    "Owner finish holds remain: iron desk-lamp head has no lit diffuser; printer is a plain white box; ochre plaster is smoother than the original."
+  ],
+  "telemetry": {
+    "idle_emitted_maxima_ms": [
+      20.75,
+      18.09,
+      18.11,
+      18.36,
+      17.84,
+      18.29
+    ],
+    "idle_max_excluding_first_ms": 18.36,
+    "ready_lines": [
+      "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=85.1 ms render_calls=3",
+      "[room3d] texture stream ready: 18 full textures, failures=0 render_calls=182 elapsed=3953.9 max_tick=9.57 allocate=0.04 rows=7.31 publish=0.01 ms"
+    ],
+    "gpu_weighted_mean_ms": 3.380510204081633
+  },
+  "scope": "Lighting component only; moving max tick and full route remain pending."
+}

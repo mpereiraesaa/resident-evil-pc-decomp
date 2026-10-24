@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>   // malloc/free for plat_file_read_all
+#include <limits>
 
 // Cached system wave-out volume, owned by Globals.cpp. Declared here rather
 // than pulled in through Globals.h: that header redefines OutputDebugStringA
@@ -124,6 +125,29 @@ void plat_key_flush(void)
 DWORD plat_time_ms(void)
 {
     return timeGetTime();
+}
+
+// Port-only monotonic profiling source. Do not use MinGW's steady_clock:
+// its linked implementation can use calendar time and x87 excess precision.
+double plat_monotonic_ms(void)
+{
+    struct Clock {
+        LARGE_INTEGER origin = {}, frequency = {};
+        bool valid;
+        Clock() : valid(QueryPerformanceFrequency(&frequency) && frequency.QuadPart > 0 &&
+                        QueryPerformanceCounter(&origin)) {}
+    };
+    static const Clock clock;
+    LARGE_INTEGER now;
+    if (!clock.valid || !QueryPerformanceCounter(&now) || now.QuadPart < clock.origin.QuadPart)
+        return std::numeric_limits<double>::quiet_NaN();
+    // Subtract in the native integer domain before conversion: long uptime
+    // or a large native epoch cannot consume the interval's precision.
+    const ULONGLONG ticks = static_cast<ULONGLONG>(now.QuadPart) -
+                            static_cast<ULONGLONG>(clock.origin.QuadPart);
+    const volatile double milliseconds = static_cast<double>(ticks) *
+                                         (1000.0 / static_cast<double>(clock.frequency.QuadPart));
+    return milliseconds;
 }
 
 // ---------------------------------------------------------------------------

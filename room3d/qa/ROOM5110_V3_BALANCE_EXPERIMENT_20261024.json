@@ -1,0 +1,37 @@
+{
+  "status": "rejected",
+  "reason": "V3 reduced ambient/broad red source energy but the uniform wall appearance persisted, while the green doorway and machine became less legible than V2 against RC5114/RC5115; retain V2 for component publication and ask room owner about wall material/source composition.",
+  "v3_profile_sha256": "6c8ba8d401c4a5b5ff91e1f5677465fa53ebe1c4d8b2bfee845617bf685a0ac6",
+  "v3_lights_sha256": "ad18908ff1a8299b4eb9de6d386f94ab41a628657ee209a88b15a59cf58b6801",
+  "cache_key_unchanged": "room-v1-4e3b1bc7-8ac8fca5.bin",
+  "cameras": {
+    "4": {
+      "v2_rgb_mean": [
+        54.8052099609375,
+        30.054745279947916,
+        20.143731282552082
+      ],
+      "v3_rgb_mean": [
+        46.169833984375,
+        25.253656412760417,
+        17.140928548177083
+      ],
+      "v2_sha256": "a1e2a570be826c30e86e9799e6d50c28ab0c74296a291b3a48722da65a84bed4",
+      "v3_sha256": "7a711d277c510f96e805839a80abd496fa7fea0dd626a7a8f0f65b5c6b50a56e"
+    },
+    "5": {
+      "v2_rgb_mean": [
+        36.546991373697914,
+        22.886025390625,
+        16.52746826171875
+      ],
+      "v3_rgb_mean": [
+        28.696697591145835,
+        19.01888427734375,
+        14.08496826171875
+      ],
+      "v2_sha256": "104072e9e8525811dbb58ace3d46fc6e8f84d2d7eca1813f2455d2f29a8c2759",
+      "v3_sha256": "df0222f06492e99e45d95f4e9b768856017591366ef645c4920e6f0261036255"
+    }
+  }
+}

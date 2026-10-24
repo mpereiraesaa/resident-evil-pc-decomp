@@ -1756,6 +1756,17 @@ class Builder:
         if surface is not None:
             self.palette.spec[name]["surface"] = surface
         self.palette.spec[name].update(emissive=True, sampler="linear", leaf=(origin, eu, ev, lu, lv))
+        light = spec.get("art_light")
+        if light is not None and light is not False:
+            # Opt-in: a picture that carries the wall's own texture (cracks,
+            # a stencil, a poster over the wall) is lit like the wall round
+            # it (`true`: at the room's static gain, as the static tiles are;
+            # a number: at that brightness) instead of emissive.
+            if light is not True and (isinstance(light, bool) or not isinstance(light, (int, float))
+                                      or not math.isfinite(light) or light <= 0):
+                raise ValueError("art_light must be true or a finite positive brightness")
+            self.palette.spec[name].pop("emissive", None)
+            self.palette.spec[name]["static_light"] = self.palette.static_gain if light is True else float(light)
         self.door_leaves.append(dict(material=name, map=self.palette.spec[name]["map"], origin=origin, eu=eu,
                                      ev=ev, lu=lu, lv=lv, art_room=spec.get("art_room"),
                                      art_dy=spec.get("art_dy", 0), double=False, mirror=spec.get("mirror", True),

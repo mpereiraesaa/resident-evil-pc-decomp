@@ -1,0 +1,31 @@
+{
+  "status": "ROOM6190/6191 lighting component installed and verified",
+  "room": "ROOM6190/6191",
+  "source_main_commit": "6cd75097",
+  "lighting_main_commit": "4ecec05f",
+  "files": {
+    "mods/Stage6/room6190.lights": "fd79fdf5b5fb6dcd5c127f9a76d639b01c4fbf70ead63c3f764f6877f0540fa7",
+    "mods/Stage6/room6190.lighting.json": "e9895e9fd5527f54f309f7e2b3bf804a62bc672a7875606242ed551a27d39dcf",
+    "mods/Stage6/room6191.lights": "fd79fdf5b5fb6dcd5c127f9a76d639b01c4fbf70ead63c3f764f6877f0540fa7",
+    "mods/Stage6/room6191.lighting.json": "e9895e9fd5527f54f309f7e2b3bf804a62bc672a7875606242ed551a27d39dcf",
+    "lighting-cache/room-v1-b7c85bb0-9929d888.bin": "0a7af785f15aabf2df7d8afdd431b5beab844993e5b86e01b45cb78600e88ea4"
+  },
+  "owner_source_inputs_sha256": {
+    "mods/Stage6/room6190.obj": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
+    "mods/Stage6/room6190.mtl": "da225fa08373276d6ed3788e8b5a42d1153a7a3e20c52f7ce098390f6fc4f8c9",
+    "mods/Stage6/room6190.cameras": "e5989bbb6a064183c89c5a79eddd0d3a791990e6f179330a441bc35a96285d39",
+    "mods/Stage6/room6190.proj": "95e05ba3d6d6e55b417d6c6d6b411d0393bb983cfde2ce4d3ac02eaa538a6d85",
+    "mods/Stage6/room6191.obj": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
+    "mods/Stage6/room6191.cameras": "e5989bbb6a064183c89c5a79eddd0d3a791990e6f179330a441bc35a96285d39",
+    "mods/Stage6/room6191.proj": "95e05ba3d6d6e55b417d6c6d6b411d0393bb983cfde2ce4d3ac02eaa538a6d85"
+  },
+  "owner_source_files_checked": 30,
+  "alias_equal": true,
+  "cache_readback": "32-bit bake and readback on exact source mesh and rig in private native fixture",
+  "rollback": "In-memory backup held through install hash/source verification, then released; no on-disk backup retained",
+  "tests": "25 focused lighting/deployment/source/cache tests and platform boundary passed",
+  "windows_build": "Windows cross build passed on lighting branch before main fast-forward; no game or project-file change in lighting branch",
+  "native": "Chris/Jill original cameras 0-3 each passed 22/22; Chris three free source views passed 18/18; 3922-unit capture-free moving route passed 13/13",
+  "performance_limit": "The final moving presented window had max 29.87 ms and 38/121 over 25 ms while two owner publication suites ran; GPU max 4.154 ms and whole-tick max 38.495 ms, mainly pacing. Repeat without concurrent suites before smoothness sign-off.",
+  "remaining": "Full story route, whole-room definition of done and isolated moving performance sign-off remain open."
+}

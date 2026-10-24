@@ -105,6 +105,18 @@ static long s_streamEnd   = 0;   // one past the last frame of the segment
 static long s_streamPos   = 0;   // absolute frame index played so far
 static int  s_streamOn    = 0;
 
+// Port addition: PortSfx_Play's voices (MarniSound.h), mixed after the banks.
+struct PortVoice {
+    const short* pcm;
+    unsigned int frames;
+    double       pos, ratio;
+    float        gainL, gainR;
+    unsigned int stamp;
+    bool         playing;
+};
+static PortVoice    s_portVoices[16];
+static unsigned int s_portStamp = 0;
+
 void MixCallback(void* /*userdata*/, Uint8* stream, int len)
 {
     memset(stream, 0, (size_t)len);
@@ -176,6 +188,17 @@ void MixCallback(void* /*userdata*/, Uint8* stream, int len)
             out[f * 2 + 0] += (Sint32)((float)l * amp * panL);
             out[f * 2 + 1] += (Sint32)((float)r * amp * panR);
             bank.pos += ratio;
+        }
+    }
+
+    for (PortVoice& v : s_portVoices) {
+        if (!v.playing) continue;
+        for (int f = 0; f < frames; ++f) {
+            const unsigned int i = (unsigned int)v.pos;
+            if (i >= v.frames) { v.playing = false; break; }
+            out[f * 2 + 0] += (Sint32)(v.pcm[i] * v.gainL);
+            out[f * 2 + 1] += (Sint32)(v.pcm[i] * v.gainR);
+            v.pos += v.ratio;
         }
     }
 
@@ -383,6 +406,30 @@ int DirectSound::CreateSound(const char* wavName)
 void DirectSound::ErrorRoutine(int code)
 {
     (void)code;
+}
+
+void PortSfx_Play(const short* pcm, unsigned int frames, int rate, float gain, float pan)
+{
+    if (s_dev == 0 || pcm == NULL || frames == 0 || rate <= 0 || gain <= 0.0f) return;
+    if (gain > 1.0f) gain = 1.0f;
+    if (pan < -1.0f) pan = -1.0f;
+    if (pan > 1.0f) pan = 1.0f;
+    const float angle = (pan + 1.0f) * 0.785398f;   // constant-power, 0 .. pi/2
+    SDL_LockAudioDevice(s_dev);
+    PortVoice* pick = &s_portVoices[0];
+    for (PortVoice& v : s_portVoices) {
+        if (!v.playing) { pick = &v; break; }
+        if (v.stamp < pick->stamp) pick = &v;
+    }
+    pick->pcm = pcm;
+    pick->frames = frames;
+    pick->pos = 0.0;
+    pick->ratio = (double)rate / (double)OUT_RATE;
+    pick->gainL = gain * cosf(angle) * 1.41421f;
+    pick->gainR = gain * sinf(angle) * 1.41421f;
+    pick->stamp = ++s_portStamp;
+    pick->playing = true;
+    SDL_UnlockAudioDevice(s_dev);
 }
 
 // ---------------------------------------------------------------------------

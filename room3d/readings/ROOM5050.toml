@@ -492,6 +492,7 @@ picture = "gh-plate-5050"
 kind = "rug"        # USA original has it too): this floor's own texture with the symbol in
 box = [20900, 2200, 23300, 4360]   # inside the south corridor's floor zone (z < 4374)
 picture = "gh-floormark-5050"
+art_light = true      # lit as the floor round it: emissive, it showed a faint square
 material = "concrete.floor"
 [[object]]          # hazard stripes along the east leg and north passage walls
 kind = "box"
@@ -511,42 +512,269 @@ y = [-380, 0]
 material = "hazard"
 rail = false
 
+# The lights: lit panels on the walls' tops, tilted down to the ceiling, where each
+# camera shows one (Codex's ROOM5050 review: the art has wall-mounted white panels,
+# not ceiling fittings). Placed from their art pixels at y -6700, on the nearest wall.
+[[object]]          # cam 0
+kind = "box"
+box = [2328, 18319, 2408, 19719]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
 [[object]]
-kind = "strip"
-style = "twin"      # the art's boxed two-tube fitting
-along = "x"
-width = 600
-at = [6000, 4700]
+kind = "panel"
+corners = [[2408, -6300, 18359], [2778, -6980, 18359], [2778, -6980, 19679], [2408, -6300, 19679]]
+thickness = 30
+material = "glow"
 [[object]]
-kind = "strip"
-style = "twin"      # the art's boxed two-tube fitting
-along = "x"
-width = 600
-at = [18000, 3100]
+kind = "panel"
+corners = [[2380, -6328, 18289], [2750, -7008, 18289], [2750, -7008, 19749], [2380, -6328, 19749]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 1
+kind = "box"
+box = [3014, 1800, 4414, 1880]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
 [[object]]
-kind = "strip"
-style = "twin"      # the art's boxed two-tube fitting
-along = "z"
-width = 600
-at = [4200, 12000]
+kind = "panel"
+corners = [[3054, -6300, 1880], [3054, -6980, 2250], [4374, -6980, 2250], [4374, -6300, 1880]]
+thickness = 30
+material = "glow"
 [[object]]
-kind = "strip"
-style = "twin"      # the art's boxed two-tube fitting
-along = "z"
-width = 600
-at = [22000, 14500]
+kind = "panel"
+corners = [[2984, -6328, 1852], [2984, -7008, 2222], [4444, -7008, 2222], [4444, -6328, 1852]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cams 1, 2
+kind = "box"
+box = [2328, 4900, 2408, 6300]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
 [[object]]
-kind = "strip"
-style = "twin"      # the art's boxed two-tube fitting
-along = "x"
-width = 600
-at = [12000, 18700]
+kind = "panel"
+corners = [[2408, -6300, 4940], [2778, -6980, 4940], [2778, -6980, 6260], [2408, -6300, 6260]]
+thickness = 30
+material = "glow"
 [[object]]
-kind = "strip"
-style = "twin"      # the art's boxed two-tube fitting
-along = "z"
-width = 600
-at = [3600, 21500]
+kind = "panel"
+corners = [[2380, -6328, 4870], [2750, -7008, 4870], [2750, -7008, 6330], [2380, -6328, 6330]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 2
+kind = "box"
+box = [2328, 8885, 2408, 10285]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[2408, -6300, 8925], [2778, -6980, 8925], [2778, -6980, 10245], [2408, -6300, 10245]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[2380, -6328, 8855], [2750, -7008, 8855], [2750, -7008, 10315], [2380, -6328, 10315]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 3: the jut's face, over the EXIT door
+kind = "box"
+box = [15349, 4294, 16749, 4374]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[15389, -6300, 4294], [15389, -6980, 3924], [16709, -6980, 3924], [16709, -6300, 4294]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[15319, -6328, 4322], [15319, -7008, 3952], [16779, -7008, 3952], [16779, -6328, 4322]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 3
+kind = "box"
+box = [16453, 1800, 17853, 1880]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[16493, -6300, 1880], [16493, -6980, 2250], [17813, -6980, 2250], [17813, -6300, 1880]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[16423, -6328, 1852], [16423, -7008, 2222], [17883, -7008, 2222], [17883, -6328, 1852]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 3: over the east door, its strong wash
+kind = "box"
+box = [23320, 2600, 23400, 4000]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[23320, -6300, 2640], [22950, -6980, 2640], [22950, -6980, 3960], [23320, -6300, 3960]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[23348, -6328, 2570], [22978, -7008, 2570], [22978, -7008, 4030], [23348, -6328, 4030]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 5
+kind = "box"
+box = [20574, 10339, 20654, 11739]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[20654, -6300, 10379], [21024, -6980, 10379], [21024, -6980, 11699], [20654, -6300, 11699]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[20626, -6328, 10309], [20996, -7008, 10309], [20996, -7008, 11769], [20626, -6328, 11769]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 5
+kind = "box"
+box = [23320, 10389, 23400, 11789]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[23320, -6300, 10429], [22950, -6980, 10429], [22950, -6980, 11749], [23320, -6300, 11749]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[23348, -6328, 10359], [22978, -7008, 10359], [22978, -7008, 11819], [23348, -6328, 11819]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 6
+kind = "box"
+box = [17303, 20170, 18703, 20250]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[17343, -6300, 20170], [17343, -6980, 19800], [18663, -6980, 19800], [18663, -6300, 20170]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[17273, -6328, 20198], [17273, -7008, 19828], [18733, -7008, 19828], [18733, -6328, 20198]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 7
+kind = "box"
+box = [12933, 17262, 14333, 17342]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[12973, -6300, 17342], [12973, -6980, 17712], [14293, -6980, 17712], [14293, -6300, 17342]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[12903, -6328, 17314], [12903, -7008, 17684], [14363, -7008, 17684], [14363, -6328, 17314]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 7
+kind = "box"
+box = [8573, 17262, 9973, 17342]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[8613, -6300, 17342], [8613, -6980, 17712], [9933, -6980, 17712], [9933, -6300, 17342]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[8543, -6328, 17314], [8543, -7008, 17684], [10003, -7008, 17684], [10003, -6328, 17314]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 7
+kind = "box"
+box = [12986, 20170, 14386, 20250]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[13026, -6300, 20170], [13026, -6980, 19800], [14346, -6980, 19800], [14346, -6300, 20170]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[12956, -6328, 20198], [12956, -7008, 19828], [14416, -7008, 19828], [14416, -6328, 20198]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # cam 7
+kind = "box"
+box = [7984, 20170, 9384, 20250]
+top = -7000
+bottom = -6250
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "panel"
+corners = [[8024, -6300, 20170], [8024, -6980, 19800], [9344, -6980, 19800], [9344, -6300, 20170]]
+thickness = 30
+material = "glow"
+[[object]]
+kind = "panel"
+corners = [[7954, -6328, 20198], [7954, -7008, 19828], [9414, -7008, 19828], [9414, -6328, 20198]]
+thickness = 30
+material = "steel.fitting"
+[[object]]          # the dark sign box over the east door and its round fitting (cam 3)
+kind = "box"
+box = [23340, 2900, 23400, 3600]
+top = -4080
+bottom = -3790
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [23336, 2960, 23340, 3540]
+top = -4020
+bottom = -3850
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "cylinder"
+at = [23370, 2270]
+radius = 110
+top = -3760
+bottom = -3520
+material = "steel"
+segments = 16
 
 [[light]]
 at = [7000, -6400, 4800]

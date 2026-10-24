@@ -65,7 +65,7 @@ tile = 600
 gain = 1.0
 [[exemplar]]        # lamp brass
 material = "brass"
-texture = "brass-plain-warm"
+texture = "brass-warm-4k"   # brass-plain-warm at 4K density (texgen/brass4k.py)
 tile = 600
 gain = 1.0
 [[exemplar]]        # the hanging lamps' iron frames

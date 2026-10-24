@@ -1,0 +1,358 @@
+# Private source-bound B3 passage rig; V3 source balance review pending.
+inherit = "_MANSION"
+source = "ROOM5080"
+ambient = [0.046, 0.055, 0.068]
+exposure = 1.4
+fog = [1e-06, 0.023, 0.03, 0.038, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[[light]]
+ref = "object.11.disc.0"
+fixture_ref = "object.11"
+kind = "globe"
+at = [6000.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 2.4
+range = 7000
+radius = 130
+flicker = 0.0
+direction = [0, 1, 0]
+cone = 0.35
+
+[[light]]
+ref = "object.11.disc.1"
+fixture_ref = "object.11"
+kind = "globe"
+at = [6130.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.11.disc.2"
+fixture_ref = "object.11"
+kind = "globe"
+at = [5870.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.11.disc.3"
+fixture_ref = "object.11"
+kind = "globe"
+at = [6000.0, -4538.0, 3930.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.11.disc.4"
+fixture_ref = "object.11"
+kind = "globe"
+at = [6000.0, -4538.0, 3670.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.12.disc.0"
+fixture_ref = "object.12"
+kind = "globe"
+at = [10500.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 2.4
+range = 7000
+radius = 130
+flicker = 0.0
+direction = [0, 1, 0]
+cone = 0.35
+
+[[light]]
+ref = "object.12.disc.1"
+fixture_ref = "object.12"
+kind = "globe"
+at = [10630.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.12.disc.2"
+fixture_ref = "object.12"
+kind = "globe"
+at = [10370.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.12.disc.3"
+fixture_ref = "object.12"
+kind = "globe"
+at = [10500.0, -4538.0, 3930.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.12.disc.4"
+fixture_ref = "object.12"
+kind = "globe"
+at = [10500.0, -4538.0, 3670.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.13.disc.0"
+fixture_ref = "object.13"
+kind = "globe"
+at = [15000.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 2.4
+range = 7000
+radius = 130
+flicker = 0.0
+direction = [0, 1, 0]
+cone = 0.35
+
+[[light]]
+ref = "object.13.disc.1"
+fixture_ref = "object.13"
+kind = "globe"
+at = [15130.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.13.disc.2"
+fixture_ref = "object.13"
+kind = "globe"
+at = [14870.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.13.disc.3"
+fixture_ref = "object.13"
+kind = "globe"
+at = [15000.0, -4538.0, 3930.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.13.disc.4"
+fixture_ref = "object.13"
+kind = "globe"
+at = [15000.0, -4538.0, 3670.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.14.disc.0"
+fixture_ref = "object.14"
+kind = "globe"
+at = [19000.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 2.4
+range = 7000
+radius = 130
+flicker = 0.0
+direction = [0, 1, 0]
+cone = 0.35
+
+[[light]]
+ref = "object.14.disc.1"
+fixture_ref = "object.14"
+kind = "globe"
+at = [19130.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.14.disc.2"
+fixture_ref = "object.14"
+kind = "globe"
+at = [18870.0, -4538.0, 3800.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.14.disc.3"
+fixture_ref = "object.14"
+kind = "globe"
+at = [19000.0, -4538.0, 3930.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.14.disc.4"
+fixture_ref = "object.14"
+kind = "globe"
+at = [19000.0, -4538.0, 3670.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.28
+range = 6500
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.4.button.0"
+fixture_ref = "object.4"
+kind = "globe"
+at = [16710.0, -1850.0, 5598.0]
+color = [1.0, 0.2, 0.12]
+intensity = 0.34
+range = 1800
+radius = 90
+flicker = 0.0
+
+[[light]]
+ref = "object.4.button.1"
+fixture_ref = "object.4"
+kind = "globe"
+at = [16760.0, -1850.0, 5598.0]
+color = [1.0, 0.2, 0.12]
+intensity = 0.34
+range = 1800
+radius = 90
+flicker = 0.0
+
+[[light]]
+ref = "object.4.button.2"
+fixture_ref = "object.4"
+kind = "globe"
+at = [16810.0, -1850.0, 5598.0]
+color = [1.0, 0.2, 0.12]
+intensity = 0.34
+range = 1800
+radius = 90
+flicker = 0.0
+
+[[light]]
+ref = "object.7.exit.0"
+fixture_ref = "object.7"
+kind = "globe"
+at = [7080.0, -850.0, 1562.0]
+color = [0.48, 1.0, 0.58]
+intensity = 0.5
+range = 2400
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.7.exit.1"
+fixture_ref = "object.7"
+kind = "globe"
+at = [7200.0, -850.0, 1562.0]
+color = [0.48, 1.0, 0.58]
+intensity = 0.5
+range = 2400
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.7.exit.2"
+fixture_ref = "object.7"
+kind = "globe"
+at = [7320.0, -850.0, 1562.0]
+color = [0.48, 1.0, 0.58]
+intensity = 0.5
+range = 2400
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.7.floorwash"
+fixture_ref = "object.7"
+kind = "globe"
+at = [7200, -950, 1850]
+color = [0.25, 1.0, 0.35]
+intensity = 1.8
+range = 2300
+radius = 180
+flicker = 0.0
+direction = [0, 1, 0.35]
+cone = 0.25
+
+[[light]]
+ref = "object.3.alarm.0"
+fixture_ref = "object.3"
+kind = "globe"
+at = [16900.0, -1850.0, 5620.0]
+color = [1.0, 0.16, 0.10]
+intensity = 0.20
+range = 2200
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.3.alarm.1"
+fixture_ref = "object.3"
+kind = "globe"
+at = [17140.0, -1850.0, 5620.0]
+color = [1.0, 0.16, 0.10]
+intensity = 0.20
+range = 2200
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.3.alarm.2"
+fixture_ref = "object.3"
+kind = "globe"
+at = [16600.0, -1650.0, 5620.0]
+color = [1.0, 0.16, 0.10]
+intensity = 0.20
+range = 2200
+radius = 100
+flicker = 0.0

@@ -2,7 +2,7 @@
 // average milliseconds per presented frame spent in each ProfileSlot.
 #include "Profile.h"
 #include "../DebugPrint.h"
-#include <chrono>
+#include "../platform/platform.h"
 #include <cstdlib>
 #include <algorithm>
 #include <cmath>
@@ -26,16 +26,19 @@ bool Profile_Enabled(void)
 
 double Profile_Now(void)
 {
-    using namespace std::chrono;
-    return duration<double, std::milli>(steady_clock::now().time_since_epoch()).count();
+    return plat_monotonic_ms();
 }
 
-void Profile_Add(ProfileSlot slot, double ms) { s_total[slot] += ms; }
+void Profile_Add(ProfileSlot slot, double ms)
+{
+    if (std::isfinite(ms) && ms >= 0) s_total[slot] += ms;
+}
 
 void Profile_Frame(void)
 {
     if (!Profile_Enabled()) return;
     const double now = Profile_Now();
+    if (!std::isfinite(now) || (s_previousFrame >= 0 && now < s_previousFrame)) return;
     if (s_previousFrame >= 0.0 && s_frameTimeCount < 512)
         s_frameTimes[s_frameTimeCount++] = now - s_previousFrame;
     s_previousFrame = now;

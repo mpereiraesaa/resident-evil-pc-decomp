@@ -1,0 +1,21 @@
+{
+  "status": "installed_verified",
+  "main_commit": "8638ac9c",
+  "files": {
+    "mods/Stage7/room71b0.lights": "1bbcdc14d47fa4762a7f85d8eb606bb9dc6d5345b3638d09f45dd85baeb2b489",
+    "mods/Stage7/room71b0.lighting.json": "52f3722be09f7d5d693cda11e0463c5a258e2a957bd7a46437bc91075d269a0c",
+    "mods/Stage7/room71b1.lights": "1bbcdc14d47fa4762a7f85d8eb606bb9dc6d5345b3638d09f45dd85baeb2b489",
+    "mods/Stage7/room71b1.lighting.json": "52f3722be09f7d5d693cda11e0463c5a258e2a957bd7a46437bc91075d269a0c",
+    "lighting-cache/room-v1-0b20ccd6-da6a0da5.bin": "8ab9f0a2f933775a1d1d0f04ea0923b559e51005910ab754ee3f6d9219e5bd0e"
+  },
+  "preimages": {
+    "mods/Stage7/room71b0.lights": null,
+    "mods/Stage7/room71b0.lighting.json": null,
+    "mods/Stage7/room71b1.lights": null,
+    "mods/Stage7/room71b1.lighting.json": null,
+    "lighting-cache/room-v1-0b20ccd6-da6a0da5.bin": null
+  },
+  "owner_obj_sha256": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
+  "backup_used": "build/lighting-lab-71b0-small-globe-current/71b0-install-backup-dpk1ks_p",
+  "backup_pruned_after_verification": true
+}

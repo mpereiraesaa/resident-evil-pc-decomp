@@ -2,14 +2,146 @@
 # centre (copper-brown housings, drums and pots on a hazard-striped plinth
 # with a red railing), computer desks along the south wall, the double door
 # on the north wall. Generator parts are placed from the camera views and
-# simplified; cabling, gauges and small fittings are left out.
+# simplified; cabling, gauges and small fittings are left out. The hall is
+# taller than the corridor rooms: cam 1 sees the south wall's top at -8650.
+# The south wall stands at collision block 4's face (z 1926); blocks 6, 9
+# and 5 are the rack, the cabinet and the desks standing out from it.
 room = "ROOM5110"
 title = "Power room"
 seed = 5170
 
+# Materials first (build/qa-kit/GAME_GOAL.md): lab-formwork-rust walls (new
+# variant, build/texgen/cool5040.py: the panelled concrete about two thirds of
+# the way to the art's rust-red; the rest is the room's orange light),
+# lab-floor, a dark ceiling; the generator in smooth copper-brown enamel
+# (lab-paint-copper, new, build/texgen/paint5110.py: lab-rust read as wood
+# grain), its tan drum and ribs, a grey-green drum (lab-wall-green), red
+# railings (velvet-crimson), lab-hazard stripes, lab-mesh floor grates.
+# Pictures (build/texgen/room5110.py): the X-braced north door (ROOM5080's
+# west door, the same door), the striped WARNING stand on the plinth (cam 4,
+# the USA wording) and the second stand (cam 1), and the rack front, drawn.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: rust-red panelled concrete (cams 0-5)
+material = "concrete"
+texture = "lab-formwork-rust"
+tile = [2660, 6000]
+gain = 0.6
+[[exemplar]]        # the floor: grey scuffed concrete (cams 1, 3, 4)
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 3000
+gain = 0.5
+contrast = 0.8
+[[exemplar]]        # the ceiling, dark
+material = "concrete.ceiling"
+texture = "lab-formwork-rust"
+tile = [2660, 6000]
+gain = 0.3
+[[exemplar]]        # frames, fittings
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the generator housings: smooth copper-brown paint (cams 0, 3, 4)
+material = "copper"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.62
+[[exemplar]]        # their dark parts
+material = "copper.dark"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.38
+[[exemplar]]        # the ribbed tan drum, the pots (cams 0, 2)
+material = "copper.tan"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.9
+[[exemplar]]        # the drum ribs
+material = "copper.rib"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.75
+[[exemplar]]        # the grey-green drum (cam 1)
+material = "steel.green"
+texture = "lab-wall-green"
+tile = 1500
+gain = 0.9
+contrast = 0.3
+[[exemplar]]        # its rim
+material = "steel.rim"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the red railing round the plinth (cams 2, 3)
+material = "rust.rail"
+texture = "velvet-crimson"
+tile = 800
+gain = 0.8
+[[exemplar]]        # the plinth: yellow and black hazard stripes (cams 1-5)
+material = "stripes.hazard"
+texture = "lab-hazard"
+tile = 760
+gain = 0.9
+[[exemplar]]        # the CRT and keyboard: off-white (cams 2, 3)
+material = "plastic"
+texture = "lab-wall"
+tile = 1500
+gain = 1.4
+contrast = 0.15
+[[exemplar]]        # the CRT screens: pale cyan-green, lit (cams 2, 3)
+material = "glow.screen"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.6
+contrast = 0.1
+[[exemplar]]        # dark glass
+material = "glass_dark"
+texture = "black-enamel"
+tile = 800
+gain = 0.7
+[[exemplar]]        # deck, desk frames
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the yellow desk fronts (cam 3)
+material = "wood"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the rack and cabinets on the south wall: the same enamel, darker
+material = "copper.cabinet"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.45
+[[exemplar]]        # the floor grates (cams 0, 4)
+material = "iron.grate"
+texture = "lab-mesh"
+tile = 700
+gain = 0.3          # dark bars; at 0.5 they read as a bright orange lattice
+[[exemplar]]        # the red collar on the tall pipe (cam 4)
+material = "enamel.red"
+texture = "velvet-crimson"
+tile = 800
+gain = 0.9
+[[exemplar]]        # behind the door picture
+material = "double_door.lab"
+texture = "lab-formwork-rust"
+tile = [2660, 6000]
+gain = 0.5
+[[exemplar]]        # the trays of the fittings
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
-ceiling = -7600
+ceiling = -8650
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
@@ -18,9 +150,12 @@ trim = "steel"
 cell = 900
 
 [materials]
-concrete = { color = [0.50, 0.30, 0.22], stains = 0.5 }
-"concrete.floor" = { color = [0.40, 0.36, 0.34], stains = 0.4 }
-"concrete.ceiling" = { color = [0.24, 0.16, 0.12], stains = 0.3 }
+"steel.fitting" = [0.40, 0.41, 0.42]
+"glow.green" = [0.15, 0.68, 0.52]   # cam 5's aqua lenses (60, 240, 190) after the 1.4x gain
+"glow.red" = [0.95, 0.18, 0.12]
+concrete = [0.50, 0.30, 0.22]
+"concrete.floor" = [0.40, 0.36, 0.34]
+"concrete.ceiling" = [0.24, 0.16, 0.12]
 "door.lab" = [0.50, 0.46, 0.40]
 "double_door.lab" = [0.52, 0.50, 0.46]
 steel = [0.60, 0.62, 0.64]
@@ -32,16 +167,19 @@ copper = [0.50, 0.28, 0.13]
 "steel.green" = [0.44, 0.52, 0.46]
 "steel.rim" = [0.56, 0.60, 0.55]
 "rust.rail" = [0.48, 0.12, 0.06]
-"stripes.hazard" = { color = [0.08, 0.07, 0.05], stripe = [0.72, 0.56, 0.10], count = 40 }
+"stripes.hazard" = [0.08, 0.07, 0.05]
 plastic = [0.70, 0.66, 0.56]
-"glass_dark.green" = [0.45, 0.85, 0.75]
+"glow.screen" = [0.34, 0.67, 0.58]   # the CRT faces, lit cyan (123, 240, 207) after the 1.4x gain (cams 2, 3; Codex: they read opaque)
 glass_dark = [0.12, 0.14, 0.16]
+"copper.cabinet" = [0.40, 0.24, 0.15]
+"iron.grate" = [0.20, 0.20, 0.20]
+"enamel.red" = [0.62, 0.10, 0.06]
 
 [lighting]
 ambient = [0.195, 0.143, 0.117]
 
-[[zone]]            # south corridor
-box = [1800, 2718, 23346, 5202]
+[[zone]]            # south corridor, to the south wall (block 4's face)
+box = [1800, 1926, 23346, 5202]
 floor_along = "x"
 [[zone]]            # west strip
 box = [1800, 5202, 5400, 12942]
@@ -55,10 +193,76 @@ floor_along = "x"
 
 [[door]]
 wall = "north"
-span = [11300, 14300]
-top = -3600
+span = [10900, 14300]
+top = -3850
 material = "double_door.lab"
 frame = "steel"
+art_picture = "gh-door-5110"   # ROOM5080's X-braced west door (cam 5 sees it at a slant)
+[[object]]          # the two green beacons beside the door's top (cam 5): black housings,
+kind = "box"        # aqua lenses pointing out of the wall
+box = [10380, 16000, 10820, 16254]
+top = -4650
+bottom = -4200
+material = "iron"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [10600, -4425, 16000]
+to = [10600, -4425, 15800]
+radius = 170
+material = "glow.green"
+[[object]]
+kind = "box"
+box = [14380, 16000, 14820, 16254]
+top = -4650
+bottom = -4200
+material = "iron"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14600, -4425, 16000]
+to = [14600, -4425, 15800]
+radius = 170
+material = "glow.green"
+[[object]]          # the lit sign box between them (cam 5)
+kind = "box"
+box = [12000, 16150, 13100, 16254]
+top = -4720
+bottom = -4300
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12100, 16136, 13000, 16150]
+top = -4650
+bottom = -4370
+material = "glow"
+omit = []
+[[object]]          # the card reader right of the door (cam 5)
+kind = "box"
+box = [14650, 16180, 15250, 16254]
+top = -2150
+bottom = -1600
+material = "plastic"
+omit = []
+[[object]]
+kind = "box"
+box = [14750, 16170, 15150, 16180]
+top = -1960
+bottom = -1860
+material = "glow.green"
+omit = []
+[[object]]          # the WARNING stand on the plinth (cam 4)
+kind = "box"
+box = [18900, 8780, 19570, 8839]
+top = -1360
+bottom = -370
+material = "stripes.hazard"
+omit = []
+art_faces = ["north"]
+picture = "gh-warnstand-5110"
 
 # The generator (collision block 2): a hazard-striped plinth with a red
 # railing round it, carrying copper-brown housings, a ribbed tan drum lying
@@ -79,6 +283,7 @@ box = [5480, 5282, 19774, 12862]
 top = -420
 bottom = -350
 material = "iron"
+omit = []
 
 [[object]]
 kind = "rail"
@@ -126,6 +331,7 @@ box = [6200, 6300, 12600, 8500]
 top = -1300
 bottom = -420
 material = "copper"
+omit = []
 
 [[object]]          # ribbed tan drum
 kind = "pipe"
@@ -199,7 +405,6 @@ top = -3400
 bottom = -420
 material = "copper"
 segments = 20
-hoops = [-3200, -2400, -1500]
 
 [[object]]
 kind = "cylinder"
@@ -216,6 +421,7 @@ box = [5700, 10900, 10600, 12800]
 top = -1850
 bottom = -420
 material = "copper"
+omit = []
 
 [[object]]          # grey-green drum, round end west
 kind = "pipe"
@@ -246,7 +452,7 @@ from = [5420, -2670, 12050]
 to = [5500, -2670, 12050]
 radius = 280
 material = "glass_dark"
-segments = 14
+segments = 16
 
 [[object]]          # flanged exhaust stack
 kind = "cylinder"
@@ -281,6 +487,7 @@ box = [8800, 8700, 12800, 10700]
 top = -2400
 bottom = -420
 material = "copper"
+omit = []
 
 [[object]]
 kind = "box"
@@ -288,9 +495,11 @@ box = [9200, 9000, 12400, 10400]
 top = -2700
 bottom = -2400
 material = "copper.dark"
+omit = []
 
 [[object]]          # elbow pipes
 kind = "pipe"
+segments = 16
 from = [13600, -2900, 8600]
 to = [13600, -2900, 10200]
 radius = 380
@@ -299,6 +508,7 @@ via = [[13600, -2900, 10200], [11000, -2900, 10200]]
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [11000, -2900, 10200]
 to = [11000, -1900, 10200]
 radius = 380
@@ -306,22 +516,24 @@ material = "copper"
 
 [[object]]          # east housings
 kind = "box"
-box = [14800, 5600, 19400, 9600]
+box = [14800, 5600, 19400, 7800]
 top = -1500
 bottom = -420
 material = "copper"
+omit = []
 
 [[object]]
 kind = "box"
-box = [15200, 6000, 17200, 9200]
+box = [15200, 6000, 17200, 7600]
 top = -2300
 bottom = -1500
 material = "copper.dark"
+omit = []
 
 [[object]]
 kind = "pipe"
 from = [17600, -1900, 6000]
-to = [17600, -1900, 9200]
+to = [17600, -1900, 7600]
 radius = 420
 material = "copper.tan"
 segments = 16
@@ -334,7 +546,6 @@ top = -1500
 bottom = -420
 material = "copper"
 segments = 20
-hoops = [-1100]
 
 [[object]]
 kind = "cylinder"
@@ -353,7 +564,6 @@ top = -1500
 bottom = -420
 material = "copper"
 segments = 18
-hoops = [-1100]
 
 [[object]]
 kind = "cylinder"
@@ -370,9 +580,11 @@ box = [14200, 10200, 15000, 12600]
 top = -1200
 bottom = -420
 material = "iron"
+omit = []
 
 [[object]]          # red pipe run
 kind = "pipe"
+segments = 16
 from = [12800, -1500, 11800]
 to = [19400, -1500, 11800]
 radius = 180
@@ -384,13 +596,15 @@ box = [6500, 4600, 7800, 5100]
 top = -2200
 bottom = -1300
 material = "plastic"
+omit = []
 
 [[object]]
 kind = "box"
 box = [6560, 4560, 7740, 4600]
 top = -2100
 bottom = -1400
-material = "glass_dark.green"
+material = "glow.screen"
+omit = []
 
 [[object]]
 kind = "box"
@@ -398,19 +612,252 @@ box = [6450, 4300, 7850, 4600]
 top = -1350
 bottom = -1300
 material = "plastic"
+omit = []
 
-[[object]]          # computer desks on the south wall
+[[object]]          # the tall equipment rack on the south wall (block 6; cams 1, 2, 3)
 kind = "box"
-box = [10386, 918, 19206, 2718]
-top = -1100
-material = "iron"
-omit = ["bottom", "south"]
+box = [5800, 1926, 8244, 2700]
+top = -3400
+material = "copper.cabinet"
+omit = []
+art_faces = ["north"]
+picture = "gh-rack-5110"
+[[object]]          # a lower cabinet west of it (cam 1)
+kind = "box"
+box = [4662, 1926, 5800, 2600]
+top = -2600
+material = "copper.cabinet"
+omit = []
+[[object]]          # the cabinet with the pale side (block 9; cam 3)
+kind = "box"
+box = [10476, 1926, 12330, 2448]
+top = -2700
+material = "copper.cabinet"
+omit = []
 [[object]]
 kind = "box"
-box = [4662, 900, 8244, 2700]
-top = -1800
+box = [10456, 1960, 10476, 2420]
+top = -2660
+bottom = -120
+material = "plastic"
+omit = []
+[[object]]          # low dark desks along the rest (block 5; cams 3, 4)
+kind = "table"
+box = [12400, 1990, 15700, 2700]
+top = -1100
 material = "iron"
-omit = ["bottom", "south"]
+[[object]]
+kind = "table"
+box = [15800, 1990, 19150, 2700]
+top = -1100
+material = "iron"
+[[object]]          # the slanted console behind the WARNING stand, with a small CRT and a keyboard (cam 4)
+kind = "box"
+box = [18850, 7900, 19620, 8780]
+top = -1360
+bottom = -420
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [18980, 8050, 19480, 8550]
+top = -1900
+bottom = -1360
+material = "plastic"
+omit = []
+[[object]]
+kind = "box"
+box = [19030, 8550, 19430, 8570]
+top = -1840
+bottom = -1440
+material = "glow.screen"
+omit = []
+[[object]]
+kind = "box"
+box = [18950, 8600, 19500, 8780]
+top = -1420
+bottom = -1360
+material = "plastic"
+omit = []
+[[object]]          # the second striped stand, west end of the plinth (cam 1)
+kind = "box"
+box = [5770, 8600, 6370, 8659]
+top = -1380
+bottom = -420
+material = "stripes.hazard"
+omit = []
+art_faces = ["north"]
+picture = "gh-stand-5110-w"
+[[object]]          # the tall pipe rising between the pots to the ceiling (cams 0, 4)
+kind = "cylinder"
+segments = 16
+at = [17000, 12000]
+radius = 190
+top = -8650
+bottom = -1500
+material = "steel"
+[[object]]          # its red collar and a steel ring below it
+kind = "box"
+box = [16730, 11730, 17270, 12270]
+top = -5250
+bottom = -4600
+material = "enamel.red"
+omit = []
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [17000, 12000]
+radius = 250
+top = -4460
+bottom = -4380
+material = "steel"
+[[object]]          # the pale pipe along the top of the south wall, turning north (cam 4)
+kind = "pipe"
+segments = 16
+from = [23346, -8450, 2150]
+to = [14300, -8450, 5200]
+via = [[14300, -8450, 2150]]
+radius = 120
+material = "plastic"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14300, -8450, 5200]
+to = [14300, -8650, 5200]
+radius = 120
+material = "plastic"
+[[object]]          # red lamps hanging from the ceiling (cams 1, 4)
+kind = "cylinder"
+segments = 16
+at = [16600, 4950]
+radius = 30
+top = -8650
+bottom = -8300
+material = "steel"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [16600, 4950]
+radius = 130
+top = -8300
+bottom = -8240
+material = "iron"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [16600, 4950]
+radius = 140
+top = -8240
+bottom = -7960
+material = "glow.red"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [9400, 4950]
+radius = 30
+top = -8650
+bottom = -8300
+material = "steel"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [9400, 4950]
+radius = 130
+top = -8300
+bottom = -8240
+material = "iron"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [9400, 4950]
+radius = 140
+top = -8240
+bottom = -7960
+material = "glow.red"
+[[object]]          # floor grates: before the north door (cam 0), east of the plinth (cam 4)
+kind = "box"
+box = [10700, 14860, 14700, 16254]
+top = -8
+bottom = 0
+material = "iron.grate"
+omit = []
+[[object]]
+kind = "box"
+box = [19900, 8300, 20800, 9900]
+top = -8
+bottom = 0
+material = "iron.grate"
+omit = []
+[[object]]          # wall vents high on the south wall (cams 1, 4: y -6520..-6210, 5400 apart)
+kind = "box"
+box = [4182, 1926, 5103, 1956]
+top = -6520
+bottom = -6210
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [4252, 1956, 5033, 1962]
+top = -6460
+bottom = -6270
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "box"
+box = [9602, 1926, 10589, 1956]
+top = -6520
+bottom = -6210
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9672, 1956, 10519, 1962]
+top = -6460
+bottom = -6270
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "box"
+box = [14964, 1926, 15826, 1956]
+top = -6520
+bottom = -6210
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [15034, 1956, 15756, 1962]
+top = -6460
+bottom = -6270
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "box"
+box = [20330, 1926, 21277, 1956]
+top = -6520
+bottom = -6210
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [20400, 1956, 21207, 1962]
+top = -6460
+bottom = -6270
+material = "glass_dark"
+omit = []
+[[object]]          # and one on the north wall (cam 5)
+kind = "box"
+box = [20300, 16224, 21300, 16254]
+top = -5070
+bottom = -4550
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [20370, 16218, 21230, 16224]
+top = -5010
+bottom = -4610
+material = "glass_dark"
+omit = []
 [[object]]
 kind = "box"
 box = [6390, 4500, 7884, 7020]

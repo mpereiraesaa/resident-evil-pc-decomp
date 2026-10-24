@@ -11,6 +11,120 @@ room = "ROOM5090"
 title = "Lab B3 room A"
 seed = 5090
 
+# Materials first (build/qa-kit/GAME_GOAL.md): lab-wall-ochre walls and
+# lab-floor-ochre floor (new library variants, build/texgen/ochre5090.py:
+# lab-wall / lab-floor turned to the art's stained ochre-grey), dark ceiling,
+# a rust-red skirting pipe (lab-rust), the bookcases with library books,
+# black enamel desk, green chair, cardboard boxes. Pictures
+# (build/texgen/room5090.py): the door (cam 0), the EXCITE! 1998 pin-up hung
+# crooked (cam 3; the same words in the USA original) over the wall's own
+# texture round it, the west wall vent (cam 1); the board over the desk is
+# golden-walnut plywood (its picture carried the art's lamp pool and lamp head).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: stained ochre-grey concrete, blotched (cams 0-4; lab-wall-ochre
+material = "concrete"  # read smoother than the original in Codex's lit review)
+texture = "lab-wall-ochre-mottle"
+tile = 3000
+gain = 0.62
+contrast = 1.0
+[[exemplar]]        # the floor (cams 0-4)
+material = "concrete.floor"
+texture = "lab-floor-ochre"
+tile = 3000
+gain = 0.55
+contrast = 0.9
+[[exemplar]]        # the ceiling, dark
+material = "concrete.ceiling"
+texture = "lab-wall-ochre-mottle"
+tile = 3000
+gain = 0.3
+contrast = 0.5
+[[exemplar]]        # the rust-red skirting pipe (cams 0, 3)
+material = "rust"
+texture = "lab-rust"
+tile = 1500
+gain = 0.6
+[[exemplar]]        # the free-standing bookcase: pale grey painted steel (cams 0, 1)
+material = "wood.dark"
+texture = "lab-wall"
+tile = 1500
+gain = 1.1
+contrast = 0.3
+[[exemplar]]        # the wall-hung shelf and the crate: warm brown wood (cams 2, 3)
+material = "wood"
+texture = "mahogany-warm"
+tile = 1200
+gain = 0.75
+[[exemplar]]        # their books: mixed dark spines, whole rows
+material = "books"
+texture = "books-mansion"
+tile = [2400, 566.6667]
+gain = 0.6
+[[exemplar]]        # the desk, its pedestal, the duct box, the frame
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the printer's body: blue-grey (cam 2)
+material = "steel.printer"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 1.25
+contrast = 0.15
+[[exemplar]]        # the printer's paper: off-white (cam 4)
+material = "plastic"
+texture = "lab-wall"
+tile = 1500
+gain = 1.4
+contrast = 0.15
+[[exemplar]]        # the chair seat: teal green (cams 2, 4)
+material = "statue"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.0
+contrast = 0.3
+[[exemplar]]        # cardboard boxes: pale tan (cams 1, 3)
+material = "crate"
+texture = "lab-wall-ochre"
+tile = 1500
+gain = 1.45
+contrast = 0.3
+[[exemplar]]        # the fitting's tray
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the electrical box (cam 0)
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # behind the vent picture
+material = "soot"
+texture = "black-enamel"
+tile = 800
+gain = 0.8
+[[exemplar]]        # behind the door picture
+material = "door.lab"
+texture = "lab-wall-ochre"
+tile = 1500
+gain = 0.6
+contrast = 0.3
+[[exemplar]]        # the board over the desk: warm plywood (cam 2; its rectified picture carried
+material = "plaster.cork"   # the art's lamp pool and the lamp's head, so a library wood instead)
+texture = "golden-walnut"
+tile = 1500
+gain = 0.8
+[[exemplar]]        # behind the poster picture
+material = "painting.poster"
+texture = "lab-wall-ochre"
+tile = 1500
+gain = 0.6
+contrast = 0.3
+
 [shell]
 floor = 0
 ceiling = -4600
@@ -22,16 +136,17 @@ trim = "rust"
 cell = 800
 
 [materials]
-concrete = { color = [0.50, 0.47, 0.37], stains = 0.6, panels = 1, tile = [4000, 4600] }
-"concrete.floor" = { color = [0.42, 0.40, 0.34], stains = 0.6 }
-"concrete.ceiling" = { color = [0.26, 0.25, 0.22], stains = 0.3 }
+"steel.fitting" = [0.40, 0.41, 0.42]
+concrete = [0.50, 0.47, 0.37]
+"concrete.floor" = [0.42, 0.40, 0.34]
+"concrete.ceiling" = [0.26, 0.25, 0.22]
 "door.lab" = [0.40, 0.38, 0.34]
 crate = [0.62, 0.46, 0.24]
 wood = [0.34, 0.20, 0.10]
 "wood.dark" = [0.10, 0.10, 0.10]
-books = { color = [0.30, 0.16, 0.10], shelves = 5 }
+books = [0.30, 0.16, 0.10]
 "painting.poster" = [0.20, 0.30, 0.50]
-"plaster.cork" = { color = [0.62, 0.42, 0.22], stains = 0.2 }
+"plaster.cork" = [0.62, 0.42, 0.22]
 rust = [0.40, 0.16, 0.10]
 iron = [0.12, 0.12, 0.12]
 steel = [0.56, 0.58, 0.58]
@@ -51,6 +166,7 @@ span = [3000, 4400]
 top = -3300
 material = "door.lab"
 frame = "iron"
+art_picture = "gh-door-5090"   # cam 0: a grey two-panel door, a round knob
 
 [[object]]          # tall free-standing bookcase off the south wall (block 8)
 kind = "bookcase"
@@ -58,13 +174,15 @@ box = [6300, 2016, 7350, 5000]
 top = -3000
 front = ["west", "east"]
 material = "wood.dark"
-[[object]]          # wall-hung bookshelf on the east wall (block 6)
-kind = "bookcase"
-box = [12000, 4000, 12474, 6300]
-top = -3100
-bottom = -1400
-front = "west"
+[[object]]          # wall-hung bookshelf on the east wall (block 6): cam 2 puts its front at
+kind = "box"        # x 12000, z 4720-6440, -3900..-2000; a closed wooden body, its front pictured
+box = [12000, 4720, 12474, 6440]
+top = -3900
+bottom = -2000
 material = "wood"
+omit = []
+art_faces = ["west"]
+picture = "gh-shelf-5090"   # cam 2: the wooden frame, three shelves of books
 [[object]]          # black desk in the south-east corner (block 7)
 kind = "table"
 box = [10100, 2016, 12474, 3200]
@@ -76,30 +194,76 @@ kind = "box"
 box = [11600, 2100, 12400, 3100]
 top = -870
 material = "iron"
-[[object]]          # printer and lamp on the desk
+[[object]]          # printer on the desk (cam 2): a blue-grey body, a dark paper slot, paper on top
 kind = "box"
 box = [10500, 2400, 11200, 2900]
 top = -1250
 bottom = -950
-material = "plastic"
+material = "steel.printer"
+omit = []
 [[object]]
-kind = "lamp"
-at = [11800, 2400]
-base = -950
-height = 600
+kind = "box"
+box = [10560, 2900, 11140, 2912]
+top = -1160
+bottom = -1110
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "box"
+box = [10620, 2460, 11080, 2760]
+top = -1262
+bottom = -1250
+material = "plastic"
+omit = []
+[[object]]          # the desk lamp (cams 2, 4): a square steel foot, a stem, a black shade lit at its mouth
+kind = "box"
+box = [11680, 2280, 11920, 2520]
+top = -990
+bottom = -952
+material = "steel"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [11800, -1000, 2400]
+to = [11800, -1450, 2450]
+radius = 22
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [11800, -1450, 2450]
+to = [11720, -1520, 2640]
+radius = 22
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [11720, -1520, 2640]
+to = [11680, -1470, 2800]
+radius = 70
+material = "iron"
+[[object]]          # its lens, lit (cam 2's white mouth)
+kind = "pipe"
+segments = 16
+from = [11680, -1470, 2800]
+to = [11679, -1469, 2812]
+radius = 60
+material = "glow"
 [[object]]          # green office chair (block 9)
 kind = "chair"
 at = [11300, 3700]
 facing = "north"
 seat = "statue"
 material = "iron"
-[[object]]          # cork board over the desk
+[[object]]          # the plywood board over the desk (cam 2 places it at x 10980-12470, -3760..-2420)
 kind = "wall_band"
 wall = "south"
-span = [10300, 11900]
-y = [-2900, -1500]
+span = [10980, 12470]
+y = [-3760, -2420]
 material = "plaster.cork"
 rail = false
+art = false
 
 [[object]]          # cardboard boxes along the north wall (block 2)
 kind = "box"
@@ -117,38 +281,264 @@ box = [8300, 9800, 9500, 10700]
 top = -1500
 bottom = -900
 material = "crate"
+omit = []
 [[object]]          # dark crate in the north-east (block 3)
 kind = "box"
 box = [10900, 9800, 12000, 10782]
 top = -900
 material = "wood"
-[[painting]]        # EXCITE pin-up poster on the north wall
+# EXCITE! 1998 pin-up hung crooked on the north wall (cam 3): the poster over
+# the wall's own texture, in pieces on the wall's vertex grid so each piece
+# is lit as the wall (build/texgen/room5090.py).
+[[object]]
+kind = "wall_band"
 wall = "north"
-span = [8400, 10200]
-y = [-3900, -1000]
+span = [8250, 9000]
+y = [-4407, -3704]
+inset = 4
 material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-00"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [8250, 9000]
+y = [-3704, -3000]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-01"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [8250, 9000]
+y = [-3000, -2250]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-02"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9000, 9750]
+y = [-4407, -3704]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-10"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9000, 9750]
+y = [-3704, -3000]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-11"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9000, 9750]
+y = [-3000, -2250]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-12"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9000, 9750]
+y = [-2250, -1500]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-13"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9000, 9750]
+y = [-1500, -750]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-14"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9750, 10500]
+y = [-4407, -3704]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-20"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9750, 10500]
+y = [-3704, -3000]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-21"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9750, 10500]
+y = [-3000, -2250]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-22"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9750, 10500]
+y = [-2250, -1500]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-23"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [9750, 10500]
+y = [-1500, -750]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-24"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [10500, 11250]
+y = [-4407, -3704]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-30"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [10500, 11250]
+y = [-3704, -3000]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-31"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [10500, 11250]
+y = [-3000, -2250]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-32"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [10500, 11250]
+y = [-2250, -1500]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-33"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [10500, 11250]
+y = [-1500, -750]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-34"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [11250, 12000]
+y = [-2250, -1500]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-43"
+art_light = true      # lit as the wall round it (it carries the wall)
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [11250, 12000]
+y = [-1500, -750]
+inset = 4
+material = "painting.poster"
+rail = false
+art = true
+picture = "gh-poster-5090-44"
+art_light = true      # lit as the wall round it (it carries the wall)
 
 [[object]]          # dark wall vent and electrical box on the west wall
 kind = "box"
-box = [1968, 7300, 2010, 8300]
-top = -3000
-bottom = -1900
+box = [1968, 7300, 2010, 8750]   # cam 1 places it at z 7300-8750, -3010..-2000
+top = -3010
+bottom = -2000
 material = "soot"
+omit = []
+art_faces = ["east"]
+picture = "gh-vent-5090"
 [[object]]
 kind = "box"
 box = [1968, 8900, 2080, 9300]
 top = -2200
 bottom = -1700
 material = "steel"
+omit = []
 [[object]]          # duct box under the ceiling
 kind = "box"
-box = [2400, 8200, 4800, 10200]
+box = [1968, 8200, 4800, 10200]   # against the west wall, as cam 1 shows it
 top = -4600
 bottom = -4100
 material = "iron"
+omit = []
 
 [[object]]
 kind = "strip"
+style = "twin"
+along = "x"
 at = [7000, 6000]
 
 [[light]]

@@ -180,58 +180,76 @@ baluster = "wrought"
 spacing = 160
 material = "rust"
 
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+# The lanterns where the sources show them: each lantern's bright glass cast
+# from its camera onto a plane 260 out from its wall (the bulb's outstand).
+[[wall_lamp]]       # cam 0: above the blue door's south side
 style = "lantern"
 wall = "west"
-at = [-2700, 13900]
+line = 15498
+at = [-3390, 14087]
 material = "brass.iron"
 arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+[[wall_lamp]]       # cam 0: further north on the same wall
 style = "lantern"
 wall = "west"
-at = [-2700, 17000]
+line = 15498
+at = [-3390, 17097]
 material = "brass.iron"
 arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+[[wall_lamp]]       # cam 3: south of the lift
 style = "lantern"
-wall = "east"
-at = [-2700, 9000]
+wall = "west"
+line = 15498
+at = [-3750, 6231]
 material = "brass.iron"
 arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+[[wall_lamp]]       # cam 3: just north of the lift's frame
+style = "lantern"
+wall = "west"
+line = 15498
+at = [-3730, 9850]
+material = "brass.iron"
+arm = "brass.iron"
+strength = 0.4
+reach = 4500
+[[wall_lamp]]       # cam 4: the long leg's south end
 style = "lantern"
 wall = "south"
-at = [-2700, 13500]
+line = 1998
+at = [-3440, 15564]
 material = "brass.iron"
 arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+[[wall_lamp]]       # cam 4: the south leg's south wall
 style = "lantern"
-wall = "east"
-at = [-2700, 6300]
+wall = "south"
+line = 1998
+at = [-3440, 13727]
 material = "brass.iron"
 arm = "brass.iron"
 strength = 0.4
 reach = 4500
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
-style = "lantern"
-wall = "north"
-at = [-2700, 6000]
-material = "brass.iron"
-arm = "brass.iron"
-strength = 0.4
-reach = 4500
-[[wall_lamp]]       # black iron lanterns on scroll brackets (cams 0, 3, 5, 6)
+[[wall_lamp]]       # cam 6: the west leg's north wall
 style = "lantern"
 wall = "north"
-at = [-2700, 3600]
+line = 7974
+at = [-3490, 5239]
+material = "brass.iron"
+arm = "brass.iron"
+strength = 0.4
+reach = 4500
+[[wall_lamp]]       # cam 6: near the west leg's east end
+style = "lantern"
+wall = "north"
+line = 7974
+at = [-3280, 8278]
 material = "brass.iron"
 arm = "brass.iron"
 strength = 0.4

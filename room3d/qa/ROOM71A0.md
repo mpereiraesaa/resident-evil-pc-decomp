@@ -9,26 +9,34 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | door.0 | door | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room71a0/orbit/door.0/close-00.png |
 | object.0 | ladder | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/object.0/close-00.png |
 | object.1 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/object.1/close-00.png |
-| object.2 | box | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/object.2/close-00.png |
+| object.2 | box | pass | pass | 6/6 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/object.2/close-00.png |
 | wall.0 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.0/close-00.png |
 | wall.1 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.1/close-00.png |
 | wall.2 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.2/close-00.png |
 | wall.3 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.3/close-00.png |
-| wall.4 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.4/close-00.png |
-| wall.5 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.5/close-00.png |
-| wall.6 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.6/close-00.png |
-| wall.7 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.7/close-00.png |
+| wall.4 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.4/close-00.png |
+| wall.5 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.5/close-00.png |
+| wall.6 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.6/close-00.png |
+| wall.7 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.7/close-00.png |
 | wall.8 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.8/close-00.png |
 | wall.9 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.9/close-00.png |
 | wall.10 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.10/close-00.png |
-| wall.11 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.11/close-00.png |
-| wall.12 | wall-north | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/wall.12/close-00.png |
-| wall_lamp.0 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.0/close-00.png |
-| wall_lamp.1 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.1/close-00.png |
+| wall.11 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.11/close-00.png |
+| wall.12 | wall-east | pass | pass | 7/7 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/wall.12/close-00.png |
+| wall.13 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.13/close-00.png |
+| wall.14 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.14/close-00.png |
+| wall.15 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.15/close-00.png |
+| wall.16 | wall-north | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/wall.16/close-00.png |
+| wall_lamp.0 | wall_lamp | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.0/close-00.png |
+| wall_lamp.1 | wall_lamp | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.1/close-00.png |
 | wall_lamp.2 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.2/close-00.png |
-| wall_lamp.3 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.3/close-00.png |
+| wall_lamp.3 | wall_lamp | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.3/close-00.png |
 | wall_lamp.4 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.4/close-00.png |
+| wall_lamp.5 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.5/close-00.png |
 | zone.0 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.0/close-00.png |
 | zone.1 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.1/close-00.png |
 | zone.2 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.2/close-00.png |
 | zone.3 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.3/close-00.png |
+| zone.4 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.4/close-00.png |
+| zone.5 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.5/close-00.png |
+| zone.6 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.6/close-00.png |

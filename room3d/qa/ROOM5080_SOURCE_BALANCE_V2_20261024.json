@@ -1,0 +1,28 @@
+{
+  "status": "private V2 source balance baked/alias cache hit; native review pending",
+  "v1_profile_sha256": "c69b4fc427229d04259b3c7140f5a561c9646229be85a5f3b18cc2aa59b1558e",
+  "profile_sha256": "6a5dfccb9c370f98566766fe59732996b5ef17a2eb31deb65ce11e11e43be421",
+  "lights_sha256": "46d4149e0f7ee14e93de19979cea95eaa80a637de85d596fa97450f000594679",
+  "ambient": [
+    0.065,
+    0.074,
+    0.085
+  ],
+  "active_lights": 26,
+  "ceiling_centre": {
+    "intensity": 2.0,
+    "range": 7000,
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "cone": 0.35
+  },
+  "red_sample_intensity": 0.34,
+  "green_sample_intensity": 0.5,
+  "cache_name": "room-v1-9cfe87df-5de700b6.bin",
+  "cache_sha256": "b0e0b754684d01447383114caa2609549c8adfe58d018a3bcf10a89bd02d66fb",
+  "cold_bake_ms": 18583.6,
+  "alias_cache_hit_ms": 86.9881
+}

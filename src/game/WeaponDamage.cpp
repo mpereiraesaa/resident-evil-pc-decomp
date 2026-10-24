@@ -16,6 +16,9 @@ extern int g_scaled_down_dist;  // holds weapon_id - 1 during hit detection
 extern unsigned int g_entity_bkp;   // 0x00be0df4 - shared scratch (health snapshot)
 
 // ---- Forward declarations (post-hit callbacks + reactions, defined at the end) ----
+#include "HitReaction.h"
+#include "ModernFx.h"
+extern bool g_modernFxSuppressBillboards;               // PlayerAnimations.cpp (port)
 static void weapon_post_hit_knife(Entity* enemy);      // 0x0043c290
 static void weapon_post_hit_reaction(Entity* enemy);   // 0x0043c350
 static void weapon_post_hit_shotgun(Entity* enemy);    // 0x0043c370
@@ -315,7 +318,11 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     unsigned char activeIdx[32];
     unsigned char enemyCount = g_enemy_count;
 
-    if (enemyCount == 0) return 0;
+    if (enemyCount == 0) {
+        // Port addition: the round still strikes the room (ModernAim.h).
+        if (weapon_id != 1) ModernAim_EmptyRoomShot(weapon_id);
+        return 0;
+    }
 
     // First pass: collect indices of all active enemies (reverse order)
     {
@@ -423,17 +430,47 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         damage = g_weaponHitRecordsSecondRun[tableIdx].dmg;    // second-playthrough damage @ +0
     }
 
+    // Port addition (HitReaction.h): where the shot landed sets the damage
+    // and decides between an original reaction and a flinch; ModernFx blood
+    // replaces the original blood billboards of the post-hit callbacks.
+    HitShot shot = {};
+    const bool hitFeel = HitReaction_Enabled();
+    bool react = true;
+    if (hitFeel) {
+        if (!(modern && ModernAim_LastShot(enemy, &shot)))
+            HitReaction_ClassicShot(enemy, weaponAdj, &shot);
+        unsigned char aimFlags = g_playerEntityPointer.flags & 0xE0;
+        react = HitReaction_Decide(enemy, weaponAdj, shot, &damage, &aimFlags);
+        g_playerEntityPointer.flags = (unsigned char)((g_playerEntityPointer.flags & 0x1F) | aimFlags);
+    }
+
     enemy->health -= damage;
 
     if ((g_playerEntityPointer.flags & 0xE0) != 0x20) {
         hitState += (g_playerEntityPointer.flags >> 5);
     }
     hitState |= (unsigned char)(hitStateBase << 3);
+    const unsigned char hitStateBefore = enemy->hit_state;
     enemy->hit_state = hitState;
 
     typedef void (*postHitFn)(Entity* ent);
     postHitFn postHit = (postHitFn)PTR_post_hit_callbacks[weaponAdj];
+    // Acid rounds keep their spark callback until ModernFx sparks replace it.
+    g_modernFxSuppressBillboards = hitFeel && ModernFx::Enabled() && weaponAdj != 7;
     postHit(enemy);
+    g_modernFxSuppressBillboards = false;
+
+    if (hitFeel) {
+        const bool headExploded = enemy->health == -300;
+        if (!react && enemy->health >= 0) {
+            // A flinch: the damage stands, the enemy carries on with what it
+            // was doing (no reaction state, AI untouched).
+            enemy->hit_state = hitStateBefore;
+            HitReaction_Impact(enemy, weaponAdj, shot, false, headExploded);
+            return 1;
+        }
+        HitReaction_Impact(enemy, weaponAdj, shot, true, headExploded);
+    }
 
     enemy->state = 3;
     enemy->ignore_player_flag = 0;

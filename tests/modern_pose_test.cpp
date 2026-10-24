@@ -1,0 +1,204 @@
+// ModernPose: a killed zombie's ragdoll falls, lands, keeps its bones and
+// settles, with one body-fall sound; the game's matrices come back after
+// every draw; animation snaps crossfade in the actor's own frame.
+// g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+//   tests/modern_pose_test.cpp -Wl,--gc-sections -o build/test-modern-pose
+#include "../src/game/ModernPose.cpp"
+#include <cassert>
+#include <cstdio>
+#include <vector>
+
+PlayerEntity g_playerEntity = {};
+BioCardLayout g_BioCard = {};
+Entity g_EnemiesList[30] = {};
+float Room3D_Raycast(const float[3], const float[3], float maxDistance, int) { return maxDistance + 1; }
+BOOL plat_is_debugger_present() { return TRUE; }
+void plat_debug_output(const char*) {}
+DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+
+static double s_now = 10;
+double ModernFx::Clock() { return s_now; }
+void ModernFx::SetBodyLocator(bool (*)(Entity*, float[3])) {}
+static std::vector<int> s_sounds;
+void ModernSfx::Play(Sound s, const float*, float, float) { s_sounds.push_back((int)s); }
+
+// A 15-joint zombie standing on the floor (y = 0, Y down).
+static JointStruct s_joints[15];
+static unsigned char s_anim[256];
+static const int kParent[15] = {-1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13};
+static const float kPos[15][3] = {
+    {0, -900, 0}, {0, -1100, 0}, {0, -1500, 0}, {-250, -1400, 0}, {-250, -1100, 0}, {-250, -800, 0},
+    {250, -1400, 0}, {250, -1100, 0}, {250, -800, 0}, {-120, -900, 0}, {-120, -480, 0}, {-120, -80, 0},
+    {120, -900, 0}, {120, -480, 0}, {120, -80, 0}};
+
+static void BuildAnimHeader() {
+    // [u16 offset to the joint table] ... table: per joint {u8 count, pad, u16 list offset}
+    std::memset(s_anim, 0, sizeof s_anim);
+    *(unsigned short*)s_anim = 4;
+    unsigned char* base = s_anim + 4;
+    int list = 15 * 4;
+    for (int j = 0; j < 15; ++j) {
+        int count = 0;
+        *(unsigned short*)(base + 2 + j * 4) = (unsigned short)list;
+        for (int c = 0; c < 15; ++c) if (kParent[c] == j) base[list + count++] = (unsigned char)c;
+        base[j * 4] = (unsigned char)count;
+        list += count;
+    }
+}
+
+static void StandPose(Entity* e, float dx = 0) {
+    for (int j = 0; j < 15; ++j) {
+        MATRIX& m = s_joints[j].world;
+        std::memset(&m, 0, sizeof m);
+        m.m[0][0] = m.m[1][1] = m.m[2][2] = 4096;
+        m.t[0] = (int)(kPos[j][0] + dx); m.t[1] = (int)kPos[j][1]; m.t[2] = (int)kPos[j][2];
+    }
+    MATRIX& root = e->scaMatrixData.localMatrix;
+    std::memset(&root, 0, sizeof root);
+    root.m[0][0] = root.m[1][1] = root.m[2][2] = 4096;
+    root.t[0] = (int)dx;
+}
+
+static Entity* Zombie(short health) {
+    Entity* e = &g_EnemiesList[0];
+    *e = {};
+    e->id = ENEMY_ZOMBIE;
+    e->health = health;
+    e->jointCount = 15;
+    e->jointsStructs = s_joints;
+    e->animHeader = (unsigned int)(uintptr_t)s_anim;
+    StandPose(e);
+    return e;
+}
+
+static float Dist(const MATRIX& a, const MATRIX& b) {
+    const float dx = (float)a.t[0] - b.t[0], dy = (float)a.t[1] - b.t[1], dz = (float)a.t[2] - b.t[2];
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+// One drawn frame: push, read what is displayed, pop.
+static MATRIX s_shown[15];
+static void Draw(Entity* e, double dt = 1.0 / 60) {
+    s_now += dt;
+    ModernPose_Push(e);
+    for (int j = 0; j < 15; ++j) s_shown[j] = s_joints[j].world;
+    ModernPose_Pop(e);
+}
+
+static void TestRagdollFallsAndSettles() {
+    BuildAnimHeader();
+    ModernPose_Reset();
+    s_sounds.clear();
+    Entity* e = Zombie(100);
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&s_shown[j], &s_joints[j].world, sizeof(MATRIX)) == 0);
+    e->health = -1;
+    const float point[3] = {0, -1100, 0}, dir[3] = {0, 0, 1};
+    ModernPose_Kill(e, 1, point, dir, 2.6f);   // a magnum to the chest
+    Draw(e);
+    assert(ModernPose_Ragdolled(e));
+    for (int i = 0; i < 300; ++i) {          // 5 s
+        Draw(e);
+        if (std::getenv("POSE_DUMP") && i % 20 == 0) {
+            std::printf("t=%.2f", i / 60.0);
+            for (int j = 0; j < 15; ++j) std::printf(" %d:(%d,%d,%d)", j, s_shown[j].t[0], s_shown[j].t[1], s_shown[j].t[2]);
+            std::printf("\n");
+        }
+    }
+    // lying on the floor, pushed along the shot
+    float top = 1e9f;
+    for (int j = 0; j < 15; ++j) top = std::fmin(top, (float)s_shown[j].t[1]);
+    assert(top > -420);
+    for (int j = 0; j < 15; ++j) assert(s_shown[j].t[1] <= 0);
+    assert(s_shown[0].t[2] > 150);
+    // bones kept their lengths
+    for (int j = 1; j < 15; ++j) {
+        const float rest = std::sqrt((kPos[j][0] - kPos[kParent[j]][0]) * (kPos[j][0] - kPos[kParent[j]][0]) +
+                                     (kPos[j][1] - kPos[kParent[j]][1]) * (kPos[j][1] - kPos[kParent[j]][1]));
+        assert(std::fabs(Dist(s_shown[j], s_shown[kParent[j]]) - rest) < 0.12f * rest + 5);
+    }
+    // rotations stay rotations
+    for (int j = 0; j < 15; ++j)
+        for (int c = 0; c < 3; ++c) {
+            const float l = std::sqrt((float)s_shown[j].m[0][c] * s_shown[j].m[0][c] + (float)s_shown[j].m[1][c] * s_shown[j].m[1][c] +
+                                      (float)s_shown[j].m[2][c] * s_shown[j].m[2][c]);
+            assert(std::fabs(l - 4096) < 40);
+        }
+    // the torso turned with the fall: the chest bone no longer points straight up
+    const MATRIX& chest = s_shown[1];
+    assert(std::abs(chest.m[1][1]) < 3000);
+    // one body fall, some limb knocks
+    int falls = 0, thuds = 0;
+    for (int s : s_sounds) { falls += s == ModernSfx::kBodyFall; thuds += s == ModernSfx::kLimbThud; }
+    assert(falls == 1 && thuds >= 1);
+    // settled: it no longer moves
+    MATRIX before[15];
+    std::memcpy(before, s_shown, sizeof before);
+    for (int i = 0; i < 30; ++i) Draw(e);
+    for (int j = 0; j < 15; ++j) assert(Dist(before[j], s_shown[j]) < 1.0f);
+    float centre[3];
+    assert(ModernPose_BodyCentre(e, centre) && std::fabs(centre[2] - s_shown[0].t[2]) < 1);
+    // the game's own matrices were never changed
+    for (int j = 0; j < 15; ++j) assert(s_joints[j].world.t[1] == (int)kPos[j][1]);
+    // a living actor in the slot ends the corpse
+    e->health = 50;
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+}
+
+static void TestNoRagdollForOthers() {
+    ModernPose_Reset();
+    Entity* e = Zombie(-1);
+    e->id = ENEMY_HUNTER;
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+}
+
+static void Turn(int joint, float degrees) {
+    const float a = degrees * 3.14159265f / 180;
+    MATRIX& m = s_joints[joint].world;
+    m.m[0][0] = (short)std::lrint(4096 * std::cos(a)); m.m[0][2] = (short)std::lrint(4096 * std::sin(a));
+    m.m[2][0] = (short)std::lrint(-4096 * std::sin(a)); m.m[2][2] = (short)std::lrint(4096 * std::cos(a));
+    m.m[1][1] = 4096; m.m[0][1] = m.m[1][0] = m.m[1][2] = m.m[2][1] = 0;
+}
+
+static float ShownAngle(int joint) {
+    return std::atan2((float)s_shown[joint].m[0][2], (float)s_shown[joint].m[0][0]) * 180 / 3.14159265f;
+}
+
+static void TestCrossfade() {
+    ModernPose_Reset();
+    Entity* e = Zombie(100);
+    for (int i = 0; i < 5; ++i) Draw(e);
+    // ordinary motion (10 deg per update) is shown as the game has it
+    Turn(4, 10);
+    Draw(e);
+    assert(std::fabs(ShownAngle(4) - 10) < 0.5f);
+    Turn(4, 20);
+    Draw(e);
+    assert(std::fabs(ShownAngle(4) - 20) < 0.5f);
+    // a new motion snaps the forearm 90 degrees: the display eases over
+    Turn(4, 110);
+    Draw(e, 0.0);
+    assert(std::fabs(ShownAngle(4) - 20) < 2);
+    Draw(e, 0.09);
+    const float mid = ShownAngle(4);
+    assert(mid > 45 && mid < 85);
+    // the actor walks during the blend: the blend walks with it
+    StandPose(e, 600);
+    Turn(4, 110);
+    Draw(e, 0.03);
+    assert(std::fabs((float)s_shown[0].t[0] - 600) < 2);
+    Draw(e, 0.1);
+    assert(std::fabs(ShownAngle(4) - 110) < 0.5f);
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&s_shown[j], &s_joints[j].world, sizeof(MATRIX)) == 0);
+}
+
+int main() {
+    TestRagdollFallsAndSettles();
+    TestNoRagdollForOthers();
+    TestCrossfade();
+    std::printf("modern_pose_test: ok\n");
+    return 0;
+}

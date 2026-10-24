@@ -1,0 +1,101 @@
+{
+ "status": "ROOM71C0/71C1 lighting installed by revisit (user-directed split, Codex ACK 2026-10-24T19:33Z)",
+ "room": "ROOM71C0/71C1",
+ "profile": "room3d/lighting/ROOM71C0.toml",
+ "profile_sha256": "99dc755dab72ccf92ac36af210de1cd98f5722da2700920acc2707b1c17bea6b",
+ "sources": 3,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room71c0.lights": "0979ad1b8f9b269af95c317ee8fe16ef965c1045f13cfa36efae28ee49ac454f",
+  "build/room3d-playtest/mods/Stage7/room71c1.lights": "0979ad1b8f9b269af95c317ee8fe16ef965c1045f13cfa36efae28ee49ac454f",
+  "build/room3d-playtest/mods/Stage7/room71c0.lighting.json": "5b86c9280ed4053f74697f6423e205d8bc0badd8b5ec9b1e56e3459f73f8bcb6",
+  "build/room3d-playtest/mods/Stage7/room71c1.lighting.json": "5b86c9280ed4053f74697f6423e205d8bc0badd8b5ec9b1e56e3459f73f8bcb6",
+  "build/room3d-playtest/lighting-cache/room-v1-b4af7bfb-49d26ed7.bin": "6b00f90d86e0bd3d2f9b97c5f1066b7cae3af5d56dba43d780e39843efb087c4"
+ },
+ "preimage": "no .lights/.lighting.json existed for room71c0/71c1; cache file new",
+ "owner_obj_sha256": "08e5745e33952f0cafa7e7f39d8e06c29418373dba45a09653fecbbf7e5d4194",
+ "executable_sha256": "46380ab5fdfca6d66232fa6a3745e17a260d2daabd3de6fc1ec9bded825b683a",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..4 inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "17/17",
+   "final_presented": "p50 16.72 p95 18.25 p99 18.62 max 19.66, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "17/17",
+   "final_presented": "p50 16.70 p95 18.08 p99 18.72 max 19.80, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    73.9,
+    73.4,
+    60.1
+   ],
+   "original_RC21C0": [
+    62.0,
+    61.4,
+    49.7
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    85.5,
+    85.3,
+    67.9
+   ],
+   "original_RC21C1": [
+    92.8,
+    89.2,
+    65.5
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    77.6,
+    77.6,
+    61.2
+   ],
+   "original_RC21C2": [
+    91.0,
+    90.5,
+    64.2
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    54.4,
+    53.2,
+    41.5
+   ],
+   "original_RC21C3": [
+    57.8,
+    56.9,
+    46.5
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    50.8,
+    48.6,
+    38.6
+   ],
+   "original_RC21C4": [
+    50.8,
+    48.9,
+    43.0
+   ]
+  }
+ ],
+ "walks": {
+  "chris": "8 wps; fixed 7/8 (wp5: the fixed pass's 15650-unit jump across the room), modern 8/8; findings 0; void 0",
+  "jill": "same; findings 0; void 0"
+ },
+ "review": "The art's kitchen is the floor's brightest room: flat warm yellow-green light over white tiles and steel, brightest on the counters. Ambient [0.165,0.158,0.100], steady lights tinted [1,0.97,0.74]; the two main ceiling lights over the counters raised (3.2/2.0, range 9500/8000). v1 neutral grey and 60-80%, v2 counters 66-70%.",
+ "limits": "Native fixed views frame wider than the art; the converted appliances are plain boxes (no microwave, rack, hood detail), a conversion item, not lighting. Whole-frame means include the actor."
+}

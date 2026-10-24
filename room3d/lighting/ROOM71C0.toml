@@ -1,0 +1,20 @@
+# Kitchen on the return visit: the three ceiling lights of its reading. The
+# original art is the brightest room of the floor, flat neutral light over
+# white tiles and steel, so ambient carries most of it and the lights stay steady.
+inherit = "_MANSION"
+source = "ROOM71C0"
+ambient = [0.165, 0.158, 0.100]
+exposure = 1.40
+fog = [0.000001, 0.030, 0.030, 0.026, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1.0, 0.97, 0.74]
+
+# The art's brightest frames (cams 1, 2) are the counters under the two main
+# ceiling lights: those carry more than the strip light south of the block.
+[override."light.0"]
+intensity = 3.2
+range = 9500
+[override."light.1"]
+intensity = 2.0
+range = 8000

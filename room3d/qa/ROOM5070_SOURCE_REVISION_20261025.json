@@ -1,5 +1,5 @@
 {
-  "status": "30-light operating-lens revision baked; Chris and Jill six fixed cameras and Chris three source-close views passed, moving and owner main pending",
+  "status": "30-light operating-lens revision baked; Chris and Jill six fixed cameras, Chris three source-close views and 9176-unit capture-free movement passed; owner main/install pending",
   "owner_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
   "profile_sha256": "da2ccccc4765277af0bfcf093a4d885fae1218d7a2534ffc5f51f5cd02c3e742",
   "source_proof": [
@@ -294,5 +294,15 @@
     "final_presented": "[profile-frames] ms: p50 16.60 p95 18.78 p99 18.99 max 19.40, over25ms 0/121",
     "native_contact_sha256": "11894151926731a87814169306a9f965aebcdb4cc6d5a603bdfb6f21f439152b",
     "visual_review": "Operating lens glows white and lights the head and nearby wall/table; green EXIT face lights its double door; the shifted ceiling tubes remain white from a high free view. No black lighting corner or leak seen in these views."
+  },
+  "native_chris_moving": {
+    "commands": "13/13",
+    "start": [5000, 0, 6500],
+    "end": [14176, 0, 6500],
+    "distance_units": 9176,
+    "final_presented": "[profile-frames] ms: p50 16.38 p95 18.33 p99 18.87 max 19.18, over25ms 0/121",
+    "final_complete_tick_max_ms": 34.324,
+    "final_gpu_max_ms": 3.656,
+    "review": "Open bunk-room aisle traversed to the east wall with three camera transitions. The first attempted start at (6000,5000) was outside the modeled bunk zone and did not move; that result is rejected. The accepted path started inside the zone at (5000,6500). Complete-tick maximum is dominated by the governor/presentation pacing segment."
   }
 }

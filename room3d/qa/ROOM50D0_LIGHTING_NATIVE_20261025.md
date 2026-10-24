@@ -1,7 +1,8 @@
 # ROOM50D0 escape elevator lighting review
 
-Status: source-bound lighting component accepted for publication and install;
-the full room and lit story route remain open.
+Status: source-bound lighting component published and installed with five-file
+hash readback (see `ROOM50D0_LIGHTING_INSTALL_20261025.json`); the full room
+and lit story route remain open.
 
 The installed ROOM50D0/50D1 owner OBJ and camera aliases match the hashes in
 `ROOM50D0_SOURCE_LIGHTING_20261025.json`; each RDT has one camera. The owner

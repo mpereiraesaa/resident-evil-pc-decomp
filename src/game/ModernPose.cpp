@@ -596,7 +596,9 @@ bool ApplyLocomotion(Entity* e, double now) {
     const int who = g_playerEntity.id & 1;
     const LocoSet& set = LoadLoco(who);
     const LocoClip* clip = nullptr;
-    if (g_playerEntity.animationId == 1)
+    // normal control, or the model viewer playing a player animation (reviews)
+    static const bool viewer = std::getenv("RE1_MODEL_VIEW") != nullptr;
+    if (g_playerEntity.animationId == 1 || viewer)
         for (const LocoClip& c : set.clips)
             if (c.anim == g_playerEntity.attackAnim && g_playerEntity.animation_frame_id < c.ogFrames) clip = &c;
     const float dt = s_locoTime < 0 ? 0.0f : (float)std::fmin(0.1, std::fmax(0.0, now - s_locoTime));
@@ -618,14 +620,21 @@ bool ApplyLocomotion(Entity* e, double now) {
     auto len = [&](int j) { return Len(og[j] - og[kParent[j]]); };
     p[0] = og[0];
     p[2] = og[2];
-    p[1] = p[0] + dir(kWaist, kNeck) * len(1);
-    const int armL[4] = {kLsh, kLelb, kLwr, kWaist}, armR[4] = {kRsh, kRelb, kRwr, kWaist};
-    p[9] = p[0] + dir(kWaist, kLsh) * len(9);
-    p[10] = p[9] + dir(armL[0], armL[1]) * len(10);
-    p[11] = p[10] + dir(armL[1], armL[2]) * len(11);
-    p[12] = p[0] + dir(kWaist, kRsh) * len(12);
-    p[13] = p[12] + dir(armR[0], armR[1]) * len(13);
-    p[14] = p[13] + dir(armR[1], armR[2]) * len(14);
+    // The torso: the original has one joint at the waist where the HD spine
+    // bends over several, so the whole HD lean there would hunch the body.
+    // It turns as a rigid block by half of the HD torso turn; the shoulders
+    // and the neck ride on it.
+    const V3 hdShoulders = world(LocoPointAt(*clip, ph, kLsh) - LocoPointAt(*clip, ph, kRsh));
+    const V3 hdUp = world(LocoPointAt(*clip, ph, kNeck) - LocoPointAt(*clip, ph, kWaist));
+    const M3 torsoFull = Mul(Frame(hdShoulders, hdUp), Transpose(Frame(og[9] - og[12], og[1] - og[0])));
+    const M3 torso = MatOf(Slerp({1, 0, 0, 0}, QuatOf(torsoFull), 0.5f));
+    p[1] = p[0] + MulV(torso, og[1] - og[0]);
+    p[9] = p[0] + MulV(torso, og[9] - og[0]);
+    p[12] = p[0] + MulV(torso, og[12] - og[0]);
+    p[10] = p[9] + dir(kLsh, kLelb) * len(10);
+    p[11] = p[10] + dir(kLelb, kLwr) * len(11);
+    p[13] = p[12] + dir(kRsh, kRelb) * len(13);
+    p[14] = p[13] + dir(kRelb, kRwr) * len(14);
     p[3] = p[2] + dir(kPelvis, kLhip) * len(3);
     p[4] = p[3] + dir(kLhip, kLknee) * len(4);
     p[5] = p[4] + dir(kLknee, kLank) * len(5);
@@ -639,8 +648,8 @@ bool ApplyLocomotion(Entity* e, double now) {
     // rotations since the original pose: torso and pelvis from their frames,
     // limbs from their bones, hands/head with their parents, feet toward the toes
     M3 Q[15];
-    Q[0] = Mul(Frame(p[9] - p[12], p[1] - p[0]), Transpose(Frame(og[9] - og[12], og[1] - og[0])));
-    Q[1] = Q[0];
+    Q[0] = torso;
+    Q[1] = MatOf(Slerp({1, 0, 0, 0}, QuatOf(torso), 0.3f));   // the head stays mostly upright
     const V3 hipMid = (p[3] + p[6]) * 0.5f, ogHipMid = (og[3] + og[6]) * 0.5f;
     Q[2] = Mul(Frame(p[3] - p[6], p[2] - hipMid), Transpose(Frame(og[3] - og[6], og[2] - ogHipMid)));
     const int chain[12] = {9, 10, 11, 12, 13, 14, 3, 4, 5, 6, 7, 8};

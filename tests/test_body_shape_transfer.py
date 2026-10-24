@@ -37,7 +37,9 @@ class ShapeTransfer(unittest.TestCase):
         # a few vertices belong to an arm
         self.arm = np.flatnonzero((np.abs(V[:, 1] - 2100) < 25) & (V[:, 0] > 150))
         J[self.arm, 0] = 9
-        body = dict(name="body", V=sc.hd_to_psx(V), F=F, N=np.zeros_like(V), J=J, W=W)
+        N = V * np.array([1.0, 0.0, 1.0])
+        N /= np.linalg.norm(N, axis=1, keepdims=True)
+        body = dict(name="body", V=sc.hd_to_psx(V), F=F, N=sc.hd_to_psx(N), J=J, W=W)
         bindT = np.zeros((15, 3))
         bindT[bt.HIP_JOINT] = sc.hd_to_psx(np.array([120.0, 1600.0, 0.0]))
         self.gr = dict(meshes=[body], bindT=bindT)
@@ -61,6 +63,31 @@ class ShapeTransfer(unittest.TestCase):
         self.assertGreater((S[front, 2] - self.V[front, 2]).mean(), 28.0)   # most of the 48-unit bust
         side = (np.abs(self.V[:, 1] - 2032) < 15) & (np.abs(self.V[:, 2]) < 20) & (self.V[:, 0] < -190)
         self.assertLess(np.abs(S[side] - self.V[side]).max(), 25.0)
+
+    def test_extra_fullness_adds_to_the_bust_only_at_the_front(self):
+        base = self.shaped()
+        out = bt.transfer(self.gr, self.ref, 1.75, 1.0, 1.42, strength=1.0, log={}, bust=0.12)
+        S = sc.psx_to_hd(out["meshes"][0]["V"])
+        front = (np.abs(self.V[:, 1] - 2032) < 15) & (self.V[:, 2] > 190)
+        back = (np.abs(self.V[:, 1] - 2032) < 15) & (self.V[:, 2] < -190)
+        self.assertGreater((S[front, 2] - base[front, 2]).mean(), 10.0)
+        self.assertLess(np.abs(S[back] - base[back]).max(), 3.0)
+        # two lobes: the mid-line stays behind the lobe centres
+        mid = front & (np.abs(self.V[:, 0]) < 8)
+        lobe = front & (np.abs(np.abs(self.V[:, 0]) - 60) < 15)
+        self.assertGreater((S[lobe, 2] - base[lobe, 2]).mean(), (S[mid, 2] - base[mid, 2]).mean() + 5)
+
+    def test_buttocks_lobes_go_back_with_a_fold_under_them(self):
+        base = self.shaped()
+        out = bt.transfer(self.gr, self.ref, 1.75, 1.0, 1.42, strength=1.0, log={}, buttocks=0.15)
+        S = sc.psx_to_hd(out["meshes"][0]["V"])
+        back = self.V[:, 2] < -150
+        at = lambda y: back & (np.abs(self.V[:, 1] - y) < 15) & (np.abs(np.abs(self.V[:, 0]) - 100) < 30)
+        push = lambda y: (base[at(y), 2] - S[at(y), 2]).mean()
+        peak, fold, waist = push(1600 - 0.10 * 1600), push(1600 - 0.20 * 1600), push(1600 + 0.12 * 1600)
+        self.assertGreater(peak, 25.0)          # backwards, up to ~5 cm at 0.15
+        self.assertLess(fold, 0.25 * peak)      # turned under by the fold
+        self.assertLess(waist, 0.25 * peak)
 
     def test_outside_the_region_and_the_arms_stay(self):
         S = self.shaped()
@@ -108,6 +135,19 @@ class FaceTable(unittest.TestCase):
         np.testing.assert_allclose(p, [0.5, 0.5, 0], atol=1e-6)
         with self.assertRaises(SystemExit):
             sc.nearest_texel_surface(tris, uv, (200, 200))
+
+
+
+class Cast(unittest.TestCase):
+    def test_every_face_model_has_its_landmarks_and_reference(self):
+        import remaster_characters as rc
+        stems = [rc.stem_of(n) for n in rc.CAST]
+        self.assertEqual(len(stems), len(set(stems)))
+        for name, (emd, view, ref, materials, shape) in rc.CAST.items():
+            if ref:
+                self.assertIn(rc.stem_of(name), sc.CHARACTERS, name)
+                self.assertEqual(sc.CHARACTERS[rc.stem_of(name)]["reference"], ref, name)
+            self.assertEqual(materials is None, shape is None, name)
 
 
 if __name__ == "__main__":

@@ -105,10 +105,26 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def transfer(gr, ref_points, ref_height, ref_hip, ref_shoulder, strength=0.9, log=None):
+def lobes(x, centre, width, cleft):
+    """Two rounded lobes across the body at +-centre (m), a soft dip between."""
+    return np.exp(-((np.abs(x) - centre) / width) ** 2) * (1 - cleft * np.exp(-(x / 0.014) ** 2))
+
+
+def vertical(y, peak, top, bottom):
+    """0..1 over height: a long rise from top down to the peak, a shorter,
+    sharper turn under it (the fold) down to bottom."""
+    up = smoothstep(top, peak, y) if top < peak else 1 - smoothstep(peak, top, y)
+    down = smoothstep(bottom, peak, y)
+    return np.where(y >= peak, up, down)
+
+
+def transfer(gr, ref_points, ref_height, ref_hip, ref_shoulder, strength=0.9, log=None, bust=0.0, buttocks=0.0):
     """A copy of the game-ready dict with the body mesh reshaped. Heights
     are aligned at the hip joints (the region is the hips up), radii are
-    scaled by the ratio of the two figures' heights."""
+    scaled by the ratio of the two figures' heights. bust / buttocks: extra
+    fullness beyond the reference (0.1 = the front of the bust / back of the
+    buttocks stands 10% further out), faded by height and by how squarely the
+    surface faces front or back."""
     body = next(m for m in gr["meshes"] if m["name"] == "body")
     og_all = sc.psx_to_hd(np.vstack([m["V"] for m in gr["meshes"]]))
     s = figure_height(og_all) / ref_height                # original units per reference metre
@@ -128,6 +144,15 @@ def transfer(gr, ref_points, ref_height, ref_hip, ref_shoulder, strength=0.9, lo
         arm_w += np.where(body["J"] == j, body["W"], 0.0).sum(1)
     newV = Vm.copy()
     moved = 0
+    # how squarely each vertex faces front / back, by its direction from the
+    # body axis of its slice (the boxy original's normals jump at the edges)
+    facing = np.zeros(len(Vm))
+    axis = radial_profiles(og_samples, lo, hi, -1e9)     # one centre per slice, legs together
+    for v in range(len(Vm)):
+        i = int((Vm[v, 1] - lo) / SLICE)
+        if Vm[v, 1] >= lo and Vm[v, 1] < hi and (i, 0) in axis:
+            d = Vm[v, [0, 2]] - axis[(i, 0)][0]
+            facing[v] = d[1] / max(np.hypot(*d), 1e-6)
     for v in range(len(Vm)):
         y = Vm[v, 1]
         if y < lo or y >= hi:
@@ -136,7 +161,7 @@ def transfer(gr, ref_points, ref_height, ref_hip, ref_shoulder, strength=0.9, lo
         if w <= 0.001:
             continue
         i = int((y - lo) / SLICE)
-        side = 0 if y + SLICE >= crotch_ref else (-1 if Vm[v, 0] < 0 else 1)
+        side = 0 if lo + i * SLICE + SLICE >= crotch_ref else (-1 if Vm[v, 0] < 0 else 1)   # as radial_profiles splits
         if (i, side) not in ref_prof or (i, side) not in og_prof:
             continue
         (rc, rr), (oc, orr) = ref_prof[(i, side)], og_prof[(i, side)]
@@ -160,8 +185,26 @@ def transfer(gr, ref_points, ref_height, ref_hip, ref_shoulder, strength=0.9, lo
         nb[a_] += [b_, c_]
         nb[b_] += [a_, c_]
         nb[c_] += [a_, b_]
-    for _ in range(3):
+    for _ in range(8):     # the original's box faces would otherwise move as flat plates
         disp = np.array([0.5 * disp[i] + 0.5 * disp[n].mean(0) if n else disp[i] for i, n in enumerate(nb)])
+    # anatomy the slices cannot carry (each slice keeps only its outline):
+    # two rounded lobes with a soft centre line, a fuller middle and a
+    # defined lower fold, for the bust at the front and the buttocks at the
+    # back. Displacement along the body's front/back axis, after relaxing.
+    if bust or buttocks:
+        P = Vm + disp
+        keep = 1 - np.minimum(1.0, 2.0 * arm_w)
+        front = np.clip(facing, 0, 1) ** 1.5 * keep
+        back = np.clip(-facing, 0, 1) ** 1.5 * keep
+        bust_w = lobes(P[:, 0], 0.048, 0.042, 0.5) * vertical(P[:, 1], ref_shoulder - 0.14, ref_shoulder - 0.05,
+                                                               ref_shoulder - 0.205)
+        glute_w = lobes(P[:, 0], 0.065, 0.055, 0.35) * vertical(P[:, 1], ref_hip - 0.10, ref_hip + 0.04,
+                                                                 ref_hip - 0.185)
+        add = np.zeros_like(disp)
+        add[:, 2] = 0.26 * (bust * bust_w * front - buttocks * glute_w * back)
+        for _ in range(3):     # a soft, rounded form, not the original's facets
+            add = np.array([0.5 * add[i] + 0.5 * add[n].mean(0) if n else add[i] for i, n in enumerate(nb)])
+        disp += add
     out_m = (Vm + disp) * s
     out_m[:, 1] = V[:, 1]                                 # heights unchanged
     new_body = dict(body, V=sc.hd_to_psx(out_m))
@@ -224,6 +267,8 @@ def main():
     ap.add_argument("--reference", required=True)
     ap.add_argument("--materials", nargs="+", required=True)
     ap.add_argument("--strength", type=float, default=1.0)
+    ap.add_argument("--bust", type=float, default=0.0, help="bust lobes (0.1 = up to 2 cm fuller)")
+    ap.add_argument("--buttocks", type=float, default=0.0, help="buttocks lobes (0.1 = up to 2 cm fuller)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--preview")
     ap.add_argument("--pages")
@@ -232,7 +277,7 @@ def main():
     log = {}
     points, height = reference_points(args.reference, args.materials)
     hip, shoulder = reference_skeleton(args.reference)
-    shaped = transfer(gr, points, height, hip, shoulder, args.strength, log)
+    shaped = transfer(gr, points, height, hip, shoulder, args.strength, log, args.bust, args.buttocks)
     Path(args.out).write_bytes(pickle.dumps(shaped))
     print(json.dumps(log))
     if args.preview:

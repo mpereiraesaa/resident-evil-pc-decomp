@@ -1,5 +1,5 @@
 {
-  "status": "corrected-shade Chris cameras 0-3 passed; Jill/free/moving and owner main pending",
+  "status": "corrected-shade Chris and Jill cameras 0-3 passed; Chris three free source views passed; moving and owner main pending",
   "room": "ROOM6190/6191",
   "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
   "owner_cameras_sha256": "e5989bbb6a064183c89c5a79eddd0d3a791990e6f179330a441bc35a96285d39",
@@ -9,6 +9,17 @@
     "commands": "22/22",
     "cameras_seen": 4,
     "final_presented": "[profile-frames] ms: p50 16.85 p95 20.80 p99 22.23 max 22.82, over25ms 0/121"
+  },
+  "native_jill": {
+    "commands": "22/22",
+    "cameras_seen": 4,
+    "final_presented": "[profile-frames] ms: p50 16.75 p95 18.04 p99 18.63 max 18.91, over25ms 0/121"
+  },
+  "native_chris_free_sources": {
+    "commands": "18/18",
+    "views_seen": 3,
+    "final_presented": "[profile-frames] ms: p50 16.61 p95 17.96 p99 18.23 max 18.81, over25ms 0/121",
+    "contact_sha256": "f33a6b7227a2768ae15ebf095963eb0a91759669678017b627e005eed978a56a"
   },
   "camera_means": [
     {

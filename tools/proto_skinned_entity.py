@@ -306,9 +306,11 @@ def to_view(P):
     return P
 
 
-def rigid_item(emd, R, T, rows):
+def rigid_item(emd, R, T, rows, only=None):
     tris, uvs = [], []
     for j, part in enumerate(emd.parts):
+        if j >= len(R) or (only is not None and j not in only):
+            continue
         W = part["V"] @ R[j].T + T[j]
         tris.append(W[part["F"]])
         uvs.append(part_uv(emd, part, rows))
@@ -317,25 +319,35 @@ def rigid_item(emd, R, T, rows):
 
 
 # ------------------------------------------------------------- weld + skin --
-def bind_rotations(emd: Emd, spread=0.0):
-    """Bind pose: the rest pose (all angles 0: arms out sideways, legs down)
-    with the thighs turned `spread` (4096 units) away from each other so the
-    touching inner thighs do not fuse in the union."""
+def bind_root(emd):
+    return np.array([0.0, emd.offsets[0][1], 0.0])
+
+
+def bind_rotations(emd: Emd, spread=None):
+    """Bind pose: the rest pose (all angles 0) with each joint in `spread`
+    ({joint: angle in 4096ths}) turned about its x axis in whichever
+    direction moves its limb's end farther from the body midline, so limbs
+    that touch the body or each other in the rest pose do not fuse."""
     rot = np.zeros((emd.joint_count, 3))
-    if spread:
-        legs = [j for j in emd.children[0] if emd.offsets[j][1] > 100]      # children of the root that go down
-        for j in legs:
-            side = np.sign(emd.offsets[j][2]) or 1.0
-            best = None
-            for sgn in (1, -1):
-                trial = rot.copy()
-                trial[j, 0] = sgn * spread
-                R, T = pose(emd, np.array([0.0, -1856.0, 0.0]), trial)
-                foot = T[emd.children[emd.children[j][0]][0]] if emd.children[j] and emd.children[emd.children[j][0]] else T[j]
-                score = foot[2] * side
-                if best is None or score > best[0]:
-                    best = (score, sgn)
-            rot[j, 0] = best[1] * spread
+    if not spread:
+        return rot
+    if not isinstance(spread, dict):          # the zombie prototype's legs-only form
+        spread = {j: spread for j in emd.children[0] if emd.offsets[j][1] > 100}
+
+    def tip(j):
+        while emd.children[j]:
+            j = emd.children[j][0]
+        return j
+    for j, ang in spread.items():
+        best = None
+        for sgn in (1, -1):
+            trial = rot.copy()
+            trial[j, 0] = sgn * ang
+            R, T = pose(emd, bind_root(emd), trial)
+            score = abs(T[tip(j)][2])
+            if best is None or score > best[0]:
+                best = (score, sgn)
+        rot[j, 0] = best[1] * ang
     return rot
 
 
@@ -604,10 +616,14 @@ def welded_item(weld, R, T, colours=None):
 # the joints the hem may follow, the head part (rounded more gently).
 MODEL_CONFIG = {
     "em1000": dict(hem_part=1, hem_cut=-1770.0, hem_follow=(9, 12), head=2, round_sigma=2.2, head_round=0.35,
-                   body_tris=9000, hem_tris=1600),
+                   body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,)),
     "em1011": dict(hem_part=1, hem_cut=-1770.0, hem_follow=(9, 12), head=2, round_sigma=2.2, head_round=0.35,
-                   body_tris=9000, hem_tris=1600),
-    "char10": dict(hem_part=None, head=1, round_sigma=2.0, head_round=0.35, body_tris=11000, hem_tris=0),
+                   body_tris=9000, hem_tris=1600, spread={9: 160, 12: 160}, rigid=(), keep=(2,)),
+    # Chris: torso is the root; legs hang from the pelvis (2); arms hang at the
+    # sides in the rest pose, so the bind pose lifts them ~80 degrees. Joint 14
+    # (the weapon hand, swapped by the weapon file) stays a rigid part.
+    "char10": dict(hem_part=None, head=1, round_sigma=2.0, head_round=0.0, body_tris=11000, hem_tris=0,
+                   spread={3: 160, 6: 160, 9: 900, 12: 900}, rigid=(14,), keep=(1,)),
 }
 
 
@@ -672,17 +688,22 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     from skimage.measure import marching_cubes
     cfg = MODEL_CONFIG[emd.path.stem.lower()]
     uvs = engine_uvs(emd, export_dir)
-    brot = bind_rotations(emd, spread)
-    R, T = pose(emd, np.array([0.0, -1856.0, 0.0]), brot)
-    part_tris = [(p["V"] @ R[j].T + T[j])[p["F"]] for j, p in enumerate(emd.parts)]
-    allp = np.vstack([t.reshape(-1, 3) for t in part_tris])
+    brot = bind_rotations(emd, cfg.get("spread", spread))
+    R, T = pose(emd, bind_root(emd), brot)
+    rigid = set(cfg.get("rigid", ())) | {j for j in range(emd.joint_count) if uvs[j] is None}
+    skinned = [j for j in range(emd.joint_count) if j not in rigid]
+    part_tris = [(emd.parts[j]["V"] @ R[j].T + T[j])[emd.parts[j]["F"]] for j in range(emd.joint_count)]
+    allp = np.vstack([part_tris[j].reshape(-1, 3) for j in skinned])
     origin = allp.min(0) - 6 * h
     dims = tuple(int(x) for x in np.ceil((allp.max(0) + 6 * h - origin) / h))
-    sdf = [signed_distance(voxelize(t, origin, h, dims), h, t, origin) for t in part_tris]
+    far = np.full(dims, 10 * h, np.float32)
+    sdf = [signed_distance(voxelize(t, origin, h, dims), h, t, origin) if j in skinned else far
+           for j, t in enumerate(part_tris)]
     ys = origin[1] + (np.arange(dims[1]) + 0.5) * h
     Y = ys[None, :, None]
     hem = cfg.get("hem_part")
-    body_parts = list(sdf)
+    keep = set(cfg.get("keep", ()))
+    body_parts = [far if j in keep else x for j, x in enumerate(sdf)]
     hem_d = None
     if hem is not None:
         cut = cfg["hem_cut"]
@@ -696,10 +717,11 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
         hem_d = np.maximum(sdf[hem] + inset, (cut - ov) - Y)
     d = np.min(np.stack(body_parts), 0)
     for j in range(1, emd.joint_count):
-        d = np.minimum(d, smin(body_parts[emd.parent[j]], body_parts[j], blend))
+        if j in skinned and emd.parent[j] in skinned and j not in keep and emd.parent[j] not in keep:
+            d = np.minimum(d, smin(body_parts[emd.parent[j]], body_parts[j], blend))
     # rounding: strong on the body, gentle on the head (keeps the face planes)
     sm = gaussian_filter(d, cfg["round_sigma"])
-    head_w = np.clip((sdf[cfg["head"]] + 20.0) / 60.0, 0.0, 1.0)          # 0 at/inside the head, 1 away from it
+    head_w = np.clip((sdf[cfg["head"]] + 20.0) / 60.0, 0.0, 1.0) if cfg["head"] not in keep else 1.0
     k = cfg["head_round"] + (1 - cfg["head_round"]) * head_w
     d = d + (sm - d) * k
     meshes = []
@@ -721,6 +743,8 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     samp_P, samp_part, samp_tri = [], [], []
     tri_n = []
     for j, tri in enumerate(part_tris):
+        if j not in skinned:
+            continue
         for t, q in enumerate(tri):
             area = 0.5 * np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0]))
             n = int(np.clip(np.sqrt(area) / 8.0, 1, 40))
@@ -734,38 +758,70 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     samp_part = np.concatenate(samp_part)
     samp_tri = np.concatenate(samp_tri)
     tree_all = cKDTree(samp_P)
-    part_trees = [cKDTree(samp_P[samp_part == j]) for j in range(emd.joint_count)]
+    part_trees = [cKDTree(samp_P[samp_part == j]) if j in skinned else None for j in range(emd.joint_count)]
     out_meshes = []
     for name, V, F in meshes:
         N = vertex_normals(V, F)
         fc = V[F].mean(1)
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9)
-        dd, ii = tree_all.query(fc, k=24)
+        dd, ii = tree_all.query(fc, k=64)
         face_part = np.zeros(len(F), np.int64)
         face_tri = np.zeros(len(F), np.int64)
         for f in range(len(F)):
+            # Texture source: the original triangle hit by the line through the
+            # face centre along its normal (cage-style projection, as a baker
+            # does); nearest-point picks the adjacent side near box corners.
+            cands = []
+            seen = set()
+            for s_i in ii[f]:
+                j, t = int(samp_part[s_i]), int(samp_tri[s_i])
+                if (j, t) in seen or (name == "hem" and j != hem) or uvs[j] is None or uvs[j][t] is None:
+                    continue
+                seen.add((j, t))
+                cands.append((j, t))
             best, bp, bt = None, None, None
-            for dist, s_i in zip(dd[f], ii[f]):
-                j, t = samp_part[s_i], samp_tri[s_i]
-                if name == "hem" and j != hem:
-                    continue
-                if uvs[j] is None or uvs[j][t] is None:
-                    continue
+            for j, t in cands:
                 q = part_tris[j][t]
                 tn = np.cross(q[1] - q[0], q[2] - q[0])
-                tn /= max(np.linalg.norm(tn), 1e-9)
-                score = dist + 200.0 * max(0.0, 0.3 - float(tn @ fn[f]))
+                denom = float(tn @ fn[f])
+                if abs(denom) < 1e-9 * max(np.linalg.norm(tn), 1e-9):
+                    continue
+                sdist = float((q[0] - fc[f]) @ tn) / denom
+                if abs(sdist) > 150.0:
+                    continue
+                hit = fc[f] + sdist * fn[f]
+                e1, e2, w = q[1] - q[0], q[2] - q[0], hit - q[0]
+                G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
+                if abs(np.linalg.det(G)) < 1e-9:
+                    continue
+                b1, b2 = np.linalg.solve(G, [w @ e1, w @ e2])
+                if min(b1, b2, 1 - b1 - b2) < -0.02:
+                    continue
+                facing = float(tn @ fn[f]) / max(np.linalg.norm(tn), 1e-9)
+                score = abs(sdist) + (0.0 if facing > 0 else 400.0)
                 if best is None or score < best:
                     best, bp, bt = score, j, t
-            if bp is None:                                   # fall back to the nearest usable triangle
+            if bp is None:                                   # no hit: nearest triangle facing the same way
+                for dist, s_i in zip(dd[f], ii[f]):
+                    j, t = int(samp_part[s_i]), int(samp_tri[s_i])
+                    if (name == "hem" and j != hem) or uvs[j] is None or uvs[j][t] is None:
+                        continue
+                    q = part_tris[j][t]
+                    tn = np.cross(q[1] - q[0], q[2] - q[0])
+                    tn /= max(np.linalg.norm(tn), 1e-9)
+                    score = dist + 200.0 * max(0.0, 0.3 - float(tn @ fn[f]))
+                    if best is None or score < best:
+                        best, bp, bt = score, j, t
+            if bp is None:
                 for s_i in tree_all.query(fc[f], k=200)[1]:
-                    j, t = samp_part[s_i], samp_tri[s_i]
+                    j, t = int(samp_part[s_i]), int(samp_tri[s_i])
                     if uvs[j] is not None and uvs[j][t] is not None and (name != "hem" or j == hem):
                         bp, bt = j, t
                         break
             face_part[f], face_tri[f] = bp, bt
-        # per-corner engine UV by barycentric extrapolation on the chosen triangle
+        # per-corner engine UV: each corner projected along the face normal onto
+        # the source triangle's plane, clamped inside it (stays in its island)
         corner_uv = np.zeros((len(F), 3, 2))
         face_row = np.zeros(len(F), np.int64)
         face_elem = np.zeros(len(F), np.int64)
@@ -774,15 +830,22 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
             e, uv3, row = uvs[j][t]
             q = part_tris[j][t]
             e1, e2 = q[1] - q[0], q[2] - q[0]
+            tn = np.cross(e1, e2)
             G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
             for c in range(3):
-                w = V[F[f, c]] - q[0]
+                pc = V[F[f, c]]
+                denom = float(tn @ fn[f])
+                if abs(denom) > 1e-9:
+                    pc = pc + float((q[0] - pc) @ tn) / denom * fn[f]
+                w = pc - q[0]
                 b1, b2 = np.linalg.solve(G, [w @ e1, w @ e2]) if abs(np.linalg.det(G)) > 1e-9 else (0.0, 0.0)
-                b1, b2 = float(np.clip(b1, -0.6, 1.6)), float(np.clip(b2, -0.6, 1.6))
-                corner_uv[f, c] = uv3[0] + b1 * (uv3[1] - uv3[0]) + b2 * (uv3[2] - uv3[0])
+                bary = np.clip(np.array([1.0 - b1 - b2, b1, b2]), 0.0, None)
+                bary /= max(bary.sum(), 1e-9)
+                corner_uv[f, c] = bary @ uv3
             face_row[f], face_elem[f] = row, e
         # skin weights per vertex
-        D = np.stack([part_trees[j].query(V)[0] for j in range(emd.joint_count)], 1)
+        D = np.stack([part_trees[j].query(V)[0] if part_trees[j] is not None else np.full(len(V), np.inf)
+                      for j in range(emd.joint_count)], 1)
         J = np.zeros((len(V), 4), np.int64)
         W = np.zeros((len(V), 4))
         for vi in range(len(V)):
@@ -794,7 +857,8 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
                 pairs = [(1.0 - a, hem), (a, follow)]
             else:
                 p_ = int(D[vi].argmin())
-                cand = [p_] + ([emd.parent[p_]] if emd.parent[p_] >= 0 else []) + list(emd.children[p_])
+                cand = [q for q in [p_] + ([emd.parent[p_]] if emd.parent[p_] >= 0 else []) + list(emd.children[p_])
+                        if q in skinned]
                 dmin = D[vi, p_]
                 pairs = sorted([(max(0.0, 1.0 - (D[vi, q] - dmin) / band) ** 2, q) for q in cand], reverse=True)
             pairs = [x for x in pairs if x[0] > 1e-3][:4]
@@ -803,7 +867,94 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
                 J[vi, k2], W[vi, k2] = q, wv / tot
         out_meshes.append(dict(name=name, V=V, F=F, N=N, corner_uv=corner_uv, face_row=face_row,
                                face_elem=face_elem, face_part=face_part, J=J, W=W))
+    for j in sorted(keep):
+        out_meshes.append(keep_part_mesh(emd, j, part_tris[j], uvs[j]))
     return dict(meshes=out_meshes, bindR=R, bindT=T, bind_rot=brot, config=cfg)
+
+
+def loop_subdivide(V, F, crease_deg=38.0):
+    """One Loop subdivision step; edges sharper than crease_deg and open
+    boundary edges stay creases (the original parts are not always closed)."""
+    V = np.asarray(V, float)
+    F = np.asarray(F, np.int64)
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+    edges = {}
+    for fi, t in enumerate(F):
+        for k in range(3):
+            a, b, c = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+            edges.setdefault((min(a, b), max(a, b)), []).append((fi, c))
+    crease = {}
+    for e, v in edges.items():
+        crease[e] = len(v) != 2 or math.degrees(math.acos(np.clip(fn[v[0][0]] @ fn[v[1][0]], -1, 1))) > crease_deg
+    nbrs = [set() for _ in V]
+    cre = [[] for _ in V]
+    for (a, b), c in crease.items():
+        nbrs[a].add(b)
+        nbrs[b].add(a)
+        if c:
+            cre[a].append(b)
+            cre[b].append(a)
+    newV = np.empty_like(V)
+    for i in range(len(V)):
+        if len(cre[i]) > 2:
+            newV[i] = V[i]
+        elif len(cre[i]) == 2:
+            newV[i] = 0.75 * V[i] + 0.125 * (V[cre[i][0]] + V[cre[i][1]])
+        else:
+            n = max(len(nbrs[i]), 1)
+            beta = (5 / 8 - (3 / 8 + math.cos(2 * math.pi / n) / 4) ** 2) / n
+            newV[i] = (1 - n * beta) * V[i] + beta * V[list(nbrs[i])].sum(0)
+    mid, pts = {}, list(newV)
+    for (a, b), adj in edges.items():
+        p = 0.5 * (V[a] + V[b]) if crease[(a, b)] else 0.375 * (V[a] + V[b]) + 0.125 * (V[adj[0][1]] + V[adj[1][1]])
+        mid[(a, b)] = len(pts)
+        pts.append(p)
+    out = []
+    for a, b, c in F:
+        ab, bc, ca = mid[(min(a, b), max(a, b))], mid[(min(b, c), max(b, c))], mid[(min(c, a), max(c, a))]
+        out += [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]
+    return np.array(pts), np.array(out, np.int64)
+
+
+def keep_part_mesh(emd, j, tris, uv_rows):
+    """An original part kept as it is (exact per-triangle UVs), smoothed by one
+    crease-preserving Loop subdivision; fully weighted to its own joint."""
+    part = emd.parts[j]
+    V0 = np.vstack([tris[t] for t in range(len(tris))]).reshape(-1, 3)
+    # weld the corner positions back into shared vertices (bind pose)
+    key = {}
+    Fw = np.zeros((len(tris), 3), np.int64)
+    Vw = []
+    for t in range(len(tris)):
+        for c in range(3):
+            k = tuple(np.round(tris[t][c], 3))
+            if k not in key:
+                key[k] = len(Vw)
+                Vw.append(tris[t][c])
+            Fw[t, c] = key[k]
+    Vw = np.array(Vw)
+    uv = np.array([uv_rows[t][1] for t in range(len(tris))])         # (n,3,2) per corner
+    rows = np.array([uv_rows[t][2] for t in range(len(tris))])
+    elems = np.array([uv_rows[t][0] for t in range(len(tris))])
+    c = Vw.mean(0)
+    vol = np.einsum("ij,ij->i", Vw[Fw[:, 0]] - c, np.cross(Vw[Fw[:, 1]] - c, Vw[Fw[:, 2]] - c)).sum()
+    if vol < 0:                                   # to the outward order the writer expects
+        Fw = Fw[:, [0, 2, 1]]
+        uv = uv[:, [0, 2, 1]]
+    V2, F2 = loop_subdivide(Vw, Fw)
+    uv2 = []
+    for (a, b, cc) in uv:
+        ab, bc, ca = (a + b) / 2, (b + cc) / 2, (cc + a) / 2
+        uv2 += [(a, ab, ca), (ab, b, bc), (ca, bc, cc), (ab, bc, ca)]
+    uv2 = np.array(uv2)
+    N = vertex_normals(V2, F2)
+    J = np.zeros((len(V2), 4), np.int64)
+    J[:, 0] = j
+    W = np.zeros((len(V2), 4))
+    W[:, 0] = 1.0
+    return dict(name=f"part{j}", V=V2, F=F2, N=N, corner_uv=uv2, face_row=np.repeat(rows, 4),
+                face_elem=np.repeat(elems, 4), face_part=np.full(len(F2), j), J=J, W=W)
 
 
 def game_ready_item(gr, R, T, rows, clay_colour=None):
@@ -883,6 +1034,7 @@ def write_r1skin(gr, emd, path):
 
 # -------------------------------------------------------------------- main --
 def clay(item, grey=(0.62, 0.6, 0.57)):
+    grey = grey if grey is not None else (0.62, 0.6, 0.57)
     tris, N, uv, cols, textured = item
     return (tris, N, uv, np.broadcast_to(np.array(grey), cols.shape if not textured else tris.shape).copy(), False)
 
@@ -978,6 +1130,19 @@ def run_all(emd, out, tex, rows, report, args):
     print("wrote", [str(out / n) for n in ("compare-bind.png", "compare-poses.png", "compare-joints.png", "compare-walk.mp4")])
 
 
+def skin_items(emd, gr, R, T, rows, clay_colour=None):
+    """The game-ready skin plus the parts that stay rigid (as the engine draws it)."""
+    covered = set()
+    for m in gr["meshes"]:
+        covered |= set(np.unique(m["J"][m["W"] > 0]).tolist())
+    rest = {j for j in range(emd.joint_count) if j not in covered}
+    items = [game_ready_item(gr, R, T, rows, clay_colour)]
+    if rest:
+        r = rigid_item(emd, R, T, rows, only=rest)
+        items.append(clay(r, clay_colour) if clay_colour is not None else r)
+    return items
+
+
 def run_gameready(emd, out, tex, rows, args):
     from PIL import Image
     import pickle
@@ -1009,12 +1174,13 @@ def run_gameready(emd, out, tex, rows, args):
             seq += [(np.array([0.0, root[1], 0.0]), rot)] * max(1, hold & 0xFF)
         return seq
 
-    R, T = pose(emd, np.array([0.0, -1856.0, 0.0]), gr["bind_rot"])
-    rig, gam = rigid_item(emd, R, T, rows), game_ready_item(gr, R, T, rows)
-    gcl = game_ready_item(gr, R, T, rows, clay_colour=(0.62, 0.6, 0.57))
-    row1 = [label(r.frame([rig], eye34, tgt), f"original: {len(emd.parts)} rigid parts, {sum(len(q['F']) for q in emd.parts)} tris"),
-            label(r.frame([gam], eye34, tgt), f"game-ready skinned: {tris} tris"),
-            label(r.frame([clay(rig)], eye34, tgt), "original (clay)"), label(r.frame([gcl], eye34, tgt), "game-ready (clay)")]
+    R, T = pose(emd, bind_root(emd), gr["bind_rot"])
+    rig = rigid_item(emd, R, T, rows)
+    gam = skin_items(emd, gr, R, T, rows)
+    gcl = skin_items(emd, gr, R, T, rows, clay_colour=(0.62, 0.6, 0.57))
+    row1 = [label(r.frame([rig], eye34, tgt), f"original: {emd.joint_count} rigid parts, {sum(len(q['F']) for q in emd.parts[:emd.joint_count])} tris"),
+            label(r.frame(gam, eye34, tgt), f"game-ready skinned: {tris} tris"),
+            label(r.frame([clay(rig)], eye34, tgt), "original (clay)"), label(r.frame(gcl, eye34, tgt), "game-ready (clay)")]
     Image.fromarray(np.hstack(row1)).save(out / f"{stem}-gameready-bind.png")
     # walk poses, front and rear (the hem), textured
     sheet = []
@@ -1024,7 +1190,7 @@ def run_gameready(emd, out, tex, rows, args):
         R, T = pose(emd, root, rot)
         for eye in (eye34, (-4600, 2100, -5600)):
             sheet.append(np.hstack([label(r.frame([rigid_item(emd, R, T, rows)], eye, tgt), "original"),
-                                    label(r.frame([game_ready_item(gr, R, T, rows)], eye, tgt), "game-ready")]))
+                                    label(r.frame(skin_items(emd, gr, R, T, rows), eye, tgt), "game-ready")]))
     Image.fromarray(np.vstack([np.hstack(sheet[i:i + 2]) for i in range(0, len(sheet), 2)])).save(out / f"{stem}-gameready-poses.png")
     # video: original | game-ready textured | game-ready clay
     frames_dir = out / "frames"
@@ -1037,8 +1203,8 @@ def run_gameready(emd, out, tex, rows, args):
         eye = (7000 * math.sin(ang), 2000, 7000 * math.cos(ang))
         R, T = pose(emd, root, rot)
         img = np.hstack([label(r.frame([rigid_item(emd, R, T, rows)], eye, tgt), "original (rigid parts)"),
-                         label(r.frame([game_ready_item(gr, R, T, rows)], eye, tgt), "game-ready skinned"),
-                         label(r.frame([game_ready_item(gr, R, T, rows, clay_colour=(0.62, 0.6, 0.57))], eye, tgt), "game-ready (clay)")])
+                         label(r.frame(skin_items(emd, gr, R, T, rows), eye, tgt), "game-ready skinned"),
+                         label(r.frame(skin_items(emd, gr, R, T, rows, clay_colour=(0.62, 0.6, 0.57)), eye, tgt), "game-ready (clay)")])
         Image.fromarray(img).save(frames_dir / f"f{k:04d}.png")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(frames_dir / "f%04d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(out / f"{stem}-gameready.mp4")], check=True)

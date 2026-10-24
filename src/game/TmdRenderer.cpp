@@ -693,7 +693,7 @@ void FlushTmdObjects(float poseAlpha)
             float bones[MARNI_MAX_SKIN_BONES][16];
             DWORD tex[MARNI_MAX_SKIN_BONES][16];
             MarniModelView modelView;
-            std::vector<int> entries;
+            std::vector<int> entries, entryJoints;
         };
         std::vector<SkinDraw> skinDraws;
         std::vector<char> skinSkip;
@@ -718,8 +718,10 @@ void FlushTmdObjects(float poseAlpha)
                 if (member.joint == 0) d->lightEntry = i;
                 if (e->objIndex >= 0 && e->objIndex < 16)
                     d->tex[member.joint][e->objIndex] = *(DWORD*)(e->elem + 0x48) != 0 ? *(DWORD*)(e->objData + 0x58) : 0;
-                if (*(float*)(e->objData + 0x68) != 0.0f) d->bad = true;     // translucent: keep the original
+                if (*(float*)(e->objData + 0x68) != 0.0f && (SkinnedEntity_RequiredJoints(member.asset) & (1u << member.joint)))
+                    d->bad = true;     // translucent: keep the original
                 d->entries.push_back(i);
+                d->entryJoints.push_back(member.joint);
             }
             if (!skinDraws.empty()) skinSkip.assign(queued, 0);
             for (SkinDraw& d : skinDraws) {
@@ -761,7 +763,11 @@ void FlushTmdObjects(float poseAlpha)
                 view.centerX = cx; view.centerY = cy; view.nearZ = nearZ;
                 view.unlit = (*(DWORD*)(le->objData + 0x80) & 2) != 0 ? 1 : 0;
                 d.ready = d.maxZ >= nearZ;
-                for (int i : d.entries) skinSkip[i] = 1;   // even when culled: the rigid parts must not reappear
+                // Only the joints the skin covers are replaced (even when culled, so
+                // the rigid parts cannot reappear); others - e.g. the player's
+                // weapon hand, swapped by the weapon file - keep drawing rigid.
+                for (size_t k = 0; k < d.entries.size(); ++k)
+                    if (need & (1u << d.entryJoints[k])) skinSkip[d.entries[k]] = 1;
                 static bool announced = false;
                 if (!announced) {
                     announced = true;

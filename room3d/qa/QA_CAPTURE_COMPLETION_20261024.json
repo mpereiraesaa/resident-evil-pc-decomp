@@ -26,6 +26,7 @@
     "tests_seconds": 0.015,
     "integration_scope": "Actual runtime run loop with fake Wine process: clears command file, transfers to interaction, waits for full capture and passes. No game process launched by unit test.",
     "windows_build": "passed on b578d49 base; no C++ game changes",
-    "native_followup": "v2 correctly failed unplanned door transition/missing four frames; fresh v3 pending after handoff fix"
+    "native_followup": "Chris v3 completed37waypoints in eachmode and185fullcaptures; no skips/void/findings. Separate visual review identifies actor/camera intersection w00-v3; no whole-room acceptance.",
+    "native_receipt": "ROOM5010_V3_CHRIS_WALK_20261024.json"
   }
 }

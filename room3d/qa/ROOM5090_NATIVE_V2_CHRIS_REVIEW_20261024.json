@@ -1,0 +1,112 @@
+{
+  "room": "ROOM5090",
+  "status": "V2 improved but held for further balance",
+  "actor": "Chris",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        9,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        3,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "6dfd187b4fecf533bd7a57ca639f9bcd5f781f731313f62e5e9024671861db9d",
+    "executable_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 139.21,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM5090 eleven-source lighting balance V2; four fixed original cameras plus four free views, frozen actor; no full-room acceptance.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 38,
+    "total": 38
+  },
+  "captures_sha256": {
+    "gameplay-0006.ppm": "01a77ae27782022bb609efeb8228a32b0c94245220668400d3ae1ced7c95b4fd",
+    "gameplay-0010.ppm": "861815d951542f839bb91435a873e82ad4427779bb6b0b5956003cbcaf70f5b1",
+    "gameplay-0014.ppm": "d7c3c49dddbc85487a31bb75c3487659e5981c237e0a819e579fca7ed8cc01ca",
+    "gameplay-0018.ppm": "b6b8ed01dd59490d9d23039776051fd533133c9ae085c75fd45bf0011f4d465d",
+    "gameplay-0024.ppm": "5d6fb0742d51bc2cfec7280d0fd3273e5d1b83fd2719d0f8be71a1ba8c4808e3",
+    "gameplay-0028.ppm": "3944edbd8bb2ad8240512f73996a2c592578b29f36892f483523f340dc7fe56f",
+    "gameplay-0032.ppm": "974e34c97575891995942e378fd4d220f61c09d754cc5ff578b3e78909590080",
+    "gameplay-0036.ppm": "12bebb3640154747ff35803d7668f34bc921fd8dd34c95538b1ed72039344262"
+  },
+  "visual": [
+    "All four switchable original cameras and four free source views reviewed full-size.",
+    "Ceiling proxy broadens the camera1 upper-wall red-channel mean from 38.77 to 44.91; the original is 62.94 in approximately corresponding crops (native 480,40..960,280; source 120,10..240,70). The source warm hotspot remains too weak.",
+    "Desk stays dark around the opaque iron lamp head and plain white printer; the source camera2/4 shows a brighter local desk pool."
+  ],
+  "telemetry": {
+    "idle_emitted_maxima_ms": [
+      32.89,
+      19.45,
+      23.1,
+      18.21,
+      18.77,
+      18.17
+    ],
+    "idle_max_excluding_first_ms": 23.1,
+    "ready_lines": [
+      "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=72.0 ms render_calls=3",
+      "[room3d] texture stream ready: 18 full textures, failures=0 render_calls=135 elapsed=2860.6 max_tick=6.93 allocate=0.01 rows=4.33 publish=0.01 ms"
+    ]
+  },
+  "scope": "Lighting component only; moving max tick and full-room/story review pending."
+}

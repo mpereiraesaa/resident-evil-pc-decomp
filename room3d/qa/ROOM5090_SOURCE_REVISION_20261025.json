@@ -1,5 +1,5 @@
 {
-  "status": "ROOM5090/5091 revised source lighting accepted; owner source publication and install pending",
+  "status": "ROOM5090/5091 revised source lighting accepted on published source; install pending",
   "owner_obj_sha256": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
   "profile_sha256": "432553221e8b034be7e4d9a17d0ccbd5ee77b0277646ae108e3d9619a391e5a3",
   "source_proof": [
@@ -147,5 +147,8 @@
     "last_gpu": "[gpu-profile] samples=60 total 3.533 max 4.167 ms; setup 0.025 prepass 0.014 room 2.696 models 0.412 fog-low 0.000 fog-composite 0.007 tone 0.168 ui 0.002 smaa 0.209",
     "capture": false
   },
-  "remaining": "Owner source commit to main, lighting publication/install, full story route and whole-room DoD."
+  "remaining": "Owner source commit to main, lighting publication/install, full story route and whole-room DoD.",
+  "source_main_commit": "a62f7df7",
+  "postmerge_export_sha256": "31462b342a204ef0484c07b811ec215e99cbf32766d4f93249c2418e21b39326",
+  "postmerge_checks": "7 mansion-lighting, 9 deployment, 8 source-light, 1 bake-cache tests; platform boundary; owner source a62f7df7 Windows build/full suite; no game/project code difference."
 }

@@ -1,0 +1,267 @@
+{
+  "status": "source-bound operating-lens revision; bake/native review pending",
+  "owner_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
+  "profile_sha256": "da2ccccc4765277af0bfcf093a4d885fae1218d7a2534ffc5f51f5cd02c3e742",
+  "source_proof": [
+    {
+      "old_ref": "object.66.tube.0.0",
+      "new_ref": "object.91.tube.0.0",
+      "object": "object.91",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.66.tube.0.1",
+      "new_ref": "object.91.tube.0.1",
+      "object": "object.91",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.66.tube.0.2",
+      "new_ref": "object.91.tube.0.2",
+      "object": "object.91",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.66.tube.1.0",
+      "new_ref": "object.91.tube.1.0",
+      "object": "object.91",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.66.tube.1.1",
+      "new_ref": "object.91.tube.1.1",
+      "object": "object.91",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.66.tube.1.2",
+      "new_ref": "object.91.tube.1.2",
+      "object": "object.91",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.67.tube.0.0",
+      "new_ref": "object.92.tube.0.0",
+      "object": "object.92",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.67.tube.0.1",
+      "new_ref": "object.92.tube.0.1",
+      "object": "object.92",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.67.tube.0.2",
+      "new_ref": "object.92.tube.0.2",
+      "object": "object.92",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.67.tube.1.0",
+      "new_ref": "object.92.tube.1.0",
+      "object": "object.92",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.67.tube.1.1",
+      "new_ref": "object.92.tube.1.1",
+      "object": "object.92",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.67.tube.1.2",
+      "new_ref": "object.92.tube.1.2",
+      "object": "object.92",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.80.tube.0.0",
+      "new_ref": "object.107.tube.0.0",
+      "object": "object.107",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.80.tube.0.1",
+      "new_ref": "object.107.tube.0.1",
+      "object": "object.107",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.80.tube.0.2",
+      "new_ref": "object.107.tube.0.2",
+      "object": "object.107",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.80.tube.1.0",
+      "new_ref": "object.107.tube.1.0",
+      "object": "object.107",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.80.tube.1.1",
+      "new_ref": "object.107.tube.1.1",
+      "object": "object.107",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.80.tube.1.2",
+      "new_ref": "object.107.tube.1.2",
+      "object": "object.107",
+      "material": "glow",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.1.lens.0",
+      "new_ref": "object.1.lens.0",
+      "object": "object.1",
+      "material": "glow.red",
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "old_ref": "object.1.lens.1",
+      "new_ref": "object.1.lens.1",
+      "object": "object.1",
+      "material": "glow.red",
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "old_ref": "object.1.lens.2",
+      "new_ref": "object.1.lens.2",
+      "object": "object.1",
+      "material": "glow.red",
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "old_ref": "object.3.lens.0",
+      "new_ref": "object.3.lens.0",
+      "object": "object.3",
+      "material": "glow.green",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.3.lens.1",
+      "new_ref": "object.3.lens.1",
+      "object": "object.3",
+      "material": "glow.green",
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.3.lens.2",
+      "new_ref": "object.3.lens.2",
+      "object": "object.3",
+      "material": "glow.green",
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.wallwash",
+      "source": "object.3/glow.green",
+      "proxy_clearance": 10178.0,
+      "first_object": "wall.10"
+    },
+    {
+      "old_ref": "object.70.underside.0",
+      "new_ref": "object.97.lens.0",
+      "object": "object.97",
+      "material": "glow",
+      "surface": [
+        24380.0,
+        -3388.0,
+        7486.0
+      ],
+      "at": [
+        24380.0,
+        -3386.0,
+        7486.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.70.underside.1",
+      "new_ref": "object.97.lens.1",
+      "object": "object.97",
+      "material": "glow",
+      "surface": [
+        24130.0,
+        -3388.0,
+        7486.0
+      ],
+      "at": [
+        24130.0,
+        -3386.0,
+        7486.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.70.underside.2",
+      "new_ref": "object.97.lens.2",
+      "object": "object.97",
+      "material": "glow",
+      "surface": [
+        24630.0,
+        -3388.0,
+        7486.0
+      ],
+      "at": [
+        24630.0,
+        -3386.0,
+        7486.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.70.underside.3",
+      "new_ref": "object.97.lens.3",
+      "object": "object.97",
+      "material": "glow",
+      "surface": [
+        24380.0,
+        -3388.0,
+        7236.0
+      ],
+      "at": [
+        24380.0,
+        -3386.0,
+        7236.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "old_ref": "object.70.underside.4",
+      "new_ref": "object.97.lens.4",
+      "object": "object.97",
+      "material": "glow",
+      "surface": [
+        24380.0,
+        -3388.0,
+        7736.0
+      ],
+      "at": [
+        24380.0,
+        -3386.0,
+        7736.0
+      ],
+      "source_offset": 2.0
+    }
+  ],
+  "lights": 30
+}

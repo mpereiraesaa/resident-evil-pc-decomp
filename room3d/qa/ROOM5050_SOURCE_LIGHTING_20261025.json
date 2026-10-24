@@ -1,0 +1,598 @@
+{
+  "status": "private source-bound 46-sample candidate; native review pending",
+  "owner_obj_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
+  "owner_cameras_sha256": "46fb209ab6b3b6466c936648cb805c9c5faad29c91a452381a5a03fc40f282d4",
+  "owner_reading_sha256": "432b872f4d6d29185d1db4dc5cd7bc9b1d3f82afae69e57e163fc6452ae98bb9",
+  "profile_sha256": "d5b92cc54b7181c7be01c237c91b411bd1aae692dec067f49a8f8e4447f70a59",
+  "lights_sha256": "3e4bad0d091d0110dba3cb3a890c76e2ae5a84b4cbb5b911e2e7a5aec5dae699",
+  "source_proof": [
+    {
+      "ref": "object.44.panel.0",
+      "owner": "object.44",
+      "material": "glow",
+      "triangle": 10070,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        18623.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.44.panel.1",
+      "owner": "object.44",
+      "material": "glow",
+      "triangle": 10071,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        19019.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.44.panel.2",
+      "owner": "object.44",
+      "material": "glow",
+      "triangle": 10071,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        19415.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.47.panel.0",
+      "owner": "object.47",
+      "material": "glow",
+      "triangle": 10114,
+      "surface": [
+        3318.0,
+        -6639.999900274278,
+        2064.999945737475
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.47.panel.1",
+      "owner": "object.47",
+      "material": "glow",
+      "triangle": 10115,
+      "surface": [
+        3714.0,
+        -6639.999900274278,
+        2064.999945737475
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.47.panel.2",
+      "owner": "object.47",
+      "material": "glow",
+      "triangle": 10115,
+      "surface": [
+        4110.0,
+        -6639.999900274278,
+        2064.999945737475
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.50.panel.0",
+      "owner": "object.50",
+      "material": "glow",
+      "triangle": 10182,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        5204.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.50.panel.1",
+      "owner": "object.50",
+      "material": "glow",
+      "triangle": 10183,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        5600.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.50.panel.2",
+      "owner": "object.50",
+      "material": "glow",
+      "triangle": 10183,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        5996.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.53.panel.0",
+      "owner": "object.53",
+      "material": "glow",
+      "triangle": 10238,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        9189.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.53.panel.1",
+      "owner": "object.53",
+      "material": "glow",
+      "triangle": 10239,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        9585.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.53.panel.2",
+      "owner": "object.53",
+      "material": "glow",
+      "triangle": 10239,
+      "surface": [
+        2592.999945737475,
+        -6639.999900274278,
+        9981.0
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.56.panel.0",
+      "owner": "object.56",
+      "material": "glow",
+      "triangle": 10290,
+      "surface": [
+        15653.0,
+        -6639.999900274278,
+        4109.000054262525
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.56.panel.1",
+      "owner": "object.56",
+      "material": "glow",
+      "triangle": 10291,
+      "surface": [
+        16049.0,
+        -6639.999900274278,
+        4109.000054262525
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.56.panel.2",
+      "owner": "object.56",
+      "material": "glow",
+      "triangle": 10291,
+      "surface": [
+        16445.0,
+        -6639.999900274278,
+        4109.000054262525
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.59.panel.0",
+      "owner": "object.59",
+      "material": "glow",
+      "triangle": 10342,
+      "surface": [
+        16757.0,
+        -6639.999900274278,
+        2064.999945737475
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.59.panel.1",
+      "owner": "object.59",
+      "material": "glow",
+      "triangle": 10343,
+      "surface": [
+        17153.0,
+        -6639.999900274278,
+        2064.999945737475
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.59.panel.2",
+      "owner": "object.59",
+      "material": "glow",
+      "triangle": 10343,
+      "surface": [
+        17549.0,
+        -6639.999900274278,
+        2064.999945737475
+      ],
+      "source_offset": 2.00012826186037
+    },
+    {
+      "ref": "object.62.panel.0",
+      "owner": "object.62",
+      "material": "glow",
+      "triangle": 10394,
+      "surface": [
+        23135.000277341795,
+        -6639.999490290756,
+        2904.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.62.panel.1",
+      "owner": "object.62",
+      "material": "glow",
+      "triangle": 10395,
+      "surface": [
+        23135.000277341795,
+        -6639.999490290756,
+        3300.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.62.panel.2",
+      "owner": "object.62",
+      "material": "glow",
+      "triangle": 10395,
+      "surface": [
+        23135.000277341795,
+        -6639.999490290756,
+        3696.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.65.panel.0",
+      "owner": "object.65",
+      "material": "glow",
+      "triangle": 10446,
+      "surface": [
+        20838.999722658205,
+        -6639.999490290756,
+        10643.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.65.panel.1",
+      "owner": "object.65",
+      "material": "glow",
+      "triangle": 10447,
+      "surface": [
+        20838.999722658205,
+        -6639.999490290756,
+        11039.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.65.panel.2",
+      "owner": "object.65",
+      "material": "glow",
+      "triangle": 10447,
+      "surface": [
+        20838.999722658205,
+        -6639.999490290756,
+        11435.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.68.panel.0",
+      "owner": "object.68",
+      "material": "glow",
+      "triangle": 10498,
+      "surface": [
+        23135.000277341795,
+        -6639.999490290756,
+        10693.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.68.panel.1",
+      "owner": "object.68",
+      "material": "glow",
+      "triangle": 10499,
+      "surface": [
+        23135.000277341795,
+        -6639.999490290756,
+        11089.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.68.panel.2",
+      "owner": "object.68",
+      "material": "glow",
+      "triangle": 10499,
+      "surface": [
+        23135.000277341795,
+        -6639.999490290756,
+        11485.0
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.71.panel.0",
+      "owner": "object.71",
+      "material": "glow",
+      "triangle": 10542,
+      "surface": [
+        17607.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.71.panel.1",
+      "owner": "object.71",
+      "material": "glow",
+      "triangle": 10543,
+      "surface": [
+        18003.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.71.panel.2",
+      "owner": "object.71",
+      "material": "glow",
+      "triangle": 10543,
+      "surface": [
+        18399.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.74.panel.0",
+      "owner": "object.74",
+      "material": "glow",
+      "triangle": 10594,
+      "surface": [
+        13237.0,
+        -6639.999490290756,
+        17526.999722658205
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.74.panel.1",
+      "owner": "object.74",
+      "material": "glow",
+      "triangle": 10595,
+      "surface": [
+        13633.0,
+        -6639.999490290756,
+        17526.999722658205
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.74.panel.2",
+      "owner": "object.74",
+      "material": "glow",
+      "triangle": 10595,
+      "surface": [
+        14029.0,
+        -6639.999490290756,
+        17526.999722658205
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.77.panel.0",
+      "owner": "object.77",
+      "material": "glow",
+      "triangle": 10646,
+      "surface": [
+        8877.0,
+        -6639.999490290756,
+        17526.999722658205
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.77.panel.1",
+      "owner": "object.77",
+      "material": "glow",
+      "triangle": 10647,
+      "surface": [
+        9273.0,
+        -6639.999490290756,
+        17526.999722658205
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.77.panel.2",
+      "owner": "object.77",
+      "material": "glow",
+      "triangle": 10647,
+      "surface": [
+        9669.0,
+        -6639.999490290756,
+        17526.999722658205
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.80.panel.0",
+      "owner": "object.80",
+      "material": "glow",
+      "triangle": 10698,
+      "surface": [
+        13290.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.80.panel.1",
+      "owner": "object.80",
+      "material": "glow",
+      "triangle": 10699,
+      "surface": [
+        13686.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.80.panel.2",
+      "owner": "object.80",
+      "material": "glow",
+      "triangle": 10699,
+      "surface": [
+        14082.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.83.panel.0",
+      "owner": "object.83",
+      "material": "glow",
+      "triangle": 10750,
+      "surface": [
+        8288.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.83.panel.1",
+      "owner": "object.83",
+      "material": "glow",
+      "triangle": 10751,
+      "surface": [
+        8684.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.83.panel.2",
+      "owner": "object.83",
+      "material": "glow",
+      "triangle": 10751,
+      "surface": [
+        9080.0,
+        -6639.999490290756,
+        19985.000277341795
+      ],
+      "source_offset": 1.9992704603289992
+    },
+    {
+      "ref": "object.1.exit.0",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 7123,
+      "surface": [
+        16350.0,
+        -4040.0,
+        4240.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.1.exit.1",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 7122,
+      "surface": [
+        16650.0,
+        -4040.0,
+        4240.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.1.exit.wallwash",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 7122,
+      "surface": [
+        16550.0,
+        -4040.0,
+        4240.0
+      ],
+      "source_offset": 250.0,
+      "purpose": "bounded green lens spill onto adjacent wall"
+    },
+    {
+      "ref": "object.1.exit.left_bounce",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 7122,
+      "surface": [
+        16550.0,
+        -4040.0,
+        4240.0
+      ],
+      "source_offset": 831.0836299675262,
+      "purpose": "bounded source-visible green/yellow wall bounce"
+    }
+  ],
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC5050.pak",
+      "sha256": "6e1c4f62bc7448b5ac7c384c015952f3ac32edcd9b691aa599bbfe9f1e29972b"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5051.pak",
+      "sha256": "611b2c08715fe39b78a66fa606fe216539282a60abbf35584076772d312dcd26"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5052.pak",
+      "sha256": "ebecc917dff022895fc2217bbe04527a81c35ef8a129a4db83ba927010922efb"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5053.pak",
+      "sha256": "e696f08a20ac5eb524a0ff64c0d0d459cf96b54b0716b8adec0666562a2b76c2"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5054.pak",
+      "sha256": "04413525377a88fb231aadceec265275241a9ec8cfe4e3e584487c3b7f661f21"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5055.pak",
+      "sha256": "686b2b5295010134f6cb84afd799bbfe26584da6a2c903b04eaa7e532489b383"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5056.pak",
+      "sha256": "f7d7dda9174ddeed7f483478f7c9d34a685eb49df3acd90a9fca11aaac414542"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5057.pak",
+      "sha256": "98c512926fee115c011739b317b4bb8712e75c371899117ffe0638525b8465d1"
+    }
+  ]
+}

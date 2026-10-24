@@ -18,14 +18,15 @@ seed = 5090
 # black enamel desk, green chair, cardboard boxes. Pictures
 # (build/texgen/room5090.py): the door (cam 0), the EXCITE! 1998 pin-up hung
 # crooked (cam 3; the same words in the USA original) over the wall's own
-# texture round it, the cork board (cam 2), the west wall vent (cam 1).
+# texture round it, the west wall vent (cam 1); the board over the desk is
+# golden-walnut plywood (its picture carried the art's lamp pool and lamp head).
 static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
-[[exemplar]]        # walls: stained ochre-grey concrete (cams 0-4)
-material = "concrete"
-texture = "lab-wall-ochre"
+[[exemplar]]        # walls: stained ochre-grey concrete, blotched (cams 0-4; lab-wall-ochre
+material = "concrete"  # read smoother than the original in Codex's lit review)
+texture = "lab-wall-ochre-mottle"
 tile = 3000
 gain = 0.62
 contrast = 1.0
@@ -37,7 +38,7 @@ gain = 0.55
 contrast = 0.9
 [[exemplar]]        # the ceiling, dark
 material = "concrete.ceiling"
-texture = "lab-wall-ochre"
+texture = "lab-wall-ochre-mottle"
 tile = 3000
 gain = 0.3
 contrast = 0.5
@@ -67,7 +68,13 @@ material = "iron"
 texture = "black-enamel"
 tile = 800
 gain = 1.2
-[[exemplar]]        # the printer: off-white (cam 4)
+[[exemplar]]        # the printer's body: blue-grey (cam 2)
+material = "steel.printer"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 1.25
+contrast = 0.15
+[[exemplar]]        # the printer's paper: off-white (cam 4)
 material = "plastic"
 texture = "lab-wall"
 tile = 1500
@@ -106,11 +113,11 @@ texture = "lab-wall-ochre"
 tile = 1500
 gain = 0.6
 contrast = 0.3
-[[exemplar]]        # behind the cork picture
-material = "plaster.cork"
-texture = "lab-rust"
+[[exemplar]]        # the board over the desk: warm plywood (cam 2; its rectified picture carried
+material = "plaster.cork"   # the art's lamp pool and the lamp's head, so a library wood instead)
+texture = "golden-walnut"
 tile = 1500
-gain = 0.9
+gain = 0.8
 [[exemplar]]        # behind the poster picture
 material = "painting.poster"
 texture = "lab-wall-ochre"
@@ -187,19 +194,34 @@ kind = "box"
 box = [11600, 2100, 12400, 3100]
 top = -870
 material = "iron"
-[[object]]          # printer and lamp on the desk
+[[object]]          # printer on the desk (cam 2): a blue-grey body, a dark paper slot, paper on top
 kind = "box"
 box = [10500, 2400, 11200, 2900]
 top = -1250
 bottom = -950
+material = "steel.printer"
+omit = []
+[[object]]
+kind = "box"
+box = [10560, 2900, 11140, 2912]
+top = -1160
+bottom = -1110
+material = "glass_dark"
+omit = []
+[[object]]
+kind = "box"
+box = [10620, 2460, 11080, 2760]
+top = -1262
+bottom = -1250
 material = "plastic"
 omit = []
-[[object]]          # the desk lamp (cams 2, 4): a round steel foot, a gooseneck, a shade
-kind = "lathe"
-at = [11800, 2400]
-segments = 16
+[[object]]          # the desk lamp (cams 2, 4): a square steel foot, a stem, a black shade lit at its mouth
+kind = "box"
+box = [11680, 2280, 11920, 2520]
+top = -990
+bottom = -952
 material = "steel"
-profile = [[120, -952], [118, -980], [60, -1000], [12, -1010]]
+omit = []
 [[object]]
 kind = "pipe"
 segments = 16
@@ -221,22 +243,27 @@ from = [11720, -1520, 2640]
 to = [11680, -1470, 2800]
 radius = 70
 material = "iron"
+[[object]]          # its lens, lit (cam 2's white mouth)
+kind = "pipe"
+segments = 16
+from = [11680, -1470, 2800]
+to = [11679, -1469, 2812]
+radius = 60
+material = "glow"
 [[object]]          # green office chair (block 9)
 kind = "chair"
 at = [11300, 3700]
 facing = "north"
 seat = "statue"
 material = "iron"
-[[object]]          # cork board over the desk (cam 2 places it at x 10980-12470, -3760..-2420)
+[[object]]          # the plywood board over the desk (cam 2 places it at x 10980-12470, -3760..-2420)
 kind = "wall_band"
 wall = "south"
 span = [10980, 12470]
 y = [-3760, -2420]
 material = "plaster.cork"
 rail = false
-art = true
-picture = "gh-cork-5090"
-picture_mirror = true         # a south wall
+art = false
 
 [[object]]          # cardboard boxes along the north wall (block 2)
 kind = "box"

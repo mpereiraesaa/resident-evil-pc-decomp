@@ -1,0 +1,25 @@
+{
+  "status": "paired native lighting component accepted; publication and install pending",
+  "v2_profile_sha256": "054bf46aa4f173746ad6bb4a6c6b196dd3d4adaaec23d825cf256c000f253edb",
+  "profile_sha256": "cbff2dc60cfa3aa3ca5ed6c21c4a71d3962b97dc43422be55a18d4977405eb6d",
+  "lights_sha256": "6d5a13583a6e4d7760b02c2070dbf62b356da937a698a09756d8554ecfb72440",
+  "active_lights": 11,
+  "ceiling_roomwash_intensity": 3.0,
+  "desk_underside_intensity": 0.7,
+  "bake": {
+    "triangles": 3752,
+    "cache_key": "3068f578-588e5b2c",
+    "cache_sha256": "b3b549c43da20674caf9890950a8aabebbfd1579de3890907c78660e53160cbe",
+    "cache_bytes": 4505504,
+    "cache_hit_ms": 59.04,
+    "alias_readback_ms": 61.3543,
+    "baker_elf_class": 32
+  },
+  "native": {
+    "chris_steps": "38/38",
+    "jill_steps": "38/38",
+    "chris_idle_emitted_max_excluding_first_ms": 18.54,
+    "jill_idle_emitted_max_excluding_first_ms": 18.36,
+    "scope": "fixed/free source views; capture-free moving max tick and full-room route pending"
+  }
+}

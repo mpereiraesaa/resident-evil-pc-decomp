@@ -1,0 +1,191 @@
+{
+  "status": "14-source desk/moonlight rig on published shade; native source review recorded separately",
+  "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
+  "original_art": [
+    {
+      "pak": "assets/USA/Stage1/RC1190.pak",
+      "sha256": "892f5fa47ee9bac5c0877faf74b4a431091bffe8d8b6d1348fded27a90226ba8",
+      "rgb_sha256": "eaa98ff9669b7fa93ff6677fe6d2b263ca2e96dccde6f53b6464437d555a77e9"
+    },
+    {
+      "pak": "assets/USA/Stage1/RC1191.pak",
+      "sha256": "822f16280d5b29463275c57b13876f3fef7e5ea01b576548f71c2d9b712248a5",
+      "rgb_sha256": "1a812c70877775036d2206a7cc115db2560b3cf36a5001bd1ccd5840282531a0"
+    },
+    {
+      "pak": "assets/USA/Stage1/RC1192.pak",
+      "sha256": "0dfc46056d4a822425408662ccf0a1a686505f9d19dc59dfa85686b103e963ef",
+      "rgb_sha256": "65e985e25159c169baa27df1ed35fc65687b3c71ffd7e2617c82fce68b0acee5"
+    },
+    {
+      "pak": "assets/USA/Stage1/RC1193.pak",
+      "sha256": "4d1bd92a2c4fea678238702c0d62de4db177bdd43e98f0066ecd0d061c4a5deb",
+      "rgb_sha256": "e0d609e225437cdbafa6315239a36688b21d4d07bd108be058a56207a5f570be"
+    }
+  ],
+  "surface_samples": [
+    {
+      "ref": "object.14.bulb.0",
+      "owner": "object.14",
+      "material": "glow",
+      "triangle": 7656,
+      "surface": [
+        4850.0,
+        -1170.0,
+        8750.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.14.bulb.1",
+      "owner": "object.14",
+      "material": "glow",
+      "triangle": 7656,
+      "surface": [
+        4878.0,
+        -1181.9999999999998,
+        8750.0
+      ],
+      "source_offset": 1.9999072089872554
+    },
+    {
+      "ref": "object.14.bulb.2",
+      "owner": "object.14",
+      "material": "glow",
+      "triangle": 7659,
+      "surface": [
+        4822.0,
+        -1181.9999999999998,
+        8750.0
+      ],
+      "source_offset": 1.9999072089872554
+    },
+    {
+      "ref": "object.14.bulb.3",
+      "owner": "object.14",
+      "material": "glow",
+      "triangle": 7657,
+      "surface": [
+        4850.0,
+        -1181.9999999999998,
+        8778.0
+      ],
+      "source_offset": 1.9999072089872554
+    },
+    {
+      "ref": "object.14.bulb.4",
+      "owner": "object.14",
+      "material": "glow",
+      "triangle": 7661,
+      "surface": [
+        4850.0,
+        -1181.9999999999998,
+        8722.0
+      ],
+      "source_offset": 1.9999072089872554
+    },
+    {
+      "ref": "window.0.pane.0",
+      "owner": "window.0",
+      "material": "glass",
+      "triangle": 2561,
+      "surface": [
+        2600.0,
+        -3600.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.0.pane.1",
+      "owner": "window.0",
+      "material": "glass",
+      "triangle": 2556,
+      "surface": [
+        2600.0,
+        -1850.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.0.pane.2",
+      "owner": "window.0",
+      "material": "glass",
+      "triangle": 2573,
+      "surface": [
+        3400.0,
+        -3600.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.0.pane.3",
+      "owner": "window.0",
+      "material": "glass",
+      "triangle": 2568,
+      "surface": [
+        3400.0,
+        -1850.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.0.pane.4",
+      "owner": "window.0",
+      "material": "glass",
+      "triangle": 2585,
+      "surface": [
+        3800.0,
+        -3600.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.0.pane.5",
+      "owner": "window.0",
+      "material": "glass",
+      "triangle": 2580,
+      "surface": [
+        3800.0,
+        -1850.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.1.pane.0",
+      "owner": "window.1",
+      "material": "glass",
+      "triangle": 2949,
+      "surface": [
+        6400.0,
+        -3600.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "window.1.pane.1",
+      "owner": "window.1",
+      "material": "glass",
+      "triangle": 2944,
+      "surface": [
+        6400.0,
+        -1850.0,
+        9096.0
+      ],
+      "source_offset": 2.0
+    }
+  ],
+  "profile_sha256": "5c9b671a16c5c9253844f248ce266c159830ac746e708fcdcd3998c66e97bac0",
+  "lights_sha256": "fd79fdf5b5fb6dcd5c127f9a76d639b01c4fbf70ead63c3f764f6877f0540fa7",
+  "aliases_equal": true,
+  "camera_shades": {
+    "2": 0.008,
+    "3": 0.012
+  }
+}

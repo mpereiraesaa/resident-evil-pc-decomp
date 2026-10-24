@@ -223,6 +223,11 @@ material = "double_door.lab"
 texture = "black-enamel"
 tile = 800
 gain = 1.3
+[[exemplar]]        # the display case's lit back: frosted white panel (cam 1)
+material = "glow.display"
+texture = "lab-lightbox-cool"   # new, build/texgen/lightbox5060.py
+tile = 1500
+gain = 1.0
 [[exemplar]]        # the EXIT lamp housing
 material = "steel.exit"
 texture = "black-enamel"
@@ -277,6 +282,7 @@ statue = [0.20, 0.32, 0.26]
 paper = [0.80, 0.72, 0.52]
 glass_dark = [0.40, 0.54, 0.50]
 "glass_dark.display" = [0.40,0.54,0.50]
+"glow.display" = [0.62,0.69,0.66]
 
 [lighting]
 ambient = [0.15, 0.18, 0.16]
@@ -436,8 +442,8 @@ segments = 32
 # z 10600 (moved 290 along their camera-1 rays' depth from the measured 10600).
 # North wall display: matched neck1 camera1(240,94)/camera2(303,135)
 # intersects at[5513,-2931,10609]. Other necks are camera1 rays atZ10600.
-[[zone]]
-box = [2500,10188,9800,11200]
+[[zone]]            # the display's floor, meeting the room's at z 10600 (overlapping it, the shell
+box = [2500,10600,9800,11200]   # walled the display's front off at z 10188: Codex's ROOM5060 #583)
 floor_along = "x"
 [[object]]
 kind = "box"
@@ -448,7 +454,7 @@ material = "steel.display"
 kind = "panel"
 corners = [[2500,-4200,11180],[2500,-1000,11180],[9800,-1000,11180],[9800,-4200,11180]]
 thickness = 10
-material = "steel.display"
+material = "glow.display"   # the case's back is lit white behind the canisters (cam 1)
 [[object]]
 kind = "box"
 box = [2500,10000,9800,11200]

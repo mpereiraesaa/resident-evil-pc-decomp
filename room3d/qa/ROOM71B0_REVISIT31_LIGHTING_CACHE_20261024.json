@@ -1,0 +1,25 @@
+{
+  "status": "revisit31_cache_installed_verified",
+  "owner_obj_sha256": "804297591b10e189269c29da87183abb8125e3a07dec21039299a71f05ca8f46",
+  "rig_sha256": "1bbcdc14d47fa4762a7f85d8eb606bb9dc6d5345b3638d09f45dd85baeb2b489",
+  "new_cache": "room-v1-3504da52-3b774931.bin",
+  "new_cache_sha256": "51517207c76ac8869c6c48f6c5df98a1c184af347b7b81380ed1fe8341c75c8f",
+  "old_cache_pruned": "8ab9f0a2f933775a1d1d0f04ea0923b559e51005910ab754ee3f6d9219e5bd0e",
+  "backup_pruned_after_verification": true,
+  "native_camera4": {
+    "passed": true,
+    "steps": 10,
+    "total": 10,
+    "mesh_sha256": "804297591b10e189269c29da87183abb8125e3a07dec21039299a71f05ca8f46",
+    "frame_sha256": "ba20b78334b719c34b3cc81615391a67bc89807ae584bb7729041e0adcaedcc1",
+    "final_presented_frame_max_ms": 20.87,
+    "final_presented_over25": [
+      0,
+      121
+    ]
+  },
+  "visual_review": "Corrected door panel is continuous dark rust-brown with dark frame; plaster no longer has heavy long drips. Full-size camera4 checked against RC21B4 original. Lamp/floor pool and no new hard band retained.",
+  "rig_and_provenance_unchanged": true,
+  "source_main_commit": "d9ba04f7",
+  "remaining": "Full story route remains open."
+}

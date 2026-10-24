@@ -1,4 +1,4 @@
-# Private morgue candidate: two dim bunk strips, bright operating strip, door lenses and lamp head.
+# Morgue source revision: operating-lamp lens and shifted fixture IDs.
 inherit = "_MANSION"
 source = "ROOM5070"
 ambient = [0.105, 0.110, 0.108]
@@ -21,8 +21,8 @@ enabled = false
 enabled = false
 
 [[light]]
-ref = "object.66.tube.0.0"
-fixture_ref = "object.66"
+ref = "object.91.tube.0.0"
+fixture_ref = "object.91"
 kind = "strip"
 at = [7895.0, -4868.0, 8633.3330078125]
 color = [0.9, 0.96, 1.0]
@@ -32,8 +32,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.66.tube.0.1"
-fixture_ref = "object.66"
+ref = "object.91.tube.0.1"
+fixture_ref = "object.91"
 kind = "strip"
 at = [7895.0, -4868.0, 9100.0]
 color = [0.9, 0.96, 1.0]
@@ -43,8 +43,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.66.tube.0.2"
-fixture_ref = "object.66"
+ref = "object.91.tube.0.2"
+fixture_ref = "object.91"
 kind = "strip"
 at = [7895.0, -4868.0, 9566.6669921875]
 color = [0.9, 0.96, 1.0]
@@ -54,8 +54,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.66.tube.1.0"
-fixture_ref = "object.66"
+ref = "object.91.tube.1.0"
+fixture_ref = "object.91"
 kind = "strip"
 at = [8105.0, -4868.0, 8633.3330078125]
 color = [0.9, 0.96, 1.0]
@@ -65,8 +65,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.66.tube.1.1"
-fixture_ref = "object.66"
+ref = "object.91.tube.1.1"
+fixture_ref = "object.91"
 kind = "strip"
 at = [8105.0, -4868.0, 9100.0]
 color = [0.9, 0.96, 1.0]
@@ -76,8 +76,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.66.tube.1.2"
-fixture_ref = "object.66"
+ref = "object.91.tube.1.2"
+fixture_ref = "object.91"
 kind = "strip"
 at = [8105.0, -4868.0, 9566.6669921875]
 color = [0.9, 0.96, 1.0]
@@ -87,8 +87,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.67.tube.0.0"
-fixture_ref = "object.67"
+ref = "object.92.tube.0.0"
+fixture_ref = "object.92"
 kind = "strip"
 at = [7895.0, -4868.0, 6033.33349609375]
 color = [0.9, 0.96, 1.0]
@@ -98,8 +98,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.67.tube.0.1"
-fixture_ref = "object.67"
+ref = "object.92.tube.0.1"
+fixture_ref = "object.92"
 kind = "strip"
 at = [7895.0, -4868.0, 6500.0]
 color = [0.9, 0.96, 1.0]
@@ -109,8 +109,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.67.tube.0.2"
-fixture_ref = "object.67"
+ref = "object.92.tube.0.2"
+fixture_ref = "object.92"
 kind = "strip"
 at = [7895.0, -4868.0, 6966.66650390625]
 color = [0.9, 0.96, 1.0]
@@ -120,8 +120,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.67.tube.1.0"
-fixture_ref = "object.67"
+ref = "object.92.tube.1.0"
+fixture_ref = "object.92"
 kind = "strip"
 at = [8105.0, -4868.0, 6033.33349609375]
 color = [0.9, 0.96, 1.0]
@@ -131,8 +131,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.67.tube.1.1"
-fixture_ref = "object.67"
+ref = "object.92.tube.1.1"
+fixture_ref = "object.92"
 kind = "strip"
 at = [8105.0, -4868.0, 6500.0]
 color = [0.9, 0.96, 1.0]
@@ -142,8 +142,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.67.tube.1.2"
-fixture_ref = "object.67"
+ref = "object.92.tube.1.2"
+fixture_ref = "object.92"
 kind = "strip"
 at = [8105.0, -4868.0, 6966.66650390625]
 color = [0.9, 0.96, 1.0]
@@ -153,8 +153,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.80.tube.0.0"
-fixture_ref = "object.80"
+ref = "object.107.tube.0.0"
+fixture_ref = "object.107"
 kind = "strip"
 at = [21395.0, -4868.0, 7533.33349609375]
 color = [0.86, 1.0, 0.92]
@@ -164,8 +164,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.80.tube.0.1"
-fixture_ref = "object.80"
+ref = "object.107.tube.0.1"
+fixture_ref = "object.107"
 kind = "strip"
 at = [21395.0, -4868.0, 8000.0]
 color = [0.86, 1.0, 0.92]
@@ -175,8 +175,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.80.tube.0.2"
-fixture_ref = "object.80"
+ref = "object.107.tube.0.2"
+fixture_ref = "object.107"
 kind = "strip"
 at = [21395.0, -4868.0, 8466.6669921875]
 color = [0.86, 1.0, 0.92]
@@ -186,8 +186,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.80.tube.1.0"
-fixture_ref = "object.80"
+ref = "object.107.tube.1.0"
+fixture_ref = "object.107"
 kind = "strip"
 at = [21605.0, -4868.0, 7533.33349609375]
 color = [0.86, 1.0, 0.92]
@@ -197,8 +197,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.80.tube.1.1"
-fixture_ref = "object.80"
+ref = "object.107.tube.1.1"
+fixture_ref = "object.107"
 kind = "strip"
 at = [21605.0, -4868.0, 8000.0]
 color = [0.86, 1.0, 0.92]
@@ -208,8 +208,8 @@ radius = 35
 flicker = 0.0
 
 [[light]]
-ref = "object.80.tube.1.2"
-fixture_ref = "object.80"
+ref = "object.107.tube.1.2"
+fixture_ref = "object.107"
 kind = "strip"
 at = [21605.0, -4868.0, 8466.6669921875]
 color = [0.86, 1.0, 0.92]
@@ -285,10 +285,10 @@ radius = 40
 flicker = 0.0
 
 [[light]]
-ref = "object.70.underside.0"
-fixture_ref = "object.70"
+ref = "object.97.lens.0"
+fixture_ref = "object.97"
 kind = "lamp"
-at = [24380.0, -3398.0, 7486.0]
+at = [24380.0, -3386.0, 7486.0]
 color = [0.8, 0.96, 0.84]
 intensity = 0.08
 range = 5000
@@ -296,10 +296,10 @@ radius = 80
 flicker = 0.0
 
 [[light]]
-ref = "object.70.underside.1"
-fixture_ref = "object.70"
+ref = "object.97.lens.1"
+fixture_ref = "object.97"
 kind = "lamp"
-at = [24130.0, -3398.0, 7486.0]
+at = [24130.0, -3386.0, 7486.0]
 color = [0.8, 0.96, 0.84]
 intensity = 0.08
 range = 5000
@@ -307,10 +307,10 @@ radius = 80
 flicker = 0.0
 
 [[light]]
-ref = "object.70.underside.2"
-fixture_ref = "object.70"
+ref = "object.97.lens.2"
+fixture_ref = "object.97"
 kind = "lamp"
-at = [24630.0, -3398.0, 7486.0]
+at = [24630.0, -3386.0, 7486.0]
 color = [0.8, 0.96, 0.84]
 intensity = 0.08
 range = 5000
@@ -318,10 +318,10 @@ radius = 80
 flicker = 0.0
 
 [[light]]
-ref = "object.70.underside.3"
-fixture_ref = "object.70"
+ref = "object.97.lens.3"
+fixture_ref = "object.97"
 kind = "lamp"
-at = [24380.0, -3398.0, 7236.0]
+at = [24380.0, -3386.0, 7236.0]
 color = [0.8, 0.96, 0.84]
 intensity = 0.08
 range = 5000
@@ -329,10 +329,10 @@ radius = 80
 flicker = 0.0
 
 [[light]]
-ref = "object.70.underside.4"
-fixture_ref = "object.70"
+ref = "object.97.lens.4"
+fixture_ref = "object.97"
 kind = "lamp"
-at = [24380.0, -3398.0, 7736.0]
+at = [24380.0, -3386.0, 7736.0]
 color = [0.8, 0.96, 0.84]
 intensity = 0.08
 range = 5000

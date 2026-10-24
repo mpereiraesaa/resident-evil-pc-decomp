@@ -1,0 +1,36 @@
+{
+  "status": "ROOM5080/5081 revised lighting installed and verified",
+  "source_main_commit": "8cc02e90",
+  "lighting_main_commit": "f241cc3a",
+  "room": "ROOM5080/5081",
+  "files": {
+    "mods/Stage5/room5080.lights": "79e62c1c39b2c9fe34974f66fff0eda4bdd076e4fbb40e19ab6482462da76dde",
+    "mods/Stage5/room5080.lighting.json": "3fcbde759823cde11e5fa9c3b436c0936c7486cecf63f21b700bf8ed87b3fbf6",
+    "mods/Stage5/room5081.lights": "79e62c1c39b2c9fe34974f66fff0eda4bdd076e4fbb40e19ab6482462da76dde",
+    "mods/Stage5/room5081.lighting.json": "3fcbde759823cde11e5fa9c3b436c0936c7486cecf63f21b700bf8ed87b3fbf6",
+    "lighting-cache/room-v1-82117265-dfc6310b.bin": "a0c678e347be43da559499ead2038e3ad4542cb17cf6425d4c3026e4cc9cbb71"
+  },
+  "owner_source_inputs_sha256": {
+    "mods/Stage5/room5080.obj": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "mods/Stage5/room5080.mtl": "9b80ba20d6ed23c7321a6c9912d8b4010936b7ae08681882fdf5be5ebefcdfd2",
+    "mods/Stage5/room5080.cameras": "decb04816ff32556b9db23baaa35e292f0897457639628be374508c66932097c",
+    "mods/Stage5/room5080.proj": "9a2bbe15e8a3e74cf01df7bb3ea4e6fb1a5925a2777df6cf3c0092e10e85a5ab",
+    "mods/Stage5/room5081.obj": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "mods/Stage5/room5081.cameras": "decb04816ff32556b9db23baaa35e292f0897457639628be374508c66932097c",
+    "mods/Stage5/room5081.proj": "9a2bbe15e8a3e74cf01df7bb3ea4e6fb1a5925a2777df6cf3c0092e10e85a5ab"
+  },
+  "alias_equal": true,
+  "cache_readback": "cached=1 on installed room5081 mesh and lights, 138.325 ms",
+  "previous_cache_pruned": "room-v1-71c79ccf-b3a54f61.bin",
+  "rollback": "RAM backup held through verification, then released",
+  "tests": [
+    "7 mansion-lighting tests",
+    "9 lighting-deployment tests",
+    "8 source-light tests",
+    "1 bake-cache test",
+    "platform boundary"
+  ],
+  "windows_build": "Owner source commit 8cc02e90 passed Windows build; no src/Game.vcxproj/CMakeLists.txt differences from that built source.",
+  "native": "Chris/Jill four original fixed cameras; Chris alarm, EXIT, ceiling close views; capture-free moving final presented max 20.80 ms, 0/121 >25 ms, GPU max 3.656 ms.",
+  "remaining": "Full story route and whole-room DoD remain open."
+}

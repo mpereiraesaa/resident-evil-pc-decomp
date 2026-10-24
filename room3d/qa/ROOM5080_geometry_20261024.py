@@ -5,8 +5,8 @@ import numpy as np
 OBJ_SHA = "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773"
 
 
-def geometry(path):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != OBJ_SHA:
+def geometry(path, expected_sha=OBJ_SHA):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha:
         raise ValueError("ROOM5080 owner OBJ changed: resample the actual surfaces")
     vertices, triangles, owners, materials = [], [], [], []
     owner = material = None

@@ -1,0 +1,82 @@
+{
+  "status": "private V2 lighting component passed both-actor fixed/free views and capture-free motion; installation pending",
+  "room": "ROOM5110/5111",
+  "owner_obj_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+  "rig_sha256": "28a2c4d7ec01ae724d8e5953955048d4ae33aeeba403ba2521b4fe13fe8ee961",
+  "profile_sha256": "953c573a4087a6b7d4d66f230bff1fbc0e730639406545be430a0ffd6e0551f9",
+  "cache_name": "room-v1-4e3b1bc7-8ac8fca5.bin",
+  "cache_sha256": "bb0bf8eb6d44196d9da4f19234164bd31c26540bf8010aed807db05ccb20d24e",
+  "native": {
+    "chris_six_original_four_free": {
+      "passed": true,
+      "steps": [
+        46,
+        46
+      ],
+      "mesh_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+      "capture_sha256": [
+        "11b61181df439071e3946c7144ba5218dda01b0ebaad799915cf23a6363a4314",
+        "ea01edb202f4699d76a244b8526f831d503a4a428e5e2cb69e1ffbd32fa5c9aa",
+        "9d57ef51fa6c063120cf36b498d15cbcfa6f5df0462063cdd65ec9fac6e1bafc",
+        "f81598111277bd0fe6c04ae53ced574ac01c47bc2971e018333b23f009b65a78",
+        "a1e2a570be826c30e86e9799e6d50c28ab0c74296a291b3a48722da65a84bed4",
+        "104072e9e8525811dbb58ace3d46fc6e8f84d2d7eca1813f2455d2f29a8c2759",
+        "7162ce177385bb22a447069fa1d0c35de7721d88556f87f1d6cebb0c9a745dd5",
+        "39db086ab6d461a11c4d8588d328458784dd679a156354a0816bbf0e4a6d8c11",
+        "8ce74d58f84e55bcc2d91153e745e1d1db0c5eeff32ee2ec4a271e814965d725",
+        "286ff69bc707c8534a5c9767ab4875f63fbcea56cb323028beda09974ef6aacb"
+      ],
+      "last_presented": "[profile-frames] ms: p50 16.58 p95 17.83 p99 18.24 max 18.88, over25ms 0/121",
+      "last_gpu": "[gpu-profile] samples=60 total 3.502 max 3.837 ms; setup 0.024 prepass 0.400 room 2.290 models 0.449 fog-low 0.000 fog-composite 0.007 tone 0.149 ui 0.002 smaa 0.181",
+      "last_wall": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:11 game:1 eligible:1 flags:80000000) end=(stage:5 room:11 game:1 eligible:1 flags:80000000) pre_governor_ms=0.643/1.408 governor_render_present_pacing_ms=32.461/34.191 post_governor_tail_ms=0.001/0.001 whole_tick_ms=33.105/34.552 session_class_count=1547 session_count_saturated=0 session_class_max_ms=(96.415,76.933,0.013,96.417)"
+    },
+    "jill_six_original_four_free": {
+      "passed": true,
+      "steps": [
+        46,
+        46
+      ],
+      "mesh_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+      "capture_sha256": [
+        "616a47fd534b64122b9ec1f21a20cc4f7a33b25c7b1c8e981207615110c2d30c",
+        "97978fde79c7f5a60b2c8b65b9e8aba627cd4b498c61743ddbe0c0c77020ea60",
+        "7ea972255b23afbda5ca06462386898afbabba807ad16c5998f94d8410215879",
+        "d2e7684be73ad73453f80b72bf0a984cfc9a89f75e6c67380f7d2fbe04ef5aff",
+        "f8072d04c69ddd5611b9de1ad2bf30ba422081180b2a7bd9076ff619e14fed8d",
+        "479694f1e89c3fe74e77a04598aa12bbdfad8effd9145ac65489c34fafb031c1",
+        "d7c3cf5aa1f04b550ce9d3e165e2144637f07587ac7131bb53c3de8987d8a7e2",
+        "889e674e42f40950dbf8eb2b44780d80c8926a7085b2d7b6d6fd7c0da05d5a4e",
+        "90f52819abd2a6a4440d32b13ebc316122b0dd29346741f4bd10a6a05a906ff8",
+        "e149109855e6b02cd11c8b001050a83dd502dd2db1da06207d667e59b2e76a04"
+      ],
+      "last_presented": "[profile-frames] ms: p50 12.01 p95 32.63 p99 32.72 max 33.11, over25ms 46/122",
+      "last_gpu": "[gpu-profile] samples=60 total 3.446 max 3.524 ms; setup 0.024 prepass 0.400 room 2.320 models 0.364 fog-low 0.000 fog-composite 0.007 tone 0.151 ui 0.002 smaa 0.177",
+      "last_wall": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:11 game:1 eligible:1 flags:80800000) end=(stage:5 room:11 game:1 eligible:1 flags:80800000) pre_governor_ms=0.446/1.054 governor_render_present_pacing_ms=28.056/33.361 post_governor_tail_ms=0.000/0.001 whole_tick_ms=28.502/34.097 session_class_count=1619 session_count_saturated=0 session_class_max_ms=(121.209,143.597,0.004,144.843)"
+    },
+    "chris_capture_free_movement": {
+      "passed": true,
+      "steps": [
+        10,
+        10
+      ],
+      "mesh_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+      "capture_sha256": [],
+      "last_presented": "[profile-frames] ms: p50 16.72 p95 18.27 p99 19.14 max 19.34, over25ms 0/121",
+      "last_gpu": "[gpu-profile] samples=60 total 2.986 max 3.080 ms; setup 0.036 prepass 0.557 room 1.271 models 0.278 fog-low 0.000 fog-composite 0.010 tone 0.382 ui 0.003 smaa 0.449",
+      "last_wall": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:11 game:1 eligible:1 flags:80000000) end=(stage:5 room:11 game:1 eligible:1 flags:80000000) pre_governor_ms=0.578/1.208 governor_render_present_pacing_ms=32.338/34.423 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.917/35.021 session_class_count=835 session_count_saturated=0 session_class_max_ms=(82.354,102.414,0.002,103.287)"
+    },
+    "jill_capture_free_movement": {
+      "passed": true,
+      "steps": [
+        10,
+        10
+      ],
+      "mesh_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+      "last_presented": "[profile-frames] ms: p50 16.56 p95 17.87 p99 17.97 max 19.23, over25ms 0/121",
+      "last_gpu": "[gpu-profile] samples=60 total 2.956 max 3.001 ms; setup 0.037 prepass 0.569 room 1.272 models 0.212 fog-low 0.000 fog-composite 0.010 tone 0.385 ui 0.003 smaa 0.467",
+      "last_wall": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:11 game:1 eligible:1 flags:80800000) end=(stage:5 room:11 game:1 eligible:1 flags:80800000) pre_governor_ms=0.577/1.111 governor_render_present_pacing_ms=32.564/33.421 post_governor_tail_ms=0.000/0.001 whole_tick_ms=33.142/33.989 session_class_count=1183 session_count_saturated=0 session_class_max_ms=(70.998,86.637,0.002,87.278)"
+    }
+  },
+  "visual_review": "All six original cameras and four free views visually checked for both actors. Red lamps and green/aqua doorway pool are visible, with no new hard cross-room shadow band in these views. V3 darker balance was rejected because doorway/machine readability fell without fixing broad wall illumination. Two CRT faces remain opaque pale/white instead of luminous cyan; close free CRT views are partly actor-occluded, but fixed cameras 2/3 and source material show the mismatch. Room owner has been notified.",
+  "scope_limit": "Lighting component only; CRT face material, broad wall finish/contrast, full story route and full-room sign-off remain open."
+}

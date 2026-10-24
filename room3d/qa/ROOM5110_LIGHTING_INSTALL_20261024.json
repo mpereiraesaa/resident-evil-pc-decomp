@@ -1,0 +1,20 @@
+{
+  "status": "installed_verified",
+  "main_source_commit": "0df0777f",
+  "room": "ROOM5110/5111",
+  "owner_obj_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+  "rig_sha256": "28a2c4d7ec01ae724d8e5953955048d4ae33aeeba403ba2521b4fe13fe8ee961",
+  "provenance_sha256": "f219abbf3bd43fac0c84f9830795ae9a3953511dd83face1ff59d459e468d2e6",
+  "cache_name": "room-v1-4e3b1bc7-8ac8fca5.bin",
+  "cache_sha256": "bb0bf8eb6d44196d9da4f19234164bd31c26540bf8010aed807db05ccb20d24e",
+  "files": [
+    "mods/Stage5/room5110.lights",
+    "mods/Stage5/room5110.lighting.json",
+    "mods/Stage5/room5111.lights",
+    "mods/Stage5/room5111.lighting.json",
+    "lighting-cache/room-v1-4e3b1bc7-8ac8fca5.bin"
+  ],
+  "backup_pruned_after_verification": true,
+  "executable_untouched": true,
+  "review": "Lighting component accepted for six original cameras/four free views both actors plus capture-free movement; CRT face material, broad wall source finish and story route remain open."
+}

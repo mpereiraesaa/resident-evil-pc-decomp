@@ -1,0 +1,58 @@
+{
+  "room": "ROOM5070",
+  "case": "wallwash-v4-full-jill",
+  "status": "full lighting view pass for Jill; moving max tick pending",
+  "gameplay": {
+    "steps_passed": 52,
+    "steps_total": 52,
+    "original_cameras": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "free_views": 5,
+    "elapsed_seconds": 184.94,
+    "mesh_sha256": "d6dd8ed097c0ecf8e302f6fa1705e8969cd88a806fd803e06be3aadd8c839d60",
+    "executable_sha256": "59518f576b21886dd8d3a997f20472baaa2220f414622ad6fed52efea2f4fe9e"
+  },
+  "visual": [
+    "Bunk red pool remains local; no green leak from operating cell.",
+    "Green EXIT wall wash remains stable and readable in camera4/free view; no reviewed free-view leak or hard shadow band.",
+    "Source material caveats: EXIT lens is pale mint and lamp head is an opaque disk; owner informed."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.63,
+      "p95": 18.55,
+      "p99": 18.97,
+      "max": 19.29,
+      "over_25": 0,
+      "sample_frames": 121
+    },
+    "texture_stream": {
+      "textures": 21,
+      "failures": 0,
+      "elapsed_ms": 4299.4,
+      "max_tick_ms": 8.35
+    },
+    "cache_hit": true,
+    "note": "Settled idle; moving room max tick pending"
+  },
+  "capture_sha256": {
+    "camera0": "28680435200c02c0cb8cd2df13058c78c02834b630459dd1b163410ca06ebef6",
+    "camera1": "0b268986640072e2320b5420ee5e015a0ec7456bdbbb5c8ad3ac3d825deb77b9",
+    "camera2": "73fc00e4d13c87b58cdbbebcd19b1b78e185bdab738ec9cd5bb363470e7a417d",
+    "camera3": "31cb409b1b5b7ba7e882be26661d8bc4d9185ddca29dd6e13c9730b44f1cd761",
+    "camera4": "72ed3467a67d0eb78384f7745682b168f6cd8865d0931bc59634365afbde87d1",
+    "camera5": "f8c99d804c0b4131b4455f71dd0d1bae0eced91e07cf9576eb71cc12252b0a95",
+    "free0": "83728598ff087334071f46da290b43420532263ec124b7e228af059790b27d28",
+    "free1": "d158917de1b65bff42ad1473a0b09ab98263eae6b914f53991502024358c32a7",
+    "free2": "e184227b38c4ecd5640fca992bc0a13182673af05e50f780ae901ebaf2b78066",
+    "free3": "f15756803c6daff42268940e0b9527f438fe17e48f6e85cbcddfe0bfd1473266",
+    "free4": "d9951966c75f40a7116226a0c0d536b4524fd9ffc5591b77f1995630962c5bd0"
+  },
+  "retention": "Raw native case and temporary contact sheet removed after review and hash receipt."
+}

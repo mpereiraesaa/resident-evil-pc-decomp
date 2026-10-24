@@ -1,0 +1,21 @@
+{
+  "scope": "32-bit 30-light bake/cache readback verified; both actors native lighting views pass",
+  "triangles": 14344,
+  "prepare": {
+    "cache_hit": false,
+    "milliseconds": 11300.3
+  },
+  "readback": {
+    "cache_hit": true,
+    "milliseconds": 62.2646
+  },
+  "profile_sha256": "5199c999e469145c2b323ce1a020352c1bb7212146ffa37ae0498c7eb9d510e0",
+  "obj_sha256": "d6dd8ed097c0ecf8e302f6fa1705e8969cd88a806fd803e06be3aadd8c839d60",
+  "lights_sha256": "25c3cce25a06ee1ed3f8ca70bb3f9e5529e9ca018466e6184da0d40742bd6718",
+  "cache": "build/lighting-lab-5070-current/lighting-cache/room-v1-a97d421b-7ad5f2cc.bin",
+  "cache_sha256": "e9c9383e5c21834b51cf9cbb1d3f5edfbc560eb3e9c19660b6466e3e5ab15e7a",
+  "tool_sha256": "8883e20b0596915c278aa061443cbb7831e77a7016f873ffc707d2053b68d16e",
+  "owner_input_count": 35,
+  "v3_cache_hit_ms": 59.8952,
+  "status": "32-bit 30-light bake/cache readback verified; both actors native lighting views pass"
+}

@@ -1,0 +1,58 @@
+{
+  "room": "ROOM5070",
+  "case": "wallwash-v4-full-chris",
+  "status": "full lighting view pass for Chris; Jill and moving max tick pending",
+  "gameplay": {
+    "steps_passed": 52,
+    "steps_total": 52,
+    "original_cameras": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "free_views": 5,
+    "elapsed_seconds": 184.4,
+    "mesh_sha256": "d6dd8ed097c0ecf8e302f6fa1705e8969cd88a806fd803e06be3aadd8c839d60",
+    "executable_sha256": "59518f576b21886dd8d3a997f20472baaa2220f414622ad6fed52efea2f4fe9e"
+  },
+  "visual": [
+    "Bunk remains dim but readable; local red pool stays near its door.",
+    "Operating room has a green EXIT wall pool similar in shape to RC5074, brighter clinical tiles under the source strip, no reviewed free-view leak or hard shadow band.",
+    "Operating lamp head and pale mint EXIT lens are owner material detail holds."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.63,
+      "p95": 17.71,
+      "p99": 18.0,
+      "max": 19.05,
+      "over_25": 0,
+      "sample_frames": 121
+    },
+    "texture_stream": {
+      "textures": 21,
+      "failures": 0,
+      "elapsed_ms": 3804.0,
+      "max_tick_ms": 7.79
+    },
+    "cache_hit": true,
+    "note": "Settled idle, not capture-free moving room max tick"
+  },
+  "capture_sha256": {
+    "camera0": "b5adf1e952317b9f6f24f5c44cb2ccd675809228736e03b22e4a6911db6ccd95",
+    "camera1": "8cabc310189e7b0b88d495a580bf739cca0f9b130749cdae34d150c066fe64a9",
+    "camera2": "04d171ef2c0b458a59237a7e8e10b322505cf39bd2efa927927858e152b90ba9",
+    "camera3": "31cb409b1b5b7ba7e882be26661d8bc4d9185ddca29dd6e13c9730b44f1cd761",
+    "camera4": "42b5b26f19d0438b85ea863f1b49415cf9471a46eecdb2fb0b44a1f61b1fb993",
+    "camera5": "ab68f1de2de2ff314b2235defe01d13c6f85c576ddafc2b6781f566af486f739",
+    "free0": "ae1081883a2ac5fdde94b5c5a2621aa0ddadf539353b88189ff9d40afdc4cfb0",
+    "free1": "9b7a5cc703268cd9785bd03d47e317a7495fa33e3309f2b6d52fe78d5a1c19e7",
+    "free2": "56251a14255f7d56787dd3756d2415b429fc4d486ec05fd1579a9a4fa1d9f686",
+    "free3": "a8c3fe25d8830a21696c76b047d48e9a309bd5e7bd96f803313774d385ca3673",
+    "free4": "a0f50c81bb1c4f2b2dc3bbd1b300ef582fc3cf03042daae1cff07c33616de9e8"
+  },
+  "retention": "Raw native case and temporary contact sheet removed after review and hash receipt."
+}

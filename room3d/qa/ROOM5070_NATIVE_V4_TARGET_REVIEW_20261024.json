@@ -1,0 +1,44 @@
+{
+  "room": "ROOM5070",
+  "case": "wallwash-v4-target-chris",
+  "status": "targeted green wall wash accepted; full both-actor review pending",
+  "gameplay": {
+    "steps_passed": 16,
+    "steps_total": 16,
+    "original_camera": [
+      4
+    ],
+    "free_exit_view": 1,
+    "elapsed_seconds": 90.13
+  },
+  "visual": [
+    "Source-linked 798-unit EXIT fill adds a clear green pool to the wall/door in camera4 and free EXIT view; no visible light leak or hard edge in these views.",
+    "Lens remains pale mint and lamp head remains opaque; owner informed for source material pass."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.68,
+      "p95": 17.9,
+      "p99": 19.3,
+      "max": 19.68,
+      "over_25": 0,
+      "sample_frames": 121
+    },
+    "cache_hit": true,
+    "texture_stream": {
+      "textures": 21,
+      "failures": 0,
+      "elapsed_ms": 3871.0,
+      "max_tick_ms": 6.94
+    }
+  },
+  "capture_sha256": {
+    "camera4": "7e134ee90945e884569d681bcc2b29629a3bb614cbf39ad8d8d809e4ba5d8cca",
+    "free_exit": "8ef77022669cf57100eb650d00ebf0c7d7e17601364fe2ea85a2fce2c0a90bd7"
+  },
+  "holds": [
+    "Full six-camera original/free view Chris and Jill",
+    "Story route and moving max frame tick",
+    "Source material nuance from owner"
+  ]
+}

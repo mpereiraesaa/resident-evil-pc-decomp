@@ -1,0 +1,351 @@
+# Private morgue candidate: two dim bunk strips, bright operating strip, door lenses and lamp head.
+inherit = "_MANSION"
+source = "ROOM5070"
+ambient = [0.105, 0.110, 0.108]
+exposure = 1.40
+fog = [0.000001, 0.025, 0.030, 0.030, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[override."light.3"]
+enabled = false
+
+[[light]]
+ref = "object.66.tube.0.0"
+fixture_ref = "object.66"
+kind = "strip"
+at = [7895.0, -4868.0, 8633.3330078125]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.66.tube.0.1"
+fixture_ref = "object.66"
+kind = "strip"
+at = [7895.0, -4868.0, 9100.0]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.66.tube.0.2"
+fixture_ref = "object.66"
+kind = "strip"
+at = [7895.0, -4868.0, 9566.6669921875]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.66.tube.1.0"
+fixture_ref = "object.66"
+kind = "strip"
+at = [8105.0, -4868.0, 8633.3330078125]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.66.tube.1.1"
+fixture_ref = "object.66"
+kind = "strip"
+at = [8105.0, -4868.0, 9100.0]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.66.tube.1.2"
+fixture_ref = "object.66"
+kind = "strip"
+at = [8105.0, -4868.0, 9566.6669921875]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.67.tube.0.0"
+fixture_ref = "object.67"
+kind = "strip"
+at = [7895.0, -4868.0, 6033.33349609375]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.67.tube.0.1"
+fixture_ref = "object.67"
+kind = "strip"
+at = [7895.0, -4868.0, 6500.0]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.67.tube.0.2"
+fixture_ref = "object.67"
+kind = "strip"
+at = [7895.0, -4868.0, 6966.66650390625]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.67.tube.1.0"
+fixture_ref = "object.67"
+kind = "strip"
+at = [8105.0, -4868.0, 6033.33349609375]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.67.tube.1.1"
+fixture_ref = "object.67"
+kind = "strip"
+at = [8105.0, -4868.0, 6500.0]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.67.tube.1.2"
+fixture_ref = "object.67"
+kind = "strip"
+at = [8105.0, -4868.0, 6966.66650390625]
+color = [0.9, 0.96, 1.0]
+intensity = 0.3
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.80.tube.0.0"
+fixture_ref = "object.80"
+kind = "strip"
+at = [21395.0, -4868.0, 7533.33349609375]
+color = [0.86, 1.0, 0.92]
+intensity = 0.8
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.80.tube.0.1"
+fixture_ref = "object.80"
+kind = "strip"
+at = [21395.0, -4868.0, 8000.0]
+color = [0.86, 1.0, 0.92]
+intensity = 0.8
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.80.tube.0.2"
+fixture_ref = "object.80"
+kind = "strip"
+at = [21395.0, -4868.0, 8466.6669921875]
+color = [0.86, 1.0, 0.92]
+intensity = 0.8
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.80.tube.1.0"
+fixture_ref = "object.80"
+kind = "strip"
+at = [21605.0, -4868.0, 7533.33349609375]
+color = [0.86, 1.0, 0.92]
+intensity = 0.8
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.80.tube.1.1"
+fixture_ref = "object.80"
+kind = "strip"
+at = [21605.0, -4868.0, 8000.0]
+color = [0.86, 1.0, 0.92]
+intensity = 0.8
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.80.tube.1.2"
+fixture_ref = "object.80"
+kind = "strip"
+at = [21605.0, -4868.0, 8466.6669921875]
+color = [0.86, 1.0, 0.92]
+intensity = 0.8
+range = 8000
+radius = 35
+flicker = 0.0
+
+[[light]]
+ref = "object.1.lens.0"
+fixture_ref = "object.1"
+kind = "sign"
+at = [11805.0, -4262.0, 1882.0]
+color = [1.0, 0.22, 0.15]
+intensity = 0.25
+range = 5000
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.1.lens.1"
+fixture_ref = "object.1"
+kind = "sign"
+at = [12115.0, -4262.0, 1882.0]
+color = [1.0, 0.22, 0.15]
+intensity = 0.25
+range = 5000
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.1.lens.2"
+fixture_ref = "object.1"
+kind = "sign"
+at = [12425.0, -4262.0, 1882.0]
+color = [1.0, 0.22, 0.15]
+intensity = 0.25
+range = 5000
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.3.lens.0"
+fixture_ref = "object.3"
+kind = "sign"
+at = [20880.0, -4275.0, 2272.0]
+color = [0.35, 1.0, 0.52]
+intensity = 0.45
+range = 6000
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.3.lens.1"
+fixture_ref = "object.3"
+kind = "sign"
+at = [21200.0, -4275.0, 2272.0]
+color = [0.35, 1.0, 0.52]
+intensity = 0.45
+range = 6000
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.3.lens.2"
+fixture_ref = "object.3"
+kind = "sign"
+at = [21520.0, -4275.0, 2272.0]
+color = [0.35, 1.0, 0.52]
+intensity = 0.45
+range = 6000
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.70.underside.0"
+fixture_ref = "object.70"
+kind = "lamp"
+at = [24380.0, -3398.0, 7486.0]
+color = [0.8, 0.96, 0.84]
+intensity = 0.08
+range = 5000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.70.underside.1"
+fixture_ref = "object.70"
+kind = "lamp"
+at = [24130.0, -3398.0, 7486.0]
+color = [0.8, 0.96, 0.84]
+intensity = 0.08
+range = 5000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.70.underside.2"
+fixture_ref = "object.70"
+kind = "lamp"
+at = [24630.0, -3398.0, 7486.0]
+color = [0.8, 0.96, 0.84]
+intensity = 0.08
+range = 5000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.70.underside.3"
+fixture_ref = "object.70"
+kind = "lamp"
+at = [24380.0, -3398.0, 7236.0]
+color = [0.8, 0.96, 0.84]
+intensity = 0.08
+range = 5000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.70.underside.4"
+fixture_ref = "object.70"
+kind = "lamp"
+at = [24380.0, -3398.0, 7736.0]
+color = [0.8, 0.96, 0.84]
+intensity = 0.08
+range = 5000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.3.wallwash"
+fixture_ref = "object.3"
+kind = "sign"
+at = [21200.0, -4120.0, 3070.0]
+color = [0.45, 1.0, 0.55]
+intensity = 1.5
+range = 6000
+radius = 350
+flicker = 0.0

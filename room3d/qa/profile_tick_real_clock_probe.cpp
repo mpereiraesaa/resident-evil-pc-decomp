@@ -10,6 +10,9 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+#ifdef PROFILE_PROBE_REAL_PLATFORM
+DWORD g_CachedWaveOutVolume=0;
+#endif
 static unsigned retained=0, invalid=0, reports=0;
 static unsigned observed=0,sequenceBad=0,nonfiniteBad=0,startAfterEnd=0,beforeAfterEnd=0,afterAfterEnd=0,storedOrderBad=0;
 static double mostNegativeGap=0;
@@ -23,8 +26,7 @@ void ProfileProbeRejected(const ProfileTickSample& s,long double end){
     if(s.beforeGovernor<s.start || s.afterGovernor<s.beforeGovernor)++storedOrderBad;
     double gap=(double)(end-(long double)s.afterGovernor);if(gap<mostNegativeGap)mostNegativeGap=gap;
 }
-BOOL plat_is_debugger_present(){return TRUE;}
-void plat_debug_output(const char* value){
+void ParseProfileLine(const char* value){
     if(std::strstr(value,"[profile-tick-wall]")){
         const char* count=std::strstr(value," count=");if(count)retained+=(unsigned)std::strtoul(count+7,nullptr,10);++reports;
     }
@@ -32,7 +34,11 @@ void plat_debug_output(const char* value){
         const char* count=std::strstr(value,"window=");if(count)invalid+=(unsigned)std::strtoul(count+7,nullptr,10);
     }
 }
+#ifndef PROFILE_PROBE_REAL_PLATFORM
+BOOL plat_is_debugger_present(){return TRUE;}
+void plat_debug_output(const char* value){ParseProfileLine(value);}
 DWORD plat_env_get(const char*,char*,DWORD){return 0;}
+#endif
 static void PauseTail(){const double start=Profile_Now();while(Profile_Now()-start<.02){}}
 void ProfileGlobalsLayout(unsigned* out);
 int main(int argc,char** argv){
@@ -40,8 +46,14 @@ int main(int argc,char** argv){
     const bool off=argc>1 && std::strcmp(argv[1],"off")==0;
 #ifdef _WIN32
     _putenv_s("RE1_PROFILE",off?"0":"1");
+#ifdef PROFILE_PROBE_REAL_PLATFORM
+    _putenv_s("RE1_DEBUGLOG","1");
+#endif
 #else
     setenv("RE1_PROFILE",off?"0":"1",1);
+#ifdef PROFILE_PROBE_REAL_PLATFORM
+    setenv("RE1_DEBUGLOG","1",1);
+#endif
 #endif
     const unsigned direct[]={sizeof(ProfileTickSample),alignof(ProfileTickSample),sizeof(ProfileTickContext),alignof(ProfileTickContext),
         offsetof(ProfileTickSample,phase),offsetof(ProfileTickSample,start),offsetof(ProfileTickSample,beforeGovernor),offsetof(ProfileTickSample,afterGovernor),offsetof(ProfileTickSample,begin),
@@ -52,9 +64,13 @@ int main(int argc,char** argv){
     unsigned short savedCW=0;__asm__ __volatile__("fnstcw %0":"=m"(savedCW));
     if(argc>1 && std::strcmp(argv[1],"precision53")==0){unsigned short cw=(savedCW&~0x300u)|0x200u;__asm__ __volatile__("fldcw %0"::"m"(cw));}
     std::printf("chrono advertised_steady=%d period_num=%u period_den=%u\n",std::chrono::steady_clock::is_steady?1:0,(unsigned)std::chrono::steady_clock::period::num,(unsigned)std::chrono::steady_clock::period::den);
+    const double firstTime=Profile_Now();
     const unsigned n=100000;ProfileTickContext c;c.stage=1;c.room=0x11;c.gameActive=true;c.stableRoom=true;
     for(unsigned i=0;i<n;++i){ProfileTickSample s;Profile_TickBegin(s,c);Profile_TickBeforeGovernor(s,c);if(argc>1 && std::strcmp(argv[1],"gov-delay")==0)PauseTail();Profile_TickAfterGovernor(s,c);if(delay)PauseTail();Profile_TickEnd(s,c);}
     Profile_TickFlushCompleted();
+#ifdef PROFILE_PROBE_REAL_PLATFORM
+    if(FILE* f=std::fopen("re1_debug.log","r")){char line[2048];while(std::fgets(line,sizeof(line),f))ParseProfileLine(line);std::fclose(f);}
+#endif
     std::printf("fail_observer total=%u sequence=%u nonfinite=%u start_gt_end=%u before_gt_end=%u after_gt_end=%u stored_order=%u min_end_minus_after_ms=%.17g\n",observed,sequenceBad,nonfiniteBad,startAfterEnd,beforeAfterEnd,afterAfterEnd,storedOrderBad,mostNegativeGap);
     unsigned reverse=0,equal=0,roundedReverse=0,reverseRoundsEqual=0;double exampleBefore=0,exampleAfter=0,exampleGap=0,minGap=0,maxGap=-DBL_MAX,minRoundedPositive=DBL_MAX;
     for(unsigned i=0;i<n;++i){volatile double before=Profile_Now();const double after=Profile_Now();if(after<before){++reverse;volatile double rounded=after;if(rounded==before)++reverseRoundsEqual;
@@ -62,6 +78,7 @@ int main(int argc,char** argv){
             if(!exampleBefore){exampleBefore=before;exampleAfter=rounded;exampleGap=gap;}}
         if(after==before)++equal;}
     for(unsigned i=0;i<n;++i){volatile double before=Profile_Now();volatile double after=Profile_Now();if(after<before)++roundedReverse;else if(after>before && after-before<minRoundedPositive)minRoundedPositive=after-before;}
+    std::printf("clock_extent first_ms=%.17g last_ms=%.17g\n",firstTime,Profile_Now());
     unsigned short cw=0;__asm__ __volatile__("fnstcw %0":"=m"(cw));
     std::printf("mode=%s attempts=%u retained=%u rejected=%u reports=%u raw_reverse=%u raw_equal=%u rounded_reverse=%u reverse_rounds_equal=%u example_before=%.17g example_rounded_after=%.17g example_gap_ms=%.17g reverse_gap_min_ms=%.17g reverse_gap_max_ms=%.17g rounded_positive_min_ms=%.17g pointer_bits=%u x87_cw=0x%04x\n",argc>1?argv[1]:"tight",n,retained,invalid,reports,reverse,equal,roundedReverse,reverseRoundsEqual,exampleBefore,exampleAfter,exampleGap,minGap,maxGap==-DBL_MAX?0:maxGap,minRoundedPositive==DBL_MAX?0:minRoundedPositive,(unsigned)(sizeof(void*)*8),(unsigned)cw);
 #ifdef _WIN32

@@ -1,0 +1,269 @@
+# Source-positioned emergency tunnel rig. Both actors component-reviewed; moving route/performance are separate gates.
+inherit = "_MANSION"
+source = "ROOM5010"
+ambient = [0.035, 0.040, 0.050]
+exposure = 1.40
+fog = [0.000001, 0.025, 0.030, 0.038, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[override."light.3"]
+enabled = false
+
+[override."light.4"]
+enabled = false
+
+[override."light.5"]
+enabled = false
+
+[[light]]
+ref = "object.18.exposed.sample.0"
+fixture_ref = "object.18"
+kind = "strip"
+at = [27033.333333, -3928, 3500]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.18.exposed.sample.1"
+fixture_ref = "object.18"
+kind = "strip"
+at = [27500, -3928, 3500]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.18.exposed.sample.2"
+fixture_ref = "object.18"
+kind = "strip"
+at = [27966.666667, -3928, 3500]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.19.exposed.sample.0"
+fixture_ref = "object.19"
+kind = "strip"
+at = [18033.333333, -3928, 3500]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.19.exposed.sample.1"
+fixture_ref = "object.19"
+kind = "strip"
+at = [18500, -3928, 3500]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.19.exposed.sample.2"
+fixture_ref = "object.19"
+kind = "strip"
+at = [18966.666667, -3928, 3500]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.20.exposed.sample.0"
+fixture_ref = "object.20"
+kind = "strip"
+at = [14433.333333, -3928, 11000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.20.exposed.sample.1"
+fixture_ref = "object.20"
+kind = "strip"
+at = [14900, -3928, 11000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.20.exposed.sample.2"
+fixture_ref = "object.20"
+kind = "strip"
+at = [15366.666667, -3928, 11000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.21.exposed.sample.0"
+fixture_ref = "object.21"
+kind = "strip"
+at = [9033.333333, -3928, 18000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.21.exposed.sample.1"
+fixture_ref = "object.21"
+kind = "strip"
+at = [9500, -3928, 18000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.21.exposed.sample.2"
+fixture_ref = "object.21"
+kind = "strip"
+at = [9966.666667, -3928, 18000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.22.exposed.sample.0"
+fixture_ref = "object.22"
+kind = "strip"
+at = [7233.333333, -3928, 22000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.22.exposed.sample.1"
+fixture_ref = "object.22"
+kind = "strip"
+at = [7700, -3928, 22000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.22.exposed.sample.2"
+fixture_ref = "object.22"
+kind = "strip"
+at = [8166.666667, -3928, 22000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.23.exposed.sample.0"
+fixture_ref = "object.23"
+kind = "strip"
+at = [5033.333333, -3928, 28000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.23.exposed.sample.1"
+fixture_ref = "object.23"
+kind = "strip"
+at = [5500, -3928, 28000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.23.exposed.sample.2"
+fixture_ref = "object.23"
+kind = "strip"
+at = [5966.666667, -3928, 28000]
+color = [0.84, 0.92, 1.0]
+intensity = 0.40
+range = 8000
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.27.red.sample.0"
+fixture_ref = "object.27"
+kind = "bulb"
+at = [2540, -4130, 28010]
+color = [1.0, 0.08, 0.035]
+intensity = 0.08
+range = 6500
+radius = 25
+flicker = 0.0
+
+[[light]]
+ref = "object.27.red.sample.1"
+fixture_ref = "object.27"
+kind = "bulb"
+at = [2540, -4130, 28150]
+color = [1.0, 0.08, 0.035]
+intensity = 0.08
+range = 6500
+radius = 25
+flicker = 0.0
+
+[[light]]
+ref = "object.27.red.sample.2"
+fixture_ref = "object.27"
+kind = "bulb"
+at = [2400, -4130, 28150]
+color = [1.0, 0.08, 0.035]
+intensity = 0.08
+range = 6500
+radius = 25
+flicker = 0.0
+
+[[light]]
+ref = "object.27.red.sample.3"
+fixture_ref = "object.27"
+kind = "bulb"
+at = [2400, -4130, 28010]
+color = [1.0, 0.08, 0.035]
+intensity = 0.08
+range = 6500
+radius = 25
+flicker = 0.0

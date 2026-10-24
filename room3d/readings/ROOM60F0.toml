@@ -26,6 +26,7 @@ skirting = 180
 cell = 800
 
 [materials]
+"stone.bust" = [0.63, 0.63, 0.60]
 plaster = [0.56, 0.48, 0.34]
 "plaster.dark" = [0.20, 0.18, 0.14]
 "panel.red" = [0.36, 0.12, 0.10]
@@ -247,14 +248,37 @@ height = 1800
 kind = "plant"
 at = [13250, 6700]
 height = 1800
-[[object]]          # bust in the niche at the end of the passage
-kind = "urn"
+# Sculpted classical bust on a pale stepped plinth within the existing
+# passage. The larger camera-fit niche remains part of the separate room pass.
+[[object]]
+kind = "box"
+box = [8810, 18110, 9790, 19090]
+top = -180
+bottom = 0
+material = "stone.bust"
+omit = []
+[[object]]
+kind = "box"
+box = [8880, 18210, 9720, 18990]
+top = -1030
+bottom = -180
+material = "stone.bust"
+omit = []
+[[object]]
+kind = "box"
+box = [8750, 18050, 9850, 19150]
+top = -1200
+bottom = -1030
+material = "stone.bust"
+omit = []
+[[object]]          # original bust niche, RC10F4
+kind = "library_mesh"
+asset = "sculpt-bust-10f0-v4"
 at = [9300, 18600]
-radius = 380
-top = -2600
-pedestal = 700
-pedestal_top = -1200
-material = "iron"
+base = -1200
+height = 1360
+facing = "south"
+material = "stone.bust"
 
 [[sconce]]
 wall = "west"

@@ -1,0 +1,40 @@
+{
+  "status": "private current-main bust V4 component binding; native, full-room materials and story gates open",
+  "branch": "room3d/10f0-sculpt-promote",
+  "parent_main_sha": "c6f4b8105a61a24e0a50a76b74b6dbdaf9c1cf6e",
+  "asset": "assets/room3d-models/sculpt-bust-10f0-v4.npz",
+  "asset_sha256": "fc87d98baf3a44b76846375494ec6cc139fc91f8010b0975f654ef58279e1fb1",
+  "reading_sha256": {
+    "ROOM10F0": "496ace22fb22bc45e8c87377962dd514af8840b212531163fb5bb8c994ff2735",
+    "ROOM60F0": "0c10d88f2407aa759e60521fe2a433ef90d05cacfee356271aa8a1b529c1c017"
+  },
+  "fixed_camera_source": "assets/USA/Stage1/RC10F4.pak",
+  "fixed_camera_source_sha256": "26477d063456f0ac84e2427bb24598cc7fbe15f4a2d7d68e03d8b4492f859a3f",
+  "built_room10f0_obj_sha256": "57d8c5118139e296d3abb76d9d4880d203cb81126de2ea909344f423b71d0a87",
+  "new_object_audit": {
+    "object.25": {
+      "kind": "box",
+      "failures": {}
+    },
+    "object.26": {
+      "kind": "box",
+      "failures": {}
+    },
+    "object.27": {
+      "kind": "box",
+      "failures": {}
+    },
+    "object.28": {
+      "kind": "library_mesh",
+      "failures": {}
+    }
+  },
+  "visual_review": "Fixed camera 4 preview inspected against RC10F4: V4 sculpt and stepped pale plinth are visible in the existing passage, facing toward the camera. Extending the niche to the private full-room z20500 frame exposed an occluding wall on current main; this component binding leaves the current main passage unchanged.",
+  "other_room_objects_audit_failing": 15,
+  "remaining": [
+    "Native fixed and free-camera views for Chris and Jill.",
+    "Both variants and source collision/action clearance.",
+    "The full material/room gate remains open (15 other-object audit failures).",
+    "Install only after tests and Windows build on merged branch."
+  ]
+}

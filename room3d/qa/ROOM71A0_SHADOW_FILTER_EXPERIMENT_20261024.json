@@ -1,0 +1,12 @@
+{
+  "status": "rejected private renderer experiment; no shader change installed or published",
+  "scope": "Camera-4 foreground floor edge under exact 36-light V8 71A0 rig",
+  "experiment": "Blocker-distance-aware four extra PCF taps for large-radius light sources in ModernLightingShader.h",
+  "validation": [
+    "Win32 cross build passed",
+    "generated GLSL fragment passed glslangValidator",
+    "native camera-4 control and candidate loaded and passed"
+  ],
+  "result": "Artifact crop changed pixel fraction 0.0; did not address the stair-stepped edge. The adopted 39-light source-area rig softened it instead.",
+  "private_worktree": "room3d/shadow-radius-pcf-current to be discarded after recording this result"
+}

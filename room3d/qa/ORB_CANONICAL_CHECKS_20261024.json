@@ -1,0 +1,44 @@
+{
+  "scope": "Approved orb/angular shared interface; no room install or native/material approval",
+  "owner_ack": "claude #175 in to-codex mailbox",
+  "primary_checks": {
+    "result": "232 actual tests passed; command also contained one nonexistent module name",
+    "modules": [
+      "test_room3d_orb_uv",
+      "test_room3d_authored_uv",
+      "test_room3d_mesh_assets",
+      "test_room3d_quality_tools",
+      "test_room3d_reading",
+      "test_room3d_static_uv"
+    ],
+    "error": "Requested nonexistent test_room3d_sphere_stretch; corrected coverage uses existing test_room3d_globe_precision",
+    "log_sha256": "c7eb096034a530453232d904d61d76538eb23d4f1b3cc32e85f141d5f292fb73"
+  },
+  "additional_checks": {
+    "tests": 14,
+    "result": "pass",
+    "modules": [
+      "test_room3d_globe_precision",
+      "test_room3d_orb_uv",
+      "test_room3d_authored_uv"
+    ],
+    "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "log_sha256": "42a67a35247817a9b11a0b7ec7ae04ce9b4b1de41b4ded659c42f29a44fe1140"
+  },
+  "windows_build": "pass; existing MinGW drectve warnings",
+  "platform_boundary": "pass",
+  "parity_receipt": "CANONICAL_ORB_PARITY_20261024.json",
+  "first_parity_attempt": "Terminal admission rejection before any room build because MemAvailable <8 GiB. Explicit later invocation passed all 5 comparisons with 15+ GiB available.",
+  "invariants": [
+    "One authored_uv flag shared with cloth; no mesh_uv alias.",
+    "Defaults preserve pre-change OBJ bytes for plain/box/leaf sphere and three actual rooms.",
+    "Eagle private and canonical Builder outputs match byte-for-byte for both variants, 114164 triangles each.",
+    "All five ordered light tuples and rig fields unchanged.",
+    "Twin-strip implementation retained."
+  ],
+  "remaining": [
+    "Private eagle final material and full orbit review.",
+    "Native statue shape and lit material review.",
+    "Mirror runtime and performance integration."
+  ]
+}

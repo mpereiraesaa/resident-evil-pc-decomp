@@ -1,0 +1,59 @@
+{
+  "scope": "Actual canonical Builder/mesh parity before paint/export; no native, material, orbit, final room or performance acceptance",
+  "baseline_commit": "26c5af1",
+  "default_rooms": [
+    {
+      "room": "ROOM1110",
+      "default_mesh_byte_identical": true,
+      "rig_identical": true,
+      "sha256": "f8798a40547cf4c55c1e3d0b418eeb673d8f067f0bfe6947c4414d6b51c56c97",
+      "mem_available_before": 19049136128
+    },
+    {
+      "room": "ROOM1080",
+      "default_mesh_byte_identical": true,
+      "rig_identical": true,
+      "sha256": "69c5742c7987e2413aaf88519035a1f70ef8956ef427396894ddf61ad1a74ec9",
+      "mem_available_before": 18744430592
+    },
+    {
+      "room": "ROOM1060",
+      "default_mesh_byte_identical": true,
+      "rig_identical": true,
+      "sha256": "406fef3aef255780ea7b2b2112b9f2271104a69b5249e12f85bede521e2f7c3a",
+      "mem_available_before": 18399309824
+    }
+  ],
+  "private_eagle_pair": [
+    {
+      "room": "ROOM1110",
+      "actual_mesh_bytes_identical": true,
+      "ordered_rig_identical": true,
+      "lights": 5,
+      "triangles": 114164,
+      "vertices": 229292,
+      "sha256": "ef84422da2f9bf7c4e192af92467bbbccd2ab7613f0ae930737e1113b4f95476",
+      "reading_sha256": "c24a7b71194acc64442d2f6d88d9791d41c31de190520457279863322fe1223c",
+      "mem_available_before": 16339996672
+    },
+    {
+      "room": "ROOM6110",
+      "actual_mesh_bytes_identical": true,
+      "ordered_rig_identical": true,
+      "lights": 5,
+      "triangles": 114164,
+      "vertices": 229292,
+      "sha256": "894547850ef7e150910fa365545ccd2c44efdc4eb4776255528221671e9854c6",
+      "reading_sha256": "b8c2ee5e8d7940e918ec05003ed8e7437d63fd7f3a76ad1a0415544eb500e3ba",
+      "mem_available_before": 19140059136
+    }
+  ],
+  "source_sha256": {
+    "tools/room3d_handmade.py": "ad43c104b2d27ba324b1ac59ac5ba45b7f8425a3203f2c436b770c3f09d4db5a",
+    "tools/room3d_reading.py": "b37bc84b8b3f6e84a8861740a143dc5805d5f9853b63cee8c7867d5f5ed96e39"
+  },
+  "private_source_sha256": {
+    "tools/room3d_handmade.py": "679510e3a705f33800cd0ac039ee66cdd1799df240c5002e769a83e94c150deb",
+    "tools/room3d_reading.py": "8aab65c2647cb2e36aabac151faec2aa12846f67247fc494cbade528b606af23"
+  }
+}

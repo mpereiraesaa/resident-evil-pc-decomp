@@ -256,10 +256,12 @@ class Mesh:
                 continue
             self.rect(origin, eu, ev, lu, lv, material, flip)
 
-    def sphere(self, centre, radius, material, rings=6, segments=10, stretch=1.0, precision=0):
+    def sphere(self, centre, radius, material, rings=6, segments=10, stretch=1.0, precision=0, uv=None):
         """Sphere; scalar stretch is vertical, XYZ stretch makes an ellipsoid."""
         if isinstance(precision, bool) or not isinstance(precision, int) or not 0 <= precision <= 3:
             raise ValueError("globe precision must be an integer from 0 to 3")
+        if uv not in (None, "angular"):
+            raise ValueError("sphere uv must be angular or absent")
         cx, cy, cz = centre
         if isinstance(stretch, (list, tuple)):
             if (len(stretch) != 3 or any(isinstance(v, bool) or not isinstance(v, (int, float))
@@ -290,7 +292,25 @@ class Mesh:
                         ring = [ring[0], ring[1], ring[3]]
                     if precision:
                         ring = [tuple(round(p[k], precision) - self.phase[k] for k in range(3)) for p in ring]
-                    self.poly_away(ring, material, centre)
+                    if uv is None:
+                        self.poly_away(ring, material, centre)
+                    else:
+                        # Explicit angular coordinates; do not replace these
+                        # with the exemplar's per-face world or leaf frame.
+                        u0, u1 = j / segments, (j + 1) / segments
+                        v0, v1 = 1 - i / rings, 1 - (i + 1) / rings
+                        tex = [(u0, v0), (u0, v1), (u1, v1), (u1, v0)]
+                        if i == 0:
+                            tex = [((u0 + u1) / 2, 1.0), tex[1], tex[2]]
+                        elif i == rings - 1:
+                            tex = [tex[0], ((u0 + u1) / 2, 0.0), tex[3]]
+                        p0, p1, p2 = ring[0], ring[1], ring[-1]
+                        normal = unit(cross(tuple(p1[k] - p0[k] for k in range(3)),
+                                            tuple(p2[k] - p0[k] for k in range(3))))
+                        mid = [sum(p[k] for p in ring) / len(ring) for k in range(3)]
+                        if sum(normal[k] * (mid[k] - centre[k]) for k in range(3)) < 0:
+                            normal = tuple(-v for v in normal)
+                        self.emit(ring, tex, material, normal, authored_uv=True)
         finally:
             self._vertex_precision = previous
 

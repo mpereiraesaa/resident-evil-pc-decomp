@@ -2337,6 +2337,16 @@ class Builder:
                 if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
                     raise ValueError(f"{key} must be an integer in {minimum}..{maximum}")
             globe_material = self.use(globe_name)
+            globe_uv = ch.get("globe_uv")
+            if globe_uv not in (None, "angular"):
+                raise ValueError("globe_uv must be angular or absent")
+            if ch.get("style") == "orb":
+                # A source orb has no invented ceiling hub or arms. The
+                # independent _lights_from_kinds path retains the exact rig.
+                for gx, _, gz in self._globes(ch):
+                    mesh.sphere((gx, gy, gz), ch.get("globe_radius", 230), globe_material,
+                                rings=globe_rings, segments=globe_segments, uv=globe_uv)
+                continue
             mesh.cylinder(cx, cz, 22, ceiling, gy - 700, iron, segments=6, caps=False)
             mesh.cylinder(cx, cz, 180, ceiling, ceiling + 60, iron, segments=10)
             hub_top, hub_bottom = gy - 700, gy - 420
@@ -2354,7 +2364,7 @@ class Builder:
                              (max(a[0], b[0]) + 18, max(a[1], b[1]) + 18, max(a[2], b[2]) + 18), iron)
                 mesh.cylinder(gx, gz, 70, gy + 180, gy + 300, brass, segments=8)
                 mesh.sphere((gx, gy, gz), ch.get("globe_radius", 230), globe_material,
-                            rings=globe_rings, segments=globe_segments)
+                            rings=globe_rings, segments=globe_segments, uv=globe_uv)
 
     def column(self, x, z, top, base=None, radius=520, material="stone", square=False,
                pedestal=None, capital="tuscan", recess=None):

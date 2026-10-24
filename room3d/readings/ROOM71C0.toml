@@ -10,6 +10,99 @@ room = "ROOM71C0"
 title = "Kitchen"
 seed = 7112
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# five originals are the reference. Drawn for it: tiles-grimy-71c0 (small
+# white glazed tiles in dark grout, grimed with soft streaks,
+# texgen/tiles71c0.py), concrete-brown-71c0 and steel-olive-71c0
+# (gh-concrete-floor and gh-enamel toned: smooth olive-grey stainless). Reused: gh-red-double-door
+# (the red service door), rusted-iron-red (the elevator cage's grille, as
+# the wrought screens), black-enamel, night-glass, rug-kilim-ivory (the
+# small red mat), stained-ceiling-grey.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: grimy white tiles, dark grout (cams 0-4)
+material = "tiles"
+texture = "tiles-grimy-71c0"
+tile = 2400
+gain = 0.62
+[[exemplar]]        # the darker tiled block faces (cam 3)
+material = "tiles.dark"
+texture = "tiles-grimy-71c0"
+tile = 2400
+gain = 0.2
+[[exemplar]]        # the dark brown concrete floor
+material = "concrete.floor"
+texture = "concrete-brown-71c0"
+tile = 3000
+gain = 0.55
+[[exemplar]]        # the dark ceiling
+material = "concrete.ceiling"
+texture = "stained-ceiling-grey"
+tile = 3000
+gain = 0.35
+[[exemplar]]        # stainless counters, cabinets, hood, fridge, table, trolley
+material = "steel"
+texture = "steel-olive-71c0"
+tile = 1500
+gain = 0.55
+[[exemplar]]        # the range top, the drain grate
+material = "iron"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]
+material = "grating"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]        # the microwave
+material = "enamel"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]        # the glazed shelf unit
+material = "glass_dark"
+texture = "night-glass"
+tile = 800
+gain = 1.6
+[[exemplar]]        # the lockers: pale grey enamel
+material = "plastic"
+texture = "steel-olive-71c0"
+tile = 1200
+gain = 1.1
+[[exemplar]]        # the red crate and the elevator cage
+material = "crate"
+texture = "rusted-iron-red"
+tile = 600
+gain = 0.8
+[[exemplar]]
+material = "grating.cage"
+texture = "rusted-iron-red"
+tile = 600
+gain = 0.8
+[[exemplar]]        # the small red mats
+material = "carpet.mat"
+texture = "rug-kilim-ivory"
+tile = 1500
+gain = 0.8
+[[exemplar]]        # the door frames: dark red-brown wood
+material = "wood"
+texture = "mahogany-red-7170"
+tile = 900
+gain = 0.6
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+[[exemplar]]
+material = "door.red"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -3600
@@ -21,17 +114,22 @@ cornice = 0
 cell = 700
 
 [materials]
-tiles = { color = [0.76, 0.76, 0.70], tile = [2400, 2400], grime = 0.55 }
-"tiles.dark" = { color = [0.40, 0.40, 0.36], tile = [2400, 2400], grime = 0.6 }
-"concrete.floor" = { color = [0.24, 0.21, 0.18], tile = [3000, 3000] }
+tiles = [0.76, 0.76, 0.70]
+"tiles.dark" = [0.40, 0.40, 0.36]
+"concrete.floor" = [0.24, 0.21, 0.18]
+iron = [0.08, 0.08, 0.08]
+grating = [0.10, 0.10, 0.10]
+enamel = [0.08, 0.08, 0.08]
+glass_dark = [0.06, 0.08, 0.10]
 "concrete.ceiling" = [0.16, 0.16, 0.15]
 steel = [0.40, 0.42, 0.38]
+wood = [0.30, 0.12, 0.08]
 door = [0.36, 0.14, 0.08]
 "door.red" = [0.40, 0.12, 0.08]
 "grating.cage" = [0.40, 0.10, 0.08]
 crate = [0.46, 0.14, 0.10]
 plastic = [0.56, 0.56, 0.52]
-"carpet.mat" = { color = [0.56, 0.18, 0.10], motif = [0.80, 0.62, 0.40], tile = [1500, 800] }
+"carpet.mat" = [0.56, 0.18, 0.10]
 
 [lighting]
 ambient = [0.18, 0.18, 0.16]
@@ -48,16 +146,19 @@ box = [19260, 1908, 21096, 11250]
 floor_along = "z"
 wall_materials = { west = "tiles.dark" }
 
-[[door]]            # locked door to the B1 passage
+[[door]]            # locked door to the B1 passage (cam 1): a red-framed leaf
 wall = "south"
 span = [5700, 7300]
 top = -3000
 material = "door.red"
-[[door]]
+art_picture = "gh-red-double-door"
+picture_mirror = true
+[[door]]            # the north-west alcove door (cam 0): dark red-brown
 wall = "east"
 span = [9400, 10900]
 top = -3000
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
 [[door]]            # service elevator cage
 wall = "west"
 line = 19260
@@ -110,23 +211,31 @@ top = -2400
 material = "plastic"
 omit = ["bottom", "west"]
 [[object]]          # steel trolley with the microwave
-kind = "table"
-box = [1850, 5200, 2700, 6900]
+kind = "table"      # (pressed against the wall: no collision stands under it, cam 0)
+box = [1800, 5200, 2150, 6900]
 top = -950
 thickness = 60
 material = "steel"
 [[object]]
 kind = "box"
-box = [1900, 5400, 2600, 6400]
-top = -1450
+box = [1810, 5400, 2140, 6400]
+top = -1350
 bottom = -950
 material = "enamel"
 [[object]]          # glazed shelf unit
 kind = "box"
-box = [1800, 7000, 2400, 8400]
+box = [1800, 7000, 2100, 8400]
 top = -2500
 material = "glass_dark"
 omit = ["bottom", "west"]
+[[object]]          # the service elevator's red cage (cam 4): a wrought grille across its opening
+kind = "rail"
+from = [19200, 5420]
+to = [19200, 8080]
+height = 2980
+baluster = "wrought"
+spacing = 160
+material = "grating.cage"
 [[object]]          # red crate at the end of the east strip
 kind = "box"
 box = [20300, 10500, 21096, 11250]

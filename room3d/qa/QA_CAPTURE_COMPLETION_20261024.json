@@ -19,5 +19,13 @@
     }
   },
   "behavior": "For standard [qa] done, require all logged photographed stops to have complete P6 RGB payloads; allow up to 15 seconds after marker, fail incomplete captures. Other hold markers retain their stop behavior.",
-  "native_followup": "Fresh uniquely tagged ROOM5010 walk pending; failed v1 remains a failure."
+  "native_followup": "Fresh uniquely tagged ROOM5010 walk pending; failed v1 remains a failure.",
+  "followup": {
+    "cause": "QaMode can change to the planned room before the picker handshake. The harness must clear its menu key schedule on the actual target-room pass-start acknowledgment.",
+    "tests_passed": 12,
+    "tests_seconds": 0.015,
+    "integration_scope": "Actual runtime run loop with fake Wine process: clears command file, transfers to interaction, waits for full capture and passes. No game process launched by unit test.",
+    "windows_build": "passed on b578d49 base; no C++ game changes",
+    "native_followup": "v2 correctly failed unplanned door transition/missing four frames; fresh v3 pending after handoff fix"
+  }
 }

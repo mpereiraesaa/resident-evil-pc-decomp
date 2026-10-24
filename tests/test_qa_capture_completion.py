@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location(
     "runtime", Path(__file__).resolve().parents[1] / "tools/check_room3d_runtime.py")
@@ -85,6 +86,60 @@ class CaptureCompletionTests(unittest.TestCase):
 
     def test_first_pixel_whitespace_is_not_eaten_as_header(self):
         self.assertTrue(RUNTIME.complete_qa_ppm(self.shot("valid.ppm")))
+
+    def test_autopilot_acknowledges_target_room_input_ownership(self):
+        for mode in ("fixed", "modern", "inspect"):
+            log = f"[qa] room 5 01 pass {mode} from x=30000 z=-3500\n"
+            self.assertTrue(RUNTIME.qa_room_pass_started(log, 5, 1))
+            self.assertFalse(RUNTIME.qa_room_pass_started(log, 1, 1))
+            self.assertFalse(RUNTIME.qa_room_pass_started(log, 5, 0x10))
+
+    def test_reached_or_skipped_is_not_a_pass_start_acknowledgment(self):
+        for log in (self.event(), "[qa] room 5 01 skipped: never reached\n", "[qa] done\n"):
+            self.assertFalse(RUNTIME.qa_room_pass_started(log, 5, 1))
+
+    def test_runtime_clears_menu_sequence_when_autopilot_changes_room_first(self):
+        assets = self.out / "assets"
+        (assets / "USA/Stage5").mkdir(parents=True)
+        exe, mesh = self.out / "test.exe", self.out / "test.obj"
+        exe.write_bytes(b"test fixture")
+        mesh.write_text("# minimal fixture\n")
+        output = self.out / "session"
+        clock = [0.]
+        log = "[room3d] loaded room5010.obj\n[qa] room 5 01 pass fixed from x=30000 z=3500\n"
+
+        class Process:
+            def __init__(self, *args, **kwargs):
+                self.stopped = False
+                (output / "re1_debug.log").write_text(log)
+
+            def poll(self):
+                return 0 if self.stopped else None
+
+            def terminate(self):
+                self.stopped = True
+
+            def wait(self, timeout=None):
+                return 0
+
+        def finish_after_handoff(seconds):
+            # This is the actual command file consumed by both platform
+            # scripted-input hooks: no key tokens, only its command identity.
+            self.assertEqual((output / "test-keys.txt").read_text().splitlines()[0], "")
+            (output / "re1_debug.log").write_text(log + self.event(0) + "[qa] done\n")
+            (output / "qa-s5-r01-w00-vf.ppm").write_bytes(b"P6\n1 1\n255\n\x00\x00\x00")
+            clock[0] += seconds
+
+        with mock.patch.object(RUNTIME.subprocess, "Popen", Process), \
+             mock.patch.object(RUNTIME.time, "monotonic", lambda: clock[0]), \
+             mock.patch.object(RUNTIME.time, "sleep", finish_after_handoff), \
+             mock.patch.object(RUNTIME, "stop_owned_test_processes"):
+            report = RUNTIME.run.__wrapped__(exe, assets, mesh, output, stage=5,
+                                            target_room=1, hold_until="[qa] done",
+                                            extra_env={"RE1_TEST_GPU": "software"})
+        self.assertTrue(report["passed"])
+        self.assertTrue(report["qa_capture_complete"])
+        self.assertEqual(report["driver_phase"], "interaction")
 
 
 if __name__ == "__main__":

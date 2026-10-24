@@ -68,6 +68,13 @@ def pending_qa_captures(output, log, source_shots=False):
     return sorted(name for name in expected if not complete_qa_ppm(output / name))
 
 
+def qa_room_pass_started(log, stage, room):
+    # QaMode may perform DebugRoomChange_Request itself before this harness
+    # reaches its picker. Its pass-start acknowledgment transfers input to
+    # the autopilot; stale menu retries must not continue through the walk.
+    return re.search(rf"\[qa\] room {stage} {room:02X} pass (?:fixed|modern|inspect) from x=-?\d+ z=-?\d+\b", log) is not None
+
+
 def observations(log, room, stage=1, variant=0):
     events = [
         tuple(int(v, 16 if i == 1 else 10) for i, v in enumerate(m.groups()))
@@ -345,6 +352,9 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                         ]
                     )
                     phase = "await_debug_menu"
+                if qa_capture_guard and phase != "interaction" and qa_room_pass_started(log, stage, target_room):
+                    send_keys([])
+                    phase = "interaction"
                 # Match the picker and placement to the latest menu opening,
                 # including QA re-entry after a room script moves the player.
                 openings = re.findall(r"\[debugmenu-test\] opened room=([0-9A-F]+)", log)

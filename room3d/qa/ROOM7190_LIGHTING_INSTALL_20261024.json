@@ -1,0 +1,14 @@
+{
+  "scope": "Install only reviewed ROOM7190/7191 lighting sidecars and baked cache; no geometry/textures/exe changes",
+  "main": "336cb9e0c5a4e82805bd50b86feb909fba0d28b3",
+  "rig_sha256": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+  "files": {
+    "build/room3d-playtest/mods/Stage7/room7190.lights": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+    "build/room3d-playtest/mods/Stage7/room7191.lights": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+    "build/room3d-playtest/mods/Stage7/room7190.lighting.json": "6c50dd718c364fb8cfdc4535f0d0e2e57b2d5a6afcdbb67cfdae53c5954bda41",
+    "build/room3d-playtest/mods/Stage7/room7191.lighting.json": "6c50dd718c364fb8cfdc4535f0d0e2e57b2d5a6afcdbb67cfdae53c5954bda41",
+    "build/room3d-playtest/lighting-cache/room-v1-d5f5216d-48d13309.bin": "1d98d6962dfec8038db4d1a131fffddf986d7835c099171d5b2f3f8401f5eac5"
+  },
+  "rollback": "RAM-only previous bytes, released after successful verification",
+  "limits": "Unseen source/ceiling inference, pickup support/normal state, full-room movement/max tick and source materials remain open."
+}

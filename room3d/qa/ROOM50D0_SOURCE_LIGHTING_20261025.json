@@ -5,7 +5,7 @@
   "owner_reading_sha256": "6c9a156bbd07cdd1d6f21397ce72ddf7fb97122b4203a876fedb8001273a4854",
   "profile_sha256": "1aed251323ff7c1e25a838e89bcc748c154a20ad8d9196cf9c19b2c0b4cde6f0",
   "lights_sha256": "a871618a210aae2d02b3f11d7639f249ada09ebe2d15a05044f77440f65985d8",
-  "source_proof": "Owner's original-camera reading reports a warm overhead wash and no visible fixture. Retains its one light.0 source at [4700,-3600,4500]; no HD art exists for pixel matching.",
+  "source_proof": "RC50D0.pak decodes to one 320x240 camera: a dark grated ceiling and narrow warm wash. The owner's reading reports no visible fixture and one light.0 at [4700,-3600,4500]. No HD art exists; native pixel comparison remains pending.",
   "original_paks": [
     {
       "path": "assets/USA/Stage5/RC50D0.pak",

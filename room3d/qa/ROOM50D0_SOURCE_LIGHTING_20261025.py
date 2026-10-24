@@ -61,7 +61,7 @@ def main():
  receipt=dict(status="private offscreen-shaft-light candidate; native review pending",
               owner_obj_sha256=OBJ_SHA,owner_cameras_sha256=CAMERAS_SHA,
               owner_reading_sha256=READING_SHA,profile_sha256=sha(profile),
-              lights_sha256=sha(rig),source_proof="Owner's original-camera reading reports a warm overhead wash and no visible fixture. Retains its one light.0 source at [4700,-3600,4500]; no HD art exists for pixel matching.",
+              lights_sha256=sha(rig),source_proof="RC50D0.pak decodes to one 320x240 camera: a dark grated ceiling and narrow warm wash. The owner's reading reports no visible fixture and one light.0 at [4700,-3600,4500]. No HD art exists; native pixel comparison remains pending.",
               original_paks=[dict(path="assets/USA/Stage5/RC50D0.pak",sha256=sha(R/"assets/USA/Stage5/RC50D0.pak"))])
  (W/"room3d/qa/ROOM50D0_SOURCE_LIGHTING_20261025.json").write_text(json.dumps(receipt,indent=2)+"\n")
  print(json.dumps({k:receipt[k] for k in ("status","profile_sha256","lights_sha256")},indent=2))

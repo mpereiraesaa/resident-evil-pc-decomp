@@ -22,12 +22,13 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | wall.9 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.9/close-00.png |
 | wall.10 | wall-east | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.10/close-00.png |
 | wall.11 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall.11/close-00.png |
-| wall.12 | wall-north | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/wall.12/close-00.png |
+| wall.12 | wall-north | pass | pass | 8/8 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room71a0/orbit/wall.12/close-00.png |
 | wall_lamp.0 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.0/close-00.png |
-| wall_lamp.1 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.1/close-00.png |
+| wall_lamp.1 | wall_lamp | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.1/close-00.png |
 | wall_lamp.2 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.2/close-00.png |
 | wall_lamp.3 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.3/close-00.png |
 | wall_lamp.4 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.4/close-00.png |
+| wall_lamp.5 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71a0/orbit/wall_lamp.5/close-00.png |
 | zone.0 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.0/close-00.png |
 | zone.1 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.1/close-00.png |
 | zone.2 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71a0/orbit/zone.2/close-00.png |

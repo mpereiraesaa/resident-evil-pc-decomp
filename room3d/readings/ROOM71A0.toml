@@ -58,7 +58,7 @@ tile = 400
 gain = 1.2
 [[exemplar]]
 material = "brass"
-texture = "brass-plain-warm"
+texture = "brass-warm-4k"   # brass-plain-warm at 4K density (texgen/brass4k.py)
 tile = 400
 gain = 1.0
 [[exemplar]]        # the door frames: honey oak
@@ -74,7 +74,7 @@ gain = 0.8
 
 [shell]
 floor = 0
-ceiling = -3700
+ceiling = -4850     # cast from the sources: cam 0's end-wall crease at about -4850, cam 5 stands at -4374
 floor_material = "stone.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
@@ -112,65 +112,81 @@ box = [23148, 11142, 28512, 14508]
 floor_along = "x"
 [[door]]            # the west door (cams 4, 5): honey oak, three horizontal panels
 wall = "west"
-span = [2900, 4300]
-top = -3000
+span = [2720, 4540]   # cast from cam 5's leaf corners (z 2676-4602, top -3527..-3573)
+top = -3550
 material = "door"
 art_picture = "gh-door-003"
-knob = { at = [[0.935, 0.52]] }
+knob = { at = [[0.065, 0.53]] }   # on the low-z side as cam 5 shows (near z 2827, y -1672)
 
 [[object]]          # iron ladder against the east end wall
 kind = "ladder"
 box = [29180, 3050, 29330, 4150]
-top = -3700
+top = -4850
 material = "rust"
 [[object]]          # the open hatch over the ladder (cam 0): a dark square opening in the
 kind = "box"        # ceiling, its frame a shallow rim of the trim
 box = [28500, 3000, 29358, 4200]
-top = -3700
-bottom = -3690
+top = -4850
+bottom = -4840
 material = "soot"
 omit = ["top"]
 [[object]]
 kind = "box"
 box = [28440, 2940, 29358, 3000]
-top = -3700
-bottom = -3640
+top = -4850
+bottom = -4790
 material = "plaster.trim"
 omit = ["top"]
-boxes = [[28440, 4200, 29358, 4260, -3700, -3640], [28440, 3000, 28500, 4200, -3700, -3640]]
+boxes = [[28440, 4200, 29358, 4260, -4850, -4790], [28440, 3000, 28500, 4200, -4850, -4790]]
 
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
+
+# The bulbs where the sources show them: each bulb's bright centroid in its
+# original cast onto the wall plane it hangs on (wallcast via room3d_evidence).
+[[wall_lamp]]       # cam 3: the north leg's north wall
 style = "globe"
 glass = "glass.lamp"
 arm = "brass"
 strength = 0.6
 wall = "north"
-at = [-2500, 26500]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
+line = 14508
+at = [-4020, 24684]
+[[wall_lamp]]       # cam 0: the ladder bay's north wall, left of the ladder
 style = "globe"
 glass = "glass.lamp"
 arm = "brass"
 strength = 0.6
 wall = "north"
-at = [-2500, 17000]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
+line = 5364
+at = [-3860, 28463]
+[[wall_lamp]]       # cam 1: the south leg's south wall
 style = "globe"
 glass = "glass.lamp"
 arm = "brass"
 strength = 0.6
 wall = "south"
-at = [-2500, 9500]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
+line = 1908
+at = [-4030, 22181]
+[[wall_lamp]]       # cam 4: the south leg's north wall
+style = "globe"
+glass = "glass.lamp"
+arm = "brass"
+strength = 0.6
+wall = "north"
+line = 5112
+at = [-3680, 13131]
+[[wall_lamp]]       # cam 5 (and cam 4): near the west door
 style = "globe"
 glass = "glass.lamp"
 arm = "brass"
 strength = 0.6
 wall = "south"
-at = [-2500, 4200]
-[[wall_lamp]]       # single frosted bulbs on small brass brackets (cams 0-5)
+line = 1908
+at = [-3820, 4508]
+[[wall_lamp]]       # cam 2: the cross leg's west wall
 style = "globe"
 glass = "glass.lamp"
 arm = "brass"
 strength = 0.6
 wall = "west"
-at = [-2500, 9500]
+line = 20070
+at = [-2940, 6758]

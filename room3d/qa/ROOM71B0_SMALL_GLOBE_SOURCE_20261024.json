@@ -1,0 +1,572 @@
+{
+  "status": "private 30-source rig exported; remaining native review pending",
+  "owner_obj_sha256": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
+  "owner_inputs": {
+    "room3d/readings/ROOM71B0.toml": "81b2796e2089304cfb6ec8041a9580e4e9fe348baf2077c260c82ffac99862a7",
+    "room3d/lighting/_MANSION.toml": "bac9f4bc2dc2bd39ac30a2267c076b0eb356b3f88ff57af11ff52dd8faaba980",
+    "assets/USA/Stage7/ROOM71B0.RDT": "f9f26aa09c94f7f94ee83cf0edce7a56528700df3149e4af18998d034b02bd4b",
+    "assets/USA/Stage7/ROOM71B1.RDT": "f9f26aa09c94f7f94ee83cf0edce7a56528700df3149e4af18998d034b02bd4b",
+    "build/room3d-playtest/mods/Stage7/room71b0.mtl": "6ff4fac67baf07dcdd444f0acfbccc589b96d66ba670686c7d7fddfb1a076129",
+    "build/room3d-playtest/mods/Stage7/room71b0.obj": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
+    "build/room3d-playtest/mods/Stage7/room71b0.cameras": "353467fb7e98b024dea0fce6a58d1c7e852fad421ce87532fc9faffa44f142a6",
+    "build/room3d-playtest/mods/Stage7/room71b0.proj": "cd26f19ae730f16495dbb9575fb19b7b657cdabcd31e67e2d096b345432a4ad5",
+    "build/room3d-playtest/mods/Stage7/room71b1.obj": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
+    "build/room3d-playtest/mods/Stage7/room71b1.cameras": "353467fb7e98b024dea0fce6a58d1c7e852fad421ce87532fc9faffa44f142a6",
+    "build/room3d-playtest/mods/Stage7/room71b1.proj": "cd26f19ae730f16495dbb9575fb19b7b657cdabcd31e67e2d096b345432a4ad5",
+    "build/room3d-playtest/mods/Stage7/room71b0-brass.png": "4db995083e57f15b55ecca1eb8dab5da1865ad43190b3db5fda359bed38db494",
+    "build/room3d-playtest/mods/Stage7/room71b0-plaster-trim.png": "fe362b65ed5cea87f67e540187dda30a25ebe407f00952704a4359a2efc11f4c",
+    "build/room3d-playtest/mods/Stage7/room71b0-stone-floor.png": "db20cacfcd490d9bc7abdcc051055bb25dab0bd41055fa7df17b74a7a4a16c0d",
+    "build/room3d-playtest/mods/Stage7/room71b0-plaster-ceiling.png": "db89fffea5ae530abe7a0b0456a87d86fafa6be3436003d04decd485634c64d9",
+    "build/room3d-playtest/mods/Stage7/room71b0-plaster.png": "b979d1bc4d15cd99017cb31d98a227d05fb4b51054dd148d710bd92793dee285",
+    "build/room3d-playtest/mods/Stage7/room71b0-wood.png": "ba64cf6b30d9bbca5e6bd7437834b036e827b4d6ebd35997cd5bb8beaeb1badf",
+    "build/room3d-playtest/mods/Stage7/room71b0-door-red.png": "4bd60ee4f463b5b91de174d33429f8b1f7e029198abdf56e0565c4495f19d8cc",
+    "build/room3d-playtest/mods/Stage7/room71b0-doorart-0.png": "4e773d3b5ca80756da3d7c3cca46704830c3d01d3b760c30f12839665240d51e",
+    "build/room3d-playtest/mods/Stage7/room71b0-door.png": "34ae8ded0de2dda639a9f96ae8237358e02f2598c8835bbcf580e470adae53fc",
+    "build/room3d-playtest/mods/Stage7/room71b0-doorart-1.png": "c0645cba1fb40e9179ffa1087287c2729b724fa38454709a02cc1c626d87b83e",
+    "build/room3d-playtest/mods/Stage7/room71b0-glass-glow.png": "771f6425f0eae83519827b3ffaa9c9e346ee2eb1c327fb82c1297b53925495a5"
+  },
+  "original_art": [
+    {
+      "pak": "assets/USA/Stage2/RC21A0.pak",
+      "sha256": "9f469b7ff31210a7cffdfcc2a0b80c9ffc245279a5d2e5f535d1ff4f6845e1b7",
+      "rgb_sha256": "0c7705c621d5c30f8f5bb317e32bb9fad92d85b5ee54697ccb3cddb42aaa6bcc"
+    },
+    {
+      "pak": "assets/USA/Stage2/RC21A1.pak",
+      "sha256": "a340d1bc8b30e2db4e2c986cbc5b5aa4b1dcb1386a7d476748136fe5e7f54f98",
+      "rgb_sha256": "7cbce835e00dcf0248228fee5be29a6817ab13d1523d96509e5cd13567176a76"
+    },
+    {
+      "pak": "assets/USA/Stage2/RC21A2.pak",
+      "sha256": "5b39cad5e5e5f5eac45b9ecbb39b7876d0c426870bfe863745402520cf2e276b",
+      "rgb_sha256": "3306f28b8dcacaa7856c2e52d31ccdf06e4d63baf614507f7436368a3d2009eb"
+    },
+    {
+      "pak": "assets/USA/Stage2/RC21A3.pak",
+      "sha256": "12d8c0ec3a3ce2d1598cb40726ec296d7de042a6ee016f8d38ec11bc9d808d71",
+      "rgb_sha256": "c8865f468db19667edbf098ac67b96b354d95b85241915d8b564144af5259037"
+    },
+    {
+      "pak": "assets/USA/Stage2/RC21A4.pak",
+      "sha256": "1d530f131173de324366be60bc9dd7cc407a8c8698db9dfd709ab5b5cb214fa9",
+      "rgb_sha256": "5114b05c6c56392394207f6e8605b2db5ac39e8f2ec42a783945ae47f63d0241"
+    },
+    {
+      "pak": "assets/USA/Stage2/RC21A5.pak",
+      "sha256": "b13599729ff039fd4efb05912545691ead8b14ebaafeed74bee62361528603a3",
+      "rgb_sha256": "e9bae8f18e5fc1f7e3233caa8eb40ce5bd87d7c566b66022a252e4e863d23627"
+    }
+  ],
+  "surface_samples": [
+    {
+      "ref": "wall_lamp.0",
+      "triangle": 7536,
+      "material": "glass.glow",
+      "sample": [
+        6500.0,
+        -2612.0,
+        2061.0
+      ],
+      "surface": [
+        6500.0,
+        -2612.0,
+        2059.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "wall_lamp.0",
+      "triangle": 7561,
+      "material": "glass.glow",
+      "sample": [
+        6532.55224609375,
+        -2612.0,
+        2047.5521240234375
+      ],
+      "surface": [
+        6531.137931034483,
+        -2612.0,
+        2046.1379310344828
+      ],
+      "source_offset": 2.000066150857016
+    },
+    {
+      "ref": "wall_lamp.0",
+      "triangle": 7540,
+      "material": "glass.glow",
+      "sample": [
+        6467.44775390625,
+        -2612.0,
+        2047.5521240234375
+      ],
+      "surface": [
+        6468.862068965517,
+        -2612.0,
+        2046.1379310344828
+      ],
+      "source_offset": 2.000066150857016
+    },
+    {
+      "ref": "wall_lamp.0",
+      "triangle": 7554,
+      "material": "glass.glow",
+      "sample": [
+        6532.6640625,
+        -2612.0,
+        1982.3358154296875
+      ],
+      "surface": [
+        6531.25,
+        -2612.0,
+        1983.7500000000002
+      ],
+      "source_offset": 1.999866516807116
+    },
+    {
+      "ref": "wall_lamp.0",
+      "triangle": 7546,
+      "material": "glass.glow",
+      "sample": [
+        6467.3359375,
+        -2612.0,
+        1982.3358154296875
+      ],
+      "surface": [
+        6468.75,
+        -2612.0,
+        1983.7500000000002
+      ],
+      "source_offset": 1.9998665168071161
+    },
+    {
+      "ref": "wall_lamp.1",
+      "triangle": 8132,
+      "material": "glass.glow",
+      "sample": [
+        15500.0,
+        -2612.0,
+        1571.0
+      ],
+      "surface": [
+        15500.0,
+        -2612.0,
+        1569.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "wall_lamp.1",
+      "triangle": 8128,
+      "material": "glass.glow",
+      "sample": [
+        15532.5517578125,
+        -2612.0,
+        1557.5521240234375
+      ],
+      "surface": [
+        15531.137931034482,
+        -2612.0,
+        1556.1379310344832
+      ],
+      "source_offset": 1.9996851665999114
+    },
+    {
+      "ref": "wall_lamp.1",
+      "triangle": 8136,
+      "material": "glass.glow",
+      "sample": [
+        15467.4482421875,
+        -2612.0,
+        1557.5521240234375
+      ],
+      "surface": [
+        15468.862068965518,
+        -2612.0,
+        1556.1379310344832
+      ],
+      "source_offset": 1.9996851665999111
+    },
+    {
+      "ref": "wall_lamp.1",
+      "triangle": 8150,
+      "material": "glass.glow",
+      "sample": [
+        15532.6640625,
+        -2612.0,
+        1492.3358154296875
+      ],
+      "surface": [
+        15531.25,
+        -2612.0,
+        1493.7499999999995
+      ],
+      "source_offset": 1.999866516807116
+    },
+    {
+      "ref": "wall_lamp.1",
+      "triangle": 8142,
+      "material": "glass.glow",
+      "sample": [
+        15467.3359375,
+        -2612.0,
+        1492.3358154296875
+      ],
+      "surface": [
+        15468.75,
+        -2612.0,
+        1493.7499999999995
+      ],
+      "source_offset": 1.9998665168071161
+    },
+    {
+      "ref": "wall_lamp.2",
+      "triangle": 8728,
+      "material": "glass.glow",
+      "sample": [
+        25500.0,
+        -2612.0,
+        2061.0
+      ],
+      "surface": [
+        25500.0,
+        -2612.0,
+        2059.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "wall_lamp.2",
+      "triangle": 8753,
+      "material": "glass.glow",
+      "sample": [
+        25532.552734375,
+        -2612.0,
+        2047.5521240234375
+      ],
+      "surface": [
+        25531.137931034482,
+        -2612.0,
+        2046.1379310344823
+      ],
+      "source_offset": 2.000447135114121
+    },
+    {
+      "ref": "wall_lamp.2",
+      "triangle": 8732,
+      "material": "glass.glow",
+      "sample": [
+        25467.447265625,
+        -2612.0,
+        2047.5521240234375
+      ],
+      "surface": [
+        25468.862068965518,
+        -2612.0,
+        2046.1379310344823
+      ],
+      "source_offset": 2.0004471351141206
+    },
+    {
+      "ref": "wall_lamp.2",
+      "triangle": 8775,
+      "material": "glass.glow",
+      "sample": [
+        25532.6640625,
+        -2612.0,
+        1982.3358154296875
+      ],
+      "surface": [
+        25531.25,
+        -2612.0,
+        1983.7500000000007
+      ],
+      "source_offset": 1.999866516807116
+    },
+    {
+      "ref": "wall_lamp.2",
+      "triangle": 8738,
+      "material": "glass.glow",
+      "sample": [
+        25467.3359375,
+        -2612.0,
+        1982.3358154296875
+      ],
+      "surface": [
+        25468.75,
+        -2612.0,
+        1983.7500000000007
+      ],
+      "source_offset": 1.9998665168071161
+    },
+    {
+      "ref": "wall_lamp.3",
+      "triangle": 9318,
+      "material": "glass.glow",
+      "sample": [
+        20098.0,
+        -2612.0,
+        8000.0
+      ],
+      "surface": [
+        20096.0,
+        -2612.0,
+        8000.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "wall_lamp.3",
+      "triangle": 9342,
+      "material": "glass.glow",
+      "sample": [
+        20083.525390625,
+        -2612.0,
+        7967.474609375
+      ],
+      "surface": [
+        20082.111111111113,
+        -2612.0,
+        7968.88888888889
+      ],
+      "source_offset": 2.0000932695280946
+    },
+    {
+      "ref": "wall_lamp.3",
+      "triangle": 9320,
+      "material": "glass.glow",
+      "sample": [
+        20083.525390625,
+        -2612.0,
+        8032.525390625
+      ],
+      "surface": [
+        20082.111111111113,
+        -2612.0,
+        8031.11111111111
+      ],
+      "source_offset": 2.000093269528095
+    },
+    {
+      "ref": "wall_lamp.3",
+      "triangle": 9334,
+      "material": "glass.glow",
+      "sample": [
+        20018.3359375,
+        -2612.0,
+        7967.3359375
+      ],
+      "surface": [
+        20019.75,
+        -2612.0,
+        7968.750000000001
+      ],
+      "source_offset": 1.999786365543205
+    },
+    {
+      "ref": "wall_lamp.3",
+      "triangle": 9357,
+      "material": "glass.glow",
+      "sample": [
+        20018.3359375,
+        -2612.0,
+        8032.6640625
+      ],
+      "surface": [
+        20019.75,
+        -2612.0,
+        8031.249999999999
+      ],
+      "source_offset": 1.999786365543205
+    },
+    {
+      "ref": "wall_lamp.4",
+      "triangle": 9934,
+      "material": "glass.glow",
+      "sample": [
+        25500.0,
+        -2612.0,
+        14139.0
+      ],
+      "surface": [
+        25500.0,
+        -2612.0,
+        14141.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "wall_lamp.4",
+      "triangle": 9959,
+      "material": "glass.glow",
+      "sample": [
+        25467.447265625,
+        -2612.0,
+        14152.4482421875
+      ],
+      "surface": [
+        25468.862068965518,
+        -2612.0,
+        14153.862068965518
+      ],
+      "source_offset": 2.0002149728324476
+    },
+    {
+      "ref": "wall_lamp.4",
+      "triangle": 9938,
+      "material": "glass.glow",
+      "sample": [
+        25532.552734375,
+        -2612.0,
+        14152.4482421875
+      ],
+      "surface": [
+        25531.137931034482,
+        -2612.0,
+        14153.862068965518
+      ],
+      "source_offset": 2.0002149728324476
+    },
+    {
+      "ref": "wall_lamp.4",
+      "triangle": 9924,
+      "material": "glass.glow",
+      "sample": [
+        25467.3359375,
+        -2612.0,
+        14217.6640625
+      ],
+      "surface": [
+        25468.75,
+        -2612.0,
+        14216.249999999998
+      ],
+      "source_offset": 1.9997863655432049
+    },
+    {
+      "ref": "wall_lamp.4",
+      "triangle": 9916,
+      "material": "glass.glow",
+      "sample": [
+        25532.6640625,
+        -2612.0,
+        14217.6640625
+      ],
+      "surface": [
+        25531.25,
+        -2612.0,
+        14216.249999999998
+      ],
+      "source_offset": 1.999786365543205
+    }
+  ],
+  "profile_sha256": "b6146509fd65743ed135c26ad2346258a07b573f85b26ad748a3045dd38a3d69",
+  "lights_sha256": "1bbcdc14d47fa4762a7f85d8eb606bb9dc6d5345b3638d09f45dd85baeb2b489",
+  "aliases_equal": true,
+  "floor_fixture_linked_samples": [
+    {
+      "ref": "wall_lamp.0",
+      "triangle": 7509,
+      "material": "glass.glow",
+      "sample": [
+        6500.0,
+        -2312.0,
+        2315.0
+      ],
+      "surface": [
+        6500.0,
+        -2580.608695652174,
+        2046.391304347826
+      ],
+      "source_offset": 379.87006036265143,
+      "source_surface_probe": [
+        6500.0,
+        -2580.608695652174,
+        2046.391304347826
+      ]
+    },
+    {
+      "ref": "wall_lamp.1",
+      "triangle": 8105,
+      "material": "glass.glow",
+      "sample": [
+        15500.0,
+        -2312.0,
+        1825.0
+      ],
+      "surface": [
+        15500.0,
+        -2580.608695652174,
+        1556.391304347826
+      ],
+      "source_offset": 379.87006036265143,
+      "source_surface_probe": [
+        15500.0,
+        -2580.608695652174,
+        1556.3913043478262
+      ]
+    },
+    {
+      "ref": "wall_lamp.2",
+      "triangle": 8701,
+      "material": "glass.glow",
+      "sample": [
+        25500.0,
+        -2312.0,
+        2315.0
+      ],
+      "surface": [
+        25500.0,
+        -2580.608695652174,
+        2046.391304347826
+      ],
+      "source_offset": 379.87006036265143,
+      "source_surface_probe": [
+        25500.0,
+        -2580.608695652174,
+        2046.391304347826
+      ]
+    },
+    {
+      "ref": "wall_lamp.3",
+      "triangle": 9262,
+      "material": "glass.glow",
+      "sample": [
+        20351.0,
+        -2312.0,
+        8000.0
+      ],
+      "surface": [
+        20083.0,
+        -2580.0,
+        8000.0
+      ],
+      "source_offset": 379.00923471598946,
+      "source_surface_probe": [
+        20083.0,
+        -2580.0,
+        8000.0
+      ]
+    },
+    {
+      "ref": "wall_lamp.4",
+      "triangle": 9907,
+      "material": "glass.glow",
+      "sample": [
+        25500.0,
+        -2312.0,
+        13885.0
+      ],
+      "surface": [
+        25500.0,
+        -2580.608695652174,
+        14153.608695652174
+      ],
+      "source_offset": 379.87006036265143,
+      "source_surface_probe": [
+        25500.0,
+        -2580.608695652174,
+        14153.608695652174
+      ]
+    }
+  ]
+}

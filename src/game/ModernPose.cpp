@@ -398,6 +398,13 @@ bool StartRagdoll(Entity* e, Slot& s, double now) {
     }
     for (int j = 0; j < n; ++j) r.prev[j] = r.p[j] - v[j] * h;
     r.floorY = (float)e->scaMatrixData.localMatrix.t[1];
+    // the room mesh's floor under the body when there is one (an actor can
+    // stand on a ledge or be placed above the floor)
+    {
+        float o[3] = {r.p[r.root].x, r.p[r.root].y, r.p[r.root].z}, down[3] = {0, 1, 0};
+        const float t = Room3D_Raycast(o, down, 6000.0f, 0);
+        if (t < 6000.0f) r.floorY = r.p[r.root].y + t;
+    }
     // already below the floor plane (a crawler): lie where it is
     for (int j = 0; j < n; ++j) r.floorY = std::fmax(r.floorY, r.p[j].y + std::fmin(r.radius[j], 20.0f));
     r.clock = now;
@@ -475,8 +482,21 @@ void Step(Ragdoll& r, float h) {
         }
         moved = std::fmax(moved, Len(r.p[j] - r.prev[j]));
     }
+    static const bool trace = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
+    if (trace && (int)(r.age * 120.0f) % 60 == 0) {
+        int fastest = 0; float fm = 0;
+        for (int j = 0; j < r.n; ++j) { const float m = Len(r.p[j] - r.prev[j]); if (m > fm) { fm = m; fastest = j; } }
+        dbg_printf("[modern-pose] ragdoll t=%.2f moved=%.2f joint=%d y=%.0f floor=%.0f r=%.0f\n", r.age, fm, fastest,
+                   r.p[fastest].y, r.floorY, r.radius[fastest]);
+    }
     r.still = moved < 0.15f ? r.still + h : 0;
-    if (r.still > 0.6f) r.sleeping = true;
+    if (r.still > 0.6f) {
+        r.sleeping = true;
+        float top = 1e9f;
+        for (int j = 0; j < r.n; ++j) top = std::fmin(top, r.p[j].y);
+        dbg_printf("[modern-pose] ragdoll settled after %.2fs pelvis=(%.0f,%.0f,%.0f) floor=%.0f highest=%.0f moved=%.0f\n", r.age,
+                   r.p[r.root].x, r.p[r.root].y, r.p[r.root].z, r.floorY, r.floorY - top, Len(r.p[r.root] - r.p0[r.root]));
+    }
 }
 
 // Each joint's rotation since death: the torso from its frame, limbs from
@@ -576,7 +596,7 @@ void ModernPose_Push(Entity* e) {
             r.acc += (float)std::fmin(0.05, std::fmax(0.0, now - r.clock));
             const float h = 1.0f / 120.0f;
             int steps = 0;
-            while (r.acc >= h && steps < 12) { r.acc -= h; r.clock += h; Step(r, h); ++steps; }
+            while (r.acc >= h && steps < 12 && !r.sleeping) { r.acc -= h; r.clock += h; Step(r, h); ++steps; }
             if (steps == 12) r.acc = 0;
             r.clock = now;
             Orient(r);
@@ -585,6 +605,9 @@ void ModernPose_Push(Entity* e) {
         s.pushed = true;
     } else if (CrossfadeOn()) {
         if (snap) {
+            static const bool log = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
+            if (log) dbg_printf("[modern-pose] crossfade %s %d\n", enemy ? "enemy" : "player",
+                                enemy ? (int)(e - g_EnemiesList) : 0);
             s.from = s.blending ? s.shown : s.prevGame;
             s.blending = true;
             s.blendStart = now;

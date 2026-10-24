@@ -119,6 +119,8 @@ void EjectCasing(const float muzzle[3], bool pump) {
     const float back = -150 + 250 * Rnd01();
     const float v[3] = {right[0] * side + f[0] * back, -(1300 + 500 * Rnd01()), right[2] * side + f[2] * back};
     ModernFx::Casing(p, v, shell, PlayerFloor());
+    dbg_printf("[modern-effects] casing %s frame=%u at=(%.0f,%.0f,%.0f)\n", pump ? "shell(pump)" : "brass(fire)",
+               (unsigned int)g_playerEntity.animation_frame_id, p[0], p[1], p[2]);
 }
 
 // One-shot replacements, fired at the first positioned frame.

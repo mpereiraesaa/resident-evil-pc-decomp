@@ -245,6 +245,11 @@ float SpreadRandom() {
 bool ShotRay(unsigned int weaponId, Vec3* origin, Vec3* direction, float* limit) {
     if (!FireRay(weaponId,origin,direction,limit)) return false;
     const float spread=ModernReticle::SpreadRadians(weaponId);
+    if (limit) {
+        // the laser dot: where an unstrayed round lands
+        Vec3 dot=*origin+*direction*(*limit-20.0f);
+        dbg_printf("[modern-aim] fire weapon=%u dot=(%.0f,%.0f,%.0f) spread=%.4f\n",weaponId,dot.x,dot.y,dot.z,spread);
+    }
     if (spread>0.0001f) {
         Vec3 d=*direction;
         Vec3 u=Unit(Cross(d,std::fabs(d.y)<0.9f ? Vec3{0,1,0} : Vec3{1,0,0})), v=Cross(d,u);

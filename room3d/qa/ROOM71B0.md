@@ -10,7 +10,7 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | door.1 | door | pass | pass | 5/5 | - | fixed | build/qa-all/gate/room71b0/orbit/door.1/close-00.png |
 | wall.0 | wall-west | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.0/close-00.png |
 | wall.1 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.1/close-00.png |
-| wall.2 | wall-north | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.2/close-00.png |
+| wall.2 | wall-north | pass | pass | 7/7 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.2/close-00.png |
 | wall.3 | wall-west | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.3/close-00.png |
 | wall.4 | wall-east | pass | pass | 4/4 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.4/close-00.png |
 | wall.5 | wall-south | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall.5/close-00.png |
@@ -29,8 +29,8 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | wall_lamp.1 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall_lamp.1/close-00.png |
 | wall_lamp.2 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall_lamp.2/close-00.png |
 | wall_lamp.3 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall_lamp.3/close-00.png |
-| wall_lamp.4 | wall_lamp | pass | pass | 9/9 | - | fixed | build/qa-all/gate/room71b0/orbit/wall_lamp.4/close-00.png |
-| zone.0 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71b0/orbit/zone.0/close-00.png |
+| wall_lamp.4 | wall_lamp | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room71b0/orbit/wall_lamp.4/close-00.png |
+| zone.0 | floor | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room71b0/orbit/zone.0/close-00.png |
 | zone.1 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71b0/orbit/zone.1/close-00.png |
 | zone.2 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71b0/orbit/zone.2/close-00.png |
 | zone.3 | floor | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room71b0/orbit/zone.3/close-00.png |

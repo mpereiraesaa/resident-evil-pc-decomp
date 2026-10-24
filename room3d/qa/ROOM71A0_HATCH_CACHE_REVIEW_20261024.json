@@ -1,5 +1,5 @@
 {
-  "status": "owner hatch source installed; new cache installed/native camera0 verified; owner source commit pending main",
+  "status": "owner hatch source on main; installed cache/native camera0 verified",
   "room": "ROOM71A0/71A1",
   "owner_obj_sha256": "7975ad4506ae7f7d39f9ac695163997983ca6ea0de0ead7944d8296d768ec446",
   "rig_sha256": "1125c66adbd171c0ac7895914451def7367ae61a2da6b5945a2ab330b2810fb0",
@@ -28,5 +28,6 @@
     "last_complete_tick": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:7 room:1A game:1 eligible:1 flags:80000000) end=(stage:7 room:1A game:1 eligible:1 flags:80000000) pre_governor_ms=0.555/1.076 governor_render_present_pacing_ms=32.238/34.750 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.794/35.826 session_class_count=700 session_count_saturated=0 session_class_max_ms=(2.063,68.113,0.001,68.484)"
   },
   "lighting_sidecars_unchanged": true,
-  "remaining": "Owner source commit to main; full story route remains open."
+  "remaining": "Full story route remains open.",
+  "source_main_commit": "c400cc4b"
 }

@@ -1,5 +1,5 @@
 {
-  "status": "private component binding; native review and room acceptance open",
+  "status": "private component binding; Chris first-visit native views passed, Jill return and room acceptance open",
   "branch": "room3d/1110-eagle-v4-promote",
   "parent_main_sha": "2d31c24f",
   "asset": "assets/room3d-models/sculpt-eagle-stand-v4.npz",
@@ -13,6 +13,12 @@
     "ROOM6110": "56445255599a91f20cdfbc104497c097267db75cfa2ef85174b69e4abf8d7865"
   },
   "visual_review": "Exported original camera 0 and 1 previews inspected: V4 eagle stand occupies the original central collision location and supports the separate orb. The east-facing orientation matches the source placement.",
+  "native_chris_first_visit": {
+    "result": "passed 22 of 22 scripted steps; original fixed cameras 0 and 1 and two close free views captured and inspected",
+    "loaded_mesh_sha256": "0eae1efe0113836a201e2177beb8efcbd490c24b37df207bfe10390ca4a57ff9",
+    "executable_sha256": "016889374728f3770f72606838c9b6289a71cc9578b75d6fdde6b6c66e671fdb",
+    "visual_note": "The closed eagle body and wings are present in the live room beneath the original separate glowing orb; no duplicate pedestal or visible wall intrusion in these views. The orb is very bright and the dark eagle relief is subdued, both presentation points for the full-room pass."
+  },
   "geometry_audit": {
     "ROOM1110_objects": 26,
     "new_eagle_object": "object.0: all checks pass",

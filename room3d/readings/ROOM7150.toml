@@ -11,6 +11,119 @@ title = "Trophy room"
 backdrop = [3, 7]  # close-ups of the deer head over the fireplace
 seed = 7150
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# eight originals are the reference (cams 4-7 lit). Drawn for it
+# (build/texgen): damask-stripe-tan-7150 (the tan paper in bands of
+# tone-on-tone damask medallions between plain stripes) and
+# feathers-hawk-7150 (the hawks' plumage). Reused: red-floorboards-warm,
+# mahogany (the panelled dado, dresser, cabinets), gh-coffer (the coffered
+# ceiling), hall-rug-medallion (the red Persian rug, as a picture), r2080-fur and
+# marble-cream-brown-veins (the stags' hide and antlers, as ROOM2080's
+# trophy), courtyard-bark (the birds' bough), linen-twill-pale (the
+# tablecloth), the plaid armchair in hall-damask, door-walnut-4p-v4-dark.
+# Sculpted assets (sculptor, assets/room3d-models): sculpt-deer-trophy-stag-v2
+# (the two mounted heads) and sculpt-birds-of-prey (the bough and hawks).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: tan paper, bands of damask (cams 4-7)
+material = "stripes"
+texture = "damask-stripe-tan-7150"
+tile = 2000
+gain = 0.62
+[[exemplar]]        # the dark panelled dado, cabinets, dresser
+material = "panel"
+texture = "mahogany"
+tile = 1200
+gain = 0.45
+[[exemplar]]
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # the coffered ceiling (cams 5, 7)
+material = "plaster.ceiling"
+texture = "gh-coffer"
+tile = 1600
+gain = 0.35
+[[exemplar]]        # dark boards
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 2400
+gain = 0.5
+[[exemplar]]        # the white tablecloth
+material = "linen"
+texture = "linen-twill-pale"
+tile = 600
+gain = 1.0
+[[exemplar]]        # the armchair's patterned upholstery
+material = "velvet"
+texture = "hall-damask"
+tile = 500
+gain = 0.6
+[[exemplar]]        # the low fireplace: dark stone
+material = "stone"
+texture = "dining-marble-grey"
+tile = 1200
+gain = 0.3
+[[exemplar]]        # the book
+material = "rust"
+texture = "velvet-crimson"
+tile = 400
+gain = 0.6
+[[exemplar]]        # the stags' tan hide
+material = "rust.deer"
+texture = "r2080-fur"
+tile = 300
+gain = 0.25
+[[exemplar]]        # their antlers: cream bone with brown grooves
+material = "paper.antler"
+texture = "marble-cream-brown-veins"
+tile = 400
+gain = 0.42
+[[exemplar]]        # the plaques
+material = "wood.plaque"
+texture = "mahogany"
+tile = 600
+gain = 0.9
+[[exemplar]]        # eyes and noses
+material = "lacquer"
+texture = "black-enamel"
+tile = 300
+gain = 1.0
+[[exemplar]]        # the hawks' plumage
+material = "rust.plumage"
+texture = "feathers-hawk-7150"
+tile = 300
+gain = 0.6
+[[exemplar]]        # the bough
+material = "wood.bark"
+texture = "courtyard-bark"
+tile = 600
+gain = 0.22
+contrast = 0.5
+[[exemplar]]        # the chandelier's frosted shades
+material = "porcelain"
+texture = "opal-glass"
+tile = 400
+gain = 1.0
+[[exemplar]]        # the fireplace's sooty mouth and grate
+material = "soot"
+texture = "stained-ceiling"
+tile = 1200
+gain = 0.12
+[[exemplar]]
+material = "iron"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -5200
@@ -25,13 +138,22 @@ cornice = 260
 cell = 700
 
 [materials]
-stripes = { color = [0.42, 0.34, 0.25], stripe = [0.48, 0.40, 0.30], count = 12 }
+stripes = [0.42, 0.34, 0.25]
 panel = [0.20, 0.19, 0.16]
 "plaster.ceiling" = [0.16, 0.14, 0.12]
-planks = { color = [0.30, 0.17, 0.10], tile = [1600, 1600] }
+planks = [0.30, 0.17, 0.10]
 wood = [0.32, 0.18, 0.09]
 door = [0.16, 0.10, 0.07]
-"carpet.rug" = { color = [0.46, 0.26, 0.18], motif = [0.66, 0.50, 0.32], tile = [3000, 3000] }
+"carpet.rug" = [0.46, 0.26, 0.18]
+"rust.deer" = [0.50, 0.32, 0.18]
+"paper.antler" = [0.82, 0.76, 0.64]
+"wood.plaque" = [0.30, 0.16, 0.08]
+lacquer = [0.05, 0.05, 0.05]
+porcelain = [0.85, 0.83, 0.78]
+soot = [0.05, 0.05, 0.05]
+iron = [0.08, 0.08, 0.08]
+"rust.plumage" = [0.30, 0.20, 0.12]
+"wood.bark" = [0.24, 0.18, 0.12]
 linen = [0.60, 0.60, 0.56]
 velvet = [0.42, 0.44, 0.50]
 stone = [0.24, 0.22, 0.18]
@@ -43,11 +165,18 @@ ambient = [0.17, 0.14, 0.11]
 [[zone]]
 box = [2020, 2088, 8676, 12258]
 
-[[door]]
+[[door]]            # the east door (cams 4, 5): a dark four-panel leaf, brass lever
 wall = "east"
 span = [3100, 4600]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[object]]          # low panelled fireplace in the north wall
 kind = "fireplace"
@@ -76,9 +205,10 @@ top = -1100
 material = "panel"
 omit = ["bottom", "north", "east"]
 [[object]]
-kind = "rug"
+kind = "rug"        # the red Persian rug (cams 5, 6), the hall's medallion rug as one picture
 box = [3500, 6400, 6800, 10300]
 material = "carpet.rug"
+picture = "hall-rug-medallion"
 [[object]]          # round table with a white cloth
 kind = "table_round"
 at = [4914, 8334]
@@ -92,34 +222,54 @@ top = -840
 bottom = -760
 material = "rust"
 [[object]]          # plaid armchair
-kind = "chair"
+kind = "chair"      # a high-backed armchair, carved frame, patterned upholstery (cams 5, 7)
+style = "dining"
 at = [6040, 6550]
 facing = "west"
 seat = "velvet"
-half = 330
-[[object]]          # birds on a branch by the west wall
-kind = "box"
-box = [2020, 9200, 2400, 9500]
-top = -3600
-bottom = -1300
 material = "wood"
-[[object]]
-kind = "trophy"
-scale = 1.4
-wall = "north"
-at = [-3200, 4700]
-[[object]]
-kind = "trophy"
-scale = 1.4
-wall = "east"
-at = [-3300, 10300]
+half = 380
+back = -1700
+[[object]]          # birds of prey on a bough, west wall (sculptor #13): the bough on a wall
+kind = "library_mesh"  # mount, a perched hawk, a small bird on a hanging perch, a swooping hawk
+asset = "sculpt-birds-of-prey"
+at = [2020, 9350]
+origin = "back"
+facing = "east"
+base = -1300
+height = 2258
+material = "wood.bark"
+materials = { wood = "wood.bark", plumage = "rust.plumage", dark = "lacquer" }
+[[object]]          # the stag head over the fireplace, north wall (sculptor #7, the denser v2)
+kind = "library_mesh"
+asset = "sculpt-deer-trophy-stag-v2"
+at = [4700, 12258]
+origin = "back"
+facing = "south"
+height = 2411
+base = -2612
+material = "rust.deer"
+materials = { fur = "rust.deer", bone = "paper.antler", wood = "wood.plaque", dark = "lacquer" }
+[[object]]          # the second stag, east wall
+kind = "library_mesh"
+asset = "sculpt-deer-trophy-stag-v2"
+at = [8676, 10300]
+origin = "back"
+facing = "west"
+height = 2411
+base = -2712
+material = "rust.deer"
+materials = { fur = "rust.deer", bone = "paper.antler", wood = "wood.plaque", dark = "lacquer" }
 
-[[chandelier]]
+[[chandelier]]       # a small dark iron chandelier, four frosted shades (cams 5, 7)
+style = "candle"
 at = [5200, 7000]
-y = -4000
-radius = 320
-globes = 4
-globe_radius = 110
+y = -4300
+radius = 380
+arms = 4
+shades = true
+material = "lacquer"
+wax = "porcelain"
 ceiling = -5200
 strength = 0.32
 reach = 6000

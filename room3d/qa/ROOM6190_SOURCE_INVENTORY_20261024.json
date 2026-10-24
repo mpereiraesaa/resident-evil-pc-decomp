@@ -1,0 +1,99 @@
+{
+  "status": "private source inventory; source-ray sampling/profile/native pending",
+  "room": "ROOM6190/6191",
+  "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
+  "reading_sha256": "3db4240d746f2f7119f3e7360419f21b66b61aafad58b5f92e36538b1ad481ac",
+  "original_art": [
+    {
+      "file": "assets/USA/Stage1/RC1190.pak",
+      "sha256": "892f5fa47ee9bac5c0877faf74b4a431091bffe8d8b6d1348fded27a90226ba8"
+    },
+    {
+      "file": "assets/USA/Stage1/RC1191.pak",
+      "sha256": "822f16280d5b29463275c57b13876f3fef7e5ea01b576548f71c2d9b712248a5"
+    },
+    {
+      "file": "assets/USA/Stage1/RC1192.pak",
+      "sha256": "0dfc46056d4a822425408662ccf0a1a686505f9d19dc59dfa85686b103e963ef"
+    },
+    {
+      "file": "assets/USA/Stage1/RC1193.pak",
+      "sha256": "4d1bd92a2c4fea678238702c0d62de4db177bdd43e98f0066ecd0d061c4a5deb"
+    }
+  ],
+  "fixed_camera_shade": {
+    "2": 0.17,
+    "3": 0.13
+  },
+  "source_surfaces": [
+    {
+      "object": "object.14",
+      "material": "glow",
+      "triangles": 48,
+      "bounds": [
+        [
+          4810.0,
+          -1250.0,
+          8710.0
+        ],
+        [
+          4890.0,
+          -1170.0,
+          8790.0
+        ]
+      ]
+    },
+    {
+      "object": "object.14",
+      "material": "porcelain",
+      "triangles": 192,
+      "bounds": [
+        [
+          4691.0,
+          -1420.0,
+          8591.0
+        ],
+        [
+          5009.0,
+          -1220.0,
+          8909.0
+        ]
+      ]
+    },
+    {
+      "object": "window.0",
+      "material": "glass",
+      "triangles": 36,
+      "bounds": [
+        [
+          2400.0,
+          -4200.0,
+          9096.0
+        ],
+        [
+          4200.0,
+          -900.0,
+          9096.0
+        ]
+      ]
+    },
+    {
+      "object": "window.1",
+      "material": "glass",
+      "triangles": 12,
+      "bounds": [
+        [
+          6200.0,
+          -4200.0,
+          9096.0
+        ],
+        [
+          6760.0,
+          -900.0,
+          9096.0
+        ]
+      ]
+    }
+  ],
+  "notes": "Desk bulb object.14 glow at [4850,-1210,8750] under nonemissive porcelain shade; wide and narrow north glass planes at z9096 face inward (-z). Original cameras 2/3 are lights-off pair; preserve their draw shade behavior."
+}

@@ -222,5 +222,16 @@
     "mesh_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
     "cameras_seen": 4,
     "final_presented": "[profile-frames] ms: p50 14.24 p95 31.11 p99 32.00 max 32.85, over25ms 37/122"
+  },
+  "native_chris_free": {
+    "commands": "18/18",
+    "views": [
+      "alarm face",
+      "EXIT floor pool",
+      "ceiling disc"
+    ],
+    "mesh_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "contact_sha256": "b6eb82554cfa6baf250805f2f03afd59344f34b7bbc6d7bd9f36d2cffc838f7a",
+    "review": "Full-size alarm face glows red, EXIT retains local green floor wash, ceiling disc is lit; no new hard shadow band in inspected views. Actor partly occludes EXIT close-up."
   }
 }

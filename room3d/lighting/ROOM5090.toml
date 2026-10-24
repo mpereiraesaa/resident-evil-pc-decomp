@@ -1,0 +1,114 @@
+# Private source-bound B3 office candidate; native review pending.
+inherit = "_MANSION"
+source = "ROOM5090"
+ambient = [0.095, 0.085, 0.069]
+exposure = 1.40
+fog = [0.000001, 0.025, 0.027, 0.029, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[[light]]
+ref = "object.38.tube.0.0"
+fixture_ref = "object.38"
+kind = "strip"
+at = [6466.6669921875, -5682.0, 5895.0]
+color = [1.0, 0.94, 0.79]
+intensity = 0.65
+range = 8500
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.38.tube.0.1"
+fixture_ref = "object.38"
+kind = "strip"
+at = [7000.0, -5682.0, 5895.0]
+color = [1.0, 0.94, 0.79]
+intensity = 0.65
+range = 8500
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.38.tube.0.2"
+fixture_ref = "object.38"
+kind = "strip"
+at = [7533.3330078125, -5682.0, 5895.0]
+color = [1.0, 0.94, 0.79]
+intensity = 0.65
+range = 8500
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.38.tube.1.0"
+fixture_ref = "object.38"
+kind = "strip"
+at = [6466.6669921875, -5682.0, 6105.0]
+color = [1.0, 0.94, 0.79]
+intensity = 0.65
+range = 8500
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.38.tube.1.1"
+fixture_ref = "object.38"
+kind = "strip"
+at = [7000.0, -5682.0, 6105.0]
+color = [1.0, 0.94, 0.79]
+intensity = 0.65
+range = 8500
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.38.tube.1.2"
+fixture_ref = "object.38"
+kind = "strip"
+at = [7533.3330078125, -5682.0, 6105.0]
+color = [1.0, 0.94, 0.79]
+intensity = 0.65
+range = 8500
+radius = 40
+flicker = 0.0
+
+[[light]]
+ref = "object.8.underside.0"
+fixture_ref = "object.8"
+kind = "lamp"
+at = [11645.0, -1495.5255126953125, 2800.0]
+color = [1.0, 0.83, 0.59]
+intensity = 0.12
+range = 3400
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "object.8.underside.1"
+fixture_ref = "object.8"
+kind = "lamp"
+at = [11680.0, -1468.0, 2800.0]
+color = [1.0, 0.83, 0.59]
+intensity = 0.12
+range = 3400
+radius = 55
+flicker = 0.0
+
+[[light]]
+ref = "object.8.underside.2"
+fixture_ref = "object.8"
+kind = "lamp"
+at = [11715.0, -1440.5093994140625, 2800.0]
+color = [1.0, 0.83, 0.59]
+intensity = 0.12
+range = 3400
+radius = 55
+flicker = 0.0

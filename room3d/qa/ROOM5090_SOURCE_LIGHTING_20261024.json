@@ -1,0 +1,206 @@
+{
+  "status": "private nine-source rig exported and 32-bit cache verified; native review pending",
+  "owner_obj_sha256": "6dfd187b4fecf533bd7a57ca639f9bcd5f781f731313f62e5e9024671861db9d",
+  "owner_inputs": {
+    "room3d/readings/ROOM5090.toml": "59dcce3f84c02ff3ca53386de92fa5fa570e239cbc47f4242d858c70b6fb4d10",
+    "room3d/lighting/_MANSION.toml": "bac9f4bc2dc2bd39ac30a2267c076b0eb356b3f88ff57af11ff52dd8faaba980",
+    "assets/USA/Stage5/ROOM5090.RDT": "e4fc352ce7dd58d5ecf71124a078f407567ee5606fce6ef2af60241444b6130e",
+    "assets/USA/Stage5/ROOM5091.RDT": "e296ece24eb405a94e985be65d5eabb19421dc5d99cfd25da3978a056622c163",
+    "build/room3d-playtest/mods/Stage5/room5090.mtl": "37c7d53988879ffbbf9dc1d11f894c0b4d0707e7e5b47f3461ac2896f7af240a",
+    "build/room3d-playtest/mods/Stage5/room5090.obj": "6dfd187b4fecf533bd7a57ca639f9bcd5f781f731313f62e5e9024671861db9d",
+    "build/room3d-playtest/mods/Stage5/room5090.cameras": "1ea98892ff85f44a183dbdafa5669f808f5e0a25b7bacdf73c48559181785947",
+    "build/room3d-playtest/mods/Stage5/room5090.proj": "e6adeff4ea70d6164f30e770bfbfa2f48a85468c62efdc4a1383929896907429",
+    "build/room3d-playtest/mods/Stage5/room5091.obj": "6dfd187b4fecf533bd7a57ca639f9bcd5f781f731313f62e5e9024671861db9d",
+    "build/room3d-playtest/mods/Stage5/room5091.cameras": "1ea98892ff85f44a183dbdafa5669f808f5e0a25b7bacdf73c48559181785947",
+    "build/room3d-playtest/mods/Stage5/room5091.proj": "e6adeff4ea70d6164f30e770bfbfa2f48a85468c62efdc4a1383929896907429",
+    "build/room3d-playtest/mods/Stage5/room5090-iron.png": "28b2335579ef81ee2de555581cb9d824b8c1edbffa4e20502b5fc9682462a334",
+    "build/room3d-playtest/mods/Stage5/room5090-soot.png": "47fc6e54409dd8e95d31ff93e6c264ba1db24ab2f2b236434a12b8281ebac5bc",
+    "build/room3d-playtest/mods/Stage5/room5090-steel.png": "b112341861ff6768db016e962e07283ddacab03dfeb56266dbfffbc73a97f949",
+    "build/room3d-playtest/mods/Stage5/room5090-rust.png": "fc6ddfdab745bdcd10b5ae7e18adf74246cb53b208855609901a78566cac5044",
+    "build/room3d-playtest/mods/Stage5/room5090-statue.png": "60c689c66f569ac91f65729cc732e2f131e8f4cd733ea9af9fd8b93897e998da",
+    "build/room3d-playtest/mods/Stage5/room5090-plastic.png": "7841b7ee2c6ce9f215777285294fb8b98852821a6e7789ce8686afb5836baf67",
+    "build/room3d-playtest/mods/Stage5/room5090-concrete-floor.png": "616f5ef6f4b2d56b45e294d308da2f8e1d7a2bb739da1c7fa7c2900d768fa574",
+    "build/room3d-playtest/mods/Stage5/room5090-concrete-ceiling.png": "79ce7fabab5fad12acc701c48151cdbef4801b2e85927d898f1a70528f2c6d29",
+    "build/room3d-playtest/mods/Stage5/room5090-concrete.png": "80060f075601e992b231126e9869ab0fcd2db00f45114fd4d08a2cba0b469848",
+    "build/room3d-playtest/mods/Stage5/room5090-wood.png": "3107bbae7617f9c735ab8ca0f40aba4c332584108c845b87352c138dda6f25df",
+    "build/room3d-playtest/mods/Stage5/room5090-door-lab.png": "8ec74fa3e1fc501f70b492c8c99810c5cf0493f954e95974994c9b3ce498f13f",
+    "build/room3d-playtest/mods/Stage5/room5090-doorart-0.png": "7cddca8d835b9c9348b9bd4ddd6f34b886f45abd5b0d88bb37437db045047ca2",
+    "build/room3d-playtest/mods/Stage5/room5090-wood-dark.png": "10b16a29dee9ab076d451b2d74cc50d7c676db771dad568695d2444983b8ec27",
+    "build/room3d-playtest/mods/Stage5/room5090-books.png": "7d578e6195b6d05dc0a2e6736670af3d542505737dc368c9c1c36e5e9edf8c18",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-1.png": "99d559765dd337c5084adedda0f3900dc6771ebaa2331b174ca2b85d767bdc99",
+    "build/room3d-playtest/mods/Stage5/room5090-plaster-cork.png": "0f636f72872bb0e6be1fe50a64914e2fcc435c30205e6ac908de456cf31a37fc",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-2.png": "56bd8a3011064cb7b46d15f2cb51684c7341fcea7733654cb26ca1bea3ee2834",
+    "build/room3d-playtest/mods/Stage5/room5090-crate.png": "8e2021da734fb73ea60dbdc912fe2d319f7baa5cd848c80d07625bb458ffbe71",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-3.png": "3972a76f5660a8d24164d9b7688205469dafc48e5075cf6e934ae607c06e6d9a",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-4.png": "f8cf69a49c7d1f0e278e7756740d05746c72724cc78dce16495c477d9d7382cd",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-5.png": "83d286db17edd08a5fb641072ef4421a7d95c3fd5c962cdc2a981459800d6cc2",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-6.png": "a0e37962065ea3ed57632cc3ed573a7adcb835066a0d06c2c3c54345fa95a651",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-7.png": "339e7555f0efe23bb026ca910ad05bcb11e12dfb4afb54cc310399466a5b4898",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-8.png": "d9efb60c7128172710bb21d0e00ca988952909ed53c3c3c04d215efc19ab2f1d",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-9.png": "5cb9f4bf4eeaed85418b4693dd61e7a21b793b38a1ecd97584c4fda39c68f2ee",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-10.png": "697b26369b4138f5c2386f5d57ad5877de5c8af81adb6957f3f8283f9027e1b6",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-11.png": "7f0f04052d1ac318a7fbf93babfe4868a87728ce81d802dfd3f5d04018bcbb36",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-12.png": "e8a3e31bac87afa1bf3e1d849ebd68a3132d76a7decf09ece54a40829de363bc",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-13.png": "45a81d1c05b474ad779521c5c2be333e9bc9fd0780136db25ede56633d94927a",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-14.png": "671d9ab902f7156423c0fae835fbfa81a7d673d654851f960b9ee7002c39ba8e",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-15.png": "877be70de5faeb1ce462e01b0969c8779523c163c3526ded42b627cc3503a2ac",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-16.png": "1e51ee4e6ac1075e32b01e7f6b4123da66edf2a72b0dd771d6bf36e44e392cdc",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-17.png": "b476b8590c2b4064732a167025687f4866106417eaf641439b72d513a1d2b48b",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-18.png": "306a279dcff9d696f1e0e06cd8cc12f94edbd0ab285a89ee91ac22d202824693",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-19.png": "cd64196872cc589b8c29329d1d736300f77030937a1ce65bf024655447cb0644",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-20.png": "16d13746931af2ab36a179cb3c03cf4176cf057b537a4d4e01d8f0af6f766c3d",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-21.png": "a68b589cbc75c797874f5749750ca694f8407947991d504a9ce138bc10c45255",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-22.png": "9edfd0efdeee8fa85fa76eab010bf2d075cc8eac829b6e02eea632cc72911a26",
+    "build/room3d-playtest/mods/Stage5/room5090-flatart-23.png": "f7c84f4deddc57024313fb05bcfb0cd39d0450cd3add848df0348937a930c829",
+    "build/room3d-playtest/mods/Stage5/room5090-steel-fitting.png": "14326667708b3e1967e796c5672f8b16873033a432b7a6f524f77cc4d8423721"
+  },
+  "original_art": [
+    {
+      "pak": "assets/USA/Stage5/RC5090.pak",
+      "sha256": "d22bbb8ab0ca3fd70e7cc669cdfebd5db78822dc971f52353d90765bfa8739e5",
+      "rgb_sha256": "06f4ea39d5f269b556e60e29aa3c8c7825bddfaed4a572133bbb765990405915"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5091.pak",
+      "sha256": "9b19bb63eafdde75e041cbdb7a77b3ebe6fe0170f15954b2ed086817070f3298",
+      "rgb_sha256": "623f8e24c8c172e50948ebbda323b8c8722926fdda2adf1e5521a8dd14f1daaf"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5092.pak",
+      "sha256": "9b5982839551bcd0c0e98a8475cc35418dee44d7874d11afd8d7c89bde14877d",
+      "rgb_sha256": "903e6e6f86f975ffbbe14a94c49c93ddf6f6c4ee69770d5f3d061692916fc9eb"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5093.pak",
+      "sha256": "c390e32772410ee266d89f097c861c64985d489843ef0df2f4641349cd2cb293",
+      "rgb_sha256": "9a623077f477ccb62b016048fd13a9bd458095d4feb4d6fac70b6ebea3f10a41"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5094.pak",
+      "sha256": "76e511f2989e6d84a3588d33f22bec8889f7a120d24e77038f97e021625eb6f3",
+      "rgb_sha256": "52507dc33c3072528e2c6a658887a73537eebf9d9de3731d6531d03424b16ed6"
+    }
+  ],
+  "surface_samples": [
+    {
+      "ref": "object.38.tube.0.0",
+      "object": "object.38",
+      "material": "glow",
+      "triangle": 3642,
+      "surface": [
+        6466.667,
+        -5684.0,
+        5895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.38.tube.0.1",
+      "object": "object.38",
+      "material": "glow",
+      "triangle": 3642,
+      "surface": [
+        7000.0,
+        -5684.0,
+        5895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.38.tube.0.2",
+      "object": "object.38",
+      "material": "glow",
+      "triangle": 3642,
+      "surface": [
+        7533.333,
+        -5684.0,
+        5895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.38.tube.1.0",
+      "object": "object.38",
+      "material": "glow",
+      "triangle": 3702,
+      "surface": [
+        6466.667,
+        -5684.0,
+        6105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.38.tube.1.1",
+      "object": "object.38",
+      "material": "glow",
+      "triangle": 3702,
+      "surface": [
+        7000.0,
+        -5684.0,
+        6105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.38.tube.1.2",
+      "object": "object.38",
+      "material": "glow",
+      "triangle": 3702,
+      "surface": [
+        7533.333,
+        -5684.0,
+        6105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.8.underside.0",
+      "object": "object.8",
+      "material": "iron",
+      "triangle": 3143,
+      "surface": [
+        11645.0,
+        -1497.5255023183927,
+        2800.0
+      ],
+      "source_offset": 1.999989623080081
+    },
+    {
+      "ref": "object.8.underside.1",
+      "object": "object.8",
+      "material": "iron",
+      "triangle": 3146,
+      "surface": [
+        11680.0,
+        -1470.0,
+        2800.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.8.underside.2",
+      "object": "object.8",
+      "material": "iron",
+      "triangle": 3148,
+      "surface": [
+        11715.0,
+        -1442.5094527363185,
+        2800.0
+      ],
+      "source_offset": 2.000053322255908
+    }
+  ],
+  "profile_sha256": "92d07fd9851b0866b3e049082327a8db456b667912ce2688c11e24506ae74a11",
+  "lights_sha256": "fcd899b645564686394953ae4d6ec8dbd8d71220c61eb0235a198f39597e6c0d",
+  "alias_equal": true,
+  "bake": {
+    "triangles": 3752,
+    "cache_key": "ed4e1982-717fb024",
+    "cache_sha256": "2c46f8b2d91ab167305729675737f7e16198a7ae4ac7d71a12cfa908e336149d",
+    "cache_bytes": 3719072,
+    "cold_ms": 4697.95,
+    "alias_readback_ms": 63.8969,
+    "baker_elf_class": 32
+  }
+}

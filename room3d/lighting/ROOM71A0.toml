@@ -422,12 +422,51 @@ cone = 0.5
 flicker = 0.0
 
 [[light]]
-ref = "wall_lamp.5.glass.lower"
+ref = "wall_lamp.5.glass.lower.0"
 fixture_ref = "wall_lamp.5"
 kind = "globe"
-at = [20495.0, -2752.0, 6758.0]
+at = [20495.0, -2752.0, 6458.0]
 color = [0.84, 0.93, 1.0]
-intensity = 7.5
+intensity = 1.875
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.5.glass.lower.1"
+fixture_ref = "wall_lamp.5"
+kind = "globe"
+at = [20495.0, -2752.0, 6658.0]
+color = [0.84, 0.93, 1.0]
+intensity = 1.875
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.5.glass.lower.2"
+fixture_ref = "wall_lamp.5"
+kind = "globe"
+at = [20495.0, -2752.0, 6858.0]
+color = [0.84, 0.93, 1.0]
+intensity = 1.875
+range = 7000
+radius = 180
+direction = [0, 1, 0]
+cone = 0.5
+flicker = 0.0
+
+[[light]]
+ref = "wall_lamp.5.glass.lower.3"
+fixture_ref = "wall_lamp.5"
+kind = "globe"
+at = [20495.0, -2752.0, 7058.0]
+color = [0.84, 0.93, 1.0]
+intensity = 1.875
 range = 7000
 radius = 180
 direction = [0, 1, 0]

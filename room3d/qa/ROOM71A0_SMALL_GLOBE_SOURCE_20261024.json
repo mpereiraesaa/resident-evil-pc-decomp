@@ -1,5 +1,5 @@
 {
-  "status": "private V8 source-linked lighting candidate; camera-4 floor shadow edge hold before installation",
+  "status": "private V9 39-source rig exported; remaining native review pending",
   "owner_obj_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
   "owner_inputs": {
     "room3d/readings/ROOM71A0.toml": "55c2669d109cae176d7242da00931af4d58aeebd978a6dd074b03a315fee5a87",
@@ -539,8 +539,8 @@
       "source_offset": 1.999786365543205
     }
   ],
-  "profile_sha256": "c2985ff74b20f29614d3d0cb38c913049b0bcf0eb7ddd0cbb7d0ed3083cad4f8",
-  "lights_sha256": "5ad97ad18612d17ddf72e4bb6e76e48eee13f5034234b5f44129139721211d07",
+  "profile_sha256": "2743f05133851a5619b79c663f9e108fc6ccd8d42ff8d3bc7d09c59427909115",
+  "lights_sha256": "1125c66adbd171c0ac7895914451def7367ae61a2da6b5945a2ab330b2810fb0",
   "aliases_equal": true,
   "native_review": {
     "v1": "Chris six fixed cameras and three free views passed runtime; floor too dark compared with RC21A0 and RC21A5.",
@@ -554,7 +554,7 @@
   },
   "floor_fixture_linked_samples": [
     {
-      "ref": "wall_lamp.0",
+      "ref": "wall_lamp.0.glass.lower",
       "triangle": 7863,
       "material": "glass.glow",
       "sample": [
@@ -575,7 +575,7 @@
       ]
     },
     {
-      "ref": "wall_lamp.1",
+      "ref": "wall_lamp.1.glass.lower",
       "triangle": 8459,
       "material": "glass.glow",
       "sample": [
@@ -596,7 +596,7 @@
       ]
     },
     {
-      "ref": "wall_lamp.2",
+      "ref": "wall_lamp.2.glass.lower",
       "triangle": 9041,
       "material": "glass.glow",
       "sample": [
@@ -617,7 +617,7 @@
       ]
     },
     {
-      "ref": "wall_lamp.3",
+      "ref": "wall_lamp.3.glass.lower",
       "triangle": 9651,
       "material": "glass.glow",
       "sample": [
@@ -638,7 +638,7 @@
       ]
     },
     {
-      "ref": "wall_lamp.4",
+      "ref": "wall_lamp.4.glass.lower",
       "triangle": 10233,
       "material": "glass.glow",
       "sample": [
@@ -659,20 +659,83 @@
       ]
     },
     {
-      "ref": "wall_lamp.5",
-      "triangle": 10794,
+      "ref": "wall_lamp.5.glass.lower.0",
+      "triangle": 10847,
       "material": "glass.glow",
       "sample": [
         20495.0,
         -2752.0,
-        6758.0
+        6458.0
       ],
       "surface": [
+        20220.353535353534,
+        -3026.6464646464647,
+        6732.646464646465
+      ],
+      "source_offset": 475.70163088684626,
+      "source_surface_probe": [
         20227.0,
         -3020.0,
         6758.0
+      ]
+    },
+    {
+      "ref": "wall_lamp.5.glass.lower.1",
+      "triangle": 10849,
+      "material": "glass.glow",
+      "sample": [
+        20495.0,
+        -2752.0,
+        6658.0
       ],
-      "source_offset": 379.00923471598946,
+      "surface": [
+        20225.32523364486,
+        -3021.67476635514,
+        6747.891588785047
+      ],
+      "source_offset": 391.82835138833286,
+      "source_surface_probe": [
+        20227.0,
+        -3020.0,
+        6758.0
+      ]
+    },
+    {
+      "ref": "wall_lamp.5.glass.lower.2",
+      "triangle": 10823,
+      "material": "glass.glow",
+      "sample": [
+        20495.0,
+        -2752.0,
+        6858.0
+      ],
+      "surface": [
+        20225.246575342466,
+        -3021.753424657534,
+        6768.082191780822
+      ],
+      "source_offset": 391.9426392520682,
+      "source_surface_probe": [
+        20227.0,
+        -3020.0,
+        6758.0
+      ]
+    },
+    {
+      "ref": "wall_lamp.5.glass.lower.3",
+      "triangle": 10824,
+      "material": "glass.glow",
+      "sample": [
+        20495.0,
+        -2752.0,
+        7058.0
+      ],
+      "surface": [
+        20220.361623616238,
+        -3026.638376383764,
+        6783.361623616236
+      ],
+      "source_offset": 475.6876216049034,
       "source_surface_probe": [
         20227.0,
         -3020.0,

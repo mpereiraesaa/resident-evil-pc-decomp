@@ -176,7 +176,7 @@ cell = 800
 "plastic.desk" = [0.55,0.55,0.48]
 "steel.exit" = [0.15,0.15,0.15]
 "glow.red" = [0.95, 0.18, 0.12]
-"glow.green" = [0.35, 0.85, 0.55]
+"glow.green" = [0.0, 0.70, 0.34]   # art EXIT (0,255,123) after the 1.4x picture gain
 concrete = [0.46, 0.44, 0.38]
 "concrete.damp" = [0.34, 0.34, 0.28]
 "concrete.trim" = [0.26, 0.26, 0.24]
@@ -258,23 +258,46 @@ omit = []
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
 box = [9500,10200,10900,12900]
-top = -650
+top = -700
 bottom = -560
 material = "linen"
+omit = []
+[[object]]          # the cot's steel frame rail under the mattress (cam 1)
+kind = "box"
+box = [9500,10200,10900,12900]
+top = -560
+bottom = -500
+material = "iron.cot"
 omit = []
 [[object]]
 kind = "cylinder"
 at = [9580,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [9580,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [9580,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [9580,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -288,16 +311,32 @@ segments = 16
 [[object]]
 kind = "cylinder"
 at = [10820,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [10820,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [10820,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [10820,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -335,23 +374,46 @@ segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
 box = [7650,10200,9050,12900]
-top = -650
+top = -700
 bottom = -560
 material = "linen"
+omit = []
+[[object]]          # the cot's steel frame rail under the mattress (cam 1)
+kind = "box"
+box = [7650,10200,9050,12900]
+top = -560
+bottom = -500
+material = "iron.cot"
 omit = []
 [[object]]
 kind = "cylinder"
 at = [7730,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [7730,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [7730,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [7730,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -365,16 +427,32 @@ segments = 16
 [[object]]
 kind = "cylinder"
 at = [8970,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [8970,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [8970,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [8970,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -412,23 +490,46 @@ segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
 box = [5800,10200,7200,12900]
-top = -650
+top = -700
 bottom = -560
 material = "linen"
+omit = []
+[[object]]          # the cot's steel frame rail under the mattress (cam 1)
+kind = "box"
+box = [5800,10200,7200,12900]
+top = -560
+bottom = -500
+material = "iron.cot"
 omit = []
 [[object]]
 kind = "cylinder"
 at = [5880,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [5880,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [5880,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [5880,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -442,16 +543,32 @@ segments = 16
 [[object]]
 kind = "cylinder"
 at = [7120,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [7120,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [7120,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [7120,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -489,23 +606,46 @@ segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
 box = [3950,10200,5350,12900]
-top = -650
+top = -700
 bottom = -560
 material = "linen"
+omit = []
+[[object]]          # the cot's steel frame rail under the mattress (cam 1)
+kind = "box"
+box = [3950,10200,5350,12900]
+top = -560
+bottom = -500
+material = "iron.cot"
 omit = []
 [[object]]
 kind = "cylinder"
 at = [4030,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [4030,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [4030,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [4030,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -519,16 +659,32 @@ segments = 16
 [[object]]
 kind = "cylinder"
 at = [5270,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [5270,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [5270,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [5270,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -566,23 +722,46 @@ segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
 box = [2100,10200,3500,12900]
-top = -650
+top = -700
 bottom = -560
 material = "linen"
+omit = []
+[[object]]          # the cot's steel frame rail under the mattress (cam 1)
+kind = "box"
+box = [2100,10200,3500,12900]
+top = -560
+bottom = -500
+material = "iron.cot"
 omit = []
 [[object]]
 kind = "cylinder"
 at = [2180,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [2180,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [2180,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [2180,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -596,16 +775,32 @@ segments = 16
 [[object]]
 kind = "cylinder"
 at = [3420,10300]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [3420,10300]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
 [[object]]
 kind = "cylinder"
 at = [3420,12800]
-radius = 40
-top = -560
+radius = 22
+top = -500
+bottom = -80
+material = "iron.cot"
+segments = 16
+[[object]]          # its castor (cam 1)
+kind = "cylinder"
+at = [3420,12800]
+radius = 45
+top = -80
 bottom = 0
 material = "iron.cot"
 segments = 16
@@ -744,11 +939,18 @@ box = [22950, 6102, 25182, 9648]
 top = -1000
 thickness = 200
 material = "plastic"
-[[object]]
+[[object]]          # the black pad on its far (south) end (cam 4)
 kind = "box"
-box = [23500, 6800, 24600, 8900]
-top = -790          # under the table's 200-thick top (it z-fought with the top at -1000)
-material = "iron"
+box = [22950, 6102, 25182, 7350]
+top = -1060
+bottom = -1000
+material = "linen"
+omit = []
+[[object]]          # the grey steel housing under its near end (cam 4)
+kind = "box"
+box = [23300, 7600, 24830, 9300]
+top = -800
+material = "steel.shelf"
 [[object]]          # camera4/5 stereo: native lamp head center [24380,-3459,7486]
 kind = "cylinder"
 at = [24380, 7486]
@@ -756,6 +958,14 @@ radius = 600
 top = -3550
 bottom = -3400
 material = "steel.lamp"
+segments = 24
+[[object]]          # its lens underneath, lit (Codex's lit review: the head read as an opaque disc)
+kind = "cylinder"
+at = [24380, 7486]
+radius = 480
+top = -3400
+bottom = -3388
+material = "glow"
 segments = 24
 [[object]]          # original articulated stand, not a disconnected upright
 kind = "pipe"

@@ -1,0 +1,25 @@
+# Piano room and its ruined passage on the return visit: the brass candle
+# chandelier, the two pilaster sconces and the dim light leaking into the
+# passage, all from its reading. The art lights the piano room evenly and
+# brightly (cams 0-3) while the passage stays near dark (cams 4-7), so the
+# shared ambient is low and the piano room's light comes from its fixtures.
+inherit = "_MANSION"
+source = "ROOM70C0"
+ambient = [0.060, 0.054, 0.042]
+exposure = 1.35
+fog = [0.000002, 0.030, 0.030, 0.026, 0]
+effects = [0, 0.001]
+fixture_flicker = 0.006
+tint = [1.0, 0.95, 0.85]
+
+[kind.chandelier]
+fixture_intensity = 9.0
+flicker = 0.006
+
+[kind.sconce]
+fixture_intensity = 6.0
+
+# The passage's leak carries its peeling walls (cams 4-7).
+[override."light.0"]
+intensity = 2.4
+range = 9000

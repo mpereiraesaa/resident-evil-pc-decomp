@@ -1,0 +1,137 @@
+{
+ "status": "ROOM70C0/ROOM70C1 lighting installed by revisit (user-directed split #48: rooms with no Codex lab)",
+ "room": "ROOM70C0/ROOM70C1",
+ "profile": "room3d/lighting/ROOM70C0.toml",
+ "profile_sha256": "005dfd38b5f2430ea396a679030525b8a3986321143848de8950bc7d894bcaa8",
+ "sources": 7,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room70c0.lights": "6617398cef4f40327bb056a9468de981f26ce0f7c670a392a3ba8701353b8794",
+  "build/room3d-playtest/mods/Stage7/room70c0.lighting.json": "b11b9617459e96f6a55c436f6fdf199f16563cecb6d246b95278622d2c70e352",
+  "build/room3d-playtest/mods/Stage7/room70c1.lights": "6617398cef4f40327bb056a9468de981f26ce0f7c670a392a3ba8701353b8794",
+  "build/room3d-playtest/mods/Stage7/room70c1.lighting.json": "b11b9617459e96f6a55c436f6fdf199f16563cecb6d246b95278622d2c70e352",
+  "build/room3d-playtest/lighting-cache/room-v1-c579114a-16d0afa5.bin": "e6c6eda6224b93a46a5fbbef51bb554aec614c40c982d0dc44d952767091fb52"
+ },
+ "preimage": "no .lights/.lighting.json existed for room70c0/70c1; cache file new",
+ "owner_obj_sha256": "c78881687d235454ac4ceaff2d09f37bd8789475cbae39e89caff8b7a5aad2fb",
+ "executable_sha256": "91ed6783a16ef5395aa742cf0f6cb16e520869c65f0ef5d644ea200e5aa85005",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..7 inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "passed",
+   "final_presented": "p50 16.72 p95 19.09 p99 19.41 max 19.91, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "passed",
+   "final_presented": "p50 16.66 p95 17.75 p99 17.91 max 18.26, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    89.2,
+    83.0,
+    66.7
+   ],
+   "original_stage7": [
+    78.1,
+    74.5,
+    62.0
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    94.0,
+    87.7,
+    70.2
+   ],
+   "original_stage7": [
+    80.5,
+    76.1,
+    59.6
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    59.9,
+    56.7,
+    46.6
+   ],
+   "original_stage7": [
+    84.6,
+    83.4,
+    73.9
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    59.6,
+    53.8,
+    41.3
+   ],
+   "original_stage7": [
+    65.1,
+    60.1,
+    47.7
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    21.5,
+    17.7,
+    12.4
+   ],
+   "original_stage7": [
+    23.9,
+    17.5,
+    13.4
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    25.6,
+    22.1,
+    16.6
+   ],
+   "original_stage7": [
+    23.9,
+    17.5,
+    13.2
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    33.6,
+    29.1,
+    20.4
+   ],
+   "original_stage7": [
+    20.2,
+    14.9,
+    11.3
+   ]
+  },
+  {
+   "camera": 7,
+   "native": [
+    32.3,
+    25.9,
+    18.4
+   ],
+   "original_stage7": [
+    38.4,
+    29.3,
+    22.8
+   ]
+  }
+ ],
+ "walks": "60 wps; fixed 59/60, modern 59/60: the miss is the jump between the piano room and the passage (13800-18500 units), both actors; findings 0; void 0",
+ "review": "Piano room bright and even from the candle chandelier (9.0 per kind) and the two pilaster sconces; the ruined passage dim from its leak light (2.4, range 9000) over a low shared ambient ([0.060,0.054,0.042]). v1 left the passage at 52-69%.",
+ "limits": "The passage's peeling plaster is muddy brown where the art's patches are pale cream (conversion texture); cam 2 (floor by the piano) stays at ~70%. Native fixed views frame wider than the art."
+}

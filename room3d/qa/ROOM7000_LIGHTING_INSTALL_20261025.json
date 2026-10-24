@@ -1,0 +1,46 @@
+{
+ "status": "ROOM7000/ROOM7001 lighting installed by revisit (user-directed split #48: rooms with no Codex lab)",
+ "room": "ROOM7000/ROOM7001",
+ "profile": "room3d/lighting/ROOM7000.toml",
+ "profile_sha256": "9ff97cc034ef515c48676dab40cb601c6f8b824cdd9386d847bb4a7c4bb77247",
+ "sources": 1,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7000.lights": "349b1a5b67f27f8ac5f3e00542744a08e3cc1d9625864da00fe03a5a01d97637",
+  "build/room3d-playtest/mods/Stage7/room7000.lighting.json": "b974590d22001a5144125c5944f622302e15f88839503073bafc339fdda4eb00",
+  "build/room3d-playtest/mods/Stage7/room7001.lights": "349b1a5b67f27f8ac5f3e00542744a08e3cc1d9625864da00fe03a5a01d97637",
+  "build/room3d-playtest/mods/Stage7/room7001.lighting.json": "b974590d22001a5144125c5944f622302e15f88839503073bafc339fdda4eb00",
+  "build/room3d-playtest/lighting-cache/room-v1-042620cd-12c88916.bin": "03e52ee5f89a9d921a3a206dda3eba70a7f2a9295282cb2f5ef8d2b0b855f68e"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7000/7001; cache file new",
+ "owner_obj_sha256": "d798f8495fa89e9a630e3e08d5e72e6d6a00d23c221db95a8a04050ef204b787",
+ "executable_sha256": "91ed6783a16ef5395aa742cf0f6cb16e520869c65f0ef5d644ea200e5aa85005",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..0 inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "passed",
+   "final_presented": "p50 16.62 p95 19.40 p99 19.61 max 20.87, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "passed",
+   "final_presented": "p50 16.66 p95 19.10 p99 19.56 max 22.77, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    49.2,
+    42.1,
+    29.0
+   ],
+   "original_stage7": [
+    47.4,
+    40.3,
+    26.0
+   ]
+  }
+ ],
+ "walks": "1 wp; modern 1/1; fixed 0/1 (the fixed pass starts outside the alcove at z -440, 3840 from the shaft), both actors; findings 0; void 0",
+ "review": "One camera down the stair-head shaft: dim warm olive light with the medallion brightest, from the reading's one overhead light under a warm ambient ([0.055,0.047,0.030], tint [1,0.9,0.7]). v1 accepted.",
+ "limits": "The stair balustrade is a flat red slope without the wrought rails (conversion item). Whole-frame means include the actor."
+}

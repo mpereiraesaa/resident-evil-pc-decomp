@@ -1,5 +1,5 @@
 {
-  "status": "corrected-shade Chris and Jill cameras 0-3 and three Chris free sources passed; moving route passed but settled pacing exceeded 25 ms under concurrent owner suites; owner main pending",
+  "status": "corrected-shade Chris and Jill cameras 0-3 and three Chris free sources passed; moving route passed but settled pacing exceeded 25 ms under concurrent owner suites; source main 6cd75097 published, lighting install pending",
   "room": "ROOM6190/6191",
   "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
   "owner_cameras_sha256": "e5989bbb6a064183c89c5a79eddd0d3a791990e6f179330a441bc35a96285d39",

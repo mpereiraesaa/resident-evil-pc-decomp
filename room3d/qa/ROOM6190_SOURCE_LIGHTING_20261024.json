@@ -1,5 +1,5 @@
 {
-  "status": "private 14-source desk/moonlight rig baked in 32-bit; native review pending",
+  "status": "14-source desk/moonlight rig on published shade; native source review recorded separately",
   "owner_obj_sha256": "591776a29f6487c0458dc55e9f2a27b3ba72ad5ce3aec4c0c17057981d57df58",
   "original_art": [
     {
@@ -181,13 +181,11 @@
       "source_offset": 2.0
     }
   ],
-  "profile_sha256": "3121958f2db6090eb7051b27cac9a1d6f738e5aaf259d83869f7623ee44c0d8e",
+  "profile_sha256": "5c9b671a16c5c9253844f248ce266c159830ac746e708fcdcd3998c66e97bac0",
   "lights_sha256": "fd79fdf5b5fb6dcd5c127f9a76d639b01c4fbf70ead63c3f764f6877f0540fa7",
   "aliases_equal": true,
   "camera_shades": {
-    "2": 0.17,
-    "3": 0.13
-  },
-  "cache_name": "room-v1-b7c85bb0-9929d888.bin",
-  "cache_sha256": "0a7af785f15aabf2df7d8afdd431b5beab844993e5b86e01b45cb78600e88ea4"
+    "2": 0.008,
+    "3": 0.012
+  }
 }

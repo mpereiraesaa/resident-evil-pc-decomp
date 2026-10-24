@@ -1,4 +1,4 @@
-# Private study desk/window source rig; native review pending.
+# Study desk/window source rig; dark-camera shades verified against RC1192/3.
 inherit = "_MANSION"
 source = "ROOM6190"
 ambient = [0.090, 0.090, 0.110]

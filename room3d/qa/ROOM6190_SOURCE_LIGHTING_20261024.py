@@ -60,7 +60,7 @@ def main():
     reading = R / "room3d/readings/ROOM6190.toml"
     owner = tomllib.loads(reading.read_text())
     assert owner["room"] == "ROOM6190" and len(owner["window"]) == 2
-    assert owner["shade"] == {"2": .17, "3": .13}
+    assert owner["shade"] == {"2": .008, "3": .012}
     assert len(owner["light"]) == 1
     triangles, owners, materials = geometry(obj)
     lights, proof = [], []
@@ -101,7 +101,7 @@ def main():
     profile = W / "room3d/lighting/ROOM6190.toml"
     lab = R / "build/lighting-lab-6190-current"
     assert profile.exists() == (lab / "built").exists()
-    lines = ["# Private study desk/window source rig; native review pending.",
+    lines = ["# Study desk/window source rig; dark-camera shades verified against RC1192/3.",
              'inherit = "_MANSION"', 'source = "ROOM6190"',
              'ambient = [0.090, 0.090, 0.110]', 'exposure = 1.30',
              'fog = [0.000001, 0.018, 0.022, 0.036, 0.0]',
@@ -152,7 +152,7 @@ def main():
         assert (width, height) == (320, 240)
         original.append(dict(pak=str(pak.relative_to(R)), sha256=sha(pak),
                              rgb_sha256=hashlib.sha256(np.asarray(pixels, np.uint8).tobytes()).hexdigest()))
-    receipt = dict(status="private 14-source desk/moonlight rig; bake/native review pending",
+    receipt = dict(status="14-source desk/moonlight rig on published shade; native source review recorded separately",
                    owner_obj_sha256=OBJ_SHA, original_art=original, surface_samples=proof,
                    profile_sha256=sha(profile), lights_sha256=sha(rig), aliases_equal=True,
                    camera_shades=owner["shade"])

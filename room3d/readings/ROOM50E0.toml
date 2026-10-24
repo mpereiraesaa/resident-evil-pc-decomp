@@ -13,51 +13,95 @@ title = "Lab save room"
 seed = 5140
 
 
-# Keep foreground furniture out of the far wall projections. Native concrete
-# grain supplies the sides hidden behind the two fixed cameras.
-unpainted = ["concrete.hidden", "concrete.ceiling", "steel.shelf", "iron.bed"]
-untiled = ["steel", "iron", "brass", "shade", "velvet", "enamel.red"]
-projection_cameras = { concrete=[1], "concrete.floor"=[1], "door.lab"=[0], "linen"=[1], "steel.desk"=[1], "paper.cork"=[1] }
-projection_sharpness = { "door.lab"=0.0, linen=0.0, "steel.desk"=0.0, "paper.cork"=0.0 }
-projection_fade = { "door.lab"=0.0, linen=0.0, "steel.desk"=0.0, "paper.cork"=0.0 }
-projection_facing = { "door.lab"=0.0, linen=0.0, "steel.desk"=0.0 }
-projection_edge_exempt = ["door.lab", "linen", "steel.desk", "paper.cork"]
-
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): grey formwork panels with
+# black-grey drip stains below a seam (new lab-formwork-grey,
+# build/texgen/damp50e0.py, the HD walls' [1.06, 1.04, 0.90]), pale grey
+# concrete floor with cracks (lab-floor), the same panels darker on the
+# ceiling and beams; dark steel desk, black chair frame, teal seat, white
+# steel shelf and bed frame, white linen, warm plywood board. The door
+# picture is ROOM5090's, the same lab door.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls: grey formwork panels, drip stains (cams 0, 1)
 material = "concrete"
-camera = 1
-at = [5735, -5323, 10900]
-a = [7020, -5456, 10900]
-b = [5725, -4361, 10900]
-side = 900
-
+texture = "lab-formwork-grey"
+tile = [4800, 6300]
+gain = 0.62
 [[exemplar]]
-material="concrete.hidden"
-like="concrete"
-
-[[exemplar]]
-material="concrete.ceiling"
-like="concrete"
-
-[[exemplar]]
+material = "concrete.hidden"
+texture = "lab-formwork-grey"
+tile = [4800, 6300]
+gain = 0.62
+[[exemplar]]        # the ceiling and beams, darker
+material = "concrete.ceiling"
+texture = "lab-formwork-grey"
+tile = [4800, 6300]
+gain = 0.4
+[[exemplar]]        # the floor: pale grey concrete, cracks (cams 0, 1)
 material = "concrete.floor"
-camera = 1
-at = [4867, 0, 6642]
-a = [5540, 0, 6347]
-b = [4609, 0, 5615]
-side = 900
-
-[[exemplar]]
+texture = "lab-floor"
+tile = 3000
+gain = 0.62
+contrast = 0.9
+[[exemplar]]        # the white steel shelf unit and bed frame
 material = "steel.shelf"
-camera = 1
-at = [9500, -3189, 5998]
-a = [9500, -3153, 5424]
-b = [9500, -2669, 5982]
-side = 900
-
+texture = "lab-wall"
+tile = 1500
+gain = 1.5
+contrast = 0.15
 [[exemplar]]
-material="iron.bed"
-like="steel.shelf"
+material = "iron.bed"
+texture = "lab-wall"
+tile = 1500
+gain = 1.5
+contrast = 0.15
+[[exemplar]]        # the dark steel desk
+material = "steel.desk"
+texture = "black-enamel"
+tile = 800
+gain = 1.8
+[[exemplar]]
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the chair seat: teal (cam 1)
+material = "velvet"
+texture = "black-leather"
+tile = 600
+gain = 2.2
+[[exemplar]]        # the bed's white linen
+material = "linen"
+texture = "linen-twill-pale"
+tile = 900
+gain = 1.0
+[[exemplar]]        # the board over the desk: warm plywood (cam 1)
+material = "paper.cork"
+texture = "golden-walnut"
+tile = 1500
+gain = 0.85
+[[exemplar]]        # the binders: red
+material = "enamel.red"
+texture = "velvet-crimson"
+tile = 800
+gain = 1.0
+[[exemplar]]        # the item chest: brown wood (cam 1)
+material = "chest"
+texture = "oak-furniture"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # behind the door picture
+material = "door.lab"
+texture = "lab-wall"
+tile = 1500
+gain = 0.9
+[[exemplar]]
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
 
 [shell]
 floor = 0
@@ -72,9 +116,9 @@ cell = 800
 [materials]
 "concrete.hidden" = [0.50,0.49,0.46]
 "iron.bed" = [0.55,0.55,0.52]
-concrete = { color = [0.50, 0.49, 0.46], stains = 0.7 }
-"concrete.floor" = { color = [0.46, 0.45, 0.42], stains = 0.4 }
-"concrete.ceiling" = { color = [0.30, 0.30, 0.28], stains = 0.3 }
+concrete = [0.50, 0.49, 0.46]
+"concrete.floor" = [0.46, 0.45, 0.42]
+"concrete.ceiling" = [0.30, 0.30, 0.28]
 "door.lab" = [0.40, 0.40, 0.38]
 steel = [0.60, 0.62, 0.64]
 "steel.shelf" = [0.78, 0.80, 0.82]
@@ -102,6 +146,7 @@ span = [2700, 4300]
 top = -4400
 material = "door.lab"
 frame = "steel"
+art_picture = "gh-door-5090"   # the same pale two-panel lab door as ROOM5090 (cam 0 sees this one at a slant behind the lamp)
 
 [[beam]]            # heavy cross beams
 box = [1900, 3200, 9500, 3900]
@@ -122,15 +167,40 @@ with = "typewriter"
 typewriter_at = [2600, 10400]
 [[object]]          # desk pedestal
 kind = "box"
+omit = []
 box = [3300, 9950, 3900, 10800]
 top = -1350
 bottom = 0
 material = "steel.desk"
+[[object]]          # desk lamp (cams 0, 1): a square steel foot, a gooseneck stem, a black box shade lit underneath
+kind = "box"
+omit = []
+box = [3300, 10350, 3600, 10650]
+top = -1490
+bottom = -1450
+material = "steel.desk"
 [[object]]
-kind = "lamp"
-at = [3450, 10500]
-base = -1450
-height = 800
+kind = "pipe"
+segments = 16
+from = [3450, -1490, 10500]
+to = [3450, -2150, 10450]
+via = [[3450, -2000, 10550]]
+radius = 22
+material = "iron"
+[[object]]
+kind = "box"
+omit = []
+box = [3200, 10200, 3700, 10500]
+top = -2250
+bottom = -2120
+material = "steel.desk"
+[[object]]
+kind = "box"
+omit = []
+box = [3240, 10240, 3660, 10460]
+top = -2120
+bottom = -2112
+material = "glow"
 [[object]]
 kind = "chair"
 at = [2900, 9300]
@@ -150,135 +220,172 @@ group = "cork"
 rail = false
 [[object]]          # iron-framed bed along the north wall, head east
 kind = "box"
+omit = []
 box = [5000, 9950, 8900, 10850]
 top = -900
 bottom = -700
 material = "linen"
 [[object]]
 kind="pipe"
+segments = 16
 from=[5030, 0, 9980]
 to=[5030, -1100, 9980]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[5030, 0, 10820]
 to=[5030, -1100, 10820]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[5030, -1100, 9980]
 to=[5030, -1100, 10820]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[5030, -700, 10200]
 to=[5030, -1100, 10200]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[5030, -700, 10400]
 to=[5030, -1100, 10400]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[5030, -700, 10600]
 to=[5030, -1100, 10600]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[8870, 0, 9980]
 to=[8870, -1500, 9980]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[8870, 0, 10820]
 to=[8870, -1500, 10820]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[8870, -1500, 9980]
 to=[8870, -1500, 10820]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[8870, -700, 10200]
 to=[8870, -1500, 10200]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[8870, -700, 10400]
 to=[8870, -1500, 10400]
 radius=30
 material="iron.bed"
 [[object]]
 kind="pipe"
+segments = 16
 from=[8870, -700, 10600]
 to=[8870, -1500, 10600]
 radius=30
 material="iron.bed"
 [[object]]
 kind = "box"
+omit = []
 box = [5000, 9950, 8900, 10010]
 top = -700
 bottom = -620
 material = "iron"
 [[object]]          # open white shelf unit against the east wall: back, sides, top, two boards
 kind = "box"
+omit = []
 box = [9400, 5000, 9500, 7100]
 top = -4000
 bottom = 0
 material = "steel.shelf"
 [[object]]
 kind = "box"
+omit = []
 box = [8600, 5000, 9500, 5070]
 top = -4000
 bottom = 0
 material = "steel.shelf"
 [[object]]
 kind = "box"
+omit = []
 box = [8600, 7030, 9500, 7100]
 top = -4000
 bottom = 0
 material = "steel.shelf"
 [[object]]
 kind = "box"
+omit = []
 box = [8600, 5000, 9500, 7100]
 top = -4000
 bottom = -3900
 material = "steel.shelf"
 [[object]]
 kind = "box"
+omit = []
 box = [8600, 5000, 9500, 7100]
 top = -2550
 bottom = -2480
 material = "steel.shelf"
 [[object]]
 kind = "box"
+omit = []
 box = [8600, 5000, 9500, 7100]
 top = -300
 bottom = -230
 material = "steel.shelf"
 [[object]]          # binders on the upper board
 kind = "box"
+omit = []
 box = [8800, 6350, 9350, 6950]
 top = -3050
 bottom = -2550
 material = "enamel.red"
-[[object]]          # red item chest, south-east
-kind = "chest"
+[[object]]          # red item chest, south-east (cam 1): a brown wooden body, its lid, a steel lock plate facing west
+kind = "box"
+omit = []
 box = [7300, 2450, 9300, 3700]
+top = -1150
+bottom = 0
+material = "chest"
+[[object]]
+kind = "box"
+omit = []
+box = [7260, 2410, 9340, 3740]
 top = -1500
-back = "east"
+bottom = -1150
+material = "chest"
+[[object]]
+kind = "box"
+omit = []
+box = [7280, 2900, 7300, 3250]
+top = -1350
+bottom = -900
+material = "steel"
 [[object]]          # tube lights mounted high on the side walls
 kind = "wall_band"
 wall = "west"

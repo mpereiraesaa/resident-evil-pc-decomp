@@ -5,24 +5,54 @@ room = "ROOM50D0"
 title = "Escape elevator"
 seed = 5130
 
+# Materials first (build/qa-kit/GAME_GOAL.md): the same pale steel chain-link
+# cage as the heliport lift ROOM5150 (lab-cage-pale), meshed to 2300 with open
+# rails above, a mesh roof, the shaft dark; the slatted floor grate
+# (gh-slats-5150), armour-steel posts and rails, the striped notice on the
+# east mesh (gh-hazard-5150: its text is unreadable in the original). No HD
+# art: placed from the USA original's camera 0.
+static_paint = true
+static_gain = 1.8
+[[exemplar]]        # the cage mesh and roof: pale chain-link over the dark shaft
+material = "grating"
+texture = "lab-cage-pale"
+tile = 2400
+gain = 0.9
+[[exemplar]]        # the dark shaft above the mesh
+material = "soot"
+texture = "black-enamel"
+tile = 800
+gain = 0.5
+[[exemplar]]        # the floor: pale scuffed steel
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 2200
+gain = 0.8
+[[exemplar]]        # posts, rails
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+
 [shell]
 floor = 0
 ceiling = -4000
 floor_material = "concrete.floor"
 wall_material = "soot"
 ceiling_material = "grating"
-dado = 2000
+dado = 2300
 dado_material = "grating"
 chair_rail = true
 skirting = 120
-cornice = 160
+cornice = 0
 trim = "steel"
 cell = 600
 
 [materials]
-concrete = { color = [0.42, 0.44, 0.44], stains = 0.5 }
-"concrete.floor" = { color = [0.52, 0.50, 0.46], stains = 0.4 }
-"concrete.ceiling" = { color = [0.26, 0.28, 0.28], stains = 0.3 }
+concrete = [0.42, 0.44, 0.44]
+soot = [0.06, 0.06, 0.06]
+"concrete.floor" = [0.52, 0.50, 0.46]
+"concrete.ceiling" = [0.26, 0.28, 0.28]
 "door.lab" = [0.50, 0.46, 0.40]
 "double_door.lab" = [0.52, 0.50, 0.46]
 steel = [0.60, 0.62, 0.64]
@@ -66,8 +96,50 @@ color = [1.0, 0.94, 0.82]
 strength = 0.8
 reach = 5000
 
-[[object]]          # grated plate in the middle of the floor
+[[object]]          # the slatted floor grate (cam 0's foot)
+kind = "rug"
+box = [2412, 1890, 7002, 7200]
+picture = "gh-slats-5150"
+material = "concrete.floor"
+art_light = true
+[[object]]          # the striped notice on the east mesh (cam 0)
 kind = "box"
-box = [3100, 2800, 6300, 6300]
-top = -12
-material = "grating"
+box = [6960, 5100, 7000, 6450]
+top = -2000
+bottom = -1170
+material = "steel"
+omit = []
+art_faces = ["west"]
+picture = "gh-hazard-5150"
+[[object]]          # the open rails above the mesh: a mid rail at -3100 and the top rail at -3900, all four sides
+kind = "pipe"
+segments = 16
+from = [2600, -3100, 2000]
+to = [2600, -3100, 2000]
+via = [[6850, -3100, 2000], [6850, -3100, 7000], [2600, -3100, 7000]]
+radius = 50
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2600, -3900, 2000]
+to = [2600, -3900, 2000]
+via = [[6850, -3900, 2000], [6850, -3900, 7000], [2600, -3900, 7000]]
+radius = 60
+material = "steel"
+[[object]]          # two uprights in each open bay (cam 0)
+kind = "cylinder"
+segments = 16
+at = [6880, 4000]
+radius = 30
+top = -3900
+bottom = -2300
+material = "steel"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [6880, 5600]
+radius = 30
+top = -3900
+bottom = -2300
+material = "steel"

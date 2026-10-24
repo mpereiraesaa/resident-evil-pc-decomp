@@ -18,89 +18,172 @@ title = "Power maze 1"
 seed = 5150
 
 
-# The native floor plates and diamond cage continue onto unseen surfaces.
-# Fit the hanging console to camera 2 rather than painting its screen on
-# the wall above a low substitute box.
-projection = { tile_fade=1500 }
-projection_cameras = { "plastic.keyboard"=[5], "plastic.gauge"=[3], "plastic.hood"=[1], "tank.body"=[0], "tank.cap"=[0], "plastic.console"=[2], "plastic.control"=[5], "iron.north"=[4], "door.south"=[7] }
-projection_sharpness = { "plastic.keyboard"=0.0, "plastic.gauge"=0.0, "plastic.hood"=0.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
-projection_facing = { "plastic.keyboard"=0.0, "plastic.gauge"=0.0, "plastic.hood"=0.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=0.0, "iron.north"=0.0, "door.south"=0.0 }
-projection_fade = { "plastic.keyboard"=0.0, "plastic.gauge"=0.0, "plastic.hood"=350.0, "tank.body"=0.0, "tank.cap"=0.0, "plastic.console"=0.0, "plastic.control"=250.0, "iron.north"=1500.0, "door.south"=0.0 }
-projection_edge_exempt = ["plastic.keyboard", "plastic.gauge", "plastic.hood", "tank.body", "tank.cap", "plastic.console", "plastic.control", "iron.north", "door.south"]
-unpainted = ["iron.door_brace"]
-untiled = ["plastic.keyboard", "plastic.gauge","tank.body", "tank.cap","brass","iron","tank.red","tank.yellow","steel.white","copper","iron.door_brace"]
-
+# Materials first (build/qa-kit/GAME_GOAL.md): the cages are amber-lit
+# diamond wire over darkness (lab-cage-roof), the floor warm scuffed plates
+# (lab-formwork-rust), the machine housings and fins smooth copper-brown
+# enamel (lab-paint-copper), their dark shells black enamel, the hoods,
+# control boxes and yellow tanks warm yellow enamel (brass-plain-warm), red
+# tank caps (velvet-crimson), lab-hazard stripes, the floor grates the
+# cage wire over the dark pit.
+# Pictures (build/texgen/room50f0.py): the console face (cam 2) and the
+# X-braced doors (cam 7; the north double door is two of its leaves).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walkway plates: warm scuffed steel (cams 0-7)
+material = "concrete.floor"
+texture = "lab-formwork-rust"   # warm brown plates (cams 0-7; lab-floor-ochre read grey-blue)
+tile = 3000
+gain = 0.42
+contrast = 0.7
+grout = { width = 16, color = [40, 30, 18], every = 1500, tones = 0.05 }
+[[exemplar]]        # the cages: amber diamond wire over darkness
+material = "grating.cage"
+texture = "lab-cage-roof"
+tile = 2000
+gain = 1.0
 [[exemplar]]
-material="concrete.floor"
-camera=4
-at=[16338, 0, 11462]
-a=[16523, 0, 11433]
-b=[16243, 0, 11146]
-side=1000
-
+material = "grating.roof"
+texture = "lab-cage-roof"
+tile = 2400
+gain = 0.6
+[[exemplar]]        # the floor grates
+material = "grating.floor"
+texture = "lab-cage-roof"       # amber wire over the dark pit (cams 0, 3, 5)
+tile = 900
+gain = 0.8
+[[exemplar]]        # machine housings, fins: smooth copper-brown enamel
+material = "concrete.machine"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.6
 [[exemplar]]
-material="grating.cage"
-camera=5
-at=[16986, -5342, 2034]
-a=[15744, -5305, 2034]
-b=[16991, -4400, 2034]
-side=1400
-
+material = "concrete.fin"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.7
 [[exemplar]]
-material="concrete.machine"
-camera=4
-at=[17406, -3191, 12063]
-a=[17406, -3115, 11401]
-b=[17406, -3029, 12039]
-side=1400
-
+material = "copper"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.7
+[[exemplar]]        # the dark lower shells
+material = "concrete.dark"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 [[exemplar]]
-material="concrete.fin"
-like="concrete.machine"
-
+material = "concrete.upper_dark"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # yellow enamel: hoods, control boxes, gauge, yellow tanks, railings
+material = "plastic.hood"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 0.9
 [[exemplar]]
-material="concrete.dark"
-# Camera 1: dim lower-shell enamel, avoiding crushed black/compression noise.
-camera=1
-at=[7470, -2166, 19670]
-a=[7470, -2092, 19456]
-b=[7470, -2109, 19680]
-side=1400
-
+material = "plastic.control"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 0.9
 [[exemplar]]
-# Upper supports collect different lighting than the dim lower shells.
-material="concrete.upper_dark"
-like="concrete.dark"
-
+material = "plastic.gauge"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 0.9
 [[exemplar]]
-material="grating.roof"
-like="grating.cage"
-
+material = "plastic.beige"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 0.9
 [[exemplar]]
-material="iron.north"
-camera=7
-at=[21957, -3811, 6946]
-a=[21808, -3782, 6946]
-b=[21980, -3727, 6946]
-side=1000
-
+material = "tank.body"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 0.9
 [[exemplar]]
-material="plastic.control"
-# Clean yellow enamel above the camera-5 wiring diagram.
-camera=5
-at=[14740, -2614, 11572]
-a=[14740, -2612, 11675]
-b=[14740, -2562, 11585]
-side=500
-
+material = "tank.yellow"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 0.9
 [[exemplar]]
-material="plastic.hood"
-# Camera 1 clean side enamel, excluding pipes and the printed label.
-camera=1
-at=[4788,-3807,16269]
-a=[4788,-3717,16688]
-b=[4788,-3616,16286]
-side=900
+material = "brass"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # red tank caps
+material = "tank.cap"
+texture = "velvet-crimson"
+tile = 800
+gain = 0.9
+[[exemplar]]
+material = "tank.red"
+texture = "velvet-crimson"
+tile = 800
+gain = 0.9
+[[exemplar]]        # white risers
+material = "steel.white"
+texture = "lab-wall"
+tile = 1500
+gain = 1.4
+contrast = 0.2
+[[exemplar]]        # hazard stripes
+material = "stripes.hazard"
+texture = "lab-hazard"
+tile = 600
+gain = 0.9
+[[exemplar]]        # the console's body behind its face picture, the keyboard
+material = "plastic.console"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 1.0
+[[exemplar]]
+material = "plastic.keyboard"
+texture = "black-enamel"
+tile = 800
+gain = 1.0
+[[exemplar]]
+material = "plastic"
+texture = "brass-plain-warm"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # steel fittings
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # dark iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]
+material = "iron.door_brace"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]
+material = "glass_dark"
+texture = "black-enamel"
+tile = 800
+gain = 0.8
+[[exemplar]]        # behind the door pictures
+material = "iron.north"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.4
+[[exemplar]]
+material = "door.south"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.4
+[[exemplar]]
+material = "door.lab"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.4
 
 [shell]
 floor = 0
@@ -123,20 +206,20 @@ cell = 900
 "door.south"=[0.40,0.28,0.16]
 "plastic.console"=[0.66,0.58,0.44]
 "plastic.control"=[0.46,0.36,0.20]
-"grating.cage" = { color = [0.42, 0.26, 0.11], tile = [1100, 1100] }
-"grating.roof" = { color = [0.24, 0.15, 0.07], tile = [1400, 1400] }
-"grating.floor" = { color = [0.38, 0.27, 0.15], tile = [900, 900] }
-"concrete.floor" = { color = [0.32, 0.23, 0.13], stains = 0.6, panels = 3 }
-"concrete.machine" = { color = [0.40, 0.25, 0.11], stains = 0.4, panels = 4, tile = [2600, 2600] }
-"stripes.hazard" = { color = [0.10, 0.08, 0.05], stripe = [0.70, 0.52, 0.12], count = 16 }
+"grating.cage" = [0.42, 0.26, 0.11]
+"grating.roof" = [0.24, 0.15, 0.07]
+"grating.floor" = [0.38, 0.27, 0.15]
+"concrete.floor" = [0.32, 0.23, 0.13]
+"concrete.machine" = [0.40, 0.25, 0.11]
+"stripes.hazard" = [0.10, 0.08, 0.05]
 "door.lab" = [0.40, 0.28, 0.16]
 brass = [0.72, 0.56, 0.12]
 iron = [0.10, 0.07, 0.05]
 plastic = [0.66, 0.58, 0.44]
 glass_dark = [0.40, 0.40, 0.62]
-"concrete.dark" = { color = [0.16, 0.10, 0.05], stains = 0.5, panels = 3, tile = [2600, 2600] }
-"concrete.upper_dark" = { color = [0.16, 0.10, 0.05], stains = 0.5, panels = 3, tile = [2600, 2600] }
-"concrete.fin" = { color = [0.46, 0.30, 0.13], stains = 0.3, panels = 1, tile = [3000, 400] }
+"concrete.dark" = [0.16, 0.10, 0.05]
+"concrete.upper_dark" = [0.16, 0.10, 0.05]
+"concrete.fin" = [0.46, 0.30, 0.13]
 "plastic.beige" = [0.46, 0.36, 0.20]
 "tank.red" = [0.62, 0.16, 0.05]
 "tank.yellow" = [0.50, 0.34, 0.10]
@@ -176,6 +259,7 @@ span = [10800, 14200]
 top = -3800
 material = "iron.north"
 frame = "iron"
+art_picture = "gh-door-50f0-n"   # two X-braced leaves (cams 4, 6)
 [[door]]            # door at the south end of the east corridor, on block 7
 wall = "south"
 line = 6876
@@ -183,6 +267,7 @@ span = [21200, 22750]
 top = -4100
 material = "door.south"
 frame = "iron"
+art_picture = "gh-door-50f0-s"   # cam 7: an X-braced leaf
 
 # Machinery. Blocks 2, 3 and 5 are zones of their own (so no cage wall
 # stands in front of them); their machines are the objects below.
@@ -192,6 +277,7 @@ frame = "iron"
 
 [[object]]          # block 5 lower housing
 kind = "box"
+omit = []
 box = [2124, 6408, 4788, 17640]
 top = -2000
 material = "concrete.dark"
@@ -200,24 +286,28 @@ material = "concrete.dark"
 # Native side bottom (198,73)-(238,64) gives z~=14000..17300, y~=-3400.
 # The old lower face covered the yellow drop pipes in the source image.
 kind = "box"
+omit = []
 box = [3000, 14000, 4788, 17300]
 top = -4500
 bottom = -3400
 material = "plastic.hood"
 [[object]]
 kind = "box"
+omit = []
 box = [3300, 12600, 4600, 17640]
 top = -3400
 bottom = -2000
 material = "concrete.upper_dark"
 [[object]]          # angled hoods on the beige housings
 kind = "box"
+omit = []
 box = [3200, 13000, 4500, 14600]
 top = -4700
 bottom = -4300
 material = "plastic.hood"
 [[object]]
 kind = "box"
+omit = []
 box = [3200, 15200, 4500, 16900]
 top = -4700
 bottom = -4300
@@ -225,6 +315,7 @@ material = "plastic.hood"
 
 [[object]]
 kind = "box"
+omit = []
 box = [3400, 8000, 4700, 12600]
 top = -3000
 bottom = -2000
@@ -232,6 +323,7 @@ material = "concrete.machine"
 
 [[object]]          # red tank lying along the top
 kind = "pipe"
+segments = 16
 from = [3500, -4700, 11800]
 to = [3500, -4700, 17500]
 radius = 520
@@ -251,54 +343,55 @@ segments = 20
 # z~=14420/15500 and y~=-3700..-2170 / -3790..-2140.
 [[object]]
 kind = "pipe"
+segments = 16
 from = [5000, -3700, 14420]
 to = [5000, -2170, 14420]
 radius = 65
-segments = 16
 material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [5000, -3700, 14420]
 to = [5000, -3260, 14420]
 radius = 110
-segments = 16
 material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [5000, -2750, 14420]
 to = [5000, -2500, 14420]
 radius = 110
-segments = 16
 material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [5000, -3790, 15500]
 to = [5000, -2140, 15500]
 radius = 65
-segments = 16
 material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [5000, -3790, 15500]
 to = [5000, -3300, 15500]
 radius = 130
-segments = 16
 material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [5000, -2500, 15500]
 to = [5000, -2200, 15500]
 radius = 130
-segments = 16
 material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [2300, -2000, 6500]
 to = [4700, -2000, 6500]
 radius = 120
@@ -313,11 +406,12 @@ material = "copper"
 
 [[object]]          # block 2 housing
 kind = "box"
+omit = []
 box = [7470, 2034, 14688, 17640]
 top = -2300
 material = "concrete.dark"
 
-[[object]]          # riveted drum, north-west corner
+[[object]]
 kind = "cylinder"
 at = [8550, 16500]
 radius = 1000
@@ -325,10 +419,25 @@ top = -3000
 bottom = -2300
 material = "concrete.machine"
 segments = 20
-hoops = [-2900, -2450]
-
+[[object]]          # its two bands (closed rings in place of open hoops)
+kind = "cylinder"
+segments = 20
+at = [8550, 16500]
+radius = 1030
+top = -2930
+bottom = -2870
+material = "iron"
+[[object]]
+kind = "cylinder"
+segments = 20
+at = [8550, 16500]
+radius = 1030
+top = -2480
+bottom = -2420
+material = "iron"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [8000, -3000, 16800]
 to = [8000, -5200, 16800]
 radius = 85
@@ -336,6 +445,7 @@ material = "tank.red"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [8500, -3000, 17300]
 to = [8500, -5200, 17300]
 radius = 85
@@ -343,6 +453,7 @@ material = "steel.white"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [9100, -3000, 17200]
 to = [9100, -5200, 17200]
 radius = 85
@@ -350,6 +461,7 @@ material = "brass"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [8250, -3000, 15900]
 to = [8250, -5200, 15900]
 radius = 85
@@ -357,6 +469,7 @@ material = "tank.red"
 
 [[object]]          # tank at the north end
 kind = "box"
+omit = []
 box = [9500, 15600, 10400, 17500]
 top = -4200
 bottom = -3100
@@ -369,6 +482,7 @@ material = "tank.body"
 # band tapers inward instead of continuing the lower housing's square edges.
 [[object]]
 kind = "box"
+omit = []
 box = [9500, 15800, 10400, 17300]
 top = -4400
 bottom = -4200
@@ -405,6 +519,7 @@ edge_material = "tank.cap"
 # Camera-0 lower pedestal (99,82)-(124,96), on the same x=10400 face.
 [[object]]
 kind = "box"
+omit = []
 box = [9500, 16400, 10400, 17500]
 top = -3100
 bottom = -2300
@@ -412,6 +527,7 @@ material = "tank.body"
 
 [[object]]          # tall middle housing
 kind = "box"
+omit = []
 box = [8600, 3400, 12300, 15200]
 top = -3800
 bottom = -2300
@@ -419,6 +535,7 @@ material = "concrete.machine"
 
 [[object]]
 kind = "box"
+omit = []
 box = [9200, 4200, 12300, 14400]
 top = -4300
 bottom = -3800
@@ -427,6 +544,7 @@ material = "concrete.upper_dark"
 [[object]]          # beige control box, east face; 52 units proud of the housing
 # Camera 5 (282,65)-(276,161) fitted onto x=14740; avoid coplanar housing faces.
 kind = "box"
+omit = []
 box = [14100, 11500, 14740, 12450]
 top = -2668
 bottom = -2005
@@ -436,6 +554,7 @@ material = "plastic.control"
 # Native paper corners (247,150)-(281,165), on the panel-bottom plane.
 # Extends from x14740 into the corridor; camera 4 sees its far edge at (117,105).
 kind = "box"
+omit = []
 box = [14740, 11376, 14910, 11674]
 top = -2005
 bottom = -1945
@@ -443,6 +562,7 @@ material = "plastic.keyboard"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [14550, 0, 7600]
 to = [14550, -5200, 7600]
 radius = 65
@@ -450,6 +570,7 @@ material = "steel.white"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [14550, 0, 7950]
 to = [14550, -5200, 7950]
 radius = 65
@@ -457,6 +578,7 @@ material = "steel.white"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [14550, 0, 8300]
 to = [14550, -5200, 8300]
 radius = 65
@@ -464,6 +586,7 @@ material = "steel.white"
 
 [[object]]          # warning board
 kind = "box"
+omit = []
 box = [14600, 7300, 14688, 8200]
 top = -3500
 bottom = -2800
@@ -474,6 +597,7 @@ material = "stripes.hazard"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [7560, -1400, 6500]
 to = [7560, -1400, 17500]
 radius = 70
@@ -481,6 +605,7 @@ material = "steel"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [14600, -1400, 2300]
 to = [14600, -1400, 17500]
 radius = 70
@@ -492,12 +617,14 @@ material = "steel"
 
 [[object]]          # block 3 housing
 kind = "box"
+omit = []
 box = [17586, 9000, 20790, 17640]
 top = -3500
 material = "concrete.machine"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -890
 bottom = -800
@@ -505,6 +632,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -1170
 bottom = -1080
@@ -512,6 +640,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -1450
 bottom = -1360
@@ -519,6 +648,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -1730
 bottom = -1640
@@ -526,6 +656,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -2010
 bottom = -1920
@@ -533,6 +664,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -2290
 bottom = -2200
@@ -540,6 +672,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17476, 9100, 17586, 17540]
 top = -2570
 bottom = -2480
@@ -547,6 +680,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -890
 bottom = -800
@@ -554,6 +688,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -1170
 bottom = -1080
@@ -561,6 +696,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -1450
 bottom = -1360
@@ -568,6 +704,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -1730
 bottom = -1640
@@ -575,6 +712,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -2010
 bottom = -1920
@@ -582,6 +720,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -2290
 bottom = -2200
@@ -589,6 +728,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [20790, 9100, 20900, 17540]
 top = -2570
 bottom = -2480
@@ -596,6 +736,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -890
 bottom = -800
@@ -603,6 +744,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -1170
 bottom = -1080
@@ -610,6 +752,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -1450
 bottom = -1360
@@ -617,6 +760,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -1730
 bottom = -1640
@@ -624,6 +768,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -2010
 bottom = -1920
@@ -631,6 +776,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -2290
 bottom = -2200
@@ -638,6 +784,7 @@ material = "concrete.fin"
 
 [[object]]
 kind = "box"
+omit = []
 box = [17680, 17640, 20700, 17750]
 top = -2570
 bottom = -2480
@@ -645,6 +792,7 @@ material = "concrete.fin"
 
 [[object]]          # yellow top edge
 kind = "box"
+omit = []
 box = [17586, 9000, 20790, 17640]
 top = -3560
 bottom = -3500
@@ -684,6 +832,7 @@ newels = [false, false]
 # Camera 3 upper near corner (225,20) on x=18300 is y=-4957,z=17090.
 # Extend the housing to support the gauge instead of leaving it floating.
 kind = "box"
+omit = []
 box = [18300, 10000, 20200, 17300]
 top = -5000
 bottom = -3500
@@ -691,29 +840,41 @@ material = "concrete.machine"
 
 [[object]]          # gauge disc, camera-3 centre (224,33) on x=17900
 kind = "pipe"
+segments = 16
 from = [17900, -4420, 17270]
 to = [18150, -4420, 17270]
 radius = 440
-segments = 24
 material = "plastic.gauge"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [18150, -4420, 17270]
 to = [18300, -4420, 17270]
 radius = 470
-segments = 24
 material = "iron"
 
 [[object]]
 kind = "pipe"
+segments = 16
 from = [18000, -3800, 10200]
 to = [18000, -3800, 16000]
 radius = 130
 material = "copper"
-
-# Block 7 (south-east): cage-faced housing carrying the east corridor door.
-
+[[object]]          # its two hangers from the ceiling (it floated)
+kind = "pipe"
+segments = 16
+from = [18000, -5200, 10500]
+to = [18000, -3800, 10500]
+radius = 35
+material = "iron"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [18000, -5200, 15700]
+to = [18000, -3800, 15700]
+radius = 35
+material = "iron"
 [[object]]
 kind = "box"
 box = [17366, 2034, 23274, 6916]
@@ -755,9 +916,17 @@ spacing = 1800
 material = "brass"
 newels = [false, false]
 [[object]]
+kind = "rail"        # along the machine blocks' north edge (blocks 2, 3 end at z 17640), open where the corridors meet (x 14688-17586)
+from = [7600, 17620]
+to = [14660, 17620]
+height = 1000
+spacing = 1800
+material = "brass"
+newels = [false, false]
+[[object]]
 kind = "rail"
-from = [7600, 17950]
-to = [20600, 17950]
+from = [17610, 17620]
+to = [20600, 17620]
 height = 1000
 spacing = 1800
 material = "brass"
@@ -812,14 +981,18 @@ box=[2124,4200,2500,5450]
 top=-3400
 bottom=-2420
 material="plastic.console"
+omit = []
+art_faces = ["east"]
+picture = "gh-console-50f0"
 [[object]]
-kind="quad"
-at=[2500,-2420,4200]
-u=[2500,-2420,5450]
-v=[3000,-2350,4200]
-material="plastic.console"
+kind = "panel"
+corners = [[2500,-2420,4200],[2500,-2420,5450],[3000,-2350,5450],[3000,-2350,4200]]
+thickness = 20
+material = "plastic.console"
+edge_material = "plastic.console"
 [[object]]
 kind="box"
+omit = []
 box=[2124,4200,3000,5450]
 top=-2340
 bottom=-2250
@@ -873,12 +1046,14 @@ reach = 5000
 # timber panels. Its left half is off-screen/occluded in the source views.
 [[object]]
 kind="pipe"
+segments = 16
 from=[10980,-3500,21060]
 to=[12500,-800,21060]
 radius=28
 material="iron.door_brace"
 [[object]]
 kind="pipe"
+segments = 16
 from=[14020,-3500,21060]
 to=[12500,-800,21060]
 radius=28

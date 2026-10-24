@@ -64,7 +64,7 @@ gain = 1.6
 material = "stone.floor"
 texture = "dining-marble-grey"
 tile = 2800
-gain = 0.2
+gain = 0.28         # grey slate as RC2180 shows (0.2 read near-black under the native lighting, codex 14:17Z)
 contrast = 0.6
 grout = { width = 14, color = [16, 16, 16], every = 1400 }
 [[exemplar]]
@@ -81,12 +81,12 @@ gain = 0.8
 material = "glass.lamp"
 texture = "opal-glass"
 tile = 400
-gain = 1.0
+gain = 0.45         # dim frosted shades: the fitting reads dark in cam 1
 [[exemplar]]
 material = "night"
-texture = "night-glass"
+texture = "night-glass-teal"   # night-glass toned blue-green (texgen/tone.py 0.10,0.24,0.26 0.8)
 tile = 1200
-gain = 1.0
+gain = 1.6          # a visible blue-green night outside, as RC2181 shows
 [[exemplar]]
 material = "door"
 texture = "mahogany"
@@ -218,6 +218,7 @@ arms = 3
 shades = true
 material = "wood"
 wax = "glass.lamp"
+glass = "glass.lamp"   # non-emissive: the default "shade" self-lights, and the source shows the fitting dark (codex 14:12Z)
 ceiling = -4300
 strength = 0.22
 reach = 5000

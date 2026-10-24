@@ -1,0 +1,63 @@
+{
+  "scope": "Private plain-pile velvet material study. Generated fine structure is inferred, original source guides color only; no final room/native/material acceptance.",
+  "tool": "Built-in image_gen, no CLI/API fallback.",
+  "prompt": "Use case: photorealistic-natural. Asset type: seamless unlit game material albedo. Generate a square, edge-to-edge, completely plain dark navy-blue SHORT-PILE VELVET upholstery swatch, seen exactly perpendicular at macro scale. Finely cut upright dense velvet fibers, softly random microscopic nap flecks; a soft matte fine suede-like hand. Uniform diffuse base color approximately RGB(40,49,69), extremely subtle low-contrast tonal variation only. Entire image is one continuous homogeneous material with no objects. Neutral flat illumination, no shading gradient or directional light, no highlights, no folds. No woven threads, twill, diagonal ribs, scratches, stripes, flowing hairlike ridges, corduroy, leather pores, camouflage, islands, graphic patterns, geometry, borders, text, seams or frame. Physically believable tiny pile grain evenly distributed at all positions. All four edges should continue seamlessly when tiled. The original game palette guides only the dark blue color; do not invent an ornament.",
+  "reference": "Original Capcom crop build/eagle-materials-current/refs/velvet-capcom-1.png, viewed directly; not used as generated-image pixel input.",
+  "candidate": "build/eagle-materials-current/materials/r1110-velvet-blue-v3-imagegen-init.png",
+  "candidate_sha256": "46ff98e158cadd0630861a2d1e5d6554cc60ece945a522a81246f5d338100027",
+  "upscale": {
+    "command": "build/texgen-venv/bin/python build/texgen/make_texture.py upscale build/eagle-materials-current/materials/r1110-velvet-blue-v3-imagegen-init.png --out assets/room3d-textures/r1110-velvet-blue-v3.png",
+    "method": "Existing wrapped RealESRGANx4, final4096. Pending actual4K/native/tile/color review.",
+    "status": "Completed raw4096 candidate; rejected for final albedo due darkening and mesh-like amplified microdetail.",
+    "raw_sha256": "ea45ec6d912410c0b44f31111422213702528c32608ac51643ce51adbc0210b3"
+  },
+  "review": "Root viewed native generated1254 and2x2tile. Homogeneous tiny blue pile, no big camouflage islands, strong twill or flowing ribs. Broad faint nap variation repeats and needs in-room scale inspection. Edge MADx12.34/y11.04 vs adjacent9.69/10.50: not proof of perfect seamlessness.",
+  "calibration": {
+    "scope": "Private photometric calibration only; physical material/native approval remains open",
+    "reference_sha256": "46ff98e158cadd0630861a2d1e5d6554cc60ece945a522a81246f5d338100027",
+    "upscale_sha256": "ea45ec6d912410c0b44f31111422213702528c32608ac51643ce51adbc0210b3",
+    "output_sha256": "18b4eea102e883d6abb9c6ced978bae6a4072e81c833f3f3692c06f94ad711f2",
+    "output_size": [
+      4096,
+      4096
+    ],
+    "reference_Lab_mean": [
+      16.16188724069325,
+      2.1394476704579657,
+      -12.924537982857018
+    ],
+    "reference_Lab_std": [
+      6.733944491836539,
+      1.4255840131965571,
+      2.002999772820438
+    ],
+    "upscale_Lab_mean": [
+      9.223068990522052,
+      2.130802015896503,
+      -13.461602803158122
+    ],
+    "upscale_Lab_std": [
+      6.2783495923118116,
+      1.0590097378791292,
+      4.0319371121431455
+    ],
+    "channel_gain": [
+      1.0,
+      1.0,
+      0.4967834857314425
+    ],
+    "final_Lab_mean": [
+      16.160453759101642,
+      2.1458524143409257,
+      -12.927857623568144
+    ],
+    "final_Lab_std": [
+      6.277789233870486,
+      1.0772214017436998,
+      2.013452773187767
+    ],
+    "implementation_sha256": "ed0276e4fac5210b9c3c3a87ad7008e4551ae207ddd3c478636f86429d2f4bd9"
+  },
+  "private_candidate": "assets/room3d-textures/r1110-velvet-blue-v3-calibrated.png",
+  "private_review": "Root viewed actual native1024crop, approved in-room study only: meanL16.16 restored from9.22, inputL16.16. Mesh-like micro islands remain a final physical-finish hold. Source comparison, real UV scale and native lighting review pending; no final cloth acceptance."
+}

@@ -1,0 +1,25 @@
+{
+  "scope": "Actual visual observations, no final room/material acceptance or install. Original-art palettes and original-only generated assets; no third-party pixels.",
+  "assets": [
+    {
+      "path": "assets/room3d-textures/codex-tiger-mottled-brown-stone-v2.png",
+      "sha256": "edecd3bee6e8fb4e783682317bd4f03ff777e3a300abaaba355f50f9934bcbcc",
+      "review": "Reviewed full overview and native1024crop: coherent cloudy mineral and fine inclusions, no canvas. Slight green shift versus1024 recorded in upscale statistics. Approved private material prototype only; source fit, tiling and in-room final acceptance still pending."
+    },
+    {
+      "path": "assets/room3d-textures/r1110-floor-teal-medallion-v2-body.png",
+      "sha256": "cbf85a7cfb254bcba82795387e636624e16ae89f92959f37956e813462e704e7",
+      "review": "Reviewed full overview and native1024centre crop: coherent worn ceramic grain with2x2source-guided motifs. Outer periodic grout missing; approved private body candidate for approved per-axis native grout study.16petal fine detail remains inferred, not literal native tracing. Not accepted seamless/final."
+    },
+    {
+      "path": "assets/room3d-textures/r1110-orb-mineral-v1.png",
+      "sha256": "cfe34372caa83fd55435701e2d5020f33c4e7b8ba4f42848438eae9e2be9a311",
+      "review": "Reviewed native1024crop: coherent soft turquoise mineral with fine sparse inclusions, no Earth atlas. Approved private globe prototype only. Original source energy/reach unchanged; complete globe seam/material/in-room review pending."
+    },
+    {
+      "path": "build/texgen/candidates/r1110-velvet-blue-v4-111110.png",
+      "sha256": "6ebc7ec5e4dbb44d2f20ff1f34ab27cdf0ef684df6d49b7efc0d1ff3b3bba3f1",
+      "review": "REJECTED: actual image is huge black/grey abstract camouflage blobs, not short-pile velvet. No upscale/binding. Prompt and pipeline recipe retained for diagnosis; no claim generation success from process exit."
+    }
+  ]
+}

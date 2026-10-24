@@ -1,0 +1,85 @@
+{
+  "baseline_commit": "476ae6f",
+  "source_sha256": "3e4d46a6a1d0002f6ff4420a0e86f2ef776aaeaef8c70ec9bea368ca3656a839",
+  "fixture": {
+    "room": "ROOM1110",
+    "zone": [
+      {
+        "box": [
+          0,
+          0,
+          10000,
+          10000
+        ]
+      }
+    ],
+    "shell": {
+      "floor": 0,
+      "ceiling": -5600,
+      "auto_ceiling": false
+    },
+    "materials": {
+      "glow": [
+        0.62,
+        0.86,
+        0.8
+      ]
+    }
+  },
+  "records": {
+    "sconce": {
+      "entry": {
+        "sconce": [
+          {
+            "wall": "north",
+            "at": [
+              -2000,
+              5000
+            ],
+            "candles": 3
+          }
+        ]
+      },
+      "method": "sconces",
+      "sha256": "00e0b08699a1039ba74d6d0d0fd3e6da65484e0b7822886087a35f0a3e983eef",
+      "triangles": 760
+    },
+    "chandelier": {
+      "entry": {
+        "chandelier": [
+          {
+            "at": [
+              5000,
+              5000
+            ],
+            "y": -2720,
+            "ceiling": -3300,
+            "radius": 0,
+            "globes": 1,
+            "globe_radius": 560,
+            "strength": 0.08,
+            "reach": 2500
+          }
+        ]
+      },
+      "method": "chandeliers",
+      "sha256": "479908ad9158dc8dc38d8732f527674d0067f5c0b2fcc04f4d1915a2543f96bd",
+      "triangles": 312
+    },
+    "grout": {
+      "exemplar": {
+        "tile": 2000,
+        "grout": {
+          "width": 18,
+          "every": 1000,
+          "color": [
+            125,
+            124,
+            114
+          ]
+        }
+      },
+      "sha256": "7b4cc375de3789abb67529c026f8763117241f590fd59f1f39f0cc30af16cbb4"
+    }
+  }
+}

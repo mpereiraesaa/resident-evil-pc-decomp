@@ -1,0 +1,61 @@
+{
+  "actual_console_250": {
+    "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+    "rows": 15,
+    "live_rows": 15,
+    "exit_rows": 0,
+    "pid": "248",
+    "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\room3d-publication\\43-address-sampler-domain\\build\\address-sampler\\address-sampler-api-fixture32.exe",
+    "domain_complete_live_rows": 15,
+    "literal_full_lower2g_complete_live_rows": 0,
+    "query_limits_exclusive": [
+      2147418112
+    ],
+    "excluded_tail_bytes": [
+      65536
+    ],
+    "memory_gate_passed": true,
+    "failures": [],
+    "min_largest_free_bytes": 490864640,
+    "min_free_bytes": 507396096,
+    "max_committed_bytes": 22659072,
+    "max_working_set_bytes": 7241728,
+    "max_reported_private_bytes": 0,
+    "memory_counter_failures": 0,
+    "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+    "max_scan_ms": 8
+  },
+  "actual_console_100": {
+    "scope": "Read-only exact-process API-domain observations. Excluded tail remains unobserved, never free. Non-atomic samples and largest free span do not guarantee allocation success. Timing runs omit the observer.",
+    "rows": 38,
+    "live_rows": 38,
+    "exit_rows": 0,
+    "pid": "312",
+    "exe_path": "Z:\\home\\manuel\\personal\\ing_pereira\\engineering\\resident-evil-pc-decomp\\build\\room3d-publication\\43-address-sampler-domain\\build\\address-sampler\\address-sampler-api-fixture32.exe",
+    "domain_complete_live_rows": 38,
+    "literal_full_lower2g_complete_live_rows": 0,
+    "query_limits_exclusive": [
+      2147418112
+    ],
+    "excluded_tail_bytes": [
+      65536
+    ],
+    "memory_gate_passed": true,
+    "failures": [],
+    "min_largest_free_bytes": 490864640,
+    "min_free_bytes": 507314176,
+    "max_committed_bytes": 22675456,
+    "max_working_set_bytes": 7290880,
+    "max_reported_private_bytes": 0,
+    "memory_counter_failures": 0,
+    "private_counter_note": "Wine may report zero PrivateUsage; zero is not proof of zero private memory.",
+    "max_scan_ms": 8
+  },
+  "actual_old_game_incomplete_rejected": {
+    "live_rows": 964,
+    "rejected_rows": 964
+  },
+  "inconsistent_or_unproved_coverage_controls_rejected": 8,
+  "scope": "CSV consumer verification only, actual console API evidence plus corrupted-record controls; no native game capacity or timing acceptance",
+  "tool_sha256": "53fe346cae067a607ea629598dfc0539cb9e87bcdeadbfd047de7d7353b7592d"
+}

@@ -40,8 +40,12 @@ class LibraryTileTests(unittest.TestCase):
         for tile in ('[1000]', '[1000, 0]', '[1000, 500, 2]', '[1000, true]'):
             with self.subTest(tile=tile), self.assertRaisesRegex(ValueError, 'two finite positive sizes'):
                 self.make(tile)
-        with self.assertRaisesRegex(ValueError, 'grout needs a single square tile'):
-            self.make('[1000, 500]', 'grout={width=20}\n')
+        with self.assertRaisesRegex(ValueError, 'width needs one or two finite positive numbers'):
+            self.make('[1000, 500]', 'grout={width=-20}\n')
+
+    def test_rectangular_tile_accepts_valid_grout_without_changing_its_period(self):
+        builder, _ = self.make('[1000, 500]', 'grout={width=20}\n')
+        self.assertEqual(builder.palette.spec['brass.test']['tile'], (1000.0, 500.0))
 
 
 

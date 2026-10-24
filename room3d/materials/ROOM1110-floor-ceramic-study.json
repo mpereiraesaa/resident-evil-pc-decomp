@@ -1,0 +1,62 @@
+{
+  "scope": "Source-informed ceramic material study; no final material/native/room acceptance or installation",
+  "local_v3_seeds": {
+    "111020": "rejected as final: near-identical flat vector/init surface, no convincing ceramic finish",
+    "111021": "same rejection"
+  },
+  "imagegen_candidates": [
+    {
+      "status": "Draft material-finish edit; root viewed; independent source/pattern/tile review pending; no final map, 4K/native acceptance or install",
+      "mode": "built-in image_gen edit",
+      "exact_prompt": "Edit target: the attached source-informed structural reconstruction of antique mansion floor tiles. Produce one seamless opaque square DIFFUSE ALBEDO texture, not a room or rendered floor scene. Preserve the exact 2 by 2 tile arrangement, dimensions, thin grey grout placement, alternating four-lobed quatrefoil and sixteen-petal circular rosette motifs, all existing interior strokes, concentric outlines and centres. Do not invent ornament or change the design. Replace only the unnaturally uniform vector fills and perfect stroke surfaces with convincing printed encaustic ceramic: subtle microscopic pores, very fine matte ceramic grain, restrained irregular mineral mottling, softly worn printed pigment and tiny scattered age flecks. Keep all fine ornament clearly readable. Use the same muted pale blue-grey ceramic ground and slightly darker soft teal motifs as the target. Surface wear must be subtle; this is a maintained Victorian mansion floor, not broken ruins. Flat neutral uniform illumination across the entire tile; no lighting gradients, no directional shadows, no raised or engraved motif relief, no bevel shading, no ambient occlusion, no reflections, no room objects, no text, no extra borders, no perspective, no seams at image edges. All design is flat pigment in ceramic, with geometry and runtime lighting to be supplied separately. Exact structural preservation matters more than decorative novelty. Sole visual source is this reconstruction from original Capcom evidence; no third-party artwork.",
+      "edit_target": "build/eagle-materials-current/refs/floor-structural-reconstruction-init-1024.png",
+      "edit_target_sha256": "76656d42d41a6fcd182d63ad0870c7151e3d059118129d5abf00f2e5fa14a8a9",
+      "generated_source": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-d8a58e1a-e50a-4d9f-90ce-d9d585e34b32.png",
+      "workspace_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/eagle-materials-current/materials/r1110-floor-ceramic-finish-imagegen-v4-init.png",
+      "sha256": "4a7349c177be7d8f091515bf463b2b3e9d21cd0f7892080dba4db7ace91dcd8d",
+      "source_limit": "Layout/motif classes from Capcom; fine 16-petal structure explicitly inferred in reconstruction recipe. Not an exact recovered original design.",
+      "next_gate": "Pattern/layout/palette and seamless repeat review, existing local texgen pass/upscale, 4K detail and native room review"
+    },
+    {
+      "status": "Draft edge-only correction; root viewed, quantitative wrap/grout review pending; no final material/upscale approval",
+      "mode": "built-in image_gen edit",
+      "exact_prompt": "Edit ONLY the outer wrap boundaries of this exact 2x2 encaustic ceramic albedo tile. Preserve every existing interior motif, petal, line, colour, surface grain, wear and the central grout cross exactly. The centre cross has a narrow weathered dark warm-grey grout joint, but the outer edges lack the matching joint. Add matching HALF-WIDTH grout strips at all four outer image edges so that repeating the image horizontally and vertically produces the same full-width grout joint at tile-block boundaries as the existing internal cross. Match existing internal grout colour, width and subtle ceramic-edge wear. A half joint at each of two adjoining image edges combines into one full-width joint; do not add a wide picture-frame border. Keep the flat pigment/albedo presentation, opaque square image, orthographic exact tile layout and no illumination gradients or baked shadows. Do not redraw or decorate the interior; change only these narrow outermost seam strips. This is a seamless material texture, not a room rendering.",
+      "edit_target": "build/eagle-materials-current/materials/r1110-floor-ceramic-finish-imagegen-v4-init.png",
+      "workspace_output": "build/eagle-materials-current/materials/r1110-floor-ceramic-finish-imagegen-v5-seam.png",
+      "source_generated_path": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-227b48fe-9b86-45b1-8cfe-f528706c7252.png",
+      "sha256": "4318a70bc05a8bbc6d9a32559d065d811cd8a01814813502da005826345be1d5"
+    },
+    {
+      "status": "Further boundary-narrowing draft; root viewed, independent seam/texture review pending; no 4K/material acceptance",
+      "mode": "built-in image_gen edit",
+      "exact_prompt": "Precision seam correction on this exact square ceramic albedo. The internal centre grout cross has an 8-pixel dark warm-grey core. Outer grout bands are WRONG: each side is 7 to 11 pixels wide, causing a double-width picture-frame effect on repetition. Change only the outermost edge strips: REDUCE each existing outer grout core to approximately FOUR PIXELS in width (about one-third to one-half of the current band), directly against the image boundary, and restore the removed inner portion to the immediately adjacent ceramic ground. Match the dark core colour of the existing centre cross, not the paler current outer core. Two four-pixel edge cores must combine into one eight-pixel joint when tiled. Preserve subtle worn shoulders without widening the dark core. Preserve the exact central cross, all four motif outlines/interior strokes, printed pigment, ceramic ground, grain and age flecks. Do not redraw the interior, alter motifs, add frames or borders, widen joints, or change lighting. The only output is the same opaque seamless square diffuse albedo with correctly NARROWED boundary grout. No raised relief, shadows, reflections, perspective or text.",
+      "edit_target": "build/eagle-materials-current/materials/r1110-floor-ceramic-finish-imagegen-v5-seam.png",
+      "workspace_output": "build/eagle-materials-current/materials/r1110-floor-ceramic-finish-imagegen-v6-narrow.png",
+      "source_generated_path": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-e16f9780-9319-4dfc-bc0f-6390a41fc922.png",
+      "root_caveat": "Generative edit changes fine interior grain as well; inspect for linear/crosshatched texture and do not accept solely because the joint gets narrower.",
+      "sha256": "0cd9706c31d3b6e475a26b6bfba73fc05c8d7120842a8336b3dbcf98b9e71f6c"
+    }
+  ],
+  "independent_reviews": {
+    "v4": "Best ceramic interior/pattern, but absent/light boundary grout makes obvious2x2 blocks; not seam accepted.",
+    "v5": "Rejected: internal vertical core8px vs joined outer21px, horizontal8vs15; outer core also lighter.",
+    "v6": "Rejected: conspicuous crosshatched/diagonal texture introduced; internal8/9px vs outer14/12. Do not continue chained generative seam edits."
+  },
+  "next_authoring_path": "Use existing library-grout build mechanism with review-only rectangular-period/per-axis-width extension. Scalar/default byte-parity and malformed checks required; existing owner tool remains untouched pending coordination.",
+  "selected_upscale_experiment": {
+    "input": "build/eagle-materials-current/materials/r1110-floor-ceramic-finish-imagegen-v4-init.png",
+    "tool": "build/texgen/make_texture.py upscale",
+    "out": "assets/room3d-textures/r1110-floor-teal-medallion-v2-body.png",
+    "final": 4096,
+    "status": "Queued; body only, wrap joints supplied by approved authoring config later. No4K/detail/final approval."
+  },
+  "source_repeat": [
+    2200,
+    1660
+  ],
+  "proposed_wrap_joint_width_room_units": [
+    14.035,
+    10.59
+  ],
+  "source_limits": "Alternating classes/spacing from Capcom; fine petal organization inferred, not exact recovered art. No third-party pixels."
+}

@@ -4,7 +4,8 @@
 // the reading's `stretch_x`) moves everything beyond a threshold outward along
 // X - the walls the mesh moved - so the collision, the door zones and the
 // arrivals through doors into the room agree with what the player sees, in
-// either camera mode.
+// either camera mode. Explicit `zone_modern` rules are the separate opt-in:
+// only configured ModernCamera_Enabled world mode selects those action zones.
 #pragma once
 
 // After the room's collision block is set up: stretch its boundary records.

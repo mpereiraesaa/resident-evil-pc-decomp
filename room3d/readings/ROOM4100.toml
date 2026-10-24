@@ -482,7 +482,7 @@ kind = "strip"
 at = [6300, 4450]
 length = 1600
 
-[[painting]]        # the PELIGRO radiation poster on the east wall (cam 0)
+[[painting]]        # the DANGER radiation poster on the east wall (cam 0; the USA wording, the HD pack says PELIGRO)
 wall = "east"
 span = [4430, 6300]
 y = [-3870, -2050]

@@ -1,0 +1,117 @@
+{
+  "scope": "Default serialization compatibility and original door record source audit; no room sidecar installed or RDT modified",
+  "baseline_commit": "0e72bf2",
+  "baseline_function_sha256": "09e55c046fe856ef69a16c4591a938211157213194e15fe718d439a02d32d288",
+  "readings_checked": 160,
+  "legacy_action_zones_checked": 2,
+  "legacy_lines_byte_identical": true,
+  "ordered_name_and_legacy_bytes_sha256": "69a6f0e0feeea7ca22fe1d0baa6bb269d47ce212c2d382ce7bad18597e49f2f6",
+  "original_records": {
+    "ROOM10F0": {
+      "rdt_sha256": "ba6cd3696c8726bea8b224d0450fd1fdc4aa9a94ac21321ff9aa92ec98afeebf",
+      "opcode_offset": 199094,
+      "opcode_hex": "0c008435c003a4066c0701001f058604ec7700003c0f00043381",
+      "record_hex": "8435c003a4066c0701001f058604ec7700003c0f00043381",
+      "proposed_record_hex": "8435c003f6096c0701001f058604ec7700003c0f00043381",
+      "changed_byte_offsets": [
+        4,
+        5
+      ],
+      "unchanged_tail_16_hex": "01001f058604ec7700003c0f00043381",
+      "fields_unchanged": {
+        "direction": 1,
+        "sfx": 0,
+        "door_type": 31,
+        "camera": 5,
+        "lock": 134,
+        "destination": 4,
+        "arrival_x": 30700,
+        "arrival_y": 0,
+        "arrival_z": 3900,
+        "yaw": 1024,
+        "key": 51,
+        "entry_probe_flags": 129
+      }
+    },
+    "ROOM10F1": {
+      "rdt_sha256": "044ccbd7a5f4c05784329ef27aae377b39f464390fe841edef01a8d00ee70c53",
+      "opcode_offset": 199094,
+      "opcode_hex": "0c008435c003a4066c0701001f058604ec7700003c0f00043381",
+      "record_hex": "8435c003a4066c0701001f058604ec7700003c0f00043381",
+      "proposed_record_hex": "8435c003f6096c0701001f058604ec7700003c0f00043381",
+      "changed_byte_offsets": [
+        4,
+        5
+      ],
+      "unchanged_tail_16_hex": "01001f058604ec7700003c0f00043381",
+      "fields_unchanged": {
+        "direction": 1,
+        "sfx": 0,
+        "door_type": 31,
+        "camera": 5,
+        "lock": 134,
+        "destination": 4,
+        "arrival_x": 30700,
+        "arrival_y": 0,
+        "arrival_z": 3900,
+        "yaw": 1024,
+        "key": 51,
+        "entry_probe_flags": 129
+      }
+    },
+    "ROOM60F0": {
+      "rdt_sha256": "f426085395b2520b38a08f67198f37f573430823970010df7721936158450bc6",
+      "opcode_offset": 199094,
+      "opcode_hex": "0c008435c003a4066c0701001f058604ec7700003c0f00043381",
+      "record_hex": "8435c003a4066c0701001f058604ec7700003c0f00043381",
+      "proposed_record_hex": "8435c003f6096c0701001f058604ec7700003c0f00043381",
+      "changed_byte_offsets": [
+        4,
+        5
+      ],
+      "unchanged_tail_16_hex": "01001f058604ec7700003c0f00043381",
+      "fields_unchanged": {
+        "direction": 1,
+        "sfx": 0,
+        "door_type": 31,
+        "camera": 5,
+        "lock": 134,
+        "destination": 4,
+        "arrival_x": 30700,
+        "arrival_y": 0,
+        "arrival_z": 3900,
+        "yaw": 1024,
+        "key": 51,
+        "entry_probe_flags": 129
+      }
+    },
+    "ROOM60F1": {
+      "rdt_sha256": "6651d2bf8a7b10844648b94a046444f11c57945f6d2d6deb8af9c13dea6bde9f",
+      "opcode_offset": 199094,
+      "opcode_hex": "0c008435c003a4066c0701001f058604ec7700003c0f00043381",
+      "record_hex": "8435c003a4066c0701001f058604ec7700003c0f00043381",
+      "proposed_record_hex": "8435c003f6096c0701001f058604ec7700003c0f00043381",
+      "changed_byte_offsets": [
+        4,
+        5
+      ],
+      "unchanged_tail_16_hex": "01001f058604ec7700003c0f00043381",
+      "fields_unchanged": {
+        "direction": 1,
+        "sfx": 0,
+        "door_type": 31,
+        "camera": 5,
+        "lock": 134,
+        "destination": 4,
+        "arrival_x": 30700,
+        "arrival_y": 0,
+        "arrival_z": 3900,
+        "yaw": 1024,
+        "key": 51,
+        "entry_probe_flags": 129
+      }
+    }
+  },
+  "native_acceptance": false,
+  "remaining": "Facing, locks/keys, destination/arrival and adjacent live script-state/native interaction gates remain primary-owned"
+}

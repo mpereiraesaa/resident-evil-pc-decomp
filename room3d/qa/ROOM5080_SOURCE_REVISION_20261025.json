@@ -1,5 +1,5 @@
 {
-  "status": "source-bound 30-light revision; native review pending",
+  "status": "source-bound revision baked; Chris fixed cameras passed; paired/free/moving review pending",
   "owner_obj_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
   "profile_sha256": "a036ff3a72c83f217d3f4c4c1d8ba40231c171cee509d4a1a1f2a5c1a50e2835",
   "source_proof": [
@@ -206,5 +206,15 @@
     }
   ],
   "prior_lights": 27,
-  "current_lights": 30
+  "current_lights": 30,
+  "lights_sha256": "79e62c1c39b2c9fe34974f66fff0eda4bdd076e4fbb40e19ab6482462da76dde",
+  "cache_name": "room-v1-82117265-dfc6310b.bin",
+  "cache_sha256": "a0c678e347be43da559499ead2038e3ad4542cb17cf6425d4c3026e4cc9cbb71",
+  "native_chris_fixed": {
+    "commands": "22/22",
+    "mesh_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "cameras_seen": 4,
+    "final_presented": "[profile-frames] ms: p50 11.30 p95 32.18 p99 32.58 max 32.82, over25ms 48/122",
+    "contact_sha256": "fab5b043b083739877cb3ea9703e8170ab9adb9785b110e9b564e8d9ee3f0da7"
+  }
 }

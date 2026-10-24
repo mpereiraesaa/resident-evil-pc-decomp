@@ -1,0 +1,28 @@
+{
+  "scope": "Clean QA-only release candidate; no diagnostic renderer/near instrumentation",
+  "base_main": "7da8c46",
+  "exe": "build/room3d-publication/43-packed-mips/build/windows-cross/residentevil.exe",
+  "exe_sha256": "0837773f427c70122da336bf00444d77f34c3e63167396f0a3305d86b369c723",
+  "installed_exe_sha256": "d7a6e132722a04816c579ce6ce43f911fb9cb83c00118754a755a8d38387ee46",
+  "source_hashes": {
+    "src/game/QaMode.cpp": "a4add43bfe55b1a6e65b0f4b7f7ade2e1440a4398c59b0a1115b1ad9b419c81a",
+    "tests/qa_capture_pose_test.cpp": "55cd034a47932c0b91ed1348e2da50e5db1c4cde2c6d2e7cdeda3208158bf73e",
+    "tests/test_qa_capture_pose.py": "6e5e438d74d0075cf22fe072e3ae8bf3b5d5f9ee190b56d09f53f863d82408b0"
+  },
+  "source_diff": "Only QaMode.cpp runtime change versus current main. Wait for named frame consumption before route/orbit advance. Renderer, shaders, camera solver, animation, collision and default gameplay untouched.",
+  "validation": {
+    "qa_tests": 26,
+    "qa_tests_seconds": 2.53,
+    "qa_character_tests": 1,
+    "qa_character_seconds": 0.001,
+    "parser": "Actual32bit qa_look_test compiled/executed successfully",
+    "platform_boundary": "passed",
+    "diff_check": "passed",
+    "windows": "incremental cross build passed, existing .drectve warnings",
+    "post_main_qa_tests": 26,
+    "post_main_qa_character_tests": 1,
+    "post_main_parser_boundary_windows": "passed"
+  },
+  "native": "Clean smoke46.06s/15captures passed on56a421c7. Post-main relink0837773f has identical section payloads; only timestamp/checksum header fields differ, proved inCAPTURE_HOLD_POST_MAIN_BUILD_20261024.json. Both full actor target regressions passed with same runtime source.",
+  "post_main_equivalence": "CAPTURE_HOLD_POST_MAIN_BUILD_20261024.json"
+}

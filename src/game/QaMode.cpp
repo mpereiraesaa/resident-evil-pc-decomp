@@ -87,7 +87,8 @@ int s_view = 0;
 bool s_requested = false;
 int s_messageTicks = 0;             // ticks a script message has held the player
 bool s_turbo = false;
-bool s_lookShotPending = false;     // keep the look until the renderer has consumed its request
+bool s_shotPending = false;        // hold the photographed pose until the backend clears its name
+bool s_shotEndsStop = false;       // fixed/fallback shot advances the route, not the orbit
 int s_sourceView = -1;              // view whose source frame is being taken              // set once the first plan room is reached
 
 // RE1_QA_SOURCE=1: after the modern "behind" view, also photograph it as the
@@ -212,7 +213,7 @@ void RequestShot(const char* view)
 
 void NextRoom(void)
 {
-    s_lookShotPending = false;
+    s_shotPending = false;
     ModernCamera_SetQaView(false, 0.0f);
     ModernCamera_SetQaLook(false, 0, 0, 0, 0, 0);
     ++s_roomIndex;
@@ -280,6 +281,22 @@ void NextView(void)
         ++s_step;
         StartWalking();
     }
+}
+
+// RequestShot only names a frame: the backend consumes it later in this tick.
+// Advancing the route here used to let QaMode_PlayerInput turn the actor toward
+// the next stop before that photo, mixing the old camera with a new pose.
+// Wait for actual consumption, including frames whose rendering was deferred.
+bool FinishPendingShot(void)
+{
+    if (!s_shotPending) return false;
+    if (g_testShotName[0] != '\0') return true;
+    s_shotPending = false;
+    if (s_shotEndsStop) {
+        ++s_step;
+        StartWalking();
+    } else NextView();
+    return true;
 }
 
 } // namespace
@@ -464,20 +481,11 @@ void QaMode_Update(void)
         }
         break;
     case kShooting:
+        if (FinishPendingShot()) break;
         if (s_pass == 0 || !ModernCamera_Active()) {
             RequestShot(s_pass == 0 ? "f" : "x");   // x: no modern camera here
-            ++s_step;
-            StartWalking();
-            break;
-        }
-        // The renderer consumes a named frame after this update. Keep a
-        // look alive through that capture even without the source-view hold;
-        // clearing it here otherwise photographs the restored walking view.
-        if (s_lookShotPending) {
-            if (s_ticks >= 2) {
-                s_lookShotPending = false;
-                NextView();
-            }
+            s_shotPending = true;
+            s_shotEndsStop = true;
             break;
         }
         // With source shots each view is held after its photo for its
@@ -503,8 +511,10 @@ void QaMode_Update(void)
             RequestShot(view);
             s_ticks = 0;
             if (SourceShots()) s_sourceView = s_view;
-            else if (s_pass == 2) s_lookShotPending = true;
-            else NextView();
+            else {
+                s_shotPending = true;
+                s_shotEndsStop = false;
+            }
         }
         break;
     default:

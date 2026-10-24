@@ -1,0 +1,200 @@
+{
+  "problem": "Last orbit photo advanced the QA route before the backend saved it. Player input could turn toward the next waypoint under the photographed camera and corrupt the interpolated actor presentation.",
+  "change": "Hold fixed/fallback/orbit/look pose until g_testShotName is cleared by actual backend capture. Resume the route/orbit once; deferred frames retain ownership.",
+  "runtime_changed": [
+    "src/game/QaMode.cpp"
+  ],
+  "before": {
+    "route": "Original37-stop ROOM5010 route",
+    "target_sha256": "32b888b7b2633a6980826895a3325b2379b3e3091dca489fadcabeca518874aa",
+    "root_observation": "Cut-away head/torso and foreground limb",
+    "diagnostic_near_rejected": 0,
+    "diagnostic_parts": 18,
+    "actor_at_capture": "angle3072 behavior13 state0 frame1; next walking target already exposed"
+  },
+  "after_full_routes": {
+    "chris": {
+      "exit_code": 0,
+      "elapsed_seconds": 169.6,
+      "captures": 185,
+      "full_route": "37/37 reached in both fixed and modern passes",
+      "target_sha256": "7aaea71505bca4074582bd5f9377f81af2455b385c0e92666ca6a86ed0391473",
+      "named_capture": "[capture-near-consume] name=qa-s5-r01-w00-v3.ppm id=1 presented=3191 rendered=2060 matched=1 pose_alpha=0.5 parts=18 partial=0 normal_parts=18 reflected_parts=0 unclassified_parts=0 scan_complete=1",
+      "scope": "Full route/capture completion, target pose regression; not whole-room/story/performance acceptance"
+    },
+    "jill": {
+      "exit_code": 0,
+      "elapsed_seconds": 173.07,
+      "captures": 185,
+      "full_route": "37/37 reached in both fixed and modern passes",
+      "target_sha256": "496f17db025e2d61397912a7f2e821d0eb7dcd80291ebf50da81651b553da843",
+      "named_capture": "[capture-near-consume] name=qa-s5-r01-w00-v3.ppm id=1 presented=3494 rendered=2374 matched=1 pose_alpha=0.5 parts=18 partial=0 normal_parts=18 reflected_parts=0 unclassified_parts=0 scan_complete=1",
+      "scope": "Full route/capture completion, target pose regression; not whole-room/story/performance acceptance"
+    }
+  },
+  "independent_chris_visual": {
+    "sheets": 37,
+    "raw_frames_covered": 185,
+    "fullsize_frames": 5,
+    "review_commit": "7b97c76",
+    "result": "No old actor-interior spike or gross route void apparent at reviewed scope"
+  },
+  "jill_visual": {
+    "fullsize_frames": 2,
+    "result": "Root target and later w23-v3 intact; full185-image visual sign-off not claimed"
+  },
+  "clean_release": {
+    "build": {
+      "scope": "Clean QA-only release candidate; no diagnostic renderer/near instrumentation",
+      "base_main": "4e3e3226ef4c50500e08c76a69f6c50893a214ce",
+      "exe": "build/room3d-publication/43-packed-mips/build/windows-cross/residentevil.exe",
+      "exe_sha256": "56a421c7574a97b23deb2a9272b151f92b44614cc8f211b71988b5a806946672",
+      "installed_exe_sha256": "d7a6e132722a04816c579ce6ce43f911fb9cb83c00118754a755a8d38387ee46",
+      "source_hashes": {
+        "src/game/QaMode.cpp": "a4add43bfe55b1a6e65b0f4b7f7ade2e1440a4398c59b0a1115b1ad9b419c81a",
+        "tests/qa_capture_pose_test.cpp": "55cd034a47932c0b91ed1348e2da50e5db1c4cde2c6d2e7cdeda3208158bf73e",
+        "tests/test_qa_capture_pose.py": "6e5e438d74d0075cf22fe072e3ae8bf3b5d5f9ee190b56d09f53f863d82408b0"
+      },
+      "source_diff": "Only QaMode.cpp runtime change versus current main. Wait for named frame consumption before route/orbit advance. Renderer, shaders, camera solver, animation, collision and default gameplay untouched.",
+      "validation": {
+        "qa_tests": 26,
+        "qa_tests_seconds": 2.53,
+        "qa_character_tests": 1,
+        "qa_character_seconds": 0.001,
+        "parser": "Actual32bit qa_look_test compiled/executed successfully",
+        "platform_boundary": "passed",
+        "diff_check": "passed",
+        "windows": "incremental cross build passed, existing .drectve warnings"
+      },
+      "native": "New clean candidate smoke pending; earlier same-QA-change full37-stop Chris/Jill runs terminal0 with intact root-viewed target."
+    },
+    "runner": {
+      "manager": {
+        "pid": 3570815,
+        "start_ticks": 73051717,
+        "pgid": 3570815
+      },
+      "status": "terminal",
+      "actor": "chris",
+      "started": 1792824020.101843,
+      "scope": "One bounded actor near-plane diagnostic on the ordinary QA follow path.\n\nThe default three-stop plan samples the approach to w00. The explicit full\noption reuses the completed 37-stop route to preserve arrival/pose history.\nNeither plan provides full-room or performance acceptance.\nThe private diagnostic PE stays outside the installed game. No retries.\n",
+      "mem_available_before_launch": 16315658240,
+      "exe_sha256": "56a421c7574a97b23deb2a9272b151f92b44614cc8f211b71988b5a806946672",
+      "build_receipt_sha256": "6ab49926eab8cea42a06e3ed2d5588e7d95e0af66a099e6b07a6dc15236ecc00",
+      "plan_sha256": "a69821ea002ac74327283b9dbf064e22303b478394242ec95ab82e44cb2da262",
+      "diagnostic_name": "qa-s5-r01-w00-v3.ppm",
+      "first_modern_context": true,
+      "original_full_plan": false,
+      "stop_count": 3,
+      "runtime": {
+        "room_events": [
+          [
+            5,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            5,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "camera_transition": true,
+        "menu_opened": false,
+        "menu_closed": false,
+        "mesh_loaded": true,
+        "cameras_seen": 3,
+        "mesh_sha256": "50cbda4d8da3535b376789e010f9251278193873ed374cc3c40a016d38bc841d",
+        "executable_sha256": "56a421c7574a97b23deb2a9272b151f92b44614cc8f211b71988b5a806946672",
+        "driver_phase": "interaction",
+        "elapsed_seconds": 46.06,
+        "process_exit_before_cleanup": null,
+        "qa_capture_complete": true,
+        "qa_capture_pending": [],
+        "passed": true,
+        "scope": "ROOM5010 smoke test: mesh_loaded; no visual fidelity, item transfer or save assertions",
+        "stage": 5,
+        "requested_gpu": "nvidia"
+      },
+      "capture_consume": null,
+      "diagnostics_off": true,
+      "diagnostic_complete": false,
+      "target_sha256": "9877c4d7819498d5c616f42672bb64f3c72aa6e8161a5edd0afc490a7290a0e7",
+      "log_sha256": "c71dede21c116ef8492490c3c622ba6359b66bb1303301b9b85247e3de2a82f5",
+      "exit_code": 0,
+      "finished": 1792824656.6796389
+    },
+    "actual_complete_captures": 15,
+    "root_views": [
+      {
+        "frame": "qa-s5-r01-w00-v3.ppm",
+        "sha256": "9877c4d7819498d5c616f42672bb64f3c72aa6e8161a5edd0afc490a7290a0e7",
+        "temporary_png_sha256": "20b7cf7d84ae57099b25760ee8612253a84b269df20d140cbea6348a7a1cde97",
+        "dimensions": [
+          1280,
+          960
+        ],
+        "root_individually_viewed": true,
+        "observation": "Intact actor profile, no prior cut-away/spike",
+        "temporary_png_pruned": true
+      },
+      {
+        "frame": "qa-s5-r01-w01-v3.ppm",
+        "sha256": "7f9eac73930ad3754e523032dc46d8721962f4a09f7295fcebb054584974e95a",
+        "temporary_png_sha256": "937db9810c57924feb6cb67aa46ec40ef2a4671cfbdae798115c96d670f8bd99",
+        "dimensions": [
+          1280,
+          960
+        ],
+        "root_individually_viewed": true,
+        "observation": "Intact actor profile, no prior cut-away/spike",
+        "temporary_png_pruned": true
+      }
+    ],
+    "diagnostic_instrumentation": false
+  },
+  "limits": [
+    "QA camera remains very close in tight spots; separate camera-quality issue",
+    "No renderer/near threshold/shader/animation/collision change",
+    "This is QA capture correctness, not whole-room lighting, story or moving-performance sign-off"
+  ],
+  "installation": "Pending fast-forward after queued owner publications; installed game remains d7a6e132...ee46"
+}

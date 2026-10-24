@@ -1,0 +1,32 @@
+{
+  "scope": "QA final-capture completion guard; no game or lighting change",
+  "failure_receipt": "ROOM5010_WALK_CAPTURE_FAILURE_20261024.json",
+  "failure_receipt_sha256": "ab74cd2cfc51d0d3b898477f56c4eaeadfdc3dab74d30bd15bcba3c8ee952ea4",
+  "failed_case_guard_result": [
+    "qa-s5-r01-w36-v3.ppm"
+  ],
+  "validation": {
+    "capture_tests": {
+      "passed": 9,
+      "seconds": 0.044
+    },
+    "platform_boundary": "passed",
+    "windows_build": "tools/build_windows_cross.py -j2 passed; PE32 i386; existing linker warnings",
+    "latest_main": "ae1b7c6",
+    "quality_tests": {
+      "passed": 155,
+      "seconds": 65.795
+    }
+  },
+  "behavior": "For standard [qa] done, require all logged photographed stops to have complete P6 RGB payloads; allow up to 15 seconds after marker, fail incomplete captures. Other hold markers retain their stop behavior.",
+  "native_followup": "Fresh uniquely tagged ROOM5010 walk pending; failed v1 remains a failure.",
+  "followup": {
+    "cause": "QaMode can change to the planned room before the picker handshake. The harness must clear its menu key schedule on the actual target-room pass-start acknowledgment.",
+    "tests_passed": 12,
+    "tests_seconds": 0.015,
+    "integration_scope": "Actual runtime run loop with fake Wine process: clears command file, transfers to interaction, waits for full capture and passes. No game process launched by unit test.",
+    "windows_build": "passed on b578d49 base; no C++ game changes",
+    "native_followup": "Chris v3 completed37waypoints in eachmode and185fullcaptures; no skips/void/findings. Separate visual review identifies actor/camera intersection w00-v3; no whole-room acceptance.",
+    "native_receipt": "ROOM5010_V3_CHRIS_WALK_20261024.json"
+  }
+}

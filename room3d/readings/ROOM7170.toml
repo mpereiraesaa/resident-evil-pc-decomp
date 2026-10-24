@@ -9,6 +9,76 @@ room = "ROOM7170"
 title = "Private library"
 seed = 7170
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# six originals are the reference. New: mahogany-red-7170 (the cases' red
+# wood, mahogany toned) and pillar-greygreen-7170 (the pillar's mottled grey-
+# green stone, stained-grey-plaster toned). Reused: marble-tan-7160
+# (the stained beige walls, as the 2F library's), green-damask (the ornamented ceiling),
+# stained-grey-plaster (the grey floor tiles, grouted), books-mansion,
+# porcelain on the bust, door-walnut-4p-v4-dark, brass-plain-warm.
+# Sculpted asset (sculptor #13): sculpt-bust-short-hair-v2, the white bust
+# beside the pillar (cams 1, 2), on a cylinder pedestal.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: stained beige plaster
+material = "plaster"
+texture = "marble-tan-7160"   # the library next door's cloudy plaster: the art's stained beige
+tile = 3000
+gain = 0.48
+[[exemplar]]        # the dark green ornamented ceiling (cams 0-3)
+material = "wallpaper.ceiling"
+texture = "green-damask"
+tile = 1600
+gain = 0.3
+[[exemplar]]        # grey square floor tiles
+material = "stone.floor"
+texture = "stained-grey-plaster"
+tile = 1800
+gain = 0.4
+grout = { width = 12, color = [40, 40, 36], every = 900 }
+[[exemplar]]        # the pillar's mottled grey-green stone
+material = "stone.pillar"
+texture = "pillar-greygreen-7170"
+tile = 1600
+gain = 0.38
+[[exemplar]]        # skirting, cornice: pale stone
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the bookcases: red mahogany
+material = "wood"
+texture = "mahogany-red-7170"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # the shelves of books
+material = "books"
+texture = "books-mansion"
+tile = [1600, 400]
+gain = 0.9
+[[exemplar]]        # the bust: white porcelain
+material = "porcelain"
+texture = "opal-glass"
+tile = 600
+gain = 1.0
+[[exemplar]]        # lamp brass
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.0
+[[exemplar]]        # the hanging lamps' iron frames
+material = "iron"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -5000
@@ -21,13 +91,15 @@ cornice = 300
 cell = 800
 
 [materials]
-plaster = { color = [0.44, 0.40, 0.31], stains = 0.35 }
-"wallpaper.ceiling" = { color = [0.14, 0.20, 0.17], motif = [0.24, 0.32, 0.28] }
-"stone.floor" = { color = [0.24, 0.24, 0.22], tile = [1800, 1800] }
+plaster = [0.44, 0.40, 0.31]
+"wallpaper.ceiling" = [0.14, 0.20, 0.17]
+"stone.floor" = [0.24, 0.24, 0.22]
 "stone.pillar" = [0.18, 0.22, 0.18]
 stone = [0.46, 0.44, 0.36]
 wood = [0.26, 0.07, 0.05]
-books = { color = [0.26, 0.07, 0.05], shelves = 6 }
+books = [0.26, 0.07, 0.05]
+brass = [0.60, 0.46, 0.20]
+iron = [0.08, 0.08, 0.08]
 door = [0.22, 0.10, 0.07]
 porcelain = [0.78, 0.78, 0.76]
 
@@ -39,11 +111,18 @@ box = [2988, 3096, 11232, 14652]
 [[zone]]            # desk alcove
 box = [7812, 12402, 11232, 15912]
 
-[[door]]
+[[door]]            # the east door (cam 0): a dark four-panel leaf
 wall = "east"
 span = [3500, 4700]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[object]]          # stone pillar against the west wall
 kind = "box"
@@ -51,54 +130,70 @@ box = [2988, 8316, 3384, 10098]
 top = -5000
 material = "stone.pillar"
 omit = ["bottom", "west"]
-[[object]]          # white bust on a pedestal beside the pillar
-kind = "urn"
-at = [3750, 9900]
-radius = 260
-top = -1900
-pedestal = 450
-pedestal_top = -1100
+[[object]]          # the bust's pedestal beside the pillar (sculptor #13)
+kind = "box"        # a tall pale plinth against the pillar's east face: the bust's head at about eye height (cams 1, 2)
+box = [3384, 9500, 3800, 9950]
+top = -1450
+material = "stone"
+[[object]]          # the white bust (sculptor #13: sculpt-bust-short-hair, the denser v2)
+kind = "library_mesh"
+asset = "sculpt-bust-short-hair-v2"
+at = [3600, 9725]
+base = -1450
+height = 850
+facing = "east"     # looking into the room from the pillar
 material = "porcelain"
 [[object]]          # bookcase against the south wall
 kind = "bookcase"
 box = [6012, 3096, 7956, 4374]
 top = -3000
+material = "wood"
+books = "books"
 front = ["north", "west", "east"]
 [[object]]          # island bookcase
 kind = "bookcase"
 box = [5724, 5364, 8334, 9792]
 top = -3000
+material = "wood"
+books = "books"
 front = ["west", "east", "south", "north"]
 [[object]]          # bookcases along the north wall
 kind = "bookcase"
 box = [3400, 14100, 7812, 14652]
 top = -3000
+material = "wood"
+books = "books"
 front = "south"
 [[object]]          # double-sided case closing the alcove
 kind = "bookcase"
 box = [7848, 11250, 11232, 12402]
 top = -3000
+material = "wood"
+books = "books"
 front = ["north", "south", "west"]
 [[object]]          # alcove bookcase on its north side
 kind = "bookcase"
 box = [7812, 15300, 9700, 15912]
 top = -3000
+material = "wood"
+books = "books"
 front = "south"
-[[object]]          # bookcase along the west wall, north of the pillar
-kind = "bookcase"
-box = [2988, 10400, 3500, 13900]
-top = -3000
-front = "east"
 [[object]]          # desk in the alcove
 kind = "table"
 box = [9800, 13600, 11232, 15000]
 top = -900
 thickness = 140
+material = "wood"
 [[object]]
 kind = "lamp"
+style = "table"     # a pleated cream shade on a brass stem (cam 5)
 at = [10200, 14600]
 base = -900
 height = 700
+shade_radius = 170
+shade_height = 220
+shade = "porcelain"
+stem = "brass"
 [[object]]          # book piles on the desk and floor
 kind = "box"
 box = [10500, 13800, 11000, 14200]
@@ -117,6 +212,7 @@ y = -4100
 radius = 200
 globes = 2
 globe_radius = 140
+globe_material = "porcelain"   # frosted glass shades (cams 1, 3)
 ceiling = -5000
 strength = 0.4
 reach = 6500
@@ -126,6 +222,7 @@ y = -4100
 radius = 200
 globes = 2
 globe_radius = 140
+globe_material = "porcelain"   # frosted glass shades (cams 1, 3)
 ceiling = -5000
 strength = 0.35
 reach = 6000

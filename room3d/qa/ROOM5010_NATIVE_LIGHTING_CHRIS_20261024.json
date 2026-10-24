@@ -1,0 +1,147 @@
+{
+  "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+  "path": "build/lighting-emergency-tunnel-current/room5010-native-candidate-v1-chris",
+  "result": {
+    "room_events": [
+      [
+        5,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        7,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 8,
+    "mesh_sha256": "50cbda4d8da3535b376789e010f9251278193873ed374cc3c40a016d38bc841d",
+    "executable_sha256": "6f0b5528181d6018eb874f2e8db6e84443fd0428ad48eff97b1cde93577da81c",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 199.05,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Frozen-actor lighting component only: all original views plus source free views and12s settled idle. Not story/route/whole-room acceptance.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 54,
+    "total": 54
+  },
+  "whole_max_ms": 3918.83,
+  "modern_ready_seen": true,
+  "after_ready_emitted_max_ms": 176.56,
+  "idle_emitted_maxima_ms": [
+    33.25,
+    26.49,
+    18.99,
+    19.06,
+    18.43,
+    24.41
+  ],
+  "idle_max_excluding_first_ms": 26.49,
+  "gpu_samples": 9180,
+  "gpu_weighted_mean_ms": 3.143928104575163,
+  "gpu_max_ms": 37.985,
+  "mesh_preparation_ms": [
+    "938.5"
+  ],
+  "ready_lines": [
+    "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=160.1 ms render_calls=3",
+    "[room3d] texture stream ready: 10 full textures, failures=0 render_calls=102 elapsed=3035.5 max_tick=11.11 allocate=0.03 rows=7.42 publish=0.01 ms"
+  ],
+  "captures": {
+    "gameplay-0006.ppm": "2c69f2bd6ab0581e60870fee8f16feb72a5a8fc677e3831c7f31b58d020e69c2",
+    "gameplay-0010.ppm": "7eb3fb6eb331cfd01737ae6a55eb352a333a850f39a43a54328fe19643a0af2b",
+    "gameplay-0014.ppm": "ec4cad849a97de63b0dd53e4fb1b43d5803c69c7305dba6767fe0789e4579386",
+    "gameplay-0018.ppm": "a98dc811fc31da2bb1c7de1e6b87ec20c6f4d08ce341175869c54364e35071ee",
+    "gameplay-0022.ppm": "a82cefbc50d202115a596bd34356f97b0e62f6d15a60b1ef16b0b03400adba25",
+    "gameplay-0026.ppm": "1a2555efea64f13eca9da4741027012e017d15c17721078a67efd5a02bfed5fa",
+    "gameplay-0030.ppm": "87e53b3853db93cd3860891a918b6865a8ef05b42f31ab418ff47e26e67c66c7",
+    "gameplay-0034.ppm": "5b353a83385c1496fc64960ceaad8ec032261436e6287979ee6b5e353bd8a1dc",
+    "gameplay-0040.ppm": "a951ff1d0273651d485ab8a4edbc9c2df53765f99d3f076974e2440d433fd241",
+    "gameplay-0044.ppm": "1de69218a48d1c633e5ba394354a5623a1c26cdd441226ea5cf1fa13970ba440",
+    "gameplay-0048.ppm": "7c930ff0b153759639f4d4f56361d5e8d449494dc79ee148eb70388ad835a409",
+    "gameplay-0052.ppm": "166271dfdf2a4c408c34bc26a5da04e6cdaa160c32783e3c6f9f9dd0b5669180"
+  },
+  "review": {
+    "reviewer": "root",
+    "all_twelve_native_images_opened": true,
+    "finding": "Eight original and four fixture-height free views individually opened. Corridor/actor readable; actual beacon is clearly below ceiling, cage and lens visible, modest red spill. No buried-ceiling hold. Tube rectangles remain source geometry fidelity limit; phone/hazard is the owner drawn plate. No full route/story/other-actor or worst-walk acceptance.",
+    "lighting_component": "First candidate visually reasonable in observed poses; broader moving-camera and both-actor validation still required before final handoff."
+  },
+  "log_hashes": {
+    "re1_debug.log": "e885d94f6389219dd1da54a1aa9dced4f5a0b2e5589313b6ec4c4881ea32aeb9",
+    "wine.log": "80de04b9c8b9982fe1901c9658d9c35c0ba77e76d5dc0a9f7a088e819695eaf4",
+    "crash.log": "4df2d36443d0f456d98c18071068ea2b1bb06c95a45e55719ad24f3ba58c2f31"
+  },
+  "runner_inputs": {
+    "native_lighting_handoff_review.py": "44aa4c27afd4313cbe94e12a628257ac8f4d94cf66c9c6d3432ab3233b9495ca",
+    "LIGHTING_HANDOFF_NATIVE_PLAN_20261024.json": "d076e90efab77ab62bf05d0d6f04fab054247ab3ffae25f0c7a446824bdfaa7b"
+  }
+}

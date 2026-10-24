@@ -200,7 +200,8 @@ PS_OUTPUT main(MESH_OUT i)
     // Keep the original depth output/test even for hidden fragments. The
     // tolerance exceeds D24 rounding; only their expensive lighting is skipped.
     if(g_Draw.w<-.5 && o.depth>g_RoomOcclusion.Load(int3(i.pos.xy,0))+.0000004){o.color=0;return o;}
-    if(lit)o.color.rgb=mlShadeSurfacePrepared(texel.rgb*i.col.rgb,i.world,normal,i.normalAO.w,i.emission,g_From.xyz,0,g_Surface.x,g_Surface.y,receiver);
+    // Authored camera dimming also applies after modern lighting replaces tint.
+    if(lit)o.color.rgb=mlShadeSurfacePrepared(texel.rgb*i.col.rgb,i.world,normal,i.normalAO.w,i.emission,g_From.xyz,0,g_Surface.x,g_Surface.y,receiver)*g_Draw.z;
     return o;
 }
 )";

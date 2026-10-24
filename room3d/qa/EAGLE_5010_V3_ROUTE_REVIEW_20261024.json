@@ -1,0 +1,832 @@
+{
+  "status": "Independent route-coverage review only; whole room, native pixel/source fidelity, physical finish, story and performance acceptance remain open",
+  "reviewer": "eagle_room",
+  "sheet_rows": [
+    {
+      "waypoint": 0,
+      "requested_xz": [
+        14894,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w00.png",
+      "sha256": "e8358b498e0ed5d2dd3ce5c84d21ca4cec30e9f365d1b2bd014572cc149aadb7",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Initial corner and narrow corridor; character/body occupies substantial modern panels.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Character camera intersection confirmed in actual raw v3"
+      ]
+    },
+    {
+      "waypoint": 1,
+      "requested_xz": [
+        14894,
+        4464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w01.png",
+      "sha256": "6698eaa10fbc071094939c2d990b3137c6cbc7f1384979b7342de391a55eaa4b",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 2,
+      "requested_xz": [
+        14894,
+        5964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w02.png",
+      "sha256": "01129c203e57b19ab017f31fb0d13bc35498f69092c0ddee1d228b30af584547",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 3,
+      "requested_xz": [
+        14894,
+        7464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w03.png",
+      "sha256": "48b3fa6a65381abe07b570e5e70b575d2b94d80d02d0dc2cc4e7e47fa29027e8",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 4,
+      "requested_xz": [
+        14894,
+        8964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w04.png",
+      "sha256": "f2766e830fba00508e4fabcbebfcb7ac54880d2fcdf0a8b50057d882cc483e9e",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 5,
+      "requested_xz": [
+        14894,
+        10464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w05.png",
+      "sha256": "de336208afb0d55548e34f3861facbda2789216b98e198f709f969708339c627",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 6,
+      "requested_xz": [
+        14894,
+        11964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w06.png",
+      "sha256": "36e0438d6ec41d507acf6938ac575b90c2838e5ccc55238d5a08c2ed71ffaee6",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 7,
+      "requested_xz": [
+        14894,
+        13464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w07.png",
+      "sha256": "930e29a0a50793fcb4ab3bd66c7d2911604cc1222a62b41dd58fd697accbe0d4",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 8,
+      "requested_xz": [
+        14894,
+        14964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w08.png",
+      "sha256": "dba5702d15b89e62ff1deaa69d85b2046439448b737adcc715acf0bc24b1ba02",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Long corridor concrete enclosure, overhead strips and dark panel joints remain identifiable.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 9,
+      "requested_xz": [
+        14894,
+        16464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w09.png",
+      "sha256": "8256ceb2d73c7707cb829a1ab96bb6f1973e53545ebcab3463aed1f052d25ae4",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Turn and cross-corridor remain enclosed/readable, with close character occlusion.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 10,
+      "requested_xz": [
+        14894,
+        17964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w10.png",
+      "sha256": "befd3774270b3fc1403f23d63eea4f4444c93be93f2ebf3374598c4d844973fb",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Turn and cross-corridor remain enclosed/readable, with close character occlusion.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 11,
+      "requested_xz": [
+        13394,
+        17964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w11.png",
+      "sha256": "02df9abfd11c48aec4243b1c657c4a4bea52efbff4770286f75328aaba6edb65",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Turn and cross-corridor remain enclosed/readable, with close character occlusion.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 12,
+      "requested_xz": [
+        11894,
+        17964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w12.png",
+      "sha256": "2ba2f9b40cde98c24589197f79174f22ff861a13ddef7efcdba190f1a086c4c8",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Turn and cross-corridor remain enclosed/readable, with close character occlusion.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 13,
+      "requested_xz": [
+        10394,
+        17964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w13.png",
+      "sha256": "27e9ee5b9a830105bd1edbc46259efa94df97bf573ee71184373259059fe95f9",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Turn and cross-corridor remain enclosed/readable, with close character occlusion.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 14,
+      "requested_xz": [
+        8894,
+        17964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w14.png",
+      "sha256": "bb7b0abf3441dfb7de8c1a75164294dd47245635f37596cccdab3baedd46f9b3",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Turn and cross-corridor remain enclosed/readable, with close character occlusion.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 15,
+      "requested_xz": [
+        7394,
+        17964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w15.png",
+      "sha256": "84bf612ea5b04d754a2a85c24e5aa2bfdba976cda6b141acbe8ddcf86b3b93d3",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 16,
+      "requested_xz": [
+        7394,
+        19464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w16.png",
+      "sha256": "00c3b817f7bd681dd0b3423a9f1927aa941adb9d2938232c810b0a97743dac0a",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 17,
+      "requested_xz": [
+        7394,
+        20964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w17.png",
+      "sha256": "1456b42f6b76516f3d420df50a7524cb85f24b30f943d518339ec0fe02d9d4bc",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 18,
+      "requested_xz": [
+        7394,
+        22464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w18.png",
+      "sha256": "949623a241b8b33b22b7b92cc234568bab7535734ab105687995d6bed4374c45",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 19,
+      "requested_xz": [
+        7394,
+        23964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w19.png",
+      "sha256": "76a8423a3da95bbe0e6139660638c9689c6d85e1e16c0962804e963f8d4a0bdc",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 20,
+      "requested_xz": [
+        7394,
+        25464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w20.png",
+      "sha256": "f5e56f49c5638c136aa7bb213b6b5e335fdd2e4a3f9c22dcfd15d1fe12a2e8a2",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 21,
+      "requested_xz": [
+        7394,
+        26964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w21.png",
+      "sha256": "239ebb5cbebe7a36ab10ecc1f8ba774975ba831e730811af423ede2019a7f833",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Pipe branch and item approach visible; broad wall streaks and capped pipe ends require separate source/material review.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 22,
+      "requested_xz": [
+        5894,
+        26964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w22.png",
+      "sha256": "57d4a6b7ce0274cd655e0c905579fd9071a49fa44ba114a759a6e86c441b80b4",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Grille gate, orange lamp, wall markings, control panel and item region identifiable; exact attachment/material/source fidelity unaccepted.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 23,
+      "requested_xz": [
+        4394,
+        26964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w23.png",
+      "sha256": "c9b997af200aec0652e62a6a5eefdb86e90a5541abd3a63e5c2dddb7c8166e09",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Grille gate, orange lamp, wall markings, control panel and item region identifiable; exact attachment/material/source fidelity unaccepted.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 24,
+      "requested_xz": [
+        4394,
+        28464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w24.png",
+      "sha256": "b0654e7191f1cfa641332a98c24991482a9eb641838b6df245726b9a96428fab",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Grille gate, orange lamp, wall markings, control panel and item region identifiable; exact attachment/material/source fidelity unaccepted.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 25,
+      "requested_xz": [
+        5894,
+        28464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w25.png",
+      "sha256": "6beeea3bb5c1b1696deb9606b0cdde19875e034fb9e19e425959c59d056b9c9f",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Grille gate, orange lamp, wall markings, control panel and item region identifiable; exact attachment/material/source fidelity unaccepted.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 26,
+      "requested_xz": [
+        7394,
+        28464
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w26.png",
+      "sha256": "9ff6b13c01b775d05a405790e7eac23d89e80c6a46cf73bc9001fdd5f7334b5b",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Grille gate, orange lamp, wall markings, control panel and item region identifiable; exact attachment/material/source fidelity unaccepted.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 27,
+      "requested_xz": [
+        16394,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w27.png",
+      "sha256": "86f098c019ec6dc935531faa13bddb70b4b92ba664d21519a7f2c6b56b7ad68c",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 28,
+      "requested_xz": [
+        17894,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w28.png",
+      "sha256": "24437fbb9d0f055685e419da2a8d3deb8405a458349074e003b753a17af94bac",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 29,
+      "requested_xz": [
+        19394,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w29.png",
+      "sha256": "b20f1f05ead49d3768f384e4e3f29cb657301facc6cff81f374a7b2a8b412c71",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 30,
+      "requested_xz": [
+        20894,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w30.png",
+      "sha256": "f01f3109dc8e54964aa059662b9b48368d7e3e0d7ae39b257b1281fa5c7c6027",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 31,
+      "requested_xz": [
+        22394,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w31.png",
+      "sha256": "2946e8c9d916433da54db3dcb6d4598b0e9d65d13975799886ac289e06eecbd6",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 32,
+      "requested_xz": [
+        23894,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w32.png",
+      "sha256": "85173aba21b87c1bfd8b7eb713214476bdcf9b83a426749eaec3a526a47c03fc",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 33,
+      "requested_xz": [
+        25394,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w33.png",
+      "sha256": "eb7fe9daa2be076bd76edf05277a64e47606eb95b2d8742c3142c1d7d2389a21",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 34,
+      "requested_xz": [
+        26894,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w34.png",
+      "sha256": "9b773dc47b01bf7c332a84cad85d183079ef1a9f9f4a62d95dac5fd212aab19a",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 35,
+      "requested_xz": [
+        28394,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w35.png",
+      "sha256": "7e7906ef123a0b249d5fb3b5825a0ef0cd5df11ebc47653fbae987bd640fa299",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    },
+    {
+      "waypoint": 36,
+      "requested_xz": [
+        29894,
+        2964
+      ],
+      "sheet_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/sheets/qa-s5-r01-w36.png",
+      "sha256": "4f6a58c97e27c7d555922e48dcf1536918f65fac64247f3e7f317555266a9b14",
+      "dimensions": [
+        2135,
+        240
+      ],
+      "individually_opened": true,
+      "scope": "Route visibility at distorted thumbnail scale only",
+      "observation": "Return/end-door approach readable; close wall/character views constrain visual coverage.",
+      "route_void_or_total_blackout_seen": false,
+      "quality_hold": [
+        "Occluded surfaces and native/source/finish acceptance not covered"
+      ]
+    }
+  ],
+  "individual_sheets_opened": 37,
+  "selected_actual_raw_frames_opened": [
+    {
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/session/qa-s5-r01-w00-v3.ppm",
+      "sha256": "32b888b7b2633a6980826895a3325b2379b3e3091dca489fadcabeca518874aa",
+      "bytes": 3686416,
+      "dimensions": [
+        1280,
+        960
+      ],
+      "individually_opened": true,
+      "display": "In-memory JPEG quality90, original1280x960, no resize or persistent conversion. Direct PPM viewer failed; initial PNG transport attempts failed and were not counted as viewing.",
+      "observation": "Camera intersects character: clipped head/neck/body interior occupies central foreground. Environment still enclosed and visible; camera quality hold, not an environmental void.",
+      "classification": "Concrete actor/camera intersection visual defect; separate from environmental void and lighting readability.",
+      "known_capture_context": {
+        "case": "walk-lit-v3-chris",
+        "room": "ROOM5010",
+        "actor": "Chris",
+        "waypoint": 0,
+        "capture_suffix": "v3",
+        "requested_xz": [
+          14894,
+          2964
+        ],
+        "runner_modern_reached_xz": [
+          14892,
+          3081
+        ],
+        "runner_fixed_reached_xz": [
+          14891,
+          3252
+        ],
+        "context_limit": "Selected existing modern directional QA capture; no new render, no inferred exact camera eye/yaw or attribution to lighting. Parent investigating camera path."
+      },
+      "root_case_preserved": true
+    },
+    {
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/session/qa-s5-r01-w15-v1.ppm",
+      "sha256": "7aec17ac1644a30e97c77cb1eb6781c35c847a41d1b74e298ed034626032d4b3",
+      "bytes": 3686416,
+      "dimensions": [
+        1280,
+        960
+      ],
+      "individually_opened": true,
+      "display": "In-memory JPEG quality90, original1280x960, no resize or persistent conversion. Direct PPM viewer failed; initial PNG transport attempts failed and were not counted as viewing.",
+      "observation": "Pipes have visibly blunt capped ends; adjacent wall shows broad vertical/elongated streaks. Source correctness and physical finish remain held; no missing wall visible in this selected pose."
+    },
+    {
+      "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/session/qa-s5-r01-w23-v0.ppm",
+      "sha256": "121372630eae2ac4fc42728246669d703746b39e9df5e647164cad179324dd3f",
+      "bytes": 3686416,
+      "dimensions": [
+        1280,
+        960
+      ],
+      "individually_opened": true,
+      "display": "In-memory JPEG quality90, original1280x960, no resize or persistent conversion. Direct PPM viewer failed; initial PNG transport attempts failed and were not counted as viewing.",
+      "observation": "Gate, orange lamp and surrounding wall remain identifiable. Bright gate backing/mesh and lamp finish cannot be accepted against source from this frame; no gross environment hole asserted."
+    }
+  ],
+  "reported_runner_counts": {
+    "fixed_reached": 37,
+    "modern_reached": 37,
+    "findings": [],
+    "void_frames": []
+  },
+  "report": {
+    "path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-emergency-tunnel-current/walk-lit-v3-chris/room5010/report.json",
+    "sha256": "903f9551da42c010bf8f00c2216fcccbd4d78f4e609b7d0a944f7d4ac0d319f9"
+  },
+  "limits": [
+    "427x240 QA thumbs derive from1280x960 raw captures and distort aspect; no native-pixel measurements, source-alignment or fine-finish conclusion follows from sheets.",
+    "Five panels per sheet were visually inspected at available sheet display resolution, not185 full raw frames.",
+    "Close character and wall views occlude environmental surfaces; unseen ceilings, behind objects and hidden contacts remain unassessed.",
+    "37/37 reach and0findings are actual existing runner JSON results; this visual review does not independently establish story/item/door correctness or worst-frame performance.",
+    "Previously root-reviewed12lighting component frames were not substituted for these37new rows.",
+    "Selected raw JPEG presentation retains full dimensions but is lossy, so no pixel-exact material conclusion.",
+    "Camera intersection at initial w00-v3 is an explicit remaining camera quality hold; no claim it was caused by current lighting."
+  ],
+  "conclusion": "No gross environmental void or complete traversal blackout was apparent across these37sheets. Limited route visual coverage supports parent-run reachability evidence only.",
+  "mutations_to_root_evidence": false,
+  "render_bake_game_gpu_used": false,
+  "new_persistent_images_or_asset_copies": false,
+  "cleanup_owner": "Root; all sheets/raw/report preserved unchanged",
+  "receipt_mem_available_bytes": 13170802688
+}

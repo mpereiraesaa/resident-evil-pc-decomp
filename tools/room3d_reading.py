@@ -3237,7 +3237,26 @@ class Builder:
                         ceiling = zone["ceiling"]
                         break
                 half = o.get("length", 1400) / 2
-                mesh.box((x - half, ceiling, z - 60), (x + half, ceiling + 60, z + 60), self.use("glow"), omit=("top",))
+                if o.get("style") == "twin":
+                    # Opt-in recessed two-tube fitting (the lab's): a dark steel
+                    # tray on the ceiling and two lit tubes along it; `along`
+                    # "x" (default) or "z" turns it, `width` is the tray's.
+                    along = o.get("along", "x")
+                    if along not in ("x", "z"):
+                        raise ValueError('strip along must be "x" or "z"')
+                    hw = o.get("width", 420) / 2
+                    tray = self.use(o.get("housing", "steel.fitting"))
+                    glow = self.use("glow")
+                    def at(u, v):      # (along, across) -> (x, z)
+                        return (x + u, z + v) if along == "x" else (x + v, z + u)
+                    (ax, az), (bx, bz) = at(-half - 50, -hw), at(half + 50, hw)
+                    mesh.box((min(ax, bx), ceiling, min(az, bz)), (max(ax, bx), ceiling + 70, max(az, bz)), tray,
+                             omit=("top",))
+                    for v in (-hw / 2, hw / 2):
+                        (ax, az), (bx, bz) = at(-half, v), at(half, v)
+                        mesh.tube((ax, ceiling + 100, az), (bx, ceiling + 100, bz), 30, glow, segments=16)
+                else:
+                    mesh.box((x - half, ceiling, z - 60), (x + half, ceiling + 60, z + 60), self.use("glow"), omit=("top",))
             elif kind == "quad":
                 # Planar rectangle at any slope (a pitched ceiling, a ramp):
                 # corner `at`, then the corners at the ends of its two

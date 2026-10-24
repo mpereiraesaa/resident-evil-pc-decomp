@@ -1,16 +1,176 @@
 # Mansion piano room and the ruined passage behind it (return visit).
-# Piano room (cameras 0-3): beige panelled walls between dark wood pilasters
-# over a dark wood dado, a pale ornamented ceiling with a carved frieze and a
-# brass chandelier, a large green-black and white checker floor. Green marble
-# fireplace with brick interior on the east wall, a red door near the east
-# wall's north end, a black upright piano in the south-west corner, a small
-# table and chairs in the south-east corner, paintings and wall lamps.
-# Ruined passage (cameras 4-7): peeling plaster over ochre brick with ivy, a
-# mossy floor with a stone-lined hatch and ladder down.
-# From ROOM70C0.RDT collision and its eight backgrounds.
+# Piano room (cameras 0-3): beige plaster walls in bays between dark wood
+# pilasters, each bay framed by a painted taupe band and an inner line with a
+# stencilled border of small flourishes between them (cam 3), over a dark wood
+# dado of long sunk panels. A grey stained ceiling ringed by a carved frieze of
+# running scrolls, a brass chandelier, a large green-black and pale grey
+# speckled checker floor. A dark green veined marble fireplace with a brick
+# interior on the east wall, a red door near the east wall's north end, a
+# black upright piano in the south-west corner, a small table and two gilt
+# chairs in the south-east corner, paintings and wall lamps.
+# Ruined passage (cameras 4-7): cream plaster peeling off ochre brick, ivy
+# down the walls, a floor of earth, moss and ivy leaves with a stone-lined
+# hatch and ladder down.
+# From ROOM70C0.RDT collision and its eight backgrounds; the pilasters cast
+# from cams 1 and 3 (z 6777, 11502, 16227 on the long walls, x 6489 on the
+# short ones: four and two even bays).
 room = "ROOM70C0"
 title = "Piano room"
 seed = 7012
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art and the
+# piano room has no first-visit twin: the eight originals are the reference.
+# Drawn for it (build/texgen): checker-70c0 (the speckled checker, 4 x 4
+# squares a repeat), frieze-scroll-70c0 (the ceiling's carved scroll band),
+# stencil-quatrefoil-70c0 (the panels' stencilled border), marble-verde-dark
+# (the fireplace, dining-marble-grey's veins on near-black green),
+# brick-red-firebox (grey-brick-wall toned), door-red-4p (the walnut door
+# toned red), piano-keys and moss-ivy-floor-70c0 (the passage's floor).
+# Reused: hall-plaster-cream (toned tan as plaster-tan-70c0: the walls, the frames darker), mahogany,
+# stained-ceiling-grey, black-enamel (the piano), golden-walnut and
+# hall-damask (the chairs), peeling-plaster-rust (the ruined walls),
+# stained-ceiling, stained-grey-plaster (the hatch's stones), rusted-iron-red
+# (the ladder), brass-plain-warm.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: warm beige plaster, softly mottled (cams 0-3)
+material = "plaster.wall"
+texture = "plaster-tan-70c0"   # hall-plaster-cream toned to the stencil's tan (texgen/tone.py 0.67,0.61,0.50 0.9)
+tile = 3200
+gain = 0.62
+[[exemplar]]        # the bays' painted frame lines: the same plaster, taupe
+material = "plaster.frame"
+texture = "plaster-tan-70c0"
+tile = 3200
+gain = 0.4
+[[exemplar]]        # the stencilled border between them
+material = "plaster.stencil"
+texture = "stencil-quatrefoil-70c0"
+tile = 600
+gain = 0.62
+[[exemplar]]        # the ceiling: grey, stained (cams 0, 1)
+material = "plaster.ceiling"
+texture = "stained-ceiling-grey"
+tile = 3000
+gain = 1.7
+[[exemplar]]        # the frieze round it: the south and north strips run along x
+material = "plaster.frieze"
+texture = "frieze-scroll-70c0"
+tile = [4000, 1000]
+side = 500
+uv_origin = [0, -5400, 2532]
+uv_axes = "xz"
+uv_period = [4000, 1000]
+gain = 0.8
+[[exemplar]]        # the west strip runs along z
+material = "plaster.frieze.w"
+texture = "frieze-scroll-70c0"
+tile = [4000, 1000]
+side = 500
+uv_origin = [2532, -5400, 0]
+uv_axes = "zx"
+uv_period = [4000, 1000]
+gain = 0.8
+[[exemplar]]        # the east strip
+material = "plaster.frieze.e"
+texture = "frieze-scroll-70c0"
+tile = [4000, 1000]
+side = 500
+uv_origin = [9446, -5400, 0]
+uv_axes = "zx"
+uv_period = [4000, 1000]
+gain = 0.8
+[[exemplar]]        # the floor: green-black and pale grey speckled stone squares, 1200 each
+material = "checker.floor"
+texture = "checker-70c0"
+tile = 4800
+gain = 0.75
+[[exemplar]]        # dado, skirting, cornice: dark wood
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 0.45
+[[exemplar]]        # the pilasters
+material = "wood.pilaster"
+texture = "mahogany"
+tile = 1200
+gain = 0.5
+[[exemplar]]        # the fireplace: near-black green marble, pale green veins (cams 0-2)
+material = "marble.green"
+texture = "marble-verde-dark"
+tile = 1600
+gain = 1.0
+[[exemplar]]        # its brick interior
+material = "brick.firebox"
+texture = "brick-red-firebox"
+tile = 900
+gain = 0.45
+[[exemplar]]        # the red door's leaf behind its picture
+material = "door.red"
+texture = "door-red-4p"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the upright piano: black lacquer (cams 1-3)
+material = "lacquer"
+texture = "black-enamel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the chairs' gilt frames
+material = "wood.gilt"
+texture = "golden-walnut"
+tile = 900
+gain = 1.0
+[[exemplar]]        # their patterned seats and backs
+material = "velvet"
+texture = "hall-damask"
+tile = 500
+gain = 0.6
+[[exemplar]]        # the striped cloth on the piano (cam 3)
+material = "velvet.cloth"
+texture = "velvet-crimson"
+tile = 500
+gain = 0.9
+[[exemplar]]        # the chandelier's candles
+material = "porcelain"
+texture = "opal-glass"
+tile = 400
+gain = 1.0
+[[exemplar]]        # brass: chandelier, lamps, piano candle arms
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.0
+[[exemplar]]        # ruined passage walls: cream plaster peeling off ochre brick (cams 4-7)
+material = "plaster.ruin"
+texture = "peeling-plaster-rust"
+tile = 3200
+gain = 0.42
+[[exemplar]]        # its floor: earth, moss and ivy leaves
+material = "concrete.moss"
+texture = "moss-ivy-floor-70c0"
+tile = 2000
+gain = 0.8
+[[exemplar]]        # its dark ceiling
+material = "plaster.dark"
+texture = "stained-ceiling"
+tile = 3000
+gain = 0.25
+[[exemplar]]        # the hatch's pale square stones (cam 6)
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 600
+gain = 0.45
+[[exemplar]]        # the dark shaft under the hatch
+material = "soot"
+texture = "stained-ceiling"
+tile = 1200
+gain = 0.12
+[[exemplar]]        # the ladder's rusty rungs
+material = "rust"
+texture = "rusted-iron-red"
+tile = 800
+gain = 0.8
 
 [shell]
 floor = 0
@@ -20,6 +180,7 @@ wall_material = "plaster.wall"
 ceiling_material = "plaster.ceiling"
 dado = 900
 dado_material = "wood"
+dado_panels = { width = 1800, gap = 140, depth = 20, bevel = 40, margin = 110 }
 chair_rail = true
 skirting = 160
 trim = "wood"
@@ -27,18 +188,30 @@ cornice = 500
 cell = 800
 
 [materials]
-"checker.floor" = { color = [0.66, 0.70, 0.68], dark = [0.10, 0.16, 0.15], tile = [2400, 2400] }
-"plaster.wall" = { color = [0.50, 0.46, 0.36], stains = 0.2 }
+"checker.floor" = [0.42, 0.45, 0.44]
+"plaster.wall" = [0.50, 0.46, 0.36]
+"plaster.frame" = [0.36, 0.32, 0.26]
+"plaster.stencil" = [0.50, 0.46, 0.36]
+"plaster.frieze" = [0.40, 0.37, 0.33]
+"plaster.frieze.w" = [0.40, 0.37, 0.33]
+"plaster.frieze.e" = [0.40, 0.37, 0.33]
 "plaster.dark" = [0.10, 0.09, 0.08]
-"concrete.moss" = { color = [0.22, 0.22, 0.12], stains = 0.8, panels = 1 }
-"plaster.ceiling" = { color = [0.60, 0.58, 0.54], stains = 0.3 }
+"concrete.moss" = [0.16, 0.18, 0.09]
+"plaster.ceiling" = [0.50, 0.48, 0.45]
 wood = [0.18, 0.12, 0.08]
+"wood.pilaster" = [0.20, 0.14, 0.10]
+"wood.gilt" = [0.55, 0.38, 0.16]
 "door.red" = [0.52, 0.10, 0.08]
-"marble.green" = [0.26, 0.34, 0.30]
-"plaster.ruin" = { color = [0.40, 0.38, 0.33], stains = 0.6, peel = 0.6, ivy = 0.5, tile = [3000, 5600] }
+"marble.green" = [0.10, 0.14, 0.12]
+"brick.firebox" = [0.32, 0.14, 0.10]
+"plaster.ruin" = [0.40, 0.38, 0.33]
 stone = [0.52, 0.50, 0.46]
 lacquer = [0.06, 0.07, 0.12]
-velvet = [0.46, 0.22, 0.12]
+velvet = [0.30, 0.26, 0.22]
+brass = [0.60, 0.46, 0.20]
+rust = [0.36, 0.14, 0.08]
+"velvet.cloth" = [0.50, 0.14, 0.10]
+porcelain = [0.80, 0.78, 0.72]
 
 [lighting]
 ambient = [0.20, 0.19, 0.16]
@@ -48,54 +221,130 @@ box = [2052, 2052, 10926, 20952]
 [[zone]]            # ruined passage
 box = [12402, 1800, 23940, 5346]
 floor_along = "x"
+open_floor = true   # its floor is the four slabs round the hatch's shaft below
 floor_material = "concrete.moss"
 wall_material = "plaster.ruin"
+dado = 0            # the peeling walls run to the floor (cams 4-7)
+skirting = 0
 ceiling_material = "plaster.dark"
 ceiling = -7200
 
-[[door]]
+[[door]]            # the red door near the east wall's north end (cams 0, 1)
 wall = "east"
 line = 10926
 span = [17600, 18900]
 top = -3600
 material = "door.red"
+art_picture = "door-red-4p"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
-[[object]]          # green marble fireplace
-kind = "fireplace"
+[[object]]          # dark green marble fireplace (cams 0-2): a mantel 800 deep (the art's
+kind = "fireplace"  # side face is narrow; the collision's 1300 holds the hearth too)
 wall = "east"
 line = 10926
 span = [9342, 12510]
-depth = 1300
+depth = 800
 mantel = -1900
 opening = [1600, 1300]
+firebox = { depth = 600, lining = "brick.firebox" }
 material = "marble.green"
-[[object]]          # black upright piano
+[[object]]          # the carved panels on its jambs and over the opening (cam 1)
 kind = "box"
-box = [2400, 2052, 4500, 2900]
-top = -1500
+box = [10106, 9520, 10126, 9950]
+top = -1150
+bottom = -150
+material = "marble.green"
+omit = ["east"]
+boxes = [[10106, 11902, 10126, 12332, -1150, -150], [10106, 10226, 10126, 11626, -1780, -1420],
+         [10096, 9560, 10106, 9910, -1110, -190], [10096, 11942, 10106, 12292, -1110, -190]]
+[[object]]          # black upright piano against the south wall (cams 1-3): its case
+kind = "box"
+box = [2450, 2052, 4450, 2700]
+top = -1650
+bottom = -350
 material = "lacquer"
-omit = ["bottom", "south"]
-[[object]]          # keyboard shelf
+omit = ["south"]
+boxes = [[2400, 2052, 4500, 2760, -1700, -1650]]   # its lid, a little proud
+[[object]]          # the cheeks either side of the keyboard
 kind = "box"
-box = [2550, 2900, 4350, 3200]
-top = -800
+box = [2450, 2700, 2560, 3180]
+top = -1000
 bottom = -650
 material = "lacquer"
+omit = []
+boxes = [[4340, 2700, 4450, 3180, -1000, -650]]
+[[object]]          # the keybed and the fallboard behind the keys
+kind = "box"
+box = [2560, 2700, 4340, 3180]
+top = -720
+bottom = -650
+material = "lacquer"
+omit = []
+art_faces = ["top"]
+picture = "piano-keys"
+[[object]]
+kind = "box"
+box = [2560, 2700, 4340, 2780]
+top = -1000
+bottom = -720
+material = "lacquer"
+[[object]]          # the lower front panel, set back, and the pedal rail
+kind = "box"
+box = [2450, 2652, 4450, 2700]
+top = -650
+bottom = -60
+material = "lacquer"
+omit = []
+boxes = [[2450, 2052, 4450, 2700, -60, 0]]
+[[object]]          # the two front legs under the cheeks
+kind = "cylinder"
+at = [2505, 3120]
+radius = 45
+top = -650
+bottom = 0
+material = "lacquer"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [4395, 3120]
+radius = 45
+top = -650
+bottom = 0
+material = "lacquer"
+segments = 24
+[[object]]          # the striped cloth over its top front edge (cam 3)
+kind = "box"
+box = [2400, 2600, 3300, 2780]
+top = -1730
+bottom = -1700
+material = "velvet.cloth"
+omit = []
 [[object]]          # small table and chairs in the south-east corner
 kind = "table_round"
 at = [9800, 3200]
 radius = 420
 top = -800
-[[object]]
+[[object]]          # two gilt chairs with patterned seats (cam 2)
 kind = "chair"
+style = "dining"
 at = [9000, 3000]
 facing = "east"
+half = 330
 seat = "velvet"
+material = "wood.gilt"
 [[object]]
 kind = "chair"
+style = "dining"
 at = [10300, 2600]
 facing = "north"
+half = 330
 seat = "velvet"
+material = "wood.gilt"
 [[object]]          # south wall carried on east past the passage's end: camera 5
                     # stands outside it (x 25128, z 2088) and its left edge looks
                     # past the wall's end into black. Set back to z 1500 so the
@@ -111,38 +360,297 @@ box = [23700, 1500, 23940, 1800]
 top = -7200
 material = "plaster.ruin"
 omit = ["north"]
-[[object]]          # stone-lined hatch with a ladder in the ruined passage
+# The ruined passage's floor round the hatch (collision block 5): four slabs
+# leave the opening, a stone rim rings it, and a lined shaft with a rusty
+# ladder drops 2400 below (cam 6 looks down it).
+[[slab]]
+box = [12402, 1800, 16542, 5346]
+top = 0
+thickness = 200
+top_material = "concrete.moss"
+bottom_material = "soot"
+[[slab]]
+box = [18684, 1800, 23940, 5346]
+top = 0
+thickness = 200
+top_material = "concrete.moss"
+bottom_material = "soot"
+[[slab]]
+box = [16542, 1800, 18684, 2808]
+top = 0
+thickness = 200
+top_material = "concrete.moss"
+bottom_material = "soot"
+[[slab]]
+box = [16542, 4446, 18684, 5346]
+top = 0
+thickness = 200
+top_material = "concrete.moss"
+bottom_material = "soot"
+[[object]]          # the stone rim round the opening (cam 6: pale square stones)
 kind = "box"
-box = [16542, 2808, 18684, 4446]
+box = [16542, 2808, 18684, 3108]
 top = -60
+bottom = 0
 material = "stone"
+omit = []
+boxes = [[16542, 4146, 18684, 4446, -60, 0], [16542, 3108, 16842, 4146, -60, 0], [18384, 3108, 18684, 4146, -60, 0]]
+[[object]]          # the shaft's lining, only its inner faces
+kind = "box"
+box = [16742, 3108, 16842, 4146]
+top = 0
+bottom = 2400
+material = "soot"
+omit = ["top", "bottom", "west", "north", "south"]
 [[object]]
 kind = "box"
-box = [16842, 3108, 18384, 4146]
-top = -62
-bottom = -60
+box = [18384, 3108, 18484, 4146]
+top = 0
+bottom = 2400
 material = "soot"
-omit = ["bottom"]
+omit = ["top", "bottom", "east", "north", "south"]
+[[object]]
+kind = "box"
+box = [16842, 3008, 18384, 3108]
+top = 0
+bottom = 2400
+material = "soot"
+omit = ["top", "bottom", "east", "west", "south"]
+[[object]]
+kind = "box"
+box = [16842, 4146, 18384, 4246]
+top = 0
+bottom = 2400
+material = "soot"
+omit = ["top", "bottom", "east", "west", "north"]
+[[object]]          # its floor
+kind = "box"
+box = [16842, 3108, 18384, 4146]
+top = 2400
+bottom = 2420
+material = "soot"
+omit = ["bottom", "east", "west", "north", "south"]
+[[object]]          # the ladder's rails and rusty rungs on the shaft's north face (cam 6)
+kind = "box"
+box = [17250, 4076, 17310, 4146]
+top = -40
+bottom = 2400
+material = "rust"
+omit = []
+boxes = [[17890, 4076, 17950, 4146, -40, 2400], [17250, 4086, 17950, 4146, 260, 300], [17250, 4086, 17950, 4146, 560, 600], [17250, 4086, 17950, 4146, 860, 900], [17250, 4086, 17950, 4146, 1160, 1200], [17250, 4086, 17950, 4146, 1460, 1500], [17250, 4086, 17950, 4146, 1760, 1800], [17250, 4086, 17950, 4146, 2060, 2100]]
 
-[[painting]]
+# The carved frieze round the ceiling (cams 0, 1): a band 1000 wide from
+# the cornice's edge (480 in from the walls), just under the ceiling plane.
+[[object]]
+kind = "box"
+box = [2532, 2532, 10446, 3532]
+top = -5400
+bottom = -5392
+material = "plaster.frieze"
+omit = []
+boxes = [[2532, 19472, 10446, 20472, -5400, -5392]]
+[[object]]
+kind = "box"
+box = [2532, 3532, 3532, 19472]
+top = -5400
+bottom = -5392
+material = "plaster.frieze.w"
+omit = []
+[[object]]
+kind = "box"
+box = [9446, 3532, 10446, 19472]
+top = -5400
+bottom = -5392
+material = "plaster.frieze.e"
+omit = []
+
+# The wall bays (build/qa/revisit-s/panels70c0.py): pilasters, frame lines
+# and stencilled borders, a few units proud of the walls.
+[[object]]          # pilasters between the wall bays (dark wood, cams 0-3)
+kind = "box"
+box = [2052, 6597, 2122, 6957]
+top = -4800
+bottom = -900
+material = "wood.pilaster"
+boxes = [[2052, 11322, 2122, 11682, -4800, -900],
+         [2052, 16047, 2122, 16407, -4800, -900],
+         [10856, 6597, 10926, 6957, -4800, -900],
+         [10856, 11322, 10926, 11682, -4800, -1900],
+         [10856, 16047, 10926, 16407, -4800, -900],
+         [6309, 2052, 6669, 2122, -4800, -900],
+         [6309, 20882, 6669, 20952, -4800, -900]]
+[[object]]          # the bays' painted frame lines: an outer band and an inner line (cam 3)
+kind = "box"
+box = [2052, 2312, 2066, 6337]
+top = -4540
+bottom = -4490
+material = "plaster.frame"
+boxes = [[2052, 2312, 2066, 6337, -1210, -1160],
+         [2052, 2312, 2066, 2362, -4490, -1210],
+         [2052, 6287, 2066, 6337, -4490, -1210],
+         [2052, 2662, 2062, 5987, -4190, -4166],
+         [2052, 2662, 2062, 5987, -1534, -1510],
+         [2052, 2662, 2062, 2686, -4166, -1534],
+         [2052, 5963, 2062, 5987, -4166, -1534],
+         [2052, 7217, 2066, 11062, -4540, -4490],
+         [2052, 7217, 2066, 11062, -1210, -1160],
+         [2052, 7217, 2066, 7267, -4490, -1210],
+         [2052, 11012, 2066, 11062, -4490, -1210],
+         [2052, 7567, 2062, 10712, -4190, -4166],
+         [2052, 7567, 2062, 10712, -1534, -1510],
+         [2052, 7567, 2062, 7591, -4166, -1534],
+         [2052, 10688, 2062, 10712, -4166, -1534],
+         [2052, 11942, 2066, 15787, -4540, -4490],
+         [2052, 11942, 2066, 15787, -1210, -1160],
+         [2052, 11942, 2066, 11992, -4490, -1210],
+         [2052, 15737, 2066, 15787, -4490, -1210],
+         [2052, 12292, 2062, 15437, -4190, -4166],
+         [2052, 12292, 2062, 15437, -1534, -1510],
+         [2052, 12292, 2062, 12316, -4166, -1534],
+         [2052, 15413, 2062, 15437, -4166, -1534],
+         [2052, 16667, 2066, 20692, -4540, -4490],
+         [2052, 16667, 2066, 20692, -1210, -1160],
+         [2052, 16667, 2066, 16717, -4490, -1210],
+         [2052, 20642, 2066, 20692, -4490, -1210],
+         [2052, 17017, 2062, 20342, -4190, -4166],
+         [2052, 17017, 2062, 20342, -1534, -1510],
+         [2052, 17017, 2062, 17041, -4166, -1534],
+         [2052, 20318, 2062, 20342, -4166, -1534],
+         [10912, 2312, 10926, 6337, -4540, -4490],
+         [10912, 2312, 10926, 6337, -1210, -1160],
+         [10912, 2312, 10926, 2362, -4490, -1210],
+         [10912, 6287, 10926, 6337, -4490, -1210],
+         [10916, 2662, 10926, 5987, -4190, -4166],
+         [10916, 2662, 10926, 5987, -1534, -1510],
+         [10916, 2662, 10926, 2686, -4166, -1534],
+         [10916, 5963, 10926, 5987, -4166, -1534],
+         [10912, 7217, 10926, 11062, -4540, -4490],
+         [10912, 7217, 10926, 11062, -2510, -2460],
+         [10912, 7217, 10926, 7267, -4490, -2510],
+         [10912, 11012, 10926, 11062, -4490, -2510],
+         [10916, 7567, 10926, 10712, -4190, -4166],
+         [10916, 7567, 10926, 10712, -2834, -2810],
+         [10916, 7567, 10926, 7591, -4166, -2834],
+         [10916, 10688, 10926, 10712, -4166, -2834],
+         [10912, 11942, 10926, 15787, -4540, -4490],
+         [10912, 11942, 10926, 15787, -2510, -2460],
+         [10912, 11942, 10926, 11992, -4490, -2510],
+         [10912, 15737, 10926, 15787, -4490, -2510],
+         [10916, 12292, 10926, 15437, -4190, -4166],
+         [10916, 12292, 10926, 15437, -2834, -2810],
+         [10916, 12292, 10926, 12316, -4166, -2834],
+         [10916, 15413, 10926, 15437, -4166, -2834],
+         [2312, 2052, 6049, 2066, -4540, -4490],
+         [2312, 2052, 6049, 2066, -1210, -1160],
+         [2312, 2052, 2362, 2066, -4490, -1210],
+         [5999, 2052, 6049, 2066, -4490, -1210],
+         [2662, 2052, 5699, 2062, -4190, -4166],
+         [2662, 2052, 5699, 2062, -1534, -1510],
+         [2662, 2052, 2686, 2062, -4166, -1534],
+         [5675, 2052, 5699, 2062, -4166, -1534],
+         [6929, 2052, 10666, 2066, -4540, -4490],
+         [6929, 2052, 10666, 2066, -1210, -1160],
+         [6929, 2052, 6979, 2066, -4490, -1210],
+         [10616, 2052, 10666, 2066, -4490, -1210],
+         [7279, 2052, 10316, 2062, -4190, -4166],
+         [7279, 2052, 10316, 2062, -1534, -1510],
+         [7279, 2052, 7303, 2062, -4166, -1534],
+         [10292, 2052, 10316, 2062, -4166, -1534],
+         [2312, 20938, 6049, 20952, -4540, -4490],
+         [2312, 20938, 6049, 20952, -1210, -1160],
+         [2312, 20938, 2362, 20952, -4490, -1210],
+         [5999, 20938, 6049, 20952, -4490, -1210],
+         [2662, 20942, 5699, 20952, -4190, -4166],
+         [2662, 20942, 5699, 20952, -1534, -1510],
+         [2662, 20942, 2686, 20952, -4166, -1534],
+         [5675, 20942, 5699, 20952, -4166, -1534],
+         [6929, 20938, 10666, 20952, -4540, -4490],
+         [6929, 20938, 10666, 20952, -1210, -1160],
+         [6929, 20938, 6979, 20952, -4490, -1210],
+         [10616, 20938, 10666, 20952, -4490, -1210],
+         [7279, 20942, 10316, 20952, -4190, -4166],
+         [7279, 20942, 10316, 20952, -1534, -1510],
+         [7279, 20942, 7303, 20952, -4166, -1534],
+         [10292, 20942, 10316, 20952, -4166, -1534]]
+[[object]]          # the stencilled border strip between them (cam 3)
+kind = "box"
+box = [2052, 2362, 2058, 6287]
+top = -4490
+bottom = -4190
+material = "plaster.stencil"
+boxes = [[2052, 2362, 2058, 6287, -1510, -1210],
+         [2052, 2362, 2058, 2662, -4190, -1510],
+         [2052, 5987, 2058, 6287, -4190, -1510],
+         [2052, 7267, 2058, 11012, -4490, -4190],
+         [2052, 7267, 2058, 11012, -1510, -1210],
+         [2052, 7267, 2058, 7567, -4190, -1510],
+         [2052, 10712, 2058, 11012, -4190, -1510],
+         [2052, 11992, 2058, 15737, -4490, -4190],
+         [2052, 11992, 2058, 15737, -1510, -1210],
+         [2052, 11992, 2058, 12292, -4190, -1510],
+         [2052, 15437, 2058, 15737, -4190, -1510],
+         [2052, 16717, 2058, 20642, -4490, -4190],
+         [2052, 16717, 2058, 20642, -1510, -1210],
+         [2052, 16717, 2058, 17017, -4190, -1510],
+         [2052, 20342, 2058, 20642, -4190, -1510],
+         [10920, 2362, 10926, 6287, -4490, -4190],
+         [10920, 2362, 10926, 6287, -1510, -1210],
+         [10920, 2362, 10926, 2662, -4190, -1510],
+         [10920, 5987, 10926, 6287, -4190, -1510],
+         [10920, 7267, 10926, 11012, -4490, -4190],
+         [10920, 7267, 10926, 11012, -2810, -2510],
+         [10920, 7267, 10926, 7567, -4190, -2810],
+         [10920, 10712, 10926, 11012, -4190, -2810],
+         [10920, 11992, 10926, 15737, -4490, -4190],
+         [10920, 11992, 10926, 15737, -2810, -2510],
+         [10920, 11992, 10926, 12292, -4190, -2810],
+         [10920, 15437, 10926, 15737, -4190, -2810],
+         [2362, 2052, 5999, 2058, -4490, -4190],
+         [2362, 2052, 5999, 2058, -1510, -1210],
+         [2362, 2052, 2662, 2058, -4190, -1510],
+         [5699, 2052, 5999, 2058, -4190, -1510],
+         [6979, 2052, 10616, 2058, -4490, -4190],
+         [6979, 2052, 10616, 2058, -1510, -1210],
+         [6979, 2052, 7279, 2058, -4190, -1510],
+         [10316, 2052, 10616, 2058, -4190, -1510],
+         [2362, 20946, 5999, 20952, -4490, -4190],
+         [2362, 20946, 5999, 20952, -1510, -1210],
+         [2362, 20946, 2662, 20952, -4190, -1510],
+         [5699, 20946, 5999, 20952, -4190, -1510],
+         [6979, 20946, 10616, 20952, -4490, -4190],
+         [6979, 20946, 10616, 20952, -1510, -1210],
+         [6979, 20946, 7279, 20952, -4190, -1510],
+         [10316, 20946, 10616, 20952, -4190, -1510]]
+
+[[painting]]        # north wall, west bay (cam 0): a lady in a pale dress on grey-green
 wall = "north"
-span = [3000, 4600]
+span = [3067, 4533]
 y = [-3400, -2300]
-[[painting]]
+frame = "wood"
+picture = "r70c0-lady"
+[[painting]]        # north wall, beside the lamp (cam 0): a small dark still life
 wall = "north"
 span = [5400, 6200]
 y = [-3200, -2500]
-[[painting]]
-wall = "south"
-span = [6000, 7400]
-y = [-3400, -2300]
+frame = "wood"
+picture = "r70c0-dark"
+[[painting]]        # east wall south of the fireplace (cam 1, cast: z 8520-10410 high on
+wall = "east"       # the wall; cam 0 shows nothing over the mantel): a rust-red landscape
+span = [7457, 8943]
+y = [-4300, -3000]
+frame = "wood"
+picture = "r70c0-rust"
+# Not built: the tall dark painting at cam 0's left edge (west wall), too
+# close to the frame edge to cast.
 
-[[chandelier]]
+[[chandelier]]       # brass candle chandelier on a rod (cams 0, 1)
+style = "candle"
 at = [6500, 11500]
 y = -4300
 radius = 600
-globes = 6
-globe_radius = 110
+arms = 8
+material = "brass"
+wax = "porcelain"
 ceiling = -5400
 strength = 0.3
 reach = 9000

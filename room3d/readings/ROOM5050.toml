@@ -12,63 +12,93 @@ room = "ROOM5050"
 title = "Lab B3 passage"
 seed = 5050
 
-unpainted = ["concrete.ceiling", "concrete.trim", "concrete.column", "concrete.west", "hazard", "iron", "steel", "velvet"]
-untiled = ["iron", "steel", "velvet", "iron.duct", "iron.cluster"]
-projection = { min_sharpness = 0.012, tile_fade = 2000 }
-# Cameras 0/1 retain the fitted door/vent/plate art; their broad wall
-# projections duplicate the vents beside their fronts. Reject oblique
-# door art on concrete and use its native grain on the west leg.
-projection_cameras = { "concrete"=[2,3,4,5,6,7], "double_door.west"=[0], "double_door.east"=[4], "double_door.exit"=[4], "double_door.north"=[6], "paper.exit"=[4], "grating.north"=[1], "grating.south"=[2], "paper.plate"=[1], "iron.duct"=[2], "iron.cluster"=[5] }
-projection_sharpness = { "double_door.west"=0.0, "double_door.east"=0.0, "double_door.exit"=0.0, "double_door.north"=0.0, "paper.exit"=0.0, "grating.north"=0.0, "grating.south"=0.0, "paper.plate"=0.0 }
-projection_fade = { "double_door.west"=0.0, "double_door.east"=0.0, "double_door.exit"=0.0, "double_door.north"=0.0, "paper.exit"=0.0, "grating.north"=0.0, "grating.south"=0.0, "paper.plate"=0.0 }
-projection_facing = { "concrete"=0.65, "double_door.west"=0.1, "double_door.exit"=0.1, "double_door.east"=0.1, "paper.exit"=0.1 }
-projection_edge_exempt = ["double_door.west", "double_door.east", "double_door.exit", "double_door.north", "paper.exit", "grating.north", "grating.south", "paper.plate"]
-[[exemplar]]
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family in this
+# level's cool tone: lab-formwork-cool walls (lab-formwork turned half way to
+# the art's blue-grey, build/texgen/cool5040.py; the art's panel seams),
+# lab-floor-cool, lab-wall-cool ceiling and column, black-enamel ducts,
+# risers and frames, armour-steel treads and rails, gh-hazard skirting.
+# Pictures (build/texgen/room5050.py): the four double doors (cams 0, 4, 6;
+# the EXIT door's foot patched from itself), the west wall's vents and plate
+# (cam 1), the red floor marking over this floor's own texture (cam 4). The
+# EXIT sign is a lit green lens in a brass housing, as in the original.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: blue-grey concrete in big formwork panels (cams 0-7)
 material = "concrete"
-camera = 2
-at = [2328, -2332, 5698]
-a = [2328, -2346, 6233]
-b = [2328, -1823, 5694]
-side = 800
-[[exemplar]]
-material = "concrete.floor"
-camera = 1
-at = [5151, 0, 14237]
-a = [5030, 0, 14274]
-b = [5248, 0, 14548]
-side = 1000
-[[exemplar]]
-material = "concrete.ceiling"
-camera = 1
-at = [4850, -7000, 6305]
-a = [4360, -7000, 6456]
-b = [4743, -7000, 5321]
-side = 1000
-[[exemplar]]
-material = "concrete.trim"
-like = "concrete.floor"
+texture = "lab-formwork-cool"
+tile = [2660, 6000]
+gain = 0.62
 [[exemplar]]
 material = "concrete.west"
-like = "concrete"
+texture = "lab-formwork-cool"
+tile = [2660, 6000]
+gain = 0.62
+[[exemplar]]        # the ceiling, dark
+material = "concrete.ceiling"
+texture = "lab-wall-cool"
+tile = 3000
+gain = 0.3
+contrast = 0.6
+[[exemplar]]        # the floor: dark scuffed concrete (cams 0-7)
+material = "concrete.floor"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.42
+contrast = 0.9
 [[exemplar]]
-material = "concrete.column"
-like = "concrete"
+material = "concrete.trim"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.35
+contrast = 0.6
+[[exemplar]]        # the duct, the pipe cluster, the risers, door frames: black enamel
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
 [[exemplar]]
-material = "double_door.east"
-camera = 4
-at = [23330, -2467, 3915]
-a = [23330, -2508, 3667]
-b = [23330, -2216, 3869]
-side = 600
+material = "iron.duct"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
 [[exemplar]]
-material = "double_door.west"
-like = "double_door.east"
-[[exemplar]]
-material = "double_door.exit"
-like = "double_door.east"
-[[exemplar]]
-material = "double_door.north"
-like = "double_door.east"
+material = "iron.cluster"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]        # stair treads, handrails: steel (cam 0)
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # yellow and black hazard skirting (cams 4-7)
+material = "hazard"
+texture = "lab-hazard"      # build/texgen/hazard5050.py: gh-hazard's pale stripes in the art's yellow
+tile = 760
+gain = 0.9
+[[exemplar]]        # the EXIT sign's brass housing (cam 4)
+material = "brass.exit"
+texture = "brass-plain-warm"
+tile = 800
+gain = 0.45
+[[exemplar]]        # the downpipe: pale worn steel (cam 5)
+material = "steel.pipe"
+texture = "armour-steel"
+tile = 1200
+gain = 1.2
+[[exemplar]]        # the fittings' trays
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "double_door.lab"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.6
+contrast = 0.3
 
 [shell]
 floor = 0
@@ -81,6 +111,8 @@ trim = "concrete.trim"
 cell = 900
 
 [materials]
+"steel.fitting" = [0.40, 0.41, 0.42]
+"steel.pipe" = [0.62, 0.62, 0.60]
 "iron.duct" = [0.12,0.13,0.14]
 "iron.cluster" = [0.12,0.13,0.14]
 "concrete.column" = [0.38,0.46,0.52]
@@ -93,17 +125,18 @@ cell = 900
 "grating.north" = [0.25,0.27,0.28]
 "grating.south" = [0.25,0.27,0.28]
 "paper.plate" = [0.45,0.47,0.48]
-concrete = { color = [0.38, 0.46, 0.52], stains = 0.7, panels = 1, tile = [3200, 4000] }
-"concrete.trim" = { color = [0.22, 0.26, 0.28], stains = 0.2 }
-"concrete.floor" = { color = [0.25, 0.29, 0.32], stains = 0.7 }
-"concrete.ceiling" = { color = [0.16, 0.18, 0.20], stains = 0.3 }
+concrete = [0.38, 0.46, 0.52]
+"concrete.trim" = [0.22, 0.26, 0.28]
+"concrete.floor" = [0.25, 0.29, 0.32]
+"concrete.ceiling" = [0.16, 0.18, 0.20]
 "double_door.lab" = [0.36, 0.28, 0.20]
 iron = [0.12, 0.13, 0.14]
 steel = [0.60, 0.62, 0.64]
-grating = { color = [0.50, 0.54, 0.56], tile = [700, 700] }
-# Uniform diagonal paint avoids wallpaper bars and mirrored art chevrons.
-"hazard" = { color = [0.10, 0.10, 0.09], stripe = [0.70, 0.58, 0.12], count = 4 }
-velvet = [0.55, 0.08, 0.06]
+grating = [0.50, 0.54, 0.56]
+"hazard" = [0.70, 0.58, 0.12]
+velvet = [0.55, 0.08, 0.06]   # the red pipes over the east leg (cam 5)
+"brass.exit" = [0.55, 0.45, 0.25]
+"glow.green" = [0.20, 0.55, 0.30]   # the art's deep green lens (cam 4)
 
 [lighting]
 ambient = [0.13, 0.15, 0.17]
@@ -135,6 +168,7 @@ span = [1850, 4620]
 top = -3300
 material = "double_door.east"
 frame = "iron"
+art_picture = "gh-door-5050-e"
 [[door]]            # EXIT double door on the jutting block's south face
 wall = "north"
 line = 4374
@@ -142,12 +176,21 @@ span = [15250, 17750]
 top = -3550
 material = "double_door.exit"
 frame = "iron"
-[[object]]          # green EXIT sign over it
-kind = "box"
-box = [16050, 4240, 17050, 4374]
+art_picture = "gh-door-5050-x"
+[[object]]          # green EXIT sign over it (cam 4): a brass housing on the wall and its
+kind = "box"        # plain green lit lens standing out of it (blank, as the original)
+box = [16050, 4300, 17050, 4374]
 top = -4230
 bottom = -3850
-material = "paper.exit"
+material = "brass.exit"
+omit = []
+[[object]]
+kind = "box"
+box = [16150, 4240, 16950, 4300]
+top = -4160
+bottom = -3920
+material = "glow.green"
+omit = []
 [[door]]            # double door at the north end of the east leg
 wall = "north"
 line = 21672
@@ -155,6 +198,7 @@ span = [20400, 23000]
 top = -3300
 material = "double_door.north"
 frame = "iron"
+art_picture = "gh-door-5050-n"
 [[door]]            # double door in the west wall at the end of the north passage
 wall = "west"
 span = [15800, 19000]
@@ -162,6 +206,7 @@ top = -3300
 material = "double_door.west"
 frame = "iron"
 
+art_picture = "gh-door-5050-w"
 [[stair]]           # stair climbing north out of the north-west bay
 x = [2328, 5004]
 z = [23184, 28242]
@@ -178,92 +223,108 @@ box = [2328, 23184, 5004, 23485]
 top = -383
 bottom = -343
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 23545, 5004, 23847]
 top = -726
 bottom = -686
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 23907, 5004, 24208]
 top = -1069
 bottom = -1029
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 24268, 5004, 24569]
 top = -1411
 bottom = -1371
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 24629, 5004, 24930]
 top = -1754
 bottom = -1714
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 24990, 5004, 25292]
 top = -2097
 bottom = -2057
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 25352, 5004, 25653]
 top = -2440
 bottom = -2400
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 25713, 5004, 26014]
 top = -2783
 bottom = -2743
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 26074, 5004, 26376]
 top = -3126
 bottom = -3086
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 26436, 5004, 26737]
 top = -3469
 bottom = -3429
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 26797, 5004, 27098]
 top = -3811
 bottom = -3771
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 27158, 5004, 27459]
 top = -4154
 bottom = -4114
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 27519, 5004, 27821]
 top = -4497
 bottom = -4457
 material = "steel"
+omit = []
 [[object]]
 kind = "box"
 box = [2328, 27881, 5004, 28182]
 top = -4840
 bottom = -4800
 material = "steel"
+omit = []
 [[object]]          # sloped handrails on both sides of the flight
 kind = "pipe"
+segments = 16
 from = [2420, -1000, 23184]
 to = [2420, -5800, 28242]
 radius = 45
 material = "steel"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [4910, -1000, 23184]
 to = [4910, -5800, 28242]
 radius = 45
@@ -277,51 +338,161 @@ spacing = 900
 material = "steel"
 newels = [false, false]
 
-[[column]]          # round pillar at the core's south-east corner (collision circle 10)
-at = [20160, 7758]
-top = -5000
-radius = 756
-material = "concrete.column"
-
-[[object]]          # braced duct hung under the south corridor ceiling
+[[object]]          # the steel downpipe standing on the east leg's west wall (cam 5: x 20574,
+kind = "cylinder"   # z ~7100, ~180 across, floor to ceiling, a collar at its foot); the
+segments = 16       # original's collision circle 10 stays the original's
+at = [20664, 7100]
+radius = 90
+top = -7000
+material = "steel.pipe"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [20664, 7100]
+radius = 115
+top = -420
+material = "steel.pipe"
+# The X-braced steel gantry hung under the south corridor ceiling (cam 2):
+# a rectangular frame of I-section beams, cross beams and diagonal braces,
+# clamped inside the corridor (x 9800-13536), its hangers to the ceiling.
+[[object]]          # the frame: south and north beams
 kind = "box"
-box = [9800, 1800, 14400, 7632]
-top = -5000
-bottom = -4000
+box = [9800, 1800, 13536, 2000]
+top = -4900
+bottom = -4600
 material = "iron.duct"
+omit = []
+[[object]]
+kind = "box"
+box = [9800, 7432, 13536, 7632]
+top = -4900
+bottom = -4600
+material = "iron.duct"
+omit = []
+[[object]]
+kind = "box"
+box = [9800, 1800, 10000, 7632]
+top = -4900
+bottom = -4600
+material = "iron.duct"
+omit = []
+[[object]]
+kind = "box"
+box = [11568, 1800, 11768, 7632]
+top = -4900
+bottom = -4600
+material = "iron.duct"
+omit = []
+[[object]]
+kind = "box"
+box = [13336, 1800, 13536, 7632]
+top = -4900
+bottom = -4600
+material = "iron.duct"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [10000, -4750, 2000]
+to = [11568, -4750, 7432]
+radius = 45
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [10000, -4750, 7432]
+to = [11568, -4750, 2000]
+radius = 45
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [11768, -4750, 2000]
+to = [13336, -4750, 7432]
+radius = 45
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [11768, -4750, 7432]
+to = [13336, -4750, 2000]
+radius = 45
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [9900, -4900, 1900]
+to = [9900, -7000, 1900]
+radius = 35
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [9900, -4900, 7532]
+to = [9900, -7000, 7532]
+radius = 35
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [13436, -4900, 1900]
+to = [13436, -7000, 1900]
+radius = 35
+material = "iron.duct"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [13436, -4900, 7532]
+to = [13436, -7000, 7532]
+radius = 35
+material = "iron.duct"
+
 [[object]]          # pipe cluster over the east leg
 kind = "box"
 box = [20574, 8500, 23400, 12500]
 top = -5000
 bottom = -4300
 material = "iron.cluster"
+omit = []
 [[object]]
 kind = "box"
 box = [21300, 8500, 21500, 12500]
 top = -4300
 bottom = -4150
 material = "velvet"
-[[object]]
-kind = "panel"
-corners = [[2400, -800, 13150], [2400, -50, 13150], [2400, -50, 14150], [2400, -800, 14150]]
-thickness = 72
-material = "grating.north"
-back_material = "iron"
-edge_material = "iron"
-[[object]]
-kind = "panel"
-corners = [[2400, -760, 6760], [2400, 0, 6760], [2400, 0, 7870], [2400, -760, 7870]]
-thickness = 72
-material = "grating.south"
-back_material = "iron"
-edge_material = "iron"
-[[object]]
-kind = "panel"
-corners = [[2400, -700, 8525], [2400, -120, 8525], [2400, -120, 9500], [2400, -700, 9500]]
-thickness = 72
-material = "paper.plate"
-back_material = "iron"
-edge_material = "iron"
+omit = []
+[[object]]          # low vent on the west wall (cam 1)
+kind = "box"
+box = [2328, 13150, 2400, 14150]
+top = -800
+bottom = -50
+material = "iron"
+omit = []
+art_faces = ["east"]
+picture = "gh-vent-5050-n"
+[[object]]          # the same vent further south (cam 2 shows it blurred)
+kind = "box"
+box = [2328, 6760, 2400, 7870]
+top = -760
+bottom = 0
+material = "iron"
+omit = []
+art_faces = ["east"]
+picture = "gh-vent-5050-n"
+[[object]]          # the grey plate between them (cam 1)
+kind = "box"
+box = [2328, 8525, 2400, 9500]
+top = -700
+bottom = -120
+material = "iron"
+omit = []
+art_faces = ["east"]
+picture = "gh-plate-5050"
+[[object]]          # the red lightning-shield marking on the floor by the east door (cam 4; the
+kind = "rug"        # USA original has it too): this floor's own texture with the symbol in
+box = [20900, 2200, 23300, 4360]   # inside the south corridor's floor zone (z < 4374)
+picture = "gh-floormark-5050"
+material = "concrete.floor"
 [[object]]          # hazard stripes along the east leg and north passage walls
 kind = "box"
 box = [20574, 4374, 20600, 17262]
@@ -342,21 +513,39 @@ rail = false
 
 [[object]]
 kind = "strip"
+style = "twin"      # the art's boxed two-tube fitting
+along = "x"
+width = 600
 at = [6000, 4700]
 [[object]]
 kind = "strip"
+style = "twin"      # the art's boxed two-tube fitting
+along = "x"
+width = 600
 at = [18000, 3100]
 [[object]]
 kind = "strip"
+style = "twin"      # the art's boxed two-tube fitting
+along = "z"
+width = 600
 at = [4200, 12000]
 [[object]]
 kind = "strip"
+style = "twin"      # the art's boxed two-tube fitting
+along = "z"
+width = 600
 at = [22000, 14500]
 [[object]]
 kind = "strip"
+style = "twin"      # the art's boxed two-tube fitting
+along = "x"
+width = 600
 at = [12000, 18700]
 [[object]]
 kind = "strip"
+style = "twin"      # the art's boxed two-tube fitting
+along = "z"
+width = 600
 at = [3600, 21500]
 
 [[light]]

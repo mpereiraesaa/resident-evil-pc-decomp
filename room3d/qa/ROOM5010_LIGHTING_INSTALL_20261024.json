@@ -1,0 +1,40 @@
+{
+  "scope": "Lighting-only emergency tunnel installation; no geometry/textures/config/exe mutation",
+  "source_main": "c2bcc4507b7f44b896a428ba6d2a97766f2d0ce0",
+  "files": {
+    "mods/Stage5/room5010.lights": {
+      "previous_sha256": null,
+      "installed_sha256": "8bf4ab29a0c338a7d851664e1c3ff96fa627df87899338c8b70d200a273433d7"
+    },
+    "mods/Stage5/room5010.lighting.json": {
+      "previous_sha256": null,
+      "installed_sha256": "623496e23414a2293d8c627fc6af58922541b7a7fb29a77362ea2ef350f3e7db"
+    },
+    "mods/Stage5/room5011.lights": {
+      "previous_sha256": null,
+      "installed_sha256": "8bf4ab29a0c338a7d851664e1c3ff96fa627df87899338c8b70d200a273433d7"
+    },
+    "mods/Stage5/room5011.lighting.json": {
+      "previous_sha256": null,
+      "installed_sha256": "623496e23414a2293d8c627fc6af58922541b7a7fb29a77362ea2ef350f3e7db"
+    },
+    "lighting-cache/room-v1-f3df40d1-0e70a9f3.bin": {
+      "previous_sha256": null,
+      "installed_sha256": "38a67922679f33ce6779e2fcd58663ad905104d06c078a15e7f167204abcfb11"
+    }
+  },
+  "owner_inputs_unchanged": true,
+  "cache_header": [
+    1112289618,
+    2,
+    4091494609,
+    242264563,
+    25650,
+    8650752,
+    2494114819,
+    830544780
+  ],
+  "cache_bytes": 9061184,
+  "rollback": "Preimages kept only in RAM through atomic same-directory replace and posthash verification; no backup/log/screenshot copy retained.",
+  "pending": "Real-time moving QA/frame-cost and full room/story gates remain open."
+}

@@ -107,6 +107,11 @@ texture = "lab-wall"
 tile = 1500
 gain = 0.95
 contrast = 0.15
+[[exemplar]]        # the strip lights' trays: grey steel
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
 [[exemplar]]        # door leaves behind their pictures
 material = "door.lab"
 texture = "lab-wall"
@@ -131,6 +136,7 @@ trim = "concrete.trim"
 cell = 800
 
 [materials]
+"steel.fitting" = [0.40, 0.41, 0.42]
 concrete = [0.40, 0.39, 0.36]
 "concrete.trim" = [0.26, 0.26, 0.25]
 "concrete.floor" = [0.34, 0.33, 0.30]
@@ -531,15 +537,23 @@ omit = []
 
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [19500, 3800]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [24500, 4500]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [16400, 11000]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [9000, 16900]
 
 [[light]]

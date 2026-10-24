@@ -1,0 +1,40 @@
+{
+  "scope": "User-requested cleanup of rejected QA sessions only; WIP source/tools/assets/installed files retained",
+  "cases": [
+    {
+      "path": "build/lighting-emergency-tunnel-current/walk-lit-v1-chris",
+      "manager": {
+        "pid": 3429579,
+        "start_ticks": 72046122,
+        "pgid": 3429579
+      },
+      "terminal_exit": 1,
+      "files": 249,
+      "logical_bytes": 800495011,
+      "sorted_file_manifest_sha256": "bc60e3ec6e5ca15b88001c39958b35a39f7910d5d7024f22745330fed2724e63",
+      "status": "deleted"
+    },
+    {
+      "path": "build/lighting-emergency-tunnel-current/walk-lit-v2-chris",
+      "manager": {
+        "pid": 3456895,
+        "start_ticks": 72206476,
+        "pgid": 3456895
+      },
+      "terminal_exit": 1,
+      "files": 249,
+      "logical_bytes": 792885703,
+      "sorted_file_manifest_sha256": "c4688dcba668f6e0ab6d9de5015775340700ab00d48062fca4b100645493dece",
+      "status": "deleted"
+    }
+  ],
+  "created": 1792816141.557489,
+  "logical_bytes": 1593380714,
+  "failure_receipts": [
+    "ROOM5010_WALK_CAPTURE_FAILURE_20261024.json",
+    "ROOM5010_V2_INPUT_FAILURE_20261024.json",
+    "EMERGENCY_TUNNEL_V1_PROFILE_20261024.json"
+  ],
+  "manager_registries_retained": "Small terminal registries outside the removed cases prevent tag reuse; no backup copies created",
+  "completed": 1792816141.6767538
+}

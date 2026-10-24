@@ -1,0 +1,53 @@
+{
+  "scope": "Emergency tunnel lighting component publication; not whole-room/story/steady-frame acceptance",
+  "physical_sources": "Six modeled ceiling strips, three conserved samples each(1.20total perstrip), and four red beacon samples(.32total) outside lens/between cage bars. Six old helper points disabled.",
+  "rig_sha256": "8bf4ab29a0c338a7d851664e1c3ff96fa627df87899338c8b70d200a273433d7",
+  "profile_sha256": "92ccccb44265eb8ab7aaa2866dfe1cc9d96cc7d69c783a695b1f13e9983a6a98",
+  "mesh_sha256": "50cbda4d8da3535b376789e010f9251278193873ed374cc3c40a016d38bc841d",
+  "owner_inputs": {
+    "build/room3d-playtest/mods/Stage5/room5010-concrete-ceiling.png": "dbcf4479315585b0b513f1c3e2e69b36485ffe59a80f757e97c39a9e9cfecc3b",
+    "build/room3d-playtest/mods/Stage5/room5010-concrete-floor.png": "b29d47da7fdcdf7fe5e3c04dcf64cc79c4c6a1a058a99de330b1d067f574a16d",
+    "build/room3d-playtest/mods/Stage5/room5010-concrete.png": "945edfbe8765d9142cdb63234fb72cfd372c260dc3d63c71d09a8acaa34744dd",
+    "build/room3d-playtest/mods/Stage5/room5010-doorart-0.png": "ff0f73bef9c9b913766d5cb5a373498e145bfcd778a8af903559ddc0979bc487",
+    "build/room3d-playtest/mods/Stage5/room5010-doorart-1.png": "4966e0cc61fe390a905357e7b25c15238e352ba99a83acf7ddf546d3a2935f81",
+    "build/room3d-playtest/mods/Stage5/room5010-double_door-lab.png": "abf7481db16d5a92c62f180374aa34548a219e02efd928d244c559c5fcaedbb0",
+    "build/room3d-playtest/mods/Stage5/room5010-flatart-2.png": "5431e97db7f2f4feb137c7328b3accc0df63a429fbec12b01501858d406d750c",
+    "build/room3d-playtest/mods/Stage5/room5010-flatart-3.png": "2def7582e3a5c8b0801b29e285dcf722a91ff2812a29b64b360a8c0fa2509e58",
+    "build/room3d-playtest/mods/Stage5/room5010-flatart-4.png": "8c2e3dce98a08e5a0c8d67c21d5b6b49eabd95b04ebdb511933e0e7b6f9de67e",
+    "build/room3d-playtest/mods/Stage5/room5010-grating-gate.png": "1605d10d627e78f24f6baf6273bd1183ca5ddab9f3f26e6e7f4b889fd3a63a7e",
+    "build/room3d-playtest/mods/Stage5/room5010-iron.png": "c53394bfe0886d4db7463fc4f70234432daeddc69e7ba8f95f1d93b777689a14",
+    "build/room3d-playtest/mods/Stage5/room5010-steel.png": "446b4fc56fe4432cac99d6627d90f10e384bde7e7fc98ae120ead2a423098d6e",
+    "build/room3d-playtest/mods/Stage5/room5010-wood.png": "6b9fb19b0ee808f00260ccfd35cf5b3ac4271ccb971241573af49ccd69ef786e",
+    "build/room3d-playtest/mods/Stage5/room5010.cameras": "18954fe62b1febe88c0168c7467fc6ed8d234af2fe7bb0a9d99b0b5f6b3d25c9",
+    "build/room3d-playtest/mods/Stage5/room5010.mtl": "97f49cc4d443d7a7fbd0cf95af141887902df476c1e23a5dfb171e21a9a543b0",
+    "build/room3d-playtest/mods/Stage5/room5010.obj": "50cbda4d8da3535b376789e010f9251278193873ed374cc3c40a016d38bc841d",
+    "build/room3d-playtest/mods/Stage5/room5010.proj": "c1cf6dac38bc2f9513da331d5b7f8df6345c1941f289502f61276852c37f3a87"
+  },
+  "native": {
+    "chris": "54/54,199.05s,all12imagesindividuallyopened; idlemax26.49ms,GPUweighted3.143928ms",
+    "jill": "54/54,197.85s,all12imagesindividuallyopened; idlemax32.95ms,GPUweighted3.096247ms",
+    "limits": "Settled frozen actor interval excludes first overlapping window; startup/capture/post-ready maxima are not steady moving-play evidence."
+  },
+  "checks": {
+    "profile_deployment_tests": 16,
+    "seconds": 0.456,
+    "status": "OK",
+    "rig_reexport_exact": true,
+    "both_character_geometry_material_identity": true,
+    "all_owner_preimages_match": true,
+    "windows": "exit0",
+    "windows_log_sha256": "cfdcba56bacb35097f88f72f38cbb2d224bd81e14a2270225c87ce336bcd5877"
+  },
+  "cache": {
+    "path": "build/lighting-emergency-tunnel-current/lighting-cache/room-v1-f3df40d1-0e70a9f3.bin",
+    "sha256": "38a67922679f33ce6779e2fcd58663ad905104d06c078a15e7f167204abcfb11",
+    "triangles": 8550,
+    "native_cache_readback": "Both cases loaded exact cached mesh/rig"
+  },
+  "known_limits": [
+    "Source tube bars are not recessed twin fittings",
+    "Phone/hazard art is owner authored plate",
+    "Full moving camera QA and frame cost must still be measured after installation",
+    "Full room/stage gameplay acceptance belongs to separate route/story gates"
+  ]
+}

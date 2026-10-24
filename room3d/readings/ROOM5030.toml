@@ -556,6 +556,20 @@ style = "twin"      # the recessed two-tube fitting
 along = "x"
 at = [9000, 16900]
 
+[[object]]          # the two overhead fittings the stair camera sees (cam 2; Codex's source
+kind = "strip"      # check: native [134,15]..[156,32] and [194,11]..[213,25]): tubes along z
+style = "twin"      # ~350 apart, unprojected to the -6000 ceiling
+along = "z"
+width = 700
+length = 1600
+at = [15746, 16380]
+[[object]]
+kind = "strip"
+style = "twin"
+along = "z"
+width = 700
+length = 1600
+at = [18793, 16266]
 [[light]]
 at = [21000, -4200, 4000]
 color = [0.95, 0.98, 1.0]

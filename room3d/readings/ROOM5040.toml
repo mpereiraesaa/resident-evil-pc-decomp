@@ -161,6 +161,7 @@ trim = "steel"
 cell = 800
 
 [materials]
+"glow.blue" = [0.45, 0.65, 1.0]
 "steel.ring" = [0.85, 0.87, 0.88]
 "steel.fitting" = [0.40, 0.41, 0.42]
 "concrete.west" = [0.44,0.52,0.56]
@@ -565,6 +566,20 @@ art = true
 picture = "gh-cracks-5040-w3"
 rail = false
 material = "concrete.west"
+[[object]]          # the lit exit lamp over the north door (cam 0, Codex's source check: native
+kind = "box"        # [180,52]..[198,60] on the wall at x 6529-7696, -4590..-4093): a white frame
+box = [6540, 15340, 7680, 15400]
+top = -4560
+bottom = -4120
+material = "steel.ring"
+omit = []
+[[object]]          # and its blue lit lens standing out of it
+kind = "box"
+box = [6690, 15320, 7520, 15340]
+top = -4490
+bottom = -4190
+material = "glow.blue"
+omit = []
 [[hide]]            # cams 2 and 3 sit up among the beams
 camera = 2
 groups = ["beams"]

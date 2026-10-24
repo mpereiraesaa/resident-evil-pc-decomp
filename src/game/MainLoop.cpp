@@ -3,6 +3,22 @@
 // Adapted from Ghidra decompilation
 #include "Globals.h"
 #include "../system/AssetPath.h"
+#include "Profile.h"
+extern char g_testShotName[64];
+
+// Port-only context snapshot on the platform main_loop caller stack.
+static ProfileTickContext MainLoopProfileContext()
+{
+    ProfileTickContext c;
+    c.stage=(unsigned)g_stageId+1;c.room=g_roomId;c.stateFlags=g_main_state_flags;
+    c.gameActive=g_bGameActive!=0;
+    const unsigned blocked=MSF_ROOM_TRANSITION|MSF_DOOR_TRANSITION|MSF_MENU_ACTIVE|
+        MSF_SCREEN_STANDALONE|MSF_PLAYER_DEAD|MSF_CAMERA_LOCK|MSF_FMV_REQUEST;
+    c.stableRoom=c.gameActive && !(c.stateFlags&blocked) && !g_isPaused &&
+        (g_message_flags&1)!=0 && g_playerEntity.animationId!=8;
+    c.namedCapture=g_testShotName[0]!=0;
+    return c;
+}
 
 // 0x00470750 - declared in SpriteRenderer.h; the signature must match that
 // definition exactly (see the stub-overload note on display_room_camera_bg).
@@ -33,6 +49,8 @@ static RectDrawDesc g_LetterboxBarBottom = { 0x60000000, -164,   92, 328,  38, 0
 // ============================================================================
 int main_loop(void)
 {
+    ProfileTickSample tickProfile;
+    if (Profile_Enabled()) Profile_TickBegin(tickProfile,MainLoopProfileContext());
     SetFrameRateMode(g_bGameActive != 0);
 
     // 0x00428ed1: Initialize game on first run
@@ -490,9 +508,12 @@ _post:
     }
 
     // 0x0042a0d0: Frame timing + present governor
+    if (Profile_Enabled()) Profile_TickBeforeGovernor(tickProfile,MainLoopProfileContext());
     FrameRateGovernor();
+    if (Profile_Enabled()) Profile_TickAfterGovernor(tickProfile,MainLoopProfileContext());
     g_gameTimerSnapshot = Game_timer;
     DAT_004d46d4 = Game_timer;
 
+    if (Profile_Enabled()) Profile_TickEnd(tickProfile,MainLoopProfileContext());
     return 1;
 }

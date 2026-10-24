@@ -58,7 +58,7 @@ def main():
   assert result["exported_lights"]==1
  rig=lab/"built/room50d0/room50d0.lights"
  assert sha(rig)==sha(lab/"built/room50d1/room50d1.lights")
- receipt=dict(status="private offscreen-shaft-light candidate; native review pending",
+ receipt=dict(status="source-bound shaft light; native component reviewed in ROOM50D0_LIGHTING_NATIVE_20261025.md",
               owner_obj_sha256=OBJ_SHA,owner_cameras_sha256=CAMERAS_SHA,
               owner_reading_sha256=READING_SHA,profile_sha256=sha(profile),
               lights_sha256=sha(rig),source_proof="RC50D0.pak decodes to one 320x240 camera: a dark grated ceiling and narrow warm wash. The owner's reading reports no visible fixture and one light.0 at [4700,-3600,4500]. No HD art exists; native pixel comparison remains pending.",

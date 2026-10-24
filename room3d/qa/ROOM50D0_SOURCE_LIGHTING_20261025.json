@@ -1,5 +1,5 @@
 {
-  "status": "private offscreen-shaft-light candidate; native review pending",
+  "status": "source-bound shaft light; native component reviewed in ROOM50D0_LIGHTING_NATIVE_20261025.md",
   "owner_obj_sha256": "3c5a400dc1a1ba58414117ca143b269b12e049fde858704d1d2e1c7e1a71d375",
   "owner_cameras_sha256": "ae3d20fad5e79f0f106dde3868f9a4efaf048798dd221f499997b20c42ce3456",
   "owner_reading_sha256": "6c9a156bbd07cdd1d6f21397ce72ddf7fb97122b4203a876fedb8001273a4854",

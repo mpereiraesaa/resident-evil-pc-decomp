@@ -1,0 +1,48 @@
+{
+  "status": "installed_verified",
+  "main_sha": "cd60c047",
+  "room": [
+    "ROOM5150",
+    "ROOM5151"
+  ],
+  "install_scope": "lighting sidecars and one 32-bit cache only",
+  "owner_obj_sha256": "19cbd43f67b63137b5ce010ba7f9d11eee9e8a6eb61e588a18b708348febf703",
+  "owner_cameras_sha256": "d56006ad19e7fe6935831f67d6e0e63558d554e5d696ba4ca5a4d1dc274f0f98",
+  "play_executable_sha256": "91ed6783a16ef5395aa742cf0f6cb16e520869c65f0ef5d644ea200e5aa85005",
+  "files": [
+    {
+      "source": "build/lighting-lab-5150-current/built/room5150/room5150.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room5150.lights",
+      "old_sha256": null,
+      "new_sha256": "a871618a210aae2d02b3f11d7639f249ada09ebe2d15a05044f77440f65985d8"
+    },
+    {
+      "source": "build/lighting-lab-5150-current/built/room5150/room5150.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room5150.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "f682fdee0f3d7e789d8c17f912a957dc91c6eaea766b21489c64e7c9ffe2fe1d"
+    },
+    {
+      "source": "build/lighting-lab-5150-current/built/room5151/room5151.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room5151.lights",
+      "old_sha256": null,
+      "new_sha256": "a871618a210aae2d02b3f11d7639f249ada09ebe2d15a05044f77440f65985d8"
+    },
+    {
+      "source": "build/lighting-lab-5150-current/built/room5151/room5151.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room5151.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "f682fdee0f3d7e789d8c17f912a957dc91c6eaea766b21489c64e7c9ffe2fe1d"
+    },
+    {
+      "source": "build/lighting-lab-5150-current/lighting-cache/room-v1-7a0bce74-fbd8839a.bin",
+      "target": "build/room3d-playtest/lighting-cache/room-v1-7a0bce74-fbd8839a.bin",
+      "old_sha256": null,
+      "new_sha256": "9dc7fea3fe49c1a178a9026f17062c9b65c1932528e744b4f5dbb65db0e1b3a3"
+    }
+  ],
+  "backup": "verified temporary preimages, removed after readback",
+  "native": "Chris fixed 10/10; Jill fixed/free 18/18; see ROOM5150_LIGHTING_NATIVE_20261025.md",
+  "tests": "1013/1013 full suite before main reconciliation; focused lighting/runtime tests, platform boundary and Windows cross build after merge",
+  "limits": "No HD art for pixel match; full lit story-route/room DoD still open"
+}

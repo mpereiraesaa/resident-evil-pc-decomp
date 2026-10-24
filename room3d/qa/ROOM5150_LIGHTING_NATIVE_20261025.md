@@ -1,8 +1,8 @@
 # ROOM5150 heliport lift lighting review
 
-Status: native reviewed lighting candidate; publication and play-folder install
-pending the branch tests and Windows build. This receipt covers lighting only,
-not a full room or story-route sign-off.
+Status: lighting source published on main and five lighting files installed in
+the play folder with hash readback (see `ROOM5150_LIGHTING_INSTALL_20261025.json`).
+This receipt covers lighting only, not a full room or lit story-route sign-off.
 
 The owner-installed ROOM5150/5151 geometry and camera files match the exact
 hashes in `ROOM5150_SOURCE_LIGHTING_20261025.json`. The RDTs each declare one

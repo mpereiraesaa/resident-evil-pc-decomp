@@ -1,5 +1,5 @@
 {
-  "status": "private V9 39-source rig exported; remaining native review pending",
+  "status": "V9 39-source rig source-verified and native-reviewed; installation pending",
   "owner_obj_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
   "owner_inputs": {
     "room3d/readings/ROOM71A0.toml": "55c2669d109cae176d7242da00931af4d58aeebd978a6dd074b03a315fee5a87",

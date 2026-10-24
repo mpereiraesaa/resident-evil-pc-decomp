@@ -1,0 +1,112 @@
+{
+  "status": "lighting component accepted for publication; not yet installed",
+  "owner_obj_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
+  "profile_sha256": "2743f05133851a5619b79c663f9e108fc6ccd8d42ff8d3bc7d09c59427909115",
+  "rig_sha256": "1125c66adbd171c0ac7895914451def7367ae61a2da6b5945a2ab330b2810fb0",
+  "provenance_sha256": "2b1a75d5d16343d3801fb4ba1177437140ea10fa27a9f0742fd982a6f92fa66c",
+  "cache": "room-v1-3eae72d7-ce30b61c.bin",
+  "cache_sha256": "ce95eeac6c843b0d6b4b27cdbd3dae39346a30ac45bdfd7bb7eb7d301dd7d4dd",
+  "aliases_equal": true,
+  "source_proof": "ROOM71A0_SMALL_GLOBE_SOURCE_20261024.json; 30 shell samples and 9 globe-linked lower samples, including four source-area samples from wall_lamp.5.",
+  "native_cases": {
+    "small-globe-v9-cams-all": {
+      "passed": true,
+      "steps": 30,
+      "total": 30,
+      "mesh_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
+      "exe_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+      "frame_sha256": {
+        "gameplay-0006.ppm": "652ea396708cecf3bb661805dfefe90f625190506a29ff8bc9a4f57316a5c937",
+        "gameplay-0010.ppm": "226706e192da9c0d48a96d8d81eae42a80ed4df3d2cb01ed0ad190e4fd9c36c3",
+        "gameplay-0014.ppm": "449292540980559ff66105ac86eee61f9264f0a8238294b2a505f65306e09769",
+        "gameplay-0018.ppm": "819b6a2b1b028297fca1d50b21c7d5189cfb3c58936a0a1b245ab07ae1fdfb81",
+        "gameplay-0022.ppm": "3fd7959f6298726826361b7a038295844a87a3b06d39fa6208cd155613fef07e",
+        "gameplay-0026.ppm": "fd07195d013869905598145c6ad4a575d2564d09ff846c32ab41d00ae8798ec7"
+      },
+      "final_presented_frame_max_ms": 19.28,
+      "final_presented_over25": [
+        0,
+        121
+      ],
+      "final_gpu_max_ms": 3.832
+    },
+    "small-globe-v9-jill-all": {
+      "passed": true,
+      "steps": 42,
+      "total": 42,
+      "mesh_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
+      "exe_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+      "frame_sha256": {
+        "gameplay-0006.ppm": "b91d0f8b48bdd20099f1fde97222f0347f92a24ed3a2d49cf44a1e9bf6781077",
+        "gameplay-0010.ppm": "d3b3a037c6d9f964270139b11791e756f56007123696f96b4f26c3247f6eb3ee",
+        "gameplay-0014.ppm": "96b259a8a7067c5f8ff573f19b8925bc3498e06b3a5a99f3e5103b30ca6ee69d",
+        "gameplay-0018.ppm": "6a8c5f944182ff4cae891c0165abf77bbd1620b1f9e327060b81760076b96eaa",
+        "gameplay-0022.ppm": "b811be914a513badd644161601cf8fad57f382ee133f5778654ab9621f9aa5b9",
+        "gameplay-0026.ppm": "93909a2f005b3d6e15d323ca7590953cfcb7db597d93e18feb418db3d8a74df6",
+        "gameplay-0032.ppm": "bb1a8217fda88b4e90542fca7ff87cd763d19d5744989449bb0d37a9a6309af4",
+        "gameplay-0036.ppm": "793a7a88fa10b754418b2d05312009ed49f6801af975587a23a1a245cd4e7f74",
+        "gameplay-0040.ppm": "be59ada75eae1a9d443ccc05e8e1997f3201d80f077e715429cd5580823fece5"
+      },
+      "final_presented_frame_max_ms": 20.41,
+      "final_presented_over25": [
+        0,
+        121
+      ],
+      "final_gpu_max_ms": 3.37
+    },
+    "small-globe-v9-move-chris": {
+      "passed": true,
+      "steps": 15,
+      "total": 15,
+      "mesh_sha256": "1b7f0bfe93dc8ea0adad6cd3b9b65721ce8b7ea519aa9edb243adacf0d1abf7b",
+      "exe_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+      "frame_sha256": {
+        "gameplay-0006.ppm": "5ae121e519f43832ae899a09768d0ec70efa9a722d0181af85eb9c68a0c5326e",
+        "gameplay-0012.ppm": "df2951a53b36439264fbcc9830dc41cfd11a8aac72caca6f645617b100683cf4"
+      },
+      "final_presented_frame_max_ms": 19.51,
+      "final_presented_over25": [
+        0,
+        121
+      ],
+      "final_gpu_max_ms": 3.667
+    }
+  },
+  "camera4_comparison": {
+    "baseline": "V8 one lower proxy at wall_lamp.5; visible stair-stepped floor edge",
+    "candidate": "V9 four area samples total same energy; edge visually softened in full-size camera4 review",
+    "floor_mean_rgb_v8": [
+      47.58,
+      49.76,
+      46.32
+    ],
+    "floor_mean_rgb_v9": [
+      47.64,
+      49.83,
+      46.39
+    ],
+    "comparison_crop": [
+      550,
+      650,
+      1220,
+      940
+    ]
+  },
+  "moving_chris": {
+    "start": [
+      22000,
+      0,
+      3500
+    ],
+    "last_observed": [
+      22000,
+      0,
+      14068
+    ],
+    "capture_free_segment_max_tick_ms": 35.76,
+    "named_capture_tick_ms": 73.471,
+    "post_room_load_moving_gpu_max_ms": 3.672
+  },
+  "visual_review": "Six original Chris views and Jill original plus three free source views inspected. Globe pools and floor remain readable; camera4 floor edge is softened. No new obvious cast-shadow band in these views.",
+  "scope_limit": "Lighting component review only. Full story playthrough and owner hatch geometry remain open."
+}

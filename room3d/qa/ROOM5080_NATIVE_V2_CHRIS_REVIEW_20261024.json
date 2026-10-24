@@ -1,0 +1,133 @@
+{
+  "room": "ROOM5080",
+  "status": "private V2 improves floor but too grey/bright on walls and doors; green source pool weak",
+  "case": "balance-v2-chris",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+    "executable_sha256": "59518f576b21886dd8d3a997f20472baaa2220f414622ad6fed52efea2f4fe9e",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 151.86,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Private ROOM5080 V2 brighter cool source balance: four switchable original cameras and four free source views; cam4 keypad insert source-only. Both actors, source balance, moving max tick and full room DoD pending.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 40,
+    "total": 40
+  },
+  "captures_sha256": {
+    "gameplay-0006": "40ed40b929b837db05cad40cba876a30e1bc19068a7c5fe17846b31f29036206",
+    "gameplay-0010": "f1c3fe40e405ad9f2af02829dfc849b6768a0c9f64a4213fef10ab7b1302303c",
+    "gameplay-0014": "1b5583c261b6cba257197ca76ae1465773e51f4c64f6b089aa9573e4f123e09e",
+    "gameplay-0018": "a38428698db29ea82904b6179b2711f39ad527bdf3db5f00d00e472fcad29dc2",
+    "gameplay-0025": "7dbfb29e9a893d8f22733193ef8c356e95d8acff1f5a454fdb977864a1b6389f",
+    "gameplay-0029": "9e2466d7632db6e2e08e5828922a41dd841052ba905a7fff50060514f9fa7345",
+    "gameplay-0033": "44d2428d72407a24d7382f7a2846ed8e017e196d2d5d8b770ebda372573c9666",
+    "gameplay-0037": "408b9db8726f4752e83796cc5f5653473893021ce0402902e811e3fceca4fc54"
+  },
+  "visual": [
+    "All four switchable original cameras and four free views reviewed; source pairs RC5080..3 compared at full size.",
+    "Floor brightness improves substantially and is near the original in cameras0\u20132. The global cool ambient turns the walls flatter, paler grey than the dark mottled blue source and raises door panels that already read too bright.",
+    "Original camera2 has a distinct saturated green pool under the low EXIT sign; current native sign glows but the floor pool is faint.",
+    "No hard room shadow band or cross-room leak observed in the eight reviewed views."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.62,
+      "p95": 18.74,
+      "p99": 19.19,
+      "max": 19.48,
+      "over25": 0,
+      "samples": 121
+    },
+    "texture_stream": [
+      "10",
+      "0",
+      "72",
+      "1988.1",
+      "10.90"
+    ],
+    "note": "Settled idle only; moving max tick and full route open"
+  },
+  "decision": "Keep private; lower global ambient between V1 and V2 while retaining downlit floor, add source-linked EXIT floor pool, then compare both actors.",
+  "retention": "Raw captures and temporary source pairs removed after visual review and hash receipt."
+}

@@ -1,0 +1,46 @@
+{
+  "status": "27-light ROOM5080/5081 lighting component accepted by both actors; publication pending",
+  "v2_profile_sha256": "6a5dfccb9c370f98566766fe59732996b5ef17a2eb31deb65ce11e11e43be421",
+  "profile_sha256": "42c5f27d8fd92890bbbe02916a71dda2c4b87bf354c715e87335518379d08ff8",
+  "lights_sha256": "1a4a02753c6329f019eec94134809a9adeb2a59a1548abdc1baad035becd452a",
+  "ambient": [
+    0.046,
+    0.055,
+    0.068
+  ],
+  "ceiling_centre_intensity": 2.4,
+  "green_floorwash": {
+    "at": [
+      7200,
+      -950,
+      1850
+    ],
+    "first_hit_owner": "object.6",
+    "first_hit_material": "glow.green",
+    "first_hit_distance": 290.0,
+    "surface": [
+      7200.0,
+      -950.0,
+      1560.0
+    ],
+    "intensity": 1.8,
+    "range": 2300,
+    "direction": [
+      0,
+      1,
+      0.35
+    ],
+    "cone": 0.25
+  },
+  "active_lights": 27,
+  "cache_name": "room-v1-71c79ccf-b3a54f61.bin",
+  "cache_sha256": "1688a6f0d46160390f619d6f7c8e7c51348ef66a0678ad5501057f4311f6892e",
+  "cold_bake_ms": 15260.1,
+  "alias_cache_hit_ms": 109.547,
+  "native_chris_commands": "40/40",
+  "native_jill_commands": "40/40",
+  "holds": [
+    "Owner wall plaster finish and door leaf brightness versus original art",
+    "Capture-free moving max frame tick and full story route"
+  ]
+}

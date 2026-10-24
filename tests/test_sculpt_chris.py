@@ -100,6 +100,37 @@ class Islands(unittest.TestCase):
         self.assertEqual(len(set(sc.uv_islands(uv2, F).tolist())), 2)
 
 
+class Gear(unittest.TestCase):
+    def test_polygon_distance_sign_and_value(self):
+        sq = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        d = sc.polygon_distance(np.array([[5.0, 5.0], [1.0, 5.0], [12.0, 5.0], [5.0, -3.0]]), sq)
+        np.testing.assert_allclose(d, [-5.0, -1.0, 2.0, 3.0])
+        d2 = sc.polygon_distance(np.array([[5.0, 5.0]]), sq[::-1])     # either winding
+        np.testing.assert_allclose(d2, [-5.0])
+
+    def test_gear_heights_bevel_and_layering(self):
+        names = [g[0] for g in sc.GEAR_REGIONS]
+        vest, strap = names.index("vest"), names.index("strap")
+        hv, bv = sc.GEAR_REGIONS[vest][3], sc.GEAR_REGIONS[vest][4]
+        hs = sc.GEAR_REGIONS[strap][3]
+        D = np.full((4, len(names)), 1e3)
+        D[0, vest] = -10 * bv                      # deep inside the vest
+        D[1, vest] = 0.0                           # on its painted border
+        D[2, vest] = -0.5 * bv                     # half way up the bevel
+        D[3, vest] = -10 * bv
+        D[3, strap] = -10 * bv                     # a strap on the vest
+        dirs = np.tile([1.0, 0.0, 0.0], (4, 1))
+        h = sc.gear_height(D, dirs)
+        np.testing.assert_allclose(h, [hv, 0.0, 0.5 * hv, hv + hs])
+        # knee pads are front caps: none where the surface faces backwards
+        knee = names.index("kneepad")
+        Dk = np.full((2, len(names)), 1e3)
+        Dk[:, knee] = -100.0
+        hk = sc.gear_height(Dk, np.array([[1.0, 0, 0], [-1.0, 0, 0]]))
+        self.assertAlmostEqual(hk[0], sc.GEAR_REGIONS[knee][3])
+        self.assertAlmostEqual(hk[1], 0.0)
+
+
 class ReplacementFile(unittest.TestCase):
     def test_r1mesh_layout_flips_y_and_writes_tmd_order(self):
         V = np.array([[0, 0, 0], [10, 0, 0], [0, 10, 0], [0, 0, 10]], float)

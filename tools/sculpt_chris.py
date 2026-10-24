@@ -1072,6 +1072,174 @@ def write_r1mesh(h, path, elements=1):
             f.write(np.asarray(index, "<u2").tobytes())
 
 
+# ---------------------------------------------------------------- the gear --
+# Where the original paints Chris's equipment: (name, texture row, convex
+# polygon in page pixels, height in model units, bevel in page pixels, the
+# layer it sits on). The vest is a layer over the shirt and skin (the shirt
+# shows through its neck opening); straps, chest band and shoulder strap sit
+# on the vest; the belt and knee pads on the trousers; sleeves and boots get
+# a hem. (~0.45 page px per model unit on the body; 2947 units = 1.83 m.)
+GEAR_REGIONS = [
+    ("vest", 1, [(512, 0), (1024, 0), (1024, 362), (512, 362)], 10.0, 8.0, None),
+    ("strap", 1, [(700, 120), (720, 120), (692, 290), (670, 290)], 9.0, 6.0, "vest"),
+    ("strap", 1, [(799, 0), (819, 0), (847, 290), (825, 290)], 9.0, 6.0, "vest"),
+    ("band", 1, [(512, 286), (1024, 286), (1024, 310), (512, 310)], 11.0, 6.0, "vest"),
+    ("belt", 1, [(512, 361), (1024, 361), (1024, 394), (512, 394)], 18.0, 7.0, None),
+    ("kneepad", 1, [(512, 737), (712, 737), (712, 801), (512, 801)], 30.0, 14.0, None),
+    ("shoulder strap", 1, [(930, 748), (1024, 748), (1024, 1002), (930, 1002)], 10.0, 6.0, "vest"),
+    ("sleeve", 0, [(0, 545), (217, 545), (217, 703), (0, 703)], 6.0, 4.0, None),
+    ("boot", 0, [(218, 745), (332, 745), (332, 966), (218, 966)], 8.0, 6.0, None),
+]
+GEAR_HOLES = {"vest": (1, [(614, 40), (678, 40), (676, 100), (664, 119), (626, 119), (614, 100)])}
+# Regions that are caps on the front of the body (the original paints the
+# knee pads as a band around the knee; a pad is a cap): full height where
+# the surface faces forward (+x in the PSX bind pose), none at the back.
+GEAR_FRONT = {"kneepad": (0.0, 0.7)}
+
+
+def polygon_distance(P, poly):
+    """Signed distance (page px) to a convex polygon, negative inside (exact
+    inside, a lower bound outside - enough to cut on)."""
+    A = np.asarray(poly, float)
+    B = np.roll(A, -1, 0)
+    e = B - A
+    n = np.stack([e[:, 1], -e[:, 0]], 1)
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    if ((A.mean(0) - A) * n).sum(1).mean() > 0:      # make the normals point out
+        n = -n
+    return (((P[:, None, :] - A[None]) * n[None]).sum(-1)).max(1)
+
+
+def paint_faces(V, F, dirs, source):
+    """Per-corner engine UVs and the source triangle per face (the final step
+    of paint_mesh, without refinement)."""
+    vt, vb = source.cast(V, dirs)
+    fc = V[F].mean(1)
+    fd = dirs[F].mean(1)
+    fd /= np.maximum(np.linalg.norm(fd, axis=1, keepdims=True), 1e-12)
+    ft, _ = source.cast(fc, fd)
+    uv = np.zeros((len(F), 3, 2))
+    src = np.zeros(len(F), np.int64)
+    for f, tri in enumerate(F):
+        isl = source.islands[vt[tri]]
+        if isl[0] == isl[1] == isl[2]:
+            for c in range(3):
+                uv[f, c] = vb[tri[c]] @ source.uv[vt[tri[c]]]
+            src[f] = vt[tri[0]]
+            continue
+        t = ft[f]
+        src[f] = t
+        for c in range(3):
+            if source.islands[vt[tri[c]]] == source.islands[t]:
+                uv[f, c] = vb[tri[c]] @ source.uv[vt[tri[c]]]
+                continue
+            b = np.maximum(source.plane_bary(t, V[tri[c]], dirs[tri[c]]), -0.6)
+            uv[f, c] = (b / b.sum()) @ source.uv[t]
+    return uv, src
+
+
+def region_fields(V, dirs, source, rows):
+    """Per vertex: signed distance (page px) to every gear region, holes
+    removed (far outside on another texture row)."""
+    vt, vb = source.cast(V, dirs)
+    uvpx = np.einsum("nk,nkc->nc", vb, source.uv[vt]) * PAGE
+    row = rows[vt]
+    D = np.full((len(V), len(GEAR_REGIONS)), 1e3)
+    for i, (name, r, poly, _, _, _) in enumerate(GEAR_REGIONS):
+        on = row == r
+        if on.any():
+            D[on, i] = polygon_distance(uvpx[on], poly)
+            if name in GEAR_HOLES and GEAR_HOLES[name][0] == r:
+                D[on, i] = np.maximum(D[on, i], -polygon_distance(uvpx[on], GEAR_HOLES[name][1]))
+    return D
+
+
+def gear_height(D, dirs):
+    """Height above the body per vertex: each region rises from 0 at its
+    painted border to its full height over its bevel (smoothstep), on top of
+    the layer it sits on."""
+    names = [g[0] for g in GEAR_REGIONS]
+    prof = np.zeros(D.shape)
+    for i, (name, _, _, h, b, _) in enumerate(GEAR_REGIONS):
+        x = np.clip(-D[:, i] / b, 0.0, 1.0)
+        prof[:, i] = h * x * x * (3 - 2 * x)
+        if name in GEAR_FRONT:
+            f0, f1 = GEAR_FRONT[name]
+            y = np.clip((dirs[:, 0] - f0) / (f1 - f0), 0.0, 1.0)
+            prof[:, i] *= y * y * (3 - 2 * y)
+    total = np.zeros(len(D))
+    for i, (_, _, _, _, _, on) in enumerate(GEAR_REGIONS):
+        base = 0.0
+        if on is not None:
+            base = np.max(prof[:, [k for k, n in enumerate(names) if n == on]], 1)
+        total = np.maximum(total, np.where(prof[:, i] > 0, base + prof[:, i], 0.0))
+    return total
+
+
+def sculpt_gear(emd, gr, uvs, log):
+    """The body with its equipment as real layers: each painted region of
+    the original is cut out of the welded body along its exact border (and
+    along two loops inside it for the bevel) and raised by its thickness.
+    A straight painted border is linear in UV and the UVs are linear across a
+    face, so cutting the per-vertex border distance at a level is exact. No
+    vertex is split, so UV seams cannot tear the surface."""
+    body = next(m for m in gr["meshes"] if m["name"] == "body")
+    R, T = gr["bindR"], gr["bindT"]
+    J = emd.joint_count
+    skinned = sorted(set(np.unique(body["face_part"]).tolist()))
+    tris, uv, rows, elems, parts = [], [], [], [], []
+    for j in skinned:
+        if uvs[j] is None:
+            continue
+        p = emd.parts[j]
+        tris.append((p["V"] @ R[j].T + T[j])[p["F"]])
+        uv.append(np.array([x[1] for x in uvs[j]]))
+        rows.append(np.array([x[2] for x in uvs[j]]))
+        elems.append(np.array([x[0] for x in uvs[j]]))
+        parts.append(np.full(len(p["F"]), j))
+    tris, uv, rows, elems, parts = (np.concatenate(x) for x in (tris, uv, rows, elems, parts))
+    tw, tf = weld(tris.reshape(-1, 3), np.arange(len(tris) * 3).reshape(-1, 3), 3)
+    source = PaintSource(tris, uv, uv_islands(uv, tf), reach=200.0)
+    V, F = body["V"].copy(), body["F"].copy()
+    Wd = np.zeros((len(V), J))
+    for k in range(4):
+        np.add.at(Wd, (np.arange(len(V)), body["J"][:, k]), body["W"][:, k])
+    dirs = proto.vertex_normals(proto.taubin(V.copy(), F, 10), F)
+    D = region_fields(V, dirs, source, rows)
+    n0 = len(F)
+    for i, (_, _, _, _, b, _) in enumerate(GEAR_REGIONS):
+        for level in (0.0, -0.5 * b, -b):
+            d = D[:, i] - level
+            if not ((d < 0).any() and (d > 0).any()):
+                continue
+            V, F, (dirs, Wd, D), _, _ = cut_at_level(V, F, d, 0.0, (dirs, Wd, D))
+    dirs /= np.maximum(np.linalg.norm(dirs, axis=1, keepdims=True), 1e-12)
+    h = gear_height(D, dirs)
+    # Where a painted border meets a UV seam the distances of neighbouring
+    # vertices come from different islands, so the height steps without a
+    # bevel; a light diffusion over the surface turns those into slopes.
+    from scipy.sparse import coo_matrix, diags
+    i0 = np.concatenate([F[:, 0], F[:, 1], F[:, 2], F[:, 1], F[:, 2], F[:, 0]])
+    i1 = np.concatenate([F[:, 1], F[:, 2], F[:, 0], F[:, 0], F[:, 1], F[:, 2]])
+    A = coo_matrix((np.ones(len(i0)), (i0, i1)), shape=(len(V), len(V))).tocsr()
+    A.data[:] = 1.0
+    Lm = diags(1.0 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+    for _ in range(4):
+        h = 0.4 * h + 0.6 * (Lm @ h)
+    fuv, src = paint_faces(V, F, dirs, source)          # paint from the unraised surface
+    V = V + h[:, None] * dirs
+    N = proto.vertex_normals(V, F)
+    order = np.argsort(-Wd, 1)[:, :4]
+    Wn = np.take_along_axis(Wd, order, 1)
+    Wn = np.where(Wn > 1e-3, Wn, 0.0)
+    Wn /= np.maximum(Wn.sum(1, keepdims=True), 1e-9)
+    inside = D[F].mean(1) < 0
+    log["gear"] = dict(faces=int(len(F)), added=int(len(F) - n0), max_height=round(float(h.max()), 1),
+                       regions={g[0]: int(inside[:, i].sum()) for i, g in enumerate(GEAR_REGIONS)})
+    return dict(name="body", V=V, F=F, N=N, corner_uv=fuv, face_row=rows[src], face_elem=elems[src],
+                face_part=parts[src], J=order.astype(np.int64), W=Wn)
+
+
 # ---------------------------------------------------------------- preview --
 def page_atlas(emd, pages_dir):
     tex, rows, _ = proto.atlas(emd, [Path(pages_dir)])
@@ -1183,6 +1351,31 @@ def preview_weapons(export_dir, weapons, emd, pages, path):
     Image.fromarray(np.vstack(out)).save(path)
 
 
+def preview_body(emd, meshes, pages, path, before=None):
+    """The whole sculpted skin in the bind pose: textured and clay, front,
+    back, side and 3/4 (optionally beside the meshes it replaces)."""
+    from PIL import Image, ImageDraw
+    tex, rows = page_atlas(emd, pages)
+    r = proto.Renderer(560, 800, tex)
+    P = np.vstack([proto.to_view(m["V"]) for m in meshes])
+    ctr = 0.5 * (P.min(0) + P.max(0))
+    lo, hi = P.min(0), P.max(0)
+    at = lambda f: np.array([ctr[0], lo[1] + f * (hi[1] - lo[1]), ctr[2]])
+    views = [("front", (6800, 0, 0), ctr), ("back", (-6800, 0, 0), ctr), ("torso 3/4", (1500, 250, 1100), at(0.66)),
+             ("back 3/4", (-1500, 250, 1100), at(0.66)), ("knee", (1300, 150, 900), at(0.3)), ("boot", (1100, 250, 900), at(0.1))]
+    sets = [("sculpted", meshes)] + ([("before", before)] if before else [])
+    out = []
+    for clay in (None, (0.66, 0.64, 0.61)):
+        tiles = []
+        for vname, off, tgt in views:
+            for name, ms in sets:
+                im = Image.fromarray(r.frame(mesh_items(ms, rows, clay), tgt + np.array(off), tgt))
+                ImageDraw.Draw(im).text((5, 5), f"{name} {vname}", fill=(240, 240, 120))
+                tiles.append(np.asarray(im))
+        out.append(np.hstack(tiles))
+    Image.fromarray(np.vstack(out)).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--emd", required=True)
@@ -1192,6 +1385,7 @@ def main():
     ap.add_argument("--pages", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--stage", default="all", choices=["face", "all"])
+    ap.add_argument("--no-gear", dest="gear", action="store_false", help="keep the plain welded body")
     ap.add_argument("--weapon-export", help="engine OBJ exports of the weapon files' hand parts (w*_source.obj)")
     args = ap.parse_args()
     out = Path(args.out)
@@ -1221,14 +1415,16 @@ def main():
     # the free hand joins the skin; the weapon hand stays a rigid TMD part
     # (the weapon file swaps it), so it ships as that object's replacement
     write_r1mesh(hands[RIGHT_HAND], out / f"{stem}_{emd.tmd + 12 + RIGHT_HAND * 28:08x}.r1mesh")
-    meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}")] + \
-        [face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
-    sculpt = dict(gr, meshes=meshes)
+    body = sculpt_gear(emd, gr, uvs, log) if args.gear else next(m for m in gr["meshes"] if m["name"] == "body")
+    meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}", "body")] + \
+        [body, face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
+    sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]})
     (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
     log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")
     log["total_tris"] = int(sum(len(m["F"]) for m in meshes))
     (out / f"{stem}-sculpt.json").write_text(json.dumps(log, indent=2))
     preview_head(emd, gr, face, uvs, args.pages, out / f"{stem}-face.png")
+    preview_body(emd, meshes, args.pages, out / f"{stem}-body.png", before=gr["meshes"])
     preview_hands(emd, uvs, hands, args.pages, out / f"{stem}-hands.png")
     if weapons:
         preview_weapons(args.weapon_export, weapons, emd, args.pages, out / f"{stem}-weapon-hands.png")

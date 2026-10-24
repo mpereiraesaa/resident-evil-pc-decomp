@@ -283,8 +283,8 @@ reach = 4500
 
 # Lights-off (dimmer) camera set over the same geometry: the runtime scales
 # the baked colours for these cameras (ratio of the originals' brightness).
-[shade]
-"0" = 0.43
-"1" = 0.37
-"2" = 0.12
-"3" = 0.13
+[shade]             # the originals' displayed brightness ratios (0.43, 0.37, 0.12, 0.13) raised to
+"0" = 0.156         # the power 2.2: the runtime multiplies linear light before gamma (codex's 6190 finding,
+"1" = 0.112         # where 0.17/0.13 needed ~0.008/0.012)
+"2" = 0.0094
+"3" = 0.0112

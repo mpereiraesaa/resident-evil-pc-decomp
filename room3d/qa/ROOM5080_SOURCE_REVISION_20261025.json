@@ -1,0 +1,250 @@
+{
+  "status": "ROOM5080/5081 revised source lighting accepted; main publication and install pending",
+  "owner_obj_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+  "profile_sha256": "a036ff3a72c83f217d3f4c4c1d8ba40231c171cee509d4a1a1f2a5c1a50e2835",
+  "source_proof": [
+    {
+      "ref": "object.10.disc.0",
+      "new_ref": "object.11",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.10.disc.1",
+      "new_ref": "object.11",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.10.disc.2",
+      "new_ref": "object.11",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.10.disc.3",
+      "new_ref": "object.11",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.10.disc.4",
+      "new_ref": "object.11",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.11.disc.0",
+      "new_ref": "object.12",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.11.disc.1",
+      "new_ref": "object.12",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.11.disc.2",
+      "new_ref": "object.12",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.11.disc.3",
+      "new_ref": "object.12",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.11.disc.4",
+      "new_ref": "object.12",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.12.disc.0",
+      "new_ref": "object.13",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.12.disc.1",
+      "new_ref": "object.13",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.12.disc.2",
+      "new_ref": "object.13",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.12.disc.3",
+      "new_ref": "object.13",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.12.disc.4",
+      "new_ref": "object.13",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.13.disc.0",
+      "new_ref": "object.14",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.13.disc.1",
+      "new_ref": "object.14",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.13.disc.2",
+      "new_ref": "object.14",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.13.disc.3",
+      "new_ref": "object.14",
+      "source_material": "glow",
+      "offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.13.disc.4",
+      "new_ref": "object.14",
+      "source_material": "glow",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.3.button.0",
+      "new_ref": "object.4",
+      "source_material": "glow.red",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.3.button.1",
+      "new_ref": "object.4",
+      "source_material": "glow.red",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.3.button.2",
+      "new_ref": "object.4",
+      "source_material": "glow.red",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.6.exit.0",
+      "new_ref": "object.7",
+      "source_material": "glow.green",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.6.exit.1",
+      "new_ref": "object.7",
+      "source_material": "glow.green",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.6.exit.2",
+      "new_ref": "object.7",
+      "source_material": "glow.green",
+      "offset": 2.0
+    },
+    {
+      "ref": "object.3.alarm.0",
+      "new_ref": "object.3",
+      "source_material": "glow.alarm",
+      "surface": [
+        16900.0,
+        -1850.0,
+        5622.0
+      ],
+      "at": [
+        16900.0,
+        -1850.0,
+        5620.0
+      ]
+    },
+    {
+      "ref": "object.3.alarm.1",
+      "new_ref": "object.3",
+      "source_material": "glow.alarm",
+      "surface": [
+        17140.0,
+        -1850.0,
+        5622.0
+      ],
+      "at": [
+        17140.0,
+        -1850.0,
+        5620.0
+      ]
+    },
+    {
+      "ref": "object.3.alarm.2",
+      "new_ref": "object.3",
+      "source_material": "glow.alarm",
+      "surface": [
+        16600.0,
+        -1650.0,
+        5622.0
+      ],
+      "at": [
+        16600.0,
+        -1650.0,
+        5620.0
+      ]
+    }
+  ],
+  "prior_lights": 27,
+  "current_lights": 30,
+  "lights_sha256": "79e62c1c39b2c9fe34974f66fff0eda4bdd076e4fbb40e19ab6482462da76dde",
+  "cache_name": "room-v1-82117265-dfc6310b.bin",
+  "cache_sha256": "a0c678e347be43da559499ead2038e3ad4542cb17cf6425d4c3026e4cc9cbb71",
+  "native_chris_fixed": {
+    "commands": "22/22",
+    "mesh_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "cameras_seen": 4,
+    "final_presented": "[profile-frames] ms: p50 11.30 p95 32.18 p99 32.58 max 32.82, over25ms 48/122",
+    "contact_sha256": "fab5b043b083739877cb3ea9703e8170ab9adb9785b110e9b564e8d9ee3f0da7"
+  },
+  "native_jill_fixed": {
+    "commands": "22/22",
+    "mesh_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "cameras_seen": 4,
+    "final_presented": "[profile-frames] ms: p50 14.24 p95 31.11 p99 32.00 max 32.85, over25ms 37/122"
+  },
+  "native_chris_free": {
+    "commands": "18/18",
+    "views": [
+      "alarm face",
+      "EXIT floor pool",
+      "ceiling disc"
+    ],
+    "mesh_sha256": "7c0babdbd7304eadb6bb5965f862fd845dbf227116d5638c7e755eafbb26dec4",
+    "contact_sha256": "b6eb82554cfa6baf250805f2f03afd59344f34b7bbc6d7bd9f36d2cffc838f7a",
+    "review": "Full-size alarm face glows red, EXIT retains local green floor wash, ceiling disc is lit; no new hard shadow band in inspected views. Actor partly occludes EXIT close-up."
+  },
+  "capture_free_movement": {
+    "commands": "13/13",
+    "end_player": [
+      19630,
+      0,
+      4852
+    ],
+    "last_presented": "[profile-frames] ms: p50 16.61 p95 18.88 p99 19.38 max 20.80, over25ms 0/121",
+    "max_stable_tick": "[profile-tick-wall] reason=explicit_completed class=stable_room values=avg/max named_capture=not_observed count=11 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:08 game:1 eligible:1 flags:80000000) end=(stage:5 room:08 game:1 eligible:1 flags:80000000) pre_governor_ms=0.813/1.486 governor_render_present_pacing_ms=32.169/32.831 post_governor_tail_ms=0.001/0.001 whole_tick_ms=32.982/33.419 session_class_count=1060 session_count_saturated=0 session_class_max_ms=(68.333,124.257,0.002,124.761)",
+    "last_gpu": "[gpu-profile] samples=60 total 3.509 max 3.656 ms; setup 0.026 prepass 0.251 room 2.330 models 0.522 fog-low 0.000 fog-composite 0.008 tone 0.168 ui 0.002 smaa 0.202",
+    "capture": false
+  },
+  "remaining": "Main publication/install, full story route and whole-room DoD."
+}

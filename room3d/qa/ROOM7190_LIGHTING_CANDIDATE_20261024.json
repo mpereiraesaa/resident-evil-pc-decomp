@@ -1,0 +1,114 @@
+{
+  "scope": "Private first authored overhead-pool study; inferred unseen source, no hardware-surface proof or native/install acceptance",
+  "owner_commit": "a0abbed",
+  "owner_reading_sha256": "368edada15e8d8a1e5762730293a8020d24094c08e62473f8de756f6562d2d2a",
+  "owner_inputs": {
+    "build/room3d-playtest/mods/Stage7/room7190-doorart-0.png": "7d40dc5a0a317b2900b7ad3aff7830c58e7d0687c6d4864552bac0d3f0fccca0",
+    "build/room3d-playtest/mods/Stage7/room7190-planks.png": "3db52ba70609edcbc5b1af02340ec710cf8c3c7410f0bdcdad648c5b0eb6b883",
+    "build/room3d-playtest/mods/Stage7/room7190-velvet.png": "aa750e9ae09dae11f7a245a2f8b357298896b16a55e652ef7a3bdbb1bd9b5464",
+    "build/room3d-playtest/mods/Stage7/room7190-wood-gilt.png": "1e306b187412c64fb2c2cc292bbeef6f81b77fbbefdae794c75ffca1aa16ba6b",
+    "build/room3d-playtest/mods/Stage7/room7190-wood-wall.png": "6e431ba0244876e527cf435fb92325a8e3bada9ca37b3b14fc04981167c787f9",
+    "build/room3d-playtest/mods/Stage7/room7190-wood.png": "444134389af72cbc5824f33e03ffadc144cc36c6a584373d768e882355ac7b60",
+    "build/room3d-playtest/mods/Stage7/room7190.cameras": "65707a57eb61dcdef977de8e0c3cbbed68e6aa976d5c84706fd1f2cfb86cedb6",
+    "build/room3d-playtest/mods/Stage7/room7190.mtl": "af64be608b2b9319a70c641bcfa4ce134ddb7e28f555e7e4d327a2964e96f748",
+    "build/room3d-playtest/mods/Stage7/room7190.obj": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de",
+    "build/room3d-playtest/mods/Stage7/room7190.proj": "ecd6ed8d36f44a38814a89343a84a0da5087d55d6f6ebca9ecb4feacf55182dd",
+    "build/room3d-playtest/mods/Stage7/room7191.cameras": "65707a57eb61dcdef977de8e0c3cbbed68e6aa976d5c84706fd1f2cfb86cedb6",
+    "build/room3d-playtest/mods/Stage7/room7191.obj": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de",
+    "build/room3d-playtest/mods/Stage7/room7191.proj": "ecd6ed8d36f44a38814a89343a84a0da5087d55d6f6ebca9ecb4feacf55182dd"
+  },
+  "variant_obj_sha256": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de",
+  "variant_obj_identical": true,
+  "originals": [
+    {
+      "camera": 0,
+      "pak_sha256": "308ce8892241d17e1d9bf7a58f6bc0f0e5619c2ac8cc6dd1da67c745b38f1fcc",
+      "decoded_rgb_sha256": "e6747a59e227dbb83a5fcede1363710198d6c7210cfccd179c6541e2bb1e27a8",
+      "dimensions": [
+        320,
+        240
+      ],
+      "root_individually_viewed": true
+    },
+    {
+      "camera": 1,
+      "pak_sha256": "cf13c76e6aa2fd021bfbcfba601ad483a6d03fd874e5b182d4a9a2c5c252e8e3",
+      "decoded_rgb_sha256": "b0da92a3e268ded78bd354b0f7a215aca0c2d6f2916392f6b26a89b3551fe8d8",
+      "dimensions": [
+        320,
+        240
+      ],
+      "root_individually_viewed": true
+    }
+  ],
+  "profile_sha256": "42281448885a57cd7f7af7d77af5ff3aaae8835fd858e1ecf89c549a291e6f19",
+  "rig_sha256": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+  "resolved": [
+    {
+      "ref": "light.0",
+      "kind": "light",
+      "at": [
+        4500.0,
+        -3200.0,
+        3400.0
+      ],
+      "color": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "range": 6200.0,
+      "intensity": 0.75,
+      "radius": 150.0,
+      "flicker": 0.0,
+      "phase": 0.0,
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "cone": 0.35
+    }
+  ],
+  "resources": {
+    "mem_available_before_bytes": 19620958208
+  },
+  "source_review": "Warm pool across planks beside desk/chair; walls much darker with greenish grain. Both original cameras omit ceiling/fixture. Preserve the owner point as explicit authored inference, not recovered lamp hardware or measured photometry.",
+  "limits": [
+    "Ceiling height and unseen fitting remain inferred; inspect free-camera plausibility with owner before final room acceptance",
+    "Direction/cone/energy/ambient/exposure are authored candidate values",
+    "No hidden compensating sources; only the one source already identified by owner",
+    "Fresh32bit cache/readback, native appearance, both actors and capture-free max-tick performance pending"
+  ],
+  "fixture_files": {
+    "build/lighting-closet-study-current/built/room7190/room7190.obj": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de",
+    "build/lighting-closet-study-current/built/room7190/room7191.cameras": "65707a57eb61dcdef977de8e0c3cbbed68e6aa976d5c84706fd1f2cfb86cedb6",
+    "build/lighting-closet-study-current/built/room7190/room7191.lighting.json": "f68aad2ef334aa472e09f20cb68d42fb4a231393fc6efad54c522d207d4723f0",
+    "build/lighting-closet-study-current/built/room7190/room7190.proj": "ecd6ed8d36f44a38814a89343a84a0da5087d55d6f6ebca9ecb4feacf55182dd",
+    "build/lighting-closet-study-current/built/room7190/room7190-velvet.png": "aa750e9ae09dae11f7a245a2f8b357298896b16a55e652ef7a3bdbb1bd9b5464",
+    "build/lighting-closet-study-current/built/room7190/room7191.proj": "ecd6ed8d36f44a38814a89343a84a0da5087d55d6f6ebca9ecb4feacf55182dd",
+    "build/lighting-closet-study-current/built/room7190/room7190-wood-wall.png": "6e431ba0244876e527cf435fb92325a8e3bada9ca37b3b14fc04981167c787f9",
+    "build/lighting-closet-study-current/built/room7190/room7190.lighting.json": "f68aad2ef334aa472e09f20cb68d42fb4a231393fc6efad54c522d207d4723f0",
+    "build/lighting-closet-study-current/built/room7190/room7190-planks.png": "3db52ba70609edcbc5b1af02340ec710cf8c3c7410f0bdcdad648c5b0eb6b883",
+    "build/lighting-closet-study-current/built/room7190/room7190.cameras": "65707a57eb61dcdef977de8e0c3cbbed68e6aa976d5c84706fd1f2cfb86cedb6",
+    "build/lighting-closet-study-current/built/room7190/room7190.lights": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+    "build/lighting-closet-study-current/built/room7190/room7190-wood-gilt.png": "1e306b187412c64fb2c2cc292bbeef6f81b77fbbefdae794c75ffca1aa16ba6b",
+    "build/lighting-closet-study-current/built/room7190/room7190.mtl": "af64be608b2b9319a70c641bcfa4ce134ddb7e28f555e7e4d327a2964e96f748",
+    "build/lighting-closet-study-current/built/room7190/room7190-doorart-0.png": "7d40dc5a0a317b2900b7ad3aff7830c58e7d0687c6d4864552bac0d3f0fccca0",
+    "build/lighting-closet-study-current/built/room7190/room7190-wood.png": "444134389af72cbc5824f33e03ffadc144cc36c6a584373d768e882355ac7b60",
+    "build/lighting-closet-study-current/built/room7190/room7191.lights": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+    "build/lighting-closet-study-current/built/room7190/room7191.obj": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de"
+  },
+  "validation": {
+    "profile_tests": {
+      "passed": 7,
+      "seconds": 0.182
+    },
+    "deployment_tests": {
+      "passed": 9,
+      "seconds": 0.235
+    },
+    "whitespace": "passed",
+    "bake_receipt": "ROOM7190_V1_BAKE_20261024.json"
+  }
+}

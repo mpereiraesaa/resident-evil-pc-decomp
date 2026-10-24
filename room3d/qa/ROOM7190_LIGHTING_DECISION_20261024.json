@@ -1,0 +1,24 @@
+{
+  "scope": "Accept one-source7190 lighting for sampled static component; not whole-room completion",
+  "actors": [
+    "ROOM7190_V1_NATIVE_CHRIS_20261024.json",
+    "ROOM7190_V1_NATIVE_JILL_20261024.json"
+  ],
+  "source_candidate": "ROOM7190_LIGHTING_CANDIDATE_20261024.json",
+  "cache": "ROOM7190_V1_BAKE_20261024.json",
+  "profile_sha256": "42281448885a57cd7f7af7d77af5ff3aaae8835fd858e1ecf89c549a291e6f19",
+  "rig_sha256": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+  "both_static_variants_geometry_identical": true,
+  "review": "All six full-size frames individually opened by root; warm floor/desk readable, dark walls retained, no gross static-lighting artifact observed.",
+  "idle_max_presented_interval_ms": 24.4,
+  "idle_over25": 0,
+  "limits": "Inferred unseen source/ceiling, normal-state elevated pickups, room source/material fidelity, moving and actual max simulation tick remain open. This decision authorizes only the reviewed lighting files/cache once committed to main, never a full-room done claim.",
+  "installation": "Pending current-main fast-forward; no install yet",
+  "canonical_source_integration": {
+    "resolved_lights": 1,
+    "rig_bytes_identical_to_both_actor_tested_candidate": true,
+    "rig_sha256": "83a7c4cc654e8d5a1b9584a98bf81477eaf1d8e46e2b84647333e0912d8718c3",
+    "reading_sha256": "368edada15e8d8a1e5762730293a8020d24094c08e62473f8de756f6562d2d2a",
+    "validation": "Current public authoring tool/readings resolve exact tested rig; no private prototype hook required"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "scope": "Jill7190private lighting component PASS within three sampled views; whole-room/story/moving performance held",
+  "manager": {
+    "manager": {
+      "pid": 3612605,
+      "start_ticks": 73311630,
+      "pgid": 3612605
+    },
+    "status": "terminal",
+    "room": "ROOM7190",
+    "actor": "jill",
+    "tag": "candidate-v1",
+    "child": {
+      "pid": 3612636,
+      "start_ticks": 73311636,
+      "pgid": 3612605
+    },
+    "exit_code": 0
+  },
+  "runtime": {
+    "room_events": [
+      [
+        7,
+        25,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        7,
+        25,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        25,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        25,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 2,
+    "mesh_sha256": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de",
+    "executable_sha256": "0837773f427c70122da336bf00444d77f34c3e63167396f0a3305d86b369c723",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 99.61,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM7190 private one inferred overhead-pool candidate: original0/1 plus one free overview. Unknown ceiling/fitting/source depth and final room/moving performance held.",
+    "stage": 7,
+    "requested_gpu": "nvidia",
+    "steps": 19,
+    "total": 19
+  },
+  "views": [
+    {
+      "frame": "gameplay-0006.ppm",
+      "raw_sha256": "3983c6982a9db39a7635c1b0291544f8d805f19b3a8a721216b09f904ac48d54",
+      "temporary_png_sha256": "6357b0faed5cb22cbdb9441c287dbf537729f8df09492d974bb0ee0503f17d27",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "root_individually_viewed": true,
+      "temporary_png_pruned": true
+    },
+    {
+      "frame": "gameplay-0010.ppm",
+      "raw_sha256": "19cca253cdaebccbc805271873124f493cbca9efd9daca418e8157c159535a4d",
+      "temporary_png_sha256": "2591a5b61053f1ab8d15f1b7e35ced5a8db2c23cacb62414a85866d54b863758",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "root_individually_viewed": true,
+      "temporary_png_pruned": true
+    },
+    {
+      "frame": "gameplay-0017.ppm",
+      "raw_sha256": "103663fad3113b4b0c954937e971477cd17f4fa91a751508b8b23d24a937e34e",
+      "temporary_png_sha256": "979e6a9c631e7763f3414d3c9d990b6c57eb69b91198d5089556b2a97e6989d8",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "root_individually_viewed": true,
+      "temporary_png_pruned": true
+    }
+  ],
+  "root_lighting_review": "Warm readable planks and restrained desk pool under much darker walls; appearance consistent with Chris under the same rig. No gross room void or prior actor-interior spike apparent in these three poses.",
+  "live_item_observation": {
+    "rdt_sha256": "644141f144f7b3c0a5c0326ebe868ba7167eff3f2477888b2deeb072b2108641",
+    "commands": [
+      {
+        "offset": "0x14ae0",
+        "item_type": 16,
+        "item_name": "ITEM_EXPLOSIVE_ROUNDS",
+        "slot": 1,
+        "parent": 255,
+        "position": [
+          2240,
+          -2270,
+          3670
+        ],
+        "command_bytes": "18010807800c4c042003100601ffc00822f7560e5a0f37810000"
+      },
+      {
+        "offset": "0x14afa",
+        "item_type": 16,
+        "item_name": "ITEM_EXPLOSIVE_ROUNDS",
+        "slot": 2,
+        "parent": 255,
+        "position": [
+          3500,
+          -2270,
+          4610
+        ],
+        "command_bytes": "1802800c041058027805100602ffac0d22f7021200f438810000"
+      },
+      {
+        "offset": "0x14b14",
+        "item_type": 39,
+        "item_name": "ITEM_BATTERY",
+        "slot": 0,
+        "parent": 255,
+        "position": [
+          2650,
+          -900,
+          2600
+        ],
+        "command_bytes": "18030000000001000100270100ff5a0a7cfc280a000039810000"
+      }
+    ],
+    "types_source_sha256": "6cf9264ca0c6f4f48a18a2717c1bee3731f4650c479b423fc559f348c4a21af9",
+    "observation": "Jill original RDT uses explosive-round models (0x10) where Chris uses shells (0x0c), explaining differing pickup presentation; battery0x27 matches. Preserve actor-specific original data. Elevated pickup support/normal script or mask state remains unproven in this quieted fixture."
+  },
+  "tail_idle": {
+    "markers": "seq18 to seq19 inspect; discard first window only",
+    "all_windows": [
+      {
+        "max_ms": 26.55,
+        "over25": 6,
+        "intervals": 121
+      },
+      {
+        "max_ms": 20.07,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 20.27,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 19.74,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 19.27,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 20.2,
+        "over25": 0,
+        "intervals": 121
+      }
+    ],
+    "retained_windows": 5,
+    "max_presented_interval_ms": 20.27,
+    "over25ms": 0,
+    "intervals": 605,
+    "limit": "Settled idle presented intervals, not actual simulation tick, real walking or whole-session capture-free acceptance"
+  },
+  "sampled_gpu": {
+    "reports": 57,
+    "samples": 3420,
+    "weighted_total_ms": 2.4511929824561403,
+    "observed_total_max_ms": 15.48,
+    "limit": "Whole-session non-exhaustive async samples, not phase-exact"
+  },
+  "pending": [
+    "Normal-state pickup support/visibility review; do not change original item types or positions speculatively",
+    "Unseen ceiling/source depth/fitting plausibility and all free views",
+    "Moving/max-tick performance, actions/story and whole-room review"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "status": "30-source fixture-linked rig source-verified and native-reviewed; installation pending",
+  "status": "30-source fixture-linked rig source-verified, native-reviewed and installed",
   "owner_obj_sha256": "4978f62fcf109c96b599ee4d753404ad551d83a73d7f1332114c9c7e6a750818",
   "owner_inputs": {
     "room3d/readings/ROOM71B0.toml": "81b2796e2089304cfb6ec8041a9580e4e9fe348baf2077c260c82ffac99862a7",

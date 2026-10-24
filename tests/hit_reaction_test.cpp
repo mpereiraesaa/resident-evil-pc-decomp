@@ -5,6 +5,8 @@
 //   tests/hit_reaction_test.cpp -Wl,--gc-sections -o build/test-hit-reaction
 #include "../src/game/ModernFx.cpp"
 #include "../src/game/HitReaction.cpp"
+#include "../src/game/ModernSfx.cpp"
+#include "../src/game/ModernReticle.cpp"
 #include <cassert>
 #include <chrono>
 #include <cstdio>
@@ -20,6 +22,8 @@ float Room3D_Raycast(const float[3], const float[3], float maxDistance, int) { r
 BOOL plat_is_debugger_present() { return TRUE; }
 void plat_debug_output(const char*) {}
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+static int s_sfxPlays = 0;
+void PortSfx_Play(const short*, unsigned int, int, float, float) { ++s_sfxPlays; }
 
 static JointStruct s_joints[15];
 
@@ -125,6 +129,35 @@ static void TestFlinchPoseIsRestored() {
     assert(std::memcmp(&before, &s_joints[2].world, sizeof before) == 0);   // the game's pose is back
 }
 
+// One impact sound per shot: the shotgun's three damage passes land within
+// 0.15 s and only a later head pass upgrades the sound. Fire makes none.
+static void TestOneImpactSoundPerShot() {
+    unsigned int frames = 0;
+    ModernSfx::Clip(ModernSfx::kFlesh, 0, &frames);           // build the clips now
+    const float A[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1}, b[3] = {0, 0, 0};
+    ModernSfx::Frame(A, b, true);
+    HitReaction_Reset();
+    Entity* e = Zombie(0, 400);
+    s_sfxPlays = 0;
+    HitReaction_Impact(e, kShotgun, Shot(1, true), false, false);
+    HitReaction_Impact(e, kShotgun, Shot(1, true), false, false);
+    assert(s_sfxPlays == 1);
+    HitReaction_Impact(e, kShotgun, Shot(2, true), false, false);   // a pellet in the head
+    assert(s_sfxPlays == 2);
+    HitReaction_Impact(e, kShotgun, Shot(2, true), false, false);
+    assert(s_sfxPlays == 2);
+    int splatters = 0;
+    for (auto& p : ModernSfx::s_pending) splatters += p.alive && p.s == ModernSfx::kSplatter;
+    assert(splatters == 2);                                          // blood lands a moment later
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    HitReaction_Impact(e, kHandgun, Shot(1, true), false, false);   // the next shot
+    assert(s_sfxPlays == 3);
+    Entity* burning = Zombie(1, 400);
+    HitReaction_Impact(burning, 5, Shot(1, true), false, false);    // flamethrower
+    assert(s_sfxPlays == 3);
+    ModernSfx::Clear();
+}
+
 int main() {
     TestZoneDamage();
     TestHeadshotStaggers();
@@ -132,6 +165,7 @@ int main() {
     TestShotgunBodyStaggers();
     TestOriginalOwnsLethalGrabbedAndOthers();
     TestFlinchPoseIsRestored();
+    TestOneImpactSoundPerShot();
     std::printf("hit_reaction_test: ok\n");
     return 0;
 }

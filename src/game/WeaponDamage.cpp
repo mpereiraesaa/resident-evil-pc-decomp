@@ -318,7 +318,11 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     unsigned char activeIdx[32];
     unsigned char enemyCount = g_enemy_count;
 
-    if (enemyCount == 0) return 0;
+    if (enemyCount == 0) {
+        // Port addition: the round still strikes the room (ModernAim.h).
+        if (weapon_id != 1) ModernAim_EmptyRoomShot(weapon_id);
+        return 0;
+    }
 
     // First pass: collect indices of all active enemies (reverse order)
     {

@@ -4,7 +4,11 @@
 //   tests/modern_fx_effects_test.cpp -Wl,--gc-sections -o build/test-modern-fx-effects
 #include "../src/game/ModernFx.cpp"
 #include "../src/game/ModernFxEffects.cpp"
+#include "../src/game/ModernSfx.cpp"
+#include "../src/game/ModernReticle.cpp"
 #include <cassert>
+#include <chrono>
+#include <thread>
 #include <cstdio>
 
 PlayerEntity g_playerEntity = {};
@@ -14,6 +18,8 @@ float Room3D_Raycast(const float[3], const float[3], float maxDistance, int) { r
 BOOL plat_is_debugger_present() { return TRUE; }
 void plat_debug_output(const char*) {}
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+static int s_sfxPlays = 0;
+void PortSfx_Play(const short*, unsigned int, int, float, float) { ++s_sfxPlays; }
 
 static int Spawned() { return ModernFx::GetStats().spawned; }
 
@@ -125,6 +131,53 @@ static void TestBiteSpurtsAreRateLimited() {
     assert(Draw(18) == 0);                     // same instant: one spurt, not a shower
 }
 
+static int PendingSounds(ModernSfx::Sound which) {
+    int n = 0;
+    for (auto& e : ModernSfx::s_pending) n += e.alive && e.s == which;
+    return n;
+}
+
+// The player's muzzle flash throws a casing for the guns that eject one.
+static void TestMuzzleEjectsCasings() {
+    g_playerEntity.scaMatrixData.localMatrix.t[0] = 1000;
+    g_playerEntity.scaMatrixData.localMatrix.t[2] = 4000;
+    const struct { unsigned int weapon; int casings; } cases[] = {{2, 1}, {3, 1}, {4, 0}, {5, 0}, {7, 0}, {0x6f, 1}};
+    for (auto& c : cases) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));   // the next shot
+        ModernFx::ClearAll();
+        g_playerEntity.equippedWeaponId = c.weapon;
+        Spawn(2, 0x05, 9);
+        Spawn(3, 0x0B, 9);                       // one shot lights two flash billboards
+        const int before = Spawned();
+        Draw(2);
+        Draw(3);
+        int casings = 0;
+        for (auto& q : ModernFx::s_parts) casings += q.alive && (q.flags & ModernFx::kRest);
+        assert(casings == c.casings && Spawned() > before);
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    // a flash away from the player (a cutscene shooter) throws nothing
+    ModernFx::ClearAll();
+    g_playerEntity.equippedWeaponId = 2;
+    g_playerEntity.scaMatrixData.localMatrix.t[0] = 9000;
+    Spawn(2, 0x05, 9);
+    Draw(2);
+    for (auto& q : ModernFx::s_parts) assert(!(q.alive && (q.flags & ModernFx::kRest)));
+    g_playerEntity.scaMatrixData.localMatrix.t[0] = 0;
+    g_playerEntity.scaMatrixData.localMatrix.t[2] = 0;
+}
+
+static void TestExplosionsQueueDebris() {
+    ModernSfx::Clear();
+    ModernFxEffects_BeginEvent(kFxEventRocket, 0, -1000, 3000);
+    ModernFxEffects_EndEvent();
+    assert(PendingSounds(ModernSfx::kDebris) == 1);
+    ModernFxEffects_BeginEvent(kFxEventFlameRound, 0, -1000, 3000);
+    ModernFxEffects_EndEvent();
+    assert(PendingSounds(ModernSfx::kDebris) == 1);   // fire rounds burn quietly
+    ModernSfx::Clear();
+}
+
 int main() {
     TestWeaponTypesAreReplaced();
     TestRoomSpriteTable();
@@ -135,6 +188,8 @@ int main() {
     TestTrailsAndProjectiles();
     TestCloneDrawsLikeSource();
     TestBiteSpurtsAreRateLimited();
+    TestMuzzleEjectsCasings();
+    TestExplosionsQueueDebris();
     std::printf("modern_fx_effects_test: ok\n");
     return 0;
 }

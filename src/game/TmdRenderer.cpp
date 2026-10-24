@@ -28,6 +28,8 @@
 // have Y negated by PSXObject_Store (PS1 +Y is down, D3D +Y is up).
 #include "TmdRenderer.h"
 #include "ModernFx.h"
+#include "ModernSfx.h"
+#include "ModernReticle.h"
 #include "HitReaction.h"
 #include <cstdint>
 extern bool Room3D_ModernLightingActive();
@@ -594,6 +596,9 @@ static MarniHandle s_fxTex[2] = {MARNI_NULL_HANDLE, MARNI_NULL_HANDLE};   // alp
 static int s_fxStage = -1, s_fxRoom = -1;
 static float s_fxQueueA[9], s_fxQueueB[3];   // world->view as the actors were queued
 static bool s_fxQueueValid = false;
+// Port addition: ModernReticle, drawn last at native resolution (no depth test).
+static MarniHandle s_reticleTex = MARNI_NULL_HANDLE;
+static std::vector<float> s_reticleVerts;
 
 static bool FxTexture(DWORD tex, int* blend)
 {
@@ -1161,6 +1166,42 @@ void FlushTmdObjects(float poseAlpha)
             free(sx); free(cr); free(clipped);
         }
 
+        // Port addition: ModernSfx listener and delayed sounds; the reticle,
+        // centred where the aim point projects, in device pixels.
+        s_reticleVerts.clear();
+        {
+            float A[9], b[3];
+            TmdWorldViewAffine(A, b);
+            if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+            const bool running = g_bGameActive != 0 &&
+                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
+            static int sfxStage = -1, sfxRoom = -1;
+            if (g_stageId != sfxStage || g_roomId != sfxRoom) {
+                sfxStage = g_stageId; sfxRoom = g_roomId;
+                ModernSfx::Clear(); ModernReticle::Reset();
+            }
+            ModernSfx::Frame(A, b, running);
+            ModernFx::SetPixelScale(fg > 0 ? 1.0f / (fg * scaleY) : 0.0f, nearZ);
+            float aim[3];
+            if (ModernReticle::Visible(aim) && fg > 0) {
+                const float vx = A[0] * aim[0] + A[1] * aim[1] + A[2] * aim[2] + b[0];
+                const float vy = A[3] * aim[0] + A[4] * aim[1] + A[5] * aim[2] + b[1];
+                const float vz = A[6] * aim[0] + A[7] * aim[1] + A[8] * aim[2] + b[2];
+                if (vz > nearZ) {
+                    const float sx = cx + vx * fg / vz * scaleX, sy = cy - vy * fg / vz * scaleY;
+                    static std::vector<ModernReticle::ScreenQuad> rq;
+                    ModernReticle::Collect(scaleY * 240.0f / 1080.0f, fg * scaleY, rq);
+                    static const int kTri[6] = {0, 1, 2, 0, 2, 3};
+                    for (const ModernReticle::ScreenQuad& q : rq)
+                        for (int k : kTri) {
+                            const float v[10] = {sx + q.p[k][0], sy + q.p[k][1], 0.0f, 1.0f, q.uv[k][0], q.uv[k][1],
+                                                 q.rgba[0], q.rgba[1], q.rgba[2], q.rgba[3]};
+                            s_reticleVerts.insert(s_reticleVerts.end(), v, v + 10);
+                        }
+                }
+            }
+        }
+
         // Port addition: advance and emit ModernFx (blood, sparks, fire, smoke).
         if (ModernFx::Enabled()) {
             static double last = ModernFx::Clock();
@@ -1404,6 +1445,20 @@ void FlushTmdObjects(float poseAlpha)
     // so this drain is what guarantees they are not silently dropped.
     if (maskIdx < maskCount) {
         FlushSpriteCommandsRange(0, maskCursor, SPRITE_CLASS_SCENE);
+    }
+
+    // Port addition: the aiming reticle above everything in the scene.
+    if (!s_reticleVerts.empty() && Marni_DX() != NULL) {
+        if (s_reticleTex == MARNI_NULL_HANDLE) {
+            int w = 0, h = 0;
+            const unsigned char* px = ModernReticle::AtlasPixels(&w, &h);
+            s_reticleTex = Marni_DX()->CreateTextureMipmapped(w, h, px);
+        }
+        const int tris = (int)(s_reticleVerts.size() / 30);
+        for (int t = 0; s_reticleTex != MARNI_NULL_HANDLE && t < tris; t += 1024)
+            Marni_DX()->DrawTrianglesPersp(s_reticleVerts.data() + (size_t)t * 30, tris - t < 1024 ? tris - t : 1024,
+                                           s_reticleTex, MARNI_SAMPLER_LINEAR_ANISO, MARNI_BLEND_ALPHA, false);
+        s_reticleVerts.clear();
     }
 
 }

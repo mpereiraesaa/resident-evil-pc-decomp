@@ -7,6 +7,8 @@ void ModernAim_PrepareInput(void);
 void ModernAim_ApplyPose(void);
 // Select once per shot; uses camera sight ray followed by muzzle obstruction.
 Entity* ModernAim_SelectTarget(unsigned int weaponId);
+// A shot fired in a room with no enemies: wall impact only (visual, sound).
+void ModernAim_EmptyRoomShot(unsigned int weaponId);
 void ModernAim_DrawReticle(void);
 // Effect slots capture their launch transform; later damage uses a swept
 // world segment, independently of aim input or the current camera.

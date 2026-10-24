@@ -65,6 +65,23 @@ void Glow(const float p[3], float size, float r, float g, float b);
 // travelling with v (units/s); call every frame the source exists.
 void FlameAt(const float p[3], const float v[3], float size, float floorY);
 
+// A spent casing thrown from the ejection port with velocity v: brass for
+// pistols, a red hull for the shotgun. It bounces, settles and stays a while.
+void Casing(const float p[3], const float v[3], bool shell, float floorY);
+// Called once when a casing first strikes a surface (ModernSfx plays the
+// bounce). speed: units/s at impact.
+void SetCasingLanded(void (*fn)(const float p[3], bool shell, float speed));
+// Plaster dust kicked off a wall where a round struck it (n: surface normal
+// or the reversed shot direction).
+void Dust(const float p[3], const float n[3], float power);
+
+// The RE4 laser sight for this frame only: a thin red beam from the muzzle
+// to the point it strikes, and the dot there.
+void Laser(const float from[3], const float to[3]);
+// Screen scale for pixel-sized effects (the laser): world units per pixel
+// at view depth 1, and the renderer's near plane.
+void SetPixelScale(float unitsPerPixel, float nearZ);
+
 // Visible geometry for this frame. view = A * world + b (A row-major 3x3).
 void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out);
 

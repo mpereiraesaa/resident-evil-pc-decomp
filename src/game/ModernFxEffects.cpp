@@ -1,6 +1,7 @@
 // Port addition; no original executable addresses. See ModernFxEffects.h.
 #include "ModernFxEffects.h"
 #include "ModernFx.h"
+#include "ModernSfx.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "Entities.h"
@@ -83,9 +84,38 @@ Kind KindFor(unsigned char type, unsigned char group) {
 
 float PlayerFloor() { return (float)g_playerEntity.scaMatrixData.localMatrix.t[1]; }
 
+// Heading t faces (cos t, -sin t) (ModernCamera.cpp); right is (-sin t, -cos t).
 void PlayerForward(float out[3]) {
     float a = g_playerEntity.directionAngle * (6.2831853f / 4096.0f);
-    out[0] = std::sin(a); out[1] = 0; out[2] = std::cos(a);
+    out[0] = std::cos(a); out[1] = 0; out[2] = -std::sin(a);
+}
+
+void CasingLanded(const float p[3], bool shell, float speed) {
+    float v = speed / 1800.0f;
+    ModernSfx::Play(shell ? ModernSfx::kShell : ModernSfx::kCasing, p, v < 0.45f ? 0.45f : v > 1 ? 1 : v, 0);
+}
+
+// The player's guns that throw a casing: the pistols (Beretta, the bonus
+// guns) eject brass at once, the shotgun its hull on the pump. Revolvers,
+// launchers and the flamethrower keep theirs.
+void EjectCasing(const float muzzle[3]) {
+    const unsigned int w = g_playerEntity.equippedWeaponId;
+    const bool shell = w == 3;
+    if (!(w == 2 || w == 3 || w == 0x6f || w == 0x70)) return;
+    // one shot lights several flash billboards; one casing per shot
+    static double lastEject = -1;
+    const double now = ModernFx::Clock();
+    if (lastEject >= 0 && now >= lastEject && now - lastEject < 0.08) return;
+    lastEject = now;
+    ModernFx::SetCasingLanded(CasingLanded);
+    float f[3]; PlayerForward(f);
+    const float right[3] = {f[2], 0, -f[0]};
+    // the port sits a hand's width behind the muzzle
+    const float p[3] = {muzzle[0] - f[0] * 160, muzzle[1] + 20, muzzle[2] - f[2] * 160};
+    const float side = shell ? 700 + 300 * Rnd01() : 1000 + 500 * Rnd01();
+    const float back = -150 + 250 * Rnd01();
+    const float v[3] = {right[0] * side + f[0] * back, -(1300 + 500 * Rnd01()), right[2] * side + f[2] * back};
+    ModernFx::Casing(p, v, shell, PlayerFloor());
 }
 
 // One-shot replacements, fired at the first positioned frame.
@@ -107,6 +137,10 @@ void EmitOnce(Kind kind, const float p[3]) {
     case kMuzzle: {
         float d[3]; PlayerForward(d);
         ModernFx::MuzzleFlash(p, d, 1.2f);
+        // only the player's own flash (cutscene shooters stand elsewhere)
+        const int* at = g_playerEntity.scaMatrixData.localMatrix.t;
+        const float dx = p[0] - at[0], dz = p[2] - at[2];
+        if (dx * dx + dz * dz < 2500.0f * 2500.0f) EjectCasing(p);
         break;
     }
     case kGunSmoke: ModernFx::Smoke(p, 70.0f, 0.45f, 1.1f); break;
@@ -182,8 +216,14 @@ void ModernFxEffects_BeginEvent(int event, int x, int y, int z) {
     const float p[3] = {(float)x, (float)y, (float)z};
     const float floorY = PlayerFloor();
     switch (event) {
-    case kFxEventExplosiveRound: ModernFx::Explosion(p, 0.9f, floorY); break;
-    case kFxEventRocket: ModernFx::Explosion(p, 1.8f, floorY); break;
+    case kFxEventExplosiveRound:
+        ModernFx::Explosion(p, 0.9f, floorY);
+        ModernSfx::Play(ModernSfx::kDebris, p, 0.7f, 0.15f);
+        break;
+    case kFxEventRocket:
+        ModernFx::Explosion(p, 1.8f, floorY);
+        ModernSfx::Play(ModernSfx::kDebris, p, 1.0f, 0.2f);
+        break;
     case kFxEventFlameRound: {
         const float up[3] = {0, -1, 0};
         ModernFx::Sparks(p, up, 1.5f, floorY);

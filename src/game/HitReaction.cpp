@@ -1,6 +1,8 @@
 // Port addition; no original executable addresses. See HitReaction.h.
 #include "HitReaction.h"
 #include "ModernFx.h"
+#include "ModernSfx.h"
+#include "ModernReticle.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "Entities.h"
@@ -71,6 +73,8 @@ struct Feel {
     int frozenCount;
     int parent[32];
     int parentCount;
+    double soundAt;     // last impact sound (shotgun passes land 2 frames apart)
+    bool soundHead;
 };
 Feel s_feel[30];
 int s_stage = -1, s_room = -1;
@@ -83,7 +87,7 @@ Feel* FeelOf(Entity* e) {
     if (i < 0 || i >= 30) return NULL;
     if (g_stageId != s_stage || g_roomId != s_room) HitReaction_Reset();
     Feel& f = s_feel[i];
-    if (f.ent != e) { std::memset(&f, 0, sizeof f); f.ent = e; f.parentCount = 0; }
+    if (f.ent != e) { std::memset(&f, 0, sizeof f); f.ent = e; f.parentCount = 0; f.soundAt = -1e9; }
     return &f;
 }
 
@@ -286,6 +290,26 @@ void HitReaction_Impact(Entity* e, unsigned int weaponAdj, const HitShot& shot, 
             ModernFx::BloodBurst(head, 3.0f, color, floorY);
         }
         if (e->health < 0) ModernFx::Pool(e, color, floorY, 1.6f);
+    }
+    // hit marker on the reticle (fire burns continuously; no marker)
+    if (weaponAdj != 0 && weaponAdj != 5 && weaponAdj != 8) ModernReticle::Hit(zone == kHead, e->health < 0);
+    // sound: the round going in, then the blood landing behind the target.
+    // Fire and explosions keep their own sounds; the knife has its own slash.
+    const bool bullet = (weaponAdj >= 1 && weaponAdj <= 4) || weaponAdj == 7;
+    if (ModernSfx::Enabled() && bullet) {
+        const bool head = zone == kHead;
+        // one sound per shot: later shotgun passes only upgrade it to a headshot
+        if (now - f->soundAt > 0.15 || (head && !f->soundHead)) {
+            const bool heavy = weaponAdj >= 2 && weaponAdj <= 4;
+            ModernSfx::Play(head ? ModernSfx::kHeadshot : heavy ? ModernSfx::kFleshHeavy : ModernSfx::kFlesh,
+                            shot.point, head && !heavy ? 0.85f : 1.0f, 0);
+            V3 behind = Load(shot.point) + Unit(Load(shot.dir)) * 900.0f;
+            float at[3] = {behind.x, FloorOf(e), behind.z};
+            ModernSfx::Play(ModernSfx::kSplatter, at, heavy || head ? 1.0f : 0.75f, Rnd(0.1f, 0.18f));
+            if (now - f->soundAt > 0.15) f->soundHead = false;
+            f->soundAt = now;
+            f->soundHead = f->soundHead || head;
+        }
     }
     if (std::getenv("RE1_GAMEPLAY_TEST_FILE"))
         dbg_printf("[hit-reaction] point=(%.0f,%.0f,%.0f) dir=(%.2f,%.2f,%.2f) floor=%.0f fx=%d\n", shot.point[0], shot.point[1],

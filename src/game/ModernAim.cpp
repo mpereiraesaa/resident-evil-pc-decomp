@@ -3,6 +3,9 @@
 #include "../DebugPrint.h"
 #include "ModernAim.h"
 #include "HitReaction.h"
+#include "ModernFx.h"
+#include "ModernSfx.h"
+#include "ModernReticle.h"
 #include "ModernGameplayTest.h"
 #include "entities/EntityCommon.h"
 #include "ModernGameplayMath.h"
@@ -32,8 +35,13 @@ float WorldHit(Vec3 o, Vec3 d, float limit) {
 // Raycast loaded renderer geometry in each joint's animated local space.
 // Uses the same vertex buffers as HD/refined meshes; detached/hidden parts
 // are excluded by the same flags as render_entity.
-float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part) {
+MATRIX s_keptPose[64];
+float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part, bool keepPose=false) {
     if (!ent->jointsStructs || !ent->animHeader) return limit;
+    // The per-frame sight test runs after the frame's poses were built (look-at,
+    // hit flinch); it must hand them back untouched.
+    const int kept=keepPose ? (ent->jointCount<64 ? ent->jointCount : 64) : 0;
+    for (int j=0;j<kept;++j) s_keptPose[j]=ent->jointsStructs[j].world;
     Entity* saved=ENTITY;
     ENTITY=ent;
     EntityComputeJointWorldMatrices(*(unsigned short*)&ent->pad_ca);
@@ -82,6 +90,7 @@ float EntityHit(Entity* ent, Vec3 origin, Vec3 direction, float limit, int* part
             }
         }
     }
+    for (int j=0;j<kept;++j) ent->jointsStructs[j].world=s_keptPose[j];
     return limit;
 }
 struct Hit { Entity* enemy; float distance; int part; };
@@ -103,13 +112,13 @@ void RememberShot(const Hit& hit,Vec3 origin,Vec3 dir) {
     s_lastShot.distance=hit.distance;
 }
 Entity* s_lastShotEnemy=NULL;
-Hit Trace(Vec3 origin, Vec3 dir, float limit) {
+Hit Trace(Vec3 origin, Vec3 dir, float limit, bool keepPose=false) {
     Hit result={NULL,WorldHit(origin,dir,limit),-1};
     for (int i=0;i<30;++i) {
         Entity* e=&g_EnemiesList[i];
         if (!(e->status_flags&1) || e->id>=NPC_ENTITIES_IDS || e->health<0) continue;
         int part=-1;
-        float t=EntityHit(e,origin,dir,result.distance,&part);
+        float t=EntityHit(e,origin,dir,result.distance,&part,keepPose);
         if (t<result.distance) result={e,t,part};
     }
     return result;
@@ -171,7 +180,7 @@ void ModernAim_ApplyPose(void) {
     }
 }
 namespace {
-bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NULL) {
+bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NULL,Hit* sightHit=NULL) {
     float from[3],to[3];
     if (!ModernCamera_GetView(from,to)) return false;
     const float range=weaponId==6 ? 6000.0f : 60000.0f;
@@ -199,12 +208,26 @@ bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NUL
     float sightStart=Dot(muzzle-camera,sight);
     if (sightStart<0) sightStart=0;
     Vec3 sightOrigin=camera+sight*sightStart;
-    Hit target=Trace(sightOrigin,sight,range);
+    Hit target=Trace(sightOrigin,sight,range,sightHit!=NULL);
+    if (sightHit) *sightHit=target;
     Vec3 point=sightOrigin+sight*target.distance;
     Vec3 delta=point-muzzle;
     *origin=muzzle;*direction=Unit(delta);
     if (limit) *limit=Length(delta)+20.0f;
     return true;
+}
+// A round that struck the room: plaster dust and the impact (sometimes a
+// ricochet). Visual and sound only.
+unsigned int s_ricochetSeed = 0x6d2b79f5u;
+bool BulletWeapon(unsigned int w) { return (w>=2 && w<=5) || w==0x6f || w==0x70; }
+void WallImpact(Vec3 origin, Vec3 dir, float distance, bool sound) {
+    Vec3 p = origin + dir * distance;
+    float at[3] = {p.x, p.y, p.z}, n[3] = {-dir.x, -dir.y, -dir.z};
+    ModernFx::Dust(at, n, 1.0f);
+    if (!sound) return;
+    ModernSfx::Play(ModernSfx::kWallHit, at, 1.0f, 0);
+    s_ricochetSeed ^= s_ricochetSeed << 13; s_ricochetSeed ^= s_ricochetSeed >> 17; s_ricochetSeed ^= s_ricochetSeed << 5;
+    if (s_ricochetSeed % 4 == 0) ModernSfx::Play(ModernSfx::kRicochet, at, 1.0f, 0.02f);
 }
 void HitFlags(const Hit& hit) {
     bool zombie=hit.enemy && (hit.enemy->id==ENEMY_ZOMBIE || hit.enemy->id==ENEMY_ZOMBIE_NAKED || hit.enemy->id==ENEMY_ZOMBIE_VARIANT);
@@ -239,6 +262,7 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
         muzzle=s_shotgun.muzzle;direction=s_shotgun.direction;range=s_shotgun.range;
     } else {
         if (!FireRay(weaponId,&muzzle,&direction,&range)) return NULL;
+        if (weaponId!=3 || g_playerEntity.animation_frame_id==5) ModernReticle::Fired(weaponId);
         if (weaponId==3 && g_playerEntity.animation_frame_id==5) {
             s_shotgun={true,g_stageId,g_roomId,muzzle,direction,range,s_pitch};
             ModernGameplayTest_OnShotLaunch();
@@ -246,7 +270,10 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
     }
     Hit hit={NULL,range,-1};
     Vec3 hitDir=direction;
-    if (weaponId!=3) hit=Trace(muzzle,direction,range);
+    if (weaponId!=3) {
+        hit=Trace(muzzle,direction,range);
+        if (!hit.enemy && hit.distance<range && BulletWeapon(weaponId)) WallImpact(muzzle,direction,hit.distance,true);
+    }
     if (weaponId==3) {
         // The original blast has three damage passes (frames 5, 7, 9).
         // Give each pass a different strip of the shot cone: centre, left,
@@ -260,6 +287,9 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
         for (int pellet=-1;pellet<=1;++pellet) {
             Vec3 pelletDir=Unit(direction+side*spread+vertical*(pellet*0.026f));
             Hit sample=Trace(muzzle,pelletDir,range);
+            // the first pass is the whole blast leaving the barrel
+            if (!sample.enemy && sample.distance<range && g_playerEntity.animation_frame_id==5)
+                WallImpact(muzzle,pelletDir,sample.distance,pellet==0);
             bool damageable=sample.enemy && sample.enemy->hit_state==0;
             if (sample.enemy) {
                 // every pellet that lands bleeds, whichever one deals the damage
@@ -281,6 +311,27 @@ Entity* ModernAim_SelectTarget(unsigned int weaponId) {
     dbg_printf("[modern-aim] shot weapon=%u enemy=%d joint=%d distance=%.0f flags=%02X\n",
         weaponId,hit.enemy?(int)(hit.enemy-g_EnemiesList):-1,hit.part,hit.distance,g_playerEntity.flags);
     return hit.enemy;
+}
+void ModernAim_EmptyRoomShot(unsigned int weaponId) {
+    // apply_weapon_damage returns before target selection when the room has
+    // no enemies; the round still strikes the room.
+    if (!ModernAim_Active() || !BulletWeapon(weaponId)) return;
+    if (weaponId==3 && g_playerEntity.animation_frame_id!=5) return;
+    Vec3 muzzle,direction;float range;
+    if (!FireRay(weaponId,&muzzle,&direction,&range)) return;
+    ModernReticle::Fired(weaponId);
+    if (weaponId!=3) {
+        Hit hit=Trace(muzzle,direction,range);
+        if (hit.distance<range) WallImpact(muzzle,direction,hit.distance,true);
+        return;
+    }
+    Vec3 side=Unit(Cross(direction,{0,1,0})),vertical=Unit(Cross(side,direction));
+    for (int pellet=-1;pellet<=1;++pellet) {
+        Vec3 pelletDir=Unit(direction+vertical*(pellet*0.026f));
+        Hit hit=Trace(muzzle,pelletDir,range);
+        if (hit.distance<range) WallImpact(muzzle,pelletDir,hit.distance,pellet==0);
+    }
+    (void)side;
 }
 void ModernAim_RegisterEffect(int slot,const unsigned char* phases,unsigned int count) {
     if (slot<0 || slot>=64) return;
@@ -331,6 +382,7 @@ void ModernAim_RegisterEffect(int slot,const unsigned char* phases,unsigned int 
     VECTOR rotated;ApplyMatrix(&flight.launch,&offset,&rotated);
     flight.launch.t[0]=(int)muzzle.x-rotated.x;flight.launch.t[1]=(int)muzzle.y-rotated.y;flight.launch.t[2]=(int)muzzle.z-rotated.z;
     effect.spriteInfo=(int)&flight.launch;
+    ModernReticle::Fired(g_playerEntity.equippedWeaponId);
     effect.posX=(short)muzzle.x;effect.posY=(short)muzzle.y;effect.posZ=(short)muzzle.z;
     flight.traceSteps=0;flight.previous=muzzle;flight.stage=g_stageId;flight.room=g_roomId;flight.active=true;
     dbg_printf("[modern-aim] launch slot=%d weapon=%u origin=(%.0f,%.0f,%.0f) direction=(%.3f,%.3f,%.3f)\n",slot,g_playerEntity.equippedWeaponId,muzzle.x,muzzle.y,muzzle.z,direction.x,direction.y,direction.z);
@@ -365,6 +417,25 @@ int ModernAim_StepEffect(int slot,unsigned int weaponId) {
 }
 void ModernAim_DrawReticle(void) {
     if (!ModernAim_Active()) return;
+    if (ModernReticle::Enabled()) {
+        // The renderer draws the reticle where this point projects (the
+        // camera's centre ray), and the laser runs from the muzzle to it.
+        unsigned int weapon=g_playerEntity.equippedWeaponId;
+        Vec3 muzzle,direction;float limit;Hit sight={NULL,0,-1};
+        if (!FireRay(weapon,&muzzle,&direction,&limit,&sight)) return;
+        Vec3 point=muzzle+direction*(limit-20.0f);
+        float p[3]={point.x,point.y,point.z};
+        ModernReticle::Aim(weapon,p,sight.enemy!=NULL,(g_playerEntity.directionAngle&4095)*(2*kPi/4096),s_pitch);
+        if (ModernReticle::LaserEnabled() && weapon!=6) {
+            // the beam stops on whatever blocks the barrel (a door frame
+            // between the gun and the reticle point takes the round too)
+            Hit block=Trace(muzzle,direction,limit,true);
+            Vec3 end=muzzle+direction*(block.distance<limit-20.0f ? block.distance : limit-20.0f);
+            float from[3]={muzzle.x,muzzle.y,muzzle.z},to[3]={end.x,end.y,end.z};
+            ModernFx::Laser(from,to);
+        }
+        return;
+    }
     // Game-space centre agrees with the modern camera's centre ray in both
     // 4:3 and native-wide presentation. Queue above the scene through draw_rect.
     auto bar=[](int x,int y,int w,int h) {

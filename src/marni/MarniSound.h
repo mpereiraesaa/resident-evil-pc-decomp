@@ -62,6 +62,14 @@ void UpdateSoundFade(int steps);
 void InitializeSoundSystem(void);
 void CleanupSoundManagerResources(void);
 
+// Port addition (no original address): fire-and-forget voices outside the 80
+// game banks, for the modern-gameplay sounds ModernSfx synthesises (impacts,
+// casings, ricochets). The game fills its banks, so these never take one.
+// `pcm` is mono signed 16-bit at `rate` and must stay valid until the sound
+// ends; gain is linear (1 = full scale), pan -1 left .. 1 right. When every
+// voice is busy the oldest one is cut.
+void PortSfx_Play(const short* pcm, unsigned int frames, int rate, float gain, float pan);
+
 // Async callbacks
 void getCurSndStat(void);
 void setCurSndPan(void);

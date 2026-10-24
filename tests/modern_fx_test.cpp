@@ -1,5 +1,6 @@
 // ModernFx: blood lands on the floor and on walls, wounds ride their joint,
-// explosions leave a scorch mark, and enemy types bleed the right colour.
+// explosions leave a scorch mark, enemy types bleed the right colour,
+// casings bounce and settle, and the laser sight is drawn for one frame.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/modern_fx_test.cpp -Wl,--gc-sections -o build/test-modern-fx
 #include "../src/game/ModernFx.cpp"
@@ -116,6 +117,71 @@ static void TestPausedFrameHoldsState() {
     assert(ModernFx::GetStats().particles == alive && ModernFx::GetStats().landed == 0);
 }
 
+static int s_landedCalls = 0;
+static float s_landedAt[3];
+static bool s_landedShell = false;
+static void Landed(const float p[3], bool shell, float) {
+    ++s_landedCalls; s_landedShell = shell;
+    for (int k = 0; k < 3; ++k) s_landedAt[k] = p[k];
+}
+
+static void TestCasingBouncesAndSettles() {
+    ModernFx::ClearAll();
+    s_wall = false;
+    ModernFx::SetCasingLanded(Landed);
+    const float p[3] = {0, -2200, 3000}, v[3] = {1200, -1500, 0};
+    ModernFx::Casing(p, v, false, 0.0f);
+    Run(3.0f);
+    assert(s_landedCalls == 1 && !s_landedShell);           // one landing call, however many bounces
+    assert(std::fabs(s_landedAt[1]) < 2 && s_landedAt[0] > 500);
+    std::vector<ModernFx::ViewQuad> q = Quads();
+    assert(q.size() == 1);                                   // still lying there
+    float c[3]; QuadCentre(q[0], c);
+    Run(0.5f);
+    std::vector<ModernFx::ViewQuad> later = Quads();
+    float c2[3]; QuadCentre(later[0], c2);
+    assert(std::fabs(c2[0] - c[0]) < 0.01f && std::fabs(c2[1] - c[1]) < 0.01f && c[1] > -3);   // at rest on the floor
+    assert(q[0].rgba[0] > q[0].rgba[2]);                    // brass
+    ModernFx::Casing(p, v, true, 0.0f);
+    Run(3.0f);
+    assert(s_landedCalls == 2 && s_landedShell);
+    Run(4.0f);
+    assert(Quads().empty());                                 // they do not stay forever
+    ModernFx::SetCasingLanded(nullptr);
+}
+
+static void TestLaserDrawsOneFrame() {
+    ModernFx::ClearAll();
+    const float from[3] = {200, -1500, 1500}, to[3] = {0, -1500, 6000};
+    ModernFx::Laser(from, to);
+    ModernFx::SetPixelScale(0, 10);
+    assert(Quads().empty());                                 // no screen scale yet: nothing
+    ModernFx::Laser(from, to);
+    ModernFx::SetPixelScale(1.0f / 1000.0f, 10);
+    std::vector<ModernFx::ViewQuad> q = Quads();
+    assert(q.size() == 3);                                   // beam, halo, core
+    for (auto& v : q) assert(v.blend == ModernFx::kAdd);
+    float c[3]; QuadCentre(q[2], c);
+    assert(c[2] < 6000 && c[2] > 5990);                      // the dot sits just off the surface
+    const float halo = q[1].v[1][0] - q[1].v[0][0];
+    assert(std::fabs(halo - 11.0f * c[2] / 1000.0f) < 0.5f);  // 11 px at any depth
+    assert(Quads().empty());                                 // gone unless redrawn
+    // a muzzle behind the near plane is clipped, not dropped
+    const float behind[3] = {0, -1500, 5};
+    ModernFx::Laser(behind, to);
+    q = Quads();
+    assert(q.size() == 3 && q[0].v[0][2] >= 10.0f);
+}
+
+static void TestWallDust() {
+    ModernFx::ClearAll();
+    const float p[3] = {0, -1500, 5000}, n[3] = {0, 0, -1};
+    ModernFx::Dust(p, n, 1.0f);
+    assert(ModernFx::GetStats().spawned >= 9);
+    Run(1.5f);
+    assert(Quads().empty());
+}
+
 int main() {
     TestBloodColours();
     TestBloodLandsOnFloor();
@@ -123,6 +189,9 @@ int main() {
     TestWoundFollowsJoint();
     TestExplosionScorch();
     TestPausedFrameHoldsState();
+    TestCasingBouncesAndSettles();
+    TestLaserDrawsOneFrame();
+    TestWallDust();
     std::printf("modern_fx_test: ok\n");
     return 0;
 }

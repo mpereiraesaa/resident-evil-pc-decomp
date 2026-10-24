@@ -167,6 +167,8 @@
     <ClCompile Include="src\game\ModernAim.cpp" />
     <ClCompile Include="src\game\ModernFx.cpp" />
     <ClCompile Include="src\game\ModernFxEffects.cpp" />
+    <ClCompile Include="src\game\ModernReticle.cpp" />
+    <ClCompile Include="src\game\ModernSfx.cpp" />
     <ClCompile Include="src\game\HitReaction.cpp" />
     <ClCompile Include="src\game\ModernStairs.cpp" />
     <ClCompile Include="src\game\ModernLayout.cpp" />

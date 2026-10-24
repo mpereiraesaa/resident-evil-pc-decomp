@@ -54,7 +54,7 @@ const float kBloodRGB[4][3] = {
     {0.42f, 0.36f, 0.08f},   // yellow (insects, plants)
 };
 
-enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32 };
+enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32, kRest = 64, kShell = 128, kLanded = 256 };
 
 struct Particle {
     V3 p, v;
@@ -92,6 +92,12 @@ int s_partCursor = 0, s_decalCursor = 0;
 float s_time = 0;
 float s_ambient[3] = {1, 1, 1};
 Stats s_stats = {};
+
+void (*s_casingLanded)(const float p[3], bool shell, float speed) = nullptr;
+
+struct Beam { V3 a, b; bool alive; };
+Beam s_beam = {};
+float s_unitsPerPixel = 0, s_nearZ = 1;
 
 struct PendingPool { Entity* ent; int color; float floorY, at; bool alive; };
 PendingPool s_pools[16];
@@ -376,6 +382,7 @@ void ClearAll() {
     for (auto& d : s_decals) d.alive = false;
     for (auto& e : s_emit) e.alive = false;
     for (auto& q : s_pools) q.alive = false;
+    s_beam.alive = false;
     s_stats = {};
 }
 
@@ -734,6 +741,30 @@ void Frame(float dt) {
         q.p = q.p + q.v * dt;
         q.rot += q.spin * dt;
         if (!(q.flags & (kSplat | kBounce))) continue;
+        if (q.flags & kRest) {
+            // casings: bounce on whatever is below, tell ModernSfx once, settle
+            V3 step = q.p - prev;
+            float len = Len(step), t = len;
+            if (len > 0.5f) {
+                V3 dir = step * (1.0f / len);
+                float o[3] = {prev.x, prev.y, prev.z}, dd[3] = {dir.x, dir.y, dir.z};
+                t = Room3D_Raycast(o, dd, len, 0);
+            }
+            bool contact = t < len || q.p.y >= q.floorY;
+            if (!contact) continue;
+            if (t < len) { q.p = prev + (q.p - prev) * (t / len); q.floorY = std::fmin(q.floorY, q.p.y); }
+            else q.p.y = q.floorY;
+            const float speed = Len(q.v);
+            if (!(q.flags & kLanded)) {
+                q.flags |= kLanded;
+                if (s_casingLanded) { float at[3] = {q.p.x, q.p.y, q.p.z}; s_casingLanded(at, (q.flags & kShell) != 0, speed); }
+            }
+            q.p.y -= 1;
+            q.v = {q.v.x * 0.55f + Rnd(-60, 60), -std::fabs(q.v.y) * 0.38f, q.v.z * 0.55f + Rnd(-60, 60)};
+            q.spin *= 0.6f;
+            if (std::fabs(q.v.y) < 220) { q.v = {0, 0, 0}; q.gravity = 0; q.spin = 0; q.flags &= ~kBounce; }
+            continue;
+        }
         // surfaces: modern room mesh first, then the floor plane
         V3 step = q.p - prev;
         float len = Len(step);
@@ -771,6 +802,54 @@ void Frame(float dt) {
     }
 }
 
+void Casing(const float p[3], const float v[3], bool shell, float floorY) {
+    if (!Enabled()) return;
+    Particle& q = NewParticle();
+    q.p = {p[0], p[1], p[2]}; q.v = {v[0], v[1], v[2]};
+    q.life = 6.0f; q.size0 = q.size1 = shell ? 30.0f : 18.0f;
+    q.rot = Rnd(0, 6.28f); q.spin = Rnd(-25, 25);
+    const float brass[3] = {0.95f, 0.72f, 0.32f}, hull[3] = {0.62f, 0.09f, 0.07f};
+    SetColor(q.c0, shell ? hull : brass, 1); SetColor(q.c1, shell ? hull : brass, 1);
+    q.a0 = q.a1 = 1; q.drag = 0.15f; q.gravity = 1;
+    q.floorY = floorY; q.cell = kDroplet; q.blend = kAlpha; q.flags = kBounce | kRest | (shell ? kShell : 0);
+    s_stats.spawned++;
+}
+
+void SetCasingLanded(void (*fn)(const float p[3], bool shell, float speed)) { s_casingLanded = fn; }
+
+void Dust(const float p[3], const float n[3], float power) {
+    if (!Enabled()) return;
+    V3 at = {p[0], p[1], p[2]}, nn = Unit(V3{n[0], n[1], n[2]});
+    const int puffs = 2 + (int)(power * 2);
+    for (int i = 0; i < puffs; ++i) {
+        Particle& q = NewParticle();
+        q.p = at + nn * 10.0f; q.v = Cone(nn, 0.5f) * Rnd(150, 400) * power;
+        q.life = Rnd(0.5f, 0.9f); q.size0 = Rnd(25, 40); q.size1 = Rnd(110, 170) * power;
+        const float grey = Rnd(0.55f, 0.7f);
+        q.c0[0] = grey; q.c0[1] = grey * 0.96f; q.c0[2] = grey * 0.9f;
+        SetColor(q.c1, q.c0, 1);
+        q.a0 = Rnd(0.35f, 0.5f); q.a1 = 0; q.drag = 3.5f; q.gravity = 0.03f;
+        q.floorY = 1e9f; q.cell = kSmoke; q.blend = kAlpha; q.flags = kGrow;
+        s_stats.spawned++;
+    }
+    for (int i = 0; i < 5; ++i) {   // grit
+        Particle& q = NewParticle();
+        q.p = at + nn * 6.0f; q.v = Cone(nn, 0.7f) * Rnd(600, 1400);
+        q.life = Rnd(0.3f, 0.6f); q.size0 = q.size1 = Rnd(3, 6);
+        q.c0[0] = q.c1[0] = 0.5f; q.c0[1] = q.c1[1] = 0.47f; q.c0[2] = q.c1[2] = 0.42f;
+        q.a0 = 1; q.a1 = 0.6f; q.drag = 1.0f; q.gravity = 1;
+        q.floorY = 1e9f; q.cell = kDroplet; q.blend = kAlpha; q.flags = 0;
+        s_stats.spawned++;
+    }
+}
+
+void Laser(const float from[3], const float to[3]) {
+    if (!Enabled()) return;
+    s_beam = {{from[0], from[1], from[2]}, {to[0], to[1], to[2]}, true};
+}
+
+void SetPixelScale(float unitsPerPixel, float nearZ) { s_unitsPerPixel = unitsPerPixel; s_nearZ = nearZ; }
+
 // ----------------------------------------------------------------- collect --
 void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
     if (!Enabled()) return;
@@ -780,6 +859,47 @@ void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
     auto viewDir = [&](V3 v) { return V3{A[0] * v.x + A[1] * v.y + A[2] * v.z,
                                          A[3] * v.x + A[4] * v.y + A[5] * v.z,
                                          A[6] * v.x + A[7] * v.y + A[8] * v.z}; };
+    if (s_beam.alive && s_unitsPerPixel > 0) {
+        s_beam.alive = false;
+        V3 a = view(s_beam.a), b = view(s_beam.b);
+        const float zMin = s_nearZ * 1.05f;
+        if (b.z > zMin) {
+            if (a.z < zMin) a = b + (a - b) * ((b.z - zMin) / (b.z - a.z));
+            // the dot sits just off the surface, toward the eye
+            V3 dot = b * (1 - 6.0f / b.z);
+            const float sa[2] = {a.x / a.z, a.y / a.z}, sb[2] = {dot.x / dot.z, dot.y / dot.z};
+            float ex = sb[0] - sa[0], ey = sb[1] - sa[1];
+            const float el = std::sqrt(ex * ex + ey * ey);
+            float uv[4][2];
+            CellUV(kGlow, uv);
+            const float uc = 0.5f * (uv[0][0] + uv[1][0]), v0 = uv[0][1], v1 = uv[2][1];
+            if (el > 1e-6f) {
+                ex /= el; ey /= el;
+                const float wa = 1.6f * s_unitsPerPixel * a.z, wb = 1.6f * s_unitsPerPixel * dot.z;
+                const V3 na = {-ey * wa, ex * wa, 0}, nb = {-ey * wb, ex * wb, 0};
+                const V3 corners[4] = {a - na, dot - nb, dot + nb, a + na};
+                ViewQuad vq;
+                for (int k = 0; k < 4; ++k) { vq.v[k][0] = corners[k].x; vq.v[k][1] = corners[k].y; vq.v[k][2] = corners[k].z; }
+                vq.uv[0][0] = vq.uv[1][0] = vq.uv[2][0] = vq.uv[3][0] = uc;
+                vq.uv[0][1] = vq.uv[1][1] = v0; vq.uv[2][1] = vq.uv[3][1] = v1;
+                vq.rgba[0] = 0.55f; vq.rgba[1] = 0.04f; vq.rgba[2] = 0.03f; vq.rgba[3] = 1;
+                vq.blend = kAdd;
+                out.push_back(vq);
+            }
+            // dot: a red halo and a hot core, pixel-sized at any distance
+            const float sizes[2] = {11, 3.5f}, rgb[2][3] = {{0.8f, 0.05f, 0.03f}, {1.0f, 0.55f, 0.45f}};
+            for (int k = 0; k < 2; ++k) {
+                const float h = 0.5f * sizes[k] * s_unitsPerPixel * dot.z;
+                const V3 c[4] = {dot + V3{-h, -h, 0}, dot + V3{h, -h, 0}, dot + V3{h, h, 0}, dot + V3{-h, h, 0}};
+                ViewQuad vq;
+                for (int i = 0; i < 4; ++i) { vq.v[i][0] = c[i].x; vq.v[i][1] = c[i].y; vq.v[i][2] = c[i].z; }
+                CellUV(kGlow, vq.uv);
+                vq.rgba[0] = rgb[k][0]; vq.rgba[1] = rgb[k][1]; vq.rgba[2] = rgb[k][2]; vq.rgba[3] = 1;
+                vq.blend = kAdd;
+                out.push_back(vq);
+            }
+        }
+    }
     for (const auto& q : s_parts) {
         if (!q.alive) continue;
         float t = q.age / q.life;

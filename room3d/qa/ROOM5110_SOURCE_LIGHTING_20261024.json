@@ -1,0 +1,353 @@
+{
+  "status": "private 26-source rig; native review pending",
+  "owner_obj_sha256": "2723cd0a9066e7b6dad2d9d996fe64e1ab702fd8db297eecd010af6a064cc7b3",
+  "original_art": [
+    {
+      "pak": "assets/USA/Stage5/RC5110.pak",
+      "sha256": "ad13a5596d149d8fc558d89d8650be8391e363b4db8f90e05d324d01ff1daa7e",
+      "rgb_sha256": "0fc0cadbb7827a0ba8d0ac4da14039e48ccfa6a48929a332afe94876e82e27b2"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5111.pak",
+      "sha256": "9964d2a7f9be7aa7dda4521589497d1e0f0de594f06b4ab88d9b6bab2c302863",
+      "rgb_sha256": "415e4f53a985a04235b8badbc8ee4d79c15d9751f549bf4c712274ec4821c3ba"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5112.pak",
+      "sha256": "7b9b47f352ce738a98d050c5638c3693f7bc559161ca7fb90d6693df5fe226c6",
+      "rgb_sha256": "b4ddfb4e2149e6f0f7e81a4d4b19055e860667bda842c95cb23c4e7fbb467d4a"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5113.pak",
+      "sha256": "44f175b143b5f7bef070599ff4a6124c2a75659d37c3602464816967d0b9392b",
+      "rgb_sha256": "aeb510dba9a6aafb7f2009cb3c9509336af239c2abd536986045630ff328e654"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5114.pak",
+      "sha256": "d556190ede89ce41dfc41d3eab1ea10a021645c6c0c48d2b35259714508e2608",
+      "rgb_sha256": "28191d0cf8c80378f41ca270fb6c8ab5a94bfb3523e489269eab32c9a58735fd"
+    },
+    {
+      "pak": "assets/USA/Stage5/RC5115.pak",
+      "sha256": "b43062d173bc701a1b8a84f4ebc8c2ac0742d7c6bb318fded7770cfad9b06b20",
+      "rgb_sha256": "13db888d701edff9475f506ce87438b5944e08de6607f76e50ca0b436d4aafbf"
+    }
+  ],
+  "surface_samples": [
+    {
+      "ref": "object.68.red.0",
+      "owner": "object.68",
+      "material": "glow.red",
+      "triangle": 13282,
+      "source": [
+        16600.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.68.red.1",
+      "owner": "object.68",
+      "material": "glow.red",
+      "triangle": 13282,
+      "source": [
+        16530.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.68.red.2",
+      "owner": "object.68",
+      "material": "glow.red",
+      "triangle": 13284,
+      "source": [
+        16670.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.68.red.3",
+      "owner": "object.68",
+      "material": "glow.red",
+      "triangle": 13280,
+      "source": [
+        16600.0,
+        -7960.0,
+        4880.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.68.red.4",
+      "owner": "object.68",
+      "material": "glow.red",
+      "triangle": 13284,
+      "source": [
+        16600.0,
+        -7960.0,
+        5020.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.71.red.0",
+      "owner": "object.71",
+      "material": "glow.red",
+      "triangle": 13462,
+      "source": [
+        9400.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.71.red.1",
+      "owner": "object.71",
+      "material": "glow.red",
+      "triangle": 13462,
+      "source": [
+        9330.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.71.red.2",
+      "owner": "object.71",
+      "material": "glow.red",
+      "triangle": 13464,
+      "source": [
+        9470.0,
+        -7960.0,
+        4950.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.71.red.3",
+      "owner": "object.71",
+      "material": "glow.red",
+      "triangle": 13460,
+      "source": [
+        9400.0,
+        -7960.0,
+        4880.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.71.red.4",
+      "owner": "object.71",
+      "material": "glow.red",
+      "triangle": 13464,
+      "source": [
+        9400.0,
+        -7960.0,
+        5020.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.1.aqua.0",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 4322,
+      "source": [
+        10525.0,
+        -4425.0,
+        15800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.1.aqua.1",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 4322,
+      "source": [
+        10600.0,
+        -4425.0,
+        15800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.1.aqua.2",
+      "owner": "object.1",
+      "material": "glow.green",
+      "triangle": 4322,
+      "source": [
+        10675.0,
+        -4425.0,
+        15800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.aqua.0",
+      "owner": "object.3",
+      "material": "glow.green",
+      "triangle": 4402,
+      "source": [
+        14525.0,
+        -4425.0,
+        15800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.aqua.1",
+      "owner": "object.3",
+      "material": "glow.green",
+      "triangle": 4402,
+      "source": [
+        14600.0,
+        -4425.0,
+        15800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.aqua.2",
+      "owner": "object.3",
+      "material": "glow.green",
+      "triangle": 4402,
+      "source": [
+        14675.0,
+        -4425.0,
+        15800.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.5.sign.0",
+      "owner": "object.5",
+      "material": "glow",
+      "triangle": 4435,
+      "source": [
+        12300.0,
+        -4510.0,
+        16136.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.5.sign.1",
+      "owner": "object.5",
+      "material": "glow",
+      "triangle": 4434,
+      "source": [
+        12550.0,
+        -4510.0,
+        16136.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.5.sign.2",
+      "owner": "object.5",
+      "material": "glow",
+      "triangle": 4434,
+      "source": [
+        12800.0,
+        -4510.0,
+        16136.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.7.reader",
+      "owner": "object.7",
+      "material": "glow.green",
+      "triangle": 4466,
+      "source": [
+        14950.0,
+        -1910.0,
+        16170.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.48.screen.0",
+      "owner": "object.48",
+      "material": "glass_dark.green",
+      "triangle": 12024,
+      "source": [
+        6800.0,
+        -1750.0,
+        4560.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.48.screen.1",
+      "owner": "object.48",
+      "material": "glass_dark.green",
+      "triangle": 12029,
+      "source": [
+        7150.0,
+        -1750.0,
+        4560.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.48.screen.2",
+      "owner": "object.48",
+      "material": "glass_dark.green",
+      "triangle": 12028,
+      "source": [
+        7500.0,
+        -1750.0,
+        4560.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.58.screen.0",
+      "owner": "object.58",
+      "material": "glass_dark.green",
+      "triangle": 12713,
+      "source": [
+        19100.0,
+        -1640.0,
+        8570.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.58.screen.1",
+      "owner": "object.58",
+      "material": "glass_dark.green",
+      "triangle": 12713,
+      "source": [
+        19230.0,
+        -1640.0,
+        8570.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.58.screen.2",
+      "owner": "object.58",
+      "material": "glass_dark.green",
+      "triangle": 12712,
+      "source": [
+        19360.0,
+        -1640.0,
+        8570.0
+      ],
+      "source_offset": 2.0
+    }
+  ],
+  "profile_sha256": "2f5abc3f4af72cede61865b971c8ebeb23978c5b58055485b404a1b4aa070224",
+  "lights_sha256": "5cae6a7f038c155e2a29234cf76cbfe452e1895c6a840300ea3df869312da653",
+  "aliases_equal": true
+}

@@ -1,0 +1,24 @@
+{
+  "status": "private isolated V4 shield binding; native and full-room gates open",
+  "branch": "room3d/10c0-shield-v4-promote",
+  "parent_main_sha": "907c7e77",
+  "asset": "assets/room3d-models/sculpt-greenhouse-shield-v4.npz",
+  "asset_sha256": "a0cde639eaed597f2206e93f6255b9e964b03fd6f45c6ea3cb00a6ed0239c4da",
+  "reading_sha256": {
+    "ROOM10C0": "ab021b8467ebef9961d5837381689dc6f3704fb2fc5b3e331d2dd459d2e7b4ff",
+    "ROOM60C0": "b981fecd3f3a3c137c96fb0e25db753d33d9e357a758bef9363dfc9609dc0f82"
+  },
+  "projected_obj_sha256": {
+    "ROOM10C0": "df6a0281771d9a244e796a1c79be8c147993f0e13dbd2e965c258bf693568468",
+    "ROOM60C0": "4de56785e9f731bc59b69590f975127c51e73301fe789c38f5da371c68707cb0"
+  },
+  "projection_sha256": "365dbb9578149126689447bfa49f33a521fee413292eac1681d1a62f681f4470",
+  "geometry_review": "27,904 base triangles per visit, below the Room3D limit. Original camera 3 and shield close camera 5 previews show the V4 shield behind the aquarium; its pale boss and pointed outline read. New object.2 library_mesh passes every geometry audit check. Five older greenhouse objects fail the full-room audit.",
+  "lighting_cache": "room-v1-e014a241-73789c81.bin",
+  "remaining": [
+    "Review native fixed camera 3 and 5, free aquarium views, both visits and actors.",
+    "Verify the glass layer and gameplay armor-key interaction remain visible and functional.",
+    "Full-room material and five old-object geometry findings remain separate from this sculpt component.",
+    "Merge to current main only after tests, Windows build and exact install verification."
+  ]
+}

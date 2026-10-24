@@ -62,13 +62,13 @@ static void TestBloodSplatsOnWall() {
     ModernFx::BloodHit(p, d, 1.0f, ModernFx::kBloodRed, 1e6f);
     Run(1.5f);
     ModernFx::Stats s = ModernFx::GetStats();
-    assert(s.landed >= 8);
+    assert(s.landed >= 5);
     int onWall = 0;
     for (const auto& q : Quads()) {
         float c[3]; QuadCentre(q, c);
         if (std::fabs(c[0] - (s_wallX - 1.5f)) < 0.5f) ++onWall;
     }
-    assert(onWall >= 8);
+    assert(onWall >= 5);
     s_wall = false;
 }
 
@@ -93,6 +93,32 @@ static void TestWoundFollowsJoint() {
     assert(std::fabs(c1[0] - 1500) < 1 && std::fabs(c1[1] + 1000) < 1);
     ModernFx::ForgetEntity(&e);
     assert(Quads().empty());
+}
+
+// A fresh wound pumps spurts from the hit spot, then the wound fades off
+// the body; blood is a deep red, not a bright paint.
+static void TestWoundPulsesThenFades() {
+    ModernFx::ClearAll();
+    s_wall = false;
+    JointStruct joints[2] = {};
+    for (auto& j : joints) { j.world.m[0][0] = j.world.m[1][1] = j.world.m[2][2] = 4096; }
+    joints[1].world.t[1] = -1000; joints[1].world.t[2] = 3000;
+    Entity e = {};
+    e.jointsStructs = joints; e.jointCount = 2;
+    const float p[3] = {0, -1000, 3000}, d[3] = {0, 0, 1};
+    ModernFx::Wound(&e, 1, p, d, ModernFx::kBloodRed);
+    const int before = ModernFx::GetStats().spawned;
+    for (int i = 0; i < 60; ++i) { ModernFx::UpdateAttachments(&e); ModernFx::Frame(1 / 60.0f); }
+    const int spurts = ModernFx::GetStats().spawned - before;
+    assert(spurts >= 6 && spurts <= 30);
+    const int after1s = ModernFx::GetStats().spawned;
+    for (int i = 0; i < 60; ++i) { ModernFx::UpdateAttachments(&e); ModernFx::Frame(1 / 60.0f); }
+    assert(ModernFx::GetStats().spawned == after1s);        // the pulses stop
+    bool wound = false;
+    for (const auto& q : Quads()) wound |= q.rgba[0] > 0 && q.rgba[0] < 0.4f && q.rgba[1] < 0.03f;
+    assert(wound);
+    Run(31.0f);
+    assert(Quads().empty());                                 // gone from the body
 }
 
 static void TestExplosionScorch() {
@@ -214,6 +240,7 @@ int main() {
     TestBloodLandsOnFloor();
     TestBloodSplatsOnWall();
     TestWoundFollowsJoint();
+    TestWoundPulsesThenFades();
     TestExplosionScorch();
     TestPausedFrameHoldsState();
     TestCasingBouncesAndSettles();

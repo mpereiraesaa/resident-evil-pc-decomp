@@ -1,12 +1,12 @@
 {
-  "status": "component binding; unprojected Chris first-visit and Jill return native views passed, projected install-artifact review and full-room gates open",
+  "status": "V4 component source and exact projected native views passed; staged for main and install; full-room gates remain open",
   "branch": "room3d/10f0-sculpt-promote",
   "parent_main_sha": "c6f4b8105a61a24e0a50a76b74b6dbdaf9c1cf6e",
   "asset": "assets/room3d-models/sculpt-bust-10f0-v4.npz",
   "asset_sha256": "fc87d98baf3a44b76846375494ec6cc139fc91f8010b0975f654ef58279e1fb1",
   "reading_sha256": {
-    "ROOM10F0": "496ace22fb22bc45e8c87377962dd514af8840b212531163fb5bb8c994ff2735",
-    "ROOM60F0": "0c10d88f2407aa759e60521fe2a433ef90d05cacfee356271aa8a1b529c1c017"
+    "ROOM10F0": "bf887fefc3bea28c9a05a4beaad52ea4b7cb7c5aeb4a5ae09757084fd9348670",
+    "ROOM60F0": "ea755a35e81d0f1977ad8d6b56994cbff3f48bbb79e3445097f3d37f084488fc"
   },
   "fixed_camera_source": "assets/USA/Stage1/RC10F4.pak",
   "fixed_camera_source_sha256": "26477d063456f0ac84e2427bb24598cc7fbe15f4a2d7d68e03d8b4492f859a3f",
@@ -45,10 +45,30 @@
   "projection_gate": "The initial native fixtures were unprojected builder meshes. The installed rooms contain projected OBJ/proj pairs; exact projected fixtures are being generated and must be rechecked before installation.",
   "other_room_objects_audit_failing": 15,
   "remaining": [
-    "Check exact projected install artifacts in native fixed and free cameras for both visits.",
-    "Additional actor/visit variants and story collision clearance remain for full-room acceptance.",
-    "Both variants and source collision/action clearance.",
-    "The full material/room gate remains open (15 other-object audit failures).",
-    "Install only after tests and Windows build on merged branch."
-  ]
+    "Install exact four projected room aliases and prebuilt lighting cache with verified readback.",
+    "Full-room materials, old-object geometry findings, story collision and all-actor/visit checks remain separate from the sculpt component."
+  ],
+  "projected_obj_sha256": {
+    "ROOM10F0": "22586c96e4145beb9be630a35c19d7c2ca1072241d6fc3592cdc0e7a9c5b5b75",
+    "ROOM60F0": "91ee51fe0f5d4b5fc2fada20639864dd43381a769fc52a51231264cb921ad035"
+  },
+  "lighting_cache": "room-v1-bbc72f37-fa7b93a4.bin",
+  "projected_native": {
+    "ROOM10F0": {
+      "mesh_sha256": "22586c96e4145beb9be630a35c19d7c2ca1072241d6fc3592cdc0e7a9c5b5b75",
+      "passed": true
+    },
+    "ROOM60F0": {
+      "mesh_sha256": "91ee51fe0f5d4b5fc2fada20639864dd43381a769fc52a51231264cb921ad035",
+      "passed": true
+    },
+    "executable_sha256": "9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208",
+    "visual_note": "Final projected fixed and free views checked with Chris first visit and Jill return. The new bust and plinth stay uniformly pale; source art remains on the surrounding walls."
+  },
+  "verification": {
+    "focused_tests": "68 passed after the final reading changes",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed; executable sha256 9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208",
+    "full_suite": "1004 run; one transient return-copy failure during edit now resolved; one unrelated SkinnedEntity_RegisterSlot test-harness linker error reported to owner"
+  }
 }

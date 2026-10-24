@@ -1,12 +1,12 @@
 {
-  "status": "component binding; unprojected Chris first-visit and Jill return native views passed, projected install-artifact review and full-room gates open",
+  "status": "V4 component source and exact projected native views passed; staged for main and install; full-room gates remain open",
   "branch": "room3d/1110-eagle-v4-promote",
   "parent_main_sha": "2d31c24f",
   "asset": "assets/room3d-models/sculpt-eagle-stand-v4.npz",
   "asset_sha256": "1c1fba2e8c37fb2e642961dce5581ab0c58fa001877241a9c133b646979cec02",
   "reading_sha256": {
-    "ROOM1110": "cda2d3372ab747d1cf33ae118fc46f32a4295d063b2aa0110b1a320a76434d01",
-    "ROOM6110": "b578e20ca9c180194ab2af92bd726a010a23509163c35337853582be83fe1b8c"
+    "ROOM1110": "6c70a362d2c30ad1e8ecca70e1dfd09db35d1830d8bea561d22f32375243951b",
+    "ROOM6110": "c4becb25b19efae42bd72b2ed454bf69d4d806ffa8f51367b3b6a51e44373062"
   },
   "built_obj_sha256": {
     "ROOM1110": "0eae1efe0113836a201e2177beb8efcbd490c24b37df207bfe10390ca4a57ff9",
@@ -29,12 +29,36 @@
   "geometry_audit": {
     "ROOM1110_objects": 26,
     "new_eagle_object": "object.0: all checks pass",
-    "other_failing_objects": ["object.3: lamp open edges", "object.4: lamp open edges"]
+    "other_failing_objects": [
+      "object.3: lamp open edges",
+      "object.4: lamp open edges"
+    ]
   },
   "remaining": [
-    "Native fixed and free-camera views with the exact projected install artifacts for ROOM1110 and ROOM6110.",
-    "Verify collision, walk clearance and transition behavior.",
-    "Resolve or accept the two pre-existing lamp mesh audit failures in the full room gate.",
-    "Run focused tests and Windows build on the final current-main branch before main/install."
-  ]
+    "Install exact four projected room aliases and prebuilt lighting cache with verified readback.",
+    "Full-room materials, old-object geometry findings, story collision and all-actor/visit checks remain separate from the sculpt component."
+  ],
+  "projected_obj_sha256": {
+    "ROOM1110": "d5810d167d827e1bf5e692f95e45b8b5e3c968751486d00fc3934c432b1e5a70",
+    "ROOM6110": "c56874cec35560a00fe99dcdbef3fd2a69a075a748c50758cb5e80f9fdcc5393"
+  },
+  "lighting_cache": "room-v1-7f9f0337-21cb3ecf.bin",
+  "projected_native": {
+    "ROOM1110": {
+      "mesh_sha256": "d5810d167d827e1bf5e692f95e45b8b5e3c968751486d00fc3934c432b1e5a70",
+      "passed": true
+    },
+    "ROOM6110": {
+      "mesh_sha256": "c56874cec35560a00fe99dcdbef3fd2a69a075a748c50758cb5e80f9fdcc5393",
+      "passed": true
+    },
+    "executable_sha256": "9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208",
+    "visual_note": "Final projected fixed and free views checked with Chris first visit and Jill return. The V4 eagle is aligned beneath the orb; glow is kept uniformly emissive instead of taking partial camera paint."
+  },
+  "verification": {
+    "focused_tests": "68 passed after the final reading changes",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed; executable sha256 9b44dd570a4c17885eb9522f1571231c7e44daf5c074b50d0282d150acfe8208",
+    "full_suite": "1004 run; one transient return-copy failure during edit now resolved; one unrelated SkinnedEntity_RegisterSlot test-harness linker error reported to owner"
+  }
 }

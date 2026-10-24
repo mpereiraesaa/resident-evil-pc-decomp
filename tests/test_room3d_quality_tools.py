@@ -1886,6 +1886,24 @@ class GalleryFloorDetailTests(unittest.TestCase):
         upright = [f for f in faces['rust.side'] if len({round(p[1]) for p in f}) > 1]
         self.assertEqual(len(upright), 16)                               # the rest of the shell (caps aside)
 
+    def test_twin_strip_is_a_tray_with_two_lit_tubes_only_when_asked(self):
+        strip = '[[object]]\nkind = "strip"\nat = [5000, 6000]\n'
+        _, plain = build(strip)
+        faces = FireboxTests.faces_by_material(plain)
+        self.assertNotIn('steel.fitting', faces)                          # default: the one flat bar
+        _, twin = build(strip + 'style = "twin"\nalong = "z"\n')
+        faces = FireboxTests.faces_by_material(twin)
+        tray = [p for f in faces['steel.fitting'] for p in f]
+        self.assertEqual(round(max(p[2] for p in tray) - min(p[2] for p in tray)), 1500)   # along z, 50 past each end
+        self.assertEqual(round(max(p[0] for p in tray) - min(p[0] for p in tray)), 420)
+        tubes = [p for f in faces['glow'] for p in f]
+        self.assertEqual(sorted({round(p[0] / 100) for p in tubes}), [49, 51])  # two r30 tubes at x 4895 and 5105
+        audit = HallCarvingTests.audit_mesh(self, twin)['object.0']['failures']
+        self.assertNotIn('open-edges', audit)
+        self.assertNotIn('primitive', audit)
+        with self.assertRaises(ValueError):
+            build(strip + 'style = "twin"\nalong = "y"\n')
+
     def test_turned_picture_rug_rotates_about_its_centre_and_must_be_flat(self):
         rug = '[[object]]\nkind = "rug"\nbox = [3000, 4000, 5000, 5000]\n'
         def corners(mesh):      # the rug's extent on the floor

@@ -16,7 +16,7 @@ backdrop = [2, 3]
 # ceiling so the line holds its height on every wall (cams 0-3). Pictures
 # from the HD art (build/texgen/room5020.py): the metal door with its louvre
 # (cam 1), the chest's latch face (cam 2's close-up, rectified by hand) and
-# its grooved south face (cam 0); the red lamp is drawn (a few art pixels).
+# its grooved south face (cam 0); the red lamp is a housing and a lens.
 static_paint = true
 static_gain = 1.8
 door_art = true
@@ -60,6 +60,16 @@ material = "steel.duct"
 texture = "armour-steel"
 tile = 1200
 gain = 1.0
+[[exemplar]]        # the red lamp's housing and the tube fittings: grey steel (cam 1)
+material = "steel.lamp"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
 [[exemplar]]        # the ladder: near-black iron with a brown sheen (cams 0, 2)
 material = "rust"
 texture = "lab-rust"
@@ -101,6 +111,8 @@ crate = [0.40, 0.24, 0.12]
 rust = [0.26, 0.21, 0.17]
 "steel.duct" = [0.62, 0.63, 0.64]
 "steel.lamp" = [0.58, 0.58, 0.57]
+"steel.fitting" = [0.40, 0.41, 0.42]
+"glow.red" = [0.95, 0.15, 0.10]
 "steel.black" = [0.025, 0.025, 0.025]
 
 [lighting]
@@ -116,15 +128,20 @@ top = -4000
 material = "door.lab"
 frame = "concrete.trim"
 art_picture = "gh-labdoor-5020"   # cam 1: plain grey metal leaf, lever handle, louvre low down
-[[object]]          # red lamp over the door
-kind = "box"
-box = [5009, 2340, 5917, 2420]
+[[object]]          # red lamp over the door (cam 1): a grey steel housing and, standing out of
+kind = "box"        # it, the red lens as its own emissive part (Codex's lighting review)
+box = [5009, 2340, 5917, 2400]
 top = -4721
 bottom = -4419
 material = "steel.lamp"
 omit = []
-art_faces = ["north"]
-picture = "gh-redlamp-5020"   # grey housing round a glowing red lens (cam 1)
+[[object]]
+kind = "box"
+box = [5110, 2400, 5816, 2440]
+top = -4660
+bottom = -4480
+material = "glow.red"
+omit = []
 
 [[object]]          # base beneath the original game's independently rendered lid
 kind = "box"
@@ -327,20 +344,34 @@ top = -1340
 bottom = -1007
 material = "steel"
 omit = []
-[[object]]          # fluorescent tubes on the side walls
-kind = "box"
-box = [2436, 4200, 2560, 6800]
-top = -3900
-bottom = -3700
-material = "glow"
+[[object]]          # fluorescent fittings on the side walls (cams 0, 1): a steel housing on
+kind = "box"        # the wall and the lit tube in front of it
+box = [2436, 4150, 2500, 6850]
+top = -3920
+bottom = -3680
+material = "steel.fitting"
 omit = []
 [[object]]
-kind = "box"
-box = [8460, 4200, 8586, 6800]
-top = -3900
-bottom = -3700
+kind = "pipe"
+segments = 16
+from = [2540, -3800, 4200]
+to = [2540, -3800, 6800]
+radius = 40
 material = "glow"
+[[object]]
+kind = "box"
+box = [8522, 4150, 8586, 6850]
+top = -3920
+bottom = -3680
+material = "steel.fitting"
 omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [8482, -3800, 4200]
+to = [8482, -3800, 6800]
+radius = 40
+material = "glow"
 
 [[light]]
 at = [5500, -4200, 7500]

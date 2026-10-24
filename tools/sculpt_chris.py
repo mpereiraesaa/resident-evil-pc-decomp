@@ -588,19 +588,39 @@ def headgear_mesh(emd, gr, uvs, face=None, hang=28.0):
     """The head's triangles off the face page, and (with the sculpted face)
     the ones that hang off it - hair locks, bandana tails - kept exactly as
     the original (one Loop subdivision, on the head joint), or None."""
-    keep = ~head_main_triangles(uvs)
+    main = head_main_triangles(uvs)
+    keep = ~main
     part = emd.parts[HEAD]
     tris = (part["V"] @ gr["bindR"][HEAD].T + gr["bindT"][HEAD])[part["F"]]
     if face is not None:
         P = np.vstack([tris.mean(1), tris[:, 0], tris[:, 1], tris[:, 2]])
         q = closest_on_triangles(P, face["V"][face["F"]])[0]
         d = np.linalg.norm(P - q, axis=1).reshape(4, -1)
-        keep |= d.max(0) > hang
+        # only hair and accessories hang: the original neck is replaced by
+        # the sculpted one, so nothing below the chin is kept
+        uv_main = np.array([x[1] for x in uvs[HEAD]])[main]
+        chin = original_face_landmarks(psx_to_hd(tris[main]), uv_main)["chin"]
+        above = psx_to_hd(tris.mean(1))[:, 1] > chin[1] + 10.0
+        keep |= (d.max(0) > hang) & above
     if not keep.any():
         return None
     other = np.flatnonzero(keep)
     m = proto.keep_part_mesh(emd, HEAD, [tris[t] for t in other], [uvs[HEAD][t] for t in other])
     m["name"] = "headgear"
+    if face is not None:
+        # glasses and caps were made for the flat 1996 face: anything the
+        # sculpted face now covers sits just on its surface instead
+        FV, FF = face["V"], face["F"]
+        q, tri_i, _ = closest_on_triangles(m["V"], FV[FF])
+        n = np.cross(FV[FF[tri_i, 1]] - FV[FF[tri_i, 0]], FV[FF[tri_i, 2]] - FV[FF[tri_i, 0]])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        out = face["V"].mean(0)
+        n *= np.sign(np.einsum("ij,ij->i", n, q - out))[:, None]     # outward from the head's centre
+        depth = np.einsum("ij,ij->i", m["V"] - q, n)
+        inside = depth < 4.0
+        m["V"] = m["V"].copy()
+        m["V"][inside] = q[inside] + n[inside] * 4.0
+        m["N"] = proto.vertex_normals(m["V"], m["F"])
     return m
 
 

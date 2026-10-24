@@ -1,5 +1,5 @@
 {
-  "status": "private source-bound 46-light profile; canonical fixed/free reviewed, capture-free moving/performance pending",
+  "status": "Private source-bound 46-light profile; canonical fixed, free and both capture-free corridor walks reviewed; ready for publication gate",
   "owner_obj_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
   "owner_cameras_sha256": "46fb209ab6b3b6466c936648cb805c9c5faad29c91a452381a5a03fc40f282d4",
   "owner_reading_sha256": "432b872f4d6d29185d1db4dc5cd7bc9b1d3f82afae69e57e163fc6452ae98bb9",
@@ -716,7 +716,34 @@
   },
   "visual_review": "Compared full-size canonical fixed cameras 0-7 against original RC5050-7 art. Cool blue-grey passage is readable; panel sources line up; a source-visible left bounce reproduces the green/yellow EXIT wall pool. Camera6/7 are somewhat brighter than original but preserve the cool industrial mood. Owner geometry/material fidelity and story route are outside this lighting handoff.",
   "remaining": [
-    "Capture-free walked corridor and quiet performance repeat after concurrent owner suite finishes.",
-    "Whole-stage story route and owner full-room acceptance remain open."
-  ]
+    "Whole-stage story route and owner full-room acceptance remain outside this lighting handoff."
+  ],
+  "canonical_chris_moving": {
+    "passed": true,
+    "commands": "10/10",
+    "start_x": 5000,
+    "end_x": 22672,
+    "z": 3400,
+    "mesh_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
+    "executable_sha256": "533293a84ee673d01b117f06d9260bc6b901584684e1d909b362dfe313c41dde",
+    "final_presented": "[profile-frames] ms: p50 16.35 p95 19.54 p99 20.12 max 20.45, over25ms 0/121",
+    "final_gpu": "[gpu-profile] samples=60 total 2.727 max 2.803 ms; setup 0.027 prepass 0.294 room 1.634 models 0.351 fog-low 0.000 fog-composite 0.009 tone 0.183 ui 0.002 smaa 0.226",
+    "final_tick": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:05 game:1 eligible:1 flags:80000000) end=(stage:5 room:05 game:1 eligible:1 flags:80000000) pre_governor_ms=0.445/1.077 governor_render_present_pacing_ms=32.135/34.579 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.580/35.370 session_class_count=808 session_count_saturated=0 session_class_max_ms=(66.407,88.207,0.006,89.321)",
+    "whole_stable_room_max_tick_ms": 89.321,
+    "whole_stable_room_max_tick_scope": "Includes QA room entry, driver commands and movement; settled final tick above is the quiet window."
+  },
+  "canonical_jill_moving": {
+    "passed": true,
+    "commands": "10/10",
+    "start_x": 5000,
+    "end_x": 22622,
+    "z": 3400,
+    "mesh_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
+    "executable_sha256": "533293a84ee673d01b117f06d9260bc6b901584684e1d909b362dfe313c41dde",
+    "final_presented": "[profile-frames] ms: p50 16.61 p95 18.07 p99 18.84 max 19.28, over25ms 0/121",
+    "final_gpu": "[gpu-profile] samples=60 total 2.670 max 2.702 ms; setup 0.025 prepass 0.297 room 1.640 models 0.285 fog-low 0.000 fog-composite 0.007 tone 0.185 ui 0.004 smaa 0.228",
+    "final_tick": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:5 room:05 game:1 eligible:1 flags:80800000) end=(stage:5 room:05 game:1 eligible:1 flags:80800000) pre_governor_ms=0.433/0.832 governor_render_present_pacing_ms=32.481/34.492 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.915/34.928 session_class_count=819 session_count_saturated=0 session_class_max_ms=(68.506,69.399,0.006,69.866)",
+    "whole_stable_room_max_tick_ms": 69.866,
+    "whole_stable_room_max_tick_scope": "Includes QA room entry, driver commands and movement; settled final tick above is the quiet window."
+  }
 }

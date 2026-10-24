@@ -117,6 +117,18 @@ class AuthoredSculptTests(unittest.TestCase):
         self.assertGreaterEqual(m.globe_clearance(V, F), 30)    # no triangle within 30 of the sphere
         self.assertLess(s.stats()['faces'], 12000)
 
+    def test_eagle_v4_head_hooks_down_and_footprint_centres_on_the_foot(self):
+        m = importlib.import_module('sculpt_eagle_stand')
+        s = m.build_v4().validate()
+        V, F, _ = s.arrays()
+        lo, hi = V.min(0), V.max(0)
+        self.assertEqual((lo[0] + hi[0], lo[2] + hi[2]), (0, 0))   # library_mesh centres x/z bounds
+        self.assertEqual(hi[1], 2380)
+        self.assertGreaterEqual(m.globe_clearance(V, F), 30)
+        beak = next(V[np.unique(F[f:f + c])] for n, g, f, c in s.parts if n == 'beak')
+        self.assertLess(beak[:, 1].min(), 2000)                      # the hook's tip points down, below the cere
+        self.assertLess(s.stats()['faces'], 16000)
+
     def test_the_other_sculpts_build(self):
         for module, args in (('sculpt_vase_bearer', ()), ('sculpt_eagle_stand', ()), ('sculpt_birds', ()),
                              ('sculpt_medallion', ()), ('sculpt_shield', ()), ('sculpt_crest', ()), ('sculpt_bust', ('long-hair',)),

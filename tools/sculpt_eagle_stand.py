@@ -143,7 +143,7 @@ def soft_max(a, b, k=40.0):
     return k * math.log(math.exp(a / k) + math.exp(b / k)) if abs(a - b) < 30 * k else max(a, b)
 
 
-def feather(s, name, phi, half_angle, y0, y_tip, r0, r_lip, thick, ridge, lift=0.0, skew=0.0, n=18, flare=60.0):
+def feather(s, name, phi, half_angle, y0, y_tip, r0, r_lip, thick, ridge, lift=0.0, skew=0.0, n=18, flare=60.0, across=5):
     """One carved feather on the goblet: a curved blade following the circle
     of radius r(u) round the vertical axis at azimuth `phi` (0 = the chest,
     +Z), from (y0, r0) up to its apex at `y_tip`, kept outside the globe by
@@ -165,12 +165,20 @@ def feather(s, name, phi, half_angle, y0, y_tip, r0, r_lip, thick, ridge, lift=0
         t = thick * (1 - 0.45 * u)
         rid = ridge * (1 - 0.6 * u)
         pts = []
-        for v in (-1, -0.5, 0, 0.5, 1):                  # inner face
+        if across == 5:                                   # V3: faceted lens
+            inner = (-1, -0.5, 0, 0.5, 1)
+            outer = ((1, 0.0), (0.55, 0.55), (0, 1.0), (-0.55, 0.55), (-1, 0.0))
+            edge = lambda v: 0.35 if abs(v) == 1 else 1.0
+        else:                                             # V4: rounded lens, curved vanes either side of the rachis
+            inner = tuple(np.linspace(-1, 1, across))
+            outer = tuple((v, (1 - abs(v)) ** 1.6) for v in np.linspace(1, -1, across + 2))
+            edge = lambda v: 0.3 + 0.7 * math.sqrt(max(0.0, 1 - v * v))
+        for v in inner:                                   # inner face
             a = c + v * w
             pts.append((r_in * math.sin(a), y, r_in * math.cos(a)))
-        for v, extra in ((1, 0.0), (0.55, 0.55), (0, 1.0), (-0.55, 0.55), (-1, 0.0)):   # outer face, ridge at the rachis
+        for v, extra in outer:                            # outer face, ridge at the rachis
             a = c + v * w
-            rr = r_in + t * (0.35 if abs(v) == 1 else 1.0) + rid * extra
+            rr = r_in + t * edge(v) + rid * extra
             pts.append((rr * math.sin(a), y, rr * math.cos(a)))
         secs.append(np.array(pts))
     s.add(*loft(secs, cap_start=True, cap_end=False), STONE, name)
@@ -305,6 +313,84 @@ def build_v3(tip_y=2380, lip=500, flare=15.0):
     return s
 
 
+# ------------------------------------------------------------------ V4 --
+# Codex's V3 component review (EAGLE_V3_COMPONENT_REVIEW_20261024.md):
+# (1) head_v3 built its "up" as -cross(fwd, X), which points DOWN, so the
+#     beak hooked upward and the brow/eyes/jaw sat on the wrong side;
+# (2) library_mesh centres the x/z footprint bounds, and the V3 beak (z 789)
+#     pushed them 24.7 off the foot. V4 fixes the basis and keeps every part
+#     inside the plinth's +-740 footprint, so `at` is the foot centre again.
+#     It also rounds the feather sections (less faceting), same frame/globe.
+
+def head_v4(s, axis_o=(0.0, 2150.0, 420.0)):
+    """Bowed head on a short neck in front of the globe's south pole,
+    looking forward and down; hooked upper mandible curling DOWN, short lower
+    jaw, brow ridges over the eyes. Inferred carving."""
+    axis_o = np.asarray(axis_o, float)
+    fwd = np.array([0.0, -0.25, 1.0]); fwd /= np.linalg.norm(fwd)
+    side = np.array([1.0, 0, 0])
+    up = np.cross(fwd, side); up /= np.linalg.norm(up)          # (0, 0.97, 0.24): really up
+    assert up[1] > 0.9
+    neck = np.array([[0, axis_o[1] - 150, axis_o[2] - 110], [0, axis_o[1] - 70, axis_o[2] - 50], [0, axis_o[1] - 15, axis_o[2] + 5]])
+    s.add(*tube(neck, [150, 136, 118], 16), STONE, "neck")
+    a = np.linspace(0, 2 * math.pi, 20, endpoint=False)
+    secs = []
+    for t, rx, ry in ((-60, 70, 66), (-25, 108, 100), (25, 124, 112), (85, 116, 100), (140, 90, 80), (178, 62, 62)):
+        c = axis_o + fwd * t
+        secs.append(c + rx * np.cos(a)[:, None] * side + ry * np.sin(a)[:, None] * up)
+    secs.append((axis_o + fwd * 198)[None])
+    s.add(*loft(secs), STONE, "cranium")
+    # Upper mandible: forward from the cere, then curling down and back.
+    base = axis_o + fwd * 150 - up * 8
+    ctrl = np.array([base, base + fwd * 60 + up * 4, base + fwd * 105 - up * 22, base + fwd * 122 - up * 72, base + fwd * 102 - up * 122])
+    path = catmull_rom(ctrl, 14)
+    T, _, _ = frames_along(path)
+    u = np.linspace(0, 1, 14)
+    widths = np.interp(u, [0, 0.4, 0.75, 1], [58, 46, 24, 0])
+    heights = np.interp(u, [0, 0.4, 0.75, 1], [64, 50, 28, 0])
+    secs = []
+    for i in range(14):
+        if widths[i] <= 0:
+            secs.append(path[i][None])
+            continue
+        wx = side - T[i] * (side @ T[i]); wx /= np.linalg.norm(wx)
+        wy = np.cross(T[i], wx)
+        secs.append(path[i] + widths[i] * np.cos(a)[:, None] * wx + heights[i] * np.sin(a)[:, None] * wy)
+    s.add(*loft(secs), STONE, "beak")
+    lower = np.array([base - up * 46 + fwd * 4, base - up * 62 + fwd * 52, base - up * 70 + fwd * 88])
+    s.add(*tube(lower, [40, 28, 0], 10, ellipse=(1.0, 0.6)), STONE, "jaw")
+    for sd in (-1, 1):
+        brow = np.array([axis_o + fwd * 140 + up * 50 + side * sd * 36, axis_o + fwd * 92 + up * 78 + side * sd * 84,
+                         axis_o + fwd * 25 + up * 72 + side * sd * 104])
+        s.add(*tube(brow, [26, 30, 0], 10, ellipse=(1.0, 0.6)), STONE, f"brow{sd}")
+        eye = axis_o + fwd * 86 + up * 34 + side * sd * 98
+        s.add(*ellipsoid(eye, (22, 20, 22), 6, 12), STONE, f"eye{sd}")
+
+
+def wings_v4(s, tip_y=2380, lip=500, flare=15.0):
+    for sd in (-1, 1):
+        for k, (deg, half, dy) in enumerate(((52, 0.36, -30), (88, 0.40, 0), (124, 0.40, -10), (160, 0.36, -45))):
+            feather(s, f"primary{sd}{k}", sd * math.radians(deg), half, 1640, tip_y + dy, 255, lip, 62, 26,
+                    skew=sd * 0.35, flare=flare, n=22, across=7)
+        for k, (deg, half, dy) in enumerate(((70, 0.34, 0), (106, 0.36, 0), (142, 0.36, -15))):
+            feather(s, f"covert{sd}{k}", sd * math.radians(deg), half, 1700, tip_y - 170 + dy, 285, lip - 40, 50, 20,
+                    lift=48, skew=sd * 0.3, n=16, flare=flare * 0.6, across=7)
+        for k, deg in enumerate((62, 92, 122, 152)):
+            feather(s, f"scapular{sd}{k}", sd * math.radians(deg), 0.30, 1620, 2050, 270, 430, 40, 14,
+                    lift=88, skew=sd * 0.25, n=12, flare=0.0, across=7)
+
+
+def build_v4(tip_y=2380, lip=500, flare=15.0, head_at=(0.0, 2150.0, 420.0)):
+    s = Sculpt()
+    plinth_v3(s)
+    stem_v3(s)
+    tail_v3(s)
+    body_v3(s)
+    wings_v4(s, tip_y, lip, flare)
+    head_v4(s, head_at)
+    return s
+
+
 def globe_clearance(V, F):
     """Exact minimum distance from the globe's surface to every triangle
     (negative = penetration), asset units."""
@@ -335,15 +421,15 @@ def globe_clearance(V, F):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--version", type=int, choices=(2, 3), default=3)
+    ap.add_argument("--version", type=int, choices=(2, 3, 4), default=4)
     ap.add_argument("--name")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()
     out = Path(args.out)
-    s = (build_v3() if args.version == 3 else build()).validate()
+    s = {2: build, 3: build_v3, 4: build_v4}[args.version]().validate()
     name = args.name or f"sculpt-eagle-stand-v{args.version}"
-    if args.version == 3:
+    if args.version >= 3:
         V, F, _ = s.arrays()
         print("globe clearance", round(globe_clearance(V, F), 2), "maxY", float(V[:, 1].max()))
     HD = Path(__file__).resolve().parents[4] / "assets/hd-backgrounds"

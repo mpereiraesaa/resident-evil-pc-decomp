@@ -20,9 +20,9 @@ sys.path[:0] = [str(W / "room3d/qa"), str(W / "tools")]
 from ROOM5080_geometry_20261024 import first_hit, geometry
 from room3d_mansion_lighting import collect_sources, export_profile, profile_path
 
-OBJ_SHA = "9433bf73d2f9d8c264fe47acd5a53546f75be1fc3a4be4a272b7a377932cb9a1"
-CAMERAS_SHA = "fe1b379b5b74a327afbd116ce3fac78e428b9e06da07d6eec4c576466612372f"
-READING_SHA = "02ceb583aaad2a7bc80ee6d5bc68635fc039fad747e764ccef6e3760762eb5e2"
+OBJ_SHA = "2efdaa7918f6087b29bba63815209cf0199bb2e3b63da8bcc524abb6a7ebfeeb"
+CAMERAS_SHA = "4c7a70f3d363200eaff10dc3a56b8058326e8e59554b89b8b5e5a82f7d74d766"
+READING_SHA = "b69025ffd4701dead6213c61a363044a7198eddf1439101c3fab4e5f8006d9b6"
 
 
 def sha(path):
@@ -30,7 +30,8 @@ def sha(path):
 
 
 def main():
-    reading = W / "room3d/readings/ROOM50C0.toml"
+    reading = Path(os.environ.get("ROOM50C0_OWNER_READING",
+                                  W / "room3d/readings/ROOM50C0.toml"))
     assert sha(reading) == READING_SHA
     owner = tomllib.loads(reading.read_text())
     assert owner["room"] == "ROOM50C0" and owner["static_paint"] is True
@@ -45,17 +46,18 @@ def main():
     # Sources sit in front of their exact glow surfaces; the first ray hit
     # must be the owner fixture, not a corridor wall or another lamp.
     samples = [
-        ("object.10", "glow.red", [4000, -2250, 16210], [0, 0, -1], [1.0, .25, .12], .24, 1900, 110, 30),
-        ("object.12", "glow.red", [17230, -2050, 25450], [1, 0, 0], [1.0, .25, .12], .24, 1900, 100, 30),
-        ("object.14", "glow.green", [10500, -1100, 13150], [-1, 0, 0], [.35, .75, .53], .13, 2500, 90, 30),
-        ("object.16", "glow.green", [11750, -1100, 30180], [0, 0, 1], [.35, .75, .53], .13, 2500, 90, 50),
+        ("object.5", "flatart.8", [17440, -2000, 27800], [1, 0, 0], [1.0, .91, .73], 1.1, 7000, 150, 28),
+        ("object.12", "glow.red", [4000, -2250, 16210], [0, 0, -1], [1.0, .25, .12], .24, 1900, 110, 30),
+        ("object.14", "glow.red", [17230, -2050, 25450], [1, 0, 0], [1.0, .25, .12], .24, 1900, 100, 30),
+        ("object.16", "glow.green", [10500, -1100, 13150], [-1, 0, 0], [.35, .75, .53], .13, 2500, 90, 30),
+        ("object.18", "glow.green", [11750, -1100, 30180], [0, 0, 1], [.35, .75, .53], .13, 2500, 90, 50),
     ]
     ceilings = [
-        (19, 11600, 6000, -5100), (20, 13600, 6000, -5100),
-        (21, 11600, 12000, -5100), (22, 13600, 12000, -5100),
-        (23, 11600, 18000, -5100), (24, 13600, 18000, -5100),
-        (25, 11600, 23500, -5100), (26, 13600, 23500, -5100),
-        (27, 6000, 17600, -5732), (28, 14000, 27700, -5100),
+        (21, 11600, 6000, -5100), (22, 13600, 6000, -5100),
+        (23, 11600, 12000, -5100), (24, 13600, 12000, -5100),
+        (25, 11600, 18000, -5100), (26, 13600, 18000, -5100),
+        (27, 11600, 23500, -5100), (28, 13600, 23500, -5100),
+        (29, 6000, 17600, -5732), (30, 14000, 27700, -5100),
     ]
     for index, x, z, y in ceilings:
         samples.append((f"object.{index}", "glow", [x, y, z], [0, -1, 0],
@@ -76,12 +78,15 @@ def main():
                           source_offset=offset, surface=surface.tolist()))
 
     profile = W / "room3d/lighting/ROOM50C0.toml"
-    lines = ["# Ten ceiling discs, two alarm buttons and two green EXIT faces.",
+    lines = ["# Ten ceiling discs, two alarms, two EXIT faces and cam7 lift plate.",
              'inherit = "_MANSION"', 'source = "ROOM50C0"',
              'ambient = [0.045, 0.060, 0.067]', 'exposure = 1.50',
              'fog = [0.000001, 0.010, 0.017, 0.019, 0.0]',
              'effects = [0.0, 0.001]', 'fixture_flicker = 0.0',
              'tint = [1.0, 1.0, 1.0]']
+    lines.extend(['', '[[camera_override]]',
+                  'cameras = [0, 1, 2, 3, 4, 5, 6]',
+                  'light_scale = { "object.5" = 0.0 }'])
     for source in virtual:
         lines.extend(["", '[override."' + source["ref"] + '"]', "enabled = false"])
     for light in lights:
@@ -96,7 +101,7 @@ def main():
     (lab / "readings").mkdir(parents=True, exist_ok=True)
     (lab / "readings/ROOM50C0.toml").write_bytes(reading.read_bytes())
     for name in ("room50c0", "room50c1"):
-        dst = lab / "trial-v1/built" / name
+        dst = lab / "trial-v2/built" / name
         dst.mkdir(parents=True, exist_ok=True)
         for src in installed.iterdir():
             if src.is_file() and src.suffix not in (".lights", ".json") and (
@@ -110,9 +115,9 @@ def main():
                 if not target.exists(): os.link(installed / texture, target)
         result = export_profile(profile, lab / "readings", R / "assets", dst / (name + ".lights"))
         assert result["exported_lights"] == len(lights)
-    rig = lab / "trial-v1/built/room50c0/room50c0.lights"
-    assert sha(rig) == sha(lab / "trial-v1/built/room50c1/room50c1.lights")
-    receipt = dict(status="private source-bound trial; owner gate-state hold",
+    rig = lab / "trial-v2/built/room50c0/room50c0.lights"
+    assert sha(rig) == sha(lab / "trial-v2/built/room50c1/room50c1.lights")
+    receipt = dict(status="private source-bound trial; owner publication/native review pending",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, triangles=len(triangles),
                    profile_sha256=sha(profile), lights_sha256=sha(rig),

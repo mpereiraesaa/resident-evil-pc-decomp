@@ -1,4 +1,4 @@
-# Ten ceiling discs, two alarm buttons and two green EXIT faces.
+# Ten ceiling discs, two alarms, two EXIT faces and cam7 lift plate.
 inherit = "_MANSION"
 source = "ROOM50C0"
 ambient = [0.045, 0.060, 0.067]
@@ -7,6 +7,10 @@ fog = [0.000001, 0.010, 0.017, 0.019, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
 tint = [1.0, 1.0, 1.0]
+
+[[camera_override]]
+cameras = [0, 1, 2, 3, 4, 5, 6]
+light_scale = { "object.5" = 0.0 }
 
 [override."light.0"]
 enabled = false
@@ -27,8 +31,19 @@ enabled = false
 enabled = false
 
 [[light]]
-ref = "object.10.emitter"
-fixture_ref = "object.10"
+ref = "object.5.emitter"
+fixture_ref = "object.5"
+kind = "bulb"
+at = [17440.0, -2000.0, 27800.0]
+color = [1.0, 0.91, 0.73]
+intensity = 1.1
+range = 7000
+radius = 150
+flicker = 0.0
+
+[[light]]
+ref = "object.12.emitter"
+fixture_ref = "object.12"
 kind = "bulb"
 at = [4000.0, -2250.0, 16210.0]
 color = [1.0, 0.25, 0.12]
@@ -38,8 +53,8 @@ radius = 110
 flicker = 0.0
 
 [[light]]
-ref = "object.12.emitter"
-fixture_ref = "object.12"
+ref = "object.14.emitter"
+fixture_ref = "object.14"
 kind = "bulb"
 at = [17230.0, -2050.0, 25450.0]
 color = [1.0, 0.25, 0.12]
@@ -49,8 +64,8 @@ radius = 100
 flicker = 0.0
 
 [[light]]
-ref = "object.14.emitter"
-fixture_ref = "object.14"
+ref = "object.16.emitter"
+fixture_ref = "object.16"
 kind = "bulb"
 at = [10500.0, -1100.0, 13150.0]
 color = [0.35, 0.75, 0.53]
@@ -60,8 +75,8 @@ radius = 90
 flicker = 0.0
 
 [[light]]
-ref = "object.16.emitter"
-fixture_ref = "object.16"
+ref = "object.18.emitter"
+fixture_ref = "object.18"
 kind = "bulb"
 at = [11750.0, -1100.0, 30180.0]
 color = [0.35, 0.75, 0.53]
@@ -71,32 +86,10 @@ radius = 90
 flicker = 0.0
 
 [[light]]
-ref = "object.19.emitter"
-fixture_ref = "object.19"
-kind = "bulb"
-at = [11600.0, -5100.0, 6000.0]
-color = [0.78, 0.91, 1.0]
-intensity = 0.6
-range = 6400
-radius = 180
-flicker = 0.0
-
-[[light]]
-ref = "object.20.emitter"
-fixture_ref = "object.20"
-kind = "bulb"
-at = [13600.0, -5100.0, 6000.0]
-color = [0.78, 0.91, 1.0]
-intensity = 0.6
-range = 6400
-radius = 180
-flicker = 0.0
-
-[[light]]
 ref = "object.21.emitter"
 fixture_ref = "object.21"
 kind = "bulb"
-at = [11600.0, -5100.0, 12000.0]
+at = [11600.0, -5100.0, 6000.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -107,7 +100,7 @@ flicker = 0.0
 ref = "object.22.emitter"
 fixture_ref = "object.22"
 kind = "bulb"
-at = [13600.0, -5100.0, 12000.0]
+at = [13600.0, -5100.0, 6000.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -118,7 +111,7 @@ flicker = 0.0
 ref = "object.23.emitter"
 fixture_ref = "object.23"
 kind = "bulb"
-at = [11600.0, -5100.0, 18000.0]
+at = [11600.0, -5100.0, 12000.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -129,7 +122,7 @@ flicker = 0.0
 ref = "object.24.emitter"
 fixture_ref = "object.24"
 kind = "bulb"
-at = [13600.0, -5100.0, 18000.0]
+at = [13600.0, -5100.0, 12000.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -140,7 +133,7 @@ flicker = 0.0
 ref = "object.25.emitter"
 fixture_ref = "object.25"
 kind = "bulb"
-at = [11600.0, -5100.0, 23500.0]
+at = [11600.0, -5100.0, 18000.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -151,7 +144,7 @@ flicker = 0.0
 ref = "object.26.emitter"
 fixture_ref = "object.26"
 kind = "bulb"
-at = [13600.0, -5100.0, 23500.0]
+at = [13600.0, -5100.0, 18000.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -162,7 +155,7 @@ flicker = 0.0
 ref = "object.27.emitter"
 fixture_ref = "object.27"
 kind = "bulb"
-at = [6000.0, -5732.0, 17600.0]
+at = [11600.0, -5100.0, 23500.0]
 color = [0.78, 0.91, 1.0]
 intensity = 0.6
 range = 6400
@@ -172,6 +165,28 @@ flicker = 0.0
 [[light]]
 ref = "object.28.emitter"
 fixture_ref = "object.28"
+kind = "bulb"
+at = [13600.0, -5100.0, 23500.0]
+color = [0.78, 0.91, 1.0]
+intensity = 0.6
+range = 6400
+radius = 180
+flicker = 0.0
+
+[[light]]
+ref = "object.29.emitter"
+fixture_ref = "object.29"
+kind = "bulb"
+at = [6000.0, -5732.0, 17600.0]
+color = [0.78, 0.91, 1.0]
+intensity = 0.6
+range = 6400
+radius = 180
+flicker = 0.0
+
+[[light]]
+ref = "object.30.emitter"
+fixture_ref = "object.30"
 kind = "bulb"
 at = [14000.0, -5100.0, 27700.0]
 color = [0.78, 0.91, 1.0]

@@ -1,0 +1,32 @@
+{
+  "status": "installed_verified",
+  "source_commit": "195ced91",
+  "owner_commit": "bd8e3a26",
+  "owner_obj_sha256": "a9beac43074de704d242e17d2f79063a990665df14ebd3579e54100b3534b740",
+  "owner_cameras_sha256": "36e22c7ecb046535bb8f2676ff5e4ec401493913c0257e521a4d54942de412c2",
+  "owner_mtl_sha256": "0a35d329e7d4983597b71762156e1505688d35a80ea2082b39e27f3be8e56916",
+  "room_aliases": [
+    "room50a0",
+    "room50a1"
+  ],
+  "installed_files": {
+    "mods/Stage5/room50a0.lights": "0e45b418abe40562e57e3048c560a88435dd834d4f1dc7a07b1f7903e1b9cfdc",
+    "mods/Stage5/room50a1.lights": "0e45b418abe40562e57e3048c560a88435dd834d4f1dc7a07b1f7903e1b9cfdc",
+    "mods/Stage5/room50a0.lighting.json": "89c05df8ecc3be33dd6de24593e69bef496ca7cbb960c8096b5db540e2819d0e",
+    "mods/Stage5/room50a1.lighting.json": "89c05df8ecc3be33dd6de24593e69bef496ca7cbb960c8096b5db540e2819d0e",
+    "lighting-cache/room-v1-f43ea200-07f54610.bin": "cf2bd70456e9056f9f197930f97a709f9e85b136723cf4e7417fc6075b44af7d",
+    "residentevil.exe": "e875c7d4cfc29e9c6da283233efe1561179b7e33a299c0bf8d41e00d7cddeeb4"
+  },
+  "source_proof": "Five real emitters ray-hit published sink bar, ceiling strip and blue switch band; dark cameras disable the ceiling strip only; three virtual RDT lights disabled.",
+  "cache": "32-bit baker 3,440 triangles, cold 2,984.75 ms; staged Jill alias hit 55.274 ms; installed aliases hit 58.239/58.554 ms; native preparation cached=1.",
+  "native": "Chris fixed cams1/3/4/7 22/22; Jill fixed cams0-7 plus modern free view 42/42; installed executable cams1/7 12/12.",
+  "performance": "Jill final stable-room whole-tick max 34.685 ms including 30Hz pacing (61 ticks); adjacent final GPU windows max 3.272 ms. A transition/capture sample reached GPU 10.051 ms and is excluded from the settled figure.",
+  "gates": "20 focused Python tests, platform boundary and Windows cross build passed on branch before main fast-forward.",
+  "limits": [
+    "Camera1 original pushable shelf intentionally covers the switch until moved; shelf-pushed story state not checked.",
+    "Camera4 remains darker than RC50A4.",
+    "Full Stage5 story route and whole-room DoD remain open.",
+    "No push."
+  ],
+  "install_note": "During fixture refresh, pre-existing hard links unexpectedly propagated the new lighting sidecars into the play folder before a rollback copy was taken. The original preimage hashes are documented in the earlier ROOM50A0_LIGHTING_INSTALL_20261025.json; the exact original .lighting.json bytes were not retained. This was corrected by atomically replacing all four play sidecars with independent inodes, installing the baked cache and current-main Windows executable, then readback and native smoke. A temporary backup of the then-current files was used for the final atomic transaction and deleted after verification."
+}

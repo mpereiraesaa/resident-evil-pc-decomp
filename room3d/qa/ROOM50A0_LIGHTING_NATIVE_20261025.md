@@ -66,8 +66,7 @@ omodel slot 0, positioned over the switch until the room action moves it.
 The small blue rectangle is on that bookcase in the native frame, while the
 original shows the switch on clear wall. A real blue source was added but
 cannot make the blocked wall visible. The exact native capture and a 5x
-brightness diagnostic are retained at
-`build/lighting-lab-50a0-208/room50a0-native-cam1-owner-210/` for the owner;
-the mailbox has their paths. The occlusion is intended gameplay state, so
+brightness diagnostic were reviewed by the owner and pruned with the raw
+trial logs and frames. The occlusion is intended gameplay state, so
 no owner geometry change or mask suppression is needed. The shelf-pushed
 state still needs story-route review. Stage 5 story route remains open.

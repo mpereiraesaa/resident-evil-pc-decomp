@@ -49,8 +49,8 @@ enum Cell {
 };
 
 const float kBloodRGB[4][3] = {
-    {0.55f, 0.035f, 0.03f},  // red
-    {0.30f, 0.02f, 0.015f},  // dark red
+    {0.36f, 0.014f, 0.02f},  // red: deep crimson, not paint
+    {0.22f, 0.008f, 0.012f}, // dark red (dried, pools)
     {0.20f, 0.33f, 0.06f},   // green (hunter)
     {0.42f, 0.36f, 0.08f},   // yellow (insects, plants)
 };
@@ -78,6 +78,7 @@ struct Decal {
     // attachment (wounds): joint-local point and normal
     Entity* ent; int joint; V3 local, localN;
     V3 prevP, curP; bool attached, hasPrev;
+    float nextPulse; int color;  // wounds: the next spurt (decal age), blood colour
     bool alive;
 };
 
@@ -157,10 +158,10 @@ void Splat(V3 at, V3 n, float size, V3 vel, int color, int cellHint) {
     d.p = at + d.n * 1.5f;
     float speed = Len(vel);
     DecalAxes(d, d.n, size, Rnd(0, 6.2831853f), vel, 1.0f + speed / 4000.0f);
-    d.life = Rnd(40, 55);
+    d.life = Rnd(18, 26);
     d.grow = 0.06f;
     int shade = color == kBloodRed ? 1 : color;     // dried blood darker on the floor
-    SetColor(d.rgb, kBloodRGB[shade], Rnd(0.8f, 1.0f));
+    SetColor(d.rgb, kBloodRGB[shade], Rnd(0.55f, 0.72f));   // decals are drawn unlit: keep them dark
     d.alpha = Rnd(0.82f, 0.95f);
     d.cell = cellHint >= 0 ? cellHint : kSplatA + (int)(Rnd() * 2.99f);
     d.blend = kAlpha;
@@ -441,58 +442,60 @@ void BloodHit(const float pp[3], const float dd[3], float power, int color, floa
     V3 p = Load(pp), d = Unit(Load(dd));
     const float* rgb = kBloodRGB[color & 3];
     float k = std::fmax(0.5f, power);
-    // exit spray: fast, along the shot
-    int exitN = (int)(14 * k);
+    // exit spray: fast, along the shot (mostly hidden by the body)
+    int exitN = (int)(8 * k);
     for (int i = 0; i < exitN; ++i) {
         Particle& q = NewParticle();
-        q.p = p + d * 15.0f; q.v = Cone(d, 0.38f) * (Rnd(2200, 5600) * (0.85f + 0.15f * k));
-        q.life = Rnd(0.5f, 1.1f); q.size0 = q.size1 = Rnd(14.0f, 30.0f) * (1 + 0.08f * k);
-        SetColor(q.c0, rgb, Rnd(0.75f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
+        q.p = p + d * 15.0f; q.v = Cone(d, 0.38f) * (Rnd(2200, 5000) * (0.85f + 0.15f * k));
+        q.life = Rnd(0.5f, 1.0f); q.size0 = q.size1 = Rnd(10.0f, 22.0f) * (1 + 0.08f * k);
+        SetColor(q.c0, rgb, Rnd(0.8f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
         q.a0 = q.a1 = Rnd(0.85f, 1.0f); q.drag = 0.6f; q.gravity = 1;
         q.floorY = floorY; q.cell = kStreak; q.blend = kAlpha; q.flags = kStretch | kSplat; q.color = color;
     }
-    // back spray toward the shooter: slower, smaller
-    int backN = (int)(12 * k);
+    // the entry: blood bursting out of the wound toward the shooter and to
+    // the sides - what the player sees come out of the spot they hit
+    int backN = (int)(10 * k);
     for (int i = 0; i < backN; ++i) {
         Particle& q = NewParticle();
-        q.p = p; q.v = Cone(d * -1.0f, 0.7f) * Rnd(900, 2800);
-        q.life = Rnd(0.35f, 0.8f); q.size0 = q.size1 = Rnd(12.0f, 24.0f);
-        SetColor(q.c0, rgb, Rnd(0.8f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
-        q.a0 = q.a1 = 0.9f; q.drag = 1.0f; q.gravity = 1;
-        q.floorY = floorY; q.cell = kStreak; q.blend = kAlpha; q.flags = kStretch | kSplat; q.color = color;
+        q.p = p - d * 8.0f;
+        q.v = Cone(d * -1.0f, 1.0f) * Rnd(500, 1700) + V3{0, -Rnd(150, 500), 0};
+        q.life = Rnd(0.45f, 0.9f); q.size0 = q.size1 = Rnd(11.0f, 20.0f);
+        SetColor(q.c0, rgb, Rnd(0.85f, 1.15f)); SetColor(q.c1, rgb, 0.8f);
+        q.a0 = q.a1 = 0.95f; q.drag = 0.9f; q.gravity = 1;
+        q.floorY = floorY; q.cell = i % 3 ? kStreak : kDroplet; q.blend = kAlpha;
+        q.flags = (i % 3 ? kStretch : 0) | kSplat; q.color = color;
     }
     // heavy drops that fall close by
-    int dropN = (int)(3 * k);
+    int dropN = (int)(2 * k);
     for (int i = 0; i < dropN; ++i) {
         Particle& q = NewParticle();
-        q.p = p; q.v = Cone(d, 1.0f) * Rnd(200, 900);
-        q.life = 1.5f; q.size0 = q.size1 = Rnd(22, 38);
+        q.p = p; q.v = Cone(d, 1.0f) * Rnd(200, 800);
+        q.life = 1.5f; q.size0 = q.size1 = Rnd(18, 30);
         SetColor(q.c0, rgb, 0.9f); SetColor(q.c1, rgb, 0.85f);
         q.a0 = q.a1 = 1; q.drag = 0.3f; q.gravity = 1;
         q.floorY = floorY; q.cell = kDroplet; q.blend = kAlpha; q.flags = kSplat; q.color = color;
     }
-    // mist: a short-lived cloud of atomised blood
-    int mistN = 2 + (int)(1.5f * k);
+    // mist: a short-lived haze of atomised blood
+    int mistN = 1 + (int)(1.2f * k);
     for (int i = 0; i < mistN; ++i) {
         Particle& q = NewParticle();
-        q.p = p - d * Rnd(15, 45); q.v = Cone(d * (i & 1 ? -1.0f : 1.0f), 0.7f) * Rnd(150, 500) + RandomUnit() * 80.0f;
-        q.life = Rnd(0.18f, 0.32f); q.size0 = Rnd(70, 120); q.size1 = Rnd(300, 440) * (0.8f + 0.25f * k);
+        q.p = p - d * Rnd(15, 45); q.v = Cone(d * (i & 1 ? 1.0f : -1.0f), 0.7f) * Rnd(150, 450) + RandomUnit() * 80.0f;
+        q.life = Rnd(0.16f, 0.28f); q.size0 = Rnd(60, 100); q.size1 = Rnd(200, 300) * (0.8f + 0.25f * k);
         q.rot = Rnd(0, 6.28f); q.spin = Rnd(-2, 2);
-        SetColor(q.c0, rgb, 0.8f); SetColor(q.c1, rgb, 0.5f);
-        q.a0 = Rnd(0.65f, 0.8f); q.a1 = 0; q.drag = 3.0f; q.gravity = 0.05f;
+        SetColor(q.c0, rgb, 0.85f); SetColor(q.c1, rgb, 0.55f);
+        q.a0 = Rnd(0.5f, 0.65f); q.a1 = 0; q.drag = 3.0f; q.gravity = 0.05f;
         q.floorY = floorY; q.cell = kMist; q.blend = kAlpha; q.flags = kGrow; q.color = color;
     }
-    // the impact splash: a burst of blood facing the camera at the entry,
-    // on the shooter's side so the target's own body does not hide it
-    for (int i = 0; i < 2; ++i) {
+    // the impact splash at the entry, on the shooter's side
+    {
         Particle& q = NewParticle();
-        q.p = p - d * 30.0f; q.v = d * -120.0f;
-        q.life = Rnd(0.12f, 0.2f); q.size0 = Rnd(90, 140) * (0.8f + 0.2f * k); q.size1 = q.size0 * Rnd(1.8f, 2.4f);
+        q.p = p - d * 25.0f; q.v = d * -100.0f;
+        q.life = Rnd(0.1f, 0.16f); q.size0 = Rnd(60, 95) * (0.8f + 0.2f * k); q.size1 = q.size0 * Rnd(1.6f, 2.0f);
         q.rot = Rnd(0, 6.28f);
-        SetColor(q.c0, rgb, 1.05f); SetColor(q.c1, rgb, 0.8f);
-        q.a0 = 0.95f; q.a1 = 0.0f; q.cell = kSplatA + i; q.blend = kAlpha; q.flags = kGrow; q.floorY = 1e9f; q.color = color;
+        SetColor(q.c0, rgb, 0.95f); SetColor(q.c1, rgb, 0.75f);
+        q.a0 = 0.75f; q.a1 = 0.0f; q.cell = kSplatA; q.blend = kAlpha; q.flags = kGrow; q.floorY = 1e9f; q.color = color;
     }
-    s_stats.spawned += exitN + backN + dropN + mistN + 2;
+    s_stats.spawned += exitN + backN + dropN + mistN + 1;
 }
 
 void BloodSpurt(const float pp[3], const float dd[3], float amount, int color, float floorY) {
@@ -562,9 +565,10 @@ void Wound(Entity* ent, int joint, const float pp[3], const float dd[3], int col
     d.n = n; d.p = d.curP = d.prevP = Load(pp);
     float s = Rnd(18, 26);
     DecalAxes(d, n, s, Rnd(0, 6.28f), {0, 0, 0}, 1);
-    d.life = 1e9f; d.grow = 0.05f;
-    SetColor(d.rgb, kBloodRGB[color & 3], 0.75f);
+    d.life = Rnd(22, 30); d.grow = 0.05f;          // fades over its last 8 s
+    SetColor(d.rgb, kBloodRGB[color & 3], 0.85f);
     d.alpha = 1.0f; d.cell = kWound; d.blend = kAlpha;
+    d.nextPulse = 0.04f; d.color = color;
 }
 
 void Pool(Entity* ent, int color, float floorY, float delay) {
@@ -738,9 +742,9 @@ void Frame(float dt) {
         if (s_bodyLocator) s_bodyLocator(e, body);
         Decal& d = NewDecal();
         d.n = {0, -1, 0}; d.p = {body[0], q.floorY - 1.0f, body[2]};
-        DecalAxes(d, d.n, Rnd(300, 420), Rnd(0, 6.28f), {0, 0, 0}, 1);
-        d.life = 1e9f; d.grow = 6.0f;
-        SetColor(d.rgb, kBloodRGB[q.color == kBloodRed ? kBloodDark : q.color], 0.7f);
+        DecalAxes(d, d.n, Rnd(220, 320), Rnd(0, 6.28f), {0, 0, 0}, 1);
+        d.life = 40; d.grow = 6.0f;
+        SetColor(d.rgb, kBloodRGB[q.color == kBloodRed ? kBloodDark : q.color], 0.5f);
         d.alpha = 0.9f; d.cell = kPool; d.blend = kAlpha;
     }
     // fire emitters
@@ -816,7 +820,7 @@ void Frame(float dt) {
                 V3 hit = prev + dir * t;
                 if (q.flags & kSplat) {
                     V3 n = SurfaceNormal(prev, dir, t);
-                    Splat(hit, n, q.size0 * Rnd(4.0f, 8.0f), q.v, q.color, -1);
+                    Splat(hit, n, q.size0 * Rnd(3.0f, 6.0f), q.v, q.color, -1);
                     q.alive = false;
                 } else {
                     q.p = hit; q.v = q.v * -0.3f;
@@ -827,7 +831,7 @@ void Frame(float dt) {
         }
         if (q.p.y >= q.floorY) {
             if (q.flags & kSplat) {
-                Splat({q.p.x, q.floorY, q.p.z}, {0, -1, 0}, q.size0 * Rnd(4.0f, 9.0f), q.v, q.color, -1);
+                Splat({q.p.x, q.floorY, q.p.z}, {0, -1, 0}, q.size0 * Rnd(3.0f, 7.0f), q.v, q.color, -1);
                 q.alive = false;
             } else {
                 q.p.y = q.floorY - 1; q.v.y = -q.v.y * 0.35f; q.v.x *= 0.6f; q.v.z *= 0.6f;
@@ -838,6 +842,24 @@ void Frame(float dt) {
     for (auto& d : s_decals) {
         if (!d.alive) continue;
         d.age += dt;
+        // a fresh wound pumps a few spurts out of the hit spot as the body moves
+        if (d.attached && d.cell == kWound && d.age < 0.75f && d.age >= d.nextPulse && d.hasPrev && d.ent) {
+            d.nextPulse += Rnd(0.14f, 0.2f);
+            const float floorY = (float)d.ent->scaMatrixData.localMatrix.t[1];
+            const float* rgb = kBloodRGB[d.color & 3];
+            const int n = 2 + (int)(Rnd() * 3);
+            for (int i = 0; i < n; ++i) {
+                Particle& q = NewParticle();
+                q.p = d.curP + d.n * 6.0f;
+                q.v = Cone(d.n, 0.6f) * Rnd(350, 1000) + (d.curP - d.prevP) * 20.0f;
+                q.life = Rnd(0.45f, 0.8f); q.size0 = q.size1 = Rnd(9.0f, 16.0f);
+                SetColor(q.c0, rgb, Rnd(0.85f, 1.1f)); SetColor(q.c1, rgb, 0.8f);
+                q.a0 = q.a1 = 0.95f; q.drag = 0.6f; q.gravity = 1;
+                q.floorY = floorY; q.cell = i & 1 ? kDroplet : kStreak; q.blend = kAlpha;
+                q.flags = (i & 1 ? 0 : kStretch) | kSplat; q.color = d.color;
+                s_stats.spawned++;
+            }
+        }
         if (d.age >= d.life) d.alive = false;
     }
 }

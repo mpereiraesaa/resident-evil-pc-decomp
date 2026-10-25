@@ -181,6 +181,15 @@ static void TestKillHandsBodyToRagdoll() {
     s_ragdolled = false;
 }
 
+// Heads blow off only on a precise head hit (WeaponDamage asks this).
+static void TestHeadShotNeedsTheHead() {
+    Entity* e = Zombie(0, 140);
+    assert(HitReaction_IsHeadShot(e, Shot(2, true)));
+    assert(!HitReaction_IsHeadShot(e, Shot(1, true)));      // torso
+    assert(!HitReaction_IsHeadShot(e, Shot(10, true)));     // leg
+    assert(!HitReaction_IsHeadShot(e, Shot(2, false)));     // classic aim: the original rule
+}
+
 int main() {
     TestZoneDamage();
     TestHeadshotStaggers();
@@ -190,6 +199,7 @@ int main() {
     TestFlinchPoseIsRestored();
     TestOneImpactSoundPerShot();
     TestKillHandsBodyToRagdoll();
+    TestHeadShotNeedsTheHead();
     std::printf("hit_reaction_test: ok\n");
     return 0;
 }

@@ -324,6 +324,10 @@ void HitReaction_Impact(Entity* e, unsigned int weaponAdj, const HitShot& shot, 
                    f->meter[kHead], f->meter[kTorso], f->meter[kLegs], shot.precise ? 1 : 0);
 }
 
+bool HitReaction_IsHeadShot(const Entity* e, const HitShot& shot) {
+    return shot.valid && shot.precise && ZoneOf(e, shot.joint) == kHead;
+}
+
 void HitReaction_PelletBlood(Entity* e, const HitShot& shot) {
     if (!HitReaction_Enabled() || !ModernFx::Enabled() || !shot.valid) return;
     ModernFx::BloodHit(shot.point, shot.dir, 0.8f, ModernFx::BloodColorFor(e->id), FloorOf(e));

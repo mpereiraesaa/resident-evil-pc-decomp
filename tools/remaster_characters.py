@@ -15,7 +15,7 @@ made from the game's assets and the user's own HD extraction and are never
 committed. Stages already done are skipped unless --force.
 
     remaster_characters.py --stages export gameready shape sculpt install \\
-        --models jill rebecca --install-dir build/skin-proto/hd-all
+        --models jill rebecca                     # installs into assets/hd-models
 """
 from __future__ import annotations
 
@@ -106,7 +106,7 @@ def main():
                     choices=["export", "gameready", "shape", "sculpt", "install"])
     ap.add_argument("--models", nargs="+", default=sorted(CAST), help=f"any of: {' '.join(sorted(CAST))}")
     ap.add_argument("--work", type=Path, default=ROOT / "build/skin-proto/batch")
-    ap.add_argument("--install-dir", type=Path, default=ROOT / "build/skin-proto/hd-all")
+    ap.add_argument("--install-dir", type=Path, default=ROOT / "assets/hd-models")
     ap.add_argument("--exe", type=Path, default=REPO / "build/windows-cross/residentevil.exe")
     ap.add_argument("--prefix", type=Path, default=ROOT / "build/wine-prefix-sculpt")
     ap.add_argument("--force", action="store_true")

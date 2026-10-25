@@ -72,6 +72,72 @@ class SkinFile(unittest.TestCase):
 
 
 @unittest.skipUnless(EMD.exists(), "original assets not present")
+class TextureSeams(unittest.TestCase):
+    """Texture borders on the welded body: split along contrasting islands,
+    stray patches absorbed. A 10x10 plate of 20-unit cells, part 0 with two
+    source triangles: 0 (dark island 0) and 1 (pale island 1)."""
+    def plate(self, pale):
+        n = 10
+        V = np.array([(x * 20.0, y * 20.0, 0.0) for y in range(n + 1) for x in range(n + 1)])
+        F = []
+        for y in range(n):
+            for x in range(n):
+                a, b, c, d = y * (n + 1) + x, y * (n + 1) + x + 1, (y + 1) * (n + 1) + x, (y + 1) * (n + 1) + x + 1
+                F += [(a, b, d), (a, d, c)]
+        F = np.array(F)
+        fc = V[F].mean(1)
+        face_tri = np.array([1 if pale(c) else 0 for c in fc])
+        return V, F, np.zeros(len(F), np.int64), face_tri
+
+    islands = {0: [0, 1]}
+    uvs = [[(0, np.zeros((3, 2)), 0), (0, np.zeros((3, 2)), 0)]]
+    part_tris = [np.array([[[0, 0, 0], [200, 0, 0], [0, 200, 0]], [[0, 0, 0], [200, 0, 0], [0, 200, 0]]], float)]
+
+    @staticmethod
+    def open_edges(F):
+        count = {}
+        for tri in F:
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                k = (min(tri[a], tri[b]), max(tri[a], tri[b]))
+                count[k] = count.get(k, 0) + 1
+        return [k for k, c in count.items() if c == 1]
+
+    def test_contrasting_border_is_split_watertight(self):
+        V, F, fp, ft = self.plate(lambda c: c[0] > 100)
+        colour = {(0, 0): np.array([0.1, 0.1, 0.2]), (0, 1): np.array([0.6, 0.65, 0.8])}
+        V2, F2 = p.split_texture_seams(V, F, fp, ft, self.islands, colour, min_len=6.0, min_contrast=0.15)
+        self.assertGreater(len(F2), len(F))
+        cross = np.cross(V2[F2[:, 1]] - V2[F2[:, 0]], V2[F2[:, 2]] - V2[F2[:, 0]])
+        self.assertAlmostEqual(0.5 * np.linalg.norm(cross, axis=1).sum(), 200.0 * 200.0, places=6)
+        # no T-junctions: every open edge is on the plate's rim
+        for a, b in self.open_edges(F2):
+            on_rim = [np.any(np.isclose(V2[v, :2], 0.0) | np.isclose(V2[v, :2], 200.0)) for v in (a, b)]
+            self.assertTrue(all(on_rim), (V2[a], V2[b]))
+        # only the faces along the border (x 80..120) were split
+        far = V2[F2].mean(1)[:, 0]
+        self.assertEqual(int((far < 60).sum()), int((V[F].mean(1)[:, 0] < 60).sum()))
+        self.assertTrue(np.all(cross[:, 2] > 0))            # winding kept, no slivers
+
+    def test_same_coloured_islands_are_left_alone(self):
+        V, F, fp, ft = self.plate(lambda c: c[0] > 100)
+        colour = {(0, 0): np.array([0.6, 0.65, 0.8]), (0, 1): np.array([0.62, 0.64, 0.8])}
+        V2, F2 = p.split_texture_seams(V, F, fp, ft, self.islands, colour, min_len=6.0, min_contrast=0.15)
+        self.assertEqual(len(F2), len(F))
+        np.testing.assert_array_equal(V2, V)
+
+    def test_a_stray_patch_takes_the_surrounding_island(self):
+        # a one-cell pale patch in the dark left half; the pale right half stays
+        V, F, fp, ft = self.plate(lambda c: c[0] > 100 or (40 < c[0] < 60 and 80 < c[1] < 100))
+        fc = V[F].mean(1)
+        patch = (fc[:, 0] > 40) & (fc[:, 0] < 60) & (fc[:, 1] > 80) & (fc[:, 1] < 100)
+        self.assertEqual(int(patch.sum()), 2)
+        fn = np.tile([0.0, 0.0, 1.0], (len(F), 1))
+        p.clean_texture_sources(fc, fn, np.full(len(F), 200.0), fp, ft, self.part_tris, self.uvs, self.islands)
+        self.assertTrue(np.all(ft[patch] == 0))
+        self.assertTrue(np.all(ft[fc[:, 0] > 130] == 1))
+        self.assertTrue(np.all(ft[fc[:, 0] < 70] == 0))
+
+
 class OriginalModel(unittest.TestCase):
     def test_zombie_parts_skeleton_and_bind_spread(self):
         e = p.Emd(EMD)

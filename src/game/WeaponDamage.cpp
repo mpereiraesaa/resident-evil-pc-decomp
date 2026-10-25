@@ -27,6 +27,11 @@ static void weapon_post_hit_blood2(Entity* enemy);     // 0x0043c770
 static void weapon_post_hit_sparks(Entity* enemy);     // 0x0043ca30
 static void weapon_post_hit_blood3(Entity* enemy);     // 0x0043cc90
 static void enemy_hit_reaction_zombie(Entity* enemy);  // 0x0043d060
+// Port addition: set around the post-hit callback for a precise (crosshair)
+// shot - 1 it struck the head, 0 elsewhere; -1 no precise hit point (classic
+// aim keeps the original rule).
+static int s_preciseHeadHit = -1;
+
 static void enemy_hit_reaction_basic(Entity* enemy);   // 0x0043d2c0
 static void enemy_hit_reaction_head(Entity* enemy);    // 0x0043d300
 static void enemy_hit_reaction_blood(Entity* enemy);   // 0x0043d3a0
@@ -457,7 +462,9 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     postHitFn postHit = (postHitFn)PTR_post_hit_callbacks[weaponAdj];
     // Acid rounds keep their spark callback until ModernFx sparks replace it.
     g_modernFxSuppressBillboards = hitFeel && ModernFx::Enabled() && weaponAdj != 7;
+    s_preciseHeadHit = hitFeel && shot.valid && shot.precise ? (HitReaction_IsHeadShot(enemy, shot) ? 1 : 0) : -1;
     postHit(enemy);
+    s_preciseHeadHit = -1;
     g_modernFxSuppressBillboards = false;
 
     if (hitFeel) {
@@ -1220,11 +1227,17 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
         && g_stageId == STAGE_MANSION_RETURN_2F && g_roomId == ROOM_MANSION_KITCHEN;
 
     if (g_weaponHitEnemyType != ENEMY_CERBERUS) {
-        if ((((g_scaled_down_dist == 2 && g_playerDisplacement < 3000)
-              && (g_playerEntityPointer.flags & 0xC0) != 0)
-             || ((g_scaled_down_dist == 3 || g_scaled_down_dist == 4)
-                 && (g_playerEntityPointer.flags & 0x40) != 0))
-            && !dcHeadExplodeSuppressed) {
+        bool blowHead = ((g_scaled_down_dist == 2 && g_playerDisplacement < 3000)
+                         && (g_playerEntityPointer.flags & 0xC0) != 0)
+                        || ((g_scaled_down_dist == 3 || g_scaled_down_dist == 4)
+                            && (g_playerEntityPointer.flags & 0x40) != 0);
+        // Port addition: a precise shot blows the head off only when it hit
+        // the head (the same weapons and point-blank range as the original).
+        if (s_preciseHeadHit >= 0)
+            blowHead = s_preciseHeadHit == 1 &&
+                       ((g_scaled_down_dist == 2 && g_playerDisplacement < 3000) ||
+                        g_scaled_down_dist == 3 || g_scaled_down_dist == 4);
+        if (blowHead && !dcHeadExplodeSuppressed) {
             enemy->health = -300;    // instant kill
             // 0x0043d0c5-0x0043d10c: the original swaps ENTITY to the hit enemy
             // for these three calls and restores it before the billboards.

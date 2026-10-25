@@ -4748,8 +4748,8 @@ def build_reading(path, rdt, out, originals=None):
     # while full 4K materials stream in the background. Reused map names only
     # need one companion. Small maps already decode quickly in the loader.
     from room3d_texture_preview import write_preview_companion
-    for name in {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
-        picture = out / name
+    for texture_name in {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
+        picture = out / texture_name
         if picture.exists():
             write_preview_companion(picture)
     (out / f"{name}.obj").write_text("\n".join(lines) + "\n", encoding="ascii")

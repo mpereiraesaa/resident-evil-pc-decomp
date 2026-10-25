@@ -6,7 +6,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from check_room3d_runtime import character_selection_keys, observed_target_variant
+from check_room3d_runtime import (
+    character_selection_keys,
+    controlled_start_room,
+    direct_start_ready,
+    observed_target_variant,
+)
 
 
 class CharacterPickerTests(unittest.TestCase):
@@ -31,6 +36,25 @@ class CharacterPickerTests(unittest.TestCase):
             "[room3d] loaded Z:/mods/Stage2/room2031.obj (100 triangles)\n"
         )
         self.assertEqual(observed_target_variant(log, 2, 0x03), 1)
+
+    def test_direct_start_requires_control_ack_mesh_and_stable_room(self):
+        header = "[gameplay-test] seq=0 op=control stage=1 room=06 player=(18500,0,2500)\n"
+        loaded = "[room3d] loaded Z:/mods/Stage1/room1061.obj (160390 triangles)\n"
+        unstable = "[room3d-test] stage=1 room=06 camera=0 menu=0 door=1 standalone=1\n"
+        stable = "[room3d-test] stage=1 room=06 camera=0 menu=0 door=0 standalone=0\n"
+        self.assertEqual(controlled_start_room(header), (1, 0x06))
+        self.assertFalse(direct_start_ready(header + loaded + unstable, 1, 0x06, 1))
+        self.assertTrue(direct_start_ready(header + loaded + unstable + stable, 1, 0x06, 1))
+        self.assertFalse(direct_start_ready(header + loaded + stable, 1, 0x06, 0))
+        self.assertFalse(direct_start_ready(header + loaded + stable, 2, 0x06, 1))
+
+    def test_cross_room_start_still_needs_debug_menu(self):
+        log = (
+            "[gameplay-test] seq=0 op=control stage=1 room=06 player=(18500,0,2500)\n"
+            "[room3d] loaded Z:/mods/Stage2/room2031.obj (100 triangles)\n"
+            "[room3d-test] stage=2 room=03 camera=0 menu=0 door=0 standalone=0\n"
+        )
+        self.assertFalse(direct_start_ready(log, 2, 0x03, 1))
 
 
 if __name__ == "__main__":

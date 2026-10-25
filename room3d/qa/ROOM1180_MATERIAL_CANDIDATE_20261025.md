@@ -93,3 +93,24 @@ the available approaches, but every view remains too dark to judge its colour
 against RC1181. The source background shows warm brown wood inside pale metal
 framing. Native lighting and source-fit review remain open; the orbit alone
 does not sign off this candidate.
+
+## Native V10 checkpoint
+
+The exact 7,078-triangle V10 source OBJ (SHA-256 `c7475b5a015ed52e15932c68eca883ba56773840d041acb7bab7d407ac19f883`)
+was paired with the current one-source ROOM1180 lighting export (SHA-256
+`32d989e7b92eef94da9770c39fa8443c54752e8e0eb149cba53526622f3c1ca4`).
+The 32-bit baker generated `room-v1-183fcd77-4b657c8f.bin` in 1,069 ms.
+The native Chris load used the exact mesh, one light and the cache; its two
+close controlled captures loaded the timber, yellow barrel and other full
+textures without a stream failure. A separate 16-waypoint room walk reached
+all 16 fixed and all 16 modern points, with no divergence, findings, void
+frames or mesh errors. The modern views confirm that the chest is wooden,
+but its front remains much darker than the warm front shown in RC1181. A
+forced long-boom contact view hit the room wall; it is not used as a gameplay
+camera finding. The fixed QA captures appeared grey and cannot establish
+material fit, so colour conclusions come from the native modern captures.
+
+The remaining source-fit work is the chest front's pale metal frame and iron
+U pull under the authored lamp, followed by the paired Jill/return native
+walk, story/item route and settled frame-time check. No play-folder files
+were changed for this candidate.

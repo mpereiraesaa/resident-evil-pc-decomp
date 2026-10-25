@@ -21,6 +21,27 @@ int main() {
       ".1 .004\nlight 0 0 0 2000 1 .8 .6 3 .02 1 40 0\nspot 0 0 0 1 .5\n";
   assert(s.parse(rig));
   assert(s.valid && s.frame.effects[2] == 1 && s.frame.direction[0][2] == 1);
+  Scene cameraRig;
+  const std::string cameraText = rig +
+      "camera_ambient 0 .001 .002 .003\ncamera_exposure 0 1.4\n"
+      "camera_shade 0 1\ncamera_light 0 0 0\n";
+  assert(cameraRig.parse(cameraText));
+  assert(std::fabs(cameraRig.applyCamera(0, .19f) - 1) < .00001f);
+  assert(std::fabs(cameraRig.frame.ambient[0] - .001f) < .00001f &&
+         std::fabs(cameraRig.frame.env[1] - 1.4f) < .00001f &&
+         cameraRig.frame.color[0][3] == 0);
+  assert(std::fabs(cameraRig.applyCamera(4, .7f) - .7f) < .00001f);
+  assert(std::fabs(cameraRig.frame.ambient[0] - .01f) < .00001f &&
+         cameraRig.frame.env[1] == 2 && cameraRig.frame.color[0][3] == 3);
+  assert(std::fabs(cameraRig.applyCamera(0, .19f) - 1) < .00001f &&
+         cameraRig.frame.color[0][3] == 0);
+  for (const std::string& bad : std::vector<std::string>{
+           rig + "camera_light 32 0 0\n", rig + "camera_light 0 1 0\n",
+           rig + "camera_light 0 0 -1\n", rig + "camera_shade 0 2\n",
+           rig + "camera_ambient .5 .1 .1 .1\n"}) {
+    Scene rejected;
+    assert(!rejected.parse(bad));
+  }
   for (std::string bad : std::vector<std::string>{
            "", "modern_lighting 2\n", rig + "oops 1\n", rig + "exposure nan\n",
            rig + "exposure -1\n", rig + "exposure 1 extra\n",

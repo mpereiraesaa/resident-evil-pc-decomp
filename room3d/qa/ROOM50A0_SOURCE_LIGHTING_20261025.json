@@ -1,0 +1,61 @@
+{
+  "status": "source-bound; native review recorded separately",
+  "owner_obj_sha256": "ed55c0c1108787e0ad55271a0808fb0c8dbceb3922773c05e28ce137bf5d8b8c",
+  "owner_cameras_sha256": "0246fb71c79830ab0f4d8aa1f097acc3d89365ba18ad360e7f5aa9c7fb394334",
+  "owner_reading_sha256": "0d11422dd7a38f078d05dd245efd666f2411e1dc63ab965b6af08a13a9f29105",
+  "triangles": 2956,
+  "profile_sha256": "1f5f4fddc978cd735f48c65c407d4cd903de278a1f54705e18fc51c5fe3321a7",
+  "lights_sha256": "fc023d37d5d83989ef4a51905fc43a58daec6269f87d85fb24cd07078ca82772",
+  "lights_off_camera_shades": {
+    "0": 0.19,
+    "1": 0.2,
+    "2": 0.16
+  },
+  "native_review": "room3d/qa/ROOM50A0_LIGHTING_NATIVE_20261025.md",
+  "source_proof": [
+    {
+      "ref": "object.3.emitter.0",
+      "owner": "object.3",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        7050.0,
+        -2900.0,
+        10700.0
+      ]
+    },
+    {
+      "ref": "object.3.emitter.1",
+      "owner": "object.3",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        7750.0,
+        -2900.0,
+        10700.0
+      ]
+    },
+    {
+      "ref": "object.19.emitter.0",
+      "owner": "object.19",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        5000.0,
+        -5140.0,
+        6300.0
+      ]
+    },
+    {
+      "ref": "object.19.emitter.1",
+      "owner": "object.19",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        6000.0,
+        -5140.0,
+        6300.0
+      ]
+    }
+  ]
+}

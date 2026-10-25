@@ -16,3 +16,17 @@ class ModernRigTests(unittest.TestCase):
  def test_spot_direction_normalized(self):
   p=self.profile();p['light']=[dict(at=[0,0,0],color=[.2,.4,.8],range=10000,intensity=2,radius=100,direction=[0,0,-2],cone=.5)]
   self.assertIn('spot 0 0 0 -1 0.5',encode(p,{}))
+ def test_camera_light_state_targets_fixture_samples(self):
+  p=self.profile()
+  p['light']=[dict(ref=f'strip.{i}',fixture_ref='strip',at=[i*100,0,0],
+                   color=[1,1,1],range=3000,intensity=.5,radius=90) for i in range(2)]
+  p['camera_override']=[dict(cameras=[0,1],ambient=[.001,.002,.003],shade=1,
+                             light_scale={'strip':0})]
+  rig=encode(p,{})
+  self.assertIn('camera_ambient 0 0.001 0.002 0.003',rig)
+  self.assertIn('camera_shade 1 1',rig)
+  self.assertIn('camera_light 0 0 0',rig)
+  self.assertIn('camera_light 0 1 0',rig)
+  self.assertIn('camera_light 1 0 0',rig)
+  p['camera_override'][0]['light_scale']={'missing':0}
+  with self.assertRaises(ValueError):encode(p,{})

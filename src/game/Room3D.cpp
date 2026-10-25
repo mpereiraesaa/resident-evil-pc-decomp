@@ -2311,6 +2311,11 @@ void Room3D_Render(void)
     const char* lightingEnv=std::getenv("RE1_MODERN_LIGHTING");
     s_modernLit=modern && s_lighting.valid && (!lightingEnv || lightingEnv[0]!='0');
     s_lightingCamera=camera;
+    s_activeShade = ((unsigned int)g_roomCameraId < 32 &&
+                     (s_shadedCameras & (1u << g_roomCameraId)) != 0)
+        ? s_cameraShade[g_roomCameraId] : 1.0f;
+    if(s_modernLit)
+        s_activeShade=s_lighting.applyCamera(g_roomCameraId,s_activeShade);
     if(s_modernLit){
         auto& f=s_lighting.frame;
         // Game simulation time: effects freeze while menus pause the game.
@@ -2323,10 +2328,6 @@ void Room3D_Render(void)
         Marni_DX()->SetModernLighting(f,s_shadowAtlas);
     }
     const bool followCamera = ModernCamera_Active();
-    s_activeShade = ((unsigned int)g_roomCameraId < 32 &&
-                     (s_shadedCameras & (1u << g_roomCameraId)) != 0)
-        ? s_cameraShade[g_roomCameraId] : 1.0f;
-
     float scaleX, scaleY;
     MarniGetRenderScale(&scaleX, &scaleY);
     const float centerX = (float)g_SubpixelOffsetX * scaleX;

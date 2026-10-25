@@ -28,6 +28,7 @@ intensity = 1.20
 range = 12000
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.22.sample.1"
@@ -39,6 +40,7 @@ intensity = 1.20
 range = 12000
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.24.sample.0"
@@ -50,6 +52,7 @@ intensity = 1.20
 range = 12000
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.24.sample.1"
@@ -61,6 +64,7 @@ intensity = 1.20
 range = 12000
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.26.sample.0"
@@ -72,6 +76,7 @@ intensity = 1.20
 range = 12000
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.26.sample.1"
@@ -83,6 +88,7 @@ intensity = 1.20
 range = 12000
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.88.sample.0"
@@ -94,6 +100,7 @@ intensity = 0.50
 range = 7500
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.88.sample.1"
@@ -105,6 +112,7 @@ intensity = 0.50
 range = 7500
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.90.sample.0"
@@ -116,6 +124,7 @@ intensity = 0.50
 range = 7500
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.90.sample.1"
@@ -127,6 +136,7 @@ intensity = 0.50
 range = 7500
 radius = 140
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.32.sample.0"
@@ -138,6 +148,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.32.sample.1"
@@ -149,6 +160,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.38.sample.0"
@@ -160,6 +172,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.38.sample.1"
@@ -171,6 +184,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.44.sample.0"
@@ -182,6 +196,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.44.sample.1"
@@ -193,6 +208,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.50.sample.0"
@@ -204,6 +220,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.50.sample.1"
@@ -215,6 +232,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.56.sample.0"
@@ -226,6 +244,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.56.sample.1"
@@ -237,6 +256,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.62.sample.0"
@@ -248,6 +268,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.62.sample.1"
@@ -259,6 +280,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.68.sample.0"
@@ -270,6 +292,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.68.sample.1"
@@ -281,6 +304,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.74.sample.0"
@@ -292,6 +316,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.74.sample.1"
@@ -303,6 +328,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.80.sample.0"
@@ -314,6 +340,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.80.sample.1"
@@ -325,6 +352,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.86.sample.0"
@@ -336,6 +364,7 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false
 
 [[light]]
 ref = "object.86.sample.1"
@@ -347,3 +376,4 @@ intensity = 0.60
 range = 9000
 radius = 200
 flicker = 0.0
+static_shadow = false

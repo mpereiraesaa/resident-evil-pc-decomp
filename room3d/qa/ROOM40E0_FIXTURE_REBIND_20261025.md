@@ -92,3 +92,39 @@ tested `.lights` bytes for both aliases (SHA-256 `23761f6c6892208b...`);
 the `.lighting.json` sidecars also match exactly (`1c3ef6dc1cefe75f...`).
 The platform boundary and 20 focused mansion/modern/deployment lighting
 tests pass. The full suite and Windows cross-build remain before main moves.
+
+## Revised owner mesh and soft local pools
+
+The owner's newer 61,692-triangle ROOM40E0/40E1 mesh is installed at OBJ SHA
+`5564ec0af73c8ada093e1fed289d8e34204191773b6d77a9de67e14317976d18`.
+The rebinding profile has 30 explicit samples on ten strip ends and twenty
+exposed tube ends. `ROOM40E0_REBIND_20261025.py` verifies all 30 against that
+exact mesh: each ray first hits its named glow face, and every tube sample has
+over 3,000 units of clear room-facing path.
+
+The first native close views of the shadowed 30-sample rig had hard triangular
+self-shadow wedges around the fixtures. A private trial disables the *static*
+shadow mask on those 30 local emitters, retaining their authored positions,
+colours and ranges. Its exported ROOM40E0 and ROOM40E1 `.lights` files are
+byte-identical, SHA-256 `1bcc593a6eb43b6fc08768dde77ec6e53feb9f66acab9357e10a9474d57dc27f`.
+The 32-bit baker produced a cache for this exact rig; both native room walks
+loaded 30 lights with `cached=1` and no background-bake stall. The six-area
+free-camera review found smooth wall pools and no obvious through-wall light
+spill. The very bright lower tank patches also exist in the source art;
+the room's purple floor material and wet-floor compositing remain separate
+owner/rendering reviews, not claims solved by this light profile.
+
+An initial 124-waypoint QA attempt accidentally staged the older 34-light
+profile from the shared built directory. That run was discarded. The corrected
+isolated build staged SHA `1bcc593a` in both the built and mod roots. Chris
+and Jill each reached all 124 fixed and 124 modern waypoints, with zero
+blocked points, divergences, findings, void frames or mesh errors. Both runs
+loaded the 61,692-triangle alias mesh and the 30-light cached rig. The native
+six-camera transport check completed 20/20 scripted steps; its last settled
+121-frame window had p50 16.48 ms, p95 19.35 ms, max 21.27 ms and 0 frames
+over 25 ms. These QA fixtures do not assert item, save or story progression.
+
+Publication of this lighting revision and a complete Stage 4 story route
+remain separate gates. The native camera fixture held one player position
+while switching cameras, so the walk's whole-room views, not that fixture,
+were used for visual review.

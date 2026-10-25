@@ -13,12 +13,12 @@ seed = 2200
 door_art = true
 static_paint = true
 static_gain = 1.65
-# Private 4K material candidate. The wall's diamond motif has the closest
-# library silhouette; its tone and scale remain subject to full-size review.
+# Private 4K material candidate. The faded diamond is reconstructed from
+# RC1160/RC1161's colour and scale by ROOM1160_texture_gen.py.
 [[exemplar]]
 material = "wallpaper"
-texture = "hall-damask"
-tile = 2300
+texture = "r1160-cream-diamond-v1"
+tile = 4500
 gain = 1.05
 [[exemplar]]
 material = "marble.green"
@@ -27,9 +27,9 @@ tile = 2300
 gain = 0.75
 [[exemplar]]
 material = "planks"
-texture = "gh-parquet"
-tile = 2600
-gain = 0.55
+texture = "dark-floorboards-warm"
+tile = 3500
+gain = 1.0
 [[exemplar]]
 material = "plaster.dark"
 texture = "stained-grey-plaster"
@@ -85,7 +85,26 @@ material = "carpet.rug"
 texture = "keeper-rug-10e0-v1"
 tile = 6900
 gain = 0.65
-unpainted = ["hedge"]
+[[exemplar]]
+material = "hedge"
+texture = "codex-greenhouse-leaf-veins-v1"
+tile = 1500
+gain = 1.5
+[[exemplar]]
+material = "glow"
+texture = "opal-glass"
+tile = 1200
+gain = 1.15
+[[exemplar]]
+material = "iron"
+texture = "black-enamel"
+tile = 1300
+gain = 0.75
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 1000
+gain = 0.35
 
 [shell]
 floor = 0
@@ -111,7 +130,7 @@ planks = [0.24, 0.12, 0.08]
 wood = [0.20, 0.13, 0.10]
 "wood.table" = [0.17, 0.12, 0.10]
 "wood.panel" = [0.50, 0.30, 0.17]
-hedge = [0.07, 0.12, 0.05]   # the palm is dark in camera 0; its clumps stay unpainted
+hedge = [0.34, 0.42, 0.25]
 linen = [0.46, 0.43, 0.50]
 marble_dark = [0.14, 0.13, 0.12]
 stone = [0.62, 0.62, 0.58]
@@ -143,7 +162,8 @@ span = [5119, 7616]
 depth = 1150
 mantel = -2000
 opening = [1000, 1050]
-material = "marble_dark"
+material = "wood.panel"
+firebox = { depth = 450, lining = "soot", grate = "iron" }
 [[object]]          # red tapestry with its cream pattern above it
 kind = "wall_band"
 wall = "west"
@@ -156,12 +176,14 @@ art_light = true
 
 [[object]]          # potted palm in the north-west corner (circle 6)
 kind = "plant"
-at = [2600, 10300]
+style = "leafy"
+at = [2800, 10050]
 pot_radius = 300
 pot_height = 650
 height = 1700
-spread = 800
-clumps = 8
+stems = 3
+leaves = 18
+leaf_width_factor = 0.28
 pot = "stone"
 
 # Low oval coffee table: two half-round ends on circles 8 and 3 joined by
@@ -228,14 +250,20 @@ material = "wood.panel"
 frame = "brass.frame"
 [[painting]]        # two small pictures near the north-east corner
 wall = "north"
-span = [7850, 8400]
+span = [7850, 8400]  # RC1161: yellow portrait and its frame
 y = [-4100, -3500]
 frame = "brass.frame"
+art_camera = 1
+art_exclusive = true
+art_occlusion = false # the own frame falsely occludes this wholly visible photo
 [[painting]]
 wall = "north"
-span = [8700, 9600]
+span = [8700, 9600] # RC1161: larger landscape beside the portrait
 y = [-3950, -2750]
 frame = "brass.frame"
+art_camera = 1
+art_exclusive = true
+art_occlusion = false # same self-occlusion on the fully photographed canvas
 
 [[chandelier]]
 at = [6300, 6300]

@@ -3131,6 +3131,8 @@ class Builder:
                 furniture.dining_chair(mesh, o, floor, self.use)
             elif kind == "chair" and o.get("style") == "splat":
                 furniture.splat_chair(mesh, o, floor, self.use)
+            elif kind == "chair" and o.get("style") == "bentwood":
+                furniture.bentwood_chair(mesh, o, floor, self.use)
             elif kind == "chair":
                 x, z = o["at"]
                 facing = o.get("facing", "north")

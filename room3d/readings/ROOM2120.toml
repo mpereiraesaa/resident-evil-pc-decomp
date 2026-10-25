@@ -135,7 +135,9 @@ strength = 0.2
 reach = 4000
 
 # The one-off dark red smear beside the window is cut from camera 4 rather
-# than tiled onto the plaster. Camera 4 sees its full jagged outline.
+# than tiled onto the plaster. The 22-point outline follows the red pigment
+# in the rectified source at 512 px, avoiding a pale wall-coloured halo when
+# the 4K plaster behind it is seen from other camera angles.
 [[object]]
 kind = "cutout"
 wall = "east"
@@ -146,10 +148,12 @@ art_camera = 4
 art_exclusive = true
 art_occlusion = false
 art_light = true
-outline = [[17920, -2950], [18150, -3200], [18330, -3030], [18450, -3110],
-           [18620, -2800], [18800, -2550], [18710, -2300], [18830, -2090],
-           [18620, -2000], [18560, -1680], [18440, -1480], [18310, -1170],
-           [18250, -1770], [18100, -1950], [18020, -2260], [17870, -2420]]
+outline = [[17943, -2592], [17932, -2481], [17975, -2350], [17908, -2282],
+           [17908, -2175], [18080, -1897], [18127, -1647], [18223, -1667],
+           [18300, -1432], [18432, -1365], [18473, -1702], [18588, -1841],
+           [18580, -1992], [18727, -2052], [18635, -2171], [18652, -2378],
+           [18700, -2465], [18575, -2588], [18571, -2779], [18499, -2747],
+           [18509, -2823], [18420, -2886]]
 
 # The north-east corner holds a potted tree (pot base from camera 1) and an
 # overturned wicker chair lying along the east wall (camera 1), left to the
@@ -172,11 +176,13 @@ top = -1150
 material = "wood.table"
 [[object]]          # its wicker chair, north of it against the wall (camera 0)
 kind = "chair"
+style = "bentwood"
 at = [18850, 25450]
 facing = "south"
 seat_y = -700
 back = -1500
 material = "wood.wicker"
+back_material = "stone"
 seat = "wood"
 [[column]]
 at = [22284, 23022]
@@ -288,9 +294,12 @@ like = "hedge"
 [[exemplar]]
 material = "forest"
 texture = "courtyard-treeline"
-tile = [16000, 10000]
+tile = [16000, 28000]
 side = 8000
 gain = 0.8
+# A single sky-to-canopy transition over the distant wall, with sky above
+# the trees rather than repeating the treeline through the room's full height.
+uv_box_frame = { origin = [0, 12600, 0], x = [0, 0, 1], y = [0, 1, 0], z = [-1, 0, 0] }
 [[exemplar]]
 material = "night"
 like = "forest"

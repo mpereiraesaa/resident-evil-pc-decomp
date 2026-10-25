@@ -312,8 +312,10 @@ class Curtains(unittest.TestCase):
         self.assertEqual((len(cV), len(cF), cuv.shape), (45, 64, (64, 3, 2)))
         self.assertTrue(np.allclose(cV[:, 2], 105 + 0.008 * 120))           # a hair in front
         mid = cV[np.isclose(cV[:, 0], 0, atol=0.6)]
-        self.assertAlmostEqual(mid[:, 1].max(), 106 + 0.25, places=1)        # from the lash line's top
-        self.assertAlmostEqual(mid[:, 1].min(), 94 - 0.5, places=1)          # past the opening's bottom
+        self.assertAlmostEqual(mid[:, 1].max(), 106 + 0.5, places=1)         # from above the lash line's top
+        self.assertAlmostEqual(mid[:, 1].min(), 94 - 0.625, places=1)        # past the opening's bottom
+        ends = cV[np.isclose(np.abs(cV[:, 0]), 21, atol=0.1)]
+        self.assertGreater(np.ptp(ends[:, 1]), 0.5)                          # no pinch at the corners
         self.assertAlmostEqual(lash_y, mid[:, 1].max(), places=6)
         n = np.cross(cV[cF[:, 1]] - cV[cF[:, 0]], cV[cF[:, 2]] - cV[cF[:, 0]])
         self.assertTrue((n[:, 2] > 0).all())

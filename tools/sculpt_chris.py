@@ -1343,17 +1343,19 @@ def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18):
         xm, hw = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
         line = lambda u: y0 + (y1 - y0) * (u - x0) / (x1 - x0)
         curve = lambda u, apex: line(u) + (apex - line(xm)) * np.clip(1 - ((u - xm) / hw) ** 2, 0, 1)
-        us = np.linspace(x0 - 1.5, x1 + 1.5, cols)
+        us = np.linspace(x0 - 4.0, x1 + 4.0, cols)                  # past the corners' liner
         fs = np.linspace(0.0, 1.0, rows)
         U, Fr = np.meshgrid(us, fs)
-        lash, top, bottom = curve(U, e["lash"]), curve(U, e["top"]), curve(U, e["bottom"]) + 2.0
-        where = np.stack([U, lash - 1.0 + Fr * (bottom - lash + 1.0)], -1).reshape(-1, 2)
+        lash, top, bottom = curve(U, e["lash"]), curve(U, e["top"]), curve(U, e["bottom"])
+        # a margin all round: pinched to nothing at the corners, the liner there showed
+        where = np.stack([U, lash - 2.0 + Fr * (bottom - lash + 4.5)], -1).reshape(-1, 2)
         P = texels_to_surface(tris, uv, where)
         if np.isnan(P).any():
             raise SystemExit(f"eye at {e['corners']}: the face does not map texels around it")
         P[:, 2] += 0.008 * face_h
         last = np.arange(rows)[:, None] == rows - 1
-        skin = e["skin"] + (e["lash"] - 1 - e["skin"]) * Fr / fs[-2]     # clear of the lash tips
+        band = min(3.0, e["lash"] - 1 - e["skin"])                     # clean skin, clear of the lash tips
+        skin = e["skin"] + band * Fr / fs[-2]
         v = np.where(last, top, skin)
         tuv = np.stack([U, v], -1).reshape(-1, 2) / PAGE
         F = []

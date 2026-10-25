@@ -19,4 +19,12 @@ decode/reduction took 1,580 ms; the matching companion took 1.36 ms after
 reading the source. Its 512×512 RGBA pixels exactly matched the later warm
 cache thumbnail. The existing 32-bit texture-cache test, Windows cross build,
 paired Python companion/install test and 51 reading/lighting tests passed.
-Whole-room cold timing remains to be measured before main publication.
+In a cold native ROOM40E0 test with twelve mapped materials and no full
+texture cache, the companion path uploaded twelve 256–512px previews in
+136.2 ms (`cached=0`) with no texture failures. Full-detail streaming then
+completed in 7,328 ms with a maximum reported game tick of 8.79 ms. A second
+cold run on the same executable, with no companions, kept the previous 1×1
+placeholder path: the preview stage took 73.4 ms and the twelve full textures
+completed in 4,139 ms. These were separate runs under variable host load, so
+the full-stream times are observations rather than a controlled speedup claim.
+The companion run confirms the user-visible textures appear at room entry.

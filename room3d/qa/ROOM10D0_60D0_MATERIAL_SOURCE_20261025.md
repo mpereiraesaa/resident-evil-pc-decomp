@@ -15,9 +15,19 @@ and 3,678 vertices. Its geometry audit found 10 objects and zero hard
 failures. The unique door leaf recovered only 63% usable pixels from its own
 HD art. Fixed-camera previews 0 and 1 were inspected against RC10D0/RC10D1:
 the broad central/recess area appears as a nearly flat tan plane and the
-near-ceiling stone and half-round column show conspicuous banding. This does
-not match the mottled, shadowed source, so the candidate is rejected for
-publication at this stage. The preview uses the offline renderer; verify the
-cause in the material UVs/lighting and then in native gameplay before treating
-it as a final visual result. The ROOM60D0 export, no-render paint gate,
+near-ceiling stone and half-round column show conspicuous banding. The
+candidate remains held for publication. The preview uses the offline
+renderer; verify the cause in the material UVs/lighting and then in native
+gameplay before treating it as a final visual result. The ROOM60D0 export, no-render paint gate,
 character routes and performance are still open.
+
+The flat central wall and striping in that preview are not reliable texture
+evidence. `tools/room3d_preview.py` clamps UVs into `[0,1]` at lines 163–164,
+while this room's OBJ has repeated wall UVs above 1 (for example wall.3 has
+`vt 1.4519 ...`) and its MTL explicitly requests `re1_sampler linear_wrap`.
+The exported 4K `plaster.png` visibly contains mottled detail. The runtime
+and `tools/room3d_render.py` repeat that texture instead of clamping it.
+The preview cannot decide whether the material is source-matched or whether
+the real renderer has bands; a wrap-correct render and native camera review
+are required before rejecting or accepting this pair. The door's measured
+63% art coverage remains a separate defect.

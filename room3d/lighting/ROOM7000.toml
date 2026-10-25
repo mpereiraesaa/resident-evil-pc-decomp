@@ -1,0 +1,11 @@
+# Stair-head alcove on the return visit: the one light its reading hangs
+# over the shaft. The single original camera looks down the shaft in dim warm
+# olive light, the medallion the brightest thing in it.
+inherit = "_MANSION"
+source = "ROOM7000"
+ambient = [0.055, 0.047, 0.030]
+exposure = 1.35
+fog = [0.000002, 0.030, 0.028, 0.020, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1.0, 0.90, 0.70]

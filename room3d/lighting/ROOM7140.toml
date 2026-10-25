@@ -1,0 +1,24 @@
+# Pier corridor on the return visit: the six pier bell lamps and the two tall
+# standing lamps at the west end, all from its reading. The art is cold:
+# blue-white light on mottled grey plaster and a pale blue-grey floor.
+inherit = "_CORRIDOR"
+source = "ROOM7140"
+ambient = [0.048, 0.061, 0.072]
+fixture_intensity = 6.0
+exposure = 1.35
+fog = [0.000002, 0.030, 0.038, 0.048, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1, 1, 1]
+
+# The lamps hang 3450 over the boards: a long reach lets their pools reach
+# the floor and the recesses between the piers as in the art.
+[kind.wall_lamp]
+color = [0.84, 0.93, 1.0]
+fixture_intensity = 5.6
+range = 9000
+
+[kind.object]
+color = [0.84, 0.93, 1.0]
+fixture_intensity = 5.0
+range = 8000

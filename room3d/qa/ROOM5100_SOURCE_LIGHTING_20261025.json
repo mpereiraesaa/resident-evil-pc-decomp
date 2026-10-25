@@ -1,0 +1,380 @@
+{
+  "status": "source-bound 28-source rig; native reviewed, install pending",
+  "owner_obj_sha256": "123b940e1be6e61a9d813c411347964f0a0779c9b25c665191ef0a77674a76f4",
+  "owner_cameras_sha256": "d66cdb936f71cda542072795210eb75d2a23e5fdf722f06b4598968a40dfde11",
+  "owner_reading_sha256": "bd19e594ae986709cdd7f95b0a822880a21d202a249eedf038f7d84961c77ab3",
+  "profile_sha256": "81bed7e8bd680ba178226474f6f07d14d12595093fa2d4645ccabff4c11202b4",
+  "lights_sha256": "980aaed5806aa5fced2a2f6aa6b37236c19dbfc4072e3de5914cbe63bc50c0a4",
+  "source_proof": [
+    {
+      "ref": "object.123.tube.0.0",
+      "owner": "object.123",
+      "material": "glow",
+      "triangle": 13236,
+      "surface": [
+        7533.3330078125,
+        -5070.0,
+        3195.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.123.tube.0.1",
+      "owner": "object.123",
+      "material": "glow",
+      "triangle": 13236,
+      "surface": [
+        8000.0,
+        -5070.0,
+        3195.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.123.tube.0.2",
+      "owner": "object.123",
+      "material": "glow",
+      "triangle": 13236,
+      "surface": [
+        8466.6669921875,
+        -5070.0,
+        3195.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.123.tube.1.0",
+      "owner": "object.123",
+      "material": "glow",
+      "triangle": 13296,
+      "surface": [
+        7533.3330078125,
+        -5070.0,
+        3405.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.123.tube.1.1",
+      "owner": "object.123",
+      "material": "glow",
+      "triangle": 13296,
+      "surface": [
+        8000.0,
+        -5070.0,
+        3405.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.123.tube.1.2",
+      "owner": "object.123",
+      "material": "glow",
+      "triangle": 13296,
+      "surface": [
+        8466.6669921875,
+        -5070.0,
+        3405.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.124.tube.0.0",
+      "owner": "object.124",
+      "material": "glow",
+      "triangle": 13372,
+      "surface": [
+        5533.3330078125,
+        -5070.0,
+        7895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.124.tube.0.1",
+      "owner": "object.124",
+      "material": "glow",
+      "triangle": 13372,
+      "surface": [
+        6000.0,
+        -5070.0,
+        7895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.124.tube.0.2",
+      "owner": "object.124",
+      "material": "glow",
+      "triangle": 13372,
+      "surface": [
+        6466.6669921875,
+        -5070.0,
+        7895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.124.tube.1.0",
+      "owner": "object.124",
+      "material": "glow",
+      "triangle": 13432,
+      "surface": [
+        5533.3330078125,
+        -5070.0,
+        8105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.124.tube.1.1",
+      "owner": "object.124",
+      "material": "glow",
+      "triangle": 13432,
+      "surface": [
+        6000.0,
+        -5070.0,
+        8105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.124.tube.1.2",
+      "owner": "object.124",
+      "material": "glow",
+      "triangle": 13432,
+      "surface": [
+        6466.6669921875,
+        -5070.0,
+        8105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.125.tube.0.0",
+      "owner": "object.125",
+      "material": "glow",
+      "triangle": 13514,
+      "surface": [
+        13533.3330078125,
+        -5070.0,
+        10095.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.125.tube.0.1",
+      "owner": "object.125",
+      "material": "glow",
+      "triangle": 13514,
+      "surface": [
+        14000.0,
+        -5070.0,
+        10095.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.125.tube.0.2",
+      "owner": "object.125",
+      "material": "glow",
+      "triangle": 13514,
+      "surface": [
+        14466.6669921875,
+        -5070.0,
+        10095.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.125.tube.1.0",
+      "owner": "object.125",
+      "material": "glow",
+      "triangle": 13574,
+      "surface": [
+        13533.3330078125,
+        -5070.0,
+        10305.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.125.tube.1.1",
+      "owner": "object.125",
+      "material": "glow",
+      "triangle": 13574,
+      "surface": [
+        14000.0,
+        -5070.0,
+        10305.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.125.tube.1.2",
+      "owner": "object.125",
+      "material": "glow",
+      "triangle": 13574,
+      "surface": [
+        14466.6669921875,
+        -5070.0,
+        10305.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.126.tube.0.0",
+      "owner": "object.126",
+      "material": "glow",
+      "triangle": 13656,
+      "surface": [
+        21533.33203125,
+        -6314.0,
+        13895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.126.tube.0.1",
+      "owner": "object.126",
+      "material": "glow",
+      "triangle": 13656,
+      "surface": [
+        22000.0,
+        -6314.0,
+        13895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.126.tube.0.2",
+      "owner": "object.126",
+      "material": "glow",
+      "triangle": 13656,
+      "surface": [
+        22466.66796875,
+        -6314.0,
+        13895.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.126.tube.1.0",
+      "owner": "object.126",
+      "material": "glow",
+      "triangle": 13716,
+      "surface": [
+        21533.33203125,
+        -6314.0,
+        14105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.126.tube.1.1",
+      "owner": "object.126",
+      "material": "glow",
+      "triangle": 13716,
+      "surface": [
+        22000.0,
+        -6314.0,
+        14105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.126.tube.1.2",
+      "owner": "object.126",
+      "material": "glow",
+      "triangle": 13716,
+      "surface": [
+        22466.66796875,
+        -6314.0,
+        14105.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.129.bulb",
+      "owner": "object.129",
+      "material": "glow.bulb",
+      "triangle": 14082,
+      "surface": [
+        21940.0,
+        -4770.0,
+        11301.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.132.bulb",
+      "owner": "object.132",
+      "material": "glow.bulb",
+      "triangle": 14426,
+      "surface": [
+        22072.0,
+        -4770.0,
+        6671.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.47.panel.0",
+      "owner": "object.47",
+      "material": "glow.panel",
+      "triangle": 8635,
+      "surface": [
+        11000.0,
+        -2575.0,
+        4380.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.47.panel.1",
+      "owner": "object.47",
+      "material": "glow.panel",
+      "triangle": 8634,
+      "surface": [
+        11200.0,
+        -2575.0,
+        4380.0
+      ],
+      "source_offset": 2.0
+    }
+  ],
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC5100.pak",
+      "sha256": "f923729cd056e2d70db2ec96d22401bf6d22b1d522708fd1776fb2e3dd9bc119"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5101.pak",
+      "sha256": "0b09a09ac21f37b97ec707addf8fb429efc1e640ca04dd0c00696d006144777a"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5102.pak",
+      "sha256": "8553bd0aaf358d745e456fcdaa60eea23fceb6a0deea125eb1866952e525cadb"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5103.pak",
+      "sha256": "a91d77e7fdb19b4a43f21a6246552d7b924da96b2335ed6063c6ad6e94be128a"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5104.pak",
+      "sha256": "661431e6d586e7dffec61bb765ea9aec4625d1f004d47f2cc1f5ce6e693b0dcb"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5105.pak",
+      "sha256": "dd5c4e4f79ca6d621122ec218156a8d3eb372b3e4dab0cced861c8d9b67679f0"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5106.pak",
+      "sha256": "0d20b2baff62430c142862abc718a23f2fc379123c405baeb7bc68fe0b59a2da"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5107.pak",
+      "sha256": "4fbd401db69812b1fa28f155b8fc5ab737fc887ec985b437b8ea3f5e7e969fc8"
+    }
+  ]
+}

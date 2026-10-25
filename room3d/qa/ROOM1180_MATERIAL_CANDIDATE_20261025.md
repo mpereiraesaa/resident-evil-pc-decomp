@@ -172,3 +172,13 @@ Its 16-waypoint contact sheet was inspected: the weathered chest frame,
 barrels, walls, door and lamp remain visible across the route. This clears
 the Jill source walk only. The return variant, item/story interaction,
 remaining orbit views and settled frame-time check remain open.
+
+The matching ROOM6180 Jill return walk also reached 16/16 fixed and 16/16
+modern waypoints, with zero divergence, findings, void frames or mesh errors
+(`build/1180-material-review/item-box-v13/qa-jill-return/room6180/report.json`).
+Its full contact sheet was inspected and matches the source route's chest,
+lamp, barrel, door and wall coverage. The exact paired light cache hit
+(`cached=1`, 111.6 ms background readiness) and all seven full textures
+streamed without failure. This clears the two Jill room walks; Chris on the
+V13 mesh, item/story interactions, the remaining close orbit views and a
+quiet settled frame-time check are still open.

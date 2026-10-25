@@ -40,6 +40,17 @@ the actor's lower body; its depth/compositing needs a separate check before
 calling it a rendering fault. The current profile is therefore a validated
 source binding and performance checkpoint, not a visual sign-off.
 
-Next: test a bounded side-lamp intensity/range adjustment against full-size
-source views; complete Jill and free-camera review; recheck owner source and
-cache keys after publication; only then consider installation.
+A bounded side-lamp test changed the eleven tubes to intensity 1.20 and range
+9000, rebaked the same 13,602-triangle OBJ (43,291.4 ms), and passed another
+Chris native 46/46. Fixed cams 0–4 changed by under 0.002 mean RGB: higher
+light strength cannot illuminate the walkway through the current hoods.
+First-hit rays from representative lamp sources toward the room hit steel
+132 units away: north object.34 into object.29, south object.52 into object.47,
+west object.70 into object.65. The glow faces are occluded by their owner
+fixtures. I posted the measured source/receiver coordinates to Claude's
+mailbox and requested a room-facing opening. This trial remains an ignored
+local fixture; the committed profile retains its original values.
+
+Next: rebind to the corrected owner source after publication; complete Jill
+and free-camera review; recheck owner hashes and cache keys; only then
+consider installation.

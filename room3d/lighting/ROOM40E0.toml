@@ -1,0 +1,101 @@
+# Guardhouse water tank: two real strip lenses at each end of the walk.
+# The side-wall round lamps are absent from the owner mesh, so this profile
+# remains a private source-bound base until those fixtures are placed.
+inherit = "_MANSION"
+source = "ROOM40E0"
+ambient = [0.17, 0.19, 0.18]
+exposure = 1.45
+fog = [0.000001, 0.025, 0.028, 0.027, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+[override."light.1"]
+enabled = false
+[override."light.2"]
+enabled = false
+[override."light.3"]
+enabled = false
+
+[[light]]
+ref = "object.22.sample.0"
+fixture_ref = "object.22"
+kind = "strip"
+at = [18030, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.22.sample.1"
+fixture_ref = "object.22"
+kind = "strip"
+at = [18510, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.24.sample.0"
+fixture_ref = "object.24"
+kind = "strip"
+at = [25445, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.24.sample.1"
+fixture_ref = "object.24"
+kind = "strip"
+at = [25925, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.26.sample.0"
+fixture_ref = "object.26"
+kind = "strip"
+at = [18873, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.26.sample.1"
+fixture_ref = "object.26"
+kind = "strip"
+at = [19353, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.28.sample.0"
+fixture_ref = "object.28"
+kind = "strip"
+at = [25059, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.28.sample.1"
+fixture_ref = "object.28"
+kind = "strip"
+at = [25539, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0

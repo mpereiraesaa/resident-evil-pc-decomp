@@ -1,0 +1,60 @@
+{
+  "status": "installed_verified",
+  "date": "2026-10-25",
+  "room": [
+    "ROOM3020",
+    "ROOM3021"
+  ],
+  "source_commit": "c37dfaac",
+  "owner_source_commit": "31a505da",
+  "installed_files": [
+    {
+      "file": "build/room3d-playtest/mods/Stage3/room3020.lights",
+      "old_sha256": null,
+      "new_sha256": "50212b5befd3aa76b87afe1f05fd6d2e18dc199dbfa98a4e2817fbe406cab291"
+    },
+    {
+      "file": "build/room3d-playtest/mods/Stage3/room3020.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "9c8903a934a1f59142a7a1632835a1bdf38a78a910c6b64e5303c2892418f458"
+    },
+    {
+      "file": "build/room3d-playtest/mods/Stage3/room3021.lights",
+      "old_sha256": null,
+      "new_sha256": "50212b5befd3aa76b87afe1f05fd6d2e18dc199dbfa98a4e2817fbe406cab291"
+    },
+    {
+      "file": "build/room3d-playtest/mods/Stage3/room3021.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "9c8903a934a1f59142a7a1632835a1bdf38a78a910c6b64e5303c2892418f458"
+    },
+    {
+      "file": "build/room3d-playtest/lighting-cache/room-v1-5cd6a19b-16985715.bin",
+      "old_sha256": null,
+      "new_sha256": "4650c0532f782c8ae93b779f3636de4be7fa526231c458e1248774463c9972d2"
+    }
+  ],
+  "alias_cache_hits": {
+    "room3020": {
+      "triangles": 8874,
+      "cache_hit": true,
+      "milliseconds": 57.7229
+    },
+    "room3021": {
+      "triangles": 8874,
+      "cache_hit": true,
+      "milliseconds": 57.2917
+    }
+  },
+  "owner_files_verified_sha256": {
+    "room3020.obj": "0df24207cb698ba9142257619931ea03ae574a8a5311c69380a5a382e053fb27",
+    "room3020.cameras": "9a6fd7848dc678b0ea688e4c2c41ec3afbd967a5ededa1844b29e2d3215ef0f3",
+    "room3021.obj": "0df24207cb698ba9142257619931ea03ae574a8a5311c69380a5a382e053fb27",
+    "room3021.cameras": "9a6fd7848dc678b0ea688e4c2c41ec3afbd967a5ededa1844b29e2d3215ef0f3"
+  },
+  "water_mtl_sha256": "6b41a837c7bf72ff233dd82b44c3c36ece1e5dbfc233786ef622ad867334e55c",
+  "play_executable_sha256_unchanged": "59b793a732246d097a00d317b5b1846a811839bc8643e6b4fe737995d6a3ac23",
+  "native_review": "room3d/qa/ROOM3020_LIGHTING_NATIVE_20261025.md",
+  "backup": "temporary; removed after hash and alias readback",
+  "remaining": "Full Stage 3 story route and whole-room definition of done remain open."
+}

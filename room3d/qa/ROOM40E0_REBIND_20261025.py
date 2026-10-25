@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Check the ROOM40E0 lighting samples against the installed owner mesh."""
 import hashlib
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
 
 W = Path(__file__).resolve().parents[2]
-R = Path(__file__).resolve().parents[5]
+R = Path(subprocess.check_output(
+    ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+    cwd=W, text=True).strip()).parent
 sys.path.insert(0, str(W / "room3d/qa"))
 from ROOM5080_geometry_20261024 import first_hit, geometry
 

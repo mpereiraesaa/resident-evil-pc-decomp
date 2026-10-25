@@ -1,0 +1,99 @@
+{
+  "status": "source-bound profile; Chris/Jill fixed and Chris free views reviewed",
+  "owner_obj_sha256": "e784c7f673b6f1d5ba0ef1c7f6c63a6def4a54baa788a85c7759eef66c5cc8dd",
+  "owner_cameras_sha256": "65df084e684017bb4630dca8ea2b1a416981add1d17798dbe1d6aece63b9a476",
+  "owner_reading_sha256": "906684b34c3954cbe40f980197c020b75b208b9d5537112e4ba8cbad7d0f83db",
+  "triangles": 3602,
+  "profile_sha256": "ba1902ade1a98254fd68d05a5883cf8f7762412022223586b90e28010a23f5eb",
+  "lights_sha256": "4e11b43423488cba8f6dca978efdbc237f3c1862dbd22de400cf70e6733f29a9",
+  "source_proof": [
+    {
+      "ref": "object.28.tube.0",
+      "owner": "object.28",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        2580.0,
+        -3800.0,
+        4650.0
+      ]
+    },
+    {
+      "ref": "object.28.tube.1",
+      "owner": "object.28",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        2580.0,
+        -3800.0,
+        5500.0
+      ]
+    },
+    {
+      "ref": "object.28.tube.2",
+      "owner": "object.28",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        2580.0,
+        -3800.0,
+        6350.0
+      ]
+    },
+    {
+      "ref": "object.30.tube.0",
+      "owner": "object.30",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        8442.0,
+        -3800.0,
+        4650.0
+      ]
+    },
+    {
+      "ref": "object.30.tube.1",
+      "owner": "object.30",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        8442.0,
+        -3800.0,
+        5500.0
+      ]
+    },
+    {
+      "ref": "object.30.tube.2",
+      "owner": "object.30",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        8442.0,
+        -3800.0,
+        6350.0
+      ]
+    },
+    {
+      "ref": "object.1.lens.0",
+      "owner": "object.1",
+      "material": "glow.red",
+      "source_offset": 2.0,
+      "surface": [
+        5260.0,
+        -4570.0,
+        2440.0
+      ]
+    },
+    {
+      "ref": "object.1.lens.1",
+      "owner": "object.1",
+      "material": "glow.red",
+      "source_offset": 2.0,
+      "surface": [
+        5660.0,
+        -4570.0,
+        2440.0
+      ]
+    }
+  ]
+}

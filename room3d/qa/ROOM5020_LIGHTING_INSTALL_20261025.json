@@ -1,0 +1,30 @@
+{
+  "status": "installed_verified",
+  "main_profile_commit": "4e097d3d",
+  "room_aliases": [
+    "room5020",
+    "room5021"
+  ],
+  "owner_obj_sha256": "e784c7f673b6f1d5ba0ef1c7f6c63a6def4a54baa788a85c7759eef66c5cc8dd",
+  "owner_cameras_sha256": "65df084e684017bb4630dca8ea2b1a416981add1d17798dbe1d6aece63b9a476",
+  "owner_mtl_sha256": "28a51ca7ce5b763cec9e6674c21a2af77e0bcf0d98fb9440de760fd2d664c9f1",
+  "installed_lights_sha256": "4e11b43423488cba8f6dca978efdbc237f3c1862dbd22de400cf70e6733f29a9",
+  "installed_provenance_sha256": "a129f0b2760f13ee33400de07e04cfba06c57d10a1e5125dae083092b20698ea",
+  "cache_name": "room-v1-37104bdc-2f428706.bin",
+  "cache_sha256": "1fa568315f6200cc99c3a0b646b1fc192c82a6df3cc7acd3b0e07ba15f964c2a",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "installed_files": 5,
+  "preimages": "none",
+  "rollback": "New files were written atomically; all would be removed if preflight or post-copy hashes failed; temporary files removed.",
+  "verification": {
+    "source_proof": "Eight samples ray-hit the three real glow fixtures on the installed OBJ",
+    "native": "Chris/Jill fixed cameras 0-3 22/22 each; Chris three free source views 18/18; settled fixed presented maxima 18.52/21.62 ms, free max 24.85 ms",
+    "focused_tests": "19 passed",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed on current main C++ source"
+  },
+  "limits": [
+    "Full Stage 5 story route and owner whole-room DoD remain open.",
+    "No executable or owner file replaced; no push."
+  ]
+}

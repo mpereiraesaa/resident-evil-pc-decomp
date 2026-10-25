@@ -1,0 +1,103 @@
+# The two wall tubes and red door lens are bound to real glow faces.
+inherit = "_MANSION"
+source = "ROOM5020"
+ambient = [0.120, 0.135, 0.150]
+exposure = 1.65
+fog = [0.000001, 0.015, 0.020, 0.025, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[[light]]
+ref = "object.28.tube.0"
+fixture_ref = "object.28"
+kind = "strip"
+at = [2582.0, -3800.0, 4650.0]
+color = [0.85, 0.93, 1.0]
+intensity = 0.55
+range = 8000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.28.tube.1"
+fixture_ref = "object.28"
+kind = "strip"
+at = [2582.0, -3800.0, 5500.0]
+color = [0.85, 0.93, 1.0]
+intensity = 0.55
+range = 8000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.28.tube.2"
+fixture_ref = "object.28"
+kind = "strip"
+at = [2582.0, -3800.0, 6350.0]
+color = [0.85, 0.93, 1.0]
+intensity = 0.55
+range = 8000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.30.tube.0"
+fixture_ref = "object.30"
+kind = "strip"
+at = [8440.0, -3800.0, 4650.0]
+color = [0.85, 0.93, 1.0]
+intensity = 0.55
+range = 8000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.30.tube.1"
+fixture_ref = "object.30"
+kind = "strip"
+at = [8440.0, -3800.0, 5500.0]
+color = [0.85, 0.93, 1.0]
+intensity = 0.55
+range = 8000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.30.tube.2"
+fixture_ref = "object.30"
+kind = "strip"
+at = [8440.0, -3800.0, 6350.0]
+color = [0.85, 0.93, 1.0]
+intensity = 0.55
+range = 8000
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.1.lens.0"
+fixture_ref = "object.1"
+kind = "panel"
+at = [5260.0, -4570.0, 2442.0]
+color = [1.0, 0.12, 0.08]
+intensity = 0.28
+range = 3000
+radius = 90
+flicker = 0.0
+
+[[light]]
+ref = "object.1.lens.1"
+fixture_ref = "object.1"
+kind = "panel"
+at = [5660.0, -4570.0, 2442.0]
+color = [1.0, 0.12, 0.08]
+intensity = 0.28
+range = 3000
+radius = 90
+flicker = 0.0

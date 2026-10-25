@@ -25,6 +25,7 @@ struct Asset {
     std::string stem;
     unsigned int joints = 0, tableOffset = 0;
     float bindToLocal[kMaxJoints][12] = {};
+    std::vector<SkinnedVirtualJoint> virtuals;
     std::vector<Submesh> submeshes;
     unsigned int required = 0;
     float radius = 0.0f;
@@ -81,13 +82,32 @@ int LoadAsset(const std::string& stem)
     Asset a;
     a.stem = stem;
     char magic[8];
-    unsigned int subCount = 0;
-    bool ok = Read(f, magic, 8) && memcmp(magic, "R1SKIN01", 8) == 0 &&
-              Read(f, &a.joints) && Read(f, &a.tableOffset) && Read(f, &subCount) &&
-              a.joints > 0 && a.joints <= (unsigned)kMaxJoints && subCount > 0 && subCount <= 16;
-    for (unsigned int j = 0; ok && j < a.joints; ++j) {
+    unsigned int subCount = 0, virtualCount = 0;
+    bool ok = Read(f, magic, 8) && (memcmp(magic, "R1SKIN01", 8) == 0 || memcmp(magic, "R1SKIN02", 8) == 0);
+    const bool v2 = ok && magic[7] == '2';
+    ok = ok && Read(f, &a.joints) && Read(f, &a.tableOffset) && Read(f, &subCount) &&
+         (!v2 || Read(f, &virtualCount)) &&
+         a.joints > 0 && virtualCount <= 4 && a.joints + virtualCount <= (unsigned)kMaxJoints &&
+         subCount > 0 && subCount <= 16;
+    const unsigned int bones = a.joints + virtualCount;
+    for (unsigned int j = 0; ok && j < bones; ++j) {
         ok = Read(f, a.bindToLocal[j], 12);
         for (int k = 0; ok && k < 12; ++k) ok = std::isfinite(a.bindToLocal[j][k]);
+    }
+    // R1SKIN02: per virtual joint u32 parent, u32 kind, pivot[3], axis[3]
+    for (unsigned int k = 0; ok && k < virtualCount; ++k) {
+        unsigned int parent = 0, kind = 0;
+        SkinnedVirtualJoint v;
+        ok = Read(f, &parent) && Read(f, &kind) && Read(f, v.pivot, 3) && Read(f, v.axis, 3) &&
+             parent < a.joints && kind == kSkinVirtualJaw;
+        for (int c = 0; ok && c < 3; ++c) ok = std::isfinite(v.pivot[c]) && std::isfinite(v.axis[c]);
+        if (!ok) break;
+        const float n = sqrtf(v.axis[0] * v.axis[0] + v.axis[1] * v.axis[1] + v.axis[2] * v.axis[2]);
+        ok = n > 0.5f && n < 1.5f;
+        for (int c = 0; c < 3; ++c) v.axis[c] /= n;
+        v.parent = (int)parent;
+        v.kind = (int)kind;
+        a.virtuals.push_back(v);
     }
     for (unsigned int s = 0; ok && s < subCount; ++s) {
         Submesh sm;
@@ -105,7 +125,7 @@ int LoadAsset(const std::string& stem)
             float total = 0.0f;
             for (int k = 0; ok && k < 8; ++k) ok = std::isfinite(pnu[k]);
             for (int k = 0; ok && k < 4; ++k) {
-                ok = joints[k] < a.joints && std::isfinite(weights[k]) && weights[k] >= 0.0f;
+                ok = joints[k] < bones && std::isfinite(weights[k]) && weights[k] >= 0.0f;
                 total += weights[k];
             }
             if (!ok || total < 0.5f || total > 1.5f) { ok = false; break; }
@@ -116,7 +136,8 @@ int LoadAsset(const std::string& stem)
             for (int k = 0; k < 4; ++k) {
                 out.joints[k] = (float)joints[k];
                 out.weights[k] = weights[k] / total;
-                if (weights[k] > 0.0f) a.required |= 1u << joints[k];
+                // a virtual joint is built from its parent, never queued itself
+                if (weights[k] > 0.0f && joints[k] < a.joints) a.required |= 1u << joints[k];
                 if (weights[k] > weights[dominant]) dominant = k;
             }
             // distance from the dominant joint's origin (bind pose): the
@@ -143,8 +164,9 @@ int LoadAsset(const std::string& stem)
     }
     size_t vertices = 0, triangles = 0;
     for (const Submesh& sm : a.submeshes) { vertices += sm.vertices.size(); triangles += sm.indices.size() / 3; }
-    fprintf(stderr, "RE1_SKINNED_MODEL: loaded %s (%u joints, %u submeshes, %u vertices, %u triangles)\n",
-            path, a.joints, (unsigned)a.submeshes.size(), (unsigned)vertices, (unsigned)triangles);
+    fprintf(stderr, "RE1_SKINNED_MODEL: loaded %s (%u joints + %u virtual, %u submeshes, %u vertices, %u triangles)\n",
+            path, a.joints, (unsigned)a.virtuals.size(), (unsigned)a.submeshes.size(), (unsigned)vertices,
+            (unsigned)triangles);
     g_assets.push_back(std::move(a));
     g_assetByStem[stem] = (int)g_assets.size() - 1;
     return (int)g_assets.size() - 1;
@@ -182,6 +204,10 @@ bool SkinnedEntity_Lookup(const void* slot, SkinnedMember* out)
 }
 
 int SkinnedEntity_JointCount(int asset) { return (int)g_assets[asset].joints; }
+int SkinnedEntity_BoneCount(int asset) { return (int)(g_assets[asset].joints + g_assets[asset].virtuals.size()); }
+int SkinnedEntity_VirtualCount(int asset) { return (int)g_assets[asset].virtuals.size(); }
+const SkinnedVirtualJoint* SkinnedEntity_Virtual(int asset, int k) { return &g_assets[asset].virtuals[k]; }
+const char* SkinnedEntity_Stem(int asset) { return g_assets[asset].stem.c_str(); }
 unsigned int SkinnedEntity_RequiredJoints(int asset) { return g_assets[asset].required; }
 const float* SkinnedEntity_BindToLocal(int asset, int joint) { return g_assets[asset].bindToLocal[joint]; }
 float SkinnedEntity_Radius(int asset) { return g_assets[asset].radius; }
@@ -214,5 +240,31 @@ void SkinnedEntity_Bone(const float* view, const float* L, float* out)
             float s = 0.0f;
             for (int k = 0; k < 4; ++k) s += view[k * 4 + r] * Lc[c * 4 + k];
             out[c * 4 + r] = s;
+        }
+}
+
+void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float angle, float* out)
+{
+    // M = T(pivot) * R(axis, angle) * T(-pivot) in the parent's local space
+    const float c = cosf(angle), s = sinf(angle), t = 1.0f - c;
+    const float x = v.axis[0], y = v.axis[1], z = v.axis[2];
+    const float R[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},
+                           {t * x * y + s * z, t * y * y + c, t * y * z - s * x},
+                           {t * x * z - s * y, t * y * z + s * x, t * z * z + c}};
+    float M[16] = {};              // column-major
+    for (int r = 0; r < 3; ++r) {
+        float rp = 0.0f;
+        for (int k = 0; k < 3; ++k) {
+            M[k * 4 + r] = R[r][k];
+            rp += R[r][k] * v.pivot[k];
+        }
+        M[12 + r] = v.pivot[r] - rp;
+    }
+    M[15] = 1.0f;
+    for (int col = 0; col < 4; ++col)
+        for (int r = 0; r < 4; ++r) {
+            float sum = 0.0f;
+            for (int k = 0; k < 4; ++k) sum += parentView[k * 4 + r] * M[col * 4 + k];
+            out[col * 4 + r] = sum;
         }
 }

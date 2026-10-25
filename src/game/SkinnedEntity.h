@@ -23,6 +23,20 @@ void SkinnedEntity_RegisterSlot(void* slot, const char* emdPath, unsigned int so
 bool SkinnedEntity_Lookup(const void* slot, SkinnedMember* out);
 
 int   SkinnedEntity_JointCount(int asset);
+// Joints plus the file's virtual joints (R1SKIN02: a jaw hinged on the head):
+// the bone palette's size. Virtual joint k is palette index JointCount + k.
+int   SkinnedEntity_BoneCount(int asset);
+int   SkinnedEntity_VirtualCount(int asset);
+enum { kSkinVirtualJaw = 1 };
+struct SkinnedVirtualJoint {
+    int parent;        // real joint it hinges on
+    int kind;          // kSkinVirtualJaw
+    float pivot[3];    // hinge point, parent-local engine coordinates
+    float axis[3];     // unit hinge axis there; a positive angle opens
+};
+const SkinnedVirtualJoint* SkinnedEntity_Virtual(int asset, int k);
+// The model's file stem (e.g. "char11"), lower case.
+const char* SkinnedEntity_Stem(int asset);
 // Bitmask of the joints any vertex is weighted to: all must be drawn this frame.
 unsigned int SkinnedEntity_RequiredJoints(int asset);
 // 3x4 row-major: bind-pose PSX coordinates -> joint-local engine coordinates.
@@ -36,3 +50,6 @@ int   SkinnedEntity_SubmeshHandle(int asset, int submesh, int* part, int* elemen
 // Builds the skin's bone palette: bones[j] = view[j] * BindToLocal[j], both
 // column-major 4x4 like the TMD object matrices.
 void  SkinnedEntity_Bone(const float* view, const float* bindToLocal, float* out);
+// A virtual joint's model->view matrix: the parent's, turned by `angle`
+// radians about the joint's hinge (column-major 4x4).
+void  SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float angle, float* out);

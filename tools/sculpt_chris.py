@@ -624,7 +624,157 @@ def headgear_mesh(emd, gr, uvs, face=None, hang=28.0):
     return m
 
 
-def sculpt_face(emd, gr, uvs, reference, log):
+def jaw_rig(V, lm, head_F=None, n_head=0):
+    """Jaw weight per vertex and the hinge (fitted frame: y up, z forward).
+
+    The hinge sits in front of the ears, a little below them. A vertex
+    follows the jaw below a border that runs from the lip line back and up
+    towards the hinge (wide, the cheek stretches), fading out towards the
+    ears and down the neck. Around the mouth the lips are told apart along
+    the surface (head_F, the first n_head vertices): the two lips' contact
+    faces touch at the same height and only join through the mouth lining,
+    so a height rule would stretch a skin of lip across the opened mouth."""
+    ear = 0.5 * (lm["earR"] + lm["earL"])
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    ym, yc, zm = lm["mouth"][1], lm["chin"][1], lm["mouth"][2]
+    face_h = eye_y - yc
+    pivot = np.array([0.0, ear[1] - 0.15 * (ear[1] - yc), ear[2] + 0.12 * (zm - ear[2])])
+    t = np.clip((zm - V[:, 2]) / (zm - ear[2]), 0.0, 1.0)          # 0 at the lips, 1 at the ear
+    border = ym + 0.7 * t * (pivot[1] - ym)
+    band = face_h * (0.012 + 0.08 * t)
+    smooth = lambda m: m * m * (3 - 2 * m)
+    below = smooth(np.clip((border + band - V[:, 1]) / (2 * band), 0.0, 1.0))
+    back = smooth(np.clip((0.95 - t) / 0.45, 0.0, 1.0))
+    neck = smooth(np.clip(1.0 - (yc - V[:, 1]) / (0.3 * face_h), 0.0, 1.0))
+    w = below * back * neck
+    if head_F is not None and n_head:
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import dijkstra
+        H = V[:n_head]
+        e = np.vstack([head_F[:, [0, 1]], head_F[:, [1, 2]], head_F[:, [2, 0]]])
+        L = np.linalg.norm(H[e[:, 0]] - H[e[:, 1]], axis=1)
+        G = coo_matrix((L, (e[:, 0], e[:, 1])), shape=(n_head, n_head)).tocsr()
+        half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+        nose_base = np.array([0.0, 0.5 * (lm["nose"][1] + ym), lm["mouth"][2]])
+        up = np.argsort(np.linalg.norm(H - nose_base, axis=1))[:8]
+        down = np.argsort(np.linalg.norm(H - lm["chin"], axis=1))[:8]
+        d_up = dijkstra(G, indices=up, min_only=True)
+        d_down = dijkstra(G, indices=down, min_only=True)
+        lip = ((np.abs(H[:, 0]) < 1.3 * half) & (np.abs(H[:, 1] - ym) < 0.1 * face_h))
+        # each relative to its seed's own distance from the mouth (the nose
+        # base is nearer the lips than the chin is)
+        side = (d_down / np.linalg.norm(lm["chin"] - lm["mouth"]) <
+                d_up / np.linalg.norm(nose_base - lm["mouth"])).astype(float)
+        # inside the lip region the surface decides; its edge blends back
+        ring = smooth(np.clip((1.3 * half - np.abs(H[:, 0])) / (0.3 * half), 0.0, 1.0)) * \
+            smooth(np.clip((0.1 * face_h - np.abs(H[:, 1] - ym)) / (0.04 * face_h), 0.0, 1.0))
+        k = np.where(lip, ring, 0.0)
+        w[:n_head] = (1 - k) * w[:n_head] + k * side * back[:n_head]
+    return w, pivot
+
+
+def mouth_interior(V, N, lm):
+    """Head-surface vertices inside the mouth (fitted frame, N the vertex
+    normals): between the corners near the lip line, behind it and facing
+    backwards - the reference heads' outer lips face forwards and their
+    mouth lining, which shows between the lips when the jaw opens, faces
+    back into the head."""
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    near = (np.abs(V[:, 0]) < 0.85 * half) & (np.abs(V[:, 1] - lm["mouth"][1]) < 0.08 * face_h)   # not the corners
+    behind = V[:, 2] < lm["mouth"][2] + 0.01 * face_h      # not the underside of a full lower lip
+    return near & behind & (N[:, 2] < 0.0)
+
+
+def cut_mouth(V, F, lm):
+    """A sealed mouth slit along the painted lip line between the corners:
+    faces below the line take copies of the vertices they share with the
+    faces above it; vertices also used outside the lips stay shared, so the
+    corners stay joined. The face paint is cast straight from the front, so
+    the original's lip line lies at the landmarks' x and y on any surface.
+    Returns V, F and the copied vertex indices."""
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    pts = np.array([lm["mouthR"], lm["mouth"], lm["mouthL"]])
+    line = np.polyfit(pts[:, 0], pts[:, 1], 2)
+    fc = V[F].mean(1)
+    cy = np.polyval(line, fc[:, 0])
+    # both whole lips (the reference lips are only a few faces tall)
+    region = ((np.abs(fc[:, 0]) < 0.92 * half) & (np.abs(fc[:, 1] - cy) < 0.15 * face_h)
+              & (fc[:, 2] > lm["mouth"][2] - 0.05 * face_h))
+    lower = region & (fc[:, 1] < cy)
+    upper = region & ~lower
+    outside = np.zeros(len(V), bool)
+    outside[F[~region].ravel()] = True
+    shared = np.intersect1d(np.unique(F[upper]), np.unique(F[lower]))
+    shared = shared[~outside[shared]]
+    remap = np.arange(len(V))
+    remap[shared] = len(V) + np.arange(len(shared))
+    F = F.copy()
+    F[lower] = remap[F[lower]]
+    return np.vstack([V, V[shared]]), F, shared
+
+
+def mouth_bag(lm, rings=8, segments=16):
+    """A small closed cavity behind a slit mouth (fitted frame), faces
+    outwards: what shows through the parted lips."""
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    c = np.array([0.0, lm["mouth"][1], lm["mouth"][2] - 0.07 * face_h])
+    r = np.array([0.85 * half, 0.06 * face_h, 0.055 * face_h])
+    V = [c + r * np.array([0.0, 1.0, 0.0])]
+    for i in range(1, rings):
+        th = np.pi * i / rings
+        for k in range(segments):
+            ph = 2 * np.pi * k / segments
+            V.append(c + r * np.array([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)]))
+    V.append(c - r * np.array([0.0, 1.0, 0.0]))
+
+    def ring(i, k):
+        return 1 + (i - 1) * segments + k % segments
+    F = []
+    for k in range(segments):
+        F.append((0, ring(1, k + 1), ring(1, k)))
+        F.append((len(V) - 1, ring(rings - 1, k), ring(rings - 1, k + 1)))
+    for i in range(1, rings - 1):
+        for k in range(segments):
+            a, b, cc, d = ring(i, k), ring(i, k + 1), ring(i + 1, k), ring(i + 1, k + 1)
+            F += [(a, b, d), (a, d, cc)]
+    V, F = np.array(V), np.array(F, np.int64)
+    cen = V.mean(0)
+    vol = np.einsum("ij,ij->i", V[F[:, 0]] - cen, np.cross(V[F[:, 1]] - cen, V[F[:, 2]] - cen)).sum()
+    return V, (F if vol > 0 else F[:, [0, 2, 1]])
+
+
+def darkest_face_uv(tex, rows, row, uv, samples=20000, seed=5):
+    """Engine UV of a dark, warm texel the face triangles really use (the
+    3rd percentile of luminance among their reddish texels - lip shadow,
+    not hair or pupil black; the darkest texel of all when no warm one is
+    dark): the mouth interior's paint."""
+    rng = np.random.default_rng(seed)
+    H, W = tex.shape[:2]
+    t = rng.integers(0, len(uv), samples)
+    a, b = rng.random(samples), rng.random(samples)
+    flip = a + b > 1
+    a[flip], b[flip] = 1 - a[flip], 1 - b[flip]
+    q = uv[t, 0] + a[:, None] * (uv[t, 1] - uv[t, 0]) + b[:, None] * (uv[t, 2] - uv[t, 0])
+    x = np.clip(((q[:, 0] + row) / rows * W).astype(int), 0, W - 1)
+    y = np.clip((q[:, 1] * H).astype(int), 0, H - 1)
+    rgb = tex[y, x, :3]
+    lum = rgb.mean(1)
+    warm = np.flatnonzero((rgb[:, 0] > 1.2 * rgb[:, 1]) & (rgb[:, 0] > 1.1 * rgb[:, 2]))
+    if len(warm) > 100:
+        k = warm[np.argsort(lum[warm])[int(0.03 * len(warm))]]
+        if lum[k] < (0.18 if tex.max() <= 1.0 else 0.18 * 255):      # dark enough to read as a mouth
+            return q[k]
+    # a pale face whose darkest warm paint is its lips: the darkest of all
+    return q[np.argsort(lum)[int(0.01 * samples)]]
+
+
+def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     """The head (part 1) rebuilt: original silhouette and hair, reference
     anatomy fitted to the painted landmarks, original paint."""
     R, T = gr["bindR"], gr["bindT"]
@@ -717,6 +867,15 @@ def sculpt_face(emd, gr, uvs, reference, log):
         w = 1.0 / np.maximum(d, 1e-3) ** 2
         aW = aW + (w[..., None] * disp[i]).sum(1) / w.sum(1, keepdims=True)
         att.append((name, aW, aF))
+    # a reference head without a modelled mouth interior (teeth, tongue)
+    # has its lips sealed: slit them along the painted lip line, with a
+    # cavity behind, so the jaw can part them
+    sealed = not any(n in parts for n in CHARACTER["inner"])
+    if sealed:
+        newV, F, dup = cut_mouth(newV, F, lm_og)
+        face_w, ear_w = np.concatenate([face_w, face_w[dup]]), np.concatenate([ear_w, ear_w[dup]])
+        att.append(("mouth_bag",) + mouth_bag(lm_og))
+        log["mouth_slit_vertices"] = int(len(dup))
     # paint: cast along the smoothed normal onto the ORIGINAL head
     allV = [newV] + [a[1] for a in att]
     allF, off = [F], len(newV)
@@ -739,9 +898,22 @@ def sculpt_face(emd, gr, uvs, reference, log):
     Ns = Ns * (1 - fw - ew).clip(0, 1)[:, None] + fw[:, None] * fwd + ew[:, None] * side
     Ns /= np.maximum(np.linalg.norm(Ns, axis=1, keepdims=True), 1e-12)
     N0 = proto.vertex_normals(Vt, Ft)
-    Vt, Ft, uv, src, (Nt,) = paint_mesh(Vt, Ft, Ns, PaintSource(og_tris, og_uv, islands), levels=2, attrs=(N0,))
+    # the jaw (lip sync): its weights ride through the paint refinement; the
+    # mouth interior (inner lips, teeth, tongue, throat) takes a dark texel
+    jaw_w, pivot = jaw_rig(Vt, lm_og, F, len(newV))
+    inner = np.concatenate([mouth_interior(newV, N0[:len(newV)], lm_og).astype(float)] +
+                           [np.full(len(aV), float(name != "eye")) for name, aV, _ in att])
+    Vt, Ft, uv, src, (Nt, jaw_w, inner) = paint_mesh(Vt, Ft, Ns, PaintSource(og_tris, og_uv, islands), levels=2,
+                                                     attrs=(N0, jaw_w[:, None], inner[:, None]))
+    jaw_w, inner = jaw_w[:, 0], inner[:, 0]
+    mouth_faces = (inner[Ft] > 0.5).all(1)
+    log["sealed_mouth"] = bool(sealed)
+    if pages is not None and mouth_faces.any():
+        tex, rows = page_atlas(emd, pages)
+        uv[mouth_faces] = darkest_face_uv(tex, rows, int(og_rows[0]), og_uv)
     log["face"] = dict(scale=float(s), landmarks_og={k: np.round(v, 1).tolist() for k, v in lm_og.items()},
-                       reference_head_tris=int(len(F)), total_tris=int(len(Ft)))
+                       reference_head_tris=int(len(F)), total_tris=int(len(Ft)),
+                       jaw_vertices=int((jaw_w > 0.5).sum()), mouth_interior_tris=int(mouth_faces.sum()))
     Vpsx = hd_to_psx(Vt)
     Fpsx = Ft                                     # psx<->hd is a proper rotation: winding kept
     c = Vpsx.mean(0)
@@ -753,10 +925,15 @@ def sculpt_face(emd, gr, uvs, reference, log):
     n = len(Vpsx)
     J = np.zeros((n, 4), np.int64)
     J[:, 0] = HEAD
+    J[:, 1] = emd.joint_count                     # the virtual jaw joint (R1SKIN02)
     Wt = np.zeros((n, 4))
-    Wt[:, 0] = 1.0
+    Wt[:, 0] = 1.0 - jaw_w
+    Wt[:, 1] = jaw_w
+    jaw = dict(parent=HEAD, kind=1, pivot=hd_to_psx(pivot[None])[0], axis=hd_to_psx(np.array([[1.0, 0.0, 0.0]]))[0],
+               probe=hd_to_psx(lm_og["chin"][None])[0])
     return dict(name="face", V=Vpsx, F=Fpsx, N=N, corner_uv=uv, face_row=np.full(len(Fpsx), og_rows[0]),
-                face_elem=np.full(len(Fpsx), og_elems[0]), face_part=np.full(len(Fpsx), HEAD), J=J, W=Wt)
+                face_elem=np.full(len(Fpsx), og_elems[0]), face_part=np.full(len(Fpsx), HEAD), J=J, W=Wt,
+                virtual=[jaw])
 
 
 def smooth_normals(V, F, carried):
@@ -1532,13 +1709,13 @@ def main():
     gr = pickle.loads(Path(args.gameready).read_bytes())
     uvs = proto.engine_uvs(emd, args.export_dir)
     log = {}
-    face = sculpt_face(emd, gr, uvs, args.reference, log)
+    face = sculpt_face(emd, gr, uvs, args.reference, log, args.pages)
     if not character["hands"]:
         # face only: the welded hands, the plain body and the original rigid
         # weapon hand stay as the game-ready build made them
         gear = headgear_mesh(emd, gr, uvs, face)
         meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
-        sculpt = dict(gr, meshes=meshes)
+        sculpt = dict(gr, meshes=meshes, virtual=face["virtual"])
         (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
         log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")
         log["total_tris"] = int(sum(len(m["F"]) for m in meshes))
@@ -1568,7 +1745,7 @@ def main():
     body = sculpt_gear(emd, gr, uvs, log) if args.gear and character["gear"] else next(m for m in gr["meshes"] if m["name"] == "body")
     meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}", "body")] + \
         [body, face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
-    sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]})
+    sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]}, virtual=face["virtual"])
     (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
     log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")
     log["total_tris"] = int(sum(len(m["F"]) for m in meshes))

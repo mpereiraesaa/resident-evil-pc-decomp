@@ -73,9 +73,9 @@ tile = 800
 gain = 0.9
 [[exemplar]]        # body bags: black, glossy (cams 0, 1)
 material = "velvet.bodybag"
-texture = "black-leather"
-tile = 600
-gain = 1.1
+texture = "lab-bodybag-crinkle"   # new, build/texgen/bodybag5070.py: crumpled black PVC with pale crests (cams 0, 1)
+tile = 1800
+gain = 1.0
 [[exemplar]]        # cot frames and legs
 material = "iron.cot"
 texture = "black-enamel"
@@ -347,29 +347,45 @@ to = [10820,-220,12800]
 radius = 18
 material = "iron.cot"
 segments = 16
-[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+[[object]]          # body bag (cams 0, 1): low glossy black bag along most of the cot, head north, shoulders, hips, feet
+kind = "globe"
+at = [10200, 12480]
+y = -970
+radius = 270
+material = "velvet.bodybag"
+rings = 10
+segments = 16
+[[object]]
 kind = "pipe"
-from = [10200.0,-1050,10900]
-to = [10200.0,-1050,12200]
-radius = 400
+from = [10200,-1030,12050]
+to = [10200,-1000,11300]
+radius = 330
 material = "velvet.bodybag"
 segments = 16
-caps = false
+caps = true
+[[object]]
+kind = "pipe"
+from = [10200,-1000,11300]
+to = [10200,-930,10580]
+radius = 270
+material = "velvet.bodybag"
+segments = 16
+caps = true
 [[object]]
 kind = "globe"
-at = [10200.0,10900]
-y = -1050
-radius = 400
+at = [10200, 12050]
+y = -1030
+radius = 330
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]
 kind = "globe"
-at = [10200.0,12200]
-y = -1050
-radius = 400
+at = [10200, 10580]
+y = -930
+radius = 230
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
@@ -463,29 +479,45 @@ to = [8970,-220,12800]
 radius = 18
 material = "iron.cot"
 segments = 16
-[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+[[object]]          # body bag (cams 0, 1): low glossy black bag along most of the cot, head north, shoulders, hips, feet
+kind = "globe"
+at = [8350, 12480]
+y = -970
+radius = 270
+material = "velvet.bodybag"
+rings = 10
+segments = 16
+[[object]]
 kind = "pipe"
-from = [8350.0,-1050,10900]
-to = [8350.0,-1050,12200]
-radius = 400
+from = [8350,-1030,12050]
+to = [8350,-1000,11300]
+radius = 330
 material = "velvet.bodybag"
 segments = 16
-caps = false
+caps = true
+[[object]]
+kind = "pipe"
+from = [8350,-1000,11300]
+to = [8350,-930,10580]
+radius = 270
+material = "velvet.bodybag"
+segments = 16
+caps = true
 [[object]]
 kind = "globe"
-at = [8350.0,10900]
-y = -1050
-radius = 400
+at = [8350, 12050]
+y = -1030
+radius = 330
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]
 kind = "globe"
-at = [8350.0,12200]
-y = -1050
-radius = 400
+at = [8350, 10580]
+y = -930
+radius = 230
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
@@ -579,29 +611,45 @@ to = [7120,-220,12800]
 radius = 18
 material = "iron.cot"
 segments = 16
-[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+[[object]]          # body bag (cams 0, 1): low glossy black bag along most of the cot, head north, shoulders, hips, feet
+kind = "globe"
+at = [6500, 12480]
+y = -970
+radius = 270
+material = "velvet.bodybag"
+rings = 10
+segments = 16
+[[object]]
 kind = "pipe"
-from = [6500.0,-1050,10900]
-to = [6500.0,-1050,12200]
-radius = 400
+from = [6500,-1030,12050]
+to = [6500,-1000,11300]
+radius = 330
 material = "velvet.bodybag"
 segments = 16
-caps = false
+caps = true
+[[object]]
+kind = "pipe"
+from = [6500,-1000,11300]
+to = [6500,-930,10580]
+radius = 270
+material = "velvet.bodybag"
+segments = 16
+caps = true
 [[object]]
 kind = "globe"
-at = [6500.0,10900]
-y = -1050
-radius = 400
+at = [6500, 12050]
+y = -1030
+radius = 330
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]
 kind = "globe"
-at = [6500.0,12200]
-y = -1050
-radius = 400
+at = [6500, 10580]
+y = -930
+radius = 230
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
@@ -695,29 +743,45 @@ to = [5270,-220,12800]
 radius = 18
 material = "iron.cot"
 segments = 16
-[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+[[object]]          # body bag (cams 0, 1): low glossy black bag along most of the cot, head north, shoulders, hips, feet
+kind = "globe"
+at = [4650, 12480]
+y = -970
+radius = 270
+material = "velvet.bodybag"
+rings = 10
+segments = 16
+[[object]]
 kind = "pipe"
-from = [4650.0,-1050,10900]
-to = [4650.0,-1050,12200]
-radius = 400
+from = [4650,-1030,12050]
+to = [4650,-1000,11300]
+radius = 330
 material = "velvet.bodybag"
 segments = 16
-caps = false
+caps = true
+[[object]]
+kind = "pipe"
+from = [4650,-1000,11300]
+to = [4650,-930,10580]
+radius = 270
+material = "velvet.bodybag"
+segments = 16
+caps = true
 [[object]]
 kind = "globe"
-at = [4650.0,10900]
-y = -1050
-radius = 400
+at = [4650, 12050]
+y = -1030
+radius = 330
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]
 kind = "globe"
-at = [4650.0,12200]
-y = -1050
-radius = 400
+at = [4650, 10580]
+y = -930
+radius = 230
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]          # open cot: thin mattress and tubular legs, not a solid plinth
 kind = "box"
@@ -811,29 +875,45 @@ to = [3420,-220,12800]
 radius = 18
 material = "iron.cot"
 segments = 16
-[[object]]          # camera1 bag peak at Y~-1457, mattress at Y~-690
+[[object]]          # body bag (cams 0, 1): low glossy black bag along most of the cot, head north, shoulders, hips, feet
+kind = "globe"
+at = [2800, 12480]
+y = -970
+radius = 270
+material = "velvet.bodybag"
+rings = 10
+segments = 16
+[[object]]
 kind = "pipe"
-from = [2800.0,-1050,10900]
-to = [2800.0,-1050,12200]
-radius = 400
+from = [2800,-1030,12050]
+to = [2800,-1000,11300]
+radius = 330
 material = "velvet.bodybag"
 segments = 16
-caps = false
+caps = true
+[[object]]
+kind = "pipe"
+from = [2800,-1000,11300]
+to = [2800,-930,10580]
+radius = 270
+material = "velvet.bodybag"
+segments = 16
+caps = true
 [[object]]
 kind = "globe"
-at = [2800.0,10900]
-y = -1050
-radius = 400
+at = [2800, 12050]
+y = -1030
+radius = 330
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]
 kind = "globe"
-at = [2800.0,12200]
-y = -1050
-radius = 400
+at = [2800, 10580]
+y = -930
+radius = 230
 material = "velvet.bodybag"
-rings = 8
+rings = 10
 segments = 16
 [[object]]          # metal desk in the south-west (collision block 16)
 kind = "box"

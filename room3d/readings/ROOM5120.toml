@@ -57,9 +57,10 @@ tile = 800
 gain = 1.1
 [[exemplar]]        # the mattress and pillow: grey-blue twill (cams 0, 1)
 material = "linen"
-texture = "linen-twill"
-tile = 900
-gain = 0.75         # cam 0's pale grey mattress
+texture = "lab-wall-cool"   # cam 0/1's pale grey-blue ticking (the twill read dark brown)
+tile = 1500
+gain = 1.15
+contrast = 0.4
 [[exemplar]]        # toilet and basin: white porcelain (cam 1)
 material = "porcelain"
 texture = "lab-wall"
@@ -70,7 +71,7 @@ contrast = 0.15
 material = "mirror"
 texture = "tarnished-mirror"
 tile = 1200
-gain = 0.35
+gain = 0.18         # near black in cam 1
 [[exemplar]]        # steel: the camera's arm, the drain pipe, the vent frame
 material = "steel"
 texture = "armour-steel"
@@ -88,6 +89,11 @@ texture = "lab-wall-cool"
 tile = 1500
 gain = 0.9
 contrast = 0.3
+[[exemplar]]        # the camera's lens, the vent's dark back
+material = "glass_dark"
+texture = "black-enamel"
+tile = 800
+gain = 0.8
 [[exemplar]]        # the light fitting's tray
 material = "steel.fitting"
 texture = "armour-steel"
@@ -133,9 +139,9 @@ wall = "north"
 span = [4830, 6250]
 top = -3570
 material = "door.cell"
-frame = "steel.skirt"   # a thin pale edge round it, as cam 2's
-frame_width = 50
-frame_depth = 30
+frame = "concrete"      # flush in the wall: the art shows no frame round it
+frame_width = 40
+frame_depth = 10
 art_picture = "gh-door-5120"   # cam 2: barred window, angled panel, food slot
 [[object]]          # the handle bar on the wall beside it (cam 2)
 kind = "box"
@@ -303,11 +309,28 @@ radius = 70
 top = -1300
 bottom = -1220
 material = "porcelain"
-[[object]]          # wall basin under the mirror on the west wall (cam 1)
-kind = "sink"
-wall = "west"
-at = 3600
+[[object]]          # wall basin under the mirror on the west wall (cam 1): a hung porcelain bowl, its drain pipe to the floor
+kind = "box"
+box = [1750, 3250, 2300, 3950]
 top = -1450
+bottom = -1250
+material = "porcelain"
+omit = []
+[[object]]
+kind = "box"
+box = [1780, 3300, 2260, 3900]
+top = -1462
+bottom = -1450
+material = "steel"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2020, -1250, 3600]
+to = [1800, 0, 3600]
+via = [[2020, -800, 3600], [1800, -650, 3600]]
+radius = 35
+material = "steel"
 [[object]]
 kind = "wall_band"
 wall = "west"

@@ -2,7 +2,7 @@
   "status": "source-bound and native-reviewed; installation recorded separately",
   "owner_obj_sha256": "919a8821079e3f373e0af8252de56417ec7d52ab188c6f5a54eb5ef868e4776c",
   "owner_cameras_sha256": "26859b5312a226f4722e43cdb0f0da81a576c74ee72b5fe3daa0e2198b600684",
-  "owner_reading_sha256": "fb59ec971bd8fd4cf2456fd0e2aeadb14466e7a4fb92d2705fbc6361be973cb0",
+  "owner_reading_sha256": "0879d6537b8dc388f6024bb9a2bbf024be96d53a5fb9ff5f8662e09751a83277",
   "triangles": 3722,
   "profile_sha256": "8ab145b11b00232708929066d7d18967715ad12ad356e019cafc2dc01cffb9ed",
   "lights_sha256": "1ff75c46b527f9dca26a47dd7a3a8368023fa52d23d41e55f6fa166c478901a2",

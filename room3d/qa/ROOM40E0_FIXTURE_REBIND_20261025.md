@@ -81,5 +81,14 @@ reported tick 6.37 ms. These are bounded smoke/performance checks and do not
 assert items, saves or story state.
 
 The oversized-looking lamp disks in close shots, wet-floor/actor compositing
-and exact source-detail fit remain visual holds. Owner publication SHA check,
-settled frame timing and installation remain open.
+and exact source-detail fit remain visual holds. Settled frame timing and
+installation remain open.
+
+Owner publication is now on main `bf11565f`. Both installed ROOM40E0/40E1
+OBJs and the private native fixtures are byte-identical SHA-256
+`a5b5021c92de0007...`. After merging current main into this branch, profile
+export from the published reading gives 34 sources and reproduces the exact
+tested `.lights` bytes for both aliases (SHA-256 `23761f6c6892208b...`);
+the `.lighting.json` sidecars also match exactly (`1c3ef6dc1cefe75f...`).
+The platform boundary and 20 focused mansion/modern/deployment lighting
+tests pass. The full suite and Windows cross-build remain before main moves.

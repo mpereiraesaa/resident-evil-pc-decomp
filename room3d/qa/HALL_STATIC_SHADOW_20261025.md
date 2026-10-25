@@ -47,10 +47,20 @@ character-selection timing produced the valid upper-gallery Jill run above.
 An initial warm-cache ROOM1060 Jill run loaded the correct `room1061.obj`,
 `player=1`/`char11.emd`, 26-light rig and cached materials, but the QA runner
 waited for a debug menu even though direct-start ROOM1060 was already in
-gameplay. That run is not a completed scenario or visual sign-off.
+gameplay. That run is not a completed scenario. The direct-start runner fix
+(`a1c694ad`) then completed ROOM1060 Jill 11/11 on the same private game
+build: correct Jill/`room1061.obj`, all three original cameras reached,
+26-light rig, baked-lighting `cached=1`, and all 32 texture previews cached.
+The full-material lower-hall captures retain the selected warm lighting and
+show no new upper-wall shadow wedge.
 
-Still required before publication: completed lower-hall Jill scenario and
-visual check, quiet-host paired frame timing, the full regression suite,
-final current-main build, guarded install of only the eight lighting aliases
-and two caches, and a post-install readback. Scratch captures and invalid-run
-copies are not deliverables.
+The full suite ran 1,030 tests (2 skipped). Its sole failure was the skinned
+shader source fingerprint, because that separate cache manifest hashes the
+shared lighting prelude. Recompiling with the same local x86 shader compiler
+produced byte-identical skinned DXBC; only its manifest fingerprint changed.
+The skinned cache verifier and failed test now pass (`00cdb2b4`).
+
+Still required before publication: quiet-host paired frame timing, final
+current-main Windows build, guarded install of only the eight lighting
+aliases and two caches, and a post-install readback. Scratch captures and
+invalid-run copies are not deliverables.

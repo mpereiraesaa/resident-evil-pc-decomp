@@ -98,6 +98,31 @@ def observations(log, room, stage=1, variant=0):
     }
 
 
+def character_selection_keys():
+    """Select Jill after the picker fade, then resume the normal F1/C loop.
+
+    CharacterSelection logs entry before loading assets and before state 1
+    accepts LEFT/RIGHT. A 100 ms RIGHT pulse can expire during that fade.
+    """
+    return [(39, 3000, 500), (13, 5500, 300)] + [
+        (key, 6500 + i * 1000 + offset, 150)
+        for i in range(60)
+        for key, offset in ((112, 0), (67, 500))
+    ]
+
+
+def observed_target_variant(log, stage, room):
+    """Return the character suffix the game sought for this target room.
+
+    A wrong character may report `no mesh at` because only the requested
+    variant is staged; waiting for a `loaded` line would miss that failure.
+    """
+    matches = re.findall(
+        rf"\[room3d\] (?:loaded|no mesh at) [^\n]*room{stage}{room:02x}([01])\.obj\b",
+        log, re.IGNORECASE)
+    return int(matches[-1]) if matches else None
+
+
 # Room counts of the debug menu's room-change tables per stage (DebugMenu.cpp
 # s_dbgStageRooms) and the rooms DebugRoomSelectable refuses. Navigation must
 # mirror the menu, not the RDT files on disk.
@@ -319,6 +344,13 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             while time.monotonic() - start < timeout and process.poll() is None:
                 logpath = output / "re1_debug.log"
                 log = logpath.read_text(errors="replace") if logpath.exists() else ""
+                seen_variant = observed_target_variant(log, stage, target_room)
+                if seen_variant is not None and seen_variant != variant:
+                    requested = "Jill" if variant else "Chris"
+                    selected = "Jill" if seen_variant else "Chris"
+                    result["error"] = f"wrong character: requested {requested}, game selected {selected}"
+                    result["observed_variant"] = seen_variant
+                    break
                 # crash.log also records recoverable first-chance Wine
                 # exceptions. Wine's unhandled-fault report is the fatal gate.
                 wine_text = (output / "wine.log").read_text(errors="replace")
@@ -327,13 +359,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     result["fatal_exception"] = fatal.group(0)
                     break
                 if variant and not jill_chosen and "[CharSelection] Entered" in log:
-                    # RIGHT swaps to Jill once, then the same F1/C loop
-                    # confirms her and runs on through the opening.
-                    send_keys([(39, 100, 120)] + [
-                        (key, 1500 + i * 1000 + offset, 150)
-                        for i in range(60)
-                        for key, offset in [(112, 0), (67, 500)]
-                    ])
+                    send_keys(character_selection_keys())
                     jill_chosen = True
                 # The initial room trace can precede title/character selection.
                 # With fixture teardown enabled, wait for its actual gameplay

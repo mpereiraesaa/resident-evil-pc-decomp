@@ -738,6 +738,13 @@ class LoungeFurnitureTests(unittest.TestCase):
         _, mesh = build('[[object]]\nkind = "plant"\nstyle = "leafy"\nat = [4000, 5000]\nheight = 900\n')
         self.assertNotIn('open-edges', self.audit_mesh(mesh)['object.0']['failures'])
 
+    def test_leaf_width_factor_changes_leaf_silhouette_without_open_edges(self):
+        base = '[[object]]\nkind = "plant"\nstyle = "leafy"\nat = [4000, 5000]\nheight = 900\n'
+        _, narrow = build(base + 'leaf_width_factor = 0.16\n')
+        _, wide = build(base + 'leaf_width_factor = 0.28\n')
+        self.assertNotEqual(narrow.lines, wide.lines)
+        self.assertNotIn('open-edges', self.audit_mesh(wide)['object.0']['failures'])
+
     def test_tulip_lamps_and_pendants_are_closed(self):
         _, mesh = build('[[wall_lamp]]\nstyle = "tulip"\nwall = "north"\nat = [-3000, 4000]\n'
                         '[[object]]\nkind = "pendant"\nat = [4000, 5000]\nceiling = -4200\ny = -3700\n')

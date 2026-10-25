@@ -1070,6 +1070,10 @@ def leafy_plant(mesh, o, base, use):
     height, pot_r, pot_h = o.get("height", 900), o.get("pot_radius", 150), o.get("pot_height", 260)
     pot, soil = use(o.get("pot", "porcelain")), use(o.get("soil", "soot"))
     leaf, stalk = use(o.get("material", "hedge")), use(o.get("stalk", o.get("material", "hedge")))
+    width_factor = o.get("leaf_width_factor", 0.16)
+    if (isinstance(width_factor, bool) or not isinstance(width_factor, (int, float))
+            or not math.isfinite(width_factor) or not 0.05 <= width_factor <= 0.5):
+        raise ValueError("leaf_width_factor must be finite and within 0.05..0.5")
     rng = np.random.default_rng(int(x * 7 + z * 13) % 2**32)
     mesh.lathe(x, z, [(pot_r * 1.25, base), (pot_r * 1.25, base - 20), (pot_r * 0.8, base - 25)], pot, segments=16)
     mesh.lathe(x, z, [(pot_r * 0.78, base - 20), (pot_r, base - pot_h + 30), (pot_r * 1.08, base - pot_h + 20),
@@ -1090,7 +1094,7 @@ def leafy_plant(mesh, o, base, use):
             out = np.array((math.cos(b), 0.0, math.sin(b)))
             side = np.array((-out[2], 0.0, out[0]))
             length = height * rng.uniform(0.28, 0.4) * (1.15 - 0.4 * t)
-            width = length * 0.16
+            width = length * width_factor
             rise = rng.uniform(0.3, 0.9) * (1.3 - t)          # upper leaves stand up, lower ones droop
             pts = []
             for j in range(6):                                # the midrib, arching over

@@ -59,9 +59,21 @@ first hit their named `glow.lamp` face at exactly 18 units and have at least
 3,938 units of clear room-facing space; the full per-ray proof and hashes are
 in `ROOM40E0_OPEN_END_SOURCES_20261025.json`. Tube energy is a new trial at
 0.60 per exposed end, range 9,000. This corrects self-occlusion while
-retaining the real fixture positions. It has not yet been baked or accepted
-in native views.
+retaining the real fixture positions. The 32-bit bake completed in 18,993.5
+ms against owner OBJ `a5b5021c` and produced private cache
+`room-v1-a48329b4-d0d8ad8e.bin`.
 
-Next: bake against installed OBJ `a5b5021c`, compare full-size fixed and
-modern views, complete Chris/Jill/performance review, recheck the owner SHA
-after publication, then consider installation.
+The revised private Chris native run passed 46/46 scripted steps: six fixed
+cameras and four modern free captures. It loaded all 34 source samples and
+hit the cache in 169.4 ms. Twelve full textures streamed without failure in
+2,976.1 ms, with maximum reported game tick 12.98 ms. The added exposed-end
+light raised mean RGB by 16–19% in camera 2, 12–14% in camera 3, and 16–18%
+in camera 4 versus the 23-sample occluded trial. Cameras 0/1 changed under
+0.3%; camera 5 rose about 5–6%. Against the six original 320×240 camera
+images, revised native mean RGB is within roughly 0.89–1.14× by channel.
+The exposed lamp ends and wall pools are visible in full-size captures.
+
+The oversized-looking lamp disks in close shots, wet-floor/actor compositing
+and exact source-detail fit are still visual holds. Jill's paired native run,
+settled frame timing, owner publication SHA check and installation remain
+open; the Chris smoke test does not assert items, saves or story state.

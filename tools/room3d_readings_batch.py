@@ -46,6 +46,9 @@ def install(built_dir, name, mods_root, stage):
         if line.startswith("map_Kd "):
             texture = line.split(maxsplit=1)[1]
             shutil.copy2(built_dir / texture, dst / f"{name}-{texture}")
+            companion = built_dir / (texture + ".r1p")
+            if companion.exists():
+                shutil.copy2(companion, dst / f"{name}-{texture}.r1p")
             line = f"map_Kd {name}-{texture}"
         mtl_lines.append(line)
     (dst / f"{name}.mtl").write_text("\n".join(mtl_lines) + "\n")

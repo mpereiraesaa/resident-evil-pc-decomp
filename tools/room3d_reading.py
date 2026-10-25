@@ -4744,6 +4744,14 @@ def build_reading(path, rdt, out, originals=None):
             with Image.open(out / entry["map"]) as im:
                 if im.width * im.height > 4096 * 4096:
                     raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
+    # The runtime can present source-keyed 512px previews on a cold install
+    # while full 4K materials stream in the background. Reused map names only
+    # need one companion. Small maps already decode quickly in the loader.
+    from room3d_texture_preview import write_preview_companion
+    for name in {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
+        picture = out / name
+        if picture.exists():
+            write_preview_companion(picture)
     (out / f"{name}.obj").write_text("\n".join(lines) + "\n", encoding="ascii")
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {vertex_count} vertices, {size} bytes")

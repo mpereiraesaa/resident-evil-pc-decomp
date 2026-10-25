@@ -63,6 +63,33 @@ std::vector<unsigned char> packedMips(const std::vector<unsigned char>& rgba,int
     }
     return packed;
 }
+
+// A cold install has no disk thumbnail yet. Decode the source once for an
+// immediate bounded preview, without building/compressing the full mip chain
+// on the room-load thread. The background worker still prepares the complete
+// texture and publishes the usual cache for subsequent visits.
+void reducePreview(std::vector<unsigned char>& rgba,int& width,int& height){
+    while(width>512 || height>512){
+        const int nextWidth=width>1?width/2:1,nextHeight=height>1?height/2:1;
+        std::vector<unsigned char> smaller((size_t)nextWidth*nextHeight*4);
+        for(int y=0;y<nextHeight;++y){
+            const int y0=height>1?2*y:0;
+            const int y1=height>1 && y0+1<height?y0+1:y0;
+            for(int x=0;x<nextWidth;++x){
+                const int x0=width>1?2*x:0;
+                const int x1=width>1 && x0+1<width?x0+1:x0;
+                for(int c=0;c<4;++c){
+                    const unsigned sum=rgba[((size_t)y0*width+x0)*4+c]+
+                        rgba[((size_t)y0*width+x1)*4+c]+
+                        rgba[((size_t)y1*width+x0)*4+c]+
+                        rgba[((size_t)y1*width+x1)*4+c];
+                    smaller[((size_t)y*nextWidth+x)*4+c]=(unsigned char)((sum+2)/4);
+                }
+            }
+        }
+        rgba.swap(smaller);width=nextWidth;height=nextHeight;
+    }
+}
 }
 std::vector<TextureMipSlice> TextureCacheMipLayout(int width,int height){
     std::vector<TextureMipSlice> result;if(width<=0 || height<=0 || width>16384 || height>16384 || (unsigned int)width>16u*1024u*1024u/(unsigned int)height)return result;
@@ -89,6 +116,19 @@ static bool ReadCache(const std::string& directory,TextureCacheKey key,
        XXH32(decoded.data(),decoded.size(),0)!=h[9])return false;
     if(!allMips)decoded.resize((size_t)h[5]*h[6]*4);
     rgba.swap(decoded);width=h[5];height=h[6];return true;
+}
+static bool ReadPreviewCompanion(const std::string& source,TextureCacheKey key,
+                                 std::vector<unsigned char>& rgba,int& width,int& height){
+    // Small, source-keyed build artifact. The full PNG is still authoritative;
+    // a stale or partial companion is ignored and decoded from that PNG.
+    File file(fopen((source+".r1p").c_str(),"rb"),fclose);if(!file)return false;
+    unsigned int h[9]={};if(fread(h,sizeof(h),1,file.get())!=1)return false;
+    if(h[0]!=0x50523152u || h[1]!=1 || h[2]!=key.a || h[3]!=key.b || h[4]!=key.bytes ||
+       !h[5] || !h[6] || h[5]>512 || h[6]>512 || h[7]!=h[5]*h[6]*4)return false;
+    std::vector<unsigned char> pixels(h[7]);
+    if(fread(pixels.data(),1,pixels.size(),file.get())!=pixels.size() || fgetc(file.get())!=EOF ||
+       ferror(file.get()) || XXH32(pixels.data(),pixels.size(),0)!=h[8])return false;
+    rgba.swap(pixels);width=(int)h[5];height=(int)h[6];return true;
 }
 static bool WriteCachePacked(const std::string& directory,TextureCacheKey key,
                              const std::vector<unsigned char>& payload,int width,int height){
@@ -146,7 +186,16 @@ PreparedRoomTexture PrepareRoomTexture(const std::string& path,const std::string
     if(read!=encoded.size())return result;
     const auto key=TextureCacheIdentify(encoded.data(),encoded.size());const auto readEnd=std::chrono::steady_clock::now();
     result.readMs=std::chrono::duration<double,std::milli>(readEnd-start).count();
-    if(preview){result.cached=TextureCacheReadPreview(cacheDirectory,key,result.rgba,result.width,result.height,result.reduced);}
+    if(preview){
+        result.cached=TextureCacheReadPreview(cacheDirectory,key,result.rgba,result.width,result.height,result.reduced);
+        if(!result.cached && ReadPreviewCompanion(path,key,result.rgba,result.width,result.height)){
+            result.reduced=true;
+        }else if(!result.cached && PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height)){
+            const bool large=result.width>512 || result.height>512;
+            reducePreview(result.rgba,result.width,result.height);
+            result.reduced=large;
+        }
+    }
     else if(ReadCache(cacheDirectory,key,result.rgba,result.width,result.height,false,nullptr,true))result.cached=true;
     else if(PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height)){
         // Build once for both upload and disk publication. A failed optional

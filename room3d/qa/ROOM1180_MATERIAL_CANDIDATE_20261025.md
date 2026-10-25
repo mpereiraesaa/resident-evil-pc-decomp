@@ -164,3 +164,11 @@ barrel and plaster remain coherent. This is a material and source-fit
 checkpoint, not the full free-camera or item/story review. The Jill and
 return-room walks, 184-view source orbit review and settled whole-room frame
 timing remain open. Nothing from V13 is installed in the play folder.
+
+The V13 ROOM1180 Jill source walk subsequently reached all 16/16 waypoints
+in both fixed and modern camera modes, with zero divergence, findings, void
+frames and mesh errors (`build/1180-material-review/item-box-v13/qa-jill-source/room1180/report.json`).
+Its 16-waypoint contact sheet was inspected: the weathered chest frame,
+barrels, walls, door and lamp remain visible across the route. This clears
+the Jill source walk only. The return variant, item/story interaction,
+remaining orbit views and settled frame-time check remain open.

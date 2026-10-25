@@ -2,16 +2,16 @@
 inherit = "_SANCTUARY"
 source = "ROOM1180"
 
-# The south-wall gas globe lights the plaster directly. The original art also
-# shows its warm light returning from the floor onto the item-box front.
+# The south-wall gas globe lights the plaster directly. A compact reflected
+# pool reaches the item-box front while leaving the nearby actor less exposed.
 [[light]]
 ref = "wall_lamp.0.floor_bounce"
 fixture_ref = "wall_lamp.0"
 kind = "wall_lamp"
-at = [5600, -650, 4650]
+at = [6000, -650, 3550]
 color = [0.95, 0.72, 0.50]
-intensity = 0.95
-range = 3200
+intensity = 0.40
+range = 2300
 radius = 350
 flicker = 0.0
 static_shadow = false

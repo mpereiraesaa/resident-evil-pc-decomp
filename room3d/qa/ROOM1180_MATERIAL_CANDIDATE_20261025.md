@@ -196,3 +196,24 @@ camera-dependent actor colour needs a lighting review before visual sign-off.
 The automated route report cannot detect that colour issue. Item/story
 interactions, the remaining close orbit views and settled frame-time check
 are also open; nothing is installed in the play folder.
+
+## Actor-light bounce trial
+
+The original floor-bounce sample at `[5600,-650,4650]` was 922 units from
+Chris at the affected waypoint, closer than the item-box front. A private
+lighting trial moves it to `[6000,-650,3550]`, shortens the range to 2300
+and scales intensity to 0.40. Both paired `.lights` exports are byte-identical
+(SHA-256 `b45f6e89753a4e953f51ad91f175382a4feb3668e96661742bb7f52abd544b7b`).
+The current 32-bit baker made `room-v1-d46b0a3a-c6d1dc80.bin` for the exact
+7,218-triangle mesh in 1,573 ms; ROOM6180 hit that cache in 163 ms.
+
+An exact-position native Chris scenario at `(6352,5182)` with four yaw angles
+passed all 9/9 transport commands on OBJ SHA `792424b0...` and streamed seven
+full textures with zero failures (maximum upload tick 15.74 ms). The four
+reviewed captures show dark hair and a dark vest, without the saturated red
+and pale costume seen in the earlier ROOM1180 waypoint sheet. The chest,
+frame, wall lamp and barrel remain visible. This is a promising private A/B,
+but the baseline run with the same scenario has not completed because other
+owners' GPU jobs held the shared lock. Do not treat the colour comparison,
+item-box source fit, return variant or performance as signed off yet. The
+play folder and main have not changed.

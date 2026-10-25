@@ -1327,13 +1327,14 @@ def texels_to_surface(tris, uv, texels):
     return out
 
 
-def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18, liner=0.22):
+def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18):
     """Closed upper lids for the painted eyes (fitted frame), one curtain per
     eye: built shut on the face from the lash line's top down past the
     opening's bottom, a hair in front of the surface. Its paint is the lid
-    above the eye pulled down: the clean lid skin over most of it, then the
-    lash line (the last `liner` of it) at its lower edge, as a closed eye
-    shows it. `eyes`: the CHARACTERS annotations; tris / uv: the face's
+    above the eye pulled down: a straight band of clean lid skin over most
+    of it (following the lash curve, the band dipped into the eyeliner at
+    the corners), then the lashes down to the opening's top in its last row
+    of faces - the lash line at a closed eye's edge. `eyes`: the CHARACTERS annotations; tris / uv: the face's
     triangles and per-corner UVs. Returns V, F (facing forward), per-corner
     UVs and the lash lines' mean height (the curtains fold up onto it)."""
     allV, allF, allUV, lash_y = [], [], [], []
@@ -1351,9 +1352,9 @@ def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18, liner=0.22):
         if np.isnan(P).any():
             raise SystemExit(f"eye at {e['corners']}: the face does not map texels around it")
         P[:, 2] += 0.008 * face_h
-        cut = 1.0 - liner
-        hs = e["lash"] - 1 - e["skin"]                # the clean skin, clear of the lash tips
-        v = np.where(Fr < cut, lash - 1 - hs * (1 - Fr / cut), lash + (top - lash) * (Fr - cut) / liner)
+        last = np.arange(rows)[:, None] == rows - 1
+        skin = e["skin"] + (e["lash"] - 1 - e["skin"]) * Fr / fs[-2]     # clear of the lash tips
+        v = np.where(last, top, skin)
         tuv = np.stack([U, v], -1).reshape(-1, 2) / PAGE
         F = []
         for i in range(rows - 1):

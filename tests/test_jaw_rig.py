@@ -321,6 +321,10 @@ class Curtains(unittest.TestCase):
         v_px = cuv[..., 1] * sc.PAGE
         self.assertGreaterEqual(v_px.min(), self.EYE["skin"] - 1e-6)
         self.assertLessEqual(v_px.max(), max(c[1] for c in self.EYE["corners"]) + 1e-6)
+        # the skin band runs straight across, clear of the lashes, even at the corners
+        row = cF // 9                                                        # grid row of each corner
+        np.testing.assert_array_less(v_px[row < 4], self.EYE["lash"] - 1 + 1e-6)
+        np.testing.assert_allclose(v_px[row == 0], self.EYE["skin"], atol=1e-6)
 
     def test_an_eye_off_the_face_is_refused(self):
         V, F, uv = front_plate()

@@ -19,3 +19,11 @@ cold bake of the 61,692-triangle owner mesh in 117,554 ms, writing
 Visual lighting, settled frame timing, and guarded installation are separate
 gates still open at this checkpoint. This candidate has not been installed in
 the play folder.
+
+A first Chris scripted modern-camera review passed 20/20 steps, loaded the
+cache (`cached=1`, 108.5 ms preparation), and reported settled frame times
+p50 16.55 ms, p95 19.11 ms, max 21.30 ms, with 0/121 over 25 ms. Its six
+`fixed-view` captures did not frame the original cameras in modern mode, so
+their brightness comparison is not a source-fit result. A controlled free-view
+review is queued for north, south and west fixtures. The first run's frames
+were removed after inspection to conserve disk.

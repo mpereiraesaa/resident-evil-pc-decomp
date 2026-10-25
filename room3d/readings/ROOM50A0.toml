@@ -26,13 +26,13 @@ door_light = 1.0
 material = "concrete"
 texture = "lab-wall-ochre-mottle"
 tile = 3000
-gain = 0.72
-contrast = 0.75
+gain = 0.86         # warm pale plaster (RC50A4-6; Codex: read greyer and darker)
+contrast = 0.6
 [[exemplar]]        # the floor: dark scuffed concrete (cams 4-6)
 material = "concrete.floor"
 texture = "lab-floor-ochre"
 tile = 3000
-gain = 0.45
+gain = 0.58         # lighter floor (RC50A4/6)
 contrast = 0.9
 [[exemplar]]        # the ceiling, dark
 material = "concrete.ceiling"
@@ -82,6 +82,11 @@ material = "plaster.board"
 texture = "golden-walnut"
 tile = 1500
 gain = 0.8
+[[exemplar]]        # the picture's carved frame edges (cams 3, 7)
+material = "painting.eden"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
 [[exemplar]]        # skirting
 material = "rust"
 texture = "black-enamel"
@@ -112,6 +117,8 @@ concrete = [0.50, 0.47, 0.40]
 "door.lab" = [0.36, 0.35, 0.32]
 "painting.eden" = [0.40, 0.48, 0.30]
 "plaster.board" = [0.56, 0.38, 0.18]
+"glow.panel" = [0.62, 0.60, 0.52]   # the switch plate, lit pale
+"glow.blue" = [0.20, 0.40, 0.85]
 crate = [0.36, 0.22, 0.14]
 rust = [0.36, 0.16, 0.10]
 iron = [0.10, 0.10, 0.10]
@@ -143,9 +150,27 @@ material = "steel"
 omit = []
 
 [[object]]          # wall basin, mirror, light bar and bottle shelf
-kind = "sink"
-wall = "north"
-at = 7400
+kind = "box"        # a hung porcelain basin (cam 4: no legs, its trap below)
+omit = []
+box = [7080, 10420, 7720, 10836]
+top = -1380
+bottom = -1180
+material = "porcelain"
+[[object]]
+kind = "box"
+omit = []
+box = [7130, 10460, 7670, 10790]
+top = -1392
+bottom = -1380
+material = "steel"
+[[object]]          # its tap
+kind = "pipe"
+segments = 16
+from = [7400, -1392, 10780]
+to = [7400, -1560, 10700]
+via = [[7400, -1560, 10780]]
+radius = 22
+material = "steel"
 [[object]]
 kind = "wall_band"
 wall = "north"
@@ -184,6 +209,47 @@ omit = []
 art_faces = ["east"]
 picture = "gh-eden-50a0"
 art_light = true
+group = "eden_en"   # lit set (cams 4-7): English labels
+[[object]]          # the same picture in the lights-off set (cams 0-3): its labels are glyphs (RC50A3)
+kind = "box"
+omit = []
+box = [1878, 5200, 1939, 7350]
+top = -3941
+bottom = -2249
+material = "painting.eden"
+art_faces = ["east"]
+picture = "gh-eden-50a0-glyph"
+art_light = true
+group = "eden_glyph"
+[[object]]          # the light switch plate on the south wall (cam 1: lit, a blue band)
+kind = "box"
+omit = []
+box = [8350, 1944, 8740, 1990]
+top = -2670
+bottom = -2070
+material = "glow.panel"
+[[object]]
+kind = "box"
+omit = []
+box = [8400, 1990, 8690, 1996]
+top = -2440
+bottom = -2390
+material = "glow.blue"
+[[object]]          # the pipe down from the ceiling to the electrical box over the door (cam 4)
+kind = "pipe"
+segments = 16
+from = [10950, -5200, 10650]
+to = [10950, -4300, 10650]
+radius = 70
+material = "steel"
+[[object]]          # the basin's trap: a pale pipe from under the bowl into the wall (cam 4)
+kind = "pipe"
+segments = 16
+from = [7400, -1180, 10600]
+to = [7400, -650, 10836]
+via = [[7400, -820, 10600], [7400, -650, 10600]]
+radius = 45
+material = "porcelain"
 
 [[object]]          # black desk on the east wall (collision block 6)
 kind = "table"
@@ -289,3 +355,28 @@ reach = 3500
 "0" = 0.19
 "1" = 0.2
 "2" = 0.16
+
+[[hide]]
+camera = 0
+groups = ["eden_en"]
+[[hide]]
+camera = 1
+groups = ["eden_en"]
+[[hide]]
+camera = 2
+groups = ["eden_en"]
+[[hide]]
+camera = 3
+groups = ["eden_en"]
+[[hide]]
+camera = 4
+groups = ["eden_glyph"]
+[[hide]]
+camera = 5
+groups = ["eden_glyph"]
+[[hide]]
+camera = 6
+groups = ["eden_glyph"]
+[[hide]]
+camera = 7
+groups = ["eden_glyph"]

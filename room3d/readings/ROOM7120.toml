@@ -156,18 +156,37 @@ outline = [[17943, -2592], [17932, -2481], [17975, -2350], [17908, -2282],
            [18700, -2465], [18575, -2588], [18571, -2779], [18499, -2747],
            [18509, -2823], [18420, -2886]]
 
+# Camera 2's red floor spill, inversely projected onto the deck plane and
+# clipped at x=24880, just inside the real east wall x=24894. The HD camera
+# makes its left fringe appear to continue into the wall/base; moving that
+# wall to fit camera 2 would break camera 4's matched pointed window.
+[[object]]
+kind = "floor_cutout"
+material = "rust"
+standoff = 12
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+outline = [[23425, 18356], [23589, 18192], [24872, 18177], [24878, 21106],
+           [24700, 20500], [24367, 20322], [24114, 20020], [23849, 20278],
+           [23616, 20007], [23551, 20297], [23437, 20246], [23500, 19400],
+           [23600, 18900]]
+
 # The north-east corner holds a potted tree (pot base from camera 1) and an
 # overturned wicker chair lying along the east wall (camera 1), left to the
 # floor's paint. The round table and its wicker chair stand against the west
 # wall south of the door: cameras 0 and 1 put the top at -1150 over block 7.
 [[object]]          # potted tree
 kind = "plant"
+style = "sapling"
 at = [23900, 28750]
 height = 2600
 spread = 650
 pot_radius = 320
 pot_height = 600
 pot = "rust"
+bark = "wood"
 material = "hedge"
 [[object]]          # round table by the west wall (block 7: its circle less the player's radius)
 kind = "table_round"
@@ -199,24 +218,30 @@ kind = "plant"
 style = "ivy"
 points = [[22064, -5150, 23022], [22064, -4050, 22980], [22064, -2900, 23040], [22064, -1700, 23010], [22064, -450, 23050]]
 normal = [-1, 0, 0]
-spacing = 190
-leaf_length = 190
+offsets = [[0, 0, 0], [-35, 0, -45], [-55, 0, 55]]
+spacing = 115
+leaf_length = 175
+leaf_shape = "ovate"
 material = "hedge"
 [[object]]
 kind = "plant"
 style = "ivy"
 points = [[22284, -5150, 23242], [22240, -3950, 23242], [22320, -2700, 23242], [22265, -1500, 23242], [22300, -450, 23242]]
 normal = [0, 0, 1]
-spacing = 200
-leaf_length = 190
+offsets = [[0, 0, 0], [-55, 0, 40], [55, 0, 55]]
+spacing = 115
+leaf_length = 175
+leaf_shape = "ovate"
 material = "hedge"
 [[object]]
 kind = "plant"
 style = "ivy"
 points = [[18600, -1060, 23150], [19500, -1060, 23150], [20500, -1060, 23150], [21500, -1060, 23150], [22150, -1060, 23150]]
 normal = [0, -1, 0]
-spacing = 180
-leaf_length = 190
+offsets = [[0, 0, 0], [0, 70, -75], [0, 35, 85]]
+spacing = 115
+leaf_length = 175
+leaf_shape = "ovate"
 material = "hedge"
 
 [[light]]

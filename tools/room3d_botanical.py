@@ -56,17 +56,17 @@ def sword_plant(mesh, o, floor, use):
         _blade(mesh, rib, widths, side, materials[i % len(materials)], thick=thick, normal=radial)
 
 
-def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thickness):
+def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thickness, shape='lobed'):
     # Keep the vein pattern attached to the leaf as it turns from a wall onto
     # a ceiling. Mesh.emit honours this continuous frame across every face.
     # Geometry-only audit surfaces have no palette or UV stream.
     spec = getattr(mesh, 'materials', {}).get(material)
     if spec is None:
-        return _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness)
+        return _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness, shape)
     had_frame, previous = 'leaf' in spec, spec.get('leaf')
     spec['leaf'] = (root - side * width, side, along, width * 2, length)
     try:
-        _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness)
+        _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness, shape)
     finally:
         if had_frame:
             spec['leaf'] = previous
@@ -74,17 +74,29 @@ def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thicknes
             spec.pop('leaf', None)
 
 
-def _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness):
+def _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness, shape='lobed'):
     # Star-shaped ivy outline: a fan from the interior ridge triangulates the
     # concave sinuses without overlapping triangles across the leaf boundary.
-    outline = [(0., 0.), (-.65, .08), (-1., .36), (-.45, .37),
-               (-.6, .72), (-.22, .60), (0., 1.), (.22, .60),
-               (.6, .72), (.45, .37), (1., .36), (.65, .08)]
+    if shape == 'ovate':
+        outline = [(0., 0.), (-.4, .10), (-.85, .34), (-1., .50),
+                   (-.65, .78), (0., 1.), (.65, .78), (1., .50),
+                   (.85, .34), (.4, .10)]
+    elif shape == 'lobed':
+        outline = [(0., 0.), (-.65, .08), (-1., .36), (-.45, .37),
+                   (-.6, .72), (-.22, .60), (0., 1.), (.22, .60),
+                   (.6, .72), (.45, .37), (1., .36), (.65, .08)]
+    else:
+        raise ValueError('ivy leaf_shape must be lobed or ovate')
     edge = [root + side * u * width + along * v * length for u, v in outline]
-    centre = root + along * length * .35
+    centre = root + along * length * (.48 if shape == 'ovate' else .35)
     high = centre + normal * thickness * 1.5
     low = centre - normal * thickness * .5
     for a, b in zip(edge, edge[1:] + edge[:1]):
+        if shape == 'ovate':
+            inside = (a + b + centre) / 3
+            mesh.poly_away([high, a, b], material, inside)
+            mesh.poly_away([low, b, a], material, inside)
+            continue
         aa, bb = a + normal * thickness * .5, b + normal * thickness * .5
         ab, bc = a - normal * thickness * .5, b - normal * thickness * .5
         inside = (a + b + centre) / 3
@@ -102,6 +114,16 @@ def ivy_trail(mesh, o, floor, use):
     material mapping. Leaf frames follow storey translation and orientation.
     """
     points = np.asarray(o['points'], float)
+    if 'offsets' in o:
+        offsets = np.asarray(o['offsets'], float)
+        if offsets.ndim != 2 or offsets.shape[1] != 3 or not np.isfinite(offsets).all():
+            raise ValueError('ivy offsets need finite XYZ triples')
+        for offset in offsets:
+            strand = dict(o)
+            strand.pop('offsets')
+            strand['points'] = (points + offset).tolist()
+            ivy_trail(mesh, strand, floor, use)
+        return
     if points.ndim != 2 or points.shape[1:] != (3,) or len(points) < 2 or not np.isfinite(points).all():
         raise ValueError('ivy needs at least two finite XYZ points')
     normal = np.asarray(o.get('normal', [1., 0., 0.]), float)
@@ -133,7 +155,8 @@ def ivy_trail(mesh, o, floor, use):
         root = points[segment] + (points[segment + 1] - points[segment]) * ((distance - cumulative[segment]) / distances[segment])
         scale = (.82, 1., .91)[i % 3]
         _ivy_leaf(mesh, root, direction, np.cross(direction, normal), normal,
-                  length * scale, width * scale, mat, thickness)
+                  length * scale, width * scale, mat, thickness,
+                  o.get('leaf_shape', 'lobed'))
 
 
 def planting(mesh, o, floor, use):
@@ -165,6 +188,50 @@ def planting(mesh, o, floor, use):
             k = 1 + rng.uniform(-vary, vary)
             sword_plant(mesh, dict(clump, at=[x, z], height=height * k, spread=spread * k,
                                    turn=float(rng.uniform(0, 360))), floor, use)
+
+
+def potted_sapling(mesh, o, floor, use):
+    """A sparse potted sapling with visible stems and separate oval leaves."""
+    x, z = map(float, o['at'])
+    base = float(o.get('base', floor))
+    pot_radius = _positive(o.get('pot_radius', 300), 'pot_radius')
+    pot_height = _positive(o.get('pot_height', 550), 'pot_height')
+    height = _positive(o.get('height', 2400), 'height')
+    spread = _positive(o.get('spread', 650), 'spread')
+    pot = use(o.get('pot', 'rust'))
+    bark = use(o.get('bark', 'wood'))
+    leaf = use(o.get('material', 'leaves'))
+    mesh.cylinder(x, z, pot_radius, base - pot_height, base, pot, segments=12)
+    root = np.array([x, base - pot_height, z], float)
+    rng = np.random.default_rng(int(abs(x * 7 + z * 13)) % 2**32)
+    # Three thin stems begin in the pot and diverge like the source silhouette.
+    for i, (dx, dz, tall) in enumerate(((-.70, -.34, .94), (.56, -.14, 1.),
+                                        (.16, .66, .75))):
+        a = root + np.array([(i - 1) * 35., 0., (i % 2) * 28.])
+        mid = root + np.array([dx * spread * .35, -height * tall * .48,
+                               dz * spread * .35])
+        tip = root + np.array([dx * spread, -height * tall, dz * spread])
+        _tapered(mesh, a, mid, 25, 14, bark, segments=7)
+        _tapered(mesh, mid, tip, 14, 5, bark, segments=7)
+        for j in range(15):
+            t = .37 + .59 * (j + .35) / 15
+            stem = (a * (1 - t / .5) + mid * (t / .5)) if t <= .5 else (
+                mid * (1 - (t - .5) / .5) + tip * ((t - .5) / .5))
+            angle = (j * 2.39996 + i * 1.4) + rng.uniform(-.16, .16)
+            direction = np.array([math.cos(angle), -.45 + rng.uniform(-.25, .2),
+                                  math.sin(angle)])
+            direction /= np.linalg.norm(direction)
+            twig_tip = stem + direction * rng.uniform(110, 190)
+            _tapered(mesh, stem, twig_tip, 5, 2, bark, segments=5)
+            direction[1] *= .45
+            direction /= np.linalg.norm(direction)
+            side = np.cross(direction, [0., 1., 0.])
+            side /= np.linalg.norm(side)
+            length = rng.uniform(140, 210)
+            rib = [twig_tip + direction * length * u for u in (0., .18, .48, .75, 1.)]
+            width = rng.uniform(38, 58)
+            _blade(mesh, rib, (0., width * .65, width, width * .65, 0.), side,
+                   leaf, thick=5., normal=np.cross(side, direction))
 
 
 def tree(mesh, o, floor, use):

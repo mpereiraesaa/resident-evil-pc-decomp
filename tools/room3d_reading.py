@@ -3004,6 +3004,21 @@ class Builder:
                     mesh.rect((x0 - bw, floor - 12, z1), (1, 0, 0), (0, 0, 1), x1 - x0 + 2 * bw, bw, bm)
                     mesh.rect((x0 - bw, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
                     mesh.rect((x1, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
+            elif kind == "floor_cutout":
+                # A thin irregular floor stain, with a source-art leaf over
+                # its own bounds. Keep its outline inside the floor rather
+                # than showing the source floor against a 4K material.
+                outline = o["outline"]
+                x0, x1 = min(p[0] for p in outline), max(p[0] for p in outline)
+                z0, z1 = min(p[1] for p in outline), max(p[1] for p in outline)
+                y = floor - o.get("standoff", 12)
+                name = self._art_leaf((x0, y, z0), (1, 0, 0), (0, 0, 1),
+                                      x1 - x0, z1 - z0, o, o.get("material", "rust"))
+                for i, j, k in ear_clip([tuple(map(float, p)) for p in outline]):
+                    cx = sum(outline[n][0] for n in (i, j, k)) / 3
+                    cz = sum(outline[n][1] for n in (i, j, k)) / 3
+                    mesh.poly_away([(outline[n][0], y, outline[n][1]) for n in (i, j, k)],
+                                   name, (cx, floor + 100, cz))
             elif kind == "cutout":
                 # A flat thing on a wall that is not a rectangle (ROOM20A0's
                 # coat on its rack): its front cut to `outline` [[along, y],
@@ -3518,6 +3533,9 @@ class Builder:
             elif kind == "plant" and o.get("style") == "ivy":
                 from room3d_botanical import ivy_trail
                 ivy_trail(mesh, o, floor, self.use)
+            elif kind == "plant" and o.get("style") == "sapling":
+                from room3d_botanical import potted_sapling
+                potted_sapling(mesh, o, floor, self.use)
             elif kind == "plant" and o.get("style") == "leafy":
                 furniture.leafy_plant(mesh, o, o.get("base", floor), self.use)
             elif kind == "plant":

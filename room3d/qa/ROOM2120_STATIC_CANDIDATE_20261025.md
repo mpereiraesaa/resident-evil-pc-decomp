@@ -1,5 +1,10 @@
 # ROOM2120 / ROOM7120 4K material checkpoint
 
+This records the passing hard gate at `2d725ced`. A newer private source
+candidate adds the east-wall floor pigment, a branching potted sapling and
+denser oval-leaf ivy. That newer mesh has not yet completed a paired gate or
+full-size source review, and the counts below describe the checkpoint mesh.
+
 Private branch: `room3d/codex-2120-material`. No main merge or play-folder
 install. This follows the source and hard-gate receipts; it is not a full
 room sign-off.

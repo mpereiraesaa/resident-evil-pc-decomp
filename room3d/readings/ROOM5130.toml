@@ -117,7 +117,7 @@ cell = 1000
 [materials]
 concrete = [0.40, 0.42, 0.48]
 "concrete.ceiling" = [0.30, 0.31, 0.34]
-"tiles.floor" = [0.46, 0.48, 0.54]
+"tiles.floor" = { color = [0.46, 0.48, 0.54], surface = [0.16, 0.0, 0.02, 0] }   # glossy tiles (RC5131-4 reflect the cabinets and tanks; Codex: less reflective than the art)
 "steel.cabinet" = [0.80, 0.82, 0.80]
 "steel.cabinet_tall" = [0.80, 0.82, 0.80]
 "double_door.lab" = [0.26, 0.28, 0.36]

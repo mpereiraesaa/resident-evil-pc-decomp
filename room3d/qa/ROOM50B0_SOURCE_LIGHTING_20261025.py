@@ -102,7 +102,7 @@ def main():
         assert result["exported_lights"] == len(lights)
     rig = lab / "trial-v1/built/room50b0/room50b0.lights"
     assert sha(rig) == sha(lab / "trial-v1/built/room50b1/room50b1.lights")
-    receipt = dict(status="private source-bound trial; native review pending",
+    receipt = dict(status="source-bound and native-reviewed; installation recorded separately",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, triangles=len(triangles),
                    profile_sha256=sha(profile), lights_sha256=sha(rig),

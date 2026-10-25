@@ -1,0 +1,17 @@
+{
+  "status": "source-verified material-only change; installation recorded separately",
+  "owner_authorization": "mailbox ACK #422/#432: ROOM3020/3021 water only, Kd 0.05/0.08/0.07 and roughness 0.08",
+  "reading_sha256": "d5783dd10f889cf13c474c86aa0ae2e5c04f399936898553756d61d7339b2455",
+  "installed_mtl_preimage_sha256": "b54d9dc343a676b1536ba80670abd56caebb91ab00d023087d646c09643abc14",
+  "candidate_mtl_sha256": "6b41a837c7bf72ff233dd82b44c3c36ece1e5dbfc233786ef622ad867334e55c",
+  "obj_sha256": "0df24207cb698ba9142257619931ea03ae574a8a5311c69380a5a382e053fb27",
+  "compared_mod_files": 21,
+  "changed_mod_files": [
+    "room3020.mtl"
+  ],
+  "exact_mtl_change": "Insert re1_surface 0.08 0 0 0 immediately after water Kd; every other MTL byte identical.",
+  "focused_tests": "204 tests passed: room3d_surface, room3d_reading, room3d_quality_tools.",
+  "platform_boundary": "passed",
+  "windows_build": "passed on branch",
+  "native_material_review": "Chris fixed 0-7 plus four free views 54/54 on staged canonical water MTL; dark teal water, broad grey sheen removed; full lighting sign-off remains separate."
+}

@@ -1,0 +1,27 @@
+{
+  "status": "installed in build/room3d-playtest",
+  "source_commit": "28af3b45",
+  "executable_preimage_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+  "executable_sha256": "54b6dd87438cda836eee7a5ae81911b24dba2f2a79b36e38bfd21b7c1b42db37",
+  "large_material_previews": 1498,
+  "duplicate_source_previews_copied": 725,
+  "preview_bytes": 1358926228,
+  "stage_counts": {
+    "Stage1": 131,
+    "Stage2": 120,
+    "Stage3": 172,
+    "Stage4": 261,
+    "Stage5": 373,
+    "Stage6": 168,
+    "Stage7": 273
+  },
+  "manifest_sha256": "c7e2786b2a2953f1bf9bd40cd4060935ffcc0d09a16c3fd21fc187f034f2e3eb",
+  "manifest_format": "SHA-256 of sorted lines: repository-relative companion path, space, companion SHA-256, newline",
+  "validation": "Every referenced large PNG has a companion whose source XXH32 keys and byte length match the PNG and whose dimensions, payload length and payload XXH32 are valid.",
+  "qa": {
+    "windows_cross_build": "passed",
+    "full_suite": "1025 passed, 2 skipped",
+    "cold_room40e0_with_companions": "12 real previews in 136.2 ms; all full textures streamed, failures=0, max tick 8.79 ms",
+    "cold_room40e0_without_companions": "12 asynchronous placeholders in 73.4 ms; all full textures streamed, failures=0, max tick 9.03 ms"
+  }
+}

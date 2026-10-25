@@ -1,0 +1,378 @@
+# Guardhouse water tank: two original strip lenses at each end of the walk.
+# Private rebinding trial for the owner's eleven side-wall lamps and two new
+# strips. It stays off main until the owner source publication and native gate.
+inherit = "_MANSION"
+source = "ROOM40E0"
+ambient = [0.17, 0.19, 0.18]
+exposure = 1.45
+fog = [0.000001, 0.025, 0.028, 0.027, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+[override."light.1"]
+enabled = false
+[override."light.2"]
+enabled = false
+[override."light.3"]
+enabled = false
+
+[[light]]
+ref = "object.22.sample.0"
+fixture_ref = "object.22"
+kind = "strip"
+at = [18030, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.22.sample.1"
+fixture_ref = "object.22"
+kind = "strip"
+at = [18510, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.24.sample.0"
+fixture_ref = "object.24"
+kind = "strip"
+at = [25445, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.24.sample.1"
+fixture_ref = "object.24"
+kind = "strip"
+at = [25925, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.26.sample.0"
+fixture_ref = "object.26"
+kind = "strip"
+at = [18873, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.26.sample.1"
+fixture_ref = "object.26"
+kind = "strip"
+at = [19353, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.28.sample.0"
+fixture_ref = "object.28"
+kind = "strip"
+at = [25059, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+[[light]]
+ref = "object.28.sample.1"
+fixture_ref = "object.28"
+kind = "strip"
+at = [25539, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.2
+range = 12000
+radius = 140
+flicker = 0.0
+
+# The owner's additional real glow faces, from ROOM40E0 commit 7bcb0e51.
+
+[[light]]
+ref = "object.34.sample.0"
+fixture_ref = "object.34"
+kind = "tube"
+at = [8945, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.34.sample.1"
+fixture_ref = "object.34"
+kind = "tube"
+at = [9435, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.40.sample.0"
+fixture_ref = "object.40"
+kind = "tube"
+at = [12965, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.40.sample.1"
+fixture_ref = "object.40"
+kind = "tube"
+at = [13455, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.46.sample.0"
+fixture_ref = "object.46"
+kind = "tube"
+at = [16985, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.46.sample.1"
+fixture_ref = "object.46"
+kind = "tube"
+at = [17475, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.52.sample.0"
+fixture_ref = "object.52"
+kind = "tube"
+at = [8205, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.52.sample.1"
+fixture_ref = "object.52"
+kind = "tube"
+at = [8695, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.58.sample.0"
+fixture_ref = "object.58"
+kind = "tube"
+at = [13925, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.58.sample.1"
+fixture_ref = "object.58"
+kind = "tube"
+at = [14415, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.64.sample.0"
+fixture_ref = "object.64"
+kind = "tube"
+at = [19705, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.64.sample.1"
+fixture_ref = "object.64"
+kind = "tube"
+at = [20195, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.70.sample.0"
+fixture_ref = "object.70"
+kind = "tube"
+at = [2290, -4950, 8967]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.70.sample.1"
+fixture_ref = "object.70"
+kind = "tube"
+at = [2290, -4950, 9457]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.76.sample.0"
+fixture_ref = "object.76"
+kind = "tube"
+at = [2290, -4950, 13165]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.76.sample.1"
+fixture_ref = "object.76"
+kind = "tube"
+at = [2290, -4950, 13655]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.82.sample.0"
+fixture_ref = "object.82"
+kind = "tube"
+at = [2290, -4950, 17209]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.82.sample.1"
+fixture_ref = "object.82"
+kind = "tube"
+at = [2290, -4950, 17699]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.88.sample.0"
+fixture_ref = "object.88"
+kind = "tube"
+at = [2290, -4950, 21367]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.88.sample.1"
+fixture_ref = "object.88"
+kind = "tube"
+at = [2290, -4950, 21857]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.94.sample.0"
+fixture_ref = "object.94"
+kind = "tube"
+at = [2290, -4950, 25676]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.94.sample.1"
+fixture_ref = "object.94"
+kind = "tube"
+at = [2290, -4950, 26166]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.96.sample.0"
+fixture_ref = "object.96"
+kind = "strip"
+at = [3610, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+
+[[light]]
+ref = "object.96.sample.1"
+fixture_ref = "object.96"
+kind = "strip"
+at = [3990, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+
+[[light]]
+ref = "object.98.sample.0"
+fixture_ref = "object.98"
+kind = "strip"
+at = [2188, -4225, 26500]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+
+[[light]]
+ref = "object.98.sample.1"
+fixture_ref = "object.98"
+kind = "strip"
+at = [2188, -4225, 26950]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0

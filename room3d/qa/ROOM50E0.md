@@ -6,8 +6,8 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 
 | object | kind | audit | paint | orbit viewed | in-game viewed | status | evidence |
 |---|---|---|---|---|---|---|---|
-| beam.0 | beam | pass | pass | 3/3 | - | fixed | build/qa-all/gate/room50e0/orbit/beam.0/close-00.png |
-| beam.1 | beam | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room50e0/orbit/beam.1/close-00.png |
+| beam.0 | beam | pass | pass | 2/2 | - | fixed | build/qa-all/gate/room50e0/orbit/beam.0/close-00.png |
+| beam.1 | beam | pass | pass | 5/5 | - | fixed | build/qa-all/gate/room50e0/orbit/beam.1/close-00.png |
 | door.0 | door | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room50e0/orbit/door.0/close-00.png |
 | object.0 | table | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50e0/orbit/object.0/close-00.png |
 | object.1 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50e0/orbit/object.1/close-00.png |

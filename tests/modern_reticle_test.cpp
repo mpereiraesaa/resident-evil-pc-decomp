@@ -78,27 +78,31 @@ static void TestSpreadFollowsFocus() {
     const float spread = ModernReticle::SpreadRadians(2);
     ModernReticle::Collect(1.0f, 1000.0f, s_quads);
     float inner = 1e9f;
-    for (auto& q : s_quads)
+    for (auto& q : s_quads) {
+        float lo = 1e9f, hi = -1e9f;
+        for (auto& p : q.p) { lo = std::fmin(lo, p[0]); hi = std::fmax(hi, p[0]); }
+        if (lo < 0 && hi > 0) continue;                       // the centre dot
         for (auto& p : q.p) if (std::fabs(p[1]) < 3) inner = std::fmin(inner, std::fabs(p[0]));
+    }
     assert(std::fabs(inner - (8 + std::tan(spread) * 1000.0f - 0.75f - 0.5f)) < 2.5f);
 }
 
 static void TestShapes() {
-    // pistol with the laser: 4 ticks, outline + colour, no centre dot
+    // pistol: 4 ticks and the centre dot, outline + colour
     ModernReticle::Reset();
     Frame(2);
-    assert(s_quads.size() == 8);
+    assert(s_quads.size() == 2 * 5);
     // shotgun: four arcs + four gap ticks, plus centre dot; ring follows the focal length
     ModernReticle::Reset();
     for (int i = 0; i < 120; ++i) Frame(3);
-    assert(s_quads.size() == 2 * (4 * 8 + 4));
+    assert(s_quads.size() == 2 * (4 * 8 + 4 + 1));
     const float ring = Extent();
     assert(std::fabs(ring - (std::tan(0.075f) * 1000.0f + 4 + 1.5f)) < 4);
-    // launchers: three ticks and the range ladder
+    // launchers: three ticks, the range ladder and the dot
     ModernReticle::Reset();
     Frame(7);
-    assert(s_quads.size() == 2 * 6);
-    // flamethrower: a ring and a dot, no laser
+    assert(s_quads.size() == 2 * 7);
+    // flamethrower: a ring and a dot
     ModernReticle::Reset();
     Frame(6);
     assert(s_quads.size() == 2 * 29);
@@ -108,9 +112,10 @@ static void TestEnemyTintAndHitMarkers() {
     ModernReticle::Reset();
     for (int i = 0; i < 30; ++i) Frame(2, 0, true);
     const ModernReticle::ScreenQuad& stroke = s_quads.back();
-    assert(stroke.rgba[0] > 0.9f && stroke.rgba[1] < 0.35f);   // red over an enemy
+    assert(stroke.rgba[0] > 0.95f && stroke.rgba[1] < 0.1f && stroke.rgba[3] > 0.95f);   // saturated over an enemy
     for (int i = 0; i < 30; ++i) Frame(2, 0, false);
-    assert(s_quads.back().rgba[1] > 0.9f);                      // white again
+    const ModernReticle::ScreenQuad& idle = s_quads.back();
+    assert(idle.rgba[0] > 0.85f && idle.rgba[1] > 0.15f && idle.rgba[1] < 0.3f && idle.rgba[3] < 0.9f);   // laser red
     const size_t base = s_quads.size();
     ModernReticle::Hit(false, false);
     Frame(2);

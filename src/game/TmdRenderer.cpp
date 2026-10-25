@@ -1323,7 +1323,6 @@ void FlushTmdObjects(float poseAlpha)
                 ModernSfx::Clear(); ModernReticle::Reset();
             }
             ModernSfx::Frame(A, b, running);
-            ModernFx::SetPixelScale(fg > 0 ? 1.0f / (fg * scaleY) : 0.0f, nearZ);
             float aim[3];
             if (ModernReticle::Visible(aim) && fg > 0) {
                 const float vx = A[0] * aim[0] + A[1] * aim[1] + A[2] * aim[2] + b[0];

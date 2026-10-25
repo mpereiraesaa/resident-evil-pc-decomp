@@ -37,24 +37,25 @@ def build(reference, output):
     axis = np.arange(SIZE, dtype=np.float32)
     x, y = np.meshgrid(axis, axis)
     warp = broad * 1.5
-    first = np.mod(x + y + warp, 2048.0)
-    second = np.mod(x - y - warp, 2048.0)
-    first = np.minimum(first, 2048.0 - first)
-    second = np.minimum(second, 2048.0 - second)
-    rim = np.exp(-np.square(np.minimum(first, second) / 125.0))
+    period = SIZE / 2.0
+    first = np.mod(x + y + warp * SIZE / 4096.0, period)
+    second = np.mod(x - y - warp * SIZE / 4096.0, period)
+    first = np.minimum(first, period - first)
+    second = np.minimum(second, period - second)
+    rim = np.exp(-np.square(np.minimum(first, second) / (125.0 * SIZE / 4096.0)))
     grain = broad * 0.20 + medium * 0.12 + fine * 0.055 + rng.normal(0, 1.1, (SIZE, SIZE)).astype(np.float32)
-    tone = grain - rim * 16.0
+    tone = grain - rim * 30.0
     rgb = np.empty((SIZE, SIZE, 3), np.uint8)
     for channel, shade in enumerate((1.0, 0.96, 0.88)):
         rgb[..., channel] = np.clip(base[channel] + tone * shade, 0, 255).astype(np.uint8)
     output.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgb, "RGB").save(output, optimize=True)
-    print(f"{output}: source median {colour.round().astype(int).tolist()}, 4096px periodic diamond")
+    print(f"{output}: source median {colour.round().astype(int).tolist()}, {SIZE}px periodic diamond")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reference", type=Path, default=Path("assets/hd-backgrounds/Stage1/RC1161.webp"))
-    ap.add_argument("--out", type=Path, default=Path("assets/room3d-textures/r1160-cream-diamond-v1.png"))
+    ap.add_argument("--out", type=Path, default=Path("assets/room3d-textures/r1160-cream-diamond-v2.png"))
     args = ap.parse_args()
     build(args.reference, args.out)

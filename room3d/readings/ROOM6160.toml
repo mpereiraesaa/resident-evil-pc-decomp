@@ -6,7 +6,7 @@
 # the low oval coffee table (three overlapping circles 3/7/8), the long
 # grey-purple sofa backed to the south (block 4), a pedestal lamp stand in
 # the south-east corner (circle 5), paintings on the east and north walls
-# and the white-globed chandelier. Rug extent and the table height are
+# and the five-petal glass chandelier. Rug extent and the table height are
 # read off camera 0 and are approximate.
 room = "ROOM6160"
 title = "Living room (return)"
@@ -18,8 +18,8 @@ static_gain = 1.65
 # RC1160/RC1161's colour and scale by ROOM1160_texture_gen.py.
 [[exemplar]]
 material = "wallpaper"
-texture = "r1160-cream-diamond-v1"
-tile = 4500
+texture = "r1160-cream-diamond-v2"
+tile = 3500
 gain = 1.05
 [[exemplar]]
 material = "marble.green"
@@ -165,6 +165,27 @@ mantel = -2000
 opening = [1000, 1050]
 material = "wood.panel"
 firebox = { depth = 450, lining = "soot", grate = "iron" }
+# Cream stone jambs and lintel around the black hearth in RC1160. They stand
+# slightly proud of the wooden front, outside the firebox aperture.
+[[object]]
+kind = "box"
+box = [2990, 5740, 3035, 5865]
+top = -1280
+bottom = 0
+material = "stone"
+[[object]]
+kind = "box"
+box = [2990, 6868, 3035, 6990]
+top = -1280
+bottom = 0
+material = "stone"
+[[object]]
+kind = "box"
+box = [2990, 5740, 3035, 6990]
+top = -1330
+bottom = -1180
+material = "stone"
+omit = []
 [[object]]          # red tapestry with its cream pattern above it
 kind = "wall_band"
 wall = "west"
@@ -225,10 +246,15 @@ omit = []
 
 [[object]]          # long sofa backed to the south (block 4)
 kind = "sofa"
+style = "camelback" # flat-backed padded variant: source has a long soft back and seat
 box = [4545, 3664, 8448, 5179]
-back = "south"
+front = "north"
 material = "linen"
-back_top = -1150
+wood = "linen"       # no dark exposed frame in RC1160/RC1161
+back_top = 1150
+back_ends = 1150
+arms = []
+cushion = 1600
 [[object]]          # pale round stand in the south-east corner (circle 5)
 kind = "cylinder"
 at = [10350, 2400]
@@ -267,6 +293,7 @@ art_exclusive = true
 art_occlusion = false # same self-occlusion on the fully photographed canvas
 
 [[chandelier]]
+style = "petal"  # five broad flower-glass lobes in RC1160 and RC1161
 at = [6300, 6300]
 y = -4000
 radius = 520

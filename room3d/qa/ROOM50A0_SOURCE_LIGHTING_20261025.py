@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Bind lab B3 room B lighting to the sink bar and ceiling strip."""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[key] = "1"
+import numpy as np
+
+W = Path(__file__).resolve().parents[2]
+R = Path(subprocess.check_output(
+    ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+    cwd=W, text=True).strip()).parent
+sys.path[:0] = [str(W / "room3d/qa"), str(W / "tools")]
+from ROOM5080_geometry_20261024 import first_hit, geometry
+from room3d_mansion_lighting import collect_sources, export_profile, profile_path
+
+OBJ_SHA = "ed55c0c1108787e0ad55271a0808fb0c8dbceb3922773c05e28ce137bf5d8b8c"
+CAMERAS_SHA = "0246fb71c79830ab0f4d8aa1f097acc3d89365ba18ad360e7f5aa9c7fb394334"
+READING_SHA = "0d11422dd7a38f078d05dd245efd666f2411e1dc63ab965b6af08a13a9f29105"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    reading = W / "room3d/readings/ROOM50A0.toml"
+    assert sha(reading) == READING_SHA
+    owner = tomllib.loads(reading.read_text())
+    assert owner["room"] == "ROOM50A0" and owner["static_paint"] is True
+    assert owner["shade"] == {"0": .19, "1": .2, "2": .16}
+    installed = R / "build/room3d-playtest/mods/Stage5"
+    for name in ("room50a0", "room50a1"):
+        assert sha(installed / (name + ".obj")) == OBJ_SHA
+        assert sha(installed / (name + ".cameras")) == CAMERAS_SHA
+    triangles, owners, materials = geometry(installed / "room50a0.obj", OBJ_SHA)
+    virtual = collect_sources(owner, R / "assets/USA/Stage5/ROOM50A0.RDT")
+    assert [source["ref"] for source in virtual] == ["light.0", "light.1"]
+    samples = [
+        ("object.3", "glow", [7050, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .50, 4300, 90, 50),
+        ("object.3", "glow", [7750, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .50, 4300, 90, 50),
+        ("object.19", "glow", [5000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], .78, 7500, 110, 40),
+        ("object.19", "glow", [6000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], .78, 7500, 110, 40),
+    ]
+    lights, proof = [], []
+    counts = {}
+    for fixture, material, point, direction, kind, color, intensity, reach, radius, distance in samples:
+        at = np.asarray(point, np.float32)
+        hit, offset, surface = first_hit(triangles, at, direction)
+        assert owners[hit] == fixture and materials[hit] == material
+        assert abs(offset - distance) < .003
+        index = counts.get(fixture, 0)
+        counts[fixture] = index + 1
+        ref = f"{fixture}.emitter.{index}"
+        lights.append(dict(ref=ref, fixture_ref=fixture, kind=kind,
+                           at=at.astype(float).tolist(), color=color,
+                           intensity=intensity, range=reach, radius=radius,
+                           flicker=0.0))
+        proof.append(dict(ref=ref, owner=fixture, material=material,
+                          source_offset=offset, surface=surface.tolist()))
+    profile = W / "room3d/lighting/ROOM50A0.toml"
+    lines = ["# Lab B3 room B: sink mirror bar and ceiling strip; camera shades retain lights-off views.",
+             'inherit = "_MANSION"', 'source = "ROOM50A0"',
+             'ambient = [0.090, 0.085, 0.075]', 'exposure = 1.55',
+             'fog = [0.000001, 0.014, 0.011, 0.008, 0.0]',
+             'effects = [0.0, 0.001]', 'fixture_flicker = 0.0',
+             'tint = [1.0, 1.0, 1.0]']
+    for source in virtual:
+        lines.extend(["", '[override."' + source["ref"] + '"]', "enabled = false"])
+    for light in lights:
+        lines.extend(["", "[[light]]"])
+        for key in ("ref", "fixture_ref", "kind", "at", "color", "intensity", "range", "radius", "flicker"):
+            lines.append(key + " = " + json.dumps(light[key]))
+    profile.write_text("\n".join(lines) + "\n")
+    assert profile_path(profile.parent, "ROOM50A0") == profile_path(profile.parent, "ROOM50A1") == profile
+    lab = R / "build/lighting-lab-50a0-current"
+    (lab / "readings").mkdir(parents=True, exist_ok=True)
+    (lab / "readings/ROOM50A0.toml").write_bytes(reading.read_bytes())
+    for name in ("room50a0", "room50a1"):
+        dst = lab / "trial-v1/built" / name
+        dst.mkdir(parents=True, exist_ok=True)
+        for src in installed.iterdir():
+            if src.is_file() and src.suffix not in (".lights", ".json") and (src.name.startswith(name) or src.name == "room50a0.mtl"):
+                target = dst / src.name
+                if not target.exists(): os.link(src, target)
+        for line in (installed / "room50a0.mtl").read_text().splitlines():
+            if line.startswith("map_Kd "):
+                texture = line.split(" ", 1)[1]
+                target = dst / texture
+                if not target.exists(): os.link(installed / texture, target)
+        result = export_profile(profile, lab / "readings", R / "assets", dst / (name + ".lights"))
+        assert result["exported_lights"] == len(lights)
+    rig = lab / "trial-v1/built/room50a0/room50a0.lights"
+    assert sha(rig) == sha(lab / "trial-v1/built/room50a1/room50a1.lights")
+    receipt = dict(status="private source-bound trial; native review pending",
+                   owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
+                   owner_reading_sha256=READING_SHA, triangles=len(triangles),
+                   profile_sha256=sha(profile), lights_sha256=sha(rig),
+                   lights_off_camera_shades=owner["shade"], source_proof=proof)
+    (W / "room3d/qa/ROOM50A0_SOURCE_LIGHTING_20261025.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps({key: receipt[key] for key in ("triangles", "profile_sha256", "lights_sha256")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

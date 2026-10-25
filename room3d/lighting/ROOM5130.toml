@@ -1,8 +1,7 @@
-# Main lab trial: six green tank cores and the open north face of the white capsule.
-# The art's ceiling diffusers await owner geometry; cool ambient is provisional.
+# Main lab: six tank cores, capsule, and two real louvred ceiling strips.
 inherit = "_MANSION"
 source = "ROOM5130"
-ambient = [0.105, 0.125, 0.145]
+ambient = [0.115, 0.135, 0.155]
 exposure = 1.55
 fog = [0.000001, 0.019, 0.026, 0.030, 0.0]
 effects = [0.0, 0.001]
@@ -190,4 +189,136 @@ color = [1.0, 0.98, 0.83]
 intensity = 1.15
 range = 8000
 radius = 140
+flicker = 0.0
+
+[[light]]
+ref = "object.73.diffuser.0"
+fixture_ref = "object.73"
+kind = "strip"
+at = [4750.0, -5438.0, 9900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.73.diffuser.1"
+fixture_ref = "object.73"
+kind = "strip"
+at = [7550.0, -5438.0, 9900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.73.diffuser.2"
+fixture_ref = "object.73"
+kind = "strip"
+at = [10350.0, -5438.0, 9900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.73.diffuser.3"
+fixture_ref = "object.73"
+kind = "strip"
+at = [12450.0, -5438.0, 9900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.73.diffuser.4"
+fixture_ref = "object.73"
+kind = "strip"
+at = [15250.0, -5438.0, 9900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.73.diffuser.5"
+fixture_ref = "object.73"
+kind = "strip"
+at = [18000.0, -5438.0, 9900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.96.diffuser.0"
+fixture_ref = "object.96"
+kind = "strip"
+at = [4750.0, -5438.0, 15900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.96.diffuser.1"
+fixture_ref = "object.96"
+kind = "strip"
+at = [7550.0, -5438.0, 15900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.96.diffuser.2"
+fixture_ref = "object.96"
+kind = "strip"
+at = [10350.0, -5438.0, 15900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.96.diffuser.3"
+fixture_ref = "object.96"
+kind = "strip"
+at = [12450.0, -5438.0, 15900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.96.diffuser.4"
+fixture_ref = "object.96"
+kind = "strip"
+at = [15250.0, -5438.0, 15900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.96.diffuser.5"
+fixture_ref = "object.96"
+kind = "strip"
+at = [18000.0, -5438.0, 15900.0]
+color = [0.78, 0.9, 1.0]
+intensity = 0.62
+range = 8500
+radius = 100
 flicker = 0.0

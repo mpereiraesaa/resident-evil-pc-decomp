@@ -20,7 +20,7 @@ sys.path[:0] = [str(W / "room3d/qa"), str(W / "tools")]
 from ROOM5080_geometry_20261024 import first_hit, geometry
 from room3d_mansion_lighting import collect_sources, export_profile, profile_path
 
-OBJ_SHA = "242cf9510292ccfcf9dd2fdebbb1ef9cd192d04893bb49bb090e2e99294d14a3"
+OBJ_SHA = "a5c72a3650a7ea1a95d580b039a334f0d266ea7202b2f1a12d1cec82910cf862"
 CAMERAS_SHA = "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32"
 READING_SHA = "030b14b9e95f9cfbaa8fd560a36a4b6a7e3d966931c5a4d7887c66ae99dd64db"
 
@@ -81,11 +81,27 @@ def main():
                           triangle=int(hit), surface=surface.tolist(),
                           core_radius=offset, source_offset=1240-offset))
 
+    # The owner added two real diffuser faces, recessed behind cross louvres.
+    # Put effective emitters below the louvre mouth and sample halfway between
+    # their 700-unit crossbars, with one position moved to clear a duct.
+    for owner_ref, z in (("object.73", 9900), ("object.96", 15900)):
+        for index, x in enumerate((4750, 7550, 10350, 12450, 15250, 18000)):
+            at = np.asarray([x, -5438, z], np.float32)
+            hit, offset, surface = first_hit(triangles, at, [0, -1, 0])
+            assert owners[hit] == owner_ref and materials[hit] == "glow"
+            assert abs(offset - 74) < .003
+            ref = f"{owner_ref}.diffuser.{index}"
+            lights.append(dict(ref=ref, fixture_ref=owner_ref, kind="strip",
+                               at=at.astype(float).tolist(), color=[.78, .90, 1.0],
+                               intensity=.62, range=8500, radius=100, flicker=0.0))
+            proof.append(dict(ref=ref, owner=owners[hit], material=materials[hit],
+                              triangle=int(hit), surface=surface.tolist(),
+                              source_offset=offset))
+
     profile = W / "room3d/lighting/ROOM5130.toml"
-    lines = ["# Main lab trial: six green tank cores and the open north face of the white capsule.",
-             "# The art's ceiling diffusers await owner geometry; cool ambient is provisional.",
+    lines = ["# Main lab: six tank cores, capsule, and two real louvred ceiling strips.",
              'inherit = "_MANSION"', 'source = "ROOM5130"',
-             'ambient = [0.105, 0.125, 0.145]', 'exposure = 1.55',
+             'ambient = [0.115, 0.135, 0.155]', 'exposure = 1.55',
              'fog = [0.000001, 0.019, 0.026, 0.030, 0.0]',
              'effects = [0.0, 0.001]', 'fixture_flicker = 0.0',
              'tint = [1.0, 1.0, 1.0]']
@@ -102,17 +118,25 @@ def main():
     (lab / "readings").mkdir(parents=True, exist_ok=True)
     (lab / "readings/ROOM5130.toml").write_bytes(reading.read_bytes())
     for name in ("room5130", "room5131"):
-        dst = lab / "built" / name
+        dst = lab / "rebake-v2/built" / name
         dst.mkdir(parents=True, exist_ok=True)
+        for src in installed.iterdir():
+            if src.is_file() and src.suffix not in (".lights", ".json") and (src.name.startswith(name) or src.name == "room5130.mtl"):
+                target = dst / src.name
+                if not target.exists(): os.link(src, target)
+        for line in (installed / "room5130.mtl").read_text().splitlines():
+            if line.startswith("map_Kd "):
+                texture = line.split(" ", 1)[1]
+                target = dst / texture
+                if not target.exists(): os.link(installed / texture, target)
         result = export_profile(profile, lab / "readings", R / "assets", dst / (name + ".lights"))
-        assert result["exported_lights"] == 15
-    rig = lab / "built/room5130/room5130.lights"
-    assert sha(rig) == sha(lab / "built/room5131/room5131.lights")
-    receipt = dict(status="private source-bound trial; ceiling diffuser geometry and native review open",
+        assert result["exported_lights"] == 27
+    rig = lab / "rebake-v2/built/room5130/room5130.lights"
+    assert sha(rig) == sha(lab / "rebake-v2/built/room5131/room5131.lights")
+    receipt = dict(status="private source-bound core and ceiling trial; native review and owner publication open",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, profile_sha256=sha(profile),
                    lights_sha256=sha(rig), source_proof=proof,
-                   missing_fixture="source RC5132/3 ceiling strips have no luminous OBJ face",
                    original_paks=[dict(path=f"assets/USA/Stage5/RC513{i}.pak",
                                        sha256=sha(R / f"assets/USA/Stage5/RC513{i}.pak"))
                                   for i in range(8)])

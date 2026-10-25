@@ -1,10 +1,10 @@
 {
-  "status": "private source-bound trial; ceiling diffuser geometry and native review open",
-  "owner_obj_sha256": "242cf9510292ccfcf9dd2fdebbb1ef9cd192d04893bb49bb090e2e99294d14a3",
+  "status": "private source-bound core and ceiling trial; native review and owner publication open",
+  "owner_obj_sha256": "a5c72a3650a7ea1a95d580b039a334f0d266ea7202b2f1a12d1cec82910cf862",
   "owner_cameras_sha256": "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32",
   "owner_reading_sha256": "030b14b9e95f9cfbaa8fd560a36a4b6a7e3d966931c5a4d7887c66ae99dd64db",
-  "profile_sha256": "c9ff99036e0b23f99715eeb9acfe434aa9bf843e0522a761222ca8082d054705",
-  "lights_sha256": "114a49370d06d653cfe01c3953c6ea4ae6d050dd607f805376b3bf72b54a1299",
+  "profile_sha256": "0701134f31302820058540b631be65f9be1ed375ad0300ee534b15b114a44c17",
+  "lights_sha256": "dd518d0d6f6c721f2c5a42957829474f8e227494d6d31804dbb90be1c850ae74",
   "source_proof": [
     {
       "ref": "object.9.core.west",
@@ -212,9 +212,152 @@
       ],
       "core_radius": 1145.3011801151022,
       "source_offset": 94.69881988489783
+    },
+    {
+      "ref": "object.73.diffuser.0",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15721,
+      "surface": [
+        4750.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.1",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15724,
+      "surface": [
+        7550.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.2",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15730,
+      "surface": [
+        10350.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.3",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15734,
+      "surface": [
+        12450.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.4",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15740,
+      "surface": [
+        15250.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.5",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15746,
+      "surface": [
+        18000.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.0",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16421,
+      "surface": [
+        4750.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.1",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16424,
+      "surface": [
+        7550.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.2",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16430,
+      "surface": [
+        10350.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.3",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16434,
+      "surface": [
+        12450.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.4",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16440,
+      "surface": [
+        15250.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.5",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16446,
+      "surface": [
+        18000.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
     }
   ],
-  "missing_fixture": "source RC5132/3 ceiling strips have no luminous OBJ face",
   "original_paks": [
     {
       "path": "assets/USA/Stage5/RC5130.pak",

@@ -3705,7 +3705,7 @@ class Builder:
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
         r, top = o.get("radius", 450), o.get("top", floor - 1550)   # default height above its own floor
-        wood = self.use("wood")
+        wood = self.use(o.get("material", "wood"))
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
         else:

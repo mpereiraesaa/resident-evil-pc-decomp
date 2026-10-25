@@ -10,11 +10,10 @@ room = "ROOM2120"
 title = "Terrace"
 seed = 2180
 door_art = true       # camera 0 has a clear, nearly front-on view of the wood leaf
-# The plant's leaf clumps were lime blobs (the art's leaves behind it);
-# the forest's unseen parts tiled into a kaleidoscope: keep its own texture.
-unpainted = ["hedge"]
-untiled = ["forest"]
-projection_cameras = { wood = [0] }
+static_paint = true   # the modern view uses one room-space material per surface
+static_gain = 1.2
+vertex_headroom = true
+door_light = 1.0
 
 [shell]
 floor = 0
@@ -32,6 +31,7 @@ forest = { color = [0.17, 0.25, 0.13] }
 planks = [0.36, 0.22, 0.13]
 "planks.ceiling" = { color = [0.24, 0.16, 0.10], count = 10 }
 wood = [0.40, 0.26, 0.14]
+"wood.table" = [0.58, 0.43, 0.28]
 door = [0.46, 0.30, 0.14]
 stone = [0.80, 0.80, 0.76]
 "plaster.moss" = { color = [0.66, 0.68, 0.66], stains = 0.4, ivy = 0.35 }
@@ -121,13 +121,35 @@ art_camera = 0
 wall = "east"
 kind = "arch"
 arched = true
+pointed = 1.4
+glazing = { rows = 3, bar = 40, depth = 55 }
 at = 20000
 half = 450
 sill = -2300
 height = 1700
+art = true
+art_camera = 4       # the whole pointed window and its panes are visible
+art_margin = 60
 color = [0.70, 0.75, 0.85]
 strength = 0.2
 reach = 4000
+
+# The one-off dark red smear beside the window is cut from camera 4 rather
+# than tiled onto the plaster. Camera 4 sees its full jagged outline.
+[[object]]
+kind = "cutout"
+wall = "east"
+standoff = 8
+depth = 2
+material = "rust"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+art_light = true
+outline = [[17920, -2950], [18150, -3200], [18330, -3030], [18450, -3110],
+           [18620, -2800], [18800, -2550], [18710, -2300], [18830, -2090],
+           [18620, -2000], [18560, -1680], [18440, -1480], [18310, -1170],
+           [18250, -1770], [18100, -1950], [18020, -2260], [17870, -2420]]
 
 # The north-east corner holds a potted tree (pot base from camera 1) and an
 # overturned wicker chair lying along the east wall (camera 1), left to the
@@ -147,6 +169,7 @@ kind = "table_round"
 at = [18950, 24183]
 radius = 550
 top = -1150
+material = "wood.table"
 [[object]]          # its wicker chair, north of it against the wall (camera 0)
 kind = "chair"
 at = [18850, 25450]
@@ -200,11 +223,86 @@ color = [0.80, 0.90, 1.0]
 strength = 0.35
 reach = 7000
 
-# Unseen whitewash: camera 2's plain square (procedural stains were browner).
+# Source-matched 4K library surfaces. The plaster is the cool streaked white
+# of cameras 1/2; the dark joined deck boards are visible in every camera.
 [[exemplar]]
 material = "plaster"
-camera = 2
-at = [24894, -1300, 22261]
-a = [24894, -1300, 23161]
-b = [24894, -2200, 22261]
-side = 900
+texture = "stained-grey-plaster"
+tile = 3000
+side = 1500
+gain = 0.85
+[[exemplar]]
+material = "planks"
+texture = "codex-attic-floorboards-v1"
+tile = 2700
+side = 1350
+gain = 0.70
+[[exemplar]]
+material = "planks.ceiling"
+texture = "dark-floorboards"
+tile = 2800
+side = 1400
+gain = 0.55
+[[exemplar]]
+material = "wood"
+texture = "mahogany-warm"
+tile = 1700
+side = 850
+gain = 0.65
+[[exemplar]]
+material = "wood.table"
+texture = "oak-furniture"
+tile = 1500
+side = 750
+gain = 0.9
+[[exemplar]]
+material = "wood.wicker"
+texture = "oak-furniture"
+tile = 1100
+side = 550
+gain = 0.9
+[[exemplar]]
+material = "door"
+like = "wood"      # the door leaf itself is cut once from camera 0 art
+[[exemplar]]
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 2200
+side = 1100
+gain = 1.15
+[[exemplar]]
+material = "plaster.moss"
+texture = "r11a0-ivy-plaster-grazing-v2-4k"
+tile = 4500
+side = 2250
+gain = 0.95
+[[exemplar]]
+material = "hedge"
+texture = "codex-greenhouse-ivy-palmate-v3"
+tile = 900
+side = 450
+gain = 0.8
+[[exemplar]]
+material = "leaves"
+like = "hedge"
+[[exemplar]]
+material = "forest"
+texture = "courtyard-treeline"
+tile = [16000, 10000]
+side = 8000
+gain = 0.8
+[[exemplar]]
+material = "night"
+like = "forest"
+[[exemplar]]
+material = "glass"
+texture = "night-glass-teal"
+tile = 2100
+side = 1050
+gain = 0.7
+[[exemplar]]
+material = "rust"
+texture = "r70c0-rust"
+tile = 1400
+side = 700
+gain = 0.8

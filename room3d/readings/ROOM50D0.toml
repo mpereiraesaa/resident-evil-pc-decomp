@@ -18,6 +18,11 @@ material = "grating"
 texture = "lab-cage-pale"
 tile = 2400
 gain = 0.9
+[[exemplar]]        # the roof mesh: the same wire, much darker (the original's top is dark; Codex's lit review)
+material = "grating.roof"
+texture = "lab-cage-pale"
+tile = 2400
+gain = 0.42
 [[exemplar]]        # the dark shaft above the mesh
 material = "soot"
 texture = "black-enamel"
@@ -39,7 +44,7 @@ floor = 0
 ceiling = -4000
 floor_material = "concrete.floor"
 wall_material = "soot"
-ceiling_material = "grating"
+ceiling_material = "grating.roof"
 dado = 2300
 dado_material = "grating"
 chair_rail = true
@@ -58,6 +63,7 @@ soot = [0.06, 0.06, 0.06]
 steel = [0.60, 0.62, 0.64]
 wood = [0.60, 0.62, 0.64]
 grating = [0.50, 0.52, 0.52]
+"grating.roof" = [0.20, 0.20, 0.20]
 
 [lighting]
 ambient = [0.22, 0.21, 0.19]

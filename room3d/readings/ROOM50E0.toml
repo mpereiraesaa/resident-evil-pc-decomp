@@ -87,6 +87,17 @@ material = "enamel.red"
 texture = "velvet-crimson"
 tile = 800
 gain = 1.0
+[[exemplar]]        # the two cross beams (the builder makes beams of "wood"): plain grey concrete,
+material = "wood"   # darker than the walls (cams 0, 1; the procedural wood read bright and wavy)
+texture = "lab-wall"
+tile = 3000
+gain = 0.42
+contrast = 0.5
+[[exemplar]]        # the shelf's back panel: the dark recess behind the open white frame (cam 1)
+material = "steel.shelf_back"
+texture = "black-enamel"
+tile = 800
+gain = 1.6
 [[exemplar]]        # the item chest: brown wood (cam 1)
 material = "chest"
 texture = "oak-furniture"
@@ -122,6 +133,7 @@ concrete = [0.50, 0.49, 0.46]
 "door.lab" = [0.40, 0.40, 0.38]
 steel = [0.60, 0.62, 0.64]
 "steel.shelf" = [0.78, 0.80, 0.82]
+"steel.shelf_back" = [0.12, 0.12, 0.12]
 "steel.desk" = [0.22, 0.25, 0.24]
 wood = [0.42, 0.42, 0.40]
 iron = [0.20, 0.20, 0.20]
@@ -322,7 +334,7 @@ omit = []
 box = [9400, 5000, 9500, 7100]
 top = -4000
 bottom = 0
-material = "steel.shelf"
+material = "steel.shelf_back"
 [[object]]
 kind = "box"
 omit = []

@@ -1,0 +1,42 @@
+{
+  "status": "installed_verified",
+  "source_main_sha": "74924b90",
+  "files": [
+    {
+      "source": "build/lighting-lab-5120-current/rebake-owner-v2/built/room5120/room5120.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room5120.lights",
+      "old_sha256": null,
+      "new_sha256": "962ffac9d7d15be2846b0d437eb40a7be71b826d70a417e108d9e5b6ef9a5aa0"
+    },
+    {
+      "source": "build/lighting-lab-5120-current/rebake-owner-v2/built/room5120/room5120.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room5120.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "9f8227ed84864d6ba459ad6e09bcb2dd8e71f7faea844c21d5bb1dfba5506baa"
+    },
+    {
+      "source": "build/lighting-lab-5120-current/rebake-owner-v2/built/room5121/room5121.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room5121.lights",
+      "old_sha256": null,
+      "new_sha256": "962ffac9d7d15be2846b0d437eb40a7be71b826d70a417e108d9e5b6ef9a5aa0"
+    },
+    {
+      "source": "build/lighting-lab-5120-current/rebake-owner-v2/built/room5121/room5121.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room5121.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "9f8227ed84864d6ba459ad6e09bcb2dd8e71f7faea844c21d5bb1dfba5506baa"
+    },
+    {
+      "source": "build/lighting-lab-5120-current/lighting-cache/room-v1-fc9a4cb2-2934e4cc.bin",
+      "target": "build/room3d-playtest/lighting-cache/room-v1-fc9a4cb2-2934e4cc.bin",
+      "old_sha256": null,
+      "new_sha256": "122b432e1e8361fc164a18e25bec659356857acc4574820a690093ada59b3dca"
+    }
+  ],
+  "owner_obj_sha256": "580f86d8b172c79814be5dc7a330923d28f9e3181f8a2664144d093421331ffa",
+  "owner_cameras_sha256": "1a1305ea6c1975c680568fd47aa014789fa05a2db22cf70c5ca3bf0881342a72",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "backup": "temporary preimage manifest and rollback; removed after readback",
+  "native": "Chris/Jill 26/26, max 19.77/19.46 ms, 0/121 over25 each",
+  "tests": "full release suite 1016 OK (2 skipped); 19 focused lighting tests, platform boundary and Windows cross build passed"
+}

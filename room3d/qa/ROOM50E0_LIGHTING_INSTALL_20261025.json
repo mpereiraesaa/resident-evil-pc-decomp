@@ -1,0 +1,44 @@
+{
+  "status": "installed_verified",
+  "source_main_sha": "f44674ba",
+  "files": [
+    {
+      "source": "build/lighting-lab-50e0-current/rebake-owner-v2/built/room50e0/room50e0.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room50e0.lights",
+      "old_sha256": null,
+      "new_sha256": "2b6723ec5e155195aaee75983316064a0ee5508175edf5be29a87db821acaad8"
+    },
+    {
+      "source": "build/lighting-lab-50e0-current/rebake-owner-v2/built/room50e0/room50e0.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room50e0.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "08a411883fe65d89925b64daa9e6ef862956ee41e0167385579dfb5c005272b6"
+    },
+    {
+      "source": "build/lighting-lab-50e0-current/rebake-owner-v2/built/room50e1/room50e1.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room50e1.lights",
+      "old_sha256": null,
+      "new_sha256": "2b6723ec5e155195aaee75983316064a0ee5508175edf5be29a87db821acaad8"
+    },
+    {
+      "source": "build/lighting-lab-50e0-current/rebake-owner-v2/built/room50e1/room50e1.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room50e1.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "08a411883fe65d89925b64daa9e6ef862956ee41e0167385579dfb5c005272b6"
+    },
+    {
+      "source": "build/lighting-lab-50e0-current/lighting-cache/room-v1-7c01eb49-ab7179f4.bin",
+      "target": "build/room3d-playtest/lighting-cache/room-v1-7c01eb49-ab7179f4.bin",
+      "old_sha256": null,
+      "new_sha256": "a17ddc96732c400c90786cd6caa11b7ce7c4ec29cf2172433245eba3b0b2a893"
+    }
+  ],
+  "owner_obj_sha256": "545eff583ab871d03b01b3b03b100efc5cceb7f1a313ddad9df71275c8145a20",
+  "owner_cameras_sha256": "1711531b23e24e5724e6854ff3dc3d7ca1909e32da16e662df5f1f5ac3286863",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "backup": "temporary preimage manifest and rollback; removed after readback",
+  "native": "Chris/Jill 26/26, max 20.32/19.42 ms, 0/121 over25 each",
+  "tests": "19 focused lighting tests, platform boundary, Windows cross build; 1013 full suite before owner merge and owner 1016 full suite",
+  "cache_readback": "32-bit baker: room50e0 and room50e1 both cache_hit=true at 4188 triangles",
+  "limits": "Full lit story-route replay and whole-room DoD remain open"
+}

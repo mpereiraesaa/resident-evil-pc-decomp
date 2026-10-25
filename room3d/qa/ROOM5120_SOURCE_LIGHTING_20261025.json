@@ -1,0 +1,88 @@
+{
+  "status": "source-bound cell diffuser and west-wall bounce; native cameras and free views reviewed",
+  "owner_obj_sha256": "580f86d8b172c79814be5dc7a330923d28f9e3181f8a2664144d093421331ffa",
+  "owner_cameras_sha256": "1a1305ea6c1975c680568fd47aa014789fa05a2db22cf70c5ca3bf0881342a72",
+  "owner_reading_sha256": "fb15acfb9b872e60271149bcce3c10af7aa8f2c38cccbd36fcc2613fcd3ed001",
+  "profile_sha256": "c98e5cf6009a3be02944e6cfc5cebbb172c13c374fb8f42a6c312a3dd26d850a",
+  "lights_sha256": "962ffac9d7d15be2846b0d437eb40a7be71b826d70a417e108d9e5b6ef9a5aa0",
+  "source_proof": [
+    {
+      "ref": "object.42.diffuser.0",
+      "owner": "object.42",
+      "material": "glow",
+      "triangle": 4893,
+      "surface": [
+        4750.0,
+        -4612.0,
+        6400.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.42.diffuser.1",
+      "owner": "object.42",
+      "material": "glow",
+      "triangle": 4892,
+      "surface": [
+        5050.0,
+        -4612.0,
+        6800.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.42.diffuser.2",
+      "owner": "object.42",
+      "material": "glow",
+      "triangle": 4895,
+      "surface": [
+        5150.0,
+        -4612.0,
+        6400.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.42.diffuser.3",
+      "owner": "object.42",
+      "material": "glow",
+      "triangle": 4894,
+      "surface": [
+        5450.0,
+        -4612.0,
+        6800.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.42.diffuser.west_wall",
+      "owner": "object.42",
+      "material": "glow",
+      "triangle": 4893,
+      "surface": [
+        4750.0,
+        -4612.0,
+        6600.0
+      ],
+      "source_offset": 412.0
+    }
+  ],
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC5120.pak",
+      "sha256": "683bfbcc68fdb0226ee3256425101ced352ef607add5d041b1899348349912c5"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5121.pak",
+      "sha256": "63dfa39b16260c2985bfc5c8ee2c8bc0cc51d4f8e6b248fa50ac1b9d130a3b25"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5122.pak",
+      "sha256": "66dfed2e77f20bb3a58fe40a614e88fffde293166f36580a64eed79d8e66e305"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5123.pak",
+      "sha256": "bbde75b83d1705c8908a82c9aa3c1aab2706ab9f67c98882ac0fbcef927f9038"
+    }
+  ]
+}

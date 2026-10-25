@@ -96,6 +96,7 @@ top = -3200
 material = "door"
 frame = "wood"
 art_picture = "gh-oak-door"   # cams 0, 1: a plain four-panel oak door
+picture_mirror = true   # a east-wall leaf reads mirrored otherwise (#138, authorized #556)
 
 [[object]]          # roll-top tub along the west wall (collision block 4), towel over its side
 kind = "tub"

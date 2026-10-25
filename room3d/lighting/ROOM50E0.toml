@@ -1,0 +1,95 @@
+# Lab save room: two cool wall tubes and one warm desk lamp.
+inherit = "_MANSION"
+source = "ROOM50E0"
+ambient = [0.350, 0.350, 0.330]
+exposure = 1.70
+fog = [0.000001, 0.025, 0.027, 0.029, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[[light]]
+ref = "object.32.tube.0"
+fixture_ref = "object.32"
+kind = "strip"
+at = [1922.0, -4825.0, 7900.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.95
+range = 7500
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.32.tube.1"
+fixture_ref = "object.32"
+kind = "strip"
+at = [1922.0, -4825.0, 8450.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.95
+range = 7500
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.32.tube.2"
+fixture_ref = "object.32"
+kind = "strip"
+at = [1922.0, -4825.0, 9000.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.95
+range = 7500
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.33.tube.0"
+fixture_ref = "object.33"
+kind = "strip"
+at = [9478.0, -4825.0, 7900.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.95
+range = 7500
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.33.tube.1"
+fixture_ref = "object.33"
+kind = "strip"
+at = [9478.0, -4825.0, 8450.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.95
+range = 7500
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.33.tube.2"
+fixture_ref = "object.33"
+kind = "strip"
+at = [9478.0, -4825.0, 9000.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.95
+range = 7500
+radius = 45
+flicker = 0.0
+
+[[light]]
+ref = "object.5.desk-lamp"
+fixture_ref = "object.5"
+kind = "lamp"
+at = [3450.0, -2110.0, 10350.0]
+color = [1.0, 0.84, 0.66]
+intensity = 0.42
+range = 4000
+radius = 35
+flicker = 0.0

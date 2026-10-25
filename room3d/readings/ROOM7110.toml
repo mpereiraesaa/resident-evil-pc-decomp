@@ -114,6 +114,26 @@ box = [2150, 2000, 3500, 13300]
 material = "runner"
 border = 120
 art = false          # a single camera crop would stretch blood spots down the whole passage
+[[object]]          # blood smear on the east plaster, traced from RC2112
+kind = "cutout"
+wall = "east"
+material = "plaster"
+standoff = 2
+depth = 1
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+# RC2112 camera-2 pixels were ray-intersected with the east wall at x=3900.
+# A shaped leaf keeps this one-off mark while the surrounding wall stays 4K plaster.
+outline = [
+  [11276, -2749], [11179, -2883], [11049, -2931],
+  [10845, -2846], [10708, -2784], [10488, -2819],
+  [10304, -2818], [10145, -2845], [9988, -2827],
+  [10000, -2717], [10104, -2645], [10248, -2560],
+  [10444, -2457], [10654, -2426], [10814, -2388],
+  [10979, -2327], [11092, -2388], [11190, -2493],
+]
 [[object]]          # wall shelf on the south wall (camera 0: front face -1800..-2250)
 kind = "box"
 box = [1750, 1850, 3800, 2150]

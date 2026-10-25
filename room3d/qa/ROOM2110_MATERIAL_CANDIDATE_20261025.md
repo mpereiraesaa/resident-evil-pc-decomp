@@ -29,7 +29,22 @@ platform-boundary and `git diff --check` checks pass.
 
 Open gates: source-fit and orbit views; native Chris/Jill traversal, lighting
 and performance; merge against current main and install with `.r1p` preview
-companions. The source's blood
-smear and runner spots are not yet on the static surfaces, and the mirror's
+companions. The source's runner spots are not yet on the static surface, and the mirror's
 ornate arched frame and ceiling recess need close visual review. This is a
 private candidate, not a room sign-off.
+
+## East-wall blood detail trial
+
+The wall smear is now a shaped, source-art detail over the library plaster in
+both readings. Its outline was measured in RC2112 camera-2 pixels and each
+vertex ray-intersected with the east wall (`x=3900`); it covers approximately
+`z=9988..11276`, `y=-2931..-2327`. Reprojection puts it beside the north
+door in RC2111 as well. The rest of the wall remains tiled 4K plaster; the
+long runner remains tiled carpet until its separate blood spots are fitted.
+
+The paired scratch exports in `build/2110-blood-study/wall-smear/` each have
+5,858 triangles, 11,516 vertices and 16 audited objects. The new `flatart.3`
+leaf has 100% source coverage in both rooms. Camera-1 and camera-2 software
+previews were visually checked for placement; both geometry audits report
+16 objects and zero failures, and both paint audits report zero failures. This is
+source-placement evidence only, not a native visual or room acceptance.

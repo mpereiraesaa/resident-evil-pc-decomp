@@ -28,3 +28,10 @@ placeholder path: the preview stage took 73.4 ms and the twelve full textures
 completed in 4,139 ms. These were separate runs under variable host load, so
 the full-stream times are observations rather than a controlled speedup claim.
 The companion run confirms the user-visible textures appear at room entry.
+
+The room builder and installer write companions for new rooms. For rooms that
+were installed before this change, run
+`python3 tools/install_texture_previews.py build/room3d-playtest/mods` once.
+It reads only `map_Kd` entries, validates their paths, and reuses previews for
+byte-identical source PNGs. The files are disposable caches; deleting them
+returns to the asynchronous full-texture path.

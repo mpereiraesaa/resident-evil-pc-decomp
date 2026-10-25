@@ -1,4 +1,4 @@
-# Main hall static-shadow band correction (private candidate)
+# Main hall static-shadow band correction
 
 The user-selected warm-B hall rig remains the reference. The installed
 ROOM2030 gallery showed broad triangular dark wedges on its upper plaster and
@@ -75,7 +75,14 @@ zero frames over 25 ms and about 60.1 fps. The room3d CPU component was
 roughly 0.2–0.3 ms/frame in both runs. The combined branch's Windows cross
 build and 19 focused Python tests pass.
 
-Still required before publication: fast-forward of current main after a
-fresh parent check, guarded install of only the eight lighting aliases and
-two caches, and a post-install readback. Scratch captures and invalid-run
-copies are not deliverables.
+The validated branch fast-forwarded to main at `9bda4a16`. A guarded install
+placed the eight `.lights` and eight `.lighting.json` aliases, the two baked
+caches, and the executable built from that main commit in the play folder.
+The 19 installed files and eight owner OBJs passed SHA-256 readback. A native
+post-install ROOM2030 Chris run reached all three original cameras and passed
+11/11 scenario steps with baked lighting `cached=1` and 32/32 texture preview
+cache hits. Its final settled 121-frame window had p50/p95/max
+16.65/18.23/23.32 ms, with no frames over 25 ms. The full-material camera-1
+capture confirms the broad wedge remains absent. Exact hashes and preimages
+are in `room3d/qa/HALL_STATIC_SHADOW_INSTALL_20261025.json`. Scratch captures
+and invalid-run copies are not deliverables.

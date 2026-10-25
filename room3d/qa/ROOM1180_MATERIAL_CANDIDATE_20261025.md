@@ -114,3 +114,22 @@ The remaining source-fit work is the chest front's pale metal frame and iron
 U pull under the authored lamp, followed by the paired Jill/return native
 walk, story/item route and settled frame-time check. No play-folder files
 were changed for this candidate.
+
+## Item-box floor-bounce trial
+
+The source art's warm item-box front is poorly reached by the high south-wall
+globe. A second, shadowless indirect sample under that existing fixture was
+exported for both aliases (byte-identical `.lights`, SHA-256
+`17430972...` in the trial) and baked against the exact V10 source mesh.
+At the same Chris position and four yaws, the front's left/right sample regions
+rose from RGB (17.1, 12.9, 10.4)/(17.9, 13.4, 10.8) to
+(26.9, 18.5, 13.3)/(41.0, 27.4, 18.5) in the first frame; the plaster and
+barrel remained essentially unchanged. The exact native run passed all nine
+scenario steps, loaded the mesh and full textures, and hit the lighting cache.
+The warm wooden front and iron pull are now legible in the modern view.
+
+A separate `static_brightness` trial produced a new 7,078-triangle mesh but
+pixel-identical native captures at all four yaws. That ineffective reading
+change was reverted. The floor-bounce profile remains a private candidate;
+source-fit, return/Jill walk, item interactions and performance still need
+review before installation or sign-off.

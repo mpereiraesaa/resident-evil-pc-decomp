@@ -1,3 +1,17 @@
 # 1F storeroom: authored fixture/window sources from its room reading.
 inherit = "_SANCTUARY"
 source = "ROOM1180"
+
+# The south-wall gas globe lights the plaster directly. The original art also
+# shows its warm light returning from the floor onto the item-box front.
+[[light]]
+ref = "wall_lamp.0.floor_bounce"
+fixture_ref = "wall_lamp.0"
+kind = "wall_lamp"
+at = [5600, -650, 4650]
+color = [0.95, 0.72, 0.50]
+intensity = 0.95
+range = 3200
+radius = 350
+flicker = 0.0
+static_shadow = false

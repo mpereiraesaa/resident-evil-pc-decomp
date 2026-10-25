@@ -1,3 +1,178 @@
-# Large gallery: authored fixture/window sources from its room reading.
+# Large gallery: eight black spotlights on the two ceiling rails, each a
+# narrow warm cone on its painting (the art's beams and pools, cams 0-5), two
+# flush opal lamps at the fresco domes' crowns, and a dim warm residual: the
+# plaster between the pools stays dark, as in the art. The hatch is dark.
 inherit = "_CORRIDOR"
 source = "ROOM1170"
+ambient = [0.030, 0.026, 0.020]
+exposure = 1.40
+fog = [0.000004, 0.030, 0.028, 0.022, 0.020]
+effects = [0.06, 0.002]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+[override."light.1"]
+enabled = false
+[override."light.2"]
+enabled = false
+[override."light.3"]
+enabled = false
+[override."light.4"]
+enabled = false
+[override."light.5"]
+enabled = false
+[override."light.6"]
+enabled = false
+[override."light.7"]
+enabled = false
+[override."light.8"]
+enabled = false
+[override."light.9"]
+enabled = false
+[override."light.10"]
+enabled = false
+[override."light.11"]
+enabled = false
+[override."light.12"]
+enabled = false
+[override."window.0"]
+enabled = false
+
+[[light]]            # spotlight object.19 on its painting (7757, -3762, 6125)
+ref = "spot.0"
+fixture_ref = "object.19"
+kind = "spot"
+at = [7547, -4238, 2899]
+direction = [0.0642, 0.1456, 0.9873]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 7813
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.20 on its painting (10992, -3308, 6125)
+ref = "spot.1"
+fixture_ref = "object.20"
+kind = "spot"
+at = [11156, -4203, 2892]
+direction = [-0.0489, 0.2666, 0.9626]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 8013
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.21 on its painting (15900, -3350, 6125)
+ref = "spot.2"
+fixture_ref = "object.21"
+kind = "spot"
+at = [16098, -4221, 2893]
+direction = [-0.0591, 0.2598, 0.9639]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 8002
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.22 on its painting (19359, -3145, 6125)
+ref = "spot.3"
+fixture_ref = "object.22"
+kind = "spot"
+at = [18626, -4309, 2880]
+direction = [0.2080, 0.3303, 0.9207]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 8378
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.23 on its painting (9800, -3195, 6800)
+ref = "spot.4"
+fixture_ref = "object.23"
+kind = "spot"
+at = [8203, -4203, 10005]
+direction = [0.4293, 0.2710, -0.8616]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 8810
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.24 on its painting (9000, -3195, 6800)
+ref = "spot.5"
+fixture_ref = "object.24"
+kind = "spot"
+at = [11287, -4209, 10026]
+direction = [-0.5602, 0.2485, -0.7902]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 9605
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.25 on its painting (16222, -3180, 6800)
+ref = "spot.6"
+fixture_ref = "object.25"
+kind = "spot"
+at = [15506, -4196, 9985]
+direction = [0.2093, 0.2970, -0.9316]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 8147
+radius = 60
+flicker = 0.0
+
+[[light]]            # spotlight object.26 on its painting (19584, -3306, 6800)
+ref = "spot.7"
+fixture_ref = "object.26"
+kind = "spot"
+at = [18989, -4204, 9981]
+direction = [0.1771, 0.2674, -0.9472]
+cone = 0.90
+color = [1.0, 0.82, 0.58]
+intensity = 3.2
+range = 8013
+radius = 60
+flicker = 0.0
+
+[[light]]            # the opal dome lamp object.28
+ref = "dome.0"
+fixture_ref = "object.28"
+kind = "lamp"
+at = [9800, -6540, 6158]
+color = [1.0, 0.84, 0.62]
+intensity = 1.6
+range = 7500
+radius = 120
+flicker = 0.0
+
+[[light]]            # the opal dome lamp object.30
+ref = "dome.1"
+fixture_ref = "object.30"
+kind = "lamp"
+at = [17358, -6540, 6565]
+color = [1.0, 0.84, 0.62]
+intensity = 1.6
+range = 7500
+radius = 120
+flicker = 0.0
+
+[[light]]            # residual bounce in the east connection (no fixture: low and wide)
+ref = "fill.east"
+kind = "bounce"
+at = [24300, -3000, 6460]
+color = [0.80, 0.66, 0.48]
+intensity = 0.35
+range = 6500
+radius = 200
+flicker = 0.0
+static_shadow = false

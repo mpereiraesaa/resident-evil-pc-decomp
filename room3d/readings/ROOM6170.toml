@@ -1,277 +1,612 @@
 # Return-visit copy of ROOM1170.toml: stage 6 shares its collision and cameras exactly.
 # Large gallery: a U-shaped loop round a central wall that runs from the
-# west wall to the east connection. Walls fitted to the art (cross-camera
-# agreement of the paintings and the dado): the central wall is z 6125-6800,
-# not block 4's 5887-7287 (which includes the player's radius); the outer
-# walls stand 200-500 outside the blocks. Brown plaster over an ornamented
-# olive dado, red planks. The paintings hang leaning on the central wall's
-# faces and are carried flat by them. A small dark hatch sits high on the
-# west wall. The domed painted ceiling, spotlight rails and corner pilasters are not yet
-# modelled. Camera 7 is all angel canvas and keeps the
-# original background.
+# west wall to the east connection. Every measure below was cast from the HD
+# art onto a known plane and agrees in two or more cameras (2026-10-25):
+# - outer walls x 1800 / 25400, z 1750 / 11265; the art's pale foot line is
+#   the skirting's top (cams 3, 4);
+# - the ceiling is -6100, not -5000: end-wall tops in cams 0, 1, 3, 4;
+# - the central wall (z 6125-6800) stops at -5400 (cams 2, 3, 4, 5); above it
+#   two shallow oval fresco domes sit in the ceiling, rims at -6122 (fitted
+#   in cams 0+4 and 1+3), each with a flush lamp at its crown (-6700, cam 1);
+# - light-wood pilasters stand on the chair rail of both faces at x 6000,
+#   13700 and 21600 and carry capitals to the ceiling: the bay ends round
+#   the domes (feet cast on the rail's plane in cams 2-5);
+# - a pale tube rail runs along each long wall, y -4474 at z 2619 (cams 3+4)
+#   and z 10250 (cam 2), hung from the ceiling on three rods (x 4500, 13600,
+#   22650); four black spotlights ride each rail, aimed at the paintings;
+# - the paintings are fitted to their frame corners (3 px rms): the bald
+#   portrait hangs crooked by 34 degrees, the others nearly level;
+# - the dark hatch high on the west wall is a recess, z 3590-4500, y -3610..-2710.
+# Camera 7 is all angel canvas and keeps the original background.
 room = "ROOM6170"
 title = "Large gallery (return)"
 seed = 2300
+door_art = true          # the door is seen only edge-on (cam 0): its leaf borrows the library door
 static_paint = true
-backdrop = [7]           # the angel canvas filling the frame: keep the original
-# The long walls are seen almost edge-on down the legs: their art smeared
-# into wavy vertical streaks.
-projection = { min_sharpness = 0.008 }
+backdrop = [7]
 
 [shell]
 floor = 0
-ceiling = -5000
+ceiling = -6100
+auto_ceiling = false
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-dado = 1300
+dado = 1340
 dado_material = "panel.olive"
-chair_rail = true
+chair_rail = [[30, 45], [60, 80], [25, 45]]     # the rounded rail, top -1455 (cam 4's west wall)
 skirting = 160
+skirting_material = "plaster.trim"
+trim = "plaster.trim"
+cornice = 260
+cornice_steps = [[60, 40], [80, 75], [60, 110], [60, 140]]   # the stepped crown (cams 3, 6)
+cornice_material = "plaster"
 cell = 900
 
 [materials]
 plaster = [0.50, 0.40, 0.26]
 "plaster.dark" = [0.30, 0.24, 0.16]
+"plaster.band" = [0.26, 0.30, 0.20]
 "panel.olive" = [0.36, 0.34, 0.20]
 planks = [0.42, 0.18, 0.11]
 wood = [0.40, 0.36, 0.22]
+"wood.pilaster" = [0.62, 0.48, 0.30]
+"wood.frame" = [0.25, 0.15, 0.09]
+"brass.gilt" = [0.55, 0.44, 0.24]
+"brass.grey" = [0.45, 0.45, 0.42]
+"plaster.trim" = [0.62, 0.62, 0.50]
+"plaster.rail" = [0.66, 0.66, 0.54]
 door = [0.30, 0.18, 0.10]
-"plaster.canvas" = { color = [0.82, 0.64, 0.26], stains = 0.6, tile = [2400, 1800] }
-"plaster.canvasdark" = { color = [0.36, 0.26, 0.14], stains = 0.8, tile = [1800, 1500] }
-soot = [0.08, 0.08, 0.06]
+"plaster.fresco" = [0.55, 0.42, 0.25]
+"plaster.fresco2" = [0.55, 0.42, 0.25]
+"soot.hatch" = [0.06, 0.10, 0.08]
+"painting" = [0.5, 0.4, 0.3]
 
-[[exemplar]]
+[[exemplar]]        # smooth aged khaki plaster, faint broad stains (cams 1, 2, 3, 6); made for this room
 material = "plaster"
-camera = 6
-at = [1800, -2000, 2088]
-a = [1800, -2000, 2988]
-b = [1800, -2900, 2088]
-side = 900
+texture = "r1170-plaster"
+tile = 3200
+gain = 0.85
+[[exemplar]]        # the central wall's grey-green top band (cams 3, 4)
+material = "plaster.band"
+texture = "r1170-plaster"
+tile = 3200
+gain = 0.62
 [[exemplar]]
 material = "plaster.dark"
 texture = "stained-ceiling-clean"
 tile = 4000
 gain = 0.55
+[[exemplar]]        # the carved dado: interlocking segmented rings every 1240 with a post and
+material = "panel.olive"   # diamond boss at each crossing (cams 0, 1); drawn at 4K for this room
+texture = "r1170-dado-rings"
+tile = [2480, 1340]
+gain = 0.8
 [[exemplar]]
-material = "panel.olive"
-camera = 1
-at = [12344, -92, 6800]
-a = [13244, -92, 6800]
-b = [12344, -992, 6800]
-side = 900
-[[exemplar]]
-material = "planks"
-texture = "red-floorboards-warm"
-tile = 3500
-gain = 0.80
+material = "planks"       # honey and red-brown boards 425 wide, staggered joints (cam 5)
+texture = "r1170-floorboards"
+tile = 2550
+gain = 0.85
 [[exemplar]]
 material = "wood"
 texture = "walnut-figured"
 tile = 1500
 gain = 0.65
 [[exemplar]]
+material = "wood.frame"
+texture = "walnut-figured"
+tile = 900
+gain = 0.45
+[[exemplar]]
+material = "wood.pilaster"   # pale tan wood (cams 0, 3, 5)
+texture = "r1170-pilaster-wood"
+tile = 1800
+gain = 0.9
+[[exemplar]]
+material = "brass.gilt"
+texture = "gilt-frame"
+tile = 500
+gain = 0.6
+[[exemplar]]
+material = "brass.grey"   # the old man's grey carved bevel and the red cap's frame (cams 3, 5)
+texture = "r1170-carved-grey"
+tile = 600
+gain = 0.7
+[[exemplar]]
+material = "plaster.trim"   # cream skirting, cornice, plinths and casing (cams 3, 4, 5)
+texture = "r1170-casing-cream"
+tile = 1500
+gain = 0.85
+[[exemplar]]
+material = "plaster.rail"
+texture = "r1170-casing-cream"
+tile = 800
+gain = 0.9
+[[exemplar]]
 material = "door"
 texture = "door-walnut-4p-v4-dark"
 tile = 2200
 gain = 0.65
+[[exemplar]]        # the west dome's fresco: one picture over the whole dome, top down
+material = "plaster.fresco"   # rectified top down from cams 0, 1, 3; unseen parts mirrored
+texture = "r1170-fresco-west"
+tile = 5646
+side = 5646
+uv_origin = [6977, -6122, 3075]
+uv_axes = "xz"
+uv_period = [5646, 6166]
+gain = 1.0
+[[exemplar]]        # the east dome's
+material = "plaster.fresco2"
+texture = "r1170-fresco-east"
+tile = 5910
+side = 5910
+uv_origin = [14403, -6122, 3885]
+uv_axes = "xz"
+uv_period = [5910, 5360]
+gain = 1.0
 
 [lighting]
 ambient = [0.13, 0.11, 0.08]
 
-[[zone]]            # south leg
-box = [1800, 1750, 25400, 6125]
+[[zone]]            # the whole gallery; the central wall stands in it as a solid block
+box = [1800, 1750, 25400, 11265]
 floor_along = "x"
-[[zone]]            # east connection
-box = [23269, 6125, 25400, 6800]
-[[zone]]            # north leg
-box = [1800, 6800, 25400, 11265]
-floor_along = "x"
+domes = [
+  { at = [9800, 6158], radii = [2823, 3083], rise = 750, material = "plaster.fresco", rim = 110, rim_material = "brass.gilt" },
+  { at = [17358, 6565], radii = [2955, 2680], rise = 750, material = "plaster.fresco2", rim = 110, rim_material = "brass.gilt" },
+]
 
-[[door]]
+[[door]]            # RDT door zone x 2000-4400 on the north wall; its casing reaches -4300 (cam 0)
 wall = "north"
-span = [1800, 3880]
-top = -3300
+span = [2150, 3950]
+top = -3900
 material = "door"
+art_from = "ROOM1060:5"
 
-[[object]]          # dark hatch high on the west wall of the south leg
+[[window]]          # the dark hatch high on the west wall (cams 4, 5, 6 agree within 40)
+wall = "west"
+kind = "rect"
+at = 4045
+half = 455
+sill = -2710
+height = 900
+recess = 350
+panes = 1
+bar = 40
+sill_board = false
+frame = "wood.frame"
+reveal = "plaster"
+glass = "soot.hatch"
+
+# ---- the central wall: a solid block to -5400 with its own dado, rail and skirting
+[[object]]
+kind = "box"
+group = "solid"
+box = [1800, 6125, 23269, 6800]
+top = -5400
+material = "plaster"
+omit = ["bottom", "west"]
+[[object]]          # its top, seen from cams 3 and 4: the same grey-green as the band
+kind = "box"
+box = [1800, 6125, 23269, 6800]
+top = -5410
+bottom = -5400
+material = "plaster.band"
+omit = ["bottom", "west"]
+[[object]]          # its green-grey top band (cams 3, 4)
+kind = "wall_band"
+wall = "north"
+line = 6125
+span = [1800, 23269]
+y = [-5400, -5150]
+material = "plaster.band"
+inset = 4
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 6800
+span = [1800, 23269]
+y = [-5400, -5150]
+material = "plaster.band"
+inset = 4
+rail = false
+[[object]]          # south face dado
+kind = "wall_band"
+wall = "north"
+line = 6125
+span = [1800, 23269]
+y = [-1340, 0]
+material = "panel.olive"
+inset = 4
+rail = false
+[[object]]          # north face dado
+kind = "wall_band"
+wall = "south"
+line = 6800
+span = [1800, 23269]
+y = [-1340, 0]
+material = "panel.olive"
+inset = 4
+rail = false
+[[object]]          # east end face dado
 kind = "wall_band"
 wall = "west"
-span = [3500, 4200]
-y = [-3500, -2700]
-material = "soot"
+line = 23269
+span = [6125, 6800]
+y = [-1340, 0]
+material = "panel.olive"
+inset = 4
 rail = false
+# chair rail and skirting round the block: [x0, z0, x1, z1, top, bottom]
+[[object]]
+kind = "box"
+box = [1800, 6045, 23349, 6125]
+top = -1455
+bottom = -1340
+material = "plaster.rail"
+boxes = [[1800, 6800, 23349, 6880, -1455, -1340], [23269, 6045, 23349, 6880, -1455, -1340],
+         [1800, 6070, 23324, 6125, -160, 0], [1800, 6800, 23324, 6855, -160, 0],
+         [23269, 6070, 23324, 6855, -160, 0]]
 
-# The paintings hang on the central wall's two faces. They lean forward on
-# their cords, so as boxes flat on the wall their art never registered; the
-# walls carry them flat instead (the art's frames and canvases are painted on).
+# ---- pilasters: plinth through the dado, shaft from the rail, two-step capital at the ceiling
+[[object]]
+kind = "box"
+box = [5740, 5935, 6260, 6125]
+top = -1340
+material = "plaster.trim"
+boxes = [[5740, 6800, 6260, 6990, -1340, 0], [13440, 5935, 13960, 6125, -1340, 0],
+         [13440, 6800, 13960, 6990, -1340, 0], [21340, 5935, 21860, 6125, -1340, 0],
+         [21340, 6800, 21860, 6990, -1340, 0]]
+[[object]]
+kind = "box"
+box = [5800, 5975, 6200, 6125]
+top = -5880
+bottom = -1455
+material = "wood.pilaster"
+boxes = [[5800, 6800, 6200, 6950, -5880, -1455], [13500, 5975, 13900, 6125, -5880, -1455],
+         [13500, 6800, 13900, 6950, -5880, -1455], [21400, 5975, 21800, 6125, -5880, -1455],
+         [21400, 6800, 21800, 6950, -5880, -1455],
+         [5760, 5945, 6240, 6125, -6010, -5880], [5760, 6800, 6240, 6980, -6010, -5880],
+         [13460, 5945, 13940, 6125, -6010, -5880], [13460, 6800, 13940, 6980, -6010, -5880],
+         [21360, 5945, 21840, 6125, -6010, -5880], [21360, 6800, 21840, 6980, -6010, -5880],
+         [5700, 5900, 6300, 6125, -6100, -6010], [5700, 6800, 6300, 7025, -6100, -6010],
+         [13400, 5900, 14000, 6125, -6100, -6010], [13400, 6800, 14000, 7025, -6100, -6010],
+         [21300, 5900, 21900, 6125, -6100, -6010], [21300, 6800, 21900, 7025, -6100, -6010]]
+[[object]]          # the pilasters stand above the block's top: their backs between the faces
+kind = "box"
+box = [5800, 6125, 6200, 6800]
+top = -6100
+bottom = -5400
+material = "wood.pilaster"
+boxes = [[13500, 6125, 13900, 6800, -6100, -5400], [21400, 6125, 21800, 6800, -6100, -5400]]
 
-# The black cans are visible on two ceiling rails in cameras 0, 1, 3 and 4.
-# These follow the previously surveyed source positions; the rail geometry
-# remains open because the trial rails crossed the overhead camera views.
-# The modern lighting
-# profile is a separate gate and must be rebaked after the mesh is accepted.
+# ---- the spotlight rails, their hanger rods and the eight spotlights
+[[object]]
+kind = "pipe"
+from = [4500, -4474, 2619]
+to = [22650, -4474, 2619]
+radius = 35
+segments = 12
+material = "plaster.rail"
+[[object]]
+kind = "pipe"
+from = [4500, -4474, 10250]
+to = [22650, -4474, 10250]
+radius = 35
+segments = 12
+material = "plaster.rail"
+[[object]]
+kind = "cylinder"
+at = [4500, 2619]
+radius = 12
+top = -6100
+bottom = -4474
+material = "iron.frame"
+[[object]]
+kind = "cylinder"
+at = [13600, 2619]
+radius = 12
+top = -6100
+bottom = -4474
+material = "iron.frame"
+[[object]]
+kind = "cylinder"
+at = [22650, 2619]
+radius = 12
+top = -6100
+bottom = -4474
+material = "iron.frame"
+[[object]]
+kind = "cylinder"
+at = [4500, 10250]
+radius = 12
+top = -6100
+bottom = -4474
+material = "iron.frame"
+[[object]]
+kind = "cylinder"
+at = [13600, 10250]
+radius = 12
+top = -6100
+bottom = -4474
+material = "iron.frame"
+[[object]]
+kind = "cylinder"
+at = [22650, 10250]
+radius = 12
+top = -6100
+bottom = -4474
+material = "iron.frame"
+# south rail (cams 3, 4): aimed at the old man, the boy, the oval child, the red cap
 [[object]]
 kind = "spotlight"
-at = [9200, -4300, 8887]
-ceiling = -5000
-aim = [9200, -2850, 6800]
+at = [7529, -4279, 2619]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [7757, -3762, 6125]
 [[object]]
 kind = "spotlight"
-at = [15400, -4300, 8887]
-ceiling = -5000
-aim = [15400, -2850, 6800]
+at = [11170, -4279, 2619]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [10992, -3308, 6125]
 [[object]]
 kind = "spotlight"
-at = [18550, -4300, 8887]
-ceiling = -5000
-aim = [18550, -2850, 6800]
+at = [16115, -4295, 2619]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [15900, -3350, 6125]
 [[object]]
 kind = "spotlight"
-at = [8050, -4300, 4287]
-ceiling = -5000
-aim = [8050, -2850, 6125]
+at = [18567, -4403, 2619]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [19359, -3145, 6125]
+# north rail (cams 0, 1, 2): two on the angel, one each on the bald man and the Madonna
 [[object]]
 kind = "spotlight"
-at = [11450, -4300, 4287]
-ceiling = -5000
-aim = [11450, -2850, 6125]
+at = [8081, -4280, 10250]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [9800, -3195, 6800]
 [[object]]
 kind = "spotlight"
-at = [15600, -4300, 4287]
-ceiling = -5000
-aim = [15600, -2850, 6125]
+at = [11446, -4280, 10250]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [9000, -3195, 6800]
 [[object]]
 kind = "spotlight"
-at = [18600, -4300, 4287]
-ceiling = -5000
-aim = [18600, -2850, 6125]
+at = [15447, -4280, 10250]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [16222, -3180, 6800]
+[[object]]
+kind = "spotlight"
+at = [18939, -4280, 10250]
+ceiling = -4474
+scale = 1.4
+barn_doors = true
+aim = [19584, -3306, 6800]
 
-# Camera 0: the large angel canvas on the north face of the dividing wall.
-# Its frame corners project to roughly (278,155)..(585,640) in the 1280x960 art.
-[[painting]]
+# ---- the dome lamps: a flush opal drum at each crown (cam 1: -6700)
+[[object]]
+kind = "lathe"
+at = [9800, 6158]
+profile = [[0, -6640], [150, -6645], [215, -6670], [230, -6720], [200, -6800], [60, -6830], [40, -6872], [0, -6873]]
+segments = 24
+material = "brass.gilt"
+[[object]]
+kind = "cylinder"
+at = [9800, 6158]
+radius = 190
+top = -6650
+bottom = -6636
+segments = 24
+material = "glow"
+[[object]]
+kind = "lathe"
+at = [17358, 6565]
+profile = [[0, -6640], [150, -6645], [215, -6670], [230, -6720], [200, -6800], [60, -6830], [40, -6872], [0, -6873]]
+segments = 24
+material = "brass.gilt"
+[[object]]
+kind = "cylinder"
+at = [17358, 6565]
+radius = 190
+top = -6650
+bottom = -6636
+segments = 24
+material = "glow"
+
+# ---- the paintings: canvas = the fitted outer frame less its bar
+[[painting]]        # the angel canvas, north face (cam 0): outer 6993-11569, -4134..-2256
 wall = "south"
 line = 6800
-span = [6350, 11500]
-y = [-4900, -2300]
-frame = "wood"
-material = "plaster.canvas"
+span = [7073, 11489]
+y = [-4054, -2336]
+rotate = 0.8
+frame_bar = 80
+frame = "wood.frame"
+material = "painting"
 art_camera = 0
-art_exclusive = true
 art_occlusion = false
-
-# Camera 1: the large bald portrait and the narrow portrait beside it.
-[[painting]]
+[[painting]]        # the bald man (cam 1): outer 1767 x 1810 round (16222, -3180), hung crooked
 wall = "south"
 line = 6800
-span = [15200, 17500]
-y = [-4900, -1800]
-frame = "wood"
-material = "plaster.canvas"
+span = [15429, 17016]
+y = [-3995, -2365]
+rotate = -34.4
+frame_bar = 90
+frame = "wood.frame"
+material = "painting"
 art_camera = 1
-art_exclusive = true
 art_occlusion = false
-[[painting]]
+[[painting]]        # the Madonna (cam 2): outer 1967 x 1837 round (19584, -3306)
 wall = "south"
 line = 6800
-span = [18550, 20600]
-y = [-4850, -2200]
-frame = "wood"
-material = "plaster.canvasdark"
-art_camera = 1
-art_exclusive = true
+span = [18690, 20478]
+y = [-4134, -2478]
+rotate = 2.2
+frame_bar = 90
+frame = "brass.gilt"
+material = "painting"
+art_camera = 2
 art_occlusion = false
-
-# Camera 3: oval child portrait and the small dark portrait on the south leg.
-[[painting]]
+[[painting]]        # the boy (cam 4): outer 2104 x 2182 round (10992, -3308)
 wall = "north"
 line = 6125
-span = [15250, 16750]
-y = [-4550, -1400]
+span = [10030, 11954]
+y = [-4309, -2307]
+rotate = 1.0
+frame_bar = 90
+frame = "brass.gilt"
+material = "painting"
+art_camera = 4
+art_occlusion = false
+[[painting]]        # the oval child (cam 3): ring outer 980 x 1170 round (15900, -3350)
+wall = "north"
+line = 6125
+span = [14990, 16810]
+y = [-4450, -2250]
 oval = true
-frame = "wood"
-material = "plaster.canvas"
+frame = "brass.gilt"
+material = "painting"
 art_camera = 3
 art_exclusive = true
 art_occlusion = false
-[[painting]]
+[[painting]]        # the man in the red cap (cam 3): outer 1297 x 1511 round (19359, -3145)
 wall = "north"
 line = 6125
-span = [18750, 20250]
-y = [-4050, -2000]
-frame = "wood"
-material = "plaster.canvasdark"
+span = [18781, 19938]
+y = [-3831, -2460]
+rotate = 9.8
+frame_bar = 70
+frame = "brass.grey"
+material = "painting"
 art_camera = 3
-art_exclusive = true
 art_occlusion = false
 
-# Camera 4: the old man's recessed portrait and the full-length child canvas.
+# ---- the old man in his deep frame (cams 4, 5): cream casing 6530-8980 x -5162..-2362
+# standing 300 off the wall, grey carved bevel down to the recessed canvas.
 [[painting]]
 wall = "north"
 line = 6125
-span = [6050, 9100]
-y = [-5100, -2050]
-frame = "wood"
-material = "plaster.canvas"
-art_camera = 4
-art_exclusive = true
+span = [6940, 8570]
+y = [-4752, -2772]
+frame_bar = 30
+frame = "brass.grey"
+material = "painting"
+art_camera = 5
 art_occlusion = false
-[[painting]]
-wall = "north"
-line = 6125
-span = [9750, 12350]
-y = [-4400, -2600]
-frame = "wood"
-material = "plaster.canvas"
-art_camera = 4
-art_exclusive = true
-art_occlusion = false
+[[object]]          # cream casing bars, 300 deep
+kind = "box"
+box = [6530, 5825, 6730, 6125]
+top = -5162
+bottom = -2362
+material = "plaster.trim"
+boxes = [[8780, 5825, 8980, 6125, -5162, -2362], [6730, 5825, 8780, 6125, -5162, -4962],
+         [6730, 5825, 8780, 6125, -2562, -2362],
+         [6490, 5785, 6770, 6125, -5202, -4922], [8740, 5785, 9020, 6125, -5202, -4922],
+         [6490, 5785, 6770, 6125, -2602, -2322], [8740, 5785, 9020, 6125, -2602, -2322]]
+[[object]]          # the bevel: top, bottom, left, right, from the casing in to the canvas
+kind = "panel"
+corners = [[6730, -4962, 5825], [8780, -4962, 5825], [8570, -4752, 6045], [6940, -4752, 6045]]
+thickness = 20
+material = "brass.grey"
+back_material = "brass.grey"
+edge_material = "brass.grey"
+[[object]]
+kind = "panel"
+corners = [[6940, -2772, 6045], [8570, -2772, 6045], [8780, -2562, 5825], [6730, -2562, 5825]]
+thickness = 20
+material = "brass.grey"
+back_material = "brass.grey"
+edge_material = "brass.grey"
+[[object]]
+kind = "panel"
+corners = [[6730, -2562, 5825], [6730, -4962, 5825], [6940, -4752, 6045], [6940, -2772, 6045]]
+thickness = 20
+material = "brass.grey"
+back_material = "brass.grey"
+edge_material = "brass.grey"
+[[object]]
+kind = "panel"
+corners = [[8780, -4962, 5825], [8780, -2562, 5825], [8570, -2772, 6045], [8570, -4752, 6045]]
+thickness = 20
+material = "brass.grey"
+back_material = "brass.grey"
+edge_material = "brass.grey"
 
+# ---- lights for the baked static paint (the modern profile is room3d/lighting/ROOM1170.toml)
 [[light]]
-at = [9200, -4300, 8887]
-color = [1.0, 0.92, 0.75]
-strength = 0.75
-reach = 3800
-[[light]]
-at = [15400, -4300, 8887]
+at = [7529, -4150, 2800]
 color = [1.0, 0.92, 0.75]
 strength = 0.42
-reach = 3800
+reach = 4200
 [[light]]
-at = [18550, -4300, 8887]
+at = [11170, -4150, 2800]
 color = [1.0, 0.92, 0.75]
 strength = 0.42
-reach = 3800
+reach = 4200
 [[light]]
-at = [8050, -4300, 4287]
+at = [16115, -4150, 2800]
 color = [1.0, 0.92, 0.75]
 strength = 0.42
-reach = 3800
+reach = 4200
 [[light]]
-at = [11450, -4300, 4287]
+at = [18567, -4250, 2800]
 color = [1.0, 0.92, 0.75]
 strength = 0.42
-reach = 3800
+reach = 4200
 [[light]]
-at = [15600, -4300, 4287]
+at = [8081, -4150, 10070]
 color = [1.0, 0.92, 0.75]
 strength = 0.42
-reach = 3800
+reach = 4200
 [[light]]
-at = [18600, -4300, 4287]
+at = [11446, -4150, 10070]
 color = [1.0, 0.92, 0.75]
 strength = 0.42
-reach = 3800
-
+reach = 4200
 [[light]]
-at = [24300, -4000, 6600]
-strength = 0.30
-reach = 4000
+at = [15447, -4150, 10070]
+color = [1.0, 0.92, 0.75]
+strength = 0.42
+reach = 4200
 [[light]]
-at = [4000, -4000, 3900]
+at = [18939, -4150, 10070]
+color = [1.0, 0.92, 0.75]
+strength = 0.42
+reach = 4200
+[[light]]
+at = [9800, -6600, 6158]
+color = [1.0, 0.90, 0.70]
+strength = 0.35
+reach = 5000
+[[light]]
+at = [17358, -6600, 6565]
+color = [1.0, 0.90, 0.70]
+strength = 0.35
+reach = 5000
+[[light]]
+at = [24300, -4000, 6460]
 strength = 0.25
 reach = 4000
 [[light]]
-at = [4000, -4000, 9200]
-strength = 0.25
+at = [3200, -4000, 3900]
+strength = 0.22
+reach = 4000
+[[light]]
+at = [3200, -4000, 9200]
+strength = 0.22
 reach = 4000

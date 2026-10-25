@@ -61,7 +61,7 @@ tile = [1800, 3000]
 side = 900
 [[exemplar]]
 material = "drum"
-texture = "lab-wall-ochre-mottle"
+texture = "codex-storeroom-barrel-yellow-v1"
 tile = 900
 side = 450
 [[exemplar]]
@@ -185,6 +185,8 @@ group = "table"
 [[wall_lamp]]
 wall = "south"
 at = [-4284, 4995]
+style = "bell"
+glass = "glow"
 
 # Camera 1 sits behind the north wall; camera 0 has the drum in its lap.
 [[hide]]

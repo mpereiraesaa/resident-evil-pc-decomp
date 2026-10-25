@@ -114,7 +114,7 @@ def main():
         assert result["exported_lights"] == len(lights)
     rig = lab / "trial-v1/built/room5140/room5140.lights"
     assert sha(rig) == sha(lab / "trial-v1/built/room5141/room5141.lights")
-    receipt = dict(status="private source-bound trial; gate light clearance verified",
+    receipt = dict(status="source-bound installed; gate light clearance verified",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, triangles=len(triangles),
                    profile_sha256=sha(profile), lights_sha256=sha(rig),

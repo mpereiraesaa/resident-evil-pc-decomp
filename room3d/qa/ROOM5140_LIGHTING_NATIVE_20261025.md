@@ -21,6 +21,7 @@ maxima include 30 Hz pacing. The native corridor and gate are somewhat simpler
 than the RC5140 art, and the camera 4 door/floor is brighter than its source
 view; these are material/detail limits, not a missing light source.
 
-This remains a private trial until the owner publishes the revised source on
-main, the profile is tested on that commit, and an exact install receipt is
-written. No owner or play-folder file was changed by this review.
+The owner published the revised source on main `c45d7f18`. The lighting
+profile and proof advanced by fast-forward to main `7df27f12` after 27 focused
+lighting tests, the platform boundary check, and the Windows cross build.
+The installed-file verification and final receipt are recorded separately.

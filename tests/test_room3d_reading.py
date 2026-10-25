@@ -291,6 +291,84 @@ class BuilderKindTests(unittest.TestCase):
         self.assertEqual({round(z) for x, y, z in canvas if round(y) == -3000}, {2620})
         self.assertEqual({round(x) for x, y, z in canvas}, {3000, 3500, 4000})
 
+    def test_rotated_painting_turns_in_its_wall_plane(self):
+        _, mesh = self.build('[[painting]]\nwall = "south"\nspan = [3000, 4000]\ny = [-3000, -2000]\nrotate = 90\n'
+                             'frame_bar = 30\n')
+        verts, material, canvas = [], None, set()
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(x) for x in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f ') and material == 'painting':
+                canvas.update(verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:])
+        # A quarter turn round its centre (3500, -2500): 1000 wide becomes 1000 tall, still 70 off the wall.
+        self.assertEqual({round(z) for _, _, z in canvas}, {2320})
+        self.assertEqual((min(round(x) for x, _, _ in canvas), max(round(x) for x, _, _ in canvas)), (3000, 4000))
+        self.assertEqual((min(round(y) for _, y, _ in canvas), max(round(y) for _, y, _ in canvas)), (-3000, -2000))
+        corners = {(round(x), round(y)) for x, y, _ in canvas}
+        self.assertIn((3000, -3000), corners)
+        self.assertIn((4000, -2000), corners)
+
+    def test_recessed_hatch_can_leave_out_its_sill_board(self):
+        def reach(extra):
+            _, mesh = self.build('[[window]]\nwall = "west"\nkind = "rect"\nat = 4000\nhalf = 450\nsill = -2700\n'
+                                 'height = 900\nrecess = 300\npanes = 1\n' + extra)
+            vs = [tuple(map(float, l.split()[1:4])) for l in mesh.lines if l.startswith('v ')]
+            # The furthest any part round the hatch stands into the room.
+            return max(x for x, y, z in vs if -2750 < y < -2550 and 3400 < z < 4600)
+        self.assertEqual(round(reach('')), 1764 + 150)
+        self.assertLess(reach('sill_board = false\n'), 1764 + 1)
+
+    def test_spotlight_scale_and_barn_doors_are_opt_in(self):
+        spot = '[[object]]\nkind = "spotlight"\nat = [4000, -3000, 5000]\nceiling = -3400\naim = [4000, -3000, 7000]\n'
+
+        def faces(extra):
+            _, mesh = self.build(spot + extra)
+            vs = [tuple(map(float, l.split()[1:4])) for l in mesh.lines if l.startswith('v ')]
+            can = [v for v in vs if abs(v[1] + 3000) < 200 and 4800 < v[2] < 5300]
+            return sum(l.startswith('f ') for l in mesh.lines), max(abs(x - 4000) for x, _, _ in can)
+        plain, plain_r = faces('')
+        big, big_r = faces('scale = 1.4\n')
+        doors, _ = faces('scale = 1.4\nbarn_doors = true\n')
+        self.assertEqual(big, plain)
+        self.assertAlmostEqual(big_r / plain_r, 1.4, places=2)
+        self.assertEqual(doors - big, 8)
+        with self.assertRaises(ValueError):
+            faces('scale = 9\n')
+
+    def test_domes_cut_the_ceiling_and_face_the_room(self):
+        _, mesh = self.build('fixed_ceiling = true\ndomes = [{ at = [4400, 5200], radii = [1500, 1200], rise = 600, material = "plaster.dome",'
+                             ' rim = 80, rim_material = "brass" }]\n'
+                             '[materials]\n"plaster.dome" = [0.8, 0.7, 0.5]\n')
+        verts, material, faces = [], None, []
+        for line in mesh.lines:
+            if line.startswith('v '):
+                verts.append(tuple(float(x) for x in line.split()[1:4]))
+            elif line.startswith('usemtl '):
+                material = line.split()[1]
+            elif line.startswith('f '):
+                faces.append((material, [verts[int(ref.split('/')[0]) - 1] for ref in line.split()[1:]]))
+
+        def normal(face):
+            a, b, c = (np.array(p) for p in face[:3])
+            n = np.cross(b - a, c - a)
+            return n / np.linalg.norm(n)
+        ceiling = [f for m, f in faces if m == 'plaster' and all(abs(p[1] + 4200) < 1e-6 for p in f)]
+        dome = [f for m, f in faces if m == 'plaster.dome']
+        self.assertTrue(ceiling and dome)
+        # No ceiling face covers the oval: every plate face's centre lies outside it.
+        for f in ceiling:
+            cx, cz = np.mean([p[0] for p in f]), np.mean([p[2] for p in f])
+            self.assertGreaterEqual(((cx - 4400) / 1500) ** 2 + ((cz - 5200) / 1200) ** 2, 1 - 1e-6)
+            self.assertGreater(normal(f)[1], 0.99)      # faces down (+y), into the room
+        # The dome rises 600 above the plate to its crown and faces down and inward.
+        self.assertAlmostEqual(min(p[1] for f in dome for p in f), -4800)
+        for f in dome:
+            c = np.mean(f, axis=0)
+            self.assertGreater(normal(f) @ (np.array([4400, -4200, 5200]) - c), 0)
+        self.assertTrue(any(m == 'brass' for m, _ in faces))
+
     def test_arcade_columns_stand_on_their_base_in_their_material(self):
         _, mesh = self.build('[[arcade]]\naxis = "z"\nline = 3000\ncolumns = [4000, 5200]\nspring = -4800\n'
                              'top = -5500\nbase = -3700\nradius = 200\nsquare = "pier"\nmaterial = "stone.pier"\n'

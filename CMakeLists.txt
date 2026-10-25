@@ -91,6 +91,7 @@ set(RE1_SOURCES
     src/game/ModernPose.cpp
     src/game/ModernReticle.cpp
     src/game/ModernSfx.cpp
+    src/game/LipSync.cpp
     src/game/HitReaction.cpp
     src/game/ModernStairs.cpp
     src/game/ModernLayout.cpp

@@ -1,0 +1,280 @@
+// Port addition; no original executable addresses. See LipSync.h.
+#include "LipSync.h"
+#include "../DebugPrint.h"
+#include "../system/AssetPath.h"
+#include "../system/AudioFile.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <mutex>
+#include <string>
+#include <thread>
+
+namespace LipSync {
+namespace {
+
+// The cast's lines spread from 100 to 380 Hz (the men shout a lot); the
+// dip between the men's and the women's voices sits near 185 Hz.
+const float kFemalePitchHz = 185.0f;
+const double kLeadSeconds = 0.05;      // the jaw moves a little ahead of the sound
+
+struct Line {
+    std::string name;                  // voice file stem, lower case
+    Analysis analysis;
+    bool ready = false;
+    const void* speaker = nullptr;
+    bool speakerChosen = false;
+};
+
+std::mutex s_lock;
+Line s_line;
+bool s_active = false;
+unsigned int s_generation = 0;
+std::chrono::steady_clock::time_point s_start;
+double s_testTime = -1.0;
+std::map<std::string, std::string> s_table;
+bool s_tableLoaded = false;
+
+std::string Lower(std::string s)
+{
+    for (char& c : s) c = (char)((c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
+    return s;
+}
+
+std::string StemOfPath(const char* path)
+{
+    const char* base = path;
+    for (const char* p = path; *p; ++p)
+        if (*p == '/' || *p == '\\') base = p + 1;
+    std::string s(base);
+    const size_t dot = s.rfind('.');
+    if (dot != std::string::npos) s.resize(dot);
+    return Lower(s);
+}
+
+void LoadTable()
+{
+    s_tableLoaded = true;
+    const char* dir = std::getenv("RE1_HD_MODELS_DIR");
+    if (!dir || !dir[0]) return;
+    std::string path = std::string(dir) + "/voice_speakers.txt";
+    FILE* f = fopen(path.c_str(), "r");
+    if (!f) return;
+    char line[256];
+    while (fgets(line, sizeof(line), f)) {
+        char a[64], b[64];
+        if (line[0] == '#' || sscanf(line, "%63s %63s", a, b) != 2) continue;
+        s_table[Lower(a)] = Lower(b);
+    }
+    fclose(f);
+}
+
+double Now()
+{
+    if (s_testTime >= 0.0) return s_testTime;
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - s_start).count();
+}
+
+void AnalyseLine(unsigned int generation, std::string path, std::string name)
+{
+    AudioFileData af;
+    Analysis a;
+    if (AudioFile_Load(path.c_str(), &af)) {
+        if (af.bitsPerSample == 16 && af.channels > 0)
+            a = LipSync::Analyse((const short*)af.pcm, af.pcmSize / (2u * (unsigned)af.channels),
+                                 af.sampleRate, af.channels);
+        free(af.buffer);
+    }
+    std::lock_guard<std::mutex> lock(s_lock);
+    if (generation != s_generation) return;    // a newer line started meanwhile
+    s_line.analysis = std::move(a);
+    s_line.ready = true;
+    static const bool log = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
+    if (log)
+        dbg_printf("[lip-sync] %s: %u frames, pitch %.0f Hz\n", name.c_str(),
+                   (unsigned)s_line.analysis.open.size(), s_line.analysis.pitchHz);
+}
+
+}  // namespace
+
+bool Enabled()
+{
+    static int on = -1;
+    if (on < 0) { const char* e = std::getenv("RE1_LIP_SYNC"); on = !(e && e[0] == '0'); }
+    return on != 0;
+}
+
+bool IsFemaleModel(const char* stem)
+{
+    static const char* const kWomen[] = {"char11", "em1021", "char13", "em1023"};   // Jill, Rebecca
+    for (const char* w : kWomen)
+        if (stem && strcmp(stem, w) == 0) return true;
+    return false;
+}
+
+Analysis Analyse(const short* pcm, unsigned int frames, int rate, int channels)
+{
+    Analysis out;
+    if (!pcm || frames == 0 || rate <= 0 || channels <= 0) return out;
+    std::vector<float> mono(frames);
+    for (unsigned int i = 0; i < frames; ++i) {
+        float s = 0.0f;
+        for (int c = 0; c < channels; ++c) s += pcm[(size_t)i * channels + c];
+        mono[i] = s / (32768.0f * channels);
+    }
+    // Loudness of the voiced band: a two-pole low-pass near 1 kHz keeps the
+    // vowels (open mouth) and drops the hiss of s, f and t (4-8 kHz).
+    const float k = 1.0f - expf(-2.0f * 3.14159265f * 1000.0f / rate);
+    std::vector<float> low(frames);
+    float y1 = 0.0f, y2 = 0.0f;
+    for (unsigned int i = 0; i < frames; ++i) {
+        y1 += k * (mono[i] - y1);
+        y2 += k * (y1 - y2);
+        low[i] = y2;
+    }
+    const unsigned int win = std::max(1, rate / 60);
+    const unsigned int count = (frames + win - 1) / win;
+    std::vector<float> db(count);
+    for (unsigned int w = 0; w < count; ++w) {
+        double e = 0.0;
+        const unsigned int a = w * win, b = std::min(frames, a + win);
+        for (unsigned int i = a; i < b; ++i) e += (double)low[i] * low[i];
+        db[w] = 10.0f * log10f((float)(e / std::max(1u, b - a)) + 1e-10f);
+    }
+    std::vector<float> loud;
+    for (float d : db) if (d > -60.0f) loud.push_back(d);
+    if (loud.empty()) { out.open.assign(count, 0.0f); return out; }
+    std::sort(loud.begin(), loud.end());
+    const float ref = loud[(size_t)(0.95f * (loud.size() - 1))];
+    out.open.resize(count);
+    float o = 0.0f;
+    for (unsigned int w = 0; w < count; ++w) {
+        const float target = std::min(1.0f, std::max(0.0f, (db[w] - (ref - 30.0f)) / 30.0f));
+        o += (target > o ? 0.6f : 0.5f) * (target - o);      // quick to open, a little slower to close
+        out.open[w] = o;
+    }
+    // Median pitch over the loud frames (normalised autocorrelation, 70-400 Hz).
+    const unsigned int n = (unsigned int)(rate * 0.04f);
+    const int lagMin = rate / 400, lagMax = rate / 70;
+    std::vector<float> pitches;
+    const unsigned int hop = std::max(n, (unsigned int)(rate * 0.08f));
+    for (unsigned int a = 0; a + n + lagMax < frames && pitches.size() < 60; a += hop) {
+        const unsigned int w = a / win;
+        if (w >= count || db[w] < ref - 12.0f) continue;
+        std::vector<float> r(lagMax + 1, 0.0f);
+        float best = 0.0f;
+        for (int lag = lagMin; lag <= lagMax; ++lag) {
+            double xy = 0.0, xx = 0.0, yy = 0.0;
+            for (unsigned int i = 0; i < n; ++i) {
+                const float p = mono[a + i], q = mono[a + i + lag];
+                xy += p * q; xx += p * p; yy += q * q;
+            }
+            r[lag] = (float)(xy / std::sqrt(xx * yy + 1e-12));
+            best = std::max(best, r[lag]);
+        }
+        // the period is the FIRST peak near the best one (its multiples
+        // correlate as well and would read an octave low)
+        int bestLag = 0;
+        for (int lag = lagMin + 1; lag < lagMax && !bestLag; ++lag)
+            if (r[lag] >= 0.9f * best && r[lag] >= r[lag - 1] && r[lag] >= r[lag + 1]) bestLag = lag;
+        if (best > 0.5f && bestLag > 0) pitches.push_back((float)rate / bestLag);
+    }
+    if (!pitches.empty()) {
+        std::sort(pitches.begin(), pitches.end());
+        out.pitchHz = pitches[pitches.size() / 2];
+    }
+    return out;
+}
+
+void VoiceStarted(const char* path)
+{
+    if (!Enabled() || !path) return;
+    char resolved[512], found[512];
+    const char* actual = ResolveAssetRoot(path, resolved, sizeof(resolved));
+    unsigned int generation;
+    {
+        std::lock_guard<std::mutex> lock(s_lock);
+        if (!s_tableLoaded) LoadTable();
+        s_line = Line();
+        s_line.name = StemOfPath(path);
+        s_active = true;
+        s_start = std::chrono::steady_clock::now();
+        generation = ++s_generation;
+    }
+    if (!AudioFile_Find(actual, found, sizeof(found))) return;
+    std::string file(found), name = StemOfPath(path);
+    try { std::thread(AnalyseLine, generation, file, name).detach(); } catch (...) { AnalyseLine(generation, file, name); }
+}
+
+void VoiceStopped()
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    s_active = false;
+    ++s_generation;
+}
+
+int ChooseSpeaker(const Candidate* c, int n)
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    if (!s_active || !s_line.ready || n <= 0) return -1;
+    if (s_line.speakerChosen)
+        for (int i = 0; i < n; ++i)
+            if (c[i].key == s_line.speaker) return i;
+    // 1) the table; 2) the voice's sex, nearest the middle of the view
+    // (angle off the view axis, then distance); 3) anybody, the same way.
+    auto table = s_table.find(s_line.name);
+    int best = -1;
+    float bestScore = 1e30f;
+    for (int pass = 0; pass < 3 && best < 0; ++pass) {
+        for (int i = 0; i < n; ++i) {
+            if (c[i].head[2] <= 0.0f) continue;
+            if (pass == 0 && (table == s_table.end() || !c[i].stem || table->second != c[i].stem)) continue;
+            if (pass == 1 && (s_line.analysis.pitchHz <= 0.0f ||
+                              IsFemaleModel(c[i].stem) != (s_line.analysis.pitchHz >= kFemalePitchHz))) continue;
+            const float off = std::sqrt(c[i].head[0] * c[i].head[0] + c[i].head[1] * c[i].head[1]) / c[i].head[2];
+            const float score = off + c[i].head[2] * 1e-5f;
+            if (score < bestScore) { bestScore = score; best = i; }
+        }
+    }
+    if (best >= 0) {
+        s_line.speaker = c[best].key;
+        s_line.speakerChosen = true;
+        static const bool log = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
+        if (log) dbg_printf("[lip-sync] %s spoken by %s\n", s_line.name.c_str(), c[best].stem ? c[best].stem : "?");
+    }
+    return best;
+}
+
+float JawAngle(const void* key)
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    if (!s_active || !s_line.ready || !s_line.speakerChosen || key != s_line.speaker) return 0.0f;
+    const std::vector<float>& open = s_line.analysis.open;
+    if (open.empty()) return 0.0f;
+    const double f = (Now() + kLeadSeconds) * 60.0;
+    if (f < 0.0 || f >= (double)open.size() - 1) return 0.0f;
+    const size_t i = (size_t)f;
+    const float t = (float)(f - (double)i);
+    return kJawMaxRadians * (open[i] + t * (open[i + 1] - open[i]));
+}
+
+void TestStart(const char* name, const Analysis& a)
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    s_line = Line();
+    s_line.name = Lower(name);
+    s_line.analysis = a;
+    s_line.ready = true;
+    s_active = true;
+    ++s_generation;
+    s_tableLoaded = true;
+}
+
+void TestSetTime(double seconds) { s_testTime = seconds; }
+
+}  // namespace LipSync

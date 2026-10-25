@@ -1,0 +1,138 @@
+// LipSync: the voice analysis (mouth opening envelope, pitch) and the choice
+// of speaker among the drawn characters, with the jaw angle it hands out.
+// g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+//   tests/lip_sync_test.cpp -Wl,--gc-sections -pthread -o build/test-lip-sync
+#include "../src/game/LipSync.cpp"
+#include <cassert>
+#include <cstdio>
+#include <random>
+
+BOOL plat_is_debugger_present() { return TRUE; }
+void plat_debug_output(const char*) {}
+DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+const char* ResolveAssetRoot(const char* path, char*, size_t) { return path; }
+int AudioFile_Find(const char*, char*, size_t) { return 0; }
+int AudioFile_Load(const char*, AudioFileData* out) { memset(out, 0, sizeof(*out)); return 0; }
+
+static const int kRate = 22050;
+
+// A voice: a harmonic tone at `f0` whose loudness rises and falls at 4
+// syllables a second, with a silent gap and a hiss (an "s") at the end.
+static std::vector<short> Voice(float f0, float seconds)
+{
+    std::vector<short> pcm((size_t)(seconds * kRate));
+    std::mt19937 rng(7);
+    std::uniform_real_distribution<float> noise(-1.0f, 1.0f);
+    float hp = 0.0f, prev = 0.0f;
+    for (size_t i = 0; i < pcm.size(); ++i) {
+        const float t = (float)i / kRate;
+        float s = 0.0f;
+        if (t < 1.0f) {
+            const float syllable = 0.5f - 0.5f * cosf(2.0f * 3.14159265f * 4.0f * t);
+            for (int h = 1; h <= 6; ++h) s += sinf(2.0f * 3.14159265f * f0 * h * t) / h;
+            s *= 0.35f * syllable;
+        } else if (t >= 1.5f && t < 1.8f) {
+            const float n = noise(rng);          // noise differenced twice: a sibilant's 4-8 kHz hiss
+            s = 0.18f * (n - 2.0f * prev + hp);
+            hp = prev;
+            prev = n;
+        }
+        pcm[i] = (short)std::max(-32767.0f, std::min(32767.0f, s * 32767.0f));
+    }
+    return pcm;
+}
+
+static float At(const LipSync::Analysis& a, float seconds) { return a.open[(size_t)(seconds * 60.0f)]; }
+
+static void TestAnalysis()
+{
+    std::vector<short> man = Voice(118.0f, 2.0f), woman = Voice(224.0f, 2.0f);
+    LipSync::Analysis a = LipSync::Analyse(man.data(), (unsigned)man.size(), kRate, 1);
+    LipSync::Analysis b = LipSync::Analyse(woman.data(), (unsigned)woman.size(), kRate, 1);
+    assert(a.open.size() == (man.size() + kRate / 60 - 1) / (kRate / 60));
+    fprintf(stderr, "pitch man %.1f Hz, woman %.1f Hz\n", a.pitchHz, b.pitchHz);
+    assert(std::fabs(a.pitchHz - 118.0f) < 8.0f);
+    assert(std::fabs(b.pitchHz - 224.0f) < 12.0f);
+    // syllable peaks at 0.125 + k/4 s open the mouth, the troughs between close it
+    for (int k = 0; k < 4; ++k) {
+        assert(At(a, 0.125f + 0.25f * k + 0.02f) > 0.6f);
+        assert(At(a, 0.25f * k + 0.01f) < 0.35f);
+    }
+    assert(At(a, 1.3f) < 0.05f);              // silence
+    float hiss = 0.0f;
+    for (float t = 1.55f; t < 1.75f; t += 1.0f / 60.0f) hiss = std::max(hiss, At(a, t));
+    fprintf(stderr, "open at a sibilant %.2f\n", hiss);
+    assert(hiss < 0.35f);                     // an "s" barely opens the jaw
+    // stereo input reads like its mono mix
+    std::vector<short> stereo(man.size() * 2);
+    for (size_t i = 0; i < man.size(); ++i) stereo[2 * i] = stereo[2 * i + 1] = man[i];
+    LipSync::Analysis c = LipSync::Analyse(stereo.data(), (unsigned)man.size(), kRate, 2);
+    assert(c.open.size() == a.open.size() && std::fabs(c.pitchHz - a.pitchHz) < 1.0f);
+    // nothing in, nothing out
+    assert(LipSync::Analyse(nullptr, 0, kRate, 1).open.empty());
+    std::vector<short> quiet(kRate, 0);
+    LipSync::Analysis q = LipSync::Analyse(quiet.data(), (unsigned)quiet.size(), kRate, 1);
+    assert(q.pitchHz == 0.0f && q.open.size() == 61 && q.open[30] == 0.0f);   // 22050 / 367-sample windows
+}
+
+static void TestSpeaker()
+{
+    assert(LipSync::IsFemaleModel("char11") && LipSync::IsFemaleModel("em1023"));
+    assert(!LipSync::IsFemaleModel("char10") && !LipSync::IsFemaleModel(nullptr));
+    int chris = 1, jill = 2, barry = 3, zombie = 4;
+    // Chris in the middle of the view, Jill off to the side, Barry behind the camera
+    LipSync::Candidate c[3] = {{&chris, "char10", {0.0f, -100.0f, 3000.0f}},
+                               {&jill, "char11", {1500.0f, -100.0f, 3000.0f}},
+                               {&barry, "em1022", {0.0f, 0.0f, -500.0f}}};
+    LipSync::Analysis line;
+    line.open.assign(120, 0.5f);
+    line.pitchHz = 220.0f;                    // a woman's line
+    LipSync::TestStart("v001_01", line);
+    LipSync::TestSetTime(0.5);
+    assert(LipSync::JawAngle(&jill) == 0.0f);   // nobody chosen yet
+    assert(LipSync::ChooseSpeaker(c, 3) == 1);
+    assert(std::fabs(LipSync::JawAngle(&jill) - 0.5f * LipSync::kJawMaxRadians) < 1e-5f);
+    assert(LipSync::JawAngle(&chris) == 0.0f && LipSync::JawAngle(&zombie) == 0.0f);
+    // the choice sticks for the line, even when the order changes
+    LipSync::Candidate swapped[2] = {c[1], c[0]};
+    assert(LipSync::ChooseSpeaker(swapped, 2) == 0);
+    // a man's line: the man nearest the middle; Barry behind the camera never speaks
+    line.pitchHz = 120.0f;
+    LipSync::TestStart("v001_02", line);
+    assert(LipSync::ChooseSpeaker(c, 3) == 0);
+    LipSync::Candidate onlyBarry[1] = {c[2]};
+    LipSync::TestStart("v001_03", line);
+    assert(LipSync::ChooseSpeaker(onlyBarry, 1) == -1);
+    // no woman in view for a woman's line: the nearest anybody
+    line.pitchHz = 230.0f;
+    LipSync::TestStart("v001_04", line);
+    LipSync::Candidate men[2] = {c[0], c[2]};
+    assert(LipSync::ChooseSpeaker(men, 2) == 0);
+    // the table names the speaker outright
+    LipSync::s_table["v001_05"] = "char10";
+    LipSync::TestStart("v001_05", line);
+    assert(LipSync::ChooseSpeaker(c, 3) == 0);
+    // the jaw follows the envelope, ahead by the lead, and rests after the line
+    LipSync::Analysis ramp;
+    for (int i = 0; i < 60; ++i) ramp.open.push_back(i / 59.0f);
+    ramp.pitchHz = 120.0f;
+    LipSync::TestStart("v001_06", ramp);
+    assert(LipSync::ChooseSpeaker(c, 3) == 0);
+    LipSync::TestSetTime(0.25);
+    const float expect = (float)((0.25 + LipSync::kLeadSeconds) * 60.0 / 59.0) * LipSync::kJawMaxRadians;
+    assert(std::fabs(LipSync::JawAngle(&chris) - expect) < 1e-4f);
+    LipSync::TestSetTime(1.5);
+    assert(LipSync::JawAngle(&chris) == 0.0f);
+    LipSync::TestSetTime(0.25);
+    LipSync::VoiceStopped();
+    assert(LipSync::JawAngle(&chris) == 0.0f);
+    assert(LipSync::ChooseSpeaker(c, 3) == -1);
+}
+
+int main()
+{
+    TestAnalysis();
+    TestSpeaker();
+    printf("lip_sync_test: PASS\n");
+    return 0;
+}

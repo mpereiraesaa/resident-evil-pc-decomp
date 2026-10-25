@@ -5,6 +5,7 @@
 #include "../marni/MarniSound.h"
 #include "Entities.h"
 #include "SoundTables.h"
+#include "LipSync.h"
 #include "dc/ArrangeStages.h"     // room_file_stage(), STAGE_ARRANGE_FIRST
 #include "dc/ArrangeSoundRows.h"  // dc_arrange_snd_slots()
 #include "../DebugPrint.h"
@@ -1243,6 +1244,7 @@ static void voice_load_and_play(unsigned int id)
         }
         set_volume(g_BgmSoundBank, volume);
         SetSndSlot(g_BgmSoundBank, 0);
+        LipSync::VoiceStarted(path);     // port-only: the speaker's jaw follows the line
     }
 }
 
@@ -1269,6 +1271,7 @@ void play_sound_and_voice_effect(int type, int id)
     voice_mixer_reset();
     g_voiceFinished = 0;
     g_main_state_flags &= ~MSF_VOICE_PLAYING;
+    LipSync::VoiceStopped();
 }
 
 // ============================================================================

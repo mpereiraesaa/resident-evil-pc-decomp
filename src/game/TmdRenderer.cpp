@@ -54,6 +54,7 @@ extern int  is_entity_in_switch_zone(VECTOR* pos, void* zoneData); // 0x00462d90
 extern void FUN_00483580(int* joint, MATRIX* out);          // 0x00483580 item_viewer_compose_matrix (MainMenu.cpp)
 #include "../DebugPrint.h"
 #include "SkinnedEntity.h"
+#include "LipSync.h"
 
 // ============================================================================
 // Tuning constants for the projection. The original DX5 renderer projected
@@ -111,7 +112,11 @@ struct TmdDrawEntry {
     int   objIndex;    // embedded CMarniViewport2 index (slot-owned entries)
     int   depth;       // original OT depth (gte t[2] >> shift); kept for
                        // reference - ordering is per-triangle, see FlushTmdObjects
+    const void* entity; // port-only: the Entity render_entity was queuing (NULL otherwise)
 };
+
+// The entity render_entity is queuing right now (see TmdDrawEntry::entity).
+static const void* s_queueEntity = NULL;
 
 // Lighting state AS OF QUEUE TIME, one record per queue slot. Unlike the
 // transform (which the caller writes after insertion, see TmdQueueObject) the
@@ -449,6 +454,7 @@ void TmdQueueObject(void* objData, int depth)
     e->elem     = slotBase + objIndex * 0x4C;
     e->objIndex = objIndex;
     e->depth    = depth;
+    e->entity   = s_queueEntity;
 
     // Latch the light state for this object (see the note on TmdLightState).
     TmdLightState* ls = &g_tmdLight[idx];
@@ -483,6 +489,7 @@ void TmdQueueComplexObject(void* objData, void* elem, int depth)
     e->elem     = (BYTE*)elem;
     e->objIndex = 0;
     e->depth    = depth;
+    e->entity   = s_queueEntity;
 
     TmdLightState* ls = &g_tmdLight[idx];
     const float* lights = (const float*)g_d3dLightData;
@@ -763,6 +770,7 @@ void FlushTmdObjects(float poseAlpha)
         // loop with the same matrices, latched lights, tint and textures.
         struct SkinDraw {
             int asset, group, lightEntry;
+            const void* entity;
             unsigned int have;
             bool ready, bad;
             float minZ, maxZ;
@@ -787,6 +795,7 @@ void FlushTmdObjects(float poseAlpha)
                     skinDraws.emplace_back();
                     d = &skinDraws.back();
                     d->asset = member.asset; d->group = member.group; d->lightEntry = i;
+                    d->entity = e->entity;
                     d->have = 0; d->ready = false; d->bad = false;
                     memset(d->tex, 0, sizeof(d->tex));
                 }
@@ -801,10 +810,24 @@ void FlushTmdObjects(float poseAlpha)
                 d->entryJoints.push_back(member.joint);
             }
             if (!skinDraws.empty()) skinSkip.assign(queued, 0);
+            // LipSync: who speaks the current voice line, among the drawn
+            // characters with a jaw (their head positions in view space).
+            if (!skinDraws.empty() && LipSync::Enabled()) {
+                std::vector<LipSync::Candidate> speakers;
+                for (const SkinDraw& d : skinDraws) {
+                    if (!d.entity || SkinnedEntity_VirtualCount(d.asset) == 0) continue;
+                    const int head = SkinnedEntity_Virtual(d.asset, 0)->parent;
+                    if (!(d.have & (1u << head))) continue;
+                    LipSync::Candidate c = {d.entity, SkinnedEntity_Stem(d.asset),
+                                            {d.view[head][12], d.view[head][13], d.view[head][14]}};
+                    speakers.push_back(c);
+                }
+                if (!speakers.empty()) LipSync::ChooseSpeaker(speakers.data(), (int)speakers.size());
+            }
             for (SkinDraw& d : skinDraws) {
                 const unsigned int need = SkinnedEntity_RequiredJoints(d.asset);
                 const int joints = SkinnedEntity_JointCount(d.asset);
-                if (d.bad || (d.have & need) != need || joints > MARNI_MAX_SKIN_BONES) continue;
+                if (d.bad || (d.have & need) != need || SkinnedEntity_BoneCount(d.asset) > MARNI_MAX_SKIN_BONES) continue;
                 bool handles = true;
                 for (int sm = 0; sm < SkinnedEntity_SubmeshCount(d.asset); ++sm)
                     if (!SkinnedEntity_SubmeshHandle(d.asset, sm, NULL, NULL)) handles = false;
@@ -819,6 +842,18 @@ void FlushTmdObjects(float poseAlpha)
                     SkinnedEntity_Bone(d.view[j], SkinnedEntity_BindToLocal(d.asset, j), d.bones[j]);
                     d.minZ = std::min(d.minZ, d.view[j][14] - radius);
                     d.maxZ = std::max(d.maxZ, d.view[j][14] + radius);
+                }
+                // virtual joints (the jaw): the parent's matrix turned about the hinge
+                for (int k = 0; k < SkinnedEntity_VirtualCount(d.asset); ++k) {
+                    const SkinnedVirtualJoint* v = SkinnedEntity_Virtual(d.asset, k);
+                    const int b = joints + k;
+                    if (!(d.have & (1u << v->parent))) {
+                        memset(d.bones[b], 0, sizeof(d.bones[b]));
+                        continue;
+                    }
+                    const float angle = v->kind == kSkinVirtualJaw ? LipSync::JawAngle(d.entity) : 0.0f;
+                    SkinnedEntity_VirtualView(*v, d.view[v->parent], angle, d.view[b]);
+                    SkinnedEntity_Bone(d.view[b], SkinnedEntity_BindToLocal(d.asset, b), d.bones[b]);
                 }
                 const TmdDrawEntry* le = &g_tmdQueue[d.lightEntry];
                 const TmdLightState& light = g_tmdLight[d.lightEntry];
@@ -1495,7 +1530,8 @@ void FlushTmdObjects(float poseAlpha)
                     int part = 0, element = 0;
                     const int handle = SkinnedEntity_SubmeshHandle(d.asset, sm, &part, &element);
                     MarniHandle tex = d.tex[part][element] ? (MarniHandle)d.tex[part][element] : fallback;
-                    if (handle && Marni_DX()->DrawSkinnedMesh(handle, d.modelView, &d.bones[0][0], joints, tex,
+                    if (handle && Marni_DX()->DrawSkinnedMesh(handle, d.modelView, &d.bones[0][0],
+                                                              SkinnedEntity_BoneCount(d.asset), tex,
                                                               modelSampler, lower, upper)) ++gpuCalls;
                 }
             }
@@ -1639,7 +1675,9 @@ void render_entity(Entity* ent)
     s_fxQueueValid = true;
     ModernPose_Push(ent);
     HitReaction_PushPose(ent);
+    s_queueEntity = ent;
     render_entity_original(ent);
+    s_queueEntity = NULL;
     HitReaction_PopPose(ent);
     ModernPose_Pop(ent);
 }

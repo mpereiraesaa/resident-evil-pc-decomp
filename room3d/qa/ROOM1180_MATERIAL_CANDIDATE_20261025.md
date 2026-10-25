@@ -4,7 +4,8 @@ Private branch `room3d/codex-1180-material`; no main or play-folder installation
 
 The two original 320×240 views in `assets/USA/Stage1/RC1180.pak` and
 `RC1181.pak` show tan plaster, brown floorboards and ceiling timber, a panelled
-wood door, a grey metal chest and a yellow barrel. The reading now uses 4K
+wood door, a wood item box with pale metal framing and an iron U pull, and a
+yellow barrel. The reading now uses 4K
 library materials for repeated floor, ceiling, wall, crate, chest, drum and
 iron surfaces. The door keeps its original-art leaf, which the exporter reports
 as 100% art coverage. A stale camera-1 plaster crop was removed so the modern
@@ -85,3 +86,10 @@ sign-off. V10's exact source and return exports each have 7,078 triangles
 and 8,939 compact vertices. The paired no-render gates again have 23/23
 geometry and 23/23 paint rows with zero failures; the visual and gameplay
 blockers remain. Nothing is installed.
+
+V10's item box was also rendered in the exact exported ROOM1180 mesh from six
+available orbit poses. The new front handle and wood panels are present from
+the available approaches, but every view remains too dark to judge its colour
+against RC1181. The source background shows warm brown wood inside pale metal
+framing. Native lighting and source-fit review remain open; the orbit alone
+does not sign off this candidate.

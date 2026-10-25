@@ -1,0 +1,138 @@
+{
+ "status": "ROOM7150/7151 lighting installed by revisit (Codex handoff to revisit, 2026-10-25, user-requested)",
+ "room": "ROOM7150/ROOM7151",
+ "profile": "room3d/lighting/ROOM7150.toml",
+ "profile_sha256": "19721f8051bf7d9a7205ee213bf534f261cfac49017e068610a00eec60d5af28",
+ "sources": 5,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7150.lights": "d5bdbd9587173fc7e0e1a5afa2bae4d7acea482c4d12f85c60c7b0fd9b97eada",
+  "build/room3d-playtest/mods/Stage7/room7150.lighting.json": "85d6a3f7ac56bb8937c42805d4f93e152d9c91864be61e1d260ecc06730bca51",
+  "build/room3d-playtest/mods/Stage7/room7151.lights": "d5bdbd9587173fc7e0e1a5afa2bae4d7acea482c4d12f85c60c7b0fd9b97eada",
+  "build/room3d-playtest/mods/Stage7/room7151.lighting.json": "85d6a3f7ac56bb8937c42805d4f93e152d9c91864be61e1d260ecc06730bca51",
+  "build/room3d-playtest/lighting-cache/room-v1-639b5b1b-e446959f.bin": "474eca26af023db023b6ab5b3b076ef6edc55435b8de7a76de600bb76161c3ae"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7150/7151; cache file new",
+ "owner_obj_sha256": "c01c50075dbaee595a0b3e0255a8b3cef6265a518ef728b2d96851ee6d8c0dfa",
+ "executable_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "26/26",
+   "final_presented": "p50 16.45 p95 24.47 p99 27.53 max 28.21, over25ms 6/121"
+  },
+  "jill": {
+   "commands": "26/26",
+   "final_presented": "p50 16.81 p95 24.86 p99 25.33 max 26.25, over25ms 6/121"
+  },
+  "note": "Host load 15-18 from another session's speech process; final windows max 28.21 (6/121) / 26.25 (6/121); remeasure in a quiet window"
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    32.4,
+    24.3,
+    16.6
+   ],
+   "original_stage7": [
+    20.8,
+    19.2,
+    15.8
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    24.2,
+    19.1,
+    14.0
+   ],
+   "original_stage7": [
+    20.7,
+    18.4,
+    14.0
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    12.2,
+    10.6,
+    8.5
+   ],
+   "original_stage7": [
+    5.8,
+    5.0,
+    3.2
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    7.4,
+    6.3,
+    4.5
+   ],
+   "original_stage7": [
+    5.1,
+    4.7,
+    2.8
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    74.7,
+    52.6,
+    32.4
+   ],
+   "original_stage7": [
+    60.7,
+    40.2,
+    24.4
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    66.5,
+    46.5,
+    28.9
+   ],
+   "original_stage7": [
+    68.6,
+    44.4,
+    26.2
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    67.8,
+    47.2,
+    28.1
+   ],
+   "original_stage7": [
+    60.8,
+    36.8,
+    19.8
+   ]
+  },
+  {
+   "camera": 7,
+   "native": [
+    51.1,
+    35.1,
+    18.9
+   ],
+   "original_stage7": [
+    49.9,
+    30.6,
+    17.2
+   ]
+  }
+ ],
+ "walks": "15 wps; fixed 13/15, modern 13/15: wp12 (7270,10338) stops ~740 short and wp13 then starts there (north-east collision), both actors; findings 0; void 0",
+ "review": "Lit set (cams 4-7): warm orange from the east sconce and the four chandelier shades (geometry sources) under a warm ambient [0.25,0.15,0.065], exposure 2.15, tint [1,0.80,0.58]. Lights-out set (cams 0-3) uses the existing per-camera light states ([[camera_override]], camera_ambient/camera_light/camera_shade): chandelier off, near-black neutral ambient, the sconce at 0.6 (cams 0, 1) / 0.05 (cams 2, 3), shade 1 so the .cameras scalar no longer dims the lit rig into an orange copy. This resolves the colour mismatch without a renderer change.",
+ "limits": "Lights-out cams 2/3 stay ~1.5-2x the art's near-black means (the white tablecloth and the actor); the sconce keeps its warm colour in the lights-out set (per-camera scale only). Cache baked with the current baker (camera_* lines need bc36d0ff or later; an older baker rejects the rig). Native fixed views frame wider than the art."
+}

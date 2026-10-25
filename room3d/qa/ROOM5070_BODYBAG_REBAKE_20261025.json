@@ -1,8 +1,8 @@
 {
-  "status": "private rebake source proof; owner source publication/native review pending",
+  "status": "source-bound rebake on published owner reading; bounded Chris/Jill native review passed",
   "owner_obj_sha256": "8e13d40ef5c87b555130fb9e4a58fe847df7a7145452754b23c2b1b9a1a4e690",
   "owner_cameras_sha256": "5693ff8ba128ecbd8ae933c309b3fdb482e93b8222652d592b84d772a8e43cf5",
-  "reading_sha256": "f2fb24167dedcc6e222e224df9204e1c82a3ec3c449cdd2bd91f306b8f237816",
+  "reading_sha256": "b910b1b20069607f1cab4082e34c463f593a382c71a1ddd6d98ba0d8caebe43b",
   "profile_sha256": "e54def75552b0b488abaec9f0204a9172fd0e606c8e5c0148edd63c93f5d3a42",
   "lights_sha256": "8e412f41e53951e83829d1a5620dceeea7b6bbd84ab9db5f1643313e6f9371d7",
   "source_proof": [

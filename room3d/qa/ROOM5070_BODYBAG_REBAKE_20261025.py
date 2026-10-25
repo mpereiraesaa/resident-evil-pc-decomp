@@ -76,7 +76,7 @@ def main():
         assert result["exported_lights"] == 30
     rig = lab / "built/room5070/room5070.lights"
     assert sha(rig) == sha(lab / "built/room5071/room5071.lights")
-    receipt = dict(status="private rebake source proof; owner source publication/native review pending",
+    receipt = dict(status="source-bound rebake on published owner reading; bounded Chris/Jill native review passed",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    reading_sha256=sha(reading), profile_sha256=sha(profile),
                    lights_sha256=sha(rig), source_proof=proof,

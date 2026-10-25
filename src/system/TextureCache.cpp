@@ -90,6 +90,19 @@ void reducePreview(std::vector<unsigned char>& rgba,int& width,int& height){
         rgba.swap(smaller);width=nextWidth;height=nextHeight;
     }
 }
+bool smallPng(const std::vector<unsigned char>& encoded){
+    // An unprepared large mod texture should keep the old asynchronous path.
+    // Decoding several 4K PNGs here would stall room entry for seconds.
+    static const unsigned char signature[8]={137,80,78,71,13,10,26,10};
+    if(encoded.size()<24)return false;
+    for(size_t i=0;i<8;++i)if(encoded[i]!=signature[i])return false;
+    if(encoded[8] || encoded[9] || encoded[10] || encoded[11]!=13 ||
+       encoded[12]!='I' || encoded[13]!='H' || encoded[14]!='D' || encoded[15]!='R')return false;
+    auto be32=[&](size_t offset){return ((unsigned int)encoded[offset]<<24)|
+        ((unsigned int)encoded[offset+1]<<16)|((unsigned int)encoded[offset+2]<<8)|encoded[offset+3];};
+    const unsigned int width=be32(16),height=be32(20);
+    return width && height && width<=512 && height<=512;
+}
 }
 std::vector<TextureMipSlice> TextureCacheMipLayout(int width,int height){
     std::vector<TextureMipSlice> result;if(width<=0 || height<=0 || width>16384 || height>16384 || (unsigned int)width>16u*1024u*1024u/(unsigned int)height)return result;
@@ -190,7 +203,8 @@ PreparedRoomTexture PrepareRoomTexture(const std::string& path,const std::string
         result.cached=TextureCacheReadPreview(cacheDirectory,key,result.rgba,result.width,result.height,result.reduced);
         if(!result.cached && ReadPreviewCompanion(path,key,result.rgba,result.width,result.height)){
             result.reduced=true;
-        }else if(!result.cached && PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height)){
+        }else if(!result.cached && smallPng(encoded) &&
+                 PngDecodeRGBA(encoded.data(),encoded.size(),&result.rgba,&result.width,&result.height)){
             const bool large=result.width>512 || result.height>512;
             reducePreview(result.rgba,result.width,result.height);
             result.reduced=large;

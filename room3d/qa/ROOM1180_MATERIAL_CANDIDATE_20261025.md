@@ -46,13 +46,17 @@ shade than RC1181. It was rejected. The paired readings now use the existing
 closed `gas_globe` shape at 0.75 scale with an iron arm. All nine full-size
 lamp views show a small wall source from each available angle, and the exact
 geometry audit has no open edge. Its final native light pool remains to be
-reviewed.
+reviewed. The final exact-build focus orbit completed: ten rendered views
+of `wall_lamp.0` were inspected. The small globe and iron arm stayed legible;
+the light pool is still a native lighting check.
 
 The original round table used procedural wood, which the paint audit counted
 as 100% fallback. RC1180's dark typewriter table is now the existing turned
 pedestal style, bound to the 4K iron material. Its eleven full-size orbit
 views show the table, feet and typewriter from every available angle, though
-the unlit table is too dark for a final material judgment. The 42% fallback
+the unlit table is too dark for a final material judgment. The final exact-build
+focus orbit completed with ten more rendered views of `object.10`; no topology
+or silhouette regression was seen. The 42% fallback
 on the door was its procedural timber surround, while its original-art leaf
 was already complete. Binding the default `wood` parts to the 4K warm
 floorboard library material removes that failure without changing the leaf.

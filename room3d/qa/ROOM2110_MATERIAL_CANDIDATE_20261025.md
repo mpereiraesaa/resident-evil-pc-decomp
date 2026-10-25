@@ -18,19 +18,20 @@ source camera is not stretched along the whole corridor. The old camera-2
 plaster exemplar was removed because it overrode the 4K map, and three round
 fittings were raised from 10 to 16 segments after the first audit.
 
-Final paired offline export: ROOM2110 and ROOM7110 each have 5,790 triangles,
+Initial material-only paired offline export: ROOM2110 and ROOM7110 each had 5,790 triangles,
 11,348 vertices and 15 audited objects. Both door leaves have 100% source-art
-coverage. The mirror leaf has 31%. Both no-render gates report zero hard
+coverage. The original mirror leaf had 31% coverage and painted an unrelated
+green floral patch; the arched recess trial below replaces it. Both initial no-render gates report zero hard
 geometry, paint or loader findings and 30 open visual/orbit blockers each.
 The whole-room gates correctly remain failed because those views were not
 reviewed. Both TOML readings load, the return copy is synchronized, all five
 library maps are 4096 × 4096, 199 reading/quality tests pass, and the
 platform-boundary and `git diff --check` checks pass.
 
-Open gates: source-fit and orbit views; native Chris/Jill traversal, lighting
+Open gates: remaining source-fit and orbit views; native Chris/Jill traversal, lighting
 and performance; merge against current main and install with `.r1p` preview
-companions. The source's runner spots are not yet on the static surface, and the mirror's
-ornate arched frame and ceiling recess need close visual review. This is a
+companions. The source's runner spots are not yet on the static surface, and the
+arched frame and ceiling recess need close visual review. This is a
 private candidate, not a room sign-off.
 
 ## East-wall blood detail trial
@@ -42,9 +43,28 @@ vertex ray-intersected with the east wall (`x=3900`); it covers approximately
 door in RC2111 as well. The rest of the wall remains tiled 4K plaster; the
 long runner remains tiled carpet until its separate blood spots are fitted.
 
-The paired scratch exports in `build/2110-blood-study/wall-smear/` each have
-5,858 triangles, 11,516 vertices and 16 audited objects. The new `flatart.3`
-leaf has 100% source coverage in both rooms. Camera-1 and camera-2 software
-previews were visually checked for placement; both geometry audits report
-16 objects and zero failures, and both paint audits report zero failures. This is
-source-placement evidence only, not a native visual or room acceptance.
+The first paired scratch exports in `build/2110-blood-study/wall-smear/` each
+had 5,858 triangles, 11,516 vertices and 16 audited objects. The blood art
+leaf had 100% source coverage in both rooms. Camera-1 and camera-2 software
+previews were visually checked for placement, and both geometry and paint
+audits reported zero failures. That scratch was superseded by the arch-recess
+trial below. This is source-placement evidence only, not a native visual or
+room acceptance.
+
+## South-end arched recess correction
+
+RC2110 shows a dark recess behind the shelf and blue vase, bounded by an
+arched wooden frame. The old `[[painting]]` generated a green floral patch
+unrelated to the source and only 31% art coverage. The paired readings now use
+the existing physical `arch_panel` geometry with a dark library material and
+wood rim, preserving the separate posts, shelf and vase. The source camera-0
+preview no longer shows the floral patch, and the opening remains dark behind
+the vase. The fitted arch still lacks the source's diagonal wood tracery and
+the shelf/vase silhouettes need closer native review.
+
+Current scratch exports: `build/2110-blood-study/arch-recess/room2110` and
+`room7110`, each 6,410 triangles, 12,682 vertices, 16 objects. Both doors and
+the blood leaf have 100% source coverage. Both paired geometry audits report
+zero failures, and ROOM2110's paint audit reports zero failures; ROOM7110's
+paint audit also reports zero failures. No main merge, install or room sign-off follows from
+these offline checks.

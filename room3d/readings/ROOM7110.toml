@@ -165,12 +165,16 @@ top = -2800
 bottom = -2250
 material = "porcelain"
 segments = 16
-[[painting]]        # the mirror behind the shelf, its arch above
+[[object]]          # dark arched recess behind the shelf (RC2110)
+kind = "arch_panel"
 wall = "south"
 span = [2420, 3480]
-y = [-3700, -2250]
-material = "mirror"
-frame = "wood"
+bottom = -2250
+spring = -3300
+crown = -3700
+depth = 55
+material = "plaster.dark"
+rim = "wood"
 
 [[sconce]]          # east wall near the south end (camera 0)
 wall = "east"

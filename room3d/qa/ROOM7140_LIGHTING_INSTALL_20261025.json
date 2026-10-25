@@ -1,0 +1,98 @@
+{
+ "status": "ROOM7140/ROOM7141 lighting installed by revisit (user-directed split #48: rooms with no Codex lab)",
+ "room": "ROOM7140/ROOM7141",
+ "profile": "room3d/lighting/ROOM7140.toml",
+ "profile_sha256": "84c7eff317f51497c303140291f4093b3abc9fd4e6bbb3b7f6762c36e809b0c0",
+ "sources": 8,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7140.lights": "b0756be4b6b373400e7264624d65f5fa5e3d8b877c8bfd19dce48eb98c1239a3",
+  "build/room3d-playtest/mods/Stage7/room7140.lighting.json": "c97e294a1b467fee7fd6e9d031ff8fe21f86a26d36ad7a08e2065fbc78efeabb",
+  "build/room3d-playtest/mods/Stage7/room7141.lights": "b0756be4b6b373400e7264624d65f5fa5e3d8b877c8bfd19dce48eb98c1239a3",
+  "build/room3d-playtest/mods/Stage7/room7141.lighting.json": "c97e294a1b467fee7fd6e9d031ff8fe21f86a26d36ad7a08e2065fbc78efeabb",
+  "build/room3d-playtest/lighting-cache/room-v1-e8b599ec-008c6ec0.bin": "1e2bacce13ca89506f40112620cdf90e38c4308911de3baa6a30a3b6a10a6c34"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7140/7141; cache file new",
+ "owner_obj_sha256": "99af836f653613b0c22d49aed7d205c964c4e47bde1e351c2772b7e1d1025f59",
+ "executable_sha256": "91ed6783a16ef5395aa742cf0f6cb16e520869c65f0ef5d644ea200e5aa85005",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view 0..4 inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "passed",
+   "final_presented": "p50 16.66 p95 22.12 p99 23.31 max 24.52, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "passed",
+   "final_presented": "p50 16.63 p95 17.56 p99 17.68 max 18.00, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    26.1,
+    31.1,
+    34.4
+   ],
+   "original_stage7": [
+    21.6,
+    25.6,
+    28.0
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    59.5,
+    68.2,
+    71.5
+   ],
+   "original_stage7": [
+    43.3,
+    52.8,
+    54.3
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    59.2,
+    67.0,
+    71.4
+   ],
+   "original_stage7": [
+    55.1,
+    67.4,
+    70.7
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    64.0,
+    72.6,
+    77.0
+   ],
+   "original_stage7": [
+    61.3,
+    71.4,
+    74.8
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    55.8,
+    63.5,
+    66.4
+   ],
+   "original_stage7": [
+    46.5,
+    52.8,
+    53.7
+   ]
+  }
+ ],
+ "walks": "32 wps; fixed 32/32, modern 32/32, both actors; findings 0; void 0",
+ "review": "Cold blue-white light on mottled grey plaster and pale blue-grey boards: six pier bell lamps and two standing lamps, colour [0.84,0.93,1.0], reach 9000/8000 so their pools reach the floor and the recesses; ambient [0.048,0.061,0.072]. v1-v3 left the pier corridor at 55-70% (5500 reach), v4 overshot.",
+ "limits": "Soft diagonal pier shadows in the recesses behind the lamps (cam 3); cams 1/4 run 20-30% brighter than the art. Native fixed views frame wider than the art."
+}

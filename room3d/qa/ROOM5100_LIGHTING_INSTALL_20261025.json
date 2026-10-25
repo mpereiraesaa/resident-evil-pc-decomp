@@ -1,0 +1,55 @@
+{
+  "status": "installed_verified",
+  "main_commit": "aaf163d7",
+  "owner_obj_sha256": "123b940e1be6e61a9d813c411347964f0a0779c9b25c665191ef0a77674a76f4",
+  "owner_cameras_sha256": "d66cdb936f71cda542072795210eb75d2a23e5fdf722f06b4598968a40dfde11",
+  "executable_sha256": "91ed6783a16ef5395aa742cf0f6cb16e520869c65f0ef5d644ea200e5aa85005",
+  "files": [
+    {
+      "source": "build/lighting-lab-5100-current/built/room5100/room5100.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room5100.lights",
+      "source_sha256": "980aaed5806aa5fced2a2f6aa6b37236c19dbfc4072e3de5914cbe63bc50c0a4",
+      "preimage_sha256": null,
+      "installed_sha256": "980aaed5806aa5fced2a2f6aa6b37236c19dbfc4072e3de5914cbe63bc50c0a4"
+    },
+    {
+      "source": "build/lighting-lab-5100-current/built/room5100/room5100.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room5100.lighting.json",
+      "source_sha256": "ae87e97f0686fa1dd3b97bb3beb5d54a5b5cda2d8ccf72335b58908c17f7a1dd",
+      "preimage_sha256": null,
+      "installed_sha256": "ae87e97f0686fa1dd3b97bb3beb5d54a5b5cda2d8ccf72335b58908c17f7a1dd"
+    },
+    {
+      "source": "build/lighting-lab-5100-current/built/room5101/room5101.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room5101.lights",
+      "source_sha256": "980aaed5806aa5fced2a2f6aa6b37236c19dbfc4072e3de5914cbe63bc50c0a4",
+      "preimage_sha256": null,
+      "installed_sha256": "980aaed5806aa5fced2a2f6aa6b37236c19dbfc4072e3de5914cbe63bc50c0a4"
+    },
+    {
+      "source": "build/lighting-lab-5100-current/built/room5101/room5101.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room5101.lighting.json",
+      "source_sha256": "ae87e97f0686fa1dd3b97bb3beb5d54a5b5cda2d8ccf72335b58908c17f7a1dd",
+      "preimage_sha256": null,
+      "installed_sha256": "ae87e97f0686fa1dd3b97bb3beb5d54a5b5cda2d8ccf72335b58908c17f7a1dd"
+    },
+    {
+      "source": "build/lighting-lab-5100-current/lighting-cache/room-v1-4e78b96f-94ec3238.bin",
+      "target": "build/room3d-playtest/lighting-cache/room-v1-4e78b96f-94ec3238.bin",
+      "source_sha256": "f9d32c3b1dc06ab173969fe81b3564de115e25056d3205bc431a78a65ee4cd6e",
+      "preimage_sha256": null,
+      "installed_sha256": "f9d32c3b1dc06ab173969fe81b3564de115e25056d3205bc431a78a65ee4cd6e"
+    }
+  ],
+  "temporary_backup_removed": true,
+  "installed_alias_cache_hits": {
+    "room5100": true,
+    "room5101": true
+  },
+  "source_proof": "room3d/qa/ROOM5100_SOURCE_LIGHTING_20261025.json",
+  "native_review": "room3d/qa/ROOM5100_LIGHTING_NATIVE_20261025.md",
+  "limits": [
+    "RC5102 and RC5106 owner geometry/material/framing mismatch; notified owner",
+    "Full lit Stage 5 story route remains open"
+  ]
+}

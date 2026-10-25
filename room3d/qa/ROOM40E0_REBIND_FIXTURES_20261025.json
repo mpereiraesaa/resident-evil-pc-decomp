@@ -1,0 +1,160 @@
+{
+  "status": "private source-bound rebinding; owner publication/native/bake pending",
+  "owner_commit": "7bcb0e51",
+  "owner_reading_sha256": "96068d70b36548c6c8c35def2271ad5ad6d63e34bb8d65fe2c2b851bfac5da02",
+  "installed_obj_sha256": "0cadcd737dc70797908e8041d04765605959a7f15dfa72331cc0468681dc9031",
+  "installed_mtl_sha256": "0bd51539a738ad99c0965bc6033e76d65afdb6dff5271293449ebfa3bab78a06",
+  "installed_cameras_sha256": "b9b5e125bb636c64d8f250d840a8eb02248ce7ea6321ffa8409e85410e064b93",
+  "profile_sha256": "90fd984f5250b039a2cc112d2f4f432a82e609b5d7c10894cb0bbd6493dc9828",
+  "exported_lights_sha256": "de6fe8fdb98652a2df775037ae7fcf7e91706e2ed13089ce8f087613276e7842",
+  "triangles": 13602,
+  "source_samples": 23,
+  "ray_hits": [
+    {
+      "ref": "object.22.sample.0",
+      "fixture_ref": "object.22",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.22.sample.1",
+      "fixture_ref": "object.22",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.24.sample.0",
+      "fixture_ref": "object.24",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.24.sample.1",
+      "fixture_ref": "object.24",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.26.sample.0",
+      "fixture_ref": "object.26",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.26.sample.1",
+      "fixture_ref": "object.26",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.28.sample.0",
+      "fixture_ref": "object.28",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.28.sample.1",
+      "fixture_ref": "object.28",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.34.emitter.0",
+      "fixture_ref": "object.34",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.40.emitter.0",
+      "fixture_ref": "object.40",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.46.emitter.0",
+      "fixture_ref": "object.46",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.52.emitter.0",
+      "fixture_ref": "object.52",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.58.emitter.0",
+      "fixture_ref": "object.58",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.64.emitter.0",
+      "fixture_ref": "object.64",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.70.emitter.0",
+      "fixture_ref": "object.70",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.76.emitter.0",
+      "fixture_ref": "object.76",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.82.emitter.0",
+      "fixture_ref": "object.82",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.88.emitter.0",
+      "fixture_ref": "object.88",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.94.emitter.0",
+      "fixture_ref": "object.94",
+      "material": "glow.lamp",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.96.sample.0",
+      "fixture_ref": "object.96",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.96.sample.1",
+      "fixture_ref": "object.96",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.98.sample.0",
+      "fixture_ref": "object.98",
+      "material": "glow",
+      "offset": 18.0
+    },
+    {
+      "ref": "object.98.sample.1",
+      "fixture_ref": "object.98",
+      "material": "glow",
+      "offset": 18.0
+    }
+  ],
+  "cache": {
+    "name": "room-v1-cdeadab0-1ee1f3a4.bin",
+    "size": 9696896,
+    "sha256": "98b83b75a9015d266e674c0f84f93381065fd61926f5fcab9753e3a24cde0f4a",
+    "cold_ms": 52351.9,
+    "alias_warm_ms": 149.743,
+    "alias_cache_hit": true
+  }
+}

@@ -11,7 +11,8 @@
 # picture over it z 5730-6650, -4300..-3610 (triangulated); the display
 # cabinet to -2000 and its glass case to -3030 (cam1's near face), the
 # bottle shelf in the north-west corner to -3450 (cam0). Approximate: the
-# console's plinth depth, the ceiling (no camera shows its edge clearly).
+# console's plinth depth, the soffits' widths (cam 2's art does not
+# register up there).
 room = "ROOM4110"
 title = "Control room"
 seed = 4170
@@ -106,6 +107,7 @@ glass_dark = [0.30, 0.38, 0.36]
 "porcelain.jar" = [0.70, 0.40, 0.12]
 door = [0.36, 0.22, 0.14]
 paper = [0.70, 0.70, 0.66]
+"glow.panel" = [0.95, 0.97, 0.90]
 
 [lighting]
 ambient = [0.15, 0.16, 0.12]
@@ -379,6 +381,125 @@ material = "steel"
 omit = []
 art_faces = ["north"]
 picture = "gh-vent-4110"   # cam 2: a white louvred grille
+
+# The ceiling's soffits and its lights (cams 0, 2): a raised central
+# ceiling between two soffits dropping to -4840 (cam 0's north-wall ends:
+# the west beam's corner at x 3671, the east soffit's face at x 7238, both
+# bottoms at -4830..-4840, level with the vent's). On the west a dark beam
+# (its room face at x ~3700, cams 0 and 2) with a lit diffuser strip
+# between it and a pale ledge at the wall (cam 2: white panels with thin
+# dividers, cam 0: its north end); the east soffit is a plain dark box over
+# the console and the door.
+[[object]]          # west beam
+kind = "box"
+box = [3400, 2178, 3700, 12168]
+top = -5300
+bottom = -4840
+material = "plaster.dark"
+omit = []
+[[object]]          # the pale ledge at the west wall
+kind = "box"
+box = [2040, 2178, 2250, 12168]
+top = -5300
+bottom = -4840
+material = "plaster"
+omit = []
+[[object]]          # the diffuser strip, set 60 up into the soffit's underside between them (cam 0 sees it under the beam's level)
+kind = "box"
+box = [2250, 2178, 3400, 12168]
+top = -4920
+bottom = -4900
+material = "glow.panel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 3263, 3400, 3293]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 4363, 3400, 4393]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 5463, 3400, 5493]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 6563, 3400, 6593]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 7663, 3400, 7693]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 8763, 3400, 8793]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 9863, 3400, 9893]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 10963, 3400, 10993]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # a divider across the strip
+kind = "box"
+box = [2250, 12063, 3400, 12093]
+top = -4900
+bottom = -4870
+material = "steel"
+omit = []
+[[object]]          # east soffit
+kind = "box"
+box = [7240, 2178, 8838, 12168]
+top = -5300
+bottom = -4840
+material = "plaster.dark"
+omit = []
+
+# A square wall light in the console's recess near the south-east corner
+# (cams 1, 3, 4: a dark bronze frame round a lit frosted face that washes
+# the wall; triangulated from cams 1 and 3, bottom at -3600, z ~2500-3300;
+# 800 high from cam 1).
+[[object]]          # its frame
+kind = "box"
+box = [8970, 2500, 9050, 3300]
+top = -4400
+bottom = -3600
+material = "iron"
+omit = []
+[[object]]          # its lit face
+kind = "box"
+box = [8955, 2580, 8970, 3220]
+top = -4320
+bottom = -3680
+material = "glow.panel"
+omit = []
 
 [[painting]]        # framed picture over the console
 wall = "east"

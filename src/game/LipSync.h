@@ -7,7 +7,8 @@
 // speaks a line, so the speaker is chosen among the skinned characters drawn
 // this frame that have a jaw: a line listed in <RE1_HD_MODELS_DIR>/
 // voice_speakers.txt ("v001_01 wesker", or a model stem such as "em1024";
-// "none" for nobody on screen) goes to that character only; otherwise a
+// "none" for nobody on screen; "v001_03 wesker 1.9 chris 3.1 wesker" for a
+// clip whose speaker changes at those seconds) goes to that character only; otherwise a
 // woman's or a man's model by the pitch, nearest the middle of the view.
 // The choice sticks for the whole line (off screen, nobody else speaks it).
 // Besides the jaw, the analysis drives the mouth's width (the second formant

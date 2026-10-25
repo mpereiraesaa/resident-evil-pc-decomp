@@ -170,11 +170,11 @@ static void TestSpeaker()
     LipSync::Candidate men[2] = {c[0], c[2]};
     assert(LipSync::ChooseSpeaker(men, 2) == 0);
     // the table names the speaker outright: a model stem or a character
-    LipSync::s_table["v001_05"] = "char10";
+    LipSync::s_table["v001_05"] = {{0.0, "char10"}};
     LipSync::TestStart("v001_05", line);
     assert(LipSync::ChooseSpeaker(c, 3) == 0);
     assert(LipSync::Speaker() == &chris);
-    LipSync::s_table["v001_07"] = "barry";
+    LipSync::s_table["v001_07"] = {{0.0, "barry"}};
     line.pitchHz = 120.0f;
     LipSync::TestStart("v001_07", line);
     assert(LipSync::ChooseSpeaker(c, 3) == -1);   // Barry is behind the camera: nobody else takes his line
@@ -182,9 +182,22 @@ static void TestSpeaker()
     LipSync::Candidate barryInView = {&barry, "em1022", {200.0f, 0.0f, 2500.0f}};
     LipSync::Candidate withBarry[3] = {c[0], c[1], barryInView};
     assert(LipSync::ChooseSpeaker(withBarry, 3) == 2);
-    LipSync::s_table["v001_08"] = "none";
+    LipSync::s_table["v001_08"] = {{0.0, "none"}};
     LipSync::TestStart("v001_08", line);
     assert(LipSync::ChooseSpeaker(withBarry, 3) == -1);
+    // a clip with two speakers: Jill until 1 s, then Barry; each keeps the
+    // instance found for it when its turn comes back
+    LipSync::s_table["v001_09"] = {{0.0, "jill"}, {1.0, "barry"}, {2.0, "jill"}};
+    LipSync::TestStart("v001_09", line);
+    LipSync::TestSetTime(0.5);
+    assert(LipSync::ChooseSpeaker(withBarry, 3) == 1 && LipSync::Speaker() == &jill);
+    assert(LipSync::JawAngle(&barry) == 0.0f);
+    LipSync::TestSetTime(1.5);
+    assert(LipSync::ChooseSpeaker(withBarry, 3) == 2 && LipSync::Speaker() == &barry);
+    assert(LipSync::JawAngle(&jill) == 0.0f && LipSync::JawAngle(&barry) > 0.0f);
+    LipSync::TestSetTime(2.5);
+    assert(LipSync::ChooseSpeaker(withBarry, 3) == 1);
+    LipSync::TestSetTime(0.25);
     assert(LipSync::CharacterIsModel("jill", "char11") && LipSync::CharacterIsModel("jill", "em1021"));
     assert(LipSync::CharacterIsModel("wesker", "em1024") && LipSync::CharacterIsModel("em1024", "em1024"));
     assert(!LipSync::CharacterIsModel("jill", "char13") && !LipSync::CharacterIsModel("wesker", ""));

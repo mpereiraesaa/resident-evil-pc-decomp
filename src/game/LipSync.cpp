@@ -29,6 +29,14 @@ struct Line {
     bool ready = false;
     const void* speaker = nullptr;
     bool speakerChosen = false;
+    std::string who;                   // the table's character speaking now
+    std::map<std::string, const void*> cast;   // listed character -> its drawn instance
+};
+
+// One speaker's turn in a listed line, from `at` seconds on.
+struct Turn {
+    double at;
+    std::string who;
 };
 
 std::mutex s_lock;
@@ -37,7 +45,7 @@ bool s_active = false;
 unsigned int s_generation = 0;
 std::chrono::steady_clock::time_point s_start;
 double s_testTime = -1.0;
-std::map<std::string, std::string> s_table;
+std::map<std::string, std::vector<Turn>> s_table;
 bool s_tableLoaded = false;
 
 std::string Lower(std::string s)
@@ -65,11 +73,23 @@ void LoadTable()
     std::string path = std::string(dir) + "/voice_speakers.txt";
     FILE* f = fopen(path.c_str(), "r");
     if (!f) return;
-    char line[256];
+    // "v001_03 wesker 1.9 chris 3.1 wesker": the line's speaker, then the
+    // time (seconds) each later turn starts and whose it is; "#" comments
+    char line[512];
     while (fgets(line, sizeof(line), f)) {
-        char a[64], b[64];
-        if (line[0] == '#' || sscanf(line, "%63s %63s", a, b) != 2) continue;
-        s_table[Lower(a)] = Lower(b);
+        if (char* hash = strchr(line, '#')) *hash = 0;
+        char stem[64], word[64];
+        int used = 0;
+        if (sscanf(line, "%63s %63s%n", stem, word, &used) != 2) continue;
+        std::vector<Turn> turns = {{0.0, Lower(word)}};
+        const char* p = line + used;
+        double at;
+        int more = 0;
+        while (sscanf(p, "%lf %63s%n", &at, word, &more) == 2) {
+            turns.push_back({at, Lower(word)});
+            p += more;
+        }
+        s_table[Lower(stem)] = turns;
     }
     fclose(f);
 }
@@ -282,6 +302,20 @@ int ChooseSpeaker(const Candidate* c, int n)
 {
     std::lock_guard<std::mutex> lock(s_lock);
     if (!s_active || !s_line.ready || n <= 0) return -1;
+    // a listed line: whose turn it is now (each character keeps the
+    // instance it was given for the rest of the line)
+    auto table = s_table.find(s_line.name);
+    if (table != s_table.end()) {
+        std::string who = table->second.front().who;
+        for (const Turn& t : table->second)
+            if (Now() + kLeadSeconds >= t.at) who = t.who;
+        if (who != s_line.who) {
+            s_line.who = who;
+            auto known = s_line.cast.find(who);
+            s_line.speakerChosen = known != s_line.cast.end();
+            s_line.speaker = s_line.speakerChosen ? known->second : nullptr;
+        }
+    }
     if (s_line.speakerChosen) {
         // the line stays with its speaker; off screen, nobody else takes it
         for (int i = 0; i < n; ++i)
@@ -290,7 +324,6 @@ int ChooseSpeaker(const Candidate* c, int n)
     }
     // 1) the table; 2) the voice's sex, nearest the middle of the view
     // (angle off the view axis, then distance); 3) anybody, the same way.
-    auto table = s_table.find(s_line.name);
     int best = -1;
     float bestScore = 1e30f;
     // a listed line belongs to its character alone (off screen or "none":
@@ -299,7 +332,7 @@ int ChooseSpeaker(const Candidate* c, int n)
     for (int pass = (table == s_table.end() ? 1 : 0); pass < passes && best < 0; ++pass) {
         for (int i = 0; i < n; ++i) {
             if (c[i].head[2] <= 0.0f) continue;
-            if (pass == 0 && (table == s_table.end() || !CharacterIsModel(table->second.c_str(), c[i].stem))) continue;
+            if (pass == 0 && !CharacterIsModel(s_line.who.c_str(), c[i].stem)) continue;
             if (pass == 1 && (s_line.analysis.pitchHz <= 0.0f ||
                               IsFemaleModel(c[i].stem) != (s_line.analysis.pitchHz >= kFemalePitchHz))) continue;
             const float off = std::sqrt(c[i].head[0] * c[i].head[0] + c[i].head[1] * c[i].head[1]) / c[i].head[2];
@@ -310,6 +343,7 @@ int ChooseSpeaker(const Candidate* c, int n)
     if (best >= 0) {
         s_line.speaker = c[best].key;
         s_line.speakerChosen = true;
+        if (table != s_table.end()) s_line.cast[s_line.who] = c[best].key;
         static const bool log = std::getenv("RE1_GAMEPLAY_TEST_FILE") != nullptr;
         if (log) dbg_printf("[lip-sync] %s spoken by %s\n", s_line.name.c_str(), c[best].stem ? c[best].stem : "?");
     }

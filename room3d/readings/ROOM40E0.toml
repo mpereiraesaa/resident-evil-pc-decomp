@@ -108,6 +108,7 @@ steel = [0.62, 0.64, 0.64]
 "door.metal" = [0.62, 0.62, 0.58]
 "door.wood" = [0.46, 0.24, 0.14]
 wood = [0.62, 0.64, 0.64]
+"glow.lamp" = [0.96, 0.97, 1.0]
 
 [lighting]
 ambient = [0.18, 0.18, 0.17]
@@ -293,8 +294,7 @@ segments = 16
 
 # Rectangular strip lights on the end walls (cam 1: two on the north wall,
 # cam 0: two on the south wall, all at about -4970): a steel housing with a
-# glowing lens. The side walls' round lamps (cams 2-5) are not placed: cam 4's
-# art puts them above the RDT camera's ceiling, so its art camera differs.
+# glowing lens.
 [[object]]
 kind = "box"
 box = [17770, 30608, 18770, 30708]
@@ -349,6 +349,507 @@ kind = "box"
 box = [24859, 2224, 25739, 2242]
 top = -5050
 bottom = -4890
+material = "glow"
+omit = []
+
+# Half-drum bulkhead lamps high on the side walls (cams 2-5): a ribbed
+# steel hood ~480 high on a horizontal axis along the wall, 130 out from
+# it (a little over half shows), open at both ends on a glowing tube (cam 5's
+# "C", cam 2's lit end, cam 3's ribs). North wall: triangulated from cams
+# 2 and 3 (x 9188 and 13211 at -4990), the third at their spacing; south
+# wall from cam 5 (-4930); west wall from cam 4 (its art camera's pitch
+# differs from the RDT's, so only the along-wall z is taken from it).
+# Each: the hood, four ribs, the tube.
+[[object]]
+kind = "pipe"
+from = [8990, -4990, 30578]
+to = [9390, -4990, 30578]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [9058, -4990, 30578]
+to = [9082, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [9138, -4990, 30578]
+to = [9162, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [9218, -4990, 30578]
+to = [9242, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [9298, -4990, 30578]
+to = [9322, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8978, -4990, 30578]
+to = [9402, -4990, 30578]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [13010, -4990, 30578]
+to = [13410, -4990, 30578]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13078, -4990, 30578]
+to = [13102, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13158, -4990, 30578]
+to = [13182, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13238, -4990, 30578]
+to = [13262, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13318, -4990, 30578]
+to = [13342, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [12998, -4990, 30578]
+to = [13422, -4990, 30578]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [17030, -4990, 30578]
+to = [17430, -4990, 30578]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [17098, -4990, 30578]
+to = [17122, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [17178, -4990, 30578]
+to = [17202, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [17258, -4990, 30578]
+to = [17282, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [17338, -4990, 30578]
+to = [17362, -4990, 30578]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [17018, -4990, 30578]
+to = [17442, -4990, 30578]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [8250, -4930, 2254]
+to = [8650, -4930, 2254]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8318, -4930, 2254]
+to = [8342, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8398, -4930, 2254]
+to = [8422, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8478, -4930, 2254]
+to = [8502, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8558, -4930, 2254]
+to = [8582, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8238, -4930, 2254]
+to = [8662, -4930, 2254]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [13970, -4930, 2254]
+to = [14370, -4930, 2254]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [14038, -4930, 2254]
+to = [14062, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [14118, -4930, 2254]
+to = [14142, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [14198, -4930, 2254]
+to = [14222, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [14278, -4930, 2254]
+to = [14302, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13958, -4930, 2254]
+to = [14382, -4930, 2254]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [19750, -4930, 2254]
+to = [20150, -4930, 2254]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [19818, -4930, 2254]
+to = [19842, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [19898, -4930, 2254]
+to = [19922, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [19978, -4930, 2254]
+to = [20002, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [20058, -4930, 2254]
+to = [20082, -4930, 2254]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [19738, -4930, 2254]
+to = [20162, -4930, 2254]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 9012]
+to = [2182, -4950, 9412]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 9080]
+to = [2182, -4950, 9104]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 9160]
+to = [2182, -4950, 9184]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 9240]
+to = [2182, -4950, 9264]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 9320]
+to = [2182, -4950, 9344]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 9000]
+to = [2182, -4950, 9424]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 13210]
+to = [2182, -4950, 13610]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 13278]
+to = [2182, -4950, 13302]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 13358]
+to = [2182, -4950, 13382]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 13438]
+to = [2182, -4950, 13462]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 13518]
+to = [2182, -4950, 13542]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 13198]
+to = [2182, -4950, 13622]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 17254]
+to = [2182, -4950, 17654]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 17322]
+to = [2182, -4950, 17346]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 17402]
+to = [2182, -4950, 17426]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 17482]
+to = [2182, -4950, 17506]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 17562]
+to = [2182, -4950, 17586]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 17242]
+to = [2182, -4950, 17666]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 21412]
+to = [2182, -4950, 21812]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 21480]
+to = [2182, -4950, 21504]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 21560]
+to = [2182, -4950, 21584]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 21640]
+to = [2182, -4950, 21664]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 21720]
+to = [2182, -4950, 21744]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 21400]
+to = [2182, -4950, 21824]
+radius = 90
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 25721]
+to = [2182, -4950, 26121]
+radius = 240
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 25789]
+to = [2182, -4950, 25813]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 25869]
+to = [2182, -4950, 25893]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 25949]
+to = [2182, -4950, 25973]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 26029]
+to = [2182, -4950, 26053]
+radius = 248
+segments = 24
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -4950, 25709]
+to = [2182, -4950, 26133]
+radius = 90
+segments = 24
+material = "glow.lamp"
+# Two more strip lights: on the north wall at the west walk's end (cam 4)
+# and on the west wall over the north door (cam 2, at -4225).
+[[object]]
+kind = "box"
+box = [3330, 30608, 4330, 30708]
+top = -5100
+bottom = -4840
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3390, 30590, 4270, 30608]
+top = -5050
+bottom = -4890
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [2052, 26310, 2152, 27210]
+top = -4355
+bottom = -4095
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2152, 26370, 2170, 27150]
+top = -4305
+bottom = -4145
 material = "glow"
 omit = []
 

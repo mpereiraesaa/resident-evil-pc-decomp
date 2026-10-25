@@ -1,12 +1,18 @@
-# Lab B3 room B: sink mirror bar and ceiling strip; camera shades retain lights-off views.
+# Lab B3 room B: sink bar stays lit when the ceiling strip switches off.
 inherit = "_MANSION"
 source = "ROOM50A0"
-ambient = [0.140, 0.130, 0.115]
+ambient = [0.270, 0.240, 0.190]
 exposure = 1.70
 fog = [0.000001, 0.014, 0.011, 0.008, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
 tint = [1.0, 1.0, 1.0]
+
+[[camera_override]]
+cameras = [0, 1, 2]
+ambient = [0.002, 0.002, 0.001]
+shade = 1.0
+light_scale = { "object.19" = 0.0 }
 
 [override."light.0"]
 enabled = false

@@ -65,12 +65,15 @@ def main():
         proof.append(dict(ref=ref, owner=fixture, material=material,
                           source_offset=offset, surface=surface.tolist()))
     profile = W / "room3d/lighting/ROOM50A0.toml"
-    lines = ["# Lab B3 room B: sink mirror bar and ceiling strip; camera shades retain lights-off views.",
+    lines = ["# Lab B3 room B: sink bar stays lit when the ceiling strip switches off.",
              'inherit = "_MANSION"', 'source = "ROOM50A0"',
-             'ambient = [0.140, 0.130, 0.115]', 'exposure = 1.70',
+             'ambient = [0.270, 0.240, 0.190]', 'exposure = 1.70',
              'fog = [0.000001, 0.014, 0.011, 0.008, 0.0]',
              'effects = [0.0, 0.001]', 'fixture_flicker = 0.0',
              'tint = [1.0, 1.0, 1.0]']
+    lines.extend(["", "[[camera_override]]", "cameras = [0, 1, 2]",
+                  "ambient = [0.002, 0.002, 0.001]", "shade = 1.0",
+                  'light_scale = { "object.19" = 0.0 }'])
     for source in virtual:
         lines.extend(["", '[override."' + source["ref"] + '"]', "enabled = false"])
     for light in lights:
@@ -98,11 +101,13 @@ def main():
         assert result["exported_lights"] == len(lights)
     rig = lab / "trial-v1/built/room50a0/room50a0.lights"
     assert sha(rig) == sha(lab / "trial-v1/built/room50a1/room50a1.lights")
-    receipt = dict(status="private source-bound trial; native review pending",
+    receipt = dict(status="source-bound; native review recorded separately",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, triangles=len(triangles),
                    profile_sha256=sha(profile), lights_sha256=sha(rig),
-                   lights_off_camera_shades=owner["shade"], source_proof=proof)
+                   lights_off_camera_shades=owner["shade"],
+                   native_review="room3d/qa/ROOM50A0_LIGHTING_NATIVE_20261025.md",
+                   source_proof=proof)
     (W / "room3d/qa/ROOM50A0_SOURCE_LIGHTING_20261025.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps({key: receipt[key] for key in ("triangles", "profile_sha256", "lights_sha256")}, indent=2))
 

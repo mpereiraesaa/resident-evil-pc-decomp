@@ -27,8 +27,8 @@ The first private Chris native run on the installed owner source passed its
 bounded driver (46/46), six fixed cameras and four modern free views. It
 loaded all 23 lights and the 32-bit shadow cache (141.3 ms cache setup).
 Twelve full textures streamed in 3,613 ms; the stream's maximum game tick was
-9.84 ms. The ten full-size images and log remain under
-`build/lighting-lab-40e0-current/room40e0-native-rebind-23-chris/`.
+9.84 ms. The ten full-size images were reviewed for the comparison below;
+the generated old-trial capture directory was then removed to conserve disk.
 
 The added tube intensity 0.35 and strip intensity 0.50 are still unapproved.
 Full-image RGB means for native versus source are 61.6/63.6/60.5 versus

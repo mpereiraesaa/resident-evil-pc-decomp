@@ -1,0 +1,112 @@
+{
+  "status": "private source-bound base; side-wall fixtures pending",
+  "owner_obj_sha256": "f9e40e80e610ee8bc23488082dd058aa8d4313840b5a1304b57922a377e9fec2",
+  "owner_cameras_sha256": "41037a47c89b075c37d3c611ed5fac5da005cdfed191f3b96696b6fd1018b8bd",
+  "owner_mtl_sha256": "ed60d7db46512817d18dd8f10a36417d29c7dc8180df3aff9be6996739405d77",
+  "owner_reading_sha256": "846902463fdb04edfa0e1fc9c5968ca3f07b871cd61e4da294677708caf303fe",
+  "triangles": 7466,
+  "profile_sha256": "0c157219ab0e54ee60f14c41634f2af8bfa8f2ca44276eb38b0be5263b7411b2",
+  "lights_sha256": "ff2d9c7d596113923cf0c9cec6b8e6ef28d71c93f070384a92af26e7933b62db",
+  "physical_sources": [
+    "light.0",
+    "light.1",
+    "light.2",
+    "light.3"
+  ],
+  "virtual_lights_disabled": [
+    "light.0",
+    "light.1",
+    "light.2",
+    "light.3"
+  ],
+  "strip_face_hits": [
+    {
+      "ref": "object.22.sample.0",
+      "owner": "object.22",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        18030.0,
+        -4970.0,
+        30590.0
+      ]
+    },
+    {
+      "ref": "object.22.sample.1",
+      "owner": "object.22",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        18510.0,
+        -4970.0,
+        30590.0
+      ]
+    },
+    {
+      "ref": "object.24.sample.0",
+      "owner": "object.24",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        25445.0,
+        -4970.0,
+        30590.0
+      ]
+    },
+    {
+      "ref": "object.24.sample.1",
+      "owner": "object.24",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        25925.0,
+        -4970.0,
+        30590.0
+      ]
+    },
+    {
+      "ref": "object.26.sample.0",
+      "owner": "object.26",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        18873.0,
+        -4970.0,
+        2242.0
+      ]
+    },
+    {
+      "ref": "object.26.sample.1",
+      "owner": "object.26",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        19353.0,
+        -4970.0,
+        2242.0
+      ]
+    },
+    {
+      "ref": "object.28.sample.0",
+      "owner": "object.28",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        25059.0,
+        -4970.0,
+        2242.0
+      ]
+    },
+    {
+      "ref": "object.28.sample.1",
+      "owner": "object.28",
+      "material": "glow",
+      "source_offset": 18.0,
+      "surface": [
+        25539.0,
+        -4970.0,
+        2242.0
+      ]
+    }
+  ]
+}

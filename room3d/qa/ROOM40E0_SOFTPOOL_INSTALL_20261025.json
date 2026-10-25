@@ -1,0 +1,32 @@
+{
+  "room": "ROOM40E0/ROOM40E1",
+  "status": "30-source soft-pool lighting on main and installed in play folder",
+  "source_commit": "8a221a70",
+  "main_commit_at_install": "ef0bb81d",
+  "profile": "room3d/lighting/ROOM40E0.toml",
+  "profile_sha256": "658230c1a80c47cc078af1ec6011045542d6f31ab5c10b17a0171f460dbb7a86",
+  "owner_obj_sha256": "5564ec0af73c8ada093e1fed289d8e34204191773b6d77a9de67e14317976d18",
+  "owner_alias_obj_sha256": "5564ec0af73c8ada093e1fed289d8e34204191773b6d77a9de67e14317976d18",
+  "files": {
+    "build/room3d-playtest/mods/Stage4/room40e0.lights": "1bcc593a6eb43b6fc08768dde77ec6e53feb9f66acab9357e10a9474d57dc27f",
+    "build/room3d-playtest/mods/Stage4/room40e1.lights": "1bcc593a6eb43b6fc08768dde77ec6e53feb9f66acab9357e10a9474d57dc27f",
+    "build/room3d-playtest/mods/Stage4/room40e0.lighting.json": "f82cc6d9cab45041045977ea48b3928540b5a2e4a0d567844e8f890ba6efa894",
+    "build/room3d-playtest/mods/Stage4/room40e1.lighting.json": "f82cc6d9cab45041045977ea48b3928540b5a2e4a0d567844e8f890ba6efa894",
+    "build/room3d-playtest/lighting-cache/room-v1-23a806db-209768e5.bin": "3ad00627ca99932ed9c6d596aff016cc68f9973cc915a05bcf236d517801144f"
+  },
+  "preimage_backup": "build/lighting-lab-40e0-rebind/install-backup-20261025 (four files, 44 KiB)",
+  "preimage_lights_sha256": "23761f6c6892208bfa64ad73aa8332b0cecb6460032c206acbaa6adf3b47b4c9",
+  "preimage_sidecar_sha256": "1c3ef6dc1cefe75f712a482a6a024afa11428d2c30d6eb10b9f63790fbe6a640",
+  "play_executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+  "qa": {
+    "source_binding": "30/30 rays first hit named glow on exact installed mesh",
+    "windows_cross_build": "passed",
+    "full_python_suite": "1064 tests; OK (2 skipped)",
+    "focused_lighting_deployment": "22 passed",
+    "chris_walk": "124/124 fixed and 124/124 modern; zero findings, blocked points or void frames; 30 lights cached",
+    "jill_walk": "124/124 fixed and 124/124 modern; zero findings, blocked points or void frames; 30 lights cached",
+    "native_review": "20/20 steps, six cameras; last settled 121-frame window p50 16.48 ms, p95 19.35 ms, max 21.27 ms, zero frames over 25 ms",
+    "post_install_chris": "3/3 commands on installed play files; 30 lights; cache hit; 87.6 ms background preparation"
+  },
+  "open_review": "Stage 4 story route, item/save states and owner wet-floor material/compositing review are not asserted by these checks"
+}

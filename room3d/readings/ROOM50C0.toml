@@ -22,8 +22,8 @@ seed = 5120
 # (cam 7) and the B.3 wall stencil (cams 2, 3) rectified.
 static_paint = true
 static_gain = 1.8
-door_art = true
-door_light = 1.0
+door_art = true      # the leaves show the art's own light (lit by the room at
+                     # door_light = 1.0 they read a quarter of RC50C0's brightness)
 [[exemplar]]        # walls: dark blue-green plaster, streaked (cams 0-7)
 material = "concrete"
 texture = "lab-wall-teal"

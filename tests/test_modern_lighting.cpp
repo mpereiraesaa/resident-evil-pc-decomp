@@ -85,6 +85,19 @@ int main() {
   size_t off = ((size_t)y * 6 * ShadowSize + x) * 4;
   float hit = ((pixels[off] << 8) + pixels[off + 1]) / 65535.f * 2000;
   assert(std::fabs(hit - 500) < 1);
+  Scene unshadowed;
+  assert(unshadowed.parse(rig + "static_shadow 0 0\n"));
+  assert(animatedFrame(unshadowed.frame).shape[0][3] == -1);
+  unshadowed.geometry({{{-500, -500, 500}, {500, -500, 500}, {500, 500, 500}},
+                       {{-500, -500, 500}, {500, 500, 500}, {-500, 500, 500}}});
+  auto clearAtlas = unshadowed.shadowAtlas();
+  assert(clearAtlas[off] == 255 && clearAtlas[off + 1] == 255);
+  assert(unshadowed.parse(rig + "static_shadow 0 1\n"));
+  assert(unshadowed.frame.shape[0][3] == 0);
+  for(const std::string& bad : {"static_shadow 1 0\n", "static_shadow 0 0.5\n",
+                                "static_shadow 0 -1\n", "static_shadow 0 2\n"}) {
+    Scene rejected;assert(!rejected.parse(rig + bad));
+  }
   Scene empty;
   assert(empty.ao({0, 0, 0}, {0, 0, 1}) == 1);
   assert(s.ao({0, 0, 400}, {0, 0, 1}) < .6f);

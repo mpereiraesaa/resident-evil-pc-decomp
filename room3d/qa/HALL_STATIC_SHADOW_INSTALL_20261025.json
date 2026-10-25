@@ -1,0 +1,118 @@
+{
+  "main_commit": "9bda4a160d0e2fed4c15ce646b3bd7cefad18595",
+  "files": {
+    "mods/Stage1/room1060.lights": {
+      "before": "314787343273f0ee81e0526ca0e61a40dbe17b11f38875122da95833f09b8bd2",
+      "after": "763f136f653c4318ea3f6fb11e5b97b451792f93a5c704ba48f72523cefcfffd"
+    },
+    "mods/Stage1/room1060.lighting.json": {
+      "before": "4f46005229341cc6abc44bb0eda329b0a624f974d8e2a0703d31abe6f59933f6",
+      "after": "cc5258e495cc5c2711df5ea7d10311f90dbfd619e5cc048826275e3be383e142"
+    },
+    "mods/Stage1/room1061.lights": {
+      "before": "314787343273f0ee81e0526ca0e61a40dbe17b11f38875122da95833f09b8bd2",
+      "after": "763f136f653c4318ea3f6fb11e5b97b451792f93a5c704ba48f72523cefcfffd"
+    },
+    "mods/Stage1/room1061.lighting.json": {
+      "before": "4f46005229341cc6abc44bb0eda329b0a624f974d8e2a0703d31abe6f59933f6",
+      "after": "cc5258e495cc5c2711df5ea7d10311f90dbfd619e5cc048826275e3be383e142"
+    },
+    "mods/Stage2/room2030.lights": {
+      "before": "fbd34b22eeeaadfecedad760d39f2cb02b7218bad0bc39dedb8f8c90d0313b62",
+      "after": "1dd1c5f72d13a9a7a6ce2b2381f013d2642efbebfaa13abf687bccc83f63a2ca"
+    },
+    "mods/Stage2/room2030.lighting.json": {
+      "before": "444c8f55f50c7802897ffe36180b4e325fe8727d9b287424b650eee7040de9cb",
+      "after": "b2bbfc332091877c44be37c732350736e7ceda91080b6f38aac5f6b7fff54a09"
+    },
+    "mods/Stage2/room2031.lights": {
+      "before": "fbd34b22eeeaadfecedad760d39f2cb02b7218bad0bc39dedb8f8c90d0313b62",
+      "after": "1dd1c5f72d13a9a7a6ce2b2381f013d2642efbebfaa13abf687bccc83f63a2ca"
+    },
+    "mods/Stage2/room2031.lighting.json": {
+      "before": "444c8f55f50c7802897ffe36180b4e325fe8727d9b287424b650eee7040de9cb",
+      "after": "b2bbfc332091877c44be37c732350736e7ceda91080b6f38aac5f6b7fff54a09"
+    },
+    "mods/Stage6/room6060.lights": {
+      "before": "314787343273f0ee81e0526ca0e61a40dbe17b11f38875122da95833f09b8bd2",
+      "after": "763f136f653c4318ea3f6fb11e5b97b451792f93a5c704ba48f72523cefcfffd"
+    },
+    "mods/Stage6/room6060.lighting.json": {
+      "before": "4f46005229341cc6abc44bb0eda329b0a624f974d8e2a0703d31abe6f59933f6",
+      "after": "cc5258e495cc5c2711df5ea7d10311f90dbfd619e5cc048826275e3be383e142"
+    },
+    "mods/Stage6/room6061.lights": {
+      "before": "314787343273f0ee81e0526ca0e61a40dbe17b11f38875122da95833f09b8bd2",
+      "after": "763f136f653c4318ea3f6fb11e5b97b451792f93a5c704ba48f72523cefcfffd"
+    },
+    "mods/Stage6/room6061.lighting.json": {
+      "before": "4f46005229341cc6abc44bb0eda329b0a624f974d8e2a0703d31abe6f59933f6",
+      "after": "cc5258e495cc5c2711df5ea7d10311f90dbfd619e5cc048826275e3be383e142"
+    },
+    "mods/Stage7/room7030.lights": {
+      "before": "fbd34b22eeeaadfecedad760d39f2cb02b7218bad0bc39dedb8f8c90d0313b62",
+      "after": "1dd1c5f72d13a9a7a6ce2b2381f013d2642efbebfaa13abf687bccc83f63a2ca"
+    },
+    "mods/Stage7/room7030.lighting.json": {
+      "before": "444c8f55f50c7802897ffe36180b4e325fe8727d9b287424b650eee7040de9cb",
+      "after": "b2bbfc332091877c44be37c732350736e7ceda91080b6f38aac5f6b7fff54a09"
+    },
+    "mods/Stage7/room7031.lights": {
+      "before": "fbd34b22eeeaadfecedad760d39f2cb02b7218bad0bc39dedb8f8c90d0313b62",
+      "after": "1dd1c5f72d13a9a7a6ce2b2381f013d2642efbebfaa13abf687bccc83f63a2ca"
+    },
+    "mods/Stage7/room7031.lighting.json": {
+      "before": "444c8f55f50c7802897ffe36180b4e325fe8727d9b287424b650eee7040de9cb",
+      "after": "b2bbfc332091877c44be37c732350736e7ceda91080b6f38aac5f6b7fff54a09"
+    },
+    "lighting-cache/room-v1-9ab106f3-6e64a1f8.bin": {
+      "before": null,
+      "after": "7623df5966241867ace29d272b25c9de691c3473ab4082cd80d0716992ac1013"
+    },
+    "lighting-cache/room-v1-1b7f042f-2d1e6249.bin": {
+      "before": null,
+      "after": "41f821c1db02a43320d63d20e1fb0139bc628a6ddee55c02f8c916a2ecc7d3d0"
+    },
+    "residentevil.exe": {
+      "before": "54b6dd87438cda836eee7a5ae81911b24dba2f2a79b36e38bfd21b7c1b42db37",
+      "after": "739d63ac3306158cb5a8d491356fffaf6e328cadefbd8be73ac2020b2929f1bf"
+    }
+  },
+  "owner_meshes_unchanged": {
+    "1060": "fd56b0633b0839f2dc4660611f822a099403875f9726bffb549eae7629a1d7d0",
+    "1061": "fd56b0633b0839f2dc4660611f822a099403875f9726bffb549eae7629a1d7d0",
+    "2030": "803d6f0b0e5b8e7af797af85351416b903dd379ea84443b56849b1f8dfb53c57",
+    "2031": "803d6f0b0e5b8e7af797af85351416b903dd379ea84443b56849b1f8dfb53c57",
+    "6060": "7090cfea41d44c481c0ad6a9bb2cfb2677ea4bb29c7813b7e2d99f5497f59e82",
+    "6061": "7090cfea41d44c481c0ad6a9bb2cfb2677ea4bb29c7813b7e2d99f5497f59e82",
+    "7030": "560edc98f533aea2e99cd271173eeca0601d5220b70165cf506ef55703429472",
+    "7031": "560edc98f533aea2e99cd271173eeca0601d5220b70165cf506ef55703429472"
+  },
+  "readback_verified": true,
+  "native_post_install": {
+    "stage": 2,
+    "character": "chris",
+    "camera_mode": "modern",
+    "passed": true,
+    "scenario_steps_completed": 11,
+    "scenario_steps": 11,
+    "cameras_seen": 3,
+    "mesh_sha256": "803d6f0b0e5b8e7af797af85351416b903dd379ea84443b56849b1f8dfb53c57",
+    "executable_sha256": "739d63ac3306158cb5a8d491356fffaf6e328cadefbd8be73ac2020b2929f1bf",
+    "texture_previews_cached": "32/32",
+    "baked_lighting_cache_hit": true,
+    "final_presented_frame_ms": {
+      "p50": 16.65,
+      "p95": 18.23,
+      "max": 23.32,
+      "over25": 0,
+      "frames": 121
+    },
+    "visual_review": "Camera 1 full-material capture: upper-wall and ceiling wedges absent; carpet, railing, fixtures and wall visible."
+  },
+  "cache_keys": {
+    "ROOM1060/1061/6060/6061": "9ab106f3-6e64a1f8",
+    "ROOM2030/2031/7030/7031": "1b7f042f-2d1e6249"
+  },
+  "post_runtime_readback": "19/19 SHA-256 matches; no owner OBJ changed"
+}

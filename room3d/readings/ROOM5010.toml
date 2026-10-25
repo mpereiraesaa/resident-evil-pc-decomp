@@ -305,6 +305,7 @@ y = [-3350, -1500]
 inset = 4
 art = true
 picture = "gh-stencil-5010"   # carries the wall's own lab-wall at the same UVs: no seam round it
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
 picture_mirror = true         # a south wall
 rail = false
 material = "concrete"

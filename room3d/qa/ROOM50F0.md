@@ -103,8 +103,25 @@ See docs/ROOM3D_QUALITY_PLAN.md 3.6.
 | object.92 | strip | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room50f0/orbit/object.92/close-00.png |
 | object.93 | strip | pass | pass | 1/1 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room50f0/orbit/object.93/close-00.png |
 | object.94 | strip | pass | pass | 0/0 | - | accepted: no unoccluded orbit view (gate counts 0); its views and close-ups reviewed | build/qa-all/gate/room50f0/orbit/object.94/close-00.png |
-| object.95 | pipe | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/object.95/close-00.png |
-| object.96 | pipe | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/object.96/close-00.png |
+| object.95 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.95/close-00.png |
+| object.96 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.96/close-00.png |
+| object.97 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.97/close-00.png |
+| object.98 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.98/close-00.png |
+| object.99 | box | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/object.99/close-00.png |
+| object.100 | globe | pass | pass | 11/11 | - | fixed | build/qa-all/gate/room50f0/orbit/object.100/close-00.png |
+| object.101 | box | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.101/close-00.png |
+| object.102 | globe | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.102/close-00.png |
+| object.103 | cylinder | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/object.103/close-00.png |
+| object.104 | cylinder | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room50f0/orbit/object.104/close-00.png |
+| object.105 | globe | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room50f0/orbit/object.105/close-00.png |
+| object.106 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.106/close-00.png |
+| object.107 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.107/close-00.png |
+| object.108 | globe | pass | pass | 13/13 | - | fixed | build/qa-all/gate/room50f0/orbit/object.108/close-00.png |
+| object.109 | cylinder | pass | pass | 1/1 | - | fixed | build/qa-all/gate/room50f0/orbit/object.109/close-00.png |
+| object.110 | cylinder | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.110/close-00.png |
+| object.111 | globe | pass | pass | 14/14 | - | fixed | build/qa-all/gate/room50f0/orbit/object.111/close-00.png |
+| object.112 | pipe | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/object.112/close-00.png |
+| object.113 | pipe | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/object.113/close-00.png |
 | wall.0 | wall-west | pass | pass | 6/6 | - | fixed | build/qa-all/gate/room50f0/orbit/wall.0/close-00.png |
 | wall.1 | wall-south | pass | pass | 5/5 | - | fixed | build/qa-all/gate/room50f0/orbit/wall.1/close-00.png |
 | wall.2 | wall-west | pass | pass | 8/8 | - | fixed | build/qa-all/gate/room50f0/orbit/wall.2/close-00.png |

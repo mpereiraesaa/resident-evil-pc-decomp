@@ -1,0 +1,379 @@
+# Guardhouse water tank: two original strip lenses at each end of the walk.
+# Source-bound to the owner's ROOM40E0/40E1 fixture layout on main 79325766.
+inherit = "_MANSION"
+source = "ROOM40E0"
+ambient = [0.17, 0.19, 0.18]
+exposure = 1.45
+fog = [0.000001, 0.025, 0.028, 0.027, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+[override."light.1"]
+enabled = false
+[override."light.2"]
+enabled = false
+[override."light.3"]
+enabled = false
+
+[[light]]
+ref = "object.22.sample.0"
+fixture_ref = "object.22"
+kind = "strip"
+at = [17890, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.20
+range = 12000
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.22.sample.1"
+fixture_ref = "object.22"
+kind = "strip"
+at = [18370, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.20
+range = 12000
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.24.sample.0"
+fixture_ref = "object.24"
+kind = "strip"
+at = [24974, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.20
+range = 12000
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.24.sample.1"
+fixture_ref = "object.24"
+kind = "strip"
+at = [25454, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 1.20
+range = 12000
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.26.sample.0"
+fixture_ref = "object.26"
+kind = "strip"
+at = [25013, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.20
+range = 12000
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.26.sample.1"
+fixture_ref = "object.26"
+kind = "strip"
+at = [25493, -4970, 2260]
+color = [0.90, 0.96, 1.0]
+intensity = 1.20
+range = 12000
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.88.sample.0"
+fixture_ref = "object.88"
+kind = "strip"
+at = [3560, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.88.sample.1"
+fixture_ref = "object.88"
+kind = "strip"
+at = [4040, -4970, 30572]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.90.sample.0"
+fixture_ref = "object.90"
+kind = "strip"
+at = [2188, -4225, 26500]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.90.sample.1"
+fixture_ref = "object.90"
+kind = "strip"
+at = [2188, -4225, 26950]
+color = [0.90, 0.96, 1.0]
+intensity = 0.50
+range = 7500
+radius = 140
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.32.sample.0"
+fixture_ref = "object.32"
+kind = "tube"
+at = [8892, -4990, 30578]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.32.sample.1"
+fixture_ref = "object.32"
+kind = "tube"
+at = [9488, -4990, 30578]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.38.sample.0"
+fixture_ref = "object.38"
+kind = "tube"
+at = [12912, -4990, 30578]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.38.sample.1"
+fixture_ref = "object.38"
+kind = "tube"
+at = [13508, -4990, 30578]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.44.sample.0"
+fixture_ref = "object.44"
+kind = "tube"
+at = [8152, -4930, 2254]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.44.sample.1"
+fixture_ref = "object.44"
+kind = "tube"
+at = [8748, -4930, 2254]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.50.sample.0"
+fixture_ref = "object.50"
+kind = "tube"
+at = [13872, -4930, 2254]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.50.sample.1"
+fixture_ref = "object.50"
+kind = "tube"
+at = [14468, -4930, 2254]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.56.sample.0"
+fixture_ref = "object.56"
+kind = "tube"
+at = [19652, -4930, 2254]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.56.sample.1"
+fixture_ref = "object.56"
+kind = "tube"
+at = [20248, -4930, 2254]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.62.sample.0"
+fixture_ref = "object.62"
+kind = "tube"
+at = [2182, -6180, 8914]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.62.sample.1"
+fixture_ref = "object.62"
+kind = "tube"
+at = [2182, -6180, 9510]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.68.sample.0"
+fixture_ref = "object.68"
+kind = "tube"
+at = [2182, -6180, 13112]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.68.sample.1"
+fixture_ref = "object.68"
+kind = "tube"
+at = [2182, -6180, 13708]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.74.sample.0"
+fixture_ref = "object.74"
+kind = "tube"
+at = [2182, -6180, 17156]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.74.sample.1"
+fixture_ref = "object.74"
+kind = "tube"
+at = [2182, -6180, 17752]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.80.sample.0"
+fixture_ref = "object.80"
+kind = "tube"
+at = [2182, -6180, 21314]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.80.sample.1"
+fixture_ref = "object.80"
+kind = "tube"
+at = [2182, -6180, 21910]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.86.sample.0"
+fixture_ref = "object.86"
+kind = "tube"
+at = [2182, -6180, 25623]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false
+
+[[light]]
+ref = "object.86.sample.1"
+fixture_ref = "object.86"
+kind = "tube"
+at = [2182, -6180, 26219]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+static_shadow = false

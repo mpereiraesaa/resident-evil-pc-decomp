@@ -1,0 +1,41 @@
+{
+  "status": "installed_verified",
+  "main_profile_commit": "dbe5cdf2",
+  "room_aliases": [
+    "room50b0",
+    "room50b1"
+  ],
+  "owner_obj_sha256": "919a8821079e3f373e0af8252de56417ec7d52ab188c6f5a54eb5ef868e4776c",
+  "owner_cameras_sha256": "26859b5312a226f4722e43cdb0f0da81a576c74ee72b5fe3daa0e2198b600684",
+  "owner_mtl_sha256": "305147ce411dbf369e21ee86c90f815402dfca5e42dbc31ba85b21632f82b5c1",
+  "installed_lights_sha256": "1ff75c46b527f9dca26a47dd7a3a8368023fa52d23d41e55f6fa166c478901a2",
+  "installed_provenance_sha256": "6e40571c94b1e3d5c8b12c4beb21b5f54b75eb313da03e53c53228f47eb4df01",
+  "cache_name": "room-v1-b68f2886-266929c4.bin",
+  "cache_sha256": "e6584f887039ce252494d2b410da87bb9a563c8ed99918c6f8a7488b35db5c07",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "installed_files": 5,
+  "preimages": 0,
+  "rollback": "Five files copied atomically with temporary rollback preimages; hash and alias cache validation passed, temporary copies removed.",
+  "verification": {
+    "source_proof": "Eleven samples ray-hit five ceiling discs, five low wall lamps and amber beacon on installed OBJ",
+    "native": "Chris/Jill fixed cameras 0-3 and valid free view 26/26 each on current-main cross executable; settled presented max 21.92/19.38 ms",
+    "focused_tests": "19 passed",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed on current main source",
+    "alias_cache_hits": [
+      {
+        "room": "room50b0",
+        "milliseconds": 56.95
+      },
+      {
+        "room": "room50b1",
+        "milliseconds": 58.22
+      }
+    ]
+  },
+  "limits": [
+    "Floor reflectivity/brightness remains an owner material review.",
+    "Full Stage 5 story route and whole-room DoD remain open.",
+    "No owner or play executable file replaced; no push."
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "status": "private rebake source proof; owner source publication/native review pending",
+  "owner_obj_sha256": "8e13d40ef5c87b555130fb9e4a58fe847df7a7145452754b23c2b1b9a1a4e690",
+  "owner_cameras_sha256": "5693ff8ba128ecbd8ae933c309b3fdb482e93b8222652d592b84d772a8e43cf5",
+  "reading_sha256": "f2fb24167dedcc6e222e224df9204e1c82a3ec3c449cdd2bd91f306b8f237816",
+  "profile_sha256": "e54def75552b0b488abaec9f0204a9172fd0e606c8e5c0148edd63c93f5d3a42",
+  "lights_sha256": "8e412f41e53951e83829d1a5620dceeea7b6bbd84ab9db5f1643313e6f9371d7",
+  "source_proof": [
+    {
+      "ref": "object.101.tube.0.0",
+      "owner": "object.101",
+      "material": "glow",
+      "surface": [
+        7895.0,
+        -4870.0,
+        8633.3330078125
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.101.tube.0.1",
+      "owner": "object.101",
+      "material": "glow",
+      "surface": [
+        7895.0,
+        -4870.0,
+        9100.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.101.tube.0.2",
+      "owner": "object.101",
+      "material": "glow",
+      "surface": [
+        7895.0,
+        -4870.0,
+        9566.6669921875
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.101.tube.1.0",
+      "owner": "object.101",
+      "material": "glow",
+      "surface": [
+        8105.0,
+        -4870.0,
+        8633.3330078125
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.101.tube.1.1",
+      "owner": "object.101",
+      "material": "glow",
+      "surface": [
+        8105.0,
+        -4870.0,
+        9100.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.101.tube.1.2",
+      "owner": "object.101",
+      "material": "glow",
+      "surface": [
+        8105.0,
+        -4870.0,
+        9566.6669921875
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.102.tube.0.0",
+      "owner": "object.102",
+      "material": "glow",
+      "surface": [
+        7895.0,
+        -4870.0,
+        6033.33349609375
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.102.tube.0.1",
+      "owner": "object.102",
+      "material": "glow",
+      "surface": [
+        7895.0,
+        -4870.0,
+        6500.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.102.tube.0.2",
+      "owner": "object.102",
+      "material": "glow",
+      "surface": [
+        7895.0,
+        -4870.0,
+        6966.66650390625
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.102.tube.1.0",
+      "owner": "object.102",
+      "material": "glow",
+      "surface": [
+        8105.0,
+        -4870.0,
+        6033.33349609375
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.102.tube.1.1",
+      "owner": "object.102",
+      "material": "glow",
+      "surface": [
+        8105.0,
+        -4870.0,
+        6500.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.102.tube.1.2",
+      "owner": "object.102",
+      "material": "glow",
+      "surface": [
+        8105.0,
+        -4870.0,
+        6966.66650390625
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.117.tube.0.0",
+      "owner": "object.117",
+      "material": "glow",
+      "surface": [
+        21395.0,
+        -4870.0,
+        7533.33349609375
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.117.tube.0.1",
+      "owner": "object.117",
+      "material": "glow",
+      "surface": [
+        21395.0,
+        -4870.0,
+        8000.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.117.tube.0.2",
+      "owner": "object.117",
+      "material": "glow",
+      "surface": [
+        21395.0,
+        -4870.0,
+        8466.6669921875
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.117.tube.1.0",
+      "owner": "object.117",
+      "material": "glow",
+      "surface": [
+        21605.0,
+        -4870.0,
+        7533.33349609375
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.117.tube.1.1",
+      "owner": "object.117",
+      "material": "glow",
+      "surface": [
+        21605.0,
+        -4870.0,
+        8000.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.117.tube.1.2",
+      "owner": "object.117",
+      "material": "glow",
+      "surface": [
+        21605.0,
+        -4870.0,
+        8466.6669921875
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.1.lens.0",
+      "owner": "object.1",
+      "material": "glow.red",
+      "surface": [
+        11805.0,
+        -4262.0,
+        1880.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.1.lens.1",
+      "owner": "object.1",
+      "material": "glow.red",
+      "surface": [
+        12115.0,
+        -4262.0,
+        1880.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.1.lens.2",
+      "owner": "object.1",
+      "material": "glow.red",
+      "surface": [
+        12425.0,
+        -4262.0,
+        1880.0
+      ],
+      "source_offset": 1.9999999999999998
+    },
+    {
+      "ref": "object.3.lens.0",
+      "owner": "object.3",
+      "material": "glow.green",
+      "surface": [
+        20880.0,
+        -4275.0,
+        2270.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.lens.1",
+      "owner": "object.3",
+      "material": "glow.green",
+      "surface": [
+        21200.0,
+        -4275.0,
+        2270.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.lens.2",
+      "owner": "object.3",
+      "material": "glow.green",
+      "surface": [
+        21520.0,
+        -4275.0,
+        2270.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.107.lens.0",
+      "owner": "object.107",
+      "material": "glow",
+      "surface": [
+        24380.0,
+        -3388.0,
+        7486.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.107.lens.1",
+      "owner": "object.107",
+      "material": "glow",
+      "surface": [
+        24130.0,
+        -3388.0,
+        7486.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.107.lens.2",
+      "owner": "object.107",
+      "material": "glow",
+      "surface": [
+        24630.0,
+        -3388.0,
+        7486.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.107.lens.3",
+      "owner": "object.107",
+      "material": "glow",
+      "surface": [
+        24380.0,
+        -3388.0,
+        7236.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.107.lens.4",
+      "owner": "object.107",
+      "material": "glow",
+      "surface": [
+        24380.0,
+        -3388.0,
+        7736.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.3.wallwash",
+      "source": "object.3/glow.green",
+      "proxy_clearance": 10178.0,
+      "first_object": "wall.10"
+    }
+  ],
+  "changed_fixture_ids": {
+    "object.91": "object.101",
+    "object.92": "object.102",
+    "object.107": "object.117",
+    "object.97": "object.107"
+  }
+}

@@ -6,6 +6,11 @@
 room = "ROOM60D0"
 title = "Tiger statue room (return)"
 seed = 1300
+static_paint = true
+compact_obj = true
+door_art = true
+# The unique red door/handle stays sourced from the HD camera; the repeating
+# stone family uses its own 4K albedo instead of enlarging a camera crop.
 # Camera 0 looks down from above the door: the door and the column's
 # shadowed top are seen edge-on and painted as dark wedges and bars.
 projection = { min_sharpness = 0.008 }
@@ -76,24 +81,34 @@ color = [1.0, 0.86, 0.62]
 strength = 1.1
 reach = 4500
 
-# The modern camera sees most of this cell at grazing angles from camera 0's
-# overhead view, so most faces were procedural: dark smudged plaster between
-# bright marble patches. Every surface tiles the marble from camera 0 instead.
-[[exemplar]]        # north wall, lit marble
+# Repeating wall, floor and column stone: 4K original-guided private library
+# material. The source shows broad cloudy olive/brown patches without joints;
+# a camera-0 crop had blurred badly on grazing modern-camera surfaces.
+[[exemplar]]
 material = "plaster"
-camera = 0
-at = [4200, -1500, 6590]
-a = [5100, -1500, 6590]
-b = [4200, -2400, 6590]
-side = 900
-[[exemplar]]        # floor centre
+texture = "codex-tiger-mottled-brown-stone-v2"
+tile = 2600
+side = 1300
+
+[[exemplar]]
 material = "plaster.floor"
-camera = 0
-at = [4300, 0, 3600]
-side = 900
+like = "plaster"
+
 [[exemplar]]
 material = "plaster.column"
 like = "plaster"
+
 [[exemplar]]
 material = "plaster.dark"
-like = "plaster"
+texture = "codex-tiger-mottled-brown-stone-v2"
+tile = 2600
+side = 1300
+gain = 0.55
+
+# The original skirting and column plinth are nearly plain pale cream, not a
+# visibly veined marble. Their own 4K plaster carrier keeps that moulding calm.
+[[exemplar]]
+material = "stone"
+texture = "plaster-tan-70c0"
+tile = 1300
+side = 650

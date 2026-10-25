@@ -123,7 +123,7 @@ kind = "arch"
 arched = true
 pointed = 1.4
 glazing = { rows = 3, bar = 40, depth = 55 }
-at = 20000
+at = 19300          # camera 4 silhouette: x773..869, y242..449 at 1280x960
 half = 450
 sill = -2300
 height = 1700

@@ -531,6 +531,7 @@ y = [-5000, -3700]
 inset = 4
 art = true
 picture = "gh-cracks-5040-n1"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
 rail = false
 material = "concrete"
 [[object]]
@@ -542,6 +543,7 @@ y = [-5000, -2300]
 inset = 4
 art = true
 picture = "gh-cracks-5040-w1"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
 rail = false
 material = "concrete.west"
 [[object]]
@@ -553,6 +555,7 @@ y = [-5000, -2300]
 inset = 4
 art = true
 picture = "gh-cracks-5040-w2"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
 rail = false
 material = "concrete.west"
 [[object]]
@@ -564,6 +567,7 @@ y = [-5000, -2300]
 inset = 4
 art = true
 picture = "gh-cracks-5040-w3"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
 rail = false
 material = "concrete.west"
 [[object]]          # the lit exit lamp over the north door (cam 0, Codex's source check: native

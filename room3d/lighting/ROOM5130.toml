@@ -1,0 +1,193 @@
+# Main lab trial: six green tank cores and the open north face of the white capsule.
+# The art's ceiling diffusers await owner geometry; cool ambient is provisional.
+inherit = "_MANSION"
+source = "ROOM5130"
+ambient = [0.105, 0.125, 0.145]
+exposure = 1.55
+fog = [0.000001, 0.019, 0.026, 0.030, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[override."light.3"]
+enabled = false
+
+[override."light.4"]
+enabled = false
+
+[override."light.5"]
+enabled = false
+
+[[light]]
+ref = "object.9.core.west"
+fixture_ref = "object.9"
+kind = "panel"
+at = [7500.0, -2200.0, 13000.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.9.core.east"
+fixture_ref = "object.9"
+kind = "panel"
+at = [9300.0, -2200.0, 13000.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.15.core.west"
+fixture_ref = "object.15"
+kind = "panel"
+at = [7500.0, -2200.0, 17500.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.15.core.east"
+fixture_ref = "object.15"
+kind = "panel"
+at = [9300.0, -2200.0, 17500.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.21.core.west"
+fixture_ref = "object.21"
+kind = "panel"
+at = [7500.0, -2200.0, 22300.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.21.core.east"
+fixture_ref = "object.21"
+kind = "panel"
+at = [9300.0, -2200.0, 22300.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.27.core.west"
+fixture_ref = "object.27"
+kind = "panel"
+at = [12100.0, -2200.0, 13000.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.27.core.east"
+fixture_ref = "object.27"
+kind = "panel"
+at = [13900.0, -2200.0, 13000.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.33.core.west"
+fixture_ref = "object.33"
+kind = "panel"
+at = [12100.0, -2200.0, 17500.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.33.core.east"
+fixture_ref = "object.33"
+kind = "panel"
+at = [13900.0, -2200.0, 17500.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.39.core.west"
+fixture_ref = "object.39"
+kind = "panel"
+at = [12100.0, -2200.0, 22300.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.39.core.east"
+fixture_ref = "object.39"
+kind = "panel"
+at = [13900.0, -2200.0, 22300.0]
+color = [0.48, 1.0, 0.69]
+intensity = 0.72
+range = 6300
+radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.49.core.north.0"
+fixture_ref = "object.49"
+kind = "panel"
+at = [10953.04347826087, -2600.0, 4857.850300836184]
+color = [1.0, 0.98, 0.83]
+intensity = 1.15
+range = 8000
+radius = 140
+flicker = 0.0
+
+[[light]]
+ref = "object.49.core.north.1"
+fixture_ref = "object.49"
+kind = "panel"
+at = [11600.0, -2600.0, 5040.0]
+color = [1.0, 0.98, 0.83]
+intensity = 1.15
+range = 8000
+radius = 140
+flicker = 0.0
+
+[[light]]
+ref = "object.49.core.north.2"
+fixture_ref = "object.49"
+kind = "panel"
+at = [12246.95652173913, -2600.0, 4857.850300836184]
+color = [1.0, 0.98, 0.83]
+intensity = 1.15
+range = 8000
+radius = 140
+flicker = 0.0

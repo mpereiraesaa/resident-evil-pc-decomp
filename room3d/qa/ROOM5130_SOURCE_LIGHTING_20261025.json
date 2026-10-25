@@ -1,0 +1,252 @@
+{
+  "status": "private source-bound trial; ceiling diffuser geometry and native review open",
+  "owner_obj_sha256": "242cf9510292ccfcf9dd2fdebbb1ef9cd192d04893bb49bb090e2e99294d14a3",
+  "owner_cameras_sha256": "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32",
+  "owner_reading_sha256": "030b14b9e95f9cfbaa8fd560a36a4b6a7e3d966931c5a4d7887c66ae99dd64db",
+  "profile_sha256": "c9ff99036e0b23f99715eeb9acfe434aa9bf843e0522a761222ca8082d054705",
+  "lights_sha256": "114a49370d06d653cfe01c3953c6ea4ae6d050dd607f805376b3bf72b54a1299",
+  "source_proof": [
+    {
+      "ref": "object.9.core.west",
+      "owner": "object.9",
+      "material": "glow.tank",
+      "triangle": 8698,
+      "surface": [
+        7760.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.9.core.east",
+      "owner": "object.9",
+      "material": "glow.tank",
+      "triangle": 8677,
+      "surface": [
+        9040.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.15.core.west",
+      "owner": "object.15",
+      "material": "glow.tank",
+      "triangle": 9218,
+      "surface": [
+        7760.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.15.core.east",
+      "owner": "object.15",
+      "material": "glow.tank",
+      "triangle": 9197,
+      "surface": [
+        9040.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.21.core.west",
+      "owner": "object.21",
+      "material": "glow.tank",
+      "triangle": 9738,
+      "surface": [
+        7760.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.21.core.east",
+      "owner": "object.21",
+      "material": "glow.tank",
+      "triangle": 9717,
+      "surface": [
+        9040.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.27.core.west",
+      "owner": "object.27",
+      "material": "glow.tank",
+      "triangle": 10258,
+      "surface": [
+        12360.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.27.core.east",
+      "owner": "object.27",
+      "material": "glow.tank",
+      "triangle": 10237,
+      "surface": [
+        13640.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.33.core.west",
+      "owner": "object.33",
+      "material": "glow.tank",
+      "triangle": 10778,
+      "surface": [
+        12360.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.33.core.east",
+      "owner": "object.33",
+      "material": "glow.tank",
+      "triangle": 10757,
+      "surface": [
+        13640.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.39.core.west",
+      "owner": "object.39",
+      "material": "glow.tank",
+      "triangle": 11298,
+      "surface": [
+        12360.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.39.core.east",
+      "owner": "object.39",
+      "material": "glow.tank",
+      "triangle": 11277,
+      "surface": [
+        13640.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.49.core.north.0",
+      "owner": "object.49",
+      "material": "glow.capsule",
+      "triangle": 13429,
+      "surface": [
+        11002.451558200817,
+        -2600.0,
+        4777.0622563974175
+      ],
+      "core_radius": 1145.3011801151022,
+      "source_offset": 94.69881988489783
+    },
+    {
+      "ref": "object.49.core.north.1",
+      "owner": "object.49",
+      "material": "glow.capsule",
+      "triangle": 13424,
+      "surface": [
+        11600.0,
+        -2600.0,
+        4933.0
+      ],
+      "core_radius": 1133.0,
+      "source_offset": 107.0
+    },
+    {
+      "ref": "object.49.core.north.2",
+      "owner": "object.49",
+      "material": "glow.capsule",
+      "triangle": 13420,
+      "surface": [
+        12197.548441799183,
+        -2600.0,
+        4777.0622563974175
+      ],
+      "core_radius": 1145.3011801151022,
+      "source_offset": 94.69881988489783
+    }
+  ],
+  "missing_fixture": "source RC5132/3 ceiling strips have no luminous OBJ face",
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC5130.pak",
+      "sha256": "c287fa0277f7dbbb1281e29fa0be95b58cb5b93c5b5e070fbfcc9fd0050ebad1"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5131.pak",
+      "sha256": "b9c4969ea47cc98229ef9df2da690ad160363eb1508aff4db667d0544ab80dcf"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5132.pak",
+      "sha256": "9123d9568c1471b91c1681c4314b2ec190411f58868947527da81d43cc54821a"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5133.pak",
+      "sha256": "ce70e5c313aaf63e8c09e24b02ea6d4c5ed715379f370f87fe9cf873e6c5ac44"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5134.pak",
+      "sha256": "573793c4ec3733b9fed8de351efb84fca7f57a56deef41222279628f9600c8ca"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5135.pak",
+      "sha256": "867f3745c4df88c2d3441c979cefe6e4b48418695825f410c120eed2c79aa877"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5136.pak",
+      "sha256": "2f15f3d48ffaa3cd503463d9974aa2042e41a63fc178dd5b744b9c70ab72e0a4"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5137.pak",
+      "sha256": "157b16915b00862e9a6dcb5daf33acc0a444bb3f7dd787af47ef34a5725e2ff6"
+    }
+  ]
+}

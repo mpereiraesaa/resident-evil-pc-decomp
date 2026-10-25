@@ -10,6 +10,7 @@
 room = "ROOM7120"
 title = "Terrace (return)"
 seed = 2180
+door_art = true       # camera 0 has a clear, nearly front-on view of the wood leaf
 # The plant's leaf clumps were lime blobs (the art's leaves behind it);
 # the forest's unseen parts tiled into a kaleidoscope: keep its own texture.
 unpainted = ["hedge"]
@@ -113,6 +114,7 @@ wall = "west"
 span = [26400, 28600]
 top = -3300
 material = "door"
+art_camera = 0
 [[window]]
 wall = "east"
 kind = "arch"
@@ -155,6 +157,34 @@ at = [22284, 23022]
 top = -5000
 radius = 220
 material = "stone"
+
+# Ivy hangs down both exposed sides of the tall white post, and spills across
+# the balustrade rail in cameras 0, 1 and 4. The main forest remains projected
+# from the source cameras: flattening it into a tiled material loses its trees.
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[22064, -5150, 23022], [22064, -4050, 22980], [22064, -2900, 23040], [22064, -1700, 23010], [22064, -450, 23050]]
+normal = [-1, 0, 0]
+spacing = 190
+leaf_length = 190
+material = "hedge"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[22284, -5150, 23242], [22240, -3950, 23242], [22320, -2700, 23242], [22265, -1500, 23242], [22300, -450, 23242]]
+normal = [0, 0, 1]
+spacing = 200
+leaf_length = 190
+material = "hedge"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[18600, -1060, 23150], [19500, -1060, 23150], [20500, -1060, 23150], [21500, -1060, 23150], [22150, -1060, 23150]]
+normal = [0, -1, 0]
+spacing = 180
+leaf_length = 190
+material = "hedge"
 
 [[light]]
 at = [21500, -3600, 26000]

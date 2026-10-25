@@ -10,14 +10,28 @@ window, blood on the wall and deck, and a pale garden below.
 
 This small reading pass enables a source-art leaf for the clear door in
 camera 0 and adds three physical ivy trails on the post and near rail. The
-forest stays on the existing camera projection; a whole-room static paint
+existing forest/projection setup is retained; a whole-room static paint
 conversion would reduce the forest to a repeated flat material.
 
-Pre-export checks: both TOML readings load, return sync is clean, twelve
-botanical tests pass, platform boundary and `git diff --check` pass.
+One paired offline pass: both exports have 17,982 triangles, 37,398 vertices
+and 29 audited objects. The door leaf has 100% source-art coverage. The
+projection assigned 1,149 of 13,207 pieces (7%) in each copy. Both no-render
+gates have the same 87 blockers, including these hard findings in parts that
+predate this candidate:
 
-Open gates: paired exports and geometry/paint audit; source/orbit views to
-check the ivy's depth, density and the door leaf; native Chris/Jill traversal,
-lighting and performance. The turned-over wicker chair, blood, scalloped
-roof edge, railing detail and distant forest have not been rebuilt or signed
-off. This is only a private source candidate.
+- `object.0` and `object.2` (balustrades): each crosses a wall plane by 130
+  room units; the audit limit is 120.
+- `object.4` (round table): paint-seam colour jump of 38/255 in orbit view 7.
+- `window.0` (arched window): four open edges, example at
+  `[24854, -2300, 20225]`.
+
+The added ivy objects `object.6`–`object.8` have no hard findings. Both TOML
+readings load, return sync is clean, twelve botanical tests pass, and the
+platform-boundary and `git diff --check` checks pass.
+
+Open gates: correct the four hard findings, then run source/orbit views to
+check ivy depth/density and the door, native Chris/Jill traversal, lighting,
+performance, and eventual main merge/preview companions. The overturned
+wicker chair, blood, scalloped roof edge, railing detail and distant forest
+have not been rebuilt or signed off. This private candidate is held; it is
+not a room sign-off or an installed room.

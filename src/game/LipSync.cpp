@@ -222,9 +222,12 @@ int ChooseSpeaker(const Candidate* c, int n)
 {
     std::lock_guard<std::mutex> lock(s_lock);
     if (!s_active || !s_line.ready || n <= 0) return -1;
-    if (s_line.speakerChosen)
+    if (s_line.speakerChosen) {
+        // the line stays with its speaker; off screen, nobody else takes it
         for (int i = 0; i < n; ++i)
             if (c[i].key == s_line.speaker) return i;
+        return -1;
+    }
     // 1) the table; 2) the voice's sex, nearest the middle of the view
     // (angle off the view axis, then distance); 3) anybody, the same way.
     auto table = s_table.find(s_line.name);
@@ -252,6 +255,12 @@ int ChooseSpeaker(const Candidate* c, int n)
 
 float JawAngle(const void* key)
 {
+    // review switch: RE1_LIP_SYNC_OPEN=0..1 holds every jaw open that much
+    static const float forced = [] {
+        const char* e = std::getenv("RE1_LIP_SYNC_OPEN");
+        return e && e[0] ? std::min(1.0f, std::max(0.0f, (float)atof(e))) : -1.0f;
+    }();
+    if (forced >= 0.0f) return forced * kJawMaxRadians;
     std::lock_guard<std::mutex> lock(s_lock);
     if (!s_active || !s_line.ready || !s_line.speakerChosen || key != s_line.speaker) return 0.0f;
     const std::vector<float>& open = s_line.analysis.open;

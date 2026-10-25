@@ -70,8 +70,47 @@ class SkinFile(unittest.TestCase):
         self.assertEqual(tris, 4)
         self.assertEqual(sum(s["triangles"] for s in info["submeshes"]), 4)
 
+    def test_virtual_jaw_writes_version_2_with_an_opening_axis(self):
+        gr, emd = self.tetra()
+        gr["meshes"][0]["J"][:, 1] = 2                          # second influence: the jaw
+        # a jaw on joint 1 (origin at PSX (10, -200, 5)); the chin is 50 in front
+        # of the hinge (PSX +z) and must move down (PSX +y) for a positive angle
+        pivot, chin = np.array([10.0, -210.0, 5.0]), np.array([10.0, -210.0, 55.0])
+        for axis in ([1.0, 0, 0], [-1.0, 0, 0]):
+            gr["virtual"] = [dict(parent=1, kind=1, pivot=pivot, axis=np.array(axis), probe=chin)]
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "x.r1skin"
+                p.write_r1skin(gr, emd, path)
+                b = path.read_bytes()
+            self.assertEqual(b[:8], b"R1SKIN02")
+            joints, table, subs, virtual = struct.unpack_from("<IIII", b, 8)
+            self.assertEqual((joints, subs, virtual), (2, 2, 1))
+            L = np.frombuffer(b, "<f4", 36, 24).reshape(3, 3, 4)
+            np.testing.assert_allclose(L[2], L[1])                 # the jaw binds like its parent
+            o = 24 + 3 * 48
+            parent, kind = struct.unpack_from("<II", b, o)
+            hinge = np.frombuffer(b, "<f4", 6, o + 8)
+            self.assertEqual((parent, kind), (1, 1))
+            A, t = L[1][:, :3], L[1][:, 3]
+            np.testing.assert_allclose(hinge[:3], A @ pivot + t, atol=1e-4)
+            local_chin, down = A @ chin + t, A @ np.array([0.0, 1.0, 0.0])
+            moved = p.rotate_about(local_chin, hinge[:3], hinge[3:], 0.2)
+            self.assertGreater((moved - local_chin) @ down, 5.0)   # either input axis: opens downwards
+            o += 32
+            for _ in range(subs):
+                _, _, nv, nt = struct.unpack_from("<IIII", b, o)
+                rec = np.frombuffer(b, np.uint8, nv * 52, o + 16).reshape(nv, 52)
+                self.assertTrue((rec[:, 32:36] < joints + virtual).all())
+                o += 16 + nv * 52 + nt * 6
+            self.assertEqual(o, len(b))
 
-@unittest.skipUnless(EMD.exists(), "original assets not present")
+    def test_rotate_about_turns_right_handed_about_the_line(self):
+        q = p.rotate_about(np.array([0.0, 0, 1]), np.zeros(3), np.array([1.0, 0, 0]), np.pi / 2)
+        np.testing.assert_allclose(q, [0, -1, 0], atol=1e-12)
+        q = p.rotate_about(np.array([5.0, 2, 1]), np.array([5.0, 2, 0]), np.array([1.0, 0, 0]), np.pi)
+        np.testing.assert_allclose(q, [5, 2, -1], atol=1e-12)
+
+
 class TextureSeams(unittest.TestCase):
     """Texture borders on the welded body: split along contrasting islands,
     stray patches absorbed. A 10x10 plate of 20-unit cells, part 0 with two
@@ -138,6 +177,7 @@ class TextureSeams(unittest.TestCase):
         self.assertTrue(np.all(ft[fc[:, 0] < 70] == 0))
 
 
+@unittest.skipUnless(EMD.exists(), "original assets not present")
 class OriginalModel(unittest.TestCase):
     def test_zombie_parts_skeleton_and_bind_spread(self):
         e = p.Emd(EMD)

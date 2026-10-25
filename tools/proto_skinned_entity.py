@@ -1178,6 +1178,14 @@ def game_ready_item(gr, R, T, rows, clay_colour=None):
     return (tris, nrm, uvs, np.zeros_like(tris), True)
 
 
+def rotate_about(p, pivot, axis, angle):
+    """p turned by angle (radians, right-handed) about the line through
+    pivot along the unit axis (Rodrigues)."""
+    v = p - pivot
+    c, s_ = np.cos(angle), np.sin(angle)
+    return pivot + v * c + np.cross(axis, v) * s_ + axis * (axis @ v) * (1 - c)
+
+
 def write_r1skin(gr, emd, path):
     """Binary skinned replacement for the engine (little endian):
       'R1SKIN01', u32 joints, u32 tmd_table_offset (file offset of the TMD
@@ -1186,7 +1194,13 @@ def write_r1skin(gr, emd, path):
       PSX coordinates to that joint's engine-local coordinates (y flipped);
       per submesh: u32 part, u32 element (texture source), u32 vertices,
       u32 triangles; vertices: pos[3] normal[3] (bind PSX), uv[2] (engine
-      convention), joints[4] (u8), weights[4] (float); u16 indices."""
+      convention), joints[4] (u8), weights[4] (float); u16 indices.
+    With virtual joints (gr["virtual"]: the sculpted jaw) the file is
+    'R1SKIN02': a u32 virtual count follows the submesh count, the virtual
+    joints' L (their parent's) follow the joints', then per virtual joint u32
+    parent, u32 kind, pivot[3], axis[3] in the parent's engine-local frame,
+    the axis turned so a positive angle moves the probe (the chin) down.
+    Virtual joint k is joint index J + k in the vertex weights."""
     import struct as st
     J = emd.joint_count
     L = []
@@ -1195,6 +1209,16 @@ def write_r1skin(gr, emd, path):
         Rj, Tj = gr["bindR"][j], gr["bindT"][j]
         A = Fm @ Rj.T
         L.append(np.hstack([A, (-A @ Tj)[:, None]]))
+    virtual = []
+    for v in gr.get("virtual", ()):
+        A, b = L[v["parent"]][:, :3], L[v["parent"]][:, 3]
+        pivot, axis, probe = A @ v["pivot"] + b, A @ v["axis"], A @ v["probe"] + b
+        axis = axis / np.linalg.norm(axis)
+        down = A @ np.array([0.0, 1.0, 0.0])        # PSX y points down
+        moved = rotate_about(probe, pivot, axis, 0.1)
+        if (moved - probe) @ down < 0:
+            axis = -axis
+        virtual.append((v["parent"], v["kind"], pivot, axis))
     subs = []
     for m in gr["meshes"]:
         for row in sorted(set(m["face_row"].tolist())):
@@ -1216,10 +1240,17 @@ def write_r1skin(gr, emd, path):
                 index.append(tri[::-1])           # TMD winding (negative volume in PSX coords; verified in game)
             subs.append((src, verts, np.array(index, np.uint16), m))
     with open(path, "wb") as f:
-        f.write(b"R1SKIN01")
+        f.write(b"R1SKIN02" if virtual else b"R1SKIN01")
         f.write(st.pack("<III", J, emd.tmd + 12, len(subs)))
+        if virtual:
+            f.write(st.pack("<I", len(virtual)))
         for j in range(J):
             f.write(np.asarray(L[j], "<f4").tobytes())
+        for parent, _, _, _ in virtual:
+            f.write(np.asarray(L[parent], "<f4").tobytes())
+        for parent, kind, pivot, axis in virtual:
+            f.write(st.pack("<II", parent, kind))
+            f.write(np.asarray(list(pivot) + list(axis), "<f4").tobytes())
         for (part, elem), verts, index, m in subs:
             if len(verts) > 65535:
                 raise ValueError("submesh too large")

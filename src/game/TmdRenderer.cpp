@@ -112,10 +112,11 @@ struct TmdDrawEntry {
     int   objIndex;    // embedded CMarniViewport2 index (slot-owned entries)
     int   depth;       // original OT depth (gte t[2] >> shift); kept for
                        // reference - ordering is per-triangle, see FlushTmdObjects
-    const void* entity; // port-only: the Entity render_entity was queuing (NULL otherwise)
 };
 
-// The entity render_entity is queuing right now (see TmdDrawEntry::entity).
+// Port-only: the Entity render_entity was queuing for each queue slot (NULL
+// otherwise), beside the queue so TmdDrawEntry keeps its pinned size; the
+// skinned path reads it (LipSync's speaker).
 static const void* s_queueEntity = NULL;
 
 // Lighting state AS OF QUEUE TIME, one record per queue slot. Unlike the
@@ -145,6 +146,7 @@ struct TmdLightState {
 static_assert(sizeof(TmdDrawEntry) == 20, "TmdDrawEntry must stay 20 bytes");
 
 static TmdDrawEntry  g_tmdQueue[TMD_MAX_QUEUE];
+static const void*   g_tmdQueueEntity[TMD_MAX_QUEUE];
 static int           g_tmdQueueCount = 0;
 static TmdLightState* g_tmdLight = NULL;   // TMD_MAX_QUEUE records, heap, never freed
 
@@ -454,7 +456,7 @@ void TmdQueueObject(void* objData, int depth)
     e->elem     = slotBase + objIndex * 0x4C;
     e->objIndex = objIndex;
     e->depth    = depth;
-    e->entity   = s_queueEntity;
+    g_tmdQueueEntity[idx] = s_queueEntity;
 
     // Latch the light state for this object (see the note on TmdLightState).
     TmdLightState* ls = &g_tmdLight[idx];
@@ -489,7 +491,7 @@ void TmdQueueComplexObject(void* objData, void* elem, int depth)
     e->elem     = (BYTE*)elem;
     e->objIndex = 0;
     e->depth    = depth;
-    e->entity   = s_queueEntity;
+    g_tmdQueueEntity[idx] = s_queueEntity;
 
     TmdLightState* ls = &g_tmdLight[idx];
     const float* lights = (const float*)g_d3dLightData;
@@ -795,7 +797,7 @@ void FlushTmdObjects(float poseAlpha)
                     skinDraws.emplace_back();
                     d = &skinDraws.back();
                     d->asset = member.asset; d->group = member.group; d->lightEntry = i;
-                    d->entity = e->entity;
+                    d->entity = g_tmdQueueEntity[i];
                     d->have = 0; d->ready = false; d->bad = false;
                     memset(d->tex, 0, sizeof(d->tex));
                 }

@@ -96,6 +96,11 @@ static void TestSpeaker()
     // the choice sticks for the line, even when the order changes
     LipSync::Candidate swapped[2] = {c[1], c[0]};
     assert(LipSync::ChooseSpeaker(swapped, 2) == 0);
+    // off screen (a camera cut), the line is nobody else's
+    LipSync::Candidate others[1] = {c[0]};
+    assert(LipSync::ChooseSpeaker(others, 1) == -1);
+    assert(LipSync::JawAngle(&chris) == 0.0f);
+    assert(LipSync::ChooseSpeaker(c, 3) == 1);
     // a man's line: the man nearest the middle; Barry behind the camera never speaks
     line.pitchHz = 120.0f;
     LipSync::TestStart("v001_02", line);

@@ -8,7 +8,8 @@
 // this frame that have a jaw: a line listed in <RE1_HD_MODELS_DIR>/
 // voice_speakers.txt ("v001_01 em1021") goes to that model; otherwise a
 // woman's or a man's model by the pitch, nearest the middle of the view.
-// The choice sticks for the whole line. RE1_LIP_SYNC=0 turns it off.
+// The choice sticks for the whole line (off screen, nobody else speaks it). RE1_LIP_SYNC=0 turns it off;
+// RE1_LIP_SYNC_OPEN=0..1 holds every jaw open (for reviews).
 #pragma once
 
 #include <vector>

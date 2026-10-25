@@ -73,7 +73,13 @@ in camera 4 versus the 23-sample occluded trial. Cameras 0/1 changed under
 images, revised native mean RGB is within roughly 0.89–1.14× by channel.
 The exposed lamp ends and wall pools are visible in full-size captures.
 
+Jill's paired native run also passed 46/46 with six fixed cameras and four
+free captures. Its fixed-camera mean RGB ratios to the original art are the
+same to two decimals as Chris's; the cached lighting rig prepared in 83.4 ms.
+Twelve full textures streamed without failure in 1,813.1 ms with maximum
+reported tick 6.37 ms. These are bounded smoke/performance checks and do not
+assert items, saves or story state.
+
 The oversized-looking lamp disks in close shots, wet-floor/actor compositing
-and exact source-detail fit are still visual holds. Jill's paired native run,
-settled frame timing, owner publication SHA check and installation remain
-open; the Chris smoke test does not assert items, saves or story state.
+and exact source-detail fit remain visual holds. Owner publication SHA check,
+settled frame timing and installation remain open.

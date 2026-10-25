@@ -81,6 +81,11 @@ material = "brass.frame"
 texture = "gilt-frame"
 tile = 900
 gain = 0.75
+[[exemplar]]
+material = "carpet.rug"
+texture = "keeper-rug-10e0-v1"
+tile = 6900
+gain = 0.65
 unpainted = ["hedge"]
 
 [shell]
@@ -128,11 +133,9 @@ material = "door"
 
 [[object]]
 kind = "rug"
-box = [2900, 3400, 9300, 10300]
+box = [2650, 3150, 9550, 10550]
 material = "carpet.rug"
-border = 250
-border_material = "border.rug"
-art_light = true
+art = false  # Rectification smears the tableware over the floral field.
 
 [[object]]          # dark chimney piece on the west wall (block 2)
 kind = "fireplace"

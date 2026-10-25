@@ -182,3 +182,17 @@ lamp, barrel, door and wall coverage. The exact paired light cache hit
 streamed without failure. This clears the two Jill room walks; Chris on the
 V13 mesh, item/story interactions, the remaining close orbit views and a
 quiet settled frame-time check are still open.
+
+The matching V13 Chris source and return walks each reached 16/16 fixed and
+16/16 modern waypoints with zero divergence, findings, void frames or mesh
+errors (`build/1180-material-review/item-box-v13/qa-chris-pair`). The exact
+two-light cache loaded, and both room loads streamed all seven full textures
+with zero failures. The contact sheets show the item box and surrounding
+layout throughout the route. However, in ROOM1180 modern waypoint views 14
+and 15, Chris's hair appears saturated red and his face and vest much paler
+than in the fixed view and earlier modern waypoints. The right and front
+modern views show it most clearly; the left close view stays dark. This
+camera-dependent actor colour needs a lighting review before visual sign-off.
+The automated route report cannot detect that colour issue. Item/story
+interactions, the remaining close orbit views and settled frame-time check
+are also open; nothing is installed in the play folder.

@@ -1,0 +1,99 @@
+{
+ "status": "installed (owner-lit by Claude at the user's request); 7 sources on the room's modelled glow fittings",
+ "room": "ROOM4110/ROOM4111",
+ "profile": "room3d/lighting/ROOM4110.toml",
+ "profile_sha256": "ebf07c33000fed25326af47a016f6afdf351da2cfb5d29b53ad54ccbbe72e54f",
+ "sources": 7,
+ "files": {
+  "build/room3d-playtest/mods/Stage4/room4110.lights": "6c3c5b1e3edcf2c9650a0ad5da4c72ddcfae63ee59eaba98646e60385356bcad",
+  "build/room3d-playtest/mods/Stage4/room4110.lighting.json": "0f863f892d9a30c8ac3472249a3bd09aba5e6daac81d4b52bcb152cf94df90c2",
+  "build/room3d-playtest/mods/Stage4/room4111.lights": "6c3c5b1e3edcf2c9650a0ad5da4c72ddcfae63ee59eaba98646e60385356bcad",
+  "build/room3d-playtest/mods/Stage4/room4111.lighting.json": "0f863f892d9a30c8ac3472249a3bd09aba5e6daac81d4b52bcb152cf94df90c2",
+  "build/room3d-playtest/lighting-cache/room-v1-39d12cb6-be0f71e1.bin": "3bb89c1f810f92788f62473924ac3ddaf9b519078174a26d6d3ed072138b66f5"
+ },
+ "preimage": "no .lights/.lighting.json existed for room4110/4111; cache file new",
+ "owner_obj_sha256": "c71d439e55ae3bdd9550121858fb7440630c11ee2470f5649bc4ef2d9dd5b3b5",
+ "executable_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "17/17",
+   "final_presented": "p50 4.78 p95 32.88 p99 33.57 max 34.80, over25ms 61/122"
+  },
+  "jill": {
+   "commands": "17/17",
+   "final_presented": "p50 16.32 p95 20.16 p99 21.06 max 21.82, over25ms 0/121"
+  },
+  "note": "The reviews' final presented window may have overlapped the publish suite's CPU load. The lit walks' frame profiles were p50 1.9-2.3 ms, p95 4.9-6.6 ms. No performance acceptance is claimed; Codex's timed FPS check is still to come."
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    47.6,
+    48.0,
+    37.1
+   ],
+   "original_stage7": [
+    64.7,
+    68.6,
+    52.5
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    56.7,
+    57.5,
+    47.5
+   ],
+   "original_stage7": [
+    74.7,
+    79.6,
+    62.1
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    57.4,
+    61.7,
+    47.2
+   ],
+   "original_stage7": [
+    91.3,
+    97.6,
+    78.1
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    49.5,
+    49.6,
+    36.7
+   ],
+   "original_stage7": [
+    50.1,
+    50.9,
+    39.2
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    49.5,
+    49.6,
+    36.7
+   ],
+   "original_stage7": [
+    50.1,
+    50.9,
+    39.1
+   ]
+  }
+ ],
+ "walks": "lit QA walks in Claude's prefix 5 with the trial cache: Chris 19/19 and Jill 19/19 waypoints (fixed and modern), 0 findings, 0 void frames",
+ "review": "Chris and Jill native fixed-view reviews of all 5 cameras passed; full-size frames compared with the original camera art (revcheck); hue matches in every camera, no black leaks or shadow wedges seen",
+ "limits": "cams 0-2 read darker than the art (0.63-0.76): the floor shows darker and greyer than the art's pale green, a floor tone question; cam 2's art does not register with the room up at the ceiling"
+}

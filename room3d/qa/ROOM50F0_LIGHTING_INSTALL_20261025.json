@@ -1,0 +1,138 @@
+{
+ "status": "installed (owner-lit by Claude at the user's request); 15 sources on the room's modelled glow fittings",
+ "room": "ROOM50F0/ROOM50F1",
+ "profile": "room3d/lighting/ROOM50F0.toml",
+ "profile_sha256": "7c52aa9f89446786a53686e1f7dcd3491e8b8c14994c534d008ea1c83fcf2d31",
+ "sources": 15,
+ "files": {
+  "build/room3d-playtest/mods/Stage5/room50f0.lights": "f47dcf58c694ed4f3683824953a21e483a6f3fb6f3cb8e8b040a152af8d039d9",
+  "build/room3d-playtest/mods/Stage5/room50f0.lighting.json": "adeb156a2690ce207619a960bda8e6dbae80d08b4088a82b3fb01b560b1748b3",
+  "build/room3d-playtest/mods/Stage5/room50f1.lights": "f47dcf58c694ed4f3683824953a21e483a6f3fb6f3cb8e8b040a152af8d039d9",
+  "build/room3d-playtest/mods/Stage5/room50f1.lighting.json": "adeb156a2690ce207619a960bda8e6dbae80d08b4088a82b3fb01b560b1748b3",
+  "build/room3d-playtest/lighting-cache/room-v1-7e4710c0-e3607f9e.bin": "066dd3dbcf45147a1e491e682d32918f2204e23247a7754cc16874f4315acdbd"
+ },
+ "preimage": "no .lights/.lighting.json existed for room50f0/50f1; cache file new",
+ "owner_obj_sha256": "8dbd8943449b24a4050297fe36443a625d1dc1bc9003126545dc6636c532ba4d",
+ "executable_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "26/26",
+   "final_presented": "p50 1.59 p95 33.03 p99 33.17 max 34.47, over25ms 61/122"
+  },
+  "jill": {
+   "commands": "26/26",
+   "final_presented": "p50 0.64 p95 33.03 p99 33.13 max 36.41, over25ms 61/122"
+  },
+  "note": "The reviews' final presented window ran while the publish suite loaded the CPU (llvmpipe, 8 threads): over25 61/122 there. The lit walks' frame profiles were p50 1.8-2.1 ms, p95 8-13 ms. No performance acceptance is claimed; Codex's timed FPS check is still to come."
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    38.6,
+    24.6,
+    12.2
+   ],
+   "original_stage7": [
+    40.2,
+    19.9,
+    7.5
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    33.7,
+    19.7,
+    8.7
+   ],
+   "original_stage7": [
+    52.9,
+    24.1,
+    6.0
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    24.2,
+    12.6,
+    5.2
+   ],
+   "original_stage7": [
+    52.0,
+    20.5,
+    8.1
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    55.1,
+    31.8,
+    16.2
+   ],
+   "original_stage7": [
+    50.8,
+    25.7,
+    7.3
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    55.6,
+    32.1,
+    13.3
+   ],
+   "original_stage7": [
+    70.8,
+    37.7,
+    14.9
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    51.8,
+    28.8,
+    11.2
+   ],
+   "original_stage7": [
+    64.8,
+    27.8,
+    7.6
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    42.9,
+    22.6,
+    9.3
+   ],
+   "original_stage7": [
+    56.8,
+    30.3,
+    11.5
+   ]
+  },
+  {
+   "camera": 7,
+   "native": [
+    45.3,
+    23.4,
+    7.9
+   ],
+   "original_stage7": [
+    42.5,
+    19.6,
+    6.3
+   ]
+  }
+ ],
+ "walks": "lit QA walks in Claude's prefix 5 with the trial cache: Chris 47/47 and Jill 47/47 waypoints (fixed and modern), 0 findings, 0 void frames",
+ "review": "Chris and Jill native fixed-view reviews of all 8 cameras passed; full-size frames compared with the original camera art (revcheck); no black leaks or shadow wedges seen",
+ "limits": "cams 1, 2 and 6 read darker than the art (red ratio 0.47-0.76); the remaining blue excess comes from neutral grey cage/steel surfaces, a material question; native frames are wider than the art, so means include darker margins"
+}

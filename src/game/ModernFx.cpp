@@ -98,9 +98,6 @@ Stats s_stats = {};
 void (*s_casingLanded)(const float p[3], bool shell, float speed) = nullptr;
 bool (*s_bodyLocator)(Entity* ent, float p[3]) = nullptr;
 
-struct Beam { V3 a, b; bool alive; };
-Beam s_beam = {};
-float s_unitsPerPixel = 0, s_nearZ = 1;
 
 struct PendingPool { Entity* ent; int color; float floorY, at; bool alive; };
 PendingPool s_pools[16];
@@ -419,7 +416,6 @@ void ClearAll() {
     for (auto& d : s_decals) d.alive = false;
     for (auto& e : s_emit) e.alive = false;
     for (auto& q : s_pools) q.alive = false;
-    s_beam.alive = false;
     s_stats = {};
 }
 
@@ -936,13 +932,6 @@ void Dust(const float p[3], const float n[3], float power) {
     }
 }
 
-void Laser(const float from[3], const float to[3]) {
-    if (!Enabled()) return;
-    s_beam = {{from[0], from[1], from[2]}, {to[0], to[1], to[2]}, true};
-}
-
-void SetPixelScale(float unitsPerPixel, float nearZ) { s_unitsPerPixel = unitsPerPixel; s_nearZ = nearZ; }
-
 // ----------------------------------------------------------------- collect --
 void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
     if (!Enabled()) return;
@@ -952,47 +941,6 @@ void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
     auto viewDir = [&](V3 v) { return V3{A[0] * v.x + A[1] * v.y + A[2] * v.z,
                                          A[3] * v.x + A[4] * v.y + A[5] * v.z,
                                          A[6] * v.x + A[7] * v.y + A[8] * v.z}; };
-    if (s_beam.alive && s_unitsPerPixel > 0) {
-        s_beam.alive = false;
-        V3 a = view(s_beam.a), b = view(s_beam.b);
-        const float zMin = s_nearZ * 1.05f;
-        if (b.z > zMin) {
-            if (a.z < zMin) a = b + (a - b) * ((b.z - zMin) / (b.z - a.z));
-            // the dot sits just off the surface, toward the eye
-            V3 dot = b * (1 - 6.0f / b.z);
-            const float sa[2] = {a.x / a.z, a.y / a.z}, sb[2] = {dot.x / dot.z, dot.y / dot.z};
-            float ex = sb[0] - sa[0], ey = sb[1] - sa[1];
-            const float el = std::sqrt(ex * ex + ey * ey);
-            float uv[4][2];
-            CellUV(kGlow, uv);
-            const float uc = 0.5f * (uv[0][0] + uv[1][0]), v0 = uv[0][1], v1 = uv[2][1];
-            if (el > 1e-6f) {
-                ex /= el; ey /= el;
-                const float wa = 1.6f * s_unitsPerPixel * a.z, wb = 1.6f * s_unitsPerPixel * dot.z;
-                const V3 na = {-ey * wa, ex * wa, 0}, nb = {-ey * wb, ex * wb, 0};
-                const V3 corners[4] = {a - na, dot - nb, dot + nb, a + na};
-                ViewQuad vq;
-                for (int k = 0; k < 4; ++k) { vq.v[k][0] = corners[k].x; vq.v[k][1] = corners[k].y; vq.v[k][2] = corners[k].z; }
-                vq.uv[0][0] = vq.uv[1][0] = vq.uv[2][0] = vq.uv[3][0] = uc;
-                vq.uv[0][1] = vq.uv[1][1] = v0; vq.uv[2][1] = vq.uv[3][1] = v1;
-                vq.rgba[0] = 0.55f; vq.rgba[1] = 0.04f; vq.rgba[2] = 0.03f; vq.rgba[3] = 1;
-                vq.blend = kAdd;
-                out.push_back(vq);
-            }
-            // dot: a red halo and a hot core, pixel-sized at any distance
-            const float sizes[2] = {11, 3.5f}, rgb[2][3] = {{0.8f, 0.05f, 0.03f}, {1.0f, 0.55f, 0.45f}};
-            for (int k = 0; k < 2; ++k) {
-                const float h = 0.5f * sizes[k] * s_unitsPerPixel * dot.z;
-                const V3 c[4] = {dot + V3{-h, -h, 0}, dot + V3{h, -h, 0}, dot + V3{h, h, 0}, dot + V3{-h, h, 0}};
-                ViewQuad vq;
-                for (int i = 0; i < 4; ++i) { vq.v[i][0] = c[i].x; vq.v[i][1] = c[i].y; vq.v[i][2] = c[i].z; }
-                CellUV(kGlow, vq.uv);
-                vq.rgba[0] = rgb[k][0]; vq.rgba[1] = rgb[k][1]; vq.rgba[2] = rgb[k][2]; vq.rgba[3] = 1;
-                vq.blend = kAdd;
-                out.push_back(vq);
-            }
-        }
-    }
     for (const auto& q : s_parts) {
         if (!q.alive) continue;
         float t = q.age / q.life;

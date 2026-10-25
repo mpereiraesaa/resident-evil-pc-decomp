@@ -16,6 +16,7 @@
 #include <cstdint>
 
 extern bool ModernCamera_Active(void);
+extern bool ModernCamera_Cutscene(void);
 extern bool ModernCamera_GetView(float from[3], float to[3]);
 extern void ModernCamera_Kick(float up, float side);
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
@@ -128,7 +129,7 @@ Hit Trace(Vec3 origin, Vec3 dir, float limit, bool keepPose=false) {
 }
 
 bool ModernAim_Active(void) {
-    return ModernCamera_Active() &&
+    return ModernCamera_Active() && !ModernCamera_Cutscene() &&
         // Only the normal player controller owns aim. Grab/hit animations
         // own their paired heading and must receive the original escape input.
         (g_PlayerDpadHeld&0x100) && PlayerControlsAim() &&
@@ -465,21 +466,13 @@ void ModernAim_DrawReticle(void) {
     if (!ModernAim_Active()) return;
     if (ModernReticle::Enabled()) {
         // The renderer draws the reticle where this point projects (the
-        // camera's centre ray), and the laser runs from the muzzle to it.
+        // camera's centre ray).
         unsigned int weapon=g_playerEntity.equippedWeaponId;
         Vec3 muzzle,direction;float limit;Hit sight={NULL,0,-1};
         if (!FireRay(weapon,&muzzle,&direction,&limit,&sight)) return;
         Vec3 point=muzzle+direction*(limit-20.0f);
         float p[3]={point.x,point.y,point.z};
         ModernReticle::Aim(weapon,p,sight.enemy!=NULL,(g_playerEntity.directionAngle&4095)*(2*kPi/4096),s_pitch);
-        if (ModernReticle::LaserEnabled() && weapon!=6) {
-            // the beam stops on whatever blocks the barrel (a door frame
-            // between the gun and the reticle point takes the round too)
-            Hit block=Trace(muzzle,direction,limit,true);
-            Vec3 end=muzzle+direction*(block.distance<limit-20.0f ? block.distance : limit-20.0f);
-            float from[3]={muzzle.x,muzzle.y,muzzle.z},to[3]={end.x,end.y,end.z};
-            ModernFx::Laser(from,to);
-        }
         return;
     }
     // Game-space centre agrees with the modern camera's centre ray in both

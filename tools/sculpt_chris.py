@@ -54,24 +54,40 @@ OG_FACE_TEXELS = {
 # character's own page (as OG_FACE_TEXELS) and whether its hands and gear
 # have been mapped (HAND_PAINT / GEAR_REGIONS are Chris's; the others keep the
 # welded hands and plain body until theirs are measured). "eyeR" is the
-# character's right eye (left in the image).
+# character's right eye (left in the image). "overlay": original gear
+# triangles of a part kept crisp over the welded body (gear_overlay);
+# blink=False: no eyelids (Wesker's painted sunglasses).
 CHARACTERS = {
+    # face: "sculpt" grafts the reference head's relief (sculpt_face); the
+    # others keep the original head, smoothed and rigged (rig_original_face)
     "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
-                   texels=OG_FACE_TEXELS, hands=True, gear=True),
+                   texels=OG_FACE_TEXELS, hands=True, gear=True, face="sculpt"),
     # Jill (player and story model share the page layout)
-    "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False, texels={
+    "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False,
+                   overlay=dict(part=0, max_lum=0.35, blue=0.02), texels={
         "eyeR": (90, 105), "eyeL": (225, 105), "nose": (160, 200), "mouthR": (120, 262),
-        "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)}),
+        "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)},
+        eyes=(dict(corners=((57, 104), (126, 113)), lash=85, top=96, bottom=118, skin=79),
+              dict(corners=((188, 111), (253, 104)), lash=86, top=96, bottom=118, skin=80))),
     "em1022": dict(reference="pl02", head_mat="skin_face", inner=(), hands=False, gear=False, texels={   # Barry
         "eyeR": (104, 288), "eyeL": (232, 288), "nose": (169, 363), "mouthR": (129, 418),
-        "mouthL": (209, 418), "mouth": (169, 418), "chin": (169, 490), "ear": (412, 306)}),
+        "mouthL": (209, 418), "mouth": (169, 418), "chin": (169, 490), "ear": (412, 306)},
+        eyes=(dict(corners=((80, 288), (129, 290)), lash=278, top=282, bottom=296, skin=275),
+              dict(corners=((210, 290), (262, 290)), lash=278, top=281, bottom=297, skin=275))),
     "em1023": dict(reference="pl03", head_mat="face", inner=(), hands=False, gear=False, texels={       # Rebecca
         "eyeR": (85, 311), "eyeL": (224, 311), "nose": (155, 390), "mouthR": (112, 452),
-        "mouthL": (200, 452), "mouth": (155, 452), "chin": (155, 510), "ear": (400, 360)}),
-    "em1024": dict(reference="pl04", head_mat="face", inner=("teeth", "tang", "throat"), hands=False, gear=False, texels={       # Wesker
+        "mouthL": (200, 452), "mouth": (155, 452), "chin": (155, 510), "ear": (400, 360)},
+        eyes=(dict(corners=((50, 315), (119, 320)), lash=292, top=301, bottom=324, skin=287),
+              dict(corners=((190, 316), (262, 315)), lash=292, top=301, bottom=324, skin=287))),
+    "em1024": dict(reference="pl04", head_mat="face", inner=("teeth", "tang", "throat"), hands=False, gear=False,
+                   blink=False, texels={       # Wesker (sunglasses painted over his eyes: no blinking)
         "eyeR": (70, 176), "eyeL": (175, 176), "nose": (122, 246), "mouthR": (82, 283),
         "mouthL": (165, 283), "mouth": (122, 283), "chin": (122, 351), "ear": (305, 201)}),
 }
+# eyes: each painted eye's opening in page px - its corners, the apex
+# heights (at the corners' middle) of the lash line's top, of the opening's
+# top and bottom, and the top of the clean lid skin above the lashes (the
+# closed lid's paint); the curves run through both corners (eyelid_curtains)
 # models that share a page layout with one above (same triangle counts and art)
 CHARACTERS["em1020"] = dict(CHARACTERS["char10"], hands=False, gear=False)   # Chris's story model
 CHARACTERS["em1021"] = CHARACTERS["char11"]   # Jill's story model
@@ -488,7 +504,7 @@ def refine(V, F, mark, attrs=()):
     return (np.vstack(newV), np.array(out, np.int64), [np.vstack(l) for l in new_attr], np.array(parent))
 
 
-def paint_mesh(V, F, dirs, source, levels=2, attrs=()):
+def paint_mesh(V, F, dirs, source, levels=2, attrs=(), lift=None):
     """Engine UVs for a new surface from the original part it replaces.
 
     Each vertex is cast along its smoothed normal onto the original
@@ -496,10 +512,16 @@ def paint_mesh(V, F, dirs, source, levels=2, attrs=()):
     (levels times) so the island borders get crisp; a face still spanning
     islands takes the island hit by its centre and extends that triangle's
     planar mapping to its other corners (the original pages are painted past
-    their island borders), limited so it cannot run away. Returns the refined
-    V, F, per-corner UVs, source triangle per face, refined attrs."""
+    their island borders), limited so it cannot run away. A vertex with a
+    `lift` casts from that far out along its direction instead (the
+    frontmost original surface: what the original shows from there).
+    Returns the refined V, F, per-corner UVs, source triangle per face,
+    refined attrs."""
+    lift = np.zeros(len(V)) if lift is None else lift
+    attrs = (lift[:, None],) + tuple(attrs)
+    origin = lambda: V + dirs * attrs[0]
     for _ in range(levels):
-        vt, _ = source.cast(V, dirs)
+        vt, _ = source.cast(origin(), dirs)
         isl = source.islands[vt][F]
         mark = ~((isl[:, 0] == isl[:, 1]) & (isl[:, 1] == isl[:, 2]))
         if not mark.any():
@@ -507,8 +529,8 @@ def paint_mesh(V, F, dirs, source, levels=2, attrs=()):
         V, F, extra, _ = refine(V, F, mark, (dirs,) + tuple(attrs))
         dirs = extra[0] / np.maximum(np.linalg.norm(extra[0], axis=1, keepdims=True), 1e-12)
         attrs = extra[1:]
-    vt, vb = source.cast(V, dirs)
-    fc = V[F].mean(1)
+    vt, vb = source.cast(origin(), dirs)
+    fc = origin()[F].mean(1)
     fd = dirs[F].mean(1)
     fd /= np.maximum(np.linalg.norm(fd, axis=1, keepdims=True), 1e-12)
     ft, _ = source.cast(fc, fd)
@@ -527,10 +549,10 @@ def paint_mesh(V, F, dirs, source, levels=2, attrs=()):
             if source.islands[vt[tri[c]]] == source.islands[t]:
                 uv[f, c] = vb[tri[c]] @ source.uv[vt[tri[c]]]
                 continue
-            b = source.plane_bary(t, V[tri[c]], dirs[tri[c]])
+            b = source.plane_bary(t, origin()[tri[c]], dirs[tri[c]])
             b = np.maximum(b, -0.6)
             uv[f, c] = (b / b.sum()) @ source.uv[t]
-    return V, F, uv, src, list(attrs)
+    return V, F, uv, src, list(attrs[1:])
 
 
 def cast_out(origins, dirs, tris):
@@ -575,6 +597,47 @@ def face_masks(V, lm):
         ears = np.maximum(ears, np.clip((0.042 - d) / 0.015, 0, 1))
     smooth = lambda m: m * m * (3 - 2 * m)
     return smooth(face), smooth(ears)
+
+
+def neck_front_mask(V, lm, top=None):
+    """Fitted-frame weight of the throat below the chin (in front of the
+    ears): painted by the same straight front projection as the face, so it
+    takes the original neck's paint. Along its own normals it reached up
+    into the shaded underside of the original's chin, a darker band with a
+    ragged edge that the original, whose chin underside faces the floor,
+    never shows. `top`: the height it starts below (default just under the
+    chin; the jaw's sides from the mouth down take the smooth shape too)."""
+    smooth = lambda m: m * m * (3 - 2 * m)
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    ear_z = 0.5 * (lm["earR"][2] + lm["earL"][2])
+    top = lm["chin"][1] + 0.05 * face_h if top is None else top
+    below = smooth(np.clip((top - V[:, 1]) / (0.1 * face_h), 0, 1))
+    front = smooth(np.clip((V[:, 2] - ear_z) / (0.25 * face_h), 0, 1))
+    return below * front
+
+
+def inset_uvs(uv, og_uv, size=1024, margin=2):
+    """Move each corner UV that lands within `margin` texels (of a size-wide
+    page) of a painted area's edge onto the nearest texel safely inside it:
+    the pages are dark past the islands' edges, and a lookup there painted
+    dots along the jaw, lips and nose. A corner's new place depends on its
+    UV alone, so faces sharing a corner keep sharing it (no seams)."""
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import binary_erosion, distance_transform_edt
+    img = Image.new("L", (size, size), 0)
+    dr = ImageDraw.Draw(img)
+    for t in og_uv:
+        dr.polygon([(float(u) * size, float(v) * size) for u, v in t], fill=255)
+    inside = binary_erosion(np.asarray(img) > 0, iterations=margin)
+    _, (ny, nx) = distance_transform_edt(~inside, return_indices=True)
+    x = np.clip((uv[..., 0] * size).astype(int), 0, size - 1)
+    y = np.clip((uv[..., 1] * size).astype(int), 0, size - 1)
+    out = ~inside[y, x]
+    uv = uv.copy()
+    uv[out, 0] = (nx[y[out], x[out]] + 0.5) / size
+    uv[out, 1] = (ny[y[out], x[out]] + 0.5) / size
+    return uv
 
 
 def head_main_triangles(uvs):
@@ -663,12 +726,19 @@ def jaw_rig(V, lm, head_F=None, n_head=0):
         lip = ((np.abs(H[:, 0]) < 1.3 * half) & (np.abs(H[:, 1] - ym) < 0.1 * face_h))
         # each relative to its seed's own distance from the mouth (the nose
         # base is nearer the lips than the chin is)
-        side = (d_down / np.linalg.norm(lm["chin"] - lm["mouth"]) <
-                d_up / np.linalg.norm(nose_base - lm["mouth"])).astype(float)
+        # (soft where the two are close - on the cheeks past the corners a
+        # hard split would tear a sheet across the cheek; across the parted
+        # lips the distances differ a lot and the split stays sharp)
+        gap = d_up / np.linalg.norm(nose_base - lm["mouth"]) - d_down / np.linalg.norm(lm["chin"] - lm["mouth"])
+        gap = np.nan_to_num(gap, nan=0.0, posinf=1e3, neginf=-1e3)
+        side = 1.0 / (1.0 + np.exp(-np.clip(gap / 0.05, -50, 50)))
+        # a separate piece of the head mesh neither seed reaches keeps the
+        # height rule (forcing it to a side tore its faces apart)
+        reach = np.isfinite(d_up) | np.isfinite(d_down)
         # inside the lip region the surface decides; its edge blends back
         ring = smooth(np.clip((1.3 * half - np.abs(H[:, 0])) / (0.3 * half), 0.0, 1.0)) * \
             smooth(np.clip((0.1 * face_h - np.abs(H[:, 1] - ym)) / (0.04 * face_h), 0.0, 1.0))
-        k = np.where(lip, ring, 0.0)
+        k = np.where(lip & reach, ring, 0.0)
         w[:n_head] = (1 - k) * w[:n_head] + k * side * back[:n_head]
     return w, pivot
 
@@ -687,23 +757,26 @@ def mouth_interior(V, N, lm):
     return near & behind & (N[:, 2] < 0.0)
 
 
-def cut_mouth(V, F, lm):
+def cut_mouth(V, F, lm, line=None):
     """A sealed mouth slit along the painted lip line between the corners:
     faces below the line take copies of the vertices they share with the
     faces above it; vertices also used outside the lips stay shared, so the
     corners stay joined. The face paint is cast straight from the front, so
     the original's lip line lies at the landmarks' x and y on any surface.
+    `line` (y = polyval(line, x)) overrides the landmarks' line.
     Returns V, F and the copied vertex indices."""
     eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
     face_h = eye_y - lm["chin"][1]
     half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
-    pts = np.array([lm["mouthR"], lm["mouth"], lm["mouthL"]])
-    line = np.polyfit(pts[:, 0], pts[:, 1], 2)
+    if line is None:
+        pts = np.array([lm["mouthR"], lm["mouth"], lm["mouthL"]])
+        line = np.polyfit(pts[:, 0], pts[:, 1], 2)
     fc = V[F].mean(1)
     cy = np.polyval(line, fc[:, 0])
-    # both whole lips (the reference lips are only a few faces tall)
+    # both whole lips, outer and inner (the reference lips are only a few
+    # faces tall; their inner surfaces meet deep behind the lip line)
     region = ((np.abs(fc[:, 0]) < 0.92 * half) & (np.abs(fc[:, 1] - cy) < 0.15 * face_h)
-              & (fc[:, 2] > lm["mouth"][2] - 0.05 * face_h))
+              & (fc[:, 2] > lm["mouth"][2] - 0.25 * face_h))      # the inner lips too
     lower = region & (fc[:, 1] < cy)
     upper = region & ~lower
     outside = np.zeros(len(V), bool)
@@ -747,6 +820,159 @@ def mouth_bag(lm, rings=8, segments=16):
     cen = V.mean(0)
     vol = np.einsum("ij,ij->i", V[F[:, 0]] - cen, np.cross(V[F[:, 1]] - cen, V[F[:, 2]] - cen)).sum()
     return V, (F if vol > 0 else F[:, [0, 2, 1]])
+
+
+def lip_corner_weights(V, lm, n_head):
+    """How much each vertex follows the lips' joints (fitted frame): all of
+    the lips between the corners, fading out across the cheeks and above
+    and below them; the mouth interior's attachments (teeth, tongue) stay.
+    The joints stretch along x about the mouth's middle - so the middle
+    keeps its place and the corners move most - and slide forward for a
+    pucker, the whole mouth together."""
+    smooth = lambda m: m * m * (3 - 2 * m)
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    H = V[:n_head]
+    u = np.abs(H[:, 0]) / half
+    fu = smooth(np.clip(1.0 - (u - 1.0) / 0.9, 0, 1))
+    fy = smooth(np.clip((0.22 * face_h - np.abs(H[:, 1] - lm["mouth"][1])) / (0.12 * face_h), 0, 1))
+    front = H[:, 2] > lm["mouth"][2] - 0.12 * face_h
+    w = np.zeros(len(V))
+    w[:n_head] = fu * fy * front
+    return w
+
+
+def ray_hits(origins, d, tris):
+    """Distance along the unit direction d from each origin to the nearest
+    triangle in front of it (inf when none)."""
+    if not len(tris):
+        return np.full(len(origins), np.inf)
+    e1, e2 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    p = np.cross(d, e2)
+    det = (e1 * p).sum(1)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    sv = origins[:, None, :] - tris[None, :, 0]
+    u = (sv * p[None]).sum(2) * inv[None]
+    q = np.cross(sv, e1[None])
+    v = (q * d).sum(2) * inv[None]
+    t = (q * e2[None]).sum(2) * inv[None]
+    hit = ok[None] & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)
+    return np.where(hit, t, np.inf).min(1)
+
+
+def eyelid(V, F, eyeV, eyeF, side, rings=7, segments=12):
+    """One eye's closing lid (fitted frame: y up, z forward): a thin shell
+    on a sphere just outside the eyeball, shaped to the eye's opening (where
+    rays from the front meet the eyeball before the head surface), built
+    shut over it and then turned up about the eyeball's left-right axis to
+    rest behind the upper lid. A blink turns it back down: it slides over
+    the eyeball, never through it, and covers the opening corner to corner.
+    At rest it is turned well past the upper margin, out of sight behind the
+    brow. Returns a dict: open-state V, F (outward), the shut-state V, the
+    turn that shuts it, the eyeball centre, a point on its lower edge, the
+    opening's upper margin height and height, and the grid's rings; None
+    without an opening."""
+    sel = eyeV[:, 0] * side > 0
+    if not sel.any():
+        return None
+    ev = eyeV[sel]
+    c = ev.mean(0)
+    front = ev[(ev - c)[:, 2] > 0]
+    rc = np.linalg.norm(front - c, axis=1).max() if len(front) else np.linalg.norm(ev - c, axis=1).max()
+    rho = 1.04 * rc
+    etris = eyeV[eyeF[sel[eyeF].all(1)]]
+    htris = V[F[np.linalg.norm(V[F].mean(1) - c, axis=1) < 3.0 * rc]]
+    d = np.array([0.0, 0.0, -1.0])
+
+    def shows(xs, ys):
+        o = np.stack([xs, ys, np.full(len(xs), c[2] + 4 * rc)], 1)
+        th, te = ray_hits(o, d, htris), ray_hits(o, d, etris)
+        return np.isfinite(te) & (te < th - 1e-9)
+    ys = c[1] + np.linspace(-1.5 * rc, 1.5 * rc, 121)
+    col = shows(np.full(len(ys), c[0]), ys)
+    if not col.any():
+        return None
+    mid = np.flatnonzero(col)[np.argmin(np.abs(ys[col] - c[1]))]
+    a = b = mid
+    while a > 0 and col[a - 1]:
+        a -= 1
+    while b < len(ys) - 1 and col[b + 1]:
+        b += 1
+    xs = c[0] + np.linspace(-1.6 * rc, 1.6 * rc, 129)
+    row = shows(xs, np.full(len(xs), 0.5 * (ys[a] + ys[b])))
+    x0, x1 = (xs[row].min(), xs[row].max()) if row.sum() > 1 else (c[0] - rc, c[0] + rc)
+    el = lambda y: np.arcsin(np.clip((y - c[1]) / rho, -0.99, 0.99))
+    top, bot = el(ys[b]) + 0.08, el(ys[a]) - 0.14
+    lam0 = np.arcsin(np.clip((0.5 * (x0 + x1) - c[0]) / rho, -0.9, 0.9))
+    lamh = np.arcsin(np.clip(0.65 * (x1 - x0) / rho, 0.05, 0.99))
+    phis = np.linspace(bot, top, rings)
+    lams = np.linspace(lam0 - lamh, lam0 + lamh, segments)
+    shut = np.array([c + rho * np.array([np.sin(l) * np.cos(f), np.sin(f), np.cos(l) * np.cos(f)])
+                     for f in phis for l in lams])
+    Fc = []
+    for i in range(rings - 1):
+        for j in range(segments - 1):
+            k = i * segments + j
+            Fc += [(k, k + 1, k + segments + 1), (k, k + segments + 1, k + segments)]
+    Fc = np.array(Fc, np.int64)
+    n = np.cross(shut[Fc[:, 1]] - shut[Fc[:, 0]], shut[Fc[:, 2]] - shut[Fc[:, 0]])
+    if ((shut[Fc].mean(1) - c) * n).sum() < 0:
+        Fc = Fc[:, [0, 2, 1]]
+    turn = top - bot + 0.35                     # open: tucked well above the upper margin
+    cs, sn = np.cos(-turn), np.sin(-turn)       # lifting raises elevation: about +x, negative angle
+    r = shut - c
+    opened = c + np.stack([r[:, 0], cs * r[:, 1] - sn * r[:, 2], sn * r[:, 1] + cs * r[:, 2]], 1)
+    edge = opened[: segments].mean(0)
+    return dict(V=opened, F=Fc, shut=shut, turn=float(turn), c=c, edge=edge, top=float(ys[b]),
+                height=float(ys[b] - ys[a]), rings=rings, segments=segments)
+
+
+def paint_lid(lid, source, og_uv):
+    """An eyelid shell's corner UVs: its rows mapped, bottom to top, onto the
+    original's paint straight in front of a strip of lid skin from 0.8 to
+    1.4 opening heights above the eye's upper margin - the 1996 pages draw
+    the eye larger than the modelled opening, and nearer the margin the lid
+    took the painted eye; across, each column keeps its own x. Returns V
+    (open state), F and per-corner UVs."""
+    rings, segments = lid["rings"], lid["segments"]
+    shut = lid["shut"]
+    i = np.repeat(np.arange(rings), segments)
+    y = lid["top"] + (0.8 + 0.6 * i / (rings - 1)) * lid["height"]
+    P = np.stack([shut[:, 0], y, np.full(len(shut), lid["c"][2] + 10 * lid["height"])], 1)
+    tri, bary = source.cast(P, np.tile([0.0, 0.0, -1.0], (len(P), 1)))
+    vuv = np.einsum("ni,nic->nc", bary, og_uv[tri])
+    return lid["V"], lid["F"], vuv[lid["F"]]
+
+
+def slit_walls(V, F, upper, lower, lm, depth=0.09):
+    """Inner walls for a slit mouth (fitted frame): each lip's cut edge
+    (`upper` vertices and their `lower` copies, as cut_mouth made them)
+    extruded straight back into the head by `depth` face heights, each
+    facing the other lip (one sided: two coincident faces fought for the
+    depth), so the parted lips show a dark lining instead of the inside of
+    the head. Returns the walls' V, F and, per wall vertex, the head vertex
+    it was extruded from (its weights follow that one)."""
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    back = np.array([0.0, 0.0, -depth * (eye_y - lm["chin"][1])])
+    out_V, out_F, src = [], [], []
+    for side, facing in ((set(upper.tolist()), -1.0), (set(lower.tolist()), 1.0)):
+        edges = set()
+        for f in F:
+            for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+                if a in side and b in side:
+                    edges.add((min(a, b), max(a, b)))
+        for a, b in sorted(edges):
+            k = len(src)
+            out_V += [V[a], V[b], V[b] + back, V[a] + back]
+            src += [a, b, b, a]
+            n = np.cross(V[b] - V[a], back)
+            if n[1] * facing >= 0:
+                out_F += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+            else:
+                out_F += [(k, k + 2, k + 1), (k, k + 3, k + 2)]
+    return np.array(out_V).reshape(-1, 3), np.array(out_F, np.int64).reshape(-1, 3), np.array(src, np.int64)
 
 
 def darkest_face_uv(tex, rows, row, uv, samples=20000, seed=5):
@@ -815,6 +1041,10 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     warp = Rbf3(np.vstack([As, top, back]), np.vstack([target, top, back]))
     face_w, ear_w = face_masks(hV, lm_hd)
     mask = np.maximum(face_w, ear_w)
+    # the throat takes the face's smooth regime too: snapped onto the
+    # original's neck box it kept that box's flat facets where they meet the
+    # rounded jaw
+    shape_w = np.maximum(mask, neck_front_mask(hV, lm_hd))
     W0 = warp(sim(hV))
     # keep the reference neck only down to the original part's lower edge
     neck = og_tris[..., 1].min()
@@ -825,7 +1055,7 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     remap[used] = np.arange(len(used))
     V = W0[used]
     F = remap[hF[keepf]]
-    mask, face_w, ear_w = mask[used], face_w[used], ear_w[used]
+    mask, face_w, ear_w, shape_w = mask[used], face_w[used], ear_w[used], shape_w[used]
     # base / detail: the reference's fine relief on the original's broad shape
     radius = 30.0
     S = smooth_positions(V, F, radius)
@@ -849,13 +1079,24 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     if miss.any():
         base_exact[miss] = closest_on_triangles(S[miss], og_dense_V[og_dense_F])[0]
     detail = V - S
-    m = mask[:, None]
+    m = shape_w[:, None]
     newV = (1 - m) * (base_exact + 0.15 * detail) + m * (base_smooth + detail)
     # relax the scalp and neck (the projection onto the subdivided original
     # leaves faint facet rings there) and where the two regimes meet
     relaxed = proto.taubin(newV, F, 6)
-    k = np.clip(1.0 - mask / 0.6, 0.0, 1.0)[:, None]
+    k = np.clip(1.0 - shape_w / 0.6, 0.0, 1.0)[:, None]
     newV = newV + k * (relaxed - newV)
+    # under the jaw the original turns a sharp concave corner from the chin
+    # into its neck box, which the projection keeps as flat wedges: relax
+    # the throat until they are gone (Taubin keeps its volume)
+    throat = neck_front_mask(newV, lm_og)
+    # the open edge at the bottom of the neck (and the ring next to it)
+    # stays put: relaxed, it flared out sideways
+    pinned = np.zeros(len(newV), bool)
+    pinned[boundary_vertices(F)] = True
+    pinned[np.unique(F[pinned[F].any(1)])] = True
+    throat[pinned] = 0.0
+    newV = newV + throat[:, None] * (proto.taubin(newV, F, 40) - newV)
     disp = newV - V
     # attachments (eyes, mouth interior) ride with the nearest skin
     tree = cKDTree(V)
@@ -871,11 +1112,25 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     # has its lips sealed: slit them along the painted lip line, with a
     # cavity behind, so the jaw can part them
     sealed = not any(n in parts for n in CHARACTER["inner"])
+    wall_src = None
     if sealed:
+        n_before = len(newV)
         newV, F, dup = cut_mouth(newV, F, lm_og)
         face_w, ear_w = np.concatenate([face_w, face_w[dup]]), np.concatenate([ear_w, ear_w[dup]])
         att.append(("mouth_bag",) + mouth_bag(lm_og))
+        wV, wF, wall_src = slit_walls(newV, F, dup, n_before + np.arange(len(dup)), lm_og)
+        att.append(("mouth_walls", wV, wF))
         log["mouth_slit_vertices"] = int(len(dup))
+        log["mouth_wall_tris"] = int(len(wF))
+    # the eyelids (blinks): one shell per eye, behind the upper lid at rest;
+    # added after the paint with their own mapping (paint_lids)
+    eye = next((a for a in att if a[0] == "eye"), None)
+    lids = [eyelid(newV, F, eye[1], eye[2], s) for s in (-1, 1)] if eye is not None else []
+    lids = [l for l in lids if l is not None]
+    if len(lids) != 2 or not CHARACTER.get("blink", True):
+        lids = []
+    if lids:
+        log["eyelid_turn"] = float(np.mean([l["turn"] for l in lids]))
     # paint: cast along the smoothed normal onto the ORIGINAL head
     allV = [newV] + [a[1] for a in att]
     allF, off = [F], len(newV)
@@ -890,7 +1145,8 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     # the paint lands as drawn (tilted normals on the nose wings and ear rims
     # fetched texels from the neighbouring island).
     n_att = len(Vt) - len(newV)
-    fw = np.concatenate([face_w, np.ones(n_att)])
+    throat = np.concatenate([neck_front_mask(newV, lm_og), np.zeros(n_att)])
+    fw = np.maximum(np.concatenate([face_w, np.ones(n_att)]), throat)
     ew = np.concatenate([ear_w, np.zeros(n_att)])
     fwd = np.array([0.0, 0.0, 1.0])
     side = np.zeros_like(Vt)
@@ -901,19 +1157,66 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     # the jaw (lip sync): its weights ride through the paint refinement; the
     # mouth interior (inner lips, teeth, tongue, throat) takes a dark texel
     jaw_w, pivot = jaw_rig(Vt, lm_og, F, len(newV))
+    # the lip corners (the mouth's width)
+    lip_w = lip_corner_weights(Vt, lm_og, len(newV))
+    lid_w = np.zeros(len(Vt))
+    if wall_src is not None:                      # the walls move with their lip
+        at = len(newV) + sum(len(aV) for name, aV, _ in att[:-1])
+        jaw_w[at:at + len(wall_src)] = jaw_w[wall_src]
+        lip_w[at:at + len(wall_src)] = lip_w[wall_src]
     inner = np.concatenate([mouth_interior(newV, N0[:len(newV)], lm_og).astype(float)] +
                            [np.full(len(aV), float(name != "eye")) for name, aV, _ in att])
-    Vt, Ft, uv, src, (Nt, jaw_w, inner) = paint_mesh(Vt, Ft, Ns, PaintSource(og_tris, og_uv, islands), levels=2,
-                                                     attrs=(N0, jaw_w[:, None], inner[:, None]))
-    jaw_w, inner = jaw_w[:, 0], inner[:, 0]
+    face_h = 0.5 * (lm_og["eyeR"][1] + lm_og["eyeL"][1]) - lm_og["chin"][1]
+    Vt, Ft, uv, src, (Nt, jaw_w, inner, lip_w, lid_w) = paint_mesh(
+        Vt, Ft, Ns, PaintSource(og_tris, og_uv, islands), levels=3,
+        attrs=(N0, jaw_w[:, None], inner[:, None], lip_w[:, None], lid_w[:, None]),
+        # out past the chin, within the cast's reach - only just under the
+        # chin: lower down the frontmost original surface can be a collar
+        lift=0.6 * face_h * ((throat > 0.5) & (Vt[:, 1] > lm_og["chin"][1] - 0.35 * face_h)))
+    jaw_w, inner, lip_w, lid_w = jaw_w[:, 0], inner[:, 0], lip_w[:, 0], lid_w[:, 0]
+    uv = inset_uvs(uv, og_uv)
+    if lids:
+        # the lids join after the paint, mapped onto the upper lid's own paint
+        source = PaintSource(og_tris, og_uv, islands)
+        for l in lids:
+            lv, lf, luv = paint_lid(l, source, og_uv)
+            Ft = np.vstack([Ft, lf + len(Vt)])
+            uv = np.vstack([uv, luv])
+            src = np.concatenate([src, np.zeros(len(lf), src.dtype)])
+            Nt = np.vstack([Nt, proto.vertex_normals(lv, lf)])
+            Vt = np.vstack([Vt, lv])
+            jaw_w = np.concatenate([jaw_w, np.zeros(len(lv))])
+            inner = np.concatenate([inner, np.zeros(len(lv))])
+            lip_w = np.concatenate([lip_w, np.zeros(len(lv))])
+            lid_w = np.concatenate([lid_w, np.ones(len(lv))])
+        lid_turn = float(np.mean([l["turn"] for l in lids]))
+        lid_pivot = np.mean([l["c"] for l in lids], 0)
+        lid_probe = np.mean([l["edge"] for l in lids], 0)
     mouth_faces = (inner[Ft] > 0.5).all(1)
+    if sealed:
+        # a slit mouth's faces that span the jaw's border stretch across the
+        # opening as the jaw drops: they are its inside (closed, a thin dark
+        # line between the lips)
+        eye_y = 0.5 * (lm_og["eyeR"][1] + lm_og["eyeL"][1])
+        face_h = eye_y - lm_og["chin"][1]
+        half = 0.5 * abs(lm_og["mouthL"][0] - lm_og["mouthR"][0])
+        fc = Vt[Ft].mean(1)
+        near = (np.abs(fc[:, 0]) < 0.7 * half) & (np.abs(fc[:, 1] - lm_og["mouth"][1]) < 0.12 * face_h)   # not the corners
+        spans = jaw_w[Ft].max(1) - jaw_w[Ft].min(1) > 0.35
+        # toward a corner only the thin ones: a tall face there is the skin
+        # beside the corner (dark, it showed with the mouth closed)
+        tall = np.ptp(Vt[Ft][..., 1], axis=1) > 0.05 * face_h
+        near &= (np.abs(fc[:, 0]) < 0.6 * half) | ~tall
+        mouth_faces |= near & spans
+        log["mouth_span_tris"] = int((near & spans).sum())
     log["sealed_mouth"] = bool(sealed)
     if pages is not None and mouth_faces.any():
         tex, rows = page_atlas(emd, pages)
         uv[mouth_faces] = darkest_face_uv(tex, rows, int(og_rows[0]), og_uv)
     log["face"] = dict(scale=float(s), landmarks_og={k: np.round(v, 1).tolist() for k, v in lm_og.items()},
                        reference_head_tris=int(len(F)), total_tris=int(len(Ft)),
-                       jaw_vertices=int((jaw_w > 0.5).sum()), mouth_interior_tris=int(mouth_faces.sum()))
+                       jaw_vertices=int((jaw_w > 0.5).sum()), mouth_interior_tris=int(mouth_faces.sum()),
+                       lip_corner_vertices=int((lip_w > 0.5).sum()))
     Vpsx = hd_to_psx(Vt)
     Fpsx = Ft                                     # psx<->hd is a proper rotation: winding kept
     c = Vpsx.mean(0)
@@ -922,18 +1225,308 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
         Fpsx = Fpsx[:, [0, 2, 1]]
         uv = uv[:, [0, 2, 1]]
     N = smooth_normals(Vpsx, Fpsx, hd_to_psx(Nt))
-    n = len(Vpsx)
-    J = np.zeros((n, 4), np.int64)
-    J[:, 0] = HEAD
-    J[:, 1] = emd.joint_count                     # the virtual jaw joint (R1SKIN02)
-    Wt = np.zeros((n, 4))
-    Wt[:, 0] = 1.0 - jaw_w
-    Wt[:, 1] = jaw_w
-    jaw = dict(parent=HEAD, kind=1, pivot=hd_to_psx(pivot[None])[0], axis=hd_to_psx(np.array([[1.0, 0.0, 0.0]]))[0],
-               probe=hd_to_psx(lm_og["chin"][None])[0])
+    # the virtual joints (R1SKIN03), palette J + k: the jaw, the upper and
+    # the lower lips (the lower ride on the jaw), the eyelids
+    Jn = emd.joint_count
+    JAW, LIPS_UP, LIPS_LO, LIDS = Jn, Jn + 1, Jn + 2, Jn + 3
+    face_h = 0.5 * (lm_og["eyeR"][1] + lm_og["eyeL"][1]) - lm_og["chin"][1]
+    pucker = hd_to_psx(np.array([[0.0, 0.0, 0.08 * face_h]]))[0]     # the lips' full forward slide
+    x_axis = hd_to_psx(np.array([[1.0, 0.0, 0.0]]))[0]
+    mouth_c = hd_to_psx(np.array([[0.0, lm_og["mouth"][1], lm_og["mouth"][2]]]))[0]
+    virtual = [dict(parent=HEAD, kind=1, pivot=hd_to_psx(pivot[None])[0], axis=x_axis,
+                    probe=hd_to_psx(lm_og["chin"][None])[0]),
+               dict(parent=HEAD, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker),
+               dict(parent=JAW, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker)]
+    if lids:
+        virtual.append(dict(parent=HEAD, kind=3, pivot=hd_to_psx(lid_pivot[None])[0], axis=x_axis,
+                            probe=hd_to_psx(lid_probe[None])[0], aux=np.array([lid_turn, 0.0, 0.0])))
+    J, Wt = face_weights(jaw_w, lip_w, lid_w, (HEAD, LIPS_UP, JAW, LIPS_LO, LIDS))
     return dict(name="face", V=Vpsx, F=Fpsx, N=N, corner_uv=uv, face_row=np.full(len(Fpsx), og_rows[0]),
                 face_elem=np.full(len(Fpsx), og_elems[0]), face_part=np.full(len(Fpsx), HEAD), J=J, W=Wt,
-                virtual=[jaw])
+                virtual=virtual)
+
+
+def lip_crease(tex, rows, row, texels, above=16, below=10):
+    """The painted parting line between the lips, in page px: per column
+    between the mouth corners (texels: the CHARACTERS landmarks) the darkest
+    row near the landmarks' mouth line. Returns (u, v) points."""
+    H, W = tex.shape[:2]
+    page = W // rows
+    lum = tex[..., :3].mean(2)
+    (x0, _), (x1, _), (_, ym) = texels["mouthR"], texels["mouthL"], texels["mouth"]
+    us = np.arange(int(x0 + 0.1 * (x1 - x0)), int(x1 - 0.1 * (x1 - x0)) + 1, 2)
+    vs = np.arange(int(ym - above), int(ym + below) + 1)
+    pts = []
+    for u in us:
+        x = np.clip(int((u / PAGE + row) * page), 0, W - 1)
+        col = lum[np.clip((vs / PAGE * H).astype(int), 0, H - 1), x]
+        col = np.convolve(col, np.array([1.0, 2.0, 1.0]) / 4, mode="same")
+        pts.append((u, vs[1:-1][np.argmin(col[1:-1])]))
+    return np.array(pts, float)
+
+
+def bary_uv(P, tri, uv):
+    """Corner UVs of points P lying on triangles `tri` (3 corners each) that
+    carry the per-corner `uv`."""
+    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    e1, e2, d = b - a, c - a, P - a
+    d11, d12, d22 = (e1 * e1).sum(1), (e1 * e2).sum(1), (e2 * e2).sum(1)
+    d1, d2 = (d * e1).sum(1), (d * e2).sum(1)
+    den = np.where(np.abs(d11 * d22 - d12 * d12) > 1e-18, d11 * d22 - d12 * d12, 1.0)
+    l1 = (d22 * d1 - d12 * d2) / den
+    l2 = (d11 * d2 - d12 * d1) / den
+    return (1 - l1 - l2)[:, None] * uv[:, 0] + l1[:, None] * uv[:, 1] + l2[:, None] * uv[:, 2]
+
+
+def near_faces(V, F, lm, reach):
+    """Faces in front of the head within `reach` mouth half-widths of the
+    mouth (fitted frame)."""
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    fc = V[F].mean(1)
+    return ((np.abs(fc[:, 0]) < reach * half) & (np.abs(fc[:, 1] - lm["mouth"][1]) < reach * half)
+            & (fc[:, 2] > lm["mouth"][2] - 0.3 * (eye_y - lm["chin"][1])))
+
+
+def lens_opening(V, jaw_w, lm, line):
+    """Jaw weights reshaped so the mouth opens as a lens (fitted frame): the
+    lower lip follows the jaw fully in the middle and a quarter at the
+    corners, the upper lip's corners a little, both meeting past the corners;
+    the chin below and the face above keep their weights."""
+    smooth = lambda m: m * m * (3 - 2 * m)
+    face_h = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1]) - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    u = np.abs(V[:, 0]) / half
+    dy = V[:, 1] - np.polyval(line, V[:, 0])
+    corner = smooth(np.clip((u - 0.25) / 0.85, 0.0, 1.0))
+    lower = jaw_w > 0.5
+    fy = smooth(np.clip(1.0 - np.abs(dy) / (0.14 * face_h), 0.0, 1.0))
+    target = np.where(lower, 1.0 - 0.75 * corner * fy, 0.2 * corner * fy)
+    ring = smooth(np.clip((1.9 - u) / 0.5, 0.0, 1.0)) * (V[:, 2] > lm["mouth"][2] - 0.3 * face_h)
+    return (1 - ring) * jaw_w + ring * np.where(lower, np.minimum(jaw_w, target), np.maximum(jaw_w, target))
+
+
+def texels_to_surface(tris, uv, texels):
+    """The front-most surface point (fitted frame: z forward) whose UV is
+    each texel (page px), NaN where no triangle maps it."""
+    p = np.asarray(texels, float) / PAGE
+    a, b, c = uv[:, 0], uv[:, 1], uv[:, 2]
+    e1, e2 = b - a, c - a
+    det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    d = p[:, None, :] - a[None]
+    l1 = (d[..., 0] * e2[None, :, 1] - d[..., 1] * e2[None, :, 0]) * inv[None]
+    l2 = (e1[None, :, 0] * d[..., 1] - e1[None, :, 1] * d[..., 0]) * inv[None]
+    hit = ok[None] & (l1 >= -1e-6) & (l2 >= -1e-6) & (l1 + l2 <= 1 + 1e-6)
+    P = (1 - l1 - l2)[..., None] * tris[None, :, 0] + l1[..., None] * tris[None, :, 1] + l2[..., None] * tris[None, :, 2]
+    z = np.where(hit, P[..., 2], -np.inf)
+    k = z.argmax(1)
+    out = P[np.arange(len(p)), k]
+    out[~hit.any(1)] = np.nan
+    return out
+
+
+def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18):
+    """Closed upper lids for the painted eyes (fitted frame), one curtain per
+    eye: built shut on the face from the lash line's top down past the
+    opening's bottom, a hair in front of the surface. Its paint is the lid
+    above the eye pulled down: a straight band of clean lid skin over most
+    of it (following the lash curve, the band dipped into the eyeliner at
+    the corners), then the lashes down to the opening's top in its last row
+    of faces - the lash line at a closed eye's edge. `eyes`: the CHARACTERS annotations; tris / uv: the face's
+    triangles and per-corner UVs. Returns V, F (facing forward), per-corner
+    UVs and the lash lines' mean height (the curtains fold up onto it)."""
+    allV, allF, allUV, lash_y = [], [], [], []
+    for e in eyes:
+        (x0, y0), (x1, y1) = sorted(e["corners"])
+        xm, hw = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
+        line = lambda u: y0 + (y1 - y0) * (u - x0) / (x1 - x0)
+        curve = lambda u, apex: line(u) + (apex - line(xm)) * np.clip(1 - ((u - xm) / hw) ** 2, 0, 1)
+        us = np.linspace(x0 - 4.0, x1 + 4.0, cols)                  # past the corners' liner
+        fs = np.linspace(0.0, 1.0, rows)
+        U, Fr = np.meshgrid(us, fs)
+        lash, top, bottom = curve(U, e["lash"]), curve(U, e["top"]), curve(U, e["bottom"])
+        # a margin all round: pinched to nothing at the corners, the liner there showed
+        where = np.stack([U, lash - 2.0 + Fr * (bottom - lash + 4.5)], -1).reshape(-1, 2)
+        P = texels_to_surface(tris, uv, where)
+        if np.isnan(P).any():
+            raise SystemExit(f"eye at {e['corners']}: the face does not map texels around it")
+        P[:, 2] += 0.008 * face_h
+        last = np.arange(rows)[:, None] == rows - 1
+        band = min(3.0, e["lash"] - 1 - e["skin"])                     # clean skin, clear of the lash tips
+        skin = e["skin"] + band * Fr / fs[-2]
+        v = np.where(last, top, skin)
+        tuv = np.stack([U, v], -1).reshape(-1, 2) / PAGE
+        F = []
+        for i in range(rows - 1):
+            for j in range(cols - 1):
+                k = i * cols + j
+                F += [(k, k + cols, k + 1), (k + 1, k + cols, k + cols + 1)]
+        F = np.array(F, np.int64)
+        n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+        if n[:, 2].sum() < 0:
+            F = F[:, [0, 2, 1]]
+        allF.append(F + sum(len(x) for x in allV))
+        allV.append(P)
+        allUV.append(tuv[F])
+        lash_y.append(P[:cols, 1].max())
+    return np.vstack(allV), np.vstack(allF), np.vstack(allUV), float(np.mean(lash_y))
+
+
+def weld_part(m):
+    """A part mesh with its corners welded by position (an installed part
+    repeats a vertex across texture seams): the same faces and per-corner
+    UVs, shared vertices, their normals averaged."""
+    key = np.round(m["V"], 3)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inv = inv.ravel()
+    N = np.zeros((len(first), 3))
+    np.add.at(N, inv, m["N"])
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+    return dict(m, V=m["V"][first], F=inv[m["F"]], N=N, J=m["J"][first], W=m["W"][first])
+
+
+def split_faces(m):
+    """Every face split in four at its edge midpoints (shape, normals and
+    paint unchanged): finer faces for the rig."""
+    V, F = m["V"], m["F"]
+    e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    edges, inv = np.unique(e, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    mid = len(V) + inv.reshape(3, -1).T                       # midpoints of (01, 12, 20)
+    V2 = np.vstack([V, 0.5 * (V[edges[:, 0]] + V[edges[:, 1]])])
+    N2 = np.vstack([m["N"], m["N"][edges[:, 0]] + m["N"][edges[:, 1]]])
+    N2 /= np.maximum(np.linalg.norm(N2, axis=1, keepdims=True), 1e-12)
+    a, b, c = F[:, 0], F[:, 1], F[:, 2]
+    ab, bc, ca = mid[:, 0], mid[:, 1], mid[:, 2]
+    F2 = np.concatenate([np.stack(t, 1) for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+    u = m["corner_uv"]
+    uab, ubc, uca = (u[:, 0] + u[:, 1]) / 2, (u[:, 1] + u[:, 2]) / 2, (u[:, 2] + u[:, 0]) / 2
+    uv2 = np.concatenate([np.stack(t, 1) for t in ((u[:, 0], uab, uca), (uab, u[:, 1], ubc), (uca, ubc, u[:, 2]),
+                                                    (uab, ubc, uca))])
+    rep = lambda x: np.tile(x, 4)
+    J2 = np.vstack([m["J"], m["J"][edges[:, 0]]])
+    W2 = np.vstack([m["W"], m["W"][edges[:, 0]]])
+    return dict(m, V=V2, F=F2, N=N2, corner_uv=uv2, face_row=rep(m["face_row"]), face_elem=rep(m["face_elem"]),
+                face_part=rep(m["face_part"]), J=J2, W=W2)
+
+
+def rig_original_face(emd, gr, uvs, log, pages):
+    """The head as the body build has it - the original part, refined, all
+    its triangles, its paint exactly the original's - a step finer so the
+    lips bend smoothly, slit along the painted parting line between the
+    lips and rigged: the jaw, the lips (stretch and pucker), curtain lids. The 1996 face
+    is painted as a straight front projection, so the parting line found on
+    the page lies on the surface at that line's x and y."""
+    R, T = gr["bindR"], gr["bindT"]
+    part = emd.parts[HEAD]
+    tris = (part["V"] @ R[HEAD].T + T[HEAD])[part["F"]]
+    main = head_main_triangles(uvs)
+    og_uv = np.array([x[1] for x in uvs[HEAD]])[main]
+    og_row = int(np.array([x[2] for x in uvs[HEAD]])[main][0])
+    lm = original_face_landmarks(psx_to_hd(tris[main]), og_uv)
+    # the head as the body build has it (the installed refined part, or the
+    # original subdivided), one step finer for the lips to bend smoothly
+    m = next(x for x in gr["meshes"] if x["name"] == f"part{HEAD}")
+    m = split_faces(weld_part(m))
+    V, F, cuv = psx_to_hd(m["V"]), m["F"], m["corner_uv"]
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    # the parting line on this surface: each crease texel's point on the
+    # front faces near the mouth (same page as the face)
+    tex, rows = page_atlas(emd, pages)
+    crease = lip_crease(tex, rows, og_row, CHARACTER["texels"])
+    fc = V[F].mean(1)
+    near = np.flatnonzero((np.abs(fc[:, 0]) < 1.5 * half) & (np.abs(fc[:, 1] - lm["mouth"][1]) < 0.25 * face_h)
+                          & (m["face_row"] == og_row) & (fc[:, 2] > lm["mouth"][2] - 0.2 * face_h))
+    pts = []
+    for texel in crease:
+        hits = texel_to_surface(V[F[near]], cuv[near], texel)
+        if hits:
+            pts.append(max(hits, key=lambda h: h[2]))
+    pts = np.array(pts)
+    line = np.polyfit(pts[:, 0], pts[:, 1], 2)
+    log["lip_crease_points"] = int(len(pts))
+    # an exact edge loop along it, then the lips parted between the corners
+    # (shading: the part's own normals - an installed part is refined flat,
+    # its roundness is in its normals; recomputed, its facets showed)
+    N0 = psx_to_hd(m["N"])
+    Vc, Fc, (Nc,), _, parent = cut_at_level(V, F, V[:, 1] - np.polyval(line, V[:, 0]), 0.0, attrs=(N0,))
+    cuv = np.stack([bary_uv(Vc[Fc[:, c]], V[F[parent]], cuv[parent]) for c in range(3)], 1)
+    rows_f, elems_f = m["face_row"][parent], m["face_elem"][parent]
+    n_cut = len(Vc)
+    Vc, Fc, dup = cut_mouth(Vc, Fc, lm, line)
+    Nc = np.vstack([Nc, Nc[dup]])
+    n_head = len(Vc)
+    # behind the parted lips: their walls and a dark cavity
+    wV, wF, wall_src = slit_walls(Vc, Fc, dup, n_cut + np.arange(len(dup)), lm)
+    bV, bF = mouth_bag(lm)
+    # the cavity stays behind the skin (the 1996 face curves back toward
+    # the corners faster than the cavity's front)
+    o = bV + np.array([0.0, 0.0, face_h])
+    t = ray_hits(o, np.array([0.0, 0.0, -1.0]), Vc[Fc[near_faces(Vc, Fc, lm, 2.0)]])
+    bV[:, 2] = np.where(np.isfinite(t), np.minimum(bV[:, 2], o[:, 2] - t - 0.02 * face_h), bV[:, 2])
+    dark = darkest_face_uv(tex, rows, og_row, og_uv)
+    # the upper lids (blinks), a curtain over each painted eye
+    eyes = CHARACTER.get("eyes", ())
+    if eyes:
+        on_face = np.flatnonzero(rows_f == og_row)
+        lV, lF, luv, lash_y = eyelid_curtains(Vc[Fc[on_face]], cuv[on_face], eyes, face_h)
+    else:
+        lV, lF, luv = np.zeros((0, 3)), np.zeros((0, 3), np.int64), np.zeros((0, 3, 2))
+    Vt = np.vstack([Vc, wV, bV, lV])
+    Ft = np.vstack([Fc, wF + n_head, bF + n_head + len(wV), lF + n_head + len(wV) + len(bV)])
+    n_inner = len(wF) + len(bF)
+    cuv = np.concatenate([cuv, np.broadcast_to(dark, (n_inner, 3, 2)), luv])
+    rows_f = np.concatenate([rows_f, np.full(n_inner + len(lF), og_row)])
+    elems_f = np.concatenate([elems_f, np.full(n_inner + len(lF), elems_f[near[0]])])
+    Nt = np.vstack([Nc, proto.vertex_normals(wV, wF), proto.vertex_normals(bV, bF),
+                    np.tile([0.0, 0.0, 1.0], (len(lV), 1))])
+    jaw_w, pivot = jaw_rig(Vt, lm, Fc, n_head)
+    jaw_w[:n_head] = lens_opening(Vt[:n_head], jaw_w[:n_head], lm, line)
+    lip_w = lip_corner_weights(Vt, lm, n_head)
+    jaw_w[n_head:n_head + len(wV)] = jaw_w[wall_src]            # the walls move with their lip
+    lip_w[n_head:n_head + len(wV)] = lip_w[wall_src]
+    lid_w = np.zeros(len(Vt))
+    lid_w[len(Vt) - len(lV):] = 1.0
+    jaw_w[len(Vt) - len(lV):] = lip_w[len(Vt) - len(lV):] = 0.0
+    log["face"] = dict(tris=int(len(Ft)), slit_vertices=int(len(dup)), inner_tris=int(n_inner),
+                       jaw_vertices=int((jaw_w > 0.5).sum()), lip_vertices=int((lip_w > 0.5).sum()))
+    Vpsx = hd_to_psx(Vt)
+    N = smooth_normals(Vpsx, Ft, hd_to_psx(Nt))
+    Jn = emd.joint_count
+    JAW = Jn
+    pucker = hd_to_psx(np.array([[0.0, 0.0, 0.08 * face_h]]))[0]
+    x_axis = hd_to_psx(np.array([[1.0, 0.0, 0.0]]))[0]
+    mouth_c = hd_to_psx(np.array([[0.0, lm["mouth"][1], lm["mouth"][2]]]))[0]
+    virtual = [dict(parent=HEAD, kind=1, pivot=hd_to_psx(pivot[None])[0], axis=x_axis,
+                    probe=hd_to_psx(lm["chin"][None])[0]),
+               dict(parent=HEAD, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker),
+               dict(parent=JAW, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker)]
+    if eyes:
+        # the lids fold up onto the lash lines' height (open: out of sight)
+        lid_pivot = hd_to_psx(np.array([[0.0, lash_y, lV[:, 2].max()]]))[0]
+        virtual.append(dict(parent=HEAD, kind=4, pivot=lid_pivot, axis=hd_to_psx(np.array([[0.0, 1.0, 0.0]]))[0],
+                            probe=lid_pivot))
+    log["face"]["lid_tris"] = int(len(lF))
+    J, Wt = face_weights(jaw_w, lip_w, lid_w, (HEAD, Jn + 1, JAW, Jn + 2, Jn + 3))
+    return dict(name="face", V=Vpsx, F=Ft, N=N, corner_uv=cuv, face_row=rows_f, face_elem=elems_f,
+                face_part=np.full(len(Ft), HEAD), J=J, W=Wt, virtual=virtual)
+
+
+def face_weights(jaw_w, lip_w, lid_w, joints):
+    """Per-vertex joints and weights (4 each) from the jaw, lip and eyelid
+    weights; `joints` = (head, upper lips, jaw, lower lips, lids). A lip
+    vertex follows the jaw as much as its lip does; the lids and the mouth
+    never share a vertex, so four influences always suffice."""
+    j, c, l = (np.clip(x, 0.0, 1.0) for x in (jaw_w, lip_w, lid_w))
+    full = np.stack([(1 - j) * (1 - c) * (1 - l), (1 - j) * c * (1 - l), j * (1 - c) * (1 - l), j * c * (1 - l), l], 1)
+    order = np.argsort(-full, axis=1, kind="stable")[:, :4]
+    W = np.take_along_axis(full, order, 1)
+    W /= np.maximum(W.sum(1, keepdims=True), 1e-12)
+    return np.asarray(joints, np.int64)[order], W
 
 
 def smooth_normals(V, F, carried):
@@ -1554,6 +2147,116 @@ def sculpt_gear(emd, gr, uvs, log):
 
 
 # ---------------------------------------------------------------- preview --
+def face_colours(m, tex, rows):
+    """The texel at each face's UV centroid, 0..1 RGB."""
+    uv = mesh_uv_on_atlas(m, rows).mean(1)
+    H, W = tex.shape[:2]
+    x = np.clip((uv[:, 0] * W).astype(int), 0, W - 1)
+    y = np.clip((uv[:, 1] * H).astype(int), 0, H - 1)
+    return tex[y, x, :3].astype(float) / (255.0 if tex.max() > 1.0 else 1.0)
+
+
+def is_gear(rgb, rule):
+    """Paint that matches an overlay rule (CHARACTERS "overlay"): dark and
+    tinted blue, the navy of Jill's shoulder pads."""
+    return (rgb.mean(1) < rule["max_lum"]) & (rgb[:, 2] > rgb[:, 0] + rule["blue"])
+
+
+def gear_overlay(emd, gr, uvs, tex, rows, rule, lift=2.5):
+    """The original's gear triangles of one part (Jill's shoulder pads on the
+    torso), kept exactly as the 1996 model has them - flat, crisp edged,
+    their own paint - and laid just over the welded body, rigid on that
+    part's joint as in the original. Welded into the smooth body their paint
+    feathered into the shirt in ragged, smeared borders."""
+    j = rule["part"]
+    part = emd.parts[j]
+    tris = (part["V"] @ gr["bindR"][j].T + gr["bindT"][j])[part["F"]]
+    uv = np.array([x[1] for x in uvs[j]])
+    row = np.array([x[2] for x in uvs[j]])
+    elem = np.array([x[0] for x in uvs[j]])
+    m = dict(corner_uv=uv, face_row=row)
+    sel = np.flatnonzero(is_gear(face_colours(m, tex, rows), rule))
+    if not len(sel):
+        return None
+    corners = part["F"][sel]
+    tris, uv, row, elem = tris[sel], uv[sel], row[sel], elem[sel]
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    # outward: away from the part's middle (the writer wants outward order)
+    out = ((tris.mean(1) - (part["V"] @ gr["bindR"][j].T + gr["bindT"][j]).mean(0)) * n).sum(1) < 0
+    n[out] = -n[out]
+    tris[out] = tris[out][:, [0, 2, 1]]
+    uv[out] = uv[out][:, [0, 2, 1]]
+    corners[out] = corners[out][:, [0, 2, 1]]
+    # lifted along each original corner's mean normal, so faces that share a
+    # corner stay joined (per face they opened hairline cracks); shading
+    # stays flat as in the original
+    vn = np.zeros((len(part["V"]), 3))
+    np.add.at(vn, corners.ravel(), np.repeat(n, 3, 0))
+    vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+    V = (tris + lift * vn[corners]).reshape(-1, 3)
+    F = np.arange(len(V)).reshape(-1, 3)
+    k = len(V)
+    return dict(name="gear_overlay", V=V, F=F, N=np.repeat(n, 3, 0), corner_uv=uv, face_row=row, face_elem=elem,
+                face_part=np.full(len(F), j), J=np.tile(np.array([j, 0, 0, 0]), (k, 1)),
+                W=np.tile(np.array([1.0, 0.0, 0.0, 0.0]), (k, 1)))
+
+
+def tuck_under_gear(body, overlay, face, lift=2.5, depth=1.0, reach=15.0):
+    """Body vertices that poke up through the overlaid gear (inside a gear
+    triangle's outline, less than half the lift below it up to `reach`
+    above) move onto the original surface there, `depth` under it: the smooth weld bulges past the
+    original's crisp slab in places (the top of a pad where the T-posed arm
+    comes out) and showed through it."""
+    V = body["V"].copy()
+    tris = overlay["V"][overlay["F"]]
+    n = overlay["N"][overlay["F"][:, 0]]
+    # not beside the neck: the skin there would stretch over the gap the
+    # tuck opens (PSX: y down, the neck runs along y)
+    neck = face["V"][face["V"][:, 1] > face["virtual"][0]["probe"][1]][:, [0, 2]]
+    axis = neck.mean(0)
+    radius = np.median(np.linalg.norm(neck - axis, axis=1))
+    moved = np.linalg.norm(V[:, [0, 2]] - axis, axis=1) < 1.8 * radius
+    count = 0
+    for t, nt in zip(tris, n):
+        e1, e2 = t[1] - t[0], t[2] - t[0]
+        d = (V - t[0]) @ nt
+        near = np.flatnonzero((d > -0.5 * lift) & (d < reach) & ~moved)   # poking up through it
+        if not len(near):
+            continue
+        q = V[near] - np.outer(d[near], nt) - t[0]
+        G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
+        b = np.linalg.solve(G, np.stack([q @ e1, q @ e2]))
+        inside = (b[0] >= 0) & (b[1] >= 0) & (b[0] + b[1] <= 1)
+        k = near[inside]
+        V[k] = V[k] - np.outer(d[k] + lift + depth, nt)
+        moved[k] = True
+        count += len(k)
+    return dict(body, V=V), count
+
+
+def repaint_under_gear(body, tex, rows, rule):
+    """Welded body faces painted as the overlaid gear take the nearest other
+    paint of the same part (the shirt under the pads): where the smooth body
+    shows past the gear's crisp edge it is the garment beneath."""
+    from scipy.spatial import cKDTree
+    rgb = face_colours(body, tex, rows)
+    same = body["face_part"] == rule["part"]
+    gear = same & is_gear(rgb, rule)
+    other = np.flatnonzero(same & ~gear & (rgb.mean(1) > 0.08))
+    if not gear.any() or not len(other):
+        return body, 0
+    fc = body["V"][body["F"]].mean(1)
+    _, near = cKDTree(fc[other]).query(fc[gear])
+    src = other[near]
+    body = dict(body, corner_uv=body["corner_uv"].copy(), face_row=body["face_row"].copy(),
+                face_elem=body["face_elem"].copy())
+    idx = np.flatnonzero(gear)
+    body["face_row"][idx], body["face_elem"][idx] = body["face_row"][src], body["face_elem"][src]
+    body["corner_uv"][idx] = body["corner_uv"][src].mean(1, keepdims=True)
+    return body, int(len(idx))
+
+
 def page_atlas(emd, pages_dir):
     tex, rows, _ = proto.atlas(emd, [Path(pages_dir)])
     return tex, rows
@@ -1709,12 +2412,28 @@ def main():
     gr = pickle.loads(Path(args.gameready).read_bytes())
     uvs = proto.engine_uvs(emd, args.export_dir)
     log = {}
-    face = sculpt_face(emd, gr, uvs, args.reference, log, args.pages)
+    sculpted_face = character.get("face", "original") == "sculpt"
+    face = sculpt_face(emd, gr, uvs, args.reference, log, args.pages) if sculpted_face else \
+        rig_original_face(emd, gr, uvs, log, args.pages)
     if not character["hands"]:
-        # face only: the welded hands, the plain body and the original rigid
-        # weapon hand stay as the game-ready build made them
-        gear = headgear_mesh(emd, gr, uvs, face)
+        # face only: the hands, the body and the original rigid weapon hand
+        # stay as the game-ready build made them
+        gear = headgear_mesh(emd, gr, uvs, face) if sculpted_face else None
+        tex, rows = page_atlas(emd, args.pages)
         meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
+        # a welded body repaints the gear it smeared; the original parts keep theirs
+        welded = any(m["name"] == "body" for m in meshes)
+        for i, m in enumerate(meshes):
+            if m["name"] == "body":
+                if character.get("overlay"):
+                    meshes[i], log["faces_under_gear"] = repaint_under_gear(meshes[i], tex, rows, character["overlay"])
+        overlay = gear_overlay(emd, gr, uvs, tex, rows, character["overlay"]) if welded and character.get("overlay") else None
+        if overlay is not None:
+            for i, m in enumerate(meshes):
+                if m["name"] == "body":
+                    meshes[i], log["vertices_under_gear"] = tuck_under_gear(m, overlay, face)
+            meshes.append(overlay)
+            log["gear_overlay_tris"] = int(len(overlay["F"]))
         sculpt = dict(gr, meshes=meshes, virtual=face["virtual"])
         (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
         log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")

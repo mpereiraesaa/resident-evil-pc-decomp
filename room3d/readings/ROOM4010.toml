@@ -81,6 +81,17 @@ texture = "black-enamel"
 tile = 2000
 gain = 0.25
 
+[[exemplar]]        # the nightstand's book: pale cloth binding (cam 2)
+material = "linen.book"
+texture = "linen-twill-pale"
+tile = 600
+gain = 0.9
+[[exemplar]]        # the cup on it: white glaze
+material = "porcelain"
+texture = "heli-paint-white"
+tile = 400
+gain = 0.9
+
 [shell]
 floor = 0
 ceiling = -4400
@@ -106,6 +117,8 @@ night = [0.02, 0.03, 0.04]
 brass = [0.62, 0.48, 0.20]
 shade = [0.80, 0.74, 0.60]
 iron = [0.10, 0.10, 0.10]
+"linen.book" = [0.62, 0.62, 0.42]
+porcelain = [0.84, 0.82, 0.76]
 
 "carpet.plain" = { color = [0.34, 0.22, 0.12], motif = [0.34, 0.22, 0.12] }
 "border.plain" = { color = [0.24, 0.15, 0.08], motif = [0.24, 0.15, 0.08] }
@@ -214,12 +227,81 @@ material = "wood.wardrobe"
 omit = ["bottom", "west"]
 art_faces = ["east"]   # its front: the gh-wardrobe picture drawn from cam 2
 picture = "gh-wardrobe"
-[[object]]          # nightstand in the north-west (block 8)
-kind = "box"
-box = [1944, 14166, 3150, 15030]
+[[object]]          # nightstand in the north-west corner (cams 2, 4): an overhanging honey-oak top,
+kind = "box"        # corner legs, a panelled east side, open to the south over a low shelf
+box = [1944, 14126, 3190, 15030]
 top = -900
-material = "wood"
-omit = ["bottom", "west", "north"]
+bottom = -840
+material = "wood.wardrobe"
+omit = []
+[[object]]          # a leg
+kind = "box"
+box = [1944, 14166, 2014, 14236]
+top = -840
+material = "wood.wardrobe"
+omit = ["bottom"]
+[[object]]          # a leg
+kind = "box"
+box = [1944, 14960, 2014, 15030]
+top = -840
+material = "wood.wardrobe"
+omit = ["bottom"]
+[[object]]          # a leg
+kind = "box"
+box = [3080, 14166, 3150, 14236]
+top = -840
+material = "wood.wardrobe"
+omit = ["bottom"]
+[[object]]          # a leg
+kind = "box"
+box = [3080, 14960, 3150, 15030]
+top = -840
+material = "wood.wardrobe"
+omit = ["bottom"]
+[[object]]          # its east side: a panel between the legs (the lit face in cams 2 and 4)
+kind = "box"
+box = [3110, 14236, 3150, 14960]
+top = -840
+bottom = -150
+material = "wood.wardrobe"
+omit = []
+[[object]]          # its back
+kind = "box"
+box = [2014, 14990, 3080, 15030]
+top = -840
+bottom = -150
+material = "wood.wardrobe"
+omit = []
+[[object]]          # its west side
+kind = "box"
+box = [1944, 14236, 1984, 14960]
+top = -840
+bottom = -150
+material = "wood.wardrobe"
+omit = []
+[[object]]          # the low shelf
+kind = "box"
+box = [2014, 14236, 3110, 14990]
+top = -230
+bottom = -190
+material = "wood.wardrobe"
+omit = []
+[[object]]          # a pale cloth-bound book on it (cam 2)
+kind = "box"
+box = [2150, 14320, 2750, 14760]
+top = -300
+bottom = -230
+material = "linen.book"
+omit = []
+[[object]]          # a cup on the top (cams 2, 4)
+kind = "cylinder"
+at = [3000, 14322]
+radius = 55
+top = -1010
+bottom = -900
+material = "porcelain"
+segments = 16
+
 [[object]]
 kind = "rug"
 box = [3400, 10300, 7000, 13700]   # corners from cam2
@@ -227,6 +309,7 @@ material = "carpet.plain"
 border = 450
 border_material = "border.plain"
 picture = "gh-rug"      # drawn from cams 2 and 4
+art_light = true        # lit as the floor round it, not emissive (it read flat and pale under the room light)
 [[window]]          # curtained window on the north wall
 kind = "rect"
 wall = "north"

@@ -27,16 +27,20 @@ int   SkinnedEntity_JointCount(int asset);
 // the bone palette's size. Virtual joint k is palette index JointCount + k.
 int   SkinnedEntity_BoneCount(int asset);
 int   SkinnedEntity_VirtualCount(int asset);
-// Virtual joint kinds: the jaw turns about a hinge (a positive angle opens
-// it); the lip corners stretch along their axis (the mouth's width) about
-// the pivot.
-enum { kSkinVirtualJaw = 1, kSkinVirtualLips = 2 };
+// Virtual joint kinds (the face rig):
+//  jaw   turns about its hinge by the amount (radians; positive opens);
+//  lips  stretch along their axis about the pivot by 1 + amount (the
+//        mouth's width), then slide by aux * amount2 (pucker: forward);
+//  lids  turn about their hinge by amount * aux[0] (0 open, 1 shut; aux[0]
+//        is the closing angle, positive closes).
+enum { kSkinVirtualJaw = 1, kSkinVirtualLips = 2, kSkinVirtualLids = 3 };
 struct SkinnedVirtualJoint {
     int parent;        // palette index it rides on: a real joint, or an earlier virtual one
     int root;          // the real joint at the bottom of that chain
     int kind;          // kSkinVirtual*
     float pivot[3];    // hinge / stretch centre, parent-local engine coordinates
     float axis[3];     // unit hinge or stretch axis there
+    float aux[3];      // R1SKIN03: lips' full pucker slide; lids' closing angle in [0]
 };
 const SkinnedVirtualJoint* SkinnedEntity_Virtual(int asset, int k);
 // The model's file stem (e.g. "char11"), lower case.
@@ -54,9 +58,9 @@ int   SkinnedEntity_SubmeshHandle(int asset, int submesh, int* part, int* elemen
 // Builds the skin's bone palette: bones[j] = view[j] * BindToLocal[j], both
 // column-major 4x4 like the TMD object matrices.
 void  SkinnedEntity_Bone(const float* view, const float* bindToLocal, float* out);
-// A virtual joint's model->view matrix: the parent's, turned by `amount`
-// radians about the joint's hinge, or for the lips stretched by 1 + amount
-// along the axis (column-major 4x4).
-void  SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float amount, float* out);
+// A virtual joint's model->view matrix: the parent's, posed by `amount`
+// (and the lips' `amount2`) as its kind says (column-major 4x4).
+void  SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float amount, float* out,
+                                float amount2 = 0.0f);
 // The first virtual joint of `kind`, or -1.
 int   SkinnedEntity_FindVirtual(int asset, int kind);

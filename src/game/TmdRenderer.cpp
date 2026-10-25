@@ -846,8 +846,8 @@ void FlushTmdObjects(float poseAlpha)
                     d.minZ = std::min(d.minZ, d.view[j][14] - radius);
                     d.maxZ = std::max(d.maxZ, d.view[j][14] + radius);
                 }
-                // virtual joints (jaw, lip corners): the parent's matrix
-                // turned about the hinge or stretched
+                // virtual joints (the face rig: jaw, lips, eyelids): the
+                // parent's matrix posed by the voice and the blink clock
                 for (int k = 0; k < SkinnedEntity_VirtualCount(d.asset); ++k) {
                     const SkinnedVirtualJoint* v = SkinnedEntity_Virtual(d.asset, k);
                     const int b = joints + k;
@@ -856,8 +856,10 @@ void FlushTmdObjects(float poseAlpha)
                         continue;
                     }
                     const float amount = v->kind == kSkinVirtualJaw ? LipSync::JawAngle(d.entity)
-                                                                    : LipSync::LipStretch(d.entity);
-                    SkinnedEntity_VirtualView(*v, d.view[v->parent], amount, d.view[b]);
+                                       : v->kind == kSkinVirtualLips ? LipSync::LipStretch(d.entity)
+                                       : LipSync::LidClosure(d.entity);
+                    const float amount2 = v->kind == kSkinVirtualLips ? LipSync::LipPucker(d.entity) : 0.0f;
+                    SkinnedEntity_VirtualView(*v, d.view[v->parent], amount, d.view[b], amount2);
                     SkinnedEntity_Bone(d.view[b], SkinnedEntity_BindToLocal(d.asset, b), d.bones[b]);
                 }
                 const TmdDrawEntry* le = &g_tmdQueue[d.lightEntry];

@@ -1,6 +1,7 @@
 // LipSync: the voice analysis (mouth opening envelope, mouth width, pitch),
-// and the choice of speaker among the drawn characters with the jaw angle
-// and lip stretch it hands out.
+// the mouth shapes blended into jaw / width / pucker curves, the blink
+// clock, and the choice of speaker among the drawn characters with the
+// jaw angle, lip stretch and pucker it hands out.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/lip_sync_test.cpp -Wl,--gc-sections -pthread -o build/test-lip-sync
 #include "../src/game/LipSync.cpp"
@@ -131,6 +132,63 @@ static void TestWidth()
     assert(LipSync::LipStretch(&who) == 0.0f);
 }
 
+static void TestVisemes()
+{
+    assert(LipSync::VisemeOf("MBP") == LipSync::kVisemeMBP && LipSync::VisemeOf("U") == LipSync::kVisemeU);
+    assert(LipSync::VisemeOf("Q") == -1 && LipSync::VisemeOf(nullptr) == -1);
+    // "boo" said loudly for a second: lips shut, then round and forward;
+    // then a wide "ah"; then silence
+    LipSync::Analysis a;
+    a.open.assign(150, 0.0f);
+    for (int i = 0; i < 120; ++i) a.open[i] = 0.8f;
+    LipSync::ApplyVisemes(a, {{0.0f, LipSync::kVisemeMBP}, {0.2f, LipSync::kVisemeU},
+                             {1.0f, LipSync::kVisemeAI}, {2.0f, LipSync::kVisemeX}});
+    assert(a.jaw.size() == 150 && a.width.size() == 150 && a.pucker.size() == 150);
+    assert(a.jaw[8] < 0.02f);                                  // lips shut
+    assert(a.pucker[50] > 0.9f && a.width[50] < -0.9f);        // "oo": round, forward
+    assert(a.jaw[50] < 0.25f);
+    assert(a.jaw[100] > 0.75f && a.pucker[100] < 0.1f);        // "ah": wide open
+    assert(a.jaw[140] < 0.05f);                                // silence: shut again
+    // a loud shape in a quiet stretch opens the jaw only a little
+    LipSync::Analysis q;
+    q.open.assign(60, 0.0f);
+    LipSync::ApplyVisemes(q, {{0.0f, LipSync::kVisemeAI}});
+    assert(q.jaw[50] < 0.3f && q.jaw[50] > 0.1f);
+    // the speaker's jaw and pucker follow the curves
+    int who = 1;
+    LipSync::Candidate c[1] = {{&who, "char11", {0.0f, 0.0f, 3000.0f}}};
+    a.pitchHz = 220.0f;
+    LipSync::TestStart("v003_01", a);
+    LipSync::TestSetTime(50.0 / 60.0 - LipSync::kLeadSeconds);
+    assert(LipSync::ChooseSpeaker(c, 1) == 0);
+    assert(std::fabs(LipSync::LipPucker(&who) - a.pucker[50]) < 1e-4f);
+    assert(std::fabs(LipSync::JawAngle(&who) - a.jaw[50] * LipSync::kJawMaxRadians) < 1e-4f);
+    int other = 2;
+    assert(LipSync::LipPucker(&other) == 0.0f);
+    LipSync::VoiceStopped();
+}
+
+static void TestBlink()
+{
+    // every few seconds, each a quarter of a second, fully shut at its peak
+    int blinks = 0;
+    float peak = 0.0f;
+    bool shut = false;
+    for (double t = 0.0; t < 60.0; t += 0.01) {
+        const float c = LipSync::BlinkClosure(12345u, t);
+        assert(c >= 0.0f && c <= 1.0f);
+        peak = std::max(peak, c);
+        if (c > 0.5f && !shut) ++blinks;
+        shut = c > 0.5f;
+    }
+    assert(blinks >= 10 && blinks <= 30 && peak > 0.95f);
+    int together = 0;                                  // two faces keep their own clocks
+    for (double t = 0.0; t < 60.0; t += 0.01)
+        together += LipSync::BlinkClosure(12345u, t) > 0.5f && LipSync::BlinkClosure(777u, t) > 0.5f;
+    assert(together < 20);
+    assert(LipSync::BlinkClosure(12345u, -1.0) == 0.0f);
+}
+
 static void TestSpeaker()
 {
     assert(LipSync::IsFemaleModel("char11") && LipSync::IsFemaleModel("em1023"));
@@ -224,6 +282,8 @@ int main()
     TestAnalysis();
     TestSpeaker();
     TestWidth();
+    TestVisemes();
+    TestBlink();
     printf("lip_sync_test: PASS\n");
     return 0;
 }

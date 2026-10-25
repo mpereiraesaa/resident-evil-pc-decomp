@@ -46,6 +46,7 @@ unsigned int s_generation = 0;
 std::chrono::steady_clock::time_point s_start;
 double s_testTime = -1.0;
 std::map<std::string, std::vector<Turn>> s_table;
+std::map<std::string, std::vector<VisemeKey>> s_visemes;
 bool s_tableLoaded = false;
 
 std::string Lower(std::string s)
@@ -65,9 +66,12 @@ std::string StemOfPath(const char* path)
     return Lower(s);
 }
 
+void LoadVisemes();
+
 void LoadTable()
 {
     s_tableLoaded = true;
+    LoadVisemes();
     const char* dir = std::getenv("RE1_HD_MODELS_DIR");
     if (!dir || !dir[0]) return;
     std::string path = std::string(dir) + "/voice_speakers.txt";
@@ -94,13 +98,40 @@ void LoadTable()
     fclose(f);
 }
 
+void LoadVisemes()
+{
+    // "v001_03 0.00 U 0.07 AI ...": each clip's mouth shapes over time
+    const char* dir = std::getenv("RE1_HD_MODELS_DIR");
+    if (!dir || !dir[0]) return;
+    FILE* f = fopen((std::string(dir) + "/voice_visemes.txt").c_str(), "r");
+    if (!f) return;
+    std::vector<char> line(16384);
+    while (fgets(line.data(), (int)line.size(), f)) {
+        if (line[0] == '#') continue;
+        char stem[64], shape[8];
+        int used = 0;
+        if (sscanf(line.data(), "%63s%n", stem, &used) != 1) continue;
+        std::vector<VisemeKey> keys;
+        const char* p = line.data() + used;
+        float at;
+        int more = 0;
+        while (sscanf(p, "%f %7s%n", &at, shape, &more) == 2) {
+            const int v = VisemeOf(shape);
+            if (v >= 0) keys.push_back({at, v});
+            p += more;
+        }
+        if (!keys.empty()) s_visemes[Lower(stem)] = keys;
+    }
+    fclose(f);
+}
+
 double Now()
 {
     if (s_testTime >= 0.0) return s_testTime;
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - s_start).count();
 }
 
-void AnalyseLine(unsigned int generation, std::string path, std::string name)
+void AnalyseLine(unsigned int generation, std::string path, std::string name, std::vector<VisemeKey> track)
 {
     AudioFileData af;
     Analysis a;
@@ -110,6 +141,7 @@ void AnalyseLine(unsigned int generation, std::string path, std::string name)
                                  af.sampleRate, af.channels);
         free(af.buffer);
     }
+    if (!track.empty()) ApplyVisemes(a, track);
     std::lock_guard<std::mutex> lock(s_lock);
     if (generation != s_generation) return;    // a newer line started meanwhile
     s_line.analysis = std::move(a);
@@ -141,6 +173,51 @@ bool CharacterIsModel(const char* character, const char* stem)
     for (const auto& c : kCast)
         if (strcmp(character, c[0]) == 0) return strcmp(stem, c[1]) == 0 || (c[2][0] && strcmp(stem, c[2]) == 0);
     return false;
+}
+
+int VisemeOf(const char* name)
+{
+    static const char* const kNames[kVisemeCount] = {"X", "MBP", "FV", "AI", "E", "O", "U", "L", "S", "R"};
+    for (int i = 0; i < kVisemeCount; ++i)
+        if (name && strcmp(name, kNames[i]) == 0) return i;
+    return -1;
+}
+
+void ApplyVisemes(Analysis& a, const std::vector<VisemeKey>& track)
+{
+    // each shape as (jaw 0..1, width -1..1, pucker 0..1)
+    static const float kShape[kVisemeCount][3] = {
+        {0.00f, 0.0f, 0.0f},     // X   rest
+        {0.00f, -0.1f, 0.1f},    // MBP lips shut
+        {0.12f, 0.2f, 0.0f},     // FV  lower lip to the teeth
+        {0.85f, 0.25f, 0.0f},    // AI  wide open
+        {0.38f, 0.9f, 0.0f},     // E   open, spread
+        {0.55f, -0.6f, 0.5f},    // O   open, round
+        {0.20f, -1.0f, 1.0f},    // U   small, round, forward
+        {0.28f, 0.2f, 0.0f},     // L   slightly open
+        {0.10f, 0.6f, 0.0f},     // S   teeth together, spread
+        {0.22f, -0.5f, 0.6f},    // R   loose round
+    };
+    const size_t frames = a.open.size();
+    a.jaw.assign(frames, 0.0f);
+    a.width.assign(frames, 0.0f);
+    a.pucker.assign(frames, 0.0f);
+    float cur[3] = {0.0f, 0.0f, 0.0f};
+    size_t k = 0;
+    for (size_t i = 0; i < frames; ++i) {
+        // the mouth moves toward the shape a little ahead of its sound
+        const float t = (float)i / 60.0f + 0.03f;
+        while (k + 1 < track.size() && track[k + 1].at <= t) ++k;
+        const float* target = kShape[track.empty() || track[k].at > t ? kVisemeX : track[k].shape];
+        // closing for m/b/p is quick, everything else eases
+        const float rate = (track.empty() || track[k].shape != kVisemeMBP) ? 0.35f : 0.6f;
+        for (int c = 0; c < 3; ++c) cur[c] += rate * (target[c] - cur[c]);
+        // heard sound opens the jaw: silence keeps it nearly shut
+        const float loud = std::min(1.0f, 0.25f + 1.2f * a.open[i]);
+        a.jaw[i] = cur[0] * loud;
+        a.width[i] = cur[1];
+        a.pucker[i] = cur[2];
+    }
 }
 
 bool IsFemaleModel(const char* stem)
@@ -288,7 +365,14 @@ void VoiceStarted(const char* path)
     }
     if (!AudioFile_Find(actual, found, sizeof(found))) return;
     std::string file(found), name = StemOfPath(path);
-    try { std::thread(AnalyseLine, generation, file, name).detach(); } catch (...) { AnalyseLine(generation, file, name); }
+    std::vector<VisemeKey> track;
+    {
+        std::lock_guard<std::mutex> lock(s_lock);
+        auto v = s_visemes.find(name);
+        if (v != s_visemes.end()) track = v->second;
+    }
+    try { std::thread(AnalyseLine, generation, file, name, track).detach(); }
+    catch (...) { AnalyseLine(generation, file, name, track); }
 }
 
 void VoiceStopped()
@@ -369,13 +453,65 @@ float JawAngle(const void* key)
     if (forced >= 0.0f) return forced * kJawMaxRadians;
     std::lock_guard<std::mutex> lock(s_lock);
     if (!s_active || !s_line.ready || !s_line.speakerChosen || key != s_line.speaker) return 0.0f;
-    const std::vector<float>& open = s_line.analysis.open;
+    const std::vector<float>& open = s_line.analysis.jaw.empty() ? s_line.analysis.open : s_line.analysis.jaw;
     if (open.empty()) return 0.0f;
     const double f = (Now() + kLeadSeconds) * 60.0;
     if (f < 0.0 || f >= (double)open.size() - 1) return 0.0f;
     const size_t i = (size_t)f;
     const float t = (float)(f - (double)i);
     return kJawMaxRadians * (open[i] + t * (open[i + 1] - open[i]));
+}
+
+float LipPucker(const void* key)
+{
+    static const float forced = [] {
+        const char* e = std::getenv("RE1_LIP_SYNC_PUCKER");
+        return e && e[0] ? std::min(1.0f, std::max(0.0f, (float)atof(e))) : -1.0f;
+    }();
+    if (forced >= 0.0f) return forced;
+    std::lock_guard<std::mutex> lock(s_lock);
+    if (!s_active || !s_line.ready || !s_line.speakerChosen || key != s_line.speaker) return 0.0f;
+    const std::vector<float>& pucker = s_line.analysis.pucker;
+    const double f = (Now() + kLeadSeconds) * 60.0;
+    if (pucker.size() < 2 || f < 0.0 || f >= (double)pucker.size() - 1) return 0.0f;
+    const size_t i = (size_t)f;
+    const float t = (float)(f - (double)i);
+    return pucker[i] + t * (pucker[i + 1] - pucker[i]);
+}
+
+float BlinkClosure(unsigned int seed, double t)
+{
+    // blinks 2-6 s apart (a hash of the face and the blink's number), each
+    // a quarter of a second: the lid drops in a third of it, lifts in the rest
+    if (t < 0.0) return 0.0f;
+    double at = 0.5 + (seed % 1000) * 0.003;
+    for (unsigned int k = 0; at <= t; ++k) {
+        unsigned int h = seed * 2654435761u + k * 40503u;
+        h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+        const double gap = 2.0 + 4.0 * (double)(h % 10000) / 10000.0;
+        const double u = t - at;
+        if (u < 0.25) {
+            const double x = u < 0.08 ? u / 0.08 : 1.0 - (u - 0.08) / 0.17;
+            return (float)(x * x * (3.0 - 2.0 * x));
+        }
+        at += gap;
+    }
+    return 0.0f;
+}
+
+float LidClosure(const void* key)
+{
+    static const float forced = [] {
+        const char* e = std::getenv("RE1_BLINK_CLOSED");
+        return e && e[0] ? std::min(1.0f, std::max(0.0f, (float)atof(e))) : -1.0f;
+    }();
+    if (forced >= 0.0f) return forced;
+    static const bool on = [] { const char* e = std::getenv("RE1_BLINK"); return !(e && e[0] == '0'); }();
+    if (!on) return 0.0f;
+    static const auto start = std::chrono::steady_clock::now();
+    const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    const unsigned int seed = (unsigned int)(((size_t)key >> 4) * 2654435761u);
+    return BlinkClosure(seed, t);
 }
 
 float LipStretch(const void* key)

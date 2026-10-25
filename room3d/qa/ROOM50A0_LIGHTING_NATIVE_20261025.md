@@ -39,3 +39,34 @@ camera 3 shows the English painting texture where RC50A3 has glyph labels.
 The ceiling strip's white `glow` material also stays visually white in the
 dark state even though its light contribution is zero. Those visible limits
 remain open. The full Stage 5 story route and whole-room DoD remain open.
+
+## Published owner follow-up, 2026-10-25
+
+Owner source main `bd8e3a26` changed the paired OBJ to SHA `a9beac43`,
+cameras to `36e22c7e`, and reading to `618255b7`. The original two sink-bar
+samples now ray-hit `object.5/glow` at 50 units; the two ceiling-strip samples
+hit `object.26/glow` at 40 units. A fifth sample is bound to the new switch
+band `object.11/glow.blue` from the room side at 34 units. The lights-off
+camera override zeros only the ceiling strip, retaining the sink and blue
+panel. Three virtual RDT lights remain disabled. The 32-bit baker used the
+published 3,440-triangle aliases, wrote `room-v1-f43ea200-07f54610.bin`,
+and returned a 55.27 ms cache hit for the second alias.
+
+Chris fixed cameras 1/3/4/7 passed 22/22. Jill fixed cameras 0–7 and a modern
+free view passed 42/42. Full-size captures show the glyph picture in camera
+3 and the English one in camera 7, and the warmer wall/floor without a new
+light leak. Jill native whole-frame means in the two picture close-ups are
+101.8/97.8/76.8 (camera 3) and 102.2/98.1/77.8 (camera 7), near the original
+99.7/98.6/78.9 and 99.0/97.8/79.8. Camera 4 remains dark at
+68.2/63.5/49.4 versus original 81.0/79.4/64.7.
+
+Camera 1 remains occluded by a tall bookcase in the native game. The owner
+confirmed from the RDT that this is the original live pushable shelf in
+omodel slot 0, positioned over the switch until the room action moves it.
+The small blue rectangle is on that bookcase in the native frame, while the
+original shows the switch on clear wall. A real blue source was added but
+cannot make the blocked wall visible. The exact native capture and a 5x
+brightness diagnostic were reviewed by the owner and pruned with the raw
+trial logs and frames. The occlusion is intended gameplay state, so
+no owner geometry change or mask suppression is needed. The shelf-pushed
+state still needs story-route review. Stage 5 story route remains open.

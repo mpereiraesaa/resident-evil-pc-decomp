@@ -1,0 +1,29 @@
+# Trophy room on the return visit: the east-wall sconce and the small iron
+# chandelier's four frosted shades of its reading. The art has two sets of
+# cameras over the same room: lit (cams 4-7: warm orange light everywhere)
+# and lights out (cams 0-3: near black, a little neutral grey light by the
+# door wall).
+inherit = "_MANSION"
+source = "ROOM7150"
+ambient = [0.250, 0.150, 0.065]
+exposure = 2.15
+fog = [0.000001, 0.020, 0.018, 0.014, 0]
+effects = [0, 0.002]
+fixture_flicker = 0
+tint = [1.0, 0.80, 0.58]
+chandelier_sources = "geometry"
+
+# Lights out (cams 0-3): the chandelier is off and the room falls to near
+# black with only the door-wall sconce's pool (cams 0, 1), as the art shows, instead of the lit rig scaled down (which
+# keeps its orange). shade = 1 replaces the .cameras dimming in modern light.
+[[camera_override]]
+cameras = [0, 1]
+ambient = [0.012, 0.012, 0.011]
+shade = 1.0
+light_scale = { "chandelier.0.bulb.0" = 0.0, "chandelier.0.bulb.1" = 0.0, "chandelier.0.bulb.2" = 0.0, "chandelier.0.bulb.3" = 0.0, "sconce.0" = 0.6 }
+
+[[camera_override]]
+cameras = [2, 3]
+ambient = [0.004, 0.004, 0.0035]
+shade = 1.0
+light_scale = { "chandelier.0.bulb.0" = 0.0, "chandelier.0.bulb.1" = 0.0, "chandelier.0.bulb.2" = 0.0, "chandelier.0.bulb.3" = 0.0, "sconce.0" = 0.05 }

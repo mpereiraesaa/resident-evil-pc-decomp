@@ -1,0 +1,177 @@
+{
+  "status": "published owner source; native review recorded separately",
+  "owner_obj_sha256": "2efdaa7918f6087b29bba63815209cf0199bb2e3b63da8bcc524abb6a7ebfeeb",
+  "owner_cameras_sha256": "4c7a70f3d363200eaff10dc3a56b8058326e8e59554b89b8b5e5a82f7d74d766",
+  "owner_reading_sha256": "b69025ffd4701dead6213c61a363044a7198eddf1439101c3fab4e5f8006d9b6",
+  "triangles": 6058,
+  "profile_sha256": "996be72dd7d634eadfea72572c32dd2c7e81c2537b704acbe0993312f4d25a7d",
+  "lights_sha256": "3cf8e1e65a7e828ea289c6892013e88935286b7371ac7ec9d11edb23d6998ea7",
+  "native_review": "room3d/qa/ROOM50C0_LIGHTING_NATIVE_20261025.md",
+  "source_proof": [
+    {
+      "ref": "object.5.emitter",
+      "owner": "object.5",
+      "material": "flatart.8",
+      "source_offset": 28.0,
+      "surface": [
+        17468.0,
+        -2000.0,
+        27800.0
+      ]
+    },
+    {
+      "ref": "object.12.emitter",
+      "owner": "object.12",
+      "material": "glow.red",
+      "source_offset": 30.000000000000004,
+      "surface": [
+        4000.0,
+        -2250.0,
+        16180.0
+      ]
+    },
+    {
+      "ref": "object.14.emitter",
+      "owner": "object.14",
+      "material": "glow.red",
+      "source_offset": 30.0,
+      "surface": [
+        17260.0,
+        -2050.0,
+        25450.0
+      ]
+    },
+    {
+      "ref": "object.16.emitter",
+      "owner": "object.16",
+      "material": "glow.green",
+      "source_offset": 29.999999999999996,
+      "surface": [
+        10470.0,
+        -1100.0,
+        13150.0
+      ]
+    },
+    {
+      "ref": "object.18.emitter",
+      "owner": "object.18",
+      "material": "glow.green",
+      "source_offset": 49.99999999999999,
+      "surface": [
+        11750.0,
+        -1100.0,
+        30230.0
+      ]
+    },
+    {
+      "ref": "object.21.emitter",
+      "owner": "object.21",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        11600.0,
+        -5150.0,
+        6000.0
+      ]
+    },
+    {
+      "ref": "object.22.emitter",
+      "owner": "object.22",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        13600.0,
+        -5150.0,
+        6000.0
+      ]
+    },
+    {
+      "ref": "object.23.emitter",
+      "owner": "object.23",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        11600.0,
+        -5150.0,
+        12000.0
+      ]
+    },
+    {
+      "ref": "object.24.emitter",
+      "owner": "object.24",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        13600.0,
+        -5150.0,
+        12000.0
+      ]
+    },
+    {
+      "ref": "object.25.emitter",
+      "owner": "object.25",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        11600.0,
+        -5150.0,
+        18000.0
+      ]
+    },
+    {
+      "ref": "object.26.emitter",
+      "owner": "object.26",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        13600.0,
+        -5150.0,
+        18000.0
+      ]
+    },
+    {
+      "ref": "object.27.emitter",
+      "owner": "object.27",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        11600.0,
+        -5150.0,
+        23500.0
+      ]
+    },
+    {
+      "ref": "object.28.emitter",
+      "owner": "object.28",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        13600.0,
+        -5150.0,
+        23500.0
+      ]
+    },
+    {
+      "ref": "object.29.emitter",
+      "owner": "object.29",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        6000.0,
+        -5782.0,
+        17600.0
+      ]
+    },
+    {
+      "ref": "object.30.emitter",
+      "owner": "object.30",
+      "material": "glow",
+      "source_offset": 50.0,
+      "surface": [
+        14000.0,
+        -5150.0,
+        27700.0
+      ]
+    }
+  ]
+}

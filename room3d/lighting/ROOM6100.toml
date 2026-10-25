@@ -1,0 +1,23 @@
+# Stair passage on the return visit: the light over the stair and the two
+# small opal globes of its reading. The art keeps it dark: grey-green damp
+# plaster, the steps lit from above (cam 1), the globes' small warm pools on
+# the upper floor (cams 3, 4).
+inherit = "_MANSION"
+source = "ROOM6100"
+ambient = [0.022, 0.022, 0.018]
+exposure = 1.35
+fog = [0.000002, 0.025, 0.028, 0.022, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1.0, 0.95, 0.82]
+
+# Each globe's light comes from inside its glass, not one point behind it.
+[kind.wall_lamp]
+emitters = "sphere"
+samples = 6
+fixture_intensity = 2.6
+range = 3600
+
+# The steps under the stair light are the brightest thing in cam 1.
+[override."light.0"]
+intensity = 2.2

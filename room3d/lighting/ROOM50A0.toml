@@ -12,7 +12,7 @@ tint = [1.0, 1.0, 1.0]
 cameras = [0, 1, 2]
 ambient = [0.002, 0.002, 0.001]
 shade = 1.0
-light_scale = { "object.19" = 0.0 }
+light_scale = { "object.26" = 0.0 }
 
 [override."light.0"]
 enabled = false
@@ -21,8 +21,8 @@ enabled = false
 enabled = false
 
 [[light]]
-ref = "object.3.emitter.0"
-fixture_ref = "object.3"
+ref = "object.5.emitter.0"
+fixture_ref = "object.5"
 kind = "strip"
 at = [7050.0, -2900.0, 10650.0]
 color = [1.0, 0.97, 0.87]
@@ -32,8 +32,8 @@ radius = 90
 flicker = 0.0
 
 [[light]]
-ref = "object.3.emitter.1"
-fixture_ref = "object.3"
+ref = "object.5.emitter.1"
+fixture_ref = "object.5"
 kind = "strip"
 at = [7750.0, -2900.0, 10650.0]
 color = [1.0, 0.97, 0.87]
@@ -43,8 +43,8 @@ radius = 90
 flicker = 0.0
 
 [[light]]
-ref = "object.19.emitter.0"
-fixture_ref = "object.19"
+ref = "object.26.emitter.0"
+fixture_ref = "object.26"
 kind = "strip"
 at = [5000.0, -5100.0, 6300.0]
 color = [1.0, 0.96, 0.87]
@@ -54,12 +54,23 @@ radius = 110
 flicker = 0.0
 
 [[light]]
-ref = "object.19.emitter.1"
-fixture_ref = "object.19"
+ref = "object.26.emitter.1"
+fixture_ref = "object.26"
 kind = "strip"
 at = [6000.0, -5100.0, 6300.0]
 color = [1.0, 0.96, 0.87]
 intensity = 1.15
 range = 7800
 radius = 110
+flicker = 0.0
+
+[[light]]
+ref = "object.11.emitter.0"
+fixture_ref = "object.11"
+kind = "panel"
+at = [8550.0, -2415.0, 2030.0]
+color = [0.24, 0.52, 1.0]
+intensity = 0.38
+range = 1700
+radius = 65
 flicker = 0.0

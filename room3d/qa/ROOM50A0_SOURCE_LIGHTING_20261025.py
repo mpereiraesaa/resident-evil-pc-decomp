@@ -20,9 +20,9 @@ sys.path[:0] = [str(W / "room3d/qa"), str(W / "tools")]
 from ROOM5080_geometry_20261024 import first_hit, geometry
 from room3d_mansion_lighting import collect_sources, export_profile, profile_path
 
-OBJ_SHA = "ed55c0c1108787e0ad55271a0808fb0c8dbceb3922773c05e28ce137bf5d8b8c"
-CAMERAS_SHA = "0246fb71c79830ab0f4d8aa1f097acc3d89365ba18ad360e7f5aa9c7fb394334"
-READING_SHA = "0d11422dd7a38f078d05dd245efd666f2411e1dc63ab965b6af08a13a9f29105"
+OBJ_SHA = "a9beac43074de704d242e17d2f79063a990665df14ebd3579e54100b3534b740"
+CAMERAS_SHA = "36e22c7ecb046535bb8f2676ff5e4ec401493913c0257e521a4d54942de412c2"
+READING_SHA = "618255b74fe9a977f48a6c582dd95787abe7cde8d824f994c36cbd226b3c0b22"
 
 
 def sha(path):
@@ -43,10 +43,11 @@ def main():
     virtual = collect_sources(owner, R / "assets/USA/Stage5/ROOM50A0.RDT")
     assert [source["ref"] for source in virtual] == ["light.0", "light.1"]
     samples = [
-        ("object.3", "glow", [7050, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .75, 4500, 90, 50),
-        ("object.3", "glow", [7750, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .75, 4500, 90, 50),
-        ("object.19", "glow", [5000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], 1.15, 7800, 110, 40),
-        ("object.19", "glow", [6000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], 1.15, 7800, 110, 40),
+        ("object.5", "glow", [7050, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .75, 4500, 90, 50),
+        ("object.5", "glow", [7750, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .75, 4500, 90, 50),
+        ("object.26", "glow", [5000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], 1.15, 7800, 110, 40),
+        ("object.26", "glow", [6000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], 1.15, 7800, 110, 40),
+        ("object.11", "glow.blue", [8550, -2415, 2030], [0, 0, -1], "panel", [.24, .52, 1.0], .38, 1700, 65, 34),
     ]
     lights, proof = [], []
     counts = {}
@@ -73,7 +74,7 @@ def main():
              'tint = [1.0, 1.0, 1.0]']
     lines.extend(["", "[[camera_override]]", "cameras = [0, 1, 2]",
                   "ambient = [0.002, 0.002, 0.001]", "shade = 1.0",
-                  'light_scale = { "object.19" = 0.0 }'])
+                  'light_scale = { "object.26" = 0.0 }'])
     for source in virtual:
         lines.extend(["", '[override."' + source["ref"] + '"]', "enabled = false"])
     for light in lights:
@@ -91,11 +92,13 @@ def main():
         for src in installed.iterdir():
             if src.is_file() and src.suffix not in (".lights", ".json") and (src.name.startswith(name) or src.name == "room50a0.mtl"):
                 target = dst / src.name
+                if target.exists() and sha(target) != sha(src): target.unlink()
                 if not target.exists(): os.link(src, target)
         for line in (installed / "room50a0.mtl").read_text().splitlines():
             if line.startswith("map_Kd "):
                 texture = line.split(" ", 1)[1]
                 target = dst / texture
+                if target.exists() and sha(target) != sha(installed / texture): target.unlink()
                 if not target.exists(): os.link(installed / texture, target)
         result = export_profile(profile, lab / "readings", R / "assets", dst / (name + ".lights"))
         assert result["exported_lights"] == len(lights)

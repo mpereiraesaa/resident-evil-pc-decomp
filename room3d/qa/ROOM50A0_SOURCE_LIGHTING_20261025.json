@@ -1,11 +1,11 @@
 {
   "status": "source-bound; native review recorded separately",
-  "owner_obj_sha256": "ed55c0c1108787e0ad55271a0808fb0c8dbceb3922773c05e28ce137bf5d8b8c",
-  "owner_cameras_sha256": "0246fb71c79830ab0f4d8aa1f097acc3d89365ba18ad360e7f5aa9c7fb394334",
-  "owner_reading_sha256": "0d11422dd7a38f078d05dd245efd666f2411e1dc63ab965b6af08a13a9f29105",
-  "triangles": 2956,
-  "profile_sha256": "1f5f4fddc978cd735f48c65c407d4cd903de278a1f54705e18fc51c5fe3321a7",
-  "lights_sha256": "fc023d37d5d83989ef4a51905fc43a58daec6269f87d85fb24cd07078ca82772",
+  "owner_obj_sha256": "a9beac43074de704d242e17d2f79063a990665df14ebd3579e54100b3534b740",
+  "owner_cameras_sha256": "36e22c7ecb046535bb8f2676ff5e4ec401493913c0257e521a4d54942de412c2",
+  "owner_reading_sha256": "618255b74fe9a977f48a6c582dd95787abe7cde8d824f994c36cbd226b3c0b22",
+  "triangles": 3440,
+  "profile_sha256": "d84f1626e39d4d08621f3169e4c4c1821695d9b66be012376eab49b4ebac57e8",
+  "lights_sha256": "0e45b418abe40562e57e3048c560a88435dd834d4f1dc7a07b1f7903e1b9cfdc",
   "lights_off_camera_shades": {
     "0": 0.19,
     "1": 0.2,
@@ -14,8 +14,8 @@
   "native_review": "room3d/qa/ROOM50A0_LIGHTING_NATIVE_20261025.md",
   "source_proof": [
     {
-      "ref": "object.3.emitter.0",
-      "owner": "object.3",
+      "ref": "object.5.emitter.0",
+      "owner": "object.5",
       "material": "glow",
       "source_offset": 50.0,
       "surface": [
@@ -25,8 +25,8 @@
       ]
     },
     {
-      "ref": "object.3.emitter.1",
-      "owner": "object.3",
+      "ref": "object.5.emitter.1",
+      "owner": "object.5",
       "material": "glow",
       "source_offset": 50.0,
       "surface": [
@@ -36,8 +36,8 @@
       ]
     },
     {
-      "ref": "object.19.emitter.0",
-      "owner": "object.19",
+      "ref": "object.26.emitter.0",
+      "owner": "object.26",
       "material": "glow",
       "source_offset": 40.0,
       "surface": [
@@ -47,14 +47,25 @@
       ]
     },
     {
-      "ref": "object.19.emitter.1",
-      "owner": "object.19",
+      "ref": "object.26.emitter.1",
+      "owner": "object.26",
       "material": "glow",
       "source_offset": 40.0,
       "surface": [
         6000.0,
         -5140.0,
         6300.0
+      ]
+    },
+    {
+      "ref": "object.11.emitter.0",
+      "owner": "object.11",
+      "material": "glow.blue",
+      "source_offset": 34.0,
+      "surface": [
+        8550.0,
+        -2415.0,
+        1996.0
       ]
     }
   ]

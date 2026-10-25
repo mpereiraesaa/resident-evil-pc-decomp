@@ -16,6 +16,7 @@
 #include <cstdint>
 
 extern bool ModernCamera_Active(void);
+extern bool ModernCamera_Cutscene(void);
 extern bool ModernCamera_GetView(float from[3], float to[3]);
 extern void ModernCamera_Kick(float up, float side);
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
@@ -128,7 +129,7 @@ Hit Trace(Vec3 origin, Vec3 dir, float limit, bool keepPose=false) {
 }
 
 bool ModernAim_Active(void) {
-    return ModernCamera_Active() &&
+    return ModernCamera_Active() && !ModernCamera_Cutscene() &&
         // Only the normal player controller owns aim. Grab/hit animations
         // own their paired heading and must receive the original escape input.
         (g_PlayerDpadHeld&0x100) && PlayerControlsAim() &&

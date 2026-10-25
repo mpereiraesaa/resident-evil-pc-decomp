@@ -148,5 +148,13 @@
       "material": "glow",
       "offset": 18.0
     }
-  ]
+  ],
+  "cache": {
+    "name": "room-v1-cdeadab0-1ee1f3a4.bin",
+    "size": 9696896,
+    "sha256": "98b83b75a9015d266e674c0f84f93381065fd61926f5fcab9753e3a24cde0f4a",
+    "cold_ms": 52351.9,
+    "alias_warm_ms": 149.743,
+    "alias_cache_hit": true
+  }
 }

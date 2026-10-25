@@ -1956,6 +1956,22 @@ class GalleryFloorDetailTests(unittest.TestCase):
         self.assertEqual(len(quadrants), 4)
         self.assertTrue(all(p[1] > -4400 for p in pts))
 
+    def test_petal_chandelier_has_closed_upturned_glass_lobes(self):
+        reading = ('[[chandelier]]\nstyle = "petal"\nat = [4000, 5000]\ny = -3800\n'
+                   'radius = 420\nglobes = 5\nceiling = -4200\n')
+        _, mesh = build(reading)
+        failures = HallCarvingTests.audit_mesh(self, mesh)['chandelier.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        self.assertNotIn('floating', failures)
+        self.assertNotIn('primitive', failures)
+        glass = FireboxTests.faces_by_material(mesh)['glow']
+        points = [p for face in glass for p in face]
+        self.assertGreater(len(glass), 100)  # broad, curved solids, not five balls
+        self.assertLess(min(p[1] for p in points), -4100)  # tips rise toward the ceiling
+        self.assertGreater(max(math.hypot(p[0] - 4000, p[2] - 5000) for p in points), 500)
+        with self.assertRaises(ValueError):
+            build(reading.replace('globes = 5', 'globes = 0'))
+
     def test_lantern_wall_lamp_is_closed_and_hangs_off_its_wall(self):
         for wall, line in (('west', 1764), ('east', 7074), ('north', 8136), ('south', 2250)):
             _, mesh = build(f'[[wall_lamp]]\nwall = "{wall}"\nat = [-2500, 5000]\nstyle = "lantern"\n')

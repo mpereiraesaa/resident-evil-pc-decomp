@@ -1815,6 +1815,74 @@ def spotlight(mesh, o, use):
     mesh.tube((x, y - 120, z), tuple(np.array((x, y, z)) - d * 20), 18, metal, segments=6)  # yoke
 
 
+def petal_chandelier(mesh, ch, use):
+    """A pendant with separate, upward-curving glass petals around a dark bowl.
+
+    ROOM1160's HD cameras show broad flower-shaped glass rather than small
+    globes. Each petal is a closed, thin curved solid, so its upper, lower and
+    edge faces remain visible from a free camera.
+    """
+    cx, cz = ch["at"]
+    ceiling, gy = ch["ceiling"], ch["y"]
+    radius = ch.get("radius", 520)
+    count = ch.get("globes", 5)
+    if (isinstance(count, bool) or not isinstance(count, int) or not 3 <= count <= 12
+            or isinstance(radius, bool) or not isinstance(radius, (int, float))
+            or not math.isfinite(radius) or radius <= 0):
+        raise ValueError("petal chandelier needs 3..12 petals and a positive finite radius")
+    iron, glass = use(ch.get("material", "iron")), use(ch.get("glass", "glow"))
+    mesh.cylinder(cx, cz, 20, ceiling + 20, gy + 120, iron, segments=16)
+    mesh.lathe(cx, cz, [(110, ceiling + 35), (110, ceiling + 5), (60, ceiling - 8), (0, ceiling - 9)],
+               iron, segments=20)
+    # Finial and deep bowl as photographed below the white glass in both views.
+    mesh.lathe(cx, cz, [(0, gy + 530), (35, gy + 520), (55, gy + 420), (100, gy + 340),
+                        (170, gy + 175), (175, gy + 70), (120, gy - 40), (65, gy - 180),
+                        (0, gy - 181)], iron, segments=24)
+    stations = tuple((t, 20 + 280 * math.sin(math.pi * t) ** 0.8,
+                      70 - 435 * t + 12 * math.sin(math.pi * t))
+                     for t in (0.0, 0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88, 1.0))
+    across = (-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0)
+    for k in range(count):
+        angle = ch.get("phase", 0.0) + k * math.tau / count
+        radial = (math.cos(angle), math.sin(angle))
+        side = (-radial[1], radial[0])
+        top, bottom = [], []
+        for t, half_width, rise in stations:
+            band_top, band_bottom = [], []
+            distance = radius * (0.24 + 1.35 * t)
+            for s in across:
+                x = cx + radial[0] * distance + side[0] * half_width * s
+                z = cz + radial[1] * distance + side[1] * half_width * s
+                y = gy + rise + 55 * s * s
+                band_top.append((x, y, z))
+                band_bottom.append((x, y + 24, z))
+            top.append(band_top)
+            bottom.append(band_bottom)
+        for i in range(len(stations) - 1):
+            for j in range(len(across) - 1):
+                a, b, c, d = top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]
+                e, f, g, h = bottom[i][j], bottom[i + 1][j], bottom[i + 1][j + 1], bottom[i][j + 1]
+                inside = tuple((a[q] + b[q] + c[q] + d[q] + e[q] + f[q] + g[q] + h[q]) / 8
+                               for q in range(3))
+                mesh.poly_away((a, b, c, d), glass, inside)
+                mesh.poly_away((e, h, g, f), glass, inside)
+            for j in (0, len(across) - 1):
+                a, b = top[i][j], top[i + 1][j]
+                c, d = bottom[i + 1][j], bottom[i][j]
+                centre = tuple((a[q] + b[q] + c[q] + d[q]) / 4 for q in range(3))
+                sign = 1 if j == 0 else -1
+                inside = (centre[0] + side[0] * sign, centre[1], centre[2] + side[1] * sign)
+                mesh.poly_away((a, b, c, d), glass, inside)
+        for i in (0, len(stations) - 1):
+            for j in range(len(across) - 1):
+                a, b = top[i][j], top[i][j + 1]
+                c, d = bottom[i][j + 1], bottom[i][j]
+                centre = tuple((a[q] + b[q] + c[q] + d[q]) / 4 for q in range(3))
+                sign = 1 if i == 0 else -1
+                inside = (centre[0] + radial[0] * sign, centre[1], centre[2] + radial[1] * sign)
+                mesh.poly_away((a, b, c, d), glass, inside)
+
+
 def globe_chandelier(mesh, ch, use):
     """A pendant of `globes` (4) egg-shaped glass globes on curved arms
     (ROOM4030's, HD cam 0): a ceiling rose at `ceiling`, a stem down to a

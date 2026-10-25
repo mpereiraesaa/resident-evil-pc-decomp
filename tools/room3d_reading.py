@@ -2336,6 +2336,9 @@ class Builder:
             if ch.get("style") == "globes":
                 furniture.globe_chandelier(mesh, ch, self.use)
                 continue
+            if ch.get("style") == "petal":
+                furniture.petal_chandelier(mesh, ch, self.use)
+                continue
             # Port addition: a fixture may have its own orb material/density.
             # Defaults retain the old mesh bytes; this never changes the rig.
             globe_name = ch.get("globe_material", "glow")

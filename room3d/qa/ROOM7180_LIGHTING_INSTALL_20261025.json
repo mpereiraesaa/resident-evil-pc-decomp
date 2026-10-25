@@ -1,0 +1,60 @@
+{
+ "status": "ROOM7180/7181 lighting installed by revisit (Codex handoff to revisit, 2026-10-25, user-requested)",
+ "room": "ROOM7180/ROOM7181",
+ "profile": "room3d/lighting/ROOM7180.toml",
+ "profile_sha256": "85f8ec3eab7fe589ff33928fd2bd0ab122551917bd0b4168bbfe655f0bddd307",
+ "sources": 2,
+ "files": {
+  "build/room3d-playtest/mods/Stage7/room7180.lights": "a37874517003a7b9efa2eced1bb1499d92da437a4420bcb66d3a6449b80153c4",
+  "build/room3d-playtest/mods/Stage7/room7180.lighting.json": "b2bddef1be2f5b3ee446181d115d028d3c279b24e9457b7f9b35d30b3ace5d96",
+  "build/room3d-playtest/mods/Stage7/room7181.lights": "a37874517003a7b9efa2eced1bb1499d92da437a4420bcb66d3a6449b80153c4",
+  "build/room3d-playtest/mods/Stage7/room7181.lighting.json": "b2bddef1be2f5b3ee446181d115d028d3c279b24e9457b7f9b35d30b3ace5d96",
+  "build/room3d-playtest/lighting-cache/room-v1-08e312e7-8a56d939.bin": "0bc280c527e08549602c64dc326862e038b5e9a76de92f0fa05404ddd9ad38e1"
+ },
+ "preimage": "no .lights/.lighting.json existed for room7180/7181; cache file new",
+ "owner_obj_sha256": "dd1b5f24bab95946cab57d365532e1c1d528c7d88802f078dd454f3f1ac86279",
+ "executable_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "8/8",
+   "final_presented": "p50 10.18 p95 32.75 p99 33.30 max 33.38, over25ms 59/122"
+  },
+  "jill": {
+   "commands": "8/8",
+   "final_presented": "p50 16.20 p95 25.74 p99 26.49 max 26.67, over25ms 9/121"
+  },
+  "note": "Host load 15-18 from another session's speech process throughout; room3d render ~0.2 ms/frame at ~60 fps, the >25 ms presented intervals are host pacing (Chris v3b 59/122, Jill 9/121); remeasure in a quiet window"
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    29.4,
+    27.8,
+    25.9
+   ],
+   "original_stage7": [
+    36.1,
+    33.8,
+    33.6
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    31.4,
+    31.0,
+    29.2
+   ],
+   "original_stage7": [
+    31.2,
+    30.6,
+    30.3
+   ]
+  }
+ ],
+ "walks": "10 wps; fixed 10/10, modern 10/10, both actors; findings 0; void 0",
+ "review": "Neutral grey moonlit study: the three-pane window's spot softened to [0.62,0.68,0.78] at 0.8 and the reading's moonlight point, the ceiling fitting's bulbs off (the source shows it dark), neutral ambient [0.230,0.224,0.222]. v1 was blue and at 60-70% (default cool window spot), v2 at 70-90%.",
+ "limits": "Camera 2 is the exterior view through the window (no camera switch group; fixed-view rejects it), not part of the room's lighting. The plaster texture reads slightly green-grey against the art's pale grey. Native fixed views frame wider than the art."
+}

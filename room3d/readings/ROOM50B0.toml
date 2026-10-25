@@ -32,7 +32,7 @@ contrast = 0.9
 material = "concrete.floor"
 texture = "lab-floor-cool"
 tile = 3000
-gain = 0.45
+gain = 0.52
 contrast = 1.0
 [[exemplar]]        # the ceiling, black
 material = "concrete.ceiling"
@@ -99,7 +99,7 @@ cell = 800
 
 [materials]
 concrete = [0.24, 0.28, 0.31]
-"concrete.floor" = [0.32, 0.36, 0.38]
+"concrete.floor" = { color = [0.32, 0.36, 0.38], surface = [0.2, 0.0, 0.02, 0] }   # wet, reflective (RC50B0-2; Codex: brighter and more reflective)
 "concrete.ceiling" = [0.08, 0.09, 0.10]
 "door.cell" = [0.22, 0.22, 0.23]
 "double_door.gate" = [0.14, 0.15, 0.17]

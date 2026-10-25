@@ -130,13 +130,20 @@ material = "double_door.lab"
 frame = "iron"
 art_picture = "gh-door-5140"   # cams 2, 4: two windows, the angled panel
 
-[[object]]          # light box over the lift gate
-kind = "wall_band"
-wall = "east"
-span = [9300, 10700]
-y = [-4150, -3950]
+[[object]]          # light box over the lift gate: a steel housing standing proud of the gate's iron
+kind = "box"        # frame (its front at x 13880), its lit face toward the corridor (Codex: the old
+box = [13720, 9300, 13870, 10700]   # band sat behind the frame and could not light the corridor)
+top = -4195         # just under the ceiling (-4200), in front of the frame head
+bottom = -3990
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [13708, 9360, 13720, 10640]
+top = -4160
+bottom = -4025
 material = "glow"
-rail = false
+omit = []
 [[object]]          # call button panel beside the gate
 kind = "wall_band"
 wall = "east"

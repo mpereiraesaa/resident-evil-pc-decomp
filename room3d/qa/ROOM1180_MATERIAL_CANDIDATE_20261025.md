@@ -72,3 +72,16 @@ blockers, rather than a geometry or paint defect.
 Full room orbit review, native lit source fit, modern/fixed
 camera walks, story/item states and max-tick performance remain open. No
 shared builder, main, or installed files were changed.
+
+The 171-view full source orbit was generated from V6. Its contact sheets and
+the shipped RC1180/RC1181 art exposed an item-box mismatch: the large wooden
+chest was painted almost black with rusted iron and had only a small block
+handle. The paired V10 reading uses the already modeled mansion item-box
+shape, a 4096² figured-walnut body and its raised iron U pull. The first V8
+trial projected a low-resolution front crop and was rejected; V10 uses the
+library wood from every angle. Its offline camera-1 preview shows the new
+front relief, though the unlit material is still too dark for source-fit
+sign-off. V10's exact source and return exports each have 7,078 triangles
+and 8,939 compact vertices. The paired no-render gates again have 23/23
+geometry and 23/23 paint rows with zero failures; the visual and gameplay
+blockers remain. Nothing is installed.

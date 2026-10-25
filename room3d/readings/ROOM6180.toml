@@ -10,7 +10,7 @@ static_paint = true
 compact_obj = true
 door_art = true
 # First library-material candidate. Source-fit and native review remain open.
-static_brightness = { "planks" = 0.78, "planks.ceiling" = 0.58, "plaster" = 0.85, "chest" = 0.59, "crate" = 0.69, "door" = 0.72, "drum" = 0.65, "iron" = 0.62 }
+static_brightness = { "planks" = 0.78, "planks.ceiling" = 0.58, "plaster" = 0.85, "chest" = 1.10, "crate" = 0.69, "door" = 0.72, "drum" = 0.65, "iron" = 0.62 }
 
 [shell]
 floor = 0
@@ -52,9 +52,9 @@ tile = 2400
 side = 1200
 [[exemplar]]
 material = "chest"
-texture = "rusted-iron"
-tile = 900
-side = 450
+texture = "walnut-figured"
+tile = 1800
+side = 900
 [[exemplar]]
 material = "crate"
 texture = "gh-crate"
@@ -106,9 +106,15 @@ group = "north_wall"
 
 [[object]]
 kind = "chest"
+style = "item_box"
 box = [4750, 1944, 7344, 3438]
 top = -1410
 back = "south"
+fitting_paths = [[[0.177, 0.21], [0.177, 0.51], [0.784, 0.51]],
+                 [[0.698, 0.27], [0.612, 0.27], [0.612, 0.51]],
+                 [[0.344, 0.51], [0.344, 0.86], [0.515, 0.86], [0.515, 0.51]]]
+fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12],
+                  [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
 
 [[object]]
 kind = "cylinder"

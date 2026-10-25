@@ -1,5 +1,6 @@
-// LipSync: the voice analysis (mouth opening envelope, pitch) and the choice
-// of speaker among the drawn characters, with the jaw angle it hands out.
+// LipSync: the voice analysis (mouth opening envelope, mouth width, pitch),
+// and the choice of speaker among the drawn characters with the jaw angle
+// and lip stretch it hands out.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/lip_sync_test.cpp -Wl,--gc-sections -pthread -o build/test-lip-sync
 #include "../src/game/LipSync.cpp"
@@ -75,6 +76,61 @@ static void TestAnalysis()
     assert(q.pitchHz == 0.0f && q.open.size() == 61 && q.open[30] == 0.0f);   // 22050 / 367-sample windows
 }
 
+// A held vowel at 120 Hz: harmonics shaped by two formants (F1, F2).
+static std::vector<short> Vowel(float f1, float f2, float seconds)
+{
+    std::vector<short> pcm((size_t)(seconds * kRate));
+    for (size_t i = 0; i < pcm.size(); ++i) {
+        const float t = (float)i / kRate;
+        float s = 0.0f;
+        for (int h = 1; h * 120.0f < 4000.0f; ++h) {
+            const float f = h * 120.0f;
+            const float g = 1.0f / (1.0f + powf((f - f1) / 120.0f, 2.0f)) + 0.6f / (1.0f + powf((f - f2) / 200.0f, 2.0f));
+            s += g * sinf(2.0f * 3.14159265f * f * t);
+        }
+        pcm[i] = (short)std::max(-32767.0f, std::min(32767.0f, 0.2f * s * 32767.0f));
+    }
+    return pcm;
+}
+
+static void TestWidth()
+{
+    // "oo" (F2 low) then "ee" (F2 high) at the same loudness
+    std::vector<short> oo = Vowel(300.0f, 800.0f, 1.0f), ee = Vowel(300.0f, 2300.0f, 1.0f);
+    std::vector<short> line(oo);
+    line.insert(line.end(), ee.begin(), ee.end());
+    LipSync::Analysis a = LipSync::Analyse(line.data(), (unsigned)line.size(), kRate, 1);
+    assert(a.width.size() == a.open.size());
+    float round = 0.0f, spread = 0.0f;
+    for (int w = 20; w < 50; ++w) round += a.width[w] / 30.0f;
+    for (int w = 80; w < 110; ++w) spread += a.width[w] / 30.0f;
+    fprintf(stderr, "width oo %.2f, ee %.2f\n", round, spread);
+    assert(round < -0.4f && spread > 0.3f);
+    // silence keeps the mouth's width at rest
+    std::vector<short> quiet(kRate, 0);
+    LipSync::Analysis q = LipSync::Analyse(quiet.data(), (unsigned)quiet.size(), kRate, 1);
+    assert(q.width.size() == q.open.size() && q.width[30] == 0.0f);
+    // the stretch follows the speaker's width: spread up to kLipSpread, round to -kLipRound
+    int who = 1;
+    LipSync::Candidate c[1] = {{&who, "char10", {0.0f, 0.0f, 3000.0f}}};
+    LipSync::Analysis held;
+    held.open.assign(60, 0.8f);
+    held.width.assign(60, 1.0f);
+    held.pitchHz = 120.0f;
+    LipSync::TestStart("v002_01", held);
+    LipSync::TestSetTime(0.3);
+    assert(LipSync::ChooseSpeaker(c, 1) == 0);
+    assert(std::fabs(LipSync::LipStretch(&who) - LipSync::kLipSpread) < 1e-5f);
+    held.width.assign(60, -1.0f);
+    LipSync::TestStart("v002_02", held);
+    assert(LipSync::ChooseSpeaker(c, 1) == 0);
+    assert(std::fabs(LipSync::LipStretch(&who) + LipSync::kLipRound) < 1e-5f);
+    int other = 2;
+    assert(LipSync::LipStretch(&other) == 0.0f);
+    LipSync::VoiceStopped();
+    assert(LipSync::LipStretch(&who) == 0.0f);
+}
+
 static void TestSpeaker()
 {
     assert(LipSync::IsFemaleModel("char11") && LipSync::IsFemaleModel("em1023"));
@@ -113,10 +169,26 @@ static void TestSpeaker()
     LipSync::TestStart("v001_04", line);
     LipSync::Candidate men[2] = {c[0], c[2]};
     assert(LipSync::ChooseSpeaker(men, 2) == 0);
-    // the table names the speaker outright
+    // the table names the speaker outright: a model stem or a character
     LipSync::s_table["v001_05"] = "char10";
     LipSync::TestStart("v001_05", line);
     assert(LipSync::ChooseSpeaker(c, 3) == 0);
+    assert(LipSync::Speaker() == &chris);
+    LipSync::s_table["v001_07"] = "barry";
+    line.pitchHz = 120.0f;
+    LipSync::TestStart("v001_07", line);
+    assert(LipSync::ChooseSpeaker(c, 3) == -1);   // Barry is behind the camera: nobody else takes his line
+    assert(LipSync::Speaker() == nullptr);
+    LipSync::Candidate barryInView = {&barry, "em1022", {200.0f, 0.0f, 2500.0f}};
+    LipSync::Candidate withBarry[3] = {c[0], c[1], barryInView};
+    assert(LipSync::ChooseSpeaker(withBarry, 3) == 2);
+    LipSync::s_table["v001_08"] = "none";
+    LipSync::TestStart("v001_08", line);
+    assert(LipSync::ChooseSpeaker(withBarry, 3) == -1);
+    assert(LipSync::CharacterIsModel("jill", "char11") && LipSync::CharacterIsModel("jill", "em1021"));
+    assert(LipSync::CharacterIsModel("wesker", "em1024") && LipSync::CharacterIsModel("em1024", "em1024"));
+    assert(!LipSync::CharacterIsModel("jill", "char13") && !LipSync::CharacterIsModel("wesker", ""));
+    assert(!LipSync::CharacterIsModel("none", "char10") && !LipSync::CharacterIsModel(nullptr, "char10"));
     // the jaw follows the envelope, ahead by the lead, and rests after the line
     LipSync::Analysis ramp;
     for (int i = 0; i < 60; ++i) ramp.open.push_back(i / 59.0f);
@@ -138,6 +210,7 @@ int main()
 {
     TestAnalysis();
     TestSpeaker();
+    TestWidth();
     printf("lip_sync_test: PASS\n");
     return 0;
 }

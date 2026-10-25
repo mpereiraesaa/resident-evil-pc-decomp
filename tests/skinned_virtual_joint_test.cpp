@@ -1,6 +1,7 @@
-// SkinnedEntity: R1SKIN02 files with a virtual jaw joint load (R1SKIN01 still
-// does), bad virtual joints are rejected, the jaw is left out of the joints
-// that must be queued, and the jaw's matrix turns about its hinge.
+// SkinnedEntity: R1SKIN02 files with virtual joints (jaw, lip corners on the
+// head and riding on the jaw) load (R1SKIN01 still does), bad virtual joints are
+// rejected, virtual joints are left out of the joints that must be queued,
+// the jaw's matrix turns about its hinge and the lips' stretches.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/skinned_virtual_joint_test.cpp -Wl,--gc-sections -o build/test-skinned-virtual-joint
 #include "../src/game/SkinnedEntity.cpp"
@@ -45,6 +46,36 @@ static void Write(const char* dir, const char* stem, int version, unsigned paren
     fclose(f);
 }
 
+// Two real joints; a jaw on joint 1, lip corners on the jaw (palette index
+// 2, or `lipsParent`) and on joint 1; a triangle on the lips.
+static void WriteFace(const char* dir, const char* stem, unsigned lipsParent)
+{
+    char path[512];
+    snprintf(path, sizeof(path), "%s/%s.r1skin", dir, stem);
+    FILE* f = fopen(path, "wb");
+    fwrite("R1SKIN02", 1, 8, f);
+    const unsigned joints = 2, subs = 1, virt = 3;
+    fwrite(&joints, 4, 1, f); fwrite(&kTable, 4, 1, f); fwrite(&subs, 4, 1, f); fwrite(&virt, 4, 1, f);
+    const float I[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+    for (unsigned j = 0; j < joints + virt; ++j) fwrite(I, 4, 12, f);
+    const unsigned parents[3] = {1, lipsParent, 1}, kinds[3] = {kSkinVirtualJaw, kSkinVirtualLips, kSkinVirtualLips};
+    const float pivot[3] = {0, 10, 0}, axis[3] = {1, 0, 0};
+    for (int k = 0; k < 3; ++k) {
+        fwrite(&parents[k], 4, 1, f); fwrite(&kinds[k], 4, 1, f); fwrite(pivot, 4, 3, f); fwrite(axis, 4, 3, f);
+    }
+    const unsigned part = 1, element = 0, vcount = 3, tcount = 1;
+    fwrite(&part, 4, 1, f); fwrite(&element, 4, 1, f); fwrite(&vcount, 4, 1, f); fwrite(&tcount, 4, 1, f);
+    for (int v = 0; v < 3; ++v) {
+        const float pnu[8] = {(float)v, 0, 0, 0, 0, 1, 0, 0};
+        const unsigned char js[4] = {3, 2, 4, 0};
+        const float ws[4] = {0.5f, 0.3f, 0.2f, 0};
+        fwrite(pnu, 4, 8, f); fwrite(js, 1, 4, f); fwrite(ws, 4, 4, f);
+    }
+    const unsigned short idx[3] = {0, 1, 2};
+    fwrite(idx, 2, 3, f);
+    fclose(f);
+}
+
 static int Load(const char* stem)
 {
     static char slots[64];
@@ -65,15 +96,25 @@ static void TestFiles()
     Write(dir, "jaw", 2, 1, kSkinVirtualJaw, 1.2f, 2);
     Write(dir, "old", 1, 0, 0, 1.0f, 1);
     Write(dir, "badparent", 2, 5, kSkinVirtualJaw, 1.0f, 2);
-    Write(dir, "badkind", 2, 1, 7, 1.0f, 2);
+    Write(dir, "badkind", 2, 1, 3, 1.0f, 2);
     Write(dir, "badaxis", 2, 1, kSkinVirtualJaw, 0.0f, 2);
     Write(dir, "badweight", 1, 0, 0, 1.0f, 2);          // joint 2 without a virtual joint
+    WriteFace(dir, "face", 2);
+    WriteFace(dir, "selfparent", 3);                      // the lips on themselves
+    const int face = Load("face");
+    assert(face >= 0 && SkinnedEntity_VirtualCount(face) == 3 && SkinnedEntity_BoneCount(face) == 5);
+    assert(SkinnedEntity_Virtual(face, 1)->parent == 2 && SkinnedEntity_Virtual(face, 1)->root == 1);
+    assert(SkinnedEntity_Virtual(face, 2)->kind == kSkinVirtualLips && SkinnedEntity_Virtual(face, 2)->root == 1);
+    assert(SkinnedEntity_FindVirtual(face, kSkinVirtualJaw) == 0 && SkinnedEntity_FindVirtual(face, kSkinVirtualLips) == 1);
+    assert(SkinnedEntity_RequiredJoints(face) == 0u);
+    assert(Load("selfparent") < 0);
     const int jaw = Load("jaw");
     assert(jaw >= 0);
     assert(SkinnedEntity_JointCount(jaw) == 2 && SkinnedEntity_BoneCount(jaw) == 3);
     assert(SkinnedEntity_VirtualCount(jaw) == 1);
     const SkinnedVirtualJoint* v = SkinnedEntity_Virtual(jaw, 0);
-    assert(v->parent == 1 && v->kind == kSkinVirtualJaw);
+    assert(v->parent == 1 && v->root == 1 && v->kind == kSkinVirtualJaw);
+    assert(SkinnedEntity_FindVirtual(jaw, kSkinVirtualLips) == -1);
     assert(std::fabs(v->axis[0] - 1.0f) < 1e-6f && v->pivot[1] == 10.0f);   // the axis is normalised
     assert(SkinnedEntity_RequiredJoints(jaw) == 0u);    // only the jaw is weighted: nothing to queue
     assert(strcmp(SkinnedEntity_Stem(jaw), "jaw") == 0);
@@ -81,7 +122,7 @@ static void TestFiles()
     assert(old >= 0 && SkinnedEntity_VirtualCount(old) == 0 && SkinnedEntity_BoneCount(old) == 2);
     assert(SkinnedEntity_RequiredJoints(old) == 2u);
     assert(Load("badparent") < 0 && Load("badkind") < 0 && Load("badaxis") < 0 && Load("badweight") < 0);
-    for (const char* s : {"jaw", "old", "badparent", "badkind", "badaxis", "badweight"}) {
+    for (const char* s : {"jaw", "old", "badparent", "badkind", "badaxis", "badweight", "face", "selfparent"}) {
         char p[512];
         snprintf(p, sizeof(p), "%s/%s.r1skin", dir, s);
         unlink(p);
@@ -96,7 +137,7 @@ static void Apply(const float* m, const float p[3], float out[3])
 
 static void TestHinge()
 {
-    SkinnedVirtualJoint v = {1, kSkinVirtualJaw, {0, 10, 0}, {1, 0, 0}};
+    SkinnedVirtualJoint v = {1, 1, kSkinVirtualJaw, {0, 10, 0}, {1, 0, 0}};
     float parent[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 6, 7, 1};    // a translation
     float m[16], q[3];
     const float chin[3] = {0, 10, 10};
@@ -118,10 +159,26 @@ static void TestHinge()
     assert(std::fabs(q[0]) < 1e-5f && std::fabs(q[1] - 1) < 1e-5f);
 }
 
+static void TestStretch()
+{
+    // the lip corners: 10 % wider along x about the pivot, nothing else moves
+    SkinnedVirtualJoint v = {2, 1, kSkinVirtualLips, {4, 10, 0}, {1, 0, 0}};
+    float parent[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 6, 7, 1};
+    float m[16], q[3];
+    const float corner[3] = {14, 12, 3};
+    SkinnedEntity_VirtualView(v, parent, 0.1f, m);
+    Apply(m, corner, q);
+    assert(std::fabs(q[0] - (5 + 4 + 11)) < 1e-4f && std::fabs(q[1] - 18) < 1e-4f && std::fabs(q[2] - 10) < 1e-4f);
+    SkinnedEntity_VirtualView(v, parent, -0.2f, m);          // rounded: narrower
+    Apply(m, corner, q);
+    assert(std::fabs(q[0] - (5 + 4 + 8)) < 1e-4f);
+}
+
 int main()
 {
     TestFiles();
     TestHinge();
+    TestStretch();
     printf("skinned_virtual_joint_test: PASS\n");
     return 0;
 }

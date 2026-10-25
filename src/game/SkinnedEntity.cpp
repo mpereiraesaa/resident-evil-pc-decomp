@@ -99,13 +99,14 @@ int LoadAsset(const std::string& stem)
         unsigned int parent = 0, kind = 0;
         SkinnedVirtualJoint v;
         ok = Read(f, &parent) && Read(f, &kind) && Read(f, v.pivot, 3) && Read(f, v.axis, 3) &&
-             parent < a.joints && kind == kSkinVirtualJaw;
+             parent < a.joints + k && kind >= kSkinVirtualJaw && kind <= kSkinVirtualLips;
         for (int c = 0; ok && c < 3; ++c) ok = std::isfinite(v.pivot[c]) && std::isfinite(v.axis[c]);
         if (!ok) break;
         const float n = sqrtf(v.axis[0] * v.axis[0] + v.axis[1] * v.axis[1] + v.axis[2] * v.axis[2]);
         ok = n > 0.5f && n < 1.5f;
         for (int c = 0; c < 3; ++c) v.axis[c] /= n;
         v.parent = (int)parent;
+        v.root = parent < a.joints ? (int)parent : a.virtuals[parent - a.joints].root;
         v.kind = (int)kind;
         a.virtuals.push_back(v);
     }
@@ -243,14 +244,31 @@ void SkinnedEntity_Bone(const float* view, const float* L, float* out)
         }
 }
 
-void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float angle, float* out)
+int SkinnedEntity_FindVirtual(int asset, int kind)
 {
-    // M = T(pivot) * R(axis, angle) * T(-pivot) in the parent's local space
-    const float c = cosf(angle), s = sinf(angle), t = 1.0f - c;
+    const std::vector<SkinnedVirtualJoint>& v = g_assets[asset].virtuals;
+    for (size_t k = 0; k < v.size(); ++k)
+        if (v[k].kind == kind) return (int)k;
+    return -1;
+}
+
+void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float amount, float* out)
+{
+    // M = T(pivot) * R * T(-pivot) in the parent's local space, R a turn
+    // about the axis or (the lips) a stretch along it
     const float x = v.axis[0], y = v.axis[1], z = v.axis[2];
-    const float R[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},
-                           {t * x * y + s * z, t * y * y + c, t * y * z - s * x},
-                           {t * x * z - s * y, t * y * z + s * x, t * z * z + c}};
+    float R[3][3];
+    if (v.kind == kSkinVirtualLips) {
+        const float a[3] = {x, y, z};
+        for (int r = 0; r < 3; ++r)
+            for (int k = 0; k < 3; ++k) R[r][k] = (r == k ? 1.0f : 0.0f) + amount * a[r] * a[k];
+    } else {
+        const float c = cosf(amount), s = sinf(amount), t = 1.0f - c;
+        const float T[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},
+                               {t * x * y + s * z, t * y * y + c, t * y * z - s * x},
+                               {t * x * z - s * y, t * y * z + s * x, t * z * z + c}};
+        memcpy(R, T, sizeof(R));
+    }
     float M[16] = {};              // column-major
     for (int r = 0; r < 3; ++r) {
         float rp = 0.0f;

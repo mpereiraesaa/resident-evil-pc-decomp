@@ -817,8 +817,9 @@ void FlushTmdObjects(float poseAlpha)
             if (!skinDraws.empty() && LipSync::Enabled()) {
                 std::vector<LipSync::Candidate> speakers;
                 for (const SkinDraw& d : skinDraws) {
-                    if (!d.entity || SkinnedEntity_VirtualCount(d.asset) == 0) continue;
-                    const int head = SkinnedEntity_Virtual(d.asset, 0)->parent;
+                    const int jaw = d.entity ? SkinnedEntity_FindVirtual(d.asset, kSkinVirtualJaw) : -1;
+                    if (jaw < 0) continue;
+                    const int head = SkinnedEntity_Virtual(d.asset, jaw)->root;
                     if (!(d.have & (1u << head))) continue;
                     LipSync::Candidate c = {d.entity, SkinnedEntity_Stem(d.asset),
                                             {d.view[head][12], d.view[head][13], d.view[head][14]}};
@@ -845,16 +846,18 @@ void FlushTmdObjects(float poseAlpha)
                     d.minZ = std::min(d.minZ, d.view[j][14] - radius);
                     d.maxZ = std::max(d.maxZ, d.view[j][14] + radius);
                 }
-                // virtual joints (the jaw): the parent's matrix turned about the hinge
+                // virtual joints (jaw, lip corners): the parent's matrix
+                // turned about the hinge or stretched
                 for (int k = 0; k < SkinnedEntity_VirtualCount(d.asset); ++k) {
                     const SkinnedVirtualJoint* v = SkinnedEntity_Virtual(d.asset, k);
                     const int b = joints + k;
-                    if (!(d.have & (1u << v->parent))) {
+                    if (!(d.have & (1u << v->root))) {
                         memset(d.bones[b], 0, sizeof(d.bones[b]));
                         continue;
                     }
-                    const float angle = v->kind == kSkinVirtualJaw ? LipSync::JawAngle(d.entity) : 0.0f;
-                    SkinnedEntity_VirtualView(*v, d.view[v->parent], angle, d.view[b]);
+                    const float amount = v->kind == kSkinVirtualJaw ? LipSync::JawAngle(d.entity)
+                                                                    : LipSync::LipStretch(d.entity);
+                    SkinnedEntity_VirtualView(*v, d.view[v->parent], amount, d.view[b]);
                     SkinnedEntity_Bone(d.view[b], SkinnedEntity_BindToLocal(d.asset, b), d.bones[b]);
                 }
                 const TmdDrawEntry* le = &g_tmdQueue[d.lightEntry];

@@ -109,6 +109,20 @@ bool Enabled()
     return on != 0;
 }
 
+bool CharacterIsModel(const char* character, const char* stem)
+{
+    if (!character || !stem) return false;
+    if (strcmp(character, stem) == 0) return true;
+    static const char* const kCast[][3] = {
+        {"chris", "char10", "em1020"}, {"jill", "char11", "em1021"}, {"barry", "char12", "em1022"},
+        {"rebecca", "char13", "em1023"}, {"wesker", "em1024", ""}, {"kenneth", "em1025", ""},
+        {"forest", "em1026", ""}, {"richard", "em1027", ""}, {"enrico", "em1028", ""},
+    };
+    for (const auto& c : kCast)
+        if (strcmp(character, c[0]) == 0) return strcmp(stem, c[1]) == 0 || (c[2][0] && strcmp(stem, c[2]) == 0);
+    return false;
+}
+
 bool IsFemaleModel(const char* stem)
 {
     static const char* const kWomen[] = {"char11", "em1021", "char13", "em1023"};   // Jill, Rebecca
@@ -148,7 +162,7 @@ Analysis Analyse(const short* pcm, unsigned int frames, int rate, int channels)
     }
     std::vector<float> loud;
     for (float d : db) if (d > -60.0f) loud.push_back(d);
-    if (loud.empty()) { out.open.assign(count, 0.0f); return out; }
+    if (loud.empty()) { out.open.assign(count, 0.0f); out.width.assign(count, 0.0f); return out; }
     std::sort(loud.begin(), loud.end());
     const float ref = loud[(size_t)(0.95f * (loud.size() - 1))];
     out.open.resize(count);
@@ -157,6 +171,52 @@ Analysis Analyse(const short* pcm, unsigned int frames, int rate, int channels)
         const float target = std::min(1.0f, std::max(0.0f, (db[w] - (ref - 30.0f)) / 30.0f));
         o += (target > o ? 0.6f : 0.5f) * (target - o);      // quick to open, a little slower to close
         out.open[w] = o;
+    }
+    // Mouth width: the second-formant band (1.5-3 kHz: high in "ee", low in
+    // "oo") against the first (250-1000 Hz), relative to the line's own
+    // median so each voice is its own reference; only while the mouth is open.
+    {
+        // band-passes (RBJ biquads, 0 dB peak): ~1.4-3.2 kHz and ~300-1000 Hz,
+        // each run twice for steeper skirts
+        struct Band {
+            float b0, b2, a1, a2, x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+            Band(float centre, float q, int rate) {
+                const float w = 2.0f * 3.14159265f * centre / rate, alpha = sinf(w) / (2.0f * q), a0 = 1.0f + alpha;
+                b0 = alpha / a0; b2 = -alpha / a0; a1 = -2.0f * cosf(w) / a0; a2 = (1.0f - alpha) / a0;
+            }
+            float operator()(float x) {
+                const float y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+                x2 = x1; x1 = x; y2 = y1; y1 = y;
+                const float v = b0 * y + b2 * u2 - a1 * v1 - a2 * v2;
+                u2 = u1; u1 = y; v2 = v1; v1 = v;
+                return v;
+            }
+        };
+        Band high(2100.0f, 1.0f, rate), first(550.0f, 0.8f, rate);
+        std::vector<float> ratio(count, 0.0f);
+        std::vector<double> eh(count, 0.0), el(count, 0.0);
+        for (unsigned int i = 0; i < frames; ++i) {
+            const float h = high(mono[i]), l = first(mono[i]);
+            eh[i / win] += (double)h * h;
+            el[i / win] += (double)l * l;
+        }
+        std::vector<float> voiced;
+        for (unsigned int w = 0; w < count; ++w) {
+            ratio[w] = 10.0f * log10f((float)((eh[w] + 1e-6) / (el[w] + 1e-6)));
+            if (out.open[w] > 0.3f) voiced.push_back(ratio[w]);
+        }
+        out.width.assign(count, 0.0f);
+        if (!voiced.empty()) {
+            std::sort(voiced.begin(), voiced.end());
+            const float mid = voiced[voiced.size() / 2];
+            float wv = 0.0f;
+            for (unsigned int w = 0; w < count; ++w) {
+                const float gate = std::min(1.0f, std::max(0.0f, (out.open[w] - 0.1f) / 0.3f));
+                const float target = gate * std::min(1.0f, std::max(-1.0f, (ratio[w] - mid) / 6.0f));
+                wv += 0.35f * (target - wv);
+                out.width[w] = wv;
+            }
+        }
     }
     // Median pitch over the loud frames (normalised autocorrelation, 70-400 Hz).
     const unsigned int n = (unsigned int)(rate * 0.04f);
@@ -233,10 +293,13 @@ int ChooseSpeaker(const Candidate* c, int n)
     auto table = s_table.find(s_line.name);
     int best = -1;
     float bestScore = 1e30f;
-    for (int pass = 0; pass < 3 && best < 0; ++pass) {
+    // a listed line belongs to its character alone (off screen or "none":
+    // nobody moves)
+    const int passes = table == s_table.end() ? 3 : 1;
+    for (int pass = (table == s_table.end() ? 1 : 0); pass < passes && best < 0; ++pass) {
         for (int i = 0; i < n; ++i) {
             if (c[i].head[2] <= 0.0f) continue;
-            if (pass == 0 && (table == s_table.end() || !c[i].stem || table->second != c[i].stem)) continue;
+            if (pass == 0 && (table == s_table.end() || !CharacterIsModel(table->second.c_str(), c[i].stem))) continue;
             if (pass == 1 && (s_line.analysis.pitchHz <= 0.0f ||
                               IsFemaleModel(c[i].stem) != (s_line.analysis.pitchHz >= kFemalePitchHz))) continue;
             const float off = std::sqrt(c[i].head[0] * c[i].head[0] + c[i].head[1] * c[i].head[1]) / c[i].head[2];
@@ -251,6 +314,15 @@ int ChooseSpeaker(const Candidate* c, int n)
         if (log) dbg_printf("[lip-sync] %s spoken by %s\n", s_line.name.c_str(), c[best].stem ? c[best].stem : "?");
     }
     return best;
+}
+
+const void* Speaker()
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    if (!s_active || !s_line.speakerChosen) return nullptr;
+    // a line whose clip has run out has no speaker any more (half a second's grace)
+    if (s_line.ready && Now() * 60.0 > (double)s_line.analysis.open.size() + 30.0) return nullptr;
+    return s_line.speaker;
 }
 
 float JawAngle(const void* key)
@@ -270,6 +342,27 @@ float JawAngle(const void* key)
     const size_t i = (size_t)f;
     const float t = (float)(f - (double)i);
     return kJawMaxRadians * (open[i] + t * (open[i + 1] - open[i]));
+}
+
+float LipStretch(const void* key)
+{
+    static const float forced = [] {
+        const char* e = std::getenv("RE1_LIP_SYNC_WIDTH");
+        return e && e[0] ? std::min(1.0f, std::max(-1.0f, (float)atof(e))) : -2.0f;
+    }();
+    float w = 0.0f;
+    if (forced > -2.0f) w = forced;
+    else {
+        std::lock_guard<std::mutex> lock(s_lock);
+        if (!s_active || !s_line.ready || !s_line.speakerChosen || key != s_line.speaker) return 0.0f;
+        const std::vector<float>& width = s_line.analysis.width;
+        const double f = (Now() + kLeadSeconds) * 60.0;
+        if (width.size() < 2 || f < 0.0 || f >= (double)width.size() - 1) return 0.0f;
+        const size_t i = (size_t)f;
+        const float t = (float)(f - (double)i);
+        w = width[i] + t * (width[i + 1] - width[i]);
+    }
+    return w >= 0.0f ? w * kLipSpread : w * kLipRound;
 }
 
 void TestStart(const char* name, const Analysis& a)

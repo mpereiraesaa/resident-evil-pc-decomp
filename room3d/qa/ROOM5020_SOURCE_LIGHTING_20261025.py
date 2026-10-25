@@ -53,7 +53,7 @@ def main():
             ref = f"{fixture}.tube.{index}"
             lights.append(dict(ref=ref, fixture_ref=fixture, kind="strip",
                                at=at.astype(float).tolist(), color=[.85, .93, 1.0],
-                               intensity=.35, range=6800, radius=80, flicker=0.0))
+                               intensity=.55, range=8000, radius=80, flicker=0.0))
             proof.append(dict(ref=ref, owner=owners[hit], material=materials[hit],
                               source_offset=offset, surface=surface.tolist()))
     for index, x in enumerate((5260, 5660)):
@@ -71,7 +71,7 @@ def main():
     profile = W / "room3d/lighting/ROOM5020.toml"
     lines = ["# The two wall tubes and red door lens are bound to real glow faces.",
              'inherit = "_MANSION"', 'source = "ROOM5020"',
-             'ambient = [0.090, 0.105, 0.120]', 'exposure = 1.60',
+             'ambient = [0.120, 0.135, 0.150]', 'exposure = 1.65',
              'fog = [0.000001, 0.015, 0.020, 0.025, 0.0]',
              'effects = [0.0, 0.001]', 'fixture_flicker = 0.0',
              'tint = [1.0, 1.0, 1.0]', '', '[override."light.0"]',

@@ -42,8 +42,8 @@ def main():
     virtual = collect_sources(owner, R / "assets/USA/Stage5/ROOM5140.RDT")
     assert [source["ref"] for source in virtual] == ["light.0", "light.1", "light.2", "light.3"]
     samples = [
-        ("object.0", "glow", [13900, -4050, 9600], [1, 0, 0], "panel", [.90, .94, 1.0], .60, 5800, 90, 30),
-        ("object.0", "glow", [13900, -4050, 10400], [1, 0, 0], "panel", [.90, .94, 1.0], .60, 5800, 90, 30),
+        ("object.0", "glow", [13900, -4050, 9600], [1, 0, 0], "panel", [.90, .94, 1.0], .95, 8000, 90, 30),
+        ("object.0", "glow", [13900, -4050, 10400], [1, 0, 0], "panel", [.90, .94, 1.0], .95, 8000, 90, 30),
         ("object.5", "glow.red", [3600, -3890, 2000], [0, 0, -1], "panel", [1.0, .22, .22], .28, 3500, 80, 54),
         ("object.17", "glow", [3150, -4100, 11300], [0, -1, 0], "strip", [.88, .94, 1.0], .68, 6500, 100, 40),
         ("object.17", "glow", [4050, -4100, 11300], [0, -1, 0], "strip", [.88, .94, 1.0], .68, 6500, 100, 40),
@@ -68,6 +68,18 @@ def main():
                            flicker=0.0))
         proof.append(dict(ref=ref, owner=fixture, material=material,
                           source_offset=offset, surface=surface.tolist()))
+    occlusions = []
+    for point in ([13900, -4050, 9600], [13900, -4050, 10400]):
+        for target in ([12000, 0, 10000], [9000, 0, 10000]):
+            at = np.asarray(point, np.float32)
+            ray = np.asarray(target, np.float32) - at
+            ray /= np.linalg.norm(ray)
+            hit, offset, surface = first_hit(triangles, at, ray)
+            assert owners[hit] == "wall.4" and materials[hit] == "iron"
+            assert 20 < offset < 50
+            occlusions.append(dict(source=point, target=target,
+                                   occluder=owners[hit], material=materials[hit],
+                                   distance=offset, surface=surface.tolist()))
     profile = W / "room3d/lighting/ROOM5140.toml"
     lines = ["# Main lab entry: gate light box, red door sign, three ceiling strips.",
              'inherit = "_MANSION"', 'source = "ROOM5140"',
@@ -102,11 +114,11 @@ def main():
         assert result["exported_lights"] == len(lights)
     rig = lab / "trial-v1/built/room5140/room5140.lights"
     assert sha(rig) == sha(lab / "trial-v1/built/room5141/room5141.lights")
-    receipt = dict(status="private source-bound trial; native review pending",
+    receipt = dict(status="private owner fixture occlusion hold; gate glow blocked by iron frame",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, triangles=len(triangles),
                    profile_sha256=sha(profile), lights_sha256=sha(rig),
-                   source_proof=proof)
+                   source_proof=proof, gate_light_occlusions=occlusions)
     (W / "room3d/qa/ROOM5140_SOURCE_LIGHTING_20261025.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps({key: receipt[key] for key in ("triangles", "profile_sha256", "lights_sha256")}, indent=2))
 

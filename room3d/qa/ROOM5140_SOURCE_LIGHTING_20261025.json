@@ -1,11 +1,11 @@
 {
-  "status": "private source-bound trial; native review pending",
+  "status": "private owner fixture occlusion hold; gate glow blocked by iron frame",
   "owner_obj_sha256": "3ef8970add1d027a0207a69c68a30455548a1cae0e2f3b1ba1f1f8562d66f54b",
   "owner_cameras_sha256": "2d8e53bfeaf59462d7f73a2a818968e2292ad6f30f7b276945aeebc5d494e26e",
   "owner_reading_sha256": "76e1242afef030cbc785eef442d9a59a82d5900de2fc72f16ac85e93956580df",
   "triangles": 2862,
-  "profile_sha256": "0934707249e608268e2ca12272689fa50e33611ac70a1719827cd8bc3549106d",
-  "lights_sha256": "f009564de28631849a9d1f7d94d6153653752b7457db4ac38d8766ae70625231",
+  "profile_sha256": "6b6dff1f2446f79e61591fc83f4bd1e063dbcad2a693769d2759012633a83357",
+  "lights_sha256": "1bcfea3d553da6d1c1145d876637381a24fd2e8cd858489ee952ef8a7fcf78b8",
   "source_proof": [
     {
       "ref": "object.0.emitter.0",
@@ -104,6 +104,88 @@
         9450.0,
         -4140.0,
         10000.0
+      ]
+    }
+  ],
+  "gate_light_occlusions": [
+    {
+      "source": [
+        13900,
+        -4050,
+        9600
+      ],
+      "target": [
+        12000,
+        0,
+        10000
+      ],
+      "occluder": "wall.4",
+      "material": "iron",
+      "distance": 47.277692279783565,
+      "surface": [
+        13880.0,
+        -4007.368421757124,
+        9604.21052631579
+      ]
+    },
+    {
+      "source": [
+        13900,
+        -4050,
+        9600
+      ],
+      "target": [
+        9000,
+        0,
+        10000
+      ],
+      "occluder": "wall.4",
+      "material": "iron",
+      "distance": 25.998591380145275,
+      "surface": [
+        13880.0,
+        -4033.4693873123488,
+        9601.632653171913
+      ]
+    },
+    {
+      "source": [
+        13900,
+        -4050,
+        10400
+      ],
+      "target": [
+        12000,
+        0,
+        10000
+      ],
+      "occluder": "wall.4",
+      "material": "iron",
+      "distance": 47.277692279783565,
+      "surface": [
+        13880.0,
+        -4007.368421757124,
+        10395.78947368421
+      ]
+    },
+    {
+      "source": [
+        13900,
+        -4050,
+        10400
+      ],
+      "target": [
+        9000,
+        0,
+        10000
+      ],
+      "occluder": "wall.4",
+      "material": "iron",
+      "distance": 25.998591380145275,
+      "surface": [
+        13880.0,
+        -4033.4693873123488,
+        10398.367346828087
       ]
     }
   ]

@@ -26,8 +26,8 @@ fixture_ref = "object.0"
 kind = "panel"
 at = [13900.0, -4050.0, 9600.0]
 color = [0.9, 0.94, 1.0]
-intensity = 0.6
-range = 5800
+intensity = 0.95
+range = 8000
 radius = 90
 flicker = 0.0
 
@@ -37,8 +37,8 @@ fixture_ref = "object.0"
 kind = "panel"
 at = [13900.0, -4050.0, 10400.0]
 color = [0.9, 0.94, 1.0]
-intensity = 0.6
-range = 5800
+intensity = 0.95
+range = 8000
 radius = 90
 flicker = 0.0
 

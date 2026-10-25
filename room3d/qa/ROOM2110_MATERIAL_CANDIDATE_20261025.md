@@ -43,12 +43,12 @@ vertex ray-intersected with the east wall (`x=3900`); it covers approximately
 door in RC2111 as well. The rest of the wall remains tiled 4K plaster; the
 long runner remains tiled carpet until its separate blood spots are fitted.
 
-The first paired scratch exports in `build/2110-blood-study/wall-smear/` each
-had 5,858 triangles, 11,516 vertices and 16 audited objects. The blood art
+The first paired wall-smear scratch exports each had 5,858 triangles, 11,516
+vertices and 16 audited objects. The blood art
 leaf had 100% source coverage in both rooms. Camera-1 and camera-2 software
 previews were visually checked for placement, and both geometry and paint
 audits reported zero failures. That scratch was superseded by the arch-recess
-trial below. This is source-placement evidence only, not a native visual or
+trial below and pruned to save disk space. This is source-placement evidence only, not a native visual or
 room acceptance.
 
 ## South-end arched recess correction

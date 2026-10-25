@@ -36,6 +36,36 @@ def encode(profile, reading, dy=0):
             d=light['direction'];length=math.sqrt(sum(v*v for v in d))
             if length < 1e-6: raise ValueError('zero spot direction')
             lines.append('spot '+numbers([i,*[v/length for v in d],light['cone']]))
+    used_cameras=set()
+    for mode in profile.get('camera_override', []):
+        cameras=mode.get('cameras', [])
+        if not cameras or len(set(cameras)) != len(cameras) or any(
+                type(c) is not int or c < 0 or c >= 32 or c in used_cameras for c in cameras):
+            raise ValueError('camera override requires unique camera ids in 0..31')
+        if 'ambient' in mode and (len(mode['ambient']) != 3 or
+                any(not 0 <= float(v) <= 1 for v in mode['ambient'])):
+            raise ValueError('camera ambient range')
+        if 'exposure' in mode and not .1 <= float(mode['exposure']) <= 8:
+            raise ValueError('camera exposure range')
+        if 'shade' in mode and not 0 <= float(mode['shade']) <= 1:
+            raise ValueError('camera shade range')
+        scales={}
+        for ref,value in mode.get('light_scale', {}).items():
+            scale=float(value)
+            if not 0 <= scale <= 4: raise ValueError('camera light scale range')
+            indices=[i for i,light in enumerate(lights)
+                     if ref in (light.get('ref'),light.get('fixture_ref'))]
+            if not indices: raise ValueError(f'unknown camera light fixture: {ref}')
+            for i in indices:
+                if i in scales: raise ValueError(f'duplicate camera light: {ref}')
+                scales[i]=scale
+        for camera in cameras:
+            used_cameras.add(camera)
+            if 'ambient' in mode: lines.append('camera_ambient '+numbers([camera,*mode['ambient']]))
+            if 'exposure' in mode: lines.append('camera_exposure '+numbers([camera,mode['exposure']]))
+            if 'shade' in mode: lines.append('camera_shade '+numbers([camera,mode['shade']]))
+            for i,scale in sorted(scales.items()):
+                lines.append('camera_light '+numbers([camera,i,scale]))
     return '\n'.join(lines)+'\n'
 
 

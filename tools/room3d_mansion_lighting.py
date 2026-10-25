@@ -276,6 +276,8 @@ def export_profile(path, readings, assets, out, dy=0):
     out=Path(out);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(text)
     record=dict(profile=str(Path(path).resolve()),source=profile['source'],shift_y=profile.get('shift_y',0)+dy,
                 physical_sources=sources,exported_sources=lights,exported_lights=len(lights))
+    if profile.get('camera_override'):
+        record['camera_overrides']=profile['camera_override']
     out.with_suffix('.lighting.json').write_text(json.dumps(record,indent=2)+'\n')
     return record
 

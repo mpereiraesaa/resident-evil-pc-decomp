@@ -104,6 +104,14 @@ struct Node
 };
 class Scene
 {
+    struct CameraMode
+    {
+        bool ambientSet = false, exposureSet = false, shadeSet = false;
+        float ambient[3] = {}, exposure = 1, shade = 1;
+        float lightScale[MaxLights] = {};
+    };
+    CameraMode cameraModes[32] = {};
+    float baseAmbient[3] = {}, baseExposure = 1, baseIntensity[MaxLights] = {};
     std::vector<Tri> tris;
     std::vector<Node> nodes;
     int build(int start, int count)
@@ -217,6 +225,11 @@ class Scene
     bool parse(const std::string &text)
     {
         frame = Frame();
+        for (CameraMode& mode : cameraModes)
+        {
+            mode = CameraMode();
+            for (float& scale : mode.lightScale) scale = 1;
+        }
         valid = false;
         error.clear();
         std::istringstream lines(text);
@@ -301,6 +314,32 @@ class Scene
                 frame.direction[i][2] = d.z;
                 frame.direction[i][3] = a[4];
             }
+            else if (key == "camera_ambient" && n == 4 && a[0] >= 0 && a[0] < 32 &&
+                     a[0] == std::floor(a[0]) && a[1] >= 0 && a[1] <= 1 &&
+                     a[2] >= 0 && a[2] <= 1 && a[3] >= 0 && a[3] <= 1)
+            {
+                CameraMode& mode = cameraModes[(int)a[0]];
+                mode.ambientSet = true;
+                for (int j = 0; j < 3; ++j) mode.ambient[j] = a[j + 1];
+            }
+            else if (key == "camera_exposure" && n == 2 && a[0] >= 0 && a[0] < 32 &&
+                     a[0] == std::floor(a[0]) && a[1] >= .1f && a[1] <= 8)
+            {
+                CameraMode& mode = cameraModes[(int)a[0]];
+                mode.exposureSet = true;
+                mode.exposure = a[1];
+            }
+            else if (key == "camera_shade" && n == 2 && a[0] >= 0 && a[0] < 32 &&
+                     a[0] == std::floor(a[0]) && a[1] >= 0 && a[1] <= 1)
+            {
+                CameraMode& mode = cameraModes[(int)a[0]];
+                mode.shadeSet = true;
+                mode.shade = a[1];
+            }
+            else if (key == "camera_light" && n == 3 && a[0] >= 0 && a[0] < 32 &&
+                     a[0] == std::floor(a[0]) && a[1] >= 0 && a[1] < count &&
+                     a[1] == std::floor(a[1]) && a[2] >= 0 && a[2] <= 4)
+                cameraModes[(int)a[0]].lightScale[(int)a[1]] = a[2];
             else
             {
                 error = "invalid " + key;
@@ -314,8 +353,28 @@ class Scene
         }
         frame.effects[2] = (float)count;
         frame.env[0] = 1;
+        for (int j = 0; j < 3; ++j) baseAmbient[j] = frame.ambient[j];
+        baseExposure = frame.env[1];
+        for (int i = 0; i < count; ++i) baseIntensity[i] = frame.color[i][3];
         valid = true;
         return true;
+    }
+    // Restore the authored rig before applying a camera's physical light state.
+    // The caller retains its normal camera shade when this rig has no override.
+    float applyCamera(int cameraId, float fallbackShade)
+    {
+        if (!valid) return fallbackShade;
+        for (int j = 0; j < 3; ++j) frame.ambient[j] = baseAmbient[j];
+        frame.env[1] = baseExposure;
+        int count = std::min(MaxLights, (int)frame.effects[2]);
+        for (int i = 0; i < count; ++i) frame.color[i][3] = baseIntensity[i];
+        if (cameraId < 0 || cameraId >= 32) return fallbackShade;
+        const CameraMode& mode = cameraModes[cameraId];
+        if (mode.ambientSet)
+            for (int j = 0; j < 3; ++j) frame.ambient[j] = mode.ambient[j];
+        if (mode.exposureSet) frame.env[1] = mode.exposure;
+        for (int i = 0; i < count; ++i) frame.color[i][3] *= mode.lightScale[i];
+        return mode.shadeSet ? mode.shade : fallbackShade;
     }
     static V cubeDirection(int face, float u, float v)
     {

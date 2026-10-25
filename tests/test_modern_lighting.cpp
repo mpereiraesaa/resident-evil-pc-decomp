@@ -87,6 +87,7 @@ int main() {
   assert(std::fabs(hit - 500) < 1);
   Scene unshadowed;
   assert(unshadowed.parse(rig + "static_shadow 0 0\n"));
+  assert(animatedFrame(unshadowed.frame).shape[0][3] == -1);
   unshadowed.geometry({{{-500, -500, 500}, {500, -500, 500}, {500, 500, 500}},
                        {{-500, -500, 500}, {500, 500, 500}, {-500, 500, 500}}});
   auto clearAtlas = unshadowed.shadowAtlas();

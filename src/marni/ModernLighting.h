@@ -404,7 +404,8 @@ class Scene
         int w = 6 * ShadowSize, h = MaxLights * ShadowSize;
         std::vector<unsigned char> pixels(w * h * 4, 255);
         for (int l = 0; l < (int)frame.effects[2]; ++l)
-            if (frame.shape[l][3] >= -.5f)
+        {
+            if (frame.shape[l][3] < -.5f) continue;
             for (int f = 0; f < 6; ++f)
                 for (int y = 0; y < ShadowSize; ++y)
                     for (int x = 0; x < ShadowSize; ++x)
@@ -423,6 +424,7 @@ class Scene
                         pixels[i + 2] = 0;
                         pixels[i + 3] = 255;
                     }
+        }
         return pixels;
     }
     float ao(V p, V n) const

@@ -79,6 +79,12 @@ def main():
     blocked=np.full((LIGHTS*128,6*128,4),255,np.uint8);blocked[LAST*128:LIGHTS*128,:,:2]=0
     shadow.write(blocked.tobytes());last_blocked=render()
     assert centre(last_blocked)<centre(last)*.15,(centre(last),centre(last_blocked))
+    # An opted-out static caster skips the depth atlas even when its row is
+    # blocked. All other per-light equations remain the same.
+    shape=np.zeros((LIGHTS,4),np.float32);shape[LAST,3]=-1
+    p['mlShape'].write(shape.tobytes());last_unshadowed=render()
+    assert np.max(np.abs(last_unshadowed-last))<.00001
+    shape[LAST,3]=0;p['mlShape'].write(shape.tobytes())
     # Production GL uses std140 rather than large default-uniform arrays.
     # Compare the same fully blocked/unblocked last-light fixtures against the
     # individual-uniform reference, using the exact CPU Frame byte size.

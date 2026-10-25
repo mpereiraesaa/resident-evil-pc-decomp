@@ -1,6 +1,7 @@
 """Source-only checks for the character picker portion of the Wine runner."""
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from check_room3d_runtime import (
     character_selection_keys,
     controlled_start_room,
     direct_start_ready,
+    install_room_fixture,
     observed_target_variant,
 )
 
@@ -55,6 +57,28 @@ class CharacterPickerTests(unittest.TestCase):
             "[room3d-test] stage=2 room=03 camera=0 menu=0 door=0 standalone=0\n"
         )
         self.assertFalse(direct_start_ready(log, 2, 0x03, 1))
+
+
+class FixturePreviewTests(unittest.TestCase):
+    def test_material_preview_follows_renamed_texture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'source'
+            source.mkdir()
+            (source / 'room10e0.obj').write_text('mtllib room10e0.mtl\n')
+            (source / 'room10e0.mtl').write_text(
+                'newmtl wall\nmap_Kd wallpaper.png\n'
+                'newmtl floor\nmap_Kd planks.png\n')
+            (source / 'wallpaper.png').write_bytes(b'wall image')
+            (source / 'wallpaper.png.r1p').write_bytes(b'keyed wall preview')
+            (source / 'planks.png').write_bytes(b'floor image')
+            destination = root / 'mods' / 'Stage1'
+            install_room_fixture(source / 'room10e0.obj', destination, 'room10e0')
+            self.assertIn('room10e0-wallpaper.png',
+                          (destination / 'room10e0.mtl').read_text())
+            self.assertEqual((destination / 'room10e0-wallpaper.png.r1p').read_bytes(),
+                             b'keyed wall preview')
+            self.assertFalse((destination / 'room10e0-planks.png.r1p').exists())
 
 
 if __name__ == "__main__":

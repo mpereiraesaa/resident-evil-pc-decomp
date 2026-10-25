@@ -233,6 +233,9 @@ def install_room_fixture(mesh, mod, mesh_name):
                 if Path(texture).name!=texture or "\\" in texture:raise ValueError('Unsafe texture path')
                 target=material.stem+'-'+texture
                 shutil.copy2(mesh.parent/texture,mod/target)
+                companion=mesh.parent/(texture+'.r1p')
+                if companion.is_file():
+                    shutil.copy2(companion,mod/(target+'.r1p'))
                 entry='map_Kd '+target
             lines.append(entry)
         text='\n'.join(lines)+'\n';destination=mod/name

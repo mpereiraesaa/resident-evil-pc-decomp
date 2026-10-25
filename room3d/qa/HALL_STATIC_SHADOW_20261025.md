@@ -60,7 +60,22 @@ shared lighting prelude. Recompiling with the same local x86 shader compiler
 produced byte-identical skinned DXBC; only its manifest fingerprint changed.
 The skinned cache verifier and failed test now pass (`00cdb2b4`).
 
-Still required before publication: quiet-host paired frame timing, final
-current-main Windows build, guarded install of only the eight lighting
-aliases and two caches, and a post-install readback. Scratch captures and
-invalid-run copies are not deliverables.
+A quiet paired ROOM2030 Chris run used the same rebuilt executable, OBJ,
+textures, scenario and GPU lock for both rigs. The baseline `.lights` came
+from the installed warm-B set; removing the ten `static_shadow` marker lines
+from the candidate makes the two rig files byte-identical. Both runs passed
+11/11, reached all three original cameras, used 32/32 cached texture
+previews and hit their respective baked lighting caches. The candidate's
+camera-1 full-material capture removes the broad triangular wall/ceiling
+wedge visible in the paired baseline while retaining the railing shadows.
+Host load at start was 2.67 for baseline and 3.78 for candidate. In the
+final settled 121-frame window, baseline p50/p95/max was
+16.66/18.74/19.12 ms and candidate was 16.53/18.60/19.94 ms; both had
+zero frames over 25 ms and about 60.1 fps. The room3d CPU component was
+roughly 0.2–0.3 ms/frame in both runs. The combined branch's Windows cross
+build and 19 focused Python tests pass.
+
+Still required before publication: fast-forward of current main after a
+fresh parent check, guarded install of only the eight lighting aliases and
+two caches, and a post-install readback. Scratch captures and invalid-run
+copies are not deliverables.

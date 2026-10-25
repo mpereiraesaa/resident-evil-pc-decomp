@@ -1,0 +1,36 @@
+{
+  "status": "installed_verified",
+  "files": [
+    {
+      "source": "build/lighting-lab-50d0-current/rebake-source-proof/built/room50d0/room50d0.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room50d0.lighting.json",
+      "old_sha256": "351cd3614a8e04a774c487229cc817a309ba440a44651ad83fe3bba1a774e666",
+      "new_sha256": "277c1581a5810d862b813fe49b3decbe6909aa5d81d5418fe8f874d0e987a49f"
+    },
+    {
+      "source": "build/lighting-lab-50d0-current/rebake-source-proof/built/room50d1/room50d1.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room50d1.lighting.json",
+      "old_sha256": "351cd3614a8e04a774c487229cc817a309ba440a44651ad83fe3bba1a774e666",
+      "new_sha256": "277c1581a5810d862b813fe49b3decbe6909aa5d81d5418fe8f874d0e987a49f"
+    },
+    {
+      "source": "build/lighting-lab-50d0-current/lighting-cache/room-v1-81f4ff7e-5d7cb601.bin",
+      "target": "build/room3d-playtest/lighting-cache/room-v1-81f4ff7e-5d7cb601.bin",
+      "old_sha256": null,
+      "new_sha256": "c46daab4a878033af9bdc052c9430983731d2f99e08fcf7519801b14e8da48b4"
+    }
+  ],
+  "pruned_old_cache": {
+    "path": "build/room3d-playtest/lighting-cache/room-v1-7ed0948e-e2e0cb1a.bin",
+    "sha256": "6daeb26063f74eb6d1cea1b5a93642abdc815e475aa0234788f9a218fe40ee4c"
+  },
+  "backup": "temporary preimages verified, removed after readback",
+  "owner_obj_sha256": "cac00ceb3835c320e547f7d7de667532386d6b398c1d13a6225d23eb94b3fa74",
+  "owner_cameras_sha256": "5b831b3ad63fe7adfd73d7e6c0038dfbf87e672957d2d1a5e557f31ec0ea6e2b",
+  "lights_sha256": "01e24991e1b8eb4895ef07c34513291e361f0d846a9a122c04d130e7e641ea94",
+  "source_main_sha": "a24db290",
+  "cache_readback": "32-bit baker: room50d0 and room50d1 both cache_hit=true, 2518 triangles",
+  "native": "Chris fixed 10/10; Jill fixed and two free views 18/18; settled max 19.29/20.72 ms, 0/121 over25 each",
+  "tests": "19 focused lighting tests, platform boundary, Windows cross build after merging owner main; owner source batch ran 1016 tests",
+  "limits": "Full lit story-route replay and room-wide DoD remain open"
+}

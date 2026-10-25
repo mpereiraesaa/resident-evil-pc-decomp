@@ -31,7 +31,7 @@ The companion run confirms the user-visible textures appear at room entry.
 
 The room builder and installer write companions for new rooms. For rooms that
 were installed before this change, run
-`python3 tools/install_texture_previews.py build/room3d-playtest/mods` once.
+`build/room3d-tools-venv/bin/python tools/install_texture_previews.py build/room3d-playtest/mods` once.
 It reads only `map_Kd` entries, validates their paths, and reuses previews for
 byte-identical source PNGs. The files are disposable caches; deleting them
 returns to the asynchronous full-texture path.

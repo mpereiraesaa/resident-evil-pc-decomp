@@ -126,6 +126,7 @@ top = -3540
 material = "door"
 frame = "wood"
 art_picture = "gh-rail-door"   # cam 0: a smooth dark leaf with three raised bars
+picture_mirror = true   # a south-wall leaf reads mirrored otherwise (#138, authorized #556)
 [[door]]            # second door on the corridor's west wall
 wall = "west"
 line = 8460

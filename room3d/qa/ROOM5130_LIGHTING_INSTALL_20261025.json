@@ -1,0 +1,40 @@
+{
+  "status": "installed_verified",
+  "main_profile_commit": "99986ada",
+  "room_aliases": [
+    "room5130",
+    "room5131"
+  ],
+  "owner_obj_sha256": "a5c72a3650a7ea1a95d580b039a334f0d266ea7202b2f1a12d1cec82910cf862",
+  "owner_cameras_sha256": "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32",
+  "owner_mtl_sha256": "0d6ab61ec3ea2c189ea09563b749e52138779e3cfdf41dd0f9a073cd38276d85",
+  "installed_lights_sha256": "dd518d0d6f6c721f2c5a42957829474f8e227494d6d31804dbb90be1c850ae74",
+  "installed_provenance_sha256": "3bcde63f276f1f20412fe93ffd932cde1553de7af0afbd660974377c08ac93f0",
+  "cache_name": "room-v1-e1d2cd15-5fa22c7a.bin",
+  "cache_sha256": "43880e5ed666bee6317c37182bb975949f17115a9e3b77164f93d008a5a25e7b",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "installed_files": 5,
+  "preimages": 0,
+  "rollback": "Five files copied atomically with temporary rollback preimages; hash and alias cache validation passed, temporary copies removed.",
+  "verification": {
+    "source_proof": "27 samples ray-hit six tank cores, capsule and two ceiling diffusers on installed OBJ",
+    "native": "Chris/Jill fixed cameras 0-7 and valid free view 42/42 each on current-main cross executable; settled presented max 18.72/19.81 ms",
+    "focused_tests": "19 passed",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed on current main source",
+    "alias_cache_hits": [
+      {
+        "room": "room5130",
+        "milliseconds": 60.07
+      },
+      {
+        "room": "room5131",
+        "milliseconds": 58.9
+      }
+    ]
+  },
+  "limits": [
+    "Full Stage 5 story route and whole-room DoD remain open.",
+    "No owner or play executable file replaced; no push."
+  ]
+}

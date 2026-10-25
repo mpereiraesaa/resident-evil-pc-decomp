@@ -724,6 +724,332 @@ via = [[12900, -35, 26200], [14800, -35, 27600]]
 radius = 35
 material = "iron"
 
+# The ceiling's louvred light strips (RC5131-3: long pale louvred panels across the hall,
+# seen in pieces between the ducts and hanging machinery): a steel tray, its lit diffuser,
+# cross louvres. Codex's request (the room's cool fill needs a real source face).
+[[object]]
+kind = "box"
+box = [3700, 9550, 18500, 10250]
+top = -5600
+bottom = -5520
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3750, 9600, 18450, 10200]
+top = -5520
+bottom = -5512
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [4385, 9600, 4415, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5085, 9600, 5115, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5785, 9600, 5815, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [6485, 9600, 6515, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7185, 9600, 7215, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7885, 9600, 7915, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [8585, 9600, 8615, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9285, 9600, 9315, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9985, 9600, 10015, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [10685, 9600, 10715, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [11385, 9600, 11415, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12085, 9600, 12115, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12785, 9600, 12815, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [13485, 9600, 13515, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14185, 9600, 14215, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14885, 9600, 14915, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [15585, 9600, 15615, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16285, 9600, 16315, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16985, 9600, 17015, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [17685, 9600, 17715, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [18385, 9600, 18415, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3700, 15550, 18500, 16250]
+top = -5600
+bottom = -5520
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3750, 15600, 18450, 16200]
+top = -5520
+bottom = -5512
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [4385, 15600, 4415, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5085, 15600, 5115, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5785, 15600, 5815, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [6485, 15600, 6515, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7185, 15600, 7215, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7885, 15600, 7915, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [8585, 15600, 8615, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9285, 15600, 9315, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9985, 15600, 10015, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [10685, 15600, 10715, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [11385, 15600, 11415, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12085, 15600, 12115, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12785, 15600, 12815, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [13485, 15600, 13515, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14185, 15600, 14215, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14885, 15600, 14915, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [15585, 15600, 15615, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16285, 15600, 16315, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16985, 15600, 17015, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [17685, 15600, 17715, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [18385, 15600, 18415, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+
 [[light]]
 at = [8400, -2200, 17500]
 color = [0.50, 1.0, 0.65]

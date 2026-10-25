@@ -4,8 +4,8 @@
   "owner_cameras_sha256": "26859b5312a226f4722e43cdb0f0da81a576c74ee72b5fe3daa0e2198b600684",
   "owner_reading_sha256": "fb59ec971bd8fd4cf2456fd0e2aeadb14466e7a4fb92d2705fbc6361be973cb0",
   "triangles": 3722,
-  "profile_sha256": "30af331321c4d6e148dddea02b56888bb4b2f0c139325f3bd291002333311327",
-  "lights_sha256": "855aeec53621ec7cabc30525ca9a3acd517252b00347704b5722880c83b6419f",
+  "profile_sha256": "8ab145b11b00232708929066d7d18967715ad12ad356e019cafc2dc01cffb9ed",
+  "lights_sha256": "1ff75c46b527f9dca26a47dd7a3a8368023fa52d23d41e55f6fa166c478901a2",
   "source_proof": [
     {
       "ref": "object.6.emitter",

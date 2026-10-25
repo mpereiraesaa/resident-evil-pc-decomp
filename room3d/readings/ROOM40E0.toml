@@ -359,7 +359,9 @@ omit = []
 # 2 and 3 (x 9188 and 13211 at -4990), the third at their spacing; south
 # wall from cam 5 (-4930); west wall from cam 4 (its art camera's pitch
 # differs from the RDT's, so only the along-wall z is taken from it).
-# Each: the hood, four ribs, the tube.
+# Each: the hood, four ribs, the tube; the tube runs 80 past both ends of
+# the hood so its light leaves the fitting (inside the closed hood it lit
+# nothing: Codex's ray test, 2026-10-25).
 [[object]]
 kind = "pipe"
 from = [8990, -4990, 30578]
@@ -397,8 +399,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [8978, -4990, 30578]
-to = [9402, -4990, 30578]
+from = [8910, -4990, 30578]
+to = [9470, -4990, 30578]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -439,8 +441,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [12998, -4990, 30578]
-to = [13422, -4990, 30578]
+from = [12930, -4990, 30578]
+to = [13490, -4990, 30578]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -481,8 +483,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [17018, -4990, 30578]
-to = [17442, -4990, 30578]
+from = [16950, -4990, 30578]
+to = [17510, -4990, 30578]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -523,8 +525,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [8238, -4930, 2254]
-to = [8662, -4930, 2254]
+from = [8170, -4930, 2254]
+to = [8730, -4930, 2254]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -565,8 +567,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [13958, -4930, 2254]
-to = [14382, -4930, 2254]
+from = [13890, -4930, 2254]
+to = [14450, -4930, 2254]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -607,8 +609,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [19738, -4930, 2254]
-to = [20162, -4930, 2254]
+from = [19670, -4930, 2254]
+to = [20230, -4930, 2254]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -649,8 +651,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [2182, -4950, 9000]
-to = [2182, -4950, 9424]
+from = [2182, -4950, 8932]
+to = [2182, -4950, 9492]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -691,8 +693,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [2182, -4950, 13198]
-to = [2182, -4950, 13622]
+from = [2182, -4950, 13130]
+to = [2182, -4950, 13690]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -733,8 +735,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [2182, -4950, 17242]
-to = [2182, -4950, 17666]
+from = [2182, -4950, 17174]
+to = [2182, -4950, 17734]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -775,8 +777,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [2182, -4950, 21400]
-to = [2182, -4950, 21824]
+from = [2182, -4950, 21332]
+to = [2182, -4950, 21892]
 radius = 90
 segments = 24
 material = "glow.lamp"
@@ -817,8 +819,8 @@ segments = 24
 material = "steel"
 [[object]]
 kind = "pipe"
-from = [2182, -4950, 25709]
-to = [2182, -4950, 26133]
+from = [2182, -4950, 25641]
+to = [2182, -4950, 26201]
 radius = 90
 segments = 24
 material = "glow.lamp"

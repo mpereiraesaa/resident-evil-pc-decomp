@@ -1,8 +1,8 @@
 # Lab B3 room B: sink mirror bar and ceiling strip; camera shades retain lights-off views.
 inherit = "_MANSION"
 source = "ROOM50A0"
-ambient = [0.090, 0.085, 0.075]
-exposure = 1.55
+ambient = [0.140, 0.130, 0.115]
+exposure = 1.70
 fog = [0.000001, 0.014, 0.011, 0.008, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
@@ -20,8 +20,8 @@ fixture_ref = "object.3"
 kind = "strip"
 at = [7050.0, -2900.0, 10650.0]
 color = [1.0, 0.97, 0.87]
-intensity = 0.5
-range = 4300
+intensity = 0.75
+range = 4500
 radius = 90
 flicker = 0.0
 
@@ -31,8 +31,8 @@ fixture_ref = "object.3"
 kind = "strip"
 at = [7750.0, -2900.0, 10650.0]
 color = [1.0, 0.97, 0.87]
-intensity = 0.5
-range = 4300
+intensity = 0.75
+range = 4500
 radius = 90
 flicker = 0.0
 
@@ -42,8 +42,8 @@ fixture_ref = "object.19"
 kind = "strip"
 at = [5000.0, -5100.0, 6300.0]
 color = [1.0, 0.96, 0.87]
-intensity = 0.78
-range = 7500
+intensity = 1.15
+range = 7800
 radius = 110
 flicker = 0.0
 
@@ -53,7 +53,7 @@ fixture_ref = "object.19"
 kind = "strip"
 at = [6000.0, -5100.0, 6300.0]
 color = [1.0, 0.96, 0.87]
-intensity = 0.78
-range = 7500
+intensity = 1.15
+range = 7800
 radius = 110
 flicker = 0.0

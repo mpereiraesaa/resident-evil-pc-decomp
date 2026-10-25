@@ -43,10 +43,10 @@ def main():
     virtual = collect_sources(owner, R / "assets/USA/Stage5/ROOM50A0.RDT")
     assert [source["ref"] for source in virtual] == ["light.0", "light.1"]
     samples = [
-        ("object.3", "glow", [7050, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .50, 4300, 90, 50),
-        ("object.3", "glow", [7750, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .50, 4300, 90, 50),
-        ("object.19", "glow", [5000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], .78, 7500, 110, 40),
-        ("object.19", "glow", [6000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], .78, 7500, 110, 40),
+        ("object.3", "glow", [7050, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .75, 4500, 90, 50),
+        ("object.3", "glow", [7750, -2900, 10650], [0, 0, 1], "strip", [1.0, .97, .87], .75, 4500, 90, 50),
+        ("object.19", "glow", [5000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], 1.15, 7800, 110, 40),
+        ("object.19", "glow", [6000, -5100, 6300], [0, -1, 0], "strip", [1.0, .96, .87], 1.15, 7800, 110, 40),
     ]
     lights, proof = [], []
     counts = {}
@@ -67,7 +67,7 @@ def main():
     profile = W / "room3d/lighting/ROOM50A0.toml"
     lines = ["# Lab B3 room B: sink mirror bar and ceiling strip; camera shades retain lights-off views.",
              'inherit = "_MANSION"', 'source = "ROOM50A0"',
-             'ambient = [0.090, 0.085, 0.075]', 'exposure = 1.55',
+             'ambient = [0.140, 0.130, 0.115]', 'exposure = 1.70',
              'fog = [0.000001, 0.014, 0.011, 0.008, 0.0]',
              'effects = [0.0, 0.001]', 'fixture_flicker = 0.0',
              'tint = [1.0, 1.0, 1.0]']

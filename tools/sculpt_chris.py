@@ -55,13 +55,16 @@ OG_FACE_TEXELS = {
 # have been mapped (HAND_PAINT / GEAR_REGIONS are Chris's; the others keep the
 # welded hands and plain body until theirs are measured). "eyeR" is the
 # character's right eye (left in the image). "overlay": original gear
-# triangles of a part kept crisp over the welded body (gear_overlay).
+# triangles of a part kept crisp over the welded body (gear_overlay);
+# "hide_neck_skin": the torso skin beside the neck takes the collar's paint
+# (Jill, whose original hid it under hair; on a plain collar it scattered
+# odd-coloured faces).
 CHARACTERS = {
     "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
                    texels=OG_FACE_TEXELS, hands=True, gear=True),
     # Jill (player and story model share the page layout)
     "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False,
-                   overlay=dict(part=0, max_lum=0.35, blue=0.02), texels={
+                   overlay=dict(part=0, max_lum=0.35, blue=0.02), hide_neck_skin=True, texels={
         "eyeR": (90, 105), "eyeL": (225, 105), "nose": (160, 200), "mouthR": (120, 262),
         "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)}),
     "em1022": dict(reference="pl02", head_mat="skin_face", inner=(), hands=False, gear=False, texels={   # Barry
@@ -2034,7 +2037,8 @@ def main():
         meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
         for i, m in enumerate(meshes):
             if m["name"] == "body":
-                meshes[i], log["neck_skin_faces_hidden"] = hide_neck_skin(m, face, tex, rows)
+                if character.get("hide_neck_skin"):
+                    meshes[i], log["neck_skin_faces_hidden"] = hide_neck_skin(m, face, tex, rows)
                 if character.get("overlay"):
                     meshes[i], log["faces_under_gear"] = repaint_under_gear(meshes[i], tex, rows, character["overlay"])
         overlay = gear_overlay(emd, gr, uvs, tex, rows, character["overlay"]) if character.get("overlay") else None
@@ -2072,7 +2076,8 @@ def main():
     # (the weapon file swaps it), so it ships as that object's replacement
     write_r1mesh(hands[RIGHT_HAND], out / f"{stem}_{emd.tmd + 12 + RIGHT_HAND * 28:08x}.r1mesh")
     body = sculpt_gear(emd, gr, uvs, log) if args.gear and character["gear"] else next(m for m in gr["meshes"] if m["name"] == "body")
-    body, log["neck_skin_faces_hidden"] = hide_neck_skin(body, face, tex, rows)
+    if character.get("hide_neck_skin"):
+        body, log["neck_skin_faces_hidden"] = hide_neck_skin(body, face, tex, rows)
     meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}", "body")] + \
         [body, face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
     sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]}, virtual=face["virtual"])

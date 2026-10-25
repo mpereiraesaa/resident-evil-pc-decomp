@@ -1,0 +1,34 @@
+{
+  "status": "installed_verified",
+  "main_provenance_commit": "d886484e",
+  "owner_source_commit": "c45d7f18",
+  "room_aliases": [
+    "room50b0",
+    "room50b1"
+  ],
+  "owner_obj_sha256": "919a8821079e3f373e0af8252de56417ec7d52ab188c6f5a54eb5ef868e4776c",
+  "owner_mtl_sha256": "a6be4a3ec83855165193567a57ff55dd640dd643c2399dc71bbbc9f288cdd9fc",
+  "floor_texture_sha256": "b23abc045da6bd68f03a2bc0bfddca673f6ff6e03361e1373eead09a151cb9aa",
+  "owner_reading_sha256": "0879d6537b8dc388f6024bb9a2bbf024be96d53a5fb9ff5f8662e09751a83277",
+  "profile_sha256": "8ab145b11b00232708929066d7d18967715ad12ad356e019cafc2dc01cffb9ed",
+  "installed_files": {
+    "mods/Stage5/room50b0.lighting.json": "ce31e5ed01b77cc5d4af5b53cb4eeb36ce7f8391e402482181e6bd97e5e552e1",
+    "mods/Stage5/room50b1.lighting.json": "ce31e5ed01b77cc5d4af5b53cb4eeb36ce7f8391e402482181e6bd97e5e552e1"
+  },
+  "preimages": {
+    "mods/Stage5/room50b0.lighting.json": "6e40571c94b1e3d5c8b12c4beb21b5f54b75eb313da03e53c53228f47eb4df01",
+    "mods/Stage5/room50b1.lighting.json": "6e40571c94b1e3d5c8b12c4beb21b5f54b75eb313da03e53c53228f47eb4df01"
+  },
+  "unchanged_lights_sha256": "1ff75c46b527f9dca26a47dd7a3a8368023fa52d23d41e55f6fa166c478901a2",
+  "unchanged_cache_sha256": "e6584f887039ce252494d2b410da87bb9a563c8ed99918c6f8a7488b35db5c07",
+  "verification": {
+    "source_proof": "11/11 samples ray-hit original luminous faces on unchanged OBJ; current reading SHA bound.",
+    "alias_cache_hits": "room50b0 and room50b1 true at 3722 triangles, 60.00/60.86 ms.",
+    "native": "Chris fixed cams0/3 on revised floor 14/14; no new leak or black corner.",
+    "limits": "Nearby geometry reflections remain unavailable in renderer; direct floor response is brighter and smoother."
+  },
+  "limits": [
+    "Full Stage 5 story route and whole-room DoD remain open.",
+    "No push."
+  ]
+}

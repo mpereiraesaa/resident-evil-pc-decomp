@@ -1,0 +1,64 @@
+{
+  "status": "installed_verified",
+  "date": "2026-10-25",
+  "room": [
+    "ROOM4010",
+    "ROOM4011"
+  ],
+  "source_commit": "b97a1f63",
+  "owner_publication": "52c8ee0e",
+  "installed_files": [
+    {
+      "file": "build/room3d-playtest/mods/Stage4/room4010.lights",
+      "old_sha256": null,
+      "new_sha256": "eb6b580bbadbff87af26976978138c3409c6fb55c7f7a3e3d103f80398df7ded"
+    },
+    {
+      "file": "build/room3d-playtest/mods/Stage4/room4010.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "71152cf9a322c4ec685ceead64712602a09470438c7a05e1d7b3ed38a46dea7d"
+    },
+    {
+      "file": "build/room3d-playtest/mods/Stage4/room4011.lights",
+      "old_sha256": null,
+      "new_sha256": "eb6b580bbadbff87af26976978138c3409c6fb55c7f7a3e3d103f80398df7ded"
+    },
+    {
+      "file": "build/room3d-playtest/mods/Stage4/room4011.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "71152cf9a322c4ec685ceead64712602a09470438c7a05e1d7b3ed38a46dea7d"
+    },
+    {
+      "file": "build/room3d-playtest/lighting-cache/room-v1-aa65bf6f-b84c4dbe.bin",
+      "old_sha256": null,
+      "new_sha256": "3aa873ac9a8a46b727f892e07013f295d861fe52cb9c96e6246a61456076e1b1"
+    }
+  ],
+  "alias_cache_hits": {
+    "room4010": {
+      "triangles": 5190,
+      "cache_hit": true,
+      "milliseconds": 56.146
+    },
+    "room4011": {
+      "triangles": 5190,
+      "cache_hit": true,
+      "milliseconds": 55.2836
+    }
+  },
+  "owner_files_verified_sha256": {
+    "room4010.obj": "773c223026d997431010c7b17e25dcb881a948b89325cb0509b5d728dec1fdca",
+    "room4010.cameras": "9b54ddfc8abfd971531ac2a96518e5be37d29d791605ac2ef68b5e7a1d13dea7",
+    "room4011.obj": "773c223026d997431010c7b17e25dcb881a948b89325cb0509b5d728dec1fdca",
+    "room4011.cameras": "9b54ddfc8abfd971531ac2a96518e5be37d29d791605ac2ef68b5e7a1d13dea7"
+  },
+  "corrected_picture_sha256": {
+    "room4010-flatart-2.png": "75b0ea527b90a6cc86ccdc109a8fbf0ef29a70ba09f7ea6e199462e9e567ede4",
+    "room4010-flatart-3.png": "47bc2554722af43c3e8d88913a87699576f1177c3b07d8a1b376fcbde02607c5",
+    "room4010-doorart-0.png": "016cffedf19df9403664ca31a3e679e957e1f10e509bef600bf0f9e143ab6686"
+  },
+  "play_executable_sha256_unchanged": "59b793a732246d097a00d317b5b1846a811839bc8643e6b4fe737995d6a3ac23",
+  "native_review": "room3d/qa/ROOM4010_LIGHTING_NATIVE_20261025.md",
+  "backup": "temporary; removed after readback",
+  "remaining": "Owner rug and desk/drawer art notes; full Stage 4 story route and whole-room definition of done remain open."
+}

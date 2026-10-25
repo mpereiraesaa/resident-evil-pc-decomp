@@ -1,0 +1,68 @@
+{
+  "status": "source-bound and native-reviewed; installation recorded separately",
+  "owner_obj_sha256": "773c223026d997431010c7b17e25dcb881a948b89325cb0509b5d728dec1fdca",
+  "owner_cameras_sha256": "9b54ddfc8abfd971531ac2a96518e5be37d29d791605ac2ef68b5e7a1d13dea7",
+  "owner_reading_sha256": "5f25c52bfc5f891530c1258a16456252a28770dfe0715b74d34aae257107230a",
+  "installed_picture_sha256": {
+    "room4010-flatart-2.png": "75b0ea527b90a6cc86ccdc109a8fbf0ef29a70ba09f7ea6e199462e9e567ede4",
+    "room4010-flatart-3.png": "47bc2554722af43c3e8d88913a87699576f1177c3b07d8a1b376fcbde02607c5",
+    "room4010-doorart-0.png": "016cffedf19df9403664ca31a3e679e957e1f10e509bef600bf0f9e143ab6686"
+  },
+  "triangles": 5190,
+  "profile_sha256": "4905dd0bd977c15a67438c6112722a0e8e704722204f813b271a2309d66c1347",
+  "lights_sha256": "eb6b580bbadbff87af26976978138c3409c6fb55c7f7a3e3d103f80398df7ded",
+  "physical_sources": [
+    "light.0",
+    "object.10",
+    "window.0"
+  ],
+  "virtual_window_disabled": "window.0",
+  "original_lamp_stem_hit": 40.0,
+  "shifted_lamp_clearance": [
+    {
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "first_owner": "object.12",
+      "first_material": "flatart.2",
+      "distance": 7276.0,
+      "surface": [
+        2864.0,
+        -1640.0,
+        10600.0
+      ]
+    },
+    {
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "first_owner": "wall.6",
+      "first_material": "planks.wall",
+      "distance": 4430.0,
+      "surface": [
+        10140.0,
+        -1640.0,
+        15030.0
+      ]
+    },
+    {
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "first_owner": "door.0",
+      "first_material": "doorart.0",
+      "distance": 9060.0,
+      "surface": [
+        10140.0,
+        -1640.0,
+        1540.0
+      ]
+    }
+  ]
+}

@@ -10,6 +10,76 @@
 room = "ROOM1160"
 title = "Living room"
 seed = 2200
+door_art = true
+static_paint = true
+static_gain = 1.65
+# Private 4K material candidate. The wall's diamond motif has the closest
+# library silhouette; its tone and scale remain subject to full-size review.
+[[exemplar]]
+material = "wallpaper"
+texture = "hall-damask"
+tile = 2300
+gain = 1.05
+[[exemplar]]
+material = "marble.green"
+texture = "marble-olive-7160"
+tile = 2300
+gain = 0.75
+[[exemplar]]
+material = "planks"
+texture = "gh-parquet"
+tile = 2600
+gain = 0.55
+[[exemplar]]
+material = "plaster.dark"
+texture = "stained-grey-plaster"
+tile = 2400
+gain = 0.45
+[[exemplar]]
+material = "wood"
+texture = "hall-walnut"
+tile = 2000
+gain = 0.40
+[[exemplar]]
+material = "wood.table"
+texture = "walnut-figured"
+tile = 1800
+gain = 0.48
+[[exemplar]]
+material = "wood.panel"
+texture = "walnut-figured"
+tile = 1700
+gain = 0.55
+[[exemplar]]
+material = "linen"
+texture = "linen-twill-pale"
+tile = 1400
+gain = 0.60
+[[exemplar]]
+material = "marble_dark"
+texture = "hall-walnut"
+tile = 1700
+gain = 0.30
+[[exemplar]]
+material = "stone"
+texture = "dining-marble-cream"
+tile = 1500
+gain = 0.70
+[[exemplar]]
+material = "steel"
+texture = "keeper-bucket-steel-4k"
+tile = 1200
+gain = 1.30
+[[exemplar]]
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = 2200
+gain = 0.70
+[[exemplar]]
+material = "brass.frame"
+texture = "gilt-frame"
+tile = 900
+gain = 0.75
 unpainted = ["hedge"]
 
 [shell]
@@ -40,6 +110,7 @@ hedge = [0.07, 0.12, 0.05]   # the palm is dark in camera 0; its clumps stay unp
 linen = [0.46, 0.43, 0.50]
 marble_dark = [0.14, 0.13, 0.12]
 stone = [0.62, 0.62, 0.58]
+steel = [0.60, 0.60, 0.56]
 door = [0.30, 0.14, 0.08]
 
 [lighting]
@@ -50,8 +121,8 @@ box = [1840, 1877, 10713, 10827]
 
 [[door]]
 wall = "north"
-span = [3800, 5800]
-top = -3500
+span = [3830, 5790] # Camera 0 probe: dark inner leaf, before the pale wall edge.
+top = -3920       # Beneath its top frame; old -3500 cut off the upper panels.
 material = "door"
 
 [[object]]
@@ -60,6 +131,7 @@ box = [2900, 3400, 9300, 10300]
 material = "carpet.rug"
 border = 250
 border_material = "border.rug"
+art_light = true
 
 [[object]]          # dark chimney piece on the west wall (block 2)
 kind = "fireplace"
@@ -76,6 +148,8 @@ span = [4750, 7950]
 y = [-4050, -2300]
 material = "carpet.tapestry"
 rail = false
+art = true
+art_light = true
 
 [[object]]          # potted palm in the north-west corner (circle 6)
 kind = "plant"
@@ -103,7 +177,7 @@ radius = 820
 top = -600
 bottom = -480
 material = "wood.table"
-segments = 18
+segments = 32
 group = "table_top"
 [[object]]
 kind = "cylinder"
@@ -112,7 +186,7 @@ radius = 820
 top = -600
 bottom = -480
 material = "wood.table"
-segments = 18
+segments = 32
 group = "table_top"
 [[object]]
 kind = "box"
@@ -121,6 +195,7 @@ top = -600
 bottom = -480
 material = "wood.table"
 group = "table_top"
+omit = []
 
 [[object]]          # long sofa backed to the south (block 4)
 kind = "sofa"
@@ -128,32 +203,36 @@ box = [4545, 3664, 8448, 5179]
 back = "south"
 material = "linen"
 back_top = -1150
-[[object]]          # lamp stand in the south-east corner (circle 5)
+[[object]]          # pale round stand in the south-east corner (circle 5)
 kind = "cylinder"
 at = [10350, 2400]
 radius = 180
 top = -1100
 material = "stone"
-segments = 10
-[[object]]
-kind = "lamp"
+segments = 24
+[[object]]          # small silver ewer on it, source camera 1
+kind = "lathe"
 at = [10350, 2400]
-base = -1100
-height = 550
+profile = [[85, -1100], [150, -1180], [160, -1330], [115, -1450], [70, -1510], [85, -1560]]
+material = "steel"
+segments = 24
 
 [[painting]]        # brown panel in its frame, east wall (camera 2 close-up)
 wall = "east"
 span = [5150, 7300]
 y = [-3750, -2650]
 material = "wood.panel"
+frame = "brass.frame"
 [[painting]]        # two small pictures near the north-east corner
 wall = "north"
 span = [7850, 8400]
 y = [-4100, -3500]
+frame = "brass.frame"
 [[painting]]
 wall = "north"
 span = [8700, 9600]
 y = [-3950, -2750]
+frame = "brass.frame"
 
 [[chandelier]]
 at = [6300, 6300]
@@ -164,22 +243,9 @@ globe_radius = 180
 ceiling = -4800
 strength = 0.30
 reach = 5500
-[[light]]
-at = [10350, -1500, 2400]
-color = [1.0, 0.92, 0.75]
-strength = 0.3
-reach = 4000
-
 # Cameras 0 and 1 both paint the table top, each with the plates and cups
 # in its own parallax: mixed, the top broke into a jagged collage. Only
 # camera 0 paints it.
 [[hide]]
 camera = 1
 groups = ["table_top"]
-[[exemplar]]
-material = "linen"
-camera = 1
-at = [5458, -480, 4125]
-a = [6358, -480, 4125]
-b = [5458, -480, 5025]
-side = 900

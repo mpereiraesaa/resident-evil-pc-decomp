@@ -1242,12 +1242,69 @@ def keep_part_mesh(emd, j, tris, uv_rows, levels=1, crease_deg=38.0):
                 face_elem=elems, face_part=np.full(len(F2), j), J=J, W=W)
 
 
-def build_smooth_parts(emd, export_dir, levels=2, crease_deg=50.0, spread=160.0):
-    """The game-ready body as the original's own parts, each subdivided
-    (keep_part_mesh): its silhouette rounded, hard edges (pads, cuffs,
-    boot rims) crisp, its paint exactly the original's - nothing welded or
-    re-projected, so no texture border can turn ragged. Parts move rigidly
-    on their joints as in 1996. Same layout as build_game_ready."""
+def read_r1mesh(path):
+    """An installed rigid part replacement (R1MESH01, as sculpt_chris's
+    write_r1mesh writes it): per element its vertices in the part's local
+    PSX frame, their normals and engine UVs, and its faces in outward order
+    (the file keeps TMD order: reversed)."""
+    b = Path(path).read_bytes()
+    magic, _, elements = struct.unpack_from("<8sII", b, 0)
+    if magic != b"R1MESH01":
+        raise ValueError(f"{path}: not an R1MESH01 file")
+    o, out = 16, []
+    flip = np.array([1.0, -1.0, 1.0])
+    for _ in range(elements):
+        nv, nt = struct.unpack_from("<II", b, o)
+        o += 8
+        v = np.frombuffer(b, "<f4", nv * 11, o).reshape(nv, 11).astype(float)
+        o += nv * 44
+        F = np.frombuffer(b, "<u2", nt * 3, o).reshape(nt, 3).astype(np.int64)[:, ::-1]
+        o += nt * 6
+        out.append((v[:, :3] * flip, v[:, 3:6] * flip, v[:, 9:11], F))
+    if o != len(b):
+        raise ValueError(f"{path}: {len(b) - o} trailing bytes")
+    return out
+
+
+def installed_part_mesh(emd, j, R, T, path, uv_rows):
+    """Part j as the installed rigid replacement draws it (read_r1mesh):
+    the same vertices, normals and UVs in the bind pose, fully on joint j.
+    Each element takes the texture row the original part's faces on that
+    element use."""
+    elements = read_r1mesh(path)
+    by_elem = {}
+    for elem, _, row in uv_rows:
+        by_elem.setdefault(elem, []).append(row)
+    common = max((r for rows in by_elem.values() for r in rows), key=[r for rows in by_elem.values() for r in rows].count)
+    Vs, Ns, Fs, uvs, fe, fr, n = [], [], [], [], [], [], 0
+    for e, (V, N, uv, F) in enumerate(elements):
+        Vs.append(V @ R[j].T + T[j])
+        Ns.append(N @ R[j].T)
+        Fs.append(F + n)
+        uvs.append(uv[F])
+        rows = by_elem.get(e)
+        fe.append(np.full(len(F), e))
+        fr.append(np.full(len(F), max(set(rows), key=rows.count) if rows else common))
+        n += len(V)
+    V, N, F = np.vstack(Vs), np.vstack(Ns), np.vstack(Fs)
+    J = np.zeros((len(V), 4), np.int64)
+    J[:, 0] = j
+    W = np.zeros((len(V), 4))
+    W[:, 0] = 1.0
+    return dict(name=f"part{j}", V=V, F=F, N=N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12),
+                corner_uv=np.vstack(uvs), face_row=np.concatenate(fr), face_elem=np.concatenate(fe),
+                face_part=np.full(len(F), j), J=J, W=W)
+
+
+def build_smooth_parts(emd, export_dir, levels=2, crease_deg=50.0, spread=160.0, parts_dir=None):
+    """The game-ready body as the original's own parts: each as the
+    installed rigid replacement in parts_dir draws it (installed_part_mesh:
+    the refined, sculpted parts the game shows without skinning), else
+    subdivided here (keep_part_mesh): its silhouette rounded, hard edges
+    (pads, cuffs, boot rims) crisp, its paint exactly the original's -
+    nothing welded or re-projected, so no texture border can turn ragged.
+    Parts move rigidly on their joints as in 1996. Same layout as
+    build_game_ready."""
     cfg = model_config(emd)
     uvs = engine_uvs(emd, export_dir)
     brot = bind_rotations(emd, cfg.get("spread", spread))
@@ -1256,6 +1313,10 @@ def build_smooth_parts(emd, export_dir, levels=2, crease_deg=50.0, spread=160.0)
     meshes = []
     for j in range(emd.joint_count):
         if j in rigid or not len(emd.parts[j]["F"]):
+            continue
+        installed = Path(parts_dir) / f"{emd.path.stem.lower()}_{emd.tmd + 12 + j * 28:08x}.r1mesh" if parts_dir else None
+        if installed is not None and installed.exists():
+            meshes.append(installed_part_mesh(emd, j, R, T, installed, uvs[j]))
             continue
         tris = (emd.parts[j]["V"] @ R[j].T + T[j])[emd.parts[j]["F"]]
         meshes.append(keep_part_mesh(emd, j, tris, uvs[j], levels, crease_deg))
@@ -1512,7 +1573,8 @@ def run_gameready(emd, out, tex, rows, args):
     if cache.exists() and not args.rebuild:
         gr = pickle.loads(cache.read_bytes())
     else:
-        gr = (build_smooth_parts(emd, args.engine_export, levels=args.levels) if args.body == "smooth"
+        gr = (build_smooth_parts(emd, args.engine_export, levels=args.levels, parts_dir=args.parts_dir)
+              if args.body == "smooth"
               else build_game_ready(emd, tex, rows, args.engine_export, h=args.voxel))
         cache.write_bytes(pickle.dumps(gr))
     info = write_r1skin(gr, emd, out / f"{stem}.r1skin")
@@ -1587,6 +1649,7 @@ def main():
     ap.add_argument("--body", default="weld", choices=("weld", "smooth"),
                     help="weld: one remeshed skin (build_game_ready); smooth: the original parts subdivided")
     ap.add_argument("--levels", type=int, default=2, help="subdivision steps for --body smooth")
+    ap.add_argument("--parts-dir", help="installed rigid replacements (.r1mesh) the smooth body takes its parts from")
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--engine-export", help="RE1_ENTITY_OBJ_EXPORT_DIR output (stage source) for this model")
     ap.add_argument("--walk-clip", type=int, default=5)

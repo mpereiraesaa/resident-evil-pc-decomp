@@ -1374,11 +1374,49 @@ def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18):
     return np.vstack(allV), np.vstack(allF), np.vstack(allUV), float(np.mean(lash_y))
 
 
-def rig_original_face(emd, gr, uvs, log, pages, levels=3):
-    """The head as the original part - all its triangles, its paint exactly
-    the original's - smoothed like the body (keep_part_mesh, a step finer so
-    the lips bend smoothly), slit along the painted parting line between the
-    lips and rigged: the jaw, the lips (stretch and pucker). The 1996 face
+def weld_part(m):
+    """A part mesh with its corners welded by position (an installed part
+    repeats a vertex across texture seams): the same faces and per-corner
+    UVs, shared vertices, their normals averaged."""
+    key = np.round(m["V"], 3)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inv = inv.ravel()
+    N = np.zeros((len(first), 3))
+    np.add.at(N, inv, m["N"])
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+    return dict(m, V=m["V"][first], F=inv[m["F"]], N=N, J=m["J"][first], W=m["W"][first])
+
+
+def split_faces(m):
+    """Every face split in four at its edge midpoints (shape, normals and
+    paint unchanged): finer faces for the rig."""
+    V, F = m["V"], m["F"]
+    e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    edges, inv = np.unique(e, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    mid = len(V) + inv.reshape(3, -1).T                       # midpoints of (01, 12, 20)
+    V2 = np.vstack([V, 0.5 * (V[edges[:, 0]] + V[edges[:, 1]])])
+    N2 = np.vstack([m["N"], m["N"][edges[:, 0]] + m["N"][edges[:, 1]]])
+    N2 /= np.maximum(np.linalg.norm(N2, axis=1, keepdims=True), 1e-12)
+    a, b, c = F[:, 0], F[:, 1], F[:, 2]
+    ab, bc, ca = mid[:, 0], mid[:, 1], mid[:, 2]
+    F2 = np.concatenate([np.stack(t, 1) for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+    u = m["corner_uv"]
+    uab, ubc, uca = (u[:, 0] + u[:, 1]) / 2, (u[:, 1] + u[:, 2]) / 2, (u[:, 2] + u[:, 0]) / 2
+    uv2 = np.concatenate([np.stack(t, 1) for t in ((u[:, 0], uab, uca), (uab, u[:, 1], ubc), (uca, ubc, u[:, 2]),
+                                                    (uab, ubc, uca))])
+    rep = lambda x: np.tile(x, 4)
+    J2 = np.vstack([m["J"], m["J"][edges[:, 0]]])
+    W2 = np.vstack([m["W"], m["W"][edges[:, 0]]])
+    return dict(m, V=V2, F=F2, N=N2, corner_uv=uv2, face_row=rep(m["face_row"]), face_elem=rep(m["face_elem"]),
+                face_part=rep(m["face_part"]), J=J2, W=W2)
+
+
+def rig_original_face(emd, gr, uvs, log, pages):
+    """The head as the body build has it - the original part, refined, all
+    its triangles, its paint exactly the original's - a step finer so the
+    lips bend smoothly, slit along the painted parting line between the
+    lips and rigged: the jaw, the lips (stretch and pucker), curtain lids. The 1996 face
     is painted as a straight front projection, so the parting line found on
     the page lies on the surface at that line's x and y."""
     R, T = gr["bindR"], gr["bindT"]
@@ -1388,7 +1426,10 @@ def rig_original_face(emd, gr, uvs, log, pages, levels=3):
     og_uv = np.array([x[1] for x in uvs[HEAD]])[main]
     og_row = int(np.array([x[2] for x in uvs[HEAD]])[main][0])
     lm = original_face_landmarks(psx_to_hd(tris[main]), og_uv)
-    m = proto.keep_part_mesh(emd, HEAD, list(tris), uvs[HEAD], levels, crease_deg=50.0)
+    # the head as the body build has it (the installed refined part, or the
+    # original subdivided), one step finer for the lips to bend smoothly
+    m = next(x for x in gr["meshes"] if x["name"] == f"part{HEAD}")
+    m = split_faces(weld_part(m))
     V, F, cuv = psx_to_hd(m["V"]), m["F"], m["corner_uv"]
     eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
     face_h = eye_y - lm["chin"][1]
@@ -1449,7 +1490,7 @@ def rig_original_face(emd, gr, uvs, log, pages, levels=3):
     lid_w = np.zeros(len(Vt))
     lid_w[len(Vt) - len(lV):] = 1.0
     jaw_w[len(Vt) - len(lV):] = lip_w[len(Vt) - len(lV):] = 0.0
-    log["face"] = dict(levels=levels, tris=int(len(Ft)), slit_vertices=int(len(dup)), inner_tris=int(n_inner),
+    log["face"] = dict(tris=int(len(Ft)), slit_vertices=int(len(dup)), inner_tris=int(n_inner),
                        jaw_vertices=int((jaw_w > 0.5).sum()), lip_vertices=int((lip_w > 0.5).sum()))
     Vpsx = hd_to_psx(Vt)
     N = smooth_normals(Vpsx, Ft, hd_to_psx(Nt))

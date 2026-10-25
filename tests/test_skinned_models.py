@@ -186,6 +186,44 @@ class SkinFile(unittest.TestCase):
         np.testing.assert_allclose(q, [5, 2, -1], atol=1e-12)
 
 
+class InstalledParts(unittest.TestCase):
+    """The smooth body takes a part from its installed rigid replacement."""
+
+    def test_read_back_what_the_rigid_writer_wrote_in_the_bind_pose(self):
+        import sculpt_chris as sc
+        V = np.array([[0, 0, 0], [10, 0, 0], [0, 10, 0], [0, 0, 10]], float)
+        F = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+        uv = np.random.default_rng(0).random((4, 3, 2))
+        h = dict(V_local=V, N_local=p.vertex_normals(V, F), F=F, corner_uv=uv, face_elem=np.array([0, 0, 1, 1]))
+        R = np.stack([np.eye(3), np.array([[0, -1.0, 0], [1, 0, 0], [0, 0, 1]])])
+        T = np.array([[0, 0, 0], [5.0, 6, 7]])
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x_00000000.r1mesh"
+            sc.write_r1mesh(h, path, elements=2)
+            m = p.installed_part_mesh(None, 1, R, T, path, [(0, None, 1), (0, None, 1), (1, None, 0), (1, None, 0)])
+        self.assertEqual(len(m["F"]), 4)
+        np.testing.assert_array_equal(m["face_elem"], [0, 0, 1, 1])
+        np.testing.assert_array_equal(m["face_row"], [1, 1, 0, 0])
+        self.assertTrue((m["J"][:, 0] == 1).all() and np.allclose(m["W"][:, 0], 1))
+        # each face keeps its corners' positions (bind pose) and UVs, outward
+        bind = V @ R[1].T + T[1]
+        for k in range(4):
+            got = sorted(map(tuple, np.round(m["V"][m["F"][k]], 4)))
+            self.assertIn(got, [sorted(map(tuple, np.round(bind[f], 4))) for f in F])
+        vol = np.einsum("ij,ij->i", m["V"][m["F"][:, 0]] - bind.mean(0),
+                        np.cross(m["V"][m["F"][:, 1]] - bind.mean(0), m["V"][m["F"][:, 2]] - bind.mean(0))).sum()
+        self.assertGreater(vol, 0)
+        self.assertEqual(sorted(np.round(m["corner_uv"].reshape(-1, 2), 4).tolist()),
+                         sorted(np.round(uv.reshape(-1, 2), 4).tolist()))
+
+    def test_a_bad_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1mesh"
+            path.write_bytes(b"R1MESH02" + bytes(8))
+            with self.assertRaises(ValueError):
+                p.read_r1mesh(path)
+
+
 class TextureSeams(unittest.TestCase):
     """Texture borders on the welded body: split along contrasting islands,
     stray patches absorbed. A 10x10 plate of 20-unit cells, part 0 with two

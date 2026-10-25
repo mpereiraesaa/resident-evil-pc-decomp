@@ -333,3 +333,28 @@ class Curtains(unittest.TestCase):
         eye = dict(self.EYE, corners=((5, 5), (40, 5)))
         with self.assertRaises(SystemExit):
             sc.eyelid_curtains(V[F], uv, [eye], 120.0)
+
+
+class HeadRefinement(unittest.TestCase):
+    def test_weld_then_split_keeps_shape_and_paint(self):
+        # two triangles of a quad, the shared edge's corners repeated (a seam)
+        V = np.array([[0, 0, 0], [2, 0, 0], [0, 2, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]], float)
+        F = np.array([[0, 1, 2], [3, 4, 5]])
+        uv = np.array([[[0, 0], [1, 0], [0, 1]], [[0.5, 0], [0.5, 0.5], [0, 0.5]]], float)
+        one = lambda n: np.ones(n, int)
+        m = dict(V=V, F=F, N=np.tile([0, 0, 1.0], (6, 1)), corner_uv=uv, face_row=one(2), face_elem=one(2) * 0,
+                 face_part=one(2), J=np.zeros((6, 4), int), W=np.tile([1.0, 0, 0, 0], (6, 1)))
+        w = sc.weld_part(m)
+        self.assertEqual(len(w["V"]), 4)
+        s = sc.split_faces(w)
+        self.assertEqual((len(s["V"]), len(s["F"])), (9, 8))                # 4 corners + 5 edge midpoints
+        np.testing.assert_allclose(s["V"][:, 2], 0)
+        area = 0.5 * np.linalg.norm(np.cross(s["V"][s["F"][:, 1]] - s["V"][s["F"][:, 0]],
+                                             s["V"][s["F"][:, 2]] - s["V"][s["F"][:, 0]]), axis=1)
+        self.assertAlmostEqual(area.sum(), 4.0)
+        # every new face's UVs interpolate its parent's at the same points
+        for k in range(8):
+            parent = k % 2
+            P = s["V"][s["F"][k]]
+            np.testing.assert_allclose(sc.bary_uv(P, np.repeat(w["V"][w["F"][parent]][None], 3, 0),
+                                                  np.repeat(uv[parent][None], 3, 0)), s["corner_uv"][k], atol=1e-9)

@@ -131,7 +131,7 @@ def main():
         shaped = d / f"{st}-shaped.pkl"
         if "gameready" in args.stages and (args.force or not gameready.exists()):
             run(software("proto_skinned_entity.py", "--emd", emd_path, "--out", d, "--stage", "gameready",
-                         "--engine-export", work / "export", "--body", args.body,
+                         "--engine-export", work / "export", "--body", args.body, "--parts-dir", args.install_dir,
                          *(["--rebuild"] if args.force else [])), d / "gameready.log")
         if args.body == "smooth" and shaped.exists():
             shaped.unlink()                       # a welded body's shape does not fit the parts

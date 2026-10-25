@@ -11,8 +11,58 @@
 room = "ROOM7110"
 title = "Terrace passage (return)"
 seed = 2170
+static_paint = true
+door_art = true
+# Keep the corridor's original restrained exposure; the source art has small
+# pools of light at the sconces and a very dark lower wall.
+static_gain = 1.35
+door_light = 0.75
+static_brightness = { border = 0.55 }
 # The long walls are seen almost edge-on from cameras 0 and 1.
 projection = { min_sharpness = 0.008 }
+
+[[exemplar]]
+material = "plaster"
+texture = "hall-plaster-cream"
+tile = 3000
+side = 1500
+gain = 0.75
+[[exemplar]]
+material = "plaster.dark"
+texture = "stained-ceiling-grey"
+tile = 2800
+side = 1400
+gain = 0.30
+[[exemplar]]
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2600
+side = 1300
+gain = 0.30
+[[exemplar]]
+material = "runner"
+texture = "carpet-bluegrey-7140"
+tile = 2200
+side = 1100
+gain = 0.75
+[[exemplar]]
+material = "border"
+like = "runner"
+[[exemplar]]
+material = "panel.black"
+texture = "mahogany"
+tile = 1800
+side = 900
+gain = 0.30
+[[exemplar]]
+material = "wood"
+texture = "mahogany"
+tile = 1800
+side = 900
+gain = 0.52
+[[exemplar]]
+material = "door"
+like = "wood"
 
 [shell]
 floor = 0
@@ -23,7 +73,9 @@ ceiling_material = "plaster.dark"
 dado = 1200
 dado_material = "panel.black"
 chair_rail = true
+dado_panels = { width = 1200, gap = 110, depth = 20, bevel = 35, margin = 60 }
 skirting = 100
+trim = "wood"
 cell = 600
 
 [materials]
@@ -48,17 +100,20 @@ wall = "west"
 span = [2050, 3350]
 top = -3300
 material = "door"
+art_from = 1        # camera 0 sees this leaf nearly edge-on; use camera 2's matching leaf
 [[door]]            # east wall at the north end (cameras 1 and 2)
 wall = "east"
 span = [11600, 12900]
 top = -3300
 material = "door"
+art_camera = 2
 
 [[object]]          # runner down the corridor
 kind = "rug"
 box = [2150, 2000, 3500, 13300]
 material = "runner"
 border = 120
+art = false          # a single camera crop would stretch blood spots down the whole passage
 [[object]]          # wall shelf on the south wall (camera 0: front face -1800..-2250)
 kind = "box"
 box = [1750, 1850, 3800, 2150]
@@ -100,13 +155,13 @@ frame = "wood"
 [[sconce]]          # east wall near the south end (camera 0)
 wall = "east"
 at = [-3150, 3300]
-candles = 1
+style = "twin_bell"  # source shows two downward frosted glass shades
 strength = 0.42
 reach = 3400
 [[sconce]]
 wall = "west"
 at = [-3300, 12000]
-candles = 1
+style = "twin_bell"
 strength = 0.42
 reach = 3400
 

@@ -92,3 +92,38 @@ audits report zero failures. The software QA renderer's RGBA path was updated
 to preview the runtime blend; native confirmation, full orbit review,
 lighting, performance and story walks are still required. No main merge,
 install or room sign-off follows from these offline checks.
+
+### First native alpha-path run
+
+The Chris ROOM2110 scenario in
+`build/2110-blood-study/alpha-native-chris` completed all eight transport
+steps and loaded the exact 6,446-triangle candidate (`94dc4295` OBJ prefix).
+The lighting preparation hit its cache (`cached=1`); the texture stream
+replaced six full-size materials with zero failures and a 6.55 ms maximum
+upload tick. All eight floor leaves are RGBA with alpha spanning 0–255 and
+their MTL entries use `d 0.999`. Thus the candidate reached the native
+transparent-material path without a load failure.
+
+The three captured frames look along the east wall and show the wall smear,
+door and actor, but do **not** frame the runner spots closely enough to judge
+their blend. The runner's scenario `passed=true` therefore does not establish
+native alpha appearance. A fixed original-camera-2 and close floor view are
+still needed. The profiling output includes capture/context stalls, so its
+session maximum is not a settled gameplay-frame bound. No main/play install.
+
+### Fixed-camera floor confirmation
+
+The follow-up `build/2110-blood-study/alpha-native-fixed` used the same OBJ
+SHA (`94dc4295` prefix) in the original fixed camera 2 and completed all
+seven commands. In its two full-size captures, the exposed runner spots show
+the red stains on the dark carpet; the opaque tan polygons from the first
+offline trial are absent. Chris hides some spots, and a low-angle close
+native view is still open. The stream again completed with six full textures,
+zero failures and a 22.34 ms maximum upload tick in this capture-heavy run.
+The fixed view establishes that the native alpha path is visibly active at
+normal gameplay distance; it is not full room acceptance or a frame-pacing
+sign-off.
+
+Both native scratch directories (824 MB total, including duplicate executable,
+texture caches, logs and captures) were pruned after this review; the scenario
+inputs and exact candidate mesh remain for a repeat run.

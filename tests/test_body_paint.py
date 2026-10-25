@@ -1,7 +1,7 @@
 """The remastered body's paint and gear on synthetic meshes (no game
 assets): one UV per vertex and texture island (no sawtooth across a
-crease), Jill's crisp shoulder-pad overlay, the body tucked and repainted
-under it, and the bare neck skin hidden."""
+crease), Jill's crisp shoulder-pad overlay, and the body tucked and
+repainted under it."""
 from pathlib import Path
 from types import SimpleNamespace
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import proto_skinned_entity as p  # noqa: E402
 import sculpt_chris as sc  # noqa: E402
 
-NAVY, GREY, SKIN = (0.15, 0.15, 0.25), (0.6, 0.62, 0.65), (0.85, 0.65, 0.55)
+NAVY, GREY = (0.15, 0.15, 0.25), (0.6, 0.62, 0.65)
 RULE = dict(part=0, max_lum=0.35, blue=0.02)
 
 
@@ -92,29 +92,6 @@ class GearOverlay(unittest.TestCase):
         repainted, k = sc.repaint_under_gear(body, self.tex, 1, RULE)
         self.assertEqual(k, 1)
         np.testing.assert_allclose(repainted["corner_uv"][0], [[0.65, 0.15]] * 3)   # the grey beneath
-
-
-class NeckSkin(unittest.TestCase):
-    def test_bare_skin_beside_the_neck_takes_the_collar(self):
-        tex = page([((0.0, 0.5), SKIN), ((0.5, 1.0), NAVY)])
-        # the sculpted neck: a ring of radius 30 around the y axis from y 0 (chin) to 100
-        ang = np.linspace(0, 2 * np.pi, 16, endpoint=False)
-        ring = np.array([[30 * np.cos(a), y, 30 * np.sin(a)] for y in range(5, 101, 5) for a in ang], float)
-        Ff = np.array([[0, 1, 2]] * 4)
-        face = dict(V=ring, F=Ff, corner_uv=np.full((4, 3, 2), 0.2), face_row=np.zeros(4, int),
-                    virtual=[dict(probe=np.array([0.0, 0.0, 0.0]))])
-        # body faces: skin beside the neck (bare), skin far out, collar, skin inside the neck
-        def tri(c):
-            return np.array([c, c + (2, 0, 0), c + (0, 0, 2)], float)
-        V = np.vstack([tri(np.array(c, float)) for c in ((50, 90, 0), (300, 90, 0), (60, 90, 10), (0, 90, 0))])
-        F = np.arange(12).reshape(4, 3)
-        uv = np.array([[[0.2, 0.5]] * 3, [[0.2, 0.5]] * 3, [[0.7, 0.5]] * 3, [[0.2, 0.5]] * 3])
-        body = dict(V=V, F=F, corner_uv=uv, face_row=np.zeros(4, int), face_elem=np.zeros(4, int),
-                    face_part=np.zeros(4, int))
-        out, n = sc.hide_neck_skin(body, face, tex, 1, reach=80.0)
-        self.assertEqual(n, 1)
-        np.testing.assert_allclose(out["corner_uv"][0], [[0.7, 0.5]] * 3)
-        np.testing.assert_allclose(out["corner_uv"][[1, 3]], uv[[1, 3]])
 
 
 if __name__ == "__main__":

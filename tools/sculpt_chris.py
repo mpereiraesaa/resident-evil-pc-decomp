@@ -55,16 +55,13 @@ OG_FACE_TEXELS = {
 # have been mapped (HAND_PAINT / GEAR_REGIONS are Chris's; the others keep the
 # welded hands and plain body until theirs are measured). "eyeR" is the
 # character's right eye (left in the image). "overlay": original gear
-# triangles of a part kept crisp over the welded body (gear_overlay);
-# "hide_neck_skin": the torso skin beside the neck takes the collar's paint
-# (Jill, whose original hid it under hair; on a plain collar it scattered
-# odd-coloured faces).
+# triangles of a part kept crisp over the welded body (gear_overlay).
 CHARACTERS = {
     "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
                    texels=OG_FACE_TEXELS, hands=True, gear=True),
     # Jill (player and story model share the page layout)
     "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False,
-                   overlay=dict(part=0, max_lum=0.35, blue=0.02), hide_neck_skin=True, texels={
+                   overlay=dict(part=0, max_lum=0.35, blue=0.02), texels={
         "eyeR": (90, 105), "eyeL": (225, 105), "nose": (160, 200), "mouthR": (120, 262),
         "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)}),
     "em1022": dict(reference="pl02", head_mat="skin_face", inner=(), hands=False, gear=False, texels={   # Barry
@@ -966,8 +963,14 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     # under the jaw the original turns a sharp concave corner from the chin
     # into its neck box, which the projection keeps as flat wedges: relax
     # the throat until they are gone (Taubin keeps its volume)
-    throat = neck_front_mask(newV, lm_og)[:, None]
-    newV = newV + throat * (proto.taubin(newV, F, 40) - newV)
+    throat = neck_front_mask(newV, lm_og)
+    # the open edge at the bottom of the neck (and the ring next to it)
+    # stays put: relaxed, it flared out sideways
+    pinned = np.zeros(len(newV), bool)
+    pinned[boundary_vertices(F)] = True
+    pinned[np.unique(F[pinned[F].any(1)])] = True
+    throat[pinned] = 0.0
+    newV = newV + throat[:, None] * (proto.taubin(newV, F, 40) - newV)
     disp = newV - V
     # attachments (eyes, mouth interior) ride with the nearest skin
     tree = cKDTree(V)
@@ -1031,7 +1034,9 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     Vt, Ft, uv, src, (Nt, jaw_w, inner, lip_w) = paint_mesh(
         Vt, Ft, Ns, PaintSource(og_tris, og_uv, islands), levels=3,
         attrs=(N0, jaw_w[:, None], inner[:, None], lip_w[:, None]),
-        lift=0.6 * face_h * (throat > 0.5))          # out past the chin, within the cast's reach
+        # out past the chin, within the cast's reach - only just under the
+        # chin: lower down the frontmost original surface can be a collar
+        lift=0.6 * face_h * ((throat > 0.5) & (Vt[:, 1] > lm_og["chin"][1] - 0.35 * face_h)))
     jaw_w, inner, lip_w = jaw_w[:, 0], inner[:, 0], lip_w[:, 0]
     uv = inset_uvs(uv, og_uv)
     mouth_faces = (inner[Ft] > 0.5).all(1)
@@ -1820,59 +1825,6 @@ def repaint_under_gear(body, tex, rows, rule):
     return body, int(len(idx))
 
 
-def hide_neck_skin(body, face, tex, rows, reach=80.0):
-    """The body's skin around the base of the neck that the sculpted neck
-    leaves bare (PSX coordinates). The original's wide neck box and its
-    hanging hair hid the torso's skin there; beside the slimmer modelled
-    neck it showed as ragged pale patches against the collar. Those faces
-    (below the chin, outside the neck's outline at their height, painted in
-    the neck's skin colour) take the paint of the nearest body face that is
-    not skin. Returns the body mesh and how many faces changed."""
-    from scipy.spatial import Delaunay, cKDTree
-    def colour(m, f):
-        return face_colours(dict(corner_uv=m["corner_uv"][f], face_row=m["face_row"][f]), tex, rows)
-    chin_y = face["virtual"][0]["probe"][1]               # PSX y points down
-    neck_V = face["V"][face["V"][:, 1] > chin_y]
-    if len(neck_V) < 20:
-        return body, 0
-    bottom = neck_V[:, 1].max()
-    fc = body["V"][body["F"]].mean(1)
-    zone = np.flatnonzero((fc[:, 1] > chin_y) & (fc[:, 1] < bottom + reach))
-    skin = np.median(colour(face, np.flatnonzero(face["V"][face["F"]].mean(1)[:, 1] > chin_y)), 0)
-    bare = []
-    for f in zone:
-        band = neck_V[np.abs(neck_V[:, 1] - min(fc[f, 1], bottom)) < 12.0][:, [0, 2]]
-        if len(band) < 4:
-            continue
-        hull = Delaunay(band)
-        if hull.find_simplex(fc[f, [0, 2]]) >= 0:
-            continue                                     # behind the neck: hidden anyway
-        if np.min(np.linalg.norm(band - fc[f, [0, 2]], axis=1)) > reach:
-            continue
-        bare.append(f)
-    bare = np.array(bare, np.int64)
-    if not len(bare):
-        return body, 0
-    is_skin = np.linalg.norm(colour(body, bare) - skin, axis=1) < 0.18
-    bare = bare[is_skin]
-    others = np.setdiff1d(np.arange(len(body["F"])), bare)
-    near_colour = colour(body, others)
-    # not skin, and not the near-black of a shadow or a seam
-    others = others[(np.linalg.norm(near_colour - skin, axis=1) >= 0.18) & (near_colour.mean(1) > 0.08)]
-    if not len(bare) or not len(others):
-        return body, 0
-    _, nearest = cKDTree(fc[others]).query(fc[bare])
-    src = others[nearest]
-    body = dict(body, corner_uv=body["corner_uv"].copy(), face_row=body["face_row"].copy(),
-                face_elem=body["face_elem"].copy(), face_part=body["face_part"].copy())
-    for k in ("face_row", "face_elem", "face_part"):
-        body[k][bare] = body[k][src]
-    # one texel from the middle of that face (its whole UV triangle could
-    # reach across a seam)
-    body["corner_uv"][bare] = body["corner_uv"][src].mean(1, keepdims=True)
-    return body, int(len(bare))
-
-
 def page_atlas(emd, pages_dir):
     tex, rows, _ = proto.atlas(emd, [Path(pages_dir)])
     return tex, rows
@@ -2037,8 +1989,6 @@ def main():
         meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
         for i, m in enumerate(meshes):
             if m["name"] == "body":
-                if character.get("hide_neck_skin"):
-                    meshes[i], log["neck_skin_faces_hidden"] = hide_neck_skin(m, face, tex, rows)
                 if character.get("overlay"):
                     meshes[i], log["faces_under_gear"] = repaint_under_gear(meshes[i], tex, rows, character["overlay"])
         overlay = gear_overlay(emd, gr, uvs, tex, rows, character["overlay"]) if character.get("overlay") else None
@@ -2076,8 +2026,6 @@ def main():
     # (the weapon file swaps it), so it ships as that object's replacement
     write_r1mesh(hands[RIGHT_HAND], out / f"{stem}_{emd.tmd + 12 + RIGHT_HAND * 28:08x}.r1mesh")
     body = sculpt_gear(emd, gr, uvs, log) if args.gear and character["gear"] else next(m for m in gr["meshes"] if m["name"] == "body")
-    if character.get("hide_neck_skin"):
-        body, log["neck_skin_faces_hidden"] = hide_neck_skin(body, face, tex, rows)
     meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}", "body")] + \
         [body, face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
     sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]}, virtual=face["virtual"])

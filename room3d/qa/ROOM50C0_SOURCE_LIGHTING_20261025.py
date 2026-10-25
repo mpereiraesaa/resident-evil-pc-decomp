@@ -30,8 +30,7 @@ def sha(path):
 
 
 def main():
-    reading = Path(os.environ.get("ROOM50C0_OWNER_READING",
-                                  W / "room3d/readings/ROOM50C0.toml"))
+    reading = W / "room3d/readings/ROOM50C0.toml"
     assert sha(reading) == READING_SHA
     owner = tomllib.loads(reading.read_text())
     assert owner["room"] == "ROOM50C0" and owner["static_paint"] is True
@@ -117,7 +116,7 @@ def main():
         assert result["exported_lights"] == len(lights)
     rig = lab / "trial-v2/built/room50c0/room50c0.lights"
     assert sha(rig) == sha(lab / "trial-v2/built/room50c1/room50c1.lights")
-    receipt = dict(status="private source-bound trial; owner publication/native review pending",
+    receipt = dict(status="published owner source; native review recorded separately",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, triangles=len(triangles),
                    profile_sha256=sha(profile), lights_sha256=sha(rig),

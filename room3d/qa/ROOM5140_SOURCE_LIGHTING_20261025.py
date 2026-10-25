@@ -22,7 +22,7 @@ from room3d_mansion_lighting import collect_sources, export_profile, profile_pat
 
 OBJ_SHA = "43039267599dc7304d8202cbbc31cb9aa3ba99f919ebac6fcdd849e779006106"
 CAMERAS_SHA = "2d8e53bfeaf59462d7f73a2a818968e2292ad6f30f7b276945aeebc5d494e26e"
-READING_SHA = "76e1242afef030cbc785eef442d9a59a82d5900de2fc72f16ac85e93956580df"
+READING_SHA = "a24e0fced7cad01ad4ce1bf8775107c943d540f82430274d22a242a030f8722f"
 
 
 def sha(path):

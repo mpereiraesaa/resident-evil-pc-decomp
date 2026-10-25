@@ -2,7 +2,7 @@
   "status": "private source-bound trial; gate light clearance verified",
   "owner_obj_sha256": "43039267599dc7304d8202cbbc31cb9aa3ba99f919ebac6fcdd849e779006106",
   "owner_cameras_sha256": "2d8e53bfeaf59462d7f73a2a818968e2292ad6f30f7b276945aeebc5d494e26e",
-  "owner_reading_sha256": "76e1242afef030cbc785eef442d9a59a82d5900de2fc72f16ac85e93956580df",
+  "owner_reading_sha256": "a24e0fced7cad01ad4ce1bf8775107c943d540f82430274d22a242a030f8722f",
   "triangles": 2906,
   "profile_sha256": "f412afc58c672142cc4133004f2f26fea310c9a3ae896177776b54a80beb728d",
   "lights_sha256": "f257f733b8cabc7c4b6472547ef16e2aa6e285a2b9d890ef36da3c8ca47845ba",

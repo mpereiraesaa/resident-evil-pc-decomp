@@ -497,7 +497,22 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)
         result = np.where(filled[..., None], colour, base)
-        Image.fromarray(np.clip(result, 0, 255).astype(np.uint8)).save(path)
+        picture = Image.fromarray(np.clip(result, 0, 255).astype(np.uint8))
+        alpha_mask = leaf.get("alpha_mask")
+        if alpha_mask:
+            if alpha_mask != "red_chroma":
+                raise ValueError(f"unknown art alpha mask: {alpha_mask}")
+            # One-off blood details: isolate the red/brown mark from the
+            # photographed carpet so the surrounding 4K runner remains
+            # visible from every camera. The feather follows the source's
+            # chroma falloff, then removes hard sampling edges.
+            red, green, blue = (result[..., i] for i in range(3))
+            excess = red - np.maximum(green, blue)
+            coverage = np.clip((excess - 3.0) / 24.0, 0.0, 1.0) * filled
+            mask = Image.fromarray(np.uint8(np.round(coverage * 255)))
+            picture = picture.convert("RGBA")
+            picture.putalpha(mask.filter(ImageFilter.GaussianBlur(2)))
+        picture.save(path)
         shares[leaf["material"]] = share
     # A door no camera shows usably (black in the art, or behind a column)
     # takes the picture of a door of its kind that one does.

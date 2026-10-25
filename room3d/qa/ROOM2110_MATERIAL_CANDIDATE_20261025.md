@@ -30,7 +30,7 @@ platform-boundary and `git diff --check` checks pass.
 
 Open gates: remaining source-fit and orbit views; native Chris/Jill traversal, lighting
 and performance; merge against current main and install with `.r1p` preview
-companions. The source's runner spots are not yet on the static surface, and the
+companions. The alpha-masked runner spots below need native review, and the
 arched frame and ceiling recess need close visual review. This is a
 private candidate, not a room sign-off.
 
@@ -41,7 +41,7 @@ both readings. Its outline was measured in RC2112 camera-2 pixels and each
 vertex ray-intersected with the east wall (`x=3900`); it covers approximately
 `z=9988..11276`, `y=-2931..-2327`. Reprojection puts it beside the north
 door in RC2111 as well. The rest of the wall remains tiled 4K plaster; the
-long runner remains tiled carpet until its separate blood spots are fitted.
+runner spots were added separately in the later trial below.
 
 The first paired wall-smear scratch exports each had 5,858 triangles, 11,516
 vertices and 16 audited objects. The blood art
@@ -62,9 +62,33 @@ preview no longer shows the floral patch, and the opening remains dark behind
 the vase. The fitted arch still lacks the source's diagonal wood tracery and
 the shelf/vase silhouettes need closer native review.
 
-Current scratch exports: `build/2110-blood-study/arch-recess/room2110` and
-`room7110`, each 6,410 triangles, 12,682 vertices, 16 objects. Both doors and
+The superseded arched-recess scratch exports each had 6,410 triangles,
+12,682 vertices and 16 objects. Both doors and
 the blood leaf have 100% source coverage. Both paired geometry audits report
 zero failures, and ROOM2110's paint audit reports zero failures; ROOM7110's
-paint audit also reports zero failures. No main merge, install or room sign-off follows from
-these offline checks.
+paint audit also reports zero failures. That scratch was pruned after the floor
+detail trial replaced it.
+
+## Runner blood detail trial
+
+Eight isolated spots were traced in RC2112 and ray-intersected with the runner
+plane. The opt-in `floor_cutout` shape uses each local polygon over the tiled
+4096 px carpet, and a source-derived red-chroma alpha mask removes the
+photographed carpet from its leaf. The first opaque trial placed the spots
+correctly but left tan polygon patches in close free-camera views; the alpha
+trial removes those patches. The final local outlines extend 35% beyond the
+traced colour to let the stain feather out before the polygon boundary.
+Full-size close and approach orbit views of the largest and end spots were
+reviewed. A slight cut edge remains on the largest spot from a low oblique
+view, so native free-camera review stays open.
+
+Current paired scratch exports are `build/2110-blood-study/alpha-spots/room2110`
+and `room7110`: each has 6,446 triangles, 12,790 vertices and 24 audited
+objects. Both doors and all nine one-off blood leaves have 100% source
+coverage. All eight spot leaves are RGBA with MTL dissolve triggering the
+runtime's existing alpha path. The paired OBJ bodies match after room/title
+normalization, and all spot PNGs are byte-identical. Both geometry and paint
+audits report zero failures. The software QA renderer's RGBA path was updated
+to preview the runtime blend; native confirmation, full orbit review,
+lighting, performance and story walks are still required. No main merge,
+install or room sign-off follows from these offline checks.

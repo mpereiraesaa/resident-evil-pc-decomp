@@ -114,6 +114,88 @@ box = [2150, 2000, 3500, 13300]
 material = "runner"
 border = 120
 art = false          # a single camera crop would stretch blood spots down the whole passage
+# Isolated blood marks from RC2112, ray-intersected with the runner plane.
+# Each tight outline preserves the tiled 4K carpet around it.
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3413, 12168], [3508, 12111], [3526, 11993], [3424, 11925], [3341, 11974], [3315, 12065]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[2958, 12083], [3129, 12048], [3219, 11913], [3168, 11757], [3004, 11686], [2846, 11657], [2773, 11741], [2774, 11899], [2852, 12016]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3343, 11638], [3437, 11589], [3424, 11498], [3342, 11450], [3274, 11505], [3282, 11590]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3212, 11386], [3266, 11320], [3234, 11253], [3156, 11267], [3138, 11337]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[2813, 11387], [2949, 11344], [2986, 11239], [2934, 11156], [2820, 11143], [2738, 11223], [2724, 11325]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[2891, 11101], [2947, 11068], [2942, 11003], [2887, 10994], [2850, 11040]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3202, 10929], [3347, 10861], [3348, 10750], [3271, 10670], [3170, 10700], [3119, 10802], [3136, 10894]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3139, 10471], [3254, 10436], [3255, 10334], [3179, 10237], [3067, 10243], [3041, 10345], [3080, 10427]]
 [[object]]          # blood smear on the east plaster, traced from RC2112
 kind = "cutout"
 wall = "east"

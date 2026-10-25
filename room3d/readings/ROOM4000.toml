@@ -111,6 +111,7 @@ top = -3830
 material = "door"
 frame = "wood"
 art_picture = "gh-ledged-door"
+picture_mirror = true   # a south-wall leaf reads mirrored otherwise (#138, authorized #556)
 [[door]]            # red double door at the east end
 wall = "east"
 span = [11250, 14000] # cams 2 and 3
@@ -119,6 +120,7 @@ material = "door"
 frame = "wood"
 frame_depth = 160
 art_picture = "gh-red-double-door"
+picture_mirror = true   # a east-wall leaf reads mirrored otherwise (#138, authorized #556)
 [[door]]            # north wall of the east-west corridor
 wall = "north"
 line = 14328
@@ -135,6 +137,7 @@ top = -3950
 material = "door"
 frame = "wood"
 art_picture = "gh-diamond-door"
+picture_mirror = true   # a south-wall leaf reads mirrored otherwise (#138, authorized #556)
 [[door]]            # south end of the leg
 wall = "south"
 span = [15350, 17050] # cam4
@@ -142,6 +145,7 @@ top = -3950
 material = "door"
 frame = "wood"
 art_picture = "gh-oak-door"
+picture_mirror = true   # a south-wall leaf reads mirrored otherwise (#138, authorized #556)
 
 # Three-tier plant stand (block 4) against the west wall, as cam1 shows:
 # shelves step down away from the wall on a white metal frame.

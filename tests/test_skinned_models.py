@@ -147,6 +147,19 @@ class SkinFile(unittest.TestCase):
         lids = np.frombuffer(b, "<f4", 9, o + 44 + 8)
         np.testing.assert_allclose(lids[6:], [0.7, 0, 0], atol=1e-6)                 # an angle, as is
 
+    def test_more_submeshes_than_the_engine_loads_is_refused(self):
+        gr, emd = self.tetra()
+        m = gr["meshes"][0]
+        m["face_row"] = np.arange(4)
+        gr["meshes"] = [m] * 16                               # 64 submeshes: the limit, loads
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            self.assertEqual(struct.unpack_from("<I", path.read_bytes(), 16)[0], p.MAX_SUBMESHES)
+            gr["meshes"].append(m)
+            with self.assertRaisesRegex(ValueError, "at most 64"):
+                p.write_r1skin(gr, emd, path)
+
     def test_rotate_about_turns_right_handed_about_the_line(self):
         q = p.rotate_about(np.array([0.0, 0, 1]), np.zeros(3), np.array([1.0, 0, 0]), np.pi / 2)
         np.testing.assert_allclose(q, [0, -1, 0], atol=1e-12)

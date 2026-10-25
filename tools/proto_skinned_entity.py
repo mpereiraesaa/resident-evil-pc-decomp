@@ -1289,6 +1289,10 @@ def rotate_about(p, pivot, axis, angle):
     return pivot + v * c + np.cross(axis, v) * s_ + axis * (axis @ v) * (1 - c)
 
 
+# the engine's loader limit (SkinnedEntity.cpp)
+MAX_SUBMESHES = 64
+
+
 def write_r1skin(gr, emd, path):
     """Binary skinned replacement for the engine (little endian):
       'R1SKIN01', u32 joints, u32 tmd_table_offset (file offset of the TMD
@@ -1356,6 +1360,8 @@ def write_r1skin(gr, emd, path):
                     tri.append(remap[key])
                 index.append(tri[::-1])           # TMD winding (negative volume in PSX coords; verified in game)
             subs.append((src, verts, np.array(index, np.uint16), m))
+    if len(subs) > MAX_SUBMESHES:
+        raise ValueError(f"{len(subs)} submeshes: the engine loads at most {MAX_SUBMESHES}")
     v3 = any("aux" in v for v in gr.get("virtual", ()))
     with open(path, "wb") as f:
         f.write(b"R1SKIN03" if v3 else b"R1SKIN02" if virtual else b"R1SKIN01")

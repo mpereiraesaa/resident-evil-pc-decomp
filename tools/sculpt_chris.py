@@ -1450,7 +1450,9 @@ def rig_original_face(emd, gr, uvs, log, pages):
     line = np.polyfit(pts[:, 0], pts[:, 1], 2)
     log["lip_crease_points"] = int(len(pts))
     # an exact edge loop along it, then the lips parted between the corners
-    N0 = proto.vertex_normals(V, F)
+    # (shading: the part's own normals - an installed part is refined flat,
+    # its roundness is in its normals; recomputed, its facets showed)
+    N0 = psx_to_hd(m["N"])
     Vc, Fc, (Nc,), _, parent = cut_at_level(V, F, V[:, 1] - np.polyval(line, V[:, 0]), 0.0, attrs=(N0,))
     cuv = np.stack([bary_uv(Vc[Fc[:, c]], V[F[parent]], cuv[parent]) for c in range(3)], 1)
     rows_f, elems_f = m["face_row"][parent], m["face_elem"][parent]

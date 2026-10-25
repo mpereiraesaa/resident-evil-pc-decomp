@@ -32,8 +32,11 @@ int   SkinnedEntity_VirtualCount(int asset);
 //  lips  stretch along their axis about the pivot by 1 + amount (the
 //        mouth's width), then slide by aux * amount2 (pucker: forward);
 //  lids  turn about their hinge by amount * aux[0] (0 open, 1 shut; aux[0]
-//        is the closing angle, positive closes).
-enum { kSkinVirtualJaw = 1, kSkinVirtualLips = 2, kSkinVirtualLids = 3 };
+//        is the closing angle, positive closes);
+//  curtain  lids built shut over painted eyes: stretched along the axis
+//        about the pivot by the amount (1 shut); open (amount near 0) folded
+//        onto the pivot itself, nothing left to draw.
+enum { kSkinVirtualJaw = 1, kSkinVirtualLips = 2, kSkinVirtualLids = 3, kSkinVirtualCurtain = 4 };
 struct SkinnedVirtualJoint {
     int parent;        // palette index it rides on: a real joint, or an earlier virtual one
     int root;          // the real joint at the bottom of that chain

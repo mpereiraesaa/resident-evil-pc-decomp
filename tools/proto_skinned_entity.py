@@ -1308,7 +1308,8 @@ def write_r1skin(gr, emd, path):
     a lid's closing angle in aux[0]): a u32 virtual count follows the submesh
     count, the virtual joints' L (their chain's real joint's) follow the
     joints', then per virtual joint u32 parent (a joint or an earlier
-    virtual joint's index J + k), u32 kind (1 jaw, 2 lip corners, 3 eyelids),
+    virtual joint's index J + k), u32 kind (1 jaw, 2 lip corners, 3 eyelids,
+    4 eyelid curtains: built shut, stretched along the axis by the closure),
     pivot[3], axis[3] in that real joint's engine-local frame; a hinge's axis
     is turned so a positive angle moves its probe (the chin, the upper lid's
     margin) down.
@@ -1330,7 +1331,7 @@ def write_r1skin(gr, emd, path):
         A, b = L[root][:, :3], L[root][:, 3]
         pivot, axis, probe = A @ v["pivot"] + b, A @ v["axis"], A @ v["probe"] + b
         axis = axis / np.linalg.norm(axis)
-        if v["kind"] != 2:                          # hinges; the lips stretch either way
+        if v["kind"] in (1, 3):                     # hinges; lips and curtains stretch either way
             down = A @ np.array([0.0, 1.0, 0.0])    # PSX y points down
             moved = rotate_about(probe, pivot, axis, 0.1)
             if (moved - probe) @ down < 0:

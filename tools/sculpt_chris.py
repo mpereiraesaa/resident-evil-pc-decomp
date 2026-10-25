@@ -58,24 +58,36 @@ OG_FACE_TEXELS = {
 # triangles of a part kept crisp over the welded body (gear_overlay);
 # blink=False: no eyelids (Wesker's painted sunglasses).
 CHARACTERS = {
+    # face: "sculpt" grafts the reference head's relief (sculpt_face); the
+    # others keep the original head, smoothed and rigged (rig_original_face)
     "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
-                   texels=OG_FACE_TEXELS, hands=True, gear=True),
+                   texels=OG_FACE_TEXELS, hands=True, gear=True, face="sculpt"),
     # Jill (player and story model share the page layout)
     "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False,
                    overlay=dict(part=0, max_lum=0.35, blue=0.02), texels={
         "eyeR": (90, 105), "eyeL": (225, 105), "nose": (160, 200), "mouthR": (120, 262),
-        "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)}),
+        "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)},
+        eyes=(dict(corners=((57, 104), (126, 113)), lash=85, top=96, bottom=118, skin=79),
+              dict(corners=((188, 111), (253, 104)), lash=86, top=96, bottom=118, skin=80))),
     "em1022": dict(reference="pl02", head_mat="skin_face", inner=(), hands=False, gear=False, texels={   # Barry
         "eyeR": (104, 288), "eyeL": (232, 288), "nose": (169, 363), "mouthR": (129, 418),
-        "mouthL": (209, 418), "mouth": (169, 418), "chin": (169, 490), "ear": (412, 306)}),
+        "mouthL": (209, 418), "mouth": (169, 418), "chin": (169, 490), "ear": (412, 306)},
+        eyes=(dict(corners=((80, 288), (129, 290)), lash=278, top=282, bottom=296, skin=275),
+              dict(corners=((210, 290), (262, 290)), lash=278, top=281, bottom=297, skin=275))),
     "em1023": dict(reference="pl03", head_mat="face", inner=(), hands=False, gear=False, texels={       # Rebecca
         "eyeR": (85, 311), "eyeL": (224, 311), "nose": (155, 390), "mouthR": (112, 452),
-        "mouthL": (200, 452), "mouth": (155, 452), "chin": (155, 510), "ear": (400, 360)}),
+        "mouthL": (200, 452), "mouth": (155, 452), "chin": (155, 510), "ear": (400, 360)},
+        eyes=(dict(corners=((50, 315), (119, 320)), lash=292, top=301, bottom=324, skin=287),
+              dict(corners=((190, 316), (262, 315)), lash=292, top=301, bottom=324, skin=287))),
     "em1024": dict(reference="pl04", head_mat="face", inner=("teeth", "tang", "throat"), hands=False, gear=False,
                    blink=False, texels={       # Wesker (sunglasses painted over his eyes: no blinking)
         "eyeR": (70, 176), "eyeL": (175, 176), "nose": (122, 246), "mouthR": (82, 283),
         "mouthL": (165, 283), "mouth": (122, 283), "chin": (122, 351), "ear": (305, 201)}),
 }
+# eyes: each painted eye's opening in page px - its corners, the apex
+# heights (at the corners' middle) of the lash line's top, of the opening's
+# top and bottom, and the top of the clean lid skin above the lashes (the
+# closed lid's paint); the curves run through both corners (eyelid_curtains)
 # models that share a page layout with one above (same triangle counts and art)
 CHARACTERS["em1020"] = dict(CHARACTERS["char10"], hands=False, gear=False)   # Chris's story model
 CHARACTERS["em1021"] = CHARACTERS["char11"]   # Jill's story model
@@ -745,18 +757,20 @@ def mouth_interior(V, N, lm):
     return near & behind & (N[:, 2] < 0.0)
 
 
-def cut_mouth(V, F, lm):
+def cut_mouth(V, F, lm, line=None):
     """A sealed mouth slit along the painted lip line between the corners:
     faces below the line take copies of the vertices they share with the
     faces above it; vertices also used outside the lips stay shared, so the
     corners stay joined. The face paint is cast straight from the front, so
     the original's lip line lies at the landmarks' x and y on any surface.
+    `line` (y = polyval(line, x)) overrides the landmarks' line.
     Returns V, F and the copied vertex indices."""
     eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
     face_h = eye_y - lm["chin"][1]
     half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
-    pts = np.array([lm["mouthR"], lm["mouth"], lm["mouthL"]])
-    line = np.polyfit(pts[:, 0], pts[:, 1], 2)
+    if line is None:
+        pts = np.array([lm["mouthR"], lm["mouth"], lm["mouthL"]])
+        line = np.polyfit(pts[:, 0], pts[:, 1], 2)
     fc = V[F].mean(1)
     cy = np.polyval(line, fc[:, 0])
     # both whole lips, outer and inner (the reference lips are only a few
@@ -935,14 +949,15 @@ def paint_lid(lid, source, og_uv):
 def slit_walls(V, F, upper, lower, lm, depth=0.09):
     """Inner walls for a slit mouth (fitted frame): each lip's cut edge
     (`upper` vertices and their `lower` copies, as cut_mouth made them)
-    extruded straight back into the head by `depth` face heights, both
-    sides facing out, so the parted lips show a dark lining instead of the
-    inside of the head. Returns the walls' V, F and, per wall vertex, the
-    head vertex it was extruded from (its weights follow that one)."""
+    extruded straight back into the head by `depth` face heights, each
+    facing the other lip (one sided: two coincident faces fought for the
+    depth), so the parted lips show a dark lining instead of the inside of
+    the head. Returns the walls' V, F and, per wall vertex, the head vertex
+    it was extruded from (its weights follow that one)."""
     eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
     back = np.array([0.0, 0.0, -depth * (eye_y - lm["chin"][1])])
     out_V, out_F, src = [], [], []
-    for side in (set(upper.tolist()), set(lower.tolist())):
+    for side, facing in ((set(upper.tolist()), -1.0), (set(lower.tolist()), 1.0)):
         edges = set()
         for f in F:
             for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
@@ -952,7 +967,11 @@ def slit_walls(V, F, upper, lower, lm, depth=0.09):
             k = len(src)
             out_V += [V[a], V[b], V[b] + back, V[a] + back]
             src += [a, b, b, a]
-            out_F += [(k, k + 1, k + 2), (k, k + 2, k + 3), (k, k + 2, k + 1), (k, k + 3, k + 2)]
+            n = np.cross(V[b] - V[a], back)
+            if n[1] * facing >= 0:
+                out_F += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+            else:
+                out_F += [(k, k + 2, k + 1), (k, k + 3, k + 2)]
     return np.array(out_V).reshape(-1, 3), np.array(out_F, np.int64).reshape(-1, 3), np.array(src, np.int64)
 
 
@@ -1225,6 +1244,230 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     return dict(name="face", V=Vpsx, F=Fpsx, N=N, corner_uv=uv, face_row=np.full(len(Fpsx), og_rows[0]),
                 face_elem=np.full(len(Fpsx), og_elems[0]), face_part=np.full(len(Fpsx), HEAD), J=J, W=Wt,
                 virtual=virtual)
+
+
+def lip_crease(tex, rows, row, texels, above=16, below=10):
+    """The painted parting line between the lips, in page px: per column
+    between the mouth corners (texels: the CHARACTERS landmarks) the darkest
+    row near the landmarks' mouth line. Returns (u, v) points."""
+    H, W = tex.shape[:2]
+    page = W // rows
+    lum = tex[..., :3].mean(2)
+    (x0, _), (x1, _), (_, ym) = texels["mouthR"], texels["mouthL"], texels["mouth"]
+    us = np.arange(int(x0 + 0.1 * (x1 - x0)), int(x1 - 0.1 * (x1 - x0)) + 1, 2)
+    vs = np.arange(int(ym - above), int(ym + below) + 1)
+    pts = []
+    for u in us:
+        x = np.clip(int((u / PAGE + row) * page), 0, W - 1)
+        col = lum[np.clip((vs / PAGE * H).astype(int), 0, H - 1), x]
+        col = np.convolve(col, np.array([1.0, 2.0, 1.0]) / 4, mode="same")
+        pts.append((u, vs[1:-1][np.argmin(col[1:-1])]))
+    return np.array(pts, float)
+
+
+def bary_uv(P, tri, uv):
+    """Corner UVs of points P lying on triangles `tri` (3 corners each) that
+    carry the per-corner `uv`."""
+    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    e1, e2, d = b - a, c - a, P - a
+    d11, d12, d22 = (e1 * e1).sum(1), (e1 * e2).sum(1), (e2 * e2).sum(1)
+    d1, d2 = (d * e1).sum(1), (d * e2).sum(1)
+    den = np.where(np.abs(d11 * d22 - d12 * d12) > 1e-18, d11 * d22 - d12 * d12, 1.0)
+    l1 = (d22 * d1 - d12 * d2) / den
+    l2 = (d11 * d2 - d12 * d1) / den
+    return (1 - l1 - l2)[:, None] * uv[:, 0] + l1[:, None] * uv[:, 1] + l2[:, None] * uv[:, 2]
+
+
+def near_faces(V, F, lm, reach):
+    """Faces in front of the head within `reach` mouth half-widths of the
+    mouth (fitted frame)."""
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    fc = V[F].mean(1)
+    return ((np.abs(fc[:, 0]) < reach * half) & (np.abs(fc[:, 1] - lm["mouth"][1]) < reach * half)
+            & (fc[:, 2] > lm["mouth"][2] - 0.3 * (eye_y - lm["chin"][1])))
+
+
+def lens_opening(V, jaw_w, lm, line):
+    """Jaw weights reshaped so the mouth opens as a lens (fitted frame): the
+    lower lip follows the jaw fully in the middle and a quarter at the
+    corners, the upper lip's corners a little, both meeting past the corners;
+    the chin below and the face above keep their weights."""
+    smooth = lambda m: m * m * (3 - 2 * m)
+    face_h = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1]) - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    u = np.abs(V[:, 0]) / half
+    dy = V[:, 1] - np.polyval(line, V[:, 0])
+    corner = smooth(np.clip((u - 0.25) / 0.85, 0.0, 1.0))
+    lower = jaw_w > 0.5
+    fy = smooth(np.clip(1.0 - np.abs(dy) / (0.14 * face_h), 0.0, 1.0))
+    target = np.where(lower, 1.0 - 0.75 * corner * fy, 0.2 * corner * fy)
+    ring = smooth(np.clip((1.9 - u) / 0.5, 0.0, 1.0)) * (V[:, 2] > lm["mouth"][2] - 0.3 * face_h)
+    return (1 - ring) * jaw_w + ring * np.where(lower, np.minimum(jaw_w, target), np.maximum(jaw_w, target))
+
+
+def texels_to_surface(tris, uv, texels):
+    """The front-most surface point (fitted frame: z forward) whose UV is
+    each texel (page px), NaN where no triangle maps it."""
+    p = np.asarray(texels, float) / PAGE
+    a, b, c = uv[:, 0], uv[:, 1], uv[:, 2]
+    e1, e2 = b - a, c - a
+    det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    d = p[:, None, :] - a[None]
+    l1 = (d[..., 0] * e2[None, :, 1] - d[..., 1] * e2[None, :, 0]) * inv[None]
+    l2 = (e1[None, :, 0] * d[..., 1] - e1[None, :, 1] * d[..., 0]) * inv[None]
+    hit = ok[None] & (l1 >= -1e-6) & (l2 >= -1e-6) & (l1 + l2 <= 1 + 1e-6)
+    P = (1 - l1 - l2)[..., None] * tris[None, :, 0] + l1[..., None] * tris[None, :, 1] + l2[..., None] * tris[None, :, 2]
+    z = np.where(hit, P[..., 2], -np.inf)
+    k = z.argmax(1)
+    out = P[np.arange(len(p)), k]
+    out[~hit.any(1)] = np.nan
+    return out
+
+
+def eyelid_curtains(tris, uv, eyes, face_h, rows=8, cols=18, liner=0.22):
+    """Closed upper lids for the painted eyes (fitted frame), one curtain per
+    eye: built shut on the face from the lash line's top down past the
+    opening's bottom, a hair in front of the surface. Its paint is the lid
+    above the eye pulled down: the clean lid skin over most of it, then the
+    lash line (the last `liner` of it) at its lower edge, as a closed eye
+    shows it. `eyes`: the CHARACTERS annotations; tris / uv: the face's
+    triangles and per-corner UVs. Returns V, F (facing forward), per-corner
+    UVs and the lash lines' mean height (the curtains fold up onto it)."""
+    allV, allF, allUV, lash_y = [], [], [], []
+    for e in eyes:
+        (x0, y0), (x1, y1) = sorted(e["corners"])
+        xm, hw = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
+        line = lambda u: y0 + (y1 - y0) * (u - x0) / (x1 - x0)
+        curve = lambda u, apex: line(u) + (apex - line(xm)) * np.clip(1 - ((u - xm) / hw) ** 2, 0, 1)
+        us = np.linspace(x0 - 1.5, x1 + 1.5, cols)
+        fs = np.linspace(0.0, 1.0, rows)
+        U, Fr = np.meshgrid(us, fs)
+        lash, top, bottom = curve(U, e["lash"]), curve(U, e["top"]), curve(U, e["bottom"]) + 2.0
+        where = np.stack([U, lash - 1.0 + Fr * (bottom - lash + 1.0)], -1).reshape(-1, 2)
+        P = texels_to_surface(tris, uv, where)
+        if np.isnan(P).any():
+            raise SystemExit(f"eye at {e['corners']}: the face does not map texels around it")
+        P[:, 2] += 0.008 * face_h
+        cut = 1.0 - liner
+        hs = e["lash"] - 1 - e["skin"]                # the clean skin, clear of the lash tips
+        v = np.where(Fr < cut, lash - 1 - hs * (1 - Fr / cut), lash + (top - lash) * (Fr - cut) / liner)
+        tuv = np.stack([U, v], -1).reshape(-1, 2) / PAGE
+        F = []
+        for i in range(rows - 1):
+            for j in range(cols - 1):
+                k = i * cols + j
+                F += [(k, k + cols, k + 1), (k + 1, k + cols, k + cols + 1)]
+        F = np.array(F, np.int64)
+        n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+        if n[:, 2].sum() < 0:
+            F = F[:, [0, 2, 1]]
+        allF.append(F + sum(len(x) for x in allV))
+        allV.append(P)
+        allUV.append(tuv[F])
+        lash_y.append(P[:cols, 1].max())
+    return np.vstack(allV), np.vstack(allF), np.vstack(allUV), float(np.mean(lash_y))
+
+
+def rig_original_face(emd, gr, uvs, log, pages, levels=3):
+    """The head as the original part - all its triangles, its paint exactly
+    the original's - smoothed like the body (keep_part_mesh, a step finer so
+    the lips bend smoothly), slit along the painted parting line between the
+    lips and rigged: the jaw, the lips (stretch and pucker). The 1996 face
+    is painted as a straight front projection, so the parting line found on
+    the page lies on the surface at that line's x and y."""
+    R, T = gr["bindR"], gr["bindT"]
+    part = emd.parts[HEAD]
+    tris = (part["V"] @ R[HEAD].T + T[HEAD])[part["F"]]
+    main = head_main_triangles(uvs)
+    og_uv = np.array([x[1] for x in uvs[HEAD]])[main]
+    og_row = int(np.array([x[2] for x in uvs[HEAD]])[main][0])
+    lm = original_face_landmarks(psx_to_hd(tris[main]), og_uv)
+    m = proto.keep_part_mesh(emd, HEAD, list(tris), uvs[HEAD], levels, crease_deg=50.0)
+    V, F, cuv = psx_to_hd(m["V"]), m["F"], m["corner_uv"]
+    eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
+    face_h = eye_y - lm["chin"][1]
+    half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
+    # the parting line on this surface: each crease texel's point on the
+    # front faces near the mouth (same page as the face)
+    tex, rows = page_atlas(emd, pages)
+    crease = lip_crease(tex, rows, og_row, CHARACTER["texels"])
+    fc = V[F].mean(1)
+    near = np.flatnonzero((np.abs(fc[:, 0]) < 1.5 * half) & (np.abs(fc[:, 1] - lm["mouth"][1]) < 0.25 * face_h)
+                          & (m["face_row"] == og_row) & (fc[:, 2] > lm["mouth"][2] - 0.2 * face_h))
+    pts = []
+    for texel in crease:
+        hits = texel_to_surface(V[F[near]], cuv[near], texel)
+        if hits:
+            pts.append(max(hits, key=lambda h: h[2]))
+    pts = np.array(pts)
+    line = np.polyfit(pts[:, 0], pts[:, 1], 2)
+    log["lip_crease_points"] = int(len(pts))
+    # an exact edge loop along it, then the lips parted between the corners
+    N0 = proto.vertex_normals(V, F)
+    Vc, Fc, (Nc,), _, parent = cut_at_level(V, F, V[:, 1] - np.polyval(line, V[:, 0]), 0.0, attrs=(N0,))
+    cuv = np.stack([bary_uv(Vc[Fc[:, c]], V[F[parent]], cuv[parent]) for c in range(3)], 1)
+    rows_f, elems_f = m["face_row"][parent], m["face_elem"][parent]
+    n_cut = len(Vc)
+    Vc, Fc, dup = cut_mouth(Vc, Fc, lm, line)
+    Nc = np.vstack([Nc, Nc[dup]])
+    n_head = len(Vc)
+    # behind the parted lips: their walls and a dark cavity
+    wV, wF, wall_src = slit_walls(Vc, Fc, dup, n_cut + np.arange(len(dup)), lm)
+    bV, bF = mouth_bag(lm)
+    # the cavity stays behind the skin (the 1996 face curves back toward
+    # the corners faster than the cavity's front)
+    o = bV + np.array([0.0, 0.0, face_h])
+    t = ray_hits(o, np.array([0.0, 0.0, -1.0]), Vc[Fc[near_faces(Vc, Fc, lm, 2.0)]])
+    bV[:, 2] = np.where(np.isfinite(t), np.minimum(bV[:, 2], o[:, 2] - t - 0.02 * face_h), bV[:, 2])
+    dark = darkest_face_uv(tex, rows, og_row, og_uv)
+    # the upper lids (blinks), a curtain over each painted eye
+    eyes = CHARACTER.get("eyes", ())
+    if eyes:
+        on_face = np.flatnonzero(rows_f == og_row)
+        lV, lF, luv, lash_y = eyelid_curtains(Vc[Fc[on_face]], cuv[on_face], eyes, face_h)
+    else:
+        lV, lF, luv = np.zeros((0, 3)), np.zeros((0, 3), np.int64), np.zeros((0, 3, 2))
+    Vt = np.vstack([Vc, wV, bV, lV])
+    Ft = np.vstack([Fc, wF + n_head, bF + n_head + len(wV), lF + n_head + len(wV) + len(bV)])
+    n_inner = len(wF) + len(bF)
+    cuv = np.concatenate([cuv, np.broadcast_to(dark, (n_inner, 3, 2)), luv])
+    rows_f = np.concatenate([rows_f, np.full(n_inner + len(lF), og_row)])
+    elems_f = np.concatenate([elems_f, np.full(n_inner + len(lF), elems_f[near[0]])])
+    Nt = np.vstack([Nc, proto.vertex_normals(wV, wF), proto.vertex_normals(bV, bF),
+                    np.tile([0.0, 0.0, 1.0], (len(lV), 1))])
+    jaw_w, pivot = jaw_rig(Vt, lm, Fc, n_head)
+    jaw_w[:n_head] = lens_opening(Vt[:n_head], jaw_w[:n_head], lm, line)
+    lip_w = lip_corner_weights(Vt, lm, n_head)
+    jaw_w[n_head:n_head + len(wV)] = jaw_w[wall_src]            # the walls move with their lip
+    lip_w[n_head:n_head + len(wV)] = lip_w[wall_src]
+    lid_w = np.zeros(len(Vt))
+    lid_w[len(Vt) - len(lV):] = 1.0
+    jaw_w[len(Vt) - len(lV):] = lip_w[len(Vt) - len(lV):] = 0.0
+    log["face"] = dict(levels=levels, tris=int(len(Ft)), slit_vertices=int(len(dup)), inner_tris=int(n_inner),
+                       jaw_vertices=int((jaw_w > 0.5).sum()), lip_vertices=int((lip_w > 0.5).sum()))
+    Vpsx = hd_to_psx(Vt)
+    N = smooth_normals(Vpsx, Ft, hd_to_psx(Nt))
+    Jn = emd.joint_count
+    JAW = Jn
+    pucker = hd_to_psx(np.array([[0.0, 0.0, 0.08 * face_h]]))[0]
+    x_axis = hd_to_psx(np.array([[1.0, 0.0, 0.0]]))[0]
+    mouth_c = hd_to_psx(np.array([[0.0, lm["mouth"][1], lm["mouth"][2]]]))[0]
+    virtual = [dict(parent=HEAD, kind=1, pivot=hd_to_psx(pivot[None])[0], axis=x_axis,
+                    probe=hd_to_psx(lm["chin"][None])[0]),
+               dict(parent=HEAD, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker),
+               dict(parent=JAW, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker)]
+    if eyes:
+        # the lids fold up onto the lash lines' height (open: out of sight)
+        lid_pivot = hd_to_psx(np.array([[0.0, lash_y, lV[:, 2].max()]]))[0]
+        virtual.append(dict(parent=HEAD, kind=4, pivot=lid_pivot, axis=hd_to_psx(np.array([[0.0, 1.0, 0.0]]))[0],
+                            probe=lid_pivot))
+    log["face"]["lid_tris"] = int(len(lF))
+    J, Wt = face_weights(jaw_w, lip_w, lid_w, (HEAD, Jn + 1, JAW, Jn + 2, Jn + 3))
+    return dict(name="face", V=Vpsx, F=Ft, N=N, corner_uv=cuv, face_row=rows_f, face_elem=elems_f,
+                face_part=np.full(len(Ft), HEAD), J=J, W=Wt, virtual=virtual)
 
 
 def face_weights(jaw_w, lip_w, lid_w, joints):
@@ -2123,18 +2366,22 @@ def main():
     gr = pickle.loads(Path(args.gameready).read_bytes())
     uvs = proto.engine_uvs(emd, args.export_dir)
     log = {}
-    face = sculpt_face(emd, gr, uvs, args.reference, log, args.pages)
+    sculpted_face = character.get("face", "original") == "sculpt"
+    face = sculpt_face(emd, gr, uvs, args.reference, log, args.pages) if sculpted_face else \
+        rig_original_face(emd, gr, uvs, log, args.pages)
     if not character["hands"]:
-        # face only: the welded hands, the plain body and the original rigid
-        # weapon hand stay as the game-ready build made them
-        gear = headgear_mesh(emd, gr, uvs, face)
+        # face only: the hands, the body and the original rigid weapon hand
+        # stay as the game-ready build made them
+        gear = headgear_mesh(emd, gr, uvs, face) if sculpted_face else None
         tex, rows = page_atlas(emd, args.pages)
         meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
+        # a welded body repaints the gear it smeared; the original parts keep theirs
+        welded = any(m["name"] == "body" for m in meshes)
         for i, m in enumerate(meshes):
             if m["name"] == "body":
                 if character.get("overlay"):
                     meshes[i], log["faces_under_gear"] = repaint_under_gear(meshes[i], tex, rows, character["overlay"])
-        overlay = gear_overlay(emd, gr, uvs, tex, rows, character["overlay"]) if character.get("overlay") else None
+        overlay = gear_overlay(emd, gr, uvs, tex, rows, character["overlay"]) if welded and character.get("overlay") else None
         if overlay is not None:
             for i, m in enumerate(meshes):
                 if m["name"] == "body":

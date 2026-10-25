@@ -147,6 +147,25 @@ class SkinFile(unittest.TestCase):
         lids = np.frombuffer(b, "<f4", 9, o + 44 + 8)
         np.testing.assert_allclose(lids[6:], [0.7, 0, 0], atol=1e-6)                 # an angle, as is
 
+    def test_curtain_keeps_its_axis_and_has_no_aux(self):
+        gr, emd = self.tetra()
+        pivot = np.array([10.0, -210.0, 5.0])
+        up = np.array([0.0, -1.0, 0.0])
+        gr["virtual"] = [dict(parent=1, kind=2, pivot=pivot, axis=np.array([1.0, 0, 0]), probe=pivot,
+                              aux=np.array([0.0, 0.0, 6.0])),
+                         dict(parent=1, kind=4, pivot=pivot, axis=up, probe=pivot)]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            b = path.read_bytes()
+        L = np.frombuffer(b, "<f4", 48, 24).reshape(4, 3, 4)
+        o = 24 + 4 * 48 + 44                                   # past the lips' record
+        parent, kind = struct.unpack_from("<II", b, o)
+        rec = np.frombuffer(b, "<f4", 9, o + 8)
+        self.assertEqual((parent, kind), (1, 4))
+        np.testing.assert_allclose(rec[3:6], L[1][:, :3] @ up, atol=1e-6)   # never flipped
+        np.testing.assert_allclose(rec[6:], 0, atol=1e-6)
+
     def test_more_submeshes_than_the_engine_loads_is_refused(self):
         gr, emd = self.tetra()
         m = gr["meshes"][0]

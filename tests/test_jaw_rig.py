@@ -2,7 +2,8 @@
 assets): the jaw's weights and hinge, the lips told apart along the surface,
 the mouth lining and the texel that paints it, the lips, the eyelids, the
 packed joint weights, the throat's paint and the UV inset off the islands'
-edges."""
+edges; the original faces' rig: the painted lip crease, the lens-shaped
+opening, one-sided mouth walls and the eyelid curtains."""
 from pathlib import Path
 import sys
 import unittest
@@ -228,3 +229,101 @@ class InsetUvs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def front_plate(z=105.0, step=2.0):
+    """A plate at z facing forward, x -60..60, y -30..120, UV a straight
+    front projection: page px u = 512 + 4 x, v = 600 - 4 y."""
+    xs, ys = np.arange(-60, 61, step), np.arange(-30, 121, step)
+    V = np.array([(x, y, z) for y in ys for x in xs])
+    nx = len(xs)
+    F = []
+    for j in range(len(ys) - 1):
+        for i in range(nx - 1):
+            a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1
+            F += [(a, b, d), (a, d, c)]
+    F = np.array(F)
+    uv = np.stack([512 + 4 * V[:, 0], 600 - 4 * V[:, 1]], -1) / sc.PAGE
+    return V, F, uv[F]
+
+
+class LipCrease(unittest.TestCase):
+    def test_the_darkest_row_between_the_corners(self):
+        H = 1024
+        tex = np.full((H, H, 4), 0.7, np.float32)
+        u = np.arange(H)
+        crease = np.round(500 + 0.002 * (u - 512) ** 2).astype(int)
+        for k in range(400, 625):
+            tex[crease[k], k, :3] = 0.1
+        texels = {"mouthR": (420, 500), "mouthL": (600, 500), "mouth": (512, 504)}
+        pts = sc.lip_crease(tex, 1, 0, texels)
+        self.assertTrue((pts[:, 0] > 420).all() and (pts[:, 0] < 600).all())
+        np.testing.assert_array_equal(pts[:, 1], crease[pts[:, 0].astype(int)])
+
+
+class SurfaceLookups(unittest.TestCase):
+    def test_bary_uv_interpolates_the_corners(self):
+        tri = np.array([[[0, 0, 0], [10, 0, 0], [0, 10, 0]]], float)
+        uv = np.array([[[0.1, 0.1], [0.3, 0.1], [0.1, 0.5]]])
+        np.testing.assert_allclose(sc.bary_uv(np.array([[5.0, 5.0, 0.0]]), tri, uv), [[0.2, 0.3]])
+
+    def test_texels_to_surface_takes_the_front_layer(self):
+        V, F, uv = front_plate()
+        Vb, Fb, uvb = front_plate(z=60.0)                      # a layer behind with the same paint
+        tris = np.vstack([V[F], Vb[Fb]])
+        P = sc.texels_to_surface(tris, np.vstack([uv, uvb]), [(512 + 4 * 7.0, 600 - 4 * 33.0), (5, 5)])
+        np.testing.assert_allclose(P[0], [7, 33, 105], atol=1e-6)
+        self.assertTrue(np.isnan(P[1]).all())
+
+
+class LensOpening(unittest.TestCase):
+    def test_the_lower_lip_drops_in_the_middle_and_the_corners_stay(self):
+        V, F, _, _ = slit_plate()
+        jaw = (V[:, 1] < 20).astype(float)
+        jaw[len(jaw) - 19:] = 1.0                              # the slit's lower copies
+        line = np.array([0.0, 0.0, 20.0])
+        w = sc.lens_opening(V, jaw, LM, line)
+        at = lambda x, y, lower: next(i for i in (np.flatnonzero((V[:, 0] == x) & (V[:, 1] == y))) if (jaw[i] > 0.5) == lower)
+        self.assertAlmostEqual(w[at(0, 18, True)], 1.0, places=2)           # the lower lip's middle
+        self.assertLess(w[at(24, 18, True)], 0.4)                           # its corner barely
+        self.assertGreater(w[at(24, 22, False)], 0.1)                       # the upper corner a little
+        self.assertEqual(w[at(0, 22, False)], 0.0)                          # the upper lip's middle stays
+        self.assertAlmostEqual(w[at(0, -30, True)], 1.0)                    # the chin follows fully
+        self.assertEqual(w[at(0, 60, False)], 0.0)                          # the face above stays
+
+
+class MouthWalls(unittest.TestCase):
+    def test_each_wall_faces_the_other_lip(self):
+        V, F, upper, lower = slit_plate()
+        wV, wF, src = sc.slit_walls(V, F, np.array(upper), np.array(lower), LM)
+        n = np.cross(wV[wF[:, 1]] - wV[wF[:, 0]], wV[wF[:, 2]] - wV[wF[:, 0]])
+        from_upper = np.isin(src[wF[:, 0]], upper)
+        self.assertTrue((n[from_upper, 1] < 0).all() and (n[~from_upper, 1] > 0).all())
+        self.assertEqual(len(wF), 4 * (len(upper) - 1))                      # one side each
+
+
+class Curtains(unittest.TestCase):
+    EYE = dict(corners=((512 - 4 * 20, 600 - 4 * 100), (512 + 4 * 20, 600 - 4 * 100)),
+               lash=600 - 4 * 106, top=600 - 4 * 104, bottom=600 - 4 * 94, skin=600 - 4 * 112)
+
+    def test_built_shut_over_the_opening_painted_with_the_lid(self):
+        V, F, uv = front_plate()
+        cV, cF, cuv, lash_y = sc.eyelid_curtains(V[F], uv, [self.EYE], 120.0, rows=5, cols=9)
+        self.assertEqual((len(cV), len(cF), cuv.shape), (45, 64, (64, 3, 2)))
+        self.assertTrue(np.allclose(cV[:, 2], 105 + 0.008 * 120))           # a hair in front
+        mid = cV[np.isclose(cV[:, 0], 0, atol=0.6)]
+        self.assertAlmostEqual(mid[:, 1].max(), 106 + 0.25, places=1)        # from the lash line's top
+        self.assertAlmostEqual(mid[:, 1].min(), 94 - 0.5, places=1)          # past the opening's bottom
+        self.assertAlmostEqual(lash_y, mid[:, 1].max(), places=6)
+        n = np.cross(cV[cF[:, 1]] - cV[cF[:, 0]], cV[cF[:, 2]] - cV[cF[:, 0]])
+        self.assertTrue((n[:, 2] > 0).all())
+        # its paint: lid skin above the lashes, the lash line at its lower edge
+        v_px = cuv[..., 1] * sc.PAGE
+        self.assertGreaterEqual(v_px.min(), self.EYE["skin"] - 1e-6)
+        self.assertLessEqual(v_px.max(), max(c[1] for c in self.EYE["corners"]) + 1e-6)
+
+    def test_an_eye_off_the_face_is_refused(self):
+        V, F, uv = front_plate()
+        eye = dict(self.EYE, corners=((5, 5), (40, 5)))
+        with self.assertRaises(SystemExit):
+            sc.eyelid_curtains(V[F], uv, [eye], 120.0)

@@ -101,7 +101,7 @@ int LoadAsset(const std::string& stem)
         SkinnedVirtualJoint v = {};
         ok = Read(f, &parent) && Read(f, &kind) && Read(f, v.pivot, 3) && Read(f, v.axis, 3) &&
              (version < 3 || Read(f, v.aux, 3)) &&
-             parent < a.joints + k && kind >= kSkinVirtualJaw && kind <= kSkinVirtualLids;
+             parent < a.joints + k && kind >= kSkinVirtualJaw && kind <= kSkinVirtualCurtain;
         for (int c = 0; ok && c < 3; ++c)
             ok = std::isfinite(v.pivot[c]) && std::isfinite(v.axis[c]) && std::isfinite(v.aux[c]);
         // a blink needs its closing angle (R1SKIN03)
@@ -261,17 +261,22 @@ void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parent
                                float amount2)
 {
     // M = T(pivot) * R * T(-pivot) in the parent's local space, R a turn
-    // about the axis or (the lips) a stretch along it, then the lips' slide
+    // about the axis or (the lips, the curtains) a stretch along it, then
+    // the lips' slide
     const float x = v.axis[0], y = v.axis[1], z = v.axis[2];
     float slide[3] = {0.0f, 0.0f, 0.0f};
     if (v.kind == kSkinVirtualLids) amount *= v.aux[0];
     if (v.kind == kSkinVirtualLips)
         for (int c = 0; c < 3; ++c) slide[c] = v.aux[c] * amount2;
     float R[3][3];
-    if (v.kind == kSkinVirtualLips) {
+    if (v.kind == kSkinVirtualLips || v.kind == kSkinVirtualCurtain) {
+        // the lips by 1 + amount; a curtain by its closure, and folded onto
+        // the pivot itself while open (a sliver along the lash line showed)
+        const bool open = v.kind == kSkinVirtualCurtain && amount < 0.02f;
+        const float by = v.kind == kSkinVirtualCurtain ? amount - 1.0f : amount;
         const float a[3] = {x, y, z};
         for (int r = 0; r < 3; ++r)
-            for (int k = 0; k < 3; ++k) R[r][k] = (r == k ? 1.0f : 0.0f) + amount * a[r] * a[k];
+            for (int k = 0; k < 3; ++k) R[r][k] = open ? 0.0f : (r == k ? 1.0f : 0.0f) + by * a[r] * a[k];
     } else {
         const float c = cosf(amount), s = sinf(amount), t = 1.0f - c;
         const float T[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},

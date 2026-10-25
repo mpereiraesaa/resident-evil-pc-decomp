@@ -104,6 +104,7 @@ static void TestFiles()
     WriteFace(dir, "face", 2);
     WriteFace(dir, "selfparent", 3);                      // the lips on themselves
     Write(dir, "lidsv2", 2, 1, kSkinVirtualLids, 1.0f, 2);   // a v2 lid has no closing angle
+    Write(dir, "curtain", 2, 1, kSkinVirtualCurtain, 1.0f, 2);   // a curtain needs none
     Write(dir, "parts", 1, 0, 0, 1.0f, 1, 19);          // a smooth body: one submesh per part + face pieces
     Write(dir, "toomany", 1, 0, 0, 1.0f, 1, 65);
     const int face = Load("face");
@@ -113,6 +114,8 @@ static void TestFiles()
     assert(SkinnedEntity_FindVirtual(face, kSkinVirtualJaw) == 0 && SkinnedEntity_FindVirtual(face, kSkinVirtualLips) == 1);
     assert(SkinnedEntity_RequiredJoints(face) == 0u);
     assert(Load("selfparent") < 0 && Load("lidsv2") < 0);
+    const int curtain = Load("curtain");
+    assert(curtain >= 0 && SkinnedEntity_Virtual(curtain, 0)->kind == kSkinVirtualCurtain);
     const int jaw = Load("jaw");
     assert(jaw >= 0);
     assert(SkinnedEntity_JointCount(jaw) == 2 && SkinnedEntity_BoneCount(jaw) == 3);
@@ -131,7 +134,7 @@ static void TestFiles()
     assert(parts >= 0 && SkinnedEntity_SubmeshCount(parts) == 19);
     assert(Load("toomany") < 0);
     for (const char* s : {"jaw", "old", "badparent", "badkind", "badaxis", "badweight", "face", "selfparent", "lidsv2",
-                          "parts", "toomany"}) {
+                          "curtain", "parts", "toomany"}) {
         char p[512];
         snprintf(p, sizeof(p), "%s/%s.r1skin", dir, s);
         unlink(p);
@@ -181,6 +184,26 @@ static void TestStretch()
     SkinnedEntity_VirtualView(v, parent, -0.2f, m);          // rounded: narrower
     Apply(m, corner, q);
     assert(std::fabs(q[0] - (5 + 4 + 8)) < 1e-4f);
+}
+
+static void TestCurtain()
+{
+    // a lid built shut hangs from the pivot's height: stretched by the closure
+    SkinnedVirtualJoint v = {};
+    v.kind = kSkinVirtualCurtain;
+    v.pivot[1] = 10; v.pivot[2] = 5;
+    v.axis[1] = 1;
+    const float parent[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}, lid[3] = {3, 4, 6};
+    float m[16], q[3];
+    SkinnedEntity_VirtualView(v, parent, 1.0f, m);              // shut: as built
+    Apply(m, lid, q);
+    assert(std::fabs(q[0] - 3) < 1e-4f && std::fabs(q[1] - 4) < 1e-4f && std::fabs(q[2] - 6) < 1e-4f);
+    SkinnedEntity_VirtualView(v, parent, 0.5f, m);              // half way: half as far down
+    Apply(m, lid, q);
+    assert(std::fabs(q[0] - 3) < 1e-4f && std::fabs(q[1] - 7) < 1e-4f && std::fabs(q[2] - 6) < 1e-4f);
+    SkinnedEntity_VirtualView(v, parent, 0.0f, m);              // open: folded onto the pivot
+    Apply(m, lid, q);
+    assert(std::fabs(q[0]) < 1e-4f && std::fabs(q[1] - 10) < 1e-4f && std::fabs(q[2] - 5) < 1e-4f);
 }
 
 static void TestFaceRigV3()
@@ -248,6 +271,7 @@ int main()
     TestHinge();
     TestStretch();
     TestFaceRigV3();
+    TestCurtain();
     printf("skinned_virtual_joint_test: PASS\n");
     return 0;
 }

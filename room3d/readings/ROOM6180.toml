@@ -41,6 +41,11 @@ side = 900
 material = "planks.ceiling"
 like = "planks"
 [[exemplar]]
+material = "wood"
+texture = "dark-floorboards-warm"
+tile = [1800, 1800]
+side = 900
+[[exemplar]]
 material = "plaster"
 texture = "plaster-tan-70c0"
 tile = 2400
@@ -177,17 +182,21 @@ segments = 24
 
 [[object]]
 kind = "table_round"
+style = "pedestal"
 at = [2556, 8212]
 radius = 540
 top = -1550
+material = "iron"
 with = "typewriter"
 group = "table"
 
 [[wall_lamp]]
 wall = "south"
 at = [-4284, 4995]
-style = "bell"
+style = "gas_globe"
 glass = "glow"
+material = "iron"
+scale = 0.75
 
 # Camera 1 sits behind the north wall; camera 0 has the drum in its lap.
 [[hide]]

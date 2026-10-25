@@ -40,8 +40,28 @@ yellow body rather than a grey one, but the offline preview is too dark to
 establish the final lit colour; native lighting review remains required.
 
 The current exact-mesh audit found the default wall lamp's ten open rim edges,
-contradicting the earlier no-render hard summary. I am trialling this room's
-existing closed bell style with an opal shade. Its geometry-only build has
-5,252 triangles and the audit reports zero failures across 23 objects;
-source silhouette and full paint/orbit review remain open. No shared builder,
-main, or installed files were changed.
+contradicting the earlier no-render hard summary. A closed bell fixture
+removed that failure, but its nine-view orbit showed a much larger glowing
+shade than RC1181. It was rejected. The paired readings now use the existing
+closed `gas_globe` shape at 0.75 scale with an iron arm. All nine full-size
+lamp views show a small wall source from each available angle, and the exact
+geometry audit has no open edge. Its final native light pool remains to be
+reviewed.
+
+The original round table used procedural wood, which the paint audit counted
+as 100% fallback. RC1180's dark typewriter table is now the existing turned
+pedestal style, bound to the 4K iron material. Its eleven full-size orbit
+views show the table, feet and typewriter from every available angle, though
+the unlit table is too dark for a final material judgment. The 42% fallback
+on the door was its procedural timber surround, while its original-art leaf
+was already complete. Binding the default `wood` parts to the 4K warm
+floorboard library material removes that failure without changing the leaf.
+
+The exact final exports have 6,956 triangles and 8,622 compact vertices in
+each alias. ROOM1180 and ROOM6180 each pass all 23 geometry and all 23 paint
+audits with zero failures. The paired drum, timber and door-art textures are
+byte-identical. The defect ledgers' hard columns are reconciled from those
+direct exact-build audits; the combined no-render gate is still pending.
+Full room orbit review, native lit source fit, modern/fixed
+camera walks, story/item states and max-tick performance remain open. No
+shared builder, main, or installed files were changed.

@@ -1,0 +1,104 @@
+{
+  "status": "source-bound lab save-room lighting; native cameras and free views reviewed",
+  "owner_obj_sha256": "91b553bda18e8f63cf7181a6129b1b024f9d4266c3ea586c747a04e934b39114",
+  "owner_cameras_sha256": "e21f91fd2fc9bfef69e080864dd63e1ed9476b10bab35b8f5584c1291c88196c",
+  "owner_reading_sha256": "e6fa86a7baea5a46f6f2634f6357536c984fd566348eee9e8e8878454f00b178",
+  "profile_sha256": "08edadfba990a5a62df95ea73291fa73d21a23b77b91f00276f7c270a95bf478",
+  "lights_sha256": "2b6723ec5e155195aaee75983316064a0ee5508175edf5be29a87db821acaad8",
+  "source_proof": [
+    {
+      "ref": "object.32.tube.0",
+      "owner": "object.32",
+      "material": "glow",
+      "triangle": 4252,
+      "surface": [
+        1920.0,
+        -4825.0,
+        7900.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.32.tube.1",
+      "owner": "object.32",
+      "material": "glow",
+      "triangle": 4254,
+      "surface": [
+        1920.0,
+        -4825.0,
+        8450.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.32.tube.2",
+      "owner": "object.32",
+      "material": "glow",
+      "triangle": 4257,
+      "surface": [
+        1920.0,
+        -4825.0,
+        9000.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.33.tube.0",
+      "owner": "object.33",
+      "material": "glow",
+      "triangle": 4263,
+      "surface": [
+        9480.0,
+        -4825.0,
+        7900.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.33.tube.1",
+      "owner": "object.33",
+      "material": "glow",
+      "triangle": 4260,
+      "surface": [
+        9480.0,
+        -4825.0,
+        8450.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.33.tube.2",
+      "owner": "object.33",
+      "material": "glow",
+      "triangle": 4258,
+      "surface": [
+        9480.0,
+        -4825.0,
+        9000.0
+      ],
+      "source_offset": 2.0
+    },
+    {
+      "ref": "object.5.desk-lamp",
+      "owner": "object.5",
+      "material": "glow",
+      "triangle": 2530,
+      "surface": [
+        3450.0,
+        -2112.0,
+        10350.0
+      ],
+      "source_offset": 2.0
+    }
+  ],
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC50E0.pak",
+      "sha256": "7e9bf25c96b000865fbf9d498ef43f18ce7c140a911047c0541f59a228e1a36f"
+    },
+    {
+      "path": "assets/USA/Stage5/RC50E1.pak",
+      "sha256": "3cc847af3c72ca126cc40807a7e2e6c45b8fd0f84c1478d5940de26c16d29f6b"
+    }
+  ]
+}

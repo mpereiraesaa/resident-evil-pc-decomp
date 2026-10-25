@@ -133,3 +133,34 @@ pixel-identical native captures at all four yaws. That ineffective reading
 change was reverted. The floor-bounce profile remains a private candidate;
 source-fit, return/Jill walk, item interactions and performance still need
 review before installation or sign-off.
+
+## V13 weathered item-box frame
+
+The enlarged RC1181 source shows a broad grey, weathered timber rail above
+and at both edges of the walnut front. V10 had the wood and iron pull but no
+raised frame. The paired readings now model those three rails with the existing
+4096² `watergate-wood` library material, gain 2.2, while preserving the dark
+iron handle. The frame is a separate closed solid with no projection. The
+first rail trial had four open edges because ordinary boxes omit their bottom
+face; `omit = []` fixed that exact audit finding.
+
+The exact V13 exports for ROOM1180, ROOM1181, ROOM6180 and ROOM6181 each have
+7,218 triangles and 9,086 compact vertices. Their two-light `.lights` files
+are byte-identical (SHA-256 `7b68fd8b226afe05b2e107a448fd4f35e09855eca0515d684e3205a6a438c449`).
+The current 32-bit baker generated shared cache
+`room-v1-b68c1d79-ffe1a69d.bin` (SHA-256
+`bd8a5c94753bacbaa047c987bc843b21e576230b355c1f9573083cff29f36ef5`);
+all three other aliases hit it. The exact ROOM1180 and ROOM6180 no-render
+gates have **24/24 geometry and 24/24 paint rows with no hard failures**.
+Their 46/48 blockers are visual review rows, so neither room is signed off.
+
+The native Chris source trial used OBJ SHA-256
+`792424b0cc541a999ccf6a4bdb197b95c4faed6258f7a06165bdf652df979afc`,
+passed 8/8 transport steps, loaded the two-light rig from the baked cache,
+and streamed all seven full textures with zero failures. Its three full-size
+modern captures were inspected. The frame now reads as pale weathered wood
+against the warm walnut body, close to RC1181's contrast; the lamp pool,
+barrel and plaster remain coherent. This is a material and source-fit
+checkpoint, not the full free-camera or item/story review. The Jill and
+return-room walks, 184-view source orbit review and settled whole-room frame
+timing remain open. Nothing from V13 is installed in the play folder.

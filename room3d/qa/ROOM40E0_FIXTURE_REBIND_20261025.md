@@ -6,7 +6,7 @@ side-wall lamp glow tubes and two additional strip lenses to the four strips
 already bound by the old eight-sample profile. That owner commit is installed
 in the play folder but has not reached main at this checkpoint.
 
-The private profile now names all seventeen physical glow objects with 23
+At that checkpoint, the private profile named all seventeen physical glow objects with 23
 samples: two samples per original strip, one per each of the eleven short
 tubes, and two per new strip. All four original virtual script lights remain
 disabled. Export against the owner's read-only reading succeeds for ROOM40E0
@@ -48,9 +48,20 @@ First-hit rays from representative lamp sources toward the room hit steel
 132 units away: north object.34 into object.29, south object.52 into object.47,
 west object.70 into object.65. The glow faces are occluded by their owner
 fixtures. I posted the measured source/receiver coordinates to Claude's
-mailbox and requested a room-facing opening. This trial remains an ignored
-local fixture; the committed profile retains its original values.
+mailbox and requested a room-facing opening. That trial remains an ignored
+local fixture.
 
-Next: rebind to the corrected owner source after publication; complete Jill
-and free-camera review; recheck owner hashes and cache keys; only then
-consider installation.
+Claude's installed owner correction `6cfec7aa` extends each glow tube 80
+units past both ends of its hood (OBJ SHA `a5b5021c`). The private profile now
+uses two conserved samples on the exposed ends of each of the eleven tubes:
+34 samples across the same seventeen physical glow fixtures. All 22 new rays
+first hit their named `glow.lamp` face at exactly 18 units and have at least
+3,938 units of clear room-facing space; the full per-ray proof and hashes are
+in `ROOM40E0_OPEN_END_SOURCES_20261025.json`. Tube energy is a new trial at
+0.60 per exposed end, range 9,000. This corrects self-occlusion while
+retaining the real fixture positions. It has not yet been baked or accepted
+in native views.
+
+Next: bake against installed OBJ `a5b5021c`, compare full-size fixed and
+modern views, complete Chris/Jill/performance review, recheck the owner SHA
+after publication, then consider installation.

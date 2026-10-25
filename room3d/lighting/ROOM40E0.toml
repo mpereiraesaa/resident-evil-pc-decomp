@@ -103,123 +103,233 @@ flicker = 0.0
 # The owner's additional real glow faces, from ROOM40E0 commit 7bcb0e51.
 
 [[light]]
-ref = "object.34.emitter.0"
+ref = "object.34.sample.0"
 fixture_ref = "object.34"
 kind = "tube"
-at = [9190, -4990, 30470]
+at = [8945, -4990, 30470]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.34.sample.1"
+fixture_ref = "object.34"
+kind = "tube"
+at = [9435, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.40.emitter.0"
+ref = "object.40.sample.0"
 fixture_ref = "object.40"
 kind = "tube"
-at = [13210, -4990, 30470]
+at = [12965, -4990, 30470]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.40.sample.1"
+fixture_ref = "object.40"
+kind = "tube"
+at = [13455, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.46.emitter.0"
+ref = "object.46.sample.0"
 fixture_ref = "object.46"
 kind = "tube"
-at = [17230, -4990, 30470]
+at = [16985, -4990, 30470]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.46.sample.1"
+fixture_ref = "object.46"
+kind = "tube"
+at = [17475, -4990, 30470]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.52.emitter.0"
+ref = "object.52.sample.0"
 fixture_ref = "object.52"
 kind = "tube"
-at = [8450, -4930, 2362]
+at = [8205, -4930, 2362]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.52.sample.1"
+fixture_ref = "object.52"
+kind = "tube"
+at = [8695, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.58.emitter.0"
+ref = "object.58.sample.0"
 fixture_ref = "object.58"
 kind = "tube"
-at = [14170, -4930, 2362]
+at = [13925, -4930, 2362]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.58.sample.1"
+fixture_ref = "object.58"
+kind = "tube"
+at = [14415, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.64.emitter.0"
+ref = "object.64.sample.0"
 fixture_ref = "object.64"
 kind = "tube"
-at = [19950, -4930, 2362]
+at = [19705, -4930, 2362]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.64.sample.1"
+fixture_ref = "object.64"
+kind = "tube"
+at = [20195, -4930, 2362]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.70.emitter.0"
+ref = "object.70.sample.0"
 fixture_ref = "object.70"
 kind = "tube"
-at = [2290, -4950, 9212]
+at = [2290, -4950, 8967]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.70.sample.1"
+fixture_ref = "object.70"
+kind = "tube"
+at = [2290, -4950, 9457]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.76.emitter.0"
+ref = "object.76.sample.0"
 fixture_ref = "object.76"
 kind = "tube"
-at = [2290, -4950, 13410]
+at = [2290, -4950, 13165]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.76.sample.1"
+fixture_ref = "object.76"
+kind = "tube"
+at = [2290, -4950, 13655]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.82.emitter.0"
+ref = "object.82.sample.0"
 fixture_ref = "object.82"
 kind = "tube"
-at = [2290, -4950, 17454]
+at = [2290, -4950, 17209]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.82.sample.1"
+fixture_ref = "object.82"
+kind = "tube"
+at = [2290, -4950, 17699]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.88.emitter.0"
+ref = "object.88.sample.0"
 fixture_ref = "object.88"
 kind = "tube"
-at = [2290, -4950, 21612]
+at = [2290, -4950, 21367]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.88.sample.1"
+fixture_ref = "object.88"
+kind = "tube"
+at = [2290, -4950, 21857]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 
 [[light]]
-ref = "object.94.emitter.0"
+ref = "object.94.sample.0"
 fixture_ref = "object.94"
 kind = "tube"
-at = [2290, -4950, 25921]
+at = [2290, -4950, 25676]
 color = [0.90, 0.96, 1.0]
-intensity = 0.35
-range = 6000
+intensity = 0.60
+range = 9000
+radius = 200
+flicker = 0.0
+[[light]]
+ref = "object.94.sample.1"
+fixture_ref = "object.94"
+kind = "tube"
+at = [2290, -4950, 26166]
+color = [0.90, 0.96, 1.0]
+intensity = 0.60
+range = 9000
 radius = 200
 flicker = 0.0
 

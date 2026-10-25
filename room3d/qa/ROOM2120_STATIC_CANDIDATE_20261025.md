@@ -62,3 +62,24 @@ Chris/Jill native traversal and story checks, lighting, performance, the
 rest of the 12 goal checks, then main merge and preview companion. The
 private build/gate/source-view scratch remains temporary while targeted
 orbit review is in progress; it must be cleaned at the next handoff.
+
+## Later private source refresh (2ba5d33b)
+
+A bounded mesh-only rebuild after the floor, sapling, ivy and exposed roof
+fascia edits produced **28,386 triangles and 63,510 vertices in each room**.
+The paired geometry, camera and lighting sidecars agree; all 15 material and
+source-art PNGs remain byte-identical between ROOM2120 and ROOM7120, with 11
+matching preview companions. No material map or MTL was regenerated.
+
+At full 1280×960 size, source camera 4 now shows a continuous dark timber
+fascia where the prior roof slab had a thin open black gap. This is a geometry
+fix, not source acceptance: the original has a scalloped pale roof edge, and
+the new straight timber band is too broad/dark. Source camera 1 shows a real
+branched sapling in place of disconnected round clumps, but its canopy is
+still much sparser and darker than the original. The denser column ivy also
+reads as a dark, oversized leaf strip. The overturned chair remains absent.
+
+The earlier passing no-render gates predate this source refresh. Paired hard
+gates, every full-size orbit view, current-mesh Chris/Jill native story and
+walk checks, performance and localized east-wall lighting remain open. Keep
+this candidate private; no main/play installation is justified yet.

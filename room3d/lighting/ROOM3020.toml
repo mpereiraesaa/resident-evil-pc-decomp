@@ -1,0 +1,111 @@
+# Falls court: the actual high grated aperture supplies the cool blue wash.
+# Bounced high wash and the warm-white call-point patch follow the original art;
+# these helper sources add no fictional visible lamp or emissive fixture.
+inherit = "_MANSION"
+source = "ROOM3020"
+ambient = [0.017, 0.034, 0.047]
+exposure = 1.4
+fog = [0.000001, 0.025, 0.035, 0.042, 0.0]
+effects = [0.0, 0.0]
+
+[kind.window]
+color = [0.32, 0.52, 0.68]
+tint = [1.0, 1.0, 1.0]
+intensity = 12.0
+range = 26000
+radius = 140
+flicker = 0.0
+spot = true
+downward = 1.1
+cone = 0.70
+emitters = "rectangle"
+samples = 9
+
+[override."light.0"]
+enabled = false
+[override."light.1"]
+enabled = false
+
+[[light]]
+ref = "high.cool.bounce.0"
+kind = "bounce"
+at = [8500, -7600, 20500]
+color = [0.32, 0.52, 0.68]
+range = 13000
+intensity = 1.4
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.6]
+cone = 0.55
+
+[[light]]
+ref = "high.cool.bounce.1"
+kind = "bounce"
+at = [14500, -7700, 21200]
+color = [0.32, 0.52, 0.68]
+range = 13000
+intensity = 1.4
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.6]
+cone = 0.55
+
+[[light]]
+ref = "high.cool.bounce.2"
+kind = "bounce"
+at = [22000, -7400, 20600]
+color = [0.32, 0.52, 0.68]
+range = 13000
+intensity = 1.4
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.6]
+cone = 0.55
+
+[[light]]
+ref = "call.point.warm.wash.0"
+kind = "bounce"
+at = [17230, -3100, 3180]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+[[light]]
+ref = "call.point.warm.wash.1"
+kind = "bounce"
+at = [17230, -3100, 3420]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+[[light]]
+ref = "call.point.warm.wash.2"
+kind = "bounce"
+at = [17470, -3100, 3180]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+[[light]]
+ref = "call.point.warm.wash.3"
+kind = "bounce"
+at = [17470, -3100, 3420]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35

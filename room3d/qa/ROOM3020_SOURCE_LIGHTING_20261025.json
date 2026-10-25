@@ -1,0 +1,119 @@
+{
+  "status": "source-bound and native-reviewed; installation recorded separately",
+  "owner_obj_sha256": "0df24207cb698ba9142257619931ea03ae574a8a5311c69380a5a382e053fb27",
+  "owner_cameras_sha256": "9a6fd7848dc678b0ea688e4c2c41ec3afbd967a5ededa1844b29e2d3215ef0f3",
+  "owner_reading_sha256": "d5783dd10f889cf13c474c86aa0ae2e5c04f399936898553756d61d7339b2455",
+  "triangles": 8874,
+  "profile_sha256": "d6627a2f6147ff16a34cd915161e5778a8873066b1644eb934feee958547a97c",
+  "lights_sha256": "50212b5befd3aa76b87afe1f05fd6d2e18dc199dbfa98a4e2817fbe406cab291",
+  "physical_sources": [
+    "light.0",
+    "light.1",
+    "window.0"
+  ],
+  "window_hits": [
+    {
+      "ref": "window.0.sample.0",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        15400.0,
+        -5483.33349609375,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.1",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        14400.0,
+        -5483.33349609375,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.2",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        13400.0,
+        -5483.33349609375,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.3",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        15400.0,
+        -6050.0,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.4",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        14400.0,
+        -6050.0,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.5",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        13400.0,
+        -6050.0,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.6",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        15400.0,
+        -6616.66650390625,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.7",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        14400.0,
+        -6616.66650390625,
+        27400.0
+      ],
+      "source_offset": 8.0
+    },
+    {
+      "ref": "window.0.sample.8",
+      "owner": "window.0",
+      "material": "grating",
+      "surface": [
+        13400.0,
+        -6616.66650390625,
+        27400.0
+      ],
+      "source_offset": 8.0
+    }
+  ],
+  "virtual_lights_disabled": [
+    "light.0",
+    "light.1"
+  ]
+}

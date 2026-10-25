@@ -23,8 +23,23 @@ and profile in 52,351.9 ms. ROOM40E1 then reused the same cache with
 fixture; the source and cache keys must be checked again after the owner
 commit reaches main.
 
-The added tube intensity 0.35 and strip intensity 0.50 are initial values.
-They have no brightness, shadow, frame-rate or native acceptance yet. Once
-the owner commit is on main, recheck the source hashes, bake a 32-bit cache,
-compare full-size fixed and modern views to the original art, walk Chris and
-Jill, and record the maximum settled frame tick before any installation.
+The first private Chris native run on the installed owner source passed its
+bounded driver (46/46), six fixed cameras and four modern free views. It
+loaded all 23 lights and the 32-bit shadow cache (141.3 ms cache setup).
+Twelve full textures streamed in 3,613 ms; the stream's maximum game tick was
+9.84 ms. The ten full-size images and log remain under
+`build/lighting-lab-40e0-current/room40e0-native-rebind-23-chris/`.
+
+The added tube intensity 0.35 and strip intensity 0.50 are still unapproved.
+Full-image RGB means for native versus source are 61.6/63.6/60.5 versus
+78.6/81.2/75.9 at fixed cam 2, and 57.8/60.7/55.8 versus 68.6/69.2/64.1
+at cam 4. Cams 0, 1, 3 and 5 are much closer. Local side-lamp pools remain
+weak; raising global exposure would overlight those other cameras. The
+modern free views also show the original purple water-effect overlay across
+the actor's lower body; its depth/compositing needs a separate check before
+calling it a rendering fault. The current profile is therefore a validated
+source binding and performance checkpoint, not a visual sign-off.
+
+Next: test a bounded side-lamp intensity/range adjustment against full-size
+source views; complete Jill and free-camera review; recheck owner source and
+cache keys after publication; only then consider installation.

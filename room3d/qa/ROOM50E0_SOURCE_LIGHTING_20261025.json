@@ -1,8 +1,8 @@
 {
   "status": "source-bound lab save-room lighting; native cameras and free views reviewed",
-  "owner_obj_sha256": "91b553bda18e8f63cf7181a6129b1b024f9d4266c3ea586c747a04e934b39114",
-  "owner_cameras_sha256": "e21f91fd2fc9bfef69e080864dd63e1ed9476b10bab35b8f5584c1291c88196c",
-  "owner_reading_sha256": "e6fa86a7baea5a46f6f2634f6357536c984fd566348eee9e8e8878454f00b178",
+  "owner_obj_sha256": "545eff583ab871d03b01b3b03b100efc5cceb7f1a313ddad9df71275c8145a20",
+  "owner_cameras_sha256": "1711531b23e24e5724e6854ff3dc3d7ca1909e32da16e662df5f1f5ac3286863",
+  "owner_reading_sha256": "04fc65bc6e640a1caa2810713ef08d53deb43e8113a7af406a1655e053f48f8b",
   "profile_sha256": "08edadfba990a5a62df95ea73291fa73d21a23b77b91f00276f7c270a95bf478",
   "lights_sha256": "2b6723ec5e155195aaee75983316064a0ee5508175edf5be29a87db821acaad8",
   "source_proof": [
@@ -10,7 +10,7 @@
       "ref": "object.32.tube.0",
       "owner": "object.32",
       "material": "glow",
-      "triangle": 4252,
+      "triangle": 4164,
       "surface": [
         1920.0,
         -4825.0,
@@ -22,7 +22,7 @@
       "ref": "object.32.tube.1",
       "owner": "object.32",
       "material": "glow",
-      "triangle": 4254,
+      "triangle": 4166,
       "surface": [
         1920.0,
         -4825.0,
@@ -34,7 +34,7 @@
       "ref": "object.32.tube.2",
       "owner": "object.32",
       "material": "glow",
-      "triangle": 4257,
+      "triangle": 4169,
       "surface": [
         1920.0,
         -4825.0,
@@ -46,7 +46,7 @@
       "ref": "object.33.tube.0",
       "owner": "object.33",
       "material": "glow",
-      "triangle": 4263,
+      "triangle": 4175,
       "surface": [
         9480.0,
         -4825.0,
@@ -58,7 +58,7 @@
       "ref": "object.33.tube.1",
       "owner": "object.33",
       "material": "glow",
-      "triangle": 4260,
+      "triangle": 4172,
       "surface": [
         9480.0,
         -4825.0,
@@ -70,7 +70,7 @@
       "ref": "object.33.tube.2",
       "owner": "object.33",
       "material": "glow",
-      "triangle": 4258,
+      "triangle": 4170,
       "surface": [
         9480.0,
         -4825.0,
@@ -82,7 +82,7 @@
       "ref": "object.5.desk-lamp",
       "owner": "object.5",
       "material": "glow",
-      "triangle": 2530,
+      "triangle": 2486,
       "surface": [
         3450.0,
         -2112.0,

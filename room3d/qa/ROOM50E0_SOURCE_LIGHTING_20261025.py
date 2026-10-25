@@ -21,9 +21,9 @@ sys.path.insert(0, str(W / "tools"))
 from ROOM5080_geometry_20261024 import first_hit, geometry
 from room3d_mansion_lighting import collect_sources, export_profile, profile_path
 
-OBJ_SHA = "91b553bda18e8f63cf7181a6129b1b024f9d4266c3ea586c747a04e934b39114"
-CAMERAS_SHA = "e21f91fd2fc9bfef69e080864dd63e1ed9476b10bab35b8f5584c1291c88196c"
-READING_SHA = "e6fa86a7baea5a46f6f2634f6357536c984fd566348eee9e8e8878454f00b178"
+OBJ_SHA = "545eff583ab871d03b01b3b03b100efc5cceb7f1a313ddad9df71275c8145a20"
+CAMERAS_SHA = "1711531b23e24e5724e6854ff3dc3d7ca1909e32da16e662df5f1f5ac3286863"
+READING_SHA = "04fc65bc6e640a1caa2810713ef08d53deb43e8113a7af406a1655e053f48f8b"
 
 
 def sha(path):
@@ -90,10 +90,10 @@ def main():
     (lab / "readings").mkdir(parents=True, exist_ok=True)
     (lab / "readings/ROOM50E0.toml").write_bytes(reading.read_bytes())
     for name in ("room50e0", "room50e1"):
-        dst = lab / "built" / name
+        dst = lab / "rebake-owner-v2/built" / name
         dst.mkdir(parents=True, exist_ok=True)
         for src in installed.iterdir():
-            if src.is_file() and (src.name.startswith(name) or src.name == "room50e0.mtl"):
+            if src.is_file() and src.suffix not in (".lights", ".json") and (src.name.startswith(name) or src.name == "room50e0.mtl"):
                 target = dst / src.name
                 if not target.exists():
                     os.link(src, target)
@@ -105,8 +105,8 @@ def main():
                     os.link(installed / texture, target)
         result = export_profile(profile, lab / "readings", R / "assets", dst / (name + ".lights"))
         assert result["exported_lights"] == 7
-    rig = lab / "built/room50e0/room50e0.lights"
-    assert sha(rig) == sha(lab / "built/room50e1/room50e1.lights")
+    rig = lab / "rebake-owner-v2/built/room50e0/room50e0.lights"
+    assert sha(rig) == sha(lab / "rebake-owner-v2/built/room50e1/room50e1.lights")
     receipt = dict(status="source-bound lab save-room lighting; native cameras and free views reviewed",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, profile_sha256=sha(profile),

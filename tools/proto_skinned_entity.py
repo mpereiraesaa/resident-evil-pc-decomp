@@ -1195,9 +1195,12 @@ def loop_subdivide(V, F, crease_deg=38.0):
     return np.array(pts), np.array(out, np.int64)
 
 
-def keep_part_mesh(emd, j, tris, uv_rows):
-    """An original part kept as it is (exact per-triangle UVs), smoothed by one
-    crease-preserving Loop subdivision; fully weighted to its own joint."""
+def keep_part_mesh(emd, j, tris, uv_rows, levels=1, crease_deg=38.0):
+    """An original part kept as it is (exact per-triangle UVs), smoothed by
+    crease-preserving Loop subdivision (`levels` steps; edges sharper than
+    crease_deg stay crisp); fully weighted to its own joint. Every new
+    triangle keeps its parent's texture mapping, so the paint is exactly the
+    original's."""
     part = emd.parts[j]
     V0 = np.vstack([tris[t] for t in range(len(tris))]).reshape(-1, 3)
     # weld the corner positions back into shared vertices (bind pose)
@@ -1220,19 +1223,43 @@ def keep_part_mesh(emd, j, tris, uv_rows):
     if vol < 0:                                   # to the outward order the writer expects
         Fw = Fw[:, [0, 2, 1]]
         uv = uv[:, [0, 2, 1]]
-    V2, F2 = loop_subdivide(Vw, Fw)
-    uv2 = []
-    for (a, b, cc) in uv:
-        ab, bc, ca = (a + b) / 2, (b + cc) / 2, (cc + a) / 2
-        uv2 += [(a, ab, ca), (ab, b, bc), (ca, bc, cc), (ab, bc, ca)]
-    uv2 = np.array(uv2)
+    V2, F2, uv2 = Vw, Fw, uv
+    for _ in range(levels):
+        V2, F2 = loop_subdivide(V2, F2, crease_deg)
+        nxt = []
+        for (a, b, cc) in uv2:
+            ab, bc, ca = (a + b) / 2, (b + cc) / 2, (cc + a) / 2
+            nxt += [(a, ab, ca), (ab, b, bc), (ca, bc, cc), (ab, bc, ca)]
+        uv2 = np.array(nxt)
+    rows = np.repeat(rows, 4 ** levels)
+    elems = np.repeat(elems, 4 ** levels)
     N = vertex_normals(V2, F2)
     J = np.zeros((len(V2), 4), np.int64)
     J[:, 0] = j
     W = np.zeros((len(V2), 4))
     W[:, 0] = 1.0
-    return dict(name=f"part{j}", V=V2, F=F2, N=N, corner_uv=uv2, face_row=np.repeat(rows, 4),
-                face_elem=np.repeat(elems, 4), face_part=np.full(len(F2), j), J=J, W=W)
+    return dict(name=f"part{j}", V=V2, F=F2, N=N, corner_uv=uv2, face_row=rows,
+                face_elem=elems, face_part=np.full(len(F2), j), J=J, W=W)
+
+
+def build_smooth_parts(emd, export_dir, levels=2, crease_deg=50.0, spread=160.0):
+    """The game-ready body as the original's own parts, each subdivided
+    (keep_part_mesh): its silhouette rounded, hard edges (pads, cuffs,
+    boot rims) crisp, its paint exactly the original's - nothing welded or
+    re-projected, so no texture border can turn ragged. Parts move rigidly
+    on their joints as in 1996. Same layout as build_game_ready."""
+    cfg = model_config(emd)
+    uvs = engine_uvs(emd, export_dir)
+    brot = bind_rotations(emd, cfg.get("spread", spread))
+    R, T = pose(emd, bind_root(emd), brot)
+    rigid = set(cfg.get("rigid", ())) | {j for j in range(emd.joint_count) if uvs[j] is None}
+    meshes = []
+    for j in range(emd.joint_count):
+        if j in rigid or not len(emd.parts[j]["F"]):
+            continue
+        tris = (emd.parts[j]["V"] @ R[j].T + T[j])[emd.parts[j]["F"]]
+        meshes.append(keep_part_mesh(emd, j, tris, uvs[j], levels, crease_deg))
+    return dict(meshes=meshes, bindR=R, bindT=T, bind_rot=brot, config=dict(cfg, body="smooth_parts"))
 
 
 def game_ready_item(gr, R, T, rows, clay_colour=None):
@@ -1471,7 +1498,8 @@ def run_gameready(emd, out, tex, rows, args):
     if cache.exists() and not args.rebuild:
         gr = pickle.loads(cache.read_bytes())
     else:
-        gr = build_game_ready(emd, tex, rows, args.engine_export, h=args.voxel)
+        gr = (build_smooth_parts(emd, args.engine_export, levels=args.levels) if args.body == "smooth"
+              else build_game_ready(emd, tex, rows, args.engine_export, h=args.voxel))
         cache.write_bytes(pickle.dumps(gr))
     info = write_r1skin(gr, emd, out / f"{stem}.r1skin")
     tris = sum(len(m["F"]) for m in gr["meshes"])
@@ -1542,6 +1570,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--stage", default="all", choices=("rigid", "all", "gameready"))
     ap.add_argument("--voxel", type=float, default=10.0)
+    ap.add_argument("--body", default="weld", choices=("weld", "smooth"),
+                    help="weld: one remeshed skin (build_game_ready); smooth: the original parts subdivided")
+    ap.add_argument("--levels", type=int, default=2, help="subdivision steps for --body smooth")
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--engine-export", help="RE1_ENTITY_OBJ_EXPORT_DIR output (stage source) for this model")
     ap.add_argument("--walk-clip", type=int, default=5)

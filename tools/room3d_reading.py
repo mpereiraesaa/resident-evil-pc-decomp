@@ -2514,7 +2514,9 @@ class Builder:
             thick = arc.get("thickness", 300)
             pedestals = arc.get("pedestals", {})
             for k, c in enumerate(cols):
-                self.mark(f"{label}.column{k}", "column")
+                # The audit's column kind is round.  A deliberately square
+                # arcade pier must not be measured as a four-sided cylinder.
+                self.mark(f"{label}.column{k}", "pier" if arc.get("square") else "column")
                 ped = pedestals.get(str(c)) if isinstance(pedestals, dict) else None
                 ped = ped or arc.get("pedestal")      # every column on a pedestal (the hall's)
                 # A great column on a pedestal may rise past the springing to

@@ -8,4 +8,16 @@ Both paired readings now opt into `static_paint`, compact OBJ output and `door_a
 
 The stone carrier SHA-256 is `edecd3bee6e8fb4e783682317bd4f03ff777e3a300abaaba355f50f9934bcbcc`; the pale carrier SHA-256 is `c6f383d3097154a2644441d0be7b8ae2f08423940937f4f4ca55c8657aeaf8e1`. These ignored assets live in the main workspace's `assets/room3d-textures`, not in this private worktree. `tools/room3d_reading.py:texture_library()` walks parent directories and resolves that main library automatically from this worktree; both file names were found there, so no copy or symlink is needed while this layout remains. `room3d/qa/MATERIAL_CANDIDATE_REVIEW_20261024.json` approves the brown stone only as a private prototype; its source fit, tiling and in-room look remain open.
 
-Source checks: both TOML files parse; their values are identical after room/title normalization; all named material files exist at 4096² with the hashes above; `tools/room3d_sync_returns.py --check` reports `stale: none`. No export, no-render gate, camera preview, native game, character/route or performance pass has been run for this revision. Before publication, build both rooms, inspect every fixed view against the HD art (especially the camera-0 near-ceiling stone and door), check the return pair and complete the native/material gates.
+Source checks: both TOML files parse; their values are identical after room/title normalization; all named material files exist at 4096² with the hashes above; `tools/room3d_sync_returns.py --check` reports `stale: none`.
+
+The first private ROOM10D0 export from this revision produced 3,616 triangles
+and 3,678 vertices. Its geometry audit found 10 objects and zero hard
+failures. The unique door leaf recovered only 63% usable pixels from its own
+HD art. Fixed-camera previews 0 and 1 were inspected against RC10D0/RC10D1:
+the broad central/recess area appears as a nearly flat tan plane and the
+near-ceiling stone and half-round column show conspicuous banding. This does
+not match the mottled, shadowed source, so the candidate is rejected for
+publication at this stage. The preview uses the offline renderer; verify the
+cause in the material UVs/lighting and then in native gameplay before treating
+it as a final visual result. The ROOM60D0 export, no-render paint gate,
+character routes and performance are still open.

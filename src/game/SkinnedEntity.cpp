@@ -88,7 +88,7 @@ int LoadAsset(const std::string& stem)
     ok = ok && Read(f, &a.joints) && Read(f, &a.tableOffset) && Read(f, &subCount) &&
          (version < 2 || Read(f, &virtualCount)) &&
          a.joints > 0 && virtualCount <= 8 && a.joints + virtualCount <= (unsigned)kMaxJoints &&
-         subCount > 0 && subCount <= 16;
+         subCount > 0 && subCount <= 64;   // smooth bodies: a submesh per part and face piece
     const unsigned int bones = a.joints + virtualCount;
     for (unsigned int j = 0; ok && j < bones; ++j) {
         ok = Read(f, a.bindToLocal[j], 12);

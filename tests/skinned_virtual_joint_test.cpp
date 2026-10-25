@@ -16,15 +16,15 @@ bool MarniDX::HasSkinnedMesh(int) const { return false; }
 static const unsigned kTable = 0x100;
 
 // Two real joints (identity binds) and, for version 2, one jaw on joint 1;
-// one triangle weighted to `vertexJoint`.
+// `subs` submeshes of one triangle weighted to `vertexJoint`.
 static void Write(const char* dir, const char* stem, int version, unsigned parent, unsigned kind,
-                  float axisLen, unsigned vertexJoint)
+                  float axisLen, unsigned vertexJoint, unsigned subs = 1)
 {
     char path[512];
     snprintf(path, sizeof(path), "%s/%s.r1skin", dir, stem);
     FILE* f = fopen(path, "wb");
     fwrite(version == 2 ? "R1SKIN02" : "R1SKIN01", 1, 8, f);
-    const unsigned joints = 2, subs = 1, virt = version == 2 ? 1 : 0;
+    const unsigned joints = 2, virt = version == 2 ? 1 : 0;
     fwrite(&joints, 4, 1, f); fwrite(&kTable, 4, 1, f); fwrite(&subs, 4, 1, f);
     if (version == 2) fwrite(&virt, 4, 1, f);
     const float I[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
@@ -33,16 +33,18 @@ static void Write(const char* dir, const char* stem, int version, unsigned paren
         const float pivot[3] = {0, 10, 0}, axis[3] = {axisLen, 0, 0};
         fwrite(&parent, 4, 1, f); fwrite(&kind, 4, 1, f); fwrite(pivot, 4, 3, f); fwrite(axis, 4, 3, f);
     }
-    const unsigned part = 1, element = 0, vcount = 3, tcount = 1;
-    fwrite(&part, 4, 1, f); fwrite(&element, 4, 1, f); fwrite(&vcount, 4, 1, f); fwrite(&tcount, 4, 1, f);
-    for (int v = 0; v < 3; ++v) {
-        const float pnu[8] = {(float)v, 0, 0, 0, 0, 1, 0, 0};
-        const unsigned char js[4] = {(unsigned char)vertexJoint, 0, 0, 0};
-        const float ws[4] = {1, 0, 0, 0};
-        fwrite(pnu, 4, 8, f); fwrite(js, 1, 4, f); fwrite(ws, 4, 4, f);
+    for (unsigned s = 0; s < subs; ++s) {
+        const unsigned part = 1, element = 0, vcount = 3, tcount = 1;
+        fwrite(&part, 4, 1, f); fwrite(&element, 4, 1, f); fwrite(&vcount, 4, 1, f); fwrite(&tcount, 4, 1, f);
+        for (int v = 0; v < 3; ++v) {
+            const float pnu[8] = {(float)v, 0, 0, 0, 0, 1, 0, 0};
+            const unsigned char js[4] = {(unsigned char)vertexJoint, 0, 0, 0};
+            const float ws[4] = {1, 0, 0, 0};
+            fwrite(pnu, 4, 8, f); fwrite(js, 1, 4, f); fwrite(ws, 4, 4, f);
+        }
+        const unsigned short idx[3] = {0, 1, 2};
+        fwrite(idx, 2, 3, f);
     }
-    const unsigned short idx[3] = {0, 1, 2};
-    fwrite(idx, 2, 3, f);
     fclose(f);
 }
 
@@ -102,6 +104,8 @@ static void TestFiles()
     WriteFace(dir, "face", 2);
     WriteFace(dir, "selfparent", 3);                      // the lips on themselves
     Write(dir, "lidsv2", 2, 1, kSkinVirtualLids, 1.0f, 2);   // a v2 lid has no closing angle
+    Write(dir, "parts", 1, 0, 0, 1.0f, 1, 19);          // a smooth body: one submesh per part + face pieces
+    Write(dir, "toomany", 1, 0, 0, 1.0f, 1, 65);
     const int face = Load("face");
     assert(face >= 0 && SkinnedEntity_VirtualCount(face) == 3 && SkinnedEntity_BoneCount(face) == 5);
     assert(SkinnedEntity_Virtual(face, 1)->parent == 2 && SkinnedEntity_Virtual(face, 1)->root == 1);
@@ -123,7 +127,11 @@ static void TestFiles()
     assert(old >= 0 && SkinnedEntity_VirtualCount(old) == 0 && SkinnedEntity_BoneCount(old) == 2);
     assert(SkinnedEntity_RequiredJoints(old) == 2u);
     assert(Load("badparent") < 0 && Load("badkind") < 0 && Load("badaxis") < 0 && Load("badweight") < 0);
-    for (const char* s : {"jaw", "old", "badparent", "badkind", "badaxis", "badweight", "face", "selfparent", "lidsv2"}) {
+    const int parts = Load("parts");
+    assert(parts >= 0 && SkinnedEntity_SubmeshCount(parts) == 19);
+    assert(Load("toomany") < 0);
+    for (const char* s : {"jaw", "old", "badparent", "badkind", "badaxis", "badweight", "face", "selfparent", "lidsv2",
+                          "parts", "toomany"}) {
         char p[512];
         snprintf(p, sizeof(p), "%s/%s.r1skin", dir, s);
         unlink(p);

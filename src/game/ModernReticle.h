@@ -5,10 +5,10 @@
 // and tightens while the aim is held steady. Its shape follows the weapon:
 // four ticks for the pistols and magnums, a ring sized to the real pellet
 // cone for the shotgun, a range ladder for the launchers, a wide ring for the
-// flamethrower. It turns red over an enemy and flashes a hit marker when a
-// round connects (orange for the head, larger and red for a kill). ModernAim
-// feeds it; TmdRenderer draws it at native resolution above the scene. The
-// RE4 laser sight itself is a ModernFx beam (ModernFx::Laser).
+// flamethrower, each with a centre dot. It is laser-sight red (no beam is
+// drawn), saturated over an enemy, and flashes a hit marker when a round
+// connects (orange for the head, larger and red for a kill). ModernAim feeds
+// it; TmdRenderer draws it at native resolution above the scene.
 #pragma once
 #include <vector>
 
@@ -21,7 +21,6 @@ struct ScreenQuad {
 };
 
 bool Enabled();      // RE1_MODERN_RETICLE=0 restores the original-port cross
-bool LaserEnabled(); // RE1_AIM_LASER=0 hides the laser sight
 
 // Every frame the player aims: the weapon, the world point under the
 // reticle (Y down), whether an enemy is there, and the aim angles (radians).

@@ -1,0 +1,110 @@
+{
+  "status": "private source-bound trial; native review pending",
+  "owner_obj_sha256": "3ef8970add1d027a0207a69c68a30455548a1cae0e2f3b1ba1f1f8562d66f54b",
+  "owner_cameras_sha256": "2d8e53bfeaf59462d7f73a2a818968e2292ad6f30f7b276945aeebc5d494e26e",
+  "owner_reading_sha256": "76e1242afef030cbc785eef442d9a59a82d5900de2fc72f16ac85e93956580df",
+  "triangles": 2862,
+  "profile_sha256": "0934707249e608268e2ca12272689fa50e33611ac70a1719827cd8bc3549106d",
+  "lights_sha256": "f009564de28631849a9d1f7d94d6153653752b7457db4ac38d8766ae70625231",
+  "source_proof": [
+    {
+      "ref": "object.0.emitter.0",
+      "owner": "object.0",
+      "material": "glow",
+      "source_offset": 30.0,
+      "surface": [
+        13930.0,
+        -4050.0,
+        9600.0
+      ]
+    },
+    {
+      "ref": "object.0.emitter.1",
+      "owner": "object.0",
+      "material": "glow",
+      "source_offset": 30.0,
+      "surface": [
+        13930.0,
+        -4050.0,
+        10400.0
+      ]
+    },
+    {
+      "ref": "object.5.emitter.0",
+      "owner": "object.5",
+      "material": "glow.red",
+      "source_offset": 54.0,
+      "surface": [
+        3600.0,
+        -3890.0,
+        1946.0
+      ]
+    },
+    {
+      "ref": "object.17.emitter.0",
+      "owner": "object.17",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        3150.0,
+        -4140.0,
+        11300.0
+      ]
+    },
+    {
+      "ref": "object.17.emitter.1",
+      "owner": "object.17",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        4050.0,
+        -4140.0,
+        11300.0
+      ]
+    },
+    {
+      "ref": "object.18.emitter.0",
+      "owner": "object.18",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        3150.0,
+        -4140.0,
+        4500.0
+      ]
+    },
+    {
+      "ref": "object.18.emitter.1",
+      "owner": "object.18",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        4050.0,
+        -4140.0,
+        4500.0
+      ]
+    },
+    {
+      "ref": "object.19.emitter.0",
+      "owner": "object.19",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        8550.0,
+        -4140.0,
+        10000.0
+      ]
+    },
+    {
+      "ref": "object.19.emitter.1",
+      "owner": "object.19",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        9450.0,
+        -4140.0,
+        10000.0
+      ]
+    }
+  ]
+}

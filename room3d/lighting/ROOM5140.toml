@@ -1,0 +1,120 @@
+# Main lab entry: gate light box, red door sign, three ceiling strips.
+inherit = "_MANSION"
+source = "ROOM5140"
+ambient = [0.090, 0.095, 0.105]
+exposure = 1.55
+fog = [0.000001, 0.012, 0.018, 0.024, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[override."light.3"]
+enabled = false
+
+[[light]]
+ref = "object.0.emitter.0"
+fixture_ref = "object.0"
+kind = "panel"
+at = [13900.0, -4050.0, 9600.0]
+color = [0.9, 0.94, 1.0]
+intensity = 0.6
+range = 5800
+radius = 90
+flicker = 0.0
+
+[[light]]
+ref = "object.0.emitter.1"
+fixture_ref = "object.0"
+kind = "panel"
+at = [13900.0, -4050.0, 10400.0]
+color = [0.9, 0.94, 1.0]
+intensity = 0.6
+range = 5800
+radius = 90
+flicker = 0.0
+
+[[light]]
+ref = "object.5.emitter.0"
+fixture_ref = "object.5"
+kind = "panel"
+at = [3600.0, -3890.0, 2000.0]
+color = [1.0, 0.22, 0.22]
+intensity = 0.28
+range = 3500
+radius = 80
+flicker = 0.0
+
+[[light]]
+ref = "object.17.emitter.0"
+fixture_ref = "object.17"
+kind = "strip"
+at = [3150.0, -4100.0, 11300.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.17.emitter.1"
+fixture_ref = "object.17"
+kind = "strip"
+at = [4050.0, -4100.0, 11300.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.18.emitter.0"
+fixture_ref = "object.18"
+kind = "strip"
+at = [3150.0, -4100.0, 4500.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.18.emitter.1"
+fixture_ref = "object.18"
+kind = "strip"
+at = [4050.0, -4100.0, 4500.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.19.emitter.0"
+fixture_ref = "object.19"
+kind = "strip"
+at = [8550.0, -4100.0, 10000.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.19.emitter.1"
+fixture_ref = "object.19"
+kind = "strip"
+at = [9450.0, -4100.0, 10000.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0

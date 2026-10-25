@@ -65,7 +65,10 @@ The exact final exports have 6,956 triangles and 8,622 compact vertices in
 each alias. ROOM1180 and ROOM6180 each pass all 23 geometry and all 23 paint
 audits with zero failures. The paired drum, timber and door-art textures are
 byte-identical. The defect ledgers' hard columns are reconciled from those
-direct exact-build audits; the combined no-render gate is still pending.
+direct exact-build audits. The combined no-render gate has now run against
+both final exact exports: each alias has 23/23 geometry and 23/23 paint rows
+without failures. It remains red on 44 source and 46 return visual-review
+blockers, rather than a geometry or paint defect.
 Full room orbit review, native lit source fit, modern/fixed
 camera walks, story/item states and max-tick performance remain open. No
 shared builder, main, or installed files were changed.

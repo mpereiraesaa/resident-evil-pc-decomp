@@ -80,6 +80,7 @@ thickness = 300
 top_material = "planks.ceiling"
 bottom_material = "planks.ceiling"
 edge_material = "wood"
+edges = ["south"]  # exposed fascia faces the open garden, hiding the roof-plane gap
 [[slab]]            # walkway roof
 box = [22284, 17298, 24894, 23022]
 top = -5300
@@ -87,6 +88,7 @@ thickness = 300
 top_material = "planks.ceiling"
 bottom_material = "planks.ceiling"
 edge_material = "wood"
+edges = ["west", "south"]
 
 [[object]]          # balustrade along the deck's south edge (block 4)
 kind = "rail"

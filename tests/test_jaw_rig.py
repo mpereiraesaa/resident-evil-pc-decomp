@@ -1,7 +1,8 @@
 """The lip-sync rig of tools/sculpt_chris.py on synthetic faces (no game
 assets): the jaw's weights and hinge, the lips told apart along the surface,
-the mouth lining and the texel that paints it, the lip corners, the packed
-joint weights, the throat's paint and the UV inset off the islands' edges."""
+the mouth lining and the texel that paints it, the lips, the eyelids, the
+packed joint weights, the throat's paint and the UV inset off the islands'
+edges."""
 from pathlib import Path
 import sys
 import unittest
@@ -99,37 +100,104 @@ class MouthLining(unittest.TestCase):
 
 
 class LipCorners(unittest.TestCase):
-    def test_the_corners_stretch_and_the_middle_stays(self):
+    def test_the_lips_follow_whole_and_the_cheeks_fade(self):
         P = np.array([LM["mouth"], LM["mouthL"], LM["mouthR"] + (0, 2, 0), (0, 60, 120), (80, 20, 60),
-                      (12.5, 20, 104), (25, 20, 70)])
+                      (12.5, 20, 104), (25, 20, 70), (40, 20, 100)])
         w = sc.lip_corner_weights(np.vstack([P, P[:1]]), LM, len(P))
-        self.assertAlmostEqual(w[0], 0.0)                 # the middle of the mouth
+        self.assertAlmostEqual(w[0], 1.0)                 # the middle of the mouth (a stretch leaves it)
         self.assertAlmostEqual(w[1], 1.0)                 # the corners
         self.assertGreater(w[2], 0.95)
         self.assertEqual(w[3], 0.0)                       # the nose
         self.assertEqual(w[4], 0.0)                       # far out on the cheek
-        self.assertTrue(0.0 < w[5] < 1.0)                 # halfway out
         self.assertEqual(w[6], 0.0)                       # deep inside the head
-        self.assertEqual(w[7], 0.0)                       # an attachment (the teeth)
+        self.assertTrue(0.0 < w[7] < 1.0)                 # just past a corner
+        self.assertEqual(w[8], 0.0)                       # an attachment (the teeth)
 
 
 class FaceWeights(unittest.TestCase):
-    def test_jaw_and_corners_share_four_joints(self):
-        jaw = np.array([0.0, 1.0, 1.0, 0.0, 0.5])
-        lip = np.array([0.0, 0.0, 1.0, 1.0, 0.5])
-        joints = (1, 16, 15, 17)                          # head, upper lips, jaw, lower lips
-        J, W = sc.face_weights(jaw, lip, joints)
-        self.assertEqual(J.shape, (5, 4))
+    def test_jaw_lips_and_lids_pack_into_four(self):
+        jaw = np.array([0.0, 1.0, 1.0, 0.0, 0.5, 0.0])
+        lip = np.array([0.0, 0.0, 1.0, 1.0, 0.5, 0.0])
+        lid = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
+        joints = (1, 16, 15, 17, 18)                      # head, upper lips, jaw, lower lips, lids
+        J, W = sc.face_weights(jaw, lip, lid, joints)
+        self.assertEqual(J.shape, (6, 4))
         np.testing.assert_allclose(W.sum(1), 1.0)
 
         def weight(v, j):
             return float(W[v][J[v] == j].sum())
         self.assertEqual(weight(0, 1), 1.0)               # the scalp: the head
         self.assertEqual(weight(1, 15), 1.0)              # the chin: the jaw
-        self.assertEqual(weight(2, 17), 1.0)              # a lower lip corner: on the jaw, stretched
-        self.assertEqual(weight(3, 16), 1.0)              # an upper lip corner
-        for j in joints:
+        self.assertEqual(weight(2, 17), 1.0)              # the lower lip: on the jaw, with the lips
+        self.assertEqual(weight(3, 16), 1.0)              # the upper lip
+        for j in (1, 16, 15, 17):
             self.assertAlmostEqual(weight(4, j), 0.25)    # halfway on every count
+        self.assertEqual(weight(5, 18), 1.0)              # an eyelid
+
+
+def sphere(c, r, n=24):
+    """A closed UV sphere (outward faces)."""
+    V, F = [], []
+    for i in range(n + 1):
+        th = np.pi * i / n
+        for k in range(n):
+            ph = 2 * np.pi * k / n
+            V.append(c + r * np.array([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)]))
+    for i in range(n):
+        for k in range(n):
+            a, b = i * n + k, i * n + (k + 1) % n
+            F += [(a, a + n, b), (b, a + n, b + n)]
+    return np.array(V), np.array(F)
+
+
+def plate_with_holes(holes, z=100.0, step=1.0):
+    """A face plate (y up, z forward), x -80..80, y 60..140, with
+    rectangular openings (x0, x1, y0, y1) the eyes show through."""
+    xs, ys = np.arange(-80, 80 + step, step), np.arange(60, 140 + step, step)
+    V = np.array([(x, y, z) for y in ys for x in xs])
+    nx = len(xs)
+    F = []
+    for j in range(len(ys) - 1):
+        for i in range(nx - 1):
+            cx, cy = xs[i] + step / 2, ys[j] + step / 2
+            if any(x0 < cx < x1 and y0 < cy < y1 for x0, x1, y0, y1 in holes):
+                continue
+            a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1
+            F += [(a, b, d), (a, d, c)]
+    return V, np.array(F)
+
+
+class Eyelids(unittest.TestCase):
+    def setUp(self):
+        # openings 18 wide and 12 tall over eyeballs of radius 16, as on a face
+        self.V, self.F = plate_with_holes([(-59, -41, 94, 106), (41, 59, 94, 106)])
+        eyes = [sphere(np.array([s * 50.0, 100.0, 82.0]), 16.0) for s in (-1, 1)]
+        self.eV = np.vstack([eyes[0][0], eyes[1][0]])
+        self.eF = np.vstack([eyes[0][1], eyes[1][1] + len(eyes[0][0])])
+
+    def test_shut_the_lid_covers_the_opening_outside_the_eyeball(self):
+        lid = sc.eyelid(self.V, self.F, self.eV, self.eF, 1)
+        self.assertAlmostEqual(lid["top"], 106.0, delta=0.5)
+        self.assertAlmostEqual(lid["height"], 12.0, delta=1.0)
+        r = np.linalg.norm(lid["shut"] - lid["c"], axis=1)
+        np.testing.assert_allclose(r, 1.04 * 16.0, rtol=1e-3)         # just outside the eyeball
+        # seen from the front, the shut lid spans the opening corner to corner
+        self.assertLess(lid["shut"][:, 1].min(), 94.0)
+        self.assertGreater(lid["shut"][:, 1].max(), 106.0)
+        self.assertLess(lid["shut"][:, 0].min(), 41.5)
+        self.assertGreater(lid["shut"][:, 0].max(), 58.5)
+        # open, it is the shut lid turned up about the eyeball's centre by `turn`
+        q = sc.proto.rotate_about(lid["V"][0], lid["c"], np.array([1.0, 0, 0]), lid["turn"])
+        np.testing.assert_allclose(q, lid["shut"][0], atol=1e-6)
+        middle = np.abs(lid["V"][:, 0] - 50.0) < 4.0
+        self.assertGreater(lid["V"][middle, 1].min(), 106.0)            # tucked above the opening
+        n = np.cross(lid["V"][lid["F"][:, 1]] - lid["V"][lid["F"][:, 0]], lid["V"][lid["F"][:, 2]] - lid["V"][lid["F"][:, 0]])
+        self.assertTrue((((lid["V"][lid["F"]].mean(1) - lid["c"]) * n).sum(1) > 0).all())   # outward
+
+    def test_no_opening_no_lid(self):
+        V, F = plate_with_holes([])
+        self.assertIsNone(sc.eyelid(V, F, self.eV, self.eF, 1))
+
 
 
 class Throat(unittest.TestCase):

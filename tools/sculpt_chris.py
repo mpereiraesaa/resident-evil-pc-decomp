@@ -55,7 +55,8 @@ OG_FACE_TEXELS = {
 # have been mapped (HAND_PAINT / GEAR_REGIONS are Chris's; the others keep the
 # welded hands and plain body until theirs are measured). "eyeR" is the
 # character's right eye (left in the image). "overlay": original gear
-# triangles of a part kept crisp over the welded body (gear_overlay).
+# triangles of a part kept crisp over the welded body (gear_overlay);
+# blink=False: no eyelids (Wesker's painted sunglasses).
 CHARACTERS = {
     "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
                    texels=OG_FACE_TEXELS, hands=True, gear=True),
@@ -70,7 +71,8 @@ CHARACTERS = {
     "em1023": dict(reference="pl03", head_mat="face", inner=(), hands=False, gear=False, texels={       # Rebecca
         "eyeR": (85, 311), "eyeL": (224, 311), "nose": (155, 390), "mouthR": (112, 452),
         "mouthL": (200, 452), "mouth": (155, 452), "chin": (155, 510), "ear": (400, 360)}),
-    "em1024": dict(reference="pl04", head_mat="face", inner=("teeth", "tang", "throat"), hands=False, gear=False, texels={       # Wesker
+    "em1024": dict(reference="pl04", head_mat="face", inner=("teeth", "tang", "throat"), hands=False, gear=False,
+                   blink=False, texels={       # Wesker (sunglasses painted over his eyes: no blinking)
         "eyeR": (70, 176), "eyeL": (175, 176), "nose": (122, 246), "mouthR": (82, 283),
         "mouthL": (165, 283), "mouth": (122, 283), "chin": (122, 351), "ear": (305, 201)}),
 }
@@ -807,22 +809,127 @@ def mouth_bag(lm, rings=8, segments=16):
 
 
 def lip_corner_weights(V, lm, n_head):
-    """How much each vertex follows the lip corners' stretch (fitted frame):
-    nothing at the mouth's middle, all at the corners, fading out across the
-    cheeks and above and below the lips; the mouth interior's attachments
-    (teeth, tongue) stay."""
+    """How much each vertex follows the lips' joints (fitted frame): all of
+    the lips between the corners, fading out across the cheeks and above
+    and below them; the mouth interior's attachments (teeth, tongue) stay.
+    The joints stretch along x about the mouth's middle - so the middle
+    keeps its place and the corners move most - and slide forward for a
+    pucker, the whole mouth together."""
     smooth = lambda m: m * m * (3 - 2 * m)
     eye_y = 0.5 * (lm["eyeR"][1] + lm["eyeL"][1])
     face_h = eye_y - lm["chin"][1]
     half = 0.5 * abs(lm["mouthL"][0] - lm["mouthR"][0])
     H = V[:n_head]
     u = np.abs(H[:, 0]) / half
-    fu = np.where(u <= 1.0, smooth(np.clip((u - 0.15) / 0.85, 0, 1)), smooth(np.clip(1.0 - (u - 1.0) / 0.9, 0, 1)))
+    fu = smooth(np.clip(1.0 - (u - 1.0) / 0.9, 0, 1))
     fy = smooth(np.clip((0.22 * face_h - np.abs(H[:, 1] - lm["mouth"][1])) / (0.12 * face_h), 0, 1))
     front = H[:, 2] > lm["mouth"][2] - 0.12 * face_h
     w = np.zeros(len(V))
     w[:n_head] = fu * fy * front
     return w
+
+
+def ray_hits(origins, d, tris):
+    """Distance along the unit direction d from each origin to the nearest
+    triangle in front of it (inf when none)."""
+    if not len(tris):
+        return np.full(len(origins), np.inf)
+    e1, e2 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    p = np.cross(d, e2)
+    det = (e1 * p).sum(1)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    sv = origins[:, None, :] - tris[None, :, 0]
+    u = (sv * p[None]).sum(2) * inv[None]
+    q = np.cross(sv, e1[None])
+    v = (q * d).sum(2) * inv[None]
+    t = (q * e2[None]).sum(2) * inv[None]
+    hit = ok[None] & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)
+    return np.where(hit, t, np.inf).min(1)
+
+
+def eyelid(V, F, eyeV, eyeF, side, rings=7, segments=12):
+    """One eye's closing lid (fitted frame: y up, z forward): a thin shell
+    on a sphere just outside the eyeball, shaped to the eye's opening (where
+    rays from the front meet the eyeball before the head surface), built
+    shut over it and then turned up about the eyeball's left-right axis to
+    rest behind the upper lid. A blink turns it back down: it slides over
+    the eyeball, never through it, and covers the opening corner to corner.
+    At rest it is turned well past the upper margin, out of sight behind the
+    brow. Returns a dict: open-state V, F (outward), the shut-state V, the
+    turn that shuts it, the eyeball centre, a point on its lower edge, the
+    opening's upper margin height and height, and the grid's rings; None
+    without an opening."""
+    sel = eyeV[:, 0] * side > 0
+    if not sel.any():
+        return None
+    ev = eyeV[sel]
+    c = ev.mean(0)
+    front = ev[(ev - c)[:, 2] > 0]
+    rc = np.linalg.norm(front - c, axis=1).max() if len(front) else np.linalg.norm(ev - c, axis=1).max()
+    rho = 1.04 * rc
+    etris = eyeV[eyeF[sel[eyeF].all(1)]]
+    htris = V[F[np.linalg.norm(V[F].mean(1) - c, axis=1) < 3.0 * rc]]
+    d = np.array([0.0, 0.0, -1.0])
+
+    def shows(xs, ys):
+        o = np.stack([xs, ys, np.full(len(xs), c[2] + 4 * rc)], 1)
+        th, te = ray_hits(o, d, htris), ray_hits(o, d, etris)
+        return np.isfinite(te) & (te < th - 1e-9)
+    ys = c[1] + np.linspace(-1.5 * rc, 1.5 * rc, 121)
+    col = shows(np.full(len(ys), c[0]), ys)
+    if not col.any():
+        return None
+    mid = np.flatnonzero(col)[np.argmin(np.abs(ys[col] - c[1]))]
+    a = b = mid
+    while a > 0 and col[a - 1]:
+        a -= 1
+    while b < len(ys) - 1 and col[b + 1]:
+        b += 1
+    xs = c[0] + np.linspace(-1.6 * rc, 1.6 * rc, 129)
+    row = shows(xs, np.full(len(xs), 0.5 * (ys[a] + ys[b])))
+    x0, x1 = (xs[row].min(), xs[row].max()) if row.sum() > 1 else (c[0] - rc, c[0] + rc)
+    el = lambda y: np.arcsin(np.clip((y - c[1]) / rho, -0.99, 0.99))
+    top, bot = el(ys[b]) + 0.08, el(ys[a]) - 0.14
+    lam0 = np.arcsin(np.clip((0.5 * (x0 + x1) - c[0]) / rho, -0.9, 0.9))
+    lamh = np.arcsin(np.clip(0.65 * (x1 - x0) / rho, 0.05, 0.99))
+    phis = np.linspace(bot, top, rings)
+    lams = np.linspace(lam0 - lamh, lam0 + lamh, segments)
+    shut = np.array([c + rho * np.array([np.sin(l) * np.cos(f), np.sin(f), np.cos(l) * np.cos(f)])
+                     for f in phis for l in lams])
+    Fc = []
+    for i in range(rings - 1):
+        for j in range(segments - 1):
+            k = i * segments + j
+            Fc += [(k, k + 1, k + segments + 1), (k, k + segments + 1, k + segments)]
+    Fc = np.array(Fc, np.int64)
+    n = np.cross(shut[Fc[:, 1]] - shut[Fc[:, 0]], shut[Fc[:, 2]] - shut[Fc[:, 0]])
+    if ((shut[Fc].mean(1) - c) * n).sum() < 0:
+        Fc = Fc[:, [0, 2, 1]]
+    turn = top - bot + 0.35                     # open: tucked well above the upper margin
+    cs, sn = np.cos(-turn), np.sin(-turn)       # lifting raises elevation: about +x, negative angle
+    r = shut - c
+    opened = c + np.stack([r[:, 0], cs * r[:, 1] - sn * r[:, 2], sn * r[:, 1] + cs * r[:, 2]], 1)
+    edge = opened[: segments].mean(0)
+    return dict(V=opened, F=Fc, shut=shut, turn=float(turn), c=c, edge=edge, top=float(ys[b]),
+                height=float(ys[b] - ys[a]), rings=rings, segments=segments)
+
+
+def paint_lid(lid, source, og_uv):
+    """An eyelid shell's corner UVs: its rows mapped, bottom to top, onto the
+    original's paint straight in front of a strip of lid skin from 0.8 to
+    1.4 opening heights above the eye's upper margin - the 1996 pages draw
+    the eye larger than the modelled opening, and nearer the margin the lid
+    took the painted eye; across, each column keeps its own x. Returns V
+    (open state), F and per-corner UVs."""
+    rings, segments = lid["rings"], lid["segments"]
+    shut = lid["shut"]
+    i = np.repeat(np.arange(rings), segments)
+    y = lid["top"] + (0.8 + 0.6 * i / (rings - 1)) * lid["height"]
+    P = np.stack([shut[:, 0], y, np.full(len(shut), lid["c"][2] + 10 * lid["height"])], 1)
+    tri, bary = source.cast(P, np.tile([0.0, 0.0, -1.0], (len(P), 1)))
+    vuv = np.einsum("ni,nic->nc", bary, og_uv[tri])
+    return lid["V"], lid["F"], vuv[lid["F"]]
 
 
 def slit_walls(V, F, upper, lower, lm, depth=0.09):
@@ -996,6 +1103,15 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
         att.append(("mouth_walls", wV, wF))
         log["mouth_slit_vertices"] = int(len(dup))
         log["mouth_wall_tris"] = int(len(wF))
+    # the eyelids (blinks): one shell per eye, behind the upper lid at rest;
+    # added after the paint with their own mapping (paint_lids)
+    eye = next((a for a in att if a[0] == "eye"), None)
+    lids = [eyelid(newV, F, eye[1], eye[2], s) for s in (-1, 1)] if eye is not None else []
+    lids = [l for l in lids if l is not None]
+    if len(lids) != 2 or not CHARACTER.get("blink", True):
+        lids = []
+    if lids:
+        log["eyelid_turn"] = float(np.mean([l["turn"] for l in lids]))
     # paint: cast along the smoothed normal onto the ORIGINAL head
     allV = [newV] + [a[1] for a in att]
     allF, off = [F], len(newV)
@@ -1024,6 +1140,7 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     jaw_w, pivot = jaw_rig(Vt, lm_og, F, len(newV))
     # the lip corners (the mouth's width)
     lip_w = lip_corner_weights(Vt, lm_og, len(newV))
+    lid_w = np.zeros(len(Vt))
     if wall_src is not None:                      # the walls move with their lip
         at = len(newV) + sum(len(aV) for name, aV, _ in att[:-1])
         jaw_w[at:at + len(wall_src)] = jaw_w[wall_src]
@@ -1031,14 +1148,31 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
     inner = np.concatenate([mouth_interior(newV, N0[:len(newV)], lm_og).astype(float)] +
                            [np.full(len(aV), float(name != "eye")) for name, aV, _ in att])
     face_h = 0.5 * (lm_og["eyeR"][1] + lm_og["eyeL"][1]) - lm_og["chin"][1]
-    Vt, Ft, uv, src, (Nt, jaw_w, inner, lip_w) = paint_mesh(
+    Vt, Ft, uv, src, (Nt, jaw_w, inner, lip_w, lid_w) = paint_mesh(
         Vt, Ft, Ns, PaintSource(og_tris, og_uv, islands), levels=3,
-        attrs=(N0, jaw_w[:, None], inner[:, None], lip_w[:, None]),
+        attrs=(N0, jaw_w[:, None], inner[:, None], lip_w[:, None], lid_w[:, None]),
         # out past the chin, within the cast's reach - only just under the
         # chin: lower down the frontmost original surface can be a collar
         lift=0.6 * face_h * ((throat > 0.5) & (Vt[:, 1] > lm_og["chin"][1] - 0.35 * face_h)))
-    jaw_w, inner, lip_w = jaw_w[:, 0], inner[:, 0], lip_w[:, 0]
+    jaw_w, inner, lip_w, lid_w = jaw_w[:, 0], inner[:, 0], lip_w[:, 0], lid_w[:, 0]
     uv = inset_uvs(uv, og_uv)
+    if lids:
+        # the lids join after the paint, mapped onto the upper lid's own paint
+        source = PaintSource(og_tris, og_uv, islands)
+        for l in lids:
+            lv, lf, luv = paint_lid(l, source, og_uv)
+            Ft = np.vstack([Ft, lf + len(Vt)])
+            uv = np.vstack([uv, luv])
+            src = np.concatenate([src, np.zeros(len(lf), src.dtype)])
+            Nt = np.vstack([Nt, proto.vertex_normals(lv, lf)])
+            Vt = np.vstack([Vt, lv])
+            jaw_w = np.concatenate([jaw_w, np.zeros(len(lv))])
+            inner = np.concatenate([inner, np.zeros(len(lv))])
+            lip_w = np.concatenate([lip_w, np.zeros(len(lv))])
+            lid_w = np.concatenate([lid_w, np.ones(len(lv))])
+        lid_turn = float(np.mean([l["turn"] for l in lids]))
+        lid_pivot = np.mean([l["c"] for l in lids], 0)
+        lid_probe = np.mean([l["edge"] for l in lids], 0)
     mouth_faces = (inner[Ft] > 0.5).all(1)
     if sealed:
         # a slit mouth's faces that span the jaw's border stretch across the
@@ -1072,29 +1206,38 @@ def sculpt_face(emd, gr, uvs, reference, log, pages=None):
         Fpsx = Fpsx[:, [0, 2, 1]]
         uv = uv[:, [0, 2, 1]]
     N = smooth_normals(Vpsx, Fpsx, hd_to_psx(Nt))
-    # the virtual joints (R1SKIN02), palette J + k: the jaw, the upper and
-    # the lower lip corners (the lower ride on the jaw)
+    # the virtual joints (R1SKIN03), palette J + k: the jaw, the upper and
+    # the lower lips (the lower ride on the jaw), the eyelids
     Jn = emd.joint_count
-    JAW, LIPS_UP, LIPS_LO = Jn, Jn + 1, Jn + 2
+    JAW, LIPS_UP, LIPS_LO, LIDS = Jn, Jn + 1, Jn + 2, Jn + 3
+    face_h = 0.5 * (lm_og["eyeR"][1] + lm_og["eyeL"][1]) - lm_og["chin"][1]
+    pucker = hd_to_psx(np.array([[0.0, 0.0, 0.08 * face_h]]))[0]     # the lips' full forward slide
     x_axis = hd_to_psx(np.array([[1.0, 0.0, 0.0]]))[0]
     mouth_c = hd_to_psx(np.array([[0.0, lm_og["mouth"][1], lm_og["mouth"][2]]]))[0]
     virtual = [dict(parent=HEAD, kind=1, pivot=hd_to_psx(pivot[None])[0], axis=x_axis,
                     probe=hd_to_psx(lm_og["chin"][None])[0]),
-               dict(parent=HEAD, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c),
-               dict(parent=JAW, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c)]
-    J, Wt = face_weights(jaw_w, lip_w, (HEAD, LIPS_UP, JAW, LIPS_LO))
+               dict(parent=HEAD, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker),
+               dict(parent=JAW, kind=2, pivot=mouth_c, axis=x_axis, probe=mouth_c, aux=pucker)]
+    if lids:
+        virtual.append(dict(parent=HEAD, kind=3, pivot=hd_to_psx(lid_pivot[None])[0], axis=x_axis,
+                            probe=hd_to_psx(lid_probe[None])[0], aux=np.array([lid_turn, 0.0, 0.0])))
+    J, Wt = face_weights(jaw_w, lip_w, lid_w, (HEAD, LIPS_UP, JAW, LIPS_LO, LIDS))
     return dict(name="face", V=Vpsx, F=Fpsx, N=N, corner_uv=uv, face_row=np.full(len(Fpsx), og_rows[0]),
                 face_elem=np.full(len(Fpsx), og_elems[0]), face_part=np.full(len(Fpsx), HEAD), J=J, W=Wt,
                 virtual=virtual)
 
 
-def face_weights(jaw_w, lip_w, joints):
-    """Per-vertex joints and weights (4 each) from the jaw and lip-corner
-    weights; `joints` = (head, upper lips, jaw, lower lips). A lip corner
-    follows the jaw as much as its lip does."""
-    j, c = np.clip(jaw_w, 0.0, 1.0), np.clip(lip_w, 0.0, 1.0)
-    W = np.stack([(1 - j) * (1 - c), (1 - j) * c, j * (1 - c), j * c], 1)
-    return np.tile(np.asarray(joints, np.int64), (len(W), 1)), W
+def face_weights(jaw_w, lip_w, lid_w, joints):
+    """Per-vertex joints and weights (4 each) from the jaw, lip and eyelid
+    weights; `joints` = (head, upper lips, jaw, lower lips, lids). A lip
+    vertex follows the jaw as much as its lip does; the lids and the mouth
+    never share a vertex, so four influences always suffice."""
+    j, c, l = (np.clip(x, 0.0, 1.0) for x in (jaw_w, lip_w, lid_w))
+    full = np.stack([(1 - j) * (1 - c) * (1 - l), (1 - j) * c * (1 - l), j * (1 - c) * (1 - l), j * c * (1 - l), l], 1)
+    order = np.argsort(-full, axis=1, kind="stable")[:, :4]
+    W = np.take_along_axis(full, order, 1)
+    W /= np.maximum(W.sum(1, keepdims=True), 1e-12)
+    return np.asarray(joints, np.int64)[order], W
 
 
 def smooth_normals(V, F, carried):

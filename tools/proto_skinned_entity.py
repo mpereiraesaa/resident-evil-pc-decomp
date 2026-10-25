@@ -1298,8 +1298,10 @@ def write_r1skin(gr, emd, path):
       per submesh: u32 part, u32 element (texture source), u32 vertices,
       u32 triangles; vertices: pos[3] normal[3] (bind PSX), uv[2] (engine
       convention), joints[4] (u8), weights[4] (float); u16 indices.
-    With virtual joints (gr["virtual"]: the sculpted jaw, lip corners and
-    eyelids) the file is 'R1SKIN02': a u32 virtual count follows the submesh
+    With virtual joints (gr["virtual"]: the sculpted jaw, lips and eyelids)
+    the file is 'R1SKIN02' ('R1SKIN03' when any joint has "aux": each joint
+    then also carries aux[3] - the lips' forward slide in the joint's frame,
+    a lid's closing angle in aux[0]): a u32 virtual count follows the submesh
     count, the virtual joints' L (their chain's real joint's) follow the
     joints', then per virtual joint u32 parent (a joint or an earlier
     virtual joint's index J + k), u32 kind (1 jaw, 2 lip corners, 3 eyelids),
@@ -1329,7 +1331,11 @@ def write_r1skin(gr, emd, path):
             moved = rotate_about(probe, pivot, axis, 0.1)
             if (moved - probe) @ down < 0:
                 axis = -axis
-        virtual.append((v["parent"], v["kind"], pivot, axis, root))
+        aux = np.zeros(3)
+        if "aux" in v:
+            # the lips' slide is a vector (into the joint's frame); a lid's is its angle
+            aux = A @ np.asarray(v["aux"], float) if v["kind"] == 2 else np.asarray(v["aux"], float)
+        virtual.append((v["parent"], v["kind"], pivot, axis, root, aux))
     subs = []
     for m in gr["meshes"]:
         for row in sorted(set(m["face_row"].tolist())):
@@ -1350,18 +1356,19 @@ def write_r1skin(gr, emd, path):
                     tri.append(remap[key])
                 index.append(tri[::-1])           # TMD winding (negative volume in PSX coords; verified in game)
             subs.append((src, verts, np.array(index, np.uint16), m))
+    v3 = any("aux" in v for v in gr.get("virtual", ()))
     with open(path, "wb") as f:
-        f.write(b"R1SKIN02" if virtual else b"R1SKIN01")
+        f.write(b"R1SKIN03" if v3 else b"R1SKIN02" if virtual else b"R1SKIN01")
         f.write(st.pack("<III", J, emd.tmd + 12, len(subs)))
         if virtual:
             f.write(st.pack("<I", len(virtual)))
         for j in range(J):
             f.write(np.asarray(L[j], "<f4").tobytes())
-        for _, _, _, _, root in virtual:
+        for _, _, _, _, root, _ in virtual:
             f.write(np.asarray(L[root], "<f4").tobytes())
-        for parent, kind, pivot, axis, _ in virtual:
+        for parent, kind, pivot, axis, _, aux in virtual:
             f.write(st.pack("<II", parent, kind))
-            f.write(np.asarray(list(pivot) + list(axis), "<f4").tobytes())
+            f.write(np.asarray(list(pivot) + list(axis) + (list(aux) if v3 else []), "<f4").tobytes())
         for (part, elem), verts, index, m in subs:
             if len(verts) > 65535:
                 raise ValueError("submesh too large")

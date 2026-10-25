@@ -127,6 +127,26 @@ class SkinFile(unittest.TestCase):
         np.testing.assert_allclose(lips[:3], A @ chin + t, atol=1e-4)    # in the head's frame
         np.testing.assert_allclose(lips[3:], A @ -x, atol=1e-6)          # a stretch keeps its axis
 
+    def test_aux_writes_version_3_with_the_slide_in_the_joint_frame(self):
+        gr, emd = self.tetra()
+        pivot = np.array([10.0, -210.0, 5.0])
+        x = np.array([1.0, 0, 0])
+        gr["virtual"] = [dict(parent=1, kind=2, pivot=pivot, axis=x, probe=pivot, aux=np.array([0.0, 0.0, 6.0])),
+                         dict(parent=1, kind=3, pivot=pivot, axis=x, probe=pivot + (0, 0, 20.0),
+                              aux=np.array([0.7, 0.0, 0.0]))]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            b = path.read_bytes()
+        self.assertEqual(b[:8], b"R1SKIN03")
+        joints, _, subs, virtual = struct.unpack_from("<IIII", b, 8)
+        L = np.frombuffer(b, "<f4", 48, 24).reshape(4, 3, 4)
+        o = 24 + 4 * 48
+        lips = np.frombuffer(b, "<f4", 9, o + 8)
+        np.testing.assert_allclose(lips[6:], L[1][:, :3] @ [0, 0, 6.0], atol=1e-5)   # a vector, turned
+        lids = np.frombuffer(b, "<f4", 9, o + 44 + 8)
+        np.testing.assert_allclose(lids[6:], [0.7, 0, 0], atol=1e-6)                 # an angle, as is
+
     def test_rotate_about_turns_right_handed_about_the_line(self):
         q = p.rotate_about(np.array([0.0, 0, 1]), np.zeros(3), np.array([1.0, 0, 0]), np.pi / 2)
         np.testing.assert_allclose(q, [0, -1, 0], atol=1e-12)

@@ -1,65 +1,43 @@
 {
-  "status": "private owner fixture occlusion hold; gate glow blocked by iron frame",
-  "owner_obj_sha256": "3ef8970add1d027a0207a69c68a30455548a1cae0e2f3b1ba1f1f8562d66f54b",
+  "status": "private source-bound trial; gate light clearance verified",
+  "owner_obj_sha256": "43039267599dc7304d8202cbbc31cb9aa3ba99f919ebac6fcdd849e779006106",
   "owner_cameras_sha256": "2d8e53bfeaf59462d7f73a2a818968e2292ad6f30f7b276945aeebc5d494e26e",
   "owner_reading_sha256": "76e1242afef030cbc785eef442d9a59a82d5900de2fc72f16ac85e93956580df",
-  "triangles": 2862,
-  "profile_sha256": "6b6dff1f2446f79e61591fc83f4bd1e063dbcad2a693769d2759012633a83357",
-  "lights_sha256": "1bcfea3d553da6d1c1145d876637381a24fd2e8cd858489ee952ef8a7fcf78b8",
+  "triangles": 2906,
+  "profile_sha256": "f412afc58c672142cc4133004f2f26fea310c9a3ae896177776b54a80beb728d",
+  "lights_sha256": "f257f733b8cabc7c4b6472547ef16e2aa6e285a2b9d890ef36da3c8ca47845ba",
   "source_proof": [
     {
-      "ref": "object.0.emitter.0",
-      "owner": "object.0",
+      "ref": "object.1.emitter.0",
+      "owner": "object.1",
       "material": "glow",
-      "source_offset": 30.0,
+      "source_offset": 28.0,
       "surface": [
-        13930.0,
-        -4050.0,
+        13708.0,
+        -4080.0,
         9600.0
       ]
     },
     {
-      "ref": "object.0.emitter.1",
-      "owner": "object.0",
+      "ref": "object.1.emitter.1",
+      "owner": "object.1",
       "material": "glow",
-      "source_offset": 30.0,
+      "source_offset": 28.0,
       "surface": [
-        13930.0,
-        -4050.0,
+        13708.0,
+        -4080.0,
         10400.0
       ]
     },
     {
-      "ref": "object.5.emitter.0",
-      "owner": "object.5",
+      "ref": "object.6.emitter.0",
+      "owner": "object.6",
       "material": "glow.red",
       "source_offset": 54.0,
       "surface": [
         3600.0,
         -3890.0,
         1946.0
-      ]
-    },
-    {
-      "ref": "object.17.emitter.0",
-      "owner": "object.17",
-      "material": "glow",
-      "source_offset": 40.0,
-      "surface": [
-        3150.0,
-        -4140.0,
-        11300.0
-      ]
-    },
-    {
-      "ref": "object.17.emitter.1",
-      "owner": "object.17",
-      "material": "glow",
-      "source_offset": 40.0,
-      "surface": [
-        4050.0,
-        -4140.0,
-        11300.0
       ]
     },
     {
@@ -70,7 +48,7 @@
       "surface": [
         3150.0,
         -4140.0,
-        4500.0
+        11300.0
       ]
     },
     {
@@ -81,12 +59,34 @@
       "surface": [
         4050.0,
         -4140.0,
-        4500.0
+        11300.0
       ]
     },
     {
       "ref": "object.19.emitter.0",
       "owner": "object.19",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        3150.0,
+        -4140.0,
+        4500.0
+      ]
+    },
+    {
+      "ref": "object.19.emitter.1",
+      "owner": "object.19",
+      "material": "glow",
+      "source_offset": 40.0,
+      "surface": [
+        4050.0,
+        -4140.0,
+        4500.0
+      ]
+    },
+    {
+      "ref": "object.20.emitter.0",
+      "owner": "object.20",
       "material": "glow",
       "source_offset": 40.0,
       "surface": [
@@ -96,8 +96,8 @@
       ]
     },
     {
-      "ref": "object.19.emitter.1",
-      "owner": "object.19",
+      "ref": "object.20.emitter.1",
+      "owner": "object.20",
       "material": "glow",
       "source_offset": 40.0,
       "surface": [
@@ -107,11 +107,11 @@
       ]
     }
   ],
-  "gate_light_occlusions": [
+  "gate_light_clearance": [
     {
       "source": [
-        13900,
-        -4050,
+        13680,
+        -4080,
         9600
       ],
       "target": [
@@ -119,19 +119,19 @@
         0,
         10000
       ],
-      "occluder": "wall.4",
-      "material": "iron",
-      "distance": 47.277692279783565,
+      "first_hit": "zone.1",
+      "material": "concrete.floor",
+      "distance": 4430.439933080339,
       "surface": [
-        13880.0,
-        -4007.368421757124,
-        9604.21052631579
+        11999.999968932378,
+        -4.547473508864641e-13,
+        10000.000005825179
       ]
     },
     {
       "source": [
-        13900,
-        -4050,
+        13680,
+        -4080,
         9600
       ],
       "target": [
@@ -139,19 +139,19 @@
         0,
         10000
       ],
-      "occluder": "wall.4",
-      "material": "iron",
-      "distance": 25.998591380145275,
+      "first_hit": "zone.1",
+      "material": "concrete.floor",
+      "distance": 6221.639822979088,
       "surface": [
-        13880.0,
-        -4033.4693873123488,
-        9601.632653171913
+        8999.999781859628,
+        0.0,
+        9999.999990910817
       ]
     },
     {
       "source": [
-        13900,
-        -4050,
+        13680,
+        -4080,
         10400
       ],
       "target": [
@@ -159,19 +159,19 @@
         0,
         10000
       ],
-      "occluder": "wall.4",
-      "material": "iron",
-      "distance": 47.277692279783565,
+      "first_hit": "zone.1",
+      "material": "concrete.floor",
+      "distance": 4430.439933080339,
       "surface": [
-        13880.0,
-        -4007.368421757124,
-        10395.78947368421
+        11999.999968932378,
+        -4.547473508864641e-13,
+        9999.999994174821
       ]
     },
     {
       "source": [
-        13900,
-        -4050,
+        13680,
+        -4080,
         10400
       ],
       "target": [
@@ -179,13 +179,13 @@
         0,
         10000
       ],
-      "occluder": "wall.4",
-      "material": "iron",
-      "distance": 25.998591380145275,
+      "first_hit": "zone.1",
+      "material": "concrete.floor",
+      "distance": 6221.639822979088,
       "surface": [
-        13880.0,
-        -4033.4693873123488,
-        10398.367346828087
+        8999.999781859628,
+        0.0,
+        10000.000009089183
       ]
     }
   ]

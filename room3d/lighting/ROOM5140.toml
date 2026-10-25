@@ -21,10 +21,10 @@ enabled = false
 enabled = false
 
 [[light]]
-ref = "object.0.emitter.0"
-fixture_ref = "object.0"
+ref = "object.1.emitter.0"
+fixture_ref = "object.1"
 kind = "panel"
-at = [13900.0, -4050.0, 9600.0]
+at = [13680.0, -4080.0, 9600.0]
 color = [0.9, 0.94, 1.0]
 intensity = 0.95
 range = 8000
@@ -32,10 +32,10 @@ radius = 90
 flicker = 0.0
 
 [[light]]
-ref = "object.0.emitter.1"
-fixture_ref = "object.0"
+ref = "object.1.emitter.1"
+fixture_ref = "object.1"
 kind = "panel"
-at = [13900.0, -4050.0, 10400.0]
+at = [13680.0, -4080.0, 10400.0]
 color = [0.9, 0.94, 1.0]
 intensity = 0.95
 range = 8000
@@ -43,8 +43,8 @@ radius = 90
 flicker = 0.0
 
 [[light]]
-ref = "object.5.emitter.0"
-fixture_ref = "object.5"
+ref = "object.6.emitter.0"
+fixture_ref = "object.6"
 kind = "panel"
 at = [3600.0, -3890.0, 2000.0]
 color = [1.0, 0.22, 0.22]
@@ -54,32 +54,10 @@ radius = 80
 flicker = 0.0
 
 [[light]]
-ref = "object.17.emitter.0"
-fixture_ref = "object.17"
-kind = "strip"
-at = [3150.0, -4100.0, 11300.0]
-color = [0.88, 0.94, 1.0]
-intensity = 0.68
-range = 6500
-radius = 100
-flicker = 0.0
-
-[[light]]
-ref = "object.17.emitter.1"
-fixture_ref = "object.17"
-kind = "strip"
-at = [4050.0, -4100.0, 11300.0]
-color = [0.88, 0.94, 1.0]
-intensity = 0.68
-range = 6500
-radius = 100
-flicker = 0.0
-
-[[light]]
 ref = "object.18.emitter.0"
 fixture_ref = "object.18"
 kind = "strip"
-at = [3150.0, -4100.0, 4500.0]
+at = [3150.0, -4100.0, 11300.0]
 color = [0.88, 0.94, 1.0]
 intensity = 0.68
 range = 6500
@@ -90,7 +68,7 @@ flicker = 0.0
 ref = "object.18.emitter.1"
 fixture_ref = "object.18"
 kind = "strip"
-at = [4050.0, -4100.0, 4500.0]
+at = [4050.0, -4100.0, 11300.0]
 color = [0.88, 0.94, 1.0]
 intensity = 0.68
 range = 6500
@@ -101,7 +79,7 @@ flicker = 0.0
 ref = "object.19.emitter.0"
 fixture_ref = "object.19"
 kind = "strip"
-at = [8550.0, -4100.0, 10000.0]
+at = [3150.0, -4100.0, 4500.0]
 color = [0.88, 0.94, 1.0]
 intensity = 0.68
 range = 6500
@@ -111,6 +89,28 @@ flicker = 0.0
 [[light]]
 ref = "object.19.emitter.1"
 fixture_ref = "object.19"
+kind = "strip"
+at = [4050.0, -4100.0, 4500.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.20.emitter.0"
+fixture_ref = "object.20"
+kind = "strip"
+at = [8550.0, -4100.0, 10000.0]
+color = [0.88, 0.94, 1.0]
+intensity = 0.68
+range = 6500
+radius = 100
+flicker = 0.0
+
+[[light]]
+ref = "object.20.emitter.1"
+fixture_ref = "object.20"
 kind = "strip"
 at = [9450.0, -4100.0, 10000.0]
 color = [0.88, 0.94, 1.0]

@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <vector>
 extern bool ModernCamera_Active(void);
+extern bool ModernCamera_Cutscene(void);
 extern bool ModernCamera_Enabled(void);
 extern void ModernCamera_Update(void);
 extern void ModernCamera_ContinueSharedModel(void);
@@ -39,7 +40,7 @@ const unsigned char* s_transitionRecord=NULL;
 bool s_transitionAccepted=false;
 Vec3 s_previousPosition={0,0,0};
 bool s_previousValid=false;
-bool Enabled() { return ModernCamera_Active(); }
+bool Enabled() { return ModernCamera_Active() && !ModernCamera_Cutscene(); }
 void Load() {
     int stage=(int)room_file_stage();
     int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;

@@ -645,6 +645,13 @@ ZOMBIE_DEFAULT = dict(hem_part=None, head=2, round_sigma=2.2, head_round=0.35, b
                       spread={9: 160, 12: 160}, rigid=(), keep=(2,), no_blend=((0, 1),))
 
 
+# Jill: her shirt's front and sides are one grey with a drawn seam between
+# them, too alike for the default contrast: split those borders as well, or
+# the welded faces flip between the two in a sawtooth along each seam
+MODEL_CONFIG["char11"] = dict(PLAYER_DEFAULT, seam_contrast=0.04)
+MODEL_CONFIG["em1021"] = MODEL_CONFIG["char11"]
+
+
 def model_config(emd):
     stem = emd.path.stem.lower()
     if stem in MODEL_CONFIG:
@@ -808,6 +815,64 @@ def split_texture_seams(V, F, face_part, face_tri, islands, colour, min_len, min
     return np.array(V, float), np.array(out, np.int64)
 
 
+def closest_points_bary(P, tris):
+    """For each point, the closest of `tris` (index) and the barycentrics of
+    the closest point on it."""
+    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
+    best_d = np.full(len(P), np.inf)
+    best_t = np.zeros(len(P), np.int64)
+    best_b = np.zeros((len(P), 3))
+    ab, ac = b - a, c - a
+    for t in range(len(tris)):
+        ap = P - a[t]
+        d00, d01, d11 = ab[t] @ ab[t], ab[t] @ ac[t], ac[t] @ ac[t]
+        den = d00 * d11 - d01 * d01
+        if den <= 1e-12:
+            continue
+        d20, d21 = ap @ ab[t], ap @ ac[t]
+        v = (d11 * d20 - d01 * d21) / den
+        w = (d00 * d21 - d01 * d20) / den
+        bary = np.stack([1 - v - w, v, w], 1)
+        # outside the triangle: clamp to it (approximately: clip and renormalise,
+        # then measure the distance of that point)
+        bary = np.clip(bary, 0.0, None)
+        bary /= np.maximum(bary.sum(1, keepdims=True), 1e-12)
+        q = bary @ tris[t]
+        d = np.linalg.norm(P - q, axis=1)
+        better = d < best_d
+        best_d[better], best_t[better], best_b[better] = d[better], t, bary[better]
+    return best_t, best_b
+
+
+def island_vertex_uvs(V, F, face_part, face_tri, part_tris, uvs, islands):
+    """Per face, its three corners' UVs from one UV per (vertex, texture
+    island): the vertex's closest point on the island's original triangles
+    that share the source's texture row and element. None for faces whose
+    island holds no such triangles."""
+    groups = {}
+    for f in range(len(F)):
+        j, t = int(face_part[f]), int(face_tri[f])
+        if uvs[j] is None or uvs[j][t] is None:
+            continue
+        e, _, row = uvs[j][t]
+        groups.setdefault((j, islands[j][t], e, row), []).append(f)
+    out = [None] * len(F)
+    for (j, isl, e, row), faces in groups.items():
+        members = [t for t in range(len(part_tris[j]))
+                   if islands[j][t] == isl and uvs[j][t] is not None and uvs[j][t][0] == e and uvs[j][t][2] == row]
+        if not members:
+            continue
+        faces = np.array(faces)
+        verts = np.unique(F[faces].ravel())
+        t_idx, bary = closest_points_bary(V[verts], part_tris[j][members])
+        uv3 = np.array([uvs[j][members[k]][1] for k in range(len(members))])
+        vuv = np.einsum("ni,nic->nc", bary, uv3[t_idx])
+        lookup = dict(zip(verts.tolist(), range(len(verts))))
+        for f in faces:
+            out[f] = np.array([vuv[lookup[int(v)]] for v in F[f]])
+    return out
+
+
 def clean_texture_sources(fc, fn, area, face_part, face_tri, part_tris, uvs, islands, radius=28.0, passes=3):
     """A face whose source sits on another texture island than most of the
     surface around it (a stray shirt texel on a shoulder pad, the ragged
@@ -942,7 +1007,7 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     part_trees = [cKDTree(samp_P[samp_part == j]) if j in skinned else None for j in range(emd.joint_count)]
     islands = {j: uv_islands_of(uvs, j) for j in skinned if uvs[j] is not None}
     colour = island_colours(uvs, islands, tex, rows)
-    contrast = 0.15 * float(tex[..., :3].max())
+    contrast = cfg.get("seam_contrast", 0.15) * float(tex[..., :3].max())
     out_meshes = []
     for name, V, F in meshes:
         # Texture sources, then the faces along a texture border are split and
@@ -1018,12 +1083,23 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
             V, F = split_texture_seams(V, F, face_part, face_tri, islands, colour, 0.6 * h, contrast)
         N = vertex_normals(V, F)
         clean_texture_sources(fc, fn, face_area, face_part, face_tri, part_tris, uvs, islands)
-        # per-corner engine UV: each corner projected along the face normal onto
-        # the source triangle's plane, clamped inside it (stays in its island)
+        # per-corner engine UV. A vertex takes one UV per texture island: its
+        # closest point on that island's original triangles, so the faces
+        # around it share it and the paint runs on unbroken where the
+        # original's box turns a corner (projected per face onto each source
+        # triangle's own plane, neighbours on the two sides of a crease
+        # jumped apart in a sawtooth). A source without a usable island
+        # falls back to that per-face projection.
         corner_uv = np.zeros((len(F), 3, 2))
         face_row = np.zeros(len(F), np.int64)
         face_elem = np.zeros(len(F), np.int64)
+        island_uv = island_vertex_uvs(V, F, face_part, face_tri, part_tris, uvs, islands)
         for f in range(len(F)):
+            if island_uv[f] is not None:
+                e, _, row = uvs[face_part[f]][face_tri[f]]
+                corner_uv[f] = island_uv[f]
+                face_row[f], face_elem[f] = row, e
+                continue
             j, t = face_part[f], face_tri[f]
             e, uv3, row = uvs[j][t]
             q = part_tris[j][t]
@@ -1119,9 +1195,12 @@ def loop_subdivide(V, F, crease_deg=38.0):
     return np.array(pts), np.array(out, np.int64)
 
 
-def keep_part_mesh(emd, j, tris, uv_rows):
-    """An original part kept as it is (exact per-triangle UVs), smoothed by one
-    crease-preserving Loop subdivision; fully weighted to its own joint."""
+def keep_part_mesh(emd, j, tris, uv_rows, levels=1, crease_deg=38.0):
+    """An original part kept as it is (exact per-triangle UVs), smoothed by
+    crease-preserving Loop subdivision (`levels` steps; edges sharper than
+    crease_deg stay crisp); fully weighted to its own joint. Every new
+    triangle keeps its parent's texture mapping, so the paint is exactly the
+    original's."""
     part = emd.parts[j]
     V0 = np.vstack([tris[t] for t in range(len(tris))]).reshape(-1, 3)
     # weld the corner positions back into shared vertices (bind pose)
@@ -1144,19 +1223,104 @@ def keep_part_mesh(emd, j, tris, uv_rows):
     if vol < 0:                                   # to the outward order the writer expects
         Fw = Fw[:, [0, 2, 1]]
         uv = uv[:, [0, 2, 1]]
-    V2, F2 = loop_subdivide(Vw, Fw)
-    uv2 = []
-    for (a, b, cc) in uv:
-        ab, bc, ca = (a + b) / 2, (b + cc) / 2, (cc + a) / 2
-        uv2 += [(a, ab, ca), (ab, b, bc), (ca, bc, cc), (ab, bc, ca)]
-    uv2 = np.array(uv2)
+    V2, F2, uv2 = Vw, Fw, uv
+    for _ in range(levels):
+        V2, F2 = loop_subdivide(V2, F2, crease_deg)
+        nxt = []
+        for (a, b, cc) in uv2:
+            ab, bc, ca = (a + b) / 2, (b + cc) / 2, (cc + a) / 2
+            nxt += [(a, ab, ca), (ab, b, bc), (ca, bc, cc), (ab, bc, ca)]
+        uv2 = np.array(nxt)
+    rows = np.repeat(rows, 4 ** levels)
+    elems = np.repeat(elems, 4 ** levels)
     N = vertex_normals(V2, F2)
     J = np.zeros((len(V2), 4), np.int64)
     J[:, 0] = j
     W = np.zeros((len(V2), 4))
     W[:, 0] = 1.0
-    return dict(name=f"part{j}", V=V2, F=F2, N=N, corner_uv=uv2, face_row=np.repeat(rows, 4),
-                face_elem=np.repeat(elems, 4), face_part=np.full(len(F2), j), J=J, W=W)
+    return dict(name=f"part{j}", V=V2, F=F2, N=N, corner_uv=uv2, face_row=rows,
+                face_elem=elems, face_part=np.full(len(F2), j), J=J, W=W)
+
+
+def read_r1mesh(path):
+    """An installed rigid part replacement (R1MESH01, as sculpt_chris's
+    write_r1mesh writes it): per element its vertices in the part's local
+    PSX frame, their normals and engine UVs, and its faces in outward order
+    (the file keeps TMD order: reversed)."""
+    b = Path(path).read_bytes()
+    magic, _, elements = struct.unpack_from("<8sII", b, 0)
+    if magic != b"R1MESH01":
+        raise ValueError(f"{path}: not an R1MESH01 file")
+    o, out = 16, []
+    flip = np.array([1.0, -1.0, 1.0])
+    for _ in range(elements):
+        nv, nt = struct.unpack_from("<II", b, o)
+        o += 8
+        v = np.frombuffer(b, "<f4", nv * 11, o).reshape(nv, 11).astype(float)
+        o += nv * 44
+        F = np.frombuffer(b, "<u2", nt * 3, o).reshape(nt, 3).astype(np.int64)[:, ::-1]
+        o += nt * 6
+        out.append((v[:, :3] * flip, v[:, 3:6] * flip, v[:, 9:11], F))
+    if o != len(b):
+        raise ValueError(f"{path}: {len(b) - o} trailing bytes")
+    return out
+
+
+def installed_part_mesh(emd, j, R, T, path, uv_rows):
+    """Part j as the installed rigid replacement draws it (read_r1mesh):
+    the same vertices, normals and UVs in the bind pose, fully on joint j.
+    Each element takes the texture row the original part's faces on that
+    element use."""
+    elements = read_r1mesh(path)
+    by_elem = {}
+    for elem, _, row in uv_rows:
+        by_elem.setdefault(elem, []).append(row)
+    common = max((r for rows in by_elem.values() for r in rows), key=[r for rows in by_elem.values() for r in rows].count)
+    Vs, Ns, Fs, uvs, fe, fr, n = [], [], [], [], [], [], 0
+    for e, (V, N, uv, F) in enumerate(elements):
+        Vs.append(V @ R[j].T + T[j])
+        Ns.append(N @ R[j].T)
+        Fs.append(F + n)
+        uvs.append(uv[F])
+        rows = by_elem.get(e)
+        fe.append(np.full(len(F), e))
+        fr.append(np.full(len(F), max(set(rows), key=rows.count) if rows else common))
+        n += len(V)
+    V, N, F = np.vstack(Vs), np.vstack(Ns), np.vstack(Fs)
+    J = np.zeros((len(V), 4), np.int64)
+    J[:, 0] = j
+    W = np.zeros((len(V), 4))
+    W[:, 0] = 1.0
+    return dict(name=f"part{j}", V=V, F=F, N=N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12),
+                corner_uv=np.vstack(uvs), face_row=np.concatenate(fr), face_elem=np.concatenate(fe),
+                face_part=np.full(len(F), j), J=J, W=W)
+
+
+def build_smooth_parts(emd, export_dir, levels=2, crease_deg=50.0, spread=160.0, parts_dir=None):
+    """The game-ready body as the original's own parts: each as the
+    installed rigid replacement in parts_dir draws it (installed_part_mesh:
+    the refined, sculpted parts the game shows without skinning), else
+    subdivided here (keep_part_mesh): its silhouette rounded, hard edges
+    (pads, cuffs, boot rims) crisp, its paint exactly the original's -
+    nothing welded or re-projected, so no texture border can turn ragged.
+    Parts move rigidly on their joints as in 1996. Same layout as
+    build_game_ready."""
+    cfg = model_config(emd)
+    uvs = engine_uvs(emd, export_dir)
+    brot = bind_rotations(emd, cfg.get("spread", spread))
+    R, T = pose(emd, bind_root(emd), brot)
+    rigid = set(cfg.get("rigid", ())) | {j for j in range(emd.joint_count) if uvs[j] is None}
+    meshes = []
+    for j in range(emd.joint_count):
+        if j in rigid or not len(emd.parts[j]["F"]):
+            continue
+        installed = Path(parts_dir) / f"{emd.path.stem.lower()}_{emd.tmd + 12 + j * 28:08x}.r1mesh" if parts_dir else None
+        if installed is not None and installed.exists():
+            meshes.append(installed_part_mesh(emd, j, R, T, installed, uvs[j]))
+            continue
+        tris = (emd.parts[j]["V"] @ R[j].T + T[j])[emd.parts[j]["F"]]
+        meshes.append(keep_part_mesh(emd, j, tris, uvs[j], levels, crease_deg))
+    return dict(meshes=meshes, bindR=R, bindT=T, bind_rot=brot, config=dict(cfg, body="smooth_parts"))
 
 
 def game_ready_item(gr, R, T, rows, clay_colour=None):
@@ -1186,6 +1350,10 @@ def rotate_about(p, pivot, axis, angle):
     return pivot + v * c + np.cross(axis, v) * s_ + axis * (axis @ v) * (1 - c)
 
 
+# the engine's loader limit (SkinnedEntity.cpp)
+MAX_SUBMESHES = 64
+
+
 def write_r1skin(gr, emd, path):
     """Binary skinned replacement for the engine (little endian):
       'R1SKIN01', u32 joints, u32 tmd_table_offset (file offset of the TMD
@@ -1195,11 +1363,17 @@ def write_r1skin(gr, emd, path):
       per submesh: u32 part, u32 element (texture source), u32 vertices,
       u32 triangles; vertices: pos[3] normal[3] (bind PSX), uv[2] (engine
       convention), joints[4] (u8), weights[4] (float); u16 indices.
-    With virtual joints (gr["virtual"]: the sculpted jaw) the file is
-    'R1SKIN02': a u32 virtual count follows the submesh count, the virtual
-    joints' L (their parent's) follow the joints', then per virtual joint u32
-    parent, u32 kind, pivot[3], axis[3] in the parent's engine-local frame,
-    the axis turned so a positive angle moves the probe (the chin) down.
+    With virtual joints (gr["virtual"]: the sculpted jaw, lips and eyelids)
+    the file is 'R1SKIN02' ('R1SKIN03' when any joint has "aux": each joint
+    then also carries aux[3] - the lips' forward slide in the joint's frame,
+    a lid's closing angle in aux[0]): a u32 virtual count follows the submesh
+    count, the virtual joints' L (their chain's real joint's) follow the
+    joints', then per virtual joint u32 parent (a joint or an earlier
+    virtual joint's index J + k), u32 kind (1 jaw, 2 lip corners, 3 eyelids,
+    4 eyelid curtains: built shut, stretched along the axis by the closure),
+    pivot[3], axis[3] in that real joint's engine-local frame; a hinge's axis
+    is turned so a positive angle moves its probe (the chin, the upper lid's
+    margin) down.
     Virtual joint k is joint index J + k in the vertex weights."""
     import struct as st
     J = emd.joint_count
@@ -1209,16 +1383,25 @@ def write_r1skin(gr, emd, path):
         Rj, Tj = gr["bindR"][j], gr["bindT"][j]
         A = Fm @ Rj.T
         L.append(np.hstack([A, (-A @ Tj)[:, None]]))
-    virtual = []
+    virtual, roots = [], []
     for v in gr.get("virtual", ()):
-        A, b = L[v["parent"]][:, :3], L[v["parent"]][:, 3]
+        # a virtual joint may ride on an earlier one (the lower lip corners
+        # on the jaw); its frame is that chain's real joint's
+        root = v["parent"] if v["parent"] < J else roots[v["parent"] - J]
+        roots.append(root)
+        A, b = L[root][:, :3], L[root][:, 3]
         pivot, axis, probe = A @ v["pivot"] + b, A @ v["axis"], A @ v["probe"] + b
         axis = axis / np.linalg.norm(axis)
-        down = A @ np.array([0.0, 1.0, 0.0])        # PSX y points down
-        moved = rotate_about(probe, pivot, axis, 0.1)
-        if (moved - probe) @ down < 0:
-            axis = -axis
-        virtual.append((v["parent"], v["kind"], pivot, axis))
+        if v["kind"] in (1, 3):                     # hinges; lips and curtains stretch either way
+            down = A @ np.array([0.0, 1.0, 0.0])    # PSX y points down
+            moved = rotate_about(probe, pivot, axis, 0.1)
+            if (moved - probe) @ down < 0:
+                axis = -axis
+        aux = np.zeros(3)
+        if "aux" in v:
+            # the lips' slide is a vector (into the joint's frame); a lid's is its angle
+            aux = A @ np.asarray(v["aux"], float) if v["kind"] == 2 else np.asarray(v["aux"], float)
+        virtual.append((v["parent"], v["kind"], pivot, axis, root, aux))
     subs = []
     for m in gr["meshes"]:
         for row in sorted(set(m["face_row"].tolist())):
@@ -1239,18 +1422,21 @@ def write_r1skin(gr, emd, path):
                     tri.append(remap[key])
                 index.append(tri[::-1])           # TMD winding (negative volume in PSX coords; verified in game)
             subs.append((src, verts, np.array(index, np.uint16), m))
+    if len(subs) > MAX_SUBMESHES:
+        raise ValueError(f"{len(subs)} submeshes: the engine loads at most {MAX_SUBMESHES}")
+    v3 = any("aux" in v for v in gr.get("virtual", ()))
     with open(path, "wb") as f:
-        f.write(b"R1SKIN02" if virtual else b"R1SKIN01")
+        f.write(b"R1SKIN03" if v3 else b"R1SKIN02" if virtual else b"R1SKIN01")
         f.write(st.pack("<III", J, emd.tmd + 12, len(subs)))
         if virtual:
             f.write(st.pack("<I", len(virtual)))
         for j in range(J):
             f.write(np.asarray(L[j], "<f4").tobytes())
-        for parent, _, _, _ in virtual:
-            f.write(np.asarray(L[parent], "<f4").tobytes())
-        for parent, kind, pivot, axis in virtual:
+        for _, _, _, _, root, _ in virtual:
+            f.write(np.asarray(L[root], "<f4").tobytes())
+        for parent, kind, pivot, axis, _, aux in virtual:
             f.write(st.pack("<II", parent, kind))
-            f.write(np.asarray(list(pivot) + list(axis), "<f4").tobytes())
+            f.write(np.asarray(list(pivot) + list(axis) + (list(aux) if v3 else []), "<f4").tobytes())
         for (part, elem), verts, index, m in subs:
             if len(verts) > 65535:
                 raise ValueError("submesh too large")
@@ -1387,7 +1573,9 @@ def run_gameready(emd, out, tex, rows, args):
     if cache.exists() and not args.rebuild:
         gr = pickle.loads(cache.read_bytes())
     else:
-        gr = build_game_ready(emd, tex, rows, args.engine_export, h=args.voxel)
+        gr = (build_smooth_parts(emd, args.engine_export, levels=args.levels, parts_dir=args.parts_dir)
+              if args.body == "smooth"
+              else build_game_ready(emd, tex, rows, args.engine_export, h=args.voxel))
         cache.write_bytes(pickle.dumps(gr))
     info = write_r1skin(gr, emd, out / f"{stem}.r1skin")
     tris = sum(len(m["F"]) for m in gr["meshes"])
@@ -1458,6 +1646,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--stage", default="all", choices=("rigid", "all", "gameready"))
     ap.add_argument("--voxel", type=float, default=10.0)
+    ap.add_argument("--body", default="weld", choices=("weld", "smooth"),
+                    help="weld: one remeshed skin (build_game_ready); smooth: the original parts subdivided")
+    ap.add_argument("--levels", type=int, default=2, help="subdivision steps for --body smooth")
+    ap.add_argument("--parts-dir", help="installed rigid replacements (.r1mesh) the smooth body takes its parts from")
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--engine-export", help="RE1_ENTITY_OBJ_EXPORT_DIR output (stage source) for this model")
     ap.add_argument("--walk-clip", type=int, default=5)

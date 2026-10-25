@@ -24,6 +24,12 @@ class MansionLightingTests(unittest.TestCase):
  def test_unknown_override_rejected(self):
   p=self.base();p['override']={'sconce.99':dict(intensity=1)}
   with self.assertRaisesRegex(ValueError,'unknown fixture'):calibrate(p,[])
+ def test_static_shadow_override_targets_one_fixture(self):
+  p=self.base();p['override']={'sconce.1':dict(static_shadow=False)}
+  src=[dict(ref=f'sconce.{i}',kind='sconce',at=[i*100,-4000,1000],color=[1,1,1],strength=.3,reach=9000) for i in range(2)]
+  lights=calibrate(p,src)
+  self.assertEqual([x['static_shadow'] for x in lights],[True,False])
+  self.assertEqual([x for x in encode_resolved(p,lights).splitlines() if x.startswith('static_shadow ')],['static_shadow 1 0'])
  def test_storey_translation_does_not_change_other_fields(self):
   p=self.base();light=dict(at=[100,-4000,1000],range=6000,color=[1,.7,.4],intensity=2,radius=80)
   a=encode_resolved(p,[light]);p['shift_y']=6800;b=encode_resolved(p,[light])

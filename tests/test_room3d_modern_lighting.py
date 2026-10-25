@@ -16,6 +16,13 @@ class ModernRigTests(unittest.TestCase):
  def test_spot_direction_normalized(self):
   p=self.profile();p['light']=[dict(at=[0,0,0],color=[.2,.4,.8],range=10000,intensity=2,radius=100,direction=[0,0,-2],cone=.5)]
   self.assertIn('spot 0 0 0 -1 0.5',encode(p,{}))
+ def test_static_shadow_opt_out_is_explicit(self):
+  p=self.profile();p['light']=[dict(at=[0,0,0],color=[1,1,1],range=10000,intensity=2,radius=80)]
+  self.assertNotIn('static_shadow',encode(p,{}))
+  p['light'][0]['static_shadow']=False
+  self.assertIn('static_shadow 0 0',encode(p,{}))
+  p['light'][0]['static_shadow']='false'
+  with self.assertRaisesRegex(ValueError,'static_shadow'):encode(p,{})
  def test_camera_light_state_targets_fixture_samples(self):
   p=self.profile()
   p['light']=[dict(ref=f'strip.{i}',fixture_ref='strip',at=[i*100,0,0],

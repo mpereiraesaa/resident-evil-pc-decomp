@@ -4,8 +4,10 @@
 Per model (CAST below) it runs, in order:
   export    the game's own per-part OBJ export (model viewer with
             RE1_ENTITY_OBJ_EXPORT_DIR; wine, one GPU lease per model)
-  gameready the welded, skinned body (tools/proto_skinned_entity.py)
-  shape     the HD body shape (tools/body_shape_transfer.py; women only)
+  gameready the skinned body (tools/proto_skinned_entity.py): --body smooth
+            (default) keeps the original parts, subdivided, with their own
+            paint; --body weld remeshes them into one skin
+  shape     the HD body shape (tools/body_shape_transfer.py; women, weld only)
   sculpt    the modelled face (tools/sculpt_chris.py; the S.T.A.R.S.)
   install   copy the final .r1skin (and Chris's hand/weapon meshes) into an
             RE1_HD_MODELS_DIR folder
@@ -110,6 +112,7 @@ def main():
     ap.add_argument("--exe", type=Path, default=REPO / "build/windows-cross/residentevil.exe")
     ap.add_argument("--prefix", type=Path, default=ROOT / "build/wine-prefix-sculpt")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--body", default="smooth", choices=("smooth", "weld"))
     args = ap.parse_args()
     bad = set(args.models) - set(CAST)
     if bad:
@@ -128,8 +131,11 @@ def main():
         shaped = d / f"{st}-shaped.pkl"
         if "gameready" in args.stages and (args.force or not gameready.exists()):
             run(software("proto_skinned_entity.py", "--emd", emd_path, "--out", d, "--stage", "gameready",
-                         "--engine-export", work / "export", *(["--rebuild"] if args.force else [])), d / "gameready.log")
-        if "shape" in args.stages and materials and (args.force or not shaped.exists()):
+                         "--engine-export", work / "export", "--body", args.body, "--parts-dir", args.install_dir,
+                         *(["--rebuild"] if args.force else [])), d / "gameready.log")
+        if args.body == "smooth" and shaped.exists():
+            shaped.unlink()                       # a welded body's shape does not fit the parts
+        if "shape" in args.stages and materials and args.body == "weld" and (args.force or not shaped.exists()):
             run(software("body_shape_transfer.py", "--emd", emd_path, "--gameready", gameready, "--reference", glb,
                          "--materials", *materials, "--bust", str(shape["bust"]), "--buttocks", str(shape["buttocks"]),
                          "--out", shaped, "--preview", d / f"{st}-shape.png", "--pages", ROOT / "mods/latino"),

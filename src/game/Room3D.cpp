@@ -684,7 +684,9 @@ void LoadMaterialTextures(const std::string& objDirectory,
     // Bound peak decoder memory on the 32-bit process; leave CPU capacity for
     // the original game loop, audio and static-light worker.
     const unsigned int cores=std::thread::hardware_concurrency();
-    const size_t workers=std::max(1u,std::min(4u,cores?cores/2:2u));
+    // Cold previews can decode 4K PNGs before their disk thumbnails exist.
+    // Two concurrent decoders keep that temporary memory bounded in 32 bits.
+    const size_t workers=std::max(1u,std::min(2u,cores?cores/2:2u));
     std::string cacheDirectory;char directory[1024];
     const char* enabled=std::getenv("RE1_TEXTURE_CACHE");
     if(!(enabled && enabled[0]=='0')){
@@ -709,8 +711,7 @@ void LoadMaterialTextures(const std::string& objDirectory,
         Material& m=(*materials)[jobs[i].material];
         if(decoded.rgba.empty() || decoded.reduced)streams.push_back({(unsigned int)jobs[i].material,jobs[i].path,cacheDirectory});
         if(decoded.rgba.empty()){
-            // Missing/stale caches are prepared off thread. A white 1x1 texture
-            // keeps material/vertex color semantics until full pixels arrive.
+            // Invalid/missing PNGs still retain material/vertex color semantics.
             decoded.rgba.assign(4,255);decoded.width=decoded.height=1;
         }
         hits+=decoded.cached?1:0;readMs+=decoded.readMs;decodeMs+=decoded.decodeMs;

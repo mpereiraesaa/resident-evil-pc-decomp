@@ -1,0 +1,429 @@
+{
+  "status": "private source binding; native visual/performance gate open",
+  "owner_commit": "6cfec7aa",
+  "owner_obj_sha256": "a5b5021c92de00070576b4cdbe7f315e0bc0ec3de2bf6708b33646ea0413ec6b",
+  "profile_sha256": "e702c467d1770e2d003e3f2a6f8bd0b06b93c76af143de2d0ebfe245784bfb39",
+  "lights_sha256": "23761f6c6892208bfa64ad73aa8332b0cecb6460032c206acbaa6adf3b47b4c9",
+  "physical_fixtures": 17,
+  "exported_samples": 34,
+  "exposed_tube_samples": [
+    {
+      "ref": "object.34.sample.0",
+      "fixture_ref": "object.34",
+      "at": [
+        8945,
+        -4990,
+        30470
+      ],
+      "inward_first_hit": {
+        "owner": "object.34",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.12",
+        "material": "flatart.5",
+        "distance": 6670.0
+      }
+    },
+    {
+      "ref": "object.34.sample.1",
+      "fixture_ref": "object.34",
+      "at": [
+        9435,
+        -4990,
+        30470
+      ],
+      "inward_first_hit": {
+        "owner": "object.34",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.12",
+        "material": "flatart.5",
+        "distance": 6670.0
+      }
+    },
+    {
+      "ref": "object.40.sample.0",
+      "fixture_ref": "object.40",
+      "at": [
+        12965,
+        -4990,
+        30470
+      ],
+      "inward_first_hit": {
+        "owner": "object.40",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.12",
+        "material": "flatart.5",
+        "distance": 6670.0
+      }
+    },
+    {
+      "ref": "object.40.sample.1",
+      "fixture_ref": "object.40",
+      "at": [
+        13455,
+        -4990,
+        30470
+      ],
+      "inward_first_hit": {
+        "owner": "object.40",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.12",
+        "material": "flatart.5",
+        "distance": 6670.0
+      }
+    },
+    {
+      "ref": "object.46.sample.0",
+      "fixture_ref": "object.46",
+      "at": [
+        16985,
+        -4990,
+        30470
+      ],
+      "inward_first_hit": {
+        "owner": "object.46",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.12",
+        "material": "flatart.5",
+        "distance": 6670.0
+      }
+    },
+    {
+      "ref": "object.46.sample.1",
+      "fixture_ref": "object.46",
+      "at": [
+        17475,
+        -4990,
+        30470
+      ],
+      "inward_first_hit": {
+        "owner": "object.46",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.12",
+        "material": "flatart.5",
+        "distance": 6670.0
+      }
+    },
+    {
+      "ref": "object.52.sample.0",
+      "fixture_ref": "object.52",
+      "at": [
+        8205,
+        -4930,
+        2362
+      ],
+      "inward_first_hit": {
+        "owner": "object.52",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.1",
+        "material": "flatart.4",
+        "distance": 6538.0
+      }
+    },
+    {
+      "ref": "object.52.sample.1",
+      "fixture_ref": "object.52",
+      "at": [
+        8695,
+        -4930,
+        2362
+      ],
+      "inward_first_hit": {
+        "owner": "object.52",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.1",
+        "material": "flatart.4",
+        "distance": 6538.0
+      }
+    },
+    {
+      "ref": "object.58.sample.0",
+      "fixture_ref": "object.58",
+      "at": [
+        13925,
+        -4930,
+        2362
+      ],
+      "inward_first_hit": {
+        "owner": "object.58",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.1",
+        "material": "flatart.4",
+        "distance": 6538.0
+      }
+    },
+    {
+      "ref": "object.58.sample.1",
+      "fixture_ref": "object.58",
+      "at": [
+        14415,
+        -4930,
+        2362
+      ],
+      "inward_first_hit": {
+        "owner": "object.58",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.1",
+        "material": "flatart.4",
+        "distance": 6538.0
+      }
+    },
+    {
+      "ref": "object.64.sample.0",
+      "fixture_ref": "object.64",
+      "at": [
+        19705,
+        -4930,
+        2362
+      ],
+      "inward_first_hit": {
+        "owner": "object.64",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.1",
+        "material": "flatart.4",
+        "distance": 6538.0
+      }
+    },
+    {
+      "ref": "object.64.sample.1",
+      "fixture_ref": "object.64",
+      "at": [
+        20195,
+        -4930,
+        2362
+      ],
+      "inward_first_hit": {
+        "owner": "object.64",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "object.1",
+        "material": "flatart.4",
+        "distance": 6538.0
+      }
+    },
+    {
+      "ref": "object.70.sample.0",
+      "fixture_ref": "object.70",
+      "at": [
+        2290,
+        -4950,
+        8967
+      ],
+      "inward_first_hit": {
+        "owner": "object.70",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.70.sample.1",
+      "fixture_ref": "object.70",
+      "at": [
+        2290,
+        -4950,
+        9457
+      ],
+      "inward_first_hit": {
+        "owner": "object.70",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.76.sample.0",
+      "fixture_ref": "object.76",
+      "at": [
+        2290,
+        -4950,
+        13165
+      ],
+      "inward_first_hit": {
+        "owner": "object.76",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.76.sample.1",
+      "fixture_ref": "object.76",
+      "at": [
+        2290,
+        -4950,
+        13655
+      ],
+      "inward_first_hit": {
+        "owner": "object.76",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.82.sample.0",
+      "fixture_ref": "object.82",
+      "at": [
+        2290,
+        -4950,
+        17209
+      ],
+      "inward_first_hit": {
+        "owner": "object.82",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.82.sample.1",
+      "fixture_ref": "object.82",
+      "at": [
+        2290,
+        -4950,
+        17699
+      ],
+      "inward_first_hit": {
+        "owner": "object.82",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.88.sample.0",
+      "fixture_ref": "object.88",
+      "at": [
+        2290,
+        -4950,
+        21367
+      ],
+      "inward_first_hit": {
+        "owner": "object.88",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.88.sample.1",
+      "fixture_ref": "object.88",
+      "at": [
+        2290,
+        -4950,
+        21857
+      ],
+      "inward_first_hit": {
+        "owner": "object.88",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.6",
+        "material": "concrete.raw",
+        "distance": 3938.0
+      }
+    },
+    {
+      "ref": "object.94.sample.0",
+      "fixture_ref": "object.94",
+      "at": [
+        2290,
+        -4950,
+        25676
+      ],
+      "inward_first_hit": {
+        "owner": "object.94",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.10",
+        "material": "concrete.raw",
+        "distance": 28040.0
+      }
+    },
+    {
+      "ref": "object.94.sample.1",
+      "fixture_ref": "object.94",
+      "at": [
+        2290,
+        -4950,
+        26166
+      ],
+      "inward_first_hit": {
+        "owner": "object.94",
+        "material": "glow.lamp",
+        "distance": 18.0
+      },
+      "outward_first_hit": {
+        "owner": "wall.10",
+        "material": "concrete.raw",
+        "distance": 28040.0
+      }
+    }
+  ]
+}

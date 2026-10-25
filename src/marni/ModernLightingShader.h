@@ -49,6 +49,9 @@ F3 mlCubeRay(float face,F2 uv){F2 v=uv*2.0-1.0;F3 ray;
  else if(face<2.5)ray=F3(v.x,1,-v.y);else if(face<3.5)ray=F3(v.x,-1,v.y);
  else if(face<4.5)ray=F3(v.x,v.y,1);else ray=F3(-v.x,v.y,-1);return normalize(ray);}
 float mlVisibilitySurface(F3 p,F3 n,int l) {
+ // A shadowless fixture keeps its direct light and dynamic actor shadows, but
+ // avoids four static depth samples for every shaded receiver.
+ if(mlShape[l].w<-.5)return 1.0;
  F3 d=p-mlPos[l].xyz;float r=length(d);F3 a=max(abs(d),F3(.001,.001,.001));float face=0.0;F2 uv=F2(0,0);
  if(a.x>=a.y && a.x>=a.z){if(d.x>0.0){face=0.0;uv=F2(-d.z,d.y)/a.x;}else{face=1.0;uv=F2(d.z,d.y)/a.x;}}
  else if(a.y>=a.z){if(d.y>0.0){face=2.0;uv=F2(d.x,-d.z)/a.y;}else{face=3.0;uv=F2(d.x,d.z)/a.y;}}

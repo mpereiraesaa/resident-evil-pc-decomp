@@ -1,8 +1,8 @@
 {
-  "status": "private source-bound core and ceiling trial; native review and owner publication open",
+  "status": "source-bound and native-reviewed; installation recorded separately",
   "owner_obj_sha256": "a5c72a3650a7ea1a95d580b039a334f0d266ea7202b2f1a12d1cec82910cf862",
   "owner_cameras_sha256": "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32",
-  "owner_reading_sha256": "030b14b9e95f9cfbaa8fd560a36a4b6a7e3d966931c5a4d7887c66ae99dd64db",
+  "owner_reading_sha256": "f6c9bf82f01bd444a2bef4ea11b11800de55c8499c565c36f9c7a8f69ff387a3",
   "profile_sha256": "0701134f31302820058540b631be65f9be1ed375ad0300ee534b15b114a44c17",
   "lights_sha256": "dd518d0d6f6c721f2c5a42957829474f8e227494d6d31804dbb90be1c850ae74",
   "source_proof": [

@@ -22,7 +22,7 @@ from room3d_mansion_lighting import collect_sources, export_profile, profile_pat
 
 OBJ_SHA = "a5c72a3650a7ea1a95d580b039a334f0d266ea7202b2f1a12d1cec82910cf862"
 CAMERAS_SHA = "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32"
-READING_SHA = "030b14b9e95f9cfbaa8fd560a36a4b6a7e3d966931c5a4d7887c66ae99dd64db"
+READING_SHA = "f6c9bf82f01bd444a2bef4ea11b11800de55c8499c565c36f9c7a8f69ff387a3"
 
 
 def sha(path):
@@ -133,7 +133,7 @@ def main():
         assert result["exported_lights"] == 27
     rig = lab / "rebake-v2/built/room5130/room5130.lights"
     assert sha(rig) == sha(lab / "rebake-v2/built/room5131/room5131.lights")
-    receipt = dict(status="private source-bound core and ceiling trial; native review and owner publication open",
+    receipt = dict(status="source-bound and native-reviewed; installation recorded separately",
                    owner_obj_sha256=OBJ_SHA, owner_cameras_sha256=CAMERAS_SHA,
                    owner_reading_sha256=READING_SHA, profile_sha256=sha(profile),
                    lights_sha256=sha(rig), source_proof=proof,

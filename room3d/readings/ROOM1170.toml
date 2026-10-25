@@ -5,12 +5,13 @@
 # walls stand 200-500 outside the blocks. Brown plaster over an ornamented
 # olive dado, red planks. The paintings hang leaning on the central wall's
 # faces and are carried flat by them. A small dark hatch sits high on the
-# west wall. The domed painted ceiling, the spotlight rails and the corner
-# pilasters are not modelled. Camera 7 is all angel canvas and keeps the
+# west wall. The domed painted ceiling, spotlight rails and corner pilasters are not yet
+# modelled. Camera 7 is all angel canvas and keeps the
 # original background.
 room = "ROOM1170"
 title = "Large gallery"
 seed = 2300
+static_paint = true
 backdrop = [7]           # the angel canvas filling the frame: keep the original
 # The long walls are seen almost edge-on down the legs: their art smeared
 # into wavy vertical streaks.
@@ -38,6 +39,41 @@ door = [0.30, 0.18, 0.10]
 "plaster.canvas" = { color = [0.82, 0.64, 0.26], stains = 0.6, tile = [2400, 1800] }
 "plaster.canvasdark" = { color = [0.36, 0.26, 0.14], stains = 0.8, tile = [1800, 1500] }
 soot = [0.08, 0.08, 0.06]
+
+[[exemplar]]
+material = "plaster"
+camera = 6
+at = [1800, -2000, 2088]
+a = [1800, -2000, 2988]
+b = [1800, -2900, 2088]
+side = 900
+[[exemplar]]
+material = "plaster.dark"
+texture = "stained-ceiling-clean"
+tile = 4000
+gain = 0.55
+[[exemplar]]
+material = "panel.olive"
+camera = 1
+at = [12344, -92, 6800]
+a = [13244, -92, 6800]
+b = [12344, -992, 6800]
+side = 900
+[[exemplar]]
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 3500
+gain = 0.80
+[[exemplar]]
+material = "wood"
+texture = "walnut-figured"
+tile = 1500
+gain = 0.65
+[[exemplar]]
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = 2200
+gain = 0.65
 
 [lighting]
 ambient = [0.13, 0.11, 0.08]
@@ -68,6 +104,127 @@ rail = false
 # The paintings hang on the central wall's two faces. They lean forward on
 # their cords, so as boxes flat on the wall their art never registered; the
 # walls carry them flat instead (the art's frames and canvases are painted on).
+
+# The black cans are visible on two ceiling rails in cameras 0, 1, 3 and 4.
+# These follow the previously surveyed source positions; the rail geometry
+# remains open because the trial rails crossed the overhead camera views.
+# The modern lighting
+# profile is a separate gate and must be rebaked after the mesh is accepted.
+[[object]]
+kind = "spotlight"
+at = [9200, -4300, 8887]
+ceiling = -5000
+aim = [9200, -2850, 6800]
+[[object]]
+kind = "spotlight"
+at = [15400, -4300, 8887]
+ceiling = -5000
+aim = [15400, -2850, 6800]
+[[object]]
+kind = "spotlight"
+at = [18550, -4300, 8887]
+ceiling = -5000
+aim = [18550, -2850, 6800]
+[[object]]
+kind = "spotlight"
+at = [8050, -4300, 4287]
+ceiling = -5000
+aim = [8050, -2850, 6125]
+[[object]]
+kind = "spotlight"
+at = [11450, -4300, 4287]
+ceiling = -5000
+aim = [11450, -2850, 6125]
+[[object]]
+kind = "spotlight"
+at = [15600, -4300, 4287]
+ceiling = -5000
+aim = [15600, -2850, 6125]
+[[object]]
+kind = "spotlight"
+at = [18600, -4300, 4287]
+ceiling = -5000
+aim = [18600, -2850, 6125]
+
+# Camera 0: the large angel canvas on the north face of the dividing wall.
+# Its frame corners project to roughly (278,155)..(585,640) in the 1280x960 art.
+[[painting]]
+wall = "south"
+line = 6800
+span = [6350, 11500]
+y = [-4900, -2300]
+frame = "wood"
+material = "plaster.canvas"
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
+
+# Camera 1: the large bald portrait and the narrow portrait beside it.
+[[painting]]
+wall = "south"
+line = 6800
+span = [15200, 17500]
+y = [-4900, -1800]
+frame = "wood"
+material = "plaster.canvas"
+art_camera = 1
+art_exclusive = true
+art_occlusion = false
+[[painting]]
+wall = "south"
+line = 6800
+span = [18550, 20600]
+y = [-4850, -2200]
+frame = "wood"
+material = "plaster.canvasdark"
+art_camera = 1
+art_exclusive = true
+art_occlusion = false
+
+# Camera 3: oval child portrait and the small dark portrait on the south leg.
+[[painting]]
+wall = "north"
+line = 6125
+span = [15250, 16750]
+y = [-4550, -1400]
+oval = true
+frame = "wood"
+material = "plaster.canvas"
+art_camera = 3
+art_exclusive = true
+art_occlusion = false
+[[painting]]
+wall = "north"
+line = 6125
+span = [18750, 20250]
+y = [-4050, -2000]
+frame = "wood"
+material = "plaster.canvasdark"
+art_camera = 3
+art_exclusive = true
+art_occlusion = false
+
+# Camera 4: the old man's recessed portrait and the full-length child canvas.
+[[painting]]
+wall = "north"
+line = 6125
+span = [6050, 9100]
+y = [-5100, -2050]
+frame = "wood"
+material = "plaster.canvas"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+[[painting]]
+wall = "north"
+line = 6125
+span = [9750, 12350]
+y = [-4400, -2600]
+frame = "wood"
+material = "plaster.canvas"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
 
 [[light]]
 at = [9200, -4300, 8887]
@@ -117,20 +274,3 @@ reach = 4000
 at = [4000, -4000, 9200]
 strength = 0.25
 reach = 4000
-
-# Unseen walls and dado: camera 6's plain wall square and camera 1's square of
-# the knotwork dado (the automatic picks were brighter, lamp-lit patches).
-[[exemplar]]
-material = "plaster"
-camera = 6
-at = [1800, -2000, 2088]
-a = [1800, -2000, 2988]
-b = [1800, -2900, 2088]
-side = 900
-[[exemplar]]
-material = "panel.olive"
-camera = 1
-at = [12344, -92, 6800]
-a = [13244, -92, 6800]
-b = [12344, -992, 6800]
-side = 900

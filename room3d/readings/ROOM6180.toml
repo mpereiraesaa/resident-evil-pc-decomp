@@ -5,6 +5,12 @@
 room = "ROOM6180"
 title = "1F storeroom (return)"
 seed = 1180
+art_source = "original"
+static_paint = true
+compact_obj = true
+door_art = true
+# First library-material candidate. Source-fit and native review remain open.
+static_brightness = { "planks" = 0.78, "planks.ceiling" = 0.58, "plaster" = 0.85, "chest" = 0.59, "crate" = 0.69, "door" = 0.72, "drum" = 0.65, "iron" = 0.62 }
 
 [shell]
 floor = 0
@@ -25,6 +31,45 @@ door = [0.28, 0.19, 0.11]
 
 [lighting]
 ambient = [0.11, 0.085, 0.06]
+
+[[exemplar]]
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = [1800, 1800]
+side = 900
+[[exemplar]]
+material = "planks.ceiling"
+like = "planks"
+[[exemplar]]
+material = "plaster"
+texture = "plaster-tan-70c0"
+tile = 2400
+side = 1200
+[[exemplar]]
+material = "chest"
+texture = "rusted-iron"
+tile = 900
+side = 450
+[[exemplar]]
+material = "crate"
+texture = "gh-crate"
+tile = 1000
+side = 500
+[[exemplar]]
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = [1800, 3000]
+side = 900
+[[exemplar]]
+material = "drum"
+texture = "lab-wall-ochre-mottle"
+tile = 900
+side = 450
+[[exemplar]]
+material = "iron"
+texture = "rusted-iron"
+tile = 600
+side = 300
 
 [[zone]]
 box = [1854, 1944, 7344, 8948]
@@ -66,8 +111,34 @@ at = [2400, 2500]
 radius = 480
 top = -1430
 material = "drum"
-hoops = [-1250, -730, -300]
-hoop_material = "drum"
+segments = 32
+group = "drum"
+[[object]]
+kind = "cylinder"
+at = [2400, 2500]
+radius = 496
+top = -1250
+bottom = -1180
+material = "iron"
+segments = 32
+group = "drum"
+[[object]]
+kind = "cylinder"
+at = [2400, 2500]
+radius = 496
+top = -730
+bottom = -660
+material = "iron"
+segments = 32
+group = "drum"
+[[object]]
+kind = "cylinder"
+at = [2400, 2500]
+radius = 496
+top = -300
+bottom = -230
+material = "iron"
+segments = 32
 group = "drum"
 
 [[object]]
@@ -88,21 +159,21 @@ at = [3250, 2350]
 radius = 120
 top = -620
 material = "iron"
-segments = 8
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [3350, 2700]
 radius = 90
 top = -360
 material = "iron"
-segments = 8
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [4350, 2450]
 radius = 110
 top = -300
 material = "iron"
-segments = 8
+segments = 24
 
 [[object]]
 kind = "table_round"
@@ -124,12 +195,3 @@ groups = ["north_wall", "table"]
 camera = 0
 groups = ["drum"]
 
-# Two cameras only: the unseen walls were dark procedural plaster around lit
-# stair-stepped patches of art. They tile camera 1's plain east wall.
-[[exemplar]]
-material = "plaster"
-camera = 1
-at = [7344, -2000, 5500]
-a = [7344, -2000, 6400]
-b = [7344, -2900, 5500]
-side = 900

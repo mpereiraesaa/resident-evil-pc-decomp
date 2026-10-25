@@ -26,12 +26,25 @@ struct BakeResult {
 struct BakeKey { unsigned int a=2166136261u,b=0x9e3779b9u;
     void bytes(const void* data,size_t size){const auto* p=(const unsigned char*)data;for(size_t i=0;i<size;++i){a=(a^p[i])*16777619u;b=(b+p[i])*0x85ebca6bu;b^=b>>13;}}
 };
+inline bool hasDisabledStaticShadows(const Frame& frame){
+    for(int i=0;i<(int)frame.effects[2];++i)if(frame.shape[i][3]<-.5f)return true;
+    return false;
+}
 inline BakeKey bakeKey(const BakeInput& input){
     BakeKey key;const unsigned int version=2;key.bytes(&version,sizeof(version));
     // Capacity changes the atlas layout even when the authored lights do not.
     const unsigned int capacity=MaxLights;key.bytes(&capacity,sizeof(capacity));
     for(const auto& t:input.triangles){for(V p:t.p)key.bytes(&p,sizeof(p));key.bytes(&t.material,sizeof(t.material));unsigned int caster=t.caster?1:0;key.bytes(&caster,sizeof(caster));}
-    key.bytes(input.frame.pos,sizeof(input.frame.pos));key.bytes(&input.frame.effects[2],sizeof(float));return key;
+    key.bytes(input.frame.pos,sizeof(input.frame.pos));key.bytes(&input.frame.effects[2],sizeof(float));
+    // Existing fully shadowed rigs keep their cache keys byte-identical.
+    // Only opted-out lights add a mask, so they cannot reuse shadowed atlases.
+    if(hasDisabledStaticShadows(input.frame)){
+        const unsigned int marker=0x53484457u;unsigned int mask[2]={};
+        for(int i=0;i<(int)input.frame.effects[2];++i)
+            if(input.frame.shape[i][3]<-.5f)mask[i/32]|=1u<<(i%32);
+        key.bytes(&marker,sizeof(marker));key.bytes(mask,sizeof(mask));
+    }
+    return key;
 }
 // Read-only compatibility with the previous 32-source atlas. Geometry, every
 // active source position/range and light count must still match its old key.
@@ -88,7 +101,7 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     // Avoid a full cold bake after upgrading otherwise unchanged rooms.
     // readBakeCache checks the old payload checksum, dimensions and corners;
     // only unused atlas rows are added, and the old file remains untouched.
-    if(input.frame.effects[2]<=32 && !input.cacheDirectory.empty()){
+    if(input.frame.effects[2]<=32 && !input.cacheDirectory.empty() && !hasDisabledStaticShadows(input.frame)){
         const BakeKey legacy=legacyBakeKey32(input);
         if(readBakeCache(bakeCachePath(input,legacy),legacy,input.triangles.size()*3,result,32)){
             if(cancelled())return false;

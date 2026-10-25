@@ -68,7 +68,7 @@ struct Frame
     float pos[MaxLights][4] = {};                // world position, range
     float color[MaxLights][4] = {};              // linear RGB, intensity
     float direction[MaxLights][4] = {};          // outgoing direction, spot cosine (-1 = point)
-    float shape[MaxLights][4] = {};              // flicker amplitude, phase, source radius, unused
+    float shape[MaxLights][4] = {};              // flicker amplitude, phase, source radius, static shadow opt-out
     float actors[MaxActors][4] = {};             // capsule centre x,y,z,radius
     float camera[4][4] = {};                     // from, right, down, forward (room basis)
     float screen[4] = {};                        // focal*scaleX, focal*scaleY, centerX, centerY
@@ -304,6 +304,11 @@ class Scene
                 frame.height[0][3] = 0;
                 ++count;
             }
+            else if (key == "static_shadow" && n == 2 && a[0] >= 0 && a[0] < count &&
+                     a[0] == std::floor(a[0]) && (a[1] == 0 || a[1] == 1))
+            {
+                frame.shape[(int)a[0]][3] = a[1] == 0 ? -1.f : 0.f;
+            }
             else if (key == "spot" && n == 5 && a[0] >= 0 && a[0] < count && a[4] >= -1 &&
                      a[4] <= 1)
             {
@@ -399,6 +404,7 @@ class Scene
         int w = 6 * ShadowSize, h = MaxLights * ShadowSize;
         std::vector<unsigned char> pixels(w * h * 4, 255);
         for (int l = 0; l < (int)frame.effects[2]; ++l)
+            if (frame.shape[l][3] >= -.5f)
             for (int f = 0; f < 6; ++f)
                 for (int y = 0; y < ShadowSize; ++y)
                     for (int x = 0; x < ShadowSize; ++x)

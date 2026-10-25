@@ -104,6 +104,29 @@ class SkinFile(unittest.TestCase):
                 o += 16 + nv * 52 + nt * 6
             self.assertEqual(o, len(b))
 
+    def test_lip_corners_ride_on_the_jaw_and_bind_like_the_head(self):
+        gr, emd = self.tetra()
+        gr["meshes"][0]["J"][:, 1] = 3                          # the lower lip corners
+        pivot, chin = np.array([10.0, -210.0, 5.0]), np.array([10.0, -210.0, 55.0])
+        x = np.array([1.0, 0, 0])
+        gr["virtual"] = [dict(parent=1, kind=1, pivot=pivot, axis=x, probe=chin),
+                         dict(parent=2, kind=2, pivot=chin, axis=-x, probe=chin)]   # on the jaw (index 2)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            b = path.read_bytes()
+        joints, _, subs, virtual = struct.unpack_from("<IIII", b, 8)
+        self.assertEqual((joints, virtual), (2, 2))
+        L = np.frombuffer(b, "<f4", 48, 24).reshape(4, 3, 4)
+        np.testing.assert_allclose(L[3], L[1])                     # the chain's real joint
+        o = 24 + 4 * 48 + 32
+        parent, kind = struct.unpack_from("<II", b, o)
+        lips = np.frombuffer(b, "<f4", 6, o + 8)
+        self.assertEqual((parent, kind), (2, 2))
+        A, t = L[1][:, :3], L[1][:, 3]
+        np.testing.assert_allclose(lips[:3], A @ chin + t, atol=1e-4)    # in the head's frame
+        np.testing.assert_allclose(lips[3:], A @ -x, atol=1e-6)          # a stretch keeps its axis
+
     def test_rotate_about_turns_right_handed_about_the_line(self):
         q = p.rotate_about(np.array([0.0, 0, 1]), np.zeros(3), np.array([1.0, 0, 0]), np.pi / 2)
         np.testing.assert_allclose(q, [0, -1, 0], atol=1e-12)

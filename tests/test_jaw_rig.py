@@ -1,6 +1,7 @@
-"""The lip-sync jaw of tools/sculpt_chris.py on synthetic faces (no game
-assets): weights and hinge, the lips told apart along the surface, the
-mouth lining, and the dark texel that paints it."""
+"""The lip-sync rig of tools/sculpt_chris.py on synthetic faces (no game
+assets): the jaw's weights and hinge, the lips told apart along the surface,
+the mouth lining and the texel that paints it, the lip corners, the packed
+joint weights, the throat's paint and the UV inset off the islands' edges."""
 from pathlib import Path
 import sys
 import unittest
@@ -94,6 +95,67 @@ class MouthLining(unittest.TestCase):
         tex[:, page][red] = (0.85, 0.55, 0.6, 1)
         q = sc.darkest_face_uv(tex, rows, 1, uv)
         self.assertLess(np.hypot(q[0] - 0.7, q[1] - 0.2), 20 / H)
+
+
+
+class LipCorners(unittest.TestCase):
+    def test_the_corners_stretch_and_the_middle_stays(self):
+        P = np.array([LM["mouth"], LM["mouthL"], LM["mouthR"] + (0, 2, 0), (0, 60, 120), (80, 20, 60),
+                      (12.5, 20, 104), (25, 20, 70)])
+        w = sc.lip_corner_weights(np.vstack([P, P[:1]]), LM, len(P))
+        self.assertAlmostEqual(w[0], 0.0)                 # the middle of the mouth
+        self.assertAlmostEqual(w[1], 1.0)                 # the corners
+        self.assertGreater(w[2], 0.95)
+        self.assertEqual(w[3], 0.0)                       # the nose
+        self.assertEqual(w[4], 0.0)                       # far out on the cheek
+        self.assertTrue(0.0 < w[5] < 1.0)                 # halfway out
+        self.assertEqual(w[6], 0.0)                       # deep inside the head
+        self.assertEqual(w[7], 0.0)                       # an attachment (the teeth)
+
+
+class FaceWeights(unittest.TestCase):
+    def test_jaw_and_corners_share_four_joints(self):
+        jaw = np.array([0.0, 1.0, 1.0, 0.0, 0.5])
+        lip = np.array([0.0, 0.0, 1.0, 1.0, 0.5])
+        joints = (1, 16, 15, 17)                          # head, upper lips, jaw, lower lips
+        J, W = sc.face_weights(jaw, lip, joints)
+        self.assertEqual(J.shape, (5, 4))
+        np.testing.assert_allclose(W.sum(1), 1.0)
+
+        def weight(v, j):
+            return float(W[v][J[v] == j].sum())
+        self.assertEqual(weight(0, 1), 1.0)               # the scalp: the head
+        self.assertEqual(weight(1, 15), 1.0)              # the chin: the jaw
+        self.assertEqual(weight(2, 17), 1.0)              # a lower lip corner: on the jaw, stretched
+        self.assertEqual(weight(3, 16), 1.0)              # an upper lip corner
+        for j in joints:
+            self.assertAlmostEqual(weight(4, j), 0.25)    # halfway on every count
+
+
+class Throat(unittest.TestCase):
+    def test_the_throat_below_the_chin_in_front_of_the_ears(self):
+        P = np.array([(0, -60, 80), (0, LM["chin"][1] + 30, 100), (0, -60, -80), (40, -40, 0)], float)
+        w = sc.neck_front_mask(P, LM)
+        self.assertAlmostEqual(w[0], 1.0)                 # the throat
+        self.assertEqual(w[1], 0.0)                       # the chin and above
+        self.assertEqual(w[2], 0.0)                       # the nape, behind the ears
+        self.assertAlmostEqual(w[3], 1.0)                 # the side of the neck, ahead of the ears
+        up = sc.neck_front_mask(P[1:2], LM, top=LM["mouth"][1] + 60)
+        self.assertAlmostEqual(up[0], 1.0)                # a higher start takes the jaw's sides in
+
+
+class InsetUvs(unittest.TestCase):
+    def test_lookups_near_an_edge_move_inside_and_shared_corners_stay_shared(self):
+        island = np.array([[[0.25, 0.25], [0.75, 0.25], [0.25, 0.75]], [[0.75, 0.25], [0.75, 0.75], [0.25, 0.75]]])
+        uv = np.array([[[0.5, 0.5], [0.2495, 0.5], [0.5, 0.2496]],           # two corners on the edge
+                       [[0.2495, 0.5], [0.5, 0.5], [0.6, 0.6]]])             # one shared with the face above
+        out = sc.inset_uvs(uv, island, size=1024, margin=2)
+        np.testing.assert_allclose(out[0, 0], uv[0, 0])                      # well inside: kept
+        np.testing.assert_allclose(out[1, 2], uv[1, 2])
+        self.assertGreater(out[0, 1, 0], 0.25 + 2 / 1024)                    # pulled off the edge
+        self.assertGreater(out[0, 2, 1], 0.25 + 2 / 1024)
+        self.assertLess(abs(out[0, 1, 1] - 0.5), 2 / 1024)                   # ... straight in, not to the middle
+        np.testing.assert_allclose(out[0, 1], out[1, 0])                     # the same corner, the same place
 
 
 if __name__ == "__main__":

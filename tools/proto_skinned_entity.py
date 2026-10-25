@@ -1195,11 +1195,14 @@ def write_r1skin(gr, emd, path):
       per submesh: u32 part, u32 element (texture source), u32 vertices,
       u32 triangles; vertices: pos[3] normal[3] (bind PSX), uv[2] (engine
       convention), joints[4] (u8), weights[4] (float); u16 indices.
-    With virtual joints (gr["virtual"]: the sculpted jaw) the file is
-    'R1SKIN02': a u32 virtual count follows the submesh count, the virtual
-    joints' L (their parent's) follow the joints', then per virtual joint u32
-    parent, u32 kind, pivot[3], axis[3] in the parent's engine-local frame,
-    the axis turned so a positive angle moves the probe (the chin) down.
+    With virtual joints (gr["virtual"]: the sculpted jaw, lip corners and
+    eyelids) the file is 'R1SKIN02': a u32 virtual count follows the submesh
+    count, the virtual joints' L (their chain's real joint's) follow the
+    joints', then per virtual joint u32 parent (a joint or an earlier
+    virtual joint's index J + k), u32 kind (1 jaw, 2 lip corners, 3 eyelids),
+    pivot[3], axis[3] in that real joint's engine-local frame; a hinge's axis
+    is turned so a positive angle moves its probe (the chin, the upper lid's
+    margin) down.
     Virtual joint k is joint index J + k in the vertex weights."""
     import struct as st
     J = emd.joint_count
@@ -1209,16 +1212,21 @@ def write_r1skin(gr, emd, path):
         Rj, Tj = gr["bindR"][j], gr["bindT"][j]
         A = Fm @ Rj.T
         L.append(np.hstack([A, (-A @ Tj)[:, None]]))
-    virtual = []
+    virtual, roots = [], []
     for v in gr.get("virtual", ()):
-        A, b = L[v["parent"]][:, :3], L[v["parent"]][:, 3]
+        # a virtual joint may ride on an earlier one (the lower lip corners
+        # on the jaw); its frame is that chain's real joint's
+        root = v["parent"] if v["parent"] < J else roots[v["parent"] - J]
+        roots.append(root)
+        A, b = L[root][:, :3], L[root][:, 3]
         pivot, axis, probe = A @ v["pivot"] + b, A @ v["axis"], A @ v["probe"] + b
         axis = axis / np.linalg.norm(axis)
-        down = A @ np.array([0.0, 1.0, 0.0])        # PSX y points down
-        moved = rotate_about(probe, pivot, axis, 0.1)
-        if (moved - probe) @ down < 0:
-            axis = -axis
-        virtual.append((v["parent"], v["kind"], pivot, axis))
+        if v["kind"] != 2:                          # hinges; the lips stretch either way
+            down = A @ np.array([0.0, 1.0, 0.0])    # PSX y points down
+            moved = rotate_about(probe, pivot, axis, 0.1)
+            if (moved - probe) @ down < 0:
+                axis = -axis
+        virtual.append((v["parent"], v["kind"], pivot, axis, root))
     subs = []
     for m in gr["meshes"]:
         for row in sorted(set(m["face_row"].tolist())):
@@ -1246,9 +1254,9 @@ def write_r1skin(gr, emd, path):
             f.write(st.pack("<I", len(virtual)))
         for j in range(J):
             f.write(np.asarray(L[j], "<f4").tobytes())
-        for parent, _, _, _ in virtual:
-            f.write(np.asarray(L[parent], "<f4").tobytes())
-        for parent, kind, pivot, axis in virtual:
+        for _, _, _, _, root in virtual:
+            f.write(np.asarray(L[root], "<f4").tobytes())
+        for parent, kind, pivot, axis, _ in virtual:
             f.write(st.pack("<II", parent, kind))
             f.write(np.asarray(list(pivot) + list(axis), "<f4").tobytes())
         for (part, elem), verts, index, m in subs:

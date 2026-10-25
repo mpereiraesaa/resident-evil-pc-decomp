@@ -34,7 +34,7 @@ contrast = 0.9
 material = "concrete.floor"
 texture = "lab-floor-cool"
 tile = 3000
-gain = 0.45
+gain = 0.52         # lighter, as RC50C2 (Codex)
 contrast = 1.0
 [[exemplar]]        # the ceiling, black
 material = "concrete.ceiling"
@@ -105,7 +105,7 @@ cell = 900
 
 [materials]
 concrete = [0.22, 0.29, 0.30]
-"concrete.floor" = [0.34, 0.40, 0.41]
+"concrete.floor" = { color = [0.34, 0.40, 0.41], surface = [0.2, 0.0, 0.02, 0] }
 "concrete.ceiling" = [0.06, 0.07, 0.07]
 "door.lab" = [0.24, 0.26, 0.26]
 "double_door.lab" = [0.30, 0.31, 0.31]
@@ -168,7 +168,7 @@ span = [25900, 29800]
 top = -4000
 material = "grating"
 frame = "iron"
-art_picture = "gh-gate-50c0"   # cam 7: X-braced frame over the mesh, the XD-R B.3 plate
+art_picture = "gh-gate-50c0"   # cam 3: X-braced frame over the mesh, the XD-R B.3 plate, dark behind (lift absent)
 
 [[object]]          # hazard stripes over the power-house door
 kind = "wall_band"
@@ -202,6 +202,47 @@ box = [2600, 15950, 3600, 19300]
 picture = "gh-floor-50c0-west"
 material = "concrete.floor"
 art_light = true
+# The lift car arrived and lit behind the gate (cam 7; cam 3 is the same view without it):
+# the gate seen with light through its mesh and the lattice of light on the floor before it,
+# group "lift_lit", shown only in camera 7 (Codex's native pass: cams 3/7 rendered alike).
+[[object]]
+kind = "box"
+box = [17470, 25900, 17485, 29800]
+top = -4000
+bottom = 0
+material = "grating"
+omit = []
+art_faces = ["west"]
+picture = "gh-gate-50c0-lit"
+group = "lift_lit"
+[[object]]
+kind = "rug"
+box = [13200, 25400, 17460, 30400]
+picture = "gh-floor-50c0-lift"
+material = "concrete.floor"
+art_light = true
+group = "lift_lit"
+[[hide]]
+camera = 0
+groups = ["lift_lit"]
+[[hide]]
+camera = 1
+groups = ["lift_lit"]
+[[hide]]
+camera = 2
+groups = ["lift_lit"]
+[[hide]]
+camera = 3
+groups = ["lift_lit"]
+[[hide]]
+camera = 4
+groups = ["lift_lit"]
+[[hide]]
+camera = 5
+groups = ["lift_lit"]
+[[hide]]
+camera = 6
+groups = ["lift_lit"]
 [[object]]          # the B.3 stencil on the north end wall (cams 2, 3)
 kind = "wall_band"
 wall = "north"
@@ -235,7 +276,7 @@ kind = "box"
 box = [3700, 15900, 4300, 16020]
 top = -2600
 bottom = -1900
-material = "steel"
+material = "enamel.amber"   # warm pale orange housing (RC50C0; Codex)
 omit = []
 [[object]]
 kind = "pipe"

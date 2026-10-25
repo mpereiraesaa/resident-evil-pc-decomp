@@ -1,0 +1,99 @@
+{
+ "status": "ROOM6100/6101 lighting installed by revisit (Codex handoff to revisit, 2026-10-25, user-requested)",
+ "room": "ROOM6100/ROOM6101",
+ "profile": "room3d/lighting/ROOM6100.toml",
+ "profile_sha256": "e1683ddf528ebc83eb22a1d40143ca76f49dc8fa13921ad8fe6af8a1f2500d8c",
+ "sources": 13,
+ "files": {
+  "build/room3d-playtest/mods/Stage6/room6100.lights": "3966f01c9574148ee60fbe547dec01d2ac97bcd294b324f74f6bcb3093c2974d",
+  "build/room3d-playtest/mods/Stage6/room6100.lighting.json": "7850b79534c304c92c9dd2601edc4a0415b12c8cbd5e5a8234e49e6d83fbe01b",
+  "build/room3d-playtest/mods/Stage6/room6101.lights": "3966f01c9574148ee60fbe547dec01d2ac97bcd294b324f74f6bcb3093c2974d",
+  "build/room3d-playtest/mods/Stage6/room6101.lighting.json": "7850b79534c304c92c9dd2601edc4a0415b12c8cbd5e5a8234e49e6d83fbe01b",
+  "build/room3d-playtest/lighting-cache/room-v1-8efff4bc-a59d51c3.bin": "86e2a4b479fefece6545eb2885cdb133810c98038b680076617a6436baa97de0"
+ },
+ "preimage": "no .lights/.lighting.json existed for room6100/6101; cache file new",
+ "owner_obj_sha256": "bb05efa08abf9dc6ac0c70dd230a69001c4a2aaddefb99d1e9756ef51492eed7",
+ "executable_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+ "native_review": {
+  "method": "check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1, cached=1",
+  "chris": {
+   "commands": "17/17",
+   "final_presented": "p50 16.84 p95 21.42 p99 22.10 max 24.45, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "17/17",
+   "final_presented": "p50 16.54 p95 20.40 p99 20.90 max 25.14, over25ms 1/121"
+  },
+  "note": "Host load ~15 from another session's speech process during these runs; settled windows stayed under 25 ms except one 25.14 ms frame (Jill)"
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    33.9,
+    32.8,
+    23.3
+   ],
+   "original_stage7": [
+    36.9,
+    35.7,
+    27.6
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    65.1,
+    60.4,
+    43.4
+   ],
+   "original_stage7": [
+    66.9,
+    60.7,
+    42.1
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    15.6,
+    14.0,
+    11.0
+   ],
+   "original_stage7": [
+    16.2,
+    12.4,
+    6.7
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    22.2,
+    18.8,
+    13.7
+   ],
+   "original_stage7": [
+    29.7,
+    24.9,
+    16.1
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    22.4,
+    19.2,
+    14.0
+   ],
+   "original_stage7": [
+    21.4,
+    19.6,
+    13.6
+   ]
+  }
+ ],
+ "walks": "QA planner finds 1 waypoint in this multi-storey room: modern 1/1; the fixed pass starts on the upper floor (y -7200) and cannot reach it, both actors; findings 0; void 0",
+ "review": "Dark damp stair passage: the reading's stair light (2.2) makes the steps the brightest thing (cam 1); the two opal gas globes emit from 6 samples inside their glass (fixture_intensity 2.6, range 3600) for small warm pools on the upper floor (cams 3, 4); ambient [0.022,0.022,0.018], tint [1,0.95,0.82]. v1 lit the upper floor evenly (ambient-led), v2 over-lit it (globes 5.0, range 6000).",
+ "limits": "Codex's lab rig (explicit globe samples) was read as reference only. Native fixed views frame wider than the art. Whole-frame means include the actor."
+}

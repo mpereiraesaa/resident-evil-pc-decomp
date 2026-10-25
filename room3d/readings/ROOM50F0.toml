@@ -224,6 +224,10 @@ glass_dark = [0.40, 0.40, 0.62]
 "tank.red" = [0.62, 0.16, 0.05]
 "tank.yellow" = [0.50, 0.34, 0.10]
 "steel.white" = [0.80, 0.78, 0.72]
+glow = [0.95, 0.62, 0.26]            # the ceiling strips burn amber like the rest of the room (Codex: cold white)
+"glow.uplight" = [0.98, 0.92, 0.74]  # the round floor uplights (cams 0, 3)
+"glow.bulb" = [0.98, 0.70, 0.36]     # the bare warm bulbs (cams 0, 1, 3)
+"glow.yellow" = [0.95, 0.85, 0.20]   # the yellow cage lamps (cams 0, 3, 5)
 copper = [0.55, 0.30, 0.12]
 
 [lighting]
@@ -1010,6 +1014,144 @@ at = [16000, 10000]
 [[object]]
 kind = "strip"
 at = [22000, 13000]
+
+# The visible lamps (RC50F0/1/3/5; Codex: the room's light comes from these, not the strips):
+# two round uplights in the floor along the north cage, two yellow lamps fixed on cage posts,
+# three bare bulbs hanging from the cage roof.
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [10600, 20800]
+radius = 170
+top = -30
+bottom = 0
+material = "steel"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [10600, 20800]
+radius = 120
+top = -36
+bottom = -30
+material = "glow.uplight"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [14400, 20820]
+radius = 170
+top = -30
+bottom = 0
+material = "steel"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [14400, 20820]
+radius = 120
+top = -36
+bottom = -30
+material = "glow.uplight"
+[[object]]
+kind = "box"
+omit = []
+box = [14520, 20990, 14820, 21110]
+top = -3800
+bottom = -3400
+material = "brass"
+[[object]]
+kind = "globe"
+at = [14670, 20930]
+y = -3600
+radius = 130
+material = "glow.yellow"
+rings = 10
+segments = 16
+[[object]]
+kind = "box"
+omit = []
+box = [14794, 9043, 15094, 9163]
+top = -4000
+bottom = -3600
+material = "brass"
+[[object]]
+kind = "globe"
+at = [14944, 8983]
+y = -3800
+radius = 130
+material = "glow.yellow"
+rings = 10
+segments = 16
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [10908, 17454]
+radius = 25
+top = -5200
+bottom = -4720
+material = "iron"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [10908, 17454]
+radius = 45
+top = -4720
+bottom = -4660
+material = "brass"
+[[object]]
+kind = "globe"
+at = [10908, 17454]
+y = -4590
+radius = 80
+material = "glow.bulb"
+rings = 10
+segments = 16
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [6041, 11128]
+radius = 25
+top = -5200
+bottom = -4720
+material = "iron"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [6041, 11128]
+radius = 45
+top = -4720
+bottom = -4660
+material = "brass"
+[[object]]
+kind = "globe"
+at = [6041, 11128]
+y = -4590
+radius = 80
+material = "glow.bulb"
+rings = 10
+segments = 16
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [17428, 19041]
+radius = 25
+top = -5200
+bottom = -4720
+material = "iron"
+[[object]]
+kind = "cylinder"
+segments = 16
+at = [17428, 19041]
+radius = 45
+top = -4720
+bottom = -4660
+material = "brass"
+[[object]]
+kind = "globe"
+at = [17428, 19041]
+y = -4590
+radius = 80
+material = "glow.bulb"
+rings = 10
+segments = 16
 
 [[light]]
 at = [5000, -3800, 4200]

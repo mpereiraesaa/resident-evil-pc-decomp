@@ -645,6 +645,13 @@ ZOMBIE_DEFAULT = dict(hem_part=None, head=2, round_sigma=2.2, head_round=0.35, b
                       spread={9: 160, 12: 160}, rigid=(), keep=(2,), no_blend=((0, 1),))
 
 
+# Jill: her shirt's front and sides are one grey with a drawn seam between
+# them, too alike for the default contrast: split those borders as well, or
+# the welded faces flip between the two in a sawtooth along each seam
+MODEL_CONFIG["char11"] = dict(PLAYER_DEFAULT, seam_contrast=0.04)
+MODEL_CONFIG["em1021"] = MODEL_CONFIG["char11"]
+
+
 def model_config(emd):
     stem = emd.path.stem.lower()
     if stem in MODEL_CONFIG:
@@ -808,6 +815,64 @@ def split_texture_seams(V, F, face_part, face_tri, islands, colour, min_len, min
     return np.array(V, float), np.array(out, np.int64)
 
 
+def closest_points_bary(P, tris):
+    """For each point, the closest of `tris` (index) and the barycentrics of
+    the closest point on it."""
+    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
+    best_d = np.full(len(P), np.inf)
+    best_t = np.zeros(len(P), np.int64)
+    best_b = np.zeros((len(P), 3))
+    ab, ac = b - a, c - a
+    for t in range(len(tris)):
+        ap = P - a[t]
+        d00, d01, d11 = ab[t] @ ab[t], ab[t] @ ac[t], ac[t] @ ac[t]
+        den = d00 * d11 - d01 * d01
+        if den <= 1e-12:
+            continue
+        d20, d21 = ap @ ab[t], ap @ ac[t]
+        v = (d11 * d20 - d01 * d21) / den
+        w = (d00 * d21 - d01 * d20) / den
+        bary = np.stack([1 - v - w, v, w], 1)
+        # outside the triangle: clamp to it (approximately: clip and renormalise,
+        # then measure the distance of that point)
+        bary = np.clip(bary, 0.0, None)
+        bary /= np.maximum(bary.sum(1, keepdims=True), 1e-12)
+        q = bary @ tris[t]
+        d = np.linalg.norm(P - q, axis=1)
+        better = d < best_d
+        best_d[better], best_t[better], best_b[better] = d[better], t, bary[better]
+    return best_t, best_b
+
+
+def island_vertex_uvs(V, F, face_part, face_tri, part_tris, uvs, islands):
+    """Per face, its three corners' UVs from one UV per (vertex, texture
+    island): the vertex's closest point on the island's original triangles
+    that share the source's texture row and element. None for faces whose
+    island holds no such triangles."""
+    groups = {}
+    for f in range(len(F)):
+        j, t = int(face_part[f]), int(face_tri[f])
+        if uvs[j] is None or uvs[j][t] is None:
+            continue
+        e, _, row = uvs[j][t]
+        groups.setdefault((j, islands[j][t], e, row), []).append(f)
+    out = [None] * len(F)
+    for (j, isl, e, row), faces in groups.items():
+        members = [t for t in range(len(part_tris[j]))
+                   if islands[j][t] == isl and uvs[j][t] is not None and uvs[j][t][0] == e and uvs[j][t][2] == row]
+        if not members:
+            continue
+        faces = np.array(faces)
+        verts = np.unique(F[faces].ravel())
+        t_idx, bary = closest_points_bary(V[verts], part_tris[j][members])
+        uv3 = np.array([uvs[j][members[k]][1] for k in range(len(members))])
+        vuv = np.einsum("ni,nic->nc", bary, uv3[t_idx])
+        lookup = dict(zip(verts.tolist(), range(len(verts))))
+        for f in faces:
+            out[f] = np.array([vuv[lookup[int(v)]] for v in F[f]])
+    return out
+
+
 def clean_texture_sources(fc, fn, area, face_part, face_tri, part_tris, uvs, islands, radius=28.0, passes=3):
     """A face whose source sits on another texture island than most of the
     surface around it (a stray shirt texel on a shoulder pad, the ragged
@@ -942,7 +1007,7 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
     part_trees = [cKDTree(samp_P[samp_part == j]) if j in skinned else None for j in range(emd.joint_count)]
     islands = {j: uv_islands_of(uvs, j) for j in skinned if uvs[j] is not None}
     colour = island_colours(uvs, islands, tex, rows)
-    contrast = 0.15 * float(tex[..., :3].max())
+    contrast = cfg.get("seam_contrast", 0.15) * float(tex[..., :3].max())
     out_meshes = []
     for name, V, F in meshes:
         # Texture sources, then the faces along a texture border are split and
@@ -1018,12 +1083,23 @@ def build_game_ready(emd, tex, rows, export_dir, h=10.0, blend=40.0, spread=160.
             V, F = split_texture_seams(V, F, face_part, face_tri, islands, colour, 0.6 * h, contrast)
         N = vertex_normals(V, F)
         clean_texture_sources(fc, fn, face_area, face_part, face_tri, part_tris, uvs, islands)
-        # per-corner engine UV: each corner projected along the face normal onto
-        # the source triangle's plane, clamped inside it (stays in its island)
+        # per-corner engine UV. A vertex takes one UV per texture island: its
+        # closest point on that island's original triangles, so the faces
+        # around it share it and the paint runs on unbroken where the
+        # original's box turns a corner (projected per face onto each source
+        # triangle's own plane, neighbours on the two sides of a crease
+        # jumped apart in a sawtooth). A source without a usable island
+        # falls back to that per-face projection.
         corner_uv = np.zeros((len(F), 3, 2))
         face_row = np.zeros(len(F), np.int64)
         face_elem = np.zeros(len(F), np.int64)
+        island_uv = island_vertex_uvs(V, F, face_part, face_tri, part_tris, uvs, islands)
         for f in range(len(F)):
+            if island_uv[f] is not None:
+                e, _, row = uvs[face_part[f]][face_tri[f]]
+                corner_uv[f] = island_uv[f]
+                face_row[f], face_elem[f] = row, e
+                continue
             j, t = face_part[f], face_tri[f]
             e, uv3, row = uvs[j][t]
             q = part_tris[j][t]

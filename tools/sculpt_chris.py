@@ -54,12 +54,14 @@ OG_FACE_TEXELS = {
 # character's own page (as OG_FACE_TEXELS) and whether its hands and gear
 # have been mapped (HAND_PAINT / GEAR_REGIONS are Chris's; the others keep the
 # welded hands and plain body until theirs are measured). "eyeR" is the
-# character's right eye (left in the image).
+# character's right eye (left in the image). "overlay": original gear
+# triangles of a part kept crisp over the welded body (gear_overlay).
 CHARACTERS = {
     "char10": dict(reference="pl00", head_mat="head", inner=("teeth00", "teeth01", "tang", "throat"),
                    texels=OG_FACE_TEXELS, hands=True, gear=True),
     # Jill (player and story model share the page layout)
-    "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False, texels={
+    "char11": dict(reference="pl01", head_mat="face", inner=("face_teeth",), hands=False, gear=False,
+                   overlay=dict(part=0, max_lum=0.35, blue=0.02), texels={
         "eyeR": (90, 105), "eyeL": (225, 105), "nose": (160, 200), "mouthR": (120, 262),
         "mouthL": (196, 262), "mouth": (157, 262), "chin": (157, 330), "ear": (270, 615)}),
     "em1022": dict(reference="pl02", head_mat="skin_face", inner=(), hands=False, gear=False, texels={   # Barry
@@ -715,7 +717,7 @@ def jaw_rig(V, lm, head_F=None, n_head=0):
         # lips the distances differ a lot and the split stays sharp)
         gap = d_up / np.linalg.norm(nose_base - lm["mouth"]) - d_down / np.linalg.norm(lm["chin"] - lm["mouth"])
         gap = np.nan_to_num(gap, nan=0.0, posinf=1e3, neginf=-1e3)
-        side = 1.0 / (1.0 + np.exp(-np.clip(gap / 0.12, -50, 50)))
+        side = 1.0 / (1.0 + np.exp(-np.clip(gap / 0.05, -50, 50)))
         # a separate piece of the head mesh neither seed reaches keeps the
         # height rule (forcing it to a side tore its faces apart)
         reach = np.isfinite(d_up) | np.isfinite(d_down)
@@ -1705,6 +1707,169 @@ def sculpt_gear(emd, gr, uvs, log):
 
 
 # ---------------------------------------------------------------- preview --
+def face_colours(m, tex, rows):
+    """The texel at each face's UV centroid, 0..1 RGB."""
+    uv = mesh_uv_on_atlas(m, rows).mean(1)
+    H, W = tex.shape[:2]
+    x = np.clip((uv[:, 0] * W).astype(int), 0, W - 1)
+    y = np.clip((uv[:, 1] * H).astype(int), 0, H - 1)
+    return tex[y, x, :3].astype(float) / (255.0 if tex.max() > 1.0 else 1.0)
+
+
+def is_gear(rgb, rule):
+    """Paint that matches an overlay rule (CHARACTERS "overlay"): dark and
+    tinted blue, the navy of Jill's shoulder pads."""
+    return (rgb.mean(1) < rule["max_lum"]) & (rgb[:, 2] > rgb[:, 0] + rule["blue"])
+
+
+def gear_overlay(emd, gr, uvs, tex, rows, rule, lift=2.5):
+    """The original's gear triangles of one part (Jill's shoulder pads on the
+    torso), kept exactly as the 1996 model has them - flat, crisp edged,
+    their own paint - and laid just over the welded body, rigid on that
+    part's joint as in the original. Welded into the smooth body their paint
+    feathered into the shirt in ragged, smeared borders."""
+    j = rule["part"]
+    part = emd.parts[j]
+    tris = (part["V"] @ gr["bindR"][j].T + gr["bindT"][j])[part["F"]]
+    uv = np.array([x[1] for x in uvs[j]])
+    row = np.array([x[2] for x in uvs[j]])
+    elem = np.array([x[0] for x in uvs[j]])
+    m = dict(corner_uv=uv, face_row=row)
+    sel = np.flatnonzero(is_gear(face_colours(m, tex, rows), rule))
+    if not len(sel):
+        return None
+    corners = part["F"][sel]
+    tris, uv, row, elem = tris[sel], uv[sel], row[sel], elem[sel]
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    # outward: away from the part's middle (the writer wants outward order)
+    out = ((tris.mean(1) - (part["V"] @ gr["bindR"][j].T + gr["bindT"][j]).mean(0)) * n).sum(1) < 0
+    n[out] = -n[out]
+    tris[out] = tris[out][:, [0, 2, 1]]
+    uv[out] = uv[out][:, [0, 2, 1]]
+    corners[out] = corners[out][:, [0, 2, 1]]
+    # lifted along each original corner's mean normal, so faces that share a
+    # corner stay joined (per face they opened hairline cracks); shading
+    # stays flat as in the original
+    vn = np.zeros((len(part["V"]), 3))
+    np.add.at(vn, corners.ravel(), np.repeat(n, 3, 0))
+    vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+    V = (tris + lift * vn[corners]).reshape(-1, 3)
+    F = np.arange(len(V)).reshape(-1, 3)
+    k = len(V)
+    return dict(name="gear_overlay", V=V, F=F, N=np.repeat(n, 3, 0), corner_uv=uv, face_row=row, face_elem=elem,
+                face_part=np.full(len(F), j), J=np.tile(np.array([j, 0, 0, 0]), (k, 1)),
+                W=np.tile(np.array([1.0, 0.0, 0.0, 0.0]), (k, 1)))
+
+
+def tuck_under_gear(body, overlay, face, lift=2.5, depth=1.0, reach=15.0):
+    """Body vertices that poke up through the overlaid gear (inside a gear
+    triangle's outline, less than half the lift below it up to `reach`
+    above) move onto the original surface there, `depth` under it: the smooth weld bulges past the
+    original's crisp slab in places (the top of a pad where the T-posed arm
+    comes out) and showed through it."""
+    V = body["V"].copy()
+    tris = overlay["V"][overlay["F"]]
+    n = overlay["N"][overlay["F"][:, 0]]
+    # not beside the neck: the skin there would stretch over the gap the
+    # tuck opens (PSX: y down, the neck runs along y)
+    neck = face["V"][face["V"][:, 1] > face["virtual"][0]["probe"][1]][:, [0, 2]]
+    axis = neck.mean(0)
+    radius = np.median(np.linalg.norm(neck - axis, axis=1))
+    moved = np.linalg.norm(V[:, [0, 2]] - axis, axis=1) < 1.8 * radius
+    count = 0
+    for t, nt in zip(tris, n):
+        e1, e2 = t[1] - t[0], t[2] - t[0]
+        d = (V - t[0]) @ nt
+        near = np.flatnonzero((d > -0.5 * lift) & (d < reach) & ~moved)   # poking up through it
+        if not len(near):
+            continue
+        q = V[near] - np.outer(d[near], nt) - t[0]
+        G = np.array([[e1 @ e1, e1 @ e2], [e1 @ e2, e2 @ e2]])
+        b = np.linalg.solve(G, np.stack([q @ e1, q @ e2]))
+        inside = (b[0] >= 0) & (b[1] >= 0) & (b[0] + b[1] <= 1)
+        k = near[inside]
+        V[k] = V[k] - np.outer(d[k] + lift + depth, nt)
+        moved[k] = True
+        count += len(k)
+    return dict(body, V=V), count
+
+
+def repaint_under_gear(body, tex, rows, rule):
+    """Welded body faces painted as the overlaid gear take the nearest other
+    paint of the same part (the shirt under the pads): where the smooth body
+    shows past the gear's crisp edge it is the garment beneath."""
+    from scipy.spatial import cKDTree
+    rgb = face_colours(body, tex, rows)
+    same = body["face_part"] == rule["part"]
+    gear = same & is_gear(rgb, rule)
+    other = np.flatnonzero(same & ~gear & (rgb.mean(1) > 0.08))
+    if not gear.any() or not len(other):
+        return body, 0
+    fc = body["V"][body["F"]].mean(1)
+    _, near = cKDTree(fc[other]).query(fc[gear])
+    src = other[near]
+    body = dict(body, corner_uv=body["corner_uv"].copy(), face_row=body["face_row"].copy(),
+                face_elem=body["face_elem"].copy())
+    idx = np.flatnonzero(gear)
+    body["face_row"][idx], body["face_elem"][idx] = body["face_row"][src], body["face_elem"][src]
+    body["corner_uv"][idx] = body["corner_uv"][src].mean(1, keepdims=True)
+    return body, int(len(idx))
+
+
+def hide_neck_skin(body, face, tex, rows, reach=80.0):
+    """The body's skin around the base of the neck that the sculpted neck
+    leaves bare (PSX coordinates). The original's wide neck box and its
+    hanging hair hid the torso's skin there; beside the slimmer modelled
+    neck it showed as ragged pale patches against the collar. Those faces
+    (below the chin, outside the neck's outline at their height, painted in
+    the neck's skin colour) take the paint of the nearest body face that is
+    not skin. Returns the body mesh and how many faces changed."""
+    from scipy.spatial import Delaunay, cKDTree
+    def colour(m, f):
+        return face_colours(dict(corner_uv=m["corner_uv"][f], face_row=m["face_row"][f]), tex, rows)
+    chin_y = face["virtual"][0]["probe"][1]               # PSX y points down
+    neck_V = face["V"][face["V"][:, 1] > chin_y]
+    if len(neck_V) < 20:
+        return body, 0
+    bottom = neck_V[:, 1].max()
+    fc = body["V"][body["F"]].mean(1)
+    zone = np.flatnonzero((fc[:, 1] > chin_y) & (fc[:, 1] < bottom + reach))
+    skin = np.median(colour(face, np.flatnonzero(face["V"][face["F"]].mean(1)[:, 1] > chin_y)), 0)
+    bare = []
+    for f in zone:
+        band = neck_V[np.abs(neck_V[:, 1] - min(fc[f, 1], bottom)) < 12.0][:, [0, 2]]
+        if len(band) < 4:
+            continue
+        hull = Delaunay(band)
+        if hull.find_simplex(fc[f, [0, 2]]) >= 0:
+            continue                                     # behind the neck: hidden anyway
+        if np.min(np.linalg.norm(band - fc[f, [0, 2]], axis=1)) > reach:
+            continue
+        bare.append(f)
+    bare = np.array(bare, np.int64)
+    if not len(bare):
+        return body, 0
+    is_skin = np.linalg.norm(colour(body, bare) - skin, axis=1) < 0.18
+    bare = bare[is_skin]
+    others = np.setdiff1d(np.arange(len(body["F"])), bare)
+    near_colour = colour(body, others)
+    # not skin, and not the near-black of a shadow or a seam
+    others = others[(np.linalg.norm(near_colour - skin, axis=1) >= 0.18) & (near_colour.mean(1) > 0.08)]
+    if not len(bare) or not len(others):
+        return body, 0
+    _, nearest = cKDTree(fc[others]).query(fc[bare])
+    src = others[nearest]
+    body = dict(body, corner_uv=body["corner_uv"].copy(), face_row=body["face_row"].copy(),
+                face_elem=body["face_elem"].copy(), face_part=body["face_part"].copy())
+    for k in ("face_row", "face_elem", "face_part"):
+        body[k][bare] = body[k][src]
+    # one texel from the middle of that face (its whole UV triangle could
+    # reach across a seam)
+    body["corner_uv"][bare] = body["corner_uv"][src].mean(1, keepdims=True)
+    return body, int(len(bare))
+
+
 def page_atlas(emd, pages_dir):
     tex, rows, _ = proto.atlas(emd, [Path(pages_dir)])
     return tex, rows
@@ -1865,7 +2030,20 @@ def main():
         # face only: the welded hands, the plain body and the original rigid
         # weapon hand stay as the game-ready build made them
         gear = headgear_mesh(emd, gr, uvs, face)
+        tex, rows = page_atlas(emd, args.pages)
         meshes = [m for m in gr["meshes"] if m["name"] != f"part{HEAD}"] + [face] + ([gear] if gear else [])
+        for i, m in enumerate(meshes):
+            if m["name"] == "body":
+                meshes[i], log["neck_skin_faces_hidden"] = hide_neck_skin(m, face, tex, rows)
+                if character.get("overlay"):
+                    meshes[i], log["faces_under_gear"] = repaint_under_gear(meshes[i], tex, rows, character["overlay"])
+        overlay = gear_overlay(emd, gr, uvs, tex, rows, character["overlay"]) if character.get("overlay") else None
+        if overlay is not None:
+            for i, m in enumerate(meshes):
+                if m["name"] == "body":
+                    meshes[i], log["vertices_under_gear"] = tuck_under_gear(m, overlay, face)
+            meshes.append(overlay)
+            log["gear_overlay_tris"] = int(len(overlay["F"]))
         sculpt = dict(gr, meshes=meshes, virtual=face["virtual"])
         (out / f"{stem}-sculpt.pkl").write_bytes(pickle.dumps(sculpt))
         log["skin"] = proto.write_r1skin(sculpt, emd, out / f"{stem}.r1skin")
@@ -1894,6 +2072,7 @@ def main():
     # (the weapon file swaps it), so it ships as that object's replacement
     write_r1mesh(hands[RIGHT_HAND], out / f"{stem}_{emd.tmd + 12 + RIGHT_HAND * 28:08x}.r1mesh")
     body = sculpt_gear(emd, gr, uvs, log) if args.gear and character["gear"] else next(m for m in gr["meshes"] if m["name"] == "body")
+    body, log["neck_skin_faces_hidden"] = hide_neck_skin(body, face, tex, rows)
     meshes = [m for m in gr["meshes"] if m["name"] not in (f"part{HEAD}", f"part{LEFT_HAND}", "body")] + \
         [body, face, hand_skin_mesh(hands[LEFT_HAND], gr, LEFT_HAND)]
     sculpt = dict(gr, meshes=meshes, rigid={RIGHT_HAND: hands[RIGHT_HAND]}, virtual=face["virtual"])

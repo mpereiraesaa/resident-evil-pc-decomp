@@ -351,3 +351,56 @@ blocker despite V3's zero paint-audit failures. Both readings now trial
 `art_alpha = "red_chroma"` on that cutout, using the same runtime alpha path
 that passed for the eight floor spots. Its paired rebuild and native result
 remain pending; V3 is not accepted or installed.
+
+The V4 `red_chroma` mask and V5 stricter `red_chroma_wall` mask were each
+exported as matching Chris/Jill pairs. Their OBJ bytes stayed identical to
+V3, and the only image change was the wall mark's `flatart-10.png`. The V5
+native close pose still shows a broad dark tail beside the door. Comparing
+RC2112 with the extracted texture shows this tail is in the original blood
+mark itself, not merely the photographed plaster. A V6 trial turns off
+extra scene lighting on this one decal to test whether the red source art
+remains legible at a modern close camera. No version is signed off yet.
+
+V6's unlit wall cutout rendered essentially the same dark tail. V7 tapered
+the extracted wall mark's alpha across its long photographed tail; the PNG
+alpha changed substantially but the remaining close-view body still read
+as a large black patch. These trials show the problem is the mark's very
+dark source pixels under a near view, not missing alpha alone. V8 keeps the
+taper and trials a brighter source gain on only this decal. The close native
+view must improve before this shared mask mode or paired room files can be
+published.
+
+The V8 retry completed 4/4 native scenario commands. Its brighter decal
+made the part beside the door visibly red, but the outer half remained a
+large black silhouette, so V8 is still rejected. V9 trims the photographed
+mark's world outline at z=10600, retaining the head beside the door; the
+wall cutout now passes its actual polygon to the alpha-edge feather rather
+than leaving a hard cut. This narrower candidate requires a new native
+close view before acceptance.
+
+V9 completed 4/4 native commands and removed the large black outer tail,
+but the shortened mark ended in an obvious straight vertical edge at the
+close wall view. V10 keeps the narrower footprint and widens the decal's
+polygon-edge alpha feather from 12 to 80 texture pixels. Its native close
+view remains the acceptance check. The earlier V7 spatial taper was removed
+because it did not visibly solve the outer tail.
+
+V11 found the actual cause: `wall_cutout` placed an opaque plaster back face
+behind the alpha-painted front. The black shape was that back face showing
+through the mask. Alpha wall cutouts now emit only the front polygon, while
+solid cutouts retain their back and edges. The original traced wall-stain
+outline and 12-pixel edge feather are restored. The Chris native close pose
+completed 4/4 commands and shows a red head with a narrow ragged tail that
+fades into the cream plaster, with no rectangular black silhouette. The
+V11 geometry audit reports 27 objects and zero failures. Its matching Jill
+return export, paint audit, orbit and final timing remain to review.
+
+The V11 return export matches the ROOM2110 OBJ body after its three
+room-specific header lines. Every exported PNG and the `.lights` payload
+matches byte for byte. ROOM7110 also passes 27-object geometry and paint
+audits with zero failures. Final staged Chris and Jill QA walks each reached
+their one planned waypoint in ROOM2110 and ROOM7110 under fixed and modern
+cameras: zero blocked or diverged stops, findings or void frames. All four
+contact sheets were reviewed. These midpoint walks do not replace the
+manual north-door and blood close-up checks already described; orbit review
+and capture-free settled timing remain.

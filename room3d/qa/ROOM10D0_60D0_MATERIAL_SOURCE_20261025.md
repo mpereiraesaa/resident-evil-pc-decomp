@@ -234,3 +234,13 @@ interaction or free-camera angle. Chris's first room cold lighting prep was
 1.522 s; the return hit the prepared cache in 89 ms. Both streamed four
 textures with zero failures. The walk's frame samples include captures and
 room-change work, so a separate capture-free steady-state timing run remains.
+
+The event-enabled tiger inspection was also checked on V7. Chris approached
+the statue from `(3900,0,4300)` facing west; the original collision settled
+his centre at `(4844,0,4562)`. Enter advanced the original room action and
+displayed the tiger's red-eye/blue-eye inscription. The same input and camera
+mode switch displayed that message in both modern and fixed modes. Both
+modes also put part of Chris's low-poly foreground model across the bottom
+of this close-up, so the odd framing is inherited from the action camera,
+not specific to the V7 room geometry. The statue action itself works; that
+camera presentation remains a separate visual limitation.

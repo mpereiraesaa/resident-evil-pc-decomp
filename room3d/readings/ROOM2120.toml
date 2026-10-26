@@ -224,18 +224,18 @@ style = "ivy"
 points = [[22064, -5150, 23022], [22064, -4050, 22980], [22064, -2900, 23040], [22064, -1700, 23010], [22064, -450, 23050]]
 normal = [-1, 0, 0]
 offsets = [[0, 0, 0], [-35, 0, -45], [-55, 0, 55]]
-spacing = 115
-leaf_length = 175
+spacing = 80
+leaf_length = 110
 leaf_shape = "ovate"
 material = "hedge"
 [[object]]
 kind = "plant"
 style = "ivy"
-points = [[22284, -5150, 23242], [22240, -3950, 23242], [22320, -2700, 23242], [22265, -1500, 23242], [22300, -450, 23242]]
-normal = [0, 0, 1]
-offsets = [[0, 0, 0], [-55, 0, 40], [55, 0, 55]]
-spacing = 115
-leaf_length = 175
+points = [[22284, -5150, 22802], [22240, -3950, 22802], [22320, -2700, 22802], [22265, -1500, 22802], [22300, -450, 22802]]
+normal = [0, 0, -1]
+offsets = [[0, 0, 0], [-55, 0, -40], [55, 0, -55]]
+spacing = 80
+leaf_length = 110
 leaf_shape = "ovate"
 material = "hedge"
 [[object]]
@@ -277,19 +277,19 @@ material = "plaster"
 texture = "stained-grey-plaster"
 tile = 3000
 side = 1500
-gain = 0.85
+gain = 1.30
 [[exemplar]]
 material = "planks"
 texture = "codex-attic-floorboards-v1"
 tile = 2700
 side = 1350
-gain = 0.70
+gain = 1.00
 [[exemplar]]
 material = "planks.ceiling"
 texture = "dark-floorboards"
 tile = 2800
 side = 1400
-gain = 0.55
+gain = 0.70
 [[exemplar]]
 material = "wood"
 texture = "mahogany-warm"
@@ -316,7 +316,7 @@ material = "stone"
 texture = "stained-grey-plaster"
 tile = 2200
 side = 1100
-gain = 1.15
+gain = 1.35
 [[exemplar]]
 material = "plaster.moss"
 texture = "r11a0-ivy-plaster-grazing-v2-4k"
@@ -328,7 +328,7 @@ material = "hedge"
 texture = "codex-greenhouse-ivy-palmate-v3"
 tile = 900
 side = 450
-gain = 0.8
+gain = 1.0
 [[exemplar]]
 material = "leaves"
 like = "hedge"
@@ -337,7 +337,7 @@ material = "forest"
 texture = "courtyard-treeline"
 tile = [16000, 28000]
 side = 8000
-gain = 0.8
+gain = 2.2
 # A single sky-to-canopy transition over the distant wall, with sky above
 # the trees rather than repeating the treeline through the room's full height.
 uv_box_frame = { origin = [0, 12600, 0], x = [0, 0, 1], y = [0, 1, 0], z = [-1, 0, 0] }

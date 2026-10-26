@@ -187,6 +187,7 @@ spread = 1200
 spread_z = 270  # keep the north leaves inside the wall
 leaf_scale = 1.5
 leaf_count = 22
+leaf_upright = 0.85  # expose the sapling's leaves to the room 1 camera
 pot_radius = 320
 pot_height = 600
 pot = "rust"

@@ -225,6 +225,9 @@ def potted_sapling(mesh, o, floor, use):
     spread = _positive(o.get('spread', 650), 'spread')
     spread_z = _positive(o.get('spread_z', spread), 'spread_z')
     leaf_scale = _positive(o.get('leaf_scale', 1), 'leaf_scale')
+    leaf_upright = float(o.get('leaf_upright', 0))
+    if not math.isfinite(leaf_upright) or not 0 <= leaf_upright <= 1:
+        raise ValueError('sapling leaf_upright must be finite and between 0 and 1')
     leaf_count = o.get('leaf_count', 15)
     if isinstance(leaf_count, bool) or not isinstance(leaf_count, int) or not 1 <= leaf_count <= 80:
         raise ValueError('sapling leaf_count must be an integer from 1 to 80')
@@ -257,6 +260,10 @@ def potted_sapling(mesh, o, floor, use):
             direction /= np.linalg.norm(direction)
             side = np.cross(direction, [0., 1., 0.])
             side /= np.linalg.norm(side)
+            if leaf_upright:
+                side = side * (1 - leaf_upright) + np.array([0., 1., 0.]) * leaf_upright
+                side -= np.dot(side, direction) * direction
+                side /= np.linalg.norm(side)
             length = rng.uniform(140, 210) * leaf_scale
             rib = [twig_tip + direction * length * u for u in (0., .18, .48, .75, 1.)]
             width = rng.uniform(38, 58) * leaf_scale

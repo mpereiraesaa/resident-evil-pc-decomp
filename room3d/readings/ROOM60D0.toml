@@ -67,26 +67,210 @@ top = -380
 material = "stone"
 segments = 20
 
-[[chandelier]]     # paired with ROOM10D0's camera-measured overhead fittings
-style = "candle"
+# RC10D0: two compact ceiling-mounted three-candle fittings. The generic
+# chandelier dropped far too low in the V5 camera-0 preview. These short
+# rails, pans and wax candles use only reading primitives; see the QA note.
+[[light]]
+at = [5158, -4800, 3778]
+color = [1.0, 0.89, 0.70]
+strength = 0.24
+reach = 3600
+
+[[object]]
+kind = "pipe"
+from = [5158, -6624, 3778]
+to = [5158, -4640, 3778]
+radius = 9
+material = "brass"
+
+[[object]]
+kind = "pipe"
+from = [5158, -4640, 3678]
+to = [5158, -4640, 3878]
+radius = 12
+material = "brass"
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3713]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 12
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3713]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 12
+
+[[object]]
+kind = "globe"
+at = [5158, 3713]
+y = -4822
+radius = 12
+material = "glow"
+rings = 6
+segments = 10
+
+[[object]]
+kind = "cylinder"
 at = [5158, 3778]
-ceiling = -6624
-y = -4800
-radius = 40
-arms = 3
+radius = 35
+top = -4690
+bottom = -4650
 material = "brass"
-strength = 0.08
+segments = 12
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3778]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 12
+
+[[object]]
+kind = "globe"
+at = [5158, 3778]
+y = -4822
+radius = 12
+material = "glow"
+rings = 6
+segments = 10
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3843]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 12
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3843]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 12
+
+[[object]]
+kind = "globe"
+at = [5158, 3843]
+y = -4822
+radius = 12
+material = "glow"
+rings = 6
+segments = 10
+
+[[light]]
+at = [5141, -4800, 4644]
+color = [1.0, 0.89, 0.70]
+strength = 0.24
 reach = 3600
-[[chandelier]]
-style = "candle"
+
+[[object]]
+kind = "pipe"
+from = [5141, -6624, 4644]
+to = [5141, -4640, 4644]
+radius = 9
+material = "brass"
+
+[[object]]
+kind = "pipe"
+from = [5141, -4640, 4544]
+to = [5141, -4640, 4744]
+radius = 12
+material = "brass"
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4579]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 12
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4579]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 12
+
+[[object]]
+kind = "globe"
+at = [5141, 4579]
+y = -4822
+radius = 12
+material = "glow"
+rings = 6
+segments = 10
+
+[[object]]
+kind = "cylinder"
 at = [5141, 4644]
-ceiling = -6624
-y = -4800
-radius = 40
-arms = 3
+radius = 35
+top = -4690
+bottom = -4650
 material = "brass"
-strength = 0.08
-reach = 3600
+segments = 12
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4644]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 12
+
+[[object]]
+kind = "globe"
+at = [5141, 4644]
+y = -4822
+radius = 12
+material = "glow"
+rings = 6
+segments = 10
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4709]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 12
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4709]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 12
+
+[[object]]
+kind = "globe"
+at = [5141, 4709]
+y = -4822
+radius = 12
+material = "glow"
+rings = 6
+segments = 10
 
 [[light]]           # lights the column's face (cylinder sides take light from behind)
 at = [1800, -2800, 3000]

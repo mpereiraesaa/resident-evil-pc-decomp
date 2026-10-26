@@ -146,3 +146,13 @@ sconces with small three-arm candle fixtures at those locations, with lower
 per-candle intensity. The fixture shape, paired export and native light have
 **not** passed review; V4 remains the measured candidate until this trial is
 built and compared with both source views.
+
+The V5 ROOM10D0 export reached 5,508 triangles / 8,032 vertices. Its camera-0
+preview put the fittings at the intended horizontal positions, but the generic
+chandelier's long baluster and arms extend far down the image, well beyond
+RC10D0's compact triple-candle fixtures. V5 is rejected. The next trial uses
+short brass rails, individual cups and wax candles assembled from existing
+reading primitives at the same measured centers; it keeps a thin suspension
+rod to the raised ceiling. Its two group lights precede the old disabled
+column-fill source, so the private profile now disables `light.2` rather than
+`light.0`. This V6 geometry and rig remain unreviewed pending paired export.

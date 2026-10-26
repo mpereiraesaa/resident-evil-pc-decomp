@@ -187,3 +187,27 @@ The bounce trial loaded three lights, finished background preparation in
 `[profile-frames]` window ran at p95 17.83 ms, max 18.28 ms, 0/121 over
 25 ms. Earlier windows include capture and lighting-preparation stalls, so
 these figures do not replace a capture-free paired walk's maximum tick.
+
+### Compact fixture V7 paired export and native close views
+
+The 16-sided V7 fixtures exported in both readings at 5,936 triangles and
+4,776 vertices. The OBJ bodies match after the three room-specific header
+lines; the eight image files, `.lights` and `.lighting.json` match byte for
+byte. Camera-0 software preview puts both three-candle groups near the
+source's ceiling fittings, with a short brass rail and cup under each flame;
+camera 1 has no stray fitting. Compared with RC10D0, the reconstructed
+fixtures remain simpler and a little lower in the preview, but no longer
+have V5's oversized hanging balusters. Geometry and paint audits are queued.
+
+The private V7 mesh and three-source rig loaded in native Chris ROOM10D0
+(`bf9b97ed` OBJ prefix). A 12-step close-view scenario completed 12/12,
+including player yaw 0, 2016 and 3072 and two fixed-view commands. The five
+reviewed captures show legible mottled walls, a still-dark tiger niche and
+Chris receiving warm light on the sides facing the candles; there is no
+bright spill or new wall/door seam in those views. The close camera does not
+show the ceiling fixtures, so their native appearance remains unreviewed.
+Cold lighting preparation took 2.094 s (`cached=0`); all four full textures
+streamed with zero failures. The last settled 121-frame window ran at p95
+18.49 ms, max 19.99 ms, zero frames over 25 ms. Earlier windows include
+capture, room preparation and pacing stalls. A capture-free paired walk is
+still required for the frame-tick gate; the V7 room is not published.

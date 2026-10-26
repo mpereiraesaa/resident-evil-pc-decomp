@@ -1,318 +1,763 @@
 # Return-visit copy of ROOM10F0.toml: stage 6 shares its collision and cameras exactly.
-# Mansion bar: tan plaster over a dark red dado, red planks, the bar counter
-# along the west wall with its curved end, stools, a round table, the grand
-# piano and two plants, red door in the south-east pocket, a tall dish hutch in
-# the north-east bay; a passage (stone west and end walls, ivy-grown glass on
-# the east) leads north to the bust alcove, which has no door (the wall slides).
-# The passage walls carry the shell dado, covered with stone/ivy bands.
+# Mansion bar (mansion-a, 2026-10-25): grey-olive damp plaster over a dark wood dado, warm
+# red-brown floorboards, a dark ceiling with a cream coved cornice; the bar counter along the
+# west wall curving back to it at the north, stools, a long racetrack table, the grand piano,
+# two potted plants, lily wall lamps; the red door in the south wall of the south-east pocket,
+# the dish hutch on the north wall of the north-east area; through an opening in the north wall
+# a tiled passage, glazed on the east onto ivy, leads to the bust niche.
+#
+# Every wall plane, height and fixture below was measured from the HD art (RC10F0-7) by
+# unprojecting edges on their planes and triangulating points seen in two cameras; numbers in
+# the comments name the cameras. The original collision (ROOM10F0.RDT blocks) sits ~400-700
+# inside the visual walls of the bar, but matches the passage and niche walls exactly (cam4).
+# Adopted from Codex's private branch room3d/10f0-material-agent (credited): the red door's leaf
+# fit (cams 0/5) and its 4K picture, the leather and the grand piano mesh, the hutch carcass that
+# keeps clear of the live pushable cabinet, the bust niche's pedestal and the V4 bust.
 room = "ROOM60F0"
 title = "Mansion bar (return)"
 seed = 1500
-# The piano's black body took a x4 tint from its painted lid (the open
-# strings) and read flat grey; it and the potted plants' leaf clumps (lime
-# blobs) keep their own colour.
-unpainted = ["lacquer", "hedge", "stone.bust"]
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+compact_obj = true
+# Emissive lamp shades; glass keeps its own colour and opacity.
+unpainted = ["glow"]
+
+# --- library materials (build/texgen: bar10f0.py makes the four bar-*-10f0 ones) ----------
+[[exemplar]]        # the walls: grey-olive lime plaster, big soft damp blotches and streaks (RC10F5/0)
+material = "plaster"
+texture = "bar-plaster-10f0"
+tile = 3600
+gain = 0.8
+contrast = 0.7         # the damp blotches read softer in the art than in the raw texture
+[[exemplar]]        # the ceiling: dark, near black in every camera
+material = "plaster.dark"
+texture = "stained-ceiling-grey"
+tile = 2400
+gain = 0.3
+[[exemplar]]        # the coved cornice: cream with dark grime (RC10F5 top)
+material = "plaster.cornice"
+texture = "stained-ceiling-clean"
+tile = 1600
+gain = 0.75
+[[exemplar]]        # the dado: dark brown horizontal boards (RC10F0 right, RC10F5)
+material = "panel.red"
+texture = "mahogany"
+tile = 2000
+gain = 0.5
+uv_box_frame = { origin = [0,0,0], x = [0,1,0], y = [-1,0,0], z = [0,0,1] }
+[[exemplar]]        # the floor: warm red-brown boards of varied tone, running north-south (RC10F1/2)
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 2400
+gain = 0.55
+contrast = 0.8
+grout = { width = 7, color = [14, 8, 5], every = 200, boards = true, butts = 2, tones = 0.22 }
+[[exemplar]]        # skirting and door casing: pale grey-cream (RC10F5, RC10F0)
+material = "stone.pale"
+texture = "dining-marble-cream"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the opening's jambs: pale veined stone (RC10F7)
+material = "marble.jamb"
+texture = "marble-cream-brown-veins"
+tile = 1600
+gain = 0.7
+[[exemplar]]        # dark polished wood: dado rail, back bar, hutch
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.55
+[[exemplar]]        # the counter's front: alternating vertical walnut boards (RC10F6, RC10F1)
+material = "wood.counter"
+texture = "bar-counter-10f0"
+tile = 2080
+gain = 0.8
+[[exemplar]]        # the counter top and the back counter's top: charcoal, nearly black (RC10F6)
+material = "enamel.black"
+texture = "black-enamel"
+tile = 1600
+[[exemplar]]        # the piano (Codex's mesh): black lacquer
+material = "lacquer"
+texture = "black-enamel"
+tile = 2000
+[[exemplar]]
+material = "wood.piano"
+texture = "golden-walnut"
+tile = 1600
+[[exemplar]]
+material = "brass.frame"
+texture = "brass-warm-4k"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the keys are modelled one by one: plain ivory
+material = "porcelain.keys"
+texture = "dining-marble-cream"
+tile = 800
+gain = 1.15
+[[exemplar]]        # stool legs, lamp stems
+material = "brass"
+texture = "brass-warm-4k"
+tile = 1200
+[[exemplar]]        # bar stools: chrome posts, feet and backrests (RC10F6)
+material = "steel.chrome"
+texture = "armour-steel"
+tile = 1200
+gain = 1.2
+[[exemplar]]        # bar stools' cushions: red-brown leather (RC10F6; Codex's 4K leather)
+material = "velvet.leather"
+texture = "room10f0-red-leather-v1"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the table stools' seats: dark brown, nearly black (RC10F1)
+material = "velvet.dark"
+texture = "black-leather"
+tile = 1200
+[[exemplar]]        # the table: dark grey stone, lighter mottling at its edge (RC10F1/5)
+material = "stone.table"
+texture = "dining-marble-grey"
+tile = 2000
+gain = 0.45
+[[exemplar]]        # the hutch's china: blue-white porcelain (RC10F2)
+material = "porcelain.china"
+texture = "hall-marble-white"
+tile = 800
+gain = 0.85
+[[exemplar]]
+material = "copper"
+texture = "copper-plain"
+tile = 800
+[[exemplar]]        # bottles: dark green glass, amber liquor, white jugs (RC10F6/1)
+material = "glass_dark"
+texture = "jar-liquid-green"
+tile = 600
+gain = 0.6
+[[exemplar]]
+material = "glass_dark.amber"
+texture = "jar-liquid-amber"
+tile = 600
+gain = 0.9
+[[exemplar]]
+material = "porcelain"
+texture = "dining-marble-cream"
+tile = 800
+[[exemplar]]        # plant leaves and the plant's soil
+material = "hedge"
+texture = "leaf-green-veined"
+tile = 600
+[[exemplar]]
+material = "soot"
+texture = "codex-greenhouse-soil-v1"
+tile = 800
+[[exemplar]]        # the passage floor: cream square tiles with rust stains (RC10F3)
+material = "tiles"
+texture = "bar-tiles-10f0"
+tile = 3800
+gain = 0.75
+[[exemplar]]        # the passage and niche west wall: rough warm stucco (RC10F3 right, RC10F4 left)
+material = "plaster.stucco"
+texture = "bar-stucco-10f0"
+tile = 3000
+gain = 0.7
+contrast = 0.6
+[[exemplar]]        # the niche's back wall: grey-green stained plaster (RC10F4)
+material = "plaster.niche"
+texture = "stained-grey-plaster"
+tile = 2400
+gain = 0.55
+[[exemplar]]        # the niche floor: dark grey boards running north (RC10F4)
+material = "planks.dark"
+texture = "dark-floorboards"
+tile = 2400
+gain = 0.6
+[[exemplar]]        # outside the glass: ivy over a pale wall (RC10F3 left, RC10F4 right)
+material = "leaves.ivy"
+texture = "r11a0-ivy-plaster-v1-4k"
+tile = 3000
+gain = 0.8
+[[exemplar]]        # the bust and its pedestal: dark grey-green stone (RC10F4)
+material = "stone.bust"
+texture = "codex-greenhouse-sculpture-stone-v1"
+tile = 1600
+gain = 0.55
+[[exemplar]]        # the emblem slot's dark recess
+material = "stone.dark"
+texture = "codex-greenhouse-sculpture-stone-v1"
+tile = 1600
+gain = 0.15
+[[exemplar]]        # the passage glazing: clear, faintly green (RC10F3/4)
+material = "glass_dark.pane"
+texture = "night-glass-teal"
+tile = 2400
+gain = 1.6
+[[exemplar]]        # the north-east window: frosted panes (RC10F2)
+material = "glass_dark.frosted"
+texture = "reeded-glass-pale"
+tile = 1600
+[[exemplar]]        # window and glazing frames: black steel
+material = "iron"
+texture = "black-enamel"
+tile = 1200
 
 [shell]
 floor = 0
-ceiling = -5000
+ceiling = -5800          # cornice foot -5550 on the south wall (RC10F5), its top -5800
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-dado = 1500
+dado = 1800              # dado top -1765..-1850 on the south, east and north walls (cams 5, 0, 7)
 dado_material = "panel.red"
-chair_rail = true
-skirting = 180
+chair_rail = [[50, 30], [40, 55]]
+trim = "wood"
+skirting = 150
+skirting_material = "stone.pale"
+cornice = 250
+cornice_material = "plaster.cornice"
+cornice_steps = [[70, 40], [90, 100], [90, 170]]
 cell = 800
 
 [materials]
-"stone.bust" = [0.63, 0.63, 0.60]
-plaster = [0.56, 0.48, 0.34]
-"plaster.dark" = [0.20, 0.18, 0.14]
-"panel.red" = [0.36, 0.12, 0.10]
-planks = [0.44, 0.18, 0.11]
-wood = [0.30, 0.17, 0.10]
-"door.red" = [0.60, 0.12, 0.10]
-door = [0.28, 0.17, 0.10]
-stone = [0.46, 0.46, 0.42]
-"books.bottles" = { color = [0.22, 0.10, 0.07], shelves = 4 }
-"stone.floor" = { color = [0.40, 0.40, 0.36], tile = [1600, 1600] }
-leaves = [0.22, 0.30, 0.20]
-"stone.pale" = [0.50, 0.48, 0.42]
-"plaster.shade" = [0.10, 0.09, 0.07]
-"books.dishes" = { color = [0.42, 0.44, 0.52], shelves = 3 }
-"lacquer.top" = [0.05, 0.05, 0.06]
-hedge = [0.08, 0.15, 0.06]
+plaster = [0.45, 0.45, 0.36]
+"plaster.dark" = [0.08, 0.07, 0.06]
+"plaster.cornice" = [0.60, 0.56, 0.45]
+"panel.red" = [0.20, 0.11, 0.07]
+planks = { color = [0.40, 0.20, 0.11], surface = [0.38, 0.0, 0.06, 0.0] }   # waxed boards (RC10F1 sheen)
+"stone.pale" = [0.55, 0.53, 0.47]
+"marble.jamb" = [0.60, 0.55, 0.47]
+wood = [0.22, 0.12, 0.07]
+"wood.counter" = [0.40, 0.26, 0.16]
+"enamel.black" = { color = [0.05, 0.05, 0.05], surface = [0.22, 0.0, 0.0, 0.0] }
+lacquer = { color = [0.03, 0.03, 0.03], surface = [0.14, 0.0, 0.0, 0.0] }   # polished piano lacquer
+"wood.piano" = [0.55, 0.40, 0.20]
+"brass.frame" = [0.60, 0.45, 0.20]
+"porcelain.keys" = [0.85, 0.83, 0.78]
+brass = [0.60, 0.45, 0.20]
+"steel.chrome" = [0.62, 0.62, 0.60]
+"velvet.leather" = [0.32, 0.14, 0.10]
+"velvet.dark" = [0.10, 0.06, 0.05]
+"stone.table" = { color = [0.30, 0.30, 0.29], surface = [0.25, 0.0, 0.03, 0.0] }
+"porcelain.china" = [0.80, 0.82, 0.86]
+copper = [0.50, 0.30, 0.18]
+glass_dark = [0.10, 0.18, 0.10]
+"glass_dark.amber" = [0.60, 0.30, 0.08]
+porcelain = [0.78, 0.74, 0.66]
+hedge = [0.12, 0.25, 0.10]
+soot = [0.10, 0.08, 0.06]
+tiles = [0.62, 0.56, 0.45]
+"plaster.stucco" = [0.50, 0.42, 0.31]
+"plaster.niche" = [0.40, 0.41, 0.36]
+"planks.dark" = [0.18, 0.17, 0.15]
+"leaves.ivy" = [0.40, 0.46, 0.36]
+"stone.bust" = [0.36, 0.38, 0.36]
+"stone.dark" = [0.08, 0.08, 0.08]
+iron = [0.04, 0.04, 0.04]
+"glow.lily" = { color = [1.0, 0.92, 0.62], surface = [0.4, 0.0, 0.0, 1.6] }
+"glass_dark.pane" = { color = [0.55, 0.70, 0.62], opacity = 0.2 }
+"glass_dark.frosted" = { color = [0.82, 0.85, 0.80], opacity = 0.8 }
+"door.red" = [0.55, 0.12, 0.10]
 
 [lighting]
-ambient = [0.15, 0.12, 0.09]
+ambient = [0.15, 0.13, 0.10]
 
-[[zone]]            # bar room
-box = [3502, 2210, 14630, 12348]
-floor_along = "x"
-[[zone]]            # south-east pocket by the red door
-box = [14630, 2210, 17161, 5466]
-[[zone]]            # north-east pocket
-box = [14630, 8742, 16002, 12348]
-[[zone]]            # north-east bay; its north side is the dish hutch
-box = [16002, 8742, 20325, 12348]
-[[zone]]            # opening into the passage
-box = [8356, 12348, 9720, 12810]
-[[zone]]            # glazed passage north to the bust niche: stone floor, ivy on the glass
-box = [7704, 12810, 10818, 19170]
-floor_material = "stone.floor"
-wall_material = "stone.pale"
-wall_materials = { east = "leaves" }
+# --- floor plan: the visual walls, measured ----------------------------------------------
+[[zone]]            # the bar: west wall 2400 (cams 1/6: the back-bar cabinet foot at x 2490),
+box = [2400, 1640, 14000, 12600]   # south 1640 (RC10F5 skirting and cornice), north 12600 (RC10F7)
+[[zone]]            # the south-east pocket by the red door: east wall 17750 (cams 0/5),
+box = [14000, 1640, 17750, 5700]   # its north side 5700, its west side 14000 (cam0's cornice and lamp)
+[[zone]]            # the north-east area by the hutch (RC10F2): east wall 20325 with a window,
+box = [14000, 8742, 20325, 12600]  # south wall 8742 under the lamp on its north face
+[[zone]]            # the wall west of the pocket steps east at z 8000 (block 4 starts at z 7957): the
+box = [14000, 8000, 14630, 8742]   # piano's tail stands in this notch (cam1 rim fit reaches x 14298, z 8447)
+[[zone]]            # the opening into the passage: x 8157-9900 (RC10F3 jambs, RC10F7 corners)
+box = [8157, 12600, 9900, 12810]
+ceiling = -4800
+dado = 0
+chair_rail = false
+wall_material = "marble.jamb"
+[[zone]]            # the tiled passage: walls on the collision lines (cam3/4 overlays), cream tiles,
+box = [7704, 12810, 10818, 16000]  # ceiling above RC10F3's frame top (-4750 at the pilasters)
+ceiling = -4800
+dado = 0
+chair_rail = false
+floor_material = "tiles"
+wall_material = "plaster.stucco"
+wall_materials = { east = "glass_dark.pane", south = "plaster" }
+[[zone]]            # the bust niche: dark board floor, ceiling -3850 (RC10F4's corners), the back
+box = [7704, 16000, 10818, 20300]  # wall set back behind the live emblem (see the niche note below)
+ceiling = -3850
+dado = 0
+chair_rail = false
+floor_material = "planks.dark"
+wall_material = "plaster.stucco"
+wall_materials = { east = "glass_dark.pane", north = "plaster.niche" }
 
-[[door]]            # red door on the east wall of the south-east pocket
-wall = "east"
-line = 17161
-span = [2700, 4600]
-top = -3400
+# --- the red door: leaf fit by Codex (cams 0/5 inner top corners, <=1.4 px): x 14321-16052, top
+# -3995; the wall's skirting foot measures z 1586-1628 (RC10F5), so the leaf stands just behind.
+[[door]]
+wall = "south"
+line = 1640
+span = [14321, 16052]
+top = -3995
 material = "door.red"
+frame = "stone.pale"
+frame_width = 140
+frame_head_height = 140
+frame_cap = false
+leaf_recess = 40
+leaf_thickness = 80
+art_picture = "room10f0-red-door-4v-v1"
+leaf_panels = [
+    { outer = [0.06,0.055,0.25,0.955], inner = [0.075,0.07,0.235,0.94], depth = 12 },
+    { outer = [0.29,0.055,0.48,0.955], inner = [0.305,0.07,0.465,0.94], depth = 12 },
+    { outer = [0.52,0.055,0.71,0.955], inner = [0.535,0.07,0.695,0.94], depth = 12 },
+    { outer = [0.75,0.055,0.94,0.955], inner = [0.765,0.07,0.925,0.94], depth = 12 }
+]
 
-# Bar counter with its curved end and the bottle shelf behind it
+# --- the bar counter (measured, see mesh10f0.py) and the back bar --------------------------
 [[object]]
+kind = "library_mesh"
+asset = "counter-10f0"
+at = [3755.0, 6225.0]
+base = 0
+height = 2000
+materials = { front = "wood.counter", top = "enamel.black" }
+group = "solid_bar_counter"
+[[object]]          # the back counter in the aisle against the west wall (RC10F1: black top)
 kind = "box"
-box = [3502, 2210, 5161, 9512]
-top = -1100
+box = [2400, 1640, 3100, 10050]
+top = -1250
 material = "wood"
 omit = ["bottom", "west"]
 [[object]]
-kind = "cylinder"
-at = [4122, 9828]
-radius = 1200
-top = -1100
-material = "wood"
-segments = 16
-[[object]]          # counter top (stone)
 kind = "box"
-box = [4600, 2210, 5300, 9512]
-top = -1160
-bottom = -1100
-material = "marble_dark"
-[[object]]          # bottle shelves on the west wall behind the bar
-kind = "bookcase"
-box = [3502, 2400, 3800, 9400]
-top = -3200
-bottom = -1300
-front = "east"
-books = "books.bottles"
-[[object]]          # bar stool: red seat on a thin post
-kind = "cylinder"
-at = [5500, 8150]
-radius = 220
-top = -820
-bottom = -700
-material = "velvet"
-segments = 10
-[[object]]
-kind = "cylinder"
-at = [5500, 8150]
-radius = 40
-top = -700
-material = "brass"
-segments = 6
-[[object]]          # bar stool: red seat on a thin post
-kind = "cylinder"
-at = [5600, 4500]
-radius = 220
-top = -820
-bottom = -700
-material = "velvet"
-segments = 10
-[[object]]
-kind = "cylinder"
-at = [5600, 4500]
-radius = 40
-top = -700
-material = "brass"
-segments = 6
-[[object]]          # bar stool: red seat on a thin post
-kind = "cylinder"
-at = [5400, 2700]
-radius = 220
-top = -820
-bottom = -700
-material = "velvet"
-segments = 10
-[[object]]
-kind = "cylinder"
-at = [5400, 2700]
-radius = 40
-top = -700
-material = "brass"
-segments = 6
-# Round table, piano, plant
-[[object]]
-kind = "cylinder"
-at = [8346, 4768]
-radius = 380
-top = -800
-bottom = -720
-material = "wood"
-segments = 14
-[[object]]
-kind = "cylinder"
-at = [8346, 4768]
-radius = 120
-top = -720
-material = "wood"
-segments = 8
-[[object]]
-kind = "box"
-box = [10584, 6552, 15101, 9432]
-top = -950
-material = "lacquer"
-omit = ["bottom"]
-[[object]]
-kind = "box"
-box = [10800, 6700, 14900, 9300]
-top = -1250
-bottom = -950
-material = "lacquer"
-[[object]]          # its top, painted with the open lid and strings (camera 1)
-kind = "box"
-box = [10800, 6700, 14900, 9300]
+box = [2400, 1640, 3140, 10050]
 top = -1300
 bottom = -1250
-material = "lacquer.top"
-group = "piano_top"
+material = "enamel.black"
+omit = ["west"]
+[[object]]          # open wall shelves behind the bar, dark backing (RC10F6/1)
+kind = "box"
+box = [2400, 2600, 2430, 9800]
+top = -3600
+bottom = -1900
+material = "enamel.black"
+omit = ["west"]
 [[object]]
-kind = "cylinder"
-at = [8600, 3000]
-radius = 330
-top = -900
-material = "stone"
-segments = 10
-# North wall east of the passage opening stands in shadow (black in cameras 1 and 7)
+kind = "box"
+box = [2430, 2600, 2780, 9800]
+top = -2160
+bottom = -2120
+material = "wood"
+omit = []
+boxes = [[2430, 2600, 2780, 9800, -2660, -2620],
+         [2430, 2600, 2780, 9800, -3160, -3120],
+         [2430, 2600, 2780, 9800, -3600, -3560],
+         [2430, 2560, 2780, 2600, -3600, -1900],
+         [2430, 4380, 2780, 4420, -3600, -2120],
+         [2430, 7980, 2780, 8020, -3600, -2120],
+         [2430, 9800, 2780, 9840, -3600, -1900]]
+[[object]]          # the glass-fronted cabinet in the shelving: gilt frame round a dark pane
+kind = "box"      # (its foot measured at x 2490, z 6000-6675, -2120: cams 1/6)
+box = [2430, 5980, 2860, 6700]
+top = -3560
+bottom = -2120
+material = "wood"
+omit = ["west"]
+[[object]]          # its gilt frame round the pane
+kind = "box"
+box = [2860, 5980, 2895, 6040]
+top = -3560
+bottom = -2120
+material = "brass"
+omit = []
+boxes = [[2860, 6640, 2895, 6700, -3560, -2120],
+         [2860, 6040, 2895, 6640, -3560, -3500],
+         [2860, 6040, 2895, 6640, -2180, -2120]]
 [[object]]
-kind = "wall_band"
-wall = "north"
-line = 12348
-span = [9720, 14630]
-y = [-5000, -1500]
-material = "plaster.shade"
-rail = false
-# Passage walls: hide the shell dado
+kind = "box"
+box = [2860, 6040, 2880, 6640]
+top = -3500
+bottom = -2180
+material = "enamel.black"
+omit = ["west"]
+
+[[object]]          # bottles on the back-bar shelves (RC10F6/1: dark green bottles, amber liquor,
+kind = "library_mesh" # white jugs and vases on the top shelf); mesh10f0.py bottles-10f0, world placed
+asset = "bottles-10f0"
+at = [2599.5, 6160.625]
+base = -2160
+height = 1380
+materials = { green = "glass_dark", amber = "glass_dark.amber", white = "porcelain", cap = "brass" }
+
+# --- bar stools: seats triangulated from cams 1/6 at -1400; the fifth beyond the curve -----
 [[object]]
+kind = "library_mesh"
+asset = "bar-stool-10f0"
+at = [5520, 2800]
+base = 0
+height = 1623.413
+facing = "west"
+materials = { chrome = "steel.chrome", leather = "velvet.leather" }
+[[object]]
+kind = "library_mesh"
+asset = "bar-stool-10f0"
+at = [5570, 4475]
+base = 0
+height = 1623.413
+facing = "west"
+materials = { chrome = "steel.chrome", leather = "velvet.leather" }
+[[object]]
+kind = "library_mesh"
+asset = "bar-stool-10f0"
+at = [5500, 6380]
+base = 0
+height = 1623.413
+facing = "west"
+materials = { chrome = "steel.chrome", leather = "velvet.leather" }
+[[object]]
+kind = "library_mesh"
+asset = "bar-stool-10f0"
+at = [5580, 8155]
+base = 0
+height = 1623.413
+facing = "west"
+materials = { chrome = "steel.chrome", leather = "velvet.leather" }
+[[object]]
+kind = "library_mesh"
+asset = "bar-stool-10f0"
+at = [3400, 11550]
+base = 0
+height = 1623.413
+facing = "south"
+materials = { chrome = "steel.chrome", leather = "velvet.leather" }
+
+# --- the long table (blocks 21/22, cam1 outline, top -1700), its stool and lamp. RC10F1 shows a
+# second stool at (9440, 4170), but RC10F0 and RC10F5 both see bare floor there: left out. ----
+[[object]]
+kind = "library_mesh"
+asset = "table-10f0"
+at = [8350, 3850]
+base = 0
+height = 1700
+materials = { top = "stone.table", metal = "enamel.black" }
+[[object]]          # cams 1/5 triangulated seat (9376, -902, 2802)
+kind = "library_mesh"
+asset = "stool3-10f0"
+at = [9380, 2800]
+base = 0
+height = 1007.852
+materials = { leather = "velvet.dark", brass = "brass" }
+[[object]]          # the lit lily at the table's north end (RC10F3); two flowers lie by it (RC10F1)
+kind = "library_mesh"
+asset = "lily-lamp-10f0"
+at = [8450, 5063]
+base = -1700
+height = 650.82
+facing = "north"
+materials = { brass = "brass", glow = "glow.lily" }
+
+# --- the grand piano (mesh10f0.py grand-piano-10f0): rim outline measured on RC10F1 at -1725 (its
+# south-west corner triangulated from cams 1/6 at (10477, -1725, 6297)), keys at the west end
+# (RC10F5 key fronts), lid raised 42 degrees on the spine with its prop, music desk (RC10F5/6).
+# Replaces Codex's study mesh, whose rim stood ~400 low against RC10F6.
+[[object]]
+kind = "library_mesh"
+asset = "grand-piano-10f0"
+at = [12287.109, 7808.523]
+height = 3938.665
+base = 0
+materials = { lacquer = "lacquer", soundboard = "wood.piano", iron = "brass.frame", ivory = "porcelain.keys" }
+group = "piano"
+
+# --- plants: P1 (cam0: cream pot to -733, r ~300, leaves to -3450; cam1 from above),
+# P2 in the north-east area (RC10F2) ---------------------------------------------------------
+[[object]]
+kind = "plant"
+style = "leafy"
+at = [13200, 6650]
+height = 2400
+pot_radius = 300
+pot_height = 730
+stems = 4
+leaves = 11
+[[object]]
+kind = "plant"
+style = "leafy"
+at = [14900, 9550]
+height = 1600
+pot_radius = 260
+pot_height = 420
+stems = 4
+leaves = 10
+
+# --- the dish hutch: Codex's carcass (clear of the live pushable cabinet, rear z 11641) ------
+[[object]]
+kind = "box"
+box = [16002, 11670, 20325, 12600]
+top = -1200
+material = "wood"
+omit = []
+group = "solid_hutch"
+[[object]]
+kind = "box"
+box = [16002, 11670, 16062, 12600]
+top = -4160
+bottom = -1200
+material = "wood"
+omit = []
+group = "solid_hutch"
+boxes = [[20265,11670,20325,12600,-4160,-1200],
+         [16062,12288,20265,12600,-4160,-1200],
+         [16002,11670,20325,12600,-4160,-4100],
+         [16062,11670,20265,12288,-2999,-2954],
+         [16062,11670,20265,12288,-2100,-2055],
+         [16002,11670,20325,12600,-1260,-1200]]
+[[object]]
+kind = "box"
+box = [16002, 11400, 20325, 12600]
+top = -4500
+bottom = -4160
+material = "wood"
+omit = []
+group = "solid_hutch"
+[[object]]
+kind = "library_mesh"
+asset = "dishes-10f0"
+at = [18178.5, 11980.0]
+base = -2100
+height = 1253.087
+materials = { copper = "copper", china = "porcelain.china" }
+
+# --- the north-east area's east window (RC10F2: frosted panes, z 9940-11900, from -1560) -----
+[[window]]
+wall = "east"
+kind = "rect"
+at = 10920
+half = 980
+sill = -1550
+height = 2500
+panes = 2
+transom = -2800
+glass = "glass_dark.frosted"
+frame = "wood"
+
+# --- the passage: glazing on the east, ivy outside; dark wood skirting on the stucco ----------
+[[object]]          # outside: an ivy-grown wall beyond the glass, and the ground before it
+kind = "box"
+box = [11400, 12810, 11500, 20300]
+top = -4800
+material = "leaves.ivy"
+omit = ["bottom", "east"]
+[[object]]
+kind = "box"
+box = [10818, 12810, 11400, 20300]
+top = 0
+bottom = 60
+material = "soot"
+omit = []
+[[object]]          # the glazing's black steel: sill rail, head, mullions (RC10F3/4)
+kind = "box"
+box = [10790, 12810, 10850, 20300]
+top = -120
+material = "iron"
+omit = []
+boxes = [[10790, 12810, 10850, 20300, -3850, -3760],
+         [10790, 12810, 10850, 12900, -4800, -120],
+         [10790, 14560, 10850, 14640, -4800, -120],
+         [10790, 15960, 10850, 16040, -4800, -120],
+         [10790, 17560, 10850, 17640, -3850, -120],
+         [10790, 18900, 10850, 18980, -3850, -120],
+         [10790, 20210, 10850, 20300, -3850, -120]]
+[[object]]          # the stucco walls' dark wood skirting (RC10F3 right, RC10F4 left)
 kind = "wall_band"
 wall = "west"
 line = 7704
-span = [12810, 19170]
-y = [-1520, 0]
-material = "stone.pale"
-rail = false
-[[object]]
-kind = "wall_band"
-wall = "north"
-line = 19170
-span = [7704, 10818]
-y = [-1520, 0]
-material = "stone.pale"
-rail = false
-[[object]]
-kind = "wall_band"
-wall = "east"
-line = 10818
-span = [12810, 19170]
-y = [-1520, 0]
-material = "leaves"
-rail = false
-# Tall dish hutch filling the north side of the north-east bay (block 11)
-[[object]]
-kind = "box"
-box = [16002, 11538, 20325, 12348]
-top = -1200
+span = [12810, 20300]
+y = [-220, 0]
 material = "wood"
-omit = ["bottom", "north"]
-[[object]]
-kind = "bookcase"
-box = [16002, 11538, 20325, 12348]
-top = -4100
-bottom = -1200
-front = "south"
-books = "books.dishes"
-[[object]]
-kind = "box"
-box = [16002, 11400, 20325, 12348]
-top = -4500
-bottom = -4100
-material = "wood"
-omit = ["north"]
-[[object]]          # plant beside the piano's tail
-kind = "plant"
-at = [14400, 9100]
-height = 1800
-[[object]]          # plant by the piano keyboard end
-kind = "plant"
-at = [13250, 6700]
-height = 1800
-# Sculpted classical bust on a pale stepped plinth within the existing
-# passage. The larger camera-fit niche remains part of the separate room pass.
+rail = false
+
+# --- the bust niche. The live EMBLEM / GOLD_EMBLEM item (ROOM10F0.RDT: (9220, -560, 19550), bounds
+# x 8958-9482, y -826..-194, z 19466-19550; Codex's prep receipt) sits in the pedestal's front slot,
+# where RC10F4 draws a dark recess (its corners project to 720-799, 591-690). The floor-plane fit of
+# cam4 puts the back wall at z ~19170, but the item must stay in front of every static face, so the
+# pedestal's shaft front is z 19560 (Codex's fit, bust centre (9220, 19910)) and the back wall stands
+# at 20300; RC10F4 frames the niche ~5% smaller than this model. Planters with grass either side.
 [[object]]
 kind = "box"
-box = [8810, 18110, 9790, 19090]
+box = [8660, 19350, 9780, 20300]
 top = -180
-bottom = 0
 material = "stone.bust"
-omit = []
+omit = ["north"]
+group = "solid_bust_pedestal"
 [[object]]
 kind = "box"
-box = [8880, 18210, 9720, 18990]
+box = [8800, 19560, 9640, 20300]
 top = -1030
 bottom = -180
 material = "stone.bust"
-omit = []
+omit = ["north"]
+group = "solid_bust_pedestal"
+[[object]]          # a dark recess round the emblem's slot on the shaft's face
+kind = "box"
+box = [8930, 19545, 9510, 19560]
+top = -860
+bottom = -170
+material = "stone.dark"
+omit = ["north"]
 [[object]]
 kind = "box"
-box = [8750, 18050, 9850, 19150]
-top = -1200
+box = [8700, 19380, 9740, 20300]
+top = -1110
 bottom = -1030
 material = "stone.bust"
-omit = []
-[[object]]          # original bust niche, RC10F4
+omit = ["north"]
+group = "solid_bust_pedestal"
+[[object]]
+kind = "box"
+box = [8740, 19420, 9700, 20300]
+top = -1200
+bottom = -1110
+material = "stone.bust"
+omit = ["north"]
+group = "solid_bust_pedestal"
+[[object]]
 kind = "library_mesh"
 asset = "sculpt-bust-10f0-v4"
-at = [9300, 18600]
+at = [9220, 19910]
 base = -1200
 height = 1360
 facing = "south"
 material = "stone.bust"
+[[object]]          # planters: low stone boxes with grass
+kind = "box"
+box = [7704, 19650, 8560, 20300]
+top = -450
+material = "stone.bust"
+omit = ["west", "north"]
+[[object]]
+kind = "box"
+box = [9880, 19650, 10790, 20300]
+top = -450
+material = "stone.bust"
+omit = ["north"]
+[[object]]          # the planters' soil
+kind = "box"
+box = [7704, 19720, 8490, 20300]
+top = -470
+bottom = -450
+material = "soot"
+omit = []
+boxes = [[9950, 19720, 10790, 20300, -470, -450]]
+[[object]]
+kind = "plant"
+style = "sword"
+at = [8130, 19980]
+base = -470
+height = 380
+[[object]]
+kind = "plant"
+style = "sword"
+at = [10330, 19980]
+base = -470
+height = 380
 
-[[sconce]]
-wall = "west"
-at = [-3400, 11000]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
-wall = "south"
-at = [-3400, 9500]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
-wall = "south"
-at = [-3400, 12200]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
-wall = "east"
-at = [-3400, 10500]
-candles = 1
-strength = 0.42
-reach = 3600
-[[sconce]]
-wall = "west"
-at = [-3400, 16000]
-candles = 1
-strength = 0.36
+# --- lily wall lamps (the shade's mouth sits 624 above and 398 out from the mesh's foot) ------
+[[object]]          # south wall (RC10F5 at 790,140 and RC10F0 at 1160,10: x 11500, -4100)
+kind = "library_mesh"
+asset = "lily-sconce-10f0"
+at = [11450, 1640]
+origin = "back"
+base = -3476
+height = 760.428
+facing = "north"
+materials = { brass = "brass", glow = "glow.lily" }
+[[object]]          # the pocket's east wall (RC10F0 630,340 / RC10F5 85,180: z 3800, -4200)
+kind = "library_mesh"
+asset = "lily-sconce-10f0"
+at = [17750, 3800]
+origin = "back"
+base = -3576
+height = 760.428
+facing = "west"
+materials = { brass = "brass", glow = "glow.lily" }
+[[object]]          # the wall west of the pocket (cam0 281,154 x cam1 1235,668: (13814, -4033, 7232))
+kind = "library_mesh"
+asset = "lily-sconce-10f0"
+at = [14000, 7232]
+origin = "back"
+base = -3409
+height = 760.428
+facing = "west"
+materials = { brass = "brass", glow = "glow.lily" }
+[[object]]          # north wall west of the opening (RC10F1 920,13 / RC10F7 200,180: x 6450, -3750)
+kind = "library_mesh"
+asset = "lily-sconce-10f0"
+at = [6450, 12600]
+origin = "back"
+base = -3126
+height = 760.428
+facing = "south"
+materials = { brass = "brass", glow = "glow.lily" }
+[[object]]          # the north-east area's south wall, facing north (RC10F2: x 17600, -4000)
+kind = "library_mesh"
+asset = "lily-sconce-10f0"
+at = [17600, 8742]
+origin = "back"
+base = -3376
+height = 760.428
+facing = "north"
+materials = { brass = "brass", glow = "glow.lily" }
+[[object]]          # north wall east of the opening (RC10F2's glow at its top left: x 13200)
+kind = "library_mesh"
+asset = "lily-sconce-10f0"
+at = [13200, 12600]
+origin = "back"
+base = -3176
+height = 760.428
+facing = "south"
+materials = { brass = "brass", glow = "glow.lily" }
+
+# One source inside each lily shade (the shade's centre sits 509 above the mesh's foot and 301 out
+# from its back): the static bake's light and the modern rig's sources (room3d/lighting/ROOM10F0).
+[[light]]
+at = [11450, -3985, 1941]
+color = [1.0, 0.85, 0.55]
+strength = 0.5
+reach = 4200
+[[light]]
+at = [17449, -4085, 3800]
+color = [1.0, 0.85, 0.55]
+strength = 0.5
+reach = 4200
+[[light]]
+at = [13699, -3918, 7232]
+color = [1.0, 0.85, 0.55]
+strength = 0.5
+reach = 4200
+[[light]]
+at = [6450, -3635, 12299]
+color = [1.0, 0.85, 0.55]
+strength = 0.5
+reach = 4200
+[[light]]
+at = [17600, -3885, 9043]
+color = [1.0, 0.85, 0.55]
+strength = 0.5
+reach = 4200
+[[light]]
+at = [13200, -3685, 12299]
+color = [1.0, 0.85, 0.55]
+strength = 0.5
+reach = 4200
+[[light]]
+at = [8450, -2161, 5081]
+color = [1.0, 0.85, 0.55]
+strength = 0.4
 reach = 3200
-
-# Camera 6 looks over the piano through a big potted plant: its leaves
-# painted bright green strokes across the lid, which camera 1 paints instead.
-[[hide]]
-camera = 6
-groups = ["piano_top"]
+[[light]]           # the niche: daylight through the ivy glass lights the bust's face (cam4)
+at = [10400, -2500, 19000]
+color = [0.75, 0.95, 0.82]
+strength = 0.45
+reach = 6000

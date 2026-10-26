@@ -223,6 +223,11 @@ def potted_sapling(mesh, o, floor, use):
     pot_height = _positive(o.get('pot_height', 550), 'pot_height')
     height = _positive(o.get('height', 2400), 'height')
     spread = _positive(o.get('spread', 650), 'spread')
+    spread_z = _positive(o.get('spread_z', spread), 'spread_z')
+    leaf_scale = _positive(o.get('leaf_scale', 1), 'leaf_scale')
+    leaf_count = o.get('leaf_count', 15)
+    if isinstance(leaf_count, bool) or not isinstance(leaf_count, int) or not 1 <= leaf_count <= 80:
+        raise ValueError('sapling leaf_count must be an integer from 1 to 80')
     pot = use(o.get('pot', 'rust'))
     bark = use(o.get('bark', 'wood'))
     leaf = use(o.get('material', 'leaves'))
@@ -234,12 +239,12 @@ def potted_sapling(mesh, o, floor, use):
                                         (.16, .66, .75))):
         a = root + np.array([(i - 1) * 35., 0., (i % 2) * 28.])
         mid = root + np.array([dx * spread * .35, -height * tall * .48,
-                               dz * spread * .35])
-        tip = root + np.array([dx * spread, -height * tall, dz * spread])
+                               dz * spread_z * .35])
+        tip = root + np.array([dx * spread, -height * tall, dz * spread_z])
         _tapered(mesh, a, mid, 25, 14, bark, segments=7)
         _tapered(mesh, mid, tip, 14, 5, bark, segments=7)
-        for j in range(15):
-            t = .37 + .59 * (j + .35) / 15
+        for j in range(leaf_count):
+            t = .37 + .59 * (j + .35) / leaf_count
             stem = (a * (1 - t / .5) + mid * (t / .5)) if t <= .5 else (
                 mid * (1 - (t - .5) / .5) + tip * ((t - .5) / .5))
             angle = (j * 2.39996 + i * 1.4) + rng.uniform(-.16, .16)
@@ -252,9 +257,9 @@ def potted_sapling(mesh, o, floor, use):
             direction /= np.linalg.norm(direction)
             side = np.cross(direction, [0., 1., 0.])
             side /= np.linalg.norm(side)
-            length = rng.uniform(140, 210)
+            length = rng.uniform(140, 210) * leaf_scale
             rib = [twig_tip + direction * length * u for u in (0., .18, .48, .75, 1.)]
-            width = rng.uniform(38, 58)
+            width = rng.uniform(38, 58) * leaf_scale
             _blade(mesh, rib, (0., width * .65, width, width * .65, 0.), side,
                    leaf, thick=5., normal=np.cross(side, direction))
 

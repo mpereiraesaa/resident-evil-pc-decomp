@@ -127,3 +127,19 @@ sign-off.
 Both native scratch directories (824 MB total, including duplicate executable,
 texture caches, logs and captures) were pruned after this review; the scenario
 inputs and exact candidate mesh remain for a repeat run.
+
+### Modern-camera floor detail check
+
+Two further private Chris scenarios used the same candidate OBJ SHA-256
+`94dc4295022a02a34353f30641eb3046ca93fcfe09cd5f756400f7a525c4d078`
+and Win32 executable SHA-256 `59b793a732246d097a00d317b5b1846a811839bc8643e6b4fe737995d6a3ac23`.
+The first placed Chris on the runner and captured two close `contact-view`
+angles; the second moved him to `(2450,0,9500)` and looked at the blood from
+the side. Both scenarios passed their transport steps (9/9 and 5/5), loaded
+the two-light rig and streamed full textures with zero failures. In the
+full-size native captures, exposed spots blend into the carpet without the
+opaque tan polygon seen in the first offline trial. Chris still covers the
+largest spot's outer edge in these over-the-shoulder shots, so these captures
+do not clear the low-oblique seam concern or the room's visual gate. The
+remaining check needs an unobstructed free-camera view of the edge, followed
+by the full Chris/Jill room walks and settled timing. Nothing was installed.

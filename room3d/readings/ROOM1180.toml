@@ -4,6 +4,12 @@
 room = "ROOM1180"
 title = "1F storeroom"
 seed = 1180
+art_source = "hd"
+static_paint = true
+compact_obj = true
+door_art = true
+# Shared shell and authored storeroom materials for both character variants.
+static_brightness = { "planks" = 0.78, "planks.ceiling" = 0.58, "plaster" = 0.85, "chest" = 1.10, "crate" = 0.69, "door" = 0.72, "drum" = 0.65, "iron" = 0.62 }
 
 [shell]
 floor = 0
@@ -19,11 +25,81 @@ plaster = [0.68, 0.55, 0.40]
 planks = [0.44, 0.31, 0.19]
 "planks.ceiling" = { count = 8, color = [0.56, 0.43, 0.28] }
 chest = [0.22, 0.14, 0.08]
-crate = [0.40, 0.28, 0.16]
+crate = [0.38, 0.39, 0.38]
 door = [0.28, 0.19, 0.11]
+"linen.canvas" = [0.48, 0.40, 0.26]
+"iron.steel" = [0.40, 0.42, 0.40]
+"linen.mouth" = [0.16, 0.14, 0.10]
+"sky.glint" = [0.48, 0.68, 0.82]
 
 [lighting]
 ambient = [0.11, 0.085, 0.06]
+
+[[exemplar]]
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = [1800, 1800]
+side = 900
+[[exemplar]]
+material = "planks.ceiling"
+like = "planks"
+[[exemplar]]
+material = "wood"
+texture = "dark-floorboards-warm"
+tile = [1800, 1800]
+side = 900
+[[exemplar]]
+material = "plaster"
+texture = "plaster-tan-70c0"
+tile = 2400
+side = 1200
+[[exemplar]]
+material = "chest"
+texture = "walnut-figured"
+tile = 1800
+side = 900
+[[exemplar]]
+material = "chest.frame"
+texture = "watergate-wood"
+tile = 1200
+side = 600
+gain = 2.2
+[[exemplar]]
+material = "crate"
+texture = "keeper-bucket-steel-4k-v2"
+tile = 1000
+side = 500
+[[exemplar]]
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = [1800, 3000]
+side = 900
+[[exemplar]]
+material = "drum"
+texture = "codex-storeroom-barrel-yellow-v1"
+tile = 900
+side = 450
+[[exemplar]]
+material = "linen.canvas"
+texture = "room1180-sack-canvas-v1"
+tile = 900
+side = 450
+gain = 1.0
+[[exemplar]]
+material = "iron.steel"
+texture = "keeper-bucket-steel-4k-v2"
+tile = 900
+side = 450
+[[exemplar]]
+material = "linen.mouth"
+texture = "linen-twill"
+tile = 900
+side = 450
+[[exemplar]]
+material = "iron"
+texture = "rusted-iron"
+tile = 600
+side = 300
 
 [[zone]]
 box = [1854, 1944, 7344, 8948]
@@ -55,18 +131,23 @@ group = "north_wall"
 
 [[object]]
 kind = "chest"
+style = "item_box"
 box = [4750, 1944, 7344, 3438]
 top = -1410
 back = "south"
+fitting_paths = [[[0.177, 0.21], [0.177, 0.51], [0.784, 0.51]],
+                 [[0.698, 0.27], [0.612, 0.27], [0.612, 0.51]],
+                 [[0.344, 0.51], [0.344, 0.86], [0.515, 0.86], [0.515, 0.51]]]
+fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12],
+                  [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
 
 [[object]]
-kind = "cylinder"
+kind = "library_mesh"
+asset = "room1180-covered-drum-v1"
 at = [2400, 2500]
-radius = 480
-top = -1430
-material = "drum"
-hoops = [-1250, -730, -300]
-hoop_material = "drum"
+height = 1430
+material = "linen.canvas"
+materials = { steel = "iron.steel", canvas = "linen.canvas", mouth = "linen.mouth" }
 group = "drum"
 
 [[object]]
@@ -87,33 +168,39 @@ at = [3250, 2350]
 radius = 120
 top = -620
 material = "iron"
-segments = 8
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [3350, 2700]
 radius = 90
 top = -360
 material = "iron"
-segments = 8
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [4350, 2450]
 radius = 110
 top = -300
 material = "iron"
-segments = 8
+segments = 24
 
 [[object]]
 kind = "table_round"
+style = "pedestal"
 at = [2556, 8212]
 radius = 540
 top = -1550
+material = "iron"
 with = "typewriter"
 group = "table"
 
 [[wall_lamp]]
 wall = "south"
 at = [-4284, 4995]
+style = "half_dome"
+glass = "sky.glint"
+material = "iron"
+scale = 1.0
 
 # Camera 1 sits behind the north wall; camera 0 has the drum in its lap.
 [[hide]]
@@ -123,12 +210,16 @@ groups = ["north_wall", "table"]
 camera = 0
 groups = ["drum"]
 
-# Two cameras only: the unseen walls were dark procedural plaster around lit
-# stair-stepped patches of art. They tile camera 1's plain east wall.
-[[exemplar]]
-material = "plaster"
-camera = 1
-at = [7344, -2000, 5500]
-a = [7344, -2000, 6400]
-b = [7344, -2900, 5500]
-side = 900
+# The item box's pale, weathered timber frame is a separate raised part in
+# RC1181. Keep the dark iron pull on the walnut front; these three rails sit
+# just in front of it, with their outer edges aligned to the box's silhouette.
+[[object]]
+kind = "box"
+box = [4750, 3438, 7344, 3510]
+top = -1410
+bottom = -1250
+material = "chest.frame"
+omit = []
+boxes = [[4750, 3438, 4900, 3510, -1250, 0],
+         [7194, 3438, 7344, 3510, -1250, 0]]
+

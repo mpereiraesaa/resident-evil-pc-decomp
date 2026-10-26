@@ -412,3 +412,11 @@ found. The ROOM7110 OBJ body and PNGs are byte-identical, so the same orbit
 views apply to its geometry and paint. Both defect ledgers now record every
 view, and rerunning each no-render gate reports 27 objects and zero
 blockers. Only final capture-free timing, publication and install remain.
+
+The capture-free V11 Chris ROOM2110 replay then completed four control and
+inspect steps with no screenshot or camera switch. After room preparation
+and streaming, its last two full 121-frame windows were clean: p95 17.63
+and 17.82 ms, maxima 17.92 and 18.87 ms, each 0/121 above 25 ms. Earlier
+windows include startup and room loading, including expected long stalls;
+those are not steady rendering samples. Publication and owner-only install
+remain.

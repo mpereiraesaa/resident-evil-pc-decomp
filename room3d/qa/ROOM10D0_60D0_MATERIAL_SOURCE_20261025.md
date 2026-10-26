@@ -221,3 +221,16 @@ subdued actor response as the Chris run. Cold lighting preparation took
 window, still affected by this short capture sequence's pacing, measured
 p95 24.12 ms and max 25.49 ms (2/121 above 25 ms); it is not a settled
 capture-free performance measurement. Paired QA walks are next.
+
+The V7 paired QA walks have now completed in a staged mod set, for Chris and
+Jill separately. Each character reached the one planned waypoint in both
+ROOM10D0 and ROOM60D0 under fixed and modern cameras: no blocked or diverged
+stop, mesh finding or void frame. All four contact sheets were reviewed. The
+fixed camera shows both compact three-candle groups in their source-facing
+ceiling positions; the modern views show warm, readable actors and no camera
+entry into the walls at the planned stop. The room is too small for the
+planner to produce more than one stop, so this walk does not prove every
+interaction or free-camera angle. Chris's first room cold lighting prep was
+1.522 s; the return hit the prepared cache in 89 ms. Both streamed four
+textures with zero failures. The walk's frame samples include captures and
+room-change work, so a separate capture-free steady-state timing run remains.

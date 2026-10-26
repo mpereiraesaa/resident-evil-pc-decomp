@@ -1,6 +1,15 @@
-# ROOM2110 / ROOM7110 terrace-passage material candidate
+# ROOM2110 / ROOM7110 terrace-passage material QA
 
-Private branch: `room3d/codex-2110-material`. No main merge or play-folder install.
+Final status (2026-10-26): V11 is on main and installed for both characters
+and both stages. The paired 27-object gates have zero blockers; Chris and Jill
+fixed/modern walks, north-door transitions and the wall-stain close view
+passed. The baked texture and lighting caches are installed. See
+`ROOM2110_7110_INSTALL_20261026.json` for installed hashes and build/test
+results. The QA planner produces only one midpoint stop in this narrow
+corridor; the separate manual door and stain poses cover its important ends.
+
+Development branch: `room3d/codex-2110-material`; the rest of this note
+preserves the trial history and its earlier pending states.
 
 Source reviewed: the three Stage 2 HD backgrounds (`RC2110`–`RC2112`), the
 original passage reading, and the matching return reading. Camera 0 shows

@@ -143,3 +143,7 @@ largest spot's outer edge in these over-the-shoulder shots, so these captures
 do not clear the low-oblique seam concern or the room's visual gate. The
 remaining check needs an unobstructed free-camera view of the edge, followed
 by the full Chris/Jill room walks and settled timing. Nothing was installed.
+The duplicate Wine executables, caches, raw PPMs and logs from these two
+scenarios were then pruned (~857 MB); their two reviewed PNGs and result JSONs
+remain in `build/2110-blood-study/native-alpha-evidence/` until this room's
+visual gate is settled.

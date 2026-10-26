@@ -245,6 +245,7 @@ box = [1800, 6045, 23349, 6125]
 top = -1455
 bottom = -1340
 material = "plaster.rail"
+omit = []           # the rail stands proud of the dado: closed underneath
 boxes = [[1800, 6800, 23349, 6880, -1455, -1340], [23269, 6045, 23349, 6880, -1455, -1340],
          [1800, 6070, 23324, 6125, -160, 0], [1800, 6800, 23324, 6855, -160, 0],
          [23269, 6070, 23324, 6855, -160, 0]]
@@ -287,56 +288,62 @@ kind = "pipe"
 from = [4500, -4474, 2619]
 to = [22650, -4474, 2619]
 radius = 35
-segments = 12
+segments = 16
 material = "plaster.rail"
 [[object]]
 kind = "pipe"
 from = [4500, -4474, 10250]
 to = [22650, -4474, 10250]
 radius = 35
-segments = 12
+segments = 16
 material = "plaster.rail"
 [[object]]
 kind = "cylinder"
 at = [4500, 2619]
-radius = 12
+radius = 30
 top = -6100
 bottom = -4474
+segments = 16
 material = "iron.frame"
 [[object]]
 kind = "cylinder"
 at = [13600, 2619]
-radius = 12
+radius = 30
 top = -6100
 bottom = -4474
+segments = 16
 material = "iron.frame"
 [[object]]
 kind = "cylinder"
 at = [22650, 2619]
-radius = 12
+radius = 30
 top = -6100
 bottom = -4474
+segments = 16
 material = "iron.frame"
 [[object]]
 kind = "cylinder"
 at = [4500, 10250]
-radius = 12
+radius = 30
 top = -6100
 bottom = -4474
+segments = 16
 material = "iron.frame"
 [[object]]
 kind = "cylinder"
 at = [13600, 10250]
-radius = 12
+radius = 30
 top = -6100
 bottom = -4474
+segments = 16
 material = "iron.frame"
 [[object]]
 kind = "cylinder"
 at = [22650, 10250]
-radius = 12
+radius = 30
 top = -6100
 bottom = -4474
+segments = 16
 material = "iron.frame"
 # south rail (cams 3, 4): aimed at the old man, the boy, the oval child, the red cap
 [[object]]
@@ -486,10 +493,10 @@ art_occlusion = false
 [[painting]]        # the man in the red cap (cam 3): outer 1297 x 1511 round (19359, -3145)
 wall = "north"
 line = 6125
-span = [18781, 19938]
-y = [-3831, -2460]
+span = [18831, 19888]
+y = [-3781, -2510]
 rotate = 9.8
-frame_bar = 70
+frame_bar = 120     # the art's pale bevel is part of the frame, not the canvas
 frame = "brass.grey"
 material = "painting"
 art_camera = 3

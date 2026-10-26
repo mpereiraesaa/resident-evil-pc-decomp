@@ -6,8 +6,8 @@ inherit = "_CORRIDOR"
 source = "ROOM1170"
 ambient = [0.085, 0.066, 0.038]
 exposure = 1.55
-fog = [0.000004, 0.030, 0.028, 0.022, 0.020]
-effects = [0.06, 0.002]
+fog = [0.000002, 0.030, 0.028, 0.022, 0.012]
+effects = [0.0, 0.002]
 fixture_flicker = 0.0
 tint = [1.0, 1.0, 1.0]
 

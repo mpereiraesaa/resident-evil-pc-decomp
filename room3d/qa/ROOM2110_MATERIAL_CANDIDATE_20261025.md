@@ -261,3 +261,25 @@ mostly present/pacing rather than room geometry time. Later settled Chris
 windows ran at 60.1 fps, with a 18.61 ms frame maximum in the last logged
 window. A settled, capture-free paired walk is still needed for DoD 12.
 The new lighting profile is private; no play-folder install or main merge.
+
+### Door-leaf crop candidate (native approach pending)
+
+Full-size review of the two built `doorart` leaves found that their 100% art
+coverage concealed photographed plaster at the side and floor at the foot.
+The camera-2 door probe showed the leaf inside the dark frame, around
+`z=11380..12670`. Both readings now use that span for the north-end east-wall
+door; the south-end door continues to borrow the same leaf. The photographed
+floor is replaced below 76% of the rectified leaf with the door's own upper
+panel/rail pattern, and two narrow repair strips remove hinge/casing marks at
+the right edge while retaining the brass lever. The final full-size leaves
+were visually checked: no plaster or floor remains in the picture.
+
+The final paired scratch export is `build/qa/2110-door-v3/room2110` and
+`room7110`, each with 8,004 triangles, 15,858 vertices and 27 audited objects.
+The OBJ bodies match after their three room-specific header lines; both door
+leaves and all nine one-off detail PNGs are byte-identical between the pair.
+Both geometry and paint audits again report 27 objects with 0 failures. A
+Chris native door-approach run was started but stopped at the user's request
+to halt testing for one hour on 2026-10-26 12:51 UTC; it supplies no result.
+Door reachability, final native appearance, full orbit, lighting sign-off and
+settled performance remain open. No main merge or install.

@@ -102,10 +102,12 @@ material = "door"
 art_from = 1        # camera 0 sees this leaf nearly edge-on; use camera 2's matching leaf
 [[door]]            # east wall at the north end (cameras 1 and 2)
 wall = "east"
-span = [11600, 12900]
+span = [11380, 12670]  # RC2112 leaf, inside the dark frame and clear of the plaster
 top = -3300
 material = "door"
 art_camera = 2
+art_rebuild_below = [0.76, 0.36]  # replace the photographed floor at the leaf foot
+art_repairs = [{ source = [0.88, 0, 0.94, 0.20], target = [0.94, 0, 1, 0.20], feather = 0.08 }, { source = [0.88, 0.76, 0.94, 1], target = [0.94, 0.76, 1, 1], feather = 0.08 }]  # remove the photographed hinge marks, retain the lever
 
 [[object]]          # runner down the corridor
 kind = "rug"

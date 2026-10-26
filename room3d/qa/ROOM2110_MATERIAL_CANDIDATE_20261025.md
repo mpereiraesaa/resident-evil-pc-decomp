@@ -228,3 +228,36 @@ and all three fixed-camera previews were checked; the camera-2 blood placement
 was compared with `RC2112.webp`. The full-size orbit images have not all been
 reviewed, so the orbit gate remains open. The duplicate shelf-only orbit
 scratch was removed after the full set was generated.
+
+### Native paired passage and south-shelf lighting check
+
+The current candidate ran in private modern-camera Wine sessions with Chris in
+ROOM2110 and Jill in ROOM7110, using executable SHA-256 `219fe70922771cb9`
+and the exact paired OBJ hashes `b9652962ec6d7b0c` and `a133a7859ccf9fb7`.
+Both loaded their own mesh and completed their scenario transport (11/11 and
+9/9). Chris walked from `z=3000` to `z=12970`; Jill walked the other direction
+from `z=12000` to the south stop at `z=2296`. The logged floor support stayed
+present at the inspected endpoints. Both sessions streamed six full textures
+with zero failures and at most 4.65 ms upload tick. Background lighting prep
+took 1.21 s and 1.44 s, respectively. These runs cover straight passage
+traversal, not every door/action or a complete room visual sign-off.
+
+Jill's south-end capture exposed hard stepped static shadows from the nearby
+sconce across the arched shelf wall; the source art has no such strong shadow.
+The private ROOM2110 profile now disables the static shadow for `sconce.0`
+only. The exported paired `.lights` files differ from their baseline by the
+single `static_shadow 0 0` line. The first comparison run stalled in the test
+harness's debug-menu picker before entering the target room and timed out;
+the documented retry reached ROOM7110 (4/4 commands). At the same south-end
+pose its native capture no longer shows the stepped wall silhouette, while
+the sconce light and actor shading remain. The right-wall sample's mean RGB
+rose from 0.198 to 0.250 (0–1 scale). The changed rig prepared in 1.00 s;
+six textures streamed with zero failures and 4.92 ms maximum upload tick.
+
+`RE1_PROFILE=1` reported full-session stable-room maximum whole ticks of
+54.80 ms for Chris and 45.81 ms for Jill's baseline walk; the lighting-trial
+capture run reached 58.10 ms. These are capture/startup-contaminated maxima,
+mostly present/pacing rather than room geometry time. Later settled Chris
+windows ran at 60.1 fps, with a 18.61 ms frame maximum in the last logged
+window. A settled, capture-free paired walk is still needed for DoD 12.
+The new lighting profile is private; no play-folder install or main merge.

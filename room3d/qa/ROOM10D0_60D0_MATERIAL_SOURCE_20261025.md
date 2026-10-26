@@ -244,3 +244,12 @@ modes also put part of Chris's low-poly foreground model across the bottom
 of this close-up, so the odd framing is inherited from the action camera,
 not specific to the V7 room geometry. The statue action itself works; that
 camera presentation remains a separate visual limitation.
+
+The capture-free Chris ROOM10D0 replay completed five control/inspect steps
+with no screenshots or camera switches. After cold preparation and streaming,
+the final settled `[profile-frames]` window measured p95 17.96 ms, max
+18.24 ms, with 0/121 over 25 ms. Ten consecutive late 121-frame windows
+also reported zero frames over 25 ms; their maxima ranged from 18.09 to
+20.40 ms. This supports the steady rendering gate on the tested machine.
+The cold preparation and room-change windows are excluded from those settled
+figures and remain separately documented above.

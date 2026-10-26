@@ -56,17 +56,17 @@ def sword_plant(mesh, o, floor, use):
         _blade(mesh, rib, widths, side, materials[i % len(materials)], thick=thick, normal=radial)
 
 
-def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thickness):
+def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thickness, shape='lobed'):
     # Keep the vein pattern attached to the leaf as it turns from a wall onto
     # a ceiling. Mesh.emit honours this continuous frame across every face.
     # Geometry-only audit surfaces have no palette or UV stream.
     spec = getattr(mesh, 'materials', {}).get(material)
     if spec is None:
-        return _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness)
+        return _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness, shape)
     had_frame, previous = 'leaf' in spec, spec.get('leaf')
     spec['leaf'] = (root - side * width, side, along, width * 2, length)
     try:
-        _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness)
+        _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness, shape)
     finally:
         if had_frame:
             spec['leaf'] = previous
@@ -74,17 +74,33 @@ def _ivy_leaf(mesh, root, along, side, normal, length, width, material, thicknes
             spec.pop('leaf', None)
 
 
-def _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness):
+def _ivy_leaf_geometry(mesh, root, along, side, normal, length, width, material, thickness, shape='lobed'):
     # Star-shaped ivy outline: a fan from the interior ridge triangulates the
     # concave sinuses without overlapping triangles across the leaf boundary.
     outline = [(0., 0.), (-.65, .08), (-1., .36), (-.45, .37),
                (-.6, .72), (-.22, .60), (0., 1.), (.22, .60),
                (.6, .72), (.45, .37), (1., .36), (.65, .08)]
+    if shape == 'ovate':
+        # Pointed oval leaves seen in the greenhouse art. Closed geometry,
+        # rather than a cutout, keeps the edge and reverse side visible.
+        outline = [(0., 0.), (-.4, .10), (-.85, .34), (-1., .50),
+                   (-.65, .78), (0., 1.), (.65, .78), (1., .50),
+                   (.85, .34), (.4, .10)]
+    elif shape != 'lobed':
+        raise ValueError('ivy leaf_shape must be lobed or ovate')
     edge = [root + side * u * width + along * v * length for u, v in outline]
-    centre = root + along * length * .35
+    centre = root + along * length * (.48 if shape == 'ovate' else .35)
     high = centre + normal * thickness * 1.5
     low = centre - normal * thickness * .5
     for a, b in zip(edge, edge[1:] + edge[:1]):
+        if shape == 'ovate':
+            # A thin living leaf tapers to its perimeter. The two ridged
+            # surfaces share that closed edge; a separate rectangular rim
+            # costs twice the faces without changing the outline or UVs.
+            inside = (a + b + centre) / 3
+            mesh.poly_away([high, a, b], material, inside)
+            mesh.poly_away([low, b, a], material, inside)
+            continue
         aa, bb = a + normal * thickness * .5, b + normal * thickness * .5
         ab, bc = a - normal * thickness * .5, b - normal * thickness * .5
         inside = (a + b + centre) / 3
@@ -113,6 +129,12 @@ def ivy_trail(mesh, o, floor, use):
     width = _positive(o.get('leaf_width', length * .55), 'leaf_width')
     radius = _positive(o.get('radius', 12), 'radius')
     thickness = _positive(o.get('thickness', 8), 'thickness')
+    shape = o.get('leaf_shape', 'lobed')
+    if shape not in ('lobed', 'ovate'):
+        raise ValueError('ivy leaf_shape must be lobed or ovate')
+    irregularity = float(o.get('leaf_irregularity', 0))
+    if not np.isfinite(irregularity) or not 0 <= irregularity <= 1:
+        raise ValueError('ivy leaf_irregularity must be finite and between 0 and 1')
     distances = np.linalg.norm(np.diff(points, axis=0), axis=1)
     if (distances < 2).any():
         raise ValueError('ivy consecutive points must be at least two units apart')
@@ -121,6 +143,12 @@ def ivy_trail(mesh, o, floor, use):
     emit_swept_pipe(mesh, dict(**{'from': points[0].tolist(), 'via': points[1:-1].tolist(), 'to': points[-1].tolist()}, radius=radius, segments=16), stem)
     cumulative = np.r_[0., np.cumsum(distances)]
     for i, distance in enumerate(np.arange(spacing * .4, cumulative[-1], spacing)):
+        # Do not seed from Y: the same vine translated to another storey
+        # must retain exactly the same leaves and whole-leaf UV frames.
+        phase = i * 2.3999632297 + points[0, 0] * .0017 + points[0, 2] * .0023
+        if irregularity:
+            distance = np.clip(distance + spacing * irregularity * .25 * np.sin(phase * 1.7),
+                               .0001, cumulative[-1] - .0001)
         segment = min(int(np.searchsorted(cumulative, distance, side='right')) - 1, len(distances) - 1)
         tangent = (points[segment + 1] - points[segment]) / distances[segment]
         tangent -= normal * np.dot(tangent, normal)
@@ -130,10 +158,20 @@ def ivy_trail(mesh, o, floor, use):
         side = np.cross(tangent, normal)
         direction = tangent * .45 + side * (.89 if i % 2 else -.89)
         direction /= np.linalg.norm(direction)
+        leaf_normal = normal
+        if irregularity:
+            angle = np.deg2rad(63 + 23 * irregularity * np.sin(phase))
+            planar = tangent * np.cos(angle) + side * np.sin(angle) * (1 if i % 2 else -1)
+            # Tilt away from the support; never bend a leaf into its wall.
+            bend = irregularity * (.1 + .08 * np.cos(phase))
+            direction = planar * np.cos(bend) + normal * np.sin(bend)
+            leaf_normal = normal * np.cos(bend) - planar * np.sin(bend)
         root = points[segment] + (points[segment + 1] - points[segment]) * ((distance - cumulative[segment]) / distances[segment])
         scale = (.82, 1., .91)[i % 3]
-        _ivy_leaf(mesh, root, direction, np.cross(direction, normal), normal,
-                  length * scale, width * scale, mat, thickness)
+        if irregularity:
+            scale = .82 + .36 * (.5 + .5 * np.sin(phase * 1.31))
+        _ivy_leaf(mesh, root, direction, np.cross(direction, leaf_normal), leaf_normal,
+                  length * scale, width * scale, mat, thickness, shape)
 
 
 def planting(mesh, o, floor, use):

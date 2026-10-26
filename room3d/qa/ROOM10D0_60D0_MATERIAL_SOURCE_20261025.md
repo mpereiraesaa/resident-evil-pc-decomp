@@ -253,3 +253,11 @@ also reported zero frames over 25 ms; their maxima ranged from 18.09 to
 20.40 ms. This supports the steady rendering gate on the tested machine.
 The cold preparation and room-change windows are excluded from those settled
 figures and remain separately documented above.
+
+The V7 orbit gate rendered all 30 source objects. Every sheet was reviewed,
+including the door, floor, four walls, two columns and both three-candle
+fixture groups. No open edge, misplaced fixture, paint seam or camera leak
+was visible. ROOM60D0 has the same OBJ body and texture bytes after its
+room-specific headers, so those source orbit views cover its identical
+surfaces. Both defect ledgers record the review; rerunning the no-render gate
+reported 30 objects and zero blockers for each room.

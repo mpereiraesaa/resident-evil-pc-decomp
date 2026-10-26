@@ -82,7 +82,7 @@ Full-size close and approach orbit views of the largest and end spots were
 reviewed. A slight cut edge remains on the largest spot from a low oblique
 view, so native free-camera review stays open.
 
-Current paired scratch exports are `build/2110-blood-study/alpha-spots/room2110`
+The paired scratch exports at that stage were `build/2110-blood-study/alpha-spots/room2110`
 and `room7110`: each has 6,446 triangles, 12,790 vertices and 24 audited
 objects. Both doors and all nine one-off blood leaves have 100% source
 coverage. All eight spot leaves are RGBA with MTL dissolve triggering the
@@ -145,8 +145,8 @@ remaining check needs an unobstructed free-camera view of the edge, followed
 by the full Chris/Jill room walks and settled timing. Nothing was installed.
 The duplicate Wine executables, caches, raw PPMs and logs from these two
 scenarios were then pruned (~857 MB); their two reviewed PNGs and result JSONs
-remain in `build/2110-blood-study/native-alpha-evidence/` until this room's
-visual gate is settled.
+were retained at `build/2110-blood-study/native-alpha-evidence/` at the time
+of that review.
 
 The residual low-oblique seam had a measurable cause in the earlier V alpha
 maps. Sampling each of the eight exported `flatart-2..9.png` textures along
@@ -196,5 +196,28 @@ renderer but does not substitute for an unobstructed native camera. Remaining
 room work includes the arched wood tracery/source fit, complete orbit review,
 Chris/Jill room walks, lighting sign-off and settled frame pacing.
 The superseded `alpha-spots` pair and the 418 MB duplicate native fixture were
-pruned after this review; two native PNGs and its result JSON remain in
-`build/2110-blood-study/native-alpha-evidence/` for the next visual review.
+pruned after this review; two native PNGs and its result JSON were retained at
+`build/2110-blood-study/native-alpha-evidence/` at that time.
+
+### Arched shelf source-fit follow-up after the reboot
+
+The camera-0 source shows a V-shaped timber brace and crossbar above the dark
+recess, two turned end posts, and a waisted blue vase. The previous reading used
+three plain cylinders and had no brace. Both paired readings now use lathed
+profiles for the posts and vase, a closed crossbar and two diagonal boards.
+Their heights were checked by projecting the source fittings into the original
+camera and reviewing the new 640 × 480 preview against `RC2110.webp`. The first
+brace trial was cropped above the view; the revised brace and post tops are
+visible in the expected top band. This is a source-fit improvement, not a room
+visual sign-off.
+
+The paired scratch exports at `build/qa/2110-review-v2/room2110` and
+`room7110` have 7,980 triangles, 15,810 vertices and 27 audited objects each.
+The earlier `build/2110-blood-study` scratch directory is absent after the
+reboot; the current paired exports carry the candidate forward.
+Their OBJ bodies match after the three room-specific header lines; all nine
+one-off detail PNGs match byte-for-byte. Both geometry audits report 27 objects
+with 0 failing; both paint audits report 27 objects with 0 failing. The
+crossbar's initially open underside was closed before those final audits.
+The complete orbit, unobstructed native blood-edge check, paired walks,
+lighting and settled performance remain open. No main room merge or install.

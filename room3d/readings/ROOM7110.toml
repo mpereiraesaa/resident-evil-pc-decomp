@@ -224,39 +224,54 @@ bottom = -1800
 material = "wood"
 omit = ["south"]
 [[object]]          # turned posts at its ends, up to the mirror's arch
-kind = "cylinder"
+kind = "lathe"
 at = [2320, 2050]
-radius = 100
-top = -3300
-bottom = -2250
+profile = [[110, -2250], [125, -2290], [82, -2330], [76, -2430], [128, -2510], [156, -2590], [130, -2670], [74, -2720], [72, -2800], [116, -2860], [157, -2950], [135, -3040], [106, -3100]]
 material = "wood"
-segments = 16
+segments = 24
 [[object]]
-kind = "cylinder"
+kind = "lathe"
 at = [3580, 2050]
-radius = 100
-top = -3300
-bottom = -2250
+profile = [[110, -2250], [125, -2290], [82, -2330], [76, -2430], [128, -2510], [156, -2590], [130, -2670], [74, -2720], [72, -2800], [116, -2860], [157, -2950], [135, -3040], [106, -3100]]
 material = "wood"
-segments = 16
+segments = 24
 [[object]]          # blue vase on the shelf
-kind = "cylinder"
+kind = "lathe"
 at = [3200, 2000]
-radius = 140
-top = -2800
-bottom = -2250
+profile = [[45, -2250], [105, -2290], [145, -2380], [155, -2480], [132, -2570], [84, -2630], [72, -2700], [111, -2730], [116, -2750]]
 material = "porcelain"
-segments = 16
+segments = 24
 [[object]]          # dark arched recess behind the shelf (RC2110)
 kind = "arch_panel"
 wall = "south"
 span = [2420, 3480]
 bottom = -2250
-spring = -3300
-crown = -3700
+spring = -3100
+crown = -3500
 depth = 55
 material = "plaster.dark"
 rim = "wood"
+[[object]]          # timber crossbar and diagonal tracery over the recess
+kind = "box"
+box = [2420, 1920, 3480, 1980]
+top = -3120
+bottom = -3030
+material = "wood"
+omit = []
+[[object]]
+kind = "quad"
+at = [2500, -3500, 1990]
+u = [2930, -3140, 1990]
+v = [2431, -3417, 1990]
+thickness = 55
+material = "wood"
+[[object]]
+kind = "quad"
+at = [3400, -3500, 1990]
+u = [2970, -3140, 1990]
+v = [3469, -3417, 1990]
+thickness = 55
+material = "wood"
 
 [[sconce]]          # east wall near the south end (camera 0)
 wall = "east"

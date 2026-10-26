@@ -217,3 +217,17 @@ but the baseline run with the same scenario has not completed because other
 owners' GPU jobs held the shared lock. Do not treat the colour comparison,
 item-box source fit, return variant or performance as signed off yet. The
 play folder and main have not changed.
+
+The baseline subsequently completed on the same OBJ SHA `792424b0...`,
+Chris position `(6352,5182)`, four yaw angles and 9/9 scenario steps; seven
+full textures streamed with zero failures. Both four-view contact sheets were
+reviewed at full size. Chris's hair and vest are dark in **both** profiles:
+the isolated baseline does not reproduce the red/pale colour seen in the
+earlier long waypoint run. Across the exact four captures, changing to the
+compact bounce alters the actor crop by only about 2.5–2.9 RGB levels on
+average, while the item-box crop changes by about 9–10 and its front becomes
+visibly darker. The compact bounce therefore fails its intended benefit and
+was reverted in the authored profile to the prior `[5600,-650,4650]`,
+intensity 0.95, range 3200. The earlier waypoint colour anomaly still needs
+a controlled replay; this A/B neither explains nor clears it. The trial
+exports/caches remain ignored QA evidence, not an install or sign-off.

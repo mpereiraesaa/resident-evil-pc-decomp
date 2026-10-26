@@ -1,191 +1,521 @@
 # Return-visit copy of ROOM1130.toml: stage 6 shares its collision and cameras exactly.
-# Mansion 1F bathroom: tan plaster over a dark red dado, planked floor with
-# a rug, clawfoot tub with a curtain rail, vanity, toilet. Shell and fixtures
-# from ROOM1130.RDT blocks.
+# Mansion 1F bathroom (mansion-b, 2026-10-25; Codex's private study on
+# room3d/codex-1130-material credited for the fan/lamp/divider/key leads).
+# Everything measured on the HD art (cams 0-2) with the RDT cameras:
+# - ceiling -4880 (cam1 north-wall top at -4870..-4880 along x 3350-5970; the
+#   fan's downrod meets it in cam1), not -4400; a scalloped band of pointed
+#   arches under it round the walls (cam1 north wall, cam0 south wall),
+#   cusps -4470, peaks -4745, ~600 wide;
+# - dado (dark boarded wainscot) to -1250 (cams 0/1: -1190..-1300);
+# - the room is not a rectangle: the north-east corner is a full-height
+#   return x 7773-10417, z 6303-7782 (cam1: its SW corner projects on the
+#   dado's outside corner), and a thin full-height divider x 8160-8320 runs
+#   from the south wall to z 4450 between the vanity and the toilet bay
+#   (cam0: the two pictures sit square on x 8160; cam2: its toilet-side face
+#   is dark wood);
+# - floor: matt tiles in two tones, 420 across by 840 along z (cams 0/1
+#   rectified onto the floor), a rug x 3050-6600, z 3950-6050;
+# - tub, surround, curtains, towel horse, vanity, toilet, fan, sconce and pot
+#   are closed library meshes authored from these measurements
+#   (build/texgen/mb/models1130.py, the numbers in its header).
 room = "ROOM6130"
 title = "Bathroom (return)"
 seed = 1130
-# Camera 3 is the overhead close-up of the tub (its curtain filled the walls
-# and the floor with folds): it keeps its background.
+# Camera 3 is the overhead close-up of the tub: it keeps its background.
 backdrop = [3]
-# Walls seen at grazing angles from the high corner cameras smeared.
-projection = { min_sharpness = 0.008 }
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials, two new
+# for this room (texgen/bath1130.py): r1130-plaster-ochre, r1130-floor-checker,
+# r1130-linen-cream, r1130-towel-sage, r1130-porcelain-cream; pictures cut from
+# the HD art: r1130-rug, r1130-picture-face, r1130-picture-stilllife, r1130-bathmat-wood.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # ochre limewash with brown water stains (cams 0/1)
+material = "plaster"
+texture = "r1130-plaster-ochre"
+tile = 2400
+gain = 1.0
+[[exemplar]]
+material = "plaster.frieze"
+texture = "r1130-plaster-ochre"
+tile = 2400
+gain = 1.05
+[[exemplar]]        # the ceiling: the same plaster in shade (cam1's top band)
+material = "plaster.ceiling"
+texture = "r1130-plaster-ochre"
+tile = 2400
+gain = 0.8
+[[exemplar]]        # dark boarded dado, skirting and trim (cams 0/1: near black red-brown)
+material = "panel"
+texture = "mahogany"
+tile = 1400
+gain = 0.8
+[[exemplar]]
+material = "wood"
+texture = "mahogany"
+tile = 1400
+gain = 0.8
+[[exemplar]]        # the divider's toilet-side face: dark figured wood (cam2)
+material = "wood.divider"
+texture = "walnut-figured"
+tile = 1800
+gain = 0.8
+[[exemplar]]        # the vanity cabinet and the towel horse (cam0: dark mahogany)
+material = "wood.cabinet"
+texture = "mahogany"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the vanity's pale beading
+material = "brass.trim"
+texture = "brass-plain-warm"
+tile = 800
+gain = 0.9
+[[exemplar]]        # the floor tiles (two tones, 420 x 840 cells)
+material = "tiles.floor"
+texture = "r1130-floor-checker"
+tile = 1680
+gain = 0.72         # the art's floor is a darker red-brown than the walls (cam0 mean 61/33/5)
+[[exemplar]]        # green marble vanity top (cam0)
+material = "marble"
+texture = "marble-verde-dark"
+tile = 1400
+gain = 1.1
+[[exemplar]]        # the tub's outside: dark green-black enamelled iron (cam1)
+material = "enamel"
+texture = "black-enamel"
+tile = 1200
+gain = 1.4
+[[exemplar]]        # tub inside, basin, toilet: pale enamel (cams 1/3)
+material = "porcelain"
+texture = "r1130-porcelain-cream"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the shower surround: pale green-cream enamelled sheet with rust spots (cam1)
+material = "enamel.surround"
+texture = "gh-enamel"
+tile = 1600
+gain = 0.95
+[[exemplar]]        # claw feet, tap, knobs, sconce, fan rod (grey metal)
+material = "steel"
+texture = "armour-steel"
+tile = 800
+gain = 1.0
+[[exemplar]]        # curtain rods and fan blades (black iron)
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.0
+[[exemplar]]        # the curtains (cam1 cream canvas)
+material = "linen"
+texture = "r1130-linen-cream"
+tile = 900
+gain = 1.0
+[[exemplar]]        # the towel on the horse (cam1 grey-green)
+material = "linen.towel"
+texture = "r1130-towel-sage"
+tile = 900
+gain = 1.0
+[[exemplar]]        # the unseen canvases of the west-wall pictures: dark varnish
+material = "painting.dark"
+texture = "black-leather"
+tile = 900
+gain = 1.2
+[[exemplar]]        # the towel stack on the vanity (cam0 tan)
+material = "linen.tan"
+texture = "gh-bedspread"
+tile = 600
+gain = 0.7
+[[exemplar]]        # the toilet seat and lid: striped inlay (cam2)
+material = "wood.seat"
+texture = "golden-walnut"
+tile = 700
+gain = 0.8
+[[exemplar]]        # the ledge behind the toilet: pale wood front (cam2)
+material = "wood.ledge"
+texture = "oak-furniture"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # its dark slate top (cam2)
+material = "stone.ledge"
+texture = "dining-marble-grey"
+tile = 1200
+gain = 0.5
+[[exemplar]]        # the mirror's pale veined stone frame (cam0)
+material = "marble.frame"
+texture = "marble-cream-brown-veins"
+tile = 900
+gain = 0.9
+[[exemplar]]        # the steel bucket by the vanity (cams 0/2)
+material = "steel.bucket"
+texture = "keeper-bucket-steel-4k-v2"
+tile = 900
+gain = 0.9
 
 [shell]
 floor = 0
-ceiling = -4400
-floor_material = "planks"
+ceiling = -4880
+auto_ceiling = false
+floor_material = "tiles.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
-dado = 1000
+dado = 1250
 dado_material = "panel"
 chair_rail = true
 skirting = 160
 cell = 600
 
 [materials]
-plaster = [0.74, 0.54, 0.32]
+plaster = [0.74, 0.54, 0.30]
+"plaster.frieze" = [0.74, 0.54, 0.30]
 "plaster.ceiling" = [0.60, 0.46, 0.30]
-panel = [0.34, 0.12, 0.10]
-planks = [0.42, 0.26, 0.15]
-wood = [0.30, 0.17, 0.10]
-door = [0.26, 0.16, 0.10]
-carpet = { color = [0.56, 0.26, 0.14], motif = [0.36, 0.30, 0.34] }
-glass = [0.55, 0.60, 0.62]
-steel = [0.52, 0.52, 0.40]
-"linen.towel" = [0.50, 0.50, 0.40]
-porcelain = [0.62, 0.62, 0.52]
-enamel = [0.14, 0.15, 0.11]       # the tub's outside is near black in camera 1
-
-linen = [0.70, 0.62, 0.44]
+panel = [0.20, 0.07, 0.05]
+wood = [0.22, 0.09, 0.05]
+"wood.divider" = [0.22, 0.14, 0.08]
+"wood.cabinet" = [0.22, 0.09, 0.05]
+"brass.trim" = [0.60, 0.48, 0.28]
+"tiles.floor" = [0.55, 0.40, 0.24]
+door = [0.20, 0.10, 0.06]
+carpet = { color = [0.56, 0.36, 0.20], motif = [0.36, 0.40, 0.34] }
+marble = [0.16, 0.30, 0.24]
+enamel = [0.10, 0.12, 0.09]
+porcelain = [0.70, 0.70, 0.60]
+"enamel.surround" = [0.66, 0.66, 0.50]
+steel = [0.52, 0.52, 0.50]
+iron = [0.08, 0.08, 0.08]
+linen = [0.72, 0.62, 0.44]
+"linen.towel" = [0.44, 0.46, 0.38]
+"linen.tan" = [0.60, 0.46, 0.30]
+"painting.dark" = [0.10, 0.08, 0.06]
+"wood.seat" = [0.40, 0.28, 0.16]
+"wood.ledge" = [0.55, 0.40, 0.24]
+"stone.ledge" = [0.22, 0.22, 0.22]
+"marble.frame" = [0.80, 0.74, 0.62]
+"steel.bucket" = [0.60, 0.60, 0.58]
 
 [lighting]
 ambient = [0.20, 0.16, 0.10]
 
-[[zone]]
-box = [1697, 1867, 10417, 7782]
+# Zones: the room less the north-east return and the divider.
+[[zone]]            # main room, west of the divider
+box = [1697, 1867, 8160, 6303]
+[[zone]]            # the tub strip along the north wall, west of the return
+box = [1697, 6303, 7773, 7782]
+[[zone]]            # the toilet bay and the floor east of the divider
+box = [8320, 1867, 10417, 6303]
+[[zone]]            # the gap north of the divider's end
+box = [8160, 4450, 8320, 6303]
 
-[[door]]
+[[door]]            # south wall: cam0's leaf x 2100-3290, top -3210 (casing 2045-3500, -3290)
 wall = "south"
-span = [1700, 3700]
-top = -3300
+span = [2100, 3290]
+top = -3210
 material = "door"
+frame = "wood"
+art_picture = "door-walnut-4p-v4-dark"
+picture_mirror = true   # a south-wall leaf
 
-# Fixtures placed by projecting the collision blocks into the four views.
-[[object]]          # clawfoot tub against the north wall, fitted to camera 1 (rim corners, feet)
-kind = "tub"
-box = [4400, 6900, 7300, 7782]
-top = -700
-material = "enamel"
-inside = "porcelain"
-[[object]]          # steel shower surround: back panel on the north wall...
-kind = "box"
-box = [5800, 7700, 7300, 7782]
-top = -3500
-bottom = -700
-material = "steel"
-omit = ["bottom", "north"]
-[[object]]          # ...and the tub's east end
-kind = "box"
-box = [7220, 6900, 7300, 7782]
-top = -3500
-bottom = -700
-material = "steel"
-omit = ["bottom"]
-[[object]]          # curtain rail round the west half
-kind = "box"
-box = [4400, 6890, 5800, 6930]
-top = -3080
-bottom = -3040
-material = "iron"
+# ---- fixtures: closed library meshes authored in room coordinates
+# (build/texgen/mb/models1130.py; at/height/base reproduce the authored place)
+[[object]]          # clawfoot roll-top tub on the north wall (cam1 rim at -950, feet x 4630/6430)
+kind = "library_mesh"
+asset = "mb-1130-tub"
+at = [5530.0, 7050.0]
+height = 980.6
+base = 0.6
+facing = "north"
+materials = { enamel = "enamel", porcelain = "porcelain", iron = "steel" }
+[[object]]          # enamel shower surround round the tub's east end, its rods and curtains (cam1)
+kind = "library_mesh"
+asset = "mb-1130-shower"
+at = [5351.0, 7050.0]
+height = 2972.0
+base = -760.0
+facing = "north"
+materials = { surround = "enamel.surround", rail = "iron", cloth = "linen" }
+[[object]]          # towel horse west of the tub (cam1)
+kind = "library_mesh"
+asset = "mb-1130-horse"
+at = [3120.0, 7450.0]
+height = 1548.4
+base = 5.4
+facing = "north"
+materials = { wood = "wood.cabinet", towel = "linen.towel" }
+[[object]]          # vanity along the south wall, green marble top, basin and tap (cam0)
+kind = "library_mesh"
+asset = "mb-1130-vanity"
+at = [6295.0, 2408.5]
+height = 1677.0
+base = 0
+facing = "north"
+materials = { wood = "wood.cabinet", trim = "brass.trim", metal = "steel", stone = "marble", porcelain = "porcelain" }
+[[object]]          # toilet with its seat and lid raised (cam2)
+kind = "library_mesh"
+asset = "mb-1130-toilet"
+at = [9200.0, 3220.0]
+height = 1680.5
+base = 0
+facing = "north"
+materials = { porcelain = "porcelain", metal = "steel", wood = "wood.seat", lid = "wood.cabinet" }
+[[object]]          # ceiling fan with its globe lamp (cam0 + cam1 triangulated)
+kind = "library_mesh"
+asset = "mb-1130-fan"
+at = [4950.0, 4800.0]
+height = 749.0
+base = -4131.0
+facing = "north"
+materials = { dark = "iron", glow = "glow" }
+[[object]]          # tulip wall lamp on the east wall of the toilet bay (cam2)
+kind = "library_mesh"
+asset = "mb-1130-sconce"
+at = [10198.5, 4000.0]
+height = 610.0
+base = -2830.0
+facing = "north"
+materials = { metal = "steel", glow = "glow" }
+[[object]]          # steel bucket with two black handles by the vanity's east end (cams 0/1/2)
+kind = "library_mesh"
+asset = "mb-1130-pot"
+at = [7250.0, 3560.0]
+height = 1302.6
+base = 0
+facing = "north"
+materials = { steel = "steel.bucket", dark = "iron" }
+
+# ---- the divider's north end: a dark wood board wider than the wall (cam2 sees
+# it face-on from above, widening to the top), a foot block at its base
 [[object]]
 kind = "box"
-box = [4380, 6900, 4420, 7782]
-top = -3080
-bottom = -3040
-material = "iron"
-[[object]]          # the two curtains hanging at the west end, drawn back
-kind = "box"
-box = [4420, 6900, 4520, 7500]
-top = -3040
-bottom = -900
-material = "linen"
-group = "curtain"
+box = [8160, 4450, 8360, 4510]
+top = -4880
+material = "wood.divider"
+omit = ["top"]
 [[object]]
 kind = "box"
-box = [4600, 6900, 5300, 7000]
-top = -3040
-bottom = -900
-material = "linen"
-group = "curtain"
-[[object]]          # towel rail west of the tub (block 4)
-kind = "box"
-box = [2760, 7300, 4300, 7400]
-top = -1200
-bottom = -400
-material = "linen.towel"
-[[object]]          # vanity along the south wall (block 7) with its basin and mirror
-kind = "box"
-box = [4471, 1867, 7578, 3052]
-top = -900
+box = [8150, 4450, 8380, 4620]
+top = -220
 material = "wood"
-omit = ["bottom", "south"]
-[[object]]
-kind = "box"
-box = [4471, 1867, 7578, 3052]
-top = -960
-bottom = -900
-material = "marble"
-[[object]]
-kind = "wall_band"
-wall = "south"
-span = [5000, 7000]
-y = [-3000, -1600]
-material = "mirror"
-rail = false
-[[object]]          # wooden partition beside the toilet (block 8)
-kind = "box"
-box = [7578, 1867, 8538, 4449]
-top = -2200
-material = "panel"
 omit = ["bottom"]
-[[object]]          # toilet in the south-east corner (block 9)
-kind = "toilet"
-scale = 1.3
-at = [9500, 2300]
-back = "south"
-[[object]]          # pot by the partition (block 10)
-kind = "cylinder"
-at = [7624, 3234]
-radius = 300
-top = -500
-material = "brass"
-segments = 10
-[[object]]          # low cabinet in the north-east (block 3)
+
+# ---- the ledge behind the toilet (cam2): pale wood front, dark slate top at -1520
+[[object]]
 kind = "box"
-box = [7773, 6303, 10417, 7782]
-top = -1000
-material = "wood"
-omit = ["bottom", "north", "east"]
+box = [8345, 1867, 10417, 2380]
+top = -1460
+material = "wood.ledge"
+omit = ["bottom", "south", "east"]
+[[object]]
+kind = "box"
+box = [8345, 1867, 10417, 2420]
+top = -1520
+bottom = -1460
+material = "stone.ledge"
+omit = []
+
+# ---- small things (cams 0/2): on the ledge a tray, soap, cup, bowl and a gourd vase
+[[object]]          # tray
+kind = "lathe"
+at = [9850, 2120]
+profile = [[150, -1520], [175, -1535], [180, -1550], [170, -1552]]
+material = "steel"
+segments = 24
+[[object]]          # cup on the tray
+kind = "lathe"
+at = [9800, 2100]
+profile = [[55, -1550], [60, -1600], [62, -1720], [58, -1725]]
+material = "porcelain"
+segments = 16
+[[object]]          # bowl
+kind = "lathe"
+at = [9150, 2140]
+profile = [[50, -1520], [80, -1540], [95, -1600], [92, -1610]]
+material = "porcelain"
+segments = 16
+[[object]]          # gourd vase
+kind = "lathe"
+at = [8800, 2130]
+profile = [[20, -1520], [80, -1560], [95, -1620], [60, -1700], [18, -1760], [10, -1790]]
+material = "porcelain"
+segments = 16
+[[object]]          # cup on the floor by the toilet
+kind = "lathe"
+at = [8780, 2950]
+profile = [[60, 0], [75, -40], [85, -200], [80, -210]]
+material = "porcelain"
+segments = 16
+# on the vanity: a mug and two candles left of the basin, a tan towel stack right of it
+[[object]]
+kind = "lathe"
+at = [7500, 2250]
+profile = [[50, -1215], [60, -1230], [70, -1340], [68, -1345]]
+material = "porcelain"
+segments = 16
+[[object]]
+kind = "lathe"
+at = [7250, 2150]
+profile = [[38, -1215], [40, -1330], [36, -1335]]
+material = "porcelain"
+segments = 16
+[[object]]
+kind = "lathe"
+at = [7050, 2080]
+profile = [[38, -1215], [40, -1320], [36, -1325]]
+material = "porcelain"
+segments = 16
+[[object]]
+kind = "lathe"
+at = [5320, 2700]
+profile = [[38, -1215], [40, -1340], [36, -1345]]
+material = "porcelain"
+segments = 16
+[[object]]
+kind = "box"
+box = [4750, 2350, 5250, 2850]
+top = -1300
+bottom = -1215
+material = "linen.tan"
+omit = []
+# the wooden-framed bath mat in front of the toilet (cam2 rectified: x 8833-9883,
+# z 4006-5810), and a cloth dropped on it (cam1)
 [[object]]
 kind = "rug"
-box = [3000, 3600, 8300, 6200]
-
-[[painting]]
-wall = "west"
-span = [3200, 4000]
-y = [-3400, -2600]
-[[painting]]
-wall = "west"
-span = [4400, 5200]
-y = [-3300, -2700]
-
-[[sconce]]
-wall = "west"
-at = [-3400, 5600]
-candles = 1
-strength = 0.50
-reach = 3600
-[[sconce]]
-wall = "east"
-at = [-3400, 3200]
-candles = 1
-strength = 0.42
-reach = 3400
-
-# The surround and curtains are seen by camera 1 only; their unseen faces
-# were pale procedural cream. They tile camera 1's squares of them.
-[[exemplar]]
-material = "steel"
-camera = 1
-at = [5850, -2400, 7700]
-a = [6350, -2400, 7700]
-b = [5850, -2900, 7700]
-side = 500
-[[exemplar]]
+box = [8833, 4006, 9883, 5810]
+picture = "r1130-bathmat-wood"
+art_light = true
+[[object]]
+kind = "globe"
+at = [9200, 5000]
+y = -20
+radius = 200
+stretch = 0.25
 material = "linen"
-camera = 1
-at = [4700, -1600, 6900]
-a = [5100, -1600, 6900]
-b = [4700, -2000, 6900]
-side = 400
+segments = 16
+rings = 8
+
+# ---- rug (cams 0/1 corners), mirror and pictures
+[[object]]          # rug: cam1 rectified onto the floor, its symmetric design from the
+kind = "rug"        # top-right quarter (medallion at x 4912, z 4900), white-balanced
+box = [3100, 3800, 6725, 5963]
+picture = "r1130-rug"
+art_light = true
+[[painting]]        # mirror over the vanity (cam0 outer frame x 5440-7110, -3540..-1800)
+wall = "south"
+span = [5550, 7000]
+y = [-3430, -1910]
+picture = "tarnished-mirror"
+frame = "marble.frame"
+[[painting]]        # the face picture on the divider (cam0, fits x 8160 within a pixel)
+wall = "east"
+line = 8160
+span = [2360, 3045]
+y = [-3900, -3395]
+frame = "wood"
+picture = "r1130-picture-face"   # cam0 rectified on x 8160, white-balanced, upscaled
+art_light = true
+[[painting]]        # the still life below it
+wall = "east"
+line = 8160
+span = [2440, 2917]
+y = [-2640, -2253]
+frame = "wood"
+picture = "r1130-picture-stilllife"
+art_light = true
+[[painting]]        # two dark pictures high on the west wall, seen only edge-on at
+wall = "west"       # cam0's right edge (frames at z ~3400-4600 and ~4900-6000,
+span = [3600, 4400] # -4370..-3700): their canvases are unseen, dark varnish
+y = [-4250, -3750]
+frame = "wood"
+material = "painting.dark"
+art = false
+[[painting]]
+wall = "west"
+span = [5050, 5850]
+y = [-4300, -3850]
+frame = "wood"
+material = "painting.dark"
+art = false
+
+# ---- light sources: the fan's globe and the toilet bay's tulip lamp (the only
+# fittings the art shows lit; RDT point lights 1/2 at the fan, 0 at the lamp)
+[[light]]
+at = [4962, -4250, 4794]
+color = [1.0, 0.86, 0.62]
+strength = 0.55
+reach = 6000
+[[light]]
+at = [10150, -3300, 4000]
+color = [1.0, 0.86, 0.62]
+strength = 0.40
+reach = 4000
+[[object]]          # frieze: south wall, main room
+kind = "cutout"
+wall = "south"
+line = 1867
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[1697, -4880], [8160, -4880], [8160, -4470], [8155, -4511], [8140, -4552], [8115, -4592], [8081, -4629], [8039, -4663], [7988, -4695], [7930, -4722], [7866, -4745], [7802, -4722], [7745, -4695], [7694, -4663], [7651, -4629], [7617, -4592], [7592, -4552], [7577, -4511], [7572, -4470], [7567, -4511], [7552, -4552], [7528, -4592], [7494, -4629], [7451, -4663], [7400, -4695], [7343, -4722], [7279, -4745], [7215, -4722], [7157, -4695], [7106, -4663], [7064, -4629], [7030, -4592], [7005, -4552], [6990, -4511], [6985, -4470], [6980, -4511], [6965, -4552], [6940, -4592], [6906, -4629], [6863, -4663], [6813, -4695], [6755, -4722], [6691, -4745], [6627, -4722], [6569, -4695], [6519, -4663], [6476, -4629], [6442, -4592], [6417, -4552], [6402, -4511], [6397, -4470], [6392, -4511], [6377, -4552], [6353, -4592], [6319, -4629], [6276, -4663], [6225, -4695], [6167, -4722], [6104, -4745], [6040, -4722], [5982, -4695], [5931, -4663], [5889, -4629], [5855, -4592], [5830, -4552], [5815, -4511], [5810, -4470], [5805, -4511], [5790, -4552], [5765, -4592], [5731, -4629], [5688, -4663], [5638, -4695], [5580, -4722], [5516, -4745], [5452, -4722], [5394, -4695], [5344, -4663], [5301, -4629], [5267, -4592], [5242, -4552], [5227, -4511], [5222, -4470], [5217, -4511], [5202, -4552], [5178, -4592], [5144, -4629], [5101, -4663], [5050, -4695], [4992, -4722], [4928, -4745], [4865, -4722], [4807, -4695], [4756, -4663], [4713, -4629], [4679, -4592], [4655, -4552], [4640, -4511], [4635, -4470], [4630, -4511], [4615, -4552], [4590, -4592], [4556, -4629], [4513, -4663], [4463, -4695], [4405, -4722], [4341, -4745], [4277, -4722], [4219, -4695], [4169, -4663], [4126, -4629], [4092, -4592], [4067, -4552], [4052, -4511], [4047, -4470], [4042, -4511], [4027, -4552], [4002, -4592], [3968, -4629], [3926, -4663], [3875, -4695], [3817, -4722], [3753, -4745], [3690, -4722], [3632, -4695], [3581, -4663], [3538, -4629], [3504, -4592], [3480, -4552], [3465, -4511], [3460, -4470], [3455, -4511], [3440, -4552], [3415, -4592], [3381, -4629], [3338, -4663], [3288, -4695], [3230, -4722], [3166, -4745], [3102, -4722], [3044, -4695], [2994, -4663], [2951, -4629], [2917, -4592], [2892, -4552], [2877, -4511], [2872, -4470], [2867, -4511], [2852, -4552], [2827, -4592], [2793, -4629], [2751, -4663], [2700, -4695], [2642, -4722], [2578, -4745], [2514, -4722], [2457, -4695], [2406, -4663], [2363, -4629], [2329, -4592], [2305, -4552], [2290, -4511], [2285, -4470], [2280, -4511], [2265, -4552], [2240, -4592], [2206, -4629], [2163, -4663], [2112, -4695], [2055, -4722], [1991, -4745], [1927, -4722], [1869, -4695], [1818, -4663], [1776, -4629], [1742, -4592], [1717, -4552], [1702, -4511], [1697, -4470]]
+[[object]]          # frieze: south wall, toilet bay
+kind = "cutout"
+wall = "south"
+line = 1867
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[8320, -4880], [10417, -4880], [10417, -4470], [10411, -4511], [10393, -4552], [10364, -4592], [10323, -4629], [10273, -4663], [10212, -4695], [10144, -4722], [10068, -4745], [9991, -4722], [9923, -4695], [9862, -4663], [9812, -4629], [9771, -4592], [9742, -4552], [9724, -4511], [9718, -4470], [9712, -4511], [9694, -4552], [9665, -4592], [9624, -4629], [9574, -4663], [9513, -4695], [9445, -4722], [9368, -4745], [9292, -4722], [9224, -4695], [9163, -4663], [9113, -4629], [9072, -4592], [9043, -4552], [9025, -4511], [9019, -4470], [9013, -4511], [8995, -4552], [8966, -4592], [8925, -4629], [8875, -4663], [8814, -4695], [8746, -4722], [8670, -4745], [8593, -4722], [8525, -4695], [8464, -4663], [8414, -4629], [8373, -4592], [8344, -4552], [8326, -4511], [8320, -4470]]
+[[object]]          # frieze: west wall
+kind = "cutout"
+wall = "west"
+line = 1697
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[1867, -4880], [7782, -4880], [7782, -4470], [7777, -4511], [7762, -4552], [7737, -4592], [7703, -4629], [7660, -4663], [7609, -4695], [7551, -4722], [7486, -4745], [7422, -4722], [7364, -4695], [7313, -4663], [7270, -4629], [7236, -4592], [7211, -4552], [7196, -4511], [7190, -4470], [7185, -4511], [7170, -4552], [7145, -4592], [7111, -4629], [7068, -4663], [7017, -4695], [6959, -4722], [6895, -4745], [6830, -4722], [6772, -4695], [6721, -4663], [6678, -4629], [6644, -4592], [6619, -4552], [6604, -4511], [6599, -4470], [6594, -4511], [6579, -4552], [6554, -4592], [6520, -4629], [6477, -4663], [6426, -4695], [6368, -4722], [6303, -4745], [6239, -4722], [6181, -4695], [6130, -4663], [6087, -4629], [6053, -4592], [6028, -4552], [6013, -4511], [6008, -4470], [6002, -4511], [5987, -4552], [5962, -4592], [5928, -4629], [5885, -4663], [5834, -4695], [5776, -4722], [5712, -4745], [5647, -4722], [5589, -4695], [5538, -4663], [5495, -4629], [5461, -4592], [5436, -4552], [5421, -4511], [5416, -4470], [5411, -4511], [5396, -4552], [5371, -4592], [5337, -4629], [5294, -4663], [5243, -4695], [5185, -4722], [5120, -4745], [5056, -4722], [4998, -4695], [4947, -4663], [4904, -4629], [4870, -4592], [4845, -4552], [4830, -4511], [4824, -4470], [4819, -4511], [4804, -4552], [4779, -4592], [4745, -4629], [4702, -4663], [4651, -4695], [4593, -4722], [4529, -4745], [4464, -4722], [4406, -4695], [4355, -4663], [4312, -4629], [4278, -4592], [4253, -4552], [4238, -4511], [4233, -4470], [4228, -4511], [4213, -4552], [4188, -4592], [4154, -4629], [4111, -4663], [4060, -4695], [4002, -4722], [3937, -4745], [3873, -4722], [3815, -4695], [3764, -4663], [3721, -4629], [3687, -4592], [3662, -4552], [3647, -4511], [3642, -4470], [3636, -4511], [3621, -4552], [3596, -4592], [3562, -4629], [3519, -4663], [3468, -4695], [3410, -4722], [3346, -4745], [3281, -4722], [3223, -4695], [3172, -4663], [3129, -4629], [3095, -4592], [3070, -4552], [3055, -4511], [3050, -4470], [3045, -4511], [3030, -4552], [3005, -4592], [2971, -4629], [2928, -4663], [2877, -4695], [2819, -4722], [2754, -4745], [2690, -4722], [2632, -4695], [2581, -4663], [2538, -4629], [2504, -4592], [2479, -4552], [2464, -4511], [2458, -4470], [2453, -4511], [2438, -4552], [2413, -4592], [2379, -4629], [2336, -4663], [2285, -4695], [2227, -4722], [2163, -4745], [2098, -4722], [2040, -4695], [1989, -4663], [1946, -4629], [1912, -4592], [1887, -4552], [1872, -4511], [1867, -4470]]
+[[object]]          # frieze: north wall over the tub
+kind = "cutout"
+wall = "north"
+line = 7782
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[1697, -4880], [7773, -4880], [7773, -4470], [7768, -4511], [7752, -4552], [7727, -4592], [7692, -4629], [7647, -4663], [7595, -4695], [7535, -4722], [7469, -4745], [7403, -4722], [7343, -4695], [7291, -4663], [7247, -4629], [7212, -4592], [7186, -4552], [7171, -4511], [7165, -4470], [7160, -4511], [7145, -4552], [7119, -4592], [7084, -4629], [7040, -4663], [6987, -4695], [6928, -4722], [6862, -4745], [6796, -4722], [6736, -4695], [6683, -4663], [6639, -4629], [6604, -4592], [6579, -4552], [6563, -4511], [6558, -4470], [6553, -4511], [6537, -4552], [6512, -4592], [6476, -4629], [6432, -4663], [6380, -4695], [6320, -4722], [6254, -4745], [6188, -4722], [6128, -4695], [6076, -4663], [6032, -4629], [5996, -4592], [5971, -4552], [5955, -4511], [5950, -4470], [5945, -4511], [5929, -4552], [5904, -4592], [5869, -4629], [5825, -4663], [5772, -4695], [5712, -4722], [5646, -4745], [5580, -4722], [5521, -4695], [5468, -4663], [5424, -4629], [5389, -4592], [5363, -4552], [5348, -4511], [5343, -4470], [5337, -4511], [5322, -4552], [5296, -4592], [5261, -4629], [5217, -4663], [5165, -4695], [5105, -4722], [5039, -4745], [4973, -4722], [4913, -4695], [4861, -4663], [4816, -4629], [4781, -4592], [4756, -4552], [4740, -4511], [4735, -4470], [4730, -4511], [4714, -4552], [4689, -4592], [4654, -4629], [4609, -4663], [4557, -4695], [4497, -4722], [4431, -4745], [4365, -4722], [4305, -4695], [4253, -4663], [4209, -4629], [4174, -4592], [4148, -4552], [4133, -4511], [4127, -4470], [4122, -4511], [4107, -4552], [4081, -4592], [4046, -4629], [4002, -4663], [3949, -4695], [3890, -4722], [3824, -4745], [3758, -4722], [3698, -4695], [3645, -4663], [3601, -4629], [3566, -4592], [3541, -4552], [3525, -4511], [3520, -4470], [3515, -4511], [3499, -4552], [3474, -4592], [3438, -4629], [3394, -4663], [3342, -4695], [3282, -4722], [3216, -4745], [3150, -4722], [3090, -4695], [3038, -4663], [2994, -4629], [2958, -4592], [2933, -4552], [2917, -4511], [2912, -4470], [2907, -4511], [2891, -4552], [2866, -4592], [2831, -4629], [2787, -4663], [2734, -4695], [2674, -4722], [2608, -4745], [2542, -4722], [2483, -4695], [2430, -4663], [2386, -4629], [2351, -4592], [2325, -4552], [2310, -4511], [2305, -4470], [2299, -4511], [2284, -4552], [2258, -4592], [2223, -4629], [2179, -4663], [2127, -4695], [2067, -4722], [2001, -4745], [1935, -4722], [1875, -4695], [1823, -4663], [1778, -4629], [1743, -4592], [1718, -4552], [1702, -4511], [1697, -4470]]
+[[object]]          # frieze: the north-east return's west face
+kind = "cutout"
+wall = "east"
+line = 7773
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[6303, -4880], [7782, -4880], [7782, -4470], [7776, -4511], [7757, -4552], [7726, -4592], [7683, -4629], [7629, -4663], [7565, -4695], [7493, -4722], [7412, -4745], [7332, -4722], [7259, -4695], [7195, -4663], [7142, -4629], [7099, -4592], [7068, -4552], [7049, -4511], [7042, -4470], [7036, -4511], [7017, -4552], [6986, -4592], [6943, -4629], [6890, -4663], [6826, -4695], [6753, -4722], [6673, -4745], [6592, -4722], [6520, -4695], [6456, -4663], [6402, -4629], [6359, -4592], [6328, -4552], [6309, -4511], [6303, -4470]]
+[[object]]          # frieze: the north-east return's south face
+kind = "cutout"
+wall = "north"
+line = 6303
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[7773, -4880], [10417, -4880], [10417, -4470], [10411, -4511], [10394, -4552], [10367, -4592], [10328, -4629], [10280, -4663], [10223, -4695], [10158, -4722], [10086, -4745], [10015, -4722], [9950, -4695], [9893, -4663], [9845, -4629], [9806, -4592], [9779, -4552], [9762, -4511], [9756, -4470], [9750, -4511], [9733, -4552], [9706, -4592], [9667, -4629], [9619, -4663], [9562, -4695], [9497, -4722], [9426, -4745], [9354, -4722], [9289, -4695], [9232, -4663], [9184, -4629], [9145, -4592], [9118, -4552], [9101, -4511], [9095, -4470], [9089, -4511], [9072, -4552], [9045, -4592], [9006, -4629], [8958, -4663], [8901, -4695], [8836, -4722], [8764, -4745], [8693, -4722], [8628, -4695], [8571, -4663], [8523, -4629], [8484, -4592], [8457, -4552], [8440, -4511], [8434, -4470], [8428, -4511], [8411, -4552], [8384, -4592], [8345, -4629], [8297, -4663], [8240, -4695], [8175, -4722], [8104, -4745], [8032, -4722], [7967, -4695], [7910, -4663], [7862, -4629], [7823, -4592], [7796, -4552], [7779, -4511], [7773, -4470]]
+[[object]]          # frieze: east wall
+kind = "cutout"
+wall = "east"
+line = 10417
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[1867, -4880], [6303, -4880], [6303, -4470], [6298, -4511], [6281, -4552], [6255, -4592], [6218, -4629], [6172, -4663], [6117, -4695], [6055, -4722], [5986, -4745], [5917, -4722], [5855, -4695], [5800, -4663], [5754, -4629], [5718, -4592], [5691, -4552], [5675, -4511], [5669, -4470], [5664, -4511], [5648, -4552], [5621, -4592], [5584, -4629], [5538, -4663], [5484, -4695], [5421, -4722], [5352, -4745], [5284, -4722], [5221, -4695], [5167, -4663], [5120, -4629], [5084, -4592], [5057, -4552], [5041, -4511], [5036, -4470], [5030, -4511], [5014, -4552], [4987, -4592], [4951, -4629], [4905, -4663], [4850, -4695], [4788, -4722], [4719, -4745], [4650, -4722], [4587, -4695], [4533, -4663], [4487, -4629], [4450, -4592], [4423, -4552], [4407, -4511], [4402, -4470], [4396, -4511], [4380, -4552], [4354, -4592], [4317, -4629], [4271, -4663], [4216, -4695], [4154, -4722], [4085, -4745], [4016, -4722], [3954, -4695], [3899, -4663], [3853, -4629], [3816, -4592], [3790, -4552], [3774, -4511], [3768, -4470], [3763, -4511], [3747, -4552], [3720, -4592], [3683, -4629], [3637, -4663], [3583, -4695], [3520, -4722], [3451, -4745], [3382, -4722], [3320, -4695], [3265, -4663], [3219, -4629], [3183, -4592], [3156, -4552], [3140, -4511], [3134, -4470], [3129, -4511], [3113, -4552], [3086, -4592], [3050, -4629], [3003, -4663], [2949, -4695], [2886, -4722], [2818, -4745], [2749, -4722], [2686, -4695], [2632, -4663], [2586, -4629], [2549, -4592], [2522, -4552], [2506, -4511], [2501, -4470], [2495, -4511], [2479, -4552], [2452, -4592], [2416, -4629], [2370, -4663], [2315, -4695], [2253, -4722], [2184, -4745], [2115, -4722], [2053, -4695], [1998, -4663], [1952, -4629], [1915, -4592], [1889, -4552], [1872, -4511], [1867, -4470]]
+[[object]]          # frieze: the divider's west face
+kind = "cutout"
+wall = "east"
+line = 8160
+standoff = 2
+depth = 60
+art = false
+material = "plaster.frieze"
+outline = [[1867, -4880], [4450, -4880], [4450, -4470], [4444, -4511], [4428, -4552], [4401, -4592], [4363, -4629], [4317, -4663], [4261, -4695], [4197, -4722], [4127, -4745], [4057, -4722], [3993, -4695], [3938, -4663], [3891, -4629], [3853, -4592], [3826, -4552], [3810, -4511], [3804, -4470], [3799, -4511], [3782, -4552], [3755, -4592], [3718, -4629], [3671, -4663], [3615, -4695], [3552, -4722], [3481, -4745], [3411, -4722], [3348, -4695], [3292, -4663], [3245, -4629], [3208, -4592], [3181, -4552], [3164, -4511], [3158, -4470], [3153, -4511], [3136, -4552], [3109, -4592], [3072, -4629], [3025, -4663], [2969, -4695], [2906, -4722], [2836, -4745], [2765, -4722], [2702, -4695], [2646, -4663], [2599, -4629], [2562, -4592], [2535, -4552], [2518, -4511], [2513, -4470], [2507, -4511], [2491, -4552], [2464, -4592], [2426, -4629], [2379, -4663], [2324, -4695], [2260, -4722], [2190, -4745], [2120, -4722], [2056, -4695], [2000, -4663], [1954, -4629], [1916, -4592], [1889, -4552], [1873, -4511], [1867, -4470]]

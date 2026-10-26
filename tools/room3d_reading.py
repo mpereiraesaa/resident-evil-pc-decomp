@@ -959,7 +959,7 @@ def ear_clip(outline):
     return tris
 
 
-def wall_cutout(mesh, side, front, depth, outline, face, body):
+def wall_cutout(mesh, side, front, depth, outline, face, body, front_only=False):
     """A flat thing hanging on a wall with an irregular outline [(along, y),
     ...] (ROOM20A0's coat): its front at wall coordinate `front` in `face`,
     a back `depth` nearer the wall and the edges between in `body`."""
@@ -973,7 +973,11 @@ def wall_cutout(mesh, side, front, depth, outline, face, body):
     for i, j, k in ear_clip(pts):
         cx, cy = (pts[i][0] + pts[j][0] + pts[k][0]) / 3, (pts[i][1] + pts[j][1] + pts[k][1]) / 3
         mesh.poly_away([P(*pts[m], front) for m in (i, j, k)], face, P(cx, cy, front - n))
+        if front_only:
+            continue
         mesh.poly_away([P(*pts[m], back) for m in (i, j, k)], body, P(cx, cy, back + n))
+    if front_only:
+        return
     area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
     for i in range(len(pts)):
         (a0, y0), (a1, y1) = pts[i], pts[(i + 1) % len(pts)]
@@ -1780,7 +1784,8 @@ class Builder:
                                      preserve_light=spec.get("art_preserve_light"),
                                      repairs=spec.get("art_repairs", []), picture=spec.get("picture"),
                                      picture_mirror=spec.get("picture_mirror", False),
-                                     alpha_mask=spec.get("art_alpha")))
+                                     alpha_mask=spec.get("art_alpha"),
+                                     alpha_feather=spec.get("art_alpha_feather", 12.0)))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -3056,9 +3061,19 @@ class Builder:
                 front = line + (d[0] + d[2]) * (o.get("standoff", 60) + o.get("depth", 50))
                 body = self.use(o.get("material", "linen"))
                 face = body
+                alpha_decal = bool(self.reading.get("static_paint") and o.get("art", True)
+                                   and o.get("art_alpha"))
                 if self.reading.get("static_paint") and o.get("art", True):
                     face = self._wall_art(side, front, a, b, bottom, top, o, o.get("material", "linen"))
-                wall_cutout(mesh, side, front, o.get("depth", 50), outline, face, body)
+                    if alpha_decal:
+                        # A wall decal ends at its shaped outline, too. Fade
+                        # the actual polygon edge instead of the texture box.
+                        self.door_leaves[-1]["alpha_outline"] = [
+                            ((along - a) / (b - a), (y - top) / (bottom - top))
+                            for along, y in outline
+                        ]
+                wall_cutout(mesh, side, front, o.get("depth", 50), outline, face, body,
+                            front_only=alpha_decal)
             elif kind == "arcade":
                 # A free-standing parapet pierced by a row of pointed arches
                 # (ROOM3010's west path): `bays` equal bays along `span` on the

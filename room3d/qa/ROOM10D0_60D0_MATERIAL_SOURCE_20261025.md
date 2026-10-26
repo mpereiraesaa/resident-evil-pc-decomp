@@ -156,3 +156,14 @@ reading primitives at the same measured centers; it keeps a thin suspension
 rod to the raised ceiling. Its two group lights precede the old disabled
 column-fill source, so the private profile now disables `light.2` rather than
 `light.0`. This V6 geometry and rig remain unreviewed pending paired export.
+
+The V6 pair exported at 3,368 triangles / 3,216 vertices each. The OBJ bodies
+match after their room-specific headers; all eight PNGs and the `.lights` and
+`.lighting.json` sidecars are byte-identical. In camera 0 the six candles now
+form two short groups at the source positions; camera 1 does not acquire a
+stray fixture. The two-light rig exports at 0.6 intensity per group and the
+old column fill is absent. The geometry audit found 22 primitive failures on
+each alias solely because the new pipes, cups, candles and flames had 6–12
+sides; every open-edge, floating, intrusion and door check passed. The V7
+trial raises those round parts to 16 sides and is awaiting rebuild. The V6
+pair has no paint, native actor-light, story-action or settled frame gate.

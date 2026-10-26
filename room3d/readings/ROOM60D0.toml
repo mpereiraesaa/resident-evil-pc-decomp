@@ -81,6 +81,7 @@ kind = "pipe"
 from = [5158, -6624, 3778]
 to = [5158, -4640, 3778]
 radius = 9
+segments = 16
 material = "brass"
 
 [[object]]
@@ -88,6 +89,7 @@ kind = "pipe"
 from = [5158, -4640, 3678]
 to = [5158, -4640, 3878]
 radius = 12
+segments = 16
 material = "brass"
 
 [[object]]
@@ -97,7 +99,7 @@ radius = 35
 top = -4690
 bottom = -4650
 material = "brass"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -106,7 +108,7 @@ radius = 13
 top = -4800
 bottom = -4690
 material = "paper"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "globe"
@@ -114,8 +116,8 @@ at = [5158, 3713]
 y = -4822
 radius = 12
 material = "glow"
-rings = 6
-segments = 10
+rings = 16
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -124,7 +126,7 @@ radius = 35
 top = -4690
 bottom = -4650
 material = "brass"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -133,7 +135,7 @@ radius = 13
 top = -4800
 bottom = -4690
 material = "paper"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "globe"
@@ -141,8 +143,8 @@ at = [5158, 3778]
 y = -4822
 radius = 12
 material = "glow"
-rings = 6
-segments = 10
+rings = 16
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -151,7 +153,7 @@ radius = 35
 top = -4690
 bottom = -4650
 material = "brass"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -160,7 +162,7 @@ radius = 13
 top = -4800
 bottom = -4690
 material = "paper"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "globe"
@@ -168,8 +170,8 @@ at = [5158, 3843]
 y = -4822
 radius = 12
 material = "glow"
-rings = 6
-segments = 10
+rings = 16
+segments = 16
 
 [[light]]
 at = [5141, -4800, 4644]
@@ -182,6 +184,7 @@ kind = "pipe"
 from = [5141, -6624, 4644]
 to = [5141, -4640, 4644]
 radius = 9
+segments = 16
 material = "brass"
 
 [[object]]
@@ -189,6 +192,7 @@ kind = "pipe"
 from = [5141, -4640, 4544]
 to = [5141, -4640, 4744]
 radius = 12
+segments = 16
 material = "brass"
 
 [[object]]
@@ -198,7 +202,7 @@ radius = 35
 top = -4690
 bottom = -4650
 material = "brass"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -207,7 +211,7 @@ radius = 13
 top = -4800
 bottom = -4690
 material = "paper"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "globe"
@@ -215,8 +219,8 @@ at = [5141, 4579]
 y = -4822
 radius = 12
 material = "glow"
-rings = 6
-segments = 10
+rings = 16
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -225,7 +229,7 @@ radius = 35
 top = -4690
 bottom = -4650
 material = "brass"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -234,7 +238,7 @@ radius = 13
 top = -4800
 bottom = -4690
 material = "paper"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "globe"
@@ -242,8 +246,8 @@ at = [5141, 4644]
 y = -4822
 radius = 12
 material = "glow"
-rings = 6
-segments = 10
+rings = 16
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -252,7 +256,7 @@ radius = 35
 top = -4690
 bottom = -4650
 material = "brass"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "cylinder"
@@ -261,7 +265,7 @@ radius = 13
 top = -4800
 bottom = -4690
 material = "paper"
-segments = 12
+segments = 16
 
 [[object]]
 kind = "globe"
@@ -269,8 +273,8 @@ at = [5141, 4709]
 y = -4822
 radius = 12
 material = "glow"
-rings = 6
-segments = 10
+rings = 16
+segments = 16
 
 [[light]]           # lights the column's face (cylinder sides take light from behind)
 at = [1800, -2800, 3000]

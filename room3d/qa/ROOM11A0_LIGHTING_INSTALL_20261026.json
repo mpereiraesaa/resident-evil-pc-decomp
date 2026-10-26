@@ -1,0 +1,65 @@
+{
+ "room": "ROOM11A0",
+ "returns": [
+  "ROOM61A0"
+ ],
+ "date": "2026-10-26",
+ "owner": "claude (takeover, claude #237)",
+ "profile": "room3d/lighting/ROOM11A0.toml",
+ "sources": 3,
+ "files": {
+  "mods/Stage1/room11a0.obj": "961536ab8b8858dd25cfabc5b4eaf4da0364c34c525ccd3d903221c38670ce41",
+  "mods/Stage1/room11a0.lights": "85a57ea3a32aacbbea58145919850eb1c618b08b4367172ccf68ff4bcb444a18",
+  "mods/Stage1/room11a0.lighting.json": "ffb1e8ad91b0ad6db2319d5c196e3384360dcf7e8be0d1a4689bc5f762ee66d8",
+  "mods/Stage1/room11a1.obj": "961536ab8b8858dd25cfabc5b4eaf4da0364c34c525ccd3d903221c38670ce41",
+  "mods/Stage1/room11a1.lights": "85a57ea3a32aacbbea58145919850eb1c618b08b4367172ccf68ff4bcb444a18",
+  "mods/Stage1/room11a1.lighting.json": "ffb1e8ad91b0ad6db2319d5c196e3384360dcf7e8be0d1a4689bc5f762ee66d8",
+  "mods/Stage6/room61a0.obj": "efb600ddb82567f06bbcce70fd3c4cb555a4408185e2b9943b9f0472b9ec8043",
+  "mods/Stage6/room61a0.lights": "85a57ea3a32aacbbea58145919850eb1c618b08b4367172ccf68ff4bcb444a18",
+  "mods/Stage6/room61a0.lighting.json": "ffb1e8ad91b0ad6db2319d5c196e3384360dcf7e8be0d1a4689bc5f762ee66d8",
+  "mods/Stage6/room61a1.obj": "efb600ddb82567f06bbcce70fd3c4cb555a4408185e2b9943b9f0472b9ec8043",
+  "mods/Stage6/room61a1.lights": "85a57ea3a32aacbbea58145919850eb1c618b08b4367172ccf68ff4bcb444a18",
+  "mods/Stage6/room61a1.lighting.json": "ffb1e8ad91b0ad6db2319d5c196e3384360dcf7e8be0d1a4689bc5f762ee66d8",
+  "lighting-cache/room-v1-9a57e9a8-1f250409.bin": "d07aecd2beba4f6a5fb8035ea6fe22b5793aa7aa46096c06e3b8ff0cab0323c5"
+ },
+ "review": {
+  "native_chris_steps": "17/17",
+  "cameras": 5,
+  "mean_rgb_ratio_to_hd_art": {
+   "0": [
+    1.21,
+    1.19,
+    1.18
+   ],
+   "1": [
+    1.06,
+    1.04,
+    1.04
+   ],
+   "2": [
+    0.85,
+    0.88,
+    0.97
+   ],
+   "3": [
+    1.15,
+    1.15,
+    1.21
+   ],
+   "4": [
+    0.83,
+    0.97,
+    1.1
+   ]
+  },
+  "note": "native fixed views frame wider than the art and include the actor"
+ },
+ "walks": {
+  "chris": "31/31 fixed and modern, 0 findings, 0 void",
+  "jill": "31/31 fixed and modern, 0 findings, 0 void"
+ },
+ "backup": "room3d-playtest/backup-lighting-room11a0-20261026-1601",
+ "limits": [
+  "no fixture in the art: three soft reading sources, tuned warm; cams 0/3 ~1.15-1.2x and 2/4 ~0.85x the art mean"
+ ]
+}

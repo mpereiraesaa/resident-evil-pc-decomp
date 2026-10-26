@@ -1801,14 +1801,31 @@ def spotlight(mesh, o, use):
     ceiling's height."""
     x, y, z = o["at"]
     metal, lens = use(o.get("material", "iron.frame")), use(o.get("lens", "glow"))
-    mesh.cylinder(x, z, 22, o["ceiling"], y - 120, metal, segments=8)                     # stem
-    mesh.cylinder(x, z, 55, o["ceiling"], o["ceiling"] + 25, metal, segments=12)          # ceiling rose
+    k = o.get("scale", 1.0)    # ROOM1170's gallery cans are larger (1.4)
+    if isinstance(k, bool) or not isinstance(k, (int, float)) or not 0.3 <= k <= 3:
+        raise ValueError("spotlight scale must be a number in 0.3..3")
+    mesh.cylinder(x, z, 22 * k, o["ceiling"], y - 120 * k, metal, segments=8)             # stem
+    mesh.cylinder(x, z, 55 * k, o["ceiling"], o["ceiling"] + 25 * k, metal, segments=12)  # ceiling rose
     d = np.array(o["aim"], float) - np.array((x, y, z), float)
     d /= np.linalg.norm(d)
-    back, front = np.array((x, y, z)) - d * 140, np.array((x, y, z)) + d * 160
-    mesh.tube(tuple(back), tuple(front), 95, metal, segments=14)                          # the can
-    mesh.tube(tuple(front - d * 4), tuple(front + d * 6), 82, lens, segments=14)          # its lens
-    mesh.tube((x, y - 120, z), tuple(np.array((x, y, z)) - d * 20), 18, metal, segments=6)  # yoke
+    back, front = np.array((x, y, z)) - d * 140 * k, np.array((x, y, z)) + d * 160 * k
+    mesh.tube(tuple(back), tuple(front), 95 * k, metal, segments=14)                      # the can
+    mesh.tube(tuple(front - d * 4), tuple(front + d * 6), 82 * k, lens, segments=14)      # its lens
+    mesh.tube((x, y - 120 * k, z), tuple(np.array((x, y, z)) - d * 20 * k), 18 * k, metal, segments=6)  # yoke
+    if o.get("barn_doors"):
+        # Four flaps hinged on the can's mouth, opened 35 degrees outward.
+        side = np.cross(d, (0.0, 1.0, 0.0))
+        if np.linalg.norm(side) < 1e-6:
+            side = np.array((1.0, 0.0, 0.0))
+        side /= np.linalg.norm(side)
+        up = np.cross(side, d)
+        r, flap = 95 * k, 110 * k
+        for a, b in ((side, up), (-side, up), (up, side), (-up, side)):
+            hinge = front + a * r
+            tip = hinge + (d * math.cos(math.radians(35)) + a * math.sin(math.radians(35))) * flap
+            half = b * r * 0.9
+            mesh.poly([tuple(hinge - half), tuple(hinge + half), tuple(tip + half), tuple(tip - half)], metal)
+            mesh.poly([tuple(tip - half), tuple(tip + half), tuple(hinge + half), tuple(hinge - half)], metal)
 
 
 def globe_chandelier(mesh, ch, use):

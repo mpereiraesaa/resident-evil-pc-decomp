@@ -1,0 +1,84 @@
+{
+ "status": "installed (owner-lit, mansion-b)",
+ "room": "ROOM1130/ROOM1131",
+ "profile": "room3d/lighting/ROOM1130.toml",
+ "profile_sha256": "31f07ecc23779fd68078c438fbcadb51fedbb89a3bcb3a1f1834b4a1185c6293",
+ "sources": 2,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room1130.lights": "a352a3782200b9859779f8848fef194881c3953ed1f43cf13cc8cc912c795b4a",
+  "build/room3d-playtest/mods/Stage1/room1130.lighting.json": "517f6c0bd8798093a3f4d47f959c103681917b0309349004bfec42ea4480b5f7",
+  "build/room3d-playtest/mods/Stage1/room1131.lights": "a352a3782200b9859779f8848fef194881c3953ed1f43cf13cc8cc912c795b4a",
+  "build/room3d-playtest/mods/Stage1/room1131.lighting.json": "517f6c0bd8798093a3f4d47f959c103681917b0309349004bfec42ea4480b5f7",
+  "build/room3d-playtest/lighting-cache/room-v1-237e4bf3-11fb2d7e.bin": "0903bb113d39f9137a97567f0fbf96075af1a65dd5d6d45483bf14a85297da9b"
+ },
+ "owner_obj_sha256": "342f7b64cf60d1ba6caacf17ffb9403875c24aff906c340ad2edcb3adbd6a559",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "14/14",
+   "final_presented": "p50 16.84 p95 17.75 p99 17.98 max 18.94, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "14/14",
+   "final_presented": "p50 16.55 p95 17.75 p99 18.05 max 18.33, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    105.7,
+    74.0,
+    30.0
+   ],
+   "original": [
+    91.1,
+    56.3,
+    14.0
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    81.6,
+    61.2,
+    28.7
+   ],
+   "original": [
+    99.6,
+    66.6,
+    17.7
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    59.4,
+    40.9,
+    17.6
+   ],
+   "original": [
+    62.6,
+    42.8,
+    10.3
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    101.0,
+    76.4,
+    37.3
+   ],
+   "original": [
+    103.2,
+    82.3,
+    28.6
+   ]
+  }
+ ],
+ "walks": "lit walks Chris and Jill ROOM1130 8/8 fixed and modern, ROOM6130 Chris 8/8, 0 findings, 0 void frames",
+ "review": "native Chris and Jill reviews of cameras 0-3 (t4), compared with the HD art: tone and level within 0.8-1.2x on red/green; the art's amber is more saturated (blue 1.3-2.1x)",
+ "limits": "two sources only (the fan globe and the toilet-bay tulip lamp); no mirror reflection; the original shower-curtain folds are softer than ours"
+}

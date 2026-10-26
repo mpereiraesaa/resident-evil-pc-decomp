@@ -319,3 +319,12 @@ at 220 s, with 0/7 scenario commands. It is inconclusive for the return
 door. The Stage-7 RDT has the same slot-1 record; return reachability still
 needs a successful runtime check. The room's full orbit, lighting and
 capture-free timing gates remain open.
+
+A retry with the same Stage-7 mesh, layout and seven-step scenario did reach
+ROOM7110 as Jill. Her centre settled at `(3462,0,12100)` within the adjusted
+zone. Enter produced `[roomtrans] door animation bypassed: skip=1 seam=0
+source=7:11 destination=12`; ROOM7120 then loaded at `(19600,0,27000)`
+yaw 0. The retry completed 7/7 commands. Thus the modern north-door action
+is verified for Chris in Stage 2 and Jill in Stage 7; the first Jill attempt
+was a transient picker failure. Full visual orbit, paired walks, lighting and
+settled timing remain open.

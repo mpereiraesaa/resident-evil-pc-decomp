@@ -134,3 +134,15 @@ candle fixtures that are prominent in the source view. The bright modern
 actor near the sconces and the room's story/tiger action also need review.
 Neither the source fit nor frame-tick gate is signed off. No play-folder
 install or main publication.
+
+### Overhead candle position trial (unaccepted)
+
+The existing south and north wall sconces project outside camera 0 at roughly
+`(-107,-71)` and `(687,139)` on its 320×240 image. RC10D0 instead shows two
+three-candle overhead fittings around `(85,16)` and `(255,31)`. Inverting the
+original RDT camera at candle height `y=-4800` gives trial centers
+`(5158,3778)` and `(5141,4644)`. Both paired readings now replace the wall
+sconces with small three-arm candle fixtures at those locations, with lower
+per-candle intensity. The fixture shape, paired export and native light have
+**not** passed review; V4 remains the measured candidate until this trial is
+built and compared with both source views.

@@ -66,17 +66,25 @@ top = -380
 material = "stone"
 segments = 20
 
-[[sconce]]
-wall = "south"
-at = [-4200, 4000]
-candles = 3
-strength = 0.40
+[[chandelier]]     # RC10D0's near overhead triple-candle fitting
+style = "candle"
+at = [5158, 3778]
+ceiling = -6624
+y = -4800
+radius = 40
+arms = 3
+material = "brass"
+strength = 0.08
 reach = 3600
-[[sconce]]
-wall = "north"
-at = [-4200, 5200]
-candles = 3
-strength = 0.40
+[[chandelier]]     # its paired fitting to the right in camera 0
+style = "candle"
+at = [5141, 4644]
+ceiling = -6624
+y = -4800
+radius = 40
+arms = 3
+material = "brass"
+strength = 0.08
 reach = 3600
 
 [[light]]           # lights the column's face (cylinder sides take light from behind)

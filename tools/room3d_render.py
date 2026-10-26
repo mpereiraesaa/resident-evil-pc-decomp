@@ -282,6 +282,11 @@ def load_rgb(path):
     return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
 
 
+def load_material_image(path):
+    with Image.open(path) as image:
+        return np.asarray(image.convert("RGBA" if "A" in image.getbands() else "RGB"), dtype=np.float32)
+
+
 def screen_of(points, camera, width, height):
     view = (np.asarray(points, float) - np.array(camera["origin"], float)) @ camera_basis(camera).T
     z = view[..., 2]
@@ -446,7 +451,7 @@ def load_scene(obj_path, rdt_path, hd_root=None, originals=None):
     material_keys = {}
     for name, (kd, tex, _) in materials.items():
         if tex is not None and Path(tex).exists():
-            textures[f"mat:{name}"] = load_rgb(tex)
+            textures[f"mat:{name}"] = load_material_image(tex)
             material_keys[name] = f"mat:{name}"
     textures["white"] = np.full((1, 1, 3), 255.0, np.float32)
 
@@ -613,6 +618,10 @@ flat in float mat;
 out vec4 fragment;
 void main() {
     if (shell > 0.5 && dot(normal, eye - world) < 0.0) discard;
+    vec4 texel = texture(tex, vec2(uv.x, 1.0 - uv.y));
+    // Source-ID diagnostics include even a fully dissolved material. Only
+    // holes in the image itself have no cutout surface to identify.
+    if (material_dissolve == 1 && texel.a <= 0.01) discard;
     if (mode == 3) {
         if (alpha_blend == 1 && material_dissolve == 0) discard;
         float m = mat + 1.0;
@@ -630,8 +639,7 @@ void main() {
         fragment = vec4(mod(id, 256.0) / 255.0, floor(id / 256.0) / 255.0, source / 255.0, paint / 255.0);
         return;
     }
-    vec4 texel = texture(tex, vec2(uv.x, 1.0 - uv.y));
-    fragment = vec4(texel.rgb * color.rgb, color.a);
+    fragment = vec4(texel.rgb * color.rgb, texel.a * color.a);
 }
 """
 
@@ -675,7 +683,7 @@ class Renderer:
         self.textures = {}
         for key, image in scene.textures.items():
             data = np.ascontiguousarray(np.clip(image, 0, 255).astype("u1"))
-            tex = self.ctx.texture((data.shape[1], data.shape[0]), 3, data.tobytes())
+            tex = self.ctx.texture((data.shape[1], data.shape[0]), data.shape[2], data.tobytes())
             if min(data.shape[:2]) >= 2048:
                 # Generated high-resolution materials (build/texgen): mipmapped and
                 # anisotropic, as the game samples them (MarniDX CreateTextureMipmapped).

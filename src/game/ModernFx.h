@@ -82,13 +82,6 @@ void BulletHole(const float p[3], const float dir[3], float power);
 // or the reversed shot direction).
 void Dust(const float p[3], const float n[3], float power);
 
-// The RE4 laser sight for this frame only: a thin red beam from the muzzle
-// to the point it strikes, and the dot there.
-void Laser(const float from[3], const float to[3]);
-// Screen scale for pixel-sized effects (the laser): world units per pixel
-// at view depth 1, and the renderer's near plane.
-void SetPixelScale(float unitsPerPixel, float nearZ);
-
 // Visible geometry for this frame. view = A * world + b (A row-major 3x3).
 void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out);
 

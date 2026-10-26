@@ -6,6 +6,7 @@
 PlayerEntity g_playerEntity = {};
 BioCardLayout g_BioCard = {};
 bool ModernCamera_Active(void) { return true; }
+bool ModernCamera_Cutscene(void) { return false; }
 bool ModernCamera_GetView(float from[3], float to[3]) {
     from[0]=from[1]=from[2]=0;
     to[0]=-1000;to[1]=0;to[2]=0;

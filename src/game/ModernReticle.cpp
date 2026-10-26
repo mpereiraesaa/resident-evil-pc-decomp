@@ -122,7 +122,7 @@ struct Painter {
 
 // The reticle's strokes, painted twice: a dark outline pass, then the colour.
 // spreadPx: the real shot spread (SpreadRadians) on screen, reference px.
-void Shape(Painter& p, Style style, float bloom, float spreadPx, float focalPx, bool outline, bool laser) {
+void Shape(Painter& p, Style style, float bloom, float spreadPx, float focalPx, bool outline) {
     const float o = outline ? 2.0f : 0.0f;   // outline widens every stroke
     switch (style) {
     case kTicks: case kHeavyTicks: {
@@ -130,7 +130,7 @@ void Shape(Painter& p, Style style, float bloom, float spreadPx, float focalPx, 
         const float g = 8 + spreadPx, l = heavy ? 16.0f : 14.0f, w = (heavy ? 3.5f : 2.5f) + o;
         p.Bar(g, 0, g + l, 0, w); p.Bar(-g, 0, -g - l, 0, w);
         p.Bar(0, g, 0, g + l, w); p.Bar(0, -g, 0, -g - l, w);
-        if (!laser) p.Dot(0, 0, 4 + o);
+        p.Dot(0, 0, 4 + o);
         break;
     }
     case kCone: {
@@ -144,7 +144,7 @@ void Shape(Painter& p, Style style, float bloom, float spreadPx, float focalPx, 
             const float c = q * kPi / 2, cx = std::cos(c), sy = std::sin(c);
             p.Bar(cx * (r - 8), sy * (r - 8), cx * (r + 4), sy * (r + 4), w);
         }
-        if (!laser) p.Dot(0, 0, 4 + o);
+        p.Dot(0, 0, 4 + o);
         break;
     }
     case kLadder: {
@@ -155,7 +155,7 @@ void Shape(Painter& p, Style style, float bloom, float spreadPx, float focalPx, 
         p.Bar(-10, g + 25, 10, g + 25, w);
         p.Bar(-6.5f, g + 39, 6.5f, g + 39, w);
         p.Bar(-3.5f, g + 52, 3.5f, g + 52, w);
-        if (!laser) p.Dot(0, 0, 4 + o);
+        p.Dot(0, 0, 4 + o);
         break;
     }
     case kRing: {
@@ -184,12 +184,6 @@ bool Enabled() {
     static int on = -1;
     if (on < 0) { const char* e = std::getenv("RE1_MODERN_RETICLE"); on = !(e && e[0] == '0'); }
     return on != 0;
-}
-
-bool LaserEnabled() {
-    static int on = -1;
-    if (on < 0) { const char* e = std::getenv("RE1_AIM_LASER"); on = !(e && e[0] == '0'); }
-    return on != 0 && Enabled();
 }
 
 void Aim(unsigned int weapon, const float point[3], bool onEnemy, float yaw, float pitch) {
@@ -262,14 +256,14 @@ void Collect(float pixel, float focalPx, std::vector<ScreenQuad>& out) {
     s_redness += ((s_onEnemy ? 1.0f : 0.0f) - s_redness) * (1 - std::exp(-dt / 0.06f));
     const float fadeIn = Smooth(0, 0.12f, (float)(now - s_aimStart));
     const Style style = StyleOf(s_weapon);
-    const bool laser = LaserEnabled() && style != kRing;
     Painter p{out, pixel, {0, 0, 0, 0.45f * fadeIn}};
     const float spreadPx = std::tan(SpreadRadians(s_weapon)) * focalPx / pixel;
-    Shape(p, style, s_bloom, spreadPx, focalPx, true, laser);
-    const float white[3] = {0.95f, 0.95f, 0.92f}, red[3] = {1.0f, 0.26f, 0.2f};
-    for (int k = 0; k < 3; ++k) p.rgba[k] = white[k] + (red[k] - white[k]) * s_redness;
-    p.rgba[3] = 0.92f * fadeIn;
-    Shape(p, style, s_bloom, spreadPx, focalPx, false, laser);
+    Shape(p, style, s_bloom, spreadPx, focalPx, true);
+    // laser-sight red, full and saturated over an enemy
+    const float laser[3] = {0.92f, 0.22f, 0.17f}, hot[3] = {1.0f, 0.05f, 0.03f};
+    for (int k = 0; k < 3; ++k) p.rgba[k] = laser[k] + (hot[k] - laser[k]) * s_redness;
+    p.rgba[3] = (0.82f + 0.18f * s_redness) * fadeIn;
+    Shape(p, style, s_bloom, spreadPx, focalPx, false);
     // hit marker
     const float age = s_hitAt < 0 ? -1 : (float)(now - s_hitAt);
     const float life = s_hitKill ? 0.4f : 0.2f;

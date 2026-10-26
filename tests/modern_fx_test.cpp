@@ -1,6 +1,6 @@
 // ModernFx: blood lands on the floor and on walls, wounds ride their joint,
 // explosions leave a scorch mark, enemy types bleed the right colour,
-// casings bounce and settle, and the laser sight is drawn for one frame.
+// casings bounce and settle, and bullet holes stay.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/modern_fx_test.cpp -Wl,--gc-sections -o build/test-modern-fx
 #include "../src/game/ModernFx.cpp"
@@ -185,29 +185,6 @@ static void TestCasingBouncesAndSettles() {
     ModernFx::SetCasingLanded(nullptr);
 }
 
-static void TestLaserDrawsOneFrame() {
-    ModernFx::ClearAll();
-    const float from[3] = {200, -1500, 1500}, to[3] = {0, -1500, 6000};
-    ModernFx::Laser(from, to);
-    ModernFx::SetPixelScale(0, 10);
-    assert(Quads().empty());                                 // no screen scale yet: nothing
-    ModernFx::Laser(from, to);
-    ModernFx::SetPixelScale(1.0f / 1000.0f, 10);
-    std::vector<ModernFx::ViewQuad> q = Quads();
-    assert(q.size() == 3);                                   // beam, halo, core
-    for (auto& v : q) assert(v.blend == ModernFx::kAdd);
-    float c[3]; QuadCentre(q[2], c);
-    assert(c[2] < 6000 && c[2] > 5990);                      // the dot sits just off the surface
-    const float halo = q[1].v[1][0] - q[1].v[0][0];
-    assert(std::fabs(halo - 11.0f * c[2] / 1000.0f) < 0.5f);  // 11 px at any depth
-    assert(Quads().empty());                                 // gone unless redrawn
-    // a muzzle behind the near plane is clipped, not dropped
-    const float behind[3] = {0, -1500, 5};
-    ModernFx::Laser(behind, to);
-    q = Quads();
-    assert(q.size() == 3 && q[0].v[0][2] >= 10.0f);
-}
-
 static void TestBulletHolesStay() {
     ModernFx::ClearAll();
     s_wall = true; s_wallX = 3000;
@@ -244,7 +221,6 @@ int main() {
     TestExplosionScorch();
     TestPausedFrameHoldsState();
     TestCasingBouncesAndSettles();
-    TestLaserDrawsOneFrame();
     TestWallDust();
     TestBulletHolesStay();
     std::printf("modern_fx_test: ok\n");

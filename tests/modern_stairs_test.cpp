@@ -18,6 +18,7 @@ static const char* profilePath=nullptr;
 static bool destinationAvailable=false;
 static float wallX=1000000,wallZ=1000000,wallTop=-1000000,wallBottom=1000000;
 bool ModernCamera_Active(){return active;}
+bool ModernCamera_Cutscene(){return false;}
 bool ModernCamera_Enabled(){return configured;}
 void ModernCamera_Update(){++cameraUpdates;assert(g_roomId==3);assert(ModernStairs_TransitionActive());}
 void ModernCamera_ContinueSharedModel(){++cameraContinuations;assert(ModernStairs_TransitionActive());}

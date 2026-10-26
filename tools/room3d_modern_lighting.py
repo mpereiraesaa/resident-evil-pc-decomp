@@ -32,6 +32,11 @@ def encode(profile, reading, dy=0):
         x,y,z=light['at']
         lines.append('light '+numbers([x,y+dy,z,light['range'],*light['color'],
             light['intensity'],light.get('flicker',0),light.get('phase',i*1.618),light['radius'],0]))
+        static_shadow=light.get('static_shadow',True)
+        if type(static_shadow) is not bool:
+            raise ValueError('static_shadow must be a boolean')
+        if not static_shadow:
+            lines.append('static_shadow '+numbers([i,0]))
         if 'direction' in light:
             d=light['direction'];length=math.sqrt(sum(v*v for v in d))
             if length < 1e-6: raise ValueError('zero spot direction')

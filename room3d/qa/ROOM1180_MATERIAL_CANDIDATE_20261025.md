@@ -245,3 +245,45 @@ the red/pale result. This narrows the remaining issue to the modern view of
 the actor under the RDT/TMD light setup, rather than the new room bounce.
 It is a cross-room actor-light review item; changing ROOM1180's wall lamp or
 bounce to compensate would darken the item box without fixing the view.
+
+### QA source-view ordering hypothesis (2026-10-26)
+
+Reinspection of the waypoint-14/15 contact sheet shows that the wall and item
+box brighten with Chris in `v0`-`v2`; this is broader than an actor-only
+colour change. The session contains `vsN` source-ID captures, so its QA mode
+had source shots enabled. In `QaMode.cpp`, the normal `vN` shot was requested
+and `Room3D_SetSourceView(true)` followed on the next tick without waiting
+for the screenshot backend to consume the first request. The source view
+explicitly clears modern lighting in `Room3D.cpp`. An isolated source fix at
+`fix/qa-source-shot-order` waits for each pending `g_testShotName` to clear
+before toggling diagnostic view. This **may** explain the bright actor and
+room frames when a capture is deferred; it has not yet been built or replayed
+because the user paused testing until 13:51 UTC. The room's baseline rig is
+unchanged. Replay the same waypoint route with the fixed QA executable and
+source shots on before treating this as a renderer or lighting defect.
+
+### Exact route replay after capture-order fix
+
+The QA fix `d96644fd` is now on `main`. Its focused regression and platform
+check passed, the full 1,073-test suite passed (two skipped), and the Windows
+cross build passed. With the fixed executable and the same V13 mesh, Chris
+reached all 16 fixed and 16 modern waypoints at 1,000-unit spacing, with no
+blocked/diverged stops, void frames or mesh errors. Source-ID captures were
+enabled. The modern waypoint-14 actor is now dark in views 0–2, matching the
+source-view-off control; the old red-haired/pale capture there was a QA
+capture-order artifact. At waypoint 15, however, hair and vest remain bright
+in the corrected source-on and source-off runs. That is a real lighting
+finding, not settled by the QA fix. A same-route lower-bounce A/B is pending;
+the authored ROOM1180 rig and the play folder remain unchanged.
+
+The source-view-off control also reached 16/16 fixed and modern stops and
+kept the bright actor at waypoint 15. A first compact-bounce replay was
+invalid as an A/B because the QA fixture had copied the baseline `.lights`
+alongside its V13 OBJ. The corrected replay used the exact V13 OBJ hash
+`792424b0...` and the compact `.lights` hash `b45f6e89...` from the private
+trial, again reaching 16/16 in both passes. Its waypoint-15 actor remains
+red-haired and pale; the nearby item-box front becomes darker. Moving and
+lowering the floor bounce therefore does not solve the surviving actor
+colour issue. The authored baseline rig remains unchanged. Review the
+model's modern-light response or the south-wall lamp separately; this is
+still an open visual sign-off item for ROOM1180.

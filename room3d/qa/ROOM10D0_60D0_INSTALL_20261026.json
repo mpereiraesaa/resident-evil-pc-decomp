@@ -61,5 +61,12 @@
     "build/room3d-playtest/mods/Stage6/room60d0.proj"
   ],
   "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
-  "backup_deleted_after_verification": true
+  "backup_deleted_after_verification": true,
+  "verification": {
+    "room_gates": "ROOM10D0 and ROOM60D0: 30 objects each, zero blockers",
+    "paired_walks": "Chris and Jill fixed/modern in ROOM10D0 and ROOM60D0: 1/1 each, zero findings or void frames",
+    "windows_cross_build": "passed on main",
+    "platform_boundary": "passed on main",
+    "full_unittest": "1077 tests OK in 795.365 seconds on main"
+  }
 }

@@ -137,14 +137,18 @@ def fallen_bentwood_chair(mesh, o, floor, use):
     # falls. Its near cane rests on the planks; the far cane stays visible.
     along = (0, -1)
     depth = (1, 0)
+    lean = math.radians(85)
+    scale = 1.5
     frame = use(o.get("material", "wood"))
     cane = use(o.get("back_material", o.get("material", "wood")))
     seat = use(o.get("seat", "wood"))
 
     def p(w, y, d):
-        return (x + along[0] * y + depth[0] * d,
-                floor - 275 - w,
-                z + along[1] * y + depth[1] * d)
+        length = scale * (w * math.cos(lean) + y * math.sin(lean))
+        height = scale * (-w * math.sin(lean) + y * math.cos(lean))
+        return (x + along[0] * length + depth[0] * scale * d,
+                floor - 400 + height,
+                z + along[1] * length + depth[1] * scale * d)
 
     upper = [p(260 * math.cos(i * math.tau / 18), seat_y - 35,
                260 * math.sin(i * math.tau / 18)) for i in range(18)]

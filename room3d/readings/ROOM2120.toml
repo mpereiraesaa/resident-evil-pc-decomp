@@ -175,8 +175,8 @@ outline = [[23425, 18356], [23589, 18192], [24872, 18177], [24878, 21106],
            [23600, 18900]]
 
 # The north-east corner holds a potted tree (pot base from camera 1) and an
-# overturned wicker chair lying along the east wall (camera 1), left to the
-# floor's paint. The round table and its wicker chair stand against the west
+# overturned wicker chair lying along the east wall (camera 1). The round
+# table and its wicker chair stand against the west
 # wall south of the door: cameras 0 and 1 put the top at -1150 over block 7.
 [[object]]          # potted tree
 kind = "plant"
@@ -189,15 +189,6 @@ pot_height = 600
 pot = "rust"
 bark = "wood"
 material = "hedge"
-[[object]]          # fallen cane chair, camera 1; its back points to the tree
-kind = "chair"
-style = "bentwood_fallen"
-at = [24200, 26800]
-seat_y = -700
-back = -1500
-material = "wood.wicker"
-back_material = "stone"
-seat = "wood.wicker"
 [[object]]          # round table by the west wall (block 7: its circle less the player's radius)
 kind = "table_round"
 at = [18950, 24183]
@@ -253,6 +244,16 @@ spacing = 115
 leaf_length = 175
 leaf_shape = "ovate"
 material = "hedge"
+
+[[object]]          # fallen cane chair, camera 1; appended to keep earlier object IDs
+kind = "chair"
+style = "bentwood_fallen"
+at = [24200, 26000]
+seat_y = -700
+back = -1500
+material = "wood.wicker"
+back_material = "stone"
+seat = "wood.wicker"
 
 [[light]]
 at = [21500, -3600, 26000]

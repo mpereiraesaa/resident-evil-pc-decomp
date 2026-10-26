@@ -3154,7 +3154,7 @@ class Builder:
                 z0, z1 = min(p[1] for p in outline), max(p[1] for p in outline)
                 if len(outline) < 3 or x1 <= x0 or z1 <= z0:
                     raise ValueError("floor_cutout requires a nondegenerate floor outline")
-                y = floor - o.get("lift", 16)
+                y = floor - o.get("standoff", o.get("lift", 16))
                 face = self._art_leaf((x0, y, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0,
                                       o, o.get("material", "carpet"))
                 if o.get("art_alpha"):
@@ -3307,6 +3307,10 @@ class Builder:
                 furniture.dining_chair(mesh, o, floor, self.use)
             elif kind == "chair" and o.get("style") == "splat":
                 furniture.splat_chair(mesh, o, floor, self.use)
+            elif kind == "chair" and o.get("style") == "bentwood":
+                furniture.bentwood_chair(mesh, o, floor, self.use)
+            elif kind == "chair" and o.get("style") == "bentwood_fallen":
+                furniture.fallen_bentwood_chair(mesh, o, floor, self.use)
             elif kind == "chair":
                 x, z = o["at"]
                 facing = o.get("facing", "north")
@@ -3692,6 +3696,9 @@ class Builder:
             elif kind == "plant" and o.get("style") == "ivy":
                 from room3d_botanical import ivy_trail
                 ivy_trail(mesh, o, floor, self.use)
+            elif kind == "plant" and o.get("style") == "sapling":
+                from room3d_botanical import potted_sapling
+                potted_sapling(mesh, o, floor, self.use)
             elif kind == "plant" and o.get("style") == "leafy":
                 furniture.leafy_plant(mesh, o, o.get("base", floor), self.use)
             elif kind == "plant":
@@ -3881,7 +3888,7 @@ class Builder:
         mesh, floor = self.mesh, self.floor
         x, z = o["at"]
         r, top = o.get("radius", 450), o.get("top", floor - 1550)   # default height above its own floor
-        wood = self.use("wood")
+        wood = self.use(o.get("material", "wood"))
         if o.get("cloth"):  # skirted table: the cloth falls to the floor
             mesh.cylinder(x, z, r, top, floor, self.use(o["cloth"]), segments=16)
         else:

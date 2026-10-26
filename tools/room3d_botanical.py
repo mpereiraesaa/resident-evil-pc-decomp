@@ -118,6 +118,16 @@ def ivy_trail(mesh, o, floor, use):
     material mapping. Leaf frames follow storey translation and orientation.
     """
     points = np.asarray(o['points'], float)
+    if 'offsets' in o:
+        offsets = np.asarray(o['offsets'], float)
+        if offsets.ndim != 2 or offsets.shape[1] != 3 or not np.isfinite(offsets).all():
+            raise ValueError('ivy offsets need finite XYZ triples')
+        for offset in offsets:
+            strand = dict(o)
+            strand.pop('offsets')
+            strand['points'] = (points + offset).tolist()
+            ivy_trail(mesh, strand, floor, use)
+        return
     if points.ndim != 2 or points.shape[1:] != (3,) or len(points) < 2 or not np.isfinite(points).all():
         raise ValueError('ivy needs at least two finite XYZ points')
     normal = np.asarray(o.get('normal', [1., 0., 0.]), float)
@@ -203,6 +213,62 @@ def planting(mesh, o, floor, use):
             k = 1 + rng.uniform(-vary, vary)
             sword_plant(mesh, dict(clump, at=[x, z], height=height * k, spread=spread * k,
                                    turn=float(rng.uniform(0, 360))), floor, use)
+
+
+def potted_sapling(mesh, o, floor, use):
+    """A sparse potted sapling with visible stems and separate oval leaves."""
+    x, z = map(float, o['at'])
+    base = float(o.get('base', floor))
+    pot_radius = _positive(o.get('pot_radius', 300), 'pot_radius')
+    pot_height = _positive(o.get('pot_height', 550), 'pot_height')
+    height = _positive(o.get('height', 2400), 'height')
+    spread = _positive(o.get('spread', 650), 'spread')
+    spread_z = _positive(o.get('spread_z', spread), 'spread_z')
+    leaf_scale = _positive(o.get('leaf_scale', 1), 'leaf_scale')
+    leaf_upright = float(o.get('leaf_upright', 0))
+    if not math.isfinite(leaf_upright) or not 0 <= leaf_upright <= 1:
+        raise ValueError('sapling leaf_upright must be finite and between 0 and 1')
+    leaf_count = o.get('leaf_count', 15)
+    if isinstance(leaf_count, bool) or not isinstance(leaf_count, int) or not 1 <= leaf_count <= 80:
+        raise ValueError('sapling leaf_count must be an integer from 1 to 80')
+    pot = use(o.get('pot', 'rust'))
+    bark = use(o.get('bark', 'wood'))
+    leaf = use(o.get('material', 'leaves'))
+    mesh.cylinder(x, z, pot_radius, base - pot_height, base, pot, segments=12)
+    root = np.array([x, base - pot_height, z], float)
+    rng = np.random.default_rng(int(abs(x * 7 + z * 13)) % 2**32)
+    # Three thin stems begin in the pot and diverge like the source silhouette.
+    for i, (dx, dz, tall) in enumerate(((-.70, -.34, .94), (.56, -.14, 1.),
+                                        (.16, .66, .75))):
+        a = root + np.array([(i - 1) * 35., 0., (i % 2) * 28.])
+        mid = root + np.array([dx * spread * .35, -height * tall * .48,
+                               dz * spread_z * .35])
+        tip = root + np.array([dx * spread, -height * tall, dz * spread_z])
+        _tapered(mesh, a, mid, 25, 14, bark, segments=7)
+        _tapered(mesh, mid, tip, 14, 5, bark, segments=7)
+        for j in range(leaf_count):
+            t = .37 + .59 * (j + .35) / leaf_count
+            stem = (a * (1 - t / .5) + mid * (t / .5)) if t <= .5 else (
+                mid * (1 - (t - .5) / .5) + tip * ((t - .5) / .5))
+            angle = (j * 2.39996 + i * 1.4) + rng.uniform(-.16, .16)
+            direction = np.array([math.cos(angle), -.45 + rng.uniform(-.25, .2),
+                                  math.sin(angle)])
+            direction /= np.linalg.norm(direction)
+            twig_tip = stem + direction * rng.uniform(110, 190)
+            _tapered(mesh, stem, twig_tip, 5, 2, bark, segments=5)
+            direction[1] *= .45
+            direction /= np.linalg.norm(direction)
+            side = np.cross(direction, [0., 1., 0.])
+            side /= np.linalg.norm(side)
+            if leaf_upright:
+                side = side * (1 - leaf_upright) + np.array([0., 1., 0.]) * leaf_upright
+                side -= np.dot(side, direction) * direction
+                side /= np.linalg.norm(side)
+            length = rng.uniform(140, 210) * leaf_scale
+            rib = [twig_tip + direction * length * u for u in (0., .18, .48, .75, 1.)]
+            width = rng.uniform(38, 58) * leaf_scale
+            _blade(mesh, rib, (0., width * .65, width, width * .65, 0.), side,
+                   leaf, thick=5., normal=np.cross(side, direction))
 
 
 def tree(mesh, o, floor, use):

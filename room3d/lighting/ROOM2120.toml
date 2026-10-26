@@ -1,3 +1,8 @@
 # Terrace: authored fixture/window sources from its room reading.
 inherit = "_TERRACE"
 source = "ROOM2120"
+# Night sky illuminates the whitewashed walls more evenly than the shared
+# exterior default; the HD terrace art has warm timber and near-neutral plaster.
+ambient = [0.024, 0.028, 0.036]
+exposure = 1.55
+tint = [0.68, 0.72, 0.82]

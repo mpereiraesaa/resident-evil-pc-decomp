@@ -1,3 +1,12 @@
-# Front of attic: authored fixture/window sources from its room reading.
+# Front of attic (owner-lit, mansion-b): five twin-bell glass sconces, the
+# only sources the art shows (cams 0-3), each lighting a warm pool on the pale
+# sage plaster; the corridor between them falls to a dim olive, the floor and
+# dado near black. Each sconce keeps its single source inside its bells.
 inherit = "_CORRIDOR"
 source = "ROOM20E0"
+ambient = [0.030, 0.030, 0.020]
+exposure = 1.45
+fog = [0.000002, 0.025, 0.030, 0.024, 0.0]
+effects = [0.0, 0.002]
+fixture_flicker = 0.0
+tint = [1.0, 0.92, 0.78]

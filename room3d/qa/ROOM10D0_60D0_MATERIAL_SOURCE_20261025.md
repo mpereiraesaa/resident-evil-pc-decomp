@@ -167,3 +167,23 @@ each alias solely because the new pipes, cups, candles and flames had 6–12
 sides; every open-edge, floating, intrusion and door check passed. The V7
 trial raises those round parts to 16 sides and is awaiting rebuild. The V6
 pair has no paint, native actor-light, story-action or settled frame gate.
+
+### Private V6 native lighting comparison
+
+The same 3,368-triangle V6 mesh (SHA-256 `17b4a992...`) was replayed from
+`(5300,0,3000)` at four yaw angles under the two ceiling sources alone, then
+under those sources plus one soft wall bounce. Each scenario completed 10/10
+commands and loaded the exact mesh. The two-source version left Chris and the
+lower walls almost black. With a 0.48-intensity warm bounce at
+`(5150,-3000,4300)` and `static_shadow=false`, the walls become legible;
+Chris reads as warm rather than washed out from yaw 2016 and 3072. His face
+stays darker at yaw 0 and 1056, as it turns away from that returned light.
+The door remains recessed and dark, with a visible brass handle. This is a
+candidate for V7, not a full-room lighting sign-off: the close player poses
+do not cover all camera positions or the return room.
+
+The bounce trial loaded three lights, finished background preparation in
+1.48 s, streamed four full textures with zero failures, and its last settled
+`[profile-frames]` window ran at p95 17.83 ms, max 18.28 ms, 0/121 over
+25 ms. Earlier windows include capture and lighting-preparation stalls, so
+these figures do not replace a capture-free paired walk's maximum tick.

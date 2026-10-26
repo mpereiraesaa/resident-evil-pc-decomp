@@ -31,3 +31,14 @@ The preview cannot decide whether the material is source-matched or whether
 the real renderer has bands; a wrap-correct render and native camera review
 are required before rejecting or accepting this pair. The door's measured
 63% art coverage remains a separate defect.
+
+A wrap-correct 640x480 diagnostic of camera 0, using 512-pixel copies of the
+exported 4K maps, is in `build/10d0-study/preview-512/camera0-wrap.png`.
+The central wall, side walls, ceiling and column now show mottled detail
+instead of the old flat tan plane and UV-edge streaks. This confirms the
+offline preview's clamping caused those specific artifacts. It is a
+downsampled, unlit diagnostic: the original camera art has much stronger
+shadow and a softer, more directional brown pattern. Colour/source fit,
+door-leaf reconstruction, the ROOM60D0 export, native review and performance
+remain open. The redundant full-size preview job was cancelled while it was
+still waiting for the shared memory lock; it wrote no artifact.

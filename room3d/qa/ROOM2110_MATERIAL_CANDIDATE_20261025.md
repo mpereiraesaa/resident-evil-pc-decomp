@@ -404,3 +404,11 @@ cameras: zero blocked or diverged stops, findings or void frames. All four
 contact sheets were reviewed. These midpoint walks do not replace the
 manual north-door and blood close-up checks already described; orbit review
 and capture-free settled timing remain.
+
+All 27 ROOM2110 V11 orbit sheets were rendered and reviewed, including both
+doors, the eight floor marks, the wall stain, shelf/mirror/vase group,
+sconces, walls and floor. No new visible seam or misplaced surface was
+found. The ROOM7110 OBJ body and PNGs are byte-identical, so the same orbit
+views apply to its geometry and paint. Both defect ledgers now record every
+view, and rerunning each no-render gate reports 27 objects and zero
+blockers. Only final capture-free timing, publication and install remain.

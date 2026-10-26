@@ -1,0 +1,136 @@
+{
+ "status": "installed by mansion-a (owner lighting, Claude #235 takeover); ROOM60F0/60F1 carry the same rig and share the same cache (identical geometry key)",
+ "room": "ROOM10F0/ROOM10F1",
+ "profile": "room3d/lighting/ROOM10F0.toml",
+ "profile_sha256": "b8965f4df1c084dfcae5b96de96b74c464c9e087497c2d7421244cad75c62716",
+ "sources": 12,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room10f0.lights": "5533cdec6061f87cabb15b8e08cc2cd071087f5766e605d2427111f8e1b2675b",
+  "build/room3d-playtest/mods/Stage1/room10f0.lighting.json": "41495c8aec344d3524c50a5ae6b9af1462bd9142f7a2c03e1aaf422151bba9af",
+  "build/room3d-playtest/mods/Stage1/room10f1.lights": "5533cdec6061f87cabb15b8e08cc2cd071087f5766e605d2427111f8e1b2675b",
+  "build/room3d-playtest/mods/Stage1/room10f1.lighting.json": "41495c8aec344d3524c50a5ae6b9af1462bd9142f7a2c03e1aaf422151bba9af",
+  "build/room3d-playtest/lighting-cache/room-v1-8b020c9d-ad4e6b87.bin": "fffb37668b967e2c5238ca557c08f6d04eb008a77cc8d83a42eb3122590812d7"
+ },
+ "owner_obj_sha256": "dde659fac24cfd2af223f168d2ecf31124d9b18878adc3627c327f7f534b5347",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "26/26",
+   "final_presented": "p50 16.60 p95 18.08 p99 18.33 max 18.70, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "26/26",
+   "final_presented": "p50 16.63 p95 17.88 p99 18.39 max 18.71, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    43.1,
+    31.6,
+    19.7
+   ],
+   "original": [
+    30.0,
+    19.6,
+    9.7
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    35.8,
+    26.7,
+    18.4
+   ],
+   "original": [
+    35.9,
+    21.1,
+    9.8
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    68.6,
+    55.8,
+    31.7
+   ],
+   "original": [
+    36.4,
+    22.4,
+    11.3
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    49.1,
+    39.7,
+    24.1
+   ],
+   "original": [
+    50.1,
+    42.6,
+    27.3
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    51.3,
+    41.6,
+    25.0
+   ],
+   "original": [
+    45.9,
+    44.9,
+    33.6
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    42.9,
+    33.3,
+    20.3
+   ],
+   "original": [
+    35.3,
+    27.3,
+    17.6
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    39.1,
+    30.3,
+    20.0
+   ],
+   "original": [
+    27.7,
+    23.3,
+    9.4
+   ]
+  },
+  {
+   "camera": 7,
+   "native": [
+    48.7,
+    39.4,
+    24.0
+   ],
+   "original": [
+    28.8,
+    20.4,
+    11.2
+   ]
+  }
+ ],
+ "walks": "lightwalk 1:0F Chris 24/26 and Jill 24/26, 6:0F Chris 24/26 and Jill 24/26, fixed and modern; 0 findings, 0 void frames; the 2 blocked stops are the original sliding wall closing the passage (omodel 0 at (9100, 12576)) before the piano puzzle.",
+ "review": "Six lily wall lamps (sources inside the shades), the table lily, a warm downlight over the plant and the piano's tail (the art's pool), cool green daylight through the passage glass and onto the bust. Native means within 0.9-1.4x of the art on cams 1/3/4/5 (the native captures frame wider; cams 0/2/6/7 catch a lamp-lit wall at close range). Lit walk frames: warm pools at the lamps, dark corners, no bands or leaks seen.",
+ "limits": "The fixed-view captures do not match the original framings, so means are tone/level only. The bust niche relies on light.7; no lit glass panel models the sky."
+}

@@ -6,6 +6,11 @@
 room = "ROOM60D0"
 title = "Tiger statue room (return)"
 seed = 1300
+static_paint = true
+compact_obj = true
+door_art = true
+# The unique red door/handle stays sourced from the HD camera; the repeating
+# stone family uses its own 4K albedo instead of enlarging a camera crop.
 # Camera 0 looks down from above the door: the door and the column's
 # shadowed top are seen edge-on and painted as dark wedges and bars.
 projection = { min_sharpness = 0.008 }
@@ -40,6 +45,11 @@ wall = "south"
 span = [4400, 6200]
 top = -3300
 material = "door"
+# RC10D0 cuts off the upper leaf and shows plaster at its right edge. These
+# repairs reuse visible dark-red wood from this very leaf; inspect the rebuilt
+# top rail and brass handle at full size before accepting this candidate.
+art_repairs = [{ source = [0.04, 0.38, 0.83, 0.49], target = [0.0, 0.0, 1.0, 0.28] },
+               { source = [0.82, 0.29, 0.92, 1.0], target = [0.94, 0.29, 1.0, 1.0], feather = 0.05 }]
 
 # Half-round column set into the west wall, floor to ceiling
 [[object]]
@@ -57,18 +67,214 @@ top = -380
 material = "stone"
 segments = 20
 
-[[sconce]]
-wall = "south"
-at = [-4200, 4000]
-candles = 3
-strength = 0.40
+# RC10D0: two compact ceiling-mounted three-candle fittings. The generic
+# chandelier dropped far too low in the V5 camera-0 preview. These short
+# rails, pans and wax candles use only reading primitives; see the QA note.
+[[light]]
+at = [5158, -4800, 3778]
+color = [1.0, 0.89, 0.70]
+strength = 0.24
 reach = 3600
-[[sconce]]
-wall = "north"
-at = [-4200, 5200]
-candles = 3
-strength = 0.40
+
+[[object]]
+kind = "pipe"
+from = [5158, -6624, 3778]
+to = [5158, -4640, 3778]
+radius = 9
+segments = 16
+material = "brass"
+
+[[object]]
+kind = "pipe"
+from = [5158, -4640, 3678]
+to = [5158, -4640, 3878]
+radius = 12
+segments = 16
+material = "brass"
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3713]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3713]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 16
+
+[[object]]
+kind = "globe"
+at = [5158, 3713]
+y = -4822
+radius = 12
+material = "glow"
+rings = 16
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3778]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3778]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 16
+
+[[object]]
+kind = "globe"
+at = [5158, 3778]
+y = -4822
+radius = 12
+material = "glow"
+rings = 16
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3843]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5158, 3843]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 16
+
+[[object]]
+kind = "globe"
+at = [5158, 3843]
+y = -4822
+radius = 12
+material = "glow"
+rings = 16
+segments = 16
+
+[[light]]
+at = [5141, -4800, 4644]
+color = [1.0, 0.89, 0.70]
+strength = 0.24
 reach = 3600
+
+[[object]]
+kind = "pipe"
+from = [5141, -6624, 4644]
+to = [5141, -4640, 4644]
+radius = 9
+segments = 16
+material = "brass"
+
+[[object]]
+kind = "pipe"
+from = [5141, -4640, 4544]
+to = [5141, -4640, 4744]
+radius = 12
+segments = 16
+material = "brass"
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4579]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4579]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 16
+
+[[object]]
+kind = "globe"
+at = [5141, 4579]
+y = -4822
+radius = 12
+material = "glow"
+rings = 16
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4644]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4644]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 16
+
+[[object]]
+kind = "globe"
+at = [5141, 4644]
+y = -4822
+radius = 12
+material = "glow"
+rings = 16
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4709]
+radius = 35
+top = -4690
+bottom = -4650
+material = "brass"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [5141, 4709]
+radius = 13
+top = -4800
+bottom = -4690
+material = "paper"
+segments = 16
+
+[[object]]
+kind = "globe"
+at = [5141, 4709]
+y = -4822
+radius = 12
+material = "glow"
+rings = 16
+segments = 16
 
 [[light]]           # lights the column's face (cylinder sides take light from behind)
 at = [1800, -2800, 3000]
@@ -76,24 +282,41 @@ color = [1.0, 0.86, 0.62]
 strength = 1.1
 reach = 4500
 
-# The modern camera sees most of this cell at grazing angles from camera 0's
-# overhead view, so most faces were procedural: dark smudged plaster between
-# bright marble patches. Every surface tiles the marble from camera 0 instead.
-[[exemplar]]        # north wall, lit marble
+# Repeating wall, floor and column stone: 4K original-guided private library
+# material. The source shows broad cloudy olive/brown patches without joints;
+# a camera-0 crop had blurred badly on grazing modern-camera surfaces.
+[[exemplar]]
 material = "plaster"
-camera = 0
-at = [4200, -1500, 6590]
-a = [5100, -1500, 6590]
-b = [4200, -2400, 6590]
-side = 900
-[[exemplar]]        # floor centre
+texture = "codex-tiger-mottled-brown-stone-v2"
+tile = 2600
+side = 1300
+
+[[exemplar]]
 material = "plaster.floor"
-camera = 0
-at = [4300, 0, 3600]
-side = 900
+like = "plaster"
+
 [[exemplar]]
 material = "plaster.column"
 like = "plaster"
+
 [[exemplar]]
 material = "plaster.dark"
-like = "plaster"
+texture = "codex-tiger-mottled-brown-stone-v2"
+tile = 2600
+side = 1300
+gain = 0.55
+
+# The original skirting and column plinth are nearly plain pale cream, not a
+# visibly veined marble. Their own 4K plaster carrier keeps that moulding calm.
+[[exemplar]]
+material = "stone"
+texture = "plaster-tan-70c0"
+tile = 1300
+side = 650
+
+[[exemplar]]
+material = "wood"
+texture = "mahogany-red-7170"
+tile = 900
+side = 450
+gain = 0.32

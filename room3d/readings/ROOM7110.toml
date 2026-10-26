@@ -11,8 +11,58 @@
 room = "ROOM7110"
 title = "Terrace passage (return)"
 seed = 2170
+static_paint = true
+door_art = true
+# Keep the corridor's original restrained exposure; the source art has small
+# pools of light at the sconces and a very dark lower wall.
+static_gain = 1.35
+door_light = 0.75
+static_brightness = { border = 0.55 }
 # The long walls are seen almost edge-on from cameras 0 and 1.
 projection = { min_sharpness = 0.008 }
+
+[[exemplar]]
+material = "plaster"
+texture = "hall-plaster-cream"
+tile = 3000
+side = 1500
+gain = 0.75
+[[exemplar]]
+material = "plaster.dark"
+texture = "stained-ceiling-grey"
+tile = 2800
+side = 1400
+gain = 0.30
+[[exemplar]]
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2600
+side = 1300
+gain = 0.30
+[[exemplar]]
+material = "runner"
+texture = "carpet-bluegrey-7140"
+tile = 2200
+side = 1100
+gain = 0.75
+[[exemplar]]
+material = "border"
+like = "runner"
+[[exemplar]]
+material = "panel.black"
+texture = "mahogany"
+tile = 1800
+side = 900
+gain = 0.30
+[[exemplar]]
+material = "wood"
+texture = "mahogany"
+tile = 1800
+side = 900
+gain = 0.52
+[[exemplar]]
+material = "door"
+like = "wood"
 
 [shell]
 floor = 0
@@ -23,7 +73,9 @@ ceiling_material = "plaster.dark"
 dado = 1200
 dado_material = "panel.black"
 chair_rail = true
+dado_panels = { width = 1200, gap = 110, depth = 20, bevel = 35, margin = 60 }
 skirting = 100
+trim = "wood"
 cell = 600
 
 [materials]
@@ -43,22 +95,142 @@ ambient = [0.12, 0.12, 0.11]
 [[zone]]
 box = [1600, 1850, 3900, 13410]   # floor corners in camera 0
 
+# The modern collision leaves the player's centre at x=3412 beside the
+# north-east door, short of the RDT's slot-1 x=3600 action rectangle.
+# Extend only modern interaction to the visible leaf's south edge.
+[[action_zone]]
+slot = 1
+x = 3200
+z = 11350
+width = 2400
+depth = 2650
+modern_only = true
+
 [[door]]            # west wall at the south end (camera 0, right)
 wall = "west"
 span = [2050, 3350]
 top = -3300
 material = "door"
+art_from = 1        # camera 0 sees this leaf nearly edge-on; use camera 2's matching leaf
 [[door]]            # east wall at the north end (cameras 1 and 2)
 wall = "east"
-span = [11600, 12900]
+span = [11380, 12670]  # RC2112 leaf, inside the dark frame and clear of the plaster
 top = -3300
 material = "door"
+art_camera = 2
+art_rebuild_below = [0.76, 0.36]  # replace the photographed floor at the leaf foot
+art_repairs = [{ source = [0.88, 0, 0.94, 0.20], target = [0.94, 0, 1, 0.20], feather = 0.08 }, { source = [0.88, 0.76, 0.94, 1], target = [0.94, 0.76, 1, 1], feather = 0.08 }]  # remove the photographed hinge marks, retain the lever
 
 [[object]]          # runner down the corridor
 kind = "rug"
 box = [2150, 2000, 3500, 13300]
 material = "runner"
 border = 120
+art = false          # a single camera crop would stretch blood spots down the whole passage
+# Isolated blood marks from RC2112, ray-intersected with the runner plane.
+# Each tight outline preserves the tiled 4K carpet around it.
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3413, 12168], [3508, 12111], [3526, 11993], [3424, 11925], [3341, 11974], [3315, 12065]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[2958, 12083], [3129, 12048], [3219, 11913], [3168, 11757], [3004, 11686], [2846, 11657], [2773, 11741], [2774, 11899], [2852, 12016]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3343, 11638], [3437, 11589], [3424, 11498], [3342, 11450], [3274, 11505], [3282, 11590]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3212, 11386], [3266, 11320], [3234, 11253], [3156, 11267], [3138, 11337]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[2813, 11387], [2949, 11344], [2986, 11239], [2934, 11156], [2820, 11143], [2738, 11223], [2724, 11325]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[2891, 11101], [2947, 11068], [2942, 11003], [2887, 10994], [2850, 11040]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3202, 10929], [3347, 10861], [3348, 10750], [3271, 10670], [3170, 10700], [3119, 10802], [3136, 10894]]
+[[object]]
+kind = "floor_cutout"
+material = "runner"
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_alpha = "red_chroma"
+outline_expand = 1.35
+outline = [[3139, 10471], [3254, 10436], [3255, 10334], [3179, 10237], [3067, 10243], [3041, 10345], [3080, 10427]]
+[[object]]          # blood smear on the east plaster, traced from RC2112
+kind = "cutout"
+wall = "east"
+material = "plaster"
+standoff = 2
+depth = 1
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+art_gain = 1.8
+art_alpha = "red_chroma_wall"  # keep the stain, remove photographed dark plaster
+# RC2112 camera-2 pixels were ray-intersected with the east wall at x=3900.
+# A shaped leaf keeps this one-off mark while the surrounding wall stays 4K plaster.
+outline = [
+  [11276, -2749], [11179, -2883], [11049, -2931],
+  [10845, -2846], [10708, -2784], [10488, -2819],
+  [10304, -2818], [10145, -2845], [9988, -2827],
+  [10000, -2717], [10104, -2645], [10248, -2560],
+  [10444, -2457], [10654, -2426], [10814, -2388],
+  [10979, -2327], [11092, -2388], [11190, -2493],
+]
 [[object]]          # wall shelf on the south wall (camera 0: front face -1800..-2250)
 kind = "box"
 box = [1750, 1850, 3800, 2150]
@@ -67,55 +239,64 @@ bottom = -1800
 material = "wood"
 omit = ["south"]
 [[object]]          # turned posts at its ends, up to the mirror's arch
-kind = "cylinder"
+kind = "lathe"
 at = [2320, 2050]
-radius = 100
-top = -3300
-bottom = -2250
+profile = [[110, -2250], [125, -2290], [82, -2330], [76, -2430], [128, -2510], [156, -2590], [130, -2670], [74, -2720], [72, -2800], [116, -2860], [157, -2950], [135, -3040], [106, -3100]]
 material = "wood"
-segments = 10
+segments = 24
 [[object]]
-kind = "cylinder"
+kind = "lathe"
 at = [3580, 2050]
-radius = 100
-top = -3300
-bottom = -2250
+profile = [[110, -2250], [125, -2290], [82, -2330], [76, -2430], [128, -2510], [156, -2590], [130, -2670], [74, -2720], [72, -2800], [116, -2860], [157, -2950], [135, -3040], [106, -3100]]
 material = "wood"
-segments = 10
+segments = 24
 [[object]]          # blue vase on the shelf
-kind = "cylinder"
+kind = "lathe"
 at = [3200, 2000]
-radius = 140
-top = -2800
-bottom = -2250
+profile = [[45, -2250], [105, -2290], [145, -2380], [155, -2480], [132, -2570], [84, -2630], [72, -2700], [111, -2730], [116, -2750]]
 material = "porcelain"
-segments = 10
-[[painting]]        # the mirror behind the shelf, its arch above
+segments = 24
+[[object]]          # dark arched recess behind the shelf (RC2110)
+kind = "arch_panel"
 wall = "south"
 span = [2420, 3480]
-y = [-3700, -2250]
-material = "mirror"
-frame = "wood"
+bottom = -2250
+spring = -3100
+crown = -3500
+depth = 55
+material = "plaster.dark"
+rim = "wood"
+[[object]]          # timber crossbar and diagonal tracery over the recess
+kind = "box"
+box = [2420, 1920, 3480, 1980]
+top = -3120
+bottom = -3030
+material = "wood"
+omit = []
+[[object]]
+kind = "quad"
+at = [2500, -3500, 1990]
+u = [2930, -3140, 1990]
+v = [2431, -3417, 1990]
+thickness = 55
+material = "wood"
+[[object]]
+kind = "quad"
+at = [3400, -3500, 1990]
+u = [2970, -3140, 1990]
+v = [3469, -3417, 1990]
+thickness = 55
+material = "wood"
 
 [[sconce]]          # east wall near the south end (camera 0)
 wall = "east"
 at = [-3150, 3300]
-candles = 1
+style = "twin_bell"  # source shows two downward frosted glass shades
 strength = 0.42
 reach = 3400
 [[sconce]]
 wall = "west"
 at = [-3300, 12000]
-candles = 1
+style = "twin_bell"
 strength = 0.42
 reach = 3400
-
-# Unseen plaster was plain procedural, dimmer than camera 2's lit walls, so
-# the art sat on it as pale stair-stepped patches: camera 2's plain plaster.
-[[exemplar]]
-material = "plaster"
-camera = 2
-at = [1600, -2555, 11058]
-a = [1600, -2555, 11558]
-b = [1600, -3055, 11058]
-side = 500

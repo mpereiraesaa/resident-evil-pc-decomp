@@ -1,3 +1,9 @@
 # Terrace passage: authored fixture/window sources from its room reading.
 inherit = "_CORRIDOR"
 source = "ROOM2110"
+
+# The south fixture's 128-square static shadow prints hard, stepped outlines
+# of the arched shelf onto its own wall. Its direct light and actor shadow
+# remain; the far fixture still casts physical static shadows down the hall.
+[override."sconce.0"]
+static_shadow = false

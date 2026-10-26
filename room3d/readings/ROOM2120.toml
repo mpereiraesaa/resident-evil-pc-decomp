@@ -189,6 +189,15 @@ pot_height = 600
 pot = "rust"
 bark = "wood"
 material = "hedge"
+[[object]]          # fallen cane chair, camera 1; its back points to the tree
+kind = "chair"
+style = "bentwood_fallen"
+at = [24200, 26800]
+seat_y = -700
+back = -1500
+material = "wood.wicker"
+back_material = "stone"
+seat = "wood.wicker"
 [[object]]          # round table by the west wall (block 7: its circle less the player's radius)
 kind = "table_round"
 at = [18950, 24183]

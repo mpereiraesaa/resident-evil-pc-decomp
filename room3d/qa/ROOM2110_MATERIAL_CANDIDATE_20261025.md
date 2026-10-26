@@ -283,3 +283,13 @@ Chris native door-approach run was started but stopped at the user's request
 to halt testing for one hour on 2026-10-26 12:51 UTC; it supplies no result.
 Door reachability, final native appearance, full orbit, lighting sign-off and
 settled performance remain open. No main merge or install.
+
+The source RDT's east door is action slot 1, with an interaction rectangle
+`x=3600..5600`, `z=11500..14000`. The refined visible leaf begins at
+`z=11380`, leaving a 120-unit edge outside that script rectangle. On the next
+native pass, approach the door from the corridor centre at `z=12100` and
+again near its south jamb at `z=11450`; inspect both the rendered leaf and
+whether the interaction answers. If the edge fails, add a narrow
+`[[action_zone]]` adjustment for slot 1 rather than changing the RDT's lock
+or destination. The corridor route should also cover centreline stops near
+`z=3000, 6000, 9000, 12000`, both characters and the Stage 7 return.

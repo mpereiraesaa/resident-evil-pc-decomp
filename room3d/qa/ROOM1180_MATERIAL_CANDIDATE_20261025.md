@@ -1,5 +1,8 @@
 # ROOM1180/6180 storeroom material candidate
 
+Historical trial record. The later reviewed result is documented in
+`room3d/qa/ROOM1180_DONE_20261026.md`.
+
 Private branch `room3d/codex-1180-material`; no main or play-folder installation.
 
 The two original 320×240 views in `assets/USA/Stage1/RC1180.pak` and

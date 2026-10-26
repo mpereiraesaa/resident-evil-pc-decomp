@@ -2411,6 +2411,22 @@ class Builder:
         for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
+            if lamp.get("style") == "half_dome":
+                # A small hood over a recessed glass bead, set into the wall
+                # rather than mounted on the long arm of the gas-globe style.
+                # The wall clips the rear of the closed dome naturally.
+                scale = lamp.get("scale", 1.0)
+                cx, cz = x + dx * 115 * scale, z + dz * 115 * scale
+                hood = self.use(lamp.get("material", "iron"))
+                glass = self.use(lamp.get("glass", "glass_dark"))
+                mesh.lathe(cx, cz, [(0, y - 130 * scale), (60 * scale, y - 118 * scale),
+                                    (125 * scale, y - 72 * scale), (165 * scale, y - 5 * scale),
+                                    (165 * scale, y + 20 * scale), (0, y + 20 * scale)],
+                           hood, segments=24)
+                mesh.sphere((cx + dx * 105 * scale, y + 26 * scale,
+                             cz + dz * 105 * scale), 44 * scale, glass,
+                            rings=8, segments=16, stretch=(1.3, 0.45, 0.85))
+                continue
             if lamp.get("style") == "gas_globe":
                 # An opal globe sitting upright in a cup on a swan-neck arm
                 # (room3d_furniture.globe_lamp; "globe" hangs one from a scroll).

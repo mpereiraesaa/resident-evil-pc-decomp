@@ -4,11 +4,11 @@
 room = "ROOM1180"
 title = "1F storeroom"
 seed = 1180
-art_source = "original"
+art_source = "hd"
 static_paint = true
 compact_obj = true
 door_art = true
-# First library-material candidate. Source-fit and native review remain open.
+# Shared shell and authored storeroom materials for both character variants.
 static_brightness = { "planks" = 0.78, "planks.ceiling" = 0.58, "plaster" = 0.85, "chest" = 1.10, "crate" = 0.69, "door" = 0.72, "drum" = 0.65, "iron" = 0.62 }
 
 [shell]
@@ -25,8 +25,12 @@ plaster = [0.68, 0.55, 0.40]
 planks = [0.44, 0.31, 0.19]
 "planks.ceiling" = { count = 8, color = [0.56, 0.43, 0.28] }
 chest = [0.22, 0.14, 0.08]
-crate = [0.40, 0.28, 0.16]
+crate = [0.38, 0.39, 0.38]
 door = [0.28, 0.19, 0.11]
+"linen.canvas" = [0.48, 0.40, 0.26]
+"iron.steel" = [0.40, 0.42, 0.40]
+"linen.mouth" = [0.16, 0.14, 0.10]
+"sky.glint" = [0.48, 0.68, 0.82]
 
 [lighting]
 ambient = [0.11, 0.085, 0.06]
@@ -62,7 +66,7 @@ side = 600
 gain = 2.2
 [[exemplar]]
 material = "crate"
-texture = "gh-crate"
+texture = "keeper-bucket-steel-4k-v2"
 tile = 1000
 side = 500
 [[exemplar]]
@@ -73,6 +77,22 @@ side = 900
 [[exemplar]]
 material = "drum"
 texture = "codex-storeroom-barrel-yellow-v1"
+tile = 900
+side = 450
+[[exemplar]]
+material = "linen.canvas"
+texture = "room1180-sack-canvas-v1"
+tile = 900
+side = 450
+gain = 1.0
+[[exemplar]]
+material = "iron.steel"
+texture = "keeper-bucket-steel-4k-v2"
+tile = 900
+side = 450
+[[exemplar]]
+material = "linen.mouth"
+texture = "linen-twill"
 tile = 900
 side = 450
 [[exemplar]]
@@ -122,39 +142,12 @@ fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12],
                   [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
 
 [[object]]
-kind = "cylinder"
+kind = "library_mesh"
+asset = "room1180-covered-drum-v1"
 at = [2400, 2500]
-radius = 480
-top = -1430
-material = "drum"
-segments = 32
-group = "drum"
-[[object]]
-kind = "cylinder"
-at = [2400, 2500]
-radius = 496
-top = -1250
-bottom = -1180
-material = "iron"
-segments = 32
-group = "drum"
-[[object]]
-kind = "cylinder"
-at = [2400, 2500]
-radius = 496
-top = -730
-bottom = -660
-material = "iron"
-segments = 32
-group = "drum"
-[[object]]
-kind = "cylinder"
-at = [2400, 2500]
-radius = 496
-top = -300
-bottom = -230
-material = "iron"
-segments = 32
+height = 1430
+material = "linen.canvas"
+materials = { steel = "iron.steel", canvas = "linen.canvas", mouth = "linen.mouth" }
 group = "drum"
 
 [[object]]
@@ -204,10 +197,10 @@ group = "table"
 [[wall_lamp]]
 wall = "south"
 at = [-4284, 4995]
-style = "gas_globe"
-glass = "glow"
+style = "half_dome"
+glass = "sky.glint"
 material = "iron"
-scale = 0.75
+scale = 1.0
 
 # Camera 1 sits behind the north wall; camera 0 has the drum in its lap.
 [[hide]]

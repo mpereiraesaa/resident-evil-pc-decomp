@@ -79,6 +79,105 @@ def rounded_corner(start, corner, end, radius, steps=4):
     return pts
 
 
+def bentwood_chair(mesh, o, floor, use):
+    """Light round-seat terrace chair with three nested curved back canes.
+
+    ROOM2120 camera 0 shows a narrow pale loop back around a dark circular
+    seat and slim splayed legs, unlike the square-board generic chair.
+    """
+    x, z = o["at"]
+    seat_y = o.get("seat_y", -700)
+    back_top = o.get("back", -1500)
+    facing = o.get("facing", "south")
+    back = {"north": (0, -1), "south": (0, 1),
+            "east": (-1, 0), "west": (1, 0)}[facing]
+    across = (back[1], -back[0])
+    frame = use(o.get("material", "wood"))
+    back_frame = use(o.get("back_material", o.get("material", "wood")))
+    seat = use(o.get("seat", "wood"))
+
+    def p(w, y, d):
+        return (x + across[0] * w + back[0] * d, y,
+                z + across[1] * w + back[1] * d)
+
+    mesh.cylinder(x, z, 260, seat_y - 35, seat_y + 35, seat, segments=18)
+    # Thin rear legs continue the outer cane; front legs splay toward the
+    # table. A low circular brace is visible through the open back.
+    for w in (-190, 190):
+        for d in (-170, 170):
+            mesh.tube(p(w, seat_y + 20, d), p(w * 1.24, floor, d * 1.30),
+                      22, frame, segments=8)
+    brace = [p(245 * math.cos(i * math.tau / 16), floor - 210,
+               210 * math.sin(i * math.tau / 16)) for i in range(17)]
+    polyline_tube(mesh, brace, 12, frame, segments=6)
+
+    # Each back cane rises from the seat's rear and curls across its crown.
+    # The nested arches keep the open silhouette seen in the source art.
+    for width, peak, radius in ((215, back_top, 19),
+                                (125, back_top + 25, 13),
+                                (48, back_top + 65, 10)):
+        arch = [p(width * math.cos(math.pi * i / 16),
+                  seat_y - 40 + (peak - seat_y + 40) * math.sin(math.pi * i / 16),
+                  175 + 75 * math.sin(math.pi * i / 16)) for i in range(17)]
+        polyline_tube(mesh, arch, radius, back_frame, segments=8)
+    mesh.tube(p(-205, seat_y - 360, 205), p(205, seat_y - 360, 205),
+              12, back_frame, segments=6)
+
+
+def fallen_bentwood_chair(mesh, o, floor, use):
+    """The light cane chair lying on its side by ROOM2120's east wall.
+
+    Build it in its upright frame, then turn that frame onto the floor. The
+    seat, legs and back all keep their original joints after the rotation.
+    """
+    x, z = o["at"]
+    seat_y = o.get("seat_y", -700)
+    back_top = o.get("back", -1500)
+    # The old upright chair's up axis points toward the potted tree after it
+    # falls. Its near cane rests on the planks; the far cane stays visible.
+    along = (0, -1)
+    depth = (1, 0)
+    lean = math.radians(85)
+    scale = 1.5
+    frame = use(o.get("material", "wood"))
+    cane = use(o.get("back_material", o.get("material", "wood")))
+    seat = use(o.get("seat", "wood"))
+
+    def p(w, y, d):
+        length = scale * (w * math.cos(lean) + y * math.sin(lean))
+        height = scale * (-w * math.sin(lean) + y * math.cos(lean))
+        return (x + along[0] * length + depth[0] * scale * d,
+                floor - 400 + height,
+                z + along[1] * length + depth[1] * scale * d)
+
+    upper = [p(260 * math.cos(i * math.tau / 18), seat_y - 35,
+               260 * math.sin(i * math.tau / 18)) for i in range(18)]
+    lower = [p(260 * math.cos(i * math.tau / 18), seat_y + 35,
+               260 * math.sin(i * math.tau / 18)) for i in range(18)]
+    inside = p(0, seat_y, 0)
+    mesh.poly_away(upper, seat, inside)
+    mesh.poly_away(lower, seat, inside)
+    for i in range(18):
+        j = (i + 1) % 18
+        mesh.poly_away([upper[i], upper[j], lower[j], lower[i]], seat, inside)
+    for w in (-190, 190):
+        for d in (-170, 170):
+            mesh.tube(p(w, seat_y + 20, d),
+                      p(w * 1.24, 0, d * 1.30), 22, frame, segments=8)
+    brace = [p(245 * math.cos(i * math.tau / 16), -210,
+               210 * math.sin(i * math.tau / 16)) for i in range(17)]
+    polyline_tube(mesh, brace, 12, frame, segments=6)
+    for width, peak, radius in ((215, back_top, 19),
+                                (125, back_top + 25, 13),
+                                (48, back_top + 65, 10)):
+        arch = [p(width * math.cos(math.pi * i / 16),
+                  seat_y - 40 + (peak - seat_y + 40) * math.sin(math.pi * i / 16),
+                  175 + 75 * math.sin(math.pi * i / 16)) for i in range(17)]
+        polyline_tube(mesh, arch, radius, cane, segments=8)
+    mesh.tube(p(-205, seat_y - 360, 205), p(205, seat_y - 360, 205),
+              12, cane, segments=6)
+
+
 def soft_box(mesh, frame, u0, u1, y_top, y_bottom, w0, w1, bevel, material):
     """A cushion or mattress: a closed box whose top edges are chamfered
     by `bevel`."""

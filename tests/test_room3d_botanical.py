@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from room3d_botanical import planting, sword_plant, ivy_trail, tree, _ivy_leaf
+from room3d_botanical import planting, sword_plant, ivy_trail, tree, potted_sapling, _ivy_leaf
 
 
 class Surface:
@@ -111,6 +111,33 @@ class BotanicalTests(unittest.TestCase):
                 ivy_trail(mesh, dict(points=points,normal=normal), 0, lambda x:x)
                 self.assert_closed(mesh)
                 self.assertGreater(len(mesh.faces), 200)
+
+    def test_offset_ovate_vines_are_closed_and_repeatable(self):
+        vine = dict(points=[[0, 0, 0], [0, 900, 40], [0, 1800, 0]],
+                    normal=[1, 0, 0], offsets=[[0, 0, 0], [30, 0, 60]],
+                    leaf_shape='ovate', spacing=140)
+        mesh = Surface()
+        ivy_trail(mesh, vine, 0, lambda x: x)
+        self.assert_closed(mesh)
+        again = Surface()
+        ivy_trail(again, vine, 0, lambda x: x)
+        self.assertEqual(len(mesh.faces), len(again.faces))
+        self.assertTrue(all(np.array_equal(a, b) for a, b in zip(mesh.faces, again.faces)))
+
+    def test_potted_sapling_has_stems_and_individual_leaves(self):
+        from room3d_handmade import Mesh
+        palette = {name: dict(static_light=1., tile=(2000., 2000.), sampler='linear_wrap')
+                   for name in ('rust', 'wood', 'hedge')}
+        mesh = Mesh('sapling', palette, lambda p, n: (1., 1., 1.))
+        potted_sapling(mesh, dict(at=[23900, 28750], height=2600,
+                                   spread=650, pot_radius=320, pot_height=600,
+                                   pot='rust', bark='wood', material='hedge'), 0, lambda x: x)
+        vertices = np.asarray([[float(v) for v in line.split()[1:4]]
+                               for line in mesh.lines if line.startswith('v ')])
+        self.assertTrue(np.isfinite(vertices).all())
+        self.assertGreater(len(vertices), 1000)
+        self.assertAlmostEqual(vertices[:, 1].max(), 0, delta=1)
+        self.assertLess(vertices[:, 1].min(), -2500)
 
     def test_rejects_collapsed_or_invalid_authored_geometry(self):
         for values in [dict(at=[0,0],leaves=2), dict(at=[float('nan'),0]),

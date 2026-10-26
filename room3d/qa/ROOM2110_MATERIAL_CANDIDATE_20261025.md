@@ -147,3 +147,14 @@ The duplicate Wine executables, caches, raw PPMs and logs from these two
 scenarios were then pruned (~857 MB); their two reviewed PNGs and result JSONs
 remain in `build/2110-blood-study/native-alpha-evidence/` until this room's
 visual gate is settled.
+
+The residual low-oblique seam has a measurable cause in the current V alpha
+maps. Sampling each of the eight exported `flatart-2..9.png` textures along
+its **actual polygon edge** finds maximum alpha from 70 to 255/255, even
+though the chroma mask fades around the red spots. A prototype polygon-edge
+fade from isolated tool branch `room3d/2110-alpha-tool` (`826fe912`) reduces
+the sampled maxima to 0–2/255 on those same maps without changing the mesh
+or centre coverage. The 201 focused tool tests pass. This is source evidence,
+not an updated room export: the revised tool must pass the full suite and
+Windows build, reach main, then rebuild both rooms and receive a new native
+free-camera review before the seam can be marked fixed.

@@ -959,7 +959,7 @@ def ear_clip(outline):
     return tris
 
 
-def wall_cutout(mesh, side, front, depth, outline, face, body):
+def wall_cutout(mesh, side, front, depth, outline, face, body, front_only=False):
     """A flat thing hanging on a wall with an irregular outline [(along, y),
     ...] (ROOM20A0's coat): its front at wall coordinate `front` in `face`,
     a back `depth` nearer the wall and the edges between in `body`."""
@@ -973,7 +973,11 @@ def wall_cutout(mesh, side, front, depth, outline, face, body):
     for i, j, k in ear_clip(pts):
         cx, cy = (pts[i][0] + pts[j][0] + pts[k][0]) / 3, (pts[i][1] + pts[j][1] + pts[k][1]) / 3
         mesh.poly_away([P(*pts[m], front) for m in (i, j, k)], face, P(cx, cy, front - n))
+        if front_only:
+            continue
         mesh.poly_away([P(*pts[m], back) for m in (i, j, k)], body, P(cx, cy, back + n))
+    if front_only:
+        return
     area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
     for i in range(len(pts)):
         (a0, y0), (a1, y1) = pts[i], pts[(i + 1) % len(pts)]
@@ -1462,7 +1466,10 @@ class Builder:
                     # coarse art is still the ceiling's own picture.
                     cm = self._art_leaf((x0, ceiling, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0,
                                         dict(zone, mirror=False, min_density=0.004), zone.get("ceiling_material", "plaster"))
-                mesh.rect((x0, ceiling, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, cm, flip=True)
+                if zone.get("domes"):
+                    self._domed_ceiling(zone, ceiling, cm)
+                else:
+                    mesh.rect((x0, ceiling, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, cm, flip=True)
         mesh.set_group("walls")
         wm_default = shell.get("wall_material", "plaster")
         for index, (side, fixed, a, b, zone) in enumerate(exposed_edges(self.zones)):
@@ -1752,6 +1759,10 @@ class Builder:
         opacity = self.palette.opacities.get(tint_of, self.palette.opacities.get(family))
         if opacity is not None:
             self.palette.spec[name]["opacity"] = opacity
+        if spec.get("art_alpha"):
+            # The existing runtime alpha path requires MTL dissolve < 1;
+            # the actual per-pixel coverage comes from the leaf PNG.
+            self.palette.spec[name]["opacity"] = 0.999
         surface = self.palette.surfaces.get(tint_of, self.palette.surfaces.get(family))
         if surface is not None:
             self.palette.spec[name]["surface"] = surface
@@ -1775,7 +1786,9 @@ class Builder:
                                      art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1),
                                      preserve_light=spec.get("art_preserve_light"),
                                      repairs=spec.get("art_repairs", []), picture=spec.get("picture"),
-                                     picture_mirror=spec.get("picture_mirror", False)))
+                                     picture_mirror=spec.get("picture_mirror", False),
+                                     alpha_mask=spec.get("art_alpha"),
+                                     alpha_feather=spec.get("art_alpha_feather", 12.0)))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -1984,7 +1997,8 @@ class Builder:
                 self._wall_box(side, line, half, half + t, top - t, sill + t, -depth, 0, reveal, along=along)
                 self._wall_box(side, line, -half, half, top - t, top, -depth, 0, reveal, along=along)
                 self._wall_box(side, line, -half, half, sill, sill + t, -depth, 0, reveal, along=along)
-                self._wall_box(side, line, -half - 90, half + 90, sill, sill + 70, -depth + t, 150, frame, along=along)
+                if w.get("sill_board", True):     # false: a bare hatch (ROOM1170's)
+                    self._wall_box(side, line, -half - 90, half + 90, sill, sill + 70, -depth + t, 150, frame, along=along)
                 back = -depth + 60
                 if self.reading.get("static_paint") and w.get("art"):
                     # The glass and what shows through it, one picture from the art.
@@ -2130,12 +2144,13 @@ class Builder:
             self.mesh.set_group(p.get("group"))
             canvas = self.use(p.get("material", "painting"))
             frame = self.use(p.get("frame", "brass"))
-            if self.reading.get("static_paint") and p.get("art", True) and not p.get("lean"):
+            tilted = bool(p.get("lean") or p.get("rotate") or "frame_bar" in p)
+            if self.reading.get("static_paint") and p.get("art", True) and not tilted:
                 # The leaf lies on the canvas, 70 in front of the wall.
                 canvas = self._wall_art(side, line + (d[0] + d[2]) * 70, a, b, bottom, top, p,
                                         p.get("material", "painting"))
-            if p.get("lean"):
-                self._leaning_painting(side, line, a, b, top, bottom, p["lean"], canvas, frame, p)
+            if tilted:
+                self._leaning_painting(side, line, a, b, top, bottom, p.get("lean", 0), canvas, frame, p)
             elif p.get("oval"):
                 self._oval_painting(side, line, a, b, top, bottom, canvas, frame, p)
             elif side in ("west", "east"):
@@ -2159,6 +2174,97 @@ class Builder:
                 for ya, yb in ((top - 110, top), (bottom, bottom + 110)):
                     self.mesh.box((a - 110, ya, za), (b + 110, yb, zb), frame)
             self.mesh.set_group(None)
+
+    def _domed_ceiling(self, zone, ceiling, plate):
+        """A zone's ceiling with oval domes recessed into it (ROOM1170's
+        gallery, `domes = [{at, radii, rise, material, rim, rim_material}]`):
+        the plate in `plate`, cut round each oval in columns along x; in each
+        hole a half-ellipsoid `rise` deep in `material` (its UVs from that
+        material's exemplar frame, so one picture covers it), and a moulded
+        ring `rim` thick round its edge."""
+        mesh = self.mesh
+        x0, z0, x1, z1 = zone["box"]
+        domes = []
+        for d in zone["domes"]:
+            (cx, cz), (rx, rz) = d["at"], d["radii"]
+            rise = d.get("rise", 800)
+            if not (x0 < cx - rx and cx + rx < x1 and z0 < cz - rz and cz + rz < z1) or min(rx, rz, rise) <= 0:
+                raise ValueError("a dome needs positive radii and rise and must lie inside its zone")
+            domes.append((cx, cz, rx, rz, rise, d))
+        domes.sort(key=lambda d: d[0])
+        for k in range(1, len(domes)):
+            if domes[k - 1][0] + domes[k - 1][2] >= domes[k][0] - domes[k][2]:
+                raise ValueError("domes must not overlap along x")
+        cell = self.mesh.cell
+        above = lambda x, z: (x, ceiling - 1000, z)   # faces turn away from above: down
+
+        def strip(xa, xb, za_a, za_b, zb_a, zb_b):
+            """The plate between z = za(x) and zb(x), linear from xa to xb,
+            cut every `cell` along z."""
+            n = max(1, math.ceil(max(zb_a - za_a, zb_b - za_b) / cell))
+            for i in range(n):
+                f0, f1 = i / n, (i + 1) / n
+                q = [(xa, ceiling, za_a + (zb_a - za_a) * f0), (xb, ceiling, za_b + (zb_b - za_b) * f0),
+                     (xb, ceiling, za_b + (zb_b - za_b) * f1), (xa, ceiling, za_a + (zb_a - za_a) * f1)]
+                if q[0][2] < q[3][2] - 1e-6 or q[1][2] < q[2][2] - 1e-6:
+                    mesh.poly_away(q, plate, above((xa + xb) / 2, (q[0][2] + q[3][2]) / 2))
+
+        cursor = x0
+        for cx, cz, rx, rz, rise, d in domes:
+            if cx - rx > cursor:
+                mesh.rect((cursor, ceiling, z0), (1, 0, 0), (0, 0, 1), cx - rx - cursor, z1 - z0, plate, flip=True)
+            segments = d.get("segments", 48)
+            half = lambda x: rz * math.sqrt(max(0.0, 1 - ((x - cx) / rx) ** 2))
+            cols = [cx - rx + 2 * rx * (1 - math.cos(math.pi * i / (segments // 2))) / 2 for i in range(segments // 2 + 1)]
+            for xa, xb in zip(cols, cols[1:]):
+                ha, hb = half(xa), half(xb)
+                strip(xa, xb, z0, z0, cz - ha, cz - hb)
+                strip(xa, xb, cz + ha, cz + hb, z1, z1)
+            cursor = cx + rx
+            # The dome: rings from the rim up to its crown, facing down.
+            material = self.use(d.get("material", "plaster"))
+            rings = d.get("rings", 8)
+            ring = []
+            for k in range(rings):
+                phi = math.pi / 2 * k / rings
+                r, y = math.cos(phi), ceiling - rise * math.sin(phi)
+                ring.append([(cx + rx * r * math.cos(t), y, cz + rz * r * math.sin(t))
+                             for t in (j * math.tau / segments for j in range(segments))])
+            ring.append([(cx, ceiling - rise, cz)] * segments)    # the crown
+
+            def beyond(face):
+                """A point past the face, in the ceiling's mass: the face turns
+                away from it, towards the room under the dome."""
+                c = [sum(p[i] for p in face) / len(face) for i in range(3)]
+                return (2 * c[0] - cx, 2 * c[1] - ceiling, 2 * c[2] - cz)
+            for k in range(rings):
+                for j in range(segments):
+                    jj = (j + 1) % segments
+                    face = [ring[k][j], ring[k][jj], ring[k + 1][jj]] + ([ring[k + 1][j]] if k < rings - 1 else [])
+                    mesh.poly_away(face, material, beyond(face))
+            rim = d.get("rim", 0)
+            if rim:
+                # The moulding: a closed elliptical tube round the hole, half
+                # below the plate, swept as one ring (no joints).
+                rm = self.use(d.get("rim_material", "brass"))
+                sides = 8
+                centres = [(cx + (rx + rim / 2) * math.cos(t), ceiling + rim / 4, cz + (rz + rim / 2) * math.sin(t))
+                           for t in (j * math.tau / segments for j in range(segments))]
+                sections = []
+                for (px, py, pz), t in zip(centres, (j * math.tau / segments for j in range(segments))):
+                    nx, nz = math.cos(t) / rx, math.sin(t) / rz
+                    nl = math.hypot(nx, nz)
+                    nx, nz = nx / nl, nz / nl
+                    sections.append([(px + nx * rim / 2 * math.cos(a), py + rim / 2 * math.sin(a), pz + nz * rim / 2 * math.cos(a))
+                                     for a in (i * math.tau / sides for i in range(sides))])
+                for j in range(segments):
+                    jj = (j + 1) % segments
+                    for i in range(sides):
+                        ii = (i + 1) % sides
+                        mesh.poly_away([sections[j][i], sections[jj][i], sections[jj][ii], sections[j][ii]], rm,
+                                       tuple((centres[j][k] + centres[jj][k]) / 2 for k in range(3)))
+        if x1 > cursor:
+            mesh.rect((cursor, ceiling, z0), (1, 0, 0), (0, 0, 1), x1 - cursor, z1 - z0, plate, flip=True)
 
     def _oval_painting(self, side, line, a, b, top, bottom, canvas, frame, spec):
         """An oval portrait (`oval = true`): the canvas an ellipse filling
@@ -2204,7 +2310,10 @@ class Builder:
 
     def _leaning_painting(self, side, line, a, b, top, bottom, lean, canvas, frame, spec=None):
         """A painting hung forward on its cord: the bottom 70 off the wall,
-        the top `lean` further into the room (the gallery's tilted frames)."""
+        the top `lean` further into the room (the gallery's tilted frames).
+        `rotate` turns it in the wall's plane round its centre (degrees,
+        anticlockwise as seen from the room: ROOM1170's crooked frames);
+        `frame_bar` is the frame's width (110)."""
         d = SIDES[side]
         n = (d[0], 0.0, d[2])
         if side in ("west", "east"):
@@ -2218,12 +2327,19 @@ class Builder:
         ev = (n[0] * lean / length, -height / length, n[2] * lean / length)
         en = cross(eu, ev)
         width = b - a
+        turn = math.radians((spec or {}).get("rotate", 0))
+        if turn:
+            c, s_ = math.cos(turn), math.sin(turn)
+            centre = [start[k] + eu[k] * width / 2 + ev[k] * length / 2 for k in range(3)]
+            eu, ev = (tuple(c * eu[k] + s_ * ev[k] for k in range(3)),
+                      tuple(-s_ * eu[k] + c * ev[k] for k in range(3)))
+            start = tuple(centre[k] - eu[k] * width / 2 - ev[k] * length / 2 for k in range(3))
         if self.reading.get("static_paint") and (spec or {}).get("art", True):
             # The canvas is tilted, so its picture must be cut on this plane,
             # not the wall behind it. Keep the same frame for its baked UVs.
             canvas = self._art_leaf(start, eu, ev, width, length, spec or {}, canvas)
         self.mesh.rect(start, eu, ev, width, length, canvas)
-        bar, back, front = 110, 70, 40
+        bar, back, front = (spec or {}).get("frame_bar", 110), 70, 40
 
         def at(u, v, w):
             return tuple(start[k] + eu[k] * u + ev[k] * v + en[k] * w for k in range(3))
@@ -2295,6 +2411,22 @@ class Builder:
         for lamp in self.items("wall_lamp"):
             x, y, z = self._wall_point(lamp["wall"], lamp["at"], lamp.get("line"))
             dx, dz = SIDES[lamp["wall"]][0], SIDES[lamp["wall"]][2]
+            if lamp.get("style") == "half_dome":
+                # A small hood over a recessed glass bead, set into the wall
+                # rather than mounted on the long arm of the gas-globe style.
+                # The wall clips the rear of the closed dome naturally.
+                scale = lamp.get("scale", 1.0)
+                cx, cz = x + dx * 115 * scale, z + dz * 115 * scale
+                hood = self.use(lamp.get("material", "iron"))
+                glass = self.use(lamp.get("glass", "glass_dark"))
+                mesh.lathe(cx, cz, [(0, y - 130 * scale), (60 * scale, y - 118 * scale),
+                                    (125 * scale, y - 72 * scale), (165 * scale, y - 5 * scale),
+                                    (165 * scale, y + 20 * scale), (0, y + 20 * scale)],
+                           hood, segments=24)
+                mesh.sphere((cx + dx * 105 * scale, y + 26 * scale,
+                             cz + dz * 105 * scale), 44 * scale, glass,
+                            rings=8, segments=16, stretch=(1.3, 0.45, 0.85))
+                continue
             if lamp.get("style") == "gas_globe":
                 # An opal globe sitting upright in a cup on a swan-neck arm
                 # (room3d_furniture.globe_lamp; "globe" hangs one from a scroll).
@@ -2514,7 +2646,9 @@ class Builder:
             thick = arc.get("thickness", 300)
             pedestals = arc.get("pedestals", {})
             for k, c in enumerate(cols):
-                self.mark(f"{label}.column{k}", "column")
+                # The audit's column kind is round.  A deliberately square
+                # arcade pier must not be measured as a four-sided cylinder.
+                self.mark(f"{label}.column{k}", "pier" if arc.get("square") else "column")
                 ped = pedestals.get(str(c)) if isinstance(pedestals, dict) else None
                 ped = ped or arc.get("pedestal")      # every column on a pedestal (the hall's)
                 # A great column on a pedestal may rise past the springing to
@@ -3005,20 +3139,37 @@ class Builder:
                     mesh.rect((x0 - bw, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
                     mesh.rect((x1, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
             elif kind == "floor_cutout":
-                # A thin irregular floor stain, with a source-art leaf over
-                # its own bounds. Keep its outline inside the floor rather
-                # than showing the source floor against a 4K material.
-                outline = o["outline"]
+                # A one-off stain/mark traced on a tiled floor or rug. Only
+                # its tight polygon receives source art; the repeating
+                # surface underneath keeps its library material.
+                outline = [tuple(map(float, p)) for p in o["outline"]]
+                expand = float(o.get("outline_expand", 1.0))
+                if not math.isfinite(expand) or expand < 1.0:
+                    raise ValueError("floor_cutout outline_expand must be finite and at least one")
+                if expand > 1.0:
+                    cx = sum(p[0] for p in outline) / len(outline)
+                    cz = sum(p[1] for p in outline) / len(outline)
+                    outline = [(cx + (x - cx) * expand, cz + (z - cz) * expand) for x, z in outline]
                 x0, x1 = min(p[0] for p in outline), max(p[0] for p in outline)
                 z0, z1 = min(p[1] for p in outline), max(p[1] for p in outline)
-                y = floor - o.get("standoff", 12)
-                name = self._art_leaf((x0, y, z0), (1, 0, 0), (0, 0, 1),
-                                      x1 - x0, z1 - z0, o, o.get("material", "rust"))
-                for i, j, k in ear_clip([tuple(map(float, p)) for p in outline]):
-                    cx = sum(outline[n][0] for n in (i, j, k)) / 3
-                    cz = sum(outline[n][1] for n in (i, j, k)) / 3
-                    mesh.poly_away([(outline[n][0], y, outline[n][1]) for n in (i, j, k)],
-                                   name, (cx, floor + 100, cz))
+                if len(outline) < 3 or x1 <= x0 or z1 <= z0:
+                    raise ValueError("floor_cutout requires a nondegenerate floor outline")
+                y = floor - o.get("standoff", o.get("lift", 16))
+                face = self._art_leaf((x0, y, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0,
+                                      o, o.get("material", "carpet"))
+                if o.get("art_alpha"):
+                    # Image row zero is v=1; the mesh ends at this polygon,
+                    # not at its rectangular UV frame. Fade alpha to zero at
+                    # the actual cut edge so an oblique view cannot reveal it.
+                    self.door_leaves[-1]["alpha_outline"] = [
+                        ((x - x0) / (x1 - x0), 1.0 - (z - z0) / (z1 - z0))
+                        for x, z in outline
+                    ]
+                for i, j, k in ear_clip(outline):
+                    pts = [(outline[m][0], y, outline[m][1]) for m in (i, j, k)]
+                    cx = sum(p[0] for p in pts) / 3
+                    cz = sum(p[2] for p in pts) / 3
+                    mesh.poly_away(pts, face, (cx, y + 1, cz))
             elif kind == "cutout":
                 # A flat thing on a wall that is not a rectangle (ROOM20A0's
                 # coat on its rack): its front cut to `outline` [[along, y],
@@ -3032,9 +3183,19 @@ class Builder:
                 front = line + (d[0] + d[2]) * (o.get("standoff", 60) + o.get("depth", 50))
                 body = self.use(o.get("material", "linen"))
                 face = body
+                alpha_decal = bool(self.reading.get("static_paint") and o.get("art", True)
+                                   and o.get("art_alpha"))
                 if self.reading.get("static_paint") and o.get("art", True):
                     face = self._wall_art(side, front, a, b, bottom, top, o, o.get("material", "linen"))
-                wall_cutout(mesh, side, front, o.get("depth", 50), outline, face, body)
+                    if alpha_decal:
+                        # A wall decal ends at its shaped outline, too. Fade
+                        # the actual polygon edge instead of the texture box.
+                        self.door_leaves[-1]["alpha_outline"] = [
+                            ((along - a) / (b - a), (y - top) / (bottom - top))
+                            for along, y in outline
+                        ]
+                wall_cutout(mesh, side, front, o.get("depth", 50), outline, face, body,
+                            front_only=alpha_decal)
             elif kind == "arcade":
                 # A free-standing parapet pierced by a row of pointed arches
                 # (ROOM3010's west path): `bays` equal bays along `span` on the
@@ -4764,6 +4925,14 @@ def build_reading(path, rdt, out, originals=None):
             with Image.open(out / entry["map"]) as im:
                 if im.width * im.height > 4096 * 4096:
                     raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
+    # The runtime can present source-keyed 512px previews on a cold install
+    # while full 4K materials stream in the background. Reused map names only
+    # need one companion. Small maps already decode quickly in the loader.
+    from room3d_texture_preview import write_preview_companion
+    for texture_name in {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
+        picture = out / texture_name
+        if picture.exists():
+            write_preview_companion(picture)
     (out / f"{name}.obj").write_text("\n".join(lines) + "\n", encoding="ascii")
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {vertex_count} vertices, {size} bytes")

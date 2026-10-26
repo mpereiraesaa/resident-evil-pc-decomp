@@ -1,3 +1,87 @@
-# Mansion bar: authored fixture/window sources from its room reading.
+# Mansion bar (mansion-a): a dark room lit by its own lamps, matched to RC10F0-7. Six lily wall
+# lamps throw warm yellow pools on the grey-olive plaster (RC10F0/5/7), the table's lily lamp a
+# small one (RC10F3), and a warm ceiling downlight makes the bright pool round the potted plant
+# by the piano's tail and lights the piano's open interior (RC10F1/6, RC10F0's floor). The tiled
+# passage and the bust niche take cool green daylight through the ivy glass (RC10F3/4).
+# Sources: the reading's [[light]] entries (light.0-5 the wall lamps inside their shades, light.6
+# the table lamp, light.7 the niche fill) plus the downlight and the glass light below.
 inherit = "_MANSION"
 source = "ROOM10F0"
+ambient = [0.007, 0.005, 0.003]
+exposure = 1.25
+fog = [0.000004, 0.030, 0.032, 0.030, 0.020]
+effects = [0.06, 0.002]
+tint = [1.0, 0.74, 0.42]
+fixture_flicker = 0.01
+
+[override."light.0"]          # south wall lamp, by the table
+intensity = 1.85
+range = 9000
+radius = 70
+[override."light.1"]          # the pocket's east wall, by the red door
+intensity = 1.85
+range = 9000
+radius = 70
+[override."light.2"]          # the wall west of the pocket, over the plant
+intensity = 1.75
+range = 8500
+radius = 70
+[override."light.3"]          # north wall west of the opening
+intensity = 1.75
+range = 8500
+radius = 70
+[override."light.4"]          # the north-east area's south wall
+intensity = 1.60
+range = 8500
+radius = 70
+[override."light.5"]          # north wall east of the opening
+intensity = 1.60
+range = 8500
+radius = 70
+[override."light.6"]          # the table's lily lamp
+intensity = 0.65
+range = 4500
+radius = 50
+[override."light.7"]          # the niche: daylight through the ivy glass, onto the bust
+color = [0.62, 0.86, 0.70]
+tint = [1.0, 1.0, 1.0]
+intensity = 1.30
+range = 7000
+radius = 120
+flicker = 0.0
+
+[[light]]                     # ceiling downlight over the plant and the piano's tail (RC10F1/6 pool)
+ref = "downlight.piano"
+kind = "spot"
+at = [13250.0, -5600.0, 7300.0]
+direction = [0.0, 1.0, 0.0]
+cone = 0.82
+color = [1.0, 0.80, 0.48]
+intensity = 4.00
+range = 9500
+radius = 60
+flicker = 0.0
+
+[[light]]                     # daylight through the passage glass (RC10F3: green-lit floor and pilasters)
+ref = "glass.passage.0"
+kind = "window"
+at = [11300.0, -3200.0, 13800.0]
+direction = [-1.0, 0.45, 0.0]
+cone = 0.15
+color = [0.55, 0.80, 0.66]
+intensity = 2.59
+range = 8000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "glass.passage.1"
+kind = "window"
+at = [11300.0, -3200.0, 16200.0]
+direction = [-1.0, 0.45, 0.0]
+cone = 0.15
+color = [0.55, 0.80, 0.66]
+intensity = 2.45
+range = 8000
+radius = 200
+flicker = 0.0

@@ -104,11 +104,124 @@ class SkinFile(unittest.TestCase):
                 o += 16 + nv * 52 + nt * 6
             self.assertEqual(o, len(b))
 
+    def test_lip_corners_ride_on_the_jaw_and_bind_like_the_head(self):
+        gr, emd = self.tetra()
+        gr["meshes"][0]["J"][:, 1] = 3                          # the lower lip corners
+        pivot, chin = np.array([10.0, -210.0, 5.0]), np.array([10.0, -210.0, 55.0])
+        x = np.array([1.0, 0, 0])
+        gr["virtual"] = [dict(parent=1, kind=1, pivot=pivot, axis=x, probe=chin),
+                         dict(parent=2, kind=2, pivot=chin, axis=-x, probe=chin)]   # on the jaw (index 2)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            b = path.read_bytes()
+        joints, _, subs, virtual = struct.unpack_from("<IIII", b, 8)
+        self.assertEqual((joints, virtual), (2, 2))
+        L = np.frombuffer(b, "<f4", 48, 24).reshape(4, 3, 4)
+        np.testing.assert_allclose(L[3], L[1])                     # the chain's real joint
+        o = 24 + 4 * 48 + 32
+        parent, kind = struct.unpack_from("<II", b, o)
+        lips = np.frombuffer(b, "<f4", 6, o + 8)
+        self.assertEqual((parent, kind), (2, 2))
+        A, t = L[1][:, :3], L[1][:, 3]
+        np.testing.assert_allclose(lips[:3], A @ chin + t, atol=1e-4)    # in the head's frame
+        np.testing.assert_allclose(lips[3:], A @ -x, atol=1e-6)          # a stretch keeps its axis
+
+    def test_aux_writes_version_3_with_the_slide_in_the_joint_frame(self):
+        gr, emd = self.tetra()
+        pivot = np.array([10.0, -210.0, 5.0])
+        x = np.array([1.0, 0, 0])
+        gr["virtual"] = [dict(parent=1, kind=2, pivot=pivot, axis=x, probe=pivot, aux=np.array([0.0, 0.0, 6.0])),
+                         dict(parent=1, kind=3, pivot=pivot, axis=x, probe=pivot + (0, 0, 20.0),
+                              aux=np.array([0.7, 0.0, 0.0]))]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            b = path.read_bytes()
+        self.assertEqual(b[:8], b"R1SKIN03")
+        joints, _, subs, virtual = struct.unpack_from("<IIII", b, 8)
+        L = np.frombuffer(b, "<f4", 48, 24).reshape(4, 3, 4)
+        o = 24 + 4 * 48
+        lips = np.frombuffer(b, "<f4", 9, o + 8)
+        np.testing.assert_allclose(lips[6:], L[1][:, :3] @ [0, 0, 6.0], atol=1e-5)   # a vector, turned
+        lids = np.frombuffer(b, "<f4", 9, o + 44 + 8)
+        np.testing.assert_allclose(lids[6:], [0.7, 0, 0], atol=1e-6)                 # an angle, as is
+
+    def test_curtain_keeps_its_axis_and_has_no_aux(self):
+        gr, emd = self.tetra()
+        pivot = np.array([10.0, -210.0, 5.0])
+        up = np.array([0.0, -1.0, 0.0])
+        gr["virtual"] = [dict(parent=1, kind=2, pivot=pivot, axis=np.array([1.0, 0, 0]), probe=pivot,
+                              aux=np.array([0.0, 0.0, 6.0])),
+                         dict(parent=1, kind=4, pivot=pivot, axis=up, probe=pivot)]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            b = path.read_bytes()
+        L = np.frombuffer(b, "<f4", 48, 24).reshape(4, 3, 4)
+        o = 24 + 4 * 48 + 44                                   # past the lips' record
+        parent, kind = struct.unpack_from("<II", b, o)
+        rec = np.frombuffer(b, "<f4", 9, o + 8)
+        self.assertEqual((parent, kind), (1, 4))
+        np.testing.assert_allclose(rec[3:6], L[1][:, :3] @ up, atol=1e-6)   # never flipped
+        np.testing.assert_allclose(rec[6:], 0, atol=1e-6)
+
+    def test_more_submeshes_than_the_engine_loads_is_refused(self):
+        gr, emd = self.tetra()
+        m = gr["meshes"][0]
+        m["face_row"] = np.arange(4)
+        gr["meshes"] = [m] * 16                               # 64 submeshes: the limit, loads
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1skin"
+            p.write_r1skin(gr, emd, path)
+            self.assertEqual(struct.unpack_from("<I", path.read_bytes(), 16)[0], p.MAX_SUBMESHES)
+            gr["meshes"].append(m)
+            with self.assertRaisesRegex(ValueError, "at most 64"):
+                p.write_r1skin(gr, emd, path)
+
     def test_rotate_about_turns_right_handed_about_the_line(self):
         q = p.rotate_about(np.array([0.0, 0, 1]), np.zeros(3), np.array([1.0, 0, 0]), np.pi / 2)
         np.testing.assert_allclose(q, [0, -1, 0], atol=1e-12)
         q = p.rotate_about(np.array([5.0, 2, 1]), np.array([5.0, 2, 0]), np.array([1.0, 0, 0]), np.pi)
         np.testing.assert_allclose(q, [5, 2, -1], atol=1e-12)
+
+
+class InstalledParts(unittest.TestCase):
+    """The smooth body takes a part from its installed rigid replacement."""
+
+    def test_read_back_what_the_rigid_writer_wrote_in_the_bind_pose(self):
+        import sculpt_chris as sc
+        V = np.array([[0, 0, 0], [10, 0, 0], [0, 10, 0], [0, 0, 10]], float)
+        F = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+        uv = np.random.default_rng(0).random((4, 3, 2))
+        h = dict(V_local=V, N_local=p.vertex_normals(V, F), F=F, corner_uv=uv, face_elem=np.array([0, 0, 1, 1]))
+        R = np.stack([np.eye(3), np.array([[0, -1.0, 0], [1, 0, 0], [0, 0, 1]])])
+        T = np.array([[0, 0, 0], [5.0, 6, 7]])
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x_00000000.r1mesh"
+            sc.write_r1mesh(h, path, elements=2)
+            m = p.installed_part_mesh(None, 1, R, T, path, [(0, None, 1), (0, None, 1), (1, None, 0), (1, None, 0)])
+        self.assertEqual(len(m["F"]), 4)
+        np.testing.assert_array_equal(m["face_elem"], [0, 0, 1, 1])
+        np.testing.assert_array_equal(m["face_row"], [1, 1, 0, 0])
+        self.assertTrue((m["J"][:, 0] == 1).all() and np.allclose(m["W"][:, 0], 1))
+        # each face keeps its corners' positions (bind pose) and UVs, outward
+        bind = V @ R[1].T + T[1]
+        for k in range(4):
+            got = sorted(map(tuple, np.round(m["V"][m["F"][k]], 4)))
+            self.assertIn(got, [sorted(map(tuple, np.round(bind[f], 4))) for f in F])
+        vol = np.einsum("ij,ij->i", m["V"][m["F"][:, 0]] - bind.mean(0),
+                        np.cross(m["V"][m["F"][:, 1]] - bind.mean(0), m["V"][m["F"][:, 2]] - bind.mean(0))).sum()
+        self.assertGreater(vol, 0)
+        self.assertEqual(sorted(np.round(m["corner_uv"].reshape(-1, 2), 4).tolist()),
+                         sorted(np.round(uv.reshape(-1, 2), 4).tolist()))
+
+    def test_a_bad_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.r1mesh"
+            path.write_bytes(b"R1MESH02" + bytes(8))
+            with self.assertRaises(ValueError):
+                p.read_r1mesh(path)
 
 
 class TextureSeams(unittest.TestCase):

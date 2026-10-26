@@ -457,6 +457,51 @@ def recolour(procedural, colour, filled):
     return np.clip(procedural * (target / mean), 0, 255)
 
 
+def fade_alpha_at_polygon_edge(alpha, outline, feather=12.0):
+    """Bring an art-cutout's alpha to zero at its actual mesh boundary.
+
+    ``outline`` is in image UV coordinates (origin at the top left). A
+    rectangular texture edge is insufficient for an irregular floor mark:
+    the renderer clips to the polygon and otherwise exposes a hard line where
+    the photographed colour still has coverage.
+    """
+    if len(outline) < 3 or not np.isfinite(feather) or feather <= 0:
+        raise ValueError("alpha outline needs at least three points and a positive feather")
+    height, width = alpha.shape
+    yy, xx = np.mgrid[:height, :width].astype(np.float32)
+    xx += 0.5
+    yy += 0.5
+    edge_distance = np.full(alpha.shape, np.inf, np.float32)
+    points = [(float(u) * width, float(v) * height) for u, v in outline]
+    for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1]):
+        dx, dy = bx - ax, by - ay
+        length_sq = dx * dx + dy * dy
+        if length_sq <= 0:
+            continue
+        along = np.clip(((xx - ax) * dx + (yy - ay) * dy) / length_sq, 0, 1)
+        distance = np.hypot(xx - (ax + along * dx), yy - (ay + along * dy))
+        np.minimum(edge_distance, distance, out=edge_distance)
+    fade = np.clip(edge_distance / feather, 0, 1)
+    fade *= fade * (3 - 2 * fade)
+    return np.uint8(np.round(alpha.astype(np.float32) * fade))
+
+
+def red_chroma_coverage(colour, mode):
+    """Keep a photographed blood mark while dropping its surrounding surface."""
+    red, green, blue = (colour[..., i] for i in range(3))
+    excess = red - np.maximum(green, blue)
+    if mode == "red_chroma":
+        # Carpet and other cool backings: preserve the original mask exactly.
+        return np.clip((excess - 3.0) / 24.0, 0.0, 1.0)
+    if mode == "red_chroma_wall":
+        # Ochre plaster has a small red excess even where it is unstained.
+        # Require the red excess to be a substantial fraction of the pixel.
+        relative = excess / np.maximum(red, 1.0)
+        return (np.clip((relative - 0.30) / 0.20, 0.0, 1.0)
+                * np.clip((excess - 12.0) / 16.0, 0.0, 1.0))
+    raise ValueError(f"unknown art alpha mask: {mode}")
+
+
 def paint(out, leaves, mesh_lines, cameras_of, art_of):
     """Overwrite each leaf's texture in `out` with its rectified art.
 
@@ -497,7 +542,21 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)
         result = np.where(filled[..., None], colour, base)
-        Image.fromarray(np.clip(result, 0, 255).astype(np.uint8)).save(path)
+        picture = Image.fromarray(np.clip(result, 0, 255).astype(np.uint8))
+        alpha_mask = leaf.get("alpha_mask")
+        if alpha_mask:
+            # The feather follows the source's chroma falloff, then removes
+            # hard sampling edges. The wall mode is stricter than the carpet
+            # mode because warm plaster is itself red-brown.
+            coverage = red_chroma_coverage(result, alpha_mask) * filled
+            mask = Image.fromarray(np.uint8(np.round(coverage * 255)))
+            picture = picture.convert("RGBA")
+            mask = np.asarray(mask.filter(ImageFilter.GaussianBlur(2)))
+            if leaf.get("alpha_outline"):
+                mask = fade_alpha_at_polygon_edge(
+                    mask, leaf["alpha_outline"], leaf.get("alpha_feather", 12.0))
+            picture.putalpha(Image.fromarray(mask))
+        picture.save(path)
         shares[leaf["material"]] = share
     # A door no camera shows usably (black in the art, or behind a column)
     # takes the picture of a door of its kind that one does.

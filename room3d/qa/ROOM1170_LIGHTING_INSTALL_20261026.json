@@ -1,0 +1,124 @@
+{
+ "status": "installed by owner claude-1170 after native review; main 80ffb4b7",
+ "room": "ROOM1170/ROOM1171",
+ "profile": "room3d/lighting/ROOM1170.toml",
+ "profile_sha256": "b6a2c74169d79a3167095c03df2c15fdfad7abd8ddf614af2b51d1b6b3d3d851",
+ "sources": 13,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room1170.lights": "76e4d0b916a7a3bb63442d2d183bb41f41c4d92885d088250c7d4b438d5aa86c",
+  "build/room3d-playtest/mods/Stage1/room1170.lighting.json": "6de820f9bdd443515ca3a3b4181b5a7879b8a32426d2ed3a2edfd90842c56294",
+  "build/room3d-playtest/mods/Stage1/room1171.lights": "76e4d0b916a7a3bb63442d2d183bb41f41c4d92885d088250c7d4b438d5aa86c",
+  "build/room3d-playtest/mods/Stage1/room1171.lighting.json": "6de820f9bdd443515ca3a3b4181b5a7879b8a32426d2ed3a2edfd90842c56294",
+  "build/room3d-playtest/lighting-cache/room-v1-d8753ca1-c4caee3c.bin": "f623bd81b99e3311c9959afc57d179cf1a46f1370e142c62c3a7f8cc2d2c26ca"
+ },
+ "owner_obj_sha256": "0364734507f6b7c4220f4f89b307501a8febe73bcca2288e0bb56094968f8c46",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "23/23",
+   "final_presented": "p50 16.56 p95 18.07 p99 18.16 max 18.77, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "23/23",
+   "final_presented": "p50 16.60 p95 18.11 p99 18.35 max 19.18, over25ms 0/121"
+  },
+  "note": "settled 121-frame windows, same play exe, gpu.lock held"
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    33.6,
+    25.2,
+    13.4
+   ],
+   "original": [
+    65.3,
+    51.6,
+    26.9
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    75.7,
+    59.1,
+    32.7
+   ],
+   "original": [
+    58.3,
+    44.7,
+    24.0
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    73.5,
+    57.2,
+    32.3
+   ],
+   "original": [
+    65.9,
+    50.9,
+    26.9
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    72.9,
+    57.0,
+    31.9
+   ],
+   "original": [
+    70.0,
+    53.8,
+    28.2
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    34.4,
+    25.3,
+    13.9
+   ],
+   "original": [
+    66.8,
+    51.1,
+    26.4
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    42.1,
+    33.3,
+    17.0
+   ],
+   "original": [
+    66.4,
+    53.5,
+    28.5
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    38.3,
+    29.9,
+    14.1
+   ],
+   "original": [
+    53.4,
+    44.3,
+    22.8
+   ]
+  }
+ ],
+ "walks": "lightwalk Chris and Jill over ROOM1170 and ROOM6170: modern 42/42 each, 0 findings, 0 void frames; fixed pass blocks one waypoint per walk (walker's straight line across the original central-wall collision block); frames scanned for haze and spot-viewed, then pruned.",
+ "review": "Chris/Jill native lit reviews of cams 0-6 viewed at full size (t3/t4): warm plaster, spot pools on all seven paintings, lit frescoes, soft rod/can shadows, no bands, leaks or black corners. Post-install play-folder smoke: Chris ROOM1170 and Jill ROOM6171 23/23, 13 lights, cached=1, settled max 18.08/18.07 ms, 0/121 over 25 ms.",
+ "limits": "Fresco pictures are 1024 px rectified from the art (soft at close range); the west dome's unseen half mirrors the seen half. Native fixed-view captures frame the modern camera behind the actor, so per-camera means are not a like-for-like art comparison."
+}

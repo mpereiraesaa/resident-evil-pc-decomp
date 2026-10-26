@@ -211,3 +211,13 @@ streamed with zero failures. The last settled 121-frame window ran at p95
 18.49 ms, max 19.99 ms, zero frames over 25 ms. Earlier windows include
 capture, room preparation and pacing stalls. A capture-free paired walk is
 still required for the frame-tick gate; the V7 room is not published.
+
+Both V7 geometry audits and both paint audits now report 30 objects with
+zero failures. The paired Jill ROOM60D0 native close-view run loaded the
+matching 5,936-triangle return mesh (`012225af` OBJ prefix) and completed all
+six commands. Two reviewed Jill views show the same walls, niche and warm,
+subdued actor response as the Chris run. Cold lighting preparation took
+2.461 s and the four full textures streamed with zero failures. The last
+window, still affected by this short capture sequence's pacing, measured
+p95 24.12 ms and max 25.49 ms (2/121 above 25 ms); it is not a settled
+capture-free performance measurement. Paired QA walks are next.

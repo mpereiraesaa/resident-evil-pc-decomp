@@ -23,7 +23,8 @@ def face_chart(points):
     return origin, axes, projected.min(0), np.maximum(np.ptp(projected, axis=0), 1e-10)
 
 
-def load_obj(path, camera_index, only_groups=None, only_materials=None, with_face_charts=False):
+def load_obj(path, camera_index, only_groups=None, only_materials=None,
+             with_face_charts=False, with_sampler=False):
     vertices, uvs, triangles, materials = [], [], [], {}
     charts = []
     hidden = set()
@@ -46,7 +47,7 @@ def load_obj(path, camera_index, only_groups=None, only_materials=None, with_fac
                 if not m:
                     continue
                 if m[0] == "newmtl":
-                    current = materials.setdefault(m[1], [np.ones(3), None])
+                    current = materials.setdefault(m[1], [np.ones(3), None, False])
                 elif m[0] == "Kd" and current is not None:
                     current[0] = np.array(m[1:4], dtype=float)
                 elif m[0] == "map_Kd" and current is not None:
@@ -56,6 +57,8 @@ def load_obj(path, camera_index, only_groups=None, only_materials=None, with_fac
                         )
                         / 255.0
                     )
+                elif m[0] == "re1_sampler" and current is not None:
+                    current[2] = len(m) > 1 and m[1] == "linear_wrap"
         elif kind == "v":
             v = list(map(float, args))
             vertices.append(v[:3] + (v[3:6] if len(v) >= 6 else [1, 1, 1]))
@@ -84,6 +87,9 @@ def load_obj(path, camera_index, only_groups=None, only_materials=None, with_fac
                 triangles.append((np.array([face[0], face[i], face[i + 1]]), material))
                 if with_face_charts:
                     charts.append(chart)
+    if not with_sampler:
+        # Keep the two-field material contract used by reconstruction tools.
+        materials = {name: values[:2] for name, values in materials.items()}
     return (triangles, materials, charts) if with_face_charts else (triangles, materials)
 
 
@@ -117,19 +123,29 @@ def clip_near(poly, near):
     return output
 
 
+def sample_texture(texture, uv, wrap):
+    """Nearest diagnostic sample with the MTL's runtime address mode."""
+    u = np.mod(uv[..., 0], 1) if wrap else np.clip(uv[..., 0], 0, 1)
+    v = np.mod(uv[..., 1], 1) if wrap else np.clip(uv[..., 1], 0, 1)
+    tx = np.rint(u * (texture.shape[1] - 1)).astype(int)
+    ty = np.rint((1 - v) * (texture.shape[0] - 1)).astype(int)
+    return texture[ty, tx]
+
+
 def render(path, camera, width=320, height=240, return_depth=False, only_groups=None, only_materials=None):
-    triangles, materials = load_obj(path, camera["index"], only_groups, only_materials)
+    triangles, materials = load_obj(path, camera["index"], only_groups,
+                                    only_materials, with_sampler=True)
     basis = camera_basis(camera)
     focal = camera["fov"]
     if focal <= 0:
         raise ValueError("Nonpositive focal length")
     pixels = np.zeros((height, width, 3), dtype=float)
     depth = np.full((height, width), np.inf)
-    default_material = (np.ones(3), None)
+    default_material = (np.ones(3), None, False)
     for triangle, name in triangles:
         triangle[:, :3] = (triangle[:, :3] - camera["origin"]) @ basis.T
         polygon = clip_near(triangle, max(1, focal * 2))
-        kd, texture = materials.get(name, default_material)
+        kd, texture, wrap = materials.get(name, default_material)
         for i in range(1, len(polygon) - 1):
             t = np.array([polygon[0], polygon[i], polygon[i + 1]])
             screen = t[:, :2] / t[:, 2:3] * focal
@@ -160,9 +176,7 @@ def render(path, camera, width=320, height=240, return_depth=False, only_groups=
             attrs = (reciprocal @ t[:, 3:]) / safe[..., None]
             color = attrs[..., 2:] * kd
             if texture is not None:
-                tx = np.clip(attrs[..., 0], 0, 1) * (texture.shape[1] - 1)
-                ty = np.clip(1 - attrs[..., 1], 0, 1) * (texture.shape[0] - 1)
-                color *= texture[np.rint(ty).astype(int), np.rint(tx).astype(int)]
+                color *= sample_texture(texture, attrs[..., :2], wrap)
             pixels[yy[update], xx[update]] = color[update]
             depth[yy[update], xx[update]] = z[update]
     image = Image.fromarray((np.clip(pixels, 0, 1) * 255).astype("uint8"))

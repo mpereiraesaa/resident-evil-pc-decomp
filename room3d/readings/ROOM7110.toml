@@ -95,8 +95,9 @@ ambient = [0.12, 0.12, 0.11]
 [[zone]]
 box = [1600, 1850, 3900, 13410]   # floor corners in camera 0
 
-# Paired with ROOM2110: the original slot-1 rectangle starts inside the
-# east wall's modern player clearance, so its visible door needs this reach.
+# The modern collision leaves the player's centre at x=3412 beside the
+# north-east door, short of the RDT's slot-1 x=3600 action rectangle.
+# Extend only modern interaction to the visible leaf's south edge.
 [[action_zone]]
 slot = 1
 x = 3200
@@ -218,6 +219,7 @@ art_camera = 2
 art_exclusive = true
 art_occlusion = false
 art_light = true
+art_alpha = "red_chroma"  # keep the stain, remove photographed dark plaster
 # RC2112 camera-2 pixels were ray-intersected with the east wall at x=3900.
 # A shaped leaf keeps this one-off mark while the surrounding wall stays 4K plaster.
 outline = [

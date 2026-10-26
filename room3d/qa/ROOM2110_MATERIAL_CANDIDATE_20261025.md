@@ -340,3 +340,14 @@ does not review the blood marks or the north door approach; manual poses
 remain necessary. Six full textures streamed per room with zero failures;
 the return reused the prepared lighting cache. The V3 lighting and final
 frame timing are still private candidates, not signed off.
+
+Five native manual poses at x=2900, z=3000/6000/9000/11500/10300 on the V3
+mesh completed 16/16 scenario commands; the inspect logs kept each requested
+position. The runner and door remain solid, but the east-wall blood cutout
+near z=10300 is visibly wrong from the modern camera: the red stain carries
+a large dark grey wedge of its photographed wall to the polygon edge. The
+source mark in RC2111 is a smaller, feathered red patch. This is a source-fit
+blocker despite V3's zero paint-audit failures. Both readings now trial
+`art_alpha = "red_chroma"` on that cutout, using the same runtime alpha path
+that passed for the eight floor spots. Its paired rebuild and native result
+remain pending; V3 is not accepted or installed.

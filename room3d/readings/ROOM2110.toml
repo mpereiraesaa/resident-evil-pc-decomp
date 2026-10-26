@@ -218,6 +218,7 @@ art_camera = 2
 art_exclusive = true
 art_occlusion = false
 art_light = true
+art_alpha = "red_chroma"  # keep the stain, remove photographed dark plaster
 # RC2112 camera-2 pixels were ray-intersected with the east wall at x=3900.
 # A shaped leaf keeps this one-off mark while the surrounding wall stays 4K plaster.
 outline = [

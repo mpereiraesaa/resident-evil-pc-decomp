@@ -148,13 +148,50 @@ scenarios were then pruned (~857 MB); their two reviewed PNGs and result JSONs
 remain in `build/2110-blood-study/native-alpha-evidence/` until this room's
 visual gate is settled.
 
-The residual low-oblique seam has a measurable cause in the current V alpha
+The residual low-oblique seam had a measurable cause in the earlier V alpha
 maps. Sampling each of the eight exported `flatart-2..9.png` textures along
 its **actual polygon edge** finds maximum alpha from 70 to 255/255, even
 though the chroma mask fades around the red spots. A prototype polygon-edge
-fade from isolated tool branch `room3d/2110-alpha-tool` (`826fe912`) reduces
+fade from isolated tool branch `room3d/2110-alpha-tool` (`826fe912`) reduced
 the sampled maxima to 0–2/255 on those same maps without changing the mesh
-or centre coverage. The 201 focused tool tests pass. This is source evidence,
-not an updated room export: the revised tool must pass the full suite and
-Windows build, reach main, then rebuild both rooms and receive a new native
-free-camera review before the seam can be marked fixed.
+or centre coverage. The 201 focused tool tests passed. That prototype was
+source evidence; the published tool and paired re-export are recorded below.
+
+### Re-export after the polygon-edge tool reached main
+
+The opt-in tool is on main at `371bfa36`. Its exact publication branch passed
+1073 Python tests (two skipped), the Windows cross build, and the platform
+boundary check. The paired private re-exports under
+`build/2110-blood-study/alpha-edge/room2110` and `room7110` each have 6,446
+triangles, 12,790 vertices, 24 audited objects and 6 cold-load `.r1p`
+companions. The geometry body is identical across the pair after the title
+and MTL header, and all eight spot PNGs are byte-identical. Both geometry
+audits report 0 failing objects and both paint audits report 0 failing objects.
+No main room commit or play-folder install was made.
+
+Sampling 1,025 points on every edge of each **expanded mesh polygon**, at the
+exported texture's resolution, gives these old-to-new maximum alpha values
+(`flatart-2` through `-9`, out of 255): 70→0, 255→2, 74→1, 231→1, 76→1,
+132→1, 201→1, 87→1. Each new spot still reaches 255 alpha at its centre.
+Thus the generated texture no longer presents an opaque cut boundary; the
+mesh and its source placement are unchanged.
+
+The new Chris native scenario ran 9/9 commands with the exact unchanged OBJ
+SHA-256 `94dc4295022a02a34353f30641eb3046ca93fcfe09cd5f756400f7a525c4d078`
+and exe SHA-256 `219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684`.
+It loaded two lights, showed 17 cold 512 px previews in 133.7 ms, finished the
+background-light preparation in 1,710.5 ms, and streamed six full textures
+with zero failures and 6.67 ms maximum upload tick. A late profile window
+reported 60.1 fps, p95 17.96 ms and max 32.87 ms; the capture and test
+commands mean this is not a settled walk-frame bound. The two native pictures
+show spots blending into the runner without the former tan patches, but the
+actor still covers part of the near edge. No fatal Wine exception was logged.
+
+Unobstructed software-renderer views at a long low angle and at eye
+`(2800,-350,11000)` looking to `(3000,-10,11800)` were checked at 854×480.
+The close spot has a smooth edge with no visible polygon boundary. The new
+and old close renders differ at 6,323 pixels (585 by more than 5/255, maximum
+channel difference 27); this confirms the new alpha is present in the QA
+renderer but does not substitute for an unobstructed native camera. Remaining
+room work includes the arched wood tracery/source fit, complete orbit review,
+Chris/Jill room walks, lighting sign-off and settled frame pacing.

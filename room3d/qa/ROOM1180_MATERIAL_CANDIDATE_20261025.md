@@ -231,3 +231,17 @@ was reverted in the authored profile to the prior `[5600,-650,4650]`,
 intensity 0.95, range 3200. The earlier waypoint colour anomaly still needs
 a controlled replay; this A/B neither explains nor clears it. The trial
 exports/caches remain ignored QA evidence, not an install or sign-off.
+
+The long route already provides the missing camera control. At ROOM1180
+modern waypoint 14, the player remains near `(6352,0,5261)` at angle `3076`
+while the QA driver takes four views. Views `v0`–`v2` show red hair and a pale
+vest; `v3` shows dark hair and vest. The log keeps RDT camera `1` and the
+same two-light room rig throughout, while the modern camera moves from about
+`(3998,-2987,4539)`/`(6439,-2987,2878)` to `(5747,-2987,7648)`. The
+isolated four-yaw scenario also used the same executable, OBJ and baseline
+`.lights` hashes, but its modern camera stayed near `(5732,-2987,7565)`;
+it changed actor yaw, not the camera view. That is why it did not reproduce
+the red/pale result. This narrows the remaining issue to the modern view of
+the actor under the RDT/TMD light setup, rather than the new room bounce.
+It is a cross-room actor-light review item; changing ROOM1180's wall lamp or
+bounce to compensate would darken the item box without fixing the view.

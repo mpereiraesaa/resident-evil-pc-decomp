@@ -328,3 +328,15 @@ yaw 0. The retry completed 7/7 commands. Thus the modern north-door action
 is verified for Chris in Stage 2 and Jill in Stage 7; the first Jill attempt
 was a transient picker failure. Full visual orbit, paired walks, lighting and
 settled timing remain open.
+
+The staged V3 lit QA walk then completed for Chris and Jill over ROOM2110
+and ROOM7110. Each character reached the planner's single waypoint in each
+room under both fixed and modern cameras: zero blocks, divergence, mesh
+findings or void frames. Four contact sheets were reviewed; the lamp pool,
+runner, wall relief and actor response have no visible leak at the midpoint.
+The planner's clearance covers the narrow corridor at every coarse grid
+point, so its small-room fallback selects one central stop only. This walk
+does not review the blood marks or the north door approach; manual poses
+remain necessary. Six full textures streamed per room with zero failures;
+the return reused the prepared lighting cache. The V3 lighting and final
+frame timing are still private candidates, not signed off.

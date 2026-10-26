@@ -293,3 +293,29 @@ whether the interaction answers. If the edge fails, add a narrow
 `[[action_zone]]` adjustment for slot 1 rather than changing the RDT's lock
 or destination. The corridor route should also cover centreline stops near
 `z=3000, 6000, 9000, 12000`, both characters and the Stage 7 return.
+
+### Native north-door action and modern-only reach trial
+
+With the exact V3 mesh (`886d2fe2...`), the first Chris test placed him at
+`(3650,0,12100)` facing yaw 1024. Collision moved his centre to x=3412,
+outside the original slot-1 action rectangle's x=3600 start. Enter did not
+open the door. The pre-action capture shows the dark, recessed leaf and brass
+lever without photographed floor or plaster on the leaf; the right wall's
+one-off red smear is visible and remains a separate source-fit review item.
+
+Both readings now specify a modern-only slot-1 zone at x=3200..5600,
+z=11350..14000. It leaves the original fixed-camera action rectangle,
+destination, type and lock untouched. A private `.layout` trial from that
+reading loaded with log `1 modern-only action zone(s) available` and
+`action slot 1 moved`. The identical Chris position and Enter then produced
+`[roomtrans] ... source=2:11 destination=12`, followed by ROOM2120 at the
+original RDT arrival `(19600,0,27000)` yaw 0. The scenario finished 7/7
+commands; its `passed` result alone is a transport check, while those logs
+prove the actual door action. No geometry changed and nothing was installed.
+
+The paired Jill Stage-7 test never reached ROOM7110: the debug-menu harness
+stopped at `await_picker` after its initial room-06 menu opened and timed out
+at 220 s, with 0/7 scenario commands. It is inconclusive for the return
+door. The Stage-7 RDT has the same slot-1 record; return reachability still
+needs a successful runtime check. The room's full orbit, lighting and
+capture-free timing gates remain open.

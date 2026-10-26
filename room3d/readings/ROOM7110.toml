@@ -95,6 +95,16 @@ ambient = [0.12, 0.12, 0.11]
 [[zone]]
 box = [1600, 1850, 3900, 13410]   # floor corners in camera 0
 
+# Paired with ROOM2110: the original slot-1 rectangle starts inside the
+# east wall's modern player clearance, so its visible door needs this reach.
+[[action_zone]]
+slot = 1
+x = 3200
+z = 11350
+width = 2400
+depth = 2650
+modern_only = true
+
 [[door]]            # west wall at the south end (camera 0, right)
 wall = "west"
 span = [2050, 3350]

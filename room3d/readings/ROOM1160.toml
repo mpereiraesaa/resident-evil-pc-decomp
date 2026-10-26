@@ -254,13 +254,14 @@ back_top = 1150
 back_ends = 1150
 arms = []
 cushion = 1600
-[[object]]          # pale round stand in the south-east corner (circle 5)
-kind = "cylinder"
+[[object]]          # RC1161: turned pedestal, broad dish top, narrow stem, flared foot
+kind = "lathe"
 at = [10350, 2400]
-radius = 180
-top = -1100
+# The art's top is about three times the stem's width; the radius-340 dish
+# stays inside the east wall (x=10713) and supports the ewer at y=-1100.
+profile = [[220, 0], [255, -20], [270, -60], [245, -90], [155, -150], [95, -230], [88, -650], [105, -760], [160, -820], [125, -870], [100, -950], [150, -1020], [310, -1060], [340, -1085], [335, -1100]]
 material = "stone"
-segments = 24
+segments = 32
 [[object]]          # small silver ewer on it, source camera 1
 kind = "lathe"
 at = [10350, 2400]

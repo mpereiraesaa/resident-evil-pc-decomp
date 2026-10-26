@@ -195,3 +195,6 @@ channel difference 27); this confirms the new alpha is present in the QA
 renderer but does not substitute for an unobstructed native camera. Remaining
 room work includes the arched wood tracery/source fit, complete orbit review,
 Chris/Jill room walks, lighting sign-off and settled frame pacing.
+The superseded `alpha-spots` pair and the 418 MB duplicate native fixture were
+pruned after this review; two native PNGs and its result JSON remain in
+`build/2110-blood-study/native-alpha-evidence/` for the next visual review.

@@ -373,6 +373,8 @@ class BuilderKindTests(unittest.TestCase):
         _, mesh = self.build('[[arcade]]\naxis = "z"\nline = 3000\ncolumns = [4000, 5200]\nspring = -4800\n'
                              'top = -5500\nbase = -3700\nradius = 200\nsquare = "pier"\nmaterial = "stone.pier"\n'
                              '[materials]\n"stone.pier" = [0.7, 0.7, 0.66]\n')
+        self.assertIn('# obj arcade.0.column0 pier', mesh.lines)
+        self.assertIn('# obj arcade.0.column1 pier', mesh.lines)
         verts, material, ys = [], None, []
         for line in mesh.lines:
             if line.startswith('v '):
@@ -384,6 +386,13 @@ class BuilderKindTests(unittest.TestCase):
         self.assertTrue(ys)
         self.assertEqual(max(ys), -3700)   # nothing reaches down to the floor
         self.assertEqual(min(ys), -5500)
+
+    def test_round_arcade_column_keeps_round_audit_kind(self):
+        _, mesh = self.build('[[arcade]]\naxis = "z"\nline = 3000\ncolumns = [4000, 5200]\nspring = -4800\n'
+                             'top = -5500\nbase = -3700\nradius = 200\nmaterial = "stone.pier"\n'
+                             '[materials]\n"stone.pier" = [0.7, 0.7, 0.66]\n')
+        self.assertIn('# obj arcade.0.column0 column', mesh.lines)
+        self.assertIn('# obj arcade.0.column1 column', mesh.lines)
 
     def test_vertical_exemplar_preserves_camera_plane(self):
         builder, _ = self.build('[[exemplar]]\nmaterial = "rock"\ncamera = 2\n'

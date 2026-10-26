@@ -221,3 +221,10 @@ with 0 failing; both paint audits report 27 objects with 0 failing. The
 crossbar's initially open underside was closed before those final audits.
 The complete orbit, unobstructed native blood-edge check, paired walks,
 lighting and settled performance remain open. No main room merge or install.
+
+After the fit commit, the ROOM2110 orbit renderer generated 275 poses across
+all 27 objects at `build/qa/2110-review-v2/orbit-all`. The shelf contact sheets
+and all three fixed-camera previews were checked; the camera-2 blood placement
+was compared with `RC2112.webp`. The full-size orbit images have not all been
+reviewed, so the orbit gate remains open. The duplicate shelf-only orbit
+scratch was removed after the full set was generated.

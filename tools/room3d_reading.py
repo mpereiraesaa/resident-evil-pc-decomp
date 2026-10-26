@@ -2519,7 +2519,9 @@ class Builder:
             thick = arc.get("thickness", 300)
             pedestals = arc.get("pedestals", {})
             for k, c in enumerate(cols):
-                self.mark(f"{label}.column{k}", "column")
+                # The audit's column kind is round.  A deliberately square
+                # arcade pier must not be measured as a four-sided cylinder.
+                self.mark(f"{label}.column{k}", "pier" if arc.get("square") else "column")
                 ped = pedestals.get(str(c)) if isinstance(pedestals, dict) else None
                 ped = ped or arc.get("pedestal")      # every column on a pedestal (the hall's)
                 # A great column on a pedestal may rise past the springing to
@@ -3028,6 +3030,14 @@ class Builder:
                 y = floor - o.get("lift", 16)
                 face = self._art_leaf((x0, y, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0,
                                       o, o.get("material", "carpet"))
+                if o.get("art_alpha"):
+                    # Image row zero is v=1; the mesh ends at this polygon,
+                    # not at its rectangular UV frame. Fade alpha to zero at
+                    # the actual cut edge so an oblique view cannot reveal it.
+                    self.door_leaves[-1]["alpha_outline"] = [
+                        ((x - x0) / (x1 - x0), 1.0 - (z - z0) / (z1 - z0))
+                        for x, z in outline
+                    ]
                 for i, j, k in ear_clip(outline):
                     pts = [(outline[m][0], y, outline[m][1]) for m in (i, j, k)]
                     cx = sum(p[0] for p in pts) / 3
@@ -4773,6 +4783,14 @@ def build_reading(path, rdt, out, originals=None):
             with Image.open(out / entry["map"]) as im:
                 if im.width * im.height > 4096 * 4096:
                     raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
+    # The runtime can present source-keyed 512px previews on a cold install
+    # while full 4K materials stream in the background. Reused map names only
+    # need one companion. Small maps already decode quickly in the loader.
+    from room3d_texture_preview import write_preview_companion
+    for texture_name in {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
+        picture = out / texture_name
+        if picture.exists():
+            write_preview_companion(picture)
     (out / f"{name}.obj").write_text("\n".join(lines) + "\n", encoding="ascii")
     size = (out / f"{name}.obj").stat().st_size
     print(f"{out / (name + '.obj')}: {mesh.triangles} triangles, {vertex_count} vertices, {size} bytes")

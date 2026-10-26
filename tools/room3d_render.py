@@ -619,7 +619,9 @@ out vec4 fragment;
 void main() {
     if (shell > 0.5 && dot(normal, eye - world) < 0.0) discard;
     vec4 texel = texture(tex, vec2(uv.x, 1.0 - uv.y));
-    if (material_dissolve == 1 && texel.a * color.a <= 0.01) discard;
+    // Source-ID diagnostics include even a fully dissolved material. Only
+    // holes in the image itself have no cutout surface to identify.
+    if (material_dissolve == 1 && texel.a <= 0.01) discard;
     if (mode == 3) {
         if (alpha_blend == 1 && material_dissolve == 0) discard;
         float m = mat + 1.0;

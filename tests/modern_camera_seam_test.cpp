@@ -15,6 +15,9 @@ static bool floorAvailable=false;
 static bool bodyWall=false;
 bool ModernStairs_CameraGuideHeight(float* y){if(!guideAvailable)return false;*y=guideY;return true;}
 bool ModernAim_Active(){return false;}
+RDT* g_RdtPointer=nullptr;     // no authored shots: the cutscene camera stays out
+Entity g_EnemiesList[30]={};
+namespace LipSync{const void* Speaker(){return nullptr;}}
 bool Room3D_MeshAvailable(){return true;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int){
     if(bodyWall && o[1]>-3500 && d[1]<-.05f && d[0]<-.7f)return limit*.5f;

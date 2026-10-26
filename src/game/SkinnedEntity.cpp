@@ -83,29 +83,35 @@ int LoadAsset(const std::string& stem)
     a.stem = stem;
     char magic[8];
     unsigned int subCount = 0, virtualCount = 0;
-    bool ok = Read(f, magic, 8) && (memcmp(magic, "R1SKIN01", 8) == 0 || memcmp(magic, "R1SKIN02", 8) == 0);
-    const bool v2 = ok && magic[7] == '2';
+    bool ok = Read(f, magic, 8) && memcmp(magic, "R1SKIN0", 7) == 0 && magic[7] >= '1' && magic[7] <= '3';
+    const int version = ok ? magic[7] - '0' : 0;
     ok = ok && Read(f, &a.joints) && Read(f, &a.tableOffset) && Read(f, &subCount) &&
-         (!v2 || Read(f, &virtualCount)) &&
-         a.joints > 0 && virtualCount <= 4 && a.joints + virtualCount <= (unsigned)kMaxJoints &&
-         subCount > 0 && subCount <= 16;
+         (version < 2 || Read(f, &virtualCount)) &&
+         a.joints > 0 && virtualCount <= 8 && a.joints + virtualCount <= (unsigned)kMaxJoints &&
+         subCount > 0 && subCount <= 64;   // smooth bodies: a submesh per part and face piece
     const unsigned int bones = a.joints + virtualCount;
     for (unsigned int j = 0; ok && j < bones; ++j) {
         ok = Read(f, a.bindToLocal[j], 12);
         for (int k = 0; ok && k < 12; ++k) ok = std::isfinite(a.bindToLocal[j][k]);
     }
-    // R1SKIN02: per virtual joint u32 parent, u32 kind, pivot[3], axis[3]
+    // R1SKIN02: per virtual joint u32 parent, u32 kind, pivot[3], axis[3];
+    // R1SKIN03 adds aux[3]
     for (unsigned int k = 0; ok && k < virtualCount; ++k) {
         unsigned int parent = 0, kind = 0;
-        SkinnedVirtualJoint v;
+        SkinnedVirtualJoint v = {};
         ok = Read(f, &parent) && Read(f, &kind) && Read(f, v.pivot, 3) && Read(f, v.axis, 3) &&
-             parent < a.joints && kind == kSkinVirtualJaw;
-        for (int c = 0; ok && c < 3; ++c) ok = std::isfinite(v.pivot[c]) && std::isfinite(v.axis[c]);
+             (version < 3 || Read(f, v.aux, 3)) &&
+             parent < a.joints + k && kind >= kSkinVirtualJaw && kind <= kSkinVirtualCurtain;
+        for (int c = 0; ok && c < 3; ++c)
+            ok = std::isfinite(v.pivot[c]) && std::isfinite(v.axis[c]) && std::isfinite(v.aux[c]);
+        // a blink needs its closing angle (R1SKIN03)
+        ok = ok && (kind != kSkinVirtualLids || (v.aux[0] > 0.0f && v.aux[0] < 3.2f));
         if (!ok) break;
         const float n = sqrtf(v.axis[0] * v.axis[0] + v.axis[1] * v.axis[1] + v.axis[2] * v.axis[2]);
         ok = n > 0.5f && n < 1.5f;
         for (int c = 0; c < 3; ++c) v.axis[c] /= n;
         v.parent = (int)parent;
+        v.root = parent < a.joints ? (int)parent : a.virtuals[parent - a.joints].root;
         v.kind = (int)kind;
         a.virtuals.push_back(v);
     }
@@ -243,14 +249,41 @@ void SkinnedEntity_Bone(const float* view, const float* L, float* out)
         }
 }
 
-void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float angle, float* out)
+int SkinnedEntity_FindVirtual(int asset, int kind)
 {
-    // M = T(pivot) * R(axis, angle) * T(-pivot) in the parent's local space
-    const float c = cosf(angle), s = sinf(angle), t = 1.0f - c;
+    const std::vector<SkinnedVirtualJoint>& v = g_assets[asset].virtuals;
+    for (size_t k = 0; k < v.size(); ++k)
+        if (v[k].kind == kind) return (int)k;
+    return -1;
+}
+
+void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parentView, float amount, float* out,
+                               float amount2)
+{
+    // M = T(pivot) * R * T(-pivot) in the parent's local space, R a turn
+    // about the axis or (the lips, the curtains) a stretch along it, then
+    // the lips' slide
     const float x = v.axis[0], y = v.axis[1], z = v.axis[2];
-    const float R[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},
-                           {t * x * y + s * z, t * y * y + c, t * y * z - s * x},
-                           {t * x * z - s * y, t * y * z + s * x, t * z * z + c}};
+    float slide[3] = {0.0f, 0.0f, 0.0f};
+    if (v.kind == kSkinVirtualLids) amount *= v.aux[0];
+    if (v.kind == kSkinVirtualLips)
+        for (int c = 0; c < 3; ++c) slide[c] = v.aux[c] * amount2;
+    float R[3][3];
+    if (v.kind == kSkinVirtualLips || v.kind == kSkinVirtualCurtain) {
+        // the lips by 1 + amount; a curtain by its closure, and folded onto
+        // the pivot itself while open (a sliver along the lash line showed)
+        const bool open = v.kind == kSkinVirtualCurtain && amount < 0.02f;
+        const float by = v.kind == kSkinVirtualCurtain ? amount - 1.0f : amount;
+        const float a[3] = {x, y, z};
+        for (int r = 0; r < 3; ++r)
+            for (int k = 0; k < 3; ++k) R[r][k] = open ? 0.0f : (r == k ? 1.0f : 0.0f) + by * a[r] * a[k];
+    } else {
+        const float c = cosf(amount), s = sinf(amount), t = 1.0f - c;
+        const float T[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},
+                               {t * x * y + s * z, t * y * y + c, t * y * z - s * x},
+                               {t * x * z - s * y, t * y * z + s * x, t * z * z + c}};
+        memcpy(R, T, sizeof(R));
+    }
     float M[16] = {};              // column-major
     for (int r = 0; r < 3; ++r) {
         float rp = 0.0f;
@@ -258,7 +291,7 @@ void SkinnedEntity_VirtualView(const SkinnedVirtualJoint& v, const float* parent
             M[k * 4 + r] = R[r][k];
             rp += R[r][k] * v.pivot[k];
         }
-        M[12 + r] = v.pivot[r] - rp;
+        M[12 + r] = v.pivot[r] - rp + slide[r];
     }
     M[15] = 1.0f;
     for (int col = 0; col < 4; ++col)

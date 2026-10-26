@@ -22,6 +22,13 @@ int main(){
     assert(direct.atlas==original.shadowAtlas());
     for(size_t i=0;i<input.triangles.size();++i)for(int k=0;k<3;++k){auto c=direct.corners[i*3+k];assert(c.normal.y<-.999);assert(c.ao==original.ao(input.triangles[i].p[k],c.normal));}
     const BakeKey key=bakeKey(input);std::string path="/tmp/re1-bake-test-"+std::to_string(getpid())+".bin";
+    BakeInput shadowOff=input;shadowOff.frame.shape[0][3]=-1;
+    const BakeKey shadowOffKey=bakeKey(shadowOff);
+    assert(shadowOffKey.a!=key.a || shadowOffKey.b!=key.b);
+    Scene shadowOffScene;shadowOffScene.frame=shadowOff.frame;
+    shadowOffScene.geometry({{{-300,0,-300},{300,0,-300},{300,0,300}},{{-300,0,-300},{300,0,300},{-300,0,300}}});
+    auto clearAtlas=shadowOffScene.shadowAtlas();
+    assert(std::all_of(clearAtlas.begin(),clearAtlas.end(),[](unsigned char x){return x==255;}));
     writeBakeCache(path,key,direct);BakeResult cached;assert(readBakeCache(path,key,6,cached));
     assert(cached.cached && cached.atlas==direct.atlas);
     {std::ifstream small(path,std::ios::binary|std::ios::ate);assert(small.tellg()<1024*1024);}

@@ -98,6 +98,48 @@ def observations(log, room, stage=1, variant=0):
     }
 
 
+def character_selection_keys():
+    """Select Jill after the picker fade, then resume the normal F1/C loop.
+
+    CharacterSelection logs entry before loading assets and before state 1
+    accepts LEFT/RIGHT. A 100 ms RIGHT pulse can expire during that fade.
+    """
+    return [(39, 3000, 500), (13, 5500, 300)] + [
+        (key, 6500 + i * 1000 + offset, 150)
+        for i in range(60)
+        for key, offset in ((112, 0), (67, 500))
+    ]
+
+
+def observed_target_variant(log, stage, room):
+    """Return the character suffix the game sought for this target room.
+
+    A wrong character may report `no mesh at` because only the requested
+    variant is staged; waiting for a `loaded` line would miss that failure.
+    """
+    matches = re.findall(
+        rf"\[room3d\] (?:loaded|no mesh at) [^\n]*room{stage}{room:02x}([01])\.obj\b",
+        log, re.IGNORECASE)
+    return int(matches[-1]) if matches else None
+
+
+def controlled_start_room(log):
+    """The room where the gameplay test hook froze the opening event."""
+    match = re.search(
+        r"\[gameplay-test\] seq=0 op=control stage=(\d+) room=([0-9A-F]+)\b",
+        log)
+    return (int(match.group(1)), int(match.group(2), 16)) if match else None
+
+
+def direct_start_ready(log, stage, room, variant):
+    """A scenario can start directly in its target room without a menu move."""
+    if controlled_start_room(log) != (stage, room):
+        return False
+    observed = observations(log, room, stage, variant)
+    return (observed["mesh_loaded"] and bool(observed["room_events"])
+            and not any(observed["room_events"][-1][3:]))
+
+
 # Room counts of the debug menu's room-change tables per stage (DebugMenu.cpp
 # s_dbgStageRooms) and the rooms DebugRoomSelectable refuses. Navigation must
 # mirror the menu, not the RDT files on disk.
@@ -191,6 +233,9 @@ def install_room_fixture(mesh, mod, mesh_name):
                 if Path(texture).name!=texture or "\\" in texture:raise ValueError('Unsafe texture path')
                 target=material.stem+'-'+texture
                 shutil.copy2(mesh.parent/texture,mod/target)
+                companion=mesh.parent/(texture+'.r1p')
+                if companion.is_file():
+                    shutil.copy2(companion,mod/(target+'.r1p'))
                 entry='map_Kd '+target
             lines.append(entry)
         text='\n'.join(lines)+'\n';destination=mod/name
@@ -319,6 +364,13 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
             while time.monotonic() - start < timeout and process.poll() is None:
                 logpath = output / "re1_debug.log"
                 log = logpath.read_text(errors="replace") if logpath.exists() else ""
+                seen_variant = observed_target_variant(log, stage, target_room)
+                if seen_variant is not None and seen_variant != variant:
+                    requested = "Jill" if variant else "Chris"
+                    selected = "Jill" if seen_variant else "Chris"
+                    result["error"] = f"wrong character: requested {requested}, game selected {selected}"
+                    result["observed_variant"] = seen_variant
+                    break
                 # crash.log also records recoverable first-chance Wine
                 # exceptions. Wine's unhandled-fault report is the fatal gate.
                 wine_text = (output / "wine.log").read_text(errors="replace")
@@ -327,13 +379,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     result["fatal_exception"] = fatal.group(0)
                     break
                 if variant and not jill_chosen and "[CharSelection] Entered" in log:
-                    # RIGHT swaps to Jill once, then the same F1/C loop
-                    # confirms her and runs on through the opening.
-                    send_keys([(39, 100, 120)] + [
-                        (key, 1500 + i * 1000 + offset, 150)
-                        for i in range(60)
-                        for key, offset in [(112, 0), (67, 500)]
-                    ])
+                    send_keys(character_selection_keys())
                     jill_chosen = True
                 # The initial room trace can precede title/character selection.
                 # With fixture teardown enabled, wait for its actual gameplay
@@ -342,16 +388,23 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                               if env.get("RE1_GAMEPLAY_TEST_FILE") == "gameplay-command.txt"
                               else "[room3d-test] stage=1" in log)
                 if phase == "boot" and boot_ready:
-                    # During the opening event, C advances dialogue. F1 is
-                    # retried until the debug menu actually reports opening.
-                    send_keys(
-                        [
-                            (key, 100 + i * 1000 + offset, 150)
-                            for i in range(60)
-                            for key, offset in [(112, 0), (67, 500)]
-                        ]
-                    )
-                    phase = "await_debug_menu"
+                    if gameplay_driver is not None and controlled_start_room(log) == (stage, target_room):
+                        # Some scenarios start in the requested room. Clear
+                        # title keys and wait for its own mesh/room-stable
+                        # trace; no debug-menu placement is needed.
+                        send_keys([])
+                        phase = "await_direct_mesh"
+                    else:
+                        # During the opening event, C advances dialogue. F1
+                        # is retried until the debug menu reports opening.
+                        send_keys(
+                            [
+                                (key, 100 + i * 1000 + offset, 150)
+                                for i in range(60)
+                                for key, offset in [(112, 0), (67, 500)]
+                            ]
+                        )
+                        phase = "await_debug_menu"
                 if qa_capture_guard and phase != "interaction" and qa_room_pass_started(log, stage, target_room):
                     send_keys([])
                     phase = "interaction"
@@ -393,6 +446,9 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     send_keys(sequence)
                     phase = "await_mesh"
                 observed = observations(log, target_room, stage, variant)
+                if phase == "await_direct_mesh" and direct_start_ready(log, stage, target_room, variant):
+                    send_keys([])
+                    phase = "interaction"
                 ready = (
                     observed["mesh_loaded"]
                     and observed["room_events"]

@@ -1,0 +1,12 @@
+{
+  "status": "installed_verified",
+  "rooms": ["ROOM50E0", "ROOM50E1"],
+  "owner_obj_sha256": "9c6d5f8b7c1e3e599f69d119ac50207466e5796364f83f4e996b2866ced11979",
+  "lights_sha256_both_aliases": "a7901178eeca5e1e78877e877bdaf9492a525077d085fae82b52fea7dfa99d87",
+  "cache_file": "room-v1-16016534-3e706d85.bin",
+  "cache_sha256": "cf1309d71734611b8d9ddfbd4c503fcf886967405c97110585530eb9fdd8ac43",
+  "post_install_cache_hit": {"ROOM50E0": true, "ROOM50E1": true},
+  "backup": "build/room3d-playtest/backup-lighting-room50e0-20261025-2115",
+  "previous_lights_sha256_both_aliases": "2b6723ec5e155195aaee75983316064a0ee5508175edf5be29a87db821acaad8",
+  "validation": "38 focused lighting/deployment tests, platform boundary, Windows cross build, native Chris and Jill alias camera scenarios; see ROOM50E0_LAMP_REBIND_20261025.md"
+}

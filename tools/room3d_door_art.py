@@ -457,6 +457,35 @@ def recolour(procedural, colour, filled):
     return np.clip(procedural * (target / mean), 0, 255)
 
 
+def fade_alpha_at_polygon_edge(alpha, outline, feather=12.0):
+    """Bring an art-cutout's alpha to zero at its actual mesh boundary.
+
+    ``outline`` is in image UV coordinates (origin at the top left). A
+    rectangular texture edge is insufficient for an irregular floor mark:
+    the renderer clips to the polygon and otherwise exposes a hard line where
+    the photographed colour still has coverage.
+    """
+    if len(outline) < 3 or not np.isfinite(feather) or feather <= 0:
+        raise ValueError("alpha outline needs at least three points and a positive feather")
+    height, width = alpha.shape
+    yy, xx = np.mgrid[:height, :width].astype(np.float32)
+    xx += 0.5
+    yy += 0.5
+    edge_distance = np.full(alpha.shape, np.inf, np.float32)
+    points = [(float(u) * width, float(v) * height) for u, v in outline]
+    for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1]):
+        dx, dy = bx - ax, by - ay
+        length_sq = dx * dx + dy * dy
+        if length_sq <= 0:
+            continue
+        along = np.clip(((xx - ax) * dx + (yy - ay) * dy) / length_sq, 0, 1)
+        distance = np.hypot(xx - (ax + along * dx), yy - (ay + along * dy))
+        np.minimum(edge_distance, distance, out=edge_distance)
+    fade = np.clip(edge_distance / feather, 0, 1)
+    fade *= fade * (3 - 2 * fade)
+    return np.uint8(np.round(alpha.astype(np.float32) * fade))
+
+
 def paint(out, leaves, mesh_lines, cameras_of, art_of):
     """Overwrite each leaf's texture in `out` with its rectified art.
 
@@ -511,7 +540,10 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
             coverage = np.clip((excess - 3.0) / 24.0, 0.0, 1.0) * filled
             mask = Image.fromarray(np.uint8(np.round(coverage * 255)))
             picture = picture.convert("RGBA")
-            picture.putalpha(mask.filter(ImageFilter.GaussianBlur(2)))
+            mask = np.asarray(mask.filter(ImageFilter.GaussianBlur(2)))
+            if leaf.get("alpha_outline"):
+                mask = fade_alpha_at_polygon_edge(mask, leaf["alpha_outline"])
+            picture.putalpha(Image.fromarray(mask))
         picture.save(path)
         shares[leaf["material"]] = share
     # A door no camera shows usably (black in the art, or behind a column)

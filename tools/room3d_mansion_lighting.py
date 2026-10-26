@@ -214,7 +214,8 @@ def calibrate(profile, sources):
                    intensity=float(settings.get('intensity',source['strength']*settings['fixture_intensity'])),
                    radius=float(settings.get('radius',settings['fixture_radius'])),
                    flicker=float(settings.get('flicker',settings['fixture_flicker'])),
-                   phase=float(settings.get('phase',fixture_index*1.618)))
+                   phase=float(settings.get('phase',fixture_index*1.618)),
+                   static_shadow=settings.get('static_shadow',True))
         if kind=='window' and 'inward' in source and settings.get('spot',True):
             light['direction']=[source['inward'][0],settings.get('downward',.35),source['inward'][2]]
             light['cone']=settings.get('cone',.2)

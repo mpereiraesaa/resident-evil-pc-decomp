@@ -1752,6 +1752,10 @@ class Builder:
         opacity = self.palette.opacities.get(tint_of, self.palette.opacities.get(family))
         if opacity is not None:
             self.palette.spec[name]["opacity"] = opacity
+        if spec.get("art_alpha"):
+            # The existing runtime alpha path requires MTL dissolve < 1;
+            # the actual per-pixel coverage comes from the leaf PNG.
+            self.palette.spec[name]["opacity"] = 0.999
         surface = self.palette.surfaces.get(tint_of, self.palette.surfaces.get(family))
         if surface is not None:
             self.palette.spec[name]["surface"] = surface
@@ -1775,7 +1779,8 @@ class Builder:
                                      art_exclusive=spec.get("art_exclusive", False), gain=spec.get("art_gain", 1),
                                      preserve_light=spec.get("art_preserve_light"),
                                      repairs=spec.get("art_repairs", []), picture=spec.get("picture"),
-                                     picture_mirror=spec.get("picture_mirror", False)))
+                                     picture_mirror=spec.get("picture_mirror", False),
+                                     alpha_mask=spec.get("art_alpha")))
         return name
 
     def _art_faces(self, lo, hi, faces, spec, tint_of):
@@ -3004,6 +3009,38 @@ class Builder:
                     mesh.rect((x0 - bw, floor - 12, z1), (1, 0, 0), (0, 0, 1), x1 - x0 + 2 * bw, bw, bm)
                     mesh.rect((x0 - bw, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
                     mesh.rect((x1, floor - 12, z0), (0, 0, 1), (1, 0, 0), z1 - z0, bw, bm, flip=True)
+            elif kind == "floor_cutout":
+                # A one-off stain/mark traced on a tiled floor or rug. Only
+                # its tight polygon receives source art; the repeating
+                # surface underneath keeps its library material.
+                outline = [tuple(map(float, p)) for p in o["outline"]]
+                expand = float(o.get("outline_expand", 1.0))
+                if not math.isfinite(expand) or expand < 1.0:
+                    raise ValueError("floor_cutout outline_expand must be finite and at least one")
+                if expand > 1.0:
+                    cx = sum(p[0] for p in outline) / len(outline)
+                    cz = sum(p[1] for p in outline) / len(outline)
+                    outline = [(cx + (x - cx) * expand, cz + (z - cz) * expand) for x, z in outline]
+                x0, x1 = min(p[0] for p in outline), max(p[0] for p in outline)
+                z0, z1 = min(p[1] for p in outline), max(p[1] for p in outline)
+                if len(outline) < 3 or x1 <= x0 or z1 <= z0:
+                    raise ValueError("floor_cutout requires a nondegenerate floor outline")
+                y = floor - o.get("lift", 16)
+                face = self._art_leaf((x0, y, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0,
+                                      o, o.get("material", "carpet"))
+                if o.get("art_alpha"):
+                    # Image row zero is v=1; the mesh ends at this polygon,
+                    # not at its rectangular UV frame. Fade alpha to zero at
+                    # the actual cut edge so an oblique view cannot reveal it.
+                    self.door_leaves[-1]["alpha_outline"] = [
+                        ((x - x0) / (x1 - x0), 1.0 - (z - z0) / (z1 - z0))
+                        for x, z in outline
+                    ]
+                for i, j, k in ear_clip(outline):
+                    pts = [(outline[m][0], y, outline[m][1]) for m in (i, j, k)]
+                    cx = sum(p[0] for p in pts) / 3
+                    cz = sum(p[2] for p in pts) / 3
+                    mesh.poly_away(pts, face, (cx, y + 1, cz))
             elif kind == "cutout":
                 # A flat thing on a wall that is not a rectangle (ROOM20A0's
                 # coat on its rack): its front cut to `outline` [[along, y],

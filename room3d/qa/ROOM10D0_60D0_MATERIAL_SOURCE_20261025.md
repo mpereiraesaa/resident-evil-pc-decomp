@@ -42,3 +42,15 @@ shadow and a softer, more directional brown pattern. Colour/source fit,
 door-leaf reconstruction, the ROOM60D0 export, native review and performance
 remain open. The redundant full-size preview job was cancelled while it was
 still waiting for the shared memory lock; it wrote no artifact.
+
+The paired ROOM60D0 return export subsequently completed in
+`build/10d0-study/return-candidate/built/room60d0`: 3,616 triangles and
+3,678 vertices, with no projected faces in this static-paint room. Its MTL
+matches the source after room-ID normalization, camera and light sidecars are
+byte-identical, and all room material and door-art PNGs match byte for byte
+(for example `plaster.png` SHA-256 `abcbf0272bde...` and `doorart-0.png`
+`fb65fef77155...`). `room3d_sync_returns.py --check` reports no stale
+readings. The builder also staged ROOM60D1. These are paired export and
+asset-identity checks, not a return-room gate or gameplay sign-off: the
+63% source-art door, material source fit, native views, both-character walks,
+story actions and frame timing remain open.

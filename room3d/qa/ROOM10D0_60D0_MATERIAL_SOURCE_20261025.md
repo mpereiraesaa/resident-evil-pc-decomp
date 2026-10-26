@@ -88,3 +88,49 @@ The fixed camera-0 preview was inspected against RC10D0. The broad central
 wall is still brighter and flatter than the source in this unlit preview;
 native lighting, oblique door close views, both-character routes, story
 actions and frame timing remain open. No play-folder install or main merge.
+
+### V4 native paired walks
+
+Private Chris and Jill QA sessions used the exact V4 source and return
+meshes, the current paired `.lights`, and the QA capture-order executable.
+At 500-unit planner spacing each character reached all five fixed-camera and
+five modern-camera stops in ROOM10D0 and ROOM60D0: no blocked or diverged
+stop, mesh error, void frame or plan finding. The two characters' contact
+sheets were reviewed across all five stops in both rooms. The leaf stays in
+its dark casing; no black cutout or photographed plaster is visible in these
+route views. The lighting is warmer/brighter on actors near the Stage 1
+sconces than in fixed camera, especially Chris's hair and Jill's pale
+uniform. This is a cross-room modern actor-light question, not evidence of a
+mesh collision or door-art failure. An oblique close door view and the
+event-enabled door/tiger actions remain to be checked before visual sign-off.
+The first 1,200-unit smoke plan covered only one stop per room, so it is
+superseded by the five-stop walks. No play install or main publication.
+
+The first separate close-door scenario was invalid for room sign-off: its
+runner parses `--room` in hexadecimal, and `--room 13` loaded ROOM1130's RDT
+with the V4 tiger mesh renamed into that fixture. Its 10/10 transport result
+and four images are discarded.
+The five-stop paired walks above used the correct ROOM10D0/60D0 RDTs.
+
+The corrected ROOM10D0 close-view run loaded the exact V4 mesh and RDT,
+kept the player at `(5300,0,3000)`, and completed four yaw captures. The
+view toward the exit shows one recessed leaf, brass handle and matching dark
+red casing without a photographed plaster strip, missing geometry, duplicate
+panel or exposed wall. The leaf is very dark, consistent with RC10D0's
+shadowed door. Two event-enabled X-key interaction trials used the correct
+ROOM10D0 RDT and V4 mesh, placing Chris at `(5300,0,2350)` with yaw 2048
+then yaw 0. Collision moved him to z=2654, within the original slot-0 action
+box at x=4600..6400, z=1800..2700. Neither trial left room 0D. This was a
+test-input mistake: X is the default aim binding; Enter or Space is the
+action key. With yaw 0 and Enter, the log shows `[roomtrans] door animation
+bypassed: skip=1 seam=0 source=1:0D destination=03`, followed by stage 1
+room 03 and Chris at the RDT's arrival `(8600,0,15000)` yaw 1024. The
+runner's `passed` field asserts scenario transport and mesh load only; the
+logged room transition is the door-action evidence.
+
+The door is still a private candidate. Against RC10D0, the camera-0 model
+preview has broad, even wall illumination and barely shows the two overhead
+candle fixtures that are prominent in the source view. The bright modern
+actor near the sconces and the room's story/tiger action also need review.
+Neither the source fit nor frame-tick gate is signed off. No play-folder
+install or main publication.

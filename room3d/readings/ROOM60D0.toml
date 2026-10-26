@@ -45,6 +45,11 @@ wall = "south"
 span = [4400, 6200]
 top = -3300
 material = "door"
+# RC10D0 cuts off the upper leaf and shows plaster at its right edge. These
+# repairs reuse visible dark-red wood from this very leaf; inspect the rebuilt
+# top rail and brass handle at full size before accepting this candidate.
+art_repairs = [{ source = [0.04, 0.38, 0.83, 0.49], target = [0.0, 0.0, 1.0, 0.28] },
+               { source = [0.82, 0.29, 0.92, 1.0], target = [0.94, 0.29, 1.0, 1.0], feather = 0.05 }]
 
 # Half-round column set into the west wall, floor to ceiling
 [[object]]
@@ -112,3 +117,10 @@ material = "stone"
 texture = "plaster-tan-70c0"
 tile = 1300
 side = 650
+
+[[exemplar]]
+material = "wood"
+texture = "mahogany-red-7170"
+tile = 900
+side = 450
+gain = 0.32

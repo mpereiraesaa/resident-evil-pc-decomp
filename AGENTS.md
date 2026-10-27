@@ -214,6 +214,14 @@ signatures.
 
 ## Installed Room3D assets and disk caches
 
+- Retained runtime content belongs in `assets/`: current rooms in
+  `assets/room3d`, HD models/skins/animations in `assets/hd-models`, backgrounds
+  in `assets/hd-backgrounds`, imported packs in `assets/mods`. The development
+  play folder's `mods` directory links to `assets/room3d`; root `mods` links
+  to `assets/mods`. Keep these aliases for existing tools; do not create copies.
+  `build/` holds binaries, experiments, temporary exports/QA, environments and
+  caches. Source readings/profiles/tool code stay in their tracked folders.
+
 - Identical generated `.obj`, `.png`, and `.r1p` files inside the play folder
   may be hard linked across room variants. **Never overwrite an installed file
   in place** (including `cp`, `shutil.copy2`, `Path.write_text/write_bytes`, or
@@ -221,7 +229,8 @@ signatures.
   file and rename. Use `atomic_copy2`, `atomic_write_text`, or
   `atomic_write_bytes` from `tools/room3d_storage.py`; shell copies must use
   `cp --remove-destination`. This prevents editing one variant from modifying
-  another. Source assets and tool files must never be linked to the play folder.
+  another. Never hard link source libraries or tools into the generated room
+  dataset. Its explicit directory mount is the sole play-folder asset view.
   Shared installed files are read-only on Linux to catch accidental writes;
   the atomic helpers create independent writable replacements.
 - After room installs, run `python3 tools/room3d_storage.py

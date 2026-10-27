@@ -25,6 +25,16 @@ def current_sha(path):
     return sha(path) if path.is_file() else None
 
 
+def safe_destination(target, relative, mods_root=None):
+    """Allow the explicit installed mod mount, but no dependency escaping it."""
+    parts = Path(relative).parts
+    if not parts or Path(relative).is_absolute() or '..' in parts or '\\' in relative:
+        return False
+    root = Path(mods_root) if parts[0] == 'mods' and mods_root else (
+        (target / 'mods').resolve() if parts[0] == 'mods' else target)
+    return (target / relative).resolve().is_relative_to(root)
+
+
 def game_processes(target):
     result = []
     for proc in Path('/proc').iterdir():
@@ -124,6 +134,7 @@ def verified_texture_caches(verified, manifest_path):
 
 def plan_install(snapshot, baseline, target, executable, profiles, cache_manifest=None, texture_cache_manifest=None):
     snapshot, target, executable = snapshot.resolve(), target.resolve(), executable.resolve()
+    mods_root = (target / 'mods').resolve()
     verified = verify(snapshot, profiles)
     if executable.read_bytes()[:2] != b'MZ':
         raise ValueError('The play folder requires the Windows executable')
@@ -151,21 +162,21 @@ def plan_install(snapshot, baseline, target, executable, profiles, cache_manifes
     entries = []
     for relative, digest in sorted(files.items()):
         destination = target / relative
-        if not destination.resolve().is_relative_to(target):
+        if not safe_destination(target, relative, mods_root):
             raise ValueError(f'Unsafe target path: {destination}')
         entries.append(dict(relative=relative, source=str(snapshot / relative),
                             sha256=digest, before=current_sha(destination)))
     if cache_manifest:
         for relative, (source, digest) in sorted(verified_caches(verified, cache_manifest).items()):
             destination = target / relative
-            if not destination.resolve().is_relative_to(target):
+            if not safe_destination(target, relative, mods_root):
                 raise ValueError('Unsafe lighting cache destination')
             entries.append(dict(relative=relative, source=str(source), sha256=digest,
                                 before=current_sha(destination)))
     if texture_cache_manifest:
         for relative, (source, digest) in sorted(verified_texture_caches(verified, texture_cache_manifest).items()):
             destination = target / relative
-            if not destination.resolve().is_relative_to(target):
+            if not safe_destination(target, relative, mods_root):
                 raise ValueError('Unsafe texture cache destination')
             entries.append(dict(relative=relative, source=str(source), sha256=digest,
                                 before=current_sha(destination)))
@@ -174,7 +185,7 @@ def plan_install(snapshot, baseline, target, executable, profiles, cache_manifes
                         sha256=sha(license_file), before=current_sha(target / 'texture-cache-LICENSE.txt')))
     entries.append(dict(relative='residentevil.exe', source=str(executable),
                         sha256=sha(executable), before=current_sha(target / 'residentevil.exe')))
-    return dict(schema=1, snapshot=str(snapshot), snapshot_sha256=verified['snapshot_sha256'],
+    return dict(schema=1, snapshot=str(snapshot), snapshot_sha256=verified['snapshot_sha256'], mods_root=str(mods_root),
                 baseline=str(baseline.resolve()), target=str(target), sources=verified['sources'],
                 variants=verified['variants'], entries=entries,
                 changed_files=sum(entry['before'] != entry['sha256'] for entry in entries))
@@ -186,12 +197,15 @@ def atomic_copy(source, destination, digest):
 
 def apply_install(plan, plan_path):
     target = Path(plan['target'])
+    mods_root = (target / 'mods').resolve()
+    if plan.get('mods_root', str(mods_root)) != str(mods_root):
+        raise ValueError('Installed mod location changed since planning')
     running = game_processes(target)
     if running:
         raise ValueError(f'Close the game in the play folder before installing: {running}')
     for entry in plan['entries']:
         destination = target / entry['relative']
-        if not destination.resolve().is_relative_to(target):
+        if not safe_destination(target, entry['relative'], mods_root):
             raise ValueError('Unsafe planned destination')
         if current_sha(destination) != entry['before'] or sha(entry['source']) != entry['sha256']:
             raise ValueError(f'Source or destination changed since planning: {entry["relative"]}')

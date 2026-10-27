@@ -209,6 +209,31 @@ The development tree keeps the assets under `assets/` one level above the build
 directory, so its `config.ini` sets `Path=../../assets`. Under the VS debugger
 the executable is in `bin\Debug\`, so that build needs `Path=..\..\assets` too.
 
+### Asset and build folders
+
+Retained game/mod content lives under `assets/`. Temporary exports, binaries,
+test output, conversion experiments, tool environments and disk caches live
+under `build/`. Folder location does not replace the room QA/sign-off records.
+
+| Folder | Content |
+|---|---|
+| `assets/USA` | Imported original game data. |
+| `assets/room3d` | Current installed 3D room meshes, materials, textures, previews and room sidecars. |
+| `assets/hd-models` | Runtime HD models, skins, deltas and `.r1anim` animations. |
+| `assets/hd-backgrounds` | Retained HD background pack. |
+| `assets/room3d-textures`, `assets/room3d-models` | Room builder texture and sculpt libraries. |
+| `assets/mods` | Imported mod payloads, including `latino`. |
+| `build/room3d-playtest` | Executable, launch/config files, saves and bounded generated caches. Its `mods` path links to `assets/room3d`. |
+
+The root `mods` path is a compatibility link to `assets/mods`. These directory
+links retain existing launch/tool paths without a second asset copy. On this
+development layout, install/update tools write through the links to the same
+canonical asset tree. To migrate the previous layout with the game closed:
+
+```sh
+python3 tools/organize_asset_layout.py --apply
+```
+
 ### config.ini
 
 The game reads `config.ini` from the executable's directory first (falling back

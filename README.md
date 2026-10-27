@@ -2,11 +2,11 @@
 
 ## Introduction
 
-This is a decompilation Resident Evil 1 for PC released in 1997. The original game code, reverse-engineered from the Ghidra decompilation of the 1997 executable, is rebuilt on a modern rendering layer, for **two platforms**:
+This is a decompilation of Resident Evil 1 for PC released in 1997. The original game code, reverse-engineered from the Ghidra decompilation of the 1997 executable, is rebuilt on a modern rendering layer with additional gameplay and presentation features, for **two platforms**:
 
 | Platform | Renderer | Audio | FMV |
 |---|---|---|---|
-| Windows (Win32) | Direct3D 11 | XAudio2 | MCI |
+| Windows (Win32) | Direct3D 11 | XAudio2 | MCI / optional ffmpeg build |
 | Linux (SDL2 + OpenGL 3.3) | OpenGL core | SDL2 mixer | ffmpeg (Cinepak AVI) |
 
 Both builds share every line of game logic; only the platform layer and the renderer backend differ (`src/marni/MarniDX.cpp` vs `MarniDX_GL.cpp`, `src/platform/win32/` vs `src/platform/linux/`). The GL backend is written against the GLES-3-compatible subset so the same code can be repointed at Android/Switch later.
@@ -18,6 +18,109 @@ confirms it behaves like the original release.
 The DirectX 5.0 wrapper of the original (Capcom's *Marni System*, built on
 DirectDraw/DirectSound) is re-implemented on top of those backends
 (`src/marni/`)
+
+## Implemented features
+
+These features are implemented on `main`. Modern rooms and HD characters require
+their matching asset packs; those payloads are separate from the tracked source.
+Room, model and scene polish and QA coverage vary. An implemented renderer or
+feature does not mean every asset has completed visual sign-off.
+
+### Rooms and presentation
+
+- **3D room rendering:** reconstructed architecture, stairs, galleries,
+  furniture, doors, ceilings, rugs and decorations, with character/return-room
+  variants and room-specific visibility handling.
+- **Detailed materials and props:** timber, marble, plaster, fabrics and metals;
+  material roughness, metallic response, bump detail and emission; sculpted
+  armour, trophies, busts, birds, statues, crests and room-specific furniture.
+- **Modern follow camera:** third-person exploration, right-stick orbit and
+  smooth transitions into aiming. The original fixed camera mode remains
+  available.
+- **Unified in-engine cutscenes:** scripted shots use the same 3D rooms,
+  materials and lighting as exploration, then return control to the follow
+  camera. Prerecorded FMVs remain movies.
+- **Display options:** widescreen presentation, D3D11 SMAA, and 60 Hz pose
+  interpolation while the original gameplay simulation stays at 30 Hz.
+- **Skippable movies:** the normally unskippable endings and staff rolls can
+  use the normal movie skip controls.
+
+### Lighting and atmosphere
+
+- **Room-authored lighting:** up to 64 coloured point/spot sources, finite
+  ranges, warm lamp/cool window contrast, controlled darkness and fixed
+  exposure. Individual room reviews include the brighter warm mansion hall.
+- **Shadows and contact shading:** static room shadow atlases, soft moving
+  character capsule shadows, baked ambient occlusion and crease-aware normals.
+- **Atmosphere:** shadowed haze/light scattering, fixture flicker, dust motes,
+  occluded source glow, HDR bloom and tone mapping. HUD and menus are composed
+  afterward. GPU fog composition has a forward-rendering fallback.
+
+The Windows and Linux backends share the modern lighting equations. Material
+controls and rig authoring are documented in [Modern room lighting](docs/MODERN_LIGHTING.md).
+
+### Gameplay, characters and animation
+
+- **Modern movement and aiming:** camera-relative analogue movement,
+  continuous yaw/pitch aiming, geometric hit/obstruction checks and the
+  original weapon/ammunition paths. Keyboard/D-pad movement retains tank controls.
+- **Weapon-specific reticles:** accuracy spread, focus, recoil feedback and
+  hit/headshot/kill indicators, with different shapes for weapon families.
+- **Combat feedback:** location-based hit reactions, procedural flinches,
+  modern blood effects, impact sounds, casings and bullet marks.
+- **HD character support:** replacement meshes and textures, skinned bodies,
+  GPU model rendering, animation crossfades and floor-aware zombie death
+  ragdolls on supported models.
+- **Chris/Jill locomotion:** HD walk/run clips loaded from `.r1anim` assets.
+- **Facial animation:** voice-driven jaw and mouth shaping, speaker changes
+  and blinking on compatible sculpted/skinned character faces.
+- **Walkable stairs:** normal movement, stopping and turning on supported
+  stair connections, calibrated heights and automatic room arrivals. Ladders
+  and elevators retain their original behavior; enemy stair following is excluded.
+- **Automatic door bypass:** `SkipDoorAnimations=1` bypasses the entire door
+  animation without button input, preserving access checks and normal room
+  loading. Fades and actual loading still take time.
+
+Modern aiming and walkable stairs activate with `[Game] ModernCamera=1` in a
+compatible room. Configuration examples and runtime verification scope are in
+[Modern gameplay](docs/MODERN_GAMEPLAY.md). A minimal modern presentation setup is:
+
+```ini
+[Game]
+ModernCamera=1
+SkipDoorAnimations=1
+SkipUnskippableFmv=1
+[Input]
+AlternateControls=1
+[Display]
+Widescreen=1
+SMAA=1
+FrameInterpolation=1
+```
+
+### Loading, storage and tools
+
+- **Background preparation:** bounded workers prepare textures, mip chains,
+  static shadows and contact shading while the game continues rendering.
+  Small keyed previews appear before full textures; GPU uploads are incremental.
+  Gameplay, task scheduling and graphics API ownership remain on their original
+  threads.
+- **Bounded local caches:** textures default to 4096 MiB and lighting to
+  1024 MiB. Oldest used entries are evicted automatically. Evicted rooms rebuild
+  their caches on workers, which can delay full texture/lighting readiness.
+  Generated caches are excluded from release downloads.
+- **Asset sharing and layout:** identical installed room files share storage;
+  atomic updates keep room variants independent. Retained content belongs in
+  `assets/`; binaries, experiments, QA output and caches belong in `build/`.
+  See [Asset and build folders](#asset-and-build-folders) and
+  [storage maintenance](docs/MODERN_LIGHTING_PERFORMANCE.md#cache-production-and-installation).
+- **Authoring and QA:** model viewers, room exporters, sculpt/texture tools,
+  automated walks, camera inspections, gameplay scenarios and verified installs.
+  Source tools and room readings/profiles are kept in Git.
+- **Release variants:** playable Windows/Linux builds, configurable asset/mod
+  roots, Japanese text support and Director's Cut mode/asset-overlay support.
+  Japanese release-specific behavior remains partially ported; see
+  [Asset version](#asset-version-usa--jpn) and [Director's Cut mode](#directors-cut-mode).
 
 ## Completion status
 
@@ -246,14 +349,19 @@ are never rewritten.
 ### Environment variables
 
 Game settings belong in `config.ini` (the modern camera is `[Game]
-ModernCamera`). A few environment variables remain for diagnostics, the HD
-character models and the caches; unset means the default.
+ModernCamera`). Environment switches also control HD characters, animation,
+combat feedback, diagnostics and caches; unset means the default below.
 
 | Variable | Default | Effect |
 |---|---|---|
 | `RE1_DEBUGLOG` | off | `1` appends diagnostics to `re1_debug.log`; `2` also turns on the verbose traces, audits and profiling. Any other value is off. |
 | `RE1_HD_MODELS` | off | `1` loads the authored HD character models from `RE1_HD_MODELS_DIR`; `0` forces the original meshes. |
-| `RE1_HD_MODELS_DIR` | none | Folder of `.r1mesh` replacements and `.r1delta` patches, e.g. `tools/data/entity_mesh_replacements`. |
+| `RE1_HD_MODELS_DIR` | none | Folder of runtime replacement models, skins, deltas and `.r1anim` clips, e.g. `assets/hd-models`. |
+| `RE1_HD_LOCOMOTION` | on with compatible HD assets | `0` disables the HD walk/run clips. |
+| `RE1_CROSSFADE`, `RE1_RAGDOLL` | on | `0` disables pose crossfades or supported zombie death ragdolls. |
+| `RE1_LIP_SYNC`, `RE1_BLINK` | on with compatible models | `0` disables voice-driven mouth animation or blinking. |
+| `RE1_HIT_REACTIONS`, `RE1_MODERN_FX` | on | `0` disables the additional hit reactions or modern effect renderer. |
+| `RE1_MODERN_RETICLE` | on | `0` restores the simpler aiming cross. |
 | `RE1_MODERN_LIGHTING` | on | `0` turns off the modern room lighting. |
 | `RE1_GPU_MODELS` | on | `0` draws character models on the CPU. |
 | `RE1_TEXTURE_CACHE` | on | `0` turns off the room texture cache. |

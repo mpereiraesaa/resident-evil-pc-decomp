@@ -4745,6 +4745,10 @@ def cut_static_tiles(builder, rdt, out):
             written[key] = spec["map"]
             library = TEXTURE_LIBRARY / f"{e['texture']}.png"
             if not library.exists():
+                # New project-owned materials live in git; the extracted HD
+                # texture library remains beside the user's game assets.
+                library = ROOT / "room3d" / "textures" / f"{e['texture']}.png"
+            if not library.exists():
                 raise ValueError(f"{name}: no library texture {library}")
             image = Image.open(library).convert("RGB")
             if e.get("texture_size") and image.size[0] != e["texture_size"]:

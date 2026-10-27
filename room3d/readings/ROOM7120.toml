@@ -335,10 +335,12 @@ material = "leaves"
 like = "hedge"
 [[exemplar]]
 material = "forest"
-texture = "courtyard-treeline"
-tile = [16000, 28000]
-side = 8000
-gain = 2.2
+# Project-owned panorama: flipped vertically for the room-space UV basis.
+# One wide tile keeps individual tree silhouettes instead of a repeated hedge.
+texture = "terrace-night-forest-v1"
+tile = [32000, 28000]
+side = 16000
+gain = 1.3
 # A single sky-to-canopy transition over the distant wall, with sky above
 # the trees rather than repeating the treeline through the room's full height.
 uv_box_frame = { origin = [0, 12600, 0], x = [0, 0, 1], y = [0, 1, 0], z = [-1, 0, 0] }

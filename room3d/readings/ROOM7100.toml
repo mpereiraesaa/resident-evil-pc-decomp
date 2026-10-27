@@ -20,8 +20,9 @@
 # three free posts are ~900 thick in cams 1/2 (radius 450, was 260); posts
 # added where cams 0/1/2/6 put their feet on the floor (south wall x 9650,
 # the west bay corner (5200, 14700), the
-# west wall z 9700, the west wall line at z 17800 and 23900, the north wall at
-# x 9540); the walls' boards toned to the art's warm brown-grey and scaled to
+# west wall z 9700, the west wall line at z 18050, the north wall at x 9540;
+# cams 1/2 need no art_offset: shelf, door, chest, posts and crates land
+# within 25 px of the RDT cameras); the walls' boards toned to the art's warm brown-grey and scaled to
 # its ~300 boards; crate 9 split into the pale Z-braced crate in front (cams
 # 2/6, Z brace modelled) and darker crates behind; the chest is a dark
 # Z-braced crate (cam 2); the SE corner holds a banded churn and a leaning
@@ -89,13 +90,14 @@ material = "planks.wall"
 texture = "r2100-wallboards"   # codex-attic-wallboards-v1 toned to the art (texgen tone.py 1.40,0.93,0.67 0.8)
 tile = 3300
 side = 1650
+gain = 0.72   # darker, toward the near-black art (cams 0/2/6 wall means ~30-45)
 
 [[exemplar]]
 material = "planks.ceiling"
 texture = "r2100-wallboards"
 tile = 3300
 side = 1650
-gain = 0.65
+gain = 0.5
 
 [[exemplar]]
 material = "wood"
@@ -267,19 +269,13 @@ radius = 200
 material = "wood"
 square = true
 [[column]]
-at = [5402, 17800]  # west wall line (cam 6 foot z 17814)
+at = [5402, 18050]  # west wall line (cam 6 foot 5187, 18140)
 top = -5720
 radius = 200
 material = "wood"
 square = true
 [[column]]
-at = [5402, 23900]  # west wall line (cam 6 foot z 23902)
-top = -5720
-radius = 200
-material = "wood"
-square = true
-[[column]]
-at = [9540, 25558]  # north wall (cam 6 foot x 9536)
+at = [9540, 25558]  # north wall (cam 6 foot x 9434..9536)
 top = -6180
 radius = 200
 material = "wood"

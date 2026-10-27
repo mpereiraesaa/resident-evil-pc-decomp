@@ -748,6 +748,13 @@ class LoungeFurnitureTests(unittest.TestCase):
         _, mesh = build('[[object]]\nkind = "plant"\nstyle = "leafy"\nat = [4000, 5000]\nheight = 900\n')
         self.assertNotIn('open-edges', self.audit_mesh(mesh)['object.0']['failures'])
 
+    def test_leaf_width_factor_changes_leaf_silhouette_without_open_edges(self):
+        base = '[[object]]\nkind = "plant"\nstyle = "leafy"\nat = [4000, 5000]\nheight = 900\n'
+        _, narrow = build(base + 'leaf_width_factor = 0.16\n')
+        _, wide = build(base + 'leaf_width_factor = 0.28\n')
+        self.assertNotEqual(narrow.lines, wide.lines)
+        self.assertNotIn('open-edges', self.audit_mesh(wide)['object.0']['failures'])
+
     def test_tulip_lamps_and_pendants_are_closed(self):
         _, mesh = build('[[wall_lamp]]\nstyle = "tulip"\nwall = "north"\nat = [-3000, 4000]\n'
                         '[[object]]\nkind = "pendant"\nat = [4000, 5000]\nceiling = -4200\ny = -3700\n')
@@ -1958,6 +1965,22 @@ class GalleryFloorDetailTests(unittest.TestCase):
         quadrants = {(p[0] > 5000, p[2] > 5000) for p in pts}
         self.assertEqual(len(quadrants), 4)
         self.assertTrue(all(p[1] > -4400 for p in pts))
+
+    def test_petal_chandelier_has_closed_upturned_glass_lobes(self):
+        reading = ('[[chandelier]]\nstyle = "petal"\nat = [4000, 5000]\ny = -3800\n'
+                   'radius = 420\nglobes = 5\nceiling = -4200\n')
+        _, mesh = build(reading)
+        failures = HallCarvingTests.audit_mesh(self, mesh)['chandelier.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        self.assertNotIn('floating', failures)
+        self.assertNotIn('primitive', failures)
+        glass = FireboxTests.faces_by_material(mesh)['glow']
+        points = [p for face in glass for p in face]
+        self.assertGreater(len(glass), 100)  # broad, curved solids, not five balls
+        self.assertLess(min(p[1] for p in points), -4100)  # tips rise toward the ceiling
+        self.assertGreater(max(math.hypot(p[0] - 4000, p[2] - 5000) for p in points), 500)
+        with self.assertRaises(ValueError):
+            build(reading.replace('globes = 5', 'globes = 0'))
 
     def test_lantern_wall_lamp_is_closed_and_hangs_off_its_wall(self):
         for wall, line in (('west', 1764), ('east', 7074), ('north', 8136), ('south', 2250)):

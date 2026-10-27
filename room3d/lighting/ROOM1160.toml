@@ -1,3 +1,15 @@
-# Living room: authored fixture/window sources from its room reading.
+# Living room: the five glass petals are the room's only visible fixture.
+# Keep the corners shaded while the mantel, rug and sofa stay legible at the
+# original RC1160/RC1161 camera angles.
 inherit = "_MANSION"
 source = "ROOM1160"
+ambient = [0.028, 0.026, 0.021]
+exposure = 1.45
+fog = [0.000004, 0.030, 0.031, 0.026, 0.018]
+effects = [0.03, 0.002]
+fixture_flicker = 0.0
+
+[kind.chandelier]
+fixture_intensity = 3.7
+fixture_min_reach = 7400
+radius = 120

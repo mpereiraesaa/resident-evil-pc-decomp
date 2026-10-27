@@ -2468,6 +2468,9 @@ class Builder:
             if ch.get("style") == "globes":
                 furniture.globe_chandelier(mesh, ch, self.use)
                 continue
+            if ch.get("style") == "petal":
+                furniture.petal_chandelier(mesh, ch, self.use)
+                continue
             # Port addition: a fixture may have its own orb material/density.
             # Defaults retain the old mesh bytes; this never changes the rig.
             globe_name = ch.get("globe_material", "glow")
@@ -3130,7 +3133,16 @@ class Builder:
             elif kind == "rug":
                 x0, z0, x1, z1 = o["box"]
                 mat = self.use(o.get("material", "carpet"))
-                mesh.rect((x0, floor - 12, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, mat)
+                if o.get("whole_texture"):
+                    # A finished rug picture has its border at the outside.
+                    # World-phased tiling would cut that border at arbitrary
+                    # room coordinates and repeat it inside the field.
+                    y = floor - 12
+                    mesh.poly([(x0, y, z0), (x1, y, z0),
+                               (x1, y, z1), (x0, y, z1)], mat,
+                              authored_uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+                else:
+                    mesh.rect((x0, floor - 12, z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, mat)
                 bw = o.get("border", 0)
                 if bw:
                     bm = self.use(o.get("border_material", "border"))

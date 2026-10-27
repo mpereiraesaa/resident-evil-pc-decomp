@@ -1,0 +1,78 @@
+{
+ "room": "ROOM11B0",
+ "returns": [
+  "ROOM61B0"
+ ],
+ "date": "2026-10-27",
+ "owner": "claude (takeover, claude #237)",
+ "profile": "room3d/lighting/ROOM11B0.toml",
+ "sources": 1,
+ "files": {
+  "mods/Stage1/room11b0.obj": "5602e836abd7e4eb99d8474c4c2a8c567a1a2d87baf4eb8610a69d7ff5d6681c",
+  "mods/Stage1/room11b0.lights": "f22bd70db2e0228341f12f0dc70ae2bc938d54b2652c6e660347a1c14b642c75",
+  "mods/Stage1/room11b0.lighting.json": "1b469a41a5e61c9794c4a56d71ffc6c7b3a3906fcd1ad9bac0f3b7efdafe62d9",
+  "mods/Stage1/room11b1.obj": "5602e836abd7e4eb99d8474c4c2a8c567a1a2d87baf4eb8610a69d7ff5d6681c",
+  "mods/Stage1/room11b1.lights": "f22bd70db2e0228341f12f0dc70ae2bc938d54b2652c6e660347a1c14b642c75",
+  "mods/Stage1/room11b1.lighting.json": "1b469a41a5e61c9794c4a56d71ffc6c7b3a3906fcd1ad9bac0f3b7efdafe62d9",
+  "mods/Stage6/room61b0.obj": "e15697a3cd0af987fb95662d2ef7caea3e922780e06b2fe482eb728d01b0fbb2",
+  "mods/Stage6/room61b0.lights": "f22bd70db2e0228341f12f0dc70ae2bc938d54b2652c6e660347a1c14b642c75",
+  "mods/Stage6/room61b0.lighting.json": "1b469a41a5e61c9794c4a56d71ffc6c7b3a3906fcd1ad9bac0f3b7efdafe62d9",
+  "mods/Stage6/room61b1.obj": "e15697a3cd0af987fb95662d2ef7caea3e922780e06b2fe482eb728d01b0fbb2",
+  "mods/Stage6/room61b1.lights": "f22bd70db2e0228341f12f0dc70ae2bc938d54b2652c6e660347a1c14b642c75",
+  "mods/Stage6/room61b1.lighting.json": "1b469a41a5e61c9794c4a56d71ffc6c7b3a3906fcd1ad9bac0f3b7efdafe62d9",
+  "lighting-cache/room-v1-9822ce0f-cd3c3304.bin": "37292a1a739eb866e934b3d7c89600d2942cf23cc9e62d0f8f4fab418cb5ba84"
+ },
+ "cache_hits": "all four aliases (room11b0/11b1/61b0/61b1) hit the one cache",
+ "replaced": "the old generic rig (Oct 19, exposure 1.35, reach 8050) for all four aliases",
+ "review": {
+  "native_chris_steps": "11/11",
+  "native_jill_steps": "11/11",
+  "cameras": 3,
+  "mean_rgb_ratio_to_art": {
+   "chris": {
+    "0": [
+     0.91,
+     0.94,
+     0.97
+    ],
+    "1": [
+     0.99,
+     1.02,
+     1.1
+    ],
+    "2": [
+     1.31,
+     1.37,
+     1.37
+    ]
+   },
+   "jill": {
+    "0": [
+     0.91,
+     0.94,
+     0.97
+    ],
+    "1": [
+     1.0,
+     1.02,
+     1.1
+    ],
+    "2": [
+     1.38,
+     1.46,
+     1.46
+    ]
+   }
+  },
+  "note": "native fixed views frame wider than the art and include the actor; cam 2's wider frame takes in the bright ceiling frieze the art crops"
+ },
+ "walks": {
+  "chris": "1:1B and 6:1B 13/14 fixed and modern, 0 findings, 0 void",
+  "jill": "1:1B and 6:1B 13/14 fixed and modern, 0 findings, 0 void",
+  "blocked": "wp 3 (4268,7734) stops at z 6170 in both modes on open mesh floor: engine collision (the step-stand object), not the mesh"
+ },
+ "backup": "room3d-playtest/backup-lighting-room11b0-20261027-0215 (deleted after verification)",
+ "limits": [
+  "no fixture in the art: the reading's one overhead source, warmed and with a shorter reach so the walls fall off; cam 2 ~1.35-1.45x the art mean (wider native frame)"
+ ]
+}

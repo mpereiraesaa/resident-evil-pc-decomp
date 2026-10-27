@@ -150,16 +150,18 @@ def fallen_bentwood_chair(mesh, o, floor, use):
                 floor - 400 + height,
                 z + along[1] * length + depth[1] * scale * d)
 
-    upper = [p(260 * math.cos(i * math.tau / 18), seat_y - 35,
-               260 * math.sin(i * math.tau / 18)) for i in range(18)]
-    lower = [p(260 * math.cos(i * math.tau / 18), seat_y + 35,
-               260 * math.sin(i * math.tau / 18)) for i in range(18)]
-    inside = p(0, seat_y, 0)
-    mesh.poly_away(upper, seat, inside)
-    mesh.poly_away(lower, seat, inside)
-    for i in range(18):
-        j = (i + 1) % 18
-        mesh.poly_away([upper[i], upper[j], lower[j], lower[i]], seat, inside)
+    # The toppled chair shows an open cane seat in camera 1. A solid cylinder
+    # read as a dark wooden wheel from its side; the closed tubes keep the
+    # wicker visible from either side and leave the spaces genuinely open.
+    rim = [p(260 * math.cos(i * math.tau / 32), seat_y,
+             260 * math.sin(i * math.tau / 32)) for i in range(33)]
+    polyline_tube(mesh, rim, 20, frame, segments=8)
+    for offset in range(-210, 211, 60):
+        reach = math.sqrt(260 * 260 - offset * offset)
+        mesh.tube(p(offset, seat_y - 10, -reach),
+                  p(offset, seat_y - 10, reach), 5, seat, segments=6)
+        mesh.tube(p(-reach, seat_y + 10, offset),
+                  p(reach, seat_y + 10, offset), 5, seat, segments=6)
     for w in (-190, 190):
         for d in (-170, 170):
             mesh.tube(p(w, seat_y + 20, d),

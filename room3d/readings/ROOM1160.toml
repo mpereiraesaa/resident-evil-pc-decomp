@@ -17,9 +17,9 @@ static_gain = 1.65
 # RC1160/RC1161's colour and scale by ROOM1160_texture_gen.py.
 [[exemplar]]
 material = "wallpaper"
-texture = "r1160-cream-diamond-v2"
-tile = 3500
-gain = 1.05
+texture = "r1160-cream-diamond-v3"
+tile = 2300
+gain = 1.0
 [[exemplar]]
 material = "marble.green"
 texture = "marble-olive-7160"
@@ -54,7 +54,7 @@ gain = 0.55
 material = "linen"
 texture = "linen-twill-pale"
 tile = 1400
-gain = 0.60
+gain = 0.48
 [[exemplar]]
 material = "marble_dark"
 texture = "hall-walnut"
@@ -154,6 +154,7 @@ kind = "rug"
 box = [2650, 3150, 9550, 10550]
 material = "carpet.rug"
 art = false  # Rectification smears the tableware over the floral field.
+whole_texture = true  # One border and one field, with no world-phased repeats.
 
 [[object]]          # dark chimney piece on the west wall (block 2)
 kind = "fireplace"

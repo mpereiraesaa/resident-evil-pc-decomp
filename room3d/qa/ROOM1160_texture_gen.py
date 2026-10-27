@@ -28,7 +28,7 @@ def build(reference, output):
     source = np.asarray(Image.open(reference).convert("RGB"), np.float32)
     # An unobstructed upper wall patch in RC1161, away from the pictures.
     colour = np.median(source[95:180, 430:570].reshape(-1, 3), axis=0)
-    base = colour * 1.48 + np.array([0, 12, 29], np.float32)
+    base = colour * 1.20 + np.array([0, 4, 5], np.float32)
     rng = np.random.default_rng(1160)
     broad = periodic_noise(rng, 17)
     medium = periodic_noise(rng, 65)
@@ -44,7 +44,7 @@ def build(reference, output):
     second = np.minimum(second, period - second)
     rim = np.exp(-np.square(np.minimum(first, second) / (125.0 * SIZE / 4096.0)))
     grain = broad * 0.20 + medium * 0.12 + fine * 0.055 + rng.normal(0, 1.1, (SIZE, SIZE)).astype(np.float32)
-    tone = grain - rim * 30.0
+    tone = grain - rim * 14.0
     rgb = np.empty((SIZE, SIZE, 3), np.uint8)
     for channel, shade in enumerate((1.0, 0.96, 0.88)):
         rgb[..., channel] = np.clip(base[channel] + tone * shade, 0, 255).astype(np.uint8)
@@ -56,6 +56,6 @@ def build(reference, output):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reference", type=Path, default=Path("assets/hd-backgrounds/Stage1/RC1161.webp"))
-    ap.add_argument("--out", type=Path, default=Path("assets/room3d-textures/r1160-cream-diamond-v2.png"))
+    ap.add_argument("--out", type=Path, default=Path("assets/room3d-textures/r1160-cream-diamond-v3.png"))
     args = ap.parse_args()
     build(args.reference, args.out)

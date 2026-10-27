@@ -2,6 +2,7 @@
 // No original address. No game globals, task scheduler or graphics API calls.
 #pragma once
 #include "ModernLighting.h"
+#include "../system/RoomCacheBudget.h"
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -73,7 +74,7 @@ inline bool readBakeCache(const std::string& path,BakeKey key,size_t corners,Bak
         ok=ok && payload.a==h[6] && payload.b==h[7];
         for(const auto& c:result.corners)if(!std::isfinite(c.ao)||c.ao<0||c.ao>1||!std::isfinite(c.normal.x)||!std::isfinite(c.normal.y)||!std::isfinite(c.normal.z)||std::fabs(c.normal.length()-1)>0.01f)ok=false;
     }
-    fclose(f);if(!ok){result.corners.clear();result.atlas.clear();}result.cached=ok;return ok;
+    fclose(f);if(!ok){result.corners.clear();result.atlas.clear();}else RoomCacheBudget::touch(path);result.cached=ok;return ok;
 }
 inline void writeBakeCache(const std::string& path,BakeKey key,const BakeResult& result){
     if(path.empty())return;
@@ -83,12 +84,14 @@ inline void writeBakeCache(const std::string& path,BakeKey key,const BakeResult&
     const size_t lightBytes=6u*ShadowSize*ShadowSize*4u;
     size_t stored=result.atlas.size();
     while(stored>=lightBytes && std::all_of(result.atlas.begin()+stored-lightBytes,result.atlas.begin()+stored,[](unsigned char v){return v==255;}))stored-=lightBytes;
+    if(std::uint64_t(stored)+result.corners.size()*sizeof(BakeCorner)+32>RoomCacheBudget::limit(RoomCacheBudget::Kind::Lighting))return;
     unsigned int h[8]={0x424c3152u,2,key.a,key.b,(unsigned int)result.corners.size(),(unsigned int)stored,payload.a,payload.b};
     const std::string temporary=path+".tmp";FILE* f=fopen(temporary.c_str(),"wb");if(!f)return;
     bool ok=fwrite(h,sizeof(h),1,f)==1 && fwrite(result.corners.data(),sizeof(BakeCorner),result.corners.size(),f)==result.corners.size() && fwrite(result.atlas.data(),1,stored,f)==stored;
     if(fclose(f)!=0)ok=false;
     if(ok && std::rename(temporary.c_str(),path.c_str())!=0){std::remove(path.c_str());std::rename(temporary.c_str(),path.c_str());}
     std::remove(temporary.c_str());
+    RoomCacheBudget::trim(std::filesystem::path(path).parent_path().string(),RoomCacheBudget::Kind::Lighting);
 }
 inline std::string bakePosition(V v,unsigned int material){char key[96];snprintf(key,sizeof(key),"%.1f,%.1f,%.1f,%u",v.x,v.y,v.z,material);return key;}
 inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>& generation,unsigned int ticket,BakeResult& result){
@@ -97,7 +100,10 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     auto cancelled=[&](){return generation.load(std::memory_order_relaxed)!=ticket;};
     result.ticket=ticket;const BakeKey key=bakeKey(input);const auto path=bakeCachePath(input,key);
     if(cancelled())return false;
-    if(readBakeCache(path,key,input.triangles.size()*3,result)){result.milliseconds[3]=elapsed();return !cancelled();}
+    if(readBakeCache(path,key,input.triangles.size()*3,result)){
+        RoomCacheBudget::initialize(input.cacheDirectory,RoomCacheBudget::Kind::Lighting);
+        result.milliseconds[3]=elapsed();return !cancelled();
+    }
     // Avoid a full cold bake after upgrading otherwise unchanged rooms.
     // readBakeCache checks the old payload checksum, dimensions and corners;
     // only unused atlas rows are added, and the old file remains untouched.
@@ -109,6 +115,7 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
             writeBakeCache(path,key,result);result.milliseconds[3]=elapsed();return !cancelled();
         }
     }
+    RoomCacheBudget::initialize(input.cacheDirectory,RoomCacheBudget::Kind::Lighting);
     Scene scene;scene.frame=input.frame;std::vector<Tri> geometry;geometry.reserve(input.triangles.size());
     for(const auto& t:input.triangles)if(t.caster)geometry.push_back({t.p[0],t.p[1],t.p[2]});
     scene.geometry(std::move(geometry));result.milliseconds[0]=elapsed();if(cancelled())return false;

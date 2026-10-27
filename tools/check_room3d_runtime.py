@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+from room3d_storage import atomic_copy2
 
 PATTERN = re.compile(
     r"\[room3d-test\] stage=(\d+) room=([0-9A-F]+) camera=(\d+) menu=(\d+) door=(\d+) standalone=(\d+)"
@@ -218,10 +219,10 @@ def install_room_fixture(mesh, mod, mesh_name):
     material references gain a material-specific texture filename.
     """
     mod.mkdir(parents=True,exist_ok=True)
-    shutil.copy2(mesh,mod/(mesh_name+'.obj'))
+    atomic_copy2(mesh,mod/(mesh_name+'.obj'))
     for suffix in ('.proj','.cameras','.stairs','.layout','.lights'):
         source=mesh.with_suffix(suffix)
-        if source.exists():shutil.copy2(source,mod/(mesh_name+suffix))
+        if source.exists():atomic_copy2(source,mod/(mesh_name+suffix))
     for line in mesh.read_text().splitlines():
         if not line.startswith('mtllib '):continue
         name=line.split(maxsplit=1)[1]
@@ -232,10 +233,10 @@ def install_room_fixture(mesh, mod, mesh_name):
                 texture=entry.split(maxsplit=1)[1]
                 if Path(texture).name!=texture or "\\" in texture:raise ValueError('Unsafe texture path')
                 target=material.stem+'-'+texture
-                shutil.copy2(mesh.parent/texture,mod/target)
+                atomic_copy2(mesh.parent/texture,mod/target)
                 companion=mesh.parent/(texture+'.r1p')
                 if companion.is_file():
-                    shutil.copy2(companion,mod/(target+'.r1p'))
+                    atomic_copy2(companion,mod/(target+'.r1p'))
                 entry='map_Kd '+target
             lines.append(entry)
         text='\n'.join(lines)+'\n';destination=mod/name
@@ -267,7 +268,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     if output.exists():
         raise ValueError("Use a fresh output directory to prevent stale test evidence")
     output.mkdir(parents=True)
-    shutil.copy2(executable, output / "residentevil.exe")
+    atomic_copy2(executable, output / "residentevil.exe")
     mod = output / "mods" / f"Stage{stage}"
     install_room_fixture(mesh,mod,mesh_name)
     if gameplay_driver is not None and hasattr(gameplay_driver,"prepare"):

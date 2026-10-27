@@ -212,6 +212,25 @@ signatures.
   it exactly — including the naked-assembly stack switch on MSVC.
 
 
+## Installed Room3D assets and disk caches
+
+- Identical generated `.obj`, `.png`, and `.r1p` files inside the play folder
+  may be hard linked across room variants. **Never overwrite an installed file
+  in place** (including `cp`, `shutil.copy2`, `Path.write_text/write_bytes`, or
+  opening it with `w`). Replace the directory entry using a fresh temporary
+  file and rename. Use `atomic_copy2`, `atomic_write_text`, or
+  `atomic_write_bytes` from `tools/room3d_storage.py`; shell copies must use
+  `cp --remove-destination`. This prevents editing one variant from modifying
+  another. Source assets and tool files must never be linked to the play folder.
+  Shared installed files are read-only on Linux to catch accidental writes;
+  the atomic helpers create independent writable replacements.
+- After room installs, run `python3 tools/room3d_storage.py
+  build/room3d-playtest --apply` with the game closed. The main lighting
+  installer and room batch exporter do this compaction automatically.
+- Texture caches default to 4096 MiB; lighting caches to 1024 MiB. Both evict
+  oldest used entries on preparation workers. Preserve `.r1p` previews when
+  clearing caches. Caches are generated locally and are excluded from releases.
+
 ## Build
 
 - **Windows**: `build.bat` (Release) / `build_debug.bat` (Debug), MSVC v145

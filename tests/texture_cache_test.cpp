@@ -10,7 +10,21 @@
 static std::vector<char> read(const std::string& path){std::ifstream f(path,std::ios::binary);return std::vector<char>((std::istreambuf_iterator<char>(f)),{});}
 static void write(const std::string& path,const std::vector<char>& bytes){std::ofstream f(path,std::ios::binary);f.write(bytes.data(),bytes.size());}
 int main(int argc,char** argv){
-    static_assert(sizeof(void*)==4,"test runtime ABI");assert(argc==2);const std::string directory=argv[1];
+    static_assert(sizeof(void*)==4,"test runtime ABI");assert(argc==2 || argc==3);const std::string directory=argv[1];
+    if(argc==3){
+        // Exercise the real publisher, not just the housekeeping helper.
+        std::string previous;unsigned int random=1234567;
+        for(int i=0;i<3;++i){
+            std::vector<unsigned char> pixels(255*255*4);
+            for(auto& v:pixels){random^=random<<13;random^=random>>17;random^=random<<5;v=(unsigned char)random;}
+            auto key=TextureCacheIdentify(pixels.data(),pixels.size());const auto path=TextureCachePath(directory,key);
+            assert(TextureCacheWrite(directory,key,pixels,255,255));
+            std::vector<unsigned char> out;int w=0,h=0;assert(TextureCacheRead(directory,key,out,w,h) && out==pixels);
+            if(!previous.empty())assert(read(previous).empty());
+            previous=path;
+        }
+        std::remove(previous.c_str());std::cout<<"32-bit texture publisher stays within disk budget\n";return 0;
+    }
     std::vector<unsigned char> pixels(67*39*4);for(size_t i=0;i<pixels.size();++i)pixels[i]=(unsigned char)(i*i+i/17);
     auto key=TextureCacheIdentify(pixels.data(),pixels.size());auto changed=key;changed.a++;
     const auto path=TextureCachePath(directory,key);assert(TextureCacheWrite(directory,key,pixels,67,39));

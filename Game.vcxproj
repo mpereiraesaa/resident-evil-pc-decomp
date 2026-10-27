@@ -262,6 +262,7 @@
     <ClInclude Include="src\system\TextureStreamWorker.h" />
     <ClInclude Include="src\game\RoomObjectMeshSource.h" />
     <ClInclude Include="src\system\TextureCache.h" />
+    <ClInclude Include="src\system\RoomCacheBudget.h" />
     <ClInclude Include="src\system\PngImage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

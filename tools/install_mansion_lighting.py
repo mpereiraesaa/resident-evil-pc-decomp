@@ -8,14 +8,13 @@ than the reviewed baseline. Existing unrelated mod files and config are retained
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 import re
 import struct
 from pathlib import Path
 import shutil
-import tempfile
 from verify_mansion_lighting import sha, verify
 from room3d_modern_lighting import MAX_LIGHTS
+from room3d_storage import atomic_copy2, maintain
 
 # These explicitly reviewed replacements repair the complete right-stair model
 # and the stale upper-left return model. Other room geometry must match baseline.
@@ -182,17 +181,7 @@ def plan_install(snapshot, baseline, target, executable, profiles, cache_manifes
 
 
 def atomic_copy(source, destination, digest):
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(prefix='.' + destination.name + '.lighting-', dir=destination.parent)
-    os.close(fd)
-    temporary = Path(temporary)
-    try:
-        shutil.copy2(source, temporary)
-        if sha(temporary) != digest:
-            raise ValueError(f'Source changed while copying: {source}')
-        temporary.replace(destination)
-    finally:
-        temporary.unlink(missing_ok=True)
+    atomic_copy2(source, destination, digest=digest)
 
 
 def apply_install(plan, plan_path):
@@ -244,6 +233,14 @@ def apply_install(plan, plan_path):
         raise
     finally:
         (backup / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    # Asset hashes remain identical after linking. Failure leaves a verified
+    # installation usable and can be retried with room3d_storage.py.
+    try:
+        if (target / 'mods').is_dir():
+            receipt['storage'] = maintain(target, apply=True)
+    except (OSError, ValueError) as error:
+        receipt['storage_error'] = str(error)
+    (backup / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt, indent=2))
     return receipt
 

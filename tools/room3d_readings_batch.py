@@ -30,6 +30,7 @@ from room3d_projection import project_room  # noqa: E402
 from room3d_reading import build_reading, survey_report  # noqa: E402
 from build_stair_navigation_mod import connected_rooms, refresh as refresh_stairs  # noqa: E402
 from export_stair_navigation import ROOMS as STAIR_ROOMS  # noqa: E402
+from room3d_storage import atomic_copy2, atomic_write_text, compact_mods
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,27 +46,27 @@ def install(built_dir, name, mods_root, stage):
     for line in (built_dir / f"{name}.mtl").read_text().splitlines():
         if line.startswith("map_Kd "):
             texture = line.split(maxsplit=1)[1]
-            shutil.copy2(built_dir / texture, dst / f"{name}-{texture}")
+            atomic_copy2(built_dir / texture, dst / f"{name}-{texture}")
             companion = built_dir / (texture + ".r1p")
             if companion.exists():
-                shutil.copy2(companion, dst / f"{name}-{texture}.r1p")
+                atomic_copy2(companion, dst / f"{name}-{texture}.r1p")
             line = f"map_Kd {name}-{texture}"
         mtl_lines.append(line)
-    (dst / f"{name}.mtl").write_text("\n".join(mtl_lines) + "\n")
-    (dst / f"{name}.obj").write_text(obj)
-    shutil.copy2(built_dir / f"{name}.cameras", dst / f"{name}.cameras")
+    atomic_write_text(dst / f"{name}.mtl", "\n".join(mtl_lines) + "\n")
+    atomic_write_text(dst / f"{name}.obj", obj)
+    atomic_copy2(built_dir / f"{name}.cameras", dst / f"{name}.cameras")
     projection = built_dir / f"{name}.proj"
     if projection.exists():
-        shutil.copy2(projection, dst / f"{name}.proj")
+        atomic_copy2(projection, dst / f"{name}.proj")
     # A room widened beyond the original walls (`stretch_x`): the runtime moves
     # its collision and door zones to match (ModernLayout).
     layout = built_dir / f"{name}.layout"
     if layout.exists():
-        shutil.copy2(layout, dst / f"{name}.layout")
+        atomic_copy2(layout, dst / f"{name}.layout")
     for suffix in (".lights", ".lighting.json"):
         source = built_dir / (name + suffix)
         if source.exists():
-            shutil.copy2(source, dst / (name + suffix))
+            atomic_copy2(source, dst / (name + suffix))
     # The trailing digit is the character variant (0 Chris, 1 Jill). Every
     # ROOMxxx1.RDT has the same cameras and collision as its ROOMxxx0, so the
     # Jill name gets the same mesh; its mtllib still names the shared library.
@@ -73,16 +74,16 @@ def install(built_dir, name, mods_root, stage):
         jill = name[:-1] + "1"
         for stale in dst.glob(f"{jill}.*"):
             stale.unlink()
-        (dst / f"{jill}.obj").write_text(obj)
-        shutil.copy2(built_dir / f"{name}.cameras", dst / f"{jill}.cameras")
+        atomic_write_text(dst / f"{jill}.obj", obj)
+        atomic_copy2(built_dir / f"{name}.cameras", dst / f"{jill}.cameras")
         if projection.exists():
-            shutil.copy2(projection, dst / f"{jill}.proj")
+            atomic_copy2(projection, dst / f"{jill}.proj")
         if layout.exists():
-            shutil.copy2(layout, dst / f"{jill}.layout")
+            atomic_copy2(layout, dst / f"{jill}.layout")
         for suffix in (".lights", ".lighting.json"):
             source = built_dir / (name + suffix)
             if source.exists():
-                shutil.copy2(source, dst / (jill + suffix))
+                atomic_copy2(source, dst / (jill + suffix))
 
 
 def runtime_check(exe, assets, mesh, out, stage, room, checker):
@@ -178,7 +179,7 @@ def main():
             install(built, stem.lower(), args.out / "mods", stage)
             for sibling in siblings.get(stem, []):
                 install(built, sibling.lower(), args.out / "mods", int(sibling[4]))
-                shutil.copy2(built / f"{stem.lower()}.cameras", args.out / "mods" / f"Stage{sibling[4]}" / f"{sibling.lower()}.cameras")
+                atomic_copy2(built / f"{stem.lower()}.cameras", args.out / "mods" / f"Stage{sibling[4]}" / f"{sibling.lower()}.cameras")
             entry["siblings"] = siblings.get(stem, [])
             if args.runtime_exe:
                 runtime = runtime_check(args.runtime_exe, usa, mesh, args.out / "runtime" / stem.lower(), stage, room, args.checker)
@@ -228,6 +229,8 @@ def main():
         lines.append(f"| {e['room']} | {e.get('cameras', '-')} | {edge} | {wk} | {rt} | {e['status']} |")
     (args.out / "report.md").write_text("\n".join(lines) + "\n")
     print(args.out / "report.md")
+    if (args.out / "mods").is_dir():
+        print("Room storage:", compact_mods(args.out / "mods", apply=True))
     return 1 if any(e.get('navigation',{}).get('status')=='error' for e in report) else 0
 
 

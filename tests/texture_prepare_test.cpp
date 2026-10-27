@@ -15,7 +15,7 @@ static std::vector<unsigned char> read(const std::string& path) {
 }
 int main(int argc,char** argv) {
     static_assert(sizeof(void*)==4,"test the runtime's address-space bounds");
-    assert(argc==3);const std::string source=argv[1],cache=argv[2];
+    assert(argc==3 || argc==4);const std::string source=argv[1],cache=argv[2];
     const auto encoded=read(source);std::vector<unsigned char> pixels;int width=0,height=0;
     assert(PngDecodeRGBA(encoded.data(),encoded.size(),&pixels,&width,&height));
     const auto levels=MarniBuildMipChain(width,height,pixels.data());
@@ -34,6 +34,10 @@ int main(int argc,char** argv) {
     };
     const auto key=TextureCacheIdentify(encoded.data(),encoded.size());
     const auto path=TextureCachePath(cache,key);std::remove(path.c_str());
+    if(argc==4){
+        const auto disabled=PrepareRoomTexture(source,cache,false);assert(!disabled.cached);verify(disabled);
+        assert(read(path).empty());return 0;
+    }
     const auto cold=PrepareRoomTexture(source,cache,false);assert(!cold.cached);verify(cold);
     const auto published=read(path);assert(!published.empty());
     assert(TextureCacheWrite(cache,key,pixels,width,height));assert(read(path)==published);

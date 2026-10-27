@@ -1,5 +1,6 @@
 """Runtime-sized texture preparation preserves pixels when cache I/O fails."""
 import pathlib
+import os
 import shutil
 import struct
 import subprocess
@@ -38,6 +39,23 @@ class TexturePreparationTests(unittest.TestCase):
                     source = root / f'{width}x{height}.png'
                     source.write_bytes(png(width, height))
                     subprocess.run([str(binary), str(source), str(root)], check=True, timeout=30)
+                    subprocess.run([str(binary), str(source), str(root), 'disabled'], check=True,
+                                   timeout=30, env=dict(os.environ, RE1_TEXTURE_CACHE_MB='0'))
+
+    def test_cache_budget_eviction_on_preparation_workers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory); binary = root / 'budget-test'
+            subprocess.run(['g++', '-m32', '-std=c++17', '-O2', '-pthread',
+                            str(ROOT / 'tests/cache_budget_test.cpp'), '-o', str(binary)], check=True)
+            subprocess.run([str(binary), str(root)], check=True, timeout=30,
+                           env=dict(os.environ, RE1_TEXTURE_CACHE_MB='1', RE1_LIGHTING_CACHE_MB='1024'))
+            publisher = root / 'publisher-test'
+            sources = ['tests/texture_cache_test.cpp', 'src/system/PngImage.cpp',
+                       'src/system/TextureCache.cpp', 'src/system/TextureLz4.cpp']
+            subprocess.run(['g++', '-m32', '-std=c++17', '-O2', '-pthread',
+                            *[str(ROOT / p) for p in sources], '-o', str(publisher)], check=True)
+            subprocess.run([str(publisher), str(root), 'budget'], check=True, timeout=30,
+                           env=dict(os.environ, RE1_TEXTURE_CACHE_MB='1'))
 
 
 if __name__ == '__main__':

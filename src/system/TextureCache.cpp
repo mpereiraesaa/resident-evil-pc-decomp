@@ -1,6 +1,7 @@
 // Port addition: bounded LZ4 RGBA cache; source PNG remains authoritative.
 #include "TextureCache.h"
 #include "PngImage.h"
+#include "RoomCacheBudget.h"
 #include "../third_party/lz4/lz4.h"
 #define XXH_INLINE_ALL
 #define XXH_NO_STREAM
@@ -121,14 +122,14 @@ static bool ReadCache(const std::string& directory,TextureCacheKey key,
        h[11]!=pw || h[12]!=ph || h[13]!=pw*ph*4)return false;
     std::vector<unsigned char> thumbnail(h[13]);
     if(fread(thumbnail.data(),1,thumbnail.size(),f.get())!=thumbnail.size() || XXH32(thumbnail.data(),thumbnail.size(),0)!=h[14])return false;
-    if(preview){rgba.swap(thumbnail);width=pw;height=ph;if(reduced)*reduced=pw!=h[5] || ph!=h[6];return true;}
+    if(preview){rgba.swap(thumbnail);width=pw;height=ph;if(reduced)*reduced=pw!=h[5] || ph!=h[6];RoomCacheBudget::touch(path);return true;}
     std::vector<char> compressed(h[8]);
     if(fread(compressed.data(),1,h[8],f.get())!=h[8] || fgetc(f.get())!=EOF || ferror(f.get()))return false;
     std::vector<unsigned char> decoded(h[7]);
     if(LZ4_decompress_safe(compressed.data(),(char*)decoded.data(),h[8],h[7])!=(int)h[7] ||
        XXH32(decoded.data(),decoded.size(),0)!=h[9])return false;
     if(!allMips)decoded.resize((size_t)h[5]*h[6]*4);
-    rgba.swap(decoded);width=h[5];height=h[6];return true;
+    rgba.swap(decoded);width=h[5];height=h[6];RoomCacheBudget::touch(path);return true;
 }
 static bool ReadPreviewCompanion(const std::string& source,TextureCacheKey key,
                                  std::vector<unsigned char>& rgba,int& width,int& height){
@@ -146,11 +147,13 @@ static bool ReadPreviewCompanion(const std::string& source,TextureCacheKey key,
 static bool WriteCachePacked(const std::string& directory,TextureCacheKey key,
                              const std::vector<unsigned char>& payload,int width,int height){
     const auto path=TextureCachePath(directory,key);const auto layout=TextureCacheMipLayout(width,height);
-    if(path.empty() || layout.empty() || payload.size()!=layout.back().offset+layout.back().bytes)return false;
+    const auto budget=RoomCacheBudget::limit(RoomCacheBudget::Kind::Texture);
+    if(path.empty() || !budget || layout.empty() || payload.size()!=layout.back().offset+layout.back().bytes)return false;
     std::vector<char> compressed(LZ4_compressBound((int)payload.size()));
     const int count=LZ4_compress_default((const char*)payload.data(),compressed.data(),(int)payload.size(),(int)compressed.size());
     if(count<=0)return false;
     const TextureMipSlice* thumbnail=&layout.front();for(const auto& level:layout)if(level.width<=512 && level.height<=512){thumbnail=&level;break;}
+    if(std::uint64_t(count)+thumbnail->bytes+60>budget)return false;
     const unsigned char* preview=payload.data()+thumbnail->offset;
     unsigned int h[15]={Magic,Version,key.a,key.b,key.bytes,(unsigned int)width,(unsigned int)height,
         (unsigned int)payload.size(),(unsigned int)count,XXH32(payload.data(),payload.size(),0),0,
@@ -170,7 +173,7 @@ static bool WriteCachePacked(const std::string& directory,TextureCacheKey key,
         if(TextureCacheRead(directory,key,existing,w,y))ok=true;
         else {std::remove(path.c_str());ok=std::rename(temporary.c_str(),path.c_str())==0;}
     }
-    std::remove(temporary.c_str());return ok;
+    std::remove(temporary.c_str());if(ok)RoomCacheBudget::trim(directory,RoomCacheBudget::Kind::Texture);return ok;
 }
 
 // Caches are optional: allocation/I/O failure must retain the authored PNG path.
@@ -199,6 +202,10 @@ PreparedRoomTexture PrepareRoomTexture(const std::string& path,const std::string
     if(read!=encoded.size())return result;
     const auto key=TextureCacheIdentify(encoded.data(),encoded.size());const auto readEnd=std::chrono::steady_clock::now();
     result.readMs=std::chrono::duration<double,std::milli>(readEnd-start).count();
+    if(!preview){
+        RoomCacheBudget::touch(TextureCachePath(cacheDirectory,key));
+        RoomCacheBudget::initialize(cacheDirectory,RoomCacheBudget::Kind::Texture);
+    }
     if(preview){
         result.cached=TextureCacheReadPreview(cacheDirectory,key,result.rgba,result.width,result.height,result.reduced);
         if(!result.cached && ReadPreviewCompanion(path,key,result.rgba,result.width,result.height)){

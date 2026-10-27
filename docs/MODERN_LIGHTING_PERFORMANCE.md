@@ -27,6 +27,15 @@ scripts, scheduler stacks, input state or renderer objects.
   Missing/stale/corrupt/unwritable caches fall back to PNG preparation on workers.
   The v3 file stores the filtered preview plus an LZ4-compressed complete RGBA
   mip chain; its base pixels are byte-identical to the original decode.
+- Disk caches have finite budgets: 4096 MiB for textures and 1024 MiB for
+  lighting. Valid reads refresh the use time; worker startup and completed
+  writes remove the oldest used entries. Files that do not match the exact
+  cache filename format, symlinks and authored assets are excluded. Limits can
+  be overridden with `RE1_TEXTURE_CACHE_MB` and `RE1_LIGHTING_CACHE_MB`; `0`
+  disables new persistence. Open files can temporarily exceed the limit on
+  Windows until a later cleanup. Missing textures still display their `.r1p`
+  preview and stream their unchanged full PNG/mips on workers. Revisiting an
+  evicted room can take longer to reach full texture/lighting quality.
 - Texture workers have at most two queued results and two active jobs. A room
   change supersedes old jobs without joining on the game thread. Large consumed
   buffers are also freed on workers. GPU resources remain render-thread owned.
@@ -66,6 +75,30 @@ room assets or zero-cost first entry. The hall's harsh hardware shadows and
 existing geometry/art defects remain separate visual limitations.
 
 ## Cache production and installation
+
+Caches are generated locally and are not release download assets. Offline cache
+manifests below are optional development/measurement inputs. Their installation
+is trimmed to the same budgets; a developer preparing a larger temporary study
+can explicitly raise the environment limits.
+
+Installed generated OBJ, PNG and `.r1p` files with identical SHA-256 and mode
+share one inode within the installed mod tree. This retains every original path
+and byte, without linking tools or source libraries to the installation. Room
+updates must use atomic replacement (`room3d_storage.atomic_copy2` or
+`atomic_write_bytes/text`), so replacing one variant detaches only that variant.
+On Linux shared files are read-only to reject accidental in-place edits; the
+copy helper creates independent writable files for later build/QA edits.
+The lighting installer and batch exporter compact after installation. To inspect
+or apply storage maintenance to an existing play folder:
+
+```sh
+python3 tools/room3d_storage.py build/room3d-playtest
+python3 tools/room3d_storage.py build/room3d-playtest --apply
+```
+
+The tool refuses application while the game is running in that folder. Hard
+linking requires a filesystem that supports it; a failed link retains the old
+file. Ordinary asset copies remain readable on filesystems without hard links.
 
 Default cache directory: `lighting-cache/` beside the executable, independent of
 the launch working directory. A read-only directory simply disables persistence.

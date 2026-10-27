@@ -100,9 +100,9 @@ material = "statue"
 texture = "dining-marble-grey"
 tile = 2200
 gain = 0.9
-[[exemplar]]        # its orb: the mineral globe (Codex)
+[[exemplar]]        # its orb: grey-metallic globe (RC1110), Codex's mineral pattern greyed (texgen/orb1110.py)
 material = "stone.orb"
-texture = "r1110-orb-mineral-v1"
+texture = "r1110-orb-grey-v2"
 tile = 2200
 [[exemplar]]        # the mirror glass
 material = "mirror"
@@ -154,7 +154,7 @@ wood = [0.22, 0.12, 0.07]
 "wood.oak" = [0.50, 0.33, 0.18]
 velvet = [0.20, 0.27, 0.46]
 statue = [0.45, 0.45, 0.44]
-"stone.orb" = [0.68, 0.76, 0.73]
+"stone.orb" = { color = [0.60, 0.62, 0.63], surface = [0.25, 0.55, 0.02, 0.0] }   # polished grey metal
 mirror = [0.40, 0.44, 0.42]
 porcelain = [0.85, 0.84, 0.80]
 glass_dark = [0.08, 0.10, 0.10]

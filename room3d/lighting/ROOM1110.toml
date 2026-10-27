@@ -4,37 +4,37 @@
 # wall lamp at the stool end is a cold blue-white (RC1113). The orb is stone, not a lamp.
 inherit = "_MANSION"
 source = "ROOM1110"
-ambient = [0.050, 0.058, 0.064]
-exposure = 1.45
+ambient = [0.036, 0.042, 0.046]
+exposure = 1.55
 fog = [0.000003, 0.030, 0.034, 0.038, 0.015]
 effects = [0.05, 0.002]
-tint = [0.94, 0.99, 1.0]
+tint = [0.90, 0.98, 1.0]
 fixture_flicker = 0.0
 
 [override."chandelier.0.bulb.0"]
 enabled = false
 
 [override."light.0"]          # downlight (2600, 3100)
-intensity = 2.8
-range = 9500
+intensity = 4.0
+range = 8500
 radius = 60
 direction = [0.0, 1.0, 0.0]
 cone = 0.2
 [override."light.1"]          # downlight (2600, 6870)
-intensity = 2.8
-range = 9500
+intensity = 2.6
+range = 5200
 radius = 60
 direction = [0.0, 1.0, 0.0]
 cone = 0.2
 [override."light.2"]          # downlight (11550, 3100)
-intensity = 2.8
-range = 9500
+intensity = 4.0
+range = 8500
 radius = 60
 direction = [0.0, 1.0, 0.0]
 cone = 0.2
 [override."light.3"]          # downlight (11550, 6870)
-intensity = 2.8
-range = 9500
+intensity = 2.6
+range = 5200
 radius = 60
 direction = [0.0, 1.0, 0.0]
 cone = 0.2
@@ -42,8 +42,8 @@ cone = 0.2
 [override."sconce.0"]         # the corridor's wall lamp over the stool (RC1113: cold blue-white)
 color = [0.70, 0.88, 1.0]
 tint = [1.0, 1.0, 1.0]
-intensity = 1.4
-range = 6000
+intensity = 0.9
+range = 5000
 radius = 50
 
 [[light]]                     # the dresser's lamps, inside their shades (RC1111 warm glow)
@@ -51,8 +51,8 @@ ref = "lamp.dresser.0"
 kind = "lamp"
 at = [11800.0, -1720.0, 4760.0]
 color = [1.0, 0.82, 0.55]
-intensity = 0.6
-range = 3800
+intensity = 0.9
+range = 4200
 radius = 40
 flicker = 0.0
 
@@ -61,7 +61,7 @@ ref = "lamp.dresser.1"
 kind = "lamp"
 at = [12150.0, -1720.0, 5600.0]
 color = [1.0, 0.82, 0.55]
-intensity = 0.6
-range = 3800
+intensity = 0.9
+range = 4200
 radius = 40
 flicker = 0.0

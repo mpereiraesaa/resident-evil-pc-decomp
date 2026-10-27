@@ -32,6 +32,11 @@ material = "plaster.panel"
 texture = "servant-plaster-cream"
 tile = 3000
 gain = 0.92
+[[exemplar]]        # the panels' shadowed bevel band (cams 2/3: a dark band ~90 wide round each arch)
+material = "plaster.rim"
+texture = "servant-plaster-cream"
+tile = 3000
+gain = 0.45
 [[exemplar]]        # the darker ceiling
 material = "plaster.dark"
 texture = "stained-ceiling"
@@ -90,6 +95,7 @@ plaster = [0.66, 0.64, 0.58]
 "plaster.dark" = [0.18, 0.17, 0.15]
 "tiles.floor" = [0.50, 0.26, 0.15]
 "plaster.panel" = [0.62, 0.60, 0.50]
+"plaster.rim" = [0.30, 0.29, 0.22]
 iron = [0.08, 0.08, 0.08]
 shade = [0.95, 0.93, 0.88]
 panel = [0.26, 0.15, 0.09]
@@ -181,8 +187,20 @@ glass = "shade"
 
 
 
-# Blind arch panels on the leg's walls, each bay measured (cams 1-3 unprojected
+# Blind arch panels on the leg's walls (a broad dark bevel band behind each
+# raised field, as the art draws them, not a thin rim), each bay measured (cams 1-3 unprojected
 # onto the wall planes): bottom on the dado (-1300), heads to ~-4050.
+[[object]]          # bevel band round: cam2: arch at z 5500, rim at z 7050-7230
+kind = "arch_panel"
+wall = "west"
+line = 4300
+span = [5060, 7240]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
 [[object]]          # cam2: arch at z 5500, rim at z 7050-7230
 kind = "arch_panel"
 wall = "west"
@@ -194,6 +212,17 @@ crown = -4050
 depth = 60
 material = "plaster.panel"
 rim = "wood"
+[[object]]          # bevel band round: cam3: arch z 9160-10460
+kind = "arch_panel"
+wall = "west"
+line = 4300
+span = [9010, 11040]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
 [[object]]          # cam3: arch z 9160-10460
 kind = "arch_panel"
 wall = "west"
@@ -205,6 +234,17 @@ crown = -4050
 depth = 60
 material = "plaster.panel"
 rim = "wood"
+[[object]]          # bevel band round: cam1 through the opening: z 4520-5770, crown -4020
+kind = "arch_panel"
+wall = "east"
+line = 6000
+span = [4430, 5860]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
 [[object]]          # cam1 through the opening: z 4520-5770, crown -4020
 kind = "arch_panel"
 wall = "east"
@@ -216,6 +256,17 @@ crown = -4050
 depth = 60
 material = "plaster.panel"
 rim = "wood"
+[[object]]          # bevel band round: cam3: arch z 9360-10950
+kind = "arch_panel"
+wall = "east"
+line = 6000
+span = [9210, 11090]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
 [[object]]          # cam3: arch z 9360-10950
 kind = "arch_panel"
 wall = "east"

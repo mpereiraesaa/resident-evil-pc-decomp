@@ -9,28 +9,77 @@
 room = "ROOM61B0"
 title = "Mansion storeroom (return)"
 seed = 2700
-# Unseen walls showed flat dark procedural plaster: they tile from an
-# evenly lit square of cam1's south wall (its block courses), the floor
-# from cam1's flagstones.
+art_source = "original"
+static_paint = true
+compact_obj = true
+door_art = true
+static_gain = 2.6
+# Materials first (build/qa-kit/GAME_GOAL.md). Built on Codex's V6 candidate
+# (room3d/codex-11b0-material: geometry, barrels, door alignment, exemplar
+# mapping); the walls and floor are new texgen families (build/texgen/
+# store11b0.py) in place of its image-generator-derived tiles:
+# r11b0-whitewash, rubble stone under a cool grey wash with its wandering
+# courses showing through (cams 0, 1), and r11b0-flagstone, the large cool
+# green-grey flags with faint pale joints.
+# Against RC11B0/1 the wash and flags read too light and the gh-crate wood too
+# pale: the art's shelf, door frames and crate are dark brown.
+static_brightness = { "plaster" = 0.40, "plaster.infill" = 0.82, "plaster.ceiling" = 0.50, "rock.flag" = 0.55, "wood" = 0.55, "wood.barrel" = 0.67, "wood.post" = 0.58, "crate.shelf" = 0.74, "door" = 0.65, "double_door" = 0.69, "iron" = 0.58 }
 [[exemplar]]
 material = "plaster"
-camera = 1
-at = [4900, -1400, 2484]
+texture = "r11b0-whitewash"
+tile = 3000
+[[exemplar]]
+material = "plaster.infill"
+texture = "stained-grey-plaster"
+tile = 1600
+side = 800
+[[exemplar]]
+material = "plaster.ceiling"
+texture = "stained-grey-plaster"
+tile = 2400
 side = 1200
-a = [6100, -1400, 2484]
-b = [4900, -2600, 2484]
 [[exemplar]]
 material = "rock.flag"
-camera = 1
-at = [4300, 0, 6500]
-side = 1000
+texture = "r11b0-flagstone"
+tile = 3600
+[[exemplar]]
+material = "wood"
+texture = "oak-furniture"
+tile = 1200
+side = 600
+[[exemplar]]
+material = "wood.barrel"
+texture = "oak-furniture"
+tile = 1700
+side = 850
+[[exemplar]]
+material = "wood.post"
+texture = "watergate-wood"
+tile = 1500
+side = 750
+[[exemplar]]
+material = "crate.shelf"
+like = "wood"
+[[exemplar]]
+material = "door"
+texture = "gh-wall"
+tile = 1500
+side = 750
+[[exemplar]]
+material = "double_door"
+like = "door"
+[[exemplar]]
+material = "iron"
+texture = "rusted-iron"
+tile = 750
+side = 375
 
 [shell]
 floor = 0
 ceiling = -6600
 floor_material = "rock.flag"
 wall_material = "plaster"
-ceiling_material = "planks.ceiling"
+ceiling_material = "plaster.ceiling"
 skirting = 200
 cell = 700
 
@@ -38,8 +87,9 @@ cell = 700
 plaster = { color = [0.62, 0.62, 0.60], stains = 0.6 }
 "plaster.infill" = { color = [0.72, 0.72, 0.70], stains = 0.2 }
 "rock.flag" = { color = [0.17, 0.22, 0.19], tile = [3000, 3000], slabs = 22, moss = 0.0 }
-"planks.ceiling" = { color = [0.22, 0.16, 0.12], count = 10 }
+"plaster.ceiling" = [0.25, 0.26, 0.25]
 wood = [0.30, 0.18, 0.10]
+"wood.barrel" = [0.30, 0.18, 0.10]
 "wood.post" = [0.12, 0.08, 0.06]
 "crate.shelf" = [0.36, 0.26, 0.16]
 door = [0.26, 0.14, 0.08]
@@ -59,9 +109,12 @@ material = "door"
 [[door]]
 wall = "east"
 span = [4300, 8000]
-top = -5500
+top = -4500
 material = "double_door"
 frame_depth = 160
+art_camera = 1
+art_exclusive = true
+art_occlusion = false
 
 # Timber frame band under the ceiling: dark band with pale infill panels
 [[object]]
@@ -333,54 +386,187 @@ material = "plaster.infill"
 rail = false
 inset = 30
 
-[[object]]          # tool shelf high on the south wall
-kind = "bookcase"
-box = [4000, 2484, 7100, 2800]
+# Two open shelves in the source close-up. The old bookcase filled its front
+# with a single flat "books" face, obscuring the actual boxes and tins.
+[[object]]
+kind = "box"
+box = [4000, 2484, 7100, 2870]
+top = -4500
+bottom = -4430
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [4000, 2484, 7100, 2870]
+top = -4010
+bottom = -3940
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [4000, 2484, 7100, 2870]
+top = -3570
+bottom = -3500
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [4000, 2484, 4070, 2870]
 top = -4500
 bottom = -3500
-front = "north"
-books = "crate.shelf"
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [7030, 2484, 7100, 2870]
+top = -4500
+bottom = -3500
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [4210, 2560, 4500, 2800]
+top = -3970
+bottom = -3660
+material = "crate.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [4570, 2560, 4850, 2800]
+top = -3970
+bottom = -3660
+material = "crate.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [5480, 2560, 5790, 2800]
+top = -3970
+bottom = -3660
+material = "crate.shelf"
+omit = []
+[[object]]
+kind = "box"
+box = [5860, 2560, 6130, 2800]
+top = -3970
+bottom = -3660
+material = "crate.shelf"
+omit = []
+[[object]]
+kind = "cylinder"
+at = [6350, 2650]
+radius = 115
+top = -3950
+bottom = -3710
+material = "iron"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [6700, 2650]
+radius = 115
+top = -3950
+bottom = -3710
+material = "iron"
+segments = 24
 [[object]]          # tools hanging under it
 kind = "box"
 box = [5900, 2484, 5960, 2560]
 top = -3500
 bottom = -1700
 material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [5780, 2484, 6080, 2570]
+top = -1700
+bottom = -1440
+material = "iron"
+omit = []
 [[object]]
 kind = "box"
 box = [6500, 2484, 6560, 2560]
 top = -3500
 bottom = -1400
 material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [6380, 2484, 6680, 2580]
+top = -1400
+bottom = -1040
+material = "crate.shelf"
+omit = []
 [[object]]          # low tool crate in the north-west corner (block 4; its east face
 kind = "box"        # and top cast back from cam0; open faces showed through it)
 box = [2178, 8946, 4300, 9486]
 top = -650
 material = "wood"
 [[object]]
-kind = "cylinder"
-at = [9180, 9306]
-radius = 520
-top = -1200
-material = "wood"
-segments = 12
-hoops = [-1050, -400]
+kind = "lathe"
+at = [8910, 8900]
+profile = [[480, 0], [510, -180], [545, -550], [535, -850], [490, -1200]]
+material = "wood.barrel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [8910, 3070]
+profile = [[480, 0], [510, -180], [545, -550], [535, -850], [490, -1200]]
+material = "wood.barrel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [7992, 3070]
+profile = [[480, 0], [510, -180], [545, -550], [535, -850], [490, -1200]]
+material = "wood.barrel"
+segments = 32
+# The two closed metal straps on each barrel remain visible from free view.
 [[object]]
 kind = "cylinder"
-at = [9180, 2484]
-radius = 520
-top = -1200
-material = "wood"
-segments = 12
-hoops = [-1050, -400]
+at = [8910, 8900]
+radius = 536
+top = -1050
+bottom = -980
+material = "iron"
+segments = 32
 [[object]]
 kind = "cylinder"
-at = [7992, 2466]
-radius = 520
-top = -1200
-material = "wood"
-segments = 12
-hoops = [-1050, -400]
+at = [8910, 8900]
+radius = 536
+top = -400
+bottom = -330
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [8910, 3070]
+radius = 536
+top = -1050
+bottom = -980
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [8910, 3070]
+radius = 536
+top = -400
+bottom = -330
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [7992, 3070]
+radius = 536
+top = -1050
+bottom = -980
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [7992, 3070]
+radius = 536
+top = -400
+bottom = -330
+material = "iron"
+segments = 32
 
 [[light]]
 at = [6000, -4400, 6000]

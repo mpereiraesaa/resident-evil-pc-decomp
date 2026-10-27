@@ -1,17 +1,130 @@
-# Mansion dressing room: pale blue-grey plaster with a frieze, cream tiles
-# with teal medallions, coffered ceiling, the eagle-and-globe statue in the
-# middle, the blue sofa on the south wall under the big landscape, the dresser
-# with its arched mirror on the east wall, the tall dark display cabinet that
-# splits off the north corridor (small writing table at its west end under a
-# sconce) and the passage east. Placements come from the collision blocks
-# (statue = circle 8, sofa = 9, dresser = 4, cabinet = 3, table = 6). The
-# eagle stand uses the V4 sculpt, with the one-globe "chandelier" as its orb.
-# Camera 4 is a close-up of the table drawer and keeps the original.
+# Mansion dressing room (mansion-a, 2026-10-26): white marble-veined plaster walls with grey
+# peeling patches, a pale blue-grey dado with an inlaid chain of pointed lenses, a dark painted
+# frieze under a grey coffered ceiling with four downlights, a cream marble floor with chains of
+# mottled blue-grey stone clouds and teal quatrefoils; the eagle-and-globe statue in the middle,
+# the blue camelback sofa under the mountain landscape (south wall), the bowed dresser with its
+# carved arched mirror (east wall), the tall dark display cabinet on turned legs that splits off the
+# north corridor (a wooden stool under a wall lamp at its west end) and the passage east.
+#
+# Measured from the HD art (RC1110-1113): walls by unprojecting their floor and frieze lines (west
+# 1750, south 1950, east 12505), the dado's lines and lens chain on the west wall (RC1110), the
+# frieze -4740..-5600, the coffer grid from the four downlights triangulated on the ceiling
+# (x 2600/11550, z 3100/6870), every picture's frame on its wall plane. Camera 4 is a close-up of
+# the stool drawer and keeps the original (backdrop).
+# Adopted from Codex's private branch room3d/codex-1110-material (credited): the eagle V4 stand with
+# its orb as a one-globe chandelier (orb style, angular UVs), the marble wall material
+# r1110-marble-vein-blue-v1, the sofa velvet r1110-velvet-blue-v3-calibrated, the orb mineral.
 room = "ROOM1110"
 title = "Dressing room"
 seed = 1700
 backdrop = [4]
-unpainted = ["glow"]  # keep the orb and bulbs coherent across source-camera projections
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+compact_obj = true
+unpainted = ["glow"]
+
+# --- library materials ---------------------------------------------------------------------------
+[[exemplar]]        # walls above the dado: white marble-veined plaster (Codex, RC1110)
+material = "plaster"
+texture = "r1110-marble-vein-blue-v1"
+tile = 6000
+gain = 0.95
+[[exemplar]]        # the dado: lens chain, measured period 1400, floor to the rail 2340 (r1110v2.py)
+material = "panel.lens"
+texture = "r1110-dado-lens-v2"
+tile = [1400, 2340]
+gain = 0.85
+[[exemplar]]        # the frieze -4740..-5600: dark panels with pale half-stars and a leaf garland (r1110v2.py)
+material = "panel.frieze"
+texture = "r1110-frieze-panel-v2"
+tile = [1410, 860]
+gain = 1.0
+[[exemplar]]        # the ceiling cells between the beams (r1110v2.py), one cell per beam period
+material = "coffer"
+texture = "r1110-coffer-v2"
+tile = 1790
+side = 1790
+uv_origin = [1705, -5600, 2157]
+uv_axes = "xz"
+uv_period = [1790, 1885]
+[[exemplar]]        # the coffer beams: grey weathered paint (RC1110/1111)
+material = "stone.beam"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.55
+[[exemplar]]        # the floor: quatrefoil clouds, period 2250 x 1400 from the rectified RC1110/1111
+material = "carpet.tile"
+texture = "r1110-floor-quatrefoil-v2"
+tile = 2250
+side = 2250
+uv_origin = [5675, 0, 7400]
+uv_axes = "xz"
+uv_period = [2250, 1400]
+gain = 0.9
+[[exemplar]]        # the corridors' floor: the same marble with cross-shaped clouds (RC1112/1113)
+material = "carpet.cross"
+texture = "r1110-floor-cross-v2"
+tile = 2250
+side = 2250
+uv_origin = [0, 0, 10165]
+uv_axes = "zx"
+uv_period = [2250, 1400]
+gain = 0.9
+[[exemplar]]        # skirting, door casings, cabinet: dark polished wood
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.5
+[[exemplar]]
+material = "wood.dark"
+texture = "mahogany"
+tile = 1600
+gain = 0.3
+[[exemplar]]        # the dresser and its mirror frame: warm figured walnut (RC1111)
+material = "wood.walnut"
+texture = "walnut-figured"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the stool at the corridor's end: honey oak (RC1113)
+material = "wood.oak"
+texture = "oak-furniture"
+tile = 1400
+[[exemplar]]        # the sofa (Codex's calibrated blue velvet)
+material = "velvet"
+texture = "r1110-velvet-blue-v3-calibrated"
+tile = 2200
+[[exemplar]]        # the eagle stand: grey stone (RC1110/1111)
+material = "statue"
+texture = "dining-marble-grey"
+tile = 2200
+gain = 0.9
+[[exemplar]]        # its orb: grey-metallic globe (RC1110), Codex's mineral pattern greyed (texgen/orb1110.py)
+material = "stone.orb"
+texture = "r1110-orb-grey-v2"
+tile = 2200
+[[exemplar]]        # the mirror glass
+material = "mirror"
+texture = "tarnished-mirror"
+tile = 1600
+[[exemplar]]        # lamp shades, vases: cream/white porcelain
+material = "porcelain"
+texture = "opal-glass"
+tile = 800
+[[exemplar]]
+material = "glass_dark"
+texture = "night-glass"
+tile = 800
+[[exemplar]]
+material = "brass"
+texture = "brass-warm-4k"
+tile = 1200
+[[exemplar]]        # the passage's dark panelled wainscot (RC1112)
+material = "panel.wainscot"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.4
 
 [shell]
 floor = 0
@@ -19,48 +132,200 @@ ceiling = -5600
 floor_material = "carpet.tile"
 wall_material = "plaster"
 ceiling_material = "coffer"
-chair_rail = true
-dado = 1300
-dado_material = "plaster.low"
-skirting = 160
+dado = 2340
+dado_material = "panel.lens"
+chair_rail = [[45, 35], [40, 60]]
+trim = "wood"
+skirting = 230
 cell = 800
 
 [materials]
 plaster = [0.70, 0.74, 0.74]
-"plaster.low" = [0.62, 0.68, 0.68]
-"carpet.tile" = { color = [0.70, 0.76, 0.74], motif = [0.26, 0.52, 0.50], tile = [1800, 1800] }
-coffer = [0.44, 0.30, 0.18]
-wood = [0.30, 0.17, 0.09]
+"panel.lens" = [0.62, 0.68, 0.68]
+"panel.frieze" = [0.25, 0.22, 0.20]
+"panel.wainscot" = [0.20, 0.12, 0.08]
+coffer = [0.60, 0.55, 0.45]
+"stone.beam" = [0.40, 0.40, 0.39]
+"carpet.tile" = { color = [0.70, 0.76, 0.74], surface = [0.22, 0.0, 0.03, 0.0] }   # polished marble (RC1111 reflections)
+"carpet.cross" = { color = [0.70, 0.76, 0.74], surface = [0.22, 0.0, 0.03, 0.0] }
+wood = [0.22, 0.12, 0.07]
 "wood.dark" = [0.10, 0.07, 0.05]
-"books.display" = { color = [0.14, 0.11, 0.09], shelves = 5 }
+"wood.walnut" = [0.42, 0.26, 0.14]
+"wood.oak" = [0.50, 0.33, 0.18]
 velvet = [0.20, 0.27, 0.46]
-statue = [0.20, 0.19, 0.18]   # dark: unseen faces take the procedural colour (squares of the art tiled into harlequins or zebra bands)
-glow = [0.62, 0.86, 0.80]
-mirror = [0.40, 0.44, 0.40]
-stone = [0.50, 0.48, 0.46]
-door = [0.34, 0.12, 0.08]
+statue = [0.45, 0.45, 0.44]
+"stone.orb" = { color = [0.60, 0.62, 0.63], surface = [0.25, 0.55, 0.02, 0.0] }   # polished grey metal
+mirror = [0.40, 0.44, 0.42]
+porcelain = [0.85, 0.84, 0.80]
+glass_dark = [0.08, 0.10, 0.10]
+brass = [0.60, 0.45, 0.20]
+door = [0.30, 0.15, 0.09]
+"glow.lamp" = { color = [1.0, 0.95, 0.80], surface = [0.4, 0.0, 0.0, 2.0] }
+"glow.cool" = { color = [0.85, 0.95, 1.0], surface = [0.4, 0.0, 0.0, 2.5] }
 
 [lighting]
 ambient = [0.17, 0.18, 0.18]
 
-[[zone]]
-box = [1864, 1899, 12505, 12249]
-[[zone]]            # passage east
+[[zone]]            # the room (west 1750, south 1950, east 12505; north to the cabinet's back)
+box = [1750, 1950, 12505, 10330]
+[[zone]]            # the corridor behind the cabinet, to the north wall
+box = [1750, 10330, 12505, 12249]
+floor_material = "carpet.cross"
+[[zone]]            # the passage east to its end door (RC1112)
 box = [12505, 10407, 23135, 12249]
-floor_along = "x"
+floor_material = "carpet.cross"
 
-[[door]]
+# --- doors ---------------------------------------------------------------------------------------
+[[door]]            # west wall (RC1110 front-on): a dark two-leaf door, z 3460-5526, top -4050
 wall = "west"
-span = [3650, 5560]
-top = -3300
+line = 1750
+span = [3480, 5500]
+top = -4040
 material = "door"
-[[door]]
+frame = "wood"
+leaf_thickness = 70
+[[door]]            # the passage's end door (RC1112): six-panelled walnut, z 10505-12150, top -3700
 wall = "east"
-span = [10407, 12249]
-top = -3300
+line = 23135
+span = [10560, 12100]
+top = -3690
 material = "door"
+frame = "wood"
+leaf_thickness = 70
 
-# Eagle-and-globe stand (collision circle 8), facing east as in the source art.
+# --- the frieze round the room and the corridor ------------------------------------------------
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1750
+span = [1950, 12249]
+y = [-5600, -4740]
+material = "panel.frieze"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1950
+span = [1750, 12505]
+y = [-5600, -4740]
+material = "panel.frieze"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 12505
+span = [1950, 10407]
+y = [-5600, -4740]
+material = "panel.frieze"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 12249
+span = [1750, 23135]
+y = [-5600, -4740]
+material = "panel.frieze"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 10407
+span = [12505, 23135]
+y = [-5600, -4740]
+material = "panel.frieze"
+rail = false
+[[object]]          # the passage's dark wainscot on its south wall (RC1112), over the shell dado
+kind = "wall_band"
+wall = "south"
+line = 10407
+span = [12505, 23135]
+y = [-2000, 0]
+material = "panel.wainscot"
+rail = true
+
+# --- the coffered ceiling: beams on the downlights' grid (x period 1790, z period 1885) ------------
+[[object]]
+kind = "box"
+box = [2450, 1950, 2750, 10330]
+top = -5600
+bottom = -5360
+material = "stone.beam"
+omit = []
+boxes = [[4240, 1950, 4540, 10330, -5600, -5360],
+         [6030, 1950, 6330, 10330, -5600, -5360],
+         [7820, 1950, 8120, 10330, -5600, -5360],
+         [9610, 1950, 9910, 10330, -5600, -5360],
+         [11400, 1950, 11700, 10330, -5600, -5360],
+         [1750, 2950, 12505, 3250, -5600, -5360],
+         [1750, 4835, 12505, 5135, -5600, -5360],
+         [1750, 6720, 12505, 7020, -5600, -5360],
+         [1750, 8605, 12505, 8905, -5600, -5360]]
+[[object]]          # the four downlights on the beam crossings: a steel ring and a lit lens
+kind = "cylinder"
+at = [2600, 3100]
+radius = 150
+top = -5400
+bottom = -5300
+material = "brass"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [2600, 3100]
+radius = 95
+top = -5300
+bottom = -5285
+material = "glow.lamp"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [2600, 6870]
+radius = 150
+top = -5400
+bottom = -5300
+material = "brass"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [2600, 6870]
+radius = 95
+top = -5300
+bottom = -5285
+material = "glow.lamp"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [11550, 3100]
+radius = 150
+top = -5400
+bottom = -5300
+material = "brass"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [11550, 3100]
+radius = 95
+top = -5300
+bottom = -5285
+material = "glow.lamp"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [11550, 6870]
+radius = 150
+top = -5400
+bottom = -5300
+material = "brass"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [11550, 6870]
+radius = 95
+top = -5300
+bottom = -5285
+material = "glow.lamp"
+segments = 24
+
+# --- the eagle-and-globe statue (collision circle 8): Codex's V4 stand and its orb --------------
 [[object]]
 kind = "library_mesh"
 asset = "sculpt-eagle-stand-v4"
@@ -68,94 +333,304 @@ at = [7281, 5461]
 height = 2380
 facing = "east"
 material = "statue"
-[[chandelier]]      # the globe itself (one globe, no arms)
+[[chandelier]]      # the globe itself (one globe, no arms; RC1110 centre at -2720)
+style = "orb"
 at = [7281, 5461]
 y = -2720
 ceiling = -3300
 radius = 0
 globes = 1
 globe_radius = 560
+globe_material = "stone.orb"
+globe_rings = 24
+globe_segments = 48
+globe_uv = "angular"
 strength = 0.08
 reach = 2500
 
-[[object]]          # blue sofa on the south wall (block 9)
+# --- the sofa (block 9; front feet at z ~2800 in RC1111, back on the south wall) ----------------
+[[object]]
 kind = "sofa"
-box = [6100, 1899, 10100, 3300]
-back = "south"
-back_top = -1150
-[[object]]          # dresser (block 4): bowed body fitted to camera 1, the room's only view of it
+style = "camelback"
+box = [6300, 1950, 10000, 3300]
+front = "north"
+back_top = 1650
+back_ends = 1350
+cushion = 1100
+wood = "wood.dark"
+
+# --- the dresser (block 4; RC1111: front x ~11450, z 3770-6700, top -1200) and its arched mirror --
+[[object]]
 kind = "box"
-box = [10950, 4250, 11700, 6700]
+box = [11450, 3770, 12505, 6700]
 top = -1200
-material = "wood"
-omit = ["bottom"]
-[[painting]]        # its arched mirror, standing on the body's back edge
+material = "wood.walnut"
+omit = ["east"]
+[[object]]          # its top board, a little proud
+kind = "box"
+box = [11400, 3720, 12505, 6750]
+top = -1260
+bottom = -1200
+material = "wood.walnut"
+omit = ["east"]
+[[object]]          # the mirror's frame: two posts and a rail to the arch's foot (z 4400-6450)
+kind = "box"
+box = [12230, 4300, 12390, 4440]
+top = -3300
+bottom = -1260
+material = "wood.walnut"
+omit = []
+boxes = [[12230, 6410, 12390, 6550, -3300, -1260],
+         [12230, 4300, 12390, 6550, -1400, -1260]]
+[[painting]]        # the mirror glass with its carved arch top (to -4060, RC1111)
 wall = "east"
-line = 11700
-span = [4600, 6550]
-y = [-3950, -1250]
+line = 12400
+span = [4440, 6410]
+y = [-3950, -1400]
 material = "mirror"
-frame = "wood"
+frame = "wood.walnut"
+[[object]]          # two little table lamps on the dresser (RC1111): brass foot and stem, a lit cream shade
+kind = "lathe"
+at = [11800, 4760]
+profile = [[0, -1260], [95, -1261], [100, -1285], [60, -1320], [22, -1340], [18, -1600], [30, -1620], [0, -1625]]
+segments = 24
+material = "brass"
 [[object]]
-kind = "lamp"
-at = [11550, 5250]
-base = -1200
+kind = "lathe"
+at = [11800, 4760]
+profile = [[0, -1600], [175, -1601], [170, -1625], [95, -1830], [90, -1850], [0, -1852]]
+segments = 24
+material = "glow.lamp"
 [[object]]
-kind = "lamp"
-at = [11300, 4800]
-base = -1200
-[[object]]          # tall display cabinet (block 3), shelves open to the room and the corridor
-kind = "bookcase"
-box = [1864, 9003, 10456, 10330]
-top = -4700
-front = ["north"]    # glazed display side; cameras 0 and 1 see the south side only edge-on: dark wood
+kind = "lathe"
+at = [12150, 5600]
+profile = [[0, -1260], [95, -1261], [100, -1285], [60, -1320], [22, -1340], [18, -1600], [30, -1620], [0, -1625]]
+segments = 24
+material = "brass"
+[[object]]
+kind = "lathe"
+at = [12150, 5600]
+profile = [[0, -1600], [175, -1601], [170, -1625], [95, -1830], [90, -1850], [0, -1852]]
+segments = 24
+material = "glow.lamp"
+
+# --- the display cabinet (block 3): upper case on turned legs, open shelf below (RC1110/1112/1113) --
+[[object]]
+kind = "box"
+box = [1750, 9003, 10456, 10330]
+top = -4600
+bottom = -1500
 material = "wood.dark"
-books = "books.display"
-[[object]]          # small writing table at the corridor's west end (block 6)
-kind = "table"
-box = [1950, 10450, 3100, 12150]
-top = -820
+omit = []
+group = "solid_cabinet"
+[[object]]          # its doors' frames: stiles and rails standing proud of the south face (RC1110/1111)
+kind = "box"
+box = [1750, 8960, 1785, 9003]
+top = -4560
+bottom = -1540
 material = "wood"
+omit = []
+boxes = [[2803, 8960, 2873, 9003, -4560, -1540],
+         [3892, 8960, 3962, 9003, -4560, -1540],
+         [4980, 8960, 5050, 9003, -4560, -1540],
+         [6068, 8960, 6138, 9003, -4560, -1540],
+         [7156, 8960, 7226, 9003, -4560, -1540],
+         [8244, 8960, 8314, 9003, -4560, -1540],
+         [9333, 8960, 9403, 9003, -4560, -1540],
+         [10421, 8960, 10456, 9003, -4560, -1540],
+         [1750, 8960, 10456, 9003, -4560, -4480],
+         [1750, 8960, 10456, 9003, -3090, -3010],
+         [1750, 8960, 10456, 9003, -1620, -1540]]
+[[object]]          # its crown
+kind = "box"
+box = [1750, 8950, 10520, 10400]
+top = -4680
+bottom = -4600
+material = "wood.dark"
+omit = []
+[[object]]          # the shelf it stands on, and a low shelf for vessels
+kind = "box"
+box = [1750, 9003, 10456, 10330]
+top = -1500
+bottom = -1420
+material = "wood.dark"
+omit = []
+boxes = [[1750, 9003, 10456, 10330, -720, -650]]
+[[object]]          # turned legs at the corners and every ~2100
+kind = "lathe"
+at = [10350, 9100]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [10350, 10230]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [8250, 9100]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [8250, 10230]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [6100, 9100]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [6100, 10230]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [3950, 9100]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]
+kind = "lathe"
+at = [3950, 10230]
+profile = [[45, 0], [60, -80], [45, -200], [70, -420], [40, -700], [70, -900], [45, -1200], [55, -1420]]
+segments = 16
+material = "wood.dark"
+[[object]]          # vessels on the low shelf (RC1111 left, RC1112/1113): vases, jars, bottles
+kind = "bottle"
+at = [9650, 9300]
+bottom = -720
+top = -1180
+radius = 120
+material = "porcelain"
+[[object]]
+kind = "bottle"
+at = [9100, 10150]
+bottom = -720
+top = -1250
+radius = 110
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [8700, 10120]
+bottom = -720
+top = -1100
+radius = 90
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [7300, 10140]
+bottom = -720
+top = -1050
+radius = 150
+material = "porcelain"
+[[object]]
+kind = "bottle"
+at = [5200, 10120]
+bottom = -720
+top = -1200
+radius = 110
+material = "glass_dark"
+[[object]]
+kind = "bottle"
+at = [4300, 9300]
+bottom = -720
+top = -1150
+radius = 130
+material = "porcelain"
+[[object]]          # the wooden stool at the corridor's west end (RC1113: feet x ~2950, z 10627-12025)
+kind = "table"
+box = [1900, 10600, 2960, 12050]
+top = -850
+material = "wood.oak"
 
-[[painting]]        # big landscape over the sofa
+# --- pictures, cut from the art (canvas extents measured on their walls) ------------------------
+[[painting]]        # the mountain landscape over the sofa (RC1111)
 wall = "south"
-span = [6970, 9200]
-y = [-4100, -2700]
-[[painting]]        # oval portrait near the west corner
+line = 1950
+span = [6940, 8830]
+y = [-4200, -2500]
+frame = "wood"
+picture = "r1110-painting-mountains"
+[[painting]]        # the oval portrait in its silver frame (RC1110)
 wall = "south"
-span = [5750, 6250]
-y = [-3700, -2950]
-[[painting]]        # two small pictures north of the mirror
+line = 1950
+span = [5700, 6190]
+y = [-3690, -3020]
+oval = true
+frame = "brass"
+picture = "r1110-painting-oval"
+[[painting]]        # the small amber picture by the east corner (RC1111)
+wall = "south"
+line = 1950
+span = [9810, 10690]
+y = [-4300, -3580]
+frame = "wood.oak"
+picture = "r1110-painting-amber"
+[[painting]]        # the foliage picture north of the mirror (RC1111)
 wall = "east"
-span = [7900, 8800]
-y = [-3850, -2700]
-[[painting]]
+line = 12505
+span = [8530, 9440]
+y = [-3720, -3040]
+frame = "wood.oak"
+picture = "r1110-painting-foliage"
+[[painting]]        # the stained map picture (RC1111)
 wall = "east"
-span = [9100, 9700]
-y = [-3800, -3000]
-[[painting]]        # in the north corridor
-wall = "north"
-span = [12800, 14300]
-y = [-3800, -2400]
+line = 12505
+span = [7160, 7950]
+y = [-3930, -2850]
+frame = "wood.oak"
+picture = "r1110-painting-map"
+[[painting]]        # the small blue picture south of the mirror (RC1111)
+wall = "east"
+line = 12505
+span = [3590, 3940]
+y = [-3960, -3450]
+frame = "wood.oak"
+picture = "r1110-painting-blue"
+[[painting]]        # the narrow picture by the passage (RC1112)
+wall = "east"
+line = 12505
+span = [9532, 9800]
+y = [-3760, -2950]
+frame = "wood.oak"
+picture = "r1110-painting-corridor"
 
-[[light]]
-at = [7200, -4800, 7000]
-color = [0.95, 1.0, 1.0]
-strength = 0.4
-reach = 7000
-[[sconce]]          # over the writing table
+# --- the corridor's wall lamp over the stool (RC1113: west wall, z 11289, -3106) ----------------
+[[sconce]]
 wall = "west"
-at = [-3130, 11300]
+line = 1750
+at = [-3106, 11289]
 candles = 1
 strength = 0.4
 reach = 3600
+glass = "glow.cool"
 
-# Unseen wood (dresser sides, mirror frame, table) was procedural orange
-# stripes: camera 1's square of the dresser's dark door.
-[[exemplar]]
-material = "wood"
-camera = 1
-at = [10950, -350, 5800]
-a = [10950, -350, 5200]
-b = [10950, -950, 5800]
-side = 600
+[[light]]           # the four downlights
+at = [2600, -5200, 3100]
+color = [1.0, 0.95, 0.85]
+strength = 0.4
+reach = 6000
+[[light]]
+at = [2600, -5200, 6870]
+color = [1.0, 0.95, 0.85]
+strength = 0.4
+reach = 6000
+[[light]]
+at = [11550, -5200, 3100]
+color = [1.0, 0.95, 0.85]
+strength = 0.4
+reach = 6000
+[[light]]
+at = [11550, -5200, 6870]
+color = [1.0, 0.95, 0.85]
+strength = 0.4
+reach = 6000

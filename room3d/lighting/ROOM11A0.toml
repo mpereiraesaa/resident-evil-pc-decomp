@@ -1,3 +1,10 @@
-# Roofed passage: authored fixture/window sources from its room reading.
+# Roofed passage: no fixture shows in RC11A0-4; the light is a dim warm wash
+# from above, raking down the ivy-hung walls (cam 4's leaf shadows). The
+# reading's three soft sources, warmer (the art is yellow-brown, little
+# blue) and exposure lowered: at the mansion's 1.35 cams 0, 1 and 3 read
+# 1.15-1.35x the art's mean, with too much blue.
 inherit = "_MANSION"
 source = "ROOM11A0"
+exposure = 1.10
+ambient = [0.014, 0.014, 0.012]
+tint = [1.0, 0.91, 0.70]

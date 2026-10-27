@@ -1,18 +1,139 @@
 # Return-visit copy of ROOM20F0.toml: stage 7 shares its collision and cameras exactly.
-# Small dining room: grey-blue painted plank walls over a brown dado, dark
-# planks with a patterned rug, a long table with chairs along x, plates and a
-# clock on the east wall, a tall cabinet in the north-east corner, an open
-# wall shelf high on the west wall. A doorway in the south wall leads into a
-# side alcove with a red glazed cabinet at its west end. Table, rug, ceiling
-# height and the doorway cast from cameras 0, 1 and 2 with floor picking;
-# the plates are approximated as small square porcelain panels.
+# Small dining room: grey-olive painted tongue-and-groove walls over a honey
+# boarded dado, a yellow-olive cornice under a boarded ceiling, dark plank
+# floor with a cream and salmon floral rug, a long oak table with four
+# ladder-back chairs, a three-branched candlestick and a patterned mat on it,
+# six plates and a two-dial clock on the east wall, a deep closet in the
+# north-east corner, a towel rail on the south wall, an open shelf box high on
+# the west wall, the room door at the west end of the north wall and a cased
+# doorway in the south wall into a side alcove with a red glazed hutch.
+#
+# Measured 2026-10-25 (mansion-c) from the HD art of all six cameras (3/4 the
+# lit pair, 0/1 the same views dark, 2/5 the alcove from above): the art's
+# walls stand outside the collision blocks (both lit cameras agree: the south
+# wall's floor line, casing feet and dado top all fit z 4690 in cams 3 and 4;
+# the east wall's floor and dado line x 11880 in cam 4; the west wall's dado
+# and wall top x ~3180 in cam 3; the north wall's chair rail z ~12320 in cams 3
+# and 4), so the room is built where the art has it, not on the blocks.
+# Ceiling -5750 (cornice -5590..-5750 on the south and west walls, cams 3/4).
+# Table, mat, candlestick and chair backs triangulated from cams 3 and 4
+# (gaps 1-120). Codex's private candidate (room3d/codex-20f0-material
+# 73926e7d) supplied the plate and clock outlines (ray-cast from cam 4; moved
+# here along their rays onto the measured wall), the static-paint setup and
+# several material choices; its wall texture is replaced by a new one closer
+# to the art (texgen boards20f0.py).
 room = "ROOM70F0"
 title = "Small dining room (return)"
 seed = 2150
+static_paint = true
+static_gain = 1.45
+door_art = true
+
+# --- library materials (4K, tiled at real size) -----------------------------
+[[exemplar]]        # walls: painted narrow boards, flaking (new, texgen boards20f0.py)
+material = "planks.wall"
+texture = "r20f0-painted-boards"
+tile = 2560
+gain = 1.1
+[[exemplar]]        # dark worn floor planks (cams 3/4)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2200
+gain = 0.62
+grout = { width = 7, color = [12, 9, 7], every = 270, boards = true, butts = 2, tones = 0.15 }
+[[exemplar]]        # the alcove's smooth honey boards (cams 2/5)
+material = "planks.alcove"
+texture = "golden-walnut"
+tile = 2400
+gain = 0.62
+texture_size = 2048
+grout = { width = 5, color = [40, 24, 10], every = 600, boards = true, butts = 1, tones = 0.08 }
+[[exemplar]]        # dado: honey vertical boards with knots (cam 4)
+material = "panel"
+texture = "golden-walnut"
+tile = 1750
+gain = 1.1
+texture_size = 2048
+grout = { width = 6, color = [47, 27, 12], every = 420, boards = true }
+[[exemplar]]        # ceiling: broad smooth olive-tan boards along x with butt joints (cam 4)
+material = "plaster.dark"
+texture = "r20f0-ceiling-boards"   # oak-furniture toned to the art's olive-tan (texgen tone.py 1.0,0.82,0.52 0.85)
+tile = 2400
+gain = 1.25
+texture_size = 2048
+grout = { width = [8, 8], color = [29, 20, 12], every = [1050, 1150] }
+[[exemplar]]        # cornice band: yellow-olive paint (cams 3/4)
+material = "plaster.cornice"
+texture = "servant-plaster-mottled"
+tile = 1500
+gain = 1.3
+texture_size = 1024
+[[exemplar]]        # table, chairs, shelf: worn honey oak
+material = "wood"
+texture = "golden-walnut"
+tile = 1800
+gain = 0.85
+texture_size = 2048
+[[exemplar]]        # table top: broad worn oak planks along x (cams 3/4)
+material = "wood.top"
+texture = "oak-furniture"
+tile = 1800
+gain = 1.1
+texture_size = 2048
+grout = { width = [6, 6], color = [40, 26, 14], every = [3600, 540] }
+[[exemplar]]        # the closet and the room door: dark walnut
+material = "wood.dark"
+texture = "mahogany"
+tile = 1700
+gain = 0.63
+texture_size = 2048
+[[exemplar]]
+material = "door"
+like = "wood.dark"
+[[exemplar]]        # door casings and the doorway's architrave: dark brown
+material = "wood.casing"
+texture = "mahogany"
+tile = 1700
+gain = 0.50
+texture_size = 2048
+[[exemplar]]        # the alcove hutch: red mahogany (cams 2/5)
+material = "wood.red"
+texture = "mahogany-warm"
+tile = 1700
+gain = 0.64
+texture_size = 2048
+[[exemplar]]        # chair seats: pale woven cushion (cam 3)
+material = "linen.seat"
+texture = "linen-twill-greige"
+tile = 800
+gain = 0.62
+texture_size = 1024
+[[exemplar]]
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+texture_size = 512
+[[exemplar]]        # the plates' backs and the candles' wax
+material = "porcelain"
+texture = "marble-cream-brown-veins"
+tile = 900
+texture_size = 1024
+[[exemplar]]        # candle wax: cream-white (cams 3/4)
+material = "porcelain.wax"
+texture = "hall-plaster-cream"
+tile = 600
+gain = 1.15
+texture_size = 512
+[[exemplar]]        # the hutch's glazing: dark glass (cam 5 shows the gloom behind it, no blue)
+material = "glass_dark"
+texture = "black-enamel"
+tile = 900
+texture_size = 1024
 
 [shell]
 floor = 0
-ceiling = -5700
+ceiling = -5750
+auto_ceiling = false   # cams 2/5 stand above the alcove: keep the measured ceilings, hide them for those cameras
 floor_material = "planks"
 wall_material = "planks.wall"
 ceiling_material = "plaster.dark"
@@ -20,116 +141,701 @@ dado = 1100
 dado_material = "panel"
 chair_rail = true
 skirting = 120
+cornice = 160
+cornice_material = "plaster.cornice"
 cell = 700
 
 [materials]
-"planks.wall" = { color = [0.52, 0.58, 0.60], count = 12 }
+"planks.wall" = [0.52, 0.58, 0.60]
 "plaster.dark" = [0.24, 0.24, 0.22]
+"plaster.cornice" = [0.50, 0.46, 0.22]
 panel = [0.40, 0.26, 0.12]
 planks = [0.26, 0.16, 0.10]
-wood = [0.26, 0.14, 0.08]
+"planks.alcove" = [0.46, 0.32, 0.14]
+wood = [0.40, 0.26, 0.14]
+"wood.top" = [0.42, 0.30, 0.18]
+"wood.dark" = [0.18, 0.10, 0.07]
+"wood.casing" = [0.16, 0.09, 0.06]
 door = [0.22, 0.13, 0.08]
 carpet = { color = [0.56, 0.30, 0.22], motif = [0.80, 0.64, 0.42] }
+"carpet.mat" = [0.50, 0.30, 0.20]
 "wood.red" = [0.46, 0.10, 0.08]
-velvet = [0.30, 0.18, 0.10]
+"linen.seat" = [0.60, 0.56, 0.46]
+brass = [0.53, 0.38, 0.16]
+porcelain = [0.76, 0.75, 0.67]
+"porcelain.wax" = [0.90, 0.86, 0.74]
+glass_dark = [0.05, 0.08, 0.08]
+"glow.flame" = [1.0, 0.82, 0.50]
 
 [lighting]
-ambient = [0.12, 0.13, 0.13]
+ambient = [0.13, 0.12, 0.10]
 
-[[zone]]            # main room
-box = [3478, 5130, 11736, 12168]
-[[zone]]            # passage through the south doorway
-box = [7344, 3834, 8676, 5130]
-[[zone]]            # side alcove
-box = [4446, 1926, 8676, 3834]
+[[zone]]            # main room (art: x 3180..11880, z 4690..12320)
+box = [3180, 4690, 11880, 12320]
+[[zone]]            # the doorway through the south wall (opening x 7150..8520, head -3250, cam 4/3 casings)
+box = [7150, 4330, 8520, 4690]
+dado = 0
+cornice = 0
+wall_material = "wood.casing"   # the opening's lining: the art's wide dark frame (cams 3/4)
+ceiling_group = "ceiling_alcove"
+[[zone]]            # side alcove (cam 5 floor: x to 8520, z 1700..4330; hutch front 4100)
+box = [3350, 1700, 8520, 4330]
+dado = 0
+floor_material = "planks.alcove"
+ceiling_group = "ceiling_alcove"
 
-[[door]]            # the room's door, north wall near the west corner
+[[door]]            # the room's door, north wall at the west corner (cam 3: leaf top -3720, latch edge x ~5050)
 wall = "north"
-span = [3700, 5000]
-top = -3700
+span = [3480, 5050]
+top = -3680
 material = "door"
+frame = "wood.casing"
+art = false          # cam 3 sees the plain dark leaf edge-on: walnut boards, not a rectified smear
+knob = { at = [[0.93, 0.58]] }
 
+# --- the cased doorway (cams 3/4: casing outer x 7010..8660, top -3400) ------
+[[object]]          # the wall over the opening (a soffit from the shell would take the ceiling's boards)
+kind = "box"
+box = [7150, 4330, 8520, 4690]
+top = -5750
+bottom = -3270
+material = "planks.wall"
+omit = ["top", "east", "west"]
+[[object]]          # the opening's head lining
+kind = "box"
+box = [7150, 4330, 8520, 4690]
+top = -3270
+bottom = -3250
+material = "wood.casing"
+omit = ["east", "west"]
+[[object]]          # main-room side: west jamb, east jamb, head
+kind = "box"
+box = [7010, 4690, 7150, 4790]
+top = -3400
+material = "wood.casing"
+omit = ["bottom", "south"]
 [[object]]
+kind = "box"
+box = [8520, 4690, 8660, 4790]
+top = -3400
+material = "wood.casing"
+omit = ["bottom", "south"]
+[[object]]
+kind = "box"
+box = [7150, 4690, 8520, 4790]
+top = -3400
+bottom = -3250
+material = "wood.casing"
+omit = ["south"]
+[[object]]          # alcove side (cam 5: the dark frame round the opening)
+kind = "box"
+box = [7010, 4230, 7150, 4330]
+top = -3400
+material = "wood.casing"
+omit = ["bottom", "north"]
+[[object]]
+kind = "box"
+box = [8460, 4230, 8520, 4330]
+top = -3400
+material = "wood.casing"
+omit = ["bottom", "north", "east"]
+[[object]]
+kind = "box"
+box = [7150, 4230, 8460, 4330]
+top = -3400
+bottom = -3250
+material = "wood.casing"
+omit = ["north"]
+
+# --- rug, table, mat, candlestick, chairs ------------------------------------
+[[object]]          # rug: floor edges from cams 3 and 4 (x 4240..10660, z 6700..10730); new 4K picture rug-20f0
 kind = "rug"
-box = [4200, 6400, 10900, 10780]
-[[object]]          # long table along x (block 2 also covers the chairs)
-kind = "table"
-box = [5500, 7900, 9400, 9600]
-top = -1300
-thickness = 120
+box = [4240, 6700, 10660, 10730]
+material = "carpet"
+picture = "rug-20f0"
+thickness = 12
+[[object]]          # table top: corners triangulated from cams 3/4, top -1240
+kind = "box"
+box = [5750, 7990, 9215, 9600]
+top = -1240
+bottom = -1160
+material = "wood.top"
+omit = []
+group = "table"
+[[object]]          # apron under the top
+kind = "box"
+box = [5900, 8140, 9065, 9450]
+top = -1160
+bottom = -1000
+material = "wood"
+omit = ["top"]
+group = "table"
+[[object]]          # turned legs (cam 4: round, ringed, tapering to the foot)
+kind = "lathe"
+at = [6000, 8240]
+profile = [[45, 0], [52, -60], [40, -160], [55, -420], [62, -480], [48, -560], [70, -700], [70, -760], [50, -820], [62, -900], [62, -1000]]
+material = "wood"
+segments = 16
 group = "table"
 [[object]]
-kind = "chair"
-at = [6500, 7400]
-facing = "north"
-[[object]]
-kind = "chair"
-at = [8500, 7400]
-facing = "north"
-[[object]]
-kind = "chair"
-at = [6500, 10100]
-facing = "south"
-[[object]]
-kind = "chair"
-at = [8500, 10100]
-facing = "south"
-[[object]]          # tall cabinet in the north-east corner (block 3)
-kind = "box"
-box = [10300, 11300, 11736, 12168]
-top = -3800
+kind = "lathe"
+at = [8965, 8240]
+profile = [[45, 0], [52, -60], [40, -160], [55, -420], [62, -480], [48, -560], [70, -700], [70, -760], [50, -820], [62, -900], [62, -1000]]
 material = "wood"
-omit = ["bottom", "north", "east"]
-[[object]]          # red glazed cabinet at the west end of the alcove
+segments = 16
+group = "table"
+[[object]]
+kind = "lathe"
+at = [6000, 9350]
+profile = [[45, 0], [52, -60], [40, -160], [55, -420], [62, -480], [48, -560], [70, -700], [70, -760], [50, -820], [62, -900], [62, -1000]]
+material = "wood"
+segments = 16
+group = "table"
+[[object]]
+kind = "lathe"
+at = [8965, 9350]
+profile = [[45, 0], [52, -60], [40, -160], [55, -420], [62, -480], [48, -560], [70, -700], [70, -760], [50, -820], [62, -900], [62, -1000]]
+material = "wood"
+segments = 16
+group = "table"
+[[object]]          # the patterned mat on the table: corners triangulated from cams 3/4, picture from cam 3
+kind = "rug"
+floor = -1240
+box = [6806, 8430, 8085, 9230]
+material = "carpet.mat"
+art_camera = 3
+thickness = 10
+group = "table"
+[[object]]          # candlestick base and stem (base triangulated at x 8343 z 8260)
+kind = "lathe"
+at = [8343, 8260]
+profile = [[95, -1240], [95, -1262], [70, -1290], [30, -1320], [22, -1400], [34, -1420], [20, -1450], [18, -1560], [34, -1580], [30, -1620], [0, -1630]]
+material = "brass"
+segments = 16
+group = "table"
+[[object]]          # its two arms, diagonal as cams 3/4 place the side candles
+kind = "pipe"
+segments = 16
+from = [8343, -1580, 8260]
+via = [[8290, -1530, 8211]]
+to = [8218, -1600, 8149]
+radius = 12
+material = "brass"
+group = "table"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [8343, -1580, 8260]
+via = [[8400, -1530, 8313]]
+to = [8467, -1600, 8381]
+radius = 12
+material = "brass"
+group = "table"
+[[object]]          # side cups
+kind = "lathe"
+at = [8218, 8149]
+profile = [[20, -1590], [38, -1615], [36, -1640], [0, -1645]]
+material = "brass"
+segments = 16
+group = "table"
+[[object]]
+kind = "lathe"
+at = [8467, 8381]
+profile = [[20, -1590], [38, -1615], [36, -1640], [0, -1645]]
+material = "brass"
+segments = 16
+group = "table"
+[[object]]          # candles (tops -1830 side, -1890 centre; flames to -1856/-1915)
+kind = "cylinder"
+at = [8218, 8149]
+radius = 22
+top = -1800
+bottom = -1640
+material = "porcelain.wax"
+segments = 16
+group = "table"
+[[object]]
+kind = "cylinder"
+at = [8467, 8381]
+radius = 22
+top = -1800
+bottom = -1640
+material = "porcelain.wax"
+segments = 16
+group = "table"
+[[object]]
+kind = "cylinder"
+at = [8343, 8260]
+radius = 22
+top = -1860
+bottom = -1630
+material = "porcelain.wax"
+segments = 16
+group = "table"
+[[object]]          # flames
+kind = "lathe"
+at = [8218, 8149]
+profile = [[0, -1800], [11, -1815], [9, -1840], [0, -1858]]
+material = "glow.flame"
+segments = 16
+group = "table"
+[[object]]
+kind = "lathe"
+at = [8467, 8381]
+profile = [[0, -1800], [11, -1815], [9, -1840], [0, -1858]]
+material = "glow.flame"
+segments = 16
+group = "table"
+[[object]]
+kind = "lathe"
+at = [8343, 8260]
+profile = [[0, -1860], [11, -1875], [9, -1898], [0, -1916]]
+material = "glow.flame"
+segments = 16
+group = "table"
+# Ladder-back chairs, two a side, pushed in under the table: back tops
+# triangulated at -1800 (cams 3/4): south backs z ~7800 at x 6690/8060,
+# north backs z ~9830 at x 6500/8080.
+[[object]]
+kind = "chair"
+style = "splat"
+at = [6650, 8040]
+facing = "north"
+back = -1800
+slats = 3
+seat = "linen.seat"
+[[object]]
+kind = "chair"
+style = "splat"
+at = [8060, 8040]
+facing = "north"
+back = -1800
+slats = 3
+seat = "linen.seat"
+[[object]]
+kind = "chair"
+style = "splat"
+at = [6520, 9590]
+facing = "south"
+back = -1800
+slats = 3
+seat = "linen.seat"
+[[object]]
+kind = "chair"
+style = "splat"
+at = [8080, 9590]
+facing = "south"
+back = -1800
+slats = 3
+seat = "linen.seat"
+
+# --- the closet in the north-east corner (cam 4: west face x 9810, z 11360..12320, top -3760) ---
+[[object]]
 kind = "box"
-box = [4446, 2100, 5050, 3650]
-top = -3200
+box = [9810, 11360, 11880, 12320]
+top = -3700
+material = "wood.dark"
+omit = ["bottom", "north", "east"]
+[[object]]          # its top lip
+kind = "box"
+box = [9770, 11320, 11880, 12320]
+top = -3760
+bottom = -3700
+material = "wood.dark"
+omit = ["north", "east"]
+[[object]]          # the door on its west face, hinged north, knob at the south edge (cam 4, y -2050)
+kind = "box"
+box = [9785, 11410, 9810, 12270]
+top = -3620
+bottom = -120
+material = "wood.dark"
+omit = ["east"]
+[[object]]
+kind = "pipe"
+segments = 16
+from = [9785, -2050, 11470]
+to = [9735, -2050, 11470]
+radius = 22
+material = "brass"
+[[object]]
+kind = "lathe"
+at = [9720, 11470]
+profile = [[0, -2010], [30, -2015], [38, -2050], [30, -2085], [0, -2090]]
+material = "brass"
+segments = 16
+
+# --- the shelf box high on the west wall (cam 3: z 8380 to the north wall; boards' front
+# edges on x 3530 at -3880..-3830, -4640..-4590 and -5620..-5560) ---
+[[object]]          # bottom board
+kind = "box"
+box = [3180, 8380, 3530, 12320]
+top = -3880
+bottom = -3830
+material = "wood"
+omit = ["west", "north"]
+group = "shelf"
+[[object]]          # middle shelf
+kind = "box"
+box = [3180, 8420, 3510, 12320]
+top = -4640
+bottom = -4595
+material = "wood"
+omit = ["west", "north"]
+group = "shelf"
+[[object]]          # top board
+kind = "box"
+box = [3180, 8380, 3530, 12320]
+top = -5620
+bottom = -5560
+material = "wood"
+omit = ["west", "north"]
+group = "shelf"
+[[object]]          # south side board
+kind = "box"
+box = [3180, 8380, 3530, 8425]
+top = -5560
+bottom = -3880
+material = "wood"
+omit = ["west"]
+group = "shelf"
+
+# --- the towel rail on the south wall (cam 4: wall plates x 10405 y -2766 and x 9845 y -2463, arm out to z 5290) ---
+[[object]]
+kind = "pipe"
+segments = 16
+from = [10405, -2766, 4700]
+via = [[10405, -2740, 5230], [10390, -2650, 5290]]
+to = [9850, -2465, 4710]
+radius = 24
+material = "wood"
+[[object]]
+kind = "cylinder"
+at = [10405, 4720]
+radius = 55
+top = -2820
+bottom = -2710
+material = "wood.dark"
+segments = 16
+[[object]]
+kind = "pipe"
+segments = 16
+from = [9850, -2465, 4690]
+to = [9850, -2465, 4740]
+radius = 40
+material = "wood.dark"
+
+# --- plates and clock on the east wall: Codex's cam-4 outlines moved along their
+# rays from x 11736 onto the measured wall x 11880 (gap-free, cam 4 pictures) ---
+[[object]]          # small cream plate
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 45
+material = "porcelain"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[11157, -3356], [11145, -3293], [11111, -3239], [11062, -3203], [11002, -3191], [10942, -3203], [10892, -3239], [10859, -3293], [10847, -3356], [10859, -3419], [10892, -3473], [10942, -3509], [11002, -3522], [11062, -3509], [11111, -3473], [11145, -3419]]
+[[object]]          # small blue plate
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 45
+material = "porcelain"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[10638, -3460], [10625, -3396], [10591, -3342], [10538, -3305], [10477, -3293], [10416, -3305], [10364, -3342], [10329, -3396], [10317, -3460], [10329, -3524], [10364, -3577], [10416, -3614], [10477, -3626], [10538, -3614], [10591, -3577], [10625, -3524]]
+[[object]]          # copper plate
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 45
+material = "porcelain"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[9373, -3275], [9350, -3156], [9282, -3056], [9182, -2988], [9063, -2964], [8944, -2988], [8844, -3056], [8776, -3156], [8752, -3275], [8776, -3394], [8844, -3494], [8944, -3562], [9063, -3585], [9182, -3562], [9282, -3494], [9350, -3394]]
+[[object]]          # large cream plate
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 45
+material = "porcelain"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[8518, -3598], [8494, -3478], [8423, -3376], [8317, -3308], [8193, -3284], [8069, -3308], [7964, -3376], [7893, -3478], [7869, -3598], [7893, -3717], [7964, -3819], [8069, -3887], [8193, -3911], [8317, -3887], [8423, -3819], [8494, -3717]]
+[[object]]          # lower cream plate
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 45
+material = "porcelain"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[10446, -2577], [10419, -2440], [10346, -2323], [10236, -2246], [10106, -2219], [9976, -2246], [9865, -2323], [9792, -2440], [9766, -2577], [9792, -2714], [9865, -2831], [9976, -2908], [10106, -2935], [10236, -2908], [10346, -2831], [10419, -2714]]
+[[object]]          # lower copper plate
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 45
+material = "porcelain"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[8374, -2628], [8344, -2481], [8260, -2358], [8134, -2276], [7986, -2246], [7838, -2276], [7712, -2358], [7628, -2481], [7599, -2628], [7628, -2774], [7712, -2898], [7838, -2980], [7986, -3009], [8134, -2980], [8260, -2898], [8344, -2774]]
+[[object]]          # upper clock dial (outline 7% inside the art's ring: it carried wall shading)
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 80
+material = "brass"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[7418, -3880], [7386, -3733], [7296, -3610], [7162, -3527], [7003, -3498], [6845, -3527], [6711, -3610], [6620, -3733], [6589, -3880], [6620, -4026], [6711, -4150], [6845, -4232], [7003, -4262], [7162, -4232], [7296, -4150], [7386, -4026]]
+[[object]]          # lower clock dial (outline 7% inside the art's ring: it carried wall shading)
+kind = "cutout"
+wall = "east"
+line = 11880
+standoff = 40
+depth = 80
+material = "brass"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+group = "plates"
+outline = [[7334, -3240], [7317, -3156], [7267, -3086], [7191, -3038], [7101, -3021], [7012, -3038], [6936, -3086], [6886, -3156], [6869, -3240], [6886, -3325], [6936, -3395], [7012, -3443], [7101, -3460], [7191, -3443], [7267, -3395], [7317, -3325]]
+
+# --- the red glazed hutch at the alcove's west end (cams 2/5 from above) ---
+# West wall x 3350 (cam 5: the glazing plane fits x ~3560). Base to the measured floor edge x 4100 across the alcove (z 1760..4270),
+# counter -1000 with a drawer row; the glazed top set back 300 behind a
+# moulded ledge, two doors of 2 x 3 panes, a wavy crown to -3300.
+[[object]]          # base carcass
+kind = "box"
+box = [3350, 1760, 4080, 4270]
+top = -1000
 material = "wood.red"
 omit = ["bottom", "west"]
-[[object]]          # open wall shelf high on the west wall: dark back box and two ledges
+group = "hutch"
+[[object]]          # counter, proud of the carcass
 kind = "box"
-box = [3478, 8500, 3560, 12000]
-top = -5300
-bottom = -3600
-material = "wood"
+box = [3350, 1730, 4120, 4300]
+top = -1060
+bottom = -1000
+material = "wood.red"
 omit = ["west"]
-group = "shelf"
+group = "hutch"
+[[object]]          # plinth
+kind = "box"
+box = [3350, 1780, 4100, 4250]
+top = -110
+material = "wood.red"
+omit = ["bottom", "west"]
+group = "hutch"
+[[object]]          # drawer fronts (a row of two under the counter) and two doors below
+kind = "box"
+box = [4080, 1800, 4100, 3005]
+top = -960
+bottom = -740
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
 [[object]]
 kind = "box"
-box = [3478, 8400, 3900, 12100]
-top = -3700
-bottom = -3600
-material = "panel"
+box = [4080, 3025, 4100, 4230]
+top = -960
+bottom = -740
+material = "wood.red"
 omit = ["west"]
-group = "shelf"
+group = "hutch"
 [[object]]
 kind = "box"
-box = [3478, 8400, 3900, 12100]
-top = -4550
-bottom = -4450
-material = "panel"
+box = [4080, 1800, 4100, 3005]
+top = -710
+bottom = -150
+material = "wood.red"
 omit = ["west"]
-group = "shelf"
+group = "hutch"
 [[object]]
 kind = "box"
-box = [3478, 8400, 3900, 8500]
-top = -5300
-bottom = -3600
-material = "panel"
+box = [4080, 3025, 4100, 4230]
+top = -710
+bottom = -150
+material = "wood.red"
 omit = ["west"]
-group = "shelf"
+group = "hutch"
+[[object]]          # drawer handles: brass bails (cam 5 shows two pairs of loops)
+kind = "pipe"
+segments = 16
+from = [4100, -860, 2250]
+via = [[4140, -820, 2330], [4140, -820, 2470]]
+to = [4100, -860, 2550]
+radius = 12
+material = "brass"
+group = "hutch"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4100, -860, 3480]
+via = [[4140, -820, 3560], [4140, -820, 3700]]
+to = [4100, -860, 3780]
+radius = 12
+material = "brass"
+group = "hutch"
+[[object]]          # upper case: sides, back, top, ledge
+kind = "box"
+box = [3350, 1760, 3580, 1820]
+top = -2900
+bottom = -1060
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
 [[object]]
 kind = "box"
-box = [3478, 12000, 3900, 12100]
-top = -5300
-bottom = -3600
-material = "panel"
+box = [3350, 4210, 3580, 4270]
+top = -2900
+bottom = -1060
+material = "wood.red"
 omit = ["west"]
-group = "shelf"
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3350, 1820, 3560, 4210]
+top = -2900
+bottom = -2840
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]          # the glazing behind the door frames
+kind = "box"
+box = [3550, 1820, 3560, 4210]
+top = -2840
+bottom = -1080
+material = "glass_dark"
+omit = []
+group = "hutch"
+[[object]]          # door frames: outer stiles/rails and the meeting stiles
+kind = "box"
+box = [3560, 1820, 3590, 1900]
+top = -2840
+bottom = -1080
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 4130, 3590, 4210]
+top = -2840
+bottom = -1080
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 2960, 3590, 3070]
+top = -2840
+bottom = -1080
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 1820, 3590, 4210]
+top = -2840
+bottom = -2760
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 1820, 3590, 4210]
+top = -1160
+bottom = -1080
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]          # muntins: one vertical bar per door, two rails across (2 x 3 panes)
+kind = "box"
+box = [3560, 2410, 3585, 2440]
+top = -2760
+bottom = -1160
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 3590, 3585, 3620]
+top = -2760
+bottom = -1160
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 1900, 3585, 4130]
+top = -2215
+bottom = -2185
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]
+kind = "box"
+box = [3560, 1900, 3585, 4130]
+top = -1715
+bottom = -1685
+material = "wood.red"
+omit = ["west"]
+group = "hutch"
+[[object]]          # door pulls at the meeting stiles
+kind = "pipe"
+segments = 16
+from = [3590, -2050, 2990]
+to = [3590, -1850, 2990]
+radius = 10
+material = "brass"
+group = "hutch"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [3590, -2050, 3040]
+to = [3590, -1850, 3040]
+radius = 10
+material = "brass"
+group = "hutch"
+[[object]]          # the wavy crown over the doors (cam 5): a board rising to a swell either side of a dip
+kind = "cutout"
+wall = "west"
+line = 3350
+standoff = 210
+depth = 60
+material = "wood.red"
+art = false
+group = "hutch"
+outline = [[1760, -2900], [4270, -2900], [4270, -3080], [4050, -3200], [3560, -3290], [3550, -3240], [3200, -3120], [3015, -3100], [2830, -3120], [2480, -3240], [2230, -3290], [1980, -3200], [1760, -3080]]
 
-# The plates and the clock on the east wall are painted flat by the wall
-# (as framed boxes 110 deep the round plates landed beside them as halves).
-
+[[hide]]            # cameras 2 and 5 look down into the alcove from above its ceiling
+camera = 2
+groups = ["ceiling_alcove"]
+[[hide]]
+camera = 5
+groups = ["ceiling_alcove"]
 [[hide]]            # cameras 1 and 4 stand behind the west wall: the shelf would block them
 camera = 1
 groups = ["shelf"]
@@ -139,12 +845,12 @@ groups = ["shelf"]
 
 [[light]]
 at = [6500, -4000, 2900]
-color = [0.95, 1.0, 1.0]
+color = [1.0, 0.92, 0.78]
 strength = 0.3
 reach = 4000
 [[light]]
 at = [7400, -4400, 8500]
-color = [0.95, 1.0, 1.0]
+color = [1.0, 0.92, 0.78]
 strength = 0.4
 reach = 7000
 
@@ -154,43 +860,3 @@ reach = 7000
 "0" = 0.58
 "1" = 0.57
 "2" = 0.59
-
-# Cameras 3 and 4 both painted the table top, each with its picture and
-# candlestick in its own parallax (two pictures on the table): camera 4 only.
-[[hide]]
-camera = 3
-groups = ["table"]
-
-# Unseen walls tiled squares of the stained planks whose pale blotches repeated
-# as camouflage: a plain plank square of camera 3; the dado camera 4's.
-[[exemplar]]
-material = "planks.wall"
-camera = 3
-at = [3478, -2808, 7608]
-a = [3478, -2808, 8308]
-b = [3478, -3508, 7608]
-side = 700
-[[exemplar]]
-material = "panel"
-camera = 4
-at = [11736, -575, 8450]
-a = [11736, -575, 8950]
-b = [11736, -1075, 8450]
-side = 500
-# The rug's unseen parts (under the table) showed the procedural carpet's
-# pale blobs: they tile camera 3's rose field; unseen wood (table sides,
-# chairs) the table top's plain boards in camera 4.
-[[exemplar]]
-material = "carpet"
-camera = 3
-at = [6789, -12, 10300]
-a = [7139, -12, 10300]
-b = [6789, -12, 10650]
-side = 350
-[[exemplar]]
-material = "wood"
-camera = 4
-at = [8100, -1300, 8475]
-a = [9000, -1300, 8475]
-b = [8100, -1300, 9375]
-side = 900

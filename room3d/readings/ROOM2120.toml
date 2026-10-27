@@ -9,10 +9,11 @@
 room = "ROOM2120"
 title = "Terrace"
 seed = 2180
-# The plant's leaf clumps were lime blobs (the art's leaves behind it);
-# the forest's unseen parts tiled into a kaleidoscope: keep its own texture.
-unpainted = ["hedge"]
-untiled = ["forest"]
+door_art = true       # camera 0 has a clear, nearly front-on view of the wood leaf
+static_paint = true   # the modern view uses one room-space material per surface
+static_gain = 1.2
+vertex_headroom = true
+door_light = 1.0
 
 [shell]
 floor = 0
@@ -30,12 +31,14 @@ forest = { color = [0.17, 0.25, 0.13] }
 planks = [0.36, 0.22, 0.13]
 "planks.ceiling" = { color = [0.24, 0.16, 0.10], count = 10 }
 wood = [0.40, 0.26, 0.14]
+"wood.table" = [0.58, 0.43, 0.28]
 door = [0.46, 0.30, 0.14]
 stone = [0.80, 0.80, 0.76]
 "plaster.moss" = { color = [0.66, 0.68, 0.66], stains = 0.4, ivy = 0.35 }
 night = [0.05, 0.07, 0.09]
 hedge = [0.07, 0.12, 0.05]
 "wood.wicker" = [0.62, 0.52, 0.36]
+"wood.cane" = [0.78, 0.68, 0.52]
 
 [lighting]
 ambient = [0.15, 0.16, 0.15]
@@ -77,6 +80,7 @@ thickness = 300
 top_material = "planks.ceiling"
 bottom_material = "planks.ceiling"
 edge_material = "wood"
+edges = ["south"]  # exposed fascia faces the open garden, hiding the roof-plane gap
 [[slab]]            # walkway roof
 box = [22284, 17298, 24894, 23022]
 top = -5300
@@ -84,6 +88,7 @@ thickness = 300
 top_material = "planks.ceiling"
 bottom_material = "planks.ceiling"
 edge_material = "wood"
+edges = ["west", "south"]
 
 [[object]]          # balustrade along the deck's south edge (block 4)
 kind = "rail"
@@ -92,6 +97,7 @@ to = [22284, 23150]
 height = 1000
 spacing = 300
 material = "stone"
+newels = [false, false]  # the ends meet the west wall and the corner post
 [[object]]          # balustrade down the walkway's west side (block 5)
 kind = "rail"
 from = [22420, 17420]
@@ -106,54 +112,153 @@ to = [24894, 17820]
 height = 1000
 spacing = 300
 material = "stone"
+newels = [true, false]   # the east end meets the wall
 
 [[door]]
 wall = "west"
 span = [26400, 28600]
 top = -3300
 material = "door"
+art_camera = 0
 [[window]]
 wall = "east"
 kind = "arch"
-at = 20000
+arched = true
+pointed = 1.4
+glazing = { rows = 3, bar = 40, depth = 55 }
+at = 19300          # camera 4 silhouette: x773..869, y242..449 at 1280x960
 half = 450
 sill = -2300
 height = 1700
+art = true
+art_camera = 4       # the whole pointed window and its panes are visible
+art_margin = 60
 color = [0.70, 0.75, 0.85]
 strength = 0.2
 reach = 4000
 
+# The one-off dark red smear beside the window is cut from camera 4 rather
+# than tiled onto the plaster. The 22-point outline follows the red pigment
+# in the rectified source at 512 px, avoiding a pale wall-coloured halo when
+# the 4K plaster behind it is seen from other camera angles.
+[[object]]
+kind = "cutout"
+wall = "east"
+standoff = 8
+depth = 2
+material = "rust"
+art_camera = 4
+art_exclusive = true
+art_occlusion = false
+art_light = true
+outline = [[17943, -2592], [17932, -2481], [17975, -2350], [17908, -2282],
+           [17908, -2175], [18080, -1897], [18127, -1647], [18223, -1667],
+           [18300, -1432], [18432, -1365], [18473, -1702], [18588, -1841],
+           [18580, -1992], [18727, -2052], [18635, -2171], [18652, -2378],
+           [18700, -2465], [18575, -2588], [18571, -2779], [18499, -2747],
+           [18509, -2823], [18420, -2886]]
+
+# Camera 2's red floor spill, inversely projected onto the deck plane and
+# clipped at x=24880, just inside the real east wall x=24894. The HD camera
+# makes its left fringe appear to continue into the wall/base; moving that
+# wall to fit camera 2 would break camera 4's matched pointed window.
+[[object]]
+kind = "floor_cutout"
+material = "rust"
+standoff = 12
+art_camera = 2
+art_exclusive = true
+art_occlusion = false
+art_light = true
+outline = [[23425, 18356], [23589, 18192], [24872, 18177], [24878, 21106],
+           [24700, 20500], [24367, 20322], [24114, 20020], [23849, 20278],
+           [23616, 20007], [23551, 20297], [23437, 20246], [23500, 19400],
+           [23600, 18900]]
+
 # The north-east corner holds a potted tree (pot base from camera 1) and an
-# overturned wicker chair lying along the east wall (camera 1), left to the
-# floor's paint. The round table and its wicker chair stand against the west
+# overturned wicker chair lying along the east wall (camera 1). The round
+# table and its wicker chair stand against the west
 # wall south of the door: cameras 0 and 1 put the top at -1150 over block 7.
 [[object]]          # potted tree
 kind = "plant"
+style = "sapling"
 at = [23900, 28750]
-height = 2600
-spread = 650
+height = 3600
+spread = 1200
+spread_z = 270  # keep the north leaves inside the wall
+leaf_scale = 1.5
+leaf_count = 22
+leaf_upright = 0.85  # expose the sapling's leaves to the room 1 camera
 pot_radius = 320
 pot_height = 600
 pot = "rust"
+bark = "wood"
 material = "hedge"
 [[object]]          # round table by the west wall (block 7: its circle less the player's radius)
 kind = "table_round"
 at = [18950, 24183]
 radius = 550
 top = -1150
+material = "wood.table"
 [[object]]          # its wicker chair, north of it against the wall (camera 0)
 kind = "chair"
+style = "bentwood"
 at = [18850, 25450]
 facing = "south"
 seat_y = -700
 back = -1500
 material = "wood.wicker"
+back_material = "stone"
 seat = "wood"
 [[column]]
 at = [22284, 23022]
 top = -5000
 radius = 220
 material = "stone"
+
+# Ivy hangs down both exposed sides of the tall white post, and spills across
+# the balustrade rail in cameras 0, 1 and 4. The distant forest uses a single
+# broad panorama tile so the treeline does not repeat as a hedge.
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[22064, -5150, 23022], [22064, -4050, 22980], [22064, -2900, 23040], [22064, -1700, 23010], [22064, -450, 23050]]
+normal = [-1, 0, 0]
+offsets = [[0, 0, 0], [-35, 0, -45], [-55, 0, 55]]
+spacing = 70
+leaf_length = 130
+leaf_shape = "ovate"
+material = "hedge"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[22284, -5150, 22802], [22240, -3950, 22802], [22320, -2700, 22802], [22265, -1500, 22802], [22300, -450, 22802]]
+normal = [0, 0, -1]
+offsets = [[0, 0, 0], [-55, 0, -40], [55, 0, -55]]
+spacing = 70
+leaf_length = 130
+leaf_shape = "ovate"
+material = "hedge"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[18600, -1060, 23150], [19500, -1060, 23150], [20500, -1060, 23150], [21500, -1060, 23150], [22150, -1060, 23150]]
+normal = [0, -1, 0]
+offsets = [[0, 0, 0], [0, 70, -75], [0, 35, 85]]
+spacing = 90
+leaf_length = 200
+leaf_shape = "ovate"
+material = "hedge"
+
+[[object]]          # fallen cane chair, camera 1; appended to keep earlier object IDs
+kind = "chair"
+style = "bentwood_fallen"
+at = [24200, 26000]
+seat_y = -700
+back = -1500
+material = "wood.cane"
+back_material = "wood.cane"
+seat = "wood.cane"
 
 [[light]]
 at = [21500, -3600, 26000]
@@ -166,11 +271,97 @@ color = [0.80, 0.90, 1.0]
 strength = 0.35
 reach = 7000
 
-# Unseen whitewash: camera 2's plain square (procedural stains were browner).
+# Source-matched 4K library surfaces. The plaster is the cool streaked white
+# of cameras 1/2; the dark joined deck boards are visible in every camera.
 [[exemplar]]
 material = "plaster"
-camera = 2
-at = [24894, -1300, 22261]
-a = [24894, -1300, 23161]
-b = [24894, -2200, 22261]
-side = 900
+texture = "stained-grey-plaster"
+tile = 3000
+side = 1500
+gain = 1.30
+[[exemplar]]
+material = "planks"
+texture = "codex-attic-floorboards-v1"
+tile = 2700
+side = 1350
+gain = 1.00
+[[exemplar]]
+material = "planks.ceiling"
+texture = "dark-floorboards"
+tile = 2800
+side = 1400
+gain = 0.70
+[[exemplar]]
+material = "wood"
+texture = "mahogany-warm"
+tile = 1700
+side = 850
+gain = 0.65
+[[exemplar]]
+material = "wood.table"
+texture = "oak-furniture"
+tile = 1500
+side = 750
+gain = 0.9
+[[exemplar]]
+material = "wood.wicker"
+texture = "oak-furniture"
+tile = 1100
+side = 550
+gain = 0.9
+[[exemplar]]
+material = "wood.cane"
+texture = "oak-furniture"
+tile = 1100
+side = 550
+gain = 1.3
+[[exemplar]]
+material = "door"
+like = "wood"      # the door leaf itself is cut once from camera 0 art
+[[exemplar]]
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 2200
+side = 1100
+gain = 1.35
+[[exemplar]]
+material = "plaster.moss"
+texture = "r11a0-ivy-plaster-grazing-v2-4k"
+tile = 4500
+side = 2250
+gain = 0.95
+[[exemplar]]
+material = "hedge"
+texture = "codex-greenhouse-ivy-palmate-v3"
+tile = 900
+side = 450
+gain = 1.0
+[[exemplar]]
+material = "leaves"
+like = "hedge"
+[[exemplar]]
+material = "forest"
+# Project-owned panorama: flipped vertically for the room-space UV basis.
+# One wide tile keeps individual tree silhouettes instead of a repeated hedge.
+texture = "terrace-night-forest-v1"
+tile = [32000, 28000]
+side = 16000
+gain = 1.3
+# A single sky-to-canopy transition over the distant wall, with sky above
+# the trees rather than repeating the treeline through the room's full height.
+uv_box_frame = { origin = [0, 12600, 0], x = [0, 0, 1], y = [0, 1, 0], z = [-1, 0, 0] }
+[[exemplar]]
+material = "night"
+like = "forest"
+[[exemplar]]
+material = "glass"
+texture = "night-glass-teal"
+tile = 2100
+side = 1050
+gain = 0.7
+[[exemplar]]
+material = "rust"
+texture = "r70c0-rust"
+tile = 1400
+side = 700
+gain = 0.8

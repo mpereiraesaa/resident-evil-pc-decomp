@@ -1,0 +1,71 @@
+{
+ "status": "installed by mansion-a (owner lighting); ROOM61C0/61C1 carry the same rig and share the cache",
+ "room": "ROOM11C0/ROOM11C1",
+ "profile": "room3d/lighting/ROOM11C0.toml",
+ "profile_sha256": "a79cc7a958f5c0a712ddf90dff3d83f3ebd6335ffd9be45abae0b1dc79d7a626",
+ "sources": 1,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room11c0.lights": "1fd9de559745678bccd3f0f6c63bd9694663d71965c603875be82775c6d464a3",
+  "build/room3d-playtest/mods/Stage1/room11c0.lighting.json": "f68b9bb57a408d06e1b37550f5d9ae282a36e98a3c70aa47fe55e9c36a8b1167",
+  "build/room3d-playtest/mods/Stage1/room11c1.lights": "1fd9de559745678bccd3f0f6c63bd9694663d71965c603875be82775c6d464a3",
+  "build/room3d-playtest/mods/Stage1/room11c1.lighting.json": "f68b9bb57a408d06e1b37550f5d9ae282a36e98a3c70aa47fe55e9c36a8b1167",
+  "build/room3d-playtest/lighting-cache/room-v1-e0e1ac29-a725c2d4.bin": "8c60831733a3c46bfcdae01fa746ec09eff24e24c47a63db1b6892ac8961a581"
+ },
+ "owner_obj_sha256": "8374fcc9c3f1ad5d4edded12672c9a6733edef5210667dd26b5fcd62b4a86b13",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "11/11",
+   "final_presented": "p50 16.70 p95 17.85 p99 18.14 max 18.52, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "11/11",
+   "final_presented": "p50 16.65 p95 17.74 p99 17.91 max 18.48, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    31.1,
+    27.4,
+    18.1
+   ],
+   "original": [
+    26.1,
+    20.2,
+    11.1
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    34.3,
+    30.3,
+    19.9
+   ],
+   "original": [
+    33.2,
+    28.3,
+    16.9
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    40.6,
+    36.9,
+    24.7
+   ],
+   "original": [
+    49.4,
+    43.0,
+    34.4
+   ]
+  }
+ ],
+ "walks": "lightwalk 1:1C Chris 20/20 and Jill 20/20, 6:1C Chris 20/20 and Jill 20/20, fixed and modern, 0 findings, 0 void frames (planner clearance 400 / spacing 600 for the 1130-wide aisle; the default 700 leaves a single stop).",
+ "review": "One guarded flush ceiling lamp over the aisle, warm yellow tint, dark ends and cabinet undersides. Native means 1.03-1.18x the art on cam1, cam0 1.2-1.6x (its native view frames from inside the closet where the art's camera stands outside), cam2 0.72-0.86x.",
+ "limits": "Means are tone/level only. Cam 2 stands above the ceiling; the lamp is hidden there as in the art."
+}

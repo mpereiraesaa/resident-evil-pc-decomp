@@ -1,3 +1,29 @@
-# Bathroom: authored fixture/window sources from its room reading.
+# Bathroom (owner-lit, mansion-b): the art's only lit fittings are the ceiling
+# fan's opal globe (light.0, inside the globe's lit lower half, triangulated
+# cams 0/1 at [4962, -4302, 4794]) and the tulip wall lamp of the toilet bay
+# (light.1, inside its glass; RDT point light 0 at [10200, -3000, 4050]). The
+# HD art reads warm and fairly bright: ochre walls in a yellow wash, soft
+# shadows, the bay's wall lit hard by its lamp (cam 2). The art is saturated
+# amber (blue channel a third of the red): amber lamps, a low warm ambient.
 inherit = "_MANSION"
 source = "ROOM1130"
+ambient = [0.045, 0.028, 0.009]
+exposure = 1.4
+fog = [0.000002, 0.025, 0.030, 0.024, 0.0]
+effects = [0.0, 0.002]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+color = [1.0, 0.62, 0.22]
+intensity = 2.8
+range = 9000
+radius = 120
+flicker = 0.0
+
+[override."light.1"]
+color = [1.0, 0.62, 0.22]
+intensity = 2.0
+range = 5500
+radius = 90
+flicker = 0.0

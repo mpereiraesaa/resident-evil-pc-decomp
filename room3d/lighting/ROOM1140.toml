@@ -1,3 +1,27 @@
-# Boiler terrace: authored fixture/window sources from its room reading.
-inherit = "_TERRACE"
+# Boiler terrace (owner-lit, mansion-b): open night sky, no lamp in any camera.
+# The art is a soft cool green-grey moonlight over pale paving and concrete,
+# the house wall and the trees darker; no hard shadows. Two high sky nodes
+# from the reading (light.0 over the terrace, light.1 over the walkway) and a
+# neutral, faintly warm ambient carry it (the art reads grey-olive, not blue).
+inherit = "_MANSION"
 source = "ROOM1140"
+ambient = [0.090, 0.090, 0.078]
+exposure = 1.55
+fog = [0.0000015, 0.028, 0.040, 0.038, 0.0]
+effects = [0.0, 0.0]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+color = [0.86, 0.88, 0.80]
+intensity = 1.9
+range = 14000
+radius = 200
+flicker = 0.0
+
+[override."light.1"]
+color = [0.86, 0.88, 0.80]
+intensity = 1.6
+range = 13000
+radius = 200
+flicker = 0.0

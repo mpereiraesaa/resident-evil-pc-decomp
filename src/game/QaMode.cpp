@@ -299,6 +299,25 @@ bool FinishPendingShot(void)
     return true;
 }
 
+// Source-ID captures temporarily replace the room's modern lighting. Wait for
+// each named backbuffer shot to be consumed before changing that render mode.
+void AdvanceSourceShot(void)
+{
+    if (s_ticks == 1) {
+        if (g_testShotName[0] != '\0') { s_ticks = 0; return; }
+        Room3D_SetSourceView(true);
+    } else if (s_ticks == 3) {
+        std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-%c%02d-vs%d.ppm",
+                      CurrentRoom().stage, CurrentRoom().room, s_pass == 2 ? 'l' : 'w', Target().stop, s_sourceView);
+    } else if (s_ticks >= 5) {
+        if (g_testShotName[0] != '\0') { s_ticks = 4; return; }
+        Room3D_SetSourceView(false);
+        s_sourceView = -1;
+        s_ticks = 0;
+        NextView();
+    }
+}
+
 } // namespace
 
 bool QaMode_NoEnemies(void) { return QaEnabled(); }
@@ -492,17 +511,7 @@ void QaMode_Update(void)
         // source frame (view sN: faces coloured by what paints them) before
         // the camera turns: on at tick 1, photographed on 3, off on 5.
         if (s_sourceView >= 0) {
-            if (s_ticks == 1) {
-                Room3D_SetSourceView(true);      // renders next frame...
-            } else if (s_ticks == 3) {
-                std::snprintf(g_testShotName, sizeof(g_testShotName), "qa-s%d-r%02X-%c%02d-vs%d.ppm",
-                              CurrentRoom().stage, CurrentRoom().room, s_pass == 2 ? 'l' : 'w', Target().stop, s_sourceView);
-            } else if (s_ticks >= 5) {
-                Room3D_SetSourceView(false);
-                s_sourceView = -1;
-                s_ticks = 0;
-                NextView();
-            }
+            AdvanceSourceShot();
             break;
         }
         if (s_ticks >= kViewTicks) {

@@ -1,3 +1,57 @@
-# Attic: authored fixture/window sources from its room reading.
+# Attic (owner-lit, mansion-c 2026-10-26). The HD art is a dark loft: one
+# pale, slightly cool pool on the floor boards in the middle of the main loft
+# (cams 1/2 put it at x 7400-8600, z 8000-13300) falling from high under the
+# ridge, the walls and corners near black, faint warm spill on the south-west
+# corner box (cam 0, the shelf's dishes) and on the north bay's crates (cams
+# 2/6). No fixture is drawn in any camera, so the sources are authored: a
+# downlight under the ridge for the pool, two weak warm fills. The three legacy
+# reading lights are replaced by these.
 inherit = "_ATTIC"
 source = "ROOM2100"
+ambient = [0.024, 0.017, 0.013]
+exposure = 1.50
+fog = [0.000002, 0.030, 0.020, 0.012, 0.0]   # the art has no haze: a trace only
+effects = [0.0, 0.002]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[override."light.2"]
+enabled = false
+
+[[light]]          # the pool in the main loft, from under the ridge (cams 1/2)
+ref = "ridge.downlight"
+kind = "spot"
+at = [8000.0, -6400.0, 10600.0]
+direction = [0.0, 1.0, 0.0]
+cone = 0.55
+color = [1.0, 0.92, 0.82]
+intensity = 4.5
+range = 10000
+radius = 120
+flicker = 0.0
+
+[[light]]          # warm spill on the corner box and its shelf (cam 0)
+ref = "fill.southwest"
+kind = "panel"
+at = [6500.0, -4200.0, 6200.0]
+color = [1.0, 0.72, 0.46]
+intensity = 0.9
+range = 6000
+radius = 120
+flicker = 0.0
+
+[[light]]          # warm spill on the north bay's crates and barrels (cams 2/6)
+ref = "fill.north"
+kind = "panel"
+at = [10800.0, -4300.0, 19500.0]
+color = [1.0, 0.72, 0.46]
+intensity = 0.9
+range = 7000
+radius = 120
+flicker = 0.0

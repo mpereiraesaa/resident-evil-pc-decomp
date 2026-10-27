@@ -58,6 +58,8 @@ class WindowDefaultCompatibilityTests(unittest.TestCase):
                     if window.get('kind') == 'recessed_arch':
                         window['kind'] = 'arch'
                         disabled += 1
+                    if window.pop('sill_board', True) is False:   # ROOM1170's bare hatch
+                        disabled += 1
                 rdt = ASSET_ROOT / 'assets/USA' / ('Stage'+path.stem[4]) / (path.stem+'.RDT')
                 self.assertTrue(rdt.is_file(), str(rdt))
                 random.seed(1060); np.random.seed(1060)

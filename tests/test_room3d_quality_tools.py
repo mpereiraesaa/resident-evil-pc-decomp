@@ -687,6 +687,16 @@ class PassageDetailTests(unittest.TestCase):
         lamp = [v for v in verts if 4700 < v[2] < 5300 and v[1] < -2900]
         self.assertGreater(max(x for x, y, z in lamp), 1764 + 200)     # the globe hangs out in the room
 
+    def test_half_dome_wall_lamp_is_closed_and_has_a_recessed_glass_bead(self):
+        _, mesh = build('[[wall_lamp]]\nstyle = "half_dome"\nwall = "south"\n'
+                        'at = [-3400, 4000]\nmaterial = "iron"\nglass = "glass_dark"\n')
+        failures = self.audit_mesh(mesh)['wall_lamp.0']['failures']
+        self.assertNotIn('open-edges', failures)
+        verts = [tuple(float(v) for v in line.split()[1:4]) for line in mesh.lines if line.startswith('v ')]
+        hood = [v for v in verts if 3800 < v[0] < 4200 and -3550 < v[1] < -3250]
+        self.assertGreater(max(z for x, y, z in hood), 2020)
+        self.assertTrue(any('usemtl glass_dark' in line for line in mesh.lines))
+
     def test_an_oval_painting_is_an_ellipse_with_a_closed_ring(self):
         oval = ('[[painting]]\nwall = "east"\nspan = [4000, 5400]\ny = [-3800, -2000]\noval = true\n'
                 'frame = "brass"\n')

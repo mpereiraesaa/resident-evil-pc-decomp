@@ -1,3 +1,18 @@
-# Wardrobe closet: authored fixture/window sources from its room reading.
+# Wardrobe closet (mansion-a): one guarded flush ceiling lamp over the aisle (RC11C1) lights the
+# plaster pale and warm near it (RC11C2) and leaves the far end and the cabinets' undersides dark
+# (RC11C0). Matched to RC11C0-2.
 inherit = "_MANSION"
 source = "ROOM11C0"
+ambient = [0.020, 0.017, 0.008]
+exposure = 1.4
+fog = [0.000004, 0.030, 0.030, 0.022, 0.020]
+effects = [0.04, 0.002]
+tint = [1.0, 0.84, 0.42]
+fixture_flicker = 0.0
+
+[override."light.0"]          # the ceiling lamp, under its diffuser
+intensity = 3.0
+range = 11000
+radius = 90
+direction = [0.0, 1.0, 0.0]
+cone = 0.0

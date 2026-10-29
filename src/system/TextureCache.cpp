@@ -200,7 +200,7 @@ PreparedRoomTexture PrepareRoomTexture(const std::string& path,const std::string
     std::vector<unsigned char> encoded((size_t)length);
     const size_t read=fread(encoded.data(),1,encoded.size(),file.get());file.reset();
     if(read!=encoded.size())return result;
-    const auto key=TextureCacheIdentify(encoded.data(),encoded.size());const auto readEnd=std::chrono::steady_clock::now();
+    const auto key=TextureCacheIdentify(encoded.data(),encoded.size());result.key=key;const auto readEnd=std::chrono::steady_clock::now();
     result.readMs=std::chrono::duration<double,std::milli>(readEnd-start).count();
     if(!preview){
         RoomCacheBudget::touch(TextureCachePath(cacheDirectory,key));

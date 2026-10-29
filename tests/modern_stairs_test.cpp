@@ -14,6 +14,8 @@ static bool configured=true,active=true,hasFloor=true,acceptDoor=true;
 static int floorCalls=0,loads=0,cameraUpdates=0;
 static float floorHeight=0;
 static int cameraContinuations=0;
+static bool preserveTextures=false;
+void Room3D_PreserveStairTextures(bool on){preserveTextures=on;}
 static const char* profilePath=nullptr;
 static bool destinationAvailable=false;
 static float wallX=1000000,wallZ=1000000,wallTop=-1000000,wallBottom=1000000;
@@ -55,6 +57,7 @@ int door_try_enter(unsigned char* entry){
 }
 void room_transition_load(){
     ++loads;assert(g_openMenuFlag==0);
+    assert(preserveTextures);
     assert(ModernStairs_TransitionActive()); // nested async yields must hold presentation
     g_ScreenAccessReady=0;g_ScreenAccessCountdown=4; // fixed-camera cut_set
     assert(ModernStairs_SkipTransitionAnimation((unsigned char*)g_pendingDoorRecord));
@@ -160,7 +163,18 @@ int main(){
     Player(3400,-2885,17000);configured=false;ModernStairs_ApplyRoomArrival();assert(floorCalls==1);
     configured=true;hasFloor=false;ModernStairs_ApplyRoomArrival();assert(g_playerEntity.position.y==-2885);
     s_ramps.clear();hasFloor=true;ModernStairs_ApplyRoomArrival();assert(floorCalls==2);
+    // The hall's perpendicular upper landing overlaps the wide central
+    // stair band. It must not trigger the room load before the flight ends.
+    s_ramps={{{17046,-4300,23130},{17046,-4300,24900},2800},
+             {{17046,-4300,24900},{14850,-4300,24900},1650}};
+    const Portal hallExit={4,{17046,-4300,23900},450};
+    assert(PortalDistance(hallExit,{17046,-3870,22339})>450);
+    assert(PortalDistance(hallExit,{17046,-4300,23200})>450);
+    assert(std::fabs(PortalDistance(hallExit,{17046,-4300,23500})-400)<.01f);
+    // A player walking beside the rail still crosses the same exit plane.
+    assert(std::fabs(PortalDistance(hallExit,{18000,-4300,23500})-400)<.01f);
     active=true;Prepare();ModernStairs_Update();assert(loads==1 && cameraUpdates==1 && cameraContinuations==0);
+    assert(!preserveTextures);
     assert(g_openMenuFlag==0 && !s_hasPendingArrival && s_transitionRecord==nullptr);
     assert(!ModernStairs_TransitionActive());
     assert(g_ScreenAccessReady==1 && g_ScreenAccessCountdown==0);

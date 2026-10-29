@@ -72,6 +72,7 @@ int main()
     s_projectionTextures[2] = 901;
     s_projectionTextures[0] = 902;
     Material material = {};
+    material.opacity = 1; // Match the loader's ordinary opaque material default.
     material.texture = 101;
     material.sampler = MARNI_SAMPLER_LINEAR_WRAP;
     s_materials.push_back(material);

@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cstdint>
+#include <chrono>
 #include <vector>
 extern bool ModernCamera_Active(void);
 extern bool ModernCamera_Cutscene(void);
@@ -19,6 +20,7 @@ extern void ModernCamera_Update(void);
 extern void ModernCamera_ContinueSharedModel(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
 extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
+extern void Room3D_PreserveStairTextures(bool);
 extern float Room3D_Raycast(const float[3], const float[3], float, int);
 extern int door_try_enter(unsigned char* entry);
 namespace {
@@ -138,13 +140,19 @@ void Load() {
 // The exit spans its whole authored corridor. A spherical trigger misses
 // players walking along a wide stair's rail, even after reaching the landing.
 float PortalDistance(const Portal& p,Vec3 position) {
-    bool anchored=false;float best=1000000;
+    bool anchored=false;float best=1000000,nearestAxis=1000000;
     for (const Ramp& r:s_ramps) {
         Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};float length=Length(along);
         Vec3 axis=along*(1/length),side={-axis.z,0,axis.x};
         Vec3 anchor=p.position-r.a;float t=Dot(anchor,axis);
         if (t<-1 || t>length+1 || std::fabs(Dot(anchor,side))>r.width+1 ||
             std::fabs(p.position.y-r.a.y-(r.b.y-r.a.y)*(t/length))>650) continue;
+        // Anchor to the corridor nearest the portal's centre line. A nearby
+        // perpendicular landing can overlap its wide band, but treating that
+        // landing as an exit plane triggers a crossing halfway up the flight.
+        const float lateral=std::fabs(Dot(anchor,side));
+        if (lateral>nearestAxis+1) continue;
+        if (lateral<nearestAxis-1) {nearestAxis=lateral;best=1000000;}
         anchored=true;
         Vec3 delta=position-p.position;
         if (std::fabs(Dot(delta,side))>r.width+1) continue;
@@ -402,10 +410,18 @@ void ModernStairs_Update(void) {
             const int screenReady=g_ScreenAccessReady;
             const int screenCountdown=g_ScreenAccessCountdown;
             g_openMenuFlag=0;
+            const auto loadStart=std::chrono::steady_clock::now();
+            Room3D_PreserveStairTextures(true);
             room_transition_load();
+            const auto roomReady=std::chrono::steady_clock::now();
             ENTITY=(Entity*)&g_playerEntity;
             if (s_pendingArrival.relative) ModernCamera_ContinueSharedModel();
             ModernCamera_Update(); // No intervening frame from the authored fixed camera.
+            Room3D_PreserveStairTextures(false);
+            dbg_printf("[modern-stairs] seam load=%.1f camera=%.1f total=%.1f ms\n",
+                std::chrono::duration<double,std::milli>(roomReady-loadStart).count(),
+                std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-roomReady).count(),
+                std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-loadStart).count());
             // Fixed-camera setup masks presentation while replacing textures.
             // That setup is complete now; restore the incoming screen gate.
             g_ScreenAccessReady=screenReady;

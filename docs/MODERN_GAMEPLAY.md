@@ -828,6 +828,32 @@ mesh revision before publication. All four, the 43 room-reading tests, platform
 boundary and diff checks pass. Other stair layouts retain their separate live
 QA requirements; this repair verifies the main hall connection.
 
+## Main-hall landing load hitch (2026-10-29)
+
+The middle landing crosses from ROOM1060 to ROOM2030. Holding the last complete
+frame during its synchronous room load can look like a fade or freeze even when
+the stair movie and menu fade are correctly bypassed. The portal distance also
+accepted a nearby perpendicular landing's wide band, triggering before the
+central flight ended. It now uses the corridor nearest the portal centre line;
+the central and rail approaches remain supported.
+
+Room preparation now uses locale-free numeric parsing with the previous CRT
+parser as a compatibility fallback, reuses its face scratch buffer and material
+lookup, defers unused camera background images in modern rooms, and transfers
+identical completed material textures across a walked seam. Source-content keys
+guard the GPU handoff; partial previews and different content cannot be treated
+as complete. Unused old handles are released during the load. Classic cameras
+load their deferred background on demand. This adds no disk cache or room copy.
+
+A visible 320x240 Wine/DXVK diagnostic with the installed HD background pack
+crossed through normal forward input. It retained 31 complete textures and
+measured 282.5 ms for the room loader plus 647.9 ms for camera/mesh preparation:
+930.3 ms total. The preceding pass was 1127.7 ms; these warm development timings
+do not certify full-resolution or cold-load performance. A residual synchronous
+hitch remains; this is not a fully seamless/preloaded room transition.
+Four 32-bit stair/renderer/cutscene/glass-bake harnesses, texture preparation and
+disk-budget tests, the Windows cross build and platform boundary check passed.
+
 ## Main-hall arrival and blackout regression
 
 Ordinary doors from ROOM2020 and ROOM2040 return to ROOM2030 with the shipped

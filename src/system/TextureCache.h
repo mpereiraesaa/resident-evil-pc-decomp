@@ -17,6 +17,7 @@ bool TextureCacheWrite(const std::string& directory,TextureCacheKey key,
 struct TextureMipSlice {int width=0,height=0;size_t offset=0,bytes=0;};
 std::vector<TextureMipSlice> TextureCacheMipLayout(int width,int height);
 struct PreparedRoomTexture {
+    TextureCacheKey key;
     std::vector<unsigned char> rgba;
     std::vector<TextureMipSlice> mips;
     int width=0,height=0;

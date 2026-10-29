@@ -20,6 +20,7 @@ MarniDX s_fakeDx;
 int s_drawnTriangles = 0;
 int s_floorTriangles = 0;
 int s_createdTextures = 0;
+bool s_deferredFixture=false,s_modernEnabled=false;
 int s_destroyedTextures = 0;
 bool s_invalidVertex = false;
 char s_requestedAssetPath[512] = {};
@@ -112,7 +113,7 @@ extern "C" const char* ResolveAssetRoot(const char* requested, char* out, size_t
     // character naming without requiring a configured asset root.
     strncpy(s_requestedAssetPath, requested, sizeof(s_requestedAssetPath) - 1);
     s_requestedAssetPath[sizeof(s_requestedAssetPath) - 1] = '\0';
-    const char* path = s_glassFixture ? "tests/fixtures/room3d-glass/objects.obj" : strstr(requested, "room1181.obj")
+    const char* path = s_deferredFixture ? "tests/fixtures/room3d-deferred-art/room.obj" : s_glassFixture ? "tests/fixtures/room3d-glass/objects.obj" : strstr(requested, "room1181.obj")
         ? "tests/fixtures/room3d/Stage1/room1181.obj"
         : "tests/fixtures/room3d/Stage1/room1180.obj";
     if (strlen(path) + 1 > size) return "";
@@ -170,7 +171,7 @@ bool MarniDX::BeginModernWorld() { return false; }
 void MarniDX::EndModernWorld() {}
 void MarniDX::GetBackBufferSize(DWORD* width, DWORD* height) const { *width = 640; *height = 480; }
 bool ModernCamera_Active(void) { return false; }
-bool ModernCamera_Enabled(void) { return false; }
+bool ModernCamera_Enabled(void) { return s_modernEnabled; }
 bool ModernCamera_GetView(float*, float*) { return false; }
 float ModernCamera_WallClipDepth(void) { return 0.0f; }
 BOOL plat_exe_dir(char*, size_t) { return FALSE; }
@@ -216,6 +217,19 @@ int main()
     const int fallback = GetMaterialIndex(fallbackToken, &opacityMaterials);
     assert(fallback == 7 && opacityMaterials[fallback].opacity == 1.0f);
 
+    // Fast OBJ conversion retains the previous CRT parser's accepted values,
+    // rounding, signed zero and rejection of partial/nonfinite tokens.
+    for (const char* number : {"0", "-0.0", "+1.25", "-.5", "12345.6789",
+            "-4300.000", "1.23456789e-12", "0x1.8p2", "1e-100", "nan",
+            "inf", "1e100", "+-1", "1.0tail", "+"}) {
+        char* end = nullptr;
+        const float reference = strtof(number, &end);
+        const bool accepted = end != number && *end == 0 && std::isfinite(reference);
+        const TextToken token = {number, strlen(number)};
+        float converted = 123;
+        assert(ParseFloatToken(token, &converted) == accepted);
+        if (accepted) assert(memcmp(&converted, &reference, sizeof(float)) == 0);
+    }
     const char* colorInputs[] = {"", "1", "0.25 0.5 0.75", "0 1", "nan 0 1",
                                  "0 0 1.1", "0 0 -0.1", "0 0 1 1"};
     for (size_t i = 0; i < sizeof(colorInputs)/sizeof(colorInputs[0]); ++i) {
@@ -305,14 +319,30 @@ int main()
     assert(!s_invalidVertex);
 
     // Jill's explicit asset must load too; no implicit cross-variant fallback.
+    // A stair load may reuse the complete textures, but still selects and
+    // parses the destination mesh. These fixtures share their PNG content.
+    const MarniHandle firstAtlas=s_materials[0].texture;
+    Room3D_PreserveStairTextures(true);
     g_main_state_flags |= MSF_CHAR_VARIANT;
     assert(Room3D_IsActive());
     assert(strstr(s_requestedAssetPath, "Stage1/room1181.obj") != NULL);
     const int beforeJill = s_drawnTriangles;
     Room3D_Render();
     assert(s_drawnTriangles > beforeJill);
-    assert(s_createdTextures > 2 && s_destroyedTextures >= 2 &&
-           s_createdTextures - s_destroyedTextures == 2);
+    assert(s_materials[0].texture==firstAtlas);
+    // The complete small atlas stays; the still-streaming plaster preview
+    // must be recreated and streamed rather than mistaken for full quality.
+    assert(s_createdTextures==3 && s_destroyedTextures==1 && s_stairTextures.empty());
+    Room3D_PreserveStairTextures(false);
+    // A differing source-content key must never reuse the old GPU pixels.
+    assert(s_materialTextureKeys[0].bytes);
+    s_materialTextureKeys[0].a^=1;
+    Room3D_PreserveStairTextures(true);
+    g_main_state_flags &= ~MSF_CHAR_VARIANT;
+    assert(Room3D_IsActive());
+    assert(s_createdTextures==5 && s_destroyedTextures==3 && s_stairTextures.empty());
+    assert(s_materials[0].texture!=firstAtlas);
+    Room3D_PreserveStairTextures(false);
     const int createdBeforeDoor = s_createdTextures;
 
     // A door transition must select a separate mesh for the new room, and
@@ -405,6 +435,16 @@ int main()
     assert(s_observedDraws.size()==beforeMenu);
     g_main_state_flags&=~MSF_MENU_ACTIVE;
     assert(!s_invalidVertex);
+    // Zero projected faces in a modern room must not decode all the old
+    // camera backgrounds. Returning to a classic view requests only its art.
+    s_deferredFixture=true;s_modernEnabled=true;++g_roomId;g_roomCameraId=0;
+    const int beforeDeferred=s_assetResolveCalls;
+    assert(Room3D_IsActive());
+    assert(s_assetResolveCalls==beforeDeferred+1 && s_deferredProjectionCameras==3);
+    s_modernEnabled=false;Room3D_Render();
+    assert(s_assetResolveCalls>beforeDeferred+1);
+    assert(s_deferredProjectionCameras==2);
+    s_deferredFixture=false;
     s_glassFixture=true; s_captureDraws=false; ++g_roomId;
     assert(Room3D_IsActive());
     assert(s_triangles.size()==11);

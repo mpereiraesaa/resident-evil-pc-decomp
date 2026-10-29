@@ -18,6 +18,7 @@
 #include "TmdRenderer.h"
 #include "dc/ArrangeStages.h"
 #include <chrono>
+#include <charconv>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -128,6 +129,7 @@ float s_activeShade = 1.0f;
 // tools/room3d_projection.py). Loaded through the normal asset resolution, so
 // an HD pack's Stage1/RCxxxx.webp replaces the 320x240 PAK automatically.
 MarniHandle s_projectionTextures[32];
+unsigned int s_deferredProjectionCameras=0;
 bool s_hasProjection = false;
 // Seamless tiles of the room's own art for the faces no camera saw ("patch"
 // lines), box-mapped at 2 x side per mirrored repeat.
@@ -271,6 +273,18 @@ std::string TokenString(const TextToken& token)
 bool ParseFloatToken(const TextToken& token, float* out)
 {
     if (out == NULL || token.size == 0 || token.size >= 64) return false;
+    // OBJ numbers use a decimal point regardless of the desktop locale.
+    // Avoid a CRT locale conversion and token copy for every coordinate/UV
+    // in a large room. Retain strtof's accepted extensions and underflow
+    // behavior below when the locale-free fast path cannot consume it.
+    const char* begin = token.data;
+    const char* limit = begin + token.size;
+    float parsed;
+    const auto result = std::from_chars(begin, limit, parsed);
+    if (result.ec == std::errc() && result.ptr == limit && std::isfinite(parsed)) {
+        *out = parsed;
+        return true;
+    }
     char buffer[64];
     memcpy(buffer, token.data, token.size);
     buffer[token.size] = '\0';
@@ -308,11 +322,15 @@ bool ResolveObjIndex(const char* value, size_t length, size_t begin, size_t span
 {
     if (value == NULL || begin >= spanEnd || spanEnd > length || out == NULL)
         return false;
-    char* parsedEnd = NULL;
     const char* start = value + begin;
-    const long index = strtol(start, &parsedEnd, 10);
-    if (parsedEnd == start || parsedEnd != value + spanEnd || index == 0)
-        return false;
+    long index = 0;
+    const auto parsed = std::from_chars(start, value + spanEnd, index);
+    if (parsed.ec != std::errc() || parsed.ptr != value + spanEnd) {
+        char* parsedEnd = NULL;
+        index = strtol(start, &parsedEnd, 10);
+        if (parsedEnd == start || parsedEnd != value + spanEnd) return false;
+    }
+    if (index == 0) return false;
 
     const long resolved = index > 0 ? index - 1 : (long)count + index;
     if (resolved < 0 || (size_t)resolved >= count) return false;
@@ -589,6 +607,21 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
 }
 
 using DecodedMaterialTexture=PreparedRoomTexture;
+// A walked seam may transfer identical, fully streamed material textures into
+// its destination. This pool exists only during that load; unused handles are
+// released before it returns, with no disk cache or retained room copies.
+struct StairTexture { TextureCacheKey key;MarniHandle handle;bool used; };
+std::vector<TextureCacheKey> s_materialTextureKeys;
+std::vector<bool> s_materialTextureComplete;
+std::vector<StairTexture> s_stairTextures;
+bool s_preserveStairTextures=false;
+bool SameTextureKey(TextureCacheKey a,TextureCacheKey b) {
+    return a.bytes && a.a==b.a && a.b==b.b && a.bytes==b.bytes;
+}
+void ReleaseStairTextures(MarniDX* dx) {
+    for(const auto& item:s_stairTextures)if(!item.used && dx)dx->DestroyTexture(item.handle);
+    s_stairTextures.clear();
+}
 TextureStreamWorker& TextureWorker(){static TextureStreamWorker worker;return worker;}
 unsigned int s_textureTicket=0,s_textureFrames=0,s_textureFailures=0,s_textureFinished=0;
 MarniHandle s_textureUpload=0;int s_textureRow=0,s_textureLevel=0;
@@ -621,7 +654,9 @@ void TickTextureStreaming(){
                 // Older hardware / explicit CPU comparison keeps the complete
                 // reference upload; ordinary modern backends use chunked uploads.
                 const MarniHandle complete=dx->CreateTextureMipmapped(t.width,t.height,t.rgba.data());
-                if(complete && dx->ReplaceTexture(s_materials[material].texture,complete))++s_textureFinished;
+                if(complete && dx->ReplaceTexture(s_materials[material].texture,complete)){
+                    ++s_textureFinished;s_materialTextureComplete[material]=true;
+                }
                 else {if(complete)dx->DestroyTexture(complete);++s_textureFailures;}
                 TextureWorker().retire(std::move(s_texturePending));continue;
             }
@@ -641,7 +676,7 @@ void TickTextureStreaming(){
             const auto publishStart=std::chrono::steady_clock::now();
             if(!dx->ReplaceTexture(s_materials[material].texture,s_textureUpload)){
                 dx->DestroyTexture(s_textureUpload);++s_textureFailures;
-            }else ++s_textureFinished;
+            }else {++s_textureFinished;s_materialTextureComplete[material]=true;}
             s_textureMaxPublish=std::max(s_textureMaxPublish,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-publishStart).count());
             s_textureUpload=0;TextureWorker().retire(std::move(s_texturePending));
         }
@@ -670,6 +705,8 @@ void LoadMaterialTextures(const std::string& objDirectory,
                           std::vector<Material>* materials)
 {
     MarniDX* dx=Marni_DX();if(!dx)return;
+    s_materialTextureKeys.assign(materials->size(),TextureCacheKey());
+    s_materialTextureComplete.assign(materials->size(),false);
     struct Job{size_t material;std::string path;};std::vector<Job> jobs;
     std::vector<int> source(materials->size(),-1);
     for(size_t i=0;i<materials->size();++i){
@@ -709,6 +746,13 @@ void LoadMaterialTextures(const std::string& objDirectory,
         try{decoded=pending[i%workers].get();}catch(...){/* invalid/allocation-failed image retains its fallback */}
         if(scheduled<jobs.size())launch(i%workers);
         Material& m=(*materials)[jobs[i].material];
+        s_materialTextureKeys[jobs[i].material]=decoded.key;
+        bool retained=false;
+        for(auto& item:s_stairTextures)if(SameTextureKey(item.key,decoded.key)){
+            item.used=true;m.texture=item.handle;retained=true;break;
+        }
+        if(retained){s_materialTextureComplete[jobs[i].material]=true;continue;}
+        s_materialTextureComplete[jobs[i].material]=!decoded.rgba.empty() && !decoded.reduced;
         if(decoded.rgba.empty() || decoded.reduced)streams.push_back({(unsigned int)jobs[i].material,jobs[i].path,cacheDirectory});
         if(decoded.rgba.empty()){
             // Invalid/missing PNGs still retain material/vertex color semantics.
@@ -725,8 +769,16 @@ void LoadMaterialTextures(const std::string& objDirectory,
         if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload material texture: %s\n",jobs[i].path.c_str());
     }
     dbg_printf("[room3d] texture previews: %u files cached=%u workers=%u read=%.1f decode=%.1f upload=%.1f wall=%.1f ms\n",(unsigned int)jobs.size(),(unsigned int)hits,(unsigned int)workers,readMs,decodeMs,uploadMs,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count());
-    for(size_t i=0;i<source.size();++i)if(source[i]>=0 && (size_t)source[i]!=i)
+    for(size_t i=0;i<source.size();++i)if(source[i]>=0 && (size_t)source[i]!=i){
         (*materials)[i].texture=(*materials)[source[i]].texture;
+        s_materialTextureKeys[i]=s_materialTextureKeys[source[i]];
+        s_materialTextureComplete[i]=s_materialTextureComplete[source[i]];
+    }
+    if(!s_stairTextures.empty()){
+        size_t retained=0;for(const auto& item:s_stairTextures)retained+=item.used;
+        dbg_printf("[room3d] stair texture handoff: %u complete textures retained\n",(unsigned)retained);
+        ReleaseStairTextures(dx);
+    }
     s_textureStart=std::chrono::steady_clock::now();s_textureFrames=s_textureFinished=s_textureFailures=0;s_textureMaxTick=s_textureMaxAllocate=s_textureMaxRows=s_textureMaxPublish=0;
     if(!streams.empty()){
         try{s_textureTicket=TextureWorker().begin(streams);}
@@ -737,7 +789,7 @@ void LoadMaterialTextures(const std::string& objDirectory,
                     const auto handle=full.rgba.empty()?0:dx->CreateTextureMipmapped(full.width,full.height,full.rgba.data());
                     if(!handle || !dx->ReplaceTexture((*materials)[stream.material].texture,handle)){
                         if(handle)dx->DestroyTexture(handle);++s_textureFailures;
-                    }
+                    }else s_materialTextureComplete[stream.material]=true;
                 }catch(...){++s_textureFailures;}
             }
         }
@@ -1210,6 +1262,17 @@ MarniHandle BuildPatchTexture(const MaterialPatch& patch, const std::vector<unsi
     return Marni_DX()->CreateTextureMipmapped(2 * n, 2 * n, rgba.data());
 }
 
+void LoadDeferredProjectionTexture(int camera)
+{
+    if(camera<0 || camera>=32 || !(s_deferredProjectionCameras&(1u<<camera)))return;
+    s_deferredProjectionCameras&=~(1u<<camera);
+    std::vector<unsigned int> image;int width=0,height=0;
+    if(DecodeBackground(camera,&image,&width,&height)){
+        s_backgroundScale[camera]=width/320.0f;
+        s_projectionTextures[camera]=Marni_DX()->CreateTexture(width,height,32,image.data(),NULL,NULL);
+    }
+}
+
 bool LoadRoomMesh()
 {
     // Mesh assets follow the same file-stage and character-variant selectors
@@ -1220,6 +1283,9 @@ bool LoadRoomMesh()
     if (fileStage != s_loadedFileStage || roomId != s_loadedRoomId ||
         variant != s_loadedVariant) {
         MarniDX* previousDx = Marni_DX();
+        const bool retain=s_preserveStairTextures && s_loaded;
+        s_preserveStairTextures=false;
+        ReleaseStairTextures(previousDx);
         CancelTextureStreaming(previousDx);
         if (previousDx != NULL) {
             for (size_t i = 0; i < s_materials.size(); ++i) {
@@ -1227,7 +1293,12 @@ bool LoadRoomMesh()
                 bool earlier = false;   // a texture shared with an earlier material is freed once
                 for (size_t j = 0; j < i && !earlier; ++j)
                     earlier = s_materials[j].texture == s_materials[i].texture;
-                if (!earlier) previousDx->DestroyTexture(s_materials[i].texture);
+                if (!earlier) {
+                    if(retain && i<s_materialTextureKeys.size() && s_materialTextureKeys[i].bytes &&
+                            i<s_materialTextureComplete.size() && s_materialTextureComplete[i])
+                        s_stairTextures.push_back({s_materialTextureKeys[i],s_materials[i].texture,false});
+                    else previousDx->DestroyTexture(s_materials[i].texture);
+                }
             }
         }
         for (int k = 0; k < 32; ++k) {
@@ -1265,6 +1336,7 @@ bool LoadRoomMesh()
             s_meshViews[k].transparent.clear();
         }
         s_hasProjection = false;
+        s_deferredProjectionCameras=0;
         s_triangles.clear();
         s_materials.clear();
         s_loaded = false;
@@ -1278,6 +1350,9 @@ bool LoadRoomMesh()
         s_loadedRoomId = roomId;
         s_loadedVariant = variant;
     }
+    struct StairTextureCleanup {
+        ~StairTextureCleanup(){ReleaseStairTextures(Marni_DX());}
+    } stairTextureCleanup;
     if (Marni_DX() == NULL) return false;
     if (s_loadAttempted) return s_loaded;
     s_loadAttempted = true;
@@ -1342,6 +1417,10 @@ bool LoadRoomMesh()
     bool currentWalkSurface = true;
     static const char kDefaultMaterial[] = "default";
     TextToken currentMaterial = { kDefaultMaterial, sizeof(kDefaultMaterial) - 1 };
+    int currentMaterialIndex = -1;
+    struct FaceIndex { size_t vertex; size_t texcoord; };
+    std::vector<FaceIndex> face;
+    face.reserve(8);
     size_t pathSep = std::string(path).find_last_of("/\\");
     const std::string objDirectory = pathSep == std::string::npos
         ? std::string() : std::string(path, pathSep + 1);
@@ -1432,11 +1511,12 @@ bool LoadRoomMesh()
             LoadMaterialLibrary(objDirectory + library, &materials);
         } else if (TokenEquals(kind, "usemtl")) {
             TextToken materialToken;
-            if (NextToken(line, &tokenOffset, &materialToken))
+            if (NextToken(line, &tokenOffset, &materialToken)) {
                 currentMaterial = materialToken;
+                currentMaterialIndex = -1;
+            }
         } else if (TokenEquals(kind, "f")) {
-            struct FaceIndex { size_t vertex; size_t texcoord; };
-            std::vector<FaceIndex> face;
+            face.clear();
             TextToken token;
             while (NextToken(line, &tokenOffset, &token)) {
                 FaceIndex index = { 0, static_cast<size_t>(-1) };
@@ -1459,7 +1539,9 @@ bool LoadRoomMesh()
             const int tile = hasProjection && faceIndex < tiles.size()
                 ? TileIndex(tiles[faceIndex]) : -1;
             ++faceIndex;
-            const int materialIndex = GetMaterialIndex(currentMaterial, &materials);
+            if (currentMaterialIndex < 0)
+                currentMaterialIndex = GetMaterialIndex(currentMaterial, &materials);
+            const int materialIndex = currentMaterialIndex;
             if (materialIndex < 0 || (size_t)materialIndex >= materials.size()) return false;
             materials[materialIndex].used = true;
             for (size_t i = 1; i + 1 < face.size(); ++i) {
@@ -1511,6 +1593,9 @@ bool LoadRoomMesh()
         dbg_printf("[room3d] %s.proj has %u faces, mesh has %u; ignoring it\n",
                    path, (unsigned int)projectionFaces, (unsigned int)faceIndex);
     if (projectionValid) {
+        unsigned int assignedCameras=0;
+        for(const auto& tri:triangles)if(tri.projection>=0 && tri.projection<32)
+            assignedCameras|=1u<<tri.projection;
         // Every in-room camera is loaded: the fixed cameras draw their own
         // background through the mesh, the free camera the assigned ones.
         const int count = g_RdtPointer != NULL ? (int)g_RdtPointer->cameras_count : 0;
@@ -1522,6 +1607,14 @@ bool LoadRoomMesh()
             for (size_t i = 0; i < patches.size() && !tilesFromHere; ++i)
                 tilesFromHere = patches[i].camera == k;
             if (backdrop && !tilesFromHere) continue;
+            // Fully textured modern rooms do not use the fixed-camera art.
+            // Decoding every HD background here stalled a walked hall seam
+            // despite zero faces being projected from those images. A later
+            // classic-camera request loads just its own image on demand.
+            if(ModernCamera_Enabled() && !(assignedCameras&(1u<<k)) && !tilesFromHere){
+                s_deferredProjectionCameras|=1u<<k;
+                continue;
+            }
             std::vector<unsigned int> image;
             int width = 0, height = 0;
             if (!DecodeBackground(k, &image, &width, &height)) {
@@ -2309,6 +2402,7 @@ void Room3D_Render(void)
     // Room appearance follows the selected mode, not who controls the camera.
     // During a cutscene the original shot still supplies the camera basis.
     const bool modern = ModernCamera_Enabled();
+    if(!modern)LoadDeferredProjectionTexture(g_roomCameraId);
     const char* lightingEnv=std::getenv("RE1_MODERN_LIGHTING");
     s_modernLit=modern && s_lighting.valid && (!lightingEnv || lightingEnv[0]!='0');
     s_lightingCamera=camera;
@@ -2693,6 +2787,11 @@ void Room3D_RenderTransparent(void)
 // True when this room has a usable mesh and the frame is not owned by a door,
 // menu or standalone screen.
 void Room3D_SetSourceView(bool on) { s_sourceView = on; }
+
+void Room3D_PreserveStairTextures(bool on) {
+    s_preserveStairTextures=on;
+    if(!on)ReleaseStairTextures(Marni_DX());
+}
 
 bool Room3D_MeshAvailable(void)
 {

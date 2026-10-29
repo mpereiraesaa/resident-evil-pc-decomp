@@ -214,7 +214,7 @@ static void TestHdLocomotion() {
         pj[j].world.m[0][0] = pj[j].world.m[1][1] = pj[j].world.m[2][2] = 4096;
         for (int k = 0; k < 3; ++k) pj[j].world.t[k] = (int)kP[j][k];
     }
-    // an HD file: one clip for walk (anim 2), every frame the same pose
+    // Deliberately different walk/run poses expose missing transition blends.
     const float pts[18][3] = {
         {0, 1.0f, 0}, {0, 1.4f, 0}, {0, 1.5f, 0},
         {0.15f, 1.35f, 0}, {0.17f, 1.05f, 0}, {0.18f, 0.8f, 0.05f},
@@ -225,12 +225,19 @@ static void TestHdLocomotion() {
     assert(mkdtemp(dir));
     std::string path = std::string(dir) + "/char10.r1anim";
     FILE* f = std::fopen(path.c_str(), "wb");
-    const unsigned int head[2] = {0, 1};
+    const unsigned int head[2] = {0, 2};
     std::fwrite("R1ANIM01", 1, 8, f); std::fwrite(&head[1], 4, 1, f);
     const unsigned int tag = 1, anim = 2, og = 10; const float offset = 0; const unsigned int frames = 4, points = 18;
     std::fwrite(&tag, 4, 1, f); std::fwrite(&anim, 4, 1, f); std::fwrite(&og, 4, 1, f);
     std::fwrite(&offset, 4, 1, f); std::fwrite(&frames, 4, 1, f); std::fwrite(&points, 4, 1, f);
     for (unsigned int k = 0; k < frames; ++k) std::fwrite(pts, sizeof pts, 1, f);
+    float runPts[18][3]; std::memcpy(runPts, pts, sizeof pts);
+    runPts[kLelb][2] += .35f; runPts[kLwr][2] += .55f;
+    runPts[kRelb][2] -= .20f; runPts[kRwr][2] -= .35f;
+    const unsigned int runTag=2,runAnim=3;
+    std::fwrite(&runTag,4,1,f);std::fwrite(&runAnim,4,1,f);std::fwrite(&og,4,1,f);
+    std::fwrite(&offset,4,1,f);std::fwrite(&frames,4,1,f);std::fwrite(&points,4,1,f);
+    for(unsigned int k=0;k<frames;++k)std::fwrite(runPts,sizeof runPts,1,f);
     std::fclose(f);
     setenv("RE1_HD_MODELS_DIR", dir, 1);
     Entity* e = (Entity*)&g_playerEntity;
@@ -242,8 +249,8 @@ static void TestHdLocomotion() {
     g_playerEntity.scaMatrixData.localMatrix.m[0][0] = g_playerEntity.scaMatrixData.localMatrix.m[1][1] =
         g_playerEntity.scaMatrixData.localMatrix.m[2][2] = 4096;
     MATRIX shown[15];
-    auto draw = [&]() {
-        s_now += 1.0 / 30;
+    auto draw = [&](double dt = 1.0 / 30) {
+        s_now += dt;
         ModernPose_Push(e);
         for (int j = 0; j < 15; ++j) shown[j] = pj[j].world;
         ModernPose_Pop(e);
@@ -267,8 +274,24 @@ static void TestHdLocomotion() {
                                    (float)shown[10].m[2][c] * shown[10].m[2][c]) - 4096) < 40);
     // the game's own matrices are untouched
     for (int j = 0; j < 15; ++j) assert(pj[j].world.t[1] == (int)kP[j][1]);
-    // stopping fades back to the original
+
+    MATRIX walk[15];std::memcpy(walk,shown,sizeof walk);
+    g_playerEntity.attackAnim=3;g_playerEntity.animation_frame_id=0;
+    draw(0); // the first run display starts at the last actual walk pose
+    for(int j=0;j<15;++j)assert(Dist(walk[j],shown[j])<3);
+    draw(.09);
+    assert(Dist(walk[11],shown[11])>10);
+    MATRIX midway[15];std::memcpy(midway,shown,sizeof midway);
+    g_playerEntity.attackAnim=2;
+    draw(0); // rapid reversal starts from the displayed blend, not its target
+    for(int j=0;j<15;++j)assert(Dist(midway[j],shown[j])<3);
+    for(int i=0;i<8;++i)draw();
+    std::memcpy(walk,shown,sizeof walk);
+    // stopping must retain the outgoing HD pose on the first display,
+    // then smoothly return to the original idle (including translations).
     g_playerEntity.attackAnim = 0;
+    draw(0);
+    for(int j=0;j<15;++j)assert(Dist(walk[j],shown[j])<3);
     for (int i = 0; i < 8; ++i) draw();
     for (int j = 0; j < 15; ++j) assert(std::memcmp(&shown[j], &pj[j].world, sizeof(MATRIX)) == 0);
     unsetenv("RE1_HD_MODELS_DIR");

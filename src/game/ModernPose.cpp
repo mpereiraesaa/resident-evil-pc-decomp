@@ -200,7 +200,7 @@ struct Ragdoll {
 
 struct Slot {
     Entity* ent;
-    int n;
+    int n, locoAnim;
     bool have, blending, pushed;
     Pose prevGame, from, shown;
     V3 prevWorld[kMaxJoints], prevRoot;
@@ -540,8 +540,6 @@ enum LocoPoint { kWaist, kNeck, kHead, kLsh, kLelb, kLwr, kRsh, kRelb, kRwr,
 struct LocoClip { unsigned int anim, ogFrames, frames; float offset; std::vector<float> pts; };
 struct LocoSet { bool loaded; std::vector<LocoClip> clips; };
 LocoSet s_loco[2];                       // Chris, Jill
-float s_locoWeight = 0;
-double s_locoTime = -1;
 
 bool LocoOn() { static int on = -1; if (on < 0) on = Enabled("RE1_HD_LOCOMOTION"); return on != 0; }
 
@@ -590,9 +588,10 @@ V3 LocoPointAt(const LocoClip& c, float ph, int point) {
 
 // Bend the player's displayed skeleton (player rig: 0 torso, 1 head,
 // 2 pelvis, 3-5 / 6-8 left / right leg, 9-11 / 12-14 left / right arm)
-// toward the HD pose. Returns true when it wrote the matrices.
-bool ApplyLocomotion(Entity* e, double now) {
-    if (!LocoOn() || e->jointCount < 15) return false;
+// toward the HD target pose. Its animation id lets the shared crossfade handle
+// walk/run/idle changes; zero means the original animation supplies the target.
+int ApplyLocomotion(Entity* e) {
+    if (!LocoOn() || e->jointCount < 15) return 0;
     const int who = g_playerEntity.id & 1;
     const LocoSet& set = LoadLoco(who);
     const LocoClip* clip = nullptr;
@@ -601,11 +600,7 @@ bool ApplyLocomotion(Entity* e, double now) {
     if (g_playerEntity.animationId == 1 || viewer)
         for (const LocoClip& c : set.clips)
             if (c.anim == g_playerEntity.attackAnim && g_playerEntity.animation_frame_id < c.ogFrames) clip = &c;
-    const float dt = s_locoTime < 0 ? 0.0f : (float)std::fmin(0.1, std::fmax(0.0, now - s_locoTime));
-    s_locoTime = now;
-    s_locoWeight = std::fmin(1.0f, std::fmax(0.0f, s_locoWeight + (clip ? dt : -dt) / 0.15f));
-    if (!clip || s_locoWeight <= 0.0f) { if (!clip) s_locoWeight = 0; return false; }
-    const float w = s_locoWeight * s_locoWeight * (3 - 2 * s_locoWeight);
+    if (!clip) return 0;
     float ph = (float)g_playerEntity.animation_frame_id / clip->ogFrames + clip->offset;
     ph -= std::floor(ph);
     // the character's frame in world space (Y down): heading t faces (cos t, -sin t)
@@ -668,15 +663,12 @@ bool ApplyLocomotion(Entity* e, double now) {
             Q[j] = parent;
         }
     }
-    const Q4 id = {1, 0, 0, 0};
     for (int j = 0; j < 15; ++j) {
-        const M3 q = w >= 1 ? Q[j] : MatOf(Slerp(id, QuatOf(Q[j]), w));
         MATRIX& m = e->jointsStructs[j].world;
-        ToRaw(FlipRows(Mul(q, C[j])), m);
-        const V3 t = og[j] + (p[j] - og[j]) * w;
-        m.t[0] = (int)std::lrint(t.x); m.t[1] = (int)std::lrint(t.y); m.t[2] = (int)std::lrint(t.z);
+        ToRaw(FlipRows(Mul(Q[j], C[j])), m);
+        m.t[0] = (int)std::lrint(p[j].x); m.t[1] = (int)std::lrint(p[j].y); m.t[2] = (int)std::lrint(p[j].z);
     }
-    return true;
+    return (int)clip->anim;
 }
 
 }  // namespace
@@ -729,14 +721,21 @@ void ModernPose_Push(Entity* e) {
     // a slot handed to a living actor drops its corpse
     if (s.rag.active && (!enemy || e->health >= 0)) std::memset(&s.rag, 0, sizeof s.rag);
     const Root root = RootOf(e);
+    // Save the real game matrices before building the display target. Capturing
+    // the HD target here makes the existing crossfade see walk/run/idle cuts;
+    // applying HD afterwards used to overwrite that blend on every draw.
+    for (int j = 0; j < n; ++j) s.saved[j] = e->jointsStructs[j].world;
+    const int locomotion = !enemy ? ApplyLocomotion(e) : 0;
+    s.pushed = locomotion != 0;
     Pose game;
     Capture(e, root, game);
     // teleports (scripted placement) and first sight: no blend
     const bool jumped = !s.have || Len(root.t - s.prevRoot) > 2000.0f;
-    bool snap = false;
-    if (!jumped)
+    bool snap = !jumped && locomotion != s.locoAnim && (locomotion || s.locoAnim);
+    // Normal motion inside the same imported cycle must not continually
+    // restart a whole-body crossfade when a fast foot swings over 35 degrees.
+    if (!jumped && !locomotion && !s.locoAnim)
         for (int j = 0; j < n && !snap; ++j) snap = std::fabs(QDot(game.q[j], s.prevGame.q[j])) < kSnapCos;
-    for (int j = 0; j < kMaxJoints; ++j) s.saved[j] = j < n ? e->jointsStructs[j].world : MATRIX{};
     // the dying zombie goes limp
     if (enemy && RagdollOn() && !s.rag.active && e->health < 0 && IsZombie(e)) {
         if (StartRagdoll(e, s, now)) ModernFx::SetBodyLocator(LocateBody);
@@ -777,8 +776,7 @@ void ModernPose_Push(Entity* e) {
             s.shown = game;
         }
     }
-    // the player's walk and run drawn with the HD Remaster cycles
-    if (!enemy && !s.rag.active && ApplyLocomotion(e, now)) s.pushed = true;
+    s.locoAnim = locomotion;
     s.prevGame = game;
     for (int j = 0; j < n; ++j) s.prevWorld[j] = T(s.saved[j]);
     s.prevRoot = root.t;

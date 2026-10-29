@@ -59,6 +59,21 @@ class HealthyLocomotionTests(unittest.TestCase):
             at += frames * points * 3 * 4
         self.assertEqual(at, len(data))
 
+    def test_forward_gameplay_uses_weapon_cycles_instead_of_character_cycles(self):
+        emd = loco.proto.Emd(str(ROOT / 'assets/USA/Enemy/Char10.emd'))
+        for anim, expected in ((2, 28), (3, 20)):
+            character = loco.og_signal(emd, anim)
+            unarmed = loco.og_signal(emd, anim, ROOT / 'assets/USA/Players/W00.EMW')
+            handgun = loco.og_signal(emd, anim, ROOT / 'assets/USA/Players/W02.EMW')
+            self.assertEqual(len(unarmed), expected)
+            self.assertNotEqual(len(character), len(unarmed))
+            np.testing.assert_allclose(unarmed, handgun)
+            name = next(name for name, (_, index) in loco.CLIPS.items() if index == anim)
+            frames = loco.hd_frames(self.source, self.names.index(name))
+            offset, score = loco.phase_offset(unarmed, frames)
+            self.assertGreater(score, .3)
+            self.assertTrue(0 <= offset < 1)
+
 
 if __name__ == '__main__':
     unittest.main()

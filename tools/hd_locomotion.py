@@ -12,7 +12,7 @@ its bone lengths, its root position and speed - toward those points while
 the original walk or run plays, so collision, speed, timing and footstep
 sounds stay the original's; only the drawn pose changes.
 
-    hd_locomotion.py --emd assets/USA/Enemy/Char10.emd --hd <private>/pl00_out.glb --out assets/hd-models/char10.r1anim
+    hd_locomotion.py --emd assets/USA/Enemy/Char10.emd --weapon assets/USA/Players/W00.EMW --hd <private>/pl00_out.glb --out assets/hd-models/char10.r1anim
 """
 from __future__ import annotations
 
@@ -77,12 +77,27 @@ def hd_frames(g, clip, fps=30.0):
     return out
 
 
-def og_signal(emd, anim):
+def og_signal(emd, anim, weapon=None):
     """Left minus right ankle, forward, over the original clip (one value per frame)."""
-    seq = [fi for fi, hold in emd.clip_table("b")[anim] for _ in range(max(1, hold & 0xFF))]
+    if weapon is None:
+        entries = emd.clip_table("b")[anim]
+        frame = emd.frame
+    else:
+        # An EMW starts with its EMR; the EDD offset is the penultimate DWORD.
+        # Use the character's hierarchy with the weapon's locomotion frames,
+        # matching jointMoveData0/1 in normal forward gameplay.
+        data = Path(weapon).read_bytes()
+        table = struct.unpack_from('<I', data, (len(data) & ~3) - 8)[0] & ~3
+        count, offset = struct.unpack_from('<HH', data, table + anim * 4)
+        entries = [struct.unpack_from('<HH', data, table + (offset & ~3) + k * 4) for k in range(count)]
+        _, start, joints, stride = struct.unpack_from('<4H', data)
+        def frame(index):
+            values = np.frombuffer(data, '<i2', count=stride // 2, offset=(start & ~3) + index * stride)
+            return values[:3].astype(float), values[6:6 + 3 * joints].reshape(joints, 3).astype(float)
+    seq = [fi for fi, hold in entries for _ in range(max(1, hold & 0xFF))]
     s = []
     for fi in seq:
-        root, rot = emd.frame(fi)
+        root, rot = frame(fi)
         R, T = proto.pose(emd, np.array([0.0, root[1], 0.0]), rot)
         s.append(T[OG_LEFT_ANKLE][0] - T[OG_RIGHT_ANKLE][0])      # PSX x is forward
     return np.array(s)
@@ -123,6 +138,7 @@ def main():
     ap.add_argument("--emd", required=True)
     ap.add_argument("--hd", required=True, help="the HD player model with its common motions (lmt_to_gltf output)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--weapon", required=True, help="EMW supplying the actual forward walk/run motions (for phase matching)")
     args = ap.parse_args()
     emd = proto.Emd(args.emd)
     g = hdref.Gltf(args.hd)
@@ -132,7 +148,7 @@ def main():
         if name not in names:
             raise SystemExit(f"{args.hd}: no clip {name}")
         frames = hd_frames(g, names.index(name))
-        og = og_signal(emd, anim)
+        og = og_signal(emd, anim, args.weapon)
         offset, score = phase_offset(og, frames)
         clips.append(dict(tag=tag, anim=anim, og_frames=len(og), offset=offset, frames=frames))
         print(f"{name}: {len(frames)} frames, original anim {anim} ({len(og)} frames), "

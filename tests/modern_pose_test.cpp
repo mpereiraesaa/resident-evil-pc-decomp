@@ -299,11 +299,46 @@ static void TestHdLocomotion() {
     rmdir(dir);
 }
 
+static void TestActiveMotionCycleTiming() {
+    // Real shipped counts: CHAR walk/run 35/28; EMW walk/run 28/20.
+    // The model viewer uses CHAR, normal forward control uses the EMW.
+    unsigned short weapon[8] = {}, character[8] = {};
+    weapon[4] = 28; weapon[6] = 20;
+    character[4] = 35; character[6] = 28;
+    g_playerEntity = {};
+    g_playerEntity.jointMoveData1 = (unsigned int)(size_t)weapon;
+    g_playerEntity.animBase = (unsigned int)(size_t)character;
+    g_playerEntity.action_behavior = 0x0d;
+    for (unsigned int anim : {2u, 3u}) {
+        LocoClip clip = {anim, character[anim * 2], 4, .08f, {}};
+        const unsigned int count = weapon[anim * 2];
+        assert(LocoFrameCount(clip, false) == count);
+        assert(LocoFrameCount(clip, true) == character[anim * 2]);
+        float previous = 0;
+        for (unsigned int frame = 0; frame <= count; ++frame) {
+            g_playerEntity.animation_frame_id = frame % count;
+            const float phase = LocoPhase(clip, false);
+            if (frame) {
+                float delta = phase - previous;
+                if (delta < 0) delta += 1;
+                assert(std::fabs(delta - 1.0f / count) < 1e-5f);
+            }
+            previous = phase;
+        }
+        // Backward motion uses CHAR; it must also finish a full cycle.
+        g_playerEntity.action_behavior = 8;
+        assert(LocoFrameCount(clip, false) == character[anim * 2]);
+        g_playerEntity.action_behavior = 0x0d;
+    }
+    g_playerEntity = {};
+}
+
 int main() {
     TestRagdollFallsAndSettles();
     TestNoRagdollForOthers();
     TestCrossfade();
     TestHdLocomotion();
+    TestActiveMotionCycleTiming();
     std::printf("modern_pose_test: ok\n");
     return 0;
 }

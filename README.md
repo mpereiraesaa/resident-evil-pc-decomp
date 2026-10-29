@@ -71,7 +71,8 @@ controls and rig authoring are documented in [Modern room lighting](docs/MODERN_
 - **HD character support:** replacement meshes and textures, skinned bodies,
   GPU model rendering, animation crossfades and floor-aware zombie death
   ragdolls on supported models.
-- **Chris/Jill locomotion:** HD walk/run clips loaded from `.r1anim` assets.
+- **Chris/Jill locomotion:** HD walk/run clips loaded from `.r1anim` assets,
+  paced against the active gameplay motion table, with blended transitions.
 - **Facial animation:** voice-driven jaw and mouth shaping, speaker changes
   and blinking on compatible sculpted/skinned character faces.
 - **Walkable stairs:** normal movement, stopping and turning on supported

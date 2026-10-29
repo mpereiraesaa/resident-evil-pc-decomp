@@ -586,6 +586,26 @@ V3 LocoPointAt(const LocoClip& c, float ph, int point) {
     return {pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t};
 }
 
+// Port-only: the normal forward motions come from the equipped EMW, not
+// CHAR's EDD. For example Chris's CHAR run has 28 entries, while his EMW run
+// has 20. Using the exported CHAR count cuts the HD cycle short every lap.
+unsigned int LocoFrameCount(const LocoClip& clip, bool viewer) {
+    const unsigned int behavior = g_playerEntity.action_behavior;
+    const unsigned int base = viewer || (behavior >= 6 && behavior <= 8)
+        ? g_playerEntity.animBase : g_playerEntity.jointMoveData1;
+    if (base) {
+        const unsigned short* slot = (const unsigned short*)(size_t)base + clip.anim * 2;
+        if (slot[0] > 1 && slot[0] < 1000) return slot[0];
+    }
+    return clip.ogFrames;
+}
+
+float LocoPhase(const LocoClip& clip, bool viewer) {
+    const unsigned int count = LocoFrameCount(clip, viewer);
+    const float phase = (float)(g_playerEntity.animation_frame_id % count) / count + clip.offset;
+    return phase - std::floor(phase);
+}
+
 // Bend the player's displayed skeleton (player rig: 0 torso, 1 head,
 // 2 pelvis, 3-5 / 6-8 left / right leg, 9-11 / 12-14 left / right arm)
 // toward the HD target pose. Its animation id lets the shared crossfade handle
@@ -599,10 +619,9 @@ int ApplyLocomotion(Entity* e) {
     static const bool viewer = std::getenv("RE1_MODEL_VIEW") != nullptr;
     if (g_playerEntity.animationId == 1 || viewer)
         for (const LocoClip& c : set.clips)
-            if (c.anim == g_playerEntity.attackAnim && g_playerEntity.animation_frame_id < c.ogFrames) clip = &c;
+            if (c.anim == g_playerEntity.attackAnim) clip = &c;
     if (!clip) return 0;
-    float ph = (float)g_playerEntity.animation_frame_id / clip->ogFrames + clip->offset;
-    ph -= std::floor(ph);
+    const float ph = LocoPhase(*clip, viewer);
     // the character's frame in world space (Y down): heading t faces (cos t, -sin t)
     const float a = (g_playerEntity.directionAngle & 4095) * (6.2831853f / 4096.0f);
     const V3 fwd = {std::cos(a), 0, -std::sin(a)}, left = {std::sin(a), 0, std::cos(a)}, up = {0, -1, 0};

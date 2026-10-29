@@ -2063,6 +2063,7 @@ void init_room(void);
 void room_set(void);
 void LoadRoomRdt(void);
 void update_room_bgm(void);
+void Bgm_RetireTick(void);   // port-only: deferred fade of banks retired across a walked seam
 void LoadHeldItemsImages(void);
 void load_room_bg(void);
 void load_room_bg_image(void);

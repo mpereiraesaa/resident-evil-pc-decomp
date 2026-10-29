@@ -1062,3 +1062,70 @@ The hidden Windows/D3D11 round trip also passed without skip-button input:
 command-to-arrival waits were approximately 1.0 and 2.0 seconds, including
 room loading; these are not a fixed transition duration. Linux and Windows
 32-bit release builds and the platform-boundary check passed.
+
+## Play-test fixes: locomotion shake, door spots, stair hitch (2026-10-29)
+
+Four issues from the modern play-test build were reproduced with the normal
+play runtime (`tools/play_scenario.py` runs a scenario against the play
+folder's mods, HD models and the prepared Wine 9 / DXVK runtime that
+`tools/play_mod.py` uses) and fixed.
+
+**HD walk/run shake.** `ModernPose` placed the HD body each tick so that the
+original's lowest foot and the HD's lowest reconstructed foot coincided. The
+two cycles have different flight phases, so the body height swung about 250
+units per step with jumps of up to 86 units between ticks (reproduced
+numerically with the shipped clips: `tests/modern_pose_test.cpp`
+`TestHdLocomotionHeightIsContinuous`, and in game with `RE1_POSE_TRACE=1`).
+The body is now placed by the HD cycle's own pelvis height, scaled once per
+clip (`FitLocoClip`) so that the cycle's lowest foot meets the original's
+planted ankle height and never sinks; the stance leg is then bent with a
+two-bone solve so the planted foot stays on that height while the pelvis
+bobs. In-game trace of a continuous hall run: pelvis span 100 units, largest
+per-tick step 37 (the natural HD bob), planted foot on the floor.
+
+**Stair walk shake.** `ModernStairs_ResolveMove` snapped the actor onto each
+drawn tread, raising the whole body by a riser every two or three ticks under
+a camera that follows the smooth ramp guide. The actor now follows the fitted
+ramp line (the treads' nosing line); a drawn surface within 24 units still
+supports the boots exactly and flat landings are unchanged.
+
+**Door spots.** The RDT door zone is a thin strip for the original art and
+the action press tests one point 600 units ahead of the player. In a modern
+room `ModernDoors_ZoneHit` widens the strip to the drawn leaf (`door_N`
+builder groups, exposed by `Room3D_DoorFootprint`) plus a 300-unit margin,
+and a player pressed against any part of that leaf while facing its wall also
+enters. Original stair records and classic mode keep the original test.
+`tests/modern_doors_test.cpp` covers the leaf, margin, facing, storey and
+type rules; an audit of the 160 modern rooms found drawn leaves extending
+more than 300 units past their original zone in dozens of rooms. In game,
+`room1110-door-leaf-edge.json` presses the action button against the edge of
+ROOM1110's door 0 where the original strip misses (`[modern-doors] widened
+zone` in the log) and arrives in the hall; the hall's own west door scenarios
+still enter through the original strip.
+
+**Main-hall stair hitch.** The walked seam ROOM1060 -> ROOM2030 held one
+frame for 1.0-1.3 s (measured 1045 ms: 401 ms original loader, 644 ms mesh
+parse/camera, plus a 120 ms first-frame GPU upload). Causes and fixes:
+- The destination's 25 MB OBJ, materials and texture previews were read and
+  decoded during the seam. `Room3D_PrefetchRoom` now parses the rooms behind a
+  stair profile on a worker thread while the player climbs (`ParseRoomFiles`;
+  `InstallRoomParse` does only graphics uploads and RDT-dependent art), with
+  the ray grid and the modern lit vertex array built on that thread too.
+- `bgm_fade_out_all` yielded six frames while the frame was held. Across a
+  seam the banks are retired and the same mute / stop / destroy runs over the
+  following ticks (`Bgm_RetireTick`).
+- The entry camera's HD background was decoded twice (camera setup, room
+  image); decoded backgrounds are remembered by path and the prefetch thread
+  decodes the arrival camera's (switch zones read from the destination RDT).
+- Mesh fingerprints asked by stair profiles are remembered per file.
+The arrival camera's HD mask page is prefetched the same way, and
+`Room3D_StagePrepareGpu` uploads the staged room's texture previews and its
+vertex buffer on the render thread during the climb, one piece per tick.
+Measured on the same scenario with the final build: seam 92 ms (66 ms
+original loader, 26 ms room install and camera), first frame 37 ms of
+lighting setup with a pre-made vertex buffer and a 5 ms view build, worst
+frame 162 ms (from 1243 ms before). Running up the
+same stairs (`hall-stair-seam-up-run.json`, `RE1_POSE_TRACE=1`): the actor's
+height rises every tick without plateaus and the HD run keeps its 37-unit
+maximum per-tick pelvis step through the seam. `[roomtrans] timing` and `[room] set timing`
+lines in the debug log break the original loader down per phase.

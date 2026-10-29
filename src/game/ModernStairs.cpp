@@ -19,6 +19,8 @@ extern bool ModernCamera_Enabled(void);
 extern void ModernCamera_Update(void);
 extern void ModernCamera_ContinueSharedModel(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
+extern bool Room3D_PrefetchRoom(unsigned int, unsigned int, unsigned int, int, int, int);
+extern void Room3D_StagePrepareGpu(void);
 extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
 extern void Room3D_PreserveStairTextures(bool);
 extern float Room3D_Raycast(const float[3], const float[3], float, int);
@@ -27,12 +29,14 @@ namespace {
 using namespace ModernGeometry;
 struct Ramp { Vec3 a,b; float width; };
 struct Portal { int slot; Vec3 position; float radius; };
-struct Destination { int slot; unsigned int stage,room,variant,fingerprint; };
+struct Destination { int slot; unsigned int stage,room,variant,fingerprint; int camera,arrivalX,arrivalZ; };
 struct Arrival { int slot; Vec3 position; int heading; bool relative; };
 // Port-only runtime state; reset on room/character changes, never serialized.
 std::vector<Ramp> s_ramps;
 std::vector<Portal> s_portals;
 std::vector<Arrival> s_arrivals;
+std::vector<Destination> s_destinations; // linked rooms to prefetch while the player climbs
+int s_prefetchTick=0;
 Arrival s_pendingArrival={};
 bool s_hasPendingArrival=false;
 int s_roomKey=-1;
@@ -48,7 +52,7 @@ void Load() {
     int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;
     int key=(g_stageId<<16)|(g_roomId<<8)|variant;
     if (key==s_roomKey) return;
-    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_cooldown=30;s_previousValid=false;
+    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_destinations.clear();s_prefetchTick=0;s_cooldown=30;s_previousValid=false;
     char relative[128],resolved[520],normalized[520];
     snprintf(relative,sizeof(relative),GAME_DATA_ROOT "Stage%X/room%X%02X%d.stairs",stage+1,stage+1,g_roomId,variant);
     const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
@@ -136,6 +140,32 @@ void Load() {
         }
     }
     dbg_printf("[modern-stairs] loaded stage=%d room=%02X ramps=%u portals=%u\n",stage+1,g_roomId,(unsigned)s_ramps.size(),(unsigned)s_portals.size());
+    // Port-only: the rooms behind the stairs are parsed ahead of time, so the
+    // walked seam installs a prepared room instead of reading 25 MB mid-step.
+    if (version>=3) {
+        s_destinations=destinations;
+        for (Destination& d:s_destinations) {
+            // The arrival camera from the door record, for its HD background.
+            d.camera=-1;d.arrivalX=-1;d.arrivalZ=-1;
+            const unsigned char* entry=g_RoomActionTable+d.slot*12;
+            if (d.slot>=0 && d.slot<(int)(sizeof(g_RoomActionTable)/12) && entry<=(const unsigned char*)g_RoomActionTail && entry[0]==1) {
+                const unsigned char* record=*(const unsigned char* const*)(entry+8);
+                if (record) {
+                    d.camera=record[0x0B]&0x3f;
+                    d.arrivalX=*(const unsigned short*)(record+0x0E);
+                    d.arrivalZ=*(const unsigned short*)(record+0x12);
+                }
+            }
+            for (const Arrival& a:s_arrivals) if (a.slot==d.slot && !a.relative) {d.arrivalX=(int)a.position.x;d.arrivalZ=(int)a.position.z;}
+        }
+    }
+}
+void PrefetchDestinations() {
+    if (s_destinations.empty()) return;
+    Room3D_StagePrepareGpu();
+    // Retry every second: a worker still busy with another room refuses once.
+    if (s_prefetchTick++%30!=0) return;
+    for (const Destination& d:s_destinations) Room3D_PrefetchRoom(d.stage,d.room,d.variant,d.camera,d.arrivalX,d.arrivalZ);
 }
 // The exit spans its whole authored corridor. A spherical trigger misses
 // players walking along a wide stair's rail, even after reaching the landing.
@@ -294,14 +324,17 @@ bool ModernStairs_ResolveMove(void) {
         t[0]=(int)previous.x;t[2]=(int)previous.z;y=previous.y;
     }
     dx=t[0]-previous.x;dz=t[2]-previous.z;
-    // Port-only: route ramps select the storey and safe walking corridor;
-    // the drawn horizontal tread supports the actor. A continuous guide
-    // alone leaves the boots floating between risers. Bias upward so an
-    // overlapping ground floor cannot win over the first tread/nosing.
-    // Never snap to a different storey or a missing/far-away surface.
+    // Port-only: route ramps select the storey and safe walking corridor.
+    // Snapping the actor onto each drawn tread raised the whole body by a
+    // riser every two or three ticks; against the smoothly guided camera
+    // that read as the walk animation shaking on every flight. The actor
+    // now follows the fitted ramp line (the treads' nosing line), so the
+    // climb is continuous; the drawn tread still wins on flat landings and
+    // wherever it lies within a few units of that line. Never snap to a
+    // different storey or a missing/far-away surface.
     float treadY;
     if (Room3D_FindWalkFloor((float)t[0],(float)t[2],y-400.0f,&treadY) &&
-        std::fabs(treadY-y)<=400.0f) y=treadY;
+        std::fabs(treadY-y)<=24.0f) y=treadY;
     t[1]=(int)y;
     g_playerEntity.posY=(unsigned short)(short)t[1];
     g_playerEntity.position.x=(short)t[0];g_playerEntity.position.y=(short)t[1];g_playerEntity.position.z=(short)t[2];
@@ -369,6 +402,7 @@ void ModernStairs_ApplyRoomArrival(void) {
 void ModernStairs_Update(void) {
     if (!Enabled() || g_debugMenuOpen || g_openMenuFlag || g_playerEntity.animationId==8) return;
     Load();
+    PrefetchDestinations();
     Vec3 pos={(float)g_playerEntity.scaMatrixData.localMatrix.t[0],(float)g_playerEntity.scaMatrixData.localMatrix.t[1],(float)g_playerEntity.scaMatrixData.localMatrix.t[2]};
     Vec3 previous=s_previousPosition;bool hadPrevious=s_previousValid;
     s_previousPosition=pos;s_previousValid=true;

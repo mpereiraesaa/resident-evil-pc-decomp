@@ -921,6 +921,7 @@ void TexturePage_Create(int slotIndex) {
     }
 }
 
+extern void* DisplayImage_RememberedWebP(const char* sourcePath, int* width, int* height);
 static bool LoadTexturePageWebP(int slotIndex, void* imageData,
                                const char* sourcePath)
 {
@@ -945,29 +946,35 @@ static bool LoadTexturePageWebP(int slotIndex, void* imageData,
     char resolved[520];
     const char* imagePath = ResolveAssetRoot(requested, resolved,
                                              sizeof(resolved));
-    size_t encodedSize = 0;
-    void* encoded = plat_file_read_all(imagePath, &encodedSize);
-    if (encoded == NULL) return false;
-
-    char libraryResolved[520];
-    const char* libraryPath = ResolveAssetRoot(
-        GAME_DATA_ROOT "libwebp.dll", libraryResolved,
-        sizeof(libraryResolved));
+    // Port-only: a walked stair seam decodes the arrival camera's mask page
+    // ahead of time (Rendering.cpp remembers decoded .webp images by path).
     int imageWidth = 0;
     int imageHeight = 0;
-    void* rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize,
-                                       &imageWidth, &imageHeight);
-    free(encoded);
-    if (rgba == NULL || imageWidth <= 0 || imageHeight <= 0 ||
-        imageWidth > 8192 || imageHeight > 8192) {
-        plat_webp_free(rgba);
-        return false;
+    void* rgba = DisplayImage_RememberedWebP(sourcePath, &imageWidth, &imageHeight);
+    const bool remembered = rgba != NULL;
+    if (!remembered) {
+        size_t encodedSize = 0;
+        void* encoded = plat_file_read_all(imagePath, &encodedSize);
+        if (encoded == NULL) return false;
+
+        char libraryResolved[520];
+        const char* libraryPath = ResolveAssetRoot(
+            GAME_DATA_ROOT "libwebp.dll", libraryResolved,
+            sizeof(libraryResolved));
+        rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize,
+                                     &imageWidth, &imageHeight);
+        free(encoded);
+        if (rgba == NULL || imageWidth <= 0 || imageHeight <= 0 ||
+            imageWidth > 8192 || imageHeight > 8192) {
+            plat_webp_free(rgba);
+            return false;
+        }
     }
 
     MarniHandle texture = MARNI_NULL_HANDLE;
     BOOL created = MarniCreateTexture(imageWidth, imageHeight, 32, rgba,
                                       &texture);
-    plat_webp_free(rgba);
+    if (!remembered) plat_webp_free(rgba);
     if (!created || texture == MARNI_NULL_HANDLE) return false;
 
     if (g_TexturePageSRV[slotIndex] != MARNI_NULL_HANDLE) {

@@ -537,9 +537,19 @@ bool LocateBody(Entity* e, float out[3]) { return ModernPose_BodyCentre(e, out);
 // original bone lengths, root and speed; only the displayed pose changes.
 enum LocoPoint { kWaist, kNeck, kHead, kLsh, kLelb, kLwr, kRsh, kRelb, kRwr,
                  kPelvis, kLhip, kLknee, kLank, kLtoe, kRhip, kRknee, kRank, kRtoe, kLocoPoints };
-struct LocoClip { unsigned int anim, ogFrames, frames; float offset; std::vector<float> pts; };
+struct LocoClip {
+    unsigned int anim, ogFrames, frames; float offset; std::vector<float> pts;
+    // Vertical fit (FitLocoClip): the HD pelvis height, scaled by fitScale,
+    // lands the reconstructed lowest ankle at the original's planted ankle
+    // height (fitContact, Y down, relative to the floor).
+    float fitScale = 0, fitContact = 0; bool fitValid = false;
+};
 struct LocoSet { bool loaded; std::vector<LocoClip> clips; };
 LocoSet s_loco[2];                       // Chris, Jill
+// The original's planted ankle height relative to its floor (Y down: the
+// largest value seen, i.e. the closest a foot gets to the floor). NaN until
+// an idle or walking pose has shown it.
+float s_ogContact[2] = {NAN, NAN};
 
 bool LocoOn() { static int on = -1; if (on < 0) on = Enabled("RE1_HD_LOCOMOTION"); return on != 0; }
 
@@ -600,6 +610,74 @@ unsigned int LocoFrameCount(const LocoClip& clip, bool viewer) {
     return clip.ogFrames;
 }
 
+// Port-only. Placing the HD body by the original's lowest foot each tick
+// coupled the two cycles' flight phases: the body height swung ~250 units
+// per step with 80-unit jumps between ticks (a visible shake while running).
+// Fit once per clip instead: the HD cycle keeps its own pelvis bob, scaled
+// so that at its contact frame the lowest reconstructed ankle (original bone
+// lengths) sits at the original's planted ankle height.
+bool FitLocoClip(LocoClip& clip, const float legLength[2][3], float contact) {
+    if (!(contact == contact)) return clip.fitValid;
+    if (clip.fitValid && std::fabs(clip.fitContact - contact) < 2.0f) return true;
+    const int chain[2][4] = {{kPelvis, kLhip, kLknee, kLank}, {kPelvis, kRhip, kRknee, kRank}};
+    // Per frame: the lowest reconstructed ankle below the pelvis (Y down,
+    // original bone lengths) and the HD pelvis height.
+    std::vector<float> drop(clip.frames), pelvis(clip.frames);
+    for (unsigned int f = 0; f < clip.frames; ++f) {
+        const float* frame = &clip.pts[(size_t)f * kLocoPoints * 3];
+        float lowest = -1e9f;
+        for (int side = 0; side < 2; ++side) {
+            float y = 0;
+            for (int k = 0; k < 3; ++k) {
+                const float* a = frame + chain[side][k] * 3;
+                const float* b = frame + chain[side][k + 1] * 3;
+                const V3 d = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+                const float l = Len(d);
+                if (l > 1e-6f) y -= d.y / l * legLength[side][k];
+            }
+            lowest = std::fmax(lowest, y);
+        }
+        drop[f] = lowest;
+        pelvis[f] = frame[kPelvis * 3 + 1];
+    }
+    // The scale k with max_f(drop - k * pelvis) == contact: the cycle's lowest
+    // foot touches the floor and never sinks. The maximizing frame depends on
+    // k, so iterate the closed form from the frame it selects (a few passes
+    // settle on a finite set of frames).
+    unsigned int f = 0;
+    for (unsigned int i = 1; i < clip.frames; ++i) if (drop[i] > drop[f]) f = i;
+    float k = 0;
+    for (int pass = 0; pass < 8; ++pass) {
+        if (pelvis[f] < 0.3f || drop[f] - contact <= 0) { clip.fitValid = false; return false; }
+        k = (drop[f] - contact) / pelvis[f];
+        unsigned int next = 0;
+        for (unsigned int i = 1; i < clip.frames; ++i)
+            if (drop[i] - k * pelvis[i] > drop[next] - k * pelvis[next]) next = i;
+        if (next == f) break;
+        f = next;
+    }
+    clip.fitScale = k;
+    clip.fitContact = contact;
+    clip.fitValid = true;
+    return true;
+}
+
+// Two-bone leg: knee placed for hip H, ankle target T and bone lengths,
+// bending toward the current knee. False when the target is out of reach.
+bool SolveLeg(V3 hip, V3 target, V3 kneeHint, float thigh, float shin, V3* knee) {
+    const V3 d = target - hip;
+    const float D = Len(d);
+    if (D < 1e-3f || D > thigh + shin - 0.5f) return false;
+    const V3 n = d * (1 / D);
+    V3 side = (kneeHint - hip) - n * Dot(kneeHint - hip, n);
+    if (Len(side) < 1.0f) side = Cross(n, std::fabs(n.y) < 0.9f ? V3{0, 1, 0} : V3{1, 0, 0});
+    side = Unit(side);
+    const float a = (thigh * thigh - shin * shin + D * D) / (2 * D);
+    const float h = std::sqrt(std::fmax(0.0f, thigh * thigh - a * a));
+    *knee = hip + n * a + side * h;
+    return true;
+}
+
 float LocoPhase(const LocoClip& clip, bool viewer) {
     const unsigned int count = LocoFrameCount(clip, viewer);
     const float phase = (float)(g_playerEntity.animation_frame_id % count) / count + clip.offset;
@@ -613,13 +691,23 @@ float LocoPhase(const LocoClip& clip, bool viewer) {
 int ApplyLocomotion(Entity* e) {
     if (!LocoOn() || e->jointCount < 15) return 0;
     const int who = g_playerEntity.id & 1;
-    const LocoSet& set = LoadLoco(who);
-    const LocoClip* clip = nullptr;
+    LoadLoco(who);
+    LocoSet& set = s_loco[who];
+    LocoClip* clip = nullptr;
     // normal control, or the model viewer playing a player animation (reviews)
     static const bool viewer = std::getenv("RE1_MODEL_VIEW") != nullptr;
     if (g_playerEntity.animationId == 1 || viewer)
-        for (const LocoClip& c : set.clips)
+        for (LocoClip& c : set.clips)
             if (c.anim == g_playerEntity.attackAnim) clip = &c;
+    // The original's planted ankle height: exact while standing (both feet
+    // level), and the closest-to-floor ankle seen while its cycles play.
+    const float floorY = (float)e->scaMatrixData.localMatrix.t[1];
+    {
+        const float lY = (float)e->jointsStructs[5].world.t[1], rY = (float)e->jointsStructs[8].world.t[1];
+        const float low = std::fmax(lY, rY) - floorY;
+        float& contact = s_ogContact[who];
+        if ((clip || std::fabs(lY - rY) < 40.0f) && (!(contact == contact) || low > contact)) contact = low;
+    }
     if (!clip) return 0;
     const float ph = LocoPhase(*clip, viewer);
     // the character's frame in world space (Y down): heading t faces (cos t, -sin t)
@@ -632,8 +720,15 @@ int ApplyLocomotion(Entity* e) {
     M3 C[15];
     for (int j = 0; j < 15; ++j) { og[j] = T(e->jointsStructs[j].world); C[j] = FlipRows(FromRaw(e->jointsStructs[j].world)); }
     auto len = [&](int j) { return Len(og[j] - og[kParent[j]]); };
-    p[0] = og[0];
-    p[2] = og[2];
+    // Vertical placement from the HD cycle itself (see FitLocoClip); the
+    // original keeps the root's position and speed. Without a fit (no
+    // planted pose seen yet) the lowest-foot alignment below still applies.
+    const float legLength[2][3] = {{len(3), len(4), len(5)}, {len(6), len(7), len(8)}};
+    const bool fitted = FitLocoClip(*clip, legLength, s_ogContact[who]);
+    V3 shift = {0, 0, 0};
+    if (fitted) shift.y = floorY - clip->fitScale * LocoPointAt(*clip, ph, kPelvis).y - og[2].y;
+    p[0] = og[0] + shift;
+    p[2] = og[2] + shift;
     // The torso: the original has one joint at the waist where the HD spine
     // bends over several, so the whole HD lean there would hunch the body.
     // It turns as a rigid block by half of the HD torso turn; the shoulders
@@ -655,10 +750,35 @@ int ApplyLocomotion(Entity* e) {
     p[6] = p[2] + dir(kPelvis, kRhip) * len(6);
     p[7] = p[6] + dir(kRhip, kRknee) * len(7);
     p[8] = p[7] + dir(kRknee, kRank) * len(8);
-    // keep the feet on the original's ground: the lowest foot lands where the
-    // original's lowest foot is (Y down: lowest = largest y)
-    const float drop = std::fmax(og[5].y, og[8].y) - std::fmax(p[5].y, p[8].y);
-    for (int j = 0; j < 15; ++j) p[j].y += drop;
+    if (!fitted) {
+        // keep the feet on the original's ground: the lowest foot lands where
+        // the original's lowest foot is (Y down: lowest = largest y)
+        const float drop = std::fmax(og[5].y, og[8].y) - std::fmax(p[5].y, p[8].y);
+        for (int j = 0; j < 15; ++j) p[j].y += drop;
+    } else {
+        // Stance: the fit keeps the body smooth, and original bone lengths
+        // leave a planted HD foot a few centimetres off its floor through the
+        // step. Bend that leg so the ankle meets the contact height; the
+        // correction fades out as the foot lifts, so lift-off stays smooth.
+        const float contactY = floorY + s_ogContact[who];
+        for (int hip : {3, 6}) {
+            V3& ankle = p[hip + 2];
+            const float above = contactY - ankle.y;          // > 0: floating (Y down)
+            const float w = above <= 0 ? 1.0f : std::fmax(0.0f, 1.0f - above / 150.0f);
+            if (w <= 0) continue;
+            const V3 target = {ankle.x, ankle.y + (contactY - ankle.y) * w, ankle.z};
+            V3 knee;
+            if (SolveLeg(p[hip], target, p[hip + 1], len(hip + 1), len(hip + 2), &knee)) {
+                p[hip + 1] = knee;
+                ankle = target;
+            }
+        }
+    }
+    static const bool trace = std::getenv("RE1_POSE_TRACE") != nullptr;
+    if (trace)
+        dbg_printf("[modern-pose] loco anim=%u frame=%u ph=%.3f fit=%d pelvis=%.0f feet=%.0f,%.0f floor=%.0f og_pelvis=%.0f og_low=%.0f\n",
+                   clip->anim, (unsigned)g_playerEntity.animation_frame_id, ph, fitted ? 1 : 0, p[2].y, p[5].y, p[8].y,
+                   floorY, og[2].y, std::fmax(og[5].y, og[8].y));
     // rotations since the original pose: torso and pelvis from their frames,
     // limbs from their bones, hands/head with their parents, feet toward the toes
     M3 Q[15];

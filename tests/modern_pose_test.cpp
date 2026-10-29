@@ -299,6 +299,92 @@ static void TestHdLocomotion() {
     rmdir(dir);
 }
 
+
+// The HD body height comes from the HD cycle, not from the original's lowest
+// foot each tick: with a flight phase in the clip (one foot lifted while the
+// other lands) the displayed pelvis must move smoothly and the planted foot
+// must still meet the original's floor contact.
+static void TestHdLocomotionHeightIsContinuous() {
+    ModernPose_Reset();
+    s_loco[0] = LocoSet();          // the previous test's clips must not be reused
+    s_ogContact[0] = NAN;
+    static JointStruct pj[15];
+    static const float kP[15][3] = {
+        {0, -1000, 0}, {0, -1400, 0}, {0, -1000, 0},
+        {0, -900, 120}, {0, -500, 120}, {0, -100, 120},
+        {0, -900, -120}, {0, -500, -120}, {0, -100, -120},
+        {0, -1350, 250}, {0, -1350, 500}, {0, -1350, 700},
+        {0, -1350, -250}, {0, -1350, -500}, {0, -1350, -700}};
+    for (int j = 0; j < 15; ++j) {
+        std::memset(&pj[j].world, 0, sizeof(MATRIX));
+        pj[j].world.m[0][0] = pj[j].world.m[1][1] = pj[j].world.m[2][2] = 4096;
+        for (int k = 0; k < 3; ++k) pj[j].world.t[k] = (int)kP[j][k];
+    }
+    const unsigned int frames = 8, points = 18;
+    char dir[] = "/tmp/r1animXXXXXX";
+    assert(mkdtemp(dir));
+    std::string path = std::string(dir) + "/char10.r1anim";
+    FILE* f = std::fopen(path.c_str(), "wb");
+    const unsigned int count = 1;
+    std::fwrite("R1ANIM01", 1, 8, f); std::fwrite(&count, 4, 1, f);
+    const unsigned int tag = 2, anim = 3, og = 8; const float offset = 0;
+    std::fwrite(&tag, 4, 1, f); std::fwrite(&anim, 4, 1, f); std::fwrite(&og, 4, 1, f);
+    std::fwrite(&offset, 4, 1, f); std::fwrite(&frames, 4, 1, f); std::fwrite(&points, 4, 1, f);
+    for (unsigned int k = 0; k < frames; ++k) {
+        // pelvis bob of 4 cm; the left foot flies on frames 2..5, the right on 6..1
+        const float bob = 1.0f + 0.04f * std::sin(k * 6.2831853f / frames);
+        const float lift = 0.25f;
+        const float leftY = (k >= 2 && k <= 5) ? lift : 0.05f;
+        const float rightY = (k >= 2 && k <= 5) ? 0.05f : lift;
+        const float pts[18][3] = {
+            {0, bob, 0}, {0, bob + 0.4f, 0}, {0, bob + 0.5f, 0},
+            {0.15f, bob + 0.35f, 0}, {0.17f, bob + 0.05f, 0}, {0.18f, bob - 0.2f, 0.05f},
+            {-0.15f, bob + 0.35f, 0}, {-0.17f, bob + 0.05f, 0}, {-0.18f, bob - 0.2f, 0.05f},
+            // hips fixed at 0.9 so the planted leg's shape (and its reconstructed
+            // height) is the same on every frame while the pelvis bobs above it
+            {0, bob, 0}, {0.09f, 0.9f, 0}, {0.09f, (0.9f + leftY) * 0.5f, 0.15f}, {0.09f, leftY, 0.1f}, {0.09f, leftY - 0.05f, 0.25f},
+            {-0.09f, 0.9f, 0}, {-0.09f, (0.9f + rightY) * 0.5f, 0.15f}, {-0.09f, rightY, 0.1f}, {-0.09f, rightY - 0.05f, 0.25f}};
+        std::fwrite(pts, sizeof pts, 1, f);
+    }
+    std::fclose(f);
+    setenv("RE1_HD_MODELS_DIR", dir, 1);
+    Entity* e = (Entity*)&g_playerEntity;
+    g_playerEntity = {};
+    g_playerEntity.jointsStructs = pj;
+    g_playerEntity.jointCount = 15;
+    g_playerEntity.animationId = 1;
+    g_playerEntity.scaMatrixData.localMatrix.m[0][0] = g_playerEntity.scaMatrixData.localMatrix.m[1][1] =
+        g_playerEntity.scaMatrixData.localMatrix.m[2][2] = 4096;
+    MATRIX shown[15];
+    auto draw = [&]() {
+        s_now += 1.0 / 30;
+        ModernPose_Push(e);
+        for (int j = 0; j < 15; ++j) shown[j] = pj[j].world;
+        ModernPose_Pop(e);
+    };
+    g_playerEntity.attackAnim = 0;   // standing: both feet planted at -100 seed the contact height
+    draw();
+    g_playerEntity.attackAnim = 3;
+    float previous = 0, maxStep = 0, lowest = -1e9f;
+    for (int i = 0; i < 24; ++i) {
+        g_playerEntity.animation_frame_id = (unsigned char)(i % 8);
+        draw();
+        const float pelvis = (float)shown[2].t[1];
+        if (i > 0) maxStep = std::fmax(maxStep, std::fabs(pelvis - previous));
+        previous = pelvis;
+        lowest = std::fmax(lowest, std::fmax((float)shown[5].t[1], (float)shown[8].t[1]));
+    }
+    // the 4 cm bob over 8 frames: a few tens of units per tick, never a jump
+    assert(maxStep < 45);
+    // the planted foot reaches the original's contact height (the pelvis-hip
+    // direction turns slightly with the bob: a few units)
+    std::fprintf(stderr, "  continuity: max pelvis step %.1f, lowest foot %.1f\n", maxStep, lowest);
+    assert(std::fabs(lowest - (-100)) < 8);
+    unsetenv("RE1_HD_MODELS_DIR");
+    std::remove(path.c_str());
+    rmdir(dir);
+}
+
 static void TestActiveMotionCycleTiming() {
     // Real shipped counts: CHAR walk/run 35/28; EMW walk/run 28/20.
     // The model viewer uses CHAR, normal forward control uses the EMW.
@@ -338,6 +424,7 @@ int main() {
     TestNoRagdollForOthers();
     TestCrossfade();
     TestHdLocomotion();
+    TestHdLocomotionHeightIsContinuous();
     TestActiveMotionCycleTiming();
     std::printf("modern_pose_test: ok\n");
     return 0;

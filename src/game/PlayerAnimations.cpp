@@ -1,4 +1,5 @@
 #include "ModernStairs.h"
+#include "ModernDoors.h"
 #include "ModernAim.h"
 #include "ModernFxEffects.h"
 // PlayerAnimations.cpp - Player animation state machines (decompiled from Ghidra)
@@ -2547,8 +2548,12 @@ int check_action_object(void)
                 unsigned char flags = entry[1];
                 if ((flags & 1) != 0 && (flags & 0x80) != 0) {
                     if ((flags & 0x40) == 0) {
+                        // Port addition: a modern room's door answers the
+                        // action press anywhere on its drawn leaf (ModernDoors).
                         if (is_point_in_action_zone((VECTOR*)&g_playerPosScratch,
-                                                    *(unsigned short**)(entry + 8)) != 0) {
+                                                    *(unsigned short**)(entry + 8)) != 0 ||
+                            ModernDoors_ZoneHit(entry, (const VECTOR*)&g_playerPosScratch,
+                                                g_playerEntity.scaMatrixData.localMatrix.t)) {
                             g_fwdPosActionId = (unsigned char)(index + 1);
                             return ((int(*)(unsigned char*))room_check_actions[*entry])(entry);
                         }
@@ -7403,8 +7408,12 @@ void update_player_position(PlayerEntity* ent, int mask)
         if ((*entry != 0) && ((mask & flags) != 0) && ((~flags & 0x80) != 0)) {
             bool hit = false;
             if ((flags & 0x40) == 0) {
+                // Port addition: in a modern room a door's zone covers its
+                // drawn leaf (ModernDoors); every other entry keeps the probe.
                 if (is_point_in_action_zone((VECTOR*)&g_playerPosScratch,
-                                            *(unsigned short**)(entry + 8)) != 0) {
+                                            *(unsigned short**)(entry + 8)) != 0 ||
+                    ModernDoors_ZoneHit(entry, (const VECTOR*)&g_playerPosScratch,
+                                        ent->scaMatrixData.localMatrix.t)) {
                     g_fwdPosActionId = (unsigned char)(index + 1);
                     hit = true;
                 }

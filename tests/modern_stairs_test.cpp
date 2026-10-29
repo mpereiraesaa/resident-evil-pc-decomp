@@ -120,18 +120,26 @@ int main(){
     assert(g_playerEntity.position.x<=9560 && g_playerEntity.position.y==-3000);
     assert(g_playerEntity.scaMatrixData.localMatrix.t[0]==g_playerEntity.position.x);
     assert((short)g_playerEntity.posY==-3000);
-    // The route is a smooth guide; the visible tread must support the boots.
-    // Exercise both a higher tread and a lower tread, and reject another
-    // floor or a missing mesh support without changing the safe corridor.
+    // The route is a smooth guide the actor follows continuously: a tread a
+    // riser above or below it must not lift or drop the whole body (that
+    // step read as the walk animation shaking against the guided camera).
+    // A drawn surface within a few units of the guide still supports the
+    // boots exactly; another floor or a missing mesh support never changes
+    // the safe corridor.
     wallX=1000000;
     for (float tread: {-3150.0f,-2850.0f}) {
         floorHeight=tread;Player(9500,-3000,18846);
         g_playerEntity.scaMatrixData.localMatrix.t[0]=9600;
         assert(ModernStairs_ResolveMove());
-        assert(g_playerEntity.position.y==(short)tread);
-        assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==(int)tread);
-        assert((short)g_playerEntity.posY==(short)tread);
+        assert(g_playerEntity.position.y==-3000);
+        assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==-3000);
+        assert((short)g_playerEntity.posY==-3000);
     }
+    floorHeight=-3012;Player(9500,-3000,18846);
+    g_playerEntity.scaMatrixData.localMatrix.t[0]=9600;
+    assert(ModernStairs_ResolveMove());
+    assert(g_playerEntity.position.y==-3012 && g_playerEntity.scaMatrixData.localMatrix.t[1]==-3012);
+    assert((short)g_playerEntity.posY==-3012);
     for (bool available: {true,false}) {
         hasFloor=available;floorHeight=0;Player(9500,-3000,18846);
         g_playerEntity.scaMatrixData.localMatrix.t[0]=9600;

@@ -18,6 +18,8 @@
 #include <cstring>
 #include <cmath>
 #include <time.h>
+#include <mutex>
+#include <string>
 
 extern unsigned int set_message_display(unsigned short msg_id, unsigned short pause_game);
 extern void Flg_on(int baseAddr, unsigned int bitIndex);
@@ -1150,48 +1152,116 @@ int SubmitEffectSprite_Ex(TextureDesc* texture, unsigned short fade, int slot,
 // display_image (0x00470770)
 // Loads raw 16-bit PS1 pixel data and creates a D3D11 texture + SRV.
 // ============================================================================
-static bool LoadDisplayImageWebP(const char* sourcePath)
+// Port-only: decoded HD backgrounds kept by resolved path. A room entry
+// decodes its entry camera's picture twice (camera setup, then the room
+// image), and a walked stair seam can decode the destination's ahead of
+// time on the prefetch thread; either way the second request is free.
+namespace {
+struct DecodedBackground { std::string path; void* rgba; int width, height; };
+std::mutex s_backgroundLock;
+DecodedBackground s_backgrounds[3];
+unsigned int s_backgroundNext = 0;
+
+bool ResolveWebPPath(const char* sourcePath, char* resolved, size_t size)
 {
     if (sourcePath == NULL || sourcePath[0] == '\0') return false;
-
     char requested[260];
     strncpy(requested, sourcePath, sizeof(requested) - 1);
     requested[sizeof(requested) - 1] = '\0';
     char* extension = strrchr(requested, '.');
     if (extension == NULL) return false;
     strcpy(extension, ".webp");
+    const char* imagePath = ResolveAssetRoot(requested, resolved, size);
+    if (imagePath != resolved) { strncpy(resolved, imagePath, size - 1); resolved[size - 1] = '\0'; }
+    return true;
+}
 
-    char resolved[520];
-    const char* imagePath = ResolveAssetRoot(requested, resolved,
-                                             sizeof(resolved));
+void* DecodeWebPFile(const char* imagePath, int* width, int* height)
+{
     size_t encodedSize = 0;
     void* encoded = plat_file_read_all(imagePath, &encodedSize);
-    if (encoded == NULL) return false;
-
+    if (encoded == NULL) return NULL;
     char libraryResolved[520];
     const char* libraryPath = ResolveAssetRoot(
         GAME_DATA_ROOT "libwebp.dll", libraryResolved,
         sizeof(libraryResolved));
+    void* rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize, width, height);
+    free(encoded);
+    if (rgba == NULL || *width <= 0 || *height <= 0 || *width > 8192 || *height > 8192) {
+        plat_webp_free(rgba);
+        return NULL;
+    }
+    return rgba;
+}
+
+void RememberBackground(const char* path, void* rgba, int width, int height)
+{
+    std::lock_guard<std::mutex> hold(s_backgroundLock);
+    for (DecodedBackground& b : s_backgrounds)
+        if (b.rgba != NULL && b.path == path) { plat_webp_free(rgba); return; }
+    DecodedBackground& slot = s_backgrounds[s_backgroundNext++ % 3];
+    if (slot.rgba != NULL) plat_webp_free(slot.rgba);
+    slot.path = path; slot.rgba = rgba; slot.width = width; slot.height = height;
+}
+
+// The remembered picture for `path`, or NULL. The caller keeps the copy.
+void* RememberedBackground(const char* path, int* width, int* height)
+{
+    std::lock_guard<std::mutex> hold(s_backgroundLock);
+    for (DecodedBackground& b : s_backgrounds)
+        if (b.rgba != NULL && b.path == path) { *width = b.width; *height = b.height; return b.rgba; }
+    return NULL;
+}
+}
+
+// A remembered decode of `sourcePath`'s .webp (NULL when none); the cache
+// keeps ownership, the caller copies it into a texture and never frees it.
+void* DisplayImage_RememberedWebP(const char* sourcePath, int* width, int* height)
+{
+    char resolved[520];
+    if (!ResolveWebPPath(sourcePath, resolved, sizeof(resolved))) return NULL;
+    return RememberedBackground(resolved, width, height);
+}
+
+// Decode a room background (the original PAK path; its .webp replacement is
+// looked up) ahead of its first display. Safe on a worker thread.
+bool DisplayImage_PrefetchWebP(const char* sourcePath)
+{
+    char resolved[520];
+    if (!ResolveWebPPath(sourcePath, resolved, sizeof(resolved))) return false;
+    int width = 0, height = 0;
+    if (RememberedBackground(resolved, &width, &height) != NULL) return true;
+    void* rgba = DecodeWebPFile(resolved, &width, &height);
+    if (rgba == NULL) return false;
+    RememberBackground(resolved, rgba, width, height);
+    return true;
+}
+
+static bool LoadDisplayImageWebP(const char* sourcePath)
+{
+    char resolved[520];
+    if (!ResolveWebPPath(sourcePath, resolved, sizeof(resolved))) return false;
+    const char* imagePath = resolved;
     int imageWidth = 0;
     int imageHeight = 0;
-    void* rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize,
-                                       &imageWidth, &imageHeight);
-    free(encoded);
-    if (rgba == NULL || imageWidth <= 0 || imageHeight <= 0 ||
-        imageWidth > 8192 || imageHeight > 8192) {
-        plat_webp_free(rgba);
-        return false;
+    bool remembered = true;
+    void* rgba = RememberedBackground(imagePath, &imageWidth, &imageHeight);
+    if (rgba == NULL) {
+        remembered = false;
+        rgba = DecodeWebPFile(imagePath, &imageWidth, &imageHeight);
+        if (rgba == NULL) return false;
     }
 
     MarniHandle texture = MARNI_NULL_HANDLE;
     BOOL created = MarniCreateTexture(imageWidth, imageHeight, 32, rgba,
                                       &texture);
-    plat_webp_free(rgba);
+    if (remembered) { /* the cache keeps its copy */ }
+    else RememberBackground(imagePath, rgba, imageWidth, imageHeight);
     if (!created || texture == MARNI_NULL_HANDLE) return false;
 
     g_displayImageSRV = texture;
-    dbg_printf("[hd] background active: %s (%dx%d)\n", imagePath,
-               imageWidth, imageHeight);
+    dbg_printf("[hd] background active: %s (%dx%d)%s\n", imagePath,
+               imageWidth, imageHeight, remembered ? " (remembered)" : "");
     return true;
 }
 

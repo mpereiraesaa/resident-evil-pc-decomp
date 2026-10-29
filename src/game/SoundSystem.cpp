@@ -9,6 +9,7 @@
 #include "dc/ArrangeStages.h"     // room_file_stage(), STAGE_ARRANGE_FIRST
 #include "dc/ArrangeSoundRows.h"  // dc_arrange_snd_slots()
 #include "../DebugPrint.h"
+#include "ModernStairs.h"
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -582,8 +583,50 @@ void load_character_sfx(unsigned char charId)
 // bgm_fade_out_all (0x004800e0)
 // Fades out and destroys all BGM and secondary sound banks.
 // ============================================================================
+// Port-only: a walked stair seam loads its room inside one gameplay tick,
+// and the original fade below yields six frames while the renderer holds the
+// last picture (100-200 ms of the seam's stall). Across a seam the banks are
+// retired instead and the same mute / stop / destroy sequence runs over the
+// following ticks (Bgm_RetireTick).
+struct RetiringBank { int handle; int tick; };
+static RetiringBank s_retiring[8];
+static int s_retiringCount = 0;
+static void bgm_retire(int handle)
+{
+    if (handle == 0) return;
+    if (s_retiringCount >= 8) { setSndStop(handle); destroySndBank(handle); return; }
+    set_volume(handle, 0xffffd8f1);
+    s_retiring[s_retiringCount].handle = handle;
+    s_retiring[s_retiringCount].tick = 0;
+    ++s_retiringCount;
+}
+void Bgm_RetireTick(void)
+{
+    for (int i = 0; i < s_retiringCount;) {
+        RetiringBank& r = s_retiring[i];
+        ++r.tick;
+        if (r.tick == 1) setSndStop(r.handle);
+        if (r.tick >= 6) {
+            setSndStop(r.handle);
+            destroySndBank(r.handle);
+            s_retiring[i] = s_retiring[--s_retiringCount];
+            continue;
+        }
+        ++i;
+    }
+}
+
 static void bgm_fade_out_all(void)
 {
+    if (ModernStairs_TransitionActive()) {
+        for (int i = 0; i < 3; i++) {
+            bgm_retire(g_SndBank[i].handle);
+            g_SndBank[i].handle = 0;
+        }
+        bgm_retire(g_BgmSoundBank);
+        g_BgmSoundBank = 0;
+        return;
+    }
     // mute all secondary sound banks
     for (int i = 0; i < 3; i++) {
         if (g_SndBank[i].handle != 0) {

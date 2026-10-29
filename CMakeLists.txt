@@ -94,6 +94,7 @@ set(RE1_SOURCES
     src/game/LipSync.cpp
     src/game/HitReaction.cpp
     src/game/ModernStairs.cpp
+    src/game/ModernDoors.cpp
     src/game/ModernLayout.cpp
     src/game/ModernGameplayTest.cpp
     src/game/Room3D.cpp

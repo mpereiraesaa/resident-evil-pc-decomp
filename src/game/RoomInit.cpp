@@ -9,6 +9,7 @@
 #include "dc/EntityModels.h"    // the arrange wardrobe's two outfit flags
 #include "../system/AssetPath.h"
 #include <cstdio>
+#include <chrono>
 
 // Forward declarations for helpers defined in other files
 extern void SetupCharacterData(void);
@@ -357,6 +358,10 @@ void room_set(void)
     g_AttractModeIdleTimer = 1;
 
     printf("room_set start\n");
+    // Port-only timing of the loader's phases (debug log).
+    using Clock=std::chrono::steady_clock;
+    const auto setStart=Clock::now();auto phaseStart=setStart;double phaseMs[12]={0};
+    auto phase=[&](int k){const auto now=Clock::now();phaseMs[k]+=std::chrono::duration<double,std::milli>(now-phaseStart).count();phaseStart=now;};
 
     // Delete secondary texture sets 0x17-0x1d
     delete_texture_set_secondary(0x1d);
@@ -526,11 +531,13 @@ void room_set(void)
     // 0x0047799c:
     printf("player set end\n");
 
+    phase(0);
     // 0x004779b4: object_delete_00442170(2)
     object_delete_00442170(2);
 
     // 0x004779c7: LoadRoomRdt()
     LoadRoomRdt();
+    phase(1);
 
     // 0x004779d6: object_delete_00442170(3)
     object_delete_00442170(3);
@@ -549,12 +556,14 @@ void room_set(void)
     // 0x00477a37: Setup collision boundaries and 3D sound callbacks
     Room_SetupCollisionCallbacks();
     ModernLayout_OnRoomLoaded();   // port addition: a widened Room3D room's collision
+    phase(2);
 
     // 0x00477a45: object_delete_00442170(4)
     object_delete_00442170(4);
 
     // 0x00477a58: Load per-room enemy sound banks
     Room_LoadEnemySoundBanks();
+    phase(3);
 
     // 0x00477a66: object_delete_00442170(5)
     object_delete_00442170(5);
@@ -563,6 +572,7 @@ void room_set(void)
 
     // 0x00477a92: InitRoomEffSprite()
     InitRoomEffSprite();
+    phase(4);
 
     printf("after of Init eff sprite\n");
 
@@ -607,6 +617,7 @@ void room_set(void)
 
     // 0x00477c0f: run_command_functions(g_RoomInitScd)
     run_command_functions((unsigned short*)g_RoomInitScd);
+    phase(5);
 
     // 0x00477c21: g_message_flags |= 0x80
     g_message_flags |= 0x80;
@@ -615,6 +626,7 @@ void room_set(void)
 
     // 0x00477c45: room_events_check()
     room_events_check();
+    phase(6);
 
     // 0x00477c54: g_message_flags &= ~0x80
     g_message_flags &= ~0x80;
@@ -670,6 +682,7 @@ void room_set(void)
         } while (i < (unsigned int)g_enemy_count);
     }
 
+    phase(7);
     // 0x00477c89: Setup texture bank data
     SetupTextureBankData((short)g_TextureCurrentPage);
     // 0x00477ca0: Save current texture bank ID for cutscene restoration
@@ -686,7 +699,9 @@ void room_set(void)
     }
 
     // 0x00477e9f: load_room_bg()
+    phase(8);
     load_room_bg();
+    phase(9);
 
     printf("after of Bg room set\n");
 
@@ -694,6 +709,7 @@ void room_set(void)
 
     // 0x00477ec8: load_room_bg_masks()
     load_room_bg_masks();
+    phase(10);
 
     object_delete_00442170(0xc);
 
@@ -711,6 +727,10 @@ void room_set(void)
     }
 
     object_delete_00442170(0xd);
+    phase(11);
+    dbg_printf("[room] set timing: teardown+character=%.1f rdt=%.1f collision=%.1f enemysnd=%.1f effspr=%.1f initscd=%.1f events=%.1f enemies=%.1f texbank=%.1f bg=%.1f masks=%.1f camera=%.1f total=%.1f ms\n",
+        phaseMs[0],phaseMs[1],phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],phaseMs[8],phaseMs[9],phaseMs[10],phaseMs[11],
+        std::chrono::duration<double,std::milli>(Clock::now()-setStart).count());
 
     g_AttractModeIdleTimer = 0;
 

@@ -371,6 +371,7 @@ combat feedback, diagnostics and caches; unset means the default below.
 | `RE1_HD_MODELS` | off | `1` loads the authored HD character models from `RE1_HD_MODELS_DIR`; `0` forces the original meshes. |
 | `RE1_HD_MODELS_DIR` | none | Folder of runtime replacement models, skins, deltas and `.r1anim` clips, e.g. `assets/hd-models`. |
 | `RE1_HD_LOCOMOTION` | on with compatible HD assets | `0` disables the HD walk/run clips. |
+| `RE1_POSE_TRACE` | off | `1` logs the HD locomotion's displayed pelvis and foot heights every tick (`[modern-pose] loco`). |
 | `RE1_CROSSFADE`, `RE1_RAGDOLL` | on | `0` disables pose crossfades or supported zombie death ragdolls. |
 | `RE1_LIP_SYNC`, `RE1_BLINK` | on with compatible models | `0` disables voice-driven mouth animation or blinking. |
 | `RE1_HIT_REACTIONS`, `RE1_MODERN_FX` | on | `0` disables the additional hit reactions or modern effect renderer. |

@@ -1,4 +1,5 @@
 #include "ModernStairs.h"
+#include <chrono>
 // ============================================================================
 // DoorSystem.cpp - the 3D door-opening transition (0x004443c0..0x00444763)
 //
@@ -1425,6 +1426,12 @@ void room_transition_load(void)
 
     g_roomTransitionBusy   = 1;
     g_AttractModeIdleTimer = 1;
+    // Port-only timing of the synchronous loader phases (debug log).
+    using Clock=std::chrono::steady_clock;
+    const auto transitionStart=Clock::now();
+    auto sinceMs=[](Clock::time_point from){return std::chrono::duration<double,std::milli>(Clock::now()-from).count();};
+    double phaseMs[8]={0};auto phaseStart=Clock::now();
+    auto phase=[&](int k){phaseMs[k]+=sinceMs(phaseStart);phaseStart=Clock::now();};
 
     object_delete_00442170(0);
     SetScreenOffset(160, 120);
@@ -1444,6 +1451,7 @@ void room_transition_load(void)
     }
 
     load_room_sfx(g_nextRoomSfxId);
+    phase(0);
     const bool walkableStair = ModernStairs_SkipTransitionAnimation(record);
     // Port addition: skip means a complete automatic bypass, not a button
     // shortcut inside the animation. Walked seams keep their own arrival path.
@@ -1535,21 +1543,26 @@ void room_transition_load(void)
     }
 
     g_AttractModeIdleTimer = 1;
+    phase(1);
     // Wait only if the animation task was started. A bypass never sets this
     // bit, so it proceeds as soon as room loading is complete.
     while ((g_main_state_flags & MSF_ROOM_TRANSITION) != 0) {
         Task_sleep(1);
     }
+    phase(2);
 
     // 0x0048156c: put the newly loaded room on screen. The camera-only branch has no
     // new data to build, so it re-runs the zone test instead.
     if ((flags & 0x80) == 0) {
         Room_SetupCamera();
+        phase(3);
         load_room_bg_image();
+        phase(4);
         Room_ApplySpriteFlags();
     } else {
         check_camera_switch(1);
     }
+    phase(5);
 
     // Port addition: ordinary doors use the visible floor of a modern stair
     // room. Walked seams already have a validated authored arrival above.
@@ -1559,8 +1572,12 @@ void room_transition_load(void)
     if ((flags & 0x40) == 0) {
         play_sfx(0, 1, 0);
     }
+    phase(6);
     SndCompactAsync();
     FUN_00442180();
+    phase(7);
+    dbg_printf("[roomtrans] timing: sfx=%.1f room=%.1f wait=%.1f camera=%.1f bg=%.1f sprites+arrival=%.1f bgm=%.1f snd=%.1f total=%.1f ms\n",
+        phaseMs[0],phaseMs[1],phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],sinceMs(transitionStart));
 
     g_AttractModeIdleTimer = 0;
     g_roomTransitionBusy   = 0;

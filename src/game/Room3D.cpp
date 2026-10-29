@@ -14,6 +14,8 @@
 #include "../marni/MarniDX.h"
 #include "../marni/ModernLightingBake.h"
 #include "../marni/MarniSystem.h"
+#include "../third_party/lz4/lz4.h"
+#include <sys/stat.h>
 #include "SpriteRenderer.h"
 #include "TmdRenderer.h"
 #include "dc/ArrangeStages.h"
@@ -749,7 +751,12 @@ struct PendingMaterialTexture {
 // A parsed room before installation: everything derived from the room's
 // files alone (no RDT, no graphics API), so a stair destination can be
 // prepared on a prefetch thread while the player is still climbing.
-struct DecodedTextureJob { size_t material; std::string path; DecodedMaterialTexture decoded; MarniHandle handle=MARNI_NULL_HANDLE; };
+// A block-compressed library texture (DDS with DXT1/DXT5 and its mips) is
+// read as bytes and uploaded as is: no decode, no preview, no cache.
+struct DecodedTextureJob {
+    size_t material; std::string path; DecodedMaterialTexture decoded; MarniHandle handle=MARNI_NULL_HANDLE;
+    std::vector<unsigned char> blocks; int blockFormat=0, blockMips=0, blockWidth=0, blockHeight=0;
+};
 struct RoomParse {
     int fileStage=-1, roomId=-1, variant=-1;
     std::string path, objDirectory, cacheDirectory, lightsRig;
@@ -773,13 +780,40 @@ struct RoomParse {
     std::vector<MarniMeshVertex> litVertices;
     int litBuffer=0;            // pre-made GPU vertex buffer (Room3D_StagePrepareGpu)
     int gpuStep=0;
+    bool litVerticesBaked=false; // litVertices carry the packed bake's normals and occlusion
+    std::unique_ptr<ModernLight::BakeResult> bake;   // packed room: no runtime bake, no cache
+    bool packed=false;
     bool ok=false;
 };
 
+// A DDS file with DXT1 (BC1) or DXT5 (BC3) blocks and a complete mip chain.
+void ReadCompressedTexture(DecodedTextureJob& job)
+{
+    FILE* f=fopen(job.path.c_str(),"rb");if(!f)return;
+    std::vector<unsigned char> bytes;
+    if(fseek(f,0,SEEK_END)==0){const long n=ftell(f);if(n>128 && n<64*1024*1024 && fseek(f,0,SEEK_SET)==0){bytes.resize((size_t)n);if(fread(bytes.data(),1,bytes.size(),f)!=bytes.size())bytes.clear();}}
+    fclose(f);
+    if(bytes.size()<=128 || memcmp(bytes.data(),"DDS ",4)!=0)return;
+    unsigned int height,width,mips,fourcc;
+    memcpy(&height,bytes.data()+12,4);memcpy(&width,bytes.data()+16,4);memcpy(&mips,bytes.data()+28,4);memcpy(&fourcc,bytes.data()+84,4);
+    const int format=fourcc==0x31545844u?1:fourcc==0x35545844u?3:0;   // "DXT1" / "DXT5"
+    if(!format || width==0 || height==0 || width>8192 || height>8192)return;
+    if(mips==0)mips=1;if(mips>16)return;
+    const unsigned int blockBytes=format==1?8:16;size_t need=0;
+    for(unsigned int level=0;level<mips;++level){const unsigned int w=std::max(1u,width>>level),h=std::max(1u,height>>level);need+=(size_t)((w+3)/4)*((h+3)/4)*blockBytes;}
+    if(bytes.size()<128+need)return;
+    job.blocks.assign(bytes.begin()+128,bytes.begin()+128+need);
+    job.blockFormat=format;job.blockMips=(int)mips;job.blockWidth=(int)width;job.blockHeight=(int)height;
+    job.decoded.rgba.clear();job.decoded.reduced=false;
+}
+
 // CPU half of the material textures: find the jobs and decode (cached
 // previews or small complete images). Safe on a prefetch thread.
+bool s_parseTexturesOff=false;   // the packer only needs the geometry and material names
+bool s_ignorePacked=false;       // the packer always parses the OBJ source
 void DecodeMaterialTextures(RoomParse* parsed, std::atomic<bool>* cancel)
 {
+    if(s_parseTexturesOff)return;
     const std::string& objDirectory=parsed->objDirectory;
     std::vector<Material>* materials=&parsed->materials;
     struct Job{size_t material;std::string path;};std::vector<Job> jobs;
@@ -788,9 +822,16 @@ void DecodeMaterialTextures(RoomParse* parsed, std::atomic<bool>* cancel)
         Material& m=(*materials)[i];if(!m.used || !m.diffuseMap[0])continue;
         for(size_t j=0;j<i;++j)if(source[j]>=0 && !strcmp((*materials)[j].diffuseMap,m.diffuseMap)){source[i]=source[j];break;}
         if(source[i]>=0)continue;
-        const std::string name(m.diffuseMap),relative=objDirectory+name;
-        if(!IsSafeRelativeAssetPath(name) || relative.size()>=512)continue;
-        char normalized[520];const char* path=plat_normalize_path(relative.c_str(),normalized,sizeof(normalized));
+        const std::string name(m.diffuseMap);
+        if(!IsSafeRelativeAssetPath(name))continue;
+        // The shared texture library lives beside the stages: lib/<hash>.dds
+        // resolves through the mod roots, not the room's folder.
+        const bool library=name.compare(0,4,"lib/")==0;
+        std::string relative=library?std::string(GAME_DATA_ROOT)+name:objDirectory+name;
+        if(relative.size()>=512)continue;
+        char resolved[520],normalized[520];
+        const char* path=library?ResolveAssetRoot(relative.c_str(),resolved,sizeof(resolved)):relative.c_str();
+        path=plat_normalize_path(path,normalized,sizeof(normalized));
         source[i]=(int)i;jobs.push_back({i,path});
     }
     // Bound peak decoder memory on the 32-bit process; leave CPU capacity for
@@ -822,6 +863,8 @@ void DecodeMaterialTextures(RoomParse* parsed, std::atomic<bool>* cancel)
         if(scheduled<jobs.size())launch(i%workers);
         hits+=decoded.cached?1:0;readMs+=decoded.readMs;decodeMs+=decoded.decodeMs;
         parsed->textures.push_back({jobs[i].material,jobs[i].path,std::move(decoded)});
+        DecodedTextureJob& job=parsed->textures.back();
+        if(job.path.size()>4 && job.path.compare(job.path.size()-4,4,".dds")==0)ReadCompressedTexture(job);
     }
     parsed->textureSource=source;parsed->cacheDirectory=cacheDirectory;
     parsed->textureWorkers=workers;parsed->textureHits=hits;
@@ -852,6 +895,15 @@ void UploadMaterialTextures(RoomParse& parsed)
             item.used=true;m.texture=item.handle;retained=true;break;
         }
         if(retained){if(job.handle)dx->DestroyTexture(job.handle);job.handle=MARNI_NULL_HANDLE;s_materialTextureComplete[job.material]=true;continue;}
+        if(job.blockFormat){
+            s_materialTextureComplete[job.material]=true;
+            if(job.handle){m.texture=job.handle;job.handle=MARNI_NULL_HANDLE;continue;}
+            const auto uploadStart=std::chrono::steady_clock::now();
+            m.texture=dx->CreateTextureCompressed(job.blockWidth,job.blockHeight,job.blockFormat,job.blockMips,job.blocks.data(),(unsigned int)job.blocks.size());
+            uploadMs+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-uploadStart).count();
+            if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload compressed texture: %s\n",job.path.c_str());
+            continue;
+        }
         s_materialTextureComplete[job.material]=!decoded.rgba.empty() && !decoded.reduced;
         if(job.handle){m.texture=job.handle;job.handle=MARNI_NULL_HANDLE;continue;}   // uploaded during the climb
         if(decoded.rgba.empty() || decoded.reduced)streams.push_back({(unsigned int)job.material,job.path,cacheDirectory});
@@ -1361,8 +1413,9 @@ void LoadDeferredProjectionTexture(int camera)
 // The modern lit path's vertex array (flat normals; the static bake adds its
 // normals and occlusion later), as UploadMeshVertices builds it. Pure.
 void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<Material>& materials,
-                      std::vector<MarniMeshVertex>* out)
+                      std::vector<MarniMeshVertex>* out, const ModernLight::BakeResult* bake = NULL)
 {
+    if (bake && bake->corners.size() != triangles.size() * 3) bake = NULL;
     out->assign(triangles.size() * 3, MarniMeshVertex());
     for (size_t i = 0; i < triangles.size(); ++i) {
         const Triangle& t = triangles[i];
@@ -1374,14 +1427,20 @@ void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<
         if (len > 1e-12f) { n[0] /= len; n[1] /= len; n[2] /= len; }
         for (int k = 0; k < 3; ++k) {
             const Vertex& v = t.v[k];
+            const float nx = bake ? bake->corners[i * 3 + k].normal.x : n[0];
+            const float ny = bake ? bake->corners[i * 3 + k].normal.y : n[1];
+            const float nz = bake ? bake->corners[i * 3 + k].normal.z : n[2];
+            const float ao = bake ? bake->corners[i * 3 + k].ao : 1.0f;
             (*out)[i * 3 + k] = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
                                   m.diffuseMap[0] ? 1.0f : m.r, m.diffuseMap[0] ? 1.0f : m.g, m.diffuseMap[0] ? 1.0f : m.b,
-                                  v.a * m.opacity, n[0], n[1], n[2], 1.0f, m.surface[3], v.density };
+                                  v.a * m.opacity, nx, ny, nz, ao, m.surface[3], v.density };
         }
     }
 }
 std::vector<MarniMeshVertex> s_stagedLitVertices;
 int s_stagedLitBuffer=0;
+bool s_stagedLitBaked=false;
+std::unique_ptr<ModernLight::BakeResult> s_stagedBake;   // from a packed room
 
 // The fixed camera a room shows on arrival at (x, z): camera 0's switch
 // zones from the RDT file, as check_camera_switch walks them after room_set
@@ -1429,6 +1488,183 @@ int ArrivalCameraFromRdt(int fileStage, int roomId, int variant, int x, int z)
     return 0;
 }
 
+// ----------------------------------------------------------- packed rooms --
+// roomXXXX.r1m: the parsed room as the loader needs it (triangles, materials
+// with library texture names, door leaves, art settings, patches, tints, the
+// lighting rig and the baked static lighting), written once by
+// tools/room3d_pack.py through the engine's own parser. Loading it is a read
+// and an LZ4 inflate: no OBJ text, no PNG decode, no bake, no caches.
+const char kPackedMagic[8] = {'R','1','R','O','O','M','0','1'};
+struct PackedWriter {
+    std::vector<unsigned char> bytes;
+    void raw(const void* data, size_t size) { const unsigned char* p = (const unsigned char*)data; bytes.insert(bytes.end(), p, p + size); }
+    void u32(unsigned int v) { raw(&v, 4); }
+    void f32(float v) { raw(&v, 4); }
+    void str(const std::string& v) { u32((unsigned int)v.size()); raw(v.data(), v.size()); }
+    void block(const void* data, size_t size) {   // LZ4 framed: raw size, packed size, payload
+        const int bound = LZ4_compressBound((int)size);
+        std::vector<char> packed((size_t)std::max(bound, 1));
+        const int n = size ? LZ4_compress_default((const char*)data, packed.data(), (int)size, bound) : 0;
+        u32((unsigned int)size); u32((unsigned int)n); raw(packed.data(), (size_t)n);
+    }
+};
+struct PackedReader {
+    const unsigned char* p; size_t left; bool ok = true;
+    bool take(void* out, size_t size) { if (size > left) { ok = false; return false; } memcpy(out, p, size); p += size; left -= size; return true; }
+    unsigned int u32() { unsigned int v = 0; take(&v, 4); return v; }
+    float f32() { float v = 0; take(&v, 4); return v; }
+    std::string str() { const unsigned int n = u32(); if (n > left) { ok = false; return std::string(); } std::string v((const char*)p, n); p += n; left -= n; return v; }
+    bool block(std::vector<unsigned char>* out, size_t expectedSize, size_t limit = 256u * 1024u * 1024u) {
+        const unsigned int size = u32(), packed = u32();
+        if (!ok || packed > left || size > limit || (expectedSize && size != expectedSize)) { ok = false; return false; }
+        out->resize(size);
+        const int n = size ? LZ4_decompress_safe((const char*)p, (char*)out->data(), (int)packed, (int)size) : 0;
+        p += packed; left -= packed;
+        if (n != (int)size) { ok = false; return false; }
+        return true;
+    }
+};
+bool WritePackedRoom(const char* path, const RoomParse& room, const ModernLight::BakeResult* bake)
+{
+    PackedWriter w;
+    w.raw(kPackedMagic, 8);
+    w.u32(1);                                  // format revision
+    w.u32(room.fingerprint);                   // the source OBJ's FNV-1a (stair profiles bind to it)
+    w.u32((unsigned int)sizeof(Triangle));
+    w.raw(&room.art, sizeof(RoomArt));
+    w.u32(room.hasProjection ? 1u : 0u); w.u32((unsigned int)room.projectionFaces); w.u32((unsigned int)room.faceIndex);
+    w.u32((unsigned int)room.materials.size());
+    for (const Material& m : room.materials) {
+        w.raw(m.name, sizeof(m.name)); w.raw(m.diffuseMap, sizeof(m.diffuseMap));
+        w.f32(m.r); w.f32(m.g); w.f32(m.b); w.f32(m.opacity); w.u32((unsigned int)m.sampler);
+        for (int k = 0; k < 4; ++k) w.f32(m.surface[k]);
+        w.u32(m.hasDiffuseColor ? 1u : 0u); w.u32(m.used ? 1u : 0u);
+    }
+    w.u32((unsigned int)room.triangles.size());
+    w.block(room.triangles.data(), room.triangles.size() * sizeof(Triangle));
+    w.u32((unsigned int)room.doorBoxes.size());
+    for (const DoorBox& b : room.doorBoxes) { w.u32((unsigned int)b.index); for (int k = 0; k < 3; ++k) w.f32(b.min[k]); for (int k = 0; k < 3; ++k) w.f32(b.max[k]); }
+    w.u32((unsigned int)room.tints.size());
+    for (const MaterialTint& t : room.tints) { w.str(t.material); w.f32(t.r); w.f32(t.g); w.f32(t.b); }
+    w.u32((unsigned int)room.patches.size());
+    for (const MaterialPatch& m : room.patches) {
+        w.u32((unsigned int)m.index); w.str(m.material); w.u32((unsigned int)m.camera); w.f32(m.side);
+        for (int k = 0; k < 3; ++k) w.f32(m.origin[k]); for (int k = 0; k < 3; ++k) w.f32(m.a[k]);
+        for (int k = 0; k < 3; ++k) w.f32(m.b[k]); for (int k = 0; k < 3; ++k) w.f32(m.tint[k]);
+    }
+    w.u32(room.lightsPresent ? 1u : 0u); w.str(room.lightsRig);
+    const bool withBake = bake && !bake->failed && bake->corners.size() == room.triangles.size() * 3;
+    w.u32(withBake ? 1u : 0u);
+    if (withBake) {
+        w.block(bake->corners.data(), bake->corners.size() * sizeof(ModernLight::BakeCorner));
+        // Trailing unused light rows of the shadow atlas are white: store only up to the last used row.
+        const size_t lightBytes = 6u * ModernLight::ShadowSize * ModernLight::ShadowSize * 4u;
+        size_t stored = bake->atlas.size();
+        while (stored >= lightBytes && std::all_of(bake->atlas.begin() + stored - lightBytes, bake->atlas.begin() + stored, [](unsigned char v) { return v == 255; })) stored -= lightBytes;
+        w.u32((unsigned int)bake->atlas.size());
+        w.block(bake->atlas.data(), stored);
+    }
+    FILE* f = fopen(path, "wb");
+    if (!f) return false;
+    const bool ok = fwrite(w.bytes.data(), 1, w.bytes.size(), f) == w.bytes.size();
+    return fclose(f) == 0 && ok;
+}
+bool ReadPackedHeader(const char* path, unsigned int* fingerprint)
+{
+    FILE* f = fopen(path, "rb"); if (!f) return false;
+    unsigned char head[16]; const bool ok = fread(head, 1, 16, f) == 16 && memcmp(head, kPackedMagic, 8) == 0; fclose(f);
+    if (ok) memcpy(fingerprint, head + 12, 4);
+    return ok;
+}
+bool ReadPackedRoom(const char* path, RoomParse* out)
+{
+    std::vector<unsigned char> file;
+    FILE* f = fopen(path, "rb"); if (!f) return false;
+    if (fseek(f, 0, SEEK_END) == 0) { const long n = ftell(f); if (n > 16 && n < 512 * 1024 * 1024 && fseek(f, 0, SEEK_SET) == 0) { file.resize((size_t)n); if (fread(file.data(), 1, file.size(), f) != file.size()) file.clear(); } }
+    fclose(f);
+    if (file.empty()) return false;
+    PackedReader r = { file.data(), file.size() };
+    char magic[8]; r.take(magic, 8);
+    if (!r.ok || memcmp(magic, kPackedMagic, 8) != 0 || r.u32() != 1) return false;
+    out->fingerprint = r.u32();
+    if (r.u32() != (unsigned int)sizeof(Triangle)) return false;
+    r.take(&out->art, sizeof(RoomArt));
+    out->hasProjection = r.u32() != 0; out->projectionFaces = r.u32(); out->faceIndex = r.u32();
+    const unsigned int materials = r.u32();
+    if (!r.ok || materials > kMaxMaterials) return false;
+    out->materials.resize(materials);
+    for (Material& m : out->materials) {
+        m = Material();
+        r.take(m.name, sizeof(m.name)); r.take(m.diffuseMap, sizeof(m.diffuseMap));
+        m.name[sizeof(m.name) - 1] = 0; m.diffuseMap[sizeof(m.diffuseMap) - 1] = 0;
+        m.r = r.f32(); m.g = r.f32(); m.b = r.f32(); m.opacity = r.f32(); m.sampler = (MarniSampler)r.u32();
+        for (int k = 0; k < 4; ++k) m.surface[k] = r.f32();
+        m.hasDiffuseColor = r.u32() != 0; m.used = r.u32() != 0; m.texture = MARNI_NULL_HANDLE;
+    }
+    const unsigned int triangles = r.u32();
+    if (!r.ok || triangles == 0 || triangles > kMaxTriangles) return false;
+    std::vector<unsigned char> raw;
+    if (!r.block(&raw, (size_t)triangles * sizeof(Triangle))) return false;
+    out->triangles.resize(triangles);
+    memcpy(out->triangles.data(), raw.data(), raw.size());
+    for (const Triangle& t : out->triangles) if (t.material < 0 || (size_t)t.material >= out->materials.size()) return false;
+    const unsigned int doors = r.u32(); if (!r.ok || doors > 64) return false;
+    out->doorBoxes.resize(doors);
+    for (DoorBox& b : out->doorBoxes) { b.index = (int)r.u32(); for (int k = 0; k < 3; ++k) b.min[k] = r.f32(); for (int k = 0; k < 3; ++k) b.max[k] = r.f32(); }
+    const unsigned int tints = r.u32(); if (!r.ok || tints > 1024) return false;
+    out->tints.resize(tints);
+    for (MaterialTint& t : out->tints) { t.material = r.str(); t.r = r.f32(); t.g = r.f32(); t.b = r.f32(); }
+    const unsigned int patches = r.u32(); if (!r.ok || patches > 1024) return false;
+    out->patches.resize(patches);
+    for (MaterialPatch& m : out->patches) {
+        m.index = (int)r.u32(); m.material = r.str(); m.camera = (int)r.u32(); m.side = r.f32();
+        for (int k = 0; k < 3; ++k) m.origin[k] = r.f32(); for (int k = 0; k < 3; ++k) m.a[k] = r.f32();
+        for (int k = 0; k < 3; ++k) m.b[k] = r.f32(); for (int k = 0; k < 3; ++k) m.tint[k] = r.f32();
+    }
+    out->lightsPresent = r.u32() != 0; out->lightsRig = r.str();
+    if (r.u32() != 0 && r.ok) {
+        std::unique_ptr<ModernLight::BakeResult> bake(new ModernLight::BakeResult());
+        std::vector<unsigned char> corners;
+        if (!r.block(&corners, (size_t)triangles * 3 * sizeof(ModernLight::BakeCorner))) return false;
+        bake->corners.resize((size_t)triangles * 3);
+        memcpy(bake->corners.data(), corners.data(), corners.size());
+        const unsigned int atlasSize = r.u32();
+        std::vector<unsigned char> atlas;
+        if (!r.block(&atlas, 0) || atlas.size() > atlasSize || atlasSize != 6u * ModernLight::ShadowSize * ModernLight::MaxLights * ModernLight::ShadowSize * 4u) return false;
+        bake->atlas.assign(atlasSize, 255);
+        memcpy(bake->atlas.data(), atlas.data(), atlas.size());
+        bake->cached = true;
+        out->bake = std::move(bake);
+    }
+    if (!r.ok) return false;
+    out->packed = true;
+    return true;
+}
+
+// The parse steps shared by the OBJ and packed paths: textures, the ray
+// grid and the staged modern vertex array.
+bool FinishParse(RoomParse* out, std::atomic<bool>* cancel)
+{
+    DecodeMaterialTextures(out, cancel);
+    if (cancel && cancel->load()) return false;
+    BuildRayGrid(out->triangles, &out->grid);
+    if (cancel && cancel->load()) return false;
+    // Only when no face takes projected or tiled art (those get their UVs,
+    // colours and detail grain at install, after the backgrounds decode).
+    bool artFree = out->lightsPresent;
+    for (size_t i = 0; artFree && i < out->triangles.size(); ++i)
+        artFree = out->triangles[i].projection < 0 && out->triangles[i].patch < 0;
+    if (artFree) {
+        ModernLight::Scene scene;
+        if (scene.parse(out->lightsRig)) {
+            BuildLitVertices(out->triangles, out->materials, &out->litVertices, out->bake.get());
+            out->litVerticesBaked = out->bake != nullptr && out->bake->corners.size() == out->triangles.size() * 3;
+        }
+    }
+    out->ok = true;
+    return true;
+}
+
 // Everything a room needs from its files, with no RDT or graphics API use:
 // runs synchronously on the game thread, or ahead of time on the prefetch
 // thread for the room behind a walked stair. `cancel` aborts a prefetch.
@@ -1442,9 +1678,27 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
     requestedPath += relativePath;
     char resolved[520];
     char normalized[520];
+    // A packed room (roomXXXX.r1m) replaces the OBJ unless the OBJ is newer
+    // (a room re-exported but not yet re-packed keeps loading from text).
+    std::string packedRequest = requestedPath.substr(0, requestedPath.size() - 4) + ".r1m";
+    char packedResolved[520], packedNormalized[520];
+    const char* packedPath = ResolveAssetRoot(packedRequest.c_str(), packedResolved, sizeof(packedResolved));
+    packedPath = plat_normalize_path(packedPath, packedNormalized, sizeof(packedNormalized));
     const char* path = ResolveAssetRoot(
         requestedPath.c_str(), resolved, sizeof(resolved));
     path = plat_normalize_path(path, normalized, sizeof(normalized));
+    {
+        struct stat packedStat, objStat;
+        if (!s_ignorePacked && stat(packedPath, &packedStat) == 0 && (stat(path, &objStat) != 0 || objStat.st_mtime <= packedStat.st_mtime)) {
+            if (ReadPackedRoom(packedPath, out)) {
+                size_t sep = std::string(packedPath).find_last_of("/\\");
+                out->path = packedPath;
+                out->objDirectory = sep == std::string::npos ? std::string() : std::string(packedPath, sep + 1);
+                return FinishParse(out, cancel);
+            }
+            dbg_printf("[room3d] packed room rejected: %s\n", packedPath);
+        }
+    }
 
     FILE* file = fopen(path, "rb");
     if (file == NULL) {
@@ -1692,22 +1946,8 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
 
     out->projectionFaces = projectionFaces;
     out->faceIndex = faceIndex;
-    DecodeMaterialTextures(out, cancel);
-    if (cancel && cancel->load()) return false;
     out->lightsPresent = ReadTextFile(std::string(path).substr(0,strlen(path)-4)+".lights",32768,&out->lightsRig);
-    BuildRayGrid(out->triangles, &out->grid);
-    if (cancel && cancel->load()) return false;
-    // Only when no face takes projected or tiled art (those get their UVs,
-    // colours and detail grain at install, after the backgrounds decode).
-    bool artFree = out->lightsPresent;
-    for (size_t i = 0; artFree && i < out->triangles.size(); ++i)
-        artFree = out->triangles[i].projection < 0 && out->triangles[i].patch < 0;
-    if (artFree) {
-        ModernLight::Scene scene;
-        if (scene.parse(out->lightsRig)) BuildLitVertices(out->triangles, out->materials, &out->litVertices);
-    }
-    out->ok = true;
-    return true;
+    return FinishParse(out, cancel);
 }
 
 // Installs a parsed room: graphics uploads, the fixed cameras' art (needs
@@ -1916,6 +2156,8 @@ bool InstallRoomParse(RoomParse& parsed)
     s_rayGrid.built = true;
     s_stagedLitVertices.swap(parsed.litVertices);
     s_stagedLitBuffer=parsed.litBuffer;parsed.litBuffer=0;
+    s_stagedLitBaked=parsed.litVerticesBaked;
+    s_stagedBake=std::move(parsed.bake);
     s_materials.swap(materials);
     for (const Material& material : s_materials)
         if (material.used && material.opacity > 0 && material.opacity < 1)
@@ -2045,7 +2287,7 @@ bool LoadRoomMesh()
         s_doorBoxes.clear();
         s_stagedLitVertices.clear();
         if(s_stagedLitBuffer && previousDx)previousDx->DestroyMeshBuffer(s_stagedLitBuffer);
-        s_stagedLitBuffer=0;
+        s_stagedLitBuffer=0;s_stagedLitBaked=false;s_stagedBake.reset();
         s_loaded = false;
         s_meshFingerprint = 0;
         s_loadAttempted = false;
@@ -2338,7 +2580,13 @@ bool UploadMeshVertices(bool lit)
 {
     const auto start=std::chrono::steady_clock::now();
     std::unique_ptr<ModernLight::BakeResult> prepared;
-    if(lit){
+    if(lit && s_stagedBake){
+        // A packed room ships its bake: no worker, no cache, no second upload.
+        prepared=std::move(s_stagedBake);s_bakeTicket=0xFFFFFFFFu;
+        dbg_printf("[modern-light] packed bake applied: %u corners\n",(unsigned)prepared->corners.size());
+    } else if(lit && s_bakeTicket==0xFFFFFFFFu){
+        if(s_modernVertices)return true;
+    } else if(lit){
         if(!s_bakeTicket){
             ModernLight::BakeInput input;input.frame=s_lighting.frame;
             input.triangles.reserve(s_triangles.size());
@@ -2371,8 +2619,8 @@ bool UploadMeshVertices(bool lit)
         if(s_modernVertices && !prepared)return true;
     }
     std::vector<MarniMeshVertex> vertices;
-    const bool premade=lit && !prepared && s_stagedLitBuffer!=0;
-    const bool staged=!premade && lit && !prepared && s_stagedLitVertices.size()==s_triangles.size()*3;
+    const bool premade=lit && (!prepared || s_stagedLitBaked) && s_stagedLitBuffer!=0;
+    const bool staged=!premade && lit && (!prepared || s_stagedLitBaked) && s_stagedLitVertices.size()==s_triangles.size()*3;
     if(staged)vertices.swap(s_stagedLitVertices);else if(!premade)vertices.resize(s_triangles.size()*3);
     s_stagedLitVertices.clear();
     for(size_t i=0;!staged && !premade && i<s_triangles.size();++i){
@@ -3206,8 +3454,9 @@ void Room3D_StagePrepareGpu(void)
     if (!parsed.ok) return;
     if (parsed.gpuStep == 0) {
         for (DecodedTextureJob& job : parsed.textures) {
-            if (job.handle || job.decoded.rgba.empty()) continue;
-            job.handle = dx->CreateTextureMipmapped(job.decoded.width, job.decoded.height, job.decoded.rgba.data());
+            if (job.handle) continue;
+            if (job.blockFormat) job.handle = dx->CreateTextureCompressed(job.blockWidth, job.blockHeight, job.blockFormat, job.blockMips, job.blocks.data(), (unsigned int)job.blocks.size());
+            else if (!job.decoded.rgba.empty()) job.handle = dx->CreateTextureMipmapped(job.decoded.width, job.decoded.height, job.decoded.rgba.data());
         }
         parsed.gpuStep = 1;
         return;
@@ -3246,7 +3495,15 @@ bool Room3D_AssetMeshFingerprint(unsigned int stage, unsigned int room,
              stage,stage,room,variant);
     const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
     path=plat_normalize_path(path,normalized,sizeof(normalized));
-    FILE* file=fopen(path,"rb");if (!file) return false;
+    FILE* file=fopen(path,"rb");
+    if (!file) {
+        // No OBJ: a packed room carries its source's fingerprint.
+        std::string packedRequest=std::string(relative).substr(0,strlen(relative)-4)+".r1m";
+        char packedResolved[520],packedNormalized[520];
+        const char* packedPath=ResolveAssetRoot(packedRequest.c_str(),packedResolved,sizeof(packedResolved));
+        packedPath=plat_normalize_path(packedPath,packedNormalized,sizeof(packedNormalized));
+        return ReadPackedHeader(packedPath,result);
+    }
     // Hashing a 25 MB hall mesh takes tens of milliseconds, and a stair
     // profile asks for the current and every linked room on each room load.
     // Remember each file's hash for the process by path and size.

@@ -93,7 +93,7 @@ def observations(log, room, stage=1, variant=0):
         "menu_opened": menu_index is not None,
         "menu_closed": closed,
         "mesh_loaded": bool(
-            re.search(rf"\[room3d\] loaded .*room{stage}{room:02x}{variant}\.obj", log, re.IGNORECASE)
+            re.search(rf"\[room3d\] loaded .*room{stage}{room:02x}{variant}\.(obj|r1m)", log, re.IGNORECASE)
         ),
         "cameras_seen": len(cameras),
     }
@@ -220,7 +220,7 @@ def install_room_fixture(mesh, mod, mesh_name):
     """
     mod.mkdir(parents=True,exist_ok=True)
     atomic_copy2(mesh,mod/(mesh_name+'.obj'))
-    for suffix in ('.proj','.cameras','.stairs','.layout','.lights'):
+    for suffix in ('.proj','.cameras','.stairs','.layout','.lights','.r1m'):
         source=mesh.with_suffix(suffix)
         if source.exists():atomic_copy2(source,mod/(mesh_name+suffix))
     for line in mesh.read_text().splitlines():

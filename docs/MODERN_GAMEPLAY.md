@@ -1129,3 +1129,52 @@ same stairs (`hall-stair-seam-up-run.json`, `RE1_POSE_TRACE=1`): the actor's
 height rises every tick without plateaus and the HD run keeps its 37-unit
 maximum per-tick pelvis step through the seam. `[roomtrans] timing` and `[room] set timing`
 lines in the debug log break the original loader down per phase.
+
+## Packed rooms and the texture library (2026-10-29)
+
+The modern rooms used to ship as authoring output: ASCII OBJ meshes (the main
+hall is 25 MB of text, parsed on every load), 4096x4096 PNGs copied per room
+under room-prefixed names, `.r1p` preview sidecars of the same images, and two
+runtime caches (decoded textures, baked lighting) that grew to 5 GB. The
+content folder was 15.7 GB for 160 rooms.
+
+Rooms now ship as `roomXXXX.r1m` plus a shared library `lib/<hash>.dds`:
+
+- `tools/room3d_pack.py` resamples every distinct PNG (content hash; the
+  Chris/Jill copies and the per-room copies of library materials collapse
+  to one file) so the longer side is at most 2048, encodes DXT1 (DXT5 with
+  real transparency) with the full mip chain, and runs `build/room3d-pack`
+  (`tools/room3d_pack.cpp`, the engine's own `ParseRoomFiles` and
+  `bakeLighting`) per unique mesh. The packed file holds the parsed
+  triangles (LZ4), materials pointing at the library, door leaves, art
+  settings, patches, tints, the lights rig, the source OBJ's fingerprint
+  (stair profiles still bind to it) and the baked normals, occlusion and
+  shadow atlas.
+- `LoadRoomMesh` prefers `roomXXXX.r1m` when it is not older than the OBJ,
+  reads `lib/*.dds` straight into block-compressed GPU textures
+  (`MarniDX::CreateTextureCompressed`, D3D11 BC1/BC3 and GL S3TC), and applies
+  the shipped bake instead of baking and caching at runtime. The OBJ/PNG
+  path remains for rooms that are not packed yet, so authoring and
+  re-export work as before; re-run the packer afterwards.
+- `tests/room3d_pack_test.cpp` covers the write/read round trip, the
+  shipped bake, library texture reads, the OBJ-newer rule, fingerprints
+  without an OBJ and rejection of corrupt files.
+
+Hall pilot: 25 MB OBJ to 12 MB packed (including its 8 MB bake), 42 library
+textures in 46 MB instead of 650 MB of PNGs and previews. The whole-set
+numbers are at the end of this section.
+
+Whole set (160 rooms, 2026-10-29): 160 packed rooms 0.63 GB (one bake
+missing: ROOM3110, 64 triangles, no rig) and a 1,360-image library of 0.78 GB
+(art at 2048, tiling materials at 1024). The game's runtime set is therefore
+1.4 GB plus the small `.stairs`/`.layout` sidecars, down from 15.7 GB of
+OBJ/PNG/`.r1p` plus 5 GB of caches, and nothing is cached at runtime any
+more. The hall seam on packed data measured 86 ms with a 132 ms worst frame;
+the arrival frame was reviewed for texture and lighting integrity.
+
+The OBJ/PNG sets under `assets/room3d` (0.8 GB of meshes, 8.6 GB of unique
+PNGs) and the generator outputs in `assets/room3d-textures` are authoring
+data the game no longer reads; keep them where rooms are still being
+re-exported, archive or delete them otherwise. Re-pack after any re-export:
+`python3 tools/room3d_pack.py --rooms room1060` (one room) or with no
+arguments for the set; the packer skips textures already in the library.

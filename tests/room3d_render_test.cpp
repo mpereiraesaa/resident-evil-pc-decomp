@@ -164,6 +164,7 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* p
     return CreateTexture(width, height, 32, pixels, NULL, NULL);
 }
 MarniHandle MarniDX::BeginTextureUpload(int, int) { return MARNI_NULL_HANDLE; }
+MarniHandle MarniDX::CreateTextureCompressed(int, int, int, int, const void*, unsigned int) { return MARNI_NULL_HANDLE; }
 bool MarniDX::UploadTextureRows(MarniHandle, int, int, int, const void*) { return false; }
 bool MarniDX::ReplaceTexture(MarniHandle, MarniHandle) { return false; }
 void MarniDX::SetModernLighting(const ModernLight::Frame&, MarniHandle) {}
@@ -440,9 +441,10 @@ int main()
     s_deferredFixture=true;s_modernEnabled=true;++g_roomId;g_roomCameraId=0;
     const int beforeDeferred=s_assetResolveCalls;
     assert(Room3D_IsActive());
-    assert(s_assetResolveCalls==beforeDeferred+1 && s_deferredProjectionCameras==3);
+    // Two requests per load: the packed roomXXXX.r1m probe, then the OBJ.
+    assert(s_assetResolveCalls==beforeDeferred+2 && s_deferredProjectionCameras==3);
     s_modernEnabled=false;Room3D_Render();
-    assert(s_assetResolveCalls>beforeDeferred+1);
+    assert(s_assetResolveCalls>beforeDeferred+2);
     assert(s_deferredProjectionCameras==2);
     s_deferredFixture=false;
     s_glassFixture=true; s_captureDraws=false; ++g_roomId;

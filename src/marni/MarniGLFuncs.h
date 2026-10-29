@@ -75,6 +75,7 @@
     X(PFNGLDELETEFRAMEBUFFERSPROC, glDeleteFramebuffers) \
     X(PFNGLGENERATEMIPMAPPROC,         glGenerateMipmap)                       \
     X(PFNGLTEXIMAGE2DPROC,             glTexImage2D)                           \
+    X(PFNGLCOMPRESSEDTEXIMAGE2DPROC,   glCompressedTexImage2D)                 \
     X(PFNGLCOPYTEXSUBIMAGE2DPROC, glCopyTexSubImage2D) \
     X(PFNGLTEXSUBIMAGE2DPROC,          glTexSubImage2D)                       \
     X(PFNGLTEXPARAMETERIPROC,          glTexParameteri)                        \

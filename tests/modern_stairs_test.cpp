@@ -31,6 +31,8 @@ bool Room3D_AssetMeshFingerprint(unsigned int stage,unsigned int room,unsigned i
     *hash=2;return destinationAvailable;
 }
 bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=floorHeight;return hasFloor;}
+bool Room3D_PrefetchRoom(unsigned int,unsigned int,unsigned int,int,int,int){return false;}
+void Room3D_StagePrepareGpu(void){}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     assert(which==1);
     float best=limit;

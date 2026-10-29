@@ -834,6 +834,40 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     return handle;
 }
 
+MarniHandle MarniDX::CreateTextureCompressed(int width, int height, int format, int mipCount,
+                                             const void* blocks, unsigned int bytes)
+{
+    Impl* p = m_pImpl;
+    if (p == nullptr || width <= 0 || height <= 0 || mipCount <= 0 || mipCount > 16 || blocks == nullptr) return MARNI_NULL_HANDLE;
+    if (format != 1 && format != 3) return MARNI_NULL_HANDLE;
+    MarniHandle handle = MARNI_NULL_HANDLE;
+    for (MarniHandle h = 1; h < MARNI_MAX_TEXTURES; ++h) if (p->slots[h].tex == 0) { handle = h; break; }
+    if (handle == MARNI_NULL_HANDLE) return MARNI_NULL_HANDLE;
+    const GLenum internalFormat = format == 1 ? 0x83F1 /* COMPRESSED_RGBA_S3TC_DXT1_EXT */ : 0x83F3 /* DXT5 */;
+    const unsigned int blockBytes = format == 1 ? 8 : 16;
+    GLuint tex = 0;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    const unsigned char* cursor = (const unsigned char*)blocks;
+    unsigned int used = 0;
+    for (int level = 0; level < mipCount; ++level) {
+        const int w = std::max(1, width >> level), h = std::max(1, height >> level);
+        const unsigned int size = (unsigned int)((w + 3) / 4) * (unsigned int)((h + 3) / 4) * blockBytes;
+        if (used + size > bytes) { glBindTexture(GL_TEXTURE_2D, 0); glDeleteTextures(1, &tex); return MARNI_NULL_HANDLE; }
+        glCompressedTexImage2D(GL_TEXTURE_2D, level, internalFormat, w, h, 0, (GLsizei)size, cursor + used);
+        used += size;
+    }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, mipCount - 1);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    p->slots[handle].tex = tex;
+    p->slots[handle].w = width;
+    p->slots[handle].h = height;
+    p->slots[handle].mipmapped = true;
+    return handle;
+}
+
 // Port addition: never sample partial data. The preview's handle remains
 // stable in room draw lists while the completed resource replaces its slot.
 MarniHandle MarniDX::BeginTextureUpload(int width,int height){

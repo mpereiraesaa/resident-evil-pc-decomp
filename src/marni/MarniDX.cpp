@@ -2052,6 +2052,40 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     return (MarniHandle)idx;
 }
 
+MarniHandle MarniDX::CreateTextureCompressed(int width, int height, int format, int mipCount,
+                                             const void* blocks, unsigned int bytes)
+{
+    Impl* p = m_pImpl;
+    if (!p || !p->device || width <= 0 || height <= 0 || mipCount <= 0 || mipCount > 16 || !blocks) return MARNI_NULL_HANDLE;
+    if (format != 1 && format != 3) return MARNI_NULL_HANDLE;
+    const unsigned int blockBytes = format == 1 ? 8 : 16;
+    std::vector<D3D11_SUBRESOURCE_DATA> data((size_t)mipCount);
+    const unsigned char* cursor = (const unsigned char*)blocks;
+    unsigned int used = 0;
+    for (int level = 0; level < mipCount; ++level) {
+        const int w = std::max(1, width >> level), h = std::max(1, height >> level);
+        const unsigned int pitch = (unsigned int)((w + 3) / 4) * blockBytes;
+        const unsigned int size = pitch * (unsigned int)((h + 3) / 4);
+        if (used + size > bytes) return MARNI_NULL_HANDLE;
+        data[level].pSysMem = cursor + used;
+        data[level].SysMemPitch = pitch;
+        data[level].SysMemSlicePitch = size;
+        used += size;
+    }
+    D3D11_TEXTURE2D_DESC td = {};
+    td.Width = (UINT)width; td.Height = (UINT)height; td.MipLevels = (UINT)mipCount; td.ArraySize = 1;
+    td.Format = format == 1 ? DXGI_FORMAT_BC1_UNORM : DXGI_FORMAT_BC3_UNORM;
+    td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_IMMUTABLE; td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    ID3D11Texture2D* tex = nullptr;
+    if (FAILED(p->device->CreateTexture2D(&td, data.data(), &tex)) || !tex) return MARNI_NULL_HANDLE;
+    D3D11_SHADER_RESOURCE_VIEW_DESC sdv = {};
+    sdv.Format = td.Format; sdv.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D; sdv.Texture2D.MipLevels = (UINT)mipCount;
+    ID3D11ShaderResourceView* srv = nullptr;
+    if (FAILED(p->device->CreateShaderResourceView(tex, &sdv, &srv)) || !srv) { tex->Release(); return MARNI_NULL_HANDLE; }
+    const int idx = p->AllocSlot(tex, srv, width, height);
+    return idx == 0 ? MARNI_NULL_HANDLE : (MarniHandle)idx;
+}
+
 // Port addition: bounded uploads into an unpublished texture; publish by
 // replacing the stable preview slot only after all rows/mips are ready.
 MarniHandle MarniDX::BeginTextureUpload(int width,int height){

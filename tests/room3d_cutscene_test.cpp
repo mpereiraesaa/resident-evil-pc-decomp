@@ -43,6 +43,7 @@ float TmdViewZToNdc(float z) { return z / 131072.0f; }
 // Renderer and platform calls the draw path reaches; this test only checks
 // which views and materials are drawn, so they do nothing.
 MarniHandle MarniDX::CreateTexture(int, int, int, const void*, int*, int*) { return 0; }
+MarniHandle MarniDX::CreateTextureCompressed(int, int, int, int, const void*, unsigned int) { return 0; }
 void MarniDX::DestroyTexture(MarniHandle) {}
 void MarniDX::DestroyMeshBuffer(int) {}
 void MarniDX::SetModernLighting(const ModernLight::Frame&, MarniHandle) {}

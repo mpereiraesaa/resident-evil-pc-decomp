@@ -4,6 +4,7 @@
 #include "../src/game/ModernCamera.cpp"
 #include <cassert>
 PlayerEntity g_playerEntity = {};
+bool g_bInvertCameraX = false;
 static bool corridor = false;
 bool ModernStairs_CameraGuideHeight(float*) { return false; }
 float Room3D_Raycast(const float o[3], const float d[3], float limit, int which)
@@ -29,6 +30,15 @@ float Room3D_Raycast(const float o[3], const float d[3], float limit, int which)
 }
 int main()
 {
+    s_yaw = 0; s_pitch = kDefaultPitch;
+    ApplyOrbitStick(.75f, .25f);
+    const float ordinaryYaw = s_yaw, ordinaryPitch = s_pitch;
+    g_bInvertCameraX = true;
+    s_yaw = 0; s_pitch = kDefaultPitch;
+    ApplyOrbitStick(.75f, .25f);
+    assert(fabsf(s_yaw + ordinaryYaw) < .000001f);
+    assert(fabsf(s_pitch - ordinaryPitch) < .000001f);
+    g_bInvertCameraX = false;
     g_playerEntity.position.y = 2700;
     g_playerEntity.position.z = 534;
     const float behind[3] = {620, -287, -1849};

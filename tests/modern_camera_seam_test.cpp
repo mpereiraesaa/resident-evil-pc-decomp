@@ -6,6 +6,7 @@ BioCardLayout g_BioCard={};
 DWORD g_MainStateFlagBank[2]={};
 PlayerEntity g_playerEntity={};
 bool g_bAlternateControls=false;
+bool g_bInvertCameraX=false;
 WORD g_message_flags=0xffff; // Fixture for 0x00bebcc0.
 static int fixedRestores=0;
 static bool guideAvailable=false;

@@ -78,3 +78,5 @@ EnableDebug=0
 ; 1 = camera-relative movement on the left analogue stick. Stick tilt chooses
 ; walk/run. Keyboard and D-pad always retain the original tank controls.
 AlternateControls=1
+; 1 = reverse horizontal right-stick orbit; leave up/down unchanged.
+InvertCameraX=0

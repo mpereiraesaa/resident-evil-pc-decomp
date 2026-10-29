@@ -2006,6 +2006,8 @@ bool           g_bPs1FmvSubtitles = false;
 bool           g_bSkipUnskippableFmv = true;
 bool           g_bSkipDoorAnimations = true;
 bool           g_bAlternateControls = true;
+// Port-only camera preference, outside original game/save state.
+bool           g_bInvertCameraX = false;
 bool           g_bWidescreen = true;
 bool           g_bSmaa = true;
 bool           g_bFrameInterpolation = true;

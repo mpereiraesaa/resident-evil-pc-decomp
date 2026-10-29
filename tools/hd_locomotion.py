@@ -17,6 +17,7 @@ sounds stay the original's; only the drawn pose changes.
 from __future__ import annotations
 
 import argparse
+import io
 import struct
 import sys
 from pathlib import Path
@@ -26,6 +27,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import proto_skinned_entity as proto  # noqa: E402
 import render_hd_reference as hdref  # noqa: E402
+from room3d_storage import atomic_write_bytes
 
 # Point order shared with src/game/ModernPose.cpp (kLocoPoints).
 POINTS = ["waist", "neck", "head", "Lsh", "Lelb", "Lwr", "Rsh", "Relb", "Rwr",
@@ -36,8 +38,12 @@ HD_BONE = {"waist": "0", "neck": "3", "head": "4", "Lsh": "12", "Lelb": "13", "L
            "Rsh": "7", "Relb": "8", "Rwr": "9", "pelvis": "0", "Lhip": "20", "Lknee": "21",
            "Lank": "22", "Ltoe": "23", "Rhip": "16", "Rknee": "17", "Rank": "18", "Rtoe": "19"}
 # clip name in the HD set -> (tag, original player animation index)
-CLIPS = {"Motion[40]_loop": (1, 2),   # walk -> attackAnim 2 (35 frames)
-         "Motion[42]_loop": (2, 3)}   # run  -> attackAnim 3 (28 frames)
+# 40/42 are guarded cycles: the left wrist stays against the abdomen. Applying
+# them to ordinary movement made a healthy player look injured. 81/82 are the
+# healthy locomotion cycles in these private common-motion exports. Motion
+# numbers are names in the source set, not glTF array indices (Jill skips one).
+CLIPS = {"Motion[81]_loop": (1, 2),   # healthy walk -> attackAnim 2
+         "Motion[82]_loop": (2, 3)}   # healthy run  -> attackAnim 3
 # The converter's clock runs at twice the game's: the HD loops last twice
 # their glTF duration (walk 1.1 s for 1.38 m, run 0.84 s for 2.41 m).
 TIME_SCALE = 2.0
@@ -102,13 +108,14 @@ def write_r1anim(path, clips):
     """R1ANIM01, clip count; per clip: tag, original animation index, original
     frame count, phase offset, frame count, point count, then frames x points
     x 3 floats (metres, x left / y up / z forward)."""
-    with open(path, "wb") as f:
+    with io.BytesIO() as f:
         f.write(b"R1ANIM01")
         f.write(struct.pack("<I", len(clips)))
         for c in clips:
             f.write(struct.pack("<IIIfII", c["tag"], c["anim"], c["og_frames"], c["offset"],
                                 len(c["frames"]), len(POINTS)))
             f.write(np.asarray(c["frames"], "<f4").tobytes())
+        atomic_write_bytes(path, f.getvalue())
 
 
 def main():

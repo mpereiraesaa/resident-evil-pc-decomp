@@ -98,6 +98,9 @@ SMAA=1
 FrameInterpolation=1
 ```
 
+If horizontal right-stick orbit feels reversed, set `[Input] InvertCameraX=1`.
+The default is `0`; this preference leaves vertical camera movement unchanged.
+
 ### Loading, storage and tools
 
 - **Background preparation:** bounded workers prepare textures, mip chains,
@@ -336,6 +339,15 @@ canonical asset tree. To migrate the previous layout with the game closed:
 ```sh
 python3 tools/organize_asset_layout.py --apply
 ```
+
+On the Linux development machine with the prepared game-local Wine/SDL and
+DXVK runtime, `python3 tools/play_mod.py` launches normal mod play at a 60 FPS
+limit with HD characters. It uses the existing play folder's `config.ini`
+(currently 1920×1080 windowed), strips inherited QA input/fixture switches, and
+requires native DXVK rather than silently selecting Wine's graphics fallback.
+`python3 tools/play_mod.py --check` validates these paths without launching.
+This launcher requires the prepared runtime under `build/`; it is separate from
+the native Linux build and Windows release launch instructions.
 
 ### config.ini
 

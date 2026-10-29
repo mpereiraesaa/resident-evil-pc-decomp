@@ -451,6 +451,8 @@ void ConfigFile_EnsureExists(void)
         "[Input]\n"
         "; 1 = camera-relative analogue movement; keyboard and D-pad retain tank controls.\n"
         "AlternateControls=%d\n"
+        "; 1 = reverse horizontal right-stick orbit; vertical input is unchanged.\n"
+        "InvertCameraX=%d\n"
         "; 32 keyboard virtual-key codes, then 128 bytes of pad bindings, as hex.\n"
         "KeyDef=%s\n"
         "SideDef=%s\n",
@@ -473,6 +475,7 @@ void ConfigFile_EnsureExists(void)
 #endif
         (unsigned)g_dwPlayCount, (unsigned)g_dwClearCount,
         g_bAlternateControls ? 1 : 0,
+        g_bInvertCameraX ? 1 : 0,
         keyHex, sideHex);
 
     fclose(f);
@@ -582,6 +585,7 @@ BOOL ConfigFile_Load(void)
     // Camera-relative analogue movement is the modern baseline. The keyboard
     // and D-pad keep tank controls regardless of this setting.
     g_bAlternateControls = ReadInt(path, "Input", "AlternateControls", 1) != 0;
+    g_bInvertCameraX = ReadInt(path, "Input", "InvertCameraX", 0) != 0;
     g_bModernCamera = ReadInt(path, "Game", "ModernCamera", 0) != 0;
     dbg_printf("[CONFIG] mode=%s overlay=%s ps1_credits=%d\n", GameModeName(g_GameMode),
                GetAssetModeName()[0] ? GetAssetModeName() : "(none)",

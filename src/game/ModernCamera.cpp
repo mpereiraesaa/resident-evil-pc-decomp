@@ -115,6 +115,15 @@ float WrapAngle(float a)
     return a;
 }
 
+// Port-only: horizontal preference never changes vertical orbit or aim pitch.
+void ApplyOrbitStick(float rx, float ry)
+{
+    s_yaw = WrapAngle(s_yaw + (g_bInvertCameraX ? rx : -rx) * kYawSpeed);
+    s_pitch -= ry * kPitchSpeed;
+    if (s_pitch < kMinPitch) s_pitch = kMinPitch;
+    if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
+}
+
 // Port addition: smoothly move from exploration framing to a tighter
 // shoulder view. Reversing the aim button continues from the current blend.
 // Game logic ticks at 30 Hz; entering aim settles faster than releasing it.
@@ -735,10 +744,7 @@ void ModernCamera_Update(void)
         if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
     }
     if (stick) {
-        s_yaw = WrapAngle(s_yaw - rx * kYawSpeed);
-        s_pitch -= ry * kPitchSpeed;
-        if (s_pitch < kMinPitch) s_pitch = kMinPitch;
-        if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
+        ApplyOrbitStick(rx, ry);
     }
 
     // Tank controls (keyboard, D-pad, or analogue movement switched off):

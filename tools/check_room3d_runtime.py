@@ -219,10 +219,11 @@ def install_room_fixture(mesh, mod, mesh_name):
     material references gain a material-specific texture filename.
     """
     mod.mkdir(parents=True,exist_ok=True)
-    atomic_copy2(mesh,mod/(mesh_name+'.obj'))
+    atomic_copy2(mesh,mod/(mesh_name+mesh.suffix))
     for suffix in ('.proj','.cameras','.stairs','.layout','.lights','.r1m'):
         source=mesh.with_suffix(suffix)
-        if source.exists():atomic_copy2(source,mod/(mesh_name+suffix))
+        if source.exists() and suffix!=mesh.suffix:atomic_copy2(source,mod/(mesh_name+suffix))
+    if mesh.suffix=='.r1m':return   # a packed room carries its materials; textures come from the library
     for line in mesh.read_text().splitlines():
         if not line.startswith('mtllib '):continue
         name=line.split(maxsplit=1)[1]
@@ -511,7 +512,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     break
                 time.sleep(0.5)
             result["mesh_sha256"] = hashlib.sha256(
-                (mod / (mesh_name + ".obj")).read_bytes()
+                (mod / (mesh_name + mesh.suffix)).read_bytes()
             ).hexdigest()
             result["executable_sha256"] = hashlib.sha256(
                 (output / "residentevil.exe").read_bytes()

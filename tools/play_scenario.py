@@ -34,6 +34,8 @@ def main():
     driver = Driver(steps, stage, room)
     mods = ROOT / 'build/room3d-playtest/mods'
     mesh = mods / f'Stage{stage}' / f'room{stage}{room:02x}0.obj'
+    if not mesh.exists():
+        mesh = mesh.with_suffix('.r1m')   # packed room
     result = run(exe, ROOT / 'assets', mesh, out, timeout=240, target_room=room, stage=stage, character='chris',
                  extra_mods=[mods, ROOT / 'assets/hd-backgrounds', ROOT / 'build/hd-graphics'],
                  gameplay_driver=driver, modern_camera=True,

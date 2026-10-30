@@ -3,7 +3,7 @@
     "command": "control"
   },
   {
-    "command": "player 3222 0 17823 0"
+    "command": "player 2600 0 18846 0"
   },
   {
     "keys": [
@@ -17,10 +17,12 @@
   },
   {
     "command": "inspect",
-    "after": 11
+    "after": 11,
+    "current": true
   },
   {
-    "command": "turn 3072"
+    "command": "turn 3072",
+    "current": true
   },
   {
     "keys": [
@@ -34,13 +36,16 @@
   },
   {
     "command": "inspect",
-    "after": 6
+    "after": 6,
+    "current": true
   },
   {
-    "command": "capture"
+    "command": "capture",
+    "current": true
   },
   {
-    "command": "turn 2048"
+    "command": "turn 2048",
+    "current": true
   },
   {
     "keys": [

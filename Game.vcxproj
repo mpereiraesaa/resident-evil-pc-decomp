@@ -174,6 +174,7 @@
     <ClCompile Include="src\game\LipSync.cpp" />
     <ClCompile Include="src\game\HitReaction.cpp" />
     <ClCompile Include="src\game\ModernStairs.cpp" />
+    <ClCompile Include="src\game\RoomCluster.cpp" />
     <ClCompile Include="src\game\ModernDoors.cpp" />
     <ClCompile Include="src\game\ModernLayout.cpp" />
     <ClCompile Include="src\game\ModernGameplayTest.cpp" />

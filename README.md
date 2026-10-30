@@ -89,6 +89,12 @@ compatible room. Configuration examples and runtime verification scope are in
 ```ini
 [Game]
 ModernCamera=1
+; follow camera framing (world units; Chris ~2900 tall): boom, eye height, vertical FOV
+CameraDistance=2400
+CameraHeight=2700
+CameraFov=57
+; experimental: everything above the floors 1.4x taller (100 = authored)
+RoomHeightScale=100
 SkipDoorAnimations=1
 SkipUnskippableFmv=1
 [Input]
@@ -371,6 +377,7 @@ combat feedback, diagnostics and caches; unset means the default below.
 | `RE1_HD_MODELS` | off | `1` loads the authored HD character models from `RE1_HD_MODELS_DIR`; `0` forces the original meshes. |
 | `RE1_HD_MODELS_DIR` | none | Folder of runtime replacement models, skins, deltas and `.r1anim` clips, e.g. `assets/hd-models`. |
 | `RE1_HD_LOCOMOTION` | on with compatible HD assets | `0` disables the HD walk/run clips. |
+| `RE1_WINEPREFIX`, `RE1_SCENARIO_DISPLAY` | none | Harness only (`tools/play_scenario.py`): a copy of `build/wine9-prefix` to run scenarios beside a live game, and `[Display]` overrides such as `Width=1920;Height=1080;SMAA=1`. |
 | `RE1_POSE_TRACE` | off | `1` logs the HD locomotion's displayed pelvis and foot heights every tick (`[modern-pose] loco`). |
 | `RE1_TEXTURE_LIBRARY` | none | Where `tools/room3d_pack.py`'s generated tiles come from when re-exporting rooms; the game itself reads packed rooms (`roomXXXX.r1m` + `lib/*.dds`, see docs/MODERN_GAMEPLAY.md "Packed rooms") and needs no cache. |
 | `RE1_CROSSFADE`, `RE1_RAGDOLL` | on | `0` disables pose crossfades or supported zombie death ragdolls. |

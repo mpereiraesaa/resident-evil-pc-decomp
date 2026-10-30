@@ -1,0 +1,140 @@
+# Stair clusters: rooms joined by a walked stair run as one simulation
+
+Status: design accepted 2026-10-30, implementation in progress (see the
+"Stages" list at the end for what is done).
+
+## The problem
+
+A walked stair (`docs/MODERN_GAMEPLAY.md`, "Stair traps, flight ownership and
+the seam frame") joins two original rooms visually: both rooms draw the same
+physical model, the player walks a flight on the mesh, and the seam in the
+middle of the flight is a door transition with no animation. Everything else
+about the two rooms stayed original: one room at a time exists. `room_set`
+(RoomInit.cpp) rebuilds the enemy list from the destination's init script, so
+the 2F zombies stop existing when the player crosses to 1F and come back from
+a snapshot (`BuildEnemySnap`, DoorSystem.cpp) on return. From the landing the
+player watches the other floor's enemies pop in and out. And because the
+player on a flight is still inside one room's simulation, a 1F zombie at the
+foot of the stairs attacks a player standing two metres above it (the attack
+range `checkAngularViewAndDistance` is 2D).
+
+## What "one simulation" has to mean here
+
+The engine's room layer is single-room by construction. Everything below
+reads globals that `LoadRoomRdt`/`room_set` fill from the current RDT:
+
+| Concern | Global state | Readers |
+|---|---|---|
+| Room record | `g_RdtPointer` (RDT in `g_DataBuffer`) | collision (`boundaries`), NPC paths (`walk_zones`), cameras, lights, sprites, item/omodel tables |
+| Scripts | `g_RoomInitScd`, `g_RoomScdOpcodes`, `g_RoomEventScripts`, `g_ScdEventTable[8]` | `run_command_functions` each tick, `room_events_check` |
+| Doors and zones | `g_RoomActionTable[24 x 12]`, `g_RoomActionTail` | `room_check_actions`, `door_try_enter`, ModernStairs portals |
+| Enemies | `g_EnemiesList[30]`, `g_enemy_count`, hit data in `g_entityDataBlock` | `update_entities`, the render loop, scripts (`enemy_pos_set` by slot), weapons, hit reactions |
+| Room objects | `g_omodel_table[14]`, `g_item_model_table[8]` | `update_room_objects`, `render_room_objects`, pickups |
+| Identity | `g_stageId`, `g_roomId`, `g_roomCameraId` | sounds, BGM, special-case rooms, save data |
+
+Two rooms cannot share these at once, but they can take turns: each room keeps
+its own copy of this state, and the tick runs each room's share of the work
+with that room's state installed. That is the design.
+
+## Design
+
+**Cluster.** When a door delivers the player into a room whose stair profile
+names destinations (`destination` lines in `.stairs`), the cluster is that room
+(the *primary*) plus every destination (*secondary* rooms). A cluster has at
+most 3 rooms (the hall: 1F hall + 2F gallery; the east wing: 1F corridor + 2F
+corridor).
+
+**Room slot.** `RoomCluster` (new, `src/game/RoomCluster.cpp`) keeps a
+`RoomSlot` per room in the cluster:
+
+- its RDT, loaded into the slot's own arena (the primary keeps `g_DataBuffer`;
+  each secondary gets a 1 MB static arena for its RDT and its enemies' EMDs),
+  with pointers resolved exactly as `LoadRoomRdt` does;
+- its script pointers, its action table (24 x 12 + tail), its omodel/item
+  tables, its event table (8 entries);
+- its enemy range: a room's scripts address entity slots 0-15 of their
+  own, so the foreign room's entities live at 16-29 and `g_scdEnemyBase`
+  (installed with the slot's context) is added to every slot operand
+  (`enemy_set`, `enemy_pos_set`, `enemy_prop_set`, `enemy_flags_get`,
+  `sfx_3d_play`); the list stays one list, so weapons, aim, hit reactions
+  and the render loop see every enemy without change;
+- its vertical frame: `yOffset`, the `seam` value from the profile (the
+  secondary's coordinates = primary's + offset for the pair 1060/2030, 6800);
+- its identity (`stage`, `room`, `variant`).
+
+**Frames and context.** Every coordinate in the engine is kept in the
+player's room's frame. Around a foreign enemy's update
+(`RoomCluster_BeginEntity`/`EndEntity`, called from `update_entities`) that
+room's RDT and ids are installed and the entity and the player are shifted
+by the frame difference, so its collision, walk zones, reach and
+above/below tests are its own; both shifts are undone after. A full context
+(scripts, action table, object and item tables, event table, camera zones,
+arena pointer) is only installed when the player's room changes.
+
+**Secondary init.** A secondary room's init script runs once, when the
+cluster forms, in *quiet* mode: only the opcodes that build state are
+honoured (`door_set`, `room_action_set`, `item_model_set`, `omodel_set`,
+`enemy_set`, `enemy_pos_set`, `model_flag_set`, the `if`/`else`/`bit_test`
+family that gates them). Cuts, BGM, voices, events, messages and effects are
+skipped: the room is not being entered, it is being made present. Its
+enemies load their EMDs into the slot's arena; the texture banks continue
+from where the primary's stopped.
+
+**Tick.** Only the player's room runs its per-frame script, events, door
+and zone probes and room objects: the two rooms share one footprint, so a
+foreign room's zone tests against the player would fire from the wrong
+floor. A foreign room's enemies run their AI every tick (under their room,
+above); its script runs again when it becomes the player's room.
+
+**The player's room.** Crossing a portal plane (`ModernStairs_Update`) calls
+`RoomCluster_SwitchPlayer`: every coordinate shifts by the seam, the other
+room's context is installed, its sound banks, backgrounds, camera zones and
+BGM are set up as `room_set` would, the stair profile reloads for the new
+room and the camera continues. Nothing is reloaded, no entity is
+destroyed. The door transition remains the fallback for a destination
+that did not load.
+
+**Reach.** `checkAngularViewAndDistance` (EntityCommon.cpp), the gate every
+enemy's attack and chase decisions pass through, refuses a target more than
+800 units above or below the entity in modern mode. A zombie at the foot of
+the flight no longer bites or vomits on a player half-way up. (The original's
+own `ENTITY_STATUS_PLAYER_ABOVE/BELOW` bits already note the difference; they
+just never gated the attack.)
+
+**Leaving.** A normal door out of any cluster room: `BuildEnemySnap` runs for
+every slot under its context (so both floors' zombies are remembered), the
+secondary arenas are released, and the door transition proceeds as before.
+Saving is unchanged: the save stores flags, not entities.
+
+**Collision and paths.** Each enemy moves against its own room's boundaries
+and walk zones (its slot's context is installed while it updates); the
+player moves against their slot's boundaries plus the ModernStairs ramps as
+today. Enemies never cross a seam: the walk zones end at the stairs in every
+original room, as they always did.
+
+**What stays single-room.** Cameras and camera zones (the follow camera is
+free; scripted cuts use the player's room), the BGM/sound rows (the player's
+room's row; the stair pairs share their enemy banks), the Room3D mesh and
+light rig (one physical model for the cluster; the secondary's entities are
+lit by the primary's rig), and the stair profiles themselves.
+
+## Stages
+
+1. Vertical reach gate in `checkAngularViewAndDistance`: done.
+2. `RoomCluster` (src/game/RoomCluster.cpp, hooks in RoomInit, DoorSystem,
+   EntityCommon, CmdFunctions, RoomEvents, ModernStairs): done. Pitfall met:
+   a freshly read RDT's boundary groups are counts until
+   `Room_SetupCollisionCallbacks` turns them into pointers; a foreign enemy's
+   line-of-sight test read address 5 before that call was added.
+3. Harness (2026-10-30, `tests/fixtures/modern-gameplay/scenarios/cluster-east.json`, `cluster-hall.json`):
+   east wing 2F->1F with three 2F zombies and the 1F zombie all present and
+   moving through the crossing (`[gameplay-test] enemy slot=..` lines), main
+   hall 2F->1F->2F with the hall's two NPCs present throughout; one
+   `[room] set timing` per run (the scenario's own jump), none at a seam.
+   Still to review in play: the foreign floor's enemies drawn from the
+   landing, the sound banks after a crossing, scripted spawns in the room
+   the player is in.
+4. Open: retire the seam-time warm-up and prefetch for cluster seams (they
+   still serve the door fallback); door objects of the foreign room are not
+   drawn until it becomes the player's room; enemy death events trigger in
+   the player's room's event table.

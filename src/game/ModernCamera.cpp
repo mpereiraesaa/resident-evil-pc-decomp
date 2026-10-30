@@ -44,14 +44,22 @@ float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistanc
                      int which);   // 0 all, 1 shell, 2 props                                    // Room3D.cpp
 
 bool g_bModernCamera = false;   // [Game] ModernCamera
+// [Game] CameraDistance / CameraHeight / CameraFov: the exploration framing.
+// The rooms keep their original dimensions (RDT collision, enemies and door
+// zones are all in those units); the framing is what makes them read large
+// or small around the player.
+float g_modernCameraDistance = 2400.0f;
+float g_modernCameraHeight = 2700.0f;
+int   g_modernCameraFov = 57;
+int   g_modernCameraFocal = 220;
 char g_testShotName[64] = "";   // set to request one saved frame (MarniDX.cpp)
 
 namespace {
 
 const float kPi = 3.14159265358979f;
-const float kEyeHeight = 2700.0f;      // pivot at eye level (RE1 doors ~3300 tall, Chris ~2900; -Y up)
+const float& kEyeHeight = g_modernCameraHeight; // pivot at eye level (RE1 doors ~3300 tall, Chris ~2900; -Y up)
 const float kShoulder = 620.0f;        // over-the-right-shoulder offset (player sits left of centre)
-const float kDistance = 2400.0f;       // exploration boom length
+const float& kDistance = g_modernCameraDistance; // exploration boom length
 // Keep the hands and gun above/outside the near shoulder silhouette. The
 // former low, narrow view hid the weapon behind Chris's HD upper arm.
 const float kAimDistance = 1800.0f;
@@ -69,7 +77,7 @@ const float kMinPitch = -0.45f;
 const float kMaxPitch = 0.95f;
 const float kYawSpeed = 3.0f / 30.0f;  // radians per tick at full stick
 const float kPitchSpeed = 1.8f / 30.0f;
-const int   kFocal = 220;              // ~57 degrees vertical field of view
+const int&  kFocal = g_modernCameraFocal;  // 220 = ~57 degrees vertical field of view
 
 bool  s_active = false;
 bool  s_wasActive = false;
@@ -331,10 +339,11 @@ bool Allowed(void)
 // A script that holds the camera keeps its authored shots, except the wide
 // ones that frame nobody (a character this share of the frame tall, near the
 // middle, is the shot's subject; a shot whose frame is only an object's size
-// is a close-up). Those become the shoulder view behind the player, turned to
-// the line's speaker, else where a scripted walk is heading, else the other
-// characters the authored shot shows, else what it looks at. A shot is judged when it starts; a change of
-// verdict inside one shot must hold for a second. RE1_CUTSCENE_CAMERA=0 off.
+// is a close-up). Each of those becomes one static cinematic shot (below):
+// the cuts stay where the script put them, the letterbox and close-ups stay
+// authored, only the wide shots' framing changes. A shot is judged when it
+// starts; a change of verdict inside one shot must hold for a second.
+// RE1_CUTSCENE_CAMERA=0 off.
 const float kCharacterHeight = 2900.0f;
 const float kFocusShare = 0.33f;
 const float kCloseUpFrame = 3000.0f;   // world height of the authored frame at its target
@@ -349,7 +358,6 @@ unsigned int s_shotKey = 0xffffffffu;
 bool s_shotWide = false;
 int  s_shotDisagree = 0;
 bool s_shotCut = false;
-float s_cutTarget[3];
 
 bool CutsceneCameraEnabled(void)
 {
@@ -440,51 +448,7 @@ bool WideShot(const Shot& s, const Actor* actors, int n)
     return true;
 }
 
-float s_walk[2] = { 0.0f, 0.0f };      // the player's eased step per tick (x, z)
-float s_lastFeet[2] = { 0.0f, 0.0f };
-
-void Subject(const Shot& s, const Actor* actors, int n, float target[3])
-{
-    const void* speaker = LipSync::Speaker();
-    for (int i = 0; i < n; ++i) {
-        if (speaker && actors[i].key == speaker && !actors[i].player) {
-            target[0] = actors[i].feet[0]; target[1] = actors[i].feet[1] - kEyeHeight; target[2] = actors[i].feet[2];
-            return;
-        }
-    }
-    // a scripted walk: look where the player is going
-    const float step = sqrtf(s_walk[0] * s_walk[0] + s_walk[1] * s_walk[1]);
-    if (step > 12.0f) {
-        target[0] = (float)g_playerEntity.position.x + 4000.0f * s_walk[0] / step;
-        target[1] = (float)g_playerEntity.position.y - kEyeHeight;
-        target[2] = (float)g_playerEntity.position.z + 4000.0f * s_walk[1] / step;
-        return;
-    }
-    float sum[3] = { 0.0f, 0.0f, 0.0f };
-    int count = 0;
-    for (int i = 0; i < n; ++i) {
-        if (actors[i].player || FrameShare(s, actors[i]) <= 0.0f) continue;
-        sum[0] += actors[i].feet[0]; sum[1] += actors[i].feet[1] - kEyeHeight; sum[2] += actors[i].feet[2];
-        ++count;
-    }
-    if (count) {
-        for (int i = 0; i < 3; ++i) target[i] = sum[i] / (float)count;
-        return;
-    }
-    const float px = (float)g_playerEntity.position.x, pz = (float)g_playerEntity.position.z;
-    const float ex = s.to[0] - px, ez = s.to[2] - pz;
-    if (ex * ex + ez * ez > 1500.0f * 1500.0f) {
-        for (int i = 0; i < 3; ++i) target[i] = s.to[i];
-        return;
-    }
-    // the shot looks at the player: look where they face
-    const float heading = PlayerHeading();
-    target[0] = px + 4000.0f * cosf(heading);
-    target[1] = (float)g_playerEntity.position.y - kEyeHeight;
-    target[2] = pz - 4000.0f * sinf(heading);
-}
-
-// Judges the authored shot; true while the shoulder view replaces it.
+// Judges the authored shot; true while the cinematic shot replaces it.
 bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
 {
     const unsigned int key = ((unsigned int)g_stageId << 16) | ((unsigned int)g_roomId << 8) |
@@ -494,7 +458,7 @@ bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
         if (key != s_shotKey)
             dbg_printf("[modern-camera] cutscene shot stage %u room %02X camera %u: %s\n",
                        (unsigned int)g_stageId + 1, (unsigned int)g_roomId, (unsigned int)g_roomCameraId,
-                       wide ? "wide, shoulder view" : "framed, authored");
+                       wide ? "wide, cinematic shot" : "framed, authored");
         s_shotKey = key;
         s_shotWide = wide;
         s_shotDisagree = 0;
@@ -509,44 +473,66 @@ bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
     return s_shotWide;
 }
 
-// The shoulder view looking at `target`: the player's eye height, the
-// shoulder and boom pulled in by walls like the follow camera's.
-void ShoulderLook(const float target[3])
+// ---- A wide shot becomes a static cinematic shot --------------------------
+// The authored wide shots were taken from the room's corners for the
+// pre-rendered art; the characters are specks in them. The first replacement
+// was a moving shoulder view, which swung around with every turn of the
+// player's head and read as camera noise. The replacement is now one fixed
+// camera per cut, placed on the authored shot's line of sight but dollied in
+// to a medium shot of the people in it: the player, whoever the authored shot
+// shows, and the line's speaker. It holds still for the cut; the aim only
+// pans, slowly, when a subject walks out of the middle of the frame.
+const float kCineShare = 0.48f;       // a subject's height as a share of the frame
+const float kCineMinDistance = 1500.0f;
+const float kCineMaxDistance = 9000.0f;
+const float kCinePitch = 0.10f;       // radians, positive looks down
+
+struct Cine { float from[3]; bool valid; };
+Cine s_cine = {};
+float s_cineAim[3];
+
+// The people this cut is about, at chest height (-Y up).
+int CineSubjects(const Shot& s, const Actor* actors, int n, float out[][3], const float** speakerOut)
 {
-    const float head[3] = { (float)g_playerEntity.position.x,
-        (float)g_playerEntity.position.y - kEyeHeight, (float)g_playerEntity.position.z };
-    const float tx = target[0] - head[0], ty = target[1] - head[1], tz = target[2] - head[2];
-    const float yaw = atan2f(-tz, tx);
-    float pitch = atan2f(ty, sqrtf(tx * tx + tz * tz)) + 0.5f * kDefaultPitch;
-    if (pitch < -0.4f) pitch = -0.4f;
-    if (pitch > 0.5f) pitch = 0.5f;
-    const float forward[3] = { cosf(pitch) * cosf(yaw), sinf(pitch), -cosf(pitch) * sinf(yaw) };
-    const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
-    float shoulder = Room3D_Raycast(head, right, kShoulder + kWallMargin, 1) - kWallMargin;
-    if (shoulder < 0) shoulder = 0;
-    if (shoulder > kShoulder) shoulder = kShoulder;
-    float pivot[3];
-    for (int i = 0; i < 3; ++i) pivot[i] = head[i] + right[i] * shoulder;
-    const float back[3] = { -forward[0], -forward[1], -forward[2] };
-    float distance = Room3D_Raycast(pivot, back, kDistance + kWallMargin, 1) - kWallMargin;
-    if (distance < kMinDistance) distance = kMinDistance;
-    if (distance > kDistance) distance = kDistance;
-    for (int i = 0; i < 3; ++i) {
-        s_from[i] = pivot[i] + back[i] * distance;
-        s_to[i] = target[i];
+    const void* speaker = LipSync::Speaker();
+    int count = 0;
+    *speakerOut = NULL;
+    for (int i = 0; i < n && count < 32; ++i) {
+        const bool talking = speaker && actors[i].key == speaker;
+        if (!actors[i].player && !talking && FrameShare(s, actors[i]) <= 0.0f) continue;
+        out[count][0] = actors[i].feet[0];
+        out[count][1] = actors[i].feet[1] - 0.62f * kCharacterHeight;
+        out[count][2] = actors[i].feet[2];
+        if (talking) *speakerOut = out[count];
+        ++count;
     }
-    // furniture between the camera and the player is cut by the near plane
-    s_wallClip = 0.0f;
-    float dir[3] = { s_from[0] - pivot[0], s_from[1] - pivot[1], s_from[2] - pivot[2] };
+    return count;
+}
+
+// Where the shot looks: the group's middle, pulled halfway to the speaker.
+void CineAim(const float (*subjects)[3], int n, const float* speaker, float aim[3])
+{
+    aim[0] = aim[1] = aim[2] = 0.0f;
+    if (n <= 0) return;
+    for (int i = 0; i < n; ++i) for (int k = 0; k < 3; ++k) aim[k] += subjects[i][k] / (float)n;
+    if (speaker) for (int k = 0; k < 3; ++k) aim[k] = 0.5f * (aim[k] + speaker[k]);
+}
+
+void ApplyCine(void)
+{
+    float dir[3] = { s_cine.from[0] - s_cineAim[0], s_cine.from[1] - s_cineAim[1], s_cine.from[2] - s_cineAim[2] };
     const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    // furniture between the camera and the subjects is cut by the near plane
+    s_wallClip = 0.0f;
     if (len > 1.0f) {
         for (int i = 0; i < 3; ++i) dir[i] /= len;
-        const float hit = Room3D_Raycast(pivot, dir, len, 2);
+        const float hit = Room3D_Raycast(s_cineAim, dir, len, 2);
         if (hit < len) s_wallClip = len - hit + kWallMargin;
         if (s_wallClip > len - 200.0f) s_wallClip = len - 200.0f;
         if (s_wallClip < 0.0f) s_wallClip = 0.0f;
     }
-    s_distance = distance;
+    for (int i = 0; i < 3; ++i) { s_from[i] = s_cine.from[i]; s_to[i] = s_cineAim[i]; }
+    s_distance = len;
     s_valid = true;
     int cam[8] = { (int)lroundf(s_from[0]), (int)lroundf(s_from[1]), (int)lroundf(s_from[2]),
         (int)lroundf(s_to[0]), (int)lroundf(s_to[1]), (int)lroundf(s_to[2]), 0, 0 };
@@ -554,35 +540,90 @@ void ShoulderLook(const float target[3])
     MatrixToCamera((MATRIX*)cam);
 }
 
+// Place the cut's camera: on the authored line of sight, dollied in until
+// the subjects fill the frame, pulled back out of walls, level with a slight
+// downward tilt. The authored direction is tried first, then its neighbours.
+void PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim[3])
+{
+    float f[3] = { s.to[0] - s.from[0], 0.0f, s.to[2] - s.from[2] };
+    float fl = sqrtf(f[0] * f[0] + f[2] * f[2]);
+    if (fl < 1.0f) { const float h = PlayerHeading(); f[0] = cosf(h); f[2] = -sinf(h); fl = 1.0f; }
+    f[0] /= fl; f[2] /= fl;
+    const float base = atan2f(-f[2], f[0]);
+    float bestFrom[3] = { aim[0], aim[1], aim[2] }, bestScore = -1.0f;
+    const float offsets[5] = { 0.0f, 0.45f, -0.45f, 0.9f, -0.9f };
+    for (int o = 0; o < 5; ++o) {
+        const float yaw = base + offsets[o];
+        const float fw[3] = { cosf(yaw), 0.0f, -sinf(yaw) };
+        const float right[3] = { -sinf(yaw), 0.0f, -cosf(yaw) };
+        // the group's extent across and along the view
+        float minR = 0.0f, maxR = 0.0f, minD = 0.0f;
+        for (int i = 0; i < n; ++i) {
+            const float ox = subjects[i][0] - aim[0], oz = subjects[i][2] - aim[2];
+            const float r = ox * right[0] + oz * right[2], d = ox * fw[0] + oz * fw[2];
+            if (i == 0 || r < minR) minR = r;
+            if (i == 0 || r > maxR) maxR = r;
+            if (i == 0 || d < minD) minD = d;
+        }
+        float want = (float)kFocal * kCharacterHeight / (240.0f * kCineShare);
+        const float across = (float)kFocal * (maxR - minR + 1400.0f) / (320.0f * 0.8f);
+        if (across > want) want = across;
+        want -= minD;                        // the nearest subject sets the distance
+        if (want < kCineMinDistance) want = kCineMinDistance;
+        if (want > kCineMaxDistance) want = kCineMaxDistance;
+        const float back[3] = { -fw[0], 0.0f, -fw[2] };
+        const float clear = Room3D_Raycast(aim, back, want + kWallMargin, 1) - kWallMargin;
+        float distance = clear < want ? clear : want;
+        if (distance < kCineMinDistance) distance = kCineMinDistance;
+        const float score = distance / want - 0.12f * fabsf(offsets[o]);   // prefer the authored angle
+        if (score > bestScore) {
+            bestScore = score;
+            bestFrom[0] = aim[0] + back[0] * distance;
+            bestFrom[1] = aim[1] - distance * tanf(kCinePitch);   // -Y up: a little above the chest line
+            bestFrom[2] = aim[2] + back[2] * distance;
+        }
+        if (bestScore >= 0.999f) break;
+    }
+    for (int i = 0; i < 3; ++i) { s_cine.from[i] = bestFrom[i]; s_cineAim[i] = aim[i]; }
+    s_cine.valid = true;
+    dbg_printf("[modern-camera] cinematic shot from=(%.0f,%.0f,%.0f) aim=(%.0f,%.0f,%.0f) subjects=%d\n",
+               bestFrom[0], bestFrom[1], bestFrom[2], aim[0], aim[1], aim[2], n);
+}
+
 // One tick of the cutscene camera; false when the authored shot stays.
 bool UpdateCutscene(void)
 {
     Shot shot;
     Actor actors[32];
-    if (!Scripted() || !AuthoredShot(&shot)) return false;
+    if (!Scripted() || !AuthoredShot(&shot)) { s_cine.valid = false; return false; }
     const int n = Actors(actors, 32);
-    const float feet[2] = { (float)g_playerEntity.position.x, (float)g_playerEntity.position.z };
-    if (!s_cutsceneWas) s_walk[0] = s_walk[1] = 0.0f;
-    else
-        for (int i = 0; i < 2; ++i) s_walk[i] += 0.2f * ((feet[i] - s_lastFeet[i]) - s_walk[i]);
-    s_lastFeet[0] = feet[0]; s_lastFeet[1] = feet[1];
-    if (!CutsceneShoulder(shot, actors, n)) return false;
-    float target[3];
-    Subject(shot, actors, n, target);
-    if (s_shotCut || !s_cutsceneWas) {
-        for (int i = 0; i < 3; ++i) s_cutTarget[i] = target[i];
+    if (!CutsceneShoulder(shot, actors, n)) { s_cine.valid = false; return false; }
+    float subjects[32][3];
+    const float* speaker = NULL;
+    const int count = CineSubjects(shot, actors, n, subjects, &speaker);
+    float aim[3];
+    CineAim(subjects, count, speaker, aim);
+    if (s_shotCut || !s_cutsceneWas || !s_cine.valid) {
+        PlaceCine(shot, subjects, count, aim);
         s_shotCut = false;
     } else {
-        for (int i = 0; i < 3; ++i) s_cutTarget[i] += (target[i] - s_cutTarget[i]) * 0.12f;
+        // a subject has left the middle of the frame: pan, slowly
+        Shot view = { { s_cine.from[0], s_cine.from[1], s_cine.from[2] },
+                      { s_cineAim[0], s_cineAim[1], s_cineAim[2] }, (float)kFocal };
+        float p[3];
+        bool pan = !Project(view, aim, p) || fabsf(p[0]) > 56.0f || fabsf(p[1]) > 48.0f;
+        for (int i = 0; i < count && !pan; ++i)
+            pan = !Project(view, subjects[i], p) || fabsf(p[0]) > 140.0f || fabsf(p[1]) > 105.0f;
+        if (pan) for (int i = 0; i < 3; ++i) s_cineAim[i] += (aim[i] - s_cineAim[i]) * 0.05f;
     }
-    ShoulderLook(s_cutTarget);
+    ApplyCine();
     return true;
 }
 
 } // namespace
 
 bool ModernCamera_Active(void) { return s_active; }
-// Port addition: the shoulder view is standing in for a wide cutscene shot
+// Port addition: a cinematic shot is standing in for a wide cutscene shot
 // (the player is not in control: no aiming, no stair guidance).
 bool ModernCamera_Cutscene(void) { return s_cutscene; }
 // Port-only: room loading needs the configured mode while door rendering has
@@ -652,7 +693,7 @@ void ModernCamera_Update(void)
                    (g_main_state_flags & MSF_CAMERA_LOCK) ? 1 : 0,
                    (unsigned int)g_main_state_flags);
     s_active = Allowed();
-    // a wide shot of a scripted scene: the shoulder view stands in for it
+    // a wide shot of a scripted scene: a cinematic shot stands in for it
     const bool wasCutscene = s_cutsceneWas;
     s_cutscene = !s_active && UpdateCutscene();
     s_cutsceneWas = s_cutscene;

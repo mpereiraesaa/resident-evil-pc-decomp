@@ -1,10 +1,47 @@
 [
- {"command":"control"},
- {"command":"player 17046 0 24800 1024"},
- {"keys":[[38,100,22000]],"after":1},
- {"command":"inspect","current":true,"after":5},
- {"command":"capture","current":true,"after":1},
- {"command":"inspect","current":true,"after":5},
- {"command":"capture","current":true,"after":1},
- {"after":15,"keys":[]}
+ {
+  "command": "control"
+ },
+ {
+  "command": "player 9500 0 24900 0"
+ },
+ {
+  "keys": [
+   [
+    38,
+    100,
+    9000
+   ]
+  ],
+  "after": 1
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 10
+ },
+ {
+  "command": "turn 1024",
+  "current": true
+ },
+ {
+  "keys": [
+   [
+    38,
+    100,
+    14000
+   ]
+  ],
+  "after": 0.5
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 15
+ },
+ {
+  "command": "capture",
+  "current": true,
+  "after": 1
+ }
 ]

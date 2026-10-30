@@ -1,6 +1,7 @@
 // RoomEvents.cpp - SCD room event system (decompiled from Ghidra)
 // Implements room_events_check and all direct dependencies.
 #include "../Globals.h"
+#include "RoomCluster.h"
 #include "../DebugPrint.h"
 #include "dc/Items.h"    // lockpick item id the DC moved to 0x0D
 #include <cstring>
@@ -110,10 +111,40 @@ static void scd_event_cmd_init(void)
 // opcode faults at address 0 instead. Report which opcode and where, because a NULL
 // call here means the SCD stream itself is wrong (stale pointer, unloaded room, or a
 // desynced instruction pointer) - the opcode is a symptom, not the cause.
+// Port-only quiet mode (RoomCluster.cpp): the init script of a room that is
+// made present beside the player's keeps what builds the room (doors, zones,
+// items, objects, enemies, flag writes and the tests that gate them) and
+// skips what belongs to entering it: cuts, sounds, voices, events, warps,
+// effects and the tests on the player. Widths follow tools/mine_room_scd.py.
+static const unsigned char kScdQuietWidth[0x51] = {
+    0,1,1,1,3,3,3,5, 3,1,1,3,25,17,1,7,
+    1,1,9,3,3,1,1,9, 25,3,1,21,5,1,3,27,
+    13,13,3,1,3,3,0,1, 5,1,11,3,1,1,0,3,
+    11,3,3,1,1,3,3,3, 3,1,3,5,5,11,1,5,
+    15,3,3,3,1,1,1,13, 1,1,1,1,3,1,3,1,
+    1 };
+static bool ScdQuietKeeps(unsigned char op)
+{
+    switch (op) {
+    case 0x00: case 0x01: case 0x02: case 0x03: case 0x04: case 0x05: case 0x06: case 0x07: case 0x08:
+    case 0x0c: case 0x0d: case 0x0e: case 0x10: case 0x11: case 0x12: case 0x13:
+    case 0x18: case 0x19: case 0x1a: case 0x1b: case 0x1d: case 0x1f: case 0x21: case 0x22:
+    case 0x28: case 0x30: case 0x31: case 0x32: case 0x35: case 0x36: case 0x39: case 0x3b:
+    case 0x41: case 0x47: case 0x4c: case 0x4f: case 0x50:
+        return true;
+    default:
+        return false;
+    }
+}
 static int scd_dispatch(const char* site)
 {
     typedef int (*ScdCmdFunc)(void);
     unsigned char op = *g_ScdOpcodes;
+    if (g_scdQuiet && op < sizeof(kScdQuietWidth) && !ScdQuietKeeps(op)) {
+        g_ScdOpcodes += 1u + kScdQuietWidth[op];
+        // a skipped test on the player reads as false
+        return (op == 0x38 || op == 0x3c || op == 0x3f) ? 0 : 1;
+    }
     void* fn = script_command_funcs_table[op];
     if (fn == nullptr) {
         dbg_printf("[scd] NULL command 0x%02X at %s (g_ScdOpcodes=%p) - aborting stream\n",

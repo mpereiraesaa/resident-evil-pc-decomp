@@ -1,4 +1,5 @@
 #include "ModernStairs.h"
+#include "RoomCluster.h"
 #include <chrono>
 // ============================================================================
 // DoorSystem.cpp - the 3D door-opening transition (0x004443c0..0x00444763)
@@ -1294,6 +1295,42 @@ static void FUN_00442180(void) { }
 // 0x40 gap that precedes the table in the original's .bss. Neither is safe to
 // reproduce here (see the .bss adjacency note in the docs), so both are clamped.
 // ============================================================================
+// Port-only: the snapshot pass over one slot range, for a cluster room
+// (RoomCluster.cpp) whose id and frame are installed by the caller. Leaves
+// g_enemy_count alone.
+void BuildEnemySnapRange(int first, int limit)
+{
+    g_pSavedEnemyState = g_savedEnemyStates;
+    for (int i = first; i < 30 && i < first + limit; ++i) {
+        ENTITY = &g_EnemiesList[i];
+        if (!(ENTITY->status_flags & 1) && ENTITY->health >= 0) continue;
+        int slotIdx = (int)(g_pSavedEnemyState - g_savedEnemyStates);
+        while (slotIdx < 16 && g_savedEnemyStates[slotIdx].valid != 0) slotIdx++;
+        if (slotIdx >= 16) break;
+        g_pSavedEnemyState = &g_savedEnemyStates[slotIdx];
+        SavedEnemyState* slot = g_pSavedEnemyState;
+        bool store;
+        if (ENTITY->health < 0) {
+            slot->statusFlags = 0;
+            store = ((char)ENTITY->death_event_id == -1);
+        } else {
+            slot->statusFlags = (unsigned char)(ENTITY->status_flags & 0x0F);
+            store = true;
+        }
+        if (store && (char)ENTITY->pad_160[1] >= 0) {
+            slot->behaviorFlags = ENTITY->behavior_flags;
+            slot->roomId        = g_roomId;
+            slot->enemyType     = ENTITY->pad_160[1];
+            *(unsigned int*)&slot->pad_04[0] = (unsigned int)ENTITY->state;
+            slot->posX  = (short)ENTITY->scaMatrixData.localMatrix.t[0];
+            slot->posY  = (short)ENTITY->scaMatrixData.localMatrix.t[1];
+            slot->posZ  = (short)ENTITY->scaMatrixData.localMatrix.t[2];
+            slot->angle = (unsigned short)ENTITY->angle;
+            slot->valid = 5;
+        }
+    }
+}
+
 static void BuildEnemySnap(void)
 {
     const unsigned char* record = (const unsigned char*)g_pendingDoorRecord;
@@ -1521,11 +1558,16 @@ void room_transition_load(void)
     // +5 variants; armed by room scripts / save data, never by ported code). A
     // stage change needs the heavier init_room, which re-points the stage data
     // and BGM tables first.
+    double snapMs=0,setMs=0;
     if ((flags & 0x80) == 0) {
+        const auto snapStart=Clock::now();
+        RoomCluster_BeforeDoor();   // Port-only: every cluster room's enemies, each in its own frame
         BuildEnemySnap();
+        snapMs=sinceMs(snapStart);
         g_AttractMode_RoomCameraId = g_roomId;
         g_scaPoolPtr = g_scaPoolBase;
         g_roomId = (unsigned char)(g_nextRoomDest & 0x1f);
+        const auto setStart=Clock::now();
 
         if (g_nextRoomDest < 0x20) {
             dbg_printf("[roomtrans] loading same-stage room %u (stage %u)\n",
@@ -1540,6 +1582,7 @@ void room_transition_load(void)
                        (unsigned int)g_stageId, (unsigned int)g_roomId);
             init_room();
         }
+        setMs=sinceMs(setStart);
     }
 
     g_AttractModeIdleTimer = 1;
@@ -1576,8 +1619,8 @@ void room_transition_load(void)
     SndCompactAsync();
     FUN_00442180();
     phase(7);
-    dbg_printf("[roomtrans] timing: sfx=%.1f room=%.1f wait=%.1f camera=%.1f bg=%.1f sprites+arrival=%.1f bgm=%.1f snd=%.1f total=%.1f ms\n",
-        phaseMs[0],phaseMs[1],phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],sinceMs(transitionStart));
+    dbg_printf("[roomtrans] timing: sfx=%.1f room=%.1f (snap=%.1f set=%.1f) wait=%.1f camera=%.1f bg=%.1f sprites+arrival=%.1f bgm=%.1f snd=%.1f total=%.1f ms\n",
+        phaseMs[0],phaseMs[1],snapMs,setMs,phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],sinceMs(transitionStart));
 
     g_AttractModeIdleTimer = 0;
     g_roomTransitionBusy   = 0;

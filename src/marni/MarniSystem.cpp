@@ -23,7 +23,9 @@
 #include "../system/AssetPath.h"
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <new>
+#include <vector>
 
 // Verify the struct size is exactly what the original binary expects.
 // operator_new(0x21DC) in InitializeMarniSystem must match sizeof.
@@ -411,6 +413,21 @@ BOOL MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
     crc = ~crc;
     if (crc == 0) return FALSE;
     const bool auditHd = dbg_verbose();
+    // Port-only cache of decoded pages by content hash. A zombie's or the
+    // player's skin is decoded again on every room load (a 1024x1024 WebP
+    // each), and that sat inside a walked stair seam's frame hold.
+    struct CachedPage { int width, height; std::vector<BYTE> pixels; };
+    static std::map<DWORD, CachedPage> s_hdPages;
+    const auto cached = s_hdPages.find(crc);
+    if (cached != s_hdPages.end()) {
+        if (cached->second.pixels.empty()) return FALSE;
+        *outPixels = (BYTE*)malloc(cached->second.pixels.size());
+        if (*outPixels == NULL) return FALSE;
+        memcpy(*outPixels, cached->second.pixels.data(), cached->second.pixels.size());
+        *outWidth = cached->second.width;
+        *outHeight = cached->second.height;
+        return TRUE;
+    }
 
     static const char* categories[] = { "misc", "skin2", "skin" };
     for (int category = 0; category < 3; category++) {
@@ -451,6 +468,9 @@ BOOL MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
         plat_webp_free(rgba);
         *outWidth = imageWidth;
         *outHeight = imageHeight;
+        if (s_hdPages.size() < 64)
+            s_hdPages[crc] = { imageWidth, imageHeight,
+                               std::vector<BYTE>(*outPixels, *outPixels + (size_t)imageWidth * imageHeight * 4) };
         char message[768];
         sprintf_s(message, sizeof(message),
                   "[hd] %s pixels: %s (%dx%d, logical %dx%d)\n",
@@ -465,6 +485,7 @@ BOOL MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
     if (auditHd)
         fprintf(stderr, "RE1_HD_TEXTURE_AUDIT: %08X miss %dx%d\n",
                 crc, width, height);
+    if (s_hdPages.size() < 64) s_hdPages[crc] = { 0, 0, {} };   // no page: skip the probes next time
     return FALSE;
 }
 

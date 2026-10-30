@@ -1,5 +1,6 @@
 // RoomInit.cpp - Room initialization (decompiled from Ghidra)
 #include "../Globals.h"
+#include "RoomCluster.h"
 #include "../marni/MarniSystem.h"
 #include "../marni/PSXTexture.h"
 #include "FileLoader.h"
@@ -352,16 +353,17 @@ void room_set(void)
 {
     Entity* pPrevEntity;
     unsigned int i;
+    // Port-only timing of the loader's phases (debug log).
+    using Clock=std::chrono::steady_clock;
+    const auto setStart=Clock::now();auto phaseStart=setStart;double phaseMs[13]={0};
+    auto phase=[&](int k){const auto now=Clock::now();phaseMs[k]+=std::chrono::duration<double,std::milli>(now-phaseStart).count();phaseStart=now;};
     RoomObjectMesh_BeginLoad(); // expire room tickets before teardown can yield
+    phase(12);
 
     // 0x00477720: g_AttractModeIdleTimer = 1
     g_AttractModeIdleTimer = 1;
 
     printf("room_set start\n");
-    // Port-only timing of the loader's phases (debug log).
-    using Clock=std::chrono::steady_clock;
-    const auto setStart=Clock::now();auto phaseStart=setStart;double phaseMs[12]={0};
-    auto phase=[&](int k){const auto now=Clock::now();phaseMs[k]+=std::chrono::duration<double,std::milli>(now-phaseStart).count();phaseStart=now;};
 
     // Delete secondary texture sets 0x17-0x1d
     delete_texture_set_secondary(0x1d);
@@ -728,9 +730,12 @@ void room_set(void)
 
     object_delete_00442170(0xd);
     phase(11);
-    dbg_printf("[room] set timing: teardown+character=%.1f rdt=%.1f collision=%.1f enemysnd=%.1f effspr=%.1f initscd=%.1f events=%.1f enemies=%.1f texbank=%.1f bg=%.1f masks=%.1f camera=%.1f total=%.1f ms\n",
-        phaseMs[0],phaseMs[1],phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],phaseMs[8],phaseMs[9],phaseMs[10],phaseMs[11],
+    dbg_printf("[room] set timing: tickets=%.1f teardown+character=%.1f rdt=%.1f collision=%.1f enemysnd=%.1f effspr=%.1f initscd=%.1f events=%.1f enemies=%.1f texbank=%.1f bg=%.1f masks=%.1f camera=%.1f total=%.1f ms\n",
+        phaseMs[12],phaseMs[0],phaseMs[1],phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],phaseMs[8],phaseMs[9],phaseMs[10],phaseMs[11],
         std::chrono::duration<double,std::milli>(Clock::now()-setStart).count());
+
+    // Port-only: the room across a walked stair runs beside this one.
+    RoomCluster_OnRoomSet();
 
     g_AttractModeIdleTimer = 0;
 

@@ -29,7 +29,8 @@ def main():
     for key in list(env):
         if key.startswith('DXVK_STATE_CACHE'): env.pop(key)
     os.environ.update(env)
-    os.environ['WINEPREFIX'] = str(ROOT / 'build/wine9-prefix')
+    # RE1_WINEPREFIX: a copy of build/wine9-prefix, so a scenario can run beside a live play session.
+    os.environ['WINEPREFIX'] = os.environ.get('RE1_WINEPREFIX') or str(ROOT / 'build/wine9-prefix')
     steps = json.loads(Path(scenario).read_text()) if scenario.endswith('.json') else json.loads(scenario)
     driver = Driver(steps, stage, room)
     mods = ROOT / 'build/room3d-playtest/mods'

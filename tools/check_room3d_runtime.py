@@ -247,6 +247,20 @@ def install_room_fixture(mesh, mod, mesh_name):
 
 
 @bounded_game_sessions
+def display_block():
+    """[Display] keys for the scenario's config.ini. RE1_SCENARIO_DISPLAY="Width=1920;SMAA=1;..."
+    overrides or adds keys, so a scenario can run with the player's own display settings."""
+    keys = [('FullScreen', '0'), ('Width', '854'), ('Height', '480'), ('BitDepth', '32'), ('VSync', '1')]
+    for item in os.environ.get('RE1_SCENARIO_DISPLAY', '').split(';'):
+        if '=' not in item:
+            continue
+        name, value = item.split('=', 1)
+        keys = [(k, value if k == name.strip() else v) for k, v in keys]
+        if name.strip() not in dict(keys):
+            keys.append((name.strip(), value))
+    return ''.join(f'{k}={v}\n' for k, v in keys)
+
+
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
         extra_mods=(), hold_until=None, extra_env=None, gameplay_driver=None, modern_camera=False):
     """Load `mesh` for (stage, target_room) through the debug menu.
@@ -278,7 +292,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
     # Further mod roots (an HD background pack, ...) rank after the mesh mod.
     mods = ";".join(["mods"] + ["Z:" + str(Path(m).resolve()).replace("/", "\\") for m in extra_mods])
     (output / "config.ini").write_text(
-        f"[Display]\nFullScreen=0\nWidth=854\nHeight=480\nBitDepth=32\nVSync=1\n[Assets]\nPath={asset_win}\nVersion=USA\nMods={mods}\n[Save]\nPath=saves\n[Game]\nMode=OG\nSkipUnskippableFmv=1\nSkipDoorAnimations=1\nModernCamera={int(modern_camera)}\n[Debug]\nEnableDebug=1\n"
+        f"[Display]\n{display_block()}[Assets]\nPath={asset_win}\nVersion=USA\nMods={mods}\n[Save]\nPath=saves\n[Game]\nMode=OG\nSkipUnskippableFmv=1\nSkipDoorAnimations=1\nModernCamera={int(modern_camera)}\n{os.environ.get('RE1_SCENARIO_GAME', '').replace(';', chr(10))}\n[Debug]\nEnableDebug=1\n"
     )
     keys = [
         (13, 1000, 150),

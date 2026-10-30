@@ -479,6 +479,11 @@ extern bool          g_bAlternateControls;     // [Input] AlternateControls
 // Port-only preference; no original address or game-init wipe membership.
 extern bool          g_bInvertCameraX;         // [Input] InvertCameraX
 extern bool          g_bModernCamera;          // [Game] ModernCamera (ModernCamera.cpp)
+extern float         g_modernCameraDistance;   // [Game] CameraDistance (ModernCamera.cpp)
+extern float         g_modernCameraHeight;     // [Game] CameraHeight
+extern int           g_modernCameraFov;        // [Game] CameraFov, vertical degrees
+extern int           g_modernCameraFocal;      // derived 240-line focal length
+extern float         g_roomHeightScale;        // [Game] RoomHeightScale percent / 100 (Room3D.cpp)
 // Port-added 16:9 presentation. Gameplay uses a vertically panned crop while
 // standalone screens and menus retain their authored 4:3 proportions.
 extern bool          g_bWidescreen;            // [Display] Widescreen

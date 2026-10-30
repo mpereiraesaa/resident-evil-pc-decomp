@@ -19,7 +19,9 @@ extern bool ModernCamera_Enabled(void);
 extern void ModernCamera_Update(void);
 extern void ModernCamera_ContinueSharedModel(void);
 extern bool Room3D_AssetMeshFingerprint(unsigned int, unsigned int, unsigned int, unsigned int*);
-extern bool Room3D_PrefetchRoom(unsigned int, unsigned int, unsigned int, int, int, int);
+extern bool Room3D_PrefetchRoom(unsigned int, unsigned int, unsigned int, int, const int*, int);
+extern void EntityMesh_WarmRoom(unsigned int, unsigned int, unsigned int); // Port-only: refine the room's enemy models off the seam.
+extern bool RoomCluster_SwitchPlayer(unsigned int, unsigned int, unsigned int, float); // Port-only: the room runs beside this one.
 extern void Room3D_StagePrepareGpu(void);
 extern bool Room3D_FindWalkFloor(float, float, float, float*); // Port-only mesh support.
 extern void Room3D_PreserveStairTextures(bool);
@@ -28,8 +30,12 @@ extern int door_try_enter(unsigned char* entry);
 namespace {
 using namespace ModernGeometry;
 struct Ramp { Vec3 a,b; float width; };
-struct Portal { int slot; Vec3 position; float radius; };
-struct Destination { int slot; unsigned int stage,room,variant,fingerprint; int camera,arrivalX,arrivalZ; };
+// A portal with an exit direction is a plane across its flight: the room is
+// left when the player steps through it that way, never when approaching
+// from the other side. Without one (no arrival, or no sloped ramp near it)
+// the old spherical trigger applies.
+struct Portal { int slot; Vec3 position; float radius; Vec3 exit={0,0,0}; float lateral=0; bool directional=false; };
+struct Destination { int slot; unsigned int stage,room,variant,fingerprint; int camera; int arrivals[32]; int arrivalCount; bool warmed; };
 struct Arrival { int slot; Vec3 position; int heading; bool relative; };
 // Port-only runtime state; reset on room/character changes, never serialized.
 std::vector<Ramp> s_ramps;
@@ -44,15 +50,53 @@ int s_cooldown=0;
 bool s_entering=false;
 const unsigned char* s_transitionRecord=NULL;
 bool s_transitionAccepted=false;
+bool s_afterSeam=false; // the next room profile loads right after a walked seam
 Vec3 s_previousPosition={0,0,0};
 bool s_previousValid=false;
 bool Enabled() { return ModernCamera_Active() && !ModernCamera_Cutscene(); }
+// Port-only. The destination owns the flight: a room's portals sit at both
+// ends of its stairs and fire only when crossed towards the destination,
+// which the arrival's vertical offset names (a higher destination exits
+// uphill). The nearest sloped ramp gives the flight's direction there.
+void OrientPortals() {
+    for (Portal& p:s_portals) {
+        p.directional=false;
+        bool hasOffset=false;float offset=0;
+        for (const Arrival& a:s_arrivals) if (a.slot==p.slot) {
+            offset=a.relative?a.position.y:a.position.y-p.position.y;hasOffset=true;break;
+        }
+        if (!hasOffset || std::fabs(offset)<1) continue;
+        const Ramp* nearest=NULL;float best=1e9f;
+        for (const Ramp& r:s_ramps) {
+            if (std::fabs(r.b.y-r.a.y)<1) continue;
+            Vec3 along={r.b.x-r.a.x,0,r.b.z-r.a.z};const float length=Length(along);
+            Vec3 axis=along*(1/length);
+            Vec3 d={p.position.x-r.a.x,0,p.position.z-r.a.z};
+            const float t=std::fmax(0.0f,std::fmin(length,Dot(d,axis)));
+            const float y=r.a.y+(r.b.y-r.a.y)*(t/length);
+            Vec3 q={r.a.x+axis.x*t,0,r.a.z+axis.z*t};
+            const float distance=Length(Vec3{p.position.x-q.x,0,p.position.z-q.z})+std::fabs(p.position.y-y);
+            if (distance<best) {best=distance;nearest=&r;}
+        }
+        if (!nearest || best>2000) continue;
+        Vec3 along={nearest->b.x-nearest->a.x,0,nearest->b.z-nearest->a.z};
+        Vec3 uphill=along*(1/Length(along));
+        if (nearest->b.y>nearest->a.y) uphill=uphill*-1.0f; // -Y is up
+        p.exit=offset>0?uphill:uphill*-1.0f;
+        p.lateral=std::fmax(nearest->width,p.radius);
+        p.directional=true;
+    }
+}
 void Load() {
     int stage=(int)room_file_stage();
     int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;
     int key=(g_stageId<<16)|(g_roomId<<8)|variant;
     if (key==s_roomKey) return;
-    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_destinations.clear();s_prefetchTick=0;s_cooldown=30;s_previousValid=false;
+    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_destinations.clear();s_prefetchTick=0;s_previousValid=false;
+    // A door entry settles for a second before a crossing can trigger. After
+    // a walked seam the player stands on the home side of the destination's
+    // matching portal and may turn straight back; that must cross again.
+    s_cooldown=s_afterSeam?2:30;s_afterSeam=false;
     char relative[128],resolved[520],normalized[520];
     snprintf(relative,sizeof(relative),GAME_DATA_ROOT "Stage%X/room%X%02X%d.stairs",stage+1,stage+1,g_roomId,variant);
     const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
@@ -115,7 +159,15 @@ void Load() {
         return;
     }
     if (version>=3) {
-        bool valid=destinations.size()==s_portals.size();
+        // One flight can carry a portal at each end (the room owns neither
+        // end when the destination owns the flight); both share one slot.
+        unsigned int slots=0;
+        for (size_t i=0;i<s_portals.size();++i) {
+            bool seen=false;
+            for (size_t j=0;j<i && !seen;++j) seen=s_portals[j].slot==s_portals[i].slot;
+            if (!seen) ++slots;
+        }
+        bool valid=destinations.size()==slots;
         for (const Portal& portal:s_portals) {
             unsigned int matches=0;
             for (const Destination& d:destinations) if (d.slot==portal.slot) {
@@ -132,40 +184,59 @@ void Load() {
                 if (arrivals!=1) valid=false;
             }
         }
-        if (version==4 && s_arrivals.size()!=s_portals.size()) valid=false;
+        if (version==4 && s_arrivals.size()!=slots) valid=false;
         if (!valid) {
             s_ramps.clear();s_portals.clear();s_arrivals.clear();
             dbg_printf("[modern-stairs] destination revision mismatch stage=%d room=%02X; original stairs retained\n",stage+1,g_roomId);
             return;
         }
     }
+    OrientPortals();
     dbg_printf("[modern-stairs] loaded stage=%d room=%02X ramps=%u portals=%u\n",stage+1,g_roomId,(unsigned)s_ramps.size(),(unsigned)s_portals.size());
     // Port-only: the rooms behind the stairs are parsed ahead of time, so the
     // walked seam installs a prepared room instead of reading 25 MB mid-step.
     if (version>=3) {
         s_destinations=destinations;
         for (Destination& d:s_destinations) {
-            // The arrival camera from the door record, for its HD background.
-            d.camera=-1;d.arrivalX=-1;d.arrivalZ=-1;
+            // The arrival cameras, for their HD backgrounds: the door record's
+            // camera, an authored absolute arrival, or (a relative seam) the
+            // spot in front of each of this slot's portals.
+            d.camera=-1;d.arrivalCount=0;d.warmed=false;
             const unsigned char* entry=g_RoomActionTable+d.slot*12;
             if (d.slot>=0 && d.slot<(int)(sizeof(g_RoomActionTable)/12) && entry<=(const unsigned char*)g_RoomActionTail && entry[0]==1) {
                 const unsigned char* record=*(const unsigned char* const*)(entry+8);
-                if (record) {
-                    d.camera=record[0x0B]&0x3f;
-                    d.arrivalX=*(const unsigned short*)(record+0x0E);
-                    d.arrivalZ=*(const unsigned short*)(record+0x12);
+                if (record) d.camera=record[0x0B]&0x3f;
+            }
+            bool relative=false;
+            for (const Arrival& a:s_arrivals) if (a.slot==d.slot) {
+                relative=a.relative;
+                if (!a.relative) {d.arrivals[0]=(int)a.position.x;d.arrivals[1]=(int)a.position.z;d.arrivalCount=1;}
+            }
+            if (relative) {
+                d.camera=-1; // the record's camera frames its own arrival, not the seam's
+                // The original cuts are pairwise (from one camera to another),
+                // so the arrival camera is a guess: sample the plane and the
+                // first steps beyond it, and let the worker decode each camera.
+                for (const Portal& p:s_portals) if (p.slot==d.slot) {
+                    for (float ahead:{0.0f,250.0f,700.0f}) {
+                        if (d.arrivalCount>=16) break;
+                        const Vec3 spot=p.position+p.exit*ahead;
+                        d.arrivals[d.arrivalCount*2]=(int)spot.x;d.arrivals[d.arrivalCount*2+1]=(int)spot.z;++d.arrivalCount;
+                    }
                 }
             }
-            for (const Arrival& a:s_arrivals) if (a.slot==d.slot && !a.relative) {d.arrivalX=(int)a.position.x;d.arrivalZ=(int)a.position.z;}
         }
     }
 }
 void PrefetchDestinations() {
     if (s_destinations.empty()) return;
     Room3D_StagePrepareGpu();
+    // The rooms' enemy models: refined on a worker as soon as the door
+    // delivers the player here, so the seam finds them cached.
+    for (Destination& d:s_destinations) if (!d.warmed) {d.warmed=true;EntityMesh_WarmRoom(d.stage,d.room,d.variant);}
     // Retry every second: a worker still busy with another room refuses once.
     if (s_prefetchTick++%30!=0) return;
-    for (const Destination& d:s_destinations) Room3D_PrefetchRoom(d.stage,d.room,d.variant,d.camera,d.arrivalX,d.arrivalZ);
+    for (const Destination& d:s_destinations) Room3D_PrefetchRoom(d.stage,d.room,d.variant,d.camera,d.arrivals,d.arrivalCount);
 }
 // The exit spans its whole authored corridor. A spherical trigger misses
 // players walking along a wide stair's rail, even after reaching the landing.
@@ -240,7 +311,24 @@ Vec3 ShellStep(Vec3 from,Vec3 to,float radius) {
     const float ray[3]={direction.x,direction.y,direction.z};
     for (float height:heights) for (const auto& offset:offsets) {
         const float origin[3]={from.x+offset[0]*radius,from.y-height,from.z+offset[1]*radius};
+        // A perimeter point already behind a surface cannot block: the ramp
+        // clip can leave the body overlapping a rail or newel post, and from
+        // inside that post every ray hits its back face within a few units,
+        // pinning the player there. The centre's own rays still keep the
+        // centre itself out of the shell; a penetrating point only slides out.
+        if (offset[0]!=0 || offset[1]!=0) {
+            const float centre[3]={from.x,from.y-height,from.z};
+            const float outward[3]={offset[0],0,offset[1]};
+            if (ShellRay(centre,outward,radius,from.y)<radius) continue;
+        }
         const float hit=ShellRay(origin,ray,length,from.y);
+        if (offset[0]==0 && offset[1]==0 && hit<8.0f) {
+            // The centre itself inside a solid (a newel post's cap at the
+            // top of a landing): faces a few units away in both directions
+            // along the move. Let the player walk out rather than pin them.
+            const float back[3]={-ray[0],-ray[1],-ray[2]};
+            if (ShellRay(origin,back,8.0f,from.y)<8.0f) continue;
+        }
         // Raycast ignores hits <=1 unit; leave a skin beyond that tolerance
         // so the next frame cannot start on the other side of the wall.
         if (hit<length) allowed=std::fmin(allowed,std::fmax(0.0f,hit-4.0f));
@@ -356,6 +444,19 @@ bool ModernStairs_SuppressDoor(unsigned char* entry) {
     for (const Portal& p:s_portals) if (p.slot==slot) return true;
     return false;
 }
+// Port-only accessors for RoomCluster: the rooms behind this room's flights
+// and the seam into each (dy: destination frame = this frame + dy).
+void ModernStairs_EnsureLoaded(void) { if (ModernCamera_Enabled()) Load(); }
+int ModernStairs_DestinationCount(void) { return (int)s_destinations.size(); }
+bool ModernStairs_Destination(int index,unsigned int* stage,unsigned int* room,unsigned int* variant,float* dy) {
+    if (index<0 || index>=(int)s_destinations.size()) return false;
+    const Destination& d=s_destinations[(size_t)index];
+    for (const Arrival& a:s_arrivals) if (a.slot==d.slot && a.relative) {
+        *stage=d.stage;*room=d.room;*variant=d.variant;*dy=a.position.y;
+        return true;
+    }
+    return false;   // an absolute arrival is not one physical model
+}
 bool ModernStairs_SkipTransitionAnimation(const unsigned char* record) {
     bool skip=record==s_transitionRecord;
     s_transitionRecord=NULL;
@@ -410,10 +511,21 @@ void ModernStairs_Update(void) {
     // Do not transition merely by standing at an arrival; require movement.
     if (!(g_PlayerDpadHeld&0xf)) return;
     for (const Portal& p:s_portals) {
-        float distance=PortalDistance(p,pos);
-        if (distance>p.radius) continue;
-        // Turning or walking away inside the trigger must not change rooms.
-        if (!hadPrevious || distance>=PortalDistance(p,previous)-0.1f) continue;
+        if (p.directional) {
+            // Stepping through the plane towards the destination, within the
+            // flight's width and storey. Arriving from the other room places
+            // the player just short of this plane; turning back crosses it.
+            const Vec3 side={-p.exit.z,0,p.exit.x};
+            const Vec3 d=pos-p.position;
+            if (!hadPrevious || std::fabs(Dot(d,side))>p.lateral || std::fabs(d.y)>650) continue;
+            const float now=Dot(d,p.exit),before=Dot(previous-p.position,p.exit);
+            if (now<0 || now>p.radius || now<=before+0.1f) continue;
+        } else {
+            float distance=PortalDistance(p,pos);
+            if (distance>p.radius) continue;
+            // Turning or walking away inside the trigger must not change rooms.
+            if (!hadPrevious || distance>=PortalDistance(p,previous)-0.1f) continue;
+        }
         unsigned char* entry=g_RoomActionTable+p.slot*12;
         if (entry>(unsigned char*)g_RoomActionTail || entry[0]!=1 || !(entry[1]&1)) continue;
         unsigned char* record=*(unsigned char**)(entry+8);
@@ -435,6 +547,22 @@ void ModernStairs_Update(void) {
         }
         s_entering=true;s_transitionRecord=record;s_transitionAccepted=false;s_cooldown=30;
         dbg_printf("[modern-stairs] crossing stage=%u room=%02X slot=%d position=(%.0f,%.0f,%.0f)\n",g_stageId+1,g_roomId,p.slot,pos.x,pos.y,pos.z);
+        // Port-only: the room behind this flight already runs beside this
+        // one (docs/STAIR_CLUSTERS.md): step into it in place.
+        if (s_hasPendingArrival && s_pendingArrival.relative) {
+            const Destination* destination=NULL;
+            for (const Destination& d:s_destinations) if (d.slot==p.slot) destination=&d;
+            if (destination && RoomCluster_SwitchPlayer(destination->stage,destination->room,destination->variant,s_pendingArrival.position.y-pos.y)) {
+                s_entering=false;s_transitionRecord=NULL;s_hasPendingArrival=false;
+                s_afterSeam=true;s_roomKey=-1;
+                Load();
+                ModernCamera_ContinueSharedModel();
+                ModernCamera_Update();
+                dbg_printf("[modern-stairs] seamless arrival (cluster) stage=%u room=%02X position=(%d,%d,%d)\n",g_stageId+1,g_roomId,
+                    g_playerEntity.scaMatrixData.localMatrix.t[0],g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2]);
+                return;
+            }
+        }
         door_try_enter(entry); // original lock checks and room lifecycle
         s_entering=false;
         if (s_transitionAccepted && g_openMenuFlag==1 && (unsigned char*)g_pendingDoorRecord==record) {
@@ -461,7 +589,7 @@ void ModernStairs_Update(void) {
             g_ScreenAccessReady=screenReady;
             g_ScreenAccessCountdown=screenCountdown;
             s_transitionRecord=NULL;s_transitionAccepted=false;s_hasPendingArrival=false;
-            s_previousValid=false;s_cooldown=30;
+            s_previousValid=false;s_cooldown=2;s_afterSeam=true;
             dbg_printf("[modern-stairs] seamless arrival stage=%u room=%02X position=(%d,%d,%d)\n",g_stageId+1,g_roomId,
                 g_playerEntity.scaMatrixData.localMatrix.t[0],g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2]);
         } else {s_transitionRecord=NULL;s_transitionAccepted=false;s_hasPendingArrival=false;}

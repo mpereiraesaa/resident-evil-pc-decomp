@@ -18,6 +18,14 @@
 #include <vector>
 #include <memory>
 #include <new>
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <deque>
+#include <mutex>
+#include <thread>
+#include "../system/AssetPath.h"
+#include "../platform/platform.h"
 
 // Optional geometry pass over the Marni viewport buffers. Register the EMD
 // allocation after LoadEntityEMD (0x00462370); animations and source data stay
@@ -324,63 +332,83 @@ static void ApplyEntityTmdDelta(CMarniDirect3DTMD* object,
 // authored detail can be attached to the original rigid animation joint.
 // Validate the entire file and allocate every new buffer before touching the
 // source model, so a corrupt or incompatible replacement cannot erase a part.
+// Port-only: a .r1mesh is parsed once and kept; every later load of the same
+// part (the same enemy in another room, a walked stair seam) copies it from
+// memory, and the stair warm-up can read it ahead of the seam. A missing
+// file is remembered as such. Safe on the warm-up thread.
+namespace {
+struct ReplacementPart { std::vector<float> vertices; std::vector<WORD> indices; unsigned int vertexCount = 0, triangleCount = 0; };
+struct ReplacementMesh { bool present = false, valid = false; unsigned int elements = 0, totalVertices = 0, totalTriangles = 0; std::array<ReplacementPart, 16> parts; };
+std::mutex s_replacementLock;
+std::map<std::string, std::shared_ptr<ReplacementMesh> > s_replacements;
+
+std::shared_ptr<ReplacementMesh> LoadReplacementMesh(const char* filename)
+{
+    {
+        std::lock_guard<std::mutex> hold(s_replacementLock);
+        const auto it = s_replacements.find(filename);
+        if (it != s_replacements.end()) return it->second;
+    }
+    std::shared_ptr<ReplacementMesh> mesh(new ReplacementMesh());
+    try {
+        std::unique_ptr<FILE, int(*)(FILE*)> file(fopen(filename, "rb"), fclose);
+        FILE* in = file.get();
+        if (in != NULL) {
+            mesh->present = true;
+            char magic[8];
+            unsigned int hash = 0, fileElements = 0;
+            bool valid = fread(magic, 1, sizeof(magic), in) == sizeof(magic) &&
+                memcmp(magic, "R1MESH01", 8) == 0 &&
+                fread(&hash, sizeof(hash), 1, in) == 1 &&   // authoring id, not checked
+                fread(&fileElements, sizeof(fileElements), 1, in) == 1 &&
+                fileElements > 0 && fileElements <= 16;
+            for (unsigned int e = 0; valid && e < fileElements; ++e) {
+                ReplacementPart& part = mesh->parts[e];
+                valid = fread(&part.vertexCount, sizeof(part.vertexCount), 1, in) == 1 &&
+                        fread(&part.triangleCount, sizeof(part.triangleCount), 1, in) == 1 &&
+                        part.vertexCount <= 65535u && part.triangleCount <= 131072u &&
+                        mesh->totalVertices <= 524288u - part.vertexCount &&
+                        mesh->totalTriangles <= 524288u - part.triangleCount &&
+                        ((part.vertexCount == 0 && part.triangleCount == 0) ||
+                         (part.vertexCount >= 3 && part.triangleCount >= 1));
+                if (!valid) break;
+                mesh->totalVertices += part.vertexCount;
+                mesh->totalTriangles += part.triangleCount;
+                if (part.vertexCount == 0) continue;
+                part.vertices.resize((size_t)part.vertexCount * 11);
+                part.indices.resize((size_t)part.triangleCount * 3);
+                valid = fread(part.vertices.data(), 11 * sizeof(float), part.vertexCount, in) == part.vertexCount &&
+                        fread(part.indices.data(), 3 * sizeof(WORD), part.triangleCount, in) == part.triangleCount;
+                for (size_t i = 0; valid && i < part.vertices.size(); ++i) valid = std::isfinite(part.vertices[i]);
+                for (size_t i = 0; valid && i < part.indices.size(); ++i) valid = part.indices[i] < part.vertexCount;
+            }
+            if (valid) valid = mesh->totalTriangles > 0 && fgetc(in) == EOF;
+            mesh->valid = valid;
+            mesh->elements = fileElements;
+        }
+    } catch (const std::bad_alloc&) {
+        mesh->valid = false;
+    }
+    if (!mesh->valid) { mesh->parts = std::array<ReplacementPart, 16>(); }
+    std::lock_guard<std::mutex> hold(s_replacementLock);
+    if (s_replacements.size() < 4096) s_replacements[filename] = mesh;
+    return mesh;
+}
+}
+
 static bool ApplyTmdReplacementFile(CMarniDirect3DTMD* object, const char* filename) try
 {
-    std::unique_ptr<FILE, int(*)(FILE*)> file(fopen(filename, "rb"), fclose);
-    FILE* in = file.get();
-    if (in == NULL) return false;
-
+    const std::shared_ptr<ReplacementMesh> mesh = LoadReplacementMesh(filename);
+    if (!mesh->present) return false;
     BYTE* slot = (BYTE*)object;
     const int elementCount = *(int*)(slot + 0x4C0);
-    char magic[8];
-    unsigned int hash = 0, fileElements = 0;
-    bool valid = elementCount > 0 && elementCount <= 16 &&
-        fread(magic, 1, sizeof(magic), in) == sizeof(magic) &&
-        memcmp(magic, "R1MESH01", 8) == 0 &&
-        fread(&hash, sizeof(hash), 1, in) == 1 &&   // authoring id, not checked
-        fread(&fileElements, sizeof(fileElements), 1, in) == 1 &&
-        fileElements == (unsigned int)elementCount;
-
-    struct ElementData {
-        std::vector<float> vertices;
-        std::vector<WORD> indices;
-        unsigned int vertexCount;
-        unsigned int triangleCount;
-    };
-    std::array<ElementData, 16> data;
-    unsigned int totalVertices = 0, totalTriangles = 0;
+    bool valid = mesh->valid && elementCount > 0 && elementCount <= 16 && mesh->elements == (unsigned int)elementCount;
     for (int e = 0; valid && e < elementCount; ++e) {
-        unsigned int vertexCount = 0, triangleCount = 0;
-        CMarniViewport2* original = (CMarniViewport2*)(slot + e * 0x4C);
-        valid = fread(&vertexCount, sizeof(vertexCount), 1, in) == 1 &&
-                fread(&triangleCount, sizeof(triangleCount), 1, in) == 1 &&
-                vertexCount <= 65535u && triangleCount <= 131072u &&
-                totalVertices <= 524288u - vertexCount &&
-                totalTriangles <= 524288u - triangleCount &&
-                ((vertexCount == 0 && triangleCount == 0 &&
-                  original->m_pVertexBuffer == NULL) ||
-                 (vertexCount >= 3 && triangleCount >= 1 &&
-                  original->m_pVertexBuffer != NULL &&
-                  original->m_pIndexBuffer != NULL));
-        if (!valid) break;
-        data[e].vertexCount = vertexCount;
-        data[e].triangleCount = triangleCount;
-        totalVertices += vertexCount;
-        totalTriangles += triangleCount;
-        if (vertexCount == 0) continue;
-        data[e].vertices.resize((size_t)vertexCount * 11);
-        data[e].indices.resize((size_t)triangleCount * 3);
-        valid = fread(data[e].vertices.data(), 11 * sizeof(float),
-                      vertexCount, in) == vertexCount &&
-                fread(data[e].indices.data(), 3 * sizeof(WORD),
-                      triangleCount, in) == triangleCount;
-        for (size_t i = 0; valid && i < data[e].vertices.size(); ++i)
-            valid = std::isfinite(data[e].vertices[i]);
-        for (size_t i = 0; valid && i < data[e].indices.size(); ++i)
-            valid = data[e].indices[i] < vertexCount;
+        const ReplacementPart& part = mesh->parts[e];
+        const CMarniViewport2* original = (const CMarniViewport2*)(slot + e * 0x4C);
+        valid = (part.vertexCount == 0 && original->m_pVertexBuffer == NULL) ||
+                (part.vertexCount >= 3 && original->m_pVertexBuffer != NULL && original->m_pIndexBuffer != NULL);
     }
-    if (valid) valid = totalTriangles > 0 && fgetc(in) == EOF;
-    file.reset();
     if (!valid) {
         fprintf(stderr, "RE1_ENTITY_MESH_REPLACE: rejected %s (source or format mismatch)\n",
                 filename);
@@ -389,21 +417,19 @@ static bool ApplyTmdReplacementFile(CMarniDirect3DTMD* object, const char* filen
 
     std::array<CMarniViewport2, 16> replacements;
     for (int e = 0; e < elementCount; ++e) {
-        if (data[e].vertexCount == 0) continue;
+        const ReplacementPart& part = mesh->parts[e];
+        if (part.vertexCount == 0) continue;
         CMarniViewport2& replacement = replacements[e];
-        if (!replacement.CreateWork((int)data[e].vertexCount,
-                                    (int)data[e].triangleCount, 3)) {
+        if (!replacement.CreateWork((int)part.vertexCount, (int)part.triangleCount, 3)) {
             fprintf(stderr, "RE1_ENTITY_MESH_REPLACE: allocation failed %s\n",
                     filename);
             return false;
         }
-        memcpy(replacement.m_pVertexBuffer, data[e].vertices.data(),
-               data[e].vertices.size() * sizeof(float));
-        memcpy(replacement.m_pIndexBuffer, data[e].indices.data(),
-               data[e].indices.size() * sizeof(WORD));
+        memcpy(replacement.m_pVertexBuffer, part.vertices.data(), part.vertices.size() * sizeof(float));
+        memcpy(replacement.m_pIndexBuffer, part.indices.data(), part.indices.size() * sizeof(WORD));
     }
     for (int e = 0; e < elementCount; ++e) {
-        if (data[e].vertexCount == 0) continue;
+        if (mesh->parts[e].vertexCount == 0) continue;
         CMarniViewport2* elem = (CMarniViewport2*)(slot + e * 0x4C);
         CMarniViewport2& replacement = replacements[e];
         elem->Release();
@@ -422,7 +448,7 @@ static bool ApplyTmdReplacementFile(CMarniDirect3DTMD* object, const char* filen
         replacement.m_bHasBuffers = 0;
     }
     fprintf(stderr, "RE1_ENTITY_MESH_REPLACE: applied %s (%u vertices, %u triangles)\n",
-            filename, totalVertices, totalTriangles);
+            filename, mesh->totalVertices, mesh->totalTriangles);
     return true;
 }
 catch (const std::bad_alloc&) {
@@ -430,24 +456,38 @@ catch (const std::bad_alloc&) {
     return false;
 }
 
-static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
-                                      const EntityMeshSource& source,
-                                      unsigned int sourceOffset)
+// The .r1mesh for an EMD part: <RE1_HD_MODELS_DIR>/<stem>_<offset>.r1mesh,
+// stem = the EMD's basename without extension, offset = the part's TMD
+// object entry within the file. Empty when the HD set is off.
+static bool ReplacementFilename(const char* emdPath, unsigned int sourceOffset, char* filename, size_t size)
 {
     const char* hdSetting = getenv("RE1_HD_MODELS");
     if (hdSetting && strcmp(hdSetting, "0") == 0) return false;
     const char* directory = getenv("RE1_HD_MODELS_DIR");
     if (directory == NULL || directory[0] == 0) return false;
-    const char* base = strrchr(source.path.c_str(), '/');
-    base = base ? base + 1 : source.path.c_str();
+    const char* base = strrchr(emdPath, '/');
+    base = base ? base + 1 : emdPath;
     size_t length = strlen(base);
     if (length >= 4 && (strcmp(base + length - 4, ".emd") == 0 ||
                         strcmp(base + length - 4, ".emw") == 0)) length -= 4;
+    const int pathLength = snprintf(filename, size, "%s/%.*s_%08x.r1mesh", directory, (int)length, base, sourceOffset);
+    return pathLength >= 0 && pathLength < (int)size;
+}
+
+// A part the HD set replaces: its refinement would be thrown away.
+static bool ReplacementAvailable(const EntityMeshSource& source, unsigned int sourceOffset)
+{
     char filename[1024];
-    const int pathLength = snprintf(filename, sizeof(filename),
-                                    "%s/%.*s_%08x.r1mesh", directory,
-                                    (int)length, base, sourceOffset);
-    if (pathLength < 0 || pathLength >= (int)sizeof(filename)) return false;
+    return ReplacementFilename(source.path.c_str(), sourceOffset, filename, sizeof(filename)) &&
+           LoadReplacementMesh(filename)->valid;
+}
+
+static bool ApplyEntityTmdReplacement(CMarniDirect3DTMD* object,
+                                      const EntityMeshSource& source,
+                                      unsigned int sourceOffset)
+{
+    char filename[1024];
+    if (!ReplacementFilename(source.path.c_str(), sourceOffset, filename, sizeof(filename))) return false;
     return ApplyTmdReplacementFile(object, filename);
 }
 
@@ -510,6 +550,40 @@ static ChrisMeshVertex ChrisMidpoint(const ChrisMeshVertex& a,
     return m;
 }
 
+// Port-only cache of the refinement by its input: the same zombie or
+// player part is refined again on every room load (two passes, each
+// building position maps), which was the bulk of a room's enemy phase
+// and sat inside a walked stair seam's frame. The output buffers are
+// a pure function of the elements' vertices and indices and the flags.
+// The stair warm-up below fills it from a worker thread, under the lock.
+namespace {
+struct RefinedPart { std::vector<float> vertices; int triangles = 0; };
+struct RefinedObject { std::vector<RefinedPart> parts; int originalPolygons = 0, refinedTriangles = 0; };
+std::map<unsigned long long, RefinedObject> s_refined;
+std::mutex s_refinedLock;
+unsigned long long RefinedKey(const BYTE* slot, int elementCount, bool loopSmoothing, bool chris)
+{
+    unsigned long long key = 1469598103934665603ull;
+    auto mix = [&](const void* bytes, size_t size) {
+        const unsigned char* b = (const unsigned char*)bytes;
+        for (size_t i = 0; i < size; ++i) { key ^= b[i]; key *= 1099511628211ull; }
+    };
+    const int flags = (loopSmoothing ? 1 : 0) | (chris ? 2 : 0);
+    mix(&flags, sizeof(flags)); mix(&elementCount, sizeof(elementCount));
+    for (int e = 0; e < elementCount; e++) {
+        const CMarniViewport2* elem = (const CMarniViewport2*)(slot + e * 0x4C);
+        const int n = (int)elem->m_primitiveType, lists = (int)elem->m_listCount, verts = (int)elem->m_vertexCount;
+        mix(&n, sizeof(n)); mix(&lists, sizeof(lists)); mix(&verts, sizeof(verts));
+        if (!elem->m_pVertexBuffer || !elem->m_pIndexBuffer || (n != 3 && n != 4)) continue;
+        mix(elem->m_pVertexBuffer, (size_t)verts * 11 * sizeof(float));
+        mix(elem->m_pIndexBuffer, (size_t)lists * n * sizeof(WORD));
+    }
+    return key;
+}
+}
+
+static int s_lastStoreBank = -1, s_lastStoreTexRef = 0;   // the last PSXObject_Store's inputs (trace)
+static unsigned int s_lastSourceOffset = 0;               // the part being refined (trace)
 static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
                             bool chris)
 {
@@ -520,6 +594,46 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
     BYTE* slot = (BYTE*)object;
     const int elementCount = *(int*)(slot + 0x4C0);
     if (elementCount <= 0 || elementCount > 16) return;
+
+    const unsigned long long key = RefinedKey(slot, elementCount, loopSmoothing, chris);
+    auto install = [&](CMarniViewport2* elem, CMarniViewport2& refined) {
+        elem->Release();
+        elem->m_pVertexBuffer = refined.m_pVertexBuffer;
+        elem->m_pIndexBuffer = refined.m_pIndexBuffer;
+        elem->m_bHasBuffers = refined.m_bHasBuffers;
+        elem->m_flag10 = refined.m_flag10;
+        elem->m_flag18 = refined.m_flag18;
+        elem->m_vertexCount = refined.m_vertexCount;
+        elem->m_vertexCapacity = refined.m_vertexCapacity;
+        elem->m_listCount = refined.m_listCount;
+        elem->m_listCapacity = refined.m_listCapacity;
+        elem->m_primitiveType = refined.m_primitiveType;
+        refined.m_pVertexBuffer = NULL;
+        refined.m_pIndexBuffer = NULL;
+        refined.m_bHasBuffers = 0;
+    };
+    std::unique_lock<std::mutex> hold(s_refinedLock);
+    const auto cached = s_refined.find(key);
+    if (cached != s_refined.end() && (int)cached->second.parts.size() == elementCount) {
+        for (int e = 0; e < elementCount; e++) {
+            const RefinedPart& part = cached->second.parts[e];
+            if (part.triangles == 0) continue;
+            CMarniViewport2* elem = (CMarniViewport2*)(slot + e * 0x4C);
+            CMarniViewport2 refined;
+            if (!refined.CreateWork(part.triangles * 12, part.triangles * 4, 3)) continue;
+            memcpy(refined.m_pVertexBuffer, part.vertices.data(), part.vertices.size() * sizeof(float));
+            WORD* dstIndices = (WORD*)refined.m_pIndexBuffer;
+            for (int i = 0; i < part.triangles * 12; ++i) dstIndices[i] = (WORD)i;
+            install(elem, refined);
+        }
+        fprintf(stderr, "RE1_ENTITY_MESH: %d polygons -> %d curved triangles, %d elements (cached)\n",
+                cached->second.originalPolygons, cached->second.refinedTriangles, elementCount);
+        return;
+    }
+    hold.unlock();
+    dbg_printf("[entity-mesh] refine miss key=%016llx elements=%d loop=%d offset=%08x bank=%d texref=%d\n", key, elementCount, loopSmoothing ? 1 : 0, s_lastSourceOffset, s_lastStoreBank, s_lastStoreTexRef);
+    RefinedObject entry;
+    entry.parts.resize((size_t)elementCount);
 
     std::vector<ChrisMeshTriangle> triangles;
     std::map<ChrisMeshPosition, std::vector<ChrisMeshNormal> > normals;
@@ -757,23 +871,230 @@ static void RefineEntityTmd(CMarniDirect3DTMD* object, bool loopSmoothing,
             }
             refinedTriangles += 4;
         }
-        elem->Release();
-        elem->m_pVertexBuffer = refined.m_pVertexBuffer;
-        elem->m_pIndexBuffer = refined.m_pIndexBuffer;
-        elem->m_bHasBuffers = refined.m_bHasBuffers;
-        elem->m_flag10 = refined.m_flag10;
-        elem->m_flag18 = refined.m_flag18;
-        elem->m_vertexCount = refined.m_vertexCount;
-        elem->m_vertexCapacity = refined.m_vertexCapacity;
-        elem->m_listCount = refined.m_listCount;
-        elem->m_listCapacity = refined.m_listCapacity;
-        elem->m_primitiveType = refined.m_primitiveType;
-        refined.m_pVertexBuffer = NULL;
-        refined.m_pIndexBuffer = NULL;
-        refined.m_bHasBuffers = 0;
+        entry.parts[(size_t)e].vertices.assign(dst, dst + (size_t)out * 11);
+        entry.parts[(size_t)e].triangles = count;
+        install(elem, refined);
     }
+    entry.originalPolygons = originalPolygons;
+    entry.refinedTriangles = refinedTriangles;
+    hold.lock();
+    if (s_refined.size() < 512) s_refined[key] = std::move(entry);
+    hold.unlock();
     fprintf(stderr, "RE1_ENTITY_MESH: %d polygons -> %d curved triangles, %d elements\n",
             originalPolygons, refinedTriangles, elementCount);
+}
+
+// ============================================================================
+// Port-only: refine a stair destination's enemy models before the seam.
+//
+// A walked stair seam loads the destination room inside one frame, and its
+// first meeting with an enemy model paid both refinement passes there
+// (about 85 ms). The stair profile names the rooms behind each flight, so
+// once a door delivers the player into a stair room this worker reads those
+// rooms' RDT init scripts, finds their enemy_set spawns, converts each
+// model's TMD parts exactly as CreateTmdObjectInternal will (PSXObject_Store
+// on the file's own header, the TIM's pixel width as the UV divisor) and
+// runs both passes into the cache above. The texture bank the room loader
+// will hand the model is not known here and a part's UV base depends on it,
+// so every bank the loader can assign is tried and only distinct
+// conversions are refined. A miss costs nothing but the old in-frame build.
+// ============================================================================
+extern const char* EntityEmdPathFor(unsigned char entity_id, int emdBlock);
+void EntityMesh_ScanInitScdEnemies(const unsigned char* rdt, size_t size, std::vector<int>* ids);
+namespace {
+// Operand bytes after each init-script opcode (tools/mine_room_scd.py CMDS).
+const unsigned char kScdOperandBytes[0x51] = {
+    0,1,1,1,3,3,3,5, 3,1,1,3,25,17,1,7,
+    1,1,9,3,3,1,1,9, 25,3,1,21,5,1,3,27,
+    13,13,3,1,3,3,0,1, 5,1,11,3,1,1,0,3,
+    11,3,3,1,1,3,3,3, 3,1,3,5,5,11,1,5,
+    15,3,3,3,1,1,1,13, 1,1,1,1,3,1,3,1,
+    1 };
+bool ReadWholeFile(const std::string& path, std::vector<unsigned char>* out)
+{
+    FILE* file = fopen(path.c_str(), "rb");
+    if (!file) return false;
+    bool ok = false;
+    if (fseek(file, 0, SEEK_END) == 0) {
+        const long length = ftell(file);
+        if (length > 0 && length < 16 * 1024 * 1024 && fseek(file, 0, SEEK_SET) == 0) {
+            out->resize((size_t)length);
+            ok = fread(out->data(), 1, out->size(), file) == out->size();
+        }
+    }
+    fclose(file);
+    return ok;
+}
+// The pixel width PSXTexture::Store records for a TIM (its UV divisor).
+int TimPixelWidth(const unsigned char* tim, size_t size)
+{
+    if (size < 20) return 0;
+    unsigned int flags = 0; memcpy(&flags, tim + 4, 4);
+    size_t image = 8;
+    if (flags & 8) {
+        unsigned int clutDims = 0; memcpy(&clutDims, tim + 16, 4);
+        image = 20 + (size_t)(clutDims & 0xFFFF) * (clutDims >> 16) * 2;
+    }
+    if (image + 12 > size) return 0;
+    unsigned int dims = 0; memcpy(&dims, tim + image + 8, 4);
+    const int words = (int)(dims & 0xFFFF);
+    switch (flags & 7) { case 0: return words * 4; case 1: return words * 2; case 2: return words; default: return 0; }
+}
+struct WarmStats { int models = 0, parts = 0, refined = 0, replaced = 0; };
+void WarmEmd(const std::string& path, const std::string& tablePath, WarmStats* stats)
+{
+    std::vector<unsigned char> file;
+    if (!ReadWholeFile(path, &file) || file.size() < 0x40) return;
+    const size_t n = file.size() & ~(size_t)3;
+    unsigned int dir[5]; memcpy(dir, file.data() + n - 0x14, sizeof(dir));
+    const size_t tmd = dir[3] & ~3u, tim = dir[4] & ~3u;
+    if (tmd + 12 > n || tim + 20 > n) return;
+    const int texW = TimPixelWidth(file.data() + tim, n - tim);
+    int* header = (int*)(file.data() + tmd);
+    if (texW <= 0 || header[2] <= 0 || header[2] > 64 || tmd + 12 + (size_t)header[2] * 28 > n) return;
+    // An EMD's TMD chunk starts with its byte size, not the 0x41 magic the
+    // parser insists on; CreateTmdObjectInternal patches it in the same way
+    // (on this private copy, so the offset-mode header stays the file's).
+    header[0] = 0x41;
+    ++stats->models;
+    // The room loader patches every textured primitive's palette and page
+    // words by the bank and page it assigns the model (ProcessTmdTextures
+    // mode 2), and the parser's U base depends on the patched word against
+    // the bank it is handed; both advance with the models loaded before.
+    // Convert under every pair the loader can produce and refine only the
+    // distinct results (one or two per part).
+    const int nobj = header[2];
+    std::vector<unsigned char> patched;
+    for (int object = 0; object < nobj; ++object) {
+        // the HD set's part: read it now, and skip the refine it replaces
+        char replacement[1024];
+        if (ReplacementFilename(tablePath.c_str(), (unsigned int)(tmd + 12 + (size_t)object * 28), replacement, sizeof(replacement)) &&
+            LoadReplacementMesh(replacement)->valid) { ++stats->replaced; continue; }
+        std::set<unsigned long long> seen;
+        for (int bank = 6; bank <= 14; ++bank) {
+            for (int page = 7; page <= 16; ++page) {
+                patched.assign(file.begin() + (long)tmd, file.end());
+                int* hdr = (int*)patched.data();
+                const int* entry = hdr + 3 + object * 7;
+                unsigned int* pkt = (unsigned int*)(patched.data() + (((unsigned int)entry[4] + 0xC) & ~3u));
+                const unsigned int* limit = (const unsigned int*)(patched.data() + patched.size() - 16);
+                for (int i = entry[5]; i > 0 && pkt < limit; --i) {
+                    if (pkt[0] & 0x4000000u) { pkt[2] += (unsigned int)bank << 16; pkt[1] += (unsigned int)page << 22; }
+                    pkt += ((pkt[0] >> 8) & 0xff) + 1;
+                }
+                for (int store = bank; store <= bank + 1; ++store) {
+                    std::vector<unsigned char> slot(0x1594, 0);
+                    BYTE* raw = slot.data();
+                    auto release = [&]() { for (int e = 0; e < 16; ++e) ((CMarniViewport2*)(raw + e * 0x4C))->Release(); };
+                    const int count = PSXObject_Store((CMarniDirect3DTMD*)raw, hdr, object, store, texW) ? *(int*)(raw + 0x4C0) : 0;
+                    if (count <= 0 || count > 16) { release(); continue; }
+                    const unsigned long long key = RefinedKey(raw, count, true, false);
+                    if (!seen.insert(key).second) { release(); continue; }
+                    ++stats->parts;
+                    bool cached;
+                    { std::lock_guard<std::mutex> hold(s_refinedLock); cached = s_refined.count(key) != 0; }
+                    dbg_printf("[entity-warm] %s object %d offset=%08x bank %d page %d store %d key=%016llx%s\n", tablePath.c_str(), object,
+                               (unsigned)(tmd + 12 + (size_t)object * 28), bank, page, store, key, cached ? " (cached)" : "");
+                    if (!cached) {
+                        RefineEntityTmd((CMarniDirect3DTMD*)raw, true, false);
+                        RefineEntityTmd((CMarniDirect3DTMD*)raw, false, false);
+                        ++stats->refined;
+                    }
+                    release();
+                }
+            }
+        }
+    }
+}
+struct WarmJob { unsigned int stage = 0, room = 0, variant = 0; std::string rdtPath; std::vector<std::string> emdByEntityId, emdTableByEntityId; };
+std::deque<WarmJob> s_warmQueue;
+std::mutex s_warmLock;
+bool s_warmRunning = false;
+std::thread* s_warmThread = NULL;   // never destroyed: a joinable thread at exit would terminate
+std::set<unsigned int> s_warmedRooms;
+void WarmWorker()
+{
+    for (;;) {
+        WarmJob job;
+        {
+            std::lock_guard<std::mutex> hold(s_warmLock);
+            if (s_warmQueue.empty()) { s_warmRunning = false; return; }
+            job = s_warmQueue.front();
+            s_warmQueue.pop_front();
+        }
+        const auto start = std::chrono::steady_clock::now();
+        std::vector<unsigned char> rdt;
+        std::vector<int> ids;
+        if (ReadWholeFile(job.rdtPath, &rdt)) EntityMesh_ScanInitScdEnemies(rdt.data(), rdt.size(), &ids);
+        WarmStats stats;
+        std::set<std::string> done;
+        for (size_t i = 0; i < ids.size(); ++i) {
+            const size_t entity = (size_t)ids[i] + 4;
+            if (entity >= job.emdByEntityId.size() || job.emdByEntityId[entity].empty() ||
+                !done.insert(job.emdByEntityId[entity]).second) continue;
+            WarmEmd(job.emdByEntityId[entity], job.emdTableByEntityId[entity], &stats);
+        }
+        dbg_printf("[entity-warm] stage=%u room=%02X: %u spawn(s), %d model(s), %d part(s), %d refined, %d replaced in %.1f ms\n",
+                   job.stage, job.room, (unsigned)ids.size(), stats.models, stats.parts, stats.refined, stats.replaced,
+                   std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+    }
+}
+}
+
+// The enemy ids an RDT's init script spawns (enemy_set, opcode 0x1B), in
+// first-seen order. Pure; the unit tests feed it a synthetic script.
+void EntityMesh_ScanInitScdEnemies(const unsigned char* rdt, size_t size, std::vector<int>* ids)
+{
+    if (!rdt || !ids || size < 0x64) return;
+    unsigned int off = 0; memcpy(&off, rdt + 0x60, 4);
+    while ((size_t)off + 2 <= size) {
+        unsigned short block = 0; memcpy(&block, rdt + off, 2);
+        if (block < 2) break;
+        size_t q = (size_t)off + 2, end = (size_t)off + block;
+        if (end > size) end = size;
+        while (q < end) {
+            const unsigned char op = rdt[q];
+            if (op >= sizeof(kScdOperandBytes)) break;
+            if (op == 0x1B && q + 1 < end && std::find(ids->begin(), ids->end(), (int)rdt[q + 1]) == ids->end())
+                ids->push_back((int)rdt[q + 1]);
+            q += 1u + kScdOperandBytes[op];
+        }
+        off = (unsigned int)end;
+    }
+}
+
+// Queue a room's enemy models for refinement on the worker (once per room
+// and player block per session). Stage is 1-based, as the stair profiles
+// write it. Reads the game globals, so main thread only.
+void EntityMesh_WarmRoom(unsigned int stage, unsigned int room, unsigned int variant)
+{
+    const char* hd = getenv("RE1_HD_MODELS");
+    if (!hd || strcmp(hd, "1") != 0 || stage < 1 || stage > 7 || room >= 32 || variant > 1) return;
+    const int block = g_playerEntity.id & 1;
+    const unsigned int key = (stage << 16) | (room << 8) | (variant << 1) | (unsigned int)block;
+    if (!s_warmedRooms.insert(key).second) return;
+    WarmJob job;
+    job.stage = stage; job.room = room; job.variant = variant;
+    char relative[300], resolved[520], normalized[520];
+    snprintf(relative, sizeof(relative), GAME_DATA_ROOT "stage%x/room%x%02x%d.rdt", stage, stage, room, variant);
+    const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+    job.rdtPath = plat_normalize_path(path, normalized, sizeof(normalized));
+    job.emdByEntityId.resize(53);
+    job.emdTableByEntityId.resize(53);
+    for (unsigned int entity = 4; entity < 53; ++entity) {
+        const char* emd = EntityEmdPathFor((unsigned char)entity, block);
+        if (!emd) continue;
+        job.emdTableByEntityId[entity] = emd;
+        snprintf(relative, sizeof(relative), "%s%s", GAME_DATA_ROOT, emd);
+        path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+        job.emdByEntityId[entity] = plat_normalize_path(path, normalized, sizeof(normalized));
+    }
+    std::lock_guard<std::mutex> hold(s_warmLock);
+    s_warmQueue.push_back(job);
+    if (s_warmRunning) return;
+    if (s_warmThread) { s_warmThread->join(); delete s_warmThread; s_warmThread = NULL; }
+    try { s_warmThread = new std::thread(WarmWorker); s_warmRunning = true; }
+    catch (...) { s_warmThread = NULL; s_warmQueue.clear(); dbg_printf("[entity-warm] worker unavailable\n"); }
 }
 
 // ============================================================================
@@ -1110,7 +1431,11 @@ static void ApplyTmdVisualOverrides(CMarniDirect3DTMD* object, int tmdDataPtr,
             const unsigned int sourceOffset = (unsigned int)tmdDataPtr - source.begin;
             SkinnedEntity_RegisterSlot((BYTE*)object, source.path.c_str(), sourceOffset);
             ExportEntityTmdObj(object, source, sourceOffset, "source");
-            if (source.refine) {
+            // A replaced part skips the refinement it would throw away
+            // (the OBJ export tooling still wants the refined stage).
+            s_lastSourceOffset = sourceOffset;
+            if (source.refine && (getenv("RE1_ENTITY_OBJ_EXPORT_DIR") != NULL ||
+                                  !ReplacementAvailable(source, sourceOffset))) {
                 RefineEntityTmd(object, true, source.chris);
                 RefineEntityTmd(object, false, source.chris);
             }
@@ -1202,6 +1527,7 @@ slotFound:
 
     // FUN_004450e0: parse the TMD into the slot's embedded viewport elements
     // (ECX = objSlot in the original; args: hdr, 0, 1, bankID, texRef)
+    s_lastStoreBank = bankID; s_lastStoreTexRef = (int)texRef;   // for the refine-miss trace
     PSXObject_Store((CMarniDirect3DTMD*)objSlot, (int*)hdrPtr, 0, bankID, (int)texRef);
     ApplyTmdVisualOverrides((CMarniDirect3DTMD*)objSlot, tmdDataPtr, animObjPtr,
                             roomTicket);

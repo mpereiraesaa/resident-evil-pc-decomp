@@ -1,5 +1,6 @@
 // The cutscene camera: which authored shots are wide and frame nobody (they
-// become the shoulder view), what that view turns to, and where it stands.
+// become a static cinematic shot), whom that shot is about, where it stands
+// and when it pans.
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tests/cutscene_camera_test.cpp -Wl,--gc-sections -o build/test-cutscene-camera
 #include "../src/game/ModernCamera.cpp"
@@ -13,7 +14,11 @@ bool ModernStairs_CameraGuideHeight(float*) { return false; }
 static int s_installedFocal = 0;
 void set_scene_render_param(int focal) { s_installedFocal = focal; }
 int MatrixToCamera(MATRIX*) { return 0; }
-float Room3D_Raycast(const float*, const float*, float limit, int) { return limit; }   // an open room
+void plat_debug_output(const char*) {}
+BOOL plat_is_debugger_present() { return FALSE; }
+DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+static float s_wall = 1e9f;   // distance to the nearest wall behind the aim (1e9: an open room)
+float Room3D_Raycast(const float*, const float*, float limit, int which) { return which == 1 && s_wall < limit ? s_wall : limit; }
 
 static bool Near(float a, float b, float tolerance) { return fabsf(a - b) <= tolerance; }
 
@@ -61,58 +66,95 @@ static void TestWide()
     assert(WideShot(Camera(-6000.0f, 0.0f, 220.0f), nullptr, 0));
 }
 
-static void TestSubject()
+static void TestSubjects()
 {
     g_playerEntity.position.x = 0; g_playerEntity.position.y = 0; g_playerEntity.position.z = 0;
-    s_walk[0] = s_walk[1] = 0.0f;
     const Shot s = Camera(-20000.0f, 0.0f, 220.0f);
-    Actor actors[3] = {{&g_playerEntity, {0.0f, 0.0f, 0.0f}, true},
+    Actor actors[4] = {{&g_playerEntity, {0.0f, 0.0f, 0.0f}, true},
                        {&g_EnemiesList[0], {3000.0f, 0.0f, 2000.0f}, false},
-                       {&g_EnemiesList[1], {-3000.0f, 0.0f, 2000.0f}, false}};
-    float t[3];
-    // the speaker
-    s_speaker = &g_EnemiesList[1];
-    Subject(s, actors, 3, t);
-    assert(t[0] == -3000.0f && t[1] == -kEyeHeight && t[2] == 2000.0f);
-    // the player speaking: not a subject; the others in the authored shot
-    s_speaker = &g_playerEntity;
-    Subject(s, actors, 3, t);
-    assert(t[0] == 0.0f && t[2] == 2000.0f && t[1] == -kEyeHeight);
-    // a scripted walk: ahead of the player
+                       {&g_EnemiesList[1], {-3000.0f, 0.0f, 2000.0f}, false},
+                       {&g_EnemiesList[2], {0.0f, 0.0f, -30000.0f}, false}};   // behind the authored camera
+    float subjects[32][3];
+    const float* speaker = nullptr;
+    // the player and whoever the authored shot shows, at chest height
     s_speaker = nullptr;
-    s_walk[0] = 0.0f; s_walk[1] = 30.0f;
-    Subject(s, actors, 3, t);
-    assert(Near(t[0], 0.0f, 1e-3f) && Near(t[2], 4000.0f, 1e-2f));
-    s_walk[1] = 0.0f;
-    // nobody else: what the authored shot looks at ...
-    const Shot away = {{0.0f, -1500.0f, -20000.0f}, {5000.0f, -1500.0f, 0.0f}, 220.0f};
-    Subject(away, actors, 1, t);
-    assert(t[0] == 5000.0f && t[1] == -1500.0f && t[2] == 0.0f);
-    // ... unless that is the player: where they face (heading 0 walks +x)
-    Subject(s, actors, 1, t);
-    assert(Near(t[0], 4000.0f, 1e-2f) && Near(t[2], 0.0f, 1e-2f));
+    int n = CineSubjects(s, actors, 4, subjects, &speaker);
+    assert(n == 3 && speaker == nullptr);
+    assert(subjects[0][0] == 0.0f && Near(subjects[0][1], -0.62f * kCharacterHeight, 1e-2f));
+    assert(subjects[1][0] == 3000.0f && subjects[2][0] == -3000.0f);
+    // the speaker joins even when the authored shot does not show them
+    s_speaker = &g_EnemiesList[2];
+    n = CineSubjects(s, actors, 4, subjects, &speaker);
+    assert(n == 4 && speaker == subjects[3] && speaker[2] == -30000.0f);
+    // the aim: the group's middle, pulled halfway to the speaker
+    s_speaker = &g_EnemiesList[1];
+    n = CineSubjects(s, actors, 4, subjects, &speaker);
+    float aim[3];
+    CineAim(subjects, n, speaker, aim);
+    assert(n == 3 && Near(aim[0], 0.5f * (0.0f + -3000.0f), 1e-2f) && Near(aim[2], 0.5f * (4000.0f / 3.0f + 2000.0f), 1e-2f));
+    CineAim(subjects, n, nullptr, aim);
+    assert(Near(aim[0], 0.0f, 1e-2f) && Near(aim[2], 4000.0f / 3.0f, 1e-2f));
+    s_speaker = nullptr;
 }
 
-static void TestShoulder()
+static void TestPlace()
 {
-    g_playerEntity.position.x = 1000; g_playerEntity.position.y = 0; g_playerEntity.position.z = 0;
-    const float target[3] = {1000.0f, -kEyeHeight, 8000.0f};      // straight ahead along +z at eye height
-    ShoulderLook(target);
-    // behind the player (away from the target), at the boom's length, a
-    // shoulder's width to the right, looking at the target
-    assert(Near(s_from[2], -kDistance * cosf(0.5f * kDefaultPitch), 2.0f));
-    assert(fabsf(fabsf(s_from[0] - 1000.0f) - kShoulder) < 2.0f);
-    assert(s_from[1] < -kEyeHeight);                                // a little above eye height, looking down
-    assert(s_to[0] == target[0] && s_to[2] == target[2]);
-    assert(s_valid && s_wallClip == 0.0f && s_installedFocal == kFocal);
+    // one subject, the authored camera looking along +z from far behind
+    const Shot s = Camera(-20000.0f, 0.0f, 220.0f);
+    float subjects[1][3] = {{1000.0f, -0.62f * kCharacterHeight, 5000.0f}};
+    const float aim[3] = {1000.0f, -0.62f * kCharacterHeight, 5000.0f};
+    s_wall = 1e9f;
+    PlaceCine(s, subjects, 1, aim);
+    // on the authored line of sight (same x), behind the subject by the
+    // distance that makes a character the configured share of the frame,
+    // a little above the chest line, aimed at the subject
+    const float want = kFocal * kCharacterHeight / (240.0f * kCineShare);
+    assert(s_cine.valid && Near(s_cine.from[0], 1000.0f, 1.0f));
+    assert(Near(s_cine.from[2], 5000.0f - want, 1.0f));
+    assert(s_cine.from[1] < aim[1] && Near(s_cine.from[1], aim[1] - want * tanf(kCinePitch), 1.0f));
+    assert(s_cineAim[0] == aim[0] && s_cineAim[1] == aim[1] && s_cineAim[2] == aim[2]);
+    ApplyCine();
+    assert(s_valid && s_wallClip == 0.0f && s_installedFocal == kFocal && s_to[2] == 5000.0f);
+    // a wall 2500 behind the aim: the camera stops short of it, still on the authored line
+    s_wall = 2500.0f;
+    PlaceCine(s, subjects, 1, aim);
+    assert(Near(s_cine.from[2], 5000.0f - (2500.0f - kWallMargin), 1.0f) && Near(s_cine.from[0], 1000.0f, 1.0f));
+    s_wall = 1e9f;
+    // two people far apart across the view: the camera backs off to fit both
+    float pair[2][3] = {{-6000.0f, -1800.0f, 5000.0f}, {6000.0f, -1800.0f, 5000.0f}};
+    const float middle[3] = {0.0f, -1800.0f, 5000.0f};
+    PlaceCine(s, pair, 2, middle);
+    float across = kFocal * (12000.0f + 1400.0f) / (320.0f * 0.8f);
+    if (across > kCineMaxDistance) across = kCineMaxDistance;       // never further than the cap
+    assert(across > want && Near(s_cine.from[2], 5000.0f - across, 1.0f));
+}
+
+static void TestHold()
+{
+    // inside a cut the camera does not move; the aim pans only once a
+    // subject leaves the middle of the frame
+    const Shot s = Camera(-20000.0f, 0.0f, 220.0f);
+    float subjects[1][3] = {{0.0f, -1800.0f, 5000.0f}};
+    const float aim[3] = {0.0f, -1800.0f, 5000.0f};
+    s_wall = 1e9f;
+    PlaceCine(s, subjects, 1, aim);
+    const float from0 = s_cine.from[2];
+    Shot view = {{s_cine.from[0], s_cine.from[1], s_cine.from[2]}, {s_cineAim[0], s_cineAim[1], s_cineAim[2]}, (float)kFocal};
+    float p[3];
+    const float nearby[3] = {400.0f, -1800.0f, 5000.0f};   // a small step sideways stays inside the middle
+    assert(Project(view, nearby, p) && fabsf(p[0]) < 56.0f);
+    const float away[3] = {3000.0f, -1800.0f, 5000.0f};    // a long walk leaves it
+    assert(Project(view, away, p) && fabsf(p[0]) > 56.0f);
+    assert(s_cine.from[2] == from0);
 }
 
 int main()
 {
     TestFraming();
     TestWide();
-    TestSubject();
-    TestShoulder();
+    TestSubjects();
+    TestPlace();
+    TestHold();
     printf("cutscene_camera_test: PASS\n");
     return 0;
 }

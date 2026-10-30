@@ -17,10 +17,12 @@
   },
   {
     "command": "inspect",
-    "after": 15
+    "after": 15,
+    "current": true
   },
   {
-    "command": "turn 2048"
+    "command": "turn 2048",
+    "current": true
   },
   {
     "keys": [

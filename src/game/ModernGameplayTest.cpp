@@ -271,6 +271,14 @@ void ModernGameplayTest_Update(void) {
         dbg_printf("[gameplay-test] support=%d floor=%.1f root_delta=%.1f held=%u picked=%u selected=%u message_state=%u msgflags=%04X\n",
             supported?1:0,floor,t[1]-floor,(unsigned)g_TotalHeldItems,
             (unsigned)g_pickedItemId,(unsigned)g_selectedItemId,(unsigned)g_MessageStateCounter,(unsigned)g_message_flags);
+        // Port-only: the enemies present, with their slot (a cluster room's
+        // sit at 16..) and position in the player's frame.
+        for (int i=0;i<30;++i) {
+            const Entity& e=g_EnemiesList[i];
+            if (!(e.status_flags&1) && e.health>=0) continue;
+            dbg_printf("[gameplay-test] enemy slot=%d id=%u status=%02X health=%d pos=(%d,%d,%d) state=%u\n",i,(unsigned)e.id,(unsigned)e.status_flags,
+                (int)e.health,e.scaMatrixData.localMatrix.t[0],e.scaMatrixData.localMatrix.t[1],e.scaMatrixData.localMatrix.t[2],(unsigned)e.state);
+        }
         const unsigned char* slots=(const unsigned char*)g_ItemSlotsPointer;
         if (slots) for (unsigned i=0;i<(unsigned)g_TotalHeldItems && i<8;++i)
             dbg_printf("[gameplay-test] inventory slot=%u id=%02X quantity=%u\n",i,slots[i*2],slots[i*2+1]);

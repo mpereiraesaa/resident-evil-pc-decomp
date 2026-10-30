@@ -10,6 +10,7 @@
 #include "dc/ArrangeSoundRows.h"  // dc_arrange_snd_slots()
 #include "../DebugPrint.h"
 #include "ModernStairs.h"
+#include <string>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -1440,6 +1441,21 @@ void Snd_em(unsigned char em_snd_id) // 0x0047fca0
 static void emsnd_load_slot(int slot, const char* filename)
 {
     int* piVar7 = &g_emSndBanks[slot * 2];
+
+    // Port-only: a walked stair seam reloads all 48 records inside one
+    // frame, and most name the same footstep, door and prop files as the
+    // room just left. A record that already holds that file keeps its bank
+    // (a bank destroyed elsewhere zeroes the record, so it reloads).
+    static std::string s_loadedFiles[48];
+    const bool tracked = slot >= 0 && slot < 48;
+    if (tracked && filename != NULL && *piVar7 != 0 && s_loadedFiles[slot] == filename) {
+        *((unsigned char*)(piVar7 + 1)) = 0;
+        *((unsigned char*)(piVar7 + 1) + 1) = 0;
+        pan_set(*piVar7, 0);
+        set_volume(*piVar7, g_EnemySndVolume);
+        return;
+    }
+    if (tracked) s_loadedFiles[slot] = filename ? filename : "";
 
     if (*piVar7 != 0) {
         destroySndBank(*piVar7);

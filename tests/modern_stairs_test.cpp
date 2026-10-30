@@ -31,8 +31,10 @@ bool Room3D_AssetMeshFingerprint(unsigned int stage,unsigned int room,unsigned i
     *hash=2;return destinationAvailable;
 }
 bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=floorHeight;return hasFloor;}
-bool Room3D_PrefetchRoom(unsigned int,unsigned int,unsigned int,int,int,int){return false;}
+bool Room3D_PrefetchRoom(unsigned int,unsigned int,unsigned int,int,const int*,int){return false;}
 void Room3D_StagePrepareGpu(void){}
+void EntityMesh_WarmRoom(unsigned int,unsigned int,unsigned int){}
+bool RoomCluster_SwitchPlayer(unsigned int,unsigned int,unsigned int,float){return false;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     assert(which==1);
     float best=limit;
@@ -221,6 +223,31 @@ int main(){
         assert(g_playerEntity.position.x==150 && g_playerEntity.position.z==100);
         assert(g_playerEntity.position.y==y+dy && (short)g_playerEntity.posY==y+dy);
         assert(g_playerEntity.scaMatrixData.localMatrix.t[1]==y+dy && g_playerEntity.directionAngle==1056);
+    }
+    // Directional portals: the destination owns the flight. A portal on a
+    // sloped ramp with a relative seam is a plane crossed only towards the
+    // destination (uphill for a higher one); approaching from the far side,
+    // standing in it, or passing beside the flight never changes rooms.
+    {
+        Prepare();s_ramps={{{0,0,0},{0,-1000,1000},600}};
+        s_portals={{4,{0,-100,100},450}};s_arrivals={{4,{0,6800,0},0,true}};
+        OrientPortals();assert(s_portals[0].directional && s_portals[0].exit.z>0.99f && s_portals[0].lateral==600);
+        int before=loads;
+        s_previousPosition={0,-200,200};Player(0,-150,150);ModernStairs_Update();assert(loads==before); // walking down
+        s_previousPosition={0,-600,600};Player(0,-650,650);ModernStairs_Update();assert(loads==before); // far beyond it
+        s_previousPosition={0,0,50};Player(0,0,50);ModernStairs_Update();assert(loads==before);          // standing short of it
+        s_previousPosition={700,-80,80};Player(700,-120,120);ModernStairs_Update();assert(loads==before); // beside the flight
+        s_previousPosition={0,-90,90};Player(0,-120,120);ModernStairs_Update();assert(loads==before+1);   // stepping through
+        assert(g_playerEntity.position.y==-120+6800 && s_cooldown==2 && s_afterSeam);
+        // A lower destination exits downhill.
+        Prepare();s_ramps={{{0,0,0},{0,-1000,1000},600}};
+        s_portals={{4,{0,-100,100},450}};s_arrivals={{4,{0,-6800,0},0,true}};
+        OrientPortals();assert(s_portals[0].directional && s_portals[0].exit.z<-0.99f);
+        before=loads;
+        s_previousPosition={0,-90,90};Player(0,-120,120);ModernStairs_Update();assert(loads==before);
+        s_previousPosition={0,-120,120};Player(0,-90,90);ModernStairs_Update();assert(loads==before+1);
+        // A flat landing or an absolute arrival without slope keeps the old trigger.
+        Prepare();OrientPortals();assert(!s_portals[0].directional);
     }
     // An impossible translated Y never wraps a 16-bit entity or enters a door.
     Prepare();s_ramps={{{0,32000,0},{0,32000,1000},600}};s_portals={{4,{0,32000,200},450}};

@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define CONFIG_NAME "config.ini"
 #define MAX_LINE    1024
@@ -438,6 +439,16 @@ void ConfigFile_EnsureExists(void)
         "; 1 = modern third-person follow camera in rooms that have a Room3D mesh\n"
         "; (right stick orbits); 0 = the original fixed cameras.\n"
         "ModernCamera=%d\n"
+        "; Follow camera framing: boom length and eye height in world units (Chris\n"
+        "; is about 2900 tall, doors 3300) and the vertical field of view in degrees.\n"
+        "; A longer boom, lower eye and narrower view make rooms read larger.\n"
+        "CameraDistance=%d\n"
+        "CameraHeight=%d\n"
+        "CameraFov=%d\n"
+        "; Experimental: stretch everything above the modern rooms' floors by this\n"
+        "; percent (100 = as authored, 140 = ceilings, walls and doors 1.4x taller\n"
+        "; above the first 600 units). Floors, stairs and the room plan are fixed.\n"
+        "RoomHeightScale=%d\n"
         "\n"
         "[Debug]\n"
         "; Master switch for the port-added debug features: F1 debug menu, F6\n"
@@ -468,6 +479,10 @@ void ConfigFile_EnsureExists(void)
         g_bSkipUnskippableFmv ? 1 : 0,
         g_bSkipDoorAnimations ? 1 : 0,
         g_bModernCamera ? 1 : 0,
+        (int)g_modernCameraDistance,
+        (int)g_modernCameraHeight,
+        g_modernCameraFov,
+        (int)(g_roomHeightScale * 100.0f + 0.5f),
 #ifdef _DEBUG
         1,
 #else
@@ -587,6 +602,22 @@ BOOL ConfigFile_Load(void)
     g_bAlternateControls = ReadInt(path, "Input", "AlternateControls", 1) != 0;
     g_bInvertCameraX = ReadInt(path, "Input", "InvertCameraX", 0) != 0;
     g_bModernCamera = ReadInt(path, "Game", "ModernCamera", 0) != 0;
+    // Follow camera framing. The focal length is for the 240-line frame the
+    // projection uses: 120 / tan(fov / 2).
+    int distance = ReadInt(path, "Game", "CameraDistance", (int)g_modernCameraDistance);
+    int height = ReadInt(path, "Game", "CameraHeight", (int)g_modernCameraHeight);
+    int fov = ReadInt(path, "Game", "CameraFov", g_modernCameraFov);
+    if (distance < 800) distance = 800; if (distance > 8000) distance = 8000;
+    if (height < 500) height = 500; if (height > 6000) height = 6000;
+    if (fov < 30) fov = 30; if (fov > 110) fov = 110;
+    g_modernCameraDistance = (float)distance;
+    g_modernCameraHeight = (float)height;
+    g_modernCameraFov = fov;
+    g_modernCameraFocal = (int)(120.0 / tan(fov * 3.14159265358979 / 360.0) + 0.5);
+    // Experimental vertical stretch of the modern rooms above their floors.
+    int heightScale = ReadInt(path, "Game", "RoomHeightScale", 100);
+    if (heightScale < 100) heightScale = 100; if (heightScale > 200) heightScale = 200;
+    g_roomHeightScale = heightScale / 100.0f;
     dbg_printf("[CONFIG] mode=%s overlay=%s ps1_credits=%d\n", GameModeName(g_GameMode),
                GetAssetModeName()[0] ? GetAssetModeName() : "(none)",
                g_bPs1EndingCredits ? 1 : 0);

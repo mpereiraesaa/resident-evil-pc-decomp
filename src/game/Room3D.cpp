@@ -243,6 +243,9 @@ struct RayGrid {
 };
 RayGrid s_rayGrid;
 void BuildRayGrid(const std::vector<Triangle>& triangles, RayGrid* gridOut);
+} // namespace
+float g_roomHeightScale = 1.0f;   // [Game] RoomHeightScale / 100 (ConfigFile.cpp)
+namespace {
 
 void MaterialColor(const char* name, float* r, float* g, float* b)
 {
@@ -779,6 +782,7 @@ struct RoomParse {
     // array, built here so the first frame only uploads it.
     std::vector<MarniMeshVertex> litVertices;
     int litBuffer=0;            // pre-made GPU vertex buffer (Room3D_StagePrepareGpu)
+    MarniHandle atlasHandle=0;  // the shipped bake's shadow atlas, uploaded ahead too
     int gpuStep=0;
     bool litVerticesBaked=false; // litVertices carry the packed bake's normals and occlusion
     std::unique_ptr<ModernLight::BakeResult> bake;   // packed room: no runtime bake, no cache
@@ -1439,12 +1443,27 @@ void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<
 }
 std::vector<MarniMeshVertex> s_stagedLitVertices;
 int s_stagedLitBuffer=0;
+MarniHandle s_stagedAtlas=0;      // shadow atlas uploaded by Room3D_StagePrepareGpu
 bool s_stagedLitBaked=false;
 std::unique_ptr<ModernLight::BakeResult> s_stagedBake;   // from a packed room
 
 // The fixed camera a room shows on arrival at (x, z): camera 0's switch
 // zones from the RDT file, as check_camera_switch walks them after room_set
 // resets to camera 0. For the prefetch thread; the RDT is read, never kept.
+// How many fixed cameras a room has (RDT header byte 1), for the prefetch.
+int RdtCameraCount(int fileStage, int roomId, int variant)
+{
+    char relative[128], resolved[520], normalized[520];
+    snprintf(relative, sizeof(relative), GAME_DATA_ROOT "stage%x/room%x%02x%d.rdt", fileStage + 1, fileStage + 1, roomId, variant);
+    const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+    path = plat_normalize_path(path, normalized, sizeof(normalized));
+    FILE* file = fopen(path, "rb");
+    if (!file) return 0;
+    unsigned char header[2] = {0, 0};
+    const size_t got = fread(header, 1, 2, file);
+    fclose(file);
+    return got == 2 ? (int)header[1] : 0;
+}
 int ArrivalCameraFromRdt(int fileStage, int roomId, int variant, int x, int z)
 {
     char relative[128], resolved[520], normalized[520];
@@ -1641,11 +1660,96 @@ bool ReadPackedRoom(const char* path, RoomParse* out)
     return true;
 }
 
+// Port-only experiment ([Game] RoomHeightScale): the rooms' plans cannot
+// change (collision, enemies, door and camera zones are RDT data), but
+// everything above the walk floors can rise. A vertex of the shell (walls,
+// ceilings, doors, galleries, stairs) keeps its first 600 units above the
+// floor under it (risers, skirting) and the rest is multiplied; under an
+// upper floor it stops below that floor so a lower storey never pokes
+// through a gallery. Props keep their shape: one standing on the floor
+// (a table, a clock) stays as authored, one hanging or mounted higher (a
+// chandelier, a painting, a sconce) moves rigidly by the shell's rise at
+// its top, so it stays where it was on the wall or the ceiling.
+void StretchRoomHeight(RoomParse* out, float scale)
+{
+    if (scale <= 1.001f || out->triangles.empty()) return;
+    std::vector<Triangle> floors;
+    for (const Triangle& t : out->triangles) if (t.walkSurface) floors.push_back(t);
+    if (floors.empty()) return;
+    RayGrid grid;
+    BuildRayGrid(floors, &grid);
+    float lowest = -1e9f;   // the room's lowest floor (largest y; -Y is up)
+    for (const Triangle& t : floors) for (int k = 0; k < 3; ++k) lowest = std::fmax(lowest, t.v[k].y);
+    auto floorsAt = [&](float x, float z, float y, float* below, float* above) {
+        *below = lowest; *above = -1e9f;
+        bool found = false;
+        if (grid.items.empty()) return;
+        const int cx = (int)floorf((x - grid.minX) / grid.cell), cz = (int)floorf((z - grid.minZ) / grid.cell);
+        if (cx < 0 || cz < 0 || cx >= grid.nx || cz >= grid.nz) return;
+        const int c = cz * grid.nx + cx;
+        for (unsigned int k = grid.start[c]; k < grid.start[c + 1]; ++k) {
+            const Triangle& t = floors[grid.items[k]];
+            const Vertex& a = t.v[0]; const Vertex& b = t.v[1]; const Vertex& d = t.v[2];
+            const float den = (b.z - d.z) * (a.x - d.x) + (d.x - b.x) * (a.z - d.z);
+            if (fabsf(den) < 1e-6f) continue;
+            const float wa = ((b.z - d.z) * (x - d.x) + (d.x - b.x) * (z - d.z)) / den;
+            const float wb = ((d.z - a.z) * (x - d.x) + (a.x - d.x) * (z - d.z)) / den;
+            if (wa < -0.001f || wb < -0.001f || wa + wb > 1.001f) continue;
+            const float fy = wa * a.y + wb * b.y + (1 - wa - wb) * d.y;
+            if (fy >= y - 60.0f) { if (!found || fy < *below) { *below = fy; found = true; } }
+            else if (fy > *above) *above = fy;
+        }
+    };
+    const float keep = 600.0f;
+    auto stretchAt = [&](float h, float below, float above) {   // the shell rule
+        if (h <= keep) return h;
+        float stretched = keep + (h - keep) * scale;
+        if (above > -1e8f) stretched = std::fmin(stretched, (below - above) - 40.0f);
+        return stretched < h ? h : stretched;
+    };
+    struct Extent { float top = 1e9f, bottom = -1e9f, x = 0.0f, z = 0.0f; int count = 0; };
+    std::map<unsigned int, Extent> props;
+    for (const Triangle& t : out->triangles) {
+        if (t.shell || t.walkSurface) continue;
+        Extent& e = props[t.object];
+        for (int k = 0; k < 3; ++k) {
+            e.top = std::fmin(e.top, t.v[k].y); e.bottom = std::fmax(e.bottom, t.v[k].y);
+            e.x += t.v[k].x; e.z += t.v[k].z; ++e.count;
+        }
+    }
+    std::map<unsigned int, float> shift;   // a prop's rigid rise (-Y up: negative)
+    for (std::map<unsigned int, Extent>::const_iterator it = props.begin(); it != props.end(); ++it) {
+        const Extent& e = it->second;
+        float below, above;
+        floorsAt(e.x / (float)e.count, e.z / (float)e.count, e.bottom, &below, &above);
+        const float bottom = below - e.bottom, top = below - e.top;
+        shift[it->first] = bottom <= 700.0f ? 0.0f : -(stretchAt(top, below, above) - top);
+    }
+    for (Triangle& t : out->triangles) {
+        if (t.walkSurface) continue;
+        if (!t.shell) {
+            const float rise = shift[t.object];
+            for (int k = 0; k < 3; ++k) t.v[k].y += rise;
+            continue;
+        }
+        for (int k = 0; k < 3; ++k) {
+            Vertex& v = t.v[k];
+            float below, above;
+            floorsAt(v.x, v.z, v.y, &below, &above);
+            const float h = below - v.y;           // height above the floor under it
+            if (h <= keep) continue;
+            v.y = below - stretchAt(h, below, above);
+        }
+    }
+}
+
 // The parse steps shared by the OBJ and packed paths: textures, the ray
 // grid and the staged modern vertex array.
 bool FinishParse(RoomParse* out, std::atomic<bool>* cancel)
 {
     DecodeMaterialTextures(out, cancel);
+    if (cancel && cancel->load()) return false;
+    StretchRoomHeight(out, g_roomHeightScale);
     if (cancel && cancel->load()) return false;
     BuildRayGrid(out->triangles, &out->grid);
     if (cancel && cancel->load()) return false;
@@ -1954,6 +2058,10 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
 // the loaded RDT) and the statics the renderer reads.
 bool InstallRoomParse(RoomParse& parsed)
 {
+    const auto installStart = std::chrono::steady_clock::now();
+    auto phaseStart = installStart;
+    double phaseMs[4] = {0, 0, 0, 0};
+    auto phase = [&](int k) { const auto now = std::chrono::steady_clock::now(); phaseMs[k] += std::chrono::duration<double, std::milli>(now - phaseStart).count(); phaseStart = now; };
     const char* path = parsed.path.c_str();
     std::vector<Triangle>& triangles = parsed.triangles;
     std::vector<Material>& materials = parsed.materials;
@@ -1970,6 +2078,7 @@ bool InstallRoomParse(RoomParse& parsed)
     memcpy(s_artOffset, parsed.art.artOffset, sizeof(s_artOffset));
     memcpy(s_cameraGain, parsed.art.cameraGain, sizeof(s_cameraGain));
     UploadMaterialTextures(parsed);
+    phase(0);
 
     // Projected faces: UVs are where each corner lands in its camera's
     // 320x240 frame (v flipped as Project flips it back); the lighting is in
@@ -2076,14 +2185,32 @@ bool InstallRoomParse(RoomParse& parsed)
         dbg_printf("[room3d] projection: %u of %u triangles from cameras 0x%x\n",
                    (unsigned int)projectedTriangles, (unsigned int)triangles.size(),
                    projectedCameras);
+    phase(1);
+    // The untextured colour and the camera tint are per material; resolving
+    // them per triangle (a name parse and a tint name search each) cost a
+    // 190k-triangle room 25 ms inside a walked stair seam's frame.
+    struct MaterialShade { float r, g, b; };
+    std::vector<MaterialShade> shades(materials.size());
+    for (size_t m = 0; m < materials.size(); ++m) {
+        Material& mat = materials[m];
+        MaterialShade& shade = shades[m];
+        shade.r = mat.r; shade.g = mat.g; shade.b = mat.b;
+        if (!mat.hasDiffuseColor && mat.texture == MARNI_NULL_HANDLE)
+            MaterialColor(mat.name, &shade.r, &shade.g, &shade.b);
+        if (projectionValid)
+            for (size_t t = 0; t < tints.size(); ++t) {
+                if (tints[t].material == mat.name) {
+                    shade.r *= tints[t].r; shade.g *= tints[t].g; shade.b *= tints[t].b;
+                    break;
+                }
+            }
+    }
     for (size_t i = 0; i < triangles.size(); ++i) {
         if (triangles[i].projection >= 0) continue;
-        Material& mat = materials[triangles[i].material];
-        float r = mat.r, g = mat.g, b = mat.b;
-        if (!mat.hasDiffuseColor && mat.texture == MARNI_NULL_HANDLE)
-            MaterialColor(mat.name, &r, &g, &b);
+        const MaterialShade& shade = shades[triangles[i].material];
+        float r = shade.r, g = shade.g, b = shade.b;
         const int tile = triangles[i].patch;
-        const MaterialPatch* patch = FindPatch(patches, tile);
+        const MaterialPatch* patch = tile >= 0 ? FindPatch(patches, tile) : NULL;
         for (int v = 0; v < 3; ++v) triangles[i].v[v].a = 1.0f;
         if (!projectionValid || patch == NULL || s_patchTextures[tile] == MARNI_NULL_HANDLE) {
             triangles[i].patch = -1;
@@ -2096,13 +2223,6 @@ bool InstallRoomParse(RoomParse& parsed)
             r = patch->tint[0];
             g = patch->tint[1];
             b = patch->tint[2];
-        } else if (projectionValid) {
-            for (size_t t = 0; t < tints.size(); ++t) {
-                if (tints[t].material == mat.name) {
-                    r *= tints[t].r; g *= tints[t].g; b *= tints[t].b;
-                    break;
-                }
-            }
         }
         for (int v = 0; v < 3; ++v) {
             triangles[i].v[v].r *= r;
@@ -2150,12 +2270,14 @@ bool InstallRoomParse(RoomParse& parsed)
         }
     }
 
+    phase(2);
     s_triangles.swap(triangles);
     s_doorBoxes.swap(parsed.doorBoxes);
     s_rayGrid = std::move(parsed.grid);
     s_rayGrid.built = true;
     s_stagedLitVertices.swap(parsed.litVertices);
     s_stagedLitBuffer=parsed.litBuffer;parsed.litBuffer=0;
+    s_stagedAtlas=parsed.atlasHandle;parsed.atlasHandle=0;
     s_stagedLitBaked=parsed.litVerticesBaked;
     s_stagedBake=std::move(parsed.bake);
     s_materials.swap(materials);
@@ -2166,8 +2288,11 @@ bool InstallRoomParse(RoomParse& parsed)
         if(!s_lighting.parse(parsed.lightsRig)) dbg_printf("[modern-light] rejected rig: %s\n",s_lighting.error.c_str());
         else dbg_printf("[modern-light] rig loaded: %d lights\n",(int)s_lighting.frame.effects[2]);
     }
-    for (size_t i = 0; i < s_materials.size(); ++i)
-        dbg_printf("[room3d] material %u %s\n", (unsigned int)i, s_materials[i].name);
+    if (dbg_verbose())
+        for (size_t i = 0; i < s_materials.size(); ++i)
+            dbg_printf("[room3d] material %u %s\n", (unsigned int)i, s_materials[i].name);
+    phase(3);
+    dbg_printf("[room3d] install phases: textures=%.1f projection=%.1f colours=%.1f tail=%.1f ms\n", phaseMs[0], phaseMs[1], phaseMs[2], phaseMs[3]);
     return true;
 }
 
@@ -2191,6 +2316,8 @@ void ReleaseStagedGpu(RoomParse* parsed)
     for (DecodedTextureJob& job : parsed->textures) { if (job.handle) dx->DestroyTexture(job.handle); job.handle = MARNI_NULL_HANDLE; }
     if (parsed->litBuffer) dx->DestroyMeshBuffer(parsed->litBuffer);
     parsed->litBuffer = 0;
+    if (parsed->atlasHandle) dx->DestroyTexture(parsed->atlasHandle);
+    parsed->atlasHandle = 0;
 }
 std::unique_ptr<RoomParse> TakeStagedRoom(int key)
 {
@@ -2256,11 +2383,8 @@ bool LoadRoomMesh()
                 previousDx->DestroyTexture(s_patchTextures[k]);
             s_patchTextures[k] = MARNI_NULL_HANDLE;
         }
-        for (int k = 0; k < kDetailClasses; ++k) {
-            if (previousDx != NULL && s_detailTextures[k] != MARNI_NULL_HANDLE)
-                previousDx->DestroyTexture(s_detailTextures[k]);
-            s_detailTextures[k] = MARNI_NULL_HANDLE;
-        }
+        // The procedural detail grain textures are room-independent; making
+        // them again cost every room load (and a walked seam's frame) ~20 ms.
         if (previousDx != NULL) {
             previousDx->DestroyMeshBuffer(s_meshVertices);
             previousDx->DestroyMeshBuffer(s_modernVertices);
@@ -2287,7 +2411,9 @@ bool LoadRoomMesh()
         s_doorBoxes.clear();
         s_stagedLitVertices.clear();
         if(s_stagedLitBuffer && previousDx)previousDx->DestroyMeshBuffer(s_stagedLitBuffer);
-        s_stagedLitBuffer=0;s_stagedLitBaked=false;s_stagedBake.reset();
+        s_stagedLitBuffer=0;
+        if(s_stagedAtlas && previousDx)previousDx->DestroyTexture(s_stagedAtlas);
+        s_stagedAtlas=0;s_stagedLitBaked=false;s_stagedBake.reset();
         s_loaded = false;
         s_meshFingerprint = 0;
         s_loadAttempted = false;
@@ -2638,7 +2764,8 @@ bool UploadMeshVertices(bool lit)
         }
     }
     MarniHandle atlas=0;
-    if(lit && (!s_shadowAtlas || prepared)){
+    if(lit && prepared && s_stagedAtlas){atlas=s_stagedAtlas;s_stagedAtlas=0;}
+    else if(lit && (!s_shadowAtlas || prepared)){
         std::vector<unsigned char> white;
         if(!prepared)white.assign(6*ModernLight::ShadowSize*ModernLight::MaxLights*ModernLight::ShadowSize*4,255);
         const auto& pixels=prepared?prepared->atlas:white;
@@ -3377,7 +3504,7 @@ bool Room3D_FindWalkFloor(float x, float z, float referenceY, float* height)
 // `stage` is the 1-based file stage, as in the stair profiles. True when the
 // room is staged or being staged; false when it could not start yet.
 extern bool DisplayImage_PrefetchWebP(const char* sourcePath);
-bool Room3D_PrefetchRoom(unsigned int stage, unsigned int room, unsigned int variant, int entryCamera, int arrivalX, int arrivalZ)
+bool Room3D_PrefetchRoom(unsigned int stage, unsigned int room, unsigned int variant, int entryCamera, const int* arrivalXZ, int arrivals)
 {
     if (stage < 1 || stage > 7 || room >= 32 || variant > 1) return false;
     const int fileStage = (int)stage - 1;
@@ -3391,15 +3518,31 @@ bool Room3D_PrefetchRoom(unsigned int stage, unsigned int room, unsigned int var
     s_staging.result.reset();
     s_staging.key = key; s_staging.done = false; s_staging.cancel = false;
     try {
-        s_staging.worker = std::thread([fileStage, room, variant, entryCamera, arrivalX, arrivalZ]() {
+        std::vector<int> points;
+        for (int i = 0; arrivalXZ && i < arrivals && i < 16; ++i) { points.push_back(arrivalXZ[i * 2]); points.push_back(arrivalXZ[i * 2 + 1]); }
+        s_staging.worker = std::thread([fileStage, room, variant, entryCamera, points]() {
             std::unique_ptr<RoomParse> parse(new RoomParse());
             const auto start = std::chrono::steady_clock::now();
-            int camera = entryCamera;
-            if ((camera < 0 || camera >= 16) && arrivalX >= 0 && arrivalZ >= 0)
-                camera = ArrivalCameraFromRdt(fileStage, (int)room, (int)variant, arrivalX, arrivalZ);
-            // The entry camera's HD background is decoded twice on arrival
-            // (camera setup, room image); decode it here so both are free.
-            if (camera >= 0 && camera < 16) {
+            // The arrival cameras' HD backgrounds are decoded twice on arrival
+            // (camera setup, room image); decode them here so both are free.
+            // A stair with a portal at each end can arrive under either camera.
+            unsigned int cameras = 0;
+            if (entryCamera >= 0 && entryCamera < 16) cameras |= 1u << entryCamera;
+            for (size_t i = 0; i + 1 < points.size(); i += 2) {
+                if (points[i] < 0 || points[i + 1] < 0 || s_staging.cancel.load()) continue;
+                const int camera = ArrivalCameraFromRdt(fileStage, (int)room, (int)variant, points[i], points[i + 1]);
+                if (camera >= 0 && camera < 16) cameras |= 1u << camera;
+            }
+            // The original cuts are pairwise, so the guess above can miss
+            // (the hall's gallery top lands under a 1F camera). A walked
+            // stair gives several arrival points; for those decode every
+            // camera of the room: one WebP each, kept in the remembered set.
+            if (points.size() >= 4) {
+                const int count = RdtCameraCount(fileStage, (int)room, (int)variant);
+                for (int camera = 0; camera < count && camera < 16; ++camera) cameras |= 1u << camera;
+            }
+            for (int camera = 0; camera < 16; ++camera) {
+                if (!(cameras & (1u << camera))) continue;
                 char background[sizeof(g_bgPathTemplate)];
                 memcpy(background, g_bgPathTemplate, sizeof(background));
                 background[sizeof(background) - 1] = '\0';
@@ -3466,6 +3609,10 @@ void Room3D_StagePrepareGpu(void)
             parsed.litBuffer = dx->CreateMeshBuffer(parsed.litVertices.data(), (unsigned int)(parsed.litVertices.size() * sizeof(MarniMeshVertex)), false);
             if (parsed.litBuffer) std::vector<MarniMeshVertex>().swap(parsed.litVertices);
         }
+        // The bake's shadow atlas (25 MB) is the other upload the seam frame
+        // paid for; the room renderer takes this one instead.
+        if (parsed.bake && !parsed.bake->atlas.empty() && !parsed.atlasHandle)
+            parsed.atlasHandle = dx->CreateTexture(6 * ModernLight::ShadowSize, ModernLight::MaxLights * ModernLight::ShadowSize, 32, parsed.bake->atlas.data(), NULL, NULL);
         parsed.gpuStep = 2;
         dbg_printf("[room3d] staged room GPU resources ready\n");
     }

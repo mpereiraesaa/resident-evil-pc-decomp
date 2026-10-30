@@ -2,6 +2,7 @@
 // All functions in this file are entries in the script_command_funcs_table[81].
 // Each function takes no parameters and returns int (0 = stop, 1 = continue).
 #include "../Globals.h"
+#include "RoomCluster.h"
 #include <cstdio>
 #include <cstring>
 #include "../DebugPrint.h"
@@ -599,7 +600,7 @@ int cmd_sfx_3d_play(void)
     case 2:
         g_ScdOpcodes += 4;
         Play3DSnd(sndType, sndId, (int)vol,
-            (unsigned int)g_EnemiesList[op3 >> 8].scaMatrixData.localMatrix.t);
+            (unsigned int)g_EnemiesList[((op3 >> 8) + g_scdEnemyBase) % 30].scaMatrixData.localMatrix.t);
         break;
     case 3:
         // Original pushes a third (unused) argument; play_sfx reads only two.
@@ -872,7 +873,14 @@ int cmd_enemy_set(void)
         }
     }
 
-    unsigned char enemySlot = g_ScdOpcodes[0x12] & 0xf;
+    // Port-only: a cluster room's script addresses its own 16 slots
+    // (RoomCluster.cpp installs the base); never past the list.
+    const unsigned int enemySlot = (unsigned int)(g_ScdOpcodes[0x12] & 0xf) + (unsigned int)g_scdEnemyBase;
+    if (enemySlot >= 30) {
+        g_ScdOpcodes += 0x16;
+        dbg_printf("ENEMY SET END %s (no slot)\n", "enemy_set");
+        return 1;
+    }
     ENTITY = &g_EnemiesList[enemySlot];
     g_EnemiesList[enemySlot].scaMatrixData.localMatrix.t[1] = (int)scd_read_s16(0xe);
     // Original target is entity +0x161, i.e. pad_160[1] - not pad_164[0] (+0x164).
@@ -1266,7 +1274,7 @@ int cmd_enemy_pos_set(void)
     //   +4  angle low half   +6  angle high half
     //   +8  position.x -> t[0]   +10 position.y -> t[1]   +12 position.z -> t[2]
     // enemyIdx comes from an arithmetic shift of the signed word (SAR AX,0x8).
-    int enemyIdx = scd_read_s16(0) >> 8;
+    int enemyIdx = ((scd_read_s16(0) >> 8) + g_scdEnemyBase) % 30;
     Entity* ent = &g_EnemiesList[enemyIdx];
 
     // Original: AND word ptr [ent+0xE0],0xfff3 - that is scd_entity_flags, and it
@@ -1449,7 +1457,7 @@ int cmd_snd_fade_set(void)
 int cmd_enemy_prop_set(void)
 {
     unsigned short op1 = scd_read_u16(2);
-    unsigned int enemyIdx = op1 & 0xff;
+    unsigned int enemyIdx = ((op1 & 0xff) + (unsigned int)g_scdEnemyBase) % 30u;
     Entity* ent = &g_EnemiesList[enemyIdx];
     unsigned char subCmd = (unsigned char)(op1 >> 8);
     unsigned short param1 = scd_read_u16(4);
@@ -2007,7 +2015,7 @@ int cmd_enemy_flags_get(void)
 {
     unsigned short op1 = scd_read_u16(0);
     g_ScdOpcodes += 2;
-    g_scdLastEnemyFlags = g_EnemiesList[op1 >> 8].behavior_flags;
+    g_scdLastEnemyFlags = g_EnemiesList[((op1 >> 8) + g_scdEnemyBase) % 30].behavior_flags;
     return 1;
 }
 

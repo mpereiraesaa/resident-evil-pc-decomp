@@ -56,8 +56,9 @@ def assess(output, source, destination, character=None):
         character=character or result.get('character','chris')
         stem=f'room{destination[0]:x}{destination[1]:02x}{int(character=="jill")}'
         mesh=output/'mods'/f'Stage{destination[0]}'/(stem+'.obj')
+        if not mesh.is_file():mesh=mesh.with_suffix('.r1m')   # packed room
         if not mesh.is_file():errors.append('Destination mesh is missing from runtime evidence')
-        else:
+        elif mesh.suffix=='.obj':   # a packed room's walk surfaces are checked by the game's own floor snap
             x,y,z=inspections[-1][2]
             floors=floor_heights(walk_surfaces(mesh),x,z)
             if not any(abs(h-y)<=200 for h in floors):

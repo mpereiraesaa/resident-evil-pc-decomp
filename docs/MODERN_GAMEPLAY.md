@@ -1178,3 +1178,212 @@ data the game no longer reads; keep them where rooms are still being
 re-exported, archive or delete them otherwise. Re-pack after any re-export:
 `python3 tools/room3d_pack.py --rooms room1060` (one room) or with no
 arguments for the set; the packer skips textures already in the library.
+
+## Stair traps, flight ownership and the seam frame (2026-10-30)
+
+Play-testing the packed build on a DualSense at 1920x1080 found four stair
+problems: invisible traps beside rails and newel posts (hall balcony corner,
+both ends of the east stairwell), the room behind a flight standing empty
+until the seam at its far end (a zombie materialising next to the player),
+a 180 ms hold at that seam, and a question about room scale.
+
+**Traps.** `tools/stairs_trap_scan.cpp` (+ `stairs_trap_nav.cpp`) drives the
+engine's own `ModernStairs_ResolveMove` and mesh raycasts from every point of
+a room's ramps in eight directions and reports the points no move leaves
+(`build/stairs-trap-scan assets/room3d 1 0b 0 [--step N] [--probe X Z Y]`).
+It reproduced the reported spots exactly. Cause: the corridor clip can leave
+the body's perimeter inside a rail or post; from inside, every sweep ray
+hits a back face within a few units, so no direction moves. `ShellStep` now
+ignores a perimeter point that is already behind a surface (the ray from the
+body centre to that point is blocked); the centre's own rays still keep the
+centre out of the shell, so a penetrating point only slides out. Rescans of
+the hall and the east stairwell at a 150-unit grid: 0 trapped of 10064 and
+5768 samples (previously 4 and 3 places). At a 100-unit grid one sample
+remains inside a newel post's solid at the stairwell's top corner, a point
+the sweep never lets the player reach; the centre itself inside such a
+solid (faces within a few units both ways along the move) is let out too.
+
+**The destination owns the flight.** The seam used to sit at the far end of
+each flight, so the whole climb happened in the room being left and the
+destination's enemies appeared only on arrival. Every stair profile now has a
+portal at *each* end of its flight (the hall: foot of the main flight and
+the tops of both side flights), all on the original door slot, with a
+relative `seam`. A portal with an arrival offset and a sloped ramp near it is
+directional: a plane across the flight, crossed only towards the destination
+(uphill when the seam goes up, `OrientPortals`), within the ramp's width and
+storey, with no spherical trigger. Going down, the room below is loaded on
+the first tread and the descent happens among its enemies; going up, the
+upper room takes over on the first step. Arriving places the player just
+short of the destination's co-located portal, so turning straight back
+crosses again (the post-seam cooldown is two ticks, `s_afterSeam`). The
+hall's absolute arrivals became seams too, so its follow camera continues
+across the storey change. Profiles with a single far-end portal and old
+executables are unaffected: one slot may now carry several portals
+(validation counts distinct slots), and a flat landing or missing arrival
+keeps the old trigger. `tests/modern_stairs_test.cpp` covers both exit
+directions, standing in the plane, passing beside the flight and the flat
+fallback.
+
+**Seam frame.** Measured on the east descent with the destination prefetched:
+182 ms (room set 87 of which enemy models 55, mesh install 33, HD background
+21, follow camera 37) plus a 35 ms shadow-atlas upload on the render thread.
+Changes: the staged room's 25 MB shadow atlas is uploaded during the climb
+(`Room3D_StagePrepareGpu` step 2, `atlasHandle`); decoded HD skin pages are
+cached by content hash (`MarniLoadClassicHdPixels`), so a zombie's 1024x1024
+WebP decodes once per session; the prefetch decodes the HD background and
+mask of every arrival camera a slot's portals can reach (the spot 200 units
+past each portal, `Room3D_PrefetchRoom` takes a list), not only the door
+record's; the procedural detail-grain textures survive room changes
+instead of being generated per load (25 ms); `InstallRoomParse` logs its
+phases (`[room3d] install phases`); for a walked stair the prefetch decodes
+the HD background of every camera of the destination (the original cuts are
+pairwise, so an arrival camera cannot be guessed reliably; the remembered
+set holds 16). After these: east descent 121 ms, hall descent 94 ms, east
+ascent 80 ms with the enemy skins cached and 200 ms on the first visit of
+the upper room. That first-visit cost is the original loader's enemy phase
+(`[entity] model` shows the EMD read and texture steps near 0 ms; the time
+is the deferred `TmdProcessingCallback` building the Marni TMD objects with
+the HD part replacement and curved subdivision). `RefineEntityTmd` now
+caches its output by a hash of its input buffers and flags, so every part
+(the player's twelve on each room load, each enemy type after its first
+build) skips the two map-building passes: a repeat visit's enemy phase is
+17 ms and a first visit's 103 ms (177 ms seam), the remaining cost being
+the first refinement itself.
+
+**Inventory on the stairs.** The reported broken item screen (panel half a
+screen to the lower right, the fixed-camera room drawn behind it; the
+pickup prompt showed the same) does not reproduce in the harness: the
+inventory renders correctly mid-flight at 854x480 and at 1920x1080 with
+SMAA, frame interpolation and widescreen, standing still and right after a
+seam. Both symptoms are exactly what a "rebuild" screen-mode frame produces
+under a menu (`ResetScreenAndRebuildSprites` re-centres the 2D origin and
+redraws the room), so `main_loop` now treats any frame with the in-game
+menu task alive (`MSF_MENU_ACTIVE`) as a menu frame regardless of the mode.
+If it recurs, note the exact button sequence; see the harness notes below
+for how to capture the screen inside a menu.
+
+**Scale.** The rooms are not small: Chris is ~2900 units tall, doors ~3300,
+ceilings have a median of 5400 (lowest 3300) across the 279 authored zones,
+which is 1.9 character heights (a 2.7 m ceiling over a 1.8 m person is 1.5).
+Scaling the meshes up 1.4-1.5x is not viable: collision, enemy paths, door
+and camera zones are all in RDT units, so the drawn walls would move away
+from the walls the player collides with. What makes rooms read large or
+small is the follow camera, now configurable: `[Game] CameraDistance`
+(boom, default 2400), `CameraHeight` (eye pivot, 2700) and `CameraFov`
+(vertical degrees, 57). A longer boom, a lower eye and a narrower view make
+the same rooms look bigger around the player. For the vertical dimension
+there is an experiment, `[Game] RoomHeightScale` (percent, default 100):
+at load every vertex of a non-walkable face keeps its first 600 units above
+the walk floor under it (risers, skirting, furniture feet) and the rest is
+multiplied, stopping short of any upper floor so a lower storey never pokes
+through a gallery (`StretchRoomHeight`, on the prefetch thread before the
+ray grid). Floors, stairs and the plan stay authored, so collision and
+navigation are untouched; textures stretch with the walls and the shipped
+lighting bake was computed for the authored shape, so this is a way to judge
+the proportion in game, not a finished look.
+
+**Harness.** `tools/play_scenario.py` honours `RE1_WINEPREFIX` (a copy of
+`build/wine9-prefix`) so scenarios run beside a live play session;
+`RE1_SCENARIO_DISPLAY="Width=1920;Height=1080;SMAA=1;..."` overrides the
+scenario's `[Display]` keys. Scenario `inspect`/`capture` steps are addressed
+to the scenario's start room unless they say `"current": true`; since the
+seam now fires on the first tread, the stair scenarios use `current`. The
+harness capture does not work inside a menu; screenshot the game window
+(`import -window`) after `menu=1` appears in `re1_debug.log` instead.
+
+## Seam warm-up, cinematic cutscene shots and prop-safe height (2026-10-30, afternoon)
+
+**The hitch after a walked stair, taken apart.** With the destination's
+mesh already staged, the cached east seam still cost 110 ms: the enemy
+phase (meshes), 48 enemy sound banks reloaded from disk (17 ms), the
+destination's HD background uploaded to the GPU although a modern room
+never draws it (21 ms), and a whole tick spent in `init_room`'s
+`set_player_animations_functions`, whose `Task_sleep(1)` yields to a door
+animation task that a bypassed door never starts (28 ms on every
+stage-change seam). The enemy phase itself was two costs: the curved
+subdivision (`RefineEntityTmd`) of every part, and then, for most parts, an
+HD replacement (`<RE1_HD_MODELS_DIR>/<stem>_<offset>.r1mesh`, up to 15k
+vertices each) read and validated from disk and written over the refined
+mesh just computed.
+
+Fixes, all port-only:
+
+- `EntityMesh_WarmRoom(stage, room, variant)` (TmdAnimation.cpp): a worker
+  thread that `ModernStairs::PrefetchDestinations` starts once for every
+  room behind a flight as soon as a door delivers the player into a stair
+  room. It reads the destination RDT, scans its init script for `enemy_set`
+  spawns (`EntityMesh_ScanInitScdEnemies`, opcode widths from
+  `tools/mine_room_scd.py`), maps each id to its EMD (`EntityEmdPathFor`,
+  the player's block), and for each TMD part either reads its `.r1mesh`
+  into the replacement cache or converts the part with `PSXObject_Store` on
+  the file's own header (an EMD's TMD chunk starts with its size, the
+  parser's `0x41` magic is patched in like `CreateTmdObjectInternal` does;
+  the TIM's pixel width is the UV divisor) and runs both refinement passes
+  into the shared cache under a mutex. The room loader patches every
+  textured primitive's palette and page words by the bank and page it
+  assigns the model (`ProcessTmdTextures` mode 2; 6/10 for the first enemy
+  model, 8/12 for the next, ...) and the parser's U base depends on the
+  patched word against the bank it is handed, so the warm-up converts each
+  part under every pair the loader can produce (banks 6..14, pages 7..16,
+  parser bank = patch bank or the next) and refines only the distinct
+  results, one or two per part. `[entity-warm] stage=.. room=..: N
+  spawn(s), M model(s), P part(s), R refined, S replaced in .. ms`.
+- Replacement meshes are parsed once (`LoadReplacementMesh`, by filename,
+  missing files remembered) and a part that has one skips the refinement it
+  would discard (unless `RE1_ENTITY_OBJ_EXPORT_DIR` wants the refined stage).
+- `emsnd_load_slot` keeps a record whose file name is unchanged (the
+  footstep, door and prop banks every room shares), so a seam reloads only
+  the banks that differ: 17 ms -> 2 ms.
+- The HD room background decoded at load is uploaded lazily
+  (`MaterializePendingBackground`, on the first frame that draws the
+  backdrop quad, which a modern room never does): 21 ms -> 1.5 ms.
+- The `init_room` yield is skipped inside a bypassed door transition.
+- `[roomtrans] timing` now prints `room=.. (snap=.. set=..)` and `[room] set
+  timing` a `tickets=` phase; `[entity-mesh] refine miss key=.. offset=..
+  bank=.. texref=..` traces a part the warm-up did not cover.
+
+Measured with the harness (RE1_WINEPREFIX copy, 1280x720): east up second
+visit 110 -> 28 ms seam, hall down 86 -> 45 ms, east down first visit 120
+-> 77 ms, east up first visit 172 -> 87 ms, with no refinement miss at any
+seam. The first-visit remainder is the enemy phase's other work (joints,
+replacement install, textures: 50-68 ms) and the camera step.
+
+**Cutscene camera: static cinematic shots.** The shoulder view that stood
+in for a wide authored shot turned with every turn of the player's head
+(its fallback aim was "where the player faces"), and the 16:9 crop of the
+modern presentation cut the script's letterbox bars away. Now a wide shot
+(same verdict as before, `CutsceneShoulder`) becomes one fixed camera per
+cut: on the authored shot's line of sight, dollied in until the people in
+it (the player, whoever the authored shot shows, the line's speaker) fill
+`kCineShare` (48 %) of the frame, backed off to fit the group across the
+frame, pulled out of walls (the authored angle first, then its neighbours
+at +/-0.45 and +/-0.9 rad), a little above chest height with a 0.1 rad
+tilt. It holds still for the cut; the aim pans at 5 %/tick only when the
+aim leaves the middle 35 % of the frame or a subject leaves 88 % of it. Cuts
+stay where the script put them, framed shots and close-ups stay authored.
+The letterbox bars are drawn along the visible band of the crop
+(`ModernPresentation_VisibleBand`), so they show in the replaced shots too.
+`tests/cutscene_camera_test.cpp` covers subjects, aim, placement, the wall
+stop and the hold; the opening was reviewed with a half-second capture of
+the real new game (`scratchpad/opening_capture.py` pattern: title keys,
+`story-command.txt` captures, Wine prefix copy).
+
+**RoomHeightScale and props.** The stretch scaled every non-walkable
+vertex, so a dining table top at waist height rose to chest height. The
+mesh tags architecture (`Triangle::shell`) and groups props by `object`:
+now only the shell stretches; a prop standing on its floor (bottom within
+700 units) is left as authored, and one hanging or mounted higher (a
+chandelier, a painting, a sconce) moves rigidly by the shell's rise at its
+top, so it stays on its wall or ceiling without changing shape.
+
+## Stair clusters: one simulation across a walked stair (2026-10-30, evening)
+
+The rooms at both ends of a walked stair now run together: the room behind
+the flight is loaded beside the player's, its enemies exist, move and are
+drawn the whole time, the seam crossing swaps which room is the player's
+without reloading anything, and an enemy more than 800 units above or below
+its target cannot attack it. The design, the engine's single-room
+assumptions it works around and the verification are in
+`docs/STAIR_CLUSTERS.md`; the code is `src/game/RoomCluster.cpp` with hooks
+in RoomInit, DoorSystem, EntityCommon, CmdFunctions, RoomEvents and
+ModernStairs.

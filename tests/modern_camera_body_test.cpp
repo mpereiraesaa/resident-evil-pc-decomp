@@ -2,6 +2,7 @@
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 // tests/modern_camera_body_test.cpp -Wl,--gc-sections -o /tmp/camera_test
 #include "../src/game/ModernCamera.cpp"
+bool ModernAim_Active() { return false; }
 #include <cassert>
 PlayerEntity g_playerEntity = {};
 bool g_bInvertCameraX = false;
@@ -9,7 +10,7 @@ static bool corridor = false;
 bool ModernStairs_CameraGuideHeight(float*) { return false; }
 float Room3D_Raycast(const float o[3], const float d[3], float limit, int which)
 {
-    assert(which == 1);
+    assert(which == 1 || which == 0 || which == 3 || which == 4);   // no loose props in this fixture
     float hit = limit;
     const auto plane = [&](int axis, float coordinate, int boundedAxis, float lower, float upper) {
         if (fabsf(d[axis]) < 0.000001f) return;

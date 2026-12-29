@@ -3,6 +3,7 @@
 #include <cassert>
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 #include <unistd.h>
 #include <sys/stat.h>
 using namespace ModernLight;
@@ -18,6 +19,14 @@ int main(){
     assert(legacyBefore.a==legacyAfter.a && legacyBefore.b==legacyAfter.b);
     std::atomic<unsigned int> generation{1};BakeResult direct;
     assert(bakeLighting(input,generation,1,direct));assert(direct.corners.size()==6 && !direct.cached);
+    {   // More workers change the time a bake takes, never its result.
+        BakeInput threaded=input;threaded.workers=8;threaded.cacheDirectory.clear();
+        BakeResult parallel;assert(bakeLighting(threaded,generation,1,parallel));
+        assert(parallel.atlas==direct.atlas && parallel.corners.size()==direct.corners.size());
+        assert(!memcmp(parallel.corners.data(),direct.corners.data(),direct.corners.size()*sizeof(BakeCorner)));
+        size_t ran=0;assert(!parallelFor(100,1,8,[&](size_t i){++ran;return i<10;}) && ran==11);
+        bool thrown=false;try{parallelFor(100,4,8,[](size_t i){if(i==50)throw std::runtime_error("x");return true;});}catch(const std::runtime_error&){thrown=true;}assert(thrown);
+    }
     Scene original;original.frame=input.frame;original.geometry({{{-300,0,-300},{300,0,-300},{300,0,300}},{{-300,0,-300},{300,0,300},{-300,0,300}}});
     assert(direct.atlas==original.shadowAtlas());
     for(size_t i=0;i<input.triangles.size();++i)for(int k=0;k<3;++k){auto c=direct.corners[i*3+k];assert(c.normal.y<-.999);assert(c.ao==original.ao(input.triangles[i].p[k],c.normal));}

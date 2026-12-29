@@ -6,7 +6,7 @@
 // g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 //   tools/room3d_pack.cpp -Wl,--gc-sections -o build/room3d-pack -lpthread
 //
-// room3d-pack <mod root> <stage 1-7> <room hex> <variant> <out.r1m> [texmap] [--no-bake]
+// room3d-pack <mod root> <stage 1-7> <room hex> <variant> <out.r1m> [texmap] [--no-bake] [--workers N]
 // texmap: lines "<texture file name> <library name>" (names as the MTL has them).
 #include "../src/game/Room3D.cpp"
 #include "../src/system/PngImage.cpp"
@@ -99,8 +99,10 @@ int main(int argc, char** argv)
     const char* outPath = argv[5];
     std::map<std::string, std::string> texmap;
     bool bake = true;
+    unsigned int workers = 1;
     for (int i = 6; i < argc; ++i) {
         if (!strcmp(argv[i], "--no-bake")) { bake = false; continue; }
+        if (!strcmp(argv[i], "--workers") && i + 1 < argc) { workers = (unsigned int)std::max(1, atoi(argv[++i])); continue; }
         std::ifstream map(argv[i]);
         std::string from, to;
         while (map >> from >> to) texmap[from] = to;
@@ -135,12 +137,13 @@ int main(int argc, char** argv)
         if (scene.parse(parse.lightsRig)) {
             ModernLight::BakeInput input;
             input.frame = scene.frame;
+            input.workers = workers;
             input.triangles.reserve(parse.triangles.size());
             for (const Triangle& t : parse.triangles) {
                 const Material& m = parse.materials[t.material];
                 ModernLight::BakeTriangle item;
                 item.material = (unsigned int)t.material;
-                item.caster = m.opacity >= 1 && !(strstr(m.name, "glass") || strstr(m.name, "glow") || m.surface[3] > 0);
+                item.caster = m.opacity >= 1 && !(strstr(m.name, "glass") || strstr(m.name, "glow") || strncmp(m.name, "forest", 6) == 0 || strcmp(m.name, "soot.open") == 0 || strncmp(m.name, "water", 5) == 0 || m.surface[3] > 0);
                 for (int k = 0; k < 3; ++k) item.p[k] = { t.v[k].x, t.v[k].y, t.v[k].z };
                 input.triangles.push_back(item);
             }

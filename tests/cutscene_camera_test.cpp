@@ -115,10 +115,14 @@ static void TestPlace()
     assert(s_cineAim[0] == aim[0] && s_cineAim[1] == aim[1] && s_cineAim[2] == aim[2]);
     ApplyCine();
     assert(s_valid && s_wallClip == 0.0f && s_installedFocal == kFocal && s_to[2] == 5000.0f);
-    // a wall 2500 behind the aim: the camera stops short of it, still on the authored line
-    s_wall = 2500.0f;
-    PlaceCine(s, subjects, 1, aim);
-    assert(Near(s_cine.from[2], 5000.0f - (2500.0f - kWallMargin), 1.0f) && Near(s_cine.from[0], 1000.0f, 1.0f));
+    // a wall close behind that spot: the camera stops short of it, still on the authored line
+    s_wall = want * 0.95f;
+    assert(PlaceCine(s, subjects, 1, aim));
+    assert(Near(s_cine.from[2], 5000.0f - (s_wall - kWallMargin), 1.0f) && Near(s_cine.from[0], 1000.0f, 1.0f));
+    // walls all round with too little room for the shot: declined, the last one stays
+    const float kept = s_cine.from[2];
+    s_wall = want * kCineLeastRoom * 0.5f;
+    assert(!PlaceCine(s, subjects, 1, aim) && s_cine.from[2] == kept);
     s_wall = 1e9f;
     // two people far apart across the view: the camera backs off to fit both
     float pair[2][3] = {{-6000.0f, -1800.0f, 5000.0f}, {6000.0f, -1800.0f, 5000.0f}};

@@ -246,7 +246,6 @@ def install_room_fixture(mesh, mod, mesh_name):
         destination.write_text(text)
 
 
-@bounded_game_sessions
 def display_block():
     """[Display] keys for the scenario's config.ini. RE1_SCENARIO_DISPLAY="Width=1920;SMAA=1;..."
     overrides or adds keys, so a scenario can run with the player's own display settings."""
@@ -261,6 +260,7 @@ def display_block():
     return ''.join(f'{k}={v}\n' for k, v in keys)
 
 
+@bounded_game_sessions
 def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1, character="chris",
         extra_mods=(), hold_until=None, extra_env=None, gameplay_driver=None, modern_camera=False):
     """Load `mesh` for (stage, target_room) through the debug menu.

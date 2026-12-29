@@ -21,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import room3d_images as images  # noqa: E402
 from room3d_projection import camera_basis  # noqa: E402
 
 SIZE = 512            # texture side (texels)
@@ -539,7 +540,7 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
         if gain != 1:
             colour = np.clip(colour * gain, 0, 255)
         path = out / leaf["map"]
-        procedural = np.asarray(Image.open(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
+        procedural = np.asarray(images.load(path).convert("RGB").resize((SIZE, SIZE)), np.float32)
         base = recolour(procedural, colour, filled)
         result = np.where(filled[..., None], colour, base)
         picture = Image.fromarray(np.clip(result, 0, 255).astype(np.uint8))
@@ -556,22 +557,22 @@ def paint(out, leaves, mesh_lines, cameras_of, art_of):
                 mask = fade_alpha_at_polygon_edge(
                     mask, leaf["alpha_outline"], leaf.get("alpha_feather", 12.0))
             picture.putalpha(Image.fromarray(mask))
-        picture.save(path)
+        images.save(picture, path)
         shares[leaf["material"]] = share
     # A door no camera shows usably (black in the art, or behind a column)
     # takes the picture of a door of its kind that one does.
     for leaf in [l for l in leaves if l.get("art_from")]:
         source = out / leaf["art_from"]          # that door's texture file (this build or a sibling's)
-        if not source.exists():
+        if not images.exists(source):
             print(f"{leaf['material']}: {leaf['art_from']} not built yet, its own picture kept")
             continue
-        with Image.open(source) as original:
-            result = original.copy()
-            if leaf.get("gain", 1) != 1:
-                rgb = np.asarray(original.convert("RGB"), np.float32)
-                result = Image.fromarray(np.clip(rgb * leaf["gain"], 0, 255).astype(np.uint8))
-                if "A" in original.getbands():
-                    result.putalpha(original.getchannel("A"))
-            result.save(out / leaf["map"])
+        original = images.load(source)
+        result = original.copy()
+        if leaf.get("gain", 1) != 1:
+            rgb = np.asarray(original.convert("RGB"), np.float32)
+            result = Image.fromarray(np.clip(rgb * leaf["gain"], 0, 255).astype(np.uint8))
+            if "A" in original.getbands():
+                result.putalpha(original.getchannel("A"))
+        images.save(result, out / leaf["map"])
         shares[leaf["material"]] = 1.0
     return shares

@@ -4,8 +4,16 @@ Projection follows Room3D.cpp (320x240 centre, RDT focal length, near=2*f).
 This diagnostic rasterizer is not a replacement for in-game validation.
 """
 
+import ctypes
+import sys
+import threading
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import room3d_native  # noqa: E402
 
 
 def face_chart(points):
@@ -132,7 +140,114 @@ def sample_texture(texture, uv, wrap):
     return texture[ty, tx]
 
 
-def render(path, camera, width=320, height=240, return_depth=False, only_groups=None, only_materials=None):
+class _NativeScene:
+    """One OBJ held by tools/native/room3d_raster.cpp; its textures (8-bit,
+    as decoded) are read only when a picture is asked for."""
+
+    def __init__(self, library, path):
+        self.library, self.path = library, path
+        self.handle = library.r3_open(str(path).encode())
+        self.pictures, self.textured, self.lock = [], False, threading.Lock()
+
+    def load_textures(self):
+        with self.lock:
+            if self.textured:
+                return
+            decoded = {}
+            for name, (kd, texture, wrap) in read_mtl(self.path).items():
+                if texture is not None and texture not in decoded:
+                    decoded[texture] = np.asarray(Image.open(texture).convert("RGB"), dtype=np.uint8).copy()
+                pixels = decoded.get(texture)
+                self.library.r3_material(
+                    self.handle, name.encode(), (ctypes.c_double * 3)(*kd),
+                    None if pixels is None else pixels.ctypes.data,
+                    0 if pixels is None else pixels.shape[1], 0 if pixels is None else pixels.shape[0], wrap)
+            self.pictures, self.textured = list(decoded.values()), True
+
+    def __del__(self):
+        if self.handle:
+            self.library.r3_close(self.handle)
+
+
+def read_mtl(path):
+    """{material: (kd, texture path or None, wraps)} of an OBJ's libraries."""
+    materials = {}
+    with open(path) as lines:
+        libraries = [line.split("#", 1)[0].split()[1:] for line in lines if line.startswith("mtllib")]
+    for library in libraries:
+        current = None
+        for line in (path.parent / " ".join(library)).read_text().splitlines():
+            m = line.split("#", 1)[0].split()
+            if not m:
+                continue
+            if m[0] == "newmtl":
+                current = materials.setdefault(m[1], [np.ones(3), None, False])
+            elif m[0] == "Kd" and current is not None:
+                current[0] = np.array(m[1:4], dtype=float)
+            elif m[0] == "map_Kd" and current is not None:
+                current[1] = path.parent / " ".join(m[1:])
+            elif m[0] == "re1_sampler" and current is not None:
+                current[2] = len(m) > 1 and m[1] == "linear_wrap"
+    return {name: tuple(values) for name, values in materials.items()}
+
+
+_scene_key, _scene, _scene_lock = None, None, threading.Lock()
+
+
+def _native_scene(path):
+    """The last OBJ used, kept while it and its materials are unchanged: a
+    room is rendered once per camera."""
+    global _scene_key, _scene
+    library = room3d_native.library()
+    if library is None:
+        return None
+    path = Path(path)
+    stamps = [path] + sorted(path.parent.glob("*.mtl")) + sorted(path.parent.glob("*.png"))
+    stamps = [(str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in stamps if not p.name.startswith("preview-")]
+    with _scene_lock:
+        if _scene_key != stamps:
+            _scene = _NativeScene(library, path)
+            _scene_key = stamps
+        return _scene if _scene.handle else None
+
+
+def render(path, camera, width=320, height=240, return_depth=False, only_groups=None, only_materials=None,
+           depth_only=False):
+    """(image, covered) or, with return_depth, (image, covered, depth).
+    depth_only reads no texture and returns None for the image."""
+    basis = camera_basis(camera)
+    focal = camera["fov"]
+    if focal <= 0:
+        raise ValueError("Nonpositive focal length")
+    scene = _native_scene(path)
+    if scene is None:
+        image, covered, depth = _render_python(path, camera, width, height, only_groups, only_materials)
+        image = None if depth_only else image
+        return (image, covered, depth) if return_depth else (image, covered)
+    if not depth_only:
+        scene.load_textures()
+    hidden = set()
+    sidecar = Path(path).with_suffix(".cameras")
+    if sidecar.exists():
+        for line in sidecar.read_text().splitlines():
+            words = line.split()
+            if len(words) == 3 and words[0] == "hide" and int(words[1]) == camera["index"]:
+                hidden.add(words[2])
+
+    def names(values):
+        return None if values is None else "\n".join(sorted(values)).encode()
+    pixels = None if depth_only else np.zeros((height, width, 3), dtype=np.uint8)
+    depth = np.empty((height, width), dtype=float)
+    scene.library.r3_render(scene.handle, (ctypes.c_double * 3)(*map(float, camera["origin"])),
+                            (ctypes.c_double * 9)(*basis.ravel()), float(focal), width, height,
+                            names(hidden), names(only_groups), names(only_materials),
+                            None if pixels is None else pixels.ctypes.data, depth.ctypes.data)
+    image = None if pixels is None else Image.fromarray(pixels)
+    return (image, np.isfinite(depth), depth) if return_depth else (image, np.isfinite(depth))
+
+
+def _render_python(path, camera, width=320, height=240, only_groups=None, only_materials=None):
+    """Reference for the native rasteriser, and the fallback without it."""
     triangles, materials = load_obj(path, camera["index"], only_groups,
                                     only_materials, with_sampler=True)
     basis = camera_basis(camera)
@@ -180,6 +295,4 @@ def render(path, camera, width=320, height=240, return_depth=False, only_groups=
             pixels[yy[update], xx[update]] = color[update]
             depth[yy[update], xx[update]] = z[update]
     image = Image.fromarray((np.clip(pixels, 0, 1) * 255).astype("uint8"))
-    if return_depth:
-        return image, np.isfinite(depth), depth
-    return image, np.isfinite(depth)
+    return image, np.isfinite(depth), depth

@@ -1,10 +1,12 @@
 """Keep Wine alive until every logged QaMode screenshot is fully written."""
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 SPEC = importlib.util.spec_from_file_location(
     "runtime", Path(__file__).resolve().parents[1] / "tools/check_room3d_runtime.py")
 RUNTIME = importlib.util.module_from_spec(SPEC)

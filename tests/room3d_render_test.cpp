@@ -143,6 +143,9 @@ DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
 // to the CPU projection and draws through DrawTriangles3D above.
 PlayerEntity g_playerEntity = {};
 Entity g_EnemiesList[30] = {};
+DWORD g_SysFlags[2] = {};
+void* g_omodel_table[14] = {};
+unsigned int Flg_ck(int, unsigned int) { return 0; }
 char g_hexCharTable[17] = "0123456789abcdef";
 char g_bgPathTemplate[40] = "";
 int unpack_pakfile_(void*, void*) { return 0; }

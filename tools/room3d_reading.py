@@ -23,7 +23,7 @@ import tomllib
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_handmade import (  # noqa: E402
@@ -44,6 +44,7 @@ from room3d_handmade import (  # noqa: E402
 from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
 import room3d_details as details  # noqa: E402
+import room3d_images as images  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDES = {"west": (1, 0, 0), "east": (-1, 0, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
@@ -665,7 +666,7 @@ class Palette:
             color = tuple(self.tints.get(name, self.tints.get(family, default)))
             kwargs = {k: v for k, v in self.extra.get(name, {}).items() if k not in ("tile",)}
             image = generator(rng, 512, color, **kwargs)
-            to_image(image).save(out / spec["map"])
+            images.save(to_image(image), out / spec["map"])
 
 
 # ------------------------------------------------------------------ lights --
@@ -1744,6 +1745,15 @@ class Builder:
         eu = (0, 0, 1) if side in ("west", "east") else (1, 0, 0)
         origin = (line, bottom, a) if side in ("west", "east") else (a, bottom, line)
         return self._art_leaf(origin, eu, (0, -1, 0), b - a, bottom - top, dict(spec, mirror=False), tint_of)
+
+    def _level_material(self, level):
+        """The material a [[level]] moves: named, or the leaf showing its `picture`."""
+        if "picture" not in level:
+            return level["material"]
+        for leaf in self.door_leaves:
+            if leaf.get("picture") == level["picture"]:
+                return leaf["material"]
+        raise ValueError(f"level: no leaf shows the picture {level['picture']!r}")
 
     def _art_leaf(self, origin, eu, ev, lu, lv, spec, tint_of):
         """A `flatart.N` material whose faces all take UVs from one leaf frame
@@ -2994,6 +3004,14 @@ class Builder:
             mesh.set_group(group)
             if kind == "box" and o.get("style") == "display_case":
                 furniture.display_case(mesh, o, floor, self.use)
+            elif kind == "box" and o.get("style") == "fronted":
+                furniture.fronted_box(mesh, o, floor, self.use)
+            elif kind == "box" and o.get("style") == "hood":
+                furniture.range_hood(mesh, o, floor, self.use)
+            elif kind == "box" and o.get("style") == "pallet":
+                furniture.leaning_pallet(mesh, o, floor, self.use)
+            elif kind == "table" and o.get("style") == "frame":
+                furniture.frame_table(mesh, o, floor, self.use)
             elif kind == "box":
                 x0, z0, x1, z1 = o["box"]
                 faces = tuple(o.get("art_faces", ())) if self.reading.get("static_paint") else ()
@@ -3419,6 +3437,8 @@ class Builder:
             elif kind == "library_mesh":
                 from room3d_mesh_assets import library_mesh
                 library_mesh(mesh, o, floor, self.use)
+            elif kind == "garment":
+                furniture.garment(mesh, o, self.use)
             elif kind == "drape":
                 furniture.drape(mesh, o, floor, self.use)
             elif kind == "statue" and o.get("style") == "vase_bearer":
@@ -3635,32 +3655,65 @@ class Builder:
                                   caps=o.get("caps", True))
             elif kind == "ring":
                 # Annular wall: fountain rims, raised edges round water, well heads.
+                # `gap` = [degrees, width]: a parallel-sided opening cut through it
+                # (0 points +x, 90 points +z), closed by its two end faces.
                 x, z = o["at"]
                 inner, outer = o["inner"], o["outer"]
                 top, bottom = o.get("top", -500), o.get("bottom", floor)
                 mat = self.use(o.get("material", "stone"))
                 n = o.get("segments", 24)
-                mesh.cylinder(x, z, outer, top, bottom, mat, segments=n, caps=False)
-                ang = [i * math.tau / n for i in range(n)]
-                for i, a in enumerate(ang):
-                    b = ang[(i + 1) % n]
-                    # inner face (looking inward) and the top band
-                    mesh.poly([(x + inner * math.cos(b), bottom, z + inner * math.sin(b)),
-                               (x + inner * math.cos(b), top, z + inner * math.sin(b)),
-                               (x + inner * math.cos(a), top, z + inner * math.sin(a)),
-                               (x + inner * math.cos(a), bottom, z + inner * math.sin(a))], mat)
-                    mesh.poly([(x + inner * math.cos(a), top, z + inner * math.sin(a)),
-                               (x + inner * math.cos(b), top, z + inner * math.sin(b)),
-                               (x + outer * math.cos(b), top, z + outer * math.sin(b)),
-                               (x + outer * math.cos(a), top, z + outer * math.sin(a))], mat)
+                if o.get("gap"):
+                    at, width = math.radians(o["gap"][0]), o["gap"][1]
+                    if not 0 < width < 2 * inner:
+                        raise ValueError("ring gap width must lie within the inner diameter")
+
+                    def angles(r):
+                        half = math.asin(width / 2 / r)
+                        return [at + half + (math.tau - 2 * half) * i / n for i in range(n + 1)]
+                else:
+                    def angles(r):
+                        return [i * math.tau / n for i in range(n + 1)]
+                rim_in = [(x + inner * math.cos(a), z + inner * math.sin(a)) for a in angles(inner)]
+                rim_out = [(x + outer * math.cos(a), z + outer * math.sin(a)) for a in angles(outer)]
+                for i in range(n):
+                    a, b, c, d = rim_in[i], rim_in[i + 1], rim_out[i + 1], rim_out[i]
+                    centre = (sum(p[0] for p in (a, b, c, d)) / 4, (top + bottom) / 2, sum(p[1] for p in (a, b, c, d)) / 4)
+                    mesh.poly_away([(d[0], bottom, d[1]), (d[0], top, d[1]), (c[0], top, c[1]), (c[0], bottom, c[1])], mat, centre)
+                    mesh.poly_away([(b[0], bottom, b[1]), (b[0], top, b[1]), (a[0], top, a[1]), (a[0], bottom, a[1])], mat, centre)
+                    mesh.poly_away([(p[0], top, p[1]) for p in (a, b, c, d)], mat, centre)
                     if o.get("closed"):  # its underside too (a rim standing on a step, not the floor)
-                        mesh.poly([(x + outer * math.cos(a), bottom, z + outer * math.sin(a)),
-                                   (x + outer * math.cos(b), bottom, z + outer * math.sin(b)),
-                                   (x + inner * math.cos(b), bottom, z + inner * math.sin(b)),
-                                   (x + inner * math.cos(a), bottom, z + inner * math.sin(a))], mat)
+                        mesh.poly_away([(p[0], bottom, p[1]) for p in (d, c, b, a)], mat, centre)
+                    if o.get("gap") and i in (0, n - 1):
+                        p, q = (a, d) if i == 0 else (b, c)
+                        mesh.poly_away([(p[0], bottom, p[1]), (q[0], bottom, q[1]), (q[0], top, q[1]), (p[0], top, p[1])], mat, centre)
                 if o.get("fill"):  # water or soil inside the ring
                     fy = o.get("fill_y", top + 120)
-                    mesh.poly([(x + inner * math.cos(a), fy, z + inner * math.sin(a)) for a in ang], self.use(o["fill"]))
+                    mesh.poly([(p[0], fy, p[1]) for p in rim_in[:-1]], self.use(o["fill"]))
+            elif kind == "winding_stair":
+                # Solid masonry steps winding down round a well: every step a
+                # wedge between `inner` and `outer`, standing on `base`. It goes
+                # down from `top` at `start` degrees through `turn` (either way),
+                # its last riser ending at `foot` (`base` unless a flight goes on).
+                x, z = o["at"]
+                steps, base, top = o.get("steps", 10), o.get("base", floor), o["top"]
+                start, turn = math.radians(o["start"]), math.radians(o["turn"])
+                tread, side = self.use(o.get("material", "stone")), self.use(o.get("side_material", o.get("material", "stone")))
+                last = o.get("foot", base)
+                for i in range(steps):
+                    y = top + (last - top) * i / steps
+                    a, b = start + turn * i / steps, start + turn * (i + 1) / steps
+                    p = [(x + r * math.cos(t), z + r * math.sin(t))
+                         for r, t in ((o["inner"], a), (o["outer"], a), (o["outer"], b), (o["inner"], b))]
+                    centre = (sum(q[0] for q in p) / 4, (y + base) / 2, sum(q[1] for q in p) / 4)
+                    mesh.poly_away([(q[0], y, q[1]) for q in p], tread, centre)
+                    foot = top + (last - top) * (i + 1) / steps
+                    for j in range(4):
+                        q, r = p[j], p[(j + 1) % 4]
+                        if j == 0 and i:
+                            continue  # against the step above
+                        low = foot if j == 2 else base
+                        mesh.poly_away([(q[0], low, q[1]), (q[0], y, q[1]), (r[0], y, r[1]), (r[0], low, r[1])],
+                                       tread if j == 2 else side, centre)
             elif kind == "spiral_stair":
                 # Wedge treads winding round a central newel.
                 x, z = o["at"]
@@ -3949,6 +4002,11 @@ class Builder:
         # Room object models (RDT omodels) the mesh models itself: the game
         # stops drawing its low-poly copy (src/game/Room3D.cpp, TmdRenderer.cpp).
         lines += [f"hideomodel {i}" for i in self.reading.get("hide_omodels", [])]
+        # A surface that sinks by `drop` once a scenario flag is set (water
+        # that drains): Room3D.cpp glides it. `bank` 1 is ScenarioFlags2; with
+        # `until` it is down until the flag is set; `stone` = gone at once when
+        # the room's rolling stone breaks through.
+        lines += [f"level {self._level_material(q)} {float(q['drop']):g} {int(q['flag']) + 128 * q.get('bank', 0) + 256 * bool(q.get('until')) + 512 * bool(q.get('stone'))}" for q in self.reading.get("level", [])]
         # Materials that keep their procedural texture where no camera paints
         # them (the projection tool cuts no tile from the art for them).
         lines += [f"notile {m}" for m in self.reading.get("untiled", [])]
@@ -4068,7 +4126,11 @@ class Builder:
         x0, x1 = min(xs) - margin, max(xs) + margin
         y0, y1 = min(ys) - margin, max(ys) + margin
         z0, z1 = min(zs) - margin, max(zs) + margin
-        dark = self.use("soot")
+        # Under an open sky the box must not stand between the moon and the
+        # room: "soot.open" casts no shadow (the engine's and the packer's bake).
+        shell = self.reading.get("shell", {})
+        outdoors = shell.get("open_ceiling") and shell.get("ceiling_material") == "sky"
+        dark = self.use("soot.open" if outdoors else "soot")
         self.mark("enclosure", "void")
         self.mesh.set_group("void")
         corners = {
@@ -4356,8 +4418,8 @@ def load_reading(path, stretch=True):
                   "projection_fade", "projection_facing", "tile_brightness", "untiled", "unpainted", "shiny", "vertex_headroom",
                   "exemplar")
     static = base.get("static_paint")
-    # action_zone: slots belong to one RDT room, never to a reading built on it.
-    for key in ("hide", "backdrop", "room", "title", "seed", "art_offset", "action_zone") + (() if static else paint_keys):
+    # action_zone, camera_cut: slots and cameras belong to one RDT room, never to a reading built on it.
+    for key in ("hide", "backdrop", "room", "title", "seed", "art_offset", "action_zone", "camera_cut", "camera_shot") + (() if static else paint_keys):
         base.pop(key, None)
     for e in base.get("exemplar", []):
         # Static paint: the base's squares, moved with it, cut from its room's art.
@@ -4490,7 +4552,7 @@ def paint_door_leaves(builder, rdt, out, path=None):
             # faces, so on a south or east wall it reads mirrored; opt-in so the
             # pictures already authored for that (or symmetric) stay as they are.
             picture = picture.transpose(Image.FLIP_LEFT_RIGHT)
-        picture.save(out / leaf["map"])
+        images.save(picture, out / leaf["map"])
         print(f"{leaf['material']}: library picture {leaf['picture']}")
     leaves = [leaf for leaf in builder.door_leaves if not leaf.get("picture")]
     if not leaves:
@@ -4750,7 +4812,7 @@ def cut_static_tiles(builder, rdt, out):
             # (a `like` alias) share its file: the runtime uploads it once.
             key = (e["texture"], e.get("texture_size"), repr(e.get("grout")), e.get("contrast"), e.get("gain"))
             if key in written:
-                (out / spec["map"]).unlink(missing_ok=True)   # its own procedural copy, now unused
+                images.discard(out / spec["map"])   # its own procedural copy, now unused
                 spec["map"] = written[key]
                 print(f"{name}: shares {written[key]}")
                 continue
@@ -4771,9 +4833,10 @@ def cut_static_tiles(builder, rdt, out):
             if "contrast" in e or "gain" in e:
                 a_ = np.asarray(image, np.float32)
                 mean = a_.reshape(-1, 3).mean(axis=0)
-                a_ = (mean + (a_ - mean) * e.get("contrast", 1.0)) * e.get("gain", 1.0)
-                image = Image.fromarray(np.clip(a_, 0, 255).astype(np.uint8))
-            image.save(out / spec["map"])
+                levels = np.repeat(np.arange(256, dtype=np.float32)[:, None], 3, axis=1)   # every 8-bit value once
+                levels = (mean + (levels - mean) * e.get("contrast", 1.0)) * e.get("gain", 1.0)
+                image = image.point(np.clip(levels, 0, 255).astype(np.uint8).T.ravel().tolist())
+            images.save(image, out / spec["map"])
             print(f"{name}: library texture {e['texture']} ({image.size[0]} px over {e['tile']} units)")
             continue
         cameras = source.cameras(e.get("room"), e.get("dy", 0))
@@ -4806,7 +4869,7 @@ def cut_static_tiles(builder, rdt, out):
             # Calm a square whose light still varies across it (bands repeating).
             mean = tile.reshape(-1, 3).mean(axis=0)
             tile = mean + (tile - mean) * e["contrast"]
-        Image.fromarray(np.clip(tile, 0, 255).astype(np.uint8)).save(out / spec["map"])
+        images.save(Image.fromarray(np.clip(tile, 0, 255).astype(np.uint8)), out / spec["map"])
         print(f"{name}: tile cut from {e.get('room') or builder.reading['room']} camera {e['camera']} ({density:.2f} px/unit)")
 
 
@@ -4818,15 +4881,16 @@ def apply_headroom_gains(mesh, spec, out, clip=0.02):
     caps = {}
     for material in {m for _, m, _ in mesh.raw_light}:
         entry = spec.get(material)
-        if entry and "map" in entry and (out / entry["map"]).exists():
-            peak = np.asarray(Image.open(out / entry["map"]).convert("RGB"), np.float32).max(axis=2)
+        if entry and "map" in entry and images.exists(out / entry["map"]):
+            red, green, blue = images.load(out / entry["map"]).convert("RGB").split()
+            peak = np.asarray(ImageChops.lighter(ImageChops.lighter(red, green), blue), np.float32)
             caps[material] = max(1.0, 255.0 / max(float(np.percentile(peak, 100 * (1 - clip))), 1.0))
     gains = mesh.headroom_gains(caps=caps)
     for material, gain in sorted(gains.items()):
         entry = spec[material]
-        pixels = np.asarray(Image.open(out / entry["map"]).convert("RGB"), np.float32) * gain
+        levels = np.clip(np.arange(256, dtype=np.float32) * gain, 0, 255).astype(np.uint8)   # every 8-bit value once
         name = material.replace(".", "-") + "-lit.png"
-        Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)).save(out / name)
+        images.save(images.load(out / entry["map"]).convert("RGB").point(levels.tolist() * 3), out / name)
         entry["map"] = name
         print(f"{material}: vertex headroom x{gain:.2f} moved into its texture")
 
@@ -4862,6 +4926,41 @@ def action_zone_lines(reading):
                 raise ValueError("action_zone allows at most eight modern-only slots")
         directive = "zone_modern" if modern_only else "zone"
         lines.append(f"{directive} {slot} {x} {zz} {w} {d}\n")
+    return lines
+
+
+def camera_cut_lines(reading):
+    """`[[camera_cut]]` { camera, x, z, width, depth }: in modern world mode
+    the fixed camera counts as active in this floor area. Room scripts start
+    scenes on a camera cut; the free camera can see the scene before it."""
+    lines = []
+    for c in reading.get("camera_cut", []):
+        keys = ("camera", "x", "z", "width", "depth")
+        if not isinstance(c, dict) or set(c) != set(keys) or any(type(c[k]) is not int for k in keys):
+            raise ValueError("camera_cut needs integer camera, x, z, width and depth")
+        camera, x, z, w, d = (c[k] for k in keys)
+        if not 0 <= camera < 32 or x < 0 or z < 0 or w < 1 or d < 1:
+            raise ValueError("camera_cut needs a camera 0..31 and an area with a size")
+        lines.append(f"cut {camera} {x} {z} {w} {d}\n")
+    if len(lines) > 8:
+        raise ValueError("camera_cut allows at most eight areas")
+    return lines
+
+
+def camera_shot_lines(reading):
+    """`[[camera_shot]]` { camera, from, to }: in modern world mode a scripted
+    scene on this fixed camera is framed from here instead. For close-ups whose
+    art was drawn to a scale of its own."""
+    lines = []
+    for c in reading.get("camera_shot", []):
+        ok = isinstance(c, dict) and set(c) == {"camera", "from", "to"} and type(c["camera"]) is int
+        if not ok or any(len(c[k]) != 3 or any(type(v) is not int for v in c[k]) for k in ("from", "to")):
+            raise ValueError("camera_shot needs an integer camera and integer from and to points")
+        if not 0 <= c["camera"] < 32 or c["from"] == c["to"]:
+            raise ValueError("camera_shot needs a camera 0..31 and two different points")
+        lines.append("shot " + " ".join(str(v) for v in (c["camera"], *c["from"], *c["to"])) + "\n")
+    if len(lines) > 8:
+        raise ValueError("camera_shot allows at most eight shots")
     return lines
 
 
@@ -4902,7 +5001,14 @@ def compact_obj_lines(lines):
     return out, len(v_index), len(vt_index)
 
 
-def build_reading(path, rdt, out, originals=None):
+def build_reading(path, rdt, out, originals=None, previews=True, companions=True):
+    """previews: camera pictures, the compare sheet and the edge scores.
+    companions: .r1p files, which only an unpacked OBJ install reads."""
+    with images.deferred():
+        return _build_reading(path, rdt, out, originals, previews, companions)
+
+
+def _build_reading(path, rdt, out, originals, previews, companions):
     reading = load_reading(path)
     builder = Builder(reading, rdt)
     mesh = builder.build()
@@ -4910,7 +5016,7 @@ def build_reading(path, rdt, out, originals=None):
     name = reading["room"].lower()
     (out / f"{name}.cameras").write_text(builder.hides_text())
     layout = out / f"{name}.layout"
-    zones = action_zone_lines(reading)
+    zones = action_zone_lines(reading) + camera_cut_lines(reading) + camera_shot_lines(reading)
     if reading.get("stretch_x") or reading.get("shift_x") or zones:
         # ModernLayout (src/game/ModernLayout.cpp): the same widening for the
         # room's collision, its door zones and the arrivals of doors into it;
@@ -4925,6 +5031,7 @@ def build_reading(path, rdt, out, originals=None):
     builder.palette.write_textures(out, reading.get("seed", 1))
     paint_door_leaves(builder, rdt, out, path)
     cut_static_tiles(builder, rdt, out)
+    started = {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}
     if mesh.headroom:
         apply_headroom_gains(mesh, builder.palette.spec, out)
     write_mtl(out, name, builder.palette.spec)   # again: shared library maps renamed some materials' files
@@ -4939,15 +5046,19 @@ def build_reading(path, rdt, out, originals=None):
     # The runtime keeps a texture of at most 4096 x 4096 pixels
     # (Room3D.cpp kMaxTexturePixels); a bigger one stays a blurred preview.
     for entry in builder.palette.spec.values():
-        if "map" in entry and (out / entry["map"]).exists():
-            with Image.open(out / entry["map"]) as im:
-                if im.width * im.height > 4096 * 4096:
-                    raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
+        if "map" in entry and images.exists(out / entry["map"]):
+            im = images.load(out / entry["map"])
+            if im.width * im.height > 4096 * 4096:
+                raise SystemExit(f"{entry['map']} is {im.width} x {im.height}: over the Room3D texture limit")
+    # A map replaced by a later step is not written; door and picture leaves
+    # are, because another room's reading can borrow them (art_from).
+    final = {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}
+    images.flush(out, {name for name in started if name not in final and not name.startswith(("doorart", "flatart"))})
     # The runtime can present source-keyed 512px previews on a cold install
     # while full 4K materials stream in the background. Reused map names only
     # need one companion. Small maps already decode quickly in the loader.
     from room3d_texture_preview import write_preview_companion
-    for texture_name in {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
+    for texture_name in {} if not companions else {entry["map"] for entry in builder.palette.spec.values() if "map" in entry}:
         picture = out / texture_name
         if picture.exists():
             write_preview_companion(picture)
@@ -4969,6 +5080,8 @@ def build_reading(path, rdt, out, originals=None):
     if profile.exists():
         export_profile(profile, Path(path).parent, Path(rdt).resolve().parents[2],
                        out / f"{name}.lights")
+    if not previews:
+        return out / f"{name}.obj"
     cameras = len(builder.room["cameras"])
     preview(out, name, rdt)
     for camera, factor in reading.get("shade", {}).items():

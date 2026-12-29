@@ -86,6 +86,29 @@ def install(built_dir, name, mods_root, stage):
                 atomic_copy2(source, dst / (jill + suffix))
 
 
+def ensure_evidence(usa, stem, root):
+    """The room's original pictures as camera*-original.png, surveyed once."""
+    stage, evidence = int(stem[4]), root / stem.lower()
+    rdt = usa / f"Stage{stage}" / f"{stem}.RDT"
+    if (evidence / "camera0-original.png").exists():
+        return evidence
+    if stage not in (6, 7):
+        survey_report(rdt, evidence)
+        return evidence
+    # The return stages ship no backgrounds of their own; the game reuses
+    # stage 1/2's, and their cameras are identical.
+    twin = root / f"room{stage - 5}{stem[5:].lower()}"
+    try:
+        if not (twin / "camera0-original.png").exists():
+            survey_report(usa / f"Stage{stage - 5}" / f"ROOM{stage - 5}{stem[5:]}.RDT", twin)
+        shutil.copytree(twin, evidence, dirs_exist_ok=True)
+    except ValueError:
+        # Return-only room: its stage 1/2 twin is an empty RDT. The survey
+        # reads its own cameras and finds the stage 1/2 backgrounds by itself.
+        survey_report(rdt, evidence)
+    return evidence
+
+
 def runtime_check(exe, assets, mesh, out, stage, room, checker):
     if out.exists():
         shutil.rmtree(out)
@@ -135,23 +158,7 @@ def main():
         started = time.monotonic()
         entry = {"room": stem, "stage": stage}
         try:
-            evidence = args.out / "evidence" / stem.lower()
-            if not (evidence / "camera0-original.png").exists():
-                if stage in (6, 7):
-                    # The return stages ship no backgrounds of their own; the
-                    # game reuses stage 1/2's, and their cameras are identical.
-                    twin = args.out / "evidence" / f"room{stage - 5}{stem[5:].lower()}"
-                    try:
-                        if not (twin / "camera0-original.png").exists():
-                            survey_report(usa / f"Stage{stage - 5}" / f"ROOM{stage - 5}{stem[5:]}.RDT", twin)
-                        shutil.copytree(twin, evidence, dirs_exist_ok=True)
-                    except ValueError:
-                        # Return-only room: its stage 1/2 twin is an empty RDT.
-                        # The survey reads its own cameras and finds the
-                        # stage 1/2 backgrounds by itself.
-                        survey_report(rdt, evidence)
-                else:
-                    survey_report(rdt, evidence)
+            evidence = ensure_evidence(usa, stem, args.out / "evidence")
             built = args.out / "built" / stem.lower()
             mesh = build_reading(reading, rdt, built, evidence)
             cameras = len(list(evidence.glob("camera*-original.png")))

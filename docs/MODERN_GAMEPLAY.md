@@ -1376,6 +1376,17 @@ now only the shell stretches; a prop standing on its floor (bottom within
 chandelier, a painting, a sconce) moves rigidly by the shell's rise at its
 top, so it stays on its wall or ceiling without changing shape.
 
+The "floor under it" lookup then bit: a door or a picture in a perimeter
+wall, and a rail beside a flight, have no walk surface directly beneath
+them in plan, so they measured from the room's lowest floor and the hall's
+gallery doors, pictures and balustrade rose a storey (play-test reports
+0001-0007 of 2026-10-30). The lookup now takes the nearest walk surface
+within 350 units in plan (searching the neighbouring grid cells), and
+failing that the nearest storey level by height (distinct walk-surface
+heights 300 apart), never the lowest floor. Verified by replaying the
+reports' own modern camera (`contact-view dx dy dz dist pitch`, the
+harness op gained the pitch field for this) at scale 140.
+
 ## Stair clusters: one simulation across a walked stair (2026-10-30, evening)
 
 The rooms at both ends of a walked stair now run together: the room behind

@@ -11,6 +11,7 @@ static Triangle Floor(float y, bool support=true) {
 }
 int main() {
     static_assert(sizeof(void*)==4,"game regressions run as 32-bit");
+    s_materials.resize(1);
     s_triangles={Floor(0),Floor(6800),Floor(-2800,false)};
     // Upper hall entry records are 2885 above its new gallery. Furniture
     // and the floor of the lower room are not landing candidates.

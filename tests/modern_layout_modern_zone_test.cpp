@@ -5,6 +5,7 @@
 #include <vector>
 unsigned char g_RoomActionTable[288]={};DWORD g_MainStateFlagBank[2]={};BioCardLayout g_BioCard={};RDT* g_RdtPointer=nullptr;
 static std::string directory,resolved;static unsigned fileStage=0,modeQueries=0;static bool enabled=false;
+int g_scdEnemyBase=0;
 bool ModernCamera_Enabled(){++modeQueries;return enabled;}
 bool ModernCamera_Active(){assert(false&&"configured mode must not query transient view state");return false;}
 unsigned char room_file_stage(){return (unsigned char)fileStage;}

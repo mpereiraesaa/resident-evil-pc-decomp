@@ -126,6 +126,50 @@ def encode_texture(args: tuple[str, str, int]) -> tuple[str, str, int, int]:
     return png, dds, os.path.getsize(dds), max(w, h)
 
 
+def reuse_names(library: Path, installed: Path, hashes: dict[str, str],
+                jobs: dict[str, tuple[str, str, int]] | None = None, limits: tuple[int, ...] = ()) -> None:
+    """A name comes from the source PNG's bytes, so a different PNG writer
+    renames an unchanged picture. Give images whose packed bytes are already
+    installed the installed name: no second copy, and rooms stay identical.
+
+    The size limit goes by file name, so rooms that share a picture can ask
+    for it at different sizes. The library holds one: with `jobs` (digest ->
+    encode arguments) the picture is also looked up at the other `limits`."""
+    sizes: dict[int, list[Path]] = {}
+    for path in installed.glob('*.dds'):
+        sizes.setdefault(path.stat().st_size, []).append(path)
+    wanted = {digest for digest in hashes.values() if not (installed / f'{digest}.dds').is_file()}
+    known: dict[Path, bytes] = {}
+
+    def content(path: Path) -> bytes:
+        if path not in known:
+            known[path] = hashlib.sha1(path.read_bytes()).digest()
+        return known[path]
+
+    def twin_of(path: Path) -> Path | None:
+        return next((p for p in sorted(sizes.get(path.stat().st_size, [])) if content(p) == content(path)), None)
+    renamed = {}
+    for digest in wanted:
+        path = library / f'{digest}.dds'
+        twin = twin_of(path)
+        for limit in limits:
+            if twin or not jobs or digest not in jobs or limit == jobs[digest][2]:
+                continue
+            other = library / f'{digest}-{limit}.dds'
+            encode_texture((jobs[digest][0], str(other), limit))
+            twin = twin_of(other)
+            if twin:
+                os.replace(other, path)
+                known.pop(path, None)
+            else:
+                other.unlink()
+        # New to the library: named by its packed bytes, whatever wrote the PNG.
+        renamed[digest] = twin.stem if twin else content(path).hex()[:24]
+        os.replace(path, library / f'{renamed[digest]}.dds')
+    for key, digest in hashes.items():
+        hashes[key] = renamed.get(digest, digest)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--root', default=str(ROOT / 'assets/room3d'))
@@ -133,6 +177,8 @@ def main() -> int:
     ap.add_argument('--tile-max', type=int, default=1024, help='longest side of tiling material textures (plaster, wood, stone...)')
     ap.add_argument('--rooms', nargs='*', help='room stems (room1060 ...); default every room')
     ap.add_argument('--no-bake', action='store_true')
+    ap.add_argument('--installed-library', type=Path,
+                    help='a lib/ whose file names are reused for images with identical packed bytes')
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument('--python', default=str(ROOT / 'build/skin-proto-venv/bin/python'),
                     help='an interpreter with Pillow >= 10.4 (DDS DXT writer) for the texture workers')
@@ -182,6 +228,8 @@ def main() -> int:
                 encoded += 1
                 if encoded % 50 == 0 or encoded == len(jobs):
                     print(f'  encoded {encoded}/{len(jobs)} ({time.time() - started:.0f} s)', flush=True)
+    if args.installed_library:
+        reuse_names(library, args.installed_library, hashes, jobs, (args.max, args.tile_max))
     # Pack every unique mesh with its texture map, then hard-link the variants.
     report = []
 
@@ -198,6 +246,7 @@ def main() -> int:
                     f.write(f'{name} lib/{hashes[key]}.dds\n')
         out = obj.with_suffix('.r1m')
         command = [str(PACKER), str(root), str(stage), room, str(variant), str(out), str(texmap)]
+        command += ['--workers', str(max(1, args.jobs // len(by_inode)))]
         if args.no_bake:
             command.append('--no-bake')
         t0 = time.time()

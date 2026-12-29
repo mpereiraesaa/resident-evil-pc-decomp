@@ -6,6 +6,7 @@ tile-aligned cells whose UVs stay inside 0..1 and bake an authored light rig
 into vertex colours. Coordinates are RE1 room units with negative Y up.
 """
 import math
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -568,8 +569,9 @@ def preview(out, name, rdt):
     # The cameras the art was rendered from (the RDT's unless the reading
     # moves them), so the preview and the edge scores compare like with like.
     cameras = art_cameras(rdt, out / f"{name}.obj")
-    for camera in cameras:
-        image, _ = render(out / f"{name}.obj", camera, width=640, height=480)
+    with ThreadPoolExecutor(max_workers=8) as pool:   # the native rasteriser runs outside the GIL
+        shots = list(pool.map(lambda camera: render(out / f"{name}.obj", camera, width=640, height=480)[0], cameras))
+    for camera, image in zip(cameras, shots):
         image.save(out / f"preview-camera{camera['index']}.png")
         print(out / f"preview-camera{camera['index']}.png")
 

@@ -6,6 +6,7 @@
 #include "../src/game/ModernFxEffects.cpp"
 #include "../src/game/ModernSfx.cpp"
 #include "../src/game/ModernReticle.cpp"
+Entity* ENTITY = nullptr;
 #include <cassert>
 #include <chrono>
 #include <thread>

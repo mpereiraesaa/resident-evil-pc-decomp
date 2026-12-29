@@ -10,6 +10,7 @@ unsigned char g_RoomActionTable[288];
 DWORD g_MainStateFlagBank[2];
 BioCardLayout g_BioCard;
 RDT* g_RdtPointer;
+int g_scdEnemyBase = 0;
 static std::string s_layoutPath;
 bool ModernCamera_Enabled() { return false; }
 unsigned char room_file_stage(void) { return 3; }
@@ -58,6 +59,18 @@ int main() {
     assert(Field(entry, 0) == 16425 && Field(entry, 2) == 10450);
     assert(Field(entry, 4) == 1335 && Field(entry, 6) == 500);
     assert((*(unsigned char**)(entry + 8))[0x0C] == 3 && (*(unsigned char**)(entry + 8))[0x0D] == 0x47);
+
+    // A stair cluster loads a second widened room beside this one: its door in
+    // the same slot must not replace the first room's record.
+    unsigned char* first = *(unsigned char**)(entry + 8);
+    g_scdEnemyBase = 16;
+    WriteLayout(0x20, "RE1LAYOUT 1\nzone 1 100 200 300 400\n");
+    reset();
+    ModernLayout_PatchAction(entry, 24, true);
+    assert(*(unsigned char**)(entry + 8) != first && Field(entry, 0) == 100);
+    *(unsigned char**)(entry + 8) = first;
+    assert(Field(entry, 0) == 16425 && Field(entry, 2) == 10450);
+    g_scdEnemyBase = 0;
     assert(Field(entry, 0x0E) == 12000);
     assert(*(unsigned short*)(door + 0) == 16900);
 

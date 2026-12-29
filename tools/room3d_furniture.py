@@ -779,7 +779,8 @@ def rolltop_tub(mesh, o, floor, use):
     `box`, its long axis along the box's longer side. The outside (`material`,
     cast iron) flares from a narrow foot up to a rolled rim at `top`; the roll
     and the inside (`inside`, enamel) curve back down to an inner floor; both
-    ends capped. Four turned feet (`feet`) carry it. All faces closed."""
+    ends capped. Four turned feet (`feet`) carry it. All faces closed.
+    `water` is the height of its water, in the material "water"."""
     x0, z0, x1, z1 = o["box"]
     top = o.get("top", -900)
     shell, inside, feet = use(o.get("material", "porcelain")), use(o.get("inside", "porcelain")), use(o.get("feet", "iron"))
@@ -846,6 +847,12 @@ def rolltop_tub(mesh, o, floor, use):
         centre = (cx, r[0][1], cz)
         for i in range(n):
             face([centre, r[i], r[(i + 1) % n]], material, want)
+    if o.get("water") is not None:
+        y = o["water"]
+        scale = 0.91 - 0.06 * (y - (top + 70)) / 350            # inside the enamel at that height
+        surface, water = ring(scale, y), use("water")
+        for i in range(n):
+            face([(cx, y, cz), surface[i], surface[(i + 1) % n]], water, (0, -1, 0))
     fx, fz = (half_w * 0.62, half_l - half_w * 0.5)
     for a, b in ((fx, fz), (-fx, fz), (fx, -fz), (-fx, -fz)):
         px, pz = (cx + a, cz + b) if along_z else (cx + b, cz + a)
@@ -1765,6 +1772,59 @@ def vase_bearer(mesh, o, use):
         mesh.sphere(path[-1], 80 * k, jade, rings=6, segments=10, stretch=0.8)
 
 
+def garment(mesh, o, use):
+    """A shirt or coat on a hanger (ROOM10E0's closet): `at` = (x, z) under
+    the rail, `rail` its height, `length` from collar to hem, `width` across
+    the shoulders, `yaw` in degrees (0: the shoulders run along x). A closed
+    body with folds that deepen towards the hem and two hanging sleeves."""
+    x, z = o["at"]
+    rail, length, width = o["rail"], o.get("length", 1300), o.get("width", 640)
+    cloth, wire = use(o.get("material", "linen")), use(o.get("hanger", "wood"))
+    yaw = math.radians(o.get("yaw", 0))
+    phase = o.get("phase", 0.0)
+    ex, ez = (math.cos(yaw), math.sin(yaw)), (-math.sin(yaw), math.cos(yaw))
+    top = rail + 170                 # the collar, below the hanger's hook
+
+    def at(u, y, w):
+        return (x + ex[0] * u + ez[0] * w, y, z + ex[1] * u + ez[1] * w)
+
+    def loft(sections, n=20):
+        """Stacked closed rings [(centre u, y, half width, half depth, fold)]."""
+        rings = []
+        for cu, y, hu, hw, fold in sections:
+            ring = []
+            for i in range(n):
+                a = i * math.tau / n
+                r = 1.0 + fold * math.sin(5 * a + phase + y * 0.0012)
+                ring.append(at(cu + hu * math.cos(a) * r, y, hw * math.sin(a) * r))
+            rings.append(ring)
+        for (s0, r0), (s1, r1) in zip(zip(sections, rings), zip(sections[1:], rings[1:])):
+            inside = at((s0[0] + s1[0]) / 2, (s0[1] + s1[1]) / 2, 0)
+            for i in range(n):
+                j = (i + 1) % n
+                # two triangles: a folded side is not planar
+                mesh.poly_away([r0[i], r0[j], r1[j]], cloth, inside)
+                mesh.poly_away([r0[i], r1[j], r1[i]], cloth, inside)
+        middle = at(sections[0][0], (sections[0][1] + sections[-1][1]) / 2, 0)
+        mesh.poly_away(rings[0], cloth, middle)
+        mesh.poly_away(rings[-1], cloth, middle)
+
+    half = width / 2
+    loft([(0, top, 0.24 * half, 52, 0), (0, top + 55, 0.34 * half, 66, 0),
+          (0, top + 105, 0.72 * half, 76, 0), (0, top + 165, 0.90 * half, 84, 0.01),
+          (0, top + 0.35 * length, 0.80 * half, 88, 0.05),
+          (0, top + 0.7 * length, 0.84 * half, 92, 0.10),
+          (0, top + length, 0.90 * half, 98, 0.15)])
+    for side in (-1, 1):
+        loft([(side * 0.80 * half, top + 120, 0.16 * half, 60, 0),
+              (side * 0.95 * half, top + 190, 0.20 * half, 70, 0),
+              (side * 1.06 * half, top + 0.4 * length, 0.17 * half, 58, 0.05),
+              (side * 1.10 * half, top + 0.8 * length, 0.14 * half, 50, 0.07)], n=12)
+    hook = [at(0, top + 10, 0), at(0, rail + 60, 0), at(0, rail - 20, 34)]
+    for a, b in zip(hook, hook[1:]):
+        mesh.tube(a, b, 9, wire, segments=6, caps=True)
+
+
 def drape(mesh, o, floor, use):
     """A hanging curtain (ROOM1070's doorway): cloth pleated in `folds`
     soft folds across the long side of `box`, hanging from `top` to `bottom`
@@ -2599,3 +2659,146 @@ def post_fence(mesh, o, floor, use):
                 f = k / (n + 1)
                 x, z = xa + (xb - xa) * f, za + (zb - za) * f
                 mesh.box((x - half, upper, z - half), (x + half, lower, z + half), wood)
+
+
+def fronted_box(mesh, o, floor, use):
+    """A carcass with a grid of doors or drawers on its `front` side: steel
+    lockers, a fridge, kitchen counters, wall cabinets (ROOM71C0's).
+
+    `cols` equal columns (or a list of relative widths) by `rows` relative
+    heights from the top; dark gaps show between the leaves. `handles` is
+    "bar" (an upright bow handle where a pair of leaves meets), "pull" (a
+    level one near the leaf's top), "latch" (a small plate) or absent.
+    `louvres` cuts that many slots near each leaf's top. `worktop` lays a
+    slab of that thickness over the carcass, `basin = [w0, w1]` sinks a
+    basin in it (fractions of the width). `omit` names carcass faces hidden
+    by a wall."""
+    frame = Frame(o["box"], o["front"])
+    L, W = frame.length, frame.width
+    top, bottom = o["top"], o.get("bottom", floor)
+    body = use(o.get("material", "steel"))
+    leaf = use(o.get("leaf_material", o.get("material", "steel")))
+    dark = use(o.get("gap_material", "iron"))
+    metal = use(o.get("handle_material", "iron"))
+    omit = tuple(o.get("omit", ("bottom",)))
+    front, back = frame.side("front"), frame.side("back")
+    slab = o.get("worktop", 0)
+    basin = o.get("basin")
+    inner = top + slab
+    if slab:
+        over = o.get("overhang", 35)
+        stone = use(o.get("worktop_material", o.get("material", "steel")))
+        if basin:
+            w0, w1 = W * basin[0], W * basin[1]
+            u0, u1 = L * 0.18, L * 0.80
+            deep = top + o.get("basin_depth", 280)
+            for a, b, c, d in ((0, u0, 0, W), (u1, L + over, 0, W), (u0, u1, 0, w0), (u0, u1, w1, W)):
+                frame.box(mesh, a, b, top, inner, c, d, stone, omit=tuple(f for f in omit if f != "bottom"))
+            for a, b, c, d in ((u0 - 12, u0, w0, w1), (u1, u1 + 12, w0, w1), (u0, u1, w0 - 12, w0), (u0, u1, w1, w1 + 12)):
+                frame.box(mesh, a, b, inner, deep, c, d, stone, omit=("top",))
+            frame.box(mesh, u0 - 12, u1 + 12, deep, deep + 12, w0 - 12, w1 + 12, stone)
+        else:
+            frame.box(mesh, 0, L + over, top, inner, 0, W, stone, omit=tuple(f for f in omit if f != "bottom"))
+    depth, gap = o.get("leaf_depth", 28), o.get("gap", 14)
+    plinth = o.get("plinth", 0)
+    hidden = omit + (front,) + (("top",) if slab else ())
+    frame.box(mesh, 0, L - depth, inner, bottom - plinth, 0, W, body, omit=hidden)
+    if plinth:
+        frame.box(mesh, 0, L - depth - 60, bottom - plinth, bottom, 0, W, dark, omit=("top", "bottom", back))
+    frame.box(mesh, L - depth - 6, L - depth, inner, bottom - plinth, 0, W, dark, omit=("top", "bottom", back))
+    cols = o.get("cols", 1)
+    widths = [1.0] * cols if isinstance(cols, int) else [float(c) for c in cols]
+    heights = [float(r) for r in o.get("rows", [1])]
+    rim = o.get("rim", gap)
+    style, louvres = o.get("handles"), o.get("louvres", 0)
+    y = inner + rim
+    span_y, span_w = bottom - plinth - rim - y, W - 2 * rim
+    for r, h in enumerate(heights):
+        y1 = y + span_y * h / sum(heights)
+        w = rim
+        for c, share in enumerate(widths):
+            w1 = w + span_w * share / sum(widths)
+            a0, a1, b0, b1 = w + gap / 2, w1 - gap / 2, y + gap / 2, y1 - gap / 2
+            frame.box(mesh, L - depth, L, b0, b1, a0, a1, leaf, omit=(back,))
+            for k in range(louvres):
+                s = b0 + (b1 - b0) * 0.10 + k * 62
+                frame.box(mesh, L, L + 9, s, s + 16, a0 + (a1 - a0) * 0.27, a1 - (a1 - a0) * 0.27, dark, omit=(back,))
+            if style == "bar":
+                size = min(o.get("handle_length", 420), (b1 - b0) * 0.6)
+                mid = {"top": b0 + size * 0.75, "bottom": b1 - size * 0.75}.get(o.get("handle_at"), (b0 + b1) / 2)
+                at = a1 - 75 if c % 2 == 0 and c + 1 < len(widths) else a0 + 45
+                frame.box(mesh, L + 34, L + 54, mid - size / 2, mid + size / 2, at, at + 30, metal)
+                for e in (mid - size / 2 + 14, mid + size / 2 - 40):
+                    frame.box(mesh, L, L + 34, e, e + 26, at + 4, at + 26, metal, omit=(back,))
+            elif style == "pull":
+                size = min(o.get("handle_length", 300), (a1 - a0) * 0.6)
+                mid, at = (a0 + a1) / 2, b0 + min(110, (b1 - b0) * 0.35)
+                frame.box(mesh, L + 30, L + 50, at, at + 26, mid - size / 2, mid + size / 2, metal)
+                for e in (mid - size / 2 + 8, mid + size / 2 - 32):
+                    frame.box(mesh, L, L + 30, at + 3, at + 23, e, e + 24, metal, omit=(back,))
+            elif style == "latch":
+                at = a0 + 55 if c % 2 == 0 else a0 + 55
+                mid = (b0 + b1) / 2
+                frame.box(mesh, L, L + 16, mid - 90, mid + 90, at, at + 90, metal, omit=(back,))
+            w = w1
+        y = y1
+
+
+def frame_table(mesh, o, floor, use):
+    """A light work table on square tube legs at its corners, with a rail
+    round the legs or a lower `shelf` at that height."""
+    x0, z0, x1, z1 = o["box"]
+    top, thick, leg = o["top"], o.get("thickness", 45), o.get("leg", 60)
+    mat, legs = use(o.get("material", "steel")), use(o.get("leg_material", o.get("material", "steel")))
+    mesh.box((x0, top, z0), (x1, top + thick, z1), mat)
+    a, b, c, d = x0 + 15, x1 - 15 - leg, z0 + 15, z1 - 15 - leg
+    for x in (a, b):
+        for z in (c, d):
+            mesh.box((x, top + thick, z), (x + leg, floor, z + leg), legs, omit=("bottom", "top"))
+    shelf = o.get("shelf")
+    if shelf is not None:
+        mesh.box((a + leg, shelf, c), (b, shelf + 30, d + leg), legs)
+        return
+    y = floor - (floor - top) * 0.22
+    for z in (c, d):
+        mesh.box((a + leg, y - 40, z + 10), (b, y, z + leg - 10), legs, omit=("east", "west"))
+    for x in (a, b):
+        mesh.box((x + 10, y - 40, c + leg), (x + leg - 10, y, d), legs, omit=("north", "south"))
+
+
+def range_hood(mesh, o, floor, use):
+    """An extractor hood on a wall: a lipped skirt under a canopy that
+    slopes back to its `flue` depth at `top`."""
+    frame = Frame(o["box"], o["front"])
+    L, W = frame.length, frame.width
+    top, bottom, lip = o["top"], o["bottom"], o.get("lip", 170)
+    flue = o.get("flue", L * 0.45)
+    mat, dark = use(o.get("material", "steel")), use("iron")
+    frame.box(mesh, 0, L, bottom - lip, bottom, 0, W, mat, omit=("top", "bottom", frame.side("back")))
+    frame.box(mesh, 30, L - 30, bottom - 60, bottom - 50, 30, W - 30, dark)
+    outline = [(0, 0), (L, 0), (flue, bottom - lip - top), (0, bottom - lip - top)]
+    prism(mesh, outline, frame.at(0, bottom - lip, 0 if np.cross(frame.eu, (0, -1, 0)) @ frame.ew < 0 else W),
+          frame.eu, (0, -1, 0), W, mat)
+
+
+def leaning_pallet(mesh, o, floor, use):
+    """A slatted pallet standing against a wall (`box` its footprint)."""
+    frame = Frame(o["box"], o["front"])
+    L, W = frame.length, frame.width
+    top, mat = o["top"], use(o.get("material", "crate"))
+    n = o.get("slats", 4)
+    if o.get("upright"):
+        s = W / (n * 1.45)
+        for k in range(n):
+            w = k * (W - s) / (n - 1)
+            frame.box(mesh, L * 0.6, L, top, floor, w, w + s, mat)
+        for y in (0.12, 0.5, 0.88):
+            h = floor - (floor - top) * y
+            frame.box(mesh, 0, L * 0.6, h - 60, h + 60, 0, W, mat)
+        return
+    s = (floor - top) / (n * 1.45)
+    for k in range(n):
+        y = top + k * (floor - top - s) / (n - 1)
+        frame.box(mesh, L * 0.6, L, y, y + s, 0, W, mat)
+    for w in (0.02, 0.45, 0.88):
+        frame.box(mesh, 0, L * 0.6, top, floor, W * w, W * (w + 0.1), mat)

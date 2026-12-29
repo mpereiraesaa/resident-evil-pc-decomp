@@ -8,7 +8,8 @@ so what the harness measures is what the player sees.
 
 EXE defaults to build/room3d-playtest/residentevil.exe. The run writes
 re1_debug.log, result.json and the scenario's captures under OUT_DIR (fresh).
-RUN_EXTRA_ENV="RE1_POSE_TRACE=1,..." adds environment for the game. One game
+RE1_BUILT=1 plays the room in build/rooms (tools/room.py build) instead of the
+installed one. RUN_EXTRA_ENV="RE1_POSE_TRACE=1,..." adds environment for the game. One game
 instance per Wine prefix: run scenarios one after another.
 """
 import json, os, sys
@@ -34,11 +35,14 @@ def main():
     steps = json.loads(Path(scenario).read_text()) if scenario.endswith('.json') else json.loads(scenario)
     driver = Driver(steps, stage, room)
     mods = ROOT / 'build/room3d-playtest/mods'
-    mesh = mods / f'Stage{stage}' / f'room{stage}{room:02x}0.obj'
+    # RE1_BUILT=1: a room straight from tools/room.py build, before it is installed.
+    built = ROOT / f'build/rooms/room{stage}{room:02x}0/mods'
+    roots = [built, mods] if os.environ.get('RE1_BUILT') == '1' else [mods]
+    mesh = roots[0] / f'Stage{stage}' / f'room{stage}{room:02x}0.obj'
     if not mesh.exists():
         mesh = mesh.with_suffix('.r1m')   # packed room
     result = run(exe, ROOT / 'assets', mesh, out, timeout=240, target_room=room, stage=stage, character='chris',
-                 extra_mods=[mods, ROOT / 'assets/hd-backgrounds', ROOT / 'build/hd-graphics'],
+                 extra_mods=[*roots, ROOT / 'assets/hd-backgrounds', ROOT / 'build/hd-graphics'],
                  gameplay_driver=driver, modern_camera=True,
                  extra_env=dict({'RE1_HD_MODELS': '1', 'RE1_HD_MODELS_DIR': str(ROOT / 'assets/hd-models'), 'RE1_PROFILE': '1'}, **dict(kv.split('=',1) for kv in os.environ.get('RUN_EXTRA_ENV','').split(',') if kv)))
     result['scenario_steps_completed'] = driver.index

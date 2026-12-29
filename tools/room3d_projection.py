@@ -24,6 +24,7 @@ camera.
 """
 import argparse
 import sys
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -248,14 +249,21 @@ def polygon_area(points):
         return 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
     total = np.zeros(3)
     for i in range(1, len(points) - 1):
-        total += np.cross(points[i] - points[0], points[i + 1] - points[0])
+        total += cross3(points[i] - points[0], points[i + 1] - points[0])
     return 0.5 * float(np.linalg.norm(total))
+
+
+def cross3(a, b):
+    """np.cross of two 3-vectors, without its per-call axis handling."""
+    ax, ay, az = a.tolist()
+    bx, by, bz = b.tolist()
+    return np.array([ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx])
 
 
 def face_normal(points):
     total = np.zeros(3)
     for i in range(1, len(points) - 1):
-        total += np.cross(points[i] - points[0], points[i + 1] - points[0])
+        total += cross3(points[i] - points[0], points[i + 1] - points[0])
     length = np.linalg.norm(total)
     return total / length if length > 0 else total
 
@@ -287,14 +295,15 @@ class View:
     in room space, depth map of the mesh as that camera saw it."""
 
     def __init__(self, camera, depth, hides, margin, image=None, edge_band=2):
+        if camera["fov"] <= 0:
+            raise ValueError("Nonpositive focal length")
         self.image = image
-        self.edges = silhouette_band(depth, edge_band)
+        self._render, self._edge_band = depth, edge_band
         self.index = camera["index"]
         self.camera = camera
         self.origin = np.array(camera["origin"], dtype=float)
         self.basis = camera_basis(camera)
         self.fov = float(camera["fov"])
-        self.depth = depth
         self.hides = hides
         self.near = max(1.0, 2.0 * self.fov)
         planes = []
@@ -306,6 +315,16 @@ class View:
         forward = self.basis[2]
         planes.append((forward, -forward @ self.origin - self.near))
         self.planes = planes
+
+    # Rendered when a piece first asks: a static-paint room, where no
+    # material takes projected art, never does.
+    @cached_property
+    def depth(self):
+        return self._render() if callable(self._render) else self._render
+
+    @cached_property
+    def edges(self):
+        return silhouette_band(self.depth, self._edge_band)
 
     def view(self, xyz):
         return (xyz - self.origin) @ self.basis.T
@@ -540,16 +559,16 @@ def assign(obj_path, rdt_path, skip=(), min_density=0.000015, depth_slack=0.03, 
     for camera in cameras:
         if camera["index"] in excluded or camera["roll"] != 0:
             continue
-        try:
-            _, _, depth = render(obj_path, camera, return_depth=True)
-        except ValueError:
-            continue
         image = None
         if originals is not None:
             path = Path(originals) / f"camera{camera['index']}-original.png"
             if path.exists():
                 image = np.asarray(Image.open(path).convert("RGB"), dtype=float) / 255.0
-        views.append(View(camera, depth, hidden.get(camera["index"], set()), margin, image))
+        try:
+            views.append(View(camera, lambda camera=camera: render(obj_path, camera, return_depth=True, depth_only=True)[2],
+                              hidden.get(camera["index"], set()), margin, image))
+        except ValueError:
+            continue
     settings = dict(min_density=min_density, depth_slack=depth_slack, min_facing=min_facing,
                     min_sharpness=min_sharpness,
                     max_depth=max_depth, min_piece=min_piece)
@@ -845,7 +864,7 @@ def material_patches(split, assignment, originals, min_unseen=0.05, candidates=4
         key = (view.index, name)
         if key not in material_depths:
             _, _, material_depths[key] = render(split["obj"], view.camera, return_depth=True,
-                                                only_materials={name})
+                                                only_materials={name}, depth_only=True)
         fit = fit_square(xyz, normal, view, material_depth=material_depths[key])
         if fit is None:
             return None
@@ -1689,6 +1708,38 @@ def camera_gains(split, assignment, depth_slack=0.03, limits=(0.75, 1.35), prior
     return gains
 
 
+def unpainted_records(obj_path, rules_path):
+    """What `assign` returns for a mesh whose every material refuses projected
+    art (static paint): each face whole, on its own vertices, no camera.
+    None when some material takes art. `rules_path`: the mesh whose .cameras
+    sidecar holds the paint rules."""
+    unpainted, material = read_paint_rules(rules_path)[0], None
+    records, corners, positions, texcoords = [], [], [], []
+    for line in obj_path.read_text().splitlines():
+        if line.startswith("v "):
+            words = line.split()
+            shade = [float(x) for x in words[4:7]] if len(words) >= 7 else (1.0, 1.0, 1.0)
+            positions.append("v %s %s %s %.4f %.4f %.4f" % (*words[1:4], *shade))
+        elif line.startswith("vt "):
+            texcoords.append("vt %.5f %.5f" % tuple(float(x) for x in line.split()[1:3]))
+        elif line.startswith("f "):
+            if material not in unpainted:
+                return None
+            first, refs = sum(corners[-1:]), []
+            for number, ref in enumerate(line.split()[1:], first + 1):
+                fields = ref.split("/")
+                records.append(positions[int(fields[0]) - 1])
+                records.append(texcoords[int(fields[1]) - 1] if len(fields) > 1 and fields[1] else "vt 0.00000 0.00000")
+                refs.append(f"{number}/{number}")
+            records.append("f " + " ".join(refs))
+            corners.append(first + len(refs))          # running total, made counts below
+        else:
+            if line.startswith("usemtl "):
+                material = line.split(None, 1)[1].strip()
+            records.append(line)
+    return records, [b - a for a, b in zip([0] + corners, corners)]
+
+
 def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     """Split the builder's mesh (kept as roomSRRV.base.obj, so a rerun starts
     from it again) and assign cameras. Returns (OBJ lines, assignment, tints, (patches, tiles, fades, corners))."""
@@ -1696,6 +1747,11 @@ def split_and_assign(obj, rdt, originals=None, skip=(), min_density=0.000015):
     base = obj.with_suffix(".base.obj")
     if not obj.read_text().startswith(SPLIT_MARKER):
         base.write_bytes(obj.read_bytes())
+    whole = unpainted_records(base, obj)
+    if whole is not None:
+        records, corners = whole
+        print(f"{obj.name}: 0/{len(corners)} pieces projected, every material keeps its own texture", flush=True)
+        return records, np.full(len(corners), -1), {}, ([], None, {}, corners, {})
     work = obj.with_name(obj.stem + ".work.obj")
     work.write_bytes(base.read_bytes())
     if obj.with_suffix(".cameras").exists():

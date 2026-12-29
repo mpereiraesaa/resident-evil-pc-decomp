@@ -103,6 +103,7 @@ of guessed. Run them from the repo root.
 - `verify_msg_fixes.py` — same idea for the fixed `STR()` sources, byte for byte.
 - `verify_dc_item_models.py` — cross-checks the Director's Cut item-view mapping (`ItemModels.cpp`) against the generated DC item lookup and the shipped `ITEM_M2` art, and checks `g_ItemsImageBuffer` covers the DC sprite sheet.
 - `verify_dc_entity_models.py` — the DC model table (`0x8008d03c`, via the Ghidra bridge) resolved to file names through the disc's ENEMY directory, entity id `0x16`'s handler read out of all 14 PS1 stage overlays, and the models `dc/EntityModels.cpp` names against the overlay.
+- `verify_entity_tables.py` — compares the numeric tables in the entity sources with the original executable's data.
 - `verify_dc_save_mode.py` — recomputes every `BioCardLayout` offset from the struct and checks it against each field's own comment, the DC mode byte → flag-bit mapping against the PS1 load path, and the overlay font's four CLUT rows against the base glyph block and the PS1 colour columns.
 
 **Asset and file inspection**
@@ -211,6 +212,35 @@ signatures.
   frame (`docs/TASK_SCHEDULER.md`). The engine depends on this system, so adapt
   it exactly — including the naked-assembly stack switch on MSVC.
 
+
+## Rebuilding a room
+
+One command goes from `room3d/readings/ROOMxxxx.toml` to the packed room; it
+works in `build/rooms` and never touches the installed files until `install`:
+
+```
+python3 tools/room.py build --draft --previews ROOM1050   # geometry and pictures, no light bake
+python3 tools/room.py build ROOM1050                      # full build with lighting
+RE1_BUILT=1 python3 tools/play_scenario.py S.json OUT 1 05   # play the built room before installing
+python3 tools/room.py install ROOM1050                    # game closed; backs up to build/room-backups
+python3 tools/room.py verify ROOM1050                     # rebuild and compare with the installed room
+```
+
+- `verify` is the regression test for the room tools: after changing them, a
+  room that was identical to the installed one must still be. It names what
+  differs (geometry, textures or lighting).
+- The hot paths are C++: `tools/native/room3d_raster.cpp` (camera pictures and
+  depth, compiled on demand, `RE1_NATIVE=0` for the Python reference) and the
+  packer, which contains the engine's own loader and lighting baker. The
+  geometry and texture authoring stays Python.
+- Inside a build, textures live in memory (`tools/room3d_images.py`) and only
+  the final set is written. Do not read or write them behind its back.
+
+## Playing the game from the command line
+
+`tools/play_session.py` plays the real game through the pad, for reproducing
+bugs and checking a change in play. See `docs/PLAY_SESSION.md`, which also has
+the best-ending route and `RE1_WATCH`, the write watchpoint for memory bugs.
 
 ## Installed Room3D assets and disk caches
 

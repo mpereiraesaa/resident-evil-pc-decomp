@@ -40,6 +40,7 @@
 #include "entities/EntityCommon.h"   // NPC_ENTITIES_IDS
 #include "../marni/MarniXInput.h"
 #include "ModernCameraView.h"
+#include "StairFrame.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -1526,6 +1527,19 @@ void ModernCamera_ContinueSharedModel(void)
     s_wasActive=true;
     dbg_printf("[modern-camera] shared-model view continued stage=%u room=%02X yaw=%.3f pitch=%.3f\n",
                (unsigned int)g_stageId+1,(unsigned int)g_roomId,s_yaw,s_pitch);
+}
+
+// Port-only: the shared model's other room lies differently in the plan (a
+// stair pair turned half round): the view keeps its place in the model.
+void ModernCamera_MoveFrame(const StairFrame& frame)
+{
+    if (!Enabled()) return;
+    const float turn = frame.Turned() ? 3.14159265f : 0.0f;
+    s_yaw = WrapAngle(s_yaw + turn);
+    s_bodyYaw = WrapAngle(s_bodyYaw + turn);
+    for (float* p : { s_from, s_to }) {
+        p[0] = frame.sign * p[0] + frame.x; p[1] += frame.y; p[2] = frame.sign * p[2] + frame.z;
+    }
 }
 
 // RE1_QA play-test views: hold the camera at `yawOffset` around the player's

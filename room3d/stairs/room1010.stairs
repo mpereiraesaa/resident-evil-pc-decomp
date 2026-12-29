@@ -1,0 +1,8 @@
+RE1STAIRS 4
+# One straight flight to 2:01; tread half width 1276 less the player.
+ramp 3300 0 3724 4700 0 3724 870
+ramp 4700 0 3724 12450 -6000 3724 870
+ramp 12450 -6000 3724 14000 -6000 3724 870
+portal 3 4850 -90 3724 350
+portal 3 12700 -6000 3724 350
+seam 3 6000 shifted 1650 7032

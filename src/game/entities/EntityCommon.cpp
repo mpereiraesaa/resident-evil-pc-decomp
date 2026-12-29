@@ -202,6 +202,7 @@ unsigned char check_line_of_sight(VECTOR* targetPos)
 {
     // Port addition: sight is flat too, so the enemies upstairs saw (and
     // chased) a player under their floor (docs/STAIR_CLUSTERS.md).
+    if (RoomCluster_OnStairs()) { player_distance_z = 0; return 0; }   // no original wall stands on the flight
     if (RoomCluster_OtherFloor(ENTITY->scaMatrixData.localMatrix.t[1], targetPos->y, 800)) {
         player_distance_z = 1;
         return 1;
@@ -266,6 +267,7 @@ unsigned char checkAngularViewAndDistance(short fovHalfAngle, short maxDistance,
     // at the foot of a walked stair attacked a player half-way up it. A
     // target more than a storey's worth of steps above or below is out of
     // reach in the modern rooms (docs/STAIR_CLUSTERS.md).
+    if (RoomCluster_OnTheWay()) return 0;   // following the stairs: nothing to bite there
     if (ModernCamera_Enabled()) {
         const int dy = targetPos->y - *(int*)&ENTITY->scaMatrixData.localMatrix.t[1];
         if (dy > 800 || dy < -800) return 0;
@@ -661,7 +663,12 @@ unsigned int ResolveEntityScaCollision(Entity* entA, Entity* entB)
             unsigned short heightA = volALocal[4];  // cylinder half-height
             unsigned short heightB = volBLocal[4];
 
-            int dist = SquareRoot0(dz * dz + dx * dx);
+            // Port addition: further apart on one axis than both radii is no
+            // contact. The original squares any distance; past 46340 units the
+            // sum overflows, reads as touching and throws entB off the map.
+            const int reach = (int)radiusA + (int)radiusB;
+            const bool apart = dx > reach || dx < -reach || dz > reach || dz < -reach;
+            int dist = apart ? reach : SquareRoot0(dz * dz + dx * dx);
             int penetration = (unsigned int)(radiusA + radiusB) - (dist + 1);
 
             if (penetration > 0) {
@@ -1788,6 +1795,16 @@ void update_entities(void)
     do {
         // 0x0048f10f: Safety guard - max 30 entities (array size)
         if (em_counter > 29) {
+            return;
+        }
+        // Port-only: the original only bounds the ACTIVE entities it meets. With
+        // fewer of them than g_enemy_count says it would walk off the list.
+        if (ENTITY >= g_EnemiesList + 30) {
+            static int reported = -1;
+            if (reported != em_counter) {
+                reported = em_counter;
+                dbg_printf("[entity] %d active enemies, %d counted\n", em_counter, (int)g_enemy_count);
+            }
             return;
         }
 

@@ -571,10 +571,13 @@ void Wound(Entity* ent, int joint, const float pp[3], const float dd[3], int col
 // Port-only: a stair cluster crossing rebases every coordinate in the game
 // by the seam (RoomCluster.cpp); blood on a floor, falling droplets, fire
 // and pending pools must move with it or they end up a storey away.
-void ShiftWorld(float dy) {
-    for (auto& q : s_parts) if (q.alive) { q.p.y += dy; if (q.floorY < 1e8f) q.floorY += dy; }
-    for (auto& d : s_decals) if (d.alive && !d.attached) { d.p.y += dy; d.prevP.y += dy; d.curP.y += dy; }
-    for (auto& e : s_emit) if (e.alive) { e.p.y += dy; if (e.floorY < 1e8f) e.floorY += dy; }
+void MoveWorld(const StairFrame& frame) {
+    const float dy = (float)frame.y, sign = (float)frame.sign, x = (float)frame.x, z = (float)frame.z;
+    const auto at = [&](V3& p) { p.x = sign * p.x + x; p.y += dy; p.z = sign * p.z + z; };
+    const auto way = [&](V3& v) { v.x *= sign; v.z *= sign; };
+    for (auto& q : s_parts) if (q.alive) { at(q.p); way(q.v); if (q.floorY < 1e8f) q.floorY += dy; }
+    for (auto& d : s_decals) if (d.alive && !d.attached) { at(d.p); at(d.prevP); at(d.curP); way(d.n); way(d.u); way(d.w); }
+    for (auto& e : s_emit) if (e.alive) { at(e.p); if (e.floorY < 1e8f) e.floorY += dy; }
     for (auto& q : s_pools) if (q.alive) q.floorY += dy;
 }
 

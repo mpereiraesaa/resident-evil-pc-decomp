@@ -16,6 +16,8 @@
 //     face <heading 0..4095>
 //     fight <enemy slot, -1 nearest> <ticks>
 //     kill <1 = bosses too>              every enemy in the room dies as if shot
+//     hardy <0/1>                        the player's health stays up (to watch enemies)
+//     limbs <0/1>                        count limbs through walls and furniture ("limbs")
 //     autokill <0/1>                     the same by itself, bosses spared
 //                                        (RE1_PLAYBOT_KILL=1 starts with it on)
 //     talk <ticks>                       tap confirm until the player has control
@@ -23,6 +25,8 @@
 //     save <slot> | load <slot>          the debug menu's quick save / load
 //     turbo <0/1>
 // The state goes to <path>.state (JSON) every few ticks and after each step.
+#include "ModernPose.h"
+#include "ModernLayout.h"
 #include "PlayBot.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
@@ -75,6 +79,11 @@ int s_shotsFired = 0;
 float s_stickX = 0.0f;       // right stick for this tick
 bool s_turbo = false;
 bool s_autokill = false;
+bool s_hardy = false;
+// Limbs through walls ([0]) and furniture ([1]) since `limbs 1`.
+struct Limbs { int ticks, through; float deepest; int entity, joint, at[3], stage, room; };
+bool s_limbsOn = false;
+Limbs s_limbs[2][2];   // [player, enemies][walls, furniture]
 std::string s_result = "idle";
 
 int Heading() { return g_playerEntity.directionAngle & 4095; }
@@ -362,6 +371,8 @@ unsigned int RunStep(DWORD* raw)
         return 0;
     }
     if (s.op == "kill") { KillEnemies(s.a != 0); Next(); return 0; }
+    if (s.op == "hardy") { s_hardy = s.a != 0; Next(); return 0; }
+    if (s.op == "limbs") { s_limbsOn = s.a != 0; if (s_limbsOn) memset(s_limbs, 0, sizeof(s_limbs)); Next(); return 0; }
     if (s.op == "autokill") { s_autokill = s.a != 0; Next(); return 0; }
     if (s.op == "turbo") { s_turbo = s.a != 0; Next(); return 0; }
     Finish("bad-command");
@@ -417,7 +428,12 @@ void WriteState()
     WriteBytes(f, "scenario2", g_ScenarioFlags2, 32);
     WriteBytes(f, "locks", g_LocksFlags, 8);
     WriteBytes(f, "roomitems", g_roomItemsFlags, 32);
-    fprintf(f, "\"enemies\":[");
+    fprintf(f, "\"limbs\":[");
+    for (int k = 0; k < 4; ++k) {
+        const Limbs& l = s_limbs[k / 2][k % 2];
+        fprintf(f, "%s[%d,%d,%.0f,%d,%d,%d,%d,%d,\"%X%02X\"]", k ? "," : "", l.ticks, l.through, l.deepest, l.entity, l.joint, l.at[0], l.at[1], l.at[2], l.stage, l.room);
+    }
+    fprintf(f, "],\n\"enemies\":[");
     bool first = true;
     for (int i = 0; i < 30; ++i) {
         const Entity& e = g_EnemiesList[i];
@@ -465,8 +481,10 @@ void WriteState()
         for (int i = 0; i < g_RdtPointer->omodel_slot_count && i < 14; ++i) {
             const unsigned char* o = (const unsigned char*)g_omodel_table[i];
             if (o == NULL || (o[0] & 1) == 0) continue;
-            fprintf(f, "%s[%d,%d,%d,%d,%d", first ? "" : ",", i, o[0], *(const int*)(o + 0x34),
-                    *(const int*)(o + 0x38), *(const int*)(o + 0x3c));
+            float shiftX, shiftZ;   // where it is solid (RoomSpace.h)
+            RoomObject_SpaceShift(o, true, &shiftX, &shiftZ);
+            fprintf(f, "%s[%d,%d,%d,%d,%d", first ? "" : ",", i, o[0], *(const int*)(o + 0x34) + (int)shiftX,
+                    *(const int*)(o + 0x38), *(const int*)(o + 0x3c) + (int)shiftZ);
             // half extents along x and z (cmd_omodel_set: +0x8a, +0x8e)
             fprintf(f, ",%d,%d,%d,%d,%d", *(const short*)(o + 0x8a), *(const short*)(o + 0x8e),
                     *(const short*)(o + 0x72), *(const short*)(o + 0x74), *(const short*)(o + 0x76));
@@ -497,6 +515,37 @@ bool PlayBot_RightStick(float* x, float* y)
     return true;
 }
 
+// How far a limb is past the first surface between the body's axis and its end.
+static void MeasureLimbs(Entity* e, Limbs* sums, int index)
+{
+    if (e->jointsStructs == NULL || e->jointCount < 5) return;
+    const JointStruct* joints = (const JointStruct*)e->jointsStructs;
+    const int* body = e->scaMatrixData.localMatrix.t;
+    float drawn[2];   // as displayed: ModernPose keeps bodies clear of the walls
+    ModernPose_WallShift(e, drawn);
+    for (int which = 0; which < 2; ++which) {
+        Limbs& sum = sums[which];
+        ++sum.ticks;
+        bool through = false;
+        for (int j = 0; j < e->jointCount && j < 20; ++j) {
+            const int* t = joints[j].world.t;
+            const float from[3] = { (float)body[0], (float)t[1], (float)body[2] };
+            const float x = t[0] + drawn[0] - from[0], z = t[2] + drawn[1] - from[2], length = hypotf(x, z);
+            if (length < 60.0f || length > 1500.0f || t[1] > body[1] - 300) continue;   // the steps under the feet are no wall
+            const float direction[3] = { x / length, 0.0f, z / length };
+            const float past = length - Room3D_Raycast(from, direction, length, which + 1);
+            if (past < 40.0f) continue;
+            through = true;
+            if (past > sum.deepest) {
+                sum.deepest = past; sum.entity = index; sum.joint = j;
+                sum.stage = g_stageId + 1; sum.room = g_roomId;
+                for (int k = 0; k < 3; ++k) sum.at[k] = body[k];
+            }
+        }
+        sum.through += through ? 1 : 0;
+    }
+}
+
 bool PlayBot_Turbo(void) { return s_turbo && PlayBot_Enabled(); }
 
 DWORD PlayBot_PadWord(void)
@@ -512,6 +561,13 @@ DWORD PlayBot_PadWord(void)
         s_autokill = kill && *kill == '1';
     }
     if (s_autokill && InRoom()) KillEnemies(false);
+    if (s_hardy && InRoom() && g_playerEntity.health > 0 && g_playerEntity.health < 96) g_playerEntity.health = 96;
+    if (s_limbsOn && InRoom() && ModernCamera_Active()) {
+        MeasureLimbs((Entity*)&g_playerEntity, s_limbs[0], -1);
+        for (int i = 0; i < 30; ++i)
+            if ((g_EnemiesList[i].status_flags & 1) && g_EnemiesList[i].id < NPC_ENTITIES_IDS && g_EnemiesList[i].health >= 0)
+                MeasureLimbs(&g_EnemiesList[i], s_limbs[1], i);
+    }
     if (s_total % 2 == 0) ReadCommands();
     DWORD raw = 0;
     unsigned int bits = 0;

@@ -24,6 +24,20 @@ def fingerprint(data):
     return value
 
 
+def seam_fields(fields):
+    """`seam slot dy [shifted|turned x z]` -> slot, dy, sign, x, z: the
+    destination's (X, Z) = sign * this room's + (x, z), Y + dy."""
+    if len(fields) not in (3,6) or (len(fields)==6 and fields[3] not in ('shifted','turned')):raise ValueError()
+    sign,x,z=(1,0,0) if len(fields)==3 else (-1 if fields[3]=='turned' else 1,int(fields[4]),int(fields[5]))
+    if max(abs(x),abs(z))>65535:raise ValueError()
+    return int(fields[1]),float(fields[2]),sign,x,z
+
+
+def seam_line(slot,seam):
+    dy,sign,x,z=seam
+    return f'seam {slot} {dy:g}'+('' if (sign,x,z)==(1,0,0) else f" {'turned' if sign<0 else 'shifted'} {x} {z}")
+
+
 def support(grid,x,z,hint,highest=False):
     candidates=[h for h in floor_heights(grid,x,z) if abs(h-hint)<=1600]
     # A ground foundation may continue below visible stair treads. Select
@@ -47,11 +61,10 @@ def adapt(mesh, profile, output):
         elif fields[0]=='arrival':arrivals.append(line)
         elif fields[0]=='seam':
             try:
-                if len(fields)!=3:raise ValueError()
-                slot=int(fields[1]);dy=float(fields[2])
+                slot,dy,sign,x,z=seam_fields(fields)
                 if not 0<=slot<24 or not math.isfinite(dy)or abs(dy)>65535 or slot in seams:raise ValueError()
             except ValueError as e:raise ValueError(f'Invalid or duplicate seam on line {number}')from e
-            seams[slot]=dy
+            seams[slot]=(dy,sign,x,z)
         elif fields[0]=='ramp':
             values=list(map(float,fields[1:]));a,b,width=values[:3],values[3:6],values[6]
             original_a,original_b=list(a),list(b)
@@ -160,7 +173,7 @@ def adapt(mesh, profile, output):
         if horizontal>100:radius=min(radius,150)
         out.append(f'portal {int(slot)} '+' '.join(f'{v:.3f}' for v in p+[radius]))
     out.extend(arrivals)
-    out.extend(f'seam {slot} {dy:g}'for slot,dy in sorted(seams.items()))
+    out.extend(seam_line(slot,seam)for slot,seam in sorted(seams.items()))
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text('\n'.join(out)+'\n')
     report=check(mesh,output)

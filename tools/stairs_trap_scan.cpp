@@ -31,6 +31,10 @@ void* g_tempVar = NULL;
 DWORD g_SysFlags[2] = {};
 void* g_omodel_table[14] = {};
 unsigned int Flg_ck(int, unsigned int) { return 0; }
+bool RoomCluster_EntityInstalled(void) { return false; }
+bool RoomCluster_ResolveMove(void) { return false; }
+bool RoomCluster_PlayerToOwnFrame(void) { return false; }
+void RoomCluster_PlayerFromOwnFrame(void) {}
 unsigned char g_RoomActionTable[288] = {};
 void* g_RoomActionTail = NULL;
 int g_openMenuFlag = 0, g_debugMenuOpen = 0, g_pendingDoorRecord = 0;

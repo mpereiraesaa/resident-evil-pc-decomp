@@ -8,6 +8,8 @@
 //     turns further in one update than any motion moves it), the displayed
 //     pose blends from where it was over ~0.18 s, in the actor's own frame,
 //     so the blend follows it as it moves.
+//   - Wall fit: a body whose arms or trunk would go through a wall is drawn
+//     that much clear of it (RE1_WALL_FIT=0 turns it off).
 //   - Ragdoll: a killed zombie goes limp. Its joints become a particle
 //     skeleton (rigid torso, swinging limbs, floor and wall contact) that
 //     starts from the dying pose with the motion it had plus the killing
@@ -28,5 +30,8 @@ bool ModernPose_Ragdolled(const Entity* e);
 
 // Where a ragdolled body's pelvis lies (for the blood pool). False otherwise.
 bool ModernPose_BodyCentre(const Entity* e, float out[3]);
+
+// How far this actor is drawn from its place to keep arms out of the walls.
+void ModernPose_WallShift(const Entity* e, float out[2]);
 
 void ModernPose_Reset(void);       // room change

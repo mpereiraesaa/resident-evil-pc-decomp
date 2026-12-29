@@ -26,6 +26,11 @@ bool ModernFxEffects_Draw(int slot, int x, int y, int z, bool positioned, bool r
 // hidden event billboard spawns stay hidden.
 void ModernFxEffects_SetUpdating(int slot);   // -1 when the loop is done
 
+// An effect the room script put at a fixed place (a flame, a lamp, an item's
+// glint): it is drawn as far over as the wall there moved (RoomSpace.h).
+void ModernFxEffects_AttachToRoom(int slot);
+void ModernFxEffects_RoomShift(int slot, int x, int z, int* dx, int* dz);
+
 // The mirror pass: true when the slot's sprite is replaced.
 bool ModernFxEffects_Owns(int slot);
 

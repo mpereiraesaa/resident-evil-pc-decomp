@@ -1,0 +1,97 @@
+[
+ {
+  "command": "control"
+ },
+ {
+  "command": "player 3300 0 3724 0"
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 1
+ },
+ {
+  "command": "capture",
+  "current": true
+ },
+ {
+  "keys": [
+   [
+    38,
+    100,
+    3500
+   ]
+  ],
+  "after": 0.2
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 4
+ },
+ {
+  "command": "capture",
+  "current": true
+ },
+ {
+  "keys": [
+   [
+    38,
+    100,
+    9000
+   ]
+  ],
+  "after": 0.2
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 10
+ },
+ {
+  "command": "capture",
+  "current": true
+ },
+ {
+  "command": "turn 2048",
+  "current": true
+ },
+ {
+  "keys": [
+   [
+    38,
+    100,
+    3500
+   ]
+  ],
+  "after": 0.2
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 4
+ },
+ {
+  "command": "capture",
+  "current": true
+ },
+ {
+  "keys": [
+   [
+    38,
+    100,
+    12000
+   ]
+  ],
+  "after": 0.2
+ },
+ {
+  "command": "inspect",
+  "current": true,
+  "after": 13
+ },
+ {
+  "command": "capture",
+  "current": true
+ }
+]

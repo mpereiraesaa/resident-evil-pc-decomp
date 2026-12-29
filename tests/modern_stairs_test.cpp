@@ -36,7 +36,13 @@ bool Room3D_FindWalkFloor(float,float,float,float* y){++floorCalls;*y=floorHeigh
 bool Room3D_PrefetchRoom(unsigned int,unsigned int,unsigned int,int,const int*,int){return false;}
 void Room3D_StagePrepareGpu(void){}
 void EntityMesh_WarmRoom(unsigned int,unsigned int,unsigned int){}
-bool RoomCluster_SwitchPlayer(unsigned int,unsigned int,unsigned int,float){return false;}
+bool RoomCluster_SwitchPlayer(unsigned int,unsigned int,unsigned int){return false;}
+bool RoomCluster_ResolveMove(void){return false;}
+bool RoomCluster_EntityInstalled(void){return false;}
+bool RoomCluster_PlayerToOwnFrame(void){return false;}
+void RoomCluster_PlayerFromOwnFrame(void){}
+int cameraTurns=0;
+void ModernCamera_MoveFrame(const StairFrame& f){if(f.Turned())++cameraTurns;}
 float Room3D_Raycast(const float o[3],const float d[3],float limit,int which){
     assert(which==1);
     float best=limit;
@@ -126,6 +132,18 @@ int main(){
     assert(g_playerEntity.position.x<=9560 && g_playerEntity.position.y==-3000);
     assert(g_playerEntity.scaMatrixData.localMatrix.t[0]==g_playerEntity.position.x);
     assert((short)g_playerEntity.posY==-3000);
+    // Shoved into the wall by a grab: eased clear of it, never through it.
+    g_PlayerDpadHeld=0;Player(9955,-3000,18846);
+    for (int i=0;i<40;++i) {
+        const int before=g_playerEntity.position.x;
+        assert(ModernStairs_ResolveMove());
+        assert(g_playerEntity.position.x<=before && before-g_playerEntity.position.x<=31);
+    }
+    assert(g_playerEntity.position.x<=10000-425 && g_playerEntity.position.x>=10000-450);
+    // Steering along a rail the body merely brushes is left alone.
+    g_PlayerDpadHeld=1;Player(9750,-3000,18846);
+    assert(ModernStairs_ResolveMove());
+    assert(g_playerEntity.position.x==9750);
     // The route is a smooth guide the actor follows continuously: a tread a
     // riser above or below it must not lift or drop the whole body (that
     // step read as the walk animation shaking against the guided camera).
@@ -205,6 +223,15 @@ int main(){
     // mesh revisions. Old profile formats cannot silently accept a seam.
     LoadProfile(4,"seam 4 6800\n");assert(s_ramps.size()==1 && s_arrivals.size()==1 && s_arrivals[0].relative);
     for(int version:{1,2,3}){LoadProfile(version,"seam 4 6800\n");assert(s_ramps.empty());}
+    // A destination turned half round: its coordinates are (x, z) minus ours.
+    LoadProfile(4,"seam 4 6800 turned 19886 15188\n");
+    assert(s_arrivals.size()==1 && s_arrivals[0].relative && s_arrivals[0].frame.Turned());
+    assert(s_arrivals[0].frame.X(4700)==15186 && s_arrivals[0].frame.Z(3000)==12188 && s_arrivals[0].frame.y==6800);
+    LoadProfile(4,"seam 4 6000 shifted 1650 7032\n");
+    assert(!s_arrivals[0].frame.Turned() && s_arrivals[0].frame.X(4700)==6350 && s_arrivals[0].frame.Z(2448)==9480);
+    for(const char* bad:{"seam 4 6800 turned\n","seam 4 6800 turned 1\n","seam 4 6800 mirrored 1 2\n","seam 4 6800 turned 1 2 3\n","seam 4 6800 turned 70000 2\n"}){
+        LoadProfile(4,bad);assert(s_ramps.empty());
+    }
     for(const char* bad:{"seam 4 nan\n","seam 4 65536\n","seam -1 1\n","seam 4 1 2\n","seam 4 1\nseam 4 2\n","seam 3 6800\n","seam 4 6800\narrival 4 10 0 10 0\n"}){
         LoadProfile(4,bad);assert(s_ramps.empty());
     }

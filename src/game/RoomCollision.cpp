@@ -1,4 +1,6 @@
+#include "ModernLayout.h"
 #include "ModernStairs.h"
+#include "RoomCluster.h"
 // RoomCollision.cpp - room boundary collision (decompiled from Ghidra)
 //
 // The room's collision geometry lives in the RDT at +0x4C (the ".blk" block).
@@ -655,6 +657,7 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
 {
     // Status bit 2 set: entity is deactivated - nothing to push.
     if ((ENTITY->status_flags & 0x04) != 0) return 0;
+    if (RoomCluster_OnStairs()) return 0;   // Port addition: a body lying on a walked stair.
     if (g_RdtPointer == NULL || g_RdtPointer->boundaries == NULL) return 0;
 
     // World-rotated ends: identity rotated by the entity yaw (0x74), the two
@@ -846,12 +849,17 @@ int ChkEntitySlide(unsigned char* ent, unsigned char* obj, int moveObject)
     // after SetEntityScaHitData; the port has more stubbed init paths.
     if (offsets == NULL || sizes == NULL || *(short**)(obj + 4) == NULL) return 0;
 
+    // Port addition: an object fixed to a wall that moved (RoomSpace.h) is
+    // solid where it is drawn. Pushable objects have no shift.
+    float shiftX, shiftZ;
+    RoomObject_SpaceShift(obj, true, &shiftX, &shiftZ);
+
     for (;;) {
         short* entSize = *(short**)(ent + 4);   // always the base record
         short* objSize = *(short**)(obj + 4);
 
-        int objX = *(int*)(obj + 0x34);
-        int objZ = *(int*)(obj + 0x3c);
+        int objX = *(int*)(obj + 0x34) + (int)shiftX;
+        int objZ = *(int*)(obj + 0x3c) + (int)shiftZ;
 
         int dx = (objX - (int)offsets[0]) - *(int*)(ent + 0x34);
         int dy = (*(int*)(obj + 0x38) - (int)offsets[1]) - *(int*)(ent + 0x38);

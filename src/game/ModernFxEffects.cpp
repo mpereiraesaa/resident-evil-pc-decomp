@@ -5,6 +5,7 @@
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "Entities.h"
+#include "ModernLayout.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -49,6 +50,7 @@ struct Slot {
     int frames;
     float prev[3];
     float dir[3];    // kSpit: where the mouth points
+    bool room;       // stands at a fixed place of the room
 };
 Slot s_slots[64];
 int s_event = -1;
@@ -169,10 +171,18 @@ void EmitOnce(Kind kind, const float p[3]) {
     }
 }
 
+// An authored point of a room, as far over as its wall moved (RoomSpace.h).
+struct Point { float p[3]; };
+Point AtWall(const float at[3]) {
+    float dx, dz;
+    ModernLayout_SpaceAt(at[0], at[2], &dx, &dz);
+    return {{at[0] + dx, at[1], at[2] + dz}};
+}
+
 // The jewel in the stag's near eye (room3d/readings/ROOM7150.toml).
 void StagEyeGlint() {
     const float beat = 0.5f + 0.5f * (float)std::sin(ModernFx::Clock() * 5.0);
-    ModernFx::Glow(kStagEye, 60.0f + 45.0f * beat, 1.0f, 0.12f + 0.3f * beat * beat, 0.08f + 0.25f * beat * beat);
+    ModernFx::Glow(AtWall(kStagEye).p, 60.0f + 45.0f * beat, 1.0f, 0.12f + 0.3f * beat * beat, 0.08f + 0.25f * beat * beat);
 }
 
 }  // namespace
@@ -202,12 +212,21 @@ void ModernFxEffects_OnSpawn(int slot, unsigned char type, unsigned char group) 
     }
 }
 
+void ModernFxEffects_AttachToRoom(int slot) { if (slot >= 0 && slot < 64) s_slots[slot].room = true; }
+
+void ModernFxEffects_RoomShift(int slot, int x, int z, int* dx, int* dz) {
+    float mx = 0, mz = 0;
+    if (slot >= 0 && slot < 64 && s_slots[slot].room) ModernLayout_SpaceAt((float)x, (float)z, &mx, &mz);
+    *dx = (int)mx; *dz = (int)mz;
+}
+
 void ModernFxEffects_SetUpdating(int slot) { s_updating = slot; }
 
 void ModernFxEffects_OnClone(int dstSlot, int srcSlot) {
     if (dstSlot < 0 || dstSlot >= 64 || srcSlot < 0 || srcSlot >= 64) return;
     s_slots[dstSlot] = {};
     s_slots[dstSlot].kind = s_slots[srcSlot].kind;
+    s_slots[dstSlot].room = s_slots[srcSlot].room;
 }
 
 bool ModernFxEffects_Owns(int slot) {
@@ -226,7 +245,7 @@ bool ModernFxEffects_Draw(int slot, int x, int y, int z, bool positioned, bool r
         // basin and pool of the authored fountain (room3d/readings/ROOM10C0.toml)
         static const float clear[3] = {0.62f, 0.72f, 0.80f}, red[3] = {0.62f, 0.13f, 0.09f};
         const float lip[3] = {7938.0f, -2160.0f, 5436.0f};
-        ModernFx::Fountain(lip, 650.0f, -420.0f, g_effectPool[slot].depthGroup == 8 ? red : clear);
+        ModernFx::Fountain(AtWall(lip).p, 650.0f, -420.0f, g_effectPool[slot].depthGroup == 8 ? red : clear);
         break;
     }
     case kGlint: StagEyeGlint(); break;
@@ -234,7 +253,7 @@ bool ModernFxEffects_Draw(int slot, int x, int y, int z, bool positioned, bool r
         // the grating's sill and the arch below it (room3d/readings/ROOM3020.toml)
         static const float rgb[3] = {0.50f, 0.60f, 0.68f}, out[3] = {0, 0, -1};
         static const float a[3] = {13000.0f, -5180.0f, 27120.0f}, b[3] = {15700.0f, -5180.0f, 27120.0f};
-        ModernFx::Waterfall(a, b, out, 0.0f, rgb);
+        ModernFx::Waterfall(AtWall(a).p, AtWall(b).p, out, 0.0f, rgb);
         break;
     }
     case kProjectile: {

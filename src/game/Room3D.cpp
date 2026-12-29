@@ -36,6 +36,7 @@
 
 #include "ModernCameraView.h"
 bool ModernCamera_Active(void);                         // ModernCamera.cpp
+bool RoomCluster_EntityInstalled(void);                 // RoomCluster.cpp
 bool ModernCamera_Enabled(void);                        // ModernCamera.cpp: world presentation, including scripted shots
 float ModernCamera_WallClipDepth(void);                 // ModernCamera.cpp
 
@@ -2479,6 +2480,11 @@ void DropStagedRoom(int keepKey)
 
 bool LoadRoomMesh()
 {
+    // While an enemy of the joined floor updates, that floor's ids are installed
+    // (RoomCluster); the model stays the player's. Loading by those ids swapped
+    // the two rooms twice per enemy and tick once the follow camera was off
+    // (a death in a joined room ran at 8 fps).
+    if (RoomCluster_EntityInstalled()) return s_loaded;
     // Mesh assets follow the same file-stage and character-variant selectors
     // as RDTs. Reset the previous room when a door transition changes any key.
     const int fileStage = room_file_stage();

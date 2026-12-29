@@ -8,6 +8,7 @@
 #include "../DebugPrint.h"
 #include "dc/ArrangeStages.h"   // room_file_stage() - see cmd_state_word_set
 #include "ModernLayout.h"
+#include "ModernFxEffects.h"
 
 // Forward declarations for functions defined in other files
 extern unsigned int set_message_display(unsigned short msg_id, unsigned short pause_game);
@@ -666,6 +667,7 @@ int cmd_item_model_set(void)
     *(unsigned short*)(entry + 4) = (unsigned short)g_ScdOpcodes[0xc];
     *(unsigned short*)(entry + 6) = (unsigned short)g_ScdOpcodes[0x16];
     *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    ModernLayout_PatchAction(entry, 24, false);   // port addition: a widened room's item zone
     if (entry > (unsigned char*)g_RoomActionTail) {
         g_RoomActionTail = entry;
     }
@@ -776,6 +778,7 @@ int cmd_item_model_set(void)
         }
         // spriteInfo is the one selected by the parent-type branch above.
         unsigned char effResult = Effect_CreateBillboard(0x0b, effectId, 0, spriteInfo, &g_playerPosScratch, 0);
+        ModernFxEffects_AttachToRoom(effResult);   // port addition: it moves with the item (RoomSpace.h)
         *(short*)(modelPtr + 0x86) = (short)(char)effResult;
     }
 
@@ -1636,13 +1639,14 @@ int cmd_effect_spawn(void)
         spriteInfo = (MATRIX*)((int)g_omodel_table[(parentParam & 0x7f00) >> 8] + 0x20);
     }
 
-    Effect_CreateBillboard(
+    const unsigned char slot = Effect_CreateBillboard(
         (unsigned char)(typeParam >> 8),
         (unsigned char)parentParam,
         effectFlags,
         spriteInfo,
         &spawnPos,
         0);
+    if (parentType == 0) ModernFxEffects_AttachToRoom(slot);   // port addition (RoomSpace.h)
     return 1;
 }
 
@@ -2156,7 +2160,8 @@ int cmd_bullet_effect_spawn(void)
     }
 
     unsigned char effectType = (unsigned char)(typeParam >> 8);
-    Effect_CreateBillboard(effectType, (unsigned char)parentParam, effectFlags, spriteInfo, &spawnPos, 0);
+    const unsigned char slot = Effect_CreateBillboard(effectType, (unsigned char)parentParam, effectFlags, spriteInfo, &spawnPos, 0);
+    if (spriteInfo == &g_identityMatrixData) ModernFxEffects_AttachToRoom(slot);   // port addition (RoomSpace.h)
     g_bulletEffectId = effectType;
     DAT_00bf0a34 = (int)spriteInfo;
     return 1;

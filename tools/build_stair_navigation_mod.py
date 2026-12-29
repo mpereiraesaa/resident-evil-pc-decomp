@@ -15,20 +15,20 @@ import shutil
 from pathlib import Path
 import tempfile
 from collections import Counter
-from adapt_stair_navigation import adapt, point, fingerprint
+from adapt_stair_navigation import adapt, point, fingerprint, seam_fields
 from check_stair_mesh_surfaces import walk_surfaces, floor_heights
 from export_stair_navigation import ROOMS
 from inventory_stair_connections import inventory
 
 
-def seam_geometry(mesh, dy=0):
-    """Whole physical mesh, preserving face winding, in a shared Y frame."""
+def seam_geometry(mesh, dy=0, sign=1, x=0, z=0):
+    """Whole physical mesh, preserving face winding, in a shared frame."""
     vertices=[];faces=Counter()
     for line in mesh.read_text().splitlines():
         fields=line.split()
         if not fields:continue
         if fields[0]=='v':
-            p=list(map(float,fields[1:4]));p[1]+=dy
+            p=list(map(float,fields[1:4]));p=[sign*p[0]+x,p[1]+dy,sign*p[2]+z]
             if len(p)!=3 or not all(math.isfinite(v)for v in p):raise ValueError('Non-finite seam geometry')
             vertices.append(tuple(round(v,4)for v in p))
         elif fields[0]=='f':
@@ -128,7 +128,7 @@ def build(assets,meshes,profiles,output,rooms=None):
                     v=list(map(float,fields[1:]));ramps.append((v[:3],v[3:6],v[6]))
                 elif fields[0]=='portal':portals.append(int(fields[1]))
                 elif fields[0]=='arrival':arrivals[int(fields[1])]=list(map(float,fields[2:]))
-                elif fields[0]=='seam':seams[int(fields[1])]=float(fields[2])
+                elif fields[0]=='seam':slot,*seams_to=seam_fields(fields);seams[slot]=tuple(seams_to)
             doors=[d for d in inventory(rdt) if d['kind']=='door']
             if set(portals)!={d['slot'] for d in doors}:raise ValueError(f'{name}: original stair bindings differ from route hints')
             records[name]=dict(target=target,mesh=mesh,mesh_hash=mesh_hash,ramps=ramps,
@@ -146,9 +146,9 @@ def build(assets,meshes,profiles,output,rooms=None):
                                          variant=int(name[-1]),mesh_fnv1a32=f"{fingerprint(d['mesh'].read_bytes()):08x}",
                                          mesh_sha256=key))
                 if door['slot']in r['seams']:
-                    dy=r['seams'][door['slot']]
-                    if seam_geometry(r['mesh'],dy)!=seam_geometry(d['mesh']):
-                        raise ValueError(f'{name}: seam does not preserve the complete destination model after Y shift {dy:g}')
+                    seam=r['seams'][door['slot']]
+                    if seam_geometry(r['mesh'],*seam)!=seam_geometry(d['mesh']):
+                        raise ValueError(f'{name}: seam does not preserve the complete destination model after the shift {seam}')
                     continue
                 if key not in grids:grids[key]=walk_surfaces(d['mesh'])
                 selected=r['arrivals'].get(door['slot'],door['arrival'])

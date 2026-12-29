@@ -1,11 +1,8 @@
 # 2F stairs above ROOM1010 (the door records pair them: 1010's stair foot
-# leads here, the well's east end leads back): the top of its switchback,
-# whose lower flight is the one 1010 shows (this room is turned 180 degrees
-# from 1010's frame). Olive-gold damask
+# leads here, the well's east end leads back): the top of its one straight
+# flight, which climbs east in both rooms (cameras 0-2). Olive-gold damask
 # corridor with glossy red-wood trim and pilasters, a landing round the
-# stairwell. The well holds the switchback: the upper flight (south half)
-# drops west from the landing to a half landing, the lower flight (north
-# half) drops back east to 1F. Rails sit on the centre lines of the low
+# stairwell. Rails sit on the centre lines of the low
 # blocks 3, 4, 10 (those blocks are footprint plus walking margin). Doors:
 # corridor north end, corridor west wall (picked from cam5), the south wall
 # of the south-east pocket (open in cam4), landing west wall.
@@ -25,6 +22,11 @@ static_brightness = { "wallpaper" = 0.5, "wood.rail" = 0.45, "wood" = 0.7, "wood
 [[hide]]
 camera = 3
 groups = ["pocket_walls"]
+
+# The flight leads down to ROOM1010: both rooms draw both storeys as one model.
+[join]
+reading = "ROOM1010"
+at = [1650, 6000, 7032]     # its origin in this room's coordinates
 
 [shell]
 floor = 0
@@ -72,7 +74,7 @@ box = [14100, 9480, 14454, 12740]
 [[zone]]            # the well itself, down to 1F
 box = [6350, 9480, 14100, 12740]
 open_floor = true
-depth = 6000
+depth = 600          # the floor's thickness: below it is ROOM1010
 shaft_material = "plaster.dark"
 
 [[door]]            # to the dining gallery (RDT door 0), pocket's south wall: fitted to cam4's frame (overlay)
@@ -113,39 +115,7 @@ art_camera = 2
 art_margin = 40     # its own reveals stand round it
 strength = 0.12     # night outside: barely any light through it
 
-# The well: switchback down to 1F
-[[stair]]           # upper flight, south half: top at the east end on the landing
-x = [8400, 14070]
-z = [9510, 11000]   # 30 off the shaft walls: its string board lay in their plane and z-fought
-direction = "east"
-base = 3000
-top = 0
-steps = 12
-tread_material = "planks"
-body_material = "wood.stair"     # the flights' sides and soffits: dark stair wood (cams 0, 1)
-string = true
-soffit_material = "wood.stair"
-string_material = "wood.stair"
-rails = [{ side = "north", material = "wood.rail" }]
-[[stair]]           # lower flight, north half: from the half landing back east down
-x = [8400, 14070]
-z = [11220, 12710]
-direction = "west"
-base = 6000
-top = 3000
-steps = 12
-tread_material = "planks"
-body_material = "wood.stair"     # the flights' sides and soffits: dark stair wood (cams 0, 1)
-string = true
-soffit_material = "wood.stair"
-string_material = "wood.stair"
-rails = [{ side = "south", material = "wood.rail" }]   # open inner side, as the upper flight's (cam1)
-[[slab]]            # half landing at the west end
-box = [6350, 9480, 8400, 12740]
-top = 3000
-thickness = 300
-top_material = "wood.rail"
-bottom_material = "wood.rail"
+# The flight itself is ROOM1010's: one straight run arriving at the well's east end.
 [[object]]
 kind = "rail"
 from = [6350, 9480]
@@ -168,9 +138,9 @@ height = 950
 spacing = 260      # the art\'s balusters stand close (cams 0, 1, 2)
 material = "wood.rail"
 newels = [false, false]
-[[object]]          # east end over the lower flight (newel circle 8)
+[[object]]          # east end beside the top of the flight (newel circle 8)
 kind = "rail"
-from = [14100, 11000]
+from = [14100, 12032]
 to = [14100, 12740]
 height = 950
 spacing = 260      # the art\'s balusters stand close (cams 0, 1, 2)
@@ -414,16 +384,3 @@ art_faces = ["south"]
 art_camera = 7
 art_exclusive = true
 art_occlusion = false
-
-# The well is lit from the landings above and the 1F hall below (cams 0, 1,
-# 2 show its flights in warm light): a light halfway down it.
-[[light]]
-at = [10500, 600, 10250]
-color = [1.0, 0.85, 0.6]
-strength = 0.8
-reach = 5000
-[[light]]           # the lower flight's foot, lit from 1F's stair passage below
-at = [11500, 3800, 11970]
-color = [1.0, 0.85, 0.6]
-strength = 0.7
-reach = 4500

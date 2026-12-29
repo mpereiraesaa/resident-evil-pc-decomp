@@ -17,6 +17,8 @@
 #include <vector>
 
 extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
+extern bool ModernCamera_Active(void);
+extern bool ModernCamera_Cutscene(void);
 
 namespace {
 
@@ -840,6 +842,72 @@ bool ModernPose_BodyCentre(const Entity* e, float out[3]) {
     return true;
 }
 
+// ---- Bodies clear of the walls ----------------------------------------------
+// The original keeps only a body's centre off the walls: a reaching arm, or a
+// victim swung about in a grab, ends inside them. The displayed body moves
+// away from the wall by what goes through, quickly in and slowly back.
+namespace {
+struct WallShift { Entity* ent; int stage, room; float x, z; };
+WallShift s_shift[31];
+const float kHandLength = 90.0f;    // past the last joint's origin
+const float kMostShift = 650.0f;
+
+WallShift& ShiftOf(const Entity* e) {
+    const bool enemy = e >= g_EnemiesList && e < g_EnemiesList + 30;
+    return s_shift[enemy ? (int)(e - g_EnemiesList) : 30];
+}
+bool KeepsClear(const Entity* e) {
+    return (const void*)e == (const void*)&g_playerEntity || IsZombie(e) || e->id == 6;   // hunters
+}
+void FitToWalls(Entity* e, Slot& s, int n) {
+    WallShift& shift = ShiftOf(e);
+    if (shift.ent != e || shift.stage != g_stageId || shift.room != g_roomId) {
+        shift.ent = e; shift.stage = g_stageId; shift.room = g_roomId; shift.x = shift.z = 0;
+    }
+    if (!ModernCamera_Active() || ModernCamera_Cutscene() || !KeepsClear(e)) { shift.x = shift.z = 0; return; }
+    const V3 body = T(e->scaMatrixData.localMatrix);
+    float low[2] = {0, 0}, high[2] = {0, 0};
+    for (int j = 0; j < n; ++j) {
+        const V3 p = T(e->jointsStructs[j].world);
+        if (p.y > body.y - 900.0f) continue;            // the steps ahead of the feet are no wall
+        const float x = p.x - body.x, z = p.z - body.z, length = std::sqrt(x * x + z * z);
+        if (length < 60.0f || length > 1500.0f) continue;
+        const float from[3] = {body.x, p.y, body.z}, dir[3] = {x / length, 0, z / length};
+        const float past = length + kHandLength - Room3D_Raycast(from, dir, length + kHandLength, 1);
+        if (past <= 0) continue;
+        const float push[2] = {-dir[0] * past, -dir[2] * past};
+        for (int k = 0; k < 2; ++k) { low[k] = std::fmin(low[k], push[k]); high[k] = std::fmax(high[k], push[k]); }
+    }
+    // Between two walls: half-way.
+    float x = low[0] + high[0], z = low[1] + high[1];
+    if (g_playerEntity.isBeingAttackedFlag != 0) {      // a grab moves both bodies as one
+        for (const WallShift& other : s_shift) {
+            if (&other == &shift || !other.ent || other.stage != g_stageId || other.room != g_roomId) continue;
+            const bool mine = shift.ent == (Entity*)&g_playerEntity, theirs = other.ent == (Entity*)&g_playerEntity;
+            const V3 at = T(other.ent->scaMatrixData.localMatrix);
+            if (mine == theirs || std::fabs(at.y - body.y) > 500 || Len(V3{at.x - body.x, 0, at.z - body.z}) > 1100.0f) continue;
+            if (other.x * other.x + other.z * other.z > x * x + z * z) { x = other.x; z = other.z; }
+        }
+    }
+    const float size = std::sqrt(x * x + z * z);
+    if (size > kMostShift) { x *= kMostShift / size; z *= kMostShift / size; }
+    const float rate = size * size > shift.x * shift.x + shift.z * shift.z ? 0.6f : 0.12f;
+    shift.x += (x - shift.x) * rate; shift.z += (z - shift.z) * rate;
+    if (std::fabs(shift.x) + std::fabs(shift.z) < 2.0f) { shift.x = shift.z = 0; return; }
+    for (int j = 0; j < n; ++j) {
+        MATRIX& m = e->jointsStructs[j].world;
+        m.t[0] += (int)std::lround(shift.x); m.t[2] += (int)std::lround(shift.z);
+    }
+    s.pushed = true;
+}
+} // namespace
+
+void ModernPose_WallShift(const Entity* e, float out[2]) {
+    const WallShift& shift = ShiftOf(e);
+    const bool here = shift.ent == e && shift.stage == g_stageId && shift.room == g_roomId;
+    out[0] = here ? shift.x : 0; out[1] = here ? shift.z : 0;
+}
+
 void ModernPose_Push(Entity* e) {
     if (!e || !e->jointsStructs || e->jointCount <= 0) return;
     ResetIfRoomChanged();
@@ -915,6 +983,8 @@ void ModernPose_Push(Entity* e) {
             s.shown = game;
         }
     }
+    static const bool fit = Enabled("RE1_WALL_FIT");
+    if (fit && !s.rag.active) FitToWalls(e, s, n);
     s.locoAnim = locomotion;
     s.prevGame = game;
     for (int j = 0; j < n; ++j) s.prevWorld[j] = T(s.saved[j]);

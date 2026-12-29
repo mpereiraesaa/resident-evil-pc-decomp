@@ -2854,6 +2854,15 @@ void EffectActor_UpdateAndRender(void)
         local_10.y = (int)g_svecScratch.y;
         local_10.z = (int)g_svecScratch.z;
 
+        // Port addition: drawn where its wall is now; posX/Z keep the script's place.
+        {
+            int dx, dz;
+            ModernFxEffects_RoomShift(g_activeEffectIndex, local_10.x, local_10.z, &dx, &dz);
+            local_10.x += dx; local_10.z += dz;
+            g_svecScratch.x = (short)local_10.x;
+            g_svecScratch.z = (short)local_10.z;
+        }
+
         GetMatrixTranslation(&g_RoomCameraData);
         SetGlobalScaledRotationMatrix(&g_RoomCameraData);
 

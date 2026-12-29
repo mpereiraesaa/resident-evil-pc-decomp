@@ -1,3 +1,12 @@
-# Dining room: authored fixture/window sources from its room reading.
+# Dining room: authored fixture/window sources from its room reading, in the
+# warm light selected for the main hall next door, a step dimmer.
 inherit = "_HALL"
 source = "ROOM1050"
+ambient = [0.090, 0.073, 0.058]
+exposure = 1.6
+fog = [0.000003, 0.045, 0.050, 0.065, 0.018]
+effects = [0.0, 0.002]
+fixture_intensity = 7.5
+fixture_min_reach = 12000
+fixture_reach_scale = 1.7
+tint = [1.0, 0.85, 0.68]

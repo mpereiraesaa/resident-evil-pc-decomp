@@ -12,6 +12,8 @@ the bosses were fought.
 
 - The game runs in real time between commands. `do "a" "b"` queues steps in one go.
 - `fight SLOT TICKS` is the raw step, slot -1 = nearest; `play_session.py fight N` adds the -1.
+- `hardy 1` keeps the player's health up, for watching enemies. `limbs 1` counts
+  joints past a wall or furniture (`limbs` in the state).
 - `kill` / `autokill 1` skip bosses. `route` uses save slots 97 and 98 as scratch.
 - Do not save inside a cutscene: running events are not stored.
 - The self-destruct clock is not stored either (as in the original): a save made

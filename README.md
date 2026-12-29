@@ -381,6 +381,7 @@ combat feedback, diagnostics and caches; unset means the default below.
 | `RE1_POSE_TRACE` | off | `1` logs the HD locomotion's displayed pelvis and foot heights every tick (`[modern-pose] loco`). |
 | `RE1_TEXTURE_LIBRARY` | none | Where `tools/room3d_pack.py`'s generated tiles come from when re-exporting rooms; the game itself reads packed rooms (`roomXXXX.r1m` + `lib/*.dds`, see docs/MODERN_GAMEPLAY.md "Packed rooms") and needs no cache. |
 | `RE1_CROSSFADE`, `RE1_RAGDOLL` | on | `0` disables pose crossfades or supported zombie death ragdolls. |
+| `RE1_WALL_FIT` | on | `0` stops drawing characters clear of walls their arms would go through. |
 | `RE1_LIP_SYNC`, `RE1_BLINK` | on with compatible models | `0` disables voice-driven mouth animation or blinking. |
 | `RE1_HIT_REACTIONS`, `RE1_MODERN_FX` | on | `0` disables the additional hit reactions or modern effect renderer. |
 | `RE1_MODERN_RETICLE` | on | `0` restores the simpler aiming cross. |

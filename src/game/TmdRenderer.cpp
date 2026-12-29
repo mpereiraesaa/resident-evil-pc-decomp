@@ -26,6 +26,7 @@
 // {x,y,z, nx,ny,nz, r,g,b, u,v}, m_pIndexBuffer holds WORD indices
 // (3 per triangle, 4 per quad in PS1 order 0,1,3,2). Both position and normal
 // have Y negated by PSXObject_Store (PS1 +Y is down, D3D +Y is up).
+#include "ModernLayout.h"
 #include "TmdRenderer.h"
 #include "ModernFx.h"
 #include "ModernSfx.h"
@@ -2351,8 +2352,32 @@ static void RoomObjectRender(unsigned char* obj)
 // items and 3D objects never appeared.
 bool Room3D_HidesObjectModel(int index);   // Room3D.cpp
 
+// Port addition: rooms given real proportions (RoomSpace.h) moved the walls
+// and the furniture that these objects hang on or lie on. They are drawn with
+// that offset; their own positions, which scripts and puzzles use, stay.
+static void ShiftRoomObjects(int sign)
+{
+    static int shift[2][32][2];
+    for (int pass = 0; pass < 2; pass++) {
+        const int count = (pass == 0) ? g_RdtPointer->omodel_slot_count : g_RdtPointer->item_count;
+        for (int i = 0; i < count && i < 32; i++) {
+            unsigned char* obj = (pass == 0) ? (unsigned char*)g_omodel_table[i] : (unsigned char*)g_item_model_table[i];
+            if (obj == NULL) continue;
+            int* s = shift[pass][i];
+            if (sign > 0) {
+                float dx, dz;
+                RoomObject_SpaceShift(obj, pass == 0, &dx, &dz);
+                s[0] = (int)dx; s[1] = (int)dz;
+            }
+            *(int*)(obj + 0x34) += sign * s[0];
+            *(int*)(obj + 0x3c) += sign * s[1];
+        }
+    }
+}
+
 void render_room_objects(void)
 {
+    ShiftRoomObjects(1);
     for (int pass = 0; pass < 2; pass++) {
         int count = (pass == 0)
             ? g_RdtPointer->omodel_slot_count
@@ -2378,6 +2403,7 @@ void render_room_objects(void)
             }
         }
     }
+    ShiftRoomObjects(-1);
 }
 
 // ============================================================================

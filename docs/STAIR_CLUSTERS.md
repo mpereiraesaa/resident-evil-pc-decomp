@@ -116,8 +116,25 @@ Saving is unchanged: the save stores flags, not entities.
 **Collision and paths.** Each enemy moves against its own room's boundaries
 and walk zones (its slot's context is installed while it updates); the
 player moves against their slot's boundaries plus the ModernStairs ramps as
-today. Enemies never cross a seam: the walk zones end at the stairs in every
-original room, as they always did.
+today. An enemy after the player leaves them for the stairs (next section).
+
+**Enemies on the stairs.** Zombies, dogs and hunters that have seen the player
+within the last 20 s follow over the flight (`PlanRide`, `Ride`). The route is
+found on the profile's ramps (`src/game/StairRoute.h`). On the way, the enemy's
+own AI walks towards a substitute target, a point ahead on the route too far off
+to attack; on a ramp its floor is the step under it, so near the player it turns,
+bites and claws as on the flat. It goes back to its room's boundaries once they
+leave it a free way to the player. Followers queue instead of overlapping. An
+enemy on another floor that has not seen the player is shown a far-away one.
+Leaving by a door puts an enemy that is away back where it left its own room.
+
+**Rooms with different origins.** The seam line is `seam slot dy`, or
+`seam slot dy shifted x z` (1:01-2:01), or `seam slot dy turned x z` for a room
+drawn half a turn round (5:03-5:05, not built yet). `StairFrame.h` holds the change of
+coordinates; it is applied to the player, enemies, camera and loose effects. The
+shared model of such a pair is made by a `[join]` table in both readings
+(`tools/room3d_join.py`), and `same_as`/`shift` in `room3d/space.toml` gives both
+the same widening.
 
 **What stays single-room.** Cameras and camera zones (the follow camera is
 free; scripted cuts use the player's room), the BGM/sound rows (the player's
@@ -145,11 +162,27 @@ lit by the primary's rig), and the stair profiles themselves.
    still serve the door fallback); door objects of the foreign room are not
    drawn until it becomes the player's room; enemy death events trigger in
    the player's room's event table.
-5. Open (checked in play 2026-12-29): enemies do not use the stairs. They keep
-   to their own room's walk zones, and those upstairs pace above the player.
-   The AI steers on the flat plan of the original rooms, not on the 3D mesh.
-6. Open: the third 1F-2F stair, 1:01-2:01 (6:01, 7:01), has no installed
-   profile and is still a door; so is 5:03-5:05. Draft profiles are in
-   `tests/fixtures/modern-gameplay`.
+5. Enemies on the stairs (2026-12-29): done for zombies, dogs and hunters;
+   zombies seen in play going both ways, a hunter going up. Dogs not yet tried.
+6. 1:01-2:01 (6:01, 7:01) joined 2026-12-29
+   (`tests/fixtures/modern-gameplay/scenarios/west-stair-up-down.json`). Open:
+   5:03-5:05 in the laboratory is still a door.
 7. By design: a room with a scene waiting (`ScdStoryPending`) is entered by a
    normal load, so the hall is not joined during those moments.
+
+## Rules learned in play (2026-12-29)
+
+- Joints change frame with their body (`MoveJoints`). A landing or falling
+  enemy pivots about a joint's last drawn place; left in the other frame it
+  drifted a whole room shift per leap, off the map.
+- An enemy beside the player on the same height is never "on the way". What an
+  enemy on the way does to the player is undone, so one that switched in the
+  middle of a bite never released its hold (soft lock).
+- The room model is the player's for the whole tick: `LoadRoomMesh` never loads
+  while a foreign enemy updates. It reloaded both rooms every tick once the
+  follow camera was off, and a death ran at 8 fps.
+- `ResolveEntityScaCollision` skips bodies further apart than their radii: the
+  original's squared distance overflows past 46340 units.
+- `ShellClear` eases a player shoved part-way into a wall back out.
+- After touching any of this run `stairs-east-down` (2:07) and
+  `west-stair-up-down` (1:01, 6:01) several times, and the trap scanner.

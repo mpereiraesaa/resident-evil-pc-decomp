@@ -12,6 +12,8 @@
 #include "../system/AssetPath.h"
 #include "Types.h"
 #include "ModernLayout.h"
+#include "RoomSpace.h"
+#include <string>
 #include <cstdint>
 #include "dc/ArrangeStages.h"
 #include <cstdio>
@@ -167,6 +169,35 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     if(layout->modernZones)dbg_printf("[layout] %d modern-only action zone(s) available\n",layout->modernZones);
 }
 
+// The room's displacement field (RoomSpace.h): the room being set up, which in
+// a stair cluster may be the one beside the player's. Two are kept so that
+// crossing back and forth does not read files.
+struct Space { int key; unsigned int used; RoomSpace::Field field; };
+Space s_spaces[2] = { { -1, 0, {} }, { -1, 0, {} } };
+unsigned int s_spaceClock = 0;
+
+const RoomSpace::Field& ReadSpace(unsigned int stage, unsigned int room, unsigned int variant) {
+    const int key = (int)((stage << 16) | (room << 8) | variant);
+    for (Space& s : s_spaces) if (s.key == key) { s.used = ++s_spaceClock; return s.field; }
+    Space& s = s_spaces[0].used <= s_spaces[1].used ? s_spaces[0] : s_spaces[1];
+    s.key = key; s.used = ++s_spaceClock;
+    char relative[128], resolved[520], normalized[520];
+    snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.space",
+             stage + 1, stage + 1, room, variant);
+    const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+    s.field.Read(plat_normalize_path(path, normalized, sizeof(normalized)));
+    if (s.field.Loaded()) {
+        // It describes the packed room beside it. Another mod's own version of
+        // this room, found first, has its walls where they always were.
+        char mesh[520];
+        const std::string from = path;
+        snprintf(relative + strlen(relative) - 6, 7, ".r1m");
+        if (from.substr(0, from.size() - 6) + ".r1m" != ResolveAssetRoot(relative, mesh, sizeof(mesh)))
+            s.field = RoomSpace::Field();
+    }
+    return s.field;
+}
+
 int Stretch(const Layout& layout, int x) {
     for (int i = 0; i < layout.bands; ++i)
         if (x > layout.lo[i] && x < layout.hi[i]) return x + layout.shift[i];
@@ -190,6 +221,15 @@ unsigned short ClampPosition(int v) {
 unsigned int Variant() {
     return (g_main_state_flags & MSF_CHAR_VARIANT) ? 1u : 0u;
 }
+
+// The loaded RDT's collision and walk zones follow the drawn walls.
+void MoveWithWalls(const RoomSpace::Field& space) {
+    if (!space.Loaded()) return;
+    RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
+    const int faces = RoomSpace::MoveBoundaries(space, hdr->group[0], hdr->group[4]);
+    const int zones = RoomSpace::GrowWalkZones(space, g_RdtPointer->walk_zones);
+    dbg_printf("[layout] proportions: %d collision record(s), %d walk zone(s) moved\n", faces, zones);
+}
 }  // namespace
 
 int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned int variant, int x)
@@ -201,7 +241,9 @@ int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned in
 void ModernLayout_OnRoomLoaded(void)
 {
     Read(&s_current, room_file_stage(), g_roomId, Variant());
-    if ((s_current.count == 0 && s_current.bands == 0) || g_RdtPointer == NULL) return;
+    if (g_RdtPointer == NULL) return;
+    const RoomSpace::Field& space = ReadSpace(room_file_stage(), g_roomId, Variant());
+    if (s_current.count == 0 && s_current.bands == 0) { MoveWithWalls(space); return; }
     // Every boundary record of all four quadrants (group[0]..group[4], the
     // pointers Room_SetupCollisionCallbacks just made): its X span stretched.
     RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
@@ -214,6 +256,20 @@ void ModernLayout_OnRoomLoaded(void)
         b->xMax = xMax;
     }
     dbg_printf("[layout] stretched %d collision record(s)\n", moved);
+    MoveWithWalls(space);
+}
+
+void ModernLayout_SpaceAt(float x, float z, float* dx, float* dz)
+{
+    ReadSpace(room_file_stage(), g_roomId, Variant()).At(x, z, dx, dz);
+}
+
+void RoomObject_SpaceShift(const unsigned char* obj, bool omodel, float* dx, float* dz)
+{
+    *dx = *dz = 0;
+    if (*(const int*)(obj + 100) != 0) return;              // parented
+    if (omodel && (obj[0] & 0x22) == 0) return;             // solid and pushable
+    ModernLayout_SpaceAt((float)*(const int*)(obj + 0x34), (float)*(const int*)(obj + 0x3c), dx, dz);
 }
 
 bool ModernLayout_Shot(int camera, float from[3], float to[3])
@@ -286,6 +342,21 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
             *(unsigned short*)(copy + 0) = ClampPosition(nx0);
             *(unsigned short*)(copy + 4) = (unsigned short)(ClampPosition(nx1) - ClampPosition(nx0));
             changed = true;
+        }
+    }
+    // Real proportions: the zone reaches as far as the wall it belongs to moved.
+    {
+        const RoomSpace::Field& space = ReadSpace(room_file_stage(), g_roomId, Variant());
+        unsigned short* zone = (unsigned short*)copy;
+        if (space.Loaded() && zone[2] != 0 && zone[3] != 0) {
+            const RoomSpace::Box g = RoomSpace::GrowZone(space, { (float)zone[0], (float)zone[1],
+                (float)zone[0] + zone[2], (float)zone[1] + zone[3] });
+            const unsigned short x0 = ClampPosition((int)g.x0), z0 = ClampPosition((int)g.z0);
+            const unsigned short w = (unsigned short)(ClampPosition((int)g.x1) - x0), h = (unsigned short)(ClampPosition((int)g.z1) - z0);
+            if (w >= zone[2] && h >= zone[3] && (x0 != zone[0] || z0 != zone[1] || w != zone[2] || h != zone[3])) {
+                zone[0] = x0; zone[1] = z0; zone[2] = w; zone[3] = h;
+                changed = true;
+            }
         }
     }
     // A door into a widened room arrives where that room's layout moved it

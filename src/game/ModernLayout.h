@@ -20,6 +20,15 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door);
 // The X of a point in a room after its layout's stretch (identity if none).
 int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned int variant, int x);
 
+// How far the current room's proportions moved this floor point (RoomSpace.h);
+// zero in rooms without a .space file. For things drawn against its walls.
+void ModernLayout_SpaceAt(float x, float z, float* dx, float* dz);
+
+// The same for a room object or item model record: zero for one that is
+// carried by another, and for a crate the player can push, which has to stay
+// where the hands meet it.
+void RoomObject_SpaceShift(const unsigned char* obj, bool omodel, float* dx, float* dz);
+
 // The camera a `cut` rule selects at this floor point, or -1. The free camera
 // sees round corners before the fixed one cuts, and room scripts start scenes
 // on that cut: a rule moves it to where the scene first comes into view.

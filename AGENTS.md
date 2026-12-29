@@ -223,6 +223,8 @@ python3 tools/room.py build --draft --previews ROOM1050   # geometry and picture
 python3 tools/room.py build ROOM1050                      # full build with lighting
 RE1_BUILT=1 python3 tools/play_scenario.py S.json OUT 1 05   # play the built room before installing
 python3 tools/room.py install ROOM1050                    # game closed; backs up to build/room-backups
+# rooms joined by a walked stair (1:01 2:01 6:01 7:01, ...): build with --keep and install together;
+# install then refreshes their stair routes
 python3 tools/room.py verify ROOM1050                     # rebuild and compare with the installed room
 ```
 
@@ -235,6 +237,11 @@ python3 tools/room.py verify ROOM1050                     # rebuild and compare 
   geometry and texture authoring stays Python.
 - Inside a build, textures live in memory (`tools/room3d_images.py`) and only
   the final set is written. Do not read or write them behind its back.
+
+- Installed rooms are widened to real proportions by `tools/room_space.py`; the
+  authored rooms are kept in `assets/room3d-original`, and `room.py` compares
+  with and installs to those. Never edit a `.r1m` without its `.space`. See
+  `docs/ROOM_PROPORTIONS.md`.
 
 ## Playing the game from the command line
 

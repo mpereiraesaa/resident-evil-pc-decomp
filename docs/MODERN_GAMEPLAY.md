@@ -897,6 +897,7 @@ g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
 g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
   tests/modern_layout_zone_test.cpp -Wl,--gc-sections -o build/modern-layout-zone-test
 ./build/modern-layout-zone-test
+python3 -m unittest tests.test_stair_rooms   # frames, enemy routes, joined models
 ```
 
 

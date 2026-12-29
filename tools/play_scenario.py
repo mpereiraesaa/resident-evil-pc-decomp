@@ -9,7 +9,8 @@ so what the harness measures is what the player sees.
 EXE defaults to build/room3d-playtest/residentevil.exe. The run writes
 re1_debug.log, result.json and the scenario's captures under OUT_DIR (fresh).
 RE1_BUILT=1 plays the room in build/rooms (tools/room.py build) instead of the
-installed one. RUN_EXTRA_ENV="RE1_POSE_TRACE=1,..." adds environment for the game. One game
+installed one; RE1_ROOMS=DIR takes rooms from another folder first (for example
+build/room-space, tools/room_space.py build). RUN_EXTRA_ENV="RE1_POSE_TRACE=1,..." adds environment for the game. One game
 instance per Wine prefix: run scenarios one after another.
 """
 import json, os, sys
@@ -38,6 +39,8 @@ def main():
     # RE1_BUILT=1: a room straight from tools/room.py build, before it is installed.
     built = ROOT / f'build/rooms/room{stage}{room:02x}0/mods'
     roots = [built, mods] if os.environ.get('RE1_BUILT') == '1' else [mods]
+    if os.environ.get('RE1_ROOMS'):
+        roots = [Path(os.environ['RE1_ROOMS']).resolve(), mods]
     mesh = roots[0] / f'Stage{stage}' / f'room{stage}{room:02x}0.obj'
     if not mesh.exists():
         mesh = mesh.with_suffix('.r1m')   # packed room

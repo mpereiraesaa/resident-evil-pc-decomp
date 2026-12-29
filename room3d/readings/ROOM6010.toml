@@ -70,6 +70,11 @@ texture = "verde-column"
 tile = 1200
 side = 600
 
+# The flight leads to ROOM2010: both rooms draw both storeys as one model.
+[join]
+reading = "ROOM2010"
+at = [-1650, -6000, -7032]     # its origin in this room's coordinates
+
 [shell]
 floor = 0
 ceiling = -5400
@@ -98,9 +103,19 @@ door = [0.24, 0.14, 0.09]
 ambient = [0.10, 0.10, 0.09]
 
 [[zone]]            # west leg
-box = [2232, 2448, 6354, 21672]
-[[zone]]            # south passage with the stair
-box = [6354, 2448, 13536, 8424]
+box = [2232, 5708, 6354, 21672]
+[[zone]]            # its south end, west of the stair foot
+box = [2232, 2448, 4700, 5708]
+[[zone]]            # over the flight: open to 2F's well (ROOM2010's x 6350-14100, z 9480-12740)
+box = [4700, 2448, 12450, 5708]
+floor_along = "x"
+open_ceiling = true
+cornice = 0
+[[zone]]            # south passage beside the stair
+box = [6354, 5708, 13536, 8424]
+floor_along = "x"
+[[zone]]            # its end beyond the top of the flight
+box = [12450, 2448, 13536, 5708]
 floor_along = "x"
 [[zone]]            # north passage
 box = [6354, 17928, 19800, 21672]
@@ -133,11 +148,11 @@ radius = 520
 pedestal = { round = true, height = 1150, size = 1300, material = "wood" }
 
 [[stair]]
-x = [4700, 11160]
+x = [4700, 12450]     # one flight a storey high: ROOM2010 shows its top arriving at its x 14100
 z = [2448, 5000]
 direction = "east"
-top = -4600
-steps = 16
+top = -6000
+steps = 21
 tread_material = "wood"
 string = true
 wall_string = "south"   # cams 3, 4: a closed string board along the south wall over the treads
@@ -301,7 +316,7 @@ rail = false
 
 # Cross beams under the ceiling (cams 0, 1, 2 paint a wooden beam grid).
 [[beam]]
-box = [2232, 4850, 6354, 5150]
+box = [2232, 5708, 6354, 6008]     # the south edge of 2F's well
 top = -5400
 depth = 260
 [[beam]]
@@ -333,7 +348,7 @@ box = [16550, 17928, 16850, 21672]
 top = -5400
 depth = 260
 [[beam]]
-box = [9550, 5000, 9850, 8424]
+box = [9550, 5708, 9850, 8424]
 top = -5400
 depth = 260
 

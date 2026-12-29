@@ -13,7 +13,14 @@
 PlayerEntity g_playerEntity = {};
 BioCardLayout g_BioCard = {};
 Entity g_EnemiesList[30] = {};
-float Room3D_Raycast(const float[3], const float[3], float maxDistance, int) { return maxDistance + 1; }
+static float s_wallX = 1e9f;           // a wall across x, seen from below it
+float Room3D_Raycast(const float o[3], const float d[3], float maxDistance, int) {
+    const float t = d[0] > 0.01f ? (s_wallX - o[0]) / d[0] : 1e9f;
+    return t > 0 && t < maxDistance ? t : maxDistance + 1;
+}
+static bool s_modern = false;
+bool ModernCamera_Active() { return s_modern; }
+bool ModernCamera_Cutscene() { return false; }
 BOOL plat_is_debugger_present() { return TRUE; }
 void plat_debug_output(const char*) {}
 DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
@@ -419,6 +426,43 @@ static void TestActiveMotionCycleTiming() {
     g_playerEntity = {};
 }
 
+// An arm through a wall: the body is drawn clear of it, its matrices come back,
+// and it eases home once the wall is out of reach. A grab moves both bodies.
+static void TestWallFit() {
+    ModernPose_Reset();
+    s_modern = true; s_wallX = 500;
+    Entity* e = Zombie(50);
+    const auto draw = [&](int times) {
+        int hand = 0;
+        for (int i = 0; i < times; ++i) {
+            StandPose(e);
+            s_joints[7].world.t[0] = 700;                       // 200 into the wall
+            s_now += 1.0 / 30;
+            ModernPose_Push(e); hand = s_joints[7].world.t[0]; ModernPose_Pop(e);
+            assert(s_joints[7].world.t[0] == 700);
+        }
+        return hand;
+    };
+    const int hand = draw(20);
+    assert(hand <= 500 - 85 && hand >= 500 - 95);
+    g_playerEntity = {};
+    g_playerEntity.jointsStructs = (decltype(g_playerEntity.jointsStructs))s_joints;
+    g_playerEntity.jointCount = 15; g_playerEntity.isBeingAttackedFlag = 1;
+    StandPose(e); std::memset(&g_playerEntity.scaMatrixData.localMatrix, 0, sizeof(MATRIX));
+    for (int k = 0; k < 3; ++k) g_playerEntity.scaMatrixData.localMatrix.m[k][k] = 4096;
+    for (int i = 0; i < 20; ++i) { StandPose(e); s_now += 1.0 / 30; ModernPose_Push((Entity*)&g_playerEntity); ModernPose_Pop((Entity*)&g_playerEntity); }
+    float held[2]; ModernPose_WallShift((Entity*)&g_playerEntity, held);
+    assert(held[0] < -280 && held[0] > -300 && held[1] == 0);
+    g_playerEntity = {};
+    s_wallX = 1e9f;
+    assert(draw(1) < 500);                                      // eases, never jumps back
+    assert(draw(90) == 700);
+    s_modern = false; s_wallX = 500;
+    assert(draw(1) == 700);                                     // the original presentation is untouched
+    s_wallX = 1e9f;
+    ModernPose_Reset();
+}
+
 int main() {
     TestRagdollFallsAndSettles();
     TestNoRagdollForOthers();
@@ -426,6 +470,7 @@ int main() {
     TestHdLocomotion();
     TestHdLocomotionHeightIsContinuous();
     TestActiveMotionCycleTiming();
+    TestWallFit();
     std::printf("modern_pose_test: ok\n");
     return 0;
 }

@@ -2,6 +2,7 @@
 // Decompiled from Ghidra
 #include "../Globals.h"
 #include "FileLoader.h"
+#include "ModernLayout.h"
 #include "SpriteRenderer.h"
 #include <cstdio>
 #include "../system/AssetPath.h"
@@ -189,6 +190,27 @@ void check_camera_switch(int param_1) // 0x00462cc0
 
     // 0x00462cca: camera changes disabled during cutscenes
     if ((g_main_state_flags & MSF_CAMERA_LOCK) != 0) {
+        return;
+    }
+
+    // Port addition (modern world mode only): a room layout's own switch area
+    const int modernCut = ModernLayout_CutCamera(g_playerEntity.scaMatrixData.localMatrix.t[0],
+                                                 g_playerEntity.scaMatrixData.localMatrix.t[2]);
+    if (modernCut >= 0) {
+        if (modernCut != (int)g_roomCameraId) {
+            g_roomCameraId = (unsigned char)modernCut;
+            // Deferred like the original's cuts: scripts test the pending
+            // redisplay (MSF_CAMERA_REDRAW) for "this camera has just cut in".
+            if ((g_main_state_flags & MSF_CAMERA_DEFER) != 0) {
+                g_main_state_flags |= MSF_CAMERA_REDRAW;
+                StMask(0, 5);
+                return;
+            }
+            StMask(0, 4);
+            display_room_camera_bg();
+        } else if (param_1 != 0) {
+            cut_set();
+        }
         return;
     }
 

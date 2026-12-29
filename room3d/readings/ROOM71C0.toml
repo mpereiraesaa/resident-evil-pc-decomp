@@ -10,9 +10,118 @@ room = "ROOM71C0"
 title = "Kitchen"
 seed = 7112
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# five originals are the reference. Drawn for it: tiles-grimy-71c0 (small
+# white glazed tiles in dark grout, grimed with soft streaks,
+# texgen/tiles71c0.py), concrete-brown-71c0 and steel-olive-71c0
+# (gh-concrete-floor and gh-enamel toned: smooth olive-grey stainless). Reused: gh-red-double-door
+# (the red service door), rusted-iron-red (the elevator cage's grille, as
+# the wrought screens), black-enamel, night-glass, rug-kilim-ivory (the
+# small red mat), stained-ceiling-grey.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: grimy white tiles, dark grout (cams 0-4)
+material = "tiles"
+texture = "tiles-grimy-71c0"
+tile = 2400
+gain = 0.62
+[[exemplar]]        # the darker tiled block faces (cam 3)
+material = "tiles.dark"
+texture = "tiles-grimy-71c0"
+tile = 2400
+gain = 0.2
+[[exemplar]]        # the dark brown concrete floor
+material = "concrete.floor"
+texture = "concrete-brown-71c0"
+tile = 3000
+gain = 0.55
+[[exemplar]]        # the dark ceiling
+material = "concrete.ceiling"
+texture = "stained-ceiling-grey"
+tile = 3000
+gain = 0.35
+[[exemplar]]        # stainless counters, cabinets, hood, fridge, table, trolley
+material = "steel"
+texture = "steel-brushed-71c0"
+tile = 1500
+gain = 0.72
+[[exemplar]]        # the range top, the drain grate
+material = "iron"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]
+material = "grating"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]        # the microwave
+material = "enamel"
+texture = "black-enamel"
+tile = 600
+gain = 1.0
+[[exemplar]]        # the glazed shelf unit
+material = "glass_dark"
+texture = "night-glass"
+tile = 800
+gain = 1.6
+[[exemplar]]        # the lockers: pale grey enamel
+material = "plastic"
+texture = "enamel-pale-71c0"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the red crate and the elevator cage
+material = "crate"
+texture = "rusted-iron-red"
+tile = 600
+gain = 0.8
+[[exemplar]]
+material = "grating.cage"
+texture = "rusted-iron-red"
+tile = 600
+gain = 0.8
+[[exemplar]]        # the small red mats
+material = "carpet.mat"
+texture = "rug-kilim-ivory"
+tile = 1500
+gain = 0.8
+[[exemplar]]        # the door frames: dark red-brown wood
+material = "wood"
+texture = "mahogany-red-7170"
+tile = 900
+gain = 0.6
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+[[exemplar]]
+material = "door.red"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
+[[exemplar]]        # the red cloth on the stone table
+material = "carpet.cloth"
+texture = "velvet-crimson"
+tile = 900
+gain = 0.9
+[[exemplar]]        # carving board, cardboard, the microwave's wood-look front
+material = "wood.board"
+texture = "golden-walnut"
+tile = 900
+gain = 0.45
+[[exemplar]]        # the stone table top (cam 1)
+material = "plaster.stonetop"
+texture = "marble-cream-brown-veins"
+tile = 2600
+gain = 0.6
+
 [shell]
 floor = 0
-ceiling = -3600
+ceiling = -5300
 floor_material = "concrete.floor"
 wall_material = "tiles"
 ceiling_material = "concrete.ceiling"
@@ -21,25 +130,33 @@ cornice = 0
 cell = 700
 
 [materials]
-tiles = { color = [0.76, 0.76, 0.70], tile = [2400, 2400], grime = 0.55 }
-"tiles.dark" = { color = [0.40, 0.40, 0.36], tile = [2400, 2400], grime = 0.6 }
-"concrete.floor" = { color = [0.24, 0.21, 0.18], tile = [3000, 3000] }
+"carpet.cloth" = [0.42, 0.10, 0.08]
+"wood.board" = [0.42, 0.28, 0.16]
+"plaster.stonetop" = [0.70, 0.66, 0.54]
+tiles = [0.76, 0.76, 0.70]
+"tiles.dark" = [0.40, 0.40, 0.36]
+"concrete.floor" = [0.24, 0.21, 0.18]
+iron = [0.08, 0.08, 0.08]
+grating = [0.10, 0.10, 0.10]
+enamel = [0.08, 0.08, 0.08]
+glass_dark = [0.06, 0.08, 0.10]
 "concrete.ceiling" = [0.16, 0.16, 0.15]
 steel = [0.40, 0.42, 0.38]
+wood = [0.30, 0.12, 0.08]
 door = [0.36, 0.14, 0.08]
 "door.red" = [0.40, 0.12, 0.08]
 "grating.cage" = [0.40, 0.10, 0.08]
 crate = [0.46, 0.14, 0.10]
 plastic = [0.56, 0.56, 0.52]
-"carpet.mat" = { color = [0.56, 0.18, 0.10], motif = [0.80, 0.62, 0.40], tile = [1500, 800] }
+"carpet.mat" = [0.56, 0.18, 0.10]
 
 [lighting]
 ambient = [0.18, 0.18, 0.16]
 
 [[zone]]            # main kitchen
-box = [1800, 1908, 14562, 9144]
+box = [1296, 1908, 14562, 9144]
 [[zone]]            # north-west alcove by the door
-box = [1800, 9144, 4500, 11250]
+box = [1296, 9144, 4500, 11250]
 [[zone]]            # strip south of the central block
 box = [14562, 1908, 19260, 4392]
 floor_along = "x"
@@ -48,99 +165,289 @@ box = [19260, 1908, 21096, 11250]
 floor_along = "z"
 wall_materials = { west = "tiles.dark" }
 
-[[door]]            # locked door to the B1 passage
+[[door]]            # locked door to the B1 passage (cam 1): a red-framed leaf
 wall = "south"
 span = [5700, 7300]
-top = -3000
+top = -3950
 material = "door.red"
-[[door]]
+art_picture = "gh-red-double-door"
+picture_mirror = true
+[[door]]            # the north-west alcove door (cam 0): dark red-brown
 wall = "east"
 span = [9400, 10900]
-top = -3000
+top = -3950
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
 [[door]]            # service elevator cage
 wall = "west"
 line = 19260
 span = [5400, 8100]
-top = -3000
+top = -4360
 material = "grating.cage"
 
-[[object]]          # steel counters along the north wall
+# Furniture: heights and places solved from the HD art of cameras 0-3 on the
+# collision's planes (build/texgen/kitchen71c0.py drew the metals). The west
+# wall stands at x 1296: the strip to 1800 is the furniture's own collision.
+[[object]]          # counters west of the range
 kind = "box"
-box = [4500, 8300, 14562, 9144]
-top = -900
-material = "steel"
-omit = ["bottom", "north"]
-[[object]]          # range top
+style = "fronted"
+front = "south"
+box = [6156, 8298, 7350, 9144]
+top = -1500
+worktop = 90
+plinth = 110
+cols = 2
+handles = "pull"
+omit = ["bottom", "north", "east"]
+[[object]]          # the range: a control strip over two oven doors
 kind = "box"
-box = [11200, 8400, 13600, 9144]
-top = -960
-bottom = -900
+style = "fronted"
+front = "south"
+box = [7350, 8298, 9100, 9144]
+top = -1500
+worktop = 60
+worktop_material = "iron"
+plinth = 110
+cols = 2
+rows = [1, 4]
+handles = "pull"
+omit = ["bottom", "north", "east", "west"]
+[[object]]          # its pan supports
+kind = "box"
+box = [7480, 8420, 8960, 8450]
+top = -1540
+bottom = -1500
 material = "iron"
+boxes = [[7480, 8700, 8960, 8730, -1540, -1500], [7480, 8990, 8960, 9020, -1540, -1500],
+         [7480, 8450, 7510, 8990, -1540, -1500], [7970, 8450, 8000, 8990, -1540, -1500],
+         [8440, 8450, 8470, 8990, -1540, -1500], [8930, 8450, 8960, 8990, -1540, -1500]]
+[[object]]          # counter between the range and the sink
+kind = "box"
+style = "fronted"
+front = "south"
+box = [9100, 8298, 10100, 9144]
+top = -1500
+worktop = 90
+plinth = 110
+cols = 2
+handles = "pull"
+omit = ["bottom", "north", "east", "west"]
+[[object]]          # sink unit
+kind = "box"
+style = "fronted"
+front = "south"
+box = [10100, 8298, 12500, 9144]
+top = -1500
+worktop = 90
+basin = [0.28, 0.74]
+plinth = 110
+cols = 3
+handles = "pull"
+omit = ["bottom", "north", "east", "west"]
+[[object]]          # its swan-necked tap
+kind = "box"
+box = [11300, 8980, 11350, 9030]
+top = -1880
+bottom = -1500
+material = "steel"
+boxes = [[11300, 8740, 11350, 9030, -1920, -1880], [11300, 8740, 11350, 8785, -1880, -1820],
+         [11180, 8980, 11230, 9030, -1580, -1500], [11420, 8980, 11470, 9030, -1580, -1500]]
+[[object]]          # counters up to the central block
+kind = "box"
+style = "fronted"
+front = "south"
+box = [12500, 8298, 14562, 9144]
+top = -1500
+worktop = 90
+plinth = 110
+cols = 3
+handles = "pull"
+omit = ["bottom", "north", "east", "west"]
+[[object]]          # stock pot
+kind = "cylinder"
+at = [13400, 8760]
+radius = 230
+top = -1810
+bottom = -1500
+material = "steel"
 [[object]]          # wall cabinets
 kind = "box"
-box = [5200, 8700, 11000, 9144]
-top = -3000
-bottom = -2050
-material = "steel"
-omit = ["north"]
+style = "fronted"
+front = "south"
+box = [9000, 8720, 14562, 9144]
+top = -5150
+bottom = -3240
+cols = 8
+handles = "bar"
+handle_at = "bottom"
+omit = ["north", "east"]
 [[object]]          # range hood
 kind = "box"
-box = [11200, 8200, 13700, 9144]
-top = -3000
-bottom = -2350
+style = "hood"
+front = "south"
+box = [6700, 8298, 8985, 9144]
+top = -4650
+bottom = -3030
 material = "steel"
-omit = ["north"]
-[[object]]          # two-door fridge against the central block
+[[object]]          # two-door fridge let into the central block
 kind = "box"
-box = [13700, 5300, 14562, 7900]
-top = -2700
-material = "steel"
+style = "fronted"
+front = "west"
+box = [14300, 4570, 14562, 7260]
+top = -3950
+rim = 90
+cols = 2
+rows = [1.0, 1.9]
+handles = "bar"
+plinth = 120
+gap_material = "steel"
 omit = ["bottom", "east"]
-[[object]]          # long prep table
+[[object]]          # long steel work table with drawers (cams 1, 2)
+kind = "box"
+style = "fronted"
+front = "south"
+box = [5940, 3700, 10300, 6900]
+top = -1500
+worktop = 130
+overhang = 60
+material = "iron"
+worktop_material = "steel"
+handle_material = "steel"
+plinth = 80
+cols = 5
+rows = [1, 1.4]
+handles = "pull"
+[[object]]          # the stone-topped table at its east end
 kind = "table"
-box = [5940, 3510, 12942, 7128]
-top = -950
-thickness = 140
-material = "steel"
+style = "frame"
+box = [10340, 3640, 12942, 6950]
+top = -1450
+thickness = 70
+leg = 80
+shelf = -420
+material = "plaster.stonetop"
+leg_material = "iron"
+[[object]]          # carving board
+kind = "box"
+box = [6300, 5200, 7600, 6300]
+top = -1555
+bottom = -1500
+material = "wood.board"
+[[object]]          # red cloth
+kind = "box"
+box = [11350, 5650, 12400, 6550]
+top = -1458
+bottom = -1450
+material = "carpet.cloth"
 [[object]]          # lockers on the west wall
 kind = "box"
-box = [1800, 1950, 2400, 3300]
-top = -2400
+style = "fronted"
+front = "east"
+box = [1296, 1930, 1800, 4400]
+top = -3930
+cols = 2
+louvres = 3
+handles = "latch"
+rim = 20
 material = "plastic"
 omit = ["bottom", "west"]
-[[object]]          # steel trolley with the microwave
+[[object]]          # red pallet beside them
+kind = "box"
+style = "pallet"
+front = "east"
+box = [1296, 4560, 1440, 5500]
+top = -2060
+upright = true
+material = "crate"
+[[object]]          # two tube tables
 kind = "table"
-box = [1850, 5200, 2700, 6900]
-top = -950
-thickness = 60
-material = "steel"
+style = "frame"
+box = [1306, 5700, 1800, 7340]
+top = -1720
+material = "plastic"
+[[object]]
+kind = "table"
+style = "frame"
+box = [1306, 7380, 1800, 8980]
+top = -1720
+material = "plastic"
+[[object]]          # microwave
+kind = "box"
+style = "fronted"
+front = "east"
+box = [1330, 5950, 1770, 7150]
+top = -2430
+bottom = -1720
+cols = [3.4, 1]
+handles = "latch"
+material = "enamel"
+leaf_material = "wood.board"
+[[object]]          # glazed shelf unit: a black case, pale inside, three shelves
+kind = "box"
+box = [1296, 9040, 1800, 9080]
+top = -3560
+material = "enamel"
+omit = ["bottom", "west"]
+boxes = [[1296, 10900, 1800, 10940, -3560, 0], [1296, 9080, 1800, 10900, -3560, -3520],
+         [1296, 9980, 1330, 10000, -3520, 0]]
 [[object]]
 kind = "box"
-box = [1900, 5400, 2600, 6400]
-top = -1450
-bottom = -950
-material = "enamel"
-[[object]]          # glazed shelf unit
-kind = "box"
-box = [1800, 7000, 2400, 8400]
-top = -2500
-material = "glass_dark"
+box = [1296, 9080, 1310, 10900]
+top = -3520
+material = "plastic"
 omit = ["bottom", "west"]
-[[object]]          # red crate at the end of the east strip
-kind = "box"
-box = [20300, 10500, 21096, 11250]
-top = -600
+boxes = [[1310, 9080, 1770, 10900, -2760, -2730], [1310, 9080, 1770, 10900, -1960, -1930],
+         [1310, 9080, 1770, 10900, -1160, -1130], [1310, 9080, 1770, 10900, -360, -330]]
+[[object]]          # fire extinguisher
+kind = "cylinder"
+at = [2700, 2040]
+radius = 110
+top = -780
 material = "crate"
-[[object]]          # mat by the range
-kind = "rug"
-box = [10200, 7300, 11800, 8200]
-material = "carpet.mat"
-[[object]]          # floor drain grate
+[[object]]          # air conditioner over the red door
 kind = "box"
-box = [13300, 3000, 14000, 3700]
-top = -10
-material = "grating"
+box = [4700, 1908, 7400, 3300]
+top = -5300
+bottom = -4750
+material = "plastic"
+omit = ["top", "south"]
+[[object]]          # its grille
+kind = "box"
+box = [5200, 3300, 6900, 3308]
+top = -5120
+bottom = -5095
+material = "iron"
+boxes = [[5200, 3300, 6900, 3308, -5060, -5035], [5200, 3300, 6900, 3308, -5000, -4975],
+         [5200, 3300, 6900, 3308, -4940, -4915]]
+[[object]]          # the service elevator's red cage (cam 4): a wrought grille across its opening
+kind = "rail"
+from = [19200, 5420]
+to = [19200, 8080]
+height = 4340
+baluster = "wrought"
+spacing = 160
+material = "grating.cage"
+[[object]]          # red pallet against the east strip's wall (cams 2, 3)
+kind = "box"
+style = "pallet"
+front = "west"
+box = [20950, 3700, 21096, 5600]
+top = -1200
+material = "crate"
+[[object]]          # mat in the alcove
+kind = "rug"
+box = [3000, 9700, 4400, 11000]
+material = "carpet.mat"
+[[object]]          # cardboard by the red door
+kind = "box"
+box = [5400, 1930, 7300, 2700]
+top = -14
+material = "wood.board"
+[[object]]          # floor drain plate
+kind = "box"
+box = [11230, 2540, 12020, 3380]
+top = -12
+material = "plastic"
 [[object]]          # ceiling strip lights
 kind = "strip"
 at = [9400, 5300]
@@ -155,17 +462,17 @@ at = [20200, 6600]
 length = 1400
 
 [[light]]
-at = [9400, -3200, 5300]
+at = [9400, -4700, 5300]
 color = [0.95, 0.98, 0.90]
 strength = 0.55
 reach = 7000
 [[light]]
-at = [4000, -3200, 5300]
+at = [4000, -4700, 5300]
 color = [0.95, 0.98, 0.90]
 strength = 0.4
 reach = 5000
 [[light]]
-at = [20200, -3200, 6600]
+at = [20200, -4700, 6600]
 color = [0.95, 0.98, 0.90]
 strength = 0.35
 reach = 5000

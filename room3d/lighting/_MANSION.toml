@@ -1,0 +1,30 @@
+# Shared night-time mansion foundation. Room profiles override deliberately.
+# Ranges are room units, colours/intensities are linear-light artist values.
+ambient = [0.012, 0.018, 0.032]
+exposure = 1.35
+fog = [0.000006, 0.035, 0.045, 0.070, 0.025]
+# Visible lamp glass supplies HDR bloom; helper light positions are not emitters.
+effects = [0.0, 0.003]
+fixture_intensity = 2.5
+fixture_min_reach = 6000
+fixture_reach_scale = 1.15
+fixture_flicker = 0.018
+fixture_radius = 80
+tint = [1.0, 0.85, 0.70]
+
+[kind.window]
+color = [0.25, 0.38, 0.70]
+tint = [1.0, 1.0, 1.0]
+fixture_intensity = 4.5
+fixture_min_reach = 9000
+fixture_reach_scale = 1.0
+radius = 200
+flicker = 0.0
+spot = true
+downward = 0.35
+cone = 0.2
+
+[kind.chandelier]
+fixture_intensity = 3.0
+radius = 100
+flicker = 0.012

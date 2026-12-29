@@ -1,0 +1,69 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "player 2600 0 18846 0"
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        10000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "after": 11,
+    "current": true
+  },
+  {
+    "command": "turn 3072",
+    "current": true
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        5000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "after": 6,
+    "current": true
+  },
+  {
+    "command": "capture",
+    "current": true
+  },
+  {
+    "command": "turn 2048",
+    "current": true
+  },
+  {
+    "keys": [
+      [
+        38,
+        100,
+        12000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "current": true,
+    "after": 13
+  },
+  {
+    "command": "capture",
+    "current": true
+  }
+]

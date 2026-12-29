@@ -1,0 +1,28 @@
+# Small study on the return visit: moonlight through its three-pane north
+# window and the reading's moonlight point; the ceiling fitting stays dark, as
+# the source shows it. The art is a neutral grey room: pale mottled plaster,
+# dark framed panels, a dark tiled floor (cams 0, 1; cam 2 looks outside).
+inherit = "_MANSION"
+source = "ROOM7180"
+ambient = [0.230, 0.224, 0.222]
+exposure = 1.35
+fog = [0.000002, 0.025, 0.030, 0.038, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1, 1, 1]
+
+# The fitting is unlit in the art.
+[override."chandelier.0.bulb.0"]
+enabled = false
+[override."chandelier.0.bulb.1"]
+enabled = false
+[override."chandelier.0.bulb.2"]
+enabled = false
+[override."chandelier.0.bulb.3"]
+enabled = false
+
+# Moonlight from the window stays soft and only slightly cool: the art reads
+# neutral grey, not blue.
+[override."window.0"]
+color = [0.62, 0.68, 0.78]
+intensity = 0.8

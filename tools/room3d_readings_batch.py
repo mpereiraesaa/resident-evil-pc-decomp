@@ -26,7 +26,11 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from room3d_handmade import edge_agreement  # noqa: E402
+from room3d_projection import project_room  # noqa: E402
 from room3d_reading import build_reading, survey_report  # noqa: E402
+from build_stair_navigation_mod import connected_rooms, refresh as refresh_stairs  # noqa: E402
+from export_stair_navigation import ROOMS as STAIR_ROOMS  # noqa: E402
+from room3d_storage import atomic_copy2, atomic_write_text, compact_mods
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,12 +46,27 @@ def install(built_dir, name, mods_root, stage):
     for line in (built_dir / f"{name}.mtl").read_text().splitlines():
         if line.startswith("map_Kd "):
             texture = line.split(maxsplit=1)[1]
-            shutil.copy2(built_dir / texture, dst / f"{name}-{texture}")
+            atomic_copy2(built_dir / texture, dst / f"{name}-{texture}")
+            companion = built_dir / (texture + ".r1p")
+            if companion.exists():
+                atomic_copy2(companion, dst / f"{name}-{texture}.r1p")
             line = f"map_Kd {name}-{texture}"
         mtl_lines.append(line)
-    (dst / f"{name}.mtl").write_text("\n".join(mtl_lines) + "\n")
-    (dst / f"{name}.obj").write_text(obj)
-    shutil.copy2(built_dir / f"{name}.cameras", dst / f"{name}.cameras")
+    atomic_write_text(dst / f"{name}.mtl", "\n".join(mtl_lines) + "\n")
+    atomic_write_text(dst / f"{name}.obj", obj)
+    atomic_copy2(built_dir / f"{name}.cameras", dst / f"{name}.cameras")
+    projection = built_dir / f"{name}.proj"
+    if projection.exists():
+        atomic_copy2(projection, dst / f"{name}.proj")
+    # A room widened beyond the original walls (`stretch_x`): the runtime moves
+    # its collision and door zones to match (ModernLayout).
+    layout = built_dir / f"{name}.layout"
+    if layout.exists():
+        atomic_copy2(layout, dst / f"{name}.layout")
+    for suffix in (".lights", ".lighting.json"):
+        source = built_dir / (name + suffix)
+        if source.exists():
+            atomic_copy2(source, dst / (name + suffix))
     # The trailing digit is the character variant (0 Chris, 1 Jill). Every
     # ROOMxxx1.RDT has the same cameras and collision as its ROOMxxx0, so the
     # Jill name gets the same mesh; its mtllib still names the shared library.
@@ -55,8 +74,39 @@ def install(built_dir, name, mods_root, stage):
         jill = name[:-1] + "1"
         for stale in dst.glob(f"{jill}.*"):
             stale.unlink()
-        (dst / f"{jill}.obj").write_text(obj)
-        shutil.copy2(built_dir / f"{name}.cameras", dst / f"{jill}.cameras")
+        atomic_write_text(dst / f"{jill}.obj", obj)
+        atomic_copy2(built_dir / f"{name}.cameras", dst / f"{jill}.cameras")
+        if projection.exists():
+            atomic_copy2(projection, dst / f"{jill}.proj")
+        if layout.exists():
+            atomic_copy2(layout, dst / f"{jill}.layout")
+        for suffix in (".lights", ".lighting.json"):
+            source = built_dir / (name + suffix)
+            if source.exists():
+                atomic_copy2(source, dst / (jill + suffix))
+
+
+def ensure_evidence(usa, stem, root):
+    """The room's original pictures as camera*-original.png, surveyed once."""
+    stage, evidence = int(stem[4]), root / stem.lower()
+    rdt = usa / f"Stage{stage}" / f"{stem}.RDT"
+    if (evidence / "camera0-original.png").exists():
+        return evidence
+    if stage not in (6, 7):
+        survey_report(rdt, evidence)
+        return evidence
+    # The return stages ship no backgrounds of their own; the game reuses
+    # stage 1/2's, and their cameras are identical.
+    twin = root / f"room{stage - 5}{stem[5:].lower()}"
+    try:
+        if not (twin / "camera0-original.png").exists():
+            survey_report(usa / f"Stage{stage - 5}" / f"ROOM{stage - 5}{stem[5:]}.RDT", twin)
+        shutil.copytree(twin, evidence, dirs_exist_ok=True)
+    except ValueError:
+        # Return-only room: its stage 1/2 twin is an empty RDT. The survey
+        # reads its own cameras and finds the stage 1/2 backgrounds by itself.
+        survey_report(rdt, evidence)
+    return evidence
 
 
 def runtime_check(exe, assets, mesh, out, stage, room, checker):
@@ -84,6 +134,8 @@ def main():
     parser.add_argument("--siblings", type=Path, help="room3d_rooms.py catalog JSON to copy identical layouts")
     parser.add_argument("--merge", action="store_true",
                         help="keep entries already in report.json for rooms not rebuilt this run")
+    parser.add_argument("--no-projection", action="store_true",
+                        help="keep the builder's mesh; no background projection sidecar")
     args = parser.parse_args()
     usa = args.assets / "USA" if (args.assets / "USA").is_dir() else args.assets
     args.out.mkdir(parents=True, exist_ok=True)
@@ -106,23 +158,7 @@ def main():
         started = time.monotonic()
         entry = {"room": stem, "stage": stage}
         try:
-            evidence = args.out / "evidence" / stem.lower()
-            if not (evidence / "camera0-original.png").exists():
-                if stage in (6, 7):
-                    # The return stages ship no backgrounds of their own; the
-                    # game reuses stage 1/2's, and their cameras are identical.
-                    twin = args.out / "evidence" / f"room{stage - 5}{stem[5:].lower()}"
-                    try:
-                        if not (twin / "camera0-original.png").exists():
-                            survey_report(usa / f"Stage{stage - 5}" / f"ROOM{stage - 5}{stem[5:]}.RDT", twin)
-                        shutil.copytree(twin, evidence, dirs_exist_ok=True)
-                    except ValueError:
-                        # Return-only room: its stage 1/2 twin is an empty RDT.
-                        # The survey reads its own cameras and finds the
-                        # stage 1/2 backgrounds by itself.
-                        survey_report(rdt, evidence)
-                else:
-                    survey_report(rdt, evidence)
+            evidence = ensure_evidence(usa, stem, args.out / "evidence")
             built = args.out / "built" / stem.lower()
             mesh = build_reading(reading, rdt, built, evidence)
             cameras = len(list(evidence.glob("camera*-original.png")))
@@ -142,11 +178,15 @@ def main():
                 if coverage < 0.6 or (mean < 12 and index not in shaded):
                     weak.append((index, round(coverage, 2), round(mean, 1)))
             entry["weak_cameras"] = weak
+            if not args.no_projection:
+                # The original backgrounds painted onto the mesh (see
+                # room3d_projection.py); an HD pack's images replace them in game.
+                project_room(mesh, rdt, evidence)
             entry["bytes"] = mesh.stat().st_size
             install(built, stem.lower(), args.out / "mods", stage)
             for sibling in siblings.get(stem, []):
                 install(built, sibling.lower(), args.out / "mods", int(sibling[4]))
-                shutil.copy2(built / f"{stem.lower()}.cameras", args.out / "mods" / f"Stage{sibling[4]}" / f"{sibling.lower()}.cameras")
+                atomic_copy2(built / f"{stem.lower()}.cameras", args.out / "mods" / f"Stage{sibling[4]}" / f"{sibling.lower()}.cameras")
             entry["siblings"] = siblings.get(stem, [])
             if args.runtime_exe:
                 runtime = runtime_check(args.runtime_exe, usa, mesh, args.out / "runtime" / stem.lower(), stage, room, args.checker)
@@ -159,6 +199,24 @@ def main():
         entry["seconds"] = round(time.monotonic() - started, 1)
         report.append(entry)
         print(f"{stem}: {entry['status']} ({entry['seconds']}s)", flush=True)
+    # Navigation depends on the exact final OBJ bytes at both ends of a stair.
+    # Install it after every visual export (which also removes old sidecars),
+    # including the untouched connected destination and both character names.
+    navigation_done=set()
+    for entry in report:
+        code=entry['room'][4:7].lower()
+        if entry['status']!='ok' or code not in STAIR_ROOMS or code in navigation_done:continue
+        try:
+            codes=connected_rooms(usa,[code])
+            result=refresh_stairs(usa,args.out/'mods',codes)
+            navigation_done.update(codes)
+            for sibling in report:
+                if sibling['room'][4:7].lower() in codes:
+                    sibling['navigation']={'status':'generated','profiles':len(result['profiles'])}
+        except (ValueError,OSError) as error:
+            entry['navigation']={'status':'error','error':str(error)}
+            entry['status']=f'error: stair navigation: {error}'
+            print(f"{entry['room']}: {entry['status']}",flush=True)
     if args.merge and (args.out / "report.json").exists():
         rebuilt = {e["room"] for e in report}
         kept = [e for e in json.loads((args.out / "report.json").read_text()) if e["room"] not in rebuilt]
@@ -178,7 +236,10 @@ def main():
         lines.append(f"| {e['room']} | {e.get('cameras', '-')} | {edge} | {wk} | {rt} | {e['status']} |")
     (args.out / "report.md").write_text("\n".join(lines) + "\n")
     print(args.out / "report.md")
+    if (args.out / "mods").is_dir():
+        print("Room storage:", compact_mods(args.out / "mods", apply=True))
+    return 1 if any(e.get('navigation',{}).get('status')=='error' for e in report) else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

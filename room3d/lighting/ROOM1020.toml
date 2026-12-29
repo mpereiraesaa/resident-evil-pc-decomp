@@ -1,0 +1,7 @@
+# Vacant room: authored fixture/window sources from its room reading.
+inherit = "_MANSION"
+source = "ROOM1020"
+# The desk lamp already has a measured emitter under its west-facing shade.
+# The generic lamp-kind emitter lands inside its brass gooseneck; do not double it.
+[override."object.18"]
+enabled = false

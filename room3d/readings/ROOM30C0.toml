@@ -1,10 +1,52 @@
-# Black tiger room: a cobwebbed cave hall with red double doors in the north
-# and south walls, barrels in the north-east, south-east and north-west
-# corners. The web drapes over floor, walls and ceiling are only suggested by
-# the pale stone ceiling; there is no web material.
+# Black tiger room: a cobwebbed cave hall with brown plank double doors in
+# the north and south walls, barrels in the north-east, south-east and north-west
+# corners.
 room = "ROOM30C0"
 title = "Black tiger room"
 seed = 3120
+
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials matched to
+# the HD art (cams 0-4): dark rough rock walls furred with web, the floor and
+# ceiling under a matted sheet of torn spider silk, plank double doors.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: dark grey-brown rock furred with old silk (cams 0, 2, 3)
+material = "rock.cave"
+texture = "web-rock"
+tile = 6000
+gain = 0.9
+[[exemplar]]        # the floor: torn web over the rock (cams 0-4)
+material = "rock.floor"
+texture = "web-floor-olive"
+tile = 4200
+gain = 1.0
+[[exemplar]]        # the ceiling: the same web, hanging in masses (cams 0-2)
+material = "stone.web"
+texture = "web-floor-olive"
+tile = 6400
+gain = 0.65
+[[exemplar]]
+material = "stone"
+texture = "web-rock"
+tile = 9600
+gain = 0.8
+[[exemplar]]        # the barrels: brown staves (cams 0-2)
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the doors: dark brown plank double doors (cams 0, 3, 4)
+material = "door.red"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.7
+[[exemplar]]        # the barrels' iron hoops
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
@@ -17,13 +59,13 @@ trim = "stone"
 cell = 900
 
 [materials]
-"rock.cave" = { color = [0.389, 0.374, 0.288], tile = [2200, 2200] }
-"stone.web" = { color = [0.58, 0.58, 0.464], tile = [1400, 1400] }
+"rock.cave" = [0.22, 0.22, 0.18]
+"stone.web" = [0.58, 0.58, 0.464]
 stone = [0.522, 0.522, 0.406]
 "door.red" = [0.48, 0.12, 0.08]
 wood = [0.36, 0.16, 0.10]
-"double_door.red" = [0.40, 0.14, 0.10]
-"rock.floor" = { color = [0.58, 0.56, 0.42], tile = [1800, 1800], slabs = 60 }
+"rock.floor" = [0.58, 0.56, 0.42]
+iron = [0.10, 0.10, 0.10]
 
 [lighting]
 ambient = [0.22, 0.22, 0.165]
@@ -31,19 +73,25 @@ ambient = [0.22, 0.22, 0.165]
 [[zone]]
 box = [3029, 2281, 20065, 13758]
 floor_along = "x"
+[[zone]]            # the far doorway is set back: the web that blocks it hangs at z 2000
+box = [9200, 1650, 13200, 2281]
+ceiling = -4300
+floor_along = "x"
 
 [[door]]
 wall = "north"
-span = [8500, 12500]
-top = -4300
-material = "double_door.red"
-frame = "stone"
+span = [9500, 12200]
+top = -4000
+material = "door.red"
+frame = "door.red"
+art_picture = "cave-plank-door-double"
 [[door]]            # big double door (camera 3)
 wall = "south"
-span = [9100, 13000]
-top = -4250
-material = "double_door.red"
-frame = "stone"
+span = [9200, 13200]
+top = -4100
+material = "door.red"
+frame = "door.red"
+art_picture = "cave-plank-door-double"
 
 # barrels: two in the north-east corner (block 2), one south-east (block 6),
 # one north-west (block 4), placed from the top-down camera 1 and camera 2
@@ -53,32 +101,92 @@ at = [19450, 13250]
 radius = 330
 top = -1000
 material = "wood"
-segments = 12
-hoops = [-850, -300]
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [19450, 13250]
+radius = 346
+top = -850
+bottom = -780
+material = "iron"
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [19450, 13250]
+radius = 346
+top = -300
+bottom = -230
+material = "iron"
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [19500, 12300]
 radius = 330
 top = -1000
 material = "wood"
-segments = 12
-hoops = [-850, -300]
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [19500, 12300]
+radius = 346
+top = -850
+bottom = -780
+material = "iron"
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [19500, 12300]
+radius = 346
+top = -300
+bottom = -230
+material = "iron"
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [19700, 2650]
 radius = 330
 top = -1000
 material = "wood"
-segments = 12
-hoops = [-850, -300]
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [19700, 2650]
+radius = 346
+top = -850
+bottom = -780
+material = "iron"
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [19700, 2650]
+radius = 346
+top = -300
+bottom = -230
+material = "iron"
+segments = 24
 [[object]]
 kind = "cylinder"
 at = [3500, 13250]
 radius = 330
 top = -1000
 material = "wood"
-segments = 12
-hoops = [-850, -300]
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [3500, 13250]
+radius = 346
+top = -850
+bottom = -780
+material = "iron"
+segments = 24
+[[object]]          # an iron hoop round the barrel
+kind = "cylinder"
+at = [3500, 13250]
+radius = 346
+top = -300
+bottom = -230
+material = "iron"
+segments = 24
 
 [[light]]
 at = [11500, -3400, 8000]

@@ -1,0 +1,1007 @@
+{
+  "scope": "Actual32-bit production D3D11 sampled-mip/GL stored-block controls only; no whole-game loading/memory/pacing or material-content approval.",
+  "source_head": "a1aad3d91af9a29ff1e5780a13367a0260af0a4c",
+  "results": [
+    {
+      "source": "synthetic-4x4",
+      "dimensions": [
+        4,
+        4
+      ],
+      "blocks_sha256": "3b7ef3a135581b122dd71f587c79e82c764a30c8526fff7c7eac5826903558b4",
+      "backend": "d3d11",
+      "seconds": 6.811012102058157,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4x4 GPU==CPU error=0\nmip1 2x2 GPU==CPU error=0\nmip2 1x1 GPU==CPU error=0\nchunks=3 BC7bytes=48 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-4x4",
+      "dimensions": [
+        4,
+        4
+      ],
+      "blocks_sha256": "3b7ef3a135581b122dd71f587c79e82c764a30c8526fff7c7eac5826903558b4",
+      "backend": "gl33",
+      "seconds": 0.1527135280193761,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=3 BC7bytes=48 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-4x4",
+      "dimensions": [
+        4,
+        4
+      ],
+      "blocks_sha256": "3b7ef3a135581b122dd71f587c79e82c764a30c8526fff7c7eac5826903558b4",
+      "backend": "gl42",
+      "seconds": 0.15411542903166264,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=3 BC7bytes=48 all levels byte-exact\nstorage=immutable chunks=3 BC7bytes=48 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-68x40",
+      "dimensions": [
+        68,
+        40
+      ],
+      "blocks_sha256": "b1397717f8c4d87b08d2f0fd88c0f399eda9fdeb2ed9d0a8f700e214083b125c",
+      "backend": "d3d11",
+      "seconds": 7.598414478008635,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 68x40 GPU==CPU error=0\nmip1 34x20 GPU==CPU error=0\nmip2 17x10 GPU==CPU error=0\nmip3 8x5 GPU==CPU error=0\nmip4 4x2 GPU==CPU error=0\nmip5 2x1 GPU==CPU error=0\nmip6 1x1 GPU==CPU error=0\nchunks=7 BC7bytes=3792 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-68x40",
+      "dimensions": [
+        68,
+        40
+      ],
+      "blocks_sha256": "b1397717f8c4d87b08d2f0fd88c0f399eda9fdeb2ed9d0a8f700e214083b125c",
+      "backend": "gl33",
+      "seconds": 0.16965526004787534,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=7 BC7bytes=3792 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-68x40",
+      "dimensions": [
+        68,
+        40
+      ],
+      "blocks_sha256": "b1397717f8c4d87b08d2f0fd88c0f399eda9fdeb2ed9d0a8f700e214083b125c",
+      "backend": "gl42",
+      "seconds": 0.15598469704855233,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=7 BC7bytes=3792 all levels byte-exact\nstorage=immutable chunks=7 BC7bytes=3792 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-16384x4",
+      "dimensions": [
+        16384,
+        4
+      ],
+      "blocks_sha256": "72e12bce94f57536272a70f605cb736b6c53f522cbb97ffcb3d6edb9472e8ea7",
+      "backend": "d3d11",
+      "seconds": 6.726704805041663,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 16384x4 GPU==CPU error=0\nmip1 8192x2 GPU==CPU error=0\nmip2 4096x1 GPU==CPU error=0\nmip3 2048x1 GPU==CPU error=0\nmip4 1024x1 GPU==CPU error=0\nmip5 512x1 GPU==CPU error=0\nmip6 256x1 GPU==CPU error=0\nmip7 128x1 GPU==CPU error=0\nmip8 64x1 GPU==CPU error=0\nmip9 32x1 GPU==CPU error=0\nmip10 16x1 GPU==CPU error=0\nmip11 8x1 GPU==CPU error=0\nmip12 4x1 GPU==CPU error=0\nmip13 2x1 GPU==CPU error=0\nmip14 1x1 GPU==CPU error=0\nchunks=15 BC7bytes=131088 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-16384x4",
+      "dimensions": [
+        16384,
+        4
+      ],
+      "blocks_sha256": "72e12bce94f57536272a70f605cb736b6c53f522cbb97ffcb3d6edb9472e8ea7",
+      "backend": "gl33",
+      "seconds": 0.20601587207056582,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=15 BC7bytes=131088 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "synthetic-16384x4",
+      "dimensions": [
+        16384,
+        4
+      ],
+      "blocks_sha256": "72e12bce94f57536272a70f605cb736b6c53f522cbb97ffcb3d6edb9472e8ea7",
+      "backend": "gl42",
+      "seconds": 0.19051447801757604,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=15 BC7bytes=131088 all levels byte-exact\nstorage=immutable chunks=15 BC7bytes=131088 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "brass.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "afc5f77655154bbbd4e979b06c735c50a0e39b3839cf1568f9e605f82f6ff051",
+      "backend": "d3d11",
+      "seconds": 7.552422406966798,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "brass.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "afc5f77655154bbbd4e979b06c735c50a0e39b3839cf1568f9e605f82f6ff051",
+      "backend": "gl33",
+      "seconds": 0.32193097192794085,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "brass.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "afc5f77655154bbbd4e979b06c735c50a0e39b3839cf1568f9e605f82f6ff051",
+      "backend": "gl42",
+      "seconds": 0.4115375840337947,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "copper.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "f4aba558517bf18925553d37cc1acc79cff7973b30819b0d0ace4325382b4bc8",
+      "backend": "d3d11",
+      "seconds": 7.555998743977398,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "copper.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "f4aba558517bf18925553d37cc1acc79cff7973b30819b0d0ace4325382b4bc8",
+      "backend": "gl33",
+      "seconds": 0.3910060019697994,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "copper.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "f4aba558517bf18925553d37cc1acc79cff7973b30819b0d0ace4325382b4bc8",
+      "backend": "gl42",
+      "seconds": 0.5746803779620677,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "door.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "924863dae5100caebb05faebd238ebe930610a5ff0cc2adebf87b6531ad8e493",
+      "backend": "d3d11",
+      "seconds": 7.806384406983852,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "door.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "924863dae5100caebb05faebd238ebe930610a5ff0cc2adebf87b6531ad8e493",
+      "backend": "gl33",
+      "seconds": 0.3279167750151828,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "door.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "924863dae5100caebb05faebd238ebe930610a5ff0cc2adebf87b6531ad8e493",
+      "backend": "gl42",
+      "seconds": 0.4140097820200026,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "doorart-0.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "7580a7eb42aa11ba2f592d7d15a34ad30b0b8d3a56a3f7c5e5d88d681c9c809e",
+      "backend": "d3d11",
+      "seconds": 7.297486049006693,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "doorart-0.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "7580a7eb42aa11ba2f592d7d15a34ad30b0b8d3a56a3f7c5e5d88d681c9c809e",
+      "backend": "gl33",
+      "seconds": 0.2966317889513448,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "doorart-0.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "7580a7eb42aa11ba2f592d7d15a34ad30b0b8d3a56a3f7c5e5d88d681c9c809e",
+      "backend": "gl42",
+      "seconds": 0.3452550480142236,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "glass.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "28b02fd4e2fa10ffaeae70c50d2e34672575a16185d8a8203bf3e907131ab7f1",
+      "backend": "d3d11",
+      "seconds": 7.127923680003732,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "glass.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "28b02fd4e2fa10ffaeae70c50d2e34672575a16185d8a8203bf3e907131ab7f1",
+      "backend": "gl33",
+      "seconds": 0.2961334929568693,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "glass.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "28b02fd4e2fa10ffaeae70c50d2e34672575a16185d8a8203bf3e907131ab7f1",
+      "backend": "gl42",
+      "seconds": 0.3830017370637506,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-bed.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "23e100ca58d8b4d7c9a8c5ab1b7f644f6027fd9eb35e90306176e32f5384b06d",
+      "backend": "d3d11",
+      "seconds": 7.553406285936944,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-bed.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "23e100ca58d8b4d7c9a8c5ab1b7f644f6027fd9eb35e90306176e32f5384b06d",
+      "backend": "gl33",
+      "seconds": 0.25406300905160606,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-bed.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "23e100ca58d8b4d7c9a8c5ab1b7f644f6027fd9eb35e90306176e32f5384b06d",
+      "backend": "gl42",
+      "seconds": 0.34170105401426554,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-ivy.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "941d460338a0ecb9c65546a5e7830fafc2eeccd486add637589016a8835473ae",
+      "backend": "d3d11",
+      "seconds": 7.045891823014244,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-ivy.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "941d460338a0ecb9c65546a5e7830fafc2eeccd486add637589016a8835473ae",
+      "backend": "gl33",
+      "seconds": 0.2628387149889022,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-ivy.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "941d460338a0ecb9c65546a5e7830fafc2eeccd486add637589016a8835473ae",
+      "backend": "gl42",
+      "seconds": 0.2956039230339229,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-light.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "0b3e5193a50a230c9d97246086448c2222eab5d5c2c0b7c373ab026b6f3d8727",
+      "backend": "d3d11",
+      "seconds": 7.082071992917918,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-light.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "0b3e5193a50a230c9d97246086448c2222eab5d5c2c0b7c373ab026b6f3d8727",
+      "backend": "gl33",
+      "seconds": 0.28744063701014966,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves-light.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "0b3e5193a50a230c9d97246086448c2222eab5d5c2c0b7c373ab026b6f3d8727",
+      "backend": "gl42",
+      "seconds": 0.32690024795010686,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "e398e9ce233a576dbe0876c27b64f0da5723f2e22386b35960750cb13fb01cb5",
+      "backend": "d3d11",
+      "seconds": 7.049693135078996,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "e398e9ce233a576dbe0876c27b64f0da5723f2e22386b35960750cb13fb01cb5",
+      "backend": "gl33",
+      "seconds": 0.33334574301261455,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "leaves.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "e398e9ce233a576dbe0876c27b64f0da5723f2e22386b35960750cb13fb01cb5",
+      "backend": "gl42",
+      "seconds": 0.4803792010061443,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "panel-shield.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "b1bd4e7b9b6102ce0f2d3958f555808e12cdab97fd35de72ebc8c739c69f055d",
+      "backend": "d3d11",
+      "seconds": 7.834383871988393,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "panel-shield.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "b1bd4e7b9b6102ce0f2d3958f555808e12cdab97fd35de72ebc8c739c69f055d",
+      "backend": "gl33",
+      "seconds": 0.3500607270980254,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "panel-shield.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "b1bd4e7b9b6102ce0f2d3958f555808e12cdab97fd35de72ebc8c739c69f055d",
+      "backend": "gl42",
+      "seconds": 0.4487204609904438,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "paper-notice.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "7c6f67f8d33d580fc6468396a7254834a3dbc9862d4e5b5f02676f7033581659",
+      "backend": "d3d11",
+      "seconds": 7.283667236100882,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "paper-notice.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "7c6f67f8d33d580fc6468396a7254834a3dbc9862d4e5b5f02676f7033581659",
+      "backend": "gl33",
+      "seconds": 0.2994825969217345,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "paper-notice.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "7c6f67f8d33d580fc6468396a7254834a3dbc9862d4e5b5f02676f7033581659",
+      "backend": "gl42",
+      "seconds": 0.4162751170806587,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster-ceiling.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "a71143e4931c30eedeae4a3a8322f398ce1c3131f4290dbec688c389960f6622",
+      "backend": "d3d11",
+      "seconds": 7.2221140780020505,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster-ceiling.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "a71143e4931c30eedeae4a3a8322f398ce1c3131f4290dbec688c389960f6622",
+      "backend": "gl33",
+      "seconds": 0.2682053280295804,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster-ceiling.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "a71143e4931c30eedeae4a3a8322f398ce1c3131f4290dbec688c389960f6622",
+      "backend": "gl42",
+      "seconds": 0.3570230359910056,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster-display.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "9feea12f724cae5e512384a6dce0177ebd12a8305451e64bab54a7fe8fce6022",
+      "backend": "d3d11",
+      "seconds": 7.4648177940398455,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster-display.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "9feea12f724cae5e512384a6dce0177ebd12a8305451e64bab54a7fe8fce6022",
+      "backend": "gl33",
+      "seconds": 0.26887633197475225,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster-display.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "9feea12f724cae5e512384a6dce0177ebd12a8305451e64bab54a7fe8fce6022",
+      "backend": "gl42",
+      "seconds": 0.3840189389884472,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "63d3711b26c584440830f5306e955125ffbe1fe144281ac1b470a2e7a60a77fc",
+      "backend": "d3d11",
+      "seconds": 7.408861638978124,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "63d3711b26c584440830f5306e955125ffbe1fe144281ac1b470a2e7a60a77fc",
+      "backend": "gl33",
+      "seconds": 0.2689607850043103,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "plaster.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "63d3711b26c584440830f5306e955125ffbe1fe144281ac1b470a2e7a60a77fc",
+      "backend": "gl42",
+      "seconds": 0.3895882030483335,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "steel.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "blocks_sha256": "9380936cdb2ecfeff16def50e484a7326a7360929f0688332cde8d2b1872292f",
+      "backend": "d3d11",
+      "seconds": 7.015980039024726,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 2048x2048 GPU==CPU error=0\nmip1 1024x1024 GPU==CPU error=0\nmip2 512x512 GPU==CPU error=0\nmip3 256x256 GPU==CPU error=0\nmip4 128x128 GPU==CPU error=0\nmip5 64x64 GPU==CPU error=0\nmip6 32x32 GPU==CPU error=0\nmip7 16x16 GPU==CPU error=0\nmip8 8x8 GPU==CPU error=0\nmip9 4x4 GPU==CPU error=0\nmip10 2x2 GPU==CPU error=0\nmip11 1x1 GPU==CPU error=0\nchunks=15 BC7bytes=5592432 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "steel.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "blocks_sha256": "9380936cdb2ecfeff16def50e484a7326a7360929f0688332cde8d2b1872292f",
+      "backend": "gl33",
+      "seconds": 0.1697042390005663,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=15 BC7bytes=5592432 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "steel.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "blocks_sha256": "9380936cdb2ecfeff16def50e484a7326a7360929f0688332cde8d2b1872292f",
+      "backend": "gl42",
+      "seconds": 0.19677163404412568,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=15 BC7bytes=5592432 all levels byte-exact\nstorage=immutable chunks=15 BC7bytes=5592432 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-curb.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "418f02ff0b00b1b550047dfbd13d9d81fbb17f79304602a4a796471b37a5a4d1",
+      "backend": "d3d11",
+      "seconds": 7.53598092100583,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-curb.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "418f02ff0b00b1b550047dfbd13d9d81fbb17f79304602a4a796471b37a5a4d1",
+      "backend": "gl33",
+      "seconds": 0.2655241220491007,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-curb.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "418f02ff0b00b1b550047dfbd13d9d81fbb17f79304602a4a796471b37a5a4d1",
+      "backend": "gl42",
+      "seconds": 0.31322381005156785,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-sculpture.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "b740c1a324dcbd83cacb13073b742b6fcd7e4cb59c284c8b45bd0a56be2e9fbf",
+      "backend": "d3d11",
+      "seconds": 7.220466393977404,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-sculpture.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "b740c1a324dcbd83cacb13073b742b6fcd7e4cb59c284c8b45bd0a56be2e9fbf",
+      "backend": "gl33",
+      "seconds": 0.32067100901622325,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-sculpture.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "b740c1a324dcbd83cacb13073b742b6fcd7e4cb59c284c8b45bd0a56be2e9fbf",
+      "backend": "gl42",
+      "seconds": 0.446851129992865,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-tiles.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "36f6931522aac167810121198b367546719c9fd0c41fa39dcd1b5ea75d8d3fde",
+      "backend": "d3d11",
+      "seconds": 7.690487124025822,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-tiles.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "36f6931522aac167810121198b367546719c9fd0c41fa39dcd1b5ea75d8d3fde",
+      "backend": "gl33",
+      "seconds": 0.30357888399157673,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone-tiles.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "36f6931522aac167810121198b367546719c9fd0c41fa39dcd1b5ea75d8d3fde",
+      "backend": "gl42",
+      "seconds": 0.4208896099589765,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "cba48aee2c3cd8137e981f85486c3f4c930e9f2bc1cf653dafda01e4213e97ee",
+      "backend": "d3d11",
+      "seconds": 7.8128036769339815,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "cba48aee2c3cd8137e981f85486c3f4c930e9f2bc1cf653dafda01e4213e97ee",
+      "backend": "gl33",
+      "seconds": 0.249729742994532,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "stone.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "cba48aee2c3cd8137e981f85486c3f4c930e9f2bc1cf653dafda01e4213e97ee",
+      "backend": "gl42",
+      "seconds": 0.3395021369215101,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "water.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "2075e2233bf4c50240c26973da2de11960db7f95fc897d22145593931aa86fe6",
+      "backend": "d3d11",
+      "seconds": 7.028096899972297,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "water.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "2075e2233bf4c50240c26973da2de11960db7f95fc897d22145593931aa86fe6",
+      "backend": "gl33",
+      "seconds": 0.25979639508295804,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "water.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "2075e2233bf4c50240c26973da2de11960db7f95fc897d22145593931aa86fe6",
+      "backend": "gl42",
+      "seconds": 0.3580864389659837,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "wood-frame.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "3f73acd7d797d11ee4aab44d7372b20fe43cd1b235e03241fde74f36c5f6e77e",
+      "backend": "d3d11",
+      "seconds": 7.225794119993225,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "wood-frame.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "3f73acd7d797d11ee4aab44d7372b20fe43cd1b235e03241fde74f36c5f6e77e",
+      "backend": "gl33",
+      "seconds": 0.3234496669610962,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "wood-frame.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "3f73acd7d797d11ee4aab44d7372b20fe43cd1b235e03241fde74f36c5f6e77e",
+      "backend": "gl42",
+      "seconds": 0.3596717519685626,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "wood.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "02791dbf9df63699a7287c65e50d85549b0245d1d6d8e22d5f22580b65214f37",
+      "backend": "d3d11",
+      "seconds": 6.911311412928626,
+      "exit": 0,
+      "stdout": "adapter vendor=10de device=06cd feature=b000\nmip0 4096x4096 GPU==CPU error=0\nmip1 2048x2048 GPU==CPU error=0\nmip2 1024x1024 GPU==CPU error=0\nmip3 512x512 GPU==CPU error=0\nmip4 256x256 GPU==CPU error=0\nmip5 128x128 GPU==CPU error=0\nmip6 64x64 GPU==CPU error=0\nmip7 32x32 GPU==CPU error=0\nmip8 16x16 GPU==CPU error=0\nmip9 8x8 GPU==CPU error=0\nmip10 4x4 GPU==CPU error=0\nmip11 2x2 GPU==CPU error=0\nmip12 1x1 GPU==CPU error=0\nchunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "wood.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "02791dbf9df63699a7287c65e50d85549b0245d1d6d8e22d5f22580b65214f37",
+      "backend": "gl33",
+      "seconds": 0.24752225005067885,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=3.3.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    },
+    {
+      "source": "wood.png",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "blocks_sha256": "02791dbf9df63699a7287c65e50d85549b0245d1d6d8e22d5f22580b65214f37",
+      "backend": "gl42",
+      "seconds": 0.382084232987836,
+      "exit": 0,
+      "stdout": "GL vendor=NVIDIA Corporation renderer=NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2 version=4.2.0 NVIDIA 580.178.04\nstorage=mutable chunks=31 BC7bytes=22369648 all levels byte-exact\nstorage=immutable chunks=31 BC7bytes=22369648 all levels byte-exact\n",
+      "stderr": ""
+    }
+  ],
+  "helpers": {
+    "check-backend-d3d32.exe": "32042ec406fb23d7442c67dfc69b0f25369c35aac1539922ce2de65494665f99",
+    "check-backend-gl32": "24437423d0a72393e00be08ad4c1d8fcf85fb9014f85e335e3857e30407e15df"
+  },
+  "completed": true,
+  "primary_base_crop_review": {
+    "reviewed_maps": 22,
+    "views": "All center and maximum-error base-crop pairs at native size, plus magnified8x8 paper-notice tail.",
+    "finding": "No visible base corruption in these paired crops. Paper tiny mip tones coarsen; raw-paper alternative retained. Not whole-texture/native-room visual acceptance or source-content approval."
+  },
+  "native_compiler": {
+    "path": "Existing local Lutris x32 native d3dcompiler_47.dll, symlink only; no download/copy/install",
+    "sha256": "b35b96b1eb5539a3748b98643172681f9b74d0ec726b05f8c2c248c10888e9a5"
+  },
+  "sampler_win32_selftest": {
+    "parent_commit": "3c05530",
+    "execution": "Wine prefix2, exit0, deterministic aggregation/clamping/overflow/unknown-state and CLI checks pass",
+    "sampler_sha256": "a4537192dca72d5a40e8a38066095720dfbc1f372f9b00f830e4d65919310dd3",
+    "live_sampling": false
+  },
+  "remaining_gates": [
+    "Current-main versus candidateBC7=0 raw cold/warm/preview controls",
+    "Actual-room both-actor visual/cold-warm ABBA under fixed8MiB/4ms budgets",
+    "Whole-game32bit memory/address-space observation and ordinary movement/transition pacing",
+    "Material/source publication acceptance; no default activation yet"
+  ]
+}

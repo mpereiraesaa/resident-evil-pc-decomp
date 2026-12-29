@@ -7,7 +7,60 @@
 # east one (cam0).
 room = "ROOM10A0"
 title = "1F east corridor"
+door_art = true    # doors in real openings with their leaves
+door_light = 0.75   # a dim corridor: brighter leaves read washed out
 seed = 100
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made from
+# this room's art; the painting and the pale door keep their own pictures.
+static_paint = true
+static_gain = 1.6
+unpainted = ["brass", "iron", "glow"]   # the lamps: their own iron and opal glass
+[[exemplar]]        # olive damask, a half-drop repeat 1412 across x 1108 up (a second motif at
+material = "wallpaper"   # +706, +554), recovered from cam0's north wall with the light divided out
+texture = "r10a0-damask"
+tile = [1412, 1108]
+contrast = 0.4      # the art's motif is only a shade darker than the ground
+[[exemplar]]        # the floor's amber-brown boards (cams 1, 2): varied tones, staggered butt joints,
+material = "planks"  # running along each leg (north leg: along z)
+texture = "red-floorboards-warm"
+tile = 2400
+gain = 0.55
+contrast = 0.8
+grout = { width = 7, color = [14, 8, 5], every = 200, boards = true, butts = 2, tones = 0.22 }
+[[exemplar]]        # the east-west passage: the same boards turned to run along x
+material = "planks.x"
+texture = "red-floorboards-warm"
+tile = 2400
+side = 2400
+gain = 0.55
+contrast = 0.8
+grout = { width = 7, color = [14, 8, 5], every = 200, boards = true, butts = 2, tones = 0.22 }
+uv_origin = [1386, 0, 1548]
+uv_axes = "zx"
+uv_period = [2400, 2400]
+[[exemplar]]        # the ceiling: dark reddish wood (cam3)
+material = "plaster"
+texture = "mahogany"
+tile = 1600
+gain = 0.55
+texture_size = 2048
+[[exemplar]]        # the dark mottled green plaster of the west walls (cams 1-3)
+material = "plaster.green"
+texture = "corridor-plaster-green"
+tile = 2400
+gain = 0.95
+texture_size = 2048
+[[exemplar]]        # skirting, door casings, trim: dark polished wood
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.6
+texture_size = 2048
+[[exemplar]]        # the painting's frame: warm golden wood (cam2)
+material = "wood.frame"
+texture = "golden-walnut"
+tile = 800
+texture_size = 1024
 
 [shell]
 floor = 0
@@ -20,10 +73,15 @@ chair_rail = false
 cell = 700
 
 [materials]
+iron = [0.08, 0.07, 0.06]
 wallpaper = { color = [0.27, 0.28, 0.15], motif = [0.56, 0.42, 0.22], repeats = 2 }
 planks = [0.30, 0.17, 0.10]
-plaster = [0.30, 0.27, 0.18]
-wood = [0.24, 0.14, 0.09]
+"planks.x" = [0.30, 0.17, 0.10]
+plaster = [0.10, 0.07, 0.05]
+"plaster.green" = [0.16, 0.18, 0.11]   # the ceiling reads as dark wood in cam3
+wood = [0.10, 0.06, 0.04]
+brass = [0.06, 0.05, 0.04]
+"wood.frame" = [0.30, 0.20, 0.10]
 door = [0.26, 0.15, 0.09]
 "door.pale" = { color = [0.50, 0.56, 0.58], rows = 3 }
 
@@ -33,61 +91,106 @@ ambient = [0.13, 0.12, 0.08]
 [[zone]]            # east-west passage
 box = [1386, 1548, 16452, 5708]
 floor_along = "x"
+floor_material = "planks.x"
+wall_materials = { west = "plaster.green" }   # the west end is dark mottled green plaster, not paper (cams 1, 2)
 [[zone]]            # north leg
 box = [1386, 5708, 4041, 13698]
+wall_materials = { west = "plaster.green" }   # its west wall too (cam3)
 
 [[door]]            # cam1 near right: dark door with a plaque, north wall
 wall = "north"
 span = [7800, 9300]
 top = -3800
 material = "door"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # cam0 left: pale door, north wall
 wall = "north"
 span = [10600, 12600]
 top = -3900
 material = "door.pale"
+art_camera = 0      # cam0 sees it whole and lit: its own grey-green panelled leaf
+art_exclusive = true
+leaf_thickness = 70
+knob = { at = [[0.08, 0.6]] }
 [[door]]            # cam0 far end: east end
 wall = "east"
 span = [2300, 4900]
 top = -3600
 material = "door"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # cam2 left / cam1 far left: south wall near the west end
 wall = "south"
 span = [1900, 4100]
 top = -3600
 material = "door"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]            # cam4 left / cam3 far left: west wall of the north leg
 wall = "west"
 span = [10600, 12900]
 top = -3800
 material = "door"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
-[[painting]]        # cam2: large painting on the south wall
-wall = "south"
-span = [4400, 6700]
-y = [-4300, -2200]
+[[painting]]        # cam2: the cypress landscape on the south wall. Its frame's outer edge measured
+wall = "south"      # on cam2's straight-on view (x 4410-6170, y -4120..-2540), the canvas inside the
+span = [4520, 6060] # 110 frame; the picture is that canvas cut from cam2 and upscaled (projected, the
+y = [-4010, -2650]  # old, larger span stretched the wall beside it into streaks)
+frame = "wood.frame"
+picture = "r10a0-painting-cypress"
 
-[[sconce]]
+[[wall_lamp]]
 wall = "south"
 at = [-3600, 9600]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.42
 reach = 3200
-[[sconce]]          # cam1: right of the far door
+[[wall_lamp]]          # cam1: right of the far door
 wall = "north"
 at = [-3600, 6800]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.32
 reach = 3000
-[[sconce]]          # cam0: right wall, near the camera's line
+[[wall_lamp]]          # cam0: right wall, near the camera's line
 wall = "south"
 at = [-3800, 12600]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.36
 reach = 3000
-[[sconce]]          # cam3/cam4: north leg east wall
+[[wall_lamp]]          # cam3/cam4: north leg east wall
 wall = "east"
 at = [-3800, 11000]
-candles = 1
+style = "gas_globe"   # one opal globe upright on a dark arm (cams 0, 1)
+material = "iron"
+scale = 1.5
 strength = 0.36
 reach = 3000

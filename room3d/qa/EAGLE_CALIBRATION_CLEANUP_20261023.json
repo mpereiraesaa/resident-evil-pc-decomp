@@ -1,0 +1,34 @@
+{
+  "scope": "Completed rejected photometric fabric calibration outputs only; canonical input/upscale and reusable tools retained. No WIP fixture, library map, installed file or source draft removed.",
+  "reason": "Both numeric calibration versions were reviewed; corrected colour still retained physical twill rather than velvet. No material adoption.",
+  "files": [
+    {
+      "path": "build/eagle-materials-current/materials/r1110-velvet-blue-v3-calibrated-f64.png",
+      "bytes": 24494727,
+      "sha256": "dbbcd1191979512601cf95956629f7c7b0f8058bc22c49adc2879c1e2e944efd"
+    },
+    {
+      "path": "build/eagle-materials-current/materials/r1110-velvet-blue-v3-calibrated-f64.json",
+      "bytes": 1198,
+      "sha256": "3d9cdc15f605d01e139a0d98968758d6bcc1ea74cc37e6e5a15d39fca60db603"
+    },
+    {
+      "path": "build/eagle-materials-current/materials/r1110-velvet-blue-v3-calibrated.png",
+      "bytes": 24580199,
+      "sha256": "49e732b226af2d6ed69f19bedb743e953568edff1aa1c9ff569155c7972240eb"
+    },
+    {
+      "path": "build/eagle-materials-current/materials/r1110-velvet-blue-v3-calibrated.json",
+      "bytes": 1101,
+      "sha256": "82ceb35d39424406ac21a94d35b75551004f39e8736f792fc9c074c1fcc28e36"
+    },
+    {
+      "path": "build/eagle-materials-current/refs/velvet-v3-calibrated-review.png",
+      "bytes": 1832274,
+      "sha256": "01ac744c7918a24f530e798e73b792b5dabd766a3abd9336ff8bbbb42f524672"
+    }
+  ],
+  "bytes": 50909499,
+  "rejection_receipt": "room3d/qa/EAGLE_ALBEDO_UPSCALE_REVIEW_20261023.json",
+  "deleted": true
+}

@@ -1,0 +1,18 @@
+# Dark olive east passage, lit only by its four visible opal gas globes.
+inherit = "_CORRIDOR"
+source = "ROOM10A0"
+ambient = [0.110, 0.095, 0.065]
+exposure = 1.35
+fog = [0.000004, 0.035, 0.045, 0.040, 0.012]
+
+[kind.wall_lamp]
+color = [1.0, 0.90, 0.70]
+tint = [1.0, 1.0, 1.0]
+fixture_intensity = 4.0
+range = 6000
+radius = 112.5
+flicker = 0.012
+
+# Finite opal-globe quadrature: four fixtures, conserved energy, 16 nodes each.
+emitters = "sphere"
+samples = 16

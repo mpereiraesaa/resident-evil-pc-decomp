@@ -1,0 +1,26 @@
+# Lift shaft, HD RC3100: cool court light catches grey stone and timber
+# brackets at the rim, falling away into a dark well. No visible lamps.
+# Existing sky/landing helpers approximate that spill, not added fixtures.
+inherit = "_MANSION"
+source = "ROOM3100"
+ambient = [0.065, 0.070, 0.075]
+exposure = 1.5
+fog = [0.0000015, 0.020, 0.025, 0.035, 0.0]
+effects = [0.0, 0.001]
+fixture_radius = 45
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+color = [0.78, 0.84, 0.92]
+intensity = 2.0
+range = 20000
+direction = [0.08, 1.0, 0.10]
+cone = 0.0
+flicker = 0
+
+[override."light.1"]
+color = [0.72, 0.78, 0.86]
+intensity = 0.8
+range = 9000
+flicker = 0

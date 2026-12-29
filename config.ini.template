@@ -55,10 +55,14 @@ Mode=OG
 ; DC enables the PS1 staff-credit overlay automatically. Set this to 1 to use it
 ; with OG assets when DATA\STAFF.STF, DATA\STAFF2.STF and DATA\BIO.TIM are present.
 Ps1EndingCredits=0
+; 1 = draw the JPN PS1 subtitle lines over the prologue FMV, as the
+; Biohazard Director's Cut disc does. Needs the JPN asset tree; the USA
+; disc has no such subtitles.
+Ps1FmvSubtitles=0
 ; Set to 1 to let the movies the original leaves unskippable (the endings, the
 ; staff rolls, DMF and DME) be skipped with the usual buttons like any other FMV.
 SkipUnskippableFmv=1
-; 1 = allow skipping door animations after the initial 10 frames.
+; 1 = automatically bypass door animations; 0 = play the full animation.
 SkipDoorAnimations=1
 ; 1 = modern third-person follow camera in rooms that have a Room3D mesh
 ; (right stick orbits, keyboard/D-pad eases it behind the player);
@@ -74,3 +78,5 @@ EnableDebug=0
 ; 1 = camera-relative movement on the left analogue stick. Stick tilt chooses
 ; walk/run. Keyboard and D-pad always retain the original tank controls.
 AlternateControls=1
+; 1 = reverse horizontal right-stick orbit; leave up/down unchanged.
+InvertCameraX=0

@@ -1,0 +1,27 @@
+# Beehive passage: six small bracket globes and warm spill from the alcove
+# table lamp visible in original camera3. Owner has not modelled that lamp yet.
+inherit = "_MANSION"
+source = "ROOM4080"
+ambient = [0.066, 0.080, 0.048]
+exposure = 1.7
+fog = [0.000001, 0.024, 0.030, 0.017, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 4.2
+fixture_min_reach = 10000
+fixture_reach_scale = 1.0
+fixture_radius = 52.5
+fixture_flicker = 0.002
+tint = [1.0, 1.0, 1.0]
+
+[kind.wall_lamp]
+color = [1.0, 0.90, 0.70]
+emitters = "sphere"
+samples = 4
+
+[override."light.0"]
+# Existing alcove helper represents the lamp's reference pool, not a new fixture.
+color = [1.0, 0.86, 0.62]
+intensity = 1.6
+range = 4000
+radius = 90
+flicker = 0.0

@@ -1,19 +1,133 @@
 # Lab B2 stairway: dark stained concrete. A landing runs east-west along
 # the south wall with three grating panels let into its floor and a metal
 # door at its east end (north wall). North of the landing a railed steel
-# stair drops north into the well; west of the rail a walkway leads north
+# stair drops south below the landing; west of the rail a walkway leads north
 # past the XD-R B.2 stencil to a corridor running west, with the double door
 # to the visual data room in its south wall and a desk with a phone closing
-# its west end. Pipes along the south wall under the ceiling. Door spans and
-# grating panels are cast from the views and approximate.
+# its west end. Pipes along the south wall under the ceiling. Door spans,
+# floor panels and desk bounds are measured by camera ray/plane intersections.
 room = "ROOM5030"
 title = "Lab B2 stairway"
 seed = 5030
 backdrop = [4]  # camera 4 is a close-up of the VISUAL DATA ROOM plate
 
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family. The
+# walls are lab-formwork (build/texgen/formwork5030.py): lab-wall's concrete
+# cast in big formwork panels, one repeat a panel across (2660) by the full
+# 6000 height, seams where cam 2 measures them on the corridor's north wall.
+# Pictures (build/texgen/room5030.py): the double door (cam 3), the landing
+# door (cam 0), the blue room sign drawn (a few art pixels).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: dark grey formwork concrete, big panels (cams 0-3, 5)
+material = "concrete"
+texture = "lab-formwork"
+tile = [2660, 6000]
+gain = 0.55
+[[exemplar]]        # the stair shaft's walls, a shade darker
+material = "concrete.shaft"
+texture = "lab-formwork"
+tile = [2660, 6000]
+gain = 0.42
+[[exemplar]]        # the walkway's west wall (its stencil is a picture band)
+material = "concrete.stencil"
+texture = "lab-formwork"
+tile = [2660, 6000]
+gain = 0.55
+[[exemplar]]        # the stencil band: lab-formwork with the XD-R / B.2 letters, world-aligned, one repeat
+material = "concrete.b2"    # over its band (z 10700-14100); the wall's gain is baked into it
+texture = "gh-stencil-5030"
+tile = [3400, 6000]
+gain = 1.0
+[[exemplar]]        # the ceiling: dark concrete
+material = "concrete.ceiling"
+texture = "lab-wall"
+tile = 3000
+gain = 0.35
+contrast = 0.5
+[[exemplar]]        # the floor: dark scuffed concrete (cams 0-3, 5)
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 3000
+gain = 0.45          # the art's floor is a dark brown-grey (cams 0, 2, 3)
+contrast = 0.6
+[[exemplar]]        # skirting and the walkway curb
+material = "concrete.trim"
+texture = "lab-floor"
+tile = 3000
+gain = 0.45
+contrast = 0.5
+[[exemplar]]        # the rails: pale galvanised steel (cams 1, 2)
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the pipes: grey-green painted steel (cam 0)
+material = "steel.pipe"
+texture = "armour-steel"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # the desk's thin legs: grey steel (cam 5)
+material = "steel.leg"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # door frames: dark iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # the stair's treads and stringers: dark steel (cam 2)
+material = "iron.stair"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]
+material = "grating.stair"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the grating panels let into the landing floor: dark steel mesh (cams 0, 1)
+material = "grating"
+texture = "lab-mesh"
+tile = 600
+gain = 0.9
+contrast = 0.6
+[[exemplar]]        # the desk: pale grey enamelled steel (cam 5)
+material = "wood"
+texture = "lab-wall"
+tile = 1500
+gain = 1.0
+contrast = 0.25
+[[exemplar]]        # the desk phone's body: pale grey plastic, as its drawn top (cam 5)
+material = "plastic.phone"
+texture = "lab-wall"
+tile = 1500
+gain = 0.95
+contrast = 0.15
+[[exemplar]]        # the strip lights' trays: grey steel
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "door.lab"
+texture = "lab-wall"
+tile = 1500
+gain = 0.7
+contrast = 0.3
+[[exemplar]]
+material = "double_door.lab"
+texture = "lab-wall"
+tile = 1500
+gain = 0.7
+contrast = 0.3
+
 [shell]
 floor = 0
-ceiling = -4800
+ceiling = -6000
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
@@ -22,17 +136,29 @@ trim = "concrete.trim"
 cell = 800
 
 [materials]
-concrete = { color = [0.40, 0.39, 0.36], stains = 0.7, panels = 1, tile = [3200, 4000] }
-"concrete.trim" = { color = [0.26, 0.26, 0.25], stains = 0.2 }
-"concrete.floor" = { color = [0.34, 0.33, 0.30], stains = 0.6 }
-"concrete.ceiling" = { color = [0.34, 0.33, 0.31], stains = 0.3 }
+"steel.fitting" = [0.40, 0.41, 0.42]
+concrete = [0.40, 0.39, 0.36]
+"concrete.trim" = [0.26, 0.26, 0.25]
+"concrete.floor" = [0.34, 0.33, 0.30]
+"concrete.ceiling" = [0.34, 0.33, 0.31]
+"concrete.shaft" = [0.30, 0.29, 0.27]
+"concrete.stencil" = [0.40, 0.39, 0.36]
+"concrete.b2" = [0.40, 0.39, 0.36]
 "door.lab" = [0.46, 0.45, 0.42]
 "double_door.lab" = [0.44, 0.44, 0.42]
 steel = [0.70, 0.72, 0.74]
 iron = [0.27, 0.28, 0.29]
+"iron.stair" = [0.20, 0.21, 0.21]
 wood = [0.52, 0.52, 0.48]
-grating = { color = [0.34, 0.35, 0.36], tile = [1400, 1400] }
-"grating.stair" = { color = [0.44, 0.45, 0.46], tile = [1000, 1000] }
+grating = [0.34, 0.35, 0.36]
+"grating.stair" = [0.44, 0.45, 0.46]
+"concrete.plaque" = [0.6, 0.6, 0.55]
+"steel.sign" = [0.70, 0.71, 0.74]
+plastic = [0.07, 0.07, 0.065]
+"plastic.keys" = [0.12, 0.12, 0.11]
+"plastic.phone" = [0.62, 0.62, 0.60]
+"steel.leg" = [0.55, 0.56, 0.56]
+"steel.pipe" = [0.55, 0.56, 0.55]
 
 [lighting]
 ambient = [0.13, 0.13, 0.12]
@@ -42,6 +168,7 @@ box = [14778, 2070, 30834, 6750]
 floor_along = "x"
 [[zone]]            # walkway west of the stair rail
 box = [14778, 6750, 18198, 15858]
+wall_materials = { west = "concrete.stencil" }
 [[zone]]            # corridor west (desk at its west end)
 box = [1400, 15858, 18198, 18400]  # north edge pushed out past camera 3 (collision 17964)
 floor_along = "x"
@@ -49,119 +176,400 @@ floor_along = "x"
 box = [18198, 6750, 20304, 17964]
 open_floor = true
 depth = 3000
-shaft_material = "concrete"
+shaft_material = "concrete.shaft"
+wall_material = "concrete.shaft"
 
-[[stair]]           # steel stair dropping north into the well
+[[stair]]           # the flight rises north from below the south landing
 x = [18198, 20304]
 z = [6800, 15900]
-direction = "south"
+direction = "north"
 base = 3000
 top = 0
 steps = 16
-tread_material = "iron"
+tread_material = "iron.stair"
 under = false
 rails = []
-[[slab]]            # landing at the foot of the stair
+[[slab]]            # main-floor platform at the north head of the flight
 box = [18198, 15900, 20304, 17964]
-top = 3000
+top = 0
 thickness = 200
-top_material = "grating.stair"
+top_material = "concrete.floor"
 bottom_material = "concrete.ceiling"
 
+# The rails (cams 0-2): thin galvanised tubes, a handrail and a mid rail on
+# plain round posts about every 900 (the art's spacing), built from pipes.
 [[object]]          # rail along the head of the stair (south edge)
-kind = "rail"
-from = [18198, 6800]
-to = [20304, 6800]
-height = 1000
-spacing = 2100
+kind = "pipe"
+segments = 16
+from = [17316, -1600, 7400]
+to = [21060, -1600, 7400]
+radius = 35
 material = "steel"
-newels = [false, false]
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, -800, 7400]
+to = [21060, -800, 7400]
+radius = 22
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 7400]
+to = [17316, -1600, 7400]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [18252, 0, 7400]
+to = [18252, -1600, 7400]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [19188, 0, 7400]
+to = [19188, -1600, 7400]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20124, 0, 7400]
+to = [20124, -1600, 7400]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [21060, 0, 7400]
+to = [21060, -1600, 7400]
+radius = 25
+material = "steel"
 [[object]]          # rail between the walkway and the stair (collision block 1)
-kind = "rail"
-from = [18150, 6800]
-to = [18150, 15800]
-height = 1000
-spacing = 1500
+kind = "pipe"
+segments = 16
+from = [17316, -1600, 7400]
+to = [17316, -1600, 16560]
+radius = 35
 material = "steel"
-newels = [false, false]
-[[object]]          # rail on the east side of the stair head
-kind = "rail"
-from = [20250, 6800]
-to = [20250, 9500]
-height = 1000
-spacing = 1350
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, -800, 7400]
+to = [17316, -800, 16560]
+radius = 22
 material = "steel"
-newels = [false, false]
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 7400]
+to = [17316, -1600, 7400]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 8316]
+to = [17316, -1600, 8316]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 9232]
+to = [17316, -1600, 9232]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 10148]
+to = [17316, -1600, 10148]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 11064]
+to = [17316, -1600, 11064]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 11980]
+to = [17316, -1600, 11980]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 12896]
+to = [17316, -1600, 12896]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 13812]
+to = [17316, -1600, 13812]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 14728]
+to = [17316, -1600, 14728]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 15644]
+to = [17316, -1600, 15644]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17316, 0, 16560]
+to = [17316, -1600, 16560]
+radius = 25
+material = "steel"
+[[object]]          # guardrail along the east side of the stair opening, sloping with it
+kind = "pipe"
+segments = 16
+from = [20304, 1200, 6800]
+to = [20304, -1800, 15900]
+radius = 35
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 2100, 6800]
+to = [20304, -900, 15900]
+radius = 22
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 3000, 6800]
+to = [20304, 1200, 6800]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 2700, 7710]
+to = [20304, 900, 7710]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 2400, 8620]
+to = [20304, 600, 8620]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 2100, 9530]
+to = [20304, 300, 9530]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 1800, 10440]
+to = [20304, 0, 10440]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 1500, 11350]
+to = [20304, -300, 11350]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 1200, 12260]
+to = [20304, -600, 12260]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 900, 13170]
+to = [20304, -900, 13170]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 600, 14080]
+to = [20304, -1200, 14080]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 300, 14990]
+to = [20304, -1500, 14990]
+radius = 25
+material = "steel"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20304, 0, 15900]
+to = [20304, -1800, 15900]
+radius = 25
+material = "steel"
 [[object]]          # low curb under the walkway rail
 kind = "box"
-box = [17900, 6750, 18198, 16560]
+box = [17316, 6912, 18198, 16560]
 top = -150
 material = "concrete.trim"
 
 [[object]]          # grating panels let into the landing floor
 kind = "rug"
-box = [18400, 2400, 21800, 3700]
+box = [17430, 2070, 21354, 3300]
 material = "grating"
 [[object]]
 kind = "rug"
-box = [18400, 3900, 21800, 5150]
+box = [17529, 3400, 21402, 5000]
 material = "grating"
 [[object]]
 kind = "rug"
-box = [18400, 5350, 21800, 6550]
+box = [17652, 5200, 21059, 6750]
 material = "grating"
 
-[[object]]          # pipes along the south wall under the ceiling
-kind = "box"
-box = [14778, 2070, 30834, 2400]
-top = -4800
-bottom = -4400
-material = "iron"
+# Pipes under the landing's ceiling (cam 0, unproj.py on their axes): one
+# big pipe along the north side, three smaller ones along the south wall.
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14778, -5800, 6450]
+to = [30834, -5800, 6450]
+radius = 190
+material = "steel.pipe"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14778, -5860, 2350]
+to = [30834, -5860, 2350]
+radius = 90
+material = "steel.pipe"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14778, -5860, 2620]
+to = [30834, -5860, 2620]
+radius = 90
+material = "steel.pipe"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14778, -5860, 2890]
+to = [30834, -5860, 2890]
+radius = 90
+material = "steel.pipe"
 
 [[door]]            # metal door at the east end of the landing
 wall = "north"
-span = [28800, 30300]
+span = [25800, 28340]
 line = 6750
-top = -3300
+top = -4300
 material = "door.lab"
 frame = "iron"
+frame_depth = 70
+art_picture = "gh-labdoor-5030"   # cam 0: plain grey metal leaf, lever handle
 [[door]]            # double door to the visual data room
 wall = "south"
-span = [7600, 9800]
-top = -3500
+span = [8234, 10997]
+line = 15858
+top = -3450
 material = "double_door.lab"
 frame = "iron"
+frame_depth = 70
+art_picture = "gh-double-5030"   # cam 3: grey four-panel leaves, a bar handle
 
-[[object]]          # desk with the phone at the corridor's west end (collision block 5)
-kind = "table"
-box = [1500, 16000, 2900, 17800]
+[[object]]          # desk with the phone at the corridor's west end (collision block 5): a pale
+kind = "box"        # enamelled steel top on four thin legs (cam 5), closed shells
+box = [1800, 15400, 2750, 17800]
 top = -900
+bottom = -780
 material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [1860, 15460, 1940, 15540]
+top = -780
+material = "steel.leg"
+omit = []
+boxes = [[2610, 15460, 2690, 15540, -780, 0], [1860, 17660, 1940, 17740, -780, 0], [2610, 17660, 2690, 17740, -780, 0]]
 [[object]]          # drawer pedestal under the desk
 kind = "box"
-box = [1600, 16000, 2800, 16700]
+box = [2000, 16900, 2750, 17700]
 top = -780
 material = "wood"
-[[object]]          # phone
+[[object]]          # the desk phone (cam 5): a pale grey body, its top drawn (handset, keypad)
 kind = "box"
-box = [1900, 16200, 2300, 16600]
-top = -1050
+box = [1780, 17020, 2330, 17600]   # the art's set is bulkier than the original's slab
+top = -1180
 bottom = -900
+material = "plastic.phone"
+omit = []
+art_faces = ["top"]
+picture = "gh-deskphone-5030"
+group = "phone"
+[[object]]          # the drawer's short dark pull under the desktop
+kind = "box"
+box = [2750, 17000, 2770, 17500]
+top = -650
+bottom = -610
 material = "plastic"
+omit = []
 
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [19500, 3800]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [24500, 4500]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [16400, 11000]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "x"
 at = [9000, 16900]
 
+[[object]]          # the two overhead fittings the stair camera sees (cam 2; Codex's source
+kind = "strip"      # check: native [134,15]..[156,32] and [194,11]..[213,25]): tubes along z
+style = "twin"      # ~350 apart, unprojected to the -6000 ceiling
+along = "z"
+width = 700
+length = 1600
+at = [15746, 16380]
+[[object]]
+kind = "strip"
+style = "twin"
+along = "z"
+width = 700
+length = 1600
+at = [18793, 16266]
 [[light]]
 at = [21000, -4200, 4000]
 color = [0.95, 0.98, 1.0]
@@ -182,3 +590,35 @@ at = [8000, -4200, 16800]
 color = [0.95, 0.98, 1.0]
 strength = 0.45
 reach = 7000
+
+
+[[object]]          # Visual Data Room plate: cam 3 measures its steel label at x 11470-12210,
+kind = "wall_band"  # -2610..-2440; the copper backing round it as the original lays it out (cam 4)
+wall = "south"
+line = 15858
+span = [11390, 12390]
+y = [-2675, -2381]
+material = "concrete.plaque"
+rail = false
+art = true
+picture = "gh-plate-5030"     # drawn in the USA wording (original cam 4); the HD pack's is Spanish
+picture_mirror = true         # a south wall
+[[object]]          # lit blue room sign over the double door (cam 3: x 8970-9950, -4130..-3830)
+kind = "box"
+box = [8964, 15858, 9979, 15938]
+top = -4130
+bottom = -3830
+material = "steel.sign"
+omit = []
+art_faces = ["north"]
+picture = "gh-roomsign-5030"
+
+[[object]]          # the worn white "XD-R / B.2" stencil on the walkway's west wall (cam 2)
+kind = "wall_band"
+wall = "west"
+line = 14778
+span = [10700, 14100]          # exactly one repeat of its texture
+y = [-5000, -1800]
+inset = 4
+rail = false
+material = "concrete.b2"      # a wall texture, lit in the wall's own cells (build/texgen/room5030.py stencil_texture)

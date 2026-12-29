@@ -20,9 +20,11 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <time.h>
 
 #include <string>
 #include <unordered_map>
+#include <limits>
 
 // ---------------------------------------------------------------------------
 // Keyboard
@@ -67,9 +69,83 @@ void plat_key_event(int scancode, BOOL down)
     s_keyDown[scancode] = down ? 1 : 0;
 }
 
+// Port-only deterministic test input, matching the Windows file protocol.
+struct PlatTestKey { int vk; DWORD from; DWORD to; };
+static const int kMaxTestKeys = 128;
+static PlatTestKey s_testKeys[kMaxTestKeys];
+static int   s_testKeyCount = -1;
+static DWORD s_testT0 = 0;
+
+static void PlatLoadTestKeys(const char* spec)
+{
+    s_testKeyCount = 0;
+    if (spec == NULL) return;
+
+    const char* p = spec;
+    while (*p != '\0' && s_testKeyCount < kMaxTestKeys) {
+        int vk = (int)strtol(p, (char**)&p, 0);
+        if (*p != ':') break;
+        p++;
+        DWORD from = (DWORD)strtoul(p, (char**)&p, 10);
+        if (*p != '-') break;
+        p++;
+        DWORD dur = (DWORD)strtoul(p, (char**)&p, 10);
+        s_testKeys[s_testKeyCount].vk = vk;
+        s_testKeys[s_testKeyCount].from = from;
+        s_testKeys[s_testKeyCount].to = from + dur;
+        s_testKeyCount++;
+        if (*p == ',') p++; else break;
+    }
+}
+
+static int LinuxTestKeyState(int vk)
+{
+    if (s_testKeyCount < 0) {
+        s_testT0 = SDL_GetTicks();
+        PlatLoadTestKeys(getenv("RE1_TEST_KEYS"));
+    }
+    // Optional feedback-driven test input. Read at most twenty times a second,
+    // reset the relative clock only when the small command file changes.
+    // Atomic file replacement lets a runner wait for real game observations.
+    static const char* testFile = getenv("RE1_TEST_KEYS_FILE");
+    static DWORD lastPoll = 0;
+    static char previousSpec[8192] = {};
+    const DWORD currentTime = SDL_GetTicks();
+    if (testFile != NULL && currentTime - lastPoll >= 50) {
+        lastPoll = currentTime;
+        FILE* f = fopen(testFile, "rb");
+        if (f != NULL) {
+            static char spec[8192];
+            const size_t count = fread(spec, 1, sizeof(spec) - 1, f);
+            const bool complete = fgetc(f) == EOF && !ferror(f);
+            fclose(f);
+            spec[count] = '\0';
+            if (complete && strcmp(spec, previousSpec) != 0) {
+                memcpy(previousSpec, spec, count + 1);
+                PlatLoadTestKeys(spec);
+                s_testT0 = currentTime;
+            }
+        }
+    }
+    if (s_testKeyCount > 0) {
+        DWORD now = SDL_GetTicks() - s_testT0;
+        for (int i = 0; i < s_testKeyCount; i++) {
+            if (s_testKeys[i].vk == vk && now >= s_testKeys[i].from &&
+                now <= s_testKeys[i].to) {
+                return (int)0x8000;
+            }
+        }
+    }
+    // Scripted runs are isolated from concurrent desktop input.
+    if (s_testKeyCount > 0 || testFile != NULL) return 0;
+    return -1; // No test hook: use the real/synthetic SDL state below.
+}
+
+
 int plat_key_state(int vk)
 {
     if (vk < 0 || vk > 255) return 0;
+    int scripted=LinuxTestKeyState(vk);if(scripted>=0)return scripted;
 
     SDL_Scancode sc = VkToScancode(vk);
     int down = (sc != SDL_SCANCODE_UNKNOWN) ? s_keyDown[sc] : 0;
@@ -94,6 +170,30 @@ void plat_key_flush(void)
 DWORD plat_time_ms(void)
 {
     return (DWORD)SDL_GetTicks();
+}
+
+// Port-only native profiling clock, independent of SDL initialization,
+// calendar adjustments and DWORD uptime wrap. POSIX reports failure explicitly.
+double plat_monotonic_ms(void)
+{
+    struct Clock {
+        timespec origin = {};
+        bool valid;
+        Clock() : valid(clock_gettime(CLOCK_MONOTONIC, &origin) == 0) {}
+    };
+    static const Clock clock;
+    timespec now;
+    if (!clock.valid || clock_gettime(CLOCK_MONOTONIC, &now) != 0 ||
+        now.tv_sec < clock.origin.tv_sec ||
+        (now.tv_sec == clock.origin.tv_sec && now.tv_nsec < clock.origin.tv_nsec))
+        return std::numeric_limits<double>::quiet_NaN();
+    // Native seconds/nanoseconds are subtracted before conversion; no wall
+    // epoch, wide-counter ABI or clock-source fallback reaches game code.
+    const auto seconds = now.tv_sec - clock.origin.tv_sec;
+    const long nanoseconds = now.tv_nsec - clock.origin.tv_nsec;
+    const volatile double milliseconds = static_cast<double>(seconds) * 1000.0 +
+                                         static_cast<double>(nanoseconds) / 1000000.0;
+    return milliseconds;
 }
 
 // ---------------------------------------------------------------------------

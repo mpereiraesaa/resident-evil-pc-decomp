@@ -1,3 +1,6 @@
+#include "ModernStairs.h"
+#include "RoomCluster.h"
+#include <chrono>
 // ============================================================================
 // DoorSystem.cpp - the 3D door-opening transition (0x004443c0..0x00444763)
 //
@@ -1173,13 +1176,6 @@ static void DoorAnimLoop(void)
             }
         }
 
-        // Holding any d-pad/circle button skips the animation (after frame 10).
-        if (g_bSkipDoorAnimations && (g_PlayerPadHeld & 0xC0) != 0 &&
-            g_doorFrameCount > 10) {
-            g_SpriteAsyncFlag = 1;
-            g_doorState = 0;
-        }
-
         Task_sleep(1);
 
         // Phase 2 holds for up to 5 frames (the "door fully open" beat).
@@ -1230,6 +1226,7 @@ static void DoorAnimTask(void)
 {
     DoorAnimInit();
     DoorAnimLoop();
+    dbg_printf("[door] animation completed: %d frames\n",g_doorFrameCount);
     DoorAnimTeardown();
     Task_exit();
 }
@@ -1298,6 +1295,42 @@ static void FUN_00442180(void) { }
 // 0x40 gap that precedes the table in the original's .bss. Neither is safe to
 // reproduce here (see the .bss adjacency note in the docs), so both are clamped.
 // ============================================================================
+// Port-only: the snapshot pass over one slot range, for a cluster room
+// (RoomCluster.cpp) whose id and frame are installed by the caller. Leaves
+// g_enemy_count alone.
+void BuildEnemySnapRange(int first, int limit)
+{
+    g_pSavedEnemyState = g_savedEnemyStates;
+    for (int i = first; i < 30 && i < first + limit; ++i) {
+        ENTITY = &g_EnemiesList[i];
+        if (!(ENTITY->status_flags & 1) && ENTITY->health >= 0) continue;
+        int slotIdx = (int)(g_pSavedEnemyState - g_savedEnemyStates);
+        while (slotIdx < 16 && g_savedEnemyStates[slotIdx].valid != 0) slotIdx++;
+        if (slotIdx >= 16) break;
+        g_pSavedEnemyState = &g_savedEnemyStates[slotIdx];
+        SavedEnemyState* slot = g_pSavedEnemyState;
+        bool store;
+        if (ENTITY->health < 0) {
+            slot->statusFlags = 0;
+            store = ((char)ENTITY->death_event_id == -1);
+        } else {
+            slot->statusFlags = (unsigned char)(ENTITY->status_flags & 0x0F);
+            store = true;
+        }
+        if (store && (char)ENTITY->pad_160[1] >= 0) {
+            slot->behaviorFlags = ENTITY->behavior_flags;
+            slot->roomId        = g_roomId;
+            slot->enemyType     = ENTITY->pad_160[1];
+            *(unsigned int*)&slot->pad_04[0] = (unsigned int)ENTITY->state;
+            slot->posX  = (short)ENTITY->scaMatrixData.localMatrix.t[0];
+            slot->posY  = (short)ENTITY->scaMatrixData.localMatrix.t[1];
+            slot->posZ  = (short)ENTITY->scaMatrixData.localMatrix.t[2];
+            slot->angle = (unsigned short)ENTITY->angle;
+            slot->valid = 5;
+        }
+    }
+}
+
 static void BuildEnemySnap(void)
 {
     const unsigned char* record = (const unsigned char*)g_pendingDoorRecord;
@@ -1430,6 +1463,12 @@ void room_transition_load(void)
 
     g_roomTransitionBusy   = 1;
     g_AttractModeIdleTimer = 1;
+    // Port-only timing of the synchronous loader phases (debug log).
+    using Clock=std::chrono::steady_clock;
+    const auto transitionStart=Clock::now();
+    auto sinceMs=[](Clock::time_point from){return std::chrono::duration<double,std::milli>(Clock::now()-from).count();};
+    double phaseMs[8]={0};auto phaseStart=Clock::now();
+    auto phase=[&](int k){phaseMs[k]+=sinceMs(phaseStart);phaseStart=Clock::now();};
 
     object_delete_00442170(0);
     SetScreenOffset(160, 120);
@@ -1449,7 +1488,15 @@ void room_transition_load(void)
     }
 
     load_room_sfx(g_nextRoomSfxId);
-    door_system_load_data();            // FUN_00412300 - load the .dor + start the texture page
+    phase(0);
+    const bool walkableStair = ModernStairs_SkipTransitionAnimation(record);
+    // Port addition: skip means a complete automatic bypass, not a button
+    // shortcut inside the animation. Walked seams keep their own arrival path.
+    const bool animateDoor = !walkableStair && !g_bSkipDoorAnimations;
+    dbg_printf("[roomtrans] door animation %s: skip=%d seam=%d source=%u:%02X destination=%02X\n",
+        animateDoor?"enabled":"bypassed",g_bSkipDoorAnimations?1:0,walkableStair?1:0,
+        (unsigned int)g_stageId+1,(unsigned int)g_roomId,(unsigned int)g_nextRoomDest);
+    if (animateDoor) door_system_load_data(); // FUN_00412300
 
     // The original does:
     //     Task_execute(1, FUN_00444770);   // spawns the door-animation task
@@ -1460,8 +1507,10 @@ void room_transition_load(void)
     // bit 0x4000000 on init, animates the door (black rect, camera dolly, door
     // panels through the TMD queue) while this task loads the destination room,
     // and clears the bit on teardown. The wait loop below polls that bit.
-    door_system_start_animation();
-    Task_sleep(1);
+    if (animateDoor) {
+        door_system_start_animation();
+        Task_sleep(1);
+    } // A bypass retains the ordinary loader/fade without creating door resources.
 
     // 0x0048148c: place the player at the destination's entry point.
     //
@@ -1488,6 +1537,11 @@ void room_transition_load(void)
     g_playerEntity.position.x = (short)ux;
     g_playerEntity.position.y = sy;
     g_playerEntity.position.z = (short)uz;
+    // Port addition: regenerated stair meshes can have different landings.
+    if (walkableStair) ModernStairs_ApplyArrival();
+    const int walked[3] = { g_playerEntity.scaMatrixData.localMatrix.t[0],
+                            g_playerEntity.scaMatrixData.localMatrix.t[1],
+                            g_playerEntity.scaMatrixData.localMatrix.t[2] };
 
     // 0x004814f9: load the destination room.
     //
@@ -1507,11 +1561,16 @@ void room_transition_load(void)
     // +5 variants; armed by room scripts / save data, never by ported code). A
     // stage change needs the heavier init_room, which re-points the stage data
     // and BGM tables first.
+    double snapMs=0,setMs=0;
     if ((flags & 0x80) == 0) {
+        const auto snapStart=Clock::now();
+        RoomCluster_BeforeDoor();   // Port-only: every cluster room's enemies, each in its own frame
         BuildEnemySnap();
+        snapMs=sinceMs(snapStart);
         g_AttractMode_RoomCameraId = g_roomId;
         g_scaPoolPtr = g_scaPoolBase;
         g_roomId = (unsigned char)(g_nextRoomDest & 0x1f);
+        const auto setStart=Clock::now();
 
         if (g_nextRoomDest < 0x20) {
             dbg_printf("[roomtrans] loading same-stage room %u (stage %u)\n",
@@ -1526,31 +1585,67 @@ void room_transition_load(void)
                        (unsigned int)g_stageId, (unsigned int)g_roomId);
             init_room();
         }
+        setMs=sinceMs(setStart);
     }
 
     g_AttractModeIdleTimer = 1;
-    // Waits for the door-animation task to clear bit 0x4000000. That task is not
-    // spawned yet, so nothing sets the bit and this falls straight through.
+    phase(1);
+    // Wait only if the animation task was started. A bypass never sets this
+    // bit, so it proceeds as soon as room loading is complete.
     while ((g_main_state_flags & MSF_ROOM_TRANSITION) != 0) {
         Task_sleep(1);
+    }
+    phase(2);
+
+    // Port addition: a scene the room's init script just started was written
+    // for the door's own arrival (Barry meets Jill at the foot of the stairs).
+    // From where the walked flight crossed, its walk targets are out of reach
+    // and it never ends. Its cut covers the step to that arrival.
+    if (walkableStair && (flags & 0x80) == 0) {
+        bool scene = false;
+        for (int i = 0; i < 8; ++i) if (g_ScdEventTable[i].active) scene = true;
+        const int* t = g_playerEntity.scaMatrixData.localMatrix.t;
+        if (scene && t[0] == walked[0] && t[1] == walked[1] && t[2] == walked[2]) {
+            g_playerEntity.scaMatrixData.localMatrix.t[0] = (int)(unsigned int)ux;
+            g_playerEntity.scaMatrixData.localMatrix.t[1] = (int)sy;
+            g_playerEntity.scaMatrixData.localMatrix.t[2] = (int)(unsigned int)uz;
+            g_playerEntity.position.x = (short)ux;
+            g_playerEntity.position.y = sy;
+            g_playerEntity.position.z = (short)uz;
+            g_playerEntity.posY = (unsigned short)sy;
+            g_playerEntity.directionAngle = *(short*)(record + 0x14);
+            ModernStairs_ApplyRoomArrival();
+            dbg_printf("[roomtrans] a scene starts here: the door's own arrival is used\n");
+        }
     }
 
     // 0x0048156c: put the newly loaded room on screen. The camera-only branch has no
     // new data to build, so it re-runs the zone test instead.
     if ((flags & 0x80) == 0) {
         Room_SetupCamera();
+        phase(3);
         load_room_bg_image();
+        phase(4);
         Room_ApplySpriteFlags();
     } else {
         check_camera_switch(1);
     }
+    phase(5);
+
+    // Port addition: ordinary doors use the visible floor of a modern stair
+    // room. Walked seams already have a validated authored arrival above.
+    if (!walkableStair && (flags & 0x80)==0) ModernStairs_ApplyRoomArrival();
 
     update_room_bgm();
     if ((flags & 0x40) == 0) {
         play_sfx(0, 1, 0);
     }
+    phase(6);
     SndCompactAsync();
     FUN_00442180();
+    phase(7);
+    dbg_printf("[roomtrans] timing: sfx=%.1f room=%.1f (snap=%.1f set=%.1f) wait=%.1f camera=%.1f bg=%.1f sprites+arrival=%.1f bgm=%.1f snd=%.1f total=%.1f ms\n",
+        phaseMs[0],phaseMs[1],snapMs,setMs,phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],sinceMs(transitionStart));
 
     g_AttractModeIdleTimer = 0;
     g_roomTransitionBusy   = 0;

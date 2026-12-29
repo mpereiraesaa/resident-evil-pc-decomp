@@ -1,0 +1,505 @@
+{
+  "status": "Centre gallery approach verified both actors on T; no collision/geometry change",
+  "source_commit": "c4bcb7d",
+  "scripts": {
+    "polish_gallery_corner_u.py": "from pathlib import Path\nimport sys,json,numpy as np\nfrom PIL import Image,ImageDraw\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-gallery-corner-u';Q.mkdir(exist_ok=False);sys.path.insert(0,str(R/'tools'));from room3d_render import read_obj\nfrom room3d_orbit import first_hit\nT=B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t';m=read_obj(T/'room2070/room2070.obj');ix=np.flatnonzero(m.shell);tri=m.positions[ix].astype(float);rows=[]\nfor actor,radius in [('chris',440),('jill',390)]:\n for name,x in [('failed',3495),('centre',3000)]:\n  hits=[]\n  for height in[900,1700,2700]:\n   for dx,dz in[(0,0),(1,0),(-1,0),(0,1),(0,-1),(.70710678,.70710678),(.70710678,-.70710678),(-.70710678,.70710678),(-.70710678,-.70710678)]:\n    origin=np.array([x+dx*radius,-height,10706+dz*radius]);distance,index=first_hit(origin,np.array([0.,0.,1.]),tri,1500)\n    if np.isfinite(distance):\n     ii=int(ix[index]);hits.append(dict(origin=origin.tolist(),distance=distance,point=(origin+[0,0,distance]).tolist(),label=m.labels[int(m.label[ii])]if m.label[ii]>=0 else None,groups=sorted(m.groups[ii])))\n  if name=='failed':assert any(abs(h['distance']-4)<.01 for h in hits)\n  else:assert not hits,(actor,hits)\n  rows.append(dict(actor=actor,radius=radius,centre=[x,0,10706],hits=hits))\nim=Image.new('RGB',(1000,900),(242,238,226));d=ImageDraw.Draw(im)\ndef uv(x,z):return (int((x-2300)*.38+60),int((z-9700)*.38+80))\nd.polygon([uv(3870,9700),uv(4700,9700),uv(4700,10710),uv(3870,10710)],fill=(130,110,90));d.line([uv(3870,9700),uv(3870,10710),uv(4700,10710)],fill=(30,20,15),width=5)\nfor x,color,label in[(3495,'red','failed route'),(3000,'green','centre route')]:\n a=uv(x-440,10706-440);bb=uv(x+440,10706+440);d.ellipse((*a,*bb),outline=color,width=3);d.text(uv(x-300,11300),label,fill=color);d.line([uv(x,9800),uv(x,11800)],fill=color,width=2)\nd.text((20,20),'West corridor / gallery corner: Chris radius440; painted-wall footprint shaded',fill='black');d.text(uv(3900,10400),'wall',fill='white');im.save(Q/'corner-plan.png');(Q/'collision-proof.json').write_text(json.dumps(dict(rows=rows,source='src/Globals.cpp SCA offset+10: Chris0x1A6+18=440, Jill0x174+18=390; ModernStairs ShellStep offsets/heights reproduced.',finding='Failed x3495 sweep rightward offset intersects real gallery return wall atZ10710,4units ahead; centrex3000 has no shell hits in1500units for both actors. Does not establish every corridor approach.',limits=['Read-only analysis of current T exported mesh; no runtime/geometry change.','Starting overlap response and live movement still require native test.']),indent=2)+'\\n');print('U exact corner hits reproduced; corridor-centre sweep clear for both body radii.',flush=True)\n",
+    "polish_gallery_corner_native_u.py": "from pathlib import Path\nimport sys,os,json\nR=Path.cwd();B=R.parents[2];Q=B/'build/qa/mansion-codex/polish-20261020-gallery-door-trim-t';sys.path.insert(0,str(R/'tools'));import qa_plan,qa_playtest\nactor=os.environ.get('POLISH_ACTOR','chris');assert actor in['jill','chris'];out=Q/('native-'+actor+'-gallery-door-u');assert not out.exists()\ndef plan(mesh,rdt,reading,start):\n data=[('gallery-door','north',3500,11650,1890,-1800,11650),('gallery-door','south',3500,12150,1890,-1800,11650),('gallery-door','foot',3500,11850,1890,-200,11650)]\n looks=[dict(object=label,view=name,player=[x,z],target=[tx,ty,tz],distance=1,pitch=.12)for label,name,x,z,tx,ty,tz in data];triangles,_,_=qa_plan.load_mesh(mesh);floor=triangles[qa_plan.classify(triangles)];grid=qa_plan.WalkGrid(floor,qa_plan.boxes(rdt),grow=qa_plan.INSPECTION_CLEARANCE);route=[(3000,9000,-1),(3000,11800,-1)]+grid.route([q['player']for q in looks]);objects=[dict(name=name,looks=[i for i,q in enumerate(looks)if q['object']==name],unavailable=False)for name in sorted(set(q['object']for q in looks))];return looks,route,objects\nqa_plan.inspection_plan=plan\norig=qa_playtest.check_room3d_runtime.run\ndef run(*args,**kwargs):\n kwargs['character']=actor;return orig(*args,**kwargs)\nqa_playtest.check_room3d_runtime.run=run\nos.environ.update(RE1_TEST_HIDDEN='1',RE1_QA_WAIT_LIGHTING='1',RE1_QA_TURBO='0',RE1_MODERN_CAMERA='1',RE1_MODERN_LIGHTING='1',WINEPREFIX=str(B/'build/qa/wineprefix-2'),RE1_TEST_CONNECTED_FIXTURES=str(Q/'fixtures'),RE1_LIGHTING_CACHE_DIR='Z:'+str(Q/'lighting-cache'),RE1_TEXTURE_CACHE_DIR='Z:'+str(Q/'texture-cache'))\nfor n in['lighting-cache','texture-cache']:(Q/n).mkdir(exist_ok=True)\nassert(Q/'navigation/navigation-manifest.json').exists()\nsys.argv=['qa_playtest.py','--rooms','2:07','--out',str(out),'--exe',str(R/'build/windows-cross/residentevil.exe'),'--assets',str(B/'assets'),'--built',str(Q/'built'),'--mods',str(Q/'mods'),'--extra-mod',str(B/'build/hd-backgrounds'),'--readings',str(Q/'readings'),'--inspect-only'];qa_playtest.main();(out/'character-request.json').write_text(json.dumps(dict(character=actor,limits='Component fixture setup and inspection; not story/combat/full-room acceptance.'),indent=2)+'\\n')\n\nreport=json.loads((out/'room2070/inspect/report.json').read_text());assert len(report['rendered'])==3 and not report['missing'] and all(v[0]=='reached'for v in report['events'].values()),'Incomplete native inspection'\n"
+  },
+  "collision_proof": {
+    "rows": [
+      {
+        "actor": "chris",
+        "radius": 440,
+        "centre": [
+          3495,
+          0,
+          10706
+        ],
+        "hits": [
+          {
+            "origin": [
+              3935,
+              -900,
+              10706
+            ],
+            "distance": 4.0,
+            "point": [
+              3935.0,
+              -900.0,
+              10710.0
+            ],
+            "label": [
+              "wall.13",
+              "wall-south"
+            ],
+            "groups": [
+              "wall_13"
+            ]
+          },
+          {
+            "origin": [
+              3935,
+              -1700,
+              10706
+            ],
+            "distance": 4.0,
+            "point": [
+              3935.0,
+              -1700.0,
+              10710.0
+            ],
+            "label": [
+              "wall.13",
+              "wall-south"
+            ],
+            "groups": [
+              "wall_13"
+            ]
+          },
+          {
+            "origin": [
+              3935,
+              -2700,
+              10706
+            ],
+            "distance": 4.0,
+            "point": [
+              3935.0,
+              -2700.0,
+              10710.0
+            ],
+            "label": [
+              "wall.13",
+              "wall-south"
+            ],
+            "groups": [
+              "wall_13"
+            ]
+          }
+        ]
+      },
+      {
+        "actor": "chris",
+        "radius": 440,
+        "centre": [
+          3000,
+          0,
+          10706
+        ],
+        "hits": []
+      },
+      {
+        "actor": "jill",
+        "radius": 390,
+        "centre": [
+          3495,
+          0,
+          10706
+        ],
+        "hits": [
+          {
+            "origin": [
+              3885,
+              -900,
+              10706
+            ],
+            "distance": 4.0,
+            "point": [
+              3885.0,
+              -900.0,
+              10710.0
+            ],
+            "label": [
+              "wall.13",
+              "wall-south"
+            ],
+            "groups": [
+              "wall_13"
+            ]
+          },
+          {
+            "origin": [
+              3885,
+              -1700,
+              10706
+            ],
+            "distance": 4.0,
+            "point": [
+              3885.0,
+              -1700.0,
+              10710.0
+            ],
+            "label": [
+              "wall.13",
+              "wall-south"
+            ],
+            "groups": [
+              "wall_13"
+            ]
+          },
+          {
+            "origin": [
+              3885,
+              -2700,
+              10706
+            ],
+            "distance": 4.0,
+            "point": [
+              3885.0,
+              -2700.0,
+              10710.0
+            ],
+            "label": [
+              "wall.13",
+              "wall-south"
+            ],
+            "groups": [
+              "wall_13"
+            ]
+          }
+        ]
+      },
+      {
+        "actor": "jill",
+        "radius": 390,
+        "centre": [
+          3000,
+          0,
+          10706
+        ],
+        "hits": []
+      }
+    ],
+    "source": "src/Globals.cpp SCA offset+10: Chris0x1A6+18=440, Jill0x174+18=390; ModernStairs ShellStep offsets/heights reproduced.",
+    "finding": "Failed x3495 sweep rightward offset intersects real gallery return wall atZ10710,4units ahead; centrex3000 has no shell hits in1500units for both actors. Does not establish every corridor approach.",
+    "limits": [
+      "Read-only analysis of current T exported mesh; no runtime/geometry change.",
+      "Starting overlap response and live movement still require native test."
+    ]
+  },
+  "corner_plan_reviewed": true,
+  "runs": {
+    "chris": {
+      "out": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-chris-gallery-door-u",
+      "report": {
+        "room": "room2070",
+        "looks": [
+          {
+            "object": "gallery-door",
+            "view": "north",
+            "player": [
+              3500,
+              11650
+            ],
+            "target": [
+              1890,
+              -1800,
+              11650
+            ],
+            "distance": 1,
+            "pitch": 0.12
+          },
+          {
+            "object": "gallery-door",
+            "view": "south",
+            "player": [
+              3500,
+              12150
+            ],
+            "target": [
+              1890,
+              -1800,
+              11650
+            ],
+            "distance": 1,
+            "pitch": 0.12
+          },
+          {
+            "object": "gallery-door",
+            "view": "foot",
+            "player": [
+              3500,
+              11850
+            ],
+            "target": [
+              1890,
+              -200,
+              11650
+            ],
+            "distance": 1,
+            "pitch": 0.12
+          }
+        ],
+        "cameras": {
+          "0": {
+            "eye": [
+              3482.989,
+              -2700.12,
+              12361.066
+            ],
+            "target": [
+              1890.0,
+              -1800.0,
+              11650.0
+            ]
+          },
+          "1": {
+            "eye": [
+              3297.634,
+              -2700.12,
+              12788.732
+            ],
+            "target": [
+              1890.0,
+              -1800.0,
+              11650.0
+            ]
+          },
+          "2": {
+            "eye": [
+              3430.587,
+              -2700.12,
+              12450.103
+            ],
+            "target": [
+              1890.0,
+              -200.0,
+              11650.0
+            ]
+          }
+        },
+        "objects": [
+          {
+            "name": "gallery-door",
+            "looks": [
+              0,
+              1,
+              2
+            ],
+            "unavailable": false
+          }
+        ],
+        "events": {
+          "0": [
+            "reached",
+            3500,
+            11651
+          ],
+          "1": [
+            "reached",
+            3502,
+            12110
+          ],
+          "2": [
+            "reached",
+            3499,
+            11926
+          ]
+        },
+        "rendered": [
+          0,
+          1,
+          2
+        ],
+        "missing": []
+      },
+      "plan": "room 2 07\nvia 3000 9000\nvia 3000 11800\nlook 3500 11650 1890 -1800 11650 1 0.12\nlook 3500 12150 1890 -1800 11650 1 0.12\nlook 3500 11850 1890 -200 11650 1 0.12\n",
+      "frames": [
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-chris-gallery-door-u/room2070/inspect/frames/qa-s2-r07-l00-v0.png",
+          "sha256": "9539145b565f73c89e0203b6a399e0e904cce961fc805126d6e43411bbcb2806",
+          "reviewed_fullsize": true,
+          "removed_ppm": "qa-s2-r07-l00-v0.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-chris-gallery-door-u/room2070/inspect/frames/qa-s2-r07-l01-v0.png",
+          "sha256": "f7171e12a9f42b600aaa7eadb7ab86d0984df852b2b1eb33820f6df691e74aa4",
+          "reviewed_fullsize": true,
+          "removed_ppm": "qa-s2-r07-l01-v0.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-chris-gallery-door-u/room2070/inspect/frames/qa-s2-r07-l02-v0.png",
+          "sha256": "350f703c46027d9c20602fc96edcf08cf32e73b2cba495bb048012b6d4e7417d",
+          "reviewed_fullsize": true,
+          "removed_ppm": "qa-s2-r07-l02-v0.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        }
+      ],
+      "actual_room_variant": 0,
+      "normal_arrival": [
+        3000,
+        3600
+      ],
+      "limits": "Actual QA walk from normal room-change placement; no in-room player fixture. QA events/enemies disabled; actor partially occludes fine finish, no fullwidth/door activation credit."
+    },
+    "jill": {
+      "out": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-jill-gallery-door-u",
+      "report": {
+        "room": "room2070",
+        "looks": [
+          {
+            "object": "gallery-door",
+            "view": "north",
+            "player": [
+              3500,
+              11650
+            ],
+            "target": [
+              1890,
+              -1800,
+              11650
+            ],
+            "distance": 1,
+            "pitch": 0.12
+          },
+          {
+            "object": "gallery-door",
+            "view": "south",
+            "player": [
+              3500,
+              12150
+            ],
+            "target": [
+              1890,
+              -1800,
+              11650
+            ],
+            "distance": 1,
+            "pitch": 0.12
+          },
+          {
+            "object": "gallery-door",
+            "view": "foot",
+            "player": [
+              3500,
+              11850
+            ],
+            "target": [
+              1890,
+              -200,
+              11650
+            ],
+            "distance": 1,
+            "pitch": 0.12
+          }
+        ],
+        "cameras": {
+          "0": {
+            "eye": [
+              3495.774,
+              -2700.12,
+              12293.946
+            ],
+            "target": [
+              1890.0,
+              -1800.0,
+              11650.0
+            ]
+          },
+          "1": {
+            "eye": [
+              3292.085,
+              -2700.12,
+              12810.099
+            ],
+            "target": [
+              1890.0,
+              -1800.0,
+              11650.0
+            ]
+          },
+          "2": {
+            "eye": [
+              3456.435,
+              -2700.12,
+              12384.468
+            ],
+            "target": [
+              1890.0,
+              -200.0,
+              11650.0
+            ]
+          }
+        },
+        "objects": [
+          {
+            "name": "gallery-door",
+            "looks": [
+              0,
+              1,
+              2
+            ],
+            "unavailable": false
+          }
+        ],
+        "events": {
+          "0": [
+            "reached",
+            3487,
+            11583
+          ],
+          "1": [
+            "reached",
+            3501,
+            12134
+          ],
+          "2": [
+            "reached",
+            3500,
+            11858
+          ]
+        },
+        "rendered": [
+          0,
+          1,
+          2
+        ],
+        "missing": []
+      },
+      "plan": "room 2 07\nvia 3000 9000\nvia 3000 11800\nlook 3500 11650 1890 -1800 11650 1 0.12\nlook 3500 12150 1890 -1800 11650 1 0.12\nlook 3500 11850 1890 -200 11650 1 0.12\n",
+      "frames": [
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-jill-gallery-door-u/room2070/inspect/frames/qa-s2-r07-l00-v0.png",
+          "sha256": "5a526a0b91f1508955bf402c930077db214087cf355557ad1af3487270286a2f",
+          "reviewed_fullsize": true,
+          "removed_ppm": "qa-s2-r07-l00-v0.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-jill-gallery-door-u/room2070/inspect/frames/qa-s2-r07-l01-v0.png",
+          "sha256": "ff7df2ff4a052b3227fa8ed87b996eec4bb378a2d2c4a4a191fc06a682075863",
+          "reviewed_fullsize": true,
+          "removed_ppm": "qa-s2-r07-l01-v0.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        },
+        {
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-door-trim-t/native-jill-gallery-door-u/room2070/inspect/frames/qa-s2-r07-l02-v0.png",
+          "sha256": "dfefe3b7eb466b3da1c4d519f2ba16f9fc1614e1c3167c6ae9dfc98ee0183e24",
+          "reviewed_fullsize": true,
+          "removed_ppm": "qa-s2-r07-l02-v0.ppm",
+          "duplicate_bytes": 1229775,
+          "pixels_exact": true
+        }
+      ],
+      "actual_room_variant": 1,
+      "normal_arrival": [
+        3000,
+        3600
+      ],
+      "limits": "Actual QA walk from normal room-change placement; no in-room player fixture. QA events/enemies disabled; actor partially occludes fine finish, no fullwidth/door activation credit."
+    }
+  },
+  "limits": [
+    "Old T A/B failed approaches remain preserved; current centre route resolves this inspection path only.",
+    "No new sharedtool/engine/source/main/install change.",
+    "Full door width, activation, foot contact, window246, final gates/cache deployment/returns remain open.",
+    "All22owned rooms remain unaccepted."
+  ]
+}

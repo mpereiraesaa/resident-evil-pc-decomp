@@ -1,0 +1,331 @@
+{
+  "status": "adopted_in_owned_readings_and_isolated_QA_not_installed",
+  "rooms": [
+    "ROOM10B0",
+    "ROOM2070",
+    "ROOM60B0",
+    "ROOM7070"
+  ],
+  "material": "plaster.upper",
+  "library": {
+    "path": "build/texgen/library/10b0-plaster-tan-v1.png",
+    "sha256": "e027046b2991375fe97eb39c8e1930617c03123414348d6807889c78ca2f6b9b",
+    "size": [
+      4096,
+      4096
+    ]
+  },
+  "exemplar": {
+    "texture": "10b0-plaster-tan-v1",
+    "tile": 3600,
+    "side": 1800,
+    "contrast": 0.6,
+    "gain": 0.6
+  },
+  "selection": "V1 too flat; V2 exposed short-period repetition; V3 UV diagnostic only; V4 real Builder export selected. Reuses lower-plaster generated asset and provenance.",
+  "geometry": "40782 faces per variant, versus 41588 at lower-only baseline. Upper-plaster retessellation preserves per-label physical area and oriented boundary. All non-upper-plaster geometry/UV/RGB and 42 other maps unchanged. Four physical models match after storey translation.",
+  "export_proof": {
+    "rooms": [
+      {
+        "room": "room10b0",
+        "faces": 40782,
+        "mesh_sha256": "d67b42059dbf2cd99f1b9aa335282606e23767b2c192312f6d92c0a1976f7854",
+        "raw_builder_bytes_exact_private": true,
+        "final_projection_export_parsed_drawing_data_exact_private": true,
+        "all43_maps_exact_private_tested": true,
+        "hide_and_static_camera_flags_exact": true
+      },
+      {
+        "room": "room2070",
+        "faces": 40782,
+        "mesh_sha256": "32c545e136f5948362e37a135b86086f45922e7b7a4b04ff6fbefbc3be25b417",
+        "raw_builder_bytes_exact_private": true,
+        "final_projection_export_parsed_drawing_data_exact_private": true,
+        "all43_maps_exact_private_tested": true,
+        "hide_and_static_camera_flags_exact": true
+      },
+      {
+        "room": "room60b0",
+        "faces": 40782,
+        "mesh_sha256": "62d1832c1130c6a7c8b3c9dc76a2f597e13d6e584f53211e7f152216ae9857ad",
+        "raw_builder_bytes_exact_private": true,
+        "final_projection_export_parsed_drawing_data_exact_private": true,
+        "all43_maps_exact_private_tested": true,
+        "hide_and_static_camera_flags_exact": true
+      },
+      {
+        "room": "room7070",
+        "faces": 40782,
+        "mesh_sha256": "c8769f5ef5042ddd0f5d24f17347ddf5d3b82cc0afda1f31570c4495f5a71830",
+        "raw_builder_bytes_exact_private": true,
+        "final_projection_export_parsed_drawing_data_exact_private": true,
+        "all43_maps_exact_private_tested": true,
+        "hide_and_static_camera_flags_exact": true
+      }
+    ],
+    "all8_actual_meshes_and_profiles_frozen_for_final_native_check": true,
+    "all_route_coordinates_exact_private": true,
+    "scope": "Owned readings and isolated QA only. Raw Builder bytes and parsed final drawing data match private geometry/coverage/map evidence. Final OBJ bytes differ because projection rewrites the serialization; actual files need their own native check. Generic classic-camera-transition smoke check did not pass; no whole-room acceptance or install."
+  },
+  "navigation": "Eight profiles rebound to final serialized OBJ hashes; route coordinates unchanged.",
+  "validation": {
+    "focused_tests": 145,
+    "geometry_and_paint": "All four variants: 122 objects, zero failures in each private V4 geometry and paint audit. Final export parsed arrays and used drawing resources checked against private V4.",
+    "offline_images_directly_reviewed": 13,
+    "final_native": {
+      "generic_smoke_passed": false,
+      "generic_smoke_unmet_condition": "classic camera transition not observed (cameras_seen=1)",
+      "component_capture_checks_passed": true,
+      "frames": [
+        {
+          "room": "room10b0",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room10b0/inspect/frames/qa-s1-r0B-l00-v0.png",
+          "png_sha256": "9ef5a0199a6bd96d7b81e5cf22567f91ce7d36dd83ed792bfce3b9ea3aaa1a11",
+          "raw_sha256": "f1d70974feb1e131271732637e1372496b943ec23252856aa69018a5ab2cd320",
+          "rgb_sha256": "911e1c22f23046cc3f1012da2903cd730734f92b933cc52ae3799d90d7c1141b",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            14800,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              14180.0,
+              -9499.802,
+              11855.98
+            ],
+            "target": [
+              14800.0,
+              -9200.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room10b0",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room10b0/inspect/frames/qa-s1-r0B-l01-v0.png",
+          "png_sha256": "70ef945e185bf1f2fd3a60c77e3c9f872e9193f5731c89172716f530ae1755d4",
+          "raw_sha256": "38a6cec3a2a931a90d9d7301ce3ead2da74daef3a67bb0434053c8a3aa09da87",
+          "rgb_sha256": "a82038a2285ebc739a44fc91edb32ec815a2549f0f7bb9537d4007921a6a3f61",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            19989,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              19762.477,
+              -9499.802,
+              11323.074
+            ],
+            "target": [
+              22000.0,
+              -9200.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room2070",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room2070/inspect/frames/qa-s2-r07-l00-v0.png",
+          "png_sha256": "3738917149eafb2b63c02885bd2fdfb4b4533a87620e33bddb6ab94324d6ee34",
+          "raw_sha256": "e0f1fe985c22304ea9356ae22bbc02a05fee1b4507ee12a47b11825aa62b3712",
+          "rgb_sha256": "9e4b219514dcb73505def55b82eab5157f58058bccd773b3c314ce6bc02232e7",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            14800,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              14180.0,
+              -2699.801,
+              11855.98
+            ],
+            "target": [
+              14800.0,
+              -2400.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room2070",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room2070/inspect/frames/qa-s2-r07-l01-v0.png",
+          "png_sha256": "6f9b85dd43723e9ffee275f4533da4fc1fcb45320b7df18787d8013343a4104e",
+          "raw_sha256": "2ebcb8d9d9a001517f8bde3b730d9da86abf331258dd040b91d33e894ee3a094",
+          "rgb_sha256": "634408f8a27860dad99e6a566c96239dc3ae3d4b05c0946a82b0bdc21c77f6a0",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            19989,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              19762.477,
+              -2699.801,
+              11323.074
+            ],
+            "target": [
+              22000.0,
+              -2400.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room60b0",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room60b0/inspect/frames/qa-s6-r0B-l00-v0.png",
+          "png_sha256": "9ef5a0199a6bd96d7b81e5cf22567f91ce7d36dd83ed792bfce3b9ea3aaa1a11",
+          "raw_sha256": "f1d70974feb1e131271732637e1372496b943ec23252856aa69018a5ab2cd320",
+          "rgb_sha256": "911e1c22f23046cc3f1012da2903cd730734f92b933cc52ae3799d90d7c1141b",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            14800,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              14180.0,
+              -9499.802,
+              11855.98
+            ],
+            "target": [
+              14800.0,
+              -9200.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room60b0",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room60b0/inspect/frames/qa-s6-r0B-l01-v0.png",
+          "png_sha256": "70ef945e185bf1f2fd3a60c77e3c9f872e9193f5731c89172716f530ae1755d4",
+          "raw_sha256": "38a6cec3a2a931a90d9d7301ce3ead2da74daef3a67bb0434053c8a3aa09da87",
+          "rgb_sha256": "a82038a2285ebc739a44fc91edb32ec815a2549f0f7bb9537d4007921a6a3f61",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            19989,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              19762.477,
+              -9499.802,
+              11323.074
+            ],
+            "target": [
+              22000.0,
+              -9200.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room7070",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room7070/inspect/frames/qa-s7-r07-l00-v0.png",
+          "png_sha256": "3738917149eafb2b63c02885bd2fdfb4b4533a87620e33bddb6ab94324d6ee34",
+          "raw_sha256": "e0f1fe985c22304ea9356ae22bbc02a05fee1b4507ee12a47b11825aa62b3712",
+          "rgb_sha256": "9e4b219514dcb73505def55b82eab5157f58058bccd773b3c314ce6bc02232e7",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            14800,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              14180.0,
+              -2699.801,
+              11855.98
+            ],
+            "target": [
+              14800.0,
+              -2400.0,
+              10710.0
+            ]
+          }
+        },
+        {
+          "room": "room7070",
+          "png": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/material-support-codex/upper-plaster-actual-native-v4/room7070/inspect/frames/qa-s7-r07-l01-v0.png",
+          "png_sha256": "6f9b85dd43723e9ffee275f4533da4fc1fcb45320b7df18787d8013343a4104e",
+          "raw_sha256": "2ebcb8d9d9a001517f8bde3b730d9da86abf331258dd040b91d33e894ee3a094",
+          "rgb_sha256": "634408f8a27860dad99e6a566c96239dc3ae3d4b05c0946a82b0bdc21c77f6a0",
+          "reviewed": true,
+          "reached": [
+            "reached",
+            19989,
+            11855
+          ],
+          "camera": {
+            "eye": [
+              19762.477,
+              -2699.801,
+              11323.074
+            ],
+            "target": [
+              22000.0,
+              -2400.0,
+              10710.0
+            ]
+          }
+        }
+      ],
+      "dependencies": {
+        "room10b0": {
+          "mesh_sha256": "d67b42059dbf2cd99f1b9aa335282606e23767b2c192312f6d92c0a1976f7854",
+          "navigation_sha256": "059423f44cc55da4e722505be1382465e99f3d3f1dd3d01f60418f30960b08ed",
+          "all43_maps_exact_private_fixture": true,
+          "upper_plaster_sha256": "5a001e5d1675ac7d313876aae44df6fa9f7bb160562f444c57cca43a69612efc"
+        },
+        "room2070": {
+          "mesh_sha256": "32c545e136f5948362e37a135b86086f45922e7b7a4b04ff6fbefbc3be25b417",
+          "navigation_sha256": "cea080a07e65a63f4ac2b4998de955daa40a6840aa24fdcddb5fefb83adfa391",
+          "all43_maps_exact_private_fixture": true,
+          "upper_plaster_sha256": "5a001e5d1675ac7d313876aae44df6fa9f7bb160562f444c57cca43a69612efc"
+        },
+        "room60b0": {
+          "mesh_sha256": "62d1832c1130c6a7c8b3c9dc76a2f597e13d6e584f53211e7f152216ae9857ad",
+          "navigation_sha256": "04c219f74b9812299be9030a67cdd7e3b8fd49f7fa25d80bb781a21b66740991",
+          "all43_maps_exact_private_fixture": true,
+          "upper_plaster_sha256": "5a001e5d1675ac7d313876aae44df6fa9f7bb160562f444c57cca43a69612efc"
+        },
+        "room7070": {
+          "mesh_sha256": "c8769f5ef5042ddd0f5d24f17347ddf5d3b82cc0afda1f31570c4495f5a71830",
+          "navigation_sha256": "4f0a1206b57bc0e6e62ee027b89de52abb8ae85b696086c4369776dc1545fc36",
+          "all43_maps_exact_private_fixture": true,
+          "upper_plaster_sha256": "5a001e5d1675ac7d313876aae44df6fa9f7bb160562f444c57cca43a69612efc"
+        }
+      },
+      "actual_actor": "Chris (player0, char10.emd, xxx0 meshes)",
+      "executable_sha256": "07ef7811b0651cb18e79797db96e98ba0f13f1d52e0e290d908e5dbc60953123",
+      "worker_exit": 0,
+      "scope": "All8 full-size native images directly reviewed. Nearby placement at first stop, QaMode walking29ticks to second. 4K upper-plaster component only; the first view partly includes the player head; no reading/install/normal-input/body/whole-room acceptance; generic classic-camera-transition smoke check remains unpassed. FAudio startup exception logged; gameplay continued, so no audio/crash-free claim.",
+      "raw_pruning": "All8 reviewed raw PPMs pruned; losslessPNG, camera/actor/input hashes and logs retained."
+    },
+    "historical_pixel_comparison": {
+      "samples": 58,
+      "changed_samples": 23,
+      "changed_mae_before": 10.153,
+      "changed_mae_after": 9.813,
+      "overall_mae_before": 13.067,
+      "overall_mae_after": 12.932,
+      "limit": "Historical source samples; not untouched validation or whole-room score."
+    },
+    "final_draw_parity": "All four exports: 44 draw batches each; all draw parameters and used texture pixels equal private V4. Additional projection art textures are loaded but unused."
+  },
+  "evidence_root": "build/qa/material-support-codex",
+  "limits": [
+    "No play-folder install or primary QA-all publication. All full-room manual defects remain open; 0/22 source rooms accepted.",
+    "Generic classic-camera-transition smoke check remains unpassed on both new and old meshes. Component capture verification passed; this does not establish normal-input traversal or full body/foot clearance.",
+    "FAudio startup exception logged; no audio or crash-free claim.",
+    "Projection rewrites OBJ serialization: raw .base.obj matches private bytes; final parsed geometry/UV/RGB and drawing flags match. Extra loaded art textures are unused by draw batches."
+  ]
+}

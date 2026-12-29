@@ -1,0 +1,28 @@
+{
+  "status": "installed_verified",
+  "main_profile_commit": "0aa470bb",
+  "scope": "Promote already installed ROOM5030/5031 source profile and provenance only",
+  "owner_obj_sha256": "5a2af94b42c449c00bf0bb977ed170b170dbcea90b19c77c879a349924f7c5f0",
+  "owner_cameras_sha256": "c165506736389291ea1c2a54c1a51e38182163fd80a374a6fb84f54c2213e068",
+  "owner_mtl_sha256": "a0b0af2c90e1116ad4e25890d778788d45af9d2623ace16cc7688a0ca5822c9b",
+  "lights_sha256": "9cf9c0c65d1638fb0e65553d5836d9f01f681abd81a55f097848eee77ac202b9",
+  "before_provenance_sha256": "1ec1305f0ed8a7d09c0a06735960f8d36396d3d9210b397288d1d08717fe1496",
+  "installed_provenance_sha256": "37b4fa8b83a33c1da011e088afb892f5714f703588544f02505607de0a6ce6ab",
+  "cache_name": "room-v1-96c8e00a-7d2818e0.bin",
+  "cache_sha256": "d2eed7fa2e913463be2a305247237e4d86732871c338f99caaafa55fb23559cc",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "installed_files": 2,
+  "rollback": "Old sidecars held in memory until exact readback and owner hashes passed; atomic replacements; temporary files removed.",
+  "verification": {
+    "source_proof": "38 samples re-proved on installed OBJ; new main profile exports byte-identical rig for both aliases",
+    "installed_cache": "both aliases cache_hit=true at 9952 triangles",
+    "native": "Prior Chris/Jill ROOM5030 native review plus new Jill ROOM5031 fixed cams 0-5 30/30; settled final windows max 18.79 ms, 0/121 over25",
+    "focused_tests": "19 passed",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed on current main C++ source"
+  },
+  "limits": [
+    "Full story route, moving stair/aiming and owner whole-room DoD remain open.",
+    "No executable, owner file, lights or cache replaced; no push."
+  ]
+}

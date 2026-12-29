@@ -1,0 +1,17 @@
+# Library on the return visit: the two shaded pendant lamps on long rods of its
+# reading (cam 0). The original art lights the cloudy marble walls and slab
+# floor evenly in warm neutral light with deep shadow between the bookcases.
+inherit = "_MANSION"
+source = "ROOM7160"
+ambient = [0.300, 0.260, 0.180]
+exposure = 1.40
+fog = [0.000002, 0.035, 0.032, 0.028, 0]
+effects = [0, 0.001]
+fixture_flicker = 0
+tint = [1.0, 0.97, 0.90]
+
+# Electric opal pendants: steady light.
+[kind.chandelier]
+flicker = 0
+fixture_intensity = 1.2
+range = 10000

@@ -6,6 +6,51 @@ room = "ROOM7190"
 title = "Closet study"
 seed = 7190
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# two originals are the reference. New: velvet-magenta-7190 (the chair's
+# seat, velvet-crimson toned). Reused: mahogany (the streaked dark wood on
+# every wall, its grain kept upright), planks-staggered-7190 (new: the worn
+# staggered planks, texgen/planks7190.py), mahogany-red-7170 (the polished desk), golden-walnut (the chair's
+# frame), door-walnut-4p-v4-dark.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # the walls and ceiling: dark streaked wood, grain upright (cams 0, 1)
+material = "wood.wall"
+texture = "mahogany"
+tile = 1600
+uv_box_frame = { origin = [0, 0, 0], x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1] }
+gain = 0.6
+[[exemplar]]        # the worn plank floor (cam 0)
+material = "planks"
+texture = "planks-staggered-7190"   # texgen/planks7190.py: short honey boards in staggered courses
+tile = 2400
+side = 1200
+uv_origin = [0, 0, 0]
+uv_axes = "zx"
+gain = 0.55
+[[exemplar]]        # the polished red desk (cam 1)
+material = "wood"
+texture = "mahogany-red-7170"
+tile = 1200
+gain = 1.1
+[[exemplar]]        # the chair's honey frame
+material = "wood.gilt"
+texture = "golden-walnut"
+tile = 600
+gain = 0.8
+[[exemplar]]        # its magenta seat
+material = "velvet"
+texture = "velvet-magenta-7190"
+tile = 400
+gain = 1.4
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -4000
@@ -17,8 +62,9 @@ cornice = 0
 cell = 600
 
 [materials]
-"wood.wall" = { color = [0.16, 0.10, 0.06], tile = [1200, 2400] }
-planks = { color = [0.34, 0.22, 0.13], tile = [1400, 1400] }
+"wood.wall" = [0.16, 0.10, 0.06]
+planks = [0.34, 0.22, 0.13]
+"wood.gilt" = [0.55, 0.38, 0.16]
 wood = [0.26, 0.10, 0.07]
 door = [0.14, 0.09, 0.06]
 velvet = [0.50, 0.08, 0.16]
@@ -30,11 +76,18 @@ ambient = [0.18, 0.15, 0.12]
 box = [1210, 1836, 8118, 5004]
 floor_along = "x"
 
-[[door]]
+[[door]]            # the east door (cam 0): a dark panelled leaf, brass knob
 wall = "east"
 span = [2200, 3600]
 top = -3000
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[object]]          # desk, north arm
 kind = "box"
@@ -47,11 +100,35 @@ kind = "box"
 box = [1210, 1950, 2598, 5004]
 top = -900
 material = "wood"
-omit = ["bottom", "west", "south"]
-[[object]]
+omit = ["bottom", "west"]
+[[object]]          # the L-shaped shelf over it (cam 1): the ammunition stands here (item records at y -2270)
+kind = "box"
+box = [1210, 1836, 2560, 5004]
+top = -2262
+bottom = -2190
+material = "wood"
+omit = ["south", "west"]
+boxes = [[2560, 4230, 4060, 5004, -2262, -2190]]
+[[object]]          # its brackets
+kind = "box"
+box = [1210, 2300, 2300, 2350]
+top = -2190
+bottom = -2130
+material = "wood"
+omit = ["top", "west"]
+boxes = [[1210, 3500, 2300, 3550, -2190, -2130], [3200, 4400, 3250, 5004, -2190, -2130],
+         [1210, 2300, 1270, 2350, -2130, -1500], [1210, 3500, 1270, 3550, -2130, -1500],
+         [3200, 4944, 3250, 5004, -2130, -1500]]
+[[object]]          # the chair at the desk (cam 1): honey frame, magenta seat
 kind = "chair"
+style = "dining"
 at = [3000, 3300]
 facing = "west"
+half = 300
+seat = "velvet"
+material = "wood.gilt"
+seat_y = -480
+back = -1100
 
 [[light]]
 at = [4500, -3200, 3400]

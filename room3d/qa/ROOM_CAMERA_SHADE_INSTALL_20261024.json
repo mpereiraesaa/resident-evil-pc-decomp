@@ -1,0 +1,11 @@
+{
+  "scope": "Currentmain camera-shade-only executable installation; no room/profile/material install",
+  "currentmain_at_install": "4ff355299f147a62a62aba7a585d32a28d7551b3",
+  "installed_pe_sha256": "d7a6e132722a04816c579ce6ce43f911fb9cb83c00118754a755a8d38387ee46",
+  "previous_pe_sha256": "6e44a3e462127cc5463425d8a72966c924e78af473cf76d1a7d5518089a3b49f",
+  "timestamp": 1792812030.784562,
+  "rollback": "Verified old executable held only in RAM until atomic install/hash success; no disk backup retained, per user cleanup instruction.",
+  "runtime_source_identity": "Exact src,Game.vcxproj,CMakeLists,Windows build tool diff is empty versus native-tested private lighting branch. Only source data/QA authoring differs.",
+  "validation": "955tests681.461s no skips;197post-main tests80.207s;48production shader cases; currentmain Windowsbuildexit0 PE32i386. See ROOM_CAMERA_SHADE_RELEASE_20261024.json.",
+  "remaining": "Full mirror rendering, physical light-state/actor cohesion, hall shadow bands, unfinishedroom materials/lighting and both-character whole-mansion validation remain open."
+}

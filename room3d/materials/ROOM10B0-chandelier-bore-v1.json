@@ -1,0 +1,304 @@
+{
+  "status": "Owned-branch hollow-bowl geometry with G connected supports adopted; room remains open, not installed/main",
+  "coordinate_frame": "ROOM2070 (+6800 Y relative to ROOM10B0)",
+  "changed_objects": {
+    "15": {
+      "kind": "lathe",
+      "at": [
+        5000,
+        16501
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ]
+    },
+    "18": {
+      "kind": "lathe",
+      "at": [
+        3799,
+        15900
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ]
+    },
+    "21": {
+      "kind": "lathe",
+      "at": [
+        4400,
+        14699
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ]
+    },
+    "24": {
+      "kind": "lathe",
+      "at": [
+        5601,
+        15300
+      ],
+      "profile": [
+        [
+          70,
+          1080
+        ],
+        [
+          90,
+          1030
+        ],
+        [
+          150,
+          980
+        ],
+        [
+          205,
+          870
+        ],
+        [
+          225,
+          760
+        ],
+        [
+          260,
+          660
+        ],
+        [
+          245,
+          620
+        ]
+      ],
+      "material": "glow",
+      "inner_profile": [
+        [
+          0,
+          1070
+        ],
+        [
+          84,
+          1030
+        ],
+        [
+          144,
+          980
+        ],
+        [
+          199,
+          870
+        ],
+        [
+          219,
+          760
+        ],
+        [
+          254,
+          660
+        ],
+        [
+          239,
+          620
+        ]
+      ]
+    }
+  },
+  "source": "Existing source-guided outer bowl profiles kept exactly; inner profile follows with six-unit radial wall and ten-unit base. Thickness is inferred construction.",
+  "canonical_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-e/hollow-proof.json",
+  "topology_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-e/topology-preflight.json",
+  "strict_parts": 32,
+  "review": {
+    "offline": "E four full-size chandelier side/above/below/close views reviewed; upper pear views also reviewed",
+    "native": "E Chris3/3 reached, all frames reviewed: entry gets no bowl credit; above-west/east show cavities/arms, rail occludes some cups",
+    "observations": [
+      "Inner wall, base and rim are real closed geometry, outer profiles unchanged.",
+      "Glass remains uniformly bright like luminous reference. No painted gradients or renderer modifications.",
+      "No complete-room or both-actor claim."
+    ]
+  },
+  "limits": [
+    "Final fresh exports/cache bakes/gates and full room QA pending.",
+    "Lower sconces and physical stair string topology still open."
+  ],
+  "rejected_diffuse_inside_trial": "physical-trial-f: same white art, no useful improvement in three directly reviewed views; custom inside material not adopted.",
+  "attachment_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-g/attachment-proof.json",
+  "attachment_topology": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/physical-trial-g/topology-preflight.json",
+  "changed_arm_indices": [
+    14,
+    17,
+    20,
+    23
+  ]
+}

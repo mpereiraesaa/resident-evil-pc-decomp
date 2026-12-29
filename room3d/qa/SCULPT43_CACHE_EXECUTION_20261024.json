@@ -1,0 +1,583 @@
+{
+  "status": "Terminal cache-only execution verified from exact parent-run control/results; native visual lighting recheck remains pending",
+  "parent_execution_session": 89411,
+  "finished_utc": "2026-10-24T04:19:18.286005+00:00",
+  "runner_sha256": "98abcdfc23f30a0c069ac91bc68d9e6ec669856735456bcfe9ad498035212004",
+  "input_manifest_sha256": "f149825ee3dbcde44bb8d121dd72a8f05754322842022ec153f2f5c23ca33880",
+  "plan_sha256": "292fb678612a175c93e4bd3a82d0fcdf14785aab8152f15cc0873a44d30475fe",
+  "results_sha256": "dc5af01c6802d911e1350af476ce0c1b9b0e9e57a4ac872f05935500c838ad73",
+  "child_state_sha256": "099f64aefef0b1e3f9c0ff13d8006333fcd58e6923e9367710f24979fd62b340",
+  "after_input_manifest_sha256": "08994724491639de5937c8d68ecb2cca360d10c2717c1849c6864a44604797f0",
+  "parent_terminal_receipt_sha256": "dc523baac906ced43b0261e157c0befe20ad91d2ec3314ea0529112dec74d794",
+  "parent_terminal_receipt_path": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/sculpt43-cache-refresh-current/receipt.json",
+  "frozen_files": 650,
+  "protected_lighting_profiles_unchanged": 242,
+  "source_before_after_manifest_identical": true,
+  "variant_physical_and_runtime_cache_identity_verified": true,
+  "cache_jobs": 70,
+  "all_cache_jobs_terminal_zero": true,
+  "all_process_PIDs_startticks_and_bootIDs_recorded": true,
+  "all_actual_child_JSON_output_hashes_verified": true,
+  "minimum_pre_child_available_bytes": 19910709248,
+  "minimum_pre_child_available_GiB": 18.543292999267578,
+  "minimum_jobs": [
+    "lighting-7051-readback"
+  ],
+  "minimum_including_compile_bytes": 19316903936,
+  "lighting": [
+    {
+      "room": "ROOM2050",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-2b9def12-5fe85f4d.bin",
+      "cache_sha256": "f193e9ede9538444c3c847aa67908367074a2d9ac63d9dabfcbf119469aa2a3f",
+      "cache_bytes": 6425600,
+      "triangles": 101098,
+      "prepare_cache_hit": false,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3452211,
+        "start_ticks": 72185757,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3452486,
+        "start_ticks": 72186930,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM2051",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-2b9def12-5fe85f4d.bin",
+      "cache_sha256": "f193e9ede9538444c3c847aa67908367074a2d9ac63d9dabfcbf119469aa2a3f",
+      "cache_bytes": 6425600,
+      "triangles": 101098,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3452490,
+        "start_ticks": 72187042,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3452573,
+        "start_ticks": 72187135,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM7050",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-2b9def12-5fe85f4d.bin",
+      "cache_sha256": "f193e9ede9538444c3c847aa67908367074a2d9ac63d9dabfcbf119469aa2a3f",
+      "cache_bytes": 6425600,
+      "triangles": 101098,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3452637,
+        "start_ticks": 72187252,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3452647,
+        "start_ticks": 72187346,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM7051",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-2b9def12-5fe85f4d.bin",
+      "cache_sha256": "f193e9ede9538444c3c847aa67908367074a2d9ac63d9dabfcbf119469aa2a3f",
+      "cache_bytes": 6425600,
+      "triangles": 101098,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3452653,
+        "start_ticks": 72187461,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3452655,
+        "start_ticks": 72187562,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM2080",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-6611ad27-2563ddc2.bin",
+      "cache_sha256": "0b28c1954a8e778801acd9911b10f76cdd9d1742e08805691a61b1f548719770",
+      "cache_bytes": 26682176,
+      "triangles": 31590,
+      "prepare_cache_hit": false,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3452674,
+        "start_ticks": 72187680,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453431,
+        "start_ticks": 72192245,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM2081",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-6611ad27-2563ddc2.bin",
+      "cache_sha256": "0b28c1954a8e778801acd9911b10f76cdd9d1742e08805691a61b1f548719770",
+      "cache_bytes": 26682176,
+      "triangles": 31590,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453434,
+        "start_ticks": 72192304,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453436,
+        "start_ticks": 72192353,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM7080",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-6611ad27-2563ddc2.bin",
+      "cache_sha256": "0b28c1954a8e778801acd9911b10f76cdd9d1742e08805691a61b1f548719770",
+      "cache_bytes": 26682176,
+      "triangles": 31590,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453439,
+        "start_ticks": 72192414,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453441,
+        "start_ticks": 72192461,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM7081",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-6611ad27-2563ddc2.bin",
+      "cache_sha256": "0b28c1954a8e778801acd9911b10f76cdd9d1742e08805691a61b1f548719770",
+      "cache_bytes": 26682176,
+      "triangles": 31590,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453444,
+        "start_ticks": 72192521,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453446,
+        "start_ticks": 72192567,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM1070",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-1ec14016-04d92fb4.bin",
+      "cache_sha256": "0b25375f463b5c9156af9ce4d615c8b9c621ca64dc37dce167993a3757f214ac",
+      "cache_bytes": 6702752,
+      "triangles": 74104,
+      "prepare_cache_hit": false,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453456,
+        "start_ticks": 72192636,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453657,
+        "start_ticks": 72193607,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM1071",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-1ec14016-04d92fb4.bin",
+      "cache_sha256": "0b25375f463b5c9156af9ce4d615c8b9c621ca64dc37dce167993a3757f214ac",
+      "cache_bytes": 6702752,
+      "triangles": 74104,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453668,
+        "start_ticks": 72193683,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453670,
+        "start_ticks": 72193745,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM6070",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-1ec14016-04d92fb4.bin",
+      "cache_sha256": "0b25375f463b5c9156af9ce4d615c8b9c621ca64dc37dce167993a3757f214ac",
+      "cache_bytes": 6702752,
+      "triangles": 74104,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453673,
+        "start_ticks": 72193826,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453805,
+        "start_ticks": 72193896,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM6071",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-1ec14016-04d92fb4.bin",
+      "cache_sha256": "0b25375f463b5c9156af9ce4d615c8b9c621ca64dc37dce167993a3757f214ac",
+      "cache_bytes": 6702752,
+      "triangles": 74104,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453809,
+        "start_ticks": 72193976,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3453811,
+        "start_ticks": 72194038,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM1050",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-54c701b0-afd0def0.bin",
+      "cache_sha256": "b8f21386846028fe4d21ff181f202b29a6cb5b143d7baccaf7c6b935921f40e0",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": false,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3453814,
+        "start_ticks": 72194115,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3454568,
+        "start_ticks": 72196379,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM1051",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-54c701b0-afd0def0.bin",
+      "cache_sha256": "b8f21386846028fe4d21ff181f202b29a6cb5b143d7baccaf7c6b935921f40e0",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3454571,
+        "start_ticks": 72196437,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3454573,
+        "start_ticks": 72196481,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM6050",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-54c701b0-afd0def0.bin",
+      "cache_sha256": "b8f21386846028fe4d21ff181f202b29a6cb5b143d7baccaf7c6b935921f40e0",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3454576,
+        "start_ticks": 72196540,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3454578,
+        "start_ticks": 72196583,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM6051",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-54c701b0-afd0def0.bin",
+      "cache_sha256": "b8f21386846028fe4d21ff181f202b29a6cb5b143d7baccaf7c6b935921f40e0",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3454596,
+        "start_ticks": 72196641,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3454598,
+        "start_ticks": 72196685,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM2020",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-e65863bb-f6bd52a3.bin",
+      "cache_sha256": "829a08c836ebba9660b8fb3f50fd8fc9dd3c6fd33a6e5680a987a4d83106c22a",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": false,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3454602,
+        "start_ticks": 72196744,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3455118,
+        "start_ticks": 72198770,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM2021",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-e65863bb-f6bd52a3.bin",
+      "cache_sha256": "829a08c836ebba9660b8fb3f50fd8fc9dd3c6fd33a6e5680a987a4d83106c22a",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3455128,
+        "start_ticks": 72198828,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3455131,
+        "start_ticks": 72198868,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM7020",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-e65863bb-f6bd52a3.bin",
+      "cache_sha256": "829a08c836ebba9660b8fb3f50fd8fc9dd3c6fd33a6e5680a987a4d83106c22a",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3455134,
+        "start_ticks": 72198927,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3455136,
+        "start_ticks": 72198970,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    },
+    {
+      "room": "ROOM7021",
+      "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/lighting-cache/room-v1-e65863bb-f6bd52a3.bin",
+      "cache_sha256": "829a08c836ebba9660b8fb3f50fd8fc9dd3c6fd33a6e5680a987a4d83106c22a",
+      "cache_bytes": 10168352,
+      "triangles": 56192,
+      "prepare_cache_hit": true,
+      "runtime_readback_cache_hit": true,
+      "runtime_readback_verified": true,
+      "prepare_process": {
+        "pid": 3455140,
+        "start_ticks": 72199028,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      },
+      "readback_process": {
+        "pid": 3455142,
+        "start_ticks": 72199070,
+        "boot_id": "39c160ed-aad5-4d26-9ab6-0db22cfd4874"
+      }
+    }
+  ],
+  "unique_lighting_cache_files": 5,
+  "textures": [
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage2/room2050.mtl",
+      "variants": [
+        "ROOM2050",
+        "ROOM2051"
+      ],
+      "texture_references": 14,
+      "initial_cache_hits": 10,
+      "initial_cache_misses": 4,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "fbdcc999655985c01b565e23ef10952c8e78dc2cf7ac1787923cbb5f94986111"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage7/room7050.mtl",
+      "variants": [
+        "ROOM7050",
+        "ROOM7051"
+      ],
+      "texture_references": 14,
+      "initial_cache_hits": 14,
+      "initial_cache_misses": 0,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "6637dc61de5e2a5dc7dad9d2d74c0fd749ee1684c35f81f4ec300f66566e6662"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage2/room2080.mtl",
+      "variants": [
+        "ROOM2080",
+        "ROOM2081"
+      ],
+      "texture_references": 14,
+      "initial_cache_hits": 13,
+      "initial_cache_misses": 1,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "e655df03bf93fab8d8e74380b276f9c2175de055b6597022efd14e916fd9ac6c"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage7/room7080.mtl",
+      "variants": [
+        "ROOM7080",
+        "ROOM7081"
+      ],
+      "texture_references": 14,
+      "initial_cache_hits": 14,
+      "initial_cache_misses": 0,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "9ad5c0afc63261109f5d91c3d004b3f52bac8f4ccf81945a1d773ff0ea9abde1"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage1/room1070.mtl",
+      "variants": [
+        "ROOM1070",
+        "ROOM1071"
+      ],
+      "texture_references": 30,
+      "initial_cache_hits": 26,
+      "initial_cache_misses": 4,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "69d0ce8f33920c31301b46857bc93494e1f64ef56b830ea9f2831200e4be13b9"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage6/room6070.mtl",
+      "variants": [
+        "ROOM6070",
+        "ROOM6071"
+      ],
+      "texture_references": 30,
+      "initial_cache_hits": 30,
+      "initial_cache_misses": 0,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "ae31ee72d21ceeee458b82253848245680170505e8da29cb2ba73d377597ce88"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage1/room1050.mtl",
+      "variants": [
+        "ROOM1050",
+        "ROOM1051"
+      ],
+      "texture_references": 50,
+      "initial_cache_hits": 46,
+      "initial_cache_misses": 4,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "dabda995ca69f8f0d73ef8feef1681944fe7ccf8e95680dd2abb6be4f803b21e"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage6/room6050.mtl",
+      "variants": [
+        "ROOM6050",
+        "ROOM6051"
+      ],
+      "texture_references": 50,
+      "initial_cache_hits": 50,
+      "initial_cache_misses": 0,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "80ee56b52b8717cdbd278f6213033096d15a575a94fd53b3741d99e4087aff33"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage2/room2020.mtl",
+      "variants": [
+        "ROOM2020",
+        "ROOM2021"
+      ],
+      "texture_references": 50,
+      "initial_cache_hits": 47,
+      "initial_cache_misses": 3,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "a805ff9ace8b8facfd3f8f63ea26b6099e08d3cb8bd137df3763f60c3fd16492"
+    },
+    {
+      "mtl": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/mods/Stage7/room7020.mtl",
+      "variants": [
+        "ROOM7020",
+        "ROOM7021"
+      ],
+      "texture_references": 50,
+      "initial_cache_hits": 50,
+      "initial_cache_misses": 0,
+      "workers": 1,
+      "all_second_pass_cache_hits": true,
+      "all_runtime_key_path_readbacks_valid": true,
+      "readback_manifest_sha256": "6d2c2e998235684c774e6bdc484343c5a1783a2ed046fadc5593dd3e805ca3d4"
+    }
+  ],
+  "total_texture_references": 316,
+  "unique_texture_cache_files": 107,
+  "texture_cache_path_hash_manifest_sha256": "28ad0a1ed9fda19f086639f73c48969f51a49f87190a9cb994e12e658c3a3d50",
+  "initial_texture_cache_hits": 300,
+  "initial_texture_cache_misses": 16,
+  "all_texture_runtime_readbacks_verified": true,
+  "texture_workers": 1,
+  "execution_data_preserved": true,
+  "pruning_requires_primary_authorization": true,
+  "scope": "Cache preparation/readback only. No cache job rerun during this receipt, no installed/source/profile/cache edits, no room-data/assets/logs/screenshots copies. The primary-owned original execution manifests remain in place. No GPU/game/native visual/lighting/room acceptance is claimed.",
+  "payload_hash_scope": "Cache payload hashes are the exact actual parent-run result values, bound to terminal result/control hashes and runtime readback JSON. This receipt rechecks raw child JSON hashes and small lighting headers; it does not repeat multi-GB cache hashing while the primary game walk is active."
+}

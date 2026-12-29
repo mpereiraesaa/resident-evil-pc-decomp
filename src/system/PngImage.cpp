@@ -15,6 +15,8 @@ namespace {
 // ---------------------------------------------------------------------------
 
 const int kMaxBits = 15;
+const int kFastBits = 9;
+const int kFastCodes = 1 << kFastBits;
 
 struct BitStream {
     const unsigned char* in;
@@ -46,6 +48,7 @@ int GetBits(BitStream& s, int need)
 struct Huffman {
     short count[kMaxBits + 1];  // codes of each length
     short symbol[288];          // symbols ordered by code
+    unsigned short fast[kFastCodes]; // reversed deflate prefix -> symbol/length
 };
 
 // Build a canonical decoding table from per-symbol code lengths. Incomplete
@@ -54,6 +57,7 @@ struct Huffman {
 bool BuildHuffman(Huffman& h, const short* length, int n)
 {
     memset(h.count, 0, sizeof(h.count));
+    memset(h.fast, 0, sizeof(h.fast));
     for (int i = 0; i < n; ++i) h.count[length[i]]++;
     if (h.count[0] == n) return true;  // no codes at all
 
@@ -70,11 +74,31 @@ bool BuildHuffman(Huffman& h, const short* length, int n)
     for (int i = 0; i < n; ++i) {
         if (length[i] != 0) h.symbol[offs[length[i]]++] = static_cast<short>(i);
     }
+    // Short codes dominate texture streams. Keep the canonical slow decoder
+    // for longer/incomplete prefixes and near-end streams with fewer bits.
+    unsigned int code=0,index=0;
+    for(int len=1;len<=kMaxBits;++len){
+        for(int i=0;i<h.count[len];++i,++code,++index){
+            if(len>kFastBits)continue;
+            unsigned int reversed=0,value=code;
+            for(int bit=0;bit<len;++bit){reversed=(reversed<<1)|(value&1);value>>=1;}
+            const unsigned short entry=(unsigned short)((h.symbol[index]<<4)|len);
+            for(unsigned int prefix=reversed;prefix<kFastCodes;prefix+=1u<<len)h.fast[prefix]=entry;
+        }
+        code<<=1;
+    }
     return true;
 }
 
 int Decode(BitStream& s, const Huffman& h)
 {
+    while(s.bitCount<kFastBits && s.inPos<s.inSize){
+        s.bitBuf|=(unsigned int)s.in[s.inPos++]<<s.bitCount;s.bitCount+=8;
+    }
+    if(s.bitCount>=kFastBits){
+        const unsigned int entry=h.fast[s.bitBuf&(kFastCodes-1)];
+        if(entry){const int bits=entry&15;s.bitBuf>>=bits;s.bitCount-=bits;return (int)(entry>>4);}
+    }
     int code = 0;
     int first = 0;
     int index = 0;
@@ -101,7 +125,9 @@ bool PutByte(BitStream& s, unsigned char b)
 
 bool InflateStored(BitStream& s)
 {
-    // A stored block starts on a byte boundary.
+    // A stored block starts on a byte boundary. Return whole bytes that
+    // the Huffman lookahead prefetched; only partial-byte padding is skipped.
+    s.inPos-=(size_t)(s.bitCount/8);
     s.bitBuf = 0;
     s.bitCount = 0;
     if (s.inPos + 4 > s.inSize) return false;
@@ -110,9 +136,8 @@ bool InflateStored(BitStream& s)
     s.inPos += 4;
     if (len != (~nlen & 0xFFFFu)) return false;
     if (s.inPos + len > s.inSize) return false;
-    for (unsigned int i = 0; i < len; ++i) {
-        if (!PutByte(s, s.in[s.inPos + i])) return false;
-    }
+    if(len>s.outLimit-s.out->size())return false;
+    s.out->insert(s.out->end(),s.in+s.inPos,s.in+s.inPos+len);
     s.inPos += len;
     return true;
 }
@@ -150,9 +175,13 @@ bool InflateCodes(BitStream& s, const Huffman& lencode, const Huffman& distcode)
         const size_t dist = static_cast<size_t>(kDistBase[symbol]) +
                             GetBits(s, kDistExtra[symbol]);
         if (s.error || dist > s.out->size()) return false;
-        for (int i = 0; i < len; ++i) {
-            if (!PutByte(s, (*s.out)[s.out->size() - dist])) return false;
-        }
+        const size_t start=s.out->size();
+        if((size_t)len>s.outLimit-start)return false;
+        s.out->resize(start+len);
+        unsigned char* bytes=s.out->data();
+        if(dist==1)memset(bytes+start,bytes[start-1],len);
+        else if(dist>=(size_t)len)memcpy(bytes+start,bytes+start-dist,len);
+        else for(int i=0;i<len;++i)bytes[start+i]=bytes[start+i-dist];
     }
 }
 
@@ -236,6 +265,10 @@ bool ZlibInflate(const unsigned char* in, size_t inSize,
     if ((cmf & 0x0F) != 8 || ((cmf << 8) | flg) % 31 != 0) return false;
     if (flg & 0x20) return false;  // preset dictionary
 
+    // The validated PNG scanline size is known. In particular, 4096 RGBA
+    // scanlines exceed 64 MiB by their filter bytes: geometric vector growth
+    // otherwise allocates/copies a 128 MiB buffer for every 4K room texture.
+    out->reserve(outLimit);
     BitStream s;
     s.in = in;
     s.inSize = inSize;

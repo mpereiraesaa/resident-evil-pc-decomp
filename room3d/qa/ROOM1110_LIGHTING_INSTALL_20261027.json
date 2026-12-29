@@ -1,0 +1,84 @@
+{
+ "status": "installed by mansion-a (owner lighting); ROOM6110/6111 carry the same rig and share the cache",
+ "room": "ROOM1110/ROOM1111",
+ "profile": "room3d/lighting/ROOM1110.toml",
+ "profile_sha256": "f043d27112f3d4195e857275264afab4d07ec5455b2f2490b28d20f381413690",
+ "sources": 7,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room1110.lights": "0a7382069fca5493a1f68d1936761d5caf6823314852a84ff2765f3a36de1a01",
+  "build/room3d-playtest/mods/Stage1/room1110.lighting.json": "859fa851ee8221606b8c726553a41d5f0a36678f545d690851c60b749157ec75",
+  "build/room3d-playtest/mods/Stage1/room1111.lights": "0a7382069fca5493a1f68d1936761d5caf6823314852a84ff2765f3a36de1a01",
+  "build/room3d-playtest/mods/Stage1/room1111.lighting.json": "859fa851ee8221606b8c726553a41d5f0a36678f545d690851c60b749157ec75",
+  "build/room3d-playtest/lighting-cache/room-v1-34f0dcdc-db82de35.bin": "3d86a914a8cb8d4faddeab4c04c0c5b71fef7223e965230aff4447b06625e638"
+ },
+ "owner_obj_sha256": "cb6b14ecf202b019f1ff51e53e57326336a1acceeae039a2139a222fc53aef68",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "14/14",
+   "final_presented": "p50 16.60 p95 17.94 p99 18.56 max 19.37, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "14/14",
+   "final_presented": "p50 16.74 p95 24.69 p99 25.57 max 26.54, over25ms 5/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    63.9,
+    65.3,
+    61.3
+   ],
+   "original": [
+    69.2,
+    76.9,
+    75.0
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    69.1,
+    71.5,
+    67.7
+   ],
+   "original": [
+    73.0,
+    79.8,
+    74.7
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    53.8,
+    54.3,
+    50.6
+   ],
+   "original": [
+    41.8,
+    47.5,
+    46.0
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    42.4,
+    43.0,
+    41.2
+   ],
+   "original": [
+    33.8,
+    40.4,
+    40.1
+   ]
+  }
+ ],
+ "walks": "lightwalk 1:11 Chris 15/15 and Jill 15/15, 6:11 Chris 15/15 and Jill 15/15, fixed and modern; 0 findings, 0 void frames.",
+ "review": "Four ceiling downlights on the coffer crossings (spots, the two nearer the corridor shorter so the corridor stays darker), the dresser's two table lamps inside their shades, the corridor's cold blue-white wall lamp over the stool; the orb is stone, its chandelier source disabled. Native means 0.82-0.95x of the art on cams 0/1; cams 2/3 1.03-1.29x (the native fixed views frame from inside the room). Cam 4 is the backdrop close-up, not reviewed.",
+ "limits": "Means are tone/level only (wider native framing). The coffer cells are a single picture, not modelled recesses."
+}

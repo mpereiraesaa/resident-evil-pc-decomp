@@ -103,6 +103,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <Content Include="src\third_party\texture-cache-LICENSE.txt">
+      <Link>texture-cache-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="src\third_party\smaa\SMAA.hlsl">
       <Link>smaa\SMAA.hlsl</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -127,6 +131,8 @@
     <ClCompile Include="src\system\Cleanup.cpp" />
     <ClCompile Include="src\system\AssetPath.cpp" />
     <ClCompile Include="src\system\AudioFile.cpp" />
+    <ClCompile Include="src\system\TextureCache.cpp" />
+    <ClCompile Include="src\system\TextureLz4.cpp" />
     <ClCompile Include="src\system\PngImage.cpp" />
     <ClCompile Include="src\game\FileLoader.cpp" />
     <ClCompile Include="src\game\DoorSystem.cpp" />
@@ -145,7 +151,9 @@
     <ClCompile Include="src\game\TaskScheduler.cpp" />
     <ClCompile Include="src\game\PlayerAnimations.cpp" />
     <ClCompile Include="src\game\ObjectManager.cpp" />
+    <ClCompile Include="src\game\RoomObjectMeshSource.cpp" />
     <ClCompile Include="src\game\TmdAnimation.cpp" />
+    <ClCompile Include="src\game\SkinnedEntity.cpp" />
     <ClCompile Include="src\game\TmdRenderer.cpp" />
     <ClCompile Include="src\game\EntityModelLoader.cpp" />
     <ClCompile Include="src\game\CollisionDebug.cpp" />
@@ -154,6 +162,23 @@
     <ClCompile Include="src\game\EffectSprites.cpp" />
     <ClCompile Include="src\game\Room.cpp" />
     <ClCompile Include="src\game\ModernCamera.cpp" />
+    <ClCompile Include="src\game\PlayBot.cpp" />
+    <ClCompile Include="src\game\QaMode.cpp" />
+    <ClCompile Include="src\game\QaReport.cpp" />
+    <ClCompile Include="src\game\Profile.cpp" />
+    <ClCompile Include="src\game\ModernAim.cpp" />
+    <ClCompile Include="src\game\ModernFx.cpp" />
+    <ClCompile Include="src\game\ModernFxEffects.cpp" />
+    <ClCompile Include="src\game\ModernPose.cpp" />
+    <ClCompile Include="src\game\ModernReticle.cpp" />
+    <ClCompile Include="src\game\ModernSfx.cpp" />
+    <ClCompile Include="src\game\LipSync.cpp" />
+    <ClCompile Include="src\game\HitReaction.cpp" />
+    <ClCompile Include="src\game\ModernStairs.cpp" />
+    <ClCompile Include="src\game\RoomCluster.cpp" />
+    <ClCompile Include="src\game\ModernDoors.cpp" />
+    <ClCompile Include="src\game\ModernLayout.cpp" />
+    <ClCompile Include="src\game\ModernGameplayTest.cpp" />
     <ClCompile Include="src\game\Room3D.cpp" />
     <ClCompile Include="src\game\RoomEvents.cpp" />
     <ClCompile Include="src\game\CmdFunctions.cpp" />
@@ -217,6 +242,12 @@
     <ClInclude Include="src\Globals.h" />
     <ClInclude Include="src\marni\MarniSystem.h" />
     <ClInclude Include="src\marni\MarniDX.h" />
+    <ClInclude Include="src\marni\ModernLighting.h" />
+    <ClInclude Include="src\marni\ModernLightingBake.h" />
+    <ClInclude Include="src\marni\ModernLightingBytecode.h" />
+    <ClInclude Include="src\marni\ModernLightingShader.h" />
+    <ClInclude Include="src\marni\ModernPostShader.h" />
+    <ClInclude Include="src\marni\ModernProjectedShader.h" />
     <ClInclude Include="src\marni\MarniBits.h" />
     <ClInclude Include="src\marni\Marni3DObject.h" />
     <ClInclude Include="src\marni\MarniInput.h" />
@@ -226,10 +257,15 @@
     <ClInclude Include="src\game\Ps1EndingCredits.h" />
     <ClInclude Include="src\game\Ps1FmvSubtitles.h" />
     <ClInclude Include="src\game\Ps1FmvSubtitleData.h" />
+    <ClInclude Include="src\game\SkinnedEntity.h" />
     <ClInclude Include="src\game\TmdRenderer.h" />
     <ClInclude Include="src\game\TranslationBank.h" />
     <ClInclude Include="src\game\entities\EntityCommon.h" />
     <ClInclude Include="src\game\entities\Zombie.h" />
+    <ClInclude Include="src\system\TextureStreamWorker.h" />
+    <ClInclude Include="src\game\RoomObjectMeshSource.h" />
+    <ClInclude Include="src\system\TextureCache.h" />
+    <ClInclude Include="src\system\RoomCacheBudget.h" />
     <ClInclude Include="src\system\PngImage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

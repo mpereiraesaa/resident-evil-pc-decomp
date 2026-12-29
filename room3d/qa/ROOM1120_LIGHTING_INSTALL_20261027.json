@@ -1,0 +1,58 @@
+{
+ "status": "installed by mansion-a (owner lighting); ROOM6120/6121 carry the same rig and share the cache",
+ "room": "ROOM1120/ROOM1121",
+ "profile": "room3d/lighting/ROOM1120.toml",
+ "profile_sha256": "e02cb8ac8f8664dd54f74efb2e02313d22326cbbb996e5be4bc0c02791416fb4",
+ "sources": 2,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room1120.lights": "b2e0766159b4fe7657ce988ff3c3fd85e81c3152e6c166273ee08e9b431d379c",
+  "build/room3d-playtest/mods/Stage1/room1120.lighting.json": "d2fae3314310fd2e577a16ec36af08b73372a2eda725a63aaf31fe6e2ca95bd2",
+  "build/room3d-playtest/mods/Stage1/room1121.lights": "b2e0766159b4fe7657ce988ff3c3fd85e81c3152e6c166273ee08e9b431d379c",
+  "build/room3d-playtest/mods/Stage1/room1121.lighting.json": "d2fae3314310fd2e577a16ec36af08b73372a2eda725a63aaf31fe6e2ca95bd2",
+  "build/room3d-playtest/lighting-cache/room-v1-dc8a9e68-0b6d48d8.bin": "79f0a9f5e94c76a6d9eb879dec884cc438e8fd06904cc8893cb2b0f9488f058a"
+ },
+ "owner_obj_sha256": "bb76922390eb8247bab4af711a56302f23dd1bd8472b08f988bbfd05d296fed0",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "8/8",
+   "final_presented": "p50 16.51 p95 17.41 p99 17.63 max 17.96, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "8/8",
+   "final_presented": "p50 16.73 p95 17.59 p99 17.92 max 18.42, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    43.7,
+    39.0,
+    19.6
+   ],
+   "original": [
+    45.8,
+    41.4,
+    18.7
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    37.3,
+    33.2,
+    17.1
+   ],
+   "original": [
+    40.3,
+    35.9,
+    14.4
+   ]
+  }
+ ],
+ "walks": "lightwalk 1:12 Chris 27/27 and Jill 27/27, 6:12 Chris 27/27 and Jill 27/27, fixed and modern; 0 findings, 0 void frames.",
+ "review": "One warm ceiling lamp (point source; a spot cone printed hard arcs on the walls, dropped) makes RC1120's floor pool, a low warm fill before the mirror; olive-yellow tint, dark corners. Native means 0.92-0.95x of the art in red/green (blue 1.05-1.19x).",
+ "limits": "Two cameras only; native fixed views frame wider than the art. The mirror is a tarnished-glass material, not a live reflection."
+}

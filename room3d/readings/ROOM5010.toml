@@ -1,13 +1,62 @@
 # Emergency tunnel: a winding corridor of dark blue-grey stained concrete
 # panels with dark pilasters between them and fluorescent strips overhead.
 # From the double door at the east end it runs west, turns north up a riser,
-# west along a cross passage, north again under a big pipe, and ends at the
+# west along a cross passage, north again under two round pipes, and ends at the
 # XD-R B1 lift gate (west wall) with the phone beside it (north wall). Zones
 # are the gaps between the collision blocks; pilaster spacing is approximate.
 room = "ROOM5010"
 title = "Emergency tunnel"
 seed = 5010
 backdrop = [7]  # camera 7 is a close-up of the phone
+# Materials first (build/qa-kit/GAME_GOAL.md): the walls are the guardhouse
+# basement's rough cast concrete (gh-concrete: the art's panels are the same
+# pitted, streaked cast, blue only under the cool strip lights), the floor a
+# new lab material made for these tunnels (lab-stain: pale cream concrete
+# with brown water stains and cracks, laid out top-down from cam 2), the
+# ceiling lab-wall; the lift gate, the east double door and the phone and
+# socket resampled from the HD art (build/texgen/room5010.py).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # the wall panels: smooth grey poured concrete with faint mottling and
+material = "concrete"    # hairline cracks (cams 0-6); gh-concrete's deep pocks read as holes here
+texture = "lab-wall"
+tile = 2600
+gain = 0.62
+contrast = 1.4
+[[exemplar]]        # the ceiling
+material = "concrete.ceiling"
+texture = "lab-wall"
+tile = 3000
+gain = 0.45
+contrast = 0.5
+[[exemplar]]        # the floor: pale cream concrete with brown water stains (cams 0-6)
+material = "concrete.floor"
+texture = "lab-stain"
+tile = 4200             # the art's stains are broad, soft and sparse (cams 0, 2)
+gain = 0.88
+contrast = 0.6
+[[exemplar]]        # the pilasters, skirting and door frames: dark iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]        # the pipes, the phone box: dark steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # door leaves behind their pictures
+material = "double_door.lab"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.45
+[[exemplar]]
+material = "grating.gate"
+texture = "black-enamel"
+tile = 800
+gain = 1.0
 
 [shell]
 floor = 0
@@ -20,13 +69,17 @@ trim = "iron"
 cell = 800
 
 [materials]
-concrete = { color = [0.30, 0.35, 0.40], stains = 0.7, panels = 1, tile = [3200, 4000] }
-"concrete.floor" = { color = [0.50, 0.51, 0.52], stains = 0.8, panels = 1 }
-"concrete.ceiling" = { color = [0.26, 0.26, 0.25], stains = 0.3 }
+"glow.red" = [0.95, 0.22, 0.12]
+"steel.black" = [0.03, 0.03, 0.03]
+concrete = [0.30, 0.35, 0.40]
+"concrete.floor" = [0.50, 0.51, 0.52]
+"concrete.ceiling" = [0.26, 0.26, 0.25]
 "double_door.lab" = [0.24, 0.20, 0.18]
 iron = [0.10, 0.12, 0.14]
 steel = [0.30, 0.32, 0.34]
-"grating.gate" = { color = [0.62, 0.62, 0.60], tile = [600, 600] }
+"steel.phone" = [0.16, 0.18, 0.20]
+"steel.socket" = [0.30, 0.32, 0.34]
+"grating.gate" = [0.62, 0.62, 0.60]
 
 [lighting]
 ambient = [0.13, 0.14, 0.16]
@@ -51,93 +104,144 @@ span = [2500, 4600]
 top = -3000
 material = "double_door.lab"
 frame = "iron"
+art_picture = "gh-labdoor-5010"   # cam 0: dark brown X-braced leaves, brass pulls
 [[door]]            # XD-R B1 lift gate on the west wall of the landing
 wall = "west"
 span = [26300, 29300]
 top = -3400
 material = "grating.gate"
 frame = "iron"
+art_picture = "gh-liftgate-5010"   # cam 6: diamond grille behind a dark X frame, the XD-R B.1 plate
 
 # Dark pilasters between the wall panels.
 [[object]]
 kind = "box"
-box = [25000, 2214, 25400, 2500]
+box = [25000, 2214, 25400, 2274]
+top = -4000
+material = "iron"
+group = "south_pilasters"
+[[object]]
+kind = "box"
+box = [25000, 4782, 25400, 4842]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [25000, 4556, 25400, 4842]
+box = [20500, 2214, 20900, 2274]
+top = -4000
+material = "iron"
+group = "south_pilasters"
+[[object]]
+kind = "box"
+box = [20500, 4782, 20900, 4842]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [20500, 2214, 20900, 2500]
+box = [16272, 4782, 16672, 4842]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [20500, 4556, 20900, 4842]
+box = [13518, 9000, 13578, 9400]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [16272, 4556, 16672, 4842]
+box = [16212, 9000, 16272, 9400]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [13518, 9000, 13804, 9400]
+box = [13518, 13000, 13578, 13400]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [15986, 9000, 16272, 9400]
-top = -4000
-material = "iron"
-[[object]]
-kind = "box"
-box = [13518, 13000, 13804, 13400]
-top = -4000
-material = "iron"
-[[object]]
-kind = "box"
-box = [15986, 13000, 16272, 13400]
+box = [16212, 13000, 16272, 13400]
 top = -4000
 material = "iron"
 [[object]]          # on the north wall camera 2 looks through: hidden there, where it
 kind = "box"        # would stand free as a black post across the view
-box = [11000, 19136, 11400, 19422]
+box = [11000, 19362, 11400, 19422]
 top = -4000
 material = "iron"
 group = "north_pilaster"
 [[object]]
 kind = "box"
-box = [11000, 16722, 11400, 17008]
+box = [11000, 16722, 11400, 16782]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [6372, 22500, 6658, 22900]
+box = [6372, 22500, 6432, 22900]
 top = -4000
 material = "iron"
 [[object]]
 kind = "box"
-box = [8678, 22500, 8964, 22900]
+box = [8904, 22500, 8964, 22900]
 top = -4000
 material = "iron"
-[[object]]          # big pipe along the west side of the north passage, under the ceiling
-kind = "box"
-box = [6500, 17200, 7000, 27000]
-top = -4000
-bottom = -3500
+# Original camera 4's two pipes follow the east wall, ending near z=20000.
+[[object]]
+kind = "pipe"
+from = [8420, -3750, 20000]
+to = [8420, -3750, 27000]
+radius = 170
+segments = 16
 material = "steel"
+group = "east_pipes"
+[[object]]
+kind = "pipe"
+from = [8790, -3750, 20000]
+to = [8790, -3750, 27000]
+radius = 170
+segments = 16
+material = "steel"
+group = "east_pipes"
 [[object]]          # phone box on the north wall beside the gate
 kind = "box"
-box = [3500, 30250, 4200, 30402]
-top = -1900
-bottom = -1200
+box = [3200, 30290, 3910, 30402]
+top = -2550
+bottom = -1600
 material = "steel"
+[[painting]]          # only the frontal phone face gets its native artwork
+wall = "north"
+line = 30288
+span = [3200, 3910]
+y = [-2550, -1600]
+material = "steel.phone"
+frame = "iron"
+picture = "gh-phone-5010"
+[[painting]]          # adjacent socket, measured from camera 6 x212..224/y100..116
+wall = "north"
+line = 30402
+span = [4000, 4500]
+y = [-2440, -1900]
+material = "steel.socket"
+frame = "iron"
+picture = "gh-socket-5010"
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [3200, 4700]
+y = [-3000, -2660]
+material = "iron"
+rail = false
+[[hide]]          # camera 1 looks through this wall; posts must follow its hide
+camera = 1
+groups = ["south_pilasters"]
 
+[[object]]          # solid southwest corner inside original collision record 7
+kind = "box"
+box = [6372, 10000, 13518, 16722]
+top = -4000
+bottom = 0
+material = "concrete"
+
+[[hide]]            # camera 6 stands among the east wall's pipes: they would fill its top
+camera = 6
+groups = ["east_pipes"]
 [[hide]]            # camera 2 stands north of the cross passage, outside its north wall
 camera = 2
 groups = ["north_pilaster"]
@@ -191,3 +295,53 @@ at = [5500, -3600, 28000]
 color = [1.0, 0.70, 0.66]
 strength = 0.5
 reach = 5000
+
+[[object]]          # the worn white "XD-R / B.1" stencil on the landing's south wall (cams 4-6;
+kind = "wall_band"  # its twin "XD / B.2" is whole in 5030's cam 2). Placed from cam 5 (onz.py).
+wall = "south"
+line = 25848
+span = [3100, 4900]
+y = [-3350, -1500]
+inset = 4
+art = true
+picture = "gh-stencil-5010"   # carries the wall's own lab-wall at the same UVs: no seam round it
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
+picture_mirror = true         # a south wall
+rail = false
+material = "concrete"
+
+[[object]]          # the caged red beacon over the lift gate (cam 6): an arm from the wall,
+kind = "box"        # a dark round base, the red dome, four cage bars and a cap
+box = [2304, 28040, 2400, 28120]
+top = -4040
+bottom = -3990
+material = "steel.black"
+omit = []
+[[object]]
+kind = "lathe"
+at = [2470, 28080]
+segments = 16
+material = "steel.black"
+profile = [[118, -3990], [118, -4030], [104, -4045]]
+[[object]]
+kind = "lathe"
+at = [2470, 28080]
+segments = 16
+material = "glow.red"
+profile = [[88, -4045], [88, -4085], [84, -4125], [72, -4165], [50, -4198], [20, -4218], [0, -4224]]
+[[object]]
+kind = "box"
+box = [2364, 28074, 2376, 28086]
+top = -4236
+bottom = -4045
+material = "steel.black"
+omit = []
+boxes = [[2564, 28074, 2576, 28086, -4236, -4045], [2464, 27974, 2476, 27986, -4236, -4045], [2464, 28174, 2476, 28186, -4236, -4045]]
+[[object]]
+kind = "box"
+box = [2364, 28074, 2576, 28086]
+top = -4248
+bottom = -4236
+material = "steel.black"
+omit = []
+boxes = [[2464, 27974, 2476, 28186, -4248, -4236]]

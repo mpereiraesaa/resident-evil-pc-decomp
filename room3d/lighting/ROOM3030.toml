@@ -1,0 +1,147 @@
+# Heliport: cloudy open night sky, no invented roof lamps.
+inherit = "_MANSION"
+source = "ROOM3030"
+ambient = [0.11, 0.125, 0.13]
+exposure = 1.45
+fog = [0.000001, 0.035, 0.045, 0.055, 0.0]
+effects = [0.0, 0.0]
+
+[[light]]
+ref = "cloud.sky.0"
+kind = "sky"
+at = [22429.910575, -45000, 16000.0]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.1"
+kind = "sky"
+at = [7787.973091, -45000, 23522.889341500002]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.2"
+kind = "sky"
+at = [17256.9823405, -45000, 1677.3345565000018]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.3"
+kind = "sky"
+at = [26350.72803325, -45000, 29500.69180375]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.4"
+kind = "sky"
+at = [-2994.8589575000005, -45000, 12640.07690575]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.5"
+kind = "sky"
+at = [33993.58860025, -45000, 4553.951805250001]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.6"
+kind = "sky"
+at = [9981.49675525, -45000, 38388.53208025]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.7"
+kind = "sky"
+at = [4522.0615975, -45000, -6100.071946249998]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.8"
+kind = "sky"
+at = [40902.535186, -45000, 25094.36590975]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.9"
+kind = "sky"
+at = [-9906.9383165, -45000, 26694.007531]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.10"
+kind = "sky"
+at = [28488.85617325, -45000, -10687.96023425]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "cloud.sky.11"
+kind = "sky"
+at = [25228.94704225, -45000, 45423.33744625]
+color = [0.60, 0.68, 0.73]
+range = 100000
+intensity = 1.7
+radius = 125
+flicker = 0
+
+[[light]]
+ref = "alarm.red"
+kind = "fixture"
+at = [8310, -3275, 7700]
+color = [1, 0.035, 0.015]
+range = 700
+intensity = 0.4
+radius = 55
+flicker = 0
+
+[[light]]
+ref = "call.panel"
+kind = "fixture"
+at = [8140, -2380, 7700]
+color = [0.6, 0.75, 0.7]
+range = 500
+intensity = 0.2
+radius = 55
+flicker = 0

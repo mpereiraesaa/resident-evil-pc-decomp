@@ -7,6 +7,38 @@
 room = "ROOM3080"
 title = "Branched passage"
 seed = 3080
+# Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
+# materials matched to the HD art (cams 0-5): dry-stacked yellow-olive
+# stone, broken slab floor, studded wooden doors, a mahogany plaque.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]
+material = "rock.cave"
+texture = "cave-stack-v2"
+tile = 4600
+gain = 1.25
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
+material = "rock.floor"
+texture = "cave-floor"
+tile = 3800
+gain = 1.35
+[[exemplar]]
+material = "stone"
+texture = "cave-stack-v2"
+tile = 4600
+gain = 1.0
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings (cams 0, 3, 4, 5)
+material = "door.red"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # lantern fittings
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
@@ -19,11 +51,10 @@ trim = "stone"
 cell = 800
 
 [materials]
-"rock.cave" = { color = [0.42, 0.40, 0.22], tile = [2200, 2200], slabs = 60, moss = 1.0 }
-"rock.floor" = { color = [0.46, 0.44, 0.24], tile = [1800, 1800], slabs = 60, moss = 1.0 }
+"rock.cave" = [0.42, 0.40, 0.22]
+"rock.floor" = [0.46, 0.44, 0.24]
 stone = [0.46, 0.46, 0.30]
 "door.red" = [0.46, 0.14, 0.12]
-"panel.red" = [0.46, 0.16, 0.12]
 wood = [0.26, 0.14, 0.10]
 
 [lighting]
@@ -43,105 +74,224 @@ span = [15350, 17900]
 bottom = -800
 top = -4200
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]            # east pocket end, raised sill
 wall = "east"
 span = [26750, 28600]
 bottom = -750
 top = -3950
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]            # south-east door
 wall = "east"
 span = [2800, 4450]
 top = -3800
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
 # rubble thresholds under the raised doors
 [[object]]
 kind = "box"
-box = [1800, 15000, 2500, 18200]
+box = [1800, 15000, 2100, 18200]   # the raised sill under the west door: no deeper than the
+                                     # player can stand from the wall (collision x 1800, body ~440)
 top = -800
 material = "rock.floor"
 omit = ["bottom", "west"]
 [[object]]
 kind = "box"
-box = [12500, 26400, 13194, 28950]
+box = [12894, 26400, 13194, 28950]  # likewise under the east pocket door
 top = -750
 material = "rock.floor"
 omit = ["bottom", "east"]
 
-[[painting]]        # red plaque on the branch's north wall
-wall = "north"
-line = 18594
-span = [5150, 6100]
-y = [-2600, -1850]
-material = "panel.red"
-frame = "iron"
+[[object]]          # the plaque on the branch's north wall: a red-brown board
+kind = "box"
+box = [5150, 18524, 6100, 18594]
+top = -2600
+bottom = -1850
+material = "door.red"
+omit = ["north"]
 
 # lanterns (triangulated from camera pairs 4/5, 2/3 and 0/1): a glowing
 # glass body under an iron cap, each a point light
-[[object]]
-kind = "cylinder"
+[[object]]          # a caged hurricane lantern on a wall bracket (the originals' lanterns)
+kind = "lathe"
 at = [11400, 6200]
-radius = 150
-top = -4650
-bottom = -4200
+profile = [[0, -4200], [90, -4201], [130, -4312], [150, -4448], [125, -4582], [70, -4649], [0, -4650]]
 material = "glow"
-segments = 8
+segments = 24
 [[object]]
-kind = "cylinder"
+kind = "lathe"
 at = [11400, 6200]
-radius = 190
-top = -4750
-bottom = -4650
+profile = [[0, -4650], [175, -4651], [175, -4710], [120, -4760], [40, -4800], [40, -4880], [0, -4881]]
 material = "iron"
-segments = 8
+segments = 24
+[[object]]
+kind = "lathe"
+at = [11400, 6200]
+profile = [[0, -4110], [150, -4111], [160, -4160], [120, -4199], [0, -4200]]
+material = "iron"
+segments = 24
+[[object]]
+kind = "pipe"
+from = [11510, -4160, 6310]
+to = [11510, -4690, 6310]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [11290, -4160, 6310]
+to = [11290, -4690, 6310]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [11290, -4160, 6090]
+to = [11290, -4690, 6090]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [11510, -4160, 6090]
+to = [11510, -4690, 6090]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]          # its bracket to the wall
+kind = "pipe"
+from = [11400, -4850, 6200]
+via = [[11487, -4910, 6200]]
+to = [11574, -4910, 6200]
+radius = 25
+segments = 16
+material = "iron"
 [[light]]
 at = [11400, -4450, 6200]
 color = [1.0, 0.92, 0.65]
 strength = 1.0
 reach = 6000
-[[object]]
-kind = "cylinder"
+[[object]]          # a caged hurricane lantern on a wall bracket (the originals' lanterns)
+kind = "lathe"
 at = [12334, 29420]
-radius = 150
-top = -4560
-bottom = -4110
+profile = [[0, -4110], [90, -4111], [130, -4222], [150, -4358], [125, -4492], [70, -4559], [0, -4560]]
 material = "glow"
-segments = 8
+segments = 24
 [[object]]
-kind = "cylinder"
+kind = "lathe"
 at = [12334, 29420]
-radius = 190
-top = -4660
-bottom = -4560
+profile = [[0, -4560], [175, -4561], [175, -4620], [120, -4670], [40, -4710], [40, -4790], [0, -4791]]
 material = "iron"
-segments = 8
+segments = 24
+[[object]]
+kind = "lathe"
+at = [12334, 29420]
+profile = [[0, -4020], [150, -4021], [160, -4070], [120, -4109], [0, -4110]]
+material = "iron"
+segments = 24
+[[object]]
+kind = "pipe"
+from = [12444, -4070, 29530]
+to = [12444, -4600, 29530]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [12224, -4070, 29530]
+to = [12224, -4600, 29530]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [12224, -4070, 29310]
+to = [12224, -4600, 29310]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [12444, -4070, 29310]
+to = [12444, -4600, 29310]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]          # its bracket to the wall
+kind = "pipe"
+from = [12334, -4760, 29420]
+via = [[12334, -4820, 29534]]
+to = [12334, -4820, 29648]
+radius = 25
+segments = 16
+material = "iron"
 [[light]]
 at = [12334, -4360, 29420]
 color = [1.0, 0.92, 0.65]
 strength = 1.0
 reach = 6000
-[[object]]
-kind = "cylinder"
+[[object]]          # a caged hurricane lantern on a wall bracket (the originals' lanterns)
+kind = "lathe"
 at = [6376, 18420]
-radius = 150
-top = -4650
-bottom = -4200
+profile = [[0, -4200], [90, -4201], [130, -4312], [150, -4448], [125, -4582], [70, -4649], [0, -4650]]
 material = "glow"
-segments = 8
+segments = 24
 [[object]]
-kind = "cylinder"
+kind = "lathe"
 at = [6376, 18420]
-radius = 190
-top = -4750
-bottom = -4650
+profile = [[0, -4650], [175, -4651], [175, -4710], [120, -4760], [40, -4800], [40, -4880], [0, -4881]]
 material = "iron"
-segments = 8
+segments = 24
+[[object]]
+kind = "lathe"
+at = [6376, 18420]
+profile = [[0, -4110], [150, -4111], [160, -4160], [120, -4199], [0, -4200]]
+material = "iron"
+segments = 24
+[[object]]
+kind = "pipe"
+from = [6486, -4160, 18530]
+to = [6486, -4690, 18530]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [6266, -4160, 18530]
+to = [6266, -4690, 18530]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [6266, -4160, 18310]
+to = [6266, -4690, 18310]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [6486, -4160, 18310]
+to = [6486, -4690, 18310]
+radius = 12
+segments = 16
+material = "iron"
+[[object]]          # its bracket to the wall
+kind = "pipe"
+from = [6376, -4850, 18420]
+via = [[6376, -4910, 18507]]
+to = [6376, -4910, 18594]
+radius = 25
+segments = 16
+material = "iron"
 [[light]]
 at = [6376, -4450, 18420]
 color = [1.0, 0.92, 0.65]
 strength = 1.0
 reach = 6000
+

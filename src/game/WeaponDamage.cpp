@@ -1,3 +1,4 @@
+#include "ModernAim.h"
 // WeaponDamage.cpp — Real-time weapon hit detection and damage application
 // apply_weapon_damage @ 0x0043c020
 // Called each frame when the player fires a weapon. Iterates all active
@@ -15,6 +16,9 @@ extern int g_scaled_down_dist;  // holds weapon_id - 1 during hit detection
 extern unsigned int g_entity_bkp;   // 0x00be0df4 - shared scratch (health snapshot)
 
 // ---- Forward declarations (post-hit callbacks + reactions, defined at the end) ----
+#include "HitReaction.h"
+#include "ModernFx.h"
+extern bool g_modernFxSuppressBillboards;               // PlayerAnimations.cpp (port)
 static void weapon_post_hit_knife(Entity* enemy);      // 0x0043c290
 static void weapon_post_hit_reaction(Entity* enemy);   // 0x0043c350
 static void weapon_post_hit_shotgun(Entity* enemy);    // 0x0043c370
@@ -23,6 +27,11 @@ static void weapon_post_hit_blood2(Entity* enemy);     // 0x0043c770
 static void weapon_post_hit_sparks(Entity* enemy);     // 0x0043ca30
 static void weapon_post_hit_blood3(Entity* enemy);     // 0x0043cc90
 static void enemy_hit_reaction_zombie(Entity* enemy);  // 0x0043d060
+// Port addition: set around the post-hit callback for a precise (crosshair)
+// shot - 1 it struck the head, 0 elsewhere; -1 no precise hit point (classic
+// aim keeps the original rule).
+static int s_preciseHeadHit = -1;
+
 static void enemy_hit_reaction_basic(Entity* enemy);   // 0x0043d2c0
 static void enemy_hit_reaction_head(Entity* enemy);    // 0x0043d300
 static void enemy_hit_reaction_blood(Entity* enemy);   // 0x0043d3a0
@@ -314,7 +323,11 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     unsigned char activeIdx[32];
     unsigned char enemyCount = g_enemy_count;
 
-    if (enemyCount == 0) return 0;
+    if (enemyCount == 0) {
+        // Port addition: the round still strikes the room (ModernAim.h).
+        if (weapon_id != 1) ModernAim_EmptyRoomShot(weapon_id);
+        return 0;
+    }
 
     // First pass: collect indices of all active enemies (reverse order)
     {
@@ -354,9 +367,12 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
 
     Entity* enemy = NULL;
 
+    const bool modern = (ModernAim_Active() || ModernAim_HasDamageOverride() || ModernAim_HasShotgunBlast(weapon_id)) && weaponAdj != 0;
+    if (modern) enemy = ModernAim_SelectTarget(weapon_id);
+
     // Second pass: check each active enemy for weapon hit
     unsigned char idx = enemyCount;
-    while (idx != 0) {
+    while (!modern && idx != 0) {
         idx--;
         Entity* candidate = &g_EnemiesList[activeIdx[0]];
 
@@ -372,7 +388,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         activeIdx[0] = activeIdx[idx];
     }
 
-    if (enemy == NULL || (check_weapon_line_of_sight((VECTOR*)enemy->scaMatrixData.localMatrix.t) && weaponAdj < 5)) {
+    if (enemy == NULL || (modern && enemy->hit_state != 0) || (!modern && check_weapon_line_of_sight((VECTOR*)enemy->scaMatrixData.localMatrix.t) && weaponAdj < 5)) {
         return 0;
     }
 
@@ -419,17 +435,49 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         damage = g_weaponHitRecordsSecondRun[tableIdx].dmg;    // second-playthrough damage @ +0
     }
 
+    // Port addition (HitReaction.h): where the shot landed sets the damage
+    // and decides between an original reaction and a flinch; ModernFx blood
+    // replaces the original blood billboards of the post-hit callbacks.
+    HitShot shot = {};
+    const bool hitFeel = HitReaction_Enabled();
+    bool react = true;
+    if (hitFeel) {
+        if (!(modern && ModernAim_LastShot(enemy, &shot)))
+            HitReaction_ClassicShot(enemy, weaponAdj, &shot);
+        unsigned char aimFlags = g_playerEntityPointer.flags & 0xE0;
+        react = HitReaction_Decide(enemy, weaponAdj, shot, &damage, &aimFlags);
+        g_playerEntityPointer.flags = (unsigned char)((g_playerEntityPointer.flags & 0x1F) | aimFlags);
+    }
+
     enemy->health -= damage;
 
     if ((g_playerEntityPointer.flags & 0xE0) != 0x20) {
         hitState += (g_playerEntityPointer.flags >> 5);
     }
     hitState |= (unsigned char)(hitStateBase << 3);
+    const unsigned char hitStateBefore = enemy->hit_state;
     enemy->hit_state = hitState;
 
     typedef void (*postHitFn)(Entity* ent);
     postHitFn postHit = (postHitFn)PTR_post_hit_callbacks[weaponAdj];
+    // Acid rounds keep their spark callback until ModernFx sparks replace it.
+    g_modernFxSuppressBillboards = hitFeel && ModernFx::Enabled() && weaponAdj != 7;
+    s_preciseHeadHit = hitFeel && shot.valid && shot.precise ? (HitReaction_IsHeadShot(enemy, shot) ? 1 : 0) : -1;
     postHit(enemy);
+    s_preciseHeadHit = -1;
+    g_modernFxSuppressBillboards = false;
+
+    if (hitFeel) {
+        const bool headExploded = enemy->health == -300;
+        if (!react && enemy->health >= 0) {
+            // A flinch: the damage stands, the enemy carries on with what it
+            // was doing (no reaction state, AI untouched).
+            enemy->hit_state = hitStateBefore;
+            HitReaction_Impact(enemy, weaponAdj, shot, false, headExploded);
+            return 1;
+        }
+        HitReaction_Impact(enemy, weaponAdj, shot, true, headExploded);
+    }
 
     enemy->state = 3;
     enemy->ignore_player_flag = 0;
@@ -444,6 +492,18 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     }
 
     return 1;
+}
+
+// Port addition (PlayBot.cpp): the state a fatal handgun shot leaves an enemy
+// in, so its own death routine runs with its flags, drops and events.
+void KillEnemyAsShot(Entity* enemy)
+{
+    enemy->health = -1;
+    enemy->hit_state = (unsigned char)(g_weaponHitRecordsFirstRun[1 + enemy->id * 10].hit | (2 << 3));
+    enemy->state = 3;
+    enemy->ignore_player_flag = 0;
+    enemy->action_behavior = 0;
+    enemy->action_state = 0;
 }
 
 // ============================================================================
@@ -1179,11 +1239,17 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
         && g_stageId == STAGE_MANSION_RETURN_2F && g_roomId == ROOM_MANSION_KITCHEN;
 
     if (g_weaponHitEnemyType != ENEMY_CERBERUS) {
-        if ((((g_scaled_down_dist == 2 && g_playerDisplacement < 3000)
-              && (g_playerEntityPointer.flags & 0xC0) != 0)
-             || ((g_scaled_down_dist == 3 || g_scaled_down_dist == 4)
-                 && (g_playerEntityPointer.flags & 0x40) != 0))
-            && !dcHeadExplodeSuppressed) {
+        bool blowHead = ((g_scaled_down_dist == 2 && g_playerDisplacement < 3000)
+                         && (g_playerEntityPointer.flags & 0xC0) != 0)
+                        || ((g_scaled_down_dist == 3 || g_scaled_down_dist == 4)
+                            && (g_playerEntityPointer.flags & 0x40) != 0);
+        // Port addition: a precise shot blows the head off only when it hit
+        // the head (the same weapons and point-blank range as the original).
+        if (s_preciseHeadHit >= 0)
+            blowHead = s_preciseHeadHit == 1 &&
+                       ((g_scaled_down_dist == 2 && g_playerDisplacement < 3000) ||
+                        g_scaled_down_dist == 3 || g_scaled_down_dist == 4);
+        if (blowHead && !dcHeadExplodeSuppressed) {
             enemy->health = -300;    // instant kill
             // 0x0043d0c5-0x0043d10c: the original swaps ENTITY to the hit enemy
             // for these three calls and restores it before the billboards.

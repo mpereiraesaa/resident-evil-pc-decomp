@@ -1,0 +1,16 @@
+# Lower library on the return visit: the two frosted-globe pendants, the east
+# sconce and the desk's table lamp of its reading. The original art keeps the
+# stacks dark: warm yellow light on the tiles and the green ceiling, near-black
+# between the cases.
+inherit = "_MANSION"
+source = "ROOM7170"
+ambient = [0.100, 0.088, 0.054]
+fixture_intensity = 5.0
+exposure = 1.65
+fog = [0.000003, 0.040, 0.036, 0.024, 0]
+effects = [0, 0.002]
+fixture_flicker = 0.008
+tint = [1.0, 0.86, 0.50]
+
+[kind.chandelier]
+flicker = 0

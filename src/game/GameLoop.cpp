@@ -1,3 +1,6 @@
+#include "ModernStairs.h"
+#include "ModernGameplayTest.h"
+#include "ModernAim.h"
 // GameLoop.cpp - Main gameplay loop (game_loop at 0x00480b30)
 // Decompiled from Ghidra with original addresses.
 //
@@ -14,6 +17,7 @@
 // Called by: game_start (0x00480710)
 // ============================================================================
 #include "../Globals.h"
+#include "Profile.h"
 #include "../marni/MarniInput.h"
 #include <cstdio>
 #include <cstdlib>
@@ -23,7 +27,10 @@
 #include "../system/AssetPath.h"
 
 extern bool Room3D_SuppressRoomMasks(void);  // Room3D.cpp
+extern void Room3D_LightingTick(void); // Port-only lighting animation clock
 extern void ModernCamera_Update(void);        // ModernCamera.cpp
+extern void QaMode_Update(void);              // QaMode.cpp
+extern void QaReport_Update(void);            // QaReport.cpp: Create+R3 / F12 bug reports
 
 // Forward declarations for functions only used within game_loop
 extern void FUN_00473f10(int* baseAddr, unsigned int bitIndex);
@@ -81,6 +88,13 @@ int game_loop(void)
         if (hasFlag == 0) {
             g_fading_counter = 0xE800;
         }
+
+        // Port addition: with the door animation skipped and the next room
+        // already loaded, the fade-out asked for by the door has not run a
+        // tick yet. main_loop would finish it over this fade-in and leave the
+        // fade at 0 instead of below it, and the next menu that waits for its
+        // own fade-in (a pickup, the item box) would wait forever.
+        g_main_state_flags &= ~MSF_FADE_ACTIVE;
 
         fade_update();
 
@@ -219,7 +233,16 @@ LAB_00480d7c:
                 }
                 // Port addition: the modern follow camera replaces the fixed
                 // camera for this tick when the room has a Room3D mesh.
-                ModernCamera_Update();
+                ModernGameplayTest_Update();
+                {
+                    ProfileScope scope(PROFILE_CAMERA);
+                    Room3D_LightingTick();
+                    ModernCamera_Update();
+                    // Port addition: the RE1_QA play-test autopilot.
+                    QaMode_Update();
+                    // Port addition: tester bug reports (diagnostic_files/).
+                    QaReport_Update();
+                }
 
                 // 0x00480de8-0x00480e89: Menu button detection
                 WORD savedMsgFlags = g_message_flags;
@@ -298,7 +321,8 @@ LAB_00480e89:
                 // Debug menu open: pause entity/enemy updates while it is up.
                 // g_debugMenuOpen stays 0 while debug features are disabled.
                 if (g_debugMenuOpen == 0) {
-                    update_entities();
+                    ModernAim_PrepareInput();
+                    if (!ModernGameplayTest_FreezeEnemies()) update_entities();
                 }
 
                 if (((g_playerEntity.zoneFlags & 0x20) != 0) ||
@@ -312,6 +336,8 @@ LAB_00480e89:
                 update_player_anim();
                 g_main_state_flags2 &= ~MSF2_EFFECT_ZONE;
                 update_player_position(&g_playerEntity, 1);
+                ModernStairs_Update();
+                Bgm_RetireTick();
 
                 // 0x00480ecf-0x00480f70: Screen effects, room objects, entity
                 // and player rendering, 2D effects and room sprites.
@@ -351,9 +377,12 @@ LAB_00480e89:
                     ENTITY = (Entity*)&g_playerEntity;
                     EntityComputeJointWorldMatrices(g_playerEntity.unk_ca);
                     EntityApplyLookAtRotation();
+                    ModernAim_ApplyPose();
                     if (g_dwEntityRenderEnabled != 0) {
                         render_entity((Entity*)&g_playerEntity);
                     }
+
+                    ModernAim_DrawReticle();
 
                     // 0x00480f6e-0x00480f70: 2D effects and room sprites
                     update_2d_effects();
@@ -508,7 +537,9 @@ switchD_00480ff4_caseD_2:
             g_int_008f8898 = (int)(short)g_SpecialRoomLightState;
             set_fading(2, 0xC00);
         } else {
-            set_fading(2, 0x600);
+            // Port addition: automatic door bypass uses a short loading cut
+            // (four fade ticks) rather than the animation's slower lead-in.
+            set_fading(2, g_bSkipDoorAnimations ? 0x2000 : 0x600);
             g_int_008f8898 = -1;
         }
 

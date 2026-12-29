@@ -1,0 +1,7 @@
+[
+  {"command": "control"},
+  {"command": "player 5000 0 10000 0"},
+  {"keys": [[86, 100, 6500], [38, 150, 6400]], "after": 0.2},
+  {"command": "inspect", "current": true, "after": 7},
+  {"command": "capture", "current": true, "after": 0.2}
+]

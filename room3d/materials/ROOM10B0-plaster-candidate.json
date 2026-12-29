@@ -1,0 +1,234 @@
+{
+  "status": "adopted_in_owned_readings_and_isolated_QA_not_installed",
+  "material": "plaster",
+  "rooms": [
+    "ROOM10B0",
+    "ROOM2070",
+    "ROOM60B0",
+    "ROOM7070"
+  ],
+  "generator": "built-in image_gen; local Real-ESRGAN upscale through make_texture.py gpu.lock",
+  "reference": {
+    "room": "ROOM10B0",
+    "camera": 1,
+    "crop": [
+      430,
+      390,
+      535,
+      525
+    ],
+    "path": "build/texgen/refs/codex-10b0-plaster-source1.png"
+  },
+  "prompt": "Use case: photorealistic-natural. Asset type: seamless diffuse albedo material tile for a faithful 3D reconstruction of the Resident Evil mansion stairwell. Reference image role: only surface colour and plaster texture reference, not a composition to copy. Generate one square 1024x1024 tile of aged warm ochre tan lime plaster matching the reference: fine chalky mineral grain, subtle uneven hand-trowelled mottling, restrained irregular cloudy brown patina, matte finish. Natural fine surface detail suitable for a player standing near a wall. Uniform neutral diffuse illumination across the complete tile, no baked lamp glow, no directional shadows, no vignetting, no gradient. Seamlessly periodic in both axes, edge-to-edge repeatable without obvious repeated motifs. Flat orthographic material scan filling the entire image. Preserve the reference's warm muted tan hue; no cream-white repaint, no orange saturation boost. No cracks, bricks, joints, panels, moulding, architecture, objects, text, borders or watermark.",
+  "candidate": {
+    "candidate": "build/texgen/candidates/codex-10b0-plaster-a.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "reference_mean_rgb": [
+      197.42285714285714,
+      131.59816578483245,
+      67.99499118165785
+    ],
+    "candidate_mean_rgb": [
+      200.00763998585705,
+      130.86287834273227,
+      60.1507450480631
+    ],
+    "seam_mae_x": 5.355396065922382,
+    "seam_mae_y": 6.814194577352472,
+    "interior_neighbor_mae_x": 4.639877372456025,
+    "interior_neighbor_mae_y": 5.069859556628154,
+    "sha256": "54e2198063056c79cc556a56c9403b1edcb01bf9e258367351d46af6aff6abdd"
+  },
+  "upscale": {
+    "path": "build/qa/material-support-codex/plaster-a-4k.png",
+    "sha256": "e027046b2991375fe97eb39c8e1930617c03123414348d6807889c78ca2f6b9b",
+    "size": [
+      4096,
+      4096
+    ]
+  },
+  "trial": {
+    "scope": {
+      "room10b0": {
+        "geometry_uv_colours_exact_v50": true,
+        "other42maps_exact_v50": true,
+        "changed_map": "plaster",
+        "new_sha256": "0b47b337d20d0efbc23d9d5262e8f567fa9856088835faaf52837f9a13e8eae9"
+      },
+      "room2070": {
+        "geometry_uv_colours_exact_v50": true,
+        "other42maps_exact_v50": true,
+        "changed_map": "plaster",
+        "new_sha256": "0b47b337d20d0efbc23d9d5262e8f567fa9856088835faaf52837f9a13e8eae9"
+      }
+    },
+    "exemplar": {
+      "material": "plaster",
+      "room": "ROOM10B0",
+      "camera": 1,
+      "at": [
+        2200,
+        -3000,
+        20232
+      ],
+      "a": [
+        4000,
+        -3000,
+        20232
+      ],
+      "b": [
+        2200,
+        -4800,
+        20232
+      ],
+      "side": 1800,
+      "contrast": 0.55,
+      "texture": "plaster-a-4k",
+      "tile": 3600
+    },
+    "fixed_images_reviewed": 11,
+    "free_images_reviewed": 2,
+    "original_HD_cameras_reviewed": 11,
+    "sample_comparison": {
+      "all_samples": 58,
+      "all_baseline_mae": 12.793333333333333,
+      "all_candidate_mae": 13.066896551724138,
+      "changed_samples": 23,
+      "changed_baseline_mae": 12.676521739130433,
+      "changed_candidate_mae": 13.366376811594206,
+      "limits": "Historical source pixel samples only; not an untouched evaluation or a room quality score."
+    },
+    "path": "build/qa/material-support-codex/plaster-trial-a/proof.json"
+  },
+  "rejected_variant_B": {
+    "path": "build/texgen/candidates/codex-10b0-plaster-b.png",
+    "reason": "Colour edit became grey/desaturated and changed fine grain; not upscaled or used."
+  },
+  "native": {
+    "status": "terminal",
+    "exit_code": 0,
+    "review": "build/qa/material-support-codex/plaster-native-a2-review.json",
+    "frames_directly_reviewed": 8,
+    "rooms_tested": 4,
+    "actual_actor": "Chris: player0, char10.emd, xxx0 meshes",
+    "placement": "nearby placement at first stop, 36-tick QaMode walk to second",
+    "limits": "Component inspection only. No Jill, normal-input/full-width/body/foot-contact or whole-room acceptance. FAudio startup exception logged; gameplay continued."
+  },
+  "limits": [
+    "Owned readings and isolated QA exports use this material; the play folder and primary shared QA-all export remain unchanged.",
+    "The warm candidate is about 8 sRGB blue levels below the source crop; changed historical pixel samples have MAE 13.37 versus baseline 12.68. Fine surface detail improves, but no source-fit improvement is claimed.",
+    "Only lower plaster is changed; the existing upper plaster map is retained.",
+    "Material tiling has been inspected 2x2; coarse mottling still repeats at the existing 3600-unit period.",
+    "The existing room geometry, object finish, missing art and clearance defects remain open."
+  ],
+  "library": {
+    "path": "build/texgen/library/10b0-plaster-tan-v1.png",
+    "sha256": "e027046b2991375fe97eb39c8e1930617c03123414348d6807889c78ca2f6b9b",
+    "size": [
+      4096,
+      4096
+    ]
+  },
+  "adoption_proof": {
+    "rooms": [
+      {
+        "room": "room10b0",
+        "faces": 41588,
+        "geometry_uv_rgb_exact_v50": true,
+        "changed_map": "plaster",
+        "all_other42maps_exact_v50": true,
+        "qa_build_and_mods_equal": true,
+        "mesh_sha256": "af196a536394639e5818dae2b28fd7ffe8157274a9980673911b2e86110b36a2",
+        "old_mesh_sha256": "af196a536394639e5818dae2b28fd7ffe8157274a9980673911b2e86110b36a2",
+        "mesh_bytes_exact_v50": true
+      },
+      {
+        "room": "room2070",
+        "faces": 41588,
+        "geometry_uv_rgb_exact_v50": true,
+        "changed_map": "plaster",
+        "all_other42maps_exact_v50": true,
+        "qa_build_and_mods_equal": true,
+        "mesh_sha256": "ddadbd054d41a63145c96168205e002c8704d4023c53a8c8e4bcf51561823663",
+        "old_mesh_sha256": "ddadbd054d41a63145c96168205e002c8704d4023c53a8c8e4bcf51561823663",
+        "mesh_bytes_exact_v50": true
+      },
+      {
+        "room": "room60b0",
+        "faces": 41588,
+        "geometry_uv_rgb_exact_v50": true,
+        "changed_map": "plaster",
+        "all_other42maps_exact_v50": true,
+        "qa_build_and_mods_equal": true,
+        "mesh_sha256": "92d6de355e80455f06b92b43a86e4c5682f294379410c1c99c7a238bde965201",
+        "old_mesh_sha256": "92d6de355e80455f06b92b43a86e4c5682f294379410c1c99c7a238bde965201",
+        "mesh_bytes_exact_v50": true
+      },
+      {
+        "room": "room7070",
+        "faces": 41588,
+        "geometry_uv_rgb_exact_v50": true,
+        "changed_map": "plaster",
+        "all_other42maps_exact_v50": true,
+        "qa_build_and_mods_equal": true,
+        "mesh_sha256": "3b4f710c8b89168283c6014d8b8d236bf6855674d4b3b4cc92038b0c501954ab",
+        "old_mesh_sha256": "3b4f710c8b89168283c6014d8b8d236bf6855674d4b3b4cc92038b0c501954ab",
+        "mesh_bytes_exact_v50": true
+      }
+    ],
+    "all_four_physical_models_identical_after6800shift": true,
+    "eight_navigation_profiles_bound_to_both_meshes": true,
+    "all_routes_exact_v50": true,
+    "plaster_sha256": "0b47b337d20d0efbc23d9d5262e8f567fa9856088835faaf52837f9a13e8eae9",
+    "limits": "QA data adoption only. No play-folder install. New helper/runtime shared changes not included. Whole-room manual acceptance remains open."
+  },
+  "validation": {
+    "focused_tests": 145,
+    "return_sync": "passed",
+    "platform_boundary": "passed",
+    "runtime": "current-main mip/aniso code tested in private native session",
+    "full_room_gate": "not rerun; v50 manual acceptance still open",
+    "paint_audits": {
+      "status": "terminal",
+      "rooms": [
+        {
+          "room": "room10b0",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room10b0/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        },
+        {
+          "room": "room2070",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room2070/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        },
+        {
+          "room": "room60b0",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room60b0/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        },
+        {
+          "room": "room7070",
+          "objects": 122,
+          "failures": 0,
+          "exit_code": 0,
+          "report": "build/qa/material-support-codex/adopted-a-paint/room7070/paint.json",
+          "sha256": "84d5086f7c450a345690213639c47f2ed4280a82c06ef8a0bbb06383f61b8106"
+        }
+      ],
+      "limits": "Automated paint checks only; manual room acceptance remains open."
+    }
+  },
+  "historical_scope": "Lower-only baseline at 5d1d054, audited at 61820ff. Current upper adoption is documented in ROOM10B0-upper-plaster.json."
+}

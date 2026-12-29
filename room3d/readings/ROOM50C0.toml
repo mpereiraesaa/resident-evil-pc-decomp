@@ -7,12 +7,90 @@
 # south wall; at the north end the corridor opens east to the mesh lift gate
 # (XD-R B.3) with the big B.3 stencil on the north wall. Green floor lines.
 # Visible walls from floor picks along the skirtings sit 300-600 units off the
-# collision blocks (the lift gate ~800 behind block 1). Floor lettering and
-# the B.3 stencil are not modelled. Cams 3/7 and 2/6 are the same views
-# (lift lit / unlit).
+# collision blocks (the lift gate ~800 behind block 1). Cams 3/7 and 2/6
+# are the same views (lift lit / unlit).
 room = "ROOM50C0"
 title = "Lab B3 elevator entry"
 seed = 5120
+
+# Materials first (build/qa-kit/GAME_GOAL.md): the dark blue-green streaked
+# plaster of the B3 passages (lab-wall-teal), grey concrete floor with dark
+# cracks (lab-floor-cool), a black ceiling, a pale olive skirting line. Pictures
+# (build/texgen/room50c0.py): the floor stencils in the USA original's wording
+# (POWER HOUSE, (E), OPERATING ROOM; the HD pack's are Spanish) and the red
+# lightning shield, each on this floor's own texture; the XD-R B.3 lift gate
+# (cam 7) and the B.3 wall stencil (cams 2, 3) rectified.
+static_paint = true
+static_gain = 1.8
+door_art = true      # the leaves show the art's own light (lit by the room at
+                     # door_light = 1.0 they read a quarter of RC50C0's brightness)
+[[exemplar]]        # walls: dark blue-green plaster, streaked (cams 0-7)
+material = "concrete"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.30
+contrast = 0.9
+[[exemplar]]        # the floor: grey concrete, dark cracks (cams 0-7)
+material = "concrete.floor"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.52         # lighter, as RC50C2 (Codex)
+contrast = 1.0
+[[exemplar]]        # the ceiling, black
+material = "concrete.ceiling"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.08
+[[exemplar]]        # skirting, the black pipe
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the alarm buttons' housings, the sign: red enamel
+material = "enamel.red"
+texture = "velvet-crimson"
+tile = 800
+gain = 1.0
+[[exemplar]]        # the lift alarm's orange housing (cam 3)
+material = "enamel.amber"
+texture = "brass-plain-warm"
+tile = 800
+gain = 1.0
+[[exemplar]]        # the green floor lines
+material = "enamel.green"
+texture = "lab-wall-green"
+tile = 1500
+gain = 0.35
+[[exemplar]]        # the stripes over the power-house door (cams 4, 5)
+material = "stripes.hazard"
+texture = "lab-hazard"
+tile = 600
+gain = 0.9
+[[exemplar]]        # behind the door pictures
+material = "door.lab"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.45
+[[exemplar]]
+material = "double_door.lab"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.55
+[[exemplar]]
+material = "double_door.power"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.55
+[[exemplar]]
+material = "grating"
+texture = "lab-cage-pale"
+tile = 700
+gain = 0.6
 
 [shell]
 floor = 0
@@ -20,14 +98,15 @@ ceiling = -5200
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
+cornice = 0
 skirting = 160
 trim = "iron"
 cell = 900
 
 [materials]
-concrete = { color = [0.22, 0.29, 0.30], stains = 0.6 }
-"concrete.floor" = { color = [0.34, 0.40, 0.41], stains = 0.4 }
-"concrete.ceiling" = { color = [0.06, 0.07, 0.07], stains = 0.2 }
+concrete = [0.22, 0.29, 0.30]
+"concrete.floor" = { color = [0.34, 0.40, 0.41], surface = [0.2, 0.0, 0.02, 0] }
+"concrete.ceiling" = [0.06, 0.07, 0.07]
 "door.lab" = [0.24, 0.26, 0.26]
 "double_door.lab" = [0.30, 0.31, 0.31]
 "double_door.power" = [0.36, 0.34, 0.33]
@@ -37,8 +116,10 @@ wood = [0.50, 0.52, 0.54]
 grating = [0.30, 0.32, 0.32]
 "enamel.red" = [0.62, 0.10, 0.08]
 "enamel.green" = [0.10, 0.24, 0.14]
-"glow.green" = [0.45, 0.85, 0.55]
-"stripes.hazard" = { color = [0.85, 0.70, 0.10], stripe = [0.08, 0.08, 0.08], count = 10 }
+"enamel.amber" = [0.80, 0.42, 0.12]
+"glow.red" = [0.90, 0.14, 0.08]
+"glow.green" = [0.36, 0.62, 0.46]   # the pale green EXIT boxes (cams 2, 3)
+"stripes.hazard" = [0.85, 0.70, 0.10]
 
 [lighting]
 ambient = [0.10, 0.12, 0.12]
@@ -56,33 +137,38 @@ wall = "west"
 span = [16200, 19150]
 top = -3600
 material = "double_door.lab"
-frame = "steel"
+frame = "iron"
+frame_width = 90
 [[door]]            # north wall of the branch, near its west end
 wall = "north"
 span = [3900, 5600]
 top = -3400
 material = "door.lab"
-frame = "steel"
+frame = "iron"
+frame_width = 90
 [[door]]            # east wall of the main corridor
 wall = "east"
 line = 14900
 span = [17900, 19900]
 top = -3400
 material = "door.lab"
-frame = "steel"
+frame = "iron"
+frame_width = 90
 [[door]]            # power-house double door, south end
 wall = "south"
 span = [11200, 14100]
 top = -3700
 material = "double_door.power"
-frame = "steel"
+frame = "iron"
+frame_width = 90
 [[door]]            # mesh lift gate
 wall = "east"
 line = 17500
 span = [25900, 29800]
 top = -4000
 material = "grating"
-frame = "steel"
+frame = "iron"
+art_picture = "gh-gate-50c0"   # cam 3: X-braced frame over the mesh, the XD-R B.3 plate, dark behind (lift absent)
 
 [[object]]          # hazard stripes over the power-house door
 kind = "wall_band"
@@ -98,12 +184,75 @@ span = [12900, 13700]
 y = [-4700, -4300]
 material = "enamel.red"
 rail = false
-[[object]]          # red lightning emblem on the floor before it
+[[object]]          # red lightning shield on the floor before it (cam 5)
+kind = "rug"
+box = [10600, 1850, 14000, 5600]
+picture = "gh-floor-50c0-mark"
+material = "concrete.floor"
+art_light = true
+[[object]]          # POWER HOUSE stencilled on the main corridor's floor at the branch (cams 2, 4)
+kind = "rug"
+box = [11400, 13900, 13200, 15300]
+picture = "gh-floor-50c0-main"
+material = "concrete.floor"
+art_light = true
+[[object]]          # POWER HOUSE, (E), OPERATING ROOM before the branch's west door (cam 0)
+kind = "rug"
+box = [2600, 15950, 3600, 19300]
+picture = "gh-floor-50c0-west"
+material = "concrete.floor"
+art_light = true
+# The lift car arrived and lit behind the gate (cam 7; cam 3 is the same view without it):
+# the gate seen with light through its mesh and the lattice of light on the floor before it,
+# group "lift_lit", shown only in camera 7 (Codex's native pass: cams 3/7 rendered alike).
+[[object]]
 kind = "box"
-box = [11700, 3000, 13900, 5300]
-top = -6
+box = [17470, 25900, 17485, 29800]
+top = -4000
 bottom = 0
-material = "enamel.red"
+material = "grating"
+omit = []
+art_faces = ["west"]
+picture = "gh-gate-50c0-lit"
+group = "lift_lit"
+[[object]]
+kind = "rug"
+box = [13200, 25400, 17460, 30400]
+picture = "gh-floor-50c0-lift"
+material = "concrete.floor"
+art_light = true
+group = "lift_lit"
+[[hide]]
+camera = 0
+groups = ["lift_lit"]
+[[hide]]
+camera = 1
+groups = ["lift_lit"]
+[[hide]]
+camera = 2
+groups = ["lift_lit"]
+[[hide]]
+camera = 3
+groups = ["lift_lit"]
+[[hide]]
+camera = 4
+groups = ["lift_lit"]
+[[hide]]
+camera = 5
+groups = ["lift_lit"]
+[[hide]]
+camera = 6
+groups = ["lift_lit"]
+[[object]]          # the B.3 stencil on the north end wall (cams 2, 3)
+kind = "wall_band"
+wall = "north"
+span = [10900, 15200]
+y = [-4000, -1350]
+material = "concrete"
+rail = false
+art = true
+picture = "gh-b3-50c0"
+art_light = true
 [[object]]          # green floor lines: two along the branch, one down the main corridor
 kind = "box"
 box = [2300, 16350, 12000, 16450]
@@ -122,38 +271,65 @@ box = [12450, 5800, 12550, 15500]
 top = -4
 bottom = 0
 material = "enamel.green"
-[[object]]          # red alarm button, south wall of the branch
-kind = "wall_band"
-wall = "south"
-span = [3700, 4300]
-y = [-2600, -1900]
-material = "enamel.red"
-rail = false
-[[object]]          # alarm box beside the lift gate
-kind = "wall_band"
-wall = "east"
-line = 17500
-span = [25200, 25700]
-y = [-2300, -1800]
-material = "enamel.red"
-rail = false
-[[object]]          # low green exit lamps
-kind = "wall_band"
-wall = "west"
-line = 10300
-span = [12800, 13500]
-y = [-1300, -900]
-material = "glow.green"
-rail = false
+[[object]]          # alarm button, south wall of the branch (cam 0): a pale housing, a domed red button
+kind = "box"
+box = [3700, 15900, 4300, 16020]
+top = -2600
+bottom = -1900
+material = "enamel.amber"   # warm pale orange housing (RC50C0; Codex)
+omit = []
 [[object]]
-kind = "wall_band"
-wall = "north"
-span = [16000, 16700]
-y = [-1300, -900]
+kind = "pipe"
+segments = 16
+from = [4000, -2250, 16020]
+to = [4000, -2250, 16180]
+radius = 140
+material = "glow.red"
+[[object]]          # alarm box beside the lift gate (cam 3): an orange housing, a red button
+kind = "box"
+box = [17380, 25200, 17500, 25700]
+top = -2300
+bottom = -1800
+material = "enamel.amber"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17380, -2050, 25450]
+to = [17260, -2050, 25450]
+radius = 110
+material = "glow.red"
+[[object]]          # low EXIT lamps (cams 3, 4): a pale box standing off the wall, its face lit green
+kind = "box"
+box = [10300, 12800, 10460, 13500]
+top = -1300
+bottom = -900
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [10460, 12860, 10470, 13440]
+top = -1260
+bottom = -940
 material = "glow.green"
-rail = false
+omit = []
+[[object]]
+kind = "box"
+box = [11400, 30240, 12100, 30400]
+top = -1300
+bottom = -900
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [11460, 30230, 12040, 30240]
+top = -1260
+bottom = -940
+material = "glow.green"
+omit = []
 [[object]]          # black pipe dropping from the ceiling onto the west wall
 kind = "pipe"
+segments = 16
 from = [10520, -5200, 13600]
 via = [[10520, -3400, 13000]]
 to = [10520, -3400, 4300]
@@ -161,6 +337,7 @@ radius = 180
 material = "iron"
 [[object]]          # conduit down the wall beside the lift gate
 kind = "pipe"
+segments = 16
 from = [17350, -5200, 25500]
 to = [17350, -2600, 25500]
 radius = 110
@@ -168,6 +345,7 @@ material = "steel"
 
 [[object]]          # round ceiling lamps, two rows down the main corridor
 kind = "cylinder"
+segments = 16
 at = [11600, 6000]
 radius = 250
 top = -5200
@@ -175,6 +353,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [13600, 6000]
 radius = 250
 top = -5200
@@ -182,6 +361,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [11600, 12000]
 radius = 250
 top = -5200
@@ -189,6 +369,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [13600, 12000]
 radius = 250
 top = -5200
@@ -196,6 +377,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [11600, 18000]
 radius = 250
 top = -5200
@@ -203,6 +385,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [13600, 18000]
 radius = 250
 top = -5200
@@ -210,6 +393,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [11600, 23500]
 radius = 250
 top = -5200
@@ -217,6 +401,7 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [13600, 23500]
 radius = 250
 top = -5200
@@ -224,13 +409,15 @@ bottom = -5150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [6000, 17600]
 radius = 250
-top = -5200
-bottom = -5150
+top = -5832         # the branch's ceiling is higher (-5832)
+bottom = -5782
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [14000, 27700]
 radius = 250
 top = -5200

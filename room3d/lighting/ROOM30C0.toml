@@ -1,0 +1,15 @@
+# Black Tiger room, HD RC30C0–4: no visible lamps. Neutral/olive diffuse
+# cave fill reveals old silk and the brown plank doors without adding fixtures.
+# The existing central helper represents diffuse spill, not a physical bulb.
+inherit = "_MANSION"
+source = "ROOM30C0"
+ambient = [0.10, 0.10, 0.076]
+exposure = 1.65
+fog = [0.000001, 0.025, 0.025, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 4.5
+fixture_min_reach = 16000
+fixture_reach_scale = 1.4
+fixture_radius = 45
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]

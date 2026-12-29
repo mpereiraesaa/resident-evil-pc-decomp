@@ -1,0 +1,57 @@
+{
+  "scope": "Actual Windows production-platform clock control only; no native game or room performance claim",
+  "candidate_worktree": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-publication/43-packed-mips",
+  "candidate_branch": "room3d/43-monotonic-profile-clock",
+  "candidate_source_sha256": {
+    "src/game/Profile.cpp": "10caeeca22f6e43b55e7965a44dee878acbc118ac720eabb87db1e1f86a4b353",
+    "src/game/Profile.h": "1c77809d9afd0c0c8b24c014343b3389b27131e04f9f2738e6ec004d58168ab8",
+    "src/platform/platform.h": "e5a521fe299336d767082e9f7a020cced152e6e64c34e491b040bda35e8ee0f7",
+    "src/platform/win32/platform.cpp": "f0ead36e0da03c6791f0792c09bf3853166562620c53889296281bcf8e8802bc",
+    "src/platform/linux/platform.cpp": "37e56ea4125de3d867396560534d63ed0f7b61ec1e14081696e535eee7ccfc12"
+  },
+  "outputs": [
+    "layout direct=48,8,16,4,4,8,16,24,32,8,12,14 globals=48,8,16,4,4,8,16,24,32,8,12,14 match=1",
+    "chrono advertised_steady=1 period_num=1 period_den=1000000000",
+    "fail_observer total=0 sequence=0 nonfinite=0 start_gt_end=0 before_gt_end=0 after_gt_end=0 stored_order=0 min_end_minus_after_ms=0",
+    "clock_extent first_ms=0.001 last_ms=77.1785",
+    "mode=tight attempts=100000 retained=100000 rejected=0 reports=1 raw_reverse=0 raw_equal=17765 rounded_reverse=0 reverse_rounds_equal=0 example_before=0 example_rounded_after=0 example_gap_ms=0 reverse_gap_min_ms=0 reverse_gap_max_ms=0 rounded_positive_min_ms=9.9999999989108801e-05 pointer_bits=32 x87_cw=0x037f",
+    "qpc frequency_hi=0 frequency_lo=10000000 pairs=100000 reverse=0 equal=25821 minimum_positive_lowword_delta=1"
+  ],
+  "profile_log": {
+    "bytes": 523,
+    "sha256": "b07e3773f2153a03483d2a25c6d35f3c4d87db10921ecb7b3c0a976dca82864b",
+    "lines": [
+      "[profile-tick-wall] reason=explicit_completed class=stable_room values=avg/max named_capture=not_observed count=100000 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:1 room:11 game:1 eligible:1 flags:00000000) end=(stage:1 room:11 game:1 eligible:1 flags:00000000) pre_governor_ms=0.000/0.004 governor_render_present_pacing_ms=0.000/0.015 post_governor_tail_ms=0.000/0.010 whole_tick_ms=0.000/0.015 session_class_count=100000 session_count_saturated=0 session_class_max_ms=(0.004,0.015,0.010,0.015)",
+      ""
+    ]
+  },
+  "probe_exe": {
+    "sha256": "6b8a0d5c6bc9ec57d7a20cf1d14bc2975d4c9930e1ebca9e08048fc86fddd665",
+    "bytes": 399060
+  },
+  "implementation": "Actual candidate Profile.cpp and platform/win32/platform.cpp compiled as separate TUs, no copied counter; actual debug/env functions, harness supplies only unrelated cached audio-volume global",
+  "result": {
+    "attempts": 100000,
+    "retained": 100000,
+    "rejected": 0,
+    "raw_reversals": 0,
+    "stored_reversals": 0,
+    "x87_cw": "0x037f",
+    "minimum_observed_positive_ms": 0.0001
+  },
+  "validation": {
+    "actual_root_32bit_unit_cases": 7,
+    "seconds": 0.436,
+    "genuine_backward_and_nonfinite_guards": "passed unchanged",
+    "platform_boundary": "passed"
+  },
+  "linux_actual_runtime_hold": "No base 32-bit libSDL2-2.0.so found in system/lib32 or existing Lutris runtime/runner paths; no download/install, no surrogate SDL counter used. Linux candidate source inspected, baseline Linux32 real-clock probe already passed.",
+  "no_game_gpu_renderer_scheduler_or_existing_pe_changes": true,
+  "prefix": "existing root build/qa/wineprefix-2 only, console exited0; released to root",
+  "temporary_artifacts": "own console objects/exe/logs pruned after receipt",
+  "helper_sha256": {
+    "profile_tick_probe_build.py": "62842d078c3527ed1600eb910d08c823ea988c264240206e736e58e409cd8f1d",
+    "profile_tick_real_clock_probe.cpp": "10bbf550429d09575eb14dd18eda881c9a2d0cf67f33421e747d04045c11c4b6",
+    "profile_tick_globals_layout.cpp": "f2a51c293291b9aff2c1f994f1e41fcffef0d5ea15700c71a8b0ed045ea9beb2"
+  }
+}

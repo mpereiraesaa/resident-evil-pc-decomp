@@ -1,0 +1,100 @@
+# Laboratory entry: the two modeled ceiling lenses, cool-neutral fluorescent wash.
+# Helper points below the ceiling are disabled; source placement follows geometry.
+inherit = "_MANSION"
+source = "ROOM5000"
+ambient = [0.070, 0.080, 0.100]
+exposure = 2.0
+fog = [0.000001, 0.025, 0.030, 0.038, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+# object.37: exposed x5900..7300; total intensity1.8.
+[[light]]
+ref = "object.37.exposed.sample.0"
+fixture_ref = "object.37"
+kind = "strip"
+at = [6075.0, -5928, 9500]
+color = [0.86, 0.94, 1.0]
+intensity = 0.675
+range = 11000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.37.exposed.sample.1"
+fixture_ref = "object.37"
+kind = "strip"
+at = [6425.0, -5928, 9500]
+color = [0.86, 0.94, 1.0]
+intensity = 0.675
+range = 11000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.37.exposed.sample.2"
+fixture_ref = "object.37"
+kind = "strip"
+at = [6775.0, -5928, 9500]
+color = [0.86, 0.94, 1.0]
+intensity = 0.675
+range = 11000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.37.exposed.sample.3"
+fixture_ref = "object.37"
+kind = "strip"
+at = [7125.0, -5928, 9500]
+color = [0.86, 0.94, 1.0]
+intensity = 0.675
+range = 11000
+radius = 60
+flicker = 0.0
+
+# object.38: exposed x9100..10300; total intensity1.35.
+[[light]]
+ref = "object.38.exposed.sample.0"
+fixture_ref = "object.38"
+kind = "strip"
+at = [9250.0, -5928, 3800]
+color = [0.86, 0.94, 1.0]
+intensity = 0.5063
+range = 11000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.38.exposed.sample.1"
+fixture_ref = "object.38"
+kind = "strip"
+at = [9550.0, -5928, 3800]
+color = [0.86, 0.94, 1.0]
+intensity = 0.5063
+range = 11000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.38.exposed.sample.2"
+fixture_ref = "object.38"
+kind = "strip"
+at = [9850.0, -5928, 3800]
+color = [0.86, 0.94, 1.0]
+intensity = 0.5063
+range = 11000
+radius = 60
+flicker = 0.0
+[[light]]
+ref = "object.38.exposed.sample.3"
+fixture_ref = "object.38"
+kind = "strip"
+at = [10150.0, -5928, 3800]
+color = [0.86, 0.94, 1.0]
+intensity = 0.5063
+range = 11000
+radius = 60
+flicker = 0.0

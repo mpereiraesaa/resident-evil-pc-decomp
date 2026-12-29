@@ -1,0 +1,132 @@
+{
+  "status": "source-bound and native-reviewed; installation recorded separately",
+  "owner_obj_sha256": "919a8821079e3f373e0af8252de56417ec7d52ab188c6f5a54eb5ef868e4776c",
+  "owner_cameras_sha256": "26859b5312a226f4722e43cdb0f0da81a576c74ee72b5fe3daa0e2198b600684",
+  "owner_reading_sha256": "0879d6537b8dc388f6024bb9a2bbf024be96d53a5fb9ff5f8662e09751a83277",
+  "triangles": 3722,
+  "profile_sha256": "8ab145b11b00232708929066d7d18967715ad12ad356e019cafc2dc01cffb9ed",
+  "lights_sha256": "1ff75c46b527f9dca26a47dd7a3a8368023fa52d23d41e55f6fa166c478901a2",
+  "source_proof": [
+    {
+      "ref": "object.6.emitter",
+      "owner": "object.6",
+      "material": "glow.amber",
+      "source_offset": 2.0,
+      "surface": [
+        2150.0,
+        -3500.0,
+        8500.0
+      ]
+    },
+    {
+      "ref": "object.7.emitter",
+      "owner": "object.7",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        1960.0,
+        -700.0,
+        6400.0
+      ]
+    },
+    {
+      "ref": "object.8.emitter",
+      "owner": "object.8",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        1960.0,
+        -700.0,
+        8900.0
+      ]
+    },
+    {
+      "ref": "object.9.emitter",
+      "owner": "object.9",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        1960.0,
+        -700.0,
+        11100.0
+      ]
+    },
+    {
+      "ref": "object.10.emitter",
+      "owner": "object.10",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        8364.0,
+        -400.0,
+        14760.0
+      ]
+    },
+    {
+      "ref": "object.11.emitter",
+      "owner": "object.11",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        13259.0,
+        -400.0,
+        14760.0
+      ]
+    },
+    {
+      "ref": "object.16.emitter",
+      "owner": "object.16",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        4000.0,
+        -4150.0,
+        5000.0
+      ]
+    },
+    {
+      "ref": "object.17.emitter",
+      "owner": "object.17",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        4000.0,
+        -4150.0,
+        10500.0
+      ]
+    },
+    {
+      "ref": "object.18.emitter",
+      "owner": "object.18",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        4000.0,
+        -4150.0,
+        16800.0
+      ]
+    },
+    {
+      "ref": "object.19.emitter",
+      "owner": "object.19",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        9000.0,
+        -4150.0,
+        17100.0
+      ]
+    },
+    {
+      "ref": "object.20.emitter",
+      "owner": "object.20",
+      "material": "glow",
+      "source_offset": 1.9999999999999998,
+      "surface": [
+        12500.0,
+        -4150.0,
+        17100.0
+      ]
+    }
+  ]
+}

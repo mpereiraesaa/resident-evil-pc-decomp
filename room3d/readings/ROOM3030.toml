@@ -1,38 +1,144 @@
-# Heliport: an asphalt pad with the orange circled H, pale concrete panel
-# walls with a railing on top and the forest beyond. The steel lift block
-# stands in the south-west corner with its WARNING gate facing east; two grey
-# bins against the south wall; an ivy-covered building with floodlights in the
-# north-west and a low base with gas tanks west. Blocks identified by
-# projecting the collision into the eight views.
+# Heliport: a weathered concrete pad with the orange circled H, arrowheads and
+# white guide lines, pale precast concrete panel walls 5500 high with a
+# three-rail steel railing on top and the forest beyond, open to the night
+# sky. The dark concrete lift block stands in the south-west corner (door 0):
+# its X-braced lattice gate with the WARNING plate faces east under a hood,
+# an alarm lamp and a call panel beside it. Two white bins against the south
+# wall; a big wooden double gate in the east wall (cam 4); an ivy-covered
+# building with floodlights in the north-west; a raised base west with a
+# stainless tank and three mushroom vents. Blocks identified by projecting the
+# collision into the eight views; the HD art is the latino pack, so lettering
+# follows the USA original backgrounds.
 room = "ROOM3030"
 title = "Heliport"
 seed = 3030
+unpainted = ["glow", "glow.red"]
+# Event24 locks camera6 while enemy and room-sprite states reveal a floor breach.
+# Retain that state-specific shot; the normal heliport has level paving here.
+backdrop = []
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made for or
+# matched to this pad's art (cams 0-5).
+static_paint = true
+static_gain = 1.8
+[[exemplar]]        # the pad: weathered grey concrete, oil stains, hairline cracks (cams 1-6)
+material = "concrete.asphalt"
+texture = "heli-asphalt-v2"
+tile = 6000
+gain = 0.65
+[[exemplar]]        # the perimeter walls: pale precast concrete panels (cams 1, 3, 4)
+material = "stone.panel"
+texture = "heli-panel"
+tile = [6000, 5500]
+gain = 1.0
+[[exemplar]]        # the lift block: darker grey concrete (cams 0, 7)
+material = "stone.block"
+texture = "heli-panel"
+tile = 3000
+gain = 0.85
+[[exemplar]]        # the ivy building and the tank base: the same concrete, weathered
+material = "plaster.ivy"
+texture = "heli-panel"
+tile = 3000
+gain = 0.8
+[[exemplar]]
+material = "concrete"
+texture = "heli-panel"
+tile = 3000
+gain = 0.9
+[[exemplar]]        # the gate frame, brace and lattice: pale galvanised steel (cams 0, 7)
+material = "steel.gate"
+texture = "armour-steel"
+tile = 800
+gain = 1.4
+[[exemplar]]
+material = "steel.lattice"
+texture = "armour-steel"
+tile = 800
+gain = 1.6
+[[exemplar]]        # railings, tank, vents: brushed steel
+material = "steel"
+texture = "armour-steel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the bins: white painted sheet steel (cam 1)
+material = "plastic"
+texture = "heli-panel"
+tile = 1600
+gain = 1.6
+[[exemplar]]        # the east gate: honey timber with diagonal braces (cam 4)
+material = "wood.gate"
+texture = "golden-walnut"
+tile = 1600
+[[exemplar]]        # the pad's paint: worn orange and white (cams 1, 2, 4, 5)
+material = "concrete.paint"
+texture = "heli-paint-orange"
+tile = 2700
+gain = 0.7
+[[exemplar]]
+material = "concrete.line"
+texture = "heli-paint-white"
+tile = 2700
+[[exemplar]]        # the pad's slab joints: dark sealant
+material = "concrete.joint"
+texture = "black-enamel"
+tile = 800
+gain = 0.6
+[[exemplar]]        # the building's dark glazed band (cam 2)
+material = "glass.dark"
+texture = "black-enamel"
+tile = 1600
+gain = 0.5
+[[exemplar]]        # the WARNING plate and the call panel: their fronts are pictures
+material = "steel.sign"
+texture = "black-enamel"
+tile = 800
+[[exemplar]]        # the ivy (cams 2, 4, 6)
+material = "leaves"
+texture = "leaf-green-veined"
+tile = 600
+[[exemplar]]
+material = "forest"
+texture = "courtyard-treeline-v2"
+tile = [10000, 18000]
 
 [shell]
 floor = 0
 ceiling = -14000
+open_ceiling = true  # open to the night sky
 floor_material = "concrete.asphalt"
 wall_material = "forest"
-dado = 4400
+dado = 5500        # the precast walls stand 5500 high (cams 1, 3, 4)
 dado_material = "stone.panel"
 ceiling_material = "sky"
 skirting = 0
 trim = "concrete"
 cell = 1500
 
+[[camera_shot]]     # the Tyrant breaks out: from further back than the original, which cut off his head
+camera = 6
+from = [16500, -1300, 16300]
+to = [13300, -2100, 24400]
+
 [materials]
-"concrete.asphalt" = { color = [0.30, 0.31, 0.32], stains = 0.8 }
-"stone.panel" = { color = [0.841, 0.87, 0.87], tile = [3000, 3000] }
-stone = [0.754, 0.783, 0.783]
-wood = [0.60, 0.62, 0.62]
-door = [0.64, 0.66, 0.66]
-"double_door.lift" = [0.70, 0.72, 0.74]
-"night.sky" = [0.06, 0.10, 0.10]
-steel = [0.40, 0.42, 0.44]
-"grating.lift" = [0.70, 0.72, 0.72]
-plastic = [0.66, 0.68, 0.68]
-velvet = [0.70, 0.10, 0.08]
-"plaster.ivy" = { color = [0.42, 0.44, 0.42], stains = 0.4, ivy = 0.7 }
+glow = [0.95, 0.94, 0.85]
+"glow.red" = [0.85, 0.08, 0.05]
+"concrete.asphalt" = [0.30, 0.31, 0.32]
+"stone.panel" = [0.80, 0.82, 0.82]
+"stone.block" = [0.42, 0.44, 0.45]
+concrete = [0.70, 0.72, 0.72]
+steel = [0.62, 0.64, 0.66]
+"steel.gate" = [0.80, 0.82, 0.82]
+"steel.lattice" = [0.85, 0.86, 0.86]
+"steel.sign" = [0.20, 0.20, 0.20]
+plastic = [0.86, 0.87, 0.86]
+"wood.gate" = [0.55, 0.36, 0.20]
+"concrete.paint" = [0.85, 0.55, 0.30]
+"concrete.line" = [0.85, 0.86, 0.86]
+"glass.dark" = [0.10, 0.11, 0.12]
+"concrete.joint" = [0.08, 0.08, 0.08]
+"plaster.ivy" = [0.62, 0.64, 0.62]
+forest = [0.10, 0.14, 0.10]
+leaves = [0.20, 0.32, 0.16]
 
 [lighting]
 ambient = [0.20, 0.21, 0.22]
@@ -40,128 +146,1299 @@ ambient = [0.20, 0.21, 0.22]
 [[zone]]
 box = [2722, 2826, 29574, 30834]
 
-[[object]]          # the helipad marking (centre and size cast from cameras 1, 2 and 5)
-kind = "rug"
-box = [16650, 13650, 23350, 20350]
-material = "helipad"
-[[object]]          # lift block in the south-west corner (collision block 8)
+# --- the lift block (collision block 8; cams 0, 7) ---------------------------------
+[[object]]          # the block; the lift car is a recess 1200 deep behind the gate
 kind = "box"
-box = [2722, 2826, 7974, 8424]
-top = -5000
-material = "steel"
+box = [2722, 2826, 6774, 8424]
+top = -5200
+material = "stone.block"
 omit = ["bottom", "south", "west"]
-[[door]]            # lift gate with the WARNING plate on the block's east face (the pad's west side)
-wall = "west"
-line = 7974
-span = [3900, 6600]
-top = -3800
-material = "grating.lift"
-frame = "steel"
-[[object]]          # red call button panel beside the gate
+[[object]]          # the block's east face north of the gate, carrying the alarm and call panel
 kind = "box"
-box = [7974, 6800, 8080, 7300]
-top = -2000
-bottom = -1300
-material = "velvet"
-[[object]]          # two grey bins against the south wall (block 7)
+box = [6774, 7350, 7974, 8424]
+top = -5200
+material = "stone.block"
+omit = ["bottom"]
+[[object]]          # and south of it
+kind = "box"
+box = [6774, 2826, 7974, 3600]
+top = -5200
+material = "stone.block"
+omit = ["bottom"]
+[[object]]          # the lintel over the gate
+kind = "box"
+box = [6774, 3600, 7974, 7350]
+top = -5200
+bottom = -3800
+material = "stone.block"
+omit = []
+[[object]]          # and the hood standing proud of it (cam 0)
+kind = "box"
+box = [7974, 3400, 8174, 7550]
+top = -5200
+bottom = -3800
+material = "stone.block"
+omit = []
+[[object]]          # the lift car's pale steel lining behind the lattice (cams 0, 7)
+kind = "box"
+box = [6774, 3600, 6814, 7350]
+top = -3800
+material = "steel.gate"
+omit = ["bottom"]
+[[object]]          # the plate on the hood's front (cam 0)
+kind = "box"
+box = [8174, 4300, 8204, 5600]
+top = -4700
+bottom = -4250
+material = "steel"
+omit = []
+[[object]]          # the junction box above it on the block face (cam 0)
+kind = "box"
+box = [8174, 5900, 8374, 6700]
+top = -5150
+bottom = -4500
+material = "steel"
+omit = []
+[[object]]          # the gate's frame: posts and head of square tube
+kind = "box"
+box = [7714, 3600, 7834, 3720]
+top = -3800
+material = "steel.gate"
+[[object]]
+kind = "box"
+box = [7714, 7230, 7834, 7350]
+top = -3800
+material = "steel.gate"
+[[object]]
+kind = "box"
+box = [7714, 5415, 7834, 5535]
+top = -3800
+material = "steel.gate"
+[[object]]
+kind = "box"
+box = [7714, 3600, 7834, 7350]
+top = -3800
+bottom = -3680
+material = "steel.gate"
+omit = []
+[[object]]
+kind = "box"
+box = [7714, 3600, 7834, 7350]
+top = -120
+bottom = 0
+material = "steel.gate"
+[[object]]          # the WARNING plate on the gate: yellow and black hazard stripes, its
+kind = "box"        # lettering after the USA original (cam 0; the HD art reads ADVERTENCIA)
+box = [7834, 4950, 7884, 6000]
+top = -2600
+bottom = -1650
+material = "steel.sign"
+art_faces = ["east"]
+art_camera = 0
+art_exclusive = true
+picture = "heliport-warning"
+omit = []
+[[object]]          # the alarm: a white box with a red lamp (cam 0)
+kind = "box"
+box = [7974, 7520, 8100, 7880]
+top = -3500
+bottom = -3050
+material = "plastic"
+omit = []
+[[object]]
+kind = "lathe"
+at = [8180, 7700]
+profile = [[0, -3150], [70, -3165], [110, -3210], [125, -3275], [110, -3340], [70, -3385], [0, -3400]]
+material = "glow.red"
+segments = 24
+[[object]]          # the call panel under it
+kind = "box"
+box = [7974, 7580, 8040, 7820]
+top = -2700
+bottom = -2050
+material = "steel"
+omit = []
+[[object]]          # its conduit down to the ground
+kind = "pipe"
+from = [8010, -2050, 7700]
+to = [8010, 0, 7700]
+radius = 28
+segments = 16
+material = "steel"
+
+# --- the bins against the south wall (block 7; cam 1) --------------------------------
+[[object]]
 kind = "box"
 box = [16400, 2826, 19900, 4300]
-top = -1700
+top = -2600
 material = "plastic"
 omit = ["bottom", "south"]
+[[object]]          # its lid, slightly overhanging, and the dark slot under it
+kind = "box"
+box = [16350, 2826, 19950, 4400]
+top = -2800
+bottom = -2600
+material = "plastic"
+omit = ["south"]
+[[object]]
+kind = "box"
+box = [16700, 4300, 19600, 4320]
+top = -2450
+bottom = -2250
+material = "steel.sign"
+omit = []
 [[object]]
 kind = "box"
 box = [21600, 2826, 25200, 4300]
-top = -1700
+top = -2600
 material = "plastic"
 omit = ["bottom", "south"]
-[[object]]          # ivy-covered building in the north-west with floodlights (blocks 4, 5)
+[[object]]
+kind = "box"
+box = [21550, 2826, 25250, 4400]
+top = -2800
+bottom = -2600
+material = "plastic"
+omit = ["south"]
+[[object]]
+kind = "box"
+box = [21900, 4300, 24900, 4320]
+top = -2450
+bottom = -2250
+material = "steel.sign"
+omit = []
+
+# --- the east gate (cam 4): a big wooden double gate in the east wall ---------------
+[[object]]
+kind = "box"
+box = [29474, 3000, 29574, 7300]
+top = -4000
+material = "wood.gate"
+omit = ["bottom"]
+[[object]]          # its meeting stiles, rails and diagonal braces, proud of the leaves
+kind = "box"
+box = [29424, 5100, 29474, 5200]
+top = -4000
+material = "wood.gate"
+boxes = [[29424, 3000, 29474, 7300, -4000, -3850], [29424, 3000, 29474, 7300, -2075, -1925], [29424, 3000, 29474, 7300, -150, 0], [29424, 3000, 29474, 3150, -4000, 0], [29424, 7150, 29474, 7300, -4000, 0]]
+[[object]]
+kind = "pipe"
+from = [29440, -2050, 3200]
+to = [29440, -3900, 5000]
+radius = 55
+segments = 16
+material = "wood.gate"
+[[object]]
+kind = "pipe"
+from = [29440, -150, 3200]
+to = [29440, -1950, 5000]
+radius = 55
+segments = 16
+material = "wood.gate"
+[[object]]
+kind = "pipe"
+from = [29440, -2050, 7100]
+to = [29440, -3900, 5300]
+radius = 55
+segments = 16
+material = "wood.gate"
+[[object]]
+kind = "pipe"
+from = [29440, -150, 7100]
+to = [29440, -1950, 5300]
+radius = 55
+segments = 16
+material = "wood.gate"
+
+# --- the north-west building (blocks 4, 5; cams 2, 6) ---------------------------------
+[[object]]
 kind = "box"
 box = [2722, 19674, 9810, 30834]
-top = -3400
+top = -4400
 material = "plaster.ivy"
 omit = ["bottom", "north", "west"]
-[[object]]          # low ivy planter east of the building (camera 1 hovers over it)
+[[object]]
 kind = "box"
 box = [9810, 24138, 16632, 30834]
-top = -700
+top = -4400
 material = "plaster.ivy"
 omit = ["bottom", "north"]
-[[object]]          # low concrete base with gas tanks (block 3)
+[[object]]          # its roof slab overhanging the front (cams 2, 6)
+kind = "box"
+box = [2722, 19374, 10110, 30834]
+top = -4700
+bottom = -4400
+material = "concrete"
+omit = []
+[[object]]
+kind = "box"
+box = [10110, 23838, 16932, 30834]
+top = -4700
+bottom = -4400
+material = "concrete"
+omit = []
+[[object]]          # the dark glazed band along its front (cam 2)
+kind = "box"
+box = [9810, 19900, 9840, 23900]
+top = -3700
+bottom = -2600
+material = "glass.dark"
+omit = []
+[[object]]
+kind = "box"
+box = [10100, 24108, 15500, 24138]
+top = -3700
+bottom = -2600
+material = "glass.dark"
+omit = []
+# Five mushroom vents along its roof edge: the white globes of cam 2 and the
+# three grey vents of cam 4 (positions fitted to both views).
+[[object]]
+kind = "lathe"
+at = [8900, 19700]
+profile = [[0, -4700], [90, -4701], [90, -4880], [200, -4920], [255, -5000], [265, -5120], [245, -5230], [170, -5320], [0, -5370]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [8900, 20450]
+profile = [[0, -4700], [90, -4701], [90, -4880], [200, -4920], [255, -5000], [265, -5120], [245, -5230], [170, -5320], [0, -5370]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [8900, 21200]
+profile = [[0, -4700], [90, -4701], [90, -4880], [200, -4920], [255, -5000], [265, -5120], [245, -5230], [170, -5320], [0, -5370]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [8900, 21950]
+profile = [[0, -4700], [90, -4701], [90, -4880], [200, -4920], [255, -5000], [265, -5120], [245, -5230], [170, -5320], [0, -5370]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [8900, 22700]
+profile = [[0, -4700], [90, -4701], [90, -4880], [200, -4920], [255, -5000], [265, -5120], [245, -5230], [170, -5320], [0, -5370]]
+material = "steel"
+segments = 32
+[[object]]          # the roof tank with its pipe rail (cam 4, foreground)
+kind = "lathe"
+at = [6600, 21800]
+profile = [[0, -4700], [780, -4701], [800, -4760], [800, -5900], [760, -6020], [600, -6120], [0, -6160]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "post_fence"
+path = [[5400, 20600], [7800, 20600], [7800, 23000], [5400, 23000], [5400, 20600]]
+base = -4700
+height = 900
+post = 70
+every = 1200
+rails = [[900, 60]]
+material = "steel"
+# ivy hanging from the roof edge down its fronts (cams 2, 4, 6)
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 19835], [9850, -4064, 19888], [9850, -3681, 19870], [9850, -3187, 20063], [9850, -2744, 19957], [9850, -2324, 19867], [9850, -1935, 19612], [9850, -1501, 19514], [9850, -1068, 19750], [9850, -657, 19945], [9850, -500, 20070]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 20414], [9850, -4112, 20502], [9850, -3637, 20418], [9850, -3204, 20346], [9850, -2779, 20285], [9850, -2276, 20493], [9850, -1869, 20679], [9850, -1481, 20914], [9850, -1040, 20730], [9850, -558, 20504]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 21222], [9850, -4127, 21132], [9850, -3688, 21259], [9850, -3277, 21219], [9850, -2781, 21238], [9850, -2349, 21178], [9850, -1919, 21188], [9850, -1455, 20934], [9850, -965, 21032], [9850, -500, 21086]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 21652], [9850, -4052, 21824], [9850, -3584, 22053], [9850, -3153, 22092], [9850, -2685, 22009], [9850, -2252, 22246], [9850, -1749, 22422], [9850, -1265, 22301], [9850, -755, 22160], [9850, -500, 22233]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 22455], [9850, -4146, 22683], [9850, -3732, 22528], [9850, -3238, 22678], [9850, -2833, 22471], [9850, -2383, 22418], [9850, -1877, 22245], [9850, -1495, 22200], [9850, -1038, 22360], [9850, -573, 22413]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 23062], [9850, -4044, 22899], [9850, -3569, 22751], [9850, -3096, 22575], [9850, -2715, 22591], [9850, -2267, 22606], [9850, -1759, 22688], [9850, -1347, 22779], [9850, -915, 22719], [9850, -500, 22570]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[9850, -4550, 23725], [9850, -4036, 23674], [9850, -3520, 23712], [9850, -3023, 23517], [9850, -2574, 23714], [9850, -2132, 23959], [9850, -1654, 24204], [9850, -1205, 24155], [9850, -767, 24284], [9850, -500, 24291]]
+normal = [1.0, 0.0, 0.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[10305, -4550, 24180], [10289, -4101, 24180], [10343, -3687, 24180], [10500, -3216, 24180], [10416, -2743, 24180], [10555, -2342, 24180], [10692, -1886, 24180]]
+normal = [0.0, 0.0, 1.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11450, -4550, 24180], [11213, -4081, 24180], [11145, -3654, 24180], [11103, -3246, 24180], [11276, -2809, 24180], [11201, -2385, 24180], [11449, -1877, 24180]]
+normal = [0.0, 0.0, 1.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[12735, -4550, 24180], [12495, -4084, 24180], [12637, -3674, 24180], [12612, -3204, 24180], [12779, -2796, 24180], [12626, -2279, 24180], [12764, -1888, 24180]]
+normal = [0.0, 0.0, 1.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[13558, -4550, 24180], [13570, -4128, 24180], [13723, -3710, 24180], [13609, -3265, 24180], [13486, -2809, 24180], [13679, -2299, 24180], [13420, -1862, 24180]]
+normal = [0.0, 0.0, 1.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[14891, -4550, 24180], [14916, -4104, 24180], [14913, -3622, 24180], [14824, -3107, 24180], [14705, -2680, 24180], [14823, -2214, 24180], [14943, -1704, 24180]]
+normal = [0.0, 0.0, 1.0]
+spacing = 170
+leaf_length = 200
+material = "leaves"
+
+# --- the raised base west with the tank and vents (block 3; cams 2, 4) ----------------
+[[object]]
 kind = "box"
 box = [2722, 12078, 7686, 19674]
 top = -500
-material = "plaster.ivy"
+material = "concrete"
 omit = ["bottom", "west"]
-[[object]]
-kind = "cylinder"
-at = [4500, 14500]
-radius = 700
-top = -2300
-bottom = -500
-material = "iron"
-segments = 12
-[[object]]
-kind = "cylinder"
+[[object]]          # the stainless tank (cam 2)
+kind = "lathe"
 at = [4500, 17000]
-radius = 700
-top = -2300
-bottom = -500
-material = "iron"
-segments = 12
-[[object]]          # floodlights on the building roof
-kind = "cylinder"
-at = [6000, 21000]
-radius = 160
-top = -3800
-bottom = -3400
-material = "glow"
-segments = 8
-[[object]]
-kind = "cylinder"
-at = [7600, 21000]
-radius = 160
-top = -3800
-bottom = -3400
-material = "glow"
-segments = 8
-[[object]]
-kind = "cylinder"
-at = [9200, 21000]
-radius = 160
-top = -3800
-bottom = -3400
-material = "glow"
-segments = 8
+profile = [[0, -500], [780, -501], [800, -560], [800, -1700], [760, -1820], [600, -1920], [0, -1960]]
+material = "steel"
+segments = 32
+[[object]]          # the pipe rail round the ground tank (cam 2)
+kind = "post_fence"
+path = [[3200, 15600], [3200, 18400], [5800, 18400], [5800, 15600]]
+base = -500
+height = 900
+post = 70
+every = 1300
+rails = [[900, 60]]
+material = "steel"
 
-# Railing on top of the walls
+# --- the pad's slab joints: dark sealed strips running north-south (cams 1, 2)
 [[object]]
-kind = "rail"
-from = [2800, 30700]
-to = [29500, 30700]
-y = -4400
-height = 1000
-spacing = 1200
-material = "wood"
+kind = "panel"
+corners = [[15370, -1, 4300], [15430, -1, 4300], [15430, -1, 24108], [15370, -1, 24108]]
+thickness = 2
+material = "concrete.joint"
+edge_material = "concrete.joint"
 [[object]]
-kind = "rail"
-from = [29500, 2900]
-to = [29500, 30700]
-y = -4400
-height = 1000
-spacing = 1200
-material = "wood"
-[[object]]
-kind = "rail"
-from = [2800, 2900]
-to = [2800, 30700]
-y = -4400
-height = 1000
-spacing = 1200
-material = "wood"
+kind = "panel"
+corners = [[22970, -1, 4400], [23030, -1, 4400], [23030, -1, 30834], [22970, -1, 30834]]
+thickness = 2
+material = "concrete.joint"
+edge_material = "concrete.joint"
 
-[[light]]
-at = [16000, -8000, 16000]
-color = [0.90, 0.95, 1.0]
-strength = 0.4
-reach = 20000
+# --- the wall tops: a coping the railing stands on (cams 1-4, 6) ---------------------------
+[[object]]
+kind = "box"
+box = [2722, 2826, 29574, 3026]
+top = -5560
+bottom = -5500
+material = "concrete"
+omit = []
+[[object]]
+kind = "box"
+box = [2722, 30634, 29574, 30834]
+top = -5560
+bottom = -5500
+material = "concrete"
+omit = []
+[[object]]
+kind = "box"
+box = [2722, 3026, 2922, 30634]
+top = -5560
+bottom = -5500
+material = "concrete"
+omit = []
+[[object]]
+kind = "box"
+box = [29374, 3026, 29574, 30634]
+top = -5560
+bottom = -5500
+material = "concrete"
+omit = []
+# --- the railing on the wall tops (cams 1-4, 6) ------------------------------------------
+[[object]]
+kind = "post_fence"
+path = [[2822, 2926], [29474, 2926], [29474, 30734], [2822, 30734], [2822, 2926]]
+base = -5560
+height = 1100
+post = 90
+every = 2600
+rails = [[1100, 70], [700, 60], [300, 60]]
+material = "steel"
+[[object]]          # gate leaf 0: X brace
+kind = "pipe"
+from = [7774, -120, 3720]
+to = [7774, -3680, 5355.0]
+radius = 45
+segments = 16
+material = "steel.gate"
+[[object]]
+kind = "pipe"
+from = [7774, -3680, 3720]
+to = [7774, -120, 5355.0]
+radius = 45
+segments = 16
+material = "steel.gate"
+[[object]]
+kind = "pipe"
+from = [7759, -3377, 3717]
+to = [7759, -3690, 4030]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -3055, 3715]
+to = [7759, -3690, 4350]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2732, 3712]
+to = [7759, -3690, 4670]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2410, 3710]
+to = [7759, -3690, 4990]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2097, 3717]
+to = [7759, -3690, 5310]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1775, 3715]
+to = [7759, -3422, 5362]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1452, 3712]
+to = [7759, -3099, 5359]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1130, 3710]
+to = [7759, -2777, 5357]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -817, 3717]
+to = [7759, -2464, 5364]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -495, 3715]
+to = [7759, -2142, 5362]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -173, 3713]
+to = [7759, -1819, 5359]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 3970]
+to = [7759, -1497, 5357]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4290]
+to = [7759, -1184, 5364]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4610]
+to = [7759, -862, 5362]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4930]
+to = [7759, -540, 5360]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 5250]
+to = [7759, -217, 5357]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4030]
+to = [7759, -423, 3717]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4350]
+to = [7759, -745, 3715]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4670]
+to = [7759, -1068, 3712]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 4990]
+to = [7759, -1390, 3710]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 5310]
+to = [7759, -1703, 3717]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -378, 5362]
+to = [7759, -2025, 3715]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -701, 5359]
+to = [7759, -2348, 3712]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1023, 5357]
+to = [7759, -2670, 3710]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1336, 5364]
+to = [7759, -2983, 3717]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1658, 5362]
+to = [7759, -3305, 3715]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1981, 5359]
+to = [7759, -3627, 3713]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2303, 5357]
+to = [7759, -3690, 3970]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2616, 5364]
+to = [7759, -3690, 4290]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2938, 5362]
+to = [7759, -3690, 4610]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -3260, 5360]
+to = [7759, -3690, 4930]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -3583, 5357]
+to = [7759, -3690, 5250]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]          # gate leaf 1: X brace
+kind = "pipe"
+from = [7774, -120, 5595.0]
+to = [7774, -3680, 7230]
+radius = 45
+segments = 16
+material = "steel.gate"
+[[object]]
+kind = "pipe"
+from = [7774, -3680, 5595.0]
+to = [7774, -120, 7230]
+radius = 45
+segments = 16
+material = "steel.gate"
+[[object]]
+kind = "pipe"
+from = [7759, -3377, 5592]
+to = [7759, -3690, 5905]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -3055, 5590]
+to = [7759, -3690, 6225]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2732, 5587]
+to = [7759, -3690, 6545]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2410, 5585]
+to = [7759, -3690, 6865]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2097, 5592]
+to = [7759, -3690, 7185]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1775, 5590]
+to = [7759, -3422, 7236]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1452, 5588]
+to = [7759, -3099, 7234]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1130, 5585]
+to = [7759, -2777, 7232]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -817, 5592]
+to = [7759, -2464, 7239]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -495, 5590]
+to = [7759, -2142, 7237]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -173, 5588]
+to = [7759, -1819, 7234]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 5845]
+to = [7759, -1497, 7232]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 6165]
+to = [7759, -1184, 7239]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 6485]
+to = [7759, -862, 7237]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 6805]
+to = [7759, -540, 7235]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 7125]
+to = [7759, -217, 7232]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 5905]
+to = [7759, -423, 5592]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 6225]
+to = [7759, -745, 5590]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 6545]
+to = [7759, -1068, 5587]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 6865]
+to = [7759, -1390, 5585]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -110, 7185]
+to = [7759, -1703, 5592]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -378, 7236]
+to = [7759, -2025, 5590]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -701, 7234]
+to = [7759, -2348, 5588]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1023, 7232]
+to = [7759, -2670, 5585]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1336, 7239]
+to = [7759, -2983, 5592]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1658, 7237]
+to = [7759, -3305, 5590]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -1981, 7234]
+to = [7759, -3627, 5588]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2303, 7232]
+to = [7759, -3690, 5845]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2616, 7239]
+to = [7759, -3690, 6165]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -2938, 7237]
+to = [7759, -3690, 6485]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -3260, 7235]
+to = [7759, -3690, 6805]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]
+kind = "pipe"
+from = [7759, -3583, 7232]
+to = [7759, -3690, 7125]
+radius = 12
+segments = 16
+material = "steel.lattice"
+[[object]]          # helipad ring
+kind = "panel"
+corners = [[22700, -3, 17000], [23100, -3, 17000], [23073, -3, 17405], [22677, -3, 17352]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22677, -3, 17352], [23073, -3, 17405], [22994, -3, 17802], [22608, -3, 17699]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22608, -3, 17699], [22994, -3, 17802], [22864, -3, 18186], [22494, -3, 18033]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22494, -3, 18033], [22864, -3, 18186], [22685, -3, 18550], [22338, -3, 18350]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22338, -3, 18350], [22685, -3, 18550], [22459, -3, 18887], [22142, -3, 18644]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22142, -3, 18644], [22459, -3, 18887], [22192, -3, 19192], [21909, -3, 18909]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21909, -3, 18909], [22192, -3, 19192], [21887, -3, 19459], [21644, -3, 19142]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21644, -3, 19142], [21887, -3, 19459], [21550, -3, 19685], [21350, -3, 19338]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21350, -3, 19338], [21550, -3, 19685], [21186, -3, 19864], [21033, -3, 19494]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21033, -3, 19494], [21186, -3, 19864], [20802, -3, 19994], [20699, -3, 19608]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[20699, -3, 19608], [20802, -3, 19994], [20405, -3, 20073], [20352, -3, 19677]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[20352, -3, 19677], [20405, -3, 20073], [20000, -3, 20100], [20000, -3, 19700]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[20000, -3, 19700], [20000, -3, 20100], [19595, -3, 20073], [19648, -3, 19677]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[19648, -3, 19677], [19595, -3, 20073], [19198, -3, 19994], [19301, -3, 19608]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[19301, -3, 19608], [19198, -3, 19994], [18814, -3, 19864], [18967, -3, 19494]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18967, -3, 19494], [18814, -3, 19864], [18450, -3, 19685], [18650, -3, 19338]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18650, -3, 19338], [18450, -3, 19685], [18113, -3, 19459], [18356, -3, 19142]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18356, -3, 19142], [18113, -3, 19459], [17808, -3, 19192], [18091, -3, 18909]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18091, -3, 18909], [17808, -3, 19192], [17541, -3, 18887], [17858, -3, 18644]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17858, -3, 18644], [17541, -3, 18887], [17315, -3, 18550], [17662, -3, 18350]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17662, -3, 18350], [17315, -3, 18550], [17136, -3, 18186], [17506, -3, 18033]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17506, -3, 18033], [17136, -3, 18186], [17006, -3, 17802], [17392, -3, 17699]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17392, -3, 17699], [17006, -3, 17802], [16927, -3, 17405], [17323, -3, 17352]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17323, -3, 17352], [16927, -3, 17405], [16900, -3, 17000], [17300, -3, 17000]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17300, -3, 17000], [16900, -3, 17000], [16927, -3, 16595], [17323, -3, 16648]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17323, -3, 16648], [16927, -3, 16595], [17006, -3, 16198], [17392, -3, 16301]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17392, -3, 16301], [17006, -3, 16198], [17136, -3, 15814], [17506, -3, 15967]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17506, -3, 15967], [17136, -3, 15814], [17315, -3, 15450], [17662, -3, 15650]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17662, -3, 15650], [17315, -3, 15450], [17541, -3, 15113], [17858, -3, 15356]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[17858, -3, 15356], [17541, -3, 15113], [17808, -3, 14808], [18091, -3, 15091]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18091, -3, 15091], [17808, -3, 14808], [18113, -3, 14541], [18356, -3, 14858]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18356, -3, 14858], [18113, -3, 14541], [18450, -3, 14315], [18650, -3, 14662]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18650, -3, 14662], [18450, -3, 14315], [18814, -3, 14136], [18967, -3, 14506]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[18967, -3, 14506], [18814, -3, 14136], [19198, -3, 14006], [19301, -3, 14392]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[19301, -3, 14392], [19198, -3, 14006], [19595, -3, 13927], [19648, -3, 14323]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[19648, -3, 14323], [19595, -3, 13927], [20000, -3, 13900], [20000, -3, 14300]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[20000, -3, 14300], [20000, -3, 13900], [20405, -3, 13927], [20352, -3, 14323]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[20352, -3, 14323], [20405, -3, 13927], [20802, -3, 14006], [20699, -3, 14392]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[20699, -3, 14392], [20802, -3, 14006], [21186, -3, 14136], [21033, -3, 14506]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21033, -3, 14506], [21186, -3, 14136], [21550, -3, 14315], [21350, -3, 14662]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21350, -3, 14662], [21550, -3, 14315], [21887, -3, 14541], [21644, -3, 14858]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21644, -3, 14858], [21887, -3, 14541], [22192, -3, 14808], [21909, -3, 15091]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[21909, -3, 15091], [22192, -3, 14808], [22459, -3, 15113], [22142, -3, 15356]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22142, -3, 15356], [22459, -3, 15113], [22685, -3, 15450], [22338, -3, 15650]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22338, -3, 15650], [22685, -3, 15450], [22864, -3, 15814], [22494, -3, 15967]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22494, -3, 15967], [22864, -3, 15814], [22994, -3, 16198], [22608, -3, 16301]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22608, -3, 16301], [22994, -3, 16198], [23073, -3, 16595], [22677, -3, 16648]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]
+kind = "panel"
+corners = [[22677, -3, 16648], [23073, -3, 16595], [23100, -3, 17000], [22700, -3, 17000]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # the H
+kind = "panel"
+corners = [[18300, -3, 15700], [21700, -3, 15700], [21700, -3, 16100], [18300, -3, 16100]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # the H
+kind = "panel"
+corners = [[18300, -3, 17900], [21700, -3, 17900], [21700, -3, 18300], [18300, -3, 18300]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # the H
+kind = "panel"
+corners = [[19800, -3, 16100], [20200, -3, 16100], [20200, -3, 17900], [19800, -3, 17900]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # arrowhead
+kind = "panel"
+corners = [[24596, -3, 20323], [23018, -3, 19961], [22961, -3, 20018], [23323, -3, 21596]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # arrowhead
+kind = "panel"
+corners = [[16677, -3, 21596], [17039, -3, 20018], [16982, -3, 19961], [15404, -3, 20323]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # arrowhead
+kind = "panel"
+corners = [[15404, -3, 13677], [16982, -3, 14039], [17039, -3, 13982], [16677, -3, 12404]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # arrowhead
+kind = "panel"
+corners = [[23323, -3, 12404], [22961, -3, 13982], [23018, -3, 14039], [24596, -3, 13677]]
+thickness = 4
+material = "concrete.paint"
+edge_material = "concrete.paint"
+[[object]]          # guide line
+kind = "panel"
+corners = [[14200, -2, 11200], [25800, -2, 11200], [25800, -2, 11320], [14200, -2, 11320]]
+thickness = 4
+material = "concrete.line"
+edge_material = "concrete.line"
+[[object]]          # guide line
+kind = "panel"
+corners = [[14200, -2, 22680], [25800, -2, 22680], [25800, -2, 22800], [14200, -2, 22800]]
+thickness = 4
+material = "concrete.line"
+edge_material = "concrete.line"
+[[object]]          # guide line
+kind = "panel"
+corners = [[14200, -2, 11200], [14320, -2, 11200], [14320, -2, 22800], [14200, -2, 22800]]
+thickness = 4
+material = "concrete.line"
+edge_material = "concrete.line"
+[[object]]          # guide line
+kind = "panel"
+corners = [[25680, -2, 11200], [25800, -2, 11200], [25800, -2, 22800], [25680, -2, 22800]]
+thickness = 4
+material = "concrete.line"
+edge_material = "concrete.line"

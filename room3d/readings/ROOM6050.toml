@@ -10,25 +10,200 @@ room = "ROOM6050"
 title = "Dining room (return)"
 seed = 1050
 backdrop = [6]
+# One model for the dining room and its gallery (ROOM2020 is this reading
+# moved down a storey): level 0 the room, level 1 the balcony storey at -6500
+# (end of file). Every surface keeps a texture cut once from the art.
+static_paint = true
+door_art = true
+static_gain = 2.4   # the reading's dim light (ambient 0.13) was for projected art: lit to the art's level
+vertex_headroom = true   # brightness into the textures: marble, panels and doors clamped at 1.0 shaded flat
+door_light = 1.2         # door leaves lit like the room (drawn unlit they read flat, cartoonish)
+# The gallery balusters are thinner and more closely set than the art's:
+# painted, they stripe with whatever stands behind them. Dark wood instead.
+# The vase is two plain cylinders and the posts are thinner in the mesh than
+# the art's: painted, both pick up the counters and wall around them.
+# The swords' irons and the door frames are dark in the art; thin, painted
+# they only catch the wall's art around them.
+unpainted = ["marble.northeast", "wood.rail", "wood.post", "wood.chair", "wood"]
+# Art squares for what no camera paints: the dado's inlaid frieze (camera 5
+# shows the north wall's squarely) and the table top between placemats
+# (camera 1).
+[[exemplar]]
+material = "panel"
+camera = 5
+at = [19000, 0, 14780]
+side = 1300
+a = [20300, 0, 14780]
+b = [19000, -1300, 14780]
+[[exemplar]]            # the marble checker floor: tiles 1026 x 810, their joints at x 14080 + 1026k and
+material = "checker"    # z 4229 + 810k (fitted on cams 0, 1, 4), dark where (k + l) is even.
+camera = 4              # A dark tile and a light one, close under cam4 south of the table.
+at = [13054, 0, 3419]
+a = [14080, 0, 3419]
+b = [13054, 0, 4229]
+side = 1026
+checker = { at = [9976, 0, 3419], a = [11002, 0, 3419], b = [9976, 0, 4229], gain = 1.7 }
+gain = 0.5              # cam4's lamp lights these tiles: the art's dark ones read near black elsewhere
+uv_origin = [14080, 0, 4229]
+uv_axes = "xz"
+uv_period = [2052, 1620]
+[[exemplar]]            # the vase's blue-grey glaze, its belly (cam4)
+material = "porcelain.vase"
+camera = 4
+at = [12450, -2300, 2742]
+side = 100
+a = [12350, -2300, 2742]
+b = [12450, -2200, 2742]
+[[exemplar]]            # its stand's turned brown wood, the drum (cam4)
+material = "wood.stand"
+camera = 4
+at = [12600, -1000, 2742]
+side = 100
+a = [12500, -1000, 2742]
+b = [12600, -900, 2742]
+[[exemplar]]            # the fireplace's veined white marble, its left jamb (cam3)
+material = "marble.fire"
+camera = 3
+at = [2666, -1100, 7300]
+side = 400
+a = [2666, -1100, 7700]
+b = [2666, -700, 7300]
+contrast = 0.6
+[[exemplar]]            # the plates' warm dull pewter, pale gold-grey under the lamps (cams 0, 1; the art's tiny
+material = "steel.pewter"   # square came out flat brown): the old gilt, nearly plain
+texture = "gilt-frame"
+tile = 900
+side = 450
+contrast = 0.2
+gain = 0.62
+[[exemplar]]            # the candlesticks' old brass (build/texgen/library/gilt-frame.png, the hall's gilt)
+material = "brass"
+texture = "gilt-frame"
+tile = 700
+side = 350
+contrast = 0.45    # old dull brass, not gilt (cams 0, 2)
+gain = 0.7
+[[exemplar]]            # the chairs' salmon upholstery, a back's pad facing cam4
+material = "velvet.chair"
+camera = 4
+at = [10580, -1900, 6140]
+side = 140
+a = [10720, -1900, 6140]
+b = [10580, -1760, 6140]
+[[exemplar]]            # the marble's pale lower band (cam5): the walls' marble, lighter
+material = "marble.lower"
+texture = "dining-marble-wall"
+tile = 2400
+side = 1200
+contrast = 0.6
+gain = 0.8
+[[exemplar]]            # the firebox's sooty black, inside the arch (cam3)
+material = "soot"
+camera = 3
+at = [2666, -700, 8200]
+side = 160
+a = [2666, -700, 8360]
+b = [2666, -540, 8200]
+[[exemplar]]            # the grate and the irons: the same black
+material = "iron"
+like = "soot"
+[[exemplar]]
+material = "wood.table"
+camera = 1
+at = [13000, -1500, 7250]
+side = 1000
+[[exemplar]]
+material = "wood.rail"
+like = "wood.table"
+[[exemplar]]            # flutes of the west pair's south column, face on to cam3
+material = "stone.column"
+camera = 3
+at = [5009, -2400, 4512]
+side = 400
+a = [5009, -2400, 4912]
+b = [5009, -2800, 4512]
+[[exemplar]]            # the north counter's front, plain wood between mouldings
+material = "wood.counter"
+camera = 3
+at = [2581, 0, 11000]
+side = 700
+a = [2581, 0, 11700]
+b = [2581, -700, 11000]
+[[exemplar]]            # the fireplace's flanks: wood panels like the counters
+material = "stone.fire"
+like = "wood.counter"
+[[exemplar]]            # the marble walls: cream stone in big blocks, soft grey veins and age stains (cams 1, 2;
+material = "marble"     # build/texgen/library/dining-marble-cream.png). The art's square of cam4 mirrored its
+texture = "dining-marble-wall"    # veins into a damask-like motif and read as flat beige from free cameras
+tile = 2400
+side = 1200
+contrast = 0.5
+gain = 0.66         # the art's walls are grey-cream in lamp shade, not ivory
+grout = { width = 10, color = [92, 80, 62], every = 1200 }   # the blocks' fine joints (cam2's east wall)
+[[exemplar]]            # the galleries' undersides: smooth grey-blue veined marble (cams 1, 2;
+material = "plaster"    # build/texgen/library/dining-marble-grey.png; the art's square striped grey)
+texture = "dining-marble-grey"
+tile = 2400
+side = 1200
+contrast = 0.55
+gain = 0.7
+[[exemplar]]            # the galleries' white marble fascias: polished white stone, faint grey veins (cams 0-2;
+material = "stone"      # build/texgen/library/hall-marble-white.png; cam4's square striped them grey)
+texture = "hall-marble-white"
+tile = 2400
+side = 1200
+gain = 0.8
+[[exemplar]]            # the galleries' red carpet (cam0, the north gallery)
+material = "runner"
+camera = 0
+at = [25000, -6500, 14000]
+side = 1000
+[[exemplar]]            # the crest's shield: cam6's picture of it, straightened (tools/sculpt_crest.py)
+material = "wallpaper.shield"
+texture = "dining-crest-shield"
+tile = 900
+side = 450
+gain = 1.15
+[[exemplar]]            # the gallery storey's walls: cream plaster (cam2, round the window), not a print
+material = "plaster.upper"
+texture = "hall-plaster-cream"
+tile = 3000
+side = 1500
+gain = 0.45   # the gallery storey's walls are dim grey-cream (cam2)
+[[exemplar]]            # the flat ceiling of the vault: a row of coffers, dark panels framed in cream with painted
+material = "coffer.ceiling"   # scrollwork round a rosette (cam1; build/texgen/library/dining-coffer-scroll.png),
+texture = "dining-coffer-scroll"   # two across the strip between the slopes (z 6000-10440), square
+tile = 2220
+side = 1110
+uv_origin = [4914, -16000, 6000]
+uv_axes = "xz"
+[[exemplar]]            # the north fireplace post
+material = "wood.post"
+camera = 3
+at = [3455, -3000, 9680]
+side = 300
+a = [3455, -3000, 9980]
+b = [3455, -3300, 9680]
 
 [shell]
 floor = 0
 ceiling = -12500
+auto_ceiling = false   # the same model for both storeys: no ceiling raised for one room's cameras
 floor_material = "checker"
 wall_material = "marble"
 ceiling_material = "coffer"
-dado = 1900
+dado = 1300          # the inlaid frieze's top rail, measured on cams 4 and 5
 dado_material = "panel"
-chair_rail = true
-skirting = 240
+skirting = 0         # the frieze's tile carries its own skirting and rail
 cell = 1500
 
 [materials]
+"marble.northeast" = [0.70,0.60,0.46]
 marble = [0.72, 0.66, 0.54]
 checker = { color = [0.76, 0.70, 0.60], dark = [0.24, 0.18, 0.14] }
 panel = [0.42, 0.11, 0.10]
 stone = [0.66, 0.62, 0.54]
-wood = [0.24, 0.15, 0.09]
+wood = [0.14, 0.08, 0.05]
 coffer = [0.18, 0.13, 0.09]
 planks = [0.30, 0.20, 0.12]
 double_door = [0.26, 0.17, 0.10]
@@ -41,20 +216,49 @@ runner = { color = [0.40, 0.07, 0.07], motif = [0.22, 0.04, 0.04] }
 "wood.counter" = [0.50, 0.36, 0.18]
 "stone.column" = [0.82, 0.68, 0.50]
 "stone.fire" = [0.62, 0.52, 0.36]
-"porcelain.vase" = [0.46, 0.54, 0.58]
+"porcelain.vase" = [0.22, 0.34, 0.34]
+"wood.stand" = [0.40, 0.27, 0.16]
+"marble.fire" = [0.70, 0.66, 0.58]
+"marble.lower" = [0.78, 0.74, 0.66]
+"linen.lace" = [0.85, 0.83, 0.78]
+"steel.pewter" = [0.62, 0.62, 0.60]
+brass = [0.62, 0.48, 0.22]
 door = [0.26, 0.17, 0.10]
+"wood.table" = [0.16, 0.07, 0.05]
+"wood.chair" = [0.13, 0.07, 0.05]   # chairs: too small in the art to tile; dark frames
+"velvet.chair" = [0.50, 0.24, 0.20]   # salmon upholstery (cams 1, 2)
+"wood.rail" = [0.20, 0.09, 0.06]
+"wood.post" = [0.22, 0.15, 0.08]
+"wood.frame" = [0.08, 0.06, 0.05]
+iron = [0.05, 0.05, 0.05]
+"wood.window" = [0.55, 0.38, 0.20]
+# Level 1 (the gallery storey)
+"plaster.upper" = [0.7, 0.64, 0.5]
+"panel.frieze" = [0.46, 0.12, 0.1]
+"glass.south" = [0.55, 0.58, 0.55]
+"carpet.floor" = { color = [0.5, 0.12, 0.1], motif = [0.78, 0.62, 0.3], tile = [2600, 2600] }
+"wood.upper" = [0.24, 0.15, 0.09]
+"planks.ceiling" = [0.46, 0.38, 0.28]
+"coffer.ceiling" = [0.30, 0.20, 0.15]
+"panel.lower" = { color = [0.62, 0.56, 0.44], tile = [1500, 3000] }
+"plaster.ceiling" = { color = [0.7, 0.64, 0.52], stains = 0.2 }
 
 [lighting]
 ambient = [0.13, 0.115, 0.09]
+key = { toward = [0.2, 0.8, 0.55], strength = 0.18 }   # light from above: frieze, mouldings, columns and chairs read
 
 [[zone]]
-box = [2100, 2303, 32016, 14454]   # west wall set back behind the counters (block 4 is their front)
+box = [2100, 1760, 32016, 14800]   # west wall set back behind the counters (block 4 is their front);
+                                   # north and south walls where cams 1, 4 and 5 agree on the paintings,
+                                   # ~400-550 beyond the collision (the dado foot on cams 0, 1, 2 too)
+ceiling = -5650      # the walls stop under the galleries (their underside); the middle is
+open_ceiling = true  # open to the gallery storey (level 1)
 
 # Doors: tea room (north), main hall (east, double)
 [[door]]
 wall = "north"
-span = [5300, 8100]
-top = -3700
+span = [4770, 7390]   # the door in camera 5's art (the old span took in the wall and its lamp)
+top = -4130
 material = "door"
 [[door]]
 wall = "east"
@@ -64,106 +268,57 @@ material = "double_door"
 frame = "stone"
 frame_depth = 160
 
-# Windows: two dark arched windows on the south wall (drawn square-headed),
-# stained glass high on the west wall behind the gallery
-[[window]]
+# Windows: one arched window low on the south wall (cam4, cam2), stained
+# glass high on the west wall behind the gallery
+[[window]]               # corners cast back from cam4 onto the wall
 wall = "south"
-kind = "rect"
-at = 13000
-half = 1100
-sill = -2000
-height = 3600
-panes = 3
-transom = -4600
-glass = "glass_dark"
-color = [0.50, 0.55, 0.65]
-strength = 0.18
-reach = 6000
-[[window]]
-wall = "south"
-kind = "rect"
-at = 21000
-half = 1100
-sill = -2000
-height = 3600
-panes = 3
-transom = -4600
-glass = "glass_dark"
-color = [0.50, 0.55, 0.65]
-strength = 0.18
-reach = 6000
-[[window]]
-wall = "west"
 kind = "arch"
-at = 8420
-half = 1450
-sill = -8200
-height = 3700
-strength = 0.30
-reach = 9000
-
-# Upper gallery around three sides, open to the fireplace end
-[[slab]]
-box = [2100, 2303, 32016, 4600]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["north"]
-rails = [{ side = "north", span = [4800, 29300], height = 1200 }]
-[[slab]]
-box = [2100, 12150, 32016, 14454]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["south"]
-rails = [{ side = "south", span = [4800, 29300], height = 1200 }]
-[[slab]]
-box = [28850, 4600, 32016, 12150]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["west"]
-rails = [{ side = "west", height = 1200 }]
-
-[[slab]]
-box = [2100, 4600, 5150, 12150]
-top = -6500
-thickness = 850
-top_material = "runner"
-bottom_material = "plaster"
-edges = ["east"]
-rails = [{ side = "east", height = 1200 }]
-
+at = 8590
+half = 1220
+sill = -1650
+height = 3400
+glass = "glass_dark"
+frame = "wood.window"
+art = true          # the glass, its bars and fan, one picture from cam4
+art_camera = 4
+art_exclusive = true
+strength = 0.18
+reach = 6000
 # Flat fascias on columns at both ends (cam0, cam2: no arches)
+# Shafts fitted to the art (cams 0, 3): thinner than the collision circles,
+# and the west pair's south one stands 200 north of its circle's centre.
 [[column]]
 at = [29315, 12000]
 top = -5650
+radius = 320
 material = "stone.column"
 [[column]]
 at = [29324, 4765]
 top = -5650
+radius = 320
 material = "stone.column"
 [[column]]
-at = [4709, 4814]
+at = [4709, 4600]
 top = -5650
+radius = 320
 material = "stone.column"
 [[column]]
 at = [4633, 12018]
 top = -5650
+radius = 320
 material = "stone.column"
-[[column]]          # pilasters flanking the fireplace bay
-at = [2400, 6250]
+[[column]]          # square posts free-standing before the fireplace (bases on cam3, cam2)
+at = [3250, 6610]
 top = -5650
-radius = 180
-material = "wood"
+radius = 175
+square = true
+material = "wood.post"
 [[column]]
-at = [2400, 10600]
+at = [3280, 9830]
 top = -5650
-radius = 180
-material = "wood"
+radius = 175
+square = true
+material = "wood.post"
 [[object]]          # low counters along the west wall either side of the fireplace
 kind = "box"
 box = [2100, 3445, 2581, 6545]
@@ -176,187 +331,1056 @@ top = -1500
 material = "wood.counter"
 [[object]]          # corner cabinets (blocks 17 and 5)
 kind = "box"
-box = [2100, 2303, 3700, 3445]
+box = [2100, 1760, 3700, 3445]
 top = -1500
 material = "wood.counter"
 [[object]]
 kind = "box"
-box = [2100, 13190, 3700, 14454]
+box = [2100, 13190, 3700, 14800]
 top = -1500
 material = "wood.counter"
-[[object]]          # carved red screen above the east gallery (cam0, cam1)
-kind = "wall_band"
-wall = "east"
-span = [5600, 11000]
-y = [-9800, -6700]
-material = "panel.carved"
-rail = false
-
-[[object]]
-kind = "fireplace"
-wall = "west"
-span = [6545, 10302]
-depth = 1256
+[[object]]          # fireplace (block 16): a veined white marble surround round a segmental
+kind = "fireplace"  # arch, a sooty firebox with a three-bar grate, the wooden body and
+style = "arched"    # mantel shelf between the counters; fitted on cam3 (its art leans a
+box = [2100, 6800, 2666, 9650]   # little against the RDT camera: heights averaged across it)
+front = "east"
+surround = [7230, 9360]
+surround_top = -1580
+opening = [7750, 8865]
+spring = -1140
+crown = -1340
+recess = 440
+mantel = -1650
+shelf = 230
 material = "stone.fire"
-mantel = -1600
-opening = [1500, 1150]
+marble = "marble.fire"
 
-[[object]]          # shield over the fireplace
-kind = "wall_band"
-wall = "west"
-span = [7900, 8900]
-y = [-4300, -2600]
-material = "wallpaper.shield"
-rail = false
-[[object]]          # crossed swords behind it
-kind = "wall_band"
-wall = "west"
-span = [7600, 9200]
-y = [-3500, -3400]
-material = "iron"
-rail = false
+# Shield and tapestries where cam3's art has them (its pixels cast back
+# onto the wall).
+[[object]]          # the chimney breast between the posts, with the niche the game's own emblem hangs in
+kind = "library_mesh"   # (items 0x1f/0x20 at x 2320-2404, z 8200: fitted by tools/sculpt_crest.py; do not move one
+asset = "sculpt-dining-crest-v2"   # without the other), the shield, the crossed swords and the scrollwork (cams 3, 6)
+at = [2100, 8200]
+origin = "back"
+facing = "east"
+base = -1640
+height = 4010       # 1:1, from the mantel to the gallery
+material = "marble"
+materials = { wall = "marble", shield = "wallpaper.shield", steel = "brass", wood = "wood", scroll = "plaster.upper", small = "wood" }
+authored_uv_groups = ["shield"]
 [[object]]          # red tapestries either side
 kind = "wall_band"
 wall = "west"
-span = [5300, 6500]
-y = [-5000, -2600]
+span = [4300, 5720]
+y = [-4370, -2450]
 material = "wallpaper.tapestry"
 rail = false
+art = true
 [[object]]
 kind = "wall_band"
 wall = "west"
-span = [10400, 11600]
-y = [-5000, -2600]
+span = [10900, 13180]
+y = [-4330, -2450]
 material = "wallpaper.tapestry"
 rail = false
+art = true
 
 [[object]]
 kind = "table"
 box = [7988, 6232, 26204, 10471]
 top = -1500
 thickness = 140
+material = "wood.table"
+
+[[object]]          # brass baluster candlestick near the east end (cam0, from above: base x 22846 z 8307)
+kind = "lathe"
+at = [22846, 8307]
+material = "brass"
+segments = 20
+profile = [[62,-1500],[64,-1512],[48,-1530],[22,-1545],[16,-1600],[30,-1650],[34,-1690],[16,-1740],[12,-1800],[26,-1830],[14,-1860],[14,-1880],[38,-1895],[40,-1905],[30,-1910]]
+[[object]]          # its pair in the west half (cam2 puts it at x 10700, cam1 at 12200: both look along the
+kind = "lathe"      # table, so the depth is loose; the middle)
+at = [11400, 8430]
+material = "brass"
+segments = 20
+profile = [[62,-1500],[64,-1512],[48,-1530],[22,-1545],[16,-1600],[30,-1650],[34,-1690],[16,-1740],[12,-1800],[26,-1830],[14,-1860],[14,-1880],[38,-1895],[40,-1905],[30,-1910]]
 
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [10615, 6371]
 facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [14538, 6423]
 facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [19222, 6201]
 facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [23813, 6289]
 facing = "north"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [10836, 10566]
 facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [14310, 10422]
 facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [18909, 10485]
 facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 [[object]]
 kind = "chair"
+style = "dining"     # tall padded back, its top corners cut off (cams 1, 2, 4)
 at = [23184, 10584]
 facing = "south"
 seat_y = -650
 back = -1900
 half = 300
+material = "wood.chair"
+seat = "velvet.chair"
 
-[[object]]          # blue-grey vase on a small round table (circle 15)
-kind = "table_round"
-at = [12415, 2742]
-radius = 560
-top = -950
+# The table set for dinner (cams 0, 1, 2): a white lace placemat 1210 x 880 with a
+# pewter plate and a small bowl in front of each chair. Every mat is the same lace:
+# all take the picture of the one cam0 sees clean from above (the others are dark or
+# edge-on), turned to face their chair; plates sit where that picture has its own.
 [[object]]
-kind = "cylinder"
-at = [12415, 2742]
-radius = 380
-top = -1650
-bottom = -950
-material = "porcelain.vase"
+kind = "box"
+box = [23103, 6680, 24313, 7560]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
 [[object]]
-kind = "cylinder"
+kind = "lathe"
+at = [23793, 7067]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [23369, 7296]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [9905, 6680, 11115, 7560]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+[[object]]
+kind = "lathe"
+at = [10595, 7067]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [10171, 7296]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [13828, 6680, 15038, 7560]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+[[object]]
+kind = "lathe"
+at = [14518, 7067]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [14094, 7296]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [18512, 6680, 19722, 7560]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+[[object]]
+kind = "lathe"
+at = [19202, 7067]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [18778, 7296]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [10126, 8710, 11336, 9590]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+art_turn = true
+[[object]]
+kind = "lathe"
+at = [10646, 9203]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [11070, 8974]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [13600, 8710, 14810, 9590]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+art_turn = true
+[[object]]
+kind = "lathe"
+at = [14120, 9203]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [14544, 8974]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [18199, 8710, 19409, 9590]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+art_turn = true
+[[object]]
+kind = "lathe"
+at = [18719, 9203]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [19143, 8974]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+[[object]]
+kind = "box"
+box = [22474, 8710, 23684, 9590]
+top = -1512
+bottom = -1500
+material = "linen.lace"
+art_faces = ["top"]
+art_share = "placemat"
+omit = ["bottom"]
+art_turn = true
+[[object]]
+kind = "lathe"
+at = [22994, 9203]
+profile = [[150, -1512], [260, -1522], [305, -1548], [310, -1558]]
+material = "steel.pewter"
+[[object]]
+kind = "lathe"
+at = [23418, 8974]
+profile = [[50, -1512], [85, -1535], [105, -1590], [108, -1600]]
+material = "steel.pewter"
+
+# The marble's pale lower band over the frieze, below a joint at -2350 (cams 4, 5:
+# the walls are a lighter, sparsely veined marble up to it, darker above).
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 14800
+span = [2100, 26000]
+y = [-2350, -1300]
+material = "marble.lower"
+rail = false
+inset = 8
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 14800
+span = [28000, 32016]
+y = [-2350, -1300]
+material = "marble.lower"
+rail = false
+inset = 8
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1760
+span = [2100, 7210]
+y = [-2350, -1300]
+material = "marble.lower"
+rail = false
+inset = 8
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1760
+span = [9970, 32016]
+y = [-2350, -1300]
+material = "marble.lower"
+rail = false
+inset = 8
+
+[[object]]          # blue-grey two-handled vase on a round drum stand with three iron legs
+kind = "vase"       # (circle 15; profile fitted on cam4)
 at = [12415, 2742]
-radius = 200
-top = -1950
-bottom = -1650
-material = "porcelain.vase"
+top = -1420
+radius = 650
+drum = 560
+vase_height = 1000       # the vase's crown at -2420 on cam4 (top of the lip)
+handles = 0.0
+material = "wood.stand"
+glaze = "porcelain.vase"
 
+# Paintings cast back from the cameras that face their walls (cam4, cam5);
+# the niche beside the portrait reads as a dark framed box.
 [[painting]]
 wall = "south"
-span = [4200, 7000]
-y = [-4600, -2800]
+span = [17560, 21500]
+y = [-4380, -1680]
+frame = "wood.frame"
 [[painting]]
 wall = "north"
-span = [24800, 27400]
-y = [-4500, -2900]
-[[painting]]
+span = [19450, 21070]
+y = [-3890, -1740]
+frame = "wood.frame"
+[[painting]]           # the niche: cam5 looks into it; other views of its shadowed corner paint black
 wall = "north"
-span = [17400, 19000]
-y = [-4300, -3000]
-[[painting]]
-wall = "north"
-span = [15200, 16200]
-y = [-3900, -3200]
+span = [17510, 18530]
+y = [-3060, -2210]
+frame = "wood.frame"
+art_camera = 5
+art_exclusive = true
 
-[[sconce]]
-wall = "south"
-at = [-3500, 9000]
-[[sconce]]
-wall = "south"
-at = [-3500, 17000]
-[[sconce]]
-wall = "south"
-at = [-3500, 25000]
-[[sconce]]
-wall = "north"
-at = [-3500, 9000]
-[[sconce]]
-wall = "north"
-at = [-3500, 17000]
-[[sconce]]
-wall = "north"
-at = [-3500, 25000]
-[[sconce]]
-wall = "east"
-at = [-3500, 4000]
-[[sconce]]
-wall = "east"
-at = [-3500, 12800]
+# No lamp geometry: the cams' art paints the iron lamps flat on the walls
+# where they hang; modelled as boxes they read as black blocks.
 
+# Iron scroll lamps hanging frosted globes, three on each long wall (plates picked on cams 1, 4 and 5).
+[[wall_lamp]]
+style = "globe"
+wall = "north"
+at = [-3300, 15100]
+glass = "glow"
+strength = 0.3
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "north"
+at = [-3300, 22950]
+glass = "glow"
+strength = 0.3
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "north"
+at = [-3300, 29390]
+glass = "glow"
+strength = 0.3
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "south"
+at = [-3300, 16300]
+glass = "glow"
+strength = 0.3
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "south"
+at = [-3300, 23134]
+glass = "glow"
+strength = 0.3
+reach = 4000
+[[wall_lamp]]
+style = "globe"
+wall = "south"
+at = [-3300, 29294]
+glass = "glow"
+strength = 0.3
+reach = 4000
 [[light]]           # fill under the west gallery (cam3 shows its columns lit;
 at = [3000, -3200, 8400]   # cylinder sides take light from behind, hence west of them)
 color = [1.0, 0.90, 0.72]
 strength = 0.32
 reach = 6500
+
+# Local north-east wall behind entry column: camera0 projects
+# the column silhouette onto the wall at x27000..27900. Preserve the real
+# lamp at x28559, confirmed by rectifying camera0 on z14800. Keep the real
+# column and use clean native wall marble in this terminal wall bay.
+[[exemplar]]
+material = "marble.northeast"
+like = "marble"
+[[object]]
+kind = "wall_band"
+wall = "north"
+span = [26000,28000]
+y = [-6500,-1300]
+inset = 24
+material = "marble.northeast"
+rail = false
+
+# --------------------------------------------------------------- level 1 --
+# The gallery storey (ROOM2020's own reading, merged here 2026-10-17): the
+# dining room and its balcony are one model, ROOM2020 is this reading moved
+# down a storey (6500). Level 1 stands on the galleries at -6500; its walls,
+# windows, doors and lamps are found on its own zones.
+[[zone]]
+box = [1732, 1790, 31986, 4050]
+floor_along = "x"
+wall_groups = { west = "wall_west" }
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]
+box = [1732, 4050, 4914, 13068]
+wall_groups = { west = "wall_west" }
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]
+box = [29178, 4050, 31986, 13068]
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]
+box = [1732, 13068, 31986, 14650]
+floor_along = "x"
+wall_groups = { west = "wall_west" }
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+ceiling_material = "plaster.ceiling"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+[[zone]]   # the void over the dining room
+box = [4914, 4050, 29178, 13068]
+open_floor = true
+level = 1
+floor = -6500
+ceiling = -16000
+floor_material = "carpet.floor"
+wall_material = "plaster.upper"
+dado = 1000
+dado_material = "panel.frieze"
+chair_rail = true
+cornice = 0
+ceiling_material = "coffer.ceiling"   # the coffered strip (its art picture, mostly unseen by ROOM2020's cameras, came out a pale blank)
+
+[[slab]]
+box = [1732, 1760, 32016, 4050]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
+edge_material = "stone"
+edges = ["north"]
+[[slab]]
+box = [1732, 13068, 32016, 14800]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
+edge_material = "stone"
+edges = ["south"]
+[[slab]]
+box = [1732, 4050, 4914, 13068]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
+edge_material = "stone"
+edges = ["east"]
+[[slab]]
+box = [29178, 4050, 32016, 13068]
+top = -6495
+thickness = 850
+top_material = "carpet.floor"
+bottom_material = "plaster"   # the grey-blue marble underside (cams 1, 2)
+edge_material = "stone"
+edges = ["west"]
+[[object]]
+kind = "quad"
+at = [1732, -12000, 1790]
+thickness = 60     # boards, not a sheet
+u = [31986, -12000, 1790]
+v = [1732, -15100, 6000]
+flip = true
+material = "planks.ceiling"
+level = 1
+[[object]]
+kind = "quad"
+at = [1732, -12000, 14650]
+thickness = 60     # boards, not a sheet
+u = [31986, -12000, 14650]
+v = [1732, -15100, 10440]
+material = "planks.ceiling"
+level = 1
+[[object]]
+kind = "box"        # the trough's upright side board: a board, not a sheet
+box = [1732, 5960, 31986, 6020]
+top = -16000
+bottom = -15100
+omit = []
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"        # the trough's upright side board: a board, not a sheet
+box = [1732, 10420, 31986, 10480]
+top = -16000
+bottom = -15100
+omit = []
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 1790, 31986, 1940]
+omit = []          # in the air: closed underneath
+top = -12000
+bottom = -11750
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 14500, 31986, 14650]
+omit = []          # in the air: closed underneath
+top = -12000
+bottom = -11750
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 5520, 2232, 6480]
+top = -13900
+bottom = -10700
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 10020, 2232, 10980]
+top = -13900
+bottom = -10700
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 5400, 2392, 6600]
+omit = []          # in the air: closed underneath
+top = -14200
+bottom = -13900
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 9900, 2392, 11100]
+omit = []          # in the air: closed underneath
+top = -14200
+bottom = -13900
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 5440, 2332, 6560]
+omit = []          # in the air: closed underneath
+top = -10700
+bottom = -9800
+material = "stone"
+level = 1
+[[object]]
+kind = "box"
+box = [1732, 9940, 2332, 11060]
+omit = []          # in the air: closed underneath
+top = -10700
+bottom = -9800
+material = "stone"
+level = 1
+[[object]]
+kind = "rail"
+from = [5000, 4150]
+to = [29100, 4150]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "rail"
+from = [5000, 12970]
+to = [29100, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "rail"
+from = [5000, 4150]
+to = [5000, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "rail"
+from = [29100, 4150]
+to = [29100, 12970]
+height = 1250
+spacing = 600
+newels = [false, false]
+level = 1
+[[object]]
+kind = "box"
+box = [5000, 4030, 29100, 4270]
+omit = []          # in the air: closed underneath
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [5000, 12850, 29100, 13090]
+omit = []          # in the air: closed underneath
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [4880, 4150, 5120, 12970]
+omit = []          # in the air: closed underneath
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "box"
+box = [28980, 4150, 29220, 12970]
+omit = []          # in the air: closed underneath
+top = -8050
+bottom = -7550
+material = "wood.upper"
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 4150]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 4150]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 12970]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 12970]
+size = 420
+top = -8450
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 5490]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 8030]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [5000, 10820]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 5490]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 8030]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [29100, 10820]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [6690, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [11420, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [16280, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [19950, 4150]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [6690, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [11420, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [16280, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "newel"
+at = [19950, 12970]
+size = 340
+top = -8350
+cap = true
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1790
+span = [1732, 31986]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 14650
+span = [1732, 31986]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1732
+span = [1790, 14650]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 31986
+span = [1790, 14650]
+y = [-7900, -7500]
+material = "wood.upper"
+rail = false
+level = 1
+[[door]]
+wall = "north"
+span = [4800, 7400]
+top = -10900
+material = "door"
+level = 1
+art_room = "ROOM2020"
+art_dy = -6500
+[[door]]
+wall = "east"
+span = [6250, 10250]
+top = -10850
+material = "door"
+level = 1
+art_room = "ROOM2020"
+art_dy = -6500
+[[window]]
+wall = "west"
+kind = "arch"
+at = 8250
+half = 1400
+arched = true      # the stained glass under its round head (cam2)
+sill = -8550
+height = 3550
+strength = 0.3
+reach = 8000
+level = 1
+art = true
+art_room = "ROOM2020"
+art_dy = -6500
+[[window]]
+wall = "south"
+kind = "arch"
+at = 3480
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 8540
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 13870
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 19200
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 24530
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[window]]
+wall = "south"
+kind = "arch"
+at = 29700
+half = 575
+sill = -9000
+height = 1470
+glass = "glass.south"
+frame = "wood.upper"
+strength = 0.06
+level = 1
+[[wall_lamp]]
+wall = "west"
+style = "globe"    # the gallery's scroll lamps, the same as the room's (cam2)
+at = [-11300, 3550]
+glass = "glow"
+level = 1
+[[wall_lamp]]
+wall = "west"
+style = "globe"    # the gallery's scroll lamps, the same as the room's (cam2)
+at = [-11300, 13100]
+glass = "glow"
+level = 1
+[[wall_lamp]]
+wall = "east"
+style = "globe"    # the gallery's scroll lamps, the same as the room's (cam2)
+at = [-11300, 3600]
+glass = "glow"
+level = 1
+[[wall_lamp]]
+wall = "east"
+style = "globe"    # the gallery's scroll lamps, the same as the room's (cam2)
+at = [-11300, 13050]
+glass = "glow"
+level = 1
+[[exemplar]]
+material = "panel.frieze"
+camera = 4
+at = [19300, -6700, 1790]
+a = [20050, -6700, 1790]
+b = [19300, -7450, 1790]
+side = 750
+room = "ROOM2020"
+dy = -6500
+[[exemplar]]
+material = "glass.south"
+camera = 4
+at = [18700, -9100, 1840]
+a = [19600, -9100, 1840]
+b = [18700, -10000, 1840]
+side = 900
+room = "ROOM2020"
+dy = -6500
+# Level 1's trough: the planked slopes tile from camera 4's south slope.
+[[exemplar]]
+material = "planks.ceiling"
+room = "ROOM2020"
+dy = -6500
+camera = 4
+at = [13500, -12534, 2515]
+a = [14400, -12534, 2515]
+b = [13500, -13068, 3240]
+side = 900
+# The rest shares squares already cut: the gallery carpet the runner's, the
+# dark woods (balustrade, chairs, frames, beams) the table's.
+[[exemplar]]
+material = "carpet.floor"
+like = "runner"
+[[exemplar]]
+material = "wood"
+like = "wood.table"
+[[exemplar]]
+material = "wood.upper"
+like = "wood.table"
+[[exemplar]]
+material = "wood.chair"
+like = "wood.table"
+[[exemplar]]
+material = "wood.frame"
+like = "wood.table"
+[[exemplar]]
+material = "wood.window"
+like = "wood.table"
+[[exemplar]]
+material = "glass"
+like = "glass.south"

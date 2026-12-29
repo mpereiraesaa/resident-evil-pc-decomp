@@ -1,0 +1,119 @@
+{
+  "scope": "Isolated real-clock/ABI diagnosis only; original game valid-only maxima remain rejected as room maxima",
+  "baseline_commit": "7729166",
+  "native_receipt_main": "abb52fe",
+  "baseline_profile_sha256": "970a8f4836cfa1831e56787261acb28a1b2e5352c97068a384d88e7be1806cc5",
+  "root_baseline_header_hash_matches": {
+    "src/game/Profile.h": true,
+    "src/Globals.h": true,
+    "src/system/AssetPath.h": true
+  },
+  "input_sha256": {
+    "src/game/Profile.cpp": "970a8f4836cfa1831e56787261acb28a1b2e5352c97068a384d88e7be1806cc5",
+    "src/game/Profile.h": "1c77809d9afd0c0c8b24c014343b3389b27131e04f9f2738e6ec004d58168ab8",
+    "src/game/MainLoop.cpp": "53cfc8c10fd9e1306717a81988279a51167becd660e0d40692808727eb5466b9",
+    "src/Globals.h": "55d8499e45698753b71f3730b6b3a60f1babb2f4415375d86817cfc7d094997b",
+    "src/system/AssetPath.h": "eed03dbc403e369169f181ccc757f5b649d797461c6a0df87bb17440c81a3d1d"
+  },
+  "native_hold_receipt": {
+    "path": "room3d/qa/EAGLE_V4_NATIVE_V3_REVIEW_20261024.json",
+    "sha256": "175149fa0d88c44c8234a3ba6f2a2034d464f02d015980f5b691cdd94172aaf9",
+    "invalid": 1190,
+    "retained_stable_room": 1105,
+    "retained_only_max_whole_ms": 76.294,
+    "not_room_max": true
+  },
+  "outputs": {
+    "linux.txt": [
+      "layout direct=48,4,16,4,4,8,16,24,32,8,12,14 globals=48,4,16,4,4,8,16,24,32,8,12,14 match=1",
+      "chrono advertised_steady=1 period_num=1 period_den=1000000000",
+      "fail_observer total=0 sequence=0 nonfinite=0 start_gt_end=0 before_gt_end=0 after_gt_end=0 stored_order=0 min_end_minus_after_ms=0",
+      "mode=tight attempts=100000 retained=100000 rejected=0 reports=1 raw_reverse=0 raw_equal=0 rounded_reverse=0 reverse_rounds_equal=0 example_before=0 example_rounded_after=0 example_gap_ms=0 reverse_gap_min_ms=0 reverse_gap_max_ms=0 rounded_positive_min_ms=7.3909759521484375e-05 pointer_bits=32 x87_cw=0x037f"
+    ],
+    "win-tight.txt": [
+      "layout direct=48,8,16,4,4,8,16,24,32,8,12,14 globals=48,8,16,4,4,8,16,24,32,8,12,14 match=1",
+      "chrono advertised_steady=1 period_num=1 period_den=1000000000",
+      "fail_observer total=0 sequence=0 nonfinite=0 start_gt_end=0 before_gt_end=0 after_gt_end=0 stored_order=0 min_end_minus_after_ms=0",
+      "mode=tight attempts=100000 retained=55392 rejected=44608 reports=1 raw_reverse=45467 raw_equal=744 rounded_reverse=0 reverse_rounds_equal=45467 example_before=1792833849483.0581 example_rounded_after=1792833849483.0581 example_gap_ms=-0.00010550022125244141 reverse_gap_min_ms=-0.00012111663818359375 reverse_gap_max_ms=-1.9073486328125e-06 rounded_positive_min_ms=0.0009765625 pointer_bits=32 x87_cw=0x037f",
+      "qpc frequency_hi=0 frequency_lo=10000000 pairs=100000 reverse=0 equal=9005 minimum_positive_lowword_delta=1"
+    ],
+    "win-53.txt": [
+      "layout direct=48,8,16,4,4,8,16,24,32,8,12,14 globals=48,8,16,4,4,8,16,24,32,8,12,14 match=1",
+      "chrono advertised_steady=1 period_num=1 period_den=1000000000",
+      "fail_observer total=0 sequence=0 nonfinite=0 start_gt_end=0 before_gt_end=0 after_gt_end=0 stored_order=0 min_end_minus_after_ms=0",
+      "mode=precision53 attempts=100000 retained=100000 rejected=0 reports=1 raw_reverse=0 raw_equal=91691 rounded_reverse=0 reverse_rounds_equal=0 example_before=0 example_rounded_after=0 example_gap_ms=0 reverse_gap_min_ms=0 reverse_gap_max_ms=0 rounded_positive_min_ms=0.0009765625 pointer_bits=32 x87_cw=0x027f",
+      "qpc frequency_hi=0 frequency_lo=10000000 pairs=100000 reverse=0 equal=0 minimum_positive_lowword_delta=2"
+    ],
+    "win-observed.txt": [
+      "layout direct=48,8,16,4,4,8,16,24,32,8,12,14 globals=48,8,16,4,4,8,16,24,32,8,12,14 match=1",
+      "chrono advertised_steady=1 period_num=1 period_den=1000000000",
+      "fail_observer total=73924 sequence=0 nonfinite=0 start_gt_end=0 before_gt_end=0 after_gt_end=73924 stored_order=0 min_end_minus_after_ms=-0.00011718273162841797",
+      "mode=gov-delay attempts=100000 retained=26076 rejected=73924 reports=2 raw_reverse=45301 raw_equal=752 rounded_reverse=0 reverse_rounds_equal=45301 example_before=1792833851794.6621 example_rounded_after=1792833851794.6621 example_gap_ms=-0.00010943412780761719 reverse_gap_min_ms=-0.00012111663818359375 reverse_gap_max_ms=-1.9073486328125e-06 rounded_positive_min_ms=0.0009765625 pointer_bits=32 x87_cw=0x037f",
+      "qpc frequency_hi=0 frequency_lo=10000000 pairs=100000 reverse=0 equal=0 minimum_positive_lowword_delta=1"
+    ]
+  },
+  "artifacts_pruned_after_receipt": {
+    "profile-observed.exe": {
+      "sha256": "904b9c25d50141e71e874ac8354c43475b96fd6aa453382acb4c882f5a930301",
+      "bytes": 389694
+    },
+    "profile-linux": {
+      "sha256": "0e40305b5f30a29a05296c6da9c159a326439b2555b6354a247700a74d7f50f4",
+      "bytes": 22128
+    },
+    "Profile-win.o": {
+      "sha256": "d2b51f41aa7ce6d57ed42a18bd7fd95a9397d9fc4f807b866189d745c0940e6c",
+      "bytes": 18586
+    },
+    "profile-baseline.exe": {
+      "sha256": "47295b48d182a8f86e76be2cf8f2326dd60b58bc6fa56527cf6a8039cc5e1e20",
+      "bytes": 389093
+    },
+    "Profile-observed-win.o": {
+      "sha256": "1fc7e7ed22aa11b0401493dd6a37d0472526b15927c4cd25a529bebe9c7e6336",
+      "bytes": 18678
+    }
+  },
+  "layout_order": [
+    "sample_size",
+    "sample_alignment",
+    "context_size",
+    "context_alignment",
+    "sample_phase_offset",
+    "sample_start_offset",
+    "sample_before_offset",
+    "sample_after_offset",
+    "sample_begin_offset",
+    "context_flags_offset",
+    "context_game_offset",
+    "context_capture_offset"
+  ],
+  "binary64_ulp_at_example_ms": 0.000244140625,
+  "binary64_half_ulp_ms": 0.0001220703125,
+  "disassembly_facts": [
+    "Exact linked std::chrono::_V2::steady_clock::now() calls gettimeofday; both steady/system clock routines do so despite advertised is_steady=true.",
+    "Profile_TickEnd inlines integer time conversion via x87 fildll/fdivs and compares extended-register end against stored binary64 sample members.",
+    "Begin/Before/After store converted timestamps into double fields using fstpl."
+  ],
+  "controls": {
+    "linux32_unmodified": "100000 retained, 0 rejected",
+    "win32_unmodified": "55392 retained, 44608 rejected",
+    "win32_global_precision_control_probe_only": "100000 retained, 0 rejected at CW0x027f; NOT a proposed game-wide FPU change",
+    "binary64_storage_only_direct_clock_control": "0 reversed stored-versus-stored comparisons; all 45,467 baseline apparent reversals round to exact equality",
+    "fail_only_observer_variant": "73,924 failures, all afterGovernor > end; sequence/nonfinite/start/before/stored-order failures 0. A 20 us governor wait isolates the trailing boundary. Observer can perturb timing/code generation."
+  },
+  "wine_version": "wine-8.14-126-g221d5aba3f1",
+  "compiler": "Ubuntu clang version 18.1.8 (++20240731024944+3b5b5c1ec4a3-1~exp1~20240731145000.144)",
+  "prefix": "existing ROOT/build/qa/wineprefix-2; no new prefix; no GPU/game",
+  "production_changes": false,
+  "backward_nonfinite_rejection_relaxed": false,
+  "cleanup": "Only own temporary probe binaries/objects/logs pruned; frozen c724 exe untouched; prefix not killed/modified by tool configuration",
+  "validation": {
+    "existing_32bit_tests": 6,
+    "seconds": 0.4,
+    "backward_nonfinite_rejection": "preserved, passing",
+    "python_compile": "passed",
+    "platform_boundary": "passed",
+    "whitespace": "passed"
+  }
+}

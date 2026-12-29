@@ -4,12 +4,151 @@
 # a stand in the south-west, a bookcase in a west-wall niche and another in
 # the north-east corner, a phone table on the west wall, and a deep pilaster
 # stepping the east wall (blocks 10/13). Positions from collision blocks and
-# floor picks; the whiteboard is angled in the original (here square to the
-# room) and the ceiling beams/strip lights are a simplified lattice.
+# floor picks. The board plane is triangulated from cameras 1 and 2;
+# unique props retain their own camera art and unseen sides use clean donors.
+# Camera 3 is low-resolution original art: its oblique concrete patches leave
+# coloured blocks beside the east control. Concrete uses the HD wide views
+# and a quiet HD camera 1 crop so the fallback keeps their grain density.
 room = "ROOM5040"
 backdrop = [4]       # close-up of the screen: a magnified insert, larger than the screen seen in cam1
 title = "Visual data room"
 seed = 5040
+
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family. The
+# walls are smooth blue-grey plaster with long hairline cracks (lab-wall-cool,
+# half the art's blue; the rest is its light), the floor dark scuffed concrete
+# (lab-floor-cool), the
+# table dark mahogany on black enamel, the chairs navy velvet (Codex's
+# r1110-velvet-blue), the cabinets grey painted steel with dark books.
+# Pictures (build/texgen/room5040.py): the double door (cam 0, the chair
+# and table in front of its foot patched from the door itself), the screen
+# (cam 1), the whiteboard (cam 1), the projector's top (drawn), the cracks.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: smooth blue-grey plaster, hairline cracks (cams 0-2, 5, 6;
+material = "concrete"   # lab-wall-cool, build/texgen/cool5040.py)
+texture = "lab-wall-cool"
+tile = 3000
+gain = 0.72
+contrast = 0.7
+[[exemplar]]
+material = "concrete.west"
+texture = "lab-wall-cool"
+tile = 3000
+gain = 0.72
+contrast = 0.7
+[[exemplar]]        # the ceiling, darker
+material = "concrete.ceiling"
+texture = "lab-wall-cool"
+tile = 3000
+gain = 0.42
+contrast = 0.6
+[[exemplar]]        # the floor: dark scuffed concrete with cracks (cams 0, 1, 5, 6)
+material = "concrete.floor"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.42
+contrast = 0.9
+[[exemplar]]        # the table top and the phone stand: dark mahogany (cams 0, 1)
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.6
+[[exemplar]]
+material = "wood.phone"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the chairs: navy velvet seats and backs (cams 0, 1, 5)
+material = "velvet"
+texture = "r1110-velvet-blue-v3"
+tile = 600
+gain = 0.7
+[[exemplar]]        # the table frame, the board stand, the beams: black enamel
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "iron.beam"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the board's back
+material = "paper.back"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]        # trims, legs, the fuse box: steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the cabinets: grey painted steel (cams 0, 2)
+material = "iron.bookcase"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.55
+contrast = 0.3
+[[exemplar]]        # their books: mixed dark spines, a few red and white (cams 0, 2)
+material = "books.west"     # one shelf row (books on a board, shadow above) per repeat:
+texture = "books-mansion"   # three whole rows between -1700 and -3400
+tile = [2400, 566.6667]
+gain = 0.5
+[[exemplar]]
+material = "books.north"    # three whole rows between -1750 and -3500
+texture = "books-mansion"
+tile = [2400, 583.3333]
+gain = 0.5
+[[exemplar]]        # the projector case and the phone: pale beige plastic
+material = "plastic"
+texture = "lab-wall"
+tile = 1500
+gain = 0.95
+contrast = 0.15
+[[exemplar]]
+material = "plastic.projector"
+texture = "lab-wall"
+tile = 1500
+gain = 0.95
+contrast = 0.15
+[[exemplar]]
+material = "paper.phone"
+texture = "lab-wall"
+tile = 1500
+gain = 1.0
+contrast = 0.15
+[[exemplar]]        # the screen and the board behind their pictures
+material = "paper.screen"
+texture = "lab-wall"
+tile = 3000
+gain = 1.1
+contrast = 0.1
+[[exemplar]]
+material = "paper.board"
+texture = "lab-wall"
+tile = 3000
+gain = 1.1
+contrast = 0.1
+[[exemplar]]        # the strip lights' trays: grey steel
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the porthole's white rim (cams 0, 1)
+material = "steel.ring"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 1.35
+contrast = 0.1
+[[exemplar]]        # the door leaves behind their picture
+material = "double_door.lab"
+texture = "lab-wall"
+tile = 1500
+gain = 0.6
+contrast = 0.3
 
 [shell]
 floor = 0
@@ -22,9 +161,22 @@ trim = "steel"
 cell = 800
 
 [materials]
-concrete = { color = [0.44, 0.52, 0.56], stains = 0.5 }
-"concrete.floor" = { color = [0.30, 0.38, 0.40], stains = 0.4 }
-"concrete.ceiling" = { color = [0.26, 0.30, 0.32], stains = 0.3 }
+"glow.blue" = [0.45, 0.65, 1.0]
+"steel.ring" = [0.85, 0.87, 0.88]
+"steel.fitting" = [0.40, 0.41, 0.42]
+"concrete.west" = [0.44,0.52,0.56]
+"wood.phone" = [0.30,0.17,0.10]
+"iron.bookcase" = [0.35,0.40,0.42]
+"books.west" = [0.30,0.30,0.34]
+"books.north" = [0.30,0.30,0.34]
+"paper.board" = [0.78,0.82,0.82]
+"paper.screen" = [0.90,0.92,0.94]
+"paper.back" = [0.35,0.36,0.36]
+"plastic.projector" = [0.70,0.72,0.72]
+"paper.phone" = [0.65,0.67,0.67]
+concrete = [0.44, 0.52, 0.56]
+"concrete.floor" = [0.30, 0.38, 0.40]
+"concrete.ceiling" = [0.26, 0.30, 0.32]
 "door.lab" = [0.50, 0.46, 0.40]
 "double_door.lab" = [0.52, 0.50, 0.46]
 steel = [0.60, 0.62, 0.64]
@@ -42,23 +194,79 @@ ambient = [0.14, 0.16, 0.18]
 # along the skirtings): west x 1400, south z 1550, east x 12800, north z 15400.
 [[zone]]            # south half
 box = [1400, 1550, 12800, 7800]
+wall_materials = { west = "concrete.west" }
 [[zone]]            # beside the pilaster (blocks 10/13 end)
 box = [1400, 7800, 11900, 9200]
+wall_materials = { west = "concrete.west" }
 [[zone]]            # north half
 box = [1400, 9200, 12900, 15400]
+wall_materials = { west = "concrete.west" }
 
 [[door]]            # double door in the north wall
 wall = "north"
 span = [5800, 8600]
 top = -3600
 material = "double_door.lab"
-frame = "steel"
+frame = "iron"      # the art's frame is dark, as the leaves
+frame_depth = 70
+art_picture = "gh-door-5040"   # cam 0: dark grey-brown four-panel leaves, round knobs
 
-[[object]]          # long table (block 12 is wider than the visible top)
-kind = "table"
-box = [6100, 5300, 8650, 11600]
+[[slab]]            # native wood top on the original black metal frame
+box = [6100,5300,8650,11600]
 top = -1500
 thickness = 120
+top_material = "wood"
+bottom_material = "iron"
+edge_material = "wood"
+edges = ["north","south","east","west"]
+[[object]]
+kind = "box"
+box = [6280,5480,6400,5600]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [6280,11280,6400,11400]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [8350,5480,8470,5600]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [8350,11280,8470,11400]
+top = -1380
+material = "iron"
+[[object]]
+kind = "box"
+box = [6250, 5450, 6370, 11450]
+top = -1380
+bottom = -1200
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [8380, 5450, 8500, 11450]
+top = -1380
+bottom = -1200
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [6250, 5450, 8500, 5570]
+top = -1380
+bottom = -1200
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [6250, 11330, 8500, 11450]
+top = -1380
+bottom = -1200
+material = "iron"
+omit = []
 [[object]]
 kind = "chair"
 at = [5792, 10758]
@@ -109,65 +317,136 @@ half = 270
 material = "velvet"
 [[object]]          # projector at the south end of the table, facing the screen
 kind = "box"
-box = [6950, 6000, 7650, 6700]
+box = [7040, 5370, 7980, 6110]
+top = -1800
+bottom = -1500
+material = "plastic.projector"
+omit = []
+art_faces = ["top"]
+picture = "gh-projector-5040"
+[[object]]
+kind = "box"
+box = [7038,5370,7040,6110]
 top = -1800
 bottom = -1500
 material = "plastic"
+omit = []
+[[object]]
+kind = "box"
+box = [7980,5370,7982,6110]
+top = -1800
+bottom = -1500
+material = "plastic"
+omit = []
 [[object]]          # pull-down screen on the south wall
 kind = "wall_band"
 wall = "south"
-span = [5150, 9250]
-y = [-3700, -1950]
-material = "paper"
+span = [5350, 9020]
+y = [-4220, -1820]
+material = "paper.screen"
 rail = false
-[[object]]          # whiteboard on its stand, south-west (block 14)
-kind = "box"
-box = [2050, 4600, 3350, 4750]
-top = -2900
-bottom = -1100
-material = "paper"
+art = true
+picture = "gh-screen-5040"    # cam 1: the lit sheet between its rollers
+picture_mirror = true         # a south wall
+[[object]]          # whiteboard (cams 1, 2; plane triangulated from both): a near-upright
+kind = "box"        # board on its stand, its face pictured (cam 1)
+box = [2740, 2500, 2820, 5200]
+top = -3700
+bottom = -1600
+material = "paper.back"
+omit = []
+art_faces = ["east"]
+picture = "gh-board-5040"
 [[object]]
 kind = "box"
-box = [2000, 4550, 2100, 4800]
-top = -2950
-bottom = 0
+box = [2700,2420,2820,2500]
+top = -3700
 material = "iron"
 [[object]]
 kind = "box"
-box = [3300, 4550, 3400, 4800]
-top = -2950
-bottom = 0
+box = [2700,5200,2820,5280]
+top = -3700
 material = "iron"
+[[object]]
+kind = "box"
+box = [2350,2380,3200,2540]
+top = -80
+material = "steel"
+[[object]]
+kind = "box"
+box = [2350,5160,3200,5320]
+top = -80
+material = "steel"
 [[object]]          # bookcase set in a niche of the west wall
 kind = "bookcase"
-box = [1400, 7950, 1850, 9000]
-top = -2500
+box = [1400, 8000, 1850, 8850]
+top = -3400
+bottom = -1700      # the art's shelves sit on a closed cupboard (cam 2)
 front = "east"
-books = "books.lab"
+material = "iron.bookcase"
+books = "books.west"
+[[object]]          # its cupboard
+kind = "box"
+box = [1400, 8000, 1850, 8850]
+top = -1700
+material = "iron.bookcase"
+omit = []
 [[object]]          # bookcase in the north-east corner (block 2)
 kind = "bookcase"
-box = [11700, 14750, 12800, 15400]
-top = -2500
+box = [11450, 14750, 12600, 15400]
+top = -3500
+bottom = -1750      # shelves over a closed cupboard (cam 0)
 front = "south"
-books = "books.lab"
-[[object]]          # phone table on the west wall (block 15)
-kind = "table"
-box = [1450, 11800, 2300, 12700]
+material = "iron.bookcase"
+books = "books.north"
+[[object]]          # its cupboard
+kind = "box"
+box = [11450, 14750, 12600, 15400]
+top = -1750
+material = "iron.bookcase"
+omit = []
+[[slab]]            # small telephone stand, fitted to original camera 2
+box = [1400,11550,2550,13000]
 top = -1300
 thickness = 80
-material = "wood"
-[[object]]          # telephone
+top_material = "wood.phone"
+bottom_material = "steel"
+edge_material = "wood.phone"
+edges = ["north","south","east","west"]
+[[object]]
 kind = "box"
-box = [1700, 12050, 2050, 12400]
-top = -1450
-bottom = -1300
-material = "paper"
+box = [1450,11600,1500,11650]
+top = -1220
+material = "steel"
+[[object]]
+kind = "box"
+box = [1450,12900,1500,12950]
+top = -1220
+material = "steel"
+[[object]]
+kind = "box"
+box = [2450,11600,2500,11650]
+top = -1220
+material = "steel"
+[[object]]
+kind = "box"
+box = [2450,12900,2500,12950]
+top = -1220
+material = "steel"
+[[object]]          # telephone top fitted to its four corners in camera 2
+kind = "panel"
+corners = [[1619, -1500, 12421], [2126, -1500, 11792], [2524, -1500, 12079], [2061, -1500, 12706]]
+thickness = 200
+material = "paper.phone"
+back_material = "plastic"
+edge_material = "plastic"
 [[object]]          # fuse box on the east wall
 kind = "box"
 box = [12740, 3550, 12800, 4050]
 top = -2500
 bottom = -1850
 material = "steel"
+omit = []
 
 [[object]]          # ceiling beams along the room with strip lights between
 kind = "box"
@@ -175,7 +454,7 @@ box = [6500, 1550, 6750, 15400]
 top = -5000
 bottom = -4600
 material = "iron.beam"
-omit = ["top"]
+omit = []
 group = "beams"
 [[object]]
 kind = "box"
@@ -183,33 +462,128 @@ box = [8750, 1550, 9000, 15400]
 top = -5000
 bottom = -4600
 material = "iron.beam"
-omit = ["top"]
+omit = []
 group = "beams"
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [7750, 3500]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [7750, 6500]
 [[object]]
 kind = "strip"
-at = [7750, 9500]
+style = "twin"      # the recessed two-tube fitting
+along = "z"
+at = [7750, 10300]  # its tray clear of the pilaster zone's higher ceiling (z < 9200)
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [7750, 12500]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [4400, 6500]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [4400, 11000]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [11000, 6500]
 [[object]]
 kind = "strip"
+style = "twin"      # the recessed two-tube fitting
+along = "z"
 at = [11000, 11000]
 
+[[object]]          # the round porthole fitting on the east pilaster's west face (cams 0, 1;
+kind = "pipe"       # centre (11900, -4080, 8425), ~380 across): a white rim
+segments = 24
+from = [11900, -4080, 8425]
+to = [11860, -4080, 8425]
+radius = 190
+material = "steel.ring"
+[[object]]          # and its dark glass face, set just proud of the rim
+kind = "pipe"
+segments = 24
+from = [11862, -4080, 8425]
+to = [11852, -4080, 8425]
+radius = 155
+material = "iron"
+# The art's spalls and long cracks (cams 0, 2), carried as detail over the
+# wall's own lab-wall-cool at the same UVs (build/texgen/room5040.py
+# crack_band), in pieces about a lighting cell wide, feathered to plain wall.
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 15400
+span = [8900, 10500]
+y = [-5000, -3700]
+inset = 4
+art = true
+picture = "gh-cracks-5040-n1"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
+rail = false
+material = "concrete"
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1400
+span = [6600, 7900]
+y = [-5000, -2300]
+inset = 4
+art = true
+picture = "gh-cracks-5040-w1"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
+rail = false
+material = "concrete.west"
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1400
+span = [10600, 12000]
+y = [-5000, -2300]
+inset = 4
+art = true
+picture = "gh-cracks-5040-w2"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
+rail = false
+material = "concrete.west"
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 1400
+span = [14300, 15400]
+y = [-5000, -2300]
+inset = 4
+art = true
+picture = "gh-cracks-5040-w3"
+art_light = true      # it carries the wall: lit as the wall round it, not emissive
+rail = false
+material = "concrete.west"
+[[object]]          # the lit exit lamp over the north door (cam 0, Codex's source check: native
+kind = "box"        # [180,52]..[198,60] on the wall at x 6529-7696, -4590..-4093): a white frame
+box = [6540, 15340, 7680, 15400]
+top = -4560
+bottom = -4120
+material = "steel.ring"
+omit = []
+[[object]]          # and its blue lit lens standing out of it
+kind = "box"
+box = [6690, 15320, 7520, 15340]
+top = -4490
+bottom = -4190
+material = "glow.blue"
+omit = []
 [[hide]]            # cams 2 and 3 sit up among the beams
 camera = 2
 groups = ["beams"]

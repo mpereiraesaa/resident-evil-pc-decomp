@@ -1,0 +1,17 @@
+# Branched cave passage: three visible white-warm lanterns, olive reflected
+# stone; bright local pools with dark corridor intervals (HD RC3080..5).
+inherit = "_MANSION"
+source = "ROOM3080"
+ambient = [0.035, 0.040, 0.025]
+exposure = 1.55
+fog = [0.000001, 0.030, 0.035, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 4.14
+fixture_min_reach = 6500
+fixture_reach_scale = 1.2
+fixture_radius = 45
+fixture_flicker = 0.006
+tint = [1.0, 1.0, 1.0]
+
+[kind.light]
+color = [1.0, 0.94, 0.80]

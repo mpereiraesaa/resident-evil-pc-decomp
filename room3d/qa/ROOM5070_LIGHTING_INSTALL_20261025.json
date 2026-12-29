@@ -1,0 +1,32 @@
+{
+  "status": "installed_verified",
+  "main_profile_commit": "90973774",
+  "source_owner_commit": "563e196e",
+  "room_aliases": [
+    "room5070",
+    "room5071"
+  ],
+  "owner_obj_sha256": "80761d10833a5b2b6c4efaebd59621942ed9c48b9c8aba6357c8b1a316de681e",
+  "owner_cameras_sha256": "5693ff8ba128ecbd8ae933c309b3fdb482e93b8222652d592b84d772a8e43cf5",
+  "owner_mtl_sha256": "8cc0328c787256d47b15c3ad665db1f68796a7052186ccadb323bd7e17bb4247",
+  "owner_proj_sha256": "182357b6858d15e5232eb2bc0b585ef5ff59c09c1a6206af0ad62ecc5adcf520",
+  "before_lights_sha256": "25c3cce25a06ee1ed3f8ca70bb3f9e5529e9ca018466e6184da0d40742bd6718",
+  "before_provenance_sha256": "d6669dabd79ce91eb7c40e46696dbccbe37ff4a7ed6e881b9878edcd1788f831",
+  "installed_lights_sha256": "8e412f41e53951e83829d1a5620dceeea7b6bbd84ab9db5f1643313e6f9371d7",
+  "installed_provenance_sha256": "14ea3508401501cb669ca33cdb5c45d2b79d28f23bc238c7b7fb704e1a25ec0c",
+  "cache_name": "room-v1-a74ced71-3ee730da.bin",
+  "cache_sha256": "bb51ced7aac1e400b0ef1164232600b51ef186d031fce2c81732b326d3c1ea21",
+  "cache_existed_before": false,
+  "installed_files": 5,
+  "rollback": "All replaced files were held in memory until exact post-copy hashes and owner files were verified; temporary on-disk files were atomically replaced.",
+  "verification": {
+    "focused_tests": "25 passed",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed on 563e196e; no C++ or project delta in lighting branch",
+    "native": "Chris/Jill fixed cameras 0-5 passed 30/30 each; Chris three free source views 18/18; Chris capture-free 9176-unit aisle 13/13; settled moving presented max 19.18 ms, 0/121 over 25 ms"
+  },
+  "limits": [
+    "Whole stage story route and owner whole-room DoD remain open.",
+    "No executable replaced; no push."
+  ]
+}

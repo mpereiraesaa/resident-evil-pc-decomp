@@ -9,6 +9,7 @@
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "TmdRenderer.h"
+extern bool Room3D_ModernLightingActive();   // Room3D.cpp
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -804,6 +805,13 @@ int AddFadePoly(unsigned short alpha, int transZ, int sortZ, int tpage,
         r = (float)(rgb[0] < 0x80 ? rgb[0] : 256 - rgb[0]) * 0.00390625f;
         g = (float)(rgb[1] < 0x80 ? rgb[1] : 256 - rgb[1]) * 0.00390625f;
         b = (float)(rgb[2] < 0x80 ? rgb[2] : 256 - rgb[2]) * 0.00390625f;
+        // Port-only: the pool is unlit, which a bright picture hid. On the
+        // darker lit floor of a 3D room it would glow (the giant spider's).
+        const float most = std::max(r, std::max(g, b));
+        if (Room3D_ModernLightingActive() && most > 0.2f) {
+            const float dim = 0.2f / most;
+            r *= dim; g *= dim; b *= dim;
+        }
     }
 
     static const int quadIdx[2][4] = { { 0, 1, 2, 3 }, { 0, 3, 4, 4 } };
@@ -921,6 +929,7 @@ void TexturePage_Create(int slotIndex) {
     }
 }
 
+extern void* DisplayImage_RememberedWebP(const char* sourcePath, int* width, int* height);
 static bool LoadTexturePageWebP(int slotIndex, void* imageData,
                                const char* sourcePath)
 {
@@ -945,29 +954,35 @@ static bool LoadTexturePageWebP(int slotIndex, void* imageData,
     char resolved[520];
     const char* imagePath = ResolveAssetRoot(requested, resolved,
                                              sizeof(resolved));
-    size_t encodedSize = 0;
-    void* encoded = plat_file_read_all(imagePath, &encodedSize);
-    if (encoded == NULL) return false;
-
-    char libraryResolved[520];
-    const char* libraryPath = ResolveAssetRoot(
-        GAME_DATA_ROOT "libwebp.dll", libraryResolved,
-        sizeof(libraryResolved));
+    // Port-only: a walked stair seam decodes the arrival camera's mask page
+    // ahead of time (Rendering.cpp remembers decoded .webp images by path).
     int imageWidth = 0;
     int imageHeight = 0;
-    void* rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize,
-                                       &imageWidth, &imageHeight);
-    free(encoded);
-    if (rgba == NULL || imageWidth <= 0 || imageHeight <= 0 ||
-        imageWidth > 8192 || imageHeight > 8192) {
-        plat_webp_free(rgba);
-        return false;
+    void* rgba = DisplayImage_RememberedWebP(sourcePath, &imageWidth, &imageHeight);
+    const bool remembered = rgba != NULL;
+    if (!remembered) {
+        size_t encodedSize = 0;
+        void* encoded = plat_file_read_all(imagePath, &encodedSize);
+        if (encoded == NULL) return false;
+
+        char libraryResolved[520];
+        const char* libraryPath = ResolveAssetRoot(
+            GAME_DATA_ROOT "libwebp.dll", libraryResolved,
+            sizeof(libraryResolved));
+        rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize,
+                                     &imageWidth, &imageHeight);
+        free(encoded);
+        if (rgba == NULL || imageWidth <= 0 || imageHeight <= 0 ||
+            imageWidth > 8192 || imageHeight > 8192) {
+            plat_webp_free(rgba);
+            return false;
+        }
     }
 
     MarniHandle texture = MARNI_NULL_HANDLE;
     BOOL created = MarniCreateTexture(imageWidth, imageHeight, 32, rgba,
                                       &texture);
-    plat_webp_free(rgba);
+    if (!remembered) plat_webp_free(rgba);
     if (!created || texture == MARNI_NULL_HANDLE) return false;
 
     if (g_TexturePageSRV[slotIndex] != MARNI_NULL_HANDLE) {

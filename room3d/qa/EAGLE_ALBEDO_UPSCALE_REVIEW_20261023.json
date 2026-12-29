@@ -1,0 +1,53 @@
+{
+  "scope": "Measured private opaque-RGB fabric upscale correction; color statistics restored but physical velvet appearance remains rejected. No installed or default material change.",
+  "reference_sha256": "98766563c203eaff5c71021e03e155152dedc979271aaf61e60040ee863c7cd5",
+  "upscale_sha256": "aa9812f78f041985d02a49b25bf116bab7baac09dcd60f89fd3bb267ef63067a",
+  "output_sha256": "dbbcd1191979512601cf95956629f7c7b0f8058bc22c49adc2879c1e2e944efd",
+  "output_size": [
+    4096,
+    4096
+  ],
+  "reference_Lab_mean": [
+    24.29310422929848,
+    -0.6236281078807906,
+    -5.318683418766113
+  ],
+  "reference_Lab_std": [
+    4.297173825493186,
+    0.5723914717966659,
+    0.601580507693593
+  ],
+  "upscale_Lab_mean": [
+    15.093596485627131,
+    0.11910025801585888,
+    -6.744105385729718
+  ],
+  "upscale_Lab_std": [
+    10.634767527181625,
+    0.6835506231258789,
+    2.8533293339687846
+  ],
+  "channel_gain": [
+    0.40406843069300286,
+    0.8373797820256796,
+    0.2108345855950795
+  ],
+  "final_Lab_mean": [
+    24.294820332463814,
+    -0.6295699443952287,
+    -5.313807076779312
+  ],
+  "final_Lab_std": [
+    4.296581969580766,
+    0.6139511326414135,
+    0.6487731592475576
+  ],
+  "implementation_sha256": "ed0276e4fac5210b9c3c3a87ad7008e4551ae207ddd3c478636f86429d2f4bd9",
+  "visual_review": "Both original4K and calibrated4K native1024 crops reviewed. Calibration restores palette/contrast but directional twill ridges remain, so this does not clear the velvet family gate.",
+  "command": "build/texgen-venv/bin/python tools/calibrate_albedo_upscale.py BASE_GENERATED_ALBEDO.png UPSCALED.png FRESH_CANDIDATE.png",
+  "rejected_numeric_prototype": {
+    "sha256": "49e732b226af2d6ed69f19bedb743e953568edff1aa1c9ff569155c7972240eb",
+    "reason": "Float32 strided channel reductions drift at16M pixels; final helper uses float64 accumulation."
+  },
+  "future_material": "Single nonwoven short-pile control111110 queued; no acceptance inferred."
+}

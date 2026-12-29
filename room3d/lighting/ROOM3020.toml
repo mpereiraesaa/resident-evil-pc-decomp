@@ -1,0 +1,150 @@
+# Falls court: the actual high grated aperture supplies the cool blue wash.
+# Bounced high wash and the warm-white call-point patch follow the original art;
+# these helper sources add no fictional visible lamp or emissive fixture.
+inherit = "_MANSION"
+source = "ROOM3020"
+ambient = [0.046, 0.062, 0.074]
+exposure = 1.5
+fog = [0.000001, 0.025, 0.035, 0.042, 0.0]
+effects = [0.0, 0.0]
+
+[kind.window]
+color = [0.32, 0.52, 0.68]
+tint = [1.0, 1.0, 1.0]
+intensity = 12.0
+range = 26000
+radius = 140
+flicker = 0.0
+spot = true
+downward = 1.1
+cone = 0.70
+emitters = "rectangle"
+samples = 9
+
+[override."light.0"]
+enabled = false
+[override."light.1"]
+enabled = false
+
+# The moonlight that falls into the court: wide and straight down, so the
+# flagstones are the brightest surface, as in the art (cams 1, 4, 5, 6).
+[[light]]
+ref = "high.cool.bounce.0"
+kind = "bounce"
+at = [8500, -8500, 20500]
+color = [0.40, 0.56, 0.74]
+range = 24000
+intensity = 1.9
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.0]
+cone = 0.15
+
+[[light]]
+ref = "high.cool.bounce.1"
+kind = "bounce"
+at = [15500, -8500, 21200]
+color = [0.40, 0.56, 0.74]
+range = 24000
+intensity = 1.9
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.0]
+cone = 0.15
+
+[[light]]
+ref = "high.cool.bounce.2"
+kind = "bounce"
+at = [22000, -8500, 20600]
+color = [0.40, 0.56, 0.74]
+range = 24000
+intensity = 1.9
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.0]
+cone = 0.15
+
+[[light]]
+ref = "high.cool.bounce.3"
+kind = "bounce"
+at = [10500, -8500, 9500]
+color = [0.40, 0.56, 0.74]
+range = 24000
+intensity = 1.9
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.0]
+cone = 0.15
+
+[[light]]
+ref = "high.cool.bounce.4"
+kind = "bounce"
+at = [17500, -8500, 8000]
+color = [0.40, 0.56, 0.74]
+range = 24000
+intensity = 1.9
+radius = 400
+flicker = 0.0
+direction = [0.0, 1.0, 0.0]
+cone = 0.15
+
+[[light]]
+ref = "call.point.warm.wash.0"
+kind = "bounce"
+at = [17230, -3100, 3180]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+[[light]]
+ref = "call.point.warm.wash.1"
+kind = "bounce"
+at = [17230, -3100, 3420]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+[[light]]
+ref = "call.point.warm.wash.2"
+kind = "bounce"
+at = [17470, -3100, 3180]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+[[light]]
+ref = "call.point.warm.wash.3"
+kind = "bounce"
+at = [17470, -3100, 3420]
+color = [1.0, 0.95, 0.80]
+range = 5000
+intensity = 0.85
+radius = 90
+flicker = 0.0
+direction = [0.0, 0.7, -1.0]
+cone = 0.35
+
+# The same moonlight reaching in under the arch (cam 2 sees its back wall)
+[[light]]
+ref = "culvert.moonlight"
+kind = "bounce"
+at = [14550, -3000, 26600]
+color = [0.42, 0.55, 0.72]
+range = 7000
+intensity = 1.6
+radius = 200
+flicker = 0.0
+direction = [0.0, 0.45, 1.0]
+cone = 0.2

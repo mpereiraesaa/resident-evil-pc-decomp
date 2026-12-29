@@ -1,0 +1,16 @@
+{
+  "scope": "Real canonical two-object paint replay control; not whole-room acceptance",
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "objects": [
+    "object.0",
+    "object.1"
+  ],
+  "render_calls": 11,
+  "interrupted_plus_resumed_calls": 11,
+  "result_identical": true,
+  "audit_ast_unchanged_except_lookup_and_checkpoint": true,
+  "tool_sha256": "c5dd37115dce8d5e2e7e0c61779d3b2448cb9dbad08d35c323be1612cb17d34b",
+  "canonical_paint_audit_sha256": "ee98086e9542de9140a50676216f0f9dc0d1c5b58294d0e76661d3d176ba28fa",
+  "runtime_rules": "Only completed per-object results cached; all tool/built/reading/RDT inputs fingerprinted, stat-checked after objects and fully rehashed at end; mismatched input checkpoint refused. Canonical geometry/paint thresholds, poses, resolution and unresolved visual/status ledger unchanged.",
+  "full_room_gate": "Running separately; no final gate or room acceptance claimed by replay control"
+}

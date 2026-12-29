@@ -368,6 +368,10 @@ extern int           init_game_flag;                   // 0x004ba7b0
 #define MSF_SCRIPT_ONLY_14           0x00004000u  // outside the mode ladder; 14 stage-3 event scripts SET it (bank 5 sel 0x11)
 #define MSF_MENU_ACTIVE              0x00008000u  // menu task re-entry lock
 #define MSF_MENU_BYTE                0x0000FF00u  // the whole field; cleared on menu close
+// Port addition: bits that mean a menu picture is up or about to replace the
+// scene. Bit 14 is left out: room scripts raise it to ask for the status
+// screen while their scene (the reservoir draining) is still being shown.
+#define MSF_MENU_PRESENTED           (MSF_MENU_BYTE & ~MSF_SCRIPT_ONLY_14)
 #define MSF_MENU_PENDING             0x00007F00u  // bits 8-14: "a menu or message mode is pending"
 #define MSF_MENU_MODE_SHIFT_BASE     0x00004000u  // main_menu scans (BASE >> n) for n = 5..1
 
@@ -471,12 +475,19 @@ extern bool          g_bPs1FmvSubtitles;      // [Game] Ps1FmvSubtitles
 // per-FMV mask table (0x004c39dc) marks 0x0000 - the endings, the staff rolls
 // and DMF/DME. On by default for newly created configurations.
 extern bool          g_bSkipUnskippableFmv;    // [Game] SkipUnskippableFmv
-// Port-added: allow the usual button skip after frame 10 of door animations.
+// Port-added: automatically bypass door animations; preserve room loading.
 extern bool          g_bSkipDoorAnimations;    // [Game] SkipDoorAnimations
 // Port-added camera-relative analogue movement. Keyboard and D-pad retain the
 // original tank controls; only the left analogue stick uses this mode.
 extern bool          g_bAlternateControls;     // [Input] AlternateControls
+// Port-only preference; no original address or game-init wipe membership.
+extern bool          g_bInvertCameraX;         // [Input] InvertCameraX
 extern bool          g_bModernCamera;          // [Game] ModernCamera (ModernCamera.cpp)
+extern float         g_modernCameraDistance;   // [Game] CameraDistance (ModernCamera.cpp)
+extern float         g_modernCameraHeight;     // [Game] CameraHeight
+extern int           g_modernCameraFov;        // [Game] CameraFov, vertical degrees
+extern int           g_modernCameraFocal;      // derived 240-line focal length
+extern float         g_roomHeightScale;        // [Game] RoomHeightScale percent / 100 (Room3D.cpp)
 // Port-added 16:9 presentation. Gameplay uses a vertically panned crop while
 // standalone screens and menus retain their authored 4:3 proportions.
 extern bool          g_bWidescreen;            // [Display] Widescreen
@@ -688,6 +699,7 @@ int debug_menu_overlay(void);                     // DebugMenu.cpp - F1 overlay;
 void DebugRoomChange_ApplyPendingPlacement(void); // DebugMenu.cpp - post room_transition_load placement
 extern int           g_debugLoadSlot;             // quick access load: selected slot index (0-7)
 void DebugQuick_SaveSlot(int slot);               // DebugSaveLoad.cpp - write a full save to savedat<slot+1>.dat
+short DebugQuick_TakeHeight(void);                // DebugSaveLoad.cpp - the height of the quick save just loaded (0 from a normal save)
 int  DebugQuick_LoadSlot(int slot);               // DebugSaveLoad.cpp - restore savedat<slot+1>.dat and arm the continue path; 0 = refused
 
 // Room interaction state (0x00be9616-0x00be9618, adjacent to g_eventItemUsedFlag)
@@ -886,7 +898,7 @@ extern void*         g_RoomActionTail;              // 0x00d91bc0
 extern void*         g_pRoomActionEntry;               // 0x00d226a4
 
 // Room model record tables (populated by room_set from the RDT VB region)
-extern void*         g_omodel_table[8];      // 0x00d226b0 - room-object (omodel) records
+extern void*         g_omodel_table[14];     // 0x00d226b0 - room-object (omodel) records (to 0x00d226e8)
 extern void*         g_item_model_table[8]; // 0x00d21360 - item model records (room pick-up 3D models)
 
 // Enemy model loading state (used by room_set and cmd_omodel_set)
@@ -2061,6 +2073,7 @@ void init_room(void);
 void room_set(void);
 void LoadRoomRdt(void);
 void update_room_bgm(void);
+void Bgm_RetireTick(void);   // port-only: deferred fade of banks retired across a walked seam
 void LoadHeldItemsImages(void);
 void load_room_bg(void);
 void load_room_bg_image(void);

@@ -1,30 +1,72 @@
 # Straight passage: a long cave corridor of dark mossy rock with lanterns,
 # the red double door on the north wall, a red door at the east end of the
 # north wall and a door at the west end. The Umbrella plaque hangs on the
-# north wall near the west end (cast from camera 4); camera 4 is the
-# plaque close-up and keeps the original background.
+# north wall near the west end (camera 4).
 room = "ROOM30D0"
 title = "Straight passage"
 seed = 3130
-backdrop = [4]
+
+# Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
+# materials (olive) matched to the HD art (cams 0-4): dry-stacked stone,
+# jumbled slab floor, studded wooden doors, a wooden Umbrella board.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: dry-stacked mossy stone in rough courses
+material = "rock.cave"
+texture = "cave-stack-v2"
+tile = 4600
+gain = 1.25
+[[exemplar]]        # the ceiling: the same stone
+material = "rock.ceiling"
+texture = "cave-stack-v2"
+tile = 4600
+gain = 1.0
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
+material = "rock.floor"
+texture = "cave-floor"
+tile = 3800
+gain = 1.35
+[[exemplar]]
+material = "stone"
+texture = "cave-stack-v2"
+tile = 4600
+gain = 1.0
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings
+material = "door.red"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the Umbrella board's edge (cam 4): dark red-brown wood
+material = "panel.red"
+texture = "mahogany-warm"
+tile = 800
+gain = 0.45
+[[exemplar]]        # lantern cages and fittings
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
-ceiling = -4200
-floor_material = "rock.cave"
+ceiling = -5200
+floor_material = "rock.floor"
 wall_material = "rock.cave"
-ceiling_material = "rock.cave"
+ceiling_material = "rock.ceiling"
 skirting = 0
 trim = "stone"
 cell = 900
 
 [materials]
-"rock.cave" = { color = [0.29, 0.32, 0.22], tile = [1600, 1600], moss = 0.8 }
+"rock.cave" = [0.29, 0.32, 0.22]
+"rock.floor" = [0.29, 0.32, 0.22]
+"rock.ceiling" = [0.29, 0.32, 0.22]
 stone = [0.638, 0.667, 0.435]
-"door.red" = [0.48, 0.12, 0.08]
-"double_door.red" = [0.46, 0.12, 0.08]
 wood = [0.26, 0.14, 0.10]
 "panel.red" = [0.44, 0.14, 0.10]
+"door.red" = [0.48, 0.12, 0.08]
 
 [lighting]
 ambient = [0.173, 0.173, 0.124]
@@ -37,50 +79,227 @@ floor_along = "x"
 wall = "north"
 span = [12800, 16000]
 top = -3600
-material = "double_door.red"
-frame = "stone"
+material = "door.red"
+frame = "door.red"
+art_picture = "cave-wood-door-double"
 frame_depth = 160
 [[door]]
 wall = "north"
 span = [27400, 29400]
 top = -3300
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]
 wall = "west"
 span = [3600, 5500]
 top = -3300
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
-[[painting]]        # Umbrella plaque near the west end (camera 4)
-wall = "north"
-span = [3350, 4700]
-y = [-3100, -2250]
-material = "panel.red"
-frame = "wood"
+[[painting]]        # the Umbrella board (cam 4): two red-brown planks, two slots, "Umbrella"
+wall = "north"      # lettered as on the USA original (picture drawn by build/texgen/board30d0.py)
+span = [3460, 4590]   # the canvas; the 110 frame round it is the board's dark edge, so
+y = [-2990, -2460]    # its outside is the board's measured 3350-4700 by -3100..-2350
+frame = "panel.red"
+picture = "umbrella-board"
 
-[[sconce]]
-wall = "north"
-at = [-3300, 8000]
-candles = 1
+[[light]]
+at = [2100, -4681, 2601]
+color = [1.0, 0.98, 0.85]
 strength = 0.5
 reach = 4000
-[[sconce]]
-wall = "south"
-at = [-3300, 14000]
-candles = 1
+[[object]]
+kind = "globe"
+at = [2100, 2601]
+y = -4681
+radius = 150
+stretch = 1.3
+material = "glow"
+rings = 6
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [2100, 2601]
+radius = 25
+top = -5200
+bottom = -4981
+material = "iron"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [2100, 2601]
+radius = 220
+top = -5011
+bottom = -4961
+material = "iron"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [2100, 2601]
+radius = 220
+top = -4401
+bottom = -4351
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [1945, -4981, 2446]
+to = [1945, -4381, 2446]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [1945, -4981, 2756]
+to = [1945, -4381, 2756]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [2255, -4981, 2446]
+to = [2255, -4381, 2446]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [2255, -4981, 2756]
+to = [2255, -4381, 2756]
+radius = 16
+material = "iron"
+segments = 16
+[[light]]
+at = [14807, -4153, 2791]
+color = [1.0, 0.98, 0.85]
 strength = 0.5
 reach = 4000
-[[sconce]]
-wall = "north"
-at = [-3300, 22000]
-candles = 1
+[[object]]
+kind = "globe"
+at = [14807, 2791]
+y = -4153
+radius = 150
+stretch = 1.3
+material = "glow"
+rings = 6
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [14807, 2791]
+radius = 25
+top = -5200
+bottom = -4453
+material = "iron"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [14807, 2791]
+radius = 220
+top = -4483
+bottom = -4433
+material = "iron"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [14807, 2791]
+radius = 220
+top = -3873
+bottom = -3823
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [14652, -4453, 2636]
+to = [14652, -3853, 2636]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [14652, -4453, 2946]
+to = [14652, -3853, 2946]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [14962, -4453, 2636]
+to = [14962, -3853, 2636]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [14962, -4453, 2946]
+to = [14962, -3853, 2946]
+radius = 16
+material = "iron"
+segments = 16
+[[light]]
+at = [29204, -4278, 2970]
+color = [1.0, 0.98, 0.85]
 strength = 0.5
 reach = 4000
-[[sconce]]
-wall = "south"
-at = [-3300, 27000]
-candles = 1
-strength = 0.5
-reach = 4000
+[[object]]
+kind = "globe"
+at = [29204, 2970]
+y = -4278
+radius = 150
+stretch = 1.3
+material = "glow"
+rings = 6
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [29204, 2970]
+radius = 25
+top = -5200
+bottom = -4578
+material = "iron"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [29204, 2970]
+radius = 220
+top = -4608
+bottom = -4558
+material = "iron"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [29204, 2970]
+radius = 220
+top = -3998
+bottom = -3948
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [29049, -4578, 2815]
+to = [29049, -3978, 2815]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [29049, -4578, 3125]
+to = [29049, -3978, 3125]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [29359, -4578, 2815]
+to = [29359, -3978, 2815]
+radius = 16
+material = "iron"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [29359, -4578, 3125]
+to = [29359, -3978, 3125]
+radius = 16
+material = "iron"
+segments = 16

@@ -1,0 +1,77 @@
+{
+  "scope": "Private configured-modern-only action-zone feature; no room reading, installed sidecar, RDT, main or installed executable changed by child",
+  "branch": "room3d/43-modern-action-zones",
+  "source_checkpoint_before_receipt": "8b23041e515611b96852f34451f9963a581fd4b1",
+  "implementation_commit": "52ac0f7",
+  "grout_source_checkpoint_included": "e1d225a",
+  "current_main_included": "e69c2be",
+  "source_sha256": {
+    "src/game/ModernLayout.cpp": "ff468d60456b8fc2102657837eb9d820d71ff39adaccec8b250bbd2eb3222316",
+    "src/game/ModernLayout.h": "958099dde6dfadae7737e70d925604a2d88a2c1d0b0b9c9f8a93fe1bb9081fca",
+    "tools/room3d_reading.py": "6f6c393ddddbe34e631688c4b6b0c8aaaac3814d045295e243c19761b4fc874b",
+    "tests/modern_layout_zone_test.cpp": "ddd597b368c16d7acca7d65142694cc61d21145d740e865fb4ef518822c8ffc3",
+    "tests/modern_layout_modern_zone_test.cpp": "b369999d14084e4cb5b3a9ed5565539e80ada13fc84b780875d3c67149e2b175",
+    "tests/test_modern_layout_modern_only.py": "0f05bc9c1a6d2a7bd9236217b9a103cef99fe5744efa9bc469646bb4d0c28a6f"
+  },
+  "focused": {
+    "action_legacy_and_export_tests": 11,
+    "seconds": 11.42,
+    "exit": 0,
+    "log_sha256": "5e86a887a8c1f99052240771931141570e67756e35f0688e5b08b62bc235f371"
+  },
+  "merged_focused": {
+    "tests": 24,
+    "seconds": 15.763,
+    "exit": 0,
+    "log_sha256": "1c1c1edaf0aef007b558d4b8a913fba134983122f0bf6045fce1bece0141513e"
+  },
+  "source_joint_focused": {
+    "tests": 4,
+    "seconds": 0.025,
+    "exit": 0,
+    "log_sha256": "50db3e94577a6c7ef02158fe3e06e99370a7ddb22a7dee3c86e9bb3df8a9f01b"
+  },
+  "full_suite": {
+    "tests": 954,
+    "seconds": 791.706,
+    "exit": 0,
+    "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "log_sha256": "6e5dadcb59af4b954211c43b9c3d067a4c375ef4210aa2071c6fc7b8a0a3bdaa"
+  },
+  "default_serialization": {
+    "baseline": "0e72bf2",
+    "readings": 160,
+    "legacy_zones": 2,
+    "byte_identical": true,
+    "digest": "69a6f0e0feeea7ca22fe1d0baa6bb269d47ce212c2d382ce7bad18597e49f2f6"
+  },
+  "windows": {
+    "fresh_translation_units": 114,
+    "fresh_log_sha256": "2ca8070311fa5dcd4ff37ec17e7944e2f2ff0066271addca2eb0952b51998a04",
+    "post_main_sync_build": "pass",
+    "post_main_sync_log_sha256": "43ebee99d23a3f206c9cd2f8e95cc2778eeefef9c6035a3e2eb870b3d97766c8",
+    "format": "i686 PE32 GUI",
+    "path": "build/windows-cross/residentevil.exe",
+    "sha256": "ccf5e8556ea1d71414cefd1ae5433e514ce84f936a1063502e8d68165c426bf6",
+    "ffmpeg": "Existing root prefix reused by symlink, no download or duplicate build"
+  },
+  "platform_boundary": "pass",
+  "whitespace": "pass",
+  "source_lists": "unchanged; no new translation unit",
+  "semantics": {
+    "absent_or_false": "Exact legacy zone emission and behavior",
+    "true": "Separate zone_modern directive, stable ModernCamera_Enabled selection at original VM setup",
+    "legacy_widening": "Unchanged for both modes, including arrivals/collision",
+    "scope_cache": "file stage / room / character variant; independent of transient Active",
+    "bounds": "At most 8 scoped rules, 24 slots, positive bounded u16 zone extents within signed player range",
+    "source_records": "Four shipped 10F0/10F1/60F0/60F1 records verified; 16-byte door tail and action-entry fields preserved"
+  },
+  "unproven_native_gates": [
+    "both actors configured/classic comparison",
+    "door facing and lock/key behavior",
+    "destination and arrival",
+    "adjacent actions in later live script states",
+    "final room visuals/geometry",
+    "no live config hot-reload mechanism claimed"
+  ]
+}

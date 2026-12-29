@@ -1,0 +1,45 @@
+# Complaint fixtures from the user's second walk of the main hall, 2026-10-17
+# (after the overnight pilot). See docs/ROOM3D_QUALITY_PLAN.md 3.5.
+# status: open | closed | reference. pose: filled when measured.
+
+[[fixture]]
+image = "01-doors-cartoon-procedural.png"
+room = "ROOM1060"
+defect = "doors cartoon: procedural leaves next to the art (brown east door, the dining-room door)"
+status = "closed"
+pose = []
+
+[[fixture]]
+image = "02-aisle-piers-fake-ceiling-join.png"
+room = "ROOM1060"
+defect = "rear aisle piers meet a thin slab edge: no ceiling, the wall behind shows above them"
+status = "closed"
+pose = []
+
+[[fixture]]
+image = "03-aisle-pier-short-of-ceiling.png"
+room = "ROOM1060"
+defect = "rear aisle pier stops at a thin band, nothing carried"
+status = "closed"
+pose = []
+
+[[fixture]]
+image = "04-reference-original-art-simple-architecture.png"
+room = "ROOM1060"
+defect = "reference: camera 2's art, simple arcade, free great column, gallery fascia"
+status = "reference"
+pose = []
+
+[[fixture]]
+image = "05-overcomplicated-arcade-stair-posts.png"
+room = "ROOM1060"
+defect = "invented front arcade and floor-to-ceiling dark posts at the stair foot"
+status = "closed"
+pose = []
+
+[[fixture]]
+image = "06-door-wrong-extra-pillar.png"
+room = "ROOM1060"
+defect = "a square pillar of the invented front arcade stands in front of the west door"
+status = "closed"
+pose = []

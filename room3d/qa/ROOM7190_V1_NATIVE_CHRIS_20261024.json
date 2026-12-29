@@ -1,0 +1,215 @@
+{
+  "scope": "Chris7190private lighting component PASS in sampled views; whole-room/story/moving performance and Jill remain held",
+  "manager": {
+    "manager": {
+      "pid": 3589074,
+      "start_ticks": 73136994,
+      "pgid": 3589074
+    },
+    "status": "terminal",
+    "room": "ROOM7190",
+    "actor": "chris",
+    "tag": "candidate-v1",
+    "child": {
+      "pid": 3589087,
+      "start_ticks": 73136999,
+      "pgid": 3589074
+    },
+    "exit_code": 0
+  },
+  "runtime": {
+    "room_events": [
+      [
+        7,
+        25,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        7,
+        25,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        25,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        25,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 2,
+    "mesh_sha256": "65da971323597de4be0ec27bd839011b4837bb02dcedce448b318fd5dbc0c4de",
+    "executable_sha256": "56a421c7574a97b23deb2a9272b151f92b44614cc8f211b71988b5a806946672",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 98.13,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "ROOM7190 private one inferred overhead-pool candidate: original0/1 plus one free overview. Unknown ceiling/fitting/source depth and final room/moving performance held.",
+    "stage": 7,
+    "requested_gpu": "nvidia",
+    "steps": 19,
+    "total": 19
+  },
+  "views": [
+    {
+      "frame": "gameplay-0006.ppm",
+      "raw_sha256": "8a01ea3a806a569182094fd5031d05b965cad7fcc9ce3f39bda62e7fd367fc50",
+      "temporary_png_sha256": "ead8ea804595709228d8e0b7590d66376e767c990f8fe5faba78f51682a8f402",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "root_individually_viewed": true,
+      "temporary_png_pruned": true
+    },
+    {
+      "frame": "gameplay-0010.ppm",
+      "raw_sha256": "7224d6b9f2492bdb34d7b2055468da7a34bda4471c54d1cf340b0e1e68ef6213",
+      "temporary_png_sha256": "ca8d70a2f82fa1f7caef238ca41b41a0b943c25ff47e4184321744aebf1dc83f",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "root_individually_viewed": true,
+      "temporary_png_pruned": true
+    },
+    {
+      "frame": "gameplay-0017.ppm",
+      "raw_sha256": "586f98b34824b9ae04260aec145b9d2be59ab8272caa0f691ca63eff8e0fd475",
+      "temporary_png_sha256": "d9ed087f02e310ecea0369776562092a405d5440cc60361edb6fa6230edf5162",
+      "dimensions": [
+        1280,
+        960
+      ],
+      "root_individually_viewed": true,
+      "temporary_png_pruned": true
+    }
+  ],
+  "root_lighting_review": "Both original viewpoints and one free desk view retain readable warm planks with much darker walls; no gross enclosure void. This is a plausible first authored pool, not recovered photometry or unseen fixture proof.",
+  "live_item_observation": {
+    "rdt_sha256": "d805e5c7a604e2b2720471b192622c16f79d5cc0bb699ed8e6963e21e1f96e67",
+    "commands": [
+      {
+        "offset": "0x14ae0",
+        "item_type": 12,
+        "slot": 1,
+        "parent": 255,
+        "position": [
+          2240,
+          -2270,
+          3670
+        ],
+        "command_bytes": "18010807800c4c0420030c0701ffc00822f7560e5a0f37810000"
+      },
+      {
+        "offset": "0x14afa",
+        "item_type": 12,
+        "slot": 2,
+        "parent": 255,
+        "position": [
+          3500,
+          -2270,
+          4610
+        ],
+        "command_bytes": "1802800c0410580278050c0702ffac0d22f7021200f438810000"
+      },
+      {
+        "offset": "0x14b14",
+        "item_type": 39,
+        "slot": 0,
+        "parent": 255,
+        "position": [
+          2650,
+          -900,
+          2600
+        ],
+        "command_bytes": "18030000000001000100270100ff5a0a7cfc280a000039810000"
+      }
+    ],
+    "source": "CmdFunctions.cpp cmd_item_model_set: parent0xff means absolute room coordinates; source preserved unchanged",
+    "observation": "Two shell-box models appear unsupported above the desk in the quieted fixture. Their original scripted Y is-2270 while the current desk top is-900; the battery (ITEM_BATTERY=0x27) uses Y=-900. Normal script/visibility state and support geometry need review before attribution or any change.",
+    "limits": "RE1_QA quiets room events and control tears down opening events. This does NOT establish a production item-position bug. freeze1 freezes enemies only; the test-control actor pose is not normal animation acceptance.",
+    "verified_item_names": {
+      "0x0c": "ITEM_SHELLS",
+      "0x27": "ITEM_BATTERY"
+    },
+    "event_script_readonly_check": "evt_disasm.py reports one event with message/flag and room_action handling; this limited decode does not prove ordinary script/visibility or original mask behaviour."
+  },
+  "tail_idle": {
+    "markers": "seq18 to seq19 inspect; discard first window only",
+    "all_windows": [
+      {
+        "max_ms": 33.12,
+        "over25": 59,
+        "intervals": 122
+      },
+      {
+        "max_ms": 24.4,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 18.32,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 17.71,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 17.91,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 17.66,
+        "over25": 0,
+        "intervals": 121
+      },
+      {
+        "max_ms": 17.78,
+        "over25": 0,
+        "intervals": 121
+      }
+    ],
+    "retained_windows": 6,
+    "max_presented_interval_ms": 24.4,
+    "over25ms": 0,
+    "intervals": 726,
+    "limit": "Settled idle presented intervals, not actual simulation tick, walking, story or capture-free whole-session acceptance"
+  },
+  "sampled_gpu": {
+    "reports": 57,
+    "samples": 3420,
+    "weighted_total_ms": 2.450719298245614,
+    "observed_total_max_ms": 10.955,
+    "limit": "Whole-session non-exhaustive async samples, not phase-exact"
+  },
+  "pending": [
+    "Jill component on current byte-identical-payload release PE",
+    "Normal state/live item support or visibility review; do not move/hide original items speculatively",
+    "Unseen ceiling/fixture plausibility and all free-camera surfaces",
+    "Real moving and max-tick performance, actions/story and whole-room review"
+  ]
+}

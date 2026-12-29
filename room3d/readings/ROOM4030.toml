@@ -5,10 +5,89 @@
 room = "ROOM4030"
 title = "Guardhouse save room"
 seed = 4030
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family (gh-wall, gh-floor, gh-diamond-door) and new library materials
+# matched to this room's HD art (cams 0-2): gh-books (the bookcase's spines),
+# gh-mattress (pale blue-grey ticking), gh-crate (the cream item box).
+hide_omodels = [0]   # the item box is modelled whole, lid included
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: weathered dark vertical boards (cams 0, 1)
+material = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the floor: worn dark boards running along x, toward the bookcase (cams 1, 2)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 0.85
+[[exemplar]]        # table, lamp base, bookcase, rail, casings: dark timber
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the bed frame: white-painted tubular iron (cams 0, 1)
+material = "steel.bed"
+texture = "armour-steel"
+tile = 800
+gain = 1.8
+[[exemplar]]        # the mattress: pale blue-grey ticking (cams 0, 1)
+material = "linen"
+texture = "gh-mattress"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the item box: worn brown boards (cam 0)
+material = "chest"
+texture = "oak-furniture"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the bookcase: rows of mostly cream and tan spines (cam 1)
+material = "books"
+texture = "gh-books"
+tile = 500
+gain = 0.9
+[[exemplar]]        # the lamp shade: pale lit parchment (cam 2)
+material = "shade"
+texture = "linen-twill-pale"
+tile = 600
+gain = 1.2
+[[exemplar]]        # chest straps, typewriter, chandelier arms
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # chandelier fittings
+material = "brass"
+texture = "brass-plain-warm"
+tile = 600
+gain = 1.2
+[[exemplar]]        # the typewriter's body and keys: black enamel
+material = "enamel"
+texture = "black-enamel"
+tile = 600
+gain = 1.4
+[[exemplar]]        # its paper
+material = "paper"
+texture = "linen-twill-pale"
+tile = 600
+gain = 1.3
 
 [shell]
 floor = 0
-ceiling = -4400
+ceiling = -5350      # cam1: the plank ceiling meets the west wall at -5250..-5400
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
@@ -16,67 +95,236 @@ skirting = 160
 cell = 600
 
 [materials]
-"planks.floor" = { color = [0.30, 0.17, 0.09], count = 8 }
-"planks.wall" = { color = [0.28, 0.18, 0.12], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
+"planks.floor" = [0.30, 0.17, 0.09]
+"planks.wall" = [0.28, 0.18, 0.12]
+"planks.ceiling" = [0.24, 0.15, 0.09]
 wood = [0.36, 0.24, 0.12]
 door = [0.36, 0.24, 0.12]
 linen = [0.46, 0.52, 0.52]
 chest = [0.22, 0.14, 0.09]
+"steel.bed" = [0.62, 0.62, 0.58]
+paper = [0.85, 0.84, 0.80]
+enamel = [0.08, 0.08, 0.08]
+brass = [0.62, 0.48, 0.20]
+iron = [0.10, 0.10, 0.10]
+shade = [0.86, 0.80, 0.66]
+books = [0.62, 0.54, 0.40]
 
 [lighting]
 ambient = [0.156, 0.132, 0.096]
 
 [[zone]]
 box = [1494, 1836, 10512, 9648]
+fixed_ceiling = true   # (raised over cam0 it rose to -6150)
 
 [[door]]
 wall = "north"
-span = [7400, 9800]
-top = -3300
+span = [7450, 9300]   # cam0: the tall diamond-panelled door
+top = -4050
 material = "door"
+frame = "wood"
+art_picture = "gh-diamond-door"
 
 # Furniture placed by projecting the collision blocks into the three views.
 [[object]]          # iron bed along the south wall (block 7), foot to the west
 kind = "bed"
 box = [6912, 1836, 10512, 3564]
 head = "east"
+headboard = -640     # no slab: white tubular iron ends (cam2 sees the foot)
+# Foot: cam2 puts its top rail at -940.
+[[object]]
+kind = "box"
+box = [6920, 1836, 6980, 1896]
+top = -950
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6920, 3504, 6980, 3564]
+top = -950
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6920, 1836, 6980, 3564]
+top = -950
+bottom = -900
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6920, 1836, 6980, 3564]
+top = -500
+bottom = -450
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6935, 2071, 6965, 2101]
+top = -900
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6935, 2321, 6965, 2351]
+top = -900
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6935, 2571, 6965, 2601]
+top = -900
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6935, 2821, 6965, 2851]
+top = -900
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6935, 3071, 6965, 3101]
+top = -900
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [6935, 3321, 6965, 3351]
+top = -900
+bottom = -500
+material = "steel.bed"
+omit = []
+# Head against the east wall (no camera sees it), a little taller.
+[[object]]
+kind = "box"
+box = [10440, 1836, 10500, 1896]
+top = -1150
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10440, 3504, 10500, 3564]
+top = -1150
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10440, 1836, 10500, 3564]
+top = -1150
+bottom = -1100
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10440, 1836, 10500, 3564]
+top = -500
+bottom = -450
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10455, 2071, 10485, 2101]
+top = -1100
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10455, 2321, 10485, 2351]
+top = -1100
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10455, 2571, 10485, 2601]
+top = -1100
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10455, 2821, 10485, 2851]
+top = -1100
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10455, 3071, 10485, 3101]
+top = -1100
+bottom = -500
+material = "steel.bed"
+omit = []
+[[object]]
+kind = "box"
+box = [10455, 3321, 10485, 3351]
+top = -1100
+bottom = -500
+material = "steel.bed"
+omit = []
 [[object]]          # small table with the typewriter and lamp (block 6)
 kind = "table"
-box = [3636, 1836, 5454, 3186]
+box = [3636, 1836, 5600, 3100]   # cam2's rim
 top = -1000
 thickness = 100
 with = "typewriter"
-typewriter_at = [4200, 2400]
+typewriter_at = [4350, 2250]
+[[object]]          # cam2's lamp: a turned wooden base, a tall octagonal shade
+kind = "cylinder"   # from -1300 to -1800
+at = [5200, 2100]
+radius = 120
+top = -1300
+bottom = -1000
+segments = 16
+material = "wood"
 [[object]]
-kind = "lamp"
-at = [5050, 2500]
-base = -1000
-height = 650
+kind = "cylinder"
+at = [5200, 2100]
+radius = 260
+top = -1800
+bottom = -1300
+segments = 16
+material = "shade"
 [[object]]          # bookcase on the west wall (block 4)
-kind = "bookcase"
-box = [1494, 5382, 2718, 8208]
-top = -2600
-front = "east"
+kind = "box"
+box = [1494, 5400, 2718, 8110]   # cam1: top -3210
+top = -3210
+material = "wood"
+omit = ["bottom", "west"]
+art_faces = ["east"]   # its open front: the gh-bookcase picture (two columns, four shelves of books)
+picture = "gh-bookcase"
 [[object]]          # chest at the east side (block 2)
 kind = "chest"
+style = "item_box"
 box = [9054, 4932, 10512, 7218]
-top = -1000
+top = -1450
 back = "east"
-[[object]]          # dresser in the south-west corner
-kind = "box"
-box = [1494, 1836, 2718, 4600]
-top = -1100
-material = "wood"
-omit = ["bottom", "west", "south"]
-
-[[chandelier]]
-at = [6000, 5600]
-y = -4000
-radius = 260
-globes = 3
-globe_radius = 80
-ceiling = -4400
+fitting_paths = [[[0.177, 0.21], [0.177, 0.51], [0.784, 0.51]],
+                 [[0.698, 0.27], [0.612, 0.27], [0.612, 0.51]],
+                 [[0.344, 0.51], [0.344, 0.86], [0.515, 0.86], [0.515, 0.51]]]
+fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12],
+                  [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
+material = "chest"      # the item box: a cream crate with dark iron straps (cam 0)
+[[light]]           # the lamp on the table
+at = [5200, -1550, 2100]
+color = [1.0, 0.92, 0.75]
+strength = 0.35
+reach = 3500
+[[chandelier]]      # cam0 shows its four egg globes at the top of the frame
+style = "globes"    # four egg globes on curved arms from a turned hub, all closed
+at = [6950, 6350]
+y = -4800
+radius = 420
+globes = 4
+globe_radius = 90
+ceiling = -5350
 strength = 0.35
 reach = 5000
 [[light]]

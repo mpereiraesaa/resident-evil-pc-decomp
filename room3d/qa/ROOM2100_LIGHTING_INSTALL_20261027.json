@@ -1,0 +1,123 @@
+{
+ "status": "installed (owner-lit, mansion-c)",
+ "room": "ROOM2100/ROOM2101",
+ "profile": "room3d/lighting/ROOM2100.toml",
+ "profile_sha256": "6dc6f9d40951a004e75836a8b18449bad3f15d3cc01f10370aa6a6126f41a201",
+ "sources": 3,
+ "files": {
+  "build/room3d-playtest/mods/Stage2/room2100.lights": "eb15b9bb9ccc76e3b013b016eb5024615d3d415b0b70a9f1a19420a7dd91e5af",
+  "build/room3d-playtest/mods/Stage2/room2100.lighting.json": "b57f9d014590c0b96bc6061d133dd3f1bee2606d98bfb1c27e1d3dbb063f16cd",
+  "build/room3d-playtest/mods/Stage2/room2101.lights": "eb15b9bb9ccc76e3b013b016eb5024615d3d415b0b70a9f1a19420a7dd91e5af",
+  "build/room3d-playtest/mods/Stage2/room2101.lighting.json": "b57f9d014590c0b96bc6061d133dd3f1bee2606d98bfb1c27e1d3dbb063f16cd",
+  "build/room3d-playtest/lighting-cache/room-v1-5d46c052-ec5df1c9.bin": "124a567a228391a702b489d3284d25ef20f3ca797b1674f942d1e49e9ab7a417"
+ },
+ "owner_obj_sha256": "05fdfffd918729ac51206bc01d7f1f8cda649720205be5eb062a6bee5b750218",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "23/23",
+   "final_presented": "p50 16.65 p95 17.66 p99 18.08 max 18.34, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "23/23",
+   "final_presented": "p50 16.62 p95 17.64 p99 17.89 max 18.19, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    20.9,
+    13.9,
+    9.9
+   ],
+   "original": [
+    30.0,
+    18.3,
+    15.1
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    21.0,
+    13.9,
+    9.9
+   ],
+   "original": [
+    29.0,
+    18.8,
+    15.2
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    22.8,
+    15.6,
+    11.2
+   ],
+   "original": [
+    25.5,
+    15.4,
+    12.8
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    23.7,
+    16.2,
+    11.5
+   ],
+   "original": [
+    25.4,
+    15.9,
+    14.2
+   ]
+  },
+  {
+   "camera": 4,
+   "native": [
+    23.4,
+    15.9,
+    11.3
+   ],
+   "original": [
+    20.3,
+    14.9,
+    14.5
+   ]
+  },
+  {
+   "camera": 5,
+   "native": [
+    19.9,
+    12.4,
+    8.3
+   ],
+   "original": [
+    26.3,
+    18.5,
+    19.0
+   ]
+  },
+  {
+   "camera": 6,
+   "native": [
+    22.1,
+    15.1,
+    10.9
+   ],
+   "original": [
+    25.2,
+    15.9,
+    14.1
+   ]
+  }
+ ],
+ "walks": "lit walks (prefix 13) Chris and Jill, ROOM2100 and ROOM7100: 46/46 stops each fixed and modern, 0 findings, 0 void frames",
+ "review": "native modern review of cams 0-6, Chris and Jill (t3): cams 2/3/4/6 at 0.8-1.15x the art, cams 0/1/5 at 0.65-0.75x where the native fixed views frame a near wall instead of the art's loft; warm dark loft, cached=1; settled max 18.3 ms Chris / 18.2 ms Jill, 0/121 frames over 25 ms",
+ "limits": "no fixture is drawn in the art: the loft pool is an authored ridge downlight and the two warm fills are authored; the pool reads faint from the native fixed framings"
+}

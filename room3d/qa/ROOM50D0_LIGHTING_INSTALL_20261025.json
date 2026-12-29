@@ -1,0 +1,48 @@
+{
+  "status": "installed_verified",
+  "main_sha": "2177678a",
+  "room": [
+    "ROOM50D0",
+    "ROOM50D1"
+  ],
+  "install_scope": "lighting sidecars and one 32-bit cache only",
+  "owner_obj_sha256": "3c5a400dc1a1ba58414117ca143b269b12e049fde858704d1d2e1c7e1a71d375",
+  "owner_cameras_sha256": "ae3d20fad5e79f0f106dde3868f9a4efaf048798dd221f499997b20c42ce3456",
+  "play_executable_sha256": "91ed6783a16ef5395aa742cf0f6cb16e520869c65f0ef5d644ea200e5aa85005",
+  "files": [
+    {
+      "source": "build/lighting-lab-50d0-current/built/room50d0/room50d0.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room50d0.lights",
+      "old_sha256": null,
+      "new_sha256": "01e24991e1b8eb4895ef07c34513291e361f0d846a9a122c04d130e7e641ea94"
+    },
+    {
+      "source": "build/lighting-lab-50d0-current/built/room50d0/room50d0.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room50d0.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "351cd3614a8e04a774c487229cc817a309ba440a44651ad83fe3bba1a774e666"
+    },
+    {
+      "source": "build/lighting-lab-50d0-current/built/room50d1/room50d1.lights",
+      "target": "build/room3d-playtest/mods/Stage5/room50d1.lights",
+      "old_sha256": null,
+      "new_sha256": "01e24991e1b8eb4895ef07c34513291e361f0d846a9a122c04d130e7e641ea94"
+    },
+    {
+      "source": "build/lighting-lab-50d0-current/built/room50d1/room50d1.lighting.json",
+      "target": "build/room3d-playtest/mods/Stage5/room50d1.lighting.json",
+      "old_sha256": null,
+      "new_sha256": "351cd3614a8e04a774c487229cc817a309ba440a44651ad83fe3bba1a774e666"
+    },
+    {
+      "source": "build/lighting-lab-50d0-current/lighting-cache/room-v1-7ed0948e-e2e0cb1a.bin",
+      "target": "build/room3d-playtest/lighting-cache/room-v1-7ed0948e-e2e0cb1a.bin",
+      "old_sha256": null,
+      "new_sha256": "6daeb26063f74eb6d1cea1b5a93642abdc815e475aa0234788f9a218fe40ee4c"
+    }
+  ],
+  "backup": "verified temporary preimages, removed after readback",
+  "native": "Chris fixed 10/10; Jill fixed/free 18/18; see ROOM50D0_LIGHTING_NATIVE_20261025.md",
+  "tests": "22 focused lighting/runtime tests, platform boundary and Windows cross build",
+  "limits": "Roof grid remains paler than original; full lit story route and room DoD open"
+}

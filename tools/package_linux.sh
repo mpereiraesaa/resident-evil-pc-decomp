@@ -140,6 +140,8 @@ exec "$HERE/residentevil" "$@"
 LAUNCHER
 chmod +x "$OUT/residentevil.sh"
 
+cp "$REPO/src/third_party/texture-cache-LICENSE.txt" "$OUT/texture-cache-LICENSE.txt"
+
 cat > "$OUT/README-LINUX.txt" <<README
 Resident Evil PC decomp - Linux x86 (32-bit), version $VERSION
 ============================================================
@@ -174,7 +176,8 @@ $GLIBC or newer. On a Steam Deck, add residentevil.sh as a non-Steam game
 launching it through the Steam Linux Runtime, whose older glibc the build does
 not target.
 
-Diagnostics go to stderr; RE1_DEBUGLOG=1 also appends them to re1_debug.log.
+Diagnostics go to stderr; RE1_DEBUGLOG=1 also appends them to re1_debug.log
+(RE1_DEBUGLOG=2 adds verbose traces).
 A fatal signal writes a symbolized crash.log in this directory.
 README
 

@@ -1,0 +1,140 @@
+{
+  "room": "ROOM5080",
+  "status": "private V1 lighting candidate held for source brightness",
+  "case": "source-v1-chris",
+  "gameplay": {
+    "room_events": [
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        8,
+        2,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 4,
+    "mesh_sha256": "c60a47c5d69ff41e044f13c63d742d0ef69fd71d173923a95a67b8644a158773",
+    "executable_sha256": "59518f576b21886dd8d3a997f20472baaa2220f414622ad6fed52efea2f4fe9e",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 151.8,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Private ROOM5080 26-light B3 passage rig: four switchable original cameras and four free source views; cam4 keypad insert is a source-only reference. Both actors, source balance, moving max tick and full room DoD pending.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 40,
+    "total": 40
+  },
+  "captures_sha256": {
+    "gameplay-0006": "3f967ca99c398c5c8e0aeffc71f235d79c7920619e25d1ee2c4a93a26a5c9b7d",
+    "gameplay-0010": "b97266f3213beecf636caa60650605f607b0f2bc41688a03289f3fb40d28db84",
+    "gameplay-0014": "1c0f042957bee381eda6f351a9fc24ed5c94cd622f734d103c11bc0d377c4b04",
+    "gameplay-0018": "151d74c363dd3fd39675daec057afa1c283a2f3a5a3495b980562d8e268a2d1a",
+    "gameplay-0025": "5861d73fe0c664aaa2251ccc922395f51ee632ac12dbf6673df284c5a8c6976f",
+    "gameplay-0029": "6c6fd7ced556ee85d7b78720f1c42c882f1b4a1719cadea1825b4b8a9cf7f5d6",
+    "gameplay-0033": "82395b88ced6780ef84ef0b9884911882dfbae34b11af0a9a7706989cde3597f",
+    "gameplay-0037": "a2f9216ce5b78719d244256113a39b724d4efca1746b61a3c10afcb72a1d506b"
+  },
+  "original_pak_sha256": {
+    "RC5080": "57746a63b2e85d3422f4d1cf26341e929ee2eb9cccbc209bc279df7150c8ca13",
+    "RC5081": "b189b163a87a5118430b38b4e19b470a279afcf58669109816b07581d70b1dc6",
+    "RC5082": "afd831a3fee409deacfd22304d21cfb30fdd730bb65e2a75dec9dbb8e6c9d55e",
+    "RC5083": "e1567b43e99ecad8dd720ba87b24a539c806939c752579bb49a74addbde3c82a",
+    "RC5084": "19522978a7912fdc4255bf0c87aa10c8fa57722b8cc379d9d6b2d86a62211c0e"
+  },
+  "visual": [
+    "Four original switchable cameras and four free source views individually inspected. Decoded RC5080..3 compared at original framing; RC5084 is a keypad insert, source-only.",
+    "Native floor is materially darker than the source in cameras0\u20133, especially camera2 where the source has cool light along the long floor. Wall finish reads flat and grey instead of the original mottled blue-grey.",
+    "Green EXIT sign is lit but its original camera2 green floor pool is absent. Alarm button glows but source camera0 shows a red housing/wall glow.",
+    "The source door leaf is dimmer than the current native door in several views; raising ambient alone risks overbrightening the door."
+  ],
+  "profile": {
+    "final_idle_presented_frame_ms": {
+      "p50": 16.61,
+      "p95": 18.43,
+      "p99": 19.41,
+      "max": 20.23,
+      "over25": 0,
+      "samples": 121
+    },
+    "texture_stream": [
+      "10",
+      "0",
+      "60",
+      "1506.1",
+      "5.93"
+    ],
+    "note": "Settled idle only; moving maximum frame tick pending"
+  },
+  "decision": "Keep private; test brighter cool ambient/floor-directed source samples and stronger green EXIT local pool; review before Jill/install.",
+  "retention": "Raw reviewed captures and comparison images pruned after hash receipt."
+}

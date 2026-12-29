@@ -124,8 +124,16 @@ def parse_tim(data, off, warn=lambda m: None):
             clut.append(rgb555(struct.unpack_from('<H', raw, i)[0]))
     img_len = struct.unpack_from('<I', data, p)[0]; p += 4
     x, y, w, h = struct.unpack_from('<hhHH', data, p); p += 8
-    raw = data[p:p + img_len - 12]
-    p += img_len - 12
+    # Shipped PC room backgrounds use a payload-only length (320*240*2),
+    # unlike standard TIM's header-inclusive length. Room3D.cpp's original
+    # background path reads w*h words at +20; subtracting 12 here silently
+    # discarded the last six pixels. Recognise only this exact 16bpp case;
+    # standard TIMs, including concatenated streams, keep their own lengths.
+    raw_len = img_len if bpp == 2 and img_len == w * h * 2 else img_len - 12
+    if raw_len < 0:
+        raise ValueError(f"invalid TIM image block length {img_len}")
+    raw = data[p:p + raw_len]
+    p += raw_len
 
     stp_count = 0
     if bpp == 2:      # 16bpp direct color

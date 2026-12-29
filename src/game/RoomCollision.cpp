@@ -1,3 +1,4 @@
+#include "ModernStairs.h"
 // RoomCollision.cpp - room boundary collision (decompiled from Ghidra)
 //
 // The room's collision geometry lives in the RDT at +0x4C (the ".blk" block).
@@ -347,6 +348,7 @@ static unsigned char collision_accept(short floorStep, unsigned char clearResult
 // ===========================================================================
 unsigned char check_room_collision(VECTOR* position, short radius)
 {
+    if (ModernStairs_ResolveMove()) return 0; // Port addition: authored stair walk surface.
     SVECTOR offset;
     unsigned short hitBits = 0;
     short floorStep = 0;

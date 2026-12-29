@@ -1,0 +1,43 @@
+{
+  "scope": "Private32bit candidate bake and actual cache readback; native appearance/room/performance not accepted",
+  "prepare": {
+    "triangles": 2986,
+    "cache_hit": false,
+    "milliseconds": 551.978,
+    "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/lighting-cache/room-v1-d5f5216d-48d13309.bin"
+  },
+  "readback": {
+    "triangles": 2986,
+    "cache_hit": true,
+    "milliseconds": 65.5929,
+    "cache": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/lighting-cache/room-v1-d5f5216d-48d13309.bin"
+  },
+  "independent_obj_triangles": 2986,
+  "cache_sha256": "1d98d6962dfec8038db4d1a131fffddf986d7835c099171d5b2f3f8401f5eac5",
+  "tool_sha256": "8883e20b0596915c278aa061443cbb7831e77a7016f873ffc707d2053b68d16e",
+  "provenance_sha256": "b376fc8f891a0a7ca8630403c69c763aa8641ae1b7b07f7393b44a0e9fcd7504",
+  "commands": [
+    {
+      "phase": "fresh",
+      "command": [
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/local-qa-tools/lighting-current/bake_room_lighting",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/built/room7190/room7190.obj",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/built/room7190/room7190.lights",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/lighting-cache"
+      ],
+      "mem_available_bytes": 17462800384,
+      "exit_code": 0
+    },
+    {
+      "phase": "readback",
+      "command": [
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/local-qa-tools/lighting-current/bake_room_lighting",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/built/room7190/room7190.obj",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/built/room7190/room7190.lights",
+        "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/lighting-closet-study-current/lighting-cache"
+      ],
+      "mem_available_bytes": 17490255872,
+      "exit_code": 0
+    }
+  ]
+}

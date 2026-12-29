@@ -1,0 +1,40 @@
+{
+  "status": "installed_verified",
+  "main_profile_commit": "7df27f12",
+  "owner_source_commit": "c45d7f18",
+  "room_aliases": [
+    "room5140",
+    "room5141"
+  ],
+  "owner_obj_sha256": "43039267599dc7304d8202cbbc31cb9aa3ba99f919ebac6fcdd849e779006106",
+  "owner_cameras_sha256": "2d8e53bfeaf59462d7f73a2a818968e2292ad6f30f7b276945aeebc5d494e26e",
+  "owner_mtl_sha256": "170a5c138234a7e9f836d95e0766a66b0b518d181218dde72aed4a12a668adac",
+  "profile_sha256": "f412afc58c672142cc4133004f2f26fea310c9a3ae896177776b54a80beb728d",
+  "installed_files": {
+    "mods/Stage5/room5140.lights": "f257f733b8cabc7c4b6472547ef16e2aa6e285a2b9d890ef36da3c8ca47845ba",
+    "mods/Stage5/room5140.lighting.json": "1006e9125e3a43721ca74d600c60ee84a26c95d62f275f04c323cf625f8e6a01",
+    "mods/Stage5/room5141.lights": "f257f733b8cabc7c4b6472547ef16e2aa6e285a2b9d890ef36da3c8ca47845ba",
+    "mods/Stage5/room5141.lighting.json": "1006e9125e3a43721ca74d600c60ee84a26c95d62f275f04c323cf625f8e6a01",
+    "lighting-cache/room-v1-ca840ede-1aa0c052.bin": "e29d4459758556dd7d676944a4af6a4afad8b67b5b38d7f1944c54c8dfbad211"
+  },
+  "play_executable_sha256": "59b793a732246d097a00d317b5b1846a811839bc8643e6b4fe737995d6a3ac23",
+  "preimages": {
+    "mods/Stage5/room5140.lights": null,
+    "mods/Stage5/room5140.lighting.json": null,
+    "mods/Stage5/room5141.lights": null,
+    "mods/Stage5/room5141.lighting.json": null,
+    "lighting-cache/room-v1-ca840ede-1aa0c052.bin": null
+  },
+  "verification": {
+    "source_proof": "9/9 samples ray-hit real glow faces; gate-panel rays clear iron and hit corridor floor; four virtual lights disabled.",
+    "alias_cache_hits": "room5140 and room5141 true at 2906 triangles, 49.24/62.86 ms, same 32-bit key.",
+    "native": "Chris fixed 0-6 plus valid modern free 26/26 and 18/18; Jill fixed 0-6 plus free 38/38; installed Jill fixed 0/6 smoke 14/14 on current-main executable.",
+    "performance": "Settled presented maxima Chris 18.15 ms and Jill 18.31 ms, 0/121 over25 each; sampled GPU maxima 3.371/3.344 ms; whole tick includes 30 Hz pacing.",
+    "gates": "27 focused Python lighting tests, platform boundary and Windows cross build passed. Owner c45d7f18 tests/build passed. Broad Python discover was interrupted after ten CPU-bound minutes in an unrelated handmade balustrade fixture; no failure observed before interruption."
+  },
+  "limits": [
+    "Corridor and gate model are simpler than RC5140 art; camera 4 door/floor is brighter than source.",
+    "Full Stage 5 story route and whole-room DoD remain open.",
+    "No push."
+  ]
+}

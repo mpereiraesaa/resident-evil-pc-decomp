@@ -1,0 +1,20 @@
+# Private first candidate from the warm floor pool in both original views.
+# The overhead fixture is outside those views; its position is the owner's
+# existing authored hypothesis, not a recovered physical emitting surface.
+inherit = "_MANSION"
+source = "ROOM7190"
+ambient = [0.056, 0.056, 0.046]
+exposure = 1.65
+fog = [0.000001, 0.025, 0.028, 0.023, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+color = [1.0, 0.90, 0.75]
+intensity = 1.6
+range = 6200
+radius = 150
+flicker = 0.0
+direction = [0.0, 1.0, 0.0]
+cone = 0.2

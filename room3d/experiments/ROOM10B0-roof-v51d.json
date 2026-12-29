@@ -1,0 +1,798 @@
+{
+  "status": "experimental_unapplied",
+  "actual_reading_revision": "v50",
+  "trial_revision": "v51d",
+  "rooms": [
+    "ROOM10B0",
+    "ROOM2070"
+  ],
+  "source": "build/qa/mansion-codex/10b0/upper-roof-trial-v51d/trial.json",
+  "overlays": {
+    "room10b0": {
+      "support_labels": [
+        "object.10 lathe",
+        "object.11 pipe"
+      ],
+      "supports_before": [
+        {
+          "kind": "lathe",
+          "at": [
+            4700,
+            15600
+          ],
+          "profile": [
+            [
+              22,
+              -11300
+            ],
+            [
+              120,
+              -11320
+            ],
+            [
+              180,
+              -11360
+            ],
+            [
+              180,
+              -11400
+            ]
+          ],
+          "material": "iron"
+        },
+        {
+          "kind": "pipe",
+          "from": [
+            4700,
+            -11300,
+            15600
+          ],
+          "to": [
+            4700,
+            -6410,
+            15600
+          ],
+          "radius": 22,
+          "material": "iron",
+          "segments": 24
+        }
+      ],
+      "supports_after": [
+        {
+          "kind": "lathe",
+          "at": [
+            4700,
+            15600
+          ],
+          "profile": [
+            [
+              22,
+              -12780
+            ],
+            [
+              120,
+              -12800
+            ],
+            [
+              180,
+              -12840
+            ],
+            [
+              180,
+              -12880
+            ]
+          ],
+          "material": "iron"
+        },
+        {
+          "kind": "pipe",
+          "from": [
+            4700,
+            -12780,
+            15600
+          ],
+          "to": [
+            4700,
+            -6410,
+            15600
+          ],
+          "radius": 22,
+          "material": "iron",
+          "segments": 24
+        }
+      ],
+      "enclosure_only_top_expands_with_new_roof_margin3000": true,
+      "zones": [
+        {
+          "index": 1,
+          "before": {
+            "box": [
+              1800,
+              13300,
+              4650,
+              17100
+            ],
+            "ceiling": -11600,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling"
+          },
+          "after": {
+            "box": [
+              1800,
+              13300,
+              4650,
+              17100
+            ],
+            "ceiling": -12880,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 3,
+          "before": {
+            "box": [
+              1800,
+              17100,
+              10850,
+              20232
+            ],
+            "ceiling": -11600,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling"
+          },
+          "after": {
+            "box": [
+              1800,
+              17100,
+              10850,
+              20232
+            ],
+            "ceiling": -12880,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 4,
+          "before": {
+            "box": [
+              1800,
+              2914,
+              3870,
+              10710
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -11600,
+            "floor_material": "planks.upper"
+          },
+          "after": {
+            "box": [
+              1800,
+              2914,
+              3870,
+              10710
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -12880,
+            "floor_material": "planks.upper",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 5,
+          "before": {
+            "box": [
+              1800,
+              10710,
+              10850,
+              13300
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -11600,
+            "floor_material": "planks.upper",
+            "open_sides": [
+              "north"
+            ]
+          },
+          "after": {
+            "box": [
+              1800,
+              10710,
+              10850,
+              13300
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -12880,
+            "floor_material": "planks.upper",
+            "open_sides": [
+              "north"
+            ],
+            "cornice": 450
+          }
+        },
+        {
+          "index": 6,
+          "before": {
+            "box": [
+              10850,
+              10560,
+              20000,
+              13000
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -11600,
+            "floor_material": "planks.upper",
+            "floor_along": "x"
+          },
+          "after": {
+            "box": [
+              10850,
+              10560,
+              20000,
+              13000
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -12880,
+            "floor_material": "planks.upper",
+            "floor_along": "x",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 7,
+          "before": {
+            "box": [
+              20000,
+              10560,
+              31302,
+              13000
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -11600,
+            "floor_material": "planks.upper",
+            "floor_along": "x"
+          },
+          "after": {
+            "box": [
+              20000,
+              10560,
+              31302,
+              13000
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -12880,
+            "floor_material": "planks.upper",
+            "floor_along": "x",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 8,
+          "before": {
+            "box": [
+              29574,
+              4194,
+              31302,
+              10560
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -11600,
+            "floor_material": "planks.upper"
+          },
+          "after": {
+            "box": [
+              29574,
+              4194,
+              31302,
+              10560
+            ],
+            "level": 1,
+            "floor": -6800,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -12880,
+            "floor_material": "planks.upper",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 9,
+          "before": {
+            "box": [
+              1800,
+              13300,
+              10850,
+              17100
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -11600,
+            "open_floor": true,
+            "open_ceiling": true,
+            "open_sides": [
+              "west",
+              "north",
+              "south"
+            ],
+            "cornice": 0
+          },
+          "after": {
+            "box": [
+              1800,
+              13300,
+              10850,
+              17100
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -12880,
+            "open_floor": true,
+            "open_ceiling": true,
+            "open_sides": [
+              "west",
+              "north",
+              "south"
+            ],
+            "cornice": 0
+          }
+        }
+      ],
+      "added_roof": {
+        "box": [
+          4650,
+          13300,
+          10850,
+          17100
+        ],
+        "level": 1,
+        "floor": 0,
+        "ceiling": -12880,
+        "open_floor": true,
+        "open_sides": [
+          "west",
+          "east",
+          "south",
+          "north"
+        ],
+        "wall_material": "plaster.upper",
+        "ceiling_material": "plaster.upper",
+        "ceiling_group": "hall_ceiling",
+        "cornice": 0
+      },
+      "faces": 42849,
+      "all43maps_exact_v50": true,
+      "all_other_props_doors_stairs_slabs_geometry_uv_rgb_exact_v50": true
+    },
+    "room2070": {
+      "support_labels": [
+        "object.10 lathe",
+        "object.11 pipe"
+      ],
+      "supports_before": [
+        {
+          "kind": "lathe",
+          "at": [
+            4700,
+            15600
+          ],
+          "profile": [
+            [
+              22,
+              -4500
+            ],
+            [
+              120,
+              -4520
+            ],
+            [
+              180,
+              -4560
+            ],
+            [
+              180,
+              -4600
+            ]
+          ],
+          "material": "iron"
+        },
+        {
+          "kind": "pipe",
+          "from": [
+            4700,
+            -4500,
+            15600
+          ],
+          "to": [
+            4700,
+            390,
+            15600
+          ],
+          "radius": 22,
+          "material": "iron",
+          "segments": 24
+        }
+      ],
+      "supports_after": [
+        {
+          "kind": "lathe",
+          "at": [
+            4700,
+            15600
+          ],
+          "profile": [
+            [
+              22,
+              -5980
+            ],
+            [
+              120,
+              -6000
+            ],
+            [
+              180,
+              -6040
+            ],
+            [
+              180,
+              -6080
+            ]
+          ],
+          "material": "iron"
+        },
+        {
+          "kind": "pipe",
+          "from": [
+            4700,
+            -5980,
+            15600
+          ],
+          "to": [
+            4700,
+            390,
+            15600
+          ],
+          "radius": 22,
+          "material": "iron",
+          "segments": 24
+        }
+      ],
+      "enclosure_only_top_expands_with_new_roof_margin3000": true,
+      "zones": [
+        {
+          "index": 1,
+          "before": {
+            "box": [
+              1800,
+              13300,
+              4650,
+              17100
+            ],
+            "ceiling": -4800,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling"
+          },
+          "after": {
+            "box": [
+              1800,
+              13300,
+              4650,
+              17100
+            ],
+            "ceiling": -6080,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 3,
+          "before": {
+            "box": [
+              1800,
+              17100,
+              10850,
+              20232
+            ],
+            "ceiling": -4800,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling"
+          },
+          "after": {
+            "box": [
+              1800,
+              17100,
+              10850,
+              20232
+            ],
+            "ceiling": -6080,
+            "ceiling_material": "plaster.upper",
+            "ceiling_group": "hall_ceiling",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 4,
+          "before": {
+            "box": [
+              1800,
+              2914,
+              3870,
+              10710
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -4800,
+            "floor_material": "planks.upper"
+          },
+          "after": {
+            "box": [
+              1800,
+              2914,
+              3870,
+              10710
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -6080,
+            "floor_material": "planks.upper",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 5,
+          "before": {
+            "box": [
+              1800,
+              10710,
+              10850,
+              13300
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -4800,
+            "floor_material": "planks.upper",
+            "open_sides": [
+              "north"
+            ]
+          },
+          "after": {
+            "box": [
+              1800,
+              10710,
+              10850,
+              13300
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -6080,
+            "floor_material": "planks.upper",
+            "open_sides": [
+              "north"
+            ],
+            "cornice": 450
+          }
+        },
+        {
+          "index": 6,
+          "before": {
+            "box": [
+              10850,
+              10560,
+              20000,
+              13000
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -4800,
+            "floor_material": "planks.upper",
+            "floor_along": "x"
+          },
+          "after": {
+            "box": [
+              10850,
+              10560,
+              20000,
+              13000
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -6080,
+            "floor_material": "planks.upper",
+            "floor_along": "x",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 7,
+          "before": {
+            "box": [
+              20000,
+              10560,
+              31302,
+              13000
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -4800,
+            "floor_material": "planks.upper",
+            "floor_along": "x"
+          },
+          "after": {
+            "box": [
+              20000,
+              10560,
+              31302,
+              13000
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -6080,
+            "floor_material": "planks.upper",
+            "floor_along": "x",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 8,
+          "before": {
+            "box": [
+              29574,
+              4194,
+              31302,
+              10560
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -4800,
+            "floor_material": "planks.upper"
+          },
+          "after": {
+            "box": [
+              29574,
+              4194,
+              31302,
+              10560
+            ],
+            "level": 1,
+            "floor": 0,
+            "wall_material": "plaster.upper",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -6080,
+            "floor_material": "planks.upper",
+            "cornice": 450
+          }
+        },
+        {
+          "index": 9,
+          "before": {
+            "box": [
+              1800,
+              13300,
+              10850,
+              17100
+            ],
+            "level": 1,
+            "floor": 6800,
+            "wall_material": "plaster",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -4800,
+            "open_floor": true,
+            "open_ceiling": true,
+            "open_sides": [
+              "west",
+              "north",
+              "south"
+            ],
+            "cornice": 0
+          },
+          "after": {
+            "box": [
+              1800,
+              13300,
+              10850,
+              17100
+            ],
+            "level": 1,
+            "floor": 6800,
+            "wall_material": "plaster",
+            "ceiling_material": "plaster.upper",
+            "ceiling": -6080,
+            "open_floor": true,
+            "open_ceiling": true,
+            "open_sides": [
+              "west",
+              "north",
+              "south"
+            ],
+            "cornice": 0
+          }
+        }
+      ],
+      "added_roof": {
+        "box": [
+          4650,
+          13300,
+          10850,
+          17100
+        ],
+        "level": 1,
+        "floor": 6800,
+        "ceiling": -6080,
+        "open_floor": true,
+        "open_sides": [
+          "west",
+          "east",
+          "south",
+          "north"
+        ],
+        "wall_material": "plaster.upper",
+        "ceiling_material": "plaster.upper",
+        "ceiling_group": "hall_ceiling",
+        "cornice": 0
+      },
+      "faces": 42849,
+      "all43maps_exact_v50": true,
+      "all_other_props_doors_stairs_slabs_geometry_uv_rgb_exact_v50": true
+    }
+  },
+  "storeys_identical_after_y_translation": true,
+  "limits": [
+    "Roof height -12880 and cornice height 450 are fitted to six source-camera edge pairs; cornice depth 70 is retained and not independently measured.",
+    "The ceiling canopy moves upward 1480 and the suspension cord top extends to -12780; chandelier body, arms, shades and lights stay fixed.",
+    "Only two source-storey meshes have been generated. Return variants, contact/topology audits, all-camera source fit and native gameplay remain unverified.",
+    "One enclosure pixel remains in each of the below and upper-corner free views. The upper fixed camera 4 black strip remains unresolved.",
+    "Do not apply or install this overlay as an accepted room."
+  ]
+}

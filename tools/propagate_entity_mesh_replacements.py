@@ -2,8 +2,7 @@
 
 The first OBJ comment names its EMD and offset; every remaining OBJ line must
 match, including element layout, positions, normals, colours, UVs and faces.
-The replacement format itself is keyed by the refined source hash. Candidate
-copies go to a separate directory for verification and viewer inspection.
+Peers are found by the refined OBJ exports' mesh hash. Candidate copies go to a separate directory for verification and viewer inspection.
 """
 
 import argparse
@@ -11,7 +10,6 @@ from collections import defaultdict
 import hashlib
 import json
 from pathlib import Path
-import struct
 
 
 def mesh_hash(path):
@@ -68,11 +66,8 @@ def main():
         data = replacement.read_bytes()
         if len(data) < 16 or data[:8] != b"R1MESH01":
             raise ValueError(f"{replacement}: bad replacement header")
-        source_hash = struct.unpack_from("<I", data, 8)[0]
-        if source_hash != mesh_hash(origin):
-            raise ValueError(f"{replacement}: source hash mismatch")
         expected = digest(origin)
-        for peer in by_hash[source_hash]:
+        for peer in by_hash[mesh_hash(origin)]:
             peer_key = peer.name.removesuffix("_refined.obj")
             destination_name = f"{peer_key}.r1mesh"
             if peer_key == key or (installed / destination_name).exists():

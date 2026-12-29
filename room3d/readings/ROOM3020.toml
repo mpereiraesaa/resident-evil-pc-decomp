@@ -1,13 +1,89 @@
-# Falls: a stone-brick court with two pools, stone walks with curbs, the
-# culvert in the north wall (a round arch with iron bars over the inner ends
-# of both pools, a grated window above it), a recess to the wooden north
-# door, and off the entry walk's east wall a dark alcove with a ladder and
-# the iron south door. There is no water wheel: the drum in an earlier
-# reading was not in any original view. Approximate: the pools are flat
-# water surfaces at floor level; the tunnel behind the bars is a plain dark box.
+# Falls: a stone-ashlar court with two pools, stone walks with mossy curbs,
+# the culvert in the north wall (a round arch of squared voussoirs with iron
+# bars over the inner ends of both pools, a grated window above it), a recess
+# in the north wall with a tall timber ladder frame (door 1), the iron west
+# gate between ball-capped pillars (door 2), and off the entry walk's east
+# wall a dark alcove holding the lift (door 0) in a timber frame, its call
+# point on the wall beside it. Approximate: the pools are flat water surfaces
+# at floor level; the tunnel behind the bars is a plain dark box.
 room = "ROOM3020"
 title = "Falls"
 seed = 3020
+backdrop = []
+unpainted = []
+# Materials first (build/qa-kit/GAME_GOAL.md): every surface a library
+# material made for or matched to this court's art (cams 1, 3, 6, 7).
+static_paint = true
+static_gain = 2.0
+[[exemplar]]        # the walls: squared grey limestone ashlar, dark stains and cracks (cams 1, 4, 6)
+material = "brick.stone"
+texture = "falls-ashlar"
+tile = 2400
+[[exemplar]]        # the floor: pale blue-grey slate crazy paving with dark joints (cams 5, 6, 7)
+material = "rock.cobble"
+texture = "watergate-paving"
+tile = 3600
+gain = 0.6
+[[exemplar]]        # the pools: near-black water
+material = "water"
+texture = "night-water-ripple"
+tile = 3600
+gain = 0.12
+[[exemplar]]        # the pools' curbs: grey stone under green moss (cams 1, 3, 5)
+material = "stone.kerb"
+texture = "falls-kerb"
+tile = 1200
+[[exemplar]]        # the culvert's voussoirs: the same mossy stone, in big blocks (cam 3)
+material = "stone.arch"
+texture = "falls-kerb"
+tile = 1600
+[[exemplar]]        # the west gate's pillars: pale stained stone (cam 5)
+material = "stone.pillar"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.8
+[[exemplar]]        # the tunnel, alcove and gate passage: the same ashlar in shadow
+material = "stone.dark"
+texture = "falls-ashlar"
+tile = 2400
+gain = 0.55
+[[exemplar]]        # the open shaft of the ladder
+material = "stone.shaft"
+texture = "falls-ashlar"
+tile = 2400
+gain = 0.03
+[[exemplar]]        # window frames and the door frame
+material = "stone"
+texture = "watergate-coping"
+tile = 2400
+gain = 0.7
+[[exemplar]]        # the culvert bars: smooth orange-brown rods (cams 2, 3)
+material = "rust"
+texture = "copper-plain"
+tile = 800
+gain = 0.55
+[[exemplar]]        # its grated window and the west gate: rusted iron (cams 2, 5)
+material = "iron.gate"
+texture = "rusted-iron"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "grating"
+texture = "rusted-iron"
+tile = 800
+gain = 1.3
+[[exemplar]]        # the lift frame and the ladders: dark red-brown timber (cams 0, 7)
+material = "wood.frame"
+texture = "mahogany"
+tile = 1200
+[[exemplar]]        # the call point's sign and box: their fronts are painted from cam 7
+material = "steel.sign"
+texture = "black-enamel"
+tile = 800
+[[exemplar]]
+material = "steel.box"
+texture = "armour-steel"
+tile = 800
 
 [shell]
 floor = 0
@@ -28,7 +104,7 @@ grating = [0.30, 0.20, 0.14]
 wood = [0.34, 0.18, 0.12]
 door = [0.28, 0.16, 0.10]
 "door.iron" = [0.22, 0.20, 0.22]
-water = [0.14, 0.26, 0.30]
+water = { color = [0.05, 0.08, 0.07], surface = [0.08, 0.0, 0.0, 0.0] }  # dark green pools, narrow water highlight
 rust = [0.36, 0.20, 0.14]
 
 [lighting]
@@ -43,32 +119,19 @@ box = [11100, 27540, 18000, 30006]
 ceiling = -3500
 wall_material = "stone.dark"
 floor_material = "stone.dark"
-[[zone]]            # recess in the north wall up to the wooden north door (block 6)
-box = [18324, 27540, 23904, 29088]
+[[zone]]            # the dark passage behind the west gate (cam 5: black through its bars)
+box = [2024, 20950, 3024, 23540]
+ceiling = -3600
+wall_material = "stone.dark"
+floor_material = "stone.dark"
+[[zone]]            # recess in the north wall holding the timber ladder frame up to the
+box = [20952, 27540, 25308, 29952]   # north exit (block 6; cam 0 sees it at x 420-880)
 [[zone]]            # dark alcove off the entry walk's east wall with a wooden ladder (camera 7)
 box = [19278, 2300, 21330, 6300]
 ceiling = -4400
 wall_material = "stone.dark"
 floor_material = "stone.dark"
 
-[[door]]
-wall = "south"
-span = [19500, 21800]
-top = -3400
-material = "door.iron"
-frame = "stone"
-[[door]]
-wall = "west"
-span = [21100, 24600]
-top = -3400
-material = "door"
-frame = "stone"
-[[door]]
-wall = "north"
-span = [20200, 22800]
-top = -3800
-material = "wood"
-frame = "stone"
 
 # The culvert: a wide round arch in the north wall over the inner ends of both
 # pools and the walk between them, closed by iron bars (cameras 2, 3), with a
@@ -77,7 +140,7 @@ frame = "stone"
 kind = "rect"
 wall = "north"
 at = 14400
-line = 27440        # on the face of the brick fill over the culvert
+line = 27430        # on the face of the arched wall over the culvert
 half = 1500
 sill = -5200
 height = 1700
@@ -98,224 +161,397 @@ thickness = 100
 top_material = "water"
 bottom_material = "water"
 
-[[object]]          # brick wall over the culvert opening (the tunnel ceiling is at -3500)
+# The west gate (cam 5): a pair of arched iron gates between two square pale
+# stone pillars with cap slabs and ball finials, standing against the wall.
+[[object]]
+kind = "garden_gate"
+wall = "west"
+span = [20950, 23540]
+plane = 3024
+shoulder = -3170
+crown = -3600
+mid = 0.1
+rods = 6
+rod_radius = 24
+slats = 0
+thickness = 80
+material = "iron.gate"
+[[column]]
+at = [3524, 20450]
+top = -3700
+radius = 500
+square = true
+material = "stone.pillar"
+[[object]]
 kind = "box"
-box = [11100, 27440, 18000, 27540]
+box = [3024, 19890, 4084, 21010]
+top = -3850
+bottom = -3700
+material = "stone.pillar"
+omit = []
+[[object]]
+kind = "lathe"
+at = [3524, 20450]
+profile = [[0, -3850], [86, -3871], [81, -3880], [119, -3900], [151, -3927], [179, -3960], [199, -3998], [210, -4037], [214, -4079], [210, -4120], [199, -4160], [179, -4198], [151, -4230], [119, -4258], [81, -4278], [42, -4289], [0, -4293]]
+material = "stone.pillar"
+segments = 32
+[[column]]
+at = [3524, 24040]
+top = -3700
+radius = 500
+square = true
+material = "stone.pillar"
+[[object]]
+kind = "box"
+box = [3024, 23480, 4084, 24600]
+top = -3850
+bottom = -3700
+material = "stone.pillar"
+omit = []
+[[object]]
+kind = "lathe"
+at = [3524, 24040]
+profile = [[0, -3850], [86, -3871], [81, -3880], [119, -3900], [151, -3927], [179, -3960], [199, -3998], [210, -4037], [214, -4079], [210, -4120], [199, -4160], [179, -4198], [151, -4230], [119, -4258], [81, -4278], [42, -4289], [0, -4293]]
+material = "stone.pillar"
+segments = 32
+
+# The culvert's arched wall: one wall 100 thick from the floor to the
+# cavern's ceiling over the whole culvert, its opening a semicircle of radius
+# 3450 springing from the water (cams 2, 3; the tunnel behind is 3500 high).
+[[object]]
+kind = "arcade"
+wall = "north"
+line = 27430
+span = [11100, 18000]
 top = -9000
-bottom = -3500
+spring = 0
+bays = 1
+pier = 0
+depth = 100
+round = true
 material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [11100, 27440, 11400, 27540]
-top = -3500
-bottom = -1056
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [11400, 27440, 11700, 27540]
-top = -3500
-bottom = -1754
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [11700, 27440, 12000, 27540]
-top = -3500
-bottom = -2198
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [12000, 27440, 12300, 27540]
-top = -3500
-bottom = -2528
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [12300, 27440, 12600, 27540]
-top = -3500
-bottom = -2787
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [12600, 27440, 12900, 27540]
-top = -3500
-bottom = -2993
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [12900, 27440, 13200, 27540]
-top = -3500
-bottom = -3157
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [13200, 27440, 13500, 27540]
-top = -3500
-bottom = -3285
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [13500, 27440, 13800, 27540]
-top = -3500
-bottom = -3381
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [13800, 27440, 14100, 27540]
-top = -3500
-bottom = -3447
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [15000, 27440, 15300, 27540]
-top = -3500
-bottom = -3447
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [15300, 27440, 15600, 27540]
-top = -3500
-bottom = -3381
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [15600, 27440, 15900, 27540]
-top = -3500
-bottom = -3285
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [15900, 27440, 16200, 27540]
-top = -3500
-bottom = -3157
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [16200, 27440, 16500, 27540]
-top = -3500
-bottom = -2993
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [16500, 27440, 16800, 27540]
-top = -3500
-bottom = -2787
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [16800, 27440, 17100, 27540]
-top = -3500
-bottom = -2528
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [17100, 27440, 17400, 27540]
-top = -3500
-bottom = -2198
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [17400, 27440, 17700, 27540]
-top = -3500
-bottom = -1754
-material = "brick.stone"
-[[object]]          # spandrel
-kind = "box"
-box = [17700, 27440, 18000, 27540]
-top = -3500
-bottom = -1056
-material = "brick.stone"
-[[object]]          # stone voussoir ring round the culvert arch
-kind = "pipe"
-from = [10850, 0, 27420]
-via = [[10850, -50, 27420], [10976, -1008, 27420], [11346, -1900, 27420], [11934, -2666, 27420], [12700, -3254, 27420], [13592, -3624, 27420], [14550, -3750, 27420], [15508, -3624, 27420], [16400, -3254, 27420], [17166, -2666, 27420], [17754, -1900, 27420], [18124, -1008, 27420], [18250, -50, 27420]]
-to = [18250, 0, 27420]
-radius = 250
-segments = 8
-material = "stone"
+# Its ring of 13 squared voussoirs, keystone on top, standing 250 proud of
+# the wall with mortar joints between them (cam 3: big mossy blocks).
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[11100.0, -0.0], [11106.1, -204.8], [11124.3, -408.9], [11154.6, -611.6], [11196.9, -812.1], [10711.0, -929.7], [10662.6, -700.2], [10627.8, -468.2], [10607.0, -234.5], [10600.0, -0.0]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[11203.6, -839.2], [11258.3, -1033.1], [11324.2, -1223.4], [11401.1, -1409.5], [11488.7, -1590.9], [11045.0, -1821.5], [10944.7, -1613.8], [10856.7, -1400.7], [10781.2, -1182.8], [10718.6, -960.8]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[11501.7, -1615.7], [11601.2, -1790.8], [11710.7, -1959.8], [11829.9, -2122.2], [11958.4, -2277.3], [11582.8, -2607.3], [11435.7, -2429.7], [11299.2, -2243.9], [11173.8, -2050.3], [11059.9, -1849.8]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[11976.9, -2298.2], [12115.4, -2444.5], [12262.2, -2582.4], [12416.8, -2711.5], [12578.7, -2831.3], [12293.0, -3241.7], [12107.7, -3104.4], [11930.7, -2956.6], [11762.6, -2798.7], [11604.0, -2631.3]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[12601.7, -2847.2], [12771.2, -2956.1], [12946.7, -3054.8], [13127.7, -3143.2], [13313.5, -3220.8], [13134.3, -3687.6], [12921.6, -3598.7], [12714.3, -3497.6], [12513.4, -3384.5], [12319.3, -3259.9]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[13339.7, -3230.7], [13530.3, -3295.9], [13724.4, -3349.7], [13921.2, -3392.2], [14120.3, -3423.1], [14058.0, -3919.2], [13830.1, -3883.8], [13604.7, -3835.2], [13382.5, -3773.5], [13164.3, -3699.0]]
+[[object]]          # keystone
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[14148.0, -3426.5], [14348.7, -3444.1], [14550.0, -3450.0], [14751.3, -3444.1], [14952.0, -3426.5], [15010.2, -3923.1], [14780.5, -3943.3], [14550.0, -3950.0], [14319.5, -3943.3], [14089.8, -3923.1]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[14979.7, -3423.1], [15178.8, -3392.2], [15375.6, -3349.7], [15569.7, -3295.9], [15760.3, -3230.7], [15935.7, -3699.0], [15717.5, -3773.5], [15495.3, -3835.2], [15269.9, -3883.8], [15042.0, -3919.2]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[15786.5, -3220.8], [15972.3, -3143.2], [16153.3, -3054.8], [16328.8, -2956.1], [16498.3, -2847.2], [16780.7, -3259.9], [16586.6, -3384.5], [16385.7, -3497.6], [16178.4, -3598.7], [15965.7, -3687.6]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[16521.3, -2831.3], [16683.2, -2711.5], [16837.8, -2582.4], [16984.6, -2444.5], [17123.1, -2298.2], [17496.0, -2631.3], [17337.4, -2798.7], [17169.3, -2956.6], [16992.3, -3104.4], [16807.0, -3241.7]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[17141.6, -2277.3], [17270.1, -2122.2], [17389.3, -1959.8], [17498.8, -1790.8], [17598.3, -1615.7], [18040.1, -1849.8], [17926.2, -2050.3], [17800.8, -2243.9], [17664.3, -2429.7], [17517.2, -2607.3]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[17611.3, -1590.9], [17698.9, -1409.5], [17775.8, -1223.4], [17841.7, -1033.1], [17896.4, -839.2], [18381.4, -960.8], [18318.8, -1182.8], [18243.3, -1400.7], [18155.3, -1613.8], [18055.0, -1821.5]]
+[[object]]
+kind = "cutout"
+wall = "north"
+line = 27430
+standoff = 0
+depth = 250
+art = false
+material = "stone.arch"
+outline = [[17903.1, -812.1], [17945.4, -611.6], [17975.7, -408.9], [17993.9, -204.8], [18000.0, 0.0], [18500.0, 0.0], [18493.0, -234.5], [18472.2, -468.2], [18437.4, -700.2], [18389.0, -929.7]]
+# Four bars a side, the walk open between them (cams 2, 3)
 [[object]]
 kind = "pipe"
-from = [11700, 0, 27470]
-to = [11700, -1994, 27470]
-radius = 70
-segments = 6
+from = [11710, 0, 27470]
+to = [11710, -1978, 27470]
+radius = 60
+segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [12650, 0, 27470]
-to = [12650, -2930, 27470]
-radius = 70
-segments = 6
+from = [12170, 0, 27470]
+to = [12170, -2517, 27470]
+radius = 60
+segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [13600, 0, 27470]
-to = [13600, -3367, 27470]
-radius = 70
-segments = 6
+from = [12620, 0, 27470]
+to = [12620, -2879, 27470]
+radius = 60
+segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [14550, 0, 27470]
-to = [14550, -3500, 27470]
-radius = 70
-segments = 6
+from = [13105, 0, 27470]
+to = [13105, -3152, 27470]
+radius = 60
+segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [15500, 0, 27470]
-to = [15500, -3367, 27470]
-radius = 70
-segments = 6
+from = [15640, 0, 27470]
+to = [15640, -3293, 27470]
+radius = 60
+segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [16450, 0, 27470]
-to = [16450, -2930, 27470]
-radius = 70
-segments = 6
+from = [16130, 0, 27470]
+to = [16130, -3086, 27470]
+radius = 60
+segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [17400, 0, 27470]
-to = [17400, -1994, 27470]
-radius = 70
-segments = 6
+from = [16620, 0, 27470]
+to = [16620, -2780, 27470]
+radius = 60
+segments = 16
 material = "rust"
+[[object]]
+kind = "pipe"
+from = [17150, 0, 27470]
+to = [17150, -2287, 27470]
+radius = 60
+segments = 16
+material = "rust"
+# The way down under the dry fall (cams 2, 3): a copper plate at the end of the
+# walk, the open shaft behind it and the two steel hoops of its ladder
+[[object]]
+kind = "box"
+box = [13734, 27640, 15060, 27930]
+top = -30
+material = "rust"
+[[object]]
+kind = "box"
+box = [13800, 27930, 14990, 28950]
+top = -6
+material = "stone.shaft"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13900, 0, 27760]
+via = [[13900, -330, 27760], [13900, -430, 27800], [13900, -470, 27900], [13900, -430, 28000], [13900, -330, 28040]]
+to = [13900, 0, 28040]
+radius = 34
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14890, 0, 27760]
+via = [[14890, -330, 27760], [14890, -430, 27800], [14890, -470, 27900], [14890, -430, 28000], [14890, -330, 28040]]
+to = [14890, 0, 28040]
+radius = 34
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13900, -330, 28040]
+to = [14890, -330, 28040]
+radius = 26
+segments = 16
+material = "steel"
+# The lift beside the alcove (cams 6, 7): a frame of dark red-brown timber,
+# two posts by the shaft, a third at its front corner tied to them by an
+# X-brace near the floor and a beam across to the alcove's south wall.
+[[object]]
+kind = "box"
+box = [19900, 3950, 20100, 4150]
+top = -4400
+bottom = 0
+material = "wood.frame"
+[[object]]
+kind = "box"
+box = [19900, 3450, 20100, 3650]
+top = -4400
+bottom = 0
+material = "wood.frame"
+[[object]]
+kind = "box"
+box = [19550, 5250, 19750, 5450]
+top = -4400
+bottom = 0
+material = "wood.frame"
+[[object]]          # beam across to the south wall
+kind = "box"
+box = [19900, 2300, 20100, 3450]
+top = -2800
+bottom = -2600
+material = "wood.frame"
+omit = []
+[[object]]          # X-brace between the front post and the shaft posts
+kind = "pipe"
+from = [19650, -100, 5250]
+to = [20000, -1300, 4150]
+radius = 60
+segments = 16
+material = "wood.frame"
+[[object]]
+kind = "pipe"
+from = [19650, -1300, 5250]
+to = [20000, -100, 4150]
+radius = 60
+segments = 16
+material = "wood.frame"
+# (Door 0 of the RDT, x 19500-21800 z 4100-5700, is this lift, not a door in
+# the south wall.) Its call point on the entry walk's south wall (cams 4, 6, 7, the same in
+# all three): a yellow-and-black hazard-striped sign over a grey control box,
+# both painted from camera 7.
+[[object]]
+kind = "box"
+box = [17000, 2106, 17700, 2156]
+top = -2250
+bottom = -1600
+material = "steel.sign"
+art_faces = ["north"]
+art_camera = 7
+art_exclusive = true
+omit = []
+[[object]]
+kind = "box"
+box = [17150, 2106, 17550, 2306]
+top = -1500
+bottom = -200
+material = "steel.box"
+art_faces = ["north"]
+art_camera = 7
+art_exclusive = true
+omit = []
+[[object]]          # the north exit: a tall timber ladder frame at the back of the recess
+kind = "ladder"     # (cam 0: dark red-brown posts with wide-spaced cross rails)
+box = [23500, 29500, 25100, 29700]
+top = -6500
+spacing = 1800
+first = 900
+rail = 160
+material = "wood.frame"
 [[object]]          # wooden ladder at the back of the east alcove
 kind = "ladder"
 box = [21200, 2900, 21260, 4300]
 top = -4400
-material = "wood"
+material = "wood.frame"
 [[object]]          # stone curb
 kind = "box"
 box = [7470, 21042, 13590, 21292]
 top = -220
-material = "stone"
+material = "stone.kerb"
 [[object]]          # stone curb
 kind = "box"
-box = [7470, 21042, 7720, 29088]
+box = [7470, 21042, 7720, 27540]   # stops at the north wall (the culvert opens only east of x 11100)
 top = -220
-material = "stone"
+material = "stone.kerb"
 [[object]]          # stone curb
 kind = "box"
 box = [13340, 21042, 13590, 29088]
 top = -220
-material = "stone"
+material = "stone.kerb"
 [[object]]          # stone curb
 kind = "box"
 box = [15246, 21042, 21888, 21292]
 top = -220
-material = "stone"
+material = "stone.kerb"
 [[object]]          # stone curb
 kind = "box"
 box = [15246, 21042, 15496, 29088]
 top = -220
-material = "stone"
+material = "stone.kerb"
 [[object]]          # stone curb
 kind = "box"
 box = [21638, 21042, 21888, 29088]
 top = -220
-material = "stone"
+material = "stone.kerb"
 
 [[light]]
 at = [14400, -5000, 20000]

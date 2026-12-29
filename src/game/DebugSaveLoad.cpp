@@ -156,6 +156,31 @@ static void DebugAdoptLoadedCharacter(void)
     }
 }
 
+// The player's height in the quick save being loaded, for InitializeGame.
+static short s_quickHeight = 0;
+short DebugQuick_TakeHeight(void)
+{
+    const short height = s_quickHeight;
+    s_quickHeight = 0;
+    return height;
+}
+
+// Which way each ladder of the room takes her (set_stairs_zone turns its
+// entry's +2 at every climb; one byte per room action slot, 0xff no ladder).
+// The room's own script only sets it for an arrival through a door.
+enum { kLadderSlots = 24, kStairsZoneAction = 0x0C };
+static unsigned char s_quickLadders[kLadderSlots];
+static bool s_quickHasLadders = false;
+void DebugQuick_RestoreLadders(void)
+{
+    if (!s_quickHasLadders) return;
+    s_quickHasLadders = false;
+    for (int i = 0; i < kLadderSlots; ++i) {
+        unsigned char* entry = &g_RoomActionTable[i * 12];
+        if (entry[0] == kStairsZoneAction && s_quickLadders[i] != 0xff) entry[2] = s_quickLadders[i];
+    }
+}
+
 // Write the current game to savedat<slot+1>.dat. Mirrors STATE_PERFORM_SAVE's
 // player snapshot and file image; no ink ribbon is consumed (the debug menu is
 // frozen over the game, so nothing else can be running).
@@ -170,9 +195,18 @@ void DebugQuick_SaveSlot(int slot)
     EnsureDirectoryExists(GetSaveRoot());
     sprintf(g_saveFileName, "%ssavedat%d.dat", GetSaveRoot(), slot + 1);
 
-    char fileBuffer[DBG_SAVE_FILE_SIZE + 8];
+    char fileBuffer[DBG_SAVE_FILE_SIZE + 32];
     DebugAssembleSaveFile(fileBuffer);
-    int written = FileWrite(g_saveFileName, fileBuffer, DBG_SAVE_FILE_SIZE);
+    // The card has no height: typewriters all stand on their room's floor. A
+    // quick save can be made up a flight, so it goes after the original image.
+    const short height = (short)g_playerEntity.scaMatrixData.localMatrix.t[1];
+    memcpy(fileBuffer + DBG_SAVE_FILE_SIZE, &height, sizeof(height));
+    char* ladders = fileBuffer + DBG_SAVE_FILE_SIZE + sizeof(height);
+    for (int i = 0; i < kLadderSlots; ++i) {
+        const unsigned char* entry = &g_RoomActionTable[i * 12];
+        ladders[i] = entry[0] == kStairsZoneAction ? (char)entry[2] : (char)0xff;
+    }
+    int written = FileWrite(g_saveFileName, fileBuffer, DBG_SAVE_FILE_SIZE + sizeof(height) + kLadderSlots);
     if (g_SavesCounter + 1 < 100) {
         g_SavesCounter = g_SavesCounter + 1;
     }
@@ -189,7 +223,9 @@ void DebugQuick_SaveSlot(int slot)
 // game_start on 0.
 int DebugQuick_LoadSlot(int slot)
 {
-    char fileBuffer[DBG_SAVE_FILE_SIZE + 8];
+    s_quickHeight = 0;
+    s_quickHasLadders = false;
+    char fileBuffer[DBG_SAVE_FILE_SIZE + 32];
     sprintf(g_saveFileName, "%ssavedat%d.dat", GetSaveRoot(), slot + 1);
     int fileSize = ReadSaveFile(g_saveFileName, fileBuffer);
     if (fileSize < 0x200) {
@@ -206,6 +242,14 @@ int DebugQuick_LoadSlot(int slot)
         return 0;
     }
     DebugRestoreSaveBlock(fileBuffer, fileSize);
+    const int extra = fileSize - DBG_SAVE_FILE_SIZE;      // an older quick save has the height alone
+    if (extra >= (int)sizeof(s_quickHeight)) {
+        memcpy(&s_quickHeight, fileBuffer + DBG_SAVE_FILE_SIZE, sizeof(s_quickHeight));
+    }
+    if (extra == (int)sizeof(s_quickHeight) + kLadderSlots) {
+        memcpy(s_quickLadders, fileBuffer + DBG_SAVE_FILE_SIZE + sizeof(s_quickHeight), kLadderSlots);
+        s_quickHasLadders = true;
+    }
     g_main_state_flags |= MSF_CONTINUE_GAME;   // InitializeGame continue branch
     DebugAdoptLoadedCharacter();
     g_main_state_flags2 &= MSF2_RESET_KEEP_MASK;

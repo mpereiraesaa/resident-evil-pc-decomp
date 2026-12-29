@@ -32,6 +32,8 @@ set(RE1_SOURCES
     src/Globals.cpp
     src/system/AssetPath.cpp
     src/system/AudioFile.cpp
+    src/system/TextureCache.cpp
+    src/system/TextureLz4.cpp
     src/system/PngImage.cpp
     src/system/ConfigFile.cpp
 
@@ -80,6 +82,22 @@ set(RE1_SOURCES
     src/game/Rendering.cpp
     src/game/Room.cpp
     src/game/ModernCamera.cpp
+    src/game/PlayBot.cpp
+    src/game/QaMode.cpp
+    src/game/QaReport.cpp
+    src/game/Profile.cpp
+    src/game/ModernAim.cpp
+    src/game/ModernFx.cpp
+    src/game/ModernFxEffects.cpp
+    src/game/ModernPose.cpp
+    src/game/ModernReticle.cpp
+    src/game/ModernSfx.cpp
+    src/game/LipSync.cpp
+    src/game/HitReaction.cpp
+    src/game/ModernStairs.cpp
+    src/game/ModernDoors.cpp
+    src/game/ModernLayout.cpp
+    src/game/ModernGameplayTest.cpp
     src/game/Room3D.cpp
     src/game/RoomCollision.cpp
     src/game/RoomEvents.cpp
@@ -93,7 +111,9 @@ set(RE1_SOURCES
     src/game/TextureLoader.cpp
     src/game/TranslationBank.cpp
     src/game/TitleScreen.cpp
+    src/game/RoomObjectMeshSource.cpp
     src/game/TmdAnimation.cpp
+    src/game/SkinnedEntity.cpp
     src/game/TmdRenderer.cpp
     src/game/WeaponDamage.cpp
     src/game/dc/WeaponDamageTables.cpp
@@ -147,6 +167,19 @@ add_executable(residentevil ${RE1_SOURCES})
 
 target_include_directories(residentevil PRIVATE src)
 
+# Shared modern lighting headers (Windows lists the same files in Game.vcxproj).
+target_sources(residentevil PRIVATE
+    src/system/TextureCache.h
+    src/system/RoomCacheBudget.h
+    src/system/TextureStreamWorker.h
+    src/marni/ModernLighting.h
+    src/marni/ModernLightingBake.h
+    src/marni/ModernLightingBytecode.h
+    src/marni/ModernLightingShader.h
+    src/marni/ModernPostShader.h
+    src/marni/ModernProjectedShader.h
+)
+
 # ---------------------------------------------------------------------------
 # 32-bit x86: the game's layout and the scheduler assume it.
 #
@@ -156,7 +189,7 @@ target_include_directories(residentevil PRIVATE src)
 #   Arch/CachyOS    /usr/lib32                (packages: lib32-*)
 # Detected rather than hardcoded so the same tree configures on both.
 # ---------------------------------------------------------------------------
-set(RE1_M32_LIBDIR "")
+set(RE1_M32_LIBDIR "" CACHE PATH "Directory containing the 32-bit runtime libraries")
 foreach(cand "/usr/lib/i386-linux-gnu" "/usr/lib32")
     if(RE1_M32_LIBDIR STREQUAL "" AND IS_DIRECTORY "${cand}")
         set(RE1_M32_LIBDIR "${cand}")

@@ -1,0 +1,23 @@
+# Room 003: the desk's opal table lamp is the only visible source (HD1/2).
+# HD0 corridor stays dim; HD4 bookcase and HD6 drawer are close-up inserts.
+inherit = "_MANSION"
+source = "ROOM40A0"
+ambient = [0.080, 0.065, 0.044]
+exposure = 1.7
+fog = [0.000001, 0.028, 0.024, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+# Replace the old floating room-centre helper with the actual lamp.
+enabled = false
+
+[override."object.4"]
+color = [1.0, 0.90, 0.70]
+intensity = 1.8
+range = 10500
+radius = 80
+flicker = 0.0
+emitters = "sphere"
+samples = 4

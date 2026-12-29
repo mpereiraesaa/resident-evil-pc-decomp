@@ -1271,3 +1271,88 @@ walls, beds and blocks); painted lettering and stencils are not modelled;
 furniture is assembled from primitives; one steep camera in the closet study
 (ROOM7190 camera 1) disagrees with its own background, which was rendered
 from a slightly different viewpoint than the stored camera.
+
+### Original backgrounds projected onto the mesh
+
+The procedural materials only approximate the rooms; the fixed-camera
+backgrounds are the real art, and HD or AI-upscaled packs replace exactly
+those images. `tools/room3d_projection.py` paints the mesh with them:
+
+- Every face is clipped against the frames of the room's cameras (backdrop
+  and `shade` cameras excluded) and halved where something occludes part of
+  it, down to pieces of about 150 units. Each piece takes the camera that
+  sees all of it, unhidden in that camera's depth map, at the highest texel
+  density; pieces seen nearly edge-on (|cos| < 0.2) by every camera, and
+  surfaces no camera saw (most ceilings, the walls behind the cameras), keep
+  the procedural material.
+- The split mesh replaces `roomSRRV.obj`; the builder's output stays as
+  `roomSRRV.base.obj` (the split file starts with a marker line, so a rerun
+  splits the base again). `roomSRRV.proj` holds `proj1 <faces>`, one
+  character per OBJ face (`0`-`9`, `a`-`v` the camera, `-` none), and
+  `tint <material> r g b` lines: per material, the art's colour over the
+  procedural colour on its projected pieces (a brightness factor with a
+  bounded hue shift), applied to the unprojected pieces so they do not stand
+  out as a different wallpaper or floor.
+- The batch runs it after scoring each room (`--no-projection` skips it) and
+  installs the `.proj` under both character names.
+
+At runtime (`Room3D.cpp`) a room with a valid `.proj` loads every in-room
+camera's background through the normal asset resolution: the mod's
+`StageN/RCSRRC.webp` when one resolves (any installed pack, e.g. the HD
+backgrounds), otherwise the original PAK's TIM, with the same revisit-stage
+fold as `load_room_bg`. Projected triangles get UVs from where their corners
+land in that camera's 320x240 frame and white vertex colour (the lighting is
+in the image). The modern camera draws them with bilinear filtering; a fixed
+camera draws every face with its own background, mapped by screen position,
+so it shows the original image exactly, with the mesh's depth behind the
+actors.
+
+The faces no camera saw would otherwise keep the generic procedural
+textures next to sharp original (or HD) art. They repeat a square of the
+room's own art instead (an exemplar):
+
+- Unseen pieces are grouped by wall (material and plane). A wall larger than
+  1 m^2 (1e6 square units) takes its exemplar from its own projected part,
+  even when a camera sees that wall at a slant, so the pattern's scale and
+  colour carry on across the edge with the projected part. Smaller surfaces,
+  and walls no camera paints, use the material's best square anywhere: seen
+  square-on (|cos| >= 0.5) and sharp.
+- A square (350 to 1600 units, aligned to the wall's horizontal axis and up,
+  or x/z on floors) may span several of the builder's ~600-unit faces. Every
+  sample of it must be inside the camera's frame and on the surface that
+  camera's depth map recorded for that material alone (a per-material depth
+  render), so it never takes in a neighbouring door, sconce or painting.
+- Squares whose art does not look like the material are rejected: hue
+  more than 0.08 (chromaticity L1) from, or brightness more than 2x off, the
+  material's area-weighted median over its projected pieces. This catches
+  spots where the reading and the art disagree (ROOM1090's first wallpaper
+  exemplar sat on a door painted where the mesh has wall).
+- The tiled vertices are lit from the art: each takes the colour of the
+  nearby projected pieces of its material on the same wall (inverse square
+  distance, 600-unit softening), fading to the material's median 4000 units
+  away, over the exemplar's colour. These factors are baked into the split
+  OBJ's vertex colours, scaled into 0..1 by the patch's colour factor.
+- Projected pieces that meet tiled ones on the same wall cross-fade into the
+  tile: their corners get an opacity growing from 0 where they touch a tiled
+  piece to 1 at 450 units in, and they carry the wall's tile (UVs and
+  art-lit vertex colours) as well. The modern camera draws the tile under
+  them in the opaque pass and the projected art over it in a second,
+  alpha-blended pass (depth test, no depth write), so the edge between art
+  and tile is a gradient instead of a stepped line with a brightness jump.
+
+`patch <index> <material> <camera> <side> <origin> <a> <b> <r g b>` lines
+record the exemplars (at most 62 per room), `tiles <string>` the patch of
+every face (`0`-`9`, `a`-`z`, `A`-`Z`, `-` none) and `fade <digits>` the
+opacity of every face corner in face order (`0`-`9`, 9 opaque). At load the game resamples
+each square from its camera's background as loaded (so from the HD image
+when a pack provides one), divides out its large-scale lighting, mirrors it
+into a seamless 2x2 tile and box-maps it over its faces with the bilinear
+wrapping sampler (`MARNI_SAMPLER_LINEAR_WRAP`). Materials no camera shows at
+all (most ceilings) still use the procedural texture and tint.
+
+Where the follow camera magnifies the art (the backgrounds can have under 2
+texels per 100 room units, 7 with an HD pack, against ~29 screen pixels at
+play distance), the runtime multiplies in a procedural grain chosen by the
+face's material (wood, fabric weave, brushed metal, or a fine speckle for
+wallpaper, plaster and stone), fading in from 1.5x to 4.5x magnification.
+It is computed from each corner's art density, so sharp art is left alone.

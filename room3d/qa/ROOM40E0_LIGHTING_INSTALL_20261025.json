@@ -1,0 +1,25 @@
+{
+  "room": "ROOM40E0/ROOM40E1",
+  "status": "lighting profile on main and installed in play folder",
+  "source_commit": "659edae8",
+  "profile": "room3d/lighting/ROOM40E0.toml",
+  "profile_sha256": "e702c467d1770e2d003e3f2a6f8bd0b06b93c76af143de2d0ebfe245784bfb39",
+  "files": {
+    "build/room3d-playtest/mods/Stage4/room40e0.lights": "23761f6c6892208bfa64ad73aa8332b0cecb6460032c206acbaa6adf3b47b4c9",
+    "build/room3d-playtest/mods/Stage4/room40e0.lighting.json": "1c3ef6dc1cefe75f712a482a6a024afa11428d2c30d6eb10b9f63790fbe6a640",
+    "build/room3d-playtest/mods/Stage4/room40e1.lights": "23761f6c6892208bfa64ad73aa8332b0cecb6460032c206acbaa6adf3b47b4c9",
+    "build/room3d-playtest/mods/Stage4/room40e1.lighting.json": "1c3ef6dc1cefe75f712a482a6a024afa11428d2c30d6eb10b9f63790fbe6a640",
+    "build/room3d-playtest/lighting-cache/room-v1-a48329b4-d0d8ad8e.bin": "59a43402a4951f142989f4d8210258ce96effb2950d46a109a81ea9a327912a3"
+  },
+  "preimage": "no .lights or .lighting.json existed for either alias; shared cache filename was new",
+  "owner_obj_sha256": "a5b5021c92de00070576b4cdbe7f315e0bc0ec3de2bf6708b33646ea0413ec6b",
+  "owner_alias_obj_sha256": "a5b5021c92de00070576b4cdbe7f315e0bc0ec3de2bf6708b33646ea0413ec6b",
+  "executable_sha256": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29",
+  "qa": {
+    "windows_cross_build": "passed",
+    "full_suite": "1024 passed, 2 skipped",
+    "native_chris": "46/46 fixed/free commands; 34 lights loaded; cache ready 169.4 ms; 12 textures full 2976.1 ms; max settled tick 12.98 ms",
+    "native_jill": "46/46 fixed/free commands; 34 lights loaded; cache ready 83.4 ms; 12 textures full 1813.1 ms; max settled tick 6.37 ms"
+  },
+  "open_review": "oversized-looking near-camera lamp disks and wet-floor/actor composite remain for visual owner review; no item/save/story assertions"
+}

@@ -1,0 +1,12 @@
+{
+  "status": "Private lamp material candidate; not adopted or installed",
+  "generator": "built-in image_gen",
+  "asset": "build/texgen/library/codex-stairwell-pewter-v1.png",
+  "sha256": "2f7ff6d30f9c39c7356068ff7368cf18baf35e3f090f5091fbd15f02a321583c",
+  "prompt": "Use case: photorealistic-natural. Asset type: seamless diffuse material tile for a 3D Victorian wall lamp. Reference image is source context only: match the pale muted blue-grey cast-metal oval backplate and curled arm of the near lamp, not the glass or wall. Create an evenly lit orthographic close macro scan filled entirely with that aged pewter/painted cast metal. Fine restrained cast grain, slight oxidation and small-scale colour variation, smooth continuous surface, desaturated cool grey-blue overall. No directional brushed streaks, no wood grain, no strong corrosion, no holes or scratches larger than tiny specks, no raised motifs. Seamless on all four edges; uniform average brightness throughout, no gradient, lighting highlight, glossy reflection, vignette, object silhouette, text, watermark or frame. No lamp, bulb, wall or room. This will be wrapped onto real modelled shapes; geometric relief and lighting must come from the game. Square material scan.",
+  "reference": "build/hd-backgrounds/Stage2/RC2076.webp",
+  "limits": [
+    "Material microstructure reconstructed, not original recovered texels.",
+    "Colour/scale and physical model/native inspection pending."
+  ]
+}

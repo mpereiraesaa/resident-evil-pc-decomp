@@ -1,0 +1,30 @@
+# L passage: six shaded table lamps, three five-candle chandeliers and
+# eight night windows. Positions follow the installed ROOM1080/6080 model.
+# Warm readable wallpaper and inlaid stone, with cool residual window light.
+inherit = "_CORRIDOR"
+source = "ROOM1080"
+chandelier_sources = "geometry"
+ambient = [0.100, 0.085, 0.070]
+exposure = 1.50
+fog = [0.000004, 0.035, 0.045, 0.070, 0.012]
+
+[kind.object]
+color = [1.0, 0.72, 0.48]
+tint = [1.0, 1.0, 1.0]
+intensity = 2.2
+range = 5000
+radius = 100
+flicker = 0.008
+
+[kind.chandelier]
+color = [1.0, 0.84, 0.60]
+tint = [1.0, 1.0, 1.0]
+range = 7000
+radius = 45
+flicker = 0.012
+
+[kind.window]
+color = [0.30, 0.42, 0.65]
+fixture_intensity = 3.0
+fixture_min_reach = 6000
+radius = 180

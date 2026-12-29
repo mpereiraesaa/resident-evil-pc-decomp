@@ -1,0 +1,29 @@
+{
+  "status": "installed_verified",
+  "main_source_commit": "71a18913",
+  "main_profile_commit": "8aef10e2",
+  "owner_obj_sha256": "8e13d40ef5c87b555130fb9e4a58fe847df7a7145452754b23c2b1b9a1a4e690",
+  "owner_cameras_sha256": "5693ff8ba128ecbd8ae933c309b3fdb482e93b8222652d592b84d772a8e43cf5",
+  "owner_mtl_sha256": "8cc0328c787256d47b15c3ad665db1f68796a7052186ccadb323bd7e17bb4247",
+  "installed_lights_sha256": "8e412f41e53951e83829d1a5620dceeea7b6bbd84ab9db5f1643313e6f9371d7",
+  "before_provenance_sha256": "14ea3508401501cb669ca33cdb5c45d2b79d28f23bc238c7b7fb704e1a25ec0c",
+  "installed_provenance_sha256": "177ed1d999d957c6351e51a48fc045d9ce245c99ec6dce4bc85a9d98f98935a7",
+  "cache_name": "room-v1-789cb5e1-f9644a73.bin",
+  "cache_sha256": "27d5fdd79a237b392260349d25dac0a5d1c6e160bbf5f3dd2801679baa92aba4",
+  "stale_cache_removed": "room-v1-a74ced71-3ee730da.bin",
+  "installed_files": 3,
+  "rollback": "Two old provenance files held in memory until exact readback; new cache written atomically. Temporary files removed.",
+  "play_executable_sha256": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd",
+  "verification": {
+    "source_proof": "30 source samples pass on owner OBJ; two aliases byte-identical",
+    "native": "Chris and Jill fixed cameras 0-5 passed 30/30 each; bounded visual review; settled maxima 18.70/19.52 ms and GPU 3.765/3.863 ms",
+    "focused_tests": "19 passed",
+    "platform_boundary": "passed",
+    "windows_cross_build": "passed on main 71a18913",
+    "owner_publish_suite": "1023 tests OK, 2 skipped"
+  },
+  "limits": [
+    "Whole Stage 5 story route and full-room DoD remain open.",
+    "No executable or owner file replaced; no push."
+  ]
+}

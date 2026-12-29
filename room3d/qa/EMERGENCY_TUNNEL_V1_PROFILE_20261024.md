@@ -1,0 +1,26 @@
+# Failed emergency-tunnel capture v1: performance evidence
+
+This is a telemetry receipt for the failed Chris ROOM5010 capture, not a passing walk or performance sign-off. Root main `b578d49` contains the capture-completion guard; no game was launched for this audit. The small read-only parser records the exact log/source hashes, numeric rows and original manager receipt. Raw files were neither changed nor copied.
+
+The log records fixed and modern pass starts at lines 645 and 1747. Each pass reaches all 37 unique photographed waypoints, with no blocked records. `[qa] done` is at line 7617. Reached-leg tick sums are 384 fixed / 340 modern, with maximum leg counts 49 / 10; these count autopilot updates to particular targets, **not milliseconds or maximum engine-tick cost**, and omit via legs/settling/photos.
+
+| Logged evidence | Observed value | Meaning and limits |
+|---|---:|---|
+| Whole-log frame intervals | 81 reports, 8,717 intervals; max 2,717.32 ms | Includes startup, menus, loading, walking and capture |
+| Fixed pass, report intervals wholly bounded by pass markers | 17 reports, 1,804 intervals; max 228.03 ms | Capture run, cannot isolate walking |
+| Modern pass, similarly bounded | 49 reports, 5,640 intervals; max 148.85 ms | Capture run, cannot isolate walking |
+| Valid reported GPU samples | 98 batches, 5,880 samples; max total 5.943 ms | Sampled GPU segment only; dropped/invalid/pending samples not exhaustive |
+| Texture stream completion | 10 full textures, 0 failures, 2,755.8 ms elapsed | Includes async preparation and repeated render calls |
+| Texture stream `max_tick` | 12.38 ms; allocation 0.05, rows 8.81, publication 0.02 ms | Maximum **TickTextureStreaming invocation**, not game tick |
+
+`src/game/Profile.cpp:34–62` timestamps entries to `Profile_Frame`, called at the beginning of `MarniDX::Present` (`src/marni/MarniDX.cpp:1842`). Thus `[profile-frames]` measures elapsed entry-to-entry presentation intervals. It does not time the simulation task or isolate CPU work. Each nominal two-second window reports sorted interval percentiles/max and averages of accumulated camera/room3d/TMD/present scopes; maxima of those **logged averages** are 0.62 / 4.55 / 0.72 / 16.29 ms, not maximum individual calls. Camera scope also includes lighting tick and QA/report updates (`GameLoop.cpp:230`). `other` includes pacing, unprofiled work and window-accounting effects; it is not a measured game subsystem. The 512-interval cap never saturates in these reports (largest count 124). No final partial-window flush exists, and pooled percentiles cannot be reconstructed from window percentiles.
+
+`MarniDX.cpp:1799–1850` reads back the backbuffer, maps a staging resource and writes each RGB pixel synchronously using `fwrite`, before swapchain Present. `Profile_Frame` runs before that capture, so the resulting stall enters subsequent presentation intervals and the enclosing present-scope accounting. Startup's largest interval predates the fixed route. At least the first fixed report also spans room-stream completion. Later capture and walking costs cannot be separated numerically.
+
+The GPU timer (`MarniDX.cpp:247–332`) polls without flush/wait, skips unavailable ring slots and rejects disjoint/unordered query data. Its total is timestamp 0 through 9; stage fields are batch averages, only total has a logged peak. The end timestamp is issued before screenshot readback/I/O and swapchain Present, so 5.943 ms excludes those CPU/presentation costs. Asynchronous completion means report-line phase is not guaranteed sample phase. This is no exhaustive GPU maximum or host frame-time guarantee.
+
+**No capture-free walking window is proven.** QA logs reach/start/done markers without wall-clock timestamps, exact presentation IDs or capture begin/end markers. Reaching a waypoint enters settling/shooting (`QaMode.cpp:402–405`), then requests fixed or multiple modern views (`466–507`). A profile window between two reach messages can include the preceding stop's photos, settling and walking. Even marker-bounded pass windows therefore remain mixed workloads. Timestamped capture/frame/tick instrumentation or a separate capture-free run is needed for a walking performance gate; this audit does not implement either.
+
+The 185 PPM names comprise 37 fixed and 148 numeric modern views, but the terminal `qa-s5-r01-w36-v3.ppm` is **1,974,288 bytes**, versus 3,686,416 expected: **1,712,128 bytes missing**. Its SHA `aaee69b8c709b7df105c815f1b359be91690818bc929331da2122686a258eb4f` exactly matches the committed original failure receipt. Pillow's `512 bytes not processed` is a decoder error message, **not the total file deficit**; no later snapshot mismatch or raw mutation is observed. Stat records inode 11550182, mtime/ctime 1792814263195343535 ns (03:57:43.195343 UTC). Original manager status is terminal, exit 1; it finished at 03:57:51.245240 UTC, after this file timestamp. This ordering is consistent with an incomplete terminal artifact but does not identify the exact write/kill instant. File timestamps provide no individual frame/IO boundaries or capture-free timing window.
+
+Runtime 897fded and its private PE remain frozen. No shared source/tool/UV change, build, render, GPU work or new capture occurred.

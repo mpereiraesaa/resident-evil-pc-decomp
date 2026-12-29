@@ -11,6 +11,93 @@ room = "ROOM5000"
 title = "Laboratory entry"
 seed = 5000
 backdrop = [4]
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family, made
+# with texgen from this room's HD art (build/texgen/lab5000.py): lab-wall
+# (smooth pale poured concrete with hairline scribbles, from cam 1's east
+# wall rectified frontally), lab-floor (scuffed grey concrete, top-down from
+# cam 2), lab-rust (rust-orange painted steel) and lab-mesh (the orange
+# expanded-metal grilles). The one-of-a-kind details come from the HD art
+# (build/texgen/room5000.py): the X-braced double door and the two mesh
+# panels with their plaques (cam 2), the tank's lettered front (cam 3, its
+# hidden X redrawn), the lift's floor plate (cam 0), the vent (cam 2).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: smooth pale concrete (cams 0-3)
+material = "concrete"
+texture = "lab-wall"
+tile = 3000
+gain = 0.85
+contrast = 0.5
+[[exemplar]]        # the ceiling
+material = "concrete.ceiling"
+texture = "lab-wall"
+tile = 3000
+gain = 0.5
+contrast = 0.5
+[[exemplar]]        # the floor: scuffed grey concrete (cams 1, 2)
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 3000
+gain = 0.8
+contrast = 0.45
+[[exemplar]]        # posts, the lift cage, the tank's sides: rust-orange painted steel
+material = "rust"
+texture = "lab-rust"
+tile = 1500
+gain = 0.85
+[[exemplar]]
+material = "rust.tank.side"
+texture = "lab-rust"
+tile = 2000
+gain = 0.7
+[[exemplar]]        # the tank's dark lower coating (cams 2, 3)
+material = "rust.tank.lower"
+texture = "lab-rust"
+tile = 2000
+gain = 0.3
+[[exemplar]]        # the red rail on the west and south walls
+material = "rust.red"
+texture = "lab-rust"
+tile = 1500
+gain = 0.6
+[[exemplar]]        # X-braces: dark iron (cam 1)
+material = "iron.brace"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # pipes, door frames, trims: pale steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the pipes: pale grey paint (cam 1)
+material = "steel.pipe"
+texture = "lab-wall"
+tile = 1200
+gain = 1.05
+contrast = 0.3
+[[exemplar]]        # the cabinet and the hand truck: dark grey steel
+material = "steel.dark"
+texture = "armour-steel"
+tile = 1200
+gain = 0.4
+[[exemplar]]
+material = "steel.handtruck"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # door leaves behind their pictures
+material = "double_door.lab"
+texture = "armour-steel"
+tile = 1200
+gain = 0.7
+[[exemplar]]
+material = "grating.mesh"
+texture = "lab-mesh"
+tile = 800
+gain = 0.9
 
 [shell]
 floor = 0
@@ -23,16 +110,22 @@ trim = "steel"
 cell = 800
 
 [materials]
-concrete = { color = [0.62, 0.62, 0.60], stains = 0.5 }
-"concrete.floor" = { color = [0.52, 0.52, 0.50], stains = 0.5 }
-"concrete.ceiling" = { color = [0.36, 0.36, 0.34], stains = 0.3 }
+"steel.plate" = [0.72, 0.72, 0.70]   # the bulb's pale wall plate (cam 2)
+concrete = [0.62, 0.62, 0.60]
+"concrete.floor" = [0.52, 0.52, 0.50]
+"concrete.ceiling" = [0.36, 0.36, 0.34]
 "double_door.lab" = [0.46, 0.42, 0.40]
 "grating.mesh" = [0.66, 0.32, 0.10]
 "grating.plate" = [0.58, 0.58, 0.56]
 steel = [0.56, 0.58, 0.60]
+"steel.pipe" = [0.70, 0.70, 0.68]
+"steel.handtruck" = [0.26, 0.27, 0.25]
+"steel.vent" = [0.12, 0.12, 0.12]
 "steel.dark" = [0.22, 0.22, 0.22]
 rust = [0.48, 0.24, 0.12]
 "rust.tank" = [0.56, 0.26, 0.12]
+"rust.tank.side" = [0.56, 0.26, 0.12]
+"rust.tank.lower" = [0.16, 0.08, 0.04]
 "rust.red" = [0.50, 0.12, 0.08]
 "iron.brace" = [0.20, 0.16, 0.14]
 paper = [0.80, 0.78, 0.70]
@@ -45,39 +138,31 @@ ambient = [0.17, 0.17, 0.16]
 box = [2188, 5454, 11046, 13714]
 [[zone]]            # lift bay
 box = [8676, 2030, 11046, 5454]
+[[zone]]            # the tank's niche south of the hall: the tank (collision circle 5, centre z 4400) stands half behind the hall's south line (cams 2, 3 see the wall behind it)
+box = [4850, 2600, 8676, 5454]
 wall_materials = { west = "rust" }
 
 [[door]]            # grey double door
 wall = "west"
 span = [8670, 11280]
-top = -4300
+top = -3720         # cam 2's leaves end at -3720 (onz.py on the art's top edge); the utility bulb sits above
 material = "double_door.lab"
 frame = "steel"
+art_picture = "gh-labdoor-5000"   # cam 2: grey X-braced leaves, a bar handle
 [[door]]            # orange mesh panel (XD-R B.1 plaque)
 wall = "west"
 span = [6480, 8560]
 top = -4600
 material = "grating.mesh"
 frame = "rust"
+art_picture = "gh-mesh-xdr-5000"   # cam 2: orange mesh, the XD-R B.1 plaque
 [[door]]            # orange mesh panel (emergency exit)
 wall = "west"
 span = [11490, 13450]
 top = -4600
 material = "grating.mesh"
 frame = "rust"
-
-[[painting]]        # EMERGENCY EXIT sign
-wall = "west"
-span = [11750, 12450]
-y = [-2500, -1750]
-material = "paper"
-frame = "brass"
-[[painting]]        # XD-R B.1 plaque
-wall = "west"
-span = [7100, 7900]
-y = [-2900, -2300]
-material = "rust.red"
-frame = "rust"
+art_picture = "gh-mesh-exit-5000"   # cam 2: orange mesh, the emergency exit sign
 
 [[object]]          # red rail along the west and south walls
 kind = "wall_band"
@@ -90,61 +175,188 @@ rail = false
 kind = "wall_band"
 wall = "south"
 line = 5454
-span = [2188, 8676]
+span = [2188, 4850]   # to the tank's niche
 y = [-4450, -4330]
 material = "rust.red"
 rail = false
 
-[[object]]          # the XD-R B.1 tank (collision circle 5)
+[[object]]          # the XD-R B.1 tank (collision circle 5): its lettered front a picture (cam 3)
 kind = "cylinder"
 at = [6652, 4400]
 radius = 1708
 top = -6000
-material = "rust.tank"
-segments = 20
-hoops = [-3900, -1200]
+bottom = -1700
+material = "rust.tank.side"
+segments = 24
+art_arc = [46, 124]
+side_material = "rust.tank.side"
+picture = "gh-tank-5000"
+# The lower dark coating begins below the printed placard in all three views.
+# The wire stays in the artwork; guessed hoops cross it differently per view.
+[[object]]
+kind = "cylinder"
+at = [6652, 4400]
+radius = 1708
+top = -1700
+material = "rust.tank.lower"
+segments = 24
+# The narrow black vent housing is visible beside the tank in camera 2.
+# Its front projects to x45..60, y100..149 in the original 320x240 art.
+[[object]]
+kind = "box"
+box = [4450, 5150, 5100, 5550]
+top = -2400
+material = "iron.brace"
+omit = ["bottom"]
+[[painting]]
+wall = "south"
+line = 5550
+span = [4450, 5100]
+y = [-2350, -100]
+material = "steel.vent"
+frame = "iron.brace"
+picture = "gh-vent-5000"
+
 [[object]]          # grey cabinet west of the tank (placed from cameras 2 and 3)
 kind = "box"
 box = [2900, 5454, 3900, 6100]
-top = -2800
+top = -2200
 material = "steel.dark"
 omit = ["bottom", "south"]
-[[object]]          # hand truck (blocks 10/11): base plate and two handles
-kind = "box"
-box = [3800, 6650, 4800, 6950]
-top = -120
-material = "steel"
+# The two low U-shaped rails are below the cabinet, not tall handles.
+# Heights fitted to original cameras 2 and 3 (roughly 800 room units).
+
 [[object]]
 kind = "pipe"
-from = [3900, -120, 6800]
-to = [3900, -2100, 6450]
+segments = 16
+from = [3900, 0, 6200]
+to = [3900, -600, 6200]
 radius = 60
-material = "steel"
+material = "steel.handtruck"
+
 [[object]]
 kind = "pipe"
-from = [4700, -120, 6800]
-to = [4700, -2100, 6450]
+segments = 16
+from = [3900, -600, 6200]
+to = [3900, -740, 6270]
 radius = 60
-material = "steel"
+material = "steel.handtruck"
+
 [[object]]
-kind = "cylinder"
-at = [4300, 6700]
-radius = 220
-top = -900
-bottom = -100
-material = "steel.dark"
-segments = 8
+kind = "pipe"
+segments = 16
+from = [3900, -740, 6270]
+to = [3900, -800, 6400]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [3900, -800, 6400]
+to = [3900, -800, 6600]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [3900, -800, 6600]
+to = [3900, -740, 6730]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [3900, -740, 6730]
+to = [3900, -600, 6800]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [3900, -600, 6800]
+to = [3900, 0, 6800]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, 0, 6200]
+to = [4700, -600, 6200]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, -600, 6200]
+to = [4700, -740, 6270]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, -740, 6270]
+to = [4700, -800, 6400]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, -800, 6400]
+to = [4700, -800, 6600]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, -800, 6600]
+to = [4700, -740, 6730]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, -740, 6730]
+to = [4700, -600, 6800]
+radius = 60
+material = "steel.handtruck"
+
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4700, -600, 6800]
+to = [4700, 0, 6800]
+radius = 60
+material = "steel.handtruck"
 
 [[object]]          # grated floor plate of the lift
 kind = "rug"
 box = [8800, 2150, 10950, 4450]
 material = "grating.plate"
-[[object]]          # pipe along the top of the east wall
+picture = "gh-liftplate-5000"   # cam 0: two bolted plates with diamond-grid panels
+[[object]]          # two pale painted pipes along the top of the east wall, under the ceiling (cam 1)
 kind = "pipe"
-from = [10850, -5650, 13714]
-to = [10850, -5650, 3600]
-radius = 160
-material = "steel"
+from = [10820, -5800, 13714]
+to = [10820, -5800, 3600]
+radius = 170
+segments = 16
+material = "steel.pipe"
+[[object]]
+kind = "pipe"
+from = [10450, -5830, 13714]
+to = [10450, -5830, 3600]
+radius = 150
+segments = 16
+material = "steel.pipe"
 [[column]]
 at = [10930, 2150]
 top = -6000
@@ -183,60 +395,70 @@ material = "rust"
 square = true
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 2030]
 to = [10990, -5500, 4800]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 4800]
 to = [10990, -5500, 2030]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 4800]
 to = [10990, -5500, 6900]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 6900]
 to = [10990, -5500, 4800]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 6900]
 to = [10990, -5500, 9400]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 9400]
 to = [10990, -5500, 6900]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 9400]
 to = [10990, -5500, 11600]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 11600]
 to = [10990, -5500, 9400]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 11600]
 to = [10990, -5500, 13714]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [10990, 0, 13714]
 to = [10990, -5500, 11600]
 radius = 45
@@ -255,24 +477,28 @@ material = "rust"
 square = true
 [[object]]
 kind = "pipe"
+segments = 16
 from = [8676, 0, 2090]
 to = [9860, -5500, 2090]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [9860, 0, 2090]
 to = [8676, -5500, 2090]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [9860, 0, 2090]
 to = [11046, -5500, 2090]
 radius = 45
 material = "iron.brace"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [11046, 0, 2090]
 to = [9860, -5500, 2090]
 radius = 45
@@ -294,3 +520,29 @@ at = [9800, -5000, 3800]
 color = [0.95, 0.98, 1.0]
 strength = 0.4
 reach = 6000
+
+# The small utility bulb on the wall over the double door's north leaf
+# (cam 2, Codex's lighting review): a pale square wall plate (art: ~300 x
+# 260, its foot at the door's top) and a round lit bulb on a short collar,
+# placed from the art (onz.py: x 2188, z 10590, -3930), lifted 150 clear of
+# the door frame. Kept last so the objects Codex's lighting names keep their numbers.
+[[object]]
+kind = "box"
+box = [2188, 10440, 2220, 10740]
+top = -4210
+bottom = -3950
+material = "steel.plate"
+omit = []
+[[object]]
+kind = "box"
+box = [2220, 10560, 2260, 10620]
+top = -4110
+bottom = -4050
+material = "steel"
+omit = []
+[[object]]
+kind = "lathe"
+at = [2320, 10590]
+segments = 16
+material = "glow"
+profile = [[0, -4015], [34, -4020], [54, -4038], [62, -4080], [54, -4122], [34, -4140], [0, -4145]]

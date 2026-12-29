@@ -15,6 +15,7 @@
 
 #include "Globals.h"
 #include "platform/platform.h"
+#include "DebugPrint.h"
 #include "system/AssetPath.h"
 #include "system/ConfigFile.h"
 #include "marni/MarniDX.h"
@@ -189,7 +190,7 @@ int main(int argc, char** argv)
                 break;
             case SDL_WINDOWEVENT:
                 if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) g_bWindowFocused = TRUE;
-                else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) g_bWindowFocused = FALSE;
+                else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST && !(getenv("RE1_TEST_BACKGROUND") && getenv("RE1_TEST_KEYS_FILE"))) g_bWindowFocused = FALSE;
                 else if (e.window.event == SDL_WINDOWEVENT_CLOSE) running = 0;
                 break;
             case SDL_KEYDOWN:
@@ -269,7 +270,7 @@ int main(int argc, char** argv)
 
         if (main_loop() == 0) break;
 
-        if (getenv("RE1_INPUT_DEBUG") != NULL && (presented % 30) == 0) {
+        if (dbg_verbose() && (presented % 30) == 0) {
             fprintf(stderr, "[IN] f=%d keyMap[11]=0x%02x kbdCurr=0x%08x kbdPrev=0x%08x "
                             "padPressed=0x%x sw=%d btnWord=0x%x\n",
                     presented, g_pMasterInputState.keyMap[11],

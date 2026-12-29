@@ -1,0 +1,78 @@
+# Arms storehouse: exposed portions of the modeled ceiling lens only.
+inherit = "_MANSION"
+source = "ROOM4100"
+ambient = [0.058, 0.058, 0.050]
+exposure = 1.40
+fog = [0.000001, 0.024, 0.028, 0.020, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[[light]]
+ref = "object.50.exposed.0.sample.0"
+fixture_ref = "object.50"
+kind = "strip"
+at = [5600.0, -5328, 4450]
+color = [0.95, 1.0, 0.95]
+intensity = 0.225
+range = 9000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.50.exposed.0.sample.1"
+fixture_ref = "object.50"
+kind = "strip"
+at = [5800.0, -5328, 4450]
+color = [0.95, 1.0, 0.95]
+intensity = 0.225
+range = 9000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.50.exposed.0.sample.2"
+fixture_ref = "object.50"
+kind = "strip"
+at = [6000.0, -5328, 4450]
+color = [0.95, 1.0, 0.95]
+intensity = 0.225
+range = 9000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.50.exposed.1.sample.0"
+fixture_ref = "object.50"
+kind = "strip"
+at = [6466.666666666667, -5328, 4450]
+color = [0.95, 1.0, 0.95]
+intensity = 0.285
+range = 9000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.50.exposed.1.sample.1"
+fixture_ref = "object.50"
+kind = "strip"
+at = [6720.0, -5328, 4450]
+color = [0.95, 1.0, 0.95]
+intensity = 0.285
+range = 9000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.50.exposed.1.sample.2"
+fixture_ref = "object.50"
+kind = "strip"
+at = [6973.333333333333, -5328, 4450]
+color = [0.95, 1.0, 0.95]
+intensity = 0.285
+range = 9000
+radius = 60
+flicker = 0.0

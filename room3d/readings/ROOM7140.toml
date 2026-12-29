@@ -8,6 +8,63 @@ room = "ROOM7140"
 title = "2F pier corridor"
 seed = 7140
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# five originals are the reference (the first-visit terrace passage ROOM2110
+# is cream, a different paint). Drawn for it (build/texgen/streak7140.py):
+# plaster-streaked-7140 (blue-grey plaster dragged with soft dark streaks)
+# and carpet-bluegrey-7140 (the plain blue-grey pile). Reused:
+# ceiling-bluegrey-7140 (stained-ceiling-grey toned: the pale coffered
+# ceiling), mahogany (the tall dark skirting, beams), gh-door-003 and
+# door-walnut-4p-v4 on the doors, opal-glass and codex-stairwell-black-iron-v1
+# (the bell lamps' glass and caps).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls and piers: blue-grey plaster, soft dark streaks (cams 0-4)
+material = "plaster"
+texture = "plaster-streaked-7140"
+tile = 4500
+gain = 0.75
+contrast = 0.65
+[[exemplar]]        # the piers: the same plaster, mapped upright on their long faces
+material = "plaster.pier"   # (plain box UVs ran the streaks sideways; this frame keeps them upright on every face)
+texture = "plaster-streaked-7140"
+tile = 4500
+uv_box_frame = { origin = [0, 0, 0], x = [1, 0, 0], y = [0, 1, 0], z = [0, 0, 1] }
+gain = 0.75
+contrast = 0.65
+[[exemplar]]        # the pale blue-grey ceiling (cams 1, 2, 4)
+material = "plaster.ceiling"
+texture = "ceiling-bluegrey-7140"   # stained-ceiling-grey toned (texgen/tone.py 0.50,0.58,0.62 0.85)
+tile = 3000
+gain = 0.8
+[[exemplar]]        # the blue-grey carpet running the whole floor
+material = "concrete.floor"
+texture = "carpet-bluegrey-7140"
+tile = 1500
+gain = 0.8
+[[exemplar]]        # the tall dark skirting, cornice and beams
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 0.4
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the lamps' white glass
+material = "glass.glow"   # the bulbs self-lit (a name with "glow": the emissive rule, codex 11:52Z)
+texture = "opal-glass"
+tile = 400
+gain = 1.2
+[[exemplar]]        # their black iron caps and arms
+material = "brass.iron"
+texture = "codex-stairwell-black-iron-v1"
+tile = 400
+gain = 1.0
+
 [shell]
 floor = 0
 ceiling = -4400
@@ -20,9 +77,12 @@ cornice = 220
 cell = 800
 
 [materials]
-plaster = { color = [0.40, 0.48, 0.50], stains = 0.5 }
+plaster = [0.40, 0.48, 0.50]
+"plaster.pier" = [0.40, 0.48, 0.50]
 "plaster.ceiling" = [0.32, 0.38, 0.40]
-"concrete.floor" = { color = [0.30, 0.32, 0.40], stains = 0.15, panels = 1, tile = [2400, 2400] }
+"concrete.floor" = [0.30, 0.32, 0.40]
+"glass.glow" = [0.85, 0.85, 0.82]
+"brass.iron" = [0.10, 0.10, 0.10]
 wood = [0.10, 0.06, 0.05]
 door = [0.30, 0.18, 0.08]
 
@@ -40,92 +100,166 @@ box = [16542, 5778, 17568, 7776]
 box = [2106, 27216, 12816, 29628]
 floor_along = "x"
 
-[[door]]
+[[door]]            # the south room's east door (cam 0): warm brown, horizontal panels
 wall = "east"
 span = [5300, 6800]
 top = -3300
 material = "door"
-[[door]]
+art_picture = "gh-door-003"
+knob = { at = [[0.065, 0.52]] }
+[[door]]            # the north leg's south door (cam 4): a plain brown leaf, brass knob
 wall = "south"
 span = [11000, 12400]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v4"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.935, 0.535]] }
+picture_mirror = true
 
 [[object]]          # west piers
 kind = "box"
 box = [12816, 14310, 13500, 16992]
 top = -4400
-material = "plaster"
-omit = ["bottom", "west"]
+material = "plaster.pier"
+omit = ["bottom", "top", "west"]   # no top: camera 3 looks down from above the ceiling
 [[object]]
 kind = "box"
 box = [12816, 18234, 13356, 20790]
 top = -4400
-material = "plaster"
-omit = ["bottom", "west"]
+material = "plaster.pier"
+omit = ["bottom", "top", "west"]   # no top: camera 3 looks down from above the ceiling
 [[object]]
 kind = "box"
 box = [12816, 22338, 13536, 24696]
 top = -4400
 group = "north_piers"
-material = "plaster"
+material = "plaster.pier"
 omit = ["bottom", "west"]
 [[object]]          # east piers
 kind = "box"
 box = [16092, 14454, 16542, 16992]
 top = -4400
-material = "plaster"
-omit = ["bottom", "east"]
+material = "plaster.pier"
+omit = ["bottom", "top", "east"]
 [[object]]
 kind = "box"
 box = [16092, 18360, 16542, 20790]
 top = -4400
-material = "plaster"
-omit = ["bottom", "east"]
+material = "plaster.pier"
+omit = ["bottom", "top", "east"]
 [[object]]
 kind = "box"
 box = [15930, 22428, 16542, 24696]
 top = -4400
 group = "north_piers"
-material = "plaster"
+material = "plaster.pier"
 omit = ["bottom", "east"]
+
+[[object]]          # the tall dark skirting wrapped round the piers (cams 1, 2)
+kind = "box"
+box = [12816, 14280, 13530, 17022]
+top = -600
+bottom = 0
+material = "wood"
+boxes = [[12816, 18204, 13386, 20820, -600, 0], [12816, 22308, 13566, 24726, -600, 0], [16062, 14424, 16542, 17022, -600, 0], [16062, 18330, 16542, 20820, -600, 0], [15900, 22398, 16542, 24726, -600, 0]]
 
 [[hide]]            # camera 3 hangs above the ceiling (-6246) right over the north
 camera = 3          # pair: their tops read as slabs across its foreground, and the
-groups = ["north_piers"]  # original frames the floor between the corridor walls
+groups = ["north_piers", "beams"]  # original frames the floor between the corridor walls
 
-[[beam]]
-box = [12816, 15500, 16542, 15800]
+[[object]]          # the two beams across the passage between the piers (cams 1, 2)
+kind = "box"
+box = [13500, 15500, 16092, 15800]
 top = -4400
-[[beam]]
-box = [12816, 19400, 16542, 19700]
+bottom = -4230
+material = "wood"
+group = "beams"
+omit = []
+[[object]]
+kind = "box"
+box = [13356, 19400, 16092, 19700]
 top = -4400
+bottom = -4230
+material = "wood"
+group = "beams"
+omit = []
 
-[[wall_lamp]]
+# The lamps as the sources show them (codex #567 flagged the old ones off
+# source): white bell lamps on the piers' inner faces near their tops, three a
+# side (cam 2), each off its beam's line, and two tall standing lamps in the north leg's west corners
+# (cam 4, bases cast at x 1716-1776, z 27343 / 29464).
+[[wall_lamp]]       # on west pier 1's inner face
+style = "globe"
+glass = "glass.glow"
+arm = "brass.iron"
 wall = "west"
-at = [-2600, 12000]
-strength = 0.6
-[[wall_lamp]]
-wall = "east"
-at = [-2600, 12000]
-strength = 0.6
-[[wall_lamp]]
+line = 13500
+at = [-3600, 16450]
+strength = 0.5
+[[wall_lamp]]       # on west pier 2's inner face
+style = "globe"
+glass = "glass.glow"
+arm = "brass.iron"
 wall = "west"
-at = [-2600, 26500]
-strength = 0.6
-[[wall_lamp]]
+line = 13356
+at = [-3600, 20300]
+strength = 0.5
+[[wall_lamp]]       # on west pier 3's inner face
+style = "globe"
+glass = "glass.glow"
+arm = "brass.iron"
+wall = "west"
+line = 13536
+at = [-3600, 23517]
+strength = 0.5
+[[wall_lamp]]       # on east pier 1's inner face
+style = "globe"
+glass = "glass.glow"
+arm = "brass.iron"
 wall = "east"
-at = [-2600, 21500]
-strength = 0.6
-[[wall_lamp]]
-wall = "north"
-at = [-2600, 9000]
-strength = 0.6
-[[wall_lamp]]
-wall = "north"
-at = [-2600, 5000]
-strength = 0.6
-[[wall_lamp]]
-wall = "south"
-at = [-2600, 20500]
-strength = 0.6
+line = 16092
+at = [-3600, 16450]
+strength = 0.5
+[[wall_lamp]]       # on east pier 2's inner face
+style = "globe"
+glass = "glass.glow"
+arm = "brass.iron"
+wall = "east"
+line = 16092
+at = [-3600, 20300]
+strength = 0.5
+[[wall_lamp]]       # on east pier 3's inner face
+style = "globe"
+glass = "glass.glow"
+arm = "brass.iron"
+wall = "east"
+line = 15930
+at = [-3600, 23562]
+strength = 0.5
+[[object]]          # a tall standing lamp in the west end's corner (cam 4)
+kind = "lamp"
+style = "table"
+at = [2350, 27450]
+base = 0
+height = 3450
+shade_radius = 130
+shade_height = 170
+shade = "glass.glow"
+stem = "brass.iron"
+pleats = 0
+[[object]]          # a tall standing lamp in the west end's corner (cam 4)
+kind = "lamp"
+style = "table"
+at = [2350, 29380]
+base = 0
+height = 3450
+shade_radius = 130
+shade_height = 170
+shade = "glass.glow"
+stem = "brass.iron"
+pleats = 0

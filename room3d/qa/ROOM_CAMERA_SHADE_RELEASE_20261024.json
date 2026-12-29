@@ -1,0 +1,76 @@
+{
+  "scope": "Isolated camera-shade renderer release; no private room profile/material/model activation",
+  "base_main": "2ceee68",
+  "reconciled_main": "dd58792f65fece109f5d079af5c60d4b119c2a3b",
+  "full_validation": {
+    "manager": {
+      "pid": 3389093,
+      "start_ticks": 71717698,
+      "pgid": 3389093
+    },
+    "status": "terminal",
+    "head": "4b183fb83eb4eaf62bc640076a35b70d921c84e2",
+    "scope": "Release validation only; no main advance or installation",
+    "started": 1792810679.8359911,
+    "children": {
+      "suite": {
+        "identity": {
+          "pid": 3389129,
+          "start_ticks": 71717702,
+          "pgid": 3389093
+        },
+        "status": "terminal",
+        "log": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/camera-shade-release-current/suite.log",
+        "exit_code": 0,
+        "log_sha256": "a1acf5c6eefaf492d05ae30f06a181c8cd56d5243ef90f3fe784440ed8219a05"
+      },
+      "windows": {
+        "identity": {
+          "pid": 3389131,
+          "start_ticks": 71717702,
+          "pgid": 3389093
+        },
+        "status": "terminal",
+        "log": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/camera-shade-release-current/windows.log",
+        "exit_code": 0,
+        "log_sha256": "98ed29040ad96df873253da96b22514f61e0fbccf667b1c3784b61b0ecc106a1"
+      },
+      "shade": {
+        "identity": {
+          "pid": 3389134,
+          "start_ticks": 71717702,
+          "pgid": 3389093
+        },
+        "status": "terminal",
+        "log": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/camera-shade-release-current/shade.log",
+        "exit_code": 0,
+        "log_sha256": "f6ba59c673795b05a09cc98f6ad13cea8707700e9c10ba361583d2fc6b7035b4"
+      }
+    },
+    "exit_code": 0,
+    "finished": 1792811365.6215386,
+    "windows_pe_sha256": "1ba718755354c62831c49f2fcfd61d3a900e4eb91774940267470074f538d2e1"
+  },
+  "suite": {
+    "tests": 955,
+    "seconds": 681.461,
+    "status": "OK, no skips; actual asset symlink available"
+  },
+  "post_main": {
+    "tests": 197,
+    "seconds": 80.207,
+    "status": "OK",
+    "scope": "Reading/quality tools for17 owner room/sculpt-only files merged after fullsuite. No C++/shader/build-list changes in that main delta.",
+    "windows": "exit0, incremental Windows build passed",
+    "shader_cases": 48,
+    "default_bit_identical": true,
+    "depth_invariant": true,
+    "max_error": 7.450580596923828e-09,
+    "log_sha256": "ba257084d4f982b144aafd69768c1b682de8a64213dc57d5fa231b973732038f"
+  },
+  "native_reference": "Private lighting branchROOM6190_NATIVE_LIGHTING_CHRIS_20261024.json: actual38/38, all8 captures opened; camera2/3 room dimming visibly observed. Actor cohesion/full-room/material/native routes remain open.",
+  "windows_pe_sha256": "8a6573a505c9091e5f2d000a91f176efa6ea7f0c782805fc26ac7373aace820e",
+  "risk_boundary": "Existing draw shade applied to modern room modes0/1 only; shade1 default verified bit-identical. Does not toggle physical lights or solve actor/mirror/shadow-band systems.",
+  "manager_followup": "Return validation failure exit code and reject heavy start below8GiB MemAvailable. No test/runtime source affected.",
+  "remaining": "FF main publication, build/verify currentmain executable and atomic install receipt; full mansion goal remains open."
+}

@@ -1,0 +1,95 @@
+# Small dining room (owner-lit, mansion-c 2026-10-26). The lit HD set (cams
+# 3/4/5) shows a warm, even room: the table top brightest, the candlestick's
+# shadow thrown from above and west of the table (cam 3), the walls lit fairly
+# evenly and darker into the north-west corner, and in the alcove one warm pool
+# on the floor before the hutch (cam 5). No lamp is in view, so the room light
+# is a broad warm source high over the table, plus the three candle flames on
+# the table (reading objects 22-24) and a warm downlight over the alcove floor.
+# The two legacy reading lights are replaced by these.
+inherit = "_MANSION"
+source = "ROOM20F0"
+ambient = [0.034, 0.032, 0.026]
+exposure = 1.30
+fog = [0.000002, 0.030, 0.024, 0.016, 0.0]
+effects = [0.0, 0.002]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[override."light.1"]
+enabled = false
+
+[[light]]          # the room light: high over the table's west half (cam 3's candlestick shadow)
+ref = "room.overhead"
+kind = "panel"
+at = [6600.0, -5200.0, 8800.0]
+color = [1.0, 0.90, 0.74]
+intensity = 1.05
+range = 11000
+radius = 200
+flicker = 0.0
+
+[[light]]          # its spill to the east end (plates, clock, closet: cam 4 lit evenly)
+ref = "room.overhead.east"
+kind = "panel"
+at = [9800.0, -5200.0, 9000.0]
+color = [1.0, 0.90, 0.74]
+intensity = 0.5
+range = 9000
+radius = 200
+flicker = 0.0
+
+[[light]]          # centre candle flame (object.24)
+ref = "object.24.flame"
+fixture_ref = "object.24"
+kind = "candle"
+at = [8343.0, -1905.0, 8260.0]
+color = [1.0, 0.62, 0.30]
+intensity = 0.35
+range = 3200
+radius = 30
+flicker = 0.03
+
+[[light]]          # west candle flame (object.22)
+ref = "object.22.flame"
+fixture_ref = "object.22"
+kind = "candle"
+at = [8218.0, -1845.0, 8149.0]
+color = [1.0, 0.62, 0.30]
+intensity = 0.3
+range = 3000
+radius = 30
+flicker = 0.03
+
+[[light]]          # east candle flame (object.23)
+ref = "object.23.flame"
+fixture_ref = "object.23"
+kind = "candle"
+at = [8467.0, -1845.0, 8381.0]
+color = [1.0, 0.62, 0.30]
+intensity = 0.3
+range = 3000
+radius = 30
+flicker = 0.03
+
+[[light]]          # alcove: the warm pool on the floor before the hutch (cam 5)
+ref = "alcove.downlight"
+kind = "panel"
+at = [5600.0, -5300.0, 3000.0]
+color = [1.0, 0.80, 0.50]
+intensity = 0.42
+range = 7500
+radius = 150
+flicker = 0.0
+
+# Cams 0-2 are the art's lights-off set (moonlit blue-grey walls, the candles
+# still burning on the table, a dim warm pool left in the alcove): the room
+# light is off there, a cool ambient stands in for the moonlight, and the
+# .cameras shade scalar is replaced by this state (shade 1).
+[[camera_override]]
+cameras = [0, 1, 2]
+ambient = [0.020, 0.028, 0.042]
+shade = 1.0
+light_scale = { "room.overhead" = 0.0, "room.overhead.east" = 0.0, "alcove.downlight" = 0.5 }

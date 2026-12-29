@@ -1,0 +1,40 @@
+{
+  "scope": "Completed native outputs and private experimental binaries only; reviews committed a8b873c; canonical reusable sources verified byte-identical. Frozen source fixture and active cache study inputs retained.",
+  "removed": [
+    {
+      "path": "build/texture-upload-cap-current/room10c0-native-cap8-v1-jill",
+      "files": 71,
+      "bytes": 869410842
+    },
+    {
+      "path": "build/texture-upload-cap-current/room10c0-native-cap8-v1-chris",
+      "files": 68,
+      "bytes": 849943940
+    },
+    {
+      "path": "build/texture-upload-cap-current/room10c0-native-cap32-v1-jill",
+      "files": 71,
+      "bytes": 869443720
+    },
+    {
+      "path": "build/texture-upload-cap-current/room10c0-native-cap32-v1-chris",
+      "files": 68,
+      "bytes": 849936695
+    },
+    {
+      "path": "build/texture-upload-cap-current/cap8",
+      "files": 6,
+      "bytes": 9543028
+    },
+    {
+      "path": "build/texture-upload-cap-current/cap32",
+      "files": 6,
+      "bytes": 9543144
+    },
+    {
+      "path": "build/water-overlay-current",
+      "files": 107,
+      "bytes": 153037048
+    }
+  ]
+}

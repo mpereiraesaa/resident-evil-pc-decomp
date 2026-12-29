@@ -1,0 +1,20 @@
+{
+  "status": "Rejected floor layout: irregular block grid; preserved as provenance only, not adopted",
+  "generator": "built-in imagegen",
+  "prompt": "Create one seamless square photorealistic game albedo texture for the mansion's old warm walnut/oak basket-weave parquet. Image 1 is the original room background: use ONLY the parquet floor as the material reference, not the lamps, walls, railings or lighting. Image 2 is the current extracted parquet tile: preserve its square basket-weave construction and alternating right-angle groups of narrow wooden slats, but replace its blurred photographed grain and baked dark light patches with crisp natural wood. Four by four equal square blocks across the seamless tile, each block made of five narrow parallel rectangular slats, neighbouring blocks rotated 90 degrees. Muted warm honey-brown walnut, fine restrained grain along each slat, slight authentic age and hairline joints. Even neutral diffuse illumination everywhere, no large dark patches, no glow, no shadows, no directional highlights, no perspective, no decorative border, no bevel baked into paint, no objects or text. Orthographic straight down, edge-to-edge material only, exact seamless repeat on both axes. Natural realistic fine texture, no exaggerated contrast or deep black gaps.",
+  "references": [
+    "build/hd-backgrounds/Stage1/RC10B2.webp",
+    "build/qa/mansion-codex/polish-20261020-lamps/physical-trial-e/room10b0/parquet.png"
+  ],
+  "library": "build/texgen/library/codex-stairwell-parquet-v1.png",
+  "source_output": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-903914e6-01c7-448b-97b8-7d489545bd14.png",
+  "limits": [
+    "Reconstructed fine grain; no claim of pixel-identical floor artwork.",
+    "Generated block grid is irregular, despite requested uniform four by four; seam, scale, tint and source comparison required before adoption."
+  ],
+  "sha256": "884e12c55750a77ceeb543f75e511e0614cfd5f3c66529dd7f0b6760cb9ea47a",
+  "size": [
+    1254,
+    1254
+  ]
+}

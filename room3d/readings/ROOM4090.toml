@@ -1,14 +1,76 @@
 # Drug storehouse: a small plank room with tall shelves of jars and bottles
-# along the north wall, a smaller shelf unit and a little table on the west
-# side, a white double sink on a steel frame against the south wall and the
-# door on the east wall. Placed from projected collision and floor picks.
+# along the north wall, a tall shelf unit with cupboards on the west wall
+# and a tall worktable beside it, a white double sink on a steel frame
+# against the south wall, the door on the east wall. Measured from the HD
+# art (2026-10-16): the south wall at z 1770 (cam2's floor line, two points
+# within 20; the reading had 1944); the north shelves' front at z 6200
+# (cam0's floor line, three points within 60) and their top -3600; the west
+# shelf unit's front at x 2430, z 3630 to the north corner, top -3570
+# (cam1); the worktable's front legs at x 2600, z 1890-3550 (cam1), its top
+# -1730; the sink x 4450-7230, front 2860, top -1500 (cam2, two points
+# within 70; the reading had a -1000 table for each). The door z 2080-3900,
+# top -3720 (cam0). The north and west walls stand behind the shelves at
+# about z 7000 and x 1900 (hidden in every view; approximate). The ceiling
+# is above cam0's beams (-5155 on the east wall) and above cam1's top row
+# (-4815 on the west wall): -5300, approximate. The bookcases' tops showed
+# the procedural book spines (the builder puts the books material on every
+# open face): a wooden board caps each, and wood shares the wall's planks.
+# The shelves' fronts where no camera paints them (the top rows, the ends)
+# tile from one shelf of bottles in cam1's view of the west unit, not the
+# procedural book spines; the repeat shows as rows of small bottles on the
+# top strips, and as one short row at the left edge of cam0's fixed view
+# (the west unit seen edge-on there).
 room = "ROOM4090"
 title = "Drug storehouse"
 seed = 4090
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family (gh-wall, gh-floor) and pictures drawn for this room from its HD art
+# (cams 0-2): the north wall's jar and bottle shelves (gh-jarshelf), the west
+# unit's shelves over two cupboards (gh-cupshelf), the Z-braced plank door
+# (gh-zdoor); a white sink on a closed steel frame.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls
+material = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 0.85
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.6
+[[exemplar]]        # the floor: worn dark boards (cams 0-2)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 0.8
+[[exemplar]]        # shelves, worktable, boards: dark walnut
+material = "wood"
+texture = "walnut-figured"
+tile = 1200
+gain = 0.45
+[[exemplar]]        # door leaf behind its picture
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the white double sink (cam 2)
+material = "enamel"
+texture = "dining-marble-cream"
+tile = 1200
+gain = 1.3
+[[exemplar]]        # its steel frame
+material = "steel"
+texture = "armour-steel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
-ceiling = -4200
+ceiling = -5300
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
@@ -16,60 +78,112 @@ skirting = 120
 cell = 600
 
 [materials]
-"planks.floor" = { color = [0.36, 0.24, 0.13], count = 8 }
-"planks.wall" = { color = [0.26, 0.17, 0.11], count = 14 }
-"planks.ceiling" = { color = [0.22, 0.14, 0.09], count = 10 }
+"planks.floor" = [0.36, 0.24, 0.13]
+"planks.wall" = [0.26, 0.17, 0.11]
+"planks.ceiling" = [0.22, 0.14, 0.09]
 wood = [0.44, 0.30, 0.15]
 door = [0.36, 0.24, 0.12]
-
-"books.bottles" = { color = [0.30, 0.17, 0.09], shelves = 4 }
-paper = [0.80, 0.78, 0.72]
+enamel = [0.86, 0.84, 0.76]
+steel = [0.70, 0.70, 0.68]
 
 [lighting]
 ambient = [0.156, 0.132, 0.096]
 
 [[zone]]
-box = [2736, 1944, 10044, 6786]
+box = [1900, 1770, 10044, 7000]
 
-[[door]]
+[[door]]            # east wall (cam0)
 wall = "east"
-span = [2300, 4000]
-top = -3200
+span = [2080, 3900]
+top = -3720
 material = "door"
+frame = "wood"
+art_picture = "gh-zdoor"   # cam 0: plank door, two ledges and a Z brace, a yellow plate
+picture_mirror = true
 
-# Objects placed by projecting the collision blocks into the three views.
-[[object]]          # bottle shelves along the north wall (blocks 0, 1)
-kind = "bookcase"
-box = [2736, 6000, 10044, 6786]
-top = -2600
-front = "south"
-books = "books.bottles"
-[[object]]          # glazed shelf unit with bottles on the west wall (block 3)
-kind = "bookcase"
-box = [2736, 3546, 3300, 6000]
-top = -2400
-front = "east"
-books = "books.bottles"
-[[object]]          # small wooden table in front of it (block 4)
+[[object]]          # bottle shelves along the north wall (cam0)
+kind = "box"
+box = [2430, 6200, 9600, 7000]
+top = -3600
+material = "wood"
+omit = ["bottom", "north"]
+art_faces = ["south"]   # its front: the gh-jarshelf picture (cam 0)
+picture = "gh-jarshelf"
+picture_mirror = true
+[[object]]          # board over the north shelves
+kind = "box"
+box = [2430, 6180, 9620, 7000]
+top = -3640
+bottom = -3600
+material = "wood"
+[[object]]          # shelf unit with cupboards below on the west wall (cam1)
+kind = "box"
+box = [1900, 3630, 2430, 7000]
+top = -3570
+material = "wood"
+omit = ["bottom", "west"]
+art_faces = ["east"]   # its front: the gh-cupshelf picture (cam 1)
+picture = "gh-cupshelf"
+picture_mirror = true
+[[object]]          # board over the shelf unit
+kind = "box"
+box = [1900, 3610, 2450, 7000]
+top = -3610
+bottom = -3570
+material = "wood"
+[[object]]          # tall worktable beside it (cam1)
 kind = "table"
-box = [2736, 2300, 3700, 3500]
-top = -1000
+box = [1900, 1890, 2600, 3550]
+top = -1730
 thickness = 120
-[[object]]          # white enamel double sink on legs against the south wall (block 7)
-kind = "table"
-box = [4302, 1944, 7542, 2862]
-top = -1000
-thickness = 260
-material = "paper"
+[[object]]          # white double sink on a steel frame (cam2)
+kind = "box"
+box = [4450, 1770, 7230, 2860]
+top = -1500
+bottom = -1150
+material = "enamel"
+omit = []
+[[object]]          # its steel frame: four legs and two rails
+kind = "box"
+box = [4500, 2780, 4560, 2840]
+top = -1150
+material = "steel"
+omit = []
 [[object]]
 kind = "box"
-box = [4600, 2050, 5900, 2700]
-top = -1002
-bottom = -1000
+box = [7120, 2780, 7180, 2840]
+top = -1150
 material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [4500, 1800, 4560, 1860]
+top = -1150
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7120, 1800, 7180, 1860]
+top = -1150
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [4500, 2790, 7180, 2830]
+top = -450
+bottom = -400
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [4500, 2790, 7180, 2830]
+top = -300
+bottom = -250
+material = "steel"
+omit = []
 
 [[light]]
-at = [6000, -3200, 4200]
+at = [6000, -3600, 4200]
 color = [1.0, 0.95, 0.80]
 strength = 0.45
-reach = 4500
+reach = 5000

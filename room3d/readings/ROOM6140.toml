@@ -1,13 +1,113 @@
 # Return-visit copy of ROOM1140.toml: stage 6 shares its collision and cameras exactly.
-# Boiler terrace behind the mansion: stone paving with a low parapet and an
-# iron railing on the open south and west sides, ivy-covered brick on the
-# building faces, the copper still on its brick base and barrels at the east
-# end, the walkway running on north (the RDT has no door record here). The cameras hang outside the
-# railing over the drop, so the open sides are drop zones with the forest
-# beyond, not walls.
+# Boiler terrace behind the mansion (mansion-b, 2026-10-26; Codex's private
+# branch room3d/codex-1140-material credited for closing the parapet bases and
+# rounding the still and barrels). Measured on the HD art (cams 0-3) with the
+# RDT cameras, triangulating corners seen by two cameras:
+# - the walkway runs north along the house's west face: a broad concrete
+#   parapet on its west side (inner face ~7450, top -860, cam0/cam1) carrying
+#   tall spiked iron posts with two rails, an end parapet at z ~25000 (cam0);
+# - along the open south side a second parapet: its inner top edge solved from
+#   cams 1 and 2 together at z 12440, -850 (the same height as the west one),
+#   foot ~12550; a rusty post-and-rail fence on its outer edge (cams 1/2);
+# - the house wall is set back behind an L-shaped concrete planter (front
+#   faces x 10940 and z 16000, top -880; corner triangulated cams 1/2 at
+#   [10940, -890, 16000]) full of greenery; the wall itself rough brown
+#   rubble stone with ivy;
+# - the still stands on a brick-capped base x 13840-16500, z 14720 to the wall,
+#   cap top -1350 (corners triangulated cams 2/3), open in front over a
+#   firebox; its copper pot centre (15250, 15500), radius ~800 from the
+#   silhouettes in cams 2 and 3, top -2880 (cams 2/3);
+#   in front of it a paved hearth bordered by setts (x 13550-16700,
+#   z 13550-14720, cam3 rectified onto the floor);
+# - two barrels against the wall at (17850, 15550) and (19250, 15450), ~1000
+#   tall (cam3 tops unprojected at -1000).
+# The cameras hang outside the railing, so the open sides are drop zones with
+# the forest beyond, not walls; the drops reach 5-8 m out so the trees stand
+# back from the railings as in the art.
 room = "ROOM6140"
 title = "Boiler terrace (return)"
 seed = 2000
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials throughout,
+# the hearth cut from cam3 (r1140-hearth).
+static_paint = true
+static_gain = 1.8
+unpainted = ["sky"]
+[[exemplar]]        # the terrace: pale irregular flagstones in dark wet joints (cams 1-3)
+material = "rock.paving"
+texture = "watergate-paving"
+tile = 3200
+gain = 0.55
+[[exemplar]]        # the walkway: a cracked concrete slab with dark wet patches (cam0)
+material = "concrete.walk"
+texture = "courtyard-render"
+tile = 3600
+gain = 0.45
+contrast = 1.4
+[[exemplar]]        # parapets, kerb and planter: weathered concrete with dark streaks
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 2400
+gain = 0.8
+[[exemplar]]        # the house wall: rough brown rubble stone (cams 0, 2, 3)
+material = "brick.ivy"
+texture = "cave-stack-v2"
+tile = 2000
+gain = 0.6
+[[exemplar]]        # the still's base: dark rough stone like the house (cams 2/3)
+material = "brick.base"
+texture = "cave-stack-v2"
+tile = 1400
+gain = 0.5
+[[exemplar]]        # its cap: pale beige stone setts (cam3)
+material = "stone.cap"
+texture = "watergate-coping"
+tile = 900
+gain = 1.0
+[[exemplar]]        # the firebox inside: soot
+material = "soot"
+texture = "black-enamel"
+tile = 800
+gain = 0.4
+[[exemplar]]        # the still and its pipes: dark weathered copper (cams 2/3); a squat pot with a flanged column
+material = "copper"
+texture = "copper-plain"
+tile = 1200
+gain = 0.3
+[[exemplar]]        # the barrels' staves: warm oak (cam3)
+material = "wood.barrel"
+texture = "oak-furniture"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # barrel hoops
+material = "steel"
+texture = "armour-steel"
+tile = 800
+gain = 0.9
+[[exemplar]]        # the railings: rusted iron (cams 0-2)
+material = "iron.rail"
+texture = "rusted-iron"
+tile = 900
+gain = 1.0
+[[exemplar]]        # the trees beyond the drop (all cameras)
+material = "forest"
+texture = "courtyard-treeline-v2"
+tile = [10000, 18000]
+gain = 2.2          # the art's trees are lit green right behind the railings
+[[exemplar]]        # the drop's sides: undergrowth
+material = "hedge.drop"
+texture = "courtyard-treeline-v2"
+tile = [6000, 6000]
+gain = 0.5
+[[exemplar]]        # the ground far below
+material = "hedge"
+texture = "moss-ivy-floor-70c0"
+tile = 3000
+gain = 0.35
+[[exemplar]]        # greenery in the planter and the ivy
+material = "leaves"
+texture = "leaf-green-veined"
+tile = 600
+gain = 0.6
 
 [shell]
 floor = 0
@@ -20,119 +120,264 @@ trim = "stone"
 cell = 1200
 
 [materials]
-"rock.paving" = { color = [0.36, 0.36, 0.32], tile = [2600, 2600], slabs = 26, moss = 0.3 }
-"brick.ivy" = { color = [0.40, 0.33, 0.20], ivy = 0.6, tile = [2000, 1200] }
-stone = [0.62, 0.62, 0.58]
-wood = [0.26, 0.10, 0.08]
-door = [0.30, 0.20, 0.12]
+"rock.paving" = [0.36, 0.36, 0.32]
+"concrete.walk" = [0.40, 0.40, 0.38]
+"brick.ivy" = [0.36, 0.30, 0.22]
+"brick.base" = [0.50, 0.48, 0.44]
+"stone.cap" = [0.56, 0.54, 0.50]
+stone = [0.56, 0.56, 0.52]
+soot = [0.05, 0.05, 0.05]
+copper = [0.40, 0.22, 0.14]
+"wood.barrel" = [0.50, 0.32, 0.18]
+steel = [0.55, 0.56, 0.58]
+"hedge.drop" = [0.03, 0.05, 0.03]
+hedge = [0.02, 0.03, 0.02]
+"iron.rail" = [0.16, 0.09, 0.06]
+leaves = [0.18, 0.28, 0.14]
+sky = [0.01, 0.015, 0.02]
 
 [lighting]
 ambient = [0.22, 0.24, 0.22]
 
-[[zone]]            # walkway north to the door; its east side is the brick building
-box = [7578, 12886, 10764, 24570]
-wall_materials = { east = "brick.ivy", north = "brick.ivy" }
-[[zone]]            # east terrace up to the building's south face (the still stands on it)
-box = [10764, 12886, 19710, 15678]
-floor_along = "x"
+[[zone]]            # the walkway with its parapets and the planter's west arm
+box = [6700, 11950, 11300, 25500]
+floor_material = "concrete.walk"
+wall_materials = { east = "brick.ivy" }
+[[zone]]            # the terrace in front of the still, to the house's south face
+box = [11300, 11950, 19710, 16300]
 wall_materials = { north = "brick.ivy", east = "brick.ivy" }
-[[zone]]            # the drop south of the parapet (all four cameras hang out here)
-box = [1098, 8694, 22614, 12886]
+[[zone]]            # the drop south of the kerb (all four cameras hang out here)
+box = [-3000, 4000, 26000, 11950]
 open_floor = true
 depth = 6000
-shaft_material = "brick.ivy"
+shaft_material = "hedge.drop"
 [[zone]]            # the drop west of the walkway parapet
-box = [1098, 12886, 7578, 24570]
+box = [-3000, 11950, 6700, 30000]
 open_floor = true
 depth = 6000
-shaft_material = "brick.ivy"
+shaft_material = "hedge.drop"
+[[zone]]            # the drop north of the end parapet
+box = [6700, 25500, 11300, 30000]
+open_floor = true
+depth = 6000
+shaft_material = "hedge.drop"
 
 [[slab]]            # wooded ground far below
-box = [1098, 8694, 22614, 12886]
+box = [-3000, 4000, 26000, 11950]
 top = 6000
 thickness = 100
 top_material = "hedge"
 bottom_material = "hedge"
 [[slab]]
-box = [1098, 12886, 7578, 24570]
+box = [-3000, 11950, 6700, 30000]
+top = 6000
+thickness = 100
+top_material = "hedge"
+bottom_material = "hedge"
+[[slab]]
+box = [6700, 25500, 11300, 30000]
 top = 6000
 thickness = 100
 top_material = "hedge"
 bottom_material = "hedge"
 
-
-# Parapet and railing along the open sides
-[[object]]
+# ---- parapets, kerb and planter (concrete)
+[[object]]          # west parapet (cam0 inner face ~7450, top -860)
 kind = "box"
-box = [7578, 12700, 19710, 12900]
-top = -700
+box = [6700, 12480, 7400, 25500]
+top = -860
 material = "stone"
 omit = ["bottom"]
-[[object]]
-kind = "rail"
-from = [7700, 12800]
-to = [19600, 12800]
-y = -700
-height = 1100
-spacing = 900
-material = "wood"
-[[object]]
+[[object]]          # end parapet across the walkway (cam0)
 kind = "box"
-box = [7400, 12700, 7600, 24570]
-top = -700
+box = [7400, 25000, 10940, 25500]
+top = -860
 material = "stone"
 omit = ["bottom"]
-[[object]]
-kind = "rail"
-from = [7500, 12900]
-to = [7500, 24400]
-y = -700
-height = 1100
-spacing = 900
-material = "wood"
-
-# Still and barrels
-[[object]]
+[[object]]          # south parapet (inner top edge z 12440 at -850, cams 1+2)
 kind = "box"
-box = [13842, 14472, 19710, 15678]
-top = -1100
-material = "brick.ivy"
+box = [6700, 11950, 19710, 12480]
+top = -850
+material = "stone"
 omit = ["bottom"]
+[[object]]          # planter, west arm along the walkway (cam0 band, top -880)
+kind = "box"
+box = [10940, 16000, 11300, 25000]
+top = -880
+material = "stone"
+omit = ["bottom", "east"]
+[[object]]          # planter, south arm along the house (cams 1-3, corner [10940, 16000])
+kind = "box"
+box = [11300, 16000, 13840, 16300]
+top = -880
+material = "stone"
+omit = ["bottom", "north"]
 [[object]]
-kind = "cylinder"
-at = [15600, 15300]
-radius = 700
-top = -2900
-bottom = -1100
-material = "copper"
-segments = 12
-[[object]]
-kind = "cylinder"
-at = [15600, 15300]
-radius = 220
-top = -3500
-bottom = -2900
-material = "copper"
-segments = 8
-[[object]]
-kind = "cylinder"
-at = [18600, 15300]
-radius = 450
-top = -2100
-bottom = -1100
-material = "wood"
-segments = 12
-hoops = [-1900, -1300]
-[[object]]
-kind = "cylinder"
-at = [19700, 15200]
-radius = 450
-top = -2100
-bottom = -1100
-material = "wood"
-segments = 12
-hoops = [-1900, -1300]
+kind = "planting"
+box = [11300, 16020, 13820, 16300]
+base = -880
+spacing = 300
+margin = 70
+height = 700
+spread = 110       # narrow clumps: the bed is only 280 deep against the house wall
+material = "leaves"
 
+# ---- railings (rusted iron)
+[[object]]          # tall spiked posts on the west parapet, two rails (cam0)
+kind = "post_fence"
+path = [[6800, 12050], [6800, 25400]]
+base = -860
+height = 2250
+post = 90
+every = 1500
+rails = [[1450, 60], [2150, 60]]
+material = "iron.rail"
+[[object]]          # rail along the end parapet (cam0, behind it)
+kind = "post_fence"
+path = [[6800, 25400], [10900, 25400]]
+base = -860
+height = 1250
+post = 80
+every = 1900
+rails = [[600, 50], [1250, 60]]
+material = "iron.rail"
+[[object]]          # post-and-rail fence on the south parapet's outer edge (cams 1/2)
+kind = "post_fence"
+path = [[6800, 12050], [19650, 12050]]
+base = -850
+height = 1300
+post = 90
+every = 1900
+rails = [[650, 50], [1300, 70]]
+material = "iron.rail"
+
+# ---- the still on its brick base (cams 2/3)
+[[object]]          # base, west pier
+kind = "box"
+box = [13840, 14720, 14250, 16300]
+top = -1150
+material = "brick.base"
+omit = ["bottom"]
+[[object]]          # base, east pier
+kind = "box"
+box = [16100, 14720, 16500, 16300]
+top = -1150
+material = "brick.base"
+omit = ["bottom"]
+[[object]]          # base, back block behind the firebox
+kind = "box"
+box = [14250, 15500, 16100, 16300]
+top = -1150
+material = "brick.base"
+omit = ["bottom"]
+[[object]]          # firebox floor and back (soot)
+kind = "box"
+box = [14250, 14720, 16100, 15500]
+top = -60
+material = "soot"
+omit = ["bottom"]
+[[object]]          # the setts cap
+kind = "box"
+box = [13800, 14680, 16540, 16300]
+top = -1350
+bottom = -1150
+material = "stone.cap"
+omit = []
+[[object]]          # copper pot, neck and column with flanges
+kind = "lathe"
+at = [15250, 15500]
+profile = [[450, -1350], [650, -1450], [780, -1650], [800, -1900], [760, -2150], [620, -2330], [400, -2440], [380, -2450], [380, -2500], [560, -2510], [560, -2570], [380, -2580], [380, -2680], [520, -2690], [520, -2740], [380, -2750], [380, -2850], [400, -2855], [400, -2880], [0, -2890]]
+material = "copper"
+segments = 32
+[[object]]          # pipes from the pot's west side down the base's corner (cams 2/3)
+kind = "pipe"
+from = [14700, -1800, 15200]
+via = [[13950, -1800, 15000], [13760, -1650, 14900]]
+to = [13760, 0, 14900]
+radius = 55
+segments = 16
+material = "copper"
+[[object]]
+kind = "pipe"
+from = [14650, -1650, 15400]
+via = [[13850, -1650, 15200], [13680, -1500, 15050]]
+to = [13680, 0, 15050]
+radius = 50
+segments = 16
+material = "copper"
+[[object]]          # the long pipe across the firebox front (cam3)
+kind = "pipe"
+from = [14250, -700, 14700]
+via = [[14300, -650, 14640], [15900, -900, 14640]]
+to = [16050, -1000, 14700]
+radius = 35
+segments = 16
+material = "copper"
+[[object]]          # paved hearth in front of the still, bordered by setts (cam3)
+kind = "rug"
+box = [13450, 13450, 16750, 14720]
+picture = "r1140-hearth"
+art_light = true
+
+# ---- barrels against the wall (cam3)
+[[object]]
+kind = "lathe"
+at = [17850, 15550]
+profile = [[380, 0], [420, -250], [440, -500], [420, -750], [380, -1000]]
+material = "wood.barrel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [17850, 15550]
+profile = [[425, -180], [435, -260], [425, -320]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [17850, 15550]
+profile = [[425, -680], [435, -740], [425, -820]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [19250, 15450]
+profile = [[380, 0], [420, -250], [440, -500], [420, -750], [380, -1000]]
+material = "wood.barrel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [19250, 15450]
+profile = [[425, -180], [435, -260], [425, -320]]
+material = "steel"
+segments = 32
+[[object]]
+kind = "lathe"
+at = [19250, 15450]
+profile = [[425, -680], [435, -740], [425, -820]]
+material = "steel"
+segments = 32
+
+# ---- ivy hanging on the house wall (cam0 top right, cam2)
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6000, 22000], [11290, -5000, 22300], [11290, -4000, 21900], [11290, -3200, 22200]]
+normal = [-1, 0, 0]
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6000, 19500], [11290, -4800, 19300], [11290, -3800, 19700]]
+normal = [-1, 0, 0]
+material = "leaves"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[13000, -6000, 16290], [13300, -4500, 16290], [13100, -3200, 16290], [13400, -1600, 16290]]
+normal = [0, 0, -1]
+material = "leaves"
+
+# Moonlight (night, cool green-grey in every camera)
 [[light]]
 at = [12000, -5000, 13600]
 color = [0.80, 0.88, 0.82]

@@ -14,6 +14,11 @@
 static IXAudio2*         g_pXAudio2 = NULL;
 static IXAudio2MasteringVoice* g_pMasterVoice = NULL;
 static IXAudio2SourceVoice*    g_BankVoices[81];  // bank handles 1-80
+// Port addition: PortSfx_Play's voice pool (outside the game banks).
+static IXAudio2SourceVoice* s_portVoices[16];
+static int                  s_portVoiceRate[16];
+static unsigned int         s_portVoiceStamp[16];
+static unsigned int         s_portStamp = 0;
 // Port-added: a bank's loop region, in sample frames (length 0 = loop the whole
 // buffer, as the original always does). Only set for the asset migrator's PS1
 // audio files - see AudioFile.h.
@@ -663,6 +668,13 @@ void CleanupSoundManagerResources(void)
             }
         }
     }
+    for (int i = 0; i < 16; ++i) {
+        if (s_portVoices[i] != NULL) {
+            s_portVoices[i]->Stop(0);
+            s_portVoices[i]->DestroyVoice();
+            s_portVoices[i] = NULL;
+        }
+    }
     if (g_pMasterVoice != NULL) {
         g_pMasterVoice->DestroyVoice();
         g_pMasterVoice = NULL;
@@ -672,6 +684,65 @@ void CleanupSoundManagerResources(void)
         g_pXAudio2 = NULL;
     }
     CoUninitialize();
+}
+
+// ============================================================================
+// PortSfx_Play - port addition (see MarniSound.h)
+// A fixed pool of mono source voices. Each play resubmits the caller's PCM to
+// a free voice (or the one started longest ago) and routes it to the stereo
+// master with a constant-power pan.
+// ============================================================================
+
+void PortSfx_Play(const short* pcm, unsigned int frames, int rate, float gain, float pan)
+{
+    if (g_pXAudio2 == NULL || g_pMasterVoice == NULL || pcm == NULL || frames == 0 || gain <= 0.0f) return;
+    int pick = -1;
+    for (int i = 0; i < 16 && pick < 0; ++i) {
+        if (s_portVoices[i] == NULL) { pick = i; break; }
+        XAUDIO2_VOICE_STATE state = {};
+        s_portVoices[i]->GetState(&state);
+        if (state.BuffersQueued == 0 && s_portVoiceRate[i] == rate) pick = i;
+    }
+    if (pick < 0) {
+        pick = 0;
+        for (int i = 1; i < 16; ++i)
+            if (s_portVoiceStamp[i] < s_portVoiceStamp[pick]) pick = i;
+    }
+    IXAudio2SourceVoice*& voice = s_portVoices[pick];
+    if (voice != NULL && s_portVoiceRate[pick] != rate) {
+        voice->DestroyVoice();
+        voice = NULL;
+    }
+    if (voice == NULL) {
+        WAVEFORMATEX wfx = {};
+        wfx.wFormatTag = WAVE_FORMAT_PCM;
+        wfx.nChannels = 1;
+        wfx.nSamplesPerSec = (DWORD)rate;
+        wfx.wBitsPerSample = 16;
+        wfx.nBlockAlign = 2;
+        wfx.nAvgBytesPerSec = (DWORD)rate * 2;
+        if (FAILED(g_pXAudio2->CreateSourceVoice(&voice, &wfx, 0, XAUDIO2_DEFAULT_FREQ_RATIO,
+                                                 NULL, NULL, NULL))) {
+            voice = NULL;
+            return;
+        }
+        s_portVoiceRate[pick] = rate;
+    }
+    voice->Stop(0);
+    voice->FlushSourceBuffers();
+    XAUDIO2_BUFFER buf = {};
+    buf.AudioBytes = frames * 2;
+    buf.pAudioData = (const BYTE*)pcm;
+    buf.Flags = XAUDIO2_END_OF_STREAM;
+    if (FAILED(voice->SubmitSourceBuffer(&buf, NULL))) return;
+    if (pan < -1.0f) pan = -1.0f;
+    if (pan > 1.0f) pan = 1.0f;
+    const float angle = (pan + 1.0f) * 0.785398f;   // 0 .. pi/2
+    const float levels[2] = { cosf(angle) * 1.41421f, sinf(angle) * 1.41421f };
+    voice->SetOutputMatrix(NULL, 1, 2, levels);
+    voice->SetVolume(gain > 1.0f ? 1.0f : gain);
+    voice->Start(0);
+    s_portVoiceStamp[pick] = ++s_portStamp;
 }
 
 void PauseGameSoundsCallback(void) { PauseSounds(); }

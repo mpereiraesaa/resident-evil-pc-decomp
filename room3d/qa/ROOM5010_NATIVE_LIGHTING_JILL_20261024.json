@@ -1,0 +1,143 @@
+{
+  "scope": "Fixture observations only; startup/capture/streaming contaminate whole/post-ready/GPU windows. Idle interval is between final two inspect commands, first overlapping rolling window excluded; no walking or visual acceptance implied.",
+  "path": "build/lighting-emergency-tunnel-current/room5010-native-candidate-v1-jill",
+  "result": {
+    "room_events": [
+      [
+        5,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        7,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_transition": true,
+    "menu_opened": false,
+    "menu_closed": false,
+    "mesh_loaded": true,
+    "cameras_seen": 8,
+    "mesh_sha256": "50cbda4d8da3535b376789e010f9251278193873ed374cc3c40a016d38bc841d",
+    "executable_sha256": "6f0b5528181d6018eb874f2e8db6e84443fd0428ad48eff97b1cde93577da81c",
+    "driver_phase": "interaction",
+    "elapsed_seconds": 197.85,
+    "process_exit_before_cleanup": null,
+    "passed": true,
+    "scope": "Frozen-actor lighting component only: all original views plus source free views and12s settled idle. Not story/route/whole-room acceptance.",
+    "stage": 5,
+    "requested_gpu": "nvidia",
+    "steps": 54,
+    "total": 54
+  },
+  "whole_max_ms": 3909.29,
+  "modern_ready_seen": true,
+  "after_ready_emitted_max_ms": 124.9,
+  "idle_emitted_maxima_ms": [
+    33.18,
+    32.95,
+    19.03,
+    19.91,
+    18.76,
+    21.04
+  ],
+  "idle_max_excluding_first_ms": 32.95,
+  "gpu_samples": 9240,
+  "gpu_weighted_mean_ms": 3.0962467532467532,
+  "gpu_max_ms": 30.903,
+  "mesh_preparation_ms": [
+    "526.7"
+  ],
+  "ready_lines": [
+    "[modern-light] background preparation ready: cached=1 BVH=0.0 shadow=0.0 normals_AO=0.0 total=116.5 ms render_calls=3",
+    "[room3d] texture stream ready: 10 full textures, failures=0 render_calls=73 elapsed=1939.1 max_tick=8.81 allocate=0.01 rows=6.24 publish=0.01 ms"
+  ],
+  "captures": {
+    "gameplay-0006.ppm": "1b75836194456850579a90aeb5ba3f8f966524e9aea5b4ff010288ae46bb3ccb",
+    "gameplay-0010.ppm": "47f695141c809476d81f81c6aeb46528ae984667e5753b80dd78f81c3edc6c36",
+    "gameplay-0014.ppm": "f2e091f6e75612dc0fb7ed3b111c1f15f11eb255d31784aeb67bf48a6cc4687a",
+    "gameplay-0018.ppm": "7c477ef3220ebc5d1e943b187253e6dc1150aa8928bafe88cc1f969387de5208",
+    "gameplay-0022.ppm": "f72e499f9447340a8b59b58e74ac7fa4a7f88da021a9915af60cfd00959a5b9b",
+    "gameplay-0026.ppm": "7d31bb7c77a7f84e137896206a8203ba9b1f2e6bed4b944e860fd079630b250d",
+    "gameplay-0030.ppm": "cf5dd118c3937b64895fb52fd324252e885b2455e51d86f9041f71f869c033cf",
+    "gameplay-0034.ppm": "5b353a83385c1496fc64960ceaad8ec032261436e6287979ee6b5e353bd8a1dc",
+    "gameplay-0040.ppm": "9a263895ab9d863ad7189f39421b55582a85583664c55199845eb8288eb47925",
+    "gameplay-0044.ppm": "9d75fd85ba136006415ea87b4aed8af1b9980518ac81489597a19ff648ca2b4a",
+    "gameplay-0048.ppm": "6b0873daf6593935c2bd78d0c5780b0ef3a3d23b1b74fb98e0ff492fcf2ae59b",
+    "gameplay-0052.ppm": "a67599be03d9543accd47c0144cd4aed8f4411d886af614c1ba83dec43b1c93c"
+  },
+  "review": {
+    "reviewer": "root",
+    "all_twelve_native_images_opened": true,
+    "finding": "All8 original and4 fixture-height free views opened; consistent source brightness and red-beacon placement with Chris case. Jill readable in observed poses. No buried beacon. Known flat tube geometry and authored phone plate remain source-owner limits.",
+    "acceptance": "Frozen-actor component visual review only; full moving-camera/frame-cost/story gates open."
+  },
+  "log_hashes": {
+    "re1_debug.log": "aaa9eb7d5ffff989af114a0c974f967512267540ff6da9ab462e2d34225247b6",
+    "wine.log": "85448a554bf59f58279f59f1b030afa72646e41acbf7f23f798d0647dda41ba8",
+    "crash.log": "4df2d36443d0f456d98c18071068ea2b1bb06c95a45e55719ad24f3ba58c2f31"
+  }
+}

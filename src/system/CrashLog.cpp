@@ -153,6 +153,67 @@ static LONG WINAPI on_unhandled(EXCEPTION_POINTERS* ep)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+// Development aid: RE1_WATCH=<hex address> arms a hardware write breakpoint on
+// that dword, and every write to it is logged with the writing instruction, the
+// new value and the return addresses on the stack. Get addresses from the
+// executable's symbol table (nm); the image is not relocated.
+static DWORD s_watchAddress = 0;
+
+static LONG WINAPI on_watch_hit(EXCEPTION_POINTERS* ep)
+{
+    if (ep->ExceptionRecord->ExceptionCode != 0x80000004 || (ep->ContextRecord->Dr6 & 1) == 0)
+        return EXCEPTION_CONTINUE_SEARCH;
+    static DWORD last = 0;
+    const DWORD value = *(DWORD*)s_watchAddress;
+    if (value != last) {
+        FILE* f = open_log();
+        if (f) {
+            fprintf(f, "[watch] %08lX: %08lX -> %08lX by the instruction before %08lX\n[watch] stack:",
+                    s_watchAddress, last, value, ep->ContextRecord->Eip);
+            const DWORD* stack = (const DWORD*)ep->ContextRecord->Esp;
+            MEMORY_BASIC_INFORMATION region;
+            VirtualQuery(stack, &region, sizeof(region));
+            const DWORD* end = (const DWORD*)((char*)region.BaseAddress + region.RegionSize);
+            for (int i = 0, shown = 0; i < 128 && shown < 24 && stack + i < end; ++i)
+                if (stack[i] >= 0x00401000 && stack[i] < 0x00923000) { fprintf(f, " %08lX", stack[i]); ++shown; }
+            fprintf(f, "\n");
+            fclose(f);
+        }
+        last = value;
+    }
+    ep->ContextRecord->Dr6 = 0;
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+
+static DWORD WINAPI arm_watch(LPVOID thread)
+{
+    CONTEXT context = {};
+    context.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+    SuspendThread((HANDLE)thread);
+    GetThreadContext((HANDLE)thread, &context);
+    context.Dr0 = s_watchAddress;
+    context.Dr6 = 0;
+    context.Dr7 = 0x000D0001;      // slot 0, local, write, four bytes
+    context.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+    SetThreadContext((HANDLE)thread, &context);
+    ResumeThread((HANDLE)thread);
+    return 0;
+}
+
+static void install_watch(void)
+{
+    const char* text = getenv("RE1_WATCH");
+    if (text == NULL || *text == 0) return;
+    s_watchAddress = strtoul(text, NULL, 16);
+    AddVectoredExceptionHandler(1, on_watch_hit);
+    HANDLE self = NULL;
+    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &self,
+                    0, FALSE, DUPLICATE_SAME_ACCESS);
+    HANDLE helper = CreateThread(NULL, 0, arm_watch, self, 0, NULL);
+    if (helper) { WaitForSingleObject(helper, 5000); CloseHandle(helper); }
+    CloseHandle(self);
+}
+
 void crashlog_mark(const char* step)
 {
     FILE* f = open_log();
@@ -175,4 +236,5 @@ void crashlog_install(void)
     signal(SIGABRT, on_sigabrt);
     AddVectoredExceptionHandler(1, on_unhandled);
     SetUnhandledExceptionFilter(on_unhandled);
+    install_watch();
 }

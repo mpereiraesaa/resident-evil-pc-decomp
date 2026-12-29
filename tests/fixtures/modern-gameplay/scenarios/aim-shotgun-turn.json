@@ -1,0 +1,61 @@
+[
+  {
+    "command": "control"
+  },
+  {
+    "command": "freeze 1"
+  },
+  {
+    "command": "player 3000 0 14000 3072"
+  },
+  {
+    "command": "equip 3"
+  },
+  {
+    "command": "aim -1.5707963 0"
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        25000
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "target 2 7000 2800",
+    "after": 2
+  },
+  {
+    "command": "capture",
+    "after": 0.5
+  },
+  {
+    "command": "launch-turn 0 0.2"
+  },
+  {
+    "keys": [
+      [
+        88,
+        100,
+        18000
+      ],
+      [
+        67,
+        1000,
+        1200
+      ]
+    ],
+    "after": 0.2
+  },
+  {
+    "command": "inspect",
+    "after": 3
+  },
+  {
+    "command": "capture",
+    "after": 0.5
+  }
+]

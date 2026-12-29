@@ -1,24 +1,836 @@
-# Guardhouse/B1 transition view: a single camera looking down a dark well
-# with a wooden ladder and a stone spiral stair. The RDT has one tiny
-# collision block and two scripted exits, so it is a cutscene-style
-# transition rather than a walkable room; the camera keeps its original
-# background. The mesh is a minimal floor so the room still loads.
+# Lift shaft under the fountain court: the drained basin of ROOM3050's
+# fountain (same coordinates: ROOM3050's door zone holds the lift point and
+# its arrival from here, (24100, 4320, 13100), is on the basin floor). The
+# init script puts the player on the lift at (21300, 13200) and an event
+# rides it down or up the shaft before the door script changes room (the
+# ride's exact depths are not read from the script: its opcode 0xC2 is not
+# decoded); nobody walks here. One camera, inside the basin 1548 above the court, looks down
+# the shaft: the lift's square timber guide frame in front (its near face
+# shows two posts, a fluted centre column and staggered guide brackets),
+# the half-moon basin floor on the east side with a rusty iron railing, a
+# stone stair descending from that floor round the east wall toward the
+# camera, black water far below.
+#
+# The camera keeps its original background (backdrop): the fixed view is the
+# original picture, as in the original game, so nothing here is painted from
+# it; the rock, timber and stone tile squares of camera 0's art (a backdrop
+# camera still supplies named squares). The dark lower well and the water
+# keep their procedural look: the art is black there. Nothing
+# in the room locks the camera, so the modern camera follows the player
+# during the ride and shows this mesh.
+#
+# Fitted to camera 0's art: the basin floor and its straight inner edge at
+# x 23100, the floor's far corner on the wall, the frame's near-face posts
+# and column (on the plane z 12300), the lower stair's inner ends and pitch,
+# the railing's feet. Approximate: the bracket spacing (the art's two
+# columns disagree, 1200-1400, and the art's frame narrows faster than any
+# vertical structure seen by this camera can), the water depth (the art is
+# black below the last brackets), the railing (a leaning broken frame in the
+# art) and the stair's extent below the frame edge. The upper flight from
+# the court rim down to the floor is not in camera 0's art (that part of the
+# east wall is dark rock) but is in ROOM3050's camera 5 of the same basin,
+# so it is built from that: the modern camera sees it from the lift.
 room = "ROOM3100"
-title = "Well transition"
+title = "Lift shaft"
 seed = 3100
 backdrop = [0]
 
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials matched to
+# the HD art (RC3100): pale grey rock with dark branching cracks (save-rock,
+# the same stone as the save room), dark red-brown timber (mahogany-warm) with lighter brackets (golden-walnut),
+# worn grey stone stair and floor (save-floor), a rusty iron railing.
+static_paint = true
+static_gain = 1.8
+[[exemplar]]        # the well's rock
+material = "rock.well"
+texture = "save-rock"
+tile = 6000
+gain = 1.6
+[[exemplar]]        # the dark lower well: the same rock, dim
+material = "rock.deep"
+texture = "save-rock"
+tile = 6000
+gain = 0.3
+[[exemplar]]        # the basin floor
+material = "stone.floor"
+texture = "save-floor"
+tile = 4000
+gain = 1.6
+[[exemplar]]        # the stair round the east wall
+material = "stone.stair"
+texture = "save-floor"
+tile = 3000
+gain = 1.5
+[[exemplar]]        # the lift's guide frame: dark red-brown timber
+material = "wood"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.7
+[[exemplar]]
+material = "wood.dark"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.45
+[[exemplar]]
+material = "wood.plain"
+texture = "golden-walnut"
+tile = 1600
+gain = 0.9
+[[exemplar]]        # the black water far below
+material = "water"
+texture = "black-enamel"
+tile = 2000
+gain = 0.5
+[[exemplar]]        # the broken railing
+material = "iron.rail"
+texture = "rusted-iron"
+tile = 800
+gain = 1.0
+
 [shell]
-floor = 0
-ceiling = -4000
-floor_material = "stone"
-wall_material = "stone"
-ceiling_material = "stone"
+floor = 4320
+ceiling = -14000
+floor_material = "rock.deep"
+wall_material = "forest"
+ceiling_material = "sky"
 skirting = 0
 cornice = 0
 
 [materials]
-stone = [0.30, 0.28, 0.26]
+"rock.well" = [0.34, 0.34, 0.34]
+"rock.deep" = [0.10, 0.11, 0.12]
+forest = { color = [0.14, 0.22, 0.12] }
+"stone.floor" = [0.40, 0.40, 0.39]
+"stone.stair" = [0.38, 0.38, 0.37]
+wood = [0.42, 0.24, 0.12]
+"wood.dark" = [0.26, 0.15, 0.08]
+"wood.plain" = [0.50, 0.33, 0.20]   # beams and guide brackets: plain, lighter timber
+"iron.rail" = [0.45, 0.20, 0.08]
+water = [0.02, 0.05, 0.08]
 
+[lighting]
+ambient = [0.16, 0.16, 0.17]
+
+# The box only carries the room: the well's rock ring hides its walls below
+# the rim; above it they are the court's forest under the night sky.
 [[zone]]
-box = [10530, 13063, 11506, 14111]
+box = [18200, 6700, 27600, 16000]
+open_floor = true
+
+
+# The well: rock, lit from the court above, dark below the lift's lowest stop.
+# Stacked in bands so the rock texture keeps its scale (one ring face is
+# stretched over its whole height).
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = -1300
+bottom = -100
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = -100
+bottom = 1100
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 1100
+bottom = 2300
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 2300
+bottom = 3500
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 3500
+bottom = 4700
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 4700
+bottom = 5900
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 5900
+bottom = 7100
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 7100
+bottom = 8300
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 8300
+bottom = 9500
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 9500
+bottom = 10700
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 10700
+bottom = 11900
+segments = 24
+material = "rock.well"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 11900
+bottom = 13100
+segments = 24
+material = "rock.deep"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 13100
+bottom = 14300
+segments = 24
+material = "rock.deep"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 14300
+bottom = 15500
+segments = 24
+material = "rock.deep"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 15500
+bottom = 16700
+segments = 24
+material = "rock.deep"
+[[object]]
+kind = "ring"
+at = [22878, 11358]
+inner = 3800
+outer = 4100
+top = 16700
+bottom = 17600
+segments = 24
+material = "rock.deep"
+closed = true
+[[object]]          # still black water at the bottom
+kind = "cylinder"
+at = [22878, 11358]
+radius = 3800
+top = 17600
+bottom = 18000
+segments = 40
+material = "water"
+
+
+# The basin floor at the lift's top stop: the east half-moon. A strip beside
+# the lower stair (its inner edge is the straight line at x 23100 the art
+# shows against the void) and the landing beyond the stair's head.
+[[object]]
+kind = "box"
+box = [23100, 9600, 24700, 15300]
+top = 4320
+bottom = 4720
+material = "stone.floor"
+omit = []
+[[object]]
+kind = "box"
+box = [24700, 12300, 27000, 15300]
+top = 4320
+bottom = 4720
+material = "stone.floor"
+omit = []
+
+
+# The lower stair: wedge treads winding down the east wall from the floor
+# toward the camera (the art shows its first seven treads between the floor
+# strip and the frame edge), on to the lift's lowest stop.
+[[object]]
+kind = "panel"
+corners = [[24780, 4580, 11976], [26492, 4580, 12532], [26322, 4580, 12964], [24691, 4580, 12203]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24841, 4840, 11740], [26608, 4840, 12083], [26492, 4840, 12532], [24780, 4840, 11976]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24873, 5100, 11498], [26669, 5100, 11623], [26608, 5100, 12083], [24841, 5100, 11740]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24875, 5360, 11253], [26673, 5360, 11159], [26669, 5360, 11623], [24873, 5360, 11498]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24848, 5620, 11011], [26620, 5620, 10698], [26673, 5620, 11159], [24875, 5620, 11253]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24791, 5880, 10773], [26512, 5880, 10247], [26620, 5880, 10698], [24848, 5880, 11011]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24705, 6140, 10545], [26349, 6140, 9812], [26512, 6140, 10247], [24791, 6140, 10773]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24592, 6400, 10328], [26135, 6400, 9401], [26349, 6400, 9812], [24705, 6400, 10545]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24454, 6660, 10127], [25872, 6660, 9018], [26135, 6660, 9401], [24592, 6660, 10328]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24292, 6920, 9944], [25565, 6920, 8671], [25872, 6920, 9018], [24454, 6920, 10127]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24109, 7180, 9782], [25218, 7180, 8364], [25565, 7180, 8671], [24292, 7180, 9944]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23908, 7440, 9644], [24835, 7440, 8101], [25218, 7440, 8364], [24109, 7440, 9782]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23691, 7700, 9531], [24424, 7700, 7887], [24835, 7700, 8101], [23908, 7700, 9644]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23463, 7960, 9445], [23989, 7960, 7724], [24424, 7960, 7887], [23691, 7960, 9531]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23225, 8220, 9388], [23538, 8220, 7616], [23989, 8220, 7724], [23463, 8220, 9445]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[22983, 8480, 9361], [23077, 8480, 7563], [23538, 8480, 7616], [23225, 8480, 9388]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[22738, 8740, 9363], [22613, 8740, 7567], [23077, 8740, 7563], [22983, 8740, 9361]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[22496, 9000, 9395], [22153, 9000, 7628], [22613, 9000, 7567], [22738, 9000, 9363]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[22260, 9260, 9456], [21704, 9260, 7744], [22153, 9260, 7628], [22496, 9260, 9395]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[22033, 9520, 9545], [21272, 9520, 7914], [21704, 9520, 7744], [22260, 9520, 9456]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+
+# The upper stair from the court rim down to the floor (ROOM3050 camera 5):
+# wedge treads rising from the landing's far end round the east wall.
+[[object]]
+kind = "panel"
+corners = [[23234, 4060, 13224], [23590, 4060, 15091], [23209, 4060, 15144], [23044, 4060, 13251]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23421, 3800, 13179], [23964, 3800, 15000], [23590, 3800, 15091], [23234, 3800, 13224]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23602, 3540, 13115], [24326, 3540, 14871], [23964, 3540, 15000], [23421, 3540, 13179]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23776, 3280, 13032], [24674, 3280, 14707], [24326, 3280, 14871], [23602, 3280, 13115]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[23940, 3020, 12933], [25003, 3020, 14508], [24674, 3020, 14707], [23776, 3020, 13032]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24094, 2760, 12818], [25310, 2760, 14277], [25003, 2760, 14508], [23940, 2760, 12933]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24235, 2500, 12687], [25593, 2500, 14017], [25310, 2500, 14277], [24094, 2500, 12818]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24363, 2240, 12543], [25848, 2240, 13729], [25593, 2240, 14017], [24235, 2240, 12687]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24475, 1980, 12387], [26072, 1980, 13416], [25848, 1980, 13729], [24363, 1980, 12543]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24571, 1720, 12221], [26264, 1720, 13083], [26072, 1720, 13416], [24475, 1720, 12387]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24649, 1460, 12045], [26421, 1460, 12732], [26264, 1460, 13083], [24571, 1460, 12221]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24710, 1200, 11863], [26542, 1200, 12367], [26421, 1200, 12732], [24649, 1200, 12045]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24751, 940, 11675], [26625, 940, 11992], [26542, 940, 12367], [24710, 940, 11863]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24774, 680, 11484], [26670, 680, 11610], [26625, 680, 11992], [24751, 680, 11675]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24777, 420, 11292], [26676, 420, 11225], [26670, 420, 11610], [24774, 420, 11484]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24760, 160, 11100], [26643, 160, 10842], [26676, 160, 11225], [24777, 160, 11292]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24725, -100, 10911], [26571, -100, 10464], [26643, -100, 10842], [24760, -100, 11100]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24670, -360, 10727], [26462, -360, 10096], [26571, -360, 10464], [24725, -360, 10911]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+[[object]]
+kind = "panel"
+corners = [[24597, -620, 10549], [26316, -620, 9740], [26462, -620, 10096], [24670, -620, 10727]]
+thickness = 260
+material = "stone.stair"
+edge_material = "stone.stair"
+
+# The lift's guide frame
+[[object]]
+kind = "box"
+box = [20380, 12300, 20520, 12500]
+top = -1500
+bottom = 17600
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [21950, 12300, 22060, 12500]
+top = -1500
+bottom = 17600
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [20380, 13900, 20520, 14100]
+top = -1500
+bottom = 17600
+material = "wood.dark"
+omit = []
+[[object]]
+kind = "box"
+box = [21950, 13900, 22060, 14100]
+top = -1500
+bottom = 17600
+material = "wood.dark"
+omit = []
+[[object]]          # head beams of the frame
+kind = "box"
+box = [20380, 12300, 22060, 12500]
+top = -1500
+bottom = -1300
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20380, 13900, 22060, 14100]
+top = -1500
+bottom = -1300
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20380, 12500, 20520, 13900]
+top = -1500
+bottom = -1300
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21950, 12500, 22060, 13900]
+top = -1500
+bottom = -1300
+material = "wood.plain"
+omit = []
+[[object]]          # the fluted centre column, set back behind the posts
+kind = "box"
+box = [21040, 12450, 21515, 12750]
+top = -1300
+bottom = 17600
+material = "wood"
+omit = []
+
+# Guide brackets: thin plates on the column's flanks, staggered
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 1300
+bottom = 1380
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 650
+bottom = 730
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 2600
+bottom = 2680
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 1950
+bottom = 2030
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 3900
+bottom = 3980
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 3250
+bottom = 3330
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 5200
+bottom = 5280
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 4550
+bottom = 4630
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 6500
+bottom = 6580
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 5850
+bottom = 5930
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 7800
+bottom = 7880
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 7150
+bottom = 7230
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 9100
+bottom = 9180
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 8450
+bottom = 8530
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 10400
+bottom = 10480
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 9750
+bottom = 9830
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 11700
+bottom = 11780
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 11050
+bottom = 11130
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 13000
+bottom = 13080
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 12350
+bottom = 12430
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 14300
+bottom = 14380
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 13650
+bottom = 13730
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 15600
+bottom = 15680
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 14950
+bottom = 15030
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [20660, 12300, 21040, 12460]
+top = 16900
+bottom = 16980
+material = "wood.plain"
+omit = []
+[[object]]
+kind = "box"
+box = [21515, 12300, 21830, 12460]
+top = 16250
+bottom = 16330
+material = "wood.plain"
+omit = []
+
+# The rusty iron railing on the floor's inner edge: a leaning frame in the
+# art (its far post stands taller, the rail slopes toward the camera)
+[[object]]
+kind = "pipe"
+from = [23800, 4320, 14630]
+to = [23800, 2820, 14630]
+radius = 40
+material = "iron.rail"
+segments = 16
+[[object]]
+kind = "pipe"
+from = [24170, 4320, 11600]
+to = [24170, 3320, 11600]
+radius = 40
+material = "iron.rail"
+segments = 16
+[[object]]          # top rail
+kind = "pipe"
+from = [23800, 2820, 14630]
+to = [24170, 3320, 11600]
+radius = 40
+material = "iron.rail"
+segments = 16
+[[object]]          # lower rail
+kind = "pipe"
+from = [23800, 3570, 14630]
+to = [24170, 3820, 11600]
+radius = 35
+material = "iron.rail"
+segments = 16
+[[object]]          # diagonal brace
+kind = "pipe"
+from = [23800, 2820, 14630]
+to = [24170, 4270, 11600]
+radius = 30
+material = "iron.rail"
+segments = 16
+
+
+[[light]]           # daylight down the shaft, over the court side of the frame
+at = [21300, -1200, 11400]
+color = [0.85, 0.88, 0.95]
+strength = 0.6
+reach = 11000
+[[light]]           # the landing
+at = [24600, 1500, 13500]
+color = [0.85, 0.86, 0.90]
+strength = 0.45
+reach = 6000

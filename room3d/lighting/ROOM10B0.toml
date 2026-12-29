@@ -1,0 +1,19 @@
+# Mansion west stairwell 1F: authored fixture/window sources from its room reading.
+inherit = "_MANSION"
+source = "ROOM10B0"
+# Keep the reviewed stairwell balance while including its modeled sconces.
+ambient = [0.010, 0.014, 0.024]
+exposure = 1.4
+fixture_min_reach = 6500
+fixture_reach_scale = 1.6
+[override."light.10"]
+color = [0.28, 0.43, 0.72]
+range = 14000
+intensity = 2.8
+offset = [0, -160, 118]
+direction = [0.0, 0.45, -1.0]
+cone = 0.35
+
+tint = [1,1,1]
+radius = 200
+flicker = 0

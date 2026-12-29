@@ -1,0 +1,6 @@
+inherit = "_MANSION"
+# Small warm pools, cold residual ambient and dark gaps between fixtures.
+ambient = [0.009, 0.013, 0.022]
+exposure = 1.25
+fixture_min_reach = 5500
+fixture_reach_scale = 1.05

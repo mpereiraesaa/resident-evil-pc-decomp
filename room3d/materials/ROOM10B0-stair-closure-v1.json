@@ -1,0 +1,376 @@
+{
+  "status": "Owned-branch cut-string geometry adopted from D;191object general audit0failing, not installed/main or room accepted",
+  "coordinate_frame": "ROOM2070 (+6800Y relative to lower source)",
+  "baseline_object_count": 127,
+  "changed_stairs": {
+    "1": {
+      "x": [
+        4086,
+        6636
+      ],
+      "z": [
+        17460,
+        20232
+      ],
+      "direction": "east",
+      "base": 6050,
+      "top": 3800,
+      "steps": 6,
+      "tread_material": "wood",
+      "string": false,
+      "open": true,
+      "rails": [
+        {
+          "side": "south",
+          "newels": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "2": {
+      "x": [
+        8850,
+        10850
+      ],
+      "z": [
+        13300,
+        17100
+      ],
+      "direction": "south",
+      "base": 3800,
+      "top": 0,
+      "steps": 13,
+      "tread_material": "wood",
+      "string": false,
+      "open": true,
+      "soffit_material": "wood",
+      "rails": [
+        {
+          "side": "west"
+        }
+      ]
+    }
+  },
+  "added_objects": {
+    "127": {
+      "kind": "panel",
+      "corners": [
+        [
+          6636.0,
+          4195.0,
+          17459.0
+        ],
+        [
+          6636.0,
+          3800.0,
+          17459.0
+        ],
+        [
+          4086.0,
+          6050.0,
+          17459.0
+        ],
+        [
+          4086.0,
+          6445.0,
+          17459.0
+        ]
+      ],
+      "thickness": 30,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "128": {
+      "kind": "panel",
+      "corners": [
+        [
+          4086.0,
+          6445.0,
+          20233.0
+        ],
+        [
+          4086.0,
+          6050.0,
+          20233.0
+        ],
+        [
+          6636.0,
+          3800.0,
+          20233.0
+        ],
+        [
+          6636.0,
+          4195.0,
+          20233.0
+        ]
+      ],
+      "thickness": 30,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "129": {
+      "kind": "panel",
+      "corners": [
+        [
+          4086.0,
+          6445.0,
+          17460.0
+        ],
+        [
+          4086.0,
+          6445.0,
+          20232.0
+        ],
+        [
+          6636.0,
+          4195.0,
+          20232.0
+        ],
+        [
+          6636.0,
+          4195.0,
+          17460.0
+        ]
+      ],
+      "thickness": 20,
+      "material": "plaster",
+      "back_material": "plaster",
+      "edge_material": "plaster",
+      "group": "stairs.string"
+    },
+    "130": {
+      "kind": "panel",
+      "corners": [
+        [
+          4086.0,
+          6050.0,
+          17460.0
+        ],
+        [
+          4086.0,
+          6050.0,
+          20232.0
+        ],
+        [
+          4086.0,
+          6445.0,
+          20232.0
+        ],
+        [
+          4086.0,
+          6445.0,
+          17460.0
+        ]
+      ],
+      "thickness": 20,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "131": {
+      "kind": "panel",
+      "corners": [
+        [
+          6636.0,
+          4195.0,
+          17460.0
+        ],
+        [
+          6636.0,
+          4195.0,
+          20232.0
+        ],
+        [
+          6636.0,
+          4175.0,
+          20232.0
+        ],
+        [
+          6636.0,
+          4175.0,
+          17460.0
+        ]
+      ],
+      "thickness": 20,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "132": {
+      "kind": "panel",
+      "corners": [
+        [
+          8849.0,
+          312.3076923076924,
+          13300.0
+        ],
+        [
+          8849.0,
+          0.0,
+          13300.0
+        ],
+        [
+          8849.0,
+          3800.0,
+          17100.0
+        ],
+        [
+          8849.0,
+          4112.307692307692,
+          17100.0
+        ]
+      ],
+      "thickness": 30,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "133": {
+      "kind": "panel",
+      "corners": [
+        [
+          10851.0,
+          4112.307692307692,
+          17100.0
+        ],
+        [
+          10851.0,
+          3800.0,
+          17100.0
+        ],
+        [
+          10851.0,
+          0.0,
+          13300.0
+        ],
+        [
+          10851.0,
+          312.3076923076924,
+          13300.0
+        ]
+      ],
+      "thickness": 30,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "134": {
+      "kind": "panel",
+      "corners": [
+        [
+          8850.0,
+          4112.307692307692,
+          17100.0
+        ],
+        [
+          10850.0,
+          4112.307692307692,
+          17100.0
+        ],
+        [
+          10850.0,
+          312.3076923076924,
+          13300.0
+        ],
+        [
+          8850.0,
+          312.3076923076924,
+          13300.0
+        ]
+      ],
+      "thickness": 20,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "135": {
+      "kind": "panel",
+      "corners": [
+        [
+          8850.0,
+          3800.0,
+          17100.0
+        ],
+        [
+          10850.0,
+          3800.0,
+          17100.0
+        ],
+        [
+          10850.0,
+          4112.307692307692,
+          17100.0
+        ],
+        [
+          8850.0,
+          4112.307692307692,
+          17100.0
+        ]
+      ],
+      "thickness": 20,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    },
+    "136": {
+      "kind": "panel",
+      "corners": [
+        [
+          8850.0,
+          312.3076923076924,
+          13300.0
+        ],
+        [
+          10850.0,
+          312.3076923076924,
+          13300.0
+        ],
+        [
+          10850.0,
+          292.3076923076924,
+          13300.0
+        ],
+        [
+          8850.0,
+          292.3076923076924,
+          13300.0
+        ]
+      ],
+      "thickness": 20,
+      "material": "wood",
+      "back_material": "wood",
+      "edge_material": "wood",
+      "group": "stairs.string"
+    }
+  },
+  "construction": "Existing kind=panel pieces replace zero-thickness string sides and soffits; additional foot/head panels close the hollow gaps.30-unit side boards offset1unit outwards to bury coplanar original step-end faces;20-unit soffit/end caps. Board top follows stair pitch line, below or at actual tread tops (cut string), preserving visible stepped edge.",
+  "shape_proof": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-strings/physical-trial-d/closed-board-proof.json",
+  "rejected_candidates": {
+    "A": "Higher zero-thickness sheets left open tops.",
+    "B": "Closed geometry passes, but high top edges altered source2 silhouette; edge-lane native attempt incomplete.",
+    "C": "Original250height preserved, but raised edge still intrudes into the tread/wall silhouette. Exploratory upward identity check exposed only2generated-enclosure triangles shifted1unit, not tread movement."
+  },
+  "limits": [
+    "Final room visual/paint/loader gates, both caches, fresh four-copy exports and wider native/actor checks pending.",
+    "Wood finish, rail/newel/nosing details and remaining room objects open.",
+    "No shared tool/runtime changes; only two stair flags and ten added closed panels."
+  ],
+  "review": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-strings/physical-trial-d/review.json",
+  "strict_topology": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-strings/physical-trial-d/topology-preflight.json",
+  "walk_geometry": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-strings/physical-trial-d/walk-surface-proof.json",
+  "native": "Chris37/37 steps, three lower clear lanes reach half landing; centre ascent crosses at exact original-G control point then reaches upper gallery.9frames reviewed; no full upper-width/descent/returns/Jill claim.",
+  "general_audit": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-stair-strings/physical-trial-d/audit/audit.json",
+  "focused_tests": "141 tests OK in21.483s; build/mansion/polish-stair-closure-focused-tests.log"
+}

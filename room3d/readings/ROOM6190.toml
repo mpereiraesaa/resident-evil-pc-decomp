@@ -5,15 +5,115 @@
 # pictures, a potted plant and red upholstered chairs. Cameras 0-1 show the
 # room lit and 2-3 dark; the mesh bakes the lit state.
 # From ROOM6190.RDT collision and its four backgrounds.
-room = "ROOM6190"
 title = "Study"
+room = "ROOM6190"
 seed = 6190
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 6 has no HD art and this
+# study has no first-visit twin: the references are its four originals (cams
+# 0, 1 lit). New library pictures drawn for it: stripe-navy-torn (the navy
+# paper with its groups of white stripes and the patches torn to the plaster,
+# one picture floor to ceiling, build/texgen/stripes6190.py), books-mansion
+# (a shelf of leather spines with gilt bands, build/texgen/books_mansion.py),
+# paint-green-wood (oak-furniture toned to the window frames' green,
+# texgen/tone.py 0.16,0.38,0.26 0.9), four botanical prints and the cream
+# medallion rug (texgen, upscaled to 4K).
+# Reused: red-floorboards-warm (the boards, cam 1), stained-ceiling,
+# mahogany, velvet-orange-red (velvet-red toned), golden-walnut (the
+# chair's honey frame), linen-twill-greige (the curtains),
+# night-glass, the mansion's four-panel walnut door.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: navy paper, white stripe groups, torn patches (cams 0, 1)
+material = "wallpaper"
+texture = "stripe-navy-torn"
+tile = [2700, 5400]
+gain = 0.85
+[[exemplar]]        # floor: red-brown boards running toward the window (cam 1)
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 2400
+side = 1200
+gain = 0.8
+uv_origin = [0, 0, 0]
+uv_axes = "xz"
+[[exemplar]]        # ceiling: dark stained plaster (neither lit camera sees it well)
+material = "plaster.ceiling"
+texture = "stained-ceiling"
+tile = 3000
+gain = 0.5
+[[exemplar]]        # trim, wardrobe, bookcase, desk: near-black brown wood (cams 0, 1)
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 0.55
+[[exemplar]]        # the chair's carved frame: honey-gold wood (cams 0, 1)
+material = "wood.gilt"
+texture = "golden-walnut"
+tile = 900
+gain = 1.1
+[[exemplar]]        # its red velvet seat and back
+material = "velvet"
+texture = "velvet-orange-red"   # velvet-red toned (texgen/tone.py 0.78,0.24,0.09 0.9): the art's seat is orange-red
+tile = 600
+gain = 2.6
+[[exemplar]]        # the bookcase's books
+material = "books"
+texture = "books-mansion"
+tile = [1600, 400]
+gain = 1.0
+[[exemplar]]        # the curtains: cream cloth (cam 1)
+material = "linen"
+texture = "linen-twill-greige"
+tile = 700
+gain = 1.0
+[[exemplar]]        # the window frames: green paint (cam 1)
+material = "wood.window"
+texture = "paint-green-wood"
+tile = 1200
+gain = 0.8
+[[exemplar]]
+material = "glass"
+texture = "night-glass"
+tile = 1200
+[[exemplar]]        # the plant's leaves
+material = "hedge.leaf"
+texture = "leaf-green-veined"
+tile = 400
+gain = 1.0
+[[exemplar]]        # its pot, the lamp's shade
+material = "porcelain"
+texture = "opal-glass"
+tile = 600
+gain = 0.8
+[[exemplar]]        # the pictures' frames, the lamp's foot
+material = "brass"
+texture = "gilt-frame"
+tile = 300
+gain = 0.9
+[[exemplar]]        # papers and cards on the desk and wall
+material = "linen.paper"
+texture = "linen-twill-pale"
+tile = 400
+gain = 1.3
+[[exemplar]]        # a red book on the desk
+material = "velvet.book"
+texture = "velvet-crimson"
+tile = 400
+gain = 0.8
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
 
 [shell]
 floor = 0
 ceiling = -5400
+auto_ceiling = false
 floor_material = "planks"
-wall_material = "stripes"
+wall_material = "wallpaper"
 ceiling_material = "plaster.ceiling"
 skirting = 200
 trim = "wood"
@@ -21,17 +121,22 @@ cornice = 200
 cell = 600
 
 [materials]
-stripes = { color = [0.24, 0.26, 0.42], stripe = [0.62, 0.64, 0.74], count = 9 }
+wallpaper = [0.27, 0.29, 0.47]
 "plaster.ceiling" = [0.20, 0.20, 0.22]
-planks = { color = [0.36, 0.14, 0.08], tile = [1400, 1400] }
+planks = [0.36, 0.14, 0.08]
 wood = [0.18, 0.10, 0.07]
-books = { color = [0.16, 0.10, 0.07], shelves = 5 }
+"wood.gilt" = [0.55, 0.38, 0.16]
+"wood.window" = [0.18, 0.36, 0.26]
+books = [0.30, 0.16, 0.10]
 door = [0.16, 0.10, 0.07]
-"carpet.rug" = { color = [0.66, 0.60, 0.50], motif = [0.46, 0.36, 0.30], tile = [2400, 3000] }
 velvet = [0.62, 0.20, 0.08]
-night = [0.06, 0.14, 0.18]
+"velvet.book" = [0.50, 0.08, 0.06]
+glass = [0.06, 0.14, 0.18]
 linen = [0.62, 0.58, 0.46]
-hedge = [0.16, 0.30, 0.12]
+"linen.paper" = [0.80, 0.78, 0.70]
+"hedge.leaf" = [0.16, 0.30, 0.12]
+porcelain = [0.70, 0.68, 0.60]
+brass = [0.60, 0.46, 0.20]
 
 [lighting]
 ambient = [0.18, 0.17, 0.16]
@@ -39,102 +144,215 @@ ambient = [0.18, 0.17, 0.16]
 [[zone]]
 box = [1836, 2216, 6822, 9126]
 
-[[door]]
+[[door]]            # the south door (cams 0, 2): a dark four-panel leaf, the mansion's walnut door
 wall = "south"
 span = [5000, 6300]
 top = -3300
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
+picture_mirror = true   # a south-wall leaf reads mirrored
 
-[[window]]
+[[window]]          # north window: green frame, six panes, night outside (cam 1)
 kind = "rect"
 wall = "north"
 at = 3300
 half = 900
-sill = -1300
-height = 2600
+sill = -900         # tall French windows: their foot hides behind the desk (cam 1)
+height = 3300
 panes = 3
 transom = -2600
-glass = "night"
-frame = "hedge"
+glass = "glass"
+frame = "wood.window"
 
 [[window]]          # second narrow window behind the plant
 kind = "rect"
 wall = "north"
-at = 6350
-half = 380
-sill = -1300
-height = 2600
+at = 6480           # just inside the north-east corner, right of the prints (cam 1)
+half = 280
+sill = -900
+height = 3300
 panes = 1
 transom = -2600
-glass = "night"
-frame = "hedge"
+glass = "glass"
+frame = "wood.window"
 
-[[object]]          # curtains either side of the window
-kind = "box"
-box = [2100, 8900, 2400, 9126]
-top = -4200
+[[object]]          # curtains either side of the window, hanging in folds (cam 1)
+kind = "drape"
+box = [2050, 8880, 2500, 9100]
+top = -4300
+folds = 4
+gather = { at = 0.5, to = 0.35, side = "min" }   # tied back at half height (cam 1)
 material = "linen"
 [[object]]
-kind = "box"
-box = [4200, 8900, 4500, 9126]
-top = -4200
+kind = "drape"
+box = [4100, 8880, 4550, 9100]
+top = -4300
+folds = 4
+gather = { at = 0.5, to = 0.35, side = "max" }
 material = "linen"
-[[object]]          # wardrobe in the south-east corner
+[[object]]          # their rod over the window
+kind = "cylinder"
+at = [3300, 9050]
+radius = 30
+top = -4400
+bottom = -4340
+material = "brass"
+segments = 24
+
+[[object]]          # wardrobe in the south-east corner (cam 0): dark panelled body
 kind = "box"
 box = [6000, 2216, 6822, 4400]
 top = -3000
 material = "wood"
 omit = ["bottom", "east", "south"]
-[[object]]          # bookcase along the west wall
+[[object]]          # its cornice and plinth
+kind = "box"
+box = [5940, 2216, 6822, 4460]
+top = -3120
+bottom = -2990     # sunk 10 into the body
+omit = []          # its overhang's underside shows (boxes omit their bottom by default)
+material = "wood"
+[[object]]
+kind = "box"
+box = [5970, 2216, 6822, 4430]
+top = -150
+bottom = 0
+material = "wood"
+[[object]]          # its two raised door panels on the west face
+kind = "box"
+box = [5975, 2420, 6000, 3260]
+top = -2800
+bottom = -400
+material = "wood"
+omit = ["east"]
+boxes = [[5975, 3360, 6000, 4200, -2800, -400]]
+[[object]]          # brass knobs
+kind = "cylinder"
+at = [5960, 3310]
+radius = 30
+top = -1650
+bottom = -1590
+material = "brass"
+segments = 16
+
+[[object]]          # bookcase along the west wall (cam 0): a dark case, shelves of books
 kind = "bookcase"
 box = [1836, 2800, 2500, 6400]
 top = -2800
 front = "east"
-[[object]]          # desk under the window
-kind = "table"
-box = [4600, 8100, 6600, 9126]
-top = -900
-thickness = 140
-[[object]]          # drawers under the desk
-kind = "box"
-box = [4700, 8300, 5300, 9000]
-top = -760
 material = "wood"
-[[object]]          # potted plant beside the desk
-kind = "cylinder"
-at = [6550, 8700]
-radius = 250
-top = -500
-material = "porcelain"
+books = "books"
+[[object]]          # its cornice
+kind = "box"
+box = [1836, 2740, 2560, 6460]
+top = -2920
+bottom = -2800
+material = "wood"
+omit = ["west"]
+
+[[object]]          # desk under the window (cam 1): dark top on square legs
+kind = "table"
+style = "desk"
+box = [4600, 8100, 6100, 9100]   # it ends short of the plant (cam 1)
+top = -900
+material = "wood"
+[[object]]          # its drawer pedestal (cam 1: three drawers on the left)
+kind = "box"
+box = [4700, 8250, 5300, 9000]
+top = -840
+material = "wood"
+[[object]]          # papers, a red book and an opal lamp on the desk (cam 1)
+kind = "box"
+box = [5350, 8400, 5750, 8700]
+top = -910
+bottom = -900
+material = "linen.paper"
 [[object]]
-kind = "cylinder"
-at = [6550, 8700]
-radius = 380
-top = -1500
-bottom = -500
-material = "hedge"
+kind = "box"
+box = [5800, 8550, 6020, 8800]
+top = -960
+bottom = -900
+material = "velvet.book"
+[[object]]
+kind = "lamp"
+style = "table"
+at = [4850, 8750]
+base = -900
+height = 520
+shade_radius = 150
+shade_height = 200
+shade = "porcelain"
+stem = "brass"
+pleats = 0
+
+[[object]]          # potted palm beside the desk (cam 1)
+kind = "plant"
+style = "leafy"
+at = [6400, 8620]   # in the corner by the narrow window, its leaves clear of the walls
+height = 1500
+pot_radius = 220
+pot_height = 450
+stems = 4
+leaves = 12
+material = "hedge.leaf"
+pot = "porcelain"
+
 [[object]]
 kind = "rug"
 box = [3000, 3300, 5600, 7200]
 material = "carpet.rug"
-[[object]]
-kind = "chair"
-at = [5700, 6700]
-facing = "north"
-half = 320
+picture = "r6190-rug"   # the cream Persian of cams 0, 1, redrawn (texgen), its reds greyed to the art's
 
+[[object]]          # the red armchair at the desk (cams 0, 1): a carved honey frame, a
+kind = "chair"      # padded back and seat in bright red-orange velvet, open below
+style = "dining"
+at = [5600, 7350]
+facing = "north"
+half = 390
+seat = "velvet"
+material = "wood.gilt"
+seat_y = -560
+back = -1350
+leg = 70
+
+[[painting]]        # four small gilt-framed prints over the desk (cam 1)
+wall = "north"
+span = [4700, 5200]   # canvases: the gilt frame adds 110 each side
+y = [-3480, -3063]
+frame = "brass"
+picture = "r6190-print-a"
 [[painting]]
 wall = "north"
-span = [5000, 5600]
-y = [-3500, -3000]
+span = [5550, 6050]
+y = [-3480, -3063]
+frame = "brass"
+picture = "r6190-print-b"
 [[painting]]
 wall = "north"
-span = [5900, 6500]
-y = [-3500, -3000]
+span = [4730, 5170]
+y = [-2800, -2433]
+frame = "brass"
+picture = "r6190-print-c"
 [[painting]]
 wall = "north"
-span = [5200, 6000]
-y = [-2800, -2300]
+span = [4760, 5140]
+y = [-2150, -1833]
+frame = "brass"
+picture = "r6190-print-d"
+[[object]]          # two small cards pinned beside them (cam 1)
+kind = "box"
+box = [5640, 9106, 5810, 9126]
+top = -2550
+bottom = -2330
+material = "linen.paper"
+omit = ["north"]
+boxes = [[5900, 9106, 6050, 9126, -2480, -2280]]
 
 [[light]]
 at = [4300, -4600, 5600]
@@ -145,5 +363,5 @@ reach = 7000
 # Lights-off (dimmer) camera set over the same geometry: the runtime scales
 # the baked colours for these cameras (ratio of the originals' brightness).
 [shade]
-"2" = 0.17
-"3" = 0.13
+"2" = 0.008         # the runtime multiplies linear light before gamma: 0.17/0.13 read far brighter than RC1192/3
+"3" = 0.012         # (codex 2026-10-25: cam2 mean 23 vs source 5); these trial values match the near-black originals

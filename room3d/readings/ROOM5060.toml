@@ -5,15 +5,234 @@
 # drum stands in front of it. North wall: a white counter with a green-lit
 # glass display, a dark bench with a machine, a beige instrument box and the
 # black computer desk in the north-east corner with a blue chair. East wall:
-# a trolley of bottles beside a jut whose west face holds the double door
-# with the EXIT sign. South wall:
-# a long counter with a gas cylinder, and a thick wall jut further east.
+# a trolley of bottles. South wall: the double door with EXIT sign on the
+# north-facing end of the south jut, plus a long counter and gas cylinder.
 # The ceiling is high (cam0 shows wall far above the door). The visible walls stand a little outside the collision lines (floor picks
 # land ~500-800 beyond them), so the shell is widened accordingly.
 room = "ROOM5060"
 title = "Small laboratory"
 seed = 5060
 backdrop = [4, 5]  # cameras 4/5 are close-ups of the computer screen
+
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family in this
+# room's green-grey: lab-wall-green walls, big pale lab-tile-green floor tiles
+# (1400, thin dark grout drawn by the exemplar), both half way to the art's
+# green (build/texgen/green5060.py; the other half is the room's light).
+# Furniture: black enamel cabinets, counters, stands and desk; pale steel
+# drum, hood and caps; off-white plastic tube, monitor and tower; opal glass
+# canisters and jars; Codex's r1110 velvet chair seat. Pictures from the HD
+# art (build/texgen/room5060.py): the double door (cam 0), the lit bottle
+# fridge and the hazard-plated cabinet (cam 2; their feet patched), the
+# monitor face (cam 3). The EXIT lamp is a dark housing with a green lens.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: green-grey plaster, hairline cracks (cams 0-3)
+material = "concrete"
+texture = "lab-wall-green"
+tile = 3000
+gain = 0.62
+contrast = 0.8
+[[exemplar]]        # the ceiling, dark
+material = "concrete.ceiling"
+texture = "lab-wall-green"
+tile = 3000
+gain = 0.35
+contrast = 0.5
+[[exemplar]]        # the low skirting: dark
+material = "concrete.trim"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the floor: big pale grey tiles, thin dark grout (cams 0, 1, 3)
+material = "tiles.floor"
+texture = "lab-tile-green"
+tile = 2800
+gain = 0.62
+grout = { width = 14, color = [26, 32, 30], every = 1400, tones = 0.06 }
+[[exemplar]]        # dark enamelled steel: stands, cabinets, counters, desk, trolley (cams 0-3)
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "iron.cryo"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "iron.cryo_support"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "iron.desk"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "iron.trolley"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "iron.cabinet"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "steel.counter"
+texture = "black-enamel"
+tile = 800
+gain = 1.0
+[[exemplar]]
+material = "plastic.fridge"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]
+material = "steel.apparatus"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]        # the bench machine: dark grey enamel (cam 0)
+material = "enamel"
+texture = "black-enamel"
+tile = 800
+gain = 1.7
+[[exemplar]]        # the gas cylinder: dark green paint (cam 0, 1)
+material = "statue"
+texture = "black-enamel"
+tile = 800
+gain = 1.8
+[[exemplar]]        # pale smooth steel: drum, canister caps, display frame (cams 1, 2)
+material = "steel"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.25
+contrast = 0.25
+[[exemplar]]
+material = "steel.drum"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.25
+contrast = 0.25
+[[exemplar]]
+material = "steel.canister_cap"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.25
+contrast = 0.25
+[[exemplar]]
+material = "steel.display"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.25
+contrast = 0.25
+[[exemplar]]        # the white enamel hood and pendant shade (cams 1, 2)
+material = "steel.hood"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.35
+contrast = 0.2
+[[exemplar]]
+material = "plastic.lamp"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.35
+contrast = 0.2
+[[exemplar]]        # off-white plastic: the cryo tube, monitor, tower (cams 0, 1, 3)
+material = "plastic"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.4
+contrast = 0.15
+[[exemplar]]
+material = "plastic.monitor"
+texture = "lab-wall"
+tile = 1500
+gain = 1.4
+contrast = 0.15
+[[exemplar]]
+material = "steel.computer"
+texture = "lab-wall"
+tile = 1500
+gain = 1.4
+contrast = 0.15
+[[exemplar]]
+material = "steel.cryo"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.6
+contrast = 0.12
+[[exemplar]]        # the cryo control screen (cam 1)
+material = "paper.cryo_control"
+texture = "lab-wall-green"
+tile = 1500
+gain = 0.9
+contrast = 0.2
+[[exemplar]]        # pale lit green glass: canisters, jars, bottles (cams 1-3)
+material = "glass_dark"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.45
+contrast = 0.2
+[[exemplar]]
+material = "glass_dark.canister"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.45
+contrast = 0.2
+[[exemplar]]
+material = "glass_dark.jars"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.45
+contrast = 0.2
+[[exemplar]]
+material = "glass_dark.display"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.45
+contrast = 0.2
+[[exemplar]]
+material = "glass_dark.bottle"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.45
+contrast = 0.2
+[[exemplar]]        # cardboard boxes and the beige instrument box (cams 0, 2)
+material = "paper"
+texture = "linen-twill-greige"
+tile = 1200
+gain = 0.85
+[[exemplar]]        # the chair seat: blue (cam 3)
+material = "velvet"
+texture = "r1110-velvet-blue-v3"
+tile = 600
+gain = 0.7
+[[exemplar]]        # the cryo tube's end rings: bright steel (cams 0, 1)
+material = "steel.cryo_end"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.3
+contrast = 0.3
+[[exemplar]]        # door leaves behind their picture
+material = "double_door.lab"
+texture = "black-enamel"
+tile = 800
+gain = 1.3
+[[exemplar]]        # the display case's lit back: frosted white panel (cam 1)
+material = "glow.display"
+texture = "lab-lightbox-cool"   # new, build/texgen/lightbox5060.py
+tile = 1500
+gain = 1.0
+[[exemplar]]        # the EXIT lamp housing
+material = "steel.exit"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
 
 [shell]
 floor = 0
@@ -26,13 +245,34 @@ trim = "concrete.trim"
 cell = 800
 
 [materials]
-concrete = { color = [0.44, 0.52, 0.47], stains = 0.5, panels = 1 }
-"concrete.trim" = { color = [0.24, 0.28, 0.26], stains = 0.2 }
-"concrete.ceiling" = { color = [0.30, 0.34, 0.32], stains = 0.3 }
-"tiles.floor" = { color = [0.42, 0.46, 0.45], count = 2, grout = [0.24, 0.27, 0.26], grime = 0.5, tile = [2000, 2000] }
+"steel.counter" = [0.12,0.18,0.16]
+"iron.trolley" = [0.10,0.14,0.12]
+"glass_dark.bottle" = [0.15,0.25,0.19]
+"steel.hood" = [0.70,0.76,0.70]
+"paper.cryo_control" = [0.30,0.42,0.37]
+"iron.cryo_support" = [0.10,0.14,0.12]
+"glass_dark.jars" = [0.40,0.54,0.50]
+"steel.drum" = [0.52,0.58,0.56]
+"iron.desk" = [0.10,0.13,0.12]
+"glass_dark.canister" = [0.50,0.72,0.62]
+"steel.canister_cap" = [0.22,0.30,0.26]
+"steel.display" = [0.70,0.76,0.70]
+"steel.apparatus" = [0.24,0.32,0.28]
+"plastic.lamp" = [0.65,0.74,0.68]
+"plastic.monitor" = [0.60,0.65,0.60]
+"steel.computer" = [0.60,0.65,0.60]
+"iron.cryo" = [0.15,0.20,0.18]
+"steel.cryo" = [0.55,0.62,0.58]
+"plastic.fridge" = [0.18,0.22,0.20]
+"iron.cabinet" = [0.10,0.14,0.12]
+"steel.exit" = [0.15,0.18,0.17]
+"steel.cryo_end" = [0.75,0.78,0.76]
+"glow.green" = [0.35, 0.85, 0.60]
+concrete = [0.44, 0.52, 0.47]
+"concrete.trim" = [0.24, 0.28, 0.26]
+"concrete.ceiling" = [0.30, 0.34, 0.32]
+"tiles.floor" = [0.42, 0.46, 0.45]
 "double_door.lab" = [0.18, 0.22, 0.21]
-"books.fridge" = { color = [0.70, 0.62, 0.52], shelves = 5 }
-"stripes.hazard" = { color = [0.10, 0.10, 0.09], stripe = [0.75, 0.62, 0.12], count = 8 }
 iron = [0.10, 0.13, 0.12]
 steel = [0.52, 0.58, 0.56]
 plastic = [0.80, 0.82, 0.76]
@@ -41,154 +281,188 @@ velvet = [0.16, 0.24, 0.48]
 statue = [0.20, 0.32, 0.26]
 paper = [0.80, 0.72, 0.52]
 glass_dark = [0.40, 0.54, 0.50]
-tank = [0.55, 0.95, 0.75]
+"glass_dark.display" = [0.40,0.54,0.50]
+"glow.display" = [0.62,0.69,0.66]
 
 [lighting]
 ambient = [0.15, 0.18, 0.16]
 
 [[zone]]            # north part, out to the east wall
-box = [2500, 5778, 18000, 10600]
-floor_along = "x"
-[[zone]]            # south part, closed east by the jut that holds the door
-box = [2500, 3402, 15000, 5778]
+box = [2500, 3402, 18000, 10600]
 floor_along = "x"
 [[zone]]            # south bay west of the wall jut
 box = [2500, 2200, 12078, 3402]
 floor_along = "x"
 
-[[door]]            # double door with the EXIT sign, west face of the south-east jut
-wall = "east"
-line = 15000
-span = [3600, 5500]
-top = -3900
+[[door]]            # camera0 and door_set: north face of the south-east jut
+wall = "south"
+line = 3402
+span = [13600, 16850]
+top = -3600
 material = "double_door.lab"
 frame = "iron"
+art_picture = "gh-door-5060"   # cam 0: dark leaves with two lit windows, a bar handle
+[[object]]          # the EXIT lamp over the door (cam 0): a dark housing and its green lit lens
+kind = "box"
+box = [14850, 3402, 15740, 3452]
+top = -4450
+bottom = -4020
+material = "steel.exit"
+omit = []
 [[object]]
 kind = "box"
-box = [14930, 4250, 15000, 4850]
-top = -4500
-bottom = -4250
-material = "statue"
+box = [14920, 3452, 15670, 3472]
+top = -4400
+bottom = -4070
+material = "glow.green"
+omit = []
 
 # Cryo tube (collision block 3): dark stands and end rings, white tube.
 [[object]]
 kind = "box"
-box = [8352, 5450, 9200, 7150]
+box = [8352, 5575, 9200, 7275]
 top = -1000
-material = "iron"
+material = "iron.cryo_support"
 [[object]]
 kind = "box"
-box = [12300, 5450, 13140, 7150]
+box = [12300, 5650, 13140, 7350]
 top = -1000
-material = "iron"
+material = "iron.cryo_support"
 [[object]]
 kind = "box"
-box = [9200, 5750, 12300, 6850]
+box = [9200, 5900, 12300, 7000]
 top = -1100
-material = "iron"
+material = "iron.cryo_support"
 [[object]]          # the white tube itself, lying east-west
 kind = "pipe"
-from = [8352, -1850, 6300]
-to = [13140, -1850, 6300]
-radius = 820
-segments = 16
-material = "plastic"
-[[object]]          # dark collars near the ends
+from = [8352, -1700, 6425]
+to = [13140, -1631, 6508]
+radius = 620
+segments = 32
+material = "steel.cryo"
+[[object]]          # end caps retain their respective original-facing artwork
 kind = "pipe"
-from = [8800, -1850, 6300]
-to = [9100, -1850, 6300]
-radius = 920
-segments = 16
-material = "iron"
+from = [8344,-1700,6425]    # the silver end ring, proud of the tube's capped end
+to = [8350,-1700,6425]
+radius = 620
+segments = 32
+material = "steel.cryo_end"
 [[object]]
 kind = "pipe"
-from = [12400, -1850, 6300]
-to = [12700, -1850, 6300]
-radius = 920
-segments = 16
-material = "iron"
-[[object]]          # lit window along the tube's top
-kind = "box"
-box = [9200, 6050, 12300, 6550]
-top = -2690
-bottom = -2660
-material = "glow"
-
+from = [13142,-1631,6508]
+to = [13148,-1631,6508]
+radius = 620
+segments = 32
+material = "steel.cryo_end"
+[[object]]          # dark collars near the ends
+kind = "pipe"
+from = [8800, -1694, 6433]
+to = [9100, -1689, 6438]
+radius = 680
+segments = 32
+material = "iron.cryo"
+[[object]]
+kind = "pipe"
+from = [12400, -1642, 6495]
+to = [12700, -1637, 6500]
+radius = 680
+segments = 32
+material = "iron.cryo"
 # West wall.
 [[object]]          # lit bottle fridge
-kind = "bookcase"
-box = [2500, 3300, 3300, 4600]
-top = -2200
-front = "east"
-material = "plastic"
-books = "books.fridge"
+kind = "box"
+box = [2500, 2800, 3300, 4600]
+top = -3800
+material = "plastic.fridge"
+omit = ["bottom"]
+art_faces = ["east"]
+picture = "gh-fridge-5060"   # cam 2: lit shelves of bottles and boxes behind glass
 [[object]]          # tall dark cabinet with a hazard plate
 kind = "box"
 box = [2500, 4600, 3400, 6300]
-top = -3000
-material = "iron"
-[[object]]
-kind = "box"
-box = [3400, 5100, 3420, 5800]
-top = -2000
-bottom = -1600
-material = "stripes.hazard"
+top = -4800
+material = "iron.cabinet"
+omit = ["bottom"]
+art_faces = ["east"]
+picture = "gh-cabinet-5060"   # cam 2: louvred door, the hazard plate, a control box above
 [[object]]          # dark counter under the hood
 kind = "box"
 box = [2500, 6400, 3300, 10000]
-top = -1100
+top = -2100
 material = "iron"
 [[object]]
 kind = "cylinder"
 at = [2950, 6900]
 radius = 260
-top = -1650
-bottom = -1100
-material = "glass_dark"
-segments = 10
+top = -2800
+bottom = -2100
+material = "glass_dark.jars"
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [2950, 7700]
 radius = 260
-top = -1650
-bottom = -1100
-material = "glass_dark"
-segments = 10
+top = -2800
+bottom = -2100
+material = "glass_dark.jars"
+segments = 16
 [[object]]          # cardboard boxes on the counter
 kind = "box"
 box = [2600, 8600, 3200, 9700]
-top = -1600
-bottom = -1100
+top = -2900
+bottom = -2100
 material = "paper"
+omit = []
 [[object]]          # round white hood over the counter
 kind = "cylinder"
-at = [3000, 8100]
+at = [3610, 8100]    # clear of the west wall (radius 1100)
+group = "counter_hood"
 radius = 1100
-top = -4200
-bottom = -3300
-material = "plastic"
+top = -5200
+bottom = -4300
+material = "steel.hood"
 segments = 16
 [[object]]          # steel drum with its lid (collision circle 7)
 kind = "cylinder"
-at = [5600, 8150]
+at = [5369, 8175]
 radius = 600
-top = -1000
-material = "steel"
-segments = 14
-hoops = [-900, -300]
+top = -1100
+material = "steel.drum"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [5369,8175]
+radius = 850
+top = -1400
+bottom = -1100
+material = "steel.drum"
+segments = 32
 
-# North wall.
-[[object]]          # white counter with the green-lit glass display
-kind = "box"
-box = [5000, 9700, 9800, 10600]
-top = -1000
-material = "plastic"
+# The canisters stand inside the display, north of the room zone's edge at
+# z 10600 (moved 290 along their camera-1 rays' depth from the measured 10600).
+# North wall display: matched neck1 camera1(240,94)/camera2(303,135)
+# intersects at[5513,-2931,10609]. Other necks are camera1 rays atZ10600.
+[[zone]]            # the display's floor, meeting the room's at z 10600 (overlapping it, the shell
+box = [2500,10600,9800,11200]   # walled the display's front off at z 10188: Codex's ROOM5060 #583)
+floor_along = "x"
 [[object]]
 kind = "box"
-box = [5200, 10000, 9600, 10600]
-top = -2700
-bottom = -1000
-material = "tank"
+box = [2500,10000,9800,11200]
+top = -1000
+material = "steel.display"
+[[object]]
+kind = "panel"
+corners = [[2500,-4200,11180],[2500,-1000,11180],[9800,-1000,11180],[9800,-4200,11180]]
+thickness = 10
+material = "glow.display"   # the case's back is lit white behind the canisters (cam 1)
+[[object]]
+kind = "box"
+box = [2500,10000,9800,11200]
+top = -4300
+bottom = -4200
+material = "steel.display"
+omit = []
+group = "display_roof"
 [[object]]          # dark bench with a machine (collision block 5)
 kind = "box"
 box = [10134, 9612, 13122, 10600]
@@ -196,87 +470,143 @@ top = -1000
 material = "iron"
 [[object]]
 kind = "box"
-box = [11000, 9800, 12300, 10500]
+box = [12300, 9700, 13500, 10500]
 top = -1900
 bottom = -1000
 material = "enamel"
+omit = []
 [[object]]          # beige instrument box (collision block 2)
 kind = "box"
 box = [13800, 9300, 15400, 10600]
 top = -1300
 material = "paper"
-[[object]]          # black computer desk in the north-east corner (block 4)
+[[object]]          # black computer desk: camera3 front rays, block4 also includes chair
 kind = "table"
-box = [15400, 8000, 18000, 10600]
+box = [17200, 7200, 18000, 9900]
 top = -950
 thickness = 80
-material = "iron"
+material = "iron.desk"
 [[object]]          # monitor and tower
 kind = "box"
-box = [17300, 8300, 17800, 9000]
-top = -1650
-bottom = -950
-material = "plastic"
+box = [17300, 8170, 17800, 8900]
+top = -2800
+bottom = -1600
+material = "plastic.monitor"
+omit = []
+art_faces = ["west"]
+picture = "gh-monitor-5060"   # cam 3: the beige monitor's face
 [[object]]
 kind = "box"
-box = [17300, 9200, 17900, 9800]
-top = -1550
+box = [17300, 7450, 17900, 8050]
+top = -1950         # the art's tower stands about as tall as the monitor (cam 3)
 bottom = -950
-material = "plastic"
+material = "steel.computer"
+omit = []
 [[object]]
 kind = "chair"
-at = [16300, 8700]
+at = [16600, 8700]
 facing = "west"
 seat = "velvet"
 material = "iron"
 
+# Original camera0: the two upright tubes above the north bench instrument.
+[[object]]
+kind = "cylinder"
+at = [12530,10000]
+radius = 180
+top = -3110
+bottom = -1800
+material = "steel.apparatus"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [13180,10000]
+radius = 140
+top = -2800
+bottom = -1800
+material = "steel.apparatus"
+segments = 16
+
 # East wall: trolley of bottles (block 6).
 [[object]]
 kind = "table"
-box = [16812, 5900, 17900, 7400]
+box = [17500, 5400, 18000, 6900]
 top = -1000
 thickness = 60
-material = "steel"
+material = "iron.trolley"
 [[object]]
 kind = "cylinder"
-at = [17300, 6300]
+at = [17700, 5830]
 radius = 160
 top = -1500
 bottom = -1000
-material = "drum"
-segments = 8
+material = "glass_dark.bottle"
+segments = 16
 [[object]]
 kind = "cylinder"
-at = [17300, 6900]
+at = [17700, 6530]
 radius = 160
 top = -1500
 bottom = -1000
-material = "velvet"
-segments = 8
+material = "glass_dark.bottle"
+segments = 16
+
+[[object]]
+kind = "cylinder"
+at = [17700, 5830]
+radius = 60
+top = -1750
+bottom = -1500
+material = "glass_dark.bottle"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [17700, 6530]
+radius = 60
+top = -1800
+bottom = -1500
+material = "glass_dark.bottle"
+segments = 16
 
 # South wall: long counter and a gas cylinder.
 [[object]]
 kind = "box"
-box = [3300, 2200, 12078, 2900]
-top = -1000
-material = "steel"
+box = [3300, 2200, 10034, 2900]
+top = -1725
+material = "steel.counter"
+group = "south_counter"
 [[object]]
 kind = "cylinder"
-at = [11600, 3100]
+at = [11200, 2400]
 radius = 300
 top = -1900
 material = "statue"
-segments = 10
-hoops = [-1500, -1400]
+segments = 16
 
-[[object]]          # hanging lamp over the tube
+[[object]]          # pendant ray-fit from original camera1, above the west aisle
 kind = "cylinder"
-at = [11000, 6300]
-radius = 500
-top = -3300
-bottom = -3150
-material = "glow"
-segments = 12
+at = [7900, 8150]
+group = "pendant"
+radius = 650
+top = -5200
+bottom = -5000
+material = "plastic.lamp"
+segments = 16
+[[object]]
+kind = "pipe"
+segments = 16
+from = [7900,-6500,8150]
+to = [7900,-5200,8150]
+group = "pendant"
+radius = 25
+material = "iron"
+[[object]]          # monitor pedestal between the measured screen and desk
+kind = "box"
+box = [17400,8440,17600,8640]
+top = -1600
+bottom = -950
+material = "plastic"
+omit = []
 
 [[light]]
 at = [11000, -3000, 6300]
@@ -293,3 +623,117 @@ at = [7400, -1800, 9600]
 color = [0.55, 1.0, 0.75]
 strength = 0.3
 reach = 3000
+
+[[hide]]          # original overhead camera2 omits this foreground pendant;
+                   # retaining it in projection depth hid the cabinet/counter art
+camera = 2
+groups = ["pendant", "display_roof"]
+
+[[object]]
+kind = "cylinder"
+at = [3111,10890]
+radius = 250
+top = -3104
+bottom = -1000
+material = "glass_dark.canister"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [3111,10890]
+radius = 280
+top = -3184
+bottom = -3024
+material = "steel.canister_cap"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [3111,10890]
+radius = 120
+top = -3504
+bottom = -3184
+material = "steel.canister_cap"
+segments = 20
+
+[[object]]
+kind = "cylinder"
+at = [5564,10890]
+radius = 250
+top = -2933
+bottom = -1000
+material = "glass_dark.canister"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [5564,10890]
+radius = 280
+top = -3013
+bottom = -2853
+material = "steel.canister_cap"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [5564,10890]
+radius = 120
+top = -3333
+bottom = -3013
+material = "steel.canister_cap"
+segments = 20
+
+[[object]]
+kind = "cylinder"
+at = [7045,10890]
+radius = 250
+top = -2893
+bottom = -1000
+material = "glass_dark.canister"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [7045,10890]
+radius = 280
+top = -2973
+bottom = -2813
+material = "steel.canister_cap"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [7045,10890]
+radius = 120
+top = -3293
+bottom = -2973
+material = "steel.canister_cap"
+segments = 20
+
+# LCD square fitted from camera1 corners and the two vanishing directions.
+[[object]]
+kind = "panel"
+corners = [[10975.66543105,-2037.30970620,7472.68828398],[11086.94559268,-1876.49996907,7698.58823551],[11017.62047650,-1631.73855040,7520.16658578],[10906.34031488,-1792.54828752,7294.26663425]]
+thickness = 35
+material = "paper.cryo_control"
+
+[[hide]]
+camera = 1
+groups = ["counter_hood"]
+[[object]]          # short support from the tube's north side to its LCD
+kind = "pipe"
+from = [11000,-1800,7100]
+to = [11000,-1800,7500]
+radius = 25
+segments = 16
+material = "iron.cryo_support"
+
+[[hide]]
+camera = 1
+groups = ["south_counter"]
+
+# Foreground counter is already in both original long fixed-camera backgrounds.
+[[hide]]
+camera = 0
+groups = ["south_counter"]
+
+[[hide]]
+camera = 2
+groups = ["south_counter"]
+[[hide]]
+camera = 3
+groups = ["south_counter"]

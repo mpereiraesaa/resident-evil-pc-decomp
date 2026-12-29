@@ -3,6 +3,25 @@
 // Adapted from Ghidra decompilation
 #include "Globals.h"
 #include "../system/AssetPath.h"
+#include "Profile.h"
+#include <cmath>
+extern bool ModernCamera_Enabled(void);   // ModernCamera.cpp
+extern char g_testShotName[64];
+extern bool ModernPresentation_VisibleBand(float* top, float* height);   // Rendering.cpp
+
+// Port-only context snapshot on the platform main_loop caller stack.
+static ProfileTickContext MainLoopProfileContext()
+{
+    ProfileTickContext c;
+    c.stage=(unsigned)g_stageId+1;c.room=g_roomId;c.stateFlags=g_main_state_flags;
+    c.gameActive=g_bGameActive!=0;
+    const unsigned blocked=MSF_ROOM_TRANSITION|MSF_DOOR_TRANSITION|MSF_MENU_ACTIVE|
+        MSF_SCREEN_STANDALONE|MSF_PLAYER_DEAD|MSF_CAMERA_LOCK|MSF_FMV_REQUEST;
+    c.stableRoom=c.gameActive && !(c.stateFlags&blocked) && !g_isPaused &&
+        (g_message_flags&1)!=0 && g_playerEntity.animationId!=8;
+    c.namedCapture=g_testShotName[0]!=0;
+    return c;
+}
 
 // 0x00470750 - declared in SpriteRenderer.h; the signature must match that
 // definition exactly (see the stub-overload note on display_room_camera_bg).
@@ -24,6 +43,8 @@ static int g_fading_007d9048;       // 0x007d9048
 static int g_fading_007d904c;       // 0x007d904c
 int g_MaxHealthDisplayFlag;  // 0x00d227c0 (also written by the effect system)
 RectDrawDesc g_FadingRect = { 0x60000000, -160, -120, 320, 240, 0, 0, 0 };  // 0x004ba720
+extern bool ModernCamera_Active(void);     // ModernCamera.cpp
+extern bool ModernCamera_Cutscene(void);
 static RectDrawDesc g_LetterboxBarTop    = { 0x60000000, -164, -130, 328,  38, 0, 0, 0 };  // 0x004ba730
 static RectDrawDesc g_LetterboxBarBottom = { 0x60000000, -164,   92, 328,  38, 0, 0, 0 };  // 0x004ba740
 
@@ -33,6 +54,8 @@ static RectDrawDesc g_LetterboxBarBottom = { 0x60000000, -164,   92, 328,  38, 0
 // ============================================================================
 int main_loop(void)
 {
+    ProfileTickSample tickProfile;
+    if (Profile_Enabled()) Profile_TickBegin(tickProfile,MainLoopProfileContext());
     SetFrameRateMode(g_bGameActive != 0);
 
     // 0x00428ed1: Initialize game on first run
@@ -342,13 +365,28 @@ _fade_done:
     }
 
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE)) == 0) {
-        if (g_spriteAnimIntensity != 0) {
+        // Port addition: the armour room (2:05, 7:05) keeps the bars up for the
+        // whole visit. Over its fixed cameras that is a mood; under the follow
+        // camera they hide the player from the shoulders down, so there they
+        // are left to the scenes.
+        const bool freePlay = ModernCamera_Active() && !ModernCamera_Cutscene();
+        if (g_spriteAnimIntensity != 0 && !freePlay) {
+            // Port addition: the modern camera presents the middle of the
+            // 4:3 frame; the authored bars sit in the cropped rows and
+            // vanished with it. Draw them along the picture's visible edges.
+            RectDrawDesc top = g_LetterboxBarTop, bottom = g_LetterboxBarBottom;
+            float bandTop, bandHeight;
+            if (ModernPresentation_VisibleBand(&bandTop, &bandHeight)) {
+                const int bar = (int)lroundf(38.0f * bandHeight / 240.0f);
+                top.y = (short)lroundf(bandTop - 120.0f); top.h = (short)bar;
+                bottom.y = (short)lroundf(bandTop + bandHeight - (float)bar - 120.0f); bottom.h = (short)bar;
+            }
             if ((g_stageId == STAGE_LABORATORY) && (g_roomId == ROOM_MAIN_LAB) && (g_roomCameraId == 5)) {
-                draw_rect(&g_LetterboxBarTop, 0, 0);
-                draw_rect(&g_LetterboxBarBottom, 0, 0);
+                draw_rect(&top, 0, 0);
+                draw_rect(&bottom, 0, 0);
             } else {
-                draw_rect(&g_LetterboxBarTop, 0x28, 0);
-                draw_rect(&g_LetterboxBarBottom, 0x28, 0);
+                draw_rect(&top, 0x28, 0);
+                draw_rect(&bottom, 0x28, 0);
             }
         }
 
@@ -359,6 +397,15 @@ _fade_done:
             g_FadingRect.r = g_SpecialR1 & lightMask;
             g_FadingRect.g = g_SpecialG1 & lightMask;
             g_FadingRect.b = lightMask & g_SpecialB1;
+
+            // Port addition: mode 3 is the PlayStation's quarter-strength add,
+            // which the PC build draws as a full veil (the control room's alarm
+            // lamp, over half opaque). A 3D view keeps the pulse, not the veil.
+            if (g_SpecialRoomLightR == 3 && ModernCamera_Enabled()) {
+                g_FadingRect.r /= 3;
+                g_FadingRect.g /= 3;
+                g_FadingRect.b /= 3;
+            }
 
             // Stage 3, Room 5, Camera 3: double color components
             if ((g_stageId == STAGE_COURTYARD) && (g_roomId == ROOM_FOUNTAIN) && (g_roomCameraId == 3)) {
@@ -424,7 +471,12 @@ _fade_done:
     }
 
     // 0x00429dc0: Screen state flags
-    if ((g_main_state_flags & MSF_SCREEN_STANDALONE) != 0) {
+    // Port addition: an in-game menu (inventory, item box, pickup prompt)
+    // owns the frame for as long as its task is alive, whatever the screen
+    // mode says. A rebuild frame under it re-centres the 2D origin (the
+    // panel lands half a screen to the lower right) and redraws the room's
+    // background and sprites behind it.
+    if ((g_main_state_flags & (MSF_SCREEN_STANDALONE | MSF_MENU_ACTIVE)) != 0) {
         g_window_rect.w = 320;
         g_window_rect.textureId = 0;
         g_window_rect.r = g_spriteAnimR;
@@ -490,9 +542,12 @@ _post:
     }
 
     // 0x0042a0d0: Frame timing + present governor
+    if (Profile_Enabled()) Profile_TickBeforeGovernor(tickProfile,MainLoopProfileContext());
     FrameRateGovernor();
+    if (Profile_Enabled()) Profile_TickAfterGovernor(tickProfile,MainLoopProfileContext());
     g_gameTimerSnapshot = Game_timer;
     DAT_004d46d4 = Game_timer;
 
+    if (Profile_Enabled()) Profile_TickEnd(tickProfile,MainLoopProfileContext());
     return 1;
 }

@@ -1,0 +1,11 @@
+# Armor room: authored fixture/window sources from its room reading. The one
+# chandelier hangs in the middle of a 14700-long room; it has to reach the
+# doors and the crest's case at the ends, which the art shows readable.
+inherit = "_MANSION"
+source = "ROOM2050"
+ambient = [0.026, 0.029, 0.025]
+fixture_min_reach = 15000
+tint = [1.0, 0.95, 0.84]
+
+[kind.chandelier]
+fixture_intensity = 3.4

@@ -10,6 +10,89 @@ title = "Small study"
 seed = 7180
 backdrop = [2]
 
+# Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the
+# originals (cams 0, 1) are the reference; camera 2 (the aerial view)
+# keeps its background. Reused: stained-grey-plaster (the grey stained
+# dado, and the pale frame lines darker), mahogany (the dark upper panels,
+# trim, beams, bookcase, table), frieze-scroll-70c0 (the ornamental frieze,
+# dimmed), dining-marble-grey (the dark slate floor tiles, grouted),
+# stained-ceiling-grey (the pale ceiling), night-glass, books-mansion,
+# door-walnut-4p-v4-dark.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # the dado: pale grey stained plaster (cams 0, 1)
+material = "plaster"
+texture = "stained-grey-plaster"
+tile = 2000
+gain = 0.7
+[[exemplar]]        # the upper walls: dark wood panels
+material = "panel.dark"
+texture = "mahogany"
+tile = 1200
+gain = 0.25
+[[exemplar]]        # their pale frame lines
+material = "plaster.frame"
+texture = "stained-grey-plaster"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the ornamental frieze along x
+material = "plaster.frieze"
+texture = "frieze-scroll-70c0"
+tile = [4000, 1000]
+side = 500
+uv_origin = [0, -4300, 0]
+uv_axes = "xy"
+uv_period = [1600, 400]
+gain = 0.35
+[[exemplar]]        # along z
+material = "plaster.frieze.z"
+texture = "frieze-scroll-70c0"
+tile = [4000, 1000]
+side = 500
+uv_origin = [0, -4300, 0]
+uv_axes = "zy"
+uv_period = [1600, 400]
+gain = 0.35
+[[exemplar]]        # the pale ceiling between dark beams
+material = "plaster.ceiling"
+texture = "stained-ceiling-grey"
+tile = 3000
+gain = 1.6
+[[exemplar]]        # dark slate floor tiles
+material = "stone.floor"
+texture = "dining-marble-grey"
+tile = 2800
+gain = 0.28         # grey slate as RC2180 shows (0.2 read near-black under the native lighting, codex 14:17Z)
+contrast = 0.6
+grout = { width = 14, color = [16, 16, 16], every = 1400 }
+[[exemplar]]
+material = "wood"
+texture = "mahogany"
+tile = 1200
+gain = 0.45
+[[exemplar]]
+material = "books"
+texture = "books-mansion"
+tile = [1600, 400]
+gain = 0.8
+[[exemplar]]        # the fitting's frosted shades
+material = "glass.lamp"
+texture = "opal-glass"
+tile = 400
+gain = 0.45         # dim frosted shades: the fitting reads dark in cam 1
+[[exemplar]]
+material = "night"
+texture = "night-glass-teal"   # night-glass toned blue-green (texgen/tone.py 0.10,0.24,0.26 0.8)
+tile = 1200
+gain = 1.6          # a visible blue-green night outside, as RC2181 shows
+[[exemplar]]
+material = "door"
+texture = "mahogany"
+tile = 1200
+gain = 0.6
+
 [shell]
 floor = 0
 ceiling = -4300
@@ -25,50 +108,70 @@ cornice = 350
 cell = 600
 
 [materials]
-plaster = { color = [0.40, 0.40, 0.38], stains = 0.6 }
+plaster = [0.40, 0.40, 0.38]
+"plaster.frame" = [0.40, 0.40, 0.38]
+"plaster.frieze" = [0.20, 0.18, 0.16]
+"plaster.frieze.z" = [0.20, 0.18, 0.16]
+books = [0.20, 0.12, 0.08]
 "plaster.ceiling" = [0.56, 0.56, 0.54]
-"panel.dark" = { color = [0.16, 0.12, 0.10], tile = [1500, 1500] }
-"stone.floor" = { color = [0.20, 0.21, 0.21], tile = [1400, 1400] }
+"panel.dark" = [0.16, 0.12, 0.10]
+"stone.floor" = [0.20, 0.21, 0.21]
 wood = [0.20, 0.12, 0.08]
 door = [0.30, 0.17, 0.09]
 night = [0.12, 0.20, 0.22]
+"glass.lamp" = [0.85, 0.85, 0.82]
 
 [lighting]
 ambient = [0.14, 0.14, 0.14]
 
 [[zone]]
 box = [1926, 2034, 5886, 8982]
+wall_materials = { south = "plaster" }   # the door wall is pale plaster to the frieze (cam 0)
 [[zone]]
 box = [5886, 2664, 8820, 8982]
+wall_materials = { south = "plaster" }
 
 [[beam]]
 box = [1926, 4200, 8820, 4500]
 top = -4300
+material = "wood"
 [[beam]]
 box = [1926, 6800, 8820, 7100]
 top = -4300
+material = "wood"
 
-[[door]]
+[[door]]            # the south door (cam 0): a dark four-panel leaf, brass knob
 wall = "south"
 span = [4550, 5550]
 top = -3000
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.935, 0.535]] }
+picture_mirror = true
 
-[[window]]
+[[window]]          # cast from cam 1's glass corners: x 3380-7470, sill -1780, up to the frieze
 kind = "rect"
 wall = "north"
-at = 4900
-half = 1300
-sill = -1500
-height = 2000
+at = 5425
+half = 2045
+sill = -1780
+height = 2120
 panes = 3
 glass = "night"
+frame = "wood"
 
 [[object]]          # tall bookcase east of the door, against the wall jog
 kind = "bookcase"
 box = [5950, 2664, 7250, 3130]
 top = -2300
 front = "north"
+material = "wood"
+books = "books"
 [[object]]          # small stand with an ornament
 kind = "box"
 box = [7300, 2664, 7600, 3200]
@@ -79,14 +182,49 @@ kind = "table_round"
 at = [5382, 5454]
 radius = 650
 top = -950
+material = "wood"
 
-[[light]]
-at = [4900, -2200, 8200]
+
+# The upper walls' framed dark panels (pale frame lines, cams 0, 1) and the
+# ornamental frieze band under the cornice.
+[[object]]          # pale frame lines round the dark panels
+kind = "box"
+box = [1926, 2184, 1936, 3167]
+top = -3800
+bottom = -3755
+material = "plaster.frame"
+boxes = [[1926, 2184, 1936, 3167, -1995, -1950], [1926, 2184, 1936, 2229, -3755, -1995], [1926, 3122, 1936, 3167, -3755, -1995], [1926, 3317, 1936, 4300, -3800, -3755], [1926, 3317, 1936, 4300, -1995, -1950], [1926, 3317, 1936, 3362, -3755, -1995], [1926, 4255, 1936, 4300, -3755, -1995], [1926, 4450, 1936, 5433, -3800, -3755], [1926, 4450, 1936, 5433, -1995, -1950], [1926, 4450, 1936, 4495, -3755, -1995], [1926, 5388, 1936, 5433, -3755, -1995], [1926, 5583, 1936, 6566, -3800, -3755], [1926, 5583, 1936, 6566, -1995, -1950], [1926, 5583, 1936, 5628, -3755, -1995], [1926, 6521, 1936, 6566, -3755, -1995], [1926, 6716, 1936, 7699, -3800, -3755], [1926, 6716, 1936, 7699, -1995, -1950], [1926, 6716, 1936, 6761, -3755, -1995], [1926, 7654, 1936, 7699, -3755, -1995], [1926, 7849, 1936, 8832, -3800, -3755], [1926, 7849, 1936, 8832, -1995, -1950], [1926, 7849, 1936, 7894, -3755, -1995], [1926, 8787, 1936, 8832, -3755, -1995], [8810, 2814, 8820, 3898, -3800, -3755], [8810, 2814, 8820, 3898, -1995, -1950], [8810, 2814, 8820, 2859, -3755, -1995], [8810, 3853, 8820, 3898, -3755, -1995], [8810, 4048, 8820, 5131, -3800, -3755], [8810, 4048, 8820, 5131, -1995, -1950], [8810, 4048, 8820, 4093, -3755, -1995], [8810, 5086, 8820, 5131, -3755, -1995], [8810, 5281, 8820, 6365, -3800, -3755], [8810, 5281, 8820, 6365, -1995, -1950], [8810, 5281, 8820, 5326, -3755, -1995], [8810, 6320, 8820, 6365, -3755, -1995], [8810, 6515, 8820, 7598, -3800, -3755], [8810, 6515, 8820, 7598, -1995, -1950], [8810, 6515, 8820, 6560, -3755, -1995], [8810, 7553, 8820, 7598, -3755, -1995], [8810, 7748, 8820, 8832, -3800, -3755], [8810, 7748, 8820, 8832, -1995, -1950], [8810, 7748, 8820, 7793, -3755, -1995], [8810, 8787, 8820, 8832, -3755, -1995], [2076, 8972, 3180, 8982, -3800, -3755], [2076, 8972, 3180, 8982, -1995, -1950], [2076, 8972, 2121, 8982, -3755, -1995], [3135, 8972, 3180, 8982, -3755, -1995], [7670, 8972, 8670, 8982, -3800, -3755], [7670, 8972, 8670, 8982, -1995, -1950], [7670, 8972, 7715, 8982, -3755, -1995], [8625, 8972, 8670, 8982, -3755, -1995]]
+[[object]]          # the frieze band on the north and south walls
+kind = "box"
+box = [1926, 8970, 8820, 8982]
+top = -4300
+bottom = -3900
+material = "plaster.frieze"
+boxes = [[1926, 2034, 5886, 2046, -4300, -3900], [5886, 2664, 8820, 2676, -4300, -3900]]
+[[object]]          # the frieze band on the west and east walls
+kind = "box"
+box = [1926, 2034, 1938, 8982]
+top = -4300
+bottom = -3900
+material = "plaster.frieze.z"
+boxes = [[8808, 2664, 8820, 8982, -4300, -3900]]
+
+[[chandelier]]       # the small dark ceiling fitting between the beams (cam 1, cast at x 5162 z 5720)
+style = "candle"
+at = [5162, 5720]
+y = -3800
+radius = 220
+arms = 3
+shades = true
+material = "wood"
+wax = "glass.lamp"
+glass = "glass.lamp"   # non-emissive: the default "shade" self-lights, and the source shows the fitting dark (codex 14:12Z)
+ceiling = -4300
+strength = 0.22
+reach = 5000
+
+[[light]]           # moonlight through the window
+at = [5425, -2800, 8200]
 color = [0.70, 0.80, 0.95]
 strength = 0.25
-reach = 5000
-[[light]]
-at = [5000, -3800, 5000]
-color = [1.0, 0.92, 0.78]
-strength = 0.22
 reach = 5000

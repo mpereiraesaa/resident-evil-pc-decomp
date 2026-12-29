@@ -7,11 +7,84 @@
 # floor-level wall lamps. Visible walls (floor picks along the skirtings) sit
 # a few hundred units off the collision blocks. Cam 3 is the cell-door
 # close-up (cam 2 picks put the door ~1000 further east than cam 3's; the
-# span leans to cam 3): the door is a flat steel door, the barred window and keypad are
-# approximated with bands.
+# span leans to cam 3).
 room = "ROOM50B0"
 title = "Cell entry"
 seed = 5110
+
+# Materials first (build/qa-kit/GAME_GOAL.md): the dark blue-green streaked
+# plaster of the B3 passages (lab-wall-teal, darker here), grey concrete floor
+# with dark cracks (lab-floor-cool), a black ceiling, an olive-black skirting,
+# pale steel pipes. Pictures (build/texgen/room50b0.py): the cell door from
+# the close-up cam 3, the X-braced gate (cams 0, 1), the sign plate drawn
+# (the HD pack's is Spanish, the USA original's unreadable).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls: dark blue-green plaster, streaked (cams 0-3)
+material = "concrete"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.30
+contrast = 0.9
+[[exemplar]]        # the floor: grey concrete, dark cracks (cams 0-2)
+material = "concrete.floor"
+texture = "lab-floor-cool"
+tile = 3000
+gain = 0.52
+contrast = 1.0
+[[exemplar]]        # the ceiling, black
+material = "concrete.ceiling"
+texture = "lab-wall-teal"
+tile = 3000
+gain = 0.08
+[[exemplar]]        # skirting: olive-black enamel
+material = "iron.skirt"
+texture = "black-enamel"
+tile = 800
+gain = 1.6
+[[exemplar]]
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the pale steel pipes (cams 0, 1)
+material = "steel.pipe"
+texture = "lab-wall"
+tile = 1500
+gain = 1.1
+contrast = 0.3
+[[exemplar]]
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.8
+[[exemplar]]        # the alarm box and extinguisher: red enamel
+material = "enamel.red"
+texture = "velvet-crimson"
+tile = 800
+gain = 1.0
+[[exemplar]]        # the beacon's housing: orange (cams 0, 1)
+material = "enamel.amber"
+texture = "brass-plain-warm"
+tile = 800
+gain = 1.1
+[[exemplar]]        # behind the door pictures
+material = "door.cell"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.4
+[[exemplar]]
+material = "double_door.gate"
+texture = "black-enamel"
+tile = 800
+gain = 1.0
+[[exemplar]]
+material = "paper.plate"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
 
 [shell]
 floor = 0
@@ -19,14 +92,15 @@ ceiling = -4200
 floor_material = "concrete.floor"
 wall_material = "concrete"
 ceiling_material = "concrete.ceiling"
+cornice = 0
 skirting = 160
 trim = "iron.skirt"
 cell = 800
 
 [materials]
-concrete = { color = [0.24, 0.28, 0.31], stains = 0.6 }
-"concrete.floor" = { color = [0.32, 0.36, 0.38], stains = 0.4 }
-"concrete.ceiling" = { color = [0.08, 0.09, 0.10], stains = 0.2 }
+concrete = [0.24, 0.28, 0.31]
+"concrete.floor" = { color = [0.32, 0.36, 0.38], surface = [0.2, 0.0, 0.02, 0] }   # wet, reflective (RC50B0-2; Codex: brighter and more reflective)
+"concrete.ceiling" = [0.08, 0.09, 0.10]
 "door.cell" = [0.22, 0.22, 0.23]
 "double_door.gate" = [0.14, 0.15, 0.17]
 steel = [0.42, 0.44, 0.46]
@@ -37,6 +111,7 @@ wood = [0.42, 0.44, 0.46]
 "enamel.amber" = [0.95, 0.55, 0.10]
 "paper.plate" = [0.55, 0.56, 0.56]
 "steel.pipe" = [0.70, 0.72, 0.74]
+"glow.amber" = [0.95, 0.55, 0.15]
 
 [lighting]
 ambient = [0.10, 0.11, 0.13]
@@ -53,35 +128,41 @@ span = [2300, 4600]
 top = -3200
 material = "double_door.gate"
 frame = "iron"
+art_picture = "gh-gate-50b0"   # cams 0, 1: X-braced iron leaves
 [[door]]            # cell door, south wall of the passage
 wall = "south"
 span = [9600, 11300]
 top = -3300
 material = "door.cell"
 frame = "iron"
+art_picture = "gh-celldoor-50b0"   # cam 3: barred window, keypad, handle
 
-[[object]]          # barred window in the cell door
+[[object]]          # sign plate west of the cell door (cams 2, 3)
 kind = "box"
-box = [9950, 14700, 10950, 14790]
-top = -2900
-bottom = -2300
-material = "iron"
-[[object]]          # sign plate west of the cell door
-kind = "wall_band"
-wall = "south"
-span = [8850, 9350]
-y = [-2000, -1600]
+box = [8850, 14700, 9350, 14740]
+top = -2000
+bottom = -1600
 material = "paper.plate"
-rail = false
-[[object]]          # red alarm box on the north wall of the passage
-kind = "wall_band"
-wall = "north"
-span = [6600, 7000]
-y = [-2300, -1800]
+omit = []
+art_faces = ["north"]
+picture = "gh-plate-50b0"
+[[object]]          # alarm box on the north wall of the passage (cam 2): a tan housing, a red button
+kind = "box"
+box = [6550, 19380, 7050, 19500]
+top = -2350
+bottom = -1750
+material = "enamel.amber"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [6800, -2050, 19380]
+to = [6800, -2050, 19250]
+radius = 110
 material = "enamel.red"
-rail = false
 [[object]]          # extinguisher below it
 kind = "cylinder"
+segments = 16
 at = [6800, 19350]
 radius = 110
 top = -800
@@ -93,40 +174,88 @@ box = [13650, 16900, 13950, 17400]
 top = -3400
 bottom = -3000
 material = "steel"
-[[object]]          # amber beacon high on the west wall
-kind = "cylinder"
-at = [2000, 8500]
-radius = 180
-top = -3700
-bottom = -3300
+omit = []
+[[object]]          # amber beacon high on the west wall (cams 0, 1): an orange housing, its lit lens facing east
+kind = "box"
+box = [1900, 8300, 2050, 8700]
+top = -3750
+bottom = -3250
 material = "enamel.amber"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2050, -3500, 8500]
+to = [2150, -3500, 8500]
+radius = 150
+material = "glow.amber"
 
+[[object]]          # small round lamps low on the walls: west leg's west wall (cams 0, 1), passage south wall (cam 2)
+kind = "pipe"
+segments = 16
+from = [1900, -700, 6400]
+to = [1960, -700, 6400]
+radius = 70
+material = "glow"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [1900, -700, 8900]
+to = [1960, -700, 8900]
+radius = 70
+material = "glow"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [1900, -700, 11100]
+to = [1960, -700, 11100]
+radius = 70
+material = "glow"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [8364, -400, 14700]
+to = [8364, -400, 14760]
+radius = 70
+material = "glow"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [13259, -400, 14700]
+to = [13259, -400, 14760]
+radius = 70
+material = "glow"
 [[object]]          # pipes along the ceiling: down the west leg's east side, then along the passage
 kind = "pipe"
+segments = 16
 from = [6050, -3950, 2200]
 to = [6050, -3950, 14900]
 radius = 90
 material = "steel.pipe"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [6050, -3950, 14900]
 to = [13950, -3950, 14900]
 radius = 90
 material = "steel.pipe"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [2150, -3900, 2200]
 to = [2150, -3900, 19300]
 radius = 80
 material = "steel.pipe"
 [[object]]          # pipe along the top of the south end wall
 kind = "pipe"
+segments = 16
 from = [1900, -3700, 2400]
 to = [6300, -3700, 2400]
 radius = 90
 material = "steel.pipe"
 [[object]]          # round ceiling lamps
 kind = "cylinder"
+segments = 16
 at = [4000, 5000]
 radius = 300
 top = -4200
@@ -134,6 +263,7 @@ bottom = -4150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [4000, 10500]
 radius = 300
 top = -4200
@@ -141,6 +271,7 @@ bottom = -4150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [4000, 16800]
 radius = 300
 top = -4200
@@ -148,6 +279,7 @@ bottom = -4150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [9000, 17100]
 radius = 300
 top = -4200
@@ -155,6 +287,7 @@ bottom = -4150
 material = "glow"
 [[object]]
 kind = "cylinder"
+segments = 16
 at = [12500, 17100]
 radius = 260
 top = -4200

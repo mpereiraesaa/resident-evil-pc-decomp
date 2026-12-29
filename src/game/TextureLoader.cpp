@@ -196,7 +196,7 @@ void LoadEffectTextureSheet(int slot, void* timData)
         g_TexturePageSRV[slot] = hdTexture;
         g_TexturePageWidth[slot] = w;
         g_TexturePageHeight[slot] = h;
-        g_TexturePageBpp[slot] = 32;
+        g_TexturePageBpp[slot] = bpp;   // the source depth: see LoadTexturePage
         return;
     }
 
@@ -898,7 +898,10 @@ void LoadTexturePage(void* imageBuffer, short texId, short pageOffset, int slotI
             // the SRV may be four times larger in each dimension.
             g_TexturePageWidth[slotIndex] = w;
             g_TexturePageHeight[slotIndex] = h;
-            g_TexturePageBpp[slotIndex] = 32;
+            // The source sheet's depth: the page lookup turns it into the
+            // sheet's width in VRAM words. 32 made a 256-texel sheet four
+            // pages wide, over the next one (the lab terminal's keyboard).
+            g_TexturePageBpp[slotIndex] = bpp;
             g_TexturePageOriginX[slotIndex] = posX;
             g_TexturePageOriginY[slotIndex] = posY;
             g_TexturePageId[slotIndex] = texId;

@@ -20,7 +20,6 @@ def main():
     parser.add_argument("--wine-prefix", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--mesh", choices=("source", "refined"), default="source")
-    parser.add_argument("--refinement", choices=("1", "2", "3"), default="3")
     options = parser.parse_args()
 
     audit = json.loads(options.audit.read_text())
@@ -39,15 +38,10 @@ def main():
             "RE1_ENTITY_OBJ_EXPORT_DIR": str(output),
             "RE1_ENTITY_OBJ_EXPORT_STAGE": options.mesh,
         })
-        env.pop("RE1_ENTITY_MESH", None)
-        env.pop("RE1_ENTITY_MESH_REPLACE_DIR", None)
-        env.pop("RE1_ENTITY_MESH_PATCH_DIR", None)
         env.pop("RE1_HD_MODELS", None)
         env.pop("RE1_HD_MODELS_DIR", None)
-        env.pop("RE1_HD_MODELS_PATCH_DIR", None)
-        env.pop("RE1_CHRIS_MESH", None)
         if options.mesh == "refined":
-            env["RE1_ENTITY_MESH"] = options.refinement
+            env["RE1_HD_MODELS"] = "1"
         started = time.monotonic()
         result = subprocess.run(
             ["wine", str(exe)], cwd=exe.parent, env=env,

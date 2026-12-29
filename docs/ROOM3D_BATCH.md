@@ -610,7 +610,7 @@ all generated outputs remain outside tracked source files.
 Runtime support requires rebuilding the executable. `RE1_TEST_KEYS_FILE` polls
 an opt-in command file at most 20 times/second and accepts up to 128 timed key
 entries; a file change resets their relative clock. Scripted processes ignore
-physical keyboard input. `RE1_ROOM3D_TRACE` emits camera/menu/transition state
+physical keyboard input. `RE1_DEBUGLOG=2` emits camera/menu/transition state
 changes. Both hooks are inactive for ordinary runs. Each probe records hashes
 of the copied OBJ and executable, a fresh log and a separate result file.
 A failed probe is not converted into a pass because the process stayed alive.

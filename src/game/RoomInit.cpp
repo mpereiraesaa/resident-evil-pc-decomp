@@ -1,5 +1,6 @@
 // RoomInit.cpp - Room initialization (decompiled from Ghidra)
 #include "../Globals.h"
+#include "RoomCluster.h"
 #include "../marni/MarniSystem.h"
 #include "../marni/PSXTexture.h"
 #include "FileLoader.h"
@@ -9,6 +10,7 @@
 #include "dc/EntityModels.h"    // the arrange wardrobe's two outfit flags
 #include "../system/AssetPath.h"
 #include <cstdio>
+#include <chrono>
 
 // Forward declarations for helpers defined in other files
 extern void SetupCharacterData(void);
@@ -30,6 +32,8 @@ extern void Room_SetupCollisionCallbacks(void);
 extern void Room_LoadEnemySoundBanks(void);
 
 #include "dc/ArrangeStages.h"   // room_file_stage()
+#include "ModernLayout.h"
+#include "RoomObjectMeshSource.h"
 
 // Entity model loading functions from EntityModelLoader.cpp
 extern void LoadEntityEMD(Entity* em, unsigned char entity_id);
@@ -252,6 +256,8 @@ void display_game_loading_message(void)
     Task_exit();
 }
 
+extern void DebugQuick_RestoreLadders(void);   // DebugSaveLoad.cpp
+
 // ============================================================================
 // init_room (0x00409990)
 // Initializes room state: sets up stage data pointer, room relations table,
@@ -349,6 +355,12 @@ void room_set(void)
 {
     Entity* pPrevEntity;
     unsigned int i;
+    // Port-only timing of the loader's phases (debug log).
+    using Clock=std::chrono::steady_clock;
+    const auto setStart=Clock::now();auto phaseStart=setStart;double phaseMs[13]={0};
+    auto phase=[&](int k){const auto now=Clock::now();phaseMs[k]+=std::chrono::duration<double,std::milli>(now-phaseStart).count();phaseStart=now;};
+    RoomObjectMesh_BeginLoad(); // expire room tickets before teardown can yield
+    phase(12);
 
     // 0x00477720: g_AttractModeIdleTimer = 1
     g_AttractModeIdleTimer = 1;
@@ -523,11 +535,13 @@ void room_set(void)
     // 0x0047799c:
     printf("player set end\n");
 
+    phase(0);
     // 0x004779b4: object_delete_00442170(2)
     object_delete_00442170(2);
 
     // 0x004779c7: LoadRoomRdt()
     LoadRoomRdt();
+    phase(1);
 
     // 0x004779d6: object_delete_00442170(3)
     object_delete_00442170(3);
@@ -545,12 +559,15 @@ void room_set(void)
 
     // 0x00477a37: Setup collision boundaries and 3D sound callbacks
     Room_SetupCollisionCallbacks();
+    ModernLayout_OnRoomLoaded();   // port addition: a widened Room3D room's collision
+    phase(2);
 
     // 0x00477a45: object_delete_00442170(4)
     object_delete_00442170(4);
 
     // 0x00477a58: Load per-room enemy sound banks
     Room_LoadEnemySoundBanks();
+    phase(3);
 
     // 0x00477a66: object_delete_00442170(5)
     object_delete_00442170(5);
@@ -559,6 +576,7 @@ void room_set(void)
 
     // 0x00477a92: InitRoomEffSprite()
     InitRoomEffSprite();
+    phase(4);
 
     printf("after of Init eff sprite\n");
 
@@ -570,6 +588,7 @@ void room_set(void)
     if (g_RdtPointer->omodel_slot_count != 0) {
         do {
             g_omodel_table[i] = g_loadDataDestPointer;
+            RoomObjectMesh_BindRecord((unsigned)i, g_loadDataDestPointer);
             *(unsigned char*)g_loadDataDestPointer = 0;
             g_loadDataDestPointer = (char*)g_loadDataDestPointer + 0xa4;
             i++;
@@ -602,6 +621,8 @@ void room_set(void)
 
     // 0x00477c0f: run_command_functions(g_RoomInitScd)
     run_command_functions((unsigned short*)g_RoomInitScd);
+    DebugQuick_RestoreLadders();   // Port-only: a quick save made between two ladders
+    phase(5);
 
     // 0x00477c21: g_message_flags |= 0x80
     g_message_flags |= 0x80;
@@ -610,6 +631,7 @@ void room_set(void)
 
     // 0x00477c45: room_events_check()
     room_events_check();
+    phase(6);
 
     // 0x00477c54: g_message_flags &= ~0x80
     g_message_flags &= ~0x80;
@@ -633,6 +655,8 @@ void room_set(void)
     if (g_enemy_count != 0) {
         do {
             if ((ENTITY->status_flags & 1) != 0) {
+                if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+                    dbg_printf("[gameplay-test] room entity before i=%d ptr=%p index=%d id=%u pair=%u/%u status=%u/%u\n",i,(void*)ENTITY,(int)(ENTITY-g_EnemiesList),ENTITY->id,g_EnemiesList[0].id,g_EnemiesList[1].id,g_EnemiesList[0].status_flags,g_EnemiesList[1].status_flags);
                 if (g_LastEnemyModelId == ENTITY->id) {
                     // 0x00477bf7: Reuse previous enemy model data
                     ENTITY->animHeader = pPrevEntity->animHeader;
@@ -642,20 +666,28 @@ void room_set(void)
                     // 0x00477bdc: Load new enemy model
                     g_LastEnemyModelId = ENTITY->id;
                     LoadEntityEMD(ENTITY, ENTITY->id + 4);
+                    if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+                        dbg_printf("[gameplay-test] room entity after i=%d ptr=%p index=%d id=%u pair=%u/%u status=%u/%u\n",i,(void*)ENTITY,(int)(ENTITY-g_EnemiesList),ENTITY->id,g_EnemiesList[0].id,g_EnemiesList[1].id,g_EnemiesList[0].status_flags,g_EnemiesList[1].status_flags);
                 }
                 Entity_SetJoints(ENTITY, 0x7c);
+                if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] joints allocated entity=%d\n", (int)(ENTITY-g_EnemiesList));
                 InitAnimStructure((void*)ENTITY->modelLoadBuffer);
+                if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] anim initialized entity=%d\n", (int)(ENTITY-g_EnemiesList));
                 g_loadDataDestPointer = (void*)SetupJointStructures((unsigned int)g_loadDataDestPointer);
+                if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] joints setup entity=%d count=%u status=%u/%u\n", (int)(ENTITY-g_EnemiesList),g_enemy_count,g_EnemiesList[0].status_flags,g_EnemiesList[1].status_flags);
                 pPrevEntity = ENTITY;
                 if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
                     SetupEntityJointAnimation();
+                    if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] mirror setup entity=%d\n", (int)(ENTITY-g_EnemiesList));
                 }
                 i++;
             }
+            if (getenv("RE1_GAMEPLAY_TEST_FILE")) dbg_printf("[gameplay-test] entity scan i=%d index=%d status=%u count=%u\n",i,(int)(ENTITY-g_EnemiesList),ENTITY->status_flags,g_enemy_count);
             ENTITY++;
         } while (i < (unsigned int)g_enemy_count);
     }
 
+    phase(7);
     // 0x00477c89: Setup texture bank data
     SetupTextureBankData((short)g_TextureCurrentPage);
     // 0x00477ca0: Save current texture bank ID for cutscene restoration
@@ -672,7 +704,9 @@ void room_set(void)
     }
 
     // 0x00477e9f: load_room_bg()
+    phase(8);
     load_room_bg();
+    phase(9);
 
     printf("after of Bg room set\n");
 
@@ -680,6 +714,7 @@ void room_set(void)
 
     // 0x00477ec8: load_room_bg_masks()
     load_room_bg_masks();
+    phase(10);
 
     object_delete_00442170(0xc);
 
@@ -697,6 +732,13 @@ void room_set(void)
     }
 
     object_delete_00442170(0xd);
+    phase(11);
+    dbg_printf("[room] set timing: tickets=%.1f teardown+character=%.1f rdt=%.1f collision=%.1f enemysnd=%.1f effspr=%.1f initscd=%.1f events=%.1f enemies=%.1f texbank=%.1f bg=%.1f masks=%.1f camera=%.1f total=%.1f ms\n",
+        phaseMs[12],phaseMs[0],phaseMs[1],phaseMs[2],phaseMs[3],phaseMs[4],phaseMs[5],phaseMs[6],phaseMs[7],phaseMs[8],phaseMs[9],phaseMs[10],phaseMs[11],
+        std::chrono::duration<double,std::milli>(Clock::now()-setStart).count());
+
+    // Port-only: the room across a walked stair runs beside this one.
+    RoomCluster_OnRoomSet();
 
     g_AttractModeIdleTimer = 0;
 
@@ -716,6 +758,8 @@ extern void empty_40ae40(int);
 void LoadRoomRdt(void)
 {
     static const char hexDigits[] = "0123456789abcdef";
+
+    RoomObjectMesh_BeginLoad(); // expire tickets before any arena load, including failure
 
     // 0x00477d97: Set g_RdtPointer to the current load buffer
     g_RdtPointer = (RDT*)g_loadDataDestPointer;
@@ -758,11 +802,15 @@ void LoadRoomRdt(void)
     // violation a missing RDT produced rather than a clean error. The original
     // never meets one; an overlay can (§0 of the DC port plan calls a
     // half-populated mode tree out as a hazard), so it is checked here.
-    if (LoadFile(FILE_PATH, g_RdtPointer, 1) == (size_t)-1) {
+    const size_t loadedBytes = LoadFile(FILE_PATH, g_RdtPointer, 1);
+    if (loadedBytes == (size_t)-1) {
         dbg_printf("[room] %s could not be loaded - keeping the previous room's"
                    " RDT rather than relocating through it\n", FILE_PATH);
         return;
     }
+
+    RoomObjectMesh_RegisterRaw(g_RdtPointer, loadedBytes, (unsigned)g_stageId,
+                                fileStage, g_roomId, (unsigned)variant);
 
     // 0x00477e2a-0x00477e46: Resolve camera pointers
     // Each camera has 2 relative pointer fields (mask_pointer, tim_mask_pointer)

@@ -6,6 +6,7 @@
 #include "../Globals.h"
 #include "Entities.h"
 #include "../platform/platform.h"
+#include "../DebugPrint.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -22,6 +23,9 @@ extern void SetSubpixelOffset(int, int);         // 0x00470a30
 extern void SetVideoResolution(int, int);         // 0x00497f30
 extern void setSomeColor(int, int, int);           // 0x00470a50
 extern bool EntityMeshSourceInfo(unsigned int, const char**, unsigned int*); // port-only
+extern void SetWeaponBodyParts(unsigned char);   // 0x00459da0
+extern void LoadEquippedWeaponAnimation(unsigned char, unsigned char, unsigned int, unsigned int);
+extern DWORD g_animObjectBuffer[0x680];
 
 struct PreviewModel {
     const char* name;
@@ -268,8 +272,8 @@ void ModelViewer_Run(void)
         g_main_state_flags |= MSF_CHAR_VARIANT;
     else
         g_main_state_flags &= ~MSF_CHAR_VARIANT;
-    const bool traceLoad = getenv("RE1_MODEL_VIEW_TRACE") != NULL;
-    if (getenv("RE1_HD_TEXTURE_AUDIT") != NULL)
+    const bool traceLoad = dbg_verbose();
+    if (dbg_verbose())
         fprintf(stderr, "RE1_MODEL_VIEW_EMD_BEGIN: %s\n", model->name);
     LoadEntityEMD(ENTITY, model->index);
     if (traceLoad) fprintf(stderr, "RE1_MODEL_VIEW_STAGE: EMD loaded\n");
@@ -282,6 +286,20 @@ void ModelViewer_Run(void)
     if (traceLoad) fprintf(stderr, "RE1_MODEL_VIEW_STAGE: joint structures ready\n");
     ResetJointTransforms();
     if (traceLoad) fprintf(stderr, "RE1_MODEL_VIEW_STAGE: transforms reset\n");
+    // Viewer-only: hold a weapon (player models), loaded exactly like the
+    // game does after the player EMD (EntityModelLoader.cpp), so the weapon
+    // file's hand part can be inspected in the studio.
+    const int viewWeapon = PreviewCoordinate("RE1_MODEL_VIEW_WEAPON", 0);
+    if (viewWeapon > 0) {
+        if (viewWeapon > 10 || model->index >= 4) {
+            fprintf(stderr, "RE1_MODEL_VIEW_WEAPON: requires a player model and weapon 1..10\n");
+            exit(2);
+        }
+        SetWeaponBodyParts(0xe);
+        g_playerEntity.equippedWeaponId = (unsigned char)viewWeapon;
+        LoadEquippedWeaponAnimation((unsigned char)viewWeapon, 0xe, (unsigned int)g_animationBuffer,
+                                    (unsigned int)&g_animObjectBuffer);
+    }
     ExportPreviewRig(requested);
     // The viewer uses page 7 for drawing. SetupTextureBankData subtracts 10
     // from this argument when any EMD queues textures; passing 7 makes its

@@ -1,0 +1,84 @@
+{
+ "status": "installed (owner-lit, mansion-b)",
+ "room": "ROOM20E0/ROOM20E1",
+ "profile": "room3d/lighting/ROOM20E0.toml",
+ "profile_sha256": "5d8999302bd496818c208a89341c90382f1cc287092e365f3c411016f4ab22ce",
+ "sources": 5,
+ "files": {
+  "build/room3d-playtest/mods/Stage2/room20e0.lights": "47eb0af3e6d0b6471777b1f1566ed8aa8aae6d11474aec4e1e907855d265a668",
+  "build/room3d-playtest/mods/Stage2/room20e0.lighting.json": "5fcbb0b75efef03b2308022c7663542d78f5d3529ca1bb5841937c9a53c5927d",
+  "build/room3d-playtest/mods/Stage2/room20e1.lights": "47eb0af3e6d0b6471777b1f1566ed8aa8aae6d11474aec4e1e907855d265a668",
+  "build/room3d-playtest/mods/Stage2/room20e1.lighting.json": "5fcbb0b75efef03b2308022c7663542d78f5d3529ca1bb5841937c9a53c5927d",
+  "build/room3d-playtest/lighting-cache/room-v1-e75cf5fc-6c6642b0.bin": "64caa9fffc9443d39bb6e64a3f9ec8184b72dcec7585b6ee9abd9ac8faf5360d"
+ },
+ "owner_obj_sha256": "69e5424201e7f3394203d01c1c444e8d49d73b0e36af5829e0c7bb47e6b434a6",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "14/14",
+   "final_presented": "p50 16.52 p95 17.78 p99 18.00 max 18.31, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "14/14",
+   "final_presented": "p50 16.52 p95 17.55 p99 17.66 max 17.78, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    41.6,
+    34.4,
+    19.6
+   ],
+   "original": [
+    39.5,
+    26.7,
+    12.7
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    36.7,
+    30.9,
+    18.1
+   ],
+   "original": [
+    30.4,
+    21.5,
+    12.4
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    54.8,
+    46.2,
+    26.2
+   ],
+   "original": [
+    50.9,
+    37.6,
+    20.4
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    56.8,
+    47.9,
+    27.1
+   ],
+   "original": [
+    53.2,
+    46.7,
+    26.8
+   ]
+  }
+ ],
+ "walks": "lit walks (spacing 600) Chris and Jill ROOM20E0 and Chris ROOM70E0: 9/10 fixed and modern; the blocked stop is the stair landing (x 9040), stopped at x ~6220 by the original stair collision, and the planner's walk-through finding there is the raised landing itself",
+ "review": "native Chris and Jill reviews of cameras 0-3 (t5) against the HD art: red 1.05-1.19x, green 1.03-1.41x; the art is more saturated amber",
+ "limits": "five twin-bell sconces, sources moved 820 out from their walls so the arms cast short shadows; no light from the stair-top door"
+}

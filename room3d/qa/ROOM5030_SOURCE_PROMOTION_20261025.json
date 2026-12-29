@@ -1,0 +1,431 @@
+{
+  "status": "source profile reproduces installed six-fitting rig; native review recorded in existing install receipt",
+  "owner_obj_sha256": "5a2af94b42c449c00bf0bb977ed170b170dbcea90b19c77c879a349924f7c5f0",
+  "owner_cameras_sha256": "c165506736389291ea1c2a54c1a51e38182163fd80a374a6fb84f54c2213e068",
+  "owner_reading_sha256": "4bc272367c4e56e36a9a9cbe06d287bc294707263d1ba5420682739c68a91e08",
+  "triangles": 9952,
+  "profile_sha256": "cb8788721c628ca93ef17bdf11787ba35a12806b87ac44c52af64c8a51159a60",
+  "installed_rig_sha256": "9cf9c0c65d1638fb0e65553d5836d9f01f681abd81a55f097848eee77ac202b9",
+  "installed_cache_sha256": "d2eed7fa2e913463be2a305247237e4d86732871c338f99caaafa55fb23559cc",
+  "source_proof": [
+    {
+      "ref": "object.46.tube.0.sample.0",
+      "owner": "object.46",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        19033.333984375,
+        -5870.0,
+        3695.0
+      ]
+    },
+    {
+      "ref": "object.46.tube.0.sample.1",
+      "owner": "object.46",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        19500.0,
+        -5870.0,
+        3695.0
+      ]
+    },
+    {
+      "ref": "object.46.tube.0.sample.2",
+      "owner": "object.46",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        19966.666015625,
+        -5870.0,
+        3695.0
+      ]
+    },
+    {
+      "ref": "object.46.tube.1.sample.0",
+      "owner": "object.46",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        19033.333984375,
+        -5870.0,
+        3905.0
+      ]
+    },
+    {
+      "ref": "object.46.tube.1.sample.1",
+      "owner": "object.46",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        19500.0,
+        -5870.0,
+        3905.0
+      ]
+    },
+    {
+      "ref": "object.46.tube.1.sample.2",
+      "owner": "object.46",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        19966.666015625,
+        -5870.0,
+        3905.0
+      ]
+    },
+    {
+      "ref": "object.47.tube.0.sample.0",
+      "owner": "object.47",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        24033.333984375,
+        -5870.0,
+        4395.0
+      ]
+    },
+    {
+      "ref": "object.47.tube.0.sample.1",
+      "owner": "object.47",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        24500.0,
+        -5870.0,
+        4395.0
+      ]
+    },
+    {
+      "ref": "object.47.tube.0.sample.2",
+      "owner": "object.47",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        24966.666015625,
+        -5870.0,
+        4395.0
+      ]
+    },
+    {
+      "ref": "object.47.tube.1.sample.0",
+      "owner": "object.47",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        24033.333984375,
+        -5870.0,
+        4605.0
+      ]
+    },
+    {
+      "ref": "object.47.tube.1.sample.1",
+      "owner": "object.47",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        24500.0,
+        -5870.0,
+        4605.0
+      ]
+    },
+    {
+      "ref": "object.47.tube.1.sample.2",
+      "owner": "object.47",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        24966.666015625,
+        -5870.0,
+        4605.0
+      ]
+    },
+    {
+      "ref": "object.48.tube.0.sample.0",
+      "owner": "object.48",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15933.3330078125,
+        -5870.0,
+        10895.0
+      ]
+    },
+    {
+      "ref": "object.48.tube.0.sample.1",
+      "owner": "object.48",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        16400.0,
+        -5870.0,
+        10895.0
+      ]
+    },
+    {
+      "ref": "object.48.tube.0.sample.2",
+      "owner": "object.48",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        16866.666015625,
+        -5870.0,
+        10895.0
+      ]
+    },
+    {
+      "ref": "object.48.tube.1.sample.0",
+      "owner": "object.48",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15933.3330078125,
+        -5870.0,
+        11105.0
+      ]
+    },
+    {
+      "ref": "object.48.tube.1.sample.1",
+      "owner": "object.48",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        16400.0,
+        -5870.0,
+        11105.0
+      ]
+    },
+    {
+      "ref": "object.48.tube.1.sample.2",
+      "owner": "object.48",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        16866.666015625,
+        -5870.0,
+        11105.0
+      ]
+    },
+    {
+      "ref": "object.49.tube.0.sample.0",
+      "owner": "object.49",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        8533.3330078125,
+        -5870.0,
+        16795.0
+      ]
+    },
+    {
+      "ref": "object.49.tube.0.sample.1",
+      "owner": "object.49",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        9000.0,
+        -5870.0,
+        16795.0
+      ]
+    },
+    {
+      "ref": "object.49.tube.0.sample.2",
+      "owner": "object.49",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        9466.6669921875,
+        -5870.0,
+        16795.0
+      ]
+    },
+    {
+      "ref": "object.49.tube.1.sample.0",
+      "owner": "object.49",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        8533.3330078125,
+        -5870.0,
+        17005.0
+      ]
+    },
+    {
+      "ref": "object.49.tube.1.sample.1",
+      "owner": "object.49",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        9000.0,
+        -5870.0,
+        17005.0
+      ]
+    },
+    {
+      "ref": "object.49.tube.1.sample.2",
+      "owner": "object.49",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        9466.6669921875,
+        -5870.0,
+        17005.0
+      ]
+    },
+    {
+      "ref": "object.50.tube.0.sample.0",
+      "owner": "object.50",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15571.0,
+        -5870.0,
+        15846.6669921875
+      ]
+    },
+    {
+      "ref": "object.50.tube.0.sample.1",
+      "owner": "object.50",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15571.0,
+        -5870.0,
+        16380.0
+      ]
+    },
+    {
+      "ref": "object.50.tube.0.sample.2",
+      "owner": "object.50",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15571.0,
+        -5870.0,
+        16913.333984375
+      ]
+    },
+    {
+      "ref": "object.50.tube.1.sample.0",
+      "owner": "object.50",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15921.0,
+        -5870.0,
+        15846.6669921875
+      ]
+    },
+    {
+      "ref": "object.50.tube.1.sample.1",
+      "owner": "object.50",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15921.0,
+        -5870.0,
+        16380.0
+      ]
+    },
+    {
+      "ref": "object.50.tube.1.sample.2",
+      "owner": "object.50",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        15921.0,
+        -5870.0,
+        16913.333984375
+      ]
+    },
+    {
+      "ref": "object.51.tube.0.sample.0",
+      "owner": "object.51",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        18618.0,
+        -5870.0,
+        15732.6669921875
+      ]
+    },
+    {
+      "ref": "object.51.tube.0.sample.1",
+      "owner": "object.51",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        18618.0,
+        -5870.0,
+        16266.0
+      ]
+    },
+    {
+      "ref": "object.51.tube.0.sample.2",
+      "owner": "object.51",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        18618.0,
+        -5870.0,
+        16799.333984375
+      ]
+    },
+    {
+      "ref": "object.51.tube.1.sample.0",
+      "owner": "object.51",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        18968.0,
+        -5870.0,
+        15732.6669921875
+      ]
+    },
+    {
+      "ref": "object.51.tube.1.sample.1",
+      "owner": "object.51",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        18968.0,
+        -5870.0,
+        16266.0
+      ]
+    },
+    {
+      "ref": "object.51.tube.1.sample.2",
+      "owner": "object.51",
+      "material": "glow",
+      "source_offset": 2.0,
+      "surface": [
+        18968.0,
+        -5870.0,
+        16799.333984375
+      ]
+    },
+    {
+      "ref": "object.53.front.sample.0",
+      "owner": "object.53",
+      "material": "flatart.7",
+      "source_offset": 12.0,
+      "surface": [
+        9217.75,
+        -3980.0,
+        15940.0
+      ]
+    },
+    {
+      "ref": "object.53.front.sample.1",
+      "owner": "object.53",
+      "material": "flatart.7",
+      "source_offset": 12.0,
+      "surface": [
+        9725.25,
+        -3980.0,
+        15940.0
+      ]
+    }
+  ],
+  "existing_install_receipt": "room3d/qa/ROOM5030_LIGHTING_INSTALL_20261024.json"
+}

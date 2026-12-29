@@ -1,0 +1,316 @@
+{
+  "status": "PRIVATE export-budget evidence only; no shared-tool/renderer change or canonical adoption",
+  "baseline_owned_commit": "56a8afd",
+  "serialization_proof": [
+    {
+      "candidate": "entry-a",
+      "source": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/entry-physical-trial-a/room10b0/room10b0.obj",
+      "compact_probe": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-lamps/entry-physical-trial-a/compact-serialization-probe/room10b0.obj",
+      "source_bytes": 26391130,
+      "compact_bytes": 15039364,
+      "vertices_before": 313767,
+      "vertices_after": 182283,
+      "uv_before": 313767,
+      "uv_after": 61727,
+      "faces": 77861,
+      "all_faces_positions_rgb_uv_material_winding_exact": true,
+      "ordered_groups_object_markers_other_lines_exact": true,
+      "used_map_hashes_exact": true,
+      "source_sha256": "0fb0babed3542b521a12ebfda0c324d5c750ac4bb60c2b5bb375112929e30837",
+      "compact_sha256": "8335714671e6f9d727097dca7d547759ddccfd604e482770253cf630b48ce097",
+      "scope": "PRIVATE export-serialization probe only. No shared-tool change or canonical-guard bypass."
+    },
+    {
+      "candidate": "rail-f",
+      "source": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-rail/physical-trial-f/room10b0/room10b0.obj",
+      "compact_probe": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/qa/mansion-codex/polish-20261020-gallery-rail/physical-trial-f/compact-serialization-probe/room10b0.obj",
+      "source_bytes": 32531763,
+      "compact_bytes": 20512189,
+      "vertices_before": 380515,
+      "vertices_after": 261034,
+      "uv_before": 380515,
+      "uv_after": 66281,
+      "faces": 94470,
+      "all_faces_positions_rgb_uv_material_winding_exact": true,
+      "ordered_groups_object_markers_other_lines_exact": true,
+      "used_map_hashes_exact": true,
+      "source_sha256": "ed67738c095c1b55ab6ad710ab4eb42e90508cc898cccf6471d0b5a31eab8552",
+      "compact_sha256": "662124ad9578efabe1e238ac00f1b0fdf95d929471e5c42d094514b48e09943b",
+      "scope": "PRIVATE export-serialization probe only. No shared-tool change or canonical-guard bypass."
+    }
+  ],
+  "exact_algorithm": [
+    "Walk OBJ lines in order; assign independent new global v/vt indices.",
+    "Intern only exact complete serialized vline (XYZ+RGB) and exact vtline; retain first occurrence.",
+    "Remap every positive v/vt face reference, preserving vertex order and face order.",
+    "Preserve all other lines in original order, including objectmarkers/groups/materials.",
+    "Verify decoded full face Counters including XYZ/RGB/UV/material/winding, and usedmap hashes.",
+    "Run only after any headroom color rewriting; actual final counts/bytes must satisfy existing guards."
+  ],
+  "tool_request": "Mailbox226, optionalcompact_obj flag; owner ACK/implementation pending, absent/false must staybyteidentical.",
+  "triangle_sampling_probe": [
+    {
+      "object": 44,
+      "tolerance": 0.025,
+      "rings": 49,
+      "original_rings": 56,
+      "maximum_radial_error": 0.023688418580320558,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 44,
+      "tolerance": 0.05,
+      "rings": 38,
+      "original_rings": 56,
+      "maximum_radial_error": 0.04853645477686541,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 44,
+      "tolerance": 0.075,
+      "rings": 35,
+      "original_rings": 56,
+      "maximum_radial_error": 0.06251005099080942,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 44,
+      "tolerance": 0.1,
+      "rings": 33,
+      "original_rings": 56,
+      "maximum_radial_error": 0.08492649212589498,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 48,
+      "tolerance": 0.025,
+      "rings": 49,
+      "original_rings": 56,
+      "maximum_radial_error": 0.023688418580320558,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 48,
+      "tolerance": 0.05,
+      "rings": 38,
+      "original_rings": 56,
+      "maximum_radial_error": 0.04853645477686541,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 48,
+      "tolerance": 0.075,
+      "rings": 35,
+      "original_rings": 56,
+      "maximum_radial_error": 0.06251005099080942,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 48,
+      "tolerance": 0.1,
+      "rings": 33,
+      "original_rings": 56,
+      "maximum_radial_error": 0.08492649212589498,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 52,
+      "tolerance": 0.025,
+      "rings": 49,
+      "original_rings": 56,
+      "maximum_radial_error": 0.023688418580320558,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 52,
+      "tolerance": 0.05,
+      "rings": 38,
+      "original_rings": 56,
+      "maximum_radial_error": 0.04853645477686541,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 52,
+      "tolerance": 0.075,
+      "rings": 35,
+      "original_rings": 56,
+      "maximum_radial_error": 0.06251005099080942,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 52,
+      "tolerance": 0.1,
+      "rings": 33,
+      "original_rings": 56,
+      "maximum_radial_error": 0.08492649212589498,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 56,
+      "tolerance": 0.025,
+      "rings": 49,
+      "original_rings": 56,
+      "maximum_radial_error": 0.023688418580320558,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 56,
+      "tolerance": 0.05,
+      "rings": 38,
+      "original_rings": 56,
+      "maximum_radial_error": 0.04853645477686541,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 56,
+      "tolerance": 0.075,
+      "rings": 35,
+      "original_rings": 56,
+      "maximum_radial_error": 0.06251005099080942,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 56,
+      "tolerance": 0.1,
+      "rings": 33,
+      "original_rings": 56,
+      "maximum_radial_error": 0.08492649212589498,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 176,
+      "tolerance": 0.025,
+      "rings": 50,
+      "original_rings": 56,
+      "maximum_radial_error": 0.013519835587189277,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 176,
+      "tolerance": 0.05,
+      "rings": 43,
+      "original_rings": 56,
+      "maximum_radial_error": 0.048097305123111056,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 176,
+      "tolerance": 0.075,
+      "rings": 36,
+      "original_rings": 56,
+      "maximum_radial_error": 0.0724414590185063,
+      "all9measured_knots_retained": true
+    },
+    {
+      "object": 176,
+      "tolerance": 0.1,
+      "rings": 34,
+      "original_rings": 56,
+      "maximum_radial_error": 0.09688854740993236,
+      "all9measured_knots_retained": true
+    }
+  ],
+  "proposed_sampling_not_applied": {
+    "pear_profiles": "All9manual height/profileknots retained; radialerror bound0.05units; rings56->38upper/43entry.",
+    "pear_radial_segments": [
+      64,
+      48
+    ],
+    "upper_wall_plate_radial_segments": [
+      64,
+      40
+    ],
+    "rail_spindle_radial_segments": [
+      24,
+      22
+    ],
+    "all_parts_retained": true,
+    "required_before_acceptance": "Build combined source+upper, strictfloat32 closure/scope/pair checks; direct full-size source/free/native reviews; actual counts; canonical export only through supported owner tool."
+  },
+  "renderer_parity": {
+    "status": "PASS four actual offlineOpenGL1280x960frames raw/indexed RGBA byte-identical",
+    "proof": {
+      "rows": [
+        {
+          "candidate": "entry-a",
+          "view": "wall-context",
+          "eye": [
+            2700,
+            -4750,
+            7370
+          ],
+          "target": [
+            1840,
+            -4650,
+            7159
+          ],
+          "focal": 150,
+          "width": 1280,
+          "height": 960,
+          "rgba_bytes_exact": true,
+          "rgba_sha256": "43265293597209b69f89a7a6dea894aa7929ac47c4bd29724092da262dc27f9e"
+        },
+        {
+          "candidate": "entry-a",
+          "view": "side",
+          "eye": [
+            1950,
+            -4660,
+            7750
+          ],
+          "target": [
+            1840,
+            -4650,
+            7159
+          ],
+          "focal": 150,
+          "width": 1280,
+          "height": 960,
+          "rgba_bytes_exact": true,
+          "rgba_sha256": "77d4097155921f5cbe6166b26f518fdb70e1e9c11fd3d444508c4ef4ee808e53"
+        },
+        {
+          "candidate": "rail-f",
+          "view": "foot-context",
+          "eye": [
+            8000,
+            2200,
+            18500
+          ],
+          "target": [
+            8910,
+            3000,
+            17260
+          ],
+          "focal": 150,
+          "width": 1280,
+          "height": 960,
+          "rgba_bytes_exact": true,
+          "rgba_sha256": "d857a243b7c84dd81e5f250fd106364465dc9eed6e591baa2b429852577cb8d7"
+        },
+        {
+          "candidate": "rail-f",
+          "view": "head",
+          "eye": [
+            10000,
+            -8200,
+            14300
+          ],
+          "target": [
+            8750,
+            -8200,
+            13250
+          ],
+          "focal": 150,
+          "width": 1280,
+          "height": 960,
+          "rgba_bytes_exact": true,
+          "rgba_sha256": "1a33375018aaa02dd04fc452a5be5f228b3caa9d7b016af0307e957d552fbe32"
+        }
+      ],
+      "scope": "Actual offline OpenGL rendering pixel parity for private serialization probes only; native/D3D and canonical owner tool still pending."
+    },
+    "limits": "Native/D3D and canonical owner-tool support stillpending; not a production export/install."
+  },
+  "limits": "Proof supports lossless encoding and a bounded sampling experiment, not complete room/pipeline acceptance."
+}

@@ -1,0 +1,33 @@
+{
+  "status": "owner hatch source on main; installed cache/native camera0 verified",
+  "room": "ROOM71A0/71A1",
+  "owner_obj_sha256": "7975ad4506ae7f7d39f9ac695163997983ca6ea0de0ead7944d8296d768ec446",
+  "rig_sha256": "1125c66adbd171c0ac7895914451def7367ae61a2da6b5945a2ab330b2810fb0",
+  "new_cache": "room-v1-ca692db6-c087262e.bin",
+  "new_cache_sha256": "d0190b28e6293c2b743d1c0bd73e9d962ae803ad669356dac1210507d0e4576f",
+  "old_cache": "room-v1-3eae72d7-ce30b61c.bin",
+  "old_cache_sha256": "ce95eeac6c843b0d6b4b27cdbd3dae39346a30ac45bdfd7bb7eb7d301dd7d4dd",
+  "native_camera0": {
+    "passed": true,
+    "steps": [
+      10,
+      10
+    ],
+    "mesh_sha256": "7975ad4506ae7f7d39f9ac695163997983ca6ea0de0ead7944d8296d768ec446",
+    "frame_sha256": "8d315a61b9beaea10e3cedbec85c6400ebeda88e0fc939474d092389d50ddecc",
+    "review": "Full-size native frame against original RC21A0: dark ceiling aperture now open and ladder continues into short shaft; no new light leak or hard shadow band in camera0."
+  },
+  "capture_free_idle": {
+    "passed": true,
+    "steps": [
+      6,
+      6
+    ],
+    "last_presented": "[profile-frames] ms: p50 16.65 p95 18.77 p99 19.32 max 19.81, over25ms 0/121",
+    "last_gpu": "[gpu-profile] samples=60 total 3.543 max 3.785 ms; setup 0.022 prepass 0.212 room 2.529 models 0.458 fog-low 0.000 fog-composite 0.007 tone 0.138 ui 0.002 smaa 0.176",
+    "last_complete_tick": "[profile-tick-wall] reason=period class=stable_room values=avg/max named_capture=not_observed count=61 boundary_phase=3 governor_complete=1 context_changed=0 start=(stage:7 room:1A game:1 eligible:1 flags:80000000) end=(stage:7 room:1A game:1 eligible:1 flags:80000000) pre_governor_ms=0.555/1.076 governor_render_present_pacing_ms=32.238/34.750 post_governor_tail_ms=0.000/0.001 whole_tick_ms=32.794/35.826 session_class_count=700 session_count_saturated=0 session_class_max_ms=(2.063,68.113,0.001,68.484)"
+  },
+  "lighting_sidecars_unchanged": true,
+  "remaining": "Full story route remains open.",
+  "source_main_commit": "c400cc4b"
+}

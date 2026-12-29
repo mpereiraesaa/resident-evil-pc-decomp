@@ -1,0 +1,36 @@
+{
+  "status": "installed_verified",
+  "source_commit": "354ee595",
+  "owner_commit": "bd8e3a26",
+  "owner_obj_sha256": "2efdaa7918f6087b29bba63815209cf0199bb2e3b63da8bcc524abb6a7ebfeeb",
+  "owner_cameras_sha256": "4c7a70f3d363200eaff10dc3a56b8058326e8e59554b89b8b5e5a82f7d74d766",
+  "owner_mtl_sha256": "42a87ca813731c324103ec6153b2c4923e20ecc23b2453639417671126cc1c14",
+  "room_aliases": [
+    "room50c0",
+    "room50c1"
+  ],
+  "installed_files": {
+    "mods/Stage5/room50c0.lights": "3cf8e1e65a7e828ea289c6892013e88935286b7371ac7ec9d11edb23d6998ea7",
+    "mods/Stage5/room50c1.lights": "3cf8e1e65a7e828ea289c6892013e88935286b7371ac7ec9d11edb23d6998ea7",
+    "mods/Stage5/room50c0.lighting.json": "7c809e04ff1bede0300a9f47a400cc8be52684976104281060f9eb0082a3e2e7",
+    "mods/Stage5/room50c1.lighting.json": "7c809e04ff1bede0300a9f47a400cc8be52684976104281060f9eb0082a3e2e7",
+    "lighting-cache/room-v1-08abf5b8-bfd70d13.bin": "36ac251d958a78865b394bbf721507873c93bdecc8987a4353723cd62ea8f453",
+    "residentevil.exe": "593d2a82447425a00eacaf6802e159616064a2c6584f01dc5b7896307c417d29"
+  },
+  "preimages": {
+    "lighting_sidecars_and_cache": 0,
+    "play_executable": "e875c7d4cfc29e9c6da283233efe1561179b7e33a299c0bf8d41e00d7cddeeb4"
+  },
+  "source_proof": "15 ray hits: cam7 lit gate plate, ten ceiling discs, two red alarms, two green EXIT faces. Plate contribution zero in cameras0-6; six virtual RDT lights disabled.",
+  "cache": "32-bit baker 6,058 triangles; installed aliases hit 55.60/61.05 ms; installed native cached=1.",
+  "native": "Chris and Jill each fixed cams0/2/3/7 plus modern free 26/26 before install; current-main installed executable cam3/7 smoke 12/12.",
+  "performance": "Settled whole-tick max including30Hz pacing Chris/Jill 33.817/33.917 ms; sampled GPU max 3.332/3.331 ms.",
+  "gates": "20 focused Python tests, platform boundary and Windows cross build passed after merging main into branch, before main fast-forward.",
+  "rollback": "Temporary backup of prior executable used, readback verified, then removed; lighting files had no preimages.",
+  "limits": [
+    "Camera0 power-house doors remain much darker than original art: native mean RGB13.8/16.5/16.3 versus original32.5/36.1/36.0; local disc/bounce tuning had negligible effect.",
+    "POWER HOUSE / OPERATING ROOM floor stencils are legible but darker than art.",
+    "Full Stage5 story route and whole-room definition of done remain open.",
+    "No push."
+  ]
+}

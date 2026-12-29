@@ -1,27 +1,104 @@
 # Return-visit copy of ROOM20E0.toml: stage 7 shares its collision and cameras exactly.
 # Front of attic: pale plaster with arched panels over a dark dado, dark
 # tiles, a short stair up to the wooden attic door on the east, a narrow leg
-# north to another door. From ROOM20E0.RDT blocks and the stair rectangle.
+# north to another door. Walls fitted to the art (camera 0's west door fills
+# the corridor's end: z 1800-4280; the leg's west wall at x 4300 where
+# cameras 2 and 3 agree); the stair from camera 1.
+# Library materials (mansion-b, 2026-10-26; Codex's private branch
+# room3d/codex-20e0-material credited for the static-paint family choices and
+# the blind arch panels, here round-headed and re-measured per bay):
+# - floor: square red-brown fired tiles 840 across, joints at x 5160 and
+#   z 5410/6260/7090 (cam2 rectified onto the floor);
+# - dado to -1250 (cams 2/3: -1100..-1300), panel ledge -2650 (cam2);
+# - twin-bell glass sconces measured in every camera: north wall x 3330
+#   (cam0) and x 6880 over the handprint (cams 0/1 triangulated, gap 119),
+#   west wall z 6474 (cam2), east wall z 9710 (cam3), end wall x 4667 (cams
+#   2/3 triangulated, gap 259);
+# - the blood handprint on the north wall beside the stair: a cutout cut from
+#   the art round the blood (cam2 outline unprojected onto z 4280).
 room = "ROOM70E0"
 title = "Front of attic (return)"
 seed = 2140
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # pale olive cream plaster (all four cameras; lit wall mean 132/125/77)
+material = "plaster"
+texture = "servant-plaster-cream"
+tile = 3000
+gain = 1.0
+[[exemplar]]
+material = "plaster.panel"
+texture = "servant-plaster-cream"
+tile = 3000
+gain = 0.92
+[[exemplar]]        # the panels' shadowed bevel band (cams 2/3: a dark band ~90 wide round each arch)
+material = "plaster.rim"
+texture = "servant-plaster-cream"
+tile = 3000
+gain = 0.45
+[[exemplar]]        # the darker ceiling
+material = "plaster.dark"
+texture = "stained-ceiling"
+tile = 3000
+gain = 0.35
+[[exemplar]]        # square red-brown fired tiles with dark grout (new, texgen/attic20e0.py)
+material = "tiles.floor"
+texture = "r20e0-floor-tile"
+tile = 3360
+gain = 0.55         # the art's tiles are a dark red-brown (cam2 mean 50/25/11)
+[[exemplar]]        # dark carved wainscot (cams 0-2 near black brown)
+material = "panel"
+texture = "mahogany"
+tile = 1800
+gain = 0.7
+[[exemplar]]        # stair, rails, rims: dark wood
+material = "wood"
+texture = "mahogany"
+tile = 1800
+gain = 0.8
+[[exemplar]]
+material = "door"
+texture = "hall-walnut"
+tile = 1800
+gain = 1.0
+[[exemplar]]
+material = "door.dark"
+texture = "hall-walnut"
+tile = 1800
+gain = 0.8
+[[exemplar]]        # sconce arms: black iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.0
+[[exemplar]]        # the sconces' white bell glasses
+material = "shade"
+texture = "opal-glass"
+tile = 600
+gain = 1.0
 
 [shell]
 floor = 0
 ceiling = -4600
-floor_material = "marble.dark"
+floor_material = "tiles.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-dado = 1000
+dado = 1250
 dado_material = "panel"
 chair_rail = true
 skirting = 120
 cell = 700
 
 [materials]
-plaster = { color = [0.66, 0.64, 0.58], stains = 0.3 }
+plaster = [0.66, 0.64, 0.58]
 "plaster.dark" = [0.18, 0.17, 0.15]
-"marble.dark" = { color = [0.24, 0.14, 0.14], tile = [1400, 1400] }
+"tiles.floor" = [0.50, 0.26, 0.15]
+"plaster.panel" = [0.62, 0.60, 0.50]
+"plaster.rim" = [0.30, 0.29, 0.22]
+iron = [0.08, 0.08, 0.08]
+shade = [0.95, 0.93, 0.88]
 panel = [0.26, 0.15, 0.09]
 wood = [0.30, 0.18, 0.10]
 door = [0.46, 0.28, 0.14]
@@ -30,13 +107,11 @@ door = [0.46, 0.28, 0.14]
 [lighting]
 ambient = [0.12, 0.11, 0.09]
 
-[[zone]]            # south area (south wall set back from the collision line at 1944 so
-                    # camera 1, which stands against it, does not clip it at the near plane)
-box = [1932, 1300, 9990, 3978]
+[[zone]]            # south area (walls fitted to camera 0's west door and the art's corners)
+box = [1700, 1800, 9990, 4280]
 floor_along = "x"
-[[zone]]            # narrow leg north (east wall widened past the collision line at 5724
-                    # for the same reason: camera 3 hugs it)
-box = [4428, 3978, 6000, 14526]
+[[zone]]            # narrow leg north
+box = [4300, 4280, 6000, 14700]
 
 [[door]]
 wall = "west"
@@ -48,44 +123,198 @@ wall = "west"
 span = [11400, 13000]
 top = -3300
 material = "door.dark"
-[[door]]
+[[door]]            # attic door at the head of the stair (camera 1: bottom -1600, top -5500)
 wall = "east"
-span = [2500, 3800]
-top = -4300
-bottom = -1200
+span = [2100, 4100]
+top = -5450
+bottom = -1600
 material = "door"
 
+# The stair to the attic door, fitted to camera 1: four risers from the floor
+# at x 6990 (its foot is the one row below camera 1's eye level that places
+# reliably) to the door's threshold at -1600 (door bottom in camera 1), the
+# balustrade on its north side (its foot at z 4150 in camera 1) just in front
+# of the north wall (the handprint wall and its sloped dado).
 [[stair]]
-x = [7500, 9990]
-z = [1300, 3978]
+x = [6990, 8790]
+z = [1800, 4150]
 direction = "east"
-top = -1200
+top = -1600
 steps = 4
 tread_material = "wood"
 string = true
-rails = [{ side = "north" }, { side = "south" }]
-
-[[sconce]]
+rails = [{ side = "north" }]
+[[slab]]            # landing before the door
+box = [8790, 1800, 9990, 4280]
+top = -1600
+thickness = 1600
+top_material = "wood"
+bottom_material = "panel"
+edge_material = "panel"
+edges = ["west"]
+[[sconce]]          # north wall west of the leg (cam0)
 wall = "north"
-at = [-3300, 3000]
-candles = 1
-strength = 0.42
-reach = 3400
-[[sconce]]
-wall = "south"
-at = [-3300, 6500]
-candles = 1
-strength = 0.42
-reach = 3400
-[[sconce]]
-wall = "east"
-at = [-3300, 9000]
-candles = 1
-strength = 0.42
-reach = 3400
-[[sconce]]
+at = [-3150, 3330]
+style = "twin_bell"
+material = "iron"
+glass = "shade"
+[[sconce]]          # north wall over the handprint (cams 0/1)
+wall = "north"
+at = [-3200, 6880]
+style = "twin_bell"
+material = "iron"
+glass = "shade"
+[[sconce]]          # the leg's west wall (cam2)
 wall = "west"
-at = [-3300, 7000]
-candles = 1
-strength = 0.42
-reach = 3400
+line = 4300
+at = [-3230, 6474]
+style = "twin_bell"
+material = "iron"
+glass = "shade"
+[[sconce]]          # the leg's east wall (cam3)
+wall = "east"
+line = 6000
+at = [-3450, 9710]
+style = "twin_bell"
+material = "iron"
+glass = "shade"
+[[sconce]]          # the leg's end wall (cams 2/3)
+wall = "north"
+line = 14700
+at = [-3000, 4667]
+style = "twin_bell"
+material = "iron"
+glass = "shade"
+
+
+
+# Blind arch panels on the leg's walls (a broad dark bevel band behind each
+# raised field, as the art draws them, not a thin rim), each bay measured (cams 1-3 unprojected
+# onto the wall planes): bottom on the dado (-1300), heads to ~-4050.
+[[object]]          # bevel band round: cam2: arch at z 5500, rim at z 7050-7230
+kind = "arch_panel"
+wall = "west"
+line = 4300
+span = [5060, 7240]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
+[[object]]          # cam2: arch at z 5500, rim at z 7050-7230
+kind = "arch_panel"
+wall = "west"
+line = 4300
+span = [5150, 7150]
+bottom = -1300
+spring = -3000
+crown = -4050
+depth = 60
+material = "plaster.panel"
+rim = "wood"
+[[object]]          # bevel band round: cam3: arch z 9160-10460
+kind = "arch_panel"
+wall = "west"
+line = 4300
+span = [9010, 11040]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
+[[object]]          # cam3: arch z 9160-10460
+kind = "arch_panel"
+wall = "west"
+line = 4300
+span = [9100, 10950]
+bottom = -1300
+spring = -3000
+crown = -4050
+depth = 60
+material = "plaster.panel"
+rim = "wood"
+[[object]]          # bevel band round: cam1 through the opening: z 4520-5770, crown -4020
+kind = "arch_panel"
+wall = "east"
+line = 6000
+span = [4430, 5860]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
+[[object]]          # cam1 through the opening: z 4520-5770, crown -4020
+kind = "arch_panel"
+wall = "east"
+line = 6000
+span = [4520, 5770]
+bottom = -1300
+spring = -3000
+crown = -4050
+depth = 60
+material = "plaster.panel"
+rim = "wood"
+[[object]]          # bevel band round: cam3: arch z 9360-10950
+kind = "arch_panel"
+wall = "east"
+line = 6000
+span = [9210, 11090]
+bottom = -1300
+spring = -3000
+crown = -4140
+depth = 25
+material = "plaster.rim"
+rim = "plaster.rim"
+[[object]]          # cam3: arch z 9360-10950
+kind = "arch_panel"
+wall = "east"
+line = 6000
+span = [9300, 11000]
+bottom = -1300
+spring = -3000
+crown = -4050
+depth = 60
+material = "plaster.panel"
+rim = "wood"
+
+[[object]]          # the blood handprint beside the stair (cam2 outline on z 4280)
+kind = "cutout"
+wall = "north"
+line = 4280
+standoff = 1
+depth = 2
+material = "plaster"
+outline = [[6795, -2674], [6832, -2687], [6849, -2616], [6863, -2674], [6895, -2691], [6916, -2594], [6925, -2651], [6954, -2655], [6966, -2572], [6987, -2571], [7019, -2545], [7011, -2495], [6980, -2472], [6965, -2427], [6912, -2333], [6858, -2237], [6822, -2163], [6760, -2107], [6712, -2131], [6723, -2234], [6735, -2335], [6730, -2494], [6762, -2594]]
+
+# Panelled pilasters either side of the leg's entrance: the east one's capital
+# corner triangulated cams 0/2 at [6050, -2750, 4720] (gap 19); the west one
+# its mirror (cam2's left edge). A sunk panel on each front, a moulded capital.
+[[object]]
+kind = "box"
+box = [5850, 4280, 6000, 4720]
+top = -2750
+material = "plaster.panel"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [5800, 4280, 6000, 4780]
+top = -2850
+bottom = -2750
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [4300, 4280, 4450, 4720]
+top = -2750
+material = "plaster.panel"
+omit = ["bottom"]
+[[object]]
+kind = "box"
+box = [4300, 4280, 4500, 4780]
+top = -2850
+bottom = -2750
+material = "wood"
+omit = []

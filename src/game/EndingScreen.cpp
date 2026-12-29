@@ -33,6 +33,7 @@
 #include <cstdio>
 #include <cstring>
 
+extern bool  g_wholeFrameScreen;                                // Rendering.cpp (port)
 extern void  setSomeColor(int r, int g, int b);                 // 0x00470a50
 extern void  Flg_on(int baseAddr, unsigned int bitIndex);       // 0x00473ef0
 extern void  FUN_00484420(void* src, void* dst);                // menu_load_item_model_texture
@@ -840,6 +841,7 @@ draw:
 // ============================================================================
 void ending_state(void)
 {
+    g_wholeFrameScreen = true;     // port: no 16:9 crop until the title
     g_loadSaveStateFlag = 1;
     g_blockF9Flag = 1;    // 0x004b3870 - F9 return-to-title is inert for the whole ending
     g_main_state_flags |= MSF_PANNING_RESET;
@@ -1137,5 +1139,6 @@ void ending_state(void)
     g_loadSaveStateFlag = 0;
     g_blockF9Flag = 0;
     g_dwClearCount++;
+    g_wholeFrameScreen = false;
     Task_chain((void*)title_state);
 }

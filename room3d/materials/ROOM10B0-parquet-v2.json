@@ -1,0 +1,20 @@
+{
+  "status": "Rejected: regular basket-weave is the wrong floor layout; rectified source3 proves staggered herringbone.",
+  "generator": "built-in imagegen edit",
+  "prompt": "Edit this game wood parquet albedo texture. Retain the natural warm honey-brown wood colour and restrained realistic fine grain. Correct ONLY its board layout into a STRICT regular basket-weave parquet: the square image contains exactly FOUR equal columns and FOUR equal rows of square blocks, sixteen blocks total. Each square block contains exactly FIVE equal parallel rectangular wooden slats filling that block. In a checkerboard, adjacent blocks rotate the slat direction 90 degrees. All block corners fall precisely at 0%,25%,50%,75%,100% of image width and height. No staggering, no offset blocks, no varying slat lengths, no irregular patchwork, no separate border. Top-left block slats horizontal; its right and lower neighbours vertical. This strict regular square mosaic is the key requirement. Seamless repeating outer edges. Hairline seams only, no bevel shadows or thick black outlines. Even neutral diffuse illumination, no directional light, no bright or dark patches. Orthographic top down edge-to-edge material, no objects, no text.",
+  "references": [
+    "build/texgen/library/codex-stairwell-parquet-v1.png"
+  ],
+  "original_art_reference": "build/hd-backgrounds/Stage1/RC10B2.webp",
+  "library": "build/texgen/library/codex-stairwell-parquet-v2.png",
+  "limits": [
+    "Reconstructed fine grain, not exact source pixels.",
+    "Regular four by four block grid visually reviewed; seam, scale and tint in room remain pending."
+  ],
+  "sha256": "63a0a9a19883ba7d9bb99f8ce8c533ce368023c7fb893ca3d950915dc5c1ddd7",
+  "size": [
+    1254,
+    1254
+  ],
+  "source_output": "/home/manuel/.codex/generated_images/01a14ae3-b1e9-7af1-9bb5-074b73f1bdd8/exec-f3d978d0-d09d-471a-b549-c5ee3e42990f.png"
+}

@@ -11,9 +11,106 @@
 room = "ROOM5130"
 title = "Main lab"
 seed = 5190
+hide_omodels = [0, 1, 2, 3]
 backdrop = [6]
 
-[[hide]]            # camera 5 hangs right over the capsule top
+# Materials first (build/qa-kit/GAME_GOAL.md): lab-formwork-cool walls (the
+# art's blue-grey panelled concrete with tie holes, cams 1, 2, 4), big glossy
+# grey floor tiles (lab-floor-cool with drawn grout), a dark ceiling; the
+# cabinet banks are rows of drawn computer modules (new lab-cabinet-reel and
+# lab-cabinet-low, build/texgen/cabinet5130.py, after cams 1, 3, 4); the tanks
+# are clear glass (opacity) round a lit green core; black enamel bases and
+# machinery; the capsule a lit pale core in a ribbed black shell.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls: blue-grey panelled concrete, tie holes (cams 1, 2, 4)
+material = "concrete"
+texture = "lab-formwork-cool"
+tile = [3600, 3600]
+gain = 0.62
+[[exemplar]]        # the floor: big glossy grey tiles, dark grout (cams 0-5)
+material = "tiles.floor"
+texture = "lab-floor"
+tile = 4800
+gain = 0.46
+contrast = 0.6
+grout = { width = 30, color = [34, 36, 40], every = 2400, tones = 0.05 }
+[[exemplar]]        # the ceiling, dark
+material = "concrete.ceiling"
+texture = "lab-formwork-cool"
+tile = [3600, 3600]
+gain = 0.28
+[[exemplar]]        # the computer banks along the west wall, the south-west and the north bay
+material = "steel.cabinet"
+texture = "lab-cabinet-reel"
+tile = [1300, 2600]
+gain = 0.9
+[[exemplar]]        # the taller east bank (its top at -3400, cam 4)
+material = "steel.cabinet_tall"
+texture = "lab-cabinet-reel"
+tile = [1600, 3400]
+gain = 0.9
+[[exemplar]]        # black enamel: tank bases, the bed plinth, machinery, capsule shell
+material = "lacquer"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # steel: railings, ducts, the trench
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the tanks' clear glass: smooth, pale
+material = "glass.tank"
+texture = "lab-wall"
+tile = 1500
+gain = 1.3
+contrast = 0.1
+[[exemplar]]        # the trench grating
+material = "grating"
+texture = "lab-mesh"
+tile = 600
+gain = 0.4
+[[exemplar]]        # the terminal: pale green enamel (cam 6)
+material = "plastic"
+texture = "lab-wall-green"
+tile = 1500
+gain = 1.0
+contrast = 0.3
+[[exemplar]]        # the red lamp over the door, the red pipe in the trench
+material = "velvet"
+texture = "velvet-crimson"
+tile = 800
+gain = 0.9
+[[exemplar]]        # the capsule's pale lit core: smooth glass, faint vertical sheen (cams 2, 6)
+material = "glow.capsule"
+texture = "lab-lightbox-cool"
+tile = 1500
+gain = 0.45
+[[exemplar]]        # behind the door picture
+material = "double_door.lab"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 0.5
+contrast = 0.3
+
+[[camera_shot]]     # head-on as the original, but further back: the lens touches the Tyrant there
+camera = 6
+from = [10764, -3900, 10700]
+to = [10782, -3650, 5202]
+[[camera_shot]]     # the view out of the capsule keeps its own framing: a nearer one looks through the ribs
+camera = 5
+from = [11100, -4150, 5750]
+to = [7150, -1550, 8900]
+
+[[hide]]            # camera 5 looks out from inside the capsule, through its green liquid
 camera = 5
 groups = ["capsule"]
 
@@ -28,17 +125,20 @@ trim = "iron"
 cell = 1000
 
 [materials]
-concrete = { color = [0.40, 0.42, 0.48], stains = 0.4, panels = 2, tile = [3600, 3600] }
-"concrete.ceiling" = { color = [0.30, 0.31, 0.34], stains = 0.3, panels = 3 }
-"tiles.floor" = { color = [0.46, 0.48, 0.54], count = 2, grout = [0.30, 0.31, 0.34], grime = 0.3, tile = [2400, 2400] }
-"tiles.cabinet" = { color = [0.66, 0.70, 0.68], count = 3, grout = [0.20, 0.22, 0.24], grime = 0.2, tile = [1200, 1200] }
+concrete = [0.40, 0.42, 0.48]
+"concrete.ceiling" = [0.30, 0.31, 0.34]
+"tiles.floor" = { color = [0.46, 0.48, 0.54], surface = [0.16, 0.0, 0.02, 0] }   # glossy tiles (RC5131-4 reflect the cabinets and tanks; Codex: less reflective than the art)
+"steel.cabinet" = [0.80, 0.82, 0.80]
+"steel.cabinet_tall" = [0.80, 0.82, 0.80]
 "double_door.lab" = [0.26, 0.28, 0.36]
-grating = { color = [0.40, 0.42, 0.46], tile = [900, 900] }
+grating = [0.40, 0.42, 0.46]
 iron = [0.10, 0.10, 0.12]
 lacquer = [0.05, 0.05, 0.06]
 steel = [0.60, 0.62, 0.66]
 plastic = [0.30, 0.50, 0.40]
-tank = [0.26, 0.56, 0.42]
+"glow.tank" = [0.40, 0.58, 0.50]     # the tanks' green core (cams 1, 4: pale green, lit)
+"glass.tank" = { color = [0.70, 0.86, 0.80], opacity = 0.22 }
+"glow.capsule" = [0.22, 0.30, 0.22]  # the capsule's pale lit core (cams 2, 6)
 glow = [0.82, 0.84, 0.72]
 velvet = [0.80, 0.10, 0.08]
 
@@ -52,9 +152,9 @@ floor_along = "x"
 box = [2808, 5400, 19512, 7146]
 floor_along = "x"
 [[zone]]            # main hall
-box = [2808, 7146, 19026, 26334]
+box = [2808, 7146, 19952, 26334]
 [[zone]]            # north bay
-box = [6228, 26334, 19026, 31050]
+box = [6228, 26334, 19952, 31050]
 floor_along = "x"
 
 [[door]]            # double door with its red lamp, north wall of the west bay
@@ -130,14 +230,30 @@ top = -900
 bottom = -250
 material = "lacquer"
 segments = 16
-[[object]]
+[[object]]          # the tank's lit green core
+kind = "cylinder"
+at = [8400, 13000]
+radius = 640
+top = -3300
+bottom = -900
+material = "glow.tank"
+segments = 24
+[[object]]          # its clear glass
 kind = "cylinder"
 at = [8400, 13000]
 radius = 850
 top = -3300
 bottom = -900
-material = "tank"
-segments = 16
+material = "glass.tank"
+segments = 32
+[[object]]          # the lamp ring under its cap
+kind = "cylinder"
+at = [8400, 13000]
+radius = 1000
+top = -3400
+bottom = -3300
+material = "steel"
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [8400, 13000]
@@ -153,7 +269,7 @@ radius = 400
 top = -5600
 bottom = -4100
 material = "iron"
-segments = 10
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [8400, 17500]
@@ -162,14 +278,30 @@ top = -900
 bottom = -250
 material = "lacquer"
 segments = 16
-[[object]]
+[[object]]          # the tank's lit green core
+kind = "cylinder"
+at = [8400, 17500]
+radius = 640
+top = -3300
+bottom = -900
+material = "glow.tank"
+segments = 24
+[[object]]          # its clear glass
 kind = "cylinder"
 at = [8400, 17500]
 radius = 850
 top = -3300
 bottom = -900
-material = "tank"
-segments = 16
+material = "glass.tank"
+segments = 32
+[[object]]          # the lamp ring under its cap
+kind = "cylinder"
+at = [8400, 17500]
+radius = 1000
+top = -3400
+bottom = -3300
+material = "steel"
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [8400, 17500]
@@ -185,7 +317,7 @@ radius = 400
 top = -5600
 bottom = -4100
 material = "iron"
-segments = 10
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [8400, 22300]
@@ -194,14 +326,30 @@ top = -900
 bottom = -250
 material = "lacquer"
 segments = 16
-[[object]]
+[[object]]          # the tank's lit green core
+kind = "cylinder"
+at = [8400, 22300]
+radius = 640
+top = -3300
+bottom = -900
+material = "glow.tank"
+segments = 24
+[[object]]          # its clear glass
 kind = "cylinder"
 at = [8400, 22300]
 radius = 850
 top = -3300
 bottom = -900
-material = "tank"
-segments = 16
+material = "glass.tank"
+segments = 32
+[[object]]          # the lamp ring under its cap
+kind = "cylinder"
+at = [8400, 22300]
+radius = 1000
+top = -3400
+bottom = -3300
+material = "steel"
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [8400, 22300]
@@ -217,7 +365,7 @@ radius = 400
 top = -5600
 bottom = -4100
 material = "iron"
-segments = 10
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [13000, 13000]
@@ -226,14 +374,30 @@ top = -900
 bottom = -250
 material = "lacquer"
 segments = 16
-[[object]]
+[[object]]          # the tank's lit green core
+kind = "cylinder"
+at = [13000, 13000]
+radius = 640
+top = -3300
+bottom = -900
+material = "glow.tank"
+segments = 24
+[[object]]          # its clear glass
 kind = "cylinder"
 at = [13000, 13000]
 radius = 850
 top = -3300
 bottom = -900
-material = "tank"
-segments = 16
+material = "glass.tank"
+segments = 32
+[[object]]          # the lamp ring under its cap
+kind = "cylinder"
+at = [13000, 13000]
+radius = 1000
+top = -3400
+bottom = -3300
+material = "steel"
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [13000, 13000]
@@ -249,7 +413,7 @@ radius = 400
 top = -5600
 bottom = -4100
 material = "iron"
-segments = 10
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [13000, 17500]
@@ -258,14 +422,30 @@ top = -900
 bottom = -250
 material = "lacquer"
 segments = 16
-[[object]]
+[[object]]          # the tank's lit green core
+kind = "cylinder"
+at = [13000, 17500]
+radius = 640
+top = -3300
+bottom = -900
+material = "glow.tank"
+segments = 24
+[[object]]          # its clear glass
 kind = "cylinder"
 at = [13000, 17500]
 radius = 850
 top = -3300
 bottom = -900
-material = "tank"
-segments = 16
+material = "glass.tank"
+segments = 32
+[[object]]          # the lamp ring under its cap
+kind = "cylinder"
+at = [13000, 17500]
+radius = 1000
+top = -3400
+bottom = -3300
+material = "steel"
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [13000, 17500]
@@ -281,7 +461,7 @@ radius = 400
 top = -5600
 bottom = -4100
 material = "iron"
-segments = 10
+segments = 16
 [[object]]
 kind = "cylinder"
 at = [13000, 22300]
@@ -290,14 +470,30 @@ top = -900
 bottom = -250
 material = "lacquer"
 segments = 16
-[[object]]
+[[object]]          # the tank's lit green core
+kind = "cylinder"
+at = [13000, 22300]
+radius = 640
+top = -3300
+bottom = -900
+material = "glow.tank"
+segments = 24
+[[object]]          # its clear glass
 kind = "cylinder"
 at = [13000, 22300]
 radius = 850
 top = -3300
 bottom = -900
-material = "tank"
-segments = 16
+material = "glass.tank"
+segments = 32
+[[object]]          # the lamp ring under its cap
+kind = "cylinder"
+at = [13000, 22300]
+radius = 1000
+top = -3400
+bottom = -3300
+material = "steel"
+segments = 32
 [[object]]
 kind = "cylinder"
 at = [13000, 22300]
@@ -313,80 +509,558 @@ radius = 400
 top = -5600
 bottom = -4100
 material = "iron"
-segments = 10
+segments = 16
 
 # Banks of computer cabinets.
 [[object]]          # west wall
 kind = "box"
 box = [2808, 7600, 3700, 25800]
-top = -2300
-material = "tiles.cabinet"
-[[object]]
+top = -2600
+material = "steel.cabinet"
+omit = []
+[[object]]          # east cabinets: front follows original collision block 3 x19026
 kind = "box"
-box = [3700, 7600, 3760, 25800]
-top = -1500
-bottom = -1300
-material = "plastic"
-[[object]]          # east wall
-kind = "box"
-box = [18100, 8000, 19026, 30500]
-top = -2300
-material = "tiles.cabinet"
-[[object]]
-kind = "box"
-box = [18040, 8000, 18100, 30500]
-top = -1500
-bottom = -1300
-material = "plastic"
+box = [19026, 8000, 19952, 30500]
+# Camera 4 native top-edge picks (270,95), (250,103), (230,112)
+# on the x19026 front plane give y -3431, -3421, -3353.
+top = -3400
+material = "steel.cabinet_tall"
+omit = []
 [[object]]          # south wall, west end (collision block 9)
 kind = "box"
 box = [2200, 2052, 7400, 3000]
-top = -2300
-material = "tiles.cabinet"
+top = -2600
+material = "steel.cabinet"
+omit = []
 [[object]]          # north bay, along the north wall
 kind = "box"
 box = [7000, 30100, 17000, 31050]
-top = -2300
-material = "tiles.cabinet"
+top = -2600
+material = "steel.cabinet"
+omit = []
 
 # The capsule and terminal in the south (block 10).
 [[object]]
 kind = "cylinder"
-at = [11600, 3800]
+at = [10960, 4250]
 group = "capsule"
-radius = 1500
+radius = 1800
 top = -900
 material = "lacquer"
 segments = 18
-[[object]]
-kind = "cylinder"
-at = [11600, 3800]
+[[object]]          # the lit back wall behind the Tyrant: the game's own panes are the liquid and
+kind = "ring"       # the front glass (objects 4 and 5), and he floats between
+at = [10960, 4000]
+inner = 1200
+outer = 1240
+gap = [90, 2250]
+segments = 20
 group = "capsule"
-radius = 1150
-top = -4300
+top = -5420
 bottom = -900
-material = "glow"
-segments = 18
+material = "glow.capsule"
 [[object]]
 kind = "cylinder"
-at = [11600, 3800]
+at = [10960, 4200]
 group = "capsule"
-radius = 1350
-top = -5000
-bottom = -4300
+radius = 1480
+top = -5600
+bottom = -5420
 material = "steel"
 segments = 18
 [[object]]          # computer terminal beside it
 kind = "box"
-box = [8400, 3400, 9900, 4800]
+box = [7700, 3500, 9100, 4800]
 top = -1100
 material = "plastic"
 [[object]]
 kind = "box"
-box = [8700, 3500, 9600, 4200]
+box = [8000, 3600, 8800, 4300]
 top = -1800
 bottom = -1100
 material = "steel"
+
+# The capsule's ribbed black shell, a C round its south side open to the north (cam 2)
+[[object]]
+kind = "box"
+box = [9684, 3629, 9764, 3709]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [9785, 3369, 9865, 3449]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [9939, 3137, 10019, 3217]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [10141, 2945, 10221, 3025]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [10379, 2800, 10459, 2880]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [10643, 2710, 10723, 2790]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [10920, 2680, 11000, 2760]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [11197, 2710, 11277, 2790]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [11461, 2800, 11541, 2880]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [11699, 2945, 11779, 3025]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [11901, 3137, 11981, 3217]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [12055, 3369, 12135, 3449]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+[[object]]
+kind = "box"
+box = [12156, 3629, 12236, 3709]
+top = -5420
+bottom = -900
+material = "lacquer"
+group = "capsule"
+omit = []
+
+# Black cables across the floor from the tank bed to the banks (cams 1, 3, 4, 5)
+[[object]]
+kind = "pipe"
+segments = 16
+from = [6900, -35, 14000]
+to = [3800, -35, 11000]
+via = [[5200, -35, 13500], [4300, -35, 11800]]
+radius = 35
+material = "iron"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [6900, -35, 19000]
+to = [3800, -35, 22200]
+via = [[5600, -35, 19800], [4600, -35, 21500]]
+radius = 35
+material = "iron"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14700, -35, 15000]
+to = [19000, -35, 16000]
+via = [[16200, -35, 14400], [17600, -35, 15600]]
+radius = 35
+material = "iron"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [14700, -35, 21000]
+to = [19000, -35, 22600]
+via = [[16800, -35, 22200], [18200, -35, 21400]]
+radius = 35
+material = "iron"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [9000, -35, 11400]
+to = [3800, -35, 8400]
+via = [[8800, -35, 9600], [7200, -35, 8600]]
+radius = 35
+material = "iron"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [12600, -35, 24150]
+to = [15500, -35, 30100]
+via = [[12900, -35, 26200], [14800, -35, 27600]]
+radius = 35
+material = "iron"
+
+# The ceiling's louvred light strips (RC5131-3: long pale louvred panels across the hall,
+# seen in pieces between the ducts and hanging machinery): a steel tray, its lit diffuser,
+# cross louvres. Codex's request (the room's cool fill needs a real source face).
+[[object]]
+kind = "box"
+box = [3700, 9550, 18500, 10250]
+top = -5600
+bottom = -5520
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3750, 9600, 18450, 10200]
+top = -5520
+bottom = -5512
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [4385, 9600, 4415, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5085, 9600, 5115, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5785, 9600, 5815, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [6485, 9600, 6515, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7185, 9600, 7215, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7885, 9600, 7915, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [8585, 9600, 8615, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9285, 9600, 9315, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9985, 9600, 10015, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [10685, 9600, 10715, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [11385, 9600, 11415, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12085, 9600, 12115, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12785, 9600, 12815, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [13485, 9600, 13515, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14185, 9600, 14215, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14885, 9600, 14915, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [15585, 9600, 15615, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16285, 9600, 16315, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16985, 9600, 17015, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [17685, 9600, 17715, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [18385, 9600, 18415, 10200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3700, 15550, 18500, 16250]
+top = -5600
+bottom = -5520
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3750, 15600, 18450, 16200]
+top = -5520
+bottom = -5512
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [4385, 15600, 4415, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5085, 15600, 5115, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [5785, 15600, 5815, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [6485, 15600, 6515, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7185, 15600, 7215, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [7885, 15600, 7915, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [8585, 15600, 8615, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9285, 15600, 9315, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [9985, 15600, 10015, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [10685, 15600, 10715, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [11385, 15600, 11415, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12085, 15600, 12115, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [12785, 15600, 12815, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [13485, 15600, 13515, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14185, 15600, 14215, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [14885, 15600, 14915, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [15585, 15600, 15615, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16285, 15600, 16315, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [16985, 15600, 17015, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [17685, 15600, 17715, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [18385, 15600, 18415, 16200]
+top = -5512
+bottom = -5440
+material = "steel"
+omit = []
 
 [[light]]
 at = [8400, -2200, 17500]
@@ -422,24 +1096,28 @@ reach = 8000
 # Overhead duct runs and cable trays (the originals show them in every high view)
 [[object]]
 kind = "pipe"
+segments = 16
 from = [8400, -5250, 7600]
 to = [8400, -5250, 25800]
 radius = 260
 material = "steel"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [13000, -5250, 7600]
 to = [13000, -5250, 25800]
 radius = 260
 material = "steel"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3400, -5150, 9000]
 to = [18400, -5150, 9000]
 radius = 200
 material = "iron"
 [[object]]
 kind = "pipe"
+segments = 16
 from = [3400, -5150, 24500]
 to = [18400, -5150, 24500]
 radius = 200

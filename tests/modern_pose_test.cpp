@@ -1,0 +1,431 @@
+// ModernPose: a killed zombie's ragdoll falls, lands, keeps its bones and
+// settles, with one body-fall sound; the game's matrices come back after
+// every draw; animation snaps crossfade in the actor's own frame.
+// g++ -m32 -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
+//   tests/modern_pose_test.cpp -Wl,--gc-sections -o build/test-modern-pose
+#include "../src/game/ModernPose.cpp"
+#include <cassert>
+#include <cstdio>
+#include <vector>
+#include <string>
+#include <unistd.h>
+
+PlayerEntity g_playerEntity = {};
+BioCardLayout g_BioCard = {};
+Entity g_EnemiesList[30] = {};
+float Room3D_Raycast(const float[3], const float[3], float maxDistance, int) { return maxDistance + 1; }
+BOOL plat_is_debugger_present() { return TRUE; }
+void plat_debug_output(const char*) {}
+DWORD plat_env_get(const char*, char*, DWORD) { return 0; }
+
+static double s_now = 10;
+double ModernFx::Clock() { return s_now; }
+void ModernFx::SetBodyLocator(bool (*)(Entity*, float[3])) {}
+static std::vector<int> s_sounds;
+void ModernSfx::Play(Sound s, const float*, float, float) { s_sounds.push_back((int)s); }
+
+// A 15-joint zombie standing on the floor (y = 0, Y down).
+static JointStruct s_joints[15];
+static unsigned char s_anim[256];
+static const int kParent[15] = {-1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13};
+static const float kPos[15][3] = {
+    {0, -900, 0}, {0, -1100, 0}, {0, -1500, 0}, {-250, -1400, 0}, {-250, -1100, 0}, {-250, -800, 0},
+    {250, -1400, 0}, {250, -1100, 0}, {250, -800, 0}, {-120, -900, 0}, {-120, -480, 0}, {-120, -80, 0},
+    {120, -900, 0}, {120, -480, 0}, {120, -80, 0}};
+
+static void BuildAnimHeader() {
+    // [u16 offset to the joint table] ... table: per joint {u8 count, pad, u16 list offset}
+    std::memset(s_anim, 0, sizeof s_anim);
+    *(unsigned short*)s_anim = 4;
+    unsigned char* base = s_anim + 4;
+    int list = 15 * 4;
+    for (int j = 0; j < 15; ++j) {
+        int count = 0;
+        *(unsigned short*)(base + 2 + j * 4) = (unsigned short)list;
+        for (int c = 0; c < 15; ++c) if (kParent[c] == j) base[list + count++] = (unsigned char)c;
+        base[j * 4] = (unsigned char)count;
+        list += count;
+    }
+}
+
+static void StandPose(Entity* e, float dx = 0) {
+    for (int j = 0; j < 15; ++j) {
+        MATRIX& m = s_joints[j].world;
+        std::memset(&m, 0, sizeof m);
+        m.m[0][0] = m.m[1][1] = m.m[2][2] = 4096;
+        m.t[0] = (int)(kPos[j][0] + dx); m.t[1] = (int)kPos[j][1]; m.t[2] = (int)kPos[j][2];
+    }
+    MATRIX& root = e->scaMatrixData.localMatrix;
+    std::memset(&root, 0, sizeof root);
+    root.m[0][0] = root.m[1][1] = root.m[2][2] = 4096;
+    root.t[0] = (int)dx;
+}
+
+static Entity* Zombie(short health) {
+    Entity* e = &g_EnemiesList[0];
+    *e = {};
+    e->id = ENEMY_ZOMBIE;
+    e->health = health;
+    e->jointCount = 15;
+    e->jointsStructs = s_joints;
+    e->animHeader = (unsigned int)(uintptr_t)s_anim;
+    StandPose(e);
+    return e;
+}
+
+static float Dist(const MATRIX& a, const MATRIX& b) {
+    const float dx = (float)a.t[0] - b.t[0], dy = (float)a.t[1] - b.t[1], dz = (float)a.t[2] - b.t[2];
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+// One drawn frame: push, read what is displayed, pop.
+static MATRIX s_shown[15];
+static void Draw(Entity* e, double dt = 1.0 / 60) {
+    s_now += dt;
+    ModernPose_Push(e);
+    for (int j = 0; j < 15; ++j) s_shown[j] = s_joints[j].world;
+    ModernPose_Pop(e);
+}
+
+static void TestRagdollFallsAndSettles() {
+    BuildAnimHeader();
+    ModernPose_Reset();
+    s_sounds.clear();
+    Entity* e = Zombie(100);
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&s_shown[j], &s_joints[j].world, sizeof(MATRIX)) == 0);
+    e->health = -1;
+    const float point[3] = {0, -1100, 0}, dir[3] = {0, 0, 1};
+    ModernPose_Kill(e, 1, point, dir, 2.6f);   // a magnum to the chest
+    Draw(e);
+    assert(ModernPose_Ragdolled(e));
+    for (int i = 0; i < 300; ++i) {          // 5 s
+        Draw(e);
+        if (std::getenv("POSE_DUMP") && i % 20 == 0) {
+            std::printf("t=%.2f", i / 60.0);
+            for (int j = 0; j < 15; ++j) std::printf(" %d:(%d,%d,%d)", j, s_shown[j].t[0], s_shown[j].t[1], s_shown[j].t[2]);
+            std::printf("\n");
+        }
+    }
+    // lying on the floor, pushed along the shot
+    float top = 1e9f;
+    for (int j = 0; j < 15; ++j) top = std::fmin(top, (float)s_shown[j].t[1]);
+    assert(top > -420);
+    for (int j = 0; j < 15; ++j) assert(s_shown[j].t[1] <= 0);
+    assert(s_shown[0].t[2] > 150);
+    // bones kept their lengths
+    for (int j = 1; j < 15; ++j) {
+        const float rest = std::sqrt((kPos[j][0] - kPos[kParent[j]][0]) * (kPos[j][0] - kPos[kParent[j]][0]) +
+                                     (kPos[j][1] - kPos[kParent[j]][1]) * (kPos[j][1] - kPos[kParent[j]][1]));
+        assert(std::fabs(Dist(s_shown[j], s_shown[kParent[j]]) - rest) < 0.12f * rest + 5);
+    }
+    // rotations stay rotations
+    for (int j = 0; j < 15; ++j)
+        for (int c = 0; c < 3; ++c) {
+            const float l = std::sqrt((float)s_shown[j].m[0][c] * s_shown[j].m[0][c] + (float)s_shown[j].m[1][c] * s_shown[j].m[1][c] +
+                                      (float)s_shown[j].m[2][c] * s_shown[j].m[2][c]);
+            assert(std::fabs(l - 4096) < 40);
+        }
+    // the torso turned with the fall: the chest bone no longer points straight up
+    const MATRIX& chest = s_shown[1];
+    assert(std::abs(chest.m[1][1]) < 3000);
+    // one body fall, some limb knocks
+    int falls = 0, thuds = 0;
+    for (int s : s_sounds) { falls += s == ModernSfx::kBodyFall; thuds += s == ModernSfx::kLimbThud; }
+    assert(falls == 1 && thuds >= 1);
+    // settled: it no longer moves
+    MATRIX before[15];
+    std::memcpy(before, s_shown, sizeof before);
+    for (int i = 0; i < 30; ++i) Draw(e);
+    for (int j = 0; j < 15; ++j) assert(Dist(before[j], s_shown[j]) < 1.0f);
+    float centre[3];
+    assert(ModernPose_BodyCentre(e, centre) && std::fabs(centre[2] - s_shown[0].t[2]) < 1);
+    // the game's own matrices were never changed
+    for (int j = 0; j < 15; ++j) assert(s_joints[j].world.t[1] == (int)kPos[j][1]);
+    // a living actor in the slot ends the corpse
+    e->health = 50;
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+}
+
+static void TestNoRagdollForOthers() {
+    ModernPose_Reset();
+    Entity* e = Zombie(-1);
+    e->id = ENEMY_HUNTER;
+    Draw(e);
+    assert(!ModernPose_Ragdolled(e));
+}
+
+static void Turn(int joint, float degrees) {
+    const float a = degrees * 3.14159265f / 180;
+    MATRIX& m = s_joints[joint].world;
+    m.m[0][0] = (short)std::lrint(4096 * std::cos(a)); m.m[0][2] = (short)std::lrint(4096 * std::sin(a));
+    m.m[2][0] = (short)std::lrint(-4096 * std::sin(a)); m.m[2][2] = (short)std::lrint(4096 * std::cos(a));
+    m.m[1][1] = 4096; m.m[0][1] = m.m[1][0] = m.m[1][2] = m.m[2][1] = 0;
+}
+
+static float ShownAngle(int joint) {
+    return std::atan2((float)s_shown[joint].m[0][2], (float)s_shown[joint].m[0][0]) * 180 / 3.14159265f;
+}
+
+static void TestCrossfade() {
+    ModernPose_Reset();
+    Entity* e = Zombie(100);
+    for (int i = 0; i < 5; ++i) Draw(e);
+    // ordinary motion (10 deg per update) is shown as the game has it
+    Turn(4, 10);
+    Draw(e);
+    assert(std::fabs(ShownAngle(4) - 10) < 0.5f);
+    Turn(4, 20);
+    Draw(e);
+    assert(std::fabs(ShownAngle(4) - 20) < 0.5f);
+    // a new motion snaps the forearm 90 degrees: the display eases over
+    Turn(4, 110);
+    Draw(e, 0.0);
+    assert(std::fabs(ShownAngle(4) - 20) < 2);
+    Draw(e, 0.09);
+    const float mid = ShownAngle(4);
+    assert(mid > 45 && mid < 85);
+    // the actor walks during the blend: the blend walks with it
+    StandPose(e, 600);
+    Turn(4, 110);
+    Draw(e, 0.03);
+    assert(std::fabs((float)s_shown[0].t[0] - 600) < 2);
+    Draw(e, 0.1);
+    assert(std::fabs(ShownAngle(4) - 110) < 0.5f);
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&s_shown[j], &s_joints[j].world, sizeof(MATRIX)) == 0);
+}
+
+// The player's walk drawn with an HD cycle: arms hanging and knees forward
+// in the file, a T-posed original; the drawn pose follows the file with the
+// original's bone lengths and ground, and the game's matrices come back.
+static void TestHdLocomotion() {
+    ModernPose_Reset();
+    static JointStruct pj[15];
+    static const float kP[15][3] = {
+        {0, -1000, 0}, {0, -1400, 0}, {0, -1000, 0},
+        {0, -900, 120}, {0, -500, 120}, {0, -100, 120},
+        {0, -900, -120}, {0, -500, -120}, {0, -100, -120},
+        {0, -1350, 250}, {0, -1350, 500}, {0, -1350, 700},
+        {0, -1350, -250}, {0, -1350, -500}, {0, -1350, -700}};
+    for (int j = 0; j < 15; ++j) {
+        std::memset(&pj[j].world, 0, sizeof(MATRIX));
+        pj[j].world.m[0][0] = pj[j].world.m[1][1] = pj[j].world.m[2][2] = 4096;
+        for (int k = 0; k < 3; ++k) pj[j].world.t[k] = (int)kP[j][k];
+    }
+    // Deliberately different walk/run poses expose missing transition blends.
+    const float pts[18][3] = {
+        {0, 1.0f, 0}, {0, 1.4f, 0}, {0, 1.5f, 0},
+        {0.15f, 1.35f, 0}, {0.17f, 1.05f, 0}, {0.18f, 0.8f, 0.05f},
+        {-0.15f, 1.35f, 0}, {-0.17f, 1.05f, 0}, {-0.18f, 0.8f, 0.05f},
+        {0, 1.0f, 0}, {0.09f, 0.9f, 0}, {0.09f, 0.5f, 0.2f}, {0.09f, 0.1f, 0.1f}, {0.09f, 0.05f, 0.25f},
+        {-0.09f, 0.9f, 0}, {-0.09f, 0.5f, 0.2f}, {-0.09f, 0.1f, 0.1f}, {-0.09f, 0.05f, 0.25f}};
+    char dir[] = "/tmp/r1animXXXXXX";
+    assert(mkdtemp(dir));
+    std::string path = std::string(dir) + "/char10.r1anim";
+    FILE* f = std::fopen(path.c_str(), "wb");
+    const unsigned int head[2] = {0, 2};
+    std::fwrite("R1ANIM01", 1, 8, f); std::fwrite(&head[1], 4, 1, f);
+    const unsigned int tag = 1, anim = 2, og = 10; const float offset = 0; const unsigned int frames = 4, points = 18;
+    std::fwrite(&tag, 4, 1, f); std::fwrite(&anim, 4, 1, f); std::fwrite(&og, 4, 1, f);
+    std::fwrite(&offset, 4, 1, f); std::fwrite(&frames, 4, 1, f); std::fwrite(&points, 4, 1, f);
+    for (unsigned int k = 0; k < frames; ++k) std::fwrite(pts, sizeof pts, 1, f);
+    float runPts[18][3]; std::memcpy(runPts, pts, sizeof pts);
+    runPts[kLelb][2] += .35f; runPts[kLwr][2] += .55f;
+    runPts[kRelb][2] -= .20f; runPts[kRwr][2] -= .35f;
+    const unsigned int runTag=2,runAnim=3;
+    std::fwrite(&runTag,4,1,f);std::fwrite(&runAnim,4,1,f);std::fwrite(&og,4,1,f);
+    std::fwrite(&offset,4,1,f);std::fwrite(&frames,4,1,f);std::fwrite(&points,4,1,f);
+    for(unsigned int k=0;k<frames;++k)std::fwrite(runPts,sizeof runPts,1,f);
+    std::fclose(f);
+    setenv("RE1_HD_MODELS_DIR", dir, 1);
+    Entity* e = (Entity*)&g_playerEntity;
+    g_playerEntity = {};
+    g_playerEntity.jointsStructs = pj;
+    g_playerEntity.jointCount = 15;
+    g_playerEntity.animationId = 1;
+    g_playerEntity.directionAngle = 0;            // facing +x; the left side is +z
+    g_playerEntity.scaMatrixData.localMatrix.m[0][0] = g_playerEntity.scaMatrixData.localMatrix.m[1][1] =
+        g_playerEntity.scaMatrixData.localMatrix.m[2][2] = 4096;
+    MATRIX shown[15];
+    auto draw = [&](double dt = 1.0 / 30) {
+        s_now += dt;
+        ModernPose_Push(e);
+        for (int j = 0; j < 15; ++j) shown[j] = pj[j].world;
+        ModernPose_Pop(e);
+    };
+    g_playerEntity.attackAnim = 0;                // standing: untouched
+    draw();
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&shown[j], &pj[j].world, sizeof(MATRIX)) == 0);
+    g_playerEntity.attackAnim = 2;                // walking
+    for (int i = 0; i < 10; ++i) { g_playerEntity.animation_frame_id = (unsigned char)i; draw(); }
+    auto P = [&](int j) { return V3{(float)shown[j].t[0], (float)shown[j].t[1], (float)shown[j].t[2]}; };
+    // arms hang: elbow straight below the shoulder, bone length kept (250)
+    assert(std::fabs(Len(P(10) - P(9)) - 250) < 3 && P(10).y - P(9).y > 240);
+    // knees forward (+x), left leg on the left (+z), thigh length kept (~403)
+    assert(P(4).x > 150 && P(4).z > 100 && P(7).z < -100);
+    assert(std::fabs(Len(P(4) - P(3)) - Len(V3{0, 400, 120} - V3{0, 0, 120})) < 3);
+    // the lowest foot stays on the original's ground (y -100)
+    assert(std::fabs(std::fmax(P(5).y, P(8).y) - (-100)) < 2);
+    // rotations stay rotations
+    for (int c = 0; c < 3; ++c)
+        assert(std::fabs(std::sqrt((float)shown[10].m[0][c] * shown[10].m[0][c] + (float)shown[10].m[1][c] * shown[10].m[1][c] +
+                                   (float)shown[10].m[2][c] * shown[10].m[2][c]) - 4096) < 40);
+    // the game's own matrices are untouched
+    for (int j = 0; j < 15; ++j) assert(pj[j].world.t[1] == (int)kP[j][1]);
+
+    MATRIX walk[15];std::memcpy(walk,shown,sizeof walk);
+    g_playerEntity.attackAnim=3;g_playerEntity.animation_frame_id=0;
+    draw(0); // the first run display starts at the last actual walk pose
+    for(int j=0;j<15;++j)assert(Dist(walk[j],shown[j])<3);
+    draw(.09);
+    assert(Dist(walk[11],shown[11])>10);
+    MATRIX midway[15];std::memcpy(midway,shown,sizeof midway);
+    g_playerEntity.attackAnim=2;
+    draw(0); // rapid reversal starts from the displayed blend, not its target
+    for(int j=0;j<15;++j)assert(Dist(midway[j],shown[j])<3);
+    for(int i=0;i<8;++i)draw();
+    std::memcpy(walk,shown,sizeof walk);
+    // stopping must retain the outgoing HD pose on the first display,
+    // then smoothly return to the original idle (including translations).
+    g_playerEntity.attackAnim = 0;
+    draw(0);
+    for(int j=0;j<15;++j)assert(Dist(walk[j],shown[j])<3);
+    for (int i = 0; i < 8; ++i) draw();
+    for (int j = 0; j < 15; ++j) assert(std::memcmp(&shown[j], &pj[j].world, sizeof(MATRIX)) == 0);
+    unsetenv("RE1_HD_MODELS_DIR");
+    std::remove(path.c_str());
+    rmdir(dir);
+}
+
+
+// The HD body height comes from the HD cycle, not from the original's lowest
+// foot each tick: with a flight phase in the clip (one foot lifted while the
+// other lands) the displayed pelvis must move smoothly and the planted foot
+// must still meet the original's floor contact.
+static void TestHdLocomotionHeightIsContinuous() {
+    ModernPose_Reset();
+    s_loco[0] = LocoSet();          // the previous test's clips must not be reused
+    s_ogContact[0] = NAN;
+    static JointStruct pj[15];
+    static const float kP[15][3] = {
+        {0, -1000, 0}, {0, -1400, 0}, {0, -1000, 0},
+        {0, -900, 120}, {0, -500, 120}, {0, -100, 120},
+        {0, -900, -120}, {0, -500, -120}, {0, -100, -120},
+        {0, -1350, 250}, {0, -1350, 500}, {0, -1350, 700},
+        {0, -1350, -250}, {0, -1350, -500}, {0, -1350, -700}};
+    for (int j = 0; j < 15; ++j) {
+        std::memset(&pj[j].world, 0, sizeof(MATRIX));
+        pj[j].world.m[0][0] = pj[j].world.m[1][1] = pj[j].world.m[2][2] = 4096;
+        for (int k = 0; k < 3; ++k) pj[j].world.t[k] = (int)kP[j][k];
+    }
+    const unsigned int frames = 8, points = 18;
+    char dir[] = "/tmp/r1animXXXXXX";
+    assert(mkdtemp(dir));
+    std::string path = std::string(dir) + "/char10.r1anim";
+    FILE* f = std::fopen(path.c_str(), "wb");
+    const unsigned int count = 1;
+    std::fwrite("R1ANIM01", 1, 8, f); std::fwrite(&count, 4, 1, f);
+    const unsigned int tag = 2, anim = 3, og = 8; const float offset = 0;
+    std::fwrite(&tag, 4, 1, f); std::fwrite(&anim, 4, 1, f); std::fwrite(&og, 4, 1, f);
+    std::fwrite(&offset, 4, 1, f); std::fwrite(&frames, 4, 1, f); std::fwrite(&points, 4, 1, f);
+    for (unsigned int k = 0; k < frames; ++k) {
+        // pelvis bob of 4 cm; the left foot flies on frames 2..5, the right on 6..1
+        const float bob = 1.0f + 0.04f * std::sin(k * 6.2831853f / frames);
+        const float lift = 0.25f;
+        const float leftY = (k >= 2 && k <= 5) ? lift : 0.05f;
+        const float rightY = (k >= 2 && k <= 5) ? 0.05f : lift;
+        const float pts[18][3] = {
+            {0, bob, 0}, {0, bob + 0.4f, 0}, {0, bob + 0.5f, 0},
+            {0.15f, bob + 0.35f, 0}, {0.17f, bob + 0.05f, 0}, {0.18f, bob - 0.2f, 0.05f},
+            {-0.15f, bob + 0.35f, 0}, {-0.17f, bob + 0.05f, 0}, {-0.18f, bob - 0.2f, 0.05f},
+            // hips fixed at 0.9 so the planted leg's shape (and its reconstructed
+            // height) is the same on every frame while the pelvis bobs above it
+            {0, bob, 0}, {0.09f, 0.9f, 0}, {0.09f, (0.9f + leftY) * 0.5f, 0.15f}, {0.09f, leftY, 0.1f}, {0.09f, leftY - 0.05f, 0.25f},
+            {-0.09f, 0.9f, 0}, {-0.09f, (0.9f + rightY) * 0.5f, 0.15f}, {-0.09f, rightY, 0.1f}, {-0.09f, rightY - 0.05f, 0.25f}};
+        std::fwrite(pts, sizeof pts, 1, f);
+    }
+    std::fclose(f);
+    setenv("RE1_HD_MODELS_DIR", dir, 1);
+    Entity* e = (Entity*)&g_playerEntity;
+    g_playerEntity = {};
+    g_playerEntity.jointsStructs = pj;
+    g_playerEntity.jointCount = 15;
+    g_playerEntity.animationId = 1;
+    g_playerEntity.scaMatrixData.localMatrix.m[0][0] = g_playerEntity.scaMatrixData.localMatrix.m[1][1] =
+        g_playerEntity.scaMatrixData.localMatrix.m[2][2] = 4096;
+    MATRIX shown[15];
+    auto draw = [&]() {
+        s_now += 1.0 / 30;
+        ModernPose_Push(e);
+        for (int j = 0; j < 15; ++j) shown[j] = pj[j].world;
+        ModernPose_Pop(e);
+    };
+    g_playerEntity.attackAnim = 0;   // standing: both feet planted at -100 seed the contact height
+    draw();
+    g_playerEntity.attackAnim = 3;
+    float previous = 0, maxStep = 0, lowest = -1e9f;
+    for (int i = 0; i < 24; ++i) {
+        g_playerEntity.animation_frame_id = (unsigned char)(i % 8);
+        draw();
+        const float pelvis = (float)shown[2].t[1];
+        if (i > 0) maxStep = std::fmax(maxStep, std::fabs(pelvis - previous));
+        previous = pelvis;
+        lowest = std::fmax(lowest, std::fmax((float)shown[5].t[1], (float)shown[8].t[1]));
+    }
+    // the 4 cm bob over 8 frames: a few tens of units per tick, never a jump
+    assert(maxStep < 45);
+    // the planted foot reaches the original's contact height (the pelvis-hip
+    // direction turns slightly with the bob: a few units)
+    std::fprintf(stderr, "  continuity: max pelvis step %.1f, lowest foot %.1f\n", maxStep, lowest);
+    assert(std::fabs(lowest - (-100)) < 8);
+    unsetenv("RE1_HD_MODELS_DIR");
+    std::remove(path.c_str());
+    rmdir(dir);
+}
+
+static void TestActiveMotionCycleTiming() {
+    // Real shipped counts: CHAR walk/run 35/28; EMW walk/run 28/20.
+    // The model viewer uses CHAR, normal forward control uses the EMW.
+    unsigned short weapon[8] = {}, character[8] = {};
+    weapon[4] = 28; weapon[6] = 20;
+    character[4] = 35; character[6] = 28;
+    g_playerEntity = {};
+    g_playerEntity.jointMoveData1 = (unsigned int)(size_t)weapon;
+    g_playerEntity.animBase = (unsigned int)(size_t)character;
+    g_playerEntity.action_behavior = 0x0d;
+    for (unsigned int anim : {2u, 3u}) {
+        LocoClip clip = {anim, character[anim * 2], 4, .08f, {}};
+        const unsigned int count = weapon[anim * 2];
+        assert(LocoFrameCount(clip, false) == count);
+        assert(LocoFrameCount(clip, true) == character[anim * 2]);
+        float previous = 0;
+        for (unsigned int frame = 0; frame <= count; ++frame) {
+            g_playerEntity.animation_frame_id = frame % count;
+            const float phase = LocoPhase(clip, false);
+            if (frame) {
+                float delta = phase - previous;
+                if (delta < 0) delta += 1;
+                assert(std::fabs(delta - 1.0f / count) < 1e-5f);
+            }
+            previous = phase;
+        }
+        // Backward motion uses CHAR; it must also finish a full cycle.
+        g_playerEntity.action_behavior = 8;
+        assert(LocoFrameCount(clip, false) == character[anim * 2]);
+        g_playerEntity.action_behavior = 0x0d;
+    }
+    g_playerEntity = {};
+}
+
+int main() {
+    TestRagdollFallsAndSettles();
+    TestNoRagdollForOthers();
+    TestCrossfade();
+    TestHdLocomotion();
+    TestHdLocomotionHeightIsContinuous();
+    TestActiveMotionCycleTiming();
+    std::printf("modern_pose_test: ok\n");
+    return 0;
+}

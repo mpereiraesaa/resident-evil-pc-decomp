@@ -43,7 +43,7 @@ unsigned char  DAT_00ae9f10;       // 0x00ae9f10
 
 // Menu state (0=init, 1=status/nav, 2=message wait, 3=itembox, 4=model view,
 //             5=map anim, 6=model view2, 7=exit anim, 8=exit wait)
-static char           g_MainMenuState;       // 0x00ae9f11
+char                  g_MainMenuState;       // 0x00ae9f11
 
 static unsigned char  DAT_00ae9f12;       // 0x00ae9f12
 unsigned char  DAT_00ae9f13;       // 0x00ae9f13
@@ -73,11 +73,11 @@ static unsigned char  DAT_00ae9f1e;       // 0x00ae9f1e
 static unsigned char  DAT_00ae9f1f;       // 0x00ae9f1f
 
 // Item box submenu state (0=init, 1=cursor, 2=item selected, 3=scrolling)
-static unsigned char  DAT_00ae9f20;       // 0x00ae9f20
+unsigned char  DAT_00ae9f20;       // 0x00ae9f20
 
 // Item action submenu state (0=init, 1=action confirm, 2=use/view confirm,
 // 3=return, 4=item-mix message wait)
-static unsigned char  DAT_00ae9f22;       // 0x00ae9f22
+unsigned char  DAT_00ae9f22;       // 0x00ae9f22
 
 static unsigned char  DAT_00ae9f21;       // 0x00ae9f21
 
@@ -85,10 +85,10 @@ static unsigned char  DAT_00ae9f21;       // 0x00ae9f21
 unsigned char  DAT_00ae9f23;       // 0x00ae9f23
 
 // Item box scroll position
-static unsigned char  DAT_00ae9f24;       // 0x00ae9f24
+unsigned char  DAT_00ae9f24;       // 0x00ae9f24
 
 // Item move: original cursor position
-static unsigned char  DAT_00ae9f25;       // 0x00ae9f25
+unsigned char  DAT_00ae9f25;       // 0x00ae9f25
 
 static unsigned char  DAT_00ae9f26;       // 0x00ae9f26
 static unsigned char  DAT_00ae9f27;       // 0x00ae9f27

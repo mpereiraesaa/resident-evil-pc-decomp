@@ -1,0 +1,14 @@
+{
+  "status": "Adopted for brown/corridor casings in owned readings after private offline/native component review; not installed or room accepted.",
+  "generator": "built-in image_gen",
+  "asset": "build/texgen/library/codex-stairwell-walnut-trim-v1.png",
+  "sha256": "74260694424cc73d8575d6b9d9de73815280f0126b81506848bc31bc50e25bed",
+  "reference": "build/qa/mansion-codex/polish-20261019-doors-v4/built/room10b0/wood-brown-jamb.png",
+  "intent": "Replace blurred narrow source-strip finish with restrained fine-grain walnut, keep measured casing brightness and geometry. Prototype existing brown/corridor frame materials first.",
+  "open": [
+    "Re-export all four actual variants and verify source/prototype equivalence",
+    "Normal-input full-width activation and complete room review"
+  ],
+  "prompt": "Use case: photorealistic-natural. Asset type: one seamless diffuse albedo material tile for faithful 3D reconstruction of Resident Evil mansion interior wooden door casings. Image1 is a COLOUR reference only: a blurry rectified crop of the original dark brown casing. Image2 is a MATERIAL FINISH reference only: the reconstructed walnut door leaf. Generate ONE square edge-to-edge seamless dark stained walnut wood material swatch, with natural extremely fine straight vertical grain and restrained small irregular fiber variation. Match the first reference's muted dark warm brown colour, roughly average RGB70,42,24; not orange, black, red or pale honey. The source is blurry: reconstruct plausible fine planed interior walnut detail suitable for a player inspecting from one metre. Smooth satin varnish, subtle age; no raised rough bark, coarse ridges, crazing, peeling, big scratches or giant knots. Grain direction strictly vertical, no mirrored or regular procedural pinstripe pattern. Uniform neutral diffuse illumination across complete square: NO directional shine, highlights, shadows, vignette or lighting gradient. Seamlessly periodic horizontally and vertically without an obvious repeating motif. This is a flat material scan, NOT a door or a rendered plank. NO door panels, stiles, cross rails, frame, moulding, edges, bevels, joints, gaps, hardware, scene objects, writing, border or watermark. High-resolution square texture.",
+  "evidence": "build/qa/mansion-codex/polish-20261019-doors-v4/trim-proto-b"
+}

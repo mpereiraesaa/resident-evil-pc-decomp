@@ -5,14 +5,85 @@
 # the chair stand against the south wall further east under two small
 # portraits; one small wall cabinet on the north wall; the door on the west
 # wall with a coat hanging by the north-west corner pilaster. The visible
-# walls sit a little outside the collision blocks (north ~8500, east ~7950,
+# walls sit a little outside the collision blocks (north ~8900, east ~7950,
 # south ~1500, found by triangulating corners and the cabinet from cameras 0
 # and 1). Cameras 3-5 repeat 0-2; cameras 2/5 are the close look at the
-# insect case and keep the original.
+# insect case. Camera 2 keeps the original backdrop in game (its RDT pose
+# puts the case some 480 px left of where its art draws it). The case's
+# picture is cam2's view of it, perspective-corrected (cameras 0 and 1 see
+# it edge-on; projected, it showed the art's own gilt frame inside ours and
+# a stair-stepped smear).
 room = "ROOM70A0"
 title = "Study (return)"
 seed = 2100
-backdrop = [2, 5]
+backdrop = [2]
+unpainted = ["shade", "glow"]   # the chandelier's frosted shades and the bulbs: their own colours
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made from
+# this room's art; the insect case, the cabinet's carved doors and the desk
+# top keep their own pictures from the art.
+static_paint = true
+static_gain = 1.6
+door_art = true
+door_light = 0.5
+[[exemplar]]        # the teal damask in narrow mirrored columns (cam2 close), made for this room
+material = "wallpaper"
+texture = "r20a0-damask"
+tile = [1024, 1024]
+gain = 0.5
+contrast = 0.45     # the art's motifs are a few shades darker than the ground
+[[exemplar]]        # the dark boards (cams 0, 1)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2000
+gain = 0.45
+grout = { width = 7, color = [10, 6, 4], every = 222, boards = true, butts = 2, tones = 0.2 }
+[[exemplar]]        # the dark mottled ceiling (cams 0, 1)
+material = "plaster.dark"
+texture = "stained-ceiling"
+tile = 2400
+gain = 0.4   # the art's ceiling is the darkest surface in the room
+texture_size = 2048
+[[exemplar]]        # the cornice frieze, drawn (r20a0-frieze: phased to the cornice's -5000..-4620 band)
+material = "plaster.frieze"
+texture = "r20a0-frieze"
+tile = [860, 380]   # (2048 x 1024 px) carved wood: parting beads round a dark boss, inlaid hearts between teardrops (cam1)
+gain = 0.8
+[[exemplar]]        # skirting and casings: warm polished wood (the skirting catches the lamp)
+material = "wood"
+texture = "golden-walnut"
+tile = 1600
+gain = 0.55
+texture_size = 2048
+[[exemplar]]        # the desk and chair: dark mahogany
+material = "wood.desk"
+texture = "mahogany"
+tile = 1600
+gain = 0.5
+texture_size = 2048
+[[exemplar]]        # the wall cabinet's body: the same dark wood
+material = "wood.cabinet"
+like = "wood.desk"
+[[exemplar]]        # the desk lamp's pleated fabric shade (cam1: pale greige, cream where lit)
+material = "linen.shade"
+texture = "linen-twill-greige"   # linen-twill-pale warmed to the art's greige
+tile = 300
+texture_size = 1024
+[[exemplar]]        # the lamp's dark urn body (cam0)
+material = "lacquer.black"
+texture = "black-enamel"
+tile = 400
+texture_size = 512
+[[exemplar]]        # the coat rack's hat cone and the insect case's frame: plain warm brass (cams 0, 2)
+material = "brass.plain"
+texture = "brass-plain-warm"
+tile = 600
+texture_size = 512
+[[exemplar]]        # the portraits' frames and the chandelier: dull old gilt, not bright gold
+material = "brass"
+texture = "gilt-frame"
+tile = 400
+gain = 0.55
+texture_size = 1024
 
 [shell]
 floor = 0
@@ -22,46 +93,89 @@ wall_material = "wallpaper"
 ceiling_material = "plaster.dark"
 skirting = 200
 cornice = 380
+cornice_material = "plaster.frieze"   # a carved frieze with pale inlays (cams 0, 1), not the trim's plain wood
 trim = "wood"
 cell = 600
 
 [materials]
 wallpaper = { color = [0.13, 0.23, 0.25], motif = [0.07, 0.13, 0.15], repeats = 7 }
 "plaster.dark" = [0.20, 0.14, 0.10]
+"plaster.frieze" = [0.17, 0.12, 0.08]
 "plaster.case" = { color = [0.56, 0.56, 0.58], stains = 0.7 }
 planks = [0.15, 0.07, 0.05]
 wood = [0.30, 0.20, 0.10]
 "wood.cabinet" = [0.26, 0.15, 0.09]
+"wood.desk" = [0.16, 0.08, 0.04]
 linen = [0.62, 0.62, 0.52]
 door = [0.14, 0.13, 0.16]
+brass = [0.60, 0.46, 0.22]
+shade = [0.95, 0.92, 0.85]
+"linen.shade" = [0.66, 0.62, 0.52]
+"lacquer.black" = [0.05, 0.04, 0.035]
+glow = [1.0, 0.92, 0.75]
 
 [lighting]
 ambient = [0.08, 0.10, 0.11]
 
-[[zone]]
-box = [2056, 1500, 7950, 8500]
+[[zone]]            # north wall at 8900: cams 0 and 1 triangulate the cabinet's top-left corner to
+box = [2056, 1500, 7950, 8900]   # (4633, -3000, 8787), so the wall it hangs on stands behind 8787 (was 8500)
+wall_groups = { south = "wall_south", west = "wall_west" }
+
+# Camera 5 paints the insect case, not the walls: its close view of the wallpaper
+# round it is at another scale and brightness than cameras 0/1's.
+[[hide]]
+camera = 5
+groups = ["wall_south", "wall_west"]
+[[hide]]            # cameras 1 and 4 stand behind the west wall (x 612): a
+camera = 1          # named wall group loses the automatic hide, so it is
+groups = ["wall_west"]  # given here
+[[hide]]
+camera = 4
+groups = ["wall_west"]
 
 [[door]]
 wall = "west"
 span = [4740, 6430]
 top = -3550
 material = "door"
+art_picture = "door-walnut-4p-v4"   # the mansion's four-panel walnut door (cam0: dark panelled leaf)
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
-[[object]]          # desk (block 7) with its lamp, chair in front (block 5)
-kind = "table"
-box = [4914, 1500, 7704, 2592]
+[[object]]          # desk (block 7): a solid pedestal desk, top at -1306 as
+kind = "box"        # triangulated from the lamp's base in cameras 0 and 1
+box = [4914, 1500, 7704, 2700]
 top = -1300
-thickness = 100
+material = "wood.desk"
+art_faces = ["top"]   # its top, papers and all, from cam0, which looks down on it lit by the lamp
+art_camera = 0
 [[object]]
 kind = "lamp"
-at = [6000, 2200]
+style = "table"     # a deep pleated greige fabric shade (cream where lit, cam1) on a dark
+at = [6515, 2264]   # baluster with a brass foot (cam0)
 base = -1300
-height = 650
+height = 900
+shade_radius = 300
+shade_height = 480  # the shade is half the lamp's height in both cameras
+shade_top = 0.6
+shade = "linen.shade"
+stem = "lacquer.black"
+stem_scale = 2.2    # an urn-shaped body some 130 across under the shade (cam0)
+pleats = 0
 [[object]]
 kind = "chair"
+style = "splat"
 at = [6400, 2950]
 facing = "south"
-seat = "wood"
+seat = "wood"       # a honey ladder-back chair, the skirting's warm wood (cam1), not the desk's:
+material = "wood"   # two arched rails between square posts with turned knobs (cams 0, 1)
+back = -1150
+slats = 2
+finials = true
 [[painting]]        # two small portraits above the desk
 wall = "south"
 span = [5850, 6650]
@@ -76,32 +190,68 @@ wall = "south"
 span = [2300, 5300]
 y = [-3200, -1650]
 material = "plaster.case"
+frame = "brass.plain"   # a smooth gold moulding, not carved (cam2)
+picture = "r20a0-insect-case"   # cam2's lit back panel through the frame's opening, squared up
+                                # (its shadowed west quarter, the box's side wall, left out); stored
+                                # mirrored, as a south-wall leaf runs west to east
 
 [[object]]          # small wall cabinet on the north wall
 kind = "box"
-box = [4650, 8250, 5580, 8500]
+box = [4633, 8785, 5577, 8900]   # triangulated from cams 0 and 1 (top-left corner 4633, -3000, 8787)
 top = -3000
 bottom = -1600
 material = "wood.cabinet"
+art_faces = ["south"]   # its carved double doors and brass knobs, from cam1, which sees them square on
+art_camera = 1
+art_exclusive = true   # cam0 sees the doors at a slant and painted the right one as a dark lattice
+art_occlusion = false  # nothing stands before it in cam1's art; the west door casing that cut off its
+                       # right half is hidden from cam1 in game (.cameras "hide 1 door_0")
+omit = []          # it hangs on the wall: closed underneath
 [[object]]          # pilaster in the north-west corner
 kind = "box"
-box = [2056, 7900, 2500, 8500]
+box = [2056, 8300, 2500, 8900]   # in the north-west corner, moved with the north wall
 top = -5000
 material = "wallpaper"
 omit = ["bottom", "top"]
-[[object]]          # coat hanging by the pilaster
+group = "wall_west"   # hidden with the west wall from cams 1 and 4 behind it (it stood up there as a pole)
+[[object]]          # the coat rack: a honey board on the west wall (cam0, rectified onto x 2056)
 kind = "box"
-box = [2550, 7450, 2850, 7850]
-top = -3450
-bottom = -2000
+box = [2056, 6912, 2116, 7880]
+top = -2975
+bottom = -2800
+material = "wood"
+[[object]]          # its brass hat cone, mouth down, on a short arm at the board's north end
+kind = "box"
+box = [2116, 7825, 2230, 7855]
+top = -2880
+bottom = -2850
+material = "brass.plain"
+[[object]]          # the hat cone itself (cam0: a flat brass cone some 440 across)
+kind = "lathe"
+at = [2250, 7840]
+profile = [[0, -2698], [220, -2700], [210, -2724], [45, -2830], [22, -2852], [0, -2862]]
+material = "brass.plain"
+[[object]]          # the white coat hanging from the rack: its outline traced on cam0's
+kind = "cutout"     # rectified art, the front painted from cam0 (the art's only view of it)
+wall = "west"
+standoff = 70
+depth = 60
 material = "linen"
+art_camera = 0
+art_exclusive = true
+art_occlusion = false
+outline = [[6980, -2950], [7100, -2950], [7160, -2860], [7320, -2700], [7380, -2620], [7404, -2400],
+           [7410, -1600], [7400, -1100], [7396, -800], [7340, -680], [7160, -640], [7000, -640],
+           [6880, -700], [6720, -780], [6710, -1100], [6676, -1340], [6660, -1600], [6644, -2340],
+           [6690, -2610], [6860, -2780], [6950, -2860]]
 
 [[chandelier]]
-at = [4900, 5000]
-y = -3900
+at = [5100, 5800]   # where cam0's art hangs it (ray at the bowl, y -4500)
+y = -4100
 radius = 380
-globes = 3
-globe_radius = 130
+style = "candle"    # brass, three scrolled arms with frosted tulip shades (cam0)
+arms = 3
+shades = true
 ceiling = -5000
 strength = 0.40
 reach = 6000

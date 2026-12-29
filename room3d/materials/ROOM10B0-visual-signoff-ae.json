@@ -1,0 +1,215 @@
+{
+  "status": "Final visual sign-off complete for the requested stairwell pass",
+  "rooms": [
+    "ROOM10B0",
+    "ROOM2070",
+    "ROOM60B0",
+    "ROOM7070"
+  ],
+  "production_source_commit": "4ada07467ac51dab789c801b8b6bd3c85213d3a3",
+  "prior_acceptance": "ROOM10B0-acceptance-ad.json",
+  "evidence": "ROOM10B0-visual-signoff-ae-evidence.json.gz",
+  "evidence_sha256": "e0aa156caa041ece4f84dabba8aef5c020e6caf9ce0dd0825b7ea7643592cae6",
+  "views": "11 previously reviewed final native fixed views and source-art comparisons; eight new native free/walking views directly reviewed at full capture resolution. Native 46/46 steps passed, including ordinary stair-seam crossing, QA off and enemies frozen.",
+  "review": "Timber finishes, material detail, lamp/window contrast, writing wall, ceilings, stair landing and door framing reviewed; no additional correction required in this scope.",
+  "ceiling_mark": {
+    "result": "Valid static shadow of the wall sconce curved iron arm; retained. No shader, lighting, mesh or production-cache change.",
+    "isolation": "Moving every enemy and the player does not change it. Disabling modern lighting removes it. All-visible static shadow atlas removes it. Omitting only objects54-58 from the private shadow atlas removes it while retaining all other static shadows and visible fixture geometry.",
+    "pixel_580_98_rgb": {
+      "production": [
+        29,
+        28,
+        31
+      ],
+      "all_visible_atlas": [
+        92,
+        56,
+        36
+      ],
+      "sconce_omitted_atlas": [
+        92,
+        56,
+        36
+      ]
+    },
+    "ray": "Receiver (3292.256,-5600,7728.359) to light7 (3705,-2801,7702) intersects object.55 iron.lamp at (3675.822,-2968.869,7703.863). Another dark receiver intersects object.57; adjacent clear receivers have unobstructed rays.",
+    "diagnostic_caches": "Private all-visible and fixture-omitted caches were never installed; production atlas remains unchanged."
+  },
+  "limits": [
+    "Scope is this stairwell visual pass, not every room in the mansion.",
+    "Test poses are explicit starting fixtures followed by ordinary movement; enemies frozen. Existing AD item/door/story and actor support evidence retains its stated limits.",
+    "Wine logged a recoverable first-chance FAudio initialization exception; game completed all46 steps and remained live until harness cleanup. No fatal Wine unhandled report. Audio is not accepted by this visual test.",
+    "Temporary projection logging was used in the isolated diagnostic binary and then removed; deployed executable and production assets remain unchanged."
+  ],
+  "cleanup": {
+    "freed_bytes": 2248573899,
+    "removed": [
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-0/gameplay-0005.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-0/gameplay-0007.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-0/gameplay-0010.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-0/gameplay-0012.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-0/mods",
+        "bytes": 361408013,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-0/residentevil.exe",
+        "bytes": 9050320,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-1/gameplay-0005.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-1/gameplay-0007.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-1/gameplay-0010.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-1/gameplay-0012.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-1/mods",
+        "bytes": 361408013,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/actors-1/residentevil.exe",
+        "bytes": 9050320,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/white-shadow/gameplay-0005.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/white-shadow/gameplay-0007.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/white-shadow/mods",
+        "bytes": 361408013,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/white-shadow/residentevil.exe",
+        "bytes": 9050320,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/projection/gameplay-0005.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/projection/mods",
+        "bytes": 361408013,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/projection/residentevil.exe",
+        "bytes": 9049862,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/fixture-omitted/gameplay-0005.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/fixture-omitted/gameplay-0007.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/fixture-omitted/mods",
+        "bytes": 361408013,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/fixture-omitted/residentevil.exe",
+        "bytes": 9049862,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0007.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0012.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0017.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0026.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0031.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0036.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0041.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/gameplay-0046.ppm",
+        "bytes": 1229775,
+        "reason": "pixel-identical lossless PNG retained"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/mods",
+        "bytes": 361408013,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      },
+      {
+        "path": "build/qa/mansion-codex/ceiling-20261020-ae/signoff-free/residentevil.exe",
+        "bytes": 9049862,
+        "reason": "isolated disposable test copy; frozen source fixtures and installed production preserved"
+      }
+    ],
+    "preserved": "All logs, JSON results, lossless PNGs, source fixtures, production caches, isolated diagnostic caches, backups and installed assets."
+  }
+}

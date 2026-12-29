@@ -1,0 +1,100 @@
+# Complaint fixtures from the user's walk of 2026-10-17 (see docs/ROOM3D_QUALITY_PLAN.md 3.5).
+# status: open | closed. pose: player x z, camera yaw pitch dist, filled by room3d_pose_match.py and confirmed by eye.
+
+[[fixture]]
+image = "02-dining-reference-original-art.jpg"
+room = "ROOM1050"
+defect = "dining reference original art"
+status = "reference"
+pose = { room = "ROOM1050", player = [5410, 8739], target = [-8854, -4449, 11308], distance = 15500, pitch = 0.047599, eye = [20542.203, -3437.506, 6134.604] }
+
+[[fixture]]
+image = "03-dining-gallery-railings-missing.jpg"
+room = "ROOM1050"
+defect = "dining gallery railings missing"
+status = "closed"
+pose = { room = "ROOM1050", player = [26600, 8800], target = [1843, -6500, 8000], distance = 2400, pitch = 0.125, eye = [29005.166, -2999.219, 9452.646] }
+
+[[fixture]]
+image = "04-door-split-two-cameras.jpg"
+room = "ROOM1050"
+defect = "door split two cameras"
+status = "closed"
+pose = { room = "ROOM1050", player = [9378, 11644], target = [-11380, 3515, 30608], distance = 1200, pitch = 0.271662, eye = [10692.061, -3022.0, 11335.724] }
+
+[[fixture]]
+image = "05-door-corridor-torn-paint.jpg"
+room = "ROOM1040"
+defect = "door corridor torn paint"
+status = "closed"
+pose = { room = "ROOM1040", player = [11586, 3549], target = [36520, -1934, -8249], distance = 2400, pitch = 0.063295, eye = [9068.097, -2851.807, 4006.502] }
+
+[[fixture]]
+image = "06-corridor-flat-walls-floating-ceiling.jpg"
+room = "ROOM1040"
+defect = "corridor flat walls floating ceiling"
+status = "closed"
+pose = { room = "ROOM1040", player = [7600, 3400], target = [1843, -3500, 6000], distance = 2400, pitch = 0.1, eye = [9927.443, -2939.6, 2960.508] }
+
+[[fixture]]
+image = "07-hall-double-door-mispainted.jpg"
+room = "ROOM1060"
+defect = "hall double door mispainted"
+status = "closed"
+pose = { room = "ROOM1060", player = [17754, 9860], target = [23107, 597, -17008], distance = 2400, pitch = 0.14044, eye = [16742.301, -3035.949, 12157.169] }
+
+[[fixture]]
+image = "08-hall-arch-pillar-in-front-of-door.jpg"
+room = "ROOM1060"
+defect = "hall arch pillar in front of door"
+status = "closed"
+pose = { room = "ROOM1060", player = [26209, 11529], target = [50274, 542, 24635], distance = 2400, pitch = 0.116851, eye = [24504.863, -2979.805, 9861.704] }
+
+[[fixture]]
+image = "09-hall-pillar-hollow-back.jpg"
+room = "ROOM1060"
+defect = "hall pillar hollow back"
+status = "closed"
+pose = { room = "ROOM1060", player = [26545, 19258], target = [24552, -1846, 11994], distance = 2400, pitch = 0.120477, eye = [26613.1, -2988.446, 21733.623] }
+
+[[fixture]]
+image = "10-hall-pillar-flat-capital-no-back.jpg"
+room = "ROOM1060"
+defect = "hall pillar flat capital no back"
+status = "closed"
+pose = { room = "ROOM1060", player = [26617, 18641], target = [46727, 829, 37206], distance = 2400, pitch = 0.082437, eye = [25361.561, -2897.625, 16590.43] }
+
+[[fixture]]
+image = "11-hall-under-stairs-loose-carpet-slices.jpg"
+room = "ROOM1060"
+defect = "hall under stairs loose carpet slices"
+status = "closed"
+pose = { room = "ROOM1060", player = [18485, 24510], target = [24436, 430, -2252], distance = 2400, pitch = 0.11848, eye = [17382.039, -2981.733, 26613.752] }
+
+[[fixture]]
+image = "12-hall-arcade-floating-slabs.jpg"
+room = "ROOM1060"
+defect = "hall arcade floating slabs"
+status = "closed"
+pose = { room = "ROOM1060", player = [7839, 14148], target = [-19477, 667, 16130], distance = 2400, pitch = 0.096407, eye = [10217.176, -2931.019, 14616.042] }
+
+[[fixture]]
+image = "13-hall-behind-pillar-flat-incomplete.jpg"
+room = "ROOM1060"
+defect = "hall behind pillar flat incomplete"
+status = "closed"
+pose = { room = "ROOM1060", player = [7946, 16405], target = [14989, -1796, 19058], distance = 2400, pitch = 0.111969, eye = [5920.46, -2968.165, 15025.928] }
+
+[[fixture]]
+image = "15-hall-stairs-no-rail-end-fake-pillars.jpg"
+room = "ROOM1060"
+defect = "hall stairs no rail end fake pillars"
+status = "closed"
+pose = { room = "ROOM1060", player = [12035, 17724], target = [35722, 526, 3942], distance = 2400, pitch = 0.122754, eye = [9663.034, -2993.87, 18420.307] }
+
+[[fixture]]
+image = "16-hall-arch-floating-no-connection.jpg"
+room = "ROOM1060"
+defect = "hall arch floating no connection"
+status = "closed"
+pose = { room = "ROOM1060", player = [2751, 7626], target = [450, -2304, -18667], distance = 3600, pitch = 0.055977, eye = [2615.771, -2901.412, 11228.222] }

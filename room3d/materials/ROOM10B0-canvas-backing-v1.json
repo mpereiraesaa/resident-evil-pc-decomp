@@ -1,0 +1,12 @@
+{
+  "status": "Adopted in owned reading for full validation; not installed or room accepted",
+  "generator": "built-in image_gen",
+  "asset": "build/texgen/library/codex-canvas-backing-v1.png",
+  "sha256": "0920eed3c944403706772f3e5f3908d6294bd6e286141b2a6a7c0594bbd2462b",
+  "prompt": "Use case: photorealistic-natural. Asset type: seamless diffuse albedo material tile for the BACK of an old oil painting canvas in a carefully reconstructed mansion game. Create one square edge-to-edge scan of natural unprimed linen artist canvas, tightly woven plain weave with fine irregular beige/flax fibres. Aged subdued warm grey-beige, average RGB about 140,125,100. Fine visible interlacing warp/weft threads, subtly irregular natural fibres, restrained variation. Material lies flat and taut; no folds or stretched diagonal ridges. Uniform neutral diffuse illumination, no directional room light, shadows, highlights or vignette. Seamless horizontally and vertically without obvious mirrored/repeating motifs. Scale: around 10 centimetres of fine woven artist canvas across the whole square, not giant rope or burlap sacks. No diagonal twill stripes, procedural pinstripe pattern, stains, holes, labels, writing, frame, stretcher bars, staples, edges, borders or objects. High resolution physically believable matte textile surface, no embossed deep relief.",
+  "limits": [
+    "Back of painting is hidden in original cameras; plausible linen construction, not recovered source detail.",
+    "Existing linen-twill library candidates rejected as diagonal striped stand-ins."
+  ],
+  "evidence": "build/qa/mansion-codex/polish-20261019-painting/physical-trial-d"
+}

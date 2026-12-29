@@ -446,6 +446,18 @@ static void DebugRoomChange_Trigger(void)
     StMask(0, 0);
 }
 
+// Port addition for the RE1_QA autopilot (QaMode.cpp): change to (stage
+// index, room) exactly as the menu's ROOM CHANGE does. False when the room has
+// no valid RDT.
+bool DebugRoomChange_Request(int stage, int room)
+{
+    if (stage < 0 || stage >= DBG_STAGE_COUNT || !DebugRoomSelectable(stage, room)) return false;
+    s_dbgStage = stage;
+    s_dbgRoom = room;
+    DebugRoomChange_Trigger();
+    return true;
+}
+
 static void DebugRoomChange_Draw(void)
 {
     DebugMenu_DrawBox();
@@ -1234,7 +1246,7 @@ static int DebugQuickSlotLoadBlocked(const DebugQuickSlotInfo* info)
 
 static void DebugQuick_ScanSlots(void)
 {
-    char buffer[0xA90];                 // full save file (0xA82) + margin
+    char buffer[0xB00];                 // full save file (0xA82) + a quick save's extra bytes
     for (int i = 0; i < 8; i++) {
         DebugQuickSlotInfo* info = &s_dbgQuickSlotInfo[i];
         info->hasData = 0;
@@ -1471,6 +1483,17 @@ int debug_menu_overlay(void)
             if (s_dbgItemImplemented[s_dbgCursor]) {
                 if (s_dbgCursor == 0) {
                     s_dbgContext = 1;       // room change
+                    // Test fixture only: choose an exact room before the
+                    // ordinary confirmation/load path. Timed arrow batches
+                    // can race boot dialogue input under Wine.
+                    const char* fixture = getenv("RE1_GAMEPLAY_TEST_ROOM");
+                    int fixtureStage, fixtureRoom;
+                    if (getenv("RE1_GAMEPLAY_TEST_FILE") && fixture &&
+                        sscanf(fixture,"%d:%x",&fixtureStage,&fixtureRoom)==2 &&
+                        fixtureStage>=1 && fixtureStage<=7 && fixtureRoom>=0 && fixtureRoom<=0x30) {
+                        s_dbgStage=fixtureStage-1;s_dbgRoom=fixtureRoom;
+                    }
+                    dbg_printf("[debugmenu-test] room picker stage=%d room=%02X\n",s_dbgStage+1,s_dbgRoom);
                 } else if (s_dbgCursor == 5) {
                     s_dbgContext = 2;       // inventory editor
                     s_dbgInvSlot = 0;

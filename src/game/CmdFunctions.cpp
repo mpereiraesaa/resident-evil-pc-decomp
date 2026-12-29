@@ -2,10 +2,12 @@
 // All functions in this file are entries in the script_command_funcs_table[81].
 // Each function takes no parameters and returns int (0 = stop, 1 = continue).
 #include "../Globals.h"
+#include "RoomCluster.h"
 #include <cstdio>
 #include <cstring>
 #include "../DebugPrint.h"
 #include "dc/ArrangeStages.h"   // room_file_stage() - see cmd_state_word_set
+#include "ModernLayout.h"
 
 // Forward declarations for functions defined in other files
 extern unsigned int set_message_display(unsigned short msg_id, unsigned short pause_game);
@@ -374,6 +376,7 @@ int cmd_door_set(void)
     entry[1] = g_ScdOpcodes[0x19];
     *(unsigned short*)(entry + 2) = (unsigned short)doorNumber;
     *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    ModernLayout_PatchAction(entry, 24, true);   // port addition: a widened room's door zone
     g_ScdOpcodes += 0x1a;
     dbg_printf("DOOR_AT_SET END %s\n", "door_at_set");
     return 1;
@@ -402,6 +405,7 @@ int cmd_room_action_set(void)
     *(unsigned short*)(entry + 4) = *(unsigned short*)(g_ScdOpcodes + 14);
     *(unsigned short*)(entry + 6) = *(unsigned short*)(g_ScdOpcodes + 16);
     *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    ModernLayout_PatchAction(entry, 16, false);   // port addition: a widened room's action zone
     g_ScdOpcodes += 18;
     return 1;
 }
@@ -502,6 +506,8 @@ int cmd_room_action_arm(void)
 // 0x14 - cmd_scd_event_create (0x00461040)
 // Create a new SCD event from the command stream.
 // ============================================================================
+bool QaMode_NoEvents(void);   // QaMode.cpp
+
 int cmd_scd_event_create(void)
 {
     // The original reads a 16-bit operand here (g_ScdOpcodes is a ushort* in
@@ -509,7 +515,10 @@ int cmd_scd_event_create(void)
     // it a byte at a time made scriptIndex constant 0.
     g_ScdOpcodes += 2;
     unsigned short param = scd_read_u16(0);
-    ScdEventEntry_Create(param & 0xFF, param >> 8);
+    // Port addition: RE1_QA play-test sessions run without room events
+    // (cutscenes and scripted sequences), so the player is in control in
+    // every room.
+    if (!QaMode_NoEvents()) ScdEventEntry_Create(param & 0xFF, param >> 8);
     g_ScdOpcodes += 2;
     return 1;
 }
@@ -591,7 +600,7 @@ int cmd_sfx_3d_play(void)
     case 2:
         g_ScdOpcodes += 4;
         Play3DSnd(sndType, sndId, (int)vol,
-            (unsigned int)g_EnemiesList[op3 >> 8].scaMatrixData.localMatrix.t);
+            (unsigned int)g_EnemiesList[((op3 >> 8) + g_scdEnemyBase) % 30].scaMatrixData.localMatrix.t);
         break;
     case 3:
         // Original pushes a third (unused) argument; play_sfx reads only two.
@@ -844,9 +853,17 @@ int cmd_item_search(void)
 // 0x1B - cmd_enemy_set (0x004617d0)
 // Set up an enemy entity in the room.
 // ============================================================================
+bool QaMode_NoEnemies(void);   // QaMode.cpp
+
 int cmd_enemy_set(void)
 {
     dbg_printf("ENEMY SET START %s\n", "enemy_set");
+
+    // Port addition: RE1_QA play-test sessions run with empty rooms.
+    if (QaMode_NoEnemies()) {
+        g_ScdOpcodes += 0x16;
+        return 1;
+    }
 
     if ((char)g_ScdOpcodes[3] != -1) {
         if (Flg_ck((int)g_EnemiesFlags, (unsigned char)g_ScdOpcodes[3]) != 0) {
@@ -856,7 +873,14 @@ int cmd_enemy_set(void)
         }
     }
 
-    unsigned char enemySlot = g_ScdOpcodes[0x12] & 0xf;
+    // Port-only: a cluster room's script addresses its own 16 slots
+    // (RoomCluster.cpp installs the base); never past the list.
+    const unsigned int enemySlot = (unsigned int)(g_ScdOpcodes[0x12] & 0xf) + (unsigned int)g_scdEnemyBase;
+    if (enemySlot >= 30) {
+        g_ScdOpcodes += 0x16;
+        dbg_printf("ENEMY SET END %s (no slot)\n", "enemy_set");
+        return 1;
+    }
     ENTITY = &g_EnemiesList[enemySlot];
     g_EnemiesList[enemySlot].scaMatrixData.localMatrix.t[1] = (int)scd_read_s16(0xe);
     // Original target is entity +0x161, i.e. pad_160[1] - not pad_164[0] (+0x164).
@@ -1250,7 +1274,7 @@ int cmd_enemy_pos_set(void)
     //   +4  angle low half   +6  angle high half
     //   +8  position.x -> t[0]   +10 position.y -> t[1]   +12 position.z -> t[2]
     // enemyIdx comes from an arithmetic shift of the signed word (SAR AX,0x8).
-    int enemyIdx = scd_read_s16(0) >> 8;
+    int enemyIdx = ((scd_read_s16(0) >> 8) + g_scdEnemyBase) % 30;
     Entity* ent = &g_EnemiesList[enemyIdx];
 
     // Original: AND word ptr [ent+0xE0],0xfff3 - that is scd_entity_flags, and it
@@ -1433,7 +1457,7 @@ int cmd_snd_fade_set(void)
 int cmd_enemy_prop_set(void)
 {
     unsigned short op1 = scd_read_u16(2);
-    unsigned int enemyIdx = op1 & 0xff;
+    unsigned int enemyIdx = ((op1 & 0xff) + (unsigned int)g_scdEnemyBase) % 30u;
     Entity* ent = &g_EnemiesList[enemyIdx];
     unsigned char subCmd = (unsigned char)(op1 >> 8);
     unsigned short param1 = scd_read_u16(4);
@@ -1516,6 +1540,31 @@ int cmd_fmv_set(void)
 // 0x2A - cmd_effect_spawn (0x004316c0)
 // Spawn a billboard effect at a position.
 // ============================================================================
+//
+// Port addition: the lab's status lamps (type 0x0A: the lock lamps, orange
+// from 0x3D and green from 0x2A, and the three passcode lamps) are placed to
+// cover the lamp painted in one fixed picture, well in front of its wall. A
+// 3D room shows that gap, so there they sit on the lamp's own fitting: the
+// point where that camera's line of sight meets the wall. ROOM50C0's already
+// lies on its wall.
+extern bool ModernCamera_Enabled(void);   // ModernCamera.cpp (the init script runs before the mesh loads)
+static void StatusLampOnWall(unsigned short typeParam, VECTOR* pos)
+{
+    static const struct { short from[3], to[3]; } kLamps[] = {
+        { {  4000, -3400, 11130 }, {  2330, -4080, 10590 } },   // ROOM5000, over the double door
+        { { 22500, -3800,  2300 }, { 23360, -3590,  2335 } },   // ROOM5050, beside the east door's plate
+        { {  2230, -3000,  5300 }, {  2460, -2480,  5670 } },   // ROOM5080, the battery panel's sockets
+        { {  2440, -3000,  5300 }, {  2660, -2480,  5670 } },
+        { {  2650, -3000,  5300 }, {  2885, -2480,  5670 } },
+    };
+    if ((typeParam >> 8) != 0x0A || g_stageId != 4 || !ModernCamera_Enabled()) return;
+    for (int i = 0; i < (int)(sizeof(kLamps) / sizeof(kLamps[0])); ++i) {
+        if (pos->x != kLamps[i].from[0] || (short)pos->y != kLamps[i].from[1] || pos->z != kLamps[i].from[2]) continue;
+        pos->x = kLamps[i].to[0]; pos->y = kLamps[i].to[1]; pos->z = kLamps[i].to[2];
+        return;
+    }
+}
+
 int cmd_effect_spawn(void)
 {
     unsigned short typeParam = scd_read_u16(0);
@@ -1542,6 +1591,7 @@ int cmd_effect_spawn(void)
     spawnPos.z = (int)scd_read_s16(8);
     spawnPos.pad = 0;   // the original leaves this stack slot uninitialised;
                         // it only ends up in the unread Effect::spawnPosW
+    StatusLampOnWall(typeParam, &spawnPos);
     unsigned short effectFlags = scd_read_u16(10);
     g_ScdOpcodes += 12;
 
@@ -1991,7 +2041,7 @@ int cmd_enemy_flags_get(void)
 {
     unsigned short op1 = scd_read_u16(0);
     g_ScdOpcodes += 2;
-    g_scdLastEnemyFlags = g_EnemiesList[op1 >> 8].behavior_flags;
+    g_scdLastEnemyFlags = g_EnemiesList[((op1 >> 8) + g_scdEnemyBase) % 30].behavior_flags;
     return 1;
 }
 
@@ -2084,6 +2134,7 @@ int cmd_bullet_effect_spawn(void)
     spawnPos.z = (int)scd_read_u16(8);
     spawnPos.pad = 0;
     unsigned short effectFlags = scd_read_u16(10);
+    StatusLampOnWall(typeParam, &spawnPos);
     g_ScdOpcodes += 12;
 
     MATRIX* spriteInfo;
@@ -2456,16 +2507,18 @@ int cmd_effect_flags_modify(void)
     // The flag word is at effect +0x0E (inside animHeader), not +0x02. The original
     // walks with a cursor at effect+0x0E and reaches animId/updateId via [-0xE]/[-0xD];
     // starting the cursor at +0x02 made this OR/AND/XOR into `type`/`lightFactor`.
-    unsigned char* ptr = (unsigned char*)&g_effectPool[0] + 0x0E;
-    while (ptr < (unsigned char*)&g_playerEntity.unk_0e) {
-        Effect* eff = (Effect*)(ptr - 0x0E);
-        if (eff->animId != 0 || eff->updateId != 0) {
-            unsigned short* flagsPtr = (unsigned short*)ptr;
-            if (mode == 0) *flagsPtr |= op2;
-            else if (mode == 1) *flagsPtr &= ~op2;
-            else if (mode == 2) *flagsPtr ^= op2;
-        }
-        ptr += 0x84;
+    //
+    // The original stops at &g_playerEntity + 0x0E, which is
+    // simply the end of the pool there because the player entity follows it. The
+    // two are independent globals here, so the walk is bounded by the array: with
+    // the original's test it ran on through unrelated memory and set bit 31 of
+    // g_playerEntity.pSca_hit_data, crashing the final Tyrant fight.
+    for (Effect& effect : g_effectPool) {
+        if (effect.animId == 0 && effect.updateId == 0) continue;
+        unsigned short* flagsPtr = (unsigned short*)((unsigned char*)&effect + 0x0E);
+        if (mode == 0) *flagsPtr |= op2;
+        else if (mode == 1) *flagsPtr &= ~op2;
+        else if (mode == 2) *flagsPtr ^= op2;
     }
     return 1;
 }

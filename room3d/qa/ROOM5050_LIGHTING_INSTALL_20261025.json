@@ -1,0 +1,53 @@
+{
+  "status": "installed_verified",
+  "head": "050d2d73ca3cbde69139a6e24aee49af071c86de",
+  "backup_created": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/re1-room5050-lighting-backup-_pvna839",
+  "backup_removed_after_verify": true,
+  "source_profile_sha256": "d5b92cc54b7181c7be01c237c91b411bd1aae692dec067f49a8f8e4447f70a59",
+  "owner_obj_sha256": "147d6449ec163ab8a6432bb7fce93039ab5a8f02d24359a38f7b2c084a373db7",
+  "owner_cameras_sha256": "46fb209ab6b3b6466c936648cb805c9c5faad29c91a452381a5a03fc40f282d4",
+  "installed": [
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5050.lights",
+      "sha256": "3e4bad0d091d0110dba3cb3a890c76e2ae5a84b4cbb5b911e2e7a5aec5dae699"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5050.lighting.json",
+      "sha256": "2c875a09d89b42333348e53b85fe09aea2f70387837b77461755ed3c8a1a0777"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5051.lights",
+      "sha256": "3e4bad0d091d0110dba3cb3a890c76e2ae5a84b4cbb5b911e2e7a5aec5dae699"
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5051.lighting.json",
+      "sha256": "2c875a09d89b42333348e53b85fe09aea2f70387837b77461755ed3c8a1a0777"
+    },
+    {
+      "path": "build/room3d-playtest/lighting-cache/room-v1-22a05f39-c838d213.bin",
+      "sha256": "b67d48ea07ab620493e433a2693c8ad6418ee4a6f9567f0ac1405c0bcbbdb62b"
+    }
+  ],
+  "prior": [
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5050.lights",
+      "sha256": null
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5050.lighting.json",
+      "sha256": null
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5051.lights",
+      "sha256": null
+    },
+    {
+      "path": "build/room3d-playtest/mods/Stage5/room5051.lighting.json",
+      "sha256": null
+    },
+    {
+      "path": "build/room3d-playtest/lighting-cache/room-v1-22a05f39-c838d213.bin",
+      "sha256": null
+    }
+  ]
+}

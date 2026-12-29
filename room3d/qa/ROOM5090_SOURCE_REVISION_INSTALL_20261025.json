@@ -1,0 +1,36 @@
+{
+  "status": "ROOM5090/5091 revised lighting installed and verified",
+  "room": "ROOM5090/5091",
+  "source_main_commit": "a62f7df7",
+  "lighting_main_commit": "bfcccd9b",
+  "files": {
+    "mods/Stage5/room5090.lights": "31462b342a204ef0484c07b811ec215e99cbf32766d4f93249c2418e21b39326",
+    "mods/Stage5/room5090.lighting.json": "c18032ec71accc5e8089fbdd64fbf2838c16a31ee89bfe7ec4d7a75b6ae2f0c7",
+    "mods/Stage5/room5091.lights": "31462b342a204ef0484c07b811ec215e99cbf32766d4f93249c2418e21b39326",
+    "mods/Stage5/room5091.lighting.json": "c18032ec71accc5e8089fbdd64fbf2838c16a31ee89bfe7ec4d7a75b6ae2f0c7",
+    "lighting-cache/room-v1-908cf774-9eb69fd6.bin": "b5575a2f1ef5a31da4904e1a3505ddd2fbcc9fdefafd642e84be091b195be865"
+  },
+  "owner_source_inputs_sha256": {
+    "mods/Stage5/room5090.obj": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+    "mods/Stage5/room5090.mtl": "23e8c75447c0e0807ebbd3b0320abeb873b84d9d43b40cba82ba82a5e95d4752",
+    "mods/Stage5/room5090.cameras": "c16783e5e870123a6da6ed068b177744534cc8cb5aa721fd86d24c2e539ff84a",
+    "mods/Stage5/room5090.proj": "c1b6c75cb8d7757b852ad83358ffea1a277c29e5681817421783a29daa1a58a5",
+    "mods/Stage5/room5091.obj": "123b987aeb5a19dea01395c8a6d7011fc0b6399a7b75979e743bd5d88b41091a",
+    "mods/Stage5/room5091.cameras": "c16783e5e870123a6da6ed068b177744534cc8cb5aa721fd86d24c2e539ff84a",
+    "mods/Stage5/room5091.proj": "c1b6c75cb8d7757b852ad83358ffea1a277c29e5681817421783a29daa1a58a5"
+  },
+  "alias_equal": true,
+  "cache_readback": "cached=1 on installed room5091 mesh and lights, 126.079 ms",
+  "previous_cache_pruned": "room-v1-3068f578-588e5b2c.bin",
+  "rollback": "RAM backup held through verification, then released",
+  "tests": [
+    "7 mansion-lighting",
+    "9 deployment",
+    "8 source-light",
+    "1 bake-cache",
+    "platform boundary"
+  ],
+  "windows_build": "Owner source a62f7df7 passed Windows build/full suite; lighting branch changes no src/Game.vcxproj/CMakeLists.txt.",
+  "native": "Chris/Jill fixed cams0-3 22/22 each, Chris free source views18/18 and lens close10/10, open-floor capture-free 9034-unit movement13/13; final max presented20.11 ms, 0/121 >25, GPU max4.17 ms.",
+  "remaining": "Full story route and whole-room DoD remain open."
+}

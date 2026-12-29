@@ -1,199 +1,674 @@
-# Water gate: a dark garden of stone paths and low walls over pools of
-# water, under the night sky. The south entry path (x 21000-24300) runs
-# between tree masses from the arched gate up to the low cross wall at
-# z 10710-11736; north of it the west pool (block 8) with the black iron
-# sluice frame and its dial pillar (camera 3) and the east channel. A lawn
-# west of the pool, a stone wall along the west path. Approximate: the pool
-# basins are flat water slabs at floor level (the originals show them sunk,
-# with a ladder down from the cross wall), the arched balustrades are not
-# modelled, and the west door is kept from an earlier reading unconfirmed.
+# Water gate: a stone-walled basin in the woods behind the courtyard. Its
+# south and north walls (faces z 10710 and 25668, blocks 17 and 2) drop to a
+# sunken flagstone crossing (x 19800-24300, top y 2700, the original ladder
+# landing 0x0a8c) between a west and an east pool; ladders climb both walls at
+# x 22250 between pale cut-stone blocks. Paths run round it at ground level:
+# the south path from the garden gate (the courtyard's, seen from its other
+# side) to a landing along the south wall, a strip down the pool's west side
+# to the sluice (its black railing, dial pillar and stele, camera 3), the
+# north path behind a picket fence, and in the west a narrow walled path
+# between two pointed-arch parapets (cameras 6, 7) from the lift pit at its
+# south end to the paving north of the sluice channel. Woods all round.
+# Approximate: the outlet channel west of the pool is a plain dark drop; the
+# lift pit's depth is a guess (camera 7 sees only its far wall).
+# Materials first (build/qa-kit/GAME_GOAL.md): every surface is a library
+# material made for this room from its art: pale mossy crazy paving, dark
+# rubble basin walls, dressed coping blocks, silvered fence wood.
 room = "ROOM3010"
 title = "Water gate"
 seed = 3010
+static_paint = true
+static_gain = 2.0
+backdrop = []
+hide_omodels = [0, 1, 2, 3, 4]   # the game's water: one flat model per fixed camera; here the mesh carries it
+unpainted = ["sky", "night"]   # the darkness through the gate: its own colour
 
 [shell]
 floor = 0
 ceiling = -14000
+open_ceiling = true  # open to the night sky: no lid to shadow the moon
 floor_material = "rock.flag"
 wall_material = "forest"
-dado = 900
-dado_material = "brick.stone"
 ceiling_material = "sky"
 skirting = 0
 trim = "stone"
 cell = 1200
 
 [materials]
-"rock.flag" = { color = [0.30, 0.32, 0.28], tile = [2000, 2000] }
-"brick.stone" = { color = [0.36, 0.38, 0.32], rows = 6, per_row = 3, ivy = 0.4, stains = 0.4, tile = [2400, 1500] }
-stone = [0.638, 0.667, 0.609]
-wood = [0.26, 0.14, 0.10]
-door = [0.34, 0.20, 0.12]
-water = [0.17, 0.33, 0.33]   # dark teal; anything darker reads as a black hole
-leaves = { color = [0.30, 0.44, 0.28] }
+"rock.flag" = [0.40, 0.41, 0.38]
+"brick.basin" = [0.25, 0.26, 0.24]
+"stone.coping" = [0.36, 0.37, 0.34]
+"wood.fence" = [0.34, 0.32, 0.28]
+"wood.gate" = [0.55, 0.36, 0.18]
+stone = [0.55, 0.56, 0.54]
+"stone.arcade" = [0.50, 0.48, 0.43]
+"brick.pit" = [0.33, 0.34, 0.33]
+"wood.plank" = [0.52, 0.42, 0.30]
 "iron.dark" = [0.05, 0.05, 0.05]
 "steel.sign" = [0.62, 0.60, 0.56]
+"copper.machine" = [0.45, 0.28, 0.16]
+water = [0.10, 0.16, 0.15]
+forest = [0.10, 0.14, 0.10]
+hedge = [0.12, 0.14, 0.10]
+leaves = [0.20, 0.30, 0.18]
+"leaves.tree" = [0.22, 0.32, 0.20]
+"wood.bark" = [0.30, 0.28, 0.24]
+night = [0.02, 0.03, 0.03]
+
+[[exemplar]]        # the reservoir: ripples on dark water
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.3
+[[exemplar]]        # the basin ladders: dark red-brown varnished wood (cams 0, 4)
+material = "wood.ladder"
+texture = "mahogany"
+tile = 1200
+[[exemplar]]        # the blocks by the ladders: the cleft face of layered grey slate (cam 0)
+material = "stone.block"
+texture = "watergate-slate"
+tile = 1800
+[[exemplar]]        # the drained basin's bed at the ladders' feet: dark river pebbles on grit (cam 0)
+material = "rock.pebble"
+texture = "watergate-pebbles"
+tile = 1200
+gain = 1.5
+[[exemplar]]
+material = "rock.flag"
+texture = "watergate-paving"
+tile = 3600
+gain = 0.55
+[[exemplar]]        # the basin walls: rounded dark granite rubble in rough courses (cams 0, 2, 4)
+material = "brick.basin"
+texture = "watergate-rubble"
+tile = 2400
+gain = 1.0
+[[exemplar]]
+material = "stone.coping"
+texture = "watergate-coping"
+tile = 2400
+gain = 0.8
+[[exemplar]]
+material = "wood.fence"
+texture = "watergate-wood"
+tile = 1600
+[[exemplar]]
+material = "wood.gate"
+texture = "golden-walnut"
+tile = 1600
+[[exemplar]]
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.6
+[[exemplar]]
+material = "stone.arcade"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.55
+[[exemplar]]
+material = "brick.pit"
+texture = "courtyard-brick"
+tile = [2720, 2400]
+gain = 0.6
+[[exemplar]]
+material = "wood.plank"
+texture = "oak-furniture"
+tile = 1200
+[[exemplar]]
+material = "iron.dark"
+texture = "black-enamel"
+tile = 800
+[[exemplar]]
+material = "copper.machine"
+texture = "copper-plain"
+tile = 800
+gain = 0.7
+[[exemplar]]
+material = "forest"
+texture = "courtyard-treeline-v2"
+tile = [10000, 18000]
+[[exemplar]]
+material = "hedge"
+texture = "codex-greenhouse-soil-v1"
+tile = 900
+[[exemplar]]
+material = "leaves"
+texture = "leaf-green-veined"
+tile = 600
+gain = 0.75
+[[exemplar]]
+material = "leaves.tree"
+texture = "leaf-green-veined"
+tile = 600
+[[exemplar]]
+material = "wood.bark"
+texture = "courtyard-bark"
+tile = 900
+gain = 0.6
+contrast = 0.4
 
 [lighting]
 ambient = [0.14, 0.17, 0.17]
 
-[[zone]]            # the whole garden: forest beyond its stone boundary walls
-box = [1980, 2880, 29286, 28764]
+# --- ground level -----------------------------------------------------------
+[[zone]]            # the south path, gate to landing (camera 1 hangs over it)
+box = [20934, 2880, 24300, 9270]
+[[zone]]            # the gate recess, its pillars and the dark woods beyond
+box = [20400, 100, 25200, 2880]
+# The woods either side of the path (blocks 25, 19) close in right behind
+# its fences: a strip of shrubs on soil each side, the treeline backdrop
+# standing at its back (cams 0, 1, 2), so the pillars stay clear of it.
+[[zone]]            # (cam 1: the treeline stands well back, not a slab beside the camera)
+box = [17400, 2880, 20934, 9270]
+floor_material = "hedge"
+[[zone]]
+box = [24300, 2880, 27400, 10710]
+floor_material = "hedge"
+[[zone]]            # the landing along the top of the south wall
+box = [10656, 9270, 24300, 10710]
+[[zone]]            # the strip down the pool's west side to the sluice
+box = [10656, 10710, 13176, 17820]
+[[zone]]            # paving north of the sluice channel, west part
+box = [5400, 22464, 9414, 25956]
+[[zone]]            # and east part, to the pool's north-west corner
+box = [9414, 22464, 13176, 25668]
+[[zone]]            # the north path behind the picket fence
+box = [9414, 25668, 29286, 29664]
+[[zone]]            # the walled west path (camera 7 looks up it), from the
+box = [1580, 12550, 5400, 22464]  # back of its west parapet
+[[zone]]            # its north end, where it turns east
+box = [1580, 22464, 5400, 25956]
+# Woods west of it (cams 6, 7): shrubs and trees on soil, the treeline
+# backdrop standing well back so they stay clear of it.
+[[zone]]
+box = [-2600, 12550, 1580, 25956]
+floor_material = "hedge"
+[[zone]]            # and beside the lift pit
+box = [-2600, 8064, 1980, 12550]
+floor_material = "hedge"
+[[zone]]            # the garden east of the path, behind its east parapet
+box = [5400, 12550, 10656, 17820]
+floor_material = "hedge"
+[[zone]]            # and between the parapet's end and the channel
+box = [5400, 17820, 6012, 22464]
+floor_material = "hedge"
+[[zone]]            # east of the lift pit, its brick housing standing on it
+box = [5400, 7614, 10656, 12550]
+floor_material = "hedge"
+[[zone]]            # woods behind the north fences (cam 6, right: trunks and shrubs)
+box = [-2600, 25956, 9414, 29664]
+floor_material = "hedge"
+[[zone]]            # the lift pit at the west path's south end
+box = [1980, 8064, 5400, 12550]
+open_floor = true
+depth = 4600
+shaft_material = "brick.pit"
+[[zone]]            # the sluice channel west of the pool: a dark drop
+box = [6012, 17820, 13176, 22464]
+open_floor = true
+depth = 3000
+shaft_material = "brick.basin"
+[[zone]]            # the basin, both pools and the crossing between them
+box = [13176, 10710, 29286, 25668]
+open_floor = true
+depth = 3800
+shaft_material = "brick.basin"
 
-[[door]]            # the arched gate at the end of the south path (camera 0)
-wall = "south"
-span = [21400, 23900]
-top = -3300
-material = "door"
-frame = "stone"
-[[door]]
-wall = "west"
-span = [19000, 22464]
-top = -3600
-material = "door"
-frame = "stone"
-
-# Water on either side of the paths
-[[slab]]            # the west pool, north of the cross wall (block 8)
-box = [13500, 11736, 20394, 22464]
-top = -5
+# --- the basin ---------------------------------------------------------------
+[[slab]]            # west pool
+box = [13176, 10710, 19800, 25668]
+top = 950
 thickness = 100
 top_material = "water"
 bottom_material = "water"
+[[slab]]            # east pool
+box = [24300, 10710, 29286, 25668]
+top = 950
+thickness = 100
+top_material = "water"
+bottom_material = "water"
+[[slab]]            # the water over the crossing; once drained it lies inside the stone
+box = [19800, 10710, 24300, 25668]
+top = 950
+thickness = 100
+top_material = "water"
+bottom_material = "water"
+[[level]]           # full until the crank drains it (scenario flag 0x2f)
+material = "water"
+drop = 2350
+flag = 47
+[[slab]]            # the crossing, original ladder landing at y 0x0a8c
+box = [19800, 10710, 24300, 25668]
+top = 2700
+thickness = 1100
+top_material = "rock.flag"
+bottom_material = "brick.basin"
+[[slab]]            # loose pebbles and grit in a narrow strip at the wall foot (cam 0; cams 2, 4 see flags beyond)
+box = [19800, 10710, 24300, 11250]
+top = 2690
+thickness = 10
+top_material = "rock.pebble"
 [[slab]]
-box = [24300, 11304, 29286, 24624]
-top = -5
-thickness = 100
-top_material = "water"
-bottom_material = "water"
-[[object]]          # stone wall between the west path and the lawn (camera 7, right)
+box = [19800, 25128, 24300, 25668]
+top = 2690
+thickness = 10
+top_material = "rock.pebble"
+
+# Coping: a course of dressed blocks along the basin's rims, proud of the
+# walls (cameras 0, 4, 5).
+[[object]]
 kind = "box"
-box = [6012, 3348, 7218, 18702]
-top = -1400
-material = "brick.stone"
-omit = ["bottom"]
-[[object]]          # the lawn east of it, level with the paving (camera 3 hangs over it)
-kind = "box"
-box = [7218, 3348, 10300, 18702]
+box = [13176, 10410, 29286, 10800]
 top = -40
-material = "hedge"
-omit = ["bottom"]
+bottom = 300
+material = "stone.coping"
+omit = []            # closed below: it overhangs the basin
+[[object]]
+kind = "box"
+box = [13176, 25578, 29286, 25968]
+top = -40
+bottom = 300
+material = "stone.coping"
+omit = []            # closed below: it overhangs the basin
+[[object]]
+kind = "box"
+box = [12876, 10800, 13266, 17820]
+top = -40
+bottom = 300
+material = "stone.coping"
+omit = []
+[[object]]          # (none across the channel mouth: it opens into the basin)
+kind = "box"
+box = [12876, 22464, 13266, 25578]
+top = -40
+bottom = 300
+material = "stone.coping"
+omit = []
+[[object]]
+kind = "box"
+box = [29196, 10800, 29586, 25578]
+top = -40
+bottom = 300
+material = "stone.coping"
+omit = []            # closed below: it overhangs the basin
 
-# Low stone walls along the paths
+# Stone blocks on the crossing either side of each ladder: single split
+# blocks of layered grey slate (cams 0, 2, 4), sized to their collision.
 [[object]]
 kind = "box"
-box = [13176, 11736, 13500, 22464]
-top = -500
-material = "stone"
-omit = ["bottom"]
+box = [19386, 10710, 21186, 12168]
+top = 1900
+bottom = 2700
+material = "stone.block"
+omit = []
 [[object]]
 kind = "box"
-box = [10300, 6642, 10656, 22464]
-top = -500
-material = "stone"
-omit = ["bottom"]
-[[object]]
-kind = "rail"
-from = [13400, 22464]
-to = [21150, 22464]
-height = 900
-spacing = 500
-material = "iron"
-# Trees flank the south entry path (camera 1): blocks 19 east and 25 west
+box = [23634, 10710, 25758, 12456]
+top = 1900
+bottom = 2700
+material = "stone.block"
+omit = []
 [[object]]
 kind = "box"
-box = [24300, 2880, 29286, 10710]
-top = -5500
-material = "leaves"
-omit = ["bottom"]
+box = [19332, 23850, 21150, 25668]
+top = 1900
+bottom = 2700
+material = "stone.block"
+omit = []
 [[object]]
 kind = "box"
-box = [10656, 2880, 20934, 9270]
-top = -5500
-material = "leaves"
-omit = ["bottom"]
-[[object]]          # wooden fence along the west side of the entry path
-kind = "rail"
-from = [20934, 2880]
-to = [20934, 10710]
-height = 1000
-spacing = 900
-material = "wood"
-[[object]]          # the low cross wall the paths meet at (block 17)
-kind = "box"
-box = [13752, 10710, 29286, 11736]
-top = -500
-material = "stone"
-omit = ["bottom"]
+box = [23616, 23850, 25470, 25668]
+top = 1900
+bottom = 2700
+material = "stone.block"
+omit = []
 
-# Black iron sluice frame over the west pool (camera 3): a beam along
-# z 17600 on posts, and the tall control pillar (block 12) with its dial sign
+[[object]]          # south ladder: action target X=22250, Z=11223
+kind = "ladder"
+box = [21350, 10710, 23150, 10850]
+top = -300
+bottom = 2700
+spacing = 450
+rail = 100
+material = "wood.ladder"
+[[object]]          # north ladder: action target X=22250, Z=25146
+kind = "ladder"
+box = [21350, 25528, 23150, 25668]
+top = -300
+bottom = 2700
+spacing = 450
+rail = 100
+material = "wood.ladder"
+
+# --- the gate (the courtyard's garden gate, seen from the south side) ---------
+[[object]]
+kind = "garden_gate"
+wall = "south"
+span = [21400, 24200]
+plane = 700
+shoulder = -3000
+crown = -3700
+mid = 0.48
+rods = 5
+slats = 5
+thickness = 80
+material = "wood.gate"
+[[object]]          # dark woods beyond it
+kind = "box"
+box = [21400, 100, 24200, 200]
+top = -4300
+material = "night"
+[[column]]
+at = [20900, 700]
+top = -3100
+radius = 500
+square = true
+material = "stone"
 [[object]]
 kind = "box"
-box = [9800, 17450, 21000, 17750]
-top = -1850
-bottom = -1450
-material = "iron.dark"
+box = [20340, 140, 21460, 1260]
+top = -3250
+bottom = -3100
+material = "stone"
+omit = []
+[[object]]
+kind = "lathe"
+at = [20900, 700]
+profile = [[0, -3250], [132, -3283], [125, -3296], [183, -3327], [233, -3369], [275, -3419], [306, -3477], [323, -3538], [330, -3602], [323, -3666], [306, -3727], [275, -3785], [233, -3835], [183, -3877], [125, -3908], [64, -3925], [0, -3932]]
+material = "stone"
+segments = 32
+[[column]]
+at = [24700, 700]
+top = -3100
+radius = 500
+square = true
+material = "stone"
 [[object]]
 kind = "box"
-box = [10350, 15000, 10600, 17750]
-top = -1850
-bottom = -1450
-material = "iron.dark"
+box = [24140, 140, 25260, 1260]
+top = -3250
+bottom = -3100
+material = "stone"
+omit = []
 [[object]]
-kind = "box"
-box = [10350, 17350, 10600, 17650]
-top = -1850
+kind = "lathe"
+at = [24700, 700]
+profile = [[0, -3250], [132, -3283], [125, -3296], [183, -3327], [233, -3369], [275, -3419], [306, -3477], [323, -3538], [330, -3602], [323, -3666], [306, -3727], [275, -3785], [233, -3835], [183, -3877], [125, -3908], [64, -3925], [0, -3932]]
+material = "stone"
+segments = 32
+
+# --- fences --------------------------------------------------------------------
+[[object]]          # silvered post-and-rail fence: up the south path's west side, along
+kind = "post_fence" # the landing, down the pool-side strip and west to the stele (cams 0-3)
+path = [[20934, 980], [20934, 9370], [10756, 9370], [10756, 17600], [9800, 17600]]
+height = 1150
+every = 1700
+post = 160
+rails = [[1150, 140], [600, 90]]
+material = "wood.fence"
+[[object]]          # black iron railing up the south path's east side (cam 0)
+kind = "post_fence"
+path = [[24300, 980], [24300, 10000]]
+height = 1100
+every = 2000
+post = 90
+rails = [[1100, 60], [150, 50]]
+pickets = 160
+picket = 24
 material = "iron.dark"
+[[object]]          # stone post where the railing ends (cam 0)
+kind = "box"
+box = [24300, 10000, 24900, 10600]
+top = -1560
+material = "stone"
 omit = ["bottom"]
-[[object]]
+[[object]]          # two-rail fence round the north-west garden (cams 6, 7)
+kind = "post_fence"
+path = [[1980, 25956], [9414, 25956], [9414, 29664]]
+height = 1100
+every = 2400
+post = 140
+rails = [[1100, 110], [550, 90]]
+material = "wood.fence"
+[[object]]          # stone post at its corner (cam 6)
 kind = "box"
-box = [10350, 14950, 10600, 15250]
-top = -1850
-material = "iron.dark"
+box = [9114, 25656, 9714, 26256]
+top = -1500
+material = "stone"
 omit = ["bottom"]
-[[object]]
+[[object]]          # picket fence along the north path (cams 4, 5)
+kind = "post_fence"
+path = [[9714, 29580], [29286, 29580]]
+height = 1100
+every = 2400
+post = 140
+rails = [[1100, 110]]
+pickets = 620
+picket = 50
+material = "wood.fence"
+
+# --- the sluice (camera 3) -------------------------------------------------------
+[[object]]          # the tall control pillar, its dial sign on the south face
 kind = "box"
-box = [20700, 17450, 21000, 17750]
-top = -1850
-material = "iron.dark"
-omit = ["bottom"]
-[[object]]
-kind = "box"
-box = [12300, 17200, 13000, 17900]
+box = [11950, 17200, 12650, 17900]
 top = -2900
 material = "iron.dark"
 omit = ["bottom"]
-[[object]]          # the dial sign on the pillar's south face
+[[object]]
 kind = "box"
-box = [12400, 17140, 12950, 17200]
+box = [12030, 17140, 12570, 17200]
 top = -2650
 bottom = -1850
 material = "steel.sign"
-[[object]]          # grey stone stele beside the frame
+art_faces = ["south"]   # its crescent-moon emblem in a framed copper panel: a one-of-a-kind
+art_camera = 3          # detail seen only in cam 3's original background (~30x40 px there),
+art_exclusive = true    # so rebuilt at 4K: texgen/moonsign3010.py
+picture = "watergate-moon-sign"
+omit = []
+[[object]]          # grey stone stele beside it
 kind = "box"
 box = [9900, 17900, 10500, 18300]
 top = -1400
+bottom = 3000      # its foot on the channel bed (cam 3)
 material = "stone"
-omit = ["bottom"]
-[[object]]          # building block in the north-west corner
+omit = []
+[[column]]          # the sluice gate's tall stone posts at the channel mouth (cam 4)
+at = [13000, 17950]
+top = -3200
+radius = 200
+square = true
+material = "stone"
+[[object]]          # the north gate post: weathered timber standing up from the channel
+kind = "box"        # floor against its east wall (cam 4 at x ~410, cam 6 at x 60-200)
+box = [12876, 21250, 13176, 21550]
+top = -2450
+bottom = 3000
+material = "wood.fence"
+[[object]]          # the stone sleeve round its foot at the paving (cam 6)
 kind = "box"
-box = [1980, 25956, 9414, 28764]
-top = -4500
-material = "brick.stone"
-omit = ["bottom"]
-[[object]]          # low wall along the east channel
-kind = "box"
-box = [24300, 11304, 24600, 24624]
+box = [12826, 21200, 13176, 21600]
 top = -500
+bottom = 0
 material = "stone"
-omit = ["bottom"]
-[[object]]          # pump control box
+omit = []
+
+# --- the west path -------------------------------------------------------------
+[[object]]          # its west parapet, pierced by pointed arches (cams 6, 7)
+kind = "arcade"
+wall = "west"
+line = 1980
+span = [12550, 25956]
+top = -1400
+spring = -350
+sill = -150
+bays = 9
+pier = 450
+depth = 400
+material = "stone.arcade"
+[[object]]          # its east parapet
+kind = "arcade"
+wall = "east"
+line = 5400
+span = [12550, 22464]
+top = -1400
+spring = -350
+sill = -150
+bays = 6
+pier = 450
+depth = 400
+material = "stone.arcade"
+[[object]]          # the end post of the east parapet (block 15)
 kind = "box"
-box = [23616, 23850, 25470, 25146]
-top = -1800
-material = "iron"
+box = [5400, 21852, 6000, 22464]
+top = -1700
+material = "stone.arcade"
 omit = ["bottom"]
+[[object]]          # the brick wall east of it, round the lift (cam 7: a tall
+kind = "box"        # thin wall seen edge-on, its west face down the pit)
+box = [5400, 7614, 5700, 12550]
+top = -2600
+material = "brick.pit"
+omit = ["bottom"]
+
+# --- the lift pit (camera 7) -----------------------------------------------------
+[[slab]]            # the lift platform at the bottom
+box = [1980, 8064, 5400, 12550]
+top = 4500
+thickness = 100
+top_material = "wood.plank"
+bottom_material = "wood.plank"
+[[object]]          # a brick ledge in the pit's north-east corner (cam 7)
+kind = "box"
+box = [4200, 11250, 5400, 12550]
+top = 1300
+bottom = 4500
+material = "brick.pit"
+[[object]]          # the winch on it (the courtyard's lift machinery)
+kind = "lathe"
+at = [4800, 11900]
+profile = [[0, 1300], [560, 1299], [560, 1180], [480, 1179], [480, 380], [560, 379], [560, 260], [0, 259]]
+material = "copper.machine"
+segments = 32
+
+# --- trees and shrubs -------------------------------------------------------------
+[[object]]          # a garden tree: in the strip east of the path (cam 0, left)
+kind = "tree"
+at = [24900, 6400]
+height = 5600
+radius = 190
+lean = [0.3, 1.0]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a garden tree: in the strip west of the path (cam 0, right)
+kind = "tree"
+at = [20300, 4300]
+height = 5600
+radius = 190
+lean = [-0.5, 0.6]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a garden tree: in the garden east of the west path (cam 7, right)
+kind = "tree"
+at = [8400, 15200]
+height = 5600
+radius = 190
+lean = [-0.8, 0.3]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # broad-leaved shrubs along the path's east side (cam 1, right)
+kind = "planting"
+box = [24750, 3330, 26950, 10260]
+spacing = 760
+height = 2200
+spread = 900
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]          # and its west side behind the fence (cam 1, left)
+kind = "planting"
+box = [17750, 3230, 20580, 8920]
+spacing = 760
+height = 1600
+spread = 700
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]          # a tree in the woods west of the west path (cams 6, 7, left)
+kind = "tree"
+at = [-300, 16800]
+height = 5600
+radius = 190
+lean = [0.6, 0.2]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a tree east of the lift's brick wall (cam 7, right)
+kind = "tree"
+at = [7400, 10600]
+height = 5600
+radius = 190
+lean = [-0.4, -0.5]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a tree in the woods behind the north fence (cam 6, right)
+kind = "tree"
+at = [7300, 27900]
+height = 5600
+radius = 190
+lean = [0.3, -0.6]
+tilt = 3
+crown = [2700, 3200]
+leaves = 300
+leaf_length = 460
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # undergrowth in those woods (cam 6, right)
+kind = "planting"
+box = [-2200, 26360, 9010, 29260]
+spacing = 950
+height = 1300
+spread = 800
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]          # undergrowth along the back of its west parapet (cam 7, left)
+kind = "planting"
+box = [-2000, 8670, 1000, 25350]
+spacing = 700
+height = 1500
+spread = 800
+width = 160
+leaves = 6
+material = "leaves"
+[[object]]          # along the foot of the west path's east parapet (cam 7)
+kind = "planting"
+box = [6060, 12810, 6800, 17560]   # outside the parapet (x 5400-5800), in the garden
+spacing = 560
+height = 900
+spread = 520
+width = 160
+leaves = 6
+material = "leaves"
 
 [[light]]
 at = [12000, -2500, 15000]

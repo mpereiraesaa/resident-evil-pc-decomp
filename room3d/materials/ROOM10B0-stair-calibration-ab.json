@@ -1,0 +1,296 @@
+{
+  "status": "Stair dimensions/landing/source-frame calibration adopted and verified; full room pair remains unfinished.",
+  "main_base": "31b757f merged into own43 before final validation",
+  "evidence": "ROOM10B0-stair-calibration-ab-evidence.json.gz",
+  "evidence_sha256": "1bfdc906c1a9f8087c2c5141d49e2a8c862c5f1b691feeae36d0e20b8bfdd74a",
+  "source_alignment": {
+    "status": "Adopted manual source-constrained dimensions; not exact recovered original CAD.",
+    "lower_camera2": {
+      "manual_pixels": [
+        [
+          300.0,
+          474.0
+        ],
+        [
+          321.0,
+          432.0
+        ],
+        [
+          345.0,
+          389.0
+        ],
+        [
+          366.0,
+          345.0
+        ],
+        [
+          388.0,
+          299.0
+        ],
+        [
+          412.0,
+          250.0
+        ],
+        [
+          437.0,
+          201.0
+        ],
+        [
+          463.0,
+          147.0
+        ],
+        [
+          491.0,
+          92.0
+        ],
+        [
+          521.0,
+          34.0
+        ]
+      ],
+      "actual_lip_front_xyz": [
+        [
+          3365,
+          -350,
+          20232
+        ],
+        [
+          3915,
+          -700,
+          20232
+        ],
+        [
+          4465,
+          -1050,
+          20232
+        ],
+        [
+          5015,
+          -1400,
+          20232
+        ],
+        [
+          5565,
+          -1750,
+          20232
+        ],
+        [
+          6115,
+          -2100,
+          20232
+        ],
+        [
+          6665,
+          -2450,
+          20232
+        ],
+        [
+          7215,
+          -2800,
+          20232
+        ],
+        [
+          7765,
+          -3150,
+          20232
+        ],
+        [
+          8315,
+          -3500,
+          20232
+        ]
+      ],
+      "projected": [
+        [
+          297.8874854423426,
+          475.8165721362976
+        ],
+        [
+          318.19977793609974,
+          434.94544778608116
+        ],
+        [
+          339.37142971328757,
+          392.3451744417074
+        ],
+        [
+          361.4581551599012,
+          347.9036471008089
+        ],
+        [
+          384.52059117663373,
+          301.4988559848636
+        ],
+        [
+          408.6248531049026,
+          252.99776793961948
+        ],
+        [
+          433.84316773437604,
+          202.25505273694756
+        ],
+        [
+          460.2545961559175,
+          149.11162859536296
+        ],
+        [
+          487.9458616979081,
+          93.39299625834838
+        ],
+        [
+          517.0123012108286,
+          34.90732487902267
+        ]
+      ],
+      "errors_hd_px": [
+        2.786153635872816,
+        4.064099687222776,
+        6.547594636041122,
+        5.390688363981724,
+        4.283756178076402,
+        4.514225202988421,
+        3.3971675445588607,
+        3.463555628520704,
+        3.3568138679523987,
+        4.089618572587509
+      ],
+      "rms_hd_px": 4.318205824336646
+    },
+    "landing_upper_camera0": {
+      "manual_corners": [
+        [
+          266,
+          729
+        ],
+        [
+          290,
+          620
+        ]
+      ],
+      "before": [
+        [
+          255.04599710970547,
+          701.4314409472004
+        ],
+        [
+          286.22276205723176,
+          606.123134866543
+        ]
+      ],
+      "after": [
+        [
+          257.38949426205147,
+          734.3859051458655
+        ],
+        [
+          288.1169038765109,
+          629.3909159723767
+        ]
+      ],
+      "before_rms_hd_px": 23.311483650517882,
+      "after_rms_hd_px": 9.871274920547096
+    },
+    "chosen_dimensions": {
+      "root_x": 3400,
+      "lower_tread_run": 550,
+      "lower_rise": 350,
+      "lower_treads": 9,
+      "landing_lip_rise_number": 10,
+      "landing_x": [
+        8350,
+        10850
+      ],
+      "landing_z": [
+        17100,
+        20232
+      ],
+      "landing_y": -3500,
+      "storey_height": 6500,
+      "upper_treads": 13,
+      "upper_run": 292.3076923076923,
+      "upper_rise": 230.76923076923077
+    },
+    "limits": [
+      "Manual lips and grazing wall-plane intersections have several HD pixels of uncertainty; original PAK decoded and reviewed to avoid relying only on HD enhancement.",
+      "Landing edge is a rising lip, not an extra tread back. Repeated source noses constrain count/root jointly with the upper landing view.",
+      "6500 storey height supported independently by two window corners and an under-stair door-head correspondence (prior Z evidence).",
+      "Upper rail/newel cap silhouettes retained exactly in the upper camera frame; shafts and baluster feet meet corrected surfaces.",
+      "Upper flight13-tread layout/footprint retained; this change recalibrates rise/base/storey alignment, not a claim to recover every original CAD dimension.",
+      "Finish/dark material detail and full-room acceptance remain separate work."
+    ]
+  },
+  "verification": {
+    "canonical_source_exports_byte_exact_to_native_tested": true,
+    "all_four_storey_return_geometry_rgb_uv_material_maps_exact": true,
+    "triangles_per_storey": 189330,
+    "vertices_per_storey": 258576,
+    "geometry_audit": "517objects/0failures",
+    "actual_stair_post_support_rays_per_storey": 21,
+    "tests": "778 tests passed in198.012s",
+    "windows_build": "Passed; no runtime/tool changes",
+    "platform_boundary": "Passed",
+    "return_sync": "Passed",
+    "native": "Chris and Jill29/29 steps each; single initial player placement, heading-only turns and ordinary Up complete both flights and return",
+    "images": "17offline +14native frames +actual source-nosing overlay reviewed. Two obstructed offline views replaced by6isolated detailed views within the17offline count.",
+    "raw_frames_pruned_bytes": 17216850
+  },
+  "source_overlay": {
+    "path": "room3d/materials/evidence-stair-ab/source-nosing-alignment.png",
+    "sha256": "9e52afed4bc18c5aca17114413e0a81dfb49e920c7f64afe1c7f2f04bc40578f",
+    "legend": "Cyan manually selected source noses; magenta calibrated lip positions; yellow previous16-tread positions."
+  },
+  "deployment": {
+    "status": "installed_verified",
+    "main_source_commit": "06665a5",
+    "target": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest",
+    "backup": "/home/manuel/personal/ing_pereira/engineering/resident-evil-pc-decomp/build/room3d-playtest/backup-20261020-114254-mansion-lighting",
+    "changed_files": 286,
+    "physical_rooms": 2,
+    "source_and_return_room_codes": [
+      "10B0",
+      "2070",
+      "60B0",
+      "7070"
+    ],
+    "actor_variants": 8,
+    "lighting_caches": 2,
+    "unique_lossless_texture_caches": 48,
+    "texture_cache_mib": 246.8,
+    "executable_unchanged": true,
+    "receipt": "ROOM10B0-stair-calibration-ab-deployment.json.gz",
+    "receipt_sha256": "b0f47c9f9db5577103f67e76f11351650165eb123e076f13eb387e58557fa68f",
+    "all_target_hashes_independently_rechecked": true
+  },
+  "remaining": "Dark timber/finish and lighting review; full-width player foot-contact and door/item/story/return gameplay acceptance; full-room final gates. Calibration is manual art-constrained reconstruction with recorded residuals, not exact original CAD.",
+  "wrap_up_cleanup": {
+    "scope": "Disposable native test-window mod copies and copied executables only; all current canonical and frozen deployment exports, navigation, caches, scripts, logs, results, review PNGs, play-folder assets and backup retained.",
+    "removed": [
+      {
+        "path": "walk-chris-a2/normal-roundtrip-chris/mods",
+        "bytes": 244021090
+      },
+      {
+        "path": "walk-chris-a2/normal-roundtrip-chris/residentevil.exe",
+        "bytes": 9046143
+      },
+      {
+        "path": "walk-jill-a2/normal-roundtrip-jill/mods",
+        "bytes": 244021090
+      },
+      {
+        "path": "walk-jill-a2/normal-roundtrip-jill/residentevil.exe",
+        "bytes": 9046143
+      },
+      {
+        "path": "walk-chris/normal-roundtrip-chris/mods",
+        "bytes": 0
+      },
+      {
+        "path": "walk-chris/normal-roundtrip-chris/residentevil.exe",
+        "bytes": 9046143
+      }
+    ],
+    "logical_bytes_removed": 515180609,
+    "raw_PPM_bytes_already_pruned": 17216850
+  }
+}

@@ -7,6 +7,20 @@
 room = "ROOM7080"
 title = "Deer room (return)"
 seed = 2080
+# Camera 0 is the overhead close-up of the deer head: projected, its huge
+# antlers and the chandelier's globes landed on the walls in jagged pieces.
+# It keeps its background and paints nothing on the mesh.
+backdrop = [0]
+# The deer head is seen only from below by camera 1, which smeared plaque
+# pieces onto it: head and antlers keep their own colours.
+unpainted = ["paper", "brass", "shade", "soot"]
+# Materials first (build/qa-kit/GAME_GOAL.md): library materials made from
+# this room's art; the painted ceiling keeps its own picture from the art.
+static_paint = true
+static_gain = 1.6
+door_art = true
+door_light = 0.73   # the art's doors are near-black walnut: the picture itself is darkened (v4-dark,
+                    # x0.55/0.42/0.40) so physical lighting sees it; 0.73 keeps the static look of 0.4 on v4
 
 [shell]
 floor = 0
@@ -15,17 +29,26 @@ floor_material = "planks"
 wall_material = "wallpaper"
 ceiling_material = "plaster.ceiling"
 skirting = 240
+cornice = 320       # a deep dark moulding in three steps (cam1)
+cornice_steps = [[100, 40], [110, 85], [110, 130]]
 cell = 600
 
 [materials]
+"linen.drape" = [0.62, 0.52, 0.38]
+"paper.antler" = [0.86, 0.80, 0.70]
+brass = [0.62, 0.48, 0.22]
+shade = [0.95, 0.90, 0.80]
+soot = [0.04, 0.03, 0.03]
 wallpaper = { color = [0.23, 0.29, 0.36], motif = [0.18, 0.23, 0.29], repeats = 9 }
 "plaster.ceiling" = { color = [0.52, 0.33, 0.18], stains = 1.0, tile = [3000, 3000] }
 planks = [0.26, 0.16, 0.10]
 wood = [0.24, 0.13, 0.08]
-door = [0.14, 0.12, 0.12]
+door = [0.07, 0.055, 0.05]
 "wallpaper.rug" = { color = [0.22, 0.12, 0.09], motif = [0.38, 0.22, 0.13], repeats = 10, tile = [3400, 3400] }
 "border.rug" = { color = [0.28, 0.14, 0.10], motif = [0.50, 0.38, 0.26] }
-"door.red" = [0.26, 0.12, 0.08]
+"door.red" = [0.22, 0.09, 0.05]
+"door.east" = [0.07, 0.055, 0.05]
+"rust.deer" = [0.50, 0.36, 0.20]
 rust = [0.40, 0.24, 0.14]
 paper = [0.86, 0.82, 0.72]
 
@@ -37,21 +60,43 @@ box = [2110, 2034, 10728, 6822]
 floor_along = "x"
 fixed_ceiling = true
 
-[[door]]
+
+[[door]]            # camera 1's back wall
 wall = "west"
-span = [3400, 5300]
-top = -3300
+span = [3800, 4800]
+top = -3400
 material = "door"
-[[door]]
+art_picture = "door-walnut-4p-v4-dark"   # the mansion's four-panel walnut door, darkened to the art's near-black red-brown
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
+[[door]]            # red-brown panelled door with a long brass pull (camera 0)
 wall = "north"
-span = [5700, 7100]
-top = -3300
+span = [5600, 7400]
+top = -3700
 material = "door.red"
+art_picture = "door-walnut-4p-v4-dark"   # the mansion's four-panel walnut door, darkened to the art's near-black red-brown
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 [[door]]
 wall = "east"
-span = [4000, 5100]
-top = -3300
-material = "door"
+span = [3500, 5100]
+top = -3500
+material = "door.east"
+art_picture = "door-walnut-4p-v4-dark"   # the mansion's four-panel walnut door, darkened to the art's near-black red-brown
+leaf_panels = [{ outer = [0.13, 0.085, 0.465, 0.49], inner = [0.165, 0.103, 0.43, 0.472], depth = 24 },
+               { outer = [0.535, 0.085, 0.87, 0.49], inner = [0.57, 0.103, 0.835, 0.472], depth = 24 },
+               { outer = [0.13, 0.58, 0.465, 0.87], inner = [0.165, 0.598, 0.43, 0.852], depth = 24 },
+               { outer = [0.535, 0.58, 0.87, 0.87], inner = [0.57, 0.598, 0.835, 0.852], depth = 24 }]
+leaf_thickness = 70
+knob = { at = [[0.065, 0.535]] }
 
 [[object]]
 kind = "rug"
@@ -59,35 +104,71 @@ box = [3000, 2700, 9900, 6200]
 material = "wallpaper.rug"
 border = 240
 border_material = "border.rug"
-# Mounted deer head. Camera 0 (overhead, close) shows it huge with wide-spread
-# antlers, camera 1 only the lower corner of its plaque; the blocky trophy kind
-# cannot do both at one scale, so camera 0 gets a large one (antler tips reach
-# a little above the ceiling plane) and camera 1 the smaller one.
-[[object]]
-kind = "trophy"
-wall = "south"
-at = [-3500, 7000]
-scale = 2.6
-group = "deer_large"
-[[object]]
-kind = "trophy"
-wall = "south"
-at = [-3200, 7100]
-scale = 1.9
-group = "deer_small"
-[[hide]]
-camera = 0
-groups = ["deer_small"]
-[[hide]]
-camera = 1
-groups = ["deer_large"]
+picture = "r2080-rug"   # drawn from its design (cams 0, 1): too dark and half hidden in the art to trace
+
+# Mounted deer head, fitted to camera 1 (the plaque it shows spans x 5770-7300
+# below y -2700). Camera 0, the overhead close-up that drew it huge, is a
+# backdrop; its art disagrees with camera 1 by ~2000 in height, so it only
+# gives the shape: antlers sweeping wide and forward under the ceiling.
+[[object]]          # sculpted elk head with the tan drape behind its plaque; plaque centre y -3100 on the south wall
+kind = "library_mesh"
+asset = "sculpt-deer-trophy-elk-draped-v2"
+at = [6550, 2034]
+origin = "back"
+facing = "north"
+height = 2619        # 1.35 x the asset span 1940 (drape hem to crown); crown at -4396 under the -4400 ceiling
+base = -1777         # -3100 + 1.35 x 980 (plaque centre to the hem)
+material = "rust.deer"
+materials = { fur = "rust.deer", bone = "paper.antler", wood = "wood", dark = "soot", cloth = "linen.drape" }
 
 [[chandelier]]
 at = [7500, 6100]
-y = -3300
-radius = 420
-globes = 4
-globe_radius = 130
+y = -3000
+radius = 560
+style = "candle"    # brass, eight arms with upright frosted hexagonal shades (cam0)
+arms = 8
+shades = true
 ceiling = -4400
 strength = 0.40
 reach = 5500
+
+[[exemplar]]        # the slate blue-grey mottled paper (cams 0, 1), made for this room (build/texgen)
+material = "wallpaper"
+texture = "r2080-wallpaper"
+tile = 2400
+gain = 0.36
+contrast = 0.8
+[[exemplar]]        # the dark boards round the rug (cam0)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2000
+gain = 0.6
+grout = { width = 7, color = [14, 10, 7], every = 222, boards = true, butts = 2, tones = 0.2 }
+[[exemplar]]        # the tan satin drape behind the plaque (cam0): library twill, warmed
+material = "linen.drape"
+texture = "linen-twill-greige"
+tile = 900
+side = 450
+gain = 0.9
+[[exemplar]]        # the stag's short tan hide (cam0), made for it (build/texgen)
+material = "rust.deer"
+texture = "r2080-fur"
+tile = 300
+texture_size = 1024
+[[exemplar]]        # its antlers: cream bone with fine brown grooves (cam0)
+material = "paper.antler"
+texture = "marble-cream-brown-veins"
+tile = 260
+texture_size = 1024
+gain = 0.95
+[[exemplar]]        # the painted ceiling: a faded umber fresco with pale cloud wisps (cam1 sees it only
+material = "plaster.ceiling"   # at a grazing angle; rectified from it, a third of the ceiling had art)
+texture = "r2080-ceiling"
+tile = 3200
+gain = 0.8
+[[exemplar]]        # skirting, cornice, casings, the trophy's plaque: dark polished wood
+material = "wood"
+texture = "mahogany"
+tile = 1600
+gain = 0.5
+texture_size = 2048

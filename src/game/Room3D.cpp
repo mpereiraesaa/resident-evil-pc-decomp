@@ -9,27 +9,41 @@
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "../system/PngImage.h"
+#include "../system/TextureCache.h"
+#include "../system/TextureStreamWorker.h"
 #include "../marni/MarniDX.h"
+#include "../marni/ModernLightingBake.h"
 #include "../marni/MarniSystem.h"
+#include "../third_party/lz4/lz4.h"
+#include <sys/stat.h>
 #include "SpriteRenderer.h"
 #include "TmdRenderer.h"
 #include "dc/ArrangeStages.h"
+#include <chrono>
+#include <charconv>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <memory>
+#include <mutex>
+#include <thread>
 
 bool ModernCamera_GetView(float from[3], float to[3]);   // ModernCamera.cpp
 bool ModernCamera_Active(void);                         // ModernCamera.cpp
+bool ModernCamera_Enabled(void);                        // ModernCamera.cpp: world presentation, including scripted shots
 float ModernCamera_WallClipDepth(void);                 // ModernCamera.cpp
 
 namespace {
 
-const size_t kMaxObjBytes = 16 * 1024 * 1024;
+const size_t kMaxObjBytes = 64 * 1024 * 1024;   // split, projected meshes of the big halls run past 16 MiB
 const size_t kMaxMtlBytes = 1024 * 1024;
-const size_t kMaxPngBytes = 16 * 1024 * 1024;
+const size_t kMaxPngBytes = 64 * 1024 * 1024;   // 4096 x 4096 generated material textures (build/texgen)
 const size_t kMaxTexturePixels = 4096 * 4096;
 const size_t kMaxVertices = 400000;
 const size_t kMaxTexcoords = 400000;
@@ -53,8 +67,10 @@ struct Vertex {
 struct Triangle {
     Vertex v[3];
     int material;
+    unsigned int object; // Port-only authored OBJ object/group identity for alpha sorting.
     unsigned int hiddenCameras;
     bool shell;   // wall/floor/ceiling/door/gallery/stair geometry (camera collision)
+    bool walkSurface; // Port-only support category; upward normal checked at query time.
     signed char projection;   // original camera whose background paints it, or -1
     signed char patch;        // else the tile of the room's art it repeats, or -1
     signed char detail;       // detail grain class over magnified art, or -1
@@ -69,7 +85,10 @@ struct Material {
     char name[kMaxMaterialName];
     char diffuseMap[kMaxMaterialPath];
     float r, g, b;
+    float opacity; // Port-only MTL dissolve; absent d preserves opaque rendering.
     MarniHandle texture;
+    MarniSampler sampler;   // "re1_sampler linear|linear_wrap" (default point)
+    float surface[4]; // roughness, metallic, height-bump, emission (modern only)
     bool hasDiffuseColor;
     bool used;
 };
@@ -77,6 +96,24 @@ struct Material {
 struct TextToken {
     const char* data;
     size_t size;
+};
+
+struct MaterialTint {
+    std::string material;
+    float r, g, b;
+};
+
+// "patch <index> <material> <camera> <side> <origin xyz> <a xyz> <b xyz>
+// <r g b>": a square of the room's art (origin, origin->a, origin->b in room
+// space, `side` units across) that unprojected faces repeat, and the colour
+// scale of their vertex colours. "tiles" gives each face's patch.
+struct MaterialPatch {
+    int index;
+    std::string material;
+    int camera;
+    float side;
+    float origin[3], a[3], b[3];
+    float tint[3];
 };
 
 struct RoomCameraBasis {
@@ -88,8 +125,13 @@ struct RoomCameraBasis {
 
 std::vector<Triangle> s_triangles;
 std::vector<Material> s_materials;
+// Port-only: the footprint of every drawn door leaf (builder group door_N),
+// so a door's trigger can cover the whole leaf the player sees.
+struct DoorBox { int index; float min[3], max[3]; };
+std::vector<DoorBox> s_doorBoxes;
 bool s_loadAttempted = false;
 bool s_loaded = false;
+unsigned int s_meshFingerprint = 0; // Port-only navigation/geometry revision binding.
 int s_loadedFileStage = -1;
 int s_loadedRoomId = -1;
 int s_loadedVariant = -1;
@@ -100,11 +142,72 @@ unsigned int s_backdropCameras = 0;
 // set over the same geometry ("shade N F" lines); 1 leaves the bake alone.
 float s_cameraShade[32];
 unsigned int s_shadedCameras = 0;
+// Room object models (RDT omodels) the mesh models itself ("hideomodel N"):
+// the save room's item box lid, drawn by the game as a low-poly tray that
+// pokes through the mesh's own lidded box.
+unsigned int s_hiddenObjectModels = 0;
+// A surface with two heights ("level MATERIAL DY BIT" in the .cameras
+// sidecar): it sinks by DY from its built place, gliding, once scenario flag
+// BIT is set, and rises again when the flag clears (the reservoir's water, which the
+// original draws as a different flat model for every fixed camera).
+struct SurfaceLevel { char material[64]; float drop; int bit; };
+struct LiveLevel { int material; float drop, offset; int bit; };
+// BIT also names the other flag bank (+128, g_ScenarioFlags2) and the other
+// sense (+256: down until the flag is set, the floor of ROOM3070's turning tunnel).
+// With +512 it goes at once, and a moving thing of the room decides where the
+// script's own flag comes too late for a free camera: 1 down, 0 up, -1 ask the
+// flag.
+int RoomLevelCue()
+{
+    if (g_stageId == STAGE_LABORATORY && g_roomId == 0x0A) {
+        // ROOM50A0's picture: its runes read as words under the blue light
+        // (the script shows close-up 7 instead of 3 on this same bit).
+        return Flg_ck((int)g_SysFlags, 25) != 0;
+    }
+    if (g_stageId != STAGE_COURTYARD || g_RdtPointer == NULL) return -1;
+    const auto object = [](int i) {
+        return i < g_RdtPointer->omodel_slot_count ? (const unsigned char*)g_omodel_table[i] : NULL;
+    };
+    if (g_roomId == 0x0B) {
+        // ROOM30B0's end wall: gone once the stone has rolled through it (the
+        // flag waits for the stone to stop, far behind the wall).
+        const unsigned char* stone = object(0);
+        return stone != NULL && (stone[0] & 1) && *(const int*)(stone + 0x34) >= 23000 ? 1 : -1;
+    }
+    if (g_roomId == 0x0F) {
+        // ROOM30F0's walk through the turning drum: there while the drum
+        // stands still and its blocking object 6 is intangible.
+        const unsigned char* drum = object(1);
+        const unsigned char* block = object(6);
+        if (drum == NULL || block == NULL) return -1;
+        const int turn = *(const short*)(drum + 0x72) & 1023;
+        return (block[0] & 2) != 0 && turn == 0 ? 0 : 1;
+    }
+    return -1;
+}
+bool LevelDown(int bit)
+{
+    if ((bit & 512) != 0) {
+        const int cue = RoomLevelCue();
+        if (cue >= 0) return cue != 0;
+    }
+    const bool set = Flg_ck((int)((bit & 128) ? g_ScenarioFlags2 : g_ScenarioFlags), (unsigned int)(bit & 127)) != 0;
+    return set != ((bit & 256) != 0);
+}
+std::vector<LiveLevel> s_levels;
+std::chrono::steady_clock::time_point s_levelClock;
+// Per-camera offset of the camera its background was rendered from ("artcam
+// C dx dy dz" in the .cameras sidecar): a few rooms' art was drawn from a
+// camera that is not quite the RDT's (ROOM2030's from 3000 units lower), so
+// the projection paints through the moved camera. The fixed view itself is
+// untouched.
+float s_artOffset[32][3];
 float s_activeShade = 1.0f;
 // Original backgrounds projected onto the mesh (roomSRRV.proj sidecar, see
 // tools/room3d_projection.py). Loaded through the normal asset resolution, so
 // an HD pack's Stage1/RCxxxx.webp replaces the 320x240 PAK automatically.
 MarniHandle s_projectionTextures[32];
+unsigned int s_deferredProjectionCameras=0;
 bool s_hasProjection = false;
 // Seamless tiles of the room's own art for the faces no camera saw ("patch"
 // lines), box-mapped at 2 x side per mirrored repeat.
@@ -113,6 +216,9 @@ MarniHandle s_patchTextures[kMaxPatches];
 float s_patchSide[kMaxPatches];
 float s_patchDensity[kMaxPatches];   // tile texels per room unit
 float s_backgroundScale[32];         // loaded background width / 320
+// Per-camera colour gains ("gain C r g b" in the .proj): even out the
+// originals' exposures where a surface is painted by several cameras.
+float s_cameraGain[32][3];
 // Detail grain multiplied over art that the camera magnifies (fine
 // wood grain, fabric weave, plaster speckle, brushed metal), box-mapped at
 // kDetailRepeat units per repeat; its strength follows the magnification.
@@ -120,6 +226,77 @@ enum { kDetailGeneric, kDetailWood, kDetailFabric, kDetailMetal, kDetailClasses 
 MarniHandle s_detailTextures[kDetailClasses];
 const float kDetailRepeat = 1200.0f;
 float s_featherCenterX = 0.0f, s_featherScaleX = 1.0f;   // frame-edge blend (Room3D_Render)
+// QA source view: every face in a flat colour naming what paints it -
+// projected faces by camera (kSourceColours), tiles light grey, procedural
+// materials dark grey.
+bool s_sourceView = false;
+const float kSourceColours[8][3] = {
+    { 1.0f, 0.2f, 0.2f }, { 0.2f, 1.0f, 0.2f }, { 0.2f, 0.4f, 1.0f }, { 1.0f, 1.0f, 0.2f },
+    { 1.0f, 0.2f, 1.0f }, { 0.2f, 1.0f, 1.0f }, { 1.0f, 0.6f, 0.1f }, { 0.6f, 0.3f, 1.0f },
+};
+// GPU copy of the room (MarniDX::DrawMesh): the triangles uploaded once per
+// visit, and per view - fixed camera 0..31, kModernView for the free camera,
+// kFixedNoSlot for a fixed camera past the 32 hide bits. Scripted shots in
+// modern mode keep their camera's hides but use the same room materials as
+// exploration, so they need separate cached draws from classic fixed views.
+// Each view has an index buffer
+// holding the passes Room3D_Render draws, built on first use.
+const int kModernView = 32, kFixedNoSlot = 33;
+const int kScriptedViewBase = 34, kScriptedNoSlot = 66, kMeshViews = 67;
+
+// Port addition: camera ownership and room appearance are independent.
+int MeshViewKey(bool roomMaterials, bool followCamera, unsigned int camera)
+{
+    if (roomMaterials && followCamera) return kModernView;
+    if (roomMaterials) return camera < 32 ? kScriptedViewBase + (int)camera : kScriptedNoSlot;
+    return camera < 32 ? (int)camera : kFixedNoSlot;
+}
+struct MeshView {
+    struct TransparentDraw {
+        MarniMeshDraw draw;
+        unsigned int object;
+        float center[3];
+    };
+    bool built;
+    int indices;
+    std::vector<MarniMeshDraw> draws;
+    std::vector<TransparentDraw> transparent;
+    std::vector<std::pair<int, MarniMeshDraw>> levels;   // s_levels index and its draws
+};
+int s_meshVertices = 0;
+// Port-only modern scene data; ordinary owned state, outside original wipe block.
+int s_modernVertices=0;
+ModernLight::Scene s_lighting;
+MarniHandle s_shadowAtlas=0,s_dustTexture=0;
+bool s_lightingBuilt=false, s_modernLit=false;
+unsigned int s_bakeRenderCalls=0; // Port-only responsiveness telemetry.
+unsigned int s_bakeTicket=0; // Port-only background preparation generation.
+ModernLight::BakeWorker& LightingWorker(){static ModernLight::BakeWorker worker;return worker;}
+RoomCameraBasis s_lightingCamera;
+float s_lightingTime=0;
+bool s_meshFailed = false;
+MeshView s_meshViews[kMeshViews];
+// Port-only state for the second room pass, consumed in the same scene replay.
+bool s_roomPassReady = false, s_roomPassGpu = false;
+bool s_hasTransparency = false; // Opaque-only rooms bypass all late-pass setup.
+RoomCameraBasis s_roomPassCamera;
+MarniMeshView s_roomPassView;
+int s_roomPassKey = 0;
+// Room3D_Raycast's grid over the floor plan: per cell, the triangles whose
+// XZ bounds touch it (start[c]..start[c + 1] in items); stamp marks the
+// triangles one ray has already tested.
+struct RayGrid {
+    bool built;
+    float minX, minZ, cell;
+    int nx, nz;
+    std::vector<unsigned int> start, items, stamp;
+    unsigned int ray;
+};
+RayGrid s_rayGrid;
+void BuildRayGrid(const std::vector<Triangle>& triangles, RayGrid* gridOut);
+} // namespace
+float g_roomHeightScale = 1.0f;   // [Game] RoomHeightScale / 100 (ConfigFile.cpp)
+namespace {
 
 void MaterialColor(const char* name, float* r, float* g, float* b)
 {
@@ -179,6 +356,18 @@ std::string TokenString(const TextToken& token)
 bool ParseFloatToken(const TextToken& token, float* out)
 {
     if (out == NULL || token.size == 0 || token.size >= 64) return false;
+    // OBJ numbers use a decimal point regardless of the desktop locale.
+    // Avoid a CRT locale conversion and token copy for every coordinate/UV
+    // in a large room. Retain strtof's accepted extensions and underflow
+    // behavior below when the locale-free fast path cannot consume it.
+    const char* begin = token.data;
+    const char* limit = begin + token.size;
+    float parsed;
+    const auto result = std::from_chars(begin, limit, parsed);
+    if (result.ec == std::errc() && result.ptr == limit && std::isfinite(parsed)) {
+        *out = parsed;
+        return true;
+    }
     char buffer[64];
     memcpy(buffer, token.data, token.size);
     buffer[token.size] = '\0';
@@ -216,11 +405,15 @@ bool ResolveObjIndex(const char* value, size_t length, size_t begin, size_t span
 {
     if (value == NULL || begin >= spanEnd || spanEnd > length || out == NULL)
         return false;
-    char* parsedEnd = NULL;
     const char* start = value + begin;
-    const long index = strtol(start, &parsedEnd, 10);
-    if (parsedEnd == start || parsedEnd != value + spanEnd || index == 0)
-        return false;
+    long index = 0;
+    const auto parsed = std::from_chars(start, value + spanEnd, index);
+    if (parsed.ec != std::errc() || parsed.ptr != value + spanEnd) {
+        char* parsedEnd = NULL;
+        index = strtol(start, &parsedEnd, 10);
+        if (parsedEnd == start || parsedEnd != value + spanEnd) return false;
+    }
+    if (index == 0) return false;
 
     const long resolved = index > 0 ? index - 1 : (long)count + index;
     if (resolved < 0 || (size_t)resolved >= count) return false;
@@ -288,13 +481,32 @@ bool ReadTextFile(const std::string& path, size_t maxBytes, std::string* out)
     return read == out->size();
 }
 
+// Per-room art settings read from the .cameras/.proj sidecars. Parsed into
+// this struct (possibly on a prefetch thread) and copied into the statics
+// when the room is installed.
+struct RoomArt {
+    float cameraShade[32];
+    unsigned int shadedCameras;
+    float artOffset[32][3];
+    unsigned int hiddenObjectModels;
+    float cameraGain[32][3];
+    unsigned int backdropCameras;
+    RoomArt() : shadedCameras(0), hiddenObjectModels(0), backdropCameras(0) {
+        memset(cameraShade, 0, sizeof(cameraShade));
+        memset(artOffset, 0, sizeof(artOffset));
+        for (int c = 0; c < 32; ++c) cameraGain[c][0] = cameraGain[c][1] = cameraGain[c][2] = 1.0f;
+    }
+};
+
 void LoadCameraVisibility(const std::string& objPath,
                           std::vector<CameraVisibility>* groups,
-                          unsigned int* backdropCameras)
+                          RoomArt* art, std::vector<SurfaceLevel>* levels)
 {
+    unsigned int* const backdropCameras = &art->backdropCameras;
     const std::string path = objPath.substr(0, objPath.size() - 4) + ".cameras";
     std::string source;
-    if (!ReadTextFile(path, 4096, &source)) return;
+    // Static-paint rooms list a nopaint/notile pair per material: 64 KiB.
+    if (!ReadTextFile(path, 65536, &source)) return;
     size_t offset = 0;
     TextToken line;
     while (NextLine(source, &offset, &line)) {
@@ -312,8 +524,46 @@ void LoadCameraVisibility(const std::string& objPath,
             ParseFloatToken(factorToken, &factor) &&
             index >= 0.0f && index < 32.0f && index == floorf(index) &&
             factor >= 0.0f && factor <= 4.0f) {
-            s_cameraShade[(unsigned int)index] = factor;
-            s_shadedCameras |= 1u << (unsigned int)index;
+            art->cameraShade[(unsigned int)index] = factor;
+            art->shadedCameras |= 1u << (unsigned int)index;
+            continue;
+        }
+        TextToken dxToken, dyToken, dzToken;
+        float offset[3];
+        if (TokenEquals(command, "artcam") &&
+            NextToken(line, &tokenOffset, &indexToken) &&
+            NextToken(line, &tokenOffset, &dxToken) &&
+            NextToken(line, &tokenOffset, &dyToken) &&
+            NextToken(line, &tokenOffset, &dzToken) &&
+            !NextToken(line, &tokenOffset, &extra) &&
+            ParseFloatToken(indexToken, &index) &&
+            ParseFloatToken(dxToken, &offset[0]) &&
+            ParseFloatToken(dyToken, &offset[1]) &&
+            ParseFloatToken(dzToken, &offset[2]) &&
+            index >= 0.0f && index < 32.0f && index == floorf(index)) {
+            for (int k = 0; k < 3; ++k) art->artOffset[(unsigned int)index][k] = offset[k];
+            continue;
+        }
+        if (TokenEquals(command, "hideomodel") &&
+            NextToken(line, &tokenOffset, &indexToken) &&
+            !NextToken(line, &tokenOffset, &extra) &&
+            ParseFloatToken(indexToken, &index) &&
+            index >= 0.0f && index < 32.0f && index == floorf(index)) {
+            art->hiddenObjectModels |= 1u << (unsigned int)index;
+            continue;
+        }
+        if (TokenEquals(command, "level")) {
+            TextToken bitToken;
+            float bit;
+            SurfaceLevel level = {};
+            if (NextToken(line, &tokenOffset, &indexToken) && NextToken(line, &tokenOffset, &dyToken) &&
+                NextToken(line, &tokenOffset, &bitToken) && indexToken.size < sizeof(level.material) &&
+                ParseFloatToken(dyToken, &level.drop) && ParseFloatToken(bitToken, &bit) &&
+                bit >= 0.0f && bit < 1024.0f && bit == floorf(bit) && levels->size() < 8) {
+                memcpy(level.material, indexToken.data, indexToken.size);
+                level.bit = (int)bit;
+                levels->push_back(level);
+            }
             continue;
         }
         if (TokenEquals(command, "backdrop") &&
@@ -324,6 +574,10 @@ void LoadCameraVisibility(const std::string& objPath,
             *backdropCameras |= 1u << (unsigned int)index;
             continue;
         }
+        if (TokenEquals(command, "notile") || TokenEquals(command, "projset") ||
+            TokenEquals(command, "nopaint") || TokenEquals(command, "exemplar") ||
+            TokenEquals(command, "tilelike"))
+            continue;   // projection-tool rules
         if (!TokenEquals(command, "hide") ||
             !NextToken(line, &tokenOffset, &indexToken) ||
             !NextToken(line, &tokenOffset, &groupToken) ||
@@ -380,7 +634,14 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             memcpy(material.name, nameToken.data, nameToken.size);
             material.name[nameToken.size] = '\0';
             material.r = material.g = material.b = 1.0f;
+            material.opacity = 1.0f;
             material.texture = MARNI_NULL_HANDLE;
+            material.sampler = MARNI_SAMPLER_POINT;
+            material.surface[0]=.85f;
+            const char* n=material.name;
+            if(strstr(n,"wood")||strstr(n,"door")||strstr(n,"parquet")){material.surface[0]=.38f;material.surface[2]=.08f;}
+            if(strstr(n,"brass")||strstr(n,"iron")||strstr(n,"steel")){material.surface[0]=.3f;material.surface[1]=.8f;material.surface[2]=.04f;}
+            if(strstr(n,"glow")||strstr(n,"emissive")||strcmp(n,"shade")==0||strncmp(n,"shade.",6)==0)material.surface[3]=2.5f;
             current = (int)materials->size();
             materials->push_back(material);
         } else if (current >= 0 && TokenEquals(kind, "Kd")) {
@@ -396,6 +657,25 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
                 material.g = g < 0.0f ? 0.0f : (g > 1.0f ? 1.0f : g);
                 material.b = b < 0.0f ? 0.0f : (b > 1.0f ? 1.0f : b);
                 material.hasDiffuseColor = true;
+            }
+        } else if (current >= 0 && TokenEquals(kind, "d")) {
+            TextToken valueToken, extra;
+            float value;
+            if (NextToken(line, &tokenOffset, &valueToken) &&
+                !NextToken(line, &tokenOffset, &extra) &&
+                ParseFloatToken(valueToken, &value) && std::isfinite(value) &&
+                value >= 0.0f && value <= 1.0f)
+                (*materials)[current].opacity = value;
+        } else if (current >= 0 && TokenEquals(kind,"re1_surface")) {
+            float values[4];bool valid=true;for(int i=0;i<4;++i){TextToken t;if(!NextToken(line,&tokenOffset,&t)||!ParseFloatToken(t,&values[i])||!std::isfinite(values[i]))valid=false;}
+            if(valid && values[0]>=.08f && values[0]<=1 && values[1]>=0 && values[1]<=1 && values[2]>=0 && values[2]<=1 && values[3]>=0 && values[3]<=20)memcpy((*materials)[current].surface,values,sizeof(values));
+        } else if (current >= 0 && TokenEquals(kind, "re1_sampler")) {
+            // Room3D extension: a texture cut from the art (a door, a rug) is
+            // filtered; a square of art tiled by world-mapped UVs also repeats.
+            TextToken mode;
+            if (NextToken(line, &tokenOffset, &mode)) {
+                if (TokenEquals(mode, "linear")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR_ANISO;
+                else if (TokenEquals(mode, "linear_wrap")) (*materials)[current].sampler = MARNI_SAMPLER_LINEAR_WRAP;
             }
         } else if (current >= 0 && TokenEquals(kind, "map_Kd")) {
             // This minimal loader accepts the last token as a relative PNG
@@ -433,55 +713,309 @@ int GetMaterialIndex(const TextToken& nameToken, std::vector<Material>* material
     material.name[nameToken.size] = '\0';
     MaterialColor(material.name, &material.r, &material.g, &material.b);
     material.texture = MARNI_NULL_HANDLE;
+    material.sampler = MARNI_SAMPLER_POINT;
+    material.opacity = 1.0f;
+    material.surface[0]=.85f;
     const int index = (int)materials->size();
     materials->push_back(material);
     return index;
 }
 
-void LoadMaterialTextures(const std::string& objDirectory,
-                          std::vector<Material>* materials)
+using DecodedMaterialTexture=PreparedRoomTexture;
+// A walked seam may transfer identical, fully streamed material textures into
+// its destination. This pool exists only during that load; unused handles are
+// released before it returns, with no disk cache or retained room copies.
+struct StairTexture { TextureCacheKey key;MarniHandle handle;bool used; };
+std::vector<TextureCacheKey> s_materialTextureKeys;
+std::vector<bool> s_materialTextureComplete;
+std::vector<StairTexture> s_stairTextures;
+bool s_preserveStairTextures=false;
+bool SameTextureKey(TextureCacheKey a,TextureCacheKey b) {
+    return a.bytes && a.a==b.a && a.b==b.b && a.bytes==b.bytes;
+}
+void ReleaseStairTextures(MarniDX* dx) {
+    for(const auto& item:s_stairTextures)if(!item.used && dx)dx->DestroyTexture(item.handle);
+    s_stairTextures.clear();
+}
+TextureStreamWorker& TextureWorker(){static TextureStreamWorker worker;return worker;}
+unsigned int s_textureTicket=0,s_textureFrames=0,s_textureFailures=0,s_textureFinished=0;
+MarniHandle s_textureUpload=0;int s_textureRow=0,s_textureLevel=0;
+std::unique_ptr<TextureStreamResult> s_texturePending;
+std::chrono::steady_clock::time_point s_textureStart;
+double s_textureMaxTick=0,s_textureMaxAllocate=0,s_textureMaxRows=0,s_textureMaxPublish=0;
+void CancelTextureStreaming(MarniDX* dx){
+    if(s_textureTicket)TextureWorker().cancel();s_textureTicket=0;if(s_texturePending)TextureWorker().retire(std::move(s_texturePending));
+    if(dx && s_textureUpload)dx->DestroyTexture(s_textureUpload);s_textureUpload=0;s_textureRow=0;
+    s_textureFailures=0;
+}
+void TickTextureStreaming(){
+    if(!s_textureTicket || !Marni_DX())return;
+    MarniDX* dx=Marni_DX();const auto start=std::chrono::steady_clock::now();++s_textureFrames;
+    size_t bytes=0;
+    // A 4 ms time budget plus 1 MiB chunks limits each upload call. Drivers
+    // may exceed a requested budget (allocation/command submission is not a
+    // real-time API); telemetry records the actual maximum rather than hiding it.
+    while(bytes<8u*1024u*1024u && std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<4){
+        if(!s_texturePending){s_texturePending=TextureWorker().poll(s_textureTicket);s_textureRow=s_textureLevel=0;if(!s_texturePending)break;}
+        auto& t=s_texturePending->texture;const unsigned int material=s_texturePending->material;
+        if(material>=s_materials.size() || t.rgba.empty() || t.mips.empty()){
+            ++s_textureFailures;dbg_printf("[room3d] full texture unavailable: material %u; retaining preview\n",material);TextureWorker().retire(std::move(s_texturePending));continue;
+        }
+        if(!s_textureUpload){
+            const auto allocateStart=std::chrono::steady_clock::now();
+            s_textureUpload=dx->BeginTextureUpload(t.width,t.height);
+            s_textureMaxAllocate=std::max(s_textureMaxAllocate,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-allocateStart).count());
+            if(!s_textureUpload){
+                // Older hardware / explicit CPU comparison keeps the complete
+                // reference upload; ordinary modern backends use chunked uploads.
+                const MarniHandle complete=dx->CreateTextureMipmapped(t.width,t.height,t.rgba.data());
+                if(complete && dx->ReplaceTexture(s_materials[material].texture,complete)){
+                    ++s_textureFinished;s_materialTextureComplete[material]=true;
+                }
+                else {if(complete)dx->DestroyTexture(complete);++s_textureFailures;}
+                TextureWorker().retire(std::move(s_texturePending));continue;
+            }
+        }
+        const auto& mip=t.mips[s_textureLevel];
+        if(s_textureRow<mip.height){
+            const int rows=std::min(mip.height-s_textureRow,std::max(1,1024*1024/(mip.width*4)));
+            const auto rowsStart=std::chrono::steady_clock::now();
+            if(!dx->UploadTextureRows(s_textureUpload,s_textureLevel,s_textureRow,rows,t.rgba.data()+mip.offset+(size_t)s_textureRow*mip.width*4)){
+                dx->DestroyTexture(s_textureUpload);s_textureUpload=0;++s_textureFailures;TextureWorker().retire(std::move(s_texturePending));continue;
+            }
+            s_textureMaxRows=std::max(s_textureMaxRows,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-rowsStart).count());
+            s_textureRow+=rows;bytes+=(size_t)rows*mip.width*4;
+        }
+        if(s_textureRow==mip.height){++s_textureLevel;s_textureRow=0;}
+        if(s_textureLevel==(int)t.mips.size()){
+            const auto publishStart=std::chrono::steady_clock::now();
+            if(!dx->ReplaceTexture(s_materials[material].texture,s_textureUpload)){
+                dx->DestroyTexture(s_textureUpload);++s_textureFailures;
+            }else {++s_textureFinished;s_materialTextureComplete[material]=true;}
+            s_textureMaxPublish=std::max(s_textureMaxPublish,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-publishStart).count());
+            s_textureUpload=0;TextureWorker().retire(std::move(s_texturePending));
+        }
+    }
+    const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+    s_textureMaxTick=std::max(s_textureMaxTick,ms);
+    if(!s_texturePending && TextureWorker().finished(s_textureTicket)){
+        dbg_printf("[room3d] texture stream ready: %u full textures, failures=%u render_calls=%u elapsed=%.1f max_tick=%.2f allocate=%.2f rows=%.2f publish=%.2f ms\n",s_textureFinished,s_textureFailures,s_textureFrames,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-s_textureStart).count(),s_textureMaxTick,s_textureMaxAllocate,s_textureMaxRows,s_textureMaxPublish);
+        s_textureTicket=0;
+    }
+}
+
+// A slot owns exactly one decoder thread. join() publishes its result before
+// reuse/destruction; no futures/TLS ABI dependency is needed by the Win32 port.
+struct PendingMaterialTexture {
+    std::thread worker;DecodedMaterialTexture result;
+    ~PendingMaterialTexture(){if(worker.joinable())worker.join();}
+    void start(std::string path,std::string cacheDirectory){
+        auto decode=[this,path,cacheDirectory](){try{result=PrepareRoomTexture(path,cacheDirectory,true);}catch(...){result=DecodedMaterialTexture();}};
+        try{worker=std::thread(decode);}catch(...){decode();}
+    }
+    DecodedMaterialTexture get(){if(worker.joinable())worker.join();return std::move(result);}
+};
+
+// A parsed room before installation: everything derived from the room's
+// files alone (no RDT, no graphics API), so a stair destination can be
+// prepared on a prefetch thread while the player is still climbing.
+// A block-compressed library texture (DDS with DXT1/DXT5 and its mips) is
+// read as bytes and uploaded as is: no decode, no preview, no cache.
+struct DecodedTextureJob {
+    size_t material; std::string path; DecodedMaterialTexture decoded; MarniHandle handle=MARNI_NULL_HANDLE;
+    std::vector<unsigned char> blocks; int blockFormat=0, blockMips=0, blockWidth=0, blockHeight=0;
+};
+struct RoomParse {
+    int fileStage=-1, roomId=-1, variant=-1;
+    std::string path, objDirectory, cacheDirectory, lightsRig;
+    bool lightsPresent=false;
+    unsigned int fingerprint=0;
+    std::vector<Triangle> triangles;
+    std::vector<Material> materials;
+    std::vector<DoorBox> doorBoxes;
+    RoomArt art;
+    std::vector<SurfaceLevel> levels;
+    bool hasProjection=false;
+    size_t projectionFaces=0, faceIndex=0;
+    std::vector<MaterialTint> tints;
+    std::vector<MaterialPatch> patches;
+    std::vector<DecodedTextureJob> textures;
+    std::vector<int> textureSource;
+    size_t textureWorkers=0, textureHits=0;
+    double textureReadMs=0, textureDecodeMs=0, textureWallMs=0;
+    RayGrid grid;
+    // Modern lit rooms without projected art: the flat-normal GPU vertex
+    // array, built here so the first frame only uploads it.
+    std::vector<MarniMeshVertex> litVertices;
+    int litBuffer=0;            // pre-made GPU vertex buffer (Room3D_StagePrepareGpu)
+    MarniHandle atlasHandle=0;  // the shipped bake's shadow atlas, uploaded ahead too
+    int gpuStep=0;
+    bool litVerticesBaked=false; // litVertices carry the packed bake's normals and occlusion
+    std::unique_ptr<ModernLight::BakeResult> bake;   // packed room: no runtime bake, no cache
+    bool packed=false;
+    bool ok=false;
+};
+
+// A DDS file with DXT1 (BC1) or DXT5 (BC3) blocks and a complete mip chain.
+void ReadCompressedTexture(DecodedTextureJob& job)
 {
-    MarniDX* dx = Marni_DX();
-    if (dx == NULL) return;
-    for (size_t i = 0; i < materials->size(); ++i) {
-        Material& material = (*materials)[i];
-        if (!material.used || material.diffuseMap[0] == '\0') continue;
-        const std::string textureName(material.diffuseMap);
-        const std::string relative = objDirectory + textureName;
-        if (!IsSafeRelativeAssetPath(textureName) || relative.size() >= 512)
-            continue;
+    FILE* f=fopen(job.path.c_str(),"rb");if(!f)return;
+    std::vector<unsigned char> bytes;
+    if(fseek(f,0,SEEK_END)==0){const long n=ftell(f);if(n>128 && n<64*1024*1024 && fseek(f,0,SEEK_SET)==0){bytes.resize((size_t)n);if(fread(bytes.data(),1,bytes.size(),f)!=bytes.size())bytes.clear();}}
+    fclose(f);
+    if(bytes.size()<=128 || memcmp(bytes.data(),"DDS ",4)!=0)return;
+    unsigned int height,width,mips,fourcc;
+    memcpy(&height,bytes.data()+12,4);memcpy(&width,bytes.data()+16,4);memcpy(&mips,bytes.data()+28,4);memcpy(&fourcc,bytes.data()+84,4);
+    const int format=fourcc==0x31545844u?1:fourcc==0x35545844u?3:0;   // "DXT1" / "DXT5"
+    if(!format || width==0 || height==0 || width>8192 || height>8192)return;
+    if(mips==0)mips=1;if(mips>16)return;
+    const unsigned int blockBytes=format==1?8:16;size_t need=0;
+    for(unsigned int level=0;level<mips;++level){const unsigned int w=std::max(1u,width>>level),h=std::max(1u,height>>level);need+=(size_t)((w+3)/4)*((h+3)/4)*blockBytes;}
+    if(bytes.size()<128+need)return;
+    job.blocks.assign(bytes.begin()+128,bytes.begin()+128+need);
+    job.blockFormat=format;job.blockMips=(int)mips;job.blockWidth=(int)width;job.blockHeight=(int)height;
+    job.decoded.rgba.clear();job.decoded.reduced=false;
+}
 
-        char normalized[520];
-        const char* texturePath = plat_normalize_path(relative.c_str(), normalized,
-                                                       sizeof(normalized));
-        FILE* file = fopen(texturePath, "rb");
-        if (file == NULL) {
-            dbg_printf("[room3d] missing material texture %s\n", texturePath);
-            continue;
-        }
-        if (fseek(file, 0, SEEK_END) != 0) { fclose(file); continue; }
-        const long length = ftell(file);
-        if (length <= 0 || (size_t)length > kMaxPngBytes ||
-            fseek(file, 0, SEEK_SET) != 0) {
-            fclose(file);
-            dbg_printf("[room3d] invalid material texture size: %s\n", texturePath);
-            continue;
-        }
-        std::vector<unsigned char> encoded((size_t)length);
-        const size_t read = fread(encoded.data(), 1, encoded.size(), file);
-        fclose(file);
-        if (read != encoded.size()) continue;
+// CPU half of the material textures: find the jobs and decode (cached
+// previews or small complete images). Safe on a prefetch thread.
+bool s_parseTexturesOff=false;   // the packer only needs the geometry and material names
+bool s_ignorePacked=false;       // the packer always parses the OBJ source
+void DecodeMaterialTextures(RoomParse* parsed, std::atomic<bool>* cancel)
+{
+    if(s_parseTexturesOff)return;
+    const std::string& objDirectory=parsed->objDirectory;
+    std::vector<Material>* materials=&parsed->materials;
+    struct Job{size_t material;std::string path;};std::vector<Job> jobs;
+    std::vector<int> source(materials->size(),-1);
+    for(size_t i=0;i<materials->size();++i){
+        Material& m=(*materials)[i];if(!m.used || !m.diffuseMap[0])continue;
+        for(size_t j=0;j<i;++j)if(source[j]>=0 && !strcmp((*materials)[j].diffuseMap,m.diffuseMap)){source[i]=source[j];break;}
+        if(source[i]>=0)continue;
+        const std::string name(m.diffuseMap);
+        if(!IsSafeRelativeAssetPath(name))continue;
+        // The shared texture library lives beside the stages: lib/<hash>.dds
+        // resolves through the mod roots, not the room's folder.
+        const bool library=name.compare(0,4,"lib/")==0;
+        std::string relative=library?std::string(GAME_DATA_ROOT)+name:objDirectory+name;
+        if(relative.size()>=512)continue;
+        char resolved[520],normalized[520];
+        const char* path=library?ResolveAssetRoot(relative.c_str(),resolved,sizeof(resolved)):relative.c_str();
+        path=plat_normalize_path(path,normalized,sizeof(normalized));
+        source[i]=(int)i;jobs.push_back({i,path});
+    }
+    // Bound peak decoder memory on the 32-bit process; leave CPU capacity for
+    // the original game loop, audio and static-light worker.
+    const unsigned int cores=std::thread::hardware_concurrency();
+    // Cold previews can decode 4K PNGs before their disk thumbnails exist.
+    // Two concurrent decoders keep that temporary memory bounded in 32 bits.
+    const size_t workers=std::max(1u,std::min(2u,cores?cores/2:2u));
+    std::string cacheDirectory;char directory[1024];
+    const char* enabled=std::getenv("RE1_TEXTURE_CACHE");
+    if(!(enabled && enabled[0]=='0')){
+        const char* overrideDirectory=std::getenv("RE1_TEXTURE_CACHE_DIR");
+        if(overrideDirectory && overrideDirectory[0])cacheDirectory=overrideDirectory;
+        else if(plat_exe_dir(directory,sizeof(directory)))cacheDirectory=std::string(directory)+"/texture-cache";
+        if(!cacheDirectory.empty())plat_mkdir(cacheDirectory.c_str());
+    }
+    PendingMaterialTexture pending[4];size_t scheduled=0,hits=0;
+    double readMs=0,decodeMs=0;
+    const auto begin=std::chrono::steady_clock::now();
+    auto launch=[&](size_t slot){
+        const auto path=jobs[scheduled++].path;
+        pending[slot].start(path,cacheDirectory);
+    };
+    for(size_t slot=0;slot<workers && scheduled<jobs.size();++slot)launch(slot);
+    for(size_t i=0;i<jobs.size();++i){
+        DecodedMaterialTexture decoded;
+        try{decoded=pending[i%workers].get();}catch(...){/* invalid/allocation-failed image retains its fallback */}
+        if(cancel && cancel->load()){parsed->textures.clear();return;}
+        if(scheduled<jobs.size())launch(i%workers);
+        hits+=decoded.cached?1:0;readMs+=decoded.readMs;decodeMs+=decoded.decodeMs;
+        parsed->textures.push_back({jobs[i].material,jobs[i].path,std::move(decoded)});
+        DecodedTextureJob& job=parsed->textures.back();
+        if(job.path.size()>4 && job.path.compare(job.path.size()-4,4,".dds")==0)ReadCompressedTexture(job);
+    }
+    parsed->textureSource=source;parsed->cacheDirectory=cacheDirectory;
+    parsed->textureWorkers=workers;parsed->textureHits=hits;
+    parsed->textureReadMs=readMs;parsed->textureDecodeMs=decodeMs;
+    parsed->textureWallMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count();
+}
 
-        std::vector<unsigned char> rgba;
-        int width = 0, height = 0;
-        if (!PngDecodeRGBA(encoded.data(), encoded.size(), &rgba, &width, &height) ||
-            width <= 0 || height <= 0 || (size_t)width * height > kMaxTexturePixels) {
-            dbg_printf("[room3d] invalid PNG material texture: %s\n", texturePath);
+// Graphics half: upload the decoded images, reuse identical complete
+// textures across a walked seam, and stream the full-size images.
+void UploadMaterialTextures(RoomParse& parsed)
+{
+    MarniDX* dx=Marni_DX();if(!dx)return;
+    std::vector<Material>* materials=&parsed.materials;
+    const std::vector<int>& source=parsed.textureSource;
+    const std::string& cacheDirectory=parsed.cacheDirectory;
+    s_materialTextureKeys.assign(materials->size(),TextureCacheKey());
+    s_materialTextureComplete.assign(materials->size(),false);
+    std::vector<TextureStreamJob> streams;
+    double uploadMs=0;
+    const auto begin=std::chrono::steady_clock::now();
+    for(size_t i=0;i<parsed.textures.size();++i){
+        DecodedTextureJob& job=parsed.textures[i];
+        DecodedMaterialTexture& decoded=job.decoded;
+        Material& m=(*materials)[job.material];
+        s_materialTextureKeys[job.material]=decoded.key;
+        bool retained=false;
+        for(auto& item:s_stairTextures)if(SameTextureKey(item.key,decoded.key)){
+            item.used=true;m.texture=item.handle;retained=true;break;
+        }
+        if(retained){if(job.handle)dx->DestroyTexture(job.handle);job.handle=MARNI_NULL_HANDLE;s_materialTextureComplete[job.material]=true;continue;}
+        if(job.blockFormat){
+            s_materialTextureComplete[job.material]=true;
+            if(job.handle){m.texture=job.handle;job.handle=MARNI_NULL_HANDLE;continue;}
+            const auto uploadStart=std::chrono::steady_clock::now();
+            m.texture=dx->CreateTextureCompressed(job.blockWidth,job.blockHeight,job.blockFormat,job.blockMips,job.blocks.data(),(unsigned int)job.blocks.size());
+            uploadMs+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-uploadStart).count();
+            if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload compressed texture: %s\n",job.path.c_str());
             continue;
         }
-        material.texture = dx->CreateTexture(width, height, 32, rgba.data(), NULL, NULL);
-        if (material.texture == MARNI_NULL_HANDLE)
-            dbg_printf("[room3d] could not upload material texture: %s\n", texturePath);
+        s_materialTextureComplete[job.material]=!decoded.rgba.empty() && !decoded.reduced;
+        if(job.handle){m.texture=job.handle;job.handle=MARNI_NULL_HANDLE;continue;}   // uploaded during the climb
+        if(decoded.rgba.empty() || decoded.reduced)streams.push_back({(unsigned int)job.material,job.path,cacheDirectory});
+        if(decoded.rgba.empty()){
+            // Invalid/missing PNGs still retain material/vertex color semantics.
+            decoded.rgba.assign(4,255);decoded.width=decoded.height=1;
+        }
+        const auto uploadStart=std::chrono::steady_clock::now();
+        // Only the render thread calls the graphics API. POT mip generation
+        // uses the GPU for arbitrary dimensions; explicit comparisons retain the CPU reference.
+        m.texture=dx->CreateTextureMipmapped(decoded.width,decoded.height,decoded.rgba.data());
+        const double uploaded=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-uploadStart).count();
+        uploadMs+=uploaded;
+        if(dbg_verbose())dbg_printf("[room3d-profile] texture %s %dx%d cached=%d read=%.1f decode=%.1f upload=%.1f ms\n",job.path.c_str(),decoded.width,decoded.height,decoded.cached?1:0,decoded.readMs,decoded.decodeMs,uploaded);
+        if(m.texture==MARNI_NULL_HANDLE)dbg_printf("[room3d] could not upload material texture: %s\n",job.path.c_str());
+    }
+    dbg_printf("[room3d] texture previews: %u files cached=%u workers=%u read=%.1f decode=%.1f upload=%.1f decode_wall=%.1f upload_wall=%.1f ms\n",(unsigned int)parsed.textures.size(),(unsigned int)parsed.textureHits,(unsigned int)parsed.textureWorkers,parsed.textureReadMs,parsed.textureDecodeMs,uploadMs,parsed.textureWallMs,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-begin).count());
+    parsed.textures.clear();
+    for(size_t i=0;i<source.size();++i)if(source[i]>=0 && (size_t)source[i]!=i){
+        (*materials)[i].texture=(*materials)[source[i]].texture;
+        s_materialTextureKeys[i]=s_materialTextureKeys[source[i]];
+        s_materialTextureComplete[i]=s_materialTextureComplete[source[i]];
+    }
+    if(!s_stairTextures.empty()){
+        size_t retained=0;for(const auto& item:s_stairTextures)retained+=item.used;
+        dbg_printf("[room3d] stair texture handoff: %u complete textures retained\n",(unsigned)retained);
+        ReleaseStairTextures(dx);
+    }
+    s_textureStart=std::chrono::steady_clock::now();s_textureFrames=s_textureFinished=s_textureFailures=0;s_textureMaxTick=s_textureMaxAllocate=s_textureMaxRows=s_textureMaxPublish=0;
+    if(!streams.empty()){
+        try{s_textureTicket=TextureWorker().begin(streams);}
+        catch(...){
+            dbg_printf("[room3d] texture workers unavailable; using complete reference uploads\n");
+            for(const auto& stream:streams){
+                try{const auto full=PrepareRoomTexture(stream.path,stream.directory,false);
+                    const auto handle=full.rgba.empty()?0:dx->CreateTextureMipmapped(full.width,full.height,full.rgba.data());
+                    if(!handle || !dx->ReplaceTexture((*materials)[stream.material].texture,handle)){
+                        if(handle)dx->DestroyTexture(handle);++s_textureFailures;
+                    }else s_materialTextureComplete[stream.material]=true;
+                }catch(...){++s_textureFailures;}
+            }
+        }
     }
 }
 
@@ -496,31 +1030,16 @@ bool RdtCameraBasis(int index, RoomCameraBasis* basis, float* focal)
         return false;
     const RDT_Camera& camera = ((RDT_Camera*)((char*)g_RdtPointer + sizeof(RDT)))[index];
     if (camera.roll != 0 || camera.fov <= 0) return false;
-    const float from[3] = { (float)camera.cam_from_x, (float)camera.cam_from_y,
-                            (float)camera.cam_from_z };
-    const float to[3] = { (float)camera.cam_to_x, (float)camera.cam_to_y,
-                          (float)camera.cam_to_z };
+    const float* art = s_artOffset[index < 32 ? index : 0];
+    const float from[3] = { (float)camera.cam_from_x + art[0], (float)camera.cam_from_y + art[1],
+                            (float)camera.cam_from_z + art[2] };
+    const float to[3] = { (float)camera.cam_to_x + art[0], (float)camera.cam_to_y + art[1],
+                          (float)camera.cam_to_z + art[2] };
     *focal = (float)camera.fov;
     return BasisFromPoints(basis, from, to);
 }
 
-struct MaterialTint {
-    std::string material;
-    float r, g, b;
-};
 
-// "patch <index> <material> <camera> <side> <origin xyz> <a xyz> <b xyz>
-// <r g b>": a square of the room's art (origin, origin->a, origin->b in room
-// space, `side` units across) that unprojected faces repeat, and the colour
-// scale of their vertex colours. "tiles" gives each face's patch.
-struct MaterialPatch {
-    int index;
-    std::string material;
-    int camera;
-    float side;
-    float origin[3], a[3], b[3];
-    float tint[3];
-};
 
 // "proj1 <faces>" then one character per OBJ face: '0'-'9', 'a'-'v' name the
 // camera, '-' keeps the procedural material. "tint <material> r g b" lines
@@ -528,10 +1047,10 @@ struct MaterialPatch {
 // the faces no camera saw match their neighbours.
 bool LoadProjection(const std::string& objPath, std::string* faces, size_t* faceCount,
                     std::vector<MaterialTint>* tints, std::vector<MaterialPatch>* patches,
-                    std::string* tiles, std::string* fades)
+                    std::string* tiles, std::string* fades, RoomArt* art)
 {
-    static const char* env = std::getenv("RE1_ROOM3D_PROJECTION");
-    if (env != NULL && env[0] == '0') return false;
+    for (int c = 0; c < 32; ++c)
+        art->cameraGain[c][0] = art->cameraGain[c][1] = art->cameraGain[c][2] = 1.0f;
     std::string source;
     if (!ReadTextFile(objPath.substr(0, objPath.size() - 4) + ".proj",
                       16 * 1024 * 1024, &source))
@@ -564,6 +1083,19 @@ bool LoadProjection(const std::string& objPath, std::string* faces, size_t* face
             tint.b >= 0.0f && tint.b <= 4.0f) {
             tint.material = TokenString(name);
             tints->push_back(tint);
+            continue;
+        }
+        tokenOffset = 0;
+        TextToken cameraToken;
+        float camera = -1.0f, gain[3];
+        if (NextToken(line, &tokenOffset, &command) && TokenEquals(command, "gain") &&
+            NextToken(line, &tokenOffset, &cameraToken) && ParseFloatToken(cameraToken, &camera) &&
+            camera >= 0.0f && camera < 32.0f &&
+            NextToken(line, &tokenOffset, &r) && ParseFloatToken(r, &gain[0]) &&
+            NextToken(line, &tokenOffset, &g) && ParseFloatToken(g, &gain[1]) &&
+            NextToken(line, &tokenOffset, &b) && ParseFloatToken(b, &gain[2])) {
+            for (int k = 0; k < 3; ++k)
+                art->cameraGain[(int)camera][k] = gain[k] < 0.25f ? 0.25f : gain[k] > 4.0f ? 4.0f : gain[k];
             continue;
         }
         tokenOffset = 0;
@@ -795,7 +1327,7 @@ MarniHandle MakeDetailTexture(int kind)
         const unsigned int g = (unsigned int)(v * 255.0f + 0.5f);
         rgba[k] = 0xFF000000u | (g << 16) | (g << 8) | g;
     }
-    return Marni_DX()->CreateTexture(n, n, 32, rgba.data(), NULL, NULL);
+    return Marni_DX()->CreateTextureMipmapped(n, n, rgba.data());
 }
 
 int DetailClass(const char* material)
@@ -934,55 +1466,440 @@ MarniHandle BuildPatchTexture(const MaterialPatch& patch, const std::vector<unsi
     // Texels per unit: n across the patch's side, but never more than the
     // background itself had there.
     *density = (sideA < sideB ? sideA : sideB) / patch.side;
-    return Marni_DX()->CreateTexture(2 * n, 2 * n, 32, rgba.data(), NULL, NULL);
+    return Marni_DX()->CreateTextureMipmapped(2 * n, 2 * n, rgba.data());
 }
 
-bool LoadRoomMesh()
+void LoadDeferredProjectionTexture(int camera)
 {
-    // Mesh assets follow the same file-stage and character-variant selectors
-    // as RDTs. Reset the previous room when a door transition changes any key.
-    const int fileStage = room_file_stage();
-    const int roomId = g_roomId;
-    const int variant = (g_main_state_flags & MSF_CHAR_VARIANT) != 0 ? 1 : 0;
-    if (fileStage != s_loadedFileStage || roomId != s_loadedRoomId ||
-        variant != s_loadedVariant) {
-        MarniDX* previousDx = Marni_DX();
-        if (previousDx != NULL) {
-            for (size_t i = 0; i < s_materials.size(); ++i) {
-                if (s_materials[i].texture != MARNI_NULL_HANDLE)
-                    previousDx->DestroyTexture(s_materials[i].texture);
+    if(camera<0 || camera>=32 || !(s_deferredProjectionCameras&(1u<<camera)))return;
+    s_deferredProjectionCameras&=~(1u<<camera);
+    std::vector<unsigned int> image;int width=0,height=0;
+    if(DecodeBackground(camera,&image,&width,&height)){
+        s_backgroundScale[camera]=width/320.0f;
+        s_projectionTextures[camera]=Marni_DX()->CreateTexture(width,height,32,image.data(),NULL,NULL);
+    }
+}
+
+// The modern lit path's vertex array (flat normals; the static bake adds its
+// normals and occlusion later), as UploadMeshVertices builds it. Pure.
+void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<Material>& materials,
+                      std::vector<MarniMeshVertex>* out, const ModernLight::BakeResult* bake = NULL)
+{
+    if (bake && bake->corners.size() != triangles.size() * 3) bake = NULL;
+    out->assign(triangles.size() * 3, MarniMeshVertex());
+    for (size_t i = 0; i < triangles.size(); ++i) {
+        const Triangle& t = triangles[i];
+        const Material& m = materials[t.material];
+        const float e1[3] = { t.v[1].x - t.v[0].x, t.v[1].y - t.v[0].y, t.v[1].z - t.v[0].z };
+        const float e2[3] = { t.v[2].x - t.v[0].x, t.v[2].y - t.v[0].y, t.v[2].z - t.v[0].z };
+        float n[3] = { e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0] };
+        const float len = sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+        if (len > 1e-12f) { n[0] /= len; n[1] /= len; n[2] /= len; }
+        for (int k = 0; k < 3; ++k) {
+            const Vertex& v = t.v[k];
+            const float nx = bake ? bake->corners[i * 3 + k].normal.x : n[0];
+            const float ny = bake ? bake->corners[i * 3 + k].normal.y : n[1];
+            const float nz = bake ? bake->corners[i * 3 + k].normal.z : n[2];
+            const float ao = bake ? bake->corners[i * 3 + k].ao : 1.0f;
+            (*out)[i * 3 + k] = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
+                                  m.diffuseMap[0] ? 1.0f : m.r, m.diffuseMap[0] ? 1.0f : m.g, m.diffuseMap[0] ? 1.0f : m.b,
+                                  v.a * m.opacity, nx, ny, nz, ao, m.surface[3], v.density };
+        }
+    }
+}
+std::vector<MarniMeshVertex> s_stagedLitVertices;
+int s_stagedLitBuffer=0;
+MarniHandle s_stagedAtlas=0;      // shadow atlas uploaded by Room3D_StagePrepareGpu
+bool s_stagedLitBaked=false;
+std::unique_ptr<ModernLight::BakeResult> s_stagedBake;   // from a packed room
+
+// The fixed camera a room shows on arrival at (x, z): camera 0's switch
+// zones from the RDT file, as check_camera_switch walks them after room_set
+// resets to camera 0. For the prefetch thread; the RDT is read, never kept.
+// How many fixed cameras a room has (RDT header byte 1), for the prefetch.
+int RdtCameraCount(int fileStage, int roomId, int variant)
+{
+    char relative[128], resolved[520], normalized[520];
+    snprintf(relative, sizeof(relative), GAME_DATA_ROOT "stage%x/room%x%02x%d.rdt", fileStage + 1, fileStage + 1, roomId, variant);
+    const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+    path = plat_normalize_path(path, normalized, sizeof(normalized));
+    FILE* file = fopen(path, "rb");
+    if (!file) return 0;
+    unsigned char header[2] = {0, 0};
+    const size_t got = fread(header, 1, 2, file);
+    fclose(file);
+    return got == 2 ? (int)header[1] : 0;
+}
+int ArrivalCameraFromRdt(int fileStage, int roomId, int variant, int x, int z)
+{
+    char relative[128], resolved[520], normalized[520];
+    snprintf(relative, sizeof(relative), GAME_DATA_ROOT "stage%x/room%x%02x%d.rdt", fileStage + 1, fileStage + 1, roomId, variant);
+    const char* path = ResolveAssetRoot(relative, resolved, sizeof(resolved));
+    path = plat_normalize_path(path, normalized, sizeof(normalized));
+    FILE* file = fopen(path, "rb");
+    if (!file) return 0;
+    std::vector<unsigned char> rdt;
+    if (fseek(file, 0, SEEK_END) == 0) {
+        const long length = ftell(file);
+        if (length > 0x100 && length < 8 * 1024 * 1024 && fseek(file, 0, SEEK_SET) == 0) {
+            rdt.resize((size_t)length);
+            if (fread(rdt.data(), 1, rdt.size(), file) != rdt.size()) rdt.clear();
+        }
+    }
+    fclose(file);
+    if (rdt.empty()) return 0;
+    unsigned int zones = 0;
+    memcpy(&zones, rdt.data() + 0x48, 4);
+    const size_t size = 0x14;
+    for (size_t index = 1; (size_t)zones + (index + 1) * size <= rdt.size(); ++index) {
+        const unsigned char* zone = rdt.data() + zones + index * size;
+        short camTo, camFrom;
+        memcpy(&camTo, zone, 2); memcpy(&camFrom, zone + 2, 2);
+        if (camFrom != 0) break;
+        unsigned short c[8];
+        memcpy(c, zone + 4, sizeof(c));
+        const int x0 = c[0], y0 = c[1];
+        const int dx = x - x0, dz = z - y0;
+        const int x1r = c[2] - x0, y1r = c[3] - y0, x3r = c[6] - x0, y3r = c[7] - y0;
+        if (x1r * dz > y1r * dx) continue;
+        if (x3r * dz < y3r * dx) continue;
+        const int x2 = c[4], y2 = c[5];
+        const int dx2 = x - x2, dz2 = z - y2;
+        const int x1p = c[2] - x2, y1p = c[3] - y2, x3p = c[6] - x2, y3p = c[7] - y2;
+        if (x1p * dz2 < y1p * dx2) continue;
+        if (x3p * dz2 > y3p * dx2) continue;
+        return camTo >= 0 && camTo < 16 ? camTo : 0;
+    }
+    return 0;
+}
+
+// ----------------------------------------------------------- packed rooms --
+// roomXXXX.r1m: the parsed room as the loader needs it (triangles, materials
+// with library texture names, door leaves, art settings, patches, tints, the
+// lighting rig and the baked static lighting), written once by
+// tools/room3d_pack.py through the engine's own parser. Loading it is a read
+// and an LZ4 inflate: no OBJ text, no PNG decode, no bake, no caches.
+const char kPackedMagic[8] = {'R','1','R','O','O','M','0','1'};
+struct PackedWriter {
+    std::vector<unsigned char> bytes;
+    void raw(const void* data, size_t size) { const unsigned char* p = (const unsigned char*)data; bytes.insert(bytes.end(), p, p + size); }
+    void u32(unsigned int v) { raw(&v, 4); }
+    void f32(float v) { raw(&v, 4); }
+    void str(const std::string& v) { u32((unsigned int)v.size()); raw(v.data(), v.size()); }
+    void block(const void* data, size_t size) {   // LZ4 framed: raw size, packed size, payload
+        const int bound = LZ4_compressBound((int)size);
+        std::vector<char> packed((size_t)std::max(bound, 1));
+        const int n = size ? LZ4_compress_default((const char*)data, packed.data(), (int)size, bound) : 0;
+        u32((unsigned int)size); u32((unsigned int)n); raw(packed.data(), (size_t)n);
+    }
+};
+struct PackedReader {
+    const unsigned char* p; size_t left; bool ok = true;
+    bool take(void* out, size_t size) { if (size > left) { ok = false; return false; } memcpy(out, p, size); p += size; left -= size; return true; }
+    unsigned int u32() { unsigned int v = 0; take(&v, 4); return v; }
+    float f32() { float v = 0; take(&v, 4); return v; }
+    std::string str() { const unsigned int n = u32(); if (n > left) { ok = false; return std::string(); } std::string v((const char*)p, n); p += n; left -= n; return v; }
+    bool block(std::vector<unsigned char>* out, size_t expectedSize, size_t limit = 256u * 1024u * 1024u) {
+        const unsigned int size = u32(), packed = u32();
+        if (!ok || packed > left || size > limit || (expectedSize && size != expectedSize)) { ok = false; return false; }
+        out->resize(size);
+        const int n = size ? LZ4_decompress_safe((const char*)p, (char*)out->data(), (int)packed, (int)size) : 0;
+        p += packed; left -= packed;
+        if (n != (int)size) { ok = false; return false; }
+        return true;
+    }
+};
+bool WritePackedRoom(const char* path, const RoomParse& room, const ModernLight::BakeResult* bake)
+{
+    PackedWriter w;
+    w.raw(kPackedMagic, 8);
+    w.u32(1);                                  // format revision
+    w.u32(room.fingerprint);                   // the source OBJ's FNV-1a (stair profiles bind to it)
+    w.u32((unsigned int)sizeof(Triangle));
+    w.raw(&room.art, sizeof(RoomArt));
+    w.u32(room.hasProjection ? 1u : 0u); w.u32((unsigned int)room.projectionFaces); w.u32((unsigned int)room.faceIndex);
+    w.u32((unsigned int)room.materials.size());
+    for (const Material& m : room.materials) {
+        w.raw(m.name, sizeof(m.name)); w.raw(m.diffuseMap, sizeof(m.diffuseMap));
+        w.f32(m.r); w.f32(m.g); w.f32(m.b); w.f32(m.opacity); w.u32((unsigned int)m.sampler);
+        for (int k = 0; k < 4; ++k) w.f32(m.surface[k]);
+        w.u32(m.hasDiffuseColor ? 1u : 0u); w.u32(m.used ? 1u : 0u);
+    }
+    w.u32((unsigned int)room.triangles.size());
+    w.block(room.triangles.data(), room.triangles.size() * sizeof(Triangle));
+    w.u32((unsigned int)room.doorBoxes.size());
+    for (const DoorBox& b : room.doorBoxes) { w.u32((unsigned int)b.index); for (int k = 0; k < 3; ++k) w.f32(b.min[k]); for (int k = 0; k < 3; ++k) w.f32(b.max[k]); }
+    w.u32((unsigned int)room.tints.size());
+    for (const MaterialTint& t : room.tints) { w.str(t.material); w.f32(t.r); w.f32(t.g); w.f32(t.b); }
+    w.u32((unsigned int)room.patches.size());
+    for (const MaterialPatch& m : room.patches) {
+        w.u32((unsigned int)m.index); w.str(m.material); w.u32((unsigned int)m.camera); w.f32(m.side);
+        for (int k = 0; k < 3; ++k) w.f32(m.origin[k]); for (int k = 0; k < 3; ++k) w.f32(m.a[k]);
+        for (int k = 0; k < 3; ++k) w.f32(m.b[k]); for (int k = 0; k < 3; ++k) w.f32(m.tint[k]);
+    }
+    w.u32(room.lightsPresent ? 1u : 0u); w.str(room.lightsRig);
+    const bool withBake = bake && !bake->failed && bake->corners.size() == room.triangles.size() * 3;
+    w.u32(withBake ? 1u : 0u);
+    if (withBake) {
+        w.block(bake->corners.data(), bake->corners.size() * sizeof(ModernLight::BakeCorner));
+        // Trailing unused light rows of the shadow atlas are white: store only up to the last used row.
+        const size_t lightBytes = 6u * ModernLight::ShadowSize * ModernLight::ShadowSize * 4u;
+        size_t stored = bake->atlas.size();
+        while (stored >= lightBytes && std::all_of(bake->atlas.begin() + stored - lightBytes, bake->atlas.begin() + stored, [](unsigned char v) { return v == 255; })) stored -= lightBytes;
+        w.u32((unsigned int)bake->atlas.size());
+        w.block(bake->atlas.data(), stored);
+    }
+    if (!room.levels.empty()) {   // optional tail: most rooms have none
+        w.u32((unsigned int)room.levels.size());
+        w.raw(room.levels.data(), room.levels.size() * sizeof(SurfaceLevel));
+    }
+    FILE* f = fopen(path, "wb");
+    if (!f) return false;
+    const bool ok = fwrite(w.bytes.data(), 1, w.bytes.size(), f) == w.bytes.size();
+    return fclose(f) == 0 && ok;
+}
+bool ReadPackedHeader(const char* path, unsigned int* fingerprint)
+{
+    FILE* f = fopen(path, "rb"); if (!f) return false;
+    unsigned char head[16]; const bool ok = fread(head, 1, 16, f) == 16 && memcmp(head, kPackedMagic, 8) == 0; fclose(f);
+    if (ok) memcpy(fingerprint, head + 12, 4);
+    return ok;
+}
+bool ReadPackedRoom(const char* path, RoomParse* out)
+{
+    std::vector<unsigned char> file;
+    FILE* f = fopen(path, "rb"); if (!f) return false;
+    if (fseek(f, 0, SEEK_END) == 0) { const long n = ftell(f); if (n > 16 && n < 512 * 1024 * 1024 && fseek(f, 0, SEEK_SET) == 0) { file.resize((size_t)n); if (fread(file.data(), 1, file.size(), f) != file.size()) file.clear(); } }
+    fclose(f);
+    if (file.empty()) return false;
+    PackedReader r = { file.data(), file.size() };
+    char magic[8]; r.take(magic, 8);
+    if (!r.ok || memcmp(magic, kPackedMagic, 8) != 0 || r.u32() != 1) return false;
+    out->fingerprint = r.u32();
+    if (r.u32() != (unsigned int)sizeof(Triangle)) return false;
+    r.take(&out->art, sizeof(RoomArt));
+    out->hasProjection = r.u32() != 0; out->projectionFaces = r.u32(); out->faceIndex = r.u32();
+    const unsigned int materials = r.u32();
+    if (!r.ok || materials > kMaxMaterials) return false;
+    out->materials.resize(materials);
+    for (Material& m : out->materials) {
+        m = Material();
+        r.take(m.name, sizeof(m.name)); r.take(m.diffuseMap, sizeof(m.diffuseMap));
+        m.name[sizeof(m.name) - 1] = 0; m.diffuseMap[sizeof(m.diffuseMap) - 1] = 0;
+        m.r = r.f32(); m.g = r.f32(); m.b = r.f32(); m.opacity = r.f32(); m.sampler = (MarniSampler)r.u32();
+        for (int k = 0; k < 4; ++k) m.surface[k] = r.f32();
+        // Old painted doors are flat leaves: at polished wood's gloss one lamp
+        // reads as a grey smear across the whole leaf.
+        if (strstr(m.name, "door") && m.surface[0] < 0.7f) m.surface[0] = 0.7f;
+        m.hasDiffuseColor = r.u32() != 0; m.used = r.u32() != 0; m.texture = MARNI_NULL_HANDLE;
+    }
+    const unsigned int triangles = r.u32();
+    if (!r.ok || triangles == 0 || triangles > kMaxTriangles) return false;
+    std::vector<unsigned char> raw;
+    if (!r.block(&raw, (size_t)triangles * sizeof(Triangle))) return false;
+    out->triangles.resize(triangles);
+    memcpy(out->triangles.data(), raw.data(), raw.size());
+    for (const Triangle& t : out->triangles) if (t.material < 0 || (size_t)t.material >= out->materials.size()) return false;
+    const unsigned int doors = r.u32(); if (!r.ok || doors > 64) return false;
+    out->doorBoxes.resize(doors);
+    for (DoorBox& b : out->doorBoxes) { b.index = (int)r.u32(); for (int k = 0; k < 3; ++k) b.min[k] = r.f32(); for (int k = 0; k < 3; ++k) b.max[k] = r.f32(); }
+    const unsigned int tints = r.u32(); if (!r.ok || tints > 1024) return false;
+    out->tints.resize(tints);
+    for (MaterialTint& t : out->tints) { t.material = r.str(); t.r = r.f32(); t.g = r.f32(); t.b = r.f32(); }
+    const unsigned int patches = r.u32(); if (!r.ok || patches > 1024) return false;
+    out->patches.resize(patches);
+    for (MaterialPatch& m : out->patches) {
+        m.index = (int)r.u32(); m.material = r.str(); m.camera = (int)r.u32(); m.side = r.f32();
+        for (int k = 0; k < 3; ++k) m.origin[k] = r.f32(); for (int k = 0; k < 3; ++k) m.a[k] = r.f32();
+        for (int k = 0; k < 3; ++k) m.b[k] = r.f32(); for (int k = 0; k < 3; ++k) m.tint[k] = r.f32();
+    }
+    out->lightsPresent = r.u32() != 0; out->lightsRig = r.str();
+    if (r.u32() != 0 && r.ok) {
+        std::unique_ptr<ModernLight::BakeResult> bake(new ModernLight::BakeResult());
+        std::vector<unsigned char> corners;
+        if (!r.block(&corners, (size_t)triangles * 3 * sizeof(ModernLight::BakeCorner))) return false;
+        bake->corners.resize((size_t)triangles * 3);
+        memcpy(bake->corners.data(), corners.data(), corners.size());
+        const unsigned int atlasSize = r.u32();
+        std::vector<unsigned char> atlas;
+        if (!r.block(&atlas, 0) || atlas.size() > atlasSize || atlasSize != 6u * ModernLight::ShadowSize * ModernLight::MaxLights * ModernLight::ShadowSize * 4u) return false;
+        bake->atlas.assign(atlasSize, 255);
+        memcpy(bake->atlas.data(), atlas.data(), atlas.size());
+        bake->cached = true;
+        out->bake = std::move(bake);
+    }
+    if (r.ok && r.left > 0) {
+        const unsigned int levels = r.u32();
+        if (!r.ok || levels > 8) return false;
+        out->levels.resize(levels);
+        r.take(out->levels.data(), levels * sizeof(SurfaceLevel));
+        for (SurfaceLevel& level : out->levels) level.material[sizeof(level.material) - 1] = 0;
+    }
+    if (!r.ok) return false;
+    out->packed = true;
+    return true;
+}
+
+// Port-only experiment ([Game] RoomHeightScale): the rooms' plans cannot
+// change (collision, enemies, door and camera zones are RDT data), but
+// everything above the walk floors can rise. A vertex of the shell (walls,
+// ceilings, doors, galleries, stairs) keeps its first 600 units above the
+// floor under it (risers, skirting) and the rest is multiplied; under an
+// upper floor it stops below that floor so a lower storey never pokes
+// through a gallery. Props keep their shape: one standing on the floor
+// (a table, a clock) stays as authored, one hanging or mounted higher (a
+// chandelier, a painting, a sconce) moves rigidly by the shell's rise at
+// its top, so it stays where it was on the wall or the ceiling.
+void StretchRoomHeight(RoomParse* out, float scale)
+{
+    if (scale <= 1.001f || out->triangles.empty()) return;
+    std::vector<Triangle> floors;
+    for (const Triangle& t : out->triangles) if (t.walkSurface) floors.push_back(t);
+    if (floors.empty()) return;
+    RayGrid grid;
+    BuildRayGrid(floors, &grid);
+    float lowest = -1e9f;   // the room's lowest floor (largest y; -Y is up)
+    for (const Triangle& t : floors) for (int k = 0; k < 3; ++k) lowest = std::fmax(lowest, t.v[k].y);
+    // The room's storey levels: distinct walk-surface heights (300 apart).
+    // A point with no walk surface near it in plan (a door or a painting in
+    // a perimeter wall, a rail beside a flight) measures from the storey
+    // level nearest below it, never from the lowest floor: that put the
+    // gallery's doors, pictures and balustrade a storey too high.
+    std::vector<float> levels;
+    {
+        std::vector<float> heights;
+        for (const Triangle& t : floors) for (int k = 0; k < 3; ++k) heights.push_back(t.v[k].y);
+        std::sort(heights.begin(), heights.end());
+        for (size_t i = 0; i < heights.size(); ++i)
+            if (levels.empty() || heights[i] - levels.back() > 300.0f) levels.push_back(heights[i]);
+    }
+    const float kReach = 350.0f;   // a wall-mounted point sits this far outside the floor it belongs to
+    auto nearTriangle = [](const Triangle& t, float x, float z, float reach, float* fy) {
+        const Vertex& a = t.v[0]; const Vertex& b = t.v[1]; const Vertex& d = t.v[2];
+        const float den = (b.z - d.z) * (a.x - d.x) + (d.x - b.x) * (a.z - d.z);
+        if (fabsf(den) < 1e-6f) return false;
+        float wa = ((b.z - d.z) * (x - d.x) + (d.x - b.x) * (z - d.z)) / den;
+        float wb = ((d.z - a.z) * (x - d.x) + (a.x - d.x) * (z - d.z)) / den;
+        float wc = 1.0f - wa - wb;
+        if (wa < 0.0f || wb < 0.0f || wc < 0.0f) {
+            // outside: the closest point on the triangle's edges, within reach
+            float best = 1e30f; float bx = x, bz = z;
+            const Vertex* e[3][2] = { { &a, &b }, { &b, &d }, { &d, &a } };
+            for (int i = 0; i < 3; ++i) {
+                const float ex = e[i][1]->x - e[i][0]->x, ez = e[i][1]->z - e[i][0]->z;
+                const float l2 = ex * ex + ez * ez;
+                float s = l2 > 1e-6f ? ((x - e[i][0]->x) * ex + (z - e[i][0]->z) * ez) / l2 : 0.0f;
+                s = s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
+                const float px = e[i][0]->x + ex * s, pz = e[i][0]->z + ez * s;
+                const float d2 = (px - x) * (px - x) + (pz - z) * (pz - z);
+                if (d2 < best) { best = d2; bx = px; bz = pz; }
+            }
+            if (best > reach * reach) return false;
+            wa = ((b.z - d.z) * (bx - d.x) + (d.x - b.x) * (bz - d.z)) / den;
+            wb = ((d.z - a.z) * (bx - d.x) + (a.x - d.x) * (bz - d.z)) / den;
+            wc = 1.0f - wa - wb;
+        }
+        *fy = wa * a.y + wb * b.y + wc * d.y;
+        return true;
+    };
+    auto floorsAt = [&](float x, float z, float y, float* below, float* above) {
+        *below = lowest; *above = -1e9f;
+        bool found = false;
+        if (!grid.items.empty()) {
+            const int cx = (int)floorf((x - grid.minX) / grid.cell), cz = (int)floorf((z - grid.minZ) / grid.cell);
+            for (int dz = -1; dz <= 1; ++dz) for (int dx = -1; dx <= 1; ++dx) {
+                const int ix = cx + dx, iz = cz + dz;
+                if (ix < 0 || iz < 0 || ix >= grid.nx || iz >= grid.nz) continue;
+                const int c = iz * grid.nx + ix;
+                for (unsigned int k = grid.start[c]; k < grid.start[c + 1]; ++k) {
+                    const Triangle& t = floors[grid.items[k]];
+                    float fy;
+                    if (!nearTriangle(t, x, z, kReach, &fy)) continue;
+                    if (fy >= y - 60.0f) { if (!found || fy < *below) { *below = fy; found = true; } }
+                    else if (fy > *above) *above = fy;
+                }
             }
         }
-        for (int k = 0; k < 32; ++k) {
-            if (previousDx != NULL && s_projectionTextures[k] != MARNI_NULL_HANDLE)
-                previousDx->DestroyTexture(s_projectionTextures[k]);
-            s_projectionTextures[k] = MARNI_NULL_HANDLE;
+        if (found) return;
+        // no floor near in plan: the storey level nearest below
+        for (size_t i = 0; i < levels.size(); ++i)
+            if (levels[i] >= y - 60.0f) { *below = levels[i]; break; }   // levels ascend in y (top storey first)
+    };
+    const float keep = 600.0f;
+    auto stretchAt = [&](float h, float below, float above) {   // the shell rule
+        if (h <= keep) return h;
+        float stretched = keep + (h - keep) * scale;
+        if (above > -1e8f) stretched = std::fmin(stretched, (below - above) - 40.0f);
+        return stretched < h ? h : stretched;
+    };
+    struct Extent { float top = 1e9f, bottom = -1e9f, x = 0.0f, z = 0.0f; int count = 0; };
+    std::map<unsigned int, Extent> props;
+    for (const Triangle& t : out->triangles) {
+        if (t.shell || t.walkSurface) continue;
+        Extent& e = props[t.object];
+        for (int k = 0; k < 3; ++k) {
+            e.top = std::fmin(e.top, t.v[k].y); e.bottom = std::fmax(e.bottom, t.v[k].y);
+            e.x += t.v[k].x; e.z += t.v[k].z; ++e.count;
         }
-        for (int k = 0; k < kMaxPatches; ++k) {
-            if (previousDx != NULL && s_patchTextures[k] != MARNI_NULL_HANDLE)
-                previousDx->DestroyTexture(s_patchTextures[k]);
-            s_patchTextures[k] = MARNI_NULL_HANDLE;
-        }
-        for (int k = 0; k < kDetailClasses; ++k) {
-            if (previousDx != NULL && s_detailTextures[k] != MARNI_NULL_HANDLE)
-                previousDx->DestroyTexture(s_detailTextures[k]);
-            s_detailTextures[k] = MARNI_NULL_HANDLE;
-        }
-        s_hasProjection = false;
-        s_triangles.clear();
-        s_materials.clear();
-        s_loaded = false;
-        s_loadAttempted = false;
-        s_backdropCameras = 0;
-        s_shadedCameras = 0;
-        s_loadedFileStage = fileStage;
-        s_loadedRoomId = roomId;
-        s_loadedVariant = variant;
     }
-    if (Marni_DX() == NULL) return false;
-    if (s_loadAttempted) return s_loaded;
-    s_loadAttempted = true;
+    std::map<unsigned int, float> shift;   // a prop's rigid rise (-Y up: negative)
+    for (std::map<unsigned int, Extent>::const_iterator it = props.begin(); it != props.end(); ++it) {
+        const Extent& e = it->second;
+        float below, above;
+        floorsAt(e.x / (float)e.count, e.z / (float)e.count, e.bottom, &below, &above);
+        const float bottom = below - e.bottom, top = below - e.top;
+        shift[it->first] = bottom <= 700.0f ? 0.0f : -(stretchAt(top, below, above) - top);
+    }
+    for (Triangle& t : out->triangles) {
+        if (t.walkSurface) continue;
+        if (!t.shell) {
+            const float rise = shift[t.object];
+            for (int k = 0; k < 3; ++k) t.v[k].y += rise;
+            continue;
+        }
+        for (int k = 0; k < 3; ++k) {
+            Vertex& v = t.v[k];
+            float below, above;
+            floorsAt(v.x, v.z, v.y, &below, &above);
+            const float h = below - v.y;           // height above the floor under it
+            if (h <= keep) continue;
+            v.y = below - stretchAt(h, below, above);
+        }
+    }
+}
 
+// The parse steps shared by the OBJ and packed paths: textures, the ray
+// grid and the staged modern vertex array.
+bool FinishParse(RoomParse* out, std::atomic<bool>* cancel)
+{
+    DecodeMaterialTextures(out, cancel);
+    if (cancel && cancel->load()) return false;
+    StretchRoomHeight(out, g_roomHeightScale);
+    if (cancel && cancel->load()) return false;
+    BuildRayGrid(out->triangles, &out->grid);
+    if (cancel && cancel->load()) return false;
+    // Only when no face takes projected or tiled art (those get their UVs,
+    // colours and detail grain at install, after the backgrounds decode).
+    bool artFree = out->lightsPresent;
+    for (size_t i = 0; artFree && i < out->triangles.size(); ++i)
+        artFree = out->triangles[i].projection < 0 && out->triangles[i].patch < 0;
+    if (artFree) {
+        ModernLight::Scene scene;
+        if (scene.parse(out->lightsRig)) {
+            BuildLitVertices(out->triangles, out->materials, &out->litVertices, out->bake.get());
+            out->litVerticesBaked = out->bake != nullptr && out->bake->corners.size() == out->triangles.size() * 3;
+        }
+    }
+    out->ok = true;
+    return true;
+}
+
+// Everything a room needs from its files, with no RDT or graphics API use:
+// runs synchronously on the game thread, or ahead of time on the prefetch
+// thread for the room behind a walked stair. `cancel` aborts a prefetch.
+bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std::atomic<bool>* cancel)
+{
+    out->fileStage = fileStage; out->roomId = roomId; out->variant = variant;
     char relativePath[96];
     sprintf_s(relativePath, sizeof(relativePath), "Stage%X/room%X%02X%d.obj",
               fileStage + 1, fileStage + 1, roomId, variant);
@@ -990,9 +1907,27 @@ bool LoadRoomMesh()
     requestedPath += relativePath;
     char resolved[520];
     char normalized[520];
+    // A packed room (roomXXXX.r1m) replaces the OBJ unless the OBJ is newer
+    // (a room re-exported but not yet re-packed keeps loading from text).
+    std::string packedRequest = requestedPath.substr(0, requestedPath.size() - 4) + ".r1m";
+    char packedResolved[520], packedNormalized[520];
+    const char* packedPath = ResolveAssetRoot(packedRequest.c_str(), packedResolved, sizeof(packedResolved));
+    packedPath = plat_normalize_path(packedPath, packedNormalized, sizeof(packedNormalized));
     const char* path = ResolveAssetRoot(
         requestedPath.c_str(), resolved, sizeof(resolved));
     path = plat_normalize_path(path, normalized, sizeof(normalized));
+    {
+        struct stat packedStat, objStat;
+        if (!s_ignorePacked && stat(packedPath, &packedStat) == 0 && (stat(path, &objStat) != 0 || objStat.st_mtime <= packedStat.st_mtime)) {
+            if (ReadPackedRoom(packedPath, out)) {
+                size_t sep = std::string(packedPath).find_last_of("/\\");
+                out->path = packedPath;
+                out->objDirectory = sep == std::string::npos ? std::string() : std::string(packedPath, sep + 1);
+                return FinishParse(out, cancel);
+            }
+            dbg_printf("[room3d] packed room rejected: %s\n", packedPath);
+        }
+    }
 
     FILE* file = fopen(path, "rb");
     if (file == NULL) {
@@ -1015,43 +1950,82 @@ bool LoadRoomMesh()
         dbg_printf("[room3d] short OBJ read: %s\n", path);
         return false;
     }
+    // FNV-1a over the exact OBJ bytes, shared with the navigation exporter.
+    // Computed once at room load; the draw/raycast hot paths remain unchanged.
+    out->fingerprint = 2166136261u;
+    for (size_t i=0;i<source.size();++i)
+        out->fingerprint=(out->fingerprint^(unsigned char)source[i])*16777619u;
+    if (cancel && cancel->load()) return false;
 
     std::vector<Vertex> vertices;
     std::vector<Vertex> texcoords;
-    std::vector<Triangle> triangles;
-    std::vector<Material> materials;
+    std::vector<Triangle>& triangles = out->triangles;
+    std::vector<Material>& materials = out->materials;
     std::vector<CameraVisibility> visibility;
-    LoadCameraVisibility(path, &visibility, &s_backdropCameras);
+    LoadCameraVisibility(path, &visibility, &out->art, &out->levels);
     std::string projection;
     size_t projectionFaces = 0;
-    std::vector<MaterialTint> tints;
-    std::vector<MaterialPatch> patches;
+    std::vector<MaterialTint>& tints = out->tints;
+    std::vector<MaterialPatch>& patches = out->patches;
     std::string tiles, fades;
     const bool hasProjection = LoadProjection(path, &projection, &projectionFaces, &tints,
-                                              &patches, &tiles, &fades);
+                                              &patches, &tiles, &fades, &out->art);
+    out->hasProjection = hasProjection;
     size_t cornerBase = 0;
     size_t faceIndex = 0;
     unsigned int hiddenCameras = 0;
+    unsigned int currentObject = 0;
     bool currentShell = true;   // geometry before any group line is the shell
+    bool currentWalkSurface = true;
+    int currentDoor = -1;
+    std::vector<DoorBox>& doorBoxes = out->doorBoxes;
     static const char kDefaultMaterial[] = "default";
     TextToken currentMaterial = { kDefaultMaterial, sizeof(kDefaultMaterial) - 1 };
+    int currentMaterialIndex = -1;
+    struct FaceIndex { size_t vertex; size_t texcoord; };
+    std::vector<FaceIndex> face;
+    face.reserve(8);
     size_t pathSep = std::string(path).find_last_of("/\\");
     const std::string objDirectory = pathSep == std::string::npos
         ? std::string() : std::string(path, pathSep + 1);
+    out->path = path;
+    out->objDirectory = objDirectory;
     size_t lineNumber = 0;
     size_t lineOffset = 0;
     TextToken line;
     while (NextLine(source, &lineOffset, &line)) {
         ++lineNumber;
+        if (cancel && (lineNumber & 4095) == 0 && cancel->load()) return false;
         size_t tokenOffset = 0;
         TextToken kind;
+        // Builder object labels are comments, so inspect them before the
+        // ordinary token reader (which deliberately stops at '#'). Standard
+        // OBJ o/g boundaries below provide an equivalent fallback identity.
+        while (tokenOffset < line.size && (line.data[tokenOffset] == ' ' ||
+               line.data[tokenOffset] == '\t')) ++tokenOffset;
+        if (tokenOffset < line.size && line.data[tokenOffset] == '#') {
+            ++tokenOffset;
+            if (NextToken(line, &tokenOffset, &kind) && TokenEquals(kind, "obj"))
+                ++currentObject;
+            continue;
+        }
         if (!NextToken(line, &tokenOffset, &kind)) continue;
 
+        if (TokenEquals(kind, "o")) { ++currentObject; continue; }
         if (TokenEquals(kind, "g")) {
+            ++currentObject;
             hiddenCameras = 0;
             currentShell = false;
+            currentWalkSurface = false;
+            currentDoor = -1;
             TextToken group;
             while (NextToken(line, &tokenOffset, &group)) {
+                if (group.size > 5 && strncmp(group.data, "door_", 5) == 0) {
+                    int index = 0;
+                    const auto parsed = std::from_chars(group.data + 5, group.data + group.size, index);
+                    if (parsed.ec == std::errc() && parsed.ptr == group.data + group.size && index >= 0 && index < 64)
+                        currentDoor = index;
+                }
                 // Builder group names: walls, wall_N, floor_N, ceiling_N,
                 // door_N, gallery, stairs, shaft... are the room's shell;
                 // furniture is ungrouped or carries its own names.
@@ -1061,6 +2035,11 @@ bool LoadRoomMesh()
                     const size_t n = strlen(kShell[k]);
                     if (group.size >= n && strncmp(group.data, kShell[k], n) == 0)
                         currentShell = true;
+                }
+                for (const char* prefix : {"floor", "gallery", "stair"}) {
+                    const size_t n = strlen(prefix);
+                    if (group.size >= n && strncmp(group.data,prefix,n)==0)
+                        currentWalkSurface = true;
                 }
                 for (size_t i = 0; i < visibility.size(); ++i) {
                     if (TokenEquals(group, visibility[i].group.c_str()))
@@ -1106,11 +2085,12 @@ bool LoadRoomMesh()
             LoadMaterialLibrary(objDirectory + library, &materials);
         } else if (TokenEquals(kind, "usemtl")) {
             TextToken materialToken;
-            if (NextToken(line, &tokenOffset, &materialToken))
+            if (NextToken(line, &tokenOffset, &materialToken)) {
                 currentMaterial = materialToken;
+                currentMaterialIndex = -1;
+            }
         } else if (TokenEquals(kind, "f")) {
-            struct FaceIndex { size_t vertex; size_t texcoord; };
-            std::vector<FaceIndex> face;
+            face.clear();
             TextToken token;
             while (NextToken(line, &tokenOffset, &token)) {
                 FaceIndex index = { 0, static_cast<size_t>(-1) };
@@ -1133,7 +2113,9 @@ bool LoadRoomMesh()
             const int tile = hasProjection && faceIndex < tiles.size()
                 ? TileIndex(tiles[faceIndex]) : -1;
             ++faceIndex;
-            const int materialIndex = GetMaterialIndex(currentMaterial, &materials);
+            if (currentMaterialIndex < 0)
+                currentMaterialIndex = GetMaterialIndex(currentMaterial, &materials);
+            const int materialIndex = currentMaterialIndex;
             if (materialIndex < 0 || (size_t)materialIndex >= materials.size()) return false;
             materials[materialIndex].used = true;
             for (size_t i = 1; i + 1 < face.size(); ++i) {
@@ -1151,8 +2133,26 @@ bool LoadRoomMesh()
                     }
                 }
                 tri.material = materialIndex;
+                tri.object = currentObject;
                 tri.hiddenCameras = hiddenCameras;
                 tri.shell = currentShell;
+                tri.walkSurface = currentWalkSurface;
+                if (currentDoor >= 0) {
+                    DoorBox* box = NULL;
+                    for (DoorBox& b : doorBoxes) if (b.index == currentDoor) { box = &b; break; }
+                    if (box == NULL) {
+                        DoorBox fresh = { currentDoor, { 1e30f, 1e30f, 1e30f }, { -1e30f, -1e30f, -1e30f } };
+                        doorBoxes.push_back(fresh);
+                        box = &doorBoxes.back();
+                    }
+                    for (int v = 0; v < 3; ++v) {
+                        const float c[3] = { tri.v[v].x, tri.v[v].y, tri.v[v].z };
+                        for (int k = 0; k < 3; ++k) {
+                            if (c[k] < box->min[k]) box->min[k] = c[k];
+                            if (c[k] > box->max[k]) box->max[k] = c[k];
+                        }
+                    }
+                }
                 tri.projection = (signed char)projectionCamera;
                 tri.patch = (signed char)tile;
                 tri.detail = -1;
@@ -1173,7 +2173,44 @@ bool LoadRoomMesh()
         return false;
     }
 
-    LoadMaterialTextures(objDirectory, &materials);
+    out->projectionFaces = projectionFaces;
+    out->faceIndex = faceIndex;
+    out->lightsPresent = ReadTextFile(std::string(path).substr(0,strlen(path)-4)+".lights",32768,&out->lightsRig);
+    return FinishParse(out, cancel);
+}
+
+// Installs a parsed room: graphics uploads, the fixed cameras' art (needs
+// the loaded RDT) and the statics the renderer reads.
+bool InstallRoomParse(RoomParse& parsed)
+{
+    const auto installStart = std::chrono::steady_clock::now();
+    auto phaseStart = installStart;
+    double phaseMs[4] = {0, 0, 0, 0};
+    auto phase = [&](int k) { const auto now = std::chrono::steady_clock::now(); phaseMs[k] += std::chrono::duration<double, std::milli>(now - phaseStart).count(); phaseStart = now; };
+    const char* path = parsed.path.c_str();
+    std::vector<Triangle>& triangles = parsed.triangles;
+    std::vector<Material>& materials = parsed.materials;
+    const std::vector<MaterialTint>& tints = parsed.tints;
+    const std::vector<MaterialPatch>& patches = parsed.patches;
+    const bool hasProjection = parsed.hasProjection;
+    const size_t projectionFaces = parsed.projectionFaces;
+    const size_t faceIndex = parsed.faceIndex;
+    s_meshFingerprint = parsed.fingerprint;
+    s_backdropCameras = parsed.art.backdropCameras;
+    s_shadedCameras = parsed.art.shadedCameras;
+    s_hiddenObjectModels = parsed.art.hiddenObjectModels;
+    s_levels.clear();
+    for (const SurfaceLevel& level : parsed.levels)
+        for (size_t m = 0; m < materials.size(); ++m)
+            if (strcmp(materials[m].name, level.material) == 0) {
+                const bool settled = LevelDown(level.bit);
+                s_levels.push_back({ (int)m, level.drop, settled ? level.drop : 0.0f, level.bit });
+            }
+    memcpy(s_cameraShade, parsed.art.cameraShade, sizeof(s_cameraShade));
+    memcpy(s_artOffset, parsed.art.artOffset, sizeof(s_artOffset));
+    memcpy(s_cameraGain, parsed.art.cameraGain, sizeof(s_cameraGain));
+    UploadMaterialTextures(parsed);
+    phase(0);
 
     // Projected faces: UVs are where each corner lands in its camera's
     // 320x240 frame (v flipped as Project flips it back); the lighting is in
@@ -1183,11 +2220,28 @@ bool LoadRoomMesh()
         dbg_printf("[room3d] %s.proj has %u faces, mesh has %u; ignoring it\n",
                    path, (unsigned int)projectionFaces, (unsigned int)faceIndex);
     if (projectionValid) {
+        unsigned int assignedCameras=0;
+        for(const auto& tri:triangles)if(tri.projection>=0 && tri.projection<32)
+            assignedCameras|=1u<<tri.projection;
         // Every in-room camera is loaded: the fixed cameras draw their own
         // background through the mesh, the free camera the assigned ones.
         const int count = g_RdtPointer != NULL ? (int)g_RdtPointer->cameras_count : 0;
         for (int k = 0; k < count && k < 32; ++k) {
-            if ((s_backdropCameras & (1u << k)) != 0) continue;
+            // A backdrop camera keeps its original picture and paints no
+            // face, but its art can still give tiles (exemplar squares).
+            const bool backdrop = (s_backdropCameras & (1u << k)) != 0;
+            bool tilesFromHere = false;
+            for (size_t i = 0; i < patches.size() && !tilesFromHere; ++i)
+                tilesFromHere = patches[i].camera == k;
+            if (backdrop && !tilesFromHere) continue;
+            // Fully textured modern rooms do not use the fixed-camera art.
+            // Decoding every HD background here stalled a walked hall seam
+            // despite zero faces being projected from those images. A later
+            // classic-camera request loads just its own image on demand.
+            if(ModernCamera_Enabled() && !(assignedCameras&(1u<<k)) && !tilesFromHere){
+                s_deferredProjectionCameras|=1u<<k;
+                continue;
+            }
             std::vector<unsigned int> image;
             int width = 0, height = 0;
             if (!DecodeBackground(k, &image, &width, &height)) {
@@ -1195,8 +2249,9 @@ bool LoadRoomMesh()
                 continue;
             }
             s_backgroundScale[k] = width / 320.0f;
-            s_projectionTextures[k] = Marni_DX()->CreateTexture(width, height, 32, image.data(),
-                                                                NULL, NULL);
+            if (!backdrop)
+                s_projectionTextures[k] = Marni_DX()->CreateTexture(width, height, 32, image.data(),
+                                                                    NULL, NULL);
             // Tiles of this camera's art for the faces no camera saw.
             for (size_t i = 0; i < patches.size(); ++i) {
                 const int index = patches[i].index;
@@ -1247,8 +2302,11 @@ bool LoadRoomMesh()
             }
         } else {
             tri.patch = -1;
+            const float* gain = s_cameraGain[tri.projection];
             for (int v = 0; v < 3; ++v) {
-                tri.v[v].r = tri.v[v].g = tri.v[v].b = 1.0f;
+                tri.v[v].r = gain[0];
+                tri.v[v].g = gain[1];
+                tri.v[v].b = gain[2];
                 tri.v[v].a = 1.0f;
             }
         }
@@ -1259,14 +2317,32 @@ bool LoadRoomMesh()
         dbg_printf("[room3d] projection: %u of %u triangles from cameras 0x%x\n",
                    (unsigned int)projectedTriangles, (unsigned int)triangles.size(),
                    projectedCameras);
+    phase(1);
+    // The untextured colour and the camera tint are per material; resolving
+    // them per triangle (a name parse and a tint name search each) cost a
+    // 190k-triangle room 25 ms inside a walked stair seam's frame.
+    struct MaterialShade { float r, g, b; };
+    std::vector<MaterialShade> shades(materials.size());
+    for (size_t m = 0; m < materials.size(); ++m) {
+        Material& mat = materials[m];
+        MaterialShade& shade = shades[m];
+        shade.r = mat.r; shade.g = mat.g; shade.b = mat.b;
+        if (!mat.hasDiffuseColor && mat.texture == MARNI_NULL_HANDLE)
+            MaterialColor(mat.name, &shade.r, &shade.g, &shade.b);
+        if (projectionValid)
+            for (size_t t = 0; t < tints.size(); ++t) {
+                if (tints[t].material == mat.name) {
+                    shade.r *= tints[t].r; shade.g *= tints[t].g; shade.b *= tints[t].b;
+                    break;
+                }
+            }
+    }
     for (size_t i = 0; i < triangles.size(); ++i) {
         if (triangles[i].projection >= 0) continue;
-        Material& mat = materials[triangles[i].material];
-        float r = mat.r, g = mat.g, b = mat.b;
-        if (!mat.hasDiffuseColor && mat.texture == MARNI_NULL_HANDLE)
-            MaterialColor(mat.name, &r, &g, &b);
+        const MaterialShade& shade = shades[triangles[i].material];
+        float r = shade.r, g = shade.g, b = shade.b;
         const int tile = triangles[i].patch;
-        const MaterialPatch* patch = FindPatch(patches, tile);
+        const MaterialPatch* patch = tile >= 0 ? FindPatch(patches, tile) : NULL;
         for (int v = 0; v < 3; ++v) triangles[i].v[v].a = 1.0f;
         if (!projectionValid || patch == NULL || s_patchTextures[tile] == MARNI_NULL_HANDLE) {
             triangles[i].patch = -1;
@@ -1279,13 +2355,6 @@ bool LoadRoomMesh()
             r = patch->tint[0];
             g = patch->tint[1];
             b = patch->tint[2];
-        } else if (projectionValid) {
-            for (size_t t = 0; t < tints.size(); ++t) {
-                if (tints[t].material == mat.name) {
-                    r *= tints[t].r; g *= tints[t].g; b *= tints[t].b;
-                    break;
-                }
-            }
         }
         for (int v = 0; v < 3; ++v) {
             triangles[i].v[v].r *= r;
@@ -1333,10 +2402,186 @@ bool LoadRoomMesh()
         }
     }
 
+    phase(2);
     s_triangles.swap(triangles);
+    s_doorBoxes.swap(parsed.doorBoxes);
+    s_rayGrid = std::move(parsed.grid);
+    s_rayGrid.built = true;
+    s_stagedLitVertices.swap(parsed.litVertices);
+    s_stagedLitBuffer=parsed.litBuffer;parsed.litBuffer=0;
+    s_stagedAtlas=parsed.atlasHandle;parsed.atlasHandle=0;
+    s_stagedLitBaked=parsed.litVerticesBaked;
+    s_stagedBake=std::move(parsed.bake);
     s_materials.swap(materials);
+    for (const Material& material : s_materials)
+        if (material.used && material.opacity > 0 && material.opacity < 1)
+            s_hasTransparency = true;
+    if(parsed.lightsPresent) {
+        if(!s_lighting.parse(parsed.lightsRig)) dbg_printf("[modern-light] rejected rig: %s\n",s_lighting.error.c_str());
+        else dbg_printf("[modern-light] rig loaded: %d lights\n",(int)s_lighting.frame.effects[2]);
+    }
+    if (dbg_verbose())
+        for (size_t i = 0; i < s_materials.size(); ++i)
+            dbg_printf("[room3d] material %u %s\n", (unsigned int)i, s_materials[i].name);
+    phase(3);
+    dbg_printf("[room3d] install phases: textures=%.1f projection=%.1f colours=%.1f tail=%.1f ms\n", phaseMs[0], phaseMs[1], phaseMs[2], phaseMs[3]);
+    return true;
+}
+
+
+// Port-only prefetch of the room behind a walked stair (ModernStairs asks
+// for every linked destination). One worker at a time; its result is taken
+// by LoadRoomMesh when that room is entered, or dropped on another room.
+int StageKey(int fileStage, int roomId, int variant) { return (fileStage << 16) | (roomId << 8) | variant; }
+struct StagedRoom {
+    std::thread worker;
+    std::atomic<bool> cancel{false}, done{false};
+    int key = -1;
+    std::unique_ptr<RoomParse> result;
+    ~StagedRoom() { cancel = true; if (worker.joinable()) worker.join(); }
+};
+StagedRoom s_staging;
+void ReleaseStagedGpu(RoomParse* parsed)
+{
+    MarniDX* dx = Marni_DX();
+    if (!parsed || !dx) return;
+    for (DecodedTextureJob& job : parsed->textures) { if (job.handle) dx->DestroyTexture(job.handle); job.handle = MARNI_NULL_HANDLE; }
+    if (parsed->litBuffer) dx->DestroyMeshBuffer(parsed->litBuffer);
+    parsed->litBuffer = 0;
+    if (parsed->atlasHandle) dx->DestroyTexture(parsed->atlasHandle);
+    parsed->atlasHandle = 0;
+}
+std::unique_ptr<RoomParse> TakeStagedRoom(int key)
+{
+    if (s_staging.key != key) return nullptr;
+    if (s_staging.worker.joinable()) {
+        const bool waited = !s_staging.done.load();
+        const auto start = std::chrono::steady_clock::now();
+        s_staging.worker.join();
+        if (waited) dbg_printf("[room3d] waited %.1f ms for the prefetched room\n",
+                               std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+    }
+    std::unique_ptr<RoomParse> result = std::move(s_staging.result);
+    s_staging.key = -1; s_staging.done = false; s_staging.cancel = false;
+    if (result && !result->ok) result.reset();
+    return result;
+}
+void DropStagedRoom(int keepKey)
+{
+    if (s_staging.key < 0 || s_staging.key == keepKey) return;
+    if (s_staging.worker.joinable()) {
+        if (!s_staging.done.load()) { s_staging.cancel = true; return; } // collected later
+        s_staging.worker.join();
+    }
+    ReleaseStagedGpu(s_staging.result.get());
+    s_staging.result.reset(); s_staging.key = -1; s_staging.done = false; s_staging.cancel = false;
+}
+
+bool LoadRoomMesh()
+{
+    // Mesh assets follow the same file-stage and character-variant selectors
+    // as RDTs. Reset the previous room when a door transition changes any key.
+    const int fileStage = room_file_stage();
+    const int roomId = g_roomId;
+    const int variant = (g_main_state_flags & MSF_CHAR_VARIANT) != 0 ? 1 : 0;
+    if (fileStage != s_loadedFileStage || roomId != s_loadedRoomId ||
+        variant != s_loadedVariant) {
+        MarniDX* previousDx = Marni_DX();
+        const bool retain=s_preserveStairTextures && s_loaded;
+        s_preserveStairTextures=false;
+        ReleaseStairTextures(previousDx);
+        CancelTextureStreaming(previousDx);
+        if (previousDx != NULL) {
+            for (size_t i = 0; i < s_materials.size(); ++i) {
+                if (s_materials[i].texture == MARNI_NULL_HANDLE) continue;
+                bool earlier = false;   // a texture shared with an earlier material is freed once
+                for (size_t j = 0; j < i && !earlier; ++j)
+                    earlier = s_materials[j].texture == s_materials[i].texture;
+                if (!earlier) {
+                    if(retain && i<s_materialTextureKeys.size() && s_materialTextureKeys[i].bytes &&
+                            i<s_materialTextureComplete.size() && s_materialTextureComplete[i])
+                        s_stairTextures.push_back({s_materialTextureKeys[i],s_materials[i].texture,false});
+                    else previousDx->DestroyTexture(s_materials[i].texture);
+                }
+            }
+        }
+        for (int k = 0; k < 32; ++k) {
+            if (previousDx != NULL && s_projectionTextures[k] != MARNI_NULL_HANDLE)
+                previousDx->DestroyTexture(s_projectionTextures[k]);
+            s_projectionTextures[k] = MARNI_NULL_HANDLE;
+        }
+        for (int k = 0; k < kMaxPatches; ++k) {
+            if (previousDx != NULL && s_patchTextures[k] != MARNI_NULL_HANDLE)
+                previousDx->DestroyTexture(s_patchTextures[k]);
+            s_patchTextures[k] = MARNI_NULL_HANDLE;
+        }
+        // The procedural detail grain textures are room-independent; making
+        // them again cost every room load (and a walked seam's frame) ~20 ms.
+        if (previousDx != NULL) {
+            previousDx->DestroyMeshBuffer(s_meshVertices);
+            previousDx->DestroyMeshBuffer(s_modernVertices);
+            previousDx->DestroyTexture(s_shadowAtlas);
+            previousDx->DestroyTexture(s_dustTexture);
+            for (int k = 0; k < kMeshViews; ++k) previousDx->DestroyMeshBuffer(s_meshViews[k].indices);
+        }
+        s_meshVertices = 0;
+        if(s_bakeTicket){LightingWorker().cancel();s_bakeTicket=0;s_bakeRenderCalls=0;}
+        s_modernVertices=0; s_shadowAtlas=0; s_dustTexture=0; s_lighting=ModernLight::Scene(); s_lightingBuilt=false; s_modernLit=false;
+        s_meshFailed = false;
+        s_hasTransparency = false;
+        s_rayGrid.built = false;
+        for (int k = 0; k < kMeshViews; ++k) {
+            s_meshViews[k].built = false;
+            s_meshViews[k].indices = 0;
+            s_meshViews[k].draws.clear();
+            s_meshViews[k].transparent.clear();
+            s_meshViews[k].levels.clear();
+        }
+        s_hasProjection = false;
+        s_deferredProjectionCameras=0;
+        s_triangles.clear();
+        s_materials.clear();
+        s_doorBoxes.clear();
+        s_stagedLitVertices.clear();
+        if(s_stagedLitBuffer && previousDx)previousDx->DestroyMeshBuffer(s_stagedLitBuffer);
+        s_stagedLitBuffer=0;
+        if(s_stagedAtlas && previousDx)previousDx->DestroyTexture(s_stagedAtlas);
+        s_stagedAtlas=0;s_stagedLitBaked=false;s_stagedBake.reset();
+        s_loaded = false;
+        s_meshFingerprint = 0;
+        s_loadAttempted = false;
+        s_backdropCameras = 0;
+        s_shadedCameras = 0;
+        s_hiddenObjectModels = 0;
+        s_levels.clear();
+        memset(s_artOffset, 0, sizeof(s_artOffset));
+        s_loadedFileStage = fileStage;
+        s_loadedRoomId = roomId;
+        s_loadedVariant = variant;
+    }
+    struct StairTextureCleanup {
+        ~StairTextureCleanup(){ReleaseStairTextures(Marni_DX());}
+    } stairTextureCleanup;
+    if (Marni_DX() == NULL) return false;
+    if (s_loadAttempted) return s_loaded;
+    s_loadAttempted = true;
+    const auto meshLoadStart=std::chrono::steady_clock::now();
+    const int key = StageKey(fileStage, roomId, variant);
+    DropStagedRoom(key);
+    std::unique_ptr<RoomParse> parsed = TakeStagedRoom(key);
+    const bool prefetched = parsed != nullptr;
+    if (!parsed) {
+        parsed.reset(new RoomParse());
+        if (!ParseRoomFiles(fileStage, roomId, variant, parsed.get(), NULL)) return false;
+    }
+    const auto installStart=std::chrono::steady_clock::now();
+    if (!InstallRoomParse(*parsed)) return false;
     s_loaded = true;
-    dbg_printf("[room3d] loaded %s (%u triangles)\n", path,
+    dbg_printf("[room3d] mesh/material preparation: %.1f ms (%s; install %.1f ms)\n",
+               std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-meshLoadStart).count(),
+               prefetched ? "prefetched" : "parsed now",
+               std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-installStart).count());
+    dbg_printf("[room3d] loaded %s (%u triangles)\n", parsed->path.c_str(),
                (unsigned int)s_triangles.size());
     return true;
 }
@@ -1507,13 +2752,444 @@ int ClipTriangleToNearPlane(const Vertex input[3], const RoomCameraBasis& camera
     return outputCount;
 }
 
+// Two-sided Moller-Trumbore: distance along `dir` to triangle `v`, or -1.
+float RayTriangle(const float origin[3], const float dir[3], const Vertex* v)
+{
+    const float e1[3] = { v[1].x - v[0].x, v[1].y - v[0].y, v[1].z - v[0].z };
+    const float e2[3] = { v[2].x - v[0].x, v[2].y - v[0].y, v[2].z - v[0].z };
+    const float p[3] = { dir[1] * e2[2] - dir[2] * e2[1],
+                         dir[2] * e2[0] - dir[0] * e2[2],
+                         dir[0] * e2[1] - dir[1] * e2[0] };
+    const float det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+    if (fabsf(det) < 1e-6f) return -1.0f;
+    const float inv = 1.0f / det;
+    const float t0[3] = { origin[0] - v[0].x, origin[1] - v[0].y, origin[2] - v[0].z };
+    const float u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) * inv;
+    if (u < 0.0f || u > 1.0f) return -1.0f;
+    const float q[3] = { t0[1] * e1[2] - t0[2] * e1[1],
+                         t0[2] * e1[0] - t0[0] * e1[2],
+                         t0[0] * e1[1] - t0[1] * e1[0] };
+    const float w = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) * inv;
+    if (w < 0.0f || u + w > 1.0f) return -1.0f;
+    return (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
+}
+
+void BuildRayGrid(const std::vector<Triangle>& triangles, RayGrid* gridOut)
+{
+    RayGrid& grid = *gridOut;
+    grid.built = true;
+    grid.start.clear();
+    grid.items.clear();
+    grid.stamp.assign(triangles.size(), 0u);
+    grid.ray = 0;
+    if (triangles.empty()) return;
+    float lo[2] = { 1e30f, 1e30f }, hi[2] = { -1e30f, -1e30f };
+    for (const Triangle& tri : triangles) {
+        for (int k = 0; k < 3; ++k) {
+            const float xz[2] = { tri.v[k].x, tri.v[k].z };
+            for (int axis = 0; axis < 2; ++axis) {
+                if (xz[axis] < lo[axis]) lo[axis] = xz[axis];
+                if (xz[axis] > hi[axis]) hi[axis] = xz[axis];
+            }
+        }
+    }
+    grid.cell = 512.0f;
+    const float extent = (hi[0] - lo[0] > hi[1] - lo[1]) ? hi[0] - lo[0] : hi[1] - lo[1];
+    if (extent / grid.cell > 256.0f) grid.cell = extent / 256.0f;
+    grid.minX = lo[0] - 1.0f;
+    grid.minZ = lo[1] - 1.0f;
+    grid.nx = (int)((hi[0] - grid.minX) / grid.cell) + 1;
+    grid.nz = (int)((hi[1] - grid.minZ) / grid.cell) + 1;
+    // Counting sort of triangle indices into the cells their bounds touch.
+    std::vector<int> range(triangles.size() * 4);
+    std::vector<unsigned int> counts((size_t)grid.nx * grid.nz + 1, 0u);
+    for (int pass = 0; pass < 2; ++pass) {
+        for (size_t i = 0; i < triangles.size(); ++i) {
+            int* r = &range[i * 4];
+            if (pass == 0) {
+                const Vertex* v = triangles[i].v;
+                const float x0 = fminf(v[0].x, fminf(v[1].x, v[2].x));
+                const float x1 = fmaxf(v[0].x, fmaxf(v[1].x, v[2].x));
+                const float z0 = fminf(v[0].z, fminf(v[1].z, v[2].z));
+                const float z1 = fmaxf(v[0].z, fmaxf(v[1].z, v[2].z));
+                r[0] = (int)((x0 - grid.minX) / grid.cell);
+                r[1] = (int)((x1 - grid.minX) / grid.cell);
+                r[2] = (int)((z0 - grid.minZ) / grid.cell);
+                r[3] = (int)((z1 - grid.minZ) / grid.cell);
+            }
+            for (int z = r[2]; z <= r[3]; ++z) {
+                for (int x = r[0]; x <= r[1]; ++x) {
+                    const size_t c = (size_t)z * grid.nx + x;
+                    if (pass == 0) ++counts[c + 1];
+                    else grid.items[grid.start[c] + counts[c]++] = (unsigned int)i;
+                }
+            }
+        }
+        if (pass == 0) {
+            for (size_t c = 1; c < counts.size(); ++c) counts[c] += counts[c - 1];
+            grid.start = counts;
+            grid.items.resize(counts.back());
+            counts.assign(counts.size(), 0u);
+        }
+    }
+}
+
+// Water is seen, never touched: the camera and every other ray pass through
+// its surface, which may also have been drained away.
+bool IsWater(const Triangle& t) { return strncmp(s_materials[t.material].name, "water", 5) == 0; }
+
+void BuildRayGrid()
+{
+    BuildRayGrid(s_triangles, &s_rayGrid);
+    RayGrid& grid = s_rayGrid;
+    unsigned int kept = 0, from = 0;
+    for (size_t c = 0; c + 1 < grid.start.size(); ++c) {
+        const unsigned int to = grid.start[c + 1];
+        for (unsigned int k = from; k < to; ++k)
+            if (!IsWater(s_triangles[grid.items[k]])) grid.items[kept++] = grid.items[k];
+        from = to;
+        grid.start[c + 1] = kept;
+    }
+    grid.items.resize(kept);
+}
+
+bool UploadMeshVertices(bool lit)
+{
+    const auto start=std::chrono::steady_clock::now();
+    std::unique_ptr<ModernLight::BakeResult> prepared;
+    if(lit && s_stagedBake){
+        // A packed room ships its bake: no worker, no cache, no second upload.
+        prepared=std::move(s_stagedBake);s_bakeTicket=0xFFFFFFFFu;
+        dbg_printf("[modern-light] packed bake applied: %u corners\n",(unsigned)prepared->corners.size());
+    } else if(lit && s_bakeTicket==0xFFFFFFFFu){
+        if(s_modernVertices)return true;
+    } else if(lit){
+        if(!s_bakeTicket){
+            ModernLight::BakeInput input;input.frame=s_lighting.frame;
+            input.triangles.reserve(s_triangles.size());
+            for(const auto& t:s_triangles){
+                const Material& m=s_materials[t.material];ModernLight::BakeTriangle item;
+                item.material=(unsigned int)t.material;
+                item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || strncmp(m.name,"forest",6)==0 || strcmp(m.name,"soot.open")==0 || strncmp(m.name,"water",5)==0 || m.surface[3]>0);
+                for(int k=0;k<3;++k)item.p[k]={t.v[k].x,t.v[k].y,t.v[k].z};
+                input.triangles.push_back(item);
+            }
+            const char* cache=std::getenv("RE1_LIGHTING_CACHE_DIR");
+            char executableDirectory[520]={};
+            if(cache && cache[0])input.cacheDirectory=cache;
+            else if(plat_exe_dir(executableDirectory,sizeof(executableDirectory)))
+                input.cacheDirectory=std::string(executableDirectory)+"/lighting-cache";
+            // Read-only installations still render; caching is optional.
+            if(!input.cacheDirectory.empty())plat_mkdir(input.cacheDirectory.c_str());
+            s_bakeTicket=LightingWorker().submit(std::move(input));
+            dbg_printf("[modern-light] background preparation queued: %u triangles\n",(unsigned int)s_triangles.size());
+        }
+        ++s_bakeRenderCalls;
+        prepared=LightingWorker().poll(s_bakeTicket);
+        if(prepared && prepared->failed){
+            dbg_printf("[modern-light] background preparation failed; direct-light fallback retained\n");
+            prepared.reset();
+        }
+        // Keep presenting the same room, with per-pixel direct lighting and
+        // flat normals, while static shadows/contact detail prepare. No task
+        // or graphics API call is made by the worker, and no frame waits for it.
+        if(s_modernVertices && !prepared)return true;
+    }
+    std::vector<MarniMeshVertex> vertices;
+    const bool premade=lit && (!prepared || s_stagedLitBaked) && s_stagedLitBuffer!=0;
+    const bool staged=!premade && lit && (!prepared || s_stagedLitBaked) && s_stagedLitVertices.size()==s_triangles.size()*3;
+    if(staged)vertices.swap(s_stagedLitVertices);else if(!premade)vertices.resize(s_triangles.size()*3);
+    s_stagedLitVertices.clear();
+    for(size_t i=0;!staged && !premade && i<s_triangles.size();++i){
+        const Triangle& t=s_triangles[i];
+        ModernLight::V a(t.v[0].x,t.v[0].y,t.v[0].z),b(t.v[1].x,t.v[1].y,t.v[1].z),c(t.v[2].x,t.v[2].y,t.v[2].z);
+        const auto flat=(b-a).cross(c-a).unit();
+        for(int k=0;k<3;++k){
+            const Vertex& v=t.v[k];const Material& m=s_materials[t.material];
+            const auto n=prepared?prepared->corners[i*3+k].normal:flat;
+            const float ao=prepared?prepared->corners[i*3+k].ao:1;
+            const float r=lit?(m.diffuseMap[0]?1:m.r):v.r;
+            const float g=lit?(m.diffuseMap[0]?1:m.g):v.g;
+            const float blue=lit?(m.diffuseMap[0]?1:m.b):v.b;
+            vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,v.tu,v.tv,v.du,v.dv,r,g,blue,v.a*m.opacity,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
+        }
+    }
+    MarniHandle atlas=0;
+    if(lit && prepared && s_stagedAtlas){atlas=s_stagedAtlas;s_stagedAtlas=0;}
+    else if(lit && (!s_shadowAtlas || prepared)){
+        std::vector<unsigned char> white;
+        if(!prepared)white.assign(6*ModernLight::ShadowSize*ModernLight::MaxLights*ModernLight::ShadowSize*4,255);
+        const auto& pixels=prepared?prepared->atlas:white;
+        atlas=Marni_DX()->CreateTexture(6*ModernLight::ShadowSize,ModernLight::MaxLights*ModernLight::ShadowSize,32,pixels.data(),NULL,NULL);
+        if(!atlas)return false;
+    }
+    const auto uploadStart=std::chrono::steady_clock::now();
+    const int buffer=premade?s_stagedLitBuffer:vertices.empty()?0:Marni_DX()->CreateMeshBuffer(vertices.data(),(unsigned int)(vertices.size()*sizeof(MarniMeshVertex)),false);
+    if(premade)s_stagedLitBuffer=0;
+    const double uploadMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-uploadStart).count();
+    if(!buffer){if(atlas)Marni_DX()->DestroyTexture(atlas);return false;}
+    int& destination=lit?s_modernVertices:s_meshVertices;
+    if(destination)Marni_DX()->DestroyMeshBuffer(destination);destination=buffer;
+    if(atlas){if(s_shadowAtlas)Marni_DX()->DestroyTexture(s_shadowAtlas);s_shadowAtlas=atlas;}
+    if(prepared){
+        s_lightingBuilt=true;
+        dbg_printf("[modern-light] background preparation ready: cached=%d BVH=%.1f shadow=%.1f normals_AO=%.1f total=%.1f ms render_calls=%u\n",prepared->cached?1:0,prepared->milliseconds[0],prepared->milliseconds[1],prepared->milliseconds[2],prepared->milliseconds[3],s_bakeRenderCalls);
+    }
+    dbg_printf("[modern-light] render-thread mesh upload: %.1f ms (%u triangles, %s, buffer %.1f ms)\n",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(),(unsigned int)s_triangles.size(),premade?"pre-made buffer":staged?"staged vertices":"built now",uploadMs);
+    return true;
+}
+
+// The draws Room3D_Render's CPU passes make for one view, as index ranges
+// grouped by state: the opaque reconstruction, the art fading over its tiles,
+// the fixed camera's own background inside its frame, the detail grain.
+bool BuildMeshView(int key, MeshView* view)
+{
+    const auto buildStart = std::chrono::steady_clock::now();
+    const bool modern = key == kModernView || key >= kScriptedViewBase;
+    const int camera = key < 32 ? key
+        : key >= kScriptedViewBase && key < kScriptedNoSlot ? key - kScriptedViewBase : -1;
+    const MarniHandle fixedBackground = (!modern && camera >= 0 && s_hasProjection)
+        ? s_projectionTextures[camera] : MARNI_NULL_HANDLE;
+    const bool reconstructed = modern || fixedBackground != MARNI_NULL_HANDLE;
+
+    struct Group { MarniMeshDraw draw; std::vector<unsigned int> indices; };
+    std::map<unsigned long long, Group> groups;   // ordered by pass, then state
+    std::map<std::pair<unsigned int, unsigned int>, Group> transparent;
+    struct Center { double sum[3] = {}; size_t corners = 0; };
+    std::map<unsigned int, Center> centers;
+    const auto add = [&](unsigned int pass, size_t tri, MarniHandle tex, MarniSampler sampler,
+                         MarniBlend blend, MarniMeshShading shading, int uvSet, bool cull) {
+        const unsigned long long id = ((unsigned long long)pass << 40) |
+            ((unsigned long long)s_triangles[tri].material << 48) | ((unsigned long long)tex << 8) | ((unsigned long long)sampler << 6) |
+            ((unsigned long long)shading << 3) | ((unsigned long long)uvSet << 1) | (cull ? 1u : 0u);
+        Group& group = groups[id];
+        if (group.indices.empty()) {
+            const MarniMeshDraw draw = { 0, 0, tex, sampler, blend, shading, uvSet,
+                                         blend == MARNI_BLEND_DISABLE, cull };
+            group.draw = draw;
+            memcpy(group.draw.surface,s_materials[s_triangles[tri].material].surface,sizeof(group.draw.surface));
+        }
+        for (unsigned int k = 0; k < 3; ++k) group.indices.push_back((unsigned int)tri * 3 + k);
+    };
+    for (size_t i = 0; i < s_triangles.size(); ++i) {
+        const Triangle& tri = s_triangles[i];
+        if (camera >= 0 && (tri.hiddenCameras & (1u << camera)) != 0) continue;
+        // The free camera drops shell faces turned away from it (rasterizer
+        // culling); props stay two-sided.
+        const bool cull = modern && tri.shell;
+        const Material& material = s_materials[tri.material];
+        if (material.opacity < 1.0f) {
+            if (material.opacity <= 0.0f) continue;
+            const auto key = std::make_pair(tri.object, (unsigned int)tri.material * 2 + (cull ? 1u : 0u));
+            Group& group = transparent[key];
+            if (group.indices.empty()) {
+                group.draw = {0, 0, material.texture, material.sampler,
+                              MARNI_BLEND_ALPHA, MARNI_MESH_TINTED, 0, false, cull};
+                memcpy(group.draw.surface, material.surface, sizeof(group.draw.surface));
+            }
+            Center& center = centers[tri.object];
+            for (unsigned int k = 0; k < 3; ++k) {
+                group.indices.push_back((unsigned int)i * 3 + k);
+                center.sum[0] += tri.v[k].x;
+                center.sum[1] += tri.v[k].y;
+                center.sum[2] += tri.v[k].z;
+                ++center.corners;
+            }
+            continue; // No opaque, projected-background or detail overlay for glass.
+        }
+        const int projection = tri.projection;
+        if (reconstructed && projection >= 0 &&
+                s_projectionTextures[projection] != MARNI_NULL_HANDLE) {
+            const MarniHandle art = s_projectionTextures[projection];
+            const MarniMeshShading artShading =
+                art == fixedBackground ? MARNI_MESH_SCREEN : MARNI_MESH_TINTED;
+            if (tri.patch >= 0) {
+                add(0, i, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
+                    MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 1, cull);
+                add(1, i, art, MARNI_SAMPLER_LINEAR, MARNI_BLEND_ALPHA,
+                    art == fixedBackground ? MARNI_MESH_SCREEN : MARNI_MESH_SHADED, 0, cull);
+            } else {
+                add(0, i, art, MARNI_SAMPLER_LINEAR, MARNI_BLEND_DISABLE, artShading, 0, cull);
+            }
+        } else if (tri.patch >= 0) {
+            add(0, i, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
+                MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 0, cull);
+        } else {
+            add(0, i, s_materials[tri.material].texture, s_materials[tri.material].sampler,
+                MARNI_BLEND_DISABLE, MARNI_MESH_TINTED, 0, cull);
+        }
+        if (fixedBackground != MARNI_NULL_HANDLE)
+            add(2, i, fixedBackground, MARNI_SAMPLER_POINT, MARNI_BLEND_ALPHA,
+                MARNI_MESH_SCREEN_FEATHER, 0, false);
+        if (modern && tri.detail >= 0 &&
+                s_detailTextures[tri.detail] != MARNI_NULL_HANDLE)
+            add(3, i, s_detailTextures[tri.detail], MARNI_SAMPLER_LINEAR_WRAP,
+                MARNI_BLEND_DETAIL, MARNI_MESH_DETAIL, 2, cull);
+    }
+
+    std::vector<unsigned int> indices;
+    view->draws.clear();
+    view->transparent.clear();
+    view->levels.clear();
+    for (auto& entry : groups) {
+        MarniMeshDraw draw = entry.second.draw;
+        draw.first = (unsigned int)indices.size();
+        draw.count = (unsigned int)entry.second.indices.size();
+        indices.insert(indices.end(), entry.second.indices.begin(), entry.second.indices.end());
+        const int material = (int)((entry.first >> 48) & 0xffff);
+        size_t level = 0;
+        while (level < s_levels.size() && s_levels[level].material != material) ++level;
+        if (level < s_levels.size()) view->levels.push_back(std::make_pair((int)level, draw));
+        else view->draws.push_back(draw);
+    }
+    for (auto& entry : transparent) {
+        MeshView::TransparentDraw item = {};
+        item.object = entry.first.first;
+        item.draw = entry.second.draw;
+        item.draw.first = (unsigned int)indices.size();
+        item.draw.count = (unsigned int)entry.second.indices.size();
+        indices.insert(indices.end(), entry.second.indices.begin(), entry.second.indices.end());
+        const Center& center = centers[item.object];
+        for (int k = 0; k < 3; ++k) item.center[k] = (float)(center.sum[k] / center.corners);
+        view->transparent.push_back(item);
+    }
+    view->built = true;
+    view->indices = indices.empty() ? 0 : Marni_DX()->CreateMeshBuffer(
+        indices.data(), (unsigned int)(indices.size() * sizeof(unsigned int)), true);
+    dbg_printf("[room3d] gpu view %d: %u triangles in %u draws (%.1f ms)\n", key,
+               (unsigned int)(indices.size() / 3), (unsigned int)view->draws.size(),
+               std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - buildStart).count());
+    return indices.empty() || view->indices != 0;
+}
+
+// Glides every two-height surface towards the height its flag asks for.
+void UpdateLevels()
+{
+    const auto now = std::chrono::steady_clock::now();
+    const float seconds = std::min(0.1f, std::chrono::duration<float>(now - s_levelClock).count());
+    s_levelClock = now;
+    for (LiveLevel& level : s_levels) {
+        const float want = LevelDown(level.bit) ? level.drop : 0.0f;
+        const float step = (level.bit & 512) ? std::fabs(level.drop) : std::fabs(level.drop) * seconds / 2.5f;
+        level.offset = std::fabs(want - level.offset) <= step ? want : level.offset + (want > level.offset ? step : -step);
+    }
+}
+
+// Draws the room from the GPU copy; false leaves the frame to the CPU path.
+bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float scaleY,
+                float centerX, float centerY, float focal, float nearZ)
+{
+    if (s_sourceView || s_meshFailed) {s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}
+    int& vertices=s_modernLit?s_modernVertices:s_meshVertices;
+    if ((vertices == 0 || (s_modernLit && !s_lightingBuilt)) && !UploadMeshVertices(s_modernLit)) {
+        s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
+        dbg_printf("[room3d] gpu mesh unavailable, projecting on the CPU\n");
+        return false;
+    }
+    const int key = MeshViewKey(modern, ModernCamera_Active(), (unsigned int)g_roomCameraId);
+    MeshView& view = s_meshViews[key];
+    if (!view.built && !BuildMeshView(key, &view)) {
+        s_meshFailed = true;s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
+        return false;
+    }
+    MarniMeshView params;
+    for (int i = 0; i < 3; ++i) {
+        params.from[i] = camera.from[i];
+        params.right[i] = camera.right[i];
+        params.down[i] = camera.down[i];
+        params.forward[i] = camera.forward[i];
+    }
+    params.focal = focal;
+    params.scaleX = scaleX;
+    params.scaleY = scaleY;
+    params.centerX = centerX;
+    params.centerY = centerY;
+    params.nearZ = nearZ;
+    // The depth ramp is linear in view Z (TmdViewZToNdc); sample its slope.
+    params.depthScale = (DepthNdc(2000.0f) - DepthNdc(1000.0f)) / 1000.0f;
+    params.depthOffset = DepthNdc(1000.0f) - 1000.0f * params.depthScale;
+    params.shade = s_activeShade;
+    s_roomPassView = params;
+    s_roomPassKey = key;
+    s_lighting.frame.screen[0]=focal*scaleX;s_lighting.frame.screen[1]=focal*scaleY;s_lighting.frame.screen[2]=centerX;s_lighting.frame.screen[3]=centerY;
+    DWORD width=0,height=0;Marni_DX()->GetBackBufferSize(&width,&height);s_lighting.frame.camera[0][3]=(float)height;
+    if(s_modernLit){Marni_DX()->SetModernLighting(s_lighting.frame,s_shadowAtlas);if(!Marni_DX()->BeginModernWorld()){s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);return false;}}
+    if (view.draws.empty()) return true; // Glass-only views still establish the lit world target.
+    const bool drawn=Marni_DX()->DrawMesh(vertices, view.indices, params,
+                                view.draws.data(), (int)view.draws.size());
+    if(!drawn && s_modernLit){Marni_DX()->EndModernWorld();s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);}
+    if (drawn && !view.levels.empty()) {
+        UpdateLevels();
+        for (const auto& item : view.levels) {     // moving the eye up sinks the surface
+            MarniMeshView moved = params;
+            moved.from[1] -= s_levels[item.first].offset;
+            Marni_DX()->DrawMesh(vertices, view.indices, moved, &item.second, 1);
+        }
+    }
+    return drawn;
+}
+
+// Port-only world-space dust motes. Depth-tested with the room and later actors;
+// positions use simulation time, so camera changes cannot restart the effect.
+void RenderModernDust(const RoomCameraBasis& camera,float scaleX,float scaleY,float cx,float cy,float focal,float nearZ){
+ if(!s_modernLit || !s_lightingBuilt || s_lighting.frame.effects[1]<=0)return;
+ if(!s_dustTexture){unsigned char pixels[16*16*4];for(int y=0;y<16;++y)for(int x=0;x<16;++x){float dx=(x-7.5f)/7.5f,dy=(y-7.5f)/7.5f;float a=std::max(0.f,1-dx*dx-dy*dy);int i=(y*16+x)*4;pixels[i]=pixels[i+1]=pixels[i+2]=(unsigned char)(a*a*255);pixels[i+3]=255;}s_dustTexture=Marni_DX()->CreateTexture(16,16,32,pixels,NULL,NULL);}
+ std::vector<float> batch;const auto&f=s_lighting.frame;
+ for(int l=0;l<(int)f.effects[2];++l)for(int k=0;k<12;++k){float seed=(float)(l*19+k*7+1);float t=f.env[3];
+  ModernLight::V lamp(f.pos[l][0],f.pos[l][1],f.pos[l][2]);
+  ModernLight::V p=lamp+ModernLight::V(std::sin(seed*2.3f+t*.07f)*1800,500+std::sin(seed*1.7f+t*.05f)*1200,std::cos(seed*3.7f+t*.06f)*1800);
+  ModernLight::V d=p-lamp;float distance=d.length();if(s_lighting.trace(lamp,d.unit(),distance)<distance-50)continue;
+  const int corners[6]={0,1,2,0,2,3};float quad[4][10];bool good=true;
+  for(int j=0;j<4;++j){float x=(j==0||j==3)?-9.f:9.f,y=j<2?-9.f:9.f;Vertex v={};v.x=p.x+camera.right[0]*x+camera.down[0]*y;v.y=p.y+camera.right[1]*x+camera.down[1]*y;v.z=p.z+camera.right[2]*x+camera.down[2]*y;v.u=j==0||j==3?0:1;v.v=j<2?0:1;
+   float brightness=std::min(.14f,f.effects[1]*15.f);v.r=f.color[l][0]*brightness;v.g=f.color[l][1]*brightness;v.b=f.color[l][2]*brightness;v.a=1;good=Project(v,camera,scaleX,scaleY,cx,cy,focal,nearZ,quad[j])&&good;}
+  if(good)for(int j:corners)batch.insert(batch.end(),quad[j],quad[j]+10);
+ }
+ if(!batch.empty())Marni_DX()->DrawTriangles3D(batch.data(),(int)batch.size()/30,s_dustTexture,MARNI_SAMPLER_LINEAR,MARNI_BLEND_ADD,false);
+}
+
+// Port-only arrival support query. The original RDT height is a floor hint,
+// not a ray origin: a regenerated gallery may be below that old entry height.
+// Keep separate floors distinct and reject ceilings, walls and furniture.
+bool FindWalkFloor(float x, float z, float referenceY, float* height)
+{
+    if (!height || !std::isfinite(x) || !std::isfinite(z) || !std::isfinite(referenceY)) return false;
+    float best = 4096.0f;
+    bool found = false;
+    for (const Triangle& tri : s_triangles) {
+        if (!tri.walkSurface || IsWater(tri)) continue;
+        const Vertex& a=tri.v[0];const Vertex& b=tri.v[1];const Vertex& c=tri.v[2];
+        const float ux=b.x-a.x, uy=b.y-a.y, uz=b.z-a.z;
+        const float vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z;
+        const float nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+        if (ny>=-0.0001f || ny*ny<0.49f*(nx*nx+ny*ny+nz*nz)) continue;
+        const float den=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);
+        const float wa=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/den;
+        const float wb=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/den;
+        if (wa<-0.0001f || wb<-0.0001f || wa+wb>1.0001f) continue;
+        const float y=wa*a.y+wb*b.y+(1-wa-wb)*c.y;
+        const float delta=fabsf(y-referenceY);
+        if (delta<best) {best=delta;*height=y;found=true;}
+    }
+    return found;
+}
+
 } // namespace
+
+bool Room3D_IsActive(void);
+
+bool Room3D_HidesObjectModel(int index)
+{
+    return index >= 0 && index < 32 && (s_hiddenObjectModels & (1u << index)) != 0 &&
+        Room3D_IsActive();
+}
+
+bool Room3D_ScreenCloseUp(void);
 
 bool Room3D_IsActive(void)
 {
-    // Opt-in transition telemetry for scripted runtime tests. This reports
-    // observations, not pass/fail; the external runner asserts their order.
-    static const bool trace = std::getenv("RE1_ROOM3D_TRACE") != NULL;
+    // Opt-in transition telemetry (RE1_DEBUGLOG=2) for scripted runtime tests.
+    // This reports observations, not pass/fail; the runner asserts their order.
+    static const bool trace = dbg_verbose();
     if (trace) {
         const unsigned int screen = (unsigned int)g_main_state_flags &
             (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE | MSF_SCREEN_STANDALONE);
@@ -1547,13 +3223,29 @@ bool Room3D_IsActive(void)
     // drawing the room here would overwrite menu fills queued before 3D.
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE)) != 0) return false;
-    if (!LoadRoomMesh() || g_sceneRenderParam <= 0 || Marni_DX() == NULL)
-        return false;
-    if (!ModernCamera_Active() && g_roomCameraId < 32 &&
+    // Validate the frame before touching room assets. At startup the global
+    // room index is zero, but no RDT camera exists yet; loading that unrelated
+    // room's 4K textures delayed the logos/title despite drawing no room.
+    RoomCameraBasis camera;
+    if (plat_video_is_active() || g_sceneRenderParam <= 0 || Marni_DX() == NULL ||
+        !BuildRoomCameraBasis(&camera) || !LoadRoomMesh())return false;
+    // A computer screen or a keypad is the picture itself, with its windows and
+    // the player's hands drawn over it.
+    if (Room3D_ScreenCloseUp()) return false;
+    // A script may take the camera, but never replace a modern room with its
+    // old picture. Classic fixed-camera mode retains authored backdrop slots.
+    if (!ModernCamera_Enabled() && g_roomCameraId < 32 &&
         (s_backdropCameras & (1u << g_roomCameraId)) != 0)
         return false;
-    RoomCameraBasis camera;
-    return BuildRoomCameraBasis(&camera);
+    return true;
+}
+
+// Port addition: an interactive screen (check_and_display_interactive_screen)
+// is up on a camera whose picture is a close-up of that screen.
+bool Room3D_ScreenCloseUp(void)
+{
+    return Flg_ck((int)g_ScenarioFlags, 0x20) != 0 && g_roomCameraId < 32 &&
+           (s_backdropCameras & (1u << g_roomCameraId)) != 0;
 }
 
 // The RDT's per-camera mask sprites exist so the player can pass behind
@@ -1576,15 +3268,38 @@ bool Room3D_SuppressRoomMasks(void)
 
 void Room3D_Render(void)
 {
+    s_roomPassReady = s_roomPassGpu = false;
+    s_modernLit=false;
+    if(Marni_DX()) Marni_DX()->SetModernLighting(ModernLight::Frame(),0);
     if (!Room3D_IsActive()) return;
+    TickTextureStreaming();
 
     RoomCameraBasis camera;
     if (!BuildRoomCameraBasis(&camera)) return;
-    const bool modern = ModernCamera_Active();
+    // Room appearance follows the selected mode, not who controls the camera.
+    // During a cutscene the original shot still supplies the camera basis.
+    const bool modern = ModernCamera_Enabled();
+    if(!modern)LoadDeferredProjectionTexture(g_roomCameraId);
+    const char* lightingEnv=std::getenv("RE1_MODERN_LIGHTING");
+    s_modernLit=modern && s_lighting.valid && (!lightingEnv || lightingEnv[0]!='0');
+    s_lightingCamera=camera;
     s_activeShade = ((unsigned int)g_roomCameraId < 32 &&
                      (s_shadedCameras & (1u << g_roomCameraId)) != 0)
         ? s_cameraShade[g_roomCameraId] : 1.0f;
-
+    if(s_modernLit)
+        s_activeShade=s_lighting.applyCamera(g_roomCameraId,s_activeShade);
+    if(s_modernLit){
+        auto& f=s_lighting.frame;
+        // Game simulation time: effects freeze while menus pause the game.
+        f.env[3]=s_lightingTime;
+        for(int j=0;j<3;++j){f.camera[0][j]=camera.from[j];f.camera[1][j]=camera.right[j];f.camera[2][j]=camera.down[j];f.camera[3][j]=camera.forward[j];}
+        f.effects[3]=0;
+        const auto actor=[&](float x,float y,float z){int i=(int)f.effects[3];if(i>=ModernLight::MaxActors)return;f.actors[i][0]=x;f.actors[i][1]=y-900;f.actors[i][2]=z;f.actors[i][3]=240;f.height[i][0]=600;f.effects[3]+=1;};
+        actor((float)g_playerEntity.scaMatrixData.localMatrix.t[0],(float)g_playerEntity.scaMatrixData.localMatrix.t[1],(float)g_playerEntity.scaMatrixData.localMatrix.t[2]);
+        for(int i=0;i<30;++i) if((g_EnemiesList[i].status_flags&1)!=0)actor((float)g_EnemiesList[i].scaMatrixData.localMatrix.t[0],(float)g_EnemiesList[i].scaMatrixData.localMatrix.t[1],(float)g_EnemiesList[i].scaMatrixData.localMatrix.t[2]);
+        Marni_DX()->SetModernLighting(f,s_shadowAtlas);
+    }
+    const bool followCamera = ModernCamera_Active();
     float scaleX, scaleY;
     MarniGetRenderScale(&scaleX, &scaleY);
     const float centerX = (float)g_SubpixelOffsetX * scaleX;
@@ -1596,6 +3311,16 @@ void Room3D_Render(void)
     // than that wall is cut away so the shot always reaches the player.
     const float wallClip = ModernCamera_WallClipDepth();
     if (wallClip > nearZ) nearZ = wallClip;
+    s_roomPassCamera = camera;
+    s_roomPassReady = true;
+    s_roomPassView.focal = focal;
+    s_roomPassView.scaleX = scaleX; s_roomPassView.scaleY = scaleY;
+    s_roomPassView.centerX = centerX; s_roomPassView.centerY = centerY;
+    s_roomPassView.nearZ = nearZ;
+    if (RenderMesh(camera, modern, scaleX, scaleY, centerX, centerY, focal, nearZ)) {
+        s_roomPassGpu = true;
+        RenderModernDust(camera,scaleX,scaleY,centerX,centerY,focal,nearZ);return;
+    }
 
     // A fixed camera with its background loaded draws every face with that
     // background, mapped by the face's own screen position: the original
@@ -1662,12 +3387,11 @@ void Room3D_Render(void)
     };
 
     std::vector<size_t> fading, detailed, framed;
-    static const char* detailEnv = std::getenv("RE1_ROOM3D_DETAIL");   // 0 = no grain
-    static const bool detailOn = detailEnv == NULL || detailEnv[0] != '0';
     for (size_t i = 0; i < s_triangles.size(); ++i) {
+        if (!s_sourceView && s_materials[s_triangles[i].material].opacity < 1.0f) continue;
         // Per-camera hides were authored for the fixed cameras; a free
         // camera sees the whole room.
-        if (!modern && (unsigned int)g_roomCameraId < 32 &&
+        if (!followCamera && (unsigned int)g_roomCameraId < 32 &&
             (s_triangles[i].hiddenCameras & (1u << g_roomCameraId)) != 0)
             continue;
         if (modern && s_triangles[i].shell) {
@@ -1686,7 +3410,30 @@ void Room3D_Render(void)
         }
         const Triangle& tri = s_triangles[i];
         const int projection = tri.projection;
-        if (modern && detailOn && tri.detail >= 0) detailed.push_back(i);
+        if (s_sourceView) {
+            Vertex flat[3];
+            float c[3] = { 0.25f, 0.25f, 0.25f };
+            // RE1_QA_SOURCE=2: colour by material instead (index logged at
+            // load): red holds index % 32 as (i * 8 + 4) / 255, green which
+            // 32 (0.25, 0.75), so a QA frame names the object under a pixel.
+            static const char* sourceMode = std::getenv("RE1_QA_SOURCE");
+            if (sourceMode != NULL && sourceMode[0] == '2') {
+                c[0] = ((tri.material % 32) * 8 + 4) / 255.0f;   // index mod 32 in red
+                c[1] = (tri.material / 32) * 0.5f + 0.25f;        // which 32
+                c[2] = 0.5f;
+            } else if (projection >= 0) {
+                for (int k = 0; k < 3; ++k) c[k] = kSourceColours[projection % 8][k] * (projection >= 8 ? 0.6f : 1.0f);
+            } else if (tri.patch >= 0) {
+                c[0] = c[1] = c[2] = 0.65f;
+            }
+            for (int v = 0; v < 3; ++v) {
+                flat[v] = tri.v[v];
+                flat[v].r = c[0]; flat[v].g = c[1]; flat[v].b = c[2];
+            }
+            emit(flat, MARNI_NULL_HANDLE, MARNI_SAMPLER_POINT, MARNI_BLEND_DISABLE);
+            continue;
+        }
+        if (modern && tri.detail >= 0) detailed.push_back(i);
         // A fixed camera's own background covers its original frame (pass
         // below); the sides of a wide display show the room as the free
         // camera textures it.
@@ -1715,7 +3462,7 @@ void Room3D_Render(void)
             emit(tri.v, s_patchTextures[tri.patch], MARNI_SAMPLER_LINEAR_WRAP,
                  MARNI_BLEND_DISABLE);
         } else {
-            emit(tri.v, s_materials[tri.material].texture, MARNI_SAMPLER_POINT,
+            emit(tri.v, s_materials[tri.material].texture, s_materials[tri.material].sampler,
                  MARNI_BLEND_DISABLE);
         }
     }
@@ -1820,47 +3567,392 @@ void Room3D_Render(void)
     flush();
 }
 
+// Port-only late material pass: actors have already populated the shared depth
+// buffer, and HDR composition has not yet consumed the physical room target.
+// Explicit dissolve applies to static material UVs, never to an art overlay.
+void Room3D_RenderTransparent(void)
+{
+    if (!s_hasTransparency || !s_roomPassReady || s_sourceView || !Room3D_IsActive()) return;
+    const RoomCameraBasis& camera = s_roomPassCamera;
+    const auto depth = [&](const float* center) {
+        return (center[0]-camera.from[0])*camera.forward[0] +
+               (center[1]-camera.from[1])*camera.forward[1] +
+               (center[2]-camera.from[2])*camera.forward[2];
+    };
+    if (s_roomPassGpu) {
+        const MeshView& view = s_meshViews[s_roomPassKey];
+        if (view.transparent.empty()) return;
+        std::vector<MeshView::TransparentDraw> ordered = view.transparent;
+        std::stable_sort(ordered.begin(), ordered.end(), [&](const MeshView::TransparentDraw& a,
+                                                           const MeshView::TransparentDraw& b) {
+            const float da = depth(a.center), db = depth(b.center);
+            return da != db ? da > db : a.object < b.object;
+        });
+        std::vector<MarniMeshDraw> draws;
+        draws.reserve(ordered.size());
+        for (const auto& item : ordered) draws.push_back(item.draw);
+        if (s_modernLit) Marni_DX()->SetModernLighting(s_lighting.frame, s_shadowAtlas);
+        const int vertices = s_modernLit ? s_modernVertices : s_meshVertices;
+        if (Marni_DX()->DrawMesh(vertices, view.indices, s_roomPassView,
+                               draws.data(), (int)draws.size())) return;
+        // A backend allocation/draw failure still leaves the complete clipped
+        // alpha geometry available through the same CPU reference as the room.
+    }
+
+    struct Object {
+        unsigned int id;
+        float center[3] = {};
+        double sum[3] = {};
+        std::vector<size_t> triangles;
+    };
+    std::map<unsigned int, Object> objects;
+    for (size_t i = 0; i < s_triangles.size(); ++i) {
+        const Triangle& tri = s_triangles[i];
+        const float opacity = s_materials[tri.material].opacity;
+        if (opacity <= 0 || opacity >= 1) continue;
+        if (!ModernCamera_Active() && (unsigned int)g_roomCameraId < 32 &&
+            (tri.hiddenCameras & (1u << g_roomCameraId))) continue;
+        if (ModernCamera_Enabled() && tri.shell) {
+            const Vertex* t = tri.v;
+            const float a[3] = {t[1].x-t[0].x,t[1].y-t[0].y,t[1].z-t[0].z};
+            const float b[3] = {t[2].x-t[0].x,t[2].y-t[0].y,t[2].z-t[0].z};
+            const float facing = (a[1]*b[2]-a[2]*b[1])*(camera.from[0]-t[0].x) +
+                                 (a[2]*b[0]-a[0]*b[2])*(camera.from[1]-t[0].y) +
+                                 (a[0]*b[1]-a[1]*b[0])*(camera.from[2]-t[0].z);
+            if (facing < 0) continue;
+        }
+        Object& object = objects[tri.object]; object.id = tri.object;
+        object.triangles.push_back(i);
+        for (const Vertex& v : tri.v) {
+            object.sum[0] += v.x; object.sum[1] += v.y; object.sum[2] += v.z;
+        }
+    }
+    std::vector<Object*> ordered;
+    for (auto& entry : objects) {
+        Object& object = entry.second;
+        for (int k=0;k<3;++k) object.center[k] = (float)(object.sum[k]/(object.triangles.size()*3));
+        ordered.push_back(&object);
+    }
+    std::stable_sort(ordered.begin(), ordered.end(), [&](const Object* a, const Object* b) {
+        const float da = depth(a->center), db = depth(b->center);
+        return da != db ? da > db : a->id < b->id;
+    });
+    const MarniMeshView& params = s_roomPassView;
+    for (const Object* object : ordered) for (size_t i : object->triangles) {
+        const Triangle& tri = s_triangles[i];
+        const Material& material = s_materials[tri.material];
+        Vertex source[3];
+        for (int k = 0; k < 3; ++k) { source[k] = tri.v[k]; source[k].a *= material.opacity; }
+        Vertex clipped[4];
+        const int count = ClipTriangleToNearPlane(source, camera, params.nearZ, clipped);
+        for (int fan = 1; fan+1 < count; ++fan) {
+            const Vertex* corners[3] = {&clipped[0], &clipped[fan], &clipped[fan+1]};
+            float vertices[30]; bool valid = true;
+            for (int k = 0; k < 3; ++k)
+                valid = Project(*corners[k], camera, params.scaleX, params.scaleY,
+                                params.centerX, params.centerY, params.focal,
+                                params.nearZ, vertices+k*10) && valid;
+            if (valid) Marni_DX()->DrawTriangles3D(vertices, 1, material.texture, material.sampler,
+                                                 MARNI_BLEND_ALPHA, false, s_modernLit);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Queries for the modern follow camera (ModernCamera.cpp).
 
 // True when this room has a usable mesh and the frame is not owned by a door,
 // menu or standalone screen.
+void Room3D_SetSourceView(bool on) { s_sourceView = on; }
+
+void Room3D_PreserveStairTextures(bool on) {
+    s_preserveStairTextures=on;
+    if(!on)ReleaseStairTextures(Marni_DX());
+}
+
 bool Room3D_MeshAvailable(void)
 {
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE)) != 0) return false;
+    if(plat_video_is_active() || !g_RdtPointer ||
+       (unsigned int)g_roomCameraId >= (unsigned int)g_RdtPointer->cameras_count)return false;
     return LoadRoomMesh() && Marni_DX() != NULL;
+}
+
+unsigned int Room3D_MeshFingerprint(void)
+{
+    return LoadRoomMesh() ? s_meshFingerprint : 0;
+}
+
+// Port-only: available during a door load, before the first gameplay frame.
+bool Room3D_FindWalkFloor(float x, float z, float referenceY, float* height)
+{
+    return LoadRoomMesh() && FindWalkFloor(x,z,referenceY,height);
+}
+
+// Port-only: prepare the room behind a walked stair on a worker thread.
+// `stage` is the 1-based file stage, as in the stair profiles. True when the
+// room is staged or being staged; false when it could not start yet.
+extern bool DisplayImage_PrefetchWebP(const char* sourcePath);
+bool Room3D_PrefetchRoom(unsigned int stage, unsigned int room, unsigned int variant, int entryCamera, const int* arrivalXZ, int arrivals)
+{
+    if (stage < 1 || stage > 7 || room >= 32 || variant > 1) return false;
+    const int fileStage = (int)stage - 1;
+    const int key = StageKey(fileStage, (int)room, (int)variant);
+    if (s_loaded && key == StageKey(s_loadedFileStage, s_loadedRoomId, s_loadedVariant)) return false;
+    if (s_staging.key == key) return true;
+    if (s_staging.worker.joinable()) {
+        if (!s_staging.done.load()) { s_staging.cancel = true; return false; }
+        s_staging.worker.join();
+    }
+    s_staging.result.reset();
+    s_staging.key = key; s_staging.done = false; s_staging.cancel = false;
+    try {
+        std::vector<int> points;
+        for (int i = 0; arrivalXZ && i < arrivals && i < 16; ++i) { points.push_back(arrivalXZ[i * 2]); points.push_back(arrivalXZ[i * 2 + 1]); }
+        s_staging.worker = std::thread([fileStage, room, variant, entryCamera, points]() {
+            std::unique_ptr<RoomParse> parse(new RoomParse());
+            const auto start = std::chrono::steady_clock::now();
+            // The arrival cameras' HD backgrounds are decoded twice on arrival
+            // (camera setup, room image); decode them here so both are free.
+            // A stair with a portal at each end can arrive under either camera.
+            unsigned int cameras = 0;
+            if (entryCamera >= 0 && entryCamera < 16) cameras |= 1u << entryCamera;
+            for (size_t i = 0; i + 1 < points.size(); i += 2) {
+                if (points[i] < 0 || points[i + 1] < 0 || s_staging.cancel.load()) continue;
+                const int camera = ArrivalCameraFromRdt(fileStage, (int)room, (int)variant, points[i], points[i + 1]);
+                if (camera >= 0 && camera < 16) cameras |= 1u << camera;
+            }
+            // The original cuts are pairwise, so the guess above can miss
+            // (the hall's gallery top lands under a 1F camera). A walked
+            // stair gives several arrival points; for those decode every
+            // camera of the room: one WebP each, kept in the remembered set.
+            if (points.size() >= 4) {
+                const int count = RdtCameraCount(fileStage, (int)room, (int)variant);
+                for (int camera = 0; camera < count && camera < 16; ++camera) cameras |= 1u << camera;
+            }
+            for (int camera = 0; camera < 16; ++camera) {
+                if (!(cameras & (1u << camera))) continue;
+                char background[sizeof(g_bgPathTemplate)];
+                memcpy(background, g_bgPathTemplate, sizeof(background));
+                background[sizeof(background) - 1] = '\0';
+                background[GAME_DATA_PATH_IDX(0x0b)] = g_hexCharTable[fileStage + 1];
+                background[GAME_DATA_PATH_IDX(0x0f)] = g_hexCharTable[fileStage + 1];
+                background[GAME_DATA_PATH_IDX(0x10)] = g_hexCharTable[room >> 4];
+                background[GAME_DATA_PATH_IDX(0x11)] = g_hexCharTable[room & 15];
+                background[GAME_DATA_PATH_IDX(0x12)] = g_hexCharTable[camera];
+                if (!s_staging.cancel.load()) DisplayImage_PrefetchWebP(background);
+                // ... and that camera's HD mask page (objspr/osp0SRRC.pak, with
+                // the 0-based stage digit load_room_bg_masks writes).
+                char mask[sizeof(g_maskPathTemplate)];
+                memcpy(mask, g_maskPathTemplate, sizeof(mask));
+                mask[sizeof(mask) - 1] = '\0';
+                mask[GAME_DATA_PATH_IDX(0x11)] = (char)(fileStage + (fileStage > 4 ? 0x2b : 0x30));
+                mask[GAME_DATA_PATH_IDX(0x12)] = (char)(room / 10 + 0x30);
+                mask[GAME_DATA_PATH_IDX(0x13)] = (char)(room % 10 + 0x30);
+                mask[GAME_DATA_PATH_IDX(0x14)] = (char)(camera + '0');
+                if (!s_staging.cancel.load()) DisplayImage_PrefetchWebP(mask);
+            }
+            const bool ok = ParseRoomFiles(fileStage, (int)room, (int)variant, parse.get(), &s_staging.cancel);
+            if (ok && !s_staging.cancel.load()) {
+                dbg_printf("[room3d] prefetched stage=%d room=%02X variant=%d in %.1f ms (%u triangles, %u textures)\n",
+                           fileStage + 1, (unsigned)room, (int)variant,
+                           std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count(),
+                           (unsigned)parse->triangles.size(), (unsigned)parse->textures.size());
+                s_staging.result = std::move(parse);
+            }
+            s_staging.done = true;
+        });
+    } catch (...) {
+        s_staging.key = -1;
+        dbg_printf("[room3d] prefetch thread unavailable\n");
+        return false;
+    }
+    dbg_printf("[room3d] prefetching stage=%d room=%02X variant=%d\n", fileStage + 1, (unsigned)room, (int)variant);
+    return true;
+}
+
+// Port-only: while the player climbs, upload the staged room's texture
+// previews and its vertex buffer on the render thread, one piece per call,
+// so the seam itself creates almost nothing on the GPU.
+void Room3D_StagePrepareGpu(void)
+{
+    MarniDX* dx = Marni_DX();
+    if (!dx || s_staging.key < 0 || !s_staging.done.load() || !s_staging.result) {
+        if (s_staging.worker.joinable() && s_staging.done.load() && !s_staging.result) return;
+        return;
+    }
+    if (s_staging.worker.joinable()) s_staging.worker.join();
+    RoomParse& parsed = *s_staging.result;
+    if (!parsed.ok) return;
+    if (parsed.gpuStep == 0) {
+        for (DecodedTextureJob& job : parsed.textures) {
+            if (job.handle) continue;
+            if (job.blockFormat) job.handle = dx->CreateTextureCompressed(job.blockWidth, job.blockHeight, job.blockFormat, job.blockMips, job.blocks.data(), (unsigned int)job.blocks.size());
+            else if (!job.decoded.rgba.empty()) job.handle = dx->CreateTextureMipmapped(job.decoded.width, job.decoded.height, job.decoded.rgba.data());
+        }
+        parsed.gpuStep = 1;
+        return;
+    }
+    if (parsed.gpuStep == 1) {
+        if (!parsed.litVertices.empty() && !parsed.litBuffer) {
+            parsed.litBuffer = dx->CreateMeshBuffer(parsed.litVertices.data(), (unsigned int)(parsed.litVertices.size() * sizeof(MarniMeshVertex)), false);
+            if (parsed.litBuffer) std::vector<MarniMeshVertex>().swap(parsed.litVertices);
+        }
+        // The bake's shadow atlas (25 MB) is the other upload the seam frame
+        // paid for; the room renderer takes this one instead.
+        if (parsed.bake && !parsed.bake->atlas.empty() && !parsed.atlasHandle)
+            parsed.atlasHandle = dx->CreateTexture(6 * ModernLight::ShadowSize, ModernLight::MaxLights * ModernLight::ShadowSize, 32, parsed.bake->atlas.data(), NULL, NULL);
+        parsed.gpuStep = 2;
+        dbg_printf("[room3d] staged room GPU resources ready\n");
+    }
+}
+
+// Port-only: the drawn door leaves' bounds (min x,y,z then max x,y,z), for
+// door triggers that cover the whole leaf. Index order is the builder's.
+int Room3D_DoorFootprintCount(void)
+{
+    return LoadRoomMesh() ? (int)s_doorBoxes.size() : 0;
+}
+bool Room3D_DoorFootprint(int index, float box[6])
+{
+    if (!box || index < 0 || !LoadRoomMesh() || (size_t)index >= s_doorBoxes.size()) return false;
+    for (int k = 0; k < 3; ++k) { box[k] = s_doorBoxes[index].min[k]; box[3 + k] = s_doorBoxes[index].max[k]; }
+    return true;
+}
+
+// Port-only validation of a linked stair landing's asset revision. Called
+// once on source-room entry, never in the camera or raycast hot path.
+bool Room3D_AssetMeshFingerprint(unsigned int stage, unsigned int room,
+                                unsigned int variant, unsigned int* result)
+{
+    if (!result || stage<1 || stage>7 || room>=32 || variant>1) return false;
+    char relative[128],resolved[520],normalized[520];
+    snprintf(relative,sizeof(relative),GAME_DATA_ROOT "Stage%X/room%X%02X%u.obj",
+             stage,stage,room,variant);
+    const char* path=ResolveAssetRoot(relative,resolved,sizeof(resolved));
+    path=plat_normalize_path(path,normalized,sizeof(normalized));
+    FILE* file=fopen(path,"rb");
+    if (!file) {
+        // No OBJ: a packed room carries its source's fingerprint.
+        std::string packedRequest=std::string(relative).substr(0,strlen(relative)-4)+".r1m";
+        char packedResolved[520],packedNormalized[520];
+        const char* packedPath=ResolveAssetRoot(packedRequest.c_str(),packedResolved,sizeof(packedResolved));
+        packedPath=plat_normalize_path(packedPath,packedNormalized,sizeof(packedNormalized));
+        return ReadPackedHeader(packedPath,result);
+    }
+    // Hashing a 25 MB hall mesh takes tens of milliseconds, and a stair
+    // profile asks for the current and every linked room on each room load.
+    // Remember each file's hash for the process by path and size.
+    struct Remembered { std::string path; long size; unsigned int hash; };
+    static std::vector<Remembered> remembered;
+    long size=-1;
+    if (fseek(file,0,SEEK_END)==0) { size=ftell(file); fseek(file,0,SEEK_SET); }
+    if (size>0) for (const Remembered& r:remembered) if (r.size==size && r.path==path) { fclose(file); *result=r.hash; return true; }
+    unsigned char bytes[4096];size_t count,total=0;unsigned int hash=2166136261u;
+    while ((count=fread(bytes,1,sizeof(bytes),file))!=0) {
+        total+=count;
+        for (size_t i=0;i<count;++i) hash=(hash^bytes[i])*16777619u;
+    }
+    bool valid=total!=0 && !ferror(file);fclose(file);
+    if (valid) { *result=hash; if (remembered.size()<64) remembered.push_back({path,(long)total,hash}); }
+    return valid;
 }
 
 // Distance along `dir` (unit) from `origin` to the nearest mesh triangle, or
 // `maxDistance` when nothing is hit first (two-sided Moller-Trumbore).
 // `which`: 0 = every triangle, 1 = the room shell only, 2 = props only.
+// The follow camera casts a few dozen rays a tick; a uniform grid over the
+// floor plan (s_rayGrid) walks only the cells the ray crosses, nearest first.
 float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistance,
                      int which)
 {
+    RayGrid& grid = s_rayGrid;
+    if (!grid.built) BuildRayGrid();
     float best = maxDistance;
-    for (size_t i = 0; i < s_triangles.size(); ++i) {
-        if (which == 1 && !s_triangles[i].shell) continue;
-        if (which == 2 && s_triangles[i].shell) continue;
-        const Vertex* v = s_triangles[i].v;
-        const float e1[3] = { v[1].x - v[0].x, v[1].y - v[0].y, v[1].z - v[0].z };
-        const float e2[3] = { v[2].x - v[0].x, v[2].y - v[0].y, v[2].z - v[0].z };
-        const float p[3] = { dir[1] * e2[2] - dir[2] * e2[1],
-                             dir[2] * e2[0] - dir[0] * e2[2],
-                             dir[0] * e2[1] - dir[1] * e2[0] };
-        const float det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
-        if (fabsf(det) < 1e-6f) continue;
-        const float inv = 1.0f / det;
-        const float t0[3] = { origin[0] - v[0].x, origin[1] - v[0].y, origin[2] - v[0].z };
-        const float u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) * inv;
-        if (u < 0.0f || u > 1.0f) continue;
-        const float q[3] = { t0[1] * e1[2] - t0[2] * e1[1],
-                             t0[2] * e1[0] - t0[0] * e1[2],
-                             t0[0] * e1[1] - t0[1] * e1[0] };
-        const float w = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) * inv;
-        if (w < 0.0f || u + w > 1.0f) continue;
-        const float t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
-        if (t > 1.0f && t < best) best = t;
+    if (grid.items.empty()) return best;
+
+    // The part of the ray inside the grid's XZ bounds.
+    const float bounds[2][2] = {
+        { grid.minX, grid.minX + grid.cell * grid.nx },
+        { grid.minZ, grid.minZ + grid.cell * grid.nz },
+    };
+    const float o[2] = { origin[0], origin[2] }, d[2] = { dir[0], dir[2] };
+    float enter = 0.0f, leave = maxDistance;
+    for (int axis = 0; axis < 2; ++axis) {
+        if (fabsf(d[axis]) < 1e-9f) {
+            if (o[axis] < bounds[axis][0] || o[axis] > bounds[axis][1]) return best;
+            continue;
+        }
+        float a = (bounds[axis][0] - o[axis]) / d[axis];
+        float b = (bounds[axis][1] - o[axis]) / d[axis];
+        if (a > b) { const float t = a; a = b; b = t; }
+        if (a > enter) enter = a;
+        if (b < leave) leave = b;
+    }
+    if (enter > leave) return best;
+
+    int cell[2], step[2];
+    float next[2], delta[2];
+    const int counts[2] = { grid.nx, grid.nz };
+    for (int axis = 0; axis < 2; ++axis) {
+        const float at = o[axis] + d[axis] * enter - bounds[axis][0];
+        cell[axis] = (int)floorf(at / grid.cell);
+        if (cell[axis] < 0) cell[axis] = 0;
+        if (cell[axis] >= counts[axis]) cell[axis] = counts[axis] - 1;
+        if (fabsf(d[axis]) < 1e-9f) {
+            step[axis] = 0;
+            next[axis] = delta[axis] = 1e30f;
+        } else {
+            step[axis] = d[axis] > 0.0f ? 1 : -1;
+            const float edge = bounds[axis][0] + (cell[axis] + (step[axis] > 0 ? 1 : 0)) * grid.cell;
+            next[axis] = (edge - o[axis]) / d[axis];
+            delta[axis] = grid.cell / fabsf(d[axis]);
+        }
+    }
+
+    ++grid.ray;
+    for (;;) {
+        const int c = cell[1] * grid.nx + cell[0];
+        for (unsigned int k = grid.start[c]; k < grid.start[c + 1]; ++k) {
+            const unsigned int i = grid.items[k];
+            if (grid.stamp[i] == grid.ray) continue;
+            grid.stamp[i] = grid.ray;
+            if (which == 1 && !s_triangles[i].shell) continue;
+            if (which == 2 && s_triangles[i].shell) continue;
+            if (which == 3 || which == 4) {
+                // Shell as drawn from the ray's far end: its faces look into
+                // the room and are culled from behind.
+                if (!s_triangles[i].shell) continue;
+                const auto* v = s_triangles[i].v;
+                const float ux = v[1].x - v[0].x, uy = v[1].y - v[0].y, uz = v[1].z - v[0].z;
+                const float wx = v[2].x - v[0].x, wy = v[2].y - v[0].y, wz = v[2].z - v[0].z;
+                const float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+                if (nx * dir[0] + ny * dir[1] + nz * dir[2] <= 0.0f) continue;
+                // 4: only those lying flat (landings, ledges).
+                if (which == 4 && ny * ny < 0.25f * (nx * nx + ny * ny + nz * nz)) continue;
+            }
+            float from[3] = { origin[0], origin[1], origin[2] };      // a surface with two heights: where it is now
+            for (const LiveLevel& level : s_levels) if (level.material == s_triangles[i].material) from[1] -= level.offset;
+            const float t = RayTriangle(from, dir, s_triangles[i].v);
+            if (t > 1.0f && t < best) best = t;
+        }
+        // Every hit nearer than this cell's far edge lies in a cell already
+        // walked: a triangle is listed in each cell its bounds touch.
+        const int axis = next[0] < next[1] ? 0 : 1;
+        if (best <= next[axis] || next[axis] > leave) break;
+        cell[axis] += step[axis];
+        if (cell[axis] < 0 || cell[axis] >= counts[axis]) break;
+        next[axis] += delta[axis];
     }
     return best;
 }
+
+// Port addition: tick once with gameplay, never with interpolated redraws or menus.
+void Room3D_LightingTick(){s_lightingTime+=1.0f/30.0f;if(s_lightingTime>3600)s_lightingTime-=3600;}
+
+// Port-only: models share the currently active physical room light rig.
+bool Room3D_ModernLightingActive(){return s_modernLit && s_lightingBuilt;}
+
+// Port-only readiness for visual QA; ordinary gameplay never waits on this.
+bool Room3D_TexturesReady(){return !s_textureTicket && !s_textureFailures;}

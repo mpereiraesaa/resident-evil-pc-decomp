@@ -1,99 +1,375 @@
 # Return-visit copy of ROOM1120.toml: stage 6 shares its collision and cameras exactly.
-# Mansion bedroom off the wardrobe: stained olive plaster over a chair rail,
-# pale tiles with dark green blotches, a big olive-canopied bed with red
-# drapes in an alcove at the south end (collision block 5 covers it; the
-# alcove's back wall is found from the floor line beside it in camera 1),
-# a second curtained bed against the west wall (block 6), the door south-west
-# beside the alcove, another in the north-west corner, dark wardrobes along
-# the east recesses. The alcove depth and the bed's size are read off one
-# camera and are approximate.
+# Wardrobe mirror bedroom (mansion-a, 2026-10-26): olive-stained decaying plaster over a pale
+# inlaid dado (the dressing room's lens chain), a cream marble floor with chains of olive-grey
+# stone circles and dark green quatrefoils, a dark ceiling at -5550; on the south side the big
+# standing mirror in its curtained canopy frame on a carved base (the original's live mirror plane
+# z 5700, x 4100..10000), a curtained four-post wardrobe against the west wall (block 6), a dark
+# curtained wardrobe on the east side, two radiators, doors south-west and north-west.
+#
+# Measured from RC1120/RC1121: the ceiling from the wall/ceiling corner in cam1 (-5520..-5630 on
+# two planes), the mirror frame (x 4089-10154, canopy top -4600) and its base (top ~-1250, front
+# ~6050) on their planes in cam1, the doors on their walls (south x 2120-4025 top -3700; west
+# z 14200-16500 top ~-3950 in cam0), the floor's period 1350 x 1800 and phase from the top-down
+# rectification of RC1120, the radiators on the west wall.
+# Adopted from Codex's private branch room3d/43-wardrobe-materials (credited): the source finding
+# that this is a curtained mirror assembly and wardrobe, not beds; the mirror plane and its
+# pediment mesh codex-wardrobe-mirror-pediment-v1; the west wardrobe's posts and tied drapes;
+# the plaster material r1120-plaster-decay-v3-candidate.
 room = "ROOM6120"
 title = "Wardrobe bedroom (return)"
 seed = 1800
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+compact_obj = true
+unpainted = ["glow"]
+
+[[exemplar]]        # walls: olive-stained decaying plaster (Codex, RC1120/1121)
+material = "plaster"
+texture = "r1120-plaster-decay-v3-candidate"
+tile = 2500
+gain = 0.62
+[[exemplar]]        # the dado: the inlaid lens chain in pale cream (r1120v2.py)
+material = "panel.lens"
+texture = "r1120-dado-lens-v2"
+tile = [1400, 2340]
+gain = 0.45
+[[exemplar]]        # the floor (r1120v2.py): quatrefoil centres at x 3870 + 1350k, z 9370 + 1800m
+material = "carpet.tile"
+texture = "r1120-floor-chain-v2"
+tile = 1350
+side = 1350
+uv_origin = [3195, 0, 8020]
+uv_axes = "xz"
+uv_period = [1350, 1800]
+gain = 0.6
+[[exemplar]]        # the ceiling: dark, nearly black
+material = "plaster.dark"
+texture = "stained-ceiling-grey"
+tile = 2400
+gain = 0.3
+[[exemplar]]        # dark wood: wardrobes, skirting, casings
+material = "wood"
+texture = "walnut-figured"
+tile = 1900
+gain = 0.35
+[[exemplar]]        # the mirror's olive-grey painted frame and canopy (RC1121)
+material = "wood.frame"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the mirror base's carved green front (RC1121)
+material = "panel.base"
+texture = "olive-damask"
+tile = 1400
+gain = 0.6
+[[exemplar]]        # red velvet drapes
+material = "velvet"
+texture = "velvet-crimson"
+tile = 1500
+gain = 0.4
+[[exemplar]]
+material = "mirror"
+texture = "tarnished-mirror"
+tile = 2000
+gain = 0.6
+[[exemplar]]        # brass rings and post bands
+material = "brass"
+texture = "brass-warm-4k"
+tile = 1200
+gain = 0.7
+[[exemplar]]        # radiators: painted cast iron
+material = "iron.radiator"
+texture = "stained-grey-plaster"
+tile = 800
+gain = 0.45
+[[exemplar]]
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = 2200
+gain = 0.65
 
 [shell]
 floor = 0
-ceiling = -4800
+ceiling = -5550
 floor_material = "carpet.tile"
 wall_material = "plaster"
 ceiling_material = "plaster.dark"
-chair_rail = true
-dado = 1200
-dado_material = "plaster.low"
-skirting = 180
+dado = 2200
+dado_material = "panel.lens"
+chair_rail = [[45, 35], [40, 60]]
+trim = "wood"
+skirting = 220
 cell = 700
 
 [materials]
-plaster = { color = [0.70, 0.66, 0.44], stains = 0.5 }
-"plaster.low" = [0.56, 0.54, 0.38]
-"plaster.dark" = [0.26, 0.26, 0.20]
-"carpet.tile" = { color = [0.62, 0.60, 0.42], motif = [0.20, 0.27, 0.18], tile = [1400, 1400] }
+plaster = [0.70, 0.66, 0.44]
+"panel.lens" = [0.66, 0.63, 0.50]
+"plaster.dark" = [0.10, 0.10, 0.08]
+"carpet.tile" = { color = [0.62, 0.60, 0.42], surface = [0.3, 0.0, 0.03, 0.0] }
 wood = [0.22, 0.10, 0.06]
-velvet = [0.46, 0.06, 0.07]
-linen = [0.40, 0.42, 0.16]
-hedge = [0.44, 0.46, 0.16]
+"wood.frame" = [0.40, 0.40, 0.30]
+"panel.base" = [0.40, 0.44, 0.30]
+velvet = [0.30, 0.05, 0.06]
+mirror = [0.30, 0.34, 0.30]
+brass = [0.60, 0.45, 0.20]
+"iron.radiator" = [0.40, 0.40, 0.34]
 door = [0.28, 0.12, 0.08]
+"glow.lamp" = { color = [1.0, 0.92, 0.70], surface = [0.4, 0.0, 0.0, 2.0] }
 
 [lighting]
 ambient = [0.17, 0.17, 0.12]
 
-[[zone]]
-box = [1870, 6156, 11646, 16420]
-[[zone]]            # bed alcove
-box = [4300, 3400, 11646, 6156]
-[[zone]]
-box = [11646, 6156, 12657, 7686]
-[[zone]]
-box = [11646, 14490, 12657, 16420]
+[[zone]]            # the room
+box = [1870, 6156, 12657, 16420]
+[[zone]]            # the mirror's recess (the live mirror plane z 5700 stands in it)
+box = [3980, 3400, 11646, 6156]
 
-[[door]]
-wall = "west"
-span = [14400, 16420]
-top = -3300
-material = "door"
-[[door]]
+[[door]]            # south wall, west of the mirror (RC1121: x 2120-4025, top -3700)
 wall = "south"
-span = [1870, 3800]
-top = -3250
+line = 6156
+span = [2150, 3950]
+top = -3700
 material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_thickness = 70
+[[door]]            # west wall in the north corner (RC1120)
+wall = "west"
+line = 1870
+span = [14300, 16250]
+top = -3950
+material = "door"
+art_picture = "door-walnut-4p-v4-dark"
+leaf_thickness = 70
 
-[[object]]          # big canopy bed in the south alcove
-kind = "canopy_bed"
-box = [4500, 3500, 10100, 5700]
-top = -900
-canopy = -4350
-[[object]]          # its olive canopy top over the red drapes
+# --- the standing mirror in its curtained canopy frame (south side) -----------------------------
+[[object]]          # the glass, on the original's mirror plane z 5700
 kind = "box"
-box = [4420, 3420, 10180, 5780]
-top = -4580
-bottom = -4330
-material = "hedge"
+box = [4300, 5690, 9900, 5710]
+top = -4400
+bottom = -1250
+material = "mirror"
 omit = []
-[[object]]          # curtained bed on the west wall (block 6)
-kind = "canopy_bed"
-box = [1870, 8377, 3796, 11946]
-top = -800
-canopy = -3300
-[[object]]          # wardrobe in the north-east recess
+[[object]]          # the carved base (RC1121: top ~-1250, front ~6050)
 kind = "box"
-box = [11646, 14490, 12657, 16420]
-top = -2600
-material = "wood"
-omit = ["bottom", "east", "north"]
-[[object]]          # low dark cabinet along the east wall
+box = [4100, 5700, 10100, 6050]
+top = -1250
+material = "panel.base"
+omit = []
+[[object]]          # its top board
 kind = "box"
-box = [11000, 7686, 11646, 14490]
-top = -900
+box = [4050, 5680, 10150, 6100]
+top = -1300
+bottom = -1250
+material = "wood.frame"
+omit = []
+[[object]]          # the frame's side boards round the glass
+kind = "box"
+box = [4100, 5650, 4300, 5760]
+top = -4450
+bottom = -1300
+material = "wood.frame"
+omit = []
+boxes = [[9900, 5650, 10100, 5760, -4450, -1300]]
+[[object]]          # the canopy over the front (RC1121: top -4600, x 4089-10154)
+kind = "box"
+box = [4000, 5650, 10200, 6300]
+top = -4620
+bottom = -4450
+material = "wood.frame"
+omit = []
+[[object]]          # its pediment (Codex's mesh)
+kind = "library_mesh"
+asset = "codex-wardrobe-mirror-pediment-v1"
+at = [7100, 5650]
+base = -4620
+height = 380
+origin = "back"
+facing = "north"
+material = "wood.frame"
+[[object]]          # the two front posts
+kind = "lathe"
+at = [4100, 6220]
+profile = [[70, 0], [80, -40], [55, -90], [50, -1500], [75, -1540], [75, -1600], [50, -1640], [45, -4450]]
+segments = 16
+material = "wood.frame"
+[[object]]
+kind = "lathe"
+at = [10100, 6220]
+profile = [[70, 0], [80, -40], [55, -90], [50, -1500], [75, -1540], [75, -1600], [50, -1640], [45, -4450]]
+segments = 16
+material = "wood.frame"
+[[object]]          # red drapes tied back to the posts (RC1121)
+kind = "drape"
+box = [4150, 6060, 5300, 6200]
+top = -4450
+bottom = 0
+folds = 7
+thickness = 20
+gather = { at = 0.62, to = 0.22, side = "min" }
+material = "velvet"
+[[object]]
+kind = "drape"
+box = [8900, 6060, 10050, 6200]
+top = -4450
+bottom = 0
+folds = 7
+thickness = 20
+gather = { at = 0.62, to = 0.22, side = "max" }
+material = "velvet"
+
+# --- the west four-post curtained wardrobe (block 6; posts at x ~3400-3800 in cam0) -------------
+[[object]]
+kind = "box"
+box = [1870, 8377, 3676, 11946]
+top = -4200
 material = "wood"
-omit = ["bottom", "east"]
+omit = []
+group = "solid_wardrobe_w"
+[[object]]          # its canopy
+kind = "box"
+box = [1810, 8317, 3856, 12006]
+top = -4500
+bottom = -4300
+material = "wood"
+omit = []
+[[object]]          # front posts with finials and brass bands (RC1120/1121)
+kind = "lathe"
+at = [3736, 8437]
+profile = [[60, 0], [70, -40], [50, -100], [45, -1280], [62, -1310], [62, -1360], [45, -1390], [42, -4300], [70, -4500], [85, -4560], [95, -4640], [70, -4740], [30, -4800], [0, -4810]]
+segments = 16
+material = "wood"
+[[object]]
+kind = "lathe"
+at = [3736, 11886]
+profile = [[60, 0], [70, -40], [50, -100], [45, -1280], [62, -1310], [62, -1360], [45, -1390], [42, -4300], [70, -4500], [85, -4560], [95, -4640], [70, -4740], [30, -4800], [0, -4810]]
+segments = 16
+material = "wood"
+[[object]]          # brass rings round the posts at -1330 (RC1121's shelf ring)
+kind = "lathe"
+at = [3736, 8437]
+profile = [[46, -1300], [110, -1305], [110, -1345], [46, -1350]]
+segments = 16
+material = "brass"
+[[object]]
+kind = "lathe"
+at = [3736, 11886]
+profile = [[46, -1300], [110, -1305], [110, -1345], [46, -1350]]
+segments = 16
+material = "brass"
+[[object]]          # red drapes tied back to the posts
+kind = "drape"
+box = [3800, 8497, 3980, 9620]
+top = -4300
+bottom = 0
+folds = 6
+gather = { at = 0.58, to = 0.22, side = "min" }
+material = "velvet"
+[[object]]
+kind = "drape"
+box = [3800, 10703, 3980, 11826]
+top = -4300
+bottom = 0
+folds = 6
+gather = { at = 0.58, to = 0.22, side = "max" }
+material = "velvet"
+
+# --- the east dark curtained wardrobe (block 2; top ~-2200 in cam0) -----------------------------
+[[object]]
+kind = "box"
+box = [11646, 7686, 12657, 14490]
+top = -2200
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [11600, 7640, 12657, 14540]
+top = -2300
+bottom = -2200
+material = "wood"
+omit = []
+[[object]]          # its red curtain front (RC1120 right)
+kind = "drape"
+box = [11480, 8000, 11630, 14200]
+top = -2200
+bottom = -60
+folds = 12
+thickness = 20
+material = "velvet"
+
+# --- radiators on the west wall: horizontal bars between end columns, on feet (RC1121 by the south door; RC1120 by the north door) ------------
+[[object]]
+kind = "box"
+box = [1890, 6410, 2010, 7190]
+top = -290
+bottom = -200
+material = "iron.radiator"
+omit = []
+boxes = [[1890, 6410, 2010, 7190, -440, -350],
+         [1890, 6410, 2010, 7190, -590, -500],
+         [1890, 6410, 2010, 7190, -740, -650],
+         [1890, 6410, 2010, 7190, -890, -800],
+         [1890, 6410, 2010, 7190, -1040, -950],
+         [1890, 6410, 2010, 7190, -1190, -1100],
+         [1890, 6410, 2010, 7190, -1340, -1250],
+         [1890, 6410, 2010, 7190, -1490, -1400],
+         [1880, 7190, 2030, 7250, -1500, -100],
+         [1880, 6350, 2030, 6410, -1500, -100],
+         [1910, 6450, 1990, 6510, -100, 0],
+         [1910, 7090, 1990, 7150, -100, 0]]
+[[object]]
+kind = "box"
+box = [1890, 13210, 2010, 14040]
+top = -290
+bottom = -200
+material = "iron.radiator"
+omit = []
+boxes = [[1890, 13210, 2010, 14040, -440, -350],
+         [1890, 13210, 2010, 14040, -590, -500],
+         [1890, 13210, 2010, 14040, -740, -650],
+         [1890, 13210, 2010, 14040, -890, -800],
+         [1890, 13210, 2010, 14040, -1040, -950],
+         [1890, 13210, 2010, 14040, -1190, -1100],
+         [1890, 13210, 2010, 14040, -1340, -1250],
+         [1890, 13210, 2010, 14040, -1490, -1400],
+         [1880, 14040, 2030, 14100, -1500, -100],
+         [1880, 13150, 2030, 13210, -1500, -100],
+         [1910, 13250, 1990, 13310, -100, 0],
+         [1910, 13940, 1990, 14000, -100, 0]]
+
+# --- the light: RC1120's warm pool on the floor at (8400, 9700) from a ceiling lamp. Camera 0
+# stands above the ceiling (y -9054): the lamp is hidden there. ---------------------------------
+[[object]]
+kind = "cylinder"
+group = "ceiling_lamp"
+at = [8400, 9700]
+radius = 180
+top = -5550
+bottom = -5450
+material = "brass"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [8400, 9700]
+radius = 120
+top = -5450
+bottom = -5430
+material = "glow.lamp"
+segments = 24
+group = "ceiling_lamp"
+
+[[hide]]
+camera = 0
+groups = ["ceiling_lamp"]
 
 [[light]]
-at = [6500, -3600, 11000]
-color = [1.0, 0.95, 0.75]
+at = [8400, -5300, 9700]
+color = [1.0, 0.92, 0.65]
 strength = 0.5
-reach = 7000
-[[light]]
-at = [7300, -3800, 5000]
+reach = 8000
+[[light]]           # fill in front of the mirror
+at = [7300, -3800, 7000]
 color = [1.0, 0.95, 0.75]
-strength = 0.35
+strength = 0.25
 reach = 5000

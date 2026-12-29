@@ -1,7 +1,7 @@
 """Check every installed .r1mesh against the same-engine refined OBJ export.
 
-Run after `export_entity_objs.py --mesh refined --refinement 3`. This catches
-wrong EMD names, TMD offsets, source hashes, element counts, truncated files,
+Run after `export_entity_objs.py --mesh refined`. This catches
+wrong EMD names, TMD offsets, element counts, truncated files,
 invalid indices, and non-finite vertices before testing in the game viewer.
 """
 
@@ -45,15 +45,13 @@ def source_metadata(path):
     return mesh_hash, [source_parts[index] for index in range(elements)]
 
 
-def replacement_metadata(path, expected_hash, original_parts):
+def replacement_metadata(path, original_parts):
     data = path.read_bytes()
     if len(data) < HEADER.size:
         raise ValueError("short header")
-    magic, mesh_hash, count = HEADER.unpack_from(data)
+    magic, _, count = HEADER.unpack_from(data)
     if magic != b"R1MESH01":
         raise ValueError("bad magic")
-    if mesh_hash != expected_hash:
-        raise ValueError(f"source hash {mesh_hash:08x} != {expected_hash:08x}")
     if count != len(original_parts):
         raise ValueError(f"element count {count} != {len(original_parts)}")
     offset = HEADER.size
@@ -111,8 +109,8 @@ def main():
             source = sources.get(path.stem)
             if source is None:
                 raise ValueError("matching refined OBJ not found")
-            mesh_hash, parts = source_metadata(source)
-            vertices, triangles = replacement_metadata(path, mesh_hash, parts)
+            _, parts = source_metadata(source)
+            vertices, triangles = replacement_metadata(path, parts)
             print(f"OK {path.name}: {vertices} vertices, {triangles} triangles")
         except (OSError, ValueError, struct.error) as exc:
             print(f"FAIL {path.name}: {exc}")

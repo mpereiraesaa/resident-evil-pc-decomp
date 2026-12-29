@@ -1,0 +1,84 @@
+{
+ "status": "installed (owner-lit, mansion-b)",
+ "room": "ROOM1140/ROOM1141",
+ "profile": "room3d/lighting/ROOM1140.toml",
+ "profile_sha256": "4b9fe536326361a5bf567dfef9e6bfa7a107b1255f6deae22f8ce50e6ad0b3c9",
+ "sources": 2,
+ "files": {
+  "build/room3d-playtest/mods/Stage1/room1140.lights": "7b29d69b859a1f80b8e9d0ebe68ceeb4326574e116653a2abc8fd992338ae786",
+  "build/room3d-playtest/mods/Stage1/room1140.lighting.json": "2fa1888cb8f657a9f5bac4c67f9d64775ca1d1c7b7516ee0cd046505ef6c55c3",
+  "build/room3d-playtest/mods/Stage1/room1141.lights": "7b29d69b859a1f80b8e9d0ebe68ceeb4326574e116653a2abc8fd992338ae786",
+  "build/room3d-playtest/mods/Stage1/room1141.lighting.json": "2fa1888cb8f657a9f5bac4c67f9d64775ca1d1c7b7516ee0cd046505ef6c55c3",
+  "build/room3d-playtest/lighting-cache/room-v1-d137f789-ddfa50a1.bin": "eae93d329d4fcc627513d792eb715a248c8b7927bf8482b27a8de6460cd9f77f"
+ },
+ "owner_obj_sha256": "0f9c62dc8931846d4aa5dca8159f0d95a0dd4cc8cff39e88268138a503498127",
+ "executable_sha256": "219fe70922771cb9bc5eb88df48240c5a1b9eb6a87d2240bcc5a7c960eb88684",
+ "native_review": {
+  "method": "lightreview.sh: check_modern_gameplay_runtime.py, modern camera, RE1_QA=1, fixed-view per camera inspected 4 s then captured, RE1_QA_WAIT_LIGHTING=1",
+  "chris": {
+   "commands": "14/14",
+   "final_presented": "p50 16.70 p95 17.55 p99 17.68 max 18.10, over25ms 0/121"
+  },
+  "jill": {
+   "commands": "14/14",
+   "final_presented": "p50 16.59 p95 17.74 p99 17.84 max 18.09, over25ms 0/121"
+  }
+ },
+ "camera_means_4x3_crop_chris": [
+  {
+   "camera": 0,
+   "native": [
+    33.4,
+    34.9,
+    30.1
+   ],
+   "original": [
+    40.1,
+    38.8,
+    31.0
+   ]
+  },
+  {
+   "camera": 1,
+   "native": [
+    33.7,
+    35.2,
+    30.4
+   ],
+   "original": [
+    39.0,
+    39.9,
+    31.5
+   ]
+  },
+  {
+   "camera": 2,
+   "native": [
+    38.1,
+    38.0,
+    32.0
+   ],
+   "original": [
+    38.4,
+    35.0,
+    25.5
+   ]
+  },
+  {
+   "camera": 3,
+   "native": [
+    40.1,
+    40.1,
+    34.2
+   ],
+   "original": [
+    49.9,
+    42.4,
+    34.7
+   ]
+  }
+ ],
+ "walks": "lit walks Chris and Jill ROOM1140 9/9 fixed and modern, ROOM6140 Jill 9/9, 0 findings, 0 void frames",
+ "review": "native Chris and Jill reviews of cameras 0-3 (t2) against the HD art: 0.82-1.10x in red/green, blue 0.96-1.29x; neutral grey-olive moonlight",
+ "limits": "no visible lamp; two high sky nodes and ambient only; the forest beyond the railings stays darker than the art's lit foliage"
+}

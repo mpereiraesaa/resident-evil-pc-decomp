@@ -3,6 +3,7 @@
 // Enemy IDs: 0 (standard zombie), 1 (naked zombie)
 #include "Zombie.h"
 #include "../../DebugPrint.h"
+#include "../ModernFxEffects.h"
 #include <cstdlib>
 
 // Forward declarations for cross-TU functions
@@ -2579,7 +2580,7 @@ void zombie_check_player_distance(void)
 static const unsigned short zombie_attack_data_tbl[12] = {
     0x0004, 0x0020, 0x0020,     // [0] facing player
     0x0004, 0x0055, 0x000C,     // [1] laying front
-    0x0233, 0x0041, 0xFFE0,     // [2] laying back
+    0x0221, 0x0029, 0xFFE0,     // [2] laying back
     0x0000, 0x0A0A, 0x090C      // [3]
 };
 // ---------------------------------------------------------------------------
@@ -2940,7 +2941,9 @@ static void zombie_vomiting(void)
             // world position: is_entity_in_switch_zone culled the sprite (no
             // FX) and effect_projectile_hit_check's 600-unit splash test never
             // came near the player (no damage).
+            ModernFxEffects_BeginSpit();     // port addition: drawn as particles
             Effect_CreateBillboard(0x20, 0, 0, &ENTITY->scaMatrixData.localMatrix, &vPos, 0);
+            ModernFxEffects_EndEvent();
         }
         Snd_em(7);
         // FALLS THROUGH into sub-state 1 in the original.

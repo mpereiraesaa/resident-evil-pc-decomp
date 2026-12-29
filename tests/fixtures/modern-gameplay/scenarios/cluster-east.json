@@ -1,0 +1,12 @@
+[
+  {"command": "control"},
+  {"command": "player 9486 0 12500 3072"},
+  {"command": "inspect", "after": 1, "current": true},
+  {"keys": [[38, 100, 14000]], "after": 0.2},
+  {"command": "inspect", "after": 15, "current": true},
+  {"command": "capture", "current": true},
+  {"command": "turn 2048", "current": true},
+  {"keys": [[38, 100, 14000]], "after": 0.2},
+  {"command": "inspect", "current": true, "after": 15},
+  {"command": "capture", "current": true}
+]

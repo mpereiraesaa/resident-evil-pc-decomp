@@ -9,6 +9,42 @@
 room = "ROOM1090"
 title = "1F east passage"
 seed = 1090
+# Trim (skirting, cornice, door frames) is dark wood in the art, but its
+# thin faces catch the wallpaper beside them when painted and the tint
+# then turned the rest pale: kept procedural dark. The damask tiles from
+# a clean square of cam2's south-passage wall (cam7's fisheye blurred it).
+unpainted = ["wood", "brass"]
+static_paint = true   # one texture per material: projected, the floor stepped in patches between cameras
+door_art = true
+static_gain = 1.6
+vertex_headroom = true
+door_light = 1.2
+[[exemplar]]
+material = "wallpaper"
+camera = 2
+at = [23649, -2678, 8790]
+side = 500          # half the old square: its motif repeated at twice the art's scale
+a = [24149, -2678, 8790]
+b = [23649, -3178, 8790]
+[[exemplar]]        # the wide warm walnut boards (build/texgen/library/red-floorboards-warm.png, cams 1-3's colours)
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 3200
+side = 1600
+grout = { width = 8, color = [20, 9, 4], every = 320, boards = true, tones = 0.15 }
+gain = 0.55
+[[exemplar]]        # the dark ceiling plaster
+material = "plaster"
+texture = "servant-plaster-mottled"
+tile = 3000
+side = 1500
+gain = 0.45
+[[exemplar]]        # the dark wood dado and skirting (build/texgen/library/mahogany.png)
+material = "panel.dado"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.55
 
 [shell]
 floor = 0
@@ -17,14 +53,21 @@ floor_material = "planks"
 wall_material = "wallpaper"
 ceiling_material = "plaster"
 skirting = 300
+cornice = 0          # the art has none; the paper runs to the ceiling
+dado = 1000          # dark panelled wood up to the paper (cams 0, 3)
+dado_material = "panel.dado"
+dado_panels = { width = 1200, gap = 120, depth = 25, bevel = 40, margin = 60 }
+chair_rail = [[40, 40]]
 cell = 700
 
 [materials]
 wallpaper = { color = [0.70, 0.68, 0.56], motif = [0.50, 0.49, 0.38], repeats = 5 }
 planks = [0.34, 0.16, 0.10]
 plaster = [0.42, 0.40, 0.33]
-wood = [0.26, 0.16, 0.10]
+wood = [0.12, 0.07, 0.04]
+brass = [0.06, 0.05, 0.04]   # lamp irons
 door = [0.28, 0.17, 0.10]
+"panel.dado" = [0.14, 0.08, 0.05]
 
 [lighting]
 ambient = [0.40, 0.39, 0.31]
@@ -72,15 +115,16 @@ span = [17200, 18600]
 top = -3400
 material = "door"
 
-[[painting]]        # cam5/cam4: pink sunset on the west end of the north passage
+[[painting]]        # pink sunset on the west end of the north passage (frame cast back from cam4)
 wall = "west"
-span = [11800, 14400]
-y = [-4100, -2300]
-[[painting]]        # cam2/cam0 far end: small painting on the south passage
-wall = "south"
-span = [18800, 21000]
-y = [-4000, -2600]
-
+span = [12900, 14320]
+y = [-3970, -1940]
+frame = "wood"
+group = "sunset"
+picture = "r1090-sunset"   # cam4 has no HD art: redrawn from its original 320x240 view (build/texgen/library)
+[[hide]]            # cam5 (top-down) draws the sunset 1500 further north than cam4: cam4 paints it
+camera = 5
+groups = ["sunset"]
 [[sconce]]          # cam4: right wall near
 wall = "north"
 at = [-3800, 15600]
@@ -112,17 +156,18 @@ candles = 1
 strength = 0.40
 reach = 3200
 
-# The landscape on the riser's west wall (block 2's east face): painting
-# entries take their wall from the widest zone, so it is a framed canvas box.
-[[object]]
-kind = "box"
-box = [14310, 9900, 14370, 12300]
-top = -4000
-bottom = -2200
-material = "wood"
-[[object]]
-kind = "box"
-box = [14370, 10000, 14400, 12200]
-top = -3900
-bottom = -2300
-material = "painting"
+# The landscape on the riser's west wall (x 14310, continuous with the
+# south passage's west end): leaning frame fitted on cam3's HD art, which
+# cam4 agrees with to ~400. Cam2 draws it ~1500 further south (this room's
+# cameras disagree; see the header), so cam2 is kept off it.
+[[painting]]
+wall = "west"
+line = 14310
+span = [7943, 10994]
+y = [-3008, -1532]
+lean = 125
+frame = "wood"
+group = "landscape"
+[[hide]]
+camera = 2
+groups = ["landscape"]

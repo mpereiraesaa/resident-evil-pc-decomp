@@ -1,0 +1,29 @@
+{
+  "scope": "Actual Win32 game validation of the native monotonic profile clock, not a ROOM1110 completion or moving-room performance gate",
+  "main_commit": "20a8011059a69dee2781c205d30de9f8ef7e25d4",
+  "installed_exe_sha256": "552b7826663d720bbffff78e9cf59f7268afe1718e898ddb419288cca1c321cb",
+  "previous_exe_sha256": "2615af6a38ca3b3f66eae8dd9ab2a59bd51a7b0f58dc6001230a2126e487fab9",
+  "installation": "Atomic replacement after verifying current-main build hash; previous bytes kept only in RAM during rollback window, then released",
+  "native_case": {
+    "fixture": "build/eagle-materials-current/built/room1110",
+    "actor": "chris",
+    "tag": "v4-clock-fixed-v4",
+    "manager_pid": 3731049,
+    "manager_start_ticks": 74157697,
+    "terminal_exit_code": 0,
+    "steps_completed": 23,
+    "steps_total": 23,
+    "elapsed_seconds": 102.68,
+    "mesh_sha256": "4730b7cec9e33098fbb3716a1c37c59f2a9c1114c040aa991ba74e8c6eb91dde",
+    "log_sha256_before_prune": "fd3da8b71968ab20a498cfc748c81975a2eb398a3547b7a84f05f77ce34be67b",
+    "completed_tick_rows": 95,
+    "stable_room_not_observed_rows": 36,
+    "stable_room_not_observed_samples": 1811,
+    "named_capture_observed_samples": 4,
+    "invalid_tick_reports": 0,
+    "retained_stable_room_not_observed_session_max_whole_tick_ms": 86.42,
+    "final_idle_profile": "60.1 fps, p50 16.65 ms, p95 18.78 ms, p99 19.35 ms, max 19.77 ms, over25ms 0/121"
+  },
+  "comparison": "The earlier same 23-step V4 component run on the old clock reported 1190 invalid samples. The new session reports zero. The genuine invalid/phase rejection code remains unchanged.",
+  "limits": "The not_observed class can still include QA transitions adjacent to captures. Its 86.42 ms session maximum is not a capture-free moving room maximum. This validates clock sampling; ROOM1110 full room, both actors and moving frame rate remain open."
+}

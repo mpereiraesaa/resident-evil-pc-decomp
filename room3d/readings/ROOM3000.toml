@@ -5,18 +5,132 @@
 # yard between trees at the far west end; the open garden north of the house
 # corner has beds either side of the paving and the arched iron gate in a
 # recess of the north wall. Open to the night sky. Approximate: the house is
-# a plain white block with a timber band (no roof or balcony); the levels
+# a white block with a clerestory band under its eaves (no roof or balcony); the levels
 # round the generator yard (block 9 may be steps) are taken as flat.
 room = "ROOM3000"
 title = "Courtyard garden"
 seed = 3000
+backdrop = []
+unpainted = ["sky"]
+# Materials first (build/qa-kit/GAME_GOAL.md): every surface is a library
+# material made for this courtyard from its art (cams 0, 1, 4, 6): crazy
+# paving of dark slate, small grey stone brick, the house's stained render.
+static_paint = true
+static_gain = 2.0
+[[exemplar]]        # crazy paving: big irregular dark slate slabs, wide soil joints (cams 0, 3, 4, 6)
+material = "rock.cobble"
+texture = "courtyard-flagstone"
+tile = 4800
+gain = 0.42
+[[exemplar]]        # the garden walls: small grey stone bricks, 150 courses (cams 1, 4, 5)
+material = "brick.stone"
+texture = "courtyard-brick"
+tile = [2720, 2400]
+gain = 0.48
+[[exemplar]]        # the mansion's back: pale render with grey-green damp blotches, run-off from the eaves (cams 0, 1, 6)
+material = "plaster.house"
+texture = "courtyard-render"
+tile = [5600, 5600]
+gain = 0.85
+texture_size = 4096
+[[exemplar]]
+material = "plaster.house.west"
+like = "plaster.house"
+[[exemplar]]        # the east face round the back door: big painted concrete blocks (cam 6)
+material = "plaster.house.east"
+texture = "courtyard-brick"
+tile = [6400, 6700]   # blocks some 800 x 420
+gain = 0.75
+[[exemplar]]        # the clerestory's panes: pale grey-green reeded glass (cams 0, 1)
+material = "glass.reeded"
+texture = "reeded-glass-pale"
+tile = 1000
+gain = 0.85
+texture_size = 1024
+[[exemplar]]        # the fence: pale galvanised steel (cam 1)
+material = "steel.fence"
+texture = "armour-steel"
+tile = 800
+gain = 0.7
+texture_size = 512
+[[exemplar]]        # the trees beyond the walls: rounded broadleaf crowns under the night sky
+material = "forest"  # (cams 1, 4, 5), texgen's canopy tiled under a wrapping crown line
+texture = "courtyard-treeline-v2"
+tile = [10000, 18000]
+[[exemplar]]        # the drop's lining: the garden brick, paler (cam 2)
+material = "brick.shaft"
+like = "brick.stone"
+[[exemplar]]        # the winch: dull copper (cam 2)
+material = "copper.machine"
+texture = "copper-plain"
+tile = 800
+gain = 0.7
+texture_size = 512
+[[exemplar]]        # the trees' trunks: smooth pale grey bark with small flakes (cam 2; texgen, recoloured)
+material = "wood.bark"
+texture = "courtyard-bark"
+tile = 900
+gain = 0.6
+contrast = 0.4     # the art's trunks are smooth: the flakes kept faint
+texture_size = 512
+[[exemplar]]        # the trees' crowns: lit yellow-green lobed leaves (cam 2)
+material = "leaves.tree"
+texture = "leaf-green-veined"
+tile = 600
+gain = 1.0
+texture_size = 1024
+[[exemplar]]        # the back door and its frame: dark mahogany planks (cam 6)
+material = "wood.door"
+texture = "mahogany"
+tile = 1600
+gain = 0.8
+texture_size = 1024
+[[exemplar]]        # the beds' and planters' soil
+material = "hedge"
+texture = "codex-greenhouse-soil-v1"
+tile = 900
+gain = 0.45
+texture_size = 1024
+[[exemplar]]        # the gate: honey-orange wood (cams 4, 5)
+material = "wood.gate"
+texture = "golden-walnut"
+tile = 1600
+gain = 1.0
+texture_size = 1024
+[[exemplar]]        # the bed rims: plain weathered planks (cams 4, 5)
+material = "wood.rim"
+texture = "oak-furniture"
+tile = 1200
+gain = 0.45
+texture_size = 1024
+[[exemplar]]        # the planting's leaves: veined green (cams 2, 4)
+material = "leaves"
+texture = "leaf-green-veined"   # the greenhouse's leaf veins in the art's deep cool green
+tile = 600
+gain = 0.75
+texture_size = 1024
+[[exemplar]]        # gate pillars, frames, kerb: pale weathered stone
+material = "stone"
+texture = "stained-grey-plaster"
+tile = 1600
+gain = 0.6
+texture_size = 1024
+[[exemplar]]
+material = "stone.light"
+like = "stone"
+[[exemplar]]        # the lift machinery's rusted drum (cam 2)
+material = "rust.generator"
+texture = "peeling-plaster-rust"
+tile = 1200
+texture_size = 1024
 
 [shell]
 floor = 0
 ceiling = -14000
+open_ceiling = true  # open to the night sky: no lid between the garden and the moon
 floor_material = "rock.cobble"
 wall_material = "forest"
-dado = 3000
+dado = 4500        # brick walls stand 4500 high in cameras 1, 3 and 4
 dado_material = "brick.stone"
 ceiling_material = "sky"
 skirting = 0
@@ -27,6 +141,8 @@ cell = 1200
 "rock.cobble" = { color = [0.26, 0.28, 0.27], tile = [1600, 1600] }
 "brick.stone" = { color = [0.40, 0.40, 0.34], rows = 6, per_row = 3, ivy = 0.35, stains = 0.4, tile = [2400, 1500] }
 "plaster.house" = [0.62, 0.64, 0.62]
+"plaster.house.west" = [0.62, 0.64, 0.62]
+"plaster.house.east" = [0.62, 0.64, 0.62]
 stone = [0.667, 0.696, 0.638]
 wood = [0.26, 0.14, 0.10]
 door = [0.34, 0.20, 0.12]
@@ -34,7 +150,9 @@ double_door = [0.30, 0.18, 0.10]
 panel = [0.22, 0.14, 0.09]
 "rust.generator" = [0.50, 0.20, 0.10]
 leaves = { color = [0.20, 0.30, 0.16] }
-"rock.dark" = { color = [0.17, 0.18, 0.17], tile = [2200, 2200] }
+"wood.rim" = [0.22, 0.14, 0.10]
+"stone.light" = [0.42, 0.42, 0.38]
+hedge = [0.05, 0.07, 0.04]         # the yard ground beyond the drop, in shadow
 
 [lighting]
 ambient = [0.14, 0.17, 0.16]
@@ -49,133 +167,455 @@ box = [20844, 9396, 30474, 28188]
 box = [18180, 21276, 20844, 28188]
 [[zone]]            # recess in the north wall for the gate
 box = [20700, 28188, 24900, 29500]
-[[zone]]            # generator yard at the west end, between trees (camera 2 hangs over x -306)
-box = [-1500, 6624, 5004, 15750]
+# The west end (camera 2 hangs over it at x -306, looking back east up the
+# walk): the paving runs on to a kerb of big slabs (x 3700-4400, as camera 2 shows it)
+# over a stone-lined drop (block 8) with the lift machinery in its south
+# half, between raised tree planters. Camera 2 sees the walk's cobbles beyond
+# the kerb, so the walk is open here (an earlier reading closed it with a
+# dark wall).
+[[zone]]            # south planter strip: the raised planter stands on all of it
+box = [-1500, 6624, 3700, 9396]     # but its east end, so it has no ground floor of
+open_floor = true                   # its own (a hidden floor read as walkable ground)
+[[zone]]            # the south strip's east end, beside the kerb
+box = [3700, 6624, 5004, 9396]
 floor_material = "hedge"
+open_sides = ["east"]   # the house's west face stands there (a wall here would coincide with it, Codex #371)
+[[zone]]            # north planter strip, likewise
+box = [-1500, 13212, 3700, 15750]
+open_floor = true
+[[zone]]
+box = [3700, 13212, 5004, 15750]
+floor_material = "hedge"
+[[zone]]            # beyond the drop
+box = [-1500, 9396, 1800, 13212]
+floor_material = "hedge"
+[[zone]]            # the drop
+box = [1800, 9396, 3700, 13212]
+open_floor = true
+depth = 6000
+shaft_material = "brick.shaft"
+[[zone]]            # kerb landing at the walk's end
+box = [3700, 9396, 5004, 13212]
 
 # The house: a white block standing just proud of the walk walls so the
 # brick dado does not show on it
 [[object]]
 kind = "box"
-box = [5004, 2232, 26498, 9416]
+box = [17800, 2232, 26498, 9416]
 top = -5600
 material = "plaster.house"
-omit = ["bottom"]
-[[object]]          # timber band under the eaves, east face
-kind = "box"
-box = [26498, 2232, 26560, 9478]
+omit = ["bottom", "east"]   # its east face is the block skin below, open for the back door
+[[object]]          # its west part, which camera 0 shows only as a dark strip at
+kind = "box"        # the edge of its frame (painted from the other cameras)
+box = [5004, 2232, 17800, 9416]
 top = -5600
-bottom = -4900
-material = "panel"
-[[object]]          # timber band under the eaves, north face
+material = "plaster.house.west"
+omit = ["bottom"]
+# Its east face is a skin of its own, painted from camera 6 only: camera 6
+# had painted a lighter strip onto the north face beside the corner, where
+# camera 0 (which paints the north face) loses to it.
+[[object]]          # south of the back door
+kind = "panel"
+corners = [[26500, 0, 2240], [26500, 0, 3110], [26500, -4900, 3110], [26500, -4900, 2240]]
+thickness = 80
+material = "plaster.house.east"
+edge_material = "plaster.house.east"
+[[object]]          # north of the back door
+kind = "panel"
+corners = [[26500, 0, 7390], [26500, 0, 9408], [26500, -4900, 9408], [26500, -4900, 7390]]
+thickness = 80
+material = "plaster.house.east"
+edge_material = "plaster.house.east"
+[[object]]          # over the back door
+kind = "panel"
+corners = [[26500, -3910, 3110], [26500, -3910, 7390], [26500, -4900, 7390], [26500, -4900, 3110]]
+thickness = 80
+material = "plaster.house.east"
+edge_material = "plaster.house.east"
+# The clerestory under the eaves (cams 0, 1): a thin dark rail, then pale
+# reeded glass between dark posts some 1600 apart, under a dark top beam.
+[[object]]          # the glazing, north and east faces
+kind = "box"
+box = [5004, 9416, 26498, 9440]
+top = -5520
+bottom = -4980
+material = "glass.reeded"
+omit = []
+boxes = [[26498, 2232, 26522, 9478, -5520, -4980]]
+[[object]]          # its dark frame: sill rails, top beams and the posts between the panes
 kind = "box"
 box = [5004, 9416, 26498, 9478]
-top = -5600
-bottom = -4900
-material = "panel"
+top = -4980
+bottom = -4880
+material = "wood.door"
+omit = []
+boxes = [[5004, 9416, 26498, 9478, -5600, -5520],
+         [26498, 2232, 26560, 9478, -4980, -4880],
+         [26498, 2232, 26560, 9478, -5600, -5520],
+         [5754, 9440, 5854, 9470, -5520, -4980],
+         [7354, 9440, 7454, 9470, -5520, -4980],
+         [8954, 9440, 9054, 9470, -5520, -4980],
+         [10554, 9440, 10654, 9470, -5520, -4980],
+         [12154, 9440, 12254, 9470, -5520, -4980],
+         [13754, 9440, 13854, 9470, -5520, -4980],
+         [15354, 9440, 15454, 9470, -5520, -4980],
+         [16954, 9440, 17054, 9470, -5520, -4980],
+         [18554, 9440, 18654, 9470, -5520, -4980],
+         [20154, 9440, 20254, 9470, -5520, -4980],
+         [21754, 9440, 21854, 9470, -5520, -4980],
+         [23354, 9440, 23454, 9470, -5520, -4980],
+         [24954, 9440, 25054, 9470, -5520, -4980],
+         [26522, 2982, 26552, 3082, -5520, -4980],
+         [26522, 4582, 26552, 4682, -5520, -4980],
+         [26522, 6182, 26552, 6282, -5520, -4980],
+         [26522, 7782, 26552, 7882, -5520, -4980]]
 
-[[door]]            # mansion back door in the house's east face
-wall = "west"
-span = [3200, 7300]
+[[door]]            # mansion back door in the house's east face: a double door of dark
+wall = "west"       # mahogany planks in a heavy dark frame (cam 6), its opening the gap
+span = [3110, 7390] # between the block skin's panels
 line = 26498
-top = -3800
-material = "double_door"
-frame = "stone"
-frame_depth = 200
-[[door]]            # arched iron gate to the water gate path, in its recess
-wall = "north"
+top = -3910
+material = "wood.door"
+leaf_recess = 300
+frame = "wood.door"
+frame_depth = 120
+frame_width = 220
+# The back door's face (cam 6): vertical planks, a meeting batten, two pull handles.
+[[object]]          # the meeting batten where the two leaves meet
+kind = "box"
+box = [26198, 5200, 26228, 5300]
+top = -3910
+bottom = 0
+material = "wood.door"
+omit = []
+[[object]]          # the plank grooves
+kind = "box"
+box = [26198, 3318, 26202, 3330]
+top = -3910
+bottom = 0
+material = "soot"
+omit = []
+boxes = [[26198, 3532, 26202, 3544, -3910, 0],
+         [26198, 3746, 26202, 3758, -3910, 0],
+         [26198, 3960, 26202, 3972, -3910, 0],
+         [26198, 4174, 26202, 4186, -3910, 0],
+         [26198, 4388, 26202, 4400, -3910, 0],
+         [26198, 4602, 26202, 4614, -3910, 0],
+         [26198, 4816, 26202, 4828, -3910, 0],
+         [26198, 5030, 26202, 5042, -3910, 0],
+         [26198, 5458, 26202, 5470, -3910, 0],
+         [26198, 5672, 26202, 5684, -3910, 0],
+         [26198, 5886, 26202, 5898, -3910, 0],
+         [26198, 6100, 26202, 6112, -3910, 0],
+         [26198, 6314, 26202, 6326, -3910, 0],
+         [26198, 6528, 26202, 6540, -3910, 0],
+         [26198, 6742, 26202, 6754, -3910, 0],
+         [26198, 6956, 26202, 6968, -3910, 0],
+         [26198, 7170, 26202, 7182, -3910, 0]]
+[[object]]          # the two pull handles either side of the batten
+kind = "box"
+box = [26228, 5065, 26268, 5095]
+top = -1850
+bottom = -1450
+material = "iron"
+omit = []
+boxes = [[26228, 5405, 26268, 5435, -1850, -1450]]
+[[door]]            # the opening of the gate to the water gate path, in its recess: the
+wall = "north"      # path beyond is dark (cams 4, 5), the gate itself stands in the reveal
 span = [21400, 24200]
 line = 29500
 top = -4200
-material = "door"
-frame = "stone"
-frame_depth = 300
-[[column]]          # white gate pillars
+material = "night"
+leaf_recess = 400
+frame = "brick.stone" # no casing: the gate stands straight between its pillars, brick either side
+frame_depth = 20
+frame_width = 40
+frame_cap = false
+[[object]]          # the gate: two honey-orange wooden leaves under one arch, round rods
+kind = "garden_gate" # above a mid rail, louvred slats below (cams 4, 5)
+wall = "north"
+span = [21400, 24200]
+plane = 29700
+shoulder = -3150
+crown = -4150
+mid = 0.48
+rods = 5
+slats = 5
+thickness = 80
+material = "wood.gate"
+[[column]]          # the gate pillars: square blue-grey concrete (cams 4, 5)
 at = [20980, 29220]
 top = -4700
 radius = 280
 square = true
 material = "stone"
+[[object]]          # its cap slab
+kind = "box"
+box = [20640, 28880, 21320, 29560]
+top = -4800
+bottom = -4700
+material = "stone"
+omit = []
+[[object]]          # its ball finial
+kind = "lathe"
+at = [20980, 29220]
+profile = [[0, -4800], [60, -4815], [57, -4821], [83, -4835], [106, -4854], [125, -4877], [139, -4903], [147, -4931], [150, -4960], [147, -4989], [139, -5017], [125, -5043], [106, -5066], [83, -5085], [57, -5099], [29, -5107], [0, -5110]]
+material = "stone"
+segments = 32
+[[object]]          # boarded plinth round its foot (cam 5: dark planks to about knee height)
+kind = "box"
+box = [20680, 28920, 21280, 29520]
+top = -1100
+material = "wood.rim"
+omit = ["bottom"]
 [[column]]
 at = [24620, 29220]
 top = -4700
 radius = 280
 square = true
 material = "stone"
+[[object]]          # its cap slab
+kind = "box"
+box = [24280, 28880, 24960, 29560]
+top = -4800
+bottom = -4700
+material = "stone"
+omit = []
+[[object]]          # its ball finial
+kind = "lathe"
+at = [24620, 29220]
+profile = [[0, -4800], [60, -4815], [57, -4821], [83, -4835], [106, -4854], [125, -4877], [139, -4903], [147, -4931], [150, -4960], [147, -4989], [139, -5017], [125, -5043], [106, -5066], [83, -5085], [57, -5099], [29, -5107], [0, -5110]]
+material = "stone"
+segments = 32
+[[object]]          # boarded plinth round its foot (cam 5: dark planks to about knee height)
+kind = "box"
+box = [24320, 28920, 24920, 29520]
+top = -1100
+material = "wood.rim"
+omit = ["bottom"]
 
-# Hedge beds (flags-512 blocks) as low planters
+# Hedge beds (flags-512 blocks): a slatted wooden rim with leaves above it
 [[object]]          # block 1, east of the garden paving
 kind = "box"
 box = [28044, 12546, 30474, 21546]
-top = -900
-material = "leaves"
+top = -450
+material = "wood.rim"
 omit = ["bottom"]
+[[object]]          # its soil, a little below the rim
+kind = "box"
+box = [28104, 12606, 30414, 21486]
+top = -470
+bottom = -450
+material = "hedge"
+omit = ["bottom"]
+[[object]]          # planted thick with lance-leaved shrubs (cams 4, 5: leaves some 700 over the rim)
+kind = "planting"
+box = [28044, 12546, 30474, 21546]
+base = -470
+spacing = 480
+height = 720
+spread = 420
+width = 120
+leaves = 6
+material = "leaves"
 [[object]]          # block 4's east end, west of the garden paving
 kind = "box"
 box = [20844, 13212, 23310, 21546]
-top = -900
-material = "leaves"
+top = -450
+material = "wood.rim"
 omit = ["bottom"]
+[[object]]          # its soil, a little below the rim
+kind = "box"
+box = [20904, 13272, 23250, 21486]
+top = -470
+bottom = -450
+material = "hedge"
+omit = ["bottom"]
+[[object]]          # planted thick with lance-leaved shrubs (cams 4, 5: leaves some 700 over the rim)
+kind = "planting"
+box = [20844, 13212, 23310, 21546]
+base = -470
+margin = 330        # against the garden's west wall: the leaves stay clear of it
+spacing = 480
+height = 720
+spread = 420
+width = 120
+leaves = 6
+material = "leaves"
 [[object]]          # block 3, in front of the gate
 kind = "box"
 box = [20844, 23724, 28602, 26478]
-top = -900
-material = "leaves"
+top = -450
+material = "wood.rim"
 omit = ["bottom"]
+[[object]]          # its soil, a little below the rim
+kind = "box"
+box = [20904, 23784, 28542, 26418]
+top = -470
+bottom = -450
+material = "hedge"
+omit = ["bottom"]
+[[object]]          # planted thick with lance-leaved shrubs (cams 4, 5: leaves some 700 over the rim)
+kind = "planting"
+box = [20844, 23724, 28602, 26478]
+base = -470
+spacing = 480
+height = 720
+spread = 420
+width = 120
+leaves = 6
+material = "leaves"
 [[object]]          # along the foot of the west walk's north wall
 kind = "box"
 box = [5004, 12300, 20844, 13212]
-top = -800
-material = "leaves"
+top = -450
+material = "wood.rim"
 omit = ["bottom"]
+[[object]]          # its soil, a little below the rim
+kind = "box"
+box = [5064, 12360, 20784, 13152]
+top = -470
+bottom = -450
+material = "hedge"
+omit = ["bottom"]
+[[object]]          # planted thick with lance-leaved shrubs (cams 4, 5: leaves some 700 over the rim)
+kind = "planting"
+box = [5004, 12300, 20844, 13212]
+base = -470
+margin = 330        # a narrow bed against the wall: the leaves stay clear of it
+spacing = 480
+height = 720
+spread = 420
+width = 120
+leaves = 6
+material = "leaves"
 
-# Generator yard: the red generator on the paving, trees either side on grass
+# The wire fence along the garden walls' tops (cams 0, 1, 4, 6: thin pale posts
+# with taut strands, the trees beyond).
 [[object]]
-kind = "cylinder"
-at = [2900, 10000]
-radius = 800
-top = -1500
-bottom = 0
-material = "rust.generator"
-segments = 14
-hoops = [-300, -700, -1100]
-[[object]]          # dark stone wall closing the yard's east side behind the generator,
-kind = "box"        # brick at its foot (camera 2); camera 1 sees it as the walk's dark far end
-box = [5004, 9396, 5400, 13212]
-top = -7000
-bottom = -1800
-material = "rock.dark"
+kind = "wire_fence"
+path = [[26478, 2272], [30434, 2272], [30434, 28148], [24900, 28148]]   # 40 in from the wall faces
+top = -4500
+height = 650
+spacing = 1300
+strands = 3
+material = "steel.fence"
+[[object]]
+kind = "wire_fence"
+path = [[20700, 28148], [18220, 28148], [18220, 21316], [20884, 21316]]   # round the north walk's end
+top = -4500
+height = 650
+spacing = 1300
+strands = 3
+material = "steel.fence"
+[[object]]
+kind = "wire_fence"
+path = [[20884, 21316], [20884, 13172], [5004, 13172]]   # down the garden's west wall and along the west walk
+top = -4500
+height = 650
+spacing = 1300
+strands = 3
+material = "steel.fence"
+
+# Lift machinery: a drum standing up out of the drop against its south side,
+# its top 900 over the walk (cameras 1 and 2 put it at x 3450, z 9850).
+[[object]]          # the winch (cam 2): a copper drum between broad flanges on a stack of
+kind = "lathe"      # smaller pulleys, standing up out of the drop on its axle
+at = [3050, 10050]  # clear of the drop's east and south walls
+profile = [[300, 6000], [300, 2300], [220, 2280], [220, 1600], [560, 1580], [560, 1480], [420, 1460], [420, 740],
+           [600, 720], [600, 610], [380, 590], [380, 80], [540, 60], [540, -40], [120, -60], [0, -100]]   # its top just under the walk, as cam 2
+material = "copper.machine"
+segments = 28
+[[object]]          # its two small pulleys on the shaft wall beside it (cam 2)
+kind = "lathe"
+at = [2650, 9700]
+profile = [[60, 1400], [260, 1380], [260, 1280], [90, 1260], [90, 1140], [260, 1120], [260, 1020], [0, 1000]]
+material = "copper.machine"
+segments = 20
+[[object]]          # the winch's dark iron frame against the drop's south wall
+kind = "box"
+box = [2650, 9396, 4050, 9520]
+top = -200
+bottom = 6000
+material = "iron"
+[[object]]          # the kerb: a course of big pale slabs
+kind = "box"
+box = [3700, 9396, 4400, 13212]
+top = -150
+material = "stone.light"
+# Raised planters either side of the drop, brick rims round leaves
 [[object]]
 kind = "box"
-box = [5004, 9396, 5400, 13212]
-top = -1800
+box = [-1500, 13212, 3700, 15750]
+top = -500
 material = "brick.stone"
+omit = ["bottom"]
+[[object]]          # its soil
+kind = "box"
+box = [-1300, 13412, 3500, 15750]
+top = -520
+bottom = -500
+material = "hedge"
+omit = ["bottom"]
+[[object]]          # ground cover of broad leaves round the tree (cam 2)
+kind = "planting"
+box = [-1300, 13412, 3500, 15750]
+base = -520
+spacing = 520
+height = 650
+spread = 450
+width = 130
+leaves = 6
+material = "leaves"
 [[object]]
 kind = "box"
-box = [1900, 8700, 3900, 11300]
-top = -250
-material = "stone"
+box = [-1500, 6624, 3700, 9396]
+top = -500
+material = "brick.stone"
 omit = ["bottom"]
-[[object]]
-kind = "plant"
-at = [2100, 14300]
-height = 3200
-spread = 2300
-pot_radius = 260
-pot_height = 1300
-clumps = 8
+[[object]]          # its soil
+kind = "box"
+box = [-1300, 6624, 3500, 9196]
+top = -520
+bottom = -500
+material = "hedge"
+omit = ["bottom"]
+[[object]]          # ground cover of broad leaves round the tree (cam 2)
+kind = "planting"
+box = [-1300, 6624, 3500, 9196]
+base = -520
+spacing = 520
+height = 650
+spread = 450
+width = 130
+leaves = 6
 material = "leaves"
-pot = "wood"
-[[object]]
-kind = "plant"
-at = [2700, 7300]
-height = 3200
-spread = 2300
-pot_radius = 260
-pot_height = 1300
-clumps = 8
-material = "leaves"
-pot = "wood"
+[[object]]          # a garden tree: a smooth pale trunk leaning out over the planter, a crown
+kind = "tree"       # of lobed leaves high over the walk's end (cam 2)
+at = [2500, 13700]   # its foot by the planter's inner edge, where cam 2's trunk meets the soil
+base = -520
+height = 3600
+radius = 160
+lean = [0.0, 1.0]
+tilt = 4
+crown = [2600, 2400]   # cam 2: the leaves hang from about -3200 to -5800 round the trunk
+leaves = 520
+leaf_length = 330   # few big leaves: the room stays well under the loader's 200k triangles
+bark = "wood.bark"
+material = "leaves.tree"
+[[object]]          # a garden tree: a smooth pale trunk leaning out over the planter, a crown
+kind = "tree"       # of lobed leaves high over the walk's end (cam 2)
+at = [2500, 8300]   # its foot by the planter's inner edge, where cam 2's trunk meets the soil
+base = -520
+height = 3600
+radius = 160
+lean = [0.0, -1.0]
+tilt = 4
+crown = [2600, 2400]   # cam 2: the leaves hang from about -3200 to -5800 round the trunk
+leaves = 520
+leaf_length = 330   # few big leaves: the room stays well under the loader's 200k triangles
+bark = "wood.bark"
+material = "leaves.tree"
 
 [[light]]
 at = [28000, -3000, 5000]

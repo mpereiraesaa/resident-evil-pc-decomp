@@ -1,0 +1,45 @@
+# Guardhouse Room 001: the shaded desk lamp supplies the warm bedroom pool.
+# The corridor has no visible fitting; its weak fill represents spill from
+# the adjacent lit space. The curtained window looks into the night.
+inherit = "_MANSION"
+source = "ROOM4010"
+ambient = [0.062, 0.053, 0.038]
+exposure = 1.45
+fog = [0.000001, 0.028, 0.023, 0.016, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+# Relocate the reading's diffuse helper into the corridor. It does not
+# represent a visible bulb and must remain much dimmer than the desk lamp.
+offset = [3600, 0, -2200]
+color = [1.0, 0.92, 0.72]
+intensity = 0.6
+range = 5500
+radius = 150
+flicker = 0.0
+
+[override."object.10"]
+# The inherited bulb centre is inside the solid brass stem. This small
+# aperture shift puts it beneath the shade and clears the stem in ray tests.
+offset = [-60, 160, 0]
+color = [1.0, 0.80, 0.53]
+intensity = 2.5
+range = 8000
+radius = 70
+flicker = 0.0
+
+[override."window.0"]
+enabled = false
+
+[[light]]
+# Broad warm return from the desk lamp against the timber bedroom.
+ref = "desk.lamp.bounce"
+kind = "bounce"
+at = [8000, -2700, 11500]
+color = [1.0, 0.70, 0.38]
+intensity = 0.7
+range = 8500
+radius = 300
+flicker = 0.0

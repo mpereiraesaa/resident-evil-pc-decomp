@@ -7,6 +7,42 @@
 room = "ROOM7090"
 title = "2F bedroom (return)"
 seed = 2090
+static_paint = true   # one texture per material: projected, the beds were boxes painted with every view
+door_art = true
+static_gain = 1.6
+static_brightness = { "plaster" = 2.3 }
+vertex_headroom = true
+door_light = 0.9
+unpainted = ["shade", "brass"]
+[[exemplar]]          # the dark boards (build/texgen/library/dark-floorboards-warm.png)
+material = "planks"
+texture = "dark-floorboards-warm"
+tile = 2400
+side = 1200
+gain = 0.6
+[[exemplar]]          # the beds' and cabinet's dark polished wood (build/texgen/library/mahogany.png)
+material = "wood"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.45
+[[exemplar]]          # the mattresses and pillows: pale linen
+material = "linen"
+texture = "linen-twill-pale"
+tile = 900
+side = 450
+gain = 0.75
+[[exemplar]]          # the sheets: cream linen with brown stripes (cams 0, 1)
+material = "linen.sheet"
+texture = "sheet-cream-stripe"   # cream with wavy brown stripes (build/texgen/library, drawn)
+tile = 1200
+side = 600
+[[exemplar]]          # the ceiling
+material = "plaster.dark"
+texture = "stained-ceiling-grey"
+tile = 3000
+side = 1500
+gain = 0.35
 
 [shell]
 floor = 0
@@ -24,6 +60,11 @@ planks = [0.28, 0.16, 0.10]
 wood = [0.20, 0.11, 0.07]
 door = [0.22, 0.13, 0.08]
 linen = [0.66, 0.60, 0.58]
+"linen.sheet" = [0.80, 0.74, 0.62]
+shade = [0.92, 0.90, 0.84]
+brass = [0.12, 0.10, 0.09]
+porcelain = [0.80, 0.78, 0.72]
+iron = [0.05, 0.05, 0.05]
 "carpet.spread" = { color = [0.74, 0.70, 0.66], motif = [0.66, 0.42, 0.40], tile = [1200, 1200] }
 "carpet.rug" = { color = [0.46, 0.18, 0.10], motif = [0.70, 0.50, 0.28] }
 books = [0.40, 0.36, 0.32]
@@ -31,8 +72,19 @@ books = [0.40, 0.36, 0.32]
 [lighting]
 ambient = [0.15, 0.15, 0.14]
 
+# The art's west and north walls stand behind the collision: the cabinet's
+# top corners, triangulated from cameras 0 and 2, run x 1730-4000 and back
+# to z 10050, and the west wall's floor line in camera 0 lies at x ~1650.
 [[zone]]
-box = [2344, 1998, 9648, 10278]
+box = [1720, 1998, 9648, 10050]
+wall_groups = { north = "wall_north", west = "wall_west" }
+
+# Cameras 0 and 1 paint the north and west walls: camera 2's close view of
+# them, lit
+# by the lamp's cone, interleaved with theirs in a dark staircase.
+[[hide]]
+camera = 2
+groups = ["wall_north", "wall_west"]
 
 [[door]]
 wall = "east"
@@ -40,84 +92,95 @@ span = [7000, 8300]
 top = -3300
 material = "door"
 
-# beds (collision blocks 7 and 5): spread over a wooden base, boards at both ends
+# Wooden single beds (collision blocks 7 and 5): headboards against the south
+# wall, a loose sheet over each (cams 0, 1).
 [[object]]
-kind = "box"
-box = [3474, 2100, 5094, 5948]
-top = -650
-material = "carpet.spread"
-omit = ["bottom"]
+kind = "bed"
+style = "wooden"
+box = [3474, 1998, 5094, 6048]
+head = "south"
+top = -620
+sheet = 260
+sheet_material = "linen.sheet"
 [[object]]
-kind = "box"
-box = [3474, 1998, 5094, 2100]
-top = -1200
-material = "wood"
-[[object]]
-kind = "box"
-box = [3474, 5948, 5094, 6048]
-top = -950
-material = "wood"
-[[object]]
-kind = "box"
-box = [6390, 2100, 8154, 5966]
-top = -650
-material = "carpet.spread"
-omit = ["bottom"]
-[[object]]
-kind = "box"
-box = [6390, 1998, 8154, 2100]
-top = -1200
-material = "wood"
-[[object]]
-kind = "box"
-box = [6390, 5966, 8154, 6066]
-top = -950
-material = "wood"
+kind = "bed"
+style = "wooden"
+box = [6390, 1998, 8154, 6066]
+head = "south"
+top = -620
+sheet = 260
+sheet_material = "linen.sheet"
 [[object]]          # nightstand between the beds (block 6)
 kind = "box"
 box = [5300, 1998, 6200, 2394]
 top = -700
 material = "wood"
 omit = ["bottom", "south"]
-[[object]]          # glass-fronted cabinet on the north wall (block 3)
+[[object]]          # glass-fronted cabinet in the north-west corner (triangulated)
 kind = "bookcase"
-box = [2344, 9100, 4250, 10278]
-top = -2600
+style = "curio"     # glass doors over open shelves with a few dark boxes and a bowl (cams 0, 2)
+box = [1720, 9300, 4000, 10050]
+top = -2530
 front = "south"
+shelves = [900, 1700]
+pieces = [[1, 0.3, "bowl"], [2, 0.7, "bowl"], [0, 0.5, "vase"]]
+material = "wood"
 [[object]]
 kind = "rug"
 box = [8450, 6750, 9500, 8450]
 material = "carpet.rug"
 
-# pictures on the west wall (camera 1) and the round mirror (camera 0)
+# Pictures on the west wall where camera 1 shows them, the oval mirror
+# where camera 0 does (both measured on the art's wall plane, x 1720).
 [[painting]]
 wall = "west"
-span = [2750, 3400]
-y = [-3500, -2950]
+span = [2140, 3100]
+y = [-3560, -2850]
+frame = "wood"
+art_camera = 1
 [[painting]]
 wall = "west"
-span = [2900, 3550]
-y = [-2600, -2150]
+span = [2150, 3090]
+y = [-2450, -1990]
+frame = "wood"
+art_camera = 1
 [[painting]]
 wall = "west"
-span = [3700, 5300]
-y = [-3400, -2000]
+span = [3190, 5170]
+y = [-3580, -2010]
+frame = "wood"
+art_camera = 1
 [[painting]]
 wall = "west"
-span = [6850, 7550]
-y = [-3150, -2450]
+span = [7180, 8080]
+y = [-3240, -2120]
 material = "mirror"
 frame = "wood"
+oval = true         # a round mirror in a dark frame (cam0)
+art = false
 
-[[sconce]]
+# Wall lamps (glass shades on round plates): over the cabinet on the north
+# wall (triangulated from cameras 0 and 2) and over the beds on the south wall.
+[[wall_lamp]]
+style = "bell"    # a frosted bell on a black iron arm and round plate (cams 0-2)
 wall = "north"
-at = [-3300, 3060]
-candles = 1
+at = [-3650, 3440]
 strength = 0.5
 reach = 4000
-[[sconce]]
+[[wall_lamp]]
+style = "bell"
 wall = "south"
-at = [-3300, 5700]
-candles = 1
+at = [-3700, 5520]
 strength = 0.5
 reach = 4000
+
+# Unseen plaster: a clean square of the damask on the south wall in camera
+# 1 (the automatic square cut from the west wall held a picture frame,
+# tiled across every unseen wall).
+[[exemplar]]
+material = "plaster"
+camera = 1
+at = [3600, -2800, 2008]
+a = [2900, -2800, 2008]
+b = [3600, -3500, 2008]
+side = 700

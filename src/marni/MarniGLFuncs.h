@@ -15,13 +15,19 @@
 #define RE1_GL_FUNCS(X)                                                        \
     X(PFNGLGETSTRINGPROC,              glGetString)                            \
     X(PFNGLGETINTEGERVPROC,            glGetIntegerv)                          \
+    X(PFNGLFENCESYNCPROC,              glFenceSync)                            \
+    X(PFNGLCLIENTWAITSYNCPROC,         glClientWaitSync)                       \
+    X(PFNGLDELETESYNCPROC,             glDeleteSync)                           \
     X(PFNGLGETERRORPROC,               glGetError)                             \
     X(PFNGLCLEARCOLORPROC,             glClearColor)                           \
+    X(PFNGLCLEARBUFFERFVPROC,          glClearBufferfv)                        \
     X(PFNGLCLEARPROC,                  glClear)                                \
     X(PFNGLVIEWPORTPROC,               glViewport)                             \
     X(PFNGLSCISSORPROC,                glScissor)                              \
     X(PFNGLENABLEPROC,                 glEnable)                               \
     X(PFNGLDISABLEPROC,                glDisable)                              \
+    X(PFNGLFRONTFACEPROC, glFrontFace) \
+    X(PFNGLCULLFACEPROC, glCullFace) \
     X(PFNGLDEPTHFUNCPROC,              glDepthFunc)                            \
     X(PFNGLDEPTHMASKPROC,              glDepthMask)                            \
     X(PFNGLBLENDFUNCPROC,              glBlendFunc)                            \
@@ -44,10 +50,15 @@
     X(PFNGLGETATTRIBLOCATIONPROC,      glGetAttribLocation)                    \
     X(PFNGLGETUNIFORMLOCATIONPROC,     glGetUniformLocation)                   \
     X(PFNGLUNIFORMMATRIX4FVPROC,       glUniformMatrix4fv)                     \
+    X(PFNGLUNIFORM4FVPROC, glUniform4fv) \
+    X(PFNGLDRAWELEMENTSPROC, glDrawElements) \
     X(PFNGLUNIFORM1IPROC,              glUniform1i)                            \
     X(PFNGLGENVERTEXARRAYSPROC,        glGenVertexArrays)                      \
     X(PFNGLBINDVERTEXARRAYPROC,        glBindVertexArray)                      \
     X(PFNGLDELETEVERTEXARRAYSPROC,     glDeleteVertexArrays)                   \
+    X(PFNGLBINDBUFFERBASEPROC,         glBindBufferBase)                       \
+    X(PFNGLGETUNIFORMBLOCKINDEXPROC,   glGetUniformBlockIndex)                 \
+    X(PFNGLUNIFORMBLOCKBINDINGPROC,    glUniformBlockBinding)                  \
     X(PFNGLGENBUFFERSPROC,             glGenBuffers)                           \
     X(PFNGLBINDBUFFERPROC,             glBindBuffer)                           \
     X(PFNGLBUFFERDATAPROC,             glBufferData)                           \
@@ -57,7 +68,15 @@
     X(PFNGLENABLEVERTEXATTRIBARRAYPROC, glEnableVertexAttribArray)             \
     X(PFNGLGENTEXTURESPROC,            glGenTextures)                          \
     X(PFNGLBINDTEXTUREPROC,            glBindTexture)                          \
+    X(PFNGLGENFRAMEBUFFERSPROC, glGenFramebuffers) \
+    X(PFNGLBINDFRAMEBUFFERPROC, glBindFramebuffer) \
+    X(PFNGLFRAMEBUFFERTEXTURE2DPROC, glFramebufferTexture2D) \
+    X(PFNGLCHECKFRAMEBUFFERSTATUSPROC, glCheckFramebufferStatus) \
+    X(PFNGLDELETEFRAMEBUFFERSPROC, glDeleteFramebuffers) \
+    X(PFNGLGENERATEMIPMAPPROC,         glGenerateMipmap)                       \
     X(PFNGLTEXIMAGE2DPROC,             glTexImage2D)                           \
+    X(PFNGLCOMPRESSEDTEXIMAGE2DPROC,   glCompressedTexImage2D)                 \
+    X(PFNGLCOPYTEXSUBIMAGE2DPROC, glCopyTexSubImage2D) \
     X(PFNGLTEXSUBIMAGE2DPROC,          glTexSubImage2D)                       \
     X(PFNGLTEXPARAMETERIPROC,          glTexParameteri)                        \
     X(PFNGLDELETETEXTURESPROC,         glDeleteTextures)                       \
@@ -72,3 +91,6 @@ RE1_GL_FUNCS(RE1_GL_DECL)
 // Resolve every entry point. `getProc` is SDL_GL_GetProcAddress. Returns true
 // only if all of them resolved; missing names are logged to stderr.
 bool MarniGL_LoadFunctions(void* (*getProc)(const char*));
+
+// Optional immutable storage: retain the OpenGL 3.3 mutable-storage fallback.
+extern PFNGLTEXSTORAGE2DPROC re1_glTexStorage2D;

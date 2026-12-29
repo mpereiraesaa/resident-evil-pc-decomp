@@ -1,0 +1,18 @@
+RE1STAIRS 1
+# Route hints for the current ROOM1060/2030 imperial staircase.
+# Heights are fitted and fingerprinted against the installed OBJ before use.
+# The last number is the corridor's HALF width (the runtime allows |side| <=
+# width): each ramp spans its whole flight (2026-10-17: 800-900 left a lane
+# down the middle only).
+ramp 17046 0 15500 17046 0 16326 2000
+ramp 17046 0 16326 17046 -860 18126 1800
+ramp 17046 -860 18126 17046 -4300 23130 1700
+ramp 17046 -4300 23130 17046 -4300 24900 2800
+ramp 17046 -4300 24900 13752 -4300 24900 1650
+ramp 13752 -4300 24900 10170 -6800 24900 1650
+ramp 10170 -6800 24900 9000 -6800 24900 1650
+ramp 17046 -4300 24900 20178 -4300 24900 1650
+ramp 20178 -4300 24900 23814 -6800 24900 1650
+ramp 23814 -6800 24900 25000 -6800 24900 1650
+portal 4 17046 -4300 23900 450
+arrival 4 17046 2500 23900 3072

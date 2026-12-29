@@ -1,0 +1,15 @@
+{
+  "status": "source-bound shaft light; native component reviewed in ROOM50D0_LIGHTING_NATIVE_20261025.md",
+  "owner_obj_sha256": "cac00ceb3835c320e547f7d7de667532386d6b398c1d13a6225d23eb94b3fa74",
+  "owner_cameras_sha256": "5b831b3ad63fe7adfd73d7e6c0038dfbf87e672957d2d1a5e557f31ec0ea6e2b",
+  "owner_reading_sha256": "09b45600e9e760863f0fe2b3d7b1b11f23f8d2c73bf45dddb7355851ea06dd3c",
+  "profile_sha256": "618239ee1ad832ee7b804155c518f2ec6d8a4b6f319e42ca8491162d7dc745ba",
+  "lights_sha256": "01e24991e1b8eb4895ef07c34513291e361f0d846a9a122c04d130e7e641ea94",
+  "source_proof": "RC50D0.pak decodes to one 320x240 camera: a dark grated ceiling and narrow warm wash. The owner's reading reports no visible fixture and one light.0 at [4700,-3600,4500]. No HD art exists; native original-camera comparison completed; see the roof re-bake QA receipt.",
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC50D0.pak",
+      "sha256": "bb1339aade4737b4118648812c34f379fe5050c6995f909af1dc72f260f3802b"
+    }
+  ]
+}

@@ -8,11 +8,67 @@
 room = "ROOM3090"
 title = "Underground generator"
 seed = 3090
+# Materials first (build/qa-kit/GAME_GOAL.md): the cave family of library
+# materials in this room's darker green, matched to the HD art (cams 0-7):
+# dry-stacked stone, studded wooden doors.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.0
+[[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses (cams 0-6)
+material = "rock.cave"
+texture = "cave-stack-green-v2"
+tile = 4600
+gain = 0.9
+[[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
+material = "rock.floor"
+texture = "cave-floor"
+tile = 3800
+gain = 1.1
+[[exemplar]]
+material = "stone"
+texture = "cave-stack-green-v2"
+tile = 4600
+gain = 0.8
+[[exemplar]]        # the doors: red-brown studded mahogany in wooden casings (cams 0, 1, 5)
+material = "door.red"
+texture = "mahogany-warm"
+tile = 1600
+gain = 0.6
+[[exemplar]]        # the cabinet (cam 7): pale grey sheet steel
+material = "concrete"
+texture = "armour-steel"
+tile = 1200
+gain = 1.6
+[[exemplar]]        # the workbench (cam 7): orange-brown varnished wood
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.9
+[[exemplar]]        # the generator's coils (cam 7): rust-brown copper windings
+material = "drum"
+texture = "copper-plain"
+tile = 600
+gain = 0.42
+[[exemplar]]        # its frame, the stakes and cables: dark iron
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # the dark back wall behind the generator (cam 7): near-black
+material = "soot"
+texture = "black-enamel"
+tile = 1600
+gain = 0.4
+[[exemplar]]        # the hazard labels (cam 7): yellow-black striped
+material = "hazard"
+texture = "heliport-warning"
+tile = 1000
 
 [shell]
 floor = 0
 ceiling = -4400
-floor_material = "rock.cave"
+floor_material = "rock.floor"
 wall_material = "rock.cave"
 ceiling_material = "rock.cave"
 skirting = 0
@@ -20,7 +76,11 @@ trim = "stone"
 cell = 900
 
 [materials]
-"rock.cave" = { color = [0.29, 0.33, 0.23], tile = [1600, 1600] }
+"rock.cave" = [0.29, 0.33, 0.23]
+"rock.floor" = [0.29, 0.33, 0.23]
+concrete = [0.62, 0.63, 0.62]
+drum = [0.40, 0.22, 0.14]
+iron = [0.10, 0.10, 0.10]
 stone = [0.406, 0.493, 0.319]
 "door.red" = [0.48, 0.12, 0.08]
 wood = [0.42, 0.26, 0.12]
@@ -49,19 +109,22 @@ wall = "west"
 span = [25800, 27700]
 top = -3300
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]
 wall = "west"
 span = [3500, 5400]
 top = -3300
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 [[door]]
 wall = "south"
 span = [13900, 16000]
 top = -3300
 material = "door.red"
-frame = "stone"
+frame = "door.red"
+art_picture = "cave-wood-door"
 
 [[object]]          # grey cabinet at the back of the east room (camera 7, left)
 kind = "box"
@@ -71,56 +134,295 @@ material = "concrete"
 omit = ["bottom", "east"]
 [[object]]          # long workbench in front of the generator
 kind = "table"
-box = [25660, 17500, 27126, 22700]
+box = [25660, 18150, 27126, 23250]
 top = -2000
 thickness = 120
-[[object]]          # generator behind the bench: drums on an open frame
-kind = "cylinder"
-at = [26650, 19300]
-radius = 450
-top = -3400
-bottom = -2000
-material = "drum"
-segments = 12
+# Generator behind the bench (cam 7): four copper coils in a row on an open
+# iron frame, flanged top and bottom.
 [[object]]
 kind = "cylinder"
-at = [26650, 21000]
-radius = 450
-top = -3400
-bottom = -2000
+at = [26650, 18950]
+radius = 380
+top = -3500
+bottom = -2050
 material = "drum"
-segments = 12
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 18950]
+radius = 450
+top = -3580
+bottom = -3500
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 18950]
+radius = 450
+top = -2050
+bottom = -2000
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 20200]
+radius = 380
+top = -3500
+bottom = -2050
+material = "drum"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 20200]
+radius = 450
+top = -3580
+bottom = -3500
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 20200]
+radius = 450
+top = -2050
+bottom = -2000
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 21450]
+radius = 380
+top = -3500
+bottom = -2050
+material = "drum"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 21450]
+radius = 450
+top = -3580
+bottom = -3500
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 21450]
+radius = 450
+top = -2050
+bottom = -2000
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 22700]
+radius = 380
+top = -3500
+bottom = -2050
+material = "drum"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 22700]
+radius = 450
+top = -3580
+bottom = -3500
+material = "iron"
+segments = 32
+[[object]]
+kind = "cylinder"
+at = [26650, 22700]
+radius = 450
+top = -2050
+bottom = -2000
+material = "iron"
+segments = 32
 [[object]]
 kind = "box"
-box = [26900, 17500, 27126, 22700]
+box = [26900, 18150, 27126, 23250]
 top = -4200
 bottom = -3900
 material = "iron"
+omit = []
 [[object]]
 kind = "box"
-box = [26900, 17500, 27000, 17700]
+box = [26900, 18150, 27000, 18350]
 top = -4200
 bottom = -2000
 material = "iron"
 [[object]]
 kind = "box"
-box = [26900, 22500, 27000, 22700]
+box = [26900, 23050, 27000, 23250]
 top = -4200
 bottom = -2000
 material = "iron"
 
-[[sconce]]
+[[wall_lamp]]       # a caged lantern on a bracket, the caves' fixture (none shows in this room's HD art)
+style = "lantern"
 wall = "west"
 at = [-3200, 20000]
-candles = 1
 strength = 0.45
 reach = 4000
-[[sconce]]
+[[wall_lamp]]       # a caged lantern on a bracket, the caves' fixture (none shows in this room's HD art)
+style = "lantern"
 wall = "east"
 at = [-3200, 10000]
-candles = 1
 strength = 0.45
 reach = 4000
+[[hide]]            # camera 2 looks through the south door from just behind it
+camera = 2
+groups = ["door_2"]
+# Generator details (cam 7): flanges on the coils, a hazard label on the
+# bench front, the cabinet's hazard plate.
+[[object]]
+kind = "box"
+box = [26080, 23700, 26130, 24400]
+top = -1500
+bottom = -900
+material = "hazard"
+omit = []
+# The cable-strewn floor of the hall (cams 3, 4, 5): iron stakes with
+# slack cables between them over block 3.
+[[object]]
+kind = "pipe"
+from = [9874, 0, 24341]
+to = [9905, -1100, 24345]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [8564, 0, 23722]
+to = [8611, -1100, 23701]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [8281, 0, 20775]
+to = [8262, -1100, 20825]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [10419, 0, 24686]
+to = [10368, -1100, 24723]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [9102, 0, 22436]
+to = [9123, -1100, 22391]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [11917, 0, 20129]
+to = [11972, -1100, 20146]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [10923, 0, 21526]
+to = [10950, -1100, 21503]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [8662, 0, 20458]
+to = [8639, -1100, 20485]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [9560, 0, 21444]
+to = [9587, -1100, 21446]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [10967, 0, 25009]
+to = [10940, -1100, 25050]
+radius = 25
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [8281, -1000, 20775]
+via = [[8471, -250, 20616]]
+to = [8662, -1000, 20458]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [8662, -1000, 20458]
+via = [[8613, -250, 22090]]
+to = [8564, -1000, 23722]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [8564, -1000, 23722]
+via = [[8833, -250, 23079]]
+to = [9102, -1000, 22436]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [9102, -1000, 22436]
+via = [[9331, -250, 21940]]
+to = [9560, -1000, 21444]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [9560, -1000, 21444]
+via = [[9717, -250, 22893]]
+to = [9874, -1000, 24341]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [9874, -1000, 24341]
+via = [[10398, -250, 22934]]
+to = [10923, -1000, 21526]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [10923, -1000, 21526]
+via = [[10671, -250, 23106]]
+to = [10419, -1000, 24686]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [10419, -1000, 24686]
+via = [[11168, -250, 22407]]
+to = [11917, -1000, 20129]
+radius = 14
+segments = 16
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [11917, -1000, 20129]
+via = [[11442, -250, 22569]]
+to = [10967, -1000, 25009]
+radius = 14
+segments = 16
+material = "iron"
 [[light]]
 at = [23500, -3000, 21500]
 color = [1.0, 0.95, 0.85]

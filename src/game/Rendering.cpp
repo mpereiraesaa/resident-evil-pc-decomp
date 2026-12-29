@@ -11,20 +11,26 @@
 #include "SpriteRenderer.h"
 #include "TmdRenderer.h"
 #include "TranslationBank.h"
+#include "Profile.h"
+#include "ModernStairs.h"
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <cmath>
 #include <time.h>
+#include <mutex>
+#include <string>
 
 extern unsigned int set_message_display(unsigned short msg_id, unsigned short pause_game);
 extern void Flg_on(int baseAddr, unsigned int bitIndex);
 extern void room_event_item_pickup(void);        // 0x00451700
 extern void display_room_camera_bg(void);
 extern void rearrange_item_slots(void);
+extern bool Room3D_ScreenCloseUp(void);   // Room3D.cpp
 extern bool Room3D_IsActive(void);
 extern bool ModernCamera_Active(void);   // ModernCamera.cpp
 extern void Room3D_Render(void);
+extern void Room3D_RenderTransparent(void); // Port-only late room materials.
 
 // ============================================================================
 // Pending sprite queue (filled by AddTintSprite / draw_rect / OT_InsertPrimitive,
@@ -48,6 +54,8 @@ extern void Room3D_Render(void);
 // crop follows the projected player with a small safe band and snaps to the
 // right place on a camera cut, matching fixed-camera scene composition.
 static float s_widescreenPan = 30.0f;
+static bool  s_presentCrop = false;      // the modern camera's 16:9 crop of the 4:3 frame
+static float s_visibleHeight = 180.0f;   // rows of the 240 that crop shows
 // True while a fixed camera's room is drawn natively wide (WIDE_4_3): the 3D
 // room continues past the 4:3 frame, so full-screen rects must too.
 static bool s_presentWide = false;
@@ -72,11 +80,27 @@ static float ProjectPlayerScreenY(void)
     return 120.0f + projected[1] * (float)g_sceneRenderParam / projected[2];
 }
 
+// Port-only: the rows of the 320x240 frame the modern camera's crop shows
+// (top row and height), for overlays that must stay inside the picture.
+// False when the whole frame is presented.
+bool ModernPresentation_VisibleBand(float* top, float* height)
+{
+    if (!s_presentCrop) return false;
+    *top = s_widescreenPan;
+    *height = s_visibleHeight;
+    return true;
+}
+
+// Set by full-frame screens that run outside a room without raising a menu flag
+// (the ending's result, epilogue and save screens): show all 240 lines.
+bool g_wholeFrameScreen = false;
+
 static void UpdatePresentation(void)
 {
     MarniDX* dx = Marni_DX();
     if (!dx) return;
     s_presentWide = false;
+    s_presentCrop = false;
     if (!g_bWidescreen) {
         dx->SetPresentation(MARNI_PRESENT_STRETCH);
         s_widescreenCameraKey = 0xFFFFFFFFu;
@@ -84,9 +108,9 @@ static void UpdatePresentation(void)
     }
 
     const bool scene = g_bGameActive != 0 && g_titleLoopFlag == 0 &&
-        (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE |
+        (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                MSF_ROOM_TRANSITION)) == 0 &&
-        g_debugMenuOpen == 0;
+        g_debugMenuOpen == 0 && !g_wholeFrameScreen && !Room3D_ScreenCloseUp();
     if (!scene) {
         dx->SetPresentation(MARNI_PRESENT_FIT_4_3);
         s_widescreenCameraKey = 0xFFFFFFFFu;
@@ -110,6 +134,17 @@ static void UpdatePresentation(void)
     if (aspect > (16.0f / 9.0f)) aspect = 16.0f / 9.0f;
     const float visibleHeight = fminf(240.0f, 320.0f / aspect);
     const float travelLimit = 240.0f - visibleHeight;
+    if (ModernCamera_Active()) {
+        // Port addition: the aiming ray passes through the optical centre.
+        // Keep that centre at screen centre; automatic fixed-camera panning
+        // would otherwise move the visible crosshair away from the ray.
+        s_widescreenPan=travelLimit*0.5f;
+        s_widescreenCameraKey=0xFFFFFFFFu;
+        s_presentCrop = true;
+        s_visibleHeight = visibleHeight;
+        dx->SetPresentation(MARNI_PRESENT_CROP_16_9,s_widescreenPan);
+        return;
+    }
     float target = ProjectPlayerScreenY() - visibleHeight * 0.5f;
 
     // The right stick temporarily moves the pan around the automatic player
@@ -500,7 +535,10 @@ void FrameRateGovernor(void)
         g_LastFrameTime_ms = 0;
         ResetSpriteQueue();
     } else {
-        if (g_ScreenAccessReady && g_RenderAccessReady) {
+        // Port-only: room loading still yields through ExecAsync for texture
+        // and audio callbacks. Keep the last complete frame visible until a
+        // walked seam has finished loading and installed its follow camera.
+        if (g_ScreenAccessReady && g_RenderAccessReady && !ModernStairs_TransitionActive()) {
             UpdatePresentation();
             MarniClear();
 
@@ -559,11 +597,14 @@ void FrameRateGovernor(void)
             auto renderQueuedScene = [&](float poseAlpha) {
                 // A valid opt-in room mesh shares the depth buffer with TMDs,
                 // so draw it first in each interpolated scene replay.
-                Room3D_Render();
+                { ProfileScope scope(PROFILE_ROOM3D); Room3D_Render(); }
                 // Collision boundaries belong between the background and
                 // geometry in both passes so actors occlude them consistently.
                 CollisionDebug_Draw();
-                FlushTmdObjects(poseAlpha);
+                { ProfileScope scope(PROFILE_TMD); FlushTmdObjects(poseAlpha); }
+                { ProfileScope scope(PROFILE_ROOM3D); Room3D_RenderTransparent(); }
+                // Port-only HDR composition finishes before interface sprites/fades.
+                if(Marni_DX())Marni_DX()->EndModernWorld();
 
                 // An overlay inside the command-sprite range must be
                 // interleaved at its ordering-table depth. The pending list is
@@ -605,7 +646,7 @@ void FrameRateGovernor(void)
             TmdInterpolationBeginFrame();
             const bool poseReplay = g_bFrameInterpolation && g_bGameActive != 0 &&
                 !g_DisablePad &&
-                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE |
+                (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                        MSF_ROOM_TRANSITION)) == 0;
             MarniDX* renderer = Marni_DX();
             BOOL capturedBase = poseReplay && renderer != NULL &&
@@ -694,6 +735,7 @@ void FUN_0040a8f0(void* param)
 // ============================================================================
 // OT_InsertPrimitive (0x004402f0)
 // ============================================================================
+namespace { bool HasPendingBackground(); bool MaterializePendingBackground(); }
 void OT_InsertPrimitive(void* prim, unsigned int depth)
 {
     if (depth != 0xFFF) return;
@@ -701,7 +743,7 @@ void OT_InsertPrimitive(void* prim, unsigned int depth)
     DWORD* p = (DWORD*)prim;
     if (p[0] != 1) return;
 
-    if (g_displayImageSRV == MARNI_NULL_HANDLE) return;
+    if (g_displayImageSRV == MARNI_NULL_HANDLE && !HasPendingBackground()) return;
     // Only replace the pre-rendered backdrop when the opted-in mesh loaded.
     // Invalid or missing assets keep the original image path untouched.
     if (Room3D_IsActive()) return;
@@ -713,6 +755,8 @@ void OT_InsertPrimitive(void* prim, unsigned int depth)
     if ((g_main_state_flags & MSF_SCREEN_STANDALONE) != 0 && g_debugMenuOpen == 0) {
         return;
     }
+    // A deferred HD picture gets its texture on the first frame that shows it.
+    if (g_displayImageSRV == MARNI_NULL_HANDLE && !MaterializePendingBackground()) return;
     if (g_pendingSpriteCount >= MAX_PENDING_SPRITES) return;
 
     CMarniDirect3D* pD3D = (CMarniDirect3D*)g_pMarniDirect3D;
@@ -1132,48 +1176,140 @@ int SubmitEffectSprite_Ex(TextureDesc* texture, unsigned short fade, int slot,
 // display_image (0x00470770)
 // Loads raw 16-bit PS1 pixel data and creates a D3D11 texture + SRV.
 // ============================================================================
-static bool LoadDisplayImageWebP(const char* sourcePath)
+// Port-only: decoded HD backgrounds kept by resolved path. A room entry
+// decodes its entry camera's picture twice (camera setup, then the room
+// image), and a walked stair seam can decode the destination's ahead of
+// time on the prefetch thread; either way the second request is free.
+namespace {
+struct DecodedBackground { std::string path; void* rgba; int width, height; };
+std::mutex s_backgroundLock;
+// Eight slots: a stair's portals can arrive under several cameras, and the
+// prefetch decodes each candidate ahead of the seam.
+const int kRememberedBackgrounds = 16;
+DecodedBackground s_backgrounds[kRememberedBackgrounds];
+unsigned int s_backgroundNext = 0;
+// The resolved HD picture a room load decoded but has not uploaded yet: a
+// modern room never draws its backdrop, so the 1280x960 upload (20 ms on a
+// walked stair seam) waits for the first frame that actually shows it.
+std::string s_pendingBackground;
+
+bool ResolveWebPPath(const char* sourcePath, char* resolved, size_t size)
 {
     if (sourcePath == NULL || sourcePath[0] == '\0') return false;
-
     char requested[260];
     strncpy(requested, sourcePath, sizeof(requested) - 1);
     requested[sizeof(requested) - 1] = '\0';
     char* extension = strrchr(requested, '.');
     if (extension == NULL) return false;
     strcpy(extension, ".webp");
+    const char* imagePath = ResolveAssetRoot(requested, resolved, size);
+    if (imagePath != resolved) { strncpy(resolved, imagePath, size - 1); resolved[size - 1] = '\0'; }
+    return true;
+}
 
-    char resolved[520];
-    const char* imagePath = ResolveAssetRoot(requested, resolved,
-                                             sizeof(resolved));
+void* DecodeWebPFile(const char* imagePath, int* width, int* height)
+{
     size_t encodedSize = 0;
     void* encoded = plat_file_read_all(imagePath, &encodedSize);
-    if (encoded == NULL) return false;
-
+    if (encoded == NULL) return NULL;
     char libraryResolved[520];
     const char* libraryPath = ResolveAssetRoot(
         GAME_DATA_ROOT "libwebp.dll", libraryResolved,
         sizeof(libraryResolved));
+    void* rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize, width, height);
+    free(encoded);
+    if (rgba == NULL || *width <= 0 || *height <= 0 || *width > 8192 || *height > 8192) {
+        plat_webp_free(rgba);
+        return NULL;
+    }
+    return rgba;
+}
+
+void RememberBackground(const char* path, void* rgba, int width, int height)
+{
+    std::lock_guard<std::mutex> hold(s_backgroundLock);
+    for (DecodedBackground& b : s_backgrounds)
+        if (b.rgba != NULL && b.path == path) { plat_webp_free(rgba); return; }
+    DecodedBackground& slot = s_backgrounds[s_backgroundNext++ % kRememberedBackgrounds];
+    if (slot.rgba != NULL) plat_webp_free(slot.rgba);
+    slot.path = path; slot.rgba = rgba; slot.width = width; slot.height = height;
+}
+
+// The remembered picture for `path`, or NULL. The caller keeps the copy.
+void* RememberedBackground(const char* path, int* width, int* height)
+{
+    std::lock_guard<std::mutex> hold(s_backgroundLock);
+    for (DecodedBackground& b : s_backgrounds)
+        if (b.rgba != NULL && b.path == path) { *width = b.width; *height = b.height; return b.rgba; }
+    return NULL;
+}
+bool HasPendingBackground() { return !s_pendingBackground.empty(); }
+bool MaterializePendingBackground()
+{
+    if (s_pendingBackground.empty()) return false;
+    int width = 0, height = 0;
+    void* rgba = RememberedBackground(s_pendingBackground.c_str(), &width, &height);
+    bool decoded = false;
+    if (rgba == NULL) {   // evicted by later prefetches: decode it again
+        rgba = DecodeWebPFile(s_pendingBackground.c_str(), &width, &height);
+        decoded = rgba != NULL;
+    }
+    if (rgba == NULL) { s_pendingBackground.clear(); return false; }
+    MarniHandle texture = MARNI_NULL_HANDLE;
+    const BOOL created = MarniCreateTexture(width, height, 32, rgba, &texture);
+    if (decoded) RememberBackground(s_pendingBackground.c_str(), rgba, width, height);
+    dbg_printf("[hd] background uploaded: %s (%dx%d)\n", s_pendingBackground.c_str(), width, height);
+    s_pendingBackground.clear();
+    if (!created || texture == MARNI_NULL_HANDLE) return false;
+    g_displayImageSRV = texture;
+    return true;
+}
+}
+
+// A remembered decode of `sourcePath`'s .webp (NULL when none); the cache
+// keeps ownership, the caller copies it into a texture and never frees it.
+void* DisplayImage_RememberedWebP(const char* sourcePath, int* width, int* height)
+{
+    char resolved[520];
+    if (!ResolveWebPPath(sourcePath, resolved, sizeof(resolved))) return NULL;
+    return RememberedBackground(resolved, width, height);
+}
+
+// Decode a room background (the original PAK path; its .webp replacement is
+// looked up) ahead of its first display. Safe on a worker thread.
+bool DisplayImage_PrefetchWebP(const char* sourcePath)
+{
+    char resolved[520];
+    if (!ResolveWebPPath(sourcePath, resolved, sizeof(resolved))) return false;
+    int width = 0, height = 0;
+    if (RememberedBackground(resolved, &width, &height) != NULL) return true;
+    void* rgba = DecodeWebPFile(resolved, &width, &height);
+    if (rgba == NULL) return false;
+    RememberBackground(resolved, rgba, width, height);
+    return true;
+}
+
+static bool LoadDisplayImageWebP(const char* sourcePath)
+{
+    char resolved[520];
+    if (!ResolveWebPPath(sourcePath, resolved, sizeof(resolved))) return false;
+    const char* imagePath = resolved;
     int imageWidth = 0;
     int imageHeight = 0;
-    void* rgba = plat_webp_decode_rgba(libraryPath, encoded, encodedSize,
-                                       &imageWidth, &imageHeight);
-    free(encoded);
-    if (rgba == NULL || imageWidth <= 0 || imageHeight <= 0 ||
-        imageWidth > 8192 || imageHeight > 8192) {
-        plat_webp_free(rgba);
-        return false;
+    bool remembered = true;
+    void* rgba = RememberedBackground(imagePath, &imageWidth, &imageHeight);
+    if (rgba == NULL) {
+        remembered = false;
+        rgba = DecodeWebPFile(imagePath, &imageWidth, &imageHeight);
+        if (rgba == NULL) return false;
     }
 
-    MarniHandle texture = MARNI_NULL_HANDLE;
-    BOOL created = MarniCreateTexture(imageWidth, imageHeight, 32, rgba,
-                                      &texture);
-    plat_webp_free(rgba);
-    if (!created || texture == MARNI_NULL_HANDLE) return false;
-
-    g_displayImageSRV = texture;
-    dbg_printf("[hd] background active: %s (%dx%d)\n", imagePath,
-               imageWidth, imageHeight);
+    if (!remembered) RememberBackground(imagePath, rgba, imageWidth, imageHeight);
+    // Uploaded by MaterializePendingBackground on the first frame that draws
+    // it; a modern room's mesh replaces the backdrop, so usually never.
+    s_pendingBackground = imagePath;
+    dbg_printf("[hd] background active: %s (%dx%d)%s\n", imagePath,
+               imageWidth, imageHeight, remembered ? " (remembered, deferred)" : " (deferred)");
     return true;
 }
 
@@ -1187,6 +1323,7 @@ void display_image_override(int slot, void* buffer, int width, int height,
         Marni_DX()->DestroyTexture(g_displayImageSRV);
         g_displayImageSRV = MARNI_NULL_HANDLE;
     }
+    s_pendingBackground.clear();
 
     // HD packs mirror the original PAK path and replace only its extension:
     // Stage1/RC1000.pak -> Stage1/RC1000.webp. ResolveAssetRoot applies the

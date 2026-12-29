@@ -1,0 +1,395 @@
+{
+  "status": "source-bound and native-reviewed; installation recorded separately",
+  "owner_obj_sha256": "a5c72a3650a7ea1a95d580b039a334f0d266ea7202b2f1a12d1cec82910cf862",
+  "owner_cameras_sha256": "2b79b1134c23ce513848622362d2eb0b7f0ce1568fc8aaf563cba37659b33a32",
+  "owner_reading_sha256": "f6c9bf82f01bd444a2bef4ea11b11800de55c8499c565c36f9c7a8f69ff387a3",
+  "profile_sha256": "0701134f31302820058540b631be65f9be1ed375ad0300ee534b15b114a44c17",
+  "lights_sha256": "dd518d0d6f6c721f2c5a42957829474f8e227494d6d31804dbb90be1c850ae74",
+  "source_proof": [
+    {
+      "ref": "object.9.core.west",
+      "owner": "object.9",
+      "material": "glow.tank",
+      "triangle": 8698,
+      "surface": [
+        7760.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.9.core.east",
+      "owner": "object.9",
+      "material": "glow.tank",
+      "triangle": 8677,
+      "surface": [
+        9040.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.15.core.west",
+      "owner": "object.15",
+      "material": "glow.tank",
+      "triangle": 9218,
+      "surface": [
+        7760.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.15.core.east",
+      "owner": "object.15",
+      "material": "glow.tank",
+      "triangle": 9197,
+      "surface": [
+        9040.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.21.core.west",
+      "owner": "object.21",
+      "material": "glow.tank",
+      "triangle": 9738,
+      "surface": [
+        7760.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.21.core.east",
+      "owner": "object.21",
+      "material": "glow.tank",
+      "triangle": 9717,
+      "surface": [
+        9040.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.27.core.west",
+      "owner": "object.27",
+      "material": "glow.tank",
+      "triangle": 10258,
+      "surface": [
+        12360.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.27.core.east",
+      "owner": "object.27",
+      "material": "glow.tank",
+      "triangle": 10237,
+      "surface": [
+        13640.0,
+        -2200.0,
+        13000.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.33.core.west",
+      "owner": "object.33",
+      "material": "glow.tank",
+      "triangle": 10778,
+      "surface": [
+        12360.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.33.core.east",
+      "owner": "object.33",
+      "material": "glow.tank",
+      "triangle": 10757,
+      "surface": [
+        13640.0,
+        -2200.0,
+        17500.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.39.core.west",
+      "owner": "object.39",
+      "material": "glow.tank",
+      "triangle": 11298,
+      "surface": [
+        12360.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.39.core.east",
+      "owner": "object.39",
+      "material": "glow.tank",
+      "triangle": 11277,
+      "surface": [
+        13640.0,
+        -2200.0,
+        22300.0
+      ],
+      "core_radius": 640.0,
+      "source_offset": 260.0,
+      "glass_radius": 850
+    },
+    {
+      "ref": "object.49.core.north.0",
+      "owner": "object.49",
+      "material": "glow.capsule",
+      "triangle": 13429,
+      "surface": [
+        11002.451558200817,
+        -2600.0,
+        4777.0622563974175
+      ],
+      "core_radius": 1145.3011801151022,
+      "source_offset": 94.69881988489783
+    },
+    {
+      "ref": "object.49.core.north.1",
+      "owner": "object.49",
+      "material": "glow.capsule",
+      "triangle": 13424,
+      "surface": [
+        11600.0,
+        -2600.0,
+        4933.0
+      ],
+      "core_radius": 1133.0,
+      "source_offset": 107.0
+    },
+    {
+      "ref": "object.49.core.north.2",
+      "owner": "object.49",
+      "material": "glow.capsule",
+      "triangle": 13420,
+      "surface": [
+        12197.548441799183,
+        -2600.0,
+        4777.0622563974175
+      ],
+      "core_radius": 1145.3011801151022,
+      "source_offset": 94.69881988489783
+    },
+    {
+      "ref": "object.73.diffuser.0",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15721,
+      "surface": [
+        4750.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.1",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15724,
+      "surface": [
+        7550.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.2",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15730,
+      "surface": [
+        10350.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.3",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15734,
+      "surface": [
+        12450.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.4",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15740,
+      "surface": [
+        15250.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.73.diffuser.5",
+      "owner": "object.73",
+      "material": "glow",
+      "triangle": 15746,
+      "surface": [
+        18000.0,
+        -5512.0,
+        9900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.0",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16421,
+      "surface": [
+        4750.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.1",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16424,
+      "surface": [
+        7550.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.2",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16430,
+      "surface": [
+        10350.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.3",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16434,
+      "surface": [
+        12450.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.4",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16440,
+      "surface": [
+        15250.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    },
+    {
+      "ref": "object.96.diffuser.5",
+      "owner": "object.96",
+      "material": "glow",
+      "triangle": 16446,
+      "surface": [
+        18000.0,
+        -5512.0,
+        15900.0
+      ],
+      "source_offset": 74.0
+    }
+  ],
+  "original_paks": [
+    {
+      "path": "assets/USA/Stage5/RC5130.pak",
+      "sha256": "c287fa0277f7dbbb1281e29fa0be95b58cb5b93c5b5e070fbfcc9fd0050ebad1"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5131.pak",
+      "sha256": "b9c4969ea47cc98229ef9df2da690ad160363eb1508aff4db667d0544ab80dcf"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5132.pak",
+      "sha256": "9123d9568c1471b91c1681c4314b2ec190411f58868947527da81d43cc54821a"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5133.pak",
+      "sha256": "ce70e5c313aaf63e8c09e24b02ea6d4c5ed715379f370f87fe9cf873e6c5ac44"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5134.pak",
+      "sha256": "573793c4ec3733b9fed8de351efb84fca7f57a56deef41222279628f9600c8ca"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5135.pak",
+      "sha256": "867f3745c4df88c2d3441c979cefe6e4b48418695825f410c120eed2c79aa877"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5136.pak",
+      "sha256": "2f15f3d48ffaa3cd503463d9974aa2042e41a63fc178dd5b744b9c70ab72e0a4"
+    },
+    {
+      "path": "assets/USA/Stage5/RC5137.pak",
+      "sha256": "157b16915b00862e9a6dcb5daf33acc0a444bb3f7dd787af47ef34a5725e2ff6"
+    }
+  ]
+}

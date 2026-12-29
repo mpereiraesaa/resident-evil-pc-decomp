@@ -1,0 +1,19 @@
+# Dark slate-blue deer room: its eight frosted chandelier shades are the sources.
+inherit = "_MANSION"
+source = "ROOM2080"
+chandelier_sources = "geometry"
+ambient = [0.055, 0.065, 0.085]
+exposure = 1.35
+effects = [0.0, 0.0008]
+
+[kind.chandelier]
+color = [1.0, 0.90, 0.72]
+tint = [1.0, 1.0, 1.0]
+fixture_intensity = 2.5
+range = 9000
+radius = 90
+flicker = 0.012
+
+# Eight physical frosted shades, eight interior samples each; conserved energy.
+emitters = "sphere"
+samples = 8

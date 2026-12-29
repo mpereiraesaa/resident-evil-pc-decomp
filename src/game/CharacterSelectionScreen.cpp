@@ -48,11 +48,11 @@ static void SetFading(unsigned char fade_type, short fade_counter)
 // ============================================================================
 
 // Selection state
-static unsigned char g_selState = 0;       // DAT_00ac9880 - main state
+unsigned char g_selState = 0;       // DAT_00ac9880 - main state (read by PlayBot.cpp)
 static unsigned char g_selSubState = 0;    // DAT_00ac9881
 static unsigned char g_bSelResetGameFlag = 0;  // 0x00ac9882
 
-static unsigned char g_selSelected = 0;    // DAT_00ac93f0 - 0=Chris, 1=Jill
+unsigned char g_selSelected = 0;    // DAT_00ac93f0 - 0=Chris, 1=Jill (read by PlayBot.cpp)
 static char g_selTimer = 0;                // DAT_00ac93f1
 static unsigned char g_selSwapDir = 0;     // DAT_00ac93f2
 

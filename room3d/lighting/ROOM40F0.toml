@@ -1,0 +1,89 @@
+# Security room: physical pendant bulb and the strip lens over the door.
+inherit = "_MANSION"
+source = "ROOM40F0"
+ambient = [0.055, 0.060, 0.045]
+exposure = 1.40
+fog = [0.000001, 0.024, 0.028, 0.020, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[[light]]
+ref = "object.8.bulb.sample.0"
+fixture_ref = "object.8"
+kind = "bulb"
+at = [6166.355550752086, -3915.375, 8062.0]
+color = [1.0, 0.96, 0.84]
+intensity = 0.45
+range = 10000
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.8.bulb.sample.1"
+fixture_ref = "object.8"
+kind = "bulb"
+at = [6084.519716400966, -3945.125, 8100.91541957047]
+color = [1.0, 0.96, 0.84]
+intensity = 0.45
+range = 10000
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.8.bulb.sample.2"
+fixture_ref = "object.8"
+kind = "bulb"
+at = [6132.0366508409015, -3974.875, 8004.609961462752]
+color = [1.0, 0.96, 0.84]
+intensity = 0.45
+range = 10000
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.8.bulb.sample.3"
+fixture_ref = "object.8"
+kind = "bulb"
+at = [6150.945446472795, -4004.625, 8093.232594644353]
+color = [1.0, 0.96, 0.84]
+intensity = 0.45
+range = 10000
+radius = 75
+flicker = 0.0
+
+[[light]]
+ref = "object.10.lens.sample.0"
+fixture_ref = "object.10"
+kind = "strip"
+at = [2182, -3965, 12086.666666666666]
+color = [1.0, 0.96, 0.84]
+intensity = 0.5
+range = 7000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.10.lens.sample.1"
+fixture_ref = "object.10"
+kind = "strip"
+at = [2182, -3965, 12340.0]
+color = [1.0, 0.96, 0.84]
+intensity = 0.5
+range = 7000
+radius = 60
+flicker = 0.0
+
+[[light]]
+ref = "object.10.lens.sample.2"
+fixture_ref = "object.10"
+kind = "strip"
+at = [2182, -3965, 12593.333333333334]
+color = [1.0, 0.96, 0.84]
+intensity = 0.5
+range = 7000
+radius = 60
+flicker = 0.0

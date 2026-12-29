@@ -1,77 +1,307 @@
-# Mansion 1F vacant room: grey plaster over a black marble dado, patterned
-# brown carpet, bookshelf standing in the recess beside the door alcove
-# (collision block 2; cam1 stands inside it, so it is hidden there), desk
-# with a lamp against the south wall. cam3 is the drawer close-up and keeps
-# the original background. From ROOM1020.RDT.
+# Mansion 1F vacant room: grey plaster over black marble (a dado, a rounded
+# rail, a pale strip and a marble frieze), a dark tray round the ceiling, a
+# spotted carpet with a parquet and stone border, a dresser (sliding-door
+# cabinet under open shelves) filling the north wall east of the door
+# (block 2; cam1 stands inside it, so it is hidden there), and a writing
+# desk with a gooseneck lamp and its chair in the south-west corner
+# (block 5). cam3 is the drawer close-up and keeps the original background.
+# Heights fitted on cams 0-2 (wall bands on cam0's west and cam1's south
+# wall, the dresser triangulated from cams 0 and 2). From ROOM1020.RDT.
 room = "ROOM1020"
 title = "Vacant room"
 seed = 1020
+door_art = true   # door leaves textured from the art, in real openings (docs/ROOM3D_HANDOFF.md 4.4)
 backdrop = [3]
+# Painted once from the HD art (docs/ROOM3D_HANDOFF.md 4.1).
+static_paint = true
+static_gain = 2.0
+static_brightness = { "marble.black" = 0.8, "marble.trim" = 0.55, "iron" = 0.5, "brass" = 0.6, "shade" = 0.9, "linen" = 0.42, "brass.lamp" = 0.7, "wood.desk" = 0.5, "wood.back" = 0.55, "wood" = 0.55, "plaster" = 0.55, "plaster.ceiling" = 0.55, "stone.border" = 0.85, "parquet" = 0.32 }
+[[exemplar]]            # the stained grey plaster: generated 4K from cam0's west wall, hue from its lit part
+material = "plaster"    # (build/texgen/library/stained-grey-plaster.png)
+texture = "stained-grey-plaster"
+tile = 3000
+side = 1500
+contrast = 0.55       # the art's stains are sparse: at full strength its clouds read as grime
+[[exemplar]]            # the ceiling panel: generated 4K damp-stained plaster, cam0's tone
+material = "plaster.ceiling"   # (build/texgen/library/stained-ceiling-grey.png)
+texture = "stained-ceiling-grey"
+tile = 2500
+side = 1250
+[[exemplar]]            # the black marble dado over the skirting, cam1's west wall (the south
+material = "marble.black"   # wall's lit, dense feathers turned the dado grey and busy)
+camera = 1
+at = [2142, -150, 4575]
+side = 700
+a = [2142, -150, 5275]
+b = [2142, -850, 4575]
+[[exemplar]]            # rail, skirting and ceiling tray: the same black, without its veins
+material = "marble.trim"
+like = "marble.black"
+contrast = 0.3
+[[exemplar]]            # the carpet's spotted field in front of the door, cam2
+material = "carpet.floor"
+camera = 2
+at = [3800, 0, 8000]
+side = 700
+a = [4500, 0, 8000]
+b = [3800, 0, 8700]
+[[exemplar]]            # the border's parquet: the desk's golden walnut cut into short blocks (the
+material = "parquet"    # 120 art square blurred to smears up close)
+texture = "golden-walnut"
+tile = 880
+side = 440
+contrast = 0.6        # the art's border is muted: full golden figure read orange
+grout = { width = 8, color = [20, 12, 6], every = 220, boards = true }
+[[exemplar]]            # its cobbled stone strip: generated 4K irregular stones in dark joints, cam1's
+material = "stone.border"   # tones (build/texgen/library/cobble-mosaic.png; the 200 art square smeared)
+texture = "cobble-mosaic"
+tile = 900
+side = 450
+[[exemplar]]            # the dresser's carcass and sliding doors: the hall's straight dark walnut
+material = "wood"       # (build/texgen/library/hall-walnut.png)
+texture = "hall-walnut"
+tile = 1200
+side = 600
+[[exemplar]]            # the dresser's back: generated 4K figured walnut in cam2's tone
+material = "wood.back"  # (build/texgen/library/walnut-figured.png)
+texture = "walnut-figured"
+tile = 1400
+side = 700
+[[exemplar]]            # the desk: generated 4K golden walnut in cam3's tone (build/texgen/library/golden-walnut.png)
+material = "wood.desk"
+texture = "golden-walnut"
+tile = 1200
+side = 600
+[[exemplar]]            # the dresser handles and the desk pull
+material = "brass"
+texture = "gilt-frame"
+tile = 300
+side = 150
+[[exemplar]]
+material = "iron"
+like = "marble.black"
+contrast = 0.2
+[[exemplar]]            # the lamp's cream shade and stem: opal glass (build/texgen/library/opal-glass.png;
+material = "shade"      # the 140 square of it read flat)
+texture = "opal-glass"
+tile = 1600
+side = 800
+[[exemplar]]
+material = "brass.lamp"
+like = "shade"
+[[exemplar]]            # the chair's pale seat: woven cotton (build/texgen/library/linen-twill-pale.png)
+material = "linen"
+texture = "linen-twill-pale"
+tile = 300
+side = 150
+contrast = 2.5          # the weave, visible up close (cam3 looks down on the seat)
 
 [shell]
 floor = 0
-ceiling = -4200
+ceiling = -6000          # the tray's underside at -5880 (cam0 -5760, cam1 -5970)
 floor_material = "carpet.floor"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
-dado = 1200
+dado = 900               # marble to -900 (cams 0, 1)
 dado_material = "marble.black"
-chair_rail = true
-skirting = 0
-trim = "marble_dark"
+chair_rail = [[45, 45], [60, 85], [45, 45]]   # the rounded black rail, -900 to -1050
+skirting = 130
+trim = "marble.trim"
+cornice = 180
+cornice_steps = [[60, 60], [120, 560]]        # a lip, then the dark tray round the ceiling panel
 cell = 600
 
 [materials]
 plaster = [0.70, 0.70, 0.66]
 "plaster.ceiling" = [0.42, 0.42, 0.40]
-"carpet.floor" = { color = [0.24, 0.20, 0.16], motif = [0.36, 0.28, 0.18], tile = [900, 900] }
-"books.sparse" = { color = [0.22, 0.12, 0.07], shelves = 4 }
+"carpet.floor" = [0.24, 0.20, 0.16]
 "marble.black" = [0.18, 0.18, 0.16]
-wood = [0.26, 0.15, 0.09]
+"marble.trim" = [0.10, 0.09, 0.08]
+parquet = [0.30, 0.22, 0.14]
+"stone.border" = [0.22, 0.20, 0.18]
+wood = [0.20, 0.12, 0.08]
+"wood.desk" = [0.45, 0.30, 0.15]
+"wood.back" = [0.30, 0.20, 0.12]
 door = [0.30, 0.18, 0.10]
+brass = [0.70, 0.55, 0.25]
+iron = [0.08, 0.08, 0.08]
+shade = [0.90, 0.88, 0.80]
+"brass.lamp" = [0.80, 0.80, 0.76]
+linen = [0.85, 0.85, 0.82]
 
 [lighting]
 ambient = [0.19, 0.19, 0.18]
 
 [[zone]]
-box = [2142, 1764, 7092, 9234]
-[[zone]]
-box = [2142, 9234, 4518, 9864]
+box = [2142, 1764, 7092, 9864]
 
-[[door]]
+[[door]]            # leaf's inner edges and head measured on the probe, inside the painted casing
 wall = "north"
-span = [2500, 4200]
-top = -3300
+span = [2680, 3910]
+top = -3180
 material = "door"
+art_camera = 0      # cam0 sees it lit; cam2's view of it is dark and off the leaf
+art_exclusive = true
 
-[[object]]          # bookshelf beside the door, just proud of block 2
+# The marble frieze over the pale strip (-1230 to -1500), round the room
+# except behind the dresser.
+[[object]]
+kind = "wall_band"
+wall = "south"
+line = 1764
+span = [2142, 7092]
+y = [-1500, -1230]
+material = "marble.black"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "west"
+line = 2142
+span = [1764, 9864]
+y = [-1500, -1230]
+material = "marble.black"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "east"
+line = 7092
+span = [1764, 9234]
+y = [-1500, -1230]
+material = "marble.black"
+rail = false
+[[object]]
+kind = "wall_band"
+wall = "north"
+line = 9864
+span = [2142, 4640]
+y = [-1500, -1230]
+material = "marble.black"
+rail = false
+
+# The carpet's border round the walls, inlaid a little proud of it (cam1's
+# east wall up close; cam2 sees it turn at the door): parquet, a dark
+# cobbled stone strip, parquet, 670 wide in all.
+[[object]]
+kind = "box"
+box = [2142, 1764, 2362, 9864]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [6872, 1764, 7092, 9864]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [2362, 1764, 6872, 1984]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [2362, 9644, 6872, 9864]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [2362, 1984, 2592, 9644]
+top = -8
+material = "stone.border"
+[[object]]
+kind = "box"
+box = [6642, 1984, 6872, 9644]
+top = -8
+material = "stone.border"
+[[object]]
+kind = "box"
+box = [2592, 1984, 6642, 2214]
+top = -8
+material = "stone.border"
+[[object]]
+kind = "box"
+box = [2592, 9414, 6642, 9644]
+top = -8
+material = "stone.border"
+[[object]]
+kind = "box"
+box = [2592, 2214, 2812, 9414]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [6422, 2214, 6642, 9414]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [2812, 2214, 6422, 2434]
+top = -8
+material = "parquet"
+[[object]]
+kind = "box"
+box = [2812, 9194, 6422, 9414]
+top = -8
+material = "parquet"
+
+[[object]]          # dresser: front-left corners triangulated (cams 0, 2), to the east wall
 kind = "bookcase"
-box = [4480, 9150, 7050, 9864]
-top = -2900
+style = "hutch"
+box = [4640, 9234, 7092, 9864]
 front = "south"
-books = "books.sparse"
+top = -3585
+cabinet = -1390
+setback = 100
+top_rail = 280
+dividers = [6420]
+shelves = [[-2100, -2800], [-2700]]   # the left bay's lower shelf carries the RDT's clip (y -2100); the right
+                                      # bay is open below its one shelf, where the broken shotgun leans (cam0)
+handles = "brass"
+back_material = "wood.back"
 group = "bookcase"
-[[object]]          # desk with a lamp
+[[object]]          # writing desk on block 5: pedestal east, kneehole, wide drawer west on legs (cams 1, 3)
 kind = "table"
+style = "writing"
 box = [2142, 1764, 4032, 3078]
-top = -1500
-thickness = 100
-[[object]]
+front = "north"
+top = -1400
+material = "wood.desk"
+pedestal = [3620, 4032]
+kneehole = [3000, 3620]
+apron = 330
+[[object]]          # gooseneck lamp at the desk's east end, its shade turned west (cam1)
 kind = "lamp"
-at = [3300, 2300]
-base = -1500
-height = 650
-[[object]]
+style = "gooseneck"
+at = [3880, 2150]
+base = -1400
+height = 620
+toward = "west"
+tilt = 30
+material = "brass.lamp"
+shade = "shade"
+[[object]]          # its chair, pushed into the kneehole: crest rail, splat, iron scrolls, pale seat (cams 1, 3)
 kind = "chair"
-at = [3100, 3700]
+style = "splat"
+at = [3310, 3150]
 facing = "south"
+half = 300
+seat_y = -720
+back = -1250            # cams 1, 3: its crest stays under the desk's drawer
+material = "wood.desk"
+seat = "linen"
+splat_width = 0.22
+scrolls = "iron"
 
-[[hide]]            # cam1 stands inside the bookshelf footprint
+[[hide]]            # cam1 stands inside the dresser's footprint
 camera = 1
 groups = ["bookcase"]
 
-[[light]]
-at = [3300, -2100, 2300]
+[[light]]           # the room's light falls on the dresser's shelves from in front and above (cams 0, 2)
+at = [5600, -4600, 6800]
+color = [1.0, 0.97, 0.90]
+strength = 0.45
+reach = 6000
+
+[[light]]           # under the lamp's shade
+at = [3600, -1700, 2150]
 color = [1.0, 0.95, 0.80]
 strength = 0.55
 reach = 4200

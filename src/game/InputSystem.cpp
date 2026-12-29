@@ -6,6 +6,7 @@
 #include "../marni/MarniInput.h"
 #include "../marni/MarniXInput.h"
 #include <cstring>
+#include "PlayBot.h"
 
 // ============================================================================
 // Pad default bindings (port addition)
@@ -150,6 +151,8 @@ DWORD ReadPadBoth(void)
 	if (g_DisablePad != 0) {
 		return 0;
 	}
+	// Port addition: the play-through driver presses the same pad word.
+	if (PlayBot_Enabled()) return g_PadBtnWord | PlayBot_PadWord();
 	return g_PadBtnWord;
 }
 

@@ -3,10 +3,109 @@
 # corner, a heavy beam across the ceiling, a conical hanging lamp, a grey
 # door with a light over it in the north-west corner of the west wall, a
 # wall rack on the north wall, a board on the west wall and a bag hanging on
-# the east wall. The rack, board and bag are flat stand-ins.
+# the east wall. The rack and board are flat stand-ins.
+# Unseen walls tiled from a square that held the north wall's rack and its
+# drips: mirrored, it printed rows of black blots round the room. Every
+# unseen surface now tiles from a clean square of the art (cam2's south
+# wall above and below the band, cam0's floor, cam2's ceiling). The bag is
+# triangulated from cams 1 and 2 (centre about x 10200 z 6000 y -2200; it
+# hung 600 too high), its plaque from cam2; round, it is not painted.
+# The purple marbling on the floor in game is the room's floor effect drawn
+# over the mesh (it shows through the QA source views too).
 room = "ROOM40F0"
 title = "Security room"
 seed = 4150
+# Materials first (build/qa-kit/GAME_GOAL.md): a family made with texgen for
+# this room from its HD art (build/texgen/security40f0.py, laid out from the
+# south wall rectified frontally in cam 2 and the floor top-down in cam 0):
+# gh-sec-wall (pale green plaster with the white bloom band, one picture
+# the wall's full height), gh-sec-low (the dark green damp dado) and
+# gh-sec-floor (grey-green concrete veined like marble); the door, the
+# crate's front and the north wall's rack rectified from cams 0 and 2
+# (build/texgen/room40f0.py); the table's top on dark warm planks.
+static_paint = true
+hide_omodels = [0]   # the game's flat water planes: the mesh carries the water
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # the flood
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.45
+[[exemplar]]        # walls above the dado: one picture floor to ceiling (cams 0-2)
+material = "plaster"
+texture = "gh-sec-wall"
+tile = [4000, 5300]
+gain = 0.8
+[[exemplar]]        # the dado: dark green, damp
+material = "plaster.low"
+texture = "gh-sec-low"
+tile = [3000, 2000]
+gain = 0.8
+[[exemplar]]        # the floor: grey-green concrete veined like marble (cam 0)
+material = "stone.floor"
+texture = "gh-sec-floor"
+tile = 3000
+gain = 0.8
+[[exemplar]]        # the ceiling and beam: dull brownish plaster (cams 1, 2)
+material = "plaster.dark"
+texture = "gh-sec-low"
+tile = 3000
+gain = 0.7
+contrast = 0.5
+[[exemplar]]        # the cornice: pale painted plaster
+material = "plaster.cornice"
+texture = "gh-sec-low"
+tile = 3000
+gain = 1.5
+contrast = 0.3
+[[exemplar]]
+material = "plaster.beam"
+texture = "gh-sec-low"
+tile = 3000
+gain = 0.45
+contrast = 0.5
+[[exemplar]]        # the table: six broad dark planks with dark gaps along its length (cams 0-2)
+material = "planks.table"
+texture = "gh-floor-z"   # boards along z, the table's length
+tile = 3400
+gain = 0.5
+[[exemplar]]        # its frame and the chairs: dark wood
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.3
+[[exemplar]]        # the board on the west wall
+material = "wood.board"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.45
+[[exemplar]]        # the lamp's shade and cord: dark iron
+material = "iron.shade"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.2
+[[exemplar]]        # the bag: pale stitched leather (cams 1, 2)
+material = "velvet.bag"
+texture = "linen-twill-greige"
+tile = 600
+gain = 0.7
+[[exemplar]]        # the crate's other faces: cardboard
+material = "crate"
+texture = "golden-walnut"
+tile = 900
+gain = 0.42
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
 
 [shell]
 floor = 0
@@ -18,20 +117,25 @@ dado = 2000
 dado_material = "plaster.low"
 chair_rail = false
 cornice = 200
+cornice_material = "plaster.cornice"   # cams 0-2: a pale grey-green moulding under the ceiling
 skirting = 120
+skirting_material = "plaster.beam"
 cell = 700
 
 [materials]
-plaster = { color = [0.62, 0.66, 0.52], stains = 0.5 }
-"plaster.low" = { color = [0.36, 0.42, 0.33], stains = 0.6 }
+water = [0.10, 0.13, 0.12]
+plaster = [0.62, 0.66, 0.52]
+"plaster.low" = [0.36, 0.42, 0.33]
 "plaster.dark" = [0.36, 0.38, 0.32]
 "plaster.beam" = [0.24, 0.25, 0.22]
-"stone.floor" = { color = [0.30, 0.33, 0.29], tile = [2000, 2000] }
+"plaster.cornice" = [0.66, 0.68, 0.60]
+"stone.floor" = [0.30, 0.33, 0.29]
 wood = [0.30, 0.16, 0.09]
-"planks.table" = { color = [0.24, 0.14, 0.08], count = 6 }
+"planks.table" = [0.24, 0.14, 0.08]
 door = [0.60, 0.62, 0.58]
 crate = [0.44, 0.30, 0.16]
 "iron.shade" = [0.12, 0.13, 0.12]
+iron = [0.12, 0.13, 0.12]
 "wood.board" = [0.26, 0.13, 0.08]
 "velvet.bag" = [0.50, 0.46, 0.38]
 
@@ -43,9 +147,11 @@ box = [2004, 2052, 10170, 14022]
 
 [[door]]
 wall = "west"
-span = [11500, 13600]
-top = -4000
+span = [11600, 12900]   # the leaf's edges in cam 0, cast onto the wall (the reading had the 2100 frame span)
+top = -3550
 material = "door"
+frame = "plaster"
+art_picture = "gh-door-40f0"
 
 [[object]]          # long table (block 2)
 kind = "table"
@@ -53,24 +159,38 @@ box = [6390, 5796, 8604, 12726]
 top = -1500
 thickness = 150
 material = "planks.table"
-[[object]]
+[[object]]          # cams 0-2: a tall back with a cut-out, dark wood seat
 kind = "chair"
+style = "splat"
 at = [6408, 6894]
 facing = "east"
-[[object]]
+seat = "wood"
+seat_y = -720
+back = -1950
+[[object]]          # cams 0-2: a tall back with a cut-out, dark wood seat
 kind = "chair"
+style = "splat"
 at = [6534, 11736]
 facing = "east"
-[[object]]
+seat = "wood"
+seat_y = -720
+back = -1950
+[[object]]          # cams 0-2: a tall back with a cut-out, dark wood seat
 kind = "chair"
+style = "splat"
 at = [8433, 9387]
 facing = "west"
+seat = "wood"
+seat_y = -720
+back = -1950
 [[object]]          # crate (block 8)
 kind = "box"
 box = [8964, 2052, 10170, 3204]
 top = -1000
 material = "crate"
 omit = ["bottom", "south", "east"]
+art_faces = ["north"]
+picture = "gh-crate-40f0"   # cam 2: the open cardboard box and its white label
 [[object]]          # ceiling beam (cameras 1 and 2)
 kind = "box"
 box = [2004, 8300, 10170, 9500]
@@ -85,33 +205,21 @@ kind = "cylinder"
 at = [6127, 8062]
 radius = 20
 top = -5300
-bottom = -4250
+bottom = -4300
 material = "iron.shade"
-segments = 6
-[[object]]
-kind = "cylinder"
+segments = 16
+[[object]]          # the shade: a shallow cone, dark enamel (cams 0-2)
+kind = "lathe"
 at = [6127, 8062]
-radius = 160
-top = -4300
-bottom = -4130
+profile = [[0, -4020], [420, -4030], [410, -4070], [180, -4260], [110, -4300], [40, -4320]]
+segments = 24
 material = "iron.shade"
-segments = 10
-[[object]]
-kind = "cylinder"
+[[object]]          # the bulb under it
+kind = "lathe"
 at = [6127, 8062]
-radius = 420
-top = -4130
-bottom = -4020
-material = "iron.shade"
-segments = 14
-[[object]]
-kind = "cylinder"
-at = [6127, 8062]
-radius = 130
-top = -4030
-bottom = -3880
+profile = [[0, -3880], [80, -3910], [120, -3960], [110, -4010], [60, -4030]]
+segments = 16
 material = "glow"
-segments = 10
 [[light]]
 at = [6127, -3800, 8062]
 color = [1.0, 0.96, 0.85]
@@ -120,17 +228,26 @@ reach = 7000
 
 [[object]]          # light fitting over the door
 kind = "box"
-box = [2004, 12000, 2150, 13300]
-top = -4350
-bottom = -4180
+box = [2004, 11900, 2150, 12780]   # cam 0: over the leaf, a steel box round a lit lens
+top = -4090
+bottom = -3840
+material = "iron"
+omit = []
+[[object]]
+kind = "box"
+box = [2150, 11960, 2170, 12720]
+top = -4050
+bottom = -3880
 material = "glow"
+omit = []
 
-[[painting]]        # rack with hanging gear on the north wall
+[[painting]]        # rack with hanging gear on the north wall (cam 0)
 wall = "north"
 span = [5560, 6850]
 y = [-4450, -3950]
 material = "iron.shade"
 frame = "iron"
+picture = "gh-rack-40f0"
 [[object]]          # board on the west wall
 kind = "wall_band"
 wall = "west"
@@ -138,11 +255,36 @@ span = [5400, 7850]
 y = [-3200, -2850]
 material = "wood.board"
 rail = false
-[[object]]          # bag hanging on the east wall
-kind = "cylinder"
-at = [10000, 5950]
-radius = 170
-top = -3100
-bottom = -2300
+[[object]]          # bag hanging on the east wall (cams 1 and 2), on a hook under its plaque: a pale leather teardrop
+kind = "lathe"
+at = [9960, 6000]
+profile = [[0, -1880], [110, -1930], [180, -2060], [195, -2250], [160, -2430], [95, -2580], [45, -2700], [30, -2790]]
+segments = 24
 material = "velvet.bag"
-segments = 8
+[[object]]          # the plaque above it (cam2: z 5640-6270, y -3280..-2720)
+kind = "box"
+box = [10100, 5640, 10170, 6270]
+top = -3280
+bottom = -2720
+material = "wood.board"
+omit = []
+[[object]]          # the hook from the plaque's foot to the bag's neck
+kind = "pipe"
+from = [10100, -2740, 6000]
+via = [[9960, -2760, 6000]]
+to = [9960, -2800, 6000]
+radius = 14
+segments = 16
+material = "iron"
+
+# The flood, at the original's own level, until the control room's lever drains it (flag 35).
+[[slab]]
+box = [2004, 2052, 10170, 14022]
+top = -1800
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[level]]
+material = "water"
+drop = 1860
+flag = 35

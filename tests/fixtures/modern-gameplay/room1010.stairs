@@ -1,0 +1,6 @@
+RE1STAIRS 1
+# West 1F stairs: frozen room1010 tread centres; navigation half-width includes player clearance.
+ramp 4300 0 3724 4700 0 3724 776
+ramp 4700 0 3724 11160 -4600 3724 776
+ramp 11160 -4600 3724 12000 -4600 3724 776
+portal 3 11500 -4600 3724 450

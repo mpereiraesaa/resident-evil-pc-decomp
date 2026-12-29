@@ -1,0 +1,7 @@
+[
+  {"command": "control"},
+  {"command": "player 3650 0 13500 3072"},
+  {"keys": [[38, 100, 3500], [67, 600, 120], [67, 1100, 120], [67, 1600, 120], [67, 2100, 120], [67, 2600, 120], [67, 3100, 120]], "after": 0.2},
+  {"command": "inspect", "current": true, "after": 4.5},
+  {"command": "capture", "current": true, "after": 0.2}
+]

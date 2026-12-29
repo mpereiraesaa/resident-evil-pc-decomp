@@ -1,31 +1,128 @@
 # Water tank: a pale concrete hall, mossy at the foot of the walls, with the
-# walled water tank in the centre (railed openings onto glowing teal water),
-# corridors around it, strip lights on the walls, doors on the east and west.
+# walled water tank in the centre, corridors around it, strip lights on the
+# walls, doors on the east and west.
+# Measured from the art: the tank (collision block 2) opens on its south and
+# north faces only (its west and east faces are solid in cams 0, 1 and 4):
+# south x 7100-21300 (cam4's left jamb, cam5's east pillar), north
+# 7100-19900 (cam2's rail return into the jamb, cam3's rail end). Each opening is a recess
+# behind the collision line: a double tube rail with posts ~2100 apart at
+# z 8460 / 24280 (post feet in cams 2, 3 and 5; one triangulated from cams
+# 2 and 3 to 24274), tubes at -2250 and -1720, then a lit concrete parapet
+# to -2600 and the dark tank above it. Doors from the end walls (cams 2, 3).
+# The ceiling is high, -8900 (the end walls' tops: cam 0 -8520/-8820,
+# cam 1 -8740/-9240, cam 4 -8960/-8880, cam 5 -8970/-9270), the tank's
+# openings closed by a lintel above -7800 (cam 5). Up there: a concrete
+# shelf along the east wall with a bank of tall vertical pipes standing on
+# it (cams 0, 1, 3), a pair of hung pipes round the walks (cams 0, 1, 3, 4)
+# and a conduit along the tops of the south and west walls (cams 0, 5).
+# Approximate: the parapet's depth behind the rail (~450, from noisy floor
+# lines), the tank's inside (art on a plane at the parapet), the pipes'
+# exact heights (-8030..-8350 by triangulation, all hung at -8250); the far inside of the south tank seen
+# from the walk (cam5's art, gated by facing). The purple marbling on the
+# floor in game is the room's water effect, drawn over the mesh (it shows
+# in the QA source views too).
 room = "ROOM40E0"
 title = "Water tank"
 seed = 4140
+# Materials first (build/qa-kit/GAME_GOAL.md): a pale concrete family
+# made with texgen for this hall (build/texgen/tank40e0.py): gh-tank-wall
+# (smooth poured concrete with brown damp stains, from the tank's east face
+# rectified frontally in cam 0), gh-tank-plinth (the 2200-high darker base
+# with moss and weeds along its top) and gh-tank-floor (polished mottled
+# concrete); the doors rectified from cams 2 and 0 (gh-xdoor-40e0,
+# gh-metaldoor-40e0) and the tank's water above the parapets (gh-tankwater-40e0,
+# joined from cams 2 and 3; cams 4 and 5 see the south side only through
+# structures in the tank).
+static_paint = true
+hide_omodels = [0, 1, 2, 3]   # the game's flat water planes: the mesh carries the water
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # the flood
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.45
+[[exemplar]]        # walls and recess jambs: smooth pale concrete with damp stains (cams 0-5)
+material = "concrete.raw"
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.85
+contrast = 0.45
+[[exemplar]]
+material = "concrete.jamb"
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.85
+contrast = 0.45
+[[exemplar]]        # the parapets: the same concrete, lit
+material = "concrete.parapet"
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.95
+contrast = 0.45
+[[exemplar]]        # the plinth: darker damp concrete, moss along its top (cams 0, 1, 4)
+material = "concrete.moss"
+texture = "gh-tank-plinth"
+tile = [3000, 2200]
+gain = 0.85
+contrast = 0.7
+[[exemplar]]        # the floor: polished grey concrete (cams 2, 3, 5)
+material = "concrete.floor"
+texture = "gh-tank-floor"
+tile = 3000
+gain = 0.8
+contrast = 0.4
+[[exemplar]]        # the ceiling: pale concrete, a shade darker than the walls (cams 0, 1, 4)
+material = "stone.dark"
+texture = "gh-tank-wall"
+tile = 3000
+gain = 0.6
+contrast = 0.35
+[[exemplar]]        # rails, pipes, light housings: brushed steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # door leaves behind their pictures
+material = "door.metal"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]
+material = "door.wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
 
 [shell]
 floor = 0
-ceiling = -5400
+ceiling = -8900
 floor_material = "concrete.floor"
 wall_material = "concrete.raw"
 ceiling_material = "stone.dark"
-dado = 900
+dado = 2200          # cams 0, 1: the darker base band with moss along its top
 dado_material = "concrete.moss"
 skirting = 0
 trim = "concrete"
 cell = 1200
 
 [materials]
-"concrete.raw" = { color = [0.55, 0.56, 0.54], stains = 0.25, panels = 1, tile = [3000, 3000] }
-"concrete.moss" = { color = [0.36, 0.40, 0.34], stains = 0.6, panels = 1, tile = [3000, 900] }
-"concrete.floor" = { color = [0.26, 0.27, 0.27], stains = 0.2, panels = 1 }
-tank = [0.06, 0.26, 0.26]
-"stone.dark" = { color = [0.20, 0.20, 0.20], tile = [2400, 2400] }
-stone = [0.52, 0.54, 0.50]
-"door.metal" = [0.46, 0.52, 0.48]
+water = [0.10, 0.13, 0.12]
+"concrete.raw" = [0.62, 0.62, 0.59]
+"concrete.moss" = [0.50, 0.52, 0.48]
+"concrete.floor" = [0.40, 0.41, 0.41]
+"tank.south" = [0.03, 0.05, 0.05]
+"tank.north" = [0.03, 0.06, 0.06]
+"concrete.jamb" = [0.62, 0.62, 0.59]
+"concrete.parapet" = [0.62, 0.62, 0.59]
+"stone.dark" = [0.20, 0.20, 0.20]
+steel = [0.62, 0.64, 0.64]
+"door.metal" = [0.62, 0.62, 0.58]
+"door.wood" = [0.46, 0.24, 0.14]
 wood = [0.62, 0.64, 0.64]
+"glow.lamp" = [0.96, 0.97, 1.0]
+"glow.red" = [0.85, 0.10, 0.08]
 
 [lighting]
 ambient = [0.18, 0.18, 0.17]
@@ -40,87 +137,3216 @@ box = [21690, 8172, 30330, 24714]
 [[zone]]            # north walk
 box = [2052, 24714, 30330, 30708]
 floor_along = "x"
-# The tank is the walled block in the middle; openings in its walls look
-# onto the lit water, each behind a steel railing.
-[[window]]
-kind = "rect"
+# The tank's two openings: a recess behind the collision line, the rail,
+# the parapet and the dark tank above it.
+[[zone]]            # recess of the south opening, up to its parapet
+box = [7100, 8172, 21300, 8900]
+wall_material = "concrete.jamb"
+open_sides = ["north"]
+[[object]]          # south parapet
+kind = "box"
+box = [7100, 8900, 21300, 9200]
+top = -2600
+material = "concrete.parapet"
+[[object]]          # the tank inside above it (art on a plane)
+kind = "wall_band"
 wall = "north"
-line = 8172
-at = 19000
-half = 1800
-sill = -1000
-height = 3400
-panes = 2
-glass = "tank"
-frame = "concrete.raw"
-[[window]]
-kind = "rect"
-wall = "east"
-line = 6228
-at = 21500
-half = 1800
-sill = -1000
-height = 3400
-panes = 2
-glass = "tank"
-frame = "concrete.raw"
-[[window]]
-kind = "rect"
+line = 8900
+span = [7100, 21300]
+y = [-8900, -2600]
+inset = 0
+material = "tank.south"
+rail = false
+art = true
+picture = "gh-tankwater-40e0"   # the dark teal water with two pools of light (cams 2 and 3, joined)
+# its rail: two tubes, the ends turning back into the jambs (cam2)
+[[object]]
+kind = "pipe"
+from = [7100, -2250, 8172]
+via = [[7250, -2250, 8460], [21150, -2250, 8460]]
+to = [21300, -2250, 8172]
+radius = 55
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [7100, -1720, 8172]
+via = [[7250, -1720, 8460], [21150, -1720, 8460]]
+to = [21300, -1720, 8172]
+radius = 50
+segments = 16
+material = "steel"
+[[object]]
+kind = "cylinder"
+at = [8200, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [10300, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [12400, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [14500, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [16600, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [18700, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [20800, 8460]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[zone]]            # recess of the north opening, up to its parapet
+box = [7100, 23800, 19900, 24714]
+wall_material = "concrete.jamb"
+open_sides = ["south"]
+[[object]]          # north parapet
+kind = "box"
+box = [7100, 23500, 19900, 23800]
+top = -2600
+material = "concrete.parapet"
+[[object]]          # the tank inside above it (art on a plane)
+kind = "wall_band"
 wall = "south"
-line = 24714
-at = 10500
-half = 1800
-sill = -1000
-height = 3400
-panes = 2
-glass = "tank"
-frame = "concrete.raw"
+line = 23800
+span = [7100, 19900]
+y = [-8900, -2600]
+inset = 0
+material = "tank.north"
+rail = false
+art = true
+picture = "gh-tankwater-40e0"
+picture_mirror = true   # seen from the north walk
+# its rail: two tubes, the ends turning back into the jambs (cam2)
 [[object]]
-kind = "rail"
-from = [17000, 7900]
-to = [21000, 7900]
-height = 1000
-spacing = 800
+kind = "pipe"
+from = [7100, -2250, 24714]
+via = [[7250, -2250, 24280], [19750, -2250, 24280]]
+to = [19900, -2250, 24714]
+radius = 55
+segments = 16
 material = "steel"
 [[object]]
-kind = "rail"
-from = [6500, 19500]
-to = [6500, 23500]
-height = 1000
-spacing = 800
+kind = "pipe"
+from = [7100, -1720, 24714]
+via = [[7250, -1720, 24280], [19750, -1720, 24280]]
+to = [19900, -1720, 24714]
+radius = 50
+segments = 16
 material = "steel"
 [[object]]
-kind = "rail"
-from = [8500, 24990]
-to = [12500, 24990]
-height = 1000
-spacing = 800
+kind = "cylinder"
+at = [8480, 24280]
+radius = 40
+top = -2250
 material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [10560, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [12640, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [14720, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [16800, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+[[object]]
+kind = "cylinder"
+at = [18880, 24280]
+radius = 40
+top = -2250
+material = "steel"
+segments = 16
+
+# Rectangular strip lights on the end walls (cam 1: two on the north wall,
+# cam 0: one on the south wall, all at about -4970, 1640 long, ends as
+# measured): a steel housing with a glowing lens.
+[[object]]
+kind = "box"
+box = [17450, 30608, 19090, 30708]
+top = -5120
+bottom = -4730
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [17510, 30590, 19030, 30608]
+top = -5080
+bottom = -4770
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [24554, 30608, 26194, 30708]
+top = -5120
+bottom = -4730
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [24614, 30590, 26134, 30608]
+top = -5080
+bottom = -4770
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [24593, 2124, 26233, 2224]
+top = -5120
+bottom = -4730
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [24653, 2224, 26173, 2242]
+top = -5080
+bottom = -4770
+material = "glow"
+omit = []
+
+# Bulkhead lamps high on the side walls (cams 2-5): an open chrome hood,
+# a half cylinder on a horizontal axis along the wall, 130 out from it,
+# radius 185 and 480 long (sizes from the art's lamp outlines in cams 2, 3
+# and 5: 330-420 across), ribbed round the outside (cam 3), a glowing tube
+# inside (radius 60, 25 back from the mouth) and a steel reflector on the
+# wall behind (cam 2 looks into one, cam 5 sees the lit inside from the end).
+# The shell is eighteen 10-thick slabs, 15 degrees each, from the wall round
+# to the wall. North wall: triangulated from cams 2 and 3 (x 9188 and 13211
+# at -4990); there is no third (cam 1 sees bare wall from the tank's corner
+# to the strip light, cam 2 from its own place westward; cam 3's third
+# fitting there is the strip seen end on); south wall
+# from cam 5 (-4930); west wall from cam 4 on the lamps' plane (all five
+# at -6170..-6220: higher than the others, under the tall ceiling). Here
+# five of each lamp's shell slabs and its tube (six objects: the lighting
+# profile binds the tubes by index); the other slabs, the reflector and
+# seven ribs follow the last strip light below. The light samples sit on
+# the axis just outside the open ends.
+[[object]]
+kind = "quad"
+at = [8950, -5114, 30702]
+u = [9430, -5114, 30702]
+v = [8950, -5142, 30666]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5142, 30666]
+u = [9430, -5142, 30666]
+v = [8950, -5159, 30623]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5159, 30623]
+u = [9430, -5159, 30623]
+v = [8950, -5165, 30578]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5165, 30578]
+u = [9430, -5165, 30578]
+v = [8950, -5159, 30533]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5159, 30533]
+u = [9430, -5159, 30533]
+v = [8950, -5142, 30490]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8975, -4990, 30578]
+to = [9405, -4990, 30578]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [12970, -5114, 30702]
+u = [13450, -5114, 30702]
+v = [12970, -5142, 30666]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5142, 30666]
+u = [13450, -5142, 30666]
+v = [12970, -5159, 30623]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5159, 30623]
+u = [13450, -5159, 30623]
+v = [12970, -5165, 30578]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5165, 30578]
+u = [13450, -5165, 30578]
+v = [12970, -5159, 30533]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5159, 30533]
+u = [13450, -5159, 30533]
+v = [12970, -5142, 30490]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [12995, -4990, 30578]
+to = [13425, -4990, 30578]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [8210, -5054, 2130]
+u = [8690, -5054, 2130]
+v = [8210, -5082, 2166]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -5082, 2166]
+u = [8690, -5082, 2166]
+v = [8210, -5099, 2209]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -5099, 2209]
+u = [8690, -5099, 2209]
+v = [8210, -5105, 2254]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -5105, 2254]
+u = [8690, -5105, 2254]
+v = [8210, -5099, 2299]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -5099, 2299]
+u = [8690, -5099, 2299]
+v = [8210, -5082, 2342]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "pipe"
+from = [8235, -4930, 2254]
+to = [8665, -4930, 2254]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [13930, -5054, 2130]
+u = [14410, -5054, 2130]
+v = [13930, -5082, 2166]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -5082, 2166]
+u = [14410, -5082, 2166]
+v = [13930, -5099, 2209]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -5099, 2209]
+u = [14410, -5099, 2209]
+v = [13930, -5105, 2254]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -5105, 2254]
+u = [14410, -5105, 2254]
+v = [13930, -5099, 2299]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -5099, 2299]
+u = [14410, -5099, 2299]
+v = [13930, -5082, 2342]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "pipe"
+from = [13955, -4930, 2254]
+to = [14385, -4930, 2254]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [19710, -5054, 2130]
+u = [20190, -5054, 2130]
+v = [19710, -5082, 2166]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -5082, 2166]
+u = [20190, -5082, 2166]
+v = [19710, -5099, 2209]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -5099, 2209]
+u = [20190, -5099, 2209]
+v = [19710, -5105, 2254]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -5105, 2254]
+u = [20190, -5105, 2254]
+v = [19710, -5099, 2299]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -5099, 2299]
+u = [20190, -5099, 2299]
+v = [19710, -5082, 2342]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "pipe"
+from = [19735, -4930, 2254]
+to = [20165, -4930, 2254]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [2058, -6304, 8972]
+u = [2058, -6304, 9452]
+v = [2094, -6332, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6332, 8972]
+u = [2094, -6332, 9452]
+v = [2137, -6349, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6349, 8972]
+u = [2137, -6349, 9452]
+v = [2182, -6355, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6355, 8972]
+u = [2182, -6355, 9452]
+v = [2227, -6349, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6349, 8972]
+u = [2227, -6349, 9452]
+v = [2270, -6332, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -6180, 8997]
+to = [2182, -6180, 9427]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [2058, -6304, 13170]
+u = [2058, -6304, 13650]
+v = [2094, -6332, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6332, 13170]
+u = [2094, -6332, 13650]
+v = [2137, -6349, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6349, 13170]
+u = [2137, -6349, 13650]
+v = [2182, -6355, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6355, 13170]
+u = [2182, -6355, 13650]
+v = [2227, -6349, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6349, 13170]
+u = [2227, -6349, 13650]
+v = [2270, -6332, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -6180, 13195]
+to = [2182, -6180, 13625]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [2058, -6304, 17214]
+u = [2058, -6304, 17694]
+v = [2094, -6332, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6332, 17214]
+u = [2094, -6332, 17694]
+v = [2137, -6349, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6349, 17214]
+u = [2137, -6349, 17694]
+v = [2182, -6355, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6355, 17214]
+u = [2182, -6355, 17694]
+v = [2227, -6349, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6349, 17214]
+u = [2227, -6349, 17694]
+v = [2270, -6332, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -6180, 17239]
+to = [2182, -6180, 17669]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [2058, -6304, 21372]
+u = [2058, -6304, 21852]
+v = [2094, -6332, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6332, 21372]
+u = [2094, -6332, 21852]
+v = [2137, -6349, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6349, 21372]
+u = [2137, -6349, 21852]
+v = [2182, -6355, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6355, 21372]
+u = [2182, -6355, 21852]
+v = [2227, -6349, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6349, 21372]
+u = [2227, -6349, 21852]
+v = [2270, -6332, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -6180, 21397]
+to = [2182, -6180, 21827]
+radius = 60
+segments = 24
+material = "glow.lamp"
+[[object]]
+kind = "quad"
+at = [2058, -6304, 25681]
+u = [2058, -6304, 26161]
+v = [2094, -6332, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6332, 25681]
+u = [2094, -6332, 26161]
+v = [2137, -6349, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6349, 25681]
+u = [2137, -6349, 26161]
+v = [2182, -6355, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6355, 25681]
+u = [2182, -6355, 26161]
+v = [2227, -6349, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6349, 25681]
+u = [2227, -6349, 26161]
+v = [2270, -6332, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [2182, -6180, 25706]
+to = [2182, -6180, 26136]
+radius = 60
+segments = 24
+material = "glow.lamp"
+# Two more strip lights: on the north wall at the west walk's end (cam 4)
+# and on the west wall over the north door (cam 2, at -4225).
+[[object]]
+kind = "box"
+box = [3330, 30608, 4330, 30708]
+top = -5100
+bottom = -4840
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [3390, 30590, 4270, 30608]
+top = -5050
+bottom = -4890
+material = "glow"
+omit = []
+[[object]]
+kind = "box"
+box = [2052, 26310, 2152, 27210]
+top = -4355
+bottom = -4095
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [2152, 26370, 2170, 27150]
+top = -4305
+bottom = -4145
+material = "glow"
+omit = []
+
+# The lamps' other shell slabs, reflectors and ribs (see the lamps above).
+[[object]]
+kind = "quad"
+at = [8950, -5142, 30490]
+u = [9430, -5142, 30490]
+v = [8950, -5114, 30454]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5114, 30454]
+u = [9430, -5114, 30454]
+v = [8950, -5078, 30426]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5078, 30426]
+u = [9430, -5078, 30426]
+v = [8950, -5035, 30409]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -5035, 30409]
+u = [9430, -5035, 30409]
+v = [8950, -4990, 30403]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4990, 30403]
+u = [9430, -4990, 30403]
+v = [8950, -4945, 30409]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4945, 30409]
+u = [9430, -4945, 30409]
+v = [8950, -4902, 30426]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4902, 30426]
+u = [9430, -4902, 30426]
+v = [8950, -4866, 30454]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4866, 30454]
+u = [9430, -4866, 30454]
+v = [8950, -4838, 30490]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4838, 30490]
+u = [9430, -4838, 30490]
+v = [8950, -4821, 30533]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4821, 30533]
+u = [9430, -4821, 30533]
+v = [8950, -4815, 30578]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4815, 30578]
+u = [9430, -4815, 30578]
+v = [8950, -4821, 30623]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4821, 30623]
+u = [9430, -4821, 30623]
+v = [8950, -4838, 30666]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4838, 30666]
+u = [9430, -4838, 30666]
+v = [8950, -4866, 30702]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8950, -4866, 30700]
+u = [9430, -4866, 30700]
+v = [8950, -5114, 30700]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8970, -5124, 30712]
+via = [[8970, -5155, 30673], [8970, -5174, 30627], [8970, -5180, 30578], [8970, -5174, 30529], [8970, -5155, 30483], [8970, -5124, 30444], [8970, -5085, 30413], [8970, -5039, 30394], [8970, -4990, 30388], [8970, -4941, 30394], [8970, -4895, 30413], [8970, -4856, 30444], [8970, -4825, 30483], [8970, -4806, 30529], [8970, -4800, 30578], [8970, -4806, 30627], [8970, -4825, 30673]]
+to = [8970, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [9043, -5124, 30712]
+via = [[9043, -5155, 30673], [9043, -5174, 30627], [9043, -5180, 30578], [9043, -5174, 30529], [9043, -5155, 30483], [9043, -5124, 30444], [9043, -5085, 30413], [9043, -5039, 30394], [9043, -4990, 30388], [9043, -4941, 30394], [9043, -4895, 30413], [9043, -4856, 30444], [9043, -4825, 30483], [9043, -4806, 30529], [9043, -4800, 30578], [9043, -4806, 30627], [9043, -4825, 30673]]
+to = [9043, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [9117, -5124, 30712]
+via = [[9117, -5155, 30673], [9117, -5174, 30627], [9117, -5180, 30578], [9117, -5174, 30529], [9117, -5155, 30483], [9117, -5124, 30444], [9117, -5085, 30413], [9117, -5039, 30394], [9117, -4990, 30388], [9117, -4941, 30394], [9117, -4895, 30413], [9117, -4856, 30444], [9117, -4825, 30483], [9117, -4806, 30529], [9117, -4800, 30578], [9117, -4806, 30627], [9117, -4825, 30673]]
+to = [9117, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [9190, -5124, 30712]
+via = [[9190, -5155, 30673], [9190, -5174, 30627], [9190, -5180, 30578], [9190, -5174, 30529], [9190, -5155, 30483], [9190, -5124, 30444], [9190, -5085, 30413], [9190, -5039, 30394], [9190, -4990, 30388], [9190, -4941, 30394], [9190, -4895, 30413], [9190, -4856, 30444], [9190, -4825, 30483], [9190, -4806, 30529], [9190, -4800, 30578], [9190, -4806, 30627], [9190, -4825, 30673]]
+to = [9190, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [9263, -5124, 30712]
+via = [[9263, -5155, 30673], [9263, -5174, 30627], [9263, -5180, 30578], [9263, -5174, 30529], [9263, -5155, 30483], [9263, -5124, 30444], [9263, -5085, 30413], [9263, -5039, 30394], [9263, -4990, 30388], [9263, -4941, 30394], [9263, -4895, 30413], [9263, -4856, 30444], [9263, -4825, 30483], [9263, -4806, 30529], [9263, -4800, 30578], [9263, -4806, 30627], [9263, -4825, 30673]]
+to = [9263, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [9337, -5124, 30712]
+via = [[9337, -5155, 30673], [9337, -5174, 30627], [9337, -5180, 30578], [9337, -5174, 30529], [9337, -5155, 30483], [9337, -5124, 30444], [9337, -5085, 30413], [9337, -5039, 30394], [9337, -4990, 30388], [9337, -4941, 30394], [9337, -4895, 30413], [9337, -4856, 30444], [9337, -4825, 30483], [9337, -4806, 30529], [9337, -4800, 30578], [9337, -4806, 30627], [9337, -4825, 30673]]
+to = [9337, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [9410, -5124, 30712]
+via = [[9410, -5155, 30673], [9410, -5174, 30627], [9410, -5180, 30578], [9410, -5174, 30529], [9410, -5155, 30483], [9410, -5124, 30444], [9410, -5085, 30413], [9410, -5039, 30394], [9410, -4990, 30388], [9410, -4941, 30394], [9410, -4895, 30413], [9410, -4856, 30444], [9410, -4825, 30483], [9410, -4806, 30529], [9410, -4800, 30578], [9410, -4806, 30627], [9410, -4825, 30673]]
+to = [9410, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5142, 30490]
+u = [13450, -5142, 30490]
+v = [12970, -5114, 30454]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5114, 30454]
+u = [13450, -5114, 30454]
+v = [12970, -5078, 30426]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5078, 30426]
+u = [13450, -5078, 30426]
+v = [12970, -5035, 30409]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -5035, 30409]
+u = [13450, -5035, 30409]
+v = [12970, -4990, 30403]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4990, 30403]
+u = [13450, -4990, 30403]
+v = [12970, -4945, 30409]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4945, 30409]
+u = [13450, -4945, 30409]
+v = [12970, -4902, 30426]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4902, 30426]
+u = [13450, -4902, 30426]
+v = [12970, -4866, 30454]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4866, 30454]
+u = [13450, -4866, 30454]
+v = [12970, -4838, 30490]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4838, 30490]
+u = [13450, -4838, 30490]
+v = [12970, -4821, 30533]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4821, 30533]
+u = [13450, -4821, 30533]
+v = [12970, -4815, 30578]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4815, 30578]
+u = [13450, -4815, 30578]
+v = [12970, -4821, 30623]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4821, 30623]
+u = [13450, -4821, 30623]
+v = [12970, -4838, 30666]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4838, 30666]
+u = [13450, -4838, 30666]
+v = [12970, -4866, 30702]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [12970, -4866, 30700]
+u = [13450, -4866, 30700]
+v = [12970, -5114, 30700]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [12990, -5124, 30712]
+via = [[12990, -5155, 30673], [12990, -5174, 30627], [12990, -5180, 30578], [12990, -5174, 30529], [12990, -5155, 30483], [12990, -5124, 30444], [12990, -5085, 30413], [12990, -5039, 30394], [12990, -4990, 30388], [12990, -4941, 30394], [12990, -4895, 30413], [12990, -4856, 30444], [12990, -4825, 30483], [12990, -4806, 30529], [12990, -4800, 30578], [12990, -4806, 30627], [12990, -4825, 30673]]
+to = [12990, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13063, -5124, 30712]
+via = [[13063, -5155, 30673], [13063, -5174, 30627], [13063, -5180, 30578], [13063, -5174, 30529], [13063, -5155, 30483], [13063, -5124, 30444], [13063, -5085, 30413], [13063, -5039, 30394], [13063, -4990, 30388], [13063, -4941, 30394], [13063, -4895, 30413], [13063, -4856, 30444], [13063, -4825, 30483], [13063, -4806, 30529], [13063, -4800, 30578], [13063, -4806, 30627], [13063, -4825, 30673]]
+to = [13063, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13137, -5124, 30712]
+via = [[13137, -5155, 30673], [13137, -5174, 30627], [13137, -5180, 30578], [13137, -5174, 30529], [13137, -5155, 30483], [13137, -5124, 30444], [13137, -5085, 30413], [13137, -5039, 30394], [13137, -4990, 30388], [13137, -4941, 30394], [13137, -4895, 30413], [13137, -4856, 30444], [13137, -4825, 30483], [13137, -4806, 30529], [13137, -4800, 30578], [13137, -4806, 30627], [13137, -4825, 30673]]
+to = [13137, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13210, -5124, 30712]
+via = [[13210, -5155, 30673], [13210, -5174, 30627], [13210, -5180, 30578], [13210, -5174, 30529], [13210, -5155, 30483], [13210, -5124, 30444], [13210, -5085, 30413], [13210, -5039, 30394], [13210, -4990, 30388], [13210, -4941, 30394], [13210, -4895, 30413], [13210, -4856, 30444], [13210, -4825, 30483], [13210, -4806, 30529], [13210, -4800, 30578], [13210, -4806, 30627], [13210, -4825, 30673]]
+to = [13210, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13283, -5124, 30712]
+via = [[13283, -5155, 30673], [13283, -5174, 30627], [13283, -5180, 30578], [13283, -5174, 30529], [13283, -5155, 30483], [13283, -5124, 30444], [13283, -5085, 30413], [13283, -5039, 30394], [13283, -4990, 30388], [13283, -4941, 30394], [13283, -4895, 30413], [13283, -4856, 30444], [13283, -4825, 30483], [13283, -4806, 30529], [13283, -4800, 30578], [13283, -4806, 30627], [13283, -4825, 30673]]
+to = [13283, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13357, -5124, 30712]
+via = [[13357, -5155, 30673], [13357, -5174, 30627], [13357, -5180, 30578], [13357, -5174, 30529], [13357, -5155, 30483], [13357, -5124, 30444], [13357, -5085, 30413], [13357, -5039, 30394], [13357, -4990, 30388], [13357, -4941, 30394], [13357, -4895, 30413], [13357, -4856, 30444], [13357, -4825, 30483], [13357, -4806, 30529], [13357, -4800, 30578], [13357, -4806, 30627], [13357, -4825, 30673]]
+to = [13357, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13430, -5124, 30712]
+via = [[13430, -5155, 30673], [13430, -5174, 30627], [13430, -5180, 30578], [13430, -5174, 30529], [13430, -5155, 30483], [13430, -5124, 30444], [13430, -5085, 30413], [13430, -5039, 30394], [13430, -4990, 30388], [13430, -4941, 30394], [13430, -4895, 30413], [13430, -4856, 30444], [13430, -4825, 30483], [13430, -4806, 30529], [13430, -4800, 30578], [13430, -4806, 30627], [13430, -4825, 30673]]
+to = [13430, -4856, 30712]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [8210, -5082, 2342]
+u = [8690, -5082, 2342]
+v = [8210, -5054, 2378]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -5054, 2378]
+u = [8690, -5054, 2378]
+v = [8210, -5018, 2406]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -5018, 2406]
+u = [8690, -5018, 2406]
+v = [8210, -4975, 2423]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4975, 2423]
+u = [8690, -4975, 2423]
+v = [8210, -4930, 2429]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4930, 2429]
+u = [8690, -4930, 2429]
+v = [8210, -4885, 2423]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4885, 2423]
+u = [8690, -4885, 2423]
+v = [8210, -4842, 2406]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4842, 2406]
+u = [8690, -4842, 2406]
+v = [8210, -4806, 2378]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4806, 2378]
+u = [8690, -4806, 2378]
+v = [8210, -4778, 2342]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4778, 2342]
+u = [8690, -4778, 2342]
+v = [8210, -4761, 2299]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4761, 2299]
+u = [8690, -4761, 2299]
+v = [8210, -4755, 2254]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4755, 2254]
+u = [8690, -4755, 2254]
+v = [8210, -4761, 2209]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4761, 2209]
+u = [8690, -4761, 2209]
+v = [8210, -4778, 2166]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4778, 2166]
+u = [8690, -4778, 2166]
+v = [8210, -4806, 2130]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [8210, -4806, 2132]
+u = [8690, -4806, 2132]
+v = [8210, -5054, 2132]
+thickness = 8
+material = "steel"
+flip = true
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8230, -5064, 2120]
+via = [[8230, -5095, 2159], [8230, -5114, 2205], [8230, -5120, 2254], [8230, -5114, 2303], [8230, -5095, 2349], [8230, -5064, 2388], [8230, -5025, 2419], [8230, -4979, 2438], [8230, -4930, 2444], [8230, -4881, 2438], [8230, -4835, 2419], [8230, -4796, 2388], [8230, -4765, 2349], [8230, -4746, 2303], [8230, -4740, 2254], [8230, -4746, 2205], [8230, -4765, 2159]]
+to = [8230, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8303, -5064, 2120]
+via = [[8303, -5095, 2159], [8303, -5114, 2205], [8303, -5120, 2254], [8303, -5114, 2303], [8303, -5095, 2349], [8303, -5064, 2388], [8303, -5025, 2419], [8303, -4979, 2438], [8303, -4930, 2444], [8303, -4881, 2438], [8303, -4835, 2419], [8303, -4796, 2388], [8303, -4765, 2349], [8303, -4746, 2303], [8303, -4740, 2254], [8303, -4746, 2205], [8303, -4765, 2159]]
+to = [8303, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8377, -5064, 2120]
+via = [[8377, -5095, 2159], [8377, -5114, 2205], [8377, -5120, 2254], [8377, -5114, 2303], [8377, -5095, 2349], [8377, -5064, 2388], [8377, -5025, 2419], [8377, -4979, 2438], [8377, -4930, 2444], [8377, -4881, 2438], [8377, -4835, 2419], [8377, -4796, 2388], [8377, -4765, 2349], [8377, -4746, 2303], [8377, -4740, 2254], [8377, -4746, 2205], [8377, -4765, 2159]]
+to = [8377, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8450, -5064, 2120]
+via = [[8450, -5095, 2159], [8450, -5114, 2205], [8450, -5120, 2254], [8450, -5114, 2303], [8450, -5095, 2349], [8450, -5064, 2388], [8450, -5025, 2419], [8450, -4979, 2438], [8450, -4930, 2444], [8450, -4881, 2438], [8450, -4835, 2419], [8450, -4796, 2388], [8450, -4765, 2349], [8450, -4746, 2303], [8450, -4740, 2254], [8450, -4746, 2205], [8450, -4765, 2159]]
+to = [8450, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8523, -5064, 2120]
+via = [[8523, -5095, 2159], [8523, -5114, 2205], [8523, -5120, 2254], [8523, -5114, 2303], [8523, -5095, 2349], [8523, -5064, 2388], [8523, -5025, 2419], [8523, -4979, 2438], [8523, -4930, 2444], [8523, -4881, 2438], [8523, -4835, 2419], [8523, -4796, 2388], [8523, -4765, 2349], [8523, -4746, 2303], [8523, -4740, 2254], [8523, -4746, 2205], [8523, -4765, 2159]]
+to = [8523, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8597, -5064, 2120]
+via = [[8597, -5095, 2159], [8597, -5114, 2205], [8597, -5120, 2254], [8597, -5114, 2303], [8597, -5095, 2349], [8597, -5064, 2388], [8597, -5025, 2419], [8597, -4979, 2438], [8597, -4930, 2444], [8597, -4881, 2438], [8597, -4835, 2419], [8597, -4796, 2388], [8597, -4765, 2349], [8597, -4746, 2303], [8597, -4740, 2254], [8597, -4746, 2205], [8597, -4765, 2159]]
+to = [8597, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [8670, -5064, 2120]
+via = [[8670, -5095, 2159], [8670, -5114, 2205], [8670, -5120, 2254], [8670, -5114, 2303], [8670, -5095, 2349], [8670, -5064, 2388], [8670, -5025, 2419], [8670, -4979, 2438], [8670, -4930, 2444], [8670, -4881, 2438], [8670, -4835, 2419], [8670, -4796, 2388], [8670, -4765, 2349], [8670, -4746, 2303], [8670, -4740, 2254], [8670, -4746, 2205], [8670, -4765, 2159]]
+to = [8670, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [13930, -5082, 2342]
+u = [14410, -5082, 2342]
+v = [13930, -5054, 2378]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -5054, 2378]
+u = [14410, -5054, 2378]
+v = [13930, -5018, 2406]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -5018, 2406]
+u = [14410, -5018, 2406]
+v = [13930, -4975, 2423]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4975, 2423]
+u = [14410, -4975, 2423]
+v = [13930, -4930, 2429]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4930, 2429]
+u = [14410, -4930, 2429]
+v = [13930, -4885, 2423]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4885, 2423]
+u = [14410, -4885, 2423]
+v = [13930, -4842, 2406]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4842, 2406]
+u = [14410, -4842, 2406]
+v = [13930, -4806, 2378]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4806, 2378]
+u = [14410, -4806, 2378]
+v = [13930, -4778, 2342]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4778, 2342]
+u = [14410, -4778, 2342]
+v = [13930, -4761, 2299]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4761, 2299]
+u = [14410, -4761, 2299]
+v = [13930, -4755, 2254]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4755, 2254]
+u = [14410, -4755, 2254]
+v = [13930, -4761, 2209]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4761, 2209]
+u = [14410, -4761, 2209]
+v = [13930, -4778, 2166]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4778, 2166]
+u = [14410, -4778, 2166]
+v = [13930, -4806, 2130]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [13930, -4806, 2132]
+u = [14410, -4806, 2132]
+v = [13930, -5054, 2132]
+thickness = 8
+material = "steel"
+flip = true
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13950, -5064, 2120]
+via = [[13950, -5095, 2159], [13950, -5114, 2205], [13950, -5120, 2254], [13950, -5114, 2303], [13950, -5095, 2349], [13950, -5064, 2388], [13950, -5025, 2419], [13950, -4979, 2438], [13950, -4930, 2444], [13950, -4881, 2438], [13950, -4835, 2419], [13950, -4796, 2388], [13950, -4765, 2349], [13950, -4746, 2303], [13950, -4740, 2254], [13950, -4746, 2205], [13950, -4765, 2159]]
+to = [13950, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14023, -5064, 2120]
+via = [[14023, -5095, 2159], [14023, -5114, 2205], [14023, -5120, 2254], [14023, -5114, 2303], [14023, -5095, 2349], [14023, -5064, 2388], [14023, -5025, 2419], [14023, -4979, 2438], [14023, -4930, 2444], [14023, -4881, 2438], [14023, -4835, 2419], [14023, -4796, 2388], [14023, -4765, 2349], [14023, -4746, 2303], [14023, -4740, 2254], [14023, -4746, 2205], [14023, -4765, 2159]]
+to = [14023, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14097, -5064, 2120]
+via = [[14097, -5095, 2159], [14097, -5114, 2205], [14097, -5120, 2254], [14097, -5114, 2303], [14097, -5095, 2349], [14097, -5064, 2388], [14097, -5025, 2419], [14097, -4979, 2438], [14097, -4930, 2444], [14097, -4881, 2438], [14097, -4835, 2419], [14097, -4796, 2388], [14097, -4765, 2349], [14097, -4746, 2303], [14097, -4740, 2254], [14097, -4746, 2205], [14097, -4765, 2159]]
+to = [14097, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14170, -5064, 2120]
+via = [[14170, -5095, 2159], [14170, -5114, 2205], [14170, -5120, 2254], [14170, -5114, 2303], [14170, -5095, 2349], [14170, -5064, 2388], [14170, -5025, 2419], [14170, -4979, 2438], [14170, -4930, 2444], [14170, -4881, 2438], [14170, -4835, 2419], [14170, -4796, 2388], [14170, -4765, 2349], [14170, -4746, 2303], [14170, -4740, 2254], [14170, -4746, 2205], [14170, -4765, 2159]]
+to = [14170, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14243, -5064, 2120]
+via = [[14243, -5095, 2159], [14243, -5114, 2205], [14243, -5120, 2254], [14243, -5114, 2303], [14243, -5095, 2349], [14243, -5064, 2388], [14243, -5025, 2419], [14243, -4979, 2438], [14243, -4930, 2444], [14243, -4881, 2438], [14243, -4835, 2419], [14243, -4796, 2388], [14243, -4765, 2349], [14243, -4746, 2303], [14243, -4740, 2254], [14243, -4746, 2205], [14243, -4765, 2159]]
+to = [14243, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14317, -5064, 2120]
+via = [[14317, -5095, 2159], [14317, -5114, 2205], [14317, -5120, 2254], [14317, -5114, 2303], [14317, -5095, 2349], [14317, -5064, 2388], [14317, -5025, 2419], [14317, -4979, 2438], [14317, -4930, 2444], [14317, -4881, 2438], [14317, -4835, 2419], [14317, -4796, 2388], [14317, -4765, 2349], [14317, -4746, 2303], [14317, -4740, 2254], [14317, -4746, 2205], [14317, -4765, 2159]]
+to = [14317, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14390, -5064, 2120]
+via = [[14390, -5095, 2159], [14390, -5114, 2205], [14390, -5120, 2254], [14390, -5114, 2303], [14390, -5095, 2349], [14390, -5064, 2388], [14390, -5025, 2419], [14390, -4979, 2438], [14390, -4930, 2444], [14390, -4881, 2438], [14390, -4835, 2419], [14390, -4796, 2388], [14390, -4765, 2349], [14390, -4746, 2303], [14390, -4740, 2254], [14390, -4746, 2205], [14390, -4765, 2159]]
+to = [14390, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [19710, -5082, 2342]
+u = [20190, -5082, 2342]
+v = [19710, -5054, 2378]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -5054, 2378]
+u = [20190, -5054, 2378]
+v = [19710, -5018, 2406]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -5018, 2406]
+u = [20190, -5018, 2406]
+v = [19710, -4975, 2423]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4975, 2423]
+u = [20190, -4975, 2423]
+v = [19710, -4930, 2429]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4930, 2429]
+u = [20190, -4930, 2429]
+v = [19710, -4885, 2423]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4885, 2423]
+u = [20190, -4885, 2423]
+v = [19710, -4842, 2406]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4842, 2406]
+u = [20190, -4842, 2406]
+v = [19710, -4806, 2378]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4806, 2378]
+u = [20190, -4806, 2378]
+v = [19710, -4778, 2342]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4778, 2342]
+u = [20190, -4778, 2342]
+v = [19710, -4761, 2299]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4761, 2299]
+u = [20190, -4761, 2299]
+v = [19710, -4755, 2254]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4755, 2254]
+u = [20190, -4755, 2254]
+v = [19710, -4761, 2209]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4761, 2209]
+u = [20190, -4761, 2209]
+v = [19710, -4778, 2166]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4778, 2166]
+u = [20190, -4778, 2166]
+v = [19710, -4806, 2130]
+thickness = 10
+material = "steel"
+flip = true
+[[object]]
+kind = "quad"
+at = [19710, -4806, 2132]
+u = [20190, -4806, 2132]
+v = [19710, -5054, 2132]
+thickness = 8
+material = "steel"
+flip = true
+[[object]]
+kind = "pipe"
+sweep = true
+from = [19730, -5064, 2120]
+via = [[19730, -5095, 2159], [19730, -5114, 2205], [19730, -5120, 2254], [19730, -5114, 2303], [19730, -5095, 2349], [19730, -5064, 2388], [19730, -5025, 2419], [19730, -4979, 2438], [19730, -4930, 2444], [19730, -4881, 2438], [19730, -4835, 2419], [19730, -4796, 2388], [19730, -4765, 2349], [19730, -4746, 2303], [19730, -4740, 2254], [19730, -4746, 2205], [19730, -4765, 2159]]
+to = [19730, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [19803, -5064, 2120]
+via = [[19803, -5095, 2159], [19803, -5114, 2205], [19803, -5120, 2254], [19803, -5114, 2303], [19803, -5095, 2349], [19803, -5064, 2388], [19803, -5025, 2419], [19803, -4979, 2438], [19803, -4930, 2444], [19803, -4881, 2438], [19803, -4835, 2419], [19803, -4796, 2388], [19803, -4765, 2349], [19803, -4746, 2303], [19803, -4740, 2254], [19803, -4746, 2205], [19803, -4765, 2159]]
+to = [19803, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [19877, -5064, 2120]
+via = [[19877, -5095, 2159], [19877, -5114, 2205], [19877, -5120, 2254], [19877, -5114, 2303], [19877, -5095, 2349], [19877, -5064, 2388], [19877, -5025, 2419], [19877, -4979, 2438], [19877, -4930, 2444], [19877, -4881, 2438], [19877, -4835, 2419], [19877, -4796, 2388], [19877, -4765, 2349], [19877, -4746, 2303], [19877, -4740, 2254], [19877, -4746, 2205], [19877, -4765, 2159]]
+to = [19877, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [19950, -5064, 2120]
+via = [[19950, -5095, 2159], [19950, -5114, 2205], [19950, -5120, 2254], [19950, -5114, 2303], [19950, -5095, 2349], [19950, -5064, 2388], [19950, -5025, 2419], [19950, -4979, 2438], [19950, -4930, 2444], [19950, -4881, 2438], [19950, -4835, 2419], [19950, -4796, 2388], [19950, -4765, 2349], [19950, -4746, 2303], [19950, -4740, 2254], [19950, -4746, 2205], [19950, -4765, 2159]]
+to = [19950, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [20023, -5064, 2120]
+via = [[20023, -5095, 2159], [20023, -5114, 2205], [20023, -5120, 2254], [20023, -5114, 2303], [20023, -5095, 2349], [20023, -5064, 2388], [20023, -5025, 2419], [20023, -4979, 2438], [20023, -4930, 2444], [20023, -4881, 2438], [20023, -4835, 2419], [20023, -4796, 2388], [20023, -4765, 2349], [20023, -4746, 2303], [20023, -4740, 2254], [20023, -4746, 2205], [20023, -4765, 2159]]
+to = [20023, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [20097, -5064, 2120]
+via = [[20097, -5095, 2159], [20097, -5114, 2205], [20097, -5120, 2254], [20097, -5114, 2303], [20097, -5095, 2349], [20097, -5064, 2388], [20097, -5025, 2419], [20097, -4979, 2438], [20097, -4930, 2444], [20097, -4881, 2438], [20097, -4835, 2419], [20097, -4796, 2388], [20097, -4765, 2349], [20097, -4746, 2303], [20097, -4740, 2254], [20097, -4746, 2205], [20097, -4765, 2159]]
+to = [20097, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [20170, -5064, 2120]
+via = [[20170, -5095, 2159], [20170, -5114, 2205], [20170, -5120, 2254], [20170, -5114, 2303], [20170, -5095, 2349], [20170, -5064, 2388], [20170, -5025, 2419], [20170, -4979, 2438], [20170, -4930, 2444], [20170, -4881, 2438], [20170, -4835, 2419], [20170, -4796, 2388], [20170, -4765, 2349], [20170, -4746, 2303], [20170, -4740, 2254], [20170, -4746, 2205], [20170, -4765, 2159]]
+to = [20170, -4796, 2120]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6332, 8972]
+u = [2270, -6332, 9452]
+v = [2306, -6304, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6304, 8972]
+u = [2306, -6304, 9452]
+v = [2334, -6268, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6268, 8972]
+u = [2334, -6268, 9452]
+v = [2351, -6225, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6225, 8972]
+u = [2351, -6225, 9452]
+v = [2357, -6180, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2357, -6180, 8972]
+u = [2357, -6180, 9452]
+v = [2351, -6135, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6135, 8972]
+u = [2351, -6135, 9452]
+v = [2334, -6092, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6092, 8972]
+u = [2334, -6092, 9452]
+v = [2306, -6056, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6056, 8972]
+u = [2306, -6056, 9452]
+v = [2270, -6028, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6028, 8972]
+u = [2270, -6028, 9452]
+v = [2227, -6011, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6011, 8972]
+u = [2227, -6011, 9452]
+v = [2182, -6005, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6005, 8972]
+u = [2182, -6005, 9452]
+v = [2137, -6011, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6011, 8972]
+u = [2137, -6011, 9452]
+v = [2094, -6028, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6028, 8972]
+u = [2094, -6028, 9452]
+v = [2058, -6056, 8972]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2060, -6056, 8972]
+u = [2060, -6056, 9452]
+v = [2060, -6304, 8972]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 8992]
+via = [[2087, -6345, 8992], [2133, -6364, 8992], [2182, -6370, 8992], [2231, -6364, 8992], [2277, -6345, 8992], [2316, -6314, 8992], [2347, -6275, 8992], [2366, -6229, 8992], [2372, -6180, 8992], [2366, -6131, 8992], [2347, -6085, 8992], [2316, -6046, 8992], [2277, -6015, 8992], [2231, -5996, 8992], [2182, -5990, 8992], [2133, -5996, 8992], [2087, -6015, 8992]]
+to = [2048, -6046, 8992]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 9065]
+via = [[2087, -6345, 9065], [2133, -6364, 9065], [2182, -6370, 9065], [2231, -6364, 9065], [2277, -6345, 9065], [2316, -6314, 9065], [2347, -6275, 9065], [2366, -6229, 9065], [2372, -6180, 9065], [2366, -6131, 9065], [2347, -6085, 9065], [2316, -6046, 9065], [2277, -6015, 9065], [2231, -5996, 9065], [2182, -5990, 9065], [2133, -5996, 9065], [2087, -6015, 9065]]
+to = [2048, -6046, 9065]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 9139]
+via = [[2087, -6345, 9139], [2133, -6364, 9139], [2182, -6370, 9139], [2231, -6364, 9139], [2277, -6345, 9139], [2316, -6314, 9139], [2347, -6275, 9139], [2366, -6229, 9139], [2372, -6180, 9139], [2366, -6131, 9139], [2347, -6085, 9139], [2316, -6046, 9139], [2277, -6015, 9139], [2231, -5996, 9139], [2182, -5990, 9139], [2133, -5996, 9139], [2087, -6015, 9139]]
+to = [2048, -6046, 9139]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 9212]
+via = [[2087, -6345, 9212], [2133, -6364, 9212], [2182, -6370, 9212], [2231, -6364, 9212], [2277, -6345, 9212], [2316, -6314, 9212], [2347, -6275, 9212], [2366, -6229, 9212], [2372, -6180, 9212], [2366, -6131, 9212], [2347, -6085, 9212], [2316, -6046, 9212], [2277, -6015, 9212], [2231, -5996, 9212], [2182, -5990, 9212], [2133, -5996, 9212], [2087, -6015, 9212]]
+to = [2048, -6046, 9212]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 9285]
+via = [[2087, -6345, 9285], [2133, -6364, 9285], [2182, -6370, 9285], [2231, -6364, 9285], [2277, -6345, 9285], [2316, -6314, 9285], [2347, -6275, 9285], [2366, -6229, 9285], [2372, -6180, 9285], [2366, -6131, 9285], [2347, -6085, 9285], [2316, -6046, 9285], [2277, -6015, 9285], [2231, -5996, 9285], [2182, -5990, 9285], [2133, -5996, 9285], [2087, -6015, 9285]]
+to = [2048, -6046, 9285]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 9359]
+via = [[2087, -6345, 9359], [2133, -6364, 9359], [2182, -6370, 9359], [2231, -6364, 9359], [2277, -6345, 9359], [2316, -6314, 9359], [2347, -6275, 9359], [2366, -6229, 9359], [2372, -6180, 9359], [2366, -6131, 9359], [2347, -6085, 9359], [2316, -6046, 9359], [2277, -6015, 9359], [2231, -5996, 9359], [2182, -5990, 9359], [2133, -5996, 9359], [2087, -6015, 9359]]
+to = [2048, -6046, 9359]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 9432]
+via = [[2087, -6345, 9432], [2133, -6364, 9432], [2182, -6370, 9432], [2231, -6364, 9432], [2277, -6345, 9432], [2316, -6314, 9432], [2347, -6275, 9432], [2366, -6229, 9432], [2372, -6180, 9432], [2366, -6131, 9432], [2347, -6085, 9432], [2316, -6046, 9432], [2277, -6015, 9432], [2231, -5996, 9432], [2182, -5990, 9432], [2133, -5996, 9432], [2087, -6015, 9432]]
+to = [2048, -6046, 9432]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6332, 13170]
+u = [2270, -6332, 13650]
+v = [2306, -6304, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6304, 13170]
+u = [2306, -6304, 13650]
+v = [2334, -6268, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6268, 13170]
+u = [2334, -6268, 13650]
+v = [2351, -6225, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6225, 13170]
+u = [2351, -6225, 13650]
+v = [2357, -6180, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2357, -6180, 13170]
+u = [2357, -6180, 13650]
+v = [2351, -6135, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6135, 13170]
+u = [2351, -6135, 13650]
+v = [2334, -6092, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6092, 13170]
+u = [2334, -6092, 13650]
+v = [2306, -6056, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6056, 13170]
+u = [2306, -6056, 13650]
+v = [2270, -6028, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6028, 13170]
+u = [2270, -6028, 13650]
+v = [2227, -6011, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6011, 13170]
+u = [2227, -6011, 13650]
+v = [2182, -6005, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6005, 13170]
+u = [2182, -6005, 13650]
+v = [2137, -6011, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6011, 13170]
+u = [2137, -6011, 13650]
+v = [2094, -6028, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6028, 13170]
+u = [2094, -6028, 13650]
+v = [2058, -6056, 13170]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2060, -6056, 13170]
+u = [2060, -6056, 13650]
+v = [2060, -6304, 13170]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13190]
+via = [[2087, -6345, 13190], [2133, -6364, 13190], [2182, -6370, 13190], [2231, -6364, 13190], [2277, -6345, 13190], [2316, -6314, 13190], [2347, -6275, 13190], [2366, -6229, 13190], [2372, -6180, 13190], [2366, -6131, 13190], [2347, -6085, 13190], [2316, -6046, 13190], [2277, -6015, 13190], [2231, -5996, 13190], [2182, -5990, 13190], [2133, -5996, 13190], [2087, -6015, 13190]]
+to = [2048, -6046, 13190]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13263]
+via = [[2087, -6345, 13263], [2133, -6364, 13263], [2182, -6370, 13263], [2231, -6364, 13263], [2277, -6345, 13263], [2316, -6314, 13263], [2347, -6275, 13263], [2366, -6229, 13263], [2372, -6180, 13263], [2366, -6131, 13263], [2347, -6085, 13263], [2316, -6046, 13263], [2277, -6015, 13263], [2231, -5996, 13263], [2182, -5990, 13263], [2133, -5996, 13263], [2087, -6015, 13263]]
+to = [2048, -6046, 13263]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13337]
+via = [[2087, -6345, 13337], [2133, -6364, 13337], [2182, -6370, 13337], [2231, -6364, 13337], [2277, -6345, 13337], [2316, -6314, 13337], [2347, -6275, 13337], [2366, -6229, 13337], [2372, -6180, 13337], [2366, -6131, 13337], [2347, -6085, 13337], [2316, -6046, 13337], [2277, -6015, 13337], [2231, -5996, 13337], [2182, -5990, 13337], [2133, -5996, 13337], [2087, -6015, 13337]]
+to = [2048, -6046, 13337]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13410]
+via = [[2087, -6345, 13410], [2133, -6364, 13410], [2182, -6370, 13410], [2231, -6364, 13410], [2277, -6345, 13410], [2316, -6314, 13410], [2347, -6275, 13410], [2366, -6229, 13410], [2372, -6180, 13410], [2366, -6131, 13410], [2347, -6085, 13410], [2316, -6046, 13410], [2277, -6015, 13410], [2231, -5996, 13410], [2182, -5990, 13410], [2133, -5996, 13410], [2087, -6015, 13410]]
+to = [2048, -6046, 13410]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13483]
+via = [[2087, -6345, 13483], [2133, -6364, 13483], [2182, -6370, 13483], [2231, -6364, 13483], [2277, -6345, 13483], [2316, -6314, 13483], [2347, -6275, 13483], [2366, -6229, 13483], [2372, -6180, 13483], [2366, -6131, 13483], [2347, -6085, 13483], [2316, -6046, 13483], [2277, -6015, 13483], [2231, -5996, 13483], [2182, -5990, 13483], [2133, -5996, 13483], [2087, -6015, 13483]]
+to = [2048, -6046, 13483]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13557]
+via = [[2087, -6345, 13557], [2133, -6364, 13557], [2182, -6370, 13557], [2231, -6364, 13557], [2277, -6345, 13557], [2316, -6314, 13557], [2347, -6275, 13557], [2366, -6229, 13557], [2372, -6180, 13557], [2366, -6131, 13557], [2347, -6085, 13557], [2316, -6046, 13557], [2277, -6015, 13557], [2231, -5996, 13557], [2182, -5990, 13557], [2133, -5996, 13557], [2087, -6015, 13557]]
+to = [2048, -6046, 13557]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 13630]
+via = [[2087, -6345, 13630], [2133, -6364, 13630], [2182, -6370, 13630], [2231, -6364, 13630], [2277, -6345, 13630], [2316, -6314, 13630], [2347, -6275, 13630], [2366, -6229, 13630], [2372, -6180, 13630], [2366, -6131, 13630], [2347, -6085, 13630], [2316, -6046, 13630], [2277, -6015, 13630], [2231, -5996, 13630], [2182, -5990, 13630], [2133, -5996, 13630], [2087, -6015, 13630]]
+to = [2048, -6046, 13630]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6332, 17214]
+u = [2270, -6332, 17694]
+v = [2306, -6304, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6304, 17214]
+u = [2306, -6304, 17694]
+v = [2334, -6268, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6268, 17214]
+u = [2334, -6268, 17694]
+v = [2351, -6225, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6225, 17214]
+u = [2351, -6225, 17694]
+v = [2357, -6180, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2357, -6180, 17214]
+u = [2357, -6180, 17694]
+v = [2351, -6135, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6135, 17214]
+u = [2351, -6135, 17694]
+v = [2334, -6092, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6092, 17214]
+u = [2334, -6092, 17694]
+v = [2306, -6056, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6056, 17214]
+u = [2306, -6056, 17694]
+v = [2270, -6028, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6028, 17214]
+u = [2270, -6028, 17694]
+v = [2227, -6011, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6011, 17214]
+u = [2227, -6011, 17694]
+v = [2182, -6005, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6005, 17214]
+u = [2182, -6005, 17694]
+v = [2137, -6011, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6011, 17214]
+u = [2137, -6011, 17694]
+v = [2094, -6028, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6028, 17214]
+u = [2094, -6028, 17694]
+v = [2058, -6056, 17214]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2060, -6056, 17214]
+u = [2060, -6056, 17694]
+v = [2060, -6304, 17214]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17234]
+via = [[2087, -6345, 17234], [2133, -6364, 17234], [2182, -6370, 17234], [2231, -6364, 17234], [2277, -6345, 17234], [2316, -6314, 17234], [2347, -6275, 17234], [2366, -6229, 17234], [2372, -6180, 17234], [2366, -6131, 17234], [2347, -6085, 17234], [2316, -6046, 17234], [2277, -6015, 17234], [2231, -5996, 17234], [2182, -5990, 17234], [2133, -5996, 17234], [2087, -6015, 17234]]
+to = [2048, -6046, 17234]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17307]
+via = [[2087, -6345, 17307], [2133, -6364, 17307], [2182, -6370, 17307], [2231, -6364, 17307], [2277, -6345, 17307], [2316, -6314, 17307], [2347, -6275, 17307], [2366, -6229, 17307], [2372, -6180, 17307], [2366, -6131, 17307], [2347, -6085, 17307], [2316, -6046, 17307], [2277, -6015, 17307], [2231, -5996, 17307], [2182, -5990, 17307], [2133, -5996, 17307], [2087, -6015, 17307]]
+to = [2048, -6046, 17307]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17381]
+via = [[2087, -6345, 17381], [2133, -6364, 17381], [2182, -6370, 17381], [2231, -6364, 17381], [2277, -6345, 17381], [2316, -6314, 17381], [2347, -6275, 17381], [2366, -6229, 17381], [2372, -6180, 17381], [2366, -6131, 17381], [2347, -6085, 17381], [2316, -6046, 17381], [2277, -6015, 17381], [2231, -5996, 17381], [2182, -5990, 17381], [2133, -5996, 17381], [2087, -6015, 17381]]
+to = [2048, -6046, 17381]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17454]
+via = [[2087, -6345, 17454], [2133, -6364, 17454], [2182, -6370, 17454], [2231, -6364, 17454], [2277, -6345, 17454], [2316, -6314, 17454], [2347, -6275, 17454], [2366, -6229, 17454], [2372, -6180, 17454], [2366, -6131, 17454], [2347, -6085, 17454], [2316, -6046, 17454], [2277, -6015, 17454], [2231, -5996, 17454], [2182, -5990, 17454], [2133, -5996, 17454], [2087, -6015, 17454]]
+to = [2048, -6046, 17454]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17527]
+via = [[2087, -6345, 17527], [2133, -6364, 17527], [2182, -6370, 17527], [2231, -6364, 17527], [2277, -6345, 17527], [2316, -6314, 17527], [2347, -6275, 17527], [2366, -6229, 17527], [2372, -6180, 17527], [2366, -6131, 17527], [2347, -6085, 17527], [2316, -6046, 17527], [2277, -6015, 17527], [2231, -5996, 17527], [2182, -5990, 17527], [2133, -5996, 17527], [2087, -6015, 17527]]
+to = [2048, -6046, 17527]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17601]
+via = [[2087, -6345, 17601], [2133, -6364, 17601], [2182, -6370, 17601], [2231, -6364, 17601], [2277, -6345, 17601], [2316, -6314, 17601], [2347, -6275, 17601], [2366, -6229, 17601], [2372, -6180, 17601], [2366, -6131, 17601], [2347, -6085, 17601], [2316, -6046, 17601], [2277, -6015, 17601], [2231, -5996, 17601], [2182, -5990, 17601], [2133, -5996, 17601], [2087, -6015, 17601]]
+to = [2048, -6046, 17601]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 17674]
+via = [[2087, -6345, 17674], [2133, -6364, 17674], [2182, -6370, 17674], [2231, -6364, 17674], [2277, -6345, 17674], [2316, -6314, 17674], [2347, -6275, 17674], [2366, -6229, 17674], [2372, -6180, 17674], [2366, -6131, 17674], [2347, -6085, 17674], [2316, -6046, 17674], [2277, -6015, 17674], [2231, -5996, 17674], [2182, -5990, 17674], [2133, -5996, 17674], [2087, -6015, 17674]]
+to = [2048, -6046, 17674]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6332, 21372]
+u = [2270, -6332, 21852]
+v = [2306, -6304, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6304, 21372]
+u = [2306, -6304, 21852]
+v = [2334, -6268, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6268, 21372]
+u = [2334, -6268, 21852]
+v = [2351, -6225, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6225, 21372]
+u = [2351, -6225, 21852]
+v = [2357, -6180, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2357, -6180, 21372]
+u = [2357, -6180, 21852]
+v = [2351, -6135, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6135, 21372]
+u = [2351, -6135, 21852]
+v = [2334, -6092, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6092, 21372]
+u = [2334, -6092, 21852]
+v = [2306, -6056, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6056, 21372]
+u = [2306, -6056, 21852]
+v = [2270, -6028, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6028, 21372]
+u = [2270, -6028, 21852]
+v = [2227, -6011, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6011, 21372]
+u = [2227, -6011, 21852]
+v = [2182, -6005, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6005, 21372]
+u = [2182, -6005, 21852]
+v = [2137, -6011, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6011, 21372]
+u = [2137, -6011, 21852]
+v = [2094, -6028, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6028, 21372]
+u = [2094, -6028, 21852]
+v = [2058, -6056, 21372]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2060, -6056, 21372]
+u = [2060, -6056, 21852]
+v = [2060, -6304, 21372]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21392]
+via = [[2087, -6345, 21392], [2133, -6364, 21392], [2182, -6370, 21392], [2231, -6364, 21392], [2277, -6345, 21392], [2316, -6314, 21392], [2347, -6275, 21392], [2366, -6229, 21392], [2372, -6180, 21392], [2366, -6131, 21392], [2347, -6085, 21392], [2316, -6046, 21392], [2277, -6015, 21392], [2231, -5996, 21392], [2182, -5990, 21392], [2133, -5996, 21392], [2087, -6015, 21392]]
+to = [2048, -6046, 21392]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21465]
+via = [[2087, -6345, 21465], [2133, -6364, 21465], [2182, -6370, 21465], [2231, -6364, 21465], [2277, -6345, 21465], [2316, -6314, 21465], [2347, -6275, 21465], [2366, -6229, 21465], [2372, -6180, 21465], [2366, -6131, 21465], [2347, -6085, 21465], [2316, -6046, 21465], [2277, -6015, 21465], [2231, -5996, 21465], [2182, -5990, 21465], [2133, -5996, 21465], [2087, -6015, 21465]]
+to = [2048, -6046, 21465]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21539]
+via = [[2087, -6345, 21539], [2133, -6364, 21539], [2182, -6370, 21539], [2231, -6364, 21539], [2277, -6345, 21539], [2316, -6314, 21539], [2347, -6275, 21539], [2366, -6229, 21539], [2372, -6180, 21539], [2366, -6131, 21539], [2347, -6085, 21539], [2316, -6046, 21539], [2277, -6015, 21539], [2231, -5996, 21539], [2182, -5990, 21539], [2133, -5996, 21539], [2087, -6015, 21539]]
+to = [2048, -6046, 21539]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21612]
+via = [[2087, -6345, 21612], [2133, -6364, 21612], [2182, -6370, 21612], [2231, -6364, 21612], [2277, -6345, 21612], [2316, -6314, 21612], [2347, -6275, 21612], [2366, -6229, 21612], [2372, -6180, 21612], [2366, -6131, 21612], [2347, -6085, 21612], [2316, -6046, 21612], [2277, -6015, 21612], [2231, -5996, 21612], [2182, -5990, 21612], [2133, -5996, 21612], [2087, -6015, 21612]]
+to = [2048, -6046, 21612]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21685]
+via = [[2087, -6345, 21685], [2133, -6364, 21685], [2182, -6370, 21685], [2231, -6364, 21685], [2277, -6345, 21685], [2316, -6314, 21685], [2347, -6275, 21685], [2366, -6229, 21685], [2372, -6180, 21685], [2366, -6131, 21685], [2347, -6085, 21685], [2316, -6046, 21685], [2277, -6015, 21685], [2231, -5996, 21685], [2182, -5990, 21685], [2133, -5996, 21685], [2087, -6015, 21685]]
+to = [2048, -6046, 21685]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21759]
+via = [[2087, -6345, 21759], [2133, -6364, 21759], [2182, -6370, 21759], [2231, -6364, 21759], [2277, -6345, 21759], [2316, -6314, 21759], [2347, -6275, 21759], [2366, -6229, 21759], [2372, -6180, 21759], [2366, -6131, 21759], [2347, -6085, 21759], [2316, -6046, 21759], [2277, -6015, 21759], [2231, -5996, 21759], [2182, -5990, 21759], [2133, -5996, 21759], [2087, -6015, 21759]]
+to = [2048, -6046, 21759]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 21832]
+via = [[2087, -6345, 21832], [2133, -6364, 21832], [2182, -6370, 21832], [2231, -6364, 21832], [2277, -6345, 21832], [2316, -6314, 21832], [2347, -6275, 21832], [2366, -6229, 21832], [2372, -6180, 21832], [2366, -6131, 21832], [2347, -6085, 21832], [2316, -6046, 21832], [2277, -6015, 21832], [2231, -5996, 21832], [2182, -5990, 21832], [2133, -5996, 21832], [2087, -6015, 21832]]
+to = [2048, -6046, 21832]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6332, 25681]
+u = [2270, -6332, 26161]
+v = [2306, -6304, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6304, 25681]
+u = [2306, -6304, 26161]
+v = [2334, -6268, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6268, 25681]
+u = [2334, -6268, 26161]
+v = [2351, -6225, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6225, 25681]
+u = [2351, -6225, 26161]
+v = [2357, -6180, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2357, -6180, 25681]
+u = [2357, -6180, 26161]
+v = [2351, -6135, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2351, -6135, 25681]
+u = [2351, -6135, 26161]
+v = [2334, -6092, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2334, -6092, 25681]
+u = [2334, -6092, 26161]
+v = [2306, -6056, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2306, -6056, 25681]
+u = [2306, -6056, 26161]
+v = [2270, -6028, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2270, -6028, 25681]
+u = [2270, -6028, 26161]
+v = [2227, -6011, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2227, -6011, 25681]
+u = [2227, -6011, 26161]
+v = [2182, -6005, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2182, -6005, 25681]
+u = [2182, -6005, 26161]
+v = [2137, -6011, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2137, -6011, 25681]
+u = [2137, -6011, 26161]
+v = [2094, -6028, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2094, -6028, 25681]
+u = [2094, -6028, 26161]
+v = [2058, -6056, 25681]
+thickness = 10
+material = "steel"
+[[object]]
+kind = "quad"
+at = [2060, -6056, 25681]
+u = [2060, -6056, 26161]
+v = [2060, -6304, 25681]
+thickness = 8
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 25701]
+via = [[2087, -6345, 25701], [2133, -6364, 25701], [2182, -6370, 25701], [2231, -6364, 25701], [2277, -6345, 25701], [2316, -6314, 25701], [2347, -6275, 25701], [2366, -6229, 25701], [2372, -6180, 25701], [2366, -6131, 25701], [2347, -6085, 25701], [2316, -6046, 25701], [2277, -6015, 25701], [2231, -5996, 25701], [2182, -5990, 25701], [2133, -5996, 25701], [2087, -6015, 25701]]
+to = [2048, -6046, 25701]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 25774]
+via = [[2087, -6345, 25774], [2133, -6364, 25774], [2182, -6370, 25774], [2231, -6364, 25774], [2277, -6345, 25774], [2316, -6314, 25774], [2347, -6275, 25774], [2366, -6229, 25774], [2372, -6180, 25774], [2366, -6131, 25774], [2347, -6085, 25774], [2316, -6046, 25774], [2277, -6015, 25774], [2231, -5996, 25774], [2182, -5990, 25774], [2133, -5996, 25774], [2087, -6015, 25774]]
+to = [2048, -6046, 25774]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 25848]
+via = [[2087, -6345, 25848], [2133, -6364, 25848], [2182, -6370, 25848], [2231, -6364, 25848], [2277, -6345, 25848], [2316, -6314, 25848], [2347, -6275, 25848], [2366, -6229, 25848], [2372, -6180, 25848], [2366, -6131, 25848], [2347, -6085, 25848], [2316, -6046, 25848], [2277, -6015, 25848], [2231, -5996, 25848], [2182, -5990, 25848], [2133, -5996, 25848], [2087, -6015, 25848]]
+to = [2048, -6046, 25848]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 25921]
+via = [[2087, -6345, 25921], [2133, -6364, 25921], [2182, -6370, 25921], [2231, -6364, 25921], [2277, -6345, 25921], [2316, -6314, 25921], [2347, -6275, 25921], [2366, -6229, 25921], [2372, -6180, 25921], [2366, -6131, 25921], [2347, -6085, 25921], [2316, -6046, 25921], [2277, -6015, 25921], [2231, -5996, 25921], [2182, -5990, 25921], [2133, -5996, 25921], [2087, -6015, 25921]]
+to = [2048, -6046, 25921]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 25994]
+via = [[2087, -6345, 25994], [2133, -6364, 25994], [2182, -6370, 25994], [2231, -6364, 25994], [2277, -6345, 25994], [2316, -6314, 25994], [2347, -6275, 25994], [2366, -6229, 25994], [2372, -6180, 25994], [2366, -6131, 25994], [2347, -6085, 25994], [2316, -6046, 25994], [2277, -6015, 25994], [2231, -5996, 25994], [2182, -5990, 25994], [2133, -5996, 25994], [2087, -6015, 25994]]
+to = [2048, -6046, 25994]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 26068]
+via = [[2087, -6345, 26068], [2133, -6364, 26068], [2182, -6370, 26068], [2231, -6364, 26068], [2277, -6345, 26068], [2316, -6314, 26068], [2347, -6275, 26068], [2366, -6229, 26068], [2372, -6180, 26068], [2366, -6131, 26068], [2347, -6085, 26068], [2316, -6046, 26068], [2277, -6015, 26068], [2231, -5996, 26068], [2182, -5990, 26068], [2133, -5996, 26068], [2087, -6015, 26068]]
+to = [2048, -6046, 26068]
+radius = 8
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [2048, -6314, 26141]
+via = [[2087, -6345, 26141], [2133, -6364, 26141], [2182, -6370, 26141], [2231, -6364, 26141], [2277, -6345, 26141], [2316, -6314, 26141], [2347, -6275, 26141], [2366, -6229, 26141], [2372, -6180, 26141], [2366, -6131, 26141], [2347, -6085, 26141], [2316, -6046, 26141], [2277, -6015, 26141], [2231, -5996, 26141], [2182, -5990, 26141], [2133, -5996, 26141], [2087, -6015, 26141]]
+to = [2048, -6046, 26141]
+radius = 8
+segments = 16
+material = "steel"
+
+# Beside the north door on the west wall (cam 2; placed on x 2052 from the USA
+# original's pixels): the weapons-room plaque right of the door, a red frame
+# round a white panel (the USA original has no words; the HD art's cartridge
+# icon is kept, its Spanish lettering left out), and the small dark-glass
+# panel in a steel frame left of it (texgen sign40e0.py).
+[[object]]
+kind = "box"
+box = [2052, 27860, 2076, 28680]
+top = -2756
+bottom = -2187
+material = "steel"
+omit = ["west"]
+art_faces = ["east"]
+picture = "gh-sign-40e0"
+[[object]]
+kind = "box"
+box = [2052, 25124, 2084, 25630]
+top = -2576
+bottom = -1988
+material = "steel"
+omit = ["west"]
+art_faces = ["east"]
+picture = "gh-panel-40e0"
+
+# The tank's openings: a concrete lintel from -7800 up to the ceiling over
+# each recess (cam 5 sees the south one's underside at -7600..-8190).
+[[object]]
+kind = "box"
+box = [7104, 8176, 21296, 8896]
+top = -8896
+bottom = -7800
+material = "concrete.jamb"
+omit = []
+[[object]]
+kind = "box"
+box = [7104, 23804, 19896, 24710]
+top = -8896
+bottom = -7800
+material = "concrete.jamb"
+omit = []
+# The shelf along the east wall, 1000 deep, -5420 to -4780 (its front edge:
+# cam 0 x 29460-29490, -5470/-4850 at the south wall; cam 1 29180-29210,
+# -5540/-4700 at the north wall; cam 3 -5390), from the south wall to the
+# north wall, and on it a bank of vertical pipes up to the ceiling, 800
+# apart, radius 160 (cam 1's near ones), each with a collar 400 above the
+# shelf, tied by a horizontal bar at -7230 (cam 3 sees it across the bank).
+[[object]]
+kind = "box"
+box = [29330, 2124, 30330, 30708]
+top = -5420
+bottom = -4780
+material = "concrete.raw"
+omit = ["east"]
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 2524]
+to = [29830, -8900, 2524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 2524]
+to = [29830, -5880, 2524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 3324]
+to = [29830, -8900, 3324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 3324]
+to = [29830, -5880, 3324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 4124]
+to = [29830, -8900, 4124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 4124]
+to = [29830, -5880, 4124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 4924]
+to = [29830, -8900, 4924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 4924]
+to = [29830, -5880, 4924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 5724]
+to = [29830, -8900, 5724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 5724]
+to = [29830, -5880, 5724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 6524]
+to = [29830, -8900, 6524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 6524]
+to = [29830, -5880, 6524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 7324]
+to = [29830, -8900, 7324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 7324]
+to = [29830, -5880, 7324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 8124]
+to = [29830, -8900, 8124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 8124]
+to = [29830, -5880, 8124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 8924]
+to = [29830, -8900, 8924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 8924]
+to = [29830, -5880, 8924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 9724]
+to = [29830, -8900, 9724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 9724]
+to = [29830, -5880, 9724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 10524]
+to = [29830, -8900, 10524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 10524]
+to = [29830, -5880, 10524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 11324]
+to = [29830, -8900, 11324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 11324]
+to = [29830, -5880, 11324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 12124]
+to = [29830, -8900, 12124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 12124]
+to = [29830, -5880, 12124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 12924]
+to = [29830, -8900, 12924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 12924]
+to = [29830, -5880, 12924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 13724]
+to = [29830, -8900, 13724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 13724]
+to = [29830, -5880, 13724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 14524]
+to = [29830, -8900, 14524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 14524]
+to = [29830, -5880, 14524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 15324]
+to = [29830, -8900, 15324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 15324]
+to = [29830, -5880, 15324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 16124]
+to = [29830, -8900, 16124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 16124]
+to = [29830, -5880, 16124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 16924]
+to = [29830, -8900, 16924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 16924]
+to = [29830, -5880, 16924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 17724]
+to = [29830, -8900, 17724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 17724]
+to = [29830, -5880, 17724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 18524]
+to = [29830, -8900, 18524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 18524]
+to = [29830, -5880, 18524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 19324]
+to = [29830, -8900, 19324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 19324]
+to = [29830, -5880, 19324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 20124]
+to = [29830, -8900, 20124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 20124]
+to = [29830, -5880, 20124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 20924]
+to = [29830, -8900, 20924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 20924]
+to = [29830, -5880, 20924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 21724]
+to = [29830, -8900, 21724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 21724]
+to = [29830, -5880, 21724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 22524]
+to = [29830, -8900, 22524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 22524]
+to = [29830, -5880, 22524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 23324]
+to = [29830, -8900, 23324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 23324]
+to = [29830, -5880, 23324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 24124]
+to = [29830, -8900, 24124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 24124]
+to = [29830, -5880, 24124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 24924]
+to = [29830, -8900, 24924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 24924]
+to = [29830, -5880, 24924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 25724]
+to = [29830, -8900, 25724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 25724]
+to = [29830, -5880, 25724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 26524]
+to = [29830, -8900, 26524]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 26524]
+to = [29830, -5880, 26524]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 27324]
+to = [29830, -8900, 27324]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 27324]
+to = [29830, -5880, 27324]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 28124]
+to = [29830, -8900, 28124]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 28124]
+to = [29830, -5880, 28124]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 28924]
+to = [29830, -8900, 28924]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 28924]
+to = [29830, -5880, 28924]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5420, 29724]
+to = [29830, -8900, 29724]
+radius = 160
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29830, -5800, 29724]
+to = [29830, -5880, 29724]
+radius = 178
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [29620, -7230, 2124]
+to = [29620, -7230, 30708]
+radius = 40
+segments = 16
+material = "steel"
+# Hung pipes, radius 140, at -8250 (triangulated: the east run x 22300-23060
+# from cams 3+0/1, the north run z 27300-27600 from cams 4+1, the west
+# walk's two from cam 4). One comes out of the tank's west face at z 13800,
+# runs north along the west walk, east along the north walk, south over the
+# east walk and east into the pipe bank at z 11500 (cam 0); its partner
+# comes through the west wall and runs beside it, 330 outside; a second pipe
+# in the west walk leaves the tank's west face at z 14300 and goes back into
+# it at z 22000 (cam 4). Rods hang them from the ceiling every 3000.
+[[object]]
+kind = "pipe"
+sweep = true
+from = [6328, -8250, 13800]
+via = [[5400, -8250, 13800], [5100, -8250, 14100], [5100, -8250, 27150], [5400, -8250, 27450], [22500, -8250, 27450], [22800, -8250, 27150], [22800, -8250, 11800], [23100, -8250, 11500]]
+to = [29600, -8250, 11500]
+radius = 140
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [5100, -8370, 16710]
+to = [5100, -8900, 16710]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [5100, -8370, 19320]
+to = [5100, -8900, 19320]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [5100, -8370, 21930]
+to = [5100, -8900, 21930]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [5100, -8370, 24540]
+to = [5100, -8900, 24540]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [8250, -8370, 27450]
+to = [8250, -8900, 27450]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [11100, -8370, 27450]
+to = [11100, -8900, 27450]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13950, -8370, 27450]
+to = [13950, -8900, 27450]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [16800, -8370, 27450]
+to = [16800, -8900, 27450]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [19650, -8370, 27450]
+to = [19650, -8900, 27450]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [22800, -8370, 24592]
+to = [22800, -8900, 24592]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [22800, -8370, 22033]
+to = [22800, -8900, 22033]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [22800, -8370, 19475]
+to = [22800, -8900, 19475]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [22800, -8370, 16917]
+to = [22800, -8900, 16917]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [22800, -8370, 14358]
+to = [22800, -8900, 14358]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [25267, -8370, 11500]
+to = [25267, -8900, 11500]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [27433, -8370, 11500]
+to = [27433, -8900, 11500]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [1952, -8250, 27780]
+via = [[22830, -8250, 27780], [23130, -8250, 27480], [23130, -8250, 12130], [23430, -8250, 11830]]
+to = [29600, -8250, 11830]
+radius = 140
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [4935, -8370, 27780]
+to = [4935, -8900, 27780]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [7917, -8370, 27780]
+to = [7917, -8900, 27780]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [10900, -8370, 27780]
+to = [10900, -8900, 27780]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13882, -8370, 27780]
+to = [13882, -8900, 27780]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [16865, -8370, 27780]
+to = [16865, -8900, 27780]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [19847, -8370, 27780]
+to = [19847, -8900, 27780]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [23130, -8370, 24922]
+to = [23130, -8900, 24922]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [23130, -8370, 22363]
+to = [23130, -8900, 22363]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [23130, -8370, 19805]
+to = [23130, -8900, 19805]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [23130, -8370, 17247]
+to = [23130, -8900, 17247]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [23130, -8370, 14688]
+to = [23130, -8900, 14688]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [25487, -8370, 11830]
+to = [25487, -8900, 11830]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [27543, -8370, 11830]
+to = [27543, -8900, 11830]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [6328, -8250, 14300]
+via = [[5900, -8250, 14300], [5600, -8250, 14600], [5600, -8250, 21700], [5900, -8250, 22000]]
+to = [6328, -8250, 22000]
+radius = 140
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [5600, -8370, 16967]
+to = [5600, -8900, 16967]
+radius = 18
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [5600, -8370, 19333]
+to = [5600, -8900, 19333]
+radius = 18
+segments = 16
+material = "steel"
+# A conduit along the tops of the south and west walls (cam 0: the south
+# wall at -8600; cam 5: the west wall at -8470..-8600).
+[[object]]
+kind = "pipe"
+sweep = true
+from = [29330, -8560, 2194]
+via = [[2122, -8560, 2194]]
+to = [2122, -8560, 30608]
+radius = 45
+segments = 16
+material = "steel"
+# A red lit sign box over the east door (cam 0, on the wall plane:
+# z 16090-18070, -4600..-4140): a steel case and its red face.
+[[object]]
+kind = "box"
+box = [30230, 16090, 30330, 18070]
+top = -4600
+bottom = -4140
+material = "steel"
+omit = ["east"]
+[[object]]
+kind = "box"
+box = [30212, 16150, 30230, 18010]
+top = -4560
+bottom = -4180
+material = "glow.red"
+omit = ["east"]
 
 [[door]]
 wall = "east"
-span = [15100, 19900]
-top = -3800
+span = [16050, 19250]   # cam0
+top = -3880
 material = "door.metal"
-frame = "concrete"
+frame = "concrete.raw"
+art_picture = "gh-metaldoor-40e0"
 [[door]]
 wall = "east"
-span = [27200, 30400]
-top = -3800
-material = "door.metal"
-frame = "concrete"
-[[door]]
-wall = "west"
-span = [25400, 28400]
+span = [28420, 30150]   # cam3
 top = -3600
 material = "door.metal"
-frame = "concrete"
+frame = "concrete.raw"
+art_picture = "gh-metaldoor-40e0"
 [[door]]
 wall = "west"
-span = [22400, 24900]
-top = -3600
-material = "door.metal"
-frame = "concrete"
+span = [25800, 27770]   # cam2
+top = -3870
+material = "door.wood"
+frame = "concrete.raw"
+art_picture = "gh-xdoor-40e0"
+[[door]]
+wall = "west"
+span = [22400, 24280]   # cam2
+top = -3690
+material = "door.wood"
+frame = "concrete.raw"
+art_picture = "gh-xdoor-40e0"
 
 [[light]]
 at = [16000, -4800, 5000]
@@ -142,3 +3368,45 @@ at = [26000, -4800, 16000]
 color = [0.95, 0.98, 1.0]
 strength = 0.4
 reach = 8000
+
+# The flood, at the original's own level, until the control room's lever drains it (flag 35).
+[[slab]]
+box = [2052, 2124, 30330, 8172]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [2052, 8172, 6228, 24714]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [21690, 8172, 30330, 24714]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [2052, 24714, 30330, 30708]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [7100, 8172, 21300, 8900]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [7100, 23800, 19900, 24714]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[level]]
+material = "water"
+drop = 1823
+flag = 35

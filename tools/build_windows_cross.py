@@ -11,6 +11,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -36,6 +37,18 @@ def sources() -> list[Path]:
 def run(command: list[str]) -> None:
     print(" ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
+
+
+def object_dependencies(source: Path, obj: Path) -> list[Path]:
+    """GCC-style depfiles bind shader/ABI headers to the object that uses them."""
+    depfile = obj.with_suffix(obj.suffix + ".d")
+    if not depfile.exists():
+        return []
+    text = depfile.read_text().replace("\\\n", " ")
+    if ": " not in text:
+        return []
+    paths = shlex.split(text.split(": ", 1)[1])
+    return [Path(p) if Path(p).is_absolute() else ROOT / p for p in paths]
 
 
 def main() -> int:
@@ -70,11 +83,14 @@ def main() -> int:
         obj = OBJ / (relative + ".o")
         objects.append(obj)
         dependencies = [source, PROJECT]
+        includes = object_dependencies(source, obj)
         if source.name == "video.cpp" and source.parent.name == "win32":
             dependencies.append(source.parent / "video_ffmpeg.inc")
-        if obj.exists() and obj.stat().st_mtime >= max(p.stat().st_mtime for p in dependencies):
+        dependencies += includes
+        if includes and obj.exists() and all(p.exists() for p in dependencies) and obj.stat().st_mtime >= max(p.stat().st_mtime for p in dependencies):
             continue
-        run(common + ["-c", str(source), "-o", str(obj)])
+        run(common + ["-MMD", "-MF", str(obj.with_suffix(obj.suffix + ".d")),
+                      "-c", str(source), "-o", str(obj)])
 
     response = BUILD / "objects.rsp"
     response.write_text("\n".join(f'"{obj}"' for obj in objects) + "\n")

@@ -4,6 +4,7 @@
 #include "../marni/MarniSystem.h"
 #include "../marni/PSXTexture.h"
 #include "FileLoader.h"
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include "../system/AssetPath.h"
@@ -278,6 +279,8 @@ extern void TmdProcessingCallback(void);
 extern void ProcessTmdAsync(unsigned int param1);
 extern void RegisterEntityMeshSourceRange(unsigned int begin, unsigned int end,
                                           const char* emdPath);
+extern void RegisterWeaponMeshSourceRange(unsigned int begin, unsigned int end,
+                                          const char* emwPath);
 
 // ============================================================================
 // FUN_00462790 (0x00462790) - Adjust weapon animation positions
@@ -473,6 +476,23 @@ void InitScaMatrix(int param1, ScaMatrixData* scaData)
 }
 
 // ============================================================================
+// Port-only: the EMD LoadEntityEMD(entity, id) opens in the current mode,
+// for the stair warm-up (TmdAnimation.cpp). The costume remap only touches
+// the player ids below 2, which the warm never asks for.
+// ============================================================================
+const char* EntityEmdPathFor(unsigned char entity_id, int emdBlock)
+{
+    if (g_bDcMode) entity_id = dc_emd_advanced_index(entity_id);
+    if (entity_id >= 53 || emdBlock < 0 || emdBlock > 1) return NULL;
+    const char* emdPath = g_emdPathTable[emdBlock * 53 + entity_id];
+    if (g_bDcMode) {
+        const char* dcPath = dc_emd_path(entity_id, (unsigned char)emdBlock);
+        if (dcPath != NULL) emdPath = dcPath;
+    }
+    return emdPath;
+}
+
+// ============================================================================
 // LoadEntityEMD (0x00462370) - Load entity EMD model file
 // Loads the EMD 3D model for the player or enemy entity.
 // Sets up animation data, texture references, and model geometry pointers.
@@ -509,9 +529,13 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
     }
 
     sprintf(FILE_PATH, "%s%s", GAME_DATA_ROOT, emdPath);
+    if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+        dbg_printf("[gameplay-test] EMD load player=%u entity=%u block=%d path=%s\n",g_playerEntity.id,entity_id,emdBlock,FILE_PATH);
     SetSpriteBufferFlag();
 
+    const auto emdStart = std::chrono::steady_clock::now();
     unsigned int fileSize = LoadFile(FILE_PATH, g_loadDataDestPointer, 32);
+    const auto emdRead = std::chrono::steady_clock::now();
     int data_pointer = (int)g_loadDataDestPointer;
     // The optional render-only refinement applies to any loaded entity EMD.
     // Register even when disabled, to invalidate stale ranges in the load arena.
@@ -554,6 +578,7 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
     }
 
     ProcessTmdAsync((unsigned int)g_loadDataDestPointer);
+    const auto tmdDone = std::chrono::steady_clock::now();
 
     if ((DAT_004c1a2c >> (entityType & 0x1f) & 1) != 0) {
         QueueTextureForProcessing(bVar6, entityType);
@@ -562,6 +587,11 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
     int texDataPtr = (puVar2[3] & 0xFFFFFFFC) + data_pointer;
     em->modelLoadBuffer = texDataPtr;
     ProcessTmdTextures(2, (unsigned int*)texDataPtr, bVar5, bVar6);
+    dbg_printf("[entity] model %s: bank=%u page=%u (now %u/%u) read=%.1f tmd=%.1f textures=%.1f ms\n", emdPath,
+               (unsigned)bVar5, (unsigned)bVar6, (unsigned)g_TextureBankID, (unsigned)g_TextureCurrentPage,
+               std::chrono::duration<double, std::milli>(emdRead - emdStart).count(),
+               std::chrono::duration<double, std::milli>(tmdDone - emdRead).count(),
+               std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tmdDone).count());
     em->animBase = (puVar2[2] & 0xFFFFFFFC) + data_pointer;
     em->animHeader = (puVar2[1] & 0xFFFFFFFC) + data_pointer;
 
@@ -654,7 +684,13 @@ void LoadEquippedWeaponAnimation(unsigned char weapon_id, unsigned char param_2,
                              : g_weaponPathTable[g_playerEntity.id & 3][weapon_id]);
     SetSpriteBufferFlag();
 
+    if (getenv("RE1_GAMEPLAY_TEST_FILE"))
+        dbg_printf("[gameplay-test] weapon load player=%u weapon=%u equipped=%u path=%s\n",g_playerEntity.id,weapon_id,g_EquippedItemId,FILE_PATH);
     unsigned int fileSize = LoadFile(FILE_PATH, (void*)anim_buffer, 32);
+    // Port-only: lets the weapon-hand part take an authored replacement.
+    RegisterWeaponMeshSourceRange((unsigned int)anim_buffer, (unsigned int)anim_buffer + fileSize,
+                                  weaponModel != 0 ? weaponModel
+                                                   : g_weaponPathTable[g_playerEntity.id & 3][weapon_id]);
     g_playerEntity.jointMoveData0 = anim_buffer;
 
     unsigned int* puVar1 = (unsigned int*)(((fileSize & 0xFFFFFFFC) - 8) + (int)anim_buffer);
@@ -739,7 +775,7 @@ void SetupCharacterData(void)
     g_playerEntity.scaMatrixData.localMatrix.t[0] = (long)g_playerEntity.position.x;
     g_playerEntity.scaMatrixData.localMatrix.t[2] = (long)g_playerEntity.position.z;
     g_playerEntity.posY = 0;
-    g_playerEntity.scaMatrixData.localMatrix.t[1] = 0;
+    g_playerEntity.scaMatrixData.localMatrix.t[1] = DebugQuick_TakeHeight();   // 0 in the original; a quick save made up a flight has a height
     g_playerEntity.jointsStructs[1].rotDeltaX = 0;
     g_playerEntity.jointsStructs[1].rotDeltaY = 0;
     g_playerEntity.jointsStructs[1].rotDeltaZ = 0x10;
@@ -769,7 +805,10 @@ void set_player_animations_functions(void)
     g_playerAnimFunctions[50]  = (void*)player_anim_enemy_interact;      // 0x00424de0 @ offset 0xC8
     g_playerAnimFunctions[51]  = (void*)player_anim_death_alt;           // 0x004088f0 @ offset 0xCC
     g_playerAnimFunctions[34]  = (void*)player_anim_dispatch_4b1a90;     // 0x0045c460 @ offset 0x88
-    Task_sleep(1);
+    // The yield lets the door animation task run while a stage changes.
+    // A bypassed door (a walked stair seam) has no such task; its yield only
+    // added a whole tick to the seam's frame.
+    if (!(g_roomTransitionBusy && (g_main_state_flags & MSF_ROOM_TRANSITION) == 0)) Task_sleep(1);
 }
 
 // (0x0048b9e0) - Set up joint animation structures for an entity

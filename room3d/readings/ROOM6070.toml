@@ -10,11 +10,116 @@
 # Passage from blocks 4,5,16; the column is circle 7; the storeroom's east
 # half from blocks 4,5,6 (cam5), its west half and the cabinet from floor
 # picks on cam6 (wider than the collision, which stops at the cabinet front).
-# The statue is stacked cylinders, not a figure; the rolled carpet lying on
-# the storeroom floor is left out.
+# The statue is stacked cylinders, not a figure.
 room = "ROOM6070"
 title = "Art room (return)"
 seed = 1070
+# The gallery's walls and the red rooms' wallpaper carry each camera's
+# spotlight pools and falloff: painted piecewise they step from lit to dark
+# along the cameras' frame edges. They tile from an evenly lit square of
+# their own art instead (cam0's west wall, cam6's storeroom wall). The
+# doorway's reveal is dark wood in the art; the busts are too small to paint.
+static_paint = true   # one texture per material from the art or the library: the projection smeared
+door_art = true       # the room's art over the new statue and frames (2026-10-20)
+static_gain = 2.0
+static_brightness = { "stone" = 1.4, "porcelain" = 1.4, "marble.blue" = 0.42, "plaster.blue" = 0.7, "statue" = 0.85, "velvet" = 0.5, "wood.jamb" = 0.5, "wood" = 0.5, "plaster.night" = 0.3 }
+vertex_headroom = true
+door_light = 1.2
+[[exemplar]]
+material = "plaster.blue"
+camera = 0
+at = [2029, -2500, 9200]
+side = 800
+a = [2029, -2500, 10000]
+b = [2029, -3300, 9200]
+[[exemplar]]
+material = "wallpaper"
+camera = 6
+at = [18300, -2500, 11650]
+side = 600
+a = [18900, -2500, 11650]
+b = [18300, -3100, 11650]
+[[exemplar]]            # the gallery's blue-grey marble floor in big slabs (build/texgen/library/gallery-marble-blue.png,
+material = "marble.blue"   # the hall's marble recoloured to cams 0/1; cam0's own square mirrored a joint into crosses)
+texture = "gallery-marble-blue"
+tile = 4800
+side = 2400
+grout = { width = 30, color = [14, 16, 20], every = 2400 }
+[[exemplar]]            # the pedestal's dark green marble, its lit east face (cam0)
+material = "marble.green"
+camera = 0
+at = [9560, -1300, 6200]
+side = 700
+a = [9560, -1300, 6900]
+b = [9560, -2000, 6200]
+[[exemplar]]            # the skirting and dark trim: the floor's marble, darker
+material = "marble_dark"
+like = "marble.blue"
+[[exemplar]]            # the black ceiling (the art's is unlit): the walls' plaster in deep shade
+material = "plaster.night"
+like = "plaster.blue"
+gain = 0.15
+[[exemplar]]            # the jade statue: smooth sage-green stone (build/texgen/library/jade-smooth.png)
+material = "statue"
+texture = "jade-smooth"
+tile = 1600
+side = 800
+contrast = 0.35
+[[exemplar]]            # the red rooms' boards (build/texgen/library/red-floorboards-warm.png, cam5's colours)
+material = "planks"
+texture = "red-floorboards-warm"
+tile = 2400
+side = 1200
+grout = { width = 10, color = [24, 10, 4], every = 160, boards = true, butts = 2, tones = 0.28 }
+[[exemplar]]            # the passage's cream end wall and cornice band (cam5)
+material = "plaster.cream"
+texture = "hall-plaster-cream"
+tile = 3000
+side = 1500
+gain = 0.8
+[[exemplar]]            # the curtains' bright crimson velvet (cam2; build/texgen/library/velvet-crimson.png,
+material = "velvet"     # the library velvet recoloured: velvet-red read brown here)
+texture = "velvet-crimson"
+tile = 1200
+side = 600
+[[exemplar]]            # the painting frames' black iron (build/texgen/library/black-enamel.png)
+material = "iron.frame"
+texture = "black-enamel"
+tile = 800
+side = 400
+[[exemplar]]            # the storeroom column and the busts: white marble (build/texgen/library/hall-marble-white.png)
+material = "stone"
+texture = "hall-marble-white"
+tile = 2400
+side = 1200
+gain = 1.0
+[[exemplar]]
+material = "porcelain"
+like = "stone"
+[[exemplar]]            # inside the jade vase's mouth: the jade, in deep shade
+material = "soot"
+like = "statue"
+gain = 0.35
+[[exemplar]]            # the doorway's dark jambs and the wood trim (build/texgen/library/mahogany.png)
+material = "wood.jamb"
+texture = "mahogany"
+tile = 1600
+side = 800
+gain = 0.6
+[[exemplar]]
+material = "wood"
+like = "wood.jamb"
+[[exemplar]]            # the curio's brass goblets and bowls (build/texgen/library/gilt-frame.png)
+material = "brass"
+texture = "gilt-frame"
+tile = 700
+side = 350
+contrast = 0.45
+[[exemplar]]            # the rolled rug's pale wood core (build/texgen/library/oak-furniture.png)
+material = "wood.roll"
+texture = "oak-furniture"
+tile = 1200
+side = 600
 
 [shell]
 floor = 0
@@ -30,6 +135,8 @@ cell = 800
 "marble.blue" = { color = [0.24, 0.27, 0.32], tile = [3000, 3000] }
 "plaster.blue" = { color = [0.24, 0.28, 0.40], stains = 0.3 }
 "plaster.night" = [0.05, 0.05, 0.07]
+"wood.jamb" = [0.16, 0.07, 0.04]
+"wood.roll" = [0.56, 0.46, 0.33]
 wallpaper = { color = [0.42, 0.04, 0.05], motif = [0.55, 0.10, 0.10], repeats = 8 }
 planks = [0.46, 0.16, 0.08]
 "plaster.cream" = [0.62, 0.62, 0.50]
@@ -41,18 +148,24 @@ door = [0.30, 0.17, 0.08]
 velvet = [0.50, 0.04, 0.05]
 marble_dark = [0.14, 0.16, 0.20]
 statue = [0.36, 0.58, 0.50]
+"iron.frame" = [0.03, 0.03, 0.04]
 porcelain = [0.78, 0.78, 0.74]
-"books.curio" = { color = [0.12, 0.07, 0.04], shelves = 3 }
+brass = [0.55, 0.42, 0.20]
+soot = [0.06, 0.09, 0.08]
+glow = [1.0, 0.97, 0.9]   # the shadowed inside of the jade vase
 
 [lighting]
 ambient = [0.05, 0.055, 0.08]
 
 [[zone]]            # gallery
 box = [2029, 1850, 15900, 11400]
+ceiling_art = true   # the black ceiling with its iron strap ornament, one picture (cam1 sees it whole)
+art_camera = 1
+art_exclusive = true
 [[zone]]            # curtained doorway through the gallery's east wall
 box = [15900, 7300, 16700, 10600]
 floor_material = "planks"
-wall_material = "plaster.cream"
+wall_material = "wood.jamb"
 ceiling = -3700
 ceiling_material = "plaster.cream"
 [[zone]]            # red passage east of the gallery (cream west end wall)
@@ -102,16 +215,20 @@ top = -3700
 bottom = -3150
 material = "velvet"
 group = "curtain"
-[[object]]
-kind = "box"
-box = [15900, 7300, 16100, 8300]
+omit = []          # it hangs: closed underneath too
+[[object]]          # the south drape, hanging straight in deep folds (cam2)
+kind = "drape"
+box = [15900, 7300, 16100, 8500]
 top = -3150
+folds = 5
 material = "velvet"
 group = "curtain"
-[[object]]
-kind = "box"
-box = [15900, 9600, 16100, 10600]
+[[object]]          # the north drape, drawn back to the doorway's side by a tie at hip height (cam2)
+kind = "drape"
+box = [15900, 9400, 16100, 10600]
 top = -3150
+folds = 5
+gather = { at = 0.62, to = 0.35, side = "max" }
 material = "velvet"
 group = "curtain"
 
@@ -127,86 +244,60 @@ camera = 4
 groups = ["curtain"]
 
 # the statue: dark-green marble pedestal (block 18), jade figure on top
-[[object]]
+[[object]]          # faces cast back from cam1 (west) and cam0 (east, top)
 kind = "box"
-box = [8350, 5950, 9850, 7280]
-top = -1950
+box = [8450, 5850, 9560, 7200]
+top = -2060
 material = "marble.green"
-[[object]]
-kind = "box"
-box = [8270, 5870, 9930, 7360]
-top = -2100
-bottom = -1950
-material = "marble.green"
-[[object]]          # base ring
-kind = "cylinder"
-at = [9094, 6613]
-radius = 430
-top = -2300
-bottom = -2100
+# The figure (cams 0, 1, 2): a stylised jade woman on a ringed base, both
+# arms raised to steady the round vase she carries on her head, tilted to
+# the north (her right; cams 0 and 1 agree) with its mouth up and out. She
+# faces cam1 (west). Base on the pedestal top, top of the vase at -4450.
+[[object]]          # sculpted jade vase-bearer (RC1070-1072): hooded figure, both arms up to the tilted urn
+kind = "library_mesh"
+asset = "sculpt-vase-bearer-v2"
+at = [9005, 6525]
+base = -2060
+facing = "west"
+height = 2390        # urn lip at -4450, as the art
 material = "statue"
-segments = 16
-[[object]]          # legs / skirt
-kind = "cylinder"
-at = [9094, 6613]
-radius = 220
-top = -3000
-bottom = -2300
-material = "statue"
-segments = 12
-[[object]]          # body and raised arms
-kind = "cylinder"
-at = [9094, 6613]
-radius = 420
-top = -3700
-bottom = -3000
-material = "statue"
-segments = 14
-[[object]]          # the vase she carries
-kind = "cylinder"
-at = [9094, 6613]
-radius = 560
-top = -4350
-bottom = -3700
-material = "statue"
-segments = 16
-[[object]]          # vase rim
-kind = "cylinder"
-at = [9094, 6613]
-radius = 450
-top = -4550
-bottom = -4350
-material = "statue"
-segments = 16
 
-[[painting]]
-wall = "west"
-span = [2200, 4300]
-y = [-4000, -2200]
-[[painting]]
-wall = "north"
-span = [3500, 6000]
-y = [-4000, -2300]
-[[painting]]
-wall = "north"
-span = [7200, 9700]
-y = [-4000, -2300]
-[[painting]]
+# Paintings fitted to their outer frames on the cameras that show them
+# (cam1: the three it faces hang flat; cam0: the two near the west end
+# hang forward on their cords, their tops `lean` out from the wall).
+[[painting]]        # the king (cam0)
 wall = "south"
-span = [4000, 7000]
-y = [-4000, -2200]
-[[painting]]
-wall = "south"
-span = [9500, 12500]
-y = [-4000, -2200]
-[[painting]]
+span = [4086, 6283]
+y = [-4607, -1479]
+lean = 275
+frame = "iron.frame"
+[[painting]]        # snow scene (cam0 shows its west end; ends where cam0's view does)
 wall = "north"
-span = [12000, 14400]
-y = [-3800, -2500]
-[[painting]]        # oval portrait between the door and the curtain
+span = [7132, 8300]
+y = [-4618, -1830]
+lean = 915
+frame = "iron.frame"
+[[painting]]        # landscape (cam1, cam2)
+wall = "north"
+span = [11164, 13961]
+line = 11400       # the gallery's north wall (the storeroom's lies at the same x)
+frame = "iron.frame"
+y = [-3954, -2338]
+[[painting]]        # castle (cam1, cam2)
+wall = "south"
+span = [10985, 14587]
+frame = "iron.frame"
+y = [-4294, -1844]
+[[painting]]        # lady in white (cam1)
+wall = "south"
+span = [7854, 9701]
+frame = "iron.frame"
+y = [-3836, -2457]
+[[painting]]        # oval portrait between the door and the curtain (cam1, cam2)
 wall = "east"
-span = [5700, 7200]
-y = [-3800, -2600]
+span = [6090, 7050]
+y = [-3420, -1740]
+frame = "iron.frame"
 
 # slim column at the passage/storeroom link (circle 7)
 [[column]]
@@ -216,38 +307,62 @@ radius = 240
 material = "plaster.cream"
 
 # storeroom: curio cabinet across the west end, busts, leaning paintings
-[[object]]
+[[object]]          # the curio cabinet: dark open shelves, a white vase, brass bowls and goblets (cam6)
 kind = "bookcase"
+style = "curio"
 box = [12500, 11900, 13400, 16400]
 top = -3400
 front = "east"
-books = "books.curio"
-[[object]]          # bust on a column in front of the cabinet
-kind = "urn"
+shelves = [1500, 2450]
+pieces = [[2, 0.12, "bowl"], [2, 0.3, "vase"], [2, 0.45, "goblet"], [2, 0.72, "goblet"], [2, 0.88, "bowl"],
+          [1, 0.35, "goblet"], [1, 0.6, "vase"]]
+material = "wood"
+[[object]]          # the round column under the storeroom bust (cam6)
+kind = "cylinder"
 at = [14700, 12600]
-radius = 260
-top = -2700
-pedestal = 380
-pedestal_top = -1800
-material = "porcelain"
-[[object]]          # bust on the cabinet's lower shelf end
-kind = "urn"
-at = [13700, 15000]
-radius = 230
-top = -1500
-pedestal = 360
-pedestal_top = -800
-material = "porcelain"
-[[object]]          # framed paintings leaning on the south wall
-kind = "box"
-box = [17000, 11650, 18700, 11950]
-top = -2300
-material = "painting"
-[[object]]
-kind = "box"
-box = [15700, 11650, 16900, 11900]
+radius = 200
 top = -1800
-material = "painting"
+segments = 24
+material = "porcelain"
+[[object]]          # sculpted white marble bust: a woman with short curls, on the column (cam6)
+kind = "library_mesh"
+asset = "sculpt-bust-curls-v2"
+at = [14700, 12600]
+base = -1800
+height = 900
+facing = "east"
+material = "porcelain"
+[[object]]          # sculpted bald bust on the floor by the cabinet's south end (cam6)
+kind = "library_mesh"
+asset = "sculpt-bust-bald-v2"
+at = [13700, 15000]
+height = 760
+facing = "east"
+material = "porcelain"
+[[painting]]        # framed sky picture leaning on the storeroom's south wall (cams 5, 6)
+wall = "south"
+span = [17000, 18700]
+line = 11650       # the storeroom's south wall (the passage's lies at the same x)
+y = [-2300, -30]
+lean = 300
+frame = "iron.frame"
+art_camera = 5
+[[painting]]        # the sketch of a girl in a pale frame leaning before it (cams 5, 6)
+wall = "south"
+span = [15700, 16900]
+line = 11650       # the storeroom's south wall (the passage's lies at the same x)
+y = [-1800, -30]
+lean = 250
+frame = "wood.roll"
+art_camera = 6
+
+[[object]]          # rolled carpet leaning on the storeroom's north wall (ends triangulated on cams 5, 6)
+kind = "pipe"
+from = [17110, -200, 15150]
+to = [17093, -2420, 15760]
+radius = 200
+material = "wood.roll"
+segments = 24
 
 # cream frieze above the red walls (walls the band can find unambiguously)
 [[object]]
@@ -275,6 +390,26 @@ span = [16700, 23669]
 y = [-4200, -3300]
 material = "plaster.cream"
 
+[[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
+kind = "spotlight"
+at = [5000, -5000, 3000]
+ceiling = -5600
+aim = [5000, -3000, 1850]
+[[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
+kind = "spotlight"
+at = [11000, -5000, 3000]
+ceiling = -5600
+aim = [11000, -3000, 1850]
+[[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
+kind = "spotlight"
+at = [5000, -5000, 10200]
+ceiling = -5600
+aim = [5000, -3000, 11400]
+[[object]]          # black spotlight can on the ceiling, aimed at the paintings (cams 0, 1)
+kind = "spotlight"
+at = [11000, -5000, 10200]
+ceiling = -5600
+aim = [11000, -3000, 11400]
 # spotlights on the gallery paintings
 [[light]]
 at = [5000, -5000, 3000]

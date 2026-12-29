@@ -1,0 +1,46 @@
+# User-selected candidate B: warm main hall with readable floors/stairs.
+# Its upper storey and returns inherit the same physical lighting.
+inherit = "_HALL"
+source = "ROOM1060"
+ambient = [0.115, 0.092, 0.074]
+exposure = 1.65
+fog = [0.000003, 0.045, 0.050, 0.065, 0.018]
+effects = [0.0, 0.002]
+fixture_intensity = 12.04
+fixture_min_reach = 14400
+fixture_reach_scale = 2.07
+tint = [1.0, 0.85, 0.68]
+
+[kind.window]
+color = [0.30, 0.40, 0.62]
+intensity = 2.0
+range = 20000
+
+# The high wall lamps cast coarse diagonal wedges across the gallery ceiling
+# with the 128-square point-shadow atlas. Keep their direct light and actor
+# shadows; the lower sconces still cast the gallery rail's physical shadows.
+[override."sconce.8"]
+static_shadow = false
+[override."sconce.9"]
+static_shadow = false
+[override."sconce.10"]
+static_shadow = false
+[override."sconce.11"]
+static_shadow = false
+[override."sconce.12"]
+static_shadow = false
+[override."sconce.13"]
+static_shadow = false
+[override."sconce.14"]
+static_shadow = false
+[override."sconce.15"]
+static_shadow = false
+[override."sconce.16"]
+static_shadow = false
+[override."sconce.17"]
+static_shadow = false
+
+# Preserve the user's selected-B window source position after the reading's
+# later glass-height adjustment; this shadow pass changes no light placement.
+[override."window.1"]
+offset = [0, -62.5, 0]

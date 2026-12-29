@@ -1,0 +1,92 @@
+# Control room (owner-lit, Claude): the west soffit's lit diffuser strip (reading
+# object 38, six samples along its 10 m just under its face) and the square
+# wall light in the console's recess (object 50, just in front of its frosted
+# face). The legacy reading light is off.
+inherit = "_MANSION"
+source = "ROOM4110"
+ambient = [0.100, 0.118, 0.096]
+exposure = 2.20
+fog = [0.000001, 0.025, 0.030, 0.024, 0.0]
+effects = [0.0, 0.002]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+enabled = false
+
+[[light]]
+ref = "object.38.sample.0"
+fixture_ref = "object.38"
+kind = "panel"
+at = [2825.0, -4860.0, 3010.5]
+color = [0.92, 1.0, 0.9]
+intensity = 0.90
+range = 6000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.38.sample.1"
+fixture_ref = "object.38"
+kind = "panel"
+at = [2825.0, -4860.0, 4675.5]
+color = [0.92, 1.0, 0.9]
+intensity = 0.90
+range = 6000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.38.sample.2"
+fixture_ref = "object.38"
+kind = "panel"
+at = [2825.0, -4860.0, 6340.5]
+color = [0.92, 1.0, 0.9]
+intensity = 0.90
+range = 6000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.38.sample.3"
+fixture_ref = "object.38"
+kind = "panel"
+at = [2825.0, -4860.0, 8005.5]
+color = [0.92, 1.0, 0.9]
+intensity = 0.90
+range = 6000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.38.sample.4"
+fixture_ref = "object.38"
+kind = "panel"
+at = [2825.0, -4860.0, 9670.5]
+color = [0.92, 1.0, 0.9]
+intensity = 0.90
+range = 6000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.38.sample.5"
+fixture_ref = "object.38"
+kind = "panel"
+at = [2825.0, -4860.0, 11335.5]
+color = [0.92, 1.0, 0.9]
+intensity = 0.90
+range = 6000
+radius = 200
+flicker = 0.0
+
+[[light]]
+ref = "object.50.face"
+fixture_ref = "object.50"
+kind = "panel"
+at = [8900.0, -4000.0, 2900.0]
+color = [1.0, 0.97, 0.88]
+intensity = 1.00
+range = 5000
+radius = 150
+flicker = 0.0

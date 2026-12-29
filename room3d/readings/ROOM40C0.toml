@@ -1,14 +1,104 @@
 # Plant 42 room: a tall hall (walls ~8600 high) lined with square relief
-# panels, a stone fireplace on the north wall (block 2) with a dark chimney
-# breast up to the ceiling, a big Persian rug on dark planks, Plant 42's
-# roots spread across the ceiling, a double door and a single door on the
-# west wall. Camera 7 is the vine-grown 003 corridor east of the hall: a
-# room of its own reached past the east wall, door 003 on its north side
-# (its vine-covered vertical boards are drawn as dark horizontal planks)
-# and a dark passage beyond. Root shapes and the vine growth are approximate.
+# panels, a stone fireplace on the north wall (block 2) with a stone hood and
+# chimney breast up to the ceiling, a big Persian rug on dark planks, Plant
+# 42's roots across the ceiling, a double door and a single door on the west
+# wall. Camera 7 is the vine-grown 003 corridor east of the hall: a room of
+# its own past the east wall, door 003 in its north wall and a dark passage
+# beyond.
+# Measured: fireplace front at block 2's z 18162 (cams 0 and 6 agree there):
+# body x 9300-12300, mantel shelf top -2550, arch 10130-11450 to -2050,
+# chimney x 9950-12000; west doors from cam1 (double z 8770-12700 top -4070,
+# single 13500-15050 top -3100); rug by a contrast vote over cams 0-4 and 6
+# (field 6750-15100 square, a 600 border); corridor door wall z 16550 and
+# door 003 x 22600-24400 top -3700 (cam7's floor line and jamb).
+# Each wall paints from the one camera that sees it squarely (alternating
+# cameras left a checkerboard of light and dark steps); the ceiling from
+# cam2, which shows 80% of it, roots and all. The floor and rug are split
+# into five regions, each painted by the camera that sees it best (cams 0,
+# 1, 3 and 4 alternated there in blocks; cam2 sees them too edge-on). Approximate: the roots are
+# painted on the ceiling plane (they hang a little below it in the art),
+# the hood is two stepped boxes, the corridor's ceiling (cam7 never shows
+# it) and the passage beyond door 003; the floor regions meet with a
+# step of light where two cameras' exposures differ.
 room = "ROOM40C0"
 title = "Plant 42 room"
 seed = 4120
+# Materials first (build/qa-kit/GAME_GOAL.md): the coffered walls are
+# gh-coffer (new texgen family: pale grey-beige raised-and-fielded panels on
+# a 975 pitch, laid out from cam 0's north wall rectified frontally), the
+# floor the guardhouse boards (gh-floor), the rug a picture generated from
+# the art's layout (gh-rug-40c0: every camera sees it too obliquely to
+# rectify), the 003 corridor (cam 7) on the vine boards and grey planks of
+# ROOM4080's passage (gh-vine, gh-greyfloor).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # the coffered walls (cams 0-6)
+material = "coffer.wall"
+texture = "gh-coffer"
+tile = 1950
+gain = 0.62
+[[exemplar]]        # the ceiling: dark brown plaster (cams 2, 5)
+material = "plaster.dark"
+texture = "stained-ceiling"
+tile = 4000
+gain = 0.32
+[[exemplar]]        # the floor: worn dark boards (cams 1, 3, 4)
+material = "planks.floor"
+texture = "gh-floor"
+tile = 4500
+gain = 0.8
+[[exemplar]]        # skirting, casings: dark timber
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.5
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "door-walnut-4p-v4-dark"
+tile = 2000
+gain = 1.0
+[[exemplar]]        # the fireplace's carved surround: pale grey stone (cams 0, 6)
+material = "stone"
+texture = "dining-marble-grey"
+tile = 2000
+gain = 0.55
+[[exemplar]]        # the firebox's sooty lining (cams 0, 6: black in the arch)
+material = "soot"
+texture = "black-enamel"
+tile = 1200
+gain = 0.5
+[[exemplar]]        # the grate's bars
+material = "iron"
+texture = "black-enamel"
+tile = 800
+gain = 1.4
+[[exemplar]]        # its hood and chimney breast: grey-brown fieldstone (cams 0, 6)
+material = "stone.chimney"
+texture = "watergate-rubble"
+tile = 750
+gain = 1.5
+[[exemplar]]        # Plant 42's roots: near-black brown, a woody grain (cams 0, 2, 5)
+material = "iron.root"
+texture = "golden-walnut"
+tile = 900
+gain = 0.2
+[[exemplar]]        # the roots' pale broken ends (cams 2, 5)
+material = "wood.tip"
+texture = "oak-furniture"
+tile = 600
+gain = 1.3
+[[exemplar]]        # the 003 corridor's vine-hung boards (cam 7)
+material = "planks.wall"
+texture = "gh-vine"
+tile = 2000
+gain = 1.0
+[[exemplar]]        # its pale grey planks (cam 7)
+material = "planks.vine"
+texture = "gh-greyfloor"
+tile = 4000
+gain = 0.8
 
 [shell]
 floor = 0
@@ -20,114 +110,203 @@ skirting = 200
 cell = 800
 
 [materials]
-"planks.floor" = { color = [0.30, 0.19, 0.11], count = 8 }
-"coffer.wall" = { color = [0.33, 0.31, 0.27], tile = [1460, 1460] }
+"planks.floor" = [0.30, 0.19, 0.11]
+"coffer.wall" = [0.50, 0.47, 0.40]
 "plaster.dark" = [0.16, 0.12, 0.10]
 wood = [0.30, 0.19, 0.10]
 door = [0.28, 0.16, 0.10]
-"double_door.dark" = [0.26, 0.15, 0.09]
-stone = [0.36, 0.35, 0.32]
-"stone.chimney" = { color = [0.20, 0.20, 0.16], tile = [1200, 1200] }
-carpet = { color = [0.34, 0.14, 0.12], motif = [0.52, 0.34, 0.28], tile = [2700, 3050] }
-border = [0.30, 0.16, 0.12]
+stone = [0.48, 0.47, 0.43]
+"stone.chimney" = [0.30, 0.29, 0.25]
+carpet = [0.40, 0.30, 0.22]
 "iron.root" = [0.13, 0.10, 0.07]
-"planks.vine" = { color = [0.26, 0.28, 0.26], count = 10 }
-"planks.wall" = { color = [0.21, 0.20, 0.12], count = 14 }
+soot = [0.05, 0.05, 0.04]
+iron = [0.12, 0.12, 0.12]
+"wood.tip" = [0.70, 0.62, 0.48]
+"planks.vine" = [0.36, 0.38, 0.34]
+"planks.wall" = [0.21, 0.20, 0.12]
 
 [lighting]
 ambient = [0.12, 0.11, 0.09]
 
-[[zone]]
-box = [1998, 1998, 19584, 19314]
+[[zone]]            # hall, south-west (cam3)
+box = [1998, 1998, 9300, 8500]
+[[zone]]            # hall, south-east (cam1)
+box = [9300, 1998, 19584, 10250]
+[[zone]]            # hall, west (cam4; split at z 8500, clear of the doors)
+box = [1998, 8500, 9300, 19314]
+[[zone]]            # hall, middle north (cam4)
+box = [9300, 10250, 11500, 19314]
+[[zone]]            # hall, north-east (cam0)
+box = [11500, 10250, 19584, 19314]
 
 [[zone]]            # 003 corridor east of the hall, seen only by camera 7
-box = [21384, 6000, 30100, 17000]
+box = [21384, 6000, 30100, 16550]
 floor_material = "planks.vine"
 wall_material = "planks.wall"
-ceiling = -4800
+ceiling = -5600     # cam7's vine wall still runs above -5200 at the frame top
 fixed_ceiling = true
 [[zone]]            # dark passage beyond door 003
-box = [25100, 17000, 30100, 24000]
+box = [25100, 16550, 30100, 24000]
 floor_material = "planks.vine"
 wall_material = "planks.wall"
-ceiling = -4800
+ceiling = -5600
 fixed_ceiling = true
 
 [[door]]            # door 003
 wall = "north"
-line = 17000
-span = [23200, 25000]
-top = -3750
+line = 16550
+span = [22600, 24400]
+top = -3700
 material = "door"
+frame = "wood"
+art_picture = "gh-door-003"   # cam 7: the panelled oak door of room 003
 
 [[door]]            # west double door
 wall = "west"
-span = [8700, 12500]
-top = -4050
-material = "double_door.dark"
+span = [8800, 12700]
+top = -4070
+material = "door"
+frame = "wood"
+art_picture = "gh-double-40c0"   # cams 0, 1, 4: two dark walnut four-panel leaves
 frame_depth = 160
 [[door]]            # west single door
 wall = "west"
-span = [13300, 14900]
-top = -3200
+span = [13500, 15050]
+top = -3100
 material = "door"
+frame = "wood"
+art_picture = "door-walnut-4p-v4-dark"
 frame_depth = 160
 
-[[object]]          # fireplace (block 2) and its chimney breast
+[[object]]          # fireplace (block 2): front z 18162, shelf top -2550
 kind = "fireplace"
 wall = "north"
-span = [8700, 12480]
-depth = 1150
-mantel = -3100
-opening = [1400, 1900]
-[[object]]
+span = [9300, 12300]
+depth = 1152
+mantel = -2400
+opening = [1320, 2050]
+firebox = { depth = 500 }
+[[object]]          # stone hood narrowing from the mantel to the chimney
 kind = "box"
-box = [9300, 18450, 11700, 19314]
-top = -8600
-bottom = -3250
+box = [9450, 18450, 12200, 19314]
+top = -3200
+bottom = -2550
 material = "stone.chimney"
 omit = ["north"]
 [[object]]
-kind = "rug"
-box = [6800, 4200, 17500, 16400]
-border = 250
+kind = "box"
+box = [9750, 18600, 12100, 19314]
+top = -3700
+bottom = -3200
+material = "stone.chimney"
+omit = ["north"]
+[[object]]          # chimney breast up to the ceiling
+kind = "box"
+box = [9950, 18700, 12000, 19314]
+top = -8600
+bottom = -3700
+material = "stone.chimney"
+omit = ["north"]
+# Plant 42's roots across the ceiling (the old reading painted them on the
+# ceiling plane). Read off cam 5 (the ceiling view) at -8400: they land on
+# cam 2's roots and on cam 0's root over the chimney; the two loose ends low
+# in cam 5's frame are roots hanging straight down (a vertical drop at their
+# root projects onto their pixel paths in cams 5 and 2). The art's roots
+# differ a little from camera to camera: approximate within ~600.
+[[object]]          # the thick root from over the chimney (cam 0: it bulges down to -7650 in front of the breast)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "iron.root"
+from = [11000, -7650, 18450]
+via = [[10850, -8000, 17600], [10613, -8250, 16535], [10884, -8280, 15758], [11416, -8260, 14767], [11728, -8240, 13633], [10683, -8220, 12942], [9751, -8250, 12508]]
+to = [9850, -8280, 11400]
+radii = [[240, 240], [300, 300], [340, 340], [340, 340], [330, 330], [320, 320], [320, 320], [300, 300], [260, 260]]
+[[object]]          # the second trunk from the west (cam 5's upper left)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "iron.root"
+from = [5900, -8320, 14150]
+via = [[7094, -8300, 13668], [7827, -8280, 13468], [8664, -8260, 13156], [9445, -8270, 12458], [9761, -8280, 11688]]
+to = [9850, -8300, 11300]
+radii = [[220, 220], [290, 290], [300, 300], [300, 300], [290, 290], [270, 270], [250, 250]]
+[[object]]          # the root reaching south-west (cam 5's right)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "iron.root"
+from = [9800, -8320, 11150]
+via = [[9300, -8330, 10400], [8798, -8310, 9629], [8107, -8300, 9390], [7389, -8320, 8908], [7160, -8330, 8095], [7355, -8300, 6892]]
+to = [7250, -8180, 5582]
+radii = [[240, 240], [230, 230], [220, 220], [210, 210], [200, 200], [180, 180], [160, 160], [120, 120]]
+[[object]]          # a root hanging down at the knot's east (cams 5 and 2)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "iron.root"
+from = [9950, -8330, 11200]
+via = [[11000, -8330, 11100], [11800, -8250, 10970], [11850, -7800, 10960]]
+to = [11830, -7300, 10950]
+radii = [[220, 220], [190, 190], [160, 160], [120, 120], [80, 80]]
+[[object]]          # another, curling south and down (cam 5)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "iron.root"
+from = [9950, -8330, 11150]
+via = [[10904, -8330, 10357], [10620, -8250, 9700], [10450, -8080, 8900]]
+to = [10300, -7850, 8150]
+radii = [[210, 210], [180, 180], [150, 150], [110, 110], [70, 70]]
+[[object]]          # a short stub hanging from the knot (cam 5's pale end)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "iron.root"
+from = [9500, -8350, 10450]
+via = [[9480, -8000, 10430]]
+to = [9460, -7720, 10420]
+radii = [[150, 150], [110, 110], [70, 70]]
+[[object]]          # pale broken ends of the hanging roots (cams 2, 5)
+kind = "pipe"
+sweep = true
+segments = 16
+material = "wood.tip"
+from = [11830, -7330, 10950]
+to = [11825, -7120, 10948]
+radii = [[85, 85], [40, 40]]
+[[object]]          # 
+kind = "pipe"
+sweep = true
+segments = 16
+material = "wood.tip"
+from = [10312, -7880, 8210]
+to = [10260, -7720, 7980]
+radii = [[75, 75], [35, 35]]
+[[object]]          # 
+kind = "pipe"
+sweep = true
+segments = 16
+material = "wood.tip"
+from = [9460, -7740, 10420]
+to = [9455, -7560, 10418]
+radii = [[75, 75], [35, 35]]
 
-# Plant 42's roots across the ceiling
+[[painting]]        # the "003" plate over the door (cam 7)
+wall = "north"
+line = 16550
+span = [22900, 23500]
+y = [-4130, -3890]
+material = "paper"
+frame = "brass"
+picture = "gh-plate-003"
+
+# Rug (contrast vote over cams 0-4 and 6): 6150-15700 square with its border;
+# its medallion's centre reads (10900, 11000) in cams 0, 3 and 4.
 [[object]]
-kind = "pipe"
-from = [10500, -8450, 18600]
-via = [[10800, -8350, 14500]]
-to = [11000, -8400, 11000]
-radius = 220
-material = "iron.root"
-[[object]]
-kind = "pipe"
-from = [11000, -8400, 11000]
-via = [[9000, -8300, 8500]]
-to = [7000, -8450, 5500]
-radius = 160
-material = "iron.root"
-[[object]]
-kind = "pipe"
-from = [11000, -8400, 11000]
-via = [[13500, -8350, 10000]]
-to = [16500, -8450, 8000]
-radius = 160
-material = "iron.root"
-[[object]]
-kind = "pipe"
-from = [10800, -8350, 14500]
-via = [[7500, -8300, 13500]]
-to = [4500, -8450, 14500]
-radius = 140
-material = "iron.root"
-[[object]]
-kind = "pipe"
-from = [10800, -8350, 14500]
-via = [[14000, -8300, 15500]]
-to = [17000, -8450, 17500]
-radius = 140
-material = "iron.root"
+kind = "rug"
+box = [6150, 6150, 15700, 15700]
+picture = "gh-rug-40c0"
 
 [[light]]
 at = [10000, -6500, 10000]

@@ -1,0 +1,30 @@
+# Enrico's cave: four visible white-warm lanterns in HD RC30A0–3;
+# olive stone and dark hall-end intervals in RC30A4–7.
+inherit = "_MANSION"
+source = "ROOM30A0"
+ambient = [0.035, 0.040, 0.025]
+exposure = 1.55
+fog = [0.000001, 0.030, 0.035, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_intensity = 7.36
+fixture_min_reach = 6500
+fixture_reach_scale = 1.4
+fixture_radius = 45
+fixture_flicker = 0.006
+tint = [1.0, 1.0, 1.0]
+
+[kind.wall_lamp]
+color = [1.0, 0.94, 0.80]
+
+# The lantern light the chamber gets from off screen (cams 4-7: its floor is the brightest thing)
+[[light]]
+ref = "chamber.lantern.spill"
+kind = "bounce"
+at = [13200, -3300, 12600]
+color = [1.0, 0.95, 0.66]
+range = 8000
+intensity = 2.6
+radius = 200
+flicker = 0.0
+direction = [-0.35, 1.0, 0.4]
+cone = 0.1

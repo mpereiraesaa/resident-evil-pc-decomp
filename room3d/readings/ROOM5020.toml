@@ -3,11 +3,90 @@
 # up the north wall to the hatch, a pipe and a wall vent on the east wall,
 # fluorescent tubes on the side walls, and the metal door with its red lamp
 # in the south wall. Collision block 3 by the west wall is the red item chest
-# in cameras 0/1 but a wooden crate in cameras 2/3 (the original backgrounds
-# disagree), so each camera pair hides the other one.
+# in cameras 0/1. The close-ups show an open wooden interior; the original
+# game renders its animated lid separately, so only the chest base is rebuilt.
 room = "ROOM5020"
 title = "Lab ladder room"
 seed = 5020
+backdrop = [2, 3]
+# Materials first (build/qa-kit/GAME_GOAL.md): the laboratory family
+# (build/texgen/lab5000.py). The walls are lab-wall-band
+# (build/texgen/labband5020.py): lab-wall's poured concrete with this room's
+# dark tide line ~3600 up and the drips under it, one repeat floor to
+# ceiling so the line holds its height on every wall (cams 0-3). Pictures
+# from the HD art (build/texgen/room5020.py): the metal door with its louvre
+# (cam 1), the chest's latch face (cam 2's close-up, rectified by hand) and
+# its grooved south face (cam 0); the red lamp is a housing and a lens.
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: grey poured concrete, the tide line and drips (cams 0-3)
+material = "concrete"
+texture = "lab-wall-band"
+tile = [3000, 5600]
+gain = 0.6
+[[exemplar]]        # the ceiling: dark concrete
+material = "concrete.ceiling"
+texture = "lab-wall"
+tile = 3000
+gain = 0.4
+contrast = 0.5
+[[exemplar]]        # the two deep beams (cams 0, 1)
+material = "concrete.beam"
+texture = "lab-wall"
+tile = 3000
+gain = 0.55
+contrast = 0.6
+[[exemplar]]        # the low plinth round the walls: paler, clean concrete (cam 1)
+material = "concrete.trim"
+texture = "lab-wall"
+tile = 3000
+gain = 0.72
+contrast = 0.4
+[[exemplar]]        # the floor: scuffed grey concrete with cracks (cams 0-3)
+material = "concrete.floor"
+texture = "lab-floor"
+tile = 3000
+gain = 0.7
+contrast = 0.6
+[[exemplar]]        # the pipe, the vent's frame and slats, the hatch frame: grey steel
+material = "steel"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the ceiling duct: pale silver ribbed duct (cams 0, 1)
+material = "steel.duct"
+texture = "armour-steel"
+tile = 1200
+gain = 1.0
+[[exemplar]]        # the red lamp's housing and the tube fittings: grey steel (cam 1)
+material = "steel.lamp"
+texture = "armour-steel"
+tile = 1200
+gain = 0.9
+[[exemplar]]
+material = "steel.fitting"
+texture = "armour-steel"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # the ladder: near-black iron with a brown sheen (cams 0, 2)
+material = "rust"
+texture = "lab-rust"
+tile = 1500
+gain = 0.22
+contrast = 0.6
+[[exemplar]]        # the chest's other faces: red-brown boards
+material = "chest"
+texture = "mahogany-warm"
+tile = 1200
+gain = 1.1           # as warm as its pictured faces (cams 0, 1)
+[[exemplar]]        # the door leaf behind its picture
+material = "door.lab"
+texture = "lab-wall"
+tile = 1500
+gain = 0.8
+contrast = 0.3
 
 [shell]
 floor = 0
@@ -20,18 +99,21 @@ trim = "concrete.trim"
 cell = 800
 
 [materials]
-concrete = { color = [0.50, 0.50, 0.47], stains = 0.7, panels = 1, tile = [3000, 3000] }
-"concrete.trim" = { color = [0.36, 0.36, 0.34], stains = 0.2 }
-"concrete.floor" = { color = [0.40, 0.40, 0.38], stains = 0.5 }
-"concrete.ceiling" = { color = [0.24, 0.24, 0.23], stains = 0.3 }
-"concrete.beam" = { color = [0.42, 0.42, 0.40], stains = 0.3 }
+concrete = [0.50, 0.50, 0.47]
+"concrete.trim" = [0.46, 0.46, 0.44]
+"concrete.floor" = [0.40, 0.40, 0.38]
+"concrete.ceiling" = [0.24, 0.24, 0.23]
+"concrete.beam" = [0.42, 0.42, 0.40]
 "door.lab" = [0.50, 0.49, 0.46]
 steel = [0.36, 0.37, 0.38]
 chest = [0.40, 0.12, 0.10]
 crate = [0.40, 0.24, 0.12]
 rust = [0.26, 0.21, 0.17]
-velvet = [0.90, 0.10, 0.08]
-grating = { color = [0.40, 0.40, 0.38], tile = [500, 500] }
+"steel.duct" = [0.62, 0.63, 0.64]
+"steel.lamp" = [0.58, 0.58, 0.57]
+"steel.fitting" = [0.40, 0.41, 0.42]
+"glow.red" = [0.95, 0.15, 0.10]
+"steel.black" = [0.025, 0.025, 0.025]
 
 [lighting]
 ambient = [0.17, 0.17, 0.16]
@@ -41,35 +123,44 @@ box = [2436, 2340, 8586, 12438]
 
 [[door]]            # metal door with the red lamp, south wall
 wall = "south"
-span = [4700, 6100]
-top = -3300
+span = [4576, 6363]
+top = -4000
 material = "door.lab"
-frame = "steel"
-[[object]]          # red lamp over the door
+frame = "concrete.trim"
+art_picture = "gh-labdoor-5020"   # cam 1: plain grey metal leaf, lever handle, louvre low down
+[[object]]          # red lamp over the door (cam 1): a grey steel housing and, standing out of
+kind = "box"        # it, the red lens as its own emissive part (Codex's lighting review)
+box = [5009, 2340, 5917, 2400]
+top = -4721
+bottom = -4419
+material = "steel.lamp"
+omit = []
+[[object]]
 kind = "box"
-box = [5000, 2340, 5800, 2420]
-top = -3800
-bottom = -3500
-material = "velvet"
+box = [5110, 2400, 5816, 2440]
+top = -4660
+bottom = -4480
+material = "glow.red"
+omit = []
 
-[[object]]          # red item chest against the west wall (collision block 3), cameras 0/1
-kind = "chest"
-box = [2436, 6600, 3700, 9100]
-top = -1200
-back = "west"
-group = "chest"
-[[object]]          # the wooden crate the later views show in its place, cameras 2/3
+[[object]]          # base beneath the original game's independently rendered lid
 kind = "box"
-box = [2600, 6500, 4400, 8700]
-top = -1100
-material = "crate"
-group = "crate"
-[[hide]]
-camera = 0
-groups = ["crate"]
-[[hide]]
-camera = 1
-groups = ["crate"]
+box = [2436, 6720, 3540, 8880]   # from the west wall's face (the art's chest runs into it)
+top = -1389
+material = "chest"
+omit = ["bottom", "west"]        # closed on top: the game draws its lid there, and cams 2/3 hide it
+art_faces = ["east"]
+picture = "gh-chest-5020-e"   # cam 2: latch, hasp bar and bracket on red-brown boards
+group = "chest"
+[[object]]          # its south end: the grooved red-orange panel (cam 0)
+kind = "box"
+box = [2436, 6700, 3540, 6720]
+top = -1389
+material = "chest"
+omit = ["bottom", "west"]
+art_faces = ["south"]
+picture = "gh-chest-5020-s"
+group = "chest"
 [[hide]]
 camera = 2
 groups = ["chest", "beams"]
@@ -87,6 +178,7 @@ box = [3300, 2340, 4100, 12438]
 top = -5600
 bottom = -4900
 material = "concrete.beam"
+omit = []
 group = "beams"
 [[object]]
 kind = "box"
@@ -94,31 +186,191 @@ box = [6000, 2340, 6800, 12438]
 top = -5600
 bottom = -4900
 material = "concrete.beam"
+omit = []
 group = "beams"
+[[object]]          # the silver duct across the ceiling (cams 0, 1: z ~7000, through the beams)
+kind = "pipe"
+segments = 16
+from = [2436, -5300, 7000]
+to = [3300, -5300, 7000]
+radius = 140
+material = "steel.duct"
+group = "beams"     # cam 2 sits above it, as above the beams
+[[object]]
+kind = "pipe"
+segments = 16
+from = [4100, -5300, 7000]
+to = [6000, -5300, 7000]
+radius = 140
+material = "steel.duct"
+group = "beams"     # cam 2 sits above it, as above the beams
+[[object]]
+kind = "pipe"
+segments = 16
+from = [6800, -5300, 7000]
+to = [8586, -5300, 7000]
+radius = 140
+material = "steel.duct"
+group = "beams"     # cam 2 sits above it, as above the beams
+[[object]]          # the hatch over the ladder: a steel frame round a dark opening
+kind = "box"
+box = [4400, 11300, 5600, 12438]
+top = -5600
+bottom = -5560
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [4520, 11420, 5480, 12380]
+top = -5561
+bottom = -5558
+material = "steel.black"
+omit = []
 [[object]]          # vertical pipe on the east wall
 kind = "cylinder"
+segments = 16
 at = [8450, 10800]
 radius = 110
 top = -5600
 bottom = -300
 material = "steel"
-[[object]]          # wall vent, east wall
+[[object]]          # its elbow turning into the floor (cam 0)
+kind = "pipe"
+segments = 16
+from = [8450, -300, 10800]
+to = [8450, -120, 10590]   # stops just clear of the floor
+radius = 110
+material = "steel"
+[[object]]          # shallow inset grille measured from original camera 1
 kind = "box"
-box = [8540, 8000, 8586, 8900]
-top = -1700
-bottom = -900
-material = "grating"
-[[object]]          # fluorescent tubes on the side walls
+box = [8550, 8846, 8586, 9577]   # back on the wall face
+top = -1340
+bottom = -1007
+material = "steel.black"
+omit = ["east"]     # its back on the wall
+
+[[object]]
 kind = "box"
-box = [2436, 4200, 2560, 6800]
-top = -3900
-bottom = -3700
+box = [8540, 8840, 8550, 9590]
+top = -1360
+bottom = -1340
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 8840, 8550, 9590]
+top = -1007
+bottom = -987
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 8826, 8550, 8846]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9577, 8550, 9597]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 8910, 8550, 8928]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9000, 8550, 9018]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9090, 8550, 9108]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9180, 8550, 9198]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9270, 8550, 9288]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9360, 8550, 9378]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9450, 8550, 9468]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+
+[[object]]
+kind = "box"
+box = [8540, 9540, 8550, 9558]
+top = -1340
+bottom = -1007
+material = "steel"
+omit = []
+[[object]]          # fluorescent fittings on the side walls (cams 0, 1): a steel housing on
+kind = "box"        # the wall and the lit tube in front of it
+box = [2436, 4150, 2500, 6850]
+top = -3920
+bottom = -3680
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [2540, -3800, 4200]
+to = [2540, -3800, 6800]
+radius = 40
 material = "glow"
 [[object]]
 kind = "box"
-box = [8460, 4200, 8586, 6800]
-top = -3900
-bottom = -3700
+box = [8522, 4150, 8586, 6850]
+top = -3920
+bottom = -3680
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "pipe"
+segments = 16
+from = [8482, -3800, 4200]
+to = [8482, -3800, 6800]
+radius = 40
 material = "glow"
 
 [[light]]
@@ -131,3 +383,5 @@ at = [5500, -2500, 3500]
 color = [0.95, 0.98, 1.0]
 strength = 0.3
 reach = 4000
+
+

@@ -192,6 +192,21 @@ bool IsDpadActive()
 // ---------------------------------------------------------------------------
 // Poll - called once per frame from UpdateAllInputStates.
 // ---------------------------------------------------------------------------
+// Port addition: a timed rumble (weapon recoil). Poll stops it on expiry.
+static DWORD s_rumbleUntil = 0;
+static bool  s_rumbling = false;
+
+void Rumble(float low, float high, int milliseconds)
+{
+    if (!s_enabled || s_activeSlot < 0) return;
+    auto level = [](float v) { return (WORD)(v <= 0 ? 0 : v >= 1 ? 65535 : v * 65535.0f); };
+    XINPUT_VIBRATION vib = { level(low), level(high) };
+    if (XInputSetState(s_activeSlot, &vib) == ERROR_SUCCESS) {
+        s_rumbling = true;
+        s_rumbleUntil = GetTickCount() + (DWORD)milliseconds;
+    }
+}
+
 DWORD Poll()
 {
     if (!s_enabled) {
@@ -199,6 +214,12 @@ DWORD Poll()
     }
 
     XINPUT_STATE state;
+
+    if (s_rumbling && s_activeSlot >= 0 && (int)(GetTickCount() - s_rumbleUntil) >= 0) {
+        XINPUT_VIBRATION off = { 0, 0 };
+        XInputSetState(s_activeSlot, &off);
+        s_rumbling = false;
+    }
 
     if (s_activeSlot >= 0) {
         ZeroMemory(&state, sizeof(state));

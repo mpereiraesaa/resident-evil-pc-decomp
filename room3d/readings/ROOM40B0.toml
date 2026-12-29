@@ -1,11 +1,86 @@
-# 003 bathroom: plank walls over a stained dado, a roll-top tub on the north
-# wall with a towel, a toilet north-east, a wall basin with a mirror on the
-# east wall, towel rail and rug; door at the west end of the south wall.
-# Fixtures placed by projecting collision blocks into both views.
-
+# 003 bathroom: plank walls over a stained dado with a timber ledge, a black
+# roll-top tub with a towel over its side in the north-west, a toilet cistern
+# in the north-east corner, a deep wall basin with a mirror and shelf on the
+# east wall, a wooden towel rack by the south wall, a rug; door on the south
+# wall at its west end.
+# Measured from the art (cam0 looks west, cam1 east from the NW corner):
+# walls x 2178 (cam0 floor line) and x 8028 (cam1 floor line), north wall
+# z 10900 (cam1's corner and the tub's far rim; collision stops at 10476),
+# ledge -1400..-1800 (cam0's west wall -1450..-1860; cam1's east wall
+# reads -1240..-1670), tub rim -950 with its far end at cam1's
+# (345,565)-(700,580), its tap end at cam0's (1040,462) and the rolled towel
+# over its south rim at x 3500-4950 in both cameras, basin rim
+# -1600, mirror z 6180-7200 y -2060..-3200, rack feet from cam1, rug corners
+# from cam0. Approximate: the door's x (cam0 sees it edge-on; its top edge
+# reads 2870-4230, its bottom 3450-4800), the bowl behind the cistern (not
+# in any view), the shelf and bucket sizes.
 room = "ROOM40B0"
 title = "003 bathroom"
 seed = 4110
+# Materials first (build/qa-kit/GAME_GOAL.md): the guardhouse-interior
+# family (gh-wall, gh-dado, gh-enamel, gh-oak-door) as in the 001 bathroom
+# (ROOM4020), the floor made for this room (gh-tilefloor: tan linoleum with
+# brown square inlays on an 800 grid, measured top-down from cam 0) and the
+# rug rectified from cam 0 (gh-rug-40b0, build/texgen/room40b0.py).
+static_paint = true
+static_gain = 1.8
+door_art = true
+door_light = 1.2
+[[exemplar]]        # walls: weathered dark vertical boards (cams 0, 1)
+material = "planks.wall"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # the ceiling
+material = "planks.ceiling"
+texture = "gh-wall"
+tile = 4000
+gain = 0.7
+[[exemplar]]        # the floor: tan linoleum, brown square inlays 520 on an 800 grid (cam 0)
+material = "planks.floor"
+texture = "gh-tilefloor"
+tile = 1600
+gain = 0.45
+[[exemplar]]        # the dado: damp-stained green-ochre plaster (cams 0, 1)
+material = "plaster.stain"
+texture = "gh-dado"
+tile = 2000
+gain = 1.0
+[[exemplar]]        # the ledge over it: a rough grey-brown beam (cams 0, 1)
+material = "wood.beam"
+texture = "gh-wall"
+tile = 2500
+gain = 0.85
+[[exemplar]]        # casings, the towel rack, the shelf and the seat: dark timber
+material = "wood"
+texture = "golden-walnut"
+tile = 1200
+gain = 0.6
+[[exemplar]]        # door leaves behind their pictures
+material = "door"
+texture = "gh-wall"
+tile = 4000
+gain = 1.0
+[[exemplar]]        # enamel: the tub inside, basin, shelf, bowl (cams 0, 1)
+material = "porcelain"
+texture = "gh-enamel"
+tile = 1200
+gain = 0.72
+[[exemplar]]        # the tub's cast-iron outside: black enamel (cam 0)
+material = "iron.tub"
+texture = "black-enamel"
+tile = 1200
+gain = 1.2
+[[exemplar]]        # the bucket and the milk can: dull galvanised grey (cam 1)
+material = "steel.bucket"
+texture = "armour-steel"
+tile = 1200
+gain = 0.45
+[[exemplar]]        # towels: worn beige terry (cams 0, 1)
+material = "linen"
+texture = "linen-twill-greige"
+tile = 900
+gain = 0.48
 
 [shell]
 floor = 0
@@ -13,73 +88,320 @@ ceiling = -4200
 floor_material = "planks.floor"
 wall_material = "planks.wall"
 ceiling_material = "planks.ceiling"
-dado = 1100
+dado = 1400
 dado_material = "plaster.stain"
-chair_rail = true
+chair_rail = false
 skirting = 120
 cell = 600
 
 [materials]
-"planks.floor" = { color = [0.40, 0.26, 0.14], count = 8 }
-"planks.wall" = { color = [0.30, 0.20, 0.13], count = 14 }
-"planks.ceiling" = { color = [0.24, 0.15, 0.09], count = 10 }
-"plaster.stain" = { color = [0.44, 0.40, 0.22], stains = 0.6 }
+"planks.floor" = [0.40, 0.30, 0.18]
+"planks.wall" = [0.30, 0.20, 0.13]
+"planks.ceiling" = [0.24, 0.15, 0.09]
+"plaster.stain" = [0.44, 0.40, 0.22]
 wood = [0.32, 0.20, 0.11]
+"wood.beam" = [0.26, 0.17, 0.10]
 door = [0.36, 0.24, 0.12]
-carpet = { color = [0.44, 0.30, 0.20], motif = [0.56, 0.46, 0.30] }
-
+carpet = [0.44, 0.30, 0.20]
 linen = [0.56, 0.52, 0.44]
-
 porcelain = [0.60, 0.66, 0.52]
+"iron.tub" = [0.10, 0.11, 0.10]
+"steel.bucket" = [0.28, 0.29, 0.27]
+velvet = [0.16, 0.30, 0.28]
 
 [lighting]
 ambient = [0.144, 0.132, 0.096]
 
-[[zone]]
-box = [2178, 5742, 8028, 10476]
+[[zone]]            # north wall at cam1's corner (collision 10476)
+box = [2178, 5742, 8028, 10900]
 
-[[door]]            # west wall, south end (door zone at x 2100-4800, z 4300-6100)
+[[door]]            # south wall, west end; cam0 sees it edge-on (top edge 2870-4230)
 wall = "south"
-span = [2400, 4400]
-top = -3200
+span = [3250, 4600]
+top = -3380
 material = "door"
+frame = "wood"
+art_picture = "gh-oak-door"   # cam 0: a four-panel oak door
 
-# Fixtures placed by projecting the collision blocks into both views.
-[[object]]          # roll-top tub on the north wall (block 5), towel over its side
+# Timber ledge over the dado on every wall, broken by the door (cam0: it
+# ends at the door frame); 250 deep, cam1 sees its top.
+[[object]]
+kind = "box"
+box = [2178, 5742, 2428, 10900]
+top = -1800
+bottom = -1400
+material = "wood.beam"
+omit = []
+[[object]]
+kind = "box"
+box = [7778, 5742, 8028, 10900]
+top = -1800
+bottom = -1400
+material = "wood.beam"
+group = "eastwall"
+omit = []
+[[object]]
+kind = "box"
+box = [2428, 10650, 7778, 10900]
+top = -1800
+bottom = -1400
+material = "wood.beam"
+omit = []
+[[object]]
+kind = "box"
+box = [2428, 5742, 3250, 5992]
+top = -1800
+bottom = -1400
+material = "wood.beam"
+omit = []
+[[object]]
+kind = "box"
+box = [4600, 5742, 7778, 5992]
+top = -1800
+bottom = -1400
+material = "wood.beam"
+omit = []
+
+[[object]]          # black roll-top tub (block 5), tap end 600 off the west wall
 kind = "tub"
-box = [2178, 9036, 4662, 10476]
+style = "rolltop"   # a closed roll-top shell with rounded ends on four turned feet
+feet = "iron.tub"
+box = [2800, 9150, 5400, 10900]
+top = -950
+material = "iron.tub"
+inside = "porcelain"
+[[object]]          # towel hanging over its south rim (cam0 1045-1130): falls outside to -380
+kind = "drape"
+box = [3600, 9020, 4900, 9140]
+top = -990
+bottom = -380
+folds = 3
+thickness = 40
+material = "linen"
+[[object]]          # and rolled along the rim's top (cam1 580-830)
+kind = "pipe"
+from = [3600, -1030, 9210]
+to = [4900, -1030, 9210]
+radius = 80
+segments = 16
+material = "linen"
+[[object]]          # enamel shelf with bottles on the west wall above the tub (cam0)
+kind = "box"
+box = [2178, 9200, 2478, 10350]
+top = -2060
+bottom = -2000
+material = "porcelain"
+omit = []
+[[object]]          # its rolled enamel lip, front and ends (cam1)
+kind = "box"
+box = [2448, 9200, 2478, 10350]
+top = -2110
+bottom = -2060
+material = "porcelain"
+omit = []
 [[object]]
 kind = "box"
-box = [3000, 8900, 4200, 9036]
-top = -700
-bottom = -150
-material = "linen"
-[[object]]          # toilet in the north-east (block 6)
-kind = "toilet"
-scale = 1.3
-at = [7500, 9900]
-back = "north"
-[[object]]          # wall basin with a mirror above in the south-east (block 4)
-kind = "sink"
-mirror = true
-wall = "east"
-at = 6000
+box = [2178, 9200, 2448, 9230]
+top = -2110
+bottom = -2060
+material = "porcelain"
+omit = []
 [[object]]
-kind = "wall_band"
-wall = "east"
-span = [5400, 6600]
-y = [-2600, -1700]
-material = "mirror"
-rail = false
-[[object]]          # towel rail on the south wall by the door
 kind = "box"
-box = [5000, 5742, 6400, 5880]
-top = -1300
-bottom = -500
-material = "linen"
-[[object]]
+box = [2178, 10320, 2448, 10350]
+top = -2110
+bottom = -2060
+material = "porcelain"
+omit = []
+[[object]]          # a teal glass bottle on it (cam0)
+kind = "bottle"
+at = [2330, 9650]
+radius = 70
+bottom = -2060
+top = -2330
+material = "glass_dark"
+[[object]]          # and a small one beside it
+kind = "bottle"
+at = [2330, 9900]
+radius = 45
+bottom = -2060
+top = -2220
+material = "glass_dark"
+
+[[object]]          # box toilet in the north-east corner (block 6, cam1): a dark wooden case to under the ledge's top
+kind = "box"
+box = [7520, 10420, 7778, 10900]
+top = -1550
+material = "wood"
+[[object]]          # its teal cushion lid (cam1)
+kind = "box"
+box = [7530, 10430, 7770, 10890]
+top = -1600
+bottom = -1550
+material = "velvet"
+omit = []
+[[object]]          # the chrome flush lever on its front (cam1)
+kind = "pipe"
+from = [7520, -1230, 10560]
+to = [7380, -1230, 10560]
+radius = 22
+segments = 16
+material = "steel"
+[[object]]          # tin bucket on the floor by the toilet (cam1): tapered, open
+kind = "lathe"
+at = [7550, 9500]
+profile = [[300, 0], [330, -40], [420, -650]]
+inner_profile = [[0, -40], [390, -650]]
+segments = 24
+material = "steel.bucket"
+[[object]]          # toilet-paper roll on the ledge's face (cam1)
+kind = "pipe"
+from = [7710, -1590, 9590]
+to = [7710, -1590, 9740]
+radius = 55
+segments = 16
+material = "paper"
+[[object]]          # small mat beside it (cam1)
 kind = "rug"
-box = [4000, 7200, 5600, 8400]
+box = [6900, 8250, 7700, 9050]
+
+# Deep wall basin on the east wall (block 4): rim -1600, bottom -1050, taps,
+# a trap pipe, a shelf with bottles and the mirror above (cam1).
+[[object]]          # the basin, hung on the ledge's face
+kind = "box"
+box = [7330, 5950, 7778, 6950]
+top = -1600
+bottom = -1150
+material = "porcelain"
+omit = []
+[[object]]          # its taps on the back rim
+kind = "box"
+box = [7680, 6300, 7750, 6600]
+top = -1760
+bottom = -1600
+material = "steel"
+omit = []
+[[object]]          # the trap under it
+kind = "cylinder"
+at = [7550, 6450]
+radius = 50
+top = -1150
+bottom = -750
+segments = 16
+material = "steel"
+[[object]]
+kind = "box"
+box = [7600, 6400, 8028, 6500]
+top = -800
+bottom = -700
+material = "steel"
+omit = []
+[[object]]          # a milk can under the basin (cam1)
+kind = "lathe"
+at = [7720, 6150]
+profile = [[110, 0], [115, -200], [95, -260], [60, -300], [60, -360], [78, -372]]
+segments = 16
+material = "steel.bucket"
+[[object]]          # the shelf under the mirror (cam1), hidden from cam0 with the east wall
+kind = "box"
+box = [7828, 6020, 8028, 7290]
+top = -2000
+bottom = -1950
+material = "wood"
+group = "eastwall"
+omit = []
+[[object]]          # three small bottles on it (cam1)
+kind = "bottle"
+at = [7930, 6900]
+radius = 45
+bottom = -2000
+top = -2170
+material = "porcelain"
+group = "eastwall"
+[[object]]
+kind = "bottle"
+at = [7930, 7020]
+radius = 40
+bottom = -2000
+top = -2140
+material = "glass_dark"
+group = "eastwall"
+[[object]]
+kind = "bottle"
+at = [7930, 7130]
+radius = 45
+bottom = -2000
+top = -2190
+material = "porcelain"
+group = "eastwall"
+
+# Wooden towel rack standing 300 off the south wall (cam1's feet at x 6220
+# and 7320, z 6060; cam0's rail knob): two board ends on broad feet joined
+# by a top and a low rail (cam1), a white towel over the top rail.
+[[object]]          # the ends
+kind = "box"
+box = [6150, 5960, 6230, 6160]
+top = -1560
+bottom = -80
+material = "wood"
+omit = []
+[[object]]
+kind = "box"
+box = [7270, 5960, 7350, 6160]
+top = -1560
+bottom = -80
+material = "wood"
+omit = []
+[[object]]          # their feet
+kind = "box"
+box = [6140, 5880, 6240, 6240]
+top = -80
+material = "wood"
+[[object]]
+kind = "box"
+box = [7260, 5880, 7360, 6240]
+top = -80
+material = "wood"
+[[object]]          # the top rail
+kind = "box"
+box = [6230, 6030, 7270, 6090]
+top = -1550
+bottom = -1490
+material = "wood"
+omit = []
+[[object]]          # the low rail
+kind = "box"
+box = [6230, 6030, 7270, 6090]
+top = -560
+bottom = -500
+material = "wood"
+omit = []
+[[object]]          # the towel over the top rail (cam1: white, hanging to -650)
+kind = "drape"
+box = [6330, 5990, 7170, 6130]
+top = -1560
+bottom = -680
+folds = 4
+thickness = 30
+material = "linen"
+
+[[painting]]        # the mirror in its wooden frame on the east wall (cam1)
+wall = "east"
+span = [6180, 7200]
+y = [-3200, -2060]
+material = "mirror"
+frame = "wood"
+group = "eastwall"
+
+[[hide]]            # cam0 stands outside the east wall: its fittings above the basin are not in its picture
+camera = 0
+groups = ["eastwall"]
+
+[[object]]          # rug lying askew (cam0 top-down: corners (2605, 7064) (4900, 7544) (4630, 8756) (2320, 8336))
+kind = "rug"
+box = [2437, 7305, 4787, 8545]
+angle = 10.3
+picture = "gh-rug-40b0"
 
 [[light]]
 at = [5000, -3100, 8000]

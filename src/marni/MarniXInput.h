@@ -49,9 +49,10 @@
 
 namespace MarniXInput {
 
-// Enable/disable the backend (config.ini [Input] EnableXInput). Enabled by
-// default; when disabled Poll() always reports "no pad" and the WinMM path
-// owns joystick slot 0 exactly as before.
+// Enable/disable the backend. Enabled by default and not yet exposed in
+// config.ini (docs/GAMEPAD_INPUT.md, "Not done"); when disabled Poll()
+// always reports "no pad" and the WinMM path owns joystick slot 0 exactly
+// as before.
 void SetEnabled(bool enabled);
 bool IsEnabled();
 
@@ -81,7 +82,11 @@ bool GetLeftStick(float* x, float* y, float* magnitude);
 // modes without exposing XInput types outside this backend.
 bool GetRightStick(float* x, float* y, float* magnitude);
 bool IsDpadActive();
+// Port addition: motor levels 0..1 (low: heavy left motor, high: light right
+// motor) for `milliseconds`; Poll() switches them off afterwards.
+void Rumble(float low, float high, int milliseconds);
 #else
+inline void Rumble(float, float, int) {}
 inline bool GetLeftStick(float*, float*, float*) { return false; }
 inline bool GetRightStick(float*, float*, float*) { return false; }
 inline bool IsDpadActive() { return false; }

@@ -14,6 +14,7 @@
 // All original addresses from Ghidra.
 // ============================================================================
 #include "EntityCommon.h"
+#include "../RoomCluster.h"
 #include "../../Globals.h"
 #include <cstring>
 
@@ -252,8 +253,17 @@ unsigned int entity_check_angular_los(short fovHalfAngle, VECTOR* targetPos)
 // to test if the direction to target lies between them. Returns true if the
 // target is both within range and within the FOV wedge.
 // ============================================================================
+extern bool ModernCamera_Enabled(void);   // ModernCamera.cpp
 unsigned char checkAngularViewAndDistance(short fovHalfAngle, short maxDistance, VECTOR* targetPos)
 {
+    // Port addition: the original reach is flat (the rooms are), so a zombie
+    // at the foot of a walked stair attacked a player half-way up it. A
+    // target more than a storey's worth of steps above or below is out of
+    // reach in the modern rooms (docs/STAIR_CLUSTERS.md).
+    if (ModernCamera_Enabled()) {
+        const int dy = targetPos->y - *(int*)&ENTITY->scaMatrixData.localMatrix.t[1];
+        if (dy > 800 || dy < -800) return 0;
+    }
     VECTOR referenceForward = { 2000, 0, 0, 0 };
 
     VECTOR dirToTarget;
@@ -1778,7 +1788,13 @@ void update_entities(void)
             // 0x0048f12b: Call per-type update function from dispatch table
             void* updateFunc = enemies_update_functions_tbl[ENTITY->id];
             if (updateFunc != NULL) {
+                // Port-only: an enemy of the room across the stair updates
+                // against its own room, in its own frame (RoomCluster.cpp).
+                const int index = (int)(ENTITY - g_EnemiesList);
+                RoomCluster_BeginEntity(index);
                 ((void(*)())updateFunc)();
+                RoomCluster_EndEntity(index);
+                ENTITY = &g_EnemiesList[index];
             }
 
             // 0x0048f131-0x0048f197: the mirror pass. Bit 0 of g_main_state_flags

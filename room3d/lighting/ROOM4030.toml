@@ -1,0 +1,29 @@
+# Guardhouse save room: RC4030-2 show a warm table lamp and four ceiling globes.
+# Keep the planks readable while retaining the reference's darker lower corners.
+inherit = "_MANSION"
+source = "ROOM4030"
+ambient = [0.065, 0.055, 0.040]
+exposure = 1.45
+fog = [0.000001, 0.030, 0.025, 0.018, 0.0]
+effects = [0.0, 0.001]
+fixture_flicker = 0.0
+tint = [1.0, 1.0, 1.0]
+
+[override."light.0"]
+# Physical table-lamp shade centre; radius softens its close pool on the desk.
+color = [1.0, 0.91, 0.72]
+intensity = 1.6
+range = 4500
+radius = 100
+flicker = 0.0
+
+[override."light.1"]
+# Legacy bed-side fill has no visible fixture; the real ceiling globes replace it.
+enabled = false
+
+[kind.chandelier]
+color = [1.0, 0.94, 0.80]
+intensity = 0.95
+range = 8500
+radius = 100
+flicker = 0.0

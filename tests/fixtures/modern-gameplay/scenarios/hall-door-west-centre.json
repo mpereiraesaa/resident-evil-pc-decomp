@@ -1,0 +1,7 @@
+[
+  {"command": "control"},
+  {"command": "player 4200 0 17000 2048"},
+  {"keys": [[38, 100, 3000], [67, 700, 120], [67, 1200, 120], [67, 1700, 120], [67, 2200, 120], [67, 2700, 120]], "after": 0.2, "stop_on_room": [1, "05"]},
+  {"command": "inspect", "current": true, "after": 4},
+  {"command": "capture", "current": true, "after": 0.2}
+]

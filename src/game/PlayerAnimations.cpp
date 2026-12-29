@@ -1,3 +1,7 @@
+#include "ModernStairs.h"
+#include "ModernDoors.h"
+#include "ModernAim.h"
+#include "ModernFxEffects.h"
 // PlayerAnimations.cpp - Player animation state machines (decompiled from Ghidra)
 #include "../Globals.h"
 #include "../marni/MarniSystem.h"
@@ -1326,10 +1330,16 @@ unsigned int Joint_move(char reverse, unsigned int animHeader, unsigned int anim
 // one slot per frame (each gets a progressively earlier frame).
 // Returns: slot index (0-63) on success, 0xFF on failure.
 // ============================================================================
+// Port addition: set by apply_weapon_damage around the post-hit callbacks
+// while ModernFx draws the blood, so the original blood billboards are
+// replaced rather than doubled.
+bool g_modernFxSuppressBillboards = false;
+
 unsigned char Effect_CreateBillboard(
     unsigned char type, unsigned char depthGroup, short yaw,
     void* spriteInfo, void* pos, char lightFactor)
 {
+    if (g_modernFxSuppressBillboards) return type;
     if (g_freeEffectSlots == 0) return type;
 
     bool needAnimLookup = true;
@@ -1472,6 +1482,9 @@ unsigned char Effect_CreateBillboard(
         if (spriteInfo == NULL) {
             eff->spriteInfo = (int)&g_identityMatrixData;
         }
+
+        ModernAim_RegisterEffect(slotIdx,(const unsigned char*)(pFrame+1),*pFrame);
+        ModernFxEffects_OnSpawn(slotIdx, type, depthGroup);
 
         // If no more frames remain, return this slot
         if (frameCount == 0) return slotIdx;
@@ -2529,6 +2542,8 @@ int check_action_object(void)
 
     unsigned char* entry = g_RoomActionTable;
     if ((unsigned char*)g_RoomActionTable - 1 < (unsigned char*)g_RoomActionTail) {
+        unsigned char* doorLeaf = 0;
+        char doorLeafIndex = 0;
         char index = 0;
         do {
             if (*entry != 0) {
@@ -2539,6 +2554,15 @@ int check_action_object(void)
                                                     *(unsigned short**)(entry + 8)) != 0) {
                             g_fwdPosActionId = (unsigned char)(index + 1);
                             return ((int(*)(unsigned char*))room_check_actions[*entry])(entry);
+                        }
+                        // Port addition: a modern room's door answers the
+                        // action press anywhere on its drawn leaf (ModernDoors),
+                        // unless a zone of its own (an item beside it) is there.
+                        if (doorLeaf == 0 &&
+                            ModernDoors_ZoneHit(entry, (const VECTOR*)&g_playerPosScratch,
+                                                g_playerEntity.scaMatrixData.localMatrix.t)) {
+                            doorLeaf = entry;
+                            doorLeafIndex = index;
                         }
                     } else {
                         if (is_point_in_action_zone((VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t,
@@ -2552,6 +2576,10 @@ int check_action_object(void)
             entry += 12;
             index++;
         } while (entry <= (unsigned char*)g_RoomActionTail);
+        if (doorLeaf != 0) {
+            g_fwdPosActionId = (unsigned char)(doorLeafIndex + 1);
+            return ((int(*)(unsigned char*))room_check_actions[*doorLeaf])(doorLeaf);
+        }
     }
     return 0;
 }
@@ -3192,9 +3220,12 @@ static void player_apply_alternate_controls(void)
     s_alternateMoving = true;
 }
 
+void QaMode_PlayerInput(void);   // QaMode.cpp
+
 static void player_input_to_behavior(void)
 {
     player_apply_alternate_controls();
+    QaMode_PlayerInput();
     unsigned int held = (unsigned int)g_PlayerDpadHeld;
 
     // 0x004956a0: action button newly pressed
@@ -3413,6 +3444,7 @@ static void player_ctrl_frame0(void)
 static void player_behavior_0d_run(void)
 {
     player_apply_alternate_controls();
+    QaMode_PlayerInput();   // the run reads the pad itself: the QA walk must hold it here too
     // 0x00496110: the climb/vault flag wins over running.
     if ((g_main_state_flags & MSF_OBJECT_PUSH) != 0) {
         g_playerEntity.animFrameId     = 1;
@@ -4012,6 +4044,7 @@ static unsigned int weapon_special_frame_update(int step, int mode)
 // ============================================================================
 static void auto_aim_pitch_update(void)
 {
+    if (ModernAim_Active()) return; // Port addition: continuous camera aim.
     JointStruct* joints = ENTITY->jointsStructs;
 
     RotMatrix((SVECTOR*)&ENTITY->position.pad, &ENTITY->scaMatrixData.localMatrix);
@@ -4165,6 +4198,7 @@ static unsigned int player_aim_cone_test(VECTOR* delta)
 // ============================================================================
 static unsigned int player_find_aim_target(void)
 {
+    if (ModernAim_Active()) return 0;
     unsigned char idx = 0;
     Entity* ent = g_EnemiesList;
     while ((Entity*)g_playerEntity.unk_b8 != ent) {   // find the current lock
@@ -4379,7 +4413,7 @@ static void player_behavior_12_gun_aim(void)
         if ((g_main_state_flags2 & MSF2_EFFECT_ZONE) != 0) {
             PlayEntitySnd(0);
         }
-        if (g_aimReticleEnabled != 0) {
+        if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
             g_playerEntity.weaponAimState = (unsigned short)player_reticle_enemy();
         }
         g_playerEntity.weaponAimState |= 2;
@@ -4396,7 +4430,7 @@ static void player_behavior_12_gun_aim(void)
 
     // 0x0045797f: reticle follow - a fresh fire press drops the lock; a
     // locked target (state 3) makes the player turn toward it.
-    if (g_aimReticleEnabled != 0) {
+    if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
         if ((g_button_pressed_id & 4) != 0) {
             g_playerEntity.weaponAimState = 0;
         }
@@ -4744,13 +4778,14 @@ static void player_behavior_14_autoaim_fire(void)
 
     // ---- damage + fire sounds
     if (g_weaponFireData[weaponIdx].fireFrame == g_playerEntity.animation_frame_id) {
-        if (weaponIdx < 6) {
+        if (weaponIdx < 6 && (!ModernAim_Active() || weaponIdx < 4)) {
             apply_weapon_damage(g_weaponFireData[weaponIdx].weaponId);
         }
         Play3DSnd(1, g_weaponFireData[weaponIdx].sfx1, 0,
                   (int)&g_playerEntity.scaMatrixData.localMatrix.t);
         Play3DSnd(1, g_weaponFireData[weaponIdx].sfx2, 0,
                   (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+        ModernFxEffects_PlayerFired();   // port addition: the spent case ejects
     }
 
     // ---- big muzzle flash
@@ -4824,6 +4859,7 @@ static void player_behavior_14_autoaim_fire(void)
     if ((unsigned char)(g_weaponFireEndFrame[weaponIdx] - g_playerEntity.animation_frame_id) == 2
         && weaponIdx == 1) {
         Play3DSnd(1, 0x0b, 0, (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+        ModernFxEffects_ShotgunPump();   // port addition: the spent hull ejects
     }
 
     // ---- shotgun: released fire direction -> neutral hold
@@ -4926,6 +4962,7 @@ static void player_behavior_14_autoaim_holdfire(void)
                       (int)&g_playerEntity.scaMatrixData.localMatrix.t);
             Play3DSnd(1, g_weaponFireData[idx].sfx2, 0,
                       (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+            ModernFxEffects_PlayerFired();   // port addition: the spent case ejects
         }
         if (frame % g_weaponFireIntervals[1] == 0) {
             g_playerPosScratch.x = g_weaponMuzzleFlash[idx].x;
@@ -5519,12 +5556,12 @@ static void player_behavior_12_knife_aim(void)
         g_playerEntity.isBeingAttackedFlag = 0;
         g_playerEntity.attackAnim = 5;
         g_playerEntity.unk_8c = 3;
-        if (g_aimReticleEnabled != 0) {
+        if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
             g_playerEntity.weaponAimState = (unsigned short)player_reticle_enemy();
         }
     }
 
-    if (g_aimReticleEnabled != 0) {
+    if (g_aimReticleEnabled != 0 && !ModernAim_Active()) {
         g_playerEntity.weaponAimState |= 2;
         if ((g_button_pressed_id & 4) != 0) {
             g_playerEntity.weaponAimState = 0;
@@ -6774,6 +6811,13 @@ static void door_locked_message(unsigned int msgIndex)
 // sleep, then StMask - not a fade. This is why the in-game door cut is instant.
 static void door_begin_transition(unsigned char* record)
 {
+    // Port addition: a walked stair seam is consumed synchronously by
+    // ModernStairs_Update, retaining the live room view instead of this cut.
+    if (ModernStairs_BeginTransition(record)) {
+        g_pendingDoorRecord=(int)record;
+        g_openMenuFlag=1;
+        return;
+    }
     g_pendingDoorRecord = (int)record;          // the room the transition will load
     g_main_state_flags |= MSF_GAMEPLAY_ACTIVE;
     g_message_flags = 0;
@@ -6801,6 +6845,7 @@ static void door_begin_transition(unsigned char* record)
 
 int door_try_enter(unsigned char* entry)
 {
+    if (ModernStairs_SuppressDoor(entry)) return 0;
     // 0x0041b400: already mid-transition (climb/door), do nothing.
     if ((g_main_state_flags & MSF_DOOR_TRANSITION) != 0) {
         return 0;
@@ -6945,6 +6990,7 @@ int check_door(unsigned char* entry)
 // ============================================================================
 
 extern void ScdEventEntry_Create(unsigned int slot, int scriptIndex);  // RoomEvents.cpp 0x0041d650
+bool QaMode_NoEvents(void);   // QaMode.cpp
 
 // ============================================================================
 // display_msg_room_action (0x0041b630) — room_check_actions[2]
@@ -7104,6 +7150,10 @@ int open_itembox(unsigned char* entry)
 // ============================================================================
 int create_room_event(unsigned char* entry)
 {
+    // Port addition: RE1_QA play-test sessions run without room events, and an
+    // event zone the walk crosses (ROOM30A0's Enrico scene) starts one here,
+    // not through cmd_scd_event_create.
+    if (QaMode_NoEvents()) return 0;
     ScdEventEntry_Create(*(unsigned char*)(entry + 2), *(unsigned char*)(entry + 4));
     return 0;
 }
@@ -7369,8 +7419,12 @@ void update_player_position(PlayerEntity* ent, int mask)
         if ((*entry != 0) && ((mask & flags) != 0) && ((~flags & 0x80) != 0)) {
             bool hit = false;
             if ((flags & 0x40) == 0) {
+                // Port addition: in a modern room a door's zone covers its
+                // drawn leaf (ModernDoors); every other entry keeps the probe.
                 if (is_point_in_action_zone((VECTOR*)&g_playerPosScratch,
-                                            *(unsigned short**)(entry + 8)) != 0) {
+                                            *(unsigned short**)(entry + 8)) != 0 ||
+                    ModernDoors_ZoneHit(entry, (const VECTOR*)&g_playerPosScratch,
+                                        ent->scaMatrixData.localMatrix.t)) {
                     g_fwdPosActionId = (unsigned char)(index + 1);
                     hit = true;
                 }

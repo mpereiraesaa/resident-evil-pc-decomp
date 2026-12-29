@@ -1,0 +1,40 @@
+{
+  "status": "installed_verified",
+  "main_profile_and_runtime_commit": "b00d80a3",
+  "room_aliases": [
+    "room50a0",
+    "room50a1"
+  ],
+  "owner_obj_sha256": "ed55c0c1108787e0ad55271a0808fb0c8dbceb3922773c05e28ce137bf5d8b8c",
+  "owner_cameras_sha256": "0246fb71c79830ab0f4d8aa1f097acc3d89365ba18ad360e7f5aa9c7fb394334",
+  "owner_mtl_sha256": "be0cd3430e9547653f13c22bd53d79de84b254d68637e0304823ed02c895ed79",
+  "profile_sha256": "1f5f4fddc978cd735f48c65c407d4cd903de278a1f54705e18fc51c5fe3321a7",
+  "installed_files": {
+    "mods/Stage5/room50a0.lights": "fc023d37d5d83989ef4a51905fc43a58daec6269f87d85fb24cd07078ca82772",
+    "mods/Stage5/room50a1.lights": "fc023d37d5d83989ef4a51905fc43a58daec6269f87d85fb24cd07078ca82772",
+    "mods/Stage5/room50a0.lighting.json": "26a465bd289d8db93027b058ec0ff2634c7b85035efbd3cf16f2e90c169b6804",
+    "mods/Stage5/room50a1.lighting.json": "26a465bd289d8db93027b058ec0ff2634c7b85035efbd3cf16f2e90c169b6804",
+    "lighting-cache/room-v1-8f726939-c16822cc.bin": "74e3fbad6f9144263034e88df84631aa1a6180f98ad5ba39cfd2f57cf947c7ed",
+    "residentevil.exe": "59b793a732246d097a00d317b5b1846a811839bc8643e6b4fe737995d6a3ac23"
+  },
+  "preimages": {
+    "sidecars_and_cache": 0,
+    "play_executable": "16a8f4faceebac66fdc72ed6672629436b838335cef530299ee7bdaa9b30c9fd"
+  },
+  "rollback": "Temporary rollback copies used for sidecars and executable, hashes read back, then rollback copies removed.",
+  "verification": {
+    "source_proof": "Four samples ray-hit real sink-bar and ceiling-strip glow meshes; three virtual lights disabled; dark cameras 0-2 switch off the ceiling strip lighting.",
+    "alias_cache_hits": "room50a0 and room50a1 true at 2956 triangles, 56.37/55.89 ms, same 32-bit cache key",
+    "native": "Jill final 42/42 fixed 0-7 plus modern free; Chris dark/lit subset 30/30 and final lit subset 18/18; current-main installed-exe dark-to-lit smoke 14/14, cache cached=1.",
+    "performance": "Jill settled presented p50 16.51 ms, p95 17.71 ms, max 18.09 ms, 0/121 over25; GPU max 3.293 ms; whole-tick max 33.682 ms including 30 Hz governor.",
+    "full_python_suite": "1024 tests passed, 2 skipped, before latest-main merge; latest main changed only ROOM5130 reading.",
+    "post_merge": "20 focused tests passed; platform boundary passed; 32-bit C++ modern-lighting test passed; Windows cross build passed on branch and current main.",
+    "linux": "32-bit Room3D.cpp syntax compilation and 32-bit C++ lighting test passed; full Linux link unavailable because 32-bit SDL2 library is absent on this host."
+  },
+  "limits": [
+    "ROOM50A0 owner art/material and camera variant gaps are in the mailbox and native review.",
+    "Ceiling strip glow surface remains visually white in the dark camera state, though its emitted lighting is zero.",
+    "Full Stage 5 story route and whole-room DoD remain open.",
+    "No push."
+  ]
+}

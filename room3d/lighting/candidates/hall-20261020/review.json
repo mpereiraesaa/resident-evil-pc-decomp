@@ -1,0 +1,136 @@
+{
+  "status": "Three isolated lighting candidates ready for user selection; not installed",
+  "room": "ROOM1060 main hall",
+  "variants": {
+    "A": {
+      "label": "Original brightness",
+      "description": "Readable neutral room, warm lamps, clear carpet and stair detail.",
+      "ambient": [
+        0.13,
+        0.13,
+        0.135
+      ],
+      "exposure": 1.55,
+      "intensity": 3.2,
+      "reach": 1.65,
+      "tint": [
+        1.0,
+        0.93,
+        0.88
+      ],
+      "window_color": [
+        0.36,
+        0.46,
+        0.64
+      ],
+      "window_intensity": 1.8
+    },
+    "B": {
+      "label": "Warm restored mansion",
+      "description": "Warm brass and timber, generous lamp spill and gentle cool window contrast.",
+      "ambient": [
+        0.115,
+        0.092,
+        0.074
+      ],
+      "exposure": 1.65,
+      "intensity": 4.3,
+      "reach": 1.8,
+      "tint": [
+        1.0,
+        0.85,
+        0.68
+      ],
+      "window_color": [
+        0.3,
+        0.4,
+        0.62
+      ],
+      "window_intensity": 2.0
+    },
+    "C": {
+      "label": "Moonlit balance",
+      "description": "Stronger blue moonlight and cool shadow fill, amber lamp pools, readable floors and stairs.",
+      "ambient": [
+        0.055,
+        0.105,
+        0.3
+      ],
+      "exposure": 1.6,
+      "intensity": 3.0,
+      "reach": 1.9,
+      "tint": [
+        1.0,
+        0.91,
+        0.8
+      ],
+      "window_color": [
+        0.22,
+        0.42,
+        1.0
+      ],
+      "window_intensity": 4.6
+    }
+  },
+  "views": [
+    {
+      "label": "Hall and stairs",
+      "player": [
+        3300,
+        0,
+        3500,
+        0
+      ],
+      "camera": 1
+    },
+    {
+      "label": "Stairs and right arcade",
+      "player": [
+        3300,
+        0,
+        3500,
+        0
+      ],
+      "camera": 2
+    },
+    {
+      "label": "Left arcade and stair detail",
+      "player": [
+        3300,
+        0,
+        3500,
+        0
+      ],
+      "camera": 5
+    }
+  ],
+  "capture_resolution": [
+    1280,
+    720
+  ],
+  "evidence": "capture-evidence.json.gz",
+  "evidence_sha256": "7aab8af52eb17d6bc2537c091b229de399d9c78a01f1af103c2ed7c1a56a1f45",
+  "lighting_audit": "26 existing sources:24 sconces and2 windows, none outside geometry or locally enclosed. No sources were added or removed. Ambient light, source intensity/reach, source colours, exposure and restrained atmosphere differ.",
+  "production_unchanged": true,
+  "image_processing": "Full-size PNGs are pixel-identical to native RGB captures. Contact sheets only label and resize images; no brightness/colour retouching.",
+  "scope": "Review candidates for hall lighting only; fixed cameras use the actual modern-lit3D room. Same mesh/material/texture bytes in each candidate; no geometry/model/renderer changes or whole-mansion acceptance.",
+  "notes": [
+    "Pilot v1 waited for lighting before disabling the opening event and left the hall; rejected. Pilot v2 omitted modern-camera enablement; rejected. Only the completed v3 pilot and final v3/v4 runs are used.",
+    "B uses selected shots from the44/44-step v3 pilot; baseline/A/C use matching final camera fixtures.",
+    "C was revised after the first comparison looked too similar to A; only its final v4 captures are presented.",
+    "Static shadow lookup uses the current renderer, including its existing limited-resolution shadows; these candidates tune lighting, not geometry or shadow technology."
+  ],
+  "verification": {
+    "lighting_profile_tests": "10 passed",
+    "physical_source_audits": "All3 candidate rigs parsed;26 lights each, none outside or locally enclosed.",
+    "native_capture_steps": {
+      "baseline": 18,
+      "A": 18,
+      "B": 44,
+      "C": 18
+    },
+    "visual_review": "All9 candidate full-size views directly inspected; matching current baseline also captured.",
+    "platform_boundary": "passed",
+    "cleanup_logical_bytes": 1931474351
+  }
+}

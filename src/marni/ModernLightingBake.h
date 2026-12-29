@@ -16,7 +16,9 @@ namespace ModernLight {
 struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; };
 struct BakeCorner { V normal; float ao=1; };
 static_assert(sizeof(unsigned int)==4 && sizeof(V)==12 && sizeof(BakeCorner)==16,"32-bit bake cache layout");
-struct BakeInput { std::vector<BakeTriangle> triangles; Frame frame; std::string cacheDirectory; };
+// workers: threads for one bake. The game keeps 1 (a background job beside
+// the frame); the offline packer uses every core. The result does not change.
+struct BakeInput { std::vector<BakeTriangle> triangles; Frame frame; std::string cacheDirectory; unsigned int workers=1; };
 struct BakeResult {
     unsigned int ticket=0;
     std::vector<BakeCorner> corners;
@@ -119,7 +121,7 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     Scene scene;scene.frame=input.frame;std::vector<Tri> geometry;geometry.reserve(input.triangles.size());
     for(const auto& t:input.triangles)if(t.caster)geometry.push_back({t.p[0],t.p[1],t.p[2]});
     scene.geometry(std::move(geometry));result.milliseconds[0]=elapsed();if(cancelled())return false;
-    result.atlas=scene.shadowAtlas(&generation,ticket);result.milliseconds[1]=elapsed();if(cancelled())return false;
+    result.atlas=scene.shadowAtlas(&generation,ticket,input.workers);result.milliseconds[1]=elapsed();if(cancelled())return false;
     struct Adjacent{V normal;float area;};std::map<std::string,std::vector<Adjacent>> adjacent;
     size_t index=0;
     for(const auto& t:input.triangles){
@@ -127,17 +129,24 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
         V cross=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]);float area=cross.length();
         if(area>1e-4f)for(V p:t.p)adjacent[bakePosition(p,t.material)].push_back({cross.unit(),area});
     }
-    std::map<std::string,float> aoCache;result.corners.reserve(input.triangles.size()*3);index=0;
+    // The first corner with a key decides its occlusion; the rays are traced
+    // afterwards, once per key, on however many workers the caller allows.
+    std::map<std::string,size_t> aoIndex;std::vector<std::pair<V,V>> samples;std::vector<size_t> cornerSample;
+    result.corners.reserve(input.triangles.size()*3);cornerSample.reserve(input.triangles.size()*3);index=0;
     for(const auto& t:input.triangles){
         if((index++%256)==0 && cancelled())return false;
         const V face=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();
         for(V p:t.p){V n=face,smooth;for(const auto& a:adjacent[bakePosition(p,t.material)])if(a.normal.dot(face)>.707107f)smooth=smooth+a.normal*a.area;if(smooth.length()>1e-5f)n=smooth.unit();
             char k[160];snprintf(k,sizeof(k),"%.1f,%.1f,%.1f,%.2f,%.2f,%.2f",p.x,p.y,p.z,n.x,n.y,n.z);
-            auto found=aoCache.find(k);float ao;
-            if(found==aoCache.end()){ao=scene.ao(p,n);aoCache[k]=ao;}else ao=found->second;
-            result.corners.push_back({n,ao});
+            auto found=aoIndex.emplace(k,samples.size());
+            if(found.second)samples.push_back({p,n});
+            cornerSample.push_back(found.first->second);result.corners.push_back({n,1});
         }
     }
+    std::vector<float> ao(samples.size());
+    parallelFor(samples.size(),input.workers,256,[&](size_t i){if(i%256==0 && cancelled())return false;ao[i]=scene.ao(samples[i].first,samples[i].second);return true;});
+    if(cancelled())return false;
+    for(size_t i=0;i<cornerSample.size();++i)result.corners[i].ao=ao[cornerSample[i]];
     result.milliseconds[2]=elapsed();if(cancelled())return false;
     writeBakeCache(path,key,result);
     result.milliseconds[3]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();return !cancelled();

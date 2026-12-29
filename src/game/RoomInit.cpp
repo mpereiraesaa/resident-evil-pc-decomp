@@ -256,6 +256,8 @@ void display_game_loading_message(void)
     Task_exit();
 }
 
+extern void DebugQuick_RestoreLadders(void);   // DebugSaveLoad.cpp
+
 // ============================================================================
 // init_room (0x00409990)
 // Initializes room state: sets up stage data pointer, room relations table,
@@ -619,6 +621,7 @@ void room_set(void)
 
     // 0x00477c0f: run_command_functions(g_RoomInitScd)
     run_command_functions((unsigned short*)g_RoomInitScd);
+    DebugQuick_RestoreLadders();   // Port-only: a quick save made between two ladders
     phase(5);
 
     // 0x00477c21: g_message_flags |= 0x80

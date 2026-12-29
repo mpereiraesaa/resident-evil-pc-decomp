@@ -1540,6 +1540,31 @@ int cmd_fmv_set(void)
 // 0x2A - cmd_effect_spawn (0x004316c0)
 // Spawn a billboard effect at a position.
 // ============================================================================
+//
+// Port addition: the lab's status lamps (type 0x0A: the lock lamps, orange
+// from 0x3D and green from 0x2A, and the three passcode lamps) are placed to
+// cover the lamp painted in one fixed picture, well in front of its wall. A
+// 3D room shows that gap, so there they sit on the lamp's own fitting: the
+// point where that camera's line of sight meets the wall. ROOM50C0's already
+// lies on its wall.
+extern bool ModernCamera_Enabled(void);   // ModernCamera.cpp (the init script runs before the mesh loads)
+static void StatusLampOnWall(unsigned short typeParam, VECTOR* pos)
+{
+    static const struct { short from[3], to[3]; } kLamps[] = {
+        { {  4000, -3400, 11130 }, {  2330, -4080, 10590 } },   // ROOM5000, over the double door
+        { { 22500, -3800,  2300 }, { 23360, -3590,  2335 } },   // ROOM5050, beside the east door's plate
+        { {  2230, -3000,  5300 }, {  2460, -2480,  5670 } },   // ROOM5080, the battery panel's sockets
+        { {  2440, -3000,  5300 }, {  2660, -2480,  5670 } },
+        { {  2650, -3000,  5300 }, {  2885, -2480,  5670 } },
+    };
+    if ((typeParam >> 8) != 0x0A || g_stageId != 4 || !ModernCamera_Enabled()) return;
+    for (int i = 0; i < (int)(sizeof(kLamps) / sizeof(kLamps[0])); ++i) {
+        if (pos->x != kLamps[i].from[0] || (short)pos->y != kLamps[i].from[1] || pos->z != kLamps[i].from[2]) continue;
+        pos->x = kLamps[i].to[0]; pos->y = kLamps[i].to[1]; pos->z = kLamps[i].to[2];
+        return;
+    }
+}
+
 int cmd_effect_spawn(void)
 {
     unsigned short typeParam = scd_read_u16(0);
@@ -1566,6 +1591,7 @@ int cmd_effect_spawn(void)
     spawnPos.z = (int)scd_read_s16(8);
     spawnPos.pad = 0;   // the original leaves this stack slot uninitialised;
                         // it only ends up in the unread Effect::spawnPosW
+    StatusLampOnWall(typeParam, &spawnPos);
     unsigned short effectFlags = scd_read_u16(10);
     g_ScdOpcodes += 12;
 
@@ -2108,6 +2134,7 @@ int cmd_bullet_effect_spawn(void)
     spawnPos.z = (int)scd_read_u16(8);
     spawnPos.pad = 0;
     unsigned short effectFlags = scd_read_u16(10);
+    StatusLampOnWall(typeParam, &spawnPos);
     g_ScdOpcodes += 12;
 
     MATRIX* spriteInfo;
@@ -2480,16 +2507,18 @@ int cmd_effect_flags_modify(void)
     // The flag word is at effect +0x0E (inside animHeader), not +0x02. The original
     // walks with a cursor at effect+0x0E and reaches animId/updateId via [-0xE]/[-0xD];
     // starting the cursor at +0x02 made this OR/AND/XOR into `type`/`lightFactor`.
-    unsigned char* ptr = (unsigned char*)&g_effectPool[0] + 0x0E;
-    while (ptr < (unsigned char*)&g_playerEntity.unk_0e) {
-        Effect* eff = (Effect*)(ptr - 0x0E);
-        if (eff->animId != 0 || eff->updateId != 0) {
-            unsigned short* flagsPtr = (unsigned short*)ptr;
-            if (mode == 0) *flagsPtr |= op2;
-            else if (mode == 1) *flagsPtr &= ~op2;
-            else if (mode == 2) *flagsPtr ^= op2;
-        }
-        ptr += 0x84;
+    //
+    // The original stops at &g_playerEntity + 0x0E, which is
+    // simply the end of the pool there because the player entity follows it. The
+    // two are independent globals here, so the walk is bounded by the array: with
+    // the original's test it ran on through unrelated memory and set bit 31 of
+    // g_playerEntity.pSca_hit_data, crashing the final Tyrant fight.
+    for (Effect& effect : g_effectPool) {
+        if (effect.animId == 0 && effect.updateId == 0) continue;
+        unsigned short* flagsPtr = (unsigned short*)((unsigned char*)&effect + 0x0E);
+        if (mode == 0) *flagsPtr |= op2;
+        else if (mode == 1) *flagsPtr &= ~op2;
+        else if (mode == 2) *flagsPtr ^= op2;
     }
     return 1;
 }

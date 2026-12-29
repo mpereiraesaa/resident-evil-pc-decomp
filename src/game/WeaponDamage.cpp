@@ -494,6 +494,18 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     return 1;
 }
 
+// Port addition (PlayBot.cpp): the state a fatal handgun shot leaves an enemy
+// in, so its own death routine runs with its flags, drops and events.
+void KillEnemyAsShot(Entity* enemy)
+{
+    enemy->health = -1;
+    enemy->hit_state = (unsigned char)(g_weaponHitRecordsFirstRun[1 + enemy->id * 10].hit | (2 << 3));
+    enemy->state = 3;
+    enemy->ignore_player_flag = 0;
+    enemy->action_behavior = 0;
+    enemy->action_state = 0;
+}
+
 // ============================================================================
 // Weapon damage data tables (ROM .data, dumped byte-for-byte from the exe)
 // ============================================================================

@@ -51,6 +51,8 @@ extern unsigned int AsyncCreateTmdObject(unsigned int param1, unsigned int param
 extern void FUN_004896c0(void* joint, short p1, short p2, int p3); // 0x004896c0 (GteMatrix.cpp)
 extern void FUN_0048a210(void* joint);                      // 0x0048a210 (PathTrail.cpp)
 extern int  is_entity_in_switch_zone(VECTOR* pos, void* zoneData); // 0x00462d90 (Room.cpp)
+extern bool ModernCamera_Active(void);                      // ModernCamera.cpp
+extern bool ModernCamera_Cutscene(void);                    // ModernCamera.cpp
 extern void FUN_00483580(int* joint, MATRIX* out);          // 0x00483580 item_viewer_compose_matrix (MainMenu.cpp)
 #include "../DebugPrint.h"
 #include "SkinnedEntity.h"
@@ -294,7 +296,7 @@ static void TmdPoseBeginFrame(void)
     const unsigned int cameraKey = ((unsigned int)g_stageId << 16) |
         ((unsigned int)g_roomId << 8) | (unsigned int)g_roomCameraId;
     const bool inGameplayScene = g_bGameActive != 0 &&
-        (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE |
+        (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                MSF_ROOM_TRANSITION)) == 0;
     if (cameraKey != g_tmdPoseCameraKey || inGameplayScene != g_tmdPoseWasGameplay) {
         g_tmdPreviousPoseCount = 0;
@@ -332,7 +334,7 @@ static void TmdPoseMatrix(const TmdDrawEntry* entry, float alpha, float* out)
     }
 
     const bool inGameplayScene = g_bGameActive != 0 &&
-        (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE |
+        (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                MSF_ROOM_TRANSITION)) == 0;
     if (g_bFrameInterpolation && inGameplayScene && previous != NULL && alpha < 1.0f) {
         TmdLerpPose(previous->matrix, current, alpha, out);
@@ -667,8 +669,24 @@ static void TmdWorldViewAffine(float A[9], float b[3])
     g_gteRotTransMatrix = savedGte;
 }
 
+// Is the eye within `margin` world units of a model part's own box? `view` is
+// its row-vector model-to-view matrix, so the eye is that space's origin.
+static bool EyeInsideBox(const float* view, const float* lo, const float* hi, float margin)
+{
+    for (int axis = 0; axis < 3; ++axis) {
+        const float* row = view + axis * 4;
+        const float scale2 = row[0] * row[0] + row[1] * row[1] + row[2] * row[2];
+        if (scale2 <= 0.0f) return false;
+        const float eye = -(view[12] * row[0] + view[13] * row[1] + view[14] * row[2]) / scale2;
+        const float slack = margin / sqrtf(scale2);
+        if (eye < lo[axis] - slack || eye > hi[axis] + slack) return false;
+    }
+    return true;
+}
+
 void FlushTmdObjects(float poseAlpha)
 {
+    const bool freeView = ModernCamera_Active() && !ModernCamera_Cutscene();
     static const bool gpuModels = []() {
         const char* value = getenv("RE1_GPU_MODELS");
         return !value || value[0] != '0';
@@ -1101,6 +1119,12 @@ void FlushTmdObjects(float poseAlpha)
                         float b = M[axis * 4 + 2] * mesh->hi[axis];
                         draw.minZ += std::min(a, b); draw.maxZ += std::max(a, b);
                     }
+                    // Port-only: the follow camera can end up inside a large body
+                    // (the snake rearing over the player, a pushed statue); the
+                    // part around the lens is left out instead of filling the view.
+                    if (freeView && g_tmdQueueEntity[i] != &g_playerEntity &&
+                        EyeInsideBox(M, mesh->lo, mesh->hi, g_tmdQueueEntity[i] ? 350.0f : 120.0f))
+                        continue;
                     if (draw.maxZ >= nearZ) gpuDraws.push_back(draw);
                     continue;
                 }
@@ -1316,7 +1340,7 @@ void FlushTmdObjects(float poseAlpha)
             TmdWorldViewAffine(A, b);
             if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
             const bool running = g_bGameActive != 0 &&
-                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
+                (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
             static int sfxStage = -1, sfxRoom = -1;
             if (g_stageId != sfxStage || g_roomId != sfxRoom) {
                 sfxStage = g_stageId; sfxRoom = g_roomId;
@@ -1350,7 +1374,7 @@ void FlushTmdObjects(float poseAlpha)
             float dt = (float)(nowT - last);
             last = nowT;
             const bool gameplay = g_bGameActive != 0 &&
-                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
+                (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
             if (g_stageId != s_fxStage || g_roomId != s_fxRoom) {
                 s_fxStage = g_stageId; s_fxRoom = g_roomId;
                 HitReaction_Reset();

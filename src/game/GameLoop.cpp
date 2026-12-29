@@ -89,6 +89,13 @@ int game_loop(void)
             g_fading_counter = 0xE800;
         }
 
+        // Port addition: with the door animation skipped and the next room
+        // already loaded, the fade-out asked for by the door has not run a
+        // tick yet. main_loop would finish it over this fade-in and leave the
+        // fade at 0 instead of below it, and the next menu that waits for its
+        // own fade-in (a pickup, the item box) would wait forever.
+        g_main_state_flags &= ~MSF_FADE_ACTIVE;
+
         fade_update();
 
         g_SpecialRoomLightState = (short)g_int_008f8898;

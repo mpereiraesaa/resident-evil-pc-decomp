@@ -14,3 +14,5 @@ void ModernStairs_Update(void);
 void ModernStairs_ApplyArrival(void);
 // Align ordinary door arrivals with a mesh-bound room's visible walk floor.
 void ModernStairs_ApplyRoomArrival(void);
+// The visible floor's height minus the one the room's script was written for.
+int ModernStairs_ScriptFloorShift(void);

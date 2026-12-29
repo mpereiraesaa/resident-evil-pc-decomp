@@ -5,6 +5,7 @@
 #include "../system/AssetPath.h"
 #include "Profile.h"
 #include <cmath>
+extern bool ModernCamera_Enabled(void);   // ModernCamera.cpp
 extern char g_testShotName[64];
 extern bool ModernPresentation_VisibleBand(float* top, float* height);   // Rendering.cpp
 
@@ -42,6 +43,8 @@ static int g_fading_007d9048;       // 0x007d9048
 static int g_fading_007d904c;       // 0x007d904c
 int g_MaxHealthDisplayFlag;  // 0x00d227c0 (also written by the effect system)
 RectDrawDesc g_FadingRect = { 0x60000000, -160, -120, 320, 240, 0, 0, 0 };  // 0x004ba720
+extern bool ModernCamera_Active(void);     // ModernCamera.cpp
+extern bool ModernCamera_Cutscene(void);
 static RectDrawDesc g_LetterboxBarTop    = { 0x60000000, -164, -130, 328,  38, 0, 0, 0 };  // 0x004ba730
 static RectDrawDesc g_LetterboxBarBottom = { 0x60000000, -164,   92, 328,  38, 0, 0, 0 };  // 0x004ba740
 
@@ -362,7 +365,12 @@ _fade_done:
     }
 
     if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE)) == 0) {
-        if (g_spriteAnimIntensity != 0) {
+        // Port addition: the armour room (2:05, 7:05) keeps the bars up for the
+        // whole visit. Over its fixed cameras that is a mood; under the follow
+        // camera they hide the player from the shoulders down, so there they
+        // are left to the scenes.
+        const bool freePlay = ModernCamera_Active() && !ModernCamera_Cutscene();
+        if (g_spriteAnimIntensity != 0 && !freePlay) {
             // Port addition: the modern camera presents the middle of the
             // 4:3 frame; the authored bars sit in the cropped rows and
             // vanished with it. Draw them along the picture's visible edges.
@@ -389,6 +397,15 @@ _fade_done:
             g_FadingRect.r = g_SpecialR1 & lightMask;
             g_FadingRect.g = g_SpecialG1 & lightMask;
             g_FadingRect.b = lightMask & g_SpecialB1;
+
+            // Port addition: mode 3 is the PlayStation's quarter-strength add,
+            // which the PC build draws as a full veil (the control room's alarm
+            // lamp, over half opaque). A 3D view keeps the pulse, not the veil.
+            if (g_SpecialRoomLightR == 3 && ModernCamera_Enabled()) {
+                g_FadingRect.r /= 3;
+                g_FadingRect.g /= 3;
+                g_FadingRect.b /= 3;
+            }
 
             // Stage 3, Room 5, Camera 3: double color components
             if ((g_stageId == STAGE_COURTYARD) && (g_roomId == ROOM_FOUNTAIN) && (g_roomCameraId == 3)) {

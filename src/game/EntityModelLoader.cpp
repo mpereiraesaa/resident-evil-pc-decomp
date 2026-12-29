@@ -775,7 +775,7 @@ void SetupCharacterData(void)
     g_playerEntity.scaMatrixData.localMatrix.t[0] = (long)g_playerEntity.position.x;
     g_playerEntity.scaMatrixData.localMatrix.t[2] = (long)g_playerEntity.position.z;
     g_playerEntity.posY = 0;
-    g_playerEntity.scaMatrixData.localMatrix.t[1] = 0;
+    g_playerEntity.scaMatrixData.localMatrix.t[1] = DebugQuick_TakeHeight();   // 0 in the original; a quick save made up a flight has a height
     g_playerEntity.jointsStructs[1].rotDeltaX = 0;
     g_playerEntity.jointsStructs[1].rotDeltaY = 0;
     g_playerEntity.jointsStructs[1].rotDeltaZ = 0x10;

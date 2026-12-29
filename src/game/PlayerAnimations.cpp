@@ -2542,20 +2542,27 @@ int check_action_object(void)
 
     unsigned char* entry = g_RoomActionTable;
     if ((unsigned char*)g_RoomActionTable - 1 < (unsigned char*)g_RoomActionTail) {
+        unsigned char* doorLeaf = 0;
+        char doorLeafIndex = 0;
         char index = 0;
         do {
             if (*entry != 0) {
                 unsigned char flags = entry[1];
                 if ((flags & 1) != 0 && (flags & 0x80) != 0) {
                     if ((flags & 0x40) == 0) {
-                        // Port addition: a modern room's door answers the
-                        // action press anywhere on its drawn leaf (ModernDoors).
                         if (is_point_in_action_zone((VECTOR*)&g_playerPosScratch,
-                                                    *(unsigned short**)(entry + 8)) != 0 ||
-                            ModernDoors_ZoneHit(entry, (const VECTOR*)&g_playerPosScratch,
-                                                g_playerEntity.scaMatrixData.localMatrix.t)) {
+                                                    *(unsigned short**)(entry + 8)) != 0) {
                             g_fwdPosActionId = (unsigned char)(index + 1);
                             return ((int(*)(unsigned char*))room_check_actions[*entry])(entry);
+                        }
+                        // Port addition: a modern room's door answers the
+                        // action press anywhere on its drawn leaf (ModernDoors),
+                        // unless a zone of its own (an item beside it) is there.
+                        if (doorLeaf == 0 &&
+                            ModernDoors_ZoneHit(entry, (const VECTOR*)&g_playerPosScratch,
+                                                g_playerEntity.scaMatrixData.localMatrix.t)) {
+                            doorLeaf = entry;
+                            doorLeafIndex = index;
                         }
                     } else {
                         if (is_point_in_action_zone((VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t,
@@ -2569,6 +2576,10 @@ int check_action_object(void)
             entry += 12;
             index++;
         } while (entry <= (unsigned char*)g_RoomActionTail);
+        if (doorLeaf != 0) {
+            g_fwdPosActionId = (unsigned char)(doorLeafIndex + 1);
+            return ((int(*)(unsigned char*))room_check_actions[*doorLeaf])(doorLeaf);
+        }
     }
     return 0;
 }

@@ -29,9 +29,12 @@
 // player.
 //
 // Enabled by [Game] ModernCamera=1 in config.ini.
+#include "ModernLayout.h"
 #include "../Globals.h"
 #include "../DebugPrint.h"
 #include "ModernAim.h"
+#include "PlayBot.h"
+#include "ModernFxEffects.h"
 #include "ModernStairs.h"
 #include "LipSync.h"
 #include "../marni/MarniXInput.h"
@@ -40,8 +43,9 @@
 #include <cstdlib>
 
 bool  Room3D_MeshAvailable(void);                                       // Room3D.cpp
+bool  Room3D_ScreenCloseUp(void);                                         // Room3D.cpp
 float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistance,
-                     int which);   // 0 all, 1 shell, 2 props                                    // Room3D.cpp
+                     int which);   // 0 all, 1 shell, 2 props, 3 shell as drawn from the ray's end, 4 its level faces                                    // Room3D.cpp
 
 bool g_bModernCamera = false;   // [Game] ModernCamera
 // [Game] CameraDistance / CameraHeight / CameraFov: the exploration framing.
@@ -72,8 +76,16 @@ const float kWallMargin = 220.0f;
 const float kSideClearance = 900.0f;  // walls beside the camera fill the frame closer than this
 const float kMaxSideShift = 1200.0f;
 const float kMinDistance = 800.0f;     // tight over-the-shoulder; closer would be inside the player
+// A boom this short puts the back of the player's head across the middle of
+// the frame: the camera rises over it, by up to kTightLift at kMinDistance.
+const float kTightDistance = 1400.0f;
+const float kTightLift = 170.0f;
+// With a wall right behind the player the camera backs out through it: the
+// room's outer walls are drawn from the inside only, so the shot stays clear.
+const float kThroughWall = 1700.0f;
 const float kDefaultPitch = 0.12f;     // radians, positive looks down (nearly level, RE5-like)
 const float kMinPitch = -0.45f;
+const float kMinAimPitch = -1.15f;     // while aiming: a Chimera or a wasp straight overhead
 const float kMaxPitch = 0.95f;
 const float kYawSpeed = 3.0f / 30.0f;  // radians per tick at full stick
 const float kPitchSpeed = 1.8f / 30.0f;
@@ -123,12 +135,22 @@ float WrapAngle(float a)
     return a;
 }
 
+// The steepest upward view: exploration stops where the boom would sink to the
+// floor, aiming goes on nearly to the vertical. Lowering the weapon eases the
+// view back instead of snapping it.
+float MinPitch()
+{
+    if (ModernAim_Active()) return kMinAimPitch;
+    return s_pitch < kMinPitch ? s_pitch : kMinPitch;
+}
+
 // Port-only: horizontal preference never changes vertical orbit or aim pitch.
 void ApplyOrbitStick(float rx, float ry)
 {
     s_yaw = WrapAngle(s_yaw + (g_bInvertCameraX ? rx : -rx) * kYawSpeed);
+    const float lowest = MinPitch();
     s_pitch -= ry * kPitchSpeed;
-    if (s_pitch < kMinPitch) s_pitch = kMinPitch;
+    if (s_pitch < lowest) s_pitch = lowest;
     if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
 }
 
@@ -151,6 +173,16 @@ float ViewBaseHeight() {
 }
 int ViewFocal() { return (int)lroundf(kFocal + (s_aimFraming.focal - kFocal) * s_aimBlend); }
 
+// The camera stands just outside a door the player came through: the wall is
+// culled, but the outer side of its frame, a hand behind it, is drawn. The
+// near plane cuts that away (s_wallClip); a corner's far wall or a floor edge
+// is not one.
+bool DoorFrameBehind(const float body[3], const float dir[3], float length, float drawn)
+{
+    return drawn > length - 900.0f && drawn - Room3D_Raycast(body, dir, length, 1) < 450.0f &&
+           Room3D_Raycast(body, dir, length, 4) >= length - 20.0f;
+}
+
 // Port addition: a clear head-height boom can still sit above a landing
 // that hides the player's body. Test the shell from head, chest and hips;
 // props retain their existing near-plane handling below.
@@ -165,7 +197,11 @@ bool ShellBodyVisible(const float camera[3])
         const float length = sqrtf(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
         if (length < 1.0f) continue;
         for (int i = 0; i < 3; ++i) dir[i] /= length;
-        if (Room3D_Raycast(body, dir, length, 1) < length - 20.0f) return false;
+        // Only what is drawn hides him: from behind the wall of a door just
+        // walked through, that wall is culled and the corridor ahead shows.
+        const float drawn = Room3D_Raycast(body, dir, length, 3);
+        if (drawn >= length - 20.0f) continue;
+        if (!DoorFrameBehind(body, dir, length, drawn)) return false;
     }
     return true;
 }
@@ -265,6 +301,46 @@ float EntryViewClearance(float yaw, float pitch, float* ahead = NULL, float* sid
     return ShellBodyVisible(camera) ? clearance : -1.0f;
 }
 
+// The boom length to use where a wall `clearance` behind the player would
+// squeeze it: out through that wall when nothing drawn then hides the player.
+// From out there the frame must still fit between the side walls where it
+// passes the wall, or it would show what lies beside the room: `shift` is the
+// sideways slide (+ right) that centres it.
+float ThroughWallDistance(const float pivot[3], const float back[3], float pitch, float clearance, float* shift)
+{
+    *shift = 0.0f;
+    if (clearance >= kThroughWall || fabsf(pitch) > 0.4f || kThroughWall > ViewDistance()) return clearance;
+    const float wall = Room3D_Raycast(pivot, back, kThroughWall, 1);
+    float distance = kThroughWall;
+    if (wall < kThroughWall) {
+        const float h = sqrtf(back[0] * back[0] + back[2] * back[2]);
+        const float inside = wall > 60.0f ? wall - 60.0f : 0.0f;
+        const float at[3] = { pivot[0] + back[0] * inside, pivot[1], pivot[2] + back[2] * inside };
+        const float half = 160.0f / (float)ViewFocal();
+        const float wide = (kThroughWall - inside) * half + kMaxSideShift;
+        const float right[3] = { -back[2] / h, 0.0f, back[0] / h };
+        const float left[3] = { -right[0], 0.0f, -right[2] };
+        const float r = Room3D_Raycast(at, right, wide, 1), l = Room3D_Raycast(at, left, wide, 1);
+        const float need = (kThroughWall - inside) * half;
+        if (r < need) *shift = r - need;
+        else if (l < need) *shift = need - l;
+        if (r < need && l < need) *shift = (r - l) * 0.5f;
+        if (*shift > 450.0f) *shift = 450.0f;
+        if (*shift < -450.0f) *shift = -450.0f;
+        const float room = r - *shift < l + *shift ? r - *shift : l + *shift;
+        if (room < need) distance = inside + room / half;
+    }
+    if (distance > clearance) {
+        const float h = sqrtf(back[0] * back[0] + back[2] * back[2]);
+        const float at[3] = { pivot[0] + back[0] * distance - back[2] / h * *shift,
+                              pivot[1] + back[1] * distance,
+                              pivot[2] + back[2] * distance + back[0] / h * *shift };
+        if (ShellBodyVisible(at)) return distance;
+    }
+    *shift = 0.0f;
+    return clearance;
+}
+
 // Score both camera space and space ahead, with a penalty for orbiting away
 // from the arrival heading. A longer boom facing a nearby wall can be worse
 // than a shorter boom looking down the passage the player is entering.
@@ -272,12 +348,29 @@ void SelectEntryView(void)
 {
     const float heading = s_yaw;
     float ahead = 0.0f;
-    EntryViewClearance(heading, kDefaultPitch, &ahead);
+    const float behind = EntryViewClearance(heading, kDefaultPitch, &ahead);
     // Keep the arrival view whenever the player looks into open space, even
     // when the shortest boom still sits just behind the door's wall (that
     // wall faces away and is culled, so corridor entries keep looking down
     // the corridor). Search only when the arrival heading faces a wall.
     const bool roomy = ahead >= 2400.0f;
+    if (roomy && behind < kThroughWall) {
+        const float head[3] = { (float)g_playerEntity.position.x, ViewBaseHeight() - ViewEyeHeight(),
+                                (float)g_playerEntity.position.z };
+        const float back[3] = { -cosf(kDefaultPitch) * cosf(heading), -sinf(kDefaultPitch),
+                                cosf(kDefaultPitch) * sinf(heading) };
+        float shift;
+        const float out = ThroughWallDistance(head, back, kDefaultPitch, 0.0f, &shift);
+        if (out >= kTightDistance) {
+            s_pitch = kDefaultPitch;
+            s_distance = out;
+            dbg_printf("[modern-camera] entry view heading=%.2f through the wall behind\n", heading);
+            return;
+        }
+    }
+    // With the door's wall right behind, the shortest boom shows little but the
+    // back of the head: a view up to 60 degrees round is taken when it scores better.
+    const int turns = !roomy ? 9 : behind < 1500.0f ? 3 : 0;
     const float pitches[] = { kDefaultPitch, 0.35f, 0.60f, 0.85f };
     float best = -1.0f;
     float bestScore = -1.0f;
@@ -288,7 +381,7 @@ void SelectEntryView(void)
         // Only search steeper views when the level candidates cannot give
         // both a useful boom and space ahead. Avoid extra mesh scans on entry.
         if (p == 1 && best >= 1600.0f && bestAhead >= 2400.0f) break;
-        for (int step = 0; step <= (roomy ? 0 : 9); ++step) {
+        for (int step = 0; step <= turns; ++step) {
             for (int side = 0; side < (step == 0 || step == 9 ? 1 : 2); ++side) {
                 const float offset = (float)step * kPi / 9.0f;
                 const float yaw = WrapAngle(heading + (side == 0 ? offset : -offset));
@@ -324,7 +417,10 @@ void SelectEntryView(void)
 bool Allowed(void)
 {
     if (!Enabled()) return false;
-    if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION |
+    // MSF_DOOR_TRANSITION is not a door here: only the climb onto a pushed
+    // object raises it (check_climb_object), and it stays up while the player
+    // stands there. The camera goes up with her.
+    if ((g_main_state_flags & (MSF_ROOM_TRANSITION |
                                MSF_CAMERA_LOCK | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) != 0)
         return false;
@@ -332,6 +428,9 @@ bool Allowed(void)
     // scripted walks, e.g. the opening in the main hall before its camera
     // lock is set): keep the authored fixed shots.
     if (g_playerEntity.animationId == 8) return false;
+    // A computer screen or a keypad fills the view (the player is parked far
+    // below the floor meanwhile).
+    if (Room3D_ScreenCloseUp()) return false;
     return Room3D_MeshAvailable();
 }
 
@@ -355,6 +454,7 @@ struct Actor { const void* key; float feet[3]; bool player; };
 bool s_cutscene = false;
 bool s_cutsceneWas = false;
 unsigned int s_shotKey = 0xffffffffu;
+unsigned int s_shotNoRoom = 0xffffffffu;   // the cut whose replacement did not fit
 bool s_shotWide = false;
 int  s_shotDisagree = 0;
 bool s_shotCut = false;
@@ -367,8 +467,8 @@ bool CutsceneCameraEnabled(void)
 
 bool Scripted(void)
 {
-    if (!Enabled() || !CutsceneCameraEnabled()) return false;
-    if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_DOOR_TRANSITION | MSF_MENU_ACTIVE |
+    if (!Enabled() || !CutsceneCameraEnabled() || Room3D_ScreenCloseUp()) return false;
+    if ((g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE |
                                MSF_SCREEN_STANDALONE | MSF_PLAYER_DEAD)) != 0)
         return false;
     if ((g_main_state_flags & MSF_CAMERA_LOCK) == 0 && g_playerEntity.animationId != 8) return false;
@@ -448,12 +548,38 @@ bool WideShot(const Shot& s, const Actor* actors, int n)
     return true;
 }
 
+const float kElsewhereDistance = 9000.0f;
+
+// A cut to somebody elsewhere: the player is far from the authored camera and
+// walled off from it (Barry at the top of the hole in ROOM70C0 while Jill
+// stands at the bottom). Such a shot is not hers to be replaced by.
+bool PlayerElsewhere(const Shot& s)
+{
+    const float d[3] = { (float)g_playerEntity.position.x - s.from[0],
+                         (float)g_playerEntity.position.y - 0.6f * kCharacterHeight - s.from[1],
+                         (float)g_playerEntity.position.z - s.from[2] };
+    const float length = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    if (length < kElsewhereDistance) return false;
+    const float dir[3] = { d[0] / length, d[1] / length, d[2] / length };
+    return Room3D_Raycast(s.from, dir, length, 1) < length - 200.0f;
+}
+
+// Nobody in the frame: the cut is to the thing that moves (the bookcase of
+// ROOM7170 sliding open behind the player), not to the people.
+bool SomebodyShown(const Shot& s, const Actor* actors, int n)
+{
+    for (int i = 0; i < n; ++i)
+        if (FrameShare(s, actors[i]) > 0.0f) return true;
+    return false;
+}
+
 // Judges the authored shot; true while the cinematic shot replaces it.
 bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
 {
     const unsigned int key = ((unsigned int)g_stageId << 16) | ((unsigned int)g_roomId << 8) |
                              (unsigned int)g_roomCameraId;
-    const bool wide = WideShot(s, actors, n);
+    const bool wide = WideShot(s, actors, n) && !PlayerElsewhere(s) && SomebodyShown(s, actors, n) &&
+                      key != s_shotNoRoom;
     if (key != s_shotKey || !s_cutsceneWas) {
         if (key != s_shotKey)
             dbg_printf("[modern-camera] cutscene shot stage %u room %02X camera %u: %s\n",
@@ -483,6 +609,7 @@ bool CutsceneShoulder(const Shot& s, const Actor* actors, int n)
 // shows, and the line's speaker. It holds still for the cut; the aim only
 // pans, slowly, when a subject walks out of the middle of the frame.
 const float kCineShare = 0.48f;       // a subject's height as a share of the frame
+const float kCineLeastRoom = 0.6f;    // of the wanted distance; closer crops the people
 const float kCineMinDistance = 1500.0f;
 const float kCineMaxDistance = 9000.0f;
 const float kCinePitch = 0.10f;       // radians, positive looks down
@@ -543,14 +670,14 @@ void ApplyCine(void)
 // Place the cut's camera: on the authored line of sight, dollied in until
 // the subjects fill the frame, pulled back out of walls, level with a slight
 // downward tilt. The authored direction is tried first, then its neighbours.
-void PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim[3])
+bool PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim[3])
 {
     float f[3] = { s.to[0] - s.from[0], 0.0f, s.to[2] - s.from[2] };
     float fl = sqrtf(f[0] * f[0] + f[2] * f[2]);
     if (fl < 1.0f) { const float h = PlayerHeading(); f[0] = cosf(h); f[2] = -sinf(h); fl = 1.0f; }
     f[0] /= fl; f[2] /= fl;
     const float base = atan2f(-f[2], f[0]);
-    float bestFrom[3] = { aim[0], aim[1], aim[2] }, bestScore = -1.0f;
+    float bestFrom[3] = { aim[0], aim[1], aim[2] }, bestScore = -1.0f, bestShare = 0.0f;
     const float offsets[5] = { 0.0f, 0.45f, -0.45f, 0.9f, -0.9f };
     for (int o = 0; o < 5; ++o) {
         const float yaw = base + offsets[o];
@@ -578,16 +705,50 @@ void PlaceCine(const Shot& s, const float (*subjects)[3], int n, const float aim
         const float score = distance / want - 0.12f * fabsf(offsets[o]);   // prefer the authored angle
         if (score > bestScore) {
             bestScore = score;
+            bestShare = distance / want;
             bestFrom[0] = aim[0] + back[0] * distance;
             bestFrom[1] = aim[1] - distance * tanf(kCinePitch);   // -Y up: a little above the chest line
             bestFrom[2] = aim[2] + back[2] * distance;
         }
         if (bestScore >= 0.999f) break;
     }
+    if (bestShare < kCineLeastRoom) return false;
     for (int i = 0; i < 3; ++i) { s_cine.from[i] = bestFrom[i]; s_cineAim[i] = aim[i]; }
     s_cine.valid = true;
     dbg_printf("[modern-camera] cinematic shot from=(%.0f,%.0f,%.0f) aim=(%.0f,%.0f,%.0f) subjects=%d\n",
                bestFrom[0], bestFrom[1], bestFrom[2], aim[0], aim[1], aim[2], n);
+    return true;
+}
+
+// The cut was placed before its people took their marks: someone walked up to
+// the lens, or they now stand too far apart for it. Once everybody stands
+// still this asks for a new cut, as a panning camera would only stare at the
+// floor between them.
+const int   kCineSettleTicks = 6;
+const float kCineCrowded = 1300.0f;
+int   s_cineStill = 0;
+float s_cineLast[32][3];
+int   s_cineLastCount = 0;
+
+bool CineOutgrown(const float (*subjects)[3], int n)
+{
+    bool still = n == s_cineLastCount;
+    for (int i = 0; i < n; ++i) for (int k = 0; k < 3; k += 2) {
+        if (still && fabsf(subjects[i][k] - s_cineLast[i][k]) > 4.0f) still = false;
+        s_cineLast[i][k] = subjects[i][k];
+    }
+    s_cineLastCount = n;
+    s_cineStill = still ? s_cineStill + 1 : 0;
+    if (s_cineStill != kCineSettleTicks) return false;      // once per pause
+    const Shot view = { { s_cine.from[0], s_cine.from[1], s_cine.from[2] },
+                        { s_cineAim[0], s_cineAim[1], s_cineAim[2] }, (float)kFocal };
+    for (int i = 0; i < n; ++i) {
+        const float dx = subjects[i][0] - s_cine.from[0], dz = subjects[i][2] - s_cine.from[2];
+        float p[3];
+        if (dx * dx + dz * dz < kCineCrowded * kCineCrowded) return true;
+        if (!Project(view, subjects[i], p) || fabsf(p[0]) > 150.0f || fabsf(p[1]) > 90.0f) return true;
+    }
+    return false;
 }
 
 // One tick of the cutscene camera; false when the authored shot stays.
@@ -596,6 +757,18 @@ bool UpdateCutscene(void)
     Shot shot;
     Actor actors[32];
     if (!Scripted() || !AuthoredShot(&shot)) { s_cine.valid = false; return false; }
+    if (ModernLayout_Shot((int)g_roomCameraId, s_from, s_to)) {   // the room's reading frames this one
+        ModernFxEffects_CloseUp();
+        s_cine.valid = false;
+        s_wallClip = 0.0f;
+        const float d[3] = { s_to[0] - s_from[0], s_to[1] - s_from[1], s_to[2] - s_from[2] };
+        s_distance = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+        s_valid = true;
+        int cam[8] = { (int)s_from[0], (int)s_from[1], (int)s_from[2], (int)s_to[0], (int)s_to[1], (int)s_to[2], 0, 0 };
+        set_scene_render_param(kFocal);
+        MatrixToCamera((MATRIX*)cam);
+        return true;
+    }
     const int n = Actors(actors, 32);
     if (!CutsceneShoulder(shot, actors, n)) { s_cine.valid = false; return false; }
     float subjects[32][3];
@@ -603,18 +776,30 @@ bool UpdateCutscene(void)
     const int count = CineSubjects(shot, actors, n, subjects, &speaker);
     float aim[3];
     CineAim(subjects, count, speaker, aim);
-    if (s_shotCut || !s_cutsceneWas || !s_cine.valid) {
-        PlaceCine(shot, subjects, count, aim);
+    const bool outgrown = CineOutgrown(subjects, count);
+    if (s_shotCut || !s_cutsceneWas || !s_cine.valid || outgrown) {
+        if (!PlaceCine(shot, subjects, count, aim)) {   // no room to stand back: the authored shot is better
+            s_shotNoRoom = s_shotKey;
+            s_shotWide = false;
+            s_cine.valid = false;
+            return false;
+        }
         s_shotCut = false;
     } else {
         // a subject has left the middle of the frame: pan, slowly
         Shot view = { { s_cine.from[0], s_cine.from[1], s_cine.from[2] },
                       { s_cineAim[0], s_cineAim[1], s_cineAim[2] }, (float)kFocal };
         float p[3];
+        // Never towards somebody at the lens: that ends in a view of the floor.
+        bool crowded = false;
+        for (int i = 0; i < count; ++i) {
+            const float dx = subjects[i][0] - s_cine.from[0], dz = subjects[i][2] - s_cine.from[2];
+            if (dx * dx + dz * dz < kCineCrowded * kCineCrowded) crowded = true;
+        }
         bool pan = !Project(view, aim, p) || fabsf(p[0]) > 56.0f || fabsf(p[1]) > 48.0f;
         for (int i = 0; i < count && !pan; ++i)
             pan = !Project(view, subjects[i], p) || fabsf(p[0]) > 140.0f || fabsf(p[1]) > 105.0f;
-        if (pan) for (int i = 0; i < 3; ++i) s_cineAim[i] += (aim[i] - s_cineAim[i]) * 0.05f;
+        if (pan && !crowded) for (int i = 0; i < 3; ++i) s_cineAim[i] += (aim[i] - s_cineAim[i]) * 0.05f;
     }
     ApplyCine();
     return true;
@@ -769,9 +954,14 @@ void ModernCamera_Update(void)
 
     // Right stick: orbit and tilt.
     float rx = 0.0f, ry = 0.0f, rmag = 0.0f;
-    const bool stick = MarniXInput::GetRightStick(&rx, &ry, &rmag) && rmag > 0.0f;
+    const bool stick = PlayBot_RightStick(&rx, &ry) ||
+                       (MarniXInput::GetRightStick(&rx, &ry, &rmag) && rmag > 0.0f);
     const bool aiming = ModernAim_Active();
     UpdateAimFraming(aiming);
+    if (!aiming && s_pitch < kMinPitch) {
+        s_pitch += (kMinPitch - s_pitch) * 0.25f;
+        if (kMinPitch - s_pitch < 0.01f) s_pitch = kMinPitch;
+    }
     const float viewDistance = ViewDistance();
     const float viewShoulder = ViewShoulder();
     // Port addition: keyboard/D-pad aim controls the same continuous view as
@@ -781,7 +971,7 @@ void ModernCamera_Update(void)
         if (g_PlayerDpadHeld & 8) s_yaw = WrapAngle(s_yaw - kYawSpeed * 0.55f);
         if (g_PlayerDpadHeld & (1 | 0x10)) s_pitch -= kPitchSpeed * 0.55f;
         if (g_PlayerDpadHeld & (4 | 0x20)) s_pitch += kPitchSpeed * 0.55f;
-        if (s_pitch < kMinPitch) s_pitch = kMinPitch;
+        if (s_pitch < kMinAimPitch) s_pitch = kMinAimPitch;
         if (s_pitch > kMaxPitch) s_pitch = kMaxPitch;
     }
     if (stick) {
@@ -863,6 +1053,10 @@ void ModernCamera_Update(void)
     const float shellHit = Room3D_Raycast(pivot, back, viewDistance + kWallMargin, 1);
     float wanted = shellHit - kWallMargin;
     if (wanted > viewDistance) wanted = viewDistance;
+    float throughShift = 0.0f;
+    const float inRoom = wanted;
+    if (!aiming) wanted = ThroughWallDistance(pivot, back, pitch, wanted, &throughShift);
+    const bool through = wanted > inRoom && wanted > kMinDistance;
     if (wanted < kMinDistance) wanted = kMinDistance;
 
     // Side clearance: a wall beside the camera, or one the view meets at an
@@ -915,12 +1109,15 @@ void ModernCamera_Update(void)
     for (int i = 0; i < 3; ++i) onBoom[i] = pivot[i] + back[i] * wanted;
     measure(onBoom, sideRoom, sideFree);
     float target = solve(sideRoom, sideFree, &cleared);
-    if (cleared < kSideClearance && wanted > kMinDistance) {
+    // A boom that is short already is not shortened again: a hat across the
+    // frame is worse than a wall beside it.
+    if (through) target = throughShift;
+    if (!through && cleared < kSideClearance && wanted > kTightDistance) {
         float bestDistance = wanted, bestCleared = cleared, bestTarget = target;
         static const float kFractions[3] = { 0.75f, 0.5f, 0.0f };
         for (int k = 0; k < 3 && bestCleared < kSideClearance; ++k) {
             float d = wanted * kFractions[k];
-            if (d < kMinDistance) d = kMinDistance;
+            if (d < kTightDistance) d = kTightDistance;
             if (d >= bestDistance) continue;
             float at[3], room[2], free[2], c;
             for (int i = 0; i < 3; ++i) at[i] = pivot[i] + back[i] * d;
@@ -950,6 +1147,7 @@ void ModernCamera_Update(void)
     s_snapSide = false;
     // Easing can lag behind a wall that is getting closer: clamp to the space
     // actually available this tick.
+    if (through) sideFree[0] = sideFree[1] = kSideClearance + kMaxSideShift;
     if (s_sideShift > sideFree[0] - kWallMargin) s_sideShift = sideFree[0] - kWallMargin;
     if (s_sideShift < -(sideFree[1] - kWallMargin)) s_sideShift = -(sideFree[1] - kWallMargin);
     float camera[3] = {
@@ -957,6 +1155,16 @@ void ModernCamera_Update(void)
         onBoom[1],
         onBoom[2] + right[2] * s_sideShift,
     };
+    float tilt = 0.0f;   // a lifted camera looks down at the player, not over the hat
+    if (s_distance < kTightDistance && s_aimBlend < 1.0f) {
+        const float up[3] = { 0.0f, -1.0f, 0.0f };
+        float lift = kTightLift * (1.0f - s_aimBlend) *
+                     (kTightDistance - s_distance) / (kTightDistance - kMinDistance);
+        // measured at the player: the camera itself may stand inside the wall behind
+        const float room = Room3D_Raycast(head, up, kTightLift + kWallMargin, 1) - kWallMargin;
+        if (lift > room) lift = room;
+        if (lift > 0.0f) { camera[1] -= lift; pivot[1] -= lift; tilt = lift * 4000.0f / s_distance; }
+    }
     // A ledge can pass below the head ray while covering the torso. Prefer
     // a roomy nearby orbit over an extreme close-up. Keep a successful fit
     // while the normal camera is obstructed, avoiding repeated searches.
@@ -996,6 +1204,7 @@ void ModernCamera_Update(void)
         }
         s_bodyFit = fitted;
         if (fitted) {
+            tilt = 0.0f;
             s_yaw = viewYaw = s_bodyYaw;
             s_distance = s_bodyDistance;
             s_sideShift = 0.0f;
@@ -1025,7 +1234,9 @@ void ModernCamera_Update(void)
         const float len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
         if (len < 1.0f) continue;
         for (int i = 0; i < 3; ++i) dir[i] /= len;
-        const float hit = Room3D_Raycast(targets[t], dir, len, 2);
+        float hit = Room3D_Raycast(targets[t], dir, len, 2);
+        const float drawn = Room3D_Raycast(targets[t], dir, len, 3);
+        if (drawn < hit && DoorFrameBehind(targets[t], dir, len, drawn)) hit = drawn;
         if (hit < len) {
             // Depth of the obstruction from the camera along the view.
             const float depth = (len - hit) * (fwd[0] * -dir[0] + fwd[1] * -dir[1] + fwd[2] * -dir[2]);
@@ -1033,6 +1244,10 @@ void ModernCamera_Update(void)
         }
     }
     const float hit = shellHit;
+    // Out through the wall behind: its door frame stands proud of it on both
+    // sides of the view, where no probe passes.
+    if (!s_bodyFit && shellHit + 380.0f < s_distance && s_wallClip < s_distance - shellHit + 380.0f)
+        s_wallClip = s_distance - shellHit + 380.0f;
     if (s_wallClip > s_distance - 200.0f) s_wallClip = s_distance - 200.0f;   // never past the player
     if (s_wallClip < 0.0f) s_wallClip = 0.0f;
 
@@ -1063,6 +1278,7 @@ void ModernCamera_Update(void)
         s_from[i] = camera[i];
         s_to[i] = pivot[i] + fwd[i] * 4000.0f;
     }
+    s_to[1] += tilt;
     s_valid = true;
     if (trace && traceTick % 3 == 0)
         dbg_printf("[modern-camera] aim framing active=%d blend=%.3f distance=%.1f shoulder=%.1f focal=%d\n",
@@ -1096,7 +1312,7 @@ void ModernCamera_TestAim(float yaw, float pitch)
 {
     if (!std::getenv("RE1_GAMEPLAY_TEST_FILE")) return;
     s_yaw=WrapAngle(yaw);
-    s_pitch=pitch<kMinPitch?kMinPitch:(pitch>kMaxPitch?kMaxPitch:pitch);
+    s_pitch=pitch<kMinAimPitch?kMinAimPitch:(pitch>kMaxPitch?kMaxPitch:pitch);
 }
 
 // Compare framing against real weapon animations in one isolated QA session.

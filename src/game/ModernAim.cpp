@@ -204,6 +204,15 @@ bool FireRay(unsigned int weaponId,Vec3* origin,Vec3* direction,float* limit=NUL
             muzzle=muzzle+Vec3{(float)offset.x,(float)offset.y,(float)offset.z};
         }
     }
+    // Turning beside a wall can push the gun hand through it. The round still
+    // leaves from the player's side, or it would strike that wall from behind.
+    const Vec3 chest=From(g_playerEntity.scaMatrixData.localMatrix.t)+Vec3{0,-2000,0};
+    const float arm=Length(muzzle-chest);
+    if (arm>1.0f) {
+        const Vec3 along=Unit(muzzle-chest);
+        const float wall=WorldHit(chest,along,arm);
+        if (wall<arm) muzzle=chest+along*(wall>40.0f?wall-40.0f:0.0f);
+    }
     // The camera boom may sit outside a wall deliberately culled by the
     // renderer after entry. Begin sight testing at the muzzle depth plane,
     // keeping the same screen ray without treating walls behind the actor

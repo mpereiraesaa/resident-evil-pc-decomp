@@ -21,6 +21,7 @@
 #include "RoomCluster.h"
 #include "FileLoader.h"
 #include "RoomObjectMeshSource.h"
+#include "ModernFx.h"
 #include "dc/ArrangeStages.h"
 #include "../system/AssetPath.h"
 #include <cstring>
@@ -205,6 +206,13 @@ bool LoadForeign(RoomSlot& f)
     }
     f.rdtBytes = bytes;
     ResolveRdt(rdt);
+    // Its init script would run here without the player: "Jill has been
+    // upstairs" was recorded from the hall below, and the next entry put two
+    // Barrys into one slot.
+    if (ScdStoryPending((unsigned short*)rdt->initialization_scd)) {
+        dbg_printf("[cluster] %u:%02X has a scene waiting: entered by its own load\n", f.stage + 1, f.room);
+        return false;
+    }
     // this room's state, built from nothing
     g_RdtPointer = rdt;
     g_stageId = (unsigned char)f.stage; g_roomId = (unsigned char)f.room;
@@ -311,11 +319,16 @@ bool RoomCluster_SwitchPlayer(unsigned int stage, unsigned int room, unsigned in
     for (int s = 0; s < 2; ++s)
         if (s_slots[s].used && !s_slots[s].player && s_slots[s].stage == stage - 1 && s_slots[s].room == room && s_slots[s].variant == variant) q = s;
     if (q < 0) return false;
+    if (ScdStoryPending((unsigned short*)s_slots[q].context.initScd)) {
+        dbg_printf("[cluster] %u:%02X now has a scene waiting: not crossed in place\n", stage, room);
+        return false;
+    }
     RoomSlot& p = s_slots[s_player];
     RoomSlot& n = s_slots[q];
     const int shift = (int)lroundf(dy);
     for (int i = 0; i < 30; ++i) if (g_EnemiesList[i].status_flags & 1) ShiftEntity(&g_EnemiesList[i], shift);
     ShiftPlayer(shift);
+    ModernFx::ShiftWorld((float)shift);   // blood, casings, fire and pending pools follow the frame
     Capture(p.context); p.player = false;
     g_AttractMode_RoomCameraId = (unsigned char)p.room;
     Install(n.context); n.player = true; s_player = q;

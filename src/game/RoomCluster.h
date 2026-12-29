@@ -25,3 +25,6 @@ extern int g_scdEnemyBase;
 // RoomEvents: a foreign room's init script only builds state (no cuts,
 // sounds, events, warps or player tests).
 extern bool g_scdQuiet;
+// RoomEvents: true when a room's init script, run now, would start a scene or
+// change saved flags. Such a room is entered by a real load, never in place.
+bool ScdStoryPending(unsigned short* initScd);

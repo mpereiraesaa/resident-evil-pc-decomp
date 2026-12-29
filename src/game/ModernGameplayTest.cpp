@@ -88,8 +88,8 @@ void ModernGameplayTest_Update(void) {
         return;
     }
     FILE* f=fopen(path,"r");if (!f) return;
-    int sequence,stage,room;char op[32];float a=0,b=0,c=0,d=0;
-    int fields=fscanf(f,"%d %d %x %31s %f %f %f %f",&sequence,&stage,&room,op,&a,&b,&c,&d);fclose(f);
+    int sequence,stage,room;char op[32];float a=0,b=0,c=0,d=0,e=0;
+    int fields=fscanf(f,"%d %d %x %31s %f %f %f %f %f",&sequence,&stage,&room,op,&a,&b,&c,&d,&e);fclose(f);
     if (fields<4 || sequence<=last || (stage!=-1 && (stage!=g_stageId+1 || room!=g_roomId))) return;
     if (g_playerEntity.animationId==8 && strcmp(op,"control") && strcmp(op,"inspect") && strcmp(op,"capture")) return;
     last=sequence;
@@ -170,7 +170,10 @@ void ModernGameplayTest_Update(void) {
         // Port-only observation: frame the whole body after normal movement.
         // Offsets are relative to the current actor; never move or re-pose it.
         const int* t=g_playerEntity.scaMatrixData.localMatrix.t;
-        ModernCamera_SetQaLook(true,t[0]+a,t[1]+b,t[2]+c,d,.35f);
+        // An optional fifth field is the pitch (radians, positive looks
+        // down), to replay a bug report's modern camera exactly.
+        const float pitch=(fields>=9 && std::isfinite(e) && e>=-1.2f && e<=1.2f)?e:.35f;
+        ModernCamera_SetQaLook(true,t[0]+a,t[1]+b,t[2]+c,d,pitch);
     } else if (!strcmp(op,"contact-end")) {
         ModernCamera_SetQaLook(false,0,0,0,0,0);
     } else if (!strcmp(op,"fixed-view") && fields>=5 && g_RdtPointer &&
@@ -211,14 +214,18 @@ void ModernGameplayTest_Update(void) {
             const int* jt=e.jointsStructs[joint].world.t;
             const int* pt=g_playerEntity.scaMatrixData.localMatrix.t;
             float from[3]={(float)pt[0],(float)pt[1]-1350.0f,(float)pt[2]};
+            const bool lethal=(fields>=8 && d==1);   // before the direction below shadows the operand
             HitShot shot={};
             shot.valid=true;shot.precise=true;shot.joint=joint;
             float d[3]={jt[0]-from[0],jt[1]-from[1],jt[2]-from[2]};
             float len=std::sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
             for (int k=0;k<3;++k) {shot.dir[k]=d[k]/(len>1?len:1);shot.point[k]=jt[k]-shot.dir[k]*60.0f;}
             shot.distance=len;
+            // A fourth field of 1 makes it lethal: the death branch (pool,
+            // fall) runs as after a killing shot. Fixture only.
+            if (lethal) e.health=-1;
             HitReaction_Impact(&e,(unsigned int)c,shot,false,false);
-            dbg_printf("[gameplay-test] hit enemy=%d joint=%d weapon=%d at=(%d,%d,%d)\n",index,joint,(int)c,jt[0],jt[1],jt[2]);
+            dbg_printf("[gameplay-test] hit enemy=%d joint=%d weapon=%d at=(%d,%d,%d) lethal=%d\n",index,joint,(int)c,jt[0],jt[1],jt[2],lethal?1:0);
         }
     } else if (!strcmp(op,"fx") && fields>=8) {
         // Port-only effect fixture: kind a at (forward b, height c, right d)

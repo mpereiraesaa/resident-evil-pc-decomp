@@ -9,6 +9,7 @@
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "TmdRenderer.h"
+extern bool Room3D_ModernLightingActive();   // Room3D.cpp
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -804,6 +805,13 @@ int AddFadePoly(unsigned short alpha, int transZ, int sortZ, int tpage,
         r = (float)(rgb[0] < 0x80 ? rgb[0] : 256 - rgb[0]) * 0.00390625f;
         g = (float)(rgb[1] < 0x80 ? rgb[1] : 256 - rgb[1]) * 0.00390625f;
         b = (float)(rgb[2] < 0x80 ? rgb[2] : 256 - rgb[2]) * 0.00390625f;
+        // Port-only: the pool is unlit, which a bright picture hid. On the
+        // darker lit floor of a 3D room it would glow (the giant spider's).
+        const float most = std::max(r, std::max(g, b));
+        if (Room3D_ModernLightingActive() && most > 0.2f) {
+            const float dim = 0.2f / most;
+            r *= dim; g *= dim; b *= dim;
+        }
     }
 
     static const int quadIdx[2][4] = { { 0, 1, 2, 3 }, { 0, 3, 4, 4 } };

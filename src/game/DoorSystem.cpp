@@ -1539,6 +1539,9 @@ void room_transition_load(void)
     g_playerEntity.position.z = (short)uz;
     // Port addition: regenerated stair meshes can have different landings.
     if (walkableStair) ModernStairs_ApplyArrival();
+    const int walked[3] = { g_playerEntity.scaMatrixData.localMatrix.t[0],
+                            g_playerEntity.scaMatrixData.localMatrix.t[1],
+                            g_playerEntity.scaMatrixData.localMatrix.t[2] };
 
     // 0x004814f9: load the destination room.
     //
@@ -1593,6 +1596,28 @@ void room_transition_load(void)
         Task_sleep(1);
     }
     phase(2);
+
+    // Port addition: a scene the room's init script just started was written
+    // for the door's own arrival (Barry meets Jill at the foot of the stairs).
+    // From where the walked flight crossed, its walk targets are out of reach
+    // and it never ends. Its cut covers the step to that arrival.
+    if (walkableStair && (flags & 0x80) == 0) {
+        bool scene = false;
+        for (int i = 0; i < 8; ++i) if (g_ScdEventTable[i].active) scene = true;
+        const int* t = g_playerEntity.scaMatrixData.localMatrix.t;
+        if (scene && t[0] == walked[0] && t[1] == walked[1] && t[2] == walked[2]) {
+            g_playerEntity.scaMatrixData.localMatrix.t[0] = (int)(unsigned int)ux;
+            g_playerEntity.scaMatrixData.localMatrix.t[1] = (int)sy;
+            g_playerEntity.scaMatrixData.localMatrix.t[2] = (int)(unsigned int)uz;
+            g_playerEntity.position.x = (short)ux;
+            g_playerEntity.position.y = sy;
+            g_playerEntity.position.z = (short)uz;
+            g_playerEntity.posY = (unsigned short)sy;
+            g_playerEntity.directionAngle = *(short*)(record + 0x14);
+            ModernStairs_ApplyRoomArrival();
+            dbg_printf("[roomtrans] a scene starts here: the door's own arrival is used\n");
+        }
+    }
 
     // 0x0048156c: put the newly loaded room on screen. The camera-only branch has no
     // new data to build, so it re-runs the zone test instead.

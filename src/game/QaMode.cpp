@@ -34,6 +34,7 @@
 // qa-s<stage>-r<room>-w<NN>-v<view>.ppm (view f = fixed camera); the log
 // carries "[qa] ..." lines and ends with "[qa] done".
 #include "../Globals.h"
+#include "PlayBot.h"
 #include "../DebugPrint.h"
 #include "BioCard.h"
 #include <cmath>
@@ -329,6 +330,7 @@ bool QaMode_NoEvents(void) { return QaEnabled(); }
 bool QaMode_Turbo(void)
 {
     static const char* value = std::getenv("RE1_QA_TURBO");
+    if (PlayBot_Turbo()) return true;   // tools/play_session.py asked for it
     return QaEnabled() && s_turbo && s_phase != kDone && (value == NULL || value[0] != '0');
 }
 

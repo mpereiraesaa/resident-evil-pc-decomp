@@ -819,7 +819,7 @@ void LoadSaveGameState(int mode, int flags, int useInkRibbon, int sfxBank, int c
     int anim_counter = 0;               // reveal length counter
     int anim_timer = 5;                 // reveal pause between steps
 
-    char saveBuffer[SAVE_FILE_SIZE + 8];    // slot-scan / load buffer
+    char saveBuffer[SAVE_FILE_SIZE + 64];   // slot-scan / load buffer (a quick save is a little longer)
     char fileBuffer[SAVE_FILE_SIZE + 8];    // save-assembly buffer
     char displayStr[64];                    // save-animation reveal string (57 bytes USA / 31 JPN)
     char animBuf[64];                       // reveal buffer (terminated at anim_counter)

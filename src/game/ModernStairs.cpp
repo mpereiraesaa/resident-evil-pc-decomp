@@ -53,6 +53,7 @@ bool s_transitionAccepted=false;
 bool s_afterSeam=false; // the next room profile loads right after a walked seam
 Vec3 s_previousPosition={0,0,0};
 bool s_previousValid=false;
+int s_scriptFloorShift=0; // the room's floor against the height its script was written for
 bool Enabled() { return ModernCamera_Active() && !ModernCamera_Cutscene(); }
 // Port-only. The destination owns the flight: a room's portals sit at both
 // ends of its stairs and fire only when crossed towards the destination,
@@ -92,7 +93,7 @@ void Load() {
     int variant=(g_main_state_flags&MSF_CHAR_VARIANT)?1:0;
     int key=(g_stageId<<16)|(g_roomId<<8)|variant;
     if (key==s_roomKey) return;
-    s_roomKey=key;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_destinations.clear();s_prefetchTick=0;s_previousValid=false;
+    s_roomKey=key;s_scriptFloorShift=0;s_ramps.clear();s_portals.clear();s_arrivals.clear();s_destinations.clear();s_prefetchTick=0;s_previousValid=false;
     // A door entry settles for a second before a crossing can trigger. After
     // a walked seam the player stands on the home side of the destination's
     // matching portal and may turn straight back; that must cross again.
@@ -473,6 +474,7 @@ bool ModernStairs_BeginTransition(const unsigned char* record) {
     s_transitionAccepted=true;
     return true;
 }
+int ModernStairs_ScriptFloorShift(void) { return s_scriptFloorShift; }
 void ModernStairs_ApplyArrival(void) {
     if (!s_hasPendingArrival) return;
     s_hasPendingArrival=false;
@@ -498,6 +500,19 @@ void ModernStairs_ApplyRoomArrival(void) {
     t[1]=(int)std::lround(y);
     g_playerEntity.position.y=(short)t[1];
     g_playerEntity.posY=(unsigned short)(short)t[1];
+    // The room's script speaks of the original storey too: whoever it stood on
+    // the arrival's level (Barry on the gallery of 2:03) moves with it, and so
+    // do its look-at points (ModernStairs_ScriptFloorShift).
+    if (std::abs(t[1]-oldY)>1000) {
+        s_scriptFloorShift=t[1]-oldY;
+        for (int i=0;i<16;++i) {
+            Entity& e=g_EnemiesList[i];
+            int& level=e.scaMatrixData.localMatrix.t[1];
+            if (!(e.status_flags&1) || std::abs(level-oldY)>50) continue;
+            level+=s_scriptFloorShift;
+            e.position.y=(short)level;
+        }
+    }
     if (oldY!=t[1]) dbg_printf("[modern-stairs] door arrival floor y=%d -> %d x=%d z=%d\n",oldY,t[1],t[0],t[2]);
 }
 void ModernStairs_Update(void) {
@@ -507,9 +522,12 @@ void ModernStairs_Update(void) {
     Vec3 pos={(float)g_playerEntity.scaMatrixData.localMatrix.t[0],(float)g_playerEntity.scaMatrixData.localMatrix.t[1],(float)g_playerEntity.scaMatrixData.localMatrix.t[2]};
     Vec3 previous=s_previousPosition;bool hadPrevious=s_previousValid;
     s_previousPosition=pos;s_previousValid=true;
-    if (s_cooldown>0) {--s_cooldown;return;}
-    // Do not transition merely by standing at an arrival; require movement.
-    if (!(g_PlayerDpadHeld&0xf)) return;
+    if (s_cooldown>0) {
+        // A plane stepped through meanwhile still counts once the wait is over.
+        if (hadPrevious) s_previousPosition=previous;
+        --s_cooldown;return;
+    }
+    const bool steering=(g_PlayerDpadHeld&0xf)!=0;
     for (const Portal& p:s_portals) {
         if (p.directional) {
             // Stepping through the plane towards the destination, within the
@@ -519,8 +537,15 @@ void ModernStairs_Update(void) {
             const Vec3 d=pos-p.position;
             if (!hadPrevious || std::fabs(Dot(d,side))>p.lateral || std::fabs(d.y)>650) continue;
             const float now=Dot(d,p.exit),before=Dot(previous-p.position,p.exit);
-            if (now<0 || now>p.radius || now<=before+0.1f) continue;
+            // A running step is longer than the trigger is deep, and the stride
+            // carries on after the stick is let go: going through the plane is
+            // what counts. Missing it strands the player on a storey whose
+            // doors belong to the other room.
+            const bool through=before<0 && now>=0 && now<=1200;
+            if (!through && (!steering || now<0 || now>p.radius || now<=before+0.1f)) continue;
         } else {
+            // Do not transition merely by standing at an arrival; require movement.
+            if (!steering) continue;
             float distance=PortalDistance(p,pos);
             if (distance>p.radius) continue;
             // Turning or walking away inside the trigger must not change rooms.
@@ -552,15 +577,29 @@ void ModernStairs_Update(void) {
         if (s_hasPendingArrival && s_pendingArrival.relative) {
             const Destination* destination=NULL;
             for (const Destination& d:s_destinations) if (d.slot==p.slot) destination=&d;
-            if (destination && RoomCluster_SwitchPlayer(destination->stage,destination->room,destination->variant,s_pendingArrival.position.y-pos.y)) {
-                s_entering=false;s_transitionRecord=NULL;s_hasPendingArrival=false;
-                s_afterSeam=true;s_roomKey=-1;
-                Load();
-                ModernCamera_ContinueSharedModel();
-                ModernCamera_Update();
-                dbg_printf("[modern-stairs] seamless arrival (cluster) stage=%u room=%02X position=(%d,%d,%d)\n",g_stageId+1,g_roomId,
-                    g_playerEntity.scaMatrixData.localMatrix.t[0],g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2]);
-                return;
+            if (destination) {
+                // Hold presentation like the door seam below: the room's
+                // camera setup installs its fixed camera and masks the
+                // screen while it replaces textures; no frame of that may
+                // show, and the incoming screen gate is restored after.
+                s_transitionAccepted=true;
+                const int screenReady=g_ScreenAccessReady;
+                const int screenCountdown=g_ScreenAccessCountdown;
+                const bool crossed=RoomCluster_SwitchPlayer(destination->stage,destination->room,destination->variant,s_pendingArrival.position.y-pos.y);
+                if (crossed) {
+                    s_entering=false;s_hasPendingArrival=false;
+                    s_afterSeam=true;s_roomKey=-1;
+                    Load();
+                    ModernCamera_ContinueSharedModel();
+                    ModernCamera_Update(); // No intervening frame from the authored fixed camera.
+                    g_ScreenAccessReady=screenReady;
+                    g_ScreenAccessCountdown=screenCountdown;
+                    s_transitionRecord=NULL;s_transitionAccepted=false;
+                    dbg_printf("[modern-stairs] seamless arrival (cluster) stage=%u room=%02X position=(%d,%d,%d)\n",g_stageId+1,g_roomId,
+                        g_playerEntity.scaMatrixData.localMatrix.t[0],g_playerEntity.scaMatrixData.localMatrix.t[1],g_playerEntity.scaMatrixData.localMatrix.t[2]);
+                    return;
+                }
+                s_transitionAccepted=false;
             }
         }
         door_try_enter(entry); // original lock checks and room lifecycle
@@ -574,7 +613,11 @@ void ModernStairs_Update(void) {
             g_openMenuFlag=0;
             const auto loadStart=std::chrono::steady_clock::now();
             Room3D_PreserveStairTextures(true);
+            // room_set leaves the event scripts paused (bit 0x80); an ordinary
+            // door gets the flags back when game_loop closes its menu state.
+            const WORD messageFlags=g_message_flags;
             room_transition_load();
+            g_message_flags=(WORD)(messageFlags|0x200);
             const auto roomReady=std::chrono::steady_clock::now();
             ENTITY=(Entity*)&g_playerEntity;
             if (s_pendingArrival.relative) ModernCamera_ContinueSharedModel();

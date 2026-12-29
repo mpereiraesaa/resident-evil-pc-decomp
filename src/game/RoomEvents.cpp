@@ -1,6 +1,7 @@
 // RoomEvents.cpp - SCD room event system (decompiled from Ghidra)
 // Implements room_events_check and all direct dependencies.
 #include "../Globals.h"
+#include "ModernStairs.h"
 #include "RoomCluster.h"
 #include "../DebugPrint.h"
 #include "dc/Items.h"    // lockpick item id the DC moved to 0x0D
@@ -136,10 +137,47 @@ static bool ScdQuietKeeps(unsigned char op)
         return false;
     }
 }
+// Port-only dry run (ScdStoryPending): only the branches and the tests run;
+// everything else is skipped, noting whether it would have moved the story.
+static bool s_dryRun = false, s_dryStory = false;
+
+// Would this bit_op change a flag that is saved with the game?
+static bool ScdBitOpChangesSave(const unsigned char* args)
+{
+    const unsigned int* bank;
+    switch (args[0]) {
+    case 0: bank = (const unsigned int*)&g_ScenarioFlags; break;
+    case 1: bank = (const unsigned int*)&g_ScenarioFlags2; break;
+    case 2: bank = (const unsigned int*)g_LocksFlags; break;
+    case 3: bank = (const unsigned int*)g_EnemiesFlags; break;
+    case 7: bank = (const unsigned int*)&g_roomItemsFlags; break;
+    default: return false;
+    }
+    const bool set = (bank[args[1] >> 5] & (0x80000000u >> (args[1] & 0x1f))) != 0;
+    return args[2] == 0 ? !set : args[2] == 1 ? set : args[2] == 2;
+}
+
+static bool ScdIsFlowOrTest(unsigned char op)
+{
+    switch (op) {
+    case 0x00: case 0x01: case 0x02: case 0x03: case 0x04: case 0x06: case 0x07:
+    case 0x10: case 0x11: case 0x1a: case 0x1d: case 0x22: case 0x50:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static int scd_dispatch(const char* site)
 {
     typedef int (*ScdCmdFunc)(void);
     unsigned char op = *g_ScdOpcodes;
+    if (s_dryRun && op < sizeof(kScdQuietWidth) && !ScdIsFlowOrTest(op)) {
+        if (op == 0x14 || (op == 0x05 && ScdBitOpChangesSave(g_ScdOpcodes + 1))) s_dryStory = true;
+        g_ScdOpcodes += 1u + kScdQuietWidth[op];
+        // the tests on the player and on objects read as false
+        return (op == 0x36 || op == 0x38 || op == 0x39 || op == 0x3c || op == 0x3f) ? 0 : 1;
+    }
     if (g_scdQuiet && op < sizeof(kScdQuietWidth) && !ScdQuietKeeps(op)) {
         g_ScdOpcodes += 1u + kScdQuietWidth[op];
         // a skipped test on the player reads as false
@@ -184,6 +222,17 @@ void run_command_functions(unsigned short* scd_opcodes)
         blockSize = *scd_opcodes;
     }
     g_ScdOpcodes = (unsigned char*)scd_opcodes;
+}
+
+// Port-only (RoomCluster.cpp): would entering a room by this init script now
+// start a scene or write story progress? Nothing is changed.
+bool ScdStoryPending(unsigned short* initScd)
+{
+    s_dryRun = true;
+    s_dryStory = false;
+    run_command_functions(initScd);
+    s_dryRun = false;
+    return s_dryStory;
 }
 
 // ============================================================================
@@ -431,7 +480,8 @@ static int scd_event_state1_anim(void)
                     // Position mode: set scd_pos_x/y/z
                     if ((ent->lookAtFlags & 0x20) == 0) {
                         ent->scd_pos_x = (int)(short)*(opcodes + 1);
-                        ent->scd_pos_y = (int)(short)opcodes[2];
+                        // Port addition: a rebuilt gallery's floor may lie at another height.
+                        ent->scd_pos_y = (int)(short)opcodes[2] + ModernStairs_ScriptFloorShift();
                     } else {
                         int x = (int)(short)*(opcodes + 1);
                         if (x < 0) x += 0x1000;

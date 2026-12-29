@@ -19,3 +19,11 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door);
 
 // The X of a point in a room after its layout's stretch (identity if none).
 int ModernLayout_StretchX(unsigned int fileStage, unsigned int room, unsigned int variant, int x);
+
+// The camera a `cut` rule selects at this floor point, or -1. The free camera
+// sees round corners before the fixed one cuts, and room scripts start scenes
+// on that cut: a rule moves it to where the scene first comes into view.
+int ModernLayout_CutCamera(int x, int z);
+// The framing a `shot` rule gives this fixed camera in a scripted scene, for a
+// close-up whose art was not drawn to the room's scale. False without a rule.
+bool ModernLayout_Shot(int camera, float from[3], float to[3]);

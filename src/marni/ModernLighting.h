@@ -6,12 +6,46 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace ModernLight
 {
+// Runs body(0..count-1) in blocks on `workers` threads (1: on the caller's,
+// starting none). A body returning false stops the loop; so does an exception,
+// which is rethrown here. True when every index ran.
+template <class Body> bool parallelFor(size_t count, unsigned int workers, size_t block, const Body& body)
+{
+    std::atomic<size_t> next(0);
+    std::atomic<bool> stop(false);
+    auto run = [&]() {
+        for (;;)
+        {
+            const size_t first = next.fetch_add(block);
+            if (first >= count) return;
+            for (size_t i = first; i < std::min(count, first + block); ++i)
+            {
+                if (stop.load(std::memory_order_relaxed)) return;
+                if (!body(i)) { stop = true; return; }
+            }
+        }
+    };
+    if (workers <= 1) { run(); return !stop; }
+    std::exception_ptr error;
+    std::atomic<bool> failed(false);
+    std::vector<std::thread> threads;
+    for (unsigned int w = 0; w < workers; ++w)
+        threads.emplace_back([&]() {
+            try { run(); }
+            catch (...) { stop = true; if (!failed.exchange(true)) error = std::current_exception(); }
+        });
+    for (std::thread& t : threads) t.join();
+    if (error) std::rethrow_exception(error);
+    return !stop;
+}
 constexpr int MaxLights = 64, MaxActors = 8, ShadowSize = 128;
 struct V
 {
@@ -399,18 +433,18 @@ class Scene
             return V(-u, v, -1).unit();
         }
     }
-    std::vector<unsigned char> shadowAtlas(const std::atomic<unsigned int>* generation=nullptr,unsigned int ticket=0) const
+    std::vector<unsigned char> shadowAtlas(const std::atomic<unsigned int>* generation=nullptr,unsigned int ticket=0,unsigned int workers=1) const
     {
         int w = 6 * ShadowSize, h = MaxLights * ShadowSize;
         std::vector<unsigned char> pixels(w * h * 4, 255);
-        for (int l = 0; l < (int)frame.effects[2]; ++l)
+        // One job per row of a cube face: each writes only its own pixels.
+        const bool complete = parallelFor((size_t)frame.effects[2] * 6 * ShadowSize, workers, 8, [&](size_t row)
         {
-            if (frame.shape[l][3] < -.5f) continue;
-            for (int f = 0; f < 6; ++f)
-                for (int y = 0; y < ShadowSize; ++y)
+            const int l = (int)(row / (6 * ShadowSize)), f = (int)(row / ShadowSize) % 6, y = (int)(row % ShadowSize);
+            if (frame.shape[l][3] < -.5f) return true;
                     for (int x = 0; x < ShadowSize; ++x)
                     {
-                        if(x==0 && generation && generation->load(std::memory_order_relaxed)!=ticket)return {};
+                        if(x==0 && generation && generation->load(std::memory_order_relaxed)!=ticket)return false;
                         V dir = cubeDirection(f, 2 * (x + .5f) / ShadowSize - 1,
                                               2 * (y + .5f) / ShadowSize - 1);
                         float r = frame.pos[l][3];
@@ -424,7 +458,9 @@ class Scene
                         pixels[i + 2] = 0;
                         pixels[i + 3] = 255;
                     }
-        }
+            return true;
+        });
+        if (!complete) return {};
         return pixels;
     }
     float ao(V p, V n) const

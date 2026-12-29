@@ -82,6 +82,7 @@ set(RE1_SOURCES
     src/game/Rendering.cpp
     src/game/Room.cpp
     src/game/ModernCamera.cpp
+    src/game/PlayBot.cpp
     src/game/QaMode.cpp
     src/game/QaReport.cpp
     src/game/Profile.cpp

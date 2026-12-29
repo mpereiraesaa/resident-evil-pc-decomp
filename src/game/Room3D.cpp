@@ -146,6 +146,56 @@ unsigned int s_shadedCameras = 0;
 // the save room's item box lid, drawn by the game as a low-poly tray that
 // pokes through the mesh's own lidded box.
 unsigned int s_hiddenObjectModels = 0;
+// A surface with two heights ("level MATERIAL DY BIT" in the .cameras
+// sidecar): it sinks by DY from its built place, gliding, once scenario flag
+// BIT is set, and rises again when the flag clears (the reservoir's water, which the
+// original draws as a different flat model for every fixed camera).
+struct SurfaceLevel { char material[64]; float drop; int bit; };
+struct LiveLevel { int material; float drop, offset; int bit; };
+// BIT also names the other flag bank (+128, g_ScenarioFlags2) and the other
+// sense (+256: down until the flag is set, the floor of ROOM3070's turning tunnel).
+// With +512 it goes at once, and a moving thing of the room decides where the
+// script's own flag comes too late for a free camera: 1 down, 0 up, -1 ask the
+// flag.
+int RoomLevelCue()
+{
+    if (g_stageId == STAGE_LABORATORY && g_roomId == 0x0A) {
+        // ROOM50A0's picture: its runes read as words under the blue light
+        // (the script shows close-up 7 instead of 3 on this same bit).
+        return Flg_ck((int)g_SysFlags, 25) != 0;
+    }
+    if (g_stageId != STAGE_COURTYARD || g_RdtPointer == NULL) return -1;
+    const auto object = [](int i) {
+        return i < g_RdtPointer->omodel_slot_count ? (const unsigned char*)g_omodel_table[i] : NULL;
+    };
+    if (g_roomId == 0x0B) {
+        // ROOM30B0's end wall: gone once the stone has rolled through it (the
+        // flag waits for the stone to stop, far behind the wall).
+        const unsigned char* stone = object(0);
+        return stone != NULL && (stone[0] & 1) && *(const int*)(stone + 0x34) >= 23000 ? 1 : -1;
+    }
+    if (g_roomId == 0x0F) {
+        // ROOM30F0's walk through the turning drum: there while the drum
+        // stands still and its blocking object 6 is intangible.
+        const unsigned char* drum = object(1);
+        const unsigned char* block = object(6);
+        if (drum == NULL || block == NULL) return -1;
+        const int turn = *(const short*)(drum + 0x72) & 1023;
+        return (block[0] & 2) != 0 && turn == 0 ? 0 : 1;
+    }
+    return -1;
+}
+bool LevelDown(int bit)
+{
+    if ((bit & 512) != 0) {
+        const int cue = RoomLevelCue();
+        if (cue >= 0) return cue != 0;
+    }
+    const bool set = Flg_ck((int)((bit & 128) ? g_ScenarioFlags2 : g_ScenarioFlags), (unsigned int)(bit & 127)) != 0;
+    return set != ((bit & 256) != 0);
+}
+std::vector<LiveLevel> s_levels;
+std::chrono::steady_clock::time_point s_levelClock;
 // Per-camera offset of the camera its background was rendered from ("artcam
 // C dx dy dz" in the .cameras sidecar): a few rooms' art was drawn from a
 // camera that is not quite the RDT's (ROOM2030's from 3000 units lower), so
@@ -211,6 +261,7 @@ struct MeshView {
     int indices;
     std::vector<MarniMeshDraw> draws;
     std::vector<TransparentDraw> transparent;
+    std::vector<std::pair<int, MarniMeshDraw>> levels;   // s_levels index and its draws
 };
 int s_meshVertices = 0;
 // Port-only modern scene data; ordinary owned state, outside original wipe block.
@@ -449,7 +500,7 @@ struct RoomArt {
 
 void LoadCameraVisibility(const std::string& objPath,
                           std::vector<CameraVisibility>* groups,
-                          RoomArt* art)
+                          RoomArt* art, std::vector<SurfaceLevel>* levels)
 {
     unsigned int* const backdropCameras = &art->backdropCameras;
     const std::string path = objPath.substr(0, objPath.size() - 4) + ".cameras";
@@ -499,6 +550,20 @@ void LoadCameraVisibility(const std::string& objPath,
             ParseFloatToken(indexToken, &index) &&
             index >= 0.0f && index < 32.0f && index == floorf(index)) {
             art->hiddenObjectModels |= 1u << (unsigned int)index;
+            continue;
+        }
+        if (TokenEquals(command, "level")) {
+            TextToken bitToken;
+            float bit;
+            SurfaceLevel level = {};
+            if (NextToken(line, &tokenOffset, &indexToken) && NextToken(line, &tokenOffset, &dyToken) &&
+                NextToken(line, &tokenOffset, &bitToken) && indexToken.size < sizeof(level.material) &&
+                ParseFloatToken(dyToken, &level.drop) && ParseFloatToken(bitToken, &bit) &&
+                bit >= 0.0f && bit < 1024.0f && bit == floorf(bit) && levels->size() < 8) {
+                memcpy(level.material, indexToken.data, indexToken.size);
+                level.bit = (int)bit;
+                levels->push_back(level);
+            }
             continue;
         }
         if (TokenEquals(command, "backdrop") &&
@@ -769,6 +834,7 @@ struct RoomParse {
     std::vector<Material> materials;
     std::vector<DoorBox> doorBoxes;
     RoomArt art;
+    std::vector<SurfaceLevel> levels;
     bool hasProjection=false;
     size_t projectionFaces=0, faceIndex=0;
     std::vector<MaterialTint> tints;
@@ -1583,6 +1649,10 @@ bool WritePackedRoom(const char* path, const RoomParse& room, const ModernLight:
         w.u32((unsigned int)bake->atlas.size());
         w.block(bake->atlas.data(), stored);
     }
+    if (!room.levels.empty()) {   // optional tail: most rooms have none
+        w.u32((unsigned int)room.levels.size());
+        w.raw(room.levels.data(), room.levels.size() * sizeof(SurfaceLevel));
+    }
     FILE* f = fopen(path, "wb");
     if (!f) return false;
     const bool ok = fwrite(w.bytes.data(), 1, w.bytes.size(), f) == w.bytes.size();
@@ -1618,6 +1688,9 @@ bool ReadPackedRoom(const char* path, RoomParse* out)
         m.name[sizeof(m.name) - 1] = 0; m.diffuseMap[sizeof(m.diffuseMap) - 1] = 0;
         m.r = r.f32(); m.g = r.f32(); m.b = r.f32(); m.opacity = r.f32(); m.sampler = (MarniSampler)r.u32();
         for (int k = 0; k < 4; ++k) m.surface[k] = r.f32();
+        // Old painted doors are flat leaves: at polished wood's gloss one lamp
+        // reads as a grey smear across the whole leaf.
+        if (strstr(m.name, "door") && m.surface[0] < 0.7f) m.surface[0] = 0.7f;
         m.hasDiffuseColor = r.u32() != 0; m.used = r.u32() != 0; m.texture = MARNI_NULL_HANDLE;
     }
     const unsigned int triangles = r.u32();
@@ -1655,6 +1728,13 @@ bool ReadPackedRoom(const char* path, RoomParse* out)
         bake->cached = true;
         out->bake = std::move(bake);
     }
+    if (r.ok && r.left > 0) {
+        const unsigned int levels = r.u32();
+        if (!r.ok || levels > 8) return false;
+        out->levels.resize(levels);
+        r.take(out->levels.data(), levels * sizeof(SurfaceLevel));
+        for (SurfaceLevel& level : out->levels) level.material[sizeof(level.material) - 1] = 0;
+    }
     if (!r.ok) return false;
     out->packed = true;
     return true;
@@ -1680,25 +1760,70 @@ void StretchRoomHeight(RoomParse* out, float scale)
     BuildRayGrid(floors, &grid);
     float lowest = -1e9f;   // the room's lowest floor (largest y; -Y is up)
     for (const Triangle& t : floors) for (int k = 0; k < 3; ++k) lowest = std::fmax(lowest, t.v[k].y);
+    // The room's storey levels: distinct walk-surface heights (300 apart).
+    // A point with no walk surface near it in plan (a door or a painting in
+    // a perimeter wall, a rail beside a flight) measures from the storey
+    // level nearest below it, never from the lowest floor: that put the
+    // gallery's doors, pictures and balustrade a storey too high.
+    std::vector<float> levels;
+    {
+        std::vector<float> heights;
+        for (const Triangle& t : floors) for (int k = 0; k < 3; ++k) heights.push_back(t.v[k].y);
+        std::sort(heights.begin(), heights.end());
+        for (size_t i = 0; i < heights.size(); ++i)
+            if (levels.empty() || heights[i] - levels.back() > 300.0f) levels.push_back(heights[i]);
+    }
+    const float kReach = 350.0f;   // a wall-mounted point sits this far outside the floor it belongs to
+    auto nearTriangle = [](const Triangle& t, float x, float z, float reach, float* fy) {
+        const Vertex& a = t.v[0]; const Vertex& b = t.v[1]; const Vertex& d = t.v[2];
+        const float den = (b.z - d.z) * (a.x - d.x) + (d.x - b.x) * (a.z - d.z);
+        if (fabsf(den) < 1e-6f) return false;
+        float wa = ((b.z - d.z) * (x - d.x) + (d.x - b.x) * (z - d.z)) / den;
+        float wb = ((d.z - a.z) * (x - d.x) + (a.x - d.x) * (z - d.z)) / den;
+        float wc = 1.0f - wa - wb;
+        if (wa < 0.0f || wb < 0.0f || wc < 0.0f) {
+            // outside: the closest point on the triangle's edges, within reach
+            float best = 1e30f; float bx = x, bz = z;
+            const Vertex* e[3][2] = { { &a, &b }, { &b, &d }, { &d, &a } };
+            for (int i = 0; i < 3; ++i) {
+                const float ex = e[i][1]->x - e[i][0]->x, ez = e[i][1]->z - e[i][0]->z;
+                const float l2 = ex * ex + ez * ez;
+                float s = l2 > 1e-6f ? ((x - e[i][0]->x) * ex + (z - e[i][0]->z) * ez) / l2 : 0.0f;
+                s = s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
+                const float px = e[i][0]->x + ex * s, pz = e[i][0]->z + ez * s;
+                const float d2 = (px - x) * (px - x) + (pz - z) * (pz - z);
+                if (d2 < best) { best = d2; bx = px; bz = pz; }
+            }
+            if (best > reach * reach) return false;
+            wa = ((b.z - d.z) * (bx - d.x) + (d.x - b.x) * (bz - d.z)) / den;
+            wb = ((d.z - a.z) * (bx - d.x) + (a.x - d.x) * (bz - d.z)) / den;
+            wc = 1.0f - wa - wb;
+        }
+        *fy = wa * a.y + wb * b.y + wc * d.y;
+        return true;
+    };
     auto floorsAt = [&](float x, float z, float y, float* below, float* above) {
         *below = lowest; *above = -1e9f;
         bool found = false;
-        if (grid.items.empty()) return;
-        const int cx = (int)floorf((x - grid.minX) / grid.cell), cz = (int)floorf((z - grid.minZ) / grid.cell);
-        if (cx < 0 || cz < 0 || cx >= grid.nx || cz >= grid.nz) return;
-        const int c = cz * grid.nx + cx;
-        for (unsigned int k = grid.start[c]; k < grid.start[c + 1]; ++k) {
-            const Triangle& t = floors[grid.items[k]];
-            const Vertex& a = t.v[0]; const Vertex& b = t.v[1]; const Vertex& d = t.v[2];
-            const float den = (b.z - d.z) * (a.x - d.x) + (d.x - b.x) * (a.z - d.z);
-            if (fabsf(den) < 1e-6f) continue;
-            const float wa = ((b.z - d.z) * (x - d.x) + (d.x - b.x) * (z - d.z)) / den;
-            const float wb = ((d.z - a.z) * (x - d.x) + (a.x - d.x) * (z - d.z)) / den;
-            if (wa < -0.001f || wb < -0.001f || wa + wb > 1.001f) continue;
-            const float fy = wa * a.y + wb * b.y + (1 - wa - wb) * d.y;
-            if (fy >= y - 60.0f) { if (!found || fy < *below) { *below = fy; found = true; } }
-            else if (fy > *above) *above = fy;
+        if (!grid.items.empty()) {
+            const int cx = (int)floorf((x - grid.minX) / grid.cell), cz = (int)floorf((z - grid.minZ) / grid.cell);
+            for (int dz = -1; dz <= 1; ++dz) for (int dx = -1; dx <= 1; ++dx) {
+                const int ix = cx + dx, iz = cz + dz;
+                if (ix < 0 || iz < 0 || ix >= grid.nx || iz >= grid.nz) continue;
+                const int c = iz * grid.nx + ix;
+                for (unsigned int k = grid.start[c]; k < grid.start[c + 1]; ++k) {
+                    const Triangle& t = floors[grid.items[k]];
+                    float fy;
+                    if (!nearTriangle(t, x, z, kReach, &fy)) continue;
+                    if (fy >= y - 60.0f) { if (!found || fy < *below) { *below = fy; found = true; } }
+                    else if (fy > *above) *above = fy;
+                }
+            }
         }
+        if (found) return;
+        // no floor near in plan: the storey level nearest below
+        for (size_t i = 0; i < levels.size(); ++i)
+            if (levels[i] >= y - 60.0f) { *below = levels[i]; break; }   // levels ascend in y (top storey first)
     };
     const float keep = 600.0f;
     auto stretchAt = [&](float h, float below, float above) {   // the shell rule
@@ -1837,7 +1962,7 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
     std::vector<Triangle>& triangles = out->triangles;
     std::vector<Material>& materials = out->materials;
     std::vector<CameraVisibility> visibility;
-    LoadCameraVisibility(path, &visibility, &out->art);
+    LoadCameraVisibility(path, &visibility, &out->art, &out->levels);
     std::string projection;
     size_t projectionFaces = 0;
     std::vector<MaterialTint>& tints = out->tints;
@@ -2074,6 +2199,13 @@ bool InstallRoomParse(RoomParse& parsed)
     s_backdropCameras = parsed.art.backdropCameras;
     s_shadedCameras = parsed.art.shadedCameras;
     s_hiddenObjectModels = parsed.art.hiddenObjectModels;
+    s_levels.clear();
+    for (const SurfaceLevel& level : parsed.levels)
+        for (size_t m = 0; m < materials.size(); ++m)
+            if (strcmp(materials[m].name, level.material) == 0) {
+                const bool settled = LevelDown(level.bit);
+                s_levels.push_back({ (int)m, level.drop, settled ? level.drop : 0.0f, level.bit });
+            }
     memcpy(s_cameraShade, parsed.art.cameraShade, sizeof(s_cameraShade));
     memcpy(s_artOffset, parsed.art.artOffset, sizeof(s_artOffset));
     memcpy(s_cameraGain, parsed.art.cameraGain, sizeof(s_cameraGain));
@@ -2403,6 +2535,7 @@ bool LoadRoomMesh()
             s_meshViews[k].indices = 0;
             s_meshViews[k].draws.clear();
             s_meshViews[k].transparent.clear();
+            s_meshViews[k].levels.clear();
         }
         s_hasProjection = false;
         s_deferredProjectionCameras=0;
@@ -2420,6 +2553,7 @@ bool LoadRoomMesh()
         s_backdropCameras = 0;
         s_shadedCameras = 0;
         s_hiddenObjectModels = 0;
+        s_levels.clear();
         memset(s_artOffset, 0, sizeof(s_artOffset));
         s_loadedFileStage = fileStage;
         s_loadedRoomId = roomId;
@@ -2700,7 +2834,24 @@ void BuildRayGrid(const std::vector<Triangle>& triangles, RayGrid* gridOut)
     }
 }
 
-void BuildRayGrid() { BuildRayGrid(s_triangles, &s_rayGrid); }
+// Water is seen, never touched: the camera and every other ray pass through
+// its surface, which may also have been drained away.
+bool IsWater(const Triangle& t) { return strncmp(s_materials[t.material].name, "water", 5) == 0; }
+
+void BuildRayGrid()
+{
+    BuildRayGrid(s_triangles, &s_rayGrid);
+    RayGrid& grid = s_rayGrid;
+    unsigned int kept = 0, from = 0;
+    for (size_t c = 0; c + 1 < grid.start.size(); ++c) {
+        const unsigned int to = grid.start[c + 1];
+        for (unsigned int k = from; k < to; ++k)
+            if (!IsWater(s_triangles[grid.items[k]])) grid.items[kept++] = grid.items[k];
+        from = to;
+        grid.start[c + 1] = kept;
+    }
+    grid.items.resize(kept);
+}
 
 bool UploadMeshVertices(bool lit)
 {
@@ -2719,7 +2870,7 @@ bool UploadMeshVertices(bool lit)
             for(const auto& t:s_triangles){
                 const Material& m=s_materials[t.material];ModernLight::BakeTriangle item;
                 item.material=(unsigned int)t.material;
-                item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || m.surface[3]>0);
+                item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || strncmp(m.name,"forest",6)==0 || strcmp(m.name,"soot.open")==0 || strncmp(m.name,"water",5)==0 || m.surface[3]>0);
                 for(int k=0;k<3;++k)item.p[k]={t.v[k].x,t.v[k].y,t.v[k].z};
                 input.triangles.push_back(item);
             }
@@ -2879,12 +3030,17 @@ bool BuildMeshView(int key, MeshView* view)
     std::vector<unsigned int> indices;
     view->draws.clear();
     view->transparent.clear();
+    view->levels.clear();
     for (auto& entry : groups) {
         MarniMeshDraw draw = entry.second.draw;
         draw.first = (unsigned int)indices.size();
         draw.count = (unsigned int)entry.second.indices.size();
         indices.insert(indices.end(), entry.second.indices.begin(), entry.second.indices.end());
-        view->draws.push_back(draw);
+        const int material = (int)((entry.first >> 48) & 0xffff);
+        size_t level = 0;
+        while (level < s_levels.size() && s_levels[level].material != material) ++level;
+        if (level < s_levels.size()) view->levels.push_back(std::make_pair((int)level, draw));
+        else view->draws.push_back(draw);
     }
     for (auto& entry : transparent) {
         MeshView::TransparentDraw item = {};
@@ -2904,6 +3060,19 @@ bool BuildMeshView(int key, MeshView* view)
                (unsigned int)(indices.size() / 3), (unsigned int)view->draws.size(),
                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - buildStart).count());
     return indices.empty() || view->indices != 0;
+}
+
+// Glides every two-height surface towards the height its flag asks for.
+void UpdateLevels()
+{
+    const auto now = std::chrono::steady_clock::now();
+    const float seconds = std::min(0.1f, std::chrono::duration<float>(now - s_levelClock).count());
+    s_levelClock = now;
+    for (LiveLevel& level : s_levels) {
+        const float want = LevelDown(level.bit) ? level.drop : 0.0f;
+        const float step = (level.bit & 512) ? std::fabs(level.drop) : std::fabs(level.drop) * seconds / 2.5f;
+        level.offset = std::fabs(want - level.offset) <= step ? want : level.offset + (want > level.offset ? step : -step);
+    }
 }
 
 // Draws the room from the GPU copy; false leaves the frame to the CPU path.
@@ -2949,6 +3118,14 @@ bool RenderMesh(const RoomCameraBasis& camera, bool modern, float scaleX, float 
     const bool drawn=Marni_DX()->DrawMesh(vertices, view.indices, params,
                                 view.draws.data(), (int)view.draws.size());
     if(!drawn && s_modernLit){Marni_DX()->EndModernWorld();s_modernLit=false;Marni_DX()->SetModernLighting(ModernLight::Frame(),0);}
+    if (drawn && !view.levels.empty()) {
+        UpdateLevels();
+        for (const auto& item : view.levels) {     // moving the eye up sinks the surface
+            MarniMeshView moved = params;
+            moved.from[1] -= s_levels[item.first].offset;
+            Marni_DX()->DrawMesh(vertices, view.indices, moved, &item.second, 1);
+        }
+    }
     return drawn;
 }
 
@@ -2979,7 +3156,7 @@ bool FindWalkFloor(float x, float z, float referenceY, float* height)
     float best = 4096.0f;
     bool found = false;
     for (const Triangle& tri : s_triangles) {
-        if (!tri.walkSurface) continue;
+        if (!tri.walkSurface || IsWater(tri)) continue;
         const Vertex& a=tri.v[0];const Vertex& b=tri.v[1];const Vertex& c=tri.v[2];
         const float ux=b.x-a.x, uy=b.y-a.y, uz=b.z-a.z;
         const float vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z;
@@ -3005,6 +3182,8 @@ bool Room3D_HidesObjectModel(int index)
     return index >= 0 && index < 32 && (s_hiddenObjectModels & (1u << index)) != 0 &&
         Room3D_IsActive();
 }
+
+bool Room3D_ScreenCloseUp(void);
 
 bool Room3D_IsActive(void)
 {
@@ -3050,12 +3229,23 @@ bool Room3D_IsActive(void)
     RoomCameraBasis camera;
     if (plat_video_is_active() || g_sceneRenderParam <= 0 || Marni_DX() == NULL ||
         !BuildRoomCameraBasis(&camera) || !LoadRoomMesh())return false;
+    // A computer screen or a keypad is the picture itself, with its windows and
+    // the player's hands drawn over it.
+    if (Room3D_ScreenCloseUp()) return false;
     // A script may take the camera, but never replace a modern room with its
     // old picture. Classic fixed-camera mode retains authored backdrop slots.
     if (!ModernCamera_Enabled() && g_roomCameraId < 32 &&
         (s_backdropCameras & (1u << g_roomCameraId)) != 0)
         return false;
     return true;
+}
+
+// Port addition: an interactive screen (check_and_display_interactive_screen)
+// is up on a camera whose picture is a close-up of that screen.
+bool Room3D_ScreenCloseUp(void)
+{
+    return Flg_ck((int)g_ScenarioFlags, 0x20) != 0 && g_roomCameraId < 32 &&
+           (s_backdropCameras & (1u << g_roomCameraId)) != 0;
 }
 
 // The RDT's per-camera mask sprites exist so the player can pass behind
@@ -3730,7 +3920,21 @@ float Room3D_Raycast(const float origin[3], const float dir[3], float maxDistanc
             grid.stamp[i] = grid.ray;
             if (which == 1 && !s_triangles[i].shell) continue;
             if (which == 2 && s_triangles[i].shell) continue;
-            const float t = RayTriangle(origin, dir, s_triangles[i].v);
+            if (which == 3 || which == 4) {
+                // Shell as drawn from the ray's far end: its faces look into
+                // the room and are culled from behind.
+                if (!s_triangles[i].shell) continue;
+                const auto* v = s_triangles[i].v;
+                const float ux = v[1].x - v[0].x, uy = v[1].y - v[0].y, uz = v[1].z - v[0].z;
+                const float wx = v[2].x - v[0].x, wy = v[2].y - v[0].y, wz = v[2].z - v[0].z;
+                const float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+                if (nx * dir[0] + ny * dir[1] + nz * dir[2] <= 0.0f) continue;
+                // 4: only those lying flat (landings, ledges).
+                if (which == 4 && ny * ny < 0.25f * (nx * nx + ny * ny + nz * nz)) continue;
+            }
+            float from[3] = { origin[0], origin[1], origin[2] };      // a surface with two heights: where it is now
+            for (const LiveLevel& level : s_levels) if (level.material == s_triangles[i].material) from[1] -= level.offset;
+            const float t = RayTriangle(from, dir, s_triangles[i].v);
             if (t > 1.0f && t < best) best = t;
         }
         // Every hit nearer than this cell's far edge lies in a cell already

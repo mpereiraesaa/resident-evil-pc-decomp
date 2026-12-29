@@ -22,6 +22,10 @@ enum Kind : unsigned char {
     kSparks,         // type 0x0E, other groups: ember bursts
     kTrail,          // grenade / rocket trail puffs
     kProjectile,     // type 8 groups 2 / 7 fired by the player: rocket, grenade
+    kFountain,       // the greenhouse fountain; group 8 runs red (poisoned)
+    kGlint,          // the jewel eye of the stag, seen with the lights off
+    kWaterfall,      // the drained lake pouring from its grating
+    kSpit,           // a zombie's acid, see ModernFxEffects_BeginSpit
     kRoomFire,       // a room's own static fire sprite, see kRoomSprites
 };
 
@@ -30,13 +34,21 @@ enum Kind : unsigned char {
 struct RoomSprite { unsigned char stage, room, type; Kind kind; };   // stage: g_stageId (0-based)
 const RoomSprite kRoomSprites[] = {
     {0, 0x01, 32, kRoomFire},   // ROOM1010: crackling sparks + smoke on a fixed spot
+    // ROOM10C0 / 60C0: the fountain is two sprites, the spray and the pour
+    // beneath it, on one spot. The first draws all of it.
+    {0, 0x0C, 0x13, kFountain}, {0, 0x0C, 0x1B, kHidden},
+    {5, 0x0C, 0x13, kFountain}, {5, 0x0C, 0x1B, kHidden},
+    {2, 0x02, 0x02, kWaterfall},   // ROOM3020: the drained lake over the culvert
 };
+
+const float kStagEye[3] = {4870.0f, -3946.0f, 11470.0f};
 
 struct Slot {
     Kind kind;
     bool emitted;
     int frames;
     float prev[3];
+    float dir[3];    // kSpit: where the mouth points
 };
 Slot s_slots[64];
 int s_event = -1;
@@ -59,6 +71,7 @@ bool Active() {
 
 Kind KindFor(unsigned char type, unsigned char group) {
     if (type == 0x0E && group <= 1) return kBurning;   // fire left by a flame round outlives the blast
+    if (type == 0x0C && group == 0x19 && g_stageId == 6 && g_roomId == 0x15) return kGlint;   // ROOM7150
     if (s_scope != kOriginal) return s_scope;
     if (s_updating >= 0) {
         const Kind parent = s_slots[s_updating].kind;
@@ -156,13 +169,37 @@ void EmitOnce(Kind kind, const float p[3]) {
     }
 }
 
+// The jewel in the stag's near eye (room3d/readings/ROOM7150.toml).
+void StagEyeGlint() {
+    const float beat = 0.5f + 0.5f * (float)std::sin(ModernFx::Clock() * 5.0);
+    ModernFx::Glow(kStagEye, 60.0f + 45.0f * beat, 1.0f, 0.12f + 0.3f * beat * beat, 0.08f + 0.25f * beat * beat);
+}
+
 }  // namespace
+
+void ModernFxEffects_CloseUp(void) {
+    // ROOM7150: for the close-up the script swaps the glint for a jewel model
+    // that stands far behind the wall, sized for the painted picture.
+    if (!Active() || g_stageId != 6 || g_roomId != 0x15 || g_item_model_table[2] == NULL) return;
+    if ((*(const unsigned char*)g_item_model_table[2] & 1) != 0) StagEyeGlint();
+}
 
 void ModernFxEffects_OnSpawn(int slot, unsigned char type, unsigned char group) {
     if (slot < 0 || slot >= 64) return;
     Slot& s = s_slots[slot];
     s = {};
     s.kind = Active() ? KindFor(type, group) : kOriginal;
+    if (s.kind == kSpit && ENTITY) {
+        const float a = ENTITY->angle * (6.2831853f / 4096.0f);
+        s.dir[0] = std::cos(a); s.dir[1] = 0.12f; s.dir[2] = -std::sin(a);
+    }
+    // Each sprite still drawn from the 1996 sheets is worth replacing: name it once.
+    static bool named[256][16] = {};
+    if (s.kind == kOriginal && Active() && !named[type][group & 15]) {
+        named[type][group & 15] = true;
+        dbg_printf("[modern-effects] original sprite type=%u group=%u room=%x%02x\n", type, group,
+                   (unsigned int)g_stageId + 1, (unsigned int)g_roomId);
+    }
 }
 
 void ModernFxEffects_SetUpdating(int slot) { s_updating = slot; }
@@ -185,12 +222,31 @@ bool ModernFxEffects_Draw(int slot, int x, int y, int z, bool positioned, bool r
     ++s.frames;
     switch (s.kind) {
     case kHidden: break;
+    case kFountain: {
+        // basin and pool of the authored fountain (room3d/readings/ROOM10C0.toml)
+        static const float clear[3] = {0.62f, 0.72f, 0.80f}, red[3] = {0.62f, 0.13f, 0.09f};
+        const float lip[3] = {7938.0f, -2160.0f, 5436.0f};
+        ModernFx::Fountain(lip, 650.0f, -420.0f, g_effectPool[slot].depthGroup == 8 ? red : clear);
+        break;
+    }
+    case kGlint: StagEyeGlint(); break;
+    case kWaterfall: {
+        // the grating's sill and the arch below it (room3d/readings/ROOM3020.toml)
+        static const float rgb[3] = {0.50f, 0.60f, 0.68f}, out[3] = {0, 0, -1};
+        static const float a[3] = {13000.0f, -5180.0f, 27120.0f}, b[3] = {15700.0f, -5180.0f, 27120.0f};
+        ModernFx::Waterfall(a, b, out, 0.0f, rgb);
+        break;
+    }
     case kProjectile: {
         const bool rocket = g_effectPool[slot].depthGroup == 2;
         if (rocket) ModernFx::Glow(p, 120.0f, 1.0f, 0.75f, 0.4f);
         else ModernFx::Glow(p, 45.0f, 0.9f, 0.85f, 0.7f);
         break;
     }
+    case kSpit:
+        // the sprite plays on for a while after the throat is empty
+        if ((positioned || s.frames >= 3) && s.frames <= 16) ModernFx::Spit(p, s.dir, PlayerFloor());
+        break;
     case kFlame: case kBurning: case kRoomFire: {
         if (!positioned && s.frames < 3) break;
         float v[3] = {0, 0, 0};
@@ -235,6 +291,8 @@ void ModernFxEffects_BeginEvent(int event, int x, int y, int z) {
     }
     dbg_printf("[modern-effects] event=%d at=(%d,%d,%d)\n", event, x, y, z);
 }
+
+void ModernFxEffects_BeginSpit(void) { if (Active()) s_scope = kSpit; }
 
 void ModernFxEffects_PlayerFired(void) {
     if (!Active() || !g_playerEntity.jointsStructs || g_playerEntity.jointCount <= 14) return;

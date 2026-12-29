@@ -1,6 +1,6 @@
 // QaReport.cpp - in-game bug reports for play testers (port addition)
 //
-// Hold Create (XInput Back) + R3 for half a second, or press F12, and the game
+// Hold L3 + R3 (both stick clicks) for half a second, or press F12, and the game
 // writes one folder under diagnostic_files/ in the working directory:
 //
 //   diagnostic_files/0012-s1r06-154207/
@@ -39,7 +39,7 @@ extern bool Room3D_AssetMeshFingerprint(unsigned int stage, unsigned int room,
 
 namespace {
 
-const DWORD kCombo = MARNI_XI_BTN_BACK | MARNI_XI_BTN_RTHUMB;
+const DWORD kCombo = MARNI_XI_BTN_LTHUMB | MARNI_XI_BTN_RTHUMB;   // L3 + R3: Create opens the options menu
 const int kHoldTicks = 15;       // half a second at the 30 Hz game tick
 const int kToastTicks = 60;
 const int kVkF12 = 0x7B;

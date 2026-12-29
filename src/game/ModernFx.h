@@ -35,6 +35,7 @@ bool Enabled();
 double Clock();
 void Frame(float dt);                       // advance; dt in seconds (0 = paused)
 void ClearAll();                            // room change / reload
+void ShiftWorld(float dy);                  // the frame moved (a stair cluster crossing): every loose effect follows
 void SetAmbient(float r, float g, float b);  // scene light for alpha-blended effects
 
 // --- blood ------------------------------------------------------------------
@@ -67,6 +68,19 @@ void Glow(const float p[3], float size, float r, float g, float b);
 // One tongue of a moving flame (flamethrower stream, burning debris) at p
 // travelling with v (units/s); call every frame the source exists.
 void FlameAt(const float p[3], const float v[3], float size, float floorY);
+
+// One game tick (1/30 s) of the acid a zombie throws up: heavy drops and
+// strings leaving p along dir (unit), which stain what they land on.
+void Spit(const float p[3], const float dir[3], float floorY);
+
+// One game tick (1/30 s) of a running fountain: a jet at the centre of a round
+// basin, water over the basin's rim, splashes and rings on the pool below.
+// top: centre of the basin's lip; poolY: the water it falls into.
+void Fountain(const float top[3], float rim, float poolY, const float rgb[3]);
+
+// One game tick of water pouring over a sill from a to b, thrown towards out
+// (horizontal), and breaking on the floor or pool at floorY.
+void Waterfall(const float a[3], const float b[3], const float out[3], float floorY, const float rgb[3]);
 
 // A spent casing thrown from the ejection port with velocity v: brass for
 // pistols, a red hull for the shotgun. It bounces, settles and stays a while.

@@ -1246,7 +1246,7 @@ static int DebugQuickSlotLoadBlocked(const DebugQuickSlotInfo* info)
 
 static void DebugQuick_ScanSlots(void)
 {
-    char buffer[0xA90];                 // full save file (0xA82) + margin
+    char buffer[0xB00];                 // full save file (0xA82) + a quick save's extra bytes
     for (int i = 0; i < 8; i++) {
         DebugQuickSlotInfo* info = &s_dbgQuickSlotInfo[i];
         info->hasData = 0;

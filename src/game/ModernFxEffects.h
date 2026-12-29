@@ -34,9 +34,16 @@ enum { kFxEventExplosiveRound = 0, kFxEventFlameRound = 1, kFxEventRocket = 2 };
 void ModernFxEffects_BeginEvent(int event, int x, int y, int z);
 void ModernFxEffects_EndEvent(void);
 
+// Around the billboard zombie_vomiting creates (type 0x20, a number other rooms
+// give to sprites of their own): it is drawn as acid thrown along ENTITY's facing.
+void ModernFxEffects_BeginSpit(void);
+
 // The shotgun's shell-rack frame (the original plays the pump sound there):
 // the spent hull leaves the ejection port now, not with the shot.
 void ModernFxEffects_ShotgunPump(void);
 // The player's fire frame (the original plays the shot there): a pistol's
 // spent case leaves the port, once per shot.
 void ModernFxEffects_PlayerFired(void);
+// Every tick of a close-up framed by the room's `shot` rule: what the authored
+// picture showed and the room cannot.
+void ModernFxEffects_CloseUp(void);

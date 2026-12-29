@@ -131,7 +131,7 @@ const unsigned char chimera_seed_tbl[8] = { 0, 2, 0, 2, 0, 4, 4, 0 };
 // ============================================================================
 // chimera_arc_heights @ 0x004bb4a8 (33 shorts, through 0x004bb4e8)
 // The ceiling dive arc as NEGATED Y heights: the swoop (behaviour 7) reads
-// forward (rises from 1540 to the 4700..5068 ceiling plateau) and the drop
+// forward (rises from 1540 to the 4700..5100 ceiling plateau) and the drop
 // (behaviour 6) plus the two hit/death drivers read BACKWARD from
 // 0x004bb4e8, i.e. [32 - frame], descending from the ceiling.
 // ============================================================================
@@ -140,14 +140,14 @@ const short chimera_arc_heights[33] = {
     3200, 3500, 3800, 4100, 4300, 4500, 4600, 4700,
     4700, 4700, 4700, 4700, 4700, 4700, 4700, 4700,
     4700,
-    4800, 4900, 5000, 5068, 5068, 5068, 5068, 5068
+    4800, 4900, 5000, 5100, 5100, 5100, 5100, 5100
 };
 
 // ============================================================================
 // Horizontal speeds read alongside the arc. The swoop reads forward from
 // 0x004bb4ea - whose first word is ZERO, so the climb starts with no
 // horizontal motion and only drifts 150 on frames 18-27; the drop reads
-// backward from 0x004bb52a (drift 150 on frames 6-15). Both spell out the
+// backward from 0x004bb52a (drift 150 on frames 5-14). Both spell out the
 // zero runs the original walks through. The same 150 run serves both reads.
 // ============================================================================
 const short chimera_swoop_speed[33] = {
@@ -157,10 +157,10 @@ const short chimera_swoop_speed[33] = {
     150, 150, 150, 150, 150, 150, 150, 150, 150, 150,
     0, 0, 0, 0, 0
 };
-const short chimera_drop_speed[32] = {
-    0, 0, 0, 0, 0, 0,
+const short chimera_drop_speed[33] = {   // [f] = chimera_swoop_speed[32 - f]
+    0, 0, 0, 0, 0,
     150, 150, 150, 150, 150, 150, 150, 150, 150, 150,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
 // ============================================================================
@@ -1221,7 +1221,7 @@ descent:
 // ============================================================================
 // chimera_behavior_swoop @ 0x0043a5b0 - behaviour 7.
 // The ceiling swoop: anim 0x10 forward along the arc (rise to the 4700+
-// plateau with the 5068 launch burst), then at frame 0x20 tilt (rotation.z
+// plateau with the 5100 launch burst), then at frame 0x20 tilt (rotation.z
 // 8), flip back to variant 2 and climb home (anim back to 1, Y -6008).
 // ============================================================================
 static void chimera_behavior_swoop(void) // 0x0043a5b0

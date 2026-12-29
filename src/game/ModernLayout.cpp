@@ -18,6 +18,7 @@
 #include <cstring>
 // Port-only stable configuration query, also used during room loading.
 extern bool ModernCamera_Enabled(void);
+extern int g_scdEnemyBase;   // RoomCluster.cpp: 0, or the foreign room's first enemy slot
 namespace {
 const int kMaxRules = 4;
 const int kMaxZones = 8;
@@ -32,13 +33,19 @@ struct Layout {
     int slot[kMaxZones], zone[kMaxZones][4];
     int modernZones;              // zone_modern: configured modern world mode only
     int modernSlot[kMaxZones], modernZone[kMaxZones][4];
+    int cuts;                    // cut CAMERA X Z W D: modern world mode's own switch areas
+    int cutCamera[kMaxZones], cut[kMaxZones][4];
+    int shots;                   // shot CAMERA FX FY FZ TX TY TZ: a scripted close-up's own framing
+    int shotCamera[kMaxZones], shot[kMaxZones][6];
 };
 // The current room's layout and the last destination looked up (doors into a
 // widened room are set one room before it loads).
 Layout s_current = {-1, 0, {0}, {0}, 0, {0}, {0}, {0}};
 Layout s_destination = {-1, 0, {0}, {0}, 0, {0}, {0}, {0}};
-// Stretched copies of the action records, one per room action slot.
-unsigned char s_records[24][32];
+// Stretched copies of the action records, one per room action slot. A stair
+// cluster (RoomCluster.cpp) keeps two rooms loaded: each writes its own bank,
+// or the hall upstairs would replace the doors of the hall the player is in.
+unsigned char s_records[2][24][32];
 
 // Strict new directive: bounded decimal fields and no extra tokens. Keep the
 // legacy directives/parser unchanged, including their established behavior.
@@ -73,6 +80,8 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
     layout->bands = 0;
     layout->zones = 0;
     layout->modernZones = 0;
+    layout->cuts = 0;
+    layout->shots = 0;
     char relative[128], resolved[520], normalized[520];
     snprintf(relative, sizeof(relative), GAME_DATA_ROOT "Stage%X/room%X%02X%u.layout",
              stage + 1, stage + 1, room, variant);
@@ -106,6 +115,24 @@ void Read(Layout* layout, unsigned int stage, unsigned int room, unsigned int va
             const int index=layout->modernZones++;
             layout->modernSlot[index]=slot;
             for(int i=0;i<4;++i)layout->modernZone[index][i]=rectangle[i];
+            continue;
+        }
+        int v[6];
+        if (sscanf(line, "shot %d %d %d %d %d %d %d", &slot, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 7) {
+            if (layout->shots < kMaxZones && slot >= 0 && slot < 32) {
+                layout->shotCamera[layout->shots] = slot;
+                for (int i = 0; i < 6; ++i) layout->shot[layout->shots][i] = v[i];
+                ++layout->shots;
+            }
+            continue;
+        }
+        if (sscanf(line, "cut %d %d %d %d %d", &slot, &x, &z, &w, &d) == 5) {
+            if (layout->cuts < kMaxZones && slot >= 0 && slot < 32 && x >= 0 && z >= 0 && w > 0 && d > 0) {
+                const int index = layout->cuts++;
+                layout->cutCamera[index] = slot;
+                layout->cut[index][0] = x; layout->cut[index][1] = z;
+                layout->cut[index][2] = w; layout->cut[index][3] = d;
+            }
             continue;
         }
         if (sscanf(line, "zone %d %d %d %d %d", &slot, &x, &z, &w, &d) == 5 && layout->zones < kMaxZones &&
@@ -189,16 +216,45 @@ void ModernLayout_OnRoomLoaded(void)
     dbg_printf("[layout] stretched %d collision record(s)\n", moved);
 }
 
+bool ModernLayout_Shot(int camera, float from[3], float to[3])
+{
+    if (!ModernCamera_Enabled()) return false;
+    Read(&s_current, room_file_stage(), g_roomId, Variant());
+    for (int i = 0; i < s_current.shots; ++i) {
+        if (s_current.shotCamera[i] != camera) continue;
+        for (int k = 0; k < 3; ++k) {
+            from[k] = (float)s_current.shot[i][k];
+            to[k] = (float)s_current.shot[i][k + 3];
+        }
+        return true;
+    }
+    return false;
+}
+
+int ModernLayout_CutCamera(int x, int z)
+{
+    if (!ModernCamera_Enabled()) return -1;
+    Read(&s_current, room_file_stage(), g_roomId, Variant());
+    for (int i = 0; i < s_current.cuts; ++i) {
+        const int* r = s_current.cut[i];
+        if (x >= r[0] && x < r[0] + r[2] && z >= r[1] && z < r[1] + r[3] &&
+                g_RdtPointer != NULL && s_current.cutCamera[i] < (int)g_RdtPointer->cameras_count)
+            return s_current.cutCamera[i];
+    }
+    return -1;
+}
+
 void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
 {
-    if (entry == NULL || recordSize < 8 || recordSize > (int)sizeof(s_records[0])) return;
+    if (entry == NULL || recordSize < 8 || recordSize > (int)sizeof(s_records[0][0])) return;
     const uintptr_t address=(uintptr_t)entry,base=(uintptr_t)g_RoomActionTable;
     if(address<base || address-base>=sizeof(g_RoomActionTable) || (address-base)%12u)return;
     const unsigned int slot = (unsigned int)(address-base) / 12u;
-    if (slot >= sizeof(s_records) / sizeof(s_records[0])) return;
+    if (slot >= sizeof(s_records[0]) / sizeof(s_records[0][0])) return;
+    unsigned char* stored = s_records[g_scdEnemyBase != 0 ? 1 : 0][slot];
     const unsigned char* record = *(unsigned char**)(entry + 8);
     if (record == NULL) return;
-    unsigned char copy[sizeof(s_records[0])];
+    unsigned char copy[sizeof(s_records[0][0])];
     memcpy(copy, record, (size_t)recordSize);
     bool changed = false;
     Read(&s_current, room_file_stage(), g_roomId, Variant());
@@ -249,7 +305,7 @@ void ModernLayout_PatchAction(unsigned char* entry, int recordSize, bool door)
         }
     }
     if (!changed) return;
-    memcpy(s_records[slot], copy, (size_t)recordSize);
-    *(unsigned int*)(entry + 8) = (unsigned int)(size_t)s_records[slot];
+    memcpy(stored, copy, (size_t)recordSize);
+    *(unsigned int*)(entry + 8) = (unsigned int)(size_t)stored;
     dbg_printf("[layout] action slot %u moved\n", slot);
 }

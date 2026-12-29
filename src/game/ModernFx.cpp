@@ -55,7 +55,8 @@ const float kBloodRGB[4][3] = {
     {0.42f, 0.36f, 0.08f},   // yellow (insects, plants)
 };
 
-enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32, kRest = 64, kShell = 128, kLanded = 256, kElong = 512 };
+enum Flag { kStretch = 1, kSplat = 2, kGrow = 4, kBounce = 8, kAnim = 16, kHot = 32, kRest = 64, kShell = 128, kLanded = 256, kElong = 512,
+            kWater = 1024 };   // falling water: a long thin blur, not a drop
 
 struct Particle {
     V3 p, v;
@@ -567,6 +568,16 @@ void Wound(Entity* ent, int joint, const float pp[3], const float dd[3], int col
     d.nextPulse = 0.04f; d.color = color;
 }
 
+// Port-only: a stair cluster crossing rebases every coordinate in the game
+// by the seam (RoomCluster.cpp); blood on a floor, falling droplets, fire
+// and pending pools must move with it or they end up a storey away.
+void ShiftWorld(float dy) {
+    for (auto& q : s_parts) if (q.alive) { q.p.y += dy; if (q.floorY < 1e8f) q.floorY += dy; }
+    for (auto& d : s_decals) if (d.alive && !d.attached) { d.p.y += dy; d.prevP.y += dy; d.curP.y += dy; }
+    for (auto& e : s_emit) if (e.alive) { e.p.y += dy; if (e.floorY < 1e8f) e.floorY += dy; }
+    for (auto& q : s_pools) if (q.alive) q.floorY += dy;
+}
+
 void Pool(Entity* ent, int color, float floorY, float delay) {
     if (!Enabled() || !ent) return;
     for (auto& q : s_pools) if (q.alive && q.ent == ent) return;
@@ -720,6 +731,117 @@ void FlameAt(const float pp[3], const float vv[3], float size, float floorY) {
         s.floorY = floorY; s.cell = kSpark; s.blend = kAdd; s.flags = kStretch | kHot | kBounce;
     }
     s_stats.spawned += 2;
+}
+
+void Spit(const float pp[3], const float dd[3], float floorY) {
+    if (!Enabled()) return;
+    const V3 p = Load(pp), d = Unit(Load(dd));
+    const float* rgb = kBloodRGB[kBloodYellow];
+    for (int i = 0; i < 9; ++i) {
+        Particle& q = NewParticle();
+        q.p = p + RandomUnit() * Rnd(5, 40); q.v = Cone(d, 0.13f) * Rnd(1100, 2600);
+        q.life = 1.2f; q.size0 = q.size1 = Rnd(12, 34);
+        SetColor(q.c0, rgb, Rnd(0.55f, 1.0f)); SetColor(q.c1, rgb, 0.7f);
+        q.a0 = q.a1 = Rnd(0.75f, 0.95f); q.drag = 0.3f; q.gravity = 1;
+        q.floorY = floorY; q.cell = i % 3 ? kStreak : kDroplet; q.blend = kAlpha;
+        q.flags = (i % 3 ? kStretch : 0) | kSplat; q.color = kBloodYellow;
+    }
+    Particle& m = NewParticle();
+    m.p = p; m.v = d * Rnd(500, 900);
+    m.life = Rnd(0.3f, 0.5f); m.size0 = 60; m.size1 = Rnd(180, 260);
+    m.rot = Rnd(0, 6.28f); m.spin = Rnd(-2, 2);
+    SetColor(m.c0, rgb, 0.8f); SetColor(m.c1, rgb, 0.5f);
+    m.a0 = 0.4f; m.a1 = 0; m.drag = 1.5f; m.gravity = 0.3f;
+    m.floorY = floorY; m.cell = kMist; m.blend = kAlpha; m.flags = kGrow; m.color = kBloodYellow;
+    s_stats.spawned += 10;
+}
+
+void Fountain(const float top[3], float rim, float poolY, const float rgb[3]) {
+    if (!Enabled()) return;
+    const V3 c = Load(top);
+    auto drop = [&](V3 p, V3 v, float size, float alpha, float light) {
+        // it lives exactly until it reaches the pool
+        const float h = poolY - p.y, vy = v.y;
+        Particle& q = NewParticle();
+        q.p = p; q.v = v; q.drag = 0; q.gravity = 1; q.floorY = 1e9f;
+        q.life = (-vy + std::sqrt(vy * vy + 2 * kGravity * h)) / kGravity;
+        q.size0 = q.size1 = size; q.a0 = alpha; q.a1 = alpha * 0.7f;
+        for (int k = 0; k < 3; ++k) q.c0[k] = q.c1[k] = std::fmin(1.0f, rgb[k] * light);
+        q.cell = kStreak; q.blend = kAlpha; q.flags = kStretch | kWater;
+        s_stats.spawned++;
+    };
+    auto around = [&](float r, float a) { return V3{std::cos(a) * r, 0, std::sin(a) * r}; };
+    for (int i = 0; i < 22; ++i) {                   // the jet: up, and out past the rim
+        const float a = Rnd(0, 6.2831853f), rise = Rnd(2300, 3000);
+        const float air = (rise + std::sqrt(rise * rise + 2 * kGravity * (poolY - c.y))) / kGravity;
+        drop(c + around(Rnd(0, 40), a), around(rim * Rnd(0.75f, 1.06f) / air, a) + V3{0, -rise, 0},
+             Rnd(5, 9), Rnd(0.3f, 0.55f), Rnd(0.9f, 1.2f));
+    }
+    for (int i = 0; i < 34; ++i) {                   // the sheet over the rim
+        const float a = Rnd(0, 6.2831853f);
+        drop(c + around(rim * 1.01f, a), around(Rnd(40, 110), a) + V3{0, Rnd(0, 200), 0},
+             Rnd(7, 16), Rnd(0.2f, 0.42f), Rnd(0.75f, 1.05f));
+    }
+    for (int i = 0; i < 3; ++i) {                    // spray where it strikes the pool
+        Particle& q = NewParticle();
+        q.p = V3{c.x, poolY - 25, c.z} + around(rim * Rnd(0.95f, 1.1f), Rnd(0, 6.2831853f));
+        q.v = V3{Rnd(-60, 60), -Rnd(60, 180), Rnd(-60, 60)};
+        q.life = Rnd(0.35f, 0.7f); q.size0 = Rnd(35, 55); q.size1 = Rnd(110, 170);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-0.5f, 0.5f);
+        for (int k = 0; k < 3; ++k) q.c0[k] = q.c1[k] = rgb[k] * 0.8f;
+        q.a0 = Rnd(0.14f, 0.24f); q.a1 = 0; q.drag = 1.5f; q.gravity = 0;
+        q.floorY = 1e9f; q.cell = kMist; q.blend = kAlpha; q.flags = kGrow;
+        s_stats.spawned++;
+    }
+}
+
+void Waterfall(const float a[3], const float b[3], const float out[3], float floorY, const float rgb[3]) {
+    if (!Enabled()) return;
+    const V3 from = Load(a), along = Load(b) - from, o = Load(out);
+    const float h = floorY - from.y, fall = std::sqrt(2 * kGravity * h);
+    // The calls come unevenly: pour what fell since the last one, each drop
+    // already as far down as its share of that time.
+    static double last = -1;
+    const float since = last < 0 || s_time < last || s_time - last > 0.12 ? 1 / 30.0f : (float)(s_time - last);
+    last = s_time;
+    const int pour = (int)(since * 1000.0f + Rnd(0, 1));
+    for (int n = 0; n < pour; ++n) {
+        const int i = (int)Rnd(0, 29.99f);
+        // most of it runs in ropes that wander along the sill, the rest fills in
+        const float rope = 0.5f + 0.42f * std::sin((float)(i % 5) * 1.9f + (float)s_time * 0.35f);
+        float u = i < 18 ? rope + Rnd(-0.06f, 0.06f) : Rnd(0, 1);
+        u = std::fmin(1.0f, std::fmax(0.0f, u));
+        const bool body = i % 3 == 0;                // broad soft sheets under the fine threads
+        Particle& q = NewParticle();
+        q.p = from + along * u + V3{0, Rnd(-30, 60), 0};
+        q.v = o * Rnd(240, 420) + V3{Rnd(-25, 25), Rnd(0, 350), Rnd(-25, 25)};
+        q.drag = 0; q.gravity = 1; q.floorY = 1e9f;
+        q.life = (std::sqrt(q.v.y * q.v.y + 2 * kGravity * h) - q.v.y) / kGravity;
+        q.size0 = body ? Rnd(110, 200) : Rnd(14, 30); q.size1 = q.size0 * 1.7f;
+        q.a0 = body ? Rnd(0.14f, 0.24f) : Rnd(0.25f, 0.5f); q.a1 = q.a0 * 0.75f;
+        const float light = Rnd(0.75f, 1.1f);
+        for (int k = 0; k < 3; ++k) q.c0[k] = q.c1[k] = std::fmin(1.0f, rgb[k] * light);
+        q.cell = kStreak; q.blend = kAlpha; q.flags = kStretch | kWater;
+        const float early = Rnd(0, since);
+        q.p = q.p + q.v * early + V3{0, 0.5f * kGravity * early * early, 0};
+        q.v.y += kGravity * early; q.age = early;
+        s_stats.spawned++;
+    }
+    const V3 foot = from + o * (330.0f * fall / kGravity) + V3{0, h, 0};
+    for (int i = 0; i < 6; ++i) {                    // spray thrown up where it breaks
+        const bool drop = i > 1;
+        Particle& q = NewParticle();
+        q.p = foot + along * Rnd(0, 1) + V3{0, -20, 0};
+        q.v = drop ? V3{Rnd(-500, 500), -Rnd(700, 1900), Rnd(-500, 500)} : V3{Rnd(-120, 120), -Rnd(120, 320), Rnd(-120, 120)};
+        q.life = drop ? -2 * q.v.y / kGravity : Rnd(0.6f, 1.1f);
+        q.size0 = drop ? Rnd(8, 14) : Rnd(120, 200); q.size1 = drop ? q.size0 : Rnd(420, 640);
+        q.rot = Rnd(0, 6.28f); q.spin = Rnd(-0.4f, 0.4f);
+        for (int k = 0; k < 3; ++k) q.c0[k] = q.c1[k] = rgb[k] * (drop ? 1.0f : 0.8f);
+        q.a0 = drop ? 0.45f : Rnd(0.12f, 0.2f); q.a1 = 0;
+        q.drag = drop ? 0 : 1.2f; q.gravity = drop ? 1.0f : 0.0f; q.floorY = 1e9f;
+        q.cell = drop ? kStreak : kMist; q.blend = kAlpha; q.flags = drop ? kStretch : kGrow;
+        s_stats.spawned++;
+    }
 }
 
 // ------------------------------------------------------------------- frame --
@@ -949,6 +1071,11 @@ void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
         if (a <= 0.003f || size <= 0.1f) continue;
         ViewQuad vq;
         V3 c = view(q.p);
+        // a drop flying past the lens would blow up into a flat disc
+        if (q.blend == kAlpha && !(q.flags & kGrow)) {
+            a *= std::fmax(0.0f, std::fmin(1.0f, (c.z - 450.0f) / 500.0f));
+            if (a <= 0.003f) continue;
+        }
         int cell = q.cell;
         if (q.flags & kAnim) cell = kFlame0 + ((int)(q.age * 18.0f) & 3);
         CellUV(cell, vq.uv);
@@ -958,7 +1085,7 @@ void Collect(const float A[9], const float b[3], std::vector<ViewQuad>& out) {
         if ((q.flags & kStretch) && sp > 1.0f) {
             V3 dir = {vv.x / sp, vv.y / sp, 0};
             // motion blur over ~1/45 s for sparks; liquid reads as drops with short tails
-            float length = q.blend == kAdd ? size + sp * 0.022f : size * 1.4f + sp * 0.009f;
+            float length = q.blend == kAdd || (q.flags & kWater) ? size + sp * 0.030f : size * 1.4f + sp * 0.009f;
             axisU = dir * (length * 0.5f);
             axisV = V3{-dir.y, dir.x, 0} * (size * 0.5f);
             c = c - dir * (length * 0.5f - size * 0.5f);   // centre behind the head

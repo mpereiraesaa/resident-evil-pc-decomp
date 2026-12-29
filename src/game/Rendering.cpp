@@ -26,6 +26,7 @@ extern void Flg_on(int baseAddr, unsigned int bitIndex);
 extern void room_event_item_pickup(void);        // 0x00451700
 extern void display_room_camera_bg(void);
 extern void rearrange_item_slots(void);
+extern bool Room3D_ScreenCloseUp(void);   // Room3D.cpp
 extern bool Room3D_IsActive(void);
 extern bool ModernCamera_Active(void);   // ModernCamera.cpp
 extern void Room3D_Render(void);
@@ -90,6 +91,10 @@ bool ModernPresentation_VisibleBand(float* top, float* height)
     return true;
 }
 
+// Set by full-frame screens that run outside a room without raising a menu flag
+// (the ending's result, epilogue and save screens): show all 240 lines.
+bool g_wholeFrameScreen = false;
+
 static void UpdatePresentation(void)
 {
     MarniDX* dx = Marni_DX();
@@ -103,9 +108,9 @@ static void UpdatePresentation(void)
     }
 
     const bool scene = g_bGameActive != 0 && g_titleLoopFlag == 0 &&
-        (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE |
+        (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                MSF_ROOM_TRANSITION)) == 0 &&
-        g_debugMenuOpen == 0;
+        g_debugMenuOpen == 0 && !g_wholeFrameScreen && !Room3D_ScreenCloseUp();
     if (!scene) {
         dx->SetPresentation(MARNI_PRESENT_FIT_4_3);
         s_widescreenCameraKey = 0xFFFFFFFFu;
@@ -641,7 +646,7 @@ void FrameRateGovernor(void)
             TmdInterpolationBeginFrame();
             const bool poseReplay = g_bFrameInterpolation && g_bGameActive != 0 &&
                 !g_DisablePad &&
-                (g_main_state_flags & (MSF_MENU_BYTE | MSF_SCREEN_STANDALONE |
+                (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                        MSF_ROOM_TRANSITION)) == 0;
             MarniDX* renderer = Marni_DX();
             BOOL capturedBase = poseReplay && renderer != NULL &&

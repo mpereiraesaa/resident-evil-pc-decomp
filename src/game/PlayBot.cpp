@@ -1,0 +1,530 @@
+// Port addition: a play-through driver. An outside tool (tools/play_session.py)
+// plans, this file only presses buttons and reports. Enemies, events, doors,
+// items and menus all run as in a normal game.
+//
+// Command file (path in RE1_PLAYBOT), replaced atomically by the tool:
+//   line 1   sequence number; a new number replaces the queue
+//   others   one step each, run in order:
+//     press <dpad mask, hex> <ticks>     hold game-action bits (1 fwd, 2/8 turn,
+//                                        4 back, 100 aim, 200 run, 4000 confirm,
+//                                        8000 cancel)
+//     raw <pad mask, hex> <ticks>        hold raw pad bits (menus: 1000 up,
+//                                        4000 down, 8000 left, 2000 right,
+//                                        80 action, 40 cancel, 800 inventory)
+//     wait <ticks>
+//     walk <x> <z> <reach> <run 0/1>     tank-steer to a point
+//     face <heading 0..4095>
+//     fight <enemy slot, -1 nearest> <ticks>
+//     kill <1 = bosses too>              every enemy in the room dies as if shot
+//     autokill <0/1>                     the same by itself, bosses spared
+//                                        (RE1_PLAYBOT_KILL=1 starts with it on)
+//     talk <ticks>                       tap confirm until the player has control
+//     shot <file name>                   save one frame
+//     save <slot> | load <slot>          the debug menu's quick save / load
+//     turbo <0/1>
+// The state goes to <path>.state (JSON) every few ticks and after each step.
+#include "PlayBot.h"
+#include "../Globals.h"
+#include "../DebugPrint.h"
+#include "../platform/platform.h"
+#include "Entities.h"
+#include "entities/EntityCommon.h"
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+extern bool ModernCamera_Active(void);
+extern bool ModernCamera_GetView(float from[3], float to[3]);
+extern float Room3D_Raycast(const float origin[3], const float dir[3], float limit, int which);
+extern char g_testShotName[64];
+extern unsigned char DAT_00ae9f23;   // MainMenu.cpp: the inventory cursor (0-6 tabs, 8.. slots)
+extern unsigned char DAT_00ae9f22;   // MainMenu.cpp: step of the opened entry; combining once non-zero
+extern unsigned char DAT_00ae9f24;   // MainMenu.cpp: the item box's own cursor (0-47)
+extern unsigned char DAT_00ae9f25;   // MainMenu.cpp: the second cursor, while combining
+extern unsigned char DAT_00ae9f20;   // MainMenu.cpp: 1 = cursor free, 2 = an entry is open
+extern void* g_omodel_table[14];
+extern unsigned char g_selState;      // CharacterSelectionScreen.cpp: 1 = the cards take input
+extern unsigned char g_selSelected;   // CharacterSelectionScreen.cpp
+
+extern void KillEnemyAsShot(Entity* enemy);   // WeaponDamage.cpp
+extern char g_MainMenuState;                    // MainMenu.cpp
+extern unsigned char DAT_00ae9f10, DAT_00ae9f49;   // MainMenu.cpp
+
+namespace {
+const float kPi = 3.14159265358979f;
+const DWORD kStateMs = 60;
+const int kStall = 45;            // ticks without progress before a walk gives up
+const float kAimYawStep = 0.055f; // one tick of turning while aiming (ModernCamera)
+const float kAimPitchStep = 0.033f;
+const float kStickYawStep = 0.1f;  // and at full right stick
+
+struct Step { std::string op, text; float a = 0, b = 0, c = 0, d = 0; };
+
+const char* s_path = NULL;
+int s_sequence = -1;
+std::vector<Step> s_steps;
+size_t s_step = 0;
+int s_ticks = 0;             // in the current step
+unsigned int s_total = 0;
+int s_best = 0, s_stall = 0; // walk progress
+int s_stage = 0, s_room = 0; // where the queue started
+int s_shotsFired = 0;
+float s_stickX = 0.0f;       // right stick for this tick
+bool s_turbo = false;
+bool s_autokill = false;
+std::string s_result = "idle";
+
+int Heading() { return g_playerEntity.directionAngle & 4095; }
+int TurnTo(int heading) { return ((heading - Heading() + 2048) & 4095) - 2048; }
+
+DWORD RawFor(unsigned int gameBits)
+{
+    const WORD* table = g_padRemapTable[g_controllerConfig & 3];
+    DWORD raw = 0;
+    for (int i = 0; i < 16; ++i)
+        if (gameBits & (1u << i)) raw |= table[i] & (0u - table[i]);
+    return raw;
+}
+
+bool MessageUp() { return (g_menu_choice_id & 0x80) != 0; }
+
+bool InRoom()
+{
+    return g_bGameActive != 0 && g_RdtPointer != NULL &&
+           (g_main_state_flags & (MSF_ROOM_TRANSITION | MSF_MENU_ACTIVE | MSF_MENU_PENDING |
+                                  MSF_SCREEN_STANDALONE | MSF_FMV_REQUEST)) == 0;
+}
+
+// The normal controller owns the player and nothing is waiting for him.
+// Up on a pushed object the transition bit stays set: he can only turn and get down.
+bool HasControl(bool standingOnObject = false)
+{
+    const unsigned busy = MSF_PLAYER_DEAD | (standingOnObject ? 0u : MSF_DOOR_TRANSITION);
+    return InRoom() && !MessageUp() && g_playerEntity.animationId == 1 &&
+           (g_main_state_flags & busy) == 0 &&
+           (g_message_flags & 1) != 0;
+}
+
+void Finish(const char* result)
+{
+    s_result = result;
+    s_steps.clear();
+    s_step = 0;
+    s_ticks = 0;
+}
+
+void Next()
+{
+    ++s_step;
+    s_ticks = 0;
+    s_stall = 0;
+    s_best = 1 << 30;
+    if (s_step >= s_steps.size()) Finish("done");
+}
+
+void ReadCommands()
+{
+    FILE* f = fopen(s_path, "r");
+    if (!f) return;
+    int sequence = -1;
+    char line[256];
+    if (fgets(line, sizeof(line), f)) sscanf(line, "%d", &sequence);
+    if (sequence > s_sequence) {
+        s_sequence = sequence;
+        s_steps.clear();
+        while (fgets(line, sizeof(line), f)) {
+            char op[32] = "", text[64] = "";
+            Step s;
+            if (sscanf(line, "%31s %63s", op, text) < 1) continue;
+            s.op = op;
+            s.text = text;
+            if (s.op == "press" || s.op == "raw") {
+                unsigned int mask = 0;
+                sscanf(line, "%*s %x %f", &mask, &s.b);
+                s.a = (float)mask;
+            } else {
+                sscanf(line, "%*s %f %f %f %f", &s.a, &s.b, &s.c, &s.d);
+            }
+            s_steps.push_back(s);
+        }
+        s_step = 0;
+        s_ticks = 0;
+        s_stall = 0;
+        s_best = 1 << 30;
+        s_stage = g_stageId;
+        s_room = g_roomId;
+        s_result = s_steps.empty() ? "done" : "running";
+    }
+    fclose(f);
+}
+
+bool Alive(const Entity& e)
+{
+    return (e.status_flags & 1) != 0 && e.id < NPC_ENTITIES_IDS && e.health >= 0;
+}
+
+bool Boss(const Entity& e)
+{
+    switch (e.id) {
+    case ENEMY_BLACK_TIGER: case ENEMY_PLANT42: case ENEMY_NEPTUNE: case ENEMY_TYRANT_1: case ENEMY_TYRANT_2:
+    case ENEMY_YAWN_1: case ENEMY_YAWN_2: case ENEMY_PLANT42_ROOTS: case ENEMY_MONSTER_PLANT: case ENEMY_SPIDER_WEB:
+        return true;   // scripted or not killed by a shot
+    default: return false;
+    }
+}
+
+// Parked at the room's origin until a scene brings him on (the zombie behind
+// ROOM71C0's alcove door): killing him there would take him out of the scene.
+bool Offstage(const Entity& e) { return e.position.x == 0 && e.position.z == 0; }
+
+void KillEnemies(bool bosses)
+{
+    for (Entity& e : g_EnemiesList)
+        if (Alive(e) && !Offstage(e) && e.state == 1 && (bosses || !Boss(e))) KillEnemyAsShot(&e);
+}
+
+int NearestEnemy()
+{
+    int best = -1;
+    float bestDistance = 1e30f;
+    for (int i = 0; i < 30; ++i) {
+        const Entity& e = g_EnemiesList[i];
+        if (!Alive(e)) continue;
+        const float dx = (float)(e.position.x - g_playerEntity.position.x);
+        const float dz = (float)(e.position.z - g_playerEntity.position.z);
+        if (dx * dx + dz * dz < bestDistance) { bestDistance = dx * dx + dz * dz; best = i; }
+    }
+    return best;
+}
+
+unsigned int Walk(const Step& s)
+{
+    const float dx = s.a - g_playerEntity.position.x, dz = s.b - g_playerEntity.position.z;
+    const int distance = (int)std::sqrt(dx * dx + dz * dz);
+    if (distance <= (int)s.c) { Next(); return 0; }
+    const int turn = TurnTo((int)std::lround(std::atan2(-dz, dx) * 2048.0f / kPi) & 4095);
+    if (distance < s_best - 30) { s_best = distance; s_stall = 0; }
+    else if (std::abs(turn) < 300 && HasControl(true) && (g_main_state_flags & MSF_CAMERA_LOCK) == 0 && ++s_stall > kStall) { Finish("stuck"); return 0; }
+    if (s_ticks > 900) { Finish("stuck"); return 0; }
+    unsigned int bits = 0;
+    if (std::abs(turn) > 60) bits |= turn > 0 ? 2 : 8;
+    // Close to the point a turning circle would orbit it: turn on the spot.
+    if (std::abs(turn) < (distance < 900 ? 220 : 500)) bits |= 1 | (s.d != 0 ? 0x200 : 0);
+    return bits;
+}
+
+unsigned int Fight(const Step& s)
+{
+    int slot = (int)s.a;
+    if (slot < 0) slot = NearestEnemy();
+    if (slot < 0 || slot >= 30 || !Alive(g_EnemiesList[slot])) {
+        if (s_ticks > 8) Next();
+        return 0;
+    }
+    if (s_ticks > (int)s.b) { Finish("fight-timeout"); return 0; }
+    if (g_EquippedItemId != 0 && g_ItemSlotsPointer != NULL && g_playerEntity.equippedWeaponId > 1 &&
+        ((const unsigned char*)g_ItemSlotsPointer)[(g_EquippedItemId - 1) * 2 + 1] == 0) {
+        // Firing an empty gun reloads it while its ammunition is carried.
+        bool spare = false;
+        for (int i = 0; i < 8; ++i)
+            // ammunition ids follow the weapons' in the same order
+            if (((const unsigned char*)g_ItemSlotsPointer)[i * 2] ==
+                g_playerEntity.equippedWeaponId - ITEM_BERETTA + ITEM_CLIP) spare = true;
+        if (!spare) { Finish("empty"); return 0; }
+    }
+    const Entity& e = g_EnemiesList[slot];
+    unsigned int bits = 0x100;
+    float from[3], to[3];
+    if (!ModernCamera_Active() || !ModernCamera_GetView(from, to)) {
+        // Fixed cameras: the original aims by itself.
+        return bits | (s_ticks > 20 && s_ticks % 8 < 2 ? 0x4000 : 0);
+    }
+    // The chest: joint 1 on the humanoid rigs, else the entity's middle.
+    float target[3] = { (float)e.position.x, (float)e.position.y - 900.0f, (float)e.position.z };
+    if (e.jointsStructs && e.jointCount > 1) {
+        const MATRIX& m = e.jointsStructs[e.jointCount > 9 ? 1 : 0].world;
+        for (int i = 0; i < 3; ++i) target[i] = (float)m.t[i];
+    }
+    const float wx = target[0] - from[0], wy = target[1] - from[1], wz = target[2] - from[2];
+    const float vx = to[0] - from[0], vy = to[1] - from[1], vz = to[2] - from[2];
+    float yaw = std::atan2(-wz, wx) - std::atan2(-vz, vx);
+    while (yaw > kPi) yaw -= 2 * kPi;
+    while (yaw < -kPi) yaw += 2 * kPi;
+    const float flat = std::sqrt(wx * wx + wz * wz);
+    if (flat > 11500.0f) {               // a waste of ammunition; let it come
+        if (++s_stall > 45) { Finish("far"); return 0; }
+        return 0;
+    }
+    const float pitch = std::atan2(wy, flat) - std::atan2(vy, std::sqrt(vx * vx + vz * vz));
+    // A large turn takes the right stick, the last bit the D-pad.
+    if (std::fabs(yaw) > kStickYawStep) s_stickX = (yaw > 0) != (g_bInvertCameraX != 0) ? -1.0f : 1.0f;
+    else if (std::fabs(yaw) > kAimYawStep * 0.55f) bits |= yaw > 0 ? 2 : 8;
+    if (std::fabs(pitch) > kAimPitchStep * 0.55f) bits |= pitch < 0 ? 1 : 4;
+    // Is there a wall between the player's chest and the target? The view line
+    // starts over the shoulder, which is inside the wall in a narrow passage.
+    const float start[3] = { (float)g_playerEntity.position.x, (float)g_playerEntity.position.y - 2000.0f,
+                             (float)g_playerEntity.position.z };
+    float direction[3] = { target[0] - start[0], target[1] - start[1], target[2] - start[2] };
+    const float length = std::sqrt(direction[0] * direction[0] + direction[1] * direction[1] + direction[2] * direction[2]);
+    for (int i = 0; i < 3; ++i) direction[i] /= length;
+    if (length > 1200.0f && Room3D_Raycast(start, direction, length, 1) < length - 400.0f) {
+        if (++s_stall > 45) { Finish("no-sight"); return 0; }
+        return bits;
+    }
+    s_stall = 0;
+    // Off target by this angle; near the vertical a large turn moves the view little.
+    const float reach = std::sqrt(flat * flat + wy * wy), look = std::sqrt(vx * vx + vy * vy + vz * vz);
+    float cosine = (wx * vx + wy * vy + wz * vz) / (reach * look);
+    cosine = cosine > 1.0f ? 1.0f : cosine;
+    const float width = std::atan2(260.0f, reach);
+    if (s_ticks > 12 && std::acos(cosine) < (width > 0.03f ? width : 0.03f) &&
+        s_total % 6 < 2) {
+        bits |= 0x4000;
+        ++s_shotsFired;
+    }
+    return bits;
+}
+
+unsigned int RunStep(DWORD* raw)
+{
+    const Step s = s_steps[s_step];
+    ++s_ticks;
+    if (s.op == "walk") {
+        // A door, a message or a cutscene ends the walk; the tool looks at the state.
+        if (g_stageId != s_stage || g_roomId != s_room) { Finish("room"); return 0; }
+        if (MessageUp()) { Finish("message"); return 0; }
+        if (!InRoom()) return 0;
+        if ((g_main_state_flags & MSF_PLAYER_DEAD) != 0) { Finish("dead"); return 0; }
+        if (!HasControl()) {
+            if (s_ticks > 900) Finish("no-control");
+            return 0;
+        }
+        return Walk(s);
+    }
+    if (s.op == "face") {
+        if (!HasControl(true)) { if (s_ticks > 300) Finish("no-control"); return 0; }
+        const int turn = TurnTo((int)s.a);
+        if (std::abs(turn) <= 64 || s_ticks > 120) { Next(); return 0; }
+        return turn > 0 ? 2 : 8;
+    }
+    if (s.op == "fight") {
+        if (g_stageId != s_stage || g_roomId != s_room) { Finish("room"); return 0; }
+        if ((g_main_state_flags & MSF_PLAYER_DEAD) != 0) { Finish("dead"); return 0; }
+        return Fight(s);
+    }
+    if (s.op == "talk") {
+        // A cutscene hands control back for a moment between two lines.
+        s_stall = HasControl(true) && (g_main_state_flags & MSF_CAMERA_LOCK) == 0 ? s_stall + 1 : 0;
+        if (s_stall > 20) { Next(); return 0; }
+        if (s_ticks > (int)s.a) { Finish("talk-timeout"); return 0; }
+        // With control back, a confirm would only examine whatever is in front.
+        if (HasControl(true) && s_stall > 2) return 0;
+        return s_ticks % 10 < 2 ? 0x4000 : 0;
+    }
+    if (s.op == "press" || s.op == "raw") {
+        // Between two raw steps that both hold the aim button there is no
+        // empty tick: it would lower the weapon.
+        const bool held = s.op == "raw" && ((DWORD)s.a & 8) != 0 && s_step + 1 < s_steps.size() &&
+                          s_steps[s_step + 1].op == "raw" && ((DWORD)s_steps[s_step + 1].a & 8) != 0;
+        if (s_ticks > (int)s.b) {
+            Next();
+            if (held) *raw |= 8;
+            return 0;
+        }
+        if (s.op == "raw") { *raw |= (DWORD)s.a; return 0; }
+        return (unsigned int)s.a;
+    }
+    if (s.op == "wait") {
+        if (s_ticks > (int)s.a) Next();
+        return 0;
+    }
+    if (s.op == "shot") {
+        if (s_ticks == 1) snprintf(g_testShotName, sizeof(g_testShotName), "%s", s.text.c_str());
+        else if (g_testShotName[0] == 0 || s_ticks > 120) Next();
+        return 0;
+    }
+    if (s.op == "save") {
+        // As at a typewriter: a save from inside a cutscene would load a
+        // room state the scripts never produce.
+        s_stall = HasControl() ? s_stall + 1 : 0;
+        if (s_stall < 15) { if (s_ticks > 60) Finish("no-control"); return 0; }
+        DebugQuick_SaveSlot((int)s.a);
+        Next();
+        return 0;
+    }
+    if (s.op == "load") {
+        g_debugLoadSlot = (int)s.a;
+        g_debugOpenLoadScreenFlag = 1;
+        Next();
+        return 0;
+    }
+    if (s.op == "kill") { KillEnemies(s.a != 0); Next(); return 0; }
+    if (s.op == "autokill") { s_autokill = s.a != 0; Next(); return 0; }
+    if (s.op == "turbo") { s_turbo = s.a != 0; Next(); return 0; }
+    Finish("bad-command");
+    return 0;
+}
+
+void WriteBytes(FILE* f, const char* name, const void* data, int count)
+{
+    fprintf(f, "\"%s\":\"", name);
+    for (int i = 0; i < count; ++i) fprintf(f, "%02x", ((const unsigned char*)data)[i]);
+    fprintf(f, "\",\n");
+}
+
+void WriteState()
+{
+    const std::string path = std::string(s_path) + ".state", temp = path + ".tmp";
+    FILE* f = fopen(temp.c_str(), "w");
+    if (!f) return;
+    const PlayerEntity& p = g_playerEntity;
+    fprintf(f, "{\"seq\":%d,\"result\":\"%s\",\"step\":%d,\"tick\":%u,\n", s_sequence, s_result.c_str(),
+            (int)s_step, s_total);
+    fprintf(f, "\"active\":%d,\"control\":%d,\"inroom\":%d,\"stage\":%d,\"room\":%d,\"camera\":%d,\"modern\":%d,\n",
+            g_bGameActive != 0, HasControl(), InRoom(), g_stageId + 1, g_roomId, g_roomCameraId,
+            ModernCamera_Active());
+    fprintf(f, "\"player\":{\"id\":%d,\"x\":%d,\"y\":%d,\"z\":%d,\"heading\":%d,\"health\":%d,\"status\":%d,"
+               "\"anim\":%d,\"behavior\":%d,\"grabbed\":%d,\"weapon\":%d},\n",
+            p.id, p.position.x, p.position.y, p.position.z, Heading(), p.health, p.healthStatusFlags,
+            p.animationId, p.action_behavior, p.isBeingAttackedFlag, p.equippedWeaponId);
+    fprintf(f, "\"chosen\":%d,\"selecting\":%d,\"cursor\":%d,\"menu\":%d,\n", (int)g_selSelected, (int)g_selState,
+            DAT_00ae9f20 == 2 && DAT_00ae9f22 != 0 ? DAT_00ae9f25 : DAT_00ae9f23, DAT_00ae9f20);
+    fprintf(f, "\"fade\":[%d,%d,%d],\"menustate\":[%d,%d,%d],\n", (int)(short)g_fading_state, (int)(short)g_fading_counter,
+            (int)g_fade_type_id, (int)g_MainMenuState, (int)DAT_00ae9f10, (int)DAT_00ae9f49);
+    fprintf(f, "\"events\":[");
+    for (int i = 0, n = 0; i < 8; ++i) {
+        const ScdEventEntry& e = g_ScdEventTable[i];
+        if (!e.active) continue;
+        fprintf(f, "%s[%d,%d,%d,%d,%d]", n++ ? "," : "", i, e.state, e.active,
+                (int)((const unsigned char*)e.scriptPtr - (const unsigned char*)g_RoomEventScripts), e.counterStack[0]);
+    }
+    fprintf(f, "],\n");
+    fprintf(f, "\"goal\":[%d,%d],\n", p.unk_c6, p.unk_c8);
+    fprintf(f, "\"msf\":%u,\"msf2\":%u,\"msgflags\":%u,\"message\":%d,\"msgstate\":%d,\"choice\":%d,\"timer\":%u,"
+               "\"countdown\":%d,\"openmenu\":%d,\"itembox\":%d,\n",
+            (unsigned)g_main_state_flags, (unsigned)g_main_state_flags2, (unsigned)(WORD)g_message_flags,
+            MessageUp(), g_MessageStateCounter, g_menu_choice_id & 1, (unsigned)Game_timer,
+            g_CountdownTimer, g_openMenuFlag, g_itembox_state);
+    if (MessageUp() && g_MessagePtr) WriteBytes(f, "text", g_MessagePtr, 120);
+    if (g_ItemSlotsPointer) WriteBytes(f, "items", g_ItemSlotsPointer, 16);
+    WriteBytes(f, "stored", g_itemboxSlots, 96);
+    fprintf(f, "\"boxcursor\":%d,\n", DAT_00ae9f24);
+    WriteBytes(f, "box", g_itemboxSlots, 96);
+    WriteBytes(f, "scenario", g_ScenarioFlags, 16);
+    WriteBytes(f, "scenario2", g_ScenarioFlags2, 32);
+    WriteBytes(f, "locks", g_LocksFlags, 8);
+    WriteBytes(f, "roomitems", g_roomItemsFlags, 32);
+    fprintf(f, "\"enemies\":[");
+    bool first = true;
+    for (int i = 0; i < 30; ++i) {
+        const Entity& e = g_EnemiesList[i];
+        if (!(e.status_flags & 1)) continue;
+        fprintf(f, "%s[%d,%d,%d,%d,%d,%d,%d,%d]", first ? "" : ",", i, e.id, e.health, e.scaMatrixData.localMatrix.t[0],
+                e.scaMatrixData.localMatrix.t[1], e.scaMatrixData.localMatrix.t[2], e.angle & 4095, e.action_behavior);
+        first = false;
+    }
+    fprintf(f, "],\n");
+    // Room data is only safe to walk while its RDT is the loaded one.
+    if (InRoom()) {
+        fprintf(f, "\"actions\":[");
+        first = true;
+        for (int i = 0; i < 24; ++i) {
+            const unsigned char* a = g_RoomActionTable + i * 12;
+            if (a > (const unsigned char*)g_RoomActionTail) break;
+            const unsigned char* record = *(unsigned char* const*)(a + 8);
+            if (a[0] == 0 || record == NULL) continue;
+            fprintf(f, "%s[%d,%d,%d,%d,%d,%d,\"", first ? "" : ",", i, a[0], a[1], *(const unsigned short*)(a + 2),
+                    *(const unsigned short*)(a + 4), *(const unsigned short*)(a + 6));
+            for (int k = 0; k < 24; ++k) fprintf(f, "%02x", record[k]);
+            fprintf(f, "\"]");
+            first = false;
+        }
+        fprintf(f, "],\n\"boxes\":[");
+        first = true;
+        const RDT_BoundaryHeader* h = (const RDT_BoundaryHeader*)g_RdtPointer->boundaries;
+        // Game over reuses the room buffer: then these are no longer addresses near it.
+        bool whole = h != NULL;
+        for (int q = 0; whole && q < 5; ++q) {
+            const char* group = (const char*)h->group[q];
+            whole = group >= (const char*)h && group < (const char*)h + 0x10000;
+        }
+        if (whole) {
+            for (int q = 0; q < 4; ++q)
+                for (const RDT_Boundary* r = h->group[q]; r < h->group[q + 1]; ++r) {
+                    fprintf(f, "%s[%d,%d,%d,%d,%d,%d,%d]", first ? "" : ",", q, r->xMin, r->zMin, r->xMax,
+                            r->zMax, r->type, r->flags);
+                    first = false;
+                }
+            fprintf(f, "],\n\"cell\":[%d,%d", h->cellX, h->cellZ);
+        }
+        fprintf(f, "],\n\"objects\":[");
+        first = true;
+        for (int i = 0; i < g_RdtPointer->omodel_slot_count && i < 14; ++i) {
+            const unsigned char* o = (const unsigned char*)g_omodel_table[i];
+            if (o == NULL || (o[0] & 1) == 0) continue;
+            fprintf(f, "%s[%d,%d,%d,%d,%d", first ? "" : ",", i, o[0], *(const int*)(o + 0x34),
+                    *(const int*)(o + 0x38), *(const int*)(o + 0x3c));
+            // half extents along x and z (cmd_omodel_set: +0x8a, +0x8e)
+            fprintf(f, ",%d,%d,%d,%d,%d", *(const short*)(o + 0x8a), *(const short*)(o + 0x8e),
+                    *(const short*)(o + 0x72), *(const short*)(o + 0x74), *(const short*)(o + 0x76));
+            fprintf(f, "]");
+            first = false;
+        }
+        fprintf(f, "],\n");
+    }
+    fprintf(f, "\"shots\":%d}\n", s_shotsFired);
+    fclose(f);
+    remove(path.c_str());
+    rename(temp.c_str(), path.c_str());
+}
+} // namespace
+
+bool PlayBot_Enabled(void)
+{
+    static const char* path = std::getenv("RE1_PLAYBOT");
+    s_path = path;
+    return path != NULL && path[0] != 0;
+}
+
+bool PlayBot_RightStick(float* x, float* y)
+{
+    if (s_stickX == 0.0f || !PlayBot_Enabled()) return false;
+    *x = s_stickX;
+    *y = 0.0f;
+    return true;
+}
+
+bool PlayBot_Turbo(void) { return s_turbo && PlayBot_Enabled(); }
+
+DWORD PlayBot_PadWord(void)
+{
+    if (!PlayBot_Enabled()) return 0;
+    // The movie player polls the pad in a busy loop: count time there, not calls.
+    static DWORD lastTime = 0, lastWord = 0, lastState = 0;
+    const DWORD now = plat_time_ms();
+    if (g_bMCINotifyEnabled && now - lastTime < 16) return lastWord;
+    lastTime = now;
+    if (s_total++ == 0) {
+        const char* kill = std::getenv("RE1_PLAYBOT_KILL");
+        s_autokill = kill && *kill == '1';
+    }
+    if (s_autokill && InRoom()) KillEnemies(false);
+    if (s_total % 2 == 0) ReadCommands();
+    DWORD raw = 0;
+    unsigned int bits = 0;
+    s_stickX = 0.0f;
+    if (!s_steps.empty()) {
+        // Held by an enemy: shake loose the way a player does, by hammering
+        // the directions and the action button.
+        if (g_playerEntity.isBeingAttackedFlag != 0 && InRoom())
+            bits = (s_total & 2) ? (2 | 0x4000) : 8;
+        else
+            bits = RunStep(&raw);
+    }
+    if (now - lastState >= kStateMs) { lastState = now; WriteState(); }
+    lastWord = raw | RawFor(bits);
+    return lastWord;
+}

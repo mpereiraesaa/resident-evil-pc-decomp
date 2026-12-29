@@ -368,6 +368,10 @@ extern int           init_game_flag;                   // 0x004ba7b0
 #define MSF_SCRIPT_ONLY_14           0x00004000u  // outside the mode ladder; 14 stage-3 event scripts SET it (bank 5 sel 0x11)
 #define MSF_MENU_ACTIVE              0x00008000u  // menu task re-entry lock
 #define MSF_MENU_BYTE                0x0000FF00u  // the whole field; cleared on menu close
+// Port addition: bits that mean a menu picture is up or about to replace the
+// scene. Bit 14 is left out: room scripts raise it to ask for the status
+// screen while their scene (the reservoir draining) is still being shown.
+#define MSF_MENU_PRESENTED           (MSF_MENU_BYTE & ~MSF_SCRIPT_ONLY_14)
 #define MSF_MENU_PENDING             0x00007F00u  // bits 8-14: "a menu or message mode is pending"
 #define MSF_MENU_MODE_SHIFT_BASE     0x00004000u  // main_menu scans (BASE >> n) for n = 5..1
 
@@ -695,6 +699,7 @@ int debug_menu_overlay(void);                     // DebugMenu.cpp - F1 overlay;
 void DebugRoomChange_ApplyPendingPlacement(void); // DebugMenu.cpp - post room_transition_load placement
 extern int           g_debugLoadSlot;             // quick access load: selected slot index (0-7)
 void DebugQuick_SaveSlot(int slot);               // DebugSaveLoad.cpp - write a full save to savedat<slot+1>.dat
+short DebugQuick_TakeHeight(void);                // DebugSaveLoad.cpp - the height of the quick save just loaded (0 from a normal save)
 int  DebugQuick_LoadSlot(int slot);               // DebugSaveLoad.cpp - restore savedat<slot+1>.dat and arm the continue path; 0 = refused
 
 // Room interaction state (0x00be9616-0x00be9618, adjacent to g_eventItemUsedFlag)

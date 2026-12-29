@@ -186,6 +186,8 @@ span = [24600, 26700]
 top = -4100
 material = "door"
 line = 8700
+art_from = { room = "ROOM11B0", door = 0, span = [5700, 7200], top = -3850 }   # half of it stands in black shadow here (cam 3): the shed's side of the same door
+art_gain = 4.0
 
 # Arcades on both galleries, fitted to cam1 (art cameras): square piers on
 # the ledge (plinth -3700, capital to -4790) every 1950 (the plinths' north

@@ -2,7 +2,7 @@
 # No invented visible lamp; source art shows only its offscreen wash.
 inherit = "_MANSION"
 source = "ROOM3050"
-ambient = [0.09, 0.105, 0.095]
+ambient = [0.10, 0.115, 0.105]
 exposure = 1.8
 fog = [0.0000015, 0.028, 0.040, 0.038, 0.0]
 effects = [0.0, 0.0]
@@ -182,4 +182,14 @@ color = [1.0, 0.86, 0.68]
 range = 10000
 intensity = 0.75
 radius = 140
+flicker = 0
+
+[[light]]            # skylight that reaches the foot of the shaft (cam 5)
+ref = "shaft.bounce"
+kind = "bounce"
+at = [23900, 1700, 9900]
+color = [0.80, 0.84, 0.90]
+range = 8000
+intensity = 1.1
+radius = 400
 flicker = 0

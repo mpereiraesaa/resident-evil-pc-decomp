@@ -9,7 +9,7 @@
 room = "ROOM61B0"
 title = "Mansion storeroom (return)"
 seed = 2700
-art_source = "original"
+art_source = "hd"
 static_paint = true
 compact_obj = true
 door_art = true
@@ -106,6 +106,7 @@ wall = "west"
 span = [5380, 7450]
 top = -4150
 material = "door"
+art_gain = 1.8
 [[door]]
 wall = "east"
 span = [4300, 8000]
@@ -113,6 +114,7 @@ top = -4500
 material = "double_door"
 frame_depth = 160
 art_camera = 1
+art_gain = 2.2
 art_exclusive = true
 art_occlusion = false
 

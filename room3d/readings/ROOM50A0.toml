@@ -221,6 +221,11 @@ art_faces = ["east"]
 picture = "gh-eden-50a0-glyph"
 art_light = true
 group = "eden_glyph"
+[[level]]           # the blue light turns the runes into words: away with the glyph picture
+picture = "gh-eden-50a0-glyph"
+drop = 9000
+flag = 25
+stone = true
 [[object]]          # the light switch plate on the south wall (cam 1: lit, a blue band)
 kind = "box"
 omit = []

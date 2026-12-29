@@ -11,6 +11,7 @@ backdrop = [3]
 # the HD art (cams 0-2): pale grey rock in broad faces with branching cracks
 # (save-rock), a worn floor of big cracked slabs (save-floor), a plank-top
 # desk, a walnut item box, a plain brown door; the black desk lamp.
+hide_omodels = [0]   # the item box is modelled whole, lid included
 static_paint = true
 static_gain = 1.8
 door_art = true
@@ -98,9 +99,15 @@ facing = "west"
 seat = "wood"           # a plain wooden chair (HD art cams 0, 1), no velvet
 [[object]]
 kind = "chest"
+style = "item_box"
 box = [1962, 9180, 4302, 10728]
-top = -1300
+top = -1440
 back = "north"
+fitting_paths = [[[0.177, 0.21], [0.177, 0.51], [0.784, 0.51]],
+                 [[0.698, 0.27], [0.612, 0.27], [0.612, 0.51]],
+                 [[0.344, 0.51], [0.344, 0.86], [0.515, 0.86], [0.515, 0.51]]]
+fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12],
+                  [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
 [[object]]
 kind = "box"
 box = [7200, 9500, 8874, 10728]

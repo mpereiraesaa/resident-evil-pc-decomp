@@ -3,16 +3,16 @@
 # represent added physical fixtures; owner geometry/materials stay unchanged.
 inherit = "_MANSION"
 source = "ROOM30F0"
-ambient = [0.085, 0.085, 0.060]
-exposure = 1.45
+ambient = [0.10, 0.10, 0.072]
+exposure = 1.65
 fog = [0.000001, 0.025, 0.027, 0.018, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0
 
 [[light]]
-at = [8800, -3000, 23800]
+at = [7600, -3000, 23800]
 color = [0.88, 0.90, 0.67]
-intensity = 1.8
+intensity = 4.0
 range = 16000
 radius = 45
 flicker = 0.0
@@ -20,7 +20,7 @@ flicker = 0.0
 [[light]]
 at = [25800, -3000, 23800]
 color = [0.88, 0.90, 0.67]
-intensity = 1.8
+intensity = 4.0
 range = 16000
 radius = 45
 flicker = 0.0
@@ -28,7 +28,7 @@ flicker = 0.0
 [[light]]
 at = [14000, -2800, 18000]
 color = [0.88, 0.90, 0.67]
-intensity = 1.3
+intensity = 2.9
 range = 8500
 radius = 45
 flicker = 0.0
@@ -36,7 +36,7 @@ flicker = 0.0
 [[light]]
 at = [24600, -3000, 7000]
 color = [0.88, 0.90, 0.67]
-intensity = 1.7
+intensity = 3.7
 range = 10500
 radius = 45
 flicker = 0.0
@@ -44,7 +44,16 @@ flicker = 0.0
 [[light]]
 at = [27000, -3000, 15800]
 color = [0.88, 0.90, 0.67]
-intensity = 1.7
+intensity = 3.7
 range = 10500
+radius = 45
+flicker = 0.0
+
+# the stretch before the turning tunnel, with the crank box
+[[light]]
+at = [19800, -3000, 23900]
+color = [0.88, 0.90, 0.67]
+intensity = 3.0
+range = 11000
 radius = 45
 flicker = 0.0

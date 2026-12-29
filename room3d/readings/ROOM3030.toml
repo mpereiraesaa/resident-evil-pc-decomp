@@ -22,14 +22,14 @@ static_paint = true
 static_gain = 1.8
 [[exemplar]]        # the pad: weathered grey concrete, oil stains, hairline cracks (cams 1-6)
 material = "concrete.asphalt"
-texture = "heli-asphalt"
-tile = 2700
-gain = 1.5
+texture = "heli-asphalt-v2"
+tile = 6000
+gain = 0.65
 [[exemplar]]        # the perimeter walls: pale precast concrete panels (cams 1, 3, 4)
 material = "stone.panel"
 texture = "heli-panel"
-tile = [3000, 5500]
-gain = 1.3
+tile = [6000, 5500]
+gain = 1.0
 [[exemplar]]        # the lift block: darker grey concrete (cams 0, 7)
 material = "stone.block"
 texture = "heli-panel"
@@ -73,6 +73,7 @@ tile = 1600
 material = "concrete.paint"
 texture = "heli-paint-orange"
 tile = 2700
+gain = 0.7
 [[exemplar]]
 material = "concrete.line"
 texture = "heli-paint-white"
@@ -97,7 +98,7 @@ texture = "leaf-green-veined"
 tile = 600
 [[exemplar]]
 material = "forest"
-texture = "courtyard-treeline"
+texture = "courtyard-treeline-v2"
 tile = [10000, 18000]
 
 [shell]
@@ -112,6 +113,11 @@ ceiling_material = "sky"
 skirting = 0
 trim = "concrete"
 cell = 1500
+
+[[camera_shot]]     # the Tyrant breaks out: from further back than the original, which cut off his head
+camera = 6
+from = [16500, -1300, 16300]
+to = [13300, -2100, 24400]
 
 [materials]
 glow = [0.95, 0.94, 0.85]

@@ -1,6 +1,7 @@
 # Water tank entry: raw stained concrete corridors under strip lights. A
 # passage along the south-east ends west at green metal double doors; the
-# east leg runs north past a railed stairwell to a long north passage, which
+# east leg runs north across a flooded gap (filled with the three pushable
+# crates) between two short guard hoops to a long north passage, which
 # turns north at its west end into a pocket ending at an iron ladder up
 # through a ceiling hatch. Read again from collision: the south passage stops
 # at the block at x 11988-16578, the ladder (not a door) closes the pocket.
@@ -24,6 +25,7 @@ seed = 4130
 # concrete); the green metal double doors rectified from cam 7
 # (gh-tankdoor), and the passage's hazard-striped kerbs (gh-hazard, drawn).
 static_paint = true
+hide_omodels = [0, 4, 6]   # the game's flat water planes and the black stand-in it lays over a sunk crate: the mesh carries the water
 static_gain = 1.8
 door_art = true
 door_light = 1.2
@@ -47,6 +49,21 @@ material = "steel.hazard"
 texture = "gh-hazard"
 tile = 1600
 gain = 0.8
+[[exemplar]]        # the gap's edges and the leg's walls: yellow and black (original camera 5)
+material = "steel.hazard.yellow"
+texture = "gh-hazard-yellow"
+tile = 1600
+gain = 0.9
+[[exemplar]]
+material = "water"
+texture = "night-water-ripple"
+tile = 3600
+gain = 0.35
+[[exemplar]]
+material = "water.leak"
+texture = "night-water-ripple"
+tile = 3600
+gain = 0.35
 [[exemplar]]        # the ladder, rails, pipe brackets: dark iron
 material = "iron"
 texture = "black-enamel"
@@ -82,28 +99,33 @@ door = [0.50, 0.56, 0.52]
 steel = [0.50, 0.52, 0.48]
 "steel.hazard" = [0.40, 0.40, 0.38]
 iron = [0.12, 0.12, 0.12]
+"steel.hazard.yellow" = [0.40, 0.36, 0.20]
+water = [0.10, 0.13, 0.12]
+"water.leak" = [0.10, 0.13, 0.12]
 soot = [0.05, 0.05, 0.04]
 wood = [0.60, 0.60, 0.58]
 
 [lighting]
 ambient = [0.14, 0.14, 0.13]
 
-[[zone]]            # south-east passage
-box = [16578, 1926, 28458, 5024]
+[[zone]]            # south-east passage: a ramp down to the tank doors (the game's height
+box = [16578, 1926, 24875, 5024]   # zone: 36 every 175 from x 24875), the flood standing in its foot
+floor = 1707
 floor_along = "x"
-[[zone]]            # east leg, east strip
-box = [27072, 5024, 28458, 18952]
-[[zone]]            # east leg beside the well, south
-box = [25476, 5024, 27072, 8964]
-[[zone]]            # stairwell going down
-box = [25476, 8964, 27072, 14652]
+[[zone]]            # its level head
+box = [24875, 1926, 28800, 5024]
+floor_along = "x"
+[[zone]]            # east leg, south of the gap
+box = [25476, 5024, 28800, 8964]
+[[zone]]            # the flooded gap right across the leg (original camera 5; the HD pack has no picture of it)
+box = [25476, 8964, 28800, 14652]
 open_floor = true
-depth = 2400
+depth = 2600
 shaft_material = "concrete.raw"
-[[zone]]            # east leg beside the well, north
-box = [25476, 14652, 27072, 18952]
+[[zone]]            # east leg, north of the gap
+box = [25476, 14652, 28800, 18952]
 [[zone]]            # north passage
-box = [972, 18952, 28458, 22032]
+box = [972, 18952, 28800, 22032]
 floor_along = "x"
 [[zone]]            # pocket up to the ladder
 box = [972, 22032, 5040, 29232]
@@ -112,7 +134,8 @@ box = [972, 22032, 5040, 29232]
 wall = "west"
 line = 16578
 span = [2100, 4900]
-top = -3400
+top = -1693
+bottom = 1707
 material = "door"
 frame = "steel"
 art_picture = "gh-tankdoor"   # cam 7: pale green-grey metal leaves, a cam-lock handle, louvres
@@ -130,20 +153,24 @@ top = -4220
 bottom = -4200
 material = "soot"
 omit = []
-[[object]]          # railing round the stairwell
-kind = "rail"
-from = [27072, 9000]
-to = [27072, 14600]
-height = 1000
-spacing = 600
+[[object]]          # guard hoop on the near edge, dark (original camera 5)
+kind = "pipe"
+from = [25560, 0, 8760]
+via = [[25560, -950, 8760], [25680, -1060, 8760], [26640, -1060, 8760], [26760, -950, 8760]]
+to = [26760, 0, 8760]
+radius = 34
+segments = 16
+material = "iron"
+omit = []
+[[object]]          # and on the far edge, white
+kind = "pipe"
+from = [25560, 0, 14860]
+via = [[25560, -950, 14860], [25680, -1060, 14860], [26640, -1060, 14860], [26760, -950, 14860]]
+to = [26760, 0, 14860]
+radius = 34
+segments = 16
 material = "steel"
-[[object]]
-kind = "rail"
-from = [25500, 14652]
-to = [27072, 14652]
-height = 1000
-spacing = 600
-material = "steel"
+omit = []
 [[object]]          # ceiling strip lights
 kind = "strip"
 at = [3000, 25500]
@@ -162,18 +189,41 @@ at = [27800, 17000]
 length = 1200
 
 
-# Along both walls of the south-east passage (cams 6, 7): a low kerb painted
-# in black and white hazard stripes and a steel pipe rail on the wall above
-# it on brackets, from the doors to the east leg.
+# Along both walls of the ramp (cams 6, 7): a low kerb painted in black and
+# white hazard stripes and a steel pipe rail on the wall above it on
+# brackets, from the doors to the east leg, following the slope.
+[[object]]
+kind = "quad"
+at = [16578, 1707, 1926]
+u = [24875, 0, 1926]
+v = [16578, 1707, 5024]
+flip = true
+material = "concrete.floor"
+group = "floor_ramp"
+[[object]]
+kind = "quad"
+at = [16578, 1457, 1926]
+u = [24875, -250, 1926]
+v = [16578, 1457, 2126]
+flip = true
+material = "steel.hazard"
+[[object]]
+kind = "quad"
+at = [16578, 1707, 2126]
+u = [24875, 0, 2126]
+v = [16578, 1457, 2126]
+flip = false
+material = "steel.hazard"
 [[object]]
 kind = "box"
-box = [16700, 1926, 25400, 2126]
+box = [24875, 1926, 25400, 2126]
 top = -250
 material = "steel.hazard"
 omit = ["bottom"]
 [[object]]
 kind = "pipe"
-from = [16700, -800, 2006]
+from = [16700, 882, 2006]
+via = [[24875, -800, 2006]]
 to = [25400, -800, 2006]
 radius = 40
 segments = 16
@@ -181,84 +231,99 @@ material = "steel"
 [[object]]
 kind = "box"
 box = [17375, 1926, 17425, 2006]
-top = -830
-bottom = -770
+top = 708
+bottom = 768
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [18975, 1926, 19025, 2006]
-top = -830
-bottom = -770
+top = 379
+bottom = 439
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [20575, 1926, 20625, 2006]
-top = -830
-bottom = -770
+top = 49
+bottom = 109
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [22175, 1926, 22225, 2006]
-top = -830
-bottom = -770
+top = -280
+bottom = -220
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [23775, 1926, 23825, 2006]
-top = -830
-bottom = -770
+top = -609
+bottom = -549
 material = "iron"
 omit = []
 [[object]]
+kind = "quad"
+at = [16578, 1457, 4824]
+u = [24875, -250, 4824]
+v = [16578, 1457, 5024]
+flip = true
+material = "steel.hazard"
+[[object]]
+kind = "quad"
+at = [16578, 1707, 4824]
+u = [24875, 0, 4824]
+v = [16578, 1457, 4824]
+flip = true
+material = "steel.hazard"
+[[object]]
 kind = "box"
-box = [16700, 4824, 25400, 5024]
+box = [24875, 4824, 25400, 5024]
 top = -250
 material = "steel.hazard"
 omit = ["bottom"]
 [[object]]
 kind = "pipe"
-from = [16700, -800, 4944]
-to = [25400, -800, 4944]
+from = [16700, 882, 4944]
+via = [[24875, -800, 4944], [25440, -800, 4944], [25556, -800, 5060]]
+to = [25556, -800, 5700]
 radius = 40
 segments = 16
 material = "steel"
 [[object]]
 kind = "box"
 box = [17375, 4944, 17425, 5024]
-top = -830
-bottom = -770
+top = 708
+bottom = 768
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [18975, 4944, 19025, 5024]
-top = -830
-bottom = -770
+top = 379
+bottom = 439
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [20575, 4944, 20625, 5024]
-top = -830
-bottom = -770
+top = 49
+bottom = 109
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [22175, 4944, 22225, 5024]
-top = -830
-bottom = -770
+top = -280
+bottom = -220
 material = "iron"
 omit = []
 [[object]]
 kind = "box"
 box = [23775, 4944, 23825, 5024]
-top = -830
-bottom = -770
+top = -609
+bottom = -549
 material = "iron"
 omit = []
 # A pipe along the ceiling in two runs, each turning up into the slab at its
@@ -388,3 +453,60 @@ at = [3000, -3800, 25500]
 color = [1.0, 0.95, 0.82]   # warm, as the art (a cool light turned the floor lavender)
 strength = 0.4
 reach = 6000
+
+# The gap (original camera 5): each hoop's middle bar, yellow and black
+# hazard stripes along both walls to its near edge, a pale edge strip on the
+# far lip, and the water the crates are pushed into.
+[[object]]
+kind = "pipe"
+from = [25560, -560, 8760]
+to = [26760, -560, 8760]
+radius = 26
+segments = 12
+material = "iron"
+omit = []
+[[object]]
+kind = "pipe"
+from = [25560, -560, 14860]
+to = [26760, -560, 14860]
+radius = 26
+segments = 12
+material = "steel"
+omit = []
+[[object]]
+kind = "box"
+box = [25476, 5024, 25506, 8964]
+top = -190
+bottom = 0
+material = "steel.hazard.yellow"
+omit = []
+[[object]]
+kind = "box"
+box = [28770, 1926, 28800, 8964]
+top = -190
+bottom = 0
+material = "steel.hazard.yellow"
+omit = []
+[[object]]
+kind = "box"
+box = [25476, 14652, 28800, 14712]
+top = -14
+bottom = 0
+material = "steel"
+omit = []
+[[slab]]            # the water in the gap, at the original's own level
+box = [25476, 8964, 28800, 14652]
+top = 900
+thickness = 60
+top_material = "water"
+bottom_material = "water"
+[[slab]]            # the tank hall's flood standing in the foot of the ramp, until it is drained
+box = [16578, 1926, 24875, 5024]
+top = 10
+thickness = 10
+top_material = "water.leak"
+bottom_material = "water.leak"
+[[level]]
+material = "water.leak"
+drop = 1767
+flag = 35

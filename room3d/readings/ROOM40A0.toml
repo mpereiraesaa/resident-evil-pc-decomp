@@ -199,12 +199,11 @@ pillow = "linen.turn"      # cam3: the pillow is under the turned-down sheet
 pillow_puff = 0.2   # cam3: a grey sheet turned down over the head half, its dark hem first
 [[object]]          # bookcase against the north wall (cam3), on an open base
 kind = "box"
-box = [11270, 10900, 13700, 11250]
+box = [11050, 10560, 13450, 11250]   # the game sets the red book at (11784, 10664): its gap stands there
 material = "wood"
 omit = ["bottom", "north"]
 art_faces = ["south"]   # its front: gh-bookcase-003 (three shelves over an open base of stacked boxes, cam 3)
 picture = "gh-bookcase-003"
-picture_mirror = true
 top = -3300
 front = "south"
 [[object]]          # nightstand east of it (cam3)

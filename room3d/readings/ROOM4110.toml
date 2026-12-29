@@ -25,9 +25,15 @@ seed = 4170
 # the bottle shelf in the north-west corner is open shelving with bottles
 # and jars on its boards (cam 0).
 static_paint = true
+hide_omodels = [0]   # the game's flat water planes: the mesh carries the water
 static_gain = 1.8
 door_art = true
 door_light = 1.2
+[[exemplar]]        # the flood
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.45
 [[exemplar]]        # walls: pale green plaster with the white bloom band (cams 0-4)
 material = "plaster"
 texture = "gh-sec-wall"
@@ -95,6 +101,7 @@ skirting = 120
 cell = 600
 
 [materials]
+water = [0.10, 0.13, 0.12]
 plaster = [0.66, 0.70, 0.54]
 "plaster.low" = [0.42, 0.48, 0.38]
 "plaster.dark" = [0.40, 0.42, 0.34]
@@ -515,3 +522,15 @@ at = [6000, -3600, 7000]
 color = [0.95, 1.0, 0.95]
 strength = 0.5
 reach = 6000
+
+# The flood, at the original's own level, until this room's lever drains it (flag 35).
+[[slab]]
+box = [2040, 2178, 9050, 12168]
+top = -1700
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[level]]
+material = "water"
+drop = 1760
+flag = 35

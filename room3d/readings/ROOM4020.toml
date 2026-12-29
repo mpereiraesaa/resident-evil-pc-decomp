@@ -9,6 +9,7 @@ seed = 4020
 # family (gh-wall, gh-oak-door) and three new library materials matched to
 # this room's HD art (cams 0, 1): the lattice parquet floor (gh-parquet), the
 # damp ochre-green dado (gh-dado), and the bath mat's picture (gh-bathmat).
+hide_omodels = [0, 1]   # the game's flat bathwater, which hangs above our tub; ours is in it
 static_paint = true
 static_gain = 1.8
 door_art = true
@@ -43,6 +44,11 @@ material = "door"
 texture = "gh-wall"
 tile = 4000
 gain = 1.0
+[[exemplar]]        # the bathwater: murky green
+material = "water"
+texture = "night-water-ripple"
+tile = 2600
+gain = 0.35
 [[exemplar]]        # enamel: the tub inside, toilet, basin, shelf: pale green-grey (cams 0, 1)
 material = "porcelain"
 texture = "gh-enamel"
@@ -55,7 +61,7 @@ tile = 1200
 gain = 1.2
 [[exemplar]]        # the towel and radiator cover: dull greige cloth
 material = "linen"
-texture = "gh-bedspread"
+texture = "gh-mattress"
 tile = 1200
 gain = 0.6
 
@@ -81,6 +87,7 @@ door = [0.36, 0.24, 0.12]
 porcelain = [0.60, 0.66, 0.52]
 "iron.tub" = [0.10, 0.11, 0.10]
 linen = [0.56, 0.52, 0.44]
+water = { color = [0.06, 0.09, 0.05], surface = [0.12, 0.0, 0.0, 0.0] }
 carpet = { color = [0.44, 0.30, 0.20], motif = [0.56, 0.46, 0.30] }
 
 [lighting]
@@ -106,6 +113,11 @@ box = [2110, 2280, 3300, 5450]   # cams 0 and 1: a rounded rim at about -900; in
 top = -900
 material = "iron.tub"      # a black cast-iron tub, pale enamel inside
 inside = "porcelain"
+water = -650
+[[level]]           # pulled out: it runs away between the enamel and the iron (scenario flag 0x43)
+material = "water"
+drop = 385
+flag = 67
 [[object]]
 kind = "box"
 box = [3300, 2900, 3420, 4300]

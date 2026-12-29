@@ -20,7 +20,8 @@ seed = 3010
 static_paint = true
 static_gain = 2.0
 backdrop = []
-unpainted = ["sky", "water", "night"]   # the darkness through the gate: its own colour
+hide_omodels = [0, 1, 2, 3, 4]   # the game's water: one flat model per fixed camera; here the mesh carries it
+unpainted = ["sky", "night"]   # the darkness through the gate: its own colour
 
 [shell]
 floor = 0
@@ -54,6 +55,11 @@ leaves = [0.20, 0.30, 0.18]
 "wood.bark" = [0.30, 0.28, 0.24]
 night = [0.02, 0.03, 0.03]
 
+[[exemplar]]        # the reservoir: ripples on dark water
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.3
 [[exemplar]]        # the basin ladders: dark red-brown varnished wood (cams 0, 4)
 material = "wood.ladder"
 texture = "mahogany"
@@ -120,7 +126,7 @@ tile = 800
 gain = 0.7
 [[exemplar]]
 material = "forest"
-texture = "courtyard-treeline"
+texture = "courtyard-treeline-v2"
 tile = [10000, 18000]
 [[exemplar]]
 material = "hedge"
@@ -212,16 +218,26 @@ shaft_material = "brick.basin"
 # --- the basin ---------------------------------------------------------------
 [[slab]]            # west pool
 box = [13176, 10710, 19800, 25668]
-top = 3300
+top = 950
 thickness = 100
 top_material = "water"
 bottom_material = "water"
 [[slab]]            # east pool
 box = [24300, 10710, 29286, 25668]
-top = 3300
+top = 950
 thickness = 100
 top_material = "water"
 bottom_material = "water"
+[[slab]]            # the water over the crossing; once drained it lies inside the stone
+box = [19800, 10710, 24300, 25668]
+top = 950
+thickness = 100
+top_material = "water"
+bottom_material = "water"
+[[level]]           # full until the crank drains it (scenario flag 0x2f)
+material = "water"
+drop = 2350
+flag = 47
 [[slab]]            # the crossing, original ladder landing at y 0x0a8c
 box = [19800, 10710, 24300, 25668]
 top = 2700

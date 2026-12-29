@@ -124,6 +124,15 @@ texture = "mahogany"
 tile = 1200
 gain = 0.6
 
+[[camera_shot]]      # the jewel in the stag's eye, lights off and on: the art's close-up is
+camera = 3           # drawn to a scale of its own
+from = [3250, -3700, 11200]
+to = [5200, -4100, 11480]
+[[camera_shot]]
+camera = 7
+from = [3250, -3700, 11200]
+to = [5200, -4100, 11480]
+
 [shell]
 floor = 0
 ceiling = -5200
@@ -243,11 +252,11 @@ materials = { wood = "wood.bark", plumage = "rust.plumage", dark = "lacquer" }
 [[object]]          # the stag head over the fireplace, north wall (sculptor #7, the denser v2)
 kind = "library_mesh"
 asset = "sculpt-deer-trophy-stag-v2"
-at = [4700, 12258]
+at = [5200, 12258]   # its west eye is the jewel: the game's glint, and cam 7's own eye, are at (5200, -3990)
 origin = "back"
 facing = "south"
 height = 2411
-base = -2612
+base = -3340
 material = "rust.deer"
 materials = { fur = "rust.deer", bone = "paper.antler", wood = "wood.plaque", dark = "lacquer" }
 [[object]]          # the second stag, east wall

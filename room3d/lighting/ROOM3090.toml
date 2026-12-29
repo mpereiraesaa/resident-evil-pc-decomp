@@ -3,11 +3,11 @@
 # modeled lanterns are weak accents; the art shows no directly visible lamps.
 inherit = "_MANSION"
 source = "ROOM3090"
-ambient = [0.050, 0.065, 0.040]
+ambient = [0.066, 0.082, 0.052]
 exposure = 1.45
 fog = [0.000001, 0.020, 0.030, 0.018, 0.0]
 effects = [0.0, 0.001]
-fixture_intensity = 2.0
+fixture_intensity = 3.6
 fixture_min_reach = 6000
 fixture_reach_scale = 1.2
 fixture_radius = 45

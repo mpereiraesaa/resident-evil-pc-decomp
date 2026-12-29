@@ -10,7 +10,7 @@ room = "ROOM3020"
 title = "Falls"
 seed = 3020
 backdrop = []
-unpainted = ["water"]
+unpainted = []
 # Materials first (build/qa-kit/GAME_GOAL.md): every surface a library
 # material made for or matched to this court's art (cams 1, 3, 6, 7).
 static_paint = true
@@ -23,7 +23,12 @@ tile = 2400
 material = "rock.cobble"
 texture = "watergate-paving"
 tile = 3600
-gain = 0.35
+gain = 0.6
+[[exemplar]]        # the pools: near-black water
+material = "water"
+texture = "night-water-ripple"
+tile = 3600
+gain = 0.12
 [[exemplar]]        # the pools' curbs: grey stone under green moss (cams 1, 3, 5)
 material = "stone.kerb"
 texture = "falls-kerb"
@@ -41,7 +46,12 @@ gain = 0.8
 material = "stone.dark"
 texture = "falls-ashlar"
 tile = 2400
-gain = 0.3
+gain = 0.55
+[[exemplar]]        # the open shaft of the ladder
+material = "stone.shaft"
+texture = "falls-ashlar"
+tile = 2400
+gain = 0.03
 [[exemplar]]        # window frames and the door frame
 material = "stone"
 texture = "watergate-coping"
@@ -339,55 +349,100 @@ depth = 250
 art = false
 material = "stone.arch"
 outline = [[17903.1, -812.1], [17945.4, -611.6], [17975.7, -408.9], [17993.9, -204.8], [18000.0, 0.0], [18500.0, 0.0], [18493.0, -234.5], [18472.2, -468.2], [18437.4, -700.2], [18389.0, -929.7]]
+# Four bars a side, the walk open between them (cams 2, 3)
 [[object]]
 kind = "pipe"
-from = [11700, 0, 27470]
-to = [11700, -1994, 27470]
-radius = 70
+from = [11710, 0, 27470]
+to = [11710, -1978, 27470]
+radius = 60
 segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [12650, 0, 27470]
-to = [12650, -2930, 27470]
-radius = 70
+from = [12170, 0, 27470]
+to = [12170, -2517, 27470]
+radius = 60
 segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [13600, 0, 27470]
-to = [13600, -3367, 27470]
-radius = 70
+from = [12620, 0, 27470]
+to = [12620, -2879, 27470]
+radius = 60
 segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [14550, 0, 27470]
-to = [14550, -3500, 27470]
-radius = 70
+from = [13105, 0, 27470]
+to = [13105, -3152, 27470]
+radius = 60
 segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [15500, 0, 27470]
-to = [15500, -3367, 27470]
-radius = 70
+from = [15640, 0, 27470]
+to = [15640, -3293, 27470]
+radius = 60
 segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [16450, 0, 27470]
-to = [16450, -2930, 27470]
-radius = 70
+from = [16130, 0, 27470]
+to = [16130, -3086, 27470]
+radius = 60
 segments = 16
 material = "rust"
 [[object]]
 kind = "pipe"
-from = [17400, 0, 27470]
-to = [17400, -1994, 27470]
-radius = 70
+from = [16620, 0, 27470]
+to = [16620, -2780, 27470]
+radius = 60
 segments = 16
 material = "rust"
+[[object]]
+kind = "pipe"
+from = [17150, 0, 27470]
+to = [17150, -2287, 27470]
+radius = 60
+segments = 16
+material = "rust"
+# The way down under the dry fall (cams 2, 3): a copper plate at the end of the
+# walk, the open shaft behind it and the two steel hoops of its ladder
+[[object]]
+kind = "box"
+box = [13734, 27640, 15060, 27930]
+top = -30
+material = "rust"
+[[object]]
+kind = "box"
+box = [13800, 27930, 14990, 28950]
+top = -6
+material = "stone.shaft"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [13900, 0, 27760]
+via = [[13900, -330, 27760], [13900, -430, 27800], [13900, -470, 27900], [13900, -430, 28000], [13900, -330, 28040]]
+to = [13900, 0, 28040]
+radius = 34
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+sweep = true
+from = [14890, 0, 27760]
+via = [[14890, -330, 27760], [14890, -430, 27800], [14890, -470, 27900], [14890, -430, 28000], [14890, -330, 28040]]
+to = [14890, 0, 28040]
+radius = 34
+segments = 16
+material = "steel"
+[[object]]
+kind = "pipe"
+from = [13900, -330, 28040]
+to = [14890, -330, 28040]
+radius = 26
+segments = 16
+material = "steel"
 # The lift beside the alcove (cams 6, 7): a frame of dark red-brown timber,
 # two posts by the shaft, a third at its front corner tied to them by an
 # X-brace near the floor and a beam across to the alcove's south wall.

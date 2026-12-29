@@ -101,6 +101,24 @@ box = [1210, 1950, 2598, 5004]
 top = -900
 material = "wood"
 omit = ["bottom", "west"]
+[[object]]          # the L-shaped shelf over it (cam 1): the ammunition stands here (item records at y -2270)
+kind = "box"
+box = [1210, 1836, 2560, 5004]
+top = -2262
+bottom = -2190
+material = "wood"
+omit = ["south", "west"]
+boxes = [[2560, 4230, 4060, 5004, -2262, -2190]]
+[[object]]          # its brackets
+kind = "box"
+box = [1210, 2300, 2300, 2350]
+top = -2190
+bottom = -2130
+material = "wood"
+omit = ["top", "west"]
+boxes = [[1210, 3500, 2300, 3550, -2190, -2130], [3200, 4400, 3250, 5004, -2190, -2130],
+         [1210, 2300, 1270, 2350, -2130, -1500], [1210, 3500, 1270, 3550, -2130, -1500],
+         [3200, 4944, 3250, 5004, -2130, -1500]]
 [[object]]          # the chair at the desk (cam 1): honey frame, magenta seat
 kind = "chair"
 style = "dining"

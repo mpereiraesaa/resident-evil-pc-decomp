@@ -143,6 +143,12 @@ material = "steel.exit"
 texture = "black-enamel"
 tile = 800
 gain = 1.4
+[[exemplar]]        # the pass code reader's body: blue-grey (cam 3)
+material = "steel.printer"
+texture = "lab-wall-cool"
+tile = 1500
+gain = 1.25
+contrast = 0.15
 [[exemplar]]        # door leaves behind their pictures
 material = "double_door.lab"
 texture = "armour-steel"
@@ -175,6 +181,10 @@ cell = 800
 "steel.shelf" = [0.40,0.41,0.39]
 "plastic.desk" = [0.55,0.55,0.48]
 "steel.exit" = [0.15,0.15,0.15]
+"steel.printer" = [0.36, 0.40, 0.46]
+"iron.shaft" = [0.012, 0.012, 0.012]
+"steel.hatch" = [0.20, 0.17, 0.15]
+"glow.button" = [0.55, 0.12, 0.03]
 "glow.red" = [0.95, 0.18, 0.12]
 "glow.green" = [0.0, 0.70, 0.34]   # art EXIT (0,255,123) after the 1.4x picture gain
 concrete = [0.46, 0.44, 0.38]
@@ -1161,6 +1171,358 @@ top = -10000
 bottom = -5000
 material = "tiles.op"
 omit = []
+# The way between the two cells (cams 0, 5): a dark hatch high in the dividing
+# wall. In the operating room the steps go under it, over the plate that opens
+# it, once the two gas vents beside the plate are covered.
+[[window]]
+wall = "west"
+kind = "rect"
+line = 16506
+at = 8700
+half = 700
+sill = -3780
+height = 1080
+recess = 900
+panes = 1
+bar = 20
+sill_board = false
+glass = "iron.shaft"
+frame = "iron.shaft"
+reveal = "steel.hatch"
+[[window]]
+wall = "east"
+kind = "rect"
+line = 14616
+at = 6880
+half = 540
+sill = -3880
+height = 1020
+recess = 900
+panes = 1
+bar = 20
+sill_board = false
+glass = "iron.shaft"
+frame = "iron.shaft"
+reveal = "steel.hatch"
+# gas vent: a round grate (cam 5; the gas rises here)
+[[object]]
+kind = "cylinder"
+at = [17310, 10300]
+radius = 350
+top = -6
+bottom = 0
+segments = 24
+material = "iron.shaft"
+[[object]]
+kind = "box"
+box = [17086, 10028, 17114, 10572]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17038, 10076, 17582, 10104]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17226, 9966, 17254, 10634]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [16976, 10216, 17644, 10244]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17366, 9966, 17394, 10634]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [16976, 10356, 17644, 10384]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17506, 10028, 17534, 10572]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17038, 10496, 17582, 10524]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+# gas vent: a round grate (cam 5; the gas rises here)
+[[object]]
+kind = "cylinder"
+at = [17310, 6880]
+radius = 350
+top = -6
+bottom = 0
+segments = 24
+material = "iron.shaft"
+[[object]]
+kind = "box"
+box = [17086, 6608, 17114, 7152]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17038, 6656, 17582, 6684]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17226, 6546, 17254, 7214]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [16976, 6796, 17644, 6824]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17366, 6546, 17394, 7214]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [16976, 6936, 17644, 6964]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17506, 6608, 17534, 7152]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [17038, 7076, 17582, 7104]
+top = -16
+bottom = -6
+material = "steel.fitting"
+omit = []
+# the plate that opens the hatch: black, a red button (cam 5)
+[[object]]
+kind = "box"
+box = [17000, 8280, 17620, 8900]
+top = -12
+bottom = 0
+material = "iron.shaft"
+omit = []
+[[object]]
+kind = "cylinder"
+at = [17310, 8590]
+radius = 120
+top = -26
+bottom = -12
+segments = 24
+material = "glow.button"
+# drain grate in the floor (cams 0, 5)
+[[object]]
+kind = "box"
+box = [20300, 12000, 21280, 12760]
+top = -6
+bottom = 0
+material = "iron.shaft"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12000, 20340, 12760]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [21240, 12000, 21280, 12760]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12000, 21280, 12040]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12144, 21280, 12184]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12288, 21280, 12328]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12432, 21280, 12472]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12576, 21280, 12616]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [20300, 12720, 21280, 12760]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+# drain grate in the floor (cams 0, 5)
+[[object]]
+kind = "box"
+box = [12850, 7650, 13790, 8400]
+top = -6
+bottom = 0
+material = "iron.shaft"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 7650, 12890, 8400]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [13750, 7650, 13790, 8400]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 7650, 13790, 7690]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 7792, 13790, 7832]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 7934, 13790, 7974]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 8076, 13790, 8116]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 8218, 13790, 8258]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+[[object]]
+kind = "box"
+box = [12850, 8360, 13790, 8400]
+top = -18
+bottom = -6
+material = "steel.fitting"
+omit = []
+# on the metal desk (cams 1, 3): the pass code reader and a black lamp
+[[object]]
+kind = "box"
+box = [2650, 5480, 3400, 6000]
+top = -1640
+bottom = -1350
+material = "steel.printer"
+omit = []
+[[object]]
+kind = "box"
+box = [2720, 6000, 3330, 6012]
+top = -1550
+bottom = -1490
+material = "iron.shaft"
+omit = []
+[[object]]
+kind = "box"
+box = [2780, 5540, 3270, 5860]
+top = -1656
+bottom = -1640
+material = "plastic"
+omit = []
+[[object]]
+kind = "cylinder"
+at = [2150, 5650]
+radius = 130
+top = -1390
+bottom = -1350
+segments = 20
+material = "iron.cot"
+[[object]]
+kind = "pipe"
+from = [2150, -1390, 5650]
+to = [2220, -1880, 5700]
+radius = 16
+segments = 12
+material = "iron.cot"
+[[object]]
+kind = "pipe"
+from = [2220, -1880, 5700]
+to = [2460, -1800, 5760]
+radius = 80
+segments = 16
+caps = true
+material = "iron.cot"
 # Camera5 is above the dark enclosure roof; cut it away like the physical ceiling.
 [[hide]]
 camera = 5

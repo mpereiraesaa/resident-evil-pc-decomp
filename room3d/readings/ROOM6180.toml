@@ -5,6 +5,7 @@
 room = "ROOM6180"
 title = "1F storeroom (return)"
 seed = 1180
+hide_omodels = [0]   # the item box is modelled whole, lid included
 art_source = "hd"
 static_paint = true
 compact_obj = true

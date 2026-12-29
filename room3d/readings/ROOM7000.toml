@@ -1,15 +1,14 @@
-# Mansion 2F stair-head alcove (return visit): one steep camera looking down
-# a tall narrow shaft at a cream floor medallion with a gold wreath inside a
-# dark red and gold square frame. Grey-green plaster walls rise straight from
-# the medallion's gold border, banded dark at shoulder height; the east side
-# is open to a red carpeted stair with a wrought red balustrade climbing
-# toward the camera. Two scripted exits (the stair). From ROOM7000.RDT
-# collision and its one background, every edge cast from the view
-# (room3d_evidence.py floor): the gold square's corners on the floor, the
-# band's edges straight above them at -1450 and -1800, the walls' corner
-# crease still above them at -2800 (the walls are vertical, not a ledge).
+# The service elevator between the B1 kitchen and the 2F wing (return visit):
+# a small cabin seen from its ceiling by one steep camera: grey-green plaster
+# walls with a dark rail band at shoulder height, a cream floor medallion with
+# a gold wreath inside a maroon and gold square, and a red wrought gate closing
+# the whole east side over the dark of the shaft. The two exits are scripted
+# (events 0 and 1: the cabin shakes, 150 ticks, then the door of the other
+# floor). RC2001 shows the same cabin sinking away from above. From
+# ROOM7000.RDT collision and RC2000 (its .pak rows are 316 pixels long; read as
+# 320 the picture shears), edges cast with room3d_evidence.py floor.
 room = "ROOM7000"
-title = "Stair-head alcove"
+title = "Service elevator"
 seed = 7000
 # Materials first (build/qa-kit/GAME_GOAL.md). Stage 7 has no HD art: the one
 # original is the reference, the hall family the library. The medallion is
@@ -18,8 +17,7 @@ seed = 7000
 # with its rings, radial lines, interlacing circles, rosette and leaf sprays).
 # The walls are the 2F corridors' grey-green plaster (corridor-plaster-green-
 # calm, dimmed to the art's grey), the dark floor margin dark-floorboards,
-# the stair's red carpet velvet-red as the hall stairs, and the balustrade
-# the wrought red iron screen of ROOM6100 (rusted-iron-red).
+# and the gate the wrought red iron screen of ROOM6100 (rusted-iron-red).
 static_paint = true
 static_gain = 1.8
 door_light = 1.2
@@ -43,13 +41,7 @@ material = "wood"
 texture = "mahogany"
 tile = 1200
 gain = 0.35
-[[exemplar]]        # the stair's crimson pile
-material = "runner"
-texture = "velvet-red"
-tile = 900
-side = 450
-gain = 2.2
-[[exemplar]]        # the wrought balustrade: red-brown iron
+[[exemplar]]        # the wrought gate: red-brown iron
 material = "rust"
 texture = "rusted-iron-red"
 tile = 800
@@ -57,7 +49,7 @@ gain = 1.0
 
 [shell]
 floor = 0
-ceiling = -5600     # above the camera (-4860): the walls run past the top of the view
+ceiling = -4100     # a cabin; the old camera looked in through its open top
 floor_material = "planks"
 wall_material = "plaster"
 ceiling_material = "plaster.ceiling"
@@ -67,11 +59,11 @@ cornice = 300
 cell = 500
 
 [materials]
+"wood.shaft" = [0.02, 0.02, 0.02]
 plaster = [0.44, 0.44, 0.40]
 "plaster.ceiling" = [0.30, 0.30, 0.28]
 wood = [0.16, 0.08, 0.06]
 planks = [0.14, 0.08, 0.06]
-runner = [0.48, 0.11, 0.09]
 rust = [0.36, 0.12, 0.08]
 "carpet.rug" = [0.36, 0.08, 0.07]
 
@@ -79,7 +71,7 @@ rust = [0.36, 0.12, 0.08]
 ambient = [0.18, 0.16, 0.14]
 
 [[zone]]            # the shaft: its walls stand on the gold square (cast corners
-box = [1085, 1900, 3900, 5010]   # 1043-1128 x, 1834-1974 z ... 3880-3921 x, 4988-5034 z)
+box = [1085, 1900, 4300, 5010]   # the last 400 east of the gate are shaft; cast corners 1043-1128 x, 1834-1974 z ... 3880-3921 x, 4988-5034 z)
 
 [[object]]          # the medallion: maroon square, gold border, cream disc (one picture)
 kind = "rug"
@@ -97,21 +89,36 @@ omit = ["west"]
 boxes = [[1085, 1900, 3900, 1940, -1800, -1450], [1085, 4970, 3900, 5010, -1800, -1450]]
 
 [[light]]
-at = [2490, -4000, 3455]
+at = [2490, -3700, 3455]
 color = [1.0, 0.92, 0.80]
 strength = 0.4
 reach = 5000
 
-# The red-carpeted stair climbing east from the shaft's open side
-[[zone]]
-box = [3900, 1900, 7000, 5010]
-[[stair]]
-x = [3900, 7000]
-z = [1900, 5010]
-direction = "east"
-base = 0
-top = -4000
-steps = 14
-tread_material = "runner"
-rails = [{ side = "south", height = 1000, newels = [false, false], baluster = "wrought", material = "rust" },
-         { side = "north", height = 1000, newels = [false, false], baluster = "wrought", material = "rust" }]
+[[object]]          # the red wrought gate across the east side
+kind = "rail"
+from = [3880, 1940]
+to = [3880, 4970]
+height = 3700
+baluster = "wrought"
+spacing = 170
+material = "rust"
+[[object]]          # its lintel and jambs
+kind = "box"
+box = [3820, 1900, 3960, 5010]
+top = -4100
+bottom = -3700
+material = "wood"
+omit = ["top"]
+boxes = [[3820, 1900, 3960, 1960, -3700, 0], [3820, 4950, 3960, 5010, -3700, 0]]
+[[object]]          # the shaft's dark behind the gate
+kind = "box"
+box = [4260, 1900, 4300, 5010]
+top = -4100
+material = "wood.shaft"
+omit = ["top", "bottom", "east"]
+boxes = [[3960, 1900, 4260, 1930, -4100, 0], [3960, 4980, 4260, 5010, -4100, 0]]
+[[object]]          # an opal dome in the ceiling, the cabin's light
+kind = "lathe"
+at = [2490, 3455]
+profile = [[10, -3960], [150, -3975], [240, -4020], [270, -4070], [270, -4100]]
+material = "glow"

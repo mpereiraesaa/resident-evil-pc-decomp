@@ -26,7 +26,7 @@ door_light = 1.2
 material = "plaster"
 texture = "marble-tan-7160"   # the library next door's cloudy plaster: the art's stained beige
 tile = 3000
-gain = 0.48
+gain = 0.75
 [[exemplar]]        # the dark green ornamented ceiling (cams 0-3)
 material = "wallpaper.ceiling"
 texture = "green-damask"
@@ -107,9 +107,9 @@ porcelain = [0.78, 0.78, 0.76]
 ambient = [0.15, 0.15, 0.13]
 
 [[zone]]            # main room
-box = [2988, 3096, 11232, 14652]
+box = [2988, 3096, 11232, 15150]   # the north wall stands behind its cases, whose fronts are the collision edge (z 14652)
 [[zone]]            # desk alcove
-box = [7812, 12402, 11232, 15912]
+box = [7812, 11900, 11232, 15912]
 
 [[door]]            # the east door (cam 0): a dark four-panel leaf
 wall = "east"
@@ -159,7 +159,7 @@ books = "books"
 front = ["west", "east", "south", "north"]
 [[object]]          # bookcases along the north wall
 kind = "bookcase"
-box = [3400, 14100, 7812, 14652]
+box = [2988, 14652, 7812, 15150]
 top = -3000
 material = "wood"
 books = "books"
@@ -178,32 +178,38 @@ top = -3000
 material = "wood"
 books = "books"
 front = "south"
-[[object]]          # desk in the alcove
+[[object]]          # desk in the alcove, against the east wall
 kind = "table"
-box = [9800, 13600, 11232, 15000]
-top = -900
-thickness = 140
+style = "desk"
+box = [10260, 13560, 11232, 15260]
+top = -1150
 material = "wood"
 [[object]]
 kind = "lamp"
 style = "table"     # a pleated cream shade on a brass stem (cam 5)
-at = [10200, 14600]
-base = -900
+at = [10700, 14950]
+base = -1150
 height = 700
 shade_radius = 170
 shade_height = 220
 shade = "porcelain"
 stem = "brass"
-[[object]]          # book piles on the desk and floor
+[[object]]          # books standing along the back of the desk (cam 5)
 kind = "box"
-box = [10500, 13800, 11000, 14200]
-top = -1200
-bottom = -900
+box = [10900, 13640, 11210, 14500]
+top = -1470
+bottom = -1150
 material = "books"
-[[object]]
+[[object]]          # the chair drawn up to it
+kind = "chair"
+at = [9720, 14050]
+facing = "east"
+material = "wood"
+[[object]]          # and the volumes left on its seat
 kind = "box"
-box = [9300, 13700, 9750, 14200]
-top = -600
+box = [9560, 13900, 9860, 14190]
+top = -900
+bottom = -620
 material = "books"
 
 [[chandelier]]

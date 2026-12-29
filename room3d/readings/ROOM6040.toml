@@ -404,3 +404,12 @@ at = [4700, -4000, 3000]
 color = [1.0, 0.92, 0.78]
 strength = 0.3
 reach = 3500
+
+# The free camera sees Kenneth from the corridor corner, long before the fixed
+# camera 4 that starts his scene is due.
+[[camera_cut]]
+camera = 4
+x = 0
+z = 0
+width = 7400
+depth = 5000

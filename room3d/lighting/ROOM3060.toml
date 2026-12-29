@@ -2,7 +2,7 @@
 # Bounce nodes approximate indirect room light; they are not lamp fixtures.
 inherit = "_MANSION"
 source = "ROOM3060"
-ambient = [0.055, 0.075, 0.035]
+ambient = [0.085, 0.105, 0.060]
 exposure = 1.6
 fog = [0.000002, 0.026, 0.035, 0.019, 0.0]
 effects = [0.0, 0.0]
@@ -16,7 +16,7 @@ kind = "bounce"
 at = [4300, -2800, 4300]
 color = [0.72, 0.82, 0.56]
 range = 14000
-intensity = 0.28
+intensity = 0.85
 radius = 1
 flicker = 0
 
@@ -26,7 +26,7 @@ kind = "bounce"
 at = [8300, -2800, 4300]
 color = [0.72, 0.82, 0.56]
 range = 14000
-intensity = 0.28
+intensity = 0.85
 radius = 1
 flicker = 0
 
@@ -36,7 +36,7 @@ kind = "bounce"
 at = [4300, -2800, 8300]
 color = [0.72, 0.82, 0.56]
 range = 14000
-intensity = 0.28
+intensity = 0.85
 radius = 1
 flicker = 0
 
@@ -46,6 +46,6 @@ kind = "bounce"
 at = [8300, -2800, 8300]
 color = [0.72, 0.82, 0.56]
 range = 14000
-intensity = 0.28
+intensity = 0.85
 radius = 1
 flicker = 0

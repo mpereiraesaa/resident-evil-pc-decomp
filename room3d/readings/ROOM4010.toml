@@ -320,14 +320,16 @@ height = 2650
 panes = 2
 glass = "night"
 [[object]]          # curtains
-kind = "box"
-box = [4770, 14850, 5580, 15030]   # cam2
+kind = "drape"
+folds = 6
+box = [4770, 14850, 5580, 15000]   # cam2
 top = -3900
 bottom = -1000
 material = "linen.curtain"
 [[object]]
-kind = "box"
-box = [6530, 14850, 7710, 15030]   # cam2: drawn across the window's right half
+kind = "drape"
+folds = 8
+box = [6530, 14850, 7710, 15000]   # cam2: drawn across the window's right half
 top = -3900
 bottom = -1000
 material = "linen.curtain"

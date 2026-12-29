@@ -5,6 +5,6 @@
 # 1.15-1.35x the art's mean, with too much blue.
 inherit = "_MANSION"
 source = "ROOM11A0"
-exposure = 1.10
-ambient = [0.014, 0.014, 0.012]
+exposure = 1.30
+ambient = [0.032, 0.031, 0.026]
 tint = [1.0, 0.91, 0.70]

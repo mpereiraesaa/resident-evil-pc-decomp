@@ -145,7 +145,7 @@ gain = 1.0
 material = "plaster.ruin"
 texture = "peeling-plaster-rust"
 tile = 3200
-gain = 0.42
+gain = 0.72
 [[exemplar]]        # its floor: earth, moss and ivy leaves
 material = "concrete.moss"
 texture = "moss-ivy-floor-70c0"

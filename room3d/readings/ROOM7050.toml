@@ -13,7 +13,7 @@ unpainted = ["iron", "lacquer.red", "shade", "brass"]
 static_paint = true   # one texture per material: projected, the art's armour smeared over the suits
 door_art = true
 static_gain = 1.6
-static_brightness = { "armor" = 1.0, "armor.dark" = 0.4, "lacquer.leather" = 0.8 }
+static_brightness = { "armor" = 0.26, "armor.dark" = 0.14, "lacquer.leather" = 0.6 }
 vertex_headroom = true
 door_light = 1.0
 [[exemplar]]          # the grey brick, running bond (build/texgen/library/grey-brick-wall.png, cam2's colours;
@@ -38,7 +38,7 @@ material = "armor"
 texture = "armour-steel"
 tile = 1200
 side = 600
-gain = 1.0
+gain = 0.5
 [[exemplar]]          # the gloves' black leather (build/texgen/library/black-leather.png)
 material = "lacquer.leather"
 texture = "black-leather"
@@ -55,7 +55,7 @@ material = "armor.dark"
 texture = "armour-steel"
 tile = 1200
 side = 600
-gain = 0.6
+gain = 0.32
 [[exemplar]]          # the plinths' tan worn stone (cams 0-2)
 material = "stone.plinth"
 texture = "oak-furniture"

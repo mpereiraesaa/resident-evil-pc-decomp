@@ -24,9 +24,15 @@ seed = 4150
 # crate's front and the north wall's rack rectified from cams 0 and 2
 # (build/texgen/room40f0.py); the table's top on dark warm planks.
 static_paint = true
+hide_omodels = [0]   # the game's flat water planes: the mesh carries the water
 static_gain = 1.8
 door_art = true
 door_light = 1.2
+[[exemplar]]        # the flood
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.45
 [[exemplar]]        # walls above the dado: one picture floor to ceiling (cams 0-2)
 material = "plaster"
 texture = "gh-sec-wall"
@@ -117,6 +123,7 @@ skirting_material = "plaster.beam"
 cell = 700
 
 [materials]
+water = [0.10, 0.13, 0.12]
 plaster = [0.62, 0.66, 0.52]
 "plaster.low" = [0.36, 0.42, 0.33]
 "plaster.dark" = [0.36, 0.38, 0.32]
@@ -269,3 +276,15 @@ to = [9960, -2800, 6000]
 radius = 14
 segments = 16
 material = "iron"
+
+# The flood, at the original's own level, until the control room's lever drains it (flag 35).
+[[slab]]
+box = [2004, 2052, 10170, 14022]
+top = -1800
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[level]]
+material = "water"
+drop = 1860
+flag = 35

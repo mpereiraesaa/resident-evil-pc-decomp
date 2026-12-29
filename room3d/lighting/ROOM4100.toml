@@ -1,7 +1,7 @@
 # Arms storehouse: exposed portions of the modeled ceiling lens only.
 inherit = "_MANSION"
 source = "ROOM4100"
-ambient = [0.030, 0.035, 0.026]
+ambient = [0.058, 0.058, 0.050]
 exposure = 1.40
 fog = [0.000001, 0.024, 0.028, 0.020, 0.0]
 effects = [0.0, 0.001]

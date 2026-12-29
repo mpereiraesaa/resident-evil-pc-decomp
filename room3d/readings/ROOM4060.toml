@@ -167,78 +167,48 @@ height = 2000
 panes = 2
 glass = "night"
 [[object]]          # curtains (cam3): left one drawn aside, right one striped
-kind = "box"
-box = [14680, 6420, 14832, 7900]
+kind = "drape"
+box = [14640, 6300, 14800, 7700]
 top = -4300
 bottom = -1400
+folds = 7
 material = "linen.curtain"
 [[object]]
-kind = "box"
-box = [14680, 4300, 14832, 4970]
+kind = "drape"
+box = [14640, 4200, 14800, 5150]
 top = -4300
 bottom = -1700
+folds = 6
 material = "linen.curtain"
+[[object]]
+kind = "pipe"
+from = [14720, -4320, 4050]
+to = [14720, -4320, 7850]
+radius = 28
+material = "steel.bed"
+segments = 12
+omit = []
 
 # Iron bed against the east wall, head to the south (cams 3 and 4)
 [[object]]
 kind = "bed"
-box = [12900, 1800, 14832, 5600]
+style = "iron"
+box = [12900, 1840, 14790, 5620]
 top = -850
+mattress = 260
 head = "south"
-headboard = -850
+headboard = -1560
+foot = -1450
+bars = 9
+foot_bars = 7
+posts = -1800
+ring = 50
+tube = 20
 frame = "steel.bed"
-[[object]]          # foot end: posts, top rail, lower rail
-kind = "box"
-box = [12900, 5560, 12960, 5620]
-top = -1880
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [14700, 5560, 14760, 5620]
-top = -1880
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [12930, 5570, 14730, 5610]
-top = -1450
-bottom = -1400
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [12930, 5570, 14730, 5610]
-top = -900
-bottom = -860
-material = "steel.bed"
-omit = []
-[[object]]          # head end
-kind = "box"
-box = [12900, 1820, 12960, 1880]
-top = -1880
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [14700, 1820, 14760, 1880]
-top = -1880
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [12930, 1830, 14730, 1870]
-top = -1350
-bottom = -1300
-material = "steel.bed"
-omit = []
-[[object]]
-kind = "box"
-box = [12930, 1830, 14730, 1870]
-top = -900
-bottom = -860
-material = "steel.bed"
-omit = []
+sheet = 420          # cam3: the spread hangs well down the side
+sheet_fold = 60
+pillow = "linen"
+pillow_puff = 0.2
 
 # Desk on the south wall (block 7, top from cam4) with its lamp, and chair
 [[object]]

@@ -9,6 +9,7 @@ seed = 4030
 # family (gh-wall, gh-floor, gh-diamond-door) and new library materials
 # matched to this room's HD art (cams 0-2): gh-books (the bookcase's spines),
 # gh-mattress (pale blue-grey ticking), gh-crate (the cream item box).
+hide_omodels = [0]   # the item box is modelled whole, lid included
 static_paint = true
 static_gain = 1.8
 door_art = true
@@ -48,11 +49,11 @@ material = "linen"
 texture = "gh-mattress"
 tile = 1200
 gain = 0.8
-[[exemplar]]        # the item box: a cream crate (cam 0)
+[[exemplar]]        # the item box: worn brown boards (cam 0)
 material = "chest"
-texture = "gh-crate"
+texture = "oak-furniture"
 tile = 1200
-gain = 1.0
+gain = 0.6
 [[exemplar]]        # the bookcase: rows of mostly cream and tan spines (cam 1)
 material = "books"
 texture = "gh-books"
@@ -301,9 +302,15 @@ art_faces = ["east"]   # its open front: the gh-bookcase picture (two columns, f
 picture = "gh-bookcase"
 [[object]]          # chest at the east side (block 2)
 kind = "chest"
+style = "item_box"
 box = [9054, 4932, 10512, 7218]
-top = -1000
+top = -1450
 back = "east"
+fitting_paths = [[[0.177, 0.21], [0.177, 0.51], [0.784, 0.51]],
+                 [[0.698, 0.27], [0.612, 0.27], [0.612, 0.51]],
+                 [[0.344, 0.51], [0.344, 0.86], [0.515, 0.86], [0.515, 0.51]]]
+fitting_plates = [[0.15, 0.17, 0.064, 0.08], [0.655, 0.15, 0.075, 0.12],
+                  [0.14, 0.58, 0.064, 0.12], [0.655, 0.6, 0.075, 0.12]]
 material = "chest"      # the item box: a cream crate with dark iron straps (cam 0)
 [[light]]           # the lamp on the table
 at = [5200, -1550, 2100]

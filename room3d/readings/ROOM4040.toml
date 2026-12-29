@@ -362,27 +362,28 @@ top = -650
 bottom = 0
 material = "iron"
 segments = 16
-# clothed table in the bar hall (collision 13; cam1)
+# Clothed table in the bar hall (collision 13; cam1). The game lays item 0x2f on it at
+# (11930, -1800, 5320): that is its top, and cam1's outline is round only at that height.
 [[object]]
 kind = "cylinder"
-at = [10703, 5568]
-radius = 750
-top = -1000
-bottom = -700
+at = [11150, 5480]
+radius = 900
+top = -1800
+bottom = -1300
 material = "linen"
-segments = 16
+segments = 24
 [[object]]
 kind = "cylinder"
-at = [10703, 5568]
-radius = 60
-top = -700
+at = [11150, 5480]
+radius = 70
+top = -1300
 bottom = -100
 material = "iron"
 segments = 16
 [[object]]
 kind = "cylinder"
-at = [10703, 5568]
-radius = 320
+at = [11150, 5480]
+radius = 400
 top = -100
 bottom = 0
 material = "iron"
@@ -390,24 +391,24 @@ segments = 16
 # clothed table in the east leg (collision 4; cam3)
 [[object]]
 kind = "cylinder"
-at = [17843, 27147]
-radius = 750
-top = -1000
-bottom = -700
+at = [17700, 27000]
+radius = 900
+top = -1500
+bottom = -1000
 material = "linen"
-segments = 16
+segments = 24
 [[object]]
 kind = "cylinder"
-at = [17843, 27147]
-radius = 60
-top = -700
+at = [17700, 27000]
+radius = 70
+top = -1000
 bottom = -100
 material = "iron"
 segments = 16
 [[object]]
 kind = "cylinder"
-at = [17843, 27147]
-radius = 320
+at = [17700, 27000]
+radius = 400
 top = -100
 bottom = 0
 material = "iron"
@@ -415,24 +416,24 @@ segments = 16
 # clothed table in the middle (collision 5; cam3)
 [[object]]
 kind = "cylinder"
-at = [14814, 21798]
-radius = 750
-top = -1000
-bottom = -700
+at = [14780, 21700]
+radius = 900
+top = -1500
+bottom = -1000
 material = "linen"
-segments = 16
+segments = 24
 [[object]]
 kind = "cylinder"
-at = [14814, 21798]
-radius = 60
-top = -700
+at = [14780, 21700]
+radius = 70
+top = -1000
 bottom = -100
 material = "iron"
 segments = 16
 [[object]]
 kind = "cylinder"
-at = [14814, 21798]
-radius = 320
+at = [14780, 21700]
+radius = 400
 top = -100
 bottom = 0
 material = "iron"
@@ -454,94 +455,220 @@ radius = 260
 top = -600
 material = "porcelain"
 segments = 16
-# Barrels against the hall's north wall (cam1)
+# Barrels against the hall's north wall (collision 17; cam1). Item 0x0b stands on the near one
+# at (9000, -1800, 9300).
+[[object]]
+kind = "lathe"
+at = [8620, 9480]
+material = "wood"
+segments = 24
+profile = [[500, 0],[540, -40],[600, -450],[620, -900],[600, -1350],[540, -1760],[500, -1800]]
+[[object]]          # its head
+kind = "cylinder"
+at = [8620, 9480]
+radius = 505
+top = -1790
+bottom = -1770
+material = "wood"
+segments = 24
 [[object]]
 kind = "cylinder"
-at = [6700, 10050]
-radius = 450
-top = -1150
-material = "wood"
-segments = 16
-[[object]]          # an iron hoop round the barrel
-kind = "cylinder"
-at = [6700, 10050]
-radius = 466
-top = -1000
-bottom = -930
+at = [8620, 9480]
+radius = 580
+top = -1660
+bottom = -1580
 material = "iron"
-segments = 16
-[[object]]          # an iron hoop round the barrel
-kind = "cylinder"
-at = [6700, 10050]
-radius = 466
-top = -300
-bottom = -230
-material = "iron"
-segments = 16
+segments = 24
 [[object]]
 kind = "cylinder"
-at = [8100, 10050]
-radius = 450
-top = -1150
+at = [8620, 9480]
+radius = 620
+top = -1310
+bottom = -1230
+material = "iron"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [8620, 9480]
+radius = 620
+top = -560
+bottom = -480
+material = "iron"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [8620, 9480]
+radius = 590
+top = -240
+bottom = -160
+material = "iron"
+segments = 24
+[[object]]
+kind = "lathe"
+at = [7200, 9700]
 material = "wood"
-segments = 16
-[[object]]          # an iron hoop round the barrel
+segments = 24
+profile = [[500, 0],[540, -40],[600, -450],[620, -900],[600, -1350],[540, -1760],[500, -1800]]
+[[object]]          # its head
 kind = "cylinder"
-at = [8100, 10050]
-radius = 466
-top = -1000
-bottom = -930
-material = "iron"
-segments = 16
-[[object]]          # an iron hoop round the barrel
+at = [7200, 9700]
+radius = 505
+top = -1790
+bottom = -1770
+material = "wood"
+segments = 24
+[[object]]
 kind = "cylinder"
-at = [8100, 10050]
-radius = 466
-top = -300
-bottom = -230
+at = [7200, 9700]
+radius = 580
+top = -1660
+bottom = -1580
 material = "iron"
-segments = 16
-# Pool table in the west room (block 2)
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [7200, 9700]
+radius = 620
+top = -1310
+bottom = -1230
+material = "iron"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [7200, 9700]
+radius = 620
+top = -560
+bottom = -480
+material = "iron"
+segments = 24
+[[object]]
+kind = "cylinder"
+at = [7200, 9700]
+radius = 590
+top = -240
+bottom = -160
+material = "iron"
+segments = 24
+# Pool table in the west room (block 2). The game lays two cues across its rails (objects 0 and 1,
+# radius 45, at y -1600): the rails' top is -1555, where cams 4 and 5 also agree on its outline.
 [[object]]
 kind = "box"
-box = [4187, 18910, 7064, 24851]
-top = -880
+box = [4410, 18950, 6800, 24310]
+top = -1480
+bottom = -1400
 material = "hedge.felt"
-omit = ["bottom"]
-[[object]]          # rails round the felt (a full box hid the felt under its top)
+omit = []
+[[object]]
 kind = "box"
-box = [3987, 18710, 4187, 25051]
-top = -900
-bottom = -700
+box = [4220, 18760, 4410, 24500]
+top = -1555
+bottom = -1330
 material = "wood"
 omit = []
 [[object]]
 kind = "box"
-box = [7064, 18710, 7264, 25051]
-top = -900
-bottom = -700
+box = [6800, 18760, 6990, 24500]
+top = -1555
+bottom = -1330
 material = "wood"
 omit = []
 [[object]]
 kind = "box"
-box = [4187, 18710, 7064, 18910]
-top = -900
-bottom = -700
+box = [4410, 18760, 6800, 18950]
+top = -1555
+bottom = -1330
 material = "wood"
 omit = []
 [[object]]
 kind = "box"
-box = [4187, 24851, 7064, 25051]
-top = -900
-bottom = -700
+box = [4410, 24310, 6800, 24500]
+top = -1555
+bottom = -1330
 material = "wood"
 omit = []
-[[object]]
+[[object]]          # its body
 kind = "box"
-box = [4400, 19200, 6850, 24600]
-top = -700
+box = [4340, 18880, 6870, 24380]
+top = -1400
+bottom = -800
 material = "wood"
-omit = ["bottom"]
+omit = []
+[[object]]          # a leg
+kind = "box"
+box = [4470, 19110, 4770, 19410]
+top = -800
+bottom = 0
+material = "wood"
+omit = []
+[[object]]          # a leg
+kind = "box"
+box = [4470, 23850, 4770, 24150]
+top = -800
+bottom = 0
+material = "wood"
+omit = []
+[[object]]          # a leg
+kind = "box"
+box = [6440, 19110, 6740, 19410]
+top = -800
+bottom = 0
+material = "wood"
+omit = []
+[[object]]          # a leg
+kind = "box"
+box = [6440, 23850, 6740, 24150]
+top = -800
+bottom = 0
+material = "wood"
+omit = []
+[[object]]          # a pocket
+kind = "cylinder"
+at = [4410, 18950]
+radius = 105
+top = -1558
+bottom = -1470
+material = "iron"
+segments = 16
+[[object]]          # a pocket
+kind = "cylinder"
+at = [4410, 21630]
+radius = 105
+top = -1558
+bottom = -1470
+material = "iron"
+segments = 16
+[[object]]          # a pocket
+kind = "cylinder"
+at = [4410, 24310]
+radius = 105
+top = -1558
+bottom = -1470
+material = "iron"
+segments = 16
+[[object]]          # a pocket
+kind = "cylinder"
+at = [6800, 18950]
+radius = 105
+top = -1558
+bottom = -1470
+material = "iron"
+segments = 16
+[[object]]          # a pocket
+kind = "cylinder"
+at = [6800, 21630]
+radius = 105
+top = -1558
+bottom = -1470
+material = "iron"
+segments = 16
+[[object]]          # a pocket
+kind = "cylinder"
+at = [6800, 24310]
+radius = 105
+top = -1558
+bottom = -1470
+material = "iron"
+segments = 16
 # Pinball machine in its niche (cam6 close-up; cams 2 and 4 see it small)
 [[object]]
 kind = "box"

@@ -49,7 +49,7 @@ texture_size = 2048
 material = "plaster.green"
 texture = "corridor-plaster-green"
 tile = 2400
-gain = 0.45
+gain = 0.95
 texture_size = 2048
 [[exemplar]]        # skirting, door casings, trim: dark polished wood
 material = "wood"

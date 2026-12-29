@@ -55,7 +55,7 @@ gain = 0.7
 texture_size = 512
 [[exemplar]]        # the trees beyond the walls: rounded broadleaf crowns under the night sky
 material = "forest"  # (cams 1, 4, 5), texgen's canopy tiled under a wrapping crown line
-texture = "courtyard-treeline"
+texture = "courtyard-treeline-v2"
 tile = [10000, 18000]
 [[exemplar]]        # the drop's lining: the garden brick, paler (cam 2)
 material = "brick.shaft"

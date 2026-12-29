@@ -11,6 +11,7 @@
 room = "ROOM5130"
 title = "Main lab"
 seed = 5190
+hide_omodels = [0, 1, 2, 3]
 backdrop = [6]
 
 # Materials first (build/qa-kit/GAME_GOAL.md): lab-formwork-cool walls (the
@@ -92,7 +93,7 @@ gain = 0.9
 material = "glow.capsule"
 texture = "lab-lightbox-cool"
 tile = 1500
-gain = 1.0
+gain = 0.45
 [[exemplar]]        # behind the door picture
 material = "double_door.lab"
 texture = "lab-wall-cool"
@@ -100,7 +101,16 @@ tile = 1500
 gain = 0.5
 contrast = 0.3
 
-[[hide]]            # camera 5 hangs right over the capsule top
+[[camera_shot]]     # head-on as the original, but further back: the lens touches the Tyrant there
+camera = 6
+from = [10764, -3900, 10700]
+to = [10782, -3650, 5202]
+[[camera_shot]]     # the view out of the capsule keeps its own framing: a nearer one looks through the ribs
+camera = 5
+from = [11100, -4150, 5750]
+to = [7150, -1550, 8900]
+
+[[hide]]            # camera 5 looks out from inside the capsule, through its green liquid
 camera = 5
 groups = ["capsule"]
 
@@ -128,7 +138,7 @@ steel = [0.60, 0.62, 0.66]
 plastic = [0.30, 0.50, 0.40]
 "glow.tank" = [0.40, 0.58, 0.50]     # the tanks' green core (cams 1, 4: pale green, lit)
 "glass.tank" = { color = [0.70, 0.86, 0.80], opacity = 0.22 }
-"glow.capsule" = [0.68, 0.72, 0.62]  # the capsule's pale lit core (cams 2, 6)
+"glow.capsule" = [0.22, 0.30, 0.22]  # the capsule's pale lit core (cams 2, 6)
 glow = [0.82, 0.84, 0.72]
 velvet = [0.80, 0.10, 0.08]
 
@@ -532,38 +542,40 @@ omit = []
 # The capsule and terminal in the south (block 10).
 [[object]]
 kind = "cylinder"
-at = [11600, 3800]
+at = [10960, 4250]
 group = "capsule"
-radius = 1500
+radius = 1800
 top = -900
 material = "lacquer"
 segments = 18
-[[object]]
-kind = "cylinder"
-at = [11600, 3800]
+[[object]]          # the lit back wall behind the Tyrant: the game's own panes are the liquid and
+kind = "ring"       # the front glass (objects 4 and 5), and he floats between
+at = [10960, 4000]
+inner = 1200
+outer = 1240
+gap = [90, 2250]
+segments = 20
 group = "capsule"
-radius = 1150
-top = -4300
+top = -5420
 bottom = -900
 material = "glow.capsule"
-segments = 18
 [[object]]
 kind = "cylinder"
-at = [11600, 3800]
+at = [10960, 4200]
 group = "capsule"
-radius = 1350
-top = -5000
-bottom = -4300
+radius = 1480
+top = -5600
+bottom = -5420
 material = "steel"
 segments = 18
 [[object]]          # computer terminal beside it
 kind = "box"
-box = [8400, 3400, 9900, 4800]
+box = [7700, 3500, 9100, 4800]
 top = -1100
 material = "plastic"
 [[object]]
 kind = "box"
-box = [8700, 3500, 9600, 4200]
+box = [8000, 3600, 8800, 4300]
 top = -1800
 bottom = -1100
 material = "steel"
@@ -571,104 +583,104 @@ material = "steel"
 # The capsule's ribbed black shell, a C round its south side open to the north (cam 2)
 [[object]]
 kind = "box"
-box = [10324, 3429, 10404, 3509]
-top = -4400
+box = [9684, 3629, 9764, 3709]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [10425, 3169, 10505, 3249]
-top = -4400
+box = [9785, 3369, 9865, 3449]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [10579, 2937, 10659, 3017]
-top = -4400
+box = [9939, 3137, 10019, 3217]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [10781, 2745, 10861, 2825]
-top = -4400
+box = [10141, 2945, 10221, 3025]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [11019, 2600, 11099, 2680]
-top = -4400
+box = [10379, 2800, 10459, 2880]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [11283, 2510, 11363, 2590]
-top = -4400
+box = [10643, 2710, 10723, 2790]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [11560, 2480, 11640, 2560]
-top = -4400
+box = [10920, 2680, 11000, 2760]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [11837, 2510, 11917, 2590]
-top = -4400
+box = [11197, 2710, 11277, 2790]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [12101, 2600, 12181, 2680]
-top = -4400
+box = [11461, 2800, 11541, 2880]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [12339, 2745, 12419, 2825]
-top = -4400
+box = [11699, 2945, 11779, 3025]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [12541, 2937, 12621, 3017]
-top = -4400
+box = [11901, 3137, 11981, 3217]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [12695, 3169, 12775, 3249]
-top = -4400
+box = [12055, 3369, 12135, 3449]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"
 omit = []
 [[object]]
 kind = "box"
-box = [12796, 3429, 12876, 3509]
-top = -4400
+box = [12156, 3629, 12236, 3709]
+top = -5420
 bottom = -900
 material = "lacquer"
 group = "capsule"

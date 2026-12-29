@@ -34,9 +34,15 @@ seed = 4140
 # joined from cams 2 and 3; cams 4 and 5 see the south side only through
 # structures in the tank).
 static_paint = true
+hide_omodels = [0, 1, 2, 3]   # the game's flat water planes: the mesh carries the water
 static_gain = 1.8
 door_art = true
 door_light = 1.2
+[[exemplar]]        # the flood
+material = "water"
+texture = "night-water-ripple"
+tile = 4200
+gain = 0.45
 [[exemplar]]        # walls and recess jambs: smooth pale concrete with damp stains (cams 0-5)
 material = "concrete.raw"
 texture = "gh-tank-wall"
@@ -102,6 +108,7 @@ trim = "concrete"
 cell = 1200
 
 [materials]
+water = [0.10, 0.13, 0.12]
 "concrete.raw" = [0.62, 0.62, 0.59]
 "concrete.moss" = [0.50, 0.52, 0.48]
 "concrete.floor" = [0.40, 0.41, 0.41]
@@ -3361,3 +3368,45 @@ at = [26000, -4800, 16000]
 color = [0.95, 0.98, 1.0]
 strength = 0.4
 reach = 8000
+
+# The flood, at the original's own level, until the control room's lever drains it (flag 35).
+[[slab]]
+box = [2052, 2124, 30330, 8172]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [2052, 8172, 6228, 24714]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [21690, 8172, 30330, 24714]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [2052, 24714, 30330, 30708]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [7100, 8172, 21300, 8900]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[slab]]
+box = [7100, 23800, 19900, 24714]
+top = -1763
+thickness = 10
+top_material = "water"
+bottom_material = "water"
+[[level]]
+material = "water"
+drop = 1823
+flag = 35

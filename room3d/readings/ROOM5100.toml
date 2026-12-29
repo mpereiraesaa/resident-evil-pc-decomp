@@ -30,6 +30,17 @@ material = "grating.cage"   # new lab-cage-store, build/texgen/cage5100.py: lab-
 texture = "lab-cage-store"  # bars over black in Codex's lit review)
 tile = 2400         # 13 diamonds a tile, ~180 across
 gain = 1.0
+[[exemplar]]        # the reader's desk: brown enamel (cam 2)
+material = "concrete.desk"
+texture = "lab-paint-copper"
+tile = 3000
+gain = 0.8
+[[exemplar]]        # the white blocks (cam 2)
+material = "plastic.block"
+texture = "lab-wall"
+tile = 1500
+gain = 1.1
+contrast = 0.3
 [[exemplar]]        # the cage roof: the same wire over darkness
 material = "grating.roof"
 texture = "lab-cage-roof"
@@ -148,6 +159,9 @@ cell = 900
 "grating.floor" = [0.38, 0.27, 0.15]
 "concrete.floor" = [0.34, 0.24, 0.14]
 "concrete.machine" = [0.40, 0.25, 0.11]
+"concrete.desk" = [0.40, 0.28, 0.16]
+"plastic.block" = [0.70, 0.64, 0.54]
+"glow.reader" = [0.30, 1.0, 0.35]
 "stripes.hazard" = [0.10, 0.08, 0.05]
 "door.lab" = [0.40, 0.28, 0.16]
 brass = [0.72, 0.56, 0.12]
@@ -180,7 +194,7 @@ floor_along = "x"
 [[zone]]            # east leg
 box = [20736, 2034, 23274, 17172]
 [[zone]]            # east bay (desk and barrels)
-box = [18864, 2034, 20736, 4500]
+box = [16950, 2034, 20736, 4500]
 [[zone]]            # block 5 machinery
 box = [7380, 4500, 20736, 9306]
 
@@ -206,7 +220,7 @@ top = -2600
 material = "concrete.dark"
 [[object]]
 kind = "box"
-box = [11400, 4500, 20736, 9306]
+box = [11400, 4500, 19700, 9306]
 top = -2600
 material = "concrete.dark"
 [[object]]
@@ -621,16 +635,18 @@ to = [20500, -2300, 9250]
 radius = 100
 material = "copper"
 
-[[object]]          # block 4 (west of the west leg; the tank stands at its south end)
+[[object]]          # white blocks at the back of the reader bay (cam 2)
 kind = "box"
-box = [1890, 7600, 4720, 11214]
-top = -2400
-material = "concrete.machine"
-[[object]]          # block 6 (south-middle, between the corridor and the bay)
+box = [17500, 3950, 18010, 4440]
+top = -1150
+material = "plastic.block"
+
+[[object]]
 kind = "box"
-box = [14702, 2034, 18904, 4500]
-top = -2800
-material = "concrete.machine"
+box = [18020, 3950, 18600, 4440]
+top = -600
+material = "plastic.block"
+
 [[object]]          # yellow gas tank on block 4
 kind = "cylinder"
 at = [3300, 6000]
@@ -669,28 +685,30 @@ bottom = -3800
 material = "drum"
 segments = 16
 
-[[object]]          # desk with a clipboard and two barrels in the east bay (block 7)
+[[object]]          # the pass code reader on its desk, drums behind it (cam 2)
 kind = "box"
-box = [19000, 2100, 20200, 2900]
-top = -900
-material = "concrete.machine"
+box = [18050, 2040, 20050, 2600]
+top = -1000
+material = "concrete.desk"
+
 [[object]]
 kind = "box"
-box = [19300, 2300, 19800, 2700]
-top = -940
-bottom = -900
-material = "paper"
+box = [18500, 2130, 19150, 2520]
+top = -1075
+bottom = -1000
+material = "steel.pale"
 omit = []
+
 [[object]]
 kind = "cylinder"
-at = [19300, 3600]
+at = [17480, 2330]
 radius = 380
 top = -1200
 material = "copper"
 segments = 16
 [[object]]
 kind = "cylinder"
-at = [20000, 3700]
+at = [17620, 3110]
 radius = 380
 top = -1200
 material = "copper"
@@ -698,7 +716,7 @@ segments = 16
 
 [[object]]          # white-and-orange vertical pipes at the corners
 kind = "cylinder"
-at = [20500, 4300]
+at = [20250, 4900]
 radius = 170
 top = -5200
 material = "plastic"
@@ -706,7 +724,7 @@ segments = 16
 [[object]]          # its orange band (cams 0, 4)
 kind = "cylinder"
 segments = 16
-at = [20500, 4300]
+at = [20250, 4900]
 radius = 185
 top = -1900
 bottom = -1300
@@ -990,57 +1008,57 @@ material = "brass"
 [[object]]          # yellow tube railing: hand rail, mid rail, round posts (cams 2, 4, 5)
 kind = "pipe"
 segments = 16
-from = [20990, -1000, 2300]
+from = [20990, -1000, 4440]
 to = [20990, -1000, 9100]
 radius = 32
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, -500, 2300]
+from = [20990, -500, 4440]
 to = [20990, -500, 9100]
 radius = 22
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, 0, 2300]
-to = [20990, -1000, 2300]
+from = [20990, 0, 4440]
+to = [20990, -1000, 4440]
 radius = 26
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, 0, 3433]
-to = [20990, -1000, 3433]
+from = [20990, 0, 5217]
+to = [20990, -1000, 5217]
 radius = 26
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, 0, 4567]
-to = [20990, -1000, 4567]
+from = [20990, 0, 5993]
+to = [20990, -1000, 5993]
 radius = 26
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, 0, 5700]
-to = [20990, -1000, 5700]
+from = [20990, 0, 6770]
+to = [20990, -1000, 6770]
 radius = 26
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, 0, 6833]
-to = [20990, -1000, 6833]
+from = [20990, 0, 7547]
+to = [20990, -1000, 7547]
 radius = 26
 material = "brass"
 [[object]]
 kind = "pipe"
 segments = 16
-from = [20990, 0, 7967]
-to = [20990, -1000, 7967]
+from = [20990, 0, 8324]
+to = [20990, -1000, 8324]
 radius = 26
 material = "brass"
 [[object]]
@@ -1055,7 +1073,7 @@ material = "brass"
 [[object]]
 kind = "rug"
 art = false      # its own material (the cameras put machinery on it)
-box = [21200, 2300, 21500, 16900]
+box = [21200, 4500, 21500, 16900]
 material = "stripes.hazard"
 [[object]]
 kind = "rug"
@@ -1183,3 +1201,74 @@ at = [22000, -3800, 14000]
 color = [1.0, 0.70, 0.30]
 strength = 0.55
 reach = 6000
+
+[[object]]
+kind = "box"
+box = [17500, 3430, 18010, 3940]
+top = -600
+material = "plastic.block"
+[[object]]
+kind = "box"
+box = [18640, 2470, 18760, 2500]
+top = -1078
+bottom = -1068
+material = "glow.reader"
+omit = []
+# the railing along the north and west sides of the bay (cam 2)
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20990, -1000, 4440]
+to = [17020, -1000, 4440]
+radius = 32
+material = "brass"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17020, -1000, 4440]
+to = [17020, -1000, 2100]
+radius = 32
+material = "brass"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [20990, -500, 4440]
+to = [17020, -500, 4440]
+radius = 22
+material = "brass"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17020, -500, 4440]
+to = [17020, -500, 2100]
+radius = 22
+material = "brass"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [19000, 0, 4440]
+to = [19000, -1000, 4440]
+radius = 26
+material = "brass"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17020, 0, 4440]
+to = [17020, -1000, 4440]
+radius = 26
+material = "brass"
+[[object]]
+kind = "pipe"
+segments = 16
+from = [17020, 0, 2150]
+to = [17020, -1000, 2150]
+radius = 26
+material = "brass"
+[[object]]
+kind = "rug"
+box = [18850, 3950, 20700, 4380]
+material = "stripes.hazard"
+[[object]]
+kind = "rug"
+box = [20700, 2300, 22900, 4300]
+material = "grating.floor"

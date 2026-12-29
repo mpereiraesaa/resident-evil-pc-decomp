@@ -1,7 +1,7 @@
 # Boulder passage 2: a long cave corridor across the north with the
 # boulder at its east end, a link down to the south corridor, a pocket with
 # the item chamber door, and the east bay with the door to the straight
-# passage, and the red door closing the south corridor's end.
+# passage, and the lift at the south corridor's end.
 room = "ROOM30F0"
 title = "Boulder 2 passage"
 seed = 3150
@@ -16,17 +16,17 @@ door_light = 1.2
 [[exemplar]]        # walls and ceiling: dry-stacked mossy stone in rough courses
 material = "rock.cave"
 texture = "cave-stack-v2"
-tile = 8000
+tile = 4600
 gain = 1.25
 [[exemplar]]        # the floor: jumbled broken slabs with moss (HD art)
 material = "rock.floor"
-texture = "cave-rubble"
-tile = 5000
-gain = 1.25
+texture = "cave-floor"
+tile = 3800
+gain = 1.35
 [[exemplar]]
 material = "stone"
 texture = "cave-stack-v2"
-tile = 8000
+tile = 4600
 gain = 1.0
 [[exemplar]]        # the doors: red-brown studded mahogany in wooden casings
 material = "door.red"
@@ -36,8 +36,19 @@ gain = 0.8
 [[exemplar]]        # the ceiling: the same stacked stone
 material = "rock.ceiling"
 texture = "cave-stack-v2"
-tile = 8000
+tile = 4600
 gain = 1.0
+
+[[exemplar]]        # the walk through the turning tunnel
+material = "rock.turn"
+texture = "cave-floor"
+tile = 3800
+gain = 1.35
+[[exemplar]]        # what lies in the dark: the pit, the lift shaft, the hidden hole
+material = "rock.shaft"
+texture = "cave-stack-v2"
+tile = 4600
+gain = 0.06
 
 [shell]
 floor = 0
@@ -53,6 +64,8 @@ cell = 900
 "rock.cave" = [0.518, 0.49, 0.302]
 "rock.floor" = [0.518, 0.49, 0.302]
 "rock.ceiling" = { color = [0.518, 0.49, 0.302], tile = [2200, 2200], slabs = 20, moss = 0.9 }
+"rock.turn" = [0.518, 0.49, 0.302]
+"rock.shaft" = [0.05, 0.05, 0.03]
 stone = [0.638, 0.667, 0.435]
 "door.red" = [0.48, 0.12, 0.08]
 wood = [0.26, 0.14, 0.10]
@@ -60,17 +73,61 @@ wood = [0.26, 0.14, 0.10]
 [lighting]
 ambient = [0.27, 0.27, 0.20]
 
-[[zone]]            # north corridor (runs on past the round rock at its east end,
-box = [2542, 21726, 33100, 26100]  # where camera 3 stands)
+[[zone]]            # north corridor, from the turning tunnel to its east end (camera 3 stands there)
+box = [16740, 21726, 33100, 26100]
 floor_along = "x"
+[[zone]]            # the round chamber of the turning tunnel (cam 5: a wide stone well, the corridor going on
+box = [9640, 19900, 16740, 28050]   # beyond it; the game draws the drum itself, object 1: axis (z 23970, y -2310),
+ceiling = -6200                     # radius 3750, x 9669-16710, a side pocket 5590 deep at x 10706-15669)
+shaft_material = "rock.cave"
+open_floor = true
+depth = 3500
+[[zone]]            # west leg beyond it, where the round rock rests
+box = [2542, 21726, 9640, 26100]
+floor_along = "x"
+[[zone]]            # the niche behind the rock with the hidden hole (cam 7)
+box = [2542, 20592, 3654, 21726]
 [[zone]]            # pocket to the item chamber
-box = [11970, 14778, 16002, 21726]
+box = [11970, 14778, 16002, 19900]
+[[slab]]            # the bottom of the chamber
+box = [9640, 19900, 16740, 28050]
+top = 3500
+thickness = 50
+top_material = "rock.shaft"
+bottom_material = "rock.shaft"
+[[slab]]            # the walk through the drum
+box = [9640, 21600, 16740, 26250]
+top = 0
+thickness = 120
+top_material = "rock.turn"
+bottom_material = "rock.turn"
+[[slab]]            # and through its pocket, turned to either side
+box = [11000, 19900, 15669, 21600]
+top = 0
+thickness = 120
+top_material = "rock.turn"
+bottom_material = "rock.turn"
+[[slab]]
+box = [11000, 26250, 15669, 28050]
+top = 0
+thickness = 120
+top_material = "rock.turn"
+bottom_material = "rock.turn"
+[[level]]           # away while the drum turns, or stands with its pocket down (object 6 solid)
+material = "rock.turn"
+drop = 3400
+flag = 75
+stone = true
+
 [[zone]]            # link to the south corridor
 box = [25218, 17514, 27846, 21726]
 [[zone]]            # south corridor
 box = [23202, 4212, 26154, 17514]
 [[zone]]            # its narrowed south end (rock block 21 juts in on the east)
 box = [23202, 2484, 25380, 4212]
+[[zone]]            # the lift's shaft at its end (cam 1); the game draws the lift, object 2
+box = [23202, 1150, 25380, 2484]
+ceiling = -9000
 [[zone]]            # east bay
 box = [26154, 13158, 29340, 17352]
 floor_along = "x"
@@ -97,13 +154,56 @@ material = "door.red"
 frame = "door.red"
 art_picture = "cave-wood-door"
 
-[[door]]            # red door closing the south end of the corridor (camera 1)
-wall = "south"
-span = [23300, 25300]
-line = 2484
-top = -3800
+[[object]]          # the lift's red post beside the shaft (cam 1)
+kind = "box"
+box = [23202, 2300, 23420, 2520]
+top = -4200
 material = "door.red"
-frame = "door.red"
-art_picture = "cave-wood-door"
+
+[[object]]          # the red crank box on the corridor's wall (cam 5)
+kind = "box"
+box = [18270, 21700, 18860, 21826]
+top = -2460
+bottom = -1880
+material = "door.red"
+[[object]]          # its hexagonal hole
+kind = "pipe"
+from = [18565, -2170, 21835]
+to = [18565, -2170, 21800]
+radius = 75
+segments = 6
+material = "rock.shaft"
+
+# the hidden hole's red frame round a black opening (cam 7)
+[[object]]
+kind = "box"
+box = [2700, 20592, 3440, 20640]
+top = -3330
+bottom = -3240
+material = "door.red"
+[[object]]
+kind = "box"
+box = [2700, 20592, 3440, 20640]
+top = -2470
+bottom = -2380
+material = "door.red"
+[[object]]
+kind = "box"
+box = [2700, 20592, 2790, 20640]
+top = -3240
+bottom = -2470
+material = "door.red"
+[[object]]
+kind = "box"
+box = [3350, 20592, 3440, 20640]
+top = -3240
+bottom = -2470
+material = "door.red"
+[[object]]
+kind = "box"
+box = [2790, 20592, 3350, 20604]
+top = -3240
+bottom = -2470
+material = "rock.shaft"
 
 # Stone-face grain from the overhead view: no joints to mirror into stripes.

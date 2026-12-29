@@ -4,8 +4,8 @@
 # The exit sign is not modeled and its cropped centre is not inferred.
 inherit = "_MANSION"
 source = "ROOM40D0"
-ambient = [0.030, 0.030, 0.026]
-exposure = 1.40
+ambient = [0.075, 0.074, 0.064]
+exposure = 1.6
 fog = [0.000001, 0.026, 0.027, 0.022, 0.0]
 effects = [0.0, 0.001]
 fixture_flicker = 0.0

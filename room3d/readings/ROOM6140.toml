@@ -90,12 +90,12 @@ tile = 900
 gain = 1.0
 [[exemplar]]        # the trees beyond the drop (all cameras)
 material = "forest"
-texture = "courtyard-treeline"
+texture = "courtyard-treeline-v2"
 tile = [10000, 18000]
 gain = 2.2          # the art's trees are lit green right behind the railings
 [[exemplar]]        # the drop's sides: undergrowth
 material = "hedge.drop"
-texture = "courtyard-treeline"
+texture = "courtyard-treeline-v2"
 tile = [6000, 6000]
 gain = 0.5
 [[exemplar]]        # the ground far below

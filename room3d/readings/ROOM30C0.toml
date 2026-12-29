@@ -15,13 +15,13 @@ door_light = 1.2
 [[exemplar]]        # walls: dark grey-brown rock furred with old silk (cams 0, 2, 3)
 material = "rock.cave"
 texture = "web-rock"
-tile = 9600
+tile = 6000
 gain = 0.9
 [[exemplar]]        # the floor: torn web over the rock (cams 0-4)
 material = "rock.floor"
 texture = "web-floor-olive"
-tile = 6400
-gain = 0.75
+tile = 4200
+gain = 1.0
 [[exemplar]]        # the ceiling: the same web, hanging in masses (cams 0-2)
 material = "stone.web"
 texture = "web-floor-olive"
@@ -72,6 +72,10 @@ ambient = [0.22, 0.22, 0.165]
 
 [[zone]]
 box = [3029, 2281, 20065, 13758]
+floor_along = "x"
+[[zone]]            # the far doorway is set back: the web that blocks it hangs at z 2000
+box = [9200, 1650, 13200, 2281]
+ceiling = -4300
 floor_along = "x"
 
 [[door]]

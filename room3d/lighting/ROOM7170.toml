@@ -4,9 +4,9 @@
 # between the cases.
 inherit = "_MANSION"
 source = "ROOM7170"
-ambient = [0.085, 0.068, 0.024]
+ambient = [0.100, 0.088, 0.054]
 fixture_intensity = 5.0
-exposure = 1.35
+exposure = 1.65
 fog = [0.000003, 0.040, 0.036, 0.024, 0]
 effects = [0, 0.002]
 fixture_flicker = 0.008

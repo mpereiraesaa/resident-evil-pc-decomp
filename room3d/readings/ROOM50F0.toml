@@ -30,7 +30,7 @@ seed = 5150
 static_paint = true
 static_gain = 1.8
 door_art = true
-door_light = 1.0
+door_light = 0.45
 [[exemplar]]        # walkway plates: warm scuffed steel (cams 0-7)
 material = "concrete.floor"
 texture = "lab-formwork-rust"   # warm brown plates (cams 0-7; lab-floor-ochre read grey-blue)
@@ -235,6 +235,9 @@ ambient = [0.19, 0.12, 0.06]
 
 [[zone]]            # south-west bay
 box = [2124, 2034, 7470, 6408]
+floor_along = "x"
+[[zone]]            # the console's bay, past the walkable edge (cam 2: the cage runs behind it)
+box = [1150, 3350, 2124, 5400]
 floor_along = "x"
 [[zone]]            # west corridor
 box = [4788, 6408, 7470, 17640]
@@ -879,13 +882,6 @@ from = [18000, -5200, 15700]
 to = [18000, -3800, 15700]
 radius = 35
 material = "iron"
-[[object]]
-kind = "box"
-box = [17366, 2034, 23274, 6916]
-top = -2600
-material = "concrete.machine"
-omit = ["bottom"]
-
 # Yellow railings along the walkways.
 [[object]]
 kind = "rail"
@@ -978,29 +974,54 @@ kind = "rug"
 box = [15100, 3000, 17000, 5600]
 material = "grating.floor"
 
-# Screen/control housing measured from camera 2, with sloped keyboard lip.
+# Computer console on legs, measured from camera 2: the screen housing, the
+# sloped keyboard at waist height in front of it, dark legs to the floor.
 [[object]]
 kind="box"
-box=[2124,4200,2500,5450]
-top=-3400
-bottom=-2420
+box=[1250,3650,1560,5250]
+top=-3150
+bottom=-1780
 material="plastic.console"
 omit = []
 art_faces = ["east"]
 picture = "gh-console-50f0"
 [[object]]
 kind = "panel"
-corners = [[2500,-2420,4200],[2500,-2420,5450],[3000,-2350,5450],[3000,-2350,4200]]
+corners = [[1560,-1790,3650],[1560,-1790,5250],[1990,-1640,5250],[1990,-1640,3650]]
 thickness = 20
 material = "plastic.console"
 edge_material = "plastic.console"
 [[object]]
 kind="box"
 omit = []
-box=[2124,4200,3000,5450]
-top=-2340
-bottom=-2250
+box=[1250,3650,1990,5250]
+top=-1630
+bottom=-1540
 material="plastic.console"
+[[object]]
+kind = "pipe"
+from = [1340, 0, 3750]
+to = [1340, -1540, 3750]
+radius = 45
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [1340, 0, 5150]
+to = [1340, -1540, 5150]
+radius = 45
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [1900, 0, 3750]
+to = [1900, -1540, 3750]
+radius = 45
+material = "iron"
+[[object]]
+kind = "pipe"
+from = [1900, 0, 5150]
+to = [1900, -1540, 5150]
+radius = 45
+material = "iron"
 
 [[object]]
 kind = "strip"
@@ -1200,3 +1221,8 @@ from=[14020,-3500,21060]
 to=[12500,-800,21060]
 radius=28
 material="iron.door_brace"
+
+[[object]]          # grates before the south door and east of it (cam 7)
+kind = "rug"
+box = [20900, 7050, 22900, 8300]
+material = "grating.floor"

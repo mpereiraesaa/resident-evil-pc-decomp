@@ -21,5 +21,5 @@ fixture_intensity = 6.0
 
 # The passage's leak carries its peeling walls (cams 4-7).
 [override."light.0"]
-intensity = 2.4
+intensity = 7.0
 range = 9000

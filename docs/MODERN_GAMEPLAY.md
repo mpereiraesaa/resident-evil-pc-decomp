@@ -1368,6 +1368,33 @@ stop and the hold; the opening was reviewed with a half-second capture of
 the real new game (`scratchpad/opening_capture.py` pattern: title keys,
 `story-command.txt` captures, Wine prefix copy).
 
+**Cutscene camera: coverage and smoothness (2026-12-29).** Replaces parts of
+the above. All in `src/game/ModernCamera.cpp`:
+
+- *Which shots are replaced.* Besides wide ones, those that hide, crop or cut
+  open somebody (`PoorShot`; `KnownPoorShot` names the ones that only go wrong
+  after the cut). An authored shot of a conversation gives way after 5 s
+  (`kEstablishTicks`). A reading's `[[camera_shot]]` stays until somebody's
+  head leaves it (`ReadingOutgrown`).
+- *Where the new shot goes.* `PlaceCine` scores 13 angles, 3 pitches and 2
+  distances by who is visible, whose head is cropped, whose face is shown,
+  headless backs near the lens (`Looming`) and the side of the talk line. Each
+  character is framed at their own height (`PersonHeight`: joint 1 is the head
+  of the human rigs, 0 and 2 the pelvis; the Tyrants are 4100).
+- *Conversations.* `CoverTalk` shows the group, then cuts to each speaker over
+  the listener's shoulder, never crossing the line between them. `TalkScene`
+  does the same where the script only holds the player in place (5:01).
+- *Motion.* Moves follow a critically damped spring (`Ease`), a slow push-in,
+  at least 1.5 s between recuts, and a 26-tick travel back to the follow camera
+  when the way is clear. `ModernCameraView.h` gives rooms, actors, shadows and
+  effects one shared half-way camera at 60 Hz; a cut is never blended.
+- *Positions* come from `scaMatrixData.localMatrix`: `position` stays at the
+  start of a scripted walk.
+
+`RE1_CINE_LOG=file` writes the camera of every scripted tick,
+`tools/check_cutscene_camera.py file` lists the shots with jerks, very short
+shots and people out of frame, and `RE1_CINE_SHOTS=1` saves pictures of them.
+
 **RoomHeightScale and props.** The stretch scaled every non-walkable
 vertex, so a dining table top at waist height rose to chest height. The
 mesh tags architecture (`Triangle::shell`) and groups props by `object`:

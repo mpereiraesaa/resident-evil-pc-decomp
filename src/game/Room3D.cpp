@@ -34,7 +34,7 @@
 #include <mutex>
 #include <thread>
 
-bool ModernCamera_GetView(float from[3], float to[3]);   // ModernCamera.cpp
+#include "ModernCameraView.h"
 bool ModernCamera_Active(void);                         // ModernCamera.cpp
 bool ModernCamera_Enabled(void);                        // ModernCamera.cpp: world presentation, including scripted shots
 float ModernCamera_WallClipDepth(void);                 // ModernCamera.cpp
@@ -2616,7 +2616,7 @@ bool BuildRoomCameraBasis(RoomCameraBasis* basis)
     // The modern follow camera, when it owns this tick, replaces the room's
     // fixed camera for the mesh exactly as it does for the actors.
     float modernFrom[3], modernTo[3];
-    if (basis != NULL && ModernCamera_GetView(modernFrom, modernTo))
+    if (basis != NULL && ModernCamera_RenderView(modernFrom, modernTo))
         return BasisFromPoints(basis, modernFrom, modernTo);
     if (basis == NULL || g_RdtPointer == NULL ||
         (unsigned int)g_roomCameraId >= (unsigned int)g_RdtPointer->cameras_count)

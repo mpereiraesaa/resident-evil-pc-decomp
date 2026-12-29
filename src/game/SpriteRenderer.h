@@ -180,6 +180,9 @@ void FlushSpriteCommandsRange(unsigned int minDepth, unsigned int maxDepth,
 // commands, sorted far to near. FlushTmdObjects walks these alongside its own
 // sorted triangles so the two streams interleave the way the original ordering
 // table did. Returns the number written (at most maxOut).
+// Port-only: moves the queued shadows and effects to the half-way camera view
+// being drawn (ModernCameraView.h).
+void SpriteQueue_ToDrawnView(void);
 int  SpriteQueue_CollectSceneDepths(unsigned int* out, int maxOut);
 
 int draw_texture(TextureDesc* texture, unsigned short depth);

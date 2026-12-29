@@ -30,6 +30,7 @@
 #include "ModernFx.h"
 #include "ModernSfx.h"
 #include "ModernReticle.h"
+#include "ModernCameraView.h"
 #include "ModernPose.h"
 #include "HitReaction.h"
 #include <cstdint>
@@ -293,8 +294,10 @@ static void TmdLerpPose(const float* previous, const float* current, float alpha
 
 static void TmdPoseBeginFrame(void)
 {
-    const unsigned int cameraKey = ((unsigned int)g_stageId << 16) |
-        ((unsigned int)g_roomId << 8) | (unsigned int)g_roomCameraId;
+    // The modern camera ignores the room's camera zones and cuts on its own.
+    const unsigned int cameraKey = ((unsigned int)g_stageId << 24) |
+        ((unsigned int)g_roomId << 16) |
+        (ModernCamera_Active() ? 0x8000u | (ModernCamera_CutId() & 0x7fffu) : (unsigned int)g_roomCameraId);
     const bool inGameplayScene = g_bGameActive != 0 &&
         (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE |
                                MSF_ROOM_TRANSITION)) == 0;
@@ -592,6 +595,7 @@ void TmdInterpolationBeginFrame(void)
 
 void TmdInterpolationEndFrame(void)
 {
+    ModernCamera_Presented();
     TmdPoseEndFrame();
     g_tmdQueueCount = 0;
 }
@@ -667,6 +671,24 @@ static void TmdWorldViewAffine(float A[9], float b[3])
         A[r * 3 + 2] = (pz[r] - b[r]) / s;
     }
     g_gteRotTransMatrix = savedGte;
+}
+
+// The same affine seen from the camera being drawn (this frame's y is up).
+static void FxDrawnView(float A[9], float b[3])
+{
+    float R[9], t[3];
+    if (!ModernCamera_RenderDelta(R, t)) return;
+    float outA[9], outB[3];
+    static const float s[3] = {1.0f, -1.0f, 1.0f};
+    for (int r = 0; r < 3; ++r) {
+        outB[r] = s[r] * t[r];
+        for (int k = 0; k < 3; ++k) outB[r] += s[r] * s[k] * R[r * 3 + k] * b[k];
+        for (int c = 0; c < 3; ++c) {
+            outA[r * 3 + c] = 0.0f;
+            for (int k = 0; k < 3; ++k) outA[r * 3 + c] += s[r] * s[k] * R[r * 3 + k] * A[k * 3 + c];
+        }
+    }
+    memcpy(A, outA, sizeof outA); memcpy(b, outB, sizeof outB);
 }
 
 // Is the eye within `margin` world units of a model part's own box? `view` is
@@ -1339,6 +1361,7 @@ void FlushTmdObjects(float poseAlpha)
             float A[9], b[3];
             TmdWorldViewAffine(A, b);
             if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+            FxDrawnView(A, b);
             const bool running = g_bGameActive != 0 &&
                 (g_main_state_flags & (MSF_MENU_PRESENTED | MSF_SCREEN_STANDALONE | MSF_ROOM_TRANSITION)) == 0;
             static int sfxStage = -1, sfxRoom = -1;
@@ -1399,6 +1422,7 @@ void FlushTmdObjects(float poseAlpha)
                 float A[9], b[3];
                 TmdWorldViewAffine(A, b);
                 if (s_fxQueueValid) { memcpy(A, s_fxQueueA, sizeof A); memcpy(b, s_fxQueueB, sizeof b); }
+            FxDrawnView(A, b);
                 ModernFx::Collect(A, b, quads);
             }
             if (std::getenv("RE1_GAMEPLAY_TEST_FILE") && !quads.empty()) {

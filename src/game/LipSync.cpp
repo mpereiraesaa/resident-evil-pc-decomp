@@ -434,6 +434,12 @@ int ChooseSpeaker(const Candidate* c, int n)
     return best;
 }
 
+bool LineRunning()
+{
+    std::lock_guard<std::mutex> lock(s_lock);
+    return s_active && (!s_line.ready || Now() * 60.0 <= (double)s_line.analysis.open.size() + 30.0);
+}
+
 const void* Speaker()
 {
     std::lock_guard<std::mutex> lock(s_lock);

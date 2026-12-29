@@ -30,6 +30,14 @@ the bosses were fought.
    rocket kills him. `python3 tools/play_scenarios/final_tyrant.py` plays the fight;
    carry five herbs and a full bazooka.
 
+## Checking cutscene cameras
+
+Start the session with `RE1_CINE_LOG=/path/log.txt RE1_CINE_SHOTS=1`, play the
+scene, then run `python3 tools/check_cutscene_camera.py /path/log.txt`. It lists
+every shot and flags jerks, very short shots and people out of frame. Look at
+the pictures too: a flag can be a shot that is about something else, and a
+clean list does not prove a good shot. Delete the `.ppm` pictures afterwards.
+
 ## Finding a memory overwrite
 
 `RE1_WATCH=<hex address>` (Windows build) sets a hardware write breakpoint on a

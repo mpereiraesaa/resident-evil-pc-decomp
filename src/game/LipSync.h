@@ -44,6 +44,8 @@ struct Candidate {
 int ChooseSpeaker(const Candidate* c, int n);
 // The character speaking the current line (its key), or null.
 const void* Speaker();
+// A voice line is being heard, whether or not its speaker is known.
+bool LineRunning();
 // Jaw angle in radians for `key` now (0 unless it is the speaker).
 float JawAngle(const void* key);
 // Lip corner stretch for `key` now: the mouth's width is 1 + this

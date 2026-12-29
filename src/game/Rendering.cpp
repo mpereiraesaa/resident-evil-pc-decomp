@@ -13,6 +13,7 @@
 #include "TranslationBank.h"
 #include "Profile.h"
 #include "ModernStairs.h"
+#include "ModernCameraView.h"
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
@@ -595,6 +596,8 @@ void FrameRateGovernor(void)
             // scene, then replay it at the current pose for the next refresh.
             // No game/update routine is called a second time.
             auto renderQueuedScene = [&](float poseAlpha) {
+                ModernCamera_SetRenderAlpha(poseAlpha);
+                SpriteQueue_ToDrawnView();
                 // A valid opt-in room mesh shares the depth buffer with TMDs,
                 // so draw it first in each interpolated scene replay.
                 { ProfileScope scope(PROFILE_ROOM3D); Room3D_Render(); }
@@ -680,6 +683,7 @@ void FrameRateGovernor(void)
             } else {
                 renderQueuedScene(1.0f);
             }
+            ModernCamera_SetRenderAlpha(1.0f);
             TmdInterpolationEndFrame();
         }
 

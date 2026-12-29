@@ -21,6 +21,7 @@
 // for the table dumps).
 #include "../Globals.h"
 #include "ModernAim.h"
+#include "RoomCluster.h"
 #include "ModernFxEffects.h"
 #include "SpriteRenderer.h"
 #include "Entities.h"
@@ -718,12 +719,14 @@ static bool effect_distance_to_entity(short x, short z, Entity* ent)
 // player with a clear line of sight, damage the player; the stage-2 room-0xc
 // shark gets the same test with a grace radius. Returns 1 when either was hit.
 // ============================================================================
-static int effect_projectile_hit_check(int range, short x, short z)
+static int effect_projectile_hit_check(int range, short x, short y, short z)
 {
     PlayerEntity* pPVar = NULL;
     g_playerDisplacement = range;
 
-    if (effect_distance_to_player(x, z, &g_playerEntity)) {
+    // Port addition: a splash does not reach through a floor.
+    if (!RoomCluster_OtherFloor(y, g_playerEntity.scaMatrixData.localMatrix.t[1]) &&
+        effect_distance_to_player(x, z, &g_playerEntity)) {
         pPVar = &g_playerEntity;
     }
 
@@ -1358,7 +1361,7 @@ static void effect_behavior_drop_splat(void)
         effect_ground_splat();
     }
 
-    if (effect_projectile_hit_check(600, eff->posX, eff->posZ) != 0) {
+    if (effect_projectile_hit_check(600, eff->posX, eff->posY, eff->posZ) != 0) {
         effect_ground_splat();
     }
 }
@@ -2229,7 +2232,7 @@ static void effect_behavior_splash_timer(void)
             AH_USHORT(eff, 10) |= 0x4007;
         }
         if (g_playerEntity.animationId == 1) {
-            if (effect_projectile_hit_check(900, eff->posX, eff->posZ) != 0) {
+            if (effect_projectile_hit_check(900, eff->posX, eff->posY, eff->posZ) != 0) {
                 effect_ground_splat();
                 return;
             }

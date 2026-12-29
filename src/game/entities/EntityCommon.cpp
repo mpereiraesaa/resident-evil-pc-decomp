@@ -200,6 +200,12 @@ void entity_rotate_toward_target(VECTOR* pos, unsigned short angleStep)
 // ============================================================================
 unsigned char check_line_of_sight(VECTOR* targetPos)
 {
+    // Port addition: sight is flat too, so the enemies upstairs saw (and
+    // chased) a player under their floor (docs/STAIR_CLUSTERS.md).
+    if (RoomCluster_OtherFloor(ENTITY->scaMatrixData.localMatrix.t[1], targetPos->y, 800)) {
+        player_distance_z = 1;
+        return 1;
+    }
     g_svecScratch.z = 0;
     g_svecScratch.y = 0;
     g_svecScratch.x = 0;
@@ -983,6 +989,8 @@ void FUN_004565f0(SVECTOR* pos, SVECTOR* quad, int halfW, int halfH)
 // ============================================================================
 unsigned char FUN_0048ae00(MATRIX* jointMtx, VECTOR* pos, short radius, int* playerT)
 {
+    // Port addition: a claw or bite does not reach through the floor.
+    if (RoomCluster_OtherFloor(ENTITY->scaMatrixData.localMatrix.t[1], playerT[1])) return 0;
     // 0x0048ae03-0x0048ae14: g_matrixScratch = g_identityMatrixData (8 dwords)
     for (int i = 0; i < 8; i++) {
         ((int*)&g_matrixScratch)[i] = ((int*)&g_identityMatrixData)[i];

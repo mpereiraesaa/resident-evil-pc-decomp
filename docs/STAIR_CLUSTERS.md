@@ -101,6 +101,13 @@ the flight no longer bites or vomits on a player half-way up. (The original's
 own `ENTITY_STATUS_PLAYER_ABOVE/BELOW` bits already note the difference; they
 just never gated the attack.)
 
+That gate only covers the enemies that call it (zombies, Chimeras). Since
+2026-12-29 `RoomCluster_OtherFloor` covers everything in a cluster: sight is
+blocked beyond 800 units of height, and beyond 2000 `RoomCluster_EndEntity`
+undoes whatever an enemy's update did to the player, for every species. Splash
+effects, the knife and the flame use the same test. Found with a 2F hunter that
+clawed Jill through the ceiling of 6:0B.
+
 **Leaving.** A normal door out of any cluster room: `BuildEnemySnap` runs for
 every slot under its context (so both floors' zombies are remembered), the
 secondary arenas are released, and the door transition proceeds as before.
@@ -138,3 +145,11 @@ lit by the primary's rig), and the stair profiles themselves.
    still serve the door fallback); door objects of the foreign room are not
    drawn until it becomes the player's room; enemy death events trigger in
    the player's room's event table.
+5. Open (checked in play 2026-12-29): enemies do not use the stairs. They keep
+   to their own room's walk zones, and those upstairs pace above the player.
+   The AI steers on the flat plan of the original rooms, not on the 3D mesh.
+6. Open: the third 1F-2F stair, 1:01-2:01 (6:01, 7:01), has no installed
+   profile and is still a door; so is 5:03-5:05. Draft profiles are in
+   `tests/fixtures/modern-gameplay`.
+7. By design: a room with a scene waiting (`ScdStoryPending`) is entered by a
+   normal load, so the hall is not joined during those moments.

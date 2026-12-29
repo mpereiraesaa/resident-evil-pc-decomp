@@ -22,6 +22,7 @@
 #include "FileLoader.h"
 #include "RoomObjectMeshSource.h"
 #include "ModernFx.h"
+#include "entities/EntityCommon.h"   // NPC_ENTITIES_IDS
 #include "dc/ArrangeStages.h"
 #include "../system/AssetPath.h"
 #include <cstring>
@@ -354,10 +355,24 @@ bool RoomCluster_SwitchPlayer(unsigned int stage, unsigned int room, unsigned in
     return true;
 }
 
+// No enemy reaches a player on another floor, whatever its own attack code
+// tests: the original AI measures on the flat plan, and each species has its
+// own claw, bite, grab or sting. Its update runs, and what it did to the player
+// is undone. Sight (check_line_of_sight) already keeps most from trying.
+static bool s_playerGuarded = false;
+static PlayerEntity s_playerGuard;
+
 void RoomCluster_BeginEntity(int index)
 {
     s_entityIndex = -1;
+    s_playerGuarded = false;
     if (!s_active) return;
+    const Entity& e = g_EnemiesList[index];
+    if (e.id < NPC_ENTITIES_IDS &&
+        RoomCluster_OtherFloor(e.scaMatrixData.localMatrix.t[1], g_playerEntity.scaMatrixData.localMatrix.t[1])) {
+        s_playerGuard = g_playerEntity;
+        s_playerGuarded = true;
+    }
     const int s = SlotOfEntity(index);
     if (s < 0 || s_slots[s].player) return;
     const RoomSlot& f = s_slots[s];
@@ -369,11 +384,24 @@ void RoomCluster_BeginEntity(int index)
     s_entityIndex = index;
 }
 
-void RoomCluster_EndEntity(int index)
+static void EndForeignEntity(int index)
 {
     if (s_entityIndex != index) return;
     ShiftEntity(&g_EnemiesList[index], -s_entityDelta);
     ShiftPlayer(-s_entityDelta);
     g_RdtPointer = s_entityRdt; g_stageId = s_entityStage; g_roomId = s_entityRoom;
     s_entityIndex = -1;
+}
+
+void RoomCluster_EndEntity(int index)
+{
+    EndForeignEntity(index);
+    if (s_playerGuarded) g_playerEntity = s_playerGuard;
+    s_playerGuarded = false;
+}
+
+bool RoomCluster_OtherFloor(int entityY, int targetY, int limit)
+{
+    const int dy = targetY - entityY;
+    return s_active && (dy > limit || dy < -limit);
 }

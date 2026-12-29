@@ -17,6 +17,7 @@ extern unsigned int g_entity_bkp;   // 0x00be0df4 - shared scratch (health snaps
 
 // ---- Forward declarations (post-hit callbacks + reactions, defined at the end) ----
 #include "HitReaction.h"
+#include "RoomCluster.h"
 #include "ModernFx.h"
 extern bool g_modernFxSuppressBillboards;               // PlayerAnimations.cpp (port)
 static void weapon_post_hit_knife(Entity* enemy);      // 0x0043c290
@@ -376,8 +377,11 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         idx--;
         Entity* candidate = &g_EnemiesList[activeIdx[0]];
 
+        // Port addition: the original detectors are flat; the knife and the
+        // flame do not cut through a floor.
         if ((candidate->status_flags & g_playerEntityPointer.flags & 0xE0) != 0
-            && candidate->hit_state == 0)
+            && candidate->hit_state == 0
+            && !RoomCluster_OtherFloor(g_playerEntity.scaMatrixData.localMatrix.t[1], candidate->scaMatrixData.localMatrix.t[1]))
         {
             typedef unsigned char (*hitDetectFn)(short range, Entity* ent);
             hitDetectFn detector = (hitDetectFn)PTR_weapons_hit_detection_functions[weaponAdj];

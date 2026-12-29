@@ -19,6 +19,10 @@ bool RoomCluster_SwitchPlayer(unsigned int stage, unsigned int room, unsigned in
 // the player in its own frame.
 void RoomCluster_BeginEntity(int index);
 void RoomCluster_EndEntity(int index);
+// Is `targetY` a floor away from an entity standing at `entityY`? Only in a
+// room joined by a walked stair, where two floors share one plan.
+// The default limit leaves room for a leap; starting an attack uses 800.
+bool RoomCluster_OtherFloor(int entityY, int targetY, int limit = 2000);
 
 // CmdFunctions: the entity slot operands of the room whose script runs.
 extern int g_scdEnemyBase;

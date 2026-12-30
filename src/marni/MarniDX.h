@@ -100,6 +100,11 @@ struct MarniMeshDraw {
     float surface[4];              // modern roughness, metallic, bump, emission
 };
 
+// Port-only: leaf cards. A negative metallic value marks a picture cut out by
+// its alpha: a clear texel gets the far depth and no opacity, which leaves what
+// is behind it alone (the portable shader compiler has no discard).
+inline bool MarniMeshIsCutout(const MarniMeshDraw& draw) { return draw.surface[1] < 0.0f; }
+
 // Port-only: the late alpha pass shares DrawMesh but has no opaque work for
 // the optional depth prepass. Empty ranges do not establish an opaque stage.
 inline bool MarniMeshHasOpaqueDepthWrites(const MarniMeshDraw* draws, int count)

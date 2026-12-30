@@ -82,6 +82,23 @@ def dds_encoder_available() -> bool:
         return False
 
 
+def keep_coverage(level, wanted: float):
+    """Scale a mip's alpha until as much of it passes the half-way cut as of
+    the full picture: averaged leaves would otherwise thin out with distance."""
+    alpha = level.getchannel('A')
+    pixels = level.width * level.height
+    if pixels < 16:
+        return level
+    low, high = 0.25, 4.0
+    for _ in range(9):
+        gain = (low * high) ** 0.5
+        passed = sum(alpha.point([min(255, int(v * gain)) for v in range(256)]).histogram()[128:]) / pixels
+        low, high = (gain, high) if passed < wanted else (low, gain)
+    level = level.copy()
+    level.putalpha(alpha.point([min(255, int(v * high)) for v in range(256)]))
+    return level
+
+
 def encode_texture(args: tuple[str, str, int]) -> tuple[str, str, int, int]:
     """(png path, dds path, max side) -> (png, dds, bytes, side). Runs in a worker."""
     png, dds, limit = args
@@ -103,9 +120,11 @@ def encode_texture(args: tuple[str, str, int]) -> tuple[str, str, int, int]:
     fmt = 'DXT5' if alpha else 'DXT1'
     levels = []
     level = image
+    leaves = alpha and 'foliage' in os.path.basename(png)     # leaf cards (tools/foliage_cards.py)
+    coverage = sum(image.getchannel('A').histogram()[128:]) / (w * h) if leaves else 0
     while True:
         buffer = io.BytesIO()
-        level.save(buffer, 'DDS', pixel_format=fmt)
+        (keep_coverage(level, coverage) if leaves else level).save(buffer, 'DDS', pixel_format=fmt)
         levels.append(buffer.getvalue()[128:])
         if level.width == 1 and level.height == 1:
             break

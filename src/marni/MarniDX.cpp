@@ -175,6 +175,10 @@ PS_OUTPUT main(MESH_OUT i)
 {
     PS_OUTPUT o;
     o.depth = saturate(i.view.z * g_Center.z + g_Center.w);
+    float leaf = step(g_Surface.y, -.5f);              // a cut-out leaf card
+    float cover = g_Texture.Sample(g_Sampler, i.tex).a;
+    float edge = saturate((cover - .5f) / max(fwidth(cover), .001f) + .5f);
+    o.depth = lerp(o.depth, 1.0f, leaf * step(cover, .5f));
     if(g_Draw.w>.5){o.color=float4(o.depth,0,0,1);return o;}
     float mode = g_Draw.x;
     float vz = max(i.view.z, 1.0f);
@@ -189,6 +193,7 @@ PS_OUTPUT main(MESH_OUT i)
     float s = saturate((g_Proj.x * g_Proj.z / vz / max(i.density, 1e-4f) - 1.5f) / 3.0f) * 0.3f;
     float4 tint = lerp(float4(rgb, alpha), float4(2.0f * s, 2.0f * s, 2.0f * s, s), step(3.5f, mode));
     o.color = texel * tint;
+    o.color.a = lerp(o.color.a, edge * step(.5f, cover), leaf);
     bool lit=mlEnv.x>.5 && mode<1.5;
     float3 normal=float3(0,1,0),receiver=normal;
     if(lit){
@@ -3116,7 +3121,17 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
             p->context->ClearDepthStencilView(p->roomOcclusionDSV,D3D11_CLEAR_DEPTH,1,0);
             p->context->OMSetBlendState(p->blendDisabled,bf,0xffffffff);
             p->context->OMSetDepthStencilState(p->depthEnabled,0);
-            for(int d=0;d<drawCount;++d){const auto& draw=draws[d];if(!draw.depthWrite || draw.blend!=MARNI_BLEND_DISABLE)continue;
+            bool leaves=false;
+            for(int d=0;d<drawCount;++d){const auto& draw=draws[d];if(!draw.depthWrite || (draw.blend!=MARNI_BLEND_DISABLE && !MarniMeshIsCutout(draw)))continue;
+                const float leafCb[8]={0,0,view.shade,1,0,MarniMeshIsCutout(draw)?-1.0f:0.0f,0,0};
+                if(MarniMeshIsCutout(draw)!=leaves && SUCCEEDED(p->context->Map(p->meshDrawCB,0,D3D11_MAP_WRITE_DISCARD,0,&m))){
+                    memcpy(m.pData,leafCb,sizeof(leafCb));p->context->Unmap(p->meshDrawCB,0);leaves=!leaves;}
+                if(leaves){
+                    ID3D11ShaderResourceView* picture=(int)draw.tex>0 && (int)draw.tex<MARNI_MAX_TEXTURES?p->slots[draw.tex].srv:nullptr;
+                    if(!picture)picture=p->whiteSRV;
+                    ID3D11SamplerState* filter=PickSampler(p,draw.sampler);
+                    p->context->PSSetShaderResources(0,1,&picture);p->context->PSSetSamplers(0,1,&filter);
+                }
                 p->context->RSSetState(draw.cullBack?p->rasterCullBack:p->rasterScissor);
                 p->context->DrawIndexed(draw.count,draw.first,0);
             }

@@ -44,24 +44,30 @@ def find(name, library):
     return None
 
 
+def picture_mode(name):
+    """Leaf cards (`foliage-...`, tools/foliage_cards.py) are cut out by their
+    alpha; every other picture is opaque."""
+    return "RGBA" if name.startswith("foliage-") else "RGB"
+
+
 def load(name, library):
     path = find(name, library)
     if path is None:
         raise ValueError(f"no picture {name} in {library}")
     with Image.open(path) as image:
-        return image.convert("RGB")
+        return image.convert(picture_mode(name))
 
 
 def save(image, name, library):
     """Write a picture in the library's format, replacing whole files only."""
-    image = image.convert("RGB")
+    image = image.convert(picture_mode(name))
     if max(image.size) > SIDE:
         scale = SIDE / max(image.size)
         image = image.resize([max(1, round(side * scale)) for side in image.size], Image.LANCZOS)
     path = Path(library) / f"{name}.webp"
     temporary = path.with_name(f".{name}.{os.getpid()}.tmp")
     try:
-        image.save(temporary, "WEBP", quality=QUALITY, method=6)
+        image.save(temporary, "WEBP", quality=QUALITY, method=6, exact=True)
         with Image.open(temporary) as check:         # the source may be deleted next
             check.load()
             if check.size != image.size:

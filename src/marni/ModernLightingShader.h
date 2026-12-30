@@ -107,11 +107,13 @@ F3 mlReceiverNormal(F3 p,F3 shadingNormal){
 }
 // Receiver derivatives are prepared before any per-fragment occlusion branch.
 F3 mlRadiancePrepared(F3 p,F3 n,float ao,float self,F3 base,float rough,float metal,F3 camera,F3 receiverNormal){
+ // Leaves (metal < 0) are thin: light wraps round them and shows through.
+ float leaf=step(metal,-.5);metal=max(metal,0.0);
  F3 light=base*mlAmbient.xyz*mix3(1.0,ao,mlAmbient.w);F3 V=normalize(camera-p);F3 F0=mix3(F3(.04,.04,.04),base,metal);
  for(int l=0;l<ML_MAX_LIGHTS;++l){if(float(l)>=mlEffects.z)break;F3 delta=mlPos[l].xyz-p;float d=length(delta);if(d>=mlPos[l].w)continue;F3 L=delta/max(d,1.0);
   float fall=sat(1.0-d/mlPos[l].w);fall=fall*fall;
   float cone=1.0;if(mlDir[l].w>-.999)cone=smoothstep(mlDir[l].w,min(mlDir[l].w+.15,1.0),dot(-L,mlDir[l].xyz));
-  float diffuse=max(dot(n,L),0.0);if(diffuse<=0.0 || cone<=0.0)continue;float shadow=mlVisibilitySurface(p,receiverNormal,l);
+  float facing=dot(n,L);float diffuse=mix3(max(facing,0.0),sat(facing*.6+.4)*mix3(ao,1.0,.35),leaf);if(diffuse<=0.0 || cone<=0.0)continue;float shadow=mlVisibilitySurface(p,receiverNormal,l);
   // A fully blocked source contributes zero: avoid its capsule and BRDF work.
   if(shadow<=0.0)continue;
   shadow*=mlActorShadow(p+n*20.0,mlPos[l].xyz,self);
@@ -121,7 +123,10 @@ F3 mlRadiancePrepared(F3 p,F3 n,float ao,float self,F3 base,float rough,float me
   float k=(rough+1.0)*(rough+1.0)*.125;float geometry=(nv/(nv*(1.0-k)+k))*(diffuse/(diffuse*(1.0-k)+k));
   F3 fresnel=F0+(F3(1,1,1)-F0)*pow(1.0-vh,5.0);
   F3 spec=distribution*geometry*fresnel/max(4.0*nv*diffuse,.001);
+  spec*=1.0-.75*leaf;
   F3 diffuseColor=base*(1.0-metal)*(F3(1,1,1)-fresnel);
+  float through=leaf*pow(sat(-dot(V,L)),3.0)*.55*ao;
+  diffuseColor+=base*F3(1.1,1.2,.5)*(through/max(diffuse,.05));
   light+=mlColor[l].xyz*(mlColor[l].w*mlFlicker(l)*fall*cone*diffuse*shadow)*(diffuseColor+spec);
  }return light;
 }

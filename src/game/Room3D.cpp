@@ -646,6 +646,7 @@ void LoadMaterialLibrary(const std::string& mtlPath, std::vector<Material>* mate
             if(strstr(n,"wood")||strstr(n,"door")||strstr(n,"parquet")){material.surface[0]=.38f;material.surface[2]=.08f;}
             if(strstr(n,"brass")||strstr(n,"iron")||strstr(n,"steel")){material.surface[0]=.3f;material.surface[1]=.8f;material.surface[2]=.04f;}
             if(strstr(n,"door"))material.surface[0]=std::max(material.surface[0],.7f);   // as older packs are read (ReadPackedRoom)
+            if(ModernLight::foliageKind(n)!=ModernLight::NotFoliage){material.surface[0]=.65f;material.surface[1]=-1;material.surface[2]=0;}   // leaf cards: the shader's cut-out mode
             if(strstr(n,"glow")||strstr(n,"emissive")||strcmp(n,"shade")==0||strncmp(n,"shade.",6)==0)material.surface[3]=2.5f;
             current = (int)materials->size();
             materials->push_back(material);
@@ -3023,8 +3024,9 @@ void BuildRayGrid(const std::vector<Triangle>& triangles, RayGrid* gridOut)
 }
 
 // Water is seen, never touched: the camera and every other ray pass through
-// its surface, which may also have been drained away.
+// its surface, which may also have been drained away. So are leaves.
 bool IsWater(const Triangle& t) { return strncmp(s_materials[t.material].name, "water", 5) == 0; }
+bool IsFoliage(const Triangle& t) { return ModernLight::foliageKind(s_materials[t.material].name) != ModernLight::NotFoliage; }
 
 void BuildRayGrid()
 {
@@ -3034,7 +3036,7 @@ void BuildRayGrid()
     for (size_t c = 0; c + 1 < grid.start.size(); ++c) {
         const unsigned int to = grid.start[c + 1];
         for (unsigned int k = from; k < to; ++k)
-            if (!IsWater(s_triangles[grid.items[k]])) grid.items[kept++] = grid.items[k];
+            if (!IsWater(s_triangles[grid.items[k]]) && !IsFoliage(s_triangles[grid.items[k]])) grid.items[kept++] = grid.items[k];
         from = to;
         grid.start[c + 1] = kept;
     }
@@ -3058,6 +3060,7 @@ bool UploadMeshVertices(bool lit)
             for(const auto& t:s_triangles){
                 const Material& m=s_materials[t.material];ModernLight::BakeTriangle item;
                 item.material=(unsigned int)t.material;
+                item.foliage = ModernLight::foliageKind(m.name);
                 item.caster=m.opacity >= 1 && !(strstr(m.name,"glass") || strstr(m.name,"glow") || strstr(m.name,".lamp") || strncmp(m.name,"forest",6)==0 || strcmp(m.name,"soot.open")==0 || strncmp(m.name,"water",5)==0 || m.surface[3]>0);
                 for(int k=0;k<3;++k)item.p[k]={t.v[k].x,t.v[k].y,t.v[k].z};
                 item.shell=t.shell;input.triangles.push_back(item);
@@ -3155,7 +3158,7 @@ bool BuildMeshView(int key, MeshView* view)
         Group& group = groups[id];
         if (group.indices.empty()) {
             const MarniMeshDraw draw = { 0, 0, tex, sampler, blend, shading, uvSet,
-                                         blend == MARNI_BLEND_DISABLE, cull };
+                                         blend == MARNI_BLEND_DISABLE || s_materials[s_triangles[tri].material].surface[1] < 0.0f, cull };
             group.draw = draw;
             memcpy(group.draw.surface,s_materials[s_triangles[tri].material].surface,sizeof(group.draw.surface));
         }
@@ -3186,6 +3189,11 @@ bool BuildMeshView(int key, MeshView* view)
                 ++center.corners;
             }
             continue; // No opaque, projected-background or detail overlay for glass.
+        }
+        if (material.surface[1] < 0.0f) {
+            // Leaf cards write their own cut-out depth (MarniMeshIsCutout).
+            add(7, i, material.texture, material.sampler, MARNI_BLEND_ALPHA, MARNI_MESH_TINTED, 0, false);
+            continue;
         }
         const int projection = tri.projection;
         if (reconstructed && projection >= 0 &&
@@ -3232,6 +3240,9 @@ bool BuildMeshView(int key, MeshView* view)
         if (level < s_levels.size()) view->levels.push_back(std::make_pair((int)level, draw));
         else view->draws.push_back(draw);
     }
+    // Leaf cards after everything solid, for their softened edges to blend over.
+    std::stable_partition(view->draws.begin(), view->draws.end(),
+                          [](const MarniMeshDraw& d) { return !MarniMeshIsCutout(d); });
     for (auto& entry : transparent) {
         MeshView::TransparentDraw item = {};
         item.object = entry.first.first;

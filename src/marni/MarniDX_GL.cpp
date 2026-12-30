@@ -1605,6 +1605,9 @@ F3 mlBump(F3 p,F3 n,float height){
  uniform sampler2D image,roomOcclusion;uniform vec4 eye,projection,center,draw,surface;
  in vec2 vUV;in vec4 vColor;in vec3 vView,vWorld,vNormal;in float vAO,vEmission,vDensity;out vec4 outputColor;
  void main(){gl_FragDepth=clamp(vView.z*center.z+center.w,0,1);
+ float leaf=step(surface.y,-.5);float cover=texture(image,vUV).a;
+ float edge=clamp((cover-.5)/max(fwidth(cover),.001)+.5,0,1);
+ gl_FragDepth=mix(gl_FragDepth,1.0,leaf*step(cover,.5));
  if(draw.w>.5){outputColor=vec4(gl_FragDepth,0,0,1);return;}
  float mode=draw.x;float z=max(vView.z,1.0);vec2 frame=vView.xy/z;
  float screen=step(1.5,mode)*step(mode,3.5);vec2 uv=mix(vUV,(frame+vec2(160,120))/vec2(320,240),screen);
@@ -1612,6 +1615,7 @@ F3 mlBump(F3 p,F3 n,float height){
  float feather=clamp((160.0-abs(frame.x))/12.0,0,1);float alpha=mix(vColor.a,feather,step(2.5,mode));
  float s=clamp((projection.x*projection.z/z/max(vDensity,.0001)-1.5)/3.0,0,1)*.3;
  outputColor=texel*mix(vec4(rgb,alpha),vec4(vec3(2.0*s),s),step(3.5,mode));
+ outputColor.a=mix(outputColor.a,edge*step(.5,cover),leaf);
  bool lit=mlEnv.x>.5 && mode<1.5;vec3 normal=vec3(0,1,0),receiver=normal;
  if(lit){float height=dot(texel.rgb,vec3(.2126,.7152,.0722))*surface.z*25.0;normal=normalize(mlBump(vWorld,normalize(vNormal),height));receiver=mlReceiverNormal(vWorld,normal);}
  // All derivatives precede this per-fragment branch. Preserve the original
@@ -1677,7 +1681,10 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
   glBindFramebuffer(GL_FRAMEBUFFER,p->roomOcclusionFbo);glDepthMask(GL_TRUE);
   glDisable(GL_SCISSOR_TEST);const float clear[4]={1,0,0,1};glClearBufferfv(GL_COLOR,0,clear);glClear(GL_DEPTH_BUFFER_BIT);if(scissor)glEnable(GL_SCISSOR_TEST);
   ApplyBlend(MARNI_BLEND_DISABLE);vec("draw",0,0,v.shade,1);
-  for(int i=0;i<count;++i){const auto&d=draws[i];if(!d.depthWrite || d.blend!=MARNI_BLEND_DISABLE)continue;
+  for(int i=0;i<count;++i){const auto&d=draws[i];if(!d.depthWrite || (d.blend!=MARNI_BLEND_DISABLE && !MarniMeshIsCutout(d)))continue;
+   const bool leaves=MarniMeshIsCutout(d);vec("surface",0,leaves?-1.0f:0.0f,0,0);
+   if(leaves){MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
+    glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->slots[h].tex);ApplySampler(d.sampler,p->slots[h].mipmapped);}
    if(d.cullBack){glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
    glDrawElements(GL_TRIANGLES,(GLsizei)d.count,GL_UNSIGNED_INT,(void*)(uintptr_t)(d.first*sizeof(unsigned int)));
   }

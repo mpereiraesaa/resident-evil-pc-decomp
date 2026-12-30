@@ -14,6 +14,8 @@ import struct
 import sys
 from pathlib import Path
 
+from texture_library import picture_mode
+
 ROOT = Path(__file__).resolve().parents[1]
 LIMITS = {                       # MB on the disk
     "assets/room3d": 900,        # rooms and textures the game reads
@@ -46,8 +48,11 @@ def head(path, size=12):
 
 
 def webp_side(path):
-    """Longest side of a lossy WebP, or None for anything else."""
+    """Longest side of a lossy WebP, or None for anything else. Leaf cards
+    (texture_library.picture_mode) also carry an alpha plane."""
     data = head(path, 30)
+    if data[:4] == b"RIFF" and data[8:16] == b"WEBPVP8X" and picture_mode(path.stem) == "RGBA":
+        return 1 + max(int.from_bytes(data[at:at + 3], "little") for at in (24, 27))
     if data[:4] != b"RIFF" or data[8:16] != b"WEBPVP8 " or data[23:26] != b"\x9d\x01\x2a":
         return None
     return max(side & 0x3fff for side in struct.unpack_from("<HH", data, 26))

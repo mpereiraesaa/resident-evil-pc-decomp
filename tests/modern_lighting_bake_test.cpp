@@ -94,5 +94,28 @@ int main(){
         assert(!worker.poll(old));
         worker.submit(input); // destructor must cancel/join without game state.
     }
+    {   // Leaf cards: shaded as one crown, half of them cast, solid keys unmoved.
+        assert(foliageKind("foliage.tree")==FoliageCrown && foliageKind("foliage.grass")==FoliageGround && foliageKind("leaves.tree")==NotFoliage);
+        BakeInput crown=input;crown.cacheDirectory.clear();const size_t solid=crown.triangles.size();
+        for(int i=0;i<400;++i){
+            const float a=i*2.399963f,h=(i+.5f)/200-1,r=std::sqrt(1-h*h);
+            V c(20000+1000*r*std::cos(a),1000*h,20000+1000*r*std::sin(a));
+            BakeTriangle leaf;leaf.foliage=FoliageCrown;leaf.p[0]=c;leaf.p[1]=c+V(100,0,0);leaf.p[2]=c+V(0,100,0);crown.triangles.push_back(leaf);
+        }
+        BakeTriangle heart=crown.triangles.back();heart.p[0]=V(20000,0,20000);heart.p[1]=V(20050,0,20000);heart.p[2]=V(20000,50,20000);crown.triangles.push_back(heart);
+        BakeTriangle blade=heart;blade.foliage=FoliageGround;crown.triangles.push_back(blade);
+        dropLampBodies(crown);
+        size_t casters=0;for(size_t i=solid;i<crown.triangles.size();++i)casters+=crown.triangles[i].caster;
+        assert(casters==201 && !crown.triangles.back().caster);
+        assert(bakeKey(crown).a!=bakeKey(input).a);
+        generation=1;BakeResult shaded;assert(bakeLighting(crown,generation,1,shaded));
+        const V middle(20000,0,20000);float outside=0;
+        for(size_t i=solid;i<solid+400;++i){
+            const BakeCorner& c=shaded.corners[i*3];
+            assert(c.normal.dot((crown.triangles[i].p[0]-middle).unit())>.8f);outside+=c.ao/400;
+        }
+        assert(shaded.corners[(solid+400)*3].ao<outside*.5f);
+        assert(shaded.corners[(solid+401)*3].normal.y==-1);
+    }
     std::cout<<"32-bit bake parity/cache/cancellation/lifetime checks passed\n";
 }

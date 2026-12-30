@@ -88,6 +88,7 @@ int Apply(const char* in, const char* fieldPath, const char* out, unsigned int w
             const Material& m = room.materials[t.material];
             ModernLight::BakeTriangle item;
             item.material = (unsigned int)t.material;
+            item.foliage = ModernLight::foliageKind(m.name);
             // the same casters as tools/room3d_pack.cpp
             item.caster = m.opacity >= 1 && !(strstr(m.name, "glass") || strstr(m.name, "glow") || strstr(m.name, ".lamp") || strncmp(m.name, "forest", 6) == 0 || strcmp(m.name, "soot.open") == 0 || strncmp(m.name, "water", 5) == 0 || m.surface[3] > 0);
             for (int k = 0; k < 3; ++k) item.p[k] = { t.v[k].x, t.v[k].y, t.v[k].z };

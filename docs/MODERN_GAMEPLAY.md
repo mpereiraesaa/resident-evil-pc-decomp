@@ -1175,6 +1175,27 @@ OBJ/PNG/`.r1p` plus 5 GB of caches, and nothing is cached at runtime any
 more. The hall seam on packed data measured 86 ms with a 132 ms worst frame;
 the arrival frame was reviewed for texture and lighting integrity.
 
+### Compact storage (2026-12-30)
+
+The set had grown to 2.3 GB, because more lamps mean larger baked shadows and
+because the two players' rooms were separate copies. It is now 0.7 GB with
+every vertex, shadow and texel identical:
+
+- `.r1m` revision 2 keeps each distinct triangle corner once, in byte planes of
+  the difference to the corner before, and the shadow atlas as 16-bit distances
+  stored as differences to their neighbours (it used 32 bits for 16). Revision 1
+  still loads.
+- `lib/*.dds` files are LZ4-compressed (`R1LZ`, size, block) and reach the GPU as
+  the same blocks. Other DDS viewers need the plain file.
+- The packer compresses with LZ4's slow mode; the game only needs the LZ4
+  decoder it already had. `room3d-pack repack` and `squeeze` convert single
+  files and check that the result reads back the same.
+- Chris's and Jill's identical rooms are one file on the disk (hard links),
+  renewed by every tool that installs or relights rooms.
+
+Reading the main hall takes about 70 ms instead of 60 from memory, and 10 MB
+less from the disk; lamp-heavy rooms read faster than before.
+
 The OBJ/PNG sets under `assets/room3d` (0.8 GB of meshes, 8.6 GB of unique
 PNGs) and the generator outputs in `assets/room3d-textures` are authoring
 data the game no longer reads; keep them where rooms are still being

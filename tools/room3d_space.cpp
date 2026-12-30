@@ -144,6 +144,7 @@ int Check(const char* rdtPath, const char* fieldPath)
 
 int main(int argc, char** argv)
 {
+    s_packCompress = CompressTight;
     if (argc == 4 && !strcmp(argv[1], "dump")) return Dump(argv[2], argv[3]);
     if (argc == 4 && !strcmp(argv[1], "check")) return Check(argv[2], argv[3]);
     unsigned int workers = 1;

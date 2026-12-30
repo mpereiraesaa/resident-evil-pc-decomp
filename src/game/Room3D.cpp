@@ -23,6 +23,8 @@
 #include <chrono>
 #include <charconv>
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -859,13 +861,28 @@ struct RoomParse {
     bool ok=false;
 };
 
+// A library texture is a DDS file, stored as "R1LZ", its size and one LZ4 block
+// (half the bytes; the blocks reach the GPU unchanged). A plain DDS also loads.
+bool InflateTextureFile(std::vector<unsigned char>* bytes)
+{
+    if (bytes->size() < 8 || memcmp(bytes->data(), "R1LZ", 4) != 0) return true;
+    unsigned int size = 0;
+    memcpy(&size, bytes->data() + 4, 4);
+    if (size <= 128 || size > 64u * 1024u * 1024u) return false;
+    std::vector<unsigned char> raw(size);
+    if (LZ4_decompress_safe((const char*)bytes->data() + 8, (char*)raw.data(), (int)(bytes->size() - 8), (int)size) != (int)size) return false;
+    bytes->swap(raw);
+    return true;
+}
+
 // A DDS file with DXT1 (BC1) or DXT5 (BC3) blocks and a complete mip chain.
 void ReadCompressedTexture(DecodedTextureJob& job)
 {
     FILE* f=fopen(job.path.c_str(),"rb");if(!f)return;
     std::vector<unsigned char> bytes;
-    if(fseek(f,0,SEEK_END)==0){const long n=ftell(f);if(n>128 && n<64*1024*1024 && fseek(f,0,SEEK_SET)==0){bytes.resize((size_t)n);if(fread(bytes.data(),1,bytes.size(),f)!=bytes.size())bytes.clear();}}
+    if(fseek(f,0,SEEK_END)==0){const long n=ftell(f);if(n>8 && n<64*1024*1024 && fseek(f,0,SEEK_SET)==0){bytes.resize((size_t)n);if(fread(bytes.data(),1,bytes.size(),f)!=bytes.size())bytes.clear();}}
     fclose(f);
+    if(!InflateTextureFile(&bytes))return;
     if(bytes.size()<=128 || memcmp(bytes.data(),"DDS ",4)!=0)return;
     unsigned int height,width,mips,fourcc;
     memcpy(&height,bytes.data()+12,4);memcpy(&width,bytes.data()+16,4);memcpy(&mips,bytes.data()+28,4);memcpy(&fourcc,bytes.data()+84,4);
@@ -1595,7 +1612,136 @@ int ArrivalCameraFromRdt(int fileStage, int roomId, int variant, int x, int z)
 // lighting rig and the baked static lighting), written once by
 // tools/room3d_pack.py through the engine's own parser. Loading it is a read
 // and an LZ4 inflate: no OBJ text, no PNG decode, no bake, no caches.
+//
+// Revision 2 stores the same bytes in a quarter of the space (revision 1 still
+// loads). Triangle corners repeat, so each distinct one (vertex, normal and
+// occlusion) is kept once, in byte planes of the difference to the one before;
+// the shadow atlas holds 16-bit distances, kept as differences to their
+// neighbours. The LZ4 decoder is the only one needed.
 const char kPackedMagic[8] = {'R','1','R','O','O','M','0','1'};
+const unsigned int kPackedRevision = 2;
+const size_t kVertexWords = sizeof(Vertex) / 4;
+const size_t kFaceBytes = sizeof(Triangle) - 3 * sizeof(Vertex);   // material, object, flags
+const size_t kAtlasWidth = 6u * ModernLight::ShadowSize;
+const size_t kAtlasLight = kAtlasWidth * ModernLight::ShadowSize;  // pixels of one light
+static_assert(sizeof(Vertex) == 56 && offsetof(Triangle, material) == 168, "packed room layout");
+// The packer puts LZ4's slow, tighter compressor here; the format is the same.
+int (*s_packCompress)(const char*, char*, int, int) = LZ4_compress_default;
+
+// Triangles, and the bake's corners when there are any, as described above:
+// one code per corner (0 = the next new one, else how far back), the distinct
+// corners, then what each face carries.
+std::vector<unsigned char> EncodeMesh(const std::vector<Triangle>& triangles, const std::vector<ModernLight::BakeCorner>* corners,
+                                      unsigned int* distinct)
+{
+    const size_t words = kVertexWords + (corners ? 4 : 0), count = triangles.size() * 3;
+    std::vector<unsigned int> values, codes(count);
+    std::map<std::array<unsigned int, kVertexWords + 4>, unsigned int> seen;
+    for (size_t i = 0; i < count; ++i) {
+        std::array<unsigned int, kVertexWords + 4> key = {};
+        memcpy(key.data(), &triangles[i / 3].v[i % 3], sizeof(Vertex));
+        if (corners) memcpy(key.data() + kVertexWords, &(*corners)[i], 16);
+        const unsigned int next = (unsigned int)seen.size();
+        const auto found = seen.emplace(key, next);
+        codes[i] = next - found.first->second;
+        if (found.second) values.insert(values.end(), key.begin(), key.begin() + words);
+    }
+    const size_t n = seen.size();
+    *distinct = (unsigned int)n;
+    std::vector<unsigned char> out;
+    out.reserve(count * 4 + n * words * 4 + triangles.size() * kFaceBytes);
+    for (int b = 0; b < 32; b += 8) for (unsigned int code : codes) out.push_back((unsigned char)(code >> b));
+    for (size_t w = 0; w < words; ++w) for (int b = 0; b < 32; b += 8) for (size_t i = 0; i < n; ++i)
+        out.push_back((unsigned char)((values[i * words + w] ^ (i ? values[(i - 1) * words + w] : 0u)) >> b));
+    for (size_t b = 0; b < kFaceBytes; ++b) for (const Triangle& t : triangles) out.push_back(((const unsigned char*)&t.material)[b]);
+    return out;
+}
+bool DecodeMesh(const std::vector<unsigned char>& in, size_t faces, size_t distinct, std::vector<Triangle>* triangles,
+                std::vector<ModernLight::BakeCorner>* corners)
+{
+    const size_t words = kVertexWords + (corners ? 4 : 0), count = faces * 3;
+    if (distinct == 0 || distinct > count || in.size() != count * 4 + distinct * words * 4 + faces * kFaceBytes) return false;
+    std::vector<unsigned int> values(distinct * words);
+    const unsigned char* p = in.data() + count * 4;
+    unsigned int last[kVertexWords + 4] = {};
+    for (size_t start = 0; start < distinct; start += 256) {   // a few corners at a time: they stay in the CPU's cache
+        const size_t end = std::min(distinct, start + 256);
+        for (size_t w = 0; w < words; ++w) {
+            const unsigned char *b0 = p + w * 4 * distinct, *b1 = b0 + distinct, *b2 = b1 + distinct, *b3 = b2 + distinct;
+            unsigned int value = last[w];
+            for (size_t i = start; i < end; ++i) {
+                value ^= b0[i] | (unsigned int)b1[i] << 8 | (unsigned int)b2[i] << 16 | (unsigned int)b3[i] << 24;
+                values[i * words + w] = value;
+            }
+            last[w] = value;
+        }
+    }
+    p += words * 4 * distinct;
+    triangles->resize(faces);
+    if (corners) corners->resize(count);
+    const unsigned char* c = in.data();
+    unsigned int next = 0;
+    for (size_t i = 0; i < count; ++i) {
+        const unsigned int code = c[i] | (unsigned int)c[count + i] << 8 | (unsigned int)c[2 * count + i] << 16 | (unsigned int)c[3 * count + i] << 24;
+        if (code > next || (code == 0 && next >= distinct)) return false;
+        const unsigned int* from = &values[(next - code) * words];
+        if (code == 0) ++next;
+        memcpy(&(*triangles)[i / 3].v[i % 3], from, sizeof(Vertex));
+        if (corners) memcpy(&(*corners)[i], from + kVertexWords, 16);
+    }
+    for (size_t b = 0; b < kFaceBytes; ++b, p += faces) for (size_t i = 0; i < faces; ++i) ((unsigned char*)&(*triangles)[i].material)[b] = p[i];
+    return true;
+}
+
+// The atlas's lights, one byte each (1 = casts no shadow, all white), then the
+// distances of the others: high bytes, low bytes. False when a pixel is
+// neither, which the baker never writes; the atlas is then stored as it is.
+bool EncodeAtlas(const unsigned char* rgba, size_t lights, std::vector<unsigned char>* out)
+{
+    std::vector<unsigned char> kind(lights);
+    std::vector<unsigned short> steps;
+    for (size_t l = 0; l < lights; ++l) {
+        const unsigned char* p = rgba + l * kAtlasLight * 4;
+        kind[l] = std::all_of(p, p + kAtlasLight * 4, [](unsigned char v) { return v == 255; }) ? 1 : 0;
+        if (kind[l]) continue;
+        for (size_t i = 0; i < kAtlasLight; ++i) if (p[i * 4 + 2] != 0 || p[i * 4 + 3] != 255) return false;
+        auto at = [&](size_t x, size_t y) { const unsigned char* q = p + (y * kAtlasWidth + x) * 4; return (int)(q[0] << 8 | q[1]); };
+        for (size_t y = 0; y < (size_t)ModernLight::ShadowSize; ++y) for (size_t x = 0; x < kAtlasWidth; ++x) {
+            const int guess = (x ? at(x - 1, y) : 0) + (y ? at(x, y - 1) : 0) - (x && y ? at(x - 1, y - 1) : 0);
+            const unsigned int step = (unsigned int)(at(x, y) - guess) & 0xffffu;
+            steps.push_back((unsigned short)((step << 1 ^ (step & 0x8000u ? 0xffffu : 0u)) & 0xffffu));   // small either way
+        }
+    }
+    *out = kind;
+    for (unsigned short v : steps) out->push_back((unsigned char)(v >> 8));
+    for (unsigned short v : steps) out->push_back((unsigned char)v);
+    return true;
+}
+bool DecodeAtlas(const std::vector<unsigned char>& in, size_t lights, unsigned char* rgba)   // rgba: all white
+{
+    if (in.size() < lights) return false;
+    const size_t pixels = (size_t)std::count(in.begin(), in.begin() + lights, (unsigned char)0) * kAtlasLight;
+    if (in.size() != lights + pixels * 2) return false;
+    const unsigned char* high = in.data() + lights;
+    const unsigned char* low = high + pixels;
+    std::vector<unsigned short> above(kAtlasWidth);
+    for (size_t l = 0; l < lights; ++l) {
+        if (in[l]) continue;
+        unsigned char* p = rgba + l * kAtlasLight * 4;
+        std::fill(above.begin(), above.end(), (unsigned short)0);
+        for (int y = 0; y < ModernLight::ShadowSize; ++y) {
+            unsigned int row = 0;   // the sum of this row's steps: the left pixel minus the one above it
+            for (size_t x = 0; x < kAtlasWidth; ++x, p += 4) {
+                const unsigned int v = (unsigned int)*high++ << 8 | *low++;
+                row += v >> 1 ^ (0u - (v & 1u));
+                const unsigned int z = (above[x] + row) & 0xffffu;
+                above[x] = (unsigned short)z;
+                p[0] = (unsigned char)(z >> 8); p[1] = (unsigned char)z; p[2] = 0;
+            }
+        }
+    }
+    return true;
+}
 struct PackedWriter {
     std::vector<unsigned char> bytes;
     void raw(const void* data, size_t size) { const unsigned char* p = (const unsigned char*)data; bytes.insert(bytes.end(), p, p + size); }
@@ -1605,7 +1751,7 @@ struct PackedWriter {
     void block(const void* data, size_t size) {   // LZ4 framed: raw size, packed size, payload
         const int bound = LZ4_compressBound((int)size);
         std::vector<char> packed((size_t)std::max(bound, 1));
-        const int n = size ? LZ4_compress_default((const char*)data, packed.data(), (int)size, bound) : 0;
+        const int n = size ? s_packCompress((const char*)data, packed.data(), (int)size, bound) : 0;
         u32((unsigned int)size); u32((unsigned int)n); raw(packed.data(), (size_t)n);
     }
 };
@@ -1629,7 +1775,7 @@ bool WritePackedRoom(const char* path, const RoomParse& room, const ModernLight:
 {
     PackedWriter w;
     w.raw(kPackedMagic, 8);
-    w.u32(1);                                  // format revision
+    w.u32(kPackedRevision);
     w.u32(room.fingerprint);                   // the source OBJ's FNV-1a (stair profiles bind to it)
     w.u32((unsigned int)sizeof(Triangle));
     w.raw(&room.art, sizeof(RoomArt));
@@ -1642,7 +1788,11 @@ bool WritePackedRoom(const char* path, const RoomParse& room, const ModernLight:
         w.u32(m.hasDiffuseColor ? 1u : 0u); w.u32(m.used ? 1u : 0u);
     }
     w.u32((unsigned int)room.triangles.size());
-    w.block(room.triangles.data(), room.triangles.size() * sizeof(Triangle));
+    const bool withBake = bake && !bake->failed && bake->corners.size() == room.triangles.size() * 3;
+    unsigned int distinct = 0;
+    const std::vector<unsigned char> mesh = EncodeMesh(room.triangles, withBake ? &bake->corners : nullptr, &distinct);
+    w.u32(withBake ? 1u : 0u); w.u32(distinct);
+    w.block(mesh.data(), mesh.size());
     w.u32((unsigned int)room.doorBoxes.size());
     for (const DoorBox& b : room.doorBoxes) { w.u32((unsigned int)b.index); for (int k = 0; k < 3; ++k) w.f32(b.min[k]); for (int k = 0; k < 3; ++k) w.f32(b.max[k]); }
     w.u32((unsigned int)room.tints.size());
@@ -1654,16 +1804,16 @@ bool WritePackedRoom(const char* path, const RoomParse& room, const ModernLight:
         for (int k = 0; k < 3; ++k) w.f32(m.b[k]); for (int k = 0; k < 3; ++k) w.f32(m.tint[k]);
     }
     w.u32(room.lightsPresent ? 1u : 0u); w.str(room.lightsRig);
-    const bool withBake = bake && !bake->failed && bake->corners.size() == room.triangles.size() * 3;
-    w.u32(withBake ? 1u : 0u);
     if (withBake) {
-        w.block(bake->corners.data(), bake->corners.size() * sizeof(ModernLight::BakeCorner));
         // Trailing unused light rows of the shadow atlas are white: store only up to the last used row.
-        const size_t lightBytes = 6u * ModernLight::ShadowSize * ModernLight::ShadowSize * 4u;
+        const size_t lightBytes = kAtlasLight * 4;
         size_t stored = bake->atlas.size();
         while (stored >= lightBytes && std::all_of(bake->atlas.begin() + stored - lightBytes, bake->atlas.begin() + stored, [](unsigned char v) { return v == 255; })) stored -= lightBytes;
-        w.u32((unsigned int)bake->atlas.size());
-        w.block(bake->atlas.data(), stored);
+        std::vector<unsigned char> steps;
+        const bool distances = EncodeAtlas(bake->atlas.data(), stored / lightBytes, &steps);
+        w.u32((unsigned int)bake->atlas.size()); w.u32((unsigned int)stored); w.u32(distances ? 1u : 0u);
+        if (distances) w.block(steps.data(), steps.size());
+        else w.block(bake->atlas.data(), stored);
     }
     if (!room.levels.empty()) {   // optional tail: most rooms have none
         w.u32((unsigned int)room.levels.size());
@@ -1690,7 +1840,9 @@ bool ReadPackedRoom(const char* path, RoomParse* out)
     if (file.empty()) return false;
     PackedReader r = { file.data(), file.size() };
     char magic[8]; r.take(magic, 8);
-    if (!r.ok || memcmp(magic, kPackedMagic, 8) != 0 || r.u32() != 1) return false;
+    if (!r.ok || memcmp(magic, kPackedMagic, 8) != 0) return false;
+    const unsigned int revision = r.u32();
+    if (revision != 1 && revision != kPackedRevision) return false;
     out->fingerprint = r.u32();
     if (r.u32() != (unsigned int)sizeof(Triangle)) return false;
     r.take(&out->art, sizeof(RoomArt));
@@ -1704,17 +1856,21 @@ bool ReadPackedRoom(const char* path, RoomParse* out)
         m.name[sizeof(m.name) - 1] = 0; m.diffuseMap[sizeof(m.diffuseMap) - 1] = 0;
         m.r = r.f32(); m.g = r.f32(); m.b = r.f32(); m.opacity = r.f32(); m.sampler = (MarniSampler)r.u32();
         for (int k = 0; k < 4; ++k) m.surface[k] = r.f32();
-        // Old painted doors are flat leaves: at polished wood's gloss one lamp
-        // reads as a grey smear across the whole leaf.
-        if (strstr(m.name, "door") && m.surface[0] < 0.7f) m.surface[0] = 0.7f;
         m.hasDiffuseColor = r.u32() != 0; m.used = r.u32() != 0; m.texture = MARNI_NULL_HANDLE;
     }
     const unsigned int triangles = r.u32();
     if (!r.ok || triangles == 0 || triangles > kMaxTriangles) return false;
+    std::unique_ptr<ModernLight::BakeResult> bake;
     std::vector<unsigned char> raw;
-    if (!r.block(&raw, (size_t)triangles * sizeof(Triangle))) return false;
-    out->triangles.resize(triangles);
-    memcpy(out->triangles.data(), raw.data(), raw.size());
+    if (revision == 1) {
+        if (!r.block(&raw, (size_t)triangles * sizeof(Triangle))) return false;
+        out->triangles.resize(triangles);
+        memcpy(out->triangles.data(), raw.data(), raw.size());
+    } else {
+        if (r.u32() != 0) bake.reset(new ModernLight::BakeResult());
+        const unsigned int distinct = r.u32();
+        if (!r.block(&raw, 0) || !DecodeMesh(raw, triangles, distinct, &out->triangles, bake ? &bake->corners : nullptr)) return false;
+    }
     for (const Triangle& t : out->triangles) if (t.material < 0 || (size_t)t.material >= out->materials.size()) return false;
     const unsigned int doors = r.u32(); if (!r.ok || doors > 64) return false;
     out->doorBoxes.resize(doors);
@@ -1730,17 +1886,25 @@ bool ReadPackedRoom(const char* path, RoomParse* out)
         for (int k = 0; k < 3; ++k) m.b[k] = r.f32(); for (int k = 0; k < 3; ++k) m.tint[k] = r.f32();
     }
     out->lightsPresent = r.u32() != 0; out->lightsRig = r.str();
-    if (r.u32() != 0 && r.ok) {
-        std::unique_ptr<ModernLight::BakeResult> bake(new ModernLight::BakeResult());
-        std::vector<unsigned char> corners;
-        if (!r.block(&corners, (size_t)triangles * 3 * sizeof(ModernLight::BakeCorner))) return false;
+    if (revision == 1 && r.u32() != 0 && r.ok) {
+        bake.reset(new ModernLight::BakeResult());
+        if (!r.block(&raw, (size_t)triangles * 3 * sizeof(ModernLight::BakeCorner))) return false;
         bake->corners.resize((size_t)triangles * 3);
-        memcpy(bake->corners.data(), corners.data(), corners.size());
+        memcpy(bake->corners.data(), raw.data(), raw.size());
+    }
+    if (bake) {
+        const size_t lightBytes = kAtlasLight * 4;
         const unsigned int atlasSize = r.u32();
-        std::vector<unsigned char> atlas;
-        if (!r.block(&atlas, 0) || atlas.size() > atlasSize || atlasSize != 6u * ModernLight::ShadowSize * ModernLight::MaxLights * ModernLight::ShadowSize * 4u) return false;
+        const unsigned int stored = revision == 1 ? 0u : r.u32();
+        const bool distances = revision != 1 && r.u32() == 1;
+        if (!r.block(&raw, 0) || atlasSize != lightBytes * ModernLight::MaxLights || stored > atlasSize || stored % lightBytes) return false;
         bake->atlas.assign(atlasSize, 255);
-        memcpy(bake->atlas.data(), atlas.data(), atlas.size());
+        if (distances) {
+            if (!DecodeAtlas(raw, stored / lightBytes, bake->atlas.data())) return false;
+        } else {
+            if (raw.size() > atlasSize) return false;
+            memcpy(bake->atlas.data(), raw.data(), raw.size());
+        }
         bake->cached = true;
         out->bake = std::move(bake);
     }
@@ -1936,6 +2100,9 @@ bool ParseRoomFiles(int fileStage, int roomId, int variant, RoomParse* out, std:
         struct stat packedStat, objStat;
         if (!s_ignorePacked && stat(packedPath, &packedStat) == 0 && (stat(path, &objStat) != 0 || objStat.st_mtime <= packedStat.st_mtime)) {
             if (ReadPackedRoom(packedPath, out)) {
+                // Old painted doors are flat leaves: at polished wood's gloss one lamp
+                // reads as a grey smear across the whole leaf.
+                for (Material& m : out->materials) if (strstr(m.name, "door") && m.surface[0] < 0.7f) m.surface[0] = 0.7f;
                 size_t sep = std::string(packedPath).find_last_of("/\\");
                 out->path = packedPath;
                 out->objDirectory = sep == std::string::npos ? std::string() : std::string(packedPath, sep + 1);

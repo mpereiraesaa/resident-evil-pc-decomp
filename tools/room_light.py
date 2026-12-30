@@ -27,7 +27,7 @@ import tomllib
 
 from room3d_mansion_lighting import load_profile, profile_path
 from room3d_modern_lighting import lamp_gain, raise_lamps
-from room3d_storage import atomic_write_bytes, atomic_write_text
+from room3d_storage import atomic_write_bytes, atomic_write_text, compact_mods
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLED = ROOT / "assets/room3d"
@@ -122,6 +122,12 @@ def relight(names):
     return len(groups), sum(changed)
 
 
+def share_copies():
+    """The two players' rooms are mostly one file: keep it on the disk once."""
+    for root in (INSTALLED, ORIGINAL):
+        compact_mods(root, apply=True)
+
+
 def profile_gain(stem):
     path = profile_path(PROFILES, stem)
     return float(load_profile(path).get("lamp_gain", 1)) if path.exists() else 1.0
@@ -150,11 +156,14 @@ def main():
     elif command == "apply":
         for stem in stems(names):
             set_gain(stem, profile_gain(stem))
+        share_copies()
     elif command == "relight":
         print("%d different rooms baked, %d files changed" % relight(stems(names)))
+        share_copies()
     elif command == "set" and len(names) > 1:
         for stem in stems(names[1:]):
             set_gain(stem, float(names[0]))
+        share_copies()
     else:
         raise SystemExit(__doc__)
 

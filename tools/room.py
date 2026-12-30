@@ -226,6 +226,14 @@ def install_room(stem):
     return f"installed; the previous files are in {backup.relative_to(ROOT)}"
 
 
+def share_copies():
+    """Chris's and Jill's rooms are mostly one file: keep it on the disk once."""
+    from room3d_storage import compact_mods
+    for root in (INSTALLED, ORIGINAL):
+        if root.exists():
+            compact_mods(root, apply=True)
+
+
 def tidy(stem, work=None, backups=None):
     """After an install: no build folder, and only the latest backup of the room."""
     work, backups = work or WORK, backups or ROOT / "build/room-backups"
@@ -257,6 +265,7 @@ def main():
             atomic_write_text(INSTALLED / path, text)
         if navigation:
             print(f"stair routes: {len(navigation)} files")
+        share_copies()
         if not args.keep:
             for stem in args.rooms:
                 tidy(stem)

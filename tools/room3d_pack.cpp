@@ -7,11 +7,15 @@
 //   tools/room3d_pack.cpp -Wl,--gc-sections -o build/room3d-pack -lpthread
 //
 // room3d-pack <mod root> <stage 1-7> <room hex> <variant> <out.r1m> [texmap] [--no-bake] [--workers N]
+// room3d-pack repack <in.r1m> <out.r1m>    the same room in the current format
+// room3d-pack squeeze <in.dds> <out.dds>   a library texture, compressed
+// Both check that what they wrote reads back to the same bytes.
 // texmap: lines "<texture file name> <library name>" (names as the MTL has them).
 #include "../src/game/Room3D.cpp"
 #include "../src/system/PngImage.cpp"
 #include "../src/system/TextureCache.cpp"
 #include "../src/third_party/lz4/lz4.c"
+#include "../src/third_party/lz4/lz4hc.c"
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -91,8 +95,64 @@ extern "C" const char* ResolveAssetRoot(const char* requested, char* out, size_t
     return out;
 }
 
+static int CompressTight(const char* in, char* out, int size, int limit) { return LZ4_compress_HC(in, out, size, limit, LZ4HC_CLEVEL_MAX); }
+
+static bool ReadAll(const char* path, std::vector<unsigned char>* out)
+{
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return false;
+    out->assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    return !in.bad();
+}
+
+static bool SameMaterial(const Material& a, const Material& b)
+{
+    return !memcmp(a.name, b.name, sizeof(a.name)) && !memcmp(a.diffuseMap, b.diffuseMap, sizeof(a.diffuseMap)) &&
+        a.r == b.r && a.g == b.g && a.b == b.b && a.opacity == b.opacity && a.sampler == b.sampler &&
+        !memcmp(a.surface, b.surface, sizeof(a.surface)) && a.hasDiffuseColor == b.hasDiffuseColor && a.used == b.used;
+}
+
+static int Repack(const char* in, const char* out)
+{
+    RoomParse room, check;
+    if (!ReadPackedRoom(in, &room)) { fprintf(stderr, "room3d-pack: cannot read %s\n", in); return 1; }
+    if (!WritePackedRoom(out, room, room.bake.get()) || !ReadPackedRoom(out, &check)) { fprintf(stderr, "room3d-pack: cannot write %s\n", out); return 1; }
+    bool same = room.fingerprint == check.fingerprint && !memcmp(&room.art, &check.art, sizeof(RoomArt)) &&
+        room.hasProjection == check.hasProjection && room.projectionFaces == check.projectionFaces && room.faceIndex == check.faceIndex &&
+        room.materials.size() == check.materials.size() && room.triangles.size() == check.triangles.size() &&
+        !memcmp(room.triangles.data(), check.triangles.data(), room.triangles.size() * sizeof(Triangle)) &&
+        room.doorBoxes.size() == check.doorBoxes.size() && room.tints.size() == check.tints.size() && room.patches.size() == check.patches.size() &&
+        room.lightsPresent == check.lightsPresent && room.lightsRig == check.lightsRig &&
+        room.levels.size() == check.levels.size() && (room.levels.empty() || !memcmp(room.levels.data(), check.levels.data(), room.levels.size() * sizeof(SurfaceLevel))) &&
+        !room.bake == !check.bake;
+    for (size_t i = 0; same && i < room.materials.size(); ++i) same = SameMaterial(room.materials[i], check.materials[i]);
+    if (same && room.bake) same = room.bake->atlas == check.bake->atlas && room.bake->corners.size() == check.bake->corners.size() &&
+        !memcmp(room.bake->corners.data(), check.bake->corners.data(), room.bake->corners.size() * sizeof(ModernLight::BakeCorner));
+    if (!same) { fprintf(stderr, "room3d-pack: %s does not read back the same\n", in); return 1; }
+    return 0;
+}
+
+static int Squeeze(const char* in, const char* out)
+{
+    std::vector<unsigned char> raw;
+    if (!ReadAll(in, &raw) || !InflateTextureFile(&raw) || raw.size() <= 128 || memcmp(raw.data(), "DDS ", 4)) { fprintf(stderr, "room3d-pack: cannot read %s\n", in); return 1; }
+    std::vector<unsigned char> packed(8 + (size_t)LZ4_compressBound((int)raw.size()));
+    const unsigned int size = (unsigned int)raw.size();
+    memcpy(packed.data(), "R1LZ", 4); memcpy(packed.data() + 4, &size, 4);
+    const int n = CompressTight((const char*)raw.data(), (char*)packed.data() + 8, (int)size, (int)packed.size() - 8);
+    if (n <= 0) return 1;
+    packed.resize(8 + (size_t)n);
+    std::ofstream(out, std::ios::binary).write((const char*)packed.data(), (std::streamsize)packed.size());
+    std::vector<unsigned char> check;
+    if (!ReadAll(out, &check) || !InflateTextureFile(&check) || check != raw) { fprintf(stderr, "room3d-pack: %s does not read back the same\n", out); return 1; }
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
+    s_packCompress = CompressTight;
+    if (argc == 4 && !strcmp(argv[1], "repack")) return Repack(argv[2], argv[3]);
+    if (argc == 4 && !strcmp(argv[1], "squeeze")) return Squeeze(argv[2], argv[3]);
     if (argc < 6) { fprintf(stderr, "usage: room3d-pack <mod root> <stage> <room hex> <variant> <out.r1m> [texmap] [--no-bake]\n"); return 2; }
     s_root = argv[1];
     const int stage = atoi(argv[2]), room = (int)strtol(argv[3], NULL, 16), variant = atoi(argv[4]);

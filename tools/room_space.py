@@ -41,7 +41,7 @@ from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from room3d_storage import atomic_copy2  # noqa: E402
+from room3d_storage import atomic_copy2, compact_mods  # noqa: E402
 from world_map import commands  # noqa: E402
 
 TOOL = ROOT / "build/room3d-space"
@@ -757,6 +757,14 @@ def install(stem):
     return f"{stem} installed"
 
 
+def tidy(names, work=None):
+    """After an install: the built copies are the installed ones, drop them."""
+    work = work or WORK
+    for stem in names:
+        for suffix in (".r1m", ".space"):
+            (work / f"Stage{stem[4]}" / (stem + suffix)).unlink(missing_ok=True)
+
+
 def measure(stem):
     report = width_report(Room(INSTALLED / f"Stage{stem[4]}" / f"{stem}.r1m"), settings(stem))
     return f"{stem} -" if report is None else "%s narrowest %.2f quarter %.2f median %.2f m, under 2 m %.0f%%" % (
@@ -774,6 +782,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["measure", "build", "check", "shapes", "install"])
     parser.add_argument("rooms", nargs="*")
+    parser.add_argument("--keep", action="store_true", help="install: keep the built copies in build/room-space")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 3))
     args = parser.parse_args()
     build_tool()
@@ -786,6 +795,11 @@ def main():
                 failed += " FAILED " in line
                 if line:
                     print(line, flush=True)
+    if args.command == "install":
+        for root in (INSTALLED, ORIGINAL):         # the two players' copies are one file on the disk
+            compact_mods(root, apply=True)
+        if not failed and not args.keep:
+            tidy(names)
     return 1 if failed else 0
 
 

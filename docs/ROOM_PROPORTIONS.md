@@ -56,7 +56,8 @@ RE1_ROOMS=build/room-space python3 tools/play_scenario.py S.json OUT 1 05   # be
 $P tools/room_space.py install            # game closed
 ```
 
-`install` keeps the authored rooms in `assets/room3d-original`; the build always
+`install` deletes the built copies (`--keep` keeps them) and keeps the authored
+rooms in `assets/room3d-original`; the build always
 starts from those, so it can be repeated. `tools/room.py` compares with and
 installs to the authored room, then widens it again.
 

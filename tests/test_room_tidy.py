@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 import room
+import room_space
 
 
 class RoomTidy(unittest.TestCase):
@@ -18,6 +19,15 @@ class RoomTidy(unittest.TestCase):
             self.assertEqual([p.name for p in work.iterdir()], ["room1060"])
             self.assertEqual(sorted(p.name for p in backups.iterdir()),
                              ["before-relight-20261230", "room1050-20261230-080041", "room1060-20261228-110619"])
+
+    def test_widened_copies_go_once_installed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            stage = Path(folder, "Stage1")
+            stage.mkdir()
+            for name in ("room1050.r1m", "room1050.space", "room1060.r1m"):
+                (stage / name).touch()
+            room_space.tidy(["room1050", "room1051"], Path(folder))
+            self.assertEqual([p.name for p in stage.iterdir()], ["room1060.r1m"])
 
     def test_nothing_to_tidy(self):
         with tempfile.TemporaryDirectory() as folder:

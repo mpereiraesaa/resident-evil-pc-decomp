@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Share identical installed room files and bound disposable caches.
 
-Only generated OBJ/PNG/preview files inside one mods tree are linked. Original
+Only generated room, OBJ/PNG and preview files inside one mods tree are linked. Original
 paths and bytes stay intact. Always replace installed files atomically: writing
 through an existing hard link would also change its room variants.
 """
@@ -115,7 +115,7 @@ def _compact_mods(mods, *, apply):
             for name in sorted(files):
                 path = Path(directory) / name
                 info = path.lstat()
-                if path.suffix.lower() in {'.png', '.r1p', '.obj'} and stat.S_ISREG(info.st_mode):
+                if path.suffix.lower() in {'.png', '.r1p', '.obj', '.r1m', '.space'} and stat.S_ISREG(info.st_mode):
                     sizes[(info.st_size, stat.S_IMODE(info.st_mode) & ~0o222)].append(path)
     report = dict(files_linked=0, bytes_reclaimed=0, duplicate_bytes=0, already_shared=0)
     for paths in sizes.values():

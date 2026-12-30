@@ -11,6 +11,7 @@ room install run it.
 | Room textures, `assets/room3d/lib/*.dds` | DXT1/DXT5 with mips in an LZ4 block (`R1LZ`); materials 1024, art 2048 | `tools/room3d_pack.py` | `src/game/Room3D.cpp` |
 | Source pictures, `assets/room3d-textures/*.webp` | WebP quality 95, longest side 2048 | `tools/texture_library.py` | the room tools only |
 | Backgrounds, `assets/hd-backgrounds` | WebP | `tools/` upscalers | the game and the room tools |
+| Letters, `assets/hd-backgrounds/hires/misc` (4 files) | lossless WebP, 8 times the original sheet | `tools/hd_font.py` | `src/marni/MarniSystem.cpp`, `MarniLoadClassicHdPixels` |
 | Character models, `assets/hd-models` | `.r1mesh`, `.r1skin` | the sculpting tools | the game |
 
 ## Adding things

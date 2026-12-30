@@ -748,7 +748,11 @@ void ProcessTextureImage(void* imageBuffer, short textureBankID, short pageOffse
             }
 
             if (useDirect) {
-                MarniCreateTexture(w, h, 32, rgbaOut, &pD3D->m_FontTexHandle);
+                // Port addition: the redrawn sheet when it is installed. Its
+                // cells sit where the original's do, so the page keeps w x h.
+                if (!LoadClassicHdTexture(psxTex, &pD3D->m_FontTexHandle)) {
+                    MarniCreateTexture(w, h, 32, rgbaOut, &pD3D->m_FontTexHandle);
+                }
                 delete[] rgbaOut;
                 delete[] clutRGBA;
             } else {

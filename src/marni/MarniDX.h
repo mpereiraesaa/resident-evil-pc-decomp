@@ -251,6 +251,9 @@ public:
     // the mipmapped samplers above. Without mips a tiled marble floor or
     // panelled wall shimmers and aliases a few metres away.
     MarniHandle CreateTextureMipmapped(int width, int height, const void* rgbaPixels);
+    // Port addition: a page of redrawn text. DrawSprite filters it even where
+    // its caller asks for the original art's point sampling.
+    void MarkSmooth(MarniHandle tex);
     // Port addition: a block-compressed texture with its complete mip chain
     // (format 1 = BC1/DXT1, 3 = BC3/DXT5; `blocks` holds the levels in order).
     MarniHandle CreateTextureCompressed(int width, int height, int format, int mipCount,

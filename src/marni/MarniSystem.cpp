@@ -358,9 +358,19 @@ MarniHandle MarniStpKnockoutTwin(MarniHandle tex)
     return (MarniHandle)s_stpKnock[(unsigned int)tex];
 }
 
+// Port addition: the sheets of letters tools/hd_font.py redraws - fontus.tim,
+// Font03t.tim, t_press.tim and t_start.tim. Filtering suits these; the other
+// replacements are pictures drawn close to their own size.
+static bool IsTextSheet(DWORD crc)
+{
+    return crc == 0x8EECA3C5u || crc == 0xFF47A2F5u ||
+           crc == 0x4F81C239u || crc == 0x888BAE73u;
+}
+
 BOOL MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
                               int width, int height, int bitDepth, int pitch,
-                              BYTE** outPixels, int* outWidth, int* outHeight)
+                              BYTE** outPixels, int* outWidth, int* outHeight,
+                              DWORD* outCrc)
 {
     if (outPixels == NULL || outWidth == NULL || outHeight == NULL ||
         pixelData == NULL || width <= 0 || height <= 0 ||
@@ -411,7 +421,13 @@ BOOL MarniLoadClassicHdPixels(const void* pixelData, const WORD* palette,
         }
     }
     crc = ~crc;
+    if (outCrc != NULL) *outCrc = crc;
     if (crc == 0) return FALSE;
+    static const bool hdFont = []() {
+        const char* value = getenv("RE1_HD_FONT");
+        return !value || value[0] != '0';
+    }();
+    if (!hdFont && IsTextSheet(crc)) return FALSE;
     const bool auditHd = dbg_verbose();
     // Port-only cache of decoded pages by content hash. A zombie's or the
     // player's skin is decoded again on every room load (a 1024x1024 WebP
@@ -502,9 +518,16 @@ BOOL MarniLoadClassicHdTexture(const void* pixelData, const WORD* palette,
     *outTex = MARNI_NULL_HANDLE;
     BYTE* rgba = NULL;
     int imageWidth = 0, imageHeight = 0;
+    DWORD crc = 0;
     if (!MarniLoadClassicHdPixels(pixelData, palette, width, height, bitDepth,
-                                  pitch, &rgba, &imageWidth, &imageHeight)) {
+                                  pitch, &rgba, &imageWidth, &imageHeight, &crc)) {
         return FALSE;
+    }
+    if (IsTextSheet(crc) && Marni_DX() != NULL) {
+        *outTex = Marni_DX()->CreateTextureMipmapped(imageWidth, imageHeight, rgba);
+        Marni_DX()->MarkSmooth(*outTex);
+        free(rgba);
+        return *outTex != MARNI_NULL_HANDLE;
     }
     BOOL created = MarniCreateTexture(imageWidth, imageHeight, 32, rgba, outTex);
     free(rgba);

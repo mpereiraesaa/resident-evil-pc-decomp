@@ -94,6 +94,7 @@ struct MarniDX::Impl {
         GLuint tex = 0;
         int w = 0, h = 0;
         bool mipmapped = false;   // CreateTextureMipmapped: sampled trilinear and anisotropic
+        bool smooth = false;      // MarkSmooth
     } slots[MARNI_MAX_TEXTURES];
 
     // Retire preview resources after the GPU has finished all prior reads.
@@ -114,6 +115,7 @@ struct MarniDX::Impl {
         slots[h].tex = 0;
         slots[h].w = slots[h].h = 0;
         slots[h].mipmapped = false;
+        slots[h].smooth = false;
     }
 
     void ReleaseAll() {
@@ -834,6 +836,11 @@ MarniHandle MarniDX::CreateTextureMipmapped(int width, int height, const void* r
     return handle;
 }
 
+void MarniDX::MarkSmooth(MarniHandle tex)
+{
+    if (m_pImpl != nullptr && tex > 0 && tex < MARNI_MAX_TEXTURES) m_pImpl->slots[tex].smooth = true;
+}
+
 MarniHandle MarniDX::CreateTextureCompressed(int width, int height, int format, int mipCount,
                                              const void* blocks, unsigned int bytes)
 {
@@ -964,6 +971,8 @@ void MarniDX::DrawSprite(float x, float y, float w, float h,
         x1, y,  u1, v0, r, g, b, a,
         x1, y1, u1, v1, r, g, b, a,
     };
+    if (sampler == MARNI_SAMPLER_POINT && m_pImpl != nullptr && tex > 0 && tex < MARNI_MAX_TEXTURES &&
+        m_pImpl->slots[tex].smooth) sampler = MARNI_SAMPLER_LINEAR_ANISO;
     const float* expanded = ExpandBatch(verts, 6, false, false);
     if (expanded != nullptr) {
         DrawBatch(m_pImpl, expanded, 6, tex, sampler, blend, false, false, false);

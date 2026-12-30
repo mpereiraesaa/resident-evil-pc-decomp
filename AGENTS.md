@@ -280,6 +280,10 @@ the best-ending route and `RE1_WATCH`, the write watchpoint for memory bugs.
   oldest used entries on preparation workers. Preserve `.r1p` previews when
   clearing caches. Caches are generated locally and are excluded from releases.
 
+- One format and one size limit per kind of asset: `docs/ASSET_FORMATS.md`.
+  `python3 tools/check_assets.py` enforces them (also in the tests and after a
+  room install). Open source pictures with `tools/texture_library.py`.
+
 ## Tests
 
 `build/room3d-tools-venv/bin/python tests/run_parallel.py` runs the whole Python

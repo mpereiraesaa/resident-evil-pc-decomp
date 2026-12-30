@@ -47,6 +47,7 @@ from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
 import room3d_details as details  # noqa: E402
 import room3d_images as images  # noqa: E402
+from texture_library import load as load_picture, texture_library  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDES = {"west": (1, 0, 0), "east": (-1, 0, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
@@ -4657,10 +4658,7 @@ def paint_door_leaves(builder, rdt, out, path=None):
     # A leaf with a `picture` takes a generated image from the texture library
     # (a whole rug redrawn at 4K from its art), not a rectified view.
     for leaf in [leaf for leaf in builder.door_leaves if leaf.get("picture")]:
-        library = TEXTURE_LIBRARY / f"{leaf['picture']}.png"
-        if not library.exists():
-            raise ValueError(f"{leaf['material']}: no library picture {library}")
-        picture = Image.open(library).convert("RGB")
+        picture = load_picture(leaf["picture"], TEXTURE_LIBRARY)
         if leaf.get("picture_mirror"):
             # A library picture's leaf runs along +x or +z whatever way the wall
             # faces, so on a south or east wall it reads mirrored; opt-in so the
@@ -4690,18 +4688,8 @@ def paint_door_leaves(builder, rdt, out, path=None):
 # Seamless material textures generated from the HD art for the new meshes
 # (build/texgen/make_texture.py), outside git like the HD backgrounds: kept
 # in the repository's ignored assets/ folder (assets/room3d-textures) beside
-# the game data, out of build/ where scratch output is cleaned.
-def texture_library(start=Path(__file__).resolve(), environ=os.environ):
-    """`RE1_TEXTURE_LIBRARY` if set, else the nearest assets/room3d-textures
-    above the tools (any checkout or worktree), else the old build/texgen/library."""
-    if environ.get("RE1_TEXTURE_LIBRARY"):
-        return Path(environ["RE1_TEXTURE_LIBRARY"])
-    for parent in start.parents:
-        if (parent / "assets" / "room3d-textures").is_dir():
-            return parent / "assets" / "room3d-textures"
-    return start.parents[3] / "texgen" / "library"
-
-
+# the game data, out of build/ where scratch output is cleaned. Format and
+# lookup: tools/texture_library.py.
 TEXTURE_LIBRARY = texture_library()
 
 
@@ -4931,14 +4919,7 @@ def cut_static_tiles(builder, rdt, out):
                 print(f"{name}: shares {written[key]}")
                 continue
             written[key] = spec["map"]
-            library = TEXTURE_LIBRARY / f"{e['texture']}.png"
-            if not library.exists():
-                # New project-owned materials live in git; the extracted HD
-                # texture library remains beside the user's game assets.
-                library = ROOT / "room3d" / "textures" / f"{e['texture']}.png"
-            if not library.exists():
-                raise ValueError(f"{name}: no library texture {library}")
-            image = Image.open(library).convert("RGB")
+            image = load_picture(e["texture"], TEXTURE_LIBRARY)
             if e.get("texture_size") and image.size[0] != e["texture_size"]:
                 ts = e["texture_size"]   # keep the picture's aspect: a [across, up] tile need not be square
                 image = image.resize((ts, max(1, round(ts * image.size[1] / image.size[0]))), Image.LANCZOS)

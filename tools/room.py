@@ -234,6 +234,20 @@ def share_copies():
             compact_mods(root, apply=True)
 
 
+def prune_library(installed=None, *others):
+    """Delete library textures that no installed, authored or backed-up room names."""
+    if installed is None:
+        installed, others = INSTALLED, (ORIGINAL, ROOT / "build/room-backups")
+    named = set()
+    for root in (installed, *others):
+        for path in root.rglob("*.r1m"):
+            named.update(re.findall(rb"lib/([0-9a-f]{24}\.dds)", path.read_bytes()))
+    unused = [path for path in (installed / "lib").glob("*.dds") if path.name.encode() not in named] if named else []
+    for path in unused:
+        path.unlink()
+    return len(unused)
+
+
 def tidy(stem, work=None, backups=None):
     """After an install: no build folder, and only the latest backup of the room."""
     work, backups = work or WORK, backups or ROOT / "build/room-backups"
@@ -269,6 +283,13 @@ def main():
         if not args.keep:
             for stem in args.rooms:
                 tidy(stem)
+        prune_library()
+        import check_assets
+        import texture_library
+        if converted := texture_library.tidy():
+            print(f"{len(converted)} new pictures converted to the library's format")
+        for problem in check_assets.problems():
+            print(f"PROBLEM: {problem}")
         return 0
     if args.draft and args.command == "verify":
         parser.error("verify needs the lighting bake")

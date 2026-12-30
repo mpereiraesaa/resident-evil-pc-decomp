@@ -90,7 +90,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("assets/room3d-models/room1180-covered-drum-v1.npz"))
     parser.add_argument("--canvas-source", type=Path,
-                        default=Path("assets/room3d-textures/codex-canvas-backing-v1.png"))
+                        default=Path("assets/room3d-textures/codex-canvas-backing-v1.webp"))
     parser.add_argument("--texture-out", type=Path,
                         default=Path("assets/room3d-textures/room1180-sack-canvas-v1.png"))
     args = parser.parse_args()

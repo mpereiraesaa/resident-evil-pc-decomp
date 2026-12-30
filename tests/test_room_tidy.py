@@ -20,6 +20,20 @@ class RoomTidy(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in backups.iterdir()),
                              ["before-relight-20261230", "room1050-20261230-080041", "room1060-20261228-110619"])
 
+    def test_only_textures_some_room_names_stay(self):
+        with tempfile.TemporaryDirectory() as folder:
+            installed, backup = Path(folder, "installed"), Path(folder, "backup")
+            for path in (installed / "lib", installed / "Stage1", backup / "room1050-20261230-080041"):
+                path.mkdir(parents=True)
+            names = [f"{n:024x}.dds" for n in range(3)]
+            for name in names:
+                (installed / "lib" / name).touch()
+            self.assertEqual(room.prune_library(installed, backup), 0)           # no rooms found: delete nothing
+            (installed / "Stage1/room1050.r1m").write_bytes(b"..lib/" + names[0].encode() + b"\0")
+            (backup / "room1050-20261230-080041/room1050.r1m").write_bytes(b"lib/" + names[1].encode())
+            self.assertEqual(room.prune_library(installed, backup), 1)
+            self.assertEqual(sorted(p.name for p in (installed / "lib").iterdir()), names[:2])
+
     def test_widened_copies_go_once_installed(self):
         with tempfile.TemporaryDirectory() as folder:
             stage = Path(folder, "Stage1")

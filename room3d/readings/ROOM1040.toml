@@ -19,6 +19,12 @@ vertex_headroom = true   # brightness into the textures: panels and plaster clam
 door_light = 1.2         # door leaves lit like the room (drawn unlit they read flat, cartoonish)
 static_gain = 2.0
 static_brightness = { "plaster" = 0.95, "plaster.lounge" = 1.2, "planks" = 0.55, "carpet" = 0.6, "wood" = 1.0, "panel.wood" = 1.0, "plaster.ceiling" = 0.7, "velvet.sofa" = 1.0, "iron" = 0.6, "brass" = 1.3, "hedge.leaf" = 1.4, "porcelain.pot" = 1.6 }
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.still-strap"
+texture = "foliage-strap"
+tile = 1
+gain = 0.75
 [[exemplar]]        # the corridor's grey-green plaster: soft water stains and faint vertical runs, as cams 0-2
 material = "plaster"    # show it (build/texgen/library/corridor-plaster-green.png; the art's own square
 texture = "corridor-plaster-green"   # repeated one blot as a pattern down the corridor)
@@ -281,8 +287,7 @@ height = 900
 pot_radius = 130
 pot_height = 250
 stems = 3
-leaves = 9
-material = "hedge.leaf"
+material = "foliage.still-strap"
 pot = "porcelain.pot"
 [[object]]          # another in the north-west corner beside the sofa (cam4)
 kind = "plant"
@@ -292,8 +297,7 @@ height = 950
 pot_radius = 140
 pot_height = 270
 stems = 3
-leaves = 9
-material = "hedge.leaf"
+material = "foliage.still-strap"
 pot = "porcelain.pot"
 [[object]]          # three-shade pendant over the corridor's west end (cam4, top)
 kind = "pendant"

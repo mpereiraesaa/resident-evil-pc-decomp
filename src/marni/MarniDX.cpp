@@ -141,7 +141,16 @@ struct VS_INPUT { float3 pos:POSITION; float2 uv:TEXCOORD0; float2 tile:TEXCOORD
 MESH_OUT main(VS_INPUT i)
 {
     MESH_OUT o;
-    float3 d = i.pos - g_From.xyz;
+    // Wind: gusts travel over the room, a slow sway and a quick flutter in them.
+    // Only leaf cards (metallic < 0) carry a reach in their tile coordinates.
+    float3 at = i.pos;
+    float t = g_Surface.w, reach = i.tile.x * step(g_Surface.y, -.5f);
+    float phase = dot(at, float3(.0011f, .0007f, .0013f));
+    float gust = .5f + .3f * sin(t * .43f - at.x * .00016f - at.z * .00011f) + .2f * sin(t * .97f - at.x * .00031f);
+    float sway = sin(t * 1.35f + phase) + .35f * sin(t * 3.1f + phase * 2.7f);
+    float flutter = .16f * sin(t * 7.3f + dot(at, float3(.011f, .017f, .009f)));
+    at += reach * gust * float3(.8f * sway + flutter + .5f, .22f * sin(t * 1.9f + phase * 1.6f) + flutter, .5f * sway - flutter);
+    float3 d = at - g_From.xyz;
     float vx = dot(d, g_Right.xyz);
     float vy = dot(d, g_Down.xyz);
     float vz = dot(d, g_Forward.xyz);
@@ -156,7 +165,7 @@ MESH_OUT main(VS_INPUT i)
     o.col = i.col;
     o.view = float3(vx * g_Proj.x, vy * g_Proj.x, vz);
     o.density = i.density;
-    o.world = i.pos; o.normalAO=float4(i.normal,i.ao); o.emission=i.emission;
+    o.world = at; o.normalAO=float4(i.normal,i.ao); o.emission=i.emission;
     return o;
 }
 )";
@@ -176,7 +185,7 @@ PS_OUTPUT main(MESH_OUT i)
     PS_OUTPUT o;
     o.depth = saturate(i.view.z * g_Center.z + g_Center.w);
     float leaf = step(g_Surface.y, -.5f);              // a cut-out leaf card
-    float cover = g_Texture.Sample(g_Sampler, i.tex).a;
+    float cover = g_Texture.Sample(g_Sampler, i.tex).a * saturate((i.view.z - 250.0f) / 500.0f);   // none against the lens
     float edge = saturate((cover - .5f) / max(fwidth(cover), .001f) + .5f);
     o.depth = lerp(o.depth, 1.0f, leaf * step(cover, .5f));
     if(g_Draw.w>.5){o.color=float4(o.depth,0,0,1);return o;}
@@ -3123,7 +3132,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
             p->context->OMSetDepthStencilState(p->depthEnabled,0);
             bool leaves=false;
             for(int d=0;d<drawCount;++d){const auto& draw=draws[d];if(!draw.depthWrite || (draw.blend!=MARNI_BLEND_DISABLE && !MarniMeshIsCutout(draw)))continue;
-                const float leafCb[8]={0,0,view.shade,1,0,MarniMeshIsCutout(draw)?-1.0f:0.0f,0,0};
+                const float leafCb[8]={0,0,view.shade,1,0,MarniMeshIsCutout(draw)?-1.0f:0.0f,0,p->modernFrame.env[3]};
                 if(MarniMeshIsCutout(draw)!=leaves && SUCCEEDED(p->context->Map(p->meshDrawCB,0,D3D11_MAP_WRITE_DISCARD,0,&m))){
                     memcpy(m.pData,leafCb,sizeof(leafCb));p->context->Unmap(p->meshDrawCB,0);leaves=!leaves;}
                 if(leaves){
@@ -3145,7 +3154,7 @@ bool MarniDX::DrawMesh(int vertices, int indices, const MarniMeshView& view,
     for (int d = 0; d < drawCount; ++d) {
         const MarniMeshDraw& draw = draws[d];
         if (draw.count == 0) continue;
-        const float drawCb[8] = { (float)draw.shading, (float)draw.uvSet, view.shade, occlusion?-1.0f:0.0f,draw.surface[0],draw.surface[1],draw.surface[2],draw.surface[3] };
+        const float drawCb[8] = { (float)draw.shading, (float)draw.uvSet, view.shade, occlusion?-1.0f:0.0f,draw.surface[0],draw.surface[1],draw.surface[2],MarniMeshIsCutout(draw)?p->modernFrame.env[3]:draw.surface[3] };   // leaves: the time, for the wind
         if (FAILED(p->context->Map(p->meshDrawCB, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) continue;
         memcpy(m.pData, drawCb, sizeof(drawCb));
         p->context->Unmap(p->meshDrawCB, 0);

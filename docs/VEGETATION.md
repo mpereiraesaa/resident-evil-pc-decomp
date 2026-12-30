@@ -8,8 +8,9 @@ court, `room3d/readings/ROOM3050.toml`.
 ## Pictures
 
 `tools/foliage_cards.py SOURCES` arranges photographed leaves (ambientCG, CC0)
-into five sheets in `assets/room3d-textures`: `foliage-branch`, `-hedge`, `-ivy`,
-`-grass` (2 x 2 cards each) and `-litter` (tiles). Pictures named `foliage-*` are
+into sheets in `assets/room3d-textures`: `foliage-branch`, `-hedge`, `-ivy`,
+`-grass`, `-shrub`, `-strap` (2 x 2 cards each), `-vine` (four trails side by side)
+and `-litter` (tiles). `--only NAME` makes one of them. Pictures named `foliage-*` are
 the only ones the library keeps an alpha for. The packer scales the alpha of each
 mip so the same share of it passes the cut; otherwise trees thin out with
 distance.
@@ -22,10 +23,16 @@ Materials are `foliage.NAME`, each with an `[[exemplar]]` naming its sheet
 
 | Object | Main settings |
 |---|---|
-| `kind = "tree", style = "cards"` | `at`, `base`, `height`, `spread`, `clear` (bare share of the trunk) |
+| `kind = "tree", style = "cards"` | `at`, `base`, `height`, `spread`, `clear` (bare share of the trunk), `crown = "round"` (broadleaf; default hanging) |
+| `kind = "planting"` | `box`, `base`, `spacing`, `height`, `spread`: a bed of clumps |
+| `kind = "plant"` | `style`: `ivy` (`points`, `normal`, `leaf_length`), `sword` (a clump), `leafy` or `sapling` (in a pot) |
 | `kind = "hedge"` | `start`, `end` along a wall, `bottom`, `top`, `size`, `flip` (other side), `hang` (ivy) |
 | `kind = "grass"` | `box`, `spacing`, `height`, `clear` (share left bare) |
 | `kind = "litter"` | `box`, `tile` |
+
+A `planting` or `plant` in any other material is still modelled leaf by leaf.
+Cards that would stand before one of the room's original cameras are left out,
+because cutscenes use those cameras.
 
 Lower the shell's `ceiling` under the treetops, so they stand against the sky.
 
@@ -43,7 +50,12 @@ The material name decides (`foliageKind`, `src/marni/ModernLightingBake.h`):
 - **Light:** it wraps round leaves and a little shines through them
   (`ModernLightingShader.h`, `leaf`).
 - **Shadows** are baked, so one of a card's two triangles casts; grass and litter
-  cast none. Nothing sways.
+  cast none, nor do beds, pots and vines.
+- **Wind:** the vertex shader moves the cards: gusts travel over the room, with a
+  slow sway and a quick flutter. `foliageSway` sets how far each corner goes by
+  its material and its height in the picture, so roots stay put. Plants indoors
+  have `still` in their name (`foliage.still-strap`) and do not move. The clock
+  is the game's, so it stops with the menus.
 - The camera and other rays pass through leaves.
 
 After changing a shader run `tools/build_modern_lighting_shaders.py`.

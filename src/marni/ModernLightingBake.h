@@ -15,10 +15,28 @@
 
 namespace ModernLight {
 // Leaf cards, by material name: pictures of branches cut out by their alpha.
-enum Foliage { NotFoliage=0, FoliageCrown=1, FoliageGround=2 };
+// A crown is shaded as one mass, what grows in beds and pots from above, and a
+// trail as the wall it hangs on.
+enum Foliage { NotFoliage=0, FoliageCrown=1, FoliageGround=2, FoliageTrail=3 };
 inline Foliage foliageKind(const char* material){
     if(strncmp(material,"foliage",7)!=0)return NotFoliage;
-    return strstr(material,"grass") || strstr(material,"litter")?FoliageGround:FoliageCrown;
+    if(strstr(material,"vine"))return FoliageTrail;
+    for(const char* low:{"grass","litter","shrub","strap"})if(strstr(material,low))return FoliageGround;
+    return FoliageCrown;
+}
+// How far, in room units, the wind moves a corner of a card: nothing at the root
+// of the plant, most at its tip. `v` is the corner's place in the 2 x 2 sheet
+// and `middle` that of its triangle. "still" in the name: a plant indoors.
+inline float foliageSway(const char* material,float v,float middle){
+    if(foliageKind(material)==NotFoliage || strstr(material,"still") || strstr(material,"litter"))return 0;
+    if(strstr(material,"vine"))return 12;                       // held by its wall
+    if(strstr(material,"hedge"))return 16;
+    if(strstr(material,"crown"))return 45;
+    float up=v*2-std::floor(middle*2);up=up<0?0.0f:up>1?1.0f:up;  // 1 at the picture's top
+    if(strstr(material,"grass"))return 75*up*std::sqrt(up);
+    if(strstr(material,"shrub") || strstr(material,"strap"))return 40*up*std::sqrt(up);
+    const float down=1-up;                                      // it hangs from its top
+    return (strstr(material,"ivy")?45:110)*down*std::sqrt(down);
 }
 struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; bool shell=false; Foliage foliage=NotFoliage; };
 struct BakeCorner { V normal; float ao=1; };
@@ -45,8 +63,8 @@ inline void dropLampBodies(BakeInput& input){
         }
     }
 }
-// A card is mostly holes, so only one of its two triangles casts, and what
-// lies on the ground casts nothing.
+// A card is mostly holes, so only one of its two triangles casts, and only in
+// crowns: low plants and trails lie too close to what they would darken.
 inline void thinFoliageCasters(BakeInput& input){
     size_t card=0;
     for(auto& t:input.triangles)if(t.foliage!=NotFoliage && t.caster)t.caster=t.foliage==FoliageCrown && (card++&1)==0;
@@ -201,7 +219,11 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     for(const auto& t:input.triangles){
         if((index++%256)==0 && cancelled())return false;
         if(t.foliage!=NotFoliage){
-            for(V p:t.p){cornerSample.push_back(NoSample);result.corners.push_back(foliage.at(p,t.foliage));}
+            const V plane=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();
+            for(V p:t.p){
+                cornerSample.push_back(NoSample);
+                result.corners.push_back(t.foliage==FoliageTrail && plane.length()>.5f?BakeCorner{plane,.9f}:foliage.at(p,t.foliage));
+            }
             continue;
         }
         const V face=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();

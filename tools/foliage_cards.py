@@ -4,16 +4,19 @@
     foliage_cards.py SOURCES [--out assets/room3d-textures]
 
 SOURCES holds one folder per set from ambientCG (CC0, https://ambientcg.com),
-each the unpacked "1K-JPG" download: Foliage001, LeafSet014, LeafSet017,
-LeafSet022, LeafSet024, LeafSet030. The pictures are written with
+each the unpacked "1K-JPG" download: Foliage001, Foliage008, LeafSet005, LeafSet014, LeafSet017,
+LeafSet022, LeafSet023, LeafSet024, LeafSet030. The pictures are written with
 alpha, in the library's format; every one is a sheet of 2 x 2 cards except the
-litter, which tiles.
+litter, which tiles, and the vines.
 
     foliage-branch   hanging sprays of long leaves, the stem at the top
     foliage-hedge    dense clumps, no visible stem
     foliage-ivy      ivy trails, the root at the top
     foliage-grass    tufts, rooted at the bottom edge
     foliage-litter   fallen leaves seen from above, sparse
+    foliage-vine     four thin trails side by side, repeating downwards
+    foliage-strap    fans of long arching leaves, rooted at the bottom edge
+    foliage-shrub    leafy stems, rooted at the bottom edge
 """
 import argparse
 import math
@@ -183,6 +186,67 @@ def tuft(rng, blades):
     return sheet
 
 
+def vines(rng, leaves):
+    """Four thin trails side by side with their leaves apart, each wrapping
+    from the bottom to the top, for walls that show between them."""
+    sheet = Image.new("RGBA", (2 * CELL, 2 * CELL))
+    side, column = 2 * CELL, CELL // 2
+    for c in range(4):
+        ways = rng.uniform(0, 6.3, 3)
+
+        def x_of(y, c=c, ways=ways):
+            t = y / side * 2 * math.pi
+            return (c + .5) * column + column * (.1 * math.sin(t + ways[0]) + .06 * math.sin(2 * t + ways[1]))
+        for level, every, reach in ((.45, 47, 58), (.75, 43, 50), (1., 52, 40)):
+            if level == .75:
+                line = [np.array([x_of(y), y]) for y in range(0, side + 1, 16)]
+                for a, b in zip(line, line[1:]):
+                    twig(sheet, [a, b], 9)
+            for i, y in enumerate(np.arange(0, side, every)):
+                angle = (90 + (62 if i % 2 else -62)) + rng.uniform(-34, 34)
+                at = (x_of(y) + rng.uniform(-reach, reach) * .4, y)
+                leaf = tone(leaves[rng.integers(len(leaves))], level * rng.uniform(.75, 1.1), (rng.uniform(.85, 1.05), 1, .9), .1)
+                length = CELL * rng.uniform(.10, .155)
+                for dy in (-side, 0, side):
+                    if -300 < y + dy < side + 300:
+                        stamp(sheet, leaf, (at[0], y + dy), angle, length, rng.uniform(.55, .7) if dy == 0 else .62)
+    return sheet
+
+
+def strap(rng, blades):
+    """A fan of long arching leaves from the bottom edge, for potted plants."""
+    sheet = Image.new("RGBA", (CELL, CELL))
+    for level, count in ((.45, 9), (.72, 8), (1., 7)):
+        for i in range(count):
+            u = (i + rng.uniform(.1, .9)) / count * 2 - 1
+            shade = tone(blades[rng.integers(len(blades))], level * rng.uniform(.8, 1.1), (.95, 1, .8), .12)
+            stamp(sheet, shade, (CELL * (.5 + .05 * u), CELL - 4), -90 + 58 * u + rng.uniform(-6, 6),
+                  CELL * rng.uniform(.62, .93) * (1 - .3 * abs(u)), rng.uniform(1.15, 1.6))
+    return sheet
+
+
+def shrub(rng, leaves):
+    """Leafy stems growing up from the bottom edge, for beds."""
+    sheet = Image.new("RGBA", (CELL, CELL))
+    stems = []
+    for i in range(7):
+        u = i / 3 - 1
+        stems.append(curve((CELL * (.5 + .1 * u), CELL - 2), -90 + 34 * u + rng.uniform(-6, 6),
+                           CELL * rng.uniform(.6, .8) * (1 - .22 * abs(u)), rng.uniform(4, 26) * u))
+    for level, share in ((.4, .95), (.7, .85), (1., .65)):
+        for points in stems:
+            twig(sheet, points, 9)
+            for i in range(2, 17):
+                for sign in (-1, 1):
+                    if rng.random() > share:
+                        continue
+                    along = points[i] - points[i - 1]
+                    angle = math.degrees(math.atan2(along[1], along[0])) + sign * rng.uniform(28, 74)
+                    leaf = tone(leaves[rng.integers(len(leaves))], level * rng.uniform(.75, 1.1), (.92, 1, .85), .1)
+                    stamp(sheet, leaf, points[i], angle, CELL * rng.uniform(.12, .19), rng.uniform(.6, .85))
+    return sheet
+
+
 def litter(rng, leaves):
     """Fallen leaves on nothing, wrapping at the edges."""
     side = 2 * CELL
@@ -217,6 +281,9 @@ GRADES = {
     "foliage-ivy": (.12, (.72, .92, .66)),
     "foliage-grass": (.35, (1., .98, .8)),
     "foliage-litter": (.3, (.95, .9, .8)),
+    "foliage-vine": (.58, (.86, .95, .76)),
+    "foliage-strap": (.3, (.92, 1., .8)),
+    "foliage-shrub": (.4, (.88, 1., .84)),
 }
 
 
@@ -245,7 +312,8 @@ def finish(image, side=1024):
     return bleed(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA"))
 
 
-PICTURES = ("foliage-branch", "foliage-hedge", "foliage-ivy", "foliage-grass", "foliage-litter")
+PICTURES = ("foliage-branch", "foliage-hedge", "foliage-ivy", "foliage-grass", "foliage-litter",
+            "foliage-vine", "foliage-strap", "foliage-shrub")
 
 
 def make(name, s, out):
@@ -262,6 +330,14 @@ def make(name, s, out):
     elif name == "foliage-grass":
         blades = pieces(s / "Foliage001")
         image = sheet_of([tuft(r, blades) for _ in range(4)])
+    elif name == "foliage-vine":
+        image = vines(r, pieces(s / "LeafSet023") + pieces(s / "LeafSet024"))
+    elif name == "foliage-strap":
+        straps = [leaf.rotate(90, expand=True) for leaf in pieces(s / "Foliage008")]      # photographed lying, pale foot left
+        image = sheet_of([strap(r, straps) for _ in range(4)])
+    elif name == "foliage-shrub":
+        leaves = pieces(s / "LeafSet022") + pieces(s / "LeafSet005")[1:]
+        image = sheet_of([shrub(r, leaves) for _ in range(4)])
     else:
         image = litter(r, [leaf.rotate(90, expand=True) for leaf in pieces(s / "LeafSet030")])
     image = grade(finish(image), *GRADES[name])
@@ -273,11 +349,12 @@ def make(name, s, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sources", type=Path)
+    parser.add_argument("--only", nargs="*", default=PICTURES, choices=PICTURES)
     parser.add_argument("--out", type=Path, default=texture_library.texture_library())
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(3) as pool:
-        for line in pool.map(make, PICTURES, [args.sources] * len(PICTURES), [args.out] * len(PICTURES)):
+        for line in pool.map(make, args.only, [args.sources] * len(args.only), [args.out] * len(args.only)):
             print(line)
 
 

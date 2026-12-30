@@ -27,6 +27,7 @@ trim = "wood"
 cell = 800
 
 [materials]
+"wood.bark" = [0.30, 0.28, 0.24]
 plaster = { color = [0.72, 0.72, 0.66], stains = 0.3 }
 forest = { color = [0.17, 0.25, 0.13] }
 planks = [0.36, 0.22, 0.13]
@@ -186,15 +187,10 @@ style = "sapling"
 at = [23900, 28750]
 height = 3600
 spread = 1200
-spread_z = 270  # keep the north leaves inside the wall
-leaf_scale = 1.5
-leaf_count = 22
-leaf_upright = 0.85  # expose the sapling's leaves to the room 1 camera
 pot_radius = 320
 pot_height = 600
 pot = "rust"
-bark = "wood"
-material = "hedge"
+material = "foliage.shrub"
 [[object]]          # round table by the west wall (block 7: its circle less the player's radius)
 kind = "table_round"
 at = [18950, 24183]
@@ -226,30 +222,24 @@ style = "ivy"
 points = [[22064, -5150, 23022], [22064, -4050, 22980], [22064, -2900, 23040], [22064, -1700, 23010], [22064, -450, 23050]]
 normal = [-1, 0, 0]
 offsets = [[0, 0, 0], [-35, 0, -45], [-55, 0, 55]]
-spacing = 70
-leaf_length = 130
-leaf_shape = "ovate"
-material = "hedge"
+leaf_length = 123
+material = "foliage.vine"
 [[object]]
 kind = "plant"
 style = "ivy"
 points = [[22284, -5150, 22802], [22240, -3950, 22802], [22320, -2700, 22802], [22265, -1500, 22802], [22300, -450, 22802]]
 normal = [0, 0, -1]
 offsets = [[0, 0, 0], [-55, 0, -40], [55, 0, -55]]
-spacing = 70
-leaf_length = 130
-leaf_shape = "ovate"
-material = "hedge"
+leaf_length = 123
+material = "foliage.vine"
 [[object]]
 kind = "plant"
 style = "ivy"
 points = [[18600, -1060, 23150], [19500, -1060, 23150], [20500, -1060, 23150], [21500, -1060, 23150], [22150, -1060, 23150]]
 normal = [0, -1, 0]
 offsets = [[0, 0, 0], [0, 70, -75], [0, 35, 85]]
-spacing = 90
-leaf_length = 200
-leaf_shape = "ovate"
-material = "hedge"
+leaf_length = 190
+material = "foliage.vine"
 
 [[object]]          # fallen cane chair, camera 1; appended to keep earlier object IDs
 kind = "chair"
@@ -274,6 +264,43 @@ reach = 7000
 
 # Source-matched 4K library surfaces. The plaster is the cool streaked white
 # of cameras 1/2; the dark joined deck boards are visible in every camera.
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.tree"
+texture = "foliage-branch"
+tile = 1
+gain = 0.7
+[[exemplar]]
+material = "foliage.hedge"
+texture = "foliage-hedge"
+tile = 1
+gain = 0.48
+[[exemplar]]
+material = "foliage.grass"
+texture = "foliage-grass"
+tile = 1
+gain = 0.7
+[[exemplar]]
+material = "foliage.litter"
+texture = "foliage-litter"
+tile = 1
+gain = 0.5
+[[exemplar]]
+material = "foliage.vine"
+texture = "foliage-vine"
+tile = 1
+gain = 0.55
+[[exemplar]]
+material = "foliage.shrub"
+texture = "foliage-shrub"
+tile = 1
+gain = 0.75
+[[exemplar]]
+material = "wood.bark"
+texture = "courtyard-bark"
+tile = 900
+gain = 0.6
+contrast = 0.4
 [[exemplar]]
 material = "plaster"
 texture = "stained-grey-plaster"
@@ -366,3 +393,167 @@ texture = "r70c0-rust"
 tile = 1400
 side = 700
 gain = 0.8
+
+# ---- plants made of leaf cards
+[[object]]          # the nearest trees of the wood round the garden
+kind = "tree"
+style = "cards"
+at = [12946, 13671]
+base = 900
+height = 8259
+radius = 151
+lean = [0.91, -0.86]
+tilt = 2
+spread = 2256
+clear = 0.33
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [15827, 13615]
+base = 900
+height = 9342
+radius = 205
+lean = [0.84, 0.03]
+tilt = 2
+spread = 2276
+clear = 0.35
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [18628, 13816]
+base = 900
+height = 8887
+radius = 167
+lean = [0.62, -0.57]
+tilt = 2
+spread = 1976
+clear = 0.34
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [21116, 13485]
+base = 900
+height = 8839
+radius = 194
+lean = [0.93, 0.72]
+tilt = 2
+spread = 2067
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [23902, 13525]
+base = 900
+height = 9005
+radius = 151
+lean = [0.13, 0.88]
+tilt = 2
+spread = 2107
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [12844, 16529]
+base = 900
+height = 8769
+radius = 193
+lean = [0.02, 0.6]
+tilt = 2
+spread = 2291
+clear = 0.32
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [12951, 19263]
+base = 900
+height = 8230
+radius = 195
+lean = [-0.26, 0.16]
+tilt = 2
+spread = 2241
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [12769, 21785]
+base = 900
+height = 8442
+radius = 163
+lean = [-0.74, 0.22]
+tilt = 2
+spread = 1969
+clear = 0.34
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]          # undergrowth at the edge of the wood
+kind = "hedge"
+start = [12050, 12960]
+end = [24850, 12960]
+bottom = 900
+top = -1500
+size = 1300
+every = 520
+depth = 700
+flip = false
+material = "foliage.hedge"
+[[object]]
+kind = "hedge"
+start = [12050, 13000]
+end = [12050, 22900]
+bottom = 900
+top = -1500
+size = 1300
+every = 520
+depth = 700
+flip = true
+material = "foliage.hedge"
+[[object]]
+kind = "grass"
+box = [12900, 13900, 24700, 17100]
+base = 900
+spacing = 620
+height = 560
+material = "foliage.grass"
+[[object]]
+kind = "litter"
+box = [12900, 13900, 24700, 17100]
+base = 900
+lift = 9
+tile = 2600
+material = "foliage.litter"
+[[object]]
+kind = "grass"
+box = [13000, 17400, 22100, 22900]
+base = 900
+spacing = 620
+height = 560
+material = "foliage.grass"
+[[object]]
+kind = "litter"
+box = [13000, 17400, 22100, 22900]
+base = 900
+lift = 9
+tile = 2600
+material = "foliage.litter"

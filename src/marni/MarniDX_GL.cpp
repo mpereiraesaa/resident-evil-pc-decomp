@@ -1587,13 +1587,23 @@ static bool EnsureRoomPipeline(MarniDX::Impl* p) {
  layout(location=0)in vec3 position;layout(location=1)in vec2 uv;layout(location=2)in vec2 tile;
  layout(location=3)in vec2 grain;layout(location=4)in vec4 color;layout(location=5)in vec3 normal;
  layout(location=6)in float ao;layout(location=7)in float emission;layout(location=8)in float density;
- uniform mat4 presentation;uniform vec4 eye,right,down,forward,projection,center,draw;
+ uniform mat4 presentation;uniform vec4 eye,right,down,forward,projection,center,draw,surface;
  out vec2 vUV;out vec4 vColor;out vec3 vView,vWorld,vNormal;out float vAO,vEmission,vDensity;
- void main(){vec3 d=position-eye.xyz;vec3 v=vec3(dot(d,right.xyz),dot(d,down.xyz),dot(d,forward.xyz));
+ void main(){
+ // Wind: gusts travel over the room, a slow sway and a quick flutter in them.
+ // Only leaf cards (metallic < 0) carry a reach in their tile coordinates.
+ vec3 at = position;
+ float now = surface.w, reach = tile.x * step(surface.y, -.5);
+ float phase = dot(at, vec3(.0011, .0007, .0013));
+ float gust = .5 + .3 * sin(now * .43 - at.x * .00016 - at.z * .00011) + .2 * sin(now * .97 - at.x * .00031);
+ float sway = sin(now * 1.35 + phase) + .35 * sin(now * 3.1 + phase * 2.7);
+ float flutter = .16 * sin(now * 7.3 + dot(at, vec3(.011, .017, .009)));
+ at += reach * gust * vec3(.8 * sway + flutter + .5, .22 * sin(now * 1.9 + phase * 1.6) + flutter, .5 * sway - flutter);
+ vec3 d=at-eye.xyz;vec3 v=vec3(dot(d,right.xyz),dot(d,down.xyz),dot(d,forward.xyz));
  vec2 screen=center.xy*v.z+v.xy*projection.x*projection.yz;
  vec4 p=presentation*vec4(screen,0,v.z);gl_Position=vec4(p.xy,(v.z-projection.w)*2.0-v.z,v.z);
  float w0=clamp(1.0-draw.y,0,1),w2=clamp(draw.y-1.0,0,1);vec2 t=uv*w0+tile*(1.0-w0-w2)+grain*w2;
- vUV=vec2(t.x,1.0-t.y);vColor=color;vView=vec3(v.xy*projection.x,v.z);vWorld=position;vNormal=normal;vAO=ao;vEmission=emission;vDensity=density;
+ vUV=vec2(t.x,1.0-t.y);vColor=color;vView=vec3(v.xy*projection.x,v.z);vWorld=at;vNormal=normal;vAO=ao;vEmission=emission;vDensity=density;
  })";
  std::string fs=std::string("#version 330 core\n")+ModernLightingShader(true,true)+R"(
 F3 mlBump(F3 p,F3 n,float height){
@@ -1605,7 +1615,7 @@ F3 mlBump(F3 p,F3 n,float height){
  uniform sampler2D image,roomOcclusion;uniform vec4 eye,projection,center,draw,surface;
  in vec2 vUV;in vec4 vColor;in vec3 vView,vWorld,vNormal;in float vAO,vEmission,vDensity;out vec4 outputColor;
  void main(){gl_FragDepth=clamp(vView.z*center.z+center.w,0,1);
- float leaf=step(surface.y,-.5);float cover=texture(image,vUV).a;
+ float leaf=step(surface.y,-.5);float cover=texture(image,vUV).a*clamp((vView.z-250.0)/500.0,0,1);   // none against the lens
  float edge=clamp((cover-.5)/max(fwidth(cover),.001)+.5,0,1);
  gl_FragDepth=mix(gl_FragDepth,1.0,leaf*step(cover,.5));
  if(draw.w>.5){outputColor=vec4(gl_FragDepth,0,0,1);return;}
@@ -1682,7 +1692,7 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
   glDisable(GL_SCISSOR_TEST);const float clear[4]={1,0,0,1};glClearBufferfv(GL_COLOR,0,clear);glClear(GL_DEPTH_BUFFER_BIT);if(scissor)glEnable(GL_SCISSOR_TEST);
   ApplyBlend(MARNI_BLEND_DISABLE);vec("draw",0,0,v.shade,1);
   for(int i=0;i<count;++i){const auto&d=draws[i];if(!d.depthWrite || (d.blend!=MARNI_BLEND_DISABLE && !MarniMeshIsCutout(d)))continue;
-   const bool leaves=MarniMeshIsCutout(d);vec("surface",0,leaves?-1.0f:0.0f,0,0);
+   const bool leaves=MarniMeshIsCutout(d);vec("surface",0,leaves?-1.0f:0.0f,0,p->modernFrame.env[3]);
    if(leaves){MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
     glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->slots[h].tex);ApplySampler(d.sampler,p->slots[h].mipmapped);}
    if(d.cullBack){glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
@@ -1691,7 +1701,7 @@ bool MarniDX::DrawMesh(int vertices,int indices,const MarniMeshView& v,const Mar
   glBindFramebuffer(GL_FRAMEBUFFER,(GLuint)previous);glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,p->roomOcclusion);glActiveTexture(GL_TEXTURE0);
   if(!p->roomOcclusionReported){dbg_printf("[modern-room] opaque depth prepass %dx%d\n",p->width,p->height);p->roomOcclusionReported=true;}
  }
- for(int i=0;i<count;++i){const auto&d=draws[i];vec("draw",(float)d.shading,(float)d.uvSet,v.shade,occlusion?-1.0f:0.0f);vec("surface",d.surface[0],d.surface[1],d.surface[2],d.surface[3]);MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
+ for(int i=0;i<count;++i){const auto&d=draws[i];vec("draw",(float)d.shading,(float)d.uvSet,v.shade,occlusion?-1.0f:0.0f);vec("surface",d.surface[0],d.surface[1],d.surface[2],MarniMeshIsCutout(d)?p->modernFrame.env[3]:d.surface[3]);MarniHandle h=d.tex>0&&d.tex<MARNI_MAX_TEXTURES?d.tex:p->whiteHandle;
  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,p->slots[h].tex);ApplySampler(d.sampler,p->slots[h].mipmapped);ApplyBlend(d.blend);
  glDepthMask(d.depthWrite?GL_TRUE:GL_FALSE);if(d.cullBack){glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
  glDrawElements(GL_TRIANGLES,(GLsizei)d.count,GL_UNSIGNED_INT,(void*)(uintptr_t)(d.first*sizeof(unsigned int)));

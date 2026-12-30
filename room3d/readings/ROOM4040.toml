@@ -22,6 +22,12 @@ static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.still-strap"
+texture = "foliage-strap"
+tile = 1
+gain = 0.75
 [[exemplar]]        # walls: weathered dark vertical boards (cams 0-5)
 material = "planks.wall"
 texture = "gh-wall"
@@ -107,11 +113,6 @@ material = "hedge.felt"
 texture = "gh-pool-felt"
 tile = 1500
 gain = 0.6
-[[exemplar]]        # the potted plant's leaves (cam 1)
-material = "hedge"
-texture = "leaf-green-veined"
-tile = 800
-gain = 0.8
 [[exemplar]]        # the plant pot
 material = "porcelain"
 texture = "gh-enamel"
@@ -149,7 +150,6 @@ wood = [0.32, 0.20, 0.11]
 "door.red" = [0.46, 0.10, 0.10]
 linen = [0.80, 0.80, 0.76]
 velvet = [0.40, 0.14, 0.12]
-hedge = [0.10, 0.22, 0.10]
 "hedge.felt" = [0.06, 0.20, 0.12]
 "velvet.dart" = [0.50, 0.46, 0.40]
 porcelain = [0.62, 0.62, 0.60]
@@ -442,8 +442,7 @@ segments = 16
 [[object]]
 kind = "plant"
 style = "sword"     # cam 1: long narrow leaves from a pot (a dracaena)
-material = "hedge"
-leaves = 9
+material = "foliage.still-strap"
 at = [6830, 2610]
 base = -600         # the leaves rise from the pot's top
 height = 1300
@@ -856,4 +855,3 @@ at = [5600, -4700, 24000]
 color = [1.0, 0.92, 0.75]
 strength = 0.35
 reach = 7000
-

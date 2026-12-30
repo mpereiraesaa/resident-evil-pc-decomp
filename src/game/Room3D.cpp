@@ -1512,6 +1512,13 @@ float ContactShade(float ao, float emission)
     return powf(1.0f - amount * (1.0f - ao), 1.0f / 2.2f);
 }
 
+// The wind's reach at a corner travels in the tile coordinates, which leaf cards
+// do not use (the mesh vertex shader reads it for cut-out draws only).
+float CardSway(const Triangle& t, const Material& m, int k)
+{
+    return ModernLight::foliageSway(m.name, t.v[k].v, (t.v[0].v + t.v[1].v + t.v[2].v) / 3.0f);
+}
+
 // The modern lit path's vertex array (flat normals; the static bake adds its
 // normals and occlusion later), as UploadMeshVertices builds it. Pure.
 void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<Material>& materials,
@@ -1534,7 +1541,7 @@ void BuildLitVertices(const std::vector<Triangle>& triangles, const std::vector<
             const float nz = bake ? bake->corners[i * 3 + k].normal.z : n[2];
             const float ao = bake ? bake->corners[i * 3 + k].ao : 1.0f;
             const float shade = ContactShade(ao, m.surface[3]);
-            (*out)[i * 3 + k] = { v.x, v.y, v.z, v.u, v.v, v.tu, v.tv, v.du, v.dv,
+            (*out)[i * 3 + k] = { v.x, v.y, v.z, v.u, v.v, m.surface[1] < 0.0f ? CardSway(t, m, k) : v.tu, v.tv, v.du, v.dv,
                                   (m.diffuseMap[0] ? 1.0f : m.r) * shade, (m.diffuseMap[0] ? 1.0f : m.g) * shade,
                                   (m.diffuseMap[0] ? 1.0f : m.b) * shade,
                                   v.a * m.opacity, nx, ny, nz, ao, m.surface[3], v.density };
@@ -3104,7 +3111,7 @@ bool UploadMeshVertices(bool lit)
             const float r=lit?(m.diffuseMap[0]?1:m.r)*shade:v.r;
             const float g=lit?(m.diffuseMap[0]?1:m.g)*shade:v.g;
             const float blue=lit?(m.diffuseMap[0]?1:m.b)*shade:v.b;
-            vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,v.tu,v.tv,v.du,v.dv,r,g,blue,v.a*m.opacity,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
+            vertices[i*3+k]={v.x,v.y,v.z,v.u,v.v,m.surface[1]<0?CardSway(t,m,k):v.tu,v.tv,v.du,v.dv,r,g,blue,v.a*m.opacity,n.x,n.y,n.z,ao,lit?m.surface[3]:0,v.density};
         }
     }
     MarniHandle atlas=0;
@@ -3191,7 +3198,9 @@ bool BuildMeshView(int key, MeshView* view)
             continue; // No opaque, projected-background or detail overlay for glass.
         }
         if (material.surface[1] < 0.0f) {
-            // Leaf cards write their own cut-out depth (MarniMeshIsCutout).
+            // Leaf cards write their own cut-out depth (MarniMeshIsCutout). The
+            // original pictures already show their plants.
+            if (fixedBackground != MARNI_NULL_HANDLE) continue;
             add(7, i, material.texture, material.sampler, MARNI_BLEND_ALPHA, MARNI_MESH_TINTED, 0, false);
             continue;
         }

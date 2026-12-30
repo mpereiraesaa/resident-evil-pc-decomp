@@ -28,6 +28,17 @@ def _unit(v):
     return v / max(np.linalg.norm(v), 1e-9)
 
 
+def _before_a_camera(mesh, middle):
+    """Whether a card would stand in the view of one of the room's original
+    cameras, which cutscenes still use (`mesh.foliage_cameras`: origin, axis)."""
+    for origin, axis in getattr(mesh, "foliage_cameras", ()):
+        way = middle - origin
+        far = np.linalg.norm(way)
+        if far < 1300 or (far < 3400 and way @ axis > far * .9):
+            return True
+    return False
+
+
 def card(mesh, material, rib, side, width, cell, upside=False):
     """A card along `rib` (its points from the picture's top to its bottom),
     `width` across along `side`, showing one of the sheet's four pictures.
@@ -35,6 +46,8 @@ def card(mesh, material, rib, side, width, cell, upside=False):
     u0, top = (cell % 2) * .5, 1 - (cell // 2) * .5
     rib = [np.asarray(p, float) for p in rib]
     half = np.asarray(side, float) * width / 2
+    if _before_a_camera(mesh, (rib[0] + rib[-1]) / 2):
+        return
     for i in range(len(rib) - 1):
         a, b = (k / (len(rib) - 1) for k in (i, i + 1))
         if upside:
@@ -72,13 +85,17 @@ def tree(mesh, o, floor, use):
         return np.array([at[0] + lean[0] * tilt * rise + bow, base - rise, at[1] + lean[1] * tilt * rise + bow * .6])
     stops = [0, .05, .16, .3, .46, .64, .82, 1.]
     thick = [1.55, 1.08, .92, .8, .66, .48, .28, .08]
-    for i in range(len(stops) - 1):
+    round_crown = o.get("crown", "hanging") == "round"
+    for i in range(len(stops) - 1 - round_crown):                               # it ends inside a round crown
         _tapered(mesh, trunk(stops[i]), trunk(stops[i + 1]), radius * thick[i], radius * thick[i + 1], bark, segments=7)
     for i in range(5):                                                          # roots
         a = i * 1.257 + rng.uniform(-.3, .3)
         out = np.array([math.cos(a), 0, math.sin(a)])
         _tapered(mesh, trunk(.035) + out * radius * .6, trunk(0) + out * radius * rng.uniform(2.2, 3.2) - UP * 60,
                  radius * .42, radius * .12, bark, segments=5)
+    if round_crown:
+        _round_crown(mesh, leaf, bark, rng, trunk, radius, spread, clear, height, density)
+        return
     whorls = max(5, round((1 - clear) * height / 560))
     turn = rng.uniform(0, 6.3)
     for w in range(whorls):
@@ -106,6 +123,137 @@ def tree(mesh, o, floor, use):
                 drop = reach * rng.uniform(.62, .85)
                 card(mesh, leaf, [hang, hang - UP * drop * .5 + out * 40, hang - UP * drop], tangent, drop,
                      int(rng.integers(4)))
+
+
+def _round_crown(mesh, leaf, bark, rng, trunk, radius, spread, clear, height, density):
+    """A broad crown of leaf clumps on a few forking limbs (`crown = "round"`,
+    `spread` its half width), rough in outline and open underneath."""
+    from room3d_botanical import _tapered
+    middle, tall = trunk((1 + clear) / 2), (1 - clear) * height / 2
+    lobes = [(middle + np.array([0, -tall * .25, 0]), .74)]
+    for i in range(5):
+        a = i * 1.257 + rng.uniform(-.4, .4)
+        out = np.array([math.cos(a), 0, math.sin(a)])
+        lobe = middle + out * spread * rng.uniform(.42, .6) + UP * tall * rng.uniform(-.5, .45)
+        lobes.append((lobe, rng.uniform(.42, .58)))
+        _tapered(mesh, trunk(clear + (1 - clear) * rng.uniform(.02, .3)), lobe, radius * .4, radius * .1, bark, segments=5)
+    for centre, share in lobes:
+        for _ in range(max(6, round(46 * share * density * max(1, spread / 1900) ** 2))):
+            way = _unit(rng.normal(size=3))
+            at = centre + way * np.array([spread, tall * .8, spread]) * share * rng.uniform(.55, 1)
+            tip = _unit(rng.normal(size=3) * .7 + way * .5)
+            across = _unit(np.cross(tip, way) + way * rng.uniform(-.45, .45))
+            size = min(spread, 1900) * rng.uniform(.5, .74)
+            card(mesh, leaf, [at - tip * size / 2, at + tip * size / 2], across, size, int(rng.integers(4)))
+
+
+def vine(mesh, o, floor, use):
+    """`kind = "plant", style = "ivy"` in a `foliage.*vine` material: the trail
+    along `points` off a wall or ceiling (`normal` away from it), `leaf_length`
+    long leaves, once per entry of `offsets`; `from`/`to` order is downwards."""
+    if "offsets" in o:
+        for offset in o["offsets"]:
+            strand = {k: v for k, v in o.items() if k != "offsets"}
+            vine(mesh, dict(strand, points=(np.asarray(o["points"], float) + np.asarray(offset, float)).tolist()), floor, use)
+        return
+    points = np.asarray(o["points"], float)
+    if points.ndim != 2 or points.shape[1:] != (3,) or len(points) < 2 or not np.isfinite(points).all():
+        raise ValueError("a vine needs at least two finite XYZ points")
+    normal = _unit(np.asarray(o.get("normal", [1., 0., 0.]), float))
+    material, rng = use(o.get("material", "foliage.vine")), _seed(*points[0, [0, 2]], *points[-1, [0, 2]])
+    width = 4 * _positive(o.get("leaf_length", 180), "leaf_length") * rng.uniform(.85, 1.1)
+    down, column = rng.uniform(0, 1), int(rng.integers(4))
+    gone = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    if (np.diff(gone) < 2).any():
+        raise ValueError("vine points must be at least two units apart")
+    sides = []
+    for i in range(len(points)):
+        way = points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]
+        way = way - normal * (way @ normal)
+        if np.linalg.norm(way) < 1e-6:
+            raise ValueError("a vine must run along its wall, not through it")
+        # the lowest part thins out to a tip; every other point stands off the
+        # wall, so the trail has some depth from the side
+        thin = min(1., .3 + (gone[-1] - gone[i]) / (1.6 * width))
+        sides.append((points[i] + normal * (22 + 34 * (i % 2)), np.cross(_unit(way), normal) * width / 2 * thin, thin))
+    for i in range(len(points) - 1):
+        (a, half_a, thin_a), (b, half_b, thin_b) = sides[i], sides[i + 1]
+        if _before_a_camera(mesh, (a + b) / 2):
+            continue
+        va, vb = (1 - down - g / (4 * width) for g in gone[i:i + 2])
+        middle = (column + .5) / 4
+        corners = [(a - half_a, (middle - thin_a / 8, va)), (a + half_a, (middle + thin_a / 8, va)),
+                   (b + half_b, (middle + thin_b / 8, vb)), (b - half_b, (middle - thin_b / 8, vb))]
+        for trio in ((0, 1, 2), (0, 2, 3)):                                    # it twists: no flat quads
+            face = [corners[k] for k in trio]
+            if np.cross(face[1][0] - face[0][0], face[2][0] - face[0][0]) @ normal < 0:
+                face.reverse()
+            mesh.poly([tuple(p) for p, _ in face], material, authored_uvs=[uv for _, uv in face])
+
+
+def rosette(mesh, material, root, height, reach, rng, cards=6):
+    """A clump from `root`: cards leaning out all round, seen from any side."""
+    turn = rng.uniform(0, 6.3)
+    for i in range(cards):
+        a = turn + i * 2.4
+        out = np.array([math.cos(a), 0, math.sin(a)])
+        side = np.array([-out[2], 0, out[0]])
+        steep = (.25, .75, 1.15)[i % 3]                                        # upright, half open, low
+        rise, away = height * math.cos(steep * .8), reach * math.sin(steep)
+        bend = root + UP * rise * .62 + out * away * .42
+        tip = root + UP * rise * (1.02 - .3 * steep) + out * away
+        card(mesh, material, [root, bend, tip], side, 1.05 * max(height, reach) * rng.uniform(.85, 1.1),
+             int(rng.integers(4)), upside=True)
+
+
+def bed(mesh, o, floor, use):
+    """`kind = "planting"` in a `foliage.*` material: clumps over `box`, as
+    room3d_botanical.planting sets them out."""
+    x0, z0, x1, z1 = map(float, o["box"])
+    margin, spacing = float(o.get("margin", 120)), _positive(o.get("spacing", 520), "spacing")
+    x0, z0, x1, z1 = x0 + margin, z0 + margin, x1 - margin, z1 - margin
+    if x1 <= x0 or z1 <= z0:
+        raise ValueError("planting margin leaves no room in its box")
+    height, spread = _positive(o.get("height", 700), "height"), _positive(o.get("spread", 380), "spread")
+    material, rng = use(o["material"]), _seed(x0, z0, x1, z1)
+    nx, nz = max(1, round((x1 - x0) / spacing)), max(1, round((z1 - z0) / spacing))
+    for i in range(nx):
+        for j in range(nz):
+            k = rng.uniform(.75, 1.25)
+            root = np.array([x0 + (i + .5 + rng.uniform(-.35, .35)) * (x1 - x0) / nx, float(o.get("base", floor)) + 10,
+                             z0 + (j + .5 + rng.uniform(-.35, .35)) * (z1 - z0) / nz])
+            rosette(mesh, material, root, height * k, spread * k, rng, int(o.get("cards", 6)))
+
+
+def clump(mesh, o, floor, use):
+    """`style = "sword"` in a `foliage.*` material: one clump, no pot."""
+    at, rng = np.asarray(o["at"], float), _seed(*o["at"], o.get("height", 1900))
+    root = np.array([at[0], float(o.get("base", floor)) + 8, at[1]])
+    height, spread = _positive(o.get("height", 1900), "height"), _positive(o.get("spread", 500), "spread")
+    rosette(mesh, use(o["material"]), root, height, max(spread, .45 * height), rng, int(o.get("cards", 7)))
+
+
+def potted(mesh, o, floor, use):
+    """`style = "leafy"` or `"sapling"` in a `foliage.*` material: the same pot,
+    its stems carrying a clump at every fork."""
+    x, z = map(float, o["at"])
+    base, height = float(o.get("base", floor)), _positive(o.get("height", 900), "height")
+    pot_r, pot_h = _positive(o.get("pot_radius", 150), "pot_radius"), _positive(o.get("pot_height", 260), "pot_height")
+    pot, soil, stalk = use(o.get("pot", "porcelain")), use(o.get("soil", "soot")), use(o.get("stalk", "wood"))
+    material, rng = use(o["material"]), _seed(x, z, height)
+    mesh.lathe(x, z, [(pot_r * 1.25, base), (pot_r * 1.25, base - 20), (pot_r * .8, base - 25)], pot, segments=16)
+    mesh.lathe(x, z, [(pot_r * .78, base - 20), (pot_r, base - pot_h + 30), (pot_r * 1.08, base - pot_h + 20),
+                      (pot_r * 1.08, base - pot_h), (pot_r * .92, base - pot_h)], pot, segments=16)
+    mesh.cylinder(x, z, pot_r * .9, base - pot_h + 40, base - pot_h + 30, soil, segments=12)
+    stems, wide = int(o.get("stems", 3)), _positive(o.get("crown", .34 * height), "crown")
+    for s in range(stems):
+        a = s * 2 * math.pi / stems + rng.uniform(-.4, .4)
+        tall = height * (1 if s == 0 else rng.uniform(.5, .85))
+        foot = np.array([x + math.cos(a) * pot_r * .3, base - pot_h + 30, z + math.sin(a) * pot_r * .3])
+        tip = foot + np.array([math.cos(a) * tall * .08, -tall * .72, math.sin(a) * tall * .08])
+        mesh.tube(tuple(foot), tuple(tip), max(9, height * .008), stalk, segments=6)
+        rosette(mesh, material, tip, tall * .34, wide, rng)
+        rosette(mesh, material, foot + (tip - foot) * .55, tall * .26, wide * .85, rng, 4)
 
 
 def hedge(mesh, o, floor, use):
@@ -144,7 +292,8 @@ def hedge(mesh, o, floor, use):
         for i in range(max(1, round(width / step))):
             here = a + along * (i + rng.uniform(.1, .9)) * step + out * depth * rng.uniform(1.05, 1.5)
             drop = size * rng.uniform(1.2, 1.9)
-            here[1] = rng.uniform(top + (bottom - top) * .1, bottom - drop)
+            highest = top + (bottom - top) * .1
+            here[1] = rng.uniform(highest, max(highest, bottom - drop))
             card(mesh, trail, [here, here - UP * drop * .5 + out * 60, here - UP * drop], along, drop * .8, int(rng.integers(4)))
 
 

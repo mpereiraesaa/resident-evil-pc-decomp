@@ -25,6 +25,12 @@ static_paint = true
 static_gain = 1.8
 door_art = true
 door_light = 1.2
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.still-strap"
+texture = "foliage-strap"
+tile = 1
+gain = 0.75
 [[exemplar]]        # walls: navy paper, white stripe groups, torn patches (cams 0, 1)
 material = "wallpaper"
 texture = "stripe-navy-torn"
@@ -77,11 +83,6 @@ gain = 0.8
 material = "glass"
 texture = "night-glass"
 tile = 1200
-[[exemplar]]        # the plant's leaves
-material = "hedge.leaf"
-texture = "leaf-green-veined"
-tile = 400
-gain = 1.0
 [[exemplar]]        # its pot, the lamp's shade
 material = "porcelain"
 texture = "opal-glass"
@@ -134,7 +135,6 @@ velvet = [0.62, 0.20, 0.08]
 glass = [0.06, 0.14, 0.18]
 linen = [0.62, 0.58, 0.46]
 "linen.paper" = [0.80, 0.78, 0.70]
-"hedge.leaf" = [0.16, 0.30, 0.12]
 porcelain = [0.70, 0.68, 0.60]
 brass = [0.60, 0.46, 0.20]
 
@@ -299,8 +299,7 @@ height = 1500
 pot_radius = 220
 pot_height = 450
 stems = 4
-leaves = 12
-material = "hedge.leaf"
+material = "foliage.still-strap"
 pot = "porcelain"
 
 [[object]]

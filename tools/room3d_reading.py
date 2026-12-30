@@ -3081,6 +3081,11 @@ class Builder:
 
     def objects(self):
         mesh, floor = self.mesh, self.floor
+        mesh.foliage_cameras = []
+        for c in self.cameras:
+            origin = np.array(c["origin"], float)
+            way = np.array(c["target"], float) - origin
+            mesh.foliage_cameras.append((origin, way / max(np.linalg.norm(way), 1e-6)))
         for o in self.items("object"):
             kind = o["kind"]
             floor = o.get("floor", self._level_floor())    # an upper level's things stand on its floor
@@ -3868,6 +3873,13 @@ class Builder:
                 furniture.garden_gate(mesh, o, floor, self.use)
             elif kind == "tree" and o.get("style") == "cards":
                 foliage.tree(mesh, o, floor, self.use)
+            elif kind == "planting" and str(o.get("material")).startswith("foliage"):
+                foliage.bed(mesh, o, floor, self.use)
+            elif kind == "plant" and str(o.get("material")).startswith("foliage"):
+                styles = {"ivy": foliage.vine, "sword": foliage.clump, "leafy": foliage.potted, "sapling": foliage.potted}
+                if o.get("style") not in styles:
+                    raise ValueError(f"no leaf cards for a plant of style {o.get('style')!r}")
+                styles[o["style"]](mesh, o, floor, self.use)
             elif kind == "hedge":
                 foliage.hedge(mesh, o, floor, self.use)
             elif kind == "grass":

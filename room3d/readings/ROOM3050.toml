@@ -6,8 +6,7 @@
 # from blocks 4-6); its rim is a solid stone ring with water inside. Camera 5 is the cutscene of the drained fountain revealing the
 # spiral stair and lift: kept as the original background until the drained
 # fountain state has a separate mesh. The west strip floor is the rust-red lift deck seen from
-# camera 0; the machinery beside the shed is a dark box. Tree trunks in the
-# planters are not modelled.
+# camera 0; the machinery beside the shed is a dark box.
 room = "ROOM3050"
 title = "Fountain"
 seed = 3050
@@ -93,14 +92,40 @@ material = "wood.bark"
 texture = "courtyard-bark"
 tile = 900
 gain = 0.5
+[[exemplar]]        # leaf cards (tools/foliage_cards.py): crowns, hedges, ivy, grass, fallen leaves
+material = "foliage.tree"
+texture = "foliage-branch"
+tile = 1
+gain = 0.52
+[[exemplar]]
+material = "foliage.hedge"
+texture = "foliage-hedge"
+tile = 1
+gain = 0.48
+[[exemplar]]
+material = "foliage.ivy"
+texture = "foliage-ivy"
+tile = 1
+gain = 0.6
+[[exemplar]]
+material = "foliage.grass"
+texture = "foliage-grass"
+tile = 1
+gain = 0.7
+[[exemplar]]
+material = "foliage.litter"
+texture = "foliage-litter"
+tile = 1
+gain = 0.5
 [[exemplar]]
 material = "forest"
 texture = "courtyard-treeline-v2"
 tile = [10000, 18000]
+gain = 0.4            # only seen between the leaves in front of it
 
 [shell]
 floor = 0
-ceiling = -14000
+ceiling = -7000       # the treetops stand above it, against the sky
 open_ceiling = true  # open to the night sky
 floor_material = "rock.flag"
 wall_material = "forest"
@@ -111,6 +136,7 @@ trim = "stone"
 cell = 1500
 
 [materials]
+"soot.open" = [0.035, 0.055, 0.095]      # the night sky round the court
 "rock.flag" = { color = [0.25, 0.25, 0.26], tile = [2000, 2000], moss = 0.0 }
 "plaster.shed" = { color = [0.70, 0.72, 0.78], stains = 0.2 }
 "concrete.lift" = { color = [0.34, 0.13, 0.09], stains = 0.5 }
@@ -149,7 +175,7 @@ shaft_material = "stone.basin"
 [[zone]]            # west court
 box = [2412, 14598, 10440, 23220]
 [[zone]]            # west strip north of the beds (the lift deck)
-box = [2592, 12132, 10440, 14598]
+box = [2412, 12132, 10440, 14598]
 floor_along = "x"
 floor_material = "concrete.lift"
 [[zone]]            # drop beyond the south balustrade, trees further off
@@ -478,199 +504,199 @@ material = "iron"
 # The trees beyond the balustrades: bare trunks under low crowns (cams 0, 3, 4, 7)
 [[object]]
 kind = "tree"
+style = "cards"
 at = [12837, -977]
-base = 1500
-height = 6300
+base = 1400
+height = 9800
 radius = 200
 lean = [0.59, 0.95]
-tilt = 1
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1950
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [14976, 89]
-base = 1500
-height = 5500
+base = 1400
+height = 9400
 radius = 150
 lean = [0.80, 0.20]
-tilt = 4
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2200
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [17052, -721]
-base = 1500
-height = 6000
+base = 1400
+height = 10900
 radius = 160
 lean = [0.15, 0.11]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 1800
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [19517, -928]
-base = 1500
-height = 5400
+base = 1400
+height = 10100
 radius = 210
 lean = [-0.68, 0.82]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 2200
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [22032, -236]
-base = 1500
-height = 5900
+base = 1400
+height = 10100
 radius = 170
 lean = [-0.74, 0.98]
-tilt = 1
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2050
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [23914, 84]
-base = 1500
-height = 5500
+base = 1400
+height = 9300
 radius = 170
 lean = [0.74, 0.36]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 2050
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [26552, 294]
-base = 1500
-height = 6200
+base = 1400
+height = 10100
 radius = 180
 lean = [-0.64, 0.97]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 1900
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [28692, -889]
-base = 1500
-height = 5200
+base = 1400
+height = 10700
 radius = 200
 lean = [-0.17, 0.94]
-tilt = 3
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1800
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31333, 4239]
-base = 1500
-height = 5600
+base = 1400
+height = 9000
 radius = 150
 lean = [0.19, 0.74]
-tilt = 1
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2150
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31458, 6763]
-base = 1500
-height = 5600
+base = 1400
+height = 9100
 radius = 220
 lean = [0.39, 0.27]
-tilt = 4
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2050
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31660, 9080]
-base = 1500
-height = 5200
+base = 1400
+height = 8400
 radius = 190
 lean = [0.95, 0.12]
-tilt = 3
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2200
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31506, 11418]
-base = 1500
-height = 6000
+base = 1400
+height = 10200
 radius = 210
 lean = [-0.27, 0.62]
-tilt = 1
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1850
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31531, 13947]
-base = 1500
-height = 6300
+base = 1400
+height = 10300
 radius = 170
 lean = [0.25, 0.96]
-tilt = 1
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1950
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31686, 16651]
-base = 1500
-height = 5900
+base = 1400
+height = 8800
 radius = 200
 lean = [0.02, 0.90]
-tilt = 3
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1800
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [31697, 19373]
-base = 1500
-height = 5300
+base = 1400
+height = 10700
 radius = 200
 lean = [0.72, 0.13]
-tilt = 1
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1900
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 
 [[object]]
 kind = "rail"
@@ -681,95 +707,95 @@ spacing = 400
 material = "stone"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [3232, 25058]
-base = 1500
-height = 5800
+base = 1400
+height = 9000
 radius = 170
 lean = [-0.61, -0.96]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 1800
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [5353, 25337]
-base = 1500
-height = 5500
+base = 1400
+height = 9300
 radius = 210
 lean = [0.28, -0.59]
-tilt = 4
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2100
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [7599, 25313]
-base = 1500
-height = 6100
+base = 1400
+height = 10600
 radius = 180
 lean = [0.79, -0.64]
-tilt = 4
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 1850
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [9539, 25854]
-base = 1500
-height = 5200
+base = 1400
+height = 8600
 radius = 190
 lean = [0.04, -0.57]
-tilt = 4
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2100
+clear = 0.4
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [11516, 25657]
-base = 1500
-height = 5600
+base = 1400
+height = 8900
 radius = 160
 lean = [0.98, -0.94]
-tilt = 4
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+tilt = 2
+spread = 2150
+clear = 0.34
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [13610, 25653]
-base = 1500
-height = 5200
+base = 1400
+height = 8400
 radius = 200
 lean = [-0.53, -0.92]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 2100
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 [[object]]
 kind = "tree"
+style = "cards"
 at = [16195, 24591]
-base = 1500
-height = 6100
+base = 1400
+height = 8500
 radius = 160
 lean = [0.08, -0.97]
 tilt = 2
-crown = [3000, 3400]
-leaves = 80
-leaf_length = 540
+spread = 2200
+clear = 0.37
 bark = "wood.bark"
-material = "leaves.tree"
+material = "foliage.tree"
 
 # Raised rim end: cap centre triangulated from native camera 2 (65,53)
 # and camera 3 (40,97), agreeing within 66 world units.
@@ -815,25 +841,21 @@ omit = []
 # The beds are stone planters full of shrubs (cams 0, 2, 3); the tall trees
 # stand beyond the balustrades: the treeline lining the drops (cams 0, 3, 4, 7).
 [[object]]
-kind = "planting"
+kind = "grass"            # the beds: tufts between the trees
 box = [11000, 2600, 12150, 11600]
 base = -500
-spacing = 800
-height = 1800
-spread = 1000
-width = 160
-leaves = 6
-material = "leaves"
+spacing = 430
+height = 620
+clear = 0.1
+material = "foliage.grass"
 [[object]]
-kind = "planting"
+kind = "grass"            # the beds: tufts between the trees
 box = [18300, 20450, 29900, 22700]
 base = -500
-spacing = 800
-height = 1400
-spread = 900
-width = 160
-leaves = 6
-material = "leaves"
+spacing = 430
+height = 620
+clear = 0.1
+material = "foliage.grass"
 # Stone pedestals (blocks 13, 17, 25)
 [[object]]
 kind = "box"
@@ -1072,3 +1094,547 @@ at = [14000, -4000, 18000]
 color = [0.75, 0.85, 1.0]
 strength = 0.3
 reach = 9000
+
+# --- vegetation (docs/VEGETATION.md): the beds' own trees, as in cams 0-4
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11420, 3500]
+base = -450
+height = 7900
+radius = 150
+lean = [0.24, -0.22]
+tilt = 2
+spread = 1500
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11503, 5600]
+base = -450
+height = 7100
+radius = 150
+lean = [0.85, -0.50]
+tilt = 2
+spread = 1500
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11452, 7900]
+base = -450
+height = 7000
+radius = 150
+lean = [-0.37, -0.41]
+tilt = 2
+spread = 1500
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11642, 10300]
+base = -450
+height = 7500
+radius = 150
+lean = [-0.11, -0.05]
+tilt = 2
+spread = 1500
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [19300, 21903]
+base = -450
+height = 7700
+radius = 160
+lean = [-0.80, 0.33]
+tilt = 2
+spread = 1700
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [21600, 21592]
+base = -450
+height = 6800
+radius = 160
+lean = [0.62, 0.29]
+tilt = 2
+spread = 1700
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [23900, 21845]
+base = -450
+height = 7200
+radius = 160
+lean = [-0.64, -0.69]
+tilt = 2
+spread = 1700
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [26300, 21529]
+base = -450
+height = 8100
+radius = 160
+lean = [0.81, 0.18]
+tilt = 2
+spread = 1700
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [28800, 21926]
+base = -450
+height = 7000
+radius = 160
+lean = [-0.99, 0.84]
+tilt = 2
+spread = 1700
+clear = 0.36
+bark = "wood.bark"
+material = "foliage.tree"
+# a second, darker row behind the balustrade trees
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11800, -2050]
+base = 1400
+height = 11600
+radius = 170
+lean = [-0.49, 0.86]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [14100, -2050]
+base = 1400
+height = 11000
+radius = 170
+lean = [-0.78, -0.75]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [16400, -2050]
+base = 1400
+height = 11800
+radius = 170
+lean = [-0.09, 0.89]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [18700, -2050]
+base = 1400
+height = 10400
+radius = 170
+lean = [-0.53, -0.03]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [21000, -2050]
+base = 1400
+height = 11300
+radius = 170
+lean = [-0.71, 0.24]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [23300, -2050]
+base = 1400
+height = 11600
+radius = 170
+lean = [-0.53, -0.82]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [25600, -2050]
+base = 1400
+height = 11000
+radius = 170
+lean = [0.76, 0.57]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [27900, -2050]
+base = 1400
+height = 11000
+radius = 170
+lean = [-0.92, -0.87]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [30200, -2050]
+base = 1400
+height = 11700
+radius = 170
+lean = [0.91, 0.53]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [4300, 26500]
+base = 1400
+height = 11400
+radius = 170
+lean = [-0.30, -0.93]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [6500, 26500]
+base = 1400
+height = 11500
+radius = 170
+lean = [0.97, -0.09]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [8600, 26500]
+base = 1400
+height = 11500
+radius = 170
+lean = [0.96, -0.01]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [10600, 26500]
+base = 1400
+height = 11600
+radius = 170
+lean = [0.97, 0.48]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [12600, 26500]
+base = 1400
+height = 10700
+radius = 170
+lean = [-0.92, -0.62]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [15300, 26500]
+base = 1400
+height = 10500
+radius = 170
+lean = [0.58, 0.89]
+tilt = 2
+spread = 2100
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+# the ground the trees stand on, below the terrace
+[[object]]
+kind = "box"
+box = [10440, -2500, 32000, 2070]
+top = 1400
+bottom = 1500
+material = "leaves.drop"
+omit = ["bottom", "west", "east", "north", "south"]
+[[object]]
+kind = "grass"
+box = [10440, -2500, 32000, 2070]
+base = 1400
+spacing = 620
+height = 700
+clear = 0.2
+material = "foliage.grass"
+[[object]]
+kind = "box"
+box = [30420, 2070, 32000, 19935]
+top = 1400
+bottom = 1500
+material = "leaves.drop"
+omit = ["bottom", "west", "east", "north", "south"]
+[[object]]
+kind = "grass"
+box = [30420, 2070, 32000, 19935]
+base = 1400
+spacing = 620
+height = 700
+clear = 0.2
+material = "foliage.grass"
+[[object]]
+kind = "box"
+box = [2412, 23220, 17800, 26800]
+top = 1400
+bottom = 1500
+material = "leaves.drop"
+omit = ["bottom", "west", "east", "north", "south"]
+[[object]]
+kind = "grass"
+box = [2412, 23220, 17800, 26800]
+base = 1400
+spacing = 620
+height = 700
+clear = 0.2
+material = "foliage.grass"
+# hedges over the painted walls: leaves with depth
+[[object]]
+kind = "hedge"
+start = [10440, -2500]
+end = [10440, 12132]
+bottom = 0
+top = -6700
+flip = true
+material = "foliage.hedge"
+hang = "foliage.ivy"
+[[object]]
+kind = "hedge"
+start = [2592, 12132]
+end = [10440, 12132]
+bottom = 0
+top = -6700
+flip = false
+material = "foliage.hedge"
+hang = "foliage.ivy"
+[[object]]
+kind = "hedge"
+start = [17800, 23220]
+end = [30420, 23220]
+bottom = 0
+top = -6700
+flip = true
+material = "foliage.hedge"
+hang = "foliage.ivy"
+[[object]]
+kind = "hedge"
+start = [30420, 19935]
+end = [30420, 23220]
+bottom = 0
+top = -6700
+flip = false
+material = "foliage.hedge"
+hang = "foliage.ivy"
+[[object]]
+kind = "hedge"
+start = [30420, 19935]
+end = [32000, 19935]
+bottom = 0
+top = -6700
+flip = true
+material = "foliage.hedge"
+hang = "foliage.ivy"
+[[object]]
+kind = "hedge"
+start = [17800, 23220]
+end = [17800, 26800]
+bottom = 1400
+top = -6700
+flip = false
+material = "foliage.hedge"
+hang = "foliage.ivy"
+[[object]]
+kind = "hedge"
+start = [2412, 23220]
+end = [2412, 26800]
+bottom = 1400
+top = -6700
+flip = true
+material = "foliage.hedge"
+hang = "foliage.ivy"
+# the outer walls behind the trees: coarse, only seen between the trunks
+[[object]]
+kind = "hedge"
+start = [10440, -2500]
+end = [32000, -2500]
+bottom = 1400
+top = -6500
+size = 2700
+every = 1900
+depth = 500
+flip = false
+material = "foliage.hedge"
+[[object]]
+kind = "hedge"
+start = [32000, -2500]
+end = [32000, 19935]
+bottom = 1400
+top = -6500
+size = 2700
+every = 1900
+depth = 500
+flip = false
+material = "foliage.hedge"
+[[object]]
+kind = "hedge"
+start = [2412, 26800]
+end = [17800, 26800]
+bottom = 1400
+top = -6500
+size = 2700
+every = 1900
+depth = 500
+flip = true
+material = "foliage.hedge"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [31300, 1700]
+base = 1400
+height = 10200
+radius = 180
+tilt = 2
+spread = 2100
+clear = 0.34
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [30100, -1300]
+base = 1400
+height = 11400
+radius = 180
+tilt = 2
+spread = 2200
+clear = 0.34
+bark = "wood.bark"
+material = "foliage.tree"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [31400, 19000]
+base = 1400
+height = 9900
+radius = 180
+tilt = 2
+spread = 2000
+clear = 0.34
+bark = "wood.bark"
+material = "foliage.tree"
+# fallen leaves and weeds at the edges of the paving
+[[object]]
+kind = "litter"
+box = [12200, 2150, 15200, 12000]
+material = "foliage.litter"
+[[object]]
+kind = "litter"
+box = [24600, 2150, 30300, 7600]
+material = "foliage.litter"
+[[object]]
+kind = "litter"
+box = [17900, 17200, 30300, 20400]
+material = "foliage.litter"
+[[object]]
+kind = "litter"
+box = [10440, 19800, 17600, 23100]
+material = "foliage.litter"
+[[object]]
+kind = "grass"
+box = [12180, 2300, 12420, 11700]
+spacing = 420
+height = 210
+vary = 0.6
+clear = 0.45
+material = "foliage.grass"
+[[object]]
+kind = "grass"
+box = [18200, 20150, 29900, 20400]
+spacing = 420
+height = 210
+vary = 0.6
+clear = 0.45
+material = "foliage.grass"
+[[object]]
+kind = "grass"
+box = [13000, 2120, 30200, 2330]
+spacing = 420
+height = 210
+vary = 0.6
+clear = 0.45
+material = "foliage.grass"
+[[object]]
+kind = "grass"
+box = [30150, 2500, 30360, 19700]
+spacing = 420
+height = 210
+vary = 0.6
+clear = 0.45
+material = "foliage.grass"

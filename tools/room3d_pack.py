@@ -82,6 +82,36 @@ def dds_encoder_available() -> bool:
         return False
 
 
+def half(level, leaves: bool):
+    """The next mip. A leaf card's colour and alpha are averaged apart: Pillow
+    weighs the colour by the alpha, which leaves the nearly clear texels round a
+    leaf with chance colours, and one of those can turn its whole block yellow."""
+    from PIL import Image
+    size = (max(1, level.width // 2), max(1, level.height // 2))
+    if not leaves:
+        return level.resize(size, Image.LANCZOS)
+    small = level.convert('RGB').resize(size, Image.LANCZOS).convert('RGBA')
+    small.putalpha(level.getchannel('A').resize(size, Image.LANCZOS))
+    return small
+
+
+def keep_coverage(level, wanted: float):
+    """Scale a mip's alpha until as much of it passes the half-way cut as of
+    the full picture: averaged leaves would otherwise thin out with distance."""
+    alpha = level.getchannel('A')
+    pixels = level.width * level.height
+    if pixels < 16:
+        return level
+    low, high = 0.25, 4.0
+    for _ in range(9):
+        gain = (low * high) ** 0.5
+        passed = sum(alpha.point([min(255, int(v * gain)) for v in range(256)]).histogram()[128:]) / pixels
+        low, high = (gain, high) if passed < wanted else (low, gain)
+    level = level.copy()
+    level.putalpha(alpha.point([min(255, int(v * high)) for v in range(256)]))
+    return level
+
+
 def encode_texture(args: tuple[str, str, int]) -> tuple[str, str, int, int]:
     """(png path, dds path, max side) -> (png, dds, bytes, side). Runs in a worker."""
     png, dds, limit = args
@@ -103,13 +133,15 @@ def encode_texture(args: tuple[str, str, int]) -> tuple[str, str, int, int]:
     fmt = 'DXT5' if alpha else 'DXT1'
     levels = []
     level = image
+    leaves = alpha and 'foliage' in os.path.basename(png)     # leaf cards (tools/foliage_cards.py)
+    coverage = sum(image.getchannel('A').histogram()[128:]) / (w * h) if leaves else 0
     while True:
         buffer = io.BytesIO()
-        level.save(buffer, 'DDS', pixel_format=fmt)
+        (keep_coverage(level, coverage) if leaves else level).save(buffer, 'DDS', pixel_format=fmt)
         levels.append(buffer.getvalue()[128:])
         if level.width == 1 and level.height == 1:
             break
-        level = level.resize((max(1, level.width // 2), max(1, level.height // 2)), Image.LANCZOS)
+        level = half(level, leaves)
     # DDS header: 124-byte DDS_HEADER with a mip count and the FourCC.
     flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000   # caps, height, width, pixelformat, mipmapcount, linearsize
     header = struct.pack('<4sIIIIIII', b'DDS ', 124, flags, h, w, len(levels[0]), 0, len(levels))

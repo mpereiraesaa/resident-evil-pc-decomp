@@ -99,6 +99,13 @@ def observations(log, room, stage=1, variant=0):
     }
 
 
+def placements(log):
+    """Room changes done so far. A room nobody enters by a door (3:03) has no
+    record to place the player at."""
+    return (log.count("[debugmenu] room change: placed at")
+            + log.count("[debugmenu] room change: no door record in loaded room"))
+
+
 def character_selection_keys():
     """Select Jill after the picker fade, then resume the normal F1/C loop.
 
@@ -432,7 +439,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                 picker = re.search(r"\[debugmenu-test\] room picker stage=(\d+) room=([0-9A-F]+)", recent_menu)
                 if phase == "await_debug_menu" and opened:
                     menus_seen = len(openings)
-                    placements_seen = log.count("[debugmenu] room change: placed at")
+                    placements_seen = placements(log)
                     send_keys([] if picker else [(13,500,250)])
                     phase = "await_picker"
                 if phase == "await_picker" and picker:
@@ -469,7 +476,7 @@ def run(executable, assets, mesh, output, timeout=150, target_room=0x18, stage=1
                     observed["mesh_loaded"]
                     and observed["room_events"]
                     and not any(observed["room_events"][-1][3:])
-                    and log.count("[debugmenu] room change: placed at") > placements_seen
+                    and placements(log) > placements_seen
                 )
                 if phase == "await_mesh" and ready and (hold_until or gameplay_driver is not None):
                     send_keys([])

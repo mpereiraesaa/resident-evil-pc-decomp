@@ -15,6 +15,12 @@ static_paint = true
 static_gain = 1.65
 # Private 4K material candidate. The faded diamond is reconstructed from
 # RC1160/RC1161's colour and scale by ROOM1160_texture_gen.py.
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.still-shrub"
+texture = "foliage-shrub"
+tile = 1
+gain = 0.7
 [[exemplar]]
 material = "wallpaper"
 texture = "r1160-cream-diamond-v3"
@@ -86,11 +92,6 @@ texture = "keeper-rug-10e0-v1"
 tile = 6900
 gain = 0.65
 [[exemplar]]
-material = "hedge"
-texture = "codex-greenhouse-leaf-veins-v1"
-tile = 1500
-gain = 1.5
-[[exemplar]]
 material = "glow"
 texture = "opal-glass"
 tile = 1200
@@ -130,7 +131,6 @@ planks = [0.24, 0.12, 0.08]
 wood = [0.20, 0.13, 0.10]
 "wood.table" = [0.17, 0.12, 0.10]
 "wood.panel" = [0.50, 0.30, 0.17]
-hedge = [0.34, 0.42, 0.25]
 linen = [0.46, 0.43, 0.50]
 marble_dark = [0.14, 0.13, 0.12]
 stone = [0.62, 0.62, 0.58]
@@ -198,14 +198,13 @@ art_light = true
 
 [[object]]          # potted palm in the north-west corner (circle 6)
 kind = "plant"
+material = "foliage.still-shrub"
 style = "leafy"
 at = [2800, 10050]
 pot_radius = 300
 pot_height = 650
 height = 1700
 stems = 3
-leaves = 18
-leaf_width_factor = 0.28
 pot = "stone"
 
 # Low oval coffee table: two half-round ends on circles 8 and 3 joined by

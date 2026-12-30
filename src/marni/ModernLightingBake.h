@@ -6,6 +6,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -13,7 +14,31 @@
 #include <utility>
 
 namespace ModernLight {
-struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; bool shell=false; };
+// Leaf cards, by material name: pictures of branches cut out by their alpha.
+// A crown is shaded as one mass, what grows in beds and pots from above, and a
+// trail as the wall it hangs on.
+enum Foliage { NotFoliage=0, FoliageCrown=1, FoliageGround=2, FoliageTrail=3 };
+inline Foliage foliageKind(const char* material){
+    if(strncmp(material,"foliage",7)!=0)return NotFoliage;
+    if(strstr(material,"vine"))return FoliageTrail;
+    for(const char* low:{"grass","litter","shrub","strap"})if(strstr(material,low))return FoliageGround;
+    return FoliageCrown;
+}
+// How far, in room units, the wind moves a corner of a card: nothing at the root
+// of the plant, most at its tip. `v` is the corner's place in the 2 x 2 sheet
+// and `middle` that of its triangle. "still" in the name: a plant indoors.
+inline float foliageSway(const char* material,float v,float middle){
+    if(foliageKind(material)==NotFoliage || strstr(material,"still") || strstr(material,"litter"))return 0;
+    if(strstr(material,"vine"))return 12;                       // held by its wall
+    if(strstr(material,"hedge"))return 16;
+    if(strstr(material,"crown"))return 45;
+    float up=v*2-std::floor(middle*2);up=up<0?0.0f:up>1?1.0f:up;  // 1 at the picture's top
+    if(strstr(material,"grass"))return 75*up*std::sqrt(up);
+    if(strstr(material,"shrub") || strstr(material,"strap"))return 40*up*std::sqrt(up);
+    const float down=1-up;                                      // it hangs from its top
+    return (strstr(material,"ivy")?45:110)*down*std::sqrt(down);
+}
+struct BakeTriangle { V p[3]; unsigned int material=0; bool caster=true; bool shell=false; Foliage foliage=NotFoliage; };
 struct BakeCorner { V normal; float ao=1; };
 static_assert(sizeof(unsigned int)==4 && sizeof(V)==12 && sizeof(BakeCorner)==16,"32-bit bake cache layout");
 // workers: threads for one bake. The game keeps 1 (a background job beside
@@ -24,7 +49,9 @@ struct BakeInput { std::vector<BakeTriangle> triangles; Frame frame; std::string
 // wholly within this reach of a source and is not wall, floor or ceiling
 // (a shell triangle could let light through) casts no shadow.
 constexpr float LampBody=450.0f;
+inline void thinFoliageCasters(BakeInput& input);
 inline void dropLampBodies(BakeInput& input){
+    thinFoliageCasters(input);
     const int lights=std::min((int)input.frame.effects[2],(int)MaxLights);
     for(auto& t:input.triangles){
         if(!t.caster || t.shell)continue;
@@ -36,6 +63,40 @@ inline void dropLampBodies(BakeInput& input){
         }
     }
 }
+// A card is mostly holes, so only one of its two triangles casts, and only in
+// crowns: low plants and trails lie too close to what they would darken.
+inline void thinFoliageCasters(BakeInput& input){
+    size_t card=0;
+    for(auto& t:input.triangles)if(t.foliage!=NotFoliage && t.caster)t.caster=t.foliage==FoliageCrown && (card++&1)==0;
+}
+// Shading of leaves. A card's own plane says nothing about the crown it is part
+// of, so its corners take their normal and occlusion from the foliage around
+// them: away from where the leaves are, and darker the deeper inside.
+class FoliageField {
+    static constexpr float Reach=2200.0f;
+    std::map<std::pair<int,int>,std::vector<V>> cells;
+    static int cell(float v){return (int)std::floor(v/Reach);}
+  public:
+    explicit FoliageField(const std::vector<BakeTriangle>& triangles){
+        for(const auto& t:triangles)if(t.foliage==FoliageCrown){
+            V c=(t.p[0]+t.p[1]+t.p[2])*(1.0f/3);cells[{cell(c.x),cell(c.z)}].push_back(c);
+        }
+    }
+    BakeCorner at(V p,Foliage kind) const {
+        if(kind==FoliageGround)return {V(0,-1,0),.8f};
+        V sum(0,0,0);float weight=0;
+        for(int x=cell(p.x)-1;x<=cell(p.x)+1;++x)for(int z=cell(p.z)-1;z<=cell(p.z)+1;++z){
+            auto found=cells.find({x,z});if(found==cells.end())continue;
+            for(const V& c:found->second){V d=p-c;const float r=d.length()/Reach;if(r>=1)continue;
+                const float w=(1-r)*(1-r);sum=sum+d*w;weight+=w;}
+        }
+        V out=weight>0?sum*(1/(weight*Reach)):V(0,0,0);
+        const float edge=std::min(out.length()/.26f,1.0f);          // 0 inside, about 1 on the outside
+        V n=out+V(0,-.04f,0);n=n.length()>1e-5f?n.unit():V(0,-1,0);
+        const float sky=.8f-.2f*n.y;                                // -Y is up
+        return {n,std::min(1.0f,(.12f+.88f*edge*edge)*sky)};
+    }
+};
 struct BakeResult {
     unsigned int ticket=0;
     std::vector<BakeCorner> corners;
@@ -52,6 +113,8 @@ inline bool hasDisabledStaticShadows(const Frame& frame){
 }
 inline BakeKey bakeKey(const BakeInput& input){
     BakeKey key;const unsigned int version=2;key.bytes(&version,sizeof(version));
+    // Rooms without leaf cards keep their keys.
+    for(size_t i=0;i<input.triangles.size();++i)if(input.triangles[i].foliage!=NotFoliage){const unsigned int leaf[3]={1,(unsigned int)i,(unsigned int)input.triangles[i].foliage};key.bytes(leaf,sizeof(leaf));}
     // Capacity changes the atlas layout even when the authored lights do not.
     const unsigned int capacity=MaxLights;key.bytes(&capacity,sizeof(capacity));
     for(const auto& t:input.triangles){for(V p:t.p)key.bytes(&p,sizeof(p));key.bytes(&t.material,sizeof(t.material));unsigned int caster=t.caster?1:0;key.bytes(&caster,sizeof(caster));}
@@ -150,9 +213,19 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     // The first corner with a key decides its occlusion; the rays are traced
     // afterwards, once per key, on however many workers the caller allows.
     std::map<std::string,size_t> aoIndex;std::vector<std::pair<V,V>> samples;std::vector<size_t> cornerSample;
+    const size_t NoSample=~(size_t)0;
+    const FoliageField foliage(input.triangles);
     result.corners.reserve(input.triangles.size()*3);cornerSample.reserve(input.triangles.size()*3);index=0;
     for(const auto& t:input.triangles){
         if((index++%256)==0 && cancelled())return false;
+        if(t.foliage!=NotFoliage){
+            const V plane=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();
+            for(V p:t.p){
+                cornerSample.push_back(NoSample);
+                result.corners.push_back(t.foliage==FoliageTrail && plane.length()>.5f?BakeCorner{plane,.9f}:foliage.at(p,t.foliage));
+            }
+            continue;
+        }
         const V face=(t.p[1]-t.p[0]).cross(t.p[2]-t.p[0]).unit();
         for(V p:t.p){V n=face,smooth;for(const auto& a:adjacent[bakePosition(p,t.material)])if(a.normal.dot(face)>.707107f)smooth=smooth+a.normal*a.area;if(smooth.length()>1e-5f)n=smooth.unit();
             char k[160];snprintf(k,sizeof(k),"%.1f,%.1f,%.1f,%.2f,%.2f,%.2f",p.x,p.y,p.z,n.x,n.y,n.z);
@@ -164,7 +237,7 @@ inline bool bakeLighting(const BakeInput& input,const std::atomic<unsigned int>&
     std::vector<float> ao(samples.size());
     parallelFor(samples.size(),input.workers,256,[&](size_t i){if(i%256==0 && cancelled())return false;ao[i]=scene.ao(samples[i].first,samples[i].second);return true;});
     if(cancelled())return false;
-    for(size_t i=0;i<cornerSample.size();++i)result.corners[i].ao=ao[cornerSample[i]];
+    for(size_t i=0;i<cornerSample.size();++i)if(cornerSample[i]!=NoSample)result.corners[i].ao=ao[cornerSample[i]];
     result.milliseconds[2]=elapsed();if(cancelled())return false;
     writeBakeCache(path,key,result);
     result.milliseconds[3]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();return !cancelled();

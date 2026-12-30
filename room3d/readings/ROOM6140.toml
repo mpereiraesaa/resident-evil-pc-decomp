@@ -32,6 +32,28 @@ seed = 2000
 static_paint = true
 static_gain = 1.8
 unpainted = ["sky"]
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.tree"
+texture = "foliage-branch"
+tile = 1
+gain = 0.62
+[[exemplar]]
+material = "foliage.vine"
+texture = "foliage-vine"
+tile = 1
+gain = 0.42
+[[exemplar]]
+material = "foliage.shrub"
+texture = "foliage-shrub"
+tile = 1
+gain = 0.6
+[[exemplar]]
+material = "wood.bark"
+texture = "courtyard-bark"
+tile = 900
+gain = 0.6
+contrast = 0.4
 [[exemplar]]        # the terrace: pale irregular flagstones in dark wet joints (cams 1-3)
 material = "rock.paving"
 texture = "watergate-paving"
@@ -92,7 +114,7 @@ gain = 1.0
 material = "forest"
 texture = "courtyard-treeline-v2"
 tile = [10000, 18000]
-gain = 2.2          # the art's trees are lit green right behind the railings
+gain = 1.1
 [[exemplar]]        # the drop's sides: undergrowth
 material = "hedge.drop"
 texture = "courtyard-treeline-v2"
@@ -103,11 +125,6 @@ material = "hedge"
 texture = "moss-ivy-floor-70c0"
 tile = 3000
 gain = 0.35
-[[exemplar]]        # greenery in the planter and the ivy
-material = "leaves"
-texture = "leaf-green-veined"
-tile = 600
-gain = 0.6
 
 [shell]
 floor = 0
@@ -120,6 +137,7 @@ trim = "stone"
 cell = 1200
 
 [materials]
+"wood.bark" = [0.30, 0.28, 0.24]
 "rock.paving" = [0.36, 0.36, 0.32]
 "concrete.walk" = [0.40, 0.40, 0.38]
 "brick.ivy" = [0.36, 0.30, 0.22]
@@ -133,7 +151,6 @@ steel = [0.55, 0.56, 0.58]
 "hedge.drop" = [0.03, 0.05, 0.03]
 hedge = [0.02, 0.03, 0.02]
 "iron.rail" = [0.16, 0.09, 0.06]
-leaves = [0.18, 0.28, 0.14]
 sky = [0.01, 0.015, 0.02]
 
 [lighting]
@@ -216,11 +233,11 @@ omit = ["bottom", "north"]
 kind = "planting"
 box = [11300, 16020, 13820, 16300]
 base = -880
-spacing = 300
+spacing = 230
 margin = 70
-height = 700
-spread = 110       # narrow clumps: the bed is only 280 deep against the house wall
-material = "leaves"
+height = 620
+spread = 260
+material = "foliage.shrub"
 
 # ---- railings (rusted iron)
 [[object]]          # tall spiked posts on the west parapet, two rails (cam0)
@@ -360,22 +377,25 @@ segments = 32
 # ---- ivy hanging on the house wall (cam0 top right, cam2)
 [[object]]
 kind = "plant"
+leaf_length = 144
 style = "ivy"
 points = [[11290, -6000, 22000], [11290, -5000, 22300], [11290, -4000, 21900], [11290, -3200, 22200]]
 normal = [-1, 0, 0]
-material = "leaves"
+material = "foliage.vine"
 [[object]]
 kind = "plant"
+leaf_length = 144
 style = "ivy"
 points = [[11290, -6000, 19500], [11290, -4800, 19300], [11290, -3800, 19700]]
 normal = [-1, 0, 0]
-material = "leaves"
+material = "foliage.vine"
 [[object]]
 kind = "plant"
+leaf_length = 144
 style = "ivy"
 points = [[13000, -6000, 16290], [13300, -4500, 16290], [13100, -3200, 16290], [13400, -1600, 16290]]
 normal = [0, 0, -1]
-material = "leaves"
+material = "foliage.vine"
 
 # Moonlight (night, cool green-grey in every camera)
 [[light]]
@@ -388,3 +408,607 @@ at = [9000, -5000, 19000]
 color = [0.80, 0.88, 0.82]
 strength = 0.45
 reach = 9000
+
+# ---- plants made of leaf cards
+[[object]]          # the wood below the terrace: crowns level with the railings and above
+kind = "tree"
+style = "cards"
+at = [-1699, 8911]
+base = 6000
+height = 10485
+radius = 201
+lean = [0.1, 0.16]
+tilt = 2
+spread = 2765
+clear = 0.28
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [1590, 8610]
+base = 6000
+height = 11796
+radius = 202
+lean = [0.25, -0.16]
+tilt = 2
+spread = 2694
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [4297, 8869]
+base = 6000
+height = 10570
+radius = 203
+lean = [0.65, -0.78]
+tilt = 2
+spread = 2519
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [7250, 8640]
+base = 6000
+height = 10647
+radius = 152
+lean = [0.99, -0.38]
+tilt = 2
+spread = 2703
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [9898, 8828]
+base = 6000
+height = 11328
+radius = 185
+lean = [-0.98, 0.17]
+tilt = 2
+spread = 2841
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [12758, 8548]
+base = 6000
+height = 11312
+radius = 203
+lean = [0.9, -0.59]
+tilt = 2
+spread = 2959
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [15743, 8886]
+base = 6000
+height = 11295
+radius = 154
+lean = [0.05, 0.75]
+tilt = 2
+spread = 2735
+clear = 0.33
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [18635, 8814]
+base = 6000
+height = 10128
+radius = 170
+lean = [-0.32, 0.56]
+tilt = 2
+spread = 2523
+clear = 0.33
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [21681, 8510]
+base = 6000
+height = 10768
+radius = 150
+lean = [0.0, -0.83]
+tilt = 2
+spread = 2515
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [24373, 8520]
+base = 6000
+height = 10736
+radius = 184
+lean = [-0.92, 0.15]
+tilt = 2
+spread = 2627
+clear = 0.28
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-1083, 5392]
+base = 6000
+height = 13662
+radius = 155
+lean = [-0.07, -0.13]
+tilt = 2
+spread = 2610
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [2305, 5440]
+base = 6000
+height = 14684
+radius = 198
+lean = [-0.22, 0.26]
+tilt = 2
+spread = 2484
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [5416, 5479]
+base = 6000
+height = 13478
+radius = 204
+lean = [0.91, 0.91]
+tilt = 2
+spread = 2782
+clear = 0.29
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [8631, 5084]
+base = 6000
+height = 14517
+radius = 154
+lean = [-0.63, 0.74]
+tilt = 2
+spread = 2960
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11883, 5122]
+base = 6000
+height = 13085
+radius = 162
+lean = [0.94, -0.42]
+tilt = 2
+spread = 2563
+clear = 0.28
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [15038, 5530]
+base = 6000
+height = 14735
+radius = 192
+lean = [-0.86, 0.81]
+tilt = 2
+spread = 2775
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [18387, 5349]
+base = 6000
+height = 14019
+radius = 173
+lean = [-0.05, -0.39]
+tilt = 2
+spread = 2948
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [21775, 5101]
+base = 6000
+height = 13002
+radius = 151
+lean = [0.82, 0.92]
+tilt = 2
+spread = 2719
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [25101, 5107]
+base = 6000
+height = 13902
+radius = 200
+lean = [-0.81, -0.51]
+tilt = 2
+spread = 2702
+clear = 0.29
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [3399, 12796]
+base = 6000
+height = 10573
+radius = 151
+lean = [0.19, 0.48]
+tilt = 2
+spread = 2769
+clear = 0.28
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [3498, 15791]
+base = 6000
+height = 10213
+radius = 188
+lean = [-0.2, -0.02]
+tilt = 2
+spread = 2901
+clear = 0.32
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [3064, 19345]
+base = 6000
+height = 10789
+radius = 203
+lean = [-0.73, 0.42]
+tilt = 2
+spread = 2923
+clear = 0.29
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [3215, 22469]
+base = 6000
+height = 10569
+radius = 200
+lean = [-0.44, 0.59]
+tilt = 2
+spread = 2598
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [3309, 25637]
+base = 6000
+height = 11456
+radius = 151
+lean = [-0.8, 0.57]
+tilt = 2
+spread = 2496
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [3335, 28829]
+base = 6000
+height = 11675
+radius = 172
+lean = [0.29, -0.35]
+tilt = 2
+spread = 2464
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-490, 11910]
+base = 6000
+height = 12646
+radius = 193
+lean = [-0.13, -0.2]
+tilt = 2
+spread = 2749
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-128, 15453]
+base = 6000
+height = 13125
+radius = 153
+lean = [0.13, 0.96]
+tilt = 2
+spread = 2531
+clear = 0.29
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-162, 18630]
+base = 6000
+height = 13712
+radius = 190
+lean = [-0.05, 0.08]
+tilt = 2
+spread = 2728
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-515, 22034]
+base = 6000
+height = 13560
+radius = 202
+lean = [-0.05, 0.63]
+tilt = 2
+spread = 2650
+clear = 0.33
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-398, 25574]
+base = 6000
+height = 14084
+radius = 209
+lean = [-0.82, -0.89]
+tilt = 2
+spread = 2606
+clear = 0.28
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [-426, 28966]
+base = 6000
+height = 13723
+radius = 186
+lean = [-0.45, -0.7]
+tilt = 2
+spread = 2648
+clear = 0.31
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [7271, 29087]
+base = 6000
+height = 10867
+radius = 170
+lean = [-0.3, -0.22]
+tilt = 2
+spread = 2593
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]
+kind = "tree"
+style = "cards"
+at = [11074, 29092]
+base = 6000
+height = 12075
+radius = 164
+lean = [-0.29, 0.59]
+tilt = 2
+spread = 2644
+clear = 0.3
+bark = "wood.bark"
+material = "foliage.tree"
+crown = "round"
+[[object]]          # vines trailing down the house wall
+kind = "plant"
+style = "ivy"
+points = [[14501, -6200, 16290], [14461, -5981, 16290], [14481, -5763, 16290], [14583, -5544, 16290], [14558, -5326, 16290], [14431, -5108, 16290], [14385, -4889, 16290], [14420, -4671, 16290]]
+normal = [0, 0, -1]
+leaf_length = 153
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[15125, -6200, 16290], [15244, -5717, 16290], [15015, -5234, 16290], [15192, -4751, 16290], [15031, -4268, 16290], [15188, -3786, 16290], [15069, -3303, 16290], [15173, -2820, 16290]]
+normal = [0, 0, -1]
+leaf_length = 150
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[16036, -6200, 16290], [16154, -5779, 16290], [16072, -5359, 16290], [16155, -4939, 16290], [15966, -4519, 16290], [15927, -4099, 16290], [15951, -3679, 16290], [16024, -3258, 16290]]
+normal = [0, 0, -1]
+leaf_length = 134
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[16866, -6200, 16290], [16865, -5717, 16290], [16945, -5234, 16290], [16838, -4752, 16290], [16944, -4269, 16290], [16985, -3787, 16290], [16831, -3304, 16290], [16865, -2822, 16290]]
+normal = [0, 0, -1]
+leaf_length = 154
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[17481, -6200, 16290], [17591, -5883, 16290], [17369, -5566, 16290], [17548, -5249, 16290], [17581, -4932, 16290], [17415, -4615, 16290], [17569, -4298, 16290], [17512, -3981, 16290]]
+normal = [0, 0, -1]
+leaf_length = 128
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[18464, -6200, 16290], [18387, -5720, 16290], [18501, -5240, 16290], [18583, -4760, 16290], [18429, -4280, 16290], [18395, -3800, 16290], [18454, -3321, 16290], [18522, -2841, 16290]]
+normal = [0, 0, -1]
+leaf_length = 153
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[19025, -6200, 16290], [19059, -5976, 16290], [18926, -5753, 16290], [19101, -5530, 16290], [18917, -5306, 16290], [18986, -5083, 16290], [18928, -4860, 16290], [19031, -4636, 16290]]
+normal = [0, 0, -1]
+leaf_length = 125
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11519, -6200, 16290], [11630, -5823, 16290], [11476, -5447, 16290], [11559, -5071, 16290], [11515, -4695, 16290], [11468, -4318, 16290], [11562, -3942, 16290], [11453, -3566, 16290]]
+normal = [0, 0, -1]
+leaf_length = 151
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[12573, -6200, 16290], [12636, -5714, 16290], [12633, -5228, 16290], [12515, -4742, 16290], [12469, -4257, 16290], [12522, -3771, 16290], [12526, -3285, 16290], [12667, -2800, 16290]]
+normal = [0, 0, -1]
+leaf_length = 170
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[13513, -6200, 16290], [13535, -5662, 16290], [13469, -5125, 16290], [13632, -4587, 16290], [13438, -4050, 16290], [13455, -3512, 16290], [13466, -2975, 16290], [13431, -2437, 16290]]
+normal = [0, 0, -1]
+leaf_length = 138
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 16633], [11290, -5688, 16535], [11290, -5177, 16518], [11290, -4665, 16588], [11290, -4154, 16611], [11290, -3642, 16638], [11290, -3131, 16673], [11290, -2620, 16538]]
+normal = [-1, 0, 0]
+leaf_length = 148
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 17607], [11290, -5790, 17714], [11290, -5381, 17497], [11290, -4972, 17573], [11290, -4563, 17697], [11290, -4154, 17537], [11290, -3744, 17643], [11290, -3335, 17707]]
+normal = [-1, 0, 0]
+leaf_length = 156
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 18198], [11290, -5627, 18210], [11290, -5055, 18137], [11290, -4482, 18114], [11290, -3910, 18279], [11290, -3337, 18285], [11290, -2765, 18088], [11290, -2192, 18313]]
+normal = [-1, 0, 0]
+leaf_length = 129
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 19283], [11290, -5864, 19265], [11290, -5528, 19205], [11290, -5193, 19350], [11290, -4857, 19333], [11290, -4522, 19329], [11290, -4186, 19385], [11290, -3851, 19175]]
+normal = [-1, 0, 0]
+leaf_length = 133
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 19930], [11290, -5647, 19899], [11290, -5095, 19835], [11290, -4542, 20012], [11290, -3990, 19911], [11290, -3437, 19860], [11290, -2885, 19964], [11290, -2332, 19843]]
+normal = [-1, 0, 0]
+leaf_length = 143
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 21052], [11290, -5903, 21074], [11290, -5606, 21107], [11290, -5310, 21030], [11290, -5013, 20972], [11290, -4716, 20950], [11290, -4420, 21125], [11290, -4123, 20952]]
+normal = [-1, 0, 0]
+leaf_length = 135
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 21800], [11290, -5767, 21883], [11290, -5334, 21915], [11290, -4902, 21763], [11290, -4469, 21772], [11290, -4037, 21916], [11290, -3604, 21701], [11290, -3172, 21709]]
+normal = [-1, 0, 0]
+leaf_length = 164
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 22763], [11290, -5886, 22726], [11290, -5572, 22862], [11290, -5258, 22677], [11290, -4944, 22718], [11290, -4630, 22819], [11290, -4316, 22770], [11290, -4002, 22756]]
+normal = [-1, 0, 0]
+leaf_length = 136
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 23724], [11290, -5870, 23661], [11290, -5540, 23843], [11290, -5210, 23778], [11290, -4880, 23728], [11290, -4550, 23674], [11290, -4220, 23728], [11290, -3890, 23837]]
+normal = [-1, 0, 0]
+leaf_length = 169
+material = "foliage.vine"
+[[object]]
+kind = "plant"
+style = "ivy"
+points = [[11290, -6200, 24312], [11290, -5877, 24199], [11290, -5555, 24325], [11290, -5232, 24307], [11290, -4910, 24267], [11290, -4587, 24357], [11290, -4265, 24197], [11290, -3942, 24249]]
+normal = [-1, 0, 0]
+leaf_length = 165
+material = "foliage.vine"

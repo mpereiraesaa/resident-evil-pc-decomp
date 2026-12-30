@@ -24,6 +24,12 @@ compact_obj = true
 unpainted = ["glow"]
 
 # --- library materials (build/texgen: bar10f0.py makes the four bar-*-10f0 ones) ----------
+# leaf cards (docs/VEGETATION.md)
+[[exemplar]]
+material = "foliage.still-strap"
+texture = "foliage-strap"
+tile = 1
+gain = 0.75
 [[exemplar]]        # the walls: grey-olive lime plaster, big soft damp blotches and streaks (RC10F5/0)
 material = "plaster"
 texture = "bar-plaster-10f0"
@@ -141,10 +147,6 @@ gain = 0.9
 material = "porcelain"
 texture = "dining-marble-cream"
 tile = 800
-[[exemplar]]        # plant leaves and the plant's soil
-material = "hedge"
-texture = "leaf-green-veined"
-tile = 600
 [[exemplar]]
 material = "soot"
 texture = "codex-greenhouse-soil-v1"
@@ -241,7 +243,6 @@ copper = [0.50, 0.30, 0.18]
 glass_dark = [0.10, 0.18, 0.10]
 "glass_dark.amber" = [0.60, 0.30, 0.08]
 porcelain = [0.78, 0.74, 0.66]
-hedge = [0.12, 0.25, 0.10]
 soot = [0.10, 0.08, 0.06]
 tiles = [0.62, 0.56, 0.45]
 "plaster.stucco" = [0.50, 0.42, 0.31]
@@ -473,22 +474,22 @@ group = "piano"
 # P2 in the north-east area (RC10F2) ---------------------------------------------------------
 [[object]]
 kind = "plant"
+material = "foliage.still-strap"
 style = "leafy"
 at = [13200, 6650]
 height = 2400
 pot_radius = 300
 pot_height = 730
 stems = 4
-leaves = 11
 [[object]]
 kind = "plant"
+material = "foliage.still-strap"
 style = "leafy"
 at = [14900, 9550]
 height = 1600
 pot_radius = 260
 pot_height = 420
 stems = 4
-leaves = 10
 
 # --- the dish hutch: Codex's carcass (clear of the live pushable cabinet, rear z 11641) ------
 [[object]]
@@ -651,12 +652,14 @@ omit = []
 boxes = [[9950, 19720, 10790, 20300, -470, -450]]
 [[object]]
 kind = "plant"
+material = "foliage.still-strap"
 style = "sword"
 at = [8130, 19980]
 base = -470
 height = 380
 [[object]]
 kind = "plant"
+material = "foliage.still-strap"
 style = "sword"
 at = [10330, 19980]
 base = -470

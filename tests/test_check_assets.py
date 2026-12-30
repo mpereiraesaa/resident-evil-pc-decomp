@@ -32,6 +32,7 @@ class Formats(unittest.TestCase):
         os.link(self.stage / "room1050.r1m", self.stage / "room1051.r1m")
         (self.root / "assets/room3d/lib/a.dds").write_bytes(b"R1LZ....")
         texture_library.save(Image.new("RGB", (64, 32)), "wall", self.library)
+        texture_library.save(Image.new("RGBA", (64, 32), (9, 90, 9, 0)), "foliage-fern", self.library)
         self.assertEqual(self.problems(assets_room3d=1), [])
 
     def test_bulky_files_are_named(self):

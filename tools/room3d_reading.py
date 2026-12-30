@@ -45,6 +45,7 @@ from room3d_handmade import (  # noqa: E402
 )
 from survey_room3d import survey  # noqa: E402
 import room3d_furniture as furniture  # noqa: E402
+import room3d_foliage as foliage  # noqa: E402
 import room3d_details as details  # noqa: E402
 import room3d_images as images  # noqa: E402
 from texture_library import load as load_picture, texture_library  # noqa: E402
@@ -555,6 +556,7 @@ SOLIDS = {
     "night": {"kd": (0.05, 0.08, 0.06), "emissive": True},
     "sky": {"kd": (0.06, 0.09, 0.12), "emissive": True},
     "hedge": {"kd": (0.16, 0.26, 0.12)},
+    "foliage": {"kd": (0.16, 0.26, 0.12)},     # leaf cards: needs a cut-out picture (tools/foliage_cards.py)
     "porcelain": {"kd": (0.52, 0.58, 0.46)},
     "steel": {"kd": (0.60, 0.62, 0.64)},
     "glass_dark": {"kd": (0.18, 0.24, 0.24)},
@@ -577,6 +579,8 @@ class Palette:
 
     def __init__(self, reading):
         self.spec = dict(SOLIDS)
+        # Every solid is named in a room's companion files; leaf cards only where used.
+        del self.spec["foliage"]
         self.tints = {}
         self.opacities = {}
         self.surfaces = {}
@@ -3077,6 +3081,11 @@ class Builder:
 
     def objects(self):
         mesh, floor = self.mesh, self.floor
+        mesh.foliage_cameras = []
+        for c in self.cameras:
+            origin = np.array(c["origin"], float)
+            way = np.array(c["target"], float) - origin
+            mesh.foliage_cameras.append((origin, way / max(np.linalg.norm(way), 1e-6)))
         for o in self.items("object"):
             kind = o["kind"]
             floor = o.get("floor", self._level_floor())    # an upper level's things stand on its floor
@@ -3862,6 +3871,21 @@ class Builder:
                 furniture.post_fence(mesh, o, floor, self.use)
             elif kind == "garden_gate":
                 furniture.garden_gate(mesh, o, floor, self.use)
+            elif kind == "tree" and o.get("style") == "cards":
+                foliage.tree(mesh, o, floor, self.use)
+            elif kind == "planting" and str(o.get("material")).startswith("foliage"):
+                foliage.bed(mesh, o, floor, self.use)
+            elif kind == "plant" and str(o.get("material")).startswith("foliage"):
+                styles = {"ivy": foliage.vine, "sword": foliage.clump, "leafy": foliage.potted, "sapling": foliage.potted}
+                if o.get("style") not in styles:
+                    raise ValueError(f"no leaf cards for a plant of style {o.get('style')!r}")
+                styles[o["style"]](mesh, o, floor, self.use)
+            elif kind == "hedge":
+                foliage.hedge(mesh, o, floor, self.use)
+            elif kind == "grass":
+                foliage.grass(mesh, o, floor, self.use)
+            elif kind == "litter":
+                foliage.litter(mesh, o, floor, self.use)
             elif kind == "tree":
                 from room3d_botanical import tree
                 tree(mesh, o, floor, self.use)
@@ -4926,11 +4950,15 @@ def cut_static_tiles(builder, rdt, out):
             if "grout" in e:
                 image = Image.fromarray(_library_grout(np.asarray(image), e))
             if "contrast" in e or "gain" in e:
+                alpha = image.getchannel("A") if image.mode == "RGBA" else None    # leaf cards
+                image = image.convert("RGB")
                 a_ = np.asarray(image, np.float32)
                 mean = a_.reshape(-1, 3).mean(axis=0)
                 levels = np.repeat(np.arange(256, dtype=np.float32)[:, None], 3, axis=1)   # every 8-bit value once
                 levels = (mean + (levels - mean) * e.get("contrast", 1.0)) * e.get("gain", 1.0)
                 image = image.point(np.clip(levels, 0, 255).astype(np.uint8).T.ravel().tolist())
+                if alpha is not None:
+                    image.putalpha(alpha)
             images.save(image, out / spec["map"])
             print(f"{name}: library texture {e['texture']} ({image.size[0]} px over {e['tile']} units)")
             continue
